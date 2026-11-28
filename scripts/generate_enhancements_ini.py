@@ -138,6 +138,8 @@ try:
     from src.utils.blueprint_meta import (
         MISSION_BLUEPRINT_DESCS_FILE, write_mission_blueprint_descs,
     )
+    # Event blueprints CIG files under a $templates folder (the NDB repeaters).
+    from src.utils.blueprint_meta import MANUAL_BLUEPRINT_ITEMS
     # The DataForge cache layout, which pak_extractor (the module that
     # writes it) names once for every reader, and the lookup pickle folder
     # in it, whose leftover temps EnhancementsGeneratorWorker sweeps.
@@ -156,6 +158,7 @@ except ImportError:  # pragma: no cover — only triggers if src/ is removed
     _MINING_COMPENDIUM_ORE_ALIASES = {"savrilium": "savrillium"}
     CRAFTING_INDEX_FILE = None  # type: ignore[assignment]
     MISSION_BLUEPRINT_DESCS_FILE = None  # type: ignore[assignment]
+    MANUAL_BLUEPRINT_ITEMS = ()  # type: ignore[assignment]
     def strip_raw_blueprint_filename_prefix(stem):  # type: ignore[misc]
         for prefix in ("bp_craft_", "bp_rewards_", "bp_"):
             if stem.lower().startswith(prefix):
@@ -5449,6 +5452,22 @@ def _lookup_commodity_locations(mineral_locations: dict, display: str,
     return None
 
 
+# CIG keeps base templates in "$templates" folders, which the crafting
+# search and the Order tab leave out, but files a few real event blueprints
+# there too: the NDB-26, NDB-28 and NDB-30 repeaters sit in
+# crafting/vehiclegear/weapons/$templates/ballistic, so the Order search could
+# not find them. A template blueprint is kept when it makes an item in the
+# app's limited-time event list (blueprint_meta.MANUAL_BLUEPRINT_ITEMS).
+_KEPT_TEMPLATE_ITEMS = frozenset(name.casefold() for name, _type in MANUAL_BLUEPRINT_ITEMS)
+
+
+def _left_out_template(category: str, item_name: str) -> bool:
+    """True for a blueprint in a ``$templates`` folder that makes no item
+    of the event list, which the crafting search and the Order tab skip."""
+    return ("$templates" in category.lower()
+            and item_name.casefold() not in _KEPT_TEMPLATE_ITEMS)
+
+
 def _build_crafting_order(
     order_records: list[tuple[str, str, str, dict]],
     uuid_names: dict[str, str],
@@ -5483,7 +5502,7 @@ def _build_crafting_order(
     mnames: dict[str, str] = {}
     unknown = 0
     for key, category, item_name, facts in order_records:
-        if "$templates" in category.lower():
+        if _left_out_template(category, item_name):
             continue
         slots = []
         for raw in facts["slots"]:
@@ -5675,7 +5694,7 @@ def scan_crafting_blueprints(
             crafting_index[commodity] = {
                 "names": names,
                 "items": sorted({(_humanize_craft_category(cat), item) for cat, item in pairs_
-                                 if "$templates" not in cat.lower()}),
+                                 if not _left_out_template(cat, item)}),
             }
 
     if crafting_order is not None:

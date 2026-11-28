@@ -268,6 +268,41 @@ class TestGeneratorSlots:
             "1 blueprints with no item name" in caplog.text and "bp_craft_test_armor" in caplog.text
         )
 
+    def test_an_event_blueprint_in_templates_is_kept(self, gen, records):
+        """Amr's NDB report: CIG files the NDB-26/28/30 repeaters' blueprints
+        under weapons/$templates, which the scan left out, so the Order search
+        and the Crafting search could not find them. A template whose item is
+        in the event list is kept; any other template is still left out."""
+        bp_root = records / "crafting" / "blueprints" / "crafting"
+        tpl = bp_root / "vehiclegear" / "weapons" / "$templates" / "ballistic"
+        tpl.mkdir(parents=True)
+        rifle = (bp_root / "fpsgear" / "weapons" / "bp_craft_test_rifle.xml").read_text(
+            encoding="utf-8"
+        )
+        (tpl / "bp_craft_mxox_neutronrepeater_s3.xml").write_text(rifle, encoding="utf-8")
+        (tpl / "bp_craft_test_base.xml").write_text(rifle, encoding="utf-8")
+        by_file = {
+            "mxox_neutronrepeater_s3": "NDB-30 Repeater",
+            "test_base": "Base Template Gun",
+        }
+        index, order = _scan(
+            gen, records, entity_names={OUTPUT: "item_NameUnresolved"}, by_filename=by_file
+        )
+        names = {bp["n"] for bp in order["blueprints"]}
+        assert "NDB-30 Repeater" in names
+        assert "Base Template Gun" not in names
+        tungsten_items = {item for _cat, item in index["tungsten"]["items"]}
+        assert "NDB-30 Repeater" in tungsten_items
+        assert "Base Template Gun" not in tungsten_items
+
+    def test_the_kept_templates_follow_the_event_list(self, gen):
+        from src.utils.blueprint_meta import MANUAL_BLUEPRINT_ITEMS
+
+        assert {"ndb-26 repeater", "ndb-28 repeater", "ndb-30 repeater"} <= set(
+            gen._KEPT_TEMPLATE_ITEMS
+        )
+        assert gen._KEPT_TEMPLATE_ITEMS == {n.casefold() for n, _t in MANUAL_BLUEPRINT_ITEMS}
+
     def test_a_linked_name_wins_over_the_file_name(self, gen, records):
         _index, order = _scan(
             gen, records, entity_names={OUTPUT: "Test Rifle"}, by_filename={"test_rifle": "Other"}
