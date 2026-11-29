@@ -3670,13 +3670,9 @@
       "ht": "",
       "at": "Yeni: {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen Katmanı"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "Henüz plan verisi yüklenmedi. Önce metinleri yükleyin, sonra katmanı başlatın."
+      "at": "Henüz plan verisi yok. DataForge'u çıkarın, ardından Missions ve içindeki Planlar alanı işaretliyken geliştirmeleri oluşturun."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3724,11 +3720,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "Eşleşen mineral yok. Liste boş kalırsa önce metinleri yükleyin."
+      "at": "Henüz mineral verisi yok. Yapılandırma sekmesinde \"Data.p4k Dosyasından Çıkar\" düğmesine tıklayın (Gelişmiş mod)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "Eşleşme yok. Bu listeyi doldurmak için DataForge'u çıkarın, ardından Commodities veya Journal işaretliyken geliştirmeleri oluşturun."
+      "at": "Henüz üretim verisi yok. DataForge'u çıkarın, ardından Commodities veya Journal işaretliyken geliştirmeleri oluşturun."
     },
     "system_other": {
       "ht": "",

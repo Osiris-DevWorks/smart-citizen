@@ -1206,6 +1206,8 @@ class BlueprintDrawer(QWidget):
         bp_layout.addWidget(self._search)
         bp_layout.addWidget(self._owned_only)
         bp_layout.addWidget(self._list)
+        # What to generate, while there is no blueprint data (#627).
+        self._bp_note = self._add_note(self._list)
 
         # Minerals: mineral -> star system -> location.
         self._mineral_search, self._mineral_tree, mineral_page = self._search_page(
@@ -1229,9 +1231,11 @@ class BlueprintDrawer(QWidget):
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         self._mineral_tree.itemChanged.connect(self._on_mineral_watch_changed)
+        self._mineral_note = self._add_note(self._mineral_tree)
         # Crafting: a mineral lists what it goes into, an item what it needs.
         self._crafting_search, self._crafting_tree, crafting_page = self._search_page(
             self._render_crafting)
+        self._crafting_note = self._add_note(self._crafting_tree)
 
         # Order (3.1.0): a crafting order and everything it needs.
         self._order = OrderSection()
@@ -1357,6 +1361,27 @@ class BlueprintDrawer(QWidget):
                 background: {colors.accent}; border-color: {colors.accent};
             }}
         """)
+
+    @staticmethod
+    def _add_note(above: QWidget) -> QLabel:
+        """A hidden note line just above *above*, a section's list or tree,
+        on the same page (#627). It is the Order tab's status style: word
+        wrapped in the secondary colour, so a long note wraps inside the
+        panel. As a list row it was cut off at the panel's width."""
+        page = above.parentWidget()
+        note = QLabel(page)
+        note.setWordWrap(True)
+        note.setProperty("role", "secondary")
+        note.hide()
+        layout = page.layout()
+        layout.insertWidget(layout.indexOf(above), note)
+        return note
+
+    @staticmethod
+    def _show_note(note: QLabel, key: str, shown: bool) -> None:
+        """Show *note* with ``tr(key)`` when *shown*, else hide it."""
+        note.setText(tr(key) if shown else "")
+        note.setHidden(not shown)
 
     def _search_page(self, render) -> tuple[QLineEdit, QTreeWidget, QWidget]:
         page = QWidget()
@@ -1644,6 +1669,7 @@ class BlueprintDrawer(QWidget):
             "sco.drawer_summary",
             owned=len(self._owned & set(self._meta)), total=len(self._meta),
         ))
+        self._show_note(self._bp_note, "sco.blueprints_no_data", not self._meta)
 
     @staticmethod
     def _tooltip(item_meta) -> str:
@@ -1669,8 +1695,7 @@ class BlueprintDrawer(QWidget):
     def _fill_mineral_tree(self) -> None:
         needle = self._mineral_search.text().strip().lower()
         self._mineral_tree.clear()
-        if not self._minerals:
-            self._mineral_tree.addTopLevelItem(QTreeWidgetItem([tr("sco.minerals_none")]))
+        self._show_note(self._mineral_note, "sco.minerals_none", not self._minerals)
         for name in sorted(self._minerals, key=str.lower):
             info = self._minerals[name]
             if needle and needle not in name.lower() and not any(
@@ -1716,8 +1741,8 @@ class BlueprintDrawer(QWidget):
         needle = self._crafting_search.text().strip().lower()
         tree = self._crafting_tree
         tree.clear()
+        self._show_note(self._crafting_note, "sco.crafting_none", not self._crafting.materials)
         if not self._crafting.materials:
-            tree.addTopLevelItem(QTreeWidgetItem([tr("sco.crafting_none")]))
             return
         if not needle:
             return

@@ -82,6 +82,42 @@ them against the new source.
 
 ## Backfill log
 
+- **3.1.0 cycle (2026-11-29, Claude Opus 5.5, #627):** the overlay starts
+  without generated enhancements, so the drawer's Blueprints tab says what to
+  generate while it has no blueprint data. One new key,
+  `sco.blueprints_no_data` (`No blueprint data yet. Extract DataForge, then
+  generate enhancements with Missions and its Blueprints field ticked.`), AI
+  `at` in all 11 other languages (chinese_traditional through OpenCC `s2twp`
+  from chinese). `DataForge` and the category name `Missions` stay English,
+  as the Crafting and Order notes keep `Commodities` and `Journal`, and the
+  Blueprints field is named as each `ui.json` names it
+  (`enhancements.mission_field_blueprints`). The start box it replaces is
+  gone: `sco.no_blueprints_title` and `sco.no_blueprints_body` were removed
+  from all 12 files. The drawer's Blueprints bullet in `docs/HELP.md` and the
+  11 translated `HELP.md` files gained a sentence like the Crafting bullet's
+  (the Turkish one names the category **Görevler**, as its Crafting bullet
+  names the others). The Minerals and Crafting notes were reworded in the
+  same shape, each `at` redone in all 11 other languages, none of which had
+  an `ht` for either:
+  - `sco.minerals_none`: `No mineral data yet. Extract from Data.p4k on the
+    Config tab (Advanced mode).` (was `No minerals match. Load strings first
+    if this stays empty.`). Each language names its own
+    `config.extract_btn` label and `tabs.config` name in its own quote
+    marks, and the Advanced view in the word its
+    `simple_mode.switch_to_advanced` uses (chinese_traditional's `高階模式`
+    put back over the `高級模式` that `s2twp` writes).
+  - `sco.crafting_none`: `No crafting data yet. Extract DataForge, then
+    generate enhancements with Commodities or Journal ticked.` (was `No
+    matches. Extract DataForge, then ...`), worded as each language's
+    `sco.order_no_data`, with its own name for the Crafting section.
+
+  The drawer's Minerals bullet in the 12 `HELP.md` files gained a sentence
+  naming the button and tab as that file's own getting-started step names
+  them, and the **Mark new blueprints as owned** bullet a clause saying the
+  watch runs once the strings are loaded, in the word for strings that file
+  already uses. A new key and two AI-only ones, so nothing needs human
+  re-review. Checked by a script: each anchor matched once, nothing else in
+  a file changed and every line ending was kept. Not back-translated.
 - **3.1.0 cycle (2026-11-25, Claude Opus 5.5, [BP Complete]):**
   `[BP Complete]` now takes the place of `[BP]` / `[BP?]` instead of following
   it. In `docs/HELP.md` BP Completed "adds `[BP Complete]` after it" became

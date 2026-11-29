@@ -3434,12 +3434,8 @@
       "ht": "New: {names}",
       "at": ""
     },
-    "no_blueprints_title": {
-      "ht": "Smart Citizen Overlay",
-      "at": ""
-    },
-    "no_blueprints_body": {
-      "ht": "No blueprint data is loaded yet. Load strings first, then start the overlay.",
+    "blueprints_no_data": {
+      "ht": "No blueprint data yet. Extract DataForge, then generate enhancements with Missions and its Blueprints field ticked.",
       "at": ""
     },
     "drawer_more_missions": {
@@ -3487,11 +3483,11 @@
       "at": ""
     },
     "minerals_none": {
-      "ht": "No minerals match. Load strings first if this stays empty.",
+      "ht": "No mineral data yet. Extract from Data.p4k on the Config tab (Advanced mode).",
       "at": ""
     },
     "crafting_none": {
-      "ht": "No matches. Extract DataForge, then generate enhancements with Commodities or Journal ticked, to fill this list.",
+      "ht": "No crafting data yet. Extract DataForge, then generate enhancements with Commodities or Journal ticked.",
       "at": ""
     },
     "system_other": {

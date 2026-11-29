@@ -3670,13 +3670,9 @@
       "ht": "",
       "at": "新規：{names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen オーバーレイ"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "ブループリントデータがまだ読み込まれていません。先に文字列を読み込んでから、オーバーレイを開始してください。"
+      "at": "ブループリントデータがまだありません。DataForge を抽出し、Missions とその「設計図」項目にチェックを入れて拡張を生成してください。"
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3724,11 +3720,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "一致する鉱物がありません。空のままなら先に文字列を読み込んでください。"
+      "at": "鉱物データがまだありません。「設定」タブの「Data.p4k から抽出」をクリックしてください（詳細モード）。"
     },
     "crafting_none": {
       "ht": "",
-      "at": "一致するものがありません。DataForge を抽出し、Commodities または Journal にチェックを入れて拡張を生成すると、この一覧が埋まります。"
+      "at": "クラフトデータがまだありません。DataForge を抽出し、Commodities または Journal にチェックを入れて拡張を生成してください。"
     },
     "system_other": {
       "ht": "",

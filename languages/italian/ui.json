@@ -3670,13 +3670,9 @@
       "ht": "",
       "at": "Nuovi: {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Overlay di Smart Citizen"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "Nessun dato sui blueprint ancora caricato. Carica prima le stringhe, poi avvia l'overlay."
+      "at": "Nessun dato sui blueprint. Estrai DataForge, poi genera i miglioramenti con Missions e il suo campo Progetti spuntati."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3724,11 +3720,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "Nessun minerale trovato. Carica prima le stringhe se la lista resta vuota."
+      "at": "Nessun dato sui minerali. Fai clic su \"Estrai da Data.p4k\" nella scheda Config (modalità Avanzata)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "Nessun risultato. Estrai DataForge, poi genera i miglioramenti con Commodities o Journal spuntato per riempire questa lista."
+      "at": "Nessun dato di fabbricazione. Estrai DataForge, poi genera i miglioramenti con Commodities o Journal spuntato."
     },
     "system_other": {
       "ht": "",

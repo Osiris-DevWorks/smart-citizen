@@ -3670,13 +3670,9 @@
       "ht": "",
       "at": "새 항목: {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen 오버레이"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "아직 설계도 데이터가 로드되지 않았습니다. 먼저 문자열을 로드한 뒤 오버레이를 시작하세요."
+      "at": "아직 설계도 데이터가 없습니다. DataForge를 추출한 다음 Missions와 그 설계도 항목을 체크하고 향상 기능을 생성하세요."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3724,11 +3720,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "일치하는 광물이 없습니다. 목록이 계속 비어 있으면 먼저 문자열을 로드하세요."
+      "at": "아직 광물 데이터가 없습니다. 설정 탭에서 \"Data.p4k에서 추출\"을 클릭하세요(고급 모드)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "일치하는 항목이 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 향상 기능을 생성하면 이 목록이 채워집니다."
+      "at": "아직 제작 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 향상 기능을 생성하세요."
     },
     "system_other": {
       "ht": "",

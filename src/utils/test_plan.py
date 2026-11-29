@@ -76,6 +76,16 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Overlay before generating (#627)",
+        "items": [
+            "On a fresh portable (or after More > Clear Cache), answer No to the Extract from Data.p4k prompt, then click Start Overlay: it starts with no message box. Simple mode's Start Overlay starts it too.",
+            "Open the drawer's Minerals tab: a note says to use Extract from Data.p4k on the Config tab, in full. Salvage is still listed and can be watched. Click that button: the list fills.",
+            "Open Blueprints: a note says to extract DataForge and generate with Missions and its Blueprints field ticked. It wraps and reads in full.",
+            "Open Crafting and Order: each says to generate with Commodities or Journal ticked. Order's empty-order line wraps and reads in full too.",
+            "Keep the overlay running and generate with Missions and Commodities ticked: Blueprints, Crafting and Order fill in and their notes go, with no restart.",
+        ],
+    },
+    {
         "title": "[BP Complete] mission tag",
         "items": [
             "Generate with Missions ticked, own every blueprint a mission rewards, then Apply: in game that mission's title reads [BP Complete] in place of [BP].",
