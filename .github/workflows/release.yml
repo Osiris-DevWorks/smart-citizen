@@ -61,7 +61,7 @@ jobs:
     # AZURE_SIGNING_ACCOUNT repository variable is set. Until then every
     # signing step is skipped and the release ships unsigned, as before.
     # Repository variables it reads (none are secret): AZURE_CLIENT_ID,
-    # AZURE_TENANT_ID, AZURE_SUBSCRIPTION_ID, AZURE_SIGNING_ENDPOINT
+    # AZURE_TENANT_ID, AZURE_SIGNING_ENDPOINT
     # (e.g. https://weu.codesigning.azure.net/), AZURE_SIGNING_ACCOUNT,
     # AZURE_SIGNING_PROFILE.
     env:
@@ -200,7 +200,10 @@ jobs:
         with:
           client-id: ${{ vars.AZURE_CLIENT_ID }}
           tenant-id: ${{ vars.AZURE_TENANT_ID }}
-          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+          # The signing app's only role is Certificate Profile Signer on
+          # the signing account, so it sees no subscription. Signing only
+          # needs the sign-in token, so don't ask for one.
+          allow-no-subscriptions: true
 
       - name: Sign program files (SmartCitizen.exe, unp4k, unforge)
         if: steps.gate.outputs.skip == 'false' && env.SIGN == 'true'
