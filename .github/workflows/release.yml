@@ -13,6 +13,10 @@ name: Release
 #      if you want to retag and rebuild deliberately.
 #   3. workflow_dispatch — manual trigger for one-off rebuilds against
 #      an existing tag (e.g. if the first attempt failed mid-publish).
+#      With "test_build" ticked it instead builds and signs the branch
+#      picked in "Use workflow from", checks every signature, and uploads
+#      the files as a run artifact. No tag, release, VirusTotal scan,
+#      attestation or Discord post (#599).
 #
 # Builds BOTH the standard installer AND the portable zip, attaches both
 # to the GitHub Release. The existing release-notify.yml workflow fires
@@ -26,9 +30,14 @@ on:
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to (re)build a release for (e.g. v1.3.0)"
-        required: true
+        description: "Existing tag to (re)build a release for (e.g. v1.3.0). Leave empty for a test build."
+        required: false
         type: string
+      test_build:
+        description: "Test build: sign the chosen branch and upload the files as an artifact, publish nothing"
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   build-and-release:
@@ -66,7 +75,7 @@ jobs:
         with:
           # On tag push: github.ref is the tag. On branch push: it's the
           # branch HEAD. On workflow_dispatch: use the explicit input.
-          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.test_build != true && github.event.inputs.tag || github.ref }}
           fetch-depth: 0
           # Need write-capable auth so we can push the auto-created tag
           # back to origin on the branch-push path.
@@ -81,8 +90,20 @@ jobs:
         run: |
           $eventName = "${{ github.event_name }}"
           $refType   = "${{ github.ref_type }}"
-          if ($eventName -eq "workflow_dispatch") {
+          if ($eventName -eq "workflow_dispatch" -and "${{ inputs.test_build }}" -eq "true") {
+            if ($env:SIGN -ne 'true') {
+              Write-Error "Test build asked for, but the AZURE_SIGNING_ACCOUNT repository variable is not set."
+              exit 1
+            }
+            $version_raw = (Get-Content VERSION.TXT).Trim()
+            $tag = "v$version_raw"
+            $trigger = "test"
+          } elseif ($eventName -eq "workflow_dispatch") {
             $tag = "${{ github.event.inputs.tag }}"
+            if (-not $tag) {
+              Write-Error "Give a tag, or tick test_build."
+              exit 1
+            }
             $trigger = "dispatch"
           } elseif ($refType -eq "tag") {
             $tag = "${{ github.ref_name }}"
@@ -300,6 +321,39 @@ jobs:
           "installer_path=$installer" | Out-File -Append $env:GITHUB_OUTPUT
           "portable_path=$portable"   | Out-File -Append $env:GITHUB_OUTPUT
 
+      - name: Check every signature
+        # Fails the run when a shipped .exe is unsigned, untimestamped or
+        # its signature does not check out, so a broken signing setup
+        # never publishes.
+        if: steps.gate.outputs.skip == 'false' && env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          $version = "${{ steps.resolve.outputs.version }}"
+          $files = @(Get-Item "dist/SmartCitizen-${version}-Setup.exe")
+          $files += Get-ChildItem "dist/SmartCitizen-Portable-v${version}" -Recurse -Filter *.exe
+          $bad = 0
+          foreach ($f in $files) {
+            $sig = Get-AuthenticodeSignature -LiteralPath $f.FullName
+            $who = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { "-" }
+            $ts  = if ($sig.TimeStamperCertificate) { "timestamped" } else { "NO TIMESTAMP" }
+            Write-Host "$($sig.Status)  $ts  $($f.Name)  [$who]"
+            if ($sig.Status -ne 'Valid' -or -not $sig.TimeStamperCertificate) { $bad++ }
+          }
+          if ($bad -gt 0) {
+            Write-Error "$bad file(s) not properly signed."
+            exit 1
+          }
+
+      - name: Upload test build
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger == 'test'
+        uses: actions/upload-artifact@v4
+        with:
+          name: smartcitizen-signed-test-${{ github.sha }}
+          path: |
+            ${{ steps.artifacts.outputs.installer_path }}
+            ${{ steps.artifacts.outputs.portable_path }}
+          retention-days: 30
+
       - name: Resolve release notes
         if: steps.gate.outputs.skip == 'false'
         id: notes
@@ -354,7 +408,7 @@ jobs:
         # Records that these exact files were built by this workflow from
         # this commit. Anyone can check a download with
         # `gh attestation verify <file> --repo Osiris-DevWorks/smart-citizen`.
-        if: steps.gate.outputs.skip == 'false'
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test'
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
@@ -362,7 +416,7 @@ jobs:
             ${{ steps.artifacts.outputs.portable_path }}
 
       - name: Publish GitHub Release
-        if: steps.gate.outputs.skip == 'false'
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.resolve.outputs.tag }}
@@ -384,7 +438,7 @@ jobs:
         # VirusTotal account's key is enough). A VirusTotal outage never
         # fails a release that is already published.
         id: virustotal
-        if: steps.gate.outputs.skip == 'false' && env.VT_KEY_SET == 'true'
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test' && env.VT_KEY_SET == 'true'
         uses: crazy-max/ghaction-virustotal@d34968c958ae283fe976efed637081b9f9dcf74f # v4.2.0
         with:
           vt_api_key: ${{ secrets.VIRUSTOTAL_API_KEY }}
@@ -469,7 +523,7 @@ jobs:
         # directly from the same workflow side-steps the safety net
         # entirely. release-notify.yml is now a manual-recovery tool
         # only (workflow_dispatch).
-        if: steps.gate.outputs.skip == 'false'
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test'
         shell: pwsh
         run: |
           python -m pip install python-dotenv --quiet
