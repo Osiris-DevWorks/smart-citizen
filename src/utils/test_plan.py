@@ -118,6 +118,18 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Overlay: Commodity tab (#630)",
+        "items": [
+            "Start the overlay and open the two-arrows tab: a line says game telemetry is not available, and the bottom line says where the prices are from and when they were updated.",
+            "Type a commodity (e.g. Laranite) and pick it: Best routes, Buy at (cheapest first) and Sell at (highest first) each list places with an aUEC price.",
+            "Set I'm at to a station, then pick Nearest: the Gm column fills in within a few seconds and the lists sort by distance. A place in another system has a jump mark.",
+            "Pick a ship and type a wallet: Affordable Hold sizes the routes to what you can buy, Full Hold to the whole hold, and the route title shows the SCU.",
+            "Try each filter (system, Stations or Ground, Fills my hold): the lists change to match. Hover a row: its tooltip has the full place, prices, stock and report age.",
+            "Restart the app and overlay: the commodity, I'm at, ship, wallet and filters are as you left them. Refresh fetches new prices.",
+            "Turn off your internet and restart: the tab still works from the saved copy and says UEX could not be reached. Turn Commodity off on the Overlay tab: its tab leaves the drawer.",
+        ],
+    },
+    {
         "title": "Overlay: scans and screens (#573, #592)",
         "items": [
             "Game on your second monitor: start the overlay. The drawer docks on the game's screen and a rock scan still reads.",

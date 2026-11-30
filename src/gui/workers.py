@@ -482,6 +482,62 @@ class UexShopDataWorker(QThread):
         self.finished.emit(data, error)
 
 
+class UexCommodityDataWorker(QThread):
+    """Load the SCO Commodity tab's prices (``src/utils/uex_commodities.py``,
+    #630): the cached copy when it is under an hour old (unless *force*, the
+    tab's Refresh), otherwise a fresh one from UEX, falling back to the cached
+    copy when UEX can't be reached. Always emits ``finished`` once."""
+
+    # (CommodityData or None, error text: "" when nothing went wrong)
+    finished = pyqtSignal(object, str)
+
+    def __init__(self, cache_path, *, force: bool = False):
+        super().__init__()
+        self._cache_path = cache_path
+        self._force = force
+
+    def run(self):
+        from src.utils.uex_commodities import load_commodity_data
+        from src.utils.uex_shops import default_opener
+        from src.utils.version import get_version
+        try:
+            data, error = load_commodity_data(
+                self._cache_path, default_opener(f"SmartCitizen/{get_version()}"),
+                force=self._force)
+        except Exception as e:  # never let the tab take the app down
+            logger.exception(f"UEX commodity data load failed: {e}")
+            data, error = None, str(e)
+        self.finished.emit(data, error)
+
+
+class UexDistanceWorker(QThread):
+    """Ask UEX for the distances between terminal pairs the Commodity tab
+    shows (``uex_commodities.update_distances``), one request a pair, saved
+    in a 30-day cache. Stops between requests on ``requestInterruption``.
+    Always emits ``finished`` once: every known distance, the pairs asked
+    for, and the first error ("" when none)."""
+
+    finished = pyqtSignal(object, object, str)
+
+    def __init__(self, cache_path, pairs):
+        super().__init__()
+        self._cache_path = cache_path
+        self._pairs = set(pairs)
+
+    def run(self):
+        from src.utils.uex_commodities import update_distances
+        from src.utils.uex_shops import default_opener
+        from src.utils.version import get_version
+        try:
+            known, error = update_distances(
+                self._cache_path, default_opener(f"SmartCitizen/{get_version()}"),
+                self._pairs, should_stop=self.isInterruptionRequested)
+        except Exception as e:
+            logger.exception(f"UEX distance load failed: {e}")
+            known, error = {}, str(e)
+        self.finished.emit(known, self._pairs, error)
+
+
 class ShaderCacheWorker(QThread):
     """Clean or remove one Star Citizen shader cache folder.
 

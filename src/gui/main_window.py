@@ -1323,6 +1323,14 @@ class MainWindow(QMainWindow):
         self._uex_shops = None
         self._uex_shops_error = ""
         self._uex_shops_tried_at = None   # time.monotonic() of the last load
+        # The SCO Commodity tab (#630): its prices, as the shops above, and
+        # the terminal distances it asks for, one worker at a time.
+        self._uex_commodity_worker = None
+        self._uex_commodities = None
+        self._uex_commodities_error = ""
+        self._uex_commodities_tried_at = None
+        self._uex_distance_worker = None
+        self._uex_distances_wanted: set = set()
         # (base.ini, crafting index) paths and mtimes last fed to the drawer.
         self._sco_catalog_key = None
         # #268/#308: multi-channel scan state. _bp_scan_queue holds channels
@@ -8061,6 +8069,11 @@ class MainWindow(QMainWindow):
         # dropped while it runs would abort the exit.
         if self._uex_shop_worker is not None:
             self._uex_shop_worker.wait()
+        if self._uex_commodity_worker is not None:
+            self._uex_commodity_worker.wait()
+        if self._uex_distance_worker is not None:
+            self._uex_distance_worker.requestInterruption()
+            self._uex_distance_worker.wait()
 
         # Clean up workers. The close is committed from here: every prompt
         # that could call it off has been answered, so nothing new may start
@@ -9232,6 +9245,9 @@ class MainWindow(QMainWindow):
             self._sco_overlay.decoder_failed.connect(
                 lambda: self.statusBar().showMessage(tr("sco.decoder_stopped")))
             self._sco_overlay.hotkey_problem.connect(self._on_sco_hotkey_problem)
+            drawer = self._sco_overlay.drawer
+            drawer.commodity_refresh_requested.connect(self._refresh_sco_commodities)
+            drawer.commodity_distances_wanted.connect(self._want_sco_distances)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
@@ -9302,6 +9318,7 @@ class MainWindow(QMainWindow):
         if not self._sco_overlay.is_running():
             return
         self._refresh_sco_shops()
+        self._refresh_sco_commodities()
         if AppSettings.get_sco_option(AppSettings.SCO_LIVE_BLUEPRINT_WATCH):
             if self._sco_log_worker is None:
                 self._start_sco_log_watcher()
@@ -9343,6 +9360,79 @@ class MainWindow(QMainWindow):
         self._uex_shops_error = error
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.set_shop_data(self._uex_shops, error)
+
+    def _refresh_sco_commodities(self, force: bool = False):
+        """Load the Commodity tab's prices when the tab is shown and none are
+        loaded or they are over an hour old, or now when *force* (its Refresh
+        button). As the Item Finder's, off the GUI thread
+        (``uex_commodities.load_commodity_data``)."""
+        import time
+
+        from src.utils.uex_commodities import COMMODITY_CACHE_FILE, MAX_AGE_S
+        from src.utils.uex_shops import UEX_RETRY_S
+        if self._sco_overlay is None:
+            return
+        section = self._sco_overlay.drawer.commodity
+        if section.data is not self._uex_commodities:
+            section.set_data(self._uex_commodities, self._uex_commodities_error)
+        if self._uex_commodity_worker is not None or self._close_committed:
+            return
+        if not (AppSettings.get_sco_option(AppSettings.SCO_DRAWER) and AppSettings.get_sco_option(
+                AppSettings.SCO_DRAWER_SECTION_PREFIX + "commodity")):
+            return
+        if not force:
+            data = self._uex_commodities
+            if data is not None and 0 <= time.time() - data.fetched_at < MAX_AGE_S:
+                return
+            tried = self._uex_commodities_tried_at
+            if tried is not None and time.monotonic() - tried < UEX_RETRY_S:
+                return
+        self._uex_commodities_tried_at = time.monotonic()
+        from src.gui.workers import UexCommodityDataWorker
+        self._uex_commodity_worker = UexCommodityDataWorker(
+            AppSettings.get_cache_dir() / COMMODITY_CACHE_FILE, force=force)
+        self._uex_commodity_worker.finished.connect(self._on_uex_commodities_loaded)
+        self._uex_commodity_worker.start()
+
+    def _on_uex_commodities_loaded(self, data, error: str):
+        self._reap_worker(self._uex_commodity_worker)
+        self._uex_commodity_worker = None
+        if data is not None:
+            self._uex_commodities = data
+        self._uex_commodities_error = error
+        if self._sco_overlay is not None:
+            self._sco_overlay.drawer.commodity.set_data(self._uex_commodities, error)
+
+    def _want_sco_distances(self, pairs):
+        """The Commodity tab needs these terminal distances: ask UEX for them
+        on one worker, queueing what comes in while it runs."""
+        self._uex_distances_wanted |= set(pairs)
+        if self._uex_distance_worker is not None or self._close_committed \
+                or not self._uex_distances_wanted:
+            return
+        from src.gui.workers import UexDistanceWorker
+        from src.utils.uex_commodities import DISTANCE_CACHE_FILE
+        pairs, self._uex_distances_wanted = self._uex_distances_wanted, set()
+        self._uex_distance_worker = UexDistanceWorker(
+            AppSettings.get_cache_dir() / DISTANCE_CACHE_FILE, pairs)
+        self._uex_distance_worker.finished.connect(self._on_uex_distances_loaded)
+        self._uex_distance_worker.start()
+
+    def _on_uex_distances_loaded(self, known, pairs, error: str):
+        self._reap_worker(self._uex_distance_worker)
+        self._uex_distance_worker = None
+        if self._sco_overlay is not None:
+            section = self._sco_overlay.drawer.commodity
+            missing = {p for p in pairs if p not in known}
+            if missing and not error:
+                # Left for the next batch: a later render asks again. After
+                # a failure they wait for the tab's Refresh, so an offline
+                # PC is not asked in a loop.
+                section.distances_failed(missing)
+            if known:
+                section.set_distances(known)
+        if not error:
+            self._want_sco_distances(())
 
     def _stop_sco_log_watcher(self):
         if self._sco_log_worker is not None:

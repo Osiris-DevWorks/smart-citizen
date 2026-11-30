@@ -747,7 +747,7 @@ def test_sections_follow_the_options(qapp):
     overlay = ScoOverlay()
     overlay.drawer.open_section("minerals")
     overlay.set_options({"drawer_minerals": False})
-    assert overlay.drawer._handle.sections == ["blueprints", "crafting", "order", "finder"]
+    assert overlay.drawer._handle.sections == ["blueprints", "crafting", "order", "finder", "commodity"]
     # Switching off the open section closes the drawer.
     assert not overlay.drawer._panel.isVisibleTo(overlay.drawer)
     assert overlay.drawer.has_sections()
@@ -2661,7 +2661,7 @@ def _shop_data():
 
 
 def test_the_finder_has_a_magnifying_glass_tab_and_its_own_switch(qapp):
-    assert list(SECTION_ICONS)[-1] == "finder"
+    assert "finder" in SECTION_ICONS
     assert AppSettings.SCO_DRAWER_SECTION_PREFIX + "finder" in AppSettings.SCO_OPTION_SETTING
     drawer = BlueprintDrawer()
     drawer.open_section("finder")

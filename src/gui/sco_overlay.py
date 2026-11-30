@@ -74,6 +74,7 @@ from PyQt6.QtWidgets import (
 from src.gui.game_screen import game_screen
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_order import OrderSection
+from src.gui.sco_commodity import CommoditySection
 from src.utils.blueprint_meta import mission_display_name
 from src.utils.i18n import tr
 from src.utils.mining_catalog import (
@@ -909,6 +910,16 @@ def _finder_icon() -> QPainterPath:
     return path
 
 
+def _commodity_icon() -> QPainterPath:
+    """Two arrows passing each other: buy here, sell there."""
+    path = QPainterPath()
+    _polyline(path, (4, 8), (19, 8))
+    _polyline(path, (15, 4), (19, 8), (15, 12))
+    _polyline(path, (20, 16), (5, 16))
+    _polyline(path, (9, 12), (5, 16), (9, 20))
+    return path
+
+
 # Drawer sections in handle order, each with its icon on a 24-unit grid.
 SECTION_ICONS = {
     "blueprints": _blueprints_icon,
@@ -916,6 +927,7 @@ SECTION_ICONS = {
     "crafting": _crafting_icon,
     "order": _order_icon,
     "finder": _finder_icon,
+    "commodity": _commodity_icon,
 }
 
 
@@ -1162,6 +1174,10 @@ class BlueprintDrawer(QWidget):
     # from (the game), to be handed it back when the drawer closes. An
     # object, since a window handle can be past a 32-bit int.
     taking_focus = pyqtSignal(object)
+    # The Commodity section asks for prices (True: the player's Refresh) and
+    # for distances between UEX terminals (a set of pairs).
+    commodity_refresh_requested = pyqtSignal(bool)
+    commodity_distances_wanted = pyqtSignal(object)
 
     def __init__(self, colors: OverlayColors = DEFAULT_OVERLAY_COLORS):
         super().__init__(None, _OVERLAY_FLAGS)
@@ -1253,11 +1269,16 @@ class BlueprintDrawer(QWidget):
         self._finder_source.setWordWrap(True)
         finder_page.layout().addWidget(self._finder_source)
 
+        # Commodity (3.1.0, #630): where to buy and sell, from UEX.
+        self._commodity = CommoditySection()
+        self._commodity.refresh_requested.connect(self.commodity_refresh_requested)
+        self._commodity.distances_wanted.connect(self.commodity_distances_wanted)
+
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)
         self._section_pages = dict(zip(
             SECTION_ICONS,
-            (bp_page, mineral_page, crafting_page, self._order, finder_page)))
+            (bp_page, mineral_page, crafting_page, self._order, finder_page, self._commodity)))
         for page in self._section_pages.values():
             self._sections.addWidget(page)
         self._current: Optional[str] = None
@@ -1312,6 +1333,7 @@ class BlueprintDrawer(QWidget):
         self._render_crafting()
         self._order.retranslate_ui()
         self._render_finder()
+        self._commodity.retranslate_ui()
 
     def apply_colors(self, colors: OverlayColors) -> None:
         """Restyle the tab and panel, e.g. after the app theme changes."""
@@ -1443,6 +1465,10 @@ class BlueprintDrawer(QWidget):
         self._shops = shops
         self._shops_error = error
         self._render_finder()
+
+    @property
+    def commodity(self) -> "CommoditySection":
+        return self._commodity
 
     def set_items(self, meta: dict, owned: set) -> None:
         """Replace the list contents: ``{name: BlueprintItem}`` + owned names."""
