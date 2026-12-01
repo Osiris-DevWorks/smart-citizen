@@ -106,6 +106,7 @@ class TestStatusChecksWithUnusableCache:
         above it that refuses new ones changes nothing."""
         from src.utils.pak_extractor import (
             DATAFORGE_LIBS_SUBPATH, P4K_MTIME_STAMP, P4K_SIZE_STAMP,
+            write_dataforge_keep_stamp,
         )
 
         p4k = tmp_profile / "StarCitizen" / "LIVE" / "Data.p4k"
@@ -116,6 +117,7 @@ class TestStatusChecksWithUnusableCache:
         (leaf / DATAFORGE_LIBS_SUBPATH / "record.xml").write_text("<x/>", encoding="utf-8")
         (leaf / P4K_MTIME_STAMP).write_text(str(p4k.stat().st_mtime))
         (leaf / P4K_SIZE_STAMP).write_text(str(p4k.stat().st_size))
+        write_dataforge_keep_stamp(leaf)
         AppSettings.set_cache_dir(base)
         with new_folders_denied(base, base / "LIVE", base / "LIVE" / "cache", leaf):
             tab = _new_tab()

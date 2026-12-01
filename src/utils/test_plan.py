@@ -99,6 +99,7 @@ TEST_SECTIONS: list[dict] = [
             "Restart the app: the order is still there.",
             "Generate with Commodities ticked, then search NDB: the NDB-26, NDB-28 and NDB-30 Repeaters all show, and clicking one adds it with its materials.",
             "Search Novian: the Novian crossbows the Blueprint list shows (Novian Crossbow, \"Nighthunter\", \"Ghostmaker\") show here too, and one can be added.",
+            "With a DataForge cache from 3.0.x: the first start asks to extract DataForge again, once. Then on a weapon or armor line, a quality slider changes its stats.",
             "Search other items you know: they show whether you own them or not. Tick Owned only: only owned blueprints are listed.",
             "With the overlay running, mark a blueprint owned in the Blueprint Tracker tab: the Order card's not-owned mark goes at once.",
             "Type a name, click Save, then New order. Pick the name under Saved orders and click Load: the order comes back. The file is in your data folder under orders.",
