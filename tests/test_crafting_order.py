@@ -295,6 +295,49 @@ class TestGeneratorSlots:
         assert "NDB-30 Repeater" in tungsten_items
         assert "Base Template Gun" not in tungsten_items
 
+    def test_a_rewarded_blueprint_in_templates_is_kept(self, gen, records):
+        """Amr's Novian crossbow report: missions reward the crossbows, whose
+        blueprints sit in fpsgear/weapons/$templates, so the Blueprint list
+        showed them and the Order tab did not. A template a reward pool hands
+        out is kept; one no pool names is still left out."""
+        bp_root = records / "crafting" / "blueprints" / "crafting"
+        tpl = bp_root / "fpsgear" / "weapons" / "$templates"
+        tpl.mkdir(parents=True)
+        rifle = (bp_root / "fpsgear" / "weapons" / "bp_craft_test_rifle.xml").read_text(
+            encoding="utf-8"
+        )
+
+        def with_ref(ref):
+            return rifle.replace(
+                '__type="CraftingBlueprintRecord"',
+                f'__type="CraftingBlueprintRecord" __ref="{ref}"',
+                1,
+            )
+
+        bow_ref = "aaaaaaaa-0000-0000-0000-000000000001"
+        (tpl / "bp_craft_utfl_crossbow_ballistic_01.xml").write_text(
+            with_ref(bow_ref), encoding="utf-8"
+        )
+        (tpl / "bp_craft_test_base.xml").write_text(
+            with_ref("aaaaaaaa-0000-0000-0000-000000000002"), encoding="utf-8"
+        )
+        pools = records / "crafting" / "blueprintrewards" / "pools"
+        pools.mkdir(parents=True)
+        (pools / "bp_rewards_test.xml").write_text(
+            '<BlueprintPoolRecord.bp_rewards_test __ref="bbbbbbbb-0000-0000-0000-000000000001">'
+            f'<blueprintRewards><BlueprintReward blueprintRecord="{bow_ref}"/>'
+            "</blueprintRewards></BlueprintPoolRecord.bp_rewards_test>",
+            encoding="utf-8",
+        )
+        by_file = {"utfl_crossbow_ballistic_01": "Novian Crossbow", "test_base": "Base Gun"}
+        index, order = _scan(
+            gen, records, entity_names={OUTPUT: "item_NameUnresolved"}, by_filename=by_file
+        )
+        names = {bp["n"] for bp in order["blueprints"]}
+        assert "Novian Crossbow" in names and "Base Gun" not in names
+        tungsten_items = {item for _cat, item in index["tungsten"]["items"]}
+        assert "Novian Crossbow" in tungsten_items and "Base Gun" not in tungsten_items
+
     def test_the_kept_templates_follow_the_event_list(self, gen):
         from src.utils.blueprint_meta import MANUAL_BLUEPRINT_ITEMS
 

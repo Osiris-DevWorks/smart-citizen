@@ -98,6 +98,7 @@ TEST_SECTIONS: list[dict] = [
             "Watch minerals: the Minerals tab ticks the order's minerals. New order needs a second click, and its Sure? stays on screen.",
             "Restart the app: the order is still there.",
             "Generate with Commodities ticked, then search NDB: the NDB-26, NDB-28 and NDB-30 Repeaters all show, and clicking one adds it with its materials.",
+            "Search Novian: the Novian crossbows the Blueprint list shows (Novian Crossbow, \"Nighthunter\", \"Ghostmaker\") show here too, and one can be added.",
             "Search other items you know: they show whether you own them or not. Tick Owned only: only owned blueprints are listed.",
             "With the overlay running, mark a blueprint owned in the Blueprint Tracker tab: the Order card's not-owned mark goes at once.",
             "Type a name, click Save, then New order. Pick the name under Saved orders and click Load: the order comes back. The file is in your data folder under orders.",
