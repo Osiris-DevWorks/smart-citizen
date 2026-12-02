@@ -132,6 +132,23 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Overlay: game telemetry panel (test)",
+        "items": [
+            "Overlay tab, Game telemetry (test): click Open Telemetry with no overlay running. A window opens with SAMPLE DATA readouts, and the button reads Close Telemetry.",
+            "Maximize the window on another monitor: its readouts grow and spread into columns to fill it. Drag it small again: it shrinks to one narrow column and no smaller.",
+            "Click Dock: the panel sits at the screen edge over the game, in the drawer's look. Its tab folds it away and opens it out. Undock brings the window back where it was.",
+            "On the panel's small screen map (Dock at:), click another cell: the panel docks there, and the Overlay tab's Docked position shows the same place.",
+            "With two monitors, click the button beside the map: the panel moves to the next screen, and Game's screen follows the game again. With one monitor there is no button.",
+            "Pick another monitor on the screen button, then click Full screen above it: the window fills that monitor, taskbar too. Exit full screen or Esc puts it back.",
+            "Start the game and pick its monitor on the screen button: Full screen is greyed out. Pick your other monitor: it can be clicked again.",
+            "Start the overlay, then dock the telemetry panel at the drawer's place on its screen: it becomes one of the drawer's tabs. Pick another place: it is its own panel again.",
+            "Click another window, then Undock on the docked panel: the window comes up in front of it with the focus. Do the same from the drawer's telemetry tab.",
+            "In game with the panel docked, aim and fire across it: your shots are not stopped. Hold F so the pointer shows: its tab, its map and Undock take clicks.",
+            "Close the app with the panel open and start it again: it opens as it was left. Close the window with its own X: the tab's button reads Open Telemetry and it stays closed.",
+            "Select German: the panel's heading, buttons, labels and the map's tooltips are in German. The sample ship and place names stay as they are.",
+        ],
+    },
+    {
         "title": "Overlay: Commodity tab (#630)",
         "items": [
             "Start the overlay and open the two-arrows tab: a line says game telemetry is not available, and the bottom line says where the prices are from and when they were updated.",
@@ -177,6 +194,16 @@ TEST_SECTIONS: list[dict] = [
             "Without the tag tree (before the first extraction), a wave that spawns 3 or 4 ships reads Hostile Wave x3-4, not every option added up.",
             "Enhancements tab: untick Cooldown, then Hostiles, and generate: each line leaves the mission text.",
             "Select German and generate: ship names come from the German strings and the words (Abklingzeit, oder, Welle, eines von) are German.",
+        ],
+    },
+    {
+        "title": "Overlay: drawer after a screen change (#583)",
+        "items": [
+            "Start the overlay, drawer closed at middle right. Change the Windows display scale (e.g. 100% to 150%): within a second the drawer is back against the right edge at its usual size.",
+            "Open the drawer and change the scale back: it stays open and docks back against the edge.",
+            "With the overlay running, change the screen resolution: the drawer docks back against its edge, fully on the screen.",
+            "Drawer at bottom right: turn taskbar auto-hide on, then off. The drawer moves down to the screen's bottom edge, then back up above the taskbar.",
+            "Windows 10 only: move the taskbar to the right edge, then back to the bottom. Each time the drawer docks beside the taskbar, never under it.",
         ],
     },
     {

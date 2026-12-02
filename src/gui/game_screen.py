@@ -4,7 +4,8 @@ The game window is found by its window class and title (``FindWindowW``) and
 its monitor by the window handle (``MonitorFromWindow``, ``GetMonitorInfoW``).
 That is all: no handle to the game process, no memory reads, no hooks and no
 input, so Easy Anti-Cheat has nothing to see. Off Windows, or with the game
-not running, ``game_screen()`` falls back to the primary screen.
+not running, ``game_screen()`` falls back to the primary screen, and
+``running_game_screen()`` gives None.
 
 A Win32 monitor is matched to a ``QScreen`` by its device name, and failing
 that by its rectangle: Qt on Windows keeps a screen's top-left in native
@@ -120,14 +121,20 @@ def screen_for_monitor(monitor: GameMonitor, screens: Iterable[QScreen]) -> Opti
     return same_corner[0] if same_corner else None
 
 
-def game_screen(find: Callable[[], Optional[GameMonitor]] = find_game_monitor) -> Optional[QScreen]:
-    """The screen Star Citizen is on, else the primary screen."""
-    primary = QGuiApplication.primaryScreen()
+def running_game_screen(
+        find: Callable[[], Optional[GameMonitor]] = find_game_monitor) -> Optional[QScreen]:
+    """The screen Star Citizen is on, or None while it is not running (or its
+    window cannot be looked up, or matches no screen)."""
     try:
         monitor = find()
     except OSError:
         logger.debug("SCO: could not look up the game window", exc_info=True)
-        return primary
+        return None
     if monitor is None:
-        return primary
-    return screen_for_monitor(monitor, QGuiApplication.screens()) or primary
+        return None
+    return screen_for_monitor(monitor, QGuiApplication.screens())
+
+
+def game_screen(find: Callable[[], Optional[GameMonitor]] = find_game_monitor) -> Optional[QScreen]:
+    """The screen Star Citizen is on, else the primary screen."""
+    return running_game_screen(find) or QGuiApplication.primaryScreen()
