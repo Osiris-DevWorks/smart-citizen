@@ -241,7 +241,9 @@ jobs:
             # Inno signs Setup.exe and the uninstaller itself, so the
             # uninstaller it writes into the install folder is signed too.
             $signScript = Join-Path $env:GITHUB_WORKSPACE "scripts\build\sign_file.ps1"
-            & $iscc /DSIGN "/Sazure=pwsh -NoProfile -ExecutionPolicy Bypass -File `"$signScript`" `$f" installer.iss
+            # Inno turns $q into a quote and $f into the quoted file name.
+            # Quotes written here would reach ISCC backslash-escaped.
+            & $iscc /DSIGN "/Sazure=pwsh -NoProfile -ExecutionPolicy Bypass -File `$q$signScript`$q `$f" installer.iss
           } else {
             & $iscc installer.iss
           }
