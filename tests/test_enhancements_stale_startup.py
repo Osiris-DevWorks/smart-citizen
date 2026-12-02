@@ -66,7 +66,7 @@ from src.gui.workers import EnhancementsGeneratorWorker  # noqa: E402
 from src.utils.i18n import tr  # noqa: E402
 from src.utils.pak_extractor import (  # noqa: E402
     DATAFORGE_LOOKUPS_SUBPATH, DATAFORGE_RECORDS_SUBPATH,
-    P4K_MTIME_STAMP, P4K_SIZE_STAMP,
+    P4K_MTIME_STAMP, P4K_SIZE_STAMP, write_dataforge_keep_stamp,
 )
 from src.utils.atomic_io import atomic_write_text  # noqa: E402
 from src.utils.blueprint_meta import MISSION_BLUEPRINT_DESCS_FILE  # noqa: E402
@@ -107,6 +107,7 @@ class _Disk:
         (records / "x.xml").write_text("<x/>", encoding="utf-8")
         stat = self.p4k.stat()
         (forge / P4K_MTIME_STAMP).write_text(str(stat.st_mtime), encoding="utf-8")
+        write_dataforge_keep_stamp(forge)
         size = stat.st_size + 1 if outdated else stat.st_size
         (forge / P4K_SIZE_STAMP).write_text(str(size), encoding="utf-8")
         return AppSettings.get_dataforge_build_key(forge)

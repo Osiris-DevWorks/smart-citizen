@@ -1316,6 +1316,8 @@ class MainWindow(QMainWindow):
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
+        # Set while the live watch waits for the first load of strings (#627).
+        self._sco_log_waits_for_strings = False
         self._sco_log_worker = None
         # The Item Finder's shop data load (UEX, 3.1.0), and the data and
         # error it last gave, kept for a drawer built after it finished.
@@ -1323,6 +1325,14 @@ class MainWindow(QMainWindow):
         self._uex_shops = None
         self._uex_shops_error = ""
         self._uex_shops_tried_at = None   # time.monotonic() of the last load
+        # The SCO Commodity tab (#630): its prices, as the shops above, and
+        # the terminal distances it asks for, one worker at a time.
+        self._uex_commodity_worker = None
+        self._uex_commodities = None
+        self._uex_commodities_error = ""
+        self._uex_commodities_tried_at = None
+        self._uex_distance_worker = None
+        self._uex_distances_wanted: set = set()
         # (base.ini, crafting index) paths and mtimes last fed to the drawer.
         self._sco_catalog_key = None
         # #268/#308: multi-channel scan state. _bp_scan_queue holds channels
@@ -8061,6 +8071,11 @@ class MainWindow(QMainWindow):
         # dropped while it runs would abort the exit.
         if self._uex_shop_worker is not None:
             self._uex_shop_worker.wait()
+        if self._uex_commodity_worker is not None:
+            self._uex_commodity_worker.wait()
+        if self._uex_distance_worker is not None:
+            self._uex_distance_worker.requestInterruption()
+            self._uex_distance_worker.wait()
 
         # Clean up workers. The close is committed from here: every prompt
         # that could call it off has been answered, so nothing new may start
@@ -8858,6 +8873,10 @@ class MainWindow(QMainWindow):
         # Every Owned change ends here, so this is where Smart Sync pushes it
         # (#567). A sync that changes nothing writes nothing.
         self._schedule_smart_sync()
+        # A live watch that waited for strings (#627) starts with the load
+        # that brings them, last, so nothing it raises cuts the load short.
+        if getattr(self, "_sco_log_waits_for_strings", False) and self._known_item_names:
+            self._start_sco_log_watcher()
 
     # -- Smart Sync (#567) ----------------------------------------------------
     #
@@ -9213,15 +9232,15 @@ class MainWindow(QMainWindow):
     # -- Smart Citizen Overlay (SCO) ------------------------------------------
 
     def _toggle_sco_overlay(self, checked: bool):
-        """Start or stop the overlay windows and the live Game.log watcher."""
+        """Start or stop the overlay windows and the live Game.log watcher.
+
+        Starts with or without generated enhancements (#627): the scan
+        decoder, Minerals, the Item Finder and the Game.log watch need none,
+        and a drawer section with no data says what to generate. A later
+        load fills a running drawer (``_recompute_owned``).
+        """
         if not checked:
             self._stop_sco_overlay()
-            return
-        if not self._blueprint_meta:
-            QMessageBox.information(
-                self, tr("sco.no_blueprints_title"), tr("sco.no_blueprints_body")
-            )
-            self.sco_btn.setChecked(False)
             return
         if self._sco_overlay is None:
             from src.gui.sco_overlay import ScoOverlay
@@ -9232,6 +9251,9 @@ class MainWindow(QMainWindow):
             self._sco_overlay.decoder_failed.connect(
                 lambda: self.statusBar().showMessage(tr("sco.decoder_stopped")))
             self._sco_overlay.hotkey_problem.connect(self._on_sco_hotkey_problem)
+            drawer = self._sco_overlay.drawer
+            drawer.commodity_refresh_requested.connect(self._refresh_sco_commodities)
+            drawer.commodity_distances_wanted.connect(self._want_sco_distances)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
@@ -9249,14 +9271,19 @@ class MainWindow(QMainWindow):
         a compendium mineral still finds its material through the English
         internal key (CraftingIndex.material_key_for). Both files are re-read
         only when one of them changed since the last feed.
+
+        Both are named without making a folder (``get_base_ini_leaf``, #564):
+        the overlay can start before anything was extracted (#627), and a
+        read must neither make the cache folders nor raise where Windows
+        refuses them. A missing file reads as empty.
         """
         from src.utils.mining_catalog import (
             CRAFTING_INDEX_FILE, load_crafting_index, read_compendium,
         )
-        base_ini = AppSettings.get_base_ini_path(AppSettings.DEFAULT_LANGUAGE)
-        index = AppSettings.get_enhancements_dir() / CRAFTING_INDEX_FILE
-        if not index.exists():
-            index = AppSettings.get_enhancements_dir(AppSettings.DEFAULT_LANGUAGE) / CRAFTING_INDEX_FILE
+        base_ini = AppSettings.get_base_ini_leaf(AppSettings.DEFAULT_LANGUAGE)
+        index = AppSettings.get_base_ini_leaf().parent / CRAFTING_INDEX_FILE
+        if not os.path.isfile(index):  # never raises, unlike Path.exists on 3.11
+            index = base_ini.parent / CRAFTING_INDEX_FILE
 
         def stamp(path):
             try:
@@ -9302,6 +9329,7 @@ class MainWindow(QMainWindow):
         if not self._sco_overlay.is_running():
             return
         self._refresh_sco_shops()
+        self._refresh_sco_commodities()
         if AppSettings.get_sco_option(AppSettings.SCO_LIVE_BLUEPRINT_WATCH):
             if self._sco_log_worker is None:
                 self._start_sco_log_watcher()
@@ -9330,8 +9358,17 @@ class MainWindow(QMainWindow):
         if tried is not None and time.monotonic() - tried < UEX_RETRY_S:
             return
         self._uex_shops_tried_at = time.monotonic()
+        try:
+            cache_file = AppSettings.get_cache_dir() / SHOP_CACHE_FILE
+        except OSError as e:
+            # The overlay can start before anything was ever written to the
+            # data folder (#627), whose cache folder Windows may refuse. Then
+            # there is no shop list: the finder keeps saying it is loading,
+            # and this is tried again after UEX_RETRY_S, as offline.
+            logger.warning(f"SCO Item Finder: no cache folder for the shop list: {e}")
+            return
         from src.gui.workers import UexShopDataWorker
-        self._uex_shop_worker = UexShopDataWorker(AppSettings.get_cache_dir() / SHOP_CACHE_FILE)
+        self._uex_shop_worker = UexShopDataWorker(cache_file)
         self._uex_shop_worker.finished.connect(self._on_uex_shops_loaded)
         self._uex_shop_worker.start()
 
@@ -9344,7 +9381,81 @@ class MainWindow(QMainWindow):
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.set_shop_data(self._uex_shops, error)
 
+    def _refresh_sco_commodities(self, force: bool = False):
+        """Load the Commodity tab's prices when the tab is shown and none are
+        loaded or they are over an hour old, or now when *force* (its Refresh
+        button). As the Item Finder's, off the GUI thread
+        (``uex_commodities.load_commodity_data``)."""
+        import time
+
+        from src.utils.uex_commodities import COMMODITY_CACHE_FILE, MAX_AGE_S
+        from src.utils.uex_shops import UEX_RETRY_S
+        if self._sco_overlay is None:
+            return
+        section = self._sco_overlay.drawer.commodity
+        if section.data is not self._uex_commodities:
+            section.set_data(self._uex_commodities, self._uex_commodities_error)
+        if self._uex_commodity_worker is not None or self._close_committed:
+            return
+        if not (AppSettings.get_sco_option(AppSettings.SCO_DRAWER) and AppSettings.get_sco_option(
+                AppSettings.SCO_DRAWER_SECTION_PREFIX + "commodity")):
+            return
+        if not force:
+            data = self._uex_commodities
+            if data is not None and 0 <= time.time() - data.fetched_at < MAX_AGE_S:
+                return
+            tried = self._uex_commodities_tried_at
+            if tried is not None and time.monotonic() - tried < UEX_RETRY_S:
+                return
+        self._uex_commodities_tried_at = time.monotonic()
+        from src.gui.workers import UexCommodityDataWorker
+        self._uex_commodity_worker = UexCommodityDataWorker(
+            AppSettings.get_cache_dir() / COMMODITY_CACHE_FILE, force=force)
+        self._uex_commodity_worker.finished.connect(self._on_uex_commodities_loaded)
+        self._uex_commodity_worker.start()
+
+    def _on_uex_commodities_loaded(self, data, error: str):
+        self._reap_worker(self._uex_commodity_worker)
+        self._uex_commodity_worker = None
+        if data is not None:
+            self._uex_commodities = data
+        self._uex_commodities_error = error
+        if self._sco_overlay is not None:
+            self._sco_overlay.drawer.commodity.set_data(self._uex_commodities, error)
+
+    def _want_sco_distances(self, pairs):
+        """The Commodity tab needs these terminal distances: ask UEX for them
+        on one worker, queueing what comes in while it runs."""
+        self._uex_distances_wanted |= set(pairs)
+        if self._uex_distance_worker is not None or self._close_committed \
+                or not self._uex_distances_wanted:
+            return
+        from src.gui.workers import UexDistanceWorker
+        from src.utils.uex_commodities import DISTANCE_CACHE_FILE
+        pairs, self._uex_distances_wanted = self._uex_distances_wanted, set()
+        self._uex_distance_worker = UexDistanceWorker(
+            AppSettings.get_cache_dir() / DISTANCE_CACHE_FILE, pairs)
+        self._uex_distance_worker.finished.connect(self._on_uex_distances_loaded)
+        self._uex_distance_worker.start()
+
+    def _on_uex_distances_loaded(self, known, pairs, error: str):
+        self._reap_worker(self._uex_distance_worker)
+        self._uex_distance_worker = None
+        if self._sco_overlay is not None:
+            section = self._sco_overlay.drawer.commodity
+            missing = {p for p in pairs if p not in known}
+            if missing and not error:
+                # Left for the next batch: a later render asks again. After
+                # a failure they wait for the tab's Refresh, so an offline
+                # PC is not asked in a loop.
+                section.distances_failed(missing)
+            if known:
+                section.set_distances(known)
+        if not error:
+            self._want_sco_distances(())
+
     def _stop_sco_log_watcher(self):
+        self._sco_log_waits_for_strings = False
         if self._sco_log_worker is not None:
             self._sco_log_worker.requestInterruption()
             self._reap_worker(self._sco_log_worker)
@@ -9361,8 +9472,20 @@ class MainWindow(QMainWindow):
         language switch does not: the running game keeps the language it was
         started in, so the watch keeps the notification texts it started
         with (#564).
+
+        It waits for loaded strings (#627, the overlay can start before any
+        are): the names a log holds are matched to items (#372) and renamed
+        across languages (#569) through them. ``_recompute_owned`` starts it
+        with the first load. It misses nothing meanwhile, since it reads the
+        current Game.log from the Scan's watermark whenever it starts.
         """
         from src.utils.blueprint_log_scanner import LIVE_LOG_NAME
+        if not getattr(self, "_known_item_names", None):
+            if not getattr(self, "_sco_log_waits_for_strings", False):
+                logger.info("SCO: live blueprint watch waits for strings to load")
+            self._sco_log_waits_for_strings = True
+            return
+        self._sco_log_waits_for_strings = False
         channel = AppSettings.get_active_channel()
         if channel not in _SCANNED_CHANNELS:
             logger.info(f"SCO: live blueprint watch off on {channel} (LIVE and HOTFIX only)")

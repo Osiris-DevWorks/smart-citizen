@@ -3670,13 +3670,9 @@
       "ht": "",
       "at": "新增：{names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen 疊加層"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "尚未載入藍圖資料。請先載入字串，然後再啟動疊加層。"
+      "at": "還沒有藍圖資料。提取 DataForge，然後勾選 Missions 及其藍圖欄位生成增強內容。"
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3724,11 +3720,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "沒有符合的礦物。如果清單一直是空的，請先載入字串。"
+      "at": "還沒有礦物資料。請在配置標籤頁點選“從 Data.p4k 提取”（高階模式）。"
     },
     "crafting_none": {
       "ht": "",
-      "at": "沒有符合的結果。擷取 DataForge，然後勾選 Commodities 或 Journal 產生增強內容，即可填入此清單。"
+      "at": "還沒有製造資料。提取 DataForge，然後勾選 Commodities 或 Journal 生成增強內容。"
     },
     "system_other": {
       "ht": "",
@@ -4065,6 +4061,230 @@
     "finder_more": {
       "ht": "",
       "at": "顯示 {total} 個物品中的 {shown} 個。繼續輸入以縮小範圍。"
+    },
+    "section_finder": {
+      "ht": "",
+      "at": "物品搜尋"
+    },
+    "section_commodity": {
+      "ht": "",
+      "at": "商品"
+    },
+    "commodity_search_placeholder": {
+      "ht": "",
+      "at": "輸入商品..."
+    },
+    "commodity_no_telemetry": {
+      "ht": "",
+      "at": "遊戲遙測無法使用。請在下方設定你的位置、飛船和餘額。"
+    },
+    "commodity_here": {
+      "ht": "",
+      "at": "我在"
+    },
+    "commodity_here_placeholder": {
+      "ht": "",
+      "at": "輸入太空站、城市或前哨..."
+    },
+    "commodity_ship": {
+      "ht": "",
+      "at": "飛船"
+    },
+    "commodity_ship_placeholder": {
+      "ht": "",
+      "at": "輸入你的飛船..."
+    },
+    "commodity_wallet": {
+      "ht": "",
+      "at": "餘額"
+    },
+    "commodity_wallet_placeholder": {
+      "ht": "",
+      "at": "你的 aUEC"
+    },
+    "commodity_telemetry": {
+      "ht": "",
+      "at": "遙測"
+    },
+    "commodity_telemetry_tip": {
+      "ht": "",
+      "at": "由遊戲遙測填入。"
+    },
+    "commodity_hold_affordable": {
+      "ht": "",
+      "at": "可負擔貨艙"
+    },
+    "commodity_hold_affordable_tip": {
+      "ht": "",
+      "at": "依餘額能買到的量(不超過飛船貨艙)計算路線。"
+    },
+    "commodity_hold_full": {
+      "ht": "",
+      "at": "滿貨艙"
+    },
+    "commodity_hold_full_tip": {
+      "ht": "",
+      "at": "依飛船滿貨艙計算路線。"
+    },
+    "commodity_system_all": {
+      "ht": "",
+      "at": "所有星系"
+    },
+    "commodity_place_any": {
+      "ht": "",
+      "at": "任何地方"
+    },
+    "commodity_place_station": {
+      "ht": "",
+      "at": "太空站"
+    },
+    "commodity_place_ground": {
+      "ht": "",
+      "at": "地面"
+    },
+    "commodity_stock_any": {
+      "ht": "",
+      "at": "任意庫存"
+    },
+    "commodity_stock_hold": {
+      "ht": "",
+      "at": "能裝滿貨艙"
+    },
+    "commodity_sort": {
+      "ht": "",
+      "at": "排序:"
+    },
+    "commodity_sort_price": {
+      "ht": "",
+      "at": "最佳價格"
+    },
+    "commodity_sort_nearest": {
+      "ht": "",
+      "at": "最近"
+    },
+    "commodity_sort_nearest_tip": {
+      "ht": "",
+      "at": "請先設定你的位置。"
+    },
+    "commodity_col_place": {
+      "ht": "",
+      "at": "地點"
+    },
+    "commodity_col_price": {
+      "ht": "",
+      "at": "aUEC"
+    },
+    "commodity_col_distance": {
+      "ht": "",
+      "at": "Gm"
+    },
+    "commodity_routes": {
+      "ht": "",
+      "at": "最佳路線 ({scu} SCU)"
+    },
+    "commodity_routes_per_scu": {
+      "ht": "",
+      "at": "最佳路線 (每 SCU)"
+    },
+    "commodity_buy": {
+      "ht": "",
+      "at": "購買地 (最便宜)"
+    },
+    "commodity_buy_nearest": {
+      "ht": "",
+      "at": "購買地 (最近)"
+    },
+    "commodity_sell": {
+      "ht": "",
+      "at": "出售地 (最高價)"
+    },
+    "commodity_sell_nearest": {
+      "ht": "",
+      "at": "出售地 (最近)"
+    },
+    "commodity_none": {
+      "ht": "",
+      "at": "找不到"
+    },
+    "commodity_route": {
+      "ht": "",
+      "at": "{origin} → {destination}"
+    },
+    "commodity_other_system": {
+      "ht": "",
+      "at": "在另一個星系:{system}"
+    },
+    "commodity_route_tip": {
+      "ht": "",
+      "at": "在 {origin} 以 {buy} aUEC 購買\n在 {destination} 以 {sell} aUEC 出售\n利潤:每 SCU {margin} aUEC\n庫存:{stock} SCU,需求:{demand} SCU\n價格回報於 {buy_age} 和 {sell_age}"
+    },
+    "commodity_route_from_you": {
+      "ht": "",
+      "at": "從你到起點 {gm} Gm"
+    },
+    "commodity_buy_tip": {
+      "ht": "",
+      "at": "{where}\n購買價:每 SCU {price} aUEC\n庫存:{scu} SCU\n回報於 {age}"
+    },
+    "commodity_sell_tip": {
+      "ht": "",
+      "at": "{where}\n出售價:每 SCU {price} aUEC\n需求:{scu} SCU\n回報於 {age}"
+    },
+    "commodity_age_minutes": {
+      "ht": "",
+      "at": "{n} 分鐘前"
+    },
+    "commodity_age_hours": {
+      "ht": "",
+      "at": "{n} 小時前"
+    },
+    "commodity_age_days": {
+      "ht": "",
+      "at": "{n} 天前"
+    },
+    "commodity_age_unknown": {
+      "ht": "",
+      "at": "未知時間"
+    },
+    "commodity_loading": {
+      "ht": "",
+      "at": "正在從 UEX 載入價格..."
+    },
+    "commodity_failed": {
+      "ht": "",
+      "at": "無法連線 UEX 取得價格。請檢查網路連線,然後按重新整理。"
+    },
+    "commodity_source": {
+      "ht": "",
+      "at": "價格來自 {site},由玩家回報。更新於 {updated}。"
+    },
+    "commodity_offline": {
+      "ht": "",
+      "at": "無法連線 UEX,這是上次儲存的副本。"
+    },
+    "commodity_refresh": {
+      "ht": "",
+      "at": "重新整理"
+    },
+    "commodity_refresh_tip": {
+      "ht": "",
+      "at": "立即從 UEX 重新取得價格。"
+    },
+    "commodity_no_wallet": {
+      "ht": "",
+      "at": "輸入餘額以使用可負擔貨艙。在此之前路線以滿貨艙計算。"
+    },
+    "commodity_no_here": {
+      "ht": "",
+      "at": "設定你的位置以查看與你的距離。"
+    },
+    "commodity_start": {
+      "ht": "",
+      "at": "輸入商品以查看在哪裡買賣。"
+    },
+    "commodity_unknown": {
+      "ht": "",
+      "at": "UEX 沒有此商品的價格。"
     }
   },
   "overlay": {
@@ -4355,6 +4575,14 @@
     "drawer_order_hint": {
       "ht": "",
       "at": "建立製造訂單，依品質查看所需的每種材料。需要擷取 DataForge。"
+    },
+    "drawer_commodity": {
+      "ht": "",
+      "at": "商品"
+    },
+    "drawer_commodity_hint": {
+      "ht": "",
+      "at": "輸入商品以查看在哪裡買賣以及最佳貿易路線。價格透過網路來自 UEX,由玩家回報。"
     }
   },
   "shader_cache": {

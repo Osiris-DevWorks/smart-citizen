@@ -2243,6 +2243,7 @@ class TestDataForgeQuestionAfterASuccess:
         records.mkdir(parents=True)
         (records / "ship.xml").write_text("<ship/>", encoding="utf-8")
         (leaf / pe.P4K_MTIME_STAMP).write_text("0", encoding="utf-8")
+        pe.write_dataforge_keep_stamp(leaf)
         size = p4k.stat().st_size + (0 if fresh else 1)
         (leaf / pe.P4K_SIZE_STAMP).write_text(str(size), encoding="utf-8")
 
@@ -2785,6 +2786,7 @@ class TestStartupRefreshPrompt:
         stat = p4k.stat()
         (leaf / pe.P4K_MTIME_STAMP).write_text(str(stat.st_mtime))
         (leaf / pe.P4K_SIZE_STAMP).write_text(str(stat.st_size))
+        pe.write_dataforge_keep_stamp(leaf)
         MainWindow._maybe_prompt_dataforge_refresh(me)
         box.question.assert_not_called()
 

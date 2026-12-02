@@ -3434,13 +3434,9 @@
       "ht": "",
       "at": "Новые: {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen Overlay"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "Данные чертежей ещё не загружены. Сначала загрузите строки, затем запустите оверлей."
+      "at": "Данных чертежей пока нет. Извлеките DataForge, затем сгенерируйте улучшения с отмеченной категорией Missions и её полем «Чертежи»."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3488,11 +3484,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "Нет подходящих минералов. Если список остаётся пустым, сначала загрузите строки."
+      "at": "Данных о минералах пока нет. Нажмите «Извлечь из Data.p4k» на вкладке «Настройки» (расширенный режим)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "Совпадений нет. Чтобы заполнить этот список, извлеките DataForge, затем сгенерируйте улучшения с отмеченными категориями Commodities или Journal."
+      "at": "Данных для крафта пока нет. Извлеките DataForge, затем сгенерируйте улучшения с отмеченными категориями Commodities или Journal."
     },
     "system_other": {
       "ht": "",
@@ -3829,6 +3825,230 @@
     "finder_more": {
       "ht": "",
       "at": "Показано {shown} из {total} предметов. Введите больше, чтобы сузить поиск."
+    },
+    "section_finder": {
+      "ht": "",
+      "at": "Поиск предметов"
+    },
+    "section_commodity": {
+      "ht": "",
+      "at": "Товары"
+    },
+    "commodity_search_placeholder": {
+      "ht": "",
+      "at": "Введите товар..."
+    },
+    "commodity_no_telemetry": {
+      "ht": "",
+      "at": "Телеметрия игры недоступна. Укажите ниже, где вы, ваш корабль и баланс."
+    },
+    "commodity_here": {
+      "ht": "",
+      "at": "Я в"
+    },
+    "commodity_here_placeholder": {
+      "ht": "",
+      "at": "Введите станцию, город или аванпост..."
+    },
+    "commodity_ship": {
+      "ht": "",
+      "at": "Корабль"
+    },
+    "commodity_ship_placeholder": {
+      "ht": "",
+      "at": "Введите ваш корабль..."
+    },
+    "commodity_wallet": {
+      "ht": "",
+      "at": "Баланс"
+    },
+    "commodity_wallet_placeholder": {
+      "ht": "",
+      "at": "Ваши aUEC"
+    },
+    "commodity_telemetry": {
+      "ht": "",
+      "at": "телеметрия"
+    },
+    "commodity_telemetry_tip": {
+      "ht": "",
+      "at": "Заполнено из телеметрии игры."
+    },
+    "commodity_hold_affordable": {
+      "ht": "",
+      "at": "Доступный трюм"
+    },
+    "commodity_hold_affordable_tip": {
+      "ht": "",
+      "at": "Рассчитывать маршруты по тому, что можно купить на ваш баланс, до объёма трюма."
+    },
+    "commodity_hold_full": {
+      "ht": "",
+      "at": "Полный трюм"
+    },
+    "commodity_hold_full_tip": {
+      "ht": "",
+      "at": "Рассчитывать маршруты по полному трюму корабля."
+    },
+    "commodity_system_all": {
+      "ht": "",
+      "at": "Все системы"
+    },
+    "commodity_place_any": {
+      "ht": "",
+      "at": "Везде"
+    },
+    "commodity_place_station": {
+      "ht": "",
+      "at": "Станции"
+    },
+    "commodity_place_ground": {
+      "ht": "",
+      "at": "Поверхность"
+    },
+    "commodity_stock_any": {
+      "ht": "",
+      "at": "Любой запас"
+    },
+    "commodity_stock_hold": {
+      "ht": "",
+      "at": "Заполняет мой трюм"
+    },
+    "commodity_sort": {
+      "ht": "",
+      "at": "Сортировка:"
+    },
+    "commodity_sort_price": {
+      "ht": "",
+      "at": "Лучшая цена"
+    },
+    "commodity_sort_nearest": {
+      "ht": "",
+      "at": "Ближайшие"
+    },
+    "commodity_sort_nearest_tip": {
+      "ht": "",
+      "at": "Сначала укажите, где вы."
+    },
+    "commodity_col_place": {
+      "ht": "",
+      "at": "Место"
+    },
+    "commodity_col_price": {
+      "ht": "",
+      "at": "aUEC"
+    },
+    "commodity_col_distance": {
+      "ht": "",
+      "at": "Гм"
+    },
+    "commodity_routes": {
+      "ht": "",
+      "at": "Лучшие маршруты ({scu} SCU)"
+    },
+    "commodity_routes_per_scu": {
+      "ht": "",
+      "at": "Лучшие маршруты (за SCU)"
+    },
+    "commodity_buy": {
+      "ht": "",
+      "at": "Купить в (дешевле)"
+    },
+    "commodity_buy_nearest": {
+      "ht": "",
+      "at": "Купить в (ближе)"
+    },
+    "commodity_sell": {
+      "ht": "",
+      "at": "Продать в (лучшая цена)"
+    },
+    "commodity_sell_nearest": {
+      "ht": "",
+      "at": "Продать в (ближе)"
+    },
+    "commodity_none": {
+      "ht": "",
+      "at": "Ничего не найдено"
+    },
+    "commodity_route": {
+      "ht": "",
+      "at": "{origin} → {destination}"
+    },
+    "commodity_other_system": {
+      "ht": "",
+      "at": "В другой звёздной системе: {system}"
+    },
+    "commodity_route_tip": {
+      "ht": "",
+      "at": "Купить в {origin} за {buy} aUEC\nПродать в {destination} за {sell} aUEC\nМаржа: {margin} aUEC за SCU\nЗапас: {stock} SCU, спрос: {demand} SCU\nЦены сообщены {buy_age} и {sell_age}"
+    },
+    "commodity_route_from_you": {
+      "ht": "",
+      "at": "{gm} Гм от вас до начала"
+    },
+    "commodity_buy_tip": {
+      "ht": "",
+      "at": "{where}\nЦена покупки: {price} aUEC за SCU\nВ наличии: {scu} SCU\nСообщено {age}"
+    },
+    "commodity_sell_tip": {
+      "ht": "",
+      "at": "{where}\nЦена продажи: {price} aUEC за SCU\nСпрос: {scu} SCU\nСообщено {age}"
+    },
+    "commodity_age_minutes": {
+      "ht": "",
+      "at": "{n} мин назад"
+    },
+    "commodity_age_hours": {
+      "ht": "",
+      "at": "{n} ч назад"
+    },
+    "commodity_age_days": {
+      "ht": "",
+      "at": "{n} дн. назад"
+    },
+    "commodity_age_unknown": {
+      "ht": "",
+      "at": "в неизвестное время"
+    },
+    "commodity_loading": {
+      "ht": "",
+      "at": "Загрузка цен с UEX..."
+    },
+    "commodity_failed": {
+      "ht": "",
+      "at": "Не удалось связаться с UEX для получения цен. Проверьте подключение к интернету и нажмите Обновить."
+    },
+    "commodity_source": {
+      "ht": "",
+      "at": "Цены с {site}, от игроков. Обновлено {updated}."
+    },
+    "commodity_offline": {
+      "ht": "",
+      "at": "UEX недоступен, поэтому показана последняя сохранённая копия."
+    },
+    "commodity_refresh": {
+      "ht": "",
+      "at": "Обновить"
+    },
+    "commodity_refresh_tip": {
+      "ht": "",
+      "at": "Снова загрузить цены с UEX сейчас."
+    },
+    "commodity_no_wallet": {
+      "ht": "",
+      "at": "Введите баланс для режима Доступный трюм. До этого маршруты заполняют весь трюм."
+    },
+    "commodity_no_here": {
+      "ht": "",
+      "at": "Укажите, где вы, чтобы видеть расстояния от вас."
+    },
+    "commodity_start": {
+      "ht": "",
+      "at": "Введите товар, чтобы узнать, где его купить и продать."
+    },
+    "commodity_unknown": {
+      "ht": "",
+      "at": "У UEX нет цен на этот товар."
     }
   },
   "overlay": {
@@ -4119,6 +4339,14 @@
     "drawer_order_hint": {
       "ht": "",
       "at": "Соберите заказ на крафт и посмотрите все нужные материалы по качеству. Требуется извлечение DataForge."
+    },
+    "drawer_commodity": {
+      "ht": "",
+      "at": "Товары"
+    },
+    "drawer_commodity_hint": {
+      "ht": "",
+      "at": "Введите товар, чтобы узнать, где его купить и продать, и лучшие торговые маршруты. Цены приходят с UEX через интернет и сообщаются игроками."
     }
   },
   "tutorial": {
