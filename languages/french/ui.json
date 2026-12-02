@@ -4066,6 +4066,10 @@
       "ht": "",
       "at": "{shown} objets sur {total} affichés. Tapez davantage pour affiner."
     },
+    "section_finder": {
+      "ht": "",
+      "at": "Recherche d'objets"
+    },
     "section_commodity": {
       "ht": "",
       "at": "Marchandises"

@@ -4066,6 +4066,10 @@
       "ht": "",
       "at": "Mostrando {shown} de {total} itens. Digite mais para filtrar."
     },
+    "section_finder": {
+      "ht": "",
+      "at": "Busca de itens"
+    },
     "section_commodity": {
       "ht": "",
       "at": "Mercadorias"

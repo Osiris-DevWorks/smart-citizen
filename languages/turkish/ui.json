@@ -4066,6 +4066,10 @@
       "ht": "",
       "at": "{total} eşyadan {shown} tanesi gösteriliyor. Daraltmak için daha fazla yazın."
     },
+    "section_finder": {
+      "ht": "",
+      "at": "Eşya Arama"
+    },
     "section_commodity": {
       "ht": "",
       "at": "Emtia"

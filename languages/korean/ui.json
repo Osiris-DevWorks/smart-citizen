@@ -4066,6 +4066,10 @@
       "ht": "",
       "at": "{total}개 중 {shown}개 아이템 표시. 더 입력해 범위를 좁히세요."
     },
+    "section_finder": {
+      "ht": "",
+      "at": "아이템 검색"
+    },
     "section_commodity": {
       "ht": "",
       "at": "상품"

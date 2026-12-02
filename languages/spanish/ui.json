@@ -4066,6 +4066,10 @@
       "ht": "",
       "at": "Mostrando {shown} de {total} objetos. Escribe más para acotar."
     },
+    "section_finder": {
+      "ht": "",
+      "at": "Búsqueda de objetos"
+    },
     "section_commodity": {
       "ht": "",
       "at": "Mercancías"

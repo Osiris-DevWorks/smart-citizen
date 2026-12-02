@@ -4066,6 +4066,10 @@
       "ht": "",
       "at": "显示 {total} 个物品中的 {shown} 个。继续输入以缩小范围。"
     },
+    "section_finder": {
+      "ht": "",
+      "at": "物品搜索"
+    },
     "section_commodity": {
       "ht": "",
       "at": "商品"

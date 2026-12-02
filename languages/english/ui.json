@@ -3830,6 +3830,10 @@
       "ht": "Showing {shown} of {total} items. Type more to narrow it down.",
       "at": ""
     },
+    "section_finder": {
+      "ht": "Item Search",
+      "at": ""
+    },
     "section_commodity": {
       "ht": "Commodity",
       "at": ""

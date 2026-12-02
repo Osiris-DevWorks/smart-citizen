@@ -4066,6 +4066,10 @@
       "ht": "",
       "at": "{shown} von {total} Gegenständen angezeigt. Gib mehr ein, um die Suche einzugrenzen."
     },
+    "section_finder": {
+      "ht": "",
+      "at": "Gegenstandssuche"
+    },
     "section_commodity": {
       "ht": "",
       "at": "Rohstoffe"

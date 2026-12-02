@@ -4066,6 +4066,10 @@
       "ht": "",
       "at": "{total}件中{shown}件を表示中。さらに入力して絞り込んでください。"
     },
+    "section_finder": {
+      "ht": "",
+      "at": "アイテム検索"
+    },
     "section_commodity": {
       "ht": "",
       "at": "商品"

@@ -1542,6 +1542,16 @@ def test_every_drawer_section_has_its_own_switch():
     assert switches == set(SECTION_ICONS)
 
 
+def test_every_drawer_section_has_a_tooltip_in_english():
+    # The tab's tooltip is tr("sco.section_<name>"); a missing key showed the
+    # raw "sco.section_finder" on the Item Finder tab.
+    from src.utils.i18n import tr
+
+    for name in SECTION_ICONS:
+        assert tr(f"sco.section_{name}") != f"sco.section_{name}", name
+    assert tr("sco.section_finder") == "Item Search"
+
+
 # -- #523: centring, the selected row, alerts, text size and the hotkey --------
 
 def test_every_alert_has_its_own_switch():
