@@ -1665,15 +1665,16 @@ def _drawer(position: str = "middle_left"):
 def test_the_drawer_takes_a_guest_section_after_its_own_and_hands_it_back(qapp):
     from PyQt6.QtGui import QPainterPath
 
-    from src.gui.sco_overlay import SECTION_ICONS
+    from src.gui.sco_overlay import LAYOUTS_TAB, SECTION_ICONS
     drawer = _drawer()
     page = QWidget()
     drawer.add_guest(TELEMETRY_TAB, QPainterPath(), page)
     drawer.add_guest(TELEMETRY_TAB, QPainterPath(), QWidget())     # once only
-    assert drawer._handle.sections == [*SECTION_ICONS, TELEMETRY_TAB]
+    # Before Layouts (#631), always the last tab.
+    assert drawer._handle.sections == [*SECTION_ICONS, TELEMETRY_TAB, LAYOUTS_TAB]
     assert drawer.has_guest(TELEMETRY_TAB)
     drawer.set_sections(["minerals"])                   # the Overlay tab's switches
-    assert drawer._handle.sections == ["minerals", TELEMETRY_TAB]
+    assert drawer._handle.sections == ["minerals", TELEMETRY_TAB, LAYOUTS_TAB]
     assert drawer.has_sections()
     drawer.set_sections([])
     assert not drawer.has_sections()                    # a guest does not keep the drawer up
@@ -1685,7 +1686,7 @@ def test_the_drawer_takes_a_guest_section_after_its_own_and_hands_it_back(qapp):
     drawer.set_sections(list(SECTION_ICONS))
     assert drawer.remove_guest(TELEMETRY_TAB) is page
     assert not drawer.is_open()                         # it was open on the guest
-    assert drawer._handle.sections == list(SECTION_ICONS)
+    assert drawer._handle.sections == [*SECTION_ICONS, LAYOUTS_TAB]
     assert TELEMETRY_TAB not in drawer._handle._icons   # its icon goes with it
     assert page.parent() is None and drawer.remove_guest(TELEMETRY_TAB) is None
     drawer.open_last_section()                          # the hotkey: not the guest that went
@@ -1777,7 +1778,7 @@ def test_docked_at_the_drawers_place_it_becomes_one_of_its_tabs(qapp):
 
     view._pad.cells["middle_left"].click()              # docked at the drawer's place
     assert panel.in_drawer() and not panel.dock.isVisible()
-    assert drawer._handle.sections[-1] == TELEMETRY_TAB
+    assert drawer._handle.sections[-2:] == [TELEMETRY_TAB, "layouts"]   # Layouts last (#631)
     page = drawer._section_pages[TELEMETRY_TAB]
     assert all(widget.focusPolicy() == Qt.FocusPolicy.NoFocus
                for widget in (page, *page.findChildren(QWidget)))

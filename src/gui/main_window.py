@@ -1315,6 +1315,12 @@ class MainWindow(QMainWindow):
         self.overlay_tab.telemetry_window_toggled.connect(self._set_telemetry_window_open)
         # Its docked position is one of the tab's pickers.
         self.overlay_tab.options_changed.connect(self._sync_telemetry_window)
+        # The drawer's detached tabs and their saved layouts (#631).
+        self.overlay_tab.layout_use_requested.connect(self._use_sco_layout)
+        self.overlay_tab.layout_save_requested.connect(self._save_sco_layout)
+        self.overlay_tab.layout_arrange_requested.connect(self._arrange_sco_tabs)
+        self.overlay_tab.layouts_put_back_requested.connect(self._put_sco_tabs_back)
+        self.overlay_tab.layouts_edited.connect(self._on_sco_layouts_edited)
         self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
@@ -9277,6 +9283,10 @@ class MainWindow(QMainWindow):
             drawer = self._sco_overlay.drawer
             drawer.commodity_refresh_requested.connect(self._refresh_sco_commodities)
             drawer.commodity_distances_wanted.connect(self._want_sco_distances)
+            # The tabs left detached last time come back out where they were
+            # (#631), shown once the overlay starts.
+            drawer.set_detached_state(self._saved_sco_detached_tabs())
+            drawer.layouts_changed.connect(self.overlay_tab.refresh_layouts)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
@@ -9322,6 +9332,80 @@ class MainWindow(QMainWindow):
         logger.info(f"SCO drawer: {len(minerals)} minerals from {base_ini}, "
                     f"{len(crafting.materials)} crafting materials from {index}")
         self._sco_overlay.drawer.set_catalog(minerals, crafting)
+
+    # -- the drawer's detached tabs and their layouts (#631) ------------------
+    # With the overlay built, its drawer does the work and saves; before the
+    # first start only the saved settings change, and the drawer reads them
+    # when it is built.
+
+    def _sco_drawer(self):
+        overlay = getattr(self, "_sco_overlay", None)
+        return overlay.drawer if overlay is not None else None
+
+    @staticmethod
+    def _saved_sco_detached_tabs():
+        from src.gui.sco_overlay import SECTION_ICONS
+        from src.utils.sco_layouts import parse_detached
+        return parse_detached(AppSettings.get_sco_detached_tabs(), set(SECTION_ICONS))
+
+    @staticmethod
+    def _save_sco_detached_tabs(state):
+        from src.utils.sco_layouts import dump_detached
+        AppSettings.set_sco_detached_tabs(dump_detached(state))
+
+    def _use_sco_layout(self, name: str):
+        from src.utils.sco_layouts import find_layout, parse_layouts
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            drawer.use_layout(name)
+        else:
+            from src.gui.sco_overlay import SECTION_ICONS
+            layout = find_layout(
+                parse_layouts(AppSettings.get_sco_tab_layouts(), set(SECTION_ICONS)), name)
+            if layout is not None:
+                self._save_sco_detached_tabs(layout.state)
+        self.overlay_tab.refresh_layouts()
+
+    def _save_sco_layout(self, name: str):
+        from src.gui.sco_overlay import SECTION_ICONS
+        from src.utils.sco_layouts import TabLayout, dump_layouts, parse_layouts, with_layout
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            drawer.save_layout(name)
+        else:
+            layouts = parse_layouts(AppSettings.get_sco_tab_layouts(), set(SECTION_ICONS))
+            layouts = with_layout(layouts, TabLayout(name, self._saved_sco_detached_tabs()))
+            AppSettings.set_sco_tab_layouts(dump_layouts(layouts))
+        self.overlay_tab.refresh_layouts()
+
+    def _arrange_sco_tabs(self, mode: str, screen_key: str):
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            drawer.arrange(mode, screen_key)
+        else:
+            from src.gui.sco_detach import arranged_state
+            from src.gui.sco_overlay import SECTION_ICONS, drawer_edge
+            state = self._saved_sco_detached_tabs()
+            names = [name for name in SECTION_ICONS if name in state.tabs]
+            if names:
+                self._save_sco_detached_tabs(arranged_state(
+                    names, mode, screen_key, None,
+                    drawer_edge(AppSettings.get_sco_drawer_position())))
+        self.overlay_tab.refresh_layouts()
+
+    def _put_sco_tabs_back(self):
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            drawer.attach_all()
+        else:
+            from src.utils.sco_layouts import DetachedTabs
+            self._save_sco_detached_tabs(DetachedTabs())
+        self.overlay_tab.refresh_layouts()
+
+    def _on_sco_layouts_edited(self):
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            drawer.refresh_layouts()
 
     def _stop_sco_overlay(self):
         self._stop_sco_log_watcher()

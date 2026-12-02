@@ -215,6 +215,12 @@ def test_a_click_on_a_tab_opens_its_section(qapp):
     press = QMouseEvent(QEvent.Type.MouseButtonPress, centre, centre, Qt.MouseButton.LeftButton,
                         Qt.MouseButton.LeftButton, Qt.KeyboardModifier.NoModifier)
     bar.mousePressEvent(press)
+    # A tab can be dragged off the drawer (#631), so a click opens it on release.
+    assert drawer._handle.current is None
+    release = QMouseEvent(QEvent.Type.MouseButtonRelease, centre, centre,
+                          Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton,
+                          Qt.KeyboardModifier.NoModifier)
+    bar.mouseReleaseEvent(release)
     assert drawer._handle.current == "crafting" and drawer._panel.isVisibleTo(drawer)
 
 
@@ -748,7 +754,8 @@ def test_sections_follow_the_options(qapp):
     overlay = ScoOverlay()
     overlay.drawer.open_section("minerals")
     overlay.set_options({"drawer_minerals": False})
-    assert overlay.drawer._handle.sections == ["blueprints", "crafting", "order", "finder", "commodity"]
+    assert overlay.drawer._handle.sections == [
+        "blueprints", "crafting", "order", "finder", "commodity", "layouts"]
     # Switching off the open section closes the drawer.
     assert not overlay.drawer._panel.isVisibleTo(overlay.drawer)
     assert overlay.drawer.has_sections()

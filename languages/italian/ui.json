@@ -4421,6 +4421,62 @@
     "commodity_unknown": {
       "ht": "",
       "at": "UEX non ha prezzi per questa merce."
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "Layout"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "Rilascia per staccare"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "Rimetti nel cassetto"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name} ({screen}, {arrangement})"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name} (tutte le schede nel cassetto)"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "Affianca"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "Colonna singola"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "come posizionate"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "Disponi le schede staccate"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "Nome del layout"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "Salva layout"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "Sostituire?"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "Nessun layout salvato. Trascina le schede fuori dal cassetto, poi salvale qui."
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Fai clic su un layout per usarlo. I layout restano su questo PC."
     }
   },
   "overlay": {
@@ -4739,6 +4795,74 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "Digita una merce per vedere dove comprarla e venderla e le migliori rotte commerciali. I prezzi arrivano da UEX via Internet e sono segnalati dai giocatori."
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "Layout delle schede staccate"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Tieni premuta una scheda del cassetto e trascinala fuori per darle una finestra propria. Trascina il titolo della finestra sul cassetto, o premi la sua X, per rimetterla. Sullo schermo del gioco la finestra resta sopra il gioco; su un altro schermo è una finestra normale. Salva la posizione delle finestre come layout, poi cambia layout qui o nella scheda Layout del cassetto. I layout restano su questo PC."
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "Nessun layout salvato."
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "Usa"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "Salva attuale come…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "Rinomina"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "Elimina"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "Nome del layout"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "Nome:"
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "Sostituisci layout"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "Esiste già un layout chiamato \"{name}\". Sostituirlo?"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "Elimina layout"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "Eliminare il layout \"{name}\"?"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "Disponi su"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "come"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "Disponi ora"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "Rimetti tutte le schede"
     }
   },
   "shader_cache": {

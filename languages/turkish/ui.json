@@ -4421,6 +4421,62 @@
     "commodity_unknown": {
       "ht": "",
       "at": "UEX'te bu emtia için fiyat yok."
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "Düzenler"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "Ayırmak için bırak"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "Çekmeceye geri koy"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name} ({screen}, {arrangement})"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name} (tüm sekmeler çekmecede)"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "Döşe"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "Tek sütun"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "yerleştirildiği gibi"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "Ayrılmış sekmeleri düzenle"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "Düzen adı"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "Düzeni kaydet"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "Değiştir?"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "Henüz kayıtlı düzen yok. Sekmeleri çekmeceden dışarı sürükleyin, sonra burada kaydedin."
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Kullanmak için bir düzene tıklayın. Düzenler yalnızca bu bilgisayarda tutulur."
     }
   },
   "overlay": {
@@ -4739,6 +4795,74 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "Nereden alınıp satılacağını ve en iyi ticaret rotalarını görmek için bir emtia yazın. Fiyatlar internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "Ayrılmış sekme düzenleri"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Çekmecedeki bir sekmeyi basılı tutup çekmeceden dışarı sürükleyin, kendi penceresi olsun. Geri koymak için pencerenin başlığını çekmeceye sürükleyin ya da X'e basın. Oyunun ekranında pencere oyunun üzerinde durur; başka bir ekranda normal bir penceredir. Pencerelerinizin yerini düzen olarak kaydedin, sonra düzenleri burada ya da çekmecenin Düzenler sekmesinde değiştirin. Düzenler bu bilgisayarda kalır."
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "Henüz kayıtlı düzen yok."
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "Kullan"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "Şu ankini farklı kaydet…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "Yeniden adlandır"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "Sil"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "Düzen adı"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "Ad:"
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "Düzeni değiştir"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "\"{name}\" adında bir düzen zaten kayıtlı. Değiştirilsin mi?"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "Düzeni sil"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "\"{name}\" düzeni silinsin mi?"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "Düzenlenecek ekran"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "biçim"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "Şimdi düzenle"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "Tüm sekmeleri geri koy"
     }
   },
   "shader_cache": {

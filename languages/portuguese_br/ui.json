@@ -4421,6 +4421,62 @@
     "commodity_unknown": {
       "ht": "",
       "at": "O UEX não tem preços para essa mercadoria."
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "Layouts"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "Solte para destacar"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "Devolver à gaveta"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name} ({screen}, {arrangement})"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name} (todas as abas na gaveta)"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "Lado a lado"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "Coluna única"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "como posicionadas"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "Organizar as abas destacadas"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "Nome do layout"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "Salvar layout"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "Substituir?"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "Nenhum layout salvo ainda. Arraste abas para fora da gaveta e salve aqui."
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Clique em um layout para usá-lo. Os layouts ficam só neste PC."
     }
   },
   "overlay": {
@@ -4739,6 +4795,74 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "Digite uma mercadoria para ver onde comprar e vender e as melhores rotas comerciais. Os preços vêm do UEX pela internet e são informados por jogadores."
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "Layouts das abas destacadas"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Segure uma aba da gaveta e arraste-a para fora para dar a ela uma janela própria. Arraste o título da janela de volta para a gaveta, ou clique no X, para devolvê-la. Na tela do jogo, a janela flutua sobre o jogo; em outra tela, é uma janela normal. Salve onde suas janelas estão como um layout e troque de layout aqui ou na aba Layouts da gaveta. Os layouts ficam neste PC."
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "Nenhum layout salvo ainda."
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "Usar"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "Salvar atual como…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "Renomear"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "Excluir"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "Nome do layout"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "Nome:"
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "Substituir layout"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "Já existe um layout chamado \"{name}\". Substituir?"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "Excluir layout"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "Excluir o layout \"{name}\"?"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "Organizar em"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "como"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "Organizar agora"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "Devolver todas as abas"
     }
   },
   "shader_cache": {

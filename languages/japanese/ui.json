@@ -4421,6 +4421,62 @@
     "commodity_unknown": {
       "ht": "",
       "at": "UEX にはこの商品の価格がありません。"
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "レイアウト"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "離すと切り離し"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "ドロワーに戻す"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name}（{screen}、{arrangement}）"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name}（すべてのタブがドロワー内）"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "タイル"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "1列"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "手動配置"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "切り離したタブを並べる"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "レイアウト名"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "レイアウトを保存"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "置き換え？"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "保存したレイアウトはまだありません。タブをドロワーの外へドラッグしてから、ここで保存します。"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "レイアウトをクリックすると使えます。レイアウトはこのPCにのみ保存されます。"
     }
   },
   "overlay": {
@@ -4739,6 +4795,74 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "商品名を入力すると、売買できる場所と最良の交易ルートが表示されます。価格はインターネット経由で UEX から取得され、プレイヤーが報告したものです。"
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "切り離したタブのレイアウト"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "ドロワーのタブを押したままドロワーの外へドラッグすると、専用のウィンドウになります。ウィンドウのタイトルをドロワーへドラッグするか、Xを押すと元に戻ります。ゲームの画面ではウィンドウがゲームの上に浮かび、別の画面では通常のウィンドウになります。ウィンドウの位置をレイアウトとして保存し、ここかドロワーの「レイアウト」タブで切り替えます。レイアウトはこのPCに保存されます。"
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "保存したレイアウトはまだありません。"
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "使用"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "現在の配置を保存…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "名前を変更"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "削除"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "レイアウト名"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "名前："
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "レイアウトを置き換え"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "「{name}」というレイアウトはすでに保存されています。置き換えますか？"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "レイアウトを削除"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "レイアウト「{name}」を削除しますか？"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "配置する画面"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "方法"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "今すぐ配置"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "すべてのタブを戻す"
     }
   },
   "shader_cache": {

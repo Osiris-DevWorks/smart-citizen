@@ -4185,6 +4185,62 @@
     "commodity_unknown": {
       "ht": "UEX has no prices for that commodity.",
       "at": ""
+    },
+    "section_layouts": {
+      "ht": "Layouts",
+      "at": ""
+    },
+    "drop_to_detach": {
+      "ht": "Drop to detach",
+      "at": ""
+    },
+    "detached_put_back": {
+      "ht": "Put back in the drawer",
+      "at": ""
+    },
+    "layout_label": {
+      "ht": "{name} ({screen}, {arrangement})",
+      "at": ""
+    },
+    "layout_label_none": {
+      "ht": "{name} (every tab in the drawer)",
+      "at": ""
+    },
+    "arrange_tile": {
+      "ht": "Tile",
+      "at": ""
+    },
+    "arrange_column": {
+      "ht": "Single column",
+      "at": ""
+    },
+    "arrange_free": {
+      "ht": "as placed",
+      "at": ""
+    },
+    "layouts_arrange": {
+      "ht": "Arrange the detached tabs",
+      "at": ""
+    },
+    "layout_name_placeholder": {
+      "ht": "Layout name",
+      "at": ""
+    },
+    "layout_save": {
+      "ht": "Save layout",
+      "at": ""
+    },
+    "layout_replace": {
+      "ht": "Replace?",
+      "at": ""
+    },
+    "layouts_none": {
+      "ht": "No saved layouts yet. Drag tabs off the drawer, then save them here.",
+      "at": ""
+    },
+    "layouts_hint": {
+      "ht": "Click a layout to use it. Layouts are kept on this PC only.",
+      "at": ""
     }
   },
   "overlay": {
@@ -4502,6 +4558,74 @@
     },
     "drawer_commodity_hint": {
       "ht": "Type a commodity to see where to buy and sell it and the best trade routes. Prices come from UEX over the internet and are reported by players.",
+      "at": ""
+    },
+    "layouts_group": {
+      "ht": "Detached tab layouts",
+      "at": ""
+    },
+    "layouts_hint": {
+      "ht": "Hold a drawer tab and drag it off the drawer to give it its own window. Drag the window's title back onto the drawer, or press its X, to put it back. On the game's screen the window floats over the game; on another screen it is a normal window. Save where your windows are as a layout, then switch layouts here or on the drawer's Layouts tab. Layouts stay on this PC.",
+      "at": ""
+    },
+    "layouts_empty": {
+      "ht": "No saved layouts yet.",
+      "at": ""
+    },
+    "layout_use": {
+      "ht": "Use",
+      "at": ""
+    },
+    "layout_save_as": {
+      "ht": "Save current as…",
+      "at": ""
+    },
+    "layout_rename": {
+      "ht": "Rename",
+      "at": ""
+    },
+    "layout_delete": {
+      "ht": "Delete",
+      "at": ""
+    },
+    "layout_name_title": {
+      "ht": "Layout name",
+      "at": ""
+    },
+    "layout_name_prompt": {
+      "ht": "Name:",
+      "at": ""
+    },
+    "layout_replace_title": {
+      "ht": "Replace layout",
+      "at": ""
+    },
+    "layout_replace_body": {
+      "ht": "A layout called \"{name}\" is already saved. Replace it?",
+      "at": ""
+    },
+    "layout_delete_title": {
+      "ht": "Delete layout",
+      "at": ""
+    },
+    "layout_delete_body": {
+      "ht": "Delete the layout \"{name}\"?",
+      "at": ""
+    },
+    "arrange_on": {
+      "ht": "Arrange on",
+      "at": ""
+    },
+    "arrange_as": {
+      "ht": "as",
+      "at": ""
+    },
+    "arrange_now": {
+      "ht": "Arrange now",
+      "at": ""
+    },
+    "put_all_back": {
+      "ht": "Put every tab back",
       "at": ""
     }
   },

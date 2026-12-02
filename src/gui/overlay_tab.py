@@ -5,7 +5,10 @@ drawer position, the scan text size and the drawer hotkey through their own
 getters and setters; this tab only edits them and says so. ``MainWindow``
 owns the overlay itself and keeps the toolbar's Overlay button and this
 tab's start button in step. It also owns the game telemetry panel (a test),
-which this tab's last button asks it to open or close.
+which this tab's last button asks it to open or close, and the drawer's
+detached tabs (#631), whose saved layouts this tab's **Detached tab layouts**
+box lists: Use, Arrange now and Put every tab back are asked of MainWindow,
+while Rename and Delete only change the saved list.
 """
 from __future__ import annotations
 
@@ -14,14 +17,17 @@ import logging
 from PyQt6.QtCore import QEvent, QKeyCombination, Qt, pyqtSignal
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import (
-    QCheckBox, QGroupBox, QHBoxLayout, QLabel, QLineEdit, QPushButton,
-    QVBoxLayout, QWidget,
+    QCheckBox, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget,
+    QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout, QWidget,
 )
 
 from src.gui.combo_box import NoScrollComboBox
 from src.gui.global_hotkey import HOTKEY_UNSUPPORTED, hotkey_text, windows_hotkey
 from src.gui.theme import get_button_color, get_button_text_color, host_in_scroll_area
 from src.utils.i18n import tr
+from src.utils.sco_layouts import (
+    dump_layouts, find_layout, layout_name, parse_layouts, renamed_layout, without_layout,
+)
 from src.utils.settings import AppSettings
 
 logger = logging.getLogger(__name__)
@@ -38,6 +44,8 @@ HOTKEY_EDIT_WIDTH = 170
 # A checkbox's indicator plus its gap: a switch's hint lines up with the
 # checkbox text above it, not its box.
 CHECK_TEXT_INDENT = 22
+# The saved layouts list's height: about five rows, then it scrolls.
+LAYOUT_LIST_HEIGHT = 110
 
 
 def hotkey_problem_text(problem: str) -> str:
@@ -175,6 +183,14 @@ class OverlayTab(QWidget):
     options_changed = pyqtSignal()
     # The telemetry panel's button asks for the panel open (True) or closed.
     telemetry_window_toggled = pyqtSignal(bool)
+    # Detached tab layouts (#631): use a saved layout, save the drawer's
+    # detached tabs as one (its name), arrange them (mode, screen key) and
+    # put every tab back; layouts_edited after a Rename or Delete.
+    layout_use_requested = pyqtSignal(str)
+    layout_save_requested = pyqtSignal(str)
+    layout_arrange_requested = pyqtSignal(str, str)
+    layouts_put_back_requested = pyqtSignal()
+    layouts_edited = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -239,6 +255,8 @@ class OverlayTab(QWidget):
         under.addLayout(self._hotkey_row())
         under.addWidget(self._hotkey_hint)
         under.addWidget(self._hotkey_problem)
+
+        self._build_layouts_group(layout)
 
         self._add_switch(self._group(layout, "blueprint_watch_group"),
                          AppSettings.SCO_LIVE_BLUEPRINT_WATCH)
@@ -308,6 +326,21 @@ class OverlayTab(QWidget):
         self._show_hotkey_problem()
         self._sync_telemetry_text()
         self._telemetry_hint.setText(tr("overlay.telemetry_window_hint"))
+        self._layouts_hint.setText(tr("overlay.layouts_hint"))
+        for button, key in ((self._layout_use, "layout_use"),
+                            (self._layout_save, "layout_save_as"),
+                            (self._layout_rename, "layout_rename"),
+                            (self._layout_delete, "layout_delete"),
+                            (self._arrange_btn, "arrange_now"),
+                            (self._put_back_btn, "put_all_back")):
+            button.setText(tr(f"overlay.{key}"))
+        self._arrange_on_label.setText(tr("overlay.arrange_on"))
+        self._arrange_as_label.setText(tr("overlay.arrange_as"))
+        for i in range(self._arrange_mode_combo.count()):
+            self._arrange_mode_combo.setItemText(
+                i, tr(f"sco.arrange_{self._arrange_mode_combo.itemData(i)}"))
+        self._fill_arrange_screens()          # the game's screen is a translated name
+        self.refresh_layouts()
 
     def refresh_styles(self) -> None:
         """Re-apply the theme's button colours (MainWindow calls this after a
@@ -346,6 +379,165 @@ class OverlayTab(QWidget):
             combo.blockSignals(True)
             combo.setCurrentIndex(index)
             combo.blockSignals(False)
+
+    # -- detached tab layouts (#631) -----------------------------------------
+
+    def _build_layouts_group(self, layout: QVBoxLayout) -> None:
+        box = self._group(layout, "layouts_group")
+        self._layouts_hint = QLabel()
+        self._layouts_hint.setProperty("role", "secondary")
+        self._layouts_hint.setStyleSheet("font-size: 11px;")
+        self._layouts_hint.setWordWrap(True)
+        box.addWidget(self._layouts_hint)
+        self._layout_list = QListWidget()
+        self._layout_list.setFixedHeight(LAYOUT_LIST_HEIGHT)
+        self._layout_list.currentItemChanged.connect(lambda *_: self._sync_layout_buttons())
+        self._layout_list.itemDoubleClicked.connect(lambda _: self._use_layout())
+        box.addWidget(self._layout_list)
+        row = QHBoxLayout()
+        self._layout_use = QPushButton()
+        self._layout_use.clicked.connect(self._use_layout)
+        self._layout_save = QPushButton()
+        self._layout_save.clicked.connect(self._save_layout)
+        self._layout_rename = QPushButton()
+        self._layout_rename.clicked.connect(self._rename_layout)
+        self._layout_delete = QPushButton()
+        self._layout_delete.clicked.connect(self._delete_layout)
+        for button in (self._layout_use, self._layout_save, self._layout_rename,
+                       self._layout_delete):
+            row.addWidget(button)
+        row.addStretch()
+        box.addLayout(row)
+        row = QHBoxLayout()
+        self._arrange_on_label, self._arrange_as_label = QLabel(), QLabel()
+        self._arrange_screen_combo = NoScrollComboBox()
+        self._arrange_screen_combo.currentIndexChanged.connect(self._on_arrange_screen_picked)
+        self._arrange_mode_combo = NoScrollComboBox()
+        for mode in AppSettings.SCO_ARRANGE_MODES:
+            self._arrange_mode_combo.addItem("", mode)
+        self._arrange_mode_combo.setCurrentIndex(
+            AppSettings.SCO_ARRANGE_MODES.index(AppSettings.get_sco_arrange_mode()))
+        self._arrange_mode_combo.currentIndexChanged.connect(
+            lambda i: AppSettings.set_sco_arrange_mode(self._arrange_mode_combo.itemData(i)))
+        self._arrange_btn = QPushButton()
+        self._arrange_btn.clicked.connect(lambda: self.layout_arrange_requested.emit(
+            self._arrange_mode_combo.currentData(), self._arrange_screen_combo.currentData()))
+        for widget in (self._arrange_on_label, self._arrange_screen_combo,
+                       self._arrange_as_label, self._arrange_mode_combo, self._arrange_btn):
+            row.addWidget(widget)
+        row.addStretch()
+        box.addLayout(row)
+        row = QHBoxLayout()
+        self._put_back_btn = QPushButton()
+        self._put_back_btn.clicked.connect(self.layouts_put_back_requested)
+        row.addWidget(self._put_back_btn)
+        row.addStretch()
+        box.addLayout(row)
+
+    def showEvent(self, event):  # noqa: N802 (Qt's name)
+        # Monitors come and go: the screen list is read each time the tab shows.
+        super().showEvent(event)
+        self._fill_arrange_screens()
+
+    def _fill_arrange_screens(self) -> None:
+        """The screens Arrange can use: the game's first, then each connected
+        one, as the telemetry panel's screen button names them."""
+        from src.gui.sco_telemetry import resolved_screen_key, screen_keys, screen_label
+        combo = self._arrange_screen_combo
+        saved = resolved_screen_key(AppSettings.get_sco_arrange_screen())
+        combo.blockSignals(True)
+        combo.clear()
+        for key in screen_keys():
+            combo.addItem(screen_label(key), key)
+        combo.setCurrentIndex(max(combo.findData(saved), 0))
+        combo.blockSignals(False)
+
+    def _on_arrange_screen_picked(self, index: int) -> None:
+        AppSettings.set_sco_arrange_screen(self._arrange_screen_combo.itemData(index) or "")
+
+    def refresh_layouts(self) -> None:
+        """List the saved layouts again (MainWindow calls this whenever the
+        drawer saves a layout or moves its detached tabs)."""
+        from src.gui.sco_detach import layout_label
+        current = self._selected_layout()
+        self._layout_list.clear()
+        for saved in self._layouts():
+            item = QListWidgetItem(layout_label(saved))
+            item.setData(Qt.ItemDataRole.UserRole, saved.name)
+            self._layout_list.addItem(item)
+            if current and saved.name.casefold() == current.casefold():
+                self._layout_list.setCurrentItem(item)
+        if self._layout_list.count() == 0:
+            item = QListWidgetItem(tr("overlay.layouts_empty"))
+            item.setFlags(Qt.ItemFlag.NoItemFlags)
+            self._layout_list.addItem(item)
+        self._sync_layout_buttons()
+
+    @staticmethod
+    def _layouts() -> list:
+        from src.gui.sco_overlay import SECTION_ICONS
+        return parse_layouts(AppSettings.get_sco_tab_layouts(), set(SECTION_ICONS))
+
+    def _selected_layout(self) -> str:
+        item = self._layout_list.currentItem()
+        return item.data(Qt.ItemDataRole.UserRole) or "" if item is not None else ""
+
+    def _sync_layout_buttons(self) -> None:
+        picked = bool(self._selected_layout())
+        for button in (self._layout_use, self._layout_rename, self._layout_delete):
+            button.setEnabled(picked)
+
+    def _use_layout(self) -> None:
+        name = self._selected_layout()
+        if name:
+            self.layout_use_requested.emit(name)
+
+    def _ask_name(self, text: str = "") -> str:
+        name, ok = QInputDialog.getText(self, tr("overlay.layout_name_title"),
+                                        tr("overlay.layout_name_prompt"), text=text)
+        return layout_name(name) if ok else ""
+
+    def _confirm_replace(self, name: str) -> bool:
+        answer = QMessageBox.question(
+            self, tr("overlay.layout_replace_title"),
+            tr("overlay.layout_replace_body", name=name))
+        return answer == QMessageBox.StandardButton.Yes
+
+    def _save_layout(self) -> None:
+        name = self._ask_name()
+        if not name:
+            return
+        if find_layout(self._layouts(), name) is not None and not self._confirm_replace(name):
+            return
+        self.layout_save_requested.emit(name)
+
+    def _rename_layout(self) -> None:
+        old = self._selected_layout()
+        if not old:
+            return
+        new = self._ask_name(old)
+        if not new or new == old:
+            return
+        layouts = self._layouts()
+        taken = find_layout(layouts, new)
+        if taken is not None and taken.name.casefold() != old.casefold() \
+                and not self._confirm_replace(new):
+            return
+        AppSettings.set_sco_tab_layouts(dump_layouts(renamed_layout(layouts, old, new)))
+        self.refresh_layouts()
+        self.layouts_edited.emit()
+
+    def _delete_layout(self) -> None:
+        name = self._selected_layout()
+        if not name:
+            return
+        answer = QMessageBox.question(self, tr("overlay.layout_delete_title"),
+                                      tr("overlay.layout_delete_body", name=name))
+        if answer != QMessageBox.StandardButton.Yes:
+            return
+        AppSettings.set_sco_tab_layouts(dump_layouts(without_layout(self._layouts(), name)))
+        self.refresh_layouts()
+        self.layouts_edited.emit()
 
     def _sync_telemetry_text(self) -> None:
         # The button names what a click does next, as the start button does.

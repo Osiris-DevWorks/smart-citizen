@@ -899,6 +899,18 @@ class AppSettings:
     # searched, where the player is, their ship and wallet, the hold switch,
     # the filters and the sort. User data, like the order.
     SCO_COMMODITY = "sco/commodity"
+    # Detached drawer tabs (#631): which sections are out in windows of their
+    # own and where (JSON, sco_layouts.DetachedTabs), the named layouts saved
+    # from that (JSON list, sco_layouts.TabLayout), and the screen ("" for the
+    # game's) and arrangement the Arrange buttons use. Rects and screen names
+    # are this PC's, so all four are in PROFILE_EXCLUDE_KEYS: neither a
+    # backup nor Smart Sync takes them to another PC.
+    SCO_DETACHED_TABS = "sco/detached_tabs"
+    SCO_TAB_LAYOUTS = "sco/tab_layouts"
+    SCO_ARRANGE_SCREEN = "sco/arrange_screen"
+    SCO_ARRANGE_MODE = "sco/arrange_mode"
+    SCO_ARRANGE_MODES = ("tile", "column")
+    SCO_ARRANGE_MODE_DEFAULT = "tile"
 
     # Set at Import Settings time so the NEXT launch can prompt "your imported
     # settings need enhancements regenerated + applied" once the app is fully
@@ -937,6 +949,10 @@ class AppSettings:
         SCO_TELEMETRY_DOCK_EXPANDED,
         SCO_TELEMETRY_WINDOW_GEOMETRY,
         SCO_TELEMETRY_DOCK_SCREEN,
+        SCO_DETACHED_TABS,
+        SCO_TAB_LAYOUTS,
+        SCO_ARRANGE_SCREEN,
+        SCO_ARRANGE_MODE,
         # Column widths are machine-local for the same reason window geometry
         # is: they are measured against one screen. Exported and adopted
         # verbatim, a wide-monitor layout arrives on a laptop with columns
@@ -2273,6 +2289,52 @@ class AppSettings:
         import json
         AppSettings.settings().setValue(AppSettings.SCO_COMMODITY, json.dumps(dict(state)))
         AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_detached_tabs() -> str:
+        """The detached drawer tabs (#631) as saved JSON text, "" for none
+        (``sco_layouts.parse_detached`` reads it)."""
+        return str(AppSettings.settings().value(AppSettings.SCO_DETACHED_TABS, "", type=str) or "")
+
+    @staticmethod
+    def set_sco_detached_tabs(text: str) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_DETACHED_TABS, text or "")
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_tab_layouts() -> str:
+        """The saved tab layouts (#631) as JSON text, "" for none
+        (``sco_layouts.parse_layouts`` reads it)."""
+        return str(AppSettings.settings().value(AppSettings.SCO_TAB_LAYOUTS, "", type=str) or "")
+
+    @staticmethod
+    def set_sco_tab_layouts(text: str) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_TAB_LAYOUTS, text or "")
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_arrange_screen() -> str:
+        """The screen the Arrange buttons use, by its Qt name, or "" (as it
+        starts) for the screen the game is on."""
+        return str(AppSettings.settings().value(AppSettings.SCO_ARRANGE_SCREEN, "") or "")
+
+    @staticmethod
+    def set_sco_arrange_screen(name: str) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_ARRANGE_SCREEN, name or "")
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_arrange_mode() -> str:
+        """How the Overlay tab's Arrange now places the detached tabs."""
+        return AppSettings._get_choice(AppSettings.SCO_ARRANGE_MODE,
+                                       AppSettings.SCO_ARRANGE_MODES,
+                                       AppSettings.SCO_ARRANGE_MODE_DEFAULT)
+
+    @staticmethod
+    def set_sco_arrange_mode(mode: str) -> None:
+        AppSettings._set_choice(AppSettings.SCO_ARRANGE_MODE, mode,
+                                AppSettings.SCO_ARRANGE_MODES,
+                                AppSettings.SCO_ARRANGE_MODE_DEFAULT)
 
     @staticmethod
     def get_sco_order_volume() -> str:

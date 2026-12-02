@@ -4421,6 +4421,62 @@
     "commodity_unknown": {
       "ht": "",
       "at": "UEX no tiene precios para esa mercancía."
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "Diseños"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "Suelta para separar"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "Devolver al cajón"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name} ({screen}, {arrangement})"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name} (todas las pestañas en el cajón)"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "Mosaico"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "Una columna"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "como colocadas"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "Organizar las pestañas separadas"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "Nombre del diseño"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "Guardar diseño"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "¿Reemplazar?"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "Aún no hay diseños guardados. Arrastra pestañas fuera del cajón y guárdalas aquí."
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Haz clic en un diseño para usarlo. Los diseños se guardan solo en este PC."
     }
   },
   "overlay": {
@@ -4739,6 +4795,74 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "Escribe una mercancía para ver dónde comprarla y venderla, y las mejores rutas comerciales. Los precios vienen de UEX por Internet y los reportan los jugadores."
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "Diseños de pestañas separadas"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Mantén pulsada una pestaña del cajón y arrástrala fuera para darle su propia ventana. Arrastra el título de la ventana de vuelta al cajón, o pulsa su X, para devolverla. En la pantalla del juego la ventana flota sobre el juego; en otra pantalla es una ventana normal. Guarda dónde están tus ventanas como un diseño y cambia de diseño aquí o en la pestaña Diseños del cajón. Los diseños se quedan en este PC."
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "Aún no hay diseños guardados."
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "Usar"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "Guardar actual como…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "Renombrar"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "Eliminar"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "Nombre del diseño"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "Nombre:"
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "Reemplazar diseño"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "Ya hay un diseño llamado \"{name}\". ¿Reemplazarlo?"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "Eliminar diseño"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "¿Eliminar el diseño \"{name}\"?"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "Organizar en"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "como"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "Organizar ahora"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "Devolver todas las pestañas"
     }
   },
   "shader_cache": {

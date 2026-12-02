@@ -161,6 +161,23 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "#631: Detached drawer tabs and layouts",
+        "items": [
+            "Start the overlay. Click a drawer tab: it opens as before. Drag a tab off the drawer: a dashed box follows the pointer; letting go opens it in its own window and the tab leaves the drawer.",
+            "Drag a tab and let go over the drawer: nothing changes. Drag the Layouts tab (four squares): it does not come off.",
+            "On the game's screen the window is see-through and on top. Fire across it: shots are not stopped. Hold F: its search and lists take clicks; moving off gives the game its mouse back.",
+            "Drag a window by its title to another monitor: it turns solid and acts as a normal window. Resize it from its bottom-right corner on both screens.",
+            "Drag a window's title back onto the drawer: the section goes back to its old place in the drawer. Detach it again and click the window's X: same result.",
+            "Detach three tabs. On the drawer's Layouts tab click Tile, then Single column: the windows line up in a grid, then in one column at a screen edge away from the drawer.",
+            "Type Mining and click Save layout. Put the windows elsewhere, save as Trading. Click Mining: the windows jump back. Saving under Mining again asks Replace? first.",
+            "Restart the app and start the overlay: the detached windows come back where you left them. Stop the overlay: they hide with the drawer.",
+            "Overlay tab, Detached tab layouts: the list reads like Mining (Game's screen, Tile). Use, Rename, Delete (asks first) and Save current as… work; the drawer's Layouts tab follows.",
+            "Pick a screen and Single column in Arrange on, then Arrange now: the windows stack on that screen. Put every tab back: every section returns to the drawer.",
+            "Turn a detached section off on the Overlay tab: its window hides; turn it on again: it comes back. Export settings: the file has no layouts or window places.",
+            "Select German: the Layouts tab, the window titles and tooltips, and the Overlay tab's box are in German.",
+        ],
+    },
+    {
         "title": "Overlay: scans and screens (#573, #592)",
         "items": [
             "Game on your second monitor: start the overlay. The drawer docks on the game's screen and a rock scan still reads.",

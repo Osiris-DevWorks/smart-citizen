@@ -473,17 +473,18 @@ def test_hotkey_box_without_a_virtual_key_uses_qt_key(qapp, json_backend, tmp_pa
 
 
 def test_options_sit_in_titled_boxes_with_rows_of_switches(qapp, json_backend, tmp_path):
-    """#523: one box per part, and the alerts and drawer sections side by
+    """#523: one box per part (#631 adds layouts), and the alerts and drawer sections side by
     side with their help as tooltips."""
     from PyQt6.QtWidgets import QGroupBox
 
     tab = OverlayTab()
     boxes = tab.findChildren(QGroupBox)
     assert [b.title() for b in boxes] == [
-        "Scan decoder", "Drawer", "Blueprints from Game.log", "Game telemetry (test)"]
+        "Scan decoder", "Drawer", "Detached tab layouts", "Blueprints from Game.log",
+        "Game telemetry (test)"]
     for widget in (tab._telemetry_btn, tab._telemetry_hint, tab._telemetry_position_combo):
-        assert boxes[3].isAncestorOf(widget)
-    home = {"scan_decoder": 0, "drawer": 1, "live_blueprint_watch": 2}
+        assert boxes[4].isAncestorOf(widget)
+    home = {"scan_decoder": 0, "drawer": 1, "live_blueprint_watch": 3}
     for name, check in tab._checks.items():
         index = home.get(name, 0 if name.startswith("alert_") else 1)
         assert boxes[index].isAncestorOf(check), name

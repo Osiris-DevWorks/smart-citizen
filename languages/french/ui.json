@@ -4421,6 +4421,62 @@
     "commodity_unknown": {
       "ht": "",
       "at": "UEX n'a aucun prix pour cette marchandise."
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "Dispositions"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "Relâcher pour détacher"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "Remettre dans le tiroir"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name} ({screen}, {arrangement})"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name} (tous les onglets dans le tiroir)"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "Mosaïque"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "Colonne unique"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "placées à la main"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "Disposer les onglets détachés"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "Nom de la disposition"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "Enregistrer"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "Remplacer ?"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "Aucune disposition enregistrée. Faites glisser des onglets hors du tiroir, puis enregistrez-les ici."
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Cliquez sur une disposition pour l'utiliser. Elles restent sur ce PC."
     }
   },
   "overlay": {
@@ -4739,6 +4795,74 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "Saisissez une marchandise pour voir où l'acheter et la vendre, et les meilleures routes commerciales. Les prix viennent d'UEX par Internet et sont signalés par les joueurs."
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "Dispositions des onglets détachés"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Maintenez un onglet du tiroir et faites-le glisser hors du tiroir pour lui donner sa propre fenêtre. Faites glisser le titre de la fenêtre sur le tiroir, ou cliquez sur son X, pour le remettre. Sur l'écran du jeu, la fenêtre flotte au-dessus du jeu ; sur un autre écran, c'est une fenêtre normale. Enregistrez l'emplacement de vos fenêtres comme disposition, puis changez de disposition ici ou dans l'onglet Dispositions du tiroir. Les dispositions restent sur ce PC."
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "Aucune disposition enregistrée."
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "Utiliser"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "Enregistrer l'actuelle sous…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "Renommer"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "Supprimer"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "Nom de la disposition"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "Nom :"
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "Remplacer la disposition"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "Une disposition nommée « {name} » existe déjà. La remplacer ?"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "Supprimer la disposition"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "Supprimer la disposition « {name} » ?"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "Disposer sur"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "en"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "Disposer"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "Remettre tous les onglets"
     }
   },
   "shader_cache": {

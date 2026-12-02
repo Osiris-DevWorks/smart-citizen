@@ -85,6 +85,10 @@ from src.utils.mining_signatures import (
     OTHER_SIGNATURES, SignatureMatch, decode_signature, parse_signature_text,
 )
 from src.utils.sco_digit_reader import DIGIT_HEIGHT_AT_1600, read_signature
+from src.utils.sco_layouts import (
+    ARRANGE_FREE, DetachedTabs, TabLayout, dump_detached, dump_layouts, find_layout,
+    layout_name, parse_layouts, with_layout,
+)
 from src.utils.settings import AppSettings
 from src.utils.uex_shops import UEX_SITE, ShopData, ShopLocation
 
@@ -233,6 +237,9 @@ DRAWER_SIDE_LENGTH = 0.7
 DRAWER_TOP_BOTTOM_LENGTH = 0.5
 # Screen edge each drawer position docks to (see AppSettings.SCO_DRAWER_POSITIONS).
 LEFT, RIGHT, TOP, BOTTOM = "left", "right", "top", "bottom"
+# The drawer's last tab, the saved layouts of its detached tabs (#631,
+# ``sco_detach.LayoutsPage``). Not in SECTION_ICONS: it has no switch.
+LAYOUTS_TAB = "layouts"
 # Missions listed in a blueprint's tooltip before "...and N more".
 TOOLTIP_MAX_MISSIONS = 12
 # How much of the game shows through the drawer: 0 = invisible, 255 = solid.
@@ -940,13 +947,65 @@ SECTION_ICONS = {
 }
 
 
+def drawer_panel_style(colors: OverlayColors, alpha: int = DRAWER_ALPHA) -> str:
+    """The drawer panel's look, for the ``QFrame#scoDrawerPanel`` that holds
+    the sections and everything in it: the theme's window colour at *alpha*
+    under an accent outline. A detached tab's window (#631) wears it too,
+    see-through on the game's screen and solid elsewhere."""
+    return f"""
+            QFrame#scoDrawerPanel {{
+                background: {_rgba(colors.background, alpha)};
+                border: 1px solid {colors.accent};
+            }}
+            QLabel, QCheckBox {{ color: {colors.text}; background: transparent; }}
+            QLabel[role="secondary"] {{ color: {colors.secondary}; }}
+            QLineEdit {{
+                color: {colors.text}; background: {_rgba(colors.background, 120)};
+                border: 1px solid {colors.secondary}; border-radius: 3px; padding: 2px 4px;
+            }}
+            QListWidget, QTreeWidget {{
+                color: {colors.text}; background: transparent; border: none;
+            }}
+            QScrollArea, QScrollArea > QWidget > QWidget {{ background: transparent; }}
+            QFrame#scoOrderCard {{
+                border: 1px solid {colors.secondary}; border-radius: 3px;
+            }}
+            QLabel[role="secondary"] {{ color: {colors.secondary}; }}
+            QLabel:disabled {{ color: {colors.secondary}; }}
+            QToolButton {{ color: {colors.text}; background: transparent; border: none; }}
+            QListWidget::item:selected, QTreeWidget::item:selected {{
+                background: {_rgba(colors.accent, 60)}; color: {colors.text};
+            }}
+            QPushButton {{
+                color: {colors.text}; background: transparent;
+                border: 1px solid {colors.secondary}; border-radius: 3px; padding: 1px 8px;
+            }}
+            QPushButton:hover {{ border-color: {colors.accent}; color: {colors.accent}; }}
+            QPushButton:disabled {{ color: {colors.secondary}; }}
+            QCheckBox::indicator, QListWidget::indicator, QTreeWidget::indicator {{
+                width: 10px; height: 10px; border: 1px solid {colors.text};
+                background: transparent;
+            }}
+            QCheckBox::indicator:checked, QListWidget::indicator:checked,
+            QTreeWidget::indicator:checked {{
+                background: {colors.accent}; border-color: {colors.accent};
+            }}
+    """
+
+
 class SectionTabBar(QWidget):
     """The drawer's handles: one tapered tab per section, stacked along the
     screen edge with the tall side against it. Neighbouring tabs overlap at
     their tapered ends, and the open section's tab is drawn last so it sits
-    in front. A click on a tab emits ``clicked`` with its section name."""
+    in front. A click on a tab (pressed and let go without moving off it)
+    emits ``clicked`` with its section name. A tab in ``draggable`` can be
+    held and dragged instead (#631): past the system's drag distance it
+    emits ``drag_moved`` with the pointer's place on the desktop as it goes,
+    and ``drag_dropped`` where it is let go, never ``clicked``."""
 
     clicked = pyqtSignal(str)
+    drag_moved = pyqtSignal(str, QPoint)
+    drag_dropped = pyqtSignal(str, QPoint)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -957,6 +1016,12 @@ class SectionTabBar(QWidget):
         self.current: Optional[str] = None
         self.edge = RIGHT
         self._icons = {name: make() for name, make in SECTION_ICONS.items()}
+        # The tabs that can be dragged off, the tab pressed and where, and
+        # whether that press has become a drag.
+        self.draggable: set[str] = set()
+        self._pressed: Optional[str] = None
+        self._press_at = QPoint()
+        self._dragging = False
         self._resize()
 
     def set_edge(self, edge: str) -> None:
@@ -1043,13 +1108,35 @@ class SectionTabBar(QWidget):
 
     def mousePressEvent(self, event):
         if event.button() == Qt.MouseButton.LeftButton:
-            name = self.tab_at(event.position())
-            if name:
-                self.clicked.emit(name)
+            self._pressed = self.tab_at(event.position())
+            self._press_at = event.position().toPoint()
+            self._dragging = False
 
     def mouseMoveEvent(self, event):
+        if self._pressed is not None and event.buttons() & Qt.MouseButton.LeftButton:
+            if (not self._dragging and self._pressed in self.draggable
+                    and (event.position().toPoint() - self._press_at).manhattanLength()
+                    >= QApplication.startDragDistance()):
+                self._dragging = True
+                self.setToolTip("")
+                close_tooltips()
+            if self._dragging:
+                self.drag_moved.emit(self._pressed, event.globalPosition().toPoint())
+            return
         name = self.tab_at(event.position())
         self.setToolTip(tr(f"sco.section_{name}") if name else "")
+
+    def mouseReleaseEvent(self, event):
+        if event.button() != Qt.MouseButton.LeftButton:
+            return
+        name, dragging = self._pressed, self._dragging
+        self._pressed, self._dragging = None, False
+        if name is None:
+            return
+        if dragging:
+            self.drag_dropped.emit(name, event.globalPosition().toPoint())
+        else:
+            self.clicked.emit(name)
 
     def paintEvent(self, _event):
         p = QPainter(self)
@@ -1212,6 +1299,9 @@ class BlueprintDrawer(QWidget):
     # for distances between UEX terminals (a set of pairs).
     commodity_refresh_requested = pyqtSignal(bool)
     commodity_distances_wanted = pyqtSignal(object)
+    # The detached tabs or the saved layouts changed (#631): the Overlay
+    # tab's list follows.
+    layouts_changed = pyqtSignal()
 
     def __init__(self, colors: OverlayColors = DEFAULT_OVERLAY_COLORS):
         super().__init__(None, _OVERLAY_FLAGS)
@@ -1229,6 +1319,12 @@ class BlueprintDrawer(QWidget):
 
         self._handle = SectionTabBar(self)
         self._handle.clicked.connect(self.open_section)
+        # Every section of the drawer's own can be dragged off it into a
+        # window of its own (#631); a guest's tab and Layouts stay.
+        self._handle.draggable = set(SECTION_ICONS)
+        self._handle.drag_moved.connect(self._on_tab_dragged)
+        self._handle.drag_dropped.connect(self._on_tab_dropped)
+        self._colors = colors
 
         self._minerals: dict[str, MineralInfo] = {}
         self._crafting = CraftingIndex()
@@ -1317,8 +1413,27 @@ class BlueprintDrawer(QWidget):
         self._section_pages = dict(zip(
             SECTION_ICONS,
             (bp_page, mineral_page, crafting_page, self._order, finder_page, self._commodity)))
+        # Layouts (#631): the saved layouts of the detached tabs, always the
+        # last tab. Imported here because sco_detach imports this module.
+        from src.gui.sco_detach import LayoutsPage, layouts_icon
+        self._layouts_page = LayoutsPage()
+        self._layouts_page.use_requested.connect(self.use_layout)
+        self._layouts_page.arrange_requested.connect(
+            lambda mode: self.arrange(mode, AppSettings.get_sco_arrange_screen()))
+        self._layouts_page.save_requested.connect(self.save_layout)
+        self._section_pages[LAYOUTS_TAB] = self._layouts_page
+        self._handle.add_icon(LAYOUTS_TAB, layouts_icon())
         for page in self._section_pages.values():
             self._sections.addWidget(page)
+        # The sections dragged off the drawer, each in its window
+        # (DetachedSectionWindow), how they were last arranged and on which
+        # screen, whether they show (the overlay running with the drawer
+        # showing, set_detached_visible) and the ghost a dragged tab shows.
+        self._detached: dict = {}
+        self._arrangement = ARRANGE_FREE
+        self._arrange_screen = ""
+        self._detached_visible = False
+        self._ghost = None
         self._current: Optional[str] = None
         # The section the hotkey opens: the one used last.
         self._last_section: Optional[str] = None
@@ -1327,6 +1442,7 @@ class BlueprintDrawer(QWidget):
         # telemetry panel, docked at the drawer's place.
         self._shown: list[str] = list(SECTION_ICONS)
         self._guests: dict[str, QWidget] = {}
+        self._show_tabs()                       # Layouts after the sections
 
         panel_layout = QVBoxLayout(self._panel)
         panel_layout.addWidget(self._banner)
@@ -1391,51 +1507,20 @@ class BlueprintDrawer(QWidget):
         self._order.retranslate_ui()
         self._render_finder()
         self._commodity.retranslate_ui()
+        self._layouts_page.retranslate_ui()
+        self.refresh_layouts()
+        for window in self._detached.values():
+            window.retranslate_ui()
 
     def apply_colors(self, colors: OverlayColors) -> None:
         """Restyle the tab and panel, e.g. after the app theme changes."""
+        self._colors = colors
+        for window in getattr(self, "_detached", {}).values():
+            window.apply_colors(colors)
         self._handle.colors = colors
         self._handle.update()
         self._summary.setStyleSheet(f"color: {colors.accent}; font-weight: bold;")
-        self._panel.setStyleSheet(f"""
-            QFrame#scoDrawerPanel {{
-                background: {_rgba(colors.background)};
-                border: 1px solid {colors.accent};
-            }}
-            QLabel, QCheckBox {{ color: {colors.text}; background: transparent; }}
-            QLabel[role="secondary"] {{ color: {colors.secondary}; }}
-            QLineEdit {{
-                color: {colors.text}; background: {_rgba(colors.background, 120)};
-                border: 1px solid {colors.secondary}; border-radius: 3px; padding: 2px 4px;
-            }}
-            QListWidget, QTreeWidget {{
-                color: {colors.text}; background: transparent; border: none;
-            }}
-            QScrollArea, QScrollArea > QWidget > QWidget {{ background: transparent; }}
-            QFrame#scoOrderCard {{
-                border: 1px solid {colors.secondary}; border-radius: 3px;
-            }}
-            QLabel[role="secondary"] {{ color: {colors.secondary}; }}
-            QLabel:disabled {{ color: {colors.secondary}; }}
-            QToolButton {{ color: {colors.text}; background: transparent; border: none; }}
-            QListWidget::item:selected, QTreeWidget::item:selected {{
-                background: {_rgba(colors.accent, 60)}; color: {colors.text};
-            }}
-            QPushButton {{
-                color: {colors.text}; background: transparent;
-                border: 1px solid {colors.secondary}; border-radius: 3px; padding: 1px 8px;
-            }}
-            QPushButton:hover {{ border-color: {colors.accent}; color: {colors.accent}; }}
-            QPushButton:disabled {{ color: {colors.secondary}; }}
-            QCheckBox::indicator, QListWidget::indicator, QTreeWidget::indicator {{
-                width: 10px; height: 10px; border: 1px solid {colors.text};
-                background: transparent;
-            }}
-            QCheckBox::indicator:checked, QListWidget::indicator:checked,
-            QTreeWidget::indicator:checked {{
-                background: {colors.accent}; border-color: {colors.accent};
-            }}
-        """)
+        self._panel.setStyleSheet(drawer_panel_style(colors))
 
     @staticmethod
     def _add_note(above: QWidget) -> QLabel:
@@ -1475,8 +1560,9 @@ class BlueprintDrawer(QWidget):
         the guests' after them."""
         self._shown = [name for name in SECTION_ICONS if name in shown]
         self._show_tabs()
-        if self._current not in self._shown and self._current not in self._guests:
+        if self._current not in self._handle.sections:
             self.close_drawer()
+        self._sync_detached_windows()
         self._dock()
 
     def has_sections(self) -> bool:
@@ -1485,9 +1571,10 @@ class BlueprintDrawer(QWidget):
         return bool(self._shown)
 
     def _show_tabs(self) -> None:
-        """The tab bar shows the drawer's own sections switched on, then the
-        guests' (``add_guest``)."""
-        self._handle.set_sections(self._shown + list(self._guests))
+        """The tab bar shows the drawer's own sections switched on and not
+        detached, then the guests' (``add_guest``), then Layouts."""
+        own = [name for name in self._shown if name not in self._detached]
+        self._handle.set_sections(own + list(self._guests) + [LAYOUTS_TAB])
 
     @property
     def position(self) -> str:
@@ -1535,6 +1622,208 @@ class BlueprintDrawer(QWidget):
 
     def has_guest(self, name: str) -> bool:
         return name in self._guests
+
+    # -- detached tabs (#631) ----------------------------------------------
+
+    def _on_tab_dragged(self, name: str, pointer: QPoint) -> None:
+        """A tab held and dragged: the ghost of its window follows."""
+        if self._ghost is None:
+            from src.gui.sco_detach import DropGhost
+            self._ghost = DropGhost(self._colors)
+        self._ghost.colors = self._colors
+        self._ghost.follow(tr(f"sco.section_{name}"), pointer)
+
+    def _on_tab_dropped(self, name: str, pointer: QPoint) -> None:
+        """A dragged tab let go: off the drawer, its section leaves it for a
+        window dropped there; over the drawer nothing changes."""
+        if self._ghost is not None:
+            self._ghost.hide()
+        if self.over_drawer(pointer):
+            return
+        from src.gui.sco_detach import DETACHED_DEFAULT_SIZE, DROP_OFFSET
+        if self.detach_section(name, QRect(pointer - DROP_OFFSET, DETACHED_DEFAULT_SIZE)):
+            self._arrangement = ARRANGE_FREE
+            self._save_detached()
+
+    def over_drawer(self, pointer: QPoint) -> bool:
+        """Whether *pointer* (global) is on the drawer, or near enough that a
+        drop on the narrow closed drawer still counts."""
+        from src.gui.sco_detach import OVER_DRAWER_MARGIN
+        m = OVER_DRAWER_MARGIN
+        return self.isVisible() and self.frameGeometry().adjusted(-m, -m, m, m).contains(pointer)
+
+    def detached_names(self) -> list[str]:
+        """The detached sections, in the drawer's order."""
+        return [name for name in SECTION_ICONS if name in self._detached]
+
+    def is_detached(self, name: str) -> bool:
+        return name in self._detached
+
+    def detach_section(self, name: str, rect: QRect) -> bool:
+        """Move section *name* out of the drawer into a window of its own at
+        *rect* (global; moved onto a screen when it is on none). False for a
+        section that cannot leave or already has."""
+        if name not in SECTION_ICONS or name in self._detached:
+            return False
+        from src.gui.sco_detach import DetachedSectionWindow, kept_on_screen
+        if self._current == name:
+            self.close_drawer()
+        page = self._section_pages[name]
+        self._sections.removeWidget(page)
+        window = DetachedSectionWindow(name, page, self._colors)
+        window.put_back.connect(self._on_put_back)
+        window.dropped.connect(self._on_window_dropped)
+        window.placed.connect(self._on_window_placed)
+        self._detached[name] = window
+        self._place_window(window, kept_on_screen(rect, self.docked_screen()))
+        self._show_tabs()
+        self._sync_detached_windows()
+        self.refresh_layouts()
+        self._dock()
+        return True
+
+    def attach_section(self, name: str) -> bool:
+        """Put section *name* back in the drawer, its tab in its old place."""
+        window = self._detached.pop(name, None)
+        if window is None:
+            return False
+        window.hide()
+        page = window.take_page()
+        self._sections.addWidget(page)
+        window.deleteLater()
+        if not self._detached:
+            self._arrangement = ARRANGE_FREE
+        self._show_tabs()
+        self.refresh_layouts()
+        self._dock()
+        return True
+
+    def attach_all(self) -> None:
+        """Every detached section back in the drawer (saved)."""
+        for name in list(self._detached):
+            self.attach_section(name)
+        self._save_detached()
+
+    def _place_window(self, window, rect: QRect) -> None:
+        window.place(rect)
+        window.set_floating(self._on_docked_screen(window.geometry()))
+
+    def _on_docked_screen(self, rect: QRect) -> bool:
+        """Whether *rect* lies on the screen the overlay works on (the
+        game's), where a detached window floats over the game."""
+        screen = QGuiApplication.screenAt(rect.center())
+        return screen is None or screen is self.docked_screen()
+
+    def _on_put_back(self, name: str) -> None:
+        if self.attach_section(name):
+            self._save_detached()
+
+    def _on_window_dropped(self, name: str, pointer: QPoint) -> None:
+        """A window let go after a move by its title: over the drawer it goes
+        back in; anywhere else it stays, in the look of the screen it is on."""
+        window = self._detached.get(name)
+        if window is None:
+            return
+        if self.over_drawer(pointer):
+            self._on_put_back(name)
+            return
+        window.set_floating(self._on_docked_screen(window.geometry()))
+        self._arrangement = ARRANGE_FREE
+        self._save_detached()
+
+    def _on_window_placed(self, _name: str) -> None:
+        self._arrangement = ARRANGE_FREE
+        self._save_detached()
+
+    def detached_state(self):
+        """The detached sections, their windows' rects and how they were last
+        arranged, as ``sco_layouts.DetachedTabs``."""
+        tabs = {}
+        for name in self.detached_names():
+            r = self._detached[name].geometry()
+            tabs[name] = (r.x(), r.y(), r.width(), r.height())
+        return DetachedTabs(tabs, self._arrangement if tabs else ARRANGE_FREE,
+                            self._arrange_screen)
+
+    def set_detached_state(self, state) -> None:
+        """Detach, place and put back sections as *state* (a
+        ``DetachedTabs``) says. Not saved: the caller saves."""
+        for name in list(self._detached):
+            if name not in state.tabs:
+                self.attach_section(name)
+        for name, rect in state.tabs.items():
+            if name not in SECTION_ICONS:
+                continue
+            if name in self._detached:
+                from src.gui.sco_detach import kept_on_screen
+                self._place_window(self._detached[name],
+                                   kept_on_screen(QRect(*rect), self.docked_screen()))
+            else:
+                self.detach_section(name, QRect(*rect))
+        self._arrangement = state.arrangement if self._detached else ARRANGE_FREE
+        self._arrange_screen = state.screen
+        self._sync_detached_windows()
+        self.refresh_layouts()
+
+    def arrange(self, mode: str, screen_key: str) -> None:
+        """Tile or stack (Single column) the detached windows on the screen
+        saved as *screen_key* ("" the game's), and save."""
+        from src.gui.sco_detach import arranged_state
+        names = self.detached_names()
+        if not names:
+            return
+        self.set_detached_state(arranged_state(
+            names, mode, screen_key, self._screen, drawer_edge(self._position)))
+        self._save_detached()
+
+    def layouts(self) -> list:
+        """The saved layouts (``sco_layouts.TabLayout``)."""
+        return parse_layouts(AppSettings.get_sco_tab_layouts(), set(SECTION_ICONS))
+
+    def use_layout(self, name: str) -> bool:
+        """Switch to the saved layout *name*: its tabs out where it saved
+        them, every other back in the drawer."""
+        layout = find_layout(self.layouts(), name)
+        if layout is None:
+            return False
+        self.set_detached_state(layout.state)
+        self._save_detached()
+        return True
+
+    def save_layout(self, name: str) -> None:
+        """Save the detached tabs as they are now as layout *name*, over one
+        of that name."""
+        name = layout_name(name)
+        if not name:
+            return
+        layouts = with_layout(self.layouts(), TabLayout(name, self.detached_state()))
+        AppSettings.set_sco_tab_layouts(dump_layouts(layouts))
+        self.refresh_layouts()
+        self.layouts_changed.emit()
+
+    def refresh_layouts(self) -> None:
+        """List the saved layouts again on the Layouts tab."""
+        self._layouts_page.set_layouts(self.layouts(), bool(self._detached))
+
+    def _save_detached(self) -> None:
+        AppSettings.set_sco_detached_tabs(dump_detached(self.detached_state()))
+        self.refresh_layouts()
+        self.layouts_changed.emit()
+
+    def set_detached_visible(self, visible: bool) -> None:
+        """Show the detached windows (the overlay runs with the drawer
+        showing) or hide them."""
+        self._detached_visible = visible
+        self._sync_detached_windows()
+
+    def _sync_detached_windows(self) -> None:
+        for name, window in self._detached.items():
+            if self._detached_visible and name in self._shown:
+                window.set_floating(self._on_docked_screen(window.geometry()))
+                if not window.isVisible():
+                    window.show()
+            else:
+                window.hide()
 
     def set_scan_decoder(self, on: bool) -> None:
         """Mirror the scan decoder switch without asking for a change."""
@@ -1677,6 +1966,8 @@ class BlueprintDrawer(QWidget):
         if on and not self.pass_through:
             close_tooltips()
         self.pass_through = on
+        for window in self._detached.values():
+            window.set_pass_through(on)
         # Only a real Windows window has the style. The offscreen platform the
         # tests run on gives made-up ids, which must never reach user32.
         if QGuiApplication.platformName() == "windows":
@@ -1747,6 +2038,8 @@ class BlueprintDrawer(QWidget):
         self._screen = screen
         self._size_fixes = 0
         self._dock()
+        # A detached window floats over the game only on the game's screen.
+        self._sync_detached_windows()
 
     def _follow_screen(self, screen: QScreen) -> None:
         """Dock again whenever *screen*, the one the drawer docks to, changes
@@ -2269,6 +2562,7 @@ class ScoOverlay(QObject):
         self._cancel_hand_back()
         self.label.hide()
         self.drawer.hide()
+        self.drawer.set_detached_visible(False)
         self._sync_hotkey()
 
     def screen(self) -> Optional[QScreen]:
@@ -2312,6 +2606,7 @@ class ScoOverlay(QObject):
             self._focus_before_drawer = 0
             self._pass_through_timer.stop()
             self.drawer.hide()
+        self.drawer.set_detached_visible(self.drawer.isVisible())
         if not self._show_label:
             self.label.hide()
         self._sync_timer()

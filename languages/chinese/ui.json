@@ -4421,6 +4421,62 @@
     "commodity_unknown": {
       "ht": "",
       "at": "UEX 没有该商品的价格。"
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "布局"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "松开即可分离"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "放回抽屉"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name}（{screen}，{arrangement}）"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name}（所有标签都在抽屉中）"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "平铺"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "单列"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "手动摆放"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "排列已分离的标签"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "布局名称"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "保存布局"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "替换？"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "还没有保存的布局。把标签拖出抽屉，然后在这里保存。"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "点击布局即可使用。布局只保存在这台电脑上。"
     }
   },
   "overlay": {
@@ -4739,6 +4795,74 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "输入商品以查看在哪里买卖以及最佳贸易路线。价格通过互联网来自 UEX,由玩家报告。"
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "已分离标签的布局"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "按住抽屉的标签并拖出抽屉，它就会有自己的窗口。把窗口标题拖回抽屉，或点它的 X，就能放回去。在游戏所在的屏幕上，窗口浮在游戏上方；在其他屏幕上是普通窗口。把窗口的位置保存为布局，然后在这里或抽屉的“布局”标签中切换。布局只保存在这台电脑上。"
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "还没有保存的布局。"
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "使用"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "将当前保存为…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "重命名"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "删除"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "布局名称"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "名称："
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "替换布局"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "已经有名为“{name}”的布局。要替换吗？"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "删除布局"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "删除布局“{name}”？"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "排列在"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "方式"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "立即排列"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "把所有标签放回"
     }
   },
   "shader_cache": {

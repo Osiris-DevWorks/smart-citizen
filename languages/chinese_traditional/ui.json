@@ -4421,6 +4421,62 @@
     "commodity_unknown": {
       "ht": "",
       "at": "UEX 沒有此商品的價格。"
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "版面配置"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "放開即可分離"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "放回抽屜"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name}（{screen}，{arrangement}）"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name}（所有分頁都在抽屜中）"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "並排"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "單欄"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "手動擺放"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "排列已分離的分頁"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "版面配置名稱"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "儲存版面配置"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "取代？"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "還沒有儲存的版面配置。把分頁拖出抽屜，然後在這裡儲存。"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "點擊版面配置即可使用。版面配置只保存在這台電腦上。"
     }
   },
   "overlay": {
@@ -4739,6 +4795,74 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "輸入商品以查看在哪裡買賣以及最佳貿易路線。價格透過網路來自 UEX,由玩家回報。"
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "已分離分頁的版面配置"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "按住抽屜的分頁並拖出抽屜，它就會有自己的視窗。把視窗標題拖回抽屜，或點它的 X，就能放回去。在遊戲所在的螢幕上，視窗浮在遊戲上方；在其他螢幕上是一般視窗。把視窗的位置儲存為版面配置，然後在這裡或抽屜的「版面配置」分頁中切換。版面配置只保存在這台電腦上。"
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "還沒有儲存的版面配置。"
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "使用"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "將目前儲存為…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "重新命名"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "刪除"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "版面配置名稱"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "名稱："
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "取代版面配置"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "已經有名為「{name}」的版面配置。要取代嗎？"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "刪除版面配置"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "刪除版面配置「{name}」？"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "排列在"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "方式"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "立即排列"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "把所有分頁放回"
     }
   },
   "shader_cache": {

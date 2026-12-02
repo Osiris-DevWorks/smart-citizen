@@ -4421,6 +4421,62 @@
     "commodity_unknown": {
       "ht": "",
       "at": "UEX에 이 상품의 가격이 없습니다."
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "레이아웃"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "놓으면 분리"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "서랍에 다시 넣기"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name} ({screen}, {arrangement})"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name} (모든 탭이 서랍 안에)"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "바둑판"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "한 열"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "직접 배치"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "분리된 탭 정렬"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "레이아웃 이름"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "레이아웃 저장"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "바꾸기?"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "저장된 레이아웃이 아직 없습니다. 탭을 서랍 밖으로 끌어낸 다음 여기서 저장하세요."
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "레이아웃을 클릭하면 사용됩니다. 레이아웃은 이 PC에만 저장됩니다."
     }
   },
   "overlay": {
@@ -4739,6 +4795,74 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "상품을 입력하면 사고팔 곳과 최고의 무역 경로가 표시됩니다. 가격은 인터넷을 통해 UEX에서 가져오며 플레이어가 보고한 것입니다."
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "분리된 탭 레이아웃"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "서랍의 탭을 누른 채 서랍 밖으로 끌어내면 자체 창이 생깁니다. 창 제목을 서랍으로 다시 끌어오거나 X를 누르면 되돌아갑니다. 게임 화면에서는 창이 게임 위에 떠 있고, 다른 화면에서는 일반 창입니다. 창 위치를 레이아웃으로 저장한 다음 여기나 서랍의 레이아웃 탭에서 전환하세요. 레이아웃은 이 PC에 저장됩니다."
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "저장된 레이아웃이 아직 없습니다."
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "사용"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "현재 상태 저장…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "이름 바꾸기"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "삭제"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "레이아웃 이름"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "이름:"
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "레이아웃 바꾸기"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "\"{name}\" 레이아웃이 이미 저장되어 있습니다. 바꿀까요?"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "레이아웃 삭제"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "\"{name}\" 레이아웃을 삭제할까요?"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "정렬할 화면"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "방식"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "지금 정렬"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "모든 탭 되돌리기"
     }
   },
   "shader_cache": {

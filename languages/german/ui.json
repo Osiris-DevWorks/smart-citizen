@@ -4421,6 +4421,62 @@
     "commodity_unknown": {
       "ht": "",
       "at": "UEX hat keine Preise für diesen Rohstoff."
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "Layouts"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "Loslassen zum Abtrennen"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "Zurück in die Schublade"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name} ({screen}, {arrangement})"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name} (alle Tabs in der Schublade)"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "Kacheln"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "Eine Spalte"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "frei platziert"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "Abgetrennte Tabs anordnen"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "Name des Layouts"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "Layout speichern"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "Ersetzen?"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "Noch keine gespeicherten Layouts. Zieh Tabs aus der Schublade und speichere sie hier."
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Klick auf ein Layout, um es zu nutzen. Layouts bleiben auf diesem PC."
     }
   },
   "overlay": {
@@ -4739,6 +4795,74 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "Rohstoff eingeben, um zu sehen, wo man ihn kauft und verkauft, und die besten Handelsrouten. Preise kommen über das Internet von UEX und werden von Spielern gemeldet."
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "Layouts abgetrennter Tabs"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Halte einen Tab der Schublade gedrückt und zieh ihn heraus, um ihm ein eigenes Fenster zu geben. Zieh den Fenstertitel zurück auf die Schublade oder klick auf sein X, um ihn zurückzulegen. Auf dem Bildschirm des Spiels schwebt das Fenster über dem Spiel, auf einem anderen Bildschirm ist es ein normales Fenster. Speichere, wo deine Fenster sind, als Layout und wechsle Layouts hier oder im Tab Layouts der Schublade. Layouts bleiben auf diesem PC."
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "Noch keine gespeicherten Layouts."
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "Verwenden"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "Aktuelles speichern als…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "Umbenennen"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "Löschen"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "Name des Layouts"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "Name:"
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "Layout ersetzen"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "Ein Layout namens „{name}“ ist schon gespeichert. Ersetzen?"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "Layout löschen"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "Das Layout „{name}“ löschen?"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "Anordnen auf"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "als"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "Jetzt anordnen"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "Alle Tabs zurücklegen"
     }
   },
   "shader_cache": {
