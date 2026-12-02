@@ -3670,13 +3670,9 @@
       "ht": "",
       "at": "Nuevo: {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Superposición de Smart Citizen"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "Todavía no hay datos de blueprints cargados. Carga primero las cadenas y luego inicia la superposición."
+      "at": "Aún no hay datos de blueprints. Extrae DataForge y genera las mejoras con Missions y su campo Planos marcados."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3844,11 +3840,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "Ningún mineral coincide. Carga primero los textos si la lista sigue vacía."
+      "at": "Aún no hay datos de minerales. Haz clic en «Extraer desde Data.p4k» en la pestaña Configuración (modo avanzado)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "Sin resultados. Extrae DataForge y genera las mejoras con Commodities o Journal marcado para llenar esta lista."
+      "at": "Aún no hay datos de fabricación. Extrae DataForge y genera las mejoras con Commodities o Journal marcado."
     },
     "system_other": {
       "ht": "",
@@ -4185,6 +4181,230 @@
     "finder_more": {
       "ht": "",
       "at": "Mostrando {shown} de {total} objetos. Escribe más para acotar."
+    },
+    "section_finder": {
+      "ht": "",
+      "at": "Búsqueda de objetos"
+    },
+    "section_commodity": {
+      "ht": "",
+      "at": "Mercancías"
+    },
+    "commodity_search_placeholder": {
+      "ht": "",
+      "at": "Escribe una mercancía..."
+    },
+    "commodity_no_telemetry": {
+      "ht": "",
+      "at": "La telemetría del juego no está disponible. Indica abajo dónde estás, tu nave y tu saldo."
+    },
+    "commodity_here": {
+      "ht": "",
+      "at": "Estoy en"
+    },
+    "commodity_here_placeholder": {
+      "ht": "",
+      "at": "Escribe una estación, ciudad o puesto..."
+    },
+    "commodity_ship": {
+      "ht": "",
+      "at": "Nave"
+    },
+    "commodity_ship_placeholder": {
+      "ht": "",
+      "at": "Escribe tu nave..."
+    },
+    "commodity_wallet": {
+      "ht": "",
+      "at": "Saldo"
+    },
+    "commodity_wallet_placeholder": {
+      "ht": "",
+      "at": "Tus aUEC"
+    },
+    "commodity_telemetry": {
+      "ht": "",
+      "at": "telemetría"
+    },
+    "commodity_telemetry_tip": {
+      "ht": "",
+      "at": "Rellenado con la telemetría del juego."
+    },
+    "commodity_hold_affordable": {
+      "ht": "",
+      "at": "Bodega asequible"
+    },
+    "commodity_hold_affordable_tip": {
+      "ht": "",
+      "at": "Ajusta las rutas a lo que tu saldo puede comprar, hasta la bodega de tu nave."
+    },
+    "commodity_hold_full": {
+      "ht": "",
+      "at": "Bodega llena"
+    },
+    "commodity_hold_full_tip": {
+      "ht": "",
+      "at": "Ajusta las rutas a la bodega llena de tu nave."
+    },
+    "commodity_system_all": {
+      "ht": "",
+      "at": "Todos los sistemas"
+    },
+    "commodity_place_any": {
+      "ht": "",
+      "at": "Cualquier lugar"
+    },
+    "commodity_place_station": {
+      "ht": "",
+      "at": "Estaciones"
+    },
+    "commodity_place_ground": {
+      "ht": "",
+      "at": "Superficie"
+    },
+    "commodity_stock_any": {
+      "ht": "",
+      "at": "Cualquier stock"
+    },
+    "commodity_stock_hold": {
+      "ht": "",
+      "at": "Llena mi bodega"
+    },
+    "commodity_sort": {
+      "ht": "",
+      "at": "Ordenar:"
+    },
+    "commodity_sort_price": {
+      "ht": "",
+      "at": "Mejor precio"
+    },
+    "commodity_sort_nearest": {
+      "ht": "",
+      "at": "Más cercano"
+    },
+    "commodity_sort_nearest_tip": {
+      "ht": "",
+      "at": "Indica primero dónde estás."
+    },
+    "commodity_col_place": {
+      "ht": "",
+      "at": "Lugar"
+    },
+    "commodity_col_price": {
+      "ht": "",
+      "at": "aUEC"
+    },
+    "commodity_col_distance": {
+      "ht": "",
+      "at": "Gm"
+    },
+    "commodity_routes": {
+      "ht": "",
+      "at": "Mejores rutas ({scu} SCU)"
+    },
+    "commodity_routes_per_scu": {
+      "ht": "",
+      "at": "Mejores rutas (por SCU)"
+    },
+    "commodity_buy": {
+      "ht": "",
+      "at": "Comprar en (más barato)"
+    },
+    "commodity_buy_nearest": {
+      "ht": "",
+      "at": "Comprar en (más cercano)"
+    },
+    "commodity_sell": {
+      "ht": "",
+      "at": "Vender en (mejor precio)"
+    },
+    "commodity_sell_nearest": {
+      "ht": "",
+      "at": "Vender en (más cercano)"
+    },
+    "commodity_none": {
+      "ht": "",
+      "at": "No se encontró nada"
+    },
+    "commodity_route": {
+      "ht": "",
+      "at": "{origin} a {destination}"
+    },
+    "commodity_other_system": {
+      "ht": "",
+      "at": "En otro sistema estelar: {system}"
+    },
+    "commodity_route_tip": {
+      "ht": "",
+      "at": "Compra en {origin} por {buy} aUEC\nVende en {destination} por {sell} aUEC\nMargen: {margin} aUEC por SCU\nStock: {stock} SCU, demanda: {demand} SCU\nPrecios reportados {buy_age} y {sell_age}"
+    },
+    "commodity_route_from_you": {
+      "ht": "",
+      "at": "{gm} Gm desde ti hasta el inicio"
+    },
+    "commodity_buy_tip": {
+      "ht": "",
+      "at": "{where}\nPrecio de compra: {price} aUEC por SCU\nEn stock: {scu} SCU\nReportado {age}"
+    },
+    "commodity_sell_tip": {
+      "ht": "",
+      "at": "{where}\nPrecio de venta: {price} aUEC por SCU\nDemanda: {scu} SCU\nReportado {age}"
+    },
+    "commodity_age_minutes": {
+      "ht": "",
+      "at": "hace {n} min"
+    },
+    "commodity_age_hours": {
+      "ht": "",
+      "at": "hace {n} h"
+    },
+    "commodity_age_days": {
+      "ht": "",
+      "at": "hace {n} días"
+    },
+    "commodity_age_unknown": {
+      "ht": "",
+      "at": "en un momento desconocido"
+    },
+    "commodity_loading": {
+      "ht": "",
+      "at": "Cargando precios de UEX..."
+    },
+    "commodity_failed": {
+      "ht": "",
+      "at": "No se pudo contactar con UEX para los precios. Comprueba tu conexión a Internet y pulsa Actualizar."
+    },
+    "commodity_source": {
+      "ht": "",
+      "at": "Precios de {site}, reportados por jugadores. Actualizado {updated}."
+    },
+    "commodity_offline": {
+      "ht": "",
+      "at": "No se pudo contactar con UEX, así que esta es la última copia guardada."
+    },
+    "commodity_refresh": {
+      "ht": "",
+      "at": "Actualizar"
+    },
+    "commodity_refresh_tip": {
+      "ht": "",
+      "at": "Volver a obtener los precios de UEX ahora."
+    },
+    "commodity_no_wallet": {
+      "ht": "",
+      "at": "Introduce tu saldo para Bodega asequible. Hasta entonces las rutas llenan la bodega."
+    },
+    "commodity_no_here": {
+      "ht": "",
+      "at": "Indica dónde estás para ver las distancias desde ti."
+    },
+    "commodity_start": {
+      "ht": "",
+      "at": "Escribe una mercancía para ver dónde comprarla y venderla."
+    },
+    "commodity_unknown": {
+      "ht": "",
+      "at": "UEX no tiene precios para esa mercancía."
     }
   },
   "overlay": {
@@ -4495,6 +4715,14 @@
     "drawer_order_hint": {
       "ht": "",
       "at": "Arma un pedido de fabricación y mira cada material que necesita, por calidad. Requiere una extracción de DataForge."
+    },
+    "drawer_commodity": {
+      "ht": "",
+      "at": "Mercancías"
+    },
+    "drawer_commodity_hint": {
+      "ht": "",
+      "at": "Escribe una mercancía para ver dónde comprarla y venderla, y las mejores rutas comerciales. Los precios vienen de UEX por Internet y los reportan los jugadores."
     }
   },
   "shader_cache": {

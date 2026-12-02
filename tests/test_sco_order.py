@@ -111,6 +111,40 @@ def test_summary_totals_and_bands(section):
     assert AppSettings.get_sco_order_volume() == "scu"
 
 
+def test_an_empty_order_says_so_in_full(section):
+    """#627: with nothing on the order, a wrapped line in the summary tree's
+    place says so. As a tree row it was cut off at the panel's width
+    ("Nothing on the order yet. Search below to add an it...")."""
+    label, tree = section._empty_label, section._summary_tree
+    assert section.lines() == []
+    assert not label.isHidden() and label.text() == tr("sco.order_empty")
+    assert label.wordWrap() and label.property("role") == "secondary"
+    assert tree.isHidden() and _summary_rows(section) == []
+    section.add(RIFLE)
+    assert label.isHidden() and not tree.isHidden()
+    assert _summary_rows(section) == ["Tungsten: 6 cSCU", "Gold: 2 cSCU"]
+    section.remove("rifle")
+    assert not label.isHidden() and label.text() == tr("sco.order_empty")
+    assert tree.isHidden() and _summary_rows(section) == []
+
+
+def test_the_empty_order_line_shows_every_wrapped_line(section, qapp):
+    """Laid out at the drawer panel's width, the line has the height its
+    wrapped text needs. Whether the section's other rows fit that width
+    depends on the fonts the test machine has, so no edge is checked."""
+    from src.gui.sco_overlay import DRAWER_PANEL_WIDTH
+
+    section.setFixedWidth(DRAWER_PANEL_WIDTH)
+    section.show()
+    qapp.processEvents()
+    try:
+        label = section._empty_label
+        assert label.isVisible()
+        assert label.height() >= label.heightForWidth(label.width()) > 0
+    finally:
+        section.hide()
+
+
 def test_slider_sets_quality_and_shows_the_bonus(section):
     section.add(RIFLE)
     card = section._cards[0]
@@ -271,6 +305,38 @@ def test_copy_puts_the_order_on_the_clipboard(section):
     section._copy_btn.click()
     text = QApplication.clipboard().text()
     assert "1 x Test Rifle" in text and "Tungsten: 6 cSCU" in text
+
+
+def test_copied_and_saved_go_back_without_a_timer_outliving_the_section(
+        qapp, tmp_profile, tmp_path, monkeypatch, slot_errors):
+    """Copied / Saved go back after DONE_SHOWN_MS, on timers the section
+    owns: a bare QTimer.singleShot lambda fired on a deleted button when the
+    section went first, inside whichever test ran the event loop next (the
+    full parallel run's flaky overlay test)."""
+    from PyQt6.QtCore import QCoreApplication, QEvent
+    from src.gui import sco_order
+    from tests.event_loop import pump_until
+
+    monkeypatch.setattr(sco_order, "DONE_SHOWN_MS", 10)
+    monkeypatch.setattr(AppSettings, "get_sco_orders_dir", staticmethod(lambda: tmp_path))
+    widget = OrderSection()
+    widget.set_catalog(_index(), {}, lambda info: "")
+    widget.add(RIFLE)
+    widget._copy_btn.click()
+    assert widget._copy_btn.text() == tr("sco.order_copied")
+    assert pump_until(lambda: widget._copy_btn.text() == tr("sco.order_copy"), seconds=2)
+    widget._save_name.setText("mine")
+    widget._save_btn.click()
+    assert widget._save_btn.text() == tr("sco.order_saved")
+    assert pump_until(lambda: widget._save_btn.text() == tr("sco.order_save"), seconds=2)
+
+    widget._copy_btn.click()
+    widget._save_name.setText("other")
+    widget._save_btn.click()
+    widget.deleteLater()
+    QCoreApplication.sendPostedEvents(None, QEvent.Type.DeferredDelete.value)
+    pump_until(lambda: False, seconds=0.1)                      # past both timers
+    assert not slot_errors
 
 
 def test_not_owned_is_marked(section):

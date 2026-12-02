@@ -47,6 +47,7 @@ Smart Citizen은 다음 네 가지 상황에서만 외부로 나가는 네트워
 - **언어 다운로드** — 영어가 아닌 언어로 전환하면, Smart Citizen이 구성된 URL에서 해당 언어의 커뮤니티 번역 `global.ini`를 다운로드합니다(기본값은 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 저장소). 다운로드는 로컬에 캐시되며, 컴퓨터에서 아무것도 전송되지 않습니다.
 - **사용자 구성 원격 소스** — 설정 탭에서 `http(s)://` URL을 가리키는 데이터 소스를 구성한 경우, Smart Citizen은 소스 파일을 새로 고칠 때 해당 URL을 가져옵니다. 기본 설정에서는 이는 `global` 소스의 GitHub-raw URL 형태에만 적용되며, v1.0부터 표준 구성은 대신 로컬 Data.p4k 추출에서 `base.ini`를 읽습니다.
 - **SCO 아이템 찾기 상점 목록** — 아이템 찾기 섹션을 켠 상태로 오버레이가 실행되는 동안 Smart Citizen은 [UEX](https://uexcorp.space) API(`api.uexcorp.uk`)에서 상점과 아이템 가격 목록을 최대 12시간마다 내려받습니다. 앱 이름과 버전만 담은 단순한 요청 두 개이며, 컴퓨터의 정보는 전송되지 않습니다. 목록은 로컬에 캐시됩니다. 중지하려면 오버레이 탭에서 아이템 찾기를 끄세요.
+- **SCO 상품 탭 가격** — 오버레이가 상품 섹션을 켠 채로 실행되는 동안 Smart Citizen은 [UEX](https://uexcorp.space) API(`api.uexcorp.uk`)에서 상품 가격, 거래 터미널, 함선 적재 크기를 최대 한 시간에 한 번 또는 새로 고침을 누를 때 내려받습니다. 현재 위치를 설정하거나 가까운 순으로 정렬하면 거래 터미널 쌍 사이의 거리도 UEX에 요청하며(쌍마다 작은 요청 하나) 30일 동안 보관합니다. 요청에는 앱 이름과 버전, 터미널 번호만 담기며 잔액, 함선, 위치는 PC에 남습니다. 모든 것은 로컬에 캐시됩니다. 멈추려면 오버레이 탭에서 상품 섹션을 끄세요.
 
 ### Smart Citizen 오버레이
 

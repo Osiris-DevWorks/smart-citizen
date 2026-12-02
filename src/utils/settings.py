@@ -812,6 +812,7 @@ class AppSettings:
         SCO_DRAWER_SECTION_PREFIX + "crafting":   ("sco/drawer_crafting", True),
         SCO_DRAWER_SECTION_PREFIX + "order":      ("sco/drawer_order", True),
         SCO_DRAWER_SECTION_PREFIX + "finder":     ("sco/drawer_finder", True),
+        SCO_DRAWER_SECTION_PREFIX + "commodity":  ("sco/drawer_commodity", True),
         SCO_LIVE_BLUEPRINT_WATCH: ("sco/live_blueprint_watch", True),
     }
     # The game telemetry panel (a test: a placeholder until a game build
@@ -883,6 +884,10 @@ class AppSettings:
     # The Order tab's quality sliders stop at each ore's tier qualities (on)
     # or take any quality (off, for ores mixed to a quality in between).
     SCO_ORDER_QUALITY_STEPS = "sco/order_quality_steps"
+    # The SCO Commodity tab's choices (#630), one JSON object: the commodity
+    # searched, where the player is, their ship and wallet, the hold switch,
+    # the filters and the sort. User data, like the order.
+    SCO_COMMODITY = "sco/commodity"
 
     # Set at Import Settings time so the NEXT launch can prompt "your imported
     # settings need enhancements regenerated + applied" once the app is fully
@@ -962,6 +967,7 @@ class AppSettings:
         "game_install_path",
         "owned_items",
         SCO_ORDER,
+        SCO_COMMODITY,
         DEFAULT_BLUEPRINTS_SEED,
         "tutorial_completed_version",
         WHATS_NEW_SEEN_VERSION,
@@ -2224,6 +2230,23 @@ class AppSettings:
     def set_sco_order(lines) -> None:
         import json
         AppSettings.settings().setValue(AppSettings.SCO_ORDER, json.dumps(list(lines)))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_commodity() -> dict:
+        """The SCO Commodity tab's saved choices (#630), {} when none or unreadable."""
+        import json
+        raw = AppSettings.settings().value(AppSettings.SCO_COMMODITY, "", type=str)
+        try:
+            state = json.loads(raw) if raw else {}
+        except (ValueError, TypeError):
+            return {}
+        return state if isinstance(state, dict) else {}
+
+    @staticmethod
+    def set_sco_commodity(state: dict) -> None:
+        import json
+        AppSettings.settings().setValue(AppSettings.SCO_COMMODITY, json.dumps(dict(state)))
         AppSettings.settings().sync()
 
     @staticmethod

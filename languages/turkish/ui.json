@@ -3670,13 +3670,9 @@
       "ht": "",
       "at": "Yeni: {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen Katmanı"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "Henüz plan verisi yüklenmedi. Önce metinleri yükleyin, sonra katmanı başlatın."
+      "at": "Henüz plan verisi yok. DataForge'u çıkarın, ardından Missions ve içindeki Planlar alanı işaretliyken geliştirmeleri oluşturun."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3844,11 +3840,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "Eşleşen mineral yok. Liste boş kalırsa önce metinleri yükleyin."
+      "at": "Henüz mineral verisi yok. Yapılandırma sekmesinde \"Data.p4k Dosyasından Çıkar\" düğmesine tıklayın (Gelişmiş mod)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "Eşleşme yok. Bu listeyi doldurmak için DataForge'u çıkarın, ardından Commodities veya Journal işaretliyken geliştirmeleri oluşturun."
+      "at": "Henüz üretim verisi yok. DataForge'u çıkarın, ardından Commodities veya Journal işaretliyken geliştirmeleri oluşturun."
     },
     "system_other": {
       "ht": "",
@@ -4185,6 +4181,230 @@
     "finder_more": {
       "ht": "",
       "at": "{total} eşyadan {shown} tanesi gösteriliyor. Daraltmak için daha fazla yazın."
+    },
+    "section_finder": {
+      "ht": "",
+      "at": "Eşya Arama"
+    },
+    "section_commodity": {
+      "ht": "",
+      "at": "Emtia"
+    },
+    "commodity_search_placeholder": {
+      "ht": "",
+      "at": "Bir emtia yazın..."
+    },
+    "commodity_no_telemetry": {
+      "ht": "",
+      "at": "Oyun telemetrisi kullanılamıyor. Nerede olduğunuzu, geminizi ve bakiyenizi aşağıda belirtin."
+    },
+    "commodity_here": {
+      "ht": "",
+      "at": "Bulunduğum yer"
+    },
+    "commodity_here_placeholder": {
+      "ht": "",
+      "at": "Bir istasyon, şehir veya karakol yazın..."
+    },
+    "commodity_ship": {
+      "ht": "",
+      "at": "Gemi"
+    },
+    "commodity_ship_placeholder": {
+      "ht": "",
+      "at": "Geminizi yazın..."
+    },
+    "commodity_wallet": {
+      "ht": "",
+      "at": "Bakiye"
+    },
+    "commodity_wallet_placeholder": {
+      "ht": "",
+      "at": "aUEC miktarınız"
+    },
+    "commodity_telemetry": {
+      "ht": "",
+      "at": "telemetri"
+    },
+    "commodity_telemetry_tip": {
+      "ht": "",
+      "at": "Oyun telemetrisinden dolduruldu."
+    },
+    "commodity_hold_affordable": {
+      "ht": "",
+      "at": "Karşılanabilir Ambar"
+    },
+    "commodity_hold_affordable_tip": {
+      "ht": "",
+      "at": "Rotaları, geminizin ambarına kadar bakiyenizin alabileceğine göre boyutlandırır."
+    },
+    "commodity_hold_full": {
+      "ht": "",
+      "at": "Dolu Ambar"
+    },
+    "commodity_hold_full_tip": {
+      "ht": "",
+      "at": "Rotaları geminizin dolu ambarına göre boyutlandırır."
+    },
+    "commodity_system_all": {
+      "ht": "",
+      "at": "Tüm sistemler"
+    },
+    "commodity_place_any": {
+      "ht": "",
+      "at": "Her yer"
+    },
+    "commodity_place_station": {
+      "ht": "",
+      "at": "İstasyonlar"
+    },
+    "commodity_place_ground": {
+      "ht": "",
+      "at": "Yüzey"
+    },
+    "commodity_stock_any": {
+      "ht": "",
+      "at": "Her stok"
+    },
+    "commodity_stock_hold": {
+      "ht": "",
+      "at": "Ambarımı doldurur"
+    },
+    "commodity_sort": {
+      "ht": "",
+      "at": "Sırala:"
+    },
+    "commodity_sort_price": {
+      "ht": "",
+      "at": "En iyi fiyat"
+    },
+    "commodity_sort_nearest": {
+      "ht": "",
+      "at": "En yakın"
+    },
+    "commodity_sort_nearest_tip": {
+      "ht": "",
+      "at": "Önce nerede olduğunuzu belirtin."
+    },
+    "commodity_col_place": {
+      "ht": "",
+      "at": "Yer"
+    },
+    "commodity_col_price": {
+      "ht": "",
+      "at": "aUEC"
+    },
+    "commodity_col_distance": {
+      "ht": "",
+      "at": "Gm"
+    },
+    "commodity_routes": {
+      "ht": "",
+      "at": "En iyi rotalar ({scu} SCU)"
+    },
+    "commodity_routes_per_scu": {
+      "ht": "",
+      "at": "En iyi rotalar (SCU başına)"
+    },
+    "commodity_buy": {
+      "ht": "",
+      "at": "Satın al (en ucuz)"
+    },
+    "commodity_buy_nearest": {
+      "ht": "",
+      "at": "Satın al (en yakın)"
+    },
+    "commodity_sell": {
+      "ht": "",
+      "at": "Sat (en iyi fiyat)"
+    },
+    "commodity_sell_nearest": {
+      "ht": "",
+      "at": "Sat (en yakın)"
+    },
+    "commodity_none": {
+      "ht": "",
+      "at": "Bulunamadı"
+    },
+    "commodity_route": {
+      "ht": "",
+      "at": "{origin} → {destination}"
+    },
+    "commodity_other_system": {
+      "ht": "",
+      "at": "Başka bir yıldız sisteminde: {system}"
+    },
+    "commodity_route_tip": {
+      "ht": "",
+      "at": "{origin} konumunda {buy} aUEC'ye al\n{destination} konumunda {sell} aUEC'ye sat\nMarj: SCU başına {margin} aUEC\nStok: {stock} SCU, talep: {demand} SCU\nFiyatlar {buy_age} ve {sell_age} bildirildi"
+    },
+    "commodity_route_from_you": {
+      "ht": "",
+      "at": "Sizden başlangıca {gm} Gm"
+    },
+    "commodity_buy_tip": {
+      "ht": "",
+      "at": "{where}\nAlış fiyatı: SCU başına {price} aUEC\nStokta: {scu} SCU\n{age} bildirildi"
+    },
+    "commodity_sell_tip": {
+      "ht": "",
+      "at": "{where}\nSatış fiyatı: SCU başına {price} aUEC\nTalep: {scu} SCU\n{age} bildirildi"
+    },
+    "commodity_age_minutes": {
+      "ht": "",
+      "at": "{n} dk önce"
+    },
+    "commodity_age_hours": {
+      "ht": "",
+      "at": "{n} sa önce"
+    },
+    "commodity_age_days": {
+      "ht": "",
+      "at": "{n} gün önce"
+    },
+    "commodity_age_unknown": {
+      "ht": "",
+      "at": "bilinmeyen bir zamanda"
+    },
+    "commodity_loading": {
+      "ht": "",
+      "at": "Fiyatlar UEX'ten yükleniyor..."
+    },
+    "commodity_failed": {
+      "ht": "",
+      "at": "Fiyatlar için UEX'e ulaşılamadı. İnternet bağlantınızı kontrol edip Yenile'ye basın."
+    },
+    "commodity_source": {
+      "ht": "",
+      "at": "Fiyatlar {site} kaynağından, oyuncular tarafından bildirildi. Güncelleme {updated}."
+    },
+    "commodity_offline": {
+      "ht": "",
+      "at": "UEX'e ulaşılamadı, bu yüzden bu son kaydedilen kopya."
+    },
+    "commodity_refresh": {
+      "ht": "",
+      "at": "Yenile"
+    },
+    "commodity_refresh_tip": {
+      "ht": "",
+      "at": "Fiyatları şimdi UEX'ten yeniden al."
+    },
+    "commodity_no_wallet": {
+      "ht": "",
+      "at": "Karşılanabilir Ambar için bakiyenizi girin. O zamana kadar rotalar ambarı doldurur."
+    },
+    "commodity_no_here": {
+      "ht": "",
+      "at": "Size olan mesafeleri görmek için nerede olduğunuzu belirtin."
+    },
+    "commodity_start": {
+      "ht": "",
+      "at": "Nereden alınıp satılacağını görmek için bir emtia yazın."
+    },
+    "commodity_unknown": {
+      "ht": "",
+      "at": "UEX'te bu emtia için fiyat yok."
     }
   },
   "overlay": {
@@ -4495,6 +4715,14 @@
     "drawer_order_hint": {
       "ht": "",
       "at": "Bir üretim siparişi oluşturun ve gereken her malzemeyi kaliteye göre görün. DataForge çıkarması gerekir."
+    },
+    "drawer_commodity": {
+      "ht": "",
+      "at": "Emtia"
+    },
+    "drawer_commodity_hint": {
+      "ht": "",
+      "at": "Nereden alınıp satılacağını ve en iyi ticaret rotalarını görmek için bir emtia yazın. Fiyatlar internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
     }
   },
   "shader_cache": {

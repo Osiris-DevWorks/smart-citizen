@@ -76,6 +76,16 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Overlay before generating (#627)",
+        "items": [
+            "On a fresh portable (or after More > Clear Cache), answer No to the Extract from Data.p4k prompt, then click Start Overlay: it starts with no message box. Simple mode's Start Overlay starts it too.",
+            "Open the drawer's Minerals tab: a note says to use Extract from Data.p4k on the Config tab, in full. Salvage is still listed and can be watched. Click that button: the list fills.",
+            "Open Blueprints: a note says to extract DataForge and generate with Missions and its Blueprints field ticked. It wraps and reads in full.",
+            "Open Crafting and Order: each says to generate with Commodities or Journal ticked. Order's empty-order line wraps and reads in full too.",
+            "Keep the overlay running and generate with Missions and Commodities ticked: Blueprints, Crafting and Order fill in and their notes go, with no restart.",
+        ],
+    },
+    {
         "title": "[BP Complete] mission tag",
         "items": [
             "Generate with Missions ticked, own every blueprint a mission rewards, then Apply: in game that mission's title reads [BP Complete] in place of [BP].",
@@ -95,9 +105,13 @@ TEST_SECTIONS: list[dict] = [
             "Open a line: each slot shows its material and amount. Drag a quality slider: the stat bonuses change, and the summary splits that material by quality.",
             "Compare one blueprint with RK Crafting Central: same materials, amounts and stat bonuses at the same qualities.",
             "Show SCU and Show cSCU switch the amounts. Copy, then paste in Discord: the order and its materials.",
+            "Click Copy (or Save), then stop the overlay within 2 seconds: no error box, and Copy reads Copy again next time.",
             "Watch minerals: the Minerals tab ticks the order's minerals. New order needs a second click, and its Sure? stays on screen.",
             "Restart the app: the order is still there.",
-            "Search NDB-30 (and other items you know): they show whether you own them or not. Tick Owned only: only owned blueprints are listed.",
+            "Generate with Commodities ticked, then search NDB: the NDB-26, NDB-28 and NDB-30 Repeaters all show, and clicking one adds it with its materials.",
+            "Search Novian: the Novian crossbows the Blueprint list shows (Novian Crossbow, \"Nighthunter\", \"Ghostmaker\") show here too, and one can be added.",
+            "With a DataForge cache from 3.0.x: the first start asks to extract DataForge again, once. Then on a weapon or armor line, a quality slider changes its stats.",
+            "Search other items you know: they show whether you own them or not. Tick Owned only: only owned blueprints are listed.",
             "With the overlay running, mark a blueprint owned in the Blueprint Tracker tab: the Order card's not-owned mark goes at once.",
             "Type a name, click Save, then New order. Pick the name under Saved orders and click Load: the order comes back. The file is in your data folder under orders.",
             "Pick a saved order and click Delete twice: the name leaves the list and the order you built stays.",
@@ -113,6 +127,7 @@ TEST_SECTIONS: list[dict] = [
             "Hover a shop: the tooltip shows its full place and price. Long item and shop names wrap onto a second line, not cut off.",
             "Type a single exact item name: its match opens by itself. Type a nonsense name: the tab says no shop sells it.",
             "Turn off your internet and restart the app and overlay: the finder still works from the saved copy and says UEX could not be reached.",
+            "Hover the magnifying glass tab: the tooltip says Item Search (in German, Gegenstandssuche).",
             "Turn Item Finder off on the Overlay tab: its tab leaves the drawer.",
         ],
     },
@@ -131,6 +146,18 @@ TEST_SECTIONS: list[dict] = [
             "In game with the panel docked, aim and fire across it: your shots are not stopped. Hold F so the pointer shows: its tab, its map and Undock take clicks.",
             "Close the app with the panel open and start it again: it opens as it was left. Close the window with its own X: the tab's button reads Open Telemetry and it stays closed.",
             "Select German: the panel's heading, buttons, labels and the map's tooltips are in German. The sample ship and place names stay as they are.",
+        ],
+    },
+    {
+        "title": "Overlay: Commodity tab (#630)",
+        "items": [
+            "Start the overlay and open the two-arrows tab: a line says game telemetry is not available, and the bottom line says where the prices are from and when they were updated.",
+            "Type a commodity (e.g. Laranite) and pick it: Best routes, Buy at (cheapest first) and Sell at (highest first) each list places with an aUEC price.",
+            "Set I'm at to a station, then pick Nearest: the Gm column fills in within a few seconds and the lists sort by distance. A place in another system has a jump mark.",
+            "Pick a ship and type a wallet: Affordable Hold sizes the routes to what you can buy, Full Hold to the whole hold, and the route title shows the SCU.",
+            "Try each filter (system, Stations or Ground, Fills my hold): the lists change to match. Hover a row: its tooltip has the full place, prices, stock and report age.",
+            "Restart the app and overlay: the commodity, I'm at, ship, wallet and filters are as you left them. Refresh fetches new prices.",
+            "Turn off your internet and restart: the tab still works from the saved copy and says UEX could not be reached. Turn Commodity off on the Overlay tab: its tab leaves the drawer.",
         ],
     },
     {
