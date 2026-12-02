@@ -18,7 +18,7 @@ from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
-from PyQt6.QtCore import QObject, QPoint, QRect, QSettings, QSize, Qt, QTimer
+from PyQt6.QtCore import QObject, QPoint, QRect, QSettings, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QCloseEvent, QGuiApplication, QIcon
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QWidget
@@ -128,19 +128,37 @@ def _place(window, x: int = 120, y: int = 40, width: int = 500) -> QRect:
     return QRect(x, y, width, window.minimumHeight() + 12)
 
 
-def _screen(name: str, x: int = 1000, y: int = 100) -> SimpleNamespace:
+class _FakeScreen(QObject):
+    """A stand-in for a connected screen: its name, what docking asks of it,
+    and the change signals the drawer follows (#583)."""
+
+    geometryChanged = pyqtSignal(QRect)
+    availableGeometryChanged = pyqtSignal(QRect)
+
+    def __init__(self, name: str, available: QRect):
+        super().__init__()
+        self._name = name
+        self._available = QRect(available)
+
+    def name(self) -> str:
+        return self._name
+
+    def availableGeometry(self) -> QRect:
+        return QRect(self._available)
+
+    def devicePixelRatio(self) -> int:
+        return 1
+
+
+def _screen(name: str, x: int = 1000, y: int = 100) -> _FakeScreen:
     """A stand-in for a connected screen: its name and what docking asks of it."""
-    return SimpleNamespace(name=lambda: name,
-                           availableGeometry=lambda: QRect(x, y, 640, 480),
-                           devicePixelRatio=lambda: 1)
+    return _FakeScreen(name, QRect(x, y, 640, 480))
 
 
-def _big_screen(name: str, x: int) -> SimpleNamespace:
+def _big_screen(name: str, x: int) -> _FakeScreen:
     """A connected screen as large as a real monitor, beside the main one, for
     a window that fills it."""
-    return SimpleNamespace(name=lambda: name,
-                           availableGeometry=lambda: QRect(x, 0, 1920, 1040),
-                           devicePixelRatio=lambda: 1)
+    return _FakeScreen(name, QRect(x, 0, 1920, 1040))
 
 
 def _connect(monkeypatch, *screens) -> None:
