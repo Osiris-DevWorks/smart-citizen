@@ -439,6 +439,10 @@ class OrderSection(QWidget):
         buttons.addStretch()
         summary_layout.addLayout(buttons)
         summary_layout.addWidget(self._summary_tree)
+        # With nothing on the order, a wrapped line says so in the tree's
+        # place: as a tree row it was cut off at the panel's width (#627).
+        self._empty_label = _wrapped(secondary=True)
+        summary_layout.addWidget(self._empty_label)
         self._status = _wrapped(secondary=True)
 
         from src.gui.sco_overlay import DrawerSearch  # the drawer's own search box
@@ -710,8 +714,9 @@ class OrderSection(QWidget):
                 )
             self._summary_tree.addTopLevelItem(node)
             node.setExpanded(row.material in open_rows)
-        if not totals:
-            self._summary_tree.addTopLevelItem(QTreeWidgetItem([tr("sco.order_empty")]))
+        self._empty_label.setText("" if totals else tr("sco.order_empty"))
+        self._empty_label.setVisible(not totals)
+        self._summary_tree.setVisible(bool(totals))
         has_lines = bool(self._lines)
         for btn in (self._copy_btn, self._watch_btn, self._new_btn):
             btn.setEnabled(has_lines)

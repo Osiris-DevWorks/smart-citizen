@@ -736,11 +736,12 @@ def test_drawer_follows_a_language_switch(qapp):
 def test_empty_catalog_says_how_to_fill_it(qapp):
     drawer = BlueprintDrawer()
     drawer.set_catalog({}, CraftingIndex())
-    tree = drawer._mineral_tree
-    # Salvage needs no catalog, so it stays, under the message.
-    assert tree.topLevelItemCount() == 2 and tree.topLevelItem(1).text(0) == "Salvage"
-    assert tree.topLevelItem(0).text(0).startswith("No minerals match")
-    assert drawer._crafting_tree.topLevelItem(0).text(0).startswith("No matches")
+    # In a note over each tree (#627), no longer a tree row cut off at the
+    # panel's width. Salvage needs no catalog, so it stays.
+    assert _tree(drawer._mineral_tree) == [["Salvage", []]]
+    assert drawer._mineral_note.text().startswith("No mineral data yet")
+    assert drawer._crafting_tree.topLevelItemCount() == 0
+    assert drawer._crafting_note.text().startswith("No crafting data yet")
 
 
 def test_sections_follow_the_options(qapp):

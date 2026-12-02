@@ -1316,6 +1316,8 @@ class MainWindow(QMainWindow):
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
+        # Set while the live watch waits for the first load of strings (#627).
+        self._sco_log_waits_for_strings = False
         self._sco_log_worker = None
         # The Item Finder's shop data load (UEX, 3.1.0), and the data and
         # error it last gave, kept for a drawer built after it finished.
@@ -8871,6 +8873,10 @@ class MainWindow(QMainWindow):
         # Every Owned change ends here, so this is where Smart Sync pushes it
         # (#567). A sync that changes nothing writes nothing.
         self._schedule_smart_sync()
+        # A live watch that waited for strings (#627) starts with the load
+        # that brings them, last, so nothing it raises cuts the load short.
+        if getattr(self, "_sco_log_waits_for_strings", False) and self._known_item_names:
+            self._start_sco_log_watcher()
 
     # -- Smart Sync (#567) ----------------------------------------------------
     #
@@ -9226,15 +9232,15 @@ class MainWindow(QMainWindow):
     # -- Smart Citizen Overlay (SCO) ------------------------------------------
 
     def _toggle_sco_overlay(self, checked: bool):
-        """Start or stop the overlay windows and the live Game.log watcher."""
+        """Start or stop the overlay windows and the live Game.log watcher.
+
+        Starts with or without generated enhancements (#627): the scan
+        decoder, Minerals, the Item Finder and the Game.log watch need none,
+        and a drawer section with no data says what to generate. A later
+        load fills a running drawer (``_recompute_owned``).
+        """
         if not checked:
             self._stop_sco_overlay()
-            return
-        if not self._blueprint_meta:
-            QMessageBox.information(
-                self, tr("sco.no_blueprints_title"), tr("sco.no_blueprints_body")
-            )
-            self.sco_btn.setChecked(False)
             return
         if self._sco_overlay is None:
             from src.gui.sco_overlay import ScoOverlay
@@ -9265,14 +9271,19 @@ class MainWindow(QMainWindow):
         a compendium mineral still finds its material through the English
         internal key (CraftingIndex.material_key_for). Both files are re-read
         only when one of them changed since the last feed.
+
+        Both are named without making a folder (``get_base_ini_leaf``, #564):
+        the overlay can start before anything was extracted (#627), and a
+        read must neither make the cache folders nor raise where Windows
+        refuses them. A missing file reads as empty.
         """
         from src.utils.mining_catalog import (
             CRAFTING_INDEX_FILE, load_crafting_index, read_compendium,
         )
-        base_ini = AppSettings.get_base_ini_path(AppSettings.DEFAULT_LANGUAGE)
-        index = AppSettings.get_enhancements_dir() / CRAFTING_INDEX_FILE
-        if not index.exists():
-            index = AppSettings.get_enhancements_dir(AppSettings.DEFAULT_LANGUAGE) / CRAFTING_INDEX_FILE
+        base_ini = AppSettings.get_base_ini_leaf(AppSettings.DEFAULT_LANGUAGE)
+        index = AppSettings.get_base_ini_leaf().parent / CRAFTING_INDEX_FILE
+        if not os.path.isfile(index):  # never raises, unlike Path.exists on 3.11
+            index = base_ini.parent / CRAFTING_INDEX_FILE
 
         def stamp(path):
             try:
@@ -9347,8 +9358,17 @@ class MainWindow(QMainWindow):
         if tried is not None and time.monotonic() - tried < UEX_RETRY_S:
             return
         self._uex_shops_tried_at = time.monotonic()
+        try:
+            cache_file = AppSettings.get_cache_dir() / SHOP_CACHE_FILE
+        except OSError as e:
+            # The overlay can start before anything was ever written to the
+            # data folder (#627), whose cache folder Windows may refuse. Then
+            # there is no shop list: the finder keeps saying it is loading,
+            # and this is tried again after UEX_RETRY_S, as offline.
+            logger.warning(f"SCO Item Finder: no cache folder for the shop list: {e}")
+            return
         from src.gui.workers import UexShopDataWorker
-        self._uex_shop_worker = UexShopDataWorker(AppSettings.get_cache_dir() / SHOP_CACHE_FILE)
+        self._uex_shop_worker = UexShopDataWorker(cache_file)
         self._uex_shop_worker.finished.connect(self._on_uex_shops_loaded)
         self._uex_shop_worker.start()
 
@@ -9435,6 +9455,7 @@ class MainWindow(QMainWindow):
             self._want_sco_distances(())
 
     def _stop_sco_log_watcher(self):
+        self._sco_log_waits_for_strings = False
         if self._sco_log_worker is not None:
             self._sco_log_worker.requestInterruption()
             self._reap_worker(self._sco_log_worker)
@@ -9451,8 +9472,20 @@ class MainWindow(QMainWindow):
         language switch does not: the running game keeps the language it was
         started in, so the watch keeps the notification texts it started
         with (#564).
+
+        It waits for loaded strings (#627, the overlay can start before any
+        are): the names a log holds are matched to items (#372) and renamed
+        across languages (#569) through them. ``_recompute_owned`` starts it
+        with the first load. It misses nothing meanwhile, since it reads the
+        current Game.log from the Scan's watermark whenever it starts.
         """
         from src.utils.blueprint_log_scanner import LIVE_LOG_NAME
+        if not getattr(self, "_known_item_names", None):
+            if not getattr(self, "_sco_log_waits_for_strings", False):
+                logger.info("SCO: live blueprint watch waits for strings to load")
+            self._sco_log_waits_for_strings = True
+            return
+        self._sco_log_waits_for_strings = False
         channel = AppSettings.get_active_channel()
         if channel not in _SCANNED_CHANNELS:
             logger.info(f"SCO: live blueprint watch off on {channel} (LIVE and HOTFIX only)")

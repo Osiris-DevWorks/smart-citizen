@@ -3670,13 +3670,9 @@
       "ht": "",
       "at": "新增：{names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen 疊加層"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "尚未載入藍圖資料。請先載入字串，然後再啟動疊加層。"
+      "at": "還沒有藍圖資料。提取 DataForge，然後勾選 Missions 及其藍圖欄位生成增強內容。"
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3724,11 +3720,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "沒有符合的礦物。如果清單一直是空的，請先載入字串。"
+      "at": "還沒有礦物資料。請在配置標籤頁點選“從 Data.p4k 提取”（高階模式）。"
     },
     "crafting_none": {
       "ht": "",
-      "at": "沒有符合的結果。擷取 DataForge，然後勾選 Commodities 或 Journal 產生增強內容，即可填入此清單。"
+      "at": "還沒有製造資料。提取 DataForge，然後勾選 Commodities 或 Journal 生成增強內容。"
     },
     "system_other": {
       "ht": "",

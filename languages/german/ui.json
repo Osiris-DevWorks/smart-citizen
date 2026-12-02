@@ -3670,13 +3670,9 @@
       "ht": "",
       "at": "Neu: {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen Overlay"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "Es sind noch keine Blaupausendaten geladen. Lade zuerst die Strings und starte dann das Overlay."
+      "at": "Noch keine Bauplandaten. Extrahiere DataForge und erzeuge dann die Erweiterungen mit aktiviertem Missions und aktiviertem Feld Baupläne."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3724,11 +3720,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "Keine Mineralien gefunden. Lade zuerst die Texte, falls die Liste leer bleibt."
+      "at": "Noch keine Mineraldaten. Klicke im Konfiguration-Tab auf „Aus Data.p4k extrahieren“ (erweiterte Ansicht)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "Keine Treffer. Extrahiere DataForge und erzeuge dann die Erweiterungen mit aktiviertem Commodities oder Journal, um diese Liste zu füllen."
+      "at": "Noch keine Herstellungsdaten. Extrahiere DataForge und erzeuge dann die Erweiterungen mit aktiviertem Commodities oder Journal."
     },
     "system_other": {
       "ht": "",

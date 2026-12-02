@@ -3670,13 +3670,9 @@
       "ht": "",
       "at": "Nouveau : {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Superposition Smart Citizen"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "Aucune donnée de plan n'est encore chargée. Chargez d'abord les chaînes, puis démarrez la superposition."
+      "at": "Pas encore de données de plans. Extrayez DataForge, puis générez les améliorations avec Missions et son champ Plans cochés."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3724,11 +3720,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "Aucun minéral trouvé. Chargez d'abord les textes si la liste reste vide."
+      "at": "Pas encore de données de minéraux. Cliquez sur « Extraire depuis Data.p4k » dans l'onglet Paramètres (mode avancé)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "Aucun résultat. Extrayez DataForge, puis générez les améliorations avec Commodities ou Journal coché pour remplir cette liste."
+      "at": "Pas encore de données de fabrication. Extrayez DataForge, puis générez les améliorations avec Commodities ou Journal coché."
     },
     "system_other": {
       "ht": "",

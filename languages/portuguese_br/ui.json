@@ -3670,13 +3670,9 @@
       "ht": "",
       "at": "Novo: {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Sobreposição do Smart Citizen"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "Nenhum dado de blueprint foi carregado ainda. Carregue as strings primeiro e depois inicie a sobreposição."
+      "at": "Ainda não há dados de blueprints. Extraia o DataForge e gere os aprimoramentos com Missions e seu campo Blueprints marcados."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3724,11 +3720,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "Nenhum mineral encontrado. Carregue os textos primeiro se a lista continuar vazia."
+      "at": "Ainda não há dados de minerais. Clique em \"Extrair do Data.p4k\" na aba Config (Modo Avançado)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "Nenhum resultado. Extraia o DataForge e gere os aprimoramentos com Commodities ou Journal marcado para preencher esta lista."
+      "at": "Ainda não há dados de fabricação. Extraia o DataForge e gere os aprimoramentos com Commodities ou Journal marcado."
     },
     "system_other": {
       "ht": "",

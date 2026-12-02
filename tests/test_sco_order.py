@@ -111,6 +111,40 @@ def test_summary_totals_and_bands(section):
     assert AppSettings.get_sco_order_volume() == "scu"
 
 
+def test_an_empty_order_says_so_in_full(section):
+    """#627: with nothing on the order, a wrapped line in the summary tree's
+    place says so. As a tree row it was cut off at the panel's width
+    ("Nothing on the order yet. Search below to add an it...")."""
+    label, tree = section._empty_label, section._summary_tree
+    assert section.lines() == []
+    assert not label.isHidden() and label.text() == tr("sco.order_empty")
+    assert label.wordWrap() and label.property("role") == "secondary"
+    assert tree.isHidden() and _summary_rows(section) == []
+    section.add(RIFLE)
+    assert label.isHidden() and not tree.isHidden()
+    assert _summary_rows(section) == ["Tungsten: 6 cSCU", "Gold: 2 cSCU"]
+    section.remove("rifle")
+    assert not label.isHidden() and label.text() == tr("sco.order_empty")
+    assert tree.isHidden() and _summary_rows(section) == []
+
+
+def test_the_empty_order_line_shows_every_wrapped_line(section, qapp):
+    """Laid out at the drawer panel's width, the line has the height its
+    wrapped text needs. Whether the section's other rows fit that width
+    depends on the fonts the test machine has, so no edge is checked."""
+    from src.gui.sco_overlay import DRAWER_PANEL_WIDTH
+
+    section.setFixedWidth(DRAWER_PANEL_WIDTH)
+    section.show()
+    qapp.processEvents()
+    try:
+        label = section._empty_label
+        assert label.isVisible()
+        assert label.height() >= label.heightForWidth(label.width()) > 0
+    finally:
+        section.hide()
+
+
 def test_slider_sets_quality_and_shows_the_bonus(section):
     section.add(RIFLE)
     card = section._cards[0]
