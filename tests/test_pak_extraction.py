@@ -22,8 +22,6 @@ from src.utils.onedrive import _ONEDRIVE_ENV_VARS
 from src.utils.dataforge_exclude import DATAFORGE_EXCLUDE_SUBPATHS
 from src.utils.pak_extractor import (
     DATAFORGE_KEEP_SUBPATHS,
-    CACHE_LAYOUT,
-    CACHE_LAYOUT_STAMP,
     DATAFORGE_TAGS_FILE,
     P4kLockedError,
     _cache_filtered_records,
@@ -57,11 +55,11 @@ class TestDataForgeCache:
         if with_xml:
             (libs / "sample.xml").write_text("<x/>")
         (cache_dir / ".p4k_mtime").write_text(str(stamp_mtime))
+        pe.write_dataforge_keep_stamp(cache_dir)
         if stamp_size is not None:
             (cache_dir / ".p4k_size").write_text(str(stamp_size))
         if with_tags:
             (cache_dir / DATAFORGE_TAGS_FILE).write_text("{}")
-            (cache_dir / CACHE_LAYOUT_STAMP).write_text(CACHE_LAYOUT)
 
     def test_cache_without_the_tag_tree_is_not_fresh(self):
         """A cache from before the tag tree was saved extracts once more, so
@@ -75,13 +73,12 @@ class TestDataForgeCache:
                                  with_tags=False)
             assert dataforge_cache_is_fresh(p4k_path, cache_dir) is False
             (cache_dir / DATAFORGE_TAGS_FILE).write_text("{}")
-            (cache_dir / CACHE_LAYOUT_STAMP).write_text(CACHE_LAYOUT)
             assert dataforge_cache_is_fresh(p4k_path, cache_dir) is True
 
-    def test_cache_from_an_older_layout_is_not_fresh(self):
-        """A cache with the tag tree but from before the location templates
-        were kept (no layout stamp, or an older one) extracts once more, so
-        the Regions block appears without the player hunting for a button
+    def test_cache_without_the_location_templates_is_not_fresh(self):
+        """A cache kept before missiondata/pu_locations was (the Regions
+        block) extracts once more: its keep list differs (DATAFORGE_KEEP_STAMP),
+        so the Regions block appears without the player hunting for a button
         (found in game: Pilot In Distress named regions it did not list)."""
         with tempfile.TemporaryDirectory() as tmpdir:
             tmp = Path(tmpdir)
@@ -89,11 +86,12 @@ class TestDataForgeCache:
             p4k_path.write_bytes(b"x" * 4096)
             cache_dir = tmp / "dataforge"
             self._populate_cache(cache_dir, stamp_mtime=2_000_000_000, stamp_size=4096)
-            (cache_dir / CACHE_LAYOUT_STAMP).unlink()
+            assert "missiondata/pu_locations" in pe.DATAFORGE_KEEP_SUBPATHS
+            older = [p for p in pe.DATAFORGE_KEEP_SUBPATHS if p != "missiondata/pu_locations"]
+            (cache_dir / pe.DATAFORGE_KEEP_STAMP).write_text(
+                "\n".join(older) + "\n", encoding="utf-8")
             assert dataforge_cache_is_fresh(p4k_path, cache_dir) is False
-            (cache_dir / CACHE_LAYOUT_STAMP).write_text("1")
-            assert dataforge_cache_is_fresh(p4k_path, cache_dir) is False
-            (cache_dir / CACHE_LAYOUT_STAMP).write_text(CACHE_LAYOUT + "\n")
+            pe.write_dataforge_keep_stamp(cache_dir)
             assert dataforge_cache_is_fresh(p4k_path, cache_dir) is True
 
     def test_cache_is_fresh_when_stamp_newer(self):
@@ -202,6 +200,46 @@ class TestDataForgeCache:
             self._populate_cache(cache_dir, stamp_mtime=2_000_000_000)
 
             assert dataforge_cache_is_fresh(p4k_path, cache_dir) is True
+
+    def _matching_cache(self, tmp: Path) -> tuple[Path, Path]:
+        p4k_path = tmp / "Data.p4k"
+        p4k_path.write_bytes(b"x" * 4096)
+        cache_dir = tmp / "dataforge"
+        self._populate_cache(cache_dir, stamp_mtime=2_000_000_000, stamp_size=4096)
+        return p4k_path, cache_dir
+
+    def test_a_cache_without_the_kept_folders_stamp_is_stale(self):
+        """A cache written before the keep list was recorded (every cache
+        before 3.1.0) may lack crafting/craftedproperties, which the Order
+        tab's stats need, so it is extracted once even though its size
+        stamp matches."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            p4k_path, cache_dir = self._matching_cache(Path(tmpdir))
+            (cache_dir / pe.DATAFORGE_KEEP_STAMP).unlink()
+            assert dataforge_cache_is_fresh(p4k_path, cache_dir) is False
+
+    def test_a_cache_kept_with_another_list_is_stale(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            p4k_path, cache_dir = self._matching_cache(Path(tmpdir))
+            older = "\n".join(p for p in pe.DATAFORGE_KEEP_SUBPATHS
+                              if p != "crafting/craftedproperties") + "\n"
+            (cache_dir / pe.DATAFORGE_KEEP_STAMP).write_text(older, encoding="utf-8")
+            assert dataforge_cache_is_fresh(p4k_path, cache_dir) is False
+
+    def test_the_kept_folders_stamp_names_every_kept_folder(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            p4k_path, cache_dir = self._matching_cache(Path(tmpdir))
+            lines = (cache_dir / pe.DATAFORGE_KEEP_STAMP).read_text(
+                encoding="utf-8").splitlines()
+            assert lines == list(pe.DATAFORGE_KEEP_SUBPATHS)
+            assert "crafting/craftedproperties" in lines
+            assert dataforge_cache_is_fresh(p4k_path, cache_dir) is True
+
+    def test_removing_the_stamps_takes_the_kept_folders_stamp_too(self):
+        with tempfile.TemporaryDirectory() as tmpdir:
+            _p4k_path, cache_dir = self._matching_cache(Path(tmpdir))
+            pe._remove_stamps(cache_dir)
+            assert not (cache_dir / pe.DATAFORGE_KEEP_STAMP).exists()
 
 
 class _UnpackFailed(Exception):

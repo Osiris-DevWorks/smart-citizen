@@ -34,6 +34,11 @@ logger = logging.getLogger(__name__)
 # legacy fallback for caches written before the size stamp existed.
 P4K_MTIME_STAMP = ".p4k_mtime"
 P4K_SIZE_STAMP = ".p4k_size"
+# The DATAFORGE_KEEP_SUBPATHS the cache was written with, one a line. A cache
+# whose list differs, or that has none (written before 3.1.0), lacks folders
+# this version reads (crafting/craftedproperties for the Order tab's stats),
+# so dataforge_cache_is_fresh takes it for stale and it is extracted once.
+DATAFORGE_KEEP_STAMP = ".dataforge_keep"
 
 # base.ini's freshness stamp, beside it in the channel's cache folder (#522):
 # the size of the Data.p4k it was extracted from, then base.ini's
@@ -57,15 +62,6 @@ DATAFORGE_LOOKUPS_SUBPATH = Path(".lookups")
 # generator matches mission spawn tags to ships with it. A cache without it
 # is not fresh, so an upgrade extracts once more to get it.
 DATAFORGE_TAGS_FILE = "tag_database.json"
-# What a cache holds, written by every extraction beside the tag tree and
-# required by dataforge_cache_is_fresh, so a cache from before a layout
-# change reads as out of date and the app offers to extract it again.
-# Bump it when the generator starts to read records the cache did not keep:
-# 2 is 3.1.0's, the tag tree and missiondata/pu_locations (the Regions
-# block). A stamp, not a check for the records themselves, so a game build
-# that stops shipping a kept folder never makes every start extract again.
-CACHE_LAYOUT_STAMP = ".cache_layout"
-CACHE_LAYOUT = "2"
 
 # The folder unforge writes beside Game2.dcb in the working folder. The cache
 # keeps its contents under DATAFORGE_LIBS_SUBPATH; the two are separate names
@@ -1625,7 +1621,7 @@ def _remove_stamps(leaf: Path) -> None:
     before it takes a cache for complete (dataforge_cache_is_fresh, the
     Config tab, _holds_complete_cache). Best effort: a stamp that will not go
     is logged."""
-    for stamp in (P4K_MTIME_STAMP, P4K_SIZE_STAMP):
+    for stamp in (P4K_MTIME_STAMP, P4K_SIZE_STAMP, DATAFORGE_KEEP_STAMP):
         try:
             (leaf / stamp).unlink(missing_ok=True)
         except OSError as e:
@@ -2508,7 +2504,6 @@ def extract_dataforge(
             if tags_error:
                 logger.warning(f"Could not read the tag tree from {dcb_path.name}, so "
                                f"missions show spawn counts without ships: {tags_error}")
-            atomic_write_text(dataforge_cache_dir / CACHE_LAYOUT_STAMP, CACHE_LAYOUT)
 
             # Stamp the source Data.p4k's mtime AND size so a later launch can tell
             # whether this cache is still current. Size is the reliable signal —
@@ -2517,6 +2512,7 @@ def extract_dataforge(
             # its content, and a multi-GB re-extract on every such benign touch is
             # exactly the needless work issue #209 reported. Both come from
             # Data.p4k as it was before unp4k ran (see above).
+            write_dataforge_keep_stamp(dataforge_cache_dir)
             (dataforge_cache_dir / P4K_MTIME_STAMP).write_text(str(p4k_stat.st_mtime))
             (dataforge_cache_dir / P4K_SIZE_STAMP).write_text(str(p4k_stat.st_size))
         except (_DiskFullDuringCopy, OSError) as e:
@@ -2557,6 +2553,25 @@ def extract_dataforge(
     return True
 
 
+def _dataforge_keep_text() -> str:
+    return "\n".join(DATAFORGE_KEEP_SUBPATHS) + "\n"
+
+
+def write_dataforge_keep_stamp(dataforge_cache_dir: Path) -> None:
+    """Record the folders this version keeps in the cache (DATAFORGE_KEEP_STAMP)."""
+    (Path(dataforge_cache_dir) / DATAFORGE_KEEP_STAMP).write_text(
+        _dataforge_keep_text(), encoding="utf-8")
+
+
+def _keeps_current_folders(dataforge_cache_dir: Path) -> bool:
+    """True when the cache was written with this version's keep list."""
+    try:
+        text = (dataforge_cache_dir / DATAFORGE_KEEP_STAMP).read_text(encoding="utf-8")
+    except OSError:
+        return False
+    return text == _dataforge_keep_text()
+
+
 @timed
 def dataforge_cache_is_fresh(p4k_path: Path, dataforge_cache_dir: Path) -> bool:
     """Return True if the cached DataForge XMLs are up-to-date with the p4k.
@@ -2573,6 +2588,10 @@ def dataforge_cache_is_fresh(p4k_path: Path, dataforge_cache_dir: Path) -> bool:
     content change" signal. Caches written before the ``.p4k_size`` stamp
     existed (upgrades) fall back to the legacy mtime comparison until the next
     extraction writes the size stamp.
+
+    A cache written with another DATAFORGE_KEEP_SUBPATHS list, or before the
+    list was recorded (DATAFORGE_KEEP_STAMP), is stale whatever its size: it
+    may lack a folder this version reads, so it is extracted once.
     """
     dataforge_cache_dir = Path(_win_long_path(dataforge_cache_dir))
     stamp = dataforge_cache_dir / P4K_MTIME_STAMP
@@ -2581,17 +2600,17 @@ def dataforge_cache_is_fresh(p4k_path: Path, dataforge_cache_dir: Path) -> bool:
     if not stamp.exists() or not libs_dir.exists():
         return False
     # A cache from before the tag tree was saved (mission ships) extracts
-    # once more to get it, and so does one from before the current layout
-    # (CACHE_LAYOUT: since 3.1.0 the location templates for the Regions block).
+    # once more to get it. One kept before missiondata/pu_locations (the
+    # Regions block) has another keep list, which _keeps_current_folders
+    # below reads as stale.
     if not (dataforge_cache_dir / DATAFORGE_TAGS_FILE).exists():
-        return False
-    try:
-        if (dataforge_cache_dir / CACHE_LAYOUT_STAMP).read_text().strip() != CACHE_LAYOUT:
-            return False
-    except OSError:
         return False
     # Verify there is at least one XML file — guards against empty extractions
     if not any(libs_dir.rglob("*.xml")):
+        return False
+    if not _keeps_current_folders(dataforge_cache_dir):
+        logger.info("The DataForge cache was written with another list of kept "
+                    "folders; it needs extracting again")
         return False
     try:
         p4k_stat = p4k_path.stat()

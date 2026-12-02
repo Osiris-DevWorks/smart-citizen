@@ -138,6 +138,8 @@ try:
     from src.utils.blueprint_meta import (
         MISSION_BLUEPRINT_DESCS_FILE, write_mission_blueprint_descs,
     )
+    # Event blueprints CIG files under a $templates folder (the NDB repeaters).
+    from src.utils.blueprint_meta import MANUAL_BLUEPRINT_ITEMS
     # The DataForge cache layout, which pak_extractor (the module that
     # writes it) names once for every reader, and the lookup pickle folder
     # in it, whose leftover temps EnhancementsGeneratorWorker sweeps.
@@ -161,6 +163,7 @@ except ImportError:  # pragma: no cover — only triggers if src/ is removed
     _MINING_COMPENDIUM_ORE_ALIASES = {"savrilium": "savrillium"}
     CRAFTING_INDEX_FILE = None  # type: ignore[assignment]
     MISSION_BLUEPRINT_DESCS_FILE = None  # type: ignore[assignment]
+    MANUAL_BLUEPRINT_ITEMS = ()  # type: ignore[assignment]
     def strip_raw_blueprint_filename_prefix(stem):  # type: ignore[misc]
         for prefix in ("bp_craft_", "bp_rewards_", "bp_"):
             if stem.lower().startswith(prefix):
@@ -6775,12 +6778,59 @@ def _lookup_commodity_locations(mineral_locations: dict, display: str,
     return None
 
 
+# CIG keeps base templates in "$templates" folders, which the crafting
+# search and the Order tab leave out, but files real blueprints there too:
+# the NDB-26, NDB-28 and NDB-30 repeaters (crafting/vehiclegear/weapons/
+# $templates/ballistic) and the Novian crossbows (crafting/fpsgear/weapons/
+# $templates), so the Order search could not find them. A template blueprint
+# is kept when a blueprint reward pool hands it out (what missions reward)
+# or it makes an item in the app's limited-time event list
+# (blueprint_meta.MANUAL_BLUEPRINT_ITEMS).
+_KEPT_TEMPLATE_ITEMS = frozenset(name.casefold() for name, _type in MANUAL_BLUEPRINT_ITEMS)
+
+
+def _is_template(category: str) -> bool:
+    return "$templates" in category.lower()
+
+
+def _rewarded_blueprint_refs(
+    pool_dir: Path,
+    xml_path_index: dict | None = None,
+    records_dir: Path | None = None,
+) -> set[str]:
+    """Every blueprint record a reward pool under *pool_dir* names."""
+    if not pool_dir.exists():
+        return set()
+    files = (_index_rglob(xml_path_index, pool_dir, records_dir)
+             if xml_path_index is not None and records_dir is not None
+             else pool_dir.rglob("*.xml"))
+    refs: set[str] = set()
+    for xml_file in files:
+        try:
+            root = _parse_xml_file(xml_file)
+        except ET.ParseError:
+            continue
+        for elem in root.iter("BlueprintReward"):
+            ref = elem.get("blueprintRecord", "")
+            if ref:
+                refs.add(ref)
+    return refs
+
+
+def _left_out_template(category: str, item_name: str, kept: set[tuple[str, str]]) -> bool:
+    """True for a blueprint in a ``$templates`` folder that is not in
+    *kept* (``(category, item)`` pairs), which the crafting search and the
+    Order tab skip."""
+    return _is_template(category) and (category, item_name) not in kept
+
+
 def _build_crafting_order(
     order_records: list[tuple[str, str, str, dict]],
     uuid_names: dict[str, str],
     stat_names: dict[str, tuple[str, str]],
     loc_index: dict[str, str],
     entity_names: dict[str, str] | None = None,
+    kept_templates: set[tuple[str, str]] | None = None,
 ) -> dict:
     """The SCO Order tab's half of ``crafting_index.json``.
 
@@ -6809,7 +6859,7 @@ def _build_crafting_order(
     mnames: dict[str, str] = {}
     unknown = 0
     for key, category, item_name, facts in order_records:
-        if "$templates" in category.lower():
+        if _left_out_template(category, item_name, kept_templates or set()):
             continue
         slots = []
         for raw in facts["slots"]:
@@ -6936,6 +6986,12 @@ def scan_crafting_blueprints(
     # missed), logged so a tester's log shows why an item's search fails.
     unnamed: list[str] = []
     entity_names_by_filename = entity_names_by_filename or {}
+    # Template blueprints a player can get, (category, item) pairs.
+    kept_templates: set[tuple[str, str]] = set()
+    rewarded_refs = _rewarded_blueprint_refs(
+        (records_dir / "crafting" if records_dir is not None else bp_dir.parent.parent)
+        / "blueprintrewards",
+        xml_path_index, records_dir)
     _bp_files = (
         sorted(_index_rglob(xml_path_index, bp_dir, records_dir))
         if xml_path_index is not None and records_dir is not None
@@ -6952,6 +7008,9 @@ def scan_crafting_blueprints(
                                               entity_names_by_filename)
         if not named:
             unnamed.append(xml_file.stem)
+        if _is_template(category) and (root.get("__ref", "") in rewarded_refs
+                                       or item_name.casefold() in _KEPT_TEMPLATE_ITEMS):
+            kept_templates.add((category, item_name))
         material_uids = _blueprint_material_uids(root)
         for uid in material_uids:
             if uid and uid != "00000000-0000-0000-0000-000000000000":
@@ -7001,7 +7060,7 @@ def scan_crafting_blueprints(
             crafting_index[commodity] = {
                 "names": names,
                 "items": sorted({(_humanize_craft_category(cat), item) for cat, item in pairs_
-                                 if "$templates" not in cat.lower()}),
+                                 if not _left_out_template(cat, item, kept_templates)}),
             }
 
     if crafting_order is not None:
@@ -7011,7 +7070,7 @@ def scan_crafting_blueprints(
         stat_names = _crafted_property_names(props_dir, loc_index, xml_path_index, records_dir)
         crafting_order.update(
             _build_crafting_order(order_records, uuid_names, stat_names, loc_index,
-                                  entity_names))
+                                  entity_names, kept_templates))
 
     logger.info(
         f"Crafting: {len(commodity_items)} commodities discovered from blueprints; "

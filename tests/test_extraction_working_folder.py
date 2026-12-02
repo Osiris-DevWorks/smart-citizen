@@ -763,8 +763,8 @@ def _stamp_old_cache(leaf: Path) -> Path:
     (kept / "x.xml").write_text("<x/>", encoding="utf-8")
     (leaf / pe.P4K_MTIME_STAMP).write_text(str(p4k.stat().st_mtime))
     (leaf / pe.P4K_SIZE_STAMP).write_text(str(p4k.stat().st_size))
+    pe.write_dataforge_keep_stamp(leaf)
     (leaf / pe.DATAFORGE_TAGS_FILE).write_text("{}")
-    (leaf / pe.CACHE_LAYOUT_STAMP).write_text(pe.CACHE_LAYOUT)
     assert pe.dataforge_cache_is_fresh(p4k, leaf)
     return p4k
 
@@ -1169,8 +1169,8 @@ class TestExtractDataforgeWorkingFolder:
             (records / rel / "x.xml").write_text("<x/>", encoding="utf-8")
         (leaf / pe.P4K_MTIME_STAMP).write_text(str(p4k.stat().st_mtime))
         (leaf / pe.P4K_SIZE_STAMP).write_text(str(p4k.stat().st_size))
+        pe.write_dataforge_keep_stamp(leaf)
         (leaf / pe.DATAFORGE_TAGS_FILE).write_text("{}")
-        (leaf / pe.CACHE_LAYOUT_STAMP).write_text(pe.CACHE_LAYOUT)
         assert pe.dataforge_cache_is_fresh(p4k, leaf)
         real_rmtree = pe.robust_rmtree
 
@@ -1648,7 +1648,7 @@ class TestMovingTheKeptFiles:
 
 # ── deleting the working folder after the run (#522) ────────────────────────
 
-_STAMPS = (pe.P4K_MTIME_STAMP, pe.P4K_SIZE_STAMP)
+_STAMPS = (pe.P4K_MTIME_STAMP, pe.P4K_SIZE_STAMP, pe.DATAFORGE_KEEP_STAMP)
 
 
 def _wipes(monkeypatch) -> list[str]:

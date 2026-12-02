@@ -19,7 +19,7 @@ import json
 
 # Each section is a title plus a flat list of one-line test items. Keep items
 # imperative and self-contained ("do X, confirm Y") so a tester needs no other
-# doc. This plan covers Smart Citizen 3.0.1 (the diff over its 3.0.0 base).
+# doc. This plan covers Smart Citizen 3.1.0 (the diff over its 3.0.1 base).
 #
 # Keep each item under ~190 characters. tests/test_test_plan.py chunks the
 # submitted report at a 200-char limit and asserts every line survives intact,
@@ -29,17 +29,9 @@ TEST_SECTIONS: list[dict] = [
         "title": "Core workflow (smoke)",
         "items": [
             "Launch the app: it opens to the strings table with no crash dialog.",
-            "Config tab: Extract from Data.p4k, then Generate Enhancements; the progress bar keeps moving and the table reloads.",
             "Edit a string's Custom Value, then Apply to Game; confirm the change shows in game.",
-            "Upgrade over 3.0.0: settings, user.ini, owned blueprints and backups survive.",
-        ],
-    },
-    {
-        "title": "Play button reminder (#566)",
-        "items": [
-            "Apply in English and start the game: the main menu's Play button has a second line, Run Smart Citizen after every patch, centred under the first.",
-            "Apply twice and start the game: the reminder shows once, not twice.",
-            "Apply in Japanese, Korean or Russian and start the game: both lines on the Play button are centred.",
+            "Upgrade over 3.0.1: settings, user.ini, owned blueprints and backups survive.",
+            "In this Test Plan, type a note under an item and restart: it is still there, and Copy Report shows it under that item.",
         ],
     },
     {
@@ -51,11 +43,58 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
-        "title": "Blueprint scan in other languages (#564)",
+        "title": "Smart Sync (#567)",
         "items": [
-            "Select Spanish, apply, and receive a blueprint in game. Scan Logs for Owned Blueprints: it is added to Owned.",
-            "With the overlay running in Spanish and Mark new blueprints as owned on, receive a blueprint: it moves to Owned without a scan.",
-            "In English, Scan Logs for Owned Blueprints: it finds the same blueprints as 3.0.0 did.",
+            "Two PCs, Smart Sync on both pointed at one cloud-synced folder: on A mark a blueprint Owned and edit a string. B shows both, and its Apply button turns red.",
+            "Change a setting on A (e.g. Theme to Light), then restart B: B uses it.",
+            "After each sync that changes B, B's backups\\smart-sync folder has a new zip, and only the newest 5 are kept.",
+            "Turn on Smart Sync on a third PC with that folder: it takes the shared settings, string edits and Owned blueprints.",
+        ],
+    },
+    {
+        "title": "Minimize to Tray (#577)",
+        "items": [
+            "Tick Minimize to Tray on the Config tab and minimise: the window goes to the tray. Start Smart Citizen again: the hidden window comes back, no second copy.",
+        ],
+    },
+    {
+        "title": "Generated text in your language (#579)",
+        "items": [
+            "Select German and Generate Enhancements: ship stats, mission details and journal lines in the table are in German.",
+        ],
+    },
+    {
+        "title": "Linked channel folder (#595)",
+        "items": [
+            "With PTU linked to LIVE, install over 3.0.1 with Launch Smart Citizen ticked: the app opens with no WinError 448 and is not running as admin.",
+        ],
+    },
+    {
+        "title": "Simple mode Overlay button",
+        "items": [
+            "In Simple mode, click Start Overlay: the overlay starts and the button reads Stop Overlay. Click it: the overlay stops.",
+        ],
+    },
+    {
+        "title": "Overlay before generating (#627)",
+        "items": [
+            "On a fresh portable (or after More > Clear Cache), answer No to the Extract from Data.p4k prompt, then click Start Overlay: it starts with no message box. Simple mode's Start Overlay starts it too.",
+            "Open the drawer's Minerals tab: a note says to use Extract from Data.p4k on the Config tab, in full. Salvage is still listed and can be watched. Click that button: the list fills.",
+            "Open Blueprints: a note says to extract DataForge and generate with Missions and its Blueprints field ticked. It wraps and reads in full.",
+            "Open Crafting and Order: each says to generate with Commodities or Journal ticked. Order's empty-order line wraps and reads in full too.",
+            "Keep the overlay running and generate with Missions and Commodities ticked: Blueprints, Crafting and Order fill in and their notes go, with no restart.",
+        ],
+    },
+    {
+        "title": "[BP Complete] mission tag",
+        "items": [
+            "Generate with Missions ticked, own every blueprint a mission rewards, then Apply: in game that mission's title reads [BP Complete] in place of [BP].",
+        ],
+    },
+    {
+        "title": "Karolinger Guides footer (#602)",
+        "items": [
+            "Click the Karolinger Guides logo in the footer: a page opens in your browser. The logo matches the Osiris DevWorks logo's size and gold.",
         ],
     },
     {
@@ -66,9 +105,13 @@ TEST_SECTIONS: list[dict] = [
             "Open a line: each slot shows its material and amount. Drag a quality slider: the stat bonuses change, and the summary splits that material by quality.",
             "Compare one blueprint with RK Crafting Central: same materials, amounts and stat bonuses at the same qualities.",
             "Show SCU and Show cSCU switch the amounts. Copy, then paste in Discord: the order and its materials.",
+            "Click Copy (or Save), then stop the overlay within 2 seconds: no error box, and Copy reads Copy again next time.",
             "Watch minerals: the Minerals tab ticks the order's minerals. New order needs a second click, and its Sure? stays on screen.",
             "Restart the app: the order is still there.",
-            "Search NDB-30 (and other items you know): they show whether you own them or not. Tick Owned only: only owned blueprints are listed.",
+            "Generate with Commodities ticked, then search NDB: the NDB-26, NDB-28 and NDB-30 Repeaters all show, and clicking one adds it with its materials.",
+            "Search Novian: the Novian crossbows the Blueprint list shows (Novian Crossbow, \"Nighthunter\", \"Ghostmaker\") show here too, and one can be added.",
+            "With a DataForge cache from 3.0.x: the first start asks to extract DataForge again, once. Then on a weapon or armor line, a quality slider changes its stats.",
+            "Search other items you know: they show whether you own them or not. Tick Owned only: only owned blueprints are listed.",
             "With the overlay running, mark a blueprint owned in the Blueprint Tracker tab: the Order card's not-owned mark goes at once.",
             "Type a name, click Save, then New order. Pick the name under Saved orders and click Load: the order comes back. The file is in your data folder under orders.",
             "Pick a saved order and click Delete twice: the name leaves the list and the order you built stays.",
@@ -84,61 +127,27 @@ TEST_SECTIONS: list[dict] = [
             "Hover a shop: the tooltip shows its full place and price. Long item and shop names wrap onto a second line, not cut off.",
             "Type a single exact item name: its match opens by itself. Type a nonsense name: the tab says no shop sells it.",
             "Turn off your internet and restart the app and overlay: the finder still works from the saved copy and says UEX could not be reached.",
+            "Hover the magnifying glass tab: the tooltip says Item Search (in German, Gegenstandssuche).",
             "Turn Item Finder off on the Overlay tab: its tab leaves the drawer.",
         ],
     },
     {
-        "title": "Owned names after a language switch (#569, #570)",
+        "title": "Overlay: Commodity tab (#630)",
         "items": [
-            "Upgrade with an existing Owned list and open the Blueprint Tracker: no owned blueprint is lost.",
-            "With some blueprints owned, switch English to Spanish: Owned shows them under their Spanish names, none listed twice or back in Available.",
-            "Switch back to English: Owned shows the English names again.",
-            "A Spanish Owned list that showed the S-38 Pistol twice (English and Spanish) shows it once after the upgrade.",
-            "Export Owned Blueprints in English, switch to Spanish, Import it: every blueprint matches, none skipped.",
+            "Start the overlay and open the two-arrows tab: a line says game telemetry is not available, and the bottom line says where the prices are from and when they were updated.",
+            "Type a commodity (e.g. Laranite) and pick it: Best routes, Buy at (cheapest first) and Sell at (highest first) each list places with an aUEC price.",
+            "Set I'm at to a station, then pick Nearest: the Gm column fills in within a few seconds and the lists sort by distance. A place in another system has a jump mark.",
+            "Pick a ship and type a wallet: Affordable Hold sizes the routes to what you can buy, Full Hold to the whole hold, and the route title shows the SCU.",
+            "Try each filter (system, Stations or Ground, Fills my hold): the lists change to match. Hover a row: its tooltip has the full place, prices, stock and report age.",
+            "Restart the app and overlay: the commodity, I'm at, ship, wallet and filters are as you left them. Refresh fetches new prices.",
+            "Turn off your internet and restart: the tab still works from the saved copy and says UEX could not be reached. Turn Commodity off on the Overlay tab: its tab leaves the drawer.",
         ],
     },
     {
-        "title": "Overlay: closing the drawer with its tab (#585)",
+        "title": "Overlay: scans and screens (#573, #592)",
         "items": [
-            "In game, hold F, click a drawer tab, click an item in it, then click the same tab to close it: keys and a single click work in game at once.",
-            "In game, open the drawer with its hotkey, click an item with F held, then close it with the hotkey: keys and a single click work in game at once, as in 3.0.0.",
-        ],
-    },
-    {
-        "title": "Overlay: scan decoder (#546, #563)",
-        "items": [
-            "Golem or Prospector, HDR off: scan rocks; the label shows the deposit as in 3.0.0.",
-            "Scan on a bright planet or in snow (e.g. Microtech), and with Windows HDR on if you have it: the label still reads.",
-            "Set the field of view to its maximum and scan: the label still reads.",
-            "Aurora at 1080p: scan a rock; the label reads. Note your ship and resolution if it does not.",
-        ],
-    },
-    {
-        "title": "Overlay: drawer while aiming (#582)",
-        "items": [
-            "Drawer at top right, in game: aim with the pointer hidden and shoot across the drawer and the screen corner. The game keeps focus and every shot fires.",
-            "Hold F (or open the mobiGlas) and click a drawer tab: it opens. Click back into the game, then aim and shoot over the drawer: the game keeps focus.",
-            "With the Smart Citizen window in front, click a drawer tab: it opens as in 3.0.0.",
-            "Windows scale at 125% or 150%, drawer at middle right: click the drawer's outermost edge pixels; a tab opens each time.",
-            "Two screens at different scales, the second to the right: open and close the drawer at middle right; it stays on the main screen at its usual size.",
-        ],
-    },
-    {
-        "title": "Overlay: drawer hotkey (#587)",
-        "items": [
-            "Set a drawer hotkey on the Overlay tab and start the overlay. In game, press it: the drawer opens. Hold F to use it, then press the hotkey again: it closes.",
-            "In game, press the hotkey's key alone, or with one modifier more than it has (Ctrl+Alt+8 for Alt+8): the drawer stays as it is.",
-            "With the Smart Citizen window in front, press the hotkey: the drawer opens in front. Press it again: it closes.",
-            "Set Pause as the drawer hotkey and start the overlay. In game, press Pause: the drawer opens. Press it again: it closes.",
-            "Alt-Tab into the game and at once press the hotkey, holding it a moment: the drawer opens.",
-        ],
-    },
-    {
-        "title": "Enhancements (#555, #561)",
-        "items": [
-            "Generate with Commodities ticked. Point a mining tool at an unfractured Aphorite, Dolivine or Hadanite rock: its HUD name carries the [CF] tag.",
-            "Generate with Ships ticked. Open the Carrack's map: room labels show no ship stats.",
-            "Generate with every category ticked: it finishes with no error and the mission contracts carry their details.",
+            "Game on your second monitor: start the overlay. The drawer docks on the game's screen and a rock scan still reads.",
+            "Open a cargo inventory showing a µSCU amount with the overlay on: no scan label pops up. Then scan a rock: it reads as usual.",
         ],
     },
     {
@@ -181,12 +190,6 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
-        "title": "Guided tour (#545)",
-        "items": [
-            "Start the guided tour: it has 21 steps, including Settings Backup and Star Citizen Tools, and each step points at the right control.",
-        ],
-    },
-    {
         "title": "README badges (#601)",
         "items": [
             "Open the README on GitHub: a row of five badges sits under the title (Windows, Linux (Wine), version, license, VirusTotal).",
@@ -207,13 +210,6 @@ TEST_SECTIONS: list[dict] = [
             "Import a CSV with no Key or Custom Value column: one box says what the file needs, nothing changes.",
             "Export INI, then Import INI that same file: nothing to import, and the box says how many were skipped.",
             "Switch to German: both CSV items in More and their tooltips are in German.",
-        ],
-    },
-    {
-        "title": "Portable build",
-        "items": [
-            "Unzip the portable build into a deep folder path, run it, extract, generate and apply: no path-length errors.",
-            "Start the overlay from the portable build: it runs and the drawer works.",
         ],
     },
 ]

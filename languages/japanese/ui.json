@@ -3686,13 +3686,9 @@
       "ht": "",
       "at": "新規：{names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen オーバーレイ"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "ブループリントデータがまだ読み込まれていません。先に文字列を読み込んでから、オーバーレイを開始してください。"
+      "at": "ブループリントデータがまだありません。DataForge を抽出し、Missions とその「設計図」項目にチェックを入れて拡張を生成してください。"
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3740,11 +3736,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "一致する鉱物がありません。空のままなら先に文字列を読み込んでください。"
+      "at": "鉱物データがまだありません。「設定」タブの「Data.p4k から抽出」をクリックしてください（詳細モード）。"
     },
     "crafting_none": {
       "ht": "",
-      "at": "一致するものがありません。DataForge を抽出し、Commodities または Journal にチェックを入れて拡張を生成すると、この一覧が埋まります。"
+      "at": "クラフトデータがまだありません。DataForge を抽出し、Commodities または Journal にチェックを入れて拡張を生成してください。"
     },
     "system_other": {
       "ht": "",
@@ -4081,6 +4077,230 @@
     "finder_more": {
       "ht": "",
       "at": "{total}件中{shown}件を表示中。さらに入力して絞り込んでください。"
+    },
+    "section_finder": {
+      "ht": "",
+      "at": "アイテム検索"
+    },
+    "section_commodity": {
+      "ht": "",
+      "at": "商品"
+    },
+    "commodity_search_placeholder": {
+      "ht": "",
+      "at": "商品名を入力..."
+    },
+    "commodity_no_telemetry": {
+      "ht": "",
+      "at": "ゲームのテレメトリーが利用できません。現在地、船、所持金を下で設定してください。"
+    },
+    "commodity_here": {
+      "ht": "",
+      "at": "現在地"
+    },
+    "commodity_here_placeholder": {
+      "ht": "",
+      "at": "ステーション、都市、前哨基地を入力..."
+    },
+    "commodity_ship": {
+      "ht": "",
+      "at": "船"
+    },
+    "commodity_ship_placeholder": {
+      "ht": "",
+      "at": "船を入力..."
+    },
+    "commodity_wallet": {
+      "ht": "",
+      "at": "所持金"
+    },
+    "commodity_wallet_placeholder": {
+      "ht": "",
+      "at": "所持 aUEC"
+    },
+    "commodity_telemetry": {
+      "ht": "",
+      "at": "テレメトリー"
+    },
+    "commodity_telemetry_tip": {
+      "ht": "",
+      "at": "ゲームのテレメトリーから入力されました。"
+    },
+    "commodity_hold_affordable": {
+      "ht": "",
+      "at": "購入可能な積載"
+    },
+    "commodity_hold_affordable_tip": {
+      "ht": "",
+      "at": "所持金で買える量(船の積載量まで)でルートを計算します。"
+    },
+    "commodity_hold_full": {
+      "ht": "",
+      "at": "満載"
+    },
+    "commodity_hold_full_tip": {
+      "ht": "",
+      "at": "船の積載量いっぱいでルートを計算します。"
+    },
+    "commodity_system_all": {
+      "ht": "",
+      "at": "すべての星系"
+    },
+    "commodity_place_any": {
+      "ht": "",
+      "at": "どこでも"
+    },
+    "commodity_place_station": {
+      "ht": "",
+      "at": "ステーション"
+    },
+    "commodity_place_ground": {
+      "ht": "",
+      "at": "地上"
+    },
+    "commodity_stock_any": {
+      "ht": "",
+      "at": "在庫は問わない"
+    },
+    "commodity_stock_hold": {
+      "ht": "",
+      "at": "積載量を満たせる"
+    },
+    "commodity_sort": {
+      "ht": "",
+      "at": "並べ替え:"
+    },
+    "commodity_sort_price": {
+      "ht": "",
+      "at": "最良価格"
+    },
+    "commodity_sort_nearest": {
+      "ht": "",
+      "at": "最寄り"
+    },
+    "commodity_sort_nearest_tip": {
+      "ht": "",
+      "at": "まず現在地を設定してください。"
+    },
+    "commodity_col_place": {
+      "ht": "",
+      "at": "場所"
+    },
+    "commodity_col_price": {
+      "ht": "",
+      "at": "aUEC"
+    },
+    "commodity_col_distance": {
+      "ht": "",
+      "at": "Gm"
+    },
+    "commodity_routes": {
+      "ht": "",
+      "at": "最良ルート ({scu} SCU)"
+    },
+    "commodity_routes_per_scu": {
+      "ht": "",
+      "at": "最良ルート (SCUあたり)"
+    },
+    "commodity_buy": {
+      "ht": "",
+      "at": "購入先 (最安)"
+    },
+    "commodity_buy_nearest": {
+      "ht": "",
+      "at": "購入先 (最寄り)"
+    },
+    "commodity_sell": {
+      "ht": "",
+      "at": "売却先 (最高値)"
+    },
+    "commodity_sell_nearest": {
+      "ht": "",
+      "at": "売却先 (最寄り)"
+    },
+    "commodity_none": {
+      "ht": "",
+      "at": "見つかりません"
+    },
+    "commodity_route": {
+      "ht": "",
+      "at": "{origin} → {destination}"
+    },
+    "commodity_other_system": {
+      "ht": "",
+      "at": "別の星系: {system}"
+    },
+    "commodity_route_tip": {
+      "ht": "",
+      "at": "{origin} で {buy} aUEC で購入\n{destination} で {sell} aUEC で売却\n利幅: SCUあたり {margin} aUEC\n在庫: {stock} SCU、需要: {demand} SCU\n価格報告 {buy_age} / {sell_age}"
+    },
+    "commodity_route_from_you": {
+      "ht": "",
+      "at": "現在地から出発地まで {gm} Gm"
+    },
+    "commodity_buy_tip": {
+      "ht": "",
+      "at": "{where}\n購入価格: SCUあたり {price} aUEC\n在庫: {scu} SCU\n報告 {age}"
+    },
+    "commodity_sell_tip": {
+      "ht": "",
+      "at": "{where}\n売却価格: SCUあたり {price} aUEC\n需要: {scu} SCU\n報告 {age}"
+    },
+    "commodity_age_minutes": {
+      "ht": "",
+      "at": "{n} 分前"
+    },
+    "commodity_age_hours": {
+      "ht": "",
+      "at": "{n} 時間前"
+    },
+    "commodity_age_days": {
+      "ht": "",
+      "at": "{n} 日前"
+    },
+    "commodity_age_unknown": {
+      "ht": "",
+      "at": "時刻不明"
+    },
+    "commodity_loading": {
+      "ht": "",
+      "at": "UEX から価格を読み込み中..."
+    },
+    "commodity_failed": {
+      "ht": "",
+      "at": "価格を取得するため UEX に接続できませんでした。インターネット接続を確認して、更新を押してください。"
+    },
+    "commodity_source": {
+      "ht": "",
+      "at": "価格は {site} より、プレイヤーの報告です。更新 {updated}。"
+    },
+    "commodity_offline": {
+      "ht": "",
+      "at": "UEX に接続できないため、最後に保存したコピーを表示しています。"
+    },
+    "commodity_refresh": {
+      "ht": "",
+      "at": "更新"
+    },
+    "commodity_refresh_tip": {
+      "ht": "",
+      "at": "今すぐ UEX から価格を再取得します。"
+    },
+    "commodity_no_wallet": {
+      "ht": "",
+      "at": "購入可能な積載には所持金を入力してください。それまでルートは満載で計算します。"
+    },
+    "commodity_no_here": {
+      "ht": "",
+      "at": "現在地を設定すると距離が表示されます。"
+    },
+    "commodity_start": {
+      "ht": "",
+      "at": "商品名を入力すると、売買できる場所が表示されます。"
+    },
+    "commodity_unknown": {
+      "ht": "",
+      "at": "UEX にはこの商品の価格がありません。"
     }
   },
   "overlay": {
@@ -4371,6 +4591,14 @@
     "drawer_order_hint": {
       "ht": "",
       "at": "クラフト注文を組み立て、必要な素材をすべて品質別に確認します。DataForge の抽出が必要です。"
+    },
+    "drawer_commodity": {
+      "ht": "",
+      "at": "商品"
+    },
+    "drawer_commodity_hint": {
+      "ht": "",
+      "at": "商品名を入力すると、売買できる場所と最良の交易ルートが表示されます。価格はインターネット経由で UEX から取得され、プレイヤーが報告したものです。"
     }
   },
   "shader_cache": {

@@ -3450,12 +3450,8 @@
       "ht": "New: {names}",
       "at": ""
     },
-    "no_blueprints_title": {
-      "ht": "Smart Citizen Overlay",
-      "at": ""
-    },
-    "no_blueprints_body": {
-      "ht": "No blueprint data is loaded yet. Load strings first, then start the overlay.",
+    "blueprints_no_data": {
+      "ht": "No blueprint data yet. Extract DataForge, then generate enhancements with Missions and its Blueprints field ticked.",
       "at": ""
     },
     "drawer_more_missions": {
@@ -3503,11 +3499,11 @@
       "at": ""
     },
     "minerals_none": {
-      "ht": "No minerals match. Load strings first if this stays empty.",
+      "ht": "No mineral data yet. Extract from Data.p4k on the Config tab (Advanced mode).",
       "at": ""
     },
     "crafting_none": {
-      "ht": "No matches. Extract DataForge, then generate enhancements with Commodities or Journal ticked, to fill this list.",
+      "ht": "No crafting data yet. Extract DataForge, then generate enhancements with Commodities or Journal ticked.",
       "at": ""
     },
     "system_other": {
@@ -3845,6 +3841,230 @@
     "finder_more": {
       "ht": "Showing {shown} of {total} items. Type more to narrow it down.",
       "at": ""
+    },
+    "section_finder": {
+      "ht": "Item Search",
+      "at": ""
+    },
+    "section_commodity": {
+      "ht": "Commodity",
+      "at": ""
+    },
+    "commodity_search_placeholder": {
+      "ht": "Type a commodity...",
+      "at": ""
+    },
+    "commodity_no_telemetry": {
+      "ht": "Game telemetry is not available. Set where you are, your ship and your wallet below.",
+      "at": ""
+    },
+    "commodity_here": {
+      "ht": "I'm at",
+      "at": ""
+    },
+    "commodity_here_placeholder": {
+      "ht": "Type a station, city or outpost...",
+      "at": ""
+    },
+    "commodity_ship": {
+      "ht": "Ship",
+      "at": ""
+    },
+    "commodity_ship_placeholder": {
+      "ht": "Type your ship...",
+      "at": ""
+    },
+    "commodity_wallet": {
+      "ht": "Wallet",
+      "at": ""
+    },
+    "commodity_wallet_placeholder": {
+      "ht": "Your aUEC",
+      "at": ""
+    },
+    "commodity_telemetry": {
+      "ht": "telemetry",
+      "at": ""
+    },
+    "commodity_telemetry_tip": {
+      "ht": "Filled in from the game's telemetry.",
+      "at": ""
+    },
+    "commodity_hold_affordable": {
+      "ht": "Affordable Hold",
+      "at": ""
+    },
+    "commodity_hold_affordable_tip": {
+      "ht": "Size routes to what your wallet can buy, up to your ship's hold.",
+      "at": ""
+    },
+    "commodity_hold_full": {
+      "ht": "Full Hold",
+      "at": ""
+    },
+    "commodity_hold_full_tip": {
+      "ht": "Size routes to your ship's full hold.",
+      "at": ""
+    },
+    "commodity_system_all": {
+      "ht": "All systems",
+      "at": ""
+    },
+    "commodity_place_any": {
+      "ht": "Anywhere",
+      "at": ""
+    },
+    "commodity_place_station": {
+      "ht": "Stations",
+      "at": ""
+    },
+    "commodity_place_ground": {
+      "ht": "Ground",
+      "at": ""
+    },
+    "commodity_stock_any": {
+      "ht": "Any stock",
+      "at": ""
+    },
+    "commodity_stock_hold": {
+      "ht": "Fills my hold",
+      "at": ""
+    },
+    "commodity_sort": {
+      "ht": "Sort:",
+      "at": ""
+    },
+    "commodity_sort_price": {
+      "ht": "Best price",
+      "at": ""
+    },
+    "commodity_sort_nearest": {
+      "ht": "Nearest",
+      "at": ""
+    },
+    "commodity_sort_nearest_tip": {
+      "ht": "Set where you are first.",
+      "at": ""
+    },
+    "commodity_col_place": {
+      "ht": "Place",
+      "at": ""
+    },
+    "commodity_col_price": {
+      "ht": "aUEC",
+      "at": ""
+    },
+    "commodity_col_distance": {
+      "ht": "Gm",
+      "at": ""
+    },
+    "commodity_routes": {
+      "ht": "Best routes ({scu} SCU)",
+      "at": ""
+    },
+    "commodity_routes_per_scu": {
+      "ht": "Best routes (per SCU)",
+      "at": ""
+    },
+    "commodity_buy": {
+      "ht": "Buy at (cheapest)",
+      "at": ""
+    },
+    "commodity_buy_nearest": {
+      "ht": "Buy at (nearest)",
+      "at": ""
+    },
+    "commodity_sell": {
+      "ht": "Sell at (best price)",
+      "at": ""
+    },
+    "commodity_sell_nearest": {
+      "ht": "Sell at (nearest)",
+      "at": ""
+    },
+    "commodity_none": {
+      "ht": "None found",
+      "at": ""
+    },
+    "commodity_route": {
+      "ht": "{origin} to {destination}",
+      "at": ""
+    },
+    "commodity_other_system": {
+      "ht": "In another star system: {system}",
+      "at": ""
+    },
+    "commodity_route_tip": {
+      "ht": "Buy at {origin} for {buy} aUEC\nSell at {destination} for {sell} aUEC\nMargin: {margin} aUEC per SCU\nStock: {stock} SCU, demand: {demand} SCU\nPrices reported {buy_age} and {sell_age}",
+      "at": ""
+    },
+    "commodity_route_from_you": {
+      "ht": "{gm} Gm from you to the start",
+      "at": ""
+    },
+    "commodity_buy_tip": {
+      "ht": "{where}\nBuy price: {price} aUEC per SCU\nIn stock: {scu} SCU\nReported {age}",
+      "at": ""
+    },
+    "commodity_sell_tip": {
+      "ht": "{where}\nSell price: {price} aUEC per SCU\nDemand: {scu} SCU\nReported {age}",
+      "at": ""
+    },
+    "commodity_age_minutes": {
+      "ht": "{n} min ago",
+      "at": ""
+    },
+    "commodity_age_hours": {
+      "ht": "{n} h ago",
+      "at": ""
+    },
+    "commodity_age_days": {
+      "ht": "{n} days ago",
+      "at": ""
+    },
+    "commodity_age_unknown": {
+      "ht": "at an unknown time",
+      "at": ""
+    },
+    "commodity_loading": {
+      "ht": "Loading prices from UEX...",
+      "at": ""
+    },
+    "commodity_failed": {
+      "ht": "Could not reach UEX for prices. Check your internet connection, then press Refresh.",
+      "at": ""
+    },
+    "commodity_source": {
+      "ht": "Prices from {site}, reported by players. Updated {updated}.",
+      "at": ""
+    },
+    "commodity_offline": {
+      "ht": "UEX could not be reached, so this is the last saved copy.",
+      "at": ""
+    },
+    "commodity_refresh": {
+      "ht": "Refresh",
+      "at": ""
+    },
+    "commodity_refresh_tip": {
+      "ht": "Fetch prices from UEX again now.",
+      "at": ""
+    },
+    "commodity_no_wallet": {
+      "ht": "Enter your wallet for Affordable Hold. Until then routes fill the hold.",
+      "at": ""
+    },
+    "commodity_no_here": {
+      "ht": "Set where you are to see distances from you.",
+      "at": ""
+    },
+    "commodity_start": {
+      "ht": "Type a commodity to see where to buy and sell it.",
+      "at": ""
+    },
+    "commodity_unknown": {
+      "ht": "UEX has no prices for that commodity.",
+      "at": ""
     }
   },
   "overlay": {
@@ -4134,6 +4354,14 @@
     },
     "drawer_order_hint": {
       "ht": "Build a crafting order and see every material it needs, by quality. Requires a DataForge extraction.",
+      "at": ""
+    },
+    "drawer_commodity": {
+      "ht": "Commodity",
+      "at": ""
+    },
+    "drawer_commodity_hint": {
+      "ht": "Type a commodity to see where to buy and sell it and the best trade routes. Prices come from UEX over the internet and are reported by players.",
       "at": ""
     }
   },

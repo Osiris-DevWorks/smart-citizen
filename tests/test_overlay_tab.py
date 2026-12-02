@@ -84,9 +84,9 @@ def test_catalog_refresh_reads_only_changed_files(json_backend, tmp_path, monkey
 
     base = tmp_path / "base.ini"
     base.write_text("Journal_General_Mining_Compendium_Content=Beryl - Yela\n", encoding="utf-8")
-    monkeypatch.setattr(AppSettings, "get_base_ini_path", staticmethod(lambda language=None: base))
-    monkeypatch.setattr(AppSettings, "get_enhancements_dir",
-                        staticmethod(lambda language=None: tmp_path))
+    # Both files are named through the leaf getter, which makes no folder (#627).
+    monkeypatch.setattr(AppSettings, "get_base_ini_leaf",
+                        staticmethod(lambda language=None, channel=None: base))
     fed = []
     stub = SimpleNamespace(_sco_catalog_key=None, _sco_overlay=SimpleNamespace(
         drawer=SimpleNamespace(set_catalog=lambda m, c: fed.append(sorted(m)))))
@@ -207,7 +207,9 @@ def test_live_watch_only_on_scanned_channels(json_backend, tmp_path, monkeypatch
     monkeypatch.setattr(main_window, "_blueprint_notification_files",
                         lambda ch, ch_dir: ("loc files for", ch, str(ch_dir)))
     _RecordedWorker.started = []
-    me = SimpleNamespace(_sco_log_worker=None, _on_sco_blueprints_found=lambda *a: None)
+    # Strings loaded: the watch waits for them otherwise (#627).
+    me = SimpleNamespace(_sco_log_worker=None, _on_sco_blueprints_found=lambda *a: None,
+                         _known_item_names={"Agni"})
     main_window.MainWindow._start_sco_log_watcher(me)
     assert bool(_RecordedWorker.started) is watched
     assert (me._sco_log_worker is not None) is watched
@@ -228,7 +230,7 @@ def test_live_watch_survives_an_unreadable_install_path(json_backend, monkeypatc
     monkeypatch.setattr(AppSettings, "get_active_channel", staticmethod(lambda: "LIVE"))
     monkeypatch.setattr(AppSettings, "get_channel_install_path", staticmethod(lambda: "X:/LIVE"))
     monkeypatch.setattr(Path, "is_dir", denied)
-    me = SimpleNamespace(_sco_log_worker=None)
+    me = SimpleNamespace(_sco_log_worker=None, _known_item_names={"Agni"})  # strings loaded
     main_window.MainWindow._start_sco_log_watcher(me)
     assert me._sco_log_worker is None
 

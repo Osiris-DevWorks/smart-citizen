@@ -736,18 +736,19 @@ def test_drawer_follows_a_language_switch(qapp):
 def test_empty_catalog_says_how_to_fill_it(qapp):
     drawer = BlueprintDrawer()
     drawer.set_catalog({}, CraftingIndex())
-    tree = drawer._mineral_tree
-    # Salvage needs no catalog, so it stays, under the message.
-    assert tree.topLevelItemCount() == 2 and tree.topLevelItem(1).text(0) == "Salvage"
-    assert tree.topLevelItem(0).text(0).startswith("No minerals match")
-    assert drawer._crafting_tree.topLevelItem(0).text(0).startswith("No matches")
+    # In a note over each tree (#627), no longer a tree row cut off at the
+    # panel's width. Salvage needs no catalog, so it stays.
+    assert _tree(drawer._mineral_tree) == [["Salvage", []]]
+    assert drawer._mineral_note.text().startswith("No mineral data yet")
+    assert drawer._crafting_tree.topLevelItemCount() == 0
+    assert drawer._crafting_note.text().startswith("No crafting data yet")
 
 
 def test_sections_follow_the_options(qapp):
     overlay = ScoOverlay()
     overlay.drawer.open_section("minerals")
     overlay.set_options({"drawer_minerals": False})
-    assert overlay.drawer._handle.sections == ["blueprints", "crafting", "order", "finder"]
+    assert overlay.drawer._handle.sections == ["blueprints", "crafting", "order", "finder", "commodity"]
     # Switching off the open section closes the drawer.
     assert not overlay.drawer._panel.isVisibleTo(overlay.drawer)
     assert overlay.drawer.has_sections()
@@ -1540,6 +1541,16 @@ def test_every_drawer_section_has_its_own_switch():
     prefix = AppSettings.SCO_DRAWER_SECTION_PREFIX
     switches = {n[len(prefix):] for n in AppSettings.SCO_OPTION_SETTING if n.startswith(prefix)}
     assert switches == set(SECTION_ICONS)
+
+
+def test_every_drawer_section_has_a_tooltip_in_english():
+    # The tab's tooltip is tr("sco.section_<name>"); a missing key showed the
+    # raw "sco.section_finder" on the Item Finder tab.
+    from src.utils.i18n import tr
+
+    for name in SECTION_ICONS:
+        assert tr(f"sco.section_{name}") != f"sco.section_{name}", name
+    assert tr("sco.section_finder") == "Item Search"
 
 
 # -- #523: centring, the selected row, alerts, text size and the hotkey --------
@@ -2661,7 +2672,7 @@ def _shop_data():
 
 
 def test_the_finder_has_a_magnifying_glass_tab_and_its_own_switch(qapp):
-    assert list(SECTION_ICONS)[-1] == "finder"
+    assert "finder" in SECTION_ICONS
     assert AppSettings.SCO_DRAWER_SECTION_PREFIX + "finder" in AppSettings.SCO_OPTION_SETTING
     drawer = BlueprintDrawer()
     drawer.open_section("finder")
