@@ -8,7 +8,7 @@ Two windows, because they need opposite input behaviour:
 - ``BlueprintDrawer`` is a stack of icon tabs on a screen edge, one per
   searchable section: blueprints with owned checkboxes, minerals by star
   system and location, crafting (mineral to items and back) and the Item
-  Finder (the shops that sell an item, from UEX). A tab opens
+  Finder (the shops that sell an item or ship, from UEX). A tab opens
   the drawer straight to its section. It
   has to take clicks, so using it takes focus from the game; the player
   needs a free cursor. While Star Citizen is in front with its pointer
@@ -2315,33 +2315,67 @@ class BlueprintDrawer(QWidget):
             tree.addTopLevelItem(QTreeWidgetItem([tr("sco.finder_none")]))
             return
         for match in matches:
-            prices = [loc.price for loc in match.locations]
             node = QTreeWidgetItem([tr("sco.finder_item", item=match.name,
                                        count=len(match.locations))])
-            node.setToolTip(0, "\n".join((match.name, tr(
-                "sco.finder_price_range", low=f"{min(prices):,.0f}", high=f"{max(prices):,.0f}"))))
-            for system, locations in shops_by_system(match.locations).items():
-                sys_node = QTreeWidgetItem([system or tr("sco.system_other")])
-                for loc in locations:
-                    child = QTreeWidgetItem([tr("sco.finder_location", shop=loc.shop,
-                                                place=loc.place, price=f"{loc.price:,.0f}")])
-                    child.setToolTip(0, self._shop_tooltip(loc))
-                    sys_node.addChild(child)
-                node.addChild(sys_node)
+            if match.ship:
+                # A ship opens to Buy and Rent, each by star system (#633).
+                buys = [loc for loc in match.locations if not loc.rent]
+                rents = [loc for loc in match.locations if loc.rent]
+                lines = [match.name, tr("sco.finder_ship")]
+                for key, group_key, locations in (
+                        ("sco.finder_buy_line", "sco.finder_buy_group", buys),
+                        ("sco.finder_rent_line", "sco.finder_rent_group", rents)):
+                    if not locations:
+                        continue
+                    lines.append(tr(key, price=self._price_range(locations)))
+                    group = QTreeWidgetItem([tr(group_key, count=len(locations))])
+                    self._add_shops_by_system(group, locations, ship=True)
+                    node.addChild(group)
+                node.setToolTip(0, "\n".join(lines))
+            else:
+                node.setToolTip(0, "\n".join((match.name, self._price_range(match.locations))))
+                self._add_shops_by_system(node, match.locations)
             tree.addTopLevelItem(node)
         if len(matches) == 1:
-            node = tree.topLevelItem(0)
-            node.setExpanded(True)
-            for i in range(node.childCount()):
-                node.child(i).setExpanded(True)
+            stack = [tree.topLevelItem(0)]
+            while stack:
+                node = stack.pop()
+                if node.childCount():
+                    node.setExpanded(True)
+                    stack.extend(node.child(i) for i in range(node.childCount()))
         if total > len(matches):
             tree.addTopLevelItem(QTreeWidgetItem([tr("sco.finder_more",
                                                      shown=len(matches), total=total)]))
 
+    def _add_shops_by_system(self, parent: QTreeWidgetItem, locations,
+                             ship: bool = False) -> None:
+        for system, in_system in shops_by_system(locations).items():
+            sys_node = QTreeWidgetItem([system or tr("sco.system_other")])
+            for loc in in_system:
+                child = QTreeWidgetItem([tr("sco.finder_location", shop=loc.shop,
+                                            place=loc.place, price=f"{loc.price:,.0f}")])
+                child.setToolTip(0, self._shop_tooltip(loc, ship))
+                sys_node.addChild(child)
+            parent.addChild(sys_node)
+
     @staticmethod
-    def _shop_tooltip(loc: ShopLocation) -> str:
+    def _price_range(locations) -> str:
+        prices = [loc.price for loc in locations]
+        low, high = min(prices), max(prices)
+        if low == high:
+            return tr("sco.finder_price", price=f"{low:,.0f}")
+        return tr("sco.finder_price_range", low=f"{low:,.0f}", high=f"{high:,.0f}")
+
+    @staticmethod
+    def _shop_tooltip(loc: ShopLocation, ship: bool = False) -> str:
+        """A shop's full place and price; for a ship, whether it sells or
+        rents it (#633)."""
         where = ", ".join(part for part in (loc.place, loc.body, loc.system) if part)
-        return "\n".join((loc.shop, where, tr("sco.finder_price", price=f"{loc.price:,.0f}")))
+        price = tr("sco.finder_price", price=f"{loc.price:,.0f}")
+        if ship:
+            price = tr("sco.finder_rent_line" if loc.rent else "sco.finder_buy_line",
+                       price=price)
+        return "\n".join((loc.shop, where, price))
 
     def _item_tooltip(self, item: str, category: str) -> str:
         lines = [self.shown_name(item), category]

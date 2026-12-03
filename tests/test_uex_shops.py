@@ -1,7 +1,8 @@
 """The SCO Item Finder's shop data (``src/utils/uex_shops.py``), Qt-free.
 
-UEX's two answers are faked with rows shaped like the real API's (read
-from api.uexcorp.uk on 2026-11-20), so nothing goes over the network.
+UEX's answers are faked with rows shaped like the real API's (read from
+api.uexcorp.uk on 2026-11-20, the ship sale and rental rows on 2026-12-03,
+#633), so nothing goes over the network.
 """
 from __future__ import annotations
 
@@ -12,8 +13,8 @@ import pytest
 
 from src.utils import uex_shops
 from src.utils.uex_shops import (
-    MAX_AGE_S, PRICES_URL, TERMINALS_URL, build_shop_data, default_opener, load_shop_data,
-    read_cache,
+    MAX_AGE_S, PRICES_URL, SHIP_BUY_TERMINALS_URL, SHIP_BUY_URL, SHIP_RENT_TERMINALS_URL,
+    SHIP_RENT_URL, TERMINALS_URL, build_shop_data, default_opener, load_shop_data, read_cache,
 )
 
 NOW = 1_800_000_000.0
@@ -52,15 +53,81 @@ PRICES = [
 ]
 
 
+SHIP_TERMINALS = [
+    _terminal(20, "New Deal - Lorville", city="Lorville", planet="Hurston"),
+    _terminal(21, "Vantage Rentals - Lorville", city="Lorville", planet="Hurston"),
+    _terminal(22, "Traveler Rentals - Port Tressler", station="Port Tressler",
+              planet="MicroTech"),
+    _terminal(23, "Teach's - Levski", city="Levski", planet=None, system="Nyx", live=0),
+]
+
+
+def _ship_buy(ship, terminal, name, buy, modified=1_795_000_000):
+    return {"id_vehicle": ship, "id_terminal": terminal, "vehicle_name": name,
+            "price_buy": buy, "date_modified": modified, "date_added": 1_700_000_000}
+
+
+def _ship_rent(ship, terminal, name, rent, modified=1_795_000_000):
+    return {"id_vehicle": ship, "id_terminal": terminal, "vehicle_name": name,
+            "price_rent": rent, "date_modified": modified, "date_added": 1_700_000_000}
+
+
+SHIP_BUYS = [
+    _ship_buy(60, 20, "Cutlass Black", 2_010_960),
+    _ship_buy(61, 23, "Cutlass Steel", 3_000_000),   # showroom not in LIVE
+]
+SHIP_RENTS = [
+    _ship_rent(60, 22, "Cutlass Black", 52_920),
+    _ship_rent(60, 21, "Cutlass Black", 50_274),
+    _ship_rent(62, 21, "Cutlass Red", 0),            # no rent price
+]
+
+
 def _data():
-    return build_shop_data(PRICES, TERMINALS, NOW)
+    return build_shop_data(PRICES, TERMINALS + SHIP_TERMINALS, NOW, SHIP_BUYS, SHIP_RENTS)
 
 
 def test_only_live_shops_and_buy_prices_are_kept():
     data = _data()
     assert set(data.items) == {10, 11}
-    assert set(data.terminals) == {1, 2, 3}
+    assert set(data.terminals) == {1, 2, 3, 20, 21, 22}
     assert [t for t, _, _ in data.prices[11]] == [2]
+
+
+def test_ships_keep_their_live_showrooms_and_rental_desks():
+    data = _data()
+    assert data.ships == {60: "Cutlass Black"}
+    assert sorted(data.ship_prices[60]) == [
+        (20, 2_010_960, 1_795_000_000, 0),
+        (21, 50_274, 1_795_000_000, 1),
+        (22, 52_920, 1_795_000_000, 1),
+    ]
+
+
+def test_a_ship_lists_its_sales_then_its_rentals_each_cheapest_first():
+    matches, total = _data().search("cutlass")
+    assert total == 1
+    ship = matches[0]
+    assert ship.ship and ship.name == "Cutlass Black"
+    assert [(loc.shop, loc.price, loc.rent) for loc in ship.locations] == [
+        ("New Deal", 2_010_960, False),
+        ("Vantage Rentals", 50_274, True),
+        ("Traveler Rentals", 52_920, True),
+    ]
+
+
+def test_ships_and_items_are_found_together_by_name():
+    data = build_shop_data([_price(14, 1, "Cutlass Black Paint", 900)],
+                           TERMINALS + SHIP_TERMINALS, NOW, SHIP_BUYS, SHIP_RENTS)
+    matches, total = data.search("cutlass black")
+    assert total == 2
+    assert [(m.name, m.ship) for m in matches] == [
+        ("Cutlass Black", True), ("Cutlass Black Paint", False)]
+    assert not any(loc.rent for loc in matches[1].locations)
+
+
+def test_ships_alone_are_not_empty():
+    assert not build_shop_data([], SHIP_TERMINALS, NOW, SHIP_BUYS).is_empty()
 
 
 def test_a_shop_is_named_by_its_shop_and_place():
@@ -97,7 +164,9 @@ def _opener(calls, *, fail=False):
         calls.append(url)
         if fail:
             raise OSError("no network")
-        rows = TERMINALS if url == TERMINALS_URL else PRICES
+        rows = {TERMINALS_URL: TERMINALS, SHIP_BUY_TERMINALS_URL: SHIP_TERMINALS[:1],
+                SHIP_RENT_TERMINALS_URL: SHIP_TERMINALS[1:], PRICES_URL: PRICES,
+                SHIP_BUY_URL: SHIP_BUYS, SHIP_RENT_URL: SHIP_RENTS}[url]
         return json.dumps({"status": "ok", "data": rows}).encode()
     return open_url
 
@@ -106,8 +175,12 @@ def test_a_fetch_is_saved_and_a_fresh_cache_is_used_without_asking(tmp_path):
     cache = tmp_path / "uex_shops.json"
     calls = []
     data, error = load_shop_data(cache, _opener(calls), now=NOW)
-    assert error == "" and calls == [TERMINALS_URL, PRICES_URL]
+    assert error == "" and calls == [TERMINALS_URL, SHIP_BUY_TERMINALS_URL,
+                                     SHIP_RENT_TERMINALS_URL, PRICES_URL, SHIP_BUY_URL,
+                                     SHIP_RENT_URL]
     assert read_cache(cache).prices == data.prices
+    assert read_cache(cache).ship_prices == data.ship_prices
+    assert read_cache(cache).search("cutlass") == data.search("cutlass")
     calls.clear()
     again, error = load_shop_data(cache, _opener(calls), now=NOW + MAX_AGE_S - 1)
     assert calls == [] and error == ""
@@ -170,6 +243,10 @@ def test_a_broken_or_old_format_cache_reads_as_none(tmp_path):
     cache.write_text("{not json", encoding="utf-8")
     assert read_cache(cache) is None
     cache.write_text(json.dumps({"version": 0}), encoding="utf-8")
+    assert read_cache(cache) is None
+    # A cache from before ships (#633) is fetched again, not read without them.
+    cache.write_text(json.dumps({"version": 1, "fetched_at": NOW, "items": {},
+                                 "terminals": {}, "prices": {}}), encoding="utf-8")
     assert read_cache(cache) is None
 
 

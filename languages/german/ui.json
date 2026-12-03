@@ -4156,7 +4156,7 @@
     },
     "finder_search_placeholder": {
       "ht": "",
-      "at": "Gegenstand eingeben, um zu sehen, wo man ihn kauft..."
+      "at": "Gegenstand oder Schiff eingeben, um zu sehen, wo man es bekommt..."
     },
     "finder_loading": {
       "ht": "",
@@ -4176,7 +4176,7 @@
     },
     "finder_none": {
       "ht": "",
-      "at": "Kein bekannter Shop verkauft einen Gegenstand mit diesem Namen."
+      "at": "Kein bekannter Shop verkauft oder vermietet etwas mit diesem Namen."
     },
     "finder_item": {
       "ht": "",
@@ -4196,7 +4196,27 @@
     },
     "finder_more": {
       "ht": "",
-      "at": "{shown} von {total} Gegenständen angezeigt. Gib mehr ein, um die Suche einzugrenzen."
+      "at": "{shown} von {total} Treffern angezeigt. Gib mehr ein, um die Suche einzugrenzen."
+    },
+    "finder_ship": {
+      "ht": "",
+      "at": "Schiff"
+    },
+    "finder_buy_group": {
+      "ht": "",
+      "at": "Kaufen ({count})"
+    },
+    "finder_rent_group": {
+      "ht": "",
+      "at": "Mieten, 1 Tag ({count})"
+    },
+    "finder_buy_line": {
+      "ht": "",
+      "at": "Kaufen: {price}"
+    },
+    "finder_rent_line": {
+      "ht": "",
+      "at": "Mieten, 1 Tag: {price}"
     },
     "section_finder": {
       "ht": "",

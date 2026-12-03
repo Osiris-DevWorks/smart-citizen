@@ -3919,7 +3919,7 @@
       "at": ""
     },
     "finder_search_placeholder": {
-      "ht": "Type an item to see where to buy it...",
+      "ht": "Type an item or ship to see where to get it...",
       "at": ""
     },
     "finder_loading": {
@@ -3939,7 +3939,7 @@
       "at": ""
     },
     "finder_none": {
-      "ht": "No shop is known to sell an item with that name.",
+      "ht": "No shop is known to sell or rent anything with that name.",
       "at": ""
     },
     "finder_item": {
@@ -3959,7 +3959,27 @@
       "at": ""
     },
     "finder_more": {
-      "ht": "Showing {shown} of {total} items. Type more to narrow it down.",
+      "ht": "Showing {shown} of {total} matches. Type more to narrow it down.",
+      "at": ""
+    },
+    "finder_ship": {
+      "ht": "Ship",
+      "at": ""
+    },
+    "finder_buy_group": {
+      "ht": "Buy ({count})",
+      "at": ""
+    },
+    "finder_rent_group": {
+      "ht": "Rent, 1 day ({count})",
+      "at": ""
+    },
+    "finder_buy_line": {
+      "ht": "Buy: {price}",
+      "at": ""
+    },
+    "finder_rent_line": {
+      "ht": "Rent, 1 day: {price}",
       "at": ""
     },
     "section_finder": {

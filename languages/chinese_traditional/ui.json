@@ -4156,7 +4156,7 @@
     },
     "finder_search_placeholder": {
       "ht": "",
-      "at": "輸入物品名稱，查看在哪裡購買..."
+      "at": "輸入物品或艦船，查看在哪裡取得..."
     },
     "finder_loading": {
       "ht": "",
@@ -4176,7 +4176,7 @@
     },
     "finder_none": {
       "ht": "",
-      "at": "沒有已知商店販售該名稱的物品。"
+      "at": "沒有已知商店出售或出租該名稱的東西。"
     },
     "finder_item": {
       "ht": "",
@@ -4196,7 +4196,27 @@
     },
     "finder_more": {
       "ht": "",
-      "at": "顯示 {total} 個物品中的 {shown} 個。繼續輸入以縮小範圍。"
+      "at": "顯示 {total} 個結果中的 {shown} 個。繼續輸入以縮小範圍。"
+    },
+    "finder_ship": {
+      "ht": "",
+      "at": "艦船"
+    },
+    "finder_buy_group": {
+      "ht": "",
+      "at": "購買（{count}）"
+    },
+    "finder_rent_group": {
+      "ht": "",
+      "at": "租用，1 天（{count}）"
+    },
+    "finder_buy_line": {
+      "ht": "",
+      "at": "購買：{price}"
+    },
+    "finder_rent_line": {
+      "ht": "",
+      "at": "租用，1 天：{price}"
     },
     "section_finder": {
       "ht": "",

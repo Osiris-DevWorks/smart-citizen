@@ -4156,7 +4156,7 @@
     },
     "finder_search_placeholder": {
       "ht": "",
-      "at": "Nereden alınacağını görmek için bir eşya yazın..."
+      "at": "Nereden alınacağını görmek için bir eşya veya gemi yazın..."
     },
     "finder_loading": {
       "ht": "",
@@ -4176,7 +4176,7 @@
     },
     "finder_none": {
       "ht": "",
-      "at": "Bu adda bir eşya satan bilinen bir mağaza yok."
+      "at": "Bu adla bir şey satan veya kiralayan bilinen bir dükkan yok."
     },
     "finder_item": {
       "ht": "",
@@ -4196,7 +4196,27 @@
     },
     "finder_more": {
       "ht": "",
-      "at": "{total} eşyadan {shown} tanesi gösteriliyor. Daraltmak için daha fazla yazın."
+      "at": "{total} sonuçtan {shown} tanesi gösteriliyor. Daraltmak için daha fazla yazın."
+    },
+    "finder_ship": {
+      "ht": "",
+      "at": "Gemi"
+    },
+    "finder_buy_group": {
+      "ht": "",
+      "at": "Satın al ({count})"
+    },
+    "finder_rent_group": {
+      "ht": "",
+      "at": "Kirala, 1 gün ({count})"
+    },
+    "finder_buy_line": {
+      "ht": "",
+      "at": "Satın alma: {price}"
+    },
+    "finder_rent_line": {
+      "ht": "",
+      "at": "Kiralama, 1 gün: {price}"
     },
     "section_finder": {
       "ht": "",

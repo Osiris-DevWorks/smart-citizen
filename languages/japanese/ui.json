@@ -4156,7 +4156,7 @@
     },
     "finder_search_placeholder": {
       "ht": "",
-      "at": "アイテム名を入力して購入場所を確認..."
+      "at": "アイテム名または船名を入力して入手場所を確認..."
     },
     "finder_loading": {
       "ht": "",
@@ -4176,7 +4176,7 @@
     },
     "finder_none": {
       "ht": "",
-      "at": "その名前のアイテムを販売している既知のショップはありません。"
+      "at": "その名前のものを販売またはレンタルしている既知のショップはありません。"
     },
     "finder_item": {
       "ht": "",
@@ -4197,6 +4197,26 @@
     "finder_more": {
       "ht": "",
       "at": "{total}件中{shown}件を表示中。さらに入力して絞り込んでください。"
+    },
+    "finder_ship": {
+      "ht": "",
+      "at": "船"
+    },
+    "finder_buy_group": {
+      "ht": "",
+      "at": "購入（{count}）"
+    },
+    "finder_rent_group": {
+      "ht": "",
+      "at": "レンタル、1日（{count}）"
+    },
+    "finder_buy_line": {
+      "ht": "",
+      "at": "購入: {price}"
+    },
+    "finder_rent_line": {
+      "ht": "",
+      "at": "レンタル、1日: {price}"
     },
     "section_finder": {
       "ht": "",

@@ -1,4 +1,5 @@
-"""Where items are sold in game, from UEX, for the SCO drawer's Item Finder (3.1.0).
+"""Where items and ships are sold in game, from UEX, for the SCO drawer's
+Item Finder (3.1.0; ships and rentals, #633).
 
 The game files no longer hold shop stock: CIG serves it from its own
 servers, so Data.p4k has nothing to read. UEX (uexcorp.space) collects it
@@ -8,12 +9,16 @@ from player reports and serves it through a free API that needs no key:
   reported buy price (about 24,000 rows, 6 MB).
 - ``terminals?type=item``: where each shop terminal is (shop, city or
   station, planet or moon, star system) and whether it is in the LIVE game.
+- ``vehicles_purchases_prices_all`` and ``vehicles_rentals_prices_all``:
+  every ship at every showroom and rental desk, with its price (a rental is
+  UEX's one-day price), and ``terminals?type=vehicle_buy`` /
+  ``vehicle_rent`` for where those are (#633).
 
-Both are fetched at most once per ``MAX_AGE_S`` (UEX itself caches them for
+All are fetched at most once per ``MAX_AGE_S`` (UEX itself caches them for
 12 hours) and only what the finder shows is kept, in one small JSON file
 in the channel cache (``SHOP_CACHE_FILE``). A fetch that fails falls back to
 that file, however old, so the finder still works offline. Nothing about
-the player is sent: two plain GET requests with the app's name and version.
+the player is sent: plain GET requests with the app's name and version.
 
 Stdlib only, no Qt: ``workers.UexShopDataWorker`` runs ``load_shop_data``
 off the GUI thread, and the tests run it with a fake opener.
@@ -36,10 +41,14 @@ logger = logging.getLogger(__name__)
 UEX_API = "https://api.uexcorp.uk/2.0"
 PRICES_URL = f"{UEX_API}/items_prices_all"
 TERMINALS_URL = f"{UEX_API}/terminals?type=item"
+SHIP_BUY_URL = f"{UEX_API}/vehicles_purchases_prices_all"
+SHIP_BUY_TERMINALS_URL = f"{UEX_API}/terminals?type=vehicle_buy"
+SHIP_RENT_URL = f"{UEX_API}/vehicles_rentals_prices_all"
+SHIP_RENT_TERMINALS_URL = f"{UEX_API}/terminals?type=vehicle_rent"
 # Where the finder sends a player who wants more than it shows.
 UEX_SITE = "uexcorp.space"
 SHOP_CACHE_FILE = "uex_shops.json"
-CACHE_VERSION = 1
+CACHE_VERSION = 2   # 2: ships and rentals (#633)
 # UEX refreshes these every 12 hours, so fetching more often gains nothing.
 MAX_AGE_S = 12 * 60 * 60
 # After a load, how long the app waits before it tries UEX again (offline,
@@ -59,48 +68,59 @@ class ShopLocation:
     place: str       # "Area 18": a city, station or outpost
     body: str        # "ArcCorp": the planet or moon, "" in open space
     system: str      # "Stanton"
-    price: float     # last reported buy price, aUEC per unit
+    price: float     # last reported price, aUEC (a rental's is for one day)
     reported: int    # when that price was reported, Unix time (0: unknown)
+    rent: bool = False   # a ship rental desk, not a shop or showroom
 
 
 @dataclass(frozen=True)
 class ItemMatch:
-    """An item the search found, with every shop that sells it, cheapest first."""
+    """An item or ship the search found, with every shop that sells it (and,
+    for a ship, every desk that rents it), sales first, each cheapest first."""
     name: str
     locations: tuple[ShopLocation, ...]
+    ship: bool = False
 
 
 @dataclass
 class ShopData:
-    """What the finder searches: item names and the shops selling each."""
+    """What the finder searches: item and ship names and where to get each."""
     fetched_at: float = 0.0
     items: dict[int, str] = field(default_factory=dict)
-    # id -> (shop, place, body, system)
+    # id -> (shop, place, body, system); item, showroom and rental terminals
     terminals: dict[int, tuple[str, str, str, str]] = field(default_factory=dict)
     # item id -> [(terminal id, price, reported)]
     prices: dict[int, list[tuple[int, float, int]]] = field(default_factory=dict)
+    ships: dict[int, str] = field(default_factory=dict)
+    # ship id -> [(terminal id, price, reported, rent)], rent 1 for a rental
+    ship_prices: dict[int, list[tuple[int, float, int, int]]] = field(default_factory=dict)
 
     def is_empty(self) -> bool:
-        return not self.prices
+        return not self.prices and not self.ship_prices
 
     def search(self, needle: str, limit: int = MATCH_LIMIT) -> tuple[list[ItemMatch], int]:
-        """Items whose name holds *needle* (any case), by name, and how many
-        matched in all (more than *limit* when the list was cut short)."""
+        """Items and ships whose name holds *needle* (any case), by name, and
+        how many matched in all (more than *limit* when the list was cut short)."""
         needle = needle.strip().casefold()
         if not needle:
             return [], 0
-        found = sorted((name.casefold(), item_id) for item_id, name in self.items.items()
-                       if item_id in self.prices and needle in name.casefold())
+        found = sorted(
+            (name.casefold(), ship, key)
+            for ship, names, prices in ((False, self.items, self.prices),
+                                        (True, self.ships, self.ship_prices))
+            for key, name in names.items() if key in prices and needle in name.casefold())
         matches = []
-        for _, item_id in found[:limit]:
-            locations = []
-            for terminal_id, price, reported in self.prices[item_id]:
-                terminal = self.terminals.get(terminal_id)
-                if terminal is not None:
-                    locations.append(ShopLocation(*terminal, price, reported))
+        for _, ship, key in found[:limit]:
+            rows = (self.ship_prices[key] if ship
+                    else [(*row, 0) for row in self.prices[key]])
+            locations = [ShopLocation(*self.terminals[terminal_id], price, reported, bool(rent))
+                         for terminal_id, price, reported, rent in rows
+                         if terminal_id in self.terminals]
             if locations:
-                locations.sort(key=lambda loc: (loc.price, loc.system, loc.place, loc.shop))
-                matches.append(ItemMatch(self.items[item_id], tuple(locations)))
+                locations.sort(key=lambda loc: (loc.rent, loc.price, loc.system,
+                                                loc.place, loc.shop))
+                name = (self.ships if ship else self.items)[key]
+                matches.append(ItemMatch(name, tuple(locations), ship))
         return matches, len(found)
 
 
@@ -115,27 +135,45 @@ def _shop_and_place(terminal: dict) -> tuple[str, str, str, str]:
     return shop, place.strip(), body, terminal.get("star_system_name") or ""
 
 
-def build_shop_data(prices: list, terminals: list, fetched_at: float) -> ShopData:
-    """Keep what the finder shows from UEX's two answers: shops in the LIVE
-    game, and items with a buy price at one of them."""
+def _price_rows(rows: list, kind: str, price_key: str, terminals: dict):
+    """``(id, name, terminal id, price, reported)`` for each of UEX's price
+    rows (*kind* ``item`` or ``vehicle``) with a price at a known terminal."""
+    for row in rows:
+        try:
+            key, terminal_id = int(row[f"id_{kind}"]), int(row["id_terminal"])
+            price = float(row.get(price_key) or 0)
+        except (KeyError, TypeError, ValueError):
+            continue
+        name = (row.get(f"{kind}_name") or "").strip()
+        if price <= 0 or not name or terminal_id not in terminals:
+            continue
+        yield key, name, terminal_id, price, int(row.get("date_modified")
+                                                 or row.get("date_added") or 0)
+
+
+def build_shop_data(prices: list, terminals: list, fetched_at: float,
+                    ship_buys: list = (), ship_rents: list = ()) -> ShopData:
+    """Keep what the finder shows from UEX's answers: terminals in the LIVE
+    game, items with a buy price at one of them, and ships with a buy or
+    rental price at one (*terminals* holds the item, showroom and rental
+    terminals together)."""
     data = ShopData(fetched_at=fetched_at)
     for terminal in terminals:
         if terminal.get("is_available_live") and terminal.get("id"):
             data.terminals[int(terminal["id"])] = _shop_and_place(terminal)
-    for row in prices:
-        try:
-            item_id, terminal_id = int(row["id_item"]), int(row["id_terminal"])
-            price = float(row.get("price_buy") or 0)
-        except (KeyError, TypeError, ValueError):
-            continue
-        name = (row.get("item_name") or "").strip()
-        if price <= 0 or not name or terminal_id not in data.terminals:
-            continue
+    for item_id, name, terminal_id, price, reported in _price_rows(
+            prices, "item", "price_buy", data.terminals):
         data.items.setdefault(item_id, name)
-        reported = int(row.get("date_modified") or row.get("date_added") or 0)
         data.prices.setdefault(item_id, []).append((terminal_id, price, reported))
-    # Only the shops something is sold at.
-    used = {t for rows in data.prices.values() for t, _, _ in rows}
+    for rent, rows, price_key in ((0, ship_buys, "price_buy"), (1, ship_rents, "price_rent")):
+        for ship_id, name, terminal_id, price, reported in _price_rows(
+                rows, "vehicle", price_key, data.terminals):
+            data.ships.setdefault(ship_id, name)
+            data.ship_prices.setdefault(ship_id, []).append(
+                (terminal_id, price, reported, rent))
+    # Only the terminals something is sold or rented at.
+    used = {row[0] for table in (data.prices, data.ship_prices)
+            for rows in table.values() for row in rows}
     data.terminals = {t: v for t, v in data.terminals.items() if t in used}
     return data
 
@@ -147,6 +185,8 @@ def _to_json(data: ShopData) -> str:
         "items": {str(k): v for k, v in data.items.items()},
         "terminals": {str(k): list(v) for k, v in data.terminals.items()},
         "prices": {str(k): [list(r) for r in v] for k, v in data.prices.items()},
+        "ships": {str(k): v for k, v in data.ships.items()},
+        "ship_prices": {str(k): [list(r) for r in v] for k, v in data.ship_prices.items()},
     }, ensure_ascii=False, separators=(",", ":"))
 
 
@@ -162,6 +202,9 @@ def read_cache(path: Path) -> Optional[ShopData]:
             terminals={int(k): tuple(v) for k, v in raw["terminals"].items()},
             prices={int(k): [(int(t), float(p), int(r)) for t, p, r in v]
                     for k, v in raw["prices"].items()},
+            ships={int(k): v for k, v in raw["ships"].items()},
+            ship_prices={int(k): [(int(t), float(p), int(r), int(n)) for t, p, r, n in v]
+                         for k, v in raw["ship_prices"].items()},
         )
     except FileNotFoundError:
         return None
@@ -194,10 +237,15 @@ def _fetch_list(opener: Opener, url: str) -> list:
 
 
 def fetch_shop_data(opener: Opener, now: Optional[float] = None) -> ShopData:
-    """Ask UEX for the shops and their stock. Raises on any failure."""
-    terminals = _fetch_list(opener, TERMINALS_URL)
+    """Ask UEX for the shops, showrooms and rental desks and what each sells.
+    Raises on any failure."""
+    terminals = [row for url in (TERMINALS_URL, SHIP_BUY_TERMINALS_URL, SHIP_RENT_TERMINALS_URL)
+                 for row in _fetch_list(opener, url)]
     prices = _fetch_list(opener, PRICES_URL)
-    return build_shop_data(prices, terminals, time.time() if now is None else now)
+    ship_buys = _fetch_list(opener, SHIP_BUY_URL)
+    ship_rents = _fetch_list(opener, SHIP_RENT_URL)
+    return build_shop_data(prices, terminals, time.time() if now is None else now,
+                           ship_buys, ship_rents)
 
 
 def load_shop_data(cache_path: Path, opener: Opener, *, force: bool = False,
@@ -227,5 +275,6 @@ def load_shop_data(cache_path: Path, opener: Opener, *, force: bool = False,
         atomic_write_text(cache_path, _to_json(data))
     except OSError as e:
         logger.warning(f"UEX shop cache {cache_path} could not be written ({e})")
-    logger.info(f"UEX shop data: {len(data.items)} items at {len(data.terminals)} shops")
+    logger.info(f"UEX shop data: {len(data.items)} items and {len(data.ships)} ships "
+                f"at {len(data.terminals)} shops")
     return data, ""

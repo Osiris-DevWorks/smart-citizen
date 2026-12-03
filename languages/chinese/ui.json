@@ -4156,7 +4156,7 @@
     },
     "finder_search_placeholder": {
       "ht": "",
-      "at": "输入物品名称，查看在哪里购买..."
+      "at": "输入物品或舰船，查看在哪里获得..."
     },
     "finder_loading": {
       "ht": "",
@@ -4176,7 +4176,7 @@
     },
     "finder_none": {
       "ht": "",
-      "at": "没有已知商店出售该名称的物品。"
+      "at": "没有已知商店出售或出租该名称的东西。"
     },
     "finder_item": {
       "ht": "",
@@ -4196,7 +4196,27 @@
     },
     "finder_more": {
       "ht": "",
-      "at": "显示 {total} 个物品中的 {shown} 个。继续输入以缩小范围。"
+      "at": "显示 {total} 个结果中的 {shown} 个。继续输入以缩小范围。"
+    },
+    "finder_ship": {
+      "ht": "",
+      "at": "舰船"
+    },
+    "finder_buy_group": {
+      "ht": "",
+      "at": "购买（{count}）"
+    },
+    "finder_rent_group": {
+      "ht": "",
+      "at": "租用，1 天（{count}）"
+    },
+    "finder_buy_line": {
+      "ht": "",
+      "at": "购买：{price}"
+    },
+    "finder_rent_line": {
+      "ht": "",
+      "at": "租用，1 天：{price}"
     },
     "section_finder": {
       "ht": "",

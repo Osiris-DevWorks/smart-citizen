@@ -133,6 +133,17 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Overlay: ships in Item Search (#633)",
+        "items": [
+            "Type cutlass in the magnifying glass tab: the Cutlass ships show among the items by name, with no Ship label in the list.",
+            "Expand Cutlass Black: it opens to Buy and Rent, 1 day, each by star system, cheapest first. A ship nobody sells only shows Rent, and one nobody rents only Buy.",
+            "Hover the ship: the tooltip says Ship and gives its buy price and its rent price range. Hover a showroom and a rental desk: each says Buy or Rent, 1 day, its full place and price.",
+            "Hover an item (not a ship): its tooltip has no Ship, Buy or Rent line.",
+            "Type a single exact ship name: it opens by itself all the way down to the showrooms and desks.",
+            "Select German: the placeholder, Buy and Rent rows and tooltips are in German. Ship names stay in English.",
+        ],
+    },
+    {
         "title": "Overlay: game telemetry panel (test)",
         "items": [
             "Overlay tab, Game telemetry (test): click Open Telemetry with no overlay running. A window opens with SAMPLE DATA readouts, and the button reads Close Telemetry.",

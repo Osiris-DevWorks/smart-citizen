@@ -2724,6 +2724,71 @@ def test_a_match_expands_to_the_shops_that_sell_it(qapp):
     assert all(only.child(i).isExpanded() for i in range(only.childCount()))
 
 
+def _ship_data():
+    from src.utils.uex_shops import build_shop_data
+    terminals = [
+        {"id": 20, "name": "New Deal - Lorville", "city_name": "Lorville",
+         "planet_name": "Hurston", "star_system_name": "Stanton", "is_available_live": 1},
+        {"id": 21, "name": "Vantage Rentals - Lorville", "city_name": "Lorville",
+         "planet_name": "Hurston", "star_system_name": "Stanton", "is_available_live": 1},
+        {"id": 22, "name": "Traveler Rentals - Levski", "city_name": "Levski",
+         "moon_name": "Delamar", "star_system_name": "Nyx", "is_available_live": 1},
+        {"id": 1, "name": "CenterMass - Area 18", "city_name": "Area 18",
+         "planet_name": "ArcCorp", "star_system_name": "Stanton", "is_available_live": 1},
+    ]
+    buys = [{"id_vehicle": 60, "id_terminal": 20, "vehicle_name": "Cutlass Black",
+             "price_buy": 2_010_960}]
+    rents = [{"id_vehicle": 60, "id_terminal": t, "vehicle_name": "Cutlass Black",
+              "price_rent": rent} for t, rent in ((21, 50_274), (22, 52_920))]
+    prices = [{"id_item": 14, "id_terminal": 1, "item_name": "Cutlass Black Paint",
+               "price_buy": 900}]
+    return build_shop_data(prices, terminals, 1_800_000_000, buys, rents)
+
+
+def test_a_ship_opens_to_buy_and_rent_with_no_tags_in_the_list(qapp):
+    """#633: ships sort in with items; Ship, Buy and Rent show only in tooltips
+    and as the two group rows under a ship."""
+    drawer = BlueprintDrawer()
+    drawer.set_shop_data(_ship_data())
+    drawer._finder_search.setText("cutlass black")
+    assert _tree(drawer._finder_tree) == [
+        ["Cutlass Black (3)", [
+            ["Buy (1)", [["Stanton", [["New Deal, Lorville: 2,010,960 aUEC", []]]]]],
+            ["Rent, 1 day (2)", [["Stanton", [["Vantage Rentals, Lorville: 50,274 aUEC", []]]],
+                                 ["Nyx", [["Traveler Rentals, Levski: 52,920 aUEC", []]]]]],
+        ]],
+        ["Cutlass Black Paint (1)", [["Stanton", [["CenterMass, Area 18: 900 aUEC", []]]]]],
+    ]
+    ship = drawer._finder_tree.topLevelItem(0)
+    assert ship.toolTip(0) == ("Cutlass Black\nShip\nBuy: 2,010,960 aUEC\n"
+                               "Rent, 1 day: 50,274 to 52,920 aUEC")
+    assert ship.child(0).child(0).child(0).toolTip(0) == (
+        "New Deal\nLorville, Hurston, Stanton\nBuy: 2,010,960 aUEC")
+    assert ship.child(1).child(1).child(0).toolTip(0) == (
+        "Traveler Rentals\nLevski, Delamar, Nyx\nRent, 1 day: 52,920 aUEC")
+    # An item's tooltip says nothing about buying or renting.
+    paint = drawer._finder_tree.topLevelItem(1)
+    assert paint.toolTip(0) == "Cutlass Black Paint\n900 aUEC"
+    assert paint.child(0).child(0).toolTip(0) == "CenterMass\nArea 18, ArcCorp, Stanton\n900 aUEC"
+
+
+def test_a_lone_ship_opens_down_to_its_shops(qapp):
+    data = _ship_data()
+    data.prices.clear()
+    drawer = BlueprintDrawer()
+    drawer.set_shop_data(data)
+    drawer._finder_search.setText("cutlass")
+    ship = drawer._finder_tree.topLevelItem(0)
+    nodes, stack = [], [ship]
+    while stack:
+        node = stack.pop()
+        if node.childCount():
+            nodes.append(node)
+            stack.extend(node.child(i) for i in range(node.childCount()))
+    # The ship, Buy, Rent and their three star systems.
+    assert len(nodes) == 6 and all(node.isExpanded() for node in nodes)
+
+
 def test_shops_are_grouped_by_system_in_the_games_order():
     from src.gui.sco_overlay import shops_by_system
     from src.utils.uex_shops import ShopLocation
@@ -2768,7 +2833,8 @@ def test_the_finder_says_when_nothing_matches_or_the_list_is_cut(qapp):
     drawer = BlueprintDrawer()
     drawer.set_shop_data(_shop_data())
     drawer._finder_search.setText("zzz")
-    assert _tree(drawer._finder_tree) == [["No shop is known to sell an item with that name.", []]]
+    assert _tree(drawer._finder_tree) == [
+        ["No shop is known to sell or rent anything with that name.", []]]
     terminal = {"id": 1, "name": "Shop - Area 18", "city_name": "Area 18",
                 "star_system_name": "Stanton", "is_available_live": 1}
     count = MATCH_LIMIT + 5
@@ -2778,7 +2844,7 @@ def test_the_finder_says_when_nothing_matches_or_the_list_is_cut(qapp):
     drawer._finder_search.setText("gun")
     rows = _tree(drawer._finder_tree)
     assert len(rows) == MATCH_LIMIT + 1
-    assert rows[-1][0] == f"Showing {MATCH_LIMIT} of {count} items. Type more to narrow it down."
+    assert rows[-1][0] == f"Showing {MATCH_LIMIT} of {count} matches. Type more to narrow it down."
 
 
 def test_an_old_copy_shown_offline_says_so(qapp):
