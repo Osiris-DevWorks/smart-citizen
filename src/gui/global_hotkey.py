@@ -39,6 +39,8 @@ from PyQt6.QtCore import (
 )
 from PyQt6.QtGui import QKeySequence
 
+from src.utils.win_user32 import private_user32
+
 logger = logging.getLogger(__name__)
 
 WM_HOTKEY = 0x0312
@@ -187,26 +189,18 @@ def _user32():
     uses ctypes in the process is affected. None off Windows."""
     global _user32_dll
     if _user32_dll is None and sys.platform == "win32":
-        dll = ctypes.WinDLL("user32", use_last_error=True)
-        dll.RegisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int, wintypes.UINT, wintypes.UINT]
-        dll.RegisterHotKey.restype = wintypes.BOOL
-        dll.UnregisterHotKey.argtypes = [wintypes.HWND, ctypes.c_int]
-        dll.UnregisterHotKey.restype = wintypes.BOOL
-        dll.GetForegroundWindow.argtypes = []
-        dll.GetForegroundWindow.restype = wintypes.HWND
-        dll.SetForegroundWindow.argtypes = [wintypes.HWND]
-        dll.SetForegroundWindow.restype = wintypes.BOOL
-        dll.IsWindow.argtypes = [wintypes.HWND]
-        dll.IsWindow.restype = wintypes.BOOL
-        dll.AllowSetForegroundWindow.argtypes = [wintypes.DWORD]
-        dll.AllowSetForegroundWindow.restype = wintypes.BOOL
-        dll.GetAsyncKeyState.argtypes = [ctypes.c_int]
-        dll.GetAsyncKeyState.restype = ctypes.c_short
-        dll.MapVirtualKeyW.argtypes = [wintypes.UINT, wintypes.UINT]
-        dll.MapVirtualKeyW.restype = wintypes.UINT
-        dll.VkKeyScanW.argtypes = [wintypes.WCHAR]
-        dll.VkKeyScanW.restype = ctypes.c_short
-        _user32_dll = dll
+        _user32_dll = private_user32({
+            "RegisterHotKey": ([wintypes.HWND, ctypes.c_int, wintypes.UINT, wintypes.UINT],
+                               wintypes.BOOL),
+            "UnregisterHotKey": ([wintypes.HWND, ctypes.c_int], wintypes.BOOL),
+            "GetForegroundWindow": ([], wintypes.HWND),
+            "SetForegroundWindow": ([wintypes.HWND], wintypes.BOOL),
+            "IsWindow": ([wintypes.HWND], wintypes.BOOL),
+            "AllowSetForegroundWindow": ([wintypes.DWORD], wintypes.BOOL),
+            "GetAsyncKeyState": ([ctypes.c_int], ctypes.c_short),
+            "MapVirtualKeyW": ([wintypes.UINT, wintypes.UINT], wintypes.UINT),
+            "VkKeyScanW": ([wintypes.WCHAR], ctypes.c_short),
+        })
     return _user32_dll
 
 

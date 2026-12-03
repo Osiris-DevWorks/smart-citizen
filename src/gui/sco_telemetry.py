@@ -47,6 +47,7 @@ from src.gui.sco_overlay import (
 from src.gui.theme import dimmed_color
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
+from src.utils.win_user32 import private_user32
 
 logger = logging.getLogger(__name__)
 
@@ -1029,10 +1030,10 @@ def _user32():
     calls are."""
     global _panel_user32
     if _panel_user32 is None:
-        dll = ctypes.WinDLL("user32", use_last_error=True)
-        dll.SetWindowPos.argtypes = [wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
-                                     ctypes.c_int, ctypes.c_int, wintypes.UINT]
-        _panel_user32 = dll
+        _panel_user32 = private_user32({
+            "SetWindowPos": ([wintypes.HWND, wintypes.HWND, ctypes.c_int, ctypes.c_int,
+                              ctypes.c_int, ctypes.c_int, wintypes.UINT], wintypes.BOOL),
+        })
     return _panel_user32
 
 

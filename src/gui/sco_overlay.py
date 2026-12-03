@@ -71,12 +71,13 @@ from PyQt6.QtWidgets import (
     QVBoxLayout, QWidget,
 )
 
-from src.gui.game_screen import game_screen
+from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, game_screen
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_order import OrderSection
 from src.gui.sco_commodity import CommoditySection
 from src.utils.blueprint_meta import mission_display_name
 from src.utils.i18n import tr
+from src.utils.win_user32 import private_user32
 from src.utils.mining_catalog import (
     SYSTEM_ORDER, CraftingIndex, MineralInfo, locations_by_system, minerals_at, ore_key,
     ore_signature, star_system,
@@ -640,10 +641,6 @@ def device_end(start: int, length: int, origin: int, factor: float) -> int:
 
 
 MONITOR_DEFAULTTONULL = 0
-# Star Citizen's main window (CryEngine): its class, or its title when the
-# class is another.
-GAME_WINDOW_CLASS = "CryENGINE"
-GAME_WINDOW_TITLE = "Star Citizen"
 CURSOR_SHOWING = 0x1
 GWL_EXSTYLE = -20
 WS_EX_TRANSPARENT = 0x20
@@ -681,26 +678,18 @@ def _user32():
     global _overlay_user32
     if _overlay_user32 is None and sys.platform == "win32":
         from ctypes import wintypes
-        dll = ctypes.WinDLL("user32", use_last_error=True)
-        dll.MonitorFromPoint.argtypes = [_Point, wintypes.DWORD]
-        dll.MonitorFromPoint.restype = wintypes.HMONITOR
-        dll.MonitorFromRect.argtypes = [ctypes.POINTER(_Rect), wintypes.DWORD]
-        dll.MonitorFromRect.restype = wintypes.HMONITOR
-        dll.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.POINTER(_MonitorInfo)]
-        dll.GetMonitorInfoW.restype = wintypes.BOOL
-        dll.GetForegroundWindow.argtypes = []
-        dll.GetForegroundWindow.restype = wintypes.HWND
-        dll.GetClassNameW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
-        dll.GetClassNameW.restype = ctypes.c_int
-        dll.GetWindowTextW.argtypes = [wintypes.HWND, wintypes.LPWSTR, ctypes.c_int]
-        dll.GetWindowTextW.restype = ctypes.c_int
-        dll.GetCursorInfo.argtypes = [ctypes.POINTER(_CursorInfo)]
-        dll.GetCursorInfo.restype = wintypes.BOOL
-        dll.GetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int]
-        dll.GetWindowLongPtrW.restype = ctypes.c_ssize_t
-        dll.SetWindowLongPtrW.argtypes = [wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t]
-        dll.SetWindowLongPtrW.restype = ctypes.c_ssize_t
-        _overlay_user32 = dll
+        _overlay_user32 = private_user32({
+            "MonitorFromPoint": ([_Point, wintypes.DWORD], wintypes.HMONITOR),
+            "MonitorFromRect": ([ctypes.POINTER(_Rect), wintypes.DWORD], wintypes.HMONITOR),
+            "GetMonitorInfoW": ([wintypes.HMONITOR, ctypes.POINTER(_MonitorInfo)], wintypes.BOOL),
+            "GetForegroundWindow": ([], wintypes.HWND),
+            "GetClassNameW": ([wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int),
+            "GetWindowTextW": ([wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int),
+            "GetCursorInfo": ([ctypes.POINTER(_CursorInfo)], wintypes.BOOL),
+            "GetWindowLongPtrW": ([wintypes.HWND, ctypes.c_int], ctypes.c_ssize_t),
+            "SetWindowLongPtrW": ([wintypes.HWND, ctypes.c_int, ctypes.c_ssize_t],
+                                  ctypes.c_ssize_t),
+        })
     return _overlay_user32
 
 

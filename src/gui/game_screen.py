@@ -21,6 +21,8 @@ from typing import Callable, Iterable, Optional
 
 from PyQt6.QtGui import QGuiApplication, QScreen
 
+from src.utils.win_user32 import private_user32
+
 logger = logging.getLogger(__name__)
 
 # Star Citizen's main window (CryEngine): its class first, its title as the
@@ -50,14 +52,11 @@ def _user32():
     global _user32_dll
     if _user32_dll is None and sys.platform == "win32":
         from ctypes import wintypes
-        dll = ctypes.WinDLL("user32", use_last_error=True)
-        dll.FindWindowW.argtypes = [wintypes.LPCWSTR, wintypes.LPCWSTR]
-        dll.FindWindowW.restype = wintypes.HWND
-        dll.MonitorFromWindow.argtypes = [wintypes.HWND, wintypes.DWORD]
-        dll.MonitorFromWindow.restype = wintypes.HMONITOR
-        dll.GetMonitorInfoW.argtypes = [wintypes.HMONITOR, ctypes.POINTER(_MonitorInfoEx)]
-        dll.GetMonitorInfoW.restype = wintypes.BOOL
-        _user32_dll = dll
+        _user32_dll = private_user32({
+            "FindWindowW": ([wintypes.LPCWSTR, wintypes.LPCWSTR], wintypes.HWND),
+            "MonitorFromWindow": ([wintypes.HWND, wintypes.DWORD], wintypes.HMONITOR),
+            "GetMonitorInfoW": ([wintypes.HMONITOR, ctypes.POINTER(_MonitorInfoEx)], wintypes.BOOL),
+        })
     return _user32_dll
 
 
