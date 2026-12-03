@@ -4560,6 +4560,14 @@
       "ht": "Type a commodity to see where to buy and sell it and the best trade routes. Prices come from UEX over the internet and are reported by players.",
       "at": ""
     },
+    "item_tags": {
+      "ht": "Show Tag Builder tags",
+      "at": ""
+    },
+    "item_tags_hint": {
+      "ht": "Show item names in Blueprints, Crafting and Order as the game shows them, with their Tag Builder tags. Searches find tag text too.",
+      "at": ""
+    },
     "layouts_group": {
       "ht": "Detached tab layouts",
       "at": ""

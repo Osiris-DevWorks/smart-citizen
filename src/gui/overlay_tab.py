@@ -248,6 +248,7 @@ class OverlayTab(QWidget):
         self._add_switch(drawer, AppSettings.SCO_DRAWER)
         under = self._indented(drawer)
         under.addLayout(self._switch_row(DRAWER_SECTION_PREFIX))
+        self._add_switch(under, AppSettings.SCO_ITEM_TAGS)
         self._position_label, self._position_combo, row = self._picker_row(
             AppSettings.SCO_DRAWER_POSITIONS, AppSettings.get_sco_drawer_position(),
             AppSettings.set_sco_drawer_position)
@@ -688,7 +689,9 @@ class OverlayTab(QWidget):
         sound_on = decoder_on and self._checks[SOUND_ALERT].isChecked()
         for widget in (self._sound_label, self._sound_combo, self._sound_preview):
             widget.setEnabled(sound_on)
-        for widget in (self._position_label, self._position_combo, self._hotkey_label,
+        for widget in (self._checks[AppSettings.SCO_ITEM_TAGS],
+                       self._hints[AppSettings.SCO_ITEM_TAGS],
+                       self._position_label, self._position_combo, self._hotkey_label,
                        self._hotkey_edit, self._hotkey_hint):
             widget.setEnabled(drawer_on)
         self._hotkey_clear.setEnabled(drawer_on and bool(self._hotkey_edit.sequence()))

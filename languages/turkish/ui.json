@@ -4796,6 +4796,14 @@
       "ht": "",
       "at": "Nereden alınıp satılacağını ve en iyi ticaret rotalarını görmek için bir emtia yazın. Fiyatlar internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
     },
+    "item_tags": {
+      "ht": "",
+      "at": "Tag Builder etiketlerini göster"
+    },
+    "item_tags_hint": {
+      "ht": "",
+      "at": "Planlar, Üretim ve Sipariş bölümlerinde eşya adlarını oyunun gösterdiği gibi, Tag Builder etiketleriyle gösterir. Aramalar etiket metnini de bulur."
+    },
     "layouts_group": {
       "ht": "",
       "at": "Ayrılmış sekme düzenleri"

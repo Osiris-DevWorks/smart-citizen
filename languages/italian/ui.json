@@ -4796,6 +4796,14 @@
       "ht": "",
       "at": "Digita una merce per vedere dove comprarla e venderla e le migliori rotte commerciali. I prezzi arrivano da UEX via Internet e sono segnalati dai giocatori."
     },
+    "item_tags": {
+      "ht": "",
+      "at": "Mostra i tag del Tag Builder"
+    },
+    "item_tags_hint": {
+      "ht": "",
+      "at": "Mostra i nomi degli oggetti in Blueprint, Fabbricazione e Ordine come li mostra il gioco, con i loro tag del Tag Builder. Le ricerche trovano anche il testo dei tag."
+    },
     "layouts_group": {
       "ht": "",
       "at": "Layout delle schede staccate"

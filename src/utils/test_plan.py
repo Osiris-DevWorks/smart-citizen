@@ -178,6 +178,17 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "#632: Tag Builder tags in the overlay drawer",
+        "items": [
+            "Generate enhancements with Components ticked, then start the overlay. In the drawer's Blueprints tab, components show their tag, such as [MIL-S2-A] Bracer. Items with no tag look as before.",
+            "Type s2 in the Blueprints search: every size 2 component is listed by its tag. Tick one: it moves to Owned in the Blueprint Tracker under its bare name.",
+            "Crafting tab: search a mineral such as Quantainium. The items under Used in show their tags. Search mil: military items are found.",
+            "Order tab: search an item and add it. The result and the card show the tag. Click Copy and save the order: both use the bare name, and an older saved order still loads.",
+            "Overlay tab, Drawer box: untick Show Tag Builder tags. Blueprints, Crafting and Order show bare names at once and searching s2 finds nothing by tag. Turn off the drawer: the switch greys out.",
+            "Select German: the switch and its hint are in German.",
+        ],
+    },
+    {
         "title": "Overlay: scans and screens (#573, #592)",
         "items": [
             "Game on your second monitor: start the overlay. The drawer docks on the game's screen and a rock scan still reads.",

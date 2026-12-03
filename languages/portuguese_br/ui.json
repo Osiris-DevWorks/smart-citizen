@@ -4796,6 +4796,14 @@
       "ht": "",
       "at": "Digite uma mercadoria para ver onde comprar e vender e as melhores rotas comerciais. Os preços vêm do UEX pela internet e são informados por jogadores."
     },
+    "item_tags": {
+      "ht": "",
+      "at": "Mostrar tags do Tag Builder"
+    },
+    "item_tags_hint": {
+      "ht": "",
+      "at": "Mostra os nomes dos itens em Blueprints, Fabricação e Pedido como o jogo os mostra, com suas tags do Tag Builder. As buscas também encontram o texto das tags."
+    },
     "layouts_group": {
       "ht": "",
       "at": "Layouts das abas destacadas"

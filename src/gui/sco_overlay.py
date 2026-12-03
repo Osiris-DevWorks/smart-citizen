@@ -1311,6 +1311,11 @@ class BlueprintDrawer(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_AlwaysShowToolTips)
         self._meta: dict = {}
         self._owned: set = set()
+        # Each item's live name, its Tag Builder tag included, by its bare
+        # name in any case (``set_tagged_names``), and whether Blueprints,
+        # Crafting and Order show it (the Overlay tab's Show Tag Builder tags).
+        self._tagged: dict[str, str] = {}
+        self._show_tags = AppSettings.SCO_OPTION_SETTING[AppSettings.SCO_ITEM_TAGS][1]
         self._expanded = False
         # The window in front the last time the pointer moved over the
         # drawer, 0 once it has left: the one a click takes focus from (see
@@ -1386,6 +1391,7 @@ class BlueprintDrawer(QWidget):
         # Order (3.1.0): a crafting order and everything it needs.
         self._order = OrderSection()
         self._order.watch_requested.connect(self._watch_ores)
+        self._order.set_display_name(self.shown_name)
 
         # Item Finder (3.1.0): the shops that sell an item, from UEX.
         self._shops: Optional[ShopData] = None
@@ -1891,6 +1897,41 @@ class BlueprintDrawer(QWidget):
     def commodity(self) -> "CommoditySection":
         return self._commodity
 
+    def set_tagged_names(self, tagged: dict) -> None:
+        """Each item's live name with its Tag Builder tag, ``{bare name:
+        tagged name}`` (``blueprint_meta.build_blueprint_metadata``'s
+        *tagged_names*). Shown in Blueprints, Crafting and Order while
+        ``set_show_tags`` is on."""
+        new = {name.casefold(): value for name, value in tagged.items()}
+        if new == self._tagged:
+            return
+        self._tagged = new
+        self._redraw_names()
+
+    def set_show_tags(self, on: bool) -> None:
+        """Show item names with their Tag Builder tags (the Overlay tab's switch)."""
+        if on == self._show_tags:
+            return
+        self._show_tags = on
+        self._redraw_names()
+
+    def shown_name(self, name: str) -> str:
+        """*name* as Blueprints, Crafting and Order show it: with its Tag
+        Builder tag while tags are shown and the item has one, else as it is.
+        Owned names, saved orders and Copy keep the bare name."""
+        if not self._show_tags:
+            return name
+        return self._tagged.get(name.casefold()) or name
+
+    def _matches(self, needle: str, name: str) -> bool:
+        """A search finds the bare name, and its tag while tags are shown."""
+        return needle in name.lower() or needle in self.shown_name(name).lower()
+
+    def _redraw_names(self) -> None:
+        self._render()
+        self._render_crafting()
+        self._order.set_display_name(self.shown_name)
+
     def set_items(self, meta: dict, owned: set) -> None:
         """Replace the list contents: ``{name: BlueprintItem}`` + owned names."""
         self._meta = dict(meta)
@@ -2142,9 +2183,11 @@ class BlueprintDrawer(QWidget):
             is_owned = name in self._owned
             if owned_only and not is_owned:
                 continue
-            if needle and needle not in name.lower():
+            if needle and not self._matches(needle, name):
                 continue
-            item = QListWidgetItem(name)
+            # The text is what shows; the bare name, the owned set's, rides along.
+            item = QListWidgetItem(self.shown_name(name))
+            item.setData(Qt.ItemDataRole.UserRole, name)
             item.setFlags(item.flags() | Qt.ItemFlag.ItemIsUserCheckable)
             item.setCheckState(Qt.CheckState.Checked if is_owned else Qt.CheckState.Unchecked)
             item.setToolTip(self._tooltip(item_meta))
@@ -2241,7 +2284,7 @@ class BlueprintDrawer(QWidget):
             if info is not None:
                 node.setToolTip(0, mineral_tooltip(info, self._crafting))
             for category, item in self._crafting.items_using(key):
-                child = QTreeWidgetItem([f"{item} ({category})"])
+                child = QTreeWidgetItem([f"{self.shown_name(item)} ({category})"])
                 child.setToolTip(0, self._item_tooltip(item, category))
                 node.addChild(child)
             tree.addTopLevelItem(node)
@@ -2250,9 +2293,9 @@ class BlueprintDrawer(QWidget):
         # first display name, which leads back to its key.
         key_by_name = {names[0]: key for key, names in self._crafting.material_names().items()}
         for item, category in sorted(self._crafting.items().items(), key=lambda kv: kv[0].lower()):
-            if needle not in item.lower():
+            if not self._matches(needle, item):
                 continue
-            node = QTreeWidgetItem([tr("sco.crafting_needs", item=item)])
+            node = QTreeWidgetItem([tr("sco.crafting_needs", item=self.shown_name(item))])
             node.setToolTip(0, self._item_tooltip(item, category))
             for material in self._crafting.materials_for(item):
                 child = QTreeWidgetItem([material])
@@ -2312,14 +2355,14 @@ class BlueprintDrawer(QWidget):
         return "\n".join((loc.shop, where, tr("sco.finder_price", price=f"{loc.price:,.0f}")))
 
     def _item_tooltip(self, item: str, category: str) -> str:
-        lines = [item, category]
+        lines = [self.shown_name(item), category]
         materials = self._crafting.materials_for(item)
         if materials:
             lines.append(tr("sco.tooltip_needs", materials=", ".join(materials)))
         return "\n".join(lines)
 
     def _on_item_changed(self, item: QListWidgetItem) -> None:
-        name = item.text()
+        name = item.data(Qt.ItemDataRole.UserRole) or item.text()
         checked = item.checkState() == Qt.CheckState.Checked
         if checked:
             self._owned.add(name)
@@ -2498,6 +2541,7 @@ class ScoOverlay(QObject):
         self._show_drawer = on(AppSettings.SCO_DRAWER)
         self.drawer.set_sections(
             [name for name in SECTION_ICONS if on(AppSettings.SCO_DRAWER_SECTION_PREFIX + name)])
+        self.drawer.set_show_tags(on(AppSettings.SCO_ITEM_TAGS))
         if self._running:
             self._sync_windows()
 

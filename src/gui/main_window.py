@@ -1119,6 +1119,9 @@ class MainWindow(QMainWindow):
         # MISSION_BLUEPRINT_DESCS_FILE), read again only once the file
         # changes (_mission_bp_descs_key: its path and stat).
         self._bp_names_by_desc: dict = {}
+        # Each loaded item's live name, its Tag Builder tag included, by its
+        # bare name, for the SCO drawer's Show Tag Builder tags (3.1.0).
+        self._item_tagged_names: dict = {}
         self._mission_bp_descs: dict = {}
         self._mission_bp_descs_key = None
         # Title key -> the [BP] / [BP?] tag (or "") its [BP Complete] took the
@@ -8473,10 +8476,12 @@ class MainWindow(QMainWindow):
         enclosings = enclosings_from_tag_configs(AppSettings.get_all_tag_configs())
         bp_header = self._bp_header()
         self._bp_names_by_desc = {}
+        self._item_tagged_names = {}
         self._blueprint_meta = build_blueprint_metadata(
             self.entries, enclosings=enclosings,
             default_values=self.default_values, bp_header=bp_header,
             names_by_desc=self._bp_names_by_desc,
+            tagged_names=self._item_tagged_names,
         )
         self._read_mission_bp_descs()
         self._bp_item_names = set(self._blueprint_meta)
@@ -8893,6 +8898,7 @@ class MainWindow(QMainWindow):
             self.blueprint_tracker_tab.set_blueprint_items(self._blueprint_meta)
         sco = getattr(self, "_sco_overlay", None)  # may run before __init__ sets it
         if sco is not None:
+            sco.drawer.set_tagged_names(self._item_tagged_names)
             sco.drawer.set_items(self._blueprint_meta, owned)
             self._refresh_sco_catalog()
         # Called after every reload (category/tag/enhancements apply, channel
@@ -9287,6 +9293,7 @@ class MainWindow(QMainWindow):
             # (#631), shown once the overlay starts.
             drawer.set_detached_state(self._saved_sco_detached_tabs())
             drawer.layouts_changed.connect(self.overlay_tab.refresh_layouts)
+        self._sco_overlay.drawer.set_tagged_names(self._item_tagged_names)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()

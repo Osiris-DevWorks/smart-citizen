@@ -933,6 +933,7 @@ def build_blueprint_metadata(
     default_values: "dict[str, str] | None" = None,
     bp_header: "str | None" = None,
     names_by_desc: "dict | None" = None,
+    tagged_names: "dict | None" = None,
 ) -> dict:
     """Scan loaded strings once and return ``{name: BlueprintItem}``.
 
@@ -976,6 +977,12 @@ def build_blueprint_metadata(
     the Owned set use (Pass 2 below). The [BP Complete] title tag reads it
     (``owned_items.complete_mission_titles``), so it calls a mission
     complete by exactly the names the user marks owned.
+
+    ``tagged_names``, when given, is filled with ``{name: live value}`` for
+    every loaded item name whose value carries more than the bare name (its
+    Tag Builder tag): the same ``tagged_name`` a ``BlueprintItem`` gets, for
+    every item, so the SCO drawer can show any item it lists as the game
+    shows it, blueprint or not.
     """
     enclosings = tuple(enclosings) if enclosings is not None else _DEFAULT_ENCLOSINGS
     default_values = default_values or {}
@@ -1082,6 +1089,9 @@ def build_blueprint_metadata(
                 bucket.add(title)
         if names_by_desc is not None:
             names_by_desc[desc_key] = frozenset(desc_names)
+
+    if tagged_names is not None:
+        tagged_names.update((nm, val) for nm, val in name_to_value.items() if val and val != nm)
 
     result: dict = {}
     for nm, missions in missions_by_name.items():

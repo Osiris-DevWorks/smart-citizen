@@ -4796,6 +4796,14 @@
       "ht": "",
       "at": "Rohstoff eingeben, um zu sehen, wo man ihn kauft und verkauft, und die besten Handelsrouten. Preise kommen über das Internet von UEX und werden von Spielern gemeldet."
     },
+    "item_tags": {
+      "ht": "",
+      "at": "Tag-Builder-Tags anzeigen"
+    },
+    "item_tags_hint": {
+      "ht": "",
+      "at": "Zeigt Gegenstandsnamen in Baupläne, Herstellung und Auftrag so, wie das Spiel sie zeigt, mit ihren Tag-Builder-Tags. Die Suche findet auch den Text der Tags."
+    },
     "layouts_group": {
       "ht": "",
       "at": "Layouts abgetrennter Tabs"

@@ -336,7 +336,7 @@ class OrderLineCard(QFrame):
     def refresh(self) -> None:
         """Set every text from the line as it is now."""
         section = self._section
-        self._name.setText(self.bp["n"])
+        self._name.setText(section.display_name(self.bp["n"]))
         self._owned.setText("" if section.is_owned(self.bp["n"]) else tr("sco.order_not_owned"))
         self._owned.setVisible(bool(self._owned.text()))
         self._count.setText(f"×{self.line.count}")
@@ -395,6 +395,10 @@ class OrderSection(QWidget):
         self._owned: set[str] = set()
         self._mineral_by_material: dict[str, MineralInfo] = {}
         self._tooltip_for: Callable[[MineralInfo], str] = lambda info: info.name
+        # How an item's name shows (the drawer's: with its Tag Builder tag
+        # while the Overlay tab's switch is on). Saved orders and Copy keep
+        # the bare name.
+        self.display_name: Callable[[str], str] = lambda name: name
         self._expanded: set[str] = set()
         self._cards: list[OrderLineCard] = []
         self.volume = AppSettings.get_sco_order_volume()
@@ -551,6 +555,14 @@ class OrderSection(QWidget):
         self._rebuild_cards()
         self._render_results()
         self._refresh_saved_buttons()
+
+    def set_display_name(self, display_name: Callable[[str], str]) -> None:
+        """How the results and cards show an item's name (the drawer's
+        ``shown_name``), applied at once; the search finds it too."""
+        self.display_name = display_name
+        for card in self._cards:
+            card.refresh()
+        self._render_results()
 
     def set_owned(self, owned) -> None:
         """The owned blueprint names, for the not-owned mark and the Owned
@@ -934,10 +946,11 @@ class OrderSection(QWidget):
         names = self._material_names()
         keep = (lambda bp: self.is_owned(bp["n"])) if self._owned_only.isChecked() else None
         found = co.search_blueprints(
-            self.index.blueprints, self.search.text(), names, SEARCH_LIMIT, keep
+            self.index.blueprints, self.search.text(), names, SEARCH_LIMIT, keep,
+            self.display_name,
         )
         for bp in found:
-            item = QListWidgetItem(bp["n"])
+            item = QListWidgetItem(self.display_name(bp["n"]))
             item.setData(Qt.ItemDataRole.UserRole, bp["k"])
             needs = ", ".join(dict.fromkeys(names.get(s["mat"], s["mat"]) for s in bp["s"]))
             tip = [bp.get("c", ""), tr("sco.tooltip_needs", materials=needs)]

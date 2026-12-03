@@ -4796,6 +4796,14 @@
       "ht": "",
       "at": "Escribe una mercancía para ver dónde comprarla y venderla, y las mejores rutas comerciales. Los precios vienen de UEX por Internet y los reportan los jugadores."
     },
+    "item_tags": {
+      "ht": "",
+      "at": "Mostrar etiquetas del Tag Builder"
+    },
+    "item_tags_hint": {
+      "ht": "",
+      "at": "Muestra los nombres de objetos en Blueprints, Fabricación y Pedido como los muestra el juego, con sus etiquetas del Tag Builder. Las búsquedas también encuentran el texto de las etiquetas."
+    },
     "layouts_group": {
       "ht": "",
       "at": "Diseños de pestañas separadas"

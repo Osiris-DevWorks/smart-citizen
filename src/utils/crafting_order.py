@@ -390,10 +390,13 @@ def search_blueprints(
     material_names: Optional[dict[str, str]] = None,
     limit: int = 40,
     keep: Optional[Callable[[dict], bool]] = None,
+    display: Optional[Callable[[str], str]] = None,
 ) -> list[dict]:
     """Blueprints whose name, category or materials hold every word of the
     query, names starting with the first word first. *keep*, when given,
-    must also say yes (the Order tab's Owned only filter)."""
+    must also say yes (the Order tab's Owned only filter). *display*, when
+    given, is how a name shows (with its Tag Builder tag), and a word found
+    only there counts too; the order still goes by the bare name."""
     words = query.strip().lower().split()
     if not words:
         return []
@@ -403,8 +406,9 @@ def search_blueprints(
         if keep is not None and not keep(bp):
             continue
         name = bp["n"].lower()
+        shown = display(bp["n"]).lower() if display is not None else ""
         hay = " ".join(
-            [name, bp.get("c", "").lower()]
+            [name, shown, bp.get("c", "").lower()]
             + [names.get(s["mat"], s["mat"]).lower() for s in bp["s"]]
         )
         if not all(w in hay for w in words):

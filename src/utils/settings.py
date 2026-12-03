@@ -807,6 +807,9 @@ class AppSettings:
     SCO_DRAWER = "drawer"
     SCO_DRAWER_SECTION_PREFIX = "drawer_"
     SCO_LIVE_BLUEPRINT_WATCH = "live_blueprint_watch"
+    # Show item names in the drawer's Blueprints, Crafting and Order with
+    # their Tag Builder tags (3.1.0). Not "drawer_"-prefixed: it is no section.
+    SCO_ITEM_TAGS = "item_tags"
     # Option name -> (key, default). On by default, matching how the overlay
     # behaved before the tab existed, except the alerts #523 added: the glow
     # (the one alert there was) and the flash are on, the rest off.
@@ -824,6 +827,7 @@ class AppSettings:
         SCO_DRAWER_SECTION_PREFIX + "order":      ("sco/drawer_order", True),
         SCO_DRAWER_SECTION_PREFIX + "finder":     ("sco/drawer_finder", True),
         SCO_DRAWER_SECTION_PREFIX + "commodity":  ("sco/drawer_commodity", True),
+        SCO_ITEM_TAGS:            ("sco/item_tags", True),
         SCO_LIVE_BLUEPRINT_WATCH: ("sco/live_blueprint_watch", True),
     }
     # The game telemetry panel (a test: a placeholder until a game build

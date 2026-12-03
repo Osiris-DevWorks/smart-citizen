@@ -4796,6 +4796,14 @@
       "ht": "",
       "at": "Saisissez une marchandise pour voir où l'acheter et la vendre, et les meilleures routes commerciales. Les prix viennent d'UEX par Internet et sont signalés par les joueurs."
     },
+    "item_tags": {
+      "ht": "",
+      "at": "Afficher les balises du Tag Builder"
+    },
+    "item_tags_hint": {
+      "ht": "",
+      "at": "Affiche les noms d'objets dans Plans, Fabrication et Commande comme le jeu les affiche, avec leurs balises du Tag Builder. Les recherches trouvent aussi le texte des balises."
+    },
     "layouts_group": {
       "ht": "",
       "at": "Dispositions des onglets détachés"
