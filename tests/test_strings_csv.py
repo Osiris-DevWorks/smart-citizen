@@ -43,6 +43,21 @@ class TestExport:
         write_strings_csv(path, [_row("k", tricky, current=tricky)])
         assert read_strings_csv(path) == {"k": tricky}
 
+    @pytest.mark.parametrize("value", ["=1+1", "+44 123", "-5% heat", "@SUM(A1)", "=HYPERLINK(\"x\")"])
+    def test_a_value_a_spreadsheet_would_run_is_written_as_text_and_reads_back(self, tmp_path, value):
+        path = tmp_path / "out.csv"
+        write_strings_csv(path, [_row("k", value, current=value, default=value)])
+        cells = path.read_bytes().decode("utf-8-sig").splitlines()[1]
+        assert "'" + value.split('"')[0] in cells
+        assert ",=" not in cells and ",+" not in cells and ",-" not in cells and ",@" not in cells
+        assert read_strings_csv(path) == {"k": value}
+
+    def test_other_values_are_written_as_they_are(self, tmp_path):
+        path = tmp_path / "out.csv"
+        write_strings_csv(path, [_row("k", "'quoted' text", current="a-b")])
+        assert read_strings_csv(path) == {"k": "'quoted' text"}
+        assert "'quoted' text" in path.read_text(encoding="utf-8-sig")
+
     def test_default_filename_names_the_channel_and_date(self):
         from datetime import datetime
         assert (default_csv_filename("PTU", datetime(2026, 11, 26))

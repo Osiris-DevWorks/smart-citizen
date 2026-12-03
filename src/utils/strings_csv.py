@@ -47,6 +47,22 @@ _DELIMITERS = ",;\t"
 
 CSV_SUFFIX = ".csv"
 
+# A cell that starts with one of these runs as a formula when the file is
+# opened in Excel or another spreadsheet, so export writes it with a
+# ``'`` in front, and import takes that ``'`` off again.
+_FORMULA_STARTS = ("=", "+", "-", "@", "\t", "\r")
+_FORMULA_GUARD = "'"
+
+
+def _guard_cell(text: str) -> str:
+    return _FORMULA_GUARD + text if text.startswith(_FORMULA_STARTS) else text
+
+
+def _unguard_cell(text: str) -> str:
+    if text.startswith(_FORMULA_GUARD) and text[1:].startswith(_FORMULA_STARTS):
+        return text[1:]
+    return text
+
 
 class CsvColumnsMissing(ValueError):
     """The file has no Key column or no Custom Value column."""
@@ -72,7 +88,7 @@ def strings_csv_text(rows: Iterable[CsvRow]) -> str:
     writer = csv.writer(out, lineterminator="\r\n")
     writer.writerow(CSV_COLUMNS)
     for row in rows:
-        writer.writerow(row.cells())
+        writer.writerow([_guard_cell(cell) for cell in row.cells()])
     return out.getvalue()
 
 
@@ -133,7 +149,7 @@ def parse_strings_csv_text(text: str) -> Dict[str, str]:
         key = row[key_col].strip()
         if not key:
             continue
-        values[key] = row[custom_col] if len(row) > custom_col else ""
+        values[key] = _unguard_cell(row[custom_col]) if len(row) > custom_col else ""
     return values
 
 
