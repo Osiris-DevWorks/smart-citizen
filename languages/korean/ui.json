@@ -4208,7 +4208,7 @@
     },
     "commodity_search_placeholder": {
       "ht": "",
-      "at": "모든 상품 (클릭하여 선택)"
+      "at": "상품 필터..."
     },
     "commodity_no_telemetry": {
       "ht": "",
@@ -4416,11 +4416,11 @@
     },
     "commodity_start": {
       "ht": "",
-      "at": "모든 상품을 표시 중입니다. 위에서 하나를 선택하면 사고팔 곳이 표시됩니다."
+      "at": "모든 상품의 경로를 표시 중입니다. 위에 상품의 전체 이름을 입력하면 사고팔 곳도 표시됩니다."
     },
     "commodity_unknown": {
       "ht": "",
-      "at": "UEX에 이 상품의 가격이 없습니다."
+      "at": "일치하는 가격 있는 상품이 없습니다."
     },
     "section_layouts": {
       "ht": "",
@@ -4477,10 +4477,6 @@
     "layouts_hint": {
       "ht": "",
       "at": "레이아웃을 클릭하면 사용됩니다. 레이아웃은 이 PC에만 저장됩니다."
-    },
-    "commodity_all": {
-      "ht": "",
-      "at": "모든 상품"
     },
     "commodity_all_routes": {
       "ht": "",

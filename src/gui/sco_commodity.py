@@ -3,9 +3,9 @@ commodity, and the best trade routes, from UEX's player-reported prices.
 
 From the top:
 
-- the commodity: every traded commodity is listed with a click on the box
-  (or narrowed by typing), and with none picked the routes cover all of
-  them (#630, Amr: nothing has to be typed);
+- the commodity filter: a keyword box over every traded commodity (#630,
+  Amr). Empty, the routes cover them all; typed, those whose name holds it,
+  sorted the same way;
 - **I'm at**, **Ship** and **Wallet**: where the player is (any UEX trade
   terminal), their ship (its hold and largest cargo box) and their aUEC.
   The player sets them here. ``set_telemetry`` fills them from the game's
@@ -16,8 +16,8 @@ From the top:
   the sort (best price, or nearest to where the player is);
 - one tree: Best routes, Buy at and Sell at, each with the price and the
   distance in Gm. A row's tooltip has the rest (prices, stock, report age).
-  With no commodity picked it holds the best routes of every commodity,
-  each named, since Buy at and Sell at need one;
+  Routes are named by commodity while the filter leaves more than one, and
+  Buy at and Sell at show once it leaves exactly one;
 - where the prices come from, and **Refresh**.
 
 The maths is ``src/utils/uex_commodities.py``. Distances come one pair at a
@@ -33,7 +33,7 @@ import time
 from datetime import datetime
 from typing import Callable, Optional
 
-from PyQt6.QtCore import QEvent, Qt, pyqtSignal
+from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QIntValidator
 from PyQt6.QtWidgets import (
     QComboBox,
@@ -55,6 +55,8 @@ from src.utils.i18n import tr
 from src.utils.settings import AppSettings
 from src.utils.uex_shops import UEX_SITE
 
+# How long the commodity filter waits after a key before it filters.
+FILTER_DELAY_MS = 250
 # How tall a picker's list of matches may get.
 PICKER_LIST_HEIGHT = 120
 # The mark after a place in another star system than where you are.
@@ -106,21 +108,17 @@ def where(terminal: uc.Terminal) -> str:
 class DrawerPicker(QWidget):
     """A search box over a list of matches: type, then click a match (or
     press Enter for the first). ``picked`` carries the chosen text, "" when
-    the box is emptied. With *browse*, a click on the box lists everything
-    it offers, so nothing has to be typed (a second click hides the list)."""
+    the box is emptied."""
 
     picked = pyqtSignal(str)
 
-    def __init__(self, source: Callable[[str], list[str]], parent=None,
-                 browse: Optional[Callable[[], list[str]]] = None):
+    def __init__(self, source: Callable[[str], list[str]], parent=None):
         super().__init__(parent)
         from src.gui.sco_overlay import DrawerSearch  # the drawer's own search box
 
         self._source = source
-        self._browse = browse
         self.current = ""
         self.search = DrawerSearch(self)
-        self.search.installEventFilter(self)
         self.search.textChanged.connect(self._on_text)
         self.search.returnPressed.connect(self._pick_first)
         self.matches = QListWidget(self)
@@ -133,23 +131,6 @@ class DrawerPicker(QWidget):
         layout.setSpacing(2)
         layout.addWidget(self.search)
         layout.addWidget(self.matches)
-
-    def eventFilter(self, obj, event):  # noqa: N802 (Qt's name)
-        if (obj is self.search and self._browse is not None
-                and event.type() == QEvent.Type.MouseButtonPress
-                and event.button() == Qt.MouseButton.LeftButton
-                and not self.search.isReadOnly()):
-            self.toggle_browse()
-        return super().eventFilter(obj, event)
-
-    def toggle_browse(self) -> None:
-        """List everything the picker offers, or hide the list when it shows."""
-        if self.matches.isVisible() or self._browse is None:
-            self.matches.hide()
-            return
-        self.matches.clear()
-        self.matches.addItems(self._browse())
-        self.matches.setVisible(self.matches.count() > 0)
 
     def set_current(self, text: str) -> None:
         """Show *text* as chosen, without asking for a pick."""
@@ -213,13 +194,21 @@ class CommoditySection(QWidget):
             "sort": state.get("sort") if state.get("sort") in uc.SORT_MODES else uc.SORT_PRICE,
         }
 
-        self._commodity = DrawerPicker(self._search_commodities, browse=self._all_commodities)
-        self._commodity.picked.connect(self._on_commodity)
+        from src.gui.sco_overlay import DrawerSearch
+
+        # A keyword filter over every commodity, not a picker (#630, Amr):
+        # empty, the routes cover them all.
+        self._commodity = DrawerSearch()
+        self._commodity.textChanged.connect(lambda _t: self._filter_timer.start())
+        self._filter_timer = QTimer(self)
+        self._filter_timer.setSingleShot(True)
+        self._filter_timer.setInterval(FILTER_DELAY_MS)
+        self._filter_timer.timeout.connect(
+            lambda: self._set("commodity", self._commodity.text().strip()))
         self._here = DrawerPicker(self._search_terminals)
         self._here.picked.connect(lambda text: self._set("here", text))
         self._ship = DrawerPicker(self._search_ships)
         self._ship.picked.connect(lambda text: self._set("ship", text))
-        from src.gui.sco_overlay import DrawerSearch
 
         self._wallet = DrawerSearch()
         self._wallet.setValidator(QIntValidator(0, WALLET_MAX, self._wallet))
@@ -303,7 +292,9 @@ class CommoditySection(QWidget):
         layout.addWidget(self.tree, 1)
         layout.addLayout(footer)
 
-        self._commodity.set_current(self.state["commodity"])
+        self._commodity.blockSignals(True)
+        self._commodity.setText(self.state["commodity"])
+        self._commodity.blockSignals(False)
         self._here.set_current(self.state["here"])
         self._ship.set_current(self.state["ship"])
         self._wallet.blockSignals(True)
@@ -345,14 +336,6 @@ class CommoditySection(QWidget):
 
     # --- the searches -------------------------------------------------------
 
-    def _search_commodities(self, text: str) -> list[str]:
-        return self.data.search_commodities(text) if self.data else []
-
-    def _all_commodities(self) -> list[str]:
-        """The browse list: All commodities first, then every traded one."""
-        names = self.data.traded_commodities() if self.data else []
-        return [tr("sco.commodity_all")] + names if names else []
-
     def _search_terminals(self, text: str) -> list[str]:
         return self.data.search_terminals(text) if self.data else []
 
@@ -368,13 +351,6 @@ class CommoditySection(QWidget):
         self.state[key] = value
         AppSettings.set_sco_commodity(self.state)
         self.render()
-
-    def _on_commodity(self, text: str) -> None:
-        if text == tr("sco.commodity_all"):
-            # Back to every commodity: an empty box says so.
-            self._commodity.set_current("")
-            text = ""
-        self._set("commodity", text)
 
     def _on_wallet(self, text: str) -> None:
         try:
@@ -449,7 +425,7 @@ class CommoditySection(QWidget):
     # --- texts --------------------------------------------------------------
 
     def retranslate_ui(self) -> None:
-        self._commodity.search.setPlaceholderText(tr("sco.commodity_search_placeholder"))
+        self._commodity.setPlaceholderText(tr("sco.commodity_search_placeholder"))
         self._here.search.setPlaceholderText(tr("sco.commodity_here_placeholder"))
         self._ship.search.setPlaceholderText(tr("sco.commodity_ship_placeholder"))
         self._wallet.setPlaceholderText(tr("sco.commodity_wallet_placeholder"))
@@ -495,23 +471,26 @@ class CommoditySection(QWidget):
             self._note.setText("")
             self._note.hide()
             return
-        every = not self.state["commodity"]
-        cid = None if every else data.commodity_id(self.state["commodity"])
-        if cid is None and not every:
+        keyword = self.state["commodity"]
+        cids = data.matching_commodities(keyword)
+        if not cids:
             self._message(tr("sco.commodity_unknown"))
             self._show_note("")
             return
         here, ship, wallet, filters = self.here(), self.ship(), self.wallet(), self.filters()
         here_id = here.id if here else None
         hold = self.state["hold"]
-        # No commodity picked: the best routes of every commodity (#630).
-        trade = uc.routes(data, cid, filters, ship, hold, wallet, here_id, self.distances)
-        buy = [] if every else uc.buy_listings(data, cid, filters, ship, here_id, self.distances)
-        sell = [] if every else uc.sell_listings(data, cid, filters, ship, here_id,
-                                                 self.distances)
+        # The routes of every commodity the filter leaves, sorted as picked
+        # whatever is typed (#630, Amr). Buy at and Sell at need one commodity.
+        one = cids[0] if len(cids) == 1 else None
+        trade = uc.routes(data, cids, filters, ship, hold, wallet, here_id, self.distances)
+        buy = [] if one is None else uc.buy_listings(data, one, filters, ship, here_id,
+                                                     self.distances)
+        sell = [] if one is None else uc.sell_listings(data, one, filters, ship, here_id,
+                                                       self.distances)
         self._ask(uc.wanted_distances(here_id, buy, sell, trade)
-                  | uc.nearest_candidates(data, cid, filters, ship, hold, wallet, here_id))
-        notes = [tr("sco.commodity_start")] if every else []
+                  | uc.nearest_candidates(data, cids, filters, ship, hold, wallet, here_id))
+        notes = [tr("sco.commodity_start")] if one is None else []
         if hold == uc.HOLD_AFFORDABLE and ship is not None and wallet is None:
             notes.append(tr("sco.commodity_no_wallet"))
         if here is None:
@@ -519,11 +498,11 @@ class CommoditySection(QWidget):
         self._show_note(" ".join(notes))
 
         scu = trade[0].scu if trade else (ship.scu if ship else None)
-        key = "sco.commodity_all_routes" if every else "sco.commodity_routes"
+        key = "sco.commodity_routes" if keyword else "sco.commodity_all_routes"
         title = (tr(f"{key}_per_scu") if ship is None
                  else tr(key, scu=ship.scu if hold == uc.HOLD_FULL or scu is None else scu))
-        self._group(title, [self._route_item(r, here, named=every) for r in trade])
-        if every:
+        self._group(title, [self._route_item(r, here, named=one is None) for r in trade])
+        if one is None:
             return
         nearest = filters.sort == uc.SORT_NEAREST and here is not None
         self._group(tr("sco.commodity_buy_nearest" if nearest else "sco.commodity_buy"),

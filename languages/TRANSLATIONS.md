@@ -1226,7 +1226,7 @@ The text Smart Citizen adds to the game strings (stat labels such as `Max HP`, m
 
 The 57 Commodity tab texts (`sco.commodity_*`, `sco.section_commodity`, `overlay.drawer_commodity` and its hint), its Help bullet and its Legal paragraph were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty). All of it is open for review.
 
-Every commodity without typing (Amr, after the first build): `sco.commodity_search_placeholder` and `sco.commodity_start` were reworded, `sco.commodity_all`, `sco.commodity_all_routes`, `sco.commodity_all_routes_per_scu` and `sco.commodity_route_named` were added, and the Help bullet's first sentence was rewritten. All were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and are open for review.
+Every commodity without typing (Amr, after the first build): the commodity box became a keyword filter over every commodity. `sco.commodity_search_placeholder`, `sco.commodity_start` and `sco.commodity_unknown` were reworded, `sco.commodity_all_routes`, `sco.commodity_all_routes_per_scu` and `sco.commodity_route_named` were added, and the Help bullet's first sentences were rewritten. All were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and are open for review.
 
 ## SCO detached tabs and layouts (#631)
 

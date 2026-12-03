@@ -4208,7 +4208,7 @@
     },
     "commodity_search_placeholder": {
       "ht": "",
-      "at": "Todas as mercadorias (clique para escolher uma)"
+      "at": "Filtrar mercadorias..."
     },
     "commodity_no_telemetry": {
       "ht": "",
@@ -4416,11 +4416,11 @@
     },
     "commodity_start": {
       "ht": "",
-      "at": "Mostrando todas as mercadorias. Escolha uma acima para ver onde comprar e vender."
+      "at": "Mostrando rotas de todas as mercadorias. Digite o nome completo de uma mercadoria acima para ver também onde comprar e vender."
     },
     "commodity_unknown": {
       "ht": "",
-      "at": "O UEX não tem preços para essa mercadoria."
+      "at": "Nenhuma mercadoria com preços corresponde."
     },
     "section_layouts": {
       "ht": "",
@@ -4477,10 +4477,6 @@
     "layouts_hint": {
       "ht": "",
       "at": "Clique em um layout para usá-lo. Os layouts ficam só neste PC."
-    },
-    "commodity_all": {
-      "ht": "",
-      "at": "Todas as mercadorias"
     },
     "commodity_all_routes": {
       "ht": "",

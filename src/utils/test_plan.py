@@ -153,9 +153,9 @@ TEST_SECTIONS: list[dict] = [
         "title": "Overlay: Commodity tab (#630)",
         "items": [
             "Start the overlay and open the two-arrows tab: a line says game telemetry is not available, and the bottom line says where the prices are from and when they were updated.",
-            "With no commodity picked, the tab shows Best routes, all commodities, each row starting with its commodity's name. Nothing has to be typed.",
-            "Click the commodity box: every traded commodity is listed, All commodities first. Pick Laranite: Best routes, Buy at and Sell at list places with an aUEC price.",
-            "Click the box again and pick All commodities: the box empties and the routes cover every commodity again. Typing in the box still narrows the list.",
+            "With the commodity box empty, the tab shows Best routes, all commodities, each row starting with its commodity's name. Nothing has to be typed.",
+            "Type part of a name (e.g. ium) in the box: only routes of commodities holding it stay, still named, with Best price or Nearest sorting across all of them.",
+            "Type Laranite: Best routes, Buy at and Sell at list places with an aUEC price. Type gold or empty the box: no match is said, or every commodity is back.",
             "Set I'm at to a station, then pick Nearest: the Gm column fills in within a few seconds and the lists sort by distance. A place in another system has a jump mark.",
             "Pick a ship and type a wallet: Affordable Hold sizes the routes to what you can buy, Full Hold to the whole hold, and the route title shows the SCU.",
             "Try each filter (system, Stations or Ground, Fills my hold): the lists change to match. Hover a row: its tooltip has the full place, prices, stock and report age.",

@@ -4208,7 +4208,7 @@
     },
     "commodity_search_placeholder": {
       "ht": "",
-      "at": "所有商品（点击选择）"
+      "at": "筛选商品..."
     },
     "commodity_no_telemetry": {
       "ht": "",
@@ -4416,11 +4416,11 @@
     },
     "commodity_start": {
       "ht": "",
-      "at": "正在显示所有商品。在上方选择一个，查看在哪里买卖。"
+      "at": "正在显示所有商品的路线。在上方输入商品的完整名称，还可查看在哪里买卖。"
     },
     "commodity_unknown": {
       "ht": "",
-      "at": "UEX 没有该商品的价格。"
+      "at": "没有符合的有价格商品。"
     },
     "section_layouts": {
       "ht": "",
@@ -4477,10 +4477,6 @@
     "layouts_hint": {
       "ht": "",
       "at": "点击布局即可使用。布局只保存在这台电脑上。"
-    },
-    "commodity_all": {
-      "ht": "",
-      "at": "所有商品"
     },
     "commodity_all_routes": {
       "ht": "",

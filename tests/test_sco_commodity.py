@@ -8,14 +8,19 @@ import sys
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import Qt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.gui.sco_commodity import CommoditySection  # noqa: E402
 from src.utils import uex_commodities as uc  # noqa: E402
 from src.utils.i18n import tr  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
-from tests.test_uex_commodities import NOW, PRICES, TERMINALS, VEHICLES  # noqa: E402
+from tests.test_uex_commodities import (  # noqa: E402
+    NOW,
+    PRICES,
+    TERMINALS,
+    VEHICLES,
+    _two_commodities,
+)
 
 pytestmark = [pytest.mark.unit]
 
@@ -51,51 +56,53 @@ def test_the_not_available_line_shows_until_telemetry_gives_a_value(section):
 def test_no_commodity_shows_every_commoditys_best_routes(section):
     """#630 (Amr): nothing has to be typed. With no commodity picked the tab
     holds the best routes of all of them, each row named."""
+    section.set_data(_two_commodities())
     groups = _groups(section)
     assert [title for title, _ in groups] == [tr("sco.commodity_all_routes_per_scu")]
-    assert groups[0][1] and all(row.startswith("Laranite: ") for row in groups[0][1])
+    assert groups[0][1][0].startswith("Agricium: ")
+    assert any(row.startswith("Laranite: ") for row in groups[0][1])
     assert section._note.text().startswith(tr("sco.commodity_start"))
 
 
-def test_a_click_on_the_box_lists_every_commodity(section):
-    picker = section._commodity
-    picker.toggle_browse()
-    shown = [picker.matches.item(i).text() for i in range(picker.matches.count())]
-    assert shown == [tr("sco.commodity_all"), "Laranite"]
-    picker.matches.itemClicked.emit(picker.matches.item(1))
-    assert section.state["commodity"] == "Laranite"
-    assert not picker.matches.isVisible()
-    # All commodities empties the box and goes back to every commodity.
-    picker.toggle_browse()
-    picker.matches.itemClicked.emit(picker.matches.item(0))
-    assert section.state["commodity"] == "" and picker.search.text() == ""
+def _filter(section, text):
+    """Type *text* in the commodity box and let its short wait run out."""
+    section._commodity.setText(text)
+    assert section._filter_timer.isActive()
+    section._filter_timer.stop()
+    section._filter_timer.timeout.emit()
+
+
+def test_the_box_is_a_keyword_filter_not_a_picker(section):
+    """#630 (Amr): typing filters the routes of every commodity by name;
+    nothing is picked from a list."""
+    section.set_data(_two_commodities())
+    _filter(section, "i")  # both names hold it: routes of both, named
+    groups = _groups(section)
+    assert [title for title, _ in groups] == [tr("sco.commodity_routes_per_scu")]
+    assert {row.split(":")[0] for row in groups[0][1]} == {"Agricium", "Laranite"}
+    _filter(section, "aran")
+    groups = _groups(section)
+    assert groups[0][0] == tr("sco.commodity_routes_per_scu")
+    assert not groups[0][1][0].startswith("Laranite: ")
+    assert AppSettings.get_sco_commodity()["commodity"] == "aran"
+    _filter(section, "")
     assert _groups(section)[0][0] == tr("sco.commodity_all_routes_per_scu")
+    _filter(section, "gold")
+    assert _groups(section) == [(tr("sco.commodity_unknown"), [])]
 
 
-def test_a_real_click_on_the_box_opens_the_list(section):
-    from PyQt6.QtCore import QPoint
-    from PyQt6.QtTest import QTest
-
-    section.show()
-    search = section._commodity.search
-    QTest.mouseClick(search, Qt.MouseButton.LeftButton, pos=QPoint(5, 5))
-    assert section._commodity.matches.isVisible()
-    QTest.mouseClick(search, Qt.MouseButton.LeftButton, pos=QPoint(5, 5))
-    assert not section._commodity.matches.isVisible()
-
-
-def test_picking_a_commodity_lists_routes_buys_and_sells(section):
-    section._commodity.pick("Laranite")
+def test_a_filter_leaving_one_commodity_lists_routes_buys_and_sells(section):
+    _filter(section, "laranite")
     groups = _groups(section)
     assert [title for title, _ in groups] == [
         tr("sco.commodity_routes_per_scu"), tr("sco.commodity_buy"), tr("sco.commodity_sell")]
     assert groups[1][1][0].startswith("Ruin Station")
     assert groups[2][1][0] == "Area 18 TDD"
-    assert AppSettings.get_sco_commodity()["commodity"] == "Laranite"
+    assert AppSettings.get_sco_commodity()["commodity"] == "laranite"
 
 
 def test_telemetry_values_win_over_the_players_own(section):
-    section._commodity.pick("Laranite")
+    _filter(section, "Laranite")
     section._ship.pick("Drake Cutlass Black")
     section.set_telemetry(ship="MISC Hull C")
     assert section.ship().name == "MISC Hull C"
@@ -108,7 +115,7 @@ def test_distances_are_asked_once_for_the_rows_shown(section):
     # The all-commodities start already asked for its rows' pairs.
     asked = [set(section._asked)]
     section.distances_wanted.connect(asked.append)
-    section._commodity.pick("Laranite")
+    _filter(section, "Laranite")
     section._here.pick(section.data.terminals[1].label())
     wanted = set().union(*asked)
     assert {uc.pair(1, 2), uc.pair(1, 3), uc.pair(1, 4)} <= wanted
@@ -131,6 +138,7 @@ def test_state_is_restored(qapp, tmp_profile):
     AppSettings.set_sco_commodity({"commodity": "Laranite", "hold": uc.HOLD_FULL,
                                    "sort": uc.SORT_NEAREST, "wallet": 900})
     widget = CommoditySection()
+    assert widget._commodity.text() == "Laranite"
     assert widget._hold_buttons[uc.HOLD_FULL].isChecked()
     assert widget._sort_buttons[uc.SORT_NEAREST].isChecked()
     assert widget._wallet.text() == "900"

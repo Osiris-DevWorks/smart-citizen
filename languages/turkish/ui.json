@@ -4208,7 +4208,7 @@
     },
     "commodity_search_placeholder": {
       "ht": "",
-      "at": "Tüm emtialar (birini seçmek için tıklayın)"
+      "at": "Emtiaları filtrele..."
     },
     "commodity_no_telemetry": {
       "ht": "",
@@ -4416,11 +4416,11 @@
     },
     "commodity_start": {
       "ht": "",
-      "at": "Tüm emtialar gösteriliyor. Nereden alınıp satılacağını görmek için yukarıdan birini seçin."
+      "at": "Tüm emtiaların rotaları gösteriliyor. Nereden alınıp satılacağını da görmek için yukarıya bir emtianın tam adını yazın."
     },
     "commodity_unknown": {
       "ht": "",
-      "at": "UEX'te bu emtia için fiyat yok."
+      "at": "Eşleşen fiyatlı emtia yok."
     },
     "section_layouts": {
       "ht": "",
@@ -4477,10 +4477,6 @@
     "layouts_hint": {
       "ht": "",
       "at": "Kullanmak için bir düzene tıklayın. Düzenler yalnızca bu bilgisayarda tutulur."
-    },
-    "commodity_all": {
-      "ht": "",
-      "at": "Tüm emtialar"
     },
     "commodity_all_routes": {
       "ht": "",

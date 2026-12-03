@@ -3971,7 +3971,7 @@
       "at": ""
     },
     "commodity_search_placeholder": {
-      "ht": "All commodities (click to pick one)",
+      "ht": "Filter commodities...",
       "at": ""
     },
     "commodity_no_telemetry": {
@@ -4179,11 +4179,11 @@
       "at": ""
     },
     "commodity_start": {
-      "ht": "Showing every commodity. Pick one above to see where to buy and sell it.",
+      "ht": "Showing routes for every commodity. Type a commodity's full name above to also see where to buy and sell it.",
       "at": ""
     },
     "commodity_unknown": {
-      "ht": "UEX has no prices for that commodity.",
+      "ht": "No commodity with prices matches that.",
       "at": ""
     },
     "section_layouts": {
@@ -4240,10 +4240,6 @@
     },
     "layouts_hint": {
       "ht": "Click a layout to use it. Layouts are kept on this PC only.",
-      "at": ""
-    },
-    "commodity_all": {
-      "ht": "All commodities",
       "at": ""
     },
     "commodity_all_routes": {

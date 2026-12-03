@@ -86,8 +86,7 @@ def test_build_keeps_live_terminals_priced_commodities_and_cargo_ships():
 
 def test_searches_match_any_case():
     data = _data()
-    assert data.search_commodities("lara") == ["Laranite"]
-    assert data.commodity_id("laranite") == 7
+    assert data.matching_commodities("LARA") == [7]
     assert data.search_ships("cutlass") == ["Drake Cutlass Black"]
     found = data.search_terminals("baij")
     assert found and data.terminal_by_label(found[0]).id == 2
@@ -173,7 +172,7 @@ def test_stock_filter_drops_places_that_cannot_fill_the_hold():
 def test_routes_are_sized_and_sorted_by_profit():
     data = _data()
     ship = data.ship("Drake Cutlass Black")
-    best = uc.routes(data, 7, uc.Filters(), ship, uc.HOLD_FULL, None, None, {})
+    best = uc.routes(data, [7], uc.Filters(), ship, uc.HOLD_FULL, None, None, {})
     assert best
     top = best[0]
     assert top.sell.sell > top.buy.buy
@@ -184,7 +183,7 @@ def test_routes_are_sized_and_sorted_by_profit():
 def test_affordable_hold_limits_a_route_to_the_wallet():
     data = _data()
     ship = data.ship("Drake Cutlass Black")
-    poor = uc.routes(data, 7, uc.Filters(), ship, uc.HOLD_AFFORDABLE, 5000, None, {})
+    poor = uc.routes(data, [7], uc.Filters(), ship, uc.HOLD_AFFORDABLE, 5000, None, {})
     assert poor and all(r.scu <= 2 for r in poor)
 
 
@@ -239,10 +238,13 @@ def _two_commodities():
     return uc.build_commodity_data(prices, TERMINALS, VEHICLES, NOW)
 
 
-def test_every_traded_commodity_is_listed_without_typing():
+def test_the_keyword_filter_matches_part_of_any_commodity_name():
     data = _two_commodities()
-    # "Nothing" has no price either way, so it is not traded.
-    assert data.traded_commodities() == ["Agricium", "Laranite"]
+    # Empty: every traded commodity. "Nothing" has no price, so it is not traded.
+    assert sorted(data.matching_commodities("")) == [7, 9]
+    assert data.matching_commodities("  ICIUM ") == [9]
+    assert sorted(data.matching_commodities("i")) == [7, 9]
+    assert data.matching_commodities("gold") == []
 
 
 def test_routes_without_a_commodity_cover_every_commodity():
@@ -252,7 +254,7 @@ def test_routes_without_a_commodity_cover_every_commodity():
     # Most profit first across commodities: Agricium makes 1000 a SCU.
     assert every[0].commodity == "Agricium" and every[0].margin == 1000
     assert [r.profit for r in every] == sorted((r.profit for r in every), reverse=True)
-    one = uc.routes(data, 7, uc.Filters(), None)
+    one = uc.routes(data, [7], uc.Filters(), None)
     assert all(r.commodity == "Laranite" for r in one)
     assert [(r.origin.id, r.destination.id) for r in one] == [
         (r.origin.id, r.destination.id) for r in every if r.commodity == "Laranite"]
@@ -264,3 +266,24 @@ def test_nearest_without_a_commodity_asks_only_for_route_distances():
     pairs = uc.nearest_candidates(data, None, filters, None, uc.HOLD_FULL, None, 3)
     every = uc.routes(data, None, uc.Filters(), None, limit=uc.NEAREST_POOL)
     assert pairs == uc.wanted_distances(3, [], [], every)
+
+
+def test_nearest_sorts_the_routes_of_every_commodity_the_filter_leaves():
+    """#630 (Amr): Nearest sorts across commodities, not within one."""
+    data = _two_commodities()
+    filters = uc.Filters(sort=uc.SORT_NEAREST)
+    # From terminal 1, Laranite's start 3 is nearest, then Agricium's 2,
+    # then Laranite's 4: the order mixes the two commodities.
+    distances = {uc.pair(1, 3): 1.0, uc.pair(1, 2): 2.0, uc.pair(1, 4): 3.0}
+    nearest = uc.routes(data, None, filters, None, here=1, distances=distances)
+    assert [(r.commodity, r.origin.id) for r in nearest] == [
+        ("Laranite", 3), ("Laranite", 3), ("Agricium", 2), ("Laranite", 4), ("Laranite", 4)]
+    assert {r.commodity for r in nearest} == {"Agricium", "Laranite"}
+
+
+def test_nearest_for_one_commodity_also_asks_for_buy_and_sell_places():
+    data = _two_commodities()
+    filters = uc.Filters(sort=uc.SORT_NEAREST)
+    pairs = uc.nearest_candidates(data, [7], filters, None, uc.HOLD_FULL, None, 3)
+    buy = uc.buy_listings(data, 7, uc.Filters(), None, limit=uc.NEAREST_POOL)
+    assert {uc.pair(3, row.terminal.id) for row in buy if row.terminal.id != 3} <= pairs

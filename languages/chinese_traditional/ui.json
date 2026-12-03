@@ -4208,7 +4208,7 @@
     },
     "commodity_search_placeholder": {
       "ht": "",
-      "at": "所有商品（點擊選擇）"
+      "at": "篩選商品..."
     },
     "commodity_no_telemetry": {
       "ht": "",
@@ -4416,11 +4416,11 @@
     },
     "commodity_start": {
       "ht": "",
-      "at": "正在顯示所有商品。在上方選擇一個，查看在哪裡買賣。"
+      "at": "正在顯示所有商品的路線。在上方輸入商品的完整名稱，還可查看在哪裡買賣。"
     },
     "commodity_unknown": {
       "ht": "",
-      "at": "UEX 沒有此商品的價格。"
+      "at": "沒有符合的有價格商品。"
     },
     "section_layouts": {
       "ht": "",
@@ -4477,10 +4477,6 @@
     "layouts_hint": {
       "ht": "",
       "at": "點擊版面配置即可使用。版面配置只保存在這台電腦上。"
-    },
-    "commodity_all": {
-      "ht": "",
-      "at": "所有商品"
     },
     "commodity_all_routes": {
       "ht": "",

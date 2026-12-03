@@ -4208,7 +4208,7 @@
     },
     "commodity_search_placeholder": {
       "ht": "",
-      "at": "Alle Rohstoffe (klicken, um einen zu wählen)"
+      "at": "Rohstoffe filtern..."
     },
     "commodity_no_telemetry": {
       "ht": "",
@@ -4416,11 +4416,11 @@
     },
     "commodity_start": {
       "ht": "",
-      "at": "Alle Rohstoffe werden angezeigt. Wähle oben einen, um zu sehen, wo man ihn kauft und verkauft."
+      "at": "Routen für alle Rohstoffe werden angezeigt. Gib oben den vollen Namen eines Rohstoffs ein, um auch zu sehen, wo man ihn kauft und verkauft."
     },
     "commodity_unknown": {
       "ht": "",
-      "at": "UEX hat keine Preise für diesen Rohstoff."
+      "at": "Kein Rohstoff mit Preisen passt dazu."
     },
     "section_layouts": {
       "ht": "",
@@ -4477,10 +4477,6 @@
     "layouts_hint": {
       "ht": "",
       "at": "Klick auf ein Layout, um es zu nutzen. Layouts bleiben auf diesem PC."
-    },
-    "commodity_all": {
-      "ht": "",
-      "at": "Alle Rohstoffe"
     },
     "commodity_all_routes": {
       "ht": "",
