@@ -38,10 +38,11 @@ Everything. Your localization edits, backups, application settings, and DataForg
 - **User edits + backups** — `Documents\Smart Citizen\{channel}\` by default (configurable in the Config tab; portable build uses `<exe-dir>\data\` instead).
 - **DataForge XML cache** — `%LOCALAPPDATA%\Smart Citizen\{channel}\cache\dataforge\`.
 - **Crash dumps + manual log exports** — `Documents\Smart Citizen\logs\` (or portable equivalent), only written when the app crashes or you click *Export* in the Log tab.
+- **Smart Sync** — only if you turn it on. Smart Citizen writes your owned blueprints, string edits and settings to the folder you pick in the Config tab, and reads your other PCs' files from it. If that folder is a cloud folder (OneDrive, Dropbox, Google Drive), that service copies the files; Smart Citizen itself sends nothing.
 
 ### What goes over the network
 
-Smart Citizen makes outbound network requests in only four circumstances:
+Smart Citizen makes outbound network requests in only five circumstances:
 
 - **Update check** — A small unauthenticated request to `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` approximately once every 6 hours to compare the installed version against the latest GitHub release. Returns release metadata only (tag name, release URL); no Smart Citizen state is sent.
 - **Language downloads** — When you switch to a non-English language, Smart Citizen downloads that language's community-translated `global.ini` from the configured URL (by default the [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub repository). The download is cached locally; nothing from your machine is sent.

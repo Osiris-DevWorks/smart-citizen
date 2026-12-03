@@ -1229,3 +1229,7 @@ The 57 Commodity tab texts (`sco.commodity_*`, `sco.section_commodity`, `overlay
 ## SCO detached tabs and layouts (#631)
 
 The 31 detached tab and layout texts (`sco.section_layouts`, `sco.drop_to_detach`, `sco.detached_put_back`, `sco.layout*`, `sco.arrange_*`, `sco.layouts_*`, and `overlay.layouts_*`, `overlay.layout_*`, `overlay.arrange_*`, `overlay.put_all_back`) and their Help bullet were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty). All of it is open for review.
+
+## 3.1.0 pre-release docs pass
+
+The overlay follows the monitor Star Citizen is on (#573), so "on your main screen" was taken out of the tour's overlay step (`tutorial.overlay.description`) and the Help's overlay paragraph in every language, with the rest of each sentence kept as it was. The Legal tab's local data list gained a Smart Sync bullet, and its network section now says five cases (it lists five since the Commodity tab). Both were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and are open for review.

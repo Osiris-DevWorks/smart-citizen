@@ -52,7 +52,7 @@
     {
       "id": "overlay",
       "title": "8. Smart Citizen Overlay",
-      "description": "Start the overlay here or with the toolbar's Overlay button. Over the game it decodes mining scan signatures, opens a drawer to search your blueprints, minerals and crafting, and marks blueprints you earn as owned. Run the game in borderless windowed mode on your main screen.",
+      "description": "Start the overlay here or with the toolbar's Overlay button. Over the game it decodes mining scan signatures, opens a drawer to search your blueprints, minerals and crafting, and marks blueprints you earn as owned. Run the game in borderless windowed mode.",
       "preferred_side": "below"
     },
     {

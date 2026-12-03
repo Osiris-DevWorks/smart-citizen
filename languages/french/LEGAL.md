@@ -40,10 +40,11 @@ Tout. Vos modifications de localisation, sauvegardes, réglages d'application et
 - **Modifications + sauvegardes** : `Documents\Smart Citizen\{canal}\` par défaut (configurable dans l'onglet Paramètres ; la version portable utilise `<dossier-exe>\data\` à la place).
 - **Cache XML DataForge** : `%LOCALAPPDATA%\Smart Citizen\{canal}\cache\dataforge\`.
 - **Rapports de plantage + exports manuels du journal** : `Documents\Smart Citizen\logs\` (ou équivalent portable), écrits uniquement quand l'application plante ou quand vous cliquez sur *Exporter* dans l'onglet Journal.
+- **Smart Sync** — seulement si vous l'activez. Smart Citizen écrit vos plans possédés, vos modifications de textes et vos réglages dans le dossier choisi dans l'onglet Config, et y lit les fichiers de vos autres PC. Si ce dossier est un dossier cloud (OneDrive, Dropbox, Google Drive), c'est ce service qui copie les fichiers ; Smart Citizen lui-même n'envoie rien.
 
 ### Ce qui passe par le réseau
 
-Smart Citizen n'effectue de requêtes réseau sortantes que dans quatre cas :
+Smart Citizen n'effectue de requêtes réseau sortantes que dans cinq cas :
 
 - **Vérification de mise à jour** : une petite requête non authentifiée vers `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` environ toutes les 6 heures pour comparer la version installée à la dernière version GitHub. Ne renvoie que des métadonnées de version (nom du tag, URL) ; aucun état de Smart Citizen n'est envoyé.
 - **Téléchargement des langues** : quand vous passez à une langue autre que l'anglais, Smart Citizen télécharge le `global.ini` traduit par la communauté pour cette langue depuis l'URL configurée (par défaut, le dépôt GitHub [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization)). Le téléchargement est mis en cache localement ; rien de votre machine n'est envoyé.

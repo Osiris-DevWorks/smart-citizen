@@ -38,10 +38,11 @@
 - **使用者編輯內容與備份** —— 預設位於 `文件\Smart Citizen\{頻道}\`（可在配置標籤頁中修改；便攜版則使用 `<可執行檔案目錄>\data\`）。
 - **DataForge XML 快取** —— `%LOCALAPPDATA%\Smart Citizen\{頻道}\cache\dataforge\`。
 - **崩潰轉儲與手動匯出的日誌** —— `文件\Smart Citizen\logs\`（或便攜版對應位置），僅在應用崩潰或你在日誌標籤頁點選“匯出”時才會寫入。
+- **智慧同步（Smart Sync）** —— 僅在你開啟時。智慧公民會把你已擁有的藍圖、字串修改和設定寫入你在設定分頁中選擇的資料夾，並從中讀取你其他電腦的檔案。如果該資料夾是雲端資料夾（OneDrive、Dropbox、Google 雲端硬碟），檔案由該服務複製；智慧公民本身不傳送任何內容。
 
 ### 透過網路傳輸的內容
 
-智慧公民僅在以下四種情況下發出出站網路請求：
+智慧公民僅在以下五種情況下發出出站網路請求：
 
 - **更新檢查** —— 大約每 6 小時向 `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` 傳送一次小型的未經身份驗證的請求，以比較已安裝版本與最新 GitHub 釋出版本。僅返回釋出後設資料（標籤名稱、釋出頁面地址）；不會傳送任何智慧公民的狀態資料。
 - **語言下載** —— 當你切換到非英語語言時，智慧公民會從配置的地址下載該語言社群翻譯的 `global.ini`（預設來自 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 倉庫）。下載內容會在本地快取；你機器上的任何內容都不會被髮送出去。

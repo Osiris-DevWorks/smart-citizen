@@ -38,10 +38,11 @@ Smart Citizen은 **로컬 데스크톱 애플리케이션**입니다. 편집 내
 - **사용자 편집 내용 + 백업** — 기본적으로 `Documents\Smart Citizen\{채널}\`(설정 탭에서 사용자 지정 가능; 휴대용 버전은 대신 `<실행 파일 디렉터리>\data\`를 사용).
 - **DataForge XML 캐시** — `%LOCALAPPDATA%\Smart Citizen\{채널}\cache\dataforge\`.
 - **충돌 덤프 + 수동 로그 내보내기** — `Documents\Smart Citizen\logs\`(또는 휴대용 버전에서 동일한 위치). 앱이 충돌하거나 로그 탭에서 *내보내기*를 클릭할 때만 작성됩니다.
+- **Smart Sync** — 켰을 때만. Smart Citizen은 보유한 설계도, 문자열 편집, 설정을 Config 탭에서 고른 폴더에 쓰고, 다른 PC의 파일을 그 폴더에서 읽습니다. 그 폴더가 클라우드 폴더(OneDrive, Dropbox, Google Drive)라면 파일은 그 서비스가 복사하며, Smart Citizen 자체는 아무것도 보내지 않습니다.
 
 ### 네트워크로 전송되는 것
 
-Smart Citizen은 다음 네 가지 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
+Smart Citizen은 다음 다섯 가지 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
 
 - **업데이트 확인** — 설치된 버전을 최신 GitHub 릴리스와 비교하기 위해 약 6시간마다 `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest`로 작은 인증 없는 요청을 보냅니다. 릴리스 메타데이터(태그 이름, 릴리스 URL)만 반환되며, Smart Citizen 상태는 전송되지 않습니다.
 - **언어 다운로드** — 영어가 아닌 언어로 전환하면, Smart Citizen이 구성된 URL에서 해당 언어의 커뮤니티 번역 `global.ini`를 다운로드합니다(기본값은 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 저장소). 다운로드는 로컬에 캐시되며, 컴퓨터에서 아무것도 전송되지 않습니다.

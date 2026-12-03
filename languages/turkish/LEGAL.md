@@ -40,10 +40,11 @@ Her şey. Yerelleştirme düzenlemeleriniz, yedekleriniz, uygulama ayarlarınız
 - **Kullanıcı düzenlemeleri + yedekler** — Varsayılan olarak `Documents\Smart Citizen\{channel}\` (Yapılandırma sekmesinden yapılandırılabilir; taşınabilir sürüm bunun yerine `<exe-dir>\data\` kullanır).
 - **DataForge XML önbelleği** — `%LOCALAPPDATA%\Smart Citizen\{channel}\cache\dataforge\`.
 - **Çökme dökümleri + elle yapılan günlük dışa aktarımları** — `Documents\Smart Citizen\logs\` (veya taşınabilir sürümdeki karşılığı); yalnızca uygulama çöktüğünde veya Günlük sekmesinde *Dosyaya aktar…* düğmesine tıkladığınızda yazılır.
+- **Smart Sync** — yalnızca açarsanız. Smart Citizen sahip olduğunuz planları, metin düzenlemelerinizi ve ayarlarınızı Config sekmesinde seçtiğiniz klasöre yazar ve diğer bilgisayarlarınızın dosyalarını oradan okur. Bu klasör bir bulut klasörüyse (OneDrive, Dropbox, Google Drive) dosyaları o hizmet kopyalar; Smart Citizen'ın kendisi hiçbir şey göndermez.
 
 ### Ağ üzerinden gidenler
 
-Smart Citizen yalnızca dört durumda giden ağ isteği yapar:
+Smart Citizen yalnızca beş durumda giden ağ isteği yapar:
 
 - **Güncelleme denetimi** — Kurulu sürümü en son GitHub sürümüyle karşılaştırmak için yaklaşık 6 saatte bir `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` adresine yapılan küçük, kimlik doğrulamasız bir istek. Yalnızca sürüm meta verilerini (etiket adı, sürüm URL'si) döndürür; hiçbir Smart Citizen durumu gönderilmez.
 - **Dil indirmeleri** — İngilizce dışında bir dile geçtiğinizde Smart Citizen, o dilin topluluk tarafından çevrilmiş `global.ini` dosyasını yapılandırılmış URL'den (varsayılan olarak [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub deposundan) indirir. İndirme yerel olarak önbelleğe alınır; bilgisayarınızdan hiçbir şey gönderilmez.

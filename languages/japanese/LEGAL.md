@@ -40,10 +40,11 @@ Smart Citizen は、**ローカルのデスクトップアプリケーション*
 - **ユーザー編集 + バックアップ** — デフォルトでは `Documents\Smart Citizen\{channel}\`（Config タブで設定可能。ポータブルビルドは代わりに `<exe-dir>\data\` を使用）。
 - **DataForge XML キャッシュ** — `%LOCALAPPDATA%\Smart Citizen\{channel}\cache\dataforge\`。
 - **クラッシュダンプ + 手動のログエクスポート** — `Documents\Smart Citizen\logs\`（またはポータブル相当）。アプリがクラッシュしたとき、または Log タブで *エクスポート* をクリックしたときにのみ書き込まれます。
+- **Smart Sync** — 有効にした場合のみ。Smart Citizen は所有済みブループリント、文字列の編集、設定を Config タブで選んだフォルダーに書き込み、ほかの PC のファイルをそこから読み込みます。そのフォルダーがクラウドフォルダー（OneDrive、Dropbox、Google ドライブ）の場合、ファイルをコピーするのはそのサービスで、Smart Citizen 自体は何も送信しません。
 
 ### ネットワークを経由するもの
 
-Smart Citizen が外部へのネットワークリクエストを行うのは、次の 4 つの場合のみです。
+Smart Citizen が外部へのネットワークリクエストを行うのは、次の 5 つの場合のみです。
 
 - **アップデート確認** — インストール中のバージョンを最新の GitHub リリースと比較するため、約 6 時間ごとに `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` へ小さな認証なしのリクエストを送ります。返されるのはリリースのメタデータ（タグ名、リリース URL）のみで、Smart Citizen の状態は一切送信されません。
 - **言語のダウンロード** — 英語以外の言語に切り替えると、Smart Citizen は設定された URL（デフォルトでは [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub リポジトリ）から、その言語のコミュニティ翻訳された `global.ini` をダウンロードします。ダウンロードはローカルにキャッシュされ、あなたのマシンからは何も送信されません。
