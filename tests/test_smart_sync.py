@@ -363,7 +363,11 @@ class TestTheWindowTakesTheResult:
         self.take(me, self.result(settings.get_smart_sync_ledger()))
         me._recompute_owned.assert_not_called()
 
-    def test_a_change_made_while_the_sync_ran_wins(self, settings):
+    def test_a_change_made_while_the_sync_ran_wins(self, settings, monkeypatch):
+        # Two set_owned_items calls in a row can read the same clock tick on
+        # Windows, and a tie goes to owned, so give each record its own time.
+        ticks = iter(f"2030-01-01T00:00:{s:02d}.000000Z" for s in range(60))
+        monkeypatch.setattr(smart_sync, "now_iso", lambda: next(ticks))
         settings.set_owned_items({"Agni"})
         stale = settings.get_smart_sync_ledger()
         # The sync read Agni as owned; the player moved it back meanwhile.
