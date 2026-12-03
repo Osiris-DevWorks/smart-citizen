@@ -463,6 +463,18 @@ class TestFormat2Files:
         assert smart_sync.clean_channel_ledgers({"LIVE": {}, "PTU": {"k": val("v", T1)}}) == {
             "PTU": {"k": val("v", T1)}}
 
+    def test_only_star_citizen_channels_are_kept(self, caplog):
+        """A channel name is a folder a user.ini is written to, so a sync file
+        from another PC can never name one outside the data folder."""
+        edits = {"k": val("v", T1)}
+        raw = {"LIVE": edits, "..": edits, "../../Startup": edits, "C:\\Temp": edits,
+               "live": edits, "": edits}
+        with caplog.at_level("WARNING", logger="src.utils.smart_sync"):
+            assert smart_sync.clean_channel_ledgers(raw) == {"LIVE": edits}
+        assert len(caplog.records) == 5
+        text = smart_sync.encode("pc", {}, (), T1, {}, raw)
+        assert smart_sync.decode(text).user_ini == {"LIVE": edits}
+
 
 def write_machine_v2(folder, machine_id, settings=None, user_ini=None, updated=T1):
     path = smart_sync.sync_dir(folder)

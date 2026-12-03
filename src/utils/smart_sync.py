@@ -60,6 +60,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
+from src.utils.install_scanner import SC_CHANNELS
 
 logger = logging.getLogger(__name__)
 
@@ -219,11 +220,19 @@ def clean_value_ledger(raw) -> dict:
 
 
 def clean_channel_ledgers(raw) -> dict:
-    """``{channel: value ledger}`` from *raw*, empty channels dropped."""
+    """``{channel: value ledger}`` from *raw*, empty channels dropped.
+
+    Only Star Citizen's own channel names are kept: each names a folder in
+    the data folder that a user.ini is written to, so a name from another
+    PC's file must never lead anywhere else (``..``, a drive, a path).
+    """
     if not isinstance(raw, dict):
         return {}
     out = {}
     for channel, ledger in raw.items():
+        if channel not in SC_CHANNELS:
+            logger.warning("Smart Sync: skipped string edits for an unknown channel %r", channel)
+            continue
         if isinstance(channel, str) and channel:
             cleaned = clean_value_ledger(ledger)
             if cleaned:
