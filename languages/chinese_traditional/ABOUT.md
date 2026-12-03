@@ -30,6 +30,7 @@
 - **hkstrongside**
 - **odw-okano**
 - **RWolfyo**
+- **CircuitGuy**
 
 ## 翻譯者
 

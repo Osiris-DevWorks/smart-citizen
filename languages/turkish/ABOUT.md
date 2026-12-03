@@ -30,6 +30,7 @@ Smart Citizen'a kod katkısında bulunanlara teşekkürler:
 - **hkstrongside**
 - **odw-okano**
 - **RWolfyo**
+- **CircuitGuy**
 
 ## Çevirmenler
 

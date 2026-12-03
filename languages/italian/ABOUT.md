@@ -30,6 +30,7 @@ Grazie a chi ha contribuito al codice di Smart Citizen:
 - **hkstrongside**
 - **odw-okano**
 - **RWolfyo**
+- **CircuitGuy**
 
 ## Traduttori
 

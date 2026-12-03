@@ -30,6 +30,7 @@ Smart Citizen にコードを貢献してくださった方々に感謝します
 - **hkstrongside**
 - **odw-okano**
 - **RWolfyo**
+- **CircuitGuy**
 
 ## 翻訳者
 

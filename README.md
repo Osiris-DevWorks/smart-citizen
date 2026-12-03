@@ -228,6 +228,7 @@ Thanks to those who've contributed code to Smart Citizen:
 - **hkstrongside**
 - [**odw-okano**](https://github.com/odw-okano)
 - [**RWolfyo**](https://github.com/RWolfyo)
+- [**CircuitGuy**](https://github.com/CircuitGuy)
 
 ## Acknowledgments
 
