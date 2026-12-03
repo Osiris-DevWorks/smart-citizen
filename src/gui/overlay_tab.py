@@ -4,9 +4,10 @@ The switches persist through ``AppSettings.get_/set_sco_option``, and the
 drawer position, the scan text size and the drawer hotkey through their own
 getters and setters; this tab only edits them and says so. ``MainWindow``
 owns the overlay itself and keeps the toolbar's Overlay button and this
-tab's start button in step. It also owns the game telemetry panel (a test),
-which this tab's last button asks it to open or close, and the drawer's
-detached tabs (#631), whose saved layouts this tab's **Detached tab layouts**
+tab's start button in step. It also owns the game telemetry reader (#636),
+which this tab's **Read game telemetry** switch turns on and off (MainWindow
+adds or removes the user.cfg lines and starts or stops the reader), and the
+drawer's detached tabs (#631), whose saved layouts this tab's **Detached tab layouts**
 box lists: Use, Arrange now and Put every tab back are asked of MainWindow,
 while Rename and Delete only change the saved list.
 """
@@ -36,6 +37,8 @@ logger = logging.getLogger(__name__)
 DRAWER_SECTION_PREFIX = AppSettings.SCO_DRAWER_SECTION_PREFIX
 ALERT_PREFIX = AppSettings.SCO_ALERT_PREFIX
 SOUND_ALERT = ALERT_PREFIX + "sound"
+# The drawer switches of the game telemetry tabs (#636), on their own row.
+TELEMETRY_SWITCHES = tuple(DRAWER_SECTION_PREFIX + name for name in ("ship", "player", "info"))
 # How far what hangs under a switch sits in, in its box: the scan decoder's
 # text size and alerts, the drawer's sections, position and hotkey.
 DRAWER_SECTION_INDENT = 22
@@ -207,16 +210,14 @@ class OpacitySlider(QSlider):
 
 class OverlayTab(QWidget):
     """Start/stop button plus one checkbox per SCO option, in a titled box
-    per part: scan decoder, drawer, blueprints from Game.log. A last box holds
-    the button that opens and closes the game telemetry panel (a test) and
-    the picker for where it docks."""
+    per part: scan decoder, drawer, game telemetry, blueprints from Game.log."""
 
     overlay_toggled = pyqtSignal(bool)
     options_changed = pyqtSignal()
     # The Panel opacity slider moved (#634): its percent, live while dragged.
     panel_opacity_changed = pyqtSignal(int)
-    # The telemetry panel's button asks for the panel open (True) or closed.
-    telemetry_window_toggled = pyqtSignal(bool)
+    # The Read game telemetry switch (#636), saved before it is announced.
+    read_telemetry_toggled = pyqtSignal(bool)
     # Detached tab layouts (#631): use a saved layout, save the drawer's
     # detached tabs as one (its name), arrange them (mode, screen key) and
     # put every tab back; layouts_edited after a Rename or Delete.
@@ -281,7 +282,10 @@ class OverlayTab(QWidget):
         drawer = self._group(layout, "drawer_group")
         self._add_switch(drawer, AppSettings.SCO_DRAWER)
         under = self._indented(drawer)
-        under.addLayout(self._switch_row(DRAWER_SECTION_PREFIX))
+        # The drawer's sections, the game telemetry tabs (#636) on a row of
+        # their own, so neither row runs off a narrow window.
+        under.addLayout(self._switch_row(DRAWER_SECTION_PREFIX, exclude=TELEMETRY_SWITCHES))
+        under.addLayout(self._switch_row(DRAWER_SECTION_PREFIX, only=TELEMETRY_SWITCHES))
         self._add_switch(under, AppSettings.SCO_ITEM_TAGS)
         self._position_label, self._position_combo, row = self._picker_row(
             AppSettings.SCO_DRAWER_POSITIONS, AppSettings.get_sco_drawer_position(),
@@ -293,31 +297,12 @@ class OverlayTab(QWidget):
         under.addWidget(self._hotkey_hint)
         under.addWidget(self._hotkey_problem)
 
+        self._build_telemetry_group(layout)
+
         self._build_layouts_group(layout)
 
         self._add_switch(self._group(layout, "blueprint_watch_group"),
                          AppSettings.SCO_LIVE_BLUEPRINT_WATCH)
-
-        # A test: the game telemetry panel, a placeholder for now. A button,
-        # as Start Overlay is: it opens a panel, it is no overlay option. The
-        # panel docks at a screen edge, picked here, or is its own window.
-        telemetry = self._group(layout, "telemetry_group")
-        self._telemetry_open = AppSettings.get_sco_telemetry_window_open()
-        self._telemetry_btn = QPushButton()
-        self._telemetry_btn.clicked.connect(self._on_telemetry_clicked)
-        telemetry_row = QHBoxLayout()
-        telemetry_row.addWidget(self._telemetry_btn)
-        telemetry_row.addStretch()
-        telemetry.addLayout(telemetry_row)
-        self._telemetry_hint = QLabel()
-        self._telemetry_hint.setProperty("role", "secondary")
-        self._telemetry_hint.setStyleSheet("font-size: 11px;")
-        self._telemetry_hint.setWordWrap(True)
-        telemetry.addWidget(self._telemetry_hint)
-        self._telemetry_position_label, self._telemetry_position_combo, row = self._picker_row(
-            AppSettings.SCO_DRAWER_POSITIONS, AppSettings.get_sco_telemetry_dock_position(),
-            AppSettings.set_sco_telemetry_dock_position)
-        telemetry.addLayout(row)
 
         layout.addStretch()
 
@@ -346,8 +331,6 @@ class OverlayTab(QWidget):
         for label, combo, title, item_prefix in (
                 (self._position_label, self._position_combo, "overlay.drawer_position",
                  "overlay.position_"),
-                (self._telemetry_position_label, self._telemetry_position_combo,
-                 "overlay.telemetry_dock_position", "overlay.position_"),
                 (self._size_label, self._size_combo, "overlay.label_size", "overlay.size_"),
                 (self._sound_label, self._sound_combo, "overlay.alert_sound_choice",
                  "overlay.sound_")):
@@ -364,8 +347,9 @@ class OverlayTab(QWidget):
         self._hotkey_clear.setText(tr("overlay.drawer_hotkey_clear"))
         self._hotkey_hint.setText(tr("overlay.drawer_hotkey_hint"))
         self._show_hotkey_problem()
-        self._sync_telemetry_text()
-        self._telemetry_hint.setText(tr("overlay.telemetry_window_hint"))
+        self._read_telemetry.setText(tr("overlay.read_telemetry"))
+        self._read_telemetry_hint.setText(tr("overlay.read_telemetry_hint"))
+        self._show_telemetry_status()
         self._layouts_hint.setText(tr("overlay.layouts_hint"))
         for button, key in ((self._layout_use, "layout_use"),
                             (self._layout_save, "layout_save_as"),
@@ -404,21 +388,47 @@ class OverlayTab(QWidget):
         check.setChecked(on)
         check.blockSignals(False)
 
-    def set_telemetry_window_open(self, is_open: bool) -> None:
-        """Mirror the telemetry window's state on its button without asking
-        for a change (MainWindow calls this when the window's own X closed it)."""
-        self._telemetry_open = bool(is_open)
-        self._sync_telemetry_text()
+    # -- game telemetry (#636) -----------------------------------------------
 
-    def set_telemetry_dock_position(self, position: str) -> None:
-        """Mirror a docked position picked on the telemetry panel itself on
-        this tab's picker, without saving it again or announcing a change."""
-        combo = self._telemetry_position_combo
-        index = combo.findData(position)
-        if index >= 0:
-            combo.blockSignals(True)
-            combo.setCurrentIndex(index)
-            combo.blockSignals(False)
+    def _build_telemetry_group(self, layout: QVBoxLayout) -> None:
+        """The Game telemetry box: the Read game telemetry switch (off by
+        default, this PC's own), its hint and the reader's status."""
+        box = self._group(layout, "telemetry_group")
+        self._read_telemetry = QCheckBox()
+        self._read_telemetry.setChecked(AppSettings.get_sco_read_telemetry())
+        self._read_telemetry.toggled.connect(self._on_read_telemetry_toggled)
+        box.addWidget(self._read_telemetry)
+        self._read_telemetry_hint = QLabel()
+        self._read_telemetry_hint.setProperty("role", "secondary")
+        self._read_telemetry_hint.setStyleSheet(
+            f"font-size: 11px; margin-left: {CHECK_TEXT_INDENT}px;")
+        self._read_telemetry_hint.setWordWrap(True)
+        box.addWidget(self._read_telemetry_hint)
+        self._telemetry_status_label = QLabel()
+        self._telemetry_status_label.setStyleSheet(f"margin-left: {CHECK_TEXT_INDENT}px;")
+        self._telemetry_status_label.setWordWrap(True)
+        box.addWidget(self._telemetry_status_label)
+        self._telemetry_status = "off" if not self._read_telemetry.isChecked() else "waiting"
+        self._telemetry_cfg_failed: list = []
+
+    def _on_read_telemetry_toggled(self, on: bool) -> None:
+        AppSettings.set_sco_read_telemetry(on)
+        self.read_telemetry_toggled.emit(on)
+
+    def set_telemetry_status(self, status: str, cfg_failed=()) -> None:
+        """Show the reader's status (one of ``sco_telemetry.STATUSES``) and
+        the user.cfg files the switch could not change."""
+        self._telemetry_status = status
+        self._telemetry_cfg_failed = [str(path) for path in cfg_failed]
+        self._show_telemetry_status()
+
+    def _show_telemetry_status(self) -> None:
+        text = tr("overlay.telemetry_status",
+                  status=tr(f"sco.telemetry_status_{self._telemetry_status}"))
+        if self._telemetry_cfg_failed:
+            failed = "\n".join(self._telemetry_cfg_failed)
+            text += "\n" + tr("overlay.telemetry_cfg_failed", files=failed)
+        self._telemetry_status_label.setText(text)
 
     # -- detached tab layouts (#631) -----------------------------------------
 
@@ -481,8 +491,8 @@ class OverlayTab(QWidget):
 
     def _fill_arrange_screens(self) -> None:
         """The screens Arrange can use: the game's first, then each connected
-        one, as the telemetry panel's screen button names them."""
-        from src.gui.sco_telemetry import resolved_screen_key, screen_keys, screen_label
+        one, by the name Qt gives it."""
+        from src.gui.sco_detach import resolved_screen_key, screen_keys, screen_label
         combo = self._arrange_screen_combo
         saved = resolved_screen_key(AppSettings.get_sco_arrange_screen())
         combo.blockSignals(True)
@@ -579,15 +589,6 @@ class OverlayTab(QWidget):
         self.refresh_layouts()
         self.layouts_edited.emit()
 
-    def _sync_telemetry_text(self) -> None:
-        # The button names what a click does next, as the start button does.
-        key = "telemetry_close_btn" if self._telemetry_open else "telemetry_open_btn"
-        self._telemetry_btn.setText(tr(f"overlay.{key}"))
-
-    def _on_telemetry_clicked(self) -> None:
-        self.set_telemetry_window_open(not self._telemetry_open)
-        self.telemetry_window_toggled.emit(self._telemetry_open)
-
     def _sync_start_text(self) -> None:
         key = "overlay.stop_btn" if self._start_btn.isChecked() else "overlay.start_btn"
         self._start_btn.setText(tr(key))
@@ -632,12 +633,14 @@ class OverlayTab(QWidget):
         box.addWidget(hint)
         self._hints[name] = hint
 
-    def _switch_row(self, prefix: str) -> QHBoxLayout:
+    def _switch_row(self, prefix: str, only=None, exclude=()) -> QHBoxLayout:
         """The switches named *prefix*..., side by side, in the settings' order
-        (their hints become tooltips)."""
+        (their hints become tooltips): only those in *only* when given, and
+        none in *exclude*."""
         row = QHBoxLayout()
         for name in AppSettings.SCO_OPTION_SETTING:
-            if name.startswith(prefix):
+            if (name.startswith(prefix) and name not in exclude
+                    and (only is None or name in only)):
                 row.addWidget(self._new_switch(name))
                 row.addSpacing(8)
         row.addStretch()
@@ -669,9 +672,8 @@ class OverlayTab(QWidget):
         play_alert_sound(self._sound_combo.currentData())
 
     def _opacity_row(self) -> QHBoxLayout:
-        """Panel opacity (#634): how solid the drawer, its detached tabs and
-        the docked telemetry panel are over the game. Not greyed out with the
-        drawer, since the telemetry panel uses it too."""
+        """Panel opacity (#634): how solid the drawer and its detached tabs
+        are over the game."""
         self._opacity_label = QLabel()
         self._opacity_slider = OpacitySlider()
         self._opacity_slider.setFixedWidth(OPACITY_SLIDER_WIDTH)

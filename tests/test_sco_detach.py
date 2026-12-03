@@ -157,12 +157,12 @@ def test_a_window_dropped_elsewhere_stays_and_is_saved_free(drawer):
     assert state.tabs["finder"][:2] == (window.x(), window.y())
 
 
-def test_a_section_cannot_leave_twice_and_a_guest_cannot_leave(drawer):
+def test_a_section_cannot_leave_twice_and_layouts_cannot_leave(drawer):
     rect = QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE)
     assert drawer.detach_section("minerals", rect)
     assert not drawer.detach_section("minerals", rect)
     assert not drawer.detach_section(LAYOUTS_TAB, rect)
-    assert not drawer.detach_section("telemetry", rect)
+    assert not drawer.detach_section("no_such_section", rect)
 
 
 def test_the_windows_show_with_the_drawer_and_their_section(drawer):

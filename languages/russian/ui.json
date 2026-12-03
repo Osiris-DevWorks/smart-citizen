@@ -3466,73 +3466,9 @@
       "ht": "",
       "at": "Расшифровщик сканирования добычи остановлен из-за ошибки. Перезапустите оверлей, чтобы попробовать снова; подробности на вкладке «Журнал»."
     },
-    "telemetry_title": {
-      "ht": "",
-      "at": "Телеметрия игры"
-    },
-    "telemetry_waiting": {
-      "ht": "",
-      "at": "Ожидание телеметрии от игры."
-    },
-    "telemetry_placeholder": {
-      "ht": "",
-      "at": "Это примерные значения, не из игры. Настоящие показатели появятся здесь, когда Star Citizen начнёт передавать телеметрию."
-    },
-    "telemetry_sample": {
-      "ht": "",
-      "at": "Пример данных"
-    },
-    "section_telemetry": {
-      "ht": "",
-      "at": "Телеметрия"
-    },
-    "telemetry_dock": {
-      "ht": "",
-      "at": "Закрепить"
-    },
-    "telemetry_dock_hint": {
-      "ht": "",
-      "at": "Закрепить у края экрана поверх игры, как панель оверлея."
-    },
-    "telemetry_undock": {
-      "ht": "",
-      "at": "Открепить"
-    },
-    "telemetry_undock_hint": {
-      "ht": "",
-      "at": "Сделать отдельным окном, например для другого монитора."
-    },
-    "telemetry_place": {
-      "ht": "",
-      "at": "Закрепить:"
-    },
     "telemetry_screen_game": {
       "ht": "",
       "at": "Экран игры"
-    },
-    "telemetry_screen_hint": {
-      "ht": "",
-      "at": "Экран, на котором она закрепляется и который заполняет во весь экран. Нажмите, чтобы выбрать следующий."
-    },
-    "telemetry_full_screen": {
-      "ht": "",
-      "at": "Во весь экран"
-    },
-    "telemetry_full_screen_hint": {
-      "ht": "",
-      "at": "Разворачивает окно телеметрии на весь экран, указанный ниже."
-    },
-    "telemetry_full_screen_game_hint": {
-      "ht": "",
-      "at": "Игра на этом экране. Выберите ниже другой экран, чтобы заполнить его."
-    },
-    "telemetry_exit_full_screen": {
-      "ht": "",
-      "at": "Выйти из полноэкранного режима"
-    },
-    "telemetry_exit_full_screen_hint": {
-      "ht": "",
-      "at": "Вернуться к обычному окну. Esc делает то же самое."
     },
     "telemetry_shields": {
       "ht": "",
@@ -3554,10 +3490,6 @@
       "ht": "",
       "at": "Форсаж"
     },
-    "telemetry_pilot": {
-      "ht": "",
-      "at": "Пилот"
-    },
     "telemetry_vital_health": {
       "ht": "",
       "at": "Здоровье"
@@ -3577,14 +3509,6 @@
     "telemetry_armistice": {
       "ht": "",
       "at": "Зона перемирия"
-    },
-    "telemetry_speed_line": {
-      "ht": "",
-      "at": "м/с   {g} G"
-    },
-    "telemetry_game_line": {
-      "ht": "",
-      "at": "{fps} FPS  ·  пинг {ping} мс  ·  сервер {server_fps} FPS"
     },
     "section_blueprints": {
       "ht": "",
@@ -4273,6 +4197,326 @@
     "commodity_route_named": {
       "ht": "",
       "at": "{commodity}: {route}"
+    },
+    "section_ship": {
+      "ht": "",
+      "at": "Корабль"
+    },
+    "section_player": {
+      "ht": "",
+      "at": "Игрок"
+    },
+    "section_info": {
+      "ht": "",
+      "at": "Инфо"
+    },
+    "telemetry_off": {
+      "ht": "",
+      "at": "Телеметрия игры выключена. Включите «Читать телеметрию игры» на вкладке Overlay и перезапустите Star Citizen."
+    },
+    "telemetry_no_reader": {
+      "ht": "",
+      "at": "Не удалось загрузить модуль чтения телеметрии. Переустановите Smart Citizen, чтобы вернуть его."
+    },
+    "telemetry_waiting_game": {
+      "ht": "",
+      "at": "Ожидание игры. Запустите Star Citizen и войдите в игру. Если ничего не появится, перезапустите Star Citizen один раз с включённой телеметрией."
+    },
+    "telemetry_no_ship": {
+      "ht": "",
+      "at": "Вы не в корабле. Сядьте в корабль, чтобы увидеть его здесь."
+    },
+    "telemetry_waiting_player": {
+      "ht": "",
+      "at": "Ожидание данных вашего персонажа из игры."
+    },
+    "telemetry_speed": {
+      "ht": "",
+      "at": "m/s"
+    },
+    "telemetry_speed_g": {
+      "ht": "",
+      "at": "m/s   {g} G"
+    },
+    "telemetry_lights": {
+      "ht": "",
+      "at": "Сигнальные огни"
+    },
+    "telemetry_ship_state": {
+      "ht": "",
+      "at": "Состояние"
+    },
+    "telemetry_power": {
+      "ht": "",
+      "at": "Питание"
+    },
+    "telemetry_power_powerplants": {
+      "ht": "",
+      "at": "Генераторы"
+    },
+    "telemetry_power_engines": {
+      "ht": "",
+      "at": "Двигатели"
+    },
+    "telemetry_power_weapons": {
+      "ht": "",
+      "at": "Оружие"
+    },
+    "telemetry_power_coolers": {
+      "ht": "",
+      "at": "Охладители"
+    },
+    "telemetry_power_life_support": {
+      "ht": "",
+      "at": "Жизнеобеспечение"
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "",
+      "at": "Гравитация"
+    },
+    "telemetry_power_sensors": {
+      "ht": "",
+      "at": "Сенсоры"
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "",
+      "at": "Генераторы щитов"
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "",
+      "at": "Излучатели щитов"
+    },
+    "telemetry_on": {
+      "ht": "",
+      "at": "Вкл."
+    },
+    "telemetry_off_state": {
+      "ht": "",
+      "at": "Выкл."
+    },
+    "telemetry_landed": {
+      "ht": "",
+      "at": "На земле"
+    },
+    "telemetry_flying": {
+      "ht": "",
+      "at": "В полёте"
+    },
+    "telemetry_gear_up": {
+      "ht": "",
+      "at": "Шасси убраны"
+    },
+    "telemetry_gear_down": {
+      "ht": "",
+      "at": "Шасси выпущены"
+    },
+    "telemetry_lights_on": {
+      "ht": "",
+      "at": "Огни вкл."
+    },
+    "telemetry_lights_off": {
+      "ht": "",
+      "at": "Огни выкл."
+    },
+    "telemetry_doors_locked": {
+      "ht": "",
+      "at": "Двери заперты"
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "",
+      "at": "Двери открыты"
+    },
+    "telemetry_decoys": {
+      "ht": "",
+      "at": "Ловушки: {count}"
+    },
+    "telemetry_noise": {
+      "ht": "",
+      "at": "Помехи: {count}"
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "",
+      "at": "Квант: выравнивание"
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "",
+      "at": "Квантовый прыжок"
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "",
+      "at": "Квант: остывание"
+    },
+    "telemetry_wallet": {
+      "ht": "",
+      "at": "Кошелёк"
+    },
+    "telemetry_where": {
+      "ht": "",
+      "at": "Место"
+    },
+    "telemetry_zone": {
+      "ht": "",
+      "at": "Зона"
+    },
+    "telemetry_seat": {
+      "ht": "",
+      "at": "Место в корабле"
+    },
+    "telemetry_vitals": {
+      "ht": "",
+      "at": "Показатели"
+    },
+    "telemetry_body": {
+      "ht": "",
+      "at": "Тело"
+    },
+    "telemetry_heart_rate": {
+      "ht": "",
+      "at": "Пульс"
+    },
+    "telemetry_body_temperature": {
+      "ht": "",
+      "at": "Температура тела"
+    },
+    "telemetry_gravity": {
+      "ht": "",
+      "at": "Гравитация"
+    },
+    "telemetry_crime_stat": {
+      "ht": "",
+      "at": "CrimeStat"
+    },
+    "telemetry_outside": {
+      "ht": "",
+      "at": "Снаружи"
+    },
+    "telemetry_air": {
+      "ht": "",
+      "at": "Воздух"
+    },
+    "telemetry_temperature": {
+      "ht": "",
+      "at": "Температура"
+    },
+    "telemetry_radiation": {
+      "ht": "",
+      "at": "Радиация"
+    },
+    "telemetry_breathable": {
+      "ht": "",
+      "at": "Пригоден для дыхания"
+    },
+    "telemetry_not_breathable": {
+      "ht": "",
+      "at": "Непригоден для дыхания"
+    },
+    "telemetry_game": {
+      "ht": "",
+      "at": "Игра"
+    },
+    "telemetry_state": {
+      "ht": "",
+      "at": "Состояние"
+    },
+    "telemetry_fps": {
+      "ht": "",
+      "at": "FPS"
+    },
+    "telemetry_ping": {
+      "ht": "",
+      "at": "Пинг"
+    },
+    "telemetry_server_fps": {
+      "ht": "",
+      "at": "FPS сервера"
+    },
+    "telemetry_shard": {
+      "ht": "",
+      "at": "Шард"
+    },
+    "telemetry_state_front_end": {
+      "ht": "",
+      "at": "Главное меню"
+    },
+    "telemetry_state_loading": {
+      "ht": "",
+      "at": "Загрузка"
+    },
+    "telemetry_state_in_game": {
+      "ht": "",
+      "at": "В игре"
+    },
+    "telemetry_channel": {
+      "ht": "",
+      "at": "Канал"
+    },
+    "telemetry_language": {
+      "ht": "",
+      "at": "Язык"
+    },
+    "telemetry_applied": {
+      "ht": "",
+      "at": "Тексты применены"
+    },
+    "telemetry_reader": {
+      "ht": "",
+      "at": "Телеметрия"
+    },
+    "telemetry_applied_yes": {
+      "ht": "",
+      "at": "Да"
+    },
+    "telemetry_applied_no": {
+      "ht": "",
+      "at": "Нет"
+    },
+    "telemetry_status_off": {
+      "ht": "",
+      "at": "Выкл."
+    },
+    "telemetry_status_waiting": {
+      "ht": "",
+      "at": "Ожидание игры"
+    },
+    "telemetry_status_live": {
+      "ht": "",
+      "at": "Чтение"
+    },
+    "telemetry_status_no_reader": {
+      "ht": "",
+      "at": "Нет модуля чтения"
+    },
+    "telemetry_data_age": {
+      "ht": "",
+      "at": "Возраст данных"
+    },
+    "telemetry_uex_prices": {
+      "ht": "",
+      "at": "Цены UEX"
+    },
+    "telemetry_uex_shops": {
+      "ht": "",
+      "at": "Магазины UEX"
+    },
+    "telemetry_enhancements": {
+      "ht": "",
+      "at": "Улучшения"
+    },
+    "telemetry_age_now": {
+      "ht": "",
+      "at": "Только что"
+    },
+    "telemetry_age_minutes": {
+      "ht": "",
+      "at": "{count} мин назад"
+    },
+    "telemetry_age_hours": {
+      "ht": "",
+      "at": "{count} ч назад"
+    },
+    "telemetry_age_days": {
+      "ht": "",
+      "at": "{count} дн. назад"
     }
   },
   "overlay": {
@@ -4306,7 +4550,7 @@
     },
     "telemetry_group": {
       "ht": "",
-      "at": "Телеметрия игры (тест)"
+      "at": "Телеметрия игры"
     },
     "scan_decoder": {
       "ht": "",
@@ -4463,22 +4707,6 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "Пока работает оверлей, чертежи, полученные в игре, читаются из Game.log и отмечаются как имеющиеся."
-    },
-    "telemetry_open_btn": {
-      "ht": "",
-      "at": "Открыть телеметрию"
-    },
-    "telemetry_close_btn": {
-      "ht": "",
-      "at": "Закрыть телеметрию"
-    },
-    "telemetry_window_hint": {
-      "ht": "",
-      "at": "Открывает телеметрию в отдельном окне, которое можно перенести на другой монитор, и её показатели растут вместе с окном. Кнопка «Закрепить» ставит её у края экрана поверх игры, а «Открепить» возвращает окно. Место закрепления выбирается на самой телеметрии: положение на маленькой схеме экрана (или ниже) и экран кнопкой рядом со схемой. Пока в ней примерные значения, а не данные игры."
-    },
-    "telemetry_dock_position": {
-      "ht": "",
-      "at": "Положение при закреплении:"
     },
     "drawer": {
       "ht": "",
@@ -4679,6 +4907,46 @@
     "put_all_back": {
       "ht": "",
       "at": "Вернуть все вкладки"
+    },
+    "read_telemetry": {
+      "ht": "",
+      "at": "Читать телеметрию игры"
+    },
+    "read_telemetry_hint": {
+      "ht": "",
+      "at": "По умолчанию выключено. Добавляет три строки в user.cfg игры, а выключение убирает их. Перезапустите Star Citizen после изменения. Smart Citizen только читает данные и ничего не отправляет в игру."
+    },
+    "telemetry_status": {
+      "ht": "",
+      "at": "Телеметрия: {status}"
+    },
+    "telemetry_cfg_failed": {
+      "ht": "",
+      "at": "Не удалось изменить эти файлы user.cfg:\n{files}"
+    },
+    "drawer_ship": {
+      "ht": "",
+      "at": "Корабль"
+    },
+    "drawer_ship_hint": {
+      "ht": "",
+      "at": "Ваш корабль из телеметрии: скорость, щиты, корпус, топливо, сигнальные огни и питание. Нужна «Читать телеметрию игры»."
+    },
+    "drawer_player": {
+      "ht": "",
+      "at": "Игрок"
+    },
+    "drawer_player_hint": {
+      "ht": "",
+      "at": "Вы из телеметрии: кошелёк, место, показатели и окружение. Нужна «Читать телеметрию игры»."
+    },
+    "drawer_info": {
+      "ht": "",
+      "at": "Инфо"
+    },
+    "drawer_info_hint": {
+      "ht": "",
+      "at": "Как работает игра (FPS, пинг, сервер), канал, язык и состояние применения Smart Citizen и возраст его данных."
     }
   },
   "tutorial": {

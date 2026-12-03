@@ -473,110 +473,85 @@ def test_hotkey_box_without_a_virtual_key_uses_qt_key(qapp, json_backend, tmp_pa
 
 
 def test_options_sit_in_titled_boxes_with_rows_of_switches(qapp, json_backend, tmp_path):
-    """#523: one box per part (#631 adds layouts), and the alerts and drawer sections side by
-    side with their help as tooltips."""
+    """#523: one box per part (#631 adds layouts, #636 game telemetry), and the alerts and
+    drawer sections side by side with their help as tooltips (the drawer's in two rows: its
+    own sections, then the three telemetry tabs)."""
     from PyQt6.QtWidgets import QGroupBox
 
+    from src.gui.overlay_tab import TELEMETRY_SWITCHES
     tab = OverlayTab()
     boxes = tab.findChildren(QGroupBox)
     assert [b.title() for b in boxes] == [
-        "Scan decoder", "Drawer", "Detached tab layouts", "Blueprints from Game.log",
-        "Game telemetry (test)"]
-    for widget in (tab._telemetry_btn, tab._telemetry_hint, tab._telemetry_position_combo):
-        assert boxes[4].isAncestorOf(widget)
-    home = {"scan_decoder": 0, "drawer": 1, "live_blueprint_watch": 3}
+        "Scan decoder", "Drawer", "Game telemetry", "Detached tab layouts",
+        "Blueprints from Game.log"]
+    for widget in (tab._read_telemetry, tab._read_telemetry_hint, tab._telemetry_status_label):
+        assert boxes[2].isAncestorOf(widget)
+    home = {"scan_decoder": 0, "drawer": 1, "live_blueprint_watch": 4}
     for name, check in tab._checks.items():
         index = home.get(name, 0 if name.startswith("alert_") else 1)
         assert boxes[index].isAncestorOf(check), name
     assert tab._size_combo.parent() is not None and boxes[0].isAncestorOf(tab._size_combo)
     for widget in (tab._position_combo, tab._hotkey_edit):
         assert boxes[1].isAncestorOf(widget)
-    for prefix in ("alert_", "drawer_"):
-        row = [tab._checks[n] for n in tab._checks if n.startswith(prefix)]
+    rows = {"alert_": lambda n: n.startswith("alert_"),
+            "drawer_": lambda n: n.startswith("drawer_") and n not in TELEMETRY_SWITCHES,
+            "telemetry": lambda n: n in TELEMETRY_SWITCHES}
+    for prefix, wanted in rows.items():
+        row = [tab._checks[n] for n in tab._checks if wanted(n)]
         tab.resize(1000, 900)
         tab.show()
         qapp.processEvents()
         assert len({c.mapTo(tab, c.rect().topLeft()).y() for c in row}) == 1, prefix
         assert all(c.toolTip() for c in row) and not any(n in tab._hints for n in tab._checks
-                                                         if n.startswith(prefix))
+                                                         if wanted(n))
     tab.hide()
 
 
-def test_the_telemetry_button_asks_to_open_and_close_the_panel(
+def test_read_game_telemetry_is_a_switch_off_by_default(
         qapp, json_backend, tmp_path, english_ui):
-    """A test: a button, as Start Overlay is, not one of the overlay's
-    switches. It names what a click does next, asks through its own signal
-    and saves nothing itself (MainWindow owns the panel and its state)."""
+    """#636: one checkbox, saved by the tab, announced on its own signal
+    (MainWindow changes user.cfg and starts the reader), not one of the
+    overlay's options."""
     from src.utils import i18n
     tab = OverlayTab()
-    button = tab._telemetry_btn
-    assert not button.isCheckable() and button.text() == "Open Telemetry"
-    assert "sample values, not data from the game" in tab._telemetry_hint.text()
-    assert not any("telemetry" in name for name in tab._checks)
+    box = tab._read_telemetry
+    assert box.text() == "Read game telemetry" and not box.isChecked()
+    assert AppSettings.get_sco_read_telemetry() is False
+    assert "three lines to the game's user.cfg" in tab._read_telemetry_hint.text()
+    assert "never sends anything to the game" in tab._read_telemetry_hint.text()
     asked, changed = [], []
-    tab.telemetry_window_toggled.connect(asked.append)
+    tab.read_telemetry_toggled.connect(asked.append)
     tab.options_changed.connect(lambda: changed.append(True))
-    button.click()
-    assert asked == [True] and button.text() == "Close Telemetry"
-    assert AppSettings.get_sco_telemetry_window_open() is False     # not the tab's to save
-    button.click()
-    assert asked == [True, False] and button.text() == "Open Telemetry"
+    box.click()
+    assert asked == [True] and AppSettings.get_sco_read_telemetry() is True
+    box.click()
+    assert asked == [True, False] and AppSettings.get_sco_read_telemetry() is False
     assert changed == []
-    tab.set_telemetry_window_open(True)         # mirrored, as when the window's X closed it
-    assert asked == [True, False] and button.text() == "Close Telemetry"
-    tab.set_telemetry_window_open(False)
-    assert asked == [True, False] and button.text() == "Open Telemetry"
-    # A new tab shows a panel left open, and a language switch rewords the button.
-    AppSettings.set_sco_telemetry_window_open(True)
+    AppSettings.set_sco_read_telemetry(True)
     again = OverlayTab()
-    assert again._telemetry_btn.text() == "Close Telemetry"
+    assert again._read_telemetry.isChecked()
     i18n.set_language("german")                 # english_ui puts English back
     again.retranslate_ui()
-    assert again._telemetry_btn.text() == "Telemetrie schließen"
-    assert "Beispielwerte" in again._telemetry_hint.text()
+    assert again._read_telemetry.text() != "Read game telemetry"
 
 
-def test_the_telemetry_docked_position_is_picked_like_the_drawers(
+def test_the_telemetry_status_line_names_the_status_and_failed_files(
         qapp, json_backend, tmp_path, english_ui):
-    from src.utils import i18n
+    from src.gui.sco_telemetry import STATUSES
+    from src.utils.i18n import tr
     tab = OverlayTab()
-    combo = tab._telemetry_position_combo
-    assert tab._telemetry_position_label.text() == "Docked position:"
-    assert [combo.itemData(i) for i in range(combo.count())] == list(
-        AppSettings.SCO_DRAWER_POSITIONS)
-    # Across from the drawer's own default, so the two do not open on top of each other.
-    assert combo.currentData() == "middle_left" and combo.currentText() == "Middle left"
-    assert tab._position_combo.currentData() == "middle_right"
-    changed = []
-    tab.options_changed.connect(lambda: changed.append(True))
-    combo.setCurrentIndex(combo.findData("top_right"))
-    assert AppSettings.get_sco_telemetry_dock_position() == "top_right" and changed == [True]
-    assert AppSettings.get_sco_drawer_position() == "middle_right"   # the drawer's is its own
-    again = OverlayTab()
-    assert again._telemetry_position_combo.currentData() == "top_right"
-    i18n.set_language("german")                 # english_ui puts English back
-    again.retranslate_ui()
-    assert again._telemetry_position_label.text() == "Position angedockt:"
-    assert again._telemetry_position_combo.currentText() == again._position_combo.itemText(
-        again._position_combo.findData("top_right"))
+    for status in STATUSES:
+        tab.set_telemetry_status(status)
+        assert tr(f"sco.telemetry_status_{status}") in tab._telemetry_status_label.text()
+    tab.set_telemetry_status("waiting", [tmp_path / "LIVE" / "user.cfg"])
+    assert str(tmp_path / "LIVE" / "user.cfg") in tab._telemetry_status_label.text()
 
 
-def test_a_place_picked_on_the_telemetry_panel_is_mirrored_on_the_tabs_picker(
-        qapp, json_backend, tmp_path, english_ui):
-    """The panel saves the place itself and tells the tab, which only shows
-    it: nothing is saved again and no change is announced."""
+def test_the_three_telemetry_tabs_have_drawer_switches(qapp, json_backend, tmp_path):
     tab = OverlayTab()
-    combo = tab._telemetry_position_combo
-    changed = []
-    tab.options_changed.connect(lambda: changed.append(True))
-    tab.set_telemetry_dock_position("bottom_center")
-    assert combo.currentData() == "bottom_center" and combo.currentText() == "Bottom center"
-    assert changed == []
-    assert AppSettings.get_sco_telemetry_dock_position() == "middle_left"   # not the tab's to save
-    tab.set_telemetry_dock_position("no such place")    # left as it is
-    assert combo.currentData() == "bottom_center" and changed == []
-    combo.setCurrentIndex(combo.findData("top_left"))   # the player's own pick still counts
-    assert changed == [True] and AppSettings.get_sco_telemetry_dock_position() == "top_left"
+    for name in ("ship", "player", "info"):
+        key = AppSettings.SCO_DRAWER_SECTION_PREFIX + name
+        assert key in tab._checks and tab._checks[key].isChecked()
 
 
 def test_a_refused_hotkey_shows_on_the_tab_and_the_status_bar(qapp, json_backend, tmp_path):

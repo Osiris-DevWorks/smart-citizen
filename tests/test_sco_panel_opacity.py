@@ -1,5 +1,5 @@
 """The Overlay tab's Panel opacity (#634): the setting, the slider, and the
-fill it gives the drawer, its detached tabs and the docked telemetry panel,
+fill it gives the drawer and its detached tabs,
 while text, outlines and the scan label keep their own look."""
 
 from __future__ import annotations
@@ -119,7 +119,7 @@ def test_a_drag_saves_only_when_let_go(qapp, json_backend):
 def test_it_is_not_greyed_out_with_the_drawer(qapp, json_backend):
     tab = OverlayTab()
     tab._checks[AppSettings.SCO_DRAWER].setChecked(False)
-    assert tab._opacity_slider.isEnabled()  # the telemetry panel docks without it
+    assert tab._opacity_slider.isEnabled()
 
 
 def test_the_wheel_scrolls_the_tab_unless_it_has_focus(qapp, json_backend):
@@ -187,20 +187,6 @@ def test_a_theme_swap_keeps_it(drawer):
     assert _rgba(ODW_OVERLAY_COLORS.background, 77) in drawer._panel.styleSheet()
 
 
-# -- the telemetry panel -------------------------------------------------------------
-
-def test_the_docked_telemetry_panel_takes_it(qapp, json_backend):
-    from src.gui.sco_telemetry import TelemetryDock, panel_style
-    dock = TelemetryDock()
-    dock.apply_colors(ODW_OVERLAY_COLORS)
-    dock.set_panel_alpha(102)
-    assert dock._panel.styleSheet() == panel_style(ODW_OVERLAY_COLORS, 102)
-    assert dock._handle.alpha == 102
-    dock.apply_colors(ODW_OVERLAY_COLORS)            # the panel's own refresh keeps it
-    assert dock._panel.styleSheet() == panel_style(ODW_OVERLAY_COLORS, 102)
-    dock.deleteLater()
-
-
 def test_the_scan_label_keeps_its_own_look(qapp, json_backend):
     """Only the drawer side changes: the scan label is small text over the
     game and keeps the fixed fill."""
@@ -209,36 +195,3 @@ def test_the_scan_label_keeps_its_own_look(qapp, json_backend):
     from src.gui import sco_overlay
     source = inspect.getsource(sco_overlay.ScanLabelWindow)
     assert "_alpha" not in source and "panel_alpha" not in source
-
-
-def test_a_new_telemetry_panel_starts_at_the_saved_opacity(qapp, json_backend):
-    """The panel is built the first time it is wanted, after the overlay's
-    options were applied, so it takes the saved value then."""
-    from PyQt6.QtCore import QObject
-    from PyQt6.QtGui import QIcon
-
-    from src.gui.main_window import MainWindow
-
-    class Owner(QObject):
-        _sync_telemetry_window = MainWindow._sync_telemetry_window
-        _apply_sco_panel_opacity = MainWindow._apply_sco_panel_opacity
-        _hand_drawer_to_telemetry = MainWindow._hand_drawer_to_telemetry
-        _on_telemetry_window_closed = MainWindow._on_telemetry_window_closed
-
-        def __init__(self):
-            super().__init__()
-            self._telemetry = None
-            self._sco_overlay = None
-            self._close_committed = False
-            self.overlay_tab = OverlayTab()
-
-        def windowIcon(self):  # noqa: N802 (Qt's name)
-            return QIcon()
-
-    AppSettings.set_sco_panel_opacity(40)
-    AppSettings.set_sco_telemetry_window_open(True)
-    owner = Owner()
-    owner._sync_telemetry_window()
-    assert owner._telemetry.dock._handle.alpha == panel_alpha(40)
-    owner._telemetry.set_open(False)
-    owner._telemetry.deleteLater()

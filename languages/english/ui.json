@@ -3466,72 +3466,8 @@
       "ht": "Mining scan decoder stopped after an error. Restart the overlay to try again; the Log tab has the details.",
       "at": ""
     },
-    "telemetry_title": {
-      "ht": "Game Telemetry",
-      "at": ""
-    },
-    "telemetry_waiting": {
-      "ht": "Waiting for telemetry from the game.",
-      "at": ""
-    },
-    "telemetry_placeholder": {
-      "ht": "These are sample values, not from the game. Real readouts will show here once Star Citizen sends telemetry.",
-      "at": ""
-    },
-    "telemetry_sample": {
-      "ht": "Sample data",
-      "at": ""
-    },
-    "section_telemetry": {
-      "ht": "Telemetry",
-      "at": ""
-    },
-    "telemetry_dock": {
-      "ht": "Dock",
-      "at": ""
-    },
-    "telemetry_dock_hint": {
-      "ht": "Dock it at the screen edge, over the game, like the overlay drawer.",
-      "at": ""
-    },
-    "telemetry_undock": {
-      "ht": "Undock",
-      "at": ""
-    },
-    "telemetry_undock_hint": {
-      "ht": "Make it a separate window, for another monitor.",
-      "at": ""
-    },
-    "telemetry_place": {
-      "ht": "Dock at:",
-      "at": ""
-    },
     "telemetry_screen_game": {
       "ht": "Game's screen",
-      "at": ""
-    },
-    "telemetry_screen_hint": {
-      "ht": "The screen it docks on and fills in full screen. Click for the next one.",
-      "at": ""
-    },
-    "telemetry_full_screen": {
-      "ht": "Full screen",
-      "at": ""
-    },
-    "telemetry_full_screen_hint": {
-      "ht": "Fill the screen named below with the telemetry window.",
-      "at": ""
-    },
-    "telemetry_full_screen_game_hint": {
-      "ht": "The game is on this screen. Pick another screen below to fill it.",
-      "at": ""
-    },
-    "telemetry_exit_full_screen": {
-      "ht": "Exit full screen",
-      "at": ""
-    },
-    "telemetry_exit_full_screen_hint": {
-      "ht": "Back to a normal window. Esc does this too.",
       "at": ""
     },
     "telemetry_shields": {
@@ -3554,10 +3490,6 @@
       "ht": "Boost",
       "at": ""
     },
-    "telemetry_pilot": {
-      "ht": "Pilot",
-      "at": ""
-    },
     "telemetry_vital_health": {
       "ht": "Health",
       "at": ""
@@ -3576,14 +3508,6 @@
     },
     "telemetry_armistice": {
       "ht": "Armistice zone",
-      "at": ""
-    },
-    "telemetry_speed_line": {
-      "ht": "m/s   {g} G",
-      "at": ""
-    },
-    "telemetry_game_line": {
-      "ht": "{fps} FPS  ·  {ping} ms ping  ·  Server {server_fps} FPS",
       "at": ""
     },
     "section_blueprints": {
@@ -4273,6 +4197,326 @@
     "commodity_route_named": {
       "ht": "{commodity}: {route}",
       "at": ""
+    },
+    "section_ship": {
+      "ht": "Ship",
+      "at": ""
+    },
+    "section_player": {
+      "ht": "Player",
+      "at": ""
+    },
+    "section_info": {
+      "ht": "Info",
+      "at": ""
+    },
+    "telemetry_off": {
+      "ht": "Game telemetry is off. Turn on Read game telemetry on the Overlay tab, then restart Star Citizen.",
+      "at": ""
+    },
+    "telemetry_no_reader": {
+      "ht": "The telemetry reader could not be loaded. Install Smart Citizen again to get it back.",
+      "at": ""
+    },
+    "telemetry_waiting_game": {
+      "ht": "Waiting for the game. Start Star Citizen and get into the game. If nothing shows, restart Star Citizen once with Read game telemetry on.",
+      "at": ""
+    },
+    "telemetry_no_ship": {
+      "ht": "Not in a ship. Take a seat in a ship to see it here.",
+      "at": ""
+    },
+    "telemetry_waiting_player": {
+      "ht": "Waiting for your character's data from the game.",
+      "at": ""
+    },
+    "telemetry_speed": {
+      "ht": "m/s",
+      "at": ""
+    },
+    "telemetry_speed_g": {
+      "ht": "m/s   {g} G",
+      "at": ""
+    },
+    "telemetry_lights": {
+      "ht": "Warning lights",
+      "at": ""
+    },
+    "telemetry_ship_state": {
+      "ht": "State",
+      "at": ""
+    },
+    "telemetry_power": {
+      "ht": "Power",
+      "at": ""
+    },
+    "telemetry_power_powerplants": {
+      "ht": "Power plants",
+      "at": ""
+    },
+    "telemetry_power_engines": {
+      "ht": "Engines",
+      "at": ""
+    },
+    "telemetry_power_weapons": {
+      "ht": "Weapons",
+      "at": ""
+    },
+    "telemetry_power_coolers": {
+      "ht": "Coolers",
+      "at": ""
+    },
+    "telemetry_power_life_support": {
+      "ht": "Life support",
+      "at": ""
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "Gravity",
+      "at": ""
+    },
+    "telemetry_power_sensors": {
+      "ht": "Sensors",
+      "at": ""
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "Shield generators",
+      "at": ""
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "Shield emitters",
+      "at": ""
+    },
+    "telemetry_on": {
+      "ht": "On",
+      "at": ""
+    },
+    "telemetry_off_state": {
+      "ht": "Off",
+      "at": ""
+    },
+    "telemetry_landed": {
+      "ht": "Landed",
+      "at": ""
+    },
+    "telemetry_flying": {
+      "ht": "Flying",
+      "at": ""
+    },
+    "telemetry_gear_up": {
+      "ht": "Gear up",
+      "at": ""
+    },
+    "telemetry_gear_down": {
+      "ht": "Gear down",
+      "at": ""
+    },
+    "telemetry_lights_on": {
+      "ht": "Lights on",
+      "at": ""
+    },
+    "telemetry_lights_off": {
+      "ht": "Lights off",
+      "at": ""
+    },
+    "telemetry_doors_locked": {
+      "ht": "Doors locked",
+      "at": ""
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "Doors unlocked",
+      "at": ""
+    },
+    "telemetry_decoys": {
+      "ht": "{count} decoys",
+      "at": ""
+    },
+    "telemetry_noise": {
+      "ht": "{count} noise",
+      "at": ""
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "Quantum: aligning",
+      "at": ""
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "Quantum travel",
+      "at": ""
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "Quantum: cooling down",
+      "at": ""
+    },
+    "telemetry_wallet": {
+      "ht": "Wallet",
+      "at": ""
+    },
+    "telemetry_where": {
+      "ht": "Location",
+      "at": ""
+    },
+    "telemetry_zone": {
+      "ht": "Zone",
+      "at": ""
+    },
+    "telemetry_seat": {
+      "ht": "Seat",
+      "at": ""
+    },
+    "telemetry_vitals": {
+      "ht": "Vitals",
+      "at": ""
+    },
+    "telemetry_body": {
+      "ht": "Body",
+      "at": ""
+    },
+    "telemetry_heart_rate": {
+      "ht": "Heart rate",
+      "at": ""
+    },
+    "telemetry_body_temperature": {
+      "ht": "Body temperature",
+      "at": ""
+    },
+    "telemetry_gravity": {
+      "ht": "Gravity",
+      "at": ""
+    },
+    "telemetry_crime_stat": {
+      "ht": "CrimeStat",
+      "at": ""
+    },
+    "telemetry_outside": {
+      "ht": "Outside",
+      "at": ""
+    },
+    "telemetry_air": {
+      "ht": "Air",
+      "at": ""
+    },
+    "telemetry_temperature": {
+      "ht": "Temperature",
+      "at": ""
+    },
+    "telemetry_radiation": {
+      "ht": "Radiation",
+      "at": ""
+    },
+    "telemetry_breathable": {
+      "ht": "Breathable",
+      "at": ""
+    },
+    "telemetry_not_breathable": {
+      "ht": "Not breathable",
+      "at": ""
+    },
+    "telemetry_game": {
+      "ht": "Game",
+      "at": ""
+    },
+    "telemetry_state": {
+      "ht": "State",
+      "at": ""
+    },
+    "telemetry_fps": {
+      "ht": "FPS",
+      "at": ""
+    },
+    "telemetry_ping": {
+      "ht": "Ping",
+      "at": ""
+    },
+    "telemetry_server_fps": {
+      "ht": "Server FPS",
+      "at": ""
+    },
+    "telemetry_shard": {
+      "ht": "Shard",
+      "at": ""
+    },
+    "telemetry_state_front_end": {
+      "ht": "Main menu",
+      "at": ""
+    },
+    "telemetry_state_loading": {
+      "ht": "Loading",
+      "at": ""
+    },
+    "telemetry_state_in_game": {
+      "ht": "In game",
+      "at": ""
+    },
+    "telemetry_channel": {
+      "ht": "Channel",
+      "at": ""
+    },
+    "telemetry_language": {
+      "ht": "Language",
+      "at": ""
+    },
+    "telemetry_applied": {
+      "ht": "Strings applied",
+      "at": ""
+    },
+    "telemetry_reader": {
+      "ht": "Telemetry",
+      "at": ""
+    },
+    "telemetry_applied_yes": {
+      "ht": "Yes",
+      "at": ""
+    },
+    "telemetry_applied_no": {
+      "ht": "No",
+      "at": ""
+    },
+    "telemetry_status_off": {
+      "ht": "Off",
+      "at": ""
+    },
+    "telemetry_status_waiting": {
+      "ht": "Waiting for the game",
+      "at": ""
+    },
+    "telemetry_status_live": {
+      "ht": "Reading",
+      "at": ""
+    },
+    "telemetry_status_no_reader": {
+      "ht": "Reader missing",
+      "at": ""
+    },
+    "telemetry_data_age": {
+      "ht": "Data age",
+      "at": ""
+    },
+    "telemetry_uex_prices": {
+      "ht": "UEX prices",
+      "at": ""
+    },
+    "telemetry_uex_shops": {
+      "ht": "UEX shops",
+      "at": ""
+    },
+    "telemetry_enhancements": {
+      "ht": "Enhancements",
+      "at": ""
+    },
+    "telemetry_age_now": {
+      "ht": "Just now",
+      "at": ""
+    },
+    "telemetry_age_minutes": {
+      "ht": "{count} min ago",
+      "at": ""
+    },
+    "telemetry_age_hours": {
+      "ht": "{count} h ago",
+      "at": ""
+    },
+    "telemetry_age_days": {
+      "ht": "{count} days ago",
+      "at": ""
     }
   },
   "overlay": {
@@ -4305,7 +4549,7 @@
       "at": ""
     },
     "telemetry_group": {
-      "ht": "Game telemetry (test)",
+      "ht": "Game telemetry",
       "at": ""
     },
     "scan_decoder": {
@@ -4462,22 +4706,6 @@
     },
     "live_blueprint_watch_hint": {
       "ht": "While the overlay runs, blueprints you receive in game are read from Game.log and marked owned.",
-      "at": ""
-    },
-    "telemetry_open_btn": {
-      "ht": "Open Telemetry",
-      "at": ""
-    },
-    "telemetry_close_btn": {
-      "ht": "Close Telemetry",
-      "at": ""
-    },
-    "telemetry_window_hint": {
-      "ht": "Opens the telemetry panel as a separate window you can move to another monitor, where its readouts grow to fill the window. Its Dock button puts it at the screen edge over the game instead, and Undock brings the window back. Pick where it docks on the panel itself: the place on its small map of the screen (or below), and the screen with the button beside the map. For now it shows sample values, not data from the game.",
-      "at": ""
-    },
-    "telemetry_dock_position": {
-      "ht": "Docked position:",
       "at": ""
     },
     "drawer": {
@@ -4678,6 +4906,46 @@
     },
     "put_all_back": {
       "ht": "Put every tab back",
+      "at": ""
+    },
+    "read_telemetry": {
+      "ht": "Read game telemetry",
+      "at": ""
+    },
+    "read_telemetry_hint": {
+      "ht": "Off by default. It adds three lines to the game's user.cfg, and turning it off takes them out. Restart Star Citizen after you change it. Smart Citizen only reads the feed and never sends anything to the game.",
+      "at": ""
+    },
+    "telemetry_status": {
+      "ht": "Telemetry: {status}",
+      "at": ""
+    },
+    "telemetry_cfg_failed": {
+      "ht": "Could not change these user.cfg files:\n{files}",
+      "at": ""
+    },
+    "drawer_ship": {
+      "ht": "Ship",
+      "at": ""
+    },
+    "drawer_ship_hint": {
+      "ht": "Your ship from the game's telemetry: speed, shields, hull, fuel, warning lights and power. Needs Read game telemetry.",
+      "at": ""
+    },
+    "drawer_player": {
+      "ht": "Player",
+      "at": ""
+    },
+    "drawer_player_hint": {
+      "ht": "You from the game's telemetry: wallet, location, vitals and surroundings. Needs Read game telemetry.",
+      "at": ""
+    },
+    "drawer_info": {
+      "ht": "Info",
+      "at": ""
+    },
+    "drawer_info_hint": {
+      "ht": "How the game runs (FPS, ping, server), Smart Citizen's channel, language and applied state, and how old its data is.",
       "at": ""
     }
   },

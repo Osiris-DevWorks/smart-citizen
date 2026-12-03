@@ -61,7 +61,7 @@ Das Overlay ist aus, bis du es startest. Während es läuft, bleibt alles, was e
 
 Es liest nie den Speicher des Spiels, hängt sich nie ins Spiel ein und schleust nichts ein, und es sendet nie Eingaben an das Spiel.
 
-Die **Spieltelemetrie (Test)** im Overlay-Tab ist vom Overlay getrennt und aus, bis du sie öffnest. Vorerst zeigt sie Beispielwerte und liest nichts aus dem Spiel. Solange sie offen ist, fragt sie Windows, auf welchem Bildschirm das Fenster des Spiels liegt, damit sie diesen Bildschirm nie füllt, und solange sie am Bildschirmrand angedockt ist, auch dieselben zwei Dinge wie die Schublade (welches Fenster im Vordergrund ist und ob der Mauszeiger sichtbar ist). Nichts von dem, was sie zeigt oder fragt, verlässt deinen Computer.
+**Spieltelemetrie lesen** im Overlay-Tab ist aus, bis du es einschaltest. Solange es an ist, fügt Smart Citizen der `user.cfg` von Star Citizen in jedem installierten Kanal drei Zeilen hinzu (Ausschalten nimmt sie wieder heraus), und während das Overlay läuft, liest es den Telemetrie-Feed, den das Spiel selbst auf diesem PC anbietet (127.0.0.1, Port 2942), um die Tabs Schiff, Spieler und Info der Schublade zu füllen. Es liest diesen Feed nur: Es sendet dem Spiel nie einen Befehl oder eine Eingabe, und nichts davon verlässt deinen Computer.
 
 ### Was Smart Citizen **nicht** tut
 

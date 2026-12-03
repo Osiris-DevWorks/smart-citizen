@@ -226,6 +226,9 @@ common_args = [
     '--hidden-import=src.utils.progress_sink',
     '--hidden-import=src.utils.dataforge_patcher',
     '--collect-all=lxml',
+    # #636: the game telemetry reader imports grpc lazily inside its worker
+    # thread; collect it whole so its native module and certificates come too.
+    '--collect-all=grpc',
     # scripts/generate_enhancements_ini.py is loaded dynamically via
     # importlib at runtime (see EnhancementsGeneratorWorker), so
     # PyInstaller's static import graph can't see its dependencies.

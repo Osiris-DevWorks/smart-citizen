@@ -3702,73 +3702,9 @@
       "ht": "",
       "at": "채굴 스캔 해독기가 오류로 중지되었습니다. 다시 시도하려면 오버레이를 다시 시작하세요. 자세한 내용은 로그 탭에 있습니다."
     },
-    "telemetry_title": {
-      "ht": "",
-      "at": "게임 텔레메트리"
-    },
-    "telemetry_waiting": {
-      "ht": "",
-      "at": "게임의 텔레메트리를 기다리는 중입니다."
-    },
-    "telemetry_placeholder": {
-      "ht": "",
-      "at": "게임에서 온 값이 아닌 샘플 값입니다. Star Citizen이 텔레메트리를 보내면 실제 정보가 여기에 표시됩니다."
-    },
-    "telemetry_sample": {
-      "ht": "",
-      "at": "샘플 데이터"
-    },
-    "section_telemetry": {
-      "ht": "",
-      "at": "텔레메트리"
-    },
-    "telemetry_dock": {
-      "ht": "",
-      "at": "도킹"
-    },
-    "telemetry_dock_hint": {
-      "ht": "",
-      "at": "오버레이 서랍처럼 게임 위의 화면 가장자리에 붙입니다."
-    },
-    "telemetry_undock": {
-      "ht": "",
-      "at": "도킹 해제"
-    },
-    "telemetry_undock_hint": {
-      "ht": "",
-      "at": "다른 모니터에서 쓸 수 있도록 별도의 창으로 만듭니다."
-    },
-    "telemetry_place": {
-      "ht": "",
-      "at": "도킹할 곳:"
-    },
     "telemetry_screen_game": {
       "ht": "",
       "at": "게임 화면"
-    },
-    "telemetry_screen_hint": {
-      "ht": "",
-      "at": "도킹하고 전체 화면으로 채울 화면입니다. 클릭하면 다음 화면으로 바뀝니다."
-    },
-    "telemetry_full_screen": {
-      "ht": "",
-      "at": "전체 화면"
-    },
-    "telemetry_full_screen_hint": {
-      "ht": "",
-      "at": "아래에 표시된 화면을 텔레메트리 창으로 가득 채웁니다."
-    },
-    "telemetry_full_screen_game_hint": {
-      "ht": "",
-      "at": "게임이 이 화면에 있습니다. 채우려면 아래에서 다른 화면을 고르세요."
-    },
-    "telemetry_exit_full_screen": {
-      "ht": "",
-      "at": "전체 화면 종료"
-    },
-    "telemetry_exit_full_screen_hint": {
-      "ht": "",
-      "at": "일반 창으로 돌아갑니다. Esc 키로도 됩니다."
     },
     "telemetry_shields": {
       "ht": "",
@@ -3790,10 +3726,6 @@
       "ht": "",
       "at": "부스트"
     },
-    "telemetry_pilot": {
-      "ht": "",
-      "at": "조종사"
-    },
     "telemetry_vital_health": {
       "ht": "",
       "at": "체력"
@@ -3813,14 +3745,6 @@
     "telemetry_armistice": {
       "ht": "",
       "at": "휴전 구역"
-    },
-    "telemetry_speed_line": {
-      "ht": "",
-      "at": "m/s   {g} G"
-    },
-    "telemetry_game_line": {
-      "ht": "",
-      "at": "{fps} FPS  ·  핑 {ping} ms  ·  서버 {server_fps} FPS"
     },
     "section_blueprints": {
       "ht": "",
@@ -4509,6 +4433,326 @@
     "commodity_route_named": {
       "ht": "",
       "at": "{commodity}: {route}"
+    },
+    "section_ship": {
+      "ht": "",
+      "at": "함선"
+    },
+    "section_player": {
+      "ht": "",
+      "at": "플레이어"
+    },
+    "section_info": {
+      "ht": "",
+      "at": "정보"
+    },
+    "telemetry_off": {
+      "ht": "",
+      "at": "게임 텔레메트리가 꺼져 있습니다. 오버레이 탭에서 '게임 텔레메트리 읽기'를 켠 다음 Star Citizen을 다시 시작하세요."
+    },
+    "telemetry_no_reader": {
+      "ht": "",
+      "at": "텔레메트리 리더를 불러올 수 없습니다. Smart Citizen을 다시 설치하세요."
+    },
+    "telemetry_waiting_game": {
+      "ht": "",
+      "at": "게임을 기다리는 중입니다. Star Citizen을 실행하고 게임에 들어가세요. 아무것도 나오지 않으면 텔레메트리를 켠 상태로 Star Citizen을 한 번 다시 시작하세요."
+    },
+    "telemetry_no_ship": {
+      "ht": "",
+      "at": "함선에 타고 있지 않습니다. 함선 좌석에 앉으면 여기에 표시됩니다."
+    },
+    "telemetry_waiting_player": {
+      "ht": "",
+      "at": "게임에서 캐릭터 데이터를 기다리는 중입니다."
+    },
+    "telemetry_speed": {
+      "ht": "",
+      "at": "m/s"
+    },
+    "telemetry_speed_g": {
+      "ht": "",
+      "at": "m/s   {g} G"
+    },
+    "telemetry_lights": {
+      "ht": "",
+      "at": "경고등"
+    },
+    "telemetry_ship_state": {
+      "ht": "",
+      "at": "상태"
+    },
+    "telemetry_power": {
+      "ht": "",
+      "at": "전원"
+    },
+    "telemetry_power_powerplants": {
+      "ht": "",
+      "at": "발전기"
+    },
+    "telemetry_power_engines": {
+      "ht": "",
+      "at": "엔진"
+    },
+    "telemetry_power_weapons": {
+      "ht": "",
+      "at": "무기"
+    },
+    "telemetry_power_coolers": {
+      "ht": "",
+      "at": "냉각기"
+    },
+    "telemetry_power_life_support": {
+      "ht": "",
+      "at": "생명 유지"
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "",
+      "at": "중력"
+    },
+    "telemetry_power_sensors": {
+      "ht": "",
+      "at": "센서"
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "",
+      "at": "보호막 발생기"
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "",
+      "at": "보호막 방출기"
+    },
+    "telemetry_on": {
+      "ht": "",
+      "at": "켜짐"
+    },
+    "telemetry_off_state": {
+      "ht": "",
+      "at": "꺼짐"
+    },
+    "telemetry_landed": {
+      "ht": "",
+      "at": "착륙"
+    },
+    "telemetry_flying": {
+      "ht": "",
+      "at": "비행 중"
+    },
+    "telemetry_gear_up": {
+      "ht": "",
+      "at": "랜딩기어 접힘"
+    },
+    "telemetry_gear_down": {
+      "ht": "",
+      "at": "랜딩기어 펼침"
+    },
+    "telemetry_lights_on": {
+      "ht": "",
+      "at": "조명 켜짐"
+    },
+    "telemetry_lights_off": {
+      "ht": "",
+      "at": "조명 꺼짐"
+    },
+    "telemetry_doors_locked": {
+      "ht": "",
+      "at": "문 잠김"
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "",
+      "at": "문 열림"
+    },
+    "telemetry_decoys": {
+      "ht": "",
+      "at": "디코이 {count}"
+    },
+    "telemetry_noise": {
+      "ht": "",
+      "at": "노이즈 {count}"
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "",
+      "at": "퀀텀: 정렬 중"
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "",
+      "at": "퀀텀 이동 중"
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "",
+      "at": "퀀텀: 냉각 중"
+    },
+    "telemetry_wallet": {
+      "ht": "",
+      "at": "지갑"
+    },
+    "telemetry_where": {
+      "ht": "",
+      "at": "위치"
+    },
+    "telemetry_zone": {
+      "ht": "",
+      "at": "구역"
+    },
+    "telemetry_seat": {
+      "ht": "",
+      "at": "좌석"
+    },
+    "telemetry_vitals": {
+      "ht": "",
+      "at": "생체 신호"
+    },
+    "telemetry_body": {
+      "ht": "",
+      "at": "신체"
+    },
+    "telemetry_heart_rate": {
+      "ht": "",
+      "at": "심박수"
+    },
+    "telemetry_body_temperature": {
+      "ht": "",
+      "at": "체온"
+    },
+    "telemetry_gravity": {
+      "ht": "",
+      "at": "중력"
+    },
+    "telemetry_crime_stat": {
+      "ht": "",
+      "at": "CrimeStat"
+    },
+    "telemetry_outside": {
+      "ht": "",
+      "at": "외부"
+    },
+    "telemetry_air": {
+      "ht": "",
+      "at": "공기"
+    },
+    "telemetry_temperature": {
+      "ht": "",
+      "at": "온도"
+    },
+    "telemetry_radiation": {
+      "ht": "",
+      "at": "방사선"
+    },
+    "telemetry_breathable": {
+      "ht": "",
+      "at": "호흡 가능"
+    },
+    "telemetry_not_breathable": {
+      "ht": "",
+      "at": "호흡 불가"
+    },
+    "telemetry_game": {
+      "ht": "",
+      "at": "게임"
+    },
+    "telemetry_state": {
+      "ht": "",
+      "at": "상태"
+    },
+    "telemetry_fps": {
+      "ht": "",
+      "at": "FPS"
+    },
+    "telemetry_ping": {
+      "ht": "",
+      "at": "핑"
+    },
+    "telemetry_server_fps": {
+      "ht": "",
+      "at": "서버 FPS"
+    },
+    "telemetry_shard": {
+      "ht": "",
+      "at": "샤드"
+    },
+    "telemetry_state_front_end": {
+      "ht": "",
+      "at": "메인 메뉴"
+    },
+    "telemetry_state_loading": {
+      "ht": "",
+      "at": "로딩 중"
+    },
+    "telemetry_state_in_game": {
+      "ht": "",
+      "at": "게임 중"
+    },
+    "telemetry_channel": {
+      "ht": "",
+      "at": "채널"
+    },
+    "telemetry_language": {
+      "ht": "",
+      "at": "언어"
+    },
+    "telemetry_applied": {
+      "ht": "",
+      "at": "문자열 적용"
+    },
+    "telemetry_reader": {
+      "ht": "",
+      "at": "텔레메트리"
+    },
+    "telemetry_applied_yes": {
+      "ht": "",
+      "at": "예"
+    },
+    "telemetry_applied_no": {
+      "ht": "",
+      "at": "아니요"
+    },
+    "telemetry_status_off": {
+      "ht": "",
+      "at": "꺼짐"
+    },
+    "telemetry_status_waiting": {
+      "ht": "",
+      "at": "게임 대기 중"
+    },
+    "telemetry_status_live": {
+      "ht": "",
+      "at": "읽는 중"
+    },
+    "telemetry_status_no_reader": {
+      "ht": "",
+      "at": "리더 없음"
+    },
+    "telemetry_data_age": {
+      "ht": "",
+      "at": "데이터 경과 시간"
+    },
+    "telemetry_uex_prices": {
+      "ht": "",
+      "at": "UEX 가격"
+    },
+    "telemetry_uex_shops": {
+      "ht": "",
+      "at": "UEX 상점"
+    },
+    "telemetry_enhancements": {
+      "ht": "",
+      "at": "향상"
+    },
+    "telemetry_age_now": {
+      "ht": "",
+      "at": "방금"
+    },
+    "telemetry_age_minutes": {
+      "ht": "",
+      "at": "{count}분 전"
+    },
+    "telemetry_age_hours": {
+      "ht": "",
+      "at": "{count}시간 전"
+    },
+    "telemetry_age_days": {
+      "ht": "",
+      "at": "{count}일 전"
     }
   },
   "overlay": {
@@ -4542,7 +4786,7 @@
     },
     "telemetry_group": {
       "ht": "",
-      "at": "게임 텔레메트리 (테스트)"
+      "at": "게임 텔레메트리"
     },
     "scan_decoder": {
       "ht": "",
@@ -4699,22 +4943,6 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "오버레이가 실행되는 동안 게임에서 받은 설계도를 Game.log에서 읽어 보유로 표시합니다."
-    },
-    "telemetry_open_btn": {
-      "ht": "",
-      "at": "텔레메트리 열기"
-    },
-    "telemetry_close_btn": {
-      "ht": "",
-      "at": "텔레메트리 닫기"
-    },
-    "telemetry_window_hint": {
-      "ht": "",
-      "at": "텔레메트리를 다른 모니터로 옮길 수 있는 별도의 창으로 엽니다. 표시 내용은 창 크기에 맞춰 커집니다. 도킹 버튼을 누르면 화면 가장자리에, 게임 위에 붙고, 도킹 해제 버튼을 누르면 다시 창이 됩니다. 도킹할 곳은 텔레메트리에서 직접 고릅니다. 위치는 작은 화면 지도(또는 아래)에서, 화면은 지도 옆의 버튼으로 고릅니다. 지금은 게임 데이터가 아닌 샘플 값을 표시합니다."
-    },
-    "telemetry_dock_position": {
-      "ht": "",
-      "at": "도킹 위치:"
     },
     "drawer": {
       "ht": "",
@@ -4915,6 +5143,46 @@
     "put_all_back": {
       "ht": "",
       "at": "모든 탭 되돌리기"
+    },
+    "read_telemetry": {
+      "ht": "",
+      "at": "게임 텔레메트리 읽기"
+    },
+    "read_telemetry_hint": {
+      "ht": "",
+      "at": "기본값은 꺼짐입니다. 게임의 user.cfg에 세 줄을 추가하고, 끄면 다시 지웁니다. 변경한 뒤 Star Citizen을 다시 시작하세요. Smart Citizen은 데이터를 읽기만 하며 게임에 아무것도 보내지 않습니다."
+    },
+    "telemetry_status": {
+      "ht": "",
+      "at": "텔레메트리: {status}"
+    },
+    "telemetry_cfg_failed": {
+      "ht": "",
+      "at": "다음 user.cfg 파일을 변경할 수 없습니다:\n{files}"
+    },
+    "drawer_ship": {
+      "ht": "",
+      "at": "함선"
+    },
+    "drawer_ship_hint": {
+      "ht": "",
+      "at": "텔레메트리로 보는 함선: 속도, 보호막, 선체, 연료, 경고등, 전원. '게임 텔레메트리 읽기'가 필요합니다."
+    },
+    "drawer_player": {
+      "ht": "",
+      "at": "플레이어"
+    },
+    "drawer_player_hint": {
+      "ht": "",
+      "at": "텔레메트리로 보는 나: 지갑, 위치, 생체 신호, 주변 환경. '게임 텔레메트리 읽기'가 필요합니다."
+    },
+    "drawer_info": {
+      "ht": "",
+      "at": "정보"
+    },
+    "drawer_info_hint": {
+      "ht": "",
+      "at": "게임 상태(FPS, 핑, 서버), Smart Citizen의 채널, 언어, 적용 상태, 데이터 경과 시간."
     }
   },
   "shader_cache": {

@@ -1316,9 +1316,8 @@ class MainWindow(QMainWindow):
         self.overlay_tab.overlay_toggled.connect(lambda on: self.sco_btn.setChecked(on))
         self.overlay_tab.options_changed.connect(self._apply_sco_options)
         self.overlay_tab.panel_opacity_changed.connect(self._apply_sco_panel_opacity)
-        self.overlay_tab.telemetry_window_toggled.connect(self._set_telemetry_window_open)
-        # Its docked position is one of the tab's pickers.
-        self.overlay_tab.options_changed.connect(self._sync_telemetry_window)
+        # Read game telemetry (#636): the user.cfg lines and the reader.
+        self.overlay_tab.read_telemetry_toggled.connect(self._on_read_telemetry_toggled)
         # The drawer's detached tabs and their saved layouts (#631).
         self.overlay_tab.layout_use_requested.connect(self._use_sco_layout)
         self.overlay_tab.layout_save_requested.connect(self._save_sco_layout)
@@ -1332,11 +1331,14 @@ class MainWindow(QMainWindow):
         # Set while the live watch waits for the first load of strings (#627).
         self._sco_log_waits_for_strings = False
         self._sco_log_worker = None
-        # The game telemetry panel (a test, a placeholder for now), built the
-        # first time the Overlay tab's button opens it: docked at a screen
-        # edge or its own window (sco_telemetry.TelemetryPanel). It follows
-        # its button alone and needs no running overlay.
-        self._telemetry = None
+        # The game telemetry reader (#636, workers.GameTelemetryWorker): runs
+        # while the overlay runs with the Overlay tab's Read game telemetry
+        # switch on, feeding the drawer's Ship, Player and Info tabs.
+        self._telemetry_worker = None
+        self._telemetry_status = "off"
+        self._telemetry_snapshot = None
+        self._telemetry_cfg_failed: list = []
+        self._telemetry_commodity = (None, None)
         # The Item Finder's shop data load (UEX, 4.0.0), and the data and
         # error it last gave, kept for a drawer built after it finished.
         self._uex_shop_worker = None
@@ -2930,6 +2932,8 @@ class MainWindow(QMainWindow):
         # call, and it starts dirty too, so skipping that call loses nothing.
         if hasattr(self, "simple_page"):
             self.simple_page.set_apply_dirty(dirty)
+        if getattr(self, "_sco_overlay", None) is not None:
+            self._push_sco_info()
 
     def _mark_apply_dirty(self, *_args):
         """Something that Apply to Game would pick up changed — light the
@@ -3873,9 +3877,6 @@ class MainWindow(QMainWindow):
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         if hasattr(self, "overlay_tab"):
             self.overlay_tab.refresh_styles()
-        telemetry = getattr(self, "_telemetry", None)   # may run before setup_ui sets it
-        if telemetry is not None:
-            telemetry.refresh_colors()
         if hasattr(self, "simple_page"):
             self.simple_page.refresh_styles()
         self._render_document_browsers()
@@ -5481,11 +5482,6 @@ class MainWindow(QMainWindow):
             # persisting geometry would have no visible effect.
             if not getattr(self, "_geometry_restored", False):
                 self._size_window_for_mode(AppSettings.get_ui_mode())
-            # The telemetry window opens again when it was left open. One pass
-            # of the event loop later, once this window is up: opened here it
-            # ends up behind this window (measured).
-            if AppSettings.get_sco_telemetry_window_open():
-                QTimer.singleShot(0, self._sync_telemetry_window)
         self._maybe_start_first_run_tutorial()
 
     def _default_advanced_windowed_size(self) -> QSize:
@@ -5913,8 +5909,6 @@ class MainWindow(QMainWindow):
         self.overlay_tab.retranslate_ui()
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.retranslate_ui()
-        if self._telemetry is not None:
-            self._telemetry.retranslate_ui()
 
         # About / FAQ / Legal tab bodies and the Help panel — loaded from a
         # per-language doc file (get_localized_doc_path) but only rendered at
@@ -8096,10 +8090,8 @@ class MainWindow(QMainWindow):
         self._stop_sco_overlay()
         if self._sco_overlay is not None:
             self._sco_overlay.wait_for_reader(2000)
-        # The telemetry panel goes with the main window. Hiding it saves its
-        # window's place, and it stays saved as open for the next start.
-        if self._telemetry is not None:
-            self._telemetry.set_open(False)
+        # The telemetry reader ends within a moment of its call's cancel.
+        self._stop_telemetry_reader(wait=True)
         # A shop data fetch ends within its request timeouts; a QThread
         # dropped while it runs would abort the exit.
         if self._uex_shop_worker is not None:
@@ -9419,21 +9411,8 @@ class MainWindow(QMainWindow):
         self._stop_sco_log_watcher()
         if self._sco_overlay is not None:
             self._sco_overlay.stop()
-        self._hand_drawer_to_telemetry()
+        self._sync_telemetry_reader()
         self._mirror_sco_running(False)
-
-    def _hand_drawer_to_telemetry(self):
-        """Give the telemetry panel the overlay's drawer while the overlay
-        runs (None when it does not): docked at the drawer's place, the panel
-        becomes one of its tabs, so the two never lie over each other. Run on
-        the overlay's start and every change of its switches
-        (``_apply_sco_options``), on its stop, and when the panel is built."""
-        telemetry = getattr(self, "_telemetry", None)   # closeEvent may run first
-        if telemetry is None:
-            return
-        overlay = self._sco_overlay
-        running = overlay is not None and overlay.is_running()
-        telemetry.set_drawer(overlay.drawer if running else None)
 
     def _mirror_sco_running(self, running: bool):
         """Show the overlay's state on the Overlay tab's and the Simple page's
@@ -9458,9 +9437,8 @@ class MainWindow(QMainWindow):
         self._apply_sco_panel_opacity(AppSettings.get_sco_panel_opacity())
         if not self._sco_overlay.is_running():
             return
-        # The drawer may have moved, hidden or lost its sections: the
-        # telemetry panel docked at its place follows at once.
-        self._hand_drawer_to_telemetry()
+        self._sync_telemetry_reader()
+        self._push_sco_info()
         self._refresh_sco_shops()
         self._refresh_sco_commodities()
         if AppSettings.get_sco_option(AppSettings.SCO_LIVE_BLUEPRINT_WATCH):
@@ -9471,14 +9449,11 @@ class MainWindow(QMainWindow):
 
     def _apply_sco_panel_opacity(self, percent: int):
         """The Overlay tab's Panel opacity (#634), live while its slider
-        moves: the drawer with its detached tabs, and the docked telemetry
-        panel, whichever exist."""
+        moves: the drawer with its detached tabs."""
         from src.gui.sco_overlay import panel_alpha
         alpha = panel_alpha(percent)
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.set_panel_alpha(alpha)
-        if self._telemetry is not None:
-            self._telemetry.set_panel_alpha(alpha)
 
     def _refresh_sco_shops(self):
         """Load the Item Finder's shop data when the finder is shown and
@@ -9524,6 +9499,7 @@ class MainWindow(QMainWindow):
         self._uex_shops_error = error
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.set_shop_data(self._uex_shops, error)
+            self._push_sco_info()
 
     def _refresh_sco_commodities(self, force: bool = False):
         """Load the Commodity tab's prices when the tab is shown and none are
@@ -9566,6 +9542,7 @@ class MainWindow(QMainWindow):
         self._uex_commodities_error = error
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.commodity.set_data(self._uex_commodities, error)
+            self._push_sco_info()
 
     def _want_sco_distances(self, pairs):
         """The Commodity tab needs these terminal distances: ask UEX for them
@@ -9676,38 +9653,117 @@ class MainWindow(QMainWindow):
         self.overlay_tab.set_option(AppSettings.SCO_SCAN_DECODER, on)
         self._apply_sco_options()
 
-    def _set_telemetry_window_open(self, is_open: bool):
-        """The Overlay tab's button: open or close the game telemetry panel.
-        Saved, so a panel left open opens again at the next start."""
-        AppSettings.set_sco_telemetry_window_open(is_open)
-        self._sync_telemetry_window()
+    # -- game telemetry (#636) -------------------------------------------------
 
-    def _sync_telemetry_window(self):
-        """Show or hide the game telemetry panel (a test, a placeholder for
-        now) as saved: docked at a screen edge or its own window, and where.
-        Run when the Overlay tab's button is clicked or one of its pickers
-        changes, and when the main window first shows, so a panel left open
-        opens again at the next start. It is built the first time it is wanted."""
-        wanted = (AppSettings.get_sco_telemetry_window_open()
-                  and not self._close_committed)
-        if self._telemetry is None:
-            if not wanted:
-                return
-            from src.gui.sco_telemetry import TelemetryPanel
-            self._telemetry = TelemetryPanel(self.windowIcon(), self)
-            self._telemetry.closed_by_user.connect(self._on_telemetry_window_closed)
-            # A place picked on the panel itself shows on the tab's picker too.
-            self._telemetry.dock_position_changed.connect(
-                self.overlay_tab.set_telemetry_dock_position)
-            self._apply_sco_panel_opacity(AppSettings.get_sco_panel_opacity())
-            self._hand_drawer_to_telemetry()
-        self._telemetry.set_open(wanted)
+    def _on_read_telemetry_toggled(self, on: bool):
+        """The Overlay tab's Read game telemetry switch (already saved): add
+        or take out the user.cfg lines in every installed channel, then start
+        or stop the reader."""
+        from src.utils.user_cfg import set_telemetry_in_installed_channels
+        self._telemetry_cfg_failed = set_telemetry_in_installed_channels(on)
+        self._sync_telemetry_reader()
 
-    def _on_telemetry_window_closed(self):
-        """The player closed the telemetry window with its own X: saved as
-        closed, and the Overlay tab's button offers to open it again."""
-        AppSettings.set_sco_telemetry_window_open(False)
-        self.overlay_tab.set_telemetry_window_open(False)
+    def _telemetry_wanted(self) -> bool:
+        overlay = getattr(self, "_sco_overlay", None)   # closeEvent may run first
+        return (overlay is not None and overlay.is_running()
+                and AppSettings.get_sco_read_telemetry()
+                and not self._close_committed)
+
+    def _sync_telemetry_reader(self):
+        """Run the reader while the overlay runs with the switch on, and stop
+        it otherwise. Run on the overlay's start (through
+        ``_apply_sco_options``), its stop and every change of the switch."""
+        if not hasattr(self, "overlay_tab"):
+            return
+        if self._telemetry_wanted():
+            if self._telemetry_worker is None:
+                from src.utils.user_cfg import set_telemetry_in_installed_channels
+                # The lines may have gone (a game update, another tool): put
+                # them back. A file that already has them is not written.
+                self._telemetry_cfg_failed = set_telemetry_in_installed_channels(True)
+                from src.gui.workers import GameTelemetryWorker
+                worker = GameTelemetryWorker()
+                worker.status_changed.connect(
+                    lambda status, w=worker: self._on_telemetry_status(w, status))
+                worker.state_changed.connect(
+                    lambda snapshot, w=worker: self._on_telemetry_state(w, snapshot))
+                worker.finished.connect(lambda w=worker: self._on_telemetry_reader_done(w))
+                self._telemetry_worker = worker
+                self._telemetry_status = "waiting"
+                worker.start()
+        else:
+            self._stop_telemetry_reader()
+            self._telemetry_status = "off"
+            self._telemetry_snapshot = None
+        self._show_telemetry()
+
+    def _stop_telemetry_reader(self, wait: bool = False):
+        worker = getattr(self, "_telemetry_worker", None)
+        if worker is None:
+            return
+        self._telemetry_worker = None
+        worker.stop()
+        if wait:
+            worker.wait(5000)
+
+    def _on_telemetry_status(self, worker, status: str):
+        if worker is not self._telemetry_worker:
+            return
+        self._telemetry_status = status
+        self._show_telemetry()
+
+    def _on_telemetry_state(self, worker, snapshot):
+        if worker is not self._telemetry_worker:
+            return
+        self._telemetry_snapshot = snapshot
+        self._show_telemetry()
+
+    def _on_telemetry_reader_done(self, worker):
+        """A reader ended: reaped here, on the GUI thread. One that ended on
+        its own (no grpcio) keeps its status for the tabs."""
+        worker.wait()
+        worker.deleteLater()
+        if worker is self._telemetry_worker:
+            self._telemetry_worker = None
+
+    def _show_telemetry(self):
+        """Hand the reader's status and state to the drawer's tabs, the
+        Commodity tab's Ship and Wallet, and the Overlay tab's status line."""
+        status, snapshot = self._telemetry_status, self._telemetry_snapshot
+        self.overlay_tab.set_telemetry_status(status, self._telemetry_cfg_failed)
+        drawer = self._sco_drawer()
+        if drawer is None:
+            return
+        drawer.set_telemetry(status, snapshot)
+        ship = snapshot.ship if snapshot is not None else None
+        player = snapshot.player if snapshot is not None else None
+        commodity = ((ship.name or None) if ship is not None else None,
+                     player.wallet if player is not None else None)
+        # Five times a second: the routes are worked out again only when the
+        # ship or the wallet changed.
+        if commodity != self._telemetry_commodity:
+            self._telemetry_commodity = commodity
+            drawer.commodity.set_telemetry(ship=commodity[0], wallet=commodity[1])
+
+    def _push_sco_info(self):
+        """Smart Citizen's own state for the drawer's Info tab: the channel,
+        the language, whether the game has the strings applied, and when the
+        UEX data was fetched and the enhancements generated."""
+        drawer = self._sco_drawer()
+        if drawer is None:
+            return
+        loaded = bool(getattr(self, "entries", None))
+        drawer.info.set_app_state(AppSettings.get_active_channel(),
+                                  AppSettings.get_selected_language(),
+                                  (not self._apply_dirty) if loaded else None)
+        stamp = AppSettings.get_base_ini_leaf().parent / AppSettings.ENHANCEMENTS_STAMP_NAME
+        try:
+            generated = stamp.stat().st_mtime if stamp.stat().st_size else None
+        except OSError:
+            generated = None
+        prices = self._uex_commodities.fetched_at if self._uex_commodities is not None else None
+        shops = self._uex_shops.fetched_at if self._uex_shops is not None else None
+        drawer.info.set_data_ages(prices, shops, generated)
 
     def _on_sco_owned_toggled(self, name: str, owned_now: bool):
         """The drawer's checkbox: same owned set the Blueprint Tracker edits."""

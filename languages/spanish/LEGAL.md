@@ -63,7 +63,7 @@ La superposición está apagada hasta que la inicias. Mientras funciona, todo lo
 
 Nunca lee la memoria del juego, nunca se engancha ni se inyecta en el juego y nunca le envía entradas.
 
-El panel **Telemetría del juego (prueba)** de la pestaña Superposición es independiente de la superposición y está apagado hasta que lo abres. Por ahora muestra valores de ejemplo y no lee nada del juego. Mientras está abierto, pregunta a Windows en qué pantalla está la ventana del juego, para no llenar nunca esa pantalla, y mientras está anclado en el borde de la pantalla, también las mismas dos cosas que el cajón (qué ventana está en primer plano y si el puntero del ratón está visible). Nada de lo que muestra o pregunta sale de tu equipo.
+**Leer la telemetría del juego**, en la pestaña Superposición, está desactivado hasta que lo actives. Mientras está activado, Smart Citizen añade tres líneas al `user.cfg` de Star Citizen en cada canal instalado (desactivarlo las quita) y, mientras la superposición está en marcha, lee el flujo de telemetría que el propio juego ofrece en este PC (127.0.0.1, puerto 2942) para rellenar las pestañas Nave, Jugador e Info del cajón. Solo lee ese flujo: nunca envía al juego órdenes ni entradas, y nada de lo que lee sale de tu ordenador.
 
 ### Lo que Smart Citizen **no** hace
 

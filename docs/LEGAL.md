@@ -61,7 +61,7 @@ The overlay is off until you start it. While it runs, everything it reads stays 
 
 It never reads the game's memory, never hooks or injects into the game, and never sends input to it.
 
-The **Game telemetry (test)** panel on the Overlay tab is separate from the overlay and is off until you open it. For now it shows sample values and reads nothing from the game. While it is open, it asks Windows which screen the game's window is on, so it never fills that screen, and while it is docked at a screen edge also the same two things as the drawer (which window is in front and whether the mouse pointer shows). Nothing it shows or asks leaves your computer.
+**Read game telemetry** on the Overlay tab is off until you turn it on. While it is on, Smart Citizen adds three lines to Star Citizen's `user.cfg` in each installed channel (turning it off takes them out), and while the overlay runs it reads the telemetry feed the game itself offers on this PC (127.0.0.1, port 2942) to fill the drawer's Ship, Player and Info tabs. It only reads that feed: it never sends the game a command or any input, and nothing it reads leaves your computer.
 
 ### What Smart Citizen does **not** do
 

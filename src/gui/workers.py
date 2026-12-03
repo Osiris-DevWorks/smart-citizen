@@ -23,6 +23,7 @@ Contents:
 import logging
 import sys
 import threading
+import time
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
@@ -536,6 +537,129 @@ class UexDistanceWorker(QThread):
             logger.exception(f"UEX distance load failed: {e}")
             known, error = {}, str(e)
         self.finished.emit(known, self._pairs, error)
+
+
+class GameTelemetryWorker(QThread):
+    """Read Star Citizen's telemetry feed for the SCO drawer's Ship, Player
+    and Info tabs (#636), while the overlay runs with the Overlay tab's Read
+    game telemetry switch on.
+
+    It opens the one read-only stream (``sc_telemetry.open_grpc_stream``),
+    decodes each frame and keeps ``sc_telemetry.TelemetryState``, handing a
+    snapshot to ``state_changed`` at most every ``EMIT_INTERVAL_S``. While
+    the game is not serving the feed it tries again after
+    ``RECONNECT_DELAYS_S`` (the last one repeating), and a feed that stops
+    sends a None snapshot. ``status_changed`` gives one of
+    ``sco_telemetry.STATUS_WAITING`` / ``STATUS_LIVE`` / ``STATUS_NO_READER``
+    (grpcio could not be loaded; the worker then ends). ``stop()`` asks it to
+    end and cancels the call, so it ends within a moment. Nothing it meets is
+    logged above WARNING: the error box must never open over the game."""
+
+    state_changed = pyqtSignal(object)
+    status_changed = pyqtSignal(str)
+
+    EMIT_INTERVAL_S = 0.2
+    RECONNECT_DELAYS_S = (1.0, 2.0, 5.0, 10.0)
+    _WAIT_SLICE_S = 0.1
+
+    def __init__(self, address=None, open_stream=None, clock=None):
+        super().__init__()
+        from src.utils.sc_telemetry import TELEMETRY_ADDRESS
+        self._address = address or TELEMETRY_ADDRESS
+        self._open_stream = open_stream
+        self._clock = clock or time.monotonic
+        self._lock = threading.Lock()
+        self._stream = None
+        self._stop = threading.Event()
+
+    def stop(self):
+        """Ask the reader to end, and cancel the call it is blocked in."""
+        self.requestInterruption()
+        self._stop.set()
+        with self._lock:
+            stream = self._stream
+        if stream is not None:
+            try:
+                stream.cancel()
+            except Exception as e:
+                logger.debug(f"Telemetry stream cancel: {e}")
+
+    def _stopping(self) -> bool:
+        return self._stop.is_set() or self.isInterruptionRequested()
+
+    def run(self):
+        from src.gui.sco_telemetry import STATUS_LIVE, STATUS_NO_READER, STATUS_WAITING
+        from src.utils.sc_telemetry import (
+            TelemetryDecodeError, TelemetryState, decode_frame, open_grpc_stream,
+        )
+        open_stream = self._open_stream
+        if open_stream is None:
+            try:
+                import grpc  # noqa: F401  (only to know it loads)
+            except Exception as e:
+                logger.warning(f"Game telemetry: grpcio could not be loaded ({e})")
+                self.status_changed.emit(STATUS_NO_READER)
+                return
+            open_stream = open_grpc_stream
+        self.status_changed.emit(STATUS_WAITING)
+        failures = 0
+        logged_failure = False
+        while not self._stopping():
+            state = TelemetryState()
+            live = False
+            last_emit = 0.0
+            bad_frames = 0
+            try:
+                stream = open_stream(self._address)
+                with self._lock:
+                    self._stream = stream
+                if self._stopping():
+                    break
+                for data in stream:
+                    if self._stopping():
+                        break
+                    try:
+                        frame = decode_frame(data)
+                    except TelemetryDecodeError as e:
+                        bad_frames += 1
+                        if bad_frames == 1:
+                            logger.warning(f"Game telemetry: a frame could not be read ({e})")
+                        continue
+                    now = self._clock()
+                    state.take(frame, now)
+                    if not live:
+                        live = True
+                        failures = 0
+                        logged_failure = False
+                        logger.info(f"Game telemetry: reading the feed at {self._address}")
+                        self.status_changed.emit(STATUS_LIVE)
+                    if now - last_emit >= self.EMIT_INTERVAL_S:
+                        last_emit = now
+                        self.state_changed.emit(state.snapshot())
+            except Exception as e:
+                if not self._stopping() and not logged_failure:
+                    # The usual case is the game not running or not serving
+                    # the feed: said once per streak, then quietly retried.
+                    logged_failure = True
+                    logger.info(f"Game telemetry: no feed at {self._address} ({type(e).__name__})")
+            finally:
+                with self._lock:
+                    stream, self._stream = self._stream, None
+                if stream is not None:
+                    try:
+                        stream.cancel()
+                    except Exception as e:
+                        logger.debug(f"Telemetry stream cancel: {e}")
+            if live:
+                self.state_changed.emit(None)
+                if not self._stopping():
+                    logger.info("Game telemetry: the feed stopped")
+                    self.status_changed.emit(STATUS_WAITING)
+            if self._stopping():
+                break
+            delay = self.RECONNECT_DELAYS_S[min(failures, len(self.RECONNECT_DELAYS_S) - 1)]
+            failures += 1
+            self._stop.wait(delay)
 
 
 class ShaderCacheWorker(QThread):

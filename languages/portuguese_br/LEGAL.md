@@ -63,7 +63,7 @@ A sobreposição fica desligada até você iniciá-la. Enquanto ela roda, tudo o
 
 Ela nunca lê a memória do jogo, nunca se conecta nem se injeta no jogo e nunca envia entradas para ele.
 
-O painel **Telemetria do jogo (teste)** da aba Sobreposição é separado da sobreposição e fica desligado até você abri-lo. Por enquanto ele mostra valores de exemplo e não lê nada do jogo. Enquanto está aberto, ele pergunta ao Windows em qual tela está a janela do jogo, para nunca preencher essa tela, e enquanto está encaixado na borda da tela, também as mesmas duas coisas que a gaveta (qual janela está em primeiro plano e se o ponteiro do mouse está visível). Nada do que ele mostra ou pergunta sai do seu computador.
+**Ler telemetria do jogo**, na aba Sobreposição, fica desligado até você ligá-lo. Enquanto está ligado, o Smart Citizen adiciona três linhas ao `user.cfg` do Star Citizen em cada canal instalado (desligar as remove) e, enquanto a sobreposição roda, lê o fluxo de telemetria que o próprio jogo oferece neste PC (127.0.0.1, porta 2942) para preencher as abas Nave, Jogador e Info da gaveta. Ele só lê esse fluxo: nunca envia comandos ou entradas ao jogo, e nada do que lê sai do seu computador.
 
 ### O que o Smart Citizen **não** faz
 

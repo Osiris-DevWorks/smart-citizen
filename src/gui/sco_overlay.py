@@ -75,6 +75,9 @@ from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, game_scree
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_order import OrderSection
 from src.gui.sco_commodity import CommoditySection
+from src.gui.sco_telemetry import (
+    InfoSection, PlayerSection, ShipSection, info_icon, player_icon, ship_icon,
+)
 from src.utils.blueprint_meta import mission_display_name
 from src.utils.i18n import tr
 from src.utils.win_user32 import private_user32
@@ -244,9 +247,8 @@ LAYOUTS_TAB = "layouts"
 # Missions listed in a blueprint's tooltip before "...and N more".
 TOOLTIP_MAX_MISSIONS = 12
 # How much of the game shows through the drawer: 0 = invisible, 255 = solid.
-# The drawer, its detached tabs and the docked telemetry panel take the
-# Overlay tab's Panel opacity instead (panel_alpha, #634); the scan label
-# keeps this.
+# The drawer and its detached tabs take the Overlay tab's Panel opacity
+# instead (panel_alpha, #634); the scan label keeps this.
 DRAWER_ALPHA = 184
 # The open section's tab is nearly solid, so it reads as in front.
 DRAWER_HANDLE_SELECTED_ALPHA = 240
@@ -941,6 +943,10 @@ SECTION_ICONS = {
     "order": _order_icon,
     "finder": _finder_icon,
     "commodity": _commodity_icon,
+    # The game telemetry tabs (#636), icons in sco_telemetry.
+    "ship": ship_icon,
+    "player": player_icon,
+    "info": info_icon,
 }
 
 
@@ -1030,19 +1036,16 @@ class SectionTabBar(QWidget):
 
     def set_sections(self, sections: list[str]) -> None:
         """Show these tabs: the drawer's own in ``SECTION_ICONS`` order, then
-        any guest's (``add_icon``) in the order given."""
+        any other with an icon of its own (``add_icon``, the Layouts tab) in
+        the order given."""
         self.sections = ([name for name in SECTION_ICONS if name in sections]
                          + [name for name in sections
                             if name not in SECTION_ICONS and name in self._icons])
         self._resize()
 
     def add_icon(self, name: str, icon: QPainterPath) -> None:
-        """The icon for a guest section's tab (``BlueprintDrawer.add_guest``)."""
+        """The icon for a tab that is not a section (the Layouts tab)."""
         self._icons[name] = icon
-
-    def remove_icon(self, name: str) -> None:
-        if name not in SECTION_ICONS:
-            self._icons.pop(name, None)
 
     def set_current(self, name: Optional[str]) -> None:
         self.current = name
@@ -1291,10 +1294,6 @@ class BlueprintDrawer(QWidget):
     # from (the game), to be handed it back when the drawer closes. An
     # object, since a window handle can be past a 32-bit int.
     taking_focus = pyqtSignal(object)
-    # A guest section is leaving with the focus, which it takes to a window
-    # of its own (``remove_guest``'s *takes_focus*), so the drawer about to
-    # close is to hand it back to no window.
-    guest_takes_focus = pyqtSignal()
     # The Commodity section asks for prices (True: the player's Refresh) and
     # for distances between UEX terminals (a set of pairs).
     commodity_refresh_requested = pyqtSignal(bool)
@@ -1327,7 +1326,7 @@ class BlueprintDrawer(QWidget):
         self._handle = SectionTabBar(self)
         self._handle.clicked.connect(self.open_section)
         # Every section of the drawer's own can be dragged off it into a
-        # window of its own (#631); a guest's tab and Layouts stay.
+        # window of its own (#631); Layouts stays.
         self._handle.draggable = set(SECTION_ICONS)
         self._handle.drag_moved.connect(self._on_tab_dragged)
         self._handle.drag_dropped.connect(self._on_tab_dropped)
@@ -1416,11 +1415,18 @@ class BlueprintDrawer(QWidget):
         self._commodity.refresh_requested.connect(self.commodity_refresh_requested)
         self._commodity.distances_wanted.connect(self.commodity_distances_wanted)
 
+        # Ship, Player and Info (#636): the game's telemetry feed, which
+        # MainWindow hands them (ship, player, info).
+        self._ship = ShipSection()
+        self._player = PlayerSection()
+        self._info = InfoSection()
+
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)
         self._section_pages = dict(zip(
             SECTION_ICONS,
-            (bp_page, mineral_page, crafting_page, self._order, finder_page, self._commodity)))
+            (bp_page, mineral_page, crafting_page, self._order, finder_page, self._commodity,
+             self._ship, self._player, self._info)))
         # Layouts (#631): the saved layouts of the detached tabs, always the
         # last tab. Imported here because sco_detach imports this module.
         from src.gui.sco_detach import LayoutsPage, layouts_icon
@@ -1445,11 +1451,8 @@ class BlueprintDrawer(QWidget):
         self._current: Optional[str] = None
         # The section the hotkey opens: the one used last.
         self._last_section: Optional[str] = None
-        # The drawer's own sections switched on (set_sections), and another
-        # panel's taken in as sections of their own (add_guest): the
-        # telemetry panel, docked at the drawer's place.
+        # The sections switched on (set_sections).
         self._shown: list[str] = list(SECTION_ICONS)
-        self._guests: dict[str, QWidget] = {}
         self._show_tabs()                       # Layouts after the sections
 
         panel_layout = QVBoxLayout(self._panel)
@@ -1515,6 +1518,8 @@ class BlueprintDrawer(QWidget):
         self._order.retranslate_ui()
         self._render_finder()
         self._commodity.retranslate_ui()
+        for section in (self._ship, self._player, self._info):
+            section.retranslate_ui()
         self._layouts_page.retranslate_ui()
         self.refresh_layouts()
         for window in self._detached.values():
@@ -1529,6 +1534,8 @@ class BlueprintDrawer(QWidget):
         self._handle.update()
         self._summary.setStyleSheet(f"color: {colors.accent}; font-weight: bold;")
         self._panel.setStyleSheet(drawer_panel_style(colors, self._alpha))
+        for section in (self._ship, self._player, self._info):
+            section.apply_colors(colors)
 
     def set_panel_alpha(self, alpha: int) -> None:
         """The Overlay tab's Panel opacity (#634), as an alpha: the panel's
@@ -1576,8 +1583,7 @@ class BlueprintDrawer(QWidget):
         return search, tree, page
 
     def set_sections(self, shown) -> None:
-        """Show only the sections (``SECTION_ICONS`` names) in *shown*, and
-        the guests' after them."""
+        """Show only the sections (``SECTION_ICONS`` names) in *shown*."""
         self._shown = [name for name in SECTION_ICONS if name in shown]
         self._show_tabs()
         if self._current not in self._handle.sections:
@@ -1586,15 +1592,14 @@ class BlueprintDrawer(QWidget):
         self._dock()
 
     def has_sections(self) -> bool:
-        """False when every section of the drawer's own is switched off. A
-        guest's tab does not count: the drawer shows for its own sections."""
+        """False when every section is switched off."""
         return bool(self._shown)
 
     def _show_tabs(self) -> None:
         """The tab bar shows the drawer's own sections switched on and not
-        detached, then the guests' (``add_guest``), then Layouts."""
+        detached, then Layouts."""
         own = [name for name in self._shown if name not in self._detached]
-        self._handle.set_sections(own + list(self._guests) + [LAYOUTS_TAB])
+        self._handle.set_sections(own + [LAYOUTS_TAB])
 
     @property
     def position(self) -> str:
@@ -1604,44 +1609,6 @@ class BlueprintDrawer(QWidget):
     def docked_screen(self) -> QScreen:
         """The screen it docks on: the game's, or the primary screen."""
         return self._screen or QGuiApplication.primaryScreen()
-
-    def add_guest(self, name: str, icon: QPainterPath, page: QWidget) -> None:
-        """Take another panel in as a section of its own, its tab after the
-        drawer's: the telemetry panel docked at the drawer's place, which
-        would otherwise lie over or under it. *page* is its content, which
-        must take no focus, as nothing in the drawer but a search box does."""
-        if name in self._guests:
-            return
-        self._guests[name] = page
-        self._section_pages[name] = page
-        self._sections.addWidget(page)
-        self._handle.add_icon(name, icon)
-        self._show_tabs()
-        self._dock()
-
-    def remove_guest(self, name: str, takes_focus: bool = False) -> Optional[QWidget]:
-        """Hand a guest's section back: its tab goes, and the drawer closes
-        when it was open on it. A guest that *takes_focus* to a window of its
-        own (the telemetry panel's Undock) says so before the drawer closes
-        (``guest_takes_focus``), so no window is handed the focus back.
-        Returns its page, no longer the drawer's."""
-        page = self._guests.pop(name, None)
-        if page is None:
-            return None
-        if self._current == name:
-            if takes_focus:
-                self.guest_takes_focus.emit()
-            self.close_drawer()
-        del self._section_pages[name]
-        self._sections.removeWidget(page)
-        page.setParent(None)
-        self._handle.remove_icon(name)
-        self._show_tabs()
-        self._dock()
-        return page
-
-    def has_guest(self, name: str) -> bool:
-        return name in self._guests
 
     # -- detached tabs (#631) ----------------------------------------------
 
@@ -1910,6 +1877,25 @@ class BlueprintDrawer(QWidget):
     @property
     def commodity(self) -> "CommoditySection":
         return self._commodity
+
+    @property
+    def ship(self) -> ShipSection:
+        return self._ship
+
+    @property
+    def player(self) -> PlayerSection:
+        return self._player
+
+    @property
+    def info(self) -> InfoSection:
+        return self._info
+
+    def set_telemetry(self, status: str, snapshot) -> None:
+        """The game telemetry reader's status and its latest state (#636),
+        for the Ship, Player and Info tabs."""
+        for section in (self._ship, self._player, self._info):
+            section.status = status
+            section.set_state(snapshot)
 
     def set_tagged_names(self, tagged: dict) -> None:
         """Each item's live name with its Tag Builder tag, ``{bare name:
@@ -2516,7 +2502,6 @@ class ScoOverlay(QObject):
         self.drawer.watched_changed.connect(self._on_watched_changed)
         self.drawer.expanded_changed.connect(self._on_drawer_expanded)
         self.drawer.taking_focus.connect(self._remember_focus)
-        self.drawer.guest_takes_focus.connect(self._forget_focus)
         self._hotkey = GlobalHotkey(self)
         self._hotkey.activated.connect(self.toggle_drawer)
         self._hotkey_sequence = ""
@@ -2778,12 +2763,6 @@ class ScoOverlay(QObject):
         window already kept, so a click never wipes the one the hotkey kept."""
         if window:
             self._focus_before_drawer = window
-
-    def _forget_focus(self) -> None:
-        """A guest section leaves the drawer with the focus, which it takes
-        to a window of its own (the telemetry panel's Undock): the drawer,
-        closing as the guest goes, hands it back to no window."""
-        self._focus_before_drawer = 0
 
     def _on_drawer_expanded(self, expanded: bool) -> None:
         # Closed by the hotkey or its own tab while it still has focus: hand

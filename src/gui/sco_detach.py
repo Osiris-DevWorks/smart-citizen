@@ -42,7 +42,6 @@ from src.gui.sco_overlay import (
     DrawerSearch, OverlayColors, _mouse_button_held, _polyline, _rgba, close_tooltips,
     drawer_panel_style, set_click_through,
 )
-from src.gui.sco_telemetry import GAME_SCREEN, chosen_screen, screen_label
 from src.utils.i18n import tr
 from src.utils.sco_layouts import (
     ARRANGE_COLUMN, ARRANGE_MODES, ARRANGE_TILE, LAYOUT_NAME_MAX, DetachedTabs, TabLayout,
@@ -50,6 +49,76 @@ from src.utils.sco_layouts import (
 )
 
 logger = logging.getLogger(__name__)
+
+# The screen choices (the Overlay tab's Arrange screen, a layout's screen):
+# the game's screen, saved as "", then each connected screen by the name Qt
+# gives it. A long name is cut in its middle on a button or in a list.
+GAME_SCREEN = ""
+SCREEN_LABEL_LENGTH = 20
+_DEVICE_PREFIX = "\\\\.\\"
+
+
+def _screens() -> list:
+    """The connected screens (the tests' seam)."""
+    return QGuiApplication.screens()
+
+
+def screen_keys() -> list:
+    """Every screen the docked panel can be told to use, as saved: the game's
+    screen first (``GAME_SCREEN``), then each connected screen by its name
+    (each name once, and no screen without one)."""
+    keys = [GAME_SCREEN]
+    for screen in _screens():
+        if screen.name() not in keys:
+            keys.append(screen.name())
+    return keys
+
+
+def resolved_screen_key(key: str) -> str:
+    """*key* while that screen is connected, else ``GAME_SCREEN``: a screen
+    that has gone leaves the panel following the game."""
+    return key if key in screen_keys() else GAME_SCREEN
+
+
+def next_screen_key(key: str) -> str:
+    """The choice after *key*, round again from the last to the first."""
+    keys = screen_keys()
+    return keys[(keys.index(resolved_screen_key(key)) + 1) % len(keys)]
+
+
+def screen_for_key(key: str) -> Optional[QScreen]:
+    """The connected screen saved as *key*. None for ``GAME_SCREEN`` and for a
+    screen that is not connected."""
+    if key == GAME_SCREEN:
+        return None
+    return next((screen for screen in _screens() if screen.name() == key), None)
+
+
+def chosen_screen(key: str, game: Optional[QScreen]) -> Optional[QScreen]:
+    """The screen the panel docks on and fills in full screen: the one saved
+    as *key* while it is connected, else *game*, the screen Star Citizen is
+    on (``running_game_screen``). None stands for the primary screen."""
+    return screen_for_key(key) or game
+
+
+def screen_name(key: str) -> str:
+    """A screen's name as the player knows it: Windows' own device prefix
+    (``\\\\.\\``) is left off the name of a monitor that has no other."""
+    return key.removeprefix(_DEVICE_PREFIX)
+
+
+def screen_label(key: str) -> str:
+    """What the screen button reads for *key*: the game's screen, or the
+    screen's name, a long one cut in its middle so that two monitors of one
+    model (which differ at the end, "(1)" and "(2)") still read apart."""
+    if key == GAME_SCREEN:
+        return tr("sco.telemetry_screen_game")
+    name = screen_name(key)
+    if len(name) <= SCREEN_LABEL_LENGTH:
+        return name
+    head = SCREEN_LABEL_LENGTH // 2
+    return f"{name[:head]}…{name[head + 1 - SCREEN_LABEL_LENGTH:]}"
+
 
 # The drawer panel's object name: its style sheet (drawer_panel_style) is
 # keyed on it, so a window's frame takes the same name to look the same.

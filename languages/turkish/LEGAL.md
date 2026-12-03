@@ -63,7 +63,7 @@ Katman siz başlatana kadar kapalıdır. Çalışırken okuduğu her şey bilgis
 
 Oyunun belleğini asla okumaz, oyuna asla kanca atmaz veya enjekte olmaz ve oyuna asla girdi göndermez.
 
-Katman sekmesindeki **Oyun telemetrisi (test)** paneli katmandan ayrıdır ve siz açana kadar kapalıdır. Şimdilik örnek değerleri gösterir ve oyundan hiçbir şey okumaz. Açıkken, o ekranı hiç doldurmamak için Windows'a oyun penceresinin hangi ekranda olduğunu sorar, ekran kenarına yerleşikken de çekmecenin sorduğu iki şeyi (hangi pencerenin önde olduğunu ve fare işaretçisinin görünüp görünmediğini) sorar. Gösterdiği veya sorduğu hiçbir şey bilgisayarınızdan çıkmaz.
+Katman sekmesindeki **Oyun telemetrisini oku** siz açana kadar kapalıdır. Açıkken Smart Citizen, kurulu her kanalda Star Citizen'ın `user.cfg` dosyasına üç satır ekler (kapatmak bunları çıkarır) ve katman çalışırken çekmecedeki Gemi, Oyuncu ve Bilgi sekmelerini doldurmak için oyunun bu PC'de kendisinin sunduğu telemetri akışını (127.0.0.1, port 2942) okur. Bu akışı yalnızca okur: oyuna asla komut ya da girdi göndermez ve okuduğu hiçbir şey bilgisayarınızdan çıkmaz.
 
 ### Smart Citizen'ın **yapmadığı** şeyler
 

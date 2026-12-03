@@ -37,6 +37,9 @@ a = Analysis(
         'PyQt6.QtCore', 'PyQt6.QtGui', 'PyQt6.QtWidgets',
         'src.utils.progress_sink',
         'src.utils.dataforge_patcher',
+        # #636: the game telemetry reader imports grpc lazily, inside the
+        # worker thread, so PyInstaller's import graph never meets it.
+        'grpc',
     ],
     hookspath=[],
     hooksconfig={},

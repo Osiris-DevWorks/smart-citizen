@@ -3702,73 +3702,9 @@
       "ht": "",
       "at": "Maden tarama çözücüsü bir hatadan sonra durdu. Yeniden denemek için katmanı yeniden başlatın; ayrıntılar Günlük sekmesinde."
     },
-    "telemetry_title": {
-      "ht": "",
-      "at": "Oyun Telemetrisi"
-    },
-    "telemetry_waiting": {
-      "ht": "",
-      "at": "Oyundan telemetri bekleniyor."
-    },
-    "telemetry_placeholder": {
-      "ht": "",
-      "at": "Bunlar örnek değerlerdir, oyundan gelmez. Star Citizen telemetri gönderdiğinde gerçek göstergeler burada görünecek."
-    },
-    "telemetry_sample": {
-      "ht": "",
-      "at": "Örnek veri"
-    },
-    "section_telemetry": {
-      "ht": "",
-      "at": "Telemetri"
-    },
-    "telemetry_dock": {
-      "ht": "",
-      "at": "Yerleştir"
-    },
-    "telemetry_dock_hint": {
-      "ht": "",
-      "at": "Katman çekmecesi gibi, oyunun üzerinde ekran kenarına yerleştirir."
-    },
-    "telemetry_undock": {
-      "ht": "",
-      "at": "Ayır"
-    },
-    "telemetry_undock_hint": {
-      "ht": "",
-      "at": "Başka bir monitör için ayrı bir pencere yapar."
-    },
-    "telemetry_place": {
-      "ht": "",
-      "at": "Yerleşim:"
-    },
     "telemetry_screen_game": {
       "ht": "",
       "at": "Oyunun ekranı"
-    },
-    "telemetry_screen_hint": {
-      "ht": "",
-      "at": "Yerleştiği ve tam ekranda doldurduğu ekran. Sonrakine geçmek için tıklayın."
-    },
-    "telemetry_full_screen": {
-      "ht": "",
-      "at": "Tam ekran"
-    },
-    "telemetry_full_screen_hint": {
-      "ht": "",
-      "at": "Aşağıda adı yazan ekranı telemetri penceresiyle doldurur."
-    },
-    "telemetry_full_screen_game_hint": {
-      "ht": "",
-      "at": "Oyun bu ekranda. Doldurmak için aşağıdan başka bir ekran seçin."
-    },
-    "telemetry_exit_full_screen": {
-      "ht": "",
-      "at": "Tam ekrandan çık"
-    },
-    "telemetry_exit_full_screen_hint": {
-      "ht": "",
-      "at": "Normal pencereye döner. Esc de bunu yapar."
     },
     "telemetry_shields": {
       "ht": "",
@@ -3790,10 +3726,6 @@
       "ht": "",
       "at": "Takviye"
     },
-    "telemetry_pilot": {
-      "ht": "",
-      "at": "Pilot"
-    },
     "telemetry_vital_health": {
       "ht": "",
       "at": "Sağlık"
@@ -3813,14 +3745,6 @@
     "telemetry_armistice": {
       "ht": "",
       "at": "Ateşkes bölgesi"
-    },
-    "telemetry_speed_line": {
-      "ht": "",
-      "at": "m/s   {g} G"
-    },
-    "telemetry_game_line": {
-      "ht": "",
-      "at": "{fps} FPS  ·  {ping} ms ping  ·  Sunucu {server_fps} FPS"
     },
     "section_blueprints": {
       "ht": "",
@@ -4509,6 +4433,326 @@
     "commodity_route_named": {
       "ht": "",
       "at": "{commodity}: {route}"
+    },
+    "section_ship": {
+      "ht": "",
+      "at": "Gemi"
+    },
+    "section_player": {
+      "ht": "",
+      "at": "Oyuncu"
+    },
+    "section_info": {
+      "ht": "",
+      "at": "Bilgi"
+    },
+    "telemetry_off": {
+      "ht": "",
+      "at": "Oyun telemetrisi kapalı. Overlay sekmesinde \"Oyun telemetrisini oku\" seçeneğini açın, sonra Star Citizen'ı yeniden başlatın."
+    },
+    "telemetry_no_reader": {
+      "ht": "",
+      "at": "Telemetri okuyucu yüklenemedi. Geri getirmek için Smart Citizen'ı yeniden kurun."
+    },
+    "telemetry_waiting_game": {
+      "ht": "",
+      "at": "Oyun bekleniyor. Star Citizen'ı başlatın ve oyuna girin. Hiçbir şey görünmezse telemetri açıkken Star Citizen'ı bir kez yeniden başlatın."
+    },
+    "telemetry_no_ship": {
+      "ht": "",
+      "at": "Bir gemide değilsiniz. Burada görmek için bir gemiye oturun."
+    },
+    "telemetry_waiting_player": {
+      "ht": "",
+      "at": "Karakterinizin verileri oyundan bekleniyor."
+    },
+    "telemetry_speed": {
+      "ht": "",
+      "at": "m/s"
+    },
+    "telemetry_speed_g": {
+      "ht": "",
+      "at": "m/s   {g} G"
+    },
+    "telemetry_lights": {
+      "ht": "",
+      "at": "Uyarı ışıkları"
+    },
+    "telemetry_ship_state": {
+      "ht": "",
+      "at": "Durum"
+    },
+    "telemetry_power": {
+      "ht": "",
+      "at": "Güç"
+    },
+    "telemetry_power_powerplants": {
+      "ht": "",
+      "at": "Güç santralleri"
+    },
+    "telemetry_power_engines": {
+      "ht": "",
+      "at": "Motorlar"
+    },
+    "telemetry_power_weapons": {
+      "ht": "",
+      "at": "Silahlar"
+    },
+    "telemetry_power_coolers": {
+      "ht": "",
+      "at": "Soğutucular"
+    },
+    "telemetry_power_life_support": {
+      "ht": "",
+      "at": "Yaşam desteği"
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "",
+      "at": "Yerçekimi"
+    },
+    "telemetry_power_sensors": {
+      "ht": "",
+      "at": "Sensörler"
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "",
+      "at": "Kalkan jeneratörleri"
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "",
+      "at": "Kalkan yayıcıları"
+    },
+    "telemetry_on": {
+      "ht": "",
+      "at": "Açık"
+    },
+    "telemetry_off_state": {
+      "ht": "",
+      "at": "Kapalı"
+    },
+    "telemetry_landed": {
+      "ht": "",
+      "at": "İndi"
+    },
+    "telemetry_flying": {
+      "ht": "",
+      "at": "Uçuşta"
+    },
+    "telemetry_gear_up": {
+      "ht": "",
+      "at": "İniş takımı kapalı"
+    },
+    "telemetry_gear_down": {
+      "ht": "",
+      "at": "İniş takımı açık"
+    },
+    "telemetry_lights_on": {
+      "ht": "",
+      "at": "Işıklar açık"
+    },
+    "telemetry_lights_off": {
+      "ht": "",
+      "at": "Işıklar kapalı"
+    },
+    "telemetry_doors_locked": {
+      "ht": "",
+      "at": "Kapılar kilitli"
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "",
+      "at": "Kapıların kilidi açık"
+    },
+    "telemetry_decoys": {
+      "ht": "",
+      "at": "{count} tuzak"
+    },
+    "telemetry_noise": {
+      "ht": "",
+      "at": "{count} gürültü"
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "",
+      "at": "Kuantum: hizalanıyor"
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "",
+      "at": "Kuantum yolculuğu"
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "",
+      "at": "Kuantum: soğuyor"
+    },
+    "telemetry_wallet": {
+      "ht": "",
+      "at": "Cüzdan"
+    },
+    "telemetry_where": {
+      "ht": "",
+      "at": "Konum"
+    },
+    "telemetry_zone": {
+      "ht": "",
+      "at": "Bölge"
+    },
+    "telemetry_seat": {
+      "ht": "",
+      "at": "Koltuk"
+    },
+    "telemetry_vitals": {
+      "ht": "",
+      "at": "Yaşam değerleri"
+    },
+    "telemetry_body": {
+      "ht": "",
+      "at": "Vücut"
+    },
+    "telemetry_heart_rate": {
+      "ht": "",
+      "at": "Nabız"
+    },
+    "telemetry_body_temperature": {
+      "ht": "",
+      "at": "Vücut ısısı"
+    },
+    "telemetry_gravity": {
+      "ht": "",
+      "at": "Yerçekimi"
+    },
+    "telemetry_crime_stat": {
+      "ht": "",
+      "at": "CrimeStat"
+    },
+    "telemetry_outside": {
+      "ht": "",
+      "at": "Dışarısı"
+    },
+    "telemetry_air": {
+      "ht": "",
+      "at": "Hava"
+    },
+    "telemetry_temperature": {
+      "ht": "",
+      "at": "Sıcaklık"
+    },
+    "telemetry_radiation": {
+      "ht": "",
+      "at": "Radyasyon"
+    },
+    "telemetry_breathable": {
+      "ht": "",
+      "at": "Solunabilir"
+    },
+    "telemetry_not_breathable": {
+      "ht": "",
+      "at": "Solunamaz"
+    },
+    "telemetry_game": {
+      "ht": "",
+      "at": "Oyun"
+    },
+    "telemetry_state": {
+      "ht": "",
+      "at": "Durum"
+    },
+    "telemetry_fps": {
+      "ht": "",
+      "at": "FPS"
+    },
+    "telemetry_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "telemetry_server_fps": {
+      "ht": "",
+      "at": "Sunucu FPS"
+    },
+    "telemetry_shard": {
+      "ht": "",
+      "at": "Shard"
+    },
+    "telemetry_state_front_end": {
+      "ht": "",
+      "at": "Ana menü"
+    },
+    "telemetry_state_loading": {
+      "ht": "",
+      "at": "Yükleniyor"
+    },
+    "telemetry_state_in_game": {
+      "ht": "",
+      "at": "Oyunda"
+    },
+    "telemetry_channel": {
+      "ht": "",
+      "at": "Kanal"
+    },
+    "telemetry_language": {
+      "ht": "",
+      "at": "Dil"
+    },
+    "telemetry_applied": {
+      "ht": "",
+      "at": "Metinler uygulandı"
+    },
+    "telemetry_reader": {
+      "ht": "",
+      "at": "Telemetri"
+    },
+    "telemetry_applied_yes": {
+      "ht": "",
+      "at": "Evet"
+    },
+    "telemetry_applied_no": {
+      "ht": "",
+      "at": "Hayır"
+    },
+    "telemetry_status_off": {
+      "ht": "",
+      "at": "Kapalı"
+    },
+    "telemetry_status_waiting": {
+      "ht": "",
+      "at": "Oyun bekleniyor"
+    },
+    "telemetry_status_live": {
+      "ht": "",
+      "at": "Okunuyor"
+    },
+    "telemetry_status_no_reader": {
+      "ht": "",
+      "at": "Okuyucu eksik"
+    },
+    "telemetry_data_age": {
+      "ht": "",
+      "at": "Veri yaşı"
+    },
+    "telemetry_uex_prices": {
+      "ht": "",
+      "at": "UEX fiyatları"
+    },
+    "telemetry_uex_shops": {
+      "ht": "",
+      "at": "UEX mağazaları"
+    },
+    "telemetry_enhancements": {
+      "ht": "",
+      "at": "Geliştirmeler"
+    },
+    "telemetry_age_now": {
+      "ht": "",
+      "at": "Az önce"
+    },
+    "telemetry_age_minutes": {
+      "ht": "",
+      "at": "{count} dk önce"
+    },
+    "telemetry_age_hours": {
+      "ht": "",
+      "at": "{count} sa önce"
+    },
+    "telemetry_age_days": {
+      "ht": "",
+      "at": "{count} gün önce"
     }
   },
   "overlay": {
@@ -4542,7 +4786,7 @@
     },
     "telemetry_group": {
       "ht": "",
-      "at": "Oyun telemetrisi (test)"
+      "at": "Oyun telemetrisi"
     },
     "scan_decoder": {
       "ht": "",
@@ -4699,22 +4943,6 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "Katman çalışırken oyunda aldığınız planlar Game.log dosyasından okunur ve sahip olunan olarak işaretlenir."
-    },
-    "telemetry_open_btn": {
-      "ht": "",
-      "at": "Telemetriyi Aç"
-    },
-    "telemetry_close_btn": {
-      "ht": "",
-      "at": "Telemetriyi Kapat"
-    },
-    "telemetry_window_hint": {
-      "ht": "",
-      "at": "Telemetriyi, başka bir monitöre taşıyabileceğiniz ayrı bir pencerede açar ve göstergeleri pencereyle birlikte büyür. Yerleştir düğmesi onu oyunun üzerinde, ekran kenarına alır, Ayır düğmesi pencereyi geri getirir. Nereye yerleşeceği telemetrinin kendi üzerinden seçilir: konum küçük ekran haritasından (veya aşağıdan), ekran ise haritanın yanındaki düğmeyle. Şimdilik oyundan gelen verileri değil, örnek değerleri gösterir."
-    },
-    "telemetry_dock_position": {
-      "ht": "",
-      "at": "Yerleşim konumu:"
     },
     "drawer": {
       "ht": "",
@@ -4915,6 +5143,46 @@
     "put_all_back": {
       "ht": "",
       "at": "Tüm sekmeleri geri koy"
+    },
+    "read_telemetry": {
+      "ht": "",
+      "at": "Oyun telemetrisini oku"
+    },
+    "read_telemetry_hint": {
+      "ht": "",
+      "at": "Varsayılan olarak kapalı. Oyunun user.cfg dosyasına üç satır ekler, kapatınca bunları kaldırır. Değiştirdikten sonra Star Citizen'ı yeniden başlatın. Smart Citizen verileri yalnızca okur ve oyuna hiçbir şey göndermez."
+    },
+    "telemetry_status": {
+      "ht": "",
+      "at": "Telemetri: {status}"
+    },
+    "telemetry_cfg_failed": {
+      "ht": "",
+      "at": "Bu user.cfg dosyaları değiştirilemedi:\n{files}"
+    },
+    "drawer_ship": {
+      "ht": "",
+      "at": "Gemi"
+    },
+    "drawer_ship_hint": {
+      "ht": "",
+      "at": "Oyun telemetrisinden geminiz: hız, kalkanlar, gövde, yakıt, uyarı ışıkları ve güç. \"Oyun telemetrisini oku\" gerekir."
+    },
+    "drawer_player": {
+      "ht": "",
+      "at": "Oyuncu"
+    },
+    "drawer_player_hint": {
+      "ht": "",
+      "at": "Oyun telemetrisinden siz: cüzdan, konum, yaşam değerleri ve çevre. \"Oyun telemetrisini oku\" gerekir."
+    },
+    "drawer_info": {
+      "ht": "",
+      "at": "Bilgi"
+    },
+    "drawer_info_hint": {
+      "ht": "",
+      "at": "Oyunun durumu (FPS, ping, sunucu), Smart Citizen'ın kanalı, dili ve uygulama durumu ile verilerinin yaşı."
     }
   },
   "shader_cache": {

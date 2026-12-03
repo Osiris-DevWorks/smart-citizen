@@ -61,7 +61,7 @@ L'overlay resta spento finché non lo avvii. Mentre è attivo, tutto ciò che le
 
 Non legge mai la memoria del gioco, non si aggancia né si inietta mai nel gioco e non gli invia mai input.
 
-Il pannello **Telemetria di gioco (test)** della scheda Overlay è separato dall'overlay e resta spento finché non lo apri. Per ora mostra valori di esempio e non legge nulla dal gioco. Mentre è aperto, chiede a Windows su quale schermo si trova la finestra del gioco, per non riempire mai quello schermo, e mentre è agganciato al bordo dello schermo anche le stesse due cose del cassetto (quale finestra è in primo piano e se il puntatore del mouse è visibile). Nulla di ciò che mostra o chiede lascia il tuo computer.
+**Leggi la telemetria del gioco** nella scheda Overlay resta spento finché non lo attivi. Quando è attivo, Smart Citizen aggiunge tre righe al `user.cfg` di Star Citizen in ogni canale installato (disattivarlo le toglie) e, mentre l'overlay è in esecuzione, legge il flusso di telemetria che il gioco stesso offre su questo PC (127.0.0.1, porta 2942) per riempire le schede Nave, Giocatore e Info del cassetto. Legge soltanto quel flusso: non invia mai al gioco comandi o input, e nulla di ciò che legge lascia il tuo computer.
 
 ### Cosa Smart Citizen **non** fa
 

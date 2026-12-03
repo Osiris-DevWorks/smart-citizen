@@ -3702,73 +3702,9 @@
       "ht": "",
       "at": "El decodificador de escaneo minero se detuvo tras un error. Reinicia la superposición para volver a intentarlo; la pestaña Registro tiene los detalles."
     },
-    "telemetry_title": {
-      "ht": "",
-      "at": "Telemetría del juego"
-    },
-    "telemetry_waiting": {
-      "ht": "",
-      "at": "Esperando la telemetría del juego."
-    },
-    "telemetry_placeholder": {
-      "ht": "",
-      "at": "Son valores de ejemplo, no del juego. Los indicadores reales aparecerán aquí cuando Star Citizen envíe telemetría."
-    },
-    "telemetry_sample": {
-      "ht": "",
-      "at": "Datos de ejemplo"
-    },
-    "section_telemetry": {
-      "ht": "",
-      "at": "Telemetría"
-    },
-    "telemetry_dock": {
-      "ht": "",
-      "at": "Anclar"
-    },
-    "telemetry_dock_hint": {
-      "ht": "",
-      "at": "Anclarla al borde de la pantalla, sobre el juego, como el cajón de la superposición."
-    },
-    "telemetry_undock": {
-      "ht": "",
-      "at": "Desanclar"
-    },
-    "telemetry_undock_hint": {
-      "ht": "",
-      "at": "Convertirla en una ventana aparte, para otro monitor."
-    },
-    "telemetry_place": {
-      "ht": "",
-      "at": "Anclar en:"
-    },
     "telemetry_screen_game": {
       "ht": "",
       "at": "Pantalla del juego"
-    },
-    "telemetry_screen_hint": {
-      "ht": "",
-      "at": "La pantalla donde se ancla y que llena en pantalla completa. Haz clic para pasar a la siguiente."
-    },
-    "telemetry_full_screen": {
-      "ht": "",
-      "at": "Pantalla completa"
-    },
-    "telemetry_full_screen_hint": {
-      "ht": "",
-      "at": "Llena con la ventana de telemetría la pantalla indicada debajo."
-    },
-    "telemetry_full_screen_game_hint": {
-      "ht": "",
-      "at": "El juego está en esta pantalla. Elige otra pantalla debajo para llenarla."
-    },
-    "telemetry_exit_full_screen": {
-      "ht": "",
-      "at": "Salir de pantalla completa"
-    },
-    "telemetry_exit_full_screen_hint": {
-      "ht": "",
-      "at": "Vuelve a una ventana normal. Esc también lo hace."
     },
     "telemetry_shields": {
       "ht": "",
@@ -3790,10 +3726,6 @@
       "ht": "",
       "at": "Impulso"
     },
-    "telemetry_pilot": {
-      "ht": "",
-      "at": "Piloto"
-    },
     "telemetry_vital_health": {
       "ht": "",
       "at": "Salud"
@@ -3813,14 +3745,6 @@
     "telemetry_armistice": {
       "ht": "",
       "at": "Zona de armisticio"
-    },
-    "telemetry_speed_line": {
-      "ht": "",
-      "at": "m/s   {g} G"
-    },
-    "telemetry_game_line": {
-      "ht": "",
-      "at": "{fps} FPS  ·  ping de {ping} ms  ·  servidor {server_fps} FPS"
     },
     "section_blueprints": {
       "ht": "",
@@ -4509,6 +4433,326 @@
     "commodity_route_named": {
       "ht": "",
       "at": "{commodity}: {route}"
+    },
+    "section_ship": {
+      "ht": "",
+      "at": "Nave"
+    },
+    "section_player": {
+      "ht": "",
+      "at": "Jugador"
+    },
+    "section_info": {
+      "ht": "",
+      "at": "Info"
+    },
+    "telemetry_off": {
+      "ht": "",
+      "at": "La telemetría del juego está desactivada. Activa «Leer la telemetría del juego» en la pestaña Overlay y reinicia Star Citizen."
+    },
+    "telemetry_no_reader": {
+      "ht": "",
+      "at": "No se pudo cargar el lector de telemetría. Vuelve a instalar Smart Citizen para recuperarlo."
+    },
+    "telemetry_waiting_game": {
+      "ht": "",
+      "at": "Esperando al juego. Inicia Star Citizen y entra en el juego. Si no aparece nada, reinicia Star Citizen una vez con la telemetría activada."
+    },
+    "telemetry_no_ship": {
+      "ht": "",
+      "at": "No estás en una nave. Siéntate en una nave para verla aquí."
+    },
+    "telemetry_waiting_player": {
+      "ht": "",
+      "at": "Esperando los datos de tu personaje desde el juego."
+    },
+    "telemetry_speed": {
+      "ht": "",
+      "at": "m/s"
+    },
+    "telemetry_speed_g": {
+      "ht": "",
+      "at": "m/s   {g} G"
+    },
+    "telemetry_lights": {
+      "ht": "",
+      "at": "Luces de aviso"
+    },
+    "telemetry_ship_state": {
+      "ht": "",
+      "at": "Estado"
+    },
+    "telemetry_power": {
+      "ht": "",
+      "at": "Energía"
+    },
+    "telemetry_power_powerplants": {
+      "ht": "",
+      "at": "Plantas de energía"
+    },
+    "telemetry_power_engines": {
+      "ht": "",
+      "at": "Motores"
+    },
+    "telemetry_power_weapons": {
+      "ht": "",
+      "at": "Armas"
+    },
+    "telemetry_power_coolers": {
+      "ht": "",
+      "at": "Refrigeradores"
+    },
+    "telemetry_power_life_support": {
+      "ht": "",
+      "at": "Soporte vital"
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "",
+      "at": "Gravedad"
+    },
+    "telemetry_power_sensors": {
+      "ht": "",
+      "at": "Sensores"
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "",
+      "at": "Generadores de escudo"
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "",
+      "at": "Emisores de escudo"
+    },
+    "telemetry_on": {
+      "ht": "",
+      "at": "Encendido"
+    },
+    "telemetry_off_state": {
+      "ht": "",
+      "at": "Apagado"
+    },
+    "telemetry_landed": {
+      "ht": "",
+      "at": "Aterrizada"
+    },
+    "telemetry_flying": {
+      "ht": "",
+      "at": "En vuelo"
+    },
+    "telemetry_gear_up": {
+      "ht": "",
+      "at": "Tren arriba"
+    },
+    "telemetry_gear_down": {
+      "ht": "",
+      "at": "Tren abajo"
+    },
+    "telemetry_lights_on": {
+      "ht": "",
+      "at": "Luces encendidas"
+    },
+    "telemetry_lights_off": {
+      "ht": "",
+      "at": "Luces apagadas"
+    },
+    "telemetry_doors_locked": {
+      "ht": "",
+      "at": "Puertas bloqueadas"
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "",
+      "at": "Puertas desbloqueadas"
+    },
+    "telemetry_decoys": {
+      "ht": "",
+      "at": "{count} señuelos"
+    },
+    "telemetry_noise": {
+      "ht": "",
+      "at": "{count} ruido"
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "",
+      "at": "Cuántico: alineando"
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "",
+      "at": "Viaje cuántico"
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "",
+      "at": "Cuántico: enfriando"
+    },
+    "telemetry_wallet": {
+      "ht": "",
+      "at": "Cartera"
+    },
+    "telemetry_where": {
+      "ht": "",
+      "at": "Ubicación"
+    },
+    "telemetry_zone": {
+      "ht": "",
+      "at": "Zona"
+    },
+    "telemetry_seat": {
+      "ht": "",
+      "at": "Asiento"
+    },
+    "telemetry_vitals": {
+      "ht": "",
+      "at": "Constantes vitales"
+    },
+    "telemetry_body": {
+      "ht": "",
+      "at": "Cuerpo"
+    },
+    "telemetry_heart_rate": {
+      "ht": "",
+      "at": "Ritmo cardíaco"
+    },
+    "telemetry_body_temperature": {
+      "ht": "",
+      "at": "Temperatura corporal"
+    },
+    "telemetry_gravity": {
+      "ht": "",
+      "at": "Gravedad"
+    },
+    "telemetry_crime_stat": {
+      "ht": "",
+      "at": "CrimeStat"
+    },
+    "telemetry_outside": {
+      "ht": "",
+      "at": "Exterior"
+    },
+    "telemetry_air": {
+      "ht": "",
+      "at": "Aire"
+    },
+    "telemetry_temperature": {
+      "ht": "",
+      "at": "Temperatura"
+    },
+    "telemetry_radiation": {
+      "ht": "",
+      "at": "Radiación"
+    },
+    "telemetry_breathable": {
+      "ht": "",
+      "at": "Respirable"
+    },
+    "telemetry_not_breathable": {
+      "ht": "",
+      "at": "No respirable"
+    },
+    "telemetry_game": {
+      "ht": "",
+      "at": "Juego"
+    },
+    "telemetry_state": {
+      "ht": "",
+      "at": "Estado"
+    },
+    "telemetry_fps": {
+      "ht": "",
+      "at": "FPS"
+    },
+    "telemetry_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "telemetry_server_fps": {
+      "ht": "",
+      "at": "FPS del servidor"
+    },
+    "telemetry_shard": {
+      "ht": "",
+      "at": "Shard"
+    },
+    "telemetry_state_front_end": {
+      "ht": "",
+      "at": "Menú principal"
+    },
+    "telemetry_state_loading": {
+      "ht": "",
+      "at": "Cargando"
+    },
+    "telemetry_state_in_game": {
+      "ht": "",
+      "at": "En el juego"
+    },
+    "telemetry_channel": {
+      "ht": "",
+      "at": "Canal"
+    },
+    "telemetry_language": {
+      "ht": "",
+      "at": "Idioma"
+    },
+    "telemetry_applied": {
+      "ht": "",
+      "at": "Textos aplicados"
+    },
+    "telemetry_reader": {
+      "ht": "",
+      "at": "Telemetría"
+    },
+    "telemetry_applied_yes": {
+      "ht": "",
+      "at": "Sí"
+    },
+    "telemetry_applied_no": {
+      "ht": "",
+      "at": "No"
+    },
+    "telemetry_status_off": {
+      "ht": "",
+      "at": "Desactivada"
+    },
+    "telemetry_status_waiting": {
+      "ht": "",
+      "at": "Esperando al juego"
+    },
+    "telemetry_status_live": {
+      "ht": "",
+      "at": "Leyendo"
+    },
+    "telemetry_status_no_reader": {
+      "ht": "",
+      "at": "Falta el lector"
+    },
+    "telemetry_data_age": {
+      "ht": "",
+      "at": "Antigüedad de los datos"
+    },
+    "telemetry_uex_prices": {
+      "ht": "",
+      "at": "Precios de UEX"
+    },
+    "telemetry_uex_shops": {
+      "ht": "",
+      "at": "Tiendas de UEX"
+    },
+    "telemetry_enhancements": {
+      "ht": "",
+      "at": "Mejoras"
+    },
+    "telemetry_age_now": {
+      "ht": "",
+      "at": "Ahora mismo"
+    },
+    "telemetry_age_minutes": {
+      "ht": "",
+      "at": "hace {count} min"
+    },
+    "telemetry_age_hours": {
+      "ht": "",
+      "at": "hace {count} h"
+    },
+    "telemetry_age_days": {
+      "ht": "",
+      "at": "hace {count} días"
     }
   },
   "overlay": {
@@ -4542,7 +4786,7 @@
     },
     "telemetry_group": {
       "ht": "",
-      "at": "Telemetría del juego (prueba)"
+      "at": "Telemetría del juego"
     },
     "scan_decoder": {
       "ht": "",
@@ -4699,22 +4943,6 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "Mientras la superposición está activa, los blueprints que recibes en el juego se leen de Game.log y se marcan como poseídos."
-    },
-    "telemetry_open_btn": {
-      "ht": "",
-      "at": "Abrir telemetría"
-    },
-    "telemetry_close_btn": {
-      "ht": "",
-      "at": "Cerrar telemetría"
-    },
-    "telemetry_window_hint": {
-      "ht": "",
-      "at": "Abre la telemetría en una ventana aparte que puedes mover a otro monitor, donde sus indicadores crecen con la ventana. Su botón Anclar la coloca en el borde de la pantalla, sobre el juego, y Desanclar devuelve la ventana. Dónde se ancla se elige en la propia telemetría: la posición en su pequeño mapa de la pantalla (o abajo) y la pantalla con el botón que hay junto al mapa. Por ahora muestra valores de ejemplo, no datos del juego."
-    },
-    "telemetry_dock_position": {
-      "ht": "",
-      "at": "Posición anclada:"
     },
     "drawer": {
       "ht": "",
@@ -4915,6 +5143,46 @@
     "put_all_back": {
       "ht": "",
       "at": "Devolver todas las pestañas"
+    },
+    "read_telemetry": {
+      "ht": "",
+      "at": "Leer la telemetría del juego"
+    },
+    "read_telemetry_hint": {
+      "ht": "",
+      "at": "Desactivado por defecto. Añade tres líneas al user.cfg del juego y desactivarlo las quita. Reinicia Star Citizen después de cambiarlo. Smart Citizen solo lee los datos y nunca envía nada al juego."
+    },
+    "telemetry_status": {
+      "ht": "",
+      "at": "Telemetría: {status}"
+    },
+    "telemetry_cfg_failed": {
+      "ht": "",
+      "at": "No se pudieron cambiar estos archivos user.cfg:\n{files}"
+    },
+    "drawer_ship": {
+      "ht": "",
+      "at": "Nave"
+    },
+    "drawer_ship_hint": {
+      "ht": "",
+      "at": "Tu nave desde la telemetría: velocidad, escudos, casco, combustible, luces de aviso y energía. Necesita «Leer la telemetría del juego»."
+    },
+    "drawer_player": {
+      "ht": "",
+      "at": "Jugador"
+    },
+    "drawer_player_hint": {
+      "ht": "",
+      "at": "Tú desde la telemetría: cartera, ubicación, constantes vitales y entorno. Necesita «Leer la telemetría del juego»."
+    },
+    "drawer_info": {
+      "ht": "",
+      "at": "Info"
+    },
+    "drawer_info_hint": {
+      "ht": "",
+      "at": "Cómo va el juego (FPS, ping, servidor), el canal, idioma y estado de aplicación de Smart Citizen, y la antigüedad de sus datos."
     }
   },
   "shader_cache": {

@@ -3702,73 +3702,9 @@
       "ht": "",
       "at": "採礦掃描解碼器因錯誤已停止。重新啟動疊加層即可重試；詳情見「日誌」分頁。"
     },
-    "telemetry_title": {
-      "ht": "",
-      "at": "遊戲遙測"
-    },
-    "telemetry_waiting": {
-      "ht": "",
-      "at": "正在等待遊戲的遙測資料。"
-    },
-    "telemetry_placeholder": {
-      "ht": "",
-      "at": "這些是範例數值，並非來自遊戲。Star Citizen 傳送遙測資料後，這裡將顯示實際讀數。"
-    },
-    "telemetry_sample": {
-      "ht": "",
-      "at": "範例資料"
-    },
-    "section_telemetry": {
-      "ht": "",
-      "at": "遙測"
-    },
-    "telemetry_dock": {
-      "ht": "",
-      "at": "停靠"
-    },
-    "telemetry_dock_hint": {
-      "ht": "",
-      "at": "像疊加層抽屜一樣，停靠在螢幕邊緣、遊戲之上。"
-    },
-    "telemetry_undock": {
-      "ht": "",
-      "at": "取消停靠"
-    },
-    "telemetry_undock_hint": {
-      "ht": "",
-      "at": "變成獨立視窗，方便放到另一台螢幕上。"
-    },
-    "telemetry_place": {
-      "ht": "",
-      "at": "停靠於："
-    },
     "telemetry_screen_game": {
       "ht": "",
       "at": "遊戲所在螢幕"
-    },
-    "telemetry_screen_hint": {
-      "ht": "",
-      "at": "停靠和全螢幕所在的螢幕。點選切換到下一個。"
-    },
-    "telemetry_full_screen": {
-      "ht": "",
-      "at": "全螢幕"
-    },
-    "telemetry_full_screen_hint": {
-      "ht": "",
-      "at": "讓遙測視窗佔滿下方所示的螢幕。"
-    },
-    "telemetry_full_screen_game_hint": {
-      "ht": "",
-      "at": "遊戲在此螢幕上。請在下方選擇另一個螢幕來填滿。"
-    },
-    "telemetry_exit_full_screen": {
-      "ht": "",
-      "at": "結束全螢幕"
-    },
-    "telemetry_exit_full_screen_hint": {
-      "ht": "",
-      "at": "恢復為一般視窗。按 Esc 也可以。"
     },
     "telemetry_shields": {
       "ht": "",
@@ -3790,10 +3726,6 @@
       "ht": "",
       "at": "加力"
     },
-    "telemetry_pilot": {
-      "ht": "",
-      "at": "飛行員"
-    },
     "telemetry_vital_health": {
       "ht": "",
       "at": "生命值"
@@ -3813,14 +3745,6 @@
     "telemetry_armistice": {
       "ht": "",
       "at": "停火區"
-    },
-    "telemetry_speed_line": {
-      "ht": "",
-      "at": "m/s   {g} G"
-    },
-    "telemetry_game_line": {
-      "ht": "",
-      "at": "{fps} FPS  ·  延遲 {ping} ms  ·  伺服器 {server_fps} FPS"
     },
     "section_blueprints": {
       "ht": "",
@@ -4509,6 +4433,326 @@
     "commodity_route_named": {
       "ht": "",
       "at": "{commodity}: {route}"
+    },
+    "section_ship": {
+      "ht": "",
+      "at": "艦船"
+    },
+    "section_player": {
+      "ht": "",
+      "at": "玩家"
+    },
+    "section_info": {
+      "ht": "",
+      "at": "資訊"
+    },
+    "telemetry_off": {
+      "ht": "",
+      "at": "遊戲遙測已關閉。請在「覆蓋層」分頁開啟「讀取遊戲遙測」，然後重新啟動 Star Citizen。"
+    },
+    "telemetry_no_reader": {
+      "ht": "",
+      "at": "無法載入遙測讀取器。請重新安裝 Smart Citizen。"
+    },
+    "telemetry_waiting_game": {
+      "ht": "",
+      "at": "正在等待遊戲。請啟動 Star Citizen 並進入遊戲。如果沒有顯示，請在開啟遙測後重新啟動一次 Star Citizen。"
+    },
+    "telemetry_no_ship": {
+      "ht": "",
+      "at": "不在艦船中。坐進艦船後會在這裡顯示。"
+    },
+    "telemetry_waiting_player": {
+      "ht": "",
+      "at": "正在等待遊戲傳送角色資料。"
+    },
+    "telemetry_speed": {
+      "ht": "",
+      "at": "m/s"
+    },
+    "telemetry_speed_g": {
+      "ht": "",
+      "at": "m/s   {g} G"
+    },
+    "telemetry_lights": {
+      "ht": "",
+      "at": "警告燈"
+    },
+    "telemetry_ship_state": {
+      "ht": "",
+      "at": "狀態"
+    },
+    "telemetry_power": {
+      "ht": "",
+      "at": "電源"
+    },
+    "telemetry_power_powerplants": {
+      "ht": "",
+      "at": "動力裝置"
+    },
+    "telemetry_power_engines": {
+      "ht": "",
+      "at": "引擎"
+    },
+    "telemetry_power_weapons": {
+      "ht": "",
+      "at": "武器"
+    },
+    "telemetry_power_coolers": {
+      "ht": "",
+      "at": "冷卻器"
+    },
+    "telemetry_power_life_support": {
+      "ht": "",
+      "at": "生命維持"
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "",
+      "at": "重力"
+    },
+    "telemetry_power_sensors": {
+      "ht": "",
+      "at": "感測器"
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "",
+      "at": "護盾產生器"
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "",
+      "at": "護盾發射器"
+    },
+    "telemetry_on": {
+      "ht": "",
+      "at": "開"
+    },
+    "telemetry_off_state": {
+      "ht": "",
+      "at": "關"
+    },
+    "telemetry_landed": {
+      "ht": "",
+      "at": "已著陸"
+    },
+    "telemetry_flying": {
+      "ht": "",
+      "at": "飛行中"
+    },
+    "telemetry_gear_up": {
+      "ht": "",
+      "at": "起落架收起"
+    },
+    "telemetry_gear_down": {
+      "ht": "",
+      "at": "起落架放下"
+    },
+    "telemetry_lights_on": {
+      "ht": "",
+      "at": "燈光開"
+    },
+    "telemetry_lights_off": {
+      "ht": "",
+      "at": "燈光關"
+    },
+    "telemetry_doors_locked": {
+      "ht": "",
+      "at": "艙門已鎖"
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "",
+      "at": "艙門未鎖"
+    },
+    "telemetry_decoys": {
+      "ht": "",
+      "at": "誘餌 {count}"
+    },
+    "telemetry_noise": {
+      "ht": "",
+      "at": "干擾 {count}"
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "",
+      "at": "量子：對準中"
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "",
+      "at": "量子航行中"
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "",
+      "at": "量子：冷卻中"
+    },
+    "telemetry_wallet": {
+      "ht": "",
+      "at": "錢包"
+    },
+    "telemetry_where": {
+      "ht": "",
+      "at": "位置"
+    },
+    "telemetry_zone": {
+      "ht": "",
+      "at": "區域"
+    },
+    "telemetry_seat": {
+      "ht": "",
+      "at": "座位"
+    },
+    "telemetry_vitals": {
+      "ht": "",
+      "at": "生命徵象"
+    },
+    "telemetry_body": {
+      "ht": "",
+      "at": "身體"
+    },
+    "telemetry_heart_rate": {
+      "ht": "",
+      "at": "心率"
+    },
+    "telemetry_body_temperature": {
+      "ht": "",
+      "at": "體溫"
+    },
+    "telemetry_gravity": {
+      "ht": "",
+      "at": "重力"
+    },
+    "telemetry_crime_stat": {
+      "ht": "",
+      "at": "CrimeStat"
+    },
+    "telemetry_outside": {
+      "ht": "",
+      "at": "外部"
+    },
+    "telemetry_air": {
+      "ht": "",
+      "at": "空氣"
+    },
+    "telemetry_temperature": {
+      "ht": "",
+      "at": "溫度"
+    },
+    "telemetry_radiation": {
+      "ht": "",
+      "at": "輻射"
+    },
+    "telemetry_breathable": {
+      "ht": "",
+      "at": "可呼吸"
+    },
+    "telemetry_not_breathable": {
+      "ht": "",
+      "at": "不可呼吸"
+    },
+    "telemetry_game": {
+      "ht": "",
+      "at": "遊戲"
+    },
+    "telemetry_state": {
+      "ht": "",
+      "at": "狀態"
+    },
+    "telemetry_fps": {
+      "ht": "",
+      "at": "FPS"
+    },
+    "telemetry_ping": {
+      "ht": "",
+      "at": "延遲"
+    },
+    "telemetry_server_fps": {
+      "ht": "",
+      "at": "伺服器 FPS"
+    },
+    "telemetry_shard": {
+      "ht": "",
+      "at": "分片"
+    },
+    "telemetry_state_front_end": {
+      "ht": "",
+      "at": "主選單"
+    },
+    "telemetry_state_loading": {
+      "ht": "",
+      "at": "載入中"
+    },
+    "telemetry_state_in_game": {
+      "ht": "",
+      "at": "遊戲中"
+    },
+    "telemetry_channel": {
+      "ht": "",
+      "at": "頻道"
+    },
+    "telemetry_language": {
+      "ht": "",
+      "at": "語言"
+    },
+    "telemetry_applied": {
+      "ht": "",
+      "at": "文字已套用"
+    },
+    "telemetry_reader": {
+      "ht": "",
+      "at": "遙測"
+    },
+    "telemetry_applied_yes": {
+      "ht": "",
+      "at": "是"
+    },
+    "telemetry_applied_no": {
+      "ht": "",
+      "at": "否"
+    },
+    "telemetry_status_off": {
+      "ht": "",
+      "at": "關閉"
+    },
+    "telemetry_status_waiting": {
+      "ht": "",
+      "at": "等待遊戲"
+    },
+    "telemetry_status_live": {
+      "ht": "",
+      "at": "讀取中"
+    },
+    "telemetry_status_no_reader": {
+      "ht": "",
+      "at": "缺少讀取器"
+    },
+    "telemetry_data_age": {
+      "ht": "",
+      "at": "資料時效"
+    },
+    "telemetry_uex_prices": {
+      "ht": "",
+      "at": "UEX 價格"
+    },
+    "telemetry_uex_shops": {
+      "ht": "",
+      "at": "UEX 商店"
+    },
+    "telemetry_enhancements": {
+      "ht": "",
+      "at": "增強"
+    },
+    "telemetry_age_now": {
+      "ht": "",
+      "at": "剛剛"
+    },
+    "telemetry_age_minutes": {
+      "ht": "",
+      "at": "{count} 分鐘前"
+    },
+    "telemetry_age_hours": {
+      "ht": "",
+      "at": "{count} 小時前"
+    },
+    "telemetry_age_days": {
+      "ht": "",
+      "at": "{count} 天前"
     }
   },
   "overlay": {
@@ -4542,7 +4786,7 @@
     },
     "telemetry_group": {
       "ht": "",
-      "at": "遊戲遙測（測試）"
+      "at": "遊戲遙測"
     },
     "scan_decoder": {
       "ht": "",
@@ -4699,22 +4943,6 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "疊加層執行時，從 Game.log 讀取你在遊戲中獲得的藍圖並標記為已擁有。"
-    },
-    "telemetry_open_btn": {
-      "ht": "",
-      "at": "開啟遙測"
-    },
-    "telemetry_close_btn": {
-      "ht": "",
-      "at": "關閉遙測"
-    },
-    "telemetry_window_hint": {
-      "ht": "",
-      "at": "在獨立視窗中開啟遙測，可以移到另一台螢幕上，讀數會隨視窗一起放大。點選「停靠」按鈕後，它會停靠在螢幕邊緣、遊戲之上，點選「取消停靠」則恢復為視窗。停靠的位置在遙測面板上選擇：在小螢幕示意圖上（或在下方）選位置，用示意圖旁的按鈕選螢幕。目前顯示的是範例數值，並非遊戲資料。"
-    },
-    "telemetry_dock_position": {
-      "ht": "",
-      "at": "停靠位置："
     },
     "drawer": {
       "ht": "",
@@ -4915,6 +5143,46 @@
     "put_all_back": {
       "ht": "",
       "at": "把所有分頁放回"
+    },
+    "read_telemetry": {
+      "ht": "",
+      "at": "讀取遊戲遙測"
+    },
+    "read_telemetry_hint": {
+      "ht": "",
+      "at": "預設關閉。開啟後會在遊戲的 user.cfg 中加入三行，關閉時會移除。變更後請重新啟動 Star Citizen。Smart Citizen 只讀取資料，從不向遊戲傳送任何內容。"
+    },
+    "telemetry_status": {
+      "ht": "",
+      "at": "遙測：{status}"
+    },
+    "telemetry_cfg_failed": {
+      "ht": "",
+      "at": "無法修改以下 user.cfg 檔案：\n{files}"
+    },
+    "drawer_ship": {
+      "ht": "",
+      "at": "艦船"
+    },
+    "drawer_ship_hint": {
+      "ht": "",
+      "at": "來自遙測的艦船資訊：速度、護盾、船體、燃料、警告燈和電源。需要開啟「讀取遊戲遙測」。"
+    },
+    "drawer_player": {
+      "ht": "",
+      "at": "玩家"
+    },
+    "drawer_player_hint": {
+      "ht": "",
+      "at": "來自遙測的你：錢包、位置、生命徵象和周遭環境。需要開啟「讀取遊戲遙測」。"
+    },
+    "drawer_info": {
+      "ht": "",
+      "at": "資訊"
+    },
+    "drawer_info_hint": {
+      "ht": "",
+      "at": "遊戲執行情況（FPS、延遲、伺服器）、Smart Citizen 的頻道、語言和套用狀態，以及資料時效。"
     }
   },
   "shader_cache": {

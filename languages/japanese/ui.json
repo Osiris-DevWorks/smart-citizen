@@ -3702,73 +3702,9 @@
       "ht": "",
       "at": "採掘スキャンデコーダーがエラーで停止しました。オーバーレイを再起動すると再試行できます。詳細はログタブにあります。"
     },
-    "telemetry_title": {
-      "ht": "",
-      "at": "ゲームテレメトリー"
-    },
-    "telemetry_waiting": {
-      "ht": "",
-      "at": "ゲームからのテレメトリーを待っています。"
-    },
-    "telemetry_placeholder": {
-      "ht": "",
-      "at": "これはサンプルの値で、ゲームの値ではありません。Star Citizen がテレメトリーを送信するようになると、実際の情報がここに表示されます。"
-    },
-    "telemetry_sample": {
-      "ht": "",
-      "at": "サンプルデータ"
-    },
-    "section_telemetry": {
-      "ht": "",
-      "at": "テレメトリー"
-    },
-    "telemetry_dock": {
-      "ht": "",
-      "at": "固定"
-    },
-    "telemetry_dock_hint": {
-      "ht": "",
-      "at": "オーバーレイのドロワーのように、ゲームの上の画面端に固定します。"
-    },
-    "telemetry_undock": {
-      "ht": "",
-      "at": "固定解除"
-    },
-    "telemetry_undock_hint": {
-      "ht": "",
-      "at": "別のモニター用に、独立したウィンドウにします。"
-    },
-    "telemetry_place": {
-      "ht": "",
-      "at": "固定先："
-    },
     "telemetry_screen_game": {
       "ht": "",
       "at": "ゲームの画面"
-    },
-    "telemetry_screen_hint": {
-      "ht": "",
-      "at": "固定し、全画面で表示する画面です。クリックすると次の画面に切り替わります。"
-    },
-    "telemetry_full_screen": {
-      "ht": "",
-      "at": "全画面"
-    },
-    "telemetry_full_screen_hint": {
-      "ht": "",
-      "at": "下に表示された画面いっぱいにテレメトリーウィンドウを広げます。"
-    },
-    "telemetry_full_screen_game_hint": {
-      "ht": "",
-      "at": "ゲームはこの画面にあります。広げるには、下で別の画面を選んでください。"
-    },
-    "telemetry_exit_full_screen": {
-      "ht": "",
-      "at": "全画面を終了"
-    },
-    "telemetry_exit_full_screen_hint": {
-      "ht": "",
-      "at": "通常のウィンドウに戻ります。Esc キーでも戻ります。"
     },
     "telemetry_shields": {
       "ht": "",
@@ -3790,10 +3726,6 @@
       "ht": "",
       "at": "ブースト"
     },
-    "telemetry_pilot": {
-      "ht": "",
-      "at": "パイロット"
-    },
     "telemetry_vital_health": {
       "ht": "",
       "at": "体力"
@@ -3813,14 +3745,6 @@
     "telemetry_armistice": {
       "ht": "",
       "at": "休戦区域"
-    },
-    "telemetry_speed_line": {
-      "ht": "",
-      "at": "m/s   {g} G"
-    },
-    "telemetry_game_line": {
-      "ht": "",
-      "at": "{fps} FPS  ·  ping {ping} ms  ·  サーバー {server_fps} FPS"
     },
     "section_blueprints": {
       "ht": "",
@@ -4509,6 +4433,326 @@
     "commodity_route_named": {
       "ht": "",
       "at": "{commodity}: {route}"
+    },
+    "section_ship": {
+      "ht": "",
+      "at": "艦船"
+    },
+    "section_player": {
+      "ht": "",
+      "at": "プレイヤー"
+    },
+    "section_info": {
+      "ht": "",
+      "at": "情報"
+    },
+    "telemetry_off": {
+      "ht": "",
+      "at": "ゲームテレメトリーはオフです。オーバーレイタブで「ゲームテレメトリーを読み取る」をオンにして、Star Citizen を再起動してください。"
+    },
+    "telemetry_no_reader": {
+      "ht": "",
+      "at": "テレメトリーリーダーを読み込めませんでした。Smart Citizen を再インストールしてください。"
+    },
+    "telemetry_waiting_game": {
+      "ht": "",
+      "at": "ゲームを待っています。Star Citizen を起動してゲームに入ってください。何も表示されない場合は、テレメトリーをオンにした状態で一度 Star Citizen を再起動してください。"
+    },
+    "telemetry_no_ship": {
+      "ht": "",
+      "at": "艦船に乗っていません。艦船の座席に座るとここに表示されます。"
+    },
+    "telemetry_waiting_player": {
+      "ht": "",
+      "at": "ゲームからキャラクターのデータを待っています。"
+    },
+    "telemetry_speed": {
+      "ht": "",
+      "at": "m/s"
+    },
+    "telemetry_speed_g": {
+      "ht": "",
+      "at": "m/s   {g} G"
+    },
+    "telemetry_lights": {
+      "ht": "",
+      "at": "警告灯"
+    },
+    "telemetry_ship_state": {
+      "ht": "",
+      "at": "状態"
+    },
+    "telemetry_power": {
+      "ht": "",
+      "at": "電源"
+    },
+    "telemetry_power_powerplants": {
+      "ht": "",
+      "at": "パワープラント"
+    },
+    "telemetry_power_engines": {
+      "ht": "",
+      "at": "エンジン"
+    },
+    "telemetry_power_weapons": {
+      "ht": "",
+      "at": "武器"
+    },
+    "telemetry_power_coolers": {
+      "ht": "",
+      "at": "クーラー"
+    },
+    "telemetry_power_life_support": {
+      "ht": "",
+      "at": "生命維持"
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "",
+      "at": "重力"
+    },
+    "telemetry_power_sensors": {
+      "ht": "",
+      "at": "センサー"
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "",
+      "at": "シールドジェネレーター"
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "",
+      "at": "シールドエミッター"
+    },
+    "telemetry_on": {
+      "ht": "",
+      "at": "オン"
+    },
+    "telemetry_off_state": {
+      "ht": "",
+      "at": "オフ"
+    },
+    "telemetry_landed": {
+      "ht": "",
+      "at": "着陸中"
+    },
+    "telemetry_flying": {
+      "ht": "",
+      "at": "飛行中"
+    },
+    "telemetry_gear_up": {
+      "ht": "",
+      "at": "ギア格納"
+    },
+    "telemetry_gear_down": {
+      "ht": "",
+      "at": "ギア展開"
+    },
+    "telemetry_lights_on": {
+      "ht": "",
+      "at": "ライト点灯"
+    },
+    "telemetry_lights_off": {
+      "ht": "",
+      "at": "ライト消灯"
+    },
+    "telemetry_doors_locked": {
+      "ht": "",
+      "at": "ドア施錠"
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "",
+      "at": "ドア解錠"
+    },
+    "telemetry_decoys": {
+      "ht": "",
+      "at": "デコイ {count}"
+    },
+    "telemetry_noise": {
+      "ht": "",
+      "at": "ノイズ {count}"
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "",
+      "at": "量子: 照準中"
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "",
+      "at": "量子航行中"
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "",
+      "at": "量子: クールダウン中"
+    },
+    "telemetry_wallet": {
+      "ht": "",
+      "at": "所持金"
+    },
+    "telemetry_where": {
+      "ht": "",
+      "at": "現在地"
+    },
+    "telemetry_zone": {
+      "ht": "",
+      "at": "ゾーン"
+    },
+    "telemetry_seat": {
+      "ht": "",
+      "at": "座席"
+    },
+    "telemetry_vitals": {
+      "ht": "",
+      "at": "バイタル"
+    },
+    "telemetry_body": {
+      "ht": "",
+      "at": "身体"
+    },
+    "telemetry_heart_rate": {
+      "ht": "",
+      "at": "心拍数"
+    },
+    "telemetry_body_temperature": {
+      "ht": "",
+      "at": "体温"
+    },
+    "telemetry_gravity": {
+      "ht": "",
+      "at": "重力"
+    },
+    "telemetry_crime_stat": {
+      "ht": "",
+      "at": "CrimeStat"
+    },
+    "telemetry_outside": {
+      "ht": "",
+      "at": "外部"
+    },
+    "telemetry_air": {
+      "ht": "",
+      "at": "空気"
+    },
+    "telemetry_temperature": {
+      "ht": "",
+      "at": "気温"
+    },
+    "telemetry_radiation": {
+      "ht": "",
+      "at": "放射線"
+    },
+    "telemetry_breathable": {
+      "ht": "",
+      "at": "呼吸可能"
+    },
+    "telemetry_not_breathable": {
+      "ht": "",
+      "at": "呼吸不可"
+    },
+    "telemetry_game": {
+      "ht": "",
+      "at": "ゲーム"
+    },
+    "telemetry_state": {
+      "ht": "",
+      "at": "状態"
+    },
+    "telemetry_fps": {
+      "ht": "",
+      "at": "FPS"
+    },
+    "telemetry_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "telemetry_server_fps": {
+      "ht": "",
+      "at": "サーバー FPS"
+    },
+    "telemetry_shard": {
+      "ht": "",
+      "at": "シャード"
+    },
+    "telemetry_state_front_end": {
+      "ht": "",
+      "at": "メインメニュー"
+    },
+    "telemetry_state_loading": {
+      "ht": "",
+      "at": "読み込み中"
+    },
+    "telemetry_state_in_game": {
+      "ht": "",
+      "at": "プレイ中"
+    },
+    "telemetry_channel": {
+      "ht": "",
+      "at": "チャンネル"
+    },
+    "telemetry_language": {
+      "ht": "",
+      "at": "言語"
+    },
+    "telemetry_applied": {
+      "ht": "",
+      "at": "文字列の適用"
+    },
+    "telemetry_reader": {
+      "ht": "",
+      "at": "テレメトリー"
+    },
+    "telemetry_applied_yes": {
+      "ht": "",
+      "at": "はい"
+    },
+    "telemetry_applied_no": {
+      "ht": "",
+      "at": "いいえ"
+    },
+    "telemetry_status_off": {
+      "ht": "",
+      "at": "オフ"
+    },
+    "telemetry_status_waiting": {
+      "ht": "",
+      "at": "ゲーム待ち"
+    },
+    "telemetry_status_live": {
+      "ht": "",
+      "at": "読み取り中"
+    },
+    "telemetry_status_no_reader": {
+      "ht": "",
+      "at": "リーダーなし"
+    },
+    "telemetry_data_age": {
+      "ht": "",
+      "at": "データの経過時間"
+    },
+    "telemetry_uex_prices": {
+      "ht": "",
+      "at": "UEX 価格"
+    },
+    "telemetry_uex_shops": {
+      "ht": "",
+      "at": "UEX ショップ"
+    },
+    "telemetry_enhancements": {
+      "ht": "",
+      "at": "拡張"
+    },
+    "telemetry_age_now": {
+      "ht": "",
+      "at": "たった今"
+    },
+    "telemetry_age_minutes": {
+      "ht": "",
+      "at": "{count} 分前"
+    },
+    "telemetry_age_hours": {
+      "ht": "",
+      "at": "{count} 時間前"
+    },
+    "telemetry_age_days": {
+      "ht": "",
+      "at": "{count} 日前"
     }
   },
   "overlay": {
@@ -4542,7 +4786,7 @@
     },
     "telemetry_group": {
       "ht": "",
-      "at": "ゲームテレメトリー（テスト）"
+      "at": "ゲームテレメトリー"
     },
     "scan_decoder": {
       "ht": "",
@@ -4699,22 +4943,6 @@
     "live_blueprint_watch_hint": {
       "ht": "",
       "at": "オーバーレイの実行中、ゲーム内で受け取ったブループリントを Game.log から読み取り、所持済みにします。"
-    },
-    "telemetry_open_btn": {
-      "ht": "",
-      "at": "テレメトリーを開く"
-    },
-    "telemetry_close_btn": {
-      "ht": "",
-      "at": "テレメトリーを閉じる"
-    },
-    "telemetry_window_hint": {
-      "ht": "",
-      "at": "テレメトリーを、別のモニターに移動できる独立したウィンドウで開きます。表示はウィンドウの大きさに合わせて大きくなります。「固定」ボタンを押すと画面端にゲームの上へ固定され、「固定解除」でウィンドウに戻ります。固定する場所はテレメトリー自体で選びます。位置は小さな画面マップ（または下）で、画面はマップの横のボタンで選びます。今のところサンプルの値を表示し、ゲームのデータではありません。"
-    },
-    "telemetry_dock_position": {
-      "ht": "",
-      "at": "固定時の位置："
     },
     "drawer": {
       "ht": "",
@@ -4915,6 +5143,46 @@
     "put_all_back": {
       "ht": "",
       "at": "すべてのタブを戻す"
+    },
+    "read_telemetry": {
+      "ht": "",
+      "at": "ゲームテレメトリーを読み取る"
+    },
+    "read_telemetry_hint": {
+      "ht": "",
+      "at": "初期設定はオフです。ゲームの user.cfg に3行を追加し、オフにすると削除します。変更後は Star Citizen を再起動してください。Smart Citizen はデータを読み取るだけで、ゲームには何も送信しません。"
+    },
+    "telemetry_status": {
+      "ht": "",
+      "at": "テレメトリー: {status}"
+    },
+    "telemetry_cfg_failed": {
+      "ht": "",
+      "at": "次の user.cfg ファイルを変更できませんでした:\n{files}"
+    },
+    "drawer_ship": {
+      "ht": "",
+      "at": "艦船"
+    },
+    "drawer_ship_hint": {
+      "ht": "",
+      "at": "テレメトリーから見た艦船: 速度、シールド、船体、燃料、警告灯、電源。「ゲームテレメトリーを読み取る」が必要です。"
+    },
+    "drawer_player": {
+      "ht": "",
+      "at": "プレイヤー"
+    },
+    "drawer_player_hint": {
+      "ht": "",
+      "at": "テレメトリーから見たあなた: 所持金、現在地、バイタル、周囲の環境。「ゲームテレメトリーを読み取る」が必要です。"
+    },
+    "drawer_info": {
+      "ht": "",
+      "at": "情報"
+    },
+    "drawer_info_hint": {
+      "ht": "",
+      "at": "ゲームの動作 (FPS、Ping、サーバー)、Smart Citizen のチャンネル、言語、適用状態、データの経過時間。"
     }
   },
   "shader_cache": {
