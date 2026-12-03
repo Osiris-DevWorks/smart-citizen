@@ -1,4 +1,4 @@
-"""The SCO drawer's Commodity section (3.1.0, #630): where to buy and sell a
+"""The SCO drawer's Commodity section (4.0.0, #630): where to buy and sell a
 commodity, and the best trade routes, from UEX's player-reported prices.
 
 From the top:

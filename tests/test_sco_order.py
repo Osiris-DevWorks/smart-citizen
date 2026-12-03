@@ -1,4 +1,4 @@
-"""The SCO drawer's Order section (3.1.0, ``src/gui/sco_order.py``), offscreen
+"""The SCO drawer's Order section (4.0.0, ``src/gui/sco_order.py``), offscreen
 with settings in ``tmp_profile``: search, add, one line per item, the summary
 at the top, quality sliders, Clear's second click, Watch, the saved order."""
 

@@ -1,4 +1,4 @@
-"""The ore quality tiers the SCO Order tab's sliders snap to (Amr, 3.1.0)."""
+"""The ore quality tiers the SCO Order tab's sliders snap to (Amr, 4.0.0)."""
 
 from __future__ import annotations
 

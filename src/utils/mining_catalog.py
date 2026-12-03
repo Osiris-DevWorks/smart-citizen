@@ -11,7 +11,7 @@ Qt-free and settings-free. Two sources:
 - ``crafting_index.json``, written next to the enhancement INIs by
   ``scripts/generate_enhancements_ini.py`` from the DataForge crafting
   blueprints (:data:`CRAFTING_INDEX_FILE`). :func:`load_crafting_index`
-  reads it into a :class:`CraftingIndex`. Since 3.1.0 (version 2) it also
+  reads it into a :class:`CraftingIndex`. Since 4.0.0 (version 2) it also
   holds every blueprint's crafting slots for the SCO Order tab
   (``src/utils/crafting_order.py``).
 

@@ -1,4 +1,4 @@
-"""The Ships per type dropdown on the Enhancements tab (3.1.0).
+"""The Ships per type dropdown on the Enhancements tab (4.0.0).
 
 Beside the Hostiles box, it sets how many ships each type lists under a
 mission's Ship types: 4, 8 (the default), 16, 32, 64, 128 or All. A bigger

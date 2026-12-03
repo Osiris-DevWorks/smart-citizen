@@ -1,4 +1,4 @@
-"""Tag Builder tags on item names in the SCO drawer (3.1.0).
+"""Tag Builder tags on item names in the SCO drawer (4.0.0).
 
 Blueprints, Crafting and Order show each item as the game shows it, its live
 item name with its Tag Builder tag, while the Overlay tab's Show Tag Builder

@@ -375,7 +375,7 @@ class _Window:
         self.marked_dirty += 1
 
     def _schedule_smart_sync(self, *_args):
-        """3.1.0's Smart Sync timer, which _recompute_owned starts."""
+        """4.0.0's Smart Sync timer, which _recompute_owned starts."""
 
 
 _TITLES = {"M_Title_001": ("M_Desc_001",)}

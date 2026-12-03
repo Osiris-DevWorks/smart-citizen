@@ -18,7 +18,7 @@ logger = logging.getLogger(__name__)
 # What Smart Citizen writes in its data folder's root since the 0.9.3 channel
 # layout: a folder per channel, and logs (crash dumps and log exports). The
 # installer's DeleteOwnedSubpaths knows the same folders, except the SCO Order
-# tab's saved orders (3.1.0), which its opt-in wipe does not delete yet.
+# tab's saved orders (4.0.0), which its opt-in wipe does not delete yet.
 OWNED_DATA_FOLDERS = (*SC_CHANNELS, "logs", SAVED_ORDERS_FOLDER)
 
 

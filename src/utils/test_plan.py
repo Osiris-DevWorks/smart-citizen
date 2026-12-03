@@ -19,7 +19,7 @@ import json
 
 # Each section is a title plus a flat list of one-line test items. Keep items
 # imperative and self-contained ("do X, confirm Y") so a tester needs no other
-# doc. This plan covers Smart Citizen 3.1.0 (the diff over its 3.0.1 base).
+# doc. This plan covers Smart Citizen 4.0.0 (the diff over its 3.0.1 base).
 #
 # Keep each item under ~190 characters. tests/test_test_plan.py chunks the
 # submitted report at a 200-char limit and asserts every line survives intact,
@@ -99,7 +99,7 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
-        "title": "Overlay: Order tab (3.1.0)",
+        "title": "Overlay: Order tab (4.0.0)",
         "items": [
             "Extract DataForge, then generate with Commodities ticked. Drawer Order tab: search an item and click it. It shows as a line, and the Order summary at the top lists its materials.",
             "Add the same item again: its count goes up, with no second line. Use - and + and the X: the count and the summary follow.",
@@ -210,7 +210,7 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
-        "title": "Mission ships and cooldowns (3.1.0)",
+        "title": "Mission ships and cooldowns (4.0.0)",
         "items": [
             "Upgrade from 3.0.x and start the app: it asks to extract DataForge again. Say Yes and let it generate.",
             "Enhancements tab: beside Hostiles, Ships per type reads 8 and offers 4 to 128 and All. Unticking Hostiles greys it out.",
@@ -249,9 +249,9 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
-        "title": "What's New pop-up (3.1.0)",
+        "title": "What's New pop-up (4.0.0)",
         "items": [
-            "Install over 3.0.1 and start the app: once the update check is done, What's New opens with the 3.1.0 notes, no download or Windows blocks text at the top.",
+            "Install over 3.0.1 and start the app: once the update check is done, What's New opens with the 4.0.0 notes, no download or Windows blocks text at the top.",
             "Close it and restart the app: What's New does not open again.",
             "Fresh install on a PC that never had Smart Citizen: What's New opens once on the first start.",
             "Select German and restart after a fresh install: the title, line and button are in German; the notes stay English.",
@@ -263,8 +263,8 @@ TEST_SECTIONS: list[dict] = [
         "items": [
             "Open the README on GitHub: a row of five badges sits under the title (Windows, Linux (Wine), version, license, VirusTotal).",
             "Click the Linux (Wine) badge: it opens the Linux guide. Click the version badge: it opens Releases.",
-            "After the 3.1.0 release is published: the version badge reads v3.1.0 and the VirusTotal badge opens the 3.1.0 installer's scan.",
-            "The 3.1.0 release notes on GitHub have no VirusTotal links added at the end.",
+            "After the 4.0.0 release is published: the version badge reads v4.0.0 and the VirusTotal badge opens the 4.0.0 installer's scan.",
+            "The 4.0.0 release notes on GitHub have no VirusTotal links added at the end.",
         ],
     },
     {

@@ -1377,12 +1377,12 @@ class BlueprintDrawer(QWidget):
             self._render_crafting)
         self._crafting_note = self._add_note(self._crafting_tree)
 
-        # Order (3.1.0): a crafting order and everything it needs.
+        # Order (4.0.0): a crafting order and everything it needs.
         self._order = OrderSection()
         self._order.watch_requested.connect(self._watch_ores)
         self._order.set_display_name(self.shown_name)
 
-        # Item Finder (3.1.0): the shops that sell an item, from UEX.
+        # Item Finder (4.0.0): the shops that sell an item, from UEX.
         self._shops: Optional[ShopData] = None
         self._shops_error = ""
         self._finder_search, self._finder_tree, finder_page = self._search_page(
@@ -1398,7 +1398,7 @@ class BlueprintDrawer(QWidget):
         self._finder_source.setWordWrap(True)
         finder_page.layout().addWidget(self._finder_source)
 
-        # Commodity (3.1.0, #630): where to buy and sell, from UEX.
+        # Commodity (4.0.0, #630): where to buy and sell, from UEX.
         self._commodity = CommoditySection()
         self._commodity.refresh_requested.connect(self.commodity_refresh_requested)
         self._commodity.distances_wanted.connect(self.commodity_distances_wanted)

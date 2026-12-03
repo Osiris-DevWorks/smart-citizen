@@ -1,5 +1,5 @@
 """Where items and ships are sold in game, from UEX, for the SCO drawer's
-Item Finder (3.1.0; ships and rentals, #633).
+Item Finder (4.0.0; ships and rentals, #633).
 
 The game files no longer hold shop stock: CIG serves it from its own
 servers, so Data.p4k has nothing to read. UEX (uexcorp.space) collects it

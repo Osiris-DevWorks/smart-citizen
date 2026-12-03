@@ -1,4 +1,4 @@
-"""Commodity prices and trade routes, from UEX, for the SCO drawer's Commodity tab (3.1.0).
+"""Commodity prices and trade routes, from UEX, for the SCO drawer's Commodity tab (4.0.0).
 
 Like shop stock (``uex_shops.py``), commodity prices are not in the game
 files: CIG serves them from its own servers. UEX (uexcorp.space) collects

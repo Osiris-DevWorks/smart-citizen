@@ -271,6 +271,6 @@ def test_the_opener_sends_the_app_name_and_unpacks_gzip(monkeypatch):
         return Response()
 
     monkeypatch.setattr(uex_shops, "urlopen", fake_urlopen)
-    body = default_opener("SmartCitizen/3.1.0")(PRICES_URL)
+    body = default_opener("SmartCitizen/4.0.0")(PRICES_URL)
     assert json.loads(body) == {"status": "ok", "data": []}
-    assert seen == {"agent": "SmartCitizen/3.1.0", "timeout": uex_shops.REQUEST_TIMEOUT_S}
+    assert seen == {"agent": "SmartCitizen/4.0.0", "timeout": uex_shops.REQUEST_TIMEOUT_S}

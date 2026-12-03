@@ -6,7 +6,7 @@ DataForge cache keeps everything else it writes. On LIVE's game build of
 23 Oct 2026 (62,623 records) they are every record outside
 ``pak_extractor.DATAFORGE_KEEP_SUBPATHS``: 273 folders and 264 loose files
 beside the kept subtrees and beside the folders above them, 31,424 records
-in all, so unforge writes the 31,199 the generator reads. Since 3.1.0
+in all, so unforge writes the 31,199 the generator reads. Since 4.0.0
 ``crafting/craftedproperties`` (the 29 stats a crafting slot's quality
 moves, for the SCO Order tab) is kept rather than excluded, and so is
 ``missiondata/pu_locations`` (the 2,105 mission location templates whose

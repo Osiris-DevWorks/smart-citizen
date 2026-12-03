@@ -1,4 +1,4 @@
-"""The SCO Order tab (3.1.0): the generator's slot data in crafting_index.json
+"""The SCO Order tab (4.0.0): the generator's slot data in crafting_index.json
 and the order maths in ``src/utils/crafting_order.py``.
 
 The blueprint XML below follows the DataForge shape unforge writes for a

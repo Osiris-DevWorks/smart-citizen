@@ -1120,7 +1120,7 @@ class MainWindow(QMainWindow):
         # changes (_mission_bp_descs_key: its path and stat).
         self._bp_names_by_desc: dict = {}
         # Each loaded item's live name, its Tag Builder tag included, by its
-        # bare name, for the SCO drawer's Show Tag Builder tags (3.1.0).
+        # bare name, for the SCO drawer's Show Tag Builder tags (4.0.0).
         self._item_tagged_names: dict = {}
         self._mission_bp_descs: dict = {}
         self._mission_bp_descs_key = None
@@ -1336,7 +1336,7 @@ class MainWindow(QMainWindow):
         # edge or its own window (sco_telemetry.TelemetryPanel). It follows
         # its button alone and needs no running overlay.
         self._telemetry = None
-        # The Item Finder's shop data load (UEX, 3.1.0), and the data and
+        # The Item Finder's shop data load (UEX, 4.0.0), and the data and
         # error it last gave, kept for a drawer built after it finished.
         self._uex_shop_worker = None
         self._uex_shops = None

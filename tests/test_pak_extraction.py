@@ -210,7 +210,7 @@ class TestDataForgeCache:
 
     def test_a_cache_without_the_kept_folders_stamp_is_stale(self):
         """A cache written before the keep list was recorded (every cache
-        before 3.1.0) may lack crafting/craftedproperties, which the Order
+        before 4.0.0) may lack crafting/craftedproperties, which the Order
         tab's stats need, so it is extracted once even though its size
         stamp matches."""
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -643,7 +643,7 @@ class TestCacheFilteredRecords:
     """Exercise the caching helper on a synthetic unforge output tree, with
     the kept subtrees copied and moved (#484)."""
 
-    # missiondata/pu_items: missiondata is split since 3.1.0, its
+    # missiondata/pu_items: missiondata is split since 4.0.0, its
     # pu_locations kept and the rest excluded folder by folder.
     _DROPPED = ("ui", "actor", "missiondata/pu_items", "tintpalettes", "starmap")
 

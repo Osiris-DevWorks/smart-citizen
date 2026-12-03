@@ -9264,7 +9264,7 @@ def _load_region_places(ctx: dict, tags: dict) -> dict:
     """The regions' places for this run (_region_places): the location
     templates' facts (pickled per DataForge build) read with the tag tree and
     the run's strings. Empty without the tag tree or the templates, a cache
-    extracted before 3.1.0's case, which then has no Regions block."""
+    extracted before 4.0.0's case, which then has no Regions block."""
     if not tags:
         return {}
     records = ctx["records"]

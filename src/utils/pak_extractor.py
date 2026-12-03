@@ -35,7 +35,7 @@ logger = logging.getLogger(__name__)
 P4K_MTIME_STAMP = ".p4k_mtime"
 P4K_SIZE_STAMP = ".p4k_size"
 # The DATAFORGE_KEEP_SUBPATHS the cache was written with, one a line. A cache
-# whose list differs, or that has none (written before 3.1.0), lacks folders
+# whose list differs, or that has none (written before 4.0.0), lacks folders
 # this version reads (crafting/craftedproperties for the Order tab's stats),
 # so dataforge_cache_is_fresh takes it for stale and it is extracted once.
 DATAFORGE_KEEP_STAMP = ".dataforge_keep"
@@ -1696,7 +1696,7 @@ DATAFORGE_KEEP_SUBPATHS: tuple[str, ...] = (
     "crafting/blueprints/crafting",
     "crafting/craftedproperties",
     "missionbroker/pu_missions",
-    # 3.1.0: the mission location templates, whose region tags name the
+    # 4.0.0: the mission location templates, whose region tags name the
     # planets and stations of a mission's regions (the Regions block).
     "missiondata/pu_locations",
     "ammoparams/vehicle",

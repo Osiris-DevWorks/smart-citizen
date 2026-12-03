@@ -82,7 +82,7 @@ them against the new source.
 
 ## Backfill log
 
-- **3.1.0 cycle (2026-11-28, Claude Fable 5.2, game telemetry panel):** the
+- **4.0.0 cycle (2026-11-28, Claude Fable 5.2, game telemetry panel):** the
   game telemetry panel (a test) on the Overlay tab. 30 new keys: its box,
   button, hint and docked position picker (`overlay.telemetry_*`, 5), and the
   panel's own texts (`sco.telemetry_*` and `sco.section_telemetry`, 25: title,
@@ -102,7 +102,7 @@ them against the new source.
   in the 11 other languages, two sentences in each HELP.md bullet and the
   LEGAL.md sentence on what the panel asks Windows reworded in each
   language (the separate window now looks where the game is too).
-- **3.1.0 cycle (2026-11-29, Claude Opus 5.5, #627):** the overlay starts
+- **4.0.0 cycle (2026-11-29, Claude Opus 5.5, #627):** the overlay starts
   without generated enhancements, so the drawer's Blueprints tab says what to
   generate while it has no blueprint data. One new key,
   `sco.blueprints_no_data` (`No blueprint data yet. Extract DataForge, then
@@ -138,19 +138,19 @@ them against the new source.
   already uses. A new key and two AI-only ones, so nothing needs human
   re-review. Checked by a script: each anchor matched once, nothing else in
   a file changed and every line ending was kept. Not back-translated.
-- **3.1.0 cycle (2026-11-25, Claude Opus 5.5, [BP Complete]):**
+- **4.0.0 cycle (2026-11-25, Claude Opus 5.5, [BP Complete]):**
   `[BP Complete]` now takes the place of `[BP]` / `[BP?]` instead of following
   it. In `docs/HELP.md` BP Completed "adds `[BP Complete]` after it" became
   "replaces it with `[BP Complete]`", and the 11 translated `HELP.md` files
   say the same (AI-written). Checked by a script: each old text matched once
   and every line ending was kept. Not back-translated.
-- **3.1.0 cycle (2026-11-25, Claude Opus 5.5, [BP Complete]):** the Apply
+- **4.0.0 cycle (2026-11-25, Claude Opus 5.5, [BP Complete]):** the Apply
   success box now counts the missions it marked `[BP Complete]`, on a line
   under Missions while the General Tags switch is on. One new key,
   `apply.bp_complete_count` (`Missions marked [BP Complete]: {count}`), AI
   `at` in all 11 other languages, `[BP Complete]` and `{count}` kept as is. A
   new key, so nothing needs human re-review. Not back-translated.
-- **3.1.0 cycle (2026-11-25, Claude Opus 5.5, [BP Complete]):** the
+- **4.0.0 cycle (2026-11-25, Claude Opus 5.5, [BP Complete]):** the
   `[BP Complete]` mission title tag. One new key,
   `enhancements.mt_tag_bp_complete_cb` (`BP Completed (adds "[BP Complete]")`,
   the General Tags checkbox, placed right after BP Tag), AI `at` in all 11
@@ -164,7 +164,7 @@ them against the new source.
   General Tags, the checkbox and Generate Enhancements as each `ui.json` does.
   A new key, so nothing needs human re-review. Checked by a script: each
   anchor matched once and every line ending was kept. Not back-translated.
-- **3.1.0 cycle (2026-11-15, Claude Opus 5.5, minimize to tray):** seven new
+- **4.0.0 cycle (2026-11-15, Claude Opus 5.5, minimize to tray):** seven new
   keys for the Config tab's **Minimize to Tray**, the tray icon's menu and
   its one-time "still running" notice: `config.minimize_to_tray_cb`,
   `config.minimize_to_tray_tooltip`,
@@ -1232,6 +1232,6 @@ Every commodity without typing (Amr, after the first build): the commodity box b
 
 The 31 detached tab and layout texts (`sco.section_layouts`, `sco.drop_to_detach`, `sco.detached_put_back`, `sco.layout*`, `sco.arrange_*`, `sco.layouts_*`, and `overlay.layouts_*`, `overlay.layout_*`, `overlay.arrange_*`, `overlay.put_all_back`) and their Help bullet were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty). All of it is open for review.
 
-## 3.1.0 pre-release docs pass
+## 4.0.0 pre-release docs pass
 
 The overlay follows the monitor Star Citizen is on (#573), so "on your main screen" was taken out of the tour's overlay step (`tutorial.overlay.description`) and the Help's overlay paragraph in every language, with the rest of each sentence kept as it was. The Legal tab's local data list gained a Smart Sync bullet, and its network section now says five cases (it lists five since the Commodity tab). Both were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and are open for review.

@@ -808,7 +808,7 @@ class AppSettings:
     SCO_DRAWER_SECTION_PREFIX = "drawer_"
     SCO_LIVE_BLUEPRINT_WATCH = "live_blueprint_watch"
     # Show item names in the drawer's Blueprints, Crafting and Order with
-    # their Tag Builder tags (3.1.0). Not "drawer_"-prefixed: it is no section.
+    # their Tag Builder tags (4.0.0). Not "drawer_"-prefixed: it is no section.
     SCO_ITEM_TAGS = "item_tags"
     # Option name -> (key, default). On by default, matching how the overlay
     # behaved before the tab existed, except the alerts #523 added: the glow
@@ -886,7 +886,7 @@ class AppSettings:
     # decoded scan of one sets off the label's alerts. JSON list of
     # ORE_SIGNATURES keys and "salvage".
     SCO_WATCHED_MINERALS = "sco/watched_minerals"
-    # The SCO drawer's crafting order (3.1.0): a JSON list of
+    # The SCO drawer's crafting order (4.0.0): a JSON list of
     # crafting_order.OrderLine dicts. User data, like owned_items, so a
     # backup's "unset" never empties it (PROFILE_DEFAULT_EXCLUDE_KEYS).
     SCO_ORDER = "sco/order"

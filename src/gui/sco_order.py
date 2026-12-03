@@ -1,4 +1,4 @@
-"""The SCO drawer's Order section (3.1.0): build a crafting order and see
+"""The SCO drawer's Order section (4.0.0): build a crafting order and see
 everything it needs.
 
 Modelled on the RK site's Crafting Central. From the top:

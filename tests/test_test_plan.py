@@ -121,7 +121,7 @@ def test_build_report_puts_item_note_under_its_item():
     key = test_plan.item_key(0, 0)
     first_item = test_plan.TEST_SECTIONS[0]["items"][0]
     report = test_plan.build_report(
-        {key}, "Tester", "3.1.0", item_notes={key: "  flickers\non 4K  "}
+        {key}, "Tester", "4.0.0", item_notes={key: "  flickers\non 4K  "}
     )
     lines = report.split("\n")
     at = lines.index(f"✅ {first_item}")
@@ -131,9 +131,9 @@ def test_build_report_puts_item_note_under_its_item():
 
 def test_build_report_leaves_out_blank_item_notes():
     key = test_plan.item_key(0, 0)
-    report = test_plan.build_report(set(), "Tester", "3.1.0", item_notes={key: "   "})
+    report = test_plan.build_report(set(), "Tester", "4.0.0", item_notes={key: "   "})
     assert "📝" not in report
-    assert "📝" not in test_plan.build_report(set(), "Tester", "3.1.0")
+    assert "📝" not in test_plan.build_report(set(), "Tester", "4.0.0")
 
 
 def test_item_notes_round_trip(json_backend):
