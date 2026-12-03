@@ -1315,6 +1315,7 @@ class MainWindow(QMainWindow):
         self.overlay_tab = OverlayTab()
         self.overlay_tab.overlay_toggled.connect(lambda on: self.sco_btn.setChecked(on))
         self.overlay_tab.options_changed.connect(self._apply_sco_options)
+        self.overlay_tab.panel_opacity_changed.connect(self._apply_sco_panel_opacity)
         self.overlay_tab.telemetry_window_toggled.connect(self._set_telemetry_window_open)
         # Its docked position is one of the tab's pickers.
         self.overlay_tab.options_changed.connect(self._sync_telemetry_window)
@@ -9454,6 +9455,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
+        self._apply_sco_panel_opacity(AppSettings.get_sco_panel_opacity())
         if not self._sco_overlay.is_running():
             return
         # The drawer may have moved, hidden or lost its sections: the
@@ -9466,6 +9468,17 @@ class MainWindow(QMainWindow):
                 self._start_sco_log_watcher()
         else:
             self._stop_sco_log_watcher()
+
+    def _apply_sco_panel_opacity(self, percent: int):
+        """The Overlay tab's Panel opacity (#634), live while its slider
+        moves: the drawer with its detached tabs, and the docked telemetry
+        panel, whichever exist."""
+        from src.gui.sco_overlay import panel_alpha
+        alpha = panel_alpha(percent)
+        if self._sco_overlay is not None:
+            self._sco_overlay.drawer.set_panel_alpha(alpha)
+        if self._telemetry is not None:
+            self._telemetry.set_panel_alpha(alpha)
 
     def _refresh_sco_shops(self):
         """Load the Item Finder's shop data when the finder is shown and
@@ -9686,6 +9699,7 @@ class MainWindow(QMainWindow):
             # A place picked on the panel itself shows on the tab's picker too.
             self._telemetry.dock_position_changed.connect(
                 self.overlay_tab.set_telemetry_dock_position)
+            self._apply_sco_panel_opacity(AppSettings.get_sco_panel_opacity())
             self._hand_drawer_to_telemetry()
         self._telemetry.set_open(wanted)
 

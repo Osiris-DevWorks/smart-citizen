@@ -244,6 +244,9 @@ LAYOUTS_TAB = "layouts"
 # Missions listed in a blueprint's tooltip before "...and N more".
 TOOLTIP_MAX_MISSIONS = 12
 # How much of the game shows through the drawer: 0 = invisible, 255 = solid.
+# The drawer, its detached tabs and the docked telemetry panel take the
+# Overlay tab's Panel opacity instead (panel_alpha, #634); the scan label
+# keeps this.
 DRAWER_ALPHA = 184
 # The open section's tab is nearly solid, so it reads as in front.
 DRAWER_HANDLE_SELECTED_ALPHA = 240
@@ -308,6 +311,11 @@ DEFAULT_OVERLAY_COLORS = OverlayColors(
 ODW_OVERLAY_COLORS = OverlayColors(
     background="#1A1F2E", text="#F0E6CF", accent="#C9A961", secondary="#A08C5A",
 )
+
+
+def panel_alpha(percent: int) -> int:
+    """The Overlay tab's Panel opacity (percent) as a colour's alpha, 0-255."""
+    return max(0, min(255, round(percent * 255 / 100)))
 
 
 def _rgba(hex_color: str, alpha: int = DRAWER_ALPHA) -> str:
@@ -1001,6 +1009,9 @@ class SectionTabBar(QWidget):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setMouseTracking(True)
         self.colors = DEFAULT_OVERLAY_COLORS
+        # The closed tabs' fill alpha (the Panel opacity, #634); the open
+        # tab's is never less than DRAWER_HANDLE_SELECTED_ALPHA.
+        self.alpha = DRAWER_ALPHA
         self.sections: list[str] = list(SECTION_ICONS)
         self.current: Optional[str] = None
         self.edge = RIGHT
@@ -1137,7 +1148,7 @@ class SectionTabBar(QWidget):
             selected = name == self.current
             tab = self._tab_shape(i)
             bg = QColor(self.colors.background)
-            bg.setAlpha(DRAWER_HANDLE_SELECTED_ALPHA if selected else DRAWER_ALPHA)
+            bg.setAlpha(max(DRAWER_HANDLE_SELECTED_ALPHA, self.alpha) if selected else self.alpha)
             # Source mode replaces the tab underneath, so an overlap shows
             # only the tab in front instead of both outlines.
             p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
@@ -1310,6 +1321,8 @@ class BlueprintDrawer(QWidget):
         # drawer, 0 once it has left: the one a click takes focus from (see
         # nativeEvent).
         self._front_under_pointer = 0
+        # The panel's fill alpha, the Overlay tab's Panel opacity (#634).
+        self._alpha = DRAWER_ALPHA
 
         self._handle = SectionTabBar(self)
         self._handle.clicked.connect(self.open_section)
@@ -1515,7 +1528,19 @@ class BlueprintDrawer(QWidget):
         self._handle.colors = colors
         self._handle.update()
         self._summary.setStyleSheet(f"color: {colors.accent}; font-weight: bold;")
-        self._panel.setStyleSheet(drawer_panel_style(colors))
+        self._panel.setStyleSheet(drawer_panel_style(colors, self._alpha))
+
+    def set_panel_alpha(self, alpha: int) -> None:
+        """The Overlay tab's Panel opacity (#634), as an alpha: the panel's
+        and the closed tabs' fill, and the detached windows' on the game's
+        screen. Text, icons and outlines keep their own colours."""
+        if alpha == self._alpha:
+            return
+        self._alpha = alpha
+        self._handle.alpha = alpha
+        self.apply_colors(self._colors)
+        for window in self._detached.values():
+            window.set_alpha(alpha)
 
     @staticmethod
     def _add_note(above: QWidget) -> QLabel:
@@ -1665,7 +1690,7 @@ class BlueprintDrawer(QWidget):
             self.close_drawer()
         page = self._section_pages[name]
         self._sections.removeWidget(page)
-        window = DetachedSectionWindow(name, page, self._colors)
+        window = DetachedSectionWindow(name, page, self._colors, self._alpha)
         window.put_back.connect(self._on_put_back)
         window.dropped.connect(self._on_window_dropped)
         window.placed.connect(self._on_window_placed)

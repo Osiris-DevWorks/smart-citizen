@@ -4760,6 +4760,18 @@
       "ht": "",
       "at": "서랍 위치:"
     },
+    "panel_opacity": {
+      "ht": "",
+      "at": "패널 불투명도:"
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "게임 위에 표시되는 서랍, 분리된 탭, 텔레메트리 패널의 불투명한 정도입니다. 어떤 값에서도 글자는 선명하게 유지됩니다."
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "{percent}%"
+    },
     "position_top_left": {
       "ht": "",
       "at": "왼쪽 위"

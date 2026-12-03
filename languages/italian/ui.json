@@ -4760,6 +4760,18 @@
       "ht": "",
       "at": "Posizione del cassetto:"
     },
+    "panel_opacity": {
+      "ht": "",
+      "at": "Opacità dei pannelli:"
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "Quanto appaiono pieni il cassetto, le schede staccate e il pannello di telemetria sopra il gioco. Il testo resta nitido con qualsiasi valore."
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "{percent}%"
+    },
     "position_top_left": {
       "ht": "",
       "at": "In alto a sinistra"

@@ -4760,6 +4760,18 @@
       "ht": "",
       "at": "Position der Schublade:"
     },
+    "panel_opacity": {
+      "ht": "",
+      "at": "Panel-Deckkraft:"
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "Wie deckend Schublade, abgetrennte Tabs und Telemetrie-Panel über dem Spiel wirken. Der Text bleibt bei jeder Einstellung scharf."
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "{percent} %"
+    },
     "position_top_left": {
       "ht": "",
       "at": "Oben links"

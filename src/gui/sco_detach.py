@@ -201,7 +201,8 @@ class DetachedSectionWindow(QWidget):
     dropped = pyqtSignal(str, QPoint)
     placed = pyqtSignal(str)
 
-    def __init__(self, name: str, page: QWidget, colors: OverlayColors = DEFAULT_OVERLAY_COLORS):
+    def __init__(self, name: str, page: QWidget, colors: OverlayColors = DEFAULT_OVERLAY_COLORS,
+                 alpha: int = DRAWER_ALPHA):
         super().__init__(None, _OVERLAY_FLAGS)
         for attribute in (Qt.WidgetAttribute.WA_TranslucentBackground,
                           Qt.WidgetAttribute.WA_ShowWithoutActivating,
@@ -213,6 +214,8 @@ class DetachedSectionWindow(QWidget):
         self.floating = True
         self.pass_through = False
         self._colors = colors
+        # Its fill on the game's screen, the drawer's (the Panel opacity, #634).
+        self._alpha = alpha
         # Where the pointer holds the title while it moves the window.
         self._drag_from: Optional[QPoint] = None
         # The rect the drawer last placed it at: a resize that ends there is
@@ -271,9 +274,15 @@ class DetachedSectionWindow(QWidget):
 
     def apply_colors(self, colors: OverlayColors) -> None:
         self._colors = colors
-        alpha = DRAWER_ALPHA if self.floating else SOLID_ALPHA
-        self._frame.setStyleSheet(drawer_panel_style(colors, alpha))
+        self._frame.setStyleSheet(drawer_panel_style(
+            colors, self._alpha if self.floating else SOLID_ALPHA))
         self._title.setStyleSheet(f"color: {colors.accent}; font-weight: bold;")
+
+    def set_alpha(self, alpha: int) -> None:
+        """The fill on the game's screen (the drawer's Panel opacity, #634).
+        Off it the window stays solid."""
+        self._alpha = alpha
+        self.apply_colors(self._colors)
 
     def retranslate_ui(self) -> None:
         title = tr(f"sco.section_{self.name}")
@@ -513,6 +522,7 @@ class LayoutsPage(QWidget):
         self._save.setText(tr("sco.layout_replace" if self._armed else "sco.layout_save"))
 
 
-def window_background(colors: OverlayColors, floating: bool) -> str:
-    """The colour a detached window is filled with (tests read it)."""
-    return _rgba(colors.background, DRAWER_ALPHA if floating else SOLID_ALPHA)
+def window_background(colors: OverlayColors, floating: bool, alpha: int = DRAWER_ALPHA) -> str:
+    """The colour a detached window is filled with (tests read it): *alpha*,
+    the drawer's Panel opacity, on the game's screen, solid elsewhere."""
+    return _rgba(colors.background, alpha if floating else SOLID_ALPHA)

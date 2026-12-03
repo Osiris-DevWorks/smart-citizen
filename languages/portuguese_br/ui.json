@@ -4760,6 +4760,18 @@
       "ht": "",
       "at": "Posição da gaveta:"
     },
+    "panel_opacity": {
+      "ht": "",
+      "at": "Opacidade dos painéis:"
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "O quanto a gaveta, as abas destacadas e o painel de telemetria ficam sólidos sobre o jogo. O texto continua nítido em qualquer valor."
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "{percent}%"
+    },
     "position_top_left": {
       "ht": "",
       "at": "Superior esquerda"

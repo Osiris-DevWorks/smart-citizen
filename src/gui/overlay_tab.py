@@ -18,7 +18,7 @@ from PyQt6.QtCore import QEvent, QKeyCombination, Qt, pyqtSignal
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import (
     QCheckBox, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget,
-    QListWidgetItem, QMessageBox, QPushButton, QVBoxLayout, QWidget,
+    QListWidgetItem, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
 )
 
 from src.gui.combo_box import NoScrollComboBox
@@ -46,6 +46,8 @@ HOTKEY_EDIT_WIDTH = 170
 CHECK_TEXT_INDENT = 22
 # The saved layouts list's height: about five rows, then it scrolls.
 LAYOUT_LIST_HEIGHT = 110
+# The Panel opacity slider's width (#634).
+OPACITY_SLIDER_WIDTH = 180
 
 
 def hotkey_problem_text(problem: str) -> str:
@@ -173,6 +175,36 @@ class HotkeyEdit(QLineEdit):
         self.recorded.emit("")
 
 
+class OpacitySlider(QSlider):
+    """The Panel opacity slider (#634): steps of
+    ``AppSettings.SCO_PANEL_OPACITY_STEP`` across the setting's range, and,
+    like ``NoScrollComboBox``, the mouse wheel scrolls the tab unless the
+    slider has the focus."""
+
+    def __init__(self, parent=None):
+        super().__init__(Qt.Orientation.Horizontal, parent)
+        step = AppSettings.SCO_PANEL_OPACITY_STEP
+        self.setRange(AppSettings.SCO_PANEL_OPACITY_MIN, AppSettings.SCO_PANEL_OPACITY_MAX)
+        self.setSingleStep(step)
+        self.setPageStep(step * 2)
+        self.setTickInterval(step * 2)
+        self.setTickPosition(QSlider.TickPosition.TicksBelow)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        # A drag or a groove click can land between steps: snap it.
+        self.valueChanged.connect(self._snap)
+
+    def _snap(self, value: int) -> None:
+        snapped = AppSettings.clamp_sco_panel_opacity(value)
+        if snapped != value:
+            self.setValue(snapped)
+
+    def wheelEvent(self, event):  # noqa: N802 (Qt override)
+        if self.hasFocus():
+            super().wheelEvent(event)
+        else:
+            event.ignore()
+
+
 class OverlayTab(QWidget):
     """Start/stop button plus one checkbox per SCO option, in a titled box
     per part: scan decoder, drawer, blueprints from Game.log. A last box holds
@@ -181,6 +213,8 @@ class OverlayTab(QWidget):
 
     overlay_toggled = pyqtSignal(bool)
     options_changed = pyqtSignal()
+    # The Panel opacity slider moved (#634): its percent, live while dragged.
+    panel_opacity_changed = pyqtSignal(int)
     # The telemetry panel's button asks for the panel open (True) or closed.
     telemetry_window_toggled = pyqtSignal(bool)
     # Detached tab layouts (#631): use a saved layout, save the drawer's
@@ -253,6 +287,8 @@ class OverlayTab(QWidget):
             AppSettings.SCO_DRAWER_POSITIONS, AppSettings.get_sco_drawer_position(),
             AppSettings.set_sco_drawer_position)
         under.addLayout(row)
+        under.addLayout(self._opacity_row())
+        under.addWidget(self._opacity_hint)
         under.addLayout(self._hotkey_row())
         under.addWidget(self._hotkey_hint)
         under.addWidget(self._hotkey_problem)
@@ -321,6 +357,9 @@ class OverlayTab(QWidget):
         self._alerts_title.setText(tr("overlay.alerts_title"))
         self._sound_preview.setText(tr("overlay.sound_preview"))
         self._sound_preview.setToolTip(tr("overlay.sound_preview_hint"))
+        self._opacity_label.setText(tr("overlay.panel_opacity"))
+        self._opacity_hint.setText(tr("overlay.panel_opacity_hint"))
+        self._show_opacity(self._opacity_slider.value())
         self._hotkey_label.setText(tr("overlay.drawer_hotkey"))
         self._hotkey_clear.setText(tr("overlay.drawer_hotkey_clear"))
         self._hotkey_hint.setText(tr("overlay.drawer_hotkey_hint"))
@@ -628,6 +667,44 @@ class OverlayTab(QWidget):
         """Play the sound picked for the "sound" alert, as a scan would."""
         from src.gui.sco_overlay import play_alert_sound
         play_alert_sound(self._sound_combo.currentData())
+
+    def _opacity_row(self) -> QHBoxLayout:
+        """Panel opacity (#634): how solid the drawer, its detached tabs and
+        the docked telemetry panel are over the game. Not greyed out with the
+        drawer, since the telemetry panel uses it too."""
+        self._opacity_label = QLabel()
+        self._opacity_slider = OpacitySlider()
+        self._opacity_slider.setFixedWidth(OPACITY_SLIDER_WIDTH)
+        self._opacity_slider.setValue(AppSettings.get_sco_panel_opacity())
+        self._opacity_value = QLabel()
+        self._opacity_hint = QLabel()
+        self._opacity_hint.setProperty("role", "secondary")
+        self._opacity_hint.setStyleSheet("font-size: 11px;")
+        self._opacity_hint.setWordWrap(True)
+        self._opacity_slider.valueChanged.connect(self._on_opacity_moved)
+        self._opacity_slider.sliderReleased.connect(self._save_opacity)
+        row = QHBoxLayout()
+        row.addWidget(self._opacity_label)
+        row.addWidget(self._opacity_slider)
+        row.addWidget(self._opacity_value)
+        row.addStretch()
+        return row
+
+    def _show_opacity(self, percent: int) -> None:
+        self._opacity_value.setText(tr("overlay.panel_opacity_value", percent=percent))
+
+    def _on_opacity_moved(self, percent: int) -> None:
+        """Show and apply each step at once; save once a drag is let go (a
+        key press, a wheel step or a groove click saves at once)."""
+        if percent != AppSettings.clamp_sco_panel_opacity(percent):
+            return                              # OpacitySlider snaps it next
+        self._show_opacity(percent)
+        self.panel_opacity_changed.emit(percent)
+        if not self._opacity_slider.isSliderDown():
+            self._save_opacity()
+
+    def _save_opacity(self) -> None:
+        AppSettings.set_sco_panel_opacity(self._opacity_slider.value())
 
     def _hotkey_row(self) -> QHBoxLayout:
         """Drawer hotkey box (one key combination: a key with Ctrl, Alt or

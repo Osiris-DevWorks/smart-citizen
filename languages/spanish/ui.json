@@ -4760,6 +4760,18 @@
       "ht": "",
       "at": "Posición del cajón:"
     },
+    "panel_opacity": {
+      "ht": "",
+      "at": "Opacidad de los paneles:"
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "Lo sólidos que se ven el cajón, las pestañas separadas y el panel de telemetría sobre el juego. El texto se mantiene nítido con cualquier valor."
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "{percent} %"
+    },
     "position_top_left": {
       "ht": "",
       "at": "Arriba a la izquierda"

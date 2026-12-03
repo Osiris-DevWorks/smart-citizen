@@ -871,6 +871,15 @@ class AppSettings:
     SCO_LABEL_SIZE = "sco/label_size"
     SCO_LABEL_SIZES = ("small", "medium", "large", "extra_large")
     SCO_LABEL_SIZE_DEFAULT = "medium"
+    # How solid the overlay panels' background is, in percent (#634): the
+    # drawer, its detached tabs on the game's screen and the docked telemetry
+    # panel. Text, icons and outlines stay solid. 70 is close to the fixed
+    # look before the slider (sco_overlay.DRAWER_ALPHA, 184 of 255).
+    SCO_PANEL_OPACITY = "sco/panel_opacity"
+    SCO_PANEL_OPACITY_MIN = 20
+    SCO_PANEL_OPACITY_MAX = 100
+    SCO_PANEL_OPACITY_STEP = 5
+    SCO_PANEL_OPACITY_DEFAULT = 70
     # What the "Play a sound" alert plays: Smart Citizen's own chime
     # ("default"), a voice shipped in assets/sounds (sco_overlay.VOICE_ALERT_SOUNDS)
     # or a Windows sound (sco_overlay.WINDOWS_ALERT_SOUNDS).
@@ -2228,6 +2237,34 @@ class AppSettings:
     def set_sco_label_size(size: str) -> None:
         AppSettings._set_choice(AppSettings.SCO_LABEL_SIZE, size, AppSettings.SCO_LABEL_SIZES,
                                 AppSettings.SCO_LABEL_SIZE_DEFAULT)
+
+    @staticmethod
+    def clamp_sco_panel_opacity(value) -> int:
+        """*value* as a panel opacity: a whole percent on a
+        ``SCO_PANEL_OPACITY_STEP`` step within the slider's range; anything
+        that is not a number reads as the default."""
+        try:
+            value = float(value)
+        except (TypeError, ValueError):
+            return AppSettings.SCO_PANEL_OPACITY_DEFAULT
+        if value != value:  # NaN
+            return AppSettings.SCO_PANEL_OPACITY_DEFAULT
+        step = AppSettings.SCO_PANEL_OPACITY_STEP
+        value = int(round(value / step)) * step
+        return max(AppSettings.SCO_PANEL_OPACITY_MIN,
+                   min(AppSettings.SCO_PANEL_OPACITY_MAX, value))
+
+    @staticmethod
+    def get_sco_panel_opacity() -> int:
+        """How solid the SCO panels' background is, in percent (#634)."""
+        return AppSettings.clamp_sco_panel_opacity(AppSettings.settings().value(
+            AppSettings.SCO_PANEL_OPACITY, AppSettings.SCO_PANEL_OPACITY_DEFAULT))
+
+    @staticmethod
+    def set_sco_panel_opacity(percent) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_PANEL_OPACITY,
+                                        AppSettings.clamp_sco_panel_opacity(percent))
+        AppSettings.settings().sync()
 
     @staticmethod
     def get_sco_alert_sound() -> str:
@@ -4753,6 +4790,7 @@ class AppSettings:
                 AppSettings.SCO_TELEMETRY_DOCK_POSITION_DEFAULT,
             AppSettings.SCO_DRAWER_HOTKEY: "",
             AppSettings.SCO_LABEL_SIZE: AppSettings.SCO_LABEL_SIZE_DEFAULT,
+            AppSettings.SCO_PANEL_OPACITY: AppSettings.SCO_PANEL_OPACITY_DEFAULT,
             AppSettings.SHIPS_PER_TYPE: AppSettings.SHIPS_PER_TYPE_DEFAULT,
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,
             AppSettings.SCO_WATCHED_MINERALS: "[]",

@@ -4760,6 +4760,18 @@
       "ht": "",
       "at": "Çekmece konumu:"
     },
+    "panel_opacity": {
+      "ht": "",
+      "at": "Panel opaklığı:"
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "Çekmece, ayrılmış sekmeler ve telemetri panelinin oyunun üzerinde ne kadar opak göründüğü. Metin her ayarda net kalır."
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "%{percent}"
+    },
     "position_top_left": {
       "ht": "",
       "at": "Sol üst"

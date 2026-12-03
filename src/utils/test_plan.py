@@ -203,6 +203,17 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "#634: Overlay panel opacity",
+        "items": [
+            "Overlay tab, Drawer box: Panel opacity reads 70%. Start the overlay over the game and open the drawer: it looks as see-through as before.",
+            "Drag the slider to 20%, then 100%: the drawer panel and its tabs fade and fill as you drag. The text, icons and outline stay sharp.",
+            "Detach a drawer tab onto the game's screen: it follows the slider. Move it to another monitor: it is solid at any setting.",
+            "Open Telemetry and Dock it away from the drawer: the docked panel follows the slider. The undocked window stays solid.",
+            "At 20%, aim in game with the drawer and a detached tab open: shots still pass through both.",
+            "Set 40%, restart Smart Citizen: the slider still reads 40% and the overlay starts at that look.",
+        ],
+    },
+    {
         "title": "Overlay: scans and screens (#573, #592)",
         "items": [
             "Game on your second monitor: start the overlay. The drawer docks on the game's screen and a rock scan still reads.",

@@ -79,6 +79,7 @@ class _Owner(QObject):
     _set_telemetry_window_open = MainWindow._set_telemetry_window_open
     _on_telemetry_window_closed = MainWindow._on_telemetry_window_closed
     _hand_drawer_to_telemetry = MainWindow._hand_drawer_to_telemetry
+    _apply_sco_panel_opacity = MainWindow._apply_sco_panel_opacity
 
     def __init__(self, tab=None):
         super().__init__()

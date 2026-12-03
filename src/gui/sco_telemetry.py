@@ -1286,6 +1286,9 @@ class TelemetryDock(QWidget):
         self._screen: Optional[QScreen] = None
         self._expanded = True
         self.pass_through = False
+        # Its fill, the drawer's Panel opacity (#634), and the colours in use.
+        self._alpha = DRAWER_ALPHA
+        self._colors = DEFAULT_OVERLAY_COLORS
 
         self._handle = _TelemetryTab(self)
         self._handle.set_current(TELEMETRY_TAB)     # lit: the panel starts opened out
@@ -1317,10 +1320,21 @@ class TelemetryDock(QWidget):
 
     def apply_colors(self, colors: OverlayColors) -> None:
         """The drawer's colours, see-through as the drawer is."""
+        self._colors = colors
         self._handle.colors = colors
         self._handle.update()
-        _set_style(self._panel, panel_style(colors, DRAWER_ALPHA))
+        _set_style(self._panel, panel_style(colors, self._alpha))
         self.view.apply_colors(colors)
+
+    def set_panel_alpha(self, alpha: int) -> None:
+        """The panel's and its tab's fill, the drawer's Panel opacity (#634).
+        Text and outlines keep their own colours."""
+        if alpha == self._alpha:
+            return
+        self._alpha = alpha
+        self._handle.alpha = alpha
+        _set_style(self._panel, panel_style(self._colors, alpha))
+        self._handle.update()
 
     def retranslate_ui(self) -> None:
         # No title bar shows it, but tools and screen readers read the title.
@@ -1748,6 +1762,11 @@ class TelemetryPanel(QObject):
                 # Once Qt has moved its windows off a screen taken away, the
                 # window fills the screen it is to fill now.
                 QTimer.singleShot(0, self._follow_game)
+
+    def set_panel_alpha(self, alpha: int) -> None:
+        """The docked panel's fill (the Overlay tab's Panel opacity, #634).
+        The separate window is an ordinary solid window and keeps its look."""
+        self.dock.set_panel_alpha(alpha)
 
     def refresh_colors(self) -> None:
         """Take the theme's colours again after a live theme swap."""

@@ -4760,6 +4760,18 @@
       "ht": "",
       "at": "ドロワーの位置："
     },
+    "panel_opacity": {
+      "ht": "",
+      "at": "パネルの不透明度："
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "ゲーム上に表示されるドロワー、切り離したタブ、テレメトリーパネルの不透明度です。どの設定でも文字ははっきり表示されます。"
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "{percent}%"
+    },
     "position_top_left": {
       "ht": "",
       "at": "左上"

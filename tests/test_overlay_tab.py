@@ -611,8 +611,12 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
         set_alert_sound=lambda s: got.setdefault("sound", s),
         set_drawer_hotkey=lambda h: got.setdefault("hotkey", h),
         is_running=lambda: False)
-    MainWindow._apply_sco_options(SimpleNamespace(_sco_overlay=overlay))
+    AppSettings.set_sco_panel_opacity(45)
+    MainWindow._apply_sco_options(SimpleNamespace(
+        _sco_overlay=overlay,
+        _apply_sco_panel_opacity=lambda p: got.setdefault("opacity", p)))
     assert (got["size"], got["hotkey"], got["sound"]) == ("large", "Ctrl+Shift+O", "default")
+    assert got["opacity"] == 45                                  # #634
     assert set(got["options"]) == set(AppSettings.SCO_OPTION_SETTING)
 
 

@@ -4524,6 +4524,18 @@
       "ht": "Drawer position:",
       "at": ""
     },
+    "panel_opacity": {
+      "ht": "Panel opacity:",
+      "at": ""
+    },
+    "panel_opacity_hint": {
+      "ht": "How solid the drawer, detached tabs and telemetry panel look over the game. Text stays sharp at any setting.",
+      "at": ""
+    },
+    "panel_opacity_value": {
+      "ht": "{percent}%",
+      "at": ""
+    },
     "position_top_left": {
       "ht": "Top left",
       "at": ""

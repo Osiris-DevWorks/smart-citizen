@@ -4760,6 +4760,18 @@
       "ht": "",
       "at": "抽屉位置："
     },
+    "panel_opacity": {
+      "ht": "",
+      "at": "面板不透明度："
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "抽屉、分离的标签页和遥测面板在游戏上方的不透明程度。任何设置下文字都保持清晰。"
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "{percent}%"
+    },
     "position_top_left": {
       "ht": "",
       "at": "左上"
