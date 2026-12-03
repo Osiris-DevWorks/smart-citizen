@@ -31,6 +31,7 @@ TEST_SECTIONS: list[dict] = [
             "Launch the app: it opens to the strings table with no crash dialog.",
             "Edit a string's Custom Value, then Apply to Game; confirm the change shows in game.",
             "Upgrade over 3.0.1: settings, user.ini, owned blueprints and backups survive.",
+            "Run the installer: Windows shows Osiris DevWorks, LLC as the verified publisher, and Smart App Control does not block it.",
             "In this Test Plan, type a note under an item and restart: it is still there, and Copy Report shows it under that item.",
         ],
     },
