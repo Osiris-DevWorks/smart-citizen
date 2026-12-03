@@ -4208,7 +4208,7 @@
     },
     "commodity_search_placeholder": {
       "ht": "",
-      "at": "輸入商品..."
+      "at": "所有商品（點擊選擇）"
     },
     "commodity_no_telemetry": {
       "ht": "",
@@ -4416,7 +4416,7 @@
     },
     "commodity_start": {
       "ht": "",
-      "at": "輸入商品以查看在哪裡買賣。"
+      "at": "正在顯示所有商品。在上方選擇一個，查看在哪裡買賣。"
     },
     "commodity_unknown": {
       "ht": "",
@@ -4477,6 +4477,22 @@
     "layouts_hint": {
       "ht": "",
       "at": "點擊版面配置即可使用。版面配置只保存在這台電腦上。"
+    },
+    "commodity_all": {
+      "ht": "",
+      "at": "所有商品"
+    },
+    "commodity_all_routes": {
+      "ht": "",
+      "at": "最佳路線，所有商品 ({scu} SCU)"
+    },
+    "commodity_all_routes_per_scu": {
+      "ht": "",
+      "at": "最佳路線，所有商品（每 SCU）"
+    },
+    "commodity_route_named": {
+      "ht": "",
+      "at": "{commodity}: {route}"
     }
   },
   "overlay": {

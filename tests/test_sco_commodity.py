@@ -8,6 +8,7 @@ import sys
 from pathlib import Path
 
 import pytest
+from PyQt6.QtCore import Qt
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.gui.sco_commodity import CommoditySection  # noqa: E402
@@ -47,8 +48,40 @@ def test_the_not_available_line_shows_until_telemetry_gives_a_value(section):
     assert section._no_telemetry.isVisible()
 
 
-def test_no_commodity_says_how_to_start(section):
-    assert _groups(section) == [(tr("sco.commodity_start"), [])]
+def test_no_commodity_shows_every_commoditys_best_routes(section):
+    """#630 (Amr): nothing has to be typed. With no commodity picked the tab
+    holds the best routes of all of them, each row named."""
+    groups = _groups(section)
+    assert [title for title, _ in groups] == [tr("sco.commodity_all_routes_per_scu")]
+    assert groups[0][1] and all(row.startswith("Laranite: ") for row in groups[0][1])
+    assert section._note.text().startswith(tr("sco.commodity_start"))
+
+
+def test_a_click_on_the_box_lists_every_commodity(section):
+    picker = section._commodity
+    picker.toggle_browse()
+    shown = [picker.matches.item(i).text() for i in range(picker.matches.count())]
+    assert shown == [tr("sco.commodity_all"), "Laranite"]
+    picker.matches.itemClicked.emit(picker.matches.item(1))
+    assert section.state["commodity"] == "Laranite"
+    assert not picker.matches.isVisible()
+    # All commodities empties the box and goes back to every commodity.
+    picker.toggle_browse()
+    picker.matches.itemClicked.emit(picker.matches.item(0))
+    assert section.state["commodity"] == "" and picker.search.text() == ""
+    assert _groups(section)[0][0] == tr("sco.commodity_all_routes_per_scu")
+
+
+def test_a_real_click_on_the_box_opens_the_list(section):
+    from PyQt6.QtCore import QPoint
+    from PyQt6.QtTest import QTest
+
+    section.show()
+    search = section._commodity.search
+    QTest.mouseClick(search, Qt.MouseButton.LeftButton, pos=QPoint(5, 5))
+    assert section._commodity.matches.isVisible()
+    QTest.mouseClick(search, Qt.MouseButton.LeftButton, pos=QPoint(5, 5))
+    assert not section._commodity.matches.isVisible()
 
 
 def test_picking_a_commodity_lists_routes_buys_and_sells(section):
@@ -72,7 +105,8 @@ def test_telemetry_values_win_over_the_players_own(section):
 
 
 def test_distances_are_asked_once_for_the_rows_shown(section):
-    asked = []
+    # The all-commodities start already asked for its rows' pairs.
+    asked = [set(section._asked)]
     section.distances_wanted.connect(asked.append)
     section._commodity.pick("Laranite")
     section._here.pick(section.data.terminals[1].label())

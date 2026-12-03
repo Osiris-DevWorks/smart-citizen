@@ -3971,7 +3971,7 @@
       "at": ""
     },
     "commodity_search_placeholder": {
-      "ht": "Type a commodity...",
+      "ht": "All commodities (click to pick one)",
       "at": ""
     },
     "commodity_no_telemetry": {
@@ -4179,7 +4179,7 @@
       "at": ""
     },
     "commodity_start": {
-      "ht": "Type a commodity to see where to buy and sell it.",
+      "ht": "Showing every commodity. Pick one above to see where to buy and sell it.",
       "at": ""
     },
     "commodity_unknown": {
@@ -4240,6 +4240,22 @@
     },
     "layouts_hint": {
       "ht": "Click a layout to use it. Layouts are kept on this PC only.",
+      "at": ""
+    },
+    "commodity_all": {
+      "ht": "All commodities",
+      "at": ""
+    },
+    "commodity_all_routes": {
+      "ht": "Best routes, all commodities ({scu} SCU)",
+      "at": ""
+    },
+    "commodity_all_routes_per_scu": {
+      "ht": "Best routes, all commodities (per SCU)",
+      "at": ""
+    },
+    "commodity_route_named": {
+      "ht": "{commodity}: {route}",
       "at": ""
     }
   },

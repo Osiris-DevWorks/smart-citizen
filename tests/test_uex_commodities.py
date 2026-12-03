@@ -228,3 +228,39 @@ def test_old_distances_expire(tmp_path):
     path = tmp_path / uc.DISTANCE_CACHE_FILE
     uc.update_distances(path, _opener(lambda url: _ok({"distance": 5})), {(1, 2)}, now=NOW)
     assert uc.read_distances(path, NOW + uc.DISTANCE_MAX_AGE_S + 1) == {}
+
+
+def _two_commodities():
+    """Laranite and a second commodity with a better margin per SCU."""
+    prices = PRICES + [
+        _price(9, 2, 1000, 0, name="Agricium"),
+        _price(9, 1, 0, 2000, name="Agricium"),
+    ]
+    return uc.build_commodity_data(prices, TERMINALS, VEHICLES, NOW)
+
+
+def test_every_traded_commodity_is_listed_without_typing():
+    data = _two_commodities()
+    # "Nothing" has no price either way, so it is not traded.
+    assert data.traded_commodities() == ["Agricium", "Laranite"]
+
+
+def test_routes_without_a_commodity_cover_every_commodity():
+    data = _two_commodities()
+    every = uc.routes(data, None, uc.Filters(), None)
+    assert {r.commodity for r in every} == {"Agricium", "Laranite"}
+    # Most profit first across commodities: Agricium makes 1000 a SCU.
+    assert every[0].commodity == "Agricium" and every[0].margin == 1000
+    assert [r.profit for r in every] == sorted((r.profit for r in every), reverse=True)
+    one = uc.routes(data, 7, uc.Filters(), None)
+    assert all(r.commodity == "Laranite" for r in one)
+    assert [(r.origin.id, r.destination.id) for r in one] == [
+        (r.origin.id, r.destination.id) for r in every if r.commodity == "Laranite"]
+
+
+def test_nearest_without_a_commodity_asks_only_for_route_distances():
+    data = _two_commodities()
+    filters = uc.Filters(sort=uc.SORT_NEAREST)
+    pairs = uc.nearest_candidates(data, None, filters, None, uc.HOLD_FULL, None, 3)
+    every = uc.routes(data, None, uc.Filters(), None, limit=uc.NEAREST_POOL)
+    assert pairs == uc.wanted_distances(3, [], [], every)

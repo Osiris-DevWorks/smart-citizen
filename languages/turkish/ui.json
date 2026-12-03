@@ -4208,7 +4208,7 @@
     },
     "commodity_search_placeholder": {
       "ht": "",
-      "at": "Bir emtia yazın..."
+      "at": "Tüm emtialar (birini seçmek için tıklayın)"
     },
     "commodity_no_telemetry": {
       "ht": "",
@@ -4416,7 +4416,7 @@
     },
     "commodity_start": {
       "ht": "",
-      "at": "Nereden alınıp satılacağını görmek için bir emtia yazın."
+      "at": "Tüm emtialar gösteriliyor. Nereden alınıp satılacağını görmek için yukarıdan birini seçin."
     },
     "commodity_unknown": {
       "ht": "",
@@ -4477,6 +4477,22 @@
     "layouts_hint": {
       "ht": "",
       "at": "Kullanmak için bir düzene tıklayın. Düzenler yalnızca bu bilgisayarda tutulur."
+    },
+    "commodity_all": {
+      "ht": "",
+      "at": "Tüm emtialar"
+    },
+    "commodity_all_routes": {
+      "ht": "",
+      "at": "En iyi rotalar, tüm emtialar ({scu} SCU)"
+    },
+    "commodity_all_routes_per_scu": {
+      "ht": "",
+      "at": "En iyi rotalar, tüm emtialar (SCU başına)"
+    },
+    "commodity_route_named": {
+      "ht": "",
+      "at": "{commodity}: {route}"
     }
   },
   "overlay": {

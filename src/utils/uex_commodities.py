@@ -138,10 +138,15 @@ class CommodityData:
                 return cid
         return None
 
+    def traded_commodities(self) -> list[str]:
+        """Every commodity some terminal buys or sells, A to Z (#630: the
+        tab lists them all, nothing has to be typed)."""
+        return sorted({self.commodities[c] for c in self.prices if c in self.commodities},
+                      key=str.casefold)
+
     def search_commodities(self, needle: str, limit: int = SEARCH_LIMIT) -> list[str]:
         """Traded commodity names holding *needle*, those starting with it first."""
-        return _search((self.commodities[c] for c in self.prices if c in self.commodities),
-                       needle, limit)
+        return _search(self.traded_commodities(), needle, limit)
 
     def terminal_by_label(self, label: str) -> Optional[Terminal]:
         folded = label.strip().casefold()
@@ -468,6 +473,7 @@ class Route:
     buy: Price
     sell: Price
     scu: Optional[int]        # what the profit is for (None: per SCU)
+    commodity: str = ""       # the commodity's name
 
     @property
     def margin(self) -> float:
@@ -524,14 +530,35 @@ def _nearest_key(gm: Optional[float]) -> tuple[int, float]:
     return (0, gm) if gm is not None else (1, 0.0)
 
 
-def routes(data: CommodityData, cid: int, filters: Filters, ship: Optional[Ship],
+def routes(data: CommodityData, cid: Optional[int], filters: Filters, ship: Optional[Ship],
            hold: str = HOLD_FULL, wallet: Optional[int] = None,
            here: Optional[int] = None, distances: Optional[dict] = None,
            limit: int = LIST_LIMIT) -> list[Route]:
     """Buy-here-sell-there pairs, most profit first (or nearest start first,
     then shortest trip). With a ship, each is sized by ``plan_for`` and also
-    capped by what the origin has and the destination takes."""
+    capped by what the origin has and the destination takes. A *cid* of None
+    takes every traded commodity (the tab before one is picked)."""
     distances = distances or {}
+    cids = list(data.prices) if cid is None else [cid]
+    pool = NEAREST_POOL if filters.sort == SORT_NEAREST and here is not None else limit
+    found = []
+    for one in cids:
+        # Only each commodity's best can make the list, so the sort below
+        # stays small however many commodities there are.
+        found.extend(_commodity_routes(data, one, filters, ship, hold, wallet)[:pool])
+    found.sort(key=lambda r: (-r.profit, r.commodity, r.origin.name, r.destination.name))
+    if filters.sort == SORT_NEAREST and here is not None:
+        found = found[:NEAREST_POOL]
+        found.sort(key=lambda r: (
+            _nearest_key(_distance(distances, here, r.origin.id)),
+            _nearest_key(distances.get(pair(r.origin.id, r.destination.id))), -r.profit))
+    return found[:limit]
+
+
+def _commodity_routes(data: CommodityData, cid: int, filters: Filters, ship: Optional[Ship],
+                      hold: str, wallet: Optional[int]) -> list[Route]:
+    """One commodity's routes, most profit first."""
+    name = data.commodities.get(cid, "")
     buys = [p for p in data.prices.get(cid, ()) if p.buy > 0 and _passes(data, p, filters)]
     sells = [p for p in data.prices.get(cid, ()) if p.sell > 0 and _passes(data, p, filters)]
     found = []
@@ -551,14 +578,9 @@ def routes(data: CommodityData, cid: int, filters: Filters, ship: Optional[Ship]
             if scu is not None and scu <= 0:
                 continue
             found.append(Route(data.terminals[buy.terminal], data.terminals[sell.terminal],
-                               buy, sell, scu))
+                               buy, sell, scu, name))
     found.sort(key=lambda r: (-r.profit, r.origin.name, r.destination.name))
-    if filters.sort == SORT_NEAREST and here is not None:
-        found = found[:NEAREST_POOL]
-        found.sort(key=lambda r: (
-            _nearest_key(_distance(distances, here, r.origin.id)),
-            _nearest_key(distances.get(pair(r.origin.id, r.destination.id))), -r.profit))
-    return found[:limit]
+    return found
 
 
 def wanted_distances(here: Optional[int], buy: list[Listing], sell: list[Listing],
@@ -576,16 +598,17 @@ def wanted_distances(here: Optional[int], buy: list[Listing], sell: list[Listing
     return {p for p in pairs if p[0] != p[1]}
 
 
-def nearest_candidates(data: CommodityData, cid: int, filters: Filters, ship: Optional[Ship],
-                       hold: str, wallet: Optional[int],
+def nearest_candidates(data: CommodityData, cid: Optional[int], filters: Filters,
+                       ship: Optional[Ship], hold: str, wallet: Optional[int],
                        here: Optional[int]) -> set[tuple[int, int]]:
     """The pairs "Nearest" needs before it can sort: from where you are to
     each place in the pools it sorts."""
     if here is None or filters.sort != SORT_NEAREST:
         return set()
     price_first = Filters(filters.system, filters.place, filters.stock, SORT_PRICE)
-    buy = buy_listings(data, cid, price_first, ship, limit=NEAREST_POOL)
-    sell = sell_listings(data, cid, price_first, ship, limit=NEAREST_POOL)
+    # Every commodity at once has routes only: Buy at and Sell at need one.
+    buy = [] if cid is None else buy_listings(data, cid, price_first, ship, limit=NEAREST_POOL)
+    sell = [] if cid is None else sell_listings(data, cid, price_first, ship, limit=NEAREST_POOL)
     trade = routes(data, cid, price_first, ship, hold, wallet, limit=NEAREST_POOL)
     pairs = wanted_distances(here, buy, sell, trade)
     return pairs

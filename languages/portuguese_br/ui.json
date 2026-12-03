@@ -4208,7 +4208,7 @@
     },
     "commodity_search_placeholder": {
       "ht": "",
-      "at": "Digite uma mercadoria..."
+      "at": "Todas as mercadorias (clique para escolher uma)"
     },
     "commodity_no_telemetry": {
       "ht": "",
@@ -4416,7 +4416,7 @@
     },
     "commodity_start": {
       "ht": "",
-      "at": "Digite uma mercadoria para ver onde comprar e vender."
+      "at": "Mostrando todas as mercadorias. Escolha uma acima para ver onde comprar e vender."
     },
     "commodity_unknown": {
       "ht": "",
@@ -4477,6 +4477,22 @@
     "layouts_hint": {
       "ht": "",
       "at": "Clique em um layout para usá-lo. Os layouts ficam só neste PC."
+    },
+    "commodity_all": {
+      "ht": "",
+      "at": "Todas as mercadorias"
+    },
+    "commodity_all_routes": {
+      "ht": "",
+      "at": "Melhores rotas, todas as mercadorias ({scu} SCU)"
+    },
+    "commodity_all_routes_per_scu": {
+      "ht": "",
+      "at": "Melhores rotas, todas as mercadorias (por SCU)"
+    },
+    "commodity_route_named": {
+      "ht": "",
+      "at": "{commodity}: {route}"
     }
   },
   "overlay": {

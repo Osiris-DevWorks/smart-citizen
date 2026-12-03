@@ -4208,7 +4208,7 @@
     },
     "commodity_search_placeholder": {
       "ht": "",
-      "at": "상품을 입력하세요..."
+      "at": "모든 상품 (클릭하여 선택)"
     },
     "commodity_no_telemetry": {
       "ht": "",
@@ -4416,7 +4416,7 @@
     },
     "commodity_start": {
       "ht": "",
-      "at": "상품을 입력하면 사고팔 곳이 표시됩니다."
+      "at": "모든 상품을 표시 중입니다. 위에서 하나를 선택하면 사고팔 곳이 표시됩니다."
     },
     "commodity_unknown": {
       "ht": "",
@@ -4477,6 +4477,22 @@
     "layouts_hint": {
       "ht": "",
       "at": "레이아웃을 클릭하면 사용됩니다. 레이아웃은 이 PC에만 저장됩니다."
+    },
+    "commodity_all": {
+      "ht": "",
+      "at": "모든 상품"
+    },
+    "commodity_all_routes": {
+      "ht": "",
+      "at": "최고 경로, 모든 상품 ({scu} SCU)"
+    },
+    "commodity_all_routes_per_scu": {
+      "ht": "",
+      "at": "최고 경로, 모든 상품 (SCU당)"
+    },
+    "commodity_route_named": {
+      "ht": "",
+      "at": "{commodity}: {route}"
     }
   },
   "overlay": {

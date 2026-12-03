@@ -4208,7 +4208,7 @@
     },
     "commodity_search_placeholder": {
       "ht": "",
-      "at": "输入商品..."
+      "at": "所有商品（点击选择）"
     },
     "commodity_no_telemetry": {
       "ht": "",
@@ -4416,7 +4416,7 @@
     },
     "commodity_start": {
       "ht": "",
-      "at": "输入商品以查看在哪里买卖。"
+      "at": "正在显示所有商品。在上方选择一个，查看在哪里买卖。"
     },
     "commodity_unknown": {
       "ht": "",
@@ -4477,6 +4477,22 @@
     "layouts_hint": {
       "ht": "",
       "at": "点击布局即可使用。布局只保存在这台电脑上。"
+    },
+    "commodity_all": {
+      "ht": "",
+      "at": "所有商品"
+    },
+    "commodity_all_routes": {
+      "ht": "",
+      "at": "最佳路线，所有商品 ({scu} SCU)"
+    },
+    "commodity_all_routes_per_scu": {
+      "ht": "",
+      "at": "最佳路线，所有商品（每 SCU）"
+    },
+    "commodity_route_named": {
+      "ht": "",
+      "at": "{commodity}: {route}"
     }
   },
   "overlay": {
