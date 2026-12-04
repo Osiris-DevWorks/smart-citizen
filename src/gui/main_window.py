@@ -73,6 +73,7 @@ from src.parser.ini_parser import (
 # Lives in the parser module so the Config tab's Apply Preview counts the same way (#443).
 from src.parser.ini_parser import count_enhancement_categories as _count_enhancement_categories
 from src.gui.update_dialog import UpdateDialog
+from src.gui.subreddit_link import SubredditLink
 from src.gui.whats_new_dialog import WhatsNewDialog
 from src.utils.app_updater import AppUpdateCheckWorker, AppUpdateDownloadWorker
 from src.utils.applied_file_validator import validate_applied_file as _validate_applied_file_impl
@@ -1929,6 +1930,17 @@ class MainWindow(QMainWindow):
         self.karolinger_label.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.karolinger_label.mousePressEvent = self.open_karolinger_guides
         footer_layout.addWidget(self.karolinger_label)
+
+        # r/LowSodiumStarCitizen, the official subreddit (#637), right of
+        # Karolinger Guides: the community badge in the footer gold, with the
+        # subreddit's name over a one-line tagline. The whole block is one link.
+        footer_layout.addSpacing(10)
+        self.subreddit_link = SubredditLink(
+            self._footer_pixmap("lowsodium-community.png"),
+            tr("toolbar.subreddit_tagline"),
+            tr("toolbar.subreddit_tooltip"),
+        )
+        footer_layout.addWidget(self.subreddit_link)
 
         # Stretch to push the donation cluster to the right.
         footer_layout.addStretch()
@@ -5808,6 +5820,8 @@ class MainWindow(QMainWindow):
         self.osiris_button.setToolTip(tr("toolbar.osiris_github_tooltip"))
         self.feedback_label.setToolTip(tr("toolbar.feedback_tooltip"))
         self.karolinger_label.setToolTip(tr("toolbar.karolinger_tooltip"))
+        self.subreddit_link.retranslate(
+            tr("toolbar.subreddit_tagline"), tr("toolbar.subreddit_tooltip"))
 
         # Simple-mode page (#180)
         self.simple_page.retranslate_ui()

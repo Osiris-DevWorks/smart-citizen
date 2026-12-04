@@ -234,6 +234,14 @@
       "ht": "",
       "at": "Karolinger Guides'daki Smart Citizen kılavuzlarını aç"
     },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "Reddit'te r/LowSodiumStarCitizen'ı aç"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "Smart Citizen'ın resmi subreddit'i"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "Birleştirilmiş tablo içeriğini oyunun global.ini dosyasına yazar. Önce mevcut global.ini dosyasının zaman damgalı bir yedeği oluşturulur."

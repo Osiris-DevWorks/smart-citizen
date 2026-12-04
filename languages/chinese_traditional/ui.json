@@ -234,6 +234,14 @@
       "ht": "",
       "at": "開啟 Karolinger Guides 上的智慧公民指南"
     },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "在 Reddit 上開啟 r/LowSodiumStarCitizen"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "Smart Citizen 官方子版"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "將合併後的表格內容寫入遊戲的 global.ini。會先建立當前 global.ini 的帶時間戳備份。"

@@ -234,6 +234,14 @@
       "ht": "",
       "at": "Открыть руководства по Smart Citizen на Karolinger Guides"
     },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "Открыть r/LowSodiumStarCitizen на Reddit"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "Официальный сабреддит Smart Citizen"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "Записать объединённое содержимое таблицы в global.ini игры. Сначала создаётся резервная копия."

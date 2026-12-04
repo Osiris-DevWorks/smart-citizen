@@ -99,6 +99,15 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "r/LowSodiumStarCitizen footer (#637)",
+        "items": [
+            "Right of Karolinger Guides: the community badge in the same gold, with r/LowSodiumStarCitizen and The Official Sub of Smart Citizen beside it.",
+            "Click the badge or the text: the subreddit opens in your browser.",
+            "Make the window narrow (about 900 px wide): the two lines of text go, the badge stays, and no scroll bar appears under the window. Widen it again: the text comes back.",
+            "Switch the language to German: the line under the name and the tooltip read in German.",
+        ],
+    },
+    {
         "title": "Overlay: Order tab (4.0.0)",
         "items": [
             "Extract DataForge, then generate with Commodities ticked. Drawer Order tab: search an item and click it. It shows as a line, and the Order summary at the top lists its materials.",

@@ -234,6 +234,14 @@
       "ht": "",
       "at": "Die Smart-Citizen-Anleitungen auf Karolinger Guides öffnen"
     },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "r/LowSodiumStarCitizen auf Reddit öffnen"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "Der offizielle Sub von Smart Citizen"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "Schreibt den zusammengeführten Tabelleninhalt in die global.ini des Spiels. Zuerst wird eine Sicherung der aktuellen global.ini mit Zeitstempel erstellt."

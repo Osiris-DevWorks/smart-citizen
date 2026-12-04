@@ -234,6 +234,14 @@
       "ht": "Open the Smart Citizen guides on Karolinger Guides",
       "at": ""
     },
+    "subreddit_tooltip": {
+      "ht": "Open r/LowSodiumStarCitizen on Reddit",
+      "at": ""
+    },
+    "subreddit_tagline": {
+      "ht": "The Official Sub of Smart Citizen",
+      "at": ""
+    },
     "apply_enabled_tooltip": {
       "ht": "Write the merged table contents to the game's global.ini. A timestamped backup of the current global.ini is created first.",
       "at": ""

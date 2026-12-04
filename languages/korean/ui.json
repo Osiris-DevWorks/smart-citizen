@@ -234,6 +234,14 @@
       "ht": "",
       "at": "Karolinger Guides의 Smart Citizen 가이드 열기"
     },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "Reddit에서 r/LowSodiumStarCitizen 열기"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "Smart Citizen 공식 서브레딧"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "병합된 테이블 내용을 게임의 global.ini에 씁니다. 먼저 현재 global.ini의 타임스탬프가 찍힌 백업을 만듭니다."

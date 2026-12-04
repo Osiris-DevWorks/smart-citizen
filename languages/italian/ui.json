@@ -234,6 +234,14 @@
       "ht": "",
       "at": "Apri le guide di Smart Citizen su Karolinger Guides"
     },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "Apri r/LowSodiumStarCitizen su Reddit"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "Il sub ufficiale di Smart Citizen"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "Scrive il contenuto della tabella unita nel global.ini del gioco. Viene prima creato un backup con data e ora del global.ini attuale."

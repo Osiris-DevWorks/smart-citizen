@@ -234,6 +234,14 @@
       "ht": "",
       "at": "Karolinger Guides の Smart Citizen ガイドを開く"
     },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "Reddit で r/LowSodiumStarCitizen を開く"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "Smart Citizen 公式サブレディット"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "マージされたテーブルの内容をゲームの global.ini に書き込みます。最初に現在の global.ini のタイムスタンプ付きバックアップが作成されます。"
