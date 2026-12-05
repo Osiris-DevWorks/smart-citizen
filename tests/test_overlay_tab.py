@@ -84,9 +84,9 @@ def test_catalog_refresh_reads_only_changed_files(json_backend, tmp_path, monkey
 
     base = tmp_path / "base.ini"
     base.write_text("Journal_General_Mining_Compendium_Content=Beryl - Yela\n", encoding="utf-8")
-    monkeypatch.setattr(AppSettings, "get_base_ini_path", staticmethod(lambda language=None: base))
-    monkeypatch.setattr(AppSettings, "get_enhancements_dir",
-                        staticmethod(lambda language=None: tmp_path))
+    # Both files are named through the leaf getter, which makes no folder (#627).
+    monkeypatch.setattr(AppSettings, "get_base_ini_leaf",
+                        staticmethod(lambda language=None, channel=None: base))
     fed = []
     stub = SimpleNamespace(_sco_catalog_key=None, _sco_overlay=SimpleNamespace(
         drawer=SimpleNamespace(set_catalog=lambda m, c: fed.append(sorted(m)))))
@@ -207,7 +207,9 @@ def test_live_watch_only_on_scanned_channels(json_backend, tmp_path, monkeypatch
     monkeypatch.setattr(main_window, "_blueprint_notification_files",
                         lambda ch, ch_dir: ("loc files for", ch, str(ch_dir)))
     _RecordedWorker.started = []
-    me = SimpleNamespace(_sco_log_worker=None, _on_sco_blueprints_found=lambda *a: None)
+    # Strings loaded: the watch waits for them otherwise (#627).
+    me = SimpleNamespace(_sco_log_worker=None, _on_sco_blueprints_found=lambda *a: None,
+                         _known_item_names={"Agni"})
     main_window.MainWindow._start_sco_log_watcher(me)
     assert bool(_RecordedWorker.started) is watched
     assert (me._sco_log_worker is not None) is watched
@@ -228,7 +230,7 @@ def test_live_watch_survives_an_unreadable_install_path(json_backend, monkeypatc
     monkeypatch.setattr(AppSettings, "get_active_channel", staticmethod(lambda: "LIVE"))
     monkeypatch.setattr(AppSettings, "get_channel_install_path", staticmethod(lambda: "X:/LIVE"))
     monkeypatch.setattr(Path, "is_dir", denied)
-    me = SimpleNamespace(_sco_log_worker=None)
+    me = SimpleNamespace(_sco_log_worker=None, _known_item_names={"Agni"})  # strings loaded
     main_window.MainWindow._start_sco_log_watcher(me)
     assert me._sco_log_worker is None
 
@@ -471,30 +473,85 @@ def test_hotkey_box_without_a_virtual_key_uses_qt_key(qapp, json_backend, tmp_pa
 
 
 def test_options_sit_in_titled_boxes_with_rows_of_switches(qapp, json_backend, tmp_path):
-    """#523: one box per part, and the alerts and drawer sections side by
-    side with their help as tooltips."""
+    """#523: one box per part (#631 adds layouts, #636 game telemetry), and the alerts and
+    drawer sections side by side with their help as tooltips (the drawer's in two rows: its
+    own sections, then the three telemetry tabs)."""
     from PyQt6.QtWidgets import QGroupBox
 
+    from src.gui.overlay_tab import TELEMETRY_SWITCHES
     tab = OverlayTab()
     boxes = tab.findChildren(QGroupBox)
     assert [b.title() for b in boxes] == [
-        "Scan decoder", "Drawer", "Blueprints from Game.log"]
-    home = {"scan_decoder": 0, "drawer": 1, "live_blueprint_watch": 2}
+        "Scan decoder", "Drawer", "Game telemetry", "Detached tab layouts",
+        "Blueprints from Game.log"]
+    for widget in (tab._read_telemetry, tab._read_telemetry_hint, tab._telemetry_status_label):
+        assert boxes[2].isAncestorOf(widget)
+    home = {"scan_decoder": 0, "drawer": 1, "live_blueprint_watch": 4}
     for name, check in tab._checks.items():
         index = home.get(name, 0 if name.startswith("alert_") else 1)
         assert boxes[index].isAncestorOf(check), name
     assert tab._size_combo.parent() is not None and boxes[0].isAncestorOf(tab._size_combo)
     for widget in (tab._position_combo, tab._hotkey_edit):
         assert boxes[1].isAncestorOf(widget)
-    for prefix in ("alert_", "drawer_"):
-        row = [tab._checks[n] for n in tab._checks if n.startswith(prefix)]
+    rows = {"alert_": lambda n: n.startswith("alert_"),
+            "drawer_": lambda n: n.startswith("drawer_") and n not in TELEMETRY_SWITCHES,
+            "telemetry": lambda n: n in TELEMETRY_SWITCHES}
+    for prefix, wanted in rows.items():
+        row = [tab._checks[n] for n in tab._checks if wanted(n)]
         tab.resize(1000, 900)
         tab.show()
         qapp.processEvents()
         assert len({c.mapTo(tab, c.rect().topLeft()).y() for c in row}) == 1, prefix
         assert all(c.toolTip() for c in row) and not any(n in tab._hints for n in tab._checks
-                                                         if n.startswith(prefix))
+                                                         if wanted(n))
     tab.hide()
+
+
+def test_read_game_telemetry_is_a_switch_off_by_default(
+        qapp, json_backend, tmp_path, english_ui):
+    """#636: one checkbox, saved by the tab, announced on its own signal
+    (MainWindow changes user.cfg and starts the reader), not one of the
+    overlay's options."""
+    from src.utils import i18n
+    tab = OverlayTab()
+    box = tab._read_telemetry
+    assert box.text() == "Read game telemetry" and not box.isChecked()
+    assert AppSettings.get_sco_read_telemetry() is False
+    assert "three lines to the game's user.cfg" in tab._read_telemetry_hint.text()
+    assert "never sends anything to the game" in tab._read_telemetry_hint.text()
+    asked, changed = [], []
+    tab.read_telemetry_toggled.connect(asked.append)
+    tab.options_changed.connect(lambda: changed.append(True))
+    box.click()
+    assert asked == [True] and AppSettings.get_sco_read_telemetry() is True
+    box.click()
+    assert asked == [True, False] and AppSettings.get_sco_read_telemetry() is False
+    assert changed == []
+    AppSettings.set_sco_read_telemetry(True)
+    again = OverlayTab()
+    assert again._read_telemetry.isChecked()
+    i18n.set_language("german")                 # english_ui puts English back
+    again.retranslate_ui()
+    assert again._read_telemetry.text() != "Read game telemetry"
+
+
+def test_the_telemetry_status_line_names_the_status_and_failed_files(
+        qapp, json_backend, tmp_path, english_ui):
+    from src.gui.sco_telemetry import STATUSES
+    from src.utils.i18n import tr
+    tab = OverlayTab()
+    for status in STATUSES:
+        tab.set_telemetry_status(status)
+        assert tr(f"sco.telemetry_status_{status}") in tab._telemetry_status_label.text()
+    tab.set_telemetry_status("waiting", [tmp_path / "LIVE" / "user.cfg"])
+    assert str(tmp_path / "LIVE" / "user.cfg") in tab._telemetry_status_label.text()
+
+
+def test_the_three_telemetry_tabs_have_drawer_switches(qapp, json_backend, tmp_path):
+    tab = OverlayTab()
+    for name in ("ship", "player", "info"):
+        key = AppSettings.SCO_DRAWER_SECTION_PREFIX + name
+        assert key in tab._checks and tab._checks[key].isChecked()
 
 
 def test_a_refused_hotkey_shows_on_the_tab_and_the_status_bar(qapp, json_backend, tmp_path):
@@ -529,8 +586,12 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
         set_alert_sound=lambda s: got.setdefault("sound", s),
         set_drawer_hotkey=lambda h: got.setdefault("hotkey", h),
         is_running=lambda: False)
-    MainWindow._apply_sco_options(SimpleNamespace(_sco_overlay=overlay))
+    AppSettings.set_sco_panel_opacity(45)
+    MainWindow._apply_sco_options(SimpleNamespace(
+        _sco_overlay=overlay,
+        _apply_sco_panel_opacity=lambda p: got.setdefault("opacity", p)))
     assert (got["size"], got["hotkey"], got["sound"]) == ("large", "Ctrl+Shift+O", "default")
+    assert got["opacity"] == 45                                  # #634
     assert set(got["options"]) == set(AppSettings.SCO_OPTION_SETTING)
 
 

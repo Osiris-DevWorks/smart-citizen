@@ -15,6 +15,24 @@
       "at": "Smart Citizen v{version}"
     }
   },
+  "tray": {
+    "show": {
+      "ht": "",
+      "at": "Показать Smart Citizen"
+    },
+    "quit": {
+      "ht": "",
+      "at": "Выход"
+    },
+    "notice_title": {
+      "ht": "",
+      "at": "Smart Citizen продолжает работать"
+    },
+    "notice_body": {
+      "ht": "",
+      "at": "Программа в области уведомлений. Щёлкните её значок, чтобы вернуть окно, или щёлкните правой кнопкой, чтобы выйти. Если значка не видно, он может быть за стрелкой ^ рядом с часами."
+    }
+  },
   "simple_mode": {
     "switch_to_advanced": {
       "ht": "",
@@ -212,6 +230,18 @@
       "ht": "",
       "at": "Открыть канал Discord Smart Citizen для отзывов, отчётов об ошибках и голосования за функции (требуется вступление в Discord Osiris DevWorks)."
     },
+    "karolinger_tooltip": {
+      "ht": "",
+      "at": "Открыть руководства по Smart Citizen на Karolinger Guides"
+    },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "Открыть r/LowSodiumStarCitizen на Reddit"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "Официальный сабреддит Smart Citizen"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "Записать объединённое содержимое таблицы в global.ini игры. Сначала создаётся резервная копия."
@@ -223,6 +253,10 @@
     "feedback_fallback_text": {
       "ht": "",
       "at": "Отзывы, ошибки и голосование"
+    },
+    "karolinger_fallback_text": {
+      "ht": "",
+      "at": "Karolinger Guides"
     },
     "paypal_fallback_text": {
       "ht": "",
@@ -239,6 +273,22 @@
     "sco_tooltip": {
       "ht": "",
       "at": "Запустить или остановить Smart Citizen Overlay (SCO): расшифровку сигнатур добычи и панель чертежей поверх игры. Нужен режим «окно без рамки»."
+    },
+    "menu_import_csv": {
+      "ht": "",
+      "at": "Импорт CSV…"
+    },
+    "menu_export_csv": {
+      "ht": "",
+      "at": "Экспорт CSV…"
+    },
+    "import_csv_tooltip": {
+      "ht": "",
+      "at": "Загрузить отредактированные строки из файла CSV"
+    },
+    "export_csv_tooltip": {
+      "ht": "",
+      "at": "Сохранить показанные в таблице строки в файл CSV"
     }
   },
   "filters": {
@@ -822,6 +872,18 @@
       "ht": "",
       "at": "Если включено, обучение не запускается автоматически. Кнопка «Обучение» на панели по-прежнему работает."
     },
+    "minimize_to_tray_cb": {
+      "ht": "",
+      "at": "Сворачивать в трей"
+    },
+    "minimize_to_tray_tooltip": {
+      "ht": "",
+      "at": "Если включено, при сворачивании Smart Citizen прячется в области уведомлений (значки рядом с часами), а не на панели задач. Щёлкните его значок, чтобы вернуть окно. Пока он там, повторный запуск Smart Citizen возвращает это окно вместо открытия второй копии."
+    },
+    "minimize_to_tray_unavailable_tooltip": {
+      "ht": "",
+      "at": "Область уведомлений не найдена, поэтому Smart Citizen сворачивается на панель задач."
+    },
     "game_path_tooltip": {
       "ht": "",
       "at": "Корень установки Star Citizen — папка, содержащая LIVE/, PTU/, EPTU/, HOTFIX/ и TECH-PREVIEW/. Smart Citizen использует её для поиска Data.p4k и записи global.ini. Обычно это папка Roberts Space Industries."
@@ -869,6 +931,50 @@
     "reset_cache_tooltip": {
       "ht": "",
       "at": "Очистить папку кэша и использовать значение по умолчанию."
+    },
+    "smart_sync_group": {
+      "ht": "",
+      "at": "Smart Sync"
+    },
+    "smart_sync_desc": {
+      "ht": "",
+      "at": "Держите полученные чертежи, правки строк и настройки одинаковыми на каждом ПК, где вы играете. Выберите папку, которую уже синхронизирует ваше облачное приложение, например в Google Drive, OneDrive или Dropbox, затем выберите ту же папку на других ПК. Добавленный ПК получает настройки и правки, которыми уже делятся остальные. Прежде чем синхронизация что-то изменит, Smart Citizen сохраняет резервную копию, которую можно вернуть через «Импорт настроек». Пути к папкам, расположение игры и раскладка окна остаются на каждом ПК, и каждый ПК собирает свой global.ini."
+    },
+    "smart_sync_placeholder": {
+      "ht": "",
+      "at": "Выключено. Выберите папку, чтобы включить."
+    },
+    "smart_sync_browse_tooltip": {
+      "ht": "",
+      "at": "Выберите папку, которую облачное приложение синхронизирует с другими ПК"
+    },
+    "smart_sync_off_btn": {
+      "ht": "",
+      "at": "Выключить"
+    },
+    "smart_sync_off_tooltip": {
+      "ht": "",
+      "at": "Остановить синхронизацию. Чертежи, правки и настройки на этом ПК останутся как есть."
+    },
+    "select_smart_sync_folder": {
+      "ht": "",
+      "at": "Выберите папку Smart Sync"
+    },
+    "smart_sync_status_off": {
+      "ht": "",
+      "at": "Smart Sync выключен."
+    },
+    "smart_sync_status_waiting": {
+      "ht": "",
+      "at": "Синхронизация..."
+    },
+    "smart_sync_status_ok": {
+      "ht": "",
+      "at": "Последняя синхронизация в {time}. Других ПК в этой папке: {count}."
+    },
+    "smart_sync_status_failed": {
+      "ht": "",
+      "at": "Не удалось синхронизировать: {error}"
     },
     "extract_tooltip": {
       "ht": "",
@@ -1436,6 +1542,18 @@
       "ht": "",
       "at": "Противники"
     },
+    "ships_per_type_label": {
+      "ht": "",
+      "at": "Кораблей на тип"
+    },
+    "ships_per_type_all": {
+      "ht": "",
+      "at": "Все"
+    },
+    "ships_per_type_tooltip": {
+      "ht": "",
+      "at": "Сколько кораблей каждого типа перечислять в разделе «Типы кораблей» в деталях миссии. Тип, в котором их больше, показывает самые большие и самые маленькие, а между ними — число остальных. Применяется при следующей генерации улучшений."
+    },
     "mission_field_reputation": {
       "ht": "",
       "at": "Репутация"
@@ -1447,6 +1565,10 @@
     "mission_field_ace_pilot": {
       "ht": "",
       "at": "Ас-пилот"
+    },
+    "mission_field_cooldown": {
+      "ht": "",
+      "at": "Перезарядка"
     },
     "mission_field_resource_signatures": {
       "ht": "",
@@ -1599,6 +1721,10 @@
     "mt_tag_rep_track_cb": {
       "ht": "",
       "at": "Тег трека репутации (добавляет «(Security)» / «(Contractor)» к тегу репутации)"
+    },
+    "mt_tag_bp_complete_cb": {
+      "ht": "",
+      "at": "BP собраны (добавляет «[BP Complete]»)"
     },
     "mt_scanning_group": {
       "ht": "",
@@ -2204,6 +2330,18 @@
       "ht": "",
       "at": "Не удалось проверить обновления:\n\n{message}"
     },
+    "whats_new_title": {
+      "ht": "",
+      "at": "Что нового"
+    },
+    "whats_new_body": {
+      "ht": "",
+      "at": "Smart Citizen v{version} установлен. Вот что изменилось."
+    },
+    "whats_new_close": {
+      "ht": "",
+      "at": "Закрыть"
+    },
     "nothing_to_reset_title": {
       "ht": "",
       "at": "Нечего сбрасывать"
@@ -2255,6 +2393,10 @@
     "language_download_failed": {
       "ht": "",
       "at": "Не удалось загрузить локализацию {language} из настроенного источника, и кэшированная копия не найдена. Отображается английская база. Проверьте URL или файл в «Сопоставить файл языка» и попробуйте снова."
+    },
+    "language_updated_status": {
+      "ht": "",
+      "at": "Загружен более новый перевод ({language}). Перезагрузка с ним."
     },
     "language_generating_enhancements": {
       "ht": "",
@@ -2363,6 +2505,22 @@
     "reset_proportions_body": {
       "ht": "",
       "at": "Сбросить размер окна, расположение панелей и ширину столбцов редактора строк к значениям по умолчанию?\n\nСохранённые размеры будут забыты. Настройки и данные локализации не затрагиваются."
+    },
+    "export_csv_title": {
+      "ht": "",
+      "at": "Экспорт CSV"
+    },
+    "export_csv_empty_body": {
+      "ht": "",
+      "at": "В таблице нет строк для экспорта. Сбросьте фильтр и попробуйте снова."
+    },
+    "export_csv_done_body": {
+      "ht": "",
+      "at": "Сохранено строк: {count}\n{path}"
+    },
+    "export_csv_failed_body": {
+      "ht": "",
+      "at": "Не удалось сохранить файл CSV:\n{error}"
     }
   },
   "progress": {
@@ -2583,6 +2741,22 @@
     "window_proportions_reset": {
       "ht": "",
       "at": "Размеры окна сброшены к значениям по умолчанию."
+    },
+    "smart_sync_failed": {
+      "ht": "",
+      "at": "Smart Sync не смог использовать свою папку: {error}"
+    },
+    "smart_sync_updated": {
+      "ht": "",
+      "at": "Smart Sync обновил имеющиеся чертежи с других ПК: {count}."
+    },
+    "smart_sync_no_backup": {
+      "ht": "",
+      "at": "Smart Sync не смог сохранить резервную копию, поэтому на этот ПК ничего не синхронизировано: {error}"
+    },
+    "smart_sync_settings_waiting": {
+      "ht": "",
+      "at": "Smart Sync получил настроек с других ПК: {count}. Перезапустите Smart Citizen, чтобы применить их."
     }
   },
   "import_flow": {
@@ -2669,6 +2843,26 @@
     "error_body": {
       "ht": "",
       "at": "Не удалось импортировать INI-файл:\n{error}"
+    },
+    "select_csv_file_title": {
+      "ht": "",
+      "at": "Выберите файл CSV"
+    },
+    "csv_file_filter": {
+      "ht": "",
+      "at": "Файлы CSV (*.csv);;Все файлы (*)"
+    },
+    "csv_columns_missing_title": {
+      "ht": "",
+      "at": "Не удаётся прочитать этот CSV"
+    },
+    "csv_columns_missing_body": {
+      "ht": "",
+      "at": "В файле нужны столбцы Key и Custom Value. Экспортируйте CSV из Smart Citizen, чтобы увидеть формат."
+    },
+    "unchanged_skipped": {
+      "ht": "",
+      "at": "Пропущено: {count} (пустые или совпадают с исходным текстом)."
     }
   },
   "restore_backup": {
@@ -3030,9 +3224,25 @@
       "ht": "",
       "at": "Применено к {target_path}\n\n  Правок пользователя: {user_count}\n\n{enhancement_block}"
     },
+    "bp_complete_count": {
+      "ht": "",
+      "at": "Миссии с отметкой [BP Complete]: {count}"
+    },
     "failed_body": {
       "ht": "",
       "at": "Не удалось применить к игре: {error}"
+    },
+    "refused_title": {
+      "ht": "",
+      "at": "Windows заблокировала папку игры"
+    },
+    "refused_game_running_body": {
+      "ht": "",
+      "at": "Smart Citizen не смог записать файл:\n{path}\n\nStar Citizen запущен и держит файл открытым. Закройте игру и снова нажмите «Применить»."
+    },
+    "refused_body": {
+      "ht": "",
+      "at": "Windows не разрешила Smart Citizen записать файл:\n{path}\n\nПопробуйте следующее и снова нажмите «Применить»:\n1. Закройте Star Citizen и RSI Launcher.\n2. В «Безопасность Windows» откройте «Защита от вирусов и угроз» > «Защита от программ-шантажистов» и разрешите Smart Citizen в контролируемом доступе к папкам. Разрешите его и в любом другом антивирусе.\n3. Если игра установлена в Program Files, щёлкните Smart Citizen правой кнопкой мыши и выберите «Запуск от имени администратора»."
     }
   },
   "test_plan": {
@@ -3071,6 +3281,10 @@
     "notes_placeholder": {
       "ht": "",
       "at": "Опишите ошибки, неожиданности или предложения..."
+    },
+    "item_notes_placeholder": {
+      "ht": "",
+      "at": "Заметки (необязательно)"
     },
     "copied_status": {
       "ht": "",
@@ -3244,13 +3458,9 @@
       "ht": "",
       "at": "Новые: {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen Overlay"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "Данные чертежей ещё не загружены. Сначала загрузите строки, затем запустите оверлей."
+      "at": "Данных чертежей пока нет. Извлеките DataForge, затем сгенерируйте улучшения с отмеченной категорией Missions и её полем «Чертежи»."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3263,6 +3473,50 @@
     "decoder_stopped": {
       "ht": "",
       "at": "Расшифровщик сканирования добычи остановлен из-за ошибки. Перезапустите оверлей, чтобы попробовать снова; подробности на вкладке «Журнал»."
+    },
+    "telemetry_screen_game": {
+      "ht": "",
+      "at": "Экран игры"
+    },
+    "telemetry_shields": {
+      "ht": "",
+      "at": "Щиты"
+    },
+    "telemetry_level_hull": {
+      "ht": "",
+      "at": "Корпус"
+    },
+    "telemetry_level_hydrogen_fuel": {
+      "ht": "",
+      "at": "Водород"
+    },
+    "telemetry_level_quantum_fuel": {
+      "ht": "",
+      "at": "Квант"
+    },
+    "telemetry_level_boost": {
+      "ht": "",
+      "at": "Форсаж"
+    },
+    "telemetry_vital_health": {
+      "ht": "",
+      "at": "Здоровье"
+    },
+    "telemetry_vital_oxygen": {
+      "ht": "",
+      "at": "Кислород"
+    },
+    "telemetry_vital_hunger": {
+      "ht": "",
+      "at": "Голод"
+    },
+    "telemetry_vital_thirst": {
+      "ht": "",
+      "at": "Жажда"
+    },
+    "telemetry_armistice": {
+      "ht": "",
+      "at": "Зона перемирия"
     },
     "section_blueprints": {
       "ht": "",
@@ -3298,11 +3552,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "Нет подходящих минералов. Если список остаётся пустым, сначала загрузите строки."
+      "at": "Данных о минералах пока нет. Нажмите «Извлечь из Data.p4k» на вкладке «Настройки» (расширенный режим)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "Совпадений нет. Чтобы заполнить этот список, извлеките DataForge, затем сгенерируйте улучшения с отмеченными категориями Commodities или Journal."
+      "at": "Данных для крафта пока нет. Извлеките DataForge, затем сгенерируйте улучшения с отмеченными категориями Commodities или Journal."
     },
     "system_other": {
       "ht": "",
@@ -3343,6 +3597,934 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "Минералы здесь: {minerals}"
+    },
+    "section_order": {
+      "ht": "",
+      "at": "Заказ"
+    },
+    "order_search_placeholder": {
+      "ht": "",
+      "at": "Добавить предмет в заказ..."
+    },
+    "order_summary": {
+      "ht": "",
+      "at": "Сводка заказа: предметов {items}, крафтов {crafts}"
+    },
+    "order_empty": {
+      "ht": "",
+      "at": "В заказе пока ничего нет. Найдите предмет ниже, чтобы добавить его."
+    },
+    "order_no_data": {
+      "ht": "",
+      "at": "Данных для заказов пока нет. Извлеките DataForge, затем сгенерируйте улучшения с отмеченными категориями Commodities или Journal."
+    },
+    "order_material_total": {
+      "ht": "",
+      "at": "{material}: {amount}"
+    },
+    "order_band": {
+      "ht": "",
+      "at": "Качество {quality}+: {amount}"
+    },
+    "order_used_by": {
+      "ht": "",
+      "at": "Используется в: {items}"
+    },
+    "order_show_scu": {
+      "ht": "",
+      "at": "Показать SCU"
+    },
+    "order_show_cscu": {
+      "ht": "",
+      "at": "Показать cSCU"
+    },
+    "order_volume_tooltip": {
+      "ht": "",
+      "at": "Показывать количество руды в SCU или cSCU (сотая доля SCU, как в игре)"
+    },
+    "order_copy": {
+      "ht": "",
+      "at": "Копировать"
+    },
+    "order_copied": {
+      "ht": "",
+      "at": "Скопировано"
+    },
+    "order_copy_tooltip": {
+      "ht": "",
+      "at": "Скопировать заказ и материалы текстом, для Discord"
+    },
+    "order_watch": {
+      "ht": "",
+      "at": "Отслеживать минералы"
+    },
+    "order_watch_tooltip": {
+      "ht": "",
+      "at": "Добавить минералы заказа в список отслеживания скана, чтобы сканер предупреждал, когда прочтёт один из них"
+    },
+    "order_new": {
+      "ht": "",
+      "at": "Новый заказ"
+    },
+    "order_new_confirm": {
+      "ht": "",
+      "at": "Точно?"
+    },
+    "order_new_note": {
+      "ht": "",
+      "at": "Нажмите «Новый заказ» ещё раз, чтобы очистить этот заказ. Сохранённые заказы останутся."
+    },
+    "order_new_tooltip": {
+      "ht": "",
+      "at": "Начать новый заказ: убирает все предметы из текущего. Сохранённые заказы останутся."
+    },
+    "order_less": {
+      "ht": "",
+      "at": "На один меньше"
+    },
+    "order_more": {
+      "ht": "",
+      "at": "На один больше"
+    },
+    "order_remove": {
+      "ht": "",
+      "at": "Убрать из заказа"
+    },
+    "order_not_owned": {
+      "ht": "",
+      "at": "Чертёж ещё не получен"
+    },
+    "order_owned_only": {
+      "ht": "",
+      "at": "Только имеющиеся"
+    },
+    "order_owned_only_tooltip": {
+      "ht": "",
+      "at": "Искать только среди ваших чертежей."
+    },
+    "order_unknown_material": {
+      "ht": "",
+      "at": "Неизвестный материал"
+    },
+    "order_save_placeholder": {
+      "ht": "",
+      "at": "Название заказа"
+    },
+    "order_save": {
+      "ht": "",
+      "at": "Сохранить"
+    },
+    "order_save_tooltip": {
+      "ht": "",
+      "at": "Сохранить этот заказ под введённым названием."
+    },
+    "order_save_replace": {
+      "ht": "",
+      "at": "Заменить?"
+    },
+    "order_saved": {
+      "ht": "",
+      "at": "Сохранено"
+    },
+    "order_save_name_needed": {
+      "ht": "",
+      "at": "Сначала введите название заказа."
+    },
+    "order_save_failed": {
+      "ht": "",
+      "at": "Не удалось сохранить заказ в:\n{file}"
+    },
+    "order_saved_orders": {
+      "ht": "",
+      "at": "Сохранённые заказы"
+    },
+    "order_load": {
+      "ht": "",
+      "at": "Загрузить"
+    },
+    "order_load_tooltip": {
+      "ht": "",
+      "at": "Заменить этот заказ сохранённым, выбранным в списке."
+    },
+    "order_delete": {
+      "ht": "",
+      "at": "Удалить"
+    },
+    "order_delete_confirm": {
+      "ht": "",
+      "at": "Точно?"
+    },
+    "order_delete_note": {
+      "ht": "",
+      "at": "Нажмите «Удалить» ещё раз, чтобы удалить сохранённый заказ «{name}»."
+    },
+    "order_delete_tooltip": {
+      "ht": "",
+      "at": "Удалить сохранённый заказ, выбранный в списке. Текущий заказ останется."
+    },
+    "order_delete_failed": {
+      "ht": "",
+      "at": "Не удалось удалить сохранённый заказ «{name}»."
+    },
+    "order_load_empty": {
+      "ht": "",
+      "at": "В «{name}» нет предметов, известных этим игровым данным."
+    },
+    "order_pick": {
+      "ht": "",
+      "at": "Нужно {need} из этих {of}:"
+    },
+    "order_pick_tooltip": {
+      "ht": "",
+      "at": "Использовать этот слот. Если отметить больше, чем нужно чертежу, отметка снимется с другого."
+    },
+    "order_slot": {
+      "ht": "",
+      "at": "{slot}: {material}, {amount}"
+    },
+    "order_quality": {
+      "ht": "",
+      "at": "К {quality}"
+    },
+    "order_quality_tooltip": {
+      "ht": "",
+      "at": "Качество материала для этого слота (от 0 до 1000)"
+    },
+    "order_quality_tier": {
+      "ht": "",
+      "at": "Q {quality} ({tier})"
+    },
+    "order_quality_tiers_tooltip": {
+      "ht": "",
+      "at": "{material} бывает только такого качества (данные {source}): {tiers}. Ползунок останавливается на этих значениях, а также на 0, 500 и 1000."
+    },
+    "order_quality_steps": {
+      "ht": "",
+      "at": "Привязать к качеству руды"
+    },
+    "order_quality_steps_tooltip": {
+      "ht": "",
+      "at": "Вкл.: ползунки качества останавливаются на значениях, с которыми бывает каждая руда. Выкл.: они принимают любое качество от 0 до 1000, для руды, смешанной до промежуточного качества."
+    },
+    "order_quality_range_tooltip": {
+      "ht": "",
+      "at": "{material} бывает такого качества (данные {source}): {tiers}. Смесь может оказаться между ними, поэтому ползунок принимает любое качество."
+    },
+    "order_min_quality": {
+      "ht": "",
+      "at": "Нужно качество {quality} или выше"
+    },
+    "order_item_bonus": {
+      "ht": "",
+      "at": "Все слоты: {bonuses}"
+    },
+    "order_no_bonus": {
+      "ht": "",
+      "at": "Качество материалов не меняет характеристики этого предмета."
+    },
+    "order_pips": {
+      "ht": "",
+      "at": "{value} ед. энергии"
+    },
+    "order_pieces": {
+      "ht": "",
+      "at": "{count} шт."
+    },
+    "order_scu": {
+      "ht": "",
+      "at": "{amount} SCU"
+    },
+    "order_cscu": {
+      "ht": "",
+      "at": "{amount} cSCU"
+    },
+    "order_text_title": {
+      "ht": "",
+      "at": "Заказ на крафт: крафтов {count}"
+    },
+    "order_text_materials": {
+      "ht": "",
+      "at": "Материалы:"
+    },
+    "order_text_band": {
+      "ht": "",
+      "at": "{amount} с качеством {quality}+"
+    },
+    "finder_search_placeholder": {
+      "ht": "",
+      "at": "Введите предмет или корабль, чтобы узнать, где его получить..."
+    },
+    "finder_loading": {
+      "ht": "",
+      "at": "Загрузка данных магазинов с UEX..."
+    },
+    "finder_failed": {
+      "ht": "",
+      "at": "Не удалось связаться с UEX для данных магазинов. Проверьте подключение к интернету. Оверлей попробует снова через несколько минут."
+    },
+    "finder_source": {
+      "ht": "",
+      "at": "Данные магазинов с {site}, со слов игроков. Обновлено {updated}."
+    },
+    "finder_offline": {
+      "ht": "",
+      "at": "UEX недоступен, поэтому показана последняя сохранённая копия."
+    },
+    "finder_none": {
+      "ht": "",
+      "at": "Не известно ни одного магазина, который продаёт или сдаёт в аренду что-либо с таким названием."
+    },
+    "finder_item": {
+      "ht": "",
+      "at": "{item} ({count})"
+    },
+    "finder_location": {
+      "ht": "",
+      "at": "{shop}, {place}: {price} aUEC"
+    },
+    "finder_price_range": {
+      "ht": "",
+      "at": "от {low} до {high} aUEC"
+    },
+    "finder_price": {
+      "ht": "",
+      "at": "{price} aUEC"
+    },
+    "finder_more": {
+      "ht": "",
+      "at": "Показано {shown} из {total} совпадений. Уточните запрос."
+    },
+    "finder_ship": {
+      "ht": "",
+      "at": "Корабль"
+    },
+    "finder_buy_group": {
+      "ht": "",
+      "at": "Купить ({count})"
+    },
+    "finder_rent_group": {
+      "ht": "",
+      "at": "Аренда, 1 день ({count})"
+    },
+    "finder_buy_line": {
+      "ht": "",
+      "at": "Покупка: {price}"
+    },
+    "finder_rent_line": {
+      "ht": "",
+      "at": "Аренда, 1 день: {price}"
+    },
+    "section_finder": {
+      "ht": "",
+      "at": "Поиск предметов"
+    },
+    "section_commodity": {
+      "ht": "",
+      "at": "Товары"
+    },
+    "commodity_search_placeholder": {
+      "ht": "",
+      "at": "Фильтр товаров..."
+    },
+    "commodity_no_telemetry": {
+      "ht": "",
+      "at": "Телеметрия игры недоступна. Укажите ниже, где вы, ваш корабль и баланс."
+    },
+    "commodity_here": {
+      "ht": "",
+      "at": "Я в"
+    },
+    "commodity_here_placeholder": {
+      "ht": "",
+      "at": "Введите станцию, город или аванпост..."
+    },
+    "commodity_ship": {
+      "ht": "",
+      "at": "Корабль"
+    },
+    "commodity_ship_placeholder": {
+      "ht": "",
+      "at": "Введите ваш корабль..."
+    },
+    "commodity_wallet": {
+      "ht": "",
+      "at": "Баланс"
+    },
+    "commodity_wallet_placeholder": {
+      "ht": "",
+      "at": "Ваши aUEC"
+    },
+    "commodity_telemetry": {
+      "ht": "",
+      "at": "телеметрия"
+    },
+    "commodity_telemetry_tip": {
+      "ht": "",
+      "at": "Заполнено из телеметрии игры."
+    },
+    "commodity_hold_affordable": {
+      "ht": "",
+      "at": "Доступный трюм"
+    },
+    "commodity_hold_affordable_tip": {
+      "ht": "",
+      "at": "Рассчитывать маршруты по тому, что можно купить на ваш баланс, до объёма трюма."
+    },
+    "commodity_hold_full": {
+      "ht": "",
+      "at": "Полный трюм"
+    },
+    "commodity_hold_full_tip": {
+      "ht": "",
+      "at": "Рассчитывать маршруты по полному трюму корабля."
+    },
+    "commodity_system_all": {
+      "ht": "",
+      "at": "Все системы"
+    },
+    "commodity_place_any": {
+      "ht": "",
+      "at": "Везде"
+    },
+    "commodity_place_station": {
+      "ht": "",
+      "at": "Станции"
+    },
+    "commodity_place_ground": {
+      "ht": "",
+      "at": "Поверхность"
+    },
+    "commodity_stock_any": {
+      "ht": "",
+      "at": "Любой запас"
+    },
+    "commodity_stock_hold": {
+      "ht": "",
+      "at": "Заполняет мой трюм"
+    },
+    "commodity_sort": {
+      "ht": "",
+      "at": "Сортировка:"
+    },
+    "commodity_sort_price": {
+      "ht": "",
+      "at": "Лучшая цена"
+    },
+    "commodity_sort_nearest": {
+      "ht": "",
+      "at": "Ближайшие"
+    },
+    "commodity_sort_nearest_tip": {
+      "ht": "",
+      "at": "Сначала укажите, где вы."
+    },
+    "commodity_col_place": {
+      "ht": "",
+      "at": "Место"
+    },
+    "commodity_col_price": {
+      "ht": "",
+      "at": "aUEC"
+    },
+    "commodity_col_distance": {
+      "ht": "",
+      "at": "Гм"
+    },
+    "commodity_routes": {
+      "ht": "",
+      "at": "Лучшие маршруты ({scu} SCU)"
+    },
+    "commodity_routes_per_scu": {
+      "ht": "",
+      "at": "Лучшие маршруты (за SCU)"
+    },
+    "commodity_buy": {
+      "ht": "",
+      "at": "Купить в (дешевле)"
+    },
+    "commodity_buy_nearest": {
+      "ht": "",
+      "at": "Купить в (ближе)"
+    },
+    "commodity_sell": {
+      "ht": "",
+      "at": "Продать в (лучшая цена)"
+    },
+    "commodity_sell_nearest": {
+      "ht": "",
+      "at": "Продать в (ближе)"
+    },
+    "commodity_none": {
+      "ht": "",
+      "at": "Ничего не найдено"
+    },
+    "commodity_route": {
+      "ht": "",
+      "at": "{origin} → {destination}"
+    },
+    "commodity_other_system": {
+      "ht": "",
+      "at": "В другой звёздной системе: {system}"
+    },
+    "commodity_route_tip": {
+      "ht": "",
+      "at": "Купить в {origin} за {buy} aUEC\nПродать в {destination} за {sell} aUEC\nМаржа: {margin} aUEC за SCU\nЗапас: {stock} SCU, спрос: {demand} SCU\nЦены сообщены {buy_age} и {sell_age}"
+    },
+    "commodity_route_from_you": {
+      "ht": "",
+      "at": "{gm} Гм от вас до начала"
+    },
+    "commodity_buy_tip": {
+      "ht": "",
+      "at": "{where}\nЦена покупки: {price} aUEC за SCU\nВ наличии: {scu} SCU\nСообщено {age}"
+    },
+    "commodity_sell_tip": {
+      "ht": "",
+      "at": "{where}\nЦена продажи: {price} aUEC за SCU\nСпрос: {scu} SCU\nСообщено {age}"
+    },
+    "commodity_age_minutes": {
+      "ht": "",
+      "at": "{n} мин назад"
+    },
+    "commodity_age_hours": {
+      "ht": "",
+      "at": "{n} ч назад"
+    },
+    "commodity_age_days": {
+      "ht": "",
+      "at": "{n} дн. назад"
+    },
+    "commodity_age_unknown": {
+      "ht": "",
+      "at": "в неизвестное время"
+    },
+    "commodity_loading": {
+      "ht": "",
+      "at": "Загрузка цен с UEX..."
+    },
+    "commodity_failed": {
+      "ht": "",
+      "at": "Не удалось связаться с UEX для получения цен. Проверьте подключение к интернету и нажмите Обновить."
+    },
+    "commodity_source": {
+      "ht": "",
+      "at": "Цены с {site}, от игроков. Обновлено {updated}."
+    },
+    "commodity_offline": {
+      "ht": "",
+      "at": "UEX недоступен, поэтому показана последняя сохранённая копия."
+    },
+    "commodity_refresh": {
+      "ht": "",
+      "at": "Обновить"
+    },
+    "commodity_refresh_tip": {
+      "ht": "",
+      "at": "Снова загрузить цены с UEX сейчас."
+    },
+    "commodity_no_wallet": {
+      "ht": "",
+      "at": "Введите баланс для режима Доступный трюм. До этого маршруты заполняют весь трюм."
+    },
+    "commodity_no_here": {
+      "ht": "",
+      "at": "Укажите, где вы, чтобы видеть расстояния от вас."
+    },
+    "commodity_start": {
+      "ht": "",
+      "at": "Показаны маршруты всех товаров. Введите выше полное название товара, чтобы также увидеть, где его купить и продать."
+    },
+    "commodity_unknown": {
+      "ht": "",
+      "at": "Нет подходящих товаров с ценами."
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "Раскладки"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "Отпустите, чтобы открепить"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "Вернуть в панель"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name} ({screen}, {arrangement})"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name} (все вкладки в панели)"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "Плиткой"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "Одной колонкой"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "как расставлено"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "Расставить откреплённые вкладки"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "Название раскладки"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "Сохранить"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "Заменить?"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "Сохранённых раскладок пока нет. Вытащите вкладки из панели и сохраните их здесь."
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Нажмите на раскладку, чтобы применить её. Раскладки хранятся только на этом ПК."
+    },
+    "commodity_all_routes": {
+      "ht": "",
+      "at": "Лучшие маршруты, все товары ({scu} SCU)"
+    },
+    "commodity_all_routes_per_scu": {
+      "ht": "",
+      "at": "Лучшие маршруты, все товары (за SCU)"
+    },
+    "commodity_route_named": {
+      "ht": "",
+      "at": "{commodity}: {route}"
+    },
+    "section_ship": {
+      "ht": "",
+      "at": "Корабль"
+    },
+    "section_player": {
+      "ht": "",
+      "at": "Игрок"
+    },
+    "section_info": {
+      "ht": "",
+      "at": "Инфо"
+    },
+    "telemetry_off": {
+      "ht": "",
+      "at": "Телеметрия игры выключена. Включите «Читать телеметрию игры» на вкладке Overlay и перезапустите Star Citizen."
+    },
+    "telemetry_no_reader": {
+      "ht": "",
+      "at": "Не удалось загрузить модуль чтения телеметрии. Переустановите Smart Citizen, чтобы вернуть его."
+    },
+    "telemetry_waiting_game": {
+      "ht": "",
+      "at": "Ожидание игры. Запустите Star Citizen и войдите в игру. Если ничего не появится, перезапустите Star Citizen один раз с включённой телеметрией."
+    },
+    "telemetry_no_ship": {
+      "ht": "",
+      "at": "Вы не в корабле. Сядьте в корабль, чтобы увидеть его здесь."
+    },
+    "telemetry_waiting_player": {
+      "ht": "",
+      "at": "Ожидание данных вашего персонажа из игры."
+    },
+    "telemetry_speed": {
+      "ht": "",
+      "at": "m/s"
+    },
+    "telemetry_speed_g": {
+      "ht": "",
+      "at": "m/s   {g} G"
+    },
+    "telemetry_lights": {
+      "ht": "",
+      "at": "Сигнальные огни"
+    },
+    "telemetry_ship_state": {
+      "ht": "",
+      "at": "Состояние"
+    },
+    "telemetry_power": {
+      "ht": "",
+      "at": "Питание"
+    },
+    "telemetry_power_powerplants": {
+      "ht": "",
+      "at": "Генераторы"
+    },
+    "telemetry_power_engines": {
+      "ht": "",
+      "at": "Двигатели"
+    },
+    "telemetry_power_weapons": {
+      "ht": "",
+      "at": "Оружие"
+    },
+    "telemetry_power_coolers": {
+      "ht": "",
+      "at": "Охладители"
+    },
+    "telemetry_power_life_support": {
+      "ht": "",
+      "at": "Жизнеобеспечение"
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "",
+      "at": "Гравитация"
+    },
+    "telemetry_power_sensors": {
+      "ht": "",
+      "at": "Сенсоры"
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "",
+      "at": "Генераторы щитов"
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "",
+      "at": "Излучатели щитов"
+    },
+    "telemetry_on": {
+      "ht": "",
+      "at": "Вкл."
+    },
+    "telemetry_off_state": {
+      "ht": "",
+      "at": "Выкл."
+    },
+    "telemetry_landed": {
+      "ht": "",
+      "at": "На земле"
+    },
+    "telemetry_flying": {
+      "ht": "",
+      "at": "В полёте"
+    },
+    "telemetry_gear_up": {
+      "ht": "",
+      "at": "Шасси убраны"
+    },
+    "telemetry_gear_down": {
+      "ht": "",
+      "at": "Шасси выпущены"
+    },
+    "telemetry_lights_on": {
+      "ht": "",
+      "at": "Огни вкл."
+    },
+    "telemetry_lights_off": {
+      "ht": "",
+      "at": "Огни выкл."
+    },
+    "telemetry_doors_locked": {
+      "ht": "",
+      "at": "Двери заперты"
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "",
+      "at": "Двери открыты"
+    },
+    "telemetry_decoys": {
+      "ht": "",
+      "at": "Ловушки: {count}"
+    },
+    "telemetry_noise": {
+      "ht": "",
+      "at": "Помехи: {count}"
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "",
+      "at": "Квант: выравнивание"
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "",
+      "at": "Квантовый прыжок"
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "",
+      "at": "Квант: остывание"
+    },
+    "telemetry_wallet": {
+      "ht": "",
+      "at": "Кошелёк"
+    },
+    "telemetry_where": {
+      "ht": "",
+      "at": "Место"
+    },
+    "telemetry_zone": {
+      "ht": "",
+      "at": "Зона"
+    },
+    "telemetry_seat": {
+      "ht": "",
+      "at": "Место в корабле"
+    },
+    "telemetry_vitals": {
+      "ht": "",
+      "at": "Показатели"
+    },
+    "telemetry_body": {
+      "ht": "",
+      "at": "Тело"
+    },
+    "telemetry_heart_rate": {
+      "ht": "",
+      "at": "Пульс"
+    },
+    "telemetry_body_temperature": {
+      "ht": "",
+      "at": "Температура тела"
+    },
+    "telemetry_gravity": {
+      "ht": "",
+      "at": "Гравитация"
+    },
+    "telemetry_crime_stat": {
+      "ht": "",
+      "at": "CrimeStat"
+    },
+    "telemetry_outside": {
+      "ht": "",
+      "at": "Снаружи"
+    },
+    "telemetry_air": {
+      "ht": "",
+      "at": "Воздух"
+    },
+    "telemetry_temperature": {
+      "ht": "",
+      "at": "Температура"
+    },
+    "telemetry_radiation": {
+      "ht": "",
+      "at": "Радиация"
+    },
+    "telemetry_breathable": {
+      "ht": "",
+      "at": "Пригоден для дыхания"
+    },
+    "telemetry_not_breathable": {
+      "ht": "",
+      "at": "Непригоден для дыхания"
+    },
+    "telemetry_game": {
+      "ht": "",
+      "at": "Игра"
+    },
+    "telemetry_state": {
+      "ht": "",
+      "at": "Состояние"
+    },
+    "telemetry_fps": {
+      "ht": "",
+      "at": "FPS"
+    },
+    "telemetry_ping": {
+      "ht": "",
+      "at": "Пинг"
+    },
+    "telemetry_server_fps": {
+      "ht": "",
+      "at": "FPS сервера"
+    },
+    "telemetry_shard": {
+      "ht": "",
+      "at": "Шард"
+    },
+    "telemetry_state_front_end": {
+      "ht": "",
+      "at": "Главное меню"
+    },
+    "telemetry_state_loading": {
+      "ht": "",
+      "at": "Загрузка"
+    },
+    "telemetry_state_in_game": {
+      "ht": "",
+      "at": "В игре"
+    },
+    "telemetry_channel": {
+      "ht": "",
+      "at": "Канал"
+    },
+    "telemetry_language": {
+      "ht": "",
+      "at": "Язык"
+    },
+    "telemetry_applied": {
+      "ht": "",
+      "at": "Тексты применены"
+    },
+    "telemetry_reader": {
+      "ht": "",
+      "at": "Телеметрия"
+    },
+    "telemetry_applied_yes": {
+      "ht": "",
+      "at": "Да"
+    },
+    "telemetry_applied_no": {
+      "ht": "",
+      "at": "Нет"
+    },
+    "telemetry_status_off": {
+      "ht": "",
+      "at": "Выкл."
+    },
+    "telemetry_status_waiting": {
+      "ht": "",
+      "at": "Ожидание игры"
+    },
+    "telemetry_status_live": {
+      "ht": "",
+      "at": "Чтение"
+    },
+    "telemetry_status_no_reader": {
+      "ht": "",
+      "at": "Нет модуля чтения"
+    },
+    "telemetry_data_age": {
+      "ht": "",
+      "at": "Возраст данных"
+    },
+    "telemetry_uex_prices": {
+      "ht": "",
+      "at": "Цены UEX"
+    },
+    "telemetry_uex_shops": {
+      "ht": "",
+      "at": "Магазины UEX"
+    },
+    "telemetry_enhancements": {
+      "ht": "",
+      "at": "Улучшения"
+    },
+    "telemetry_age_now": {
+      "ht": "",
+      "at": "Только что"
+    },
+    "telemetry_age_minutes": {
+      "ht": "",
+      "at": "{count} мин назад"
+    },
+    "telemetry_age_hours": {
+      "ht": "",
+      "at": "{count} ч назад"
+    },
+    "telemetry_age_days": {
+      "ht": "",
+      "at": "{count} дн. назад"
     }
   },
   "overlay": {
@@ -3373,6 +4555,10 @@
     "blueprint_watch_group": {
       "ht": "",
       "at": "Чертежи из Game.log"
+    },
+    "telemetry_group": {
+      "ht": "",
+      "at": "Телеметрия игры"
     },
     "scan_decoder": {
       "ht": "",
@@ -3562,9 +4748,29 @@
       "ht": "",
       "at": "Введите минерал, чтобы увидеть, какие предметы его используют, или предмет, чтобы увидеть нужные ему минералы. Требуется извлечение DataForge."
     },
+    "drawer_finder": {
+      "ht": "",
+      "at": "Поиск предметов"
+    },
+    "drawer_finder_hint": {
+      "ht": "",
+      "at": "Введите предмет, чтобы увидеть, какие магазины его продают, где они находятся и сколько он стоит. Данные магазинов берутся с UEX через интернет, их сообщают игроки."
+    },
     "drawer_position": {
       "ht": "",
       "at": "Положение панели:"
+    },
+    "panel_opacity": {
+      "ht": "",
+      "at": "Непрозрачность панелей:"
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "Насколько плотными выглядят панель оверлея, откреплённые вкладки и панель телеметрии поверх игры. Текст остаётся чётким при любом значении."
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "{percent}%"
     },
     "position_top_left": {
       "ht": "",
@@ -3617,6 +4823,138 @@
     "hotkey_unsupported": {
       "ht": "",
       "at": "Это нельзя назначить горячей клавишей. Удерживайте Ctrl, Alt или Win вместе с буквой, цифрой, символом, пробелом, Tab или клавишей навигации (стрелки, Home, End, Page Up/Down, Insert, Delete), при желании и с Shift. Клавиша F или Pause работает и сама по себе."
+    },
+    "drawer_order": {
+      "ht": "",
+      "at": "Заказ"
+    },
+    "drawer_order_hint": {
+      "ht": "",
+      "at": "Соберите заказ на крафт и посмотрите все нужные материалы по качеству. Требуется извлечение DataForge."
+    },
+    "drawer_commodity": {
+      "ht": "",
+      "at": "Товары"
+    },
+    "drawer_commodity_hint": {
+      "ht": "",
+      "at": "Введите товар, чтобы узнать, где его купить и продать, и лучшие торговые маршруты. Цены приходят с UEX через интернет и сообщаются игроками."
+    },
+    "item_tags": {
+      "ht": "",
+      "at": "Показывать теги Tag Builder"
+    },
+    "item_tags_hint": {
+      "ht": "",
+      "at": "Показывает названия предметов в разделах «Чертежи», «Крафт» и «Заказ» так, как их показывает игра, с тегами Tag Builder. Поиск находит и текст тегов."
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "Раскладки откреплённых вкладок"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Зажмите вкладку панели и вытащите её наружу, чтобы она получила своё окно. Перетащите заголовок окна обратно на панель или нажмите X, чтобы вернуть её. На экране игры окно висит поверх игры, на другом экране это обычное окно. Сохраните расположение окон как раскладку и переключайте раскладки здесь или на вкладке «Раскладки» в панели. Раскладки хранятся на этом ПК."
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "Сохранённых раскладок пока нет."
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "Применить"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "Сохранить текущую как…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "Переименовать"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "Удалить"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "Название раскладки"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "Название:"
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "Заменить раскладку"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "Раскладка «{name}» уже сохранена. Заменить её?"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "Удалить раскладку"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "Удалить раскладку «{name}»?"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "Расставить на"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "как"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "Расставить"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "Вернуть все вкладки"
+    },
+    "read_telemetry": {
+      "ht": "",
+      "at": "Читать телеметрию игры"
+    },
+    "read_telemetry_hint": {
+      "ht": "",
+      "at": "По умолчанию выключено. Добавляет три строки в user.cfg игры, а выключение убирает их. Перезапустите Star Citizen после изменения. Smart Citizen только читает данные и ничего не отправляет в игру."
+    },
+    "telemetry_status": {
+      "ht": "",
+      "at": "Телеметрия: {status}"
+    },
+    "telemetry_cfg_failed": {
+      "ht": "",
+      "at": "Не удалось изменить эти файлы user.cfg:\n{files}"
+    },
+    "drawer_ship": {
+      "ht": "",
+      "at": "Корабль"
+    },
+    "drawer_ship_hint": {
+      "ht": "",
+      "at": "Ваш корабль из телеметрии: скорость, щиты, корпус, топливо, сигнальные огни и питание. Нужна «Читать телеметрию игры»."
+    },
+    "drawer_player": {
+      "ht": "",
+      "at": "Игрок"
+    },
+    "drawer_player_hint": {
+      "ht": "",
+      "at": "Вы из телеметрии: кошелёк, место, показатели и окружение. Нужна «Читать телеметрию игры»."
+    },
+    "drawer_info": {
+      "ht": "",
+      "at": "Инфо"
+    },
+    "drawer_info_hint": {
+      "ht": "",
+      "at": "Как работает игра (FPS, пинг, сервер), канал, язык и состояние применения Smart Citizen и возраст его данных."
     }
   },
   "tutorial": {
@@ -3707,7 +5045,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Запустите оверлей здесь или кнопкой «Оверлей» на панели инструментов. Поверх игры он расшифровывает сигнатуры сканирования добычи, открывает панель для поиска чертежей, минералов и крафта и отмечает полученные чертежи как имеющиеся. Запускайте игру в режиме «окно без рамки» на основном экране."
+        "at": "Запустите оверлей здесь или кнопкой «Оверлей» на панели инструментов. Поверх игры он расшифровывает сигнатуры сканирования добычи, открывает панель для поиска чертежей, минералов и крафта и отмечает полученные чертежи как имеющиеся. Запускайте игру в режиме «окно без рамки»."
       }
     },
     "edit": {
@@ -3767,7 +5105,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Выберите тему приложения (По умолчанию / Светлая / Тёмная / ODW) и размер шрифта (Мелкий / Средний / Крупный, применяется после перезапуска) и при желании отключите автоматический тур при новых версиях."
+        "at": "Выберите тему приложения (По умолчанию / Светлая / Тёмная / ODW) и размер шрифта (Мелкий / Средний / Крупный, применяется после перезапуска) и при желании отключите автоматический тур при новых версиях. Включите «Сворачивать в трей», чтобы при сворачивании окно уходило в область уведомлений."
       }
     },
     "cfg_sc_install": {
@@ -3837,7 +5175,21 @@
       },
       "description": {
         "ht": "",
-        "at": "Кнопка «Справка» открывает боковую панель с полным руководством, списком известных проблем и ссылкой для обратной связи на канал Smart Citizen в Discord. Это всё, что нужно для начала, — удачи, гражданин."
+        "at": "Кнопка «Справка» открывает боковую панель с полным руководством, списком известных проблем и ссылкой для обратной связи на канал Smart Citizen в Discord."
+      }
+    },
+    "guides": {
+      "title": {
+        "ht": "",
+        "at": "22. Руководства и видеоурок"
+      },
+      "description": {
+        "ht": "",
+        "at": "Логотип Karolinger Guides внизу окна открывает руководства по Smart Citizen на Karolinger Guides. Предпочитаете смотреть? Видеоурок покажет всё по шагам. Это всё, что нужно для начала, — удачи, гражданин."
+      },
+      "link_text": {
+        "ht": "",
+        "at": "Смотреть видеоурок"
       }
     }
   },

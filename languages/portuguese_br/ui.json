@@ -15,6 +15,24 @@
       "at": "Smart Citizen v{version}"
     }
   },
+  "tray": {
+    "show": {
+      "ht": "",
+      "at": "Mostrar Smart Citizen"
+    },
+    "quit": {
+      "ht": "",
+      "at": "Sair"
+    },
+    "notice_title": {
+      "ht": "",
+      "at": "O Smart Citizen continua em execução"
+    },
+    "notice_body": {
+      "ht": "",
+      "at": "Ele está na bandeja do sistema. Clique no ícone dele para trazer a janela de volta, ou clique com o botão direito para sair. Se não vir o ícone, ele pode estar atrás da seta ^ ao lado do relógio."
+    }
+  },
   "simple_mode": {
     "switch_to_advanced": {
       "ht": "",
@@ -212,6 +230,18 @@
       "ht": "",
       "at": "Abrir o canal do Discord do Smart Citizen para feedback, relatos de bugs e votação em recursos futuros (requer entrar no Discord da Osiris DevWorks)."
     },
+    "karolinger_tooltip": {
+      "ht": "",
+      "at": "Abrir os guias do Smart Citizen na Karolinger Guides"
+    },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "Abrir r/LowSodiumStarCitizen no Reddit"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "O sub oficial do Smart Citizen"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "Gravar o conteúdo mesclado da tabela no global.ini do jogo. Um backup com carimbo de data/hora do global.ini atual é criado primeiro."
@@ -223,6 +253,10 @@
     "feedback_fallback_text": {
       "ht": "",
       "at": "Feedback, bugs e votação de recursos"
+    },
+    "karolinger_fallback_text": {
+      "ht": "",
+      "at": "Karolinger Guides"
     },
     "paypal_fallback_text": {
       "ht": "",
@@ -239,6 +273,22 @@
     "sco_tooltip": {
       "ht": "",
       "at": "Iniciar ou parar a Sobreposição do Smart Citizen (SCO): decodificação de assinaturas de mineração e uma gaveta de blueprints sobre o jogo. Requer o modo janela sem bordas."
+    },
+    "menu_import_csv": {
+      "ht": "",
+      "at": "Importar CSV…"
+    },
+    "menu_export_csv": {
+      "ht": "",
+      "at": "Exportar CSV…"
+    },
+    "import_csv_tooltip": {
+      "ht": "",
+      "at": "Trazer os textos editados de um arquivo CSV"
+    },
+    "export_csv_tooltip": {
+      "ht": "",
+      "at": "Salvar as linhas que a tabela mostra em um arquivo CSV"
     }
   },
   "filters": {
@@ -798,6 +848,18 @@
       "ht": "",
       "at": "Quando marcado, o tour guiado não será iniciado automaticamente em uma nova versão. O botão Tutorial na barra de ferramentas continua funcionando."
     },
+    "minimize_to_tray_cb": {
+      "ht": "",
+      "at": "Minimizar para a bandeja"
+    },
+    "minimize_to_tray_tooltip": {
+      "ht": "",
+      "at": "Quando marcado, minimizar o Smart Citizen o esconde na bandeja do sistema (os ícones ao lado do relógio) em vez da barra de tarefas. Clique no ícone dele para trazê-lo de volta. Enquanto ele estiver lá, abrir o Smart Citizen de novo traz essa janela de volta em vez de abrir uma segunda cópia."
+    },
+    "minimize_to_tray_unavailable_tooltip": {
+      "ht": "",
+      "at": "Nenhuma bandeja do sistema foi encontrada, então o Smart Citizen é minimizado na barra de tarefas."
+    },
     "game_path_tooltip": {
       "ht": "",
       "at": "Raiz de instalação do Star Citizen — o diretório que contém LIVE/, PTU/, EPTU/, HOTFIX/ e/ou TECH-PREVIEW/. Detectado automaticamente na instalação; edite se o seu jogo estiver em outro local. O menu suspenso 'Canal' abaixo escolhe qual deles o aplicativo lê e grava."
@@ -845,6 +907,50 @@
     "reset_cache_tooltip": {
       "ht": "",
       "at": "Limpar a pasta de cache personalizada e usar o padrão da plataforma."
+    },
+    "smart_sync_group": {
+      "ht": "",
+      "at": "Smart Sync"
+    },
+    "smart_sync_desc": {
+      "ht": "",
+      "at": "Mantenha seus projetos obtidos, edições de textos e configurações iguais em todo PC em que você joga. Escolha uma pasta que seu app de nuvem já sincroniza, como uma no Google Drive, OneDrive ou Dropbox, e depois escolha a mesma pasta nos seus outros PCs. Um PC que você adicionar recebe as configurações e edições que os outros já compartilham. Antes que uma sincronização mude algo, o Smart Citizen salva um backup que você pode recuperar com Importar configurações. Caminhos de pastas, o local do jogo e o layout da janela ficam em cada PC, e cada PC gera seu próprio global.ini."
+    },
+    "smart_sync_placeholder": {
+      "ht": "",
+      "at": "Desligado. Escolha uma pasta para ligar."
+    },
+    "smart_sync_browse_tooltip": {
+      "ht": "",
+      "at": "Escolha uma pasta que seu app de nuvem sincroniza com seus outros PCs"
+    },
+    "smart_sync_off_btn": {
+      "ht": "",
+      "at": "Desligar"
+    },
+    "smart_sync_off_tooltip": {
+      "ht": "",
+      "at": "Parar de sincronizar. Os projetos, edições e configurações deste PC ficam como estão."
+    },
+    "select_smart_sync_folder": {
+      "ht": "",
+      "at": "Escolher a pasta do Smart Sync"
+    },
+    "smart_sync_status_off": {
+      "ht": "",
+      "at": "O Smart Sync está desligado."
+    },
+    "smart_sync_status_waiting": {
+      "ht": "",
+      "at": "Sincronizando..."
+    },
+    "smart_sync_status_ok": {
+      "ht": "",
+      "at": "Última sincronização às {time}. Outros PCs nesta pasta: {count}."
+    },
+    "smart_sync_status_failed": {
+      "ht": "",
+      "at": "Não foi possível sincronizar: {error}"
     },
     "extract_tooltip": {
       "ht": "",
@@ -1436,6 +1542,18 @@
       "ht": "",
       "at": "Hostis"
     },
+    "ships_per_type_label": {
+      "ht": "",
+      "at": "Naves por tipo"
+    },
+    "ships_per_type_all": {
+      "ht": "",
+      "at": "Todas"
+    },
+    "ships_per_type_tooltip": {
+      "ht": "",
+      "at": "Quantas naves cada tipo lista em Tipos de nave nos detalhes da missão. Um tipo com mais lista as maiores e as menores, com o número das outras entre elas. Vale na próxima geração de melhorias."
+    },
     "mission_field_reputation": {
       "ht": "",
       "at": "Reputação"
@@ -1447,6 +1565,10 @@
     "mission_field_ace_pilot": {
       "ht": "",
       "at": "Piloto Ace"
+    },
+    "mission_field_cooldown": {
+      "ht": "",
+      "at": "Recarga"
     },
     "mission_field_resource_signatures": {
       "ht": "",
@@ -1599,6 +1721,10 @@
     "mt_tag_rep_track_cb": {
       "ht": "",
       "at": "Tag de trilha de reputação (adiciona \"(Security)\" / \"(Contractor)\" à tag Rep)"
+    },
+    "mt_tag_bp_complete_cb": {
+      "ht": "",
+      "at": "BP concluídos (adiciona \"[BP Complete]\")"
     },
     "mt_scanning_group": {
       "ht": "",
@@ -2204,6 +2330,18 @@
       "ht": "Não foi possível verificar se há atualizações:\n\n{message}",
       "at": "Não foi possível verificar se há atualizações:\n\n{message}"
     },
+    "whats_new_title": {
+      "ht": "",
+      "at": "Novidades"
+    },
+    "whats_new_body": {
+      "ht": "",
+      "at": "O Smart Citizen v{version} está instalado. Veja o que mudou."
+    },
+    "whats_new_close": {
+      "ht": "",
+      "at": "Fechar"
+    },
     "nothing_to_reset_title": {
       "ht": "Nada para Reiniciar",
       "at": "Nada para Reiniciar"
@@ -2255,6 +2393,10 @@
     "language_download_failed": {
       "ht": "",
       "at": "Não foi possível carregar a localização {language} a partir da fonte configurada, e nenhuma cópia em cache foi encontrada. Exibindo a base em inglês. Verifique a URL ou o arquivo em Mapear Arquivo de Idioma e tente novamente."
+    },
+    "language_updated_status": {
+      "ht": "",
+      "at": "Uma tradução {language} mais recente foi baixada. Recarregando com ela."
     },
     "language_generating_enhancements": {
       "ht": "",
@@ -2363,6 +2505,22 @@
     "reset_proportions_body": {
       "ht": "",
       "at": "Redefinir o tamanho da janela, o layout dos painéis e a largura das colunas do editor de strings para os padrões?\n\nOs tamanhos salvos serão esquecidos. Suas configurações e dados de localização não são afetados."
+    },
+    "export_csv_title": {
+      "ht": "",
+      "at": "Exportar CSV"
+    },
+    "export_csv_empty_body": {
+      "ht": "",
+      "at": "A tabela não mostra linhas para exportar. Limpe um filtro e tente de novo."
+    },
+    "export_csv_done_body": {
+      "ht": "",
+      "at": "{count} linhas salvas em:\n{path}"
+    },
+    "export_csv_failed_body": {
+      "ht": "",
+      "at": "Não foi possível salvar o arquivo CSV:\n{error}"
     }
   },
   "progress": {
@@ -2583,6 +2741,22 @@
     "window_proportions_reset": {
       "ht": "",
       "at": "Proporções da janela redefinidas."
+    },
+    "smart_sync_failed": {
+      "ht": "",
+      "at": "O Smart Sync não conseguiu usar a pasta: {error}"
+    },
+    "smart_sync_updated": {
+      "ht": "",
+      "at": "O Smart Sync atualizou {count} blueprint(s) adquirido(s) dos seus outros PCs."
+    },
+    "smart_sync_no_backup": {
+      "ht": "",
+      "at": "O Smart Sync não conseguiu salvar um backup, então nada foi sincronizado neste PC: {error}"
+    },
+    "smart_sync_settings_waiting": {
+      "ht": "",
+      "at": "O Smart Sync recebeu {count} configuração(ões) dos seus outros PCs. Reinicie o Smart Citizen para usá-las."
     }
   },
   "import_flow": {
@@ -2669,6 +2843,26 @@
     "error_body": {
       "ht": "",
       "at": "Falha ao importar o arquivo INI:\n{error}"
+    },
+    "select_csv_file_title": {
+      "ht": "",
+      "at": "Escolha um arquivo CSV"
+    },
+    "csv_file_filter": {
+      "ht": "",
+      "at": "Arquivos CSV (*.csv);;Todos os arquivos (*)"
+    },
+    "csv_columns_missing_title": {
+      "ht": "",
+      "at": "Não é possível ler este CSV"
+    },
+    "csv_columns_missing_body": {
+      "ht": "",
+      "at": "O arquivo precisa de uma coluna Key e de uma coluna Custom Value. Exporte um CSV do Smart Citizen para ver o formato."
+    },
+    "unchanged_skipped": {
+      "ht": "",
+      "at": "{count} ignoradas (vazias ou iguais ao texto original)."
     }
   },
   "restore_backup": {
@@ -3030,9 +3224,25 @@
       "ht": "",
       "at": "Aplicado em {target_path}\n\n  Edições do usuário: {user_count}\n\n{enhancement_block}"
     },
+    "bp_complete_count": {
+      "ht": "",
+      "at": "Missões marcadas [BP Complete]: {count}"
+    },
     "failed_body": {
       "ht": "",
       "at": "Falha ao aplicar ao jogo: {error}"
+    },
+    "refused_title": {
+      "ht": "",
+      "at": "O Windows bloqueou a pasta do jogo"
+    },
+    "refused_game_running_body": {
+      "ht": "",
+      "at": "O Smart Citizen não conseguiu gravar em:\n{path}\n\nO Star Citizen está em execução e está com o arquivo aberto. Feche o jogo e clique em Aplicar novamente."
+    },
+    "refused_body": {
+      "ht": "",
+      "at": "O Windows não deixou o Smart Citizen gravar em:\n{path}\n\nTente isto e clique em Aplicar novamente:\n1. Feche o Star Citizen e o RSI Launcher.\n2. Na Segurança do Windows, abra Proteção contra vírus e ameaças > Proteção contra ransomware e permita o Smart Citizen no acesso controlado a pastas. Permita-o também em qualquer outro antivírus.\n3. Se o jogo estiver em Program Files, clique com o botão direito no Smart Citizen e escolha Executar como administrador."
     }
   },
   "test_plan": {
@@ -3071,6 +3281,10 @@
     "notes_placeholder": {
       "ht": "",
       "at": "Descreva bugs, surpresas ou sugestões..."
+    },
+    "item_notes_placeholder": {
+      "ht": "",
+      "at": "Observações (opcional)"
     },
     "copied_status": {
       "ht": "",
@@ -3181,7 +3395,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Inicie a sobreposição aqui ou com o botão Sobreposição da barra de ferramentas. Sobre o jogo, ela decodifica assinaturas de escaneamento de mineração, abre uma gaveta para buscar seus blueprints, minerais e fabricação, e marca como possuídos os blueprints que você ganha. Rode o jogo em modo janela sem bordas na sua tela principal."
+        "at": "Inicie a sobreposição aqui ou com o botão Sobreposição da barra de ferramentas. Sobre o jogo, ela decodifica assinaturas de escaneamento de mineração, abre uma gaveta para buscar seus blueprints, minerais e fabricação, e marca como possuídos os blueprints que você ganha. Rode o jogo em modo janela sem bordas."
       }
     },
     "edit": {
@@ -3241,7 +3455,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Escolha o tema do app (Padrão / Claro / Escuro / ODW) e o tamanho da fonte (Pequeno / Médio / Grande, aplicado após reiniciar) e, se quiser, desative o tour automático em novas versões."
+        "at": "Escolha o tema do app (Padrão / Claro / Escuro / ODW) e o tamanho da fonte (Pequeno / Médio / Grande, aplicado após reiniciar) e, se quiser, desative o tour automático em novas versões. Marque Minimizar para a bandeja para que a janela vá para a bandeja do sistema ao ser minimizada."
       }
     },
     "cfg_sc_install": {
@@ -3311,7 +3525,21 @@
       },
       "description": {
         "ht": "",
-        "at": "O botão Ajuda abre um painel lateral com o guia completo, a lista de Problemas Conhecidos e um link para o canal do Smart Citizen no Discord. Isso é tudo o que você precisa para começar: boa sorte, cidadão."
+        "at": "O botão Ajuda abre um painel lateral com o guia completo, a lista de Problemas Conhecidos e um link para o canal do Smart Citizen no Discord."
+      }
+    },
+    "guides": {
+      "title": {
+        "ht": "",
+        "at": "22. Guias e tutorial em vídeo"
+      },
+      "description": {
+        "ht": "",
+        "at": "O logo da Karolinger Guides na parte de baixo da janela abre os guias do Smart Citizen na Karolinger Guides. Prefere assistir? O tutorial em vídeo mostra tudo passo a passo. Isso é tudo o que você precisa para começar: boa sorte, cidadão."
+      },
+      "link_text": {
+        "ht": "",
+        "at": "Assistir ao tutorial em vídeo"
       }
     }
   },
@@ -3466,13 +3694,9 @@
       "ht": "",
       "at": "Novo: {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Sobreposição do Smart Citizen"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "Nenhum dado de blueprint foi carregado ainda. Carregue as strings primeiro e depois inicie a sobreposição."
+      "at": "Ainda não há dados de blueprints. Extraia o DataForge e gere os aprimoramentos com Missions e seu campo Blueprints marcados."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3485,6 +3709,50 @@
     "decoder_stopped": {
       "ht": "",
       "at": "O decodificador de escaneamento de mineração parou após um erro. Reinicie a sobreposição para tentar de novo; a aba Log tem os detalhes."
+    },
+    "telemetry_screen_game": {
+      "ht": "",
+      "at": "Tela do jogo"
+    },
+    "telemetry_shields": {
+      "ht": "",
+      "at": "Escudos"
+    },
+    "telemetry_level_hull": {
+      "ht": "",
+      "at": "Casco"
+    },
+    "telemetry_level_hydrogen_fuel": {
+      "ht": "",
+      "at": "Hidrogênio"
+    },
+    "telemetry_level_quantum_fuel": {
+      "ht": "",
+      "at": "Quântico"
+    },
+    "telemetry_level_boost": {
+      "ht": "",
+      "at": "Impulso"
+    },
+    "telemetry_vital_health": {
+      "ht": "",
+      "at": "Saúde"
+    },
+    "telemetry_vital_oxygen": {
+      "ht": "",
+      "at": "Oxigênio"
+    },
+    "telemetry_vital_hunger": {
+      "ht": "",
+      "at": "Fome"
+    },
+    "telemetry_vital_thirst": {
+      "ht": "",
+      "at": "Sede"
+    },
+    "telemetry_armistice": {
+      "ht": "",
+      "at": "Zona de armistício"
     },
     "section_blueprints": {
       "ht": "",
@@ -3520,11 +3788,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "Nenhum mineral encontrado. Carregue os textos primeiro se a lista continuar vazia."
+      "at": "Ainda não há dados de minerais. Clique em \"Extrair do Data.p4k\" na aba Config (Modo Avançado)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "Nenhum resultado. Extraia o DataForge e gere os aprimoramentos com Commodities ou Journal marcado para preencher esta lista."
+      "at": "Ainda não há dados de fabricação. Extraia o DataForge e gere os aprimoramentos com Commodities ou Journal marcado."
     },
     "system_other": {
       "ht": "",
@@ -3565,6 +3833,934 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "Minerais aqui: {minerals}"
+    },
+    "section_order": {
+      "ht": "",
+      "at": "Pedido"
+    },
+    "order_search_placeholder": {
+      "ht": "",
+      "at": "Adicionar um item ao pedido..."
+    },
+    "order_summary": {
+      "ht": "",
+      "at": "Resumo do pedido: {items} itens, {crafts} fabricações"
+    },
+    "order_empty": {
+      "ht": "",
+      "at": "O pedido está vazio. Pesquise abaixo para adicionar um item."
+    },
+    "order_no_data": {
+      "ht": "",
+      "at": "Ainda não há dados de pedidos. Extraia o DataForge e gere os aprimoramentos com Commodities ou Journal marcado."
+    },
+    "order_material_total": {
+      "ht": "",
+      "at": "{material}: {amount}"
+    },
+    "order_band": {
+      "ht": "",
+      "at": "Qualidade {quality}+: {amount}"
+    },
+    "order_used_by": {
+      "ht": "",
+      "at": "Usado por: {items}"
+    },
+    "order_show_scu": {
+      "ht": "",
+      "at": "Mostrar SCU"
+    },
+    "order_show_cscu": {
+      "ht": "",
+      "at": "Mostrar cSCU"
+    },
+    "order_volume_tooltip": {
+      "ht": "",
+      "at": "Mostrar as quantidades de minério em SCU ou cSCU (um centésimo de SCU, como no jogo)"
+    },
+    "order_copy": {
+      "ht": "",
+      "at": "Copiar"
+    },
+    "order_copied": {
+      "ht": "",
+      "at": "Copiado"
+    },
+    "order_copy_tooltip": {
+      "ht": "",
+      "at": "Copiar o pedido e seus materiais como texto, para o Discord"
+    },
+    "order_watch": {
+      "ht": "",
+      "at": "Vigiar minerais"
+    },
+    "order_watch_tooltip": {
+      "ht": "",
+      "at": "Adicionar os minerais do pedido à lista de vigilância do escaneamento, para o scanner avisar quando ler um"
+    },
+    "order_new": {
+      "ht": "",
+      "at": "Novo pedido"
+    },
+    "order_new_confirm": {
+      "ht": "",
+      "at": "Certeza?"
+    },
+    "order_new_note": {
+      "ht": "",
+      "at": "Clique em Novo pedido de novo para esvaziar este pedido. Os pedidos salvos são mantidos."
+    },
+    "order_new_tooltip": {
+      "ht": "",
+      "at": "Começar um novo pedido: remove todos os itens deste. Os pedidos salvos são mantidos."
+    },
+    "order_less": {
+      "ht": "",
+      "at": "Um a menos"
+    },
+    "order_more": {
+      "ht": "",
+      "at": "Um a mais"
+    },
+    "order_remove": {
+      "ht": "",
+      "at": "Remover do pedido"
+    },
+    "order_not_owned": {
+      "ht": "",
+      "at": "Blueprint ainda não obtido"
+    },
+    "order_owned_only": {
+      "ht": "",
+      "at": "Somente os que tenho"
+    },
+    "order_owned_only_tooltip": {
+      "ht": "",
+      "at": "Pesquisar apenas os projetos que você possui."
+    },
+    "order_unknown_material": {
+      "ht": "",
+      "at": "Material desconhecido"
+    },
+    "order_save_placeholder": {
+      "ht": "",
+      "at": "Nome do pedido"
+    },
+    "order_save": {
+      "ht": "",
+      "at": "Salvar"
+    },
+    "order_save_tooltip": {
+      "ht": "",
+      "at": "Salve este pedido com o nome que você digitou."
+    },
+    "order_save_replace": {
+      "ht": "",
+      "at": "Substituir?"
+    },
+    "order_saved": {
+      "ht": "",
+      "at": "Salvo"
+    },
+    "order_save_name_needed": {
+      "ht": "",
+      "at": "Digite primeiro um nome para o pedido."
+    },
+    "order_save_failed": {
+      "ht": "",
+      "at": "Não foi possível salvar o pedido em:\n{file}"
+    },
+    "order_saved_orders": {
+      "ht": "",
+      "at": "Pedidos salvos"
+    },
+    "order_load": {
+      "ht": "",
+      "at": "Carregar"
+    },
+    "order_load_tooltip": {
+      "ht": "",
+      "at": "Substitua este pedido pelo salvo escolhido na lista."
+    },
+    "order_delete": {
+      "ht": "",
+      "at": "Excluir"
+    },
+    "order_delete_confirm": {
+      "ht": "",
+      "at": "Certo?"
+    },
+    "order_delete_note": {
+      "ht": "",
+      "at": "Clique em Excluir de novo para excluir o pedido salvo \"{name}\"."
+    },
+    "order_delete_tooltip": {
+      "ht": "",
+      "at": "Excluir o pedido salvo escolhido na lista. O pedido que você está montando continua."
+    },
+    "order_delete_failed": {
+      "ht": "",
+      "at": "Não foi possível excluir o pedido salvo \"{name}\"."
+    },
+    "order_load_empty": {
+      "ht": "",
+      "at": "\"{name}\" não tem itens que estes dados do jogo conheçam."
+    },
+    "order_pick": {
+      "ht": "",
+      "at": "Usa {need} destes {of}:"
+    },
+    "order_pick_tooltip": {
+      "ht": "",
+      "at": "Usar este espaço. Marcar um a mais do que o blueprint precisa desmarca outro."
+    },
+    "order_slot": {
+      "ht": "",
+      "at": "{slot}: {material}, {amount}"
+    },
+    "order_quality": {
+      "ht": "",
+      "at": "Q {quality}"
+    },
+    "order_quality_tooltip": {
+      "ht": "",
+      "at": "A qualidade do material para este espaço (0 a 1000)"
+    },
+    "order_quality_tier": {
+      "ht": "",
+      "at": "Q {quality} ({tier})"
+    },
+    "order_quality_tiers_tooltip": {
+      "ht": "",
+      "at": "{material} só existe nestas qualidades (dados de {source}): {tiers}. O controle para nelas e em 0, 500 e 1000."
+    },
+    "order_quality_steps": {
+      "ht": "",
+      "at": "Ajustar às qualidades do minério"
+    },
+    "order_quality_steps_tooltip": {
+      "ht": "",
+      "at": "Ligado: os controles de qualidade param nas qualidades em que cada minério existe. Desligado: aceitam qualquer qualidade de 0 a 1000, para minérios misturados a uma qualidade intermediária."
+    },
+    "order_quality_range_tooltip": {
+      "ht": "",
+      "at": "{material} existe nestas qualidades (dados de {source}): {tiers}. Uma mistura pode ficar no meio, então o controle aceita qualquer qualidade."
+    },
+    "order_min_quality": {
+      "ht": "",
+      "at": "Precisa de qualidade {quality} ou melhor"
+    },
+    "order_item_bonus": {
+      "ht": "",
+      "at": "Todos os espaços: {bonuses}"
+    },
+    "order_no_bonus": {
+      "ht": "",
+      "at": "A qualidade do material não muda os atributos deste item."
+    },
+    "order_pips": {
+      "ht": "",
+      "at": "{value} pips"
+    },
+    "order_pieces": {
+      "ht": "",
+      "at": "{count} un."
+    },
+    "order_scu": {
+      "ht": "",
+      "at": "{amount} SCU"
+    },
+    "order_cscu": {
+      "ht": "",
+      "at": "{amount} cSCU"
+    },
+    "order_text_title": {
+      "ht": "",
+      "at": "Pedido de fabricação: {count} fabricações"
+    },
+    "order_text_materials": {
+      "ht": "",
+      "at": "Materiais:"
+    },
+    "order_text_band": {
+      "ht": "",
+      "at": "{amount} com qualidade {quality}+"
+    },
+    "finder_search_placeholder": {
+      "ht": "",
+      "at": "Digite um item ou nave para ver onde conseguir..."
+    },
+    "finder_loading": {
+      "ht": "",
+      "at": "Carregando dados de lojas do UEX..."
+    },
+    "finder_failed": {
+      "ht": "",
+      "at": "Não foi possível acessar o UEX para os dados de lojas. Verifique sua conexão com a internet. O overlay tenta de novo em alguns minutos."
+    },
+    "finder_source": {
+      "ht": "",
+      "at": "Dados de lojas de {site}, informados por jogadores. Atualizado em {updated}."
+    },
+    "finder_offline": {
+      "ht": "",
+      "at": "Não foi possível acessar o UEX, então esta é a última cópia salva."
+    },
+    "finder_none": {
+      "ht": "",
+      "at": "Nenhuma loja conhecida vende ou aluga algo com esse nome."
+    },
+    "finder_item": {
+      "ht": "",
+      "at": "{item} ({count})"
+    },
+    "finder_location": {
+      "ht": "",
+      "at": "{shop}, {place}: {price} aUEC"
+    },
+    "finder_price_range": {
+      "ht": "",
+      "at": "de {low} a {high} aUEC"
+    },
+    "finder_price": {
+      "ht": "",
+      "at": "{price} aUEC"
+    },
+    "finder_more": {
+      "ht": "",
+      "at": "Mostrando {shown} de {total} resultados. Digite mais para refinar."
+    },
+    "finder_ship": {
+      "ht": "",
+      "at": "Nave"
+    },
+    "finder_buy_group": {
+      "ht": "",
+      "at": "Comprar ({count})"
+    },
+    "finder_rent_group": {
+      "ht": "",
+      "at": "Alugar, 1 dia ({count})"
+    },
+    "finder_buy_line": {
+      "ht": "",
+      "at": "Compra: {price}"
+    },
+    "finder_rent_line": {
+      "ht": "",
+      "at": "Aluguel, 1 dia: {price}"
+    },
+    "section_finder": {
+      "ht": "",
+      "at": "Busca de itens"
+    },
+    "section_commodity": {
+      "ht": "",
+      "at": "Mercadorias"
+    },
+    "commodity_search_placeholder": {
+      "ht": "",
+      "at": "Filtrar mercadorias..."
+    },
+    "commodity_no_telemetry": {
+      "ht": "",
+      "at": "A telemetria do jogo não está disponível. Informe abaixo onde você está, sua nave e seu saldo."
+    },
+    "commodity_here": {
+      "ht": "",
+      "at": "Estou em"
+    },
+    "commodity_here_placeholder": {
+      "ht": "",
+      "at": "Digite uma estação, cidade ou posto..."
+    },
+    "commodity_ship": {
+      "ht": "",
+      "at": "Nave"
+    },
+    "commodity_ship_placeholder": {
+      "ht": "",
+      "at": "Digite sua nave..."
+    },
+    "commodity_wallet": {
+      "ht": "",
+      "at": "Saldo"
+    },
+    "commodity_wallet_placeholder": {
+      "ht": "",
+      "at": "Seus aUEC"
+    },
+    "commodity_telemetry": {
+      "ht": "",
+      "at": "telemetria"
+    },
+    "commodity_telemetry_tip": {
+      "ht": "",
+      "at": "Preenchido pela telemetria do jogo."
+    },
+    "commodity_hold_affordable": {
+      "ht": "",
+      "at": "Carga acessível"
+    },
+    "commodity_hold_affordable_tip": {
+      "ht": "",
+      "at": "Dimensiona as rotas pelo que seu saldo pode comprar, até o porão da nave."
+    },
+    "commodity_hold_full": {
+      "ht": "",
+      "at": "Carga cheia"
+    },
+    "commodity_hold_full_tip": {
+      "ht": "",
+      "at": "Dimensiona as rotas pelo porão cheio da nave."
+    },
+    "commodity_system_all": {
+      "ht": "",
+      "at": "Todos os sistemas"
+    },
+    "commodity_place_any": {
+      "ht": "",
+      "at": "Qualquer lugar"
+    },
+    "commodity_place_station": {
+      "ht": "",
+      "at": "Estações"
+    },
+    "commodity_place_ground": {
+      "ht": "",
+      "at": "Superfície"
+    },
+    "commodity_stock_any": {
+      "ht": "",
+      "at": "Qualquer estoque"
+    },
+    "commodity_stock_hold": {
+      "ht": "",
+      "at": "Enche meu porão"
+    },
+    "commodity_sort": {
+      "ht": "",
+      "at": "Ordenar:"
+    },
+    "commodity_sort_price": {
+      "ht": "",
+      "at": "Melhor preço"
+    },
+    "commodity_sort_nearest": {
+      "ht": "",
+      "at": "Mais próximo"
+    },
+    "commodity_sort_nearest_tip": {
+      "ht": "",
+      "at": "Informe primeiro onde você está."
+    },
+    "commodity_col_place": {
+      "ht": "",
+      "at": "Local"
+    },
+    "commodity_col_price": {
+      "ht": "",
+      "at": "aUEC"
+    },
+    "commodity_col_distance": {
+      "ht": "",
+      "at": "Gm"
+    },
+    "commodity_routes": {
+      "ht": "",
+      "at": "Melhores rotas ({scu} SCU)"
+    },
+    "commodity_routes_per_scu": {
+      "ht": "",
+      "at": "Melhores rotas (por SCU)"
+    },
+    "commodity_buy": {
+      "ht": "",
+      "at": "Comprar em (mais barato)"
+    },
+    "commodity_buy_nearest": {
+      "ht": "",
+      "at": "Comprar em (mais próximo)"
+    },
+    "commodity_sell": {
+      "ht": "",
+      "at": "Vender em (melhor preço)"
+    },
+    "commodity_sell_nearest": {
+      "ht": "",
+      "at": "Vender em (mais próximo)"
+    },
+    "commodity_none": {
+      "ht": "",
+      "at": "Nada encontrado"
+    },
+    "commodity_route": {
+      "ht": "",
+      "at": "{origin} para {destination}"
+    },
+    "commodity_other_system": {
+      "ht": "",
+      "at": "Em outro sistema estelar: {system}"
+    },
+    "commodity_route_tip": {
+      "ht": "",
+      "at": "Compre em {origin} por {buy} aUEC\nVenda em {destination} por {sell} aUEC\nMargem: {margin} aUEC por SCU\nEstoque: {stock} SCU, demanda: {demand} SCU\nPreços informados {buy_age} e {sell_age}"
+    },
+    "commodity_route_from_you": {
+      "ht": "",
+      "at": "{gm} Gm de você até o início"
+    },
+    "commodity_buy_tip": {
+      "ht": "",
+      "at": "{where}\nPreço de compra: {price} aUEC por SCU\nEm estoque: {scu} SCU\nInformado {age}"
+    },
+    "commodity_sell_tip": {
+      "ht": "",
+      "at": "{where}\nPreço de venda: {price} aUEC por SCU\nDemanda: {scu} SCU\nInformado {age}"
+    },
+    "commodity_age_minutes": {
+      "ht": "",
+      "at": "há {n} min"
+    },
+    "commodity_age_hours": {
+      "ht": "",
+      "at": "há {n} h"
+    },
+    "commodity_age_days": {
+      "ht": "",
+      "at": "há {n} dias"
+    },
+    "commodity_age_unknown": {
+      "ht": "",
+      "at": "em horário desconhecido"
+    },
+    "commodity_loading": {
+      "ht": "",
+      "at": "Carregando preços do UEX..."
+    },
+    "commodity_failed": {
+      "ht": "",
+      "at": "Não foi possível acessar o UEX para os preços. Verifique sua conexão e clique em Atualizar."
+    },
+    "commodity_source": {
+      "ht": "",
+      "at": "Preços do {site}, informados por jogadores. Atualizado {updated}."
+    },
+    "commodity_offline": {
+      "ht": "",
+      "at": "O UEX não pôde ser acessado, então esta é a última cópia salva."
+    },
+    "commodity_refresh": {
+      "ht": "",
+      "at": "Atualizar"
+    },
+    "commodity_refresh_tip": {
+      "ht": "",
+      "at": "Buscar os preços no UEX de novo agora."
+    },
+    "commodity_no_wallet": {
+      "ht": "",
+      "at": "Informe seu saldo para Carga acessível. Até lá as rotas enchem o porão."
+    },
+    "commodity_no_here": {
+      "ht": "",
+      "at": "Informe onde você está para ver as distâncias a partir de você."
+    },
+    "commodity_start": {
+      "ht": "",
+      "at": "Mostrando rotas de todas as mercadorias. Digite o nome completo de uma mercadoria acima para ver também onde comprar e vender."
+    },
+    "commodity_unknown": {
+      "ht": "",
+      "at": "Nenhuma mercadoria com preços corresponde."
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "Layouts"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "Solte para destacar"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "Devolver à gaveta"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name} ({screen}, {arrangement})"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name} (todas as abas na gaveta)"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "Lado a lado"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "Coluna única"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "como posicionadas"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "Organizar as abas destacadas"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "Nome do layout"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "Salvar layout"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "Substituir?"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "Nenhum layout salvo ainda. Arraste abas para fora da gaveta e salve aqui."
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Clique em um layout para usá-lo. Os layouts ficam só neste PC."
+    },
+    "commodity_all_routes": {
+      "ht": "",
+      "at": "Melhores rotas, todas as mercadorias ({scu} SCU)"
+    },
+    "commodity_all_routes_per_scu": {
+      "ht": "",
+      "at": "Melhores rotas, todas as mercadorias (por SCU)"
+    },
+    "commodity_route_named": {
+      "ht": "",
+      "at": "{commodity}: {route}"
+    },
+    "section_ship": {
+      "ht": "",
+      "at": "Nave"
+    },
+    "section_player": {
+      "ht": "",
+      "at": "Jogador"
+    },
+    "section_info": {
+      "ht": "",
+      "at": "Info"
+    },
+    "telemetry_off": {
+      "ht": "",
+      "at": "A telemetria do jogo está desligada. Ative \"Ler telemetria do jogo\" na aba Overlay e reinicie o Star Citizen."
+    },
+    "telemetry_no_reader": {
+      "ht": "",
+      "at": "Não foi possível carregar o leitor de telemetria. Instale o Smart Citizen novamente para recuperá-lo."
+    },
+    "telemetry_waiting_game": {
+      "ht": "",
+      "at": "Aguardando o jogo. Inicie o Star Citizen e entre no jogo. Se nada aparecer, reinicie o Star Citizen uma vez com a telemetria ligada."
+    },
+    "telemetry_no_ship": {
+      "ht": "",
+      "at": "Você não está em uma nave. Sente-se em uma nave para vê-la aqui."
+    },
+    "telemetry_waiting_player": {
+      "ht": "",
+      "at": "Aguardando os dados do seu personagem vindos do jogo."
+    },
+    "telemetry_speed": {
+      "ht": "",
+      "at": "m/s"
+    },
+    "telemetry_speed_g": {
+      "ht": "",
+      "at": "m/s   {g} G"
+    },
+    "telemetry_lights": {
+      "ht": "",
+      "at": "Luzes de alerta"
+    },
+    "telemetry_ship_state": {
+      "ht": "",
+      "at": "Estado"
+    },
+    "telemetry_power": {
+      "ht": "",
+      "at": "Energia"
+    },
+    "telemetry_power_powerplants": {
+      "ht": "",
+      "at": "Usinas de energia"
+    },
+    "telemetry_power_engines": {
+      "ht": "",
+      "at": "Motores"
+    },
+    "telemetry_power_weapons": {
+      "ht": "",
+      "at": "Armas"
+    },
+    "telemetry_power_coolers": {
+      "ht": "",
+      "at": "Resfriadores"
+    },
+    "telemetry_power_life_support": {
+      "ht": "",
+      "at": "Suporte de vida"
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "",
+      "at": "Gravidade"
+    },
+    "telemetry_power_sensors": {
+      "ht": "",
+      "at": "Sensores"
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "",
+      "at": "Geradores de escudo"
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "",
+      "at": "Emissores de escudo"
+    },
+    "telemetry_on": {
+      "ht": "",
+      "at": "Ligado"
+    },
+    "telemetry_off_state": {
+      "ht": "",
+      "at": "Desligado"
+    },
+    "telemetry_landed": {
+      "ht": "",
+      "at": "Pousada"
+    },
+    "telemetry_flying": {
+      "ht": "",
+      "at": "Em voo"
+    },
+    "telemetry_gear_up": {
+      "ht": "",
+      "at": "Trem recolhido"
+    },
+    "telemetry_gear_down": {
+      "ht": "",
+      "at": "Trem baixado"
+    },
+    "telemetry_lights_on": {
+      "ht": "",
+      "at": "Luzes ligadas"
+    },
+    "telemetry_lights_off": {
+      "ht": "",
+      "at": "Luzes desligadas"
+    },
+    "telemetry_doors_locked": {
+      "ht": "",
+      "at": "Portas trancadas"
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "",
+      "at": "Portas destrancadas"
+    },
+    "telemetry_decoys": {
+      "ht": "",
+      "at": "{count} iscas"
+    },
+    "telemetry_noise": {
+      "ht": "",
+      "at": "{count} ruído"
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "",
+      "at": "Quântico: alinhando"
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "",
+      "at": "Viagem quântica"
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "",
+      "at": "Quântico: resfriando"
+    },
+    "telemetry_wallet": {
+      "ht": "",
+      "at": "Carteira"
+    },
+    "telemetry_where": {
+      "ht": "",
+      "at": "Local"
+    },
+    "telemetry_zone": {
+      "ht": "",
+      "at": "Zona"
+    },
+    "telemetry_seat": {
+      "ht": "",
+      "at": "Assento"
+    },
+    "telemetry_vitals": {
+      "ht": "",
+      "at": "Sinais vitais"
+    },
+    "telemetry_body": {
+      "ht": "",
+      "at": "Corpo"
+    },
+    "telemetry_heart_rate": {
+      "ht": "",
+      "at": "Frequência cardíaca"
+    },
+    "telemetry_body_temperature": {
+      "ht": "",
+      "at": "Temperatura corporal"
+    },
+    "telemetry_gravity": {
+      "ht": "",
+      "at": "Gravidade"
+    },
+    "telemetry_crime_stat": {
+      "ht": "",
+      "at": "CrimeStat"
+    },
+    "telemetry_outside": {
+      "ht": "",
+      "at": "Ambiente externo"
+    },
+    "telemetry_air": {
+      "ht": "",
+      "at": "Ar"
+    },
+    "telemetry_temperature": {
+      "ht": "",
+      "at": "Temperatura"
+    },
+    "telemetry_radiation": {
+      "ht": "",
+      "at": "Radiação"
+    },
+    "telemetry_breathable": {
+      "ht": "",
+      "at": "Respirável"
+    },
+    "telemetry_not_breathable": {
+      "ht": "",
+      "at": "Não respirável"
+    },
+    "telemetry_game": {
+      "ht": "",
+      "at": "Jogo"
+    },
+    "telemetry_state": {
+      "ht": "",
+      "at": "Estado"
+    },
+    "telemetry_fps": {
+      "ht": "",
+      "at": "FPS"
+    },
+    "telemetry_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "telemetry_server_fps": {
+      "ht": "",
+      "at": "FPS do servidor"
+    },
+    "telemetry_shard": {
+      "ht": "",
+      "at": "Shard"
+    },
+    "telemetry_state_front_end": {
+      "ht": "",
+      "at": "Menu principal"
+    },
+    "telemetry_state_loading": {
+      "ht": "",
+      "at": "Carregando"
+    },
+    "telemetry_state_in_game": {
+      "ht": "",
+      "at": "No jogo"
+    },
+    "telemetry_channel": {
+      "ht": "",
+      "at": "Canal"
+    },
+    "telemetry_language": {
+      "ht": "",
+      "at": "Idioma"
+    },
+    "telemetry_applied": {
+      "ht": "",
+      "at": "Textos aplicados"
+    },
+    "telemetry_reader": {
+      "ht": "",
+      "at": "Telemetria"
+    },
+    "telemetry_applied_yes": {
+      "ht": "",
+      "at": "Sim"
+    },
+    "telemetry_applied_no": {
+      "ht": "",
+      "at": "Não"
+    },
+    "telemetry_status_off": {
+      "ht": "",
+      "at": "Desligada"
+    },
+    "telemetry_status_waiting": {
+      "ht": "",
+      "at": "Aguardando o jogo"
+    },
+    "telemetry_status_live": {
+      "ht": "",
+      "at": "Lendo"
+    },
+    "telemetry_status_no_reader": {
+      "ht": "",
+      "at": "Leitor ausente"
+    },
+    "telemetry_data_age": {
+      "ht": "",
+      "at": "Idade dos dados"
+    },
+    "telemetry_uex_prices": {
+      "ht": "",
+      "at": "Preços UEX"
+    },
+    "telemetry_uex_shops": {
+      "ht": "",
+      "at": "Lojas UEX"
+    },
+    "telemetry_enhancements": {
+      "ht": "",
+      "at": "Melhorias"
+    },
+    "telemetry_age_now": {
+      "ht": "",
+      "at": "Agora mesmo"
+    },
+    "telemetry_age_minutes": {
+      "ht": "",
+      "at": "há {count} min"
+    },
+    "telemetry_age_hours": {
+      "ht": "",
+      "at": "há {count} h"
+    },
+    "telemetry_age_days": {
+      "ht": "",
+      "at": "há {count} dias"
     }
   },
   "overlay": {
@@ -3595,6 +4791,10 @@
     "blueprint_watch_group": {
       "ht": "",
       "at": "Blueprints do Game.log"
+    },
+    "telemetry_group": {
+      "ht": "",
+      "at": "Telemetria do jogo"
     },
     "scan_decoder": {
       "ht": "",
@@ -3784,9 +4984,29 @@
       "ht": "",
       "at": "Digite um mineral para ver quais itens o usam, ou um item para ver os minerais necessários. Requer uma extração do DataForge."
     },
+    "drawer_finder": {
+      "ht": "",
+      "at": "Localizador de itens"
+    },
+    "drawer_finder_hint": {
+      "ht": "",
+      "at": "Digite um item para ver quais lojas o vendem, onde ficam e o preço. Os dados de lojas vêm do UEX pela internet e são informados por jogadores."
+    },
     "drawer_position": {
       "ht": "",
       "at": "Posição da gaveta:"
+    },
+    "panel_opacity": {
+      "ht": "",
+      "at": "Opacidade dos painéis:"
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "O quanto a gaveta, as abas destacadas e o painel de telemetria ficam sólidos sobre o jogo. O texto continua nítido em qualquer valor."
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "{percent}%"
     },
     "position_top_left": {
       "ht": "",
@@ -3839,6 +5059,138 @@
     "hotkey_unsupported": {
       "ht": "",
       "at": "Isto não pode ser um atalho. Segure Ctrl, Alt ou Win com uma letra, um número, um símbolo, Espaço, Tab ou uma tecla de navegação (setas, Home, End, Page Up/Down, Insert, Delete), e também Shift se quiser. Uma tecla F ou Pause também funciona sozinha."
+    },
+    "drawer_order": {
+      "ht": "",
+      "at": "Pedido"
+    },
+    "drawer_order_hint": {
+      "ht": "",
+      "at": "Monte um pedido de fabricação e veja cada material necessário, por qualidade. Requer uma extração do DataForge."
+    },
+    "drawer_commodity": {
+      "ht": "",
+      "at": "Mercadorias"
+    },
+    "drawer_commodity_hint": {
+      "ht": "",
+      "at": "Digite uma mercadoria para ver onde comprar e vender e as melhores rotas comerciais. Os preços vêm do UEX pela internet e são informados por jogadores."
+    },
+    "item_tags": {
+      "ht": "",
+      "at": "Mostrar tags do Tag Builder"
+    },
+    "item_tags_hint": {
+      "ht": "",
+      "at": "Mostra os nomes dos itens em Blueprints, Fabricação e Pedido como o jogo os mostra, com suas tags do Tag Builder. As buscas também encontram o texto das tags."
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "Layouts das abas destacadas"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Segure uma aba da gaveta e arraste-a para fora para dar a ela uma janela própria. Arraste o título da janela de volta para a gaveta, ou clique no X, para devolvê-la. Na tela do jogo, a janela flutua sobre o jogo; em outra tela, é uma janela normal. Salve onde suas janelas estão como um layout e troque de layout aqui ou na aba Layouts da gaveta. Os layouts ficam neste PC."
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "Nenhum layout salvo ainda."
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "Usar"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "Salvar atual como…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "Renomear"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "Excluir"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "Nome do layout"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "Nome:"
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "Substituir layout"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "Já existe um layout chamado \"{name}\". Substituir?"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "Excluir layout"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "Excluir o layout \"{name}\"?"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "Organizar em"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "como"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "Organizar agora"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "Devolver todas as abas"
+    },
+    "read_telemetry": {
+      "ht": "",
+      "at": "Ler telemetria do jogo"
+    },
+    "read_telemetry_hint": {
+      "ht": "",
+      "at": "Desligado por padrão. Adiciona três linhas ao user.cfg do jogo, e desligar remove elas. Reinicie o Star Citizen depois de mudar. O Smart Citizen só lê os dados e nunca envia nada ao jogo."
+    },
+    "telemetry_status": {
+      "ht": "",
+      "at": "Telemetria: {status}"
+    },
+    "telemetry_cfg_failed": {
+      "ht": "",
+      "at": "Não foi possível alterar estes arquivos user.cfg:\n{files}"
+    },
+    "drawer_ship": {
+      "ht": "",
+      "at": "Nave"
+    },
+    "drawer_ship_hint": {
+      "ht": "",
+      "at": "Sua nave pela telemetria: velocidade, escudos, casco, combustível, luzes de alerta e energia. Precisa de \"Ler telemetria do jogo\"."
+    },
+    "drawer_player": {
+      "ht": "",
+      "at": "Jogador"
+    },
+    "drawer_player_hint": {
+      "ht": "",
+      "at": "Você pela telemetria: carteira, local, sinais vitais e ambiente. Precisa de \"Ler telemetria do jogo\"."
+    },
+    "drawer_info": {
+      "ht": "",
+      "at": "Info"
+    },
+    "drawer_info_hint": {
+      "ht": "",
+      "at": "Como o jogo está rodando (FPS, ping, servidor), canal, idioma e estado de aplicação do Smart Citizen, e a idade dos dados."
     }
   },
   "shader_cache": {

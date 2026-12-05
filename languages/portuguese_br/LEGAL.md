@@ -40,14 +40,17 @@ Tudo. Suas edições de localização, backups, configurações do app e cache d
 - **Edições do usuário + backups**: `Documents\Smart Citizen\{canal}\` por padrão (configurável na aba Config; a versão portátil usa `<pasta-do-exe>\data\`).
 - **Cache XML do DataForge**: `%LOCALAPPDATA%\Smart Citizen\{canal}\cache\dataforge\`.
 - **Relatórios de travamento + exportações manuais de log**: `Documents\Smart Citizen\logs\` (ou equivalente portátil), gravados somente quando o app trava ou quando você clica em *Exportar* na aba Log.
+- **Smart Sync** — só se você ativar. O Smart Citizen grava seus blueprints possuídos, edições de textos e configurações na pasta que você escolher na aba Config, e lê dela os arquivos dos seus outros PCs. Se essa pasta for uma pasta de nuvem (OneDrive, Dropbox, Google Drive), é esse serviço que copia os arquivos; o Smart Citizen em si não envia nada.
 
 ### O que passa pela rede
 
-O Smart Citizen faz requisições de rede de saída em apenas três circunstâncias:
+O Smart Citizen faz requisições de rede de saída em apenas cinco circunstâncias:
 
 - **Verificação de atualização**: uma pequena requisição não autenticada para `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest`, aproximadamente a cada 6 horas, para comparar a versão instalada com o release mais recente do GitHub. Retorna apenas metadados do release (nome da tag, URL); nenhum estado do Smart Citizen é enviado.
 - **Download de idiomas**: quando você troca para um idioma diferente do inglês, o Smart Citizen baixa o `global.ini` traduzido pela comunidade para aquele idioma a partir da URL configurada (por padrão, o repositório GitHub [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization)). O download fica em cache local; nada da sua máquina é enviado.
 - **Fontes remotas configuradas pelo usuário**: se você configurou uma fonte de dados apontando para uma URL `http(s)://` na aba Config, o Smart Citizen consulta essa URL ao atualizar os arquivos de fontes. De fábrica, isso só se aplica à forma de URL GitHub-raw da fonte `global`; a configuração padrão desde a v1.0 lê o `base.ini` da sua extração local do Data.p4k.
+- **Lista de lojas do Localizador de itens do SCO** — Enquanto o overlay roda com a seção Localizador de itens ligada, o Smart Citizen baixa a lista de lojas e preços da API do [UEX](https://uexcorp.space) (`api.uexcorp.uk`), no máximo a cada 12 horas. São duas requisições simples que enviam apenas o nome e a versão do app; nada da sua máquina é enviado. A lista fica em cache local. Desligue o Localizador de itens na aba Overlay para parar.
+- **Preços da aba Mercadorias do SCO** — Enquanto o overlay roda com a seção Mercadorias ligada, o Smart Citizen baixa preços de mercadorias, terminais de comércio e tamanhos de porão das naves da API do [UEX](https://uexcorp.space) (`api.uexcorp.uk`), no máximo uma vez por hora ou quando você clica em Atualizar. Quando você informa onde está ou ordena por proximidade, ele também pede ao UEX a distância entre pares de terminais, uma pequena requisição por par, e a guarda por 30 dias. As requisições levam só o nome e a versão do app e os números dos terminais; seu saldo, nave e localização ficam no seu computador. Tudo é guardado em cache localmente. Desligue a seção Mercadorias na aba Overlay para parar.
 
 ### A sobreposição do Smart Citizen
 
@@ -59,6 +62,8 @@ A sobreposição fica desligada até você iniciá-la. Enquanto ela roda, tudo o
 - **Atalho da gaveta** — só se você definir um. Enquanto o Star Citizen está em primeiro plano, ela pergunta ao Windows se a tecla do atalho está pressionada, e as teclas Ctrl, Alt, Shift e Win só quando ela está. Ela não pergunta sobre nenhuma outra tecla e nunca recebe o que você digita.
 
 Ela nunca lê a memória do jogo, nunca se conecta nem se injeta no jogo e nunca envia entradas para ele.
+
+**Ler telemetria do jogo**, na aba Sobreposição, fica desligado até você ligá-lo. Enquanto está ligado, o Smart Citizen adiciona três linhas ao `user.cfg` do Star Citizen em cada canal instalado (desligar as remove) e, enquanto a sobreposição roda, lê o fluxo de telemetria que o próprio jogo oferece neste PC (127.0.0.1, porta 2942) para preencher as abas Nave, Jogador e Info da gaveta. Ele só lê esse fluxo: nunca envia comandos ou entradas ao jogo, e nada do que lê sai do seu computador.
 
 ### O que o Smart Citizen **não** faz
 

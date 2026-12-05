@@ -15,6 +15,24 @@
       "at": "智慧公民 v{version}"
     }
   },
+  "tray": {
+    "show": {
+      "ht": "",
+      "at": "显示 Smart Citizen"
+    },
+    "quit": {
+      "ht": "",
+      "at": "退出"
+    },
+    "notice_title": {
+      "ht": "",
+      "at": "Smart Citizen 仍在运行"
+    },
+    "notice_body": {
+      "ht": "",
+      "at": "它在系统托盘中。点击其图标即可恢复窗口，右键点击可退出。如果看不到图标，它可能在时钟旁的 ^ 箭头里。"
+    }
+  },
   "simple_mode": {
     "switch_to_advanced": {
       "ht": "",
@@ -212,6 +230,18 @@
       "ht": "",
       "at": "打开智慧公民 Discord 频道，反馈问题、报告 Bug，并为即将推出的功能投票（需要加入 Osiris DevWorks Discord）。"
     },
+    "karolinger_tooltip": {
+      "ht": "",
+      "at": "打开 Karolinger Guides 上的智慧公民指南"
+    },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "在 Reddit 上打开 r/LowSodiumStarCitizen"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "Smart Citizen 官方子版块"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "将合并后的表格内容写入游戏的 global.ini。会先创建当前 global.ini 的带时间戳备份。"
@@ -223,6 +253,10 @@
     "feedback_fallback_text": {
       "ht": "",
       "at": "反馈、错误报告与功能投票"
+    },
+    "karolinger_fallback_text": {
+      "ht": "",
+      "at": "Karolinger Guides"
     },
     "paypal_fallback_text": {
       "ht": "",
@@ -239,6 +273,22 @@
     "sco_tooltip": {
       "ht": "",
       "at": "启动或停止 Smart Citizen 叠加层 (SCO)：在游戏画面上解码采矿信号并显示蓝图抽屉。需要无边框窗口模式。"
+    },
+    "menu_import_csv": {
+      "ht": "",
+      "at": "导入 CSV…"
+    },
+    "menu_export_csv": {
+      "ht": "",
+      "at": "导出 CSV…"
+    },
+    "import_csv_tooltip": {
+      "ht": "",
+      "at": "从 CSV 文件导入编辑过的文本"
+    },
+    "export_csv_tooltip": {
+      "ht": "",
+      "at": "将表格当前显示的行保存为 CSV 文件"
     }
   },
   "filters": {
@@ -798,6 +848,18 @@
       "ht": "",
       "at": "勾选后，引导教程将不会在新版本中自动启动。工具栏中的教程按钮仍然可用。"
     },
+    "minimize_to_tray_cb": {
+      "ht": "",
+      "at": "最小化到系统托盘"
+    },
+    "minimize_to_tray_tooltip": {
+      "ht": "",
+      "at": "勾选后，最小化 Smart Citizen 时会将其隐藏到系统托盘（时钟旁的图标）而不是任务栏。点击其托盘图标即可恢复。在托盘中时，再次启动 Smart Citizen 会恢复该窗口，而不是打开第二个副本。"
+    },
+    "minimize_to_tray_unavailable_tooltip": {
+      "ht": "",
+      "at": "未找到系统托盘，因此 Smart Citizen 将最小化到任务栏。"
+    },
     "game_path_tooltip": {
       "ht": "",
       "at": "《星际公民》安装根目录——包含 LIVE/、PTU/、EPTU/、HOTFIX/ 和（或）TECH-PREVIEW/ 的目录。安装时会自动检测；如果你的游戏安装在其他位置，可在此编辑。下方的“频道”下拉菜单选择应用读写哪个频道。"
@@ -845,6 +907,50 @@
     "reset_cache_tooltip": {
       "ht": "",
       "at": "清除自定义缓存文件夹，改用平台默认值。"
+    },
+    "smart_sync_group": {
+      "ht": "",
+      "at": "Smart Sync"
+    },
+    "smart_sync_desc": {
+      "ht": "",
+      "at": "让你拥有的蓝图、文本修改和设置在你玩游戏的每台电脑上保持一致。选择一个云应用已在同步的文件夹，例如 Google Drive、OneDrive 或 Dropbox 中的文件夹，然后在其他电脑上选择同一个文件夹。新加入的电脑会采用其他电脑已共享的设置和修改。同步改动任何内容之前，Smart Citizen 都会保存一份备份，你可以用“导入设置”恢复。文件夹路径、游戏位置和窗口布局保留在各自的电脑上，每台电脑生成自己的 global.ini。"
+    },
+    "smart_sync_placeholder": {
+      "ht": "",
+      "at": "已关闭。选择一个文件夹即可开启。"
+    },
+    "smart_sync_browse_tooltip": {
+      "ht": "",
+      "at": "选择云应用会同步到其他电脑的文件夹"
+    },
+    "smart_sync_off_btn": {
+      "ht": "",
+      "at": "关闭"
+    },
+    "smart_sync_off_tooltip": {
+      "ht": "",
+      "at": "停止同步。此电脑上的蓝图、修改和设置保持不变。"
+    },
+    "select_smart_sync_folder": {
+      "ht": "",
+      "at": "选择 Smart Sync 文件夹"
+    },
+    "smart_sync_status_off": {
+      "ht": "",
+      "at": "Smart Sync 已关闭。"
+    },
+    "smart_sync_status_waiting": {
+      "ht": "",
+      "at": "正在同步..."
+    },
+    "smart_sync_status_ok": {
+      "ht": "",
+      "at": "上次同步于 {time}。此文件夹中的其他电脑：{count}。"
+    },
+    "smart_sync_status_failed": {
+      "ht": "",
+      "at": "无法同步：{error}"
     },
     "extract_tooltip": {
       "ht": "",
@@ -1432,6 +1538,18 @@
       "ht": "",
       "at": "敌对数量"
     },
+    "ships_per_type_label": {
+      "ht": "",
+      "at": "每类舰船数"
+    },
+    "ships_per_type_all": {
+      "ht": "",
+      "at": "全部"
+    },
+    "ships_per_type_tooltip": {
+      "ht": "",
+      "at": "任务详情的舰船类型中，每种类型最多列出多少艘舰船。超出的类型列出最大和最小的舰船，中间注明其余的数量。下次生成增强时生效。"
+    },
     "mission_field_reputation": {
       "ht": "",
       "at": "声望"
@@ -1443,6 +1561,10 @@
     "mission_field_ace_pilot": {
       "ht": "",
       "at": "王牌飞行员"
+    },
+    "mission_field_cooldown": {
+      "ht": "",
+      "at": "冷却"
     },
     "mission_detail_fields_note": {
       "ht": "",
@@ -1587,6 +1709,10 @@
     "mt_tag_rep_track_cb": {
       "ht": "",
       "at": "声望轨道标签（在声望标签后添加“(Security)” / “(Contractor)”）"
+    },
+    "mt_tag_bp_complete_cb": {
+      "ht": "",
+      "at": "蓝图已完成（添加“[BP Complete]”）"
     },
     "mt_scanning_group": {
       "ht": "",
@@ -2204,6 +2330,18 @@
       "ht": "",
       "at": "无法检查更新：\n\n{message}"
     },
+    "whats_new_title": {
+      "ht": "",
+      "at": "新功能"
+    },
+    "whats_new_body": {
+      "ht": "",
+      "at": "Smart Citizen v{version} 已安装。以下是更新内容。"
+    },
+    "whats_new_close": {
+      "ht": "",
+      "at": "关闭"
+    },
     "nothing_to_reset_title": {
       "ht": "",
       "at": "没有可重置的内容"
@@ -2255,6 +2393,10 @@
     "language_download_failed": {
       "ht": "",
       "at": "无法从所设置的来源加载 {language} 本地化内容，也未找到缓存副本。改为显示英文基础内容。请检查“映射语言文件”中的地址或文件，然后重试。"
+    },
+    "language_updated_status": {
+      "ht": "",
+      "at": "已下载更新的 {language} 翻译，正在重新加载。"
     },
     "language_generating_enhancements": {
       "ht": "",
@@ -2363,6 +2505,22 @@
     "reset_proportions_body": {
       "ht": "",
       "at": "是否将窗口大小、面板布局和字符串编辑器的列宽恢复为默认值？\n\n已保存的尺寸将被清除。您的设置和本地化数据不会受到影响。"
+    },
+    "export_csv_title": {
+      "ht": "",
+      "at": "导出 CSV"
+    },
+    "export_csv_empty_body": {
+      "ht": "",
+      "at": "表格中没有可导出的行。请清除筛选后重试。"
+    },
+    "export_csv_done_body": {
+      "ht": "",
+      "at": "已将 {count} 行保存到：\n{path}"
+    },
+    "export_csv_failed_body": {
+      "ht": "",
+      "at": "无法保存 CSV 文件：\n{error}"
     }
   },
   "progress": {
@@ -2583,6 +2741,22 @@
     "window_proportions_reset": {
       "ht": "",
       "at": "窗口比例已恢复为默认值。"
+    },
+    "smart_sync_failed": {
+      "ht": "",
+      "at": "Smart Sync 无法使用其文件夹：{error}"
+    },
+    "smart_sync_updated": {
+      "ht": "",
+      "at": "Smart Sync 已从其他电脑更新 {count} 个已拥有蓝图。"
+    },
+    "smart_sync_no_backup": {
+      "ht": "",
+      "at": "Smart Sync 无法保存备份，因此没有向此电脑同步任何内容：{error}"
+    },
+    "smart_sync_settings_waiting": {
+      "ht": "",
+      "at": "Smart Sync 从你的其他电脑收到 {count} 项设置。重新启动 Smart Citizen 即可使用。"
     }
   },
   "import_flow": {
@@ -2669,6 +2843,26 @@
     "error_body": {
       "ht": "",
       "at": "导入 INI 文件失败：\n{error}"
+    },
+    "select_csv_file_title": {
+      "ht": "",
+      "at": "选择 CSV 文件"
+    },
+    "csv_file_filter": {
+      "ht": "",
+      "at": "CSV 文件 (*.csv);;所有文件 (*)"
+    },
+    "csv_columns_missing_title": {
+      "ht": "",
+      "at": "无法读取此 CSV"
+    },
+    "csv_columns_missing_body": {
+      "ht": "",
+      "at": "文件需要包含 Key 列和 Custom Value 列。从 Smart Citizen 导出一个 CSV 即可查看格式。"
+    },
+    "unchanged_skipped": {
+      "ht": "",
+      "at": "已跳过 {count} 项（为空或与原文相同）。"
     }
   },
   "restore_backup": {
@@ -3030,9 +3224,25 @@
       "ht": "",
       "at": "已应用到 {target_path}\n\n  用户编辑数：{user_count}\n\n{enhancement_block}"
     },
+    "bp_complete_count": {
+      "ht": "",
+      "at": "标记为 [BP Complete] 的任务：{count}"
+    },
     "failed_body": {
       "ht": "",
       "at": "应用到游戏失败：{error}"
+    },
+    "refused_title": {
+      "ht": "",
+      "at": "Windows 阻止了游戏文件夹"
+    },
+    "refused_game_running_body": {
+      "ht": "",
+      "at": "Smart Citizen 无法写入：\n{path}\n\nStar Citizen 正在运行并打开了该文件。请关闭游戏，然后再次点击“应用”。"
+    },
+    "refused_body": {
+      "ht": "",
+      "at": "Windows 不允许 Smart Citizen 写入：\n{path}\n\n请尝试以下操作，然后再次点击“应用”：\n1. 关闭 Star Citizen 和 RSI Launcher。\n2. 在 Windows 安全中心打开“病毒和威胁防护”>“勒索软件防护”，在“受控文件夹访问”中允许 Smart Citizen。如有其他杀毒软件，也请在其中允许。\n3. 如果游戏安装在 Program Files 中，请右键点击 Smart Citizen 并选择“以管理员身份运行”。"
     }
   },
   "test_plan": {
@@ -3071,6 +3281,10 @@
     "notes_placeholder": {
       "ht": "",
       "at": "描述任何错误、意外情况或建议..."
+    },
+    "item_notes_placeholder": {
+      "ht": "",
+      "at": "备注（可选）"
     },
     "copied_status": {
       "ht": "",
@@ -3181,7 +3395,7 @@
       },
       "description": {
         "ht": "",
-        "at": "在这里或用工具栏的“叠加层”按钮启动叠加层。它在游戏上方解码采矿扫描信号，打开一个抽屉来搜索你的蓝图、矿物和制作，并把你获得的蓝图标记为已拥有。请在主屏幕上以无边框窗口模式运行游戏。"
+        "at": "在这里或用工具栏的“叠加层”按钮启动叠加层。它在游戏上方解码采矿扫描信号，打开一个抽屉来搜索你的蓝图、矿物和制作，并把你获得的蓝图标记为已拥有。请以无边框窗口模式运行游戏。"
       }
     },
     "edit": {
@@ -3241,7 +3455,7 @@
       },
       "description": {
         "ht": "",
-        "at": "选择应用主题（默认 / 浅色 / 深色 / ODW）和字体大小（小 / 中 / 大，重启后生效），并可选择在新版本时关闭自动教程。"
+        "at": "选择应用主题（默认 / 浅色 / 深色 / ODW）和字体大小（小 / 中 / 大，重启后生效），并可选择在新版本时关闭自动教程。勾选“最小化到系统托盘”后，窗口在最小化时会进入系统托盘。"
       }
     },
     "cfg_sc_install": {
@@ -3311,7 +3525,21 @@
       },
       "description": {
         "ht": "",
-        "at": "“帮助”按钮会打开一个侧边面板，其中包含完整指南、已知问题列表，以及智慧公民 Discord 频道的反馈链接。到这里，你需要了解的一切就都齐了——祝你好运，公民。"
+        "at": "“帮助”按钮会打开一个侧边面板，其中包含完整指南、已知问题列表，以及智慧公民 Discord 频道的反馈链接。"
+      }
+    },
+    "guides": {
+      "title": {
+        "ht": "",
+        "at": "22. 指南与视频教程"
+      },
+      "description": {
+        "ht": "",
+        "at": "窗口底部的 Karolinger Guides 标志会打开 Karolinger Guides 上的智慧公民指南。想看视频？视频教程会带你走完整个流程。到这里，你需要了解的一切就都齐了——祝你好运，公民。"
+      },
+      "link_text": {
+        "ht": "",
+        "at": "观看视频教程"
       }
     }
   },
@@ -3466,13 +3694,9 @@
       "ht": "",
       "at": "新增：{names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen 叠加层"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "尚未加载蓝图数据。请先加载字符串，然后再启动叠加层。"
+      "at": "还没有蓝图数据。提取 DataForge，然后勾选 Missions 及其蓝图字段生成增强内容。"
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3485,6 +3709,50 @@
     "decoder_stopped": {
       "ht": "",
       "at": "采矿扫描解码器因错误已停止。重新启动叠加层即可重试；详情见“日志”标签页。"
+    },
+    "telemetry_screen_game": {
+      "ht": "",
+      "at": "游戏所在屏幕"
+    },
+    "telemetry_shields": {
+      "ht": "",
+      "at": "护盾"
+    },
+    "telemetry_level_hull": {
+      "ht": "",
+      "at": "船体"
+    },
+    "telemetry_level_hydrogen_fuel": {
+      "ht": "",
+      "at": "氢燃料"
+    },
+    "telemetry_level_quantum_fuel": {
+      "ht": "",
+      "at": "量子燃料"
+    },
+    "telemetry_level_boost": {
+      "ht": "",
+      "at": "加力"
+    },
+    "telemetry_vital_health": {
+      "ht": "",
+      "at": "生命值"
+    },
+    "telemetry_vital_oxygen": {
+      "ht": "",
+      "at": "氧气"
+    },
+    "telemetry_vital_hunger": {
+      "ht": "",
+      "at": "饥饿"
+    },
+    "telemetry_vital_thirst": {
+      "ht": "",
+      "at": "口渴"
+    },
+    "telemetry_armistice": {
+      "ht": "",
+      "at": "停火区"
     },
     "section_blueprints": {
       "ht": "",
@@ -3520,11 +3788,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "没有匹配的矿物。如果列表一直为空，请先加载字符串。"
+      "at": "还没有矿物数据。请在配置标签页点击“从 Data.p4k 提取”（高级模式）。"
     },
     "crafting_none": {
       "ht": "",
-      "at": "没有匹配结果。提取 DataForge，然后勾选 Commodities 或 Journal 生成增强内容，即可填充此列表。"
+      "at": "还没有制造数据。提取 DataForge，然后勾选 Commodities 或 Journal 生成增强内容。"
     },
     "system_other": {
       "ht": "",
@@ -3565,6 +3833,934 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "此处矿物：{minerals}"
+    },
+    "section_order": {
+      "ht": "",
+      "at": "订单"
+    },
+    "order_search_placeholder": {
+      "ht": "",
+      "at": "向订单添加物品..."
+    },
+    "order_summary": {
+      "ht": "",
+      "at": "订单汇总：{items} 种物品，{crafts} 次制造"
+    },
+    "order_empty": {
+      "ht": "",
+      "at": "订单还是空的。在下方搜索以添加物品。"
+    },
+    "order_no_data": {
+      "ht": "",
+      "at": "还没有订单数据。提取 DataForge，然后勾选 Commodities 或 Journal 生成增强内容。"
+    },
+    "order_material_total": {
+      "ht": "",
+      "at": "{material}：{amount}"
+    },
+    "order_band": {
+      "ht": "",
+      "at": "品质 {quality}+：{amount}"
+    },
+    "order_used_by": {
+      "ht": "",
+      "at": "用于：{items}"
+    },
+    "order_show_scu": {
+      "ht": "",
+      "at": "显示 SCU"
+    },
+    "order_show_cscu": {
+      "ht": "",
+      "at": "显示 cSCU"
+    },
+    "order_volume_tooltip": {
+      "ht": "",
+      "at": "以 SCU 或 cSCU（SCU 的百分之一，与游戏内一致）显示矿石数量"
+    },
+    "order_copy": {
+      "ht": "",
+      "at": "复制"
+    },
+    "order_copied": {
+      "ht": "",
+      "at": "已复制"
+    },
+    "order_copy_tooltip": {
+      "ht": "",
+      "at": "将订单及其材料复制为文本，用于 Discord"
+    },
+    "order_watch": {
+      "ht": "",
+      "at": "监视矿物"
+    },
+    "order_watch_tooltip": {
+      "ht": "",
+      "at": "将订单的矿物加入扫描监视列表，扫描仪读到其中之一时会提醒你"
+    },
+    "order_new": {
+      "ht": "",
+      "at": "新订单"
+    },
+    "order_new_confirm": {
+      "ht": "",
+      "at": "确定？"
+    },
+    "order_new_note": {
+      "ht": "",
+      "at": "再次点击“新订单”以清空此订单。已保存的订单会保留。"
+    },
+    "order_new_tooltip": {
+      "ht": "",
+      "at": "开始新订单：移除当前订单中的所有物品。已保存的订单会保留。"
+    },
+    "order_less": {
+      "ht": "",
+      "at": "减少一个"
+    },
+    "order_more": {
+      "ht": "",
+      "at": "增加一个"
+    },
+    "order_remove": {
+      "ht": "",
+      "at": "从订单中移除"
+    },
+    "order_not_owned": {
+      "ht": "",
+      "at": "尚未拥有蓝图"
+    },
+    "order_owned_only": {
+      "ht": "",
+      "at": "仅已拥有"
+    },
+    "order_owned_only_tooltip": {
+      "ht": "",
+      "at": "只搜索你已拥有的蓝图。"
+    },
+    "order_unknown_material": {
+      "ht": "",
+      "at": "未知材料"
+    },
+    "order_save_placeholder": {
+      "ht": "",
+      "at": "订单名称"
+    },
+    "order_save": {
+      "ht": "",
+      "at": "保存"
+    },
+    "order_save_tooltip": {
+      "ht": "",
+      "at": "以你输入的名称保存此订单。"
+    },
+    "order_save_replace": {
+      "ht": "",
+      "at": "替换？"
+    },
+    "order_saved": {
+      "ht": "",
+      "at": "已保存"
+    },
+    "order_save_name_needed": {
+      "ht": "",
+      "at": "请先输入订单名称。"
+    },
+    "order_save_failed": {
+      "ht": "",
+      "at": "无法将订单保存到：\n{file}"
+    },
+    "order_saved_orders": {
+      "ht": "",
+      "at": "已保存的订单"
+    },
+    "order_load": {
+      "ht": "",
+      "at": "加载"
+    },
+    "order_load_tooltip": {
+      "ht": "",
+      "at": "用列表中选中的已保存订单替换此订单。"
+    },
+    "order_delete": {
+      "ht": "",
+      "at": "删除"
+    },
+    "order_delete_confirm": {
+      "ht": "",
+      "at": "确定"
+    },
+    "order_delete_note": {
+      "ht": "",
+      "at": "再次点击“删除”以删除已保存的订单“{name}”。"
+    },
+    "order_delete_tooltip": {
+      "ht": "",
+      "at": "删除列表中选中的已保存订单。正在编辑的订单不受影响。"
+    },
+    "order_delete_failed": {
+      "ht": "",
+      "at": "无法删除已保存的订单“{name}”。"
+    },
+    "order_load_empty": {
+      "ht": "",
+      "at": "“{name}”中没有当前游戏数据认识的物品。"
+    },
+    "order_pick": {
+      "ht": "",
+      "at": "从这 {of} 个中选用 {need} 个："
+    },
+    "order_pick_tooltip": {
+      "ht": "",
+      "at": "使用此槽位。勾选数超过蓝图所需时，会取消另一个的勾选。"
+    },
+    "order_slot": {
+      "ht": "",
+      "at": "{slot}：{material}，{amount}"
+    },
+    "order_quality": {
+      "ht": "",
+      "at": "Q {quality}"
+    },
+    "order_quality_tooltip": {
+      "ht": "",
+      "at": "此槽位所用材料的品质（0 到 1000）"
+    },
+    "order_quality_tier": {
+      "ht": "",
+      "at": "Q {quality}（{tier}）"
+    },
+    "order_quality_tiers_tooltip": {
+      "ht": "",
+      "at": "{material} 只有以下品质（{source} 数据）：{tiers}。滑块会停在这些值以及 0、500 和 1000 上。"
+    },
+    "order_quality_steps": {
+      "ht": "",
+      "at": "对齐矿石品质"
+    },
+    "order_quality_steps_tooltip": {
+      "ht": "",
+      "at": "开启：品质滑块停在每种矿石的品质上。关闭：可选 0 到 1000 的任意品质，用于混合成中间品质的矿石。"
+    },
+    "order_quality_range_tooltip": {
+      "ht": "",
+      "at": "{material} 的品质（{source} 数据）：{tiers}。混合后可能落在中间，因此滑块可选任意品质。"
+    },
+    "order_min_quality": {
+      "ht": "",
+      "at": "需要品质 {quality} 或更高"
+    },
+    "order_item_bonus": {
+      "ht": "",
+      "at": "所有槽位：{bonuses}"
+    },
+    "order_no_bonus": {
+      "ht": "",
+      "at": "材料品质不会改变此物品的属性。"
+    },
+    "order_pips": {
+      "ht": "",
+      "at": "{value} 点能量"
+    },
+    "order_pieces": {
+      "ht": "",
+      "at": "{count} 个"
+    },
+    "order_scu": {
+      "ht": "",
+      "at": "{amount} SCU"
+    },
+    "order_cscu": {
+      "ht": "",
+      "at": "{amount} cSCU"
+    },
+    "order_text_title": {
+      "ht": "",
+      "at": "制造订单：{count} 次制造"
+    },
+    "order_text_materials": {
+      "ht": "",
+      "at": "材料："
+    },
+    "order_text_band": {
+      "ht": "",
+      "at": "品质 {quality}+ 的 {amount}"
+    },
+    "finder_search_placeholder": {
+      "ht": "",
+      "at": "输入物品或舰船，查看在哪里获得..."
+    },
+    "finder_loading": {
+      "ht": "",
+      "at": "正在从 UEX 加载商店数据..."
+    },
+    "finder_failed": {
+      "ht": "",
+      "at": "无法连接 UEX 获取商店数据。请检查网络连接。覆盖层会在几分钟后重试。"
+    },
+    "finder_source": {
+      "ht": "",
+      "at": "商店数据来自 {site}，由玩家上报。更新于 {updated}。"
+    },
+    "finder_offline": {
+      "ht": "",
+      "at": "无法连接 UEX，因此显示的是上次保存的副本。"
+    },
+    "finder_none": {
+      "ht": "",
+      "at": "没有已知商店出售或出租该名称的东西。"
+    },
+    "finder_item": {
+      "ht": "",
+      "at": "{item}（{count}）"
+    },
+    "finder_location": {
+      "ht": "",
+      "at": "{shop}，{place}：{price} aUEC"
+    },
+    "finder_price_range": {
+      "ht": "",
+      "at": "{low} 至 {high} aUEC"
+    },
+    "finder_price": {
+      "ht": "",
+      "at": "{price} aUEC"
+    },
+    "finder_more": {
+      "ht": "",
+      "at": "显示 {total} 个结果中的 {shown} 个。继续输入以缩小范围。"
+    },
+    "finder_ship": {
+      "ht": "",
+      "at": "舰船"
+    },
+    "finder_buy_group": {
+      "ht": "",
+      "at": "购买（{count}）"
+    },
+    "finder_rent_group": {
+      "ht": "",
+      "at": "租用，1 天（{count}）"
+    },
+    "finder_buy_line": {
+      "ht": "",
+      "at": "购买：{price}"
+    },
+    "finder_rent_line": {
+      "ht": "",
+      "at": "租用，1 天：{price}"
+    },
+    "section_finder": {
+      "ht": "",
+      "at": "物品搜索"
+    },
+    "section_commodity": {
+      "ht": "",
+      "at": "商品"
+    },
+    "commodity_search_placeholder": {
+      "ht": "",
+      "at": "筛选商品..."
+    },
+    "commodity_no_telemetry": {
+      "ht": "",
+      "at": "游戏遥测不可用。请在下方设置你的位置、飞船和余额。"
+    },
+    "commodity_here": {
+      "ht": "",
+      "at": "我在"
+    },
+    "commodity_here_placeholder": {
+      "ht": "",
+      "at": "输入空间站、城市或前哨..."
+    },
+    "commodity_ship": {
+      "ht": "",
+      "at": "飞船"
+    },
+    "commodity_ship_placeholder": {
+      "ht": "",
+      "at": "输入你的飞船..."
+    },
+    "commodity_wallet": {
+      "ht": "",
+      "at": "余额"
+    },
+    "commodity_wallet_placeholder": {
+      "ht": "",
+      "at": "你的 aUEC"
+    },
+    "commodity_telemetry": {
+      "ht": "",
+      "at": "遥测"
+    },
+    "commodity_telemetry_tip": {
+      "ht": "",
+      "at": "由游戏遥测填写。"
+    },
+    "commodity_hold_affordable": {
+      "ht": "",
+      "at": "可负担货舱"
+    },
+    "commodity_hold_affordable_tip": {
+      "ht": "",
+      "at": "按余额能买到的量(不超过飞船货舱)计算路线。"
+    },
+    "commodity_hold_full": {
+      "ht": "",
+      "at": "满货舱"
+    },
+    "commodity_hold_full_tip": {
+      "ht": "",
+      "at": "按飞船满货舱计算路线。"
+    },
+    "commodity_system_all": {
+      "ht": "",
+      "at": "所有星系"
+    },
+    "commodity_place_any": {
+      "ht": "",
+      "at": "任何地方"
+    },
+    "commodity_place_station": {
+      "ht": "",
+      "at": "空间站"
+    },
+    "commodity_place_ground": {
+      "ht": "",
+      "at": "地面"
+    },
+    "commodity_stock_any": {
+      "ht": "",
+      "at": "任意库存"
+    },
+    "commodity_stock_hold": {
+      "ht": "",
+      "at": "能装满货舱"
+    },
+    "commodity_sort": {
+      "ht": "",
+      "at": "排序:"
+    },
+    "commodity_sort_price": {
+      "ht": "",
+      "at": "最佳价格"
+    },
+    "commodity_sort_nearest": {
+      "ht": "",
+      "at": "最近"
+    },
+    "commodity_sort_nearest_tip": {
+      "ht": "",
+      "at": "请先设置你的位置。"
+    },
+    "commodity_col_place": {
+      "ht": "",
+      "at": "地点"
+    },
+    "commodity_col_price": {
+      "ht": "",
+      "at": "aUEC"
+    },
+    "commodity_col_distance": {
+      "ht": "",
+      "at": "Gm"
+    },
+    "commodity_routes": {
+      "ht": "",
+      "at": "最佳路线 ({scu} SCU)"
+    },
+    "commodity_routes_per_scu": {
+      "ht": "",
+      "at": "最佳路线 (每 SCU)"
+    },
+    "commodity_buy": {
+      "ht": "",
+      "at": "购买地 (最便宜)"
+    },
+    "commodity_buy_nearest": {
+      "ht": "",
+      "at": "购买地 (最近)"
+    },
+    "commodity_sell": {
+      "ht": "",
+      "at": "出售地 (最高价)"
+    },
+    "commodity_sell_nearest": {
+      "ht": "",
+      "at": "出售地 (最近)"
+    },
+    "commodity_none": {
+      "ht": "",
+      "at": "未找到"
+    },
+    "commodity_route": {
+      "ht": "",
+      "at": "{origin} → {destination}"
+    },
+    "commodity_other_system": {
+      "ht": "",
+      "at": "在另一个星系:{system}"
+    },
+    "commodity_route_tip": {
+      "ht": "",
+      "at": "在 {origin} 以 {buy} aUEC 购买\n在 {destination} 以 {sell} aUEC 出售\n利润:每 SCU {margin} aUEC\n库存:{stock} SCU,需求:{demand} SCU\n价格报告于 {buy_age} 和 {sell_age}"
+    },
+    "commodity_route_from_you": {
+      "ht": "",
+      "at": "从你到起点 {gm} Gm"
+    },
+    "commodity_buy_tip": {
+      "ht": "",
+      "at": "{where}\n购买价:每 SCU {price} aUEC\n库存:{scu} SCU\n报告于 {age}"
+    },
+    "commodity_sell_tip": {
+      "ht": "",
+      "at": "{where}\n出售价:每 SCU {price} aUEC\n需求:{scu} SCU\n报告于 {age}"
+    },
+    "commodity_age_minutes": {
+      "ht": "",
+      "at": "{n} 分钟前"
+    },
+    "commodity_age_hours": {
+      "ht": "",
+      "at": "{n} 小时前"
+    },
+    "commodity_age_days": {
+      "ht": "",
+      "at": "{n} 天前"
+    },
+    "commodity_age_unknown": {
+      "ht": "",
+      "at": "未知时间"
+    },
+    "commodity_loading": {
+      "ht": "",
+      "at": "正在从 UEX 加载价格..."
+    },
+    "commodity_failed": {
+      "ht": "",
+      "at": "无法连接 UEX 获取价格。请检查网络连接,然后点击刷新。"
+    },
+    "commodity_source": {
+      "ht": "",
+      "at": "价格来自 {site},由玩家报告。更新于 {updated}。"
+    },
+    "commodity_offline": {
+      "ht": "",
+      "at": "无法连接 UEX,这是上次保存的副本。"
+    },
+    "commodity_refresh": {
+      "ht": "",
+      "at": "刷新"
+    },
+    "commodity_refresh_tip": {
+      "ht": "",
+      "at": "立即从 UEX 重新获取价格。"
+    },
+    "commodity_no_wallet": {
+      "ht": "",
+      "at": "输入余额以使用可负担货舱。在此之前路线按满货舱计算。"
+    },
+    "commodity_no_here": {
+      "ht": "",
+      "at": "设置你的位置以查看与你的距离。"
+    },
+    "commodity_start": {
+      "ht": "",
+      "at": "正在显示所有商品的路线。在上方输入商品的完整名称，还可查看在哪里买卖。"
+    },
+    "commodity_unknown": {
+      "ht": "",
+      "at": "没有符合的有价格商品。"
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "布局"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "松开即可分离"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "放回抽屉"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name}（{screen}，{arrangement}）"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name}（所有标签都在抽屉中）"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "平铺"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "单列"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "手动摆放"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "排列已分离的标签"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "布局名称"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "保存布局"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "替换？"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "还没有保存的布局。把标签拖出抽屉，然后在这里保存。"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "点击布局即可使用。布局只保存在这台电脑上。"
+    },
+    "commodity_all_routes": {
+      "ht": "",
+      "at": "最佳路线，所有商品 ({scu} SCU)"
+    },
+    "commodity_all_routes_per_scu": {
+      "ht": "",
+      "at": "最佳路线，所有商品（每 SCU）"
+    },
+    "commodity_route_named": {
+      "ht": "",
+      "at": "{commodity}: {route}"
+    },
+    "section_ship": {
+      "ht": "",
+      "at": "舰船"
+    },
+    "section_player": {
+      "ht": "",
+      "at": "玩家"
+    },
+    "section_info": {
+      "ht": "",
+      "at": "信息"
+    },
+    "telemetry_off": {
+      "ht": "",
+      "at": "游戏遥测已关闭。请在“覆盖层”选项卡中开启“读取游戏遥测”，然后重启 Star Citizen。"
+    },
+    "telemetry_no_reader": {
+      "ht": "",
+      "at": "无法加载遥测读取器。请重新安装 Smart Citizen。"
+    },
+    "telemetry_waiting_game": {
+      "ht": "",
+      "at": "正在等待游戏。请启动 Star Citizen 并进入游戏。如果没有显示，请在开启遥测后重启一次 Star Citizen。"
+    },
+    "telemetry_no_ship": {
+      "ht": "",
+      "at": "不在舰船中。坐进舰船后会在这里显示。"
+    },
+    "telemetry_waiting_player": {
+      "ht": "",
+      "at": "正在等待游戏发送角色数据。"
+    },
+    "telemetry_speed": {
+      "ht": "",
+      "at": "m/s"
+    },
+    "telemetry_speed_g": {
+      "ht": "",
+      "at": "m/s   {g} G"
+    },
+    "telemetry_lights": {
+      "ht": "",
+      "at": "警告灯"
+    },
+    "telemetry_ship_state": {
+      "ht": "",
+      "at": "状态"
+    },
+    "telemetry_power": {
+      "ht": "",
+      "at": "电源"
+    },
+    "telemetry_power_powerplants": {
+      "ht": "",
+      "at": "动力装置"
+    },
+    "telemetry_power_engines": {
+      "ht": "",
+      "at": "引擎"
+    },
+    "telemetry_power_weapons": {
+      "ht": "",
+      "at": "武器"
+    },
+    "telemetry_power_coolers": {
+      "ht": "",
+      "at": "冷却器"
+    },
+    "telemetry_power_life_support": {
+      "ht": "",
+      "at": "生命维持"
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "",
+      "at": "重力"
+    },
+    "telemetry_power_sensors": {
+      "ht": "",
+      "at": "传感器"
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "",
+      "at": "护盾发生器"
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "",
+      "at": "护盾发射器"
+    },
+    "telemetry_on": {
+      "ht": "",
+      "at": "开"
+    },
+    "telemetry_off_state": {
+      "ht": "",
+      "at": "关"
+    },
+    "telemetry_landed": {
+      "ht": "",
+      "at": "已着陆"
+    },
+    "telemetry_flying": {
+      "ht": "",
+      "at": "飞行中"
+    },
+    "telemetry_gear_up": {
+      "ht": "",
+      "at": "起落架收起"
+    },
+    "telemetry_gear_down": {
+      "ht": "",
+      "at": "起落架放下"
+    },
+    "telemetry_lights_on": {
+      "ht": "",
+      "at": "灯光开"
+    },
+    "telemetry_lights_off": {
+      "ht": "",
+      "at": "灯光关"
+    },
+    "telemetry_doors_locked": {
+      "ht": "",
+      "at": "舱门已锁"
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "",
+      "at": "舱门未锁"
+    },
+    "telemetry_decoys": {
+      "ht": "",
+      "at": "诱饵 {count}"
+    },
+    "telemetry_noise": {
+      "ht": "",
+      "at": "干扰 {count}"
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "",
+      "at": "量子：对准中"
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "",
+      "at": "量子航行中"
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "",
+      "at": "量子：冷却中"
+    },
+    "telemetry_wallet": {
+      "ht": "",
+      "at": "钱包"
+    },
+    "telemetry_where": {
+      "ht": "",
+      "at": "位置"
+    },
+    "telemetry_zone": {
+      "ht": "",
+      "at": "区域"
+    },
+    "telemetry_seat": {
+      "ht": "",
+      "at": "座位"
+    },
+    "telemetry_vitals": {
+      "ht": "",
+      "at": "生命体征"
+    },
+    "telemetry_body": {
+      "ht": "",
+      "at": "身体"
+    },
+    "telemetry_heart_rate": {
+      "ht": "",
+      "at": "心率"
+    },
+    "telemetry_body_temperature": {
+      "ht": "",
+      "at": "体温"
+    },
+    "telemetry_gravity": {
+      "ht": "",
+      "at": "重力"
+    },
+    "telemetry_crime_stat": {
+      "ht": "",
+      "at": "CrimeStat"
+    },
+    "telemetry_outside": {
+      "ht": "",
+      "at": "外部"
+    },
+    "telemetry_air": {
+      "ht": "",
+      "at": "空气"
+    },
+    "telemetry_temperature": {
+      "ht": "",
+      "at": "温度"
+    },
+    "telemetry_radiation": {
+      "ht": "",
+      "at": "辐射"
+    },
+    "telemetry_breathable": {
+      "ht": "",
+      "at": "可呼吸"
+    },
+    "telemetry_not_breathable": {
+      "ht": "",
+      "at": "不可呼吸"
+    },
+    "telemetry_game": {
+      "ht": "",
+      "at": "游戏"
+    },
+    "telemetry_state": {
+      "ht": "",
+      "at": "状态"
+    },
+    "telemetry_fps": {
+      "ht": "",
+      "at": "FPS"
+    },
+    "telemetry_ping": {
+      "ht": "",
+      "at": "延迟"
+    },
+    "telemetry_server_fps": {
+      "ht": "",
+      "at": "服务器 FPS"
+    },
+    "telemetry_shard": {
+      "ht": "",
+      "at": "分片"
+    },
+    "telemetry_state_front_end": {
+      "ht": "",
+      "at": "主菜单"
+    },
+    "telemetry_state_loading": {
+      "ht": "",
+      "at": "加载中"
+    },
+    "telemetry_state_in_game": {
+      "ht": "",
+      "at": "游戏中"
+    },
+    "telemetry_channel": {
+      "ht": "",
+      "at": "频道"
+    },
+    "telemetry_language": {
+      "ht": "",
+      "at": "语言"
+    },
+    "telemetry_applied": {
+      "ht": "",
+      "at": "文本已应用"
+    },
+    "telemetry_reader": {
+      "ht": "",
+      "at": "遥测"
+    },
+    "telemetry_applied_yes": {
+      "ht": "",
+      "at": "是"
+    },
+    "telemetry_applied_no": {
+      "ht": "",
+      "at": "否"
+    },
+    "telemetry_status_off": {
+      "ht": "",
+      "at": "关闭"
+    },
+    "telemetry_status_waiting": {
+      "ht": "",
+      "at": "等待游戏"
+    },
+    "telemetry_status_live": {
+      "ht": "",
+      "at": "读取中"
+    },
+    "telemetry_status_no_reader": {
+      "ht": "",
+      "at": "缺少读取器"
+    },
+    "telemetry_data_age": {
+      "ht": "",
+      "at": "数据时效"
+    },
+    "telemetry_uex_prices": {
+      "ht": "",
+      "at": "UEX 价格"
+    },
+    "telemetry_uex_shops": {
+      "ht": "",
+      "at": "UEX 商店"
+    },
+    "telemetry_enhancements": {
+      "ht": "",
+      "at": "增强"
+    },
+    "telemetry_age_now": {
+      "ht": "",
+      "at": "刚刚"
+    },
+    "telemetry_age_minutes": {
+      "ht": "",
+      "at": "{count} 分钟前"
+    },
+    "telemetry_age_hours": {
+      "ht": "",
+      "at": "{count} 小时前"
+    },
+    "telemetry_age_days": {
+      "ht": "",
+      "at": "{count} 天前"
     }
   },
   "overlay": {
@@ -3595,6 +4791,10 @@
     "blueprint_watch_group": {
       "ht": "",
       "at": "来自 Game.log 的蓝图"
+    },
+    "telemetry_group": {
+      "ht": "",
+      "at": "游戏遥测"
     },
     "scan_decoder": {
       "ht": "",
@@ -3784,9 +4984,29 @@
       "ht": "",
       "at": "输入矿物可查看使用它的物品，输入物品可查看所需矿物。需要先提取 DataForge。"
     },
+    "drawer_finder": {
+      "ht": "",
+      "at": "物品查找"
+    },
+    "drawer_finder_hint": {
+      "ht": "",
+      "at": "输入物品名称，查看哪些商店出售、商店位置和价格。商店数据通过互联网来自 UEX，由玩家上报。"
+    },
     "drawer_position": {
       "ht": "",
       "at": "抽屉位置："
+    },
+    "panel_opacity": {
+      "ht": "",
+      "at": "面板不透明度："
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "抽屉、分离的标签页和遥测面板在游戏上方的不透明程度。任何设置下文字都保持清晰。"
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "{percent}%"
     },
     "position_top_left": {
       "ht": "",
@@ -3839,6 +5059,138 @@
     "hotkey_unsupported": {
       "ht": "",
       "at": "这个不能用作热键。请按住 Ctrl、Alt 或 Win，再加一个字母、数字、符号、空格、Tab 或导航键（方向键、Home、End、Page Up/Down、Insert、Delete），也可以再加 Shift。F 键或 Pause 也可以单独使用。"
+    },
+    "drawer_order": {
+      "ht": "",
+      "at": "订单"
+    },
+    "drawer_order_hint": {
+      "ht": "",
+      "at": "创建制造订单，按品质查看所需的每种材料。需要提取 DataForge。"
+    },
+    "drawer_commodity": {
+      "ht": "",
+      "at": "商品"
+    },
+    "drawer_commodity_hint": {
+      "ht": "",
+      "at": "输入商品以查看在哪里买卖以及最佳贸易路线。价格通过互联网来自 UEX,由玩家报告。"
+    },
+    "item_tags": {
+      "ht": "",
+      "at": "显示 Tag Builder 标签"
+    },
+    "item_tags_hint": {
+      "ht": "",
+      "at": "在蓝图、制造和订单中按游戏中的样子显示物品名称，并带上 Tag Builder 标签。搜索也会匹配标签文字。"
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "已分离标签的布局"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "按住抽屉的标签并拖出抽屉，它就会有自己的窗口。把窗口标题拖回抽屉，或点它的 X，就能放回去。在游戏所在的屏幕上，窗口浮在游戏上方；在其他屏幕上是普通窗口。把窗口的位置保存为布局，然后在这里或抽屉的“布局”标签中切换。布局只保存在这台电脑上。"
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "还没有保存的布局。"
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "使用"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "将当前保存为…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "重命名"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "删除"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "布局名称"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "名称："
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "替换布局"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "已经有名为“{name}”的布局。要替换吗？"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "删除布局"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "删除布局“{name}”？"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "排列在"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "方式"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "立即排列"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "把所有标签放回"
+    },
+    "read_telemetry": {
+      "ht": "",
+      "at": "读取游戏遥测"
+    },
+    "read_telemetry_hint": {
+      "ht": "",
+      "at": "默认关闭。开启后会在游戏的 user.cfg 中添加三行，关闭时会删除。更改后请重启 Star Citizen。Smart Citizen 只读取数据，从不向游戏发送任何内容。"
+    },
+    "telemetry_status": {
+      "ht": "",
+      "at": "遥测：{status}"
+    },
+    "telemetry_cfg_failed": {
+      "ht": "",
+      "at": "无法修改以下 user.cfg 文件：\n{files}"
+    },
+    "drawer_ship": {
+      "ht": "",
+      "at": "舰船"
+    },
+    "drawer_ship_hint": {
+      "ht": "",
+      "at": "来自遥测的舰船信息：速度、护盾、船体、燃料、警告灯和电源。需要开启“读取游戏遥测”。"
+    },
+    "drawer_player": {
+      "ht": "",
+      "at": "玩家"
+    },
+    "drawer_player_hint": {
+      "ht": "",
+      "at": "来自遥测的你：钱包、位置、生命体征和周边环境。需要开启“读取游戏遥测”。"
+    },
+    "drawer_info": {
+      "ht": "",
+      "at": "信息"
+    },
+    "drawer_info_hint": {
+      "ht": "",
+      "at": "游戏运行情况（FPS、延迟、服务器）、Smart Citizen 的频道、语言和应用状态，以及数据时效。"
     }
   },
   "shader_cache": {

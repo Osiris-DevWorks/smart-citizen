@@ -15,6 +15,24 @@
       "at": "Smart Citizen v{version}"
     }
   },
+  "tray": {
+    "show": {
+      "ht": "",
+      "at": "Smart Citizen を表示"
+    },
+    "quit": {
+      "ht": "",
+      "at": "終了"
+    },
+    "notice_title": {
+      "ht": "",
+      "at": "Smart Citizen は実行中です"
+    },
+    "notice_body": {
+      "ht": "",
+      "at": "システムトレイに格納されています。アイコンをクリックするとウィンドウが元に戻り、右クリックで終了できます。アイコンが見えない場合は、時計の横の ^ の中にあるかもしれません。"
+    }
+  },
   "simple_mode": {
     "switch_to_advanced": {
       "ht": "",
@@ -212,6 +230,18 @@
       "ht": "",
       "at": "フィードバック、バグ報告、今後の機能への投票のために Smart Citizen の Discord チャンネルを開きます（Osiris DevWorks の Discord への参加が必要です）。"
     },
+    "karolinger_tooltip": {
+      "ht": "",
+      "at": "Karolinger Guides の Smart Citizen ガイドを開く"
+    },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "Reddit で r/LowSodiumStarCitizen を開く"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "Smart Citizen 公式サブレディット"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "マージされたテーブルの内容をゲームの global.ini に書き込みます。最初に現在の global.ini のタイムスタンプ付きバックアップが作成されます。"
@@ -223,6 +253,10 @@
     "feedback_fallback_text": {
       "ht": "",
       "at": "フィードバック・バグ報告・機能投票"
+    },
+    "karolinger_fallback_text": {
+      "ht": "",
+      "at": "Karolinger Guides"
     },
     "paypal_fallback_text": {
       "ht": "",
@@ -239,6 +273,22 @@
     "sco_tooltip": {
       "ht": "",
       "at": "Smart Citizen オーバーレイ (SCO) を開始または停止します：ゲーム画面上で採掘シグネチャを解読し、ブループリントドロワーを表示します。ボーダーレスウィンドウモードが必要です。"
+    },
+    "menu_import_csv": {
+      "ht": "",
+      "at": "CSV をインポート…"
+    },
+    "menu_export_csv": {
+      "ht": "",
+      "at": "CSV をエクスポート…"
+    },
+    "import_csv_tooltip": {
+      "ht": "",
+      "at": "CSV ファイルから編集した文字列を取り込みます"
+    },
+    "export_csv_tooltip": {
+      "ht": "",
+      "at": "表に表示されている行を CSV ファイルに保存します"
     }
   },
   "filters": {
@@ -798,6 +848,18 @@
       "ht": "",
       "at": "チェックすると、新しいバージョンでガイドツアーが自動起動しなくなります。ツールバーのチュートリアルボタンは引き続き機能します。"
     },
+    "minimize_to_tray_cb": {
+      "ht": "",
+      "at": "システムトレイに最小化"
+    },
+    "minimize_to_tray_tooltip": {
+      "ht": "",
+      "at": "チェックすると、Smart Citizen を最小化したときにタスクバーではなくシステムトレイ（時計の横のアイコン）に格納します。トレイのアイコンをクリックすると元に戻ります。トレイにある間に Smart Citizen をもう一度起動すると、2 つ目を開かずにそのウィンドウが元に戻ります。"
+    },
+    "minimize_to_tray_unavailable_tooltip": {
+      "ht": "",
+      "at": "システムトレイが見つからないため、Smart Citizen はタスクバーに最小化されます。"
+    },
     "game_path_tooltip": {
       "ht": "",
       "at": "Star Citizen のインストールルート — LIVE/、PTU/、EPTU/、HOTFIX/、TECH-PREVIEW/ を含むディレクトリです。インストール時に自動検出されます。ゲームが別の場所にある場合は編集してください。下の「チャンネル」ドロップダウンで、アプリが読み書きする対象を選択します。"
@@ -845,6 +907,50 @@
     "reset_cache_tooltip": {
       "ht": "",
       "at": "カスタムキャッシュフォルダーをクリアし、プラットフォームのデフォルトを使用します。"
+    },
+    "smart_sync_group": {
+      "ht": "",
+      "at": "Smart Sync"
+    },
+    "smart_sync_desc": {
+      "ht": "",
+      "at": "所有ブループリント、文字列の編集、設定を、プレイするすべてのPCで同じに保ちます。Google Drive、OneDrive、Dropbox など、クラウドアプリがすでに同期しているフォルダーを選び、他のPCでも同じフォルダーを選んでください。追加したPCは、他のPCがすでに共有している設定と編集を受け取ります。同期で何かが変わる前に、Smart Citizen は「設定をインポート」で戻せるバックアップを保存します。フォルダーのパス、ゲームの場所、ウィンドウのレイアウトは各PCに残り、global.ini は各PCがそれぞれ作成します。"
+    },
+    "smart_sync_placeholder": {
+      "ht": "",
+      "at": "オフ。フォルダーを選ぶとオンになります。"
+    },
+    "smart_sync_browse_tooltip": {
+      "ht": "",
+      "at": "クラウドアプリがほかの PC と同期しているフォルダーを選択"
+    },
+    "smart_sync_off_btn": {
+      "ht": "",
+      "at": "オフにする"
+    },
+    "smart_sync_off_tooltip": {
+      "ht": "",
+      "at": "同期を停止します。このPCのブループリント、編集、設定はそのまま残ります。"
+    },
+    "select_smart_sync_folder": {
+      "ht": "",
+      "at": "Smart Sync フォルダーを選択"
+    },
+    "smart_sync_status_off": {
+      "ht": "",
+      "at": "Smart Sync はオフです。"
+    },
+    "smart_sync_status_waiting": {
+      "ht": "",
+      "at": "同期中..."
+    },
+    "smart_sync_status_ok": {
+      "ht": "",
+      "at": "最終同期 {time}。このフォルダーのほかの PC: {count}。"
+    },
+    "smart_sync_status_failed": {
+      "ht": "",
+      "at": "同期できませんでした: {error}"
     },
     "extract_tooltip": {
       "ht": "",
@@ -1432,6 +1538,18 @@
       "ht": "",
       "at": "敵対勢力"
     },
+    "ships_per_type_label": {
+      "ht": "",
+      "at": "種類ごとの艦船数"
+    },
+    "ships_per_type_all": {
+      "ht": "",
+      "at": "すべて"
+    },
+    "ships_per_type_tooltip": {
+      "ht": "",
+      "at": "ミッション詳細の「艦船の種類」で、種類ごとに何隻まで表示するか。それより多い種類は最大と最小の艦船を表示し、間に残りの隻数を示します。次回の強化生成から反映されます。"
+    },
     "mission_field_reputation": {
       "ht": "",
       "at": "評判"
@@ -1443,6 +1561,10 @@
     "mission_field_ace_pilot": {
       "ht": "",
       "at": "エースパイロット"
+    },
+    "mission_field_cooldown": {
+      "ht": "",
+      "at": "クールダウン"
     },
     "mission_detail_fields_note": {
       "ht": "",
@@ -1587,6 +1709,10 @@
     "mt_tag_rep_track_cb": {
       "ht": "",
       "at": "評判トラックタグ（評判タグの後に「(Security)」「(Contractor)」を追加）"
+    },
+    "mt_tag_bp_complete_cb": {
+      "ht": "",
+      "at": "設計図コンプリート（「[BP Complete]」を追加）"
     },
     "mt_scanning_group": {
       "ht": "",
@@ -2204,6 +2330,18 @@
       "ht": "",
       "at": "アップデートを確認できませんでした：\n\n{message}"
     },
+    "whats_new_title": {
+      "ht": "",
+      "at": "新機能"
+    },
+    "whats_new_body": {
+      "ht": "",
+      "at": "Smart Citizen v{version} がインストールされました。変更内容は次のとおりです。"
+    },
+    "whats_new_close": {
+      "ht": "",
+      "at": "閉じる"
+    },
     "nothing_to_reset_title": {
       "ht": "",
       "at": "リセットするものがありません"
@@ -2255,6 +2393,10 @@
     "language_download_failed": {
       "ht": "",
       "at": "設定されたソースから {language} のローカライズを読み込めず、キャッシュされたコピーも見つかりませんでした。代わりに英語のベースを表示します。「言語ファイルをマッピング」の URL またはファイルを確認してから、再試行してください。"
+    },
+    "language_updated_status": {
+      "ht": "",
+      "at": "新しい {language} の翻訳をダウンロードしました。再読み込みしています。"
     },
     "language_generating_enhancements": {
       "ht": "",
@@ -2363,6 +2505,22 @@
     "reset_proportions_body": {
       "ht": "",
       "at": "ウィンドウサイズ、パネルのレイアウト、文字列エディターの列幅を既定値に戻しますか？\n\n保存されたサイズは破棄されます。設定とローカライズデータには影響しません。"
+    },
+    "export_csv_title": {
+      "ht": "",
+      "at": "CSV をエクスポート"
+    },
+    "export_csv_empty_body": {
+      "ht": "",
+      "at": "エクスポートする行が表に表示されていません。フィルターを解除してもう一度お試しください。"
+    },
+    "export_csv_done_body": {
+      "ht": "",
+      "at": "{count} 行を保存しました:\n{path}"
+    },
+    "export_csv_failed_body": {
+      "ht": "",
+      "at": "CSV ファイルを保存できませんでした:\n{error}"
     }
   },
   "progress": {
@@ -2583,6 +2741,22 @@
     "window_proportions_reset": {
       "ht": "",
       "at": "ウィンドウの比率を既定値に戻しました。"
+    },
+    "smart_sync_failed": {
+      "ht": "",
+      "at": "Smart Sync がフォルダーを使用できませんでした: {error}"
+    },
+    "smart_sync_updated": {
+      "ht": "",
+      "at": "Smart Sync がほかの PC から所有済みブループリントを {count} 件更新しました。"
+    },
+    "smart_sync_no_backup": {
+      "ht": "",
+      "at": "Smart Sync はバックアップを保存できなかったため、このPCには何も同期されませんでした: {error}"
+    },
+    "smart_sync_settings_waiting": {
+      "ht": "",
+      "at": "Smart Sync が他のPCから {count} 件の設定を受け取りました。使うには Smart Citizen を再起動してください。"
     }
   },
   "import_flow": {
@@ -2669,6 +2843,26 @@
     "error_body": {
       "ht": "",
       "at": "INI ファイルのインポートに失敗しました：\n{error}"
+    },
+    "select_csv_file_title": {
+      "ht": "",
+      "at": "CSV ファイルを選択"
+    },
+    "csv_file_filter": {
+      "ht": "",
+      "at": "CSV ファイル (*.csv);;すべてのファイル (*)"
+    },
+    "csv_columns_missing_title": {
+      "ht": "",
+      "at": "この CSV を読み込めません"
+    },
+    "csv_columns_missing_body": {
+      "ht": "",
+      "at": "ファイルには Key 列と Custom Value 列が必要です。Smart Citizen から CSV をエクスポートすると形式を確認できます。"
+    },
+    "unchanged_skipped": {
+      "ht": "",
+      "at": "{count} 件をスキップしました（空、または元のテキストと同じ）。"
     }
   },
   "restore_backup": {
@@ -3030,9 +3224,25 @@
       "ht": "",
       "at": "{target_path} に適用しました\n\n  ユーザー編集数：{user_count}\n\n{enhancement_block}"
     },
+    "bp_complete_count": {
+      "ht": "",
+      "at": "[BP Complete] が付いたミッション: {count}"
+    },
     "failed_body": {
       "ht": "",
       "at": "ゲームへの適用に失敗しました：{error}"
+    },
+    "refused_title": {
+      "ht": "",
+      "at": "Windows がゲームフォルダーをブロックしました"
+    },
+    "refused_game_running_body": {
+      "ht": "",
+      "at": "Smart Citizen は次の場所に書き込めませんでした:\n{path}\n\nStar Citizen が起動中で、ファイルを開いています。ゲームを閉じてから、もう一度「適用」をクリックしてください。"
+    },
+    "refused_body": {
+      "ht": "",
+      "at": "Windows が Smart Citizen による次の場所への書き込みを許可しませんでした:\n{path}\n\n次を試してから、もう一度「適用」をクリックしてください:\n1. Star Citizen と RSI Launcher を閉じます。\n2. Windows セキュリティで「ウイルスと脅威の防止」>「ランサムウェア防止」を開き、コントロールされたフォルダー アクセスで Smart Citizen を許可します。ほかのウイルス対策ソフトでも許可してください。\n3. ゲームが Program Files にある場合は、Smart Citizen を右クリックして「管理者として実行」を選びます。"
     }
   },
   "test_plan": {
@@ -3071,6 +3281,10 @@
     "notes_placeholder": {
       "ht": "",
       "at": "バグ、想定外の挙動、提案などを記入してください..."
+    },
+    "item_notes_placeholder": {
+      "ht": "",
+      "at": "メモ（任意）"
     },
     "copied_status": {
       "ht": "",
@@ -3181,7 +3395,7 @@
       },
       "description": {
         "ht": "",
-        "at": "ここかツールバーのオーバーレイボタンでオーバーレイを開始します。ゲームの上で採掘スキャンのシグネチャーを解読し、ブループリント・鉱物・クラフトを検索するドロワーを開き、入手したブループリントを所有済みにします。ゲームはメイン画面のボーダーレスウィンドウモードで実行してください。"
+        "at": "ここかツールバーのオーバーレイボタンでオーバーレイを開始します。ゲームの上で採掘スキャンのシグネチャーを解読し、ブループリント・鉱物・クラフトを検索するドロワーを開き、入手したブループリントを所有済みにします。ゲームはボーダーレスウィンドウモードで実行してください。"
       }
     },
     "edit": {
@@ -3241,7 +3455,7 @@
       },
       "description": {
         "ht": "",
-        "at": "アプリのテーマ（Default / Light / Dark / ODW）と文字サイズ（小 / 中 / 大、再起動後に反映）を選び、任意で新バージョン時の自動ツアーを無効にできます。"
+        "at": "アプリのテーマ（Default / Light / Dark / ODW）と文字サイズ（小 / 中 / 大、再起動後に反映）を選び、任意で新バージョン時の自動ツアーを無効にできます。「システムトレイに最小化」をオンにすると、最小化したときにウィンドウがシステムトレイに格納されます。"
       }
     },
     "cfg_sc_install": {
@@ -3311,7 +3525,21 @@
       },
       "description": {
         "ht": "",
-        "at": "「ヘルプ」ボタンを押すと、完全なガイド、既知の問題の一覧、Smart Citizen の Discord チャンネルへのフィードバックリンクを備えたサイドパネルが開きます。始めるのに必要なことはこれで全部です — 幸運を、シチズン。"
+        "at": "「ヘルプ」ボタンを押すと、完全なガイド、既知の問題の一覧、Smart Citizen の Discord チャンネルへのフィードバックリンクを備えたサイドパネルが開きます。"
+      }
+    },
+    "guides": {
+      "title": {
+        "ht": "",
+        "at": "22. ガイドと動画チュートリアル"
+      },
+      "description": {
+        "ht": "",
+        "at": "ウィンドウ下部の Karolinger Guides のロゴを押すと、Karolinger Guides の Smart Citizen ガイドが開きます。動画で見たい場合は、動画チュートリアルで一通り確認できます。始めるのに必要なことはこれで全部です — 幸運を、シチズン。"
+      },
+      "link_text": {
+        "ht": "",
+        "at": "動画チュートリアルを見る"
       }
     }
   },
@@ -3466,13 +3694,9 @@
       "ht": "",
       "at": "新規：{names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen オーバーレイ"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "ブループリントデータがまだ読み込まれていません。先に文字列を読み込んでから、オーバーレイを開始してください。"
+      "at": "ブループリントデータがまだありません。DataForge を抽出し、Missions とその「設計図」項目にチェックを入れて拡張を生成してください。"
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3485,6 +3709,50 @@
     "decoder_stopped": {
       "ht": "",
       "at": "採掘スキャンデコーダーがエラーで停止しました。オーバーレイを再起動すると再試行できます。詳細はログタブにあります。"
+    },
+    "telemetry_screen_game": {
+      "ht": "",
+      "at": "ゲームの画面"
+    },
+    "telemetry_shields": {
+      "ht": "",
+      "at": "シールド"
+    },
+    "telemetry_level_hull": {
+      "ht": "",
+      "at": "船体"
+    },
+    "telemetry_level_hydrogen_fuel": {
+      "ht": "",
+      "at": "水素"
+    },
+    "telemetry_level_quantum_fuel": {
+      "ht": "",
+      "at": "量子"
+    },
+    "telemetry_level_boost": {
+      "ht": "",
+      "at": "ブースト"
+    },
+    "telemetry_vital_health": {
+      "ht": "",
+      "at": "体力"
+    },
+    "telemetry_vital_oxygen": {
+      "ht": "",
+      "at": "酸素"
+    },
+    "telemetry_vital_hunger": {
+      "ht": "",
+      "at": "空腹"
+    },
+    "telemetry_vital_thirst": {
+      "ht": "",
+      "at": "渇き"
+    },
+    "telemetry_armistice": {
+      "ht": "",
+      "at": "休戦区域"
     },
     "section_blueprints": {
       "ht": "",
@@ -3520,11 +3788,11 @@
     },
     "minerals_none": {
       "ht": "",
-      "at": "一致する鉱物がありません。空のままなら先に文字列を読み込んでください。"
+      "at": "鉱物データがまだありません。「設定」タブの「Data.p4k から抽出」をクリックしてください（詳細モード）。"
     },
     "crafting_none": {
       "ht": "",
-      "at": "一致するものがありません。DataForge を抽出し、Commodities または Journal にチェックを入れて拡張を生成すると、この一覧が埋まります。"
+      "at": "クラフトデータがまだありません。DataForge を抽出し、Commodities または Journal にチェックを入れて拡張を生成してください。"
     },
     "system_other": {
       "ht": "",
@@ -3565,6 +3833,934 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "ここの鉱物：{minerals}"
+    },
+    "section_order": {
+      "ht": "",
+      "at": "注文"
+    },
+    "order_search_placeholder": {
+      "ht": "",
+      "at": "注文にアイテムを追加..."
+    },
+    "order_summary": {
+      "ht": "",
+      "at": "注文の概要：{items} アイテム、{crafts} 回のクラフト"
+    },
+    "order_empty": {
+      "ht": "",
+      "at": "注文はまだ空です。下で検索してアイテムを追加してください。"
+    },
+    "order_no_data": {
+      "ht": "",
+      "at": "注文データがまだありません。DataForge を抽出し、Commodities または Journal にチェックを入れて拡張を生成してください。"
+    },
+    "order_material_total": {
+      "ht": "",
+      "at": "{material}：{amount}"
+    },
+    "order_band": {
+      "ht": "",
+      "at": "品質 {quality}+：{amount}"
+    },
+    "order_used_by": {
+      "ht": "",
+      "at": "使用先：{items}"
+    },
+    "order_show_scu": {
+      "ht": "",
+      "at": "SCU で表示"
+    },
+    "order_show_cscu": {
+      "ht": "",
+      "at": "cSCU で表示"
+    },
+    "order_volume_tooltip": {
+      "ht": "",
+      "at": "鉱石の量を SCU または cSCU（ゲーム内と同じく SCU の 100 分の 1）で表示します"
+    },
+    "order_copy": {
+      "ht": "",
+      "at": "コピー"
+    },
+    "order_copied": {
+      "ht": "",
+      "at": "コピーしました"
+    },
+    "order_copy_tooltip": {
+      "ht": "",
+      "at": "注文と素材をテキストとしてコピーします（Discord 用）"
+    },
+    "order_watch": {
+      "ht": "",
+      "at": "鉱物を監視"
+    },
+    "order_watch_tooltip": {
+      "ht": "",
+      "at": "注文の鉱物をスキャン監視リストに追加し、スキャナーが読み取ったときに知らせます"
+    },
+    "order_new": {
+      "ht": "",
+      "at": "新規注文"
+    },
+    "order_new_confirm": {
+      "ht": "",
+      "at": "本当に？"
+    },
+    "order_new_note": {
+      "ht": "",
+      "at": "もう一度「新規注文」をクリックするとこの注文を空にします。保存した注文は残ります。"
+    },
+    "order_new_tooltip": {
+      "ht": "",
+      "at": "新しい注文を始めます：この注文のアイテムをすべて削除します。保存した注文は残ります。"
+    },
+    "order_less": {
+      "ht": "",
+      "at": "1 つ減らす"
+    },
+    "order_more": {
+      "ht": "",
+      "at": "1 つ増やす"
+    },
+    "order_remove": {
+      "ht": "",
+      "at": "注文から削除"
+    },
+    "order_not_owned": {
+      "ht": "",
+      "at": "未所持の設計図"
+    },
+    "order_owned_only": {
+      "ht": "",
+      "at": "所有済みのみ"
+    },
+    "order_owned_only_tooltip": {
+      "ht": "",
+      "at": "所有しているブループリントだけを検索します。"
+    },
+    "order_unknown_material": {
+      "ht": "",
+      "at": "不明な素材"
+    },
+    "order_save_placeholder": {
+      "ht": "",
+      "at": "注文名"
+    },
+    "order_save": {
+      "ht": "",
+      "at": "保存"
+    },
+    "order_save_tooltip": {
+      "ht": "",
+      "at": "入力した名前でこの注文を保存します。"
+    },
+    "order_save_replace": {
+      "ht": "",
+      "at": "上書きしますか？"
+    },
+    "order_saved": {
+      "ht": "",
+      "at": "保存しました"
+    },
+    "order_save_name_needed": {
+      "ht": "",
+      "at": "先に注文の名前を入力してください。"
+    },
+    "order_save_failed": {
+      "ht": "",
+      "at": "注文を保存できませんでした:\n{file}"
+    },
+    "order_saved_orders": {
+      "ht": "",
+      "at": "保存した注文"
+    },
+    "order_load": {
+      "ht": "",
+      "at": "読み込む"
+    },
+    "order_load_tooltip": {
+      "ht": "",
+      "at": "この注文を、リストで選んだ保存済みの注文に置き換えます。"
+    },
+    "order_delete": {
+      "ht": "",
+      "at": "削除"
+    },
+    "order_delete_confirm": {
+      "ht": "",
+      "at": "確認"
+    },
+    "order_delete_note": {
+      "ht": "",
+      "at": "もう一度「削除」をクリックすると保存した注文「{name}」を削除します。"
+    },
+    "order_delete_tooltip": {
+      "ht": "",
+      "at": "リストで選んだ保存済みの注文を削除します。作成中の注文はそのままです。"
+    },
+    "order_delete_failed": {
+      "ht": "",
+      "at": "保存した注文「{name}」を削除できませんでした。"
+    },
+    "order_load_empty": {
+      "ht": "",
+      "at": "「{name}」には、このゲームデータにあるアイテムがありません。"
+    },
+    "order_pick": {
+      "ht": "",
+      "at": "この {of} 個のうち {need} 個を使用："
+    },
+    "order_pick_tooltip": {
+      "ht": "",
+      "at": "このスロットを使います。設計図が必要とする数より多くチェックすると、別のチェックが外れます。"
+    },
+    "order_slot": {
+      "ht": "",
+      "at": "{slot}：{material}、{amount}"
+    },
+    "order_quality": {
+      "ht": "",
+      "at": "Q {quality}"
+    },
+    "order_quality_tooltip": {
+      "ht": "",
+      "at": "このスロットに使う素材の品質（0〜1000）"
+    },
+    "order_quality_tier": {
+      "ht": "",
+      "at": "Q {quality}（{tier}）"
+    },
+    "order_quality_tiers_tooltip": {
+      "ht": "",
+      "at": "{material} の品質はこれだけです（{source} のデータ）：{tiers}。スライダーはこれらと 0、500、1000 で止まります。"
+    },
+    "order_quality_steps": {
+      "ht": "",
+      "at": "鉱石の品質に合わせる"
+    },
+    "order_quality_steps_tooltip": {
+      "ht": "",
+      "at": "オン：品質スライダーは各鉱石の品質で止まります。オフ：混ぜて中間の品質になった鉱石のために、0〜1000 の任意の品質を選べます。"
+    },
+    "order_quality_range_tooltip": {
+      "ht": "",
+      "at": "{material} の品質（{source} のデータ）：{tiers}。混ぜると中間の値になることがあるため、スライダーは任意の品質を選べます。"
+    },
+    "order_min_quality": {
+      "ht": "",
+      "at": "品質 {quality} 以上が必要"
+    },
+    "order_item_bonus": {
+      "ht": "",
+      "at": "全スロット：{bonuses}"
+    },
+    "order_no_bonus": {
+      "ht": "",
+      "at": "素材の品質はこのアイテムの性能を変えません。"
+    },
+    "order_pips": {
+      "ht": "",
+      "at": "{value} ピップ"
+    },
+    "order_pieces": {
+      "ht": "",
+      "at": "{count} 個"
+    },
+    "order_scu": {
+      "ht": "",
+      "at": "{amount} SCU"
+    },
+    "order_cscu": {
+      "ht": "",
+      "at": "{amount} cSCU"
+    },
+    "order_text_title": {
+      "ht": "",
+      "at": "クラフト注文：{count} 回"
+    },
+    "order_text_materials": {
+      "ht": "",
+      "at": "素材："
+    },
+    "order_text_band": {
+      "ht": "",
+      "at": "品質 {quality}+ で {amount}"
+    },
+    "finder_search_placeholder": {
+      "ht": "",
+      "at": "アイテム名または船名を入力して入手場所を確認..."
+    },
+    "finder_loading": {
+      "ht": "",
+      "at": "UEXからショップデータを読み込み中..."
+    },
+    "finder_failed": {
+      "ht": "",
+      "at": "ショップデータのためにUEXに接続できませんでした。インターネット接続を確認してください。オーバーレイは数分後に再試行します。"
+    },
+    "finder_source": {
+      "ht": "",
+      "at": "ショップデータ: {site}（プレイヤー報告）。更新: {updated}"
+    },
+    "finder_offline": {
+      "ht": "",
+      "at": "UEXに接続できないため、最後に保存したデータを表示しています。"
+    },
+    "finder_none": {
+      "ht": "",
+      "at": "その名前のものを販売またはレンタルしている既知のショップはありません。"
+    },
+    "finder_item": {
+      "ht": "",
+      "at": "{item}（{count}）"
+    },
+    "finder_location": {
+      "ht": "",
+      "at": "{shop}、{place}: {price} aUEC"
+    },
+    "finder_price_range": {
+      "ht": "",
+      "at": "{low}～{high} aUEC"
+    },
+    "finder_price": {
+      "ht": "",
+      "at": "{price} aUEC"
+    },
+    "finder_more": {
+      "ht": "",
+      "at": "{total}件中{shown}件を表示中。さらに入力して絞り込んでください。"
+    },
+    "finder_ship": {
+      "ht": "",
+      "at": "船"
+    },
+    "finder_buy_group": {
+      "ht": "",
+      "at": "購入（{count}）"
+    },
+    "finder_rent_group": {
+      "ht": "",
+      "at": "レンタル、1日（{count}）"
+    },
+    "finder_buy_line": {
+      "ht": "",
+      "at": "購入: {price}"
+    },
+    "finder_rent_line": {
+      "ht": "",
+      "at": "レンタル、1日: {price}"
+    },
+    "section_finder": {
+      "ht": "",
+      "at": "アイテム検索"
+    },
+    "section_commodity": {
+      "ht": "",
+      "at": "商品"
+    },
+    "commodity_search_placeholder": {
+      "ht": "",
+      "at": "商品を絞り込む..."
+    },
+    "commodity_no_telemetry": {
+      "ht": "",
+      "at": "ゲームのテレメトリーが利用できません。現在地、船、所持金を下で設定してください。"
+    },
+    "commodity_here": {
+      "ht": "",
+      "at": "現在地"
+    },
+    "commodity_here_placeholder": {
+      "ht": "",
+      "at": "ステーション、都市、前哨基地を入力..."
+    },
+    "commodity_ship": {
+      "ht": "",
+      "at": "船"
+    },
+    "commodity_ship_placeholder": {
+      "ht": "",
+      "at": "船を入力..."
+    },
+    "commodity_wallet": {
+      "ht": "",
+      "at": "所持金"
+    },
+    "commodity_wallet_placeholder": {
+      "ht": "",
+      "at": "所持 aUEC"
+    },
+    "commodity_telemetry": {
+      "ht": "",
+      "at": "テレメトリー"
+    },
+    "commodity_telemetry_tip": {
+      "ht": "",
+      "at": "ゲームのテレメトリーから入力されました。"
+    },
+    "commodity_hold_affordable": {
+      "ht": "",
+      "at": "購入可能な積載"
+    },
+    "commodity_hold_affordable_tip": {
+      "ht": "",
+      "at": "所持金で買える量(船の積載量まで)でルートを計算します。"
+    },
+    "commodity_hold_full": {
+      "ht": "",
+      "at": "満載"
+    },
+    "commodity_hold_full_tip": {
+      "ht": "",
+      "at": "船の積載量いっぱいでルートを計算します。"
+    },
+    "commodity_system_all": {
+      "ht": "",
+      "at": "すべての星系"
+    },
+    "commodity_place_any": {
+      "ht": "",
+      "at": "どこでも"
+    },
+    "commodity_place_station": {
+      "ht": "",
+      "at": "ステーション"
+    },
+    "commodity_place_ground": {
+      "ht": "",
+      "at": "地上"
+    },
+    "commodity_stock_any": {
+      "ht": "",
+      "at": "在庫は問わない"
+    },
+    "commodity_stock_hold": {
+      "ht": "",
+      "at": "積載量を満たせる"
+    },
+    "commodity_sort": {
+      "ht": "",
+      "at": "並べ替え:"
+    },
+    "commodity_sort_price": {
+      "ht": "",
+      "at": "最良価格"
+    },
+    "commodity_sort_nearest": {
+      "ht": "",
+      "at": "最寄り"
+    },
+    "commodity_sort_nearest_tip": {
+      "ht": "",
+      "at": "まず現在地を設定してください。"
+    },
+    "commodity_col_place": {
+      "ht": "",
+      "at": "場所"
+    },
+    "commodity_col_price": {
+      "ht": "",
+      "at": "aUEC"
+    },
+    "commodity_col_distance": {
+      "ht": "",
+      "at": "Gm"
+    },
+    "commodity_routes": {
+      "ht": "",
+      "at": "最良ルート ({scu} SCU)"
+    },
+    "commodity_routes_per_scu": {
+      "ht": "",
+      "at": "最良ルート (SCUあたり)"
+    },
+    "commodity_buy": {
+      "ht": "",
+      "at": "購入先 (最安)"
+    },
+    "commodity_buy_nearest": {
+      "ht": "",
+      "at": "購入先 (最寄り)"
+    },
+    "commodity_sell": {
+      "ht": "",
+      "at": "売却先 (最高値)"
+    },
+    "commodity_sell_nearest": {
+      "ht": "",
+      "at": "売却先 (最寄り)"
+    },
+    "commodity_none": {
+      "ht": "",
+      "at": "見つかりません"
+    },
+    "commodity_route": {
+      "ht": "",
+      "at": "{origin} → {destination}"
+    },
+    "commodity_other_system": {
+      "ht": "",
+      "at": "別の星系: {system}"
+    },
+    "commodity_route_tip": {
+      "ht": "",
+      "at": "{origin} で {buy} aUEC で購入\n{destination} で {sell} aUEC で売却\n利幅: SCUあたり {margin} aUEC\n在庫: {stock} SCU、需要: {demand} SCU\n価格報告 {buy_age} / {sell_age}"
+    },
+    "commodity_route_from_you": {
+      "ht": "",
+      "at": "現在地から出発地まで {gm} Gm"
+    },
+    "commodity_buy_tip": {
+      "ht": "",
+      "at": "{where}\n購入価格: SCUあたり {price} aUEC\n在庫: {scu} SCU\n報告 {age}"
+    },
+    "commodity_sell_tip": {
+      "ht": "",
+      "at": "{where}\n売却価格: SCUあたり {price} aUEC\n需要: {scu} SCU\n報告 {age}"
+    },
+    "commodity_age_minutes": {
+      "ht": "",
+      "at": "{n} 分前"
+    },
+    "commodity_age_hours": {
+      "ht": "",
+      "at": "{n} 時間前"
+    },
+    "commodity_age_days": {
+      "ht": "",
+      "at": "{n} 日前"
+    },
+    "commodity_age_unknown": {
+      "ht": "",
+      "at": "時刻不明"
+    },
+    "commodity_loading": {
+      "ht": "",
+      "at": "UEX から価格を読み込み中..."
+    },
+    "commodity_failed": {
+      "ht": "",
+      "at": "価格を取得するため UEX に接続できませんでした。インターネット接続を確認して、更新を押してください。"
+    },
+    "commodity_source": {
+      "ht": "",
+      "at": "価格は {site} より、プレイヤーの報告です。更新 {updated}。"
+    },
+    "commodity_offline": {
+      "ht": "",
+      "at": "UEX に接続できないため、最後に保存したコピーを表示しています。"
+    },
+    "commodity_refresh": {
+      "ht": "",
+      "at": "更新"
+    },
+    "commodity_refresh_tip": {
+      "ht": "",
+      "at": "今すぐ UEX から価格を再取得します。"
+    },
+    "commodity_no_wallet": {
+      "ht": "",
+      "at": "購入可能な積載には所持金を入力してください。それまでルートは満載で計算します。"
+    },
+    "commodity_no_here": {
+      "ht": "",
+      "at": "現在地を設定すると距離が表示されます。"
+    },
+    "commodity_start": {
+      "ht": "",
+      "at": "すべての商品のルートを表示中。上に商品の正式名を入力すると、売買できる場所も表示されます。"
+    },
+    "commodity_unknown": {
+      "ht": "",
+      "at": "一致する価格付きの商品はありません。"
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "レイアウト"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "離すと切り離し"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "ドロワーに戻す"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name}（{screen}、{arrangement}）"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name}（すべてのタブがドロワー内）"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "タイル"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "1列"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "手動配置"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "切り離したタブを並べる"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "レイアウト名"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "レイアウトを保存"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "置き換え？"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "保存したレイアウトはまだありません。タブをドロワーの外へドラッグしてから、ここで保存します。"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "レイアウトをクリックすると使えます。レイアウトはこのPCにのみ保存されます。"
+    },
+    "commodity_all_routes": {
+      "ht": "",
+      "at": "最良ルート、全商品 ({scu} SCU)"
+    },
+    "commodity_all_routes_per_scu": {
+      "ht": "",
+      "at": "最良ルート、全商品 (SCUあたり)"
+    },
+    "commodity_route_named": {
+      "ht": "",
+      "at": "{commodity}: {route}"
+    },
+    "section_ship": {
+      "ht": "",
+      "at": "艦船"
+    },
+    "section_player": {
+      "ht": "",
+      "at": "プレイヤー"
+    },
+    "section_info": {
+      "ht": "",
+      "at": "情報"
+    },
+    "telemetry_off": {
+      "ht": "",
+      "at": "ゲームテレメトリーはオフです。オーバーレイタブで「ゲームテレメトリーを読み取る」をオンにして、Star Citizen を再起動してください。"
+    },
+    "telemetry_no_reader": {
+      "ht": "",
+      "at": "テレメトリーリーダーを読み込めませんでした。Smart Citizen を再インストールしてください。"
+    },
+    "telemetry_waiting_game": {
+      "ht": "",
+      "at": "ゲームを待っています。Star Citizen を起動してゲームに入ってください。何も表示されない場合は、テレメトリーをオンにした状態で一度 Star Citizen を再起動してください。"
+    },
+    "telemetry_no_ship": {
+      "ht": "",
+      "at": "艦船に乗っていません。艦船の座席に座るとここに表示されます。"
+    },
+    "telemetry_waiting_player": {
+      "ht": "",
+      "at": "ゲームからキャラクターのデータを待っています。"
+    },
+    "telemetry_speed": {
+      "ht": "",
+      "at": "m/s"
+    },
+    "telemetry_speed_g": {
+      "ht": "",
+      "at": "m/s   {g} G"
+    },
+    "telemetry_lights": {
+      "ht": "",
+      "at": "警告灯"
+    },
+    "telemetry_ship_state": {
+      "ht": "",
+      "at": "状態"
+    },
+    "telemetry_power": {
+      "ht": "",
+      "at": "電源"
+    },
+    "telemetry_power_powerplants": {
+      "ht": "",
+      "at": "パワープラント"
+    },
+    "telemetry_power_engines": {
+      "ht": "",
+      "at": "エンジン"
+    },
+    "telemetry_power_weapons": {
+      "ht": "",
+      "at": "武器"
+    },
+    "telemetry_power_coolers": {
+      "ht": "",
+      "at": "クーラー"
+    },
+    "telemetry_power_life_support": {
+      "ht": "",
+      "at": "生命維持"
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "",
+      "at": "重力"
+    },
+    "telemetry_power_sensors": {
+      "ht": "",
+      "at": "センサー"
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "",
+      "at": "シールドジェネレーター"
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "",
+      "at": "シールドエミッター"
+    },
+    "telemetry_on": {
+      "ht": "",
+      "at": "オン"
+    },
+    "telemetry_off_state": {
+      "ht": "",
+      "at": "オフ"
+    },
+    "telemetry_landed": {
+      "ht": "",
+      "at": "着陸中"
+    },
+    "telemetry_flying": {
+      "ht": "",
+      "at": "飛行中"
+    },
+    "telemetry_gear_up": {
+      "ht": "",
+      "at": "ギア格納"
+    },
+    "telemetry_gear_down": {
+      "ht": "",
+      "at": "ギア展開"
+    },
+    "telemetry_lights_on": {
+      "ht": "",
+      "at": "ライト点灯"
+    },
+    "telemetry_lights_off": {
+      "ht": "",
+      "at": "ライト消灯"
+    },
+    "telemetry_doors_locked": {
+      "ht": "",
+      "at": "ドア施錠"
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "",
+      "at": "ドア解錠"
+    },
+    "telemetry_decoys": {
+      "ht": "",
+      "at": "デコイ {count}"
+    },
+    "telemetry_noise": {
+      "ht": "",
+      "at": "ノイズ {count}"
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "",
+      "at": "量子: 照準中"
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "",
+      "at": "量子航行中"
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "",
+      "at": "量子: クールダウン中"
+    },
+    "telemetry_wallet": {
+      "ht": "",
+      "at": "所持金"
+    },
+    "telemetry_where": {
+      "ht": "",
+      "at": "現在地"
+    },
+    "telemetry_zone": {
+      "ht": "",
+      "at": "ゾーン"
+    },
+    "telemetry_seat": {
+      "ht": "",
+      "at": "座席"
+    },
+    "telemetry_vitals": {
+      "ht": "",
+      "at": "バイタル"
+    },
+    "telemetry_body": {
+      "ht": "",
+      "at": "身体"
+    },
+    "telemetry_heart_rate": {
+      "ht": "",
+      "at": "心拍数"
+    },
+    "telemetry_body_temperature": {
+      "ht": "",
+      "at": "体温"
+    },
+    "telemetry_gravity": {
+      "ht": "",
+      "at": "重力"
+    },
+    "telemetry_crime_stat": {
+      "ht": "",
+      "at": "CrimeStat"
+    },
+    "telemetry_outside": {
+      "ht": "",
+      "at": "外部"
+    },
+    "telemetry_air": {
+      "ht": "",
+      "at": "空気"
+    },
+    "telemetry_temperature": {
+      "ht": "",
+      "at": "気温"
+    },
+    "telemetry_radiation": {
+      "ht": "",
+      "at": "放射線"
+    },
+    "telemetry_breathable": {
+      "ht": "",
+      "at": "呼吸可能"
+    },
+    "telemetry_not_breathable": {
+      "ht": "",
+      "at": "呼吸不可"
+    },
+    "telemetry_game": {
+      "ht": "",
+      "at": "ゲーム"
+    },
+    "telemetry_state": {
+      "ht": "",
+      "at": "状態"
+    },
+    "telemetry_fps": {
+      "ht": "",
+      "at": "FPS"
+    },
+    "telemetry_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "telemetry_server_fps": {
+      "ht": "",
+      "at": "サーバー FPS"
+    },
+    "telemetry_shard": {
+      "ht": "",
+      "at": "シャード"
+    },
+    "telemetry_state_front_end": {
+      "ht": "",
+      "at": "メインメニュー"
+    },
+    "telemetry_state_loading": {
+      "ht": "",
+      "at": "読み込み中"
+    },
+    "telemetry_state_in_game": {
+      "ht": "",
+      "at": "プレイ中"
+    },
+    "telemetry_channel": {
+      "ht": "",
+      "at": "チャンネル"
+    },
+    "telemetry_language": {
+      "ht": "",
+      "at": "言語"
+    },
+    "telemetry_applied": {
+      "ht": "",
+      "at": "文字列の適用"
+    },
+    "telemetry_reader": {
+      "ht": "",
+      "at": "テレメトリー"
+    },
+    "telemetry_applied_yes": {
+      "ht": "",
+      "at": "はい"
+    },
+    "telemetry_applied_no": {
+      "ht": "",
+      "at": "いいえ"
+    },
+    "telemetry_status_off": {
+      "ht": "",
+      "at": "オフ"
+    },
+    "telemetry_status_waiting": {
+      "ht": "",
+      "at": "ゲーム待ち"
+    },
+    "telemetry_status_live": {
+      "ht": "",
+      "at": "読み取り中"
+    },
+    "telemetry_status_no_reader": {
+      "ht": "",
+      "at": "リーダーなし"
+    },
+    "telemetry_data_age": {
+      "ht": "",
+      "at": "データの経過時間"
+    },
+    "telemetry_uex_prices": {
+      "ht": "",
+      "at": "UEX 価格"
+    },
+    "telemetry_uex_shops": {
+      "ht": "",
+      "at": "UEX ショップ"
+    },
+    "telemetry_enhancements": {
+      "ht": "",
+      "at": "拡張"
+    },
+    "telemetry_age_now": {
+      "ht": "",
+      "at": "たった今"
+    },
+    "telemetry_age_minutes": {
+      "ht": "",
+      "at": "{count} 分前"
+    },
+    "telemetry_age_hours": {
+      "ht": "",
+      "at": "{count} 時間前"
+    },
+    "telemetry_age_days": {
+      "ht": "",
+      "at": "{count} 日前"
     }
   },
   "overlay": {
@@ -3595,6 +4791,10 @@
     "blueprint_watch_group": {
       "ht": "",
       "at": "Game.log からのブループリント"
+    },
+    "telemetry_group": {
+      "ht": "",
+      "at": "ゲームテレメトリー"
     },
     "scan_decoder": {
       "ht": "",
@@ -3784,9 +4984,29 @@
       "ht": "",
       "at": "鉱物名を入力するとそれを使うアイテムを、アイテム名を入力すると必要な鉱物を表示します。DataForge の抽出が必要です。"
     },
+    "drawer_finder": {
+      "ht": "",
+      "at": "アイテム検索"
+    },
+    "drawer_finder_hint": {
+      "ht": "",
+      "at": "アイテム名を入力すると、販売しているショップ、その場所、価格が表示されます。ショップデータはインターネット経由でUEXから取得され、プレイヤーによって報告されたものです。"
+    },
     "drawer_position": {
       "ht": "",
       "at": "ドロワーの位置："
+    },
+    "panel_opacity": {
+      "ht": "",
+      "at": "パネルの不透明度："
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "ゲーム上に表示されるドロワー、切り離したタブ、テレメトリーパネルの不透明度です。どの設定でも文字ははっきり表示されます。"
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "{percent}%"
     },
     "position_top_left": {
       "ht": "",
@@ -3839,6 +5059,138 @@
     "hotkey_unsupported": {
       "ht": "",
       "at": "これはホットキーにできません。Ctrl、Alt、Win のいずれかを押しながら、英字、数字、記号、Space、Tab、または移動キー（矢印、Home、End、Page Up/Down、Insert、Delete）を押してください。Shift を加えてもかまいません。F キーや Pause は単独でも使えます。"
+    },
+    "drawer_order": {
+      "ht": "",
+      "at": "注文"
+    },
+    "drawer_order_hint": {
+      "ht": "",
+      "at": "クラフト注文を組み立て、必要な素材をすべて品質別に確認します。DataForge の抽出が必要です。"
+    },
+    "drawer_commodity": {
+      "ht": "",
+      "at": "商品"
+    },
+    "drawer_commodity_hint": {
+      "ht": "",
+      "at": "商品名を入力すると、売買できる場所と最良の交易ルートが表示されます。価格はインターネット経由で UEX から取得され、プレイヤーが報告したものです。"
+    },
+    "item_tags": {
+      "ht": "",
+      "at": "Tag Builder のタグを表示"
+    },
+    "item_tags_hint": {
+      "ht": "",
+      "at": "ブループリント、クラフト、注文でアイテム名をゲームと同じように Tag Builder のタグ付きで表示します。検索でもタグの文字が見つかります。"
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "切り離したタブのレイアウト"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "ドロワーのタブを押したままドロワーの外へドラッグすると、専用のウィンドウになります。ウィンドウのタイトルをドロワーへドラッグするか、Xを押すと元に戻ります。ゲームの画面ではウィンドウがゲームの上に浮かび、別の画面では通常のウィンドウになります。ウィンドウの位置をレイアウトとして保存し、ここかドロワーの「レイアウト」タブで切り替えます。レイアウトはこのPCに保存されます。"
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "保存したレイアウトはまだありません。"
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "使用"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "現在の配置を保存…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "名前を変更"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "削除"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "レイアウト名"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "名前："
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "レイアウトを置き換え"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "「{name}」というレイアウトはすでに保存されています。置き換えますか？"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "レイアウトを削除"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "レイアウト「{name}」を削除しますか？"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "配置する画面"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "方法"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "今すぐ配置"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "すべてのタブを戻す"
+    },
+    "read_telemetry": {
+      "ht": "",
+      "at": "ゲームテレメトリーを読み取る"
+    },
+    "read_telemetry_hint": {
+      "ht": "",
+      "at": "初期設定はオフです。ゲームの user.cfg に3行を追加し、オフにすると削除します。変更後は Star Citizen を再起動してください。Smart Citizen はデータを読み取るだけで、ゲームには何も送信しません。"
+    },
+    "telemetry_status": {
+      "ht": "",
+      "at": "テレメトリー: {status}"
+    },
+    "telemetry_cfg_failed": {
+      "ht": "",
+      "at": "次の user.cfg ファイルを変更できませんでした:\n{files}"
+    },
+    "drawer_ship": {
+      "ht": "",
+      "at": "艦船"
+    },
+    "drawer_ship_hint": {
+      "ht": "",
+      "at": "テレメトリーから見た艦船: 速度、シールド、船体、燃料、警告灯、電源。「ゲームテレメトリーを読み取る」が必要です。"
+    },
+    "drawer_player": {
+      "ht": "",
+      "at": "プレイヤー"
+    },
+    "drawer_player_hint": {
+      "ht": "",
+      "at": "テレメトリーから見たあなた: 所持金、現在地、バイタル、周囲の環境。「ゲームテレメトリーを読み取る」が必要です。"
+    },
+    "drawer_info": {
+      "ht": "",
+      "at": "情報"
+    },
+    "drawer_info_hint": {
+      "ht": "",
+      "at": "ゲームの動作 (FPS、Ping、サーバー)、Smart Citizen のチャンネル、言語、適用状態、データの経過時間。"
     }
   },
   "shader_cache": {

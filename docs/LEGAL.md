@@ -38,14 +38,17 @@ Everything. Your localization edits, backups, application settings, and DataForg
 - **User edits + backups** — `Documents\Smart Citizen\{channel}\` by default (configurable in the Config tab; portable build uses `<exe-dir>\data\` instead).
 - **DataForge XML cache** — `%LOCALAPPDATA%\Smart Citizen\{channel}\cache\dataforge\`.
 - **Crash dumps + manual log exports** — `Documents\Smart Citizen\logs\` (or portable equivalent), only written when the app crashes or you click *Export* in the Log tab.
+- **Smart Sync** — only if you turn it on. Smart Citizen writes your owned blueprints, string edits and settings to the folder you pick in the Config tab, and reads your other PCs' files from it. If that folder is a cloud folder (OneDrive, Dropbox, Google Drive), that service copies the files; Smart Citizen itself sends nothing.
 
 ### What goes over the network
 
-Smart Citizen makes outbound network requests in only three circumstances:
+Smart Citizen makes outbound network requests in only five circumstances:
 
 - **Update check** — A small unauthenticated request to `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` approximately once every 6 hours to compare the installed version against the latest GitHub release. Returns release metadata only (tag name, release URL); no Smart Citizen state is sent.
 - **Language downloads** — When you switch to a non-English language, Smart Citizen downloads that language's community-translated `global.ini` from the configured URL (by default the [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub repository). The download is cached locally; nothing from your machine is sent.
 - **User-configured remote sources** — If you have configured a data source pointing at an `http(s)://` URL in the Config tab, Smart Citizen fetches that URL when refreshing source files. Out of the box this only applies to the `global` source's GitHub-raw URL form; the standard configuration since v1.0 reads `base.ini` from your local Data.p4k extraction instead.
+- **SCO Item Finder shop list** — While the overlay runs with its Item Finder section switched on, Smart Citizen downloads the list of shops and item prices from the [UEX](https://uexcorp.space) API (`api.uexcorp.uk`), at most once every 12 hours. It is two plain requests that carry only the app's name and version; nothing from your machine is sent. The list is cached locally. Switch the Item Finder off on the Overlay tab to stop it.
+- **SCO Commodity tab prices** — While the overlay runs with its Commodity section switched on, Smart Citizen downloads commodity prices, trade terminals and ship cargo sizes from the [UEX](https://uexcorp.space) API (`api.uexcorp.uk`), at most once an hour or when you press Refresh. Once you set where you are or sort by nearest, it also asks UEX for the distance between pairs of trade terminals, one small request per pair, and keeps those for 30 days. The requests carry only the app's name and version and the terminal numbers; your wallet, ship and location stay on your machine. Everything is cached locally. Switch the Commodity section off on the Overlay tab to stop it.
 
 ### The Smart Citizen Overlay
 
@@ -57,6 +60,8 @@ The overlay is off until you start it. While it runs, everything it reads stays 
 - **Drawer hotkey** — only if you set one. While Star Citizen is in front, it asks Windows whether the hotkey's key is down, and the Ctrl, Alt, Shift and Win keys only when it is. It asks about no other key and never receives what you type.
 
 It never reads the game's memory, never hooks or injects into the game, and never sends input to it.
+
+**Read game telemetry** on the Overlay tab is off until you turn it on. While it is on, Smart Citizen adds three lines to Star Citizen's `user.cfg` in each installed channel (turning it off takes them out), and while the overlay runs it reads the telemetry feed the game itself offers on this PC (127.0.0.1, port 2942) to fill the drawer's Ship, Player and Info tabs. It only reads that feed: it never sends the game a command or any input, and nothing it reads leaves your computer.
 
 ### What Smart Citizen does **not** do
 

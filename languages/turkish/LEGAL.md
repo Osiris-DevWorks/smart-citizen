@@ -40,14 +40,17 @@ Her şey. Yerelleştirme düzenlemeleriniz, yedekleriniz, uygulama ayarlarınız
 - **Kullanıcı düzenlemeleri + yedekler** — Varsayılan olarak `Documents\Smart Citizen\{channel}\` (Yapılandırma sekmesinden yapılandırılabilir; taşınabilir sürüm bunun yerine `<exe-dir>\data\` kullanır).
 - **DataForge XML önbelleği** — `%LOCALAPPDATA%\Smart Citizen\{channel}\cache\dataforge\`.
 - **Çökme dökümleri + elle yapılan günlük dışa aktarımları** — `Documents\Smart Citizen\logs\` (veya taşınabilir sürümdeki karşılığı); yalnızca uygulama çöktüğünde veya Günlük sekmesinde *Dosyaya aktar…* düğmesine tıkladığınızda yazılır.
+- **Smart Sync** — yalnızca açarsanız. Smart Citizen sahip olduğunuz planları, metin düzenlemelerinizi ve ayarlarınızı Config sekmesinde seçtiğiniz klasöre yazar ve diğer bilgisayarlarınızın dosyalarını oradan okur. Bu klasör bir bulut klasörüyse (OneDrive, Dropbox, Google Drive) dosyaları o hizmet kopyalar; Smart Citizen'ın kendisi hiçbir şey göndermez.
 
 ### Ağ üzerinden gidenler
 
-Smart Citizen yalnızca üç durumda giden ağ isteği yapar:
+Smart Citizen yalnızca beş durumda giden ağ isteği yapar:
 
 - **Güncelleme denetimi** — Kurulu sürümü en son GitHub sürümüyle karşılaştırmak için yaklaşık 6 saatte bir `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` adresine yapılan küçük, kimlik doğrulamasız bir istek. Yalnızca sürüm meta verilerini (etiket adı, sürüm URL'si) döndürür; hiçbir Smart Citizen durumu gönderilmez.
 - **Dil indirmeleri** — İngilizce dışında bir dile geçtiğinizde Smart Citizen, o dilin topluluk tarafından çevrilmiş `global.ini` dosyasını yapılandırılmış URL'den (varsayılan olarak [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub deposundan) indirir. İndirme yerel olarak önbelleğe alınır; bilgisayarınızdan hiçbir şey gönderilmez.
 - **Kullanıcı tarafından yapılandırılan uzak kaynaklar** — Yapılandırma sekmesinde bir `http(s)://` URL'sine işaret eden bir veri kaynağı yapılandırdıysanız Smart Citizen, kaynak dosyalarını yenilerken bu URL'yi alır. Kurulum sonrası varsayılan durumda bu yalnızca `global` kaynağının GitHub-raw URL biçimi için geçerlidir; v1.0'dan bu yana standart yapılandırma `base.ini` dosyasını bunun yerine yerel Data.p4k çıkarımınızdan okur.
+- **SCO Eşya Bulucu mağaza listesi** — Overlay, Eşya Bulucu bölümü açıkken çalıştığı sürece Smart Citizen mağaza ve eşya fiyatı listesini [UEX](https://uexcorp.space) API'sinden (`api.uexcorp.uk`) en fazla 12 saatte bir indirir. Bunlar yalnızca uygulamanın adını ve sürümünü taşıyan iki basit istektir; bilgisayarınızdan hiçbir şey gönderilmez. Liste yerel olarak önbelleğe alınır. Durdurmak için Overlay sekmesinde Eşya Bulucu'yu kapatın.
+- **SCO Emtia sekmesi fiyatları** — Overlay Emtia bölümü açıkken çalıştığı sürece Smart Citizen, emtia fiyatlarını, ticaret terminallerini ve gemi ambar boyutlarını [UEX](https://uexcorp.space) API'sinden (`api.uexcorp.uk`) en fazla saatte bir veya Yenile'ye bastığınızda indirir. Nerede olduğunuzu belirttiğinizde veya yakınlığa göre sıraladığınızda, UEX'ten terminal çiftleri arasındaki mesafeyi de ister, her çift için küçük bir istek, ve bunları 30 gün saklar. İstekler yalnızca uygulamanın adını, sürümünü ve terminal numaralarını taşır; bakiyeniz, geminiz ve konumunuz bilgisayarınızda kalır. Her şey yerel olarak önbelleğe alınır. Durdurmak için Overlay sekmesinde Emtia bölümünü kapatın.
 
 ### Smart Citizen Katmanı
 
@@ -59,6 +62,8 @@ Katman siz başlatana kadar kapalıdır. Çalışırken okuduğu her şey bilgis
 - **Çekmece kısayolu** — yalnızca bir kısayol ayarlarsanız. Star Citizen öndeyken Windows'a kısayolun tuşunun basılı olup olmadığını sorar; Ctrl, Alt, Shift ve Win tuşlarını yalnızca o tuş basılıyken sorar. Başka hiçbir tuşu sormaz ve yazdıklarınızı asla almaz.
 
 Oyunun belleğini asla okumaz, oyuna asla kanca atmaz veya enjekte olmaz ve oyuna asla girdi göndermez.
+
+Katman sekmesindeki **Oyun telemetrisini oku** siz açana kadar kapalıdır. Açıkken Smart Citizen, kurulu her kanalda Star Citizen'ın `user.cfg` dosyasına üç satır ekler (kapatmak bunları çıkarır) ve katman çalışırken çekmecedeki Gemi, Oyuncu ve Bilgi sekmelerini doldurmak için oyunun bu PC'de kendisinin sunduğu telemetri akışını (127.0.0.1, port 2942) okur. Bu akışı yalnızca okur: oyuna asla komut ya da girdi göndermez ve okuduğu hiçbir şey bilgisayarınızdan çıkmaz.
 
 ### Smart Citizen'ın **yapmadığı** şeyler
 
