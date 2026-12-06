@@ -105,6 +105,7 @@ TEST_SECTIONS: list[dict] = [
             "Click the badge or the text: the subreddit opens in your browser.",
             "Make the window narrow (about 900 px wide): the two lines of text go, the badge stays, and no scroll bar appears under the window. Widen it again: the text comes back.",
             "Switch the language to German: the line under the name and the tooltip read in German.",
+            "Bottom right of the footer: only the PayPal button is there. The Venmo button is gone.",
         ],
     },
     {

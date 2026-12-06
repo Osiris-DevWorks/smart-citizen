@@ -1971,35 +1971,6 @@ class MainWindow(QMainWindow):
         self.paypal_button.mousePressEvent = self.open_paypal_donation
         footer_layout.addWidget(self.paypal_button)
 
-        # Spacer between PayPal and Venmo
-        footer_layout.addSpacing(10)
-
-        # Venmo button (right side)
-        self.venmo_button = QLabel()
-        venmo_pixmap = self._footer_pixmap("venmo.png")
-        if venmo_pixmap is not None:
-            self.venmo_button.setPixmap(venmo_pixmap)
-        else:
-            # Fallback to styled text button
-            self.venmo_button.setText(tr("toolbar.venmo_fallback_text"))
-            self.venmo_button.setStyleSheet("""
-                QLabel {
-                    background-color: #008CFF;
-                    color: white;
-                    padding: 8px 16px;
-                    border-radius: 4px;
-                    font-size: 12px;
-                    font-weight: bold;
-                }
-                QLabel:hover {
-                    background-color: #0074D9;
-                }
-            """)
-
-        self.venmo_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.venmo_button.mousePressEvent = self.open_venmo_donation
-        footer_layout.addWidget(self.venmo_button)
-
         return footer_layout
 
     # Footer images are scaled to the Osiris logo's height.
@@ -2036,11 +2007,6 @@ class MainWindow(QMainWindow):
         """Open PayPal donation link in browser."""
         paypal_url = "https://www.paypal.com/ncp/payment/YAWXHMGZH8T76"
         QDesktopServices.openUrl(QUrl(paypal_url))
-
-    def open_venmo_donation(self, event):
-        """Open Venmo donation link in browser."""
-        venmo_url = "https://venmo.com/u/Amr-Abouelleil"
-        QDesktopServices.openUrl(QUrl(venmo_url))
 
     # ── App self-update ─────────────────────────────────────────────────────
 
@@ -5913,8 +5879,6 @@ class MainWindow(QMainWindow):
             self.karolinger_label.setText(tr("toolbar.karolinger_fallback_text"))
         if self.paypal_button.pixmap() is None or self.paypal_button.pixmap().isNull():
             self.paypal_button.setText(tr("toolbar.paypal_fallback_text"))
-        if self.venmo_button.pixmap() is None or self.venmo_button.pixmap().isNull():
-            self.venmo_button.setText(tr("toolbar.venmo_fallback_text"))
 
         # Cascade to child tabs
         self.config_tab.retranslate_ui()
