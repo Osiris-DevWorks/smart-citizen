@@ -97,15 +97,17 @@ def _by_key(values):
     return item_name_sets([_entry(k, v) for k, v in values.items()], default_values=values)[2]
 
 
-def _rename(owned, loaded, *others):
+def _rename(owned, loaded, *others, tracker=()):
     """rename_across_languages with *loaded* as the loaded strings (its
-    catalogue and names by key built as a load builds them) and each of
-    *others* as another cached language's base.ini."""
+    catalogue and names by key built as a load builds them), each of
+    *others* as another cached language's base.ini and *tracker* as the
+    names the Blueprint Tracker lists."""
     catalogue, _labels, names_by_key = item_name_sets(
         [_entry(k, v) for k, v in loaded.items()], default_values=loaded,
     )
     return rename_across_languages(
-        set(owned), catalogue, [item_keys_by_name(o) for o in others], names_by_key,
+        set(owned), catalogue | set(tracker), [item_keys_by_name(o) for o in others],
+        names_by_key, tracker,
     )
 
 
@@ -674,8 +676,8 @@ class TestTheLoadRenamesTheOwnedSet:
         assert AppSettings.get_owned_items() == {"S-38 Pistola", "S-38 Cargador (20 cap)"}
         lines = _info_569(caplog)
         assert (
-            "Owned set: renamed 'S-38 Pistol' -> 'S-38 Pistola', its name in the loaded "
-            "language (#569)" in lines
+            "Owned set: renamed 'S-38 Pistol' -> 'S-38 Pistola', its name in the tracker "
+            "or the loaded language (#569, #638)" in lines
         )
         assert any("'S-38 Magazine (20 cap)' -> 'S-38 Cargador (20 cap)'" in m for m in lines)
 
@@ -1015,8 +1017,8 @@ class TestAScanRenamesLogNames:
             )
         assert scanned == {"S-38 Pistola", "S-38 Cargador (20 cap)", "Colossus"}
         assert (
-            "BP scan: renamed 'S-38 Pistol' -> 'S-38 Pistola', its name in the loaded "
-            "language (#569)" in _info_569(caplog)
+            "BP scan: renamed 'S-38 Pistol' -> 'S-38 Pistola', its name in the tracker "
+            "or the loaded language (#569, #638)" in _info_569(caplog)
         )
 
     def test_the_rename_comes_before_the_372_recovery(self, tmp_profile):
@@ -1087,7 +1089,7 @@ class TestImportRenamesNamesSavedInAnotherLanguage:
         assert renamed == {"S-38 Pistol": "S-38 Pistola"}
         assert (
             "Import Owned Blueprints: renamed 'S-38 Pistol' -> 'S-38 Pistola', its name in "
-            "the loaded language (#569)" in _info_569(caplog)
+            "the tracker or the loaded language (#569, #638)" in _info_569(caplog)
         )
 
     @staticmethod
@@ -1168,3 +1170,216 @@ def test_the_window_hands_the_tab_its_renamer():
     assert len(calls) == 1
     (arg,) = calls[0].args
     assert isinstance(arg, ast.Attribute) and arg.attr == "_rename_imported_names"
+
+
+# #638: the Blueprint Tracker is not all in one language. Mission rewards keep
+# their English names on every language (the generator names POTENTIAL
+# BLUEPRINTS bullets from the English file), while the starter blueprints take
+# the loaded language's name. A French player's import of "A03 Sniper Rifle",
+# which the tracker lists, was renamed to "Fusil sniper A03", which it does
+# not, and skipped. The A03, Antium and S-38 names are the LIVE files'
+# (English, the French one the app maps (Dymerz) and the Spanish one
+# (Thord82)). The other items are made up for the case each test needs.
+_A03 = "item_Namegmni_sniper_ballistic_01"
+_ANTIUM = "item_Name_qrt_specialist_heavy_arms_01_01_01"
+_RETIRED = "item_NameRetired_rifle_01"
+_MISSION = "Bounty_desc_01"
+_MISSION_BODY = (
+    "Body.\\n\\n<EM4>POTENTIAL BLUEPRINTS</EM4>\\n- A03 Sniper Rifle\\n- Antium Arms"
+)
+ENGLISH_638 = {
+    **ENGLISH, _A03: "A03 Sniper Rifle", _ANTIUM: "Antium Arms", _RETIRED: "Retired Rifle",
+    _MISSION: _MISSION_BODY,
+}
+FRENCH_638 = {
+    _PISTOL: "Pistolet S-38",
+    _MAG: "Chargeur S-38 (20 balles)",
+    "item_NameColossus": "Colossus",
+    _A03: "Fusil sniper A03",
+    _ANTIUM: "Brassards Antium",
+    _RETIRED: "Fusil retraité",
+    _MISSION: _MISSION_BODY,
+}
+SPANISH_638 = {
+    **SPANISH, _A03: "Rifle Francotirador A03", _ANTIUM: "Brazos Antium",
+    _RETIRED: "Rifle retirado", _MISSION: _MISSION_BODY,
+}
+_LOADED_638 = {"french": FRENCH_638, "spanish": SPANISH_638}
+_STARTER = {"french": "Pistolet S-38", "spanish": "S-38 Pistola"}
+
+
+def _tracker(loaded):
+    """What the tracker lists on a load of *loaded*: the mission's English
+    bullets and the starter pistol in the loaded language."""
+    return {"A03 Sniper Rifle", "Antium Arms", loaded[_PISTOL]}
+
+
+@pytest.mark.parametrize("language", ["french", "spanish"])
+class TestTheTrackersNamesWin:
+    def test_a_name_the_tracker_lists_is_never_renamed(self, language):
+        loaded = _LOADED_638[language]
+        owned = {"A03 Sniper Rifle", "Antium Arms"}
+        assert _rename(owned, loaded, ENGLISH_638, tracker=_tracker(loaded)) == (owned, {})
+
+    def test_the_loaded_name_of_a_mission_reward_takes_the_trackers_name(self, language):
+        """A scan of a log the game wrote in this language, and the names
+        3.0.1's rename saved, both go back to the tracker's English name."""
+        loaded = _LOADED_638[language]
+        owned = {loaded[_A03], loaded[_ANTIUM]}
+        result, renamed = _rename(owned, loaded, ENGLISH_638, tracker=_tracker(loaded))
+        assert result == {"A03 Sniper Rifle", "Antium Arms"}
+        assert renamed == {loaded[_A03]: "A03 Sniper Rifle", loaded[_ANTIUM]: "Antium Arms"}
+
+    def test_the_564_starter_duplicate_still_becomes_one(self, language):
+        loaded = _LOADED_638[language]
+        owned = {"S-38 Pistol", loaded[_PISTOL]}
+        result, renamed = _rename(owned, loaded, ENGLISH_638, tracker=_tracker(loaded))
+        assert result == {_STARTER[language]}
+        assert renamed == {"S-38 Pistol": _STARTER[language]}
+
+    def test_an_item_no_mission_offers_still_follows_the_loaded_language(self, language):
+        loaded = _LOADED_638[language]
+        result, _ = _rename({"Retired Rifle"}, loaded, ENGLISH_638, tracker=_tracker(loaded))
+        assert result == {loaded[_RETIRED]}
+
+    def test_a_name_whose_keys_lead_to_two_tracked_names_stays(self, language):
+        loaded = {**_LOADED_638[language], "item_NameTwin": "Fusil"}
+        english = {**ENGLISH_638, "item_NameTwin": "Twin Rifle"}
+        other = {_A03: "Fusil", "item_NameTwin": "Fusil"}
+        tracker = _tracker(loaded) | {"Twin Rifle"}
+        result, renamed = _rename({"Fusil"}, loaded, english, other, tracker=tracker)
+        assert (result, renamed) == ({"Fusil"}, {})
+
+    def test_a_name_a_tracked_and_an_untracked_item_share_stays(self, language):
+        """The review's case: another language gives a tracked item the name
+        of one the user owns. The name says nothing about which item is
+        owned, so it is left alone, and the tracked one is not marked owned
+        (renaming it took the user's own item out of Owned)."""
+        loaded = {**_LOADED_638[language], "item_NameArclight": "Arclight"}
+        english = {**ENGLISH_638, "item_NameArclight": "Arclight"}
+        other = {_A03: "Arclight"}
+        owned = {"Arclight"}
+        result, renamed = _rename(owned, loaded, english, other, tracker=_tracker(loaded))
+        assert (result, renamed) == (owned, {})
+
+    def test_an_unknown_name_a_tracked_and_an_untracked_item_share_stays(self, language):
+        """The same for a name the loaded strings do not know: its keys lead
+        to the tracked item and to another one with its own loaded name."""
+        loaded = {**_LOADED_638[language], "item_NameLumen": "Lumen"}
+        other = {_A03: "Zwilling", "item_NameLumen": "Zwilling"}
+        result, renamed = _rename(
+            {"Zwilling"}, loaded, ENGLISH_638, other, tracker=_tracker(loaded),
+        )
+        assert (result, renamed) == ({"Zwilling"}, {})
+
+    def test_a_name_all_of_whose_items_are_tracked_under_one_name_moves(self, language):
+        """Two items sharing a name is no ambiguity when both lead to the
+        same tracked name: a variant the tracker lists under the A03's
+        English name too."""
+        loaded = {**_LOADED_638[language], "item_NameA03_variant": "Fusil A03"}
+        english = {**ENGLISH_638, "item_NameA03_variant": "A03 Sniper Rifle"}
+        other = {_A03: "Fusil A03", "item_NameA03_variant": "Fusil A03"}
+        result, renamed = _rename(
+            {"Fusil A03"}, loaded, english, other, tracker=_tracker(loaded),
+        )
+        assert (result, renamed) == ({"A03 Sniper Rifle"}, {"Fusil A03": "A03 Sniper Rifle"})
+
+    def test_the_tables_are_read_only_when_a_name_is_not_tracked(self, language):
+        loaded = _LOADED_638[language]
+        catalogue, _labels, names_by_key = item_name_sets(
+            [_entry(k, v) for k, v in loaded.items()], default_values=loaded,
+        )
+        owned = {"A03 Sniper Rifle"}
+        assert rename_across_languages(
+            owned, catalogue, _unread(), names_by_key, _tracker(loaded),
+        ) == (owned, {})
+
+
+@pytest.fixture(params=["french", "spanish"])
+def mission_language(request, tmp_profile):
+    """English and *language* cached for LIVE, each with a mission whose
+    POTENTIAL BLUEPRINTS bullets are English, and *language* picked."""
+    _write(AppSettings.get_base_ini_path("english"), ENGLISH_638)
+    _write(AppSettings.get_base_ini_path(request.param), _LOADED_638[request.param])
+    AppSettings.set_selected_language(request.param)
+    return request.param
+
+
+class TestEveryLanguageKeepsTheTrackersNames:
+    def test_the_load_keeps_owned_mission_rewards_and_merges_the_starter(self, mission_language):
+        AppSettings.set_owned_items({"A03 Sniper Rifle", "Antium Arms", "S-38 Pistol"})
+        window = _Window()
+        window.load(mission_language)
+        assert {"A03 Sniper Rifle", "Antium Arms", _STARTER[mission_language]} <= set(
+            window._blueprint_meta
+        )
+        assert AppSettings.get_owned_items() == {
+            "A03 Sniper Rifle", "Antium Arms", _STARTER[mission_language],
+        }
+
+    def test_the_load_heals_names_the_old_rename_saved(self, mission_language):
+        loaded = _LOADED_638[mission_language]
+        AppSettings.set_owned_items({loaded[_A03], loaded[_ANTIUM]})
+        _Window().load(mission_language)
+        assert AppSettings.get_owned_items() == {"A03 Sniper Rifle", "Antium Arms"}
+
+    def test_an_owned_mission_reward_never_folds_into_a_loaded_name(self, mission_language):
+        """The #372 repair folds a name its catalogue lacks into a known name
+        it ends with. The tracker's names are in that catalogue
+        (``_known_item_names``), so an English mission reward stays owned
+        under its own name. Without them a load saved "Karna Rifle" as
+        "Rifle", another item in the loaded language."""
+        karna = {"french": "Fusil Karna", "spanish": "Rifle Karna"}[mission_language]
+        body = _MISSION_BODY + "\\n- Karna Rifle"
+        _write(AppSettings.get_base_ini_path("english"), {
+            **ENGLISH_638, _MISSION: body,
+            "item_NameKarna": "Karna Rifle", "item_NameGeneric": "Generic Rifle",
+        })
+        _write(AppSettings.get_base_ini_path(mission_language), {
+            **_LOADED_638[mission_language], _MISSION: body,
+            "item_NameKarna": karna, "item_NameGeneric": "Rifle",
+        })
+        AppSettings.set_owned_items({"Karna Rifle"})
+        window = _Window()
+        window.load(mission_language)
+        assert "Karna Rifle" in window._blueprint_meta
+        assert "Rifle" in window._known_item_names
+        assert AppSettings.get_owned_items() == {"Karna Rifle"}
+
+    def test_a_scan_of_a_log_in_the_language_marks_the_trackers_names(self, mission_language):
+        loaded = _LOADED_638[mission_language]
+        window = _Window()
+        window.load(mission_language)
+        scanned = window._owned_names_from_log([loaded[_A03], "S-38 Pistol"])
+        assert scanned == {"A03 Sniper Rifle", _STARTER[mission_language]}
+
+    def test_an_english_export_imports_every_tracked_name(
+        self, mission_language, qapp, tmp_path, monkeypatch,
+    ):
+        """#638 itself: before the fix only the starter was added, and both
+        mission rewards were skipped as not tracked."""
+        window = _Window()
+        window.load(mission_language)
+        export = tmp_path / "owned.json"
+        export.write_text(
+            export_owned_blueprints_json({"A03 Sniper Rifle", "Antium Arms", "S-38 Pistol"}, {}),
+            encoding="utf-8",
+        )
+        _FakeBox.shown = []
+        monkeypatch.setattr(blueprint_tracker_tab, "QMessageBox", _FakeBox)
+        monkeypatch.setattr(blueprint_tracker_tab, "_relabel_details_button", lambda *a, **k: None)
+        monkeypatch.setattr(
+            blueprint_tracker_tab, "QFileDialog",
+            SimpleNamespace(getOpenFileName=lambda *a, **k: (str(export), "")),
+        )
+        tab = BlueprintTrackerTab()
+        try:
+            tab.set_blueprint_items(window._blueprint_meta)
+            tab.set_known_item_names(window._known_item_names)
+            tab.set_name_renamer(window._rename_imported_names)
+            tab._import_owned_blueprints()
+        finally:
+            tab.deleteLater()
+        assert AppSettings.get_owned_items() >= {
+            "A03 Sniper Rifle", "Antium Arms", _STARTER[mission_language],
+        }

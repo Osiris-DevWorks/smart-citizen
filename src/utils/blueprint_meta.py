@@ -729,7 +729,8 @@ def item_name_sets(
 
     ``names_by_key`` maps each item's loc key, lower-cased, to its name in
     the loaded strings, short labels left out (#569): what
-    ``owned_items.rename_across_languages`` renames an owned name to."""
+    ``owned_items.rename_across_languages`` renames an owned name to when
+    the Blueprint Tracker does not list its item (#638)."""
     real: "set[str]" = set()
     labels: "set[str]" = set()
     by_key: "dict[str, str]" = {}
