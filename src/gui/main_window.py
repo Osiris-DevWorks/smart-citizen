@@ -8464,6 +8464,12 @@ class MainWindow(QMainWindow):
             self.entries, enclosings=enclosings,
             default_values=self.default_values,
         )
+        # #638: the tracker's names are real item names too, and not all in
+        # the loaded language (mission rewards stay English on every
+        # language). Without them a French load read an owned "A03 Sniper
+        # Rifle" as unknown, and the #372 recovery could fold it into a
+        # shorter French name it happens to end with.
+        self._known_item_names |= self._bp_item_names
         # #570: a label's text that the Blueprint Tracker offers as a
         # blueprint stays, since the user can mark that owned.
         self._short_label_names = short_labels - self._bp_item_names
@@ -8654,9 +8660,11 @@ class MainWindow(QMainWindow):
         logged name as one (an armour set's name on its own), and a label is
         no item anyone owns. That runs first, before the #372 repair.
 
-        Then a name saved in another language is renamed to its name in the
-        loaded strings, through its loc key (#569,
-        ``owned_items.rename_across_languages``), which is how a language
+        Then a name saved in another language is renamed through its loc key
+        (#569, ``owned_items.rename_across_languages``) to the name the
+        Blueprint Tracker lists for its item, or else to its name in the
+        loaded strings (#638: mission rewards keep their English names on
+        every language, so the tracker's name wins), which is how a language
         switch renames the Owned set: the load after the switch runs this.
         It comes before the #372 repair, which would otherwise read an old
         language's name as decorated and could fold it into a shorter item
@@ -8746,21 +8754,24 @@ class MainWindow(QMainWindow):
         return all(stamp is not None for stamp, _table in self._language_name_tables.values())
 
     def _rename_from_other_languages(self, names, what: str) -> "tuple[set, dict]":
-        """*names* with each one the loaded strings do not know renamed to its
-        name in them through its loc key (#569,
-        ``owned_items.rename_across_languages``), each rename logged at INFO
-        under *what*. Returns ``(names, {old: new})``. Shared by the load's
-        Owned-set repair, a scan's log names and Import Owned Blueprints, so
-        all three rename alike."""
+        """*names* with each one renamed through its loc key to the name the
+        Blueprint Tracker lists for its item, or else to its name in the
+        loaded strings (#569, #638, ``owned_items.rename_across_languages``):
+        mission rewards keep their English names on every language, so the
+        tracker's name wins. Each rename is logged at INFO under *what*.
+        Returns ``(names, {old: new})``. Shared by the load's Owned-set
+        repair, a scan's log names and Import Owned Blueprints, so all three
+        rename alike."""
         from src.utils.owned_items import rename_across_languages
 
         result, renamed = rename_across_languages(
             set(names), self._known_item_names, self._other_language_item_keys(),
-            self._item_names_by_key,
+            self._item_names_by_key, getattr(self, "_bp_item_names", ()),
         )
         for nm, new in renamed.items():
             logger.info(
-                f"{what}: renamed {nm!r} -> {new!r}, its name in the loaded language (#569)"
+                f"{what}: renamed {nm!r} -> {new!r}, its name in the tracker or the "
+                f"loaded language (#569, #638)"
             )
         return result, renamed
 

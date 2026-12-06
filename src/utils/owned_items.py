@@ -660,8 +660,9 @@ def drop_short_labels(
     *short_labels* (#570), but not one that another cached language uses
     as an item's own name (#569, *other_languages* as
     ``rename_across_languages`` takes them): that is the item, saved while
-    that language was loaded, and the rename after this gives it its loaded
-    name. Community translations keep some short labels untranslated, so a
+    that language was loaded, and the rename after this gives it the name
+    the Blueprint Tracker lists for it, or else its loaded name (#638).
+    Community translations keep some short labels untranslated, so a
     label's text can be another language's item name: the Spanish file
     names the S-38 "S-38 Pistola" and keeps its short label as "S-38
     Pistol", the pistol's English name, which a Spanish load used to drop
@@ -694,10 +695,11 @@ def rename_across_languages(
     catalogue: "set[str]",
     other_languages: "Iterable[Mapping[str, Collection[str]]]",
     names_by_key: "Mapping[str, str]",
+    tracker: "Collection[str]" = (),
 ) -> "tuple[set[str], dict[str, str]]":
-    """Rename each name in *owned* that *catalogue* does not know to its
-    name in the loaded strings, through its loc key (#569). Returns
-    ``(renamed_owned, renamed)``.
+    """Rename each name in *owned* to the name the Blueprint Tracker lists
+    for its item, or else to its name in the loaded strings, through its loc
+    key (#569, #638). Returns ``(renamed_owned, renamed)``.
 
     The Owned set holds display names, in the language that was loaded when
     each was added, so after a language switch an item owned under its old
@@ -705,33 +707,79 @@ def rename_across_languages(
     its new one. *other_languages* holds, per other cached language, its
     item names mapped to their loc keys (``blueprint_meta.item_keys_by_name``),
     and *names_by_key* maps each loc key to its name in the loaded strings
-    (``blueprint_meta.item_name_sets``). An unknown name takes the loaded
-    name of the keys it has in any of those languages, but only when they
-    all lead to one name: a name two items share in some language, or one
-    whose item the loaded strings lack, stays as it is. A renamed name that
-    is already in the set is merged into it, which is how the reporter's
-    two S-38 Pistol entries become one.
+    (``blueprint_meta.item_name_sets``).
+
+    *tracker* is the names the Blueprint Tracker lists
+    (``build_blueprint_metadata``'s keys). They are not all in one language:
+    mission rewards keep their English names on every language, since the
+    generator names POTENTIAL BLUEPRINTS bullets from the English file, while
+    the starter blueprints (#416) take the loaded language's name. So the
+    tracker's own name for an item wins over its loaded name (#638: a French
+    load renamed an imported "A03 Sniper Rifle", which the tracker lists, to
+    "Fusil sniper A03", which it does not, and skipped it):
+
+    * a name the tracker lists is never renamed;
+    * any other name takes the one name all its keys lead to, in the loaded
+      strings or any other language: a key leads to the tracker's name when
+      the tracker lists its item, and otherwise to its loaded name. So a name
+      the loaded strings know can take the tracker's name (a French log's
+      "Fusil sniper A03"), and a name they do not know still follows the
+      language when no mission offers its item right now, as before #638.
+
+    A name whose keys lead to more than one name stays as it is: a name two
+    items share in some language, even when the tracker lists only one of
+    them (the name says nothing about which one the user owns), and one no
+    language knows. A renamed name that is already in the set is merged into
+    it, which is how #564's two S-38 Pistol entries become one.
 
     ``renamed`` maps every name that changed to the name it became; an
     empty one means nothing changed and the caller writes nothing.
-    *other_languages* is read only when some name is unknown.
+    *other_languages* is read only when some name may need it.
     """
-    if not catalogue or not names_by_key:
+    tracker = set(tracker)
+    if not names_by_key or (not catalogue and not tracker):
         return set(owned), {}
-    unknown = owned - catalogue
-    if not unknown:
+    candidates = owned - tracker
+    if tracker:
+        loaded_keys: "dict[str, set[str]]" = {}
+        for key, nm in names_by_key.items():
+            loaded_keys.setdefault(nm, set()).add(key)
+    else:
+        candidates -= catalogue
+    if not candidates:
         return set(owned), {}
     tables = list(other_languages)
-    result = set(owned)
-    renamed: "dict[str, str]" = {}
-    for nm in sorted(unknown):
-        keys: "set[str]" = set()
+
+    def keys_of(nm: str) -> "set[str]":
+        keys = set(loaded_keys.get(nm, ())) if tracker else set()
         for table in tables:
             keys.update(table.get(nm, ()))
-        current = {names_by_key[k] for k in keys if k in names_by_key}
-        if len(current) != 1:
+        return keys
+
+    tracker_by_key: "dict[str, set[str]]" = {}
+    for t in tracker:
+        for key in keys_of(t):
+            tracker_by_key.setdefault(key, set()).add(t)
+
+    def leads_to(key: str) -> "set[str]":
+        """The tracker's names for *key*'s item, or else its loaded name, or
+        nothing when the loaded strings lack the item."""
+        listed = tracker_by_key.get(key)
+        if listed:
+            return listed
+        return {names_by_key[key]} if key in names_by_key else set()
+
+    result = set(owned)
+    renamed: "dict[str, str]" = {}
+    for nm in sorted(candidates):
+        targets: "set[str]" = set()
+        for key in keys_of(nm):
+            targets |= leads_to(key)
+        if len(targets) != 1:
             continue
-        (new,) = current
+        (new,) = targets
+        if new == nm:
+            continue
         result.discard(nm)
         result.add(new)
         renamed[nm] = new

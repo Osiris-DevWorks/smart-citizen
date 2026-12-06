@@ -59,6 +59,14 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Blueprint names in every language (#638)",
+        "items": [
+            "With English selected, Export Owned Blueprints. Select French and Import that file: no blueprint is skipped as not tracked.",
+            "Select French or Spanish and restart: Owned keeps the English mission blueprints and the starter S-38 shows once, in that language.",
+            "With a log from a game shown in Spanish (skip without one), select Spanish and Scan Logs: found blueprints land in Owned under the names Available lists.",
+        ],
+    },
+    {
         "title": "Generated text in your language (#579)",
         "items": [
             "Select German and Generate Enhancements: ship stats, mission details and journal lines in the table are in German.",
