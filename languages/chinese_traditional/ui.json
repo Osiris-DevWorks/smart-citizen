@@ -549,6 +549,42 @@
     "pyperclip_missing": {
       "ht": "",
       "at": "未安裝 pyperclip"
+    },
+    "status_modified": {
+      "ht": "",
+      "at": "已修改"
+    },
+    "status_enhanced": {
+      "ht": "",
+      "at": "已增強"
+    },
+    "status_unmodified": {
+      "ht": "",
+      "at": "未修改"
+    },
+    "status_new": {
+      "ht": "",
+      "at": "新增"
+    },
+    "tip_favorite_remove": {
+      "ht": "",
+      "at": "收藏 — 點擊取消"
+    },
+    "tip_favorite_add": {
+      "ht": "",
+      "at": "點擊新增到收藏"
+    },
+    "tip_sort_order": {
+      "ht": "",
+      "at": "排序：點擊為 ASOP 排序選擇編號"
+    },
+    "tip_owned": {
+      "ht": "",
+      "at": "已擁有的藍圖 — 在藍圖追蹤器分頁中管理擁有狀態"
+    },
+    "tip_ownable": {
+      "ht": "",
+      "at": "可取得的藍圖 — 在藍圖追蹤器分頁中標記為已擁有"
     }
   },
   "config": {

@@ -549,6 +549,42 @@
     "pyperclip_missing": {
       "ht": "",
       "at": "pyperclip non installé"
+    },
+    "status_modified": {
+      "ht": "",
+      "at": "Modifié"
+    },
+    "status_enhanced": {
+      "ht": "",
+      "at": "Enrichi"
+    },
+    "status_unmodified": {
+      "ht": "",
+      "at": "Inchangé"
+    },
+    "status_new": {
+      "ht": "",
+      "at": "Nouveau"
+    },
+    "tip_favorite_remove": {
+      "ht": "",
+      "at": "Favori — cliquer pour retirer"
+    },
+    "tip_favorite_add": {
+      "ht": "",
+      "at": "Cliquer pour marquer comme favori"
+    },
+    "tip_sort_order": {
+      "ht": "",
+      "at": "Ordre de tri : cliquer pour choisir un numéro pour l'ordre ASOP"
+    },
+    "tip_owned": {
+      "ht": "",
+      "at": "Plan possédé — gérer la possession dans l'onglet Suivi des plans"
+    },
+    "tip_ownable": {
+      "ht": "",
+      "at": "Plan obtenable — le marquer comme possédé dans l'onglet Suivi des plans"
     }
   },
   "config": {

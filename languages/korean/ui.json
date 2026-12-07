@@ -549,6 +549,42 @@
     "pyperclip_missing": {
       "ht": "",
       "at": "pyperclip이 설치되어 있지 않습니다"
+    },
+    "status_modified": {
+      "ht": "",
+      "at": "수정됨"
+    },
+    "status_enhanced": {
+      "ht": "",
+      "at": "강화됨"
+    },
+    "status_unmodified": {
+      "ht": "",
+      "at": "수정되지 않음"
+    },
+    "status_new": {
+      "ht": "",
+      "at": "신규"
+    },
+    "tip_favorite_remove": {
+      "ht": "",
+      "at": "즐겨찾기 — 클릭하면 해제됩니다"
+    },
+    "tip_favorite_add": {
+      "ht": "",
+      "at": "클릭하면 즐겨찾기에 추가됩니다"
+    },
+    "tip_sort_order": {
+      "ht": "",
+      "at": "정렬 순서: 클릭하여 ASOP 정렬 번호를 선택하세요"
+    },
+    "tip_owned": {
+      "ht": "",
+      "at": "보유 중인 설계도 — 보유 여부는 설계도 추적기 탭에서 관리하세요"
+    },
+    "tip_ownable": {
+      "ht": "",
+      "at": "획득 가능한 설계도 — 설계도 추적기 탭에서 보유 중으로 표시하세요"
     }
   },
   "config": {

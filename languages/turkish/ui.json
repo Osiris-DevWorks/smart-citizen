@@ -549,6 +549,42 @@
     "pyperclip_missing": {
       "ht": "",
       "at": "pyperclip yüklü değil"
+    },
+    "status_modified": {
+      "ht": "",
+      "at": "Değiştirilmiş"
+    },
+    "status_enhanced": {
+      "ht": "",
+      "at": "Geliştirilmiş"
+    },
+    "status_unmodified": {
+      "ht": "",
+      "at": "Değiştirilmemiş"
+    },
+    "status_new": {
+      "ht": "",
+      "at": "Yeni"
+    },
+    "tip_favorite_remove": {
+      "ht": "",
+      "at": "Favori — kaldırmak için tıklayın"
+    },
+    "tip_favorite_add": {
+      "ht": "",
+      "at": "Favori olarak işaretlemek için tıklayın"
+    },
+    "tip_sort_order": {
+      "ht": "",
+      "at": "Sıralama: ASOP sıralaması için bir numara seçmek üzere tıklayın"
+    },
+    "tip_owned": {
+      "ht": "",
+      "at": "Sahip olunan plan — sahipliği Plan Takipçisi sekmesinden yönetin"
+    },
+    "tip_ownable": {
+      "ht": "",
+      "at": "Edinilebilir plan — Plan Takipçisi sekmesinden sahip olunan olarak işaretleyin"
     }
   },
   "config": {

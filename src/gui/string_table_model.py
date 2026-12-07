@@ -81,7 +81,16 @@ def status_color(status: str) -> QColor:
 # ---------------------------------------------------------------------------
 # StringEntry.status and .category stay English: the filters, the colours and
 # the parser compare them. Only what the user sees goes through tr().
+# A row's status (strings_tab.status_*) and the Status filter's items
+# (filters.status_*) are separate texts: some languages word a menu of
+# kinds differently from one row's state (Russian plural vs singular).
 STATUS_LABEL_KEYS = {
+    "Modified": "strings_tab.status_modified",
+    "Enhanced": "strings_tab.status_enhanced",
+    "Unmodified": "strings_tab.status_unmodified",
+    "New": "strings_tab.status_new",
+}
+STATUS_FILTER_KEYS = {
     "Modified": "filters.status_modified",
     "Enhanced": "filters.status_enhanced",
     "Unmodified": "filters.status_unmodified",
@@ -99,16 +108,24 @@ CATEGORY_LABEL_KEYS = {
 }
 
 
+def _label(keys: dict, value: str) -> str:
+    key = keys.get(value)
+    return tr(key) if key else value
+
+
 def status_label(status: str) -> str:
-    """The status as shown in the selected UI language."""
-    key = STATUS_LABEL_KEYS.get(status)
-    return tr(key) if key else status
+    """A row's status as shown in the selected UI language."""
+    return _label(STATUS_LABEL_KEYS, status)
+
+
+def status_filter_label(status: str) -> str:
+    """The Status filter's item for *status* in the selected UI language."""
+    return _label(STATUS_FILTER_KEYS, status)
 
 
 def category_label(category: str) -> str:
     """The category as shown in the selected UI language."""
-    key = CATEGORY_LABEL_KEYS.get(category)
-    return tr(key) if key else category
+    return _label(CATEGORY_LABEL_KEYS, category)
 
 
 # ---------------------------------------------------------------------------
@@ -467,18 +484,18 @@ class StringTableModel(QAbstractTableModel):
             if col == COL_STAR:
                 if is_favoritable_ship(entry):
                     if entry.custom_value.startswith(prefix):
-                        return "Favorite \u2014 click to remove"
-                    return "Click to mark as favorite"
+                        return tr("strings_tab.tip_favorite_remove")
+                    return tr("strings_tab.tip_favorite_add")
                 return None
             if col == COL_ORDER:
                 if is_favoritable_ship(entry):
-                    return "Sort order: click to pick a number for ASOP ordering"
+                    return tr("strings_tab.tip_sort_order")
                 return None
             if col == COL_OWNED:
                 if self._is_bp_item(entry):
                     if self._owned_name(entry) in self._owned_items:
-                        return "Owned blueprint — manage ownership in the Enhancements tab's Blueprints list"
-                    return "Ownable blueprint — mark it owned in the Enhancements tab's Blueprints list"
+                        return tr("strings_tab.tip_owned")
+                    return tr("strings_tab.tip_ownable")
                 return None
             return self.data(index, Qt.ItemDataRole.DisplayRole)
 

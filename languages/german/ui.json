@@ -549,6 +549,42 @@
     "pyperclip_missing": {
       "ht": "",
       "at": "pyperclip ist nicht installiert"
+    },
+    "status_modified": {
+      "ht": "",
+      "at": "Geändert"
+    },
+    "status_enhanced": {
+      "ht": "",
+      "at": "Erweitert"
+    },
+    "status_unmodified": {
+      "ht": "",
+      "at": "Unverändert"
+    },
+    "status_new": {
+      "ht": "",
+      "at": "Neu"
+    },
+    "tip_favorite_remove": {
+      "ht": "",
+      "at": "Favorit — klicken zum Entfernen"
+    },
+    "tip_favorite_add": {
+      "ht": "",
+      "at": "Klicken, um als Favorit zu markieren"
+    },
+    "tip_sort_order": {
+      "ht": "",
+      "at": "Sortierreihenfolge: klicken, um eine Nummer für die ASOP-Sortierung zu wählen"
+    },
+    "tip_owned": {
+      "ht": "",
+      "at": "Besessener Bauplan — Besitz im Tab Bauplan-Tracker verwalten"
+    },
+    "tip_ownable": {
+      "ht": "",
+      "at": "Erhältlicher Bauplan — im Tab Bauplan-Tracker als besessen markieren"
     }
   },
   "config": {

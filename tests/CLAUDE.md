@@ -67,7 +67,7 @@ Split by domain:
 - `test_retired_url_sources_migration.py` — 1.0 cleanup of contracts/components/ships/commodities/gear sources retired in 0.7.0. Covers fresh-install defaults, upgrade-time prune, URL-vs-local guard, idempotence.
 - `test_applied_file_validator.py` — post-apply `global.ini` vs stock `base.ini`.
 - `test_entry_filter.py` — column-filter logic plus the `NUM_COLUMNS` getter-tuple drift guard.
-- `test_status_category_labels.py`: the String Editor's Status and Category text in the selected UI language. Every category the classifier returns (read by AST) and every `ENHANCEMENT_LABELS` value has a key; English shows the internal value; every language has a value for each key and `status_label` / `category_label` return it; unknown values pass through; the model's cells read German; the per-column filter matches the shown word while the drop-downs still compare English.
+- `test_status_category_labels.py`: the String Editor's Status and Category text in the selected UI language. Every category the classifier returns (read by AST) and every `ENHANCEMENT_LABELS` value has a key; English shows the internal value; every language has a value for each key and `status_label` / `category_label` return it; Russian rows read singular while its filter reads plural; the star, order and owned tooltips are translated in every language and read German on the model; unknown values pass through; the model's cells read German; the per-column filter matches the shown word while the drop-downs still compare English.
 - `test_markdown_renderer.py` — About/Help markdown→HTML.
 - `test_resource_path.py` — PyInstaller `_MEIPASS`-aware paths.
 - `test_status_classification.py` — post-1.3.0 `_determine_status_from_source` (Enhanced vs Modified).

@@ -549,6 +549,42 @@
     "pyperclip_missing": {
       "ht": "",
       "at": "pyperclip がインストールされていません"
+    },
+    "status_modified": {
+      "ht": "",
+      "at": "変更済み"
+    },
+    "status_enhanced": {
+      "ht": "",
+      "at": "拡張済み"
+    },
+    "status_unmodified": {
+      "ht": "",
+      "at": "未変更"
+    },
+    "status_new": {
+      "ht": "",
+      "at": "新規"
+    },
+    "tip_favorite_remove": {
+      "ht": "",
+      "at": "お気に入り — クリックで解除"
+    },
+    "tip_favorite_add": {
+      "ht": "",
+      "at": "クリックでお気に入りに追加"
+    },
+    "tip_sort_order": {
+      "ht": "",
+      "at": "並び順: クリックして ASOP の並び順の番号を選択"
+    },
+    "tip_owned": {
+      "ht": "",
+      "at": "所有済みのブループリント — 所有状況はブループリントトラッカータブで管理します"
+    },
+    "tip_ownable": {
+      "ht": "",
+      "at": "入手可能なブループリント — ブループリントトラッカータブで所有済みにします"
     }
   },
   "config": {

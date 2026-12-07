@@ -39,7 +39,7 @@ from src.gui.markdown_renderer import markdown_to_html as _md_to_html
 from src.gui.string_table_model import (
     StringTableModel, COL_CATEGORY, COL_KEY, COL_DEFAULT, COL_CURRENT,
     COL_STAR, COL_ORDER, COL_CUSTOM, COL_STATUS, COL_OWNED,
-    STATUS_LABEL_KEYS, category_label, status_label,
+    STATUS_FILTER_KEYS, category_label, status_filter_label, status_label,
 )
 from src.gui.theme import (
     BRAND_FONT_FAMILY, get_button_color, get_button_text_color,
@@ -1728,8 +1728,8 @@ class MainWindow(QMainWindow):
         # userData stores the English internal value used by the filter engine;
         # display text is translated so the label localizes without breaking comparisons.
         self.status_combo.addItem(tr("filters.status_all"), userData="All")
-        for _internal in STATUS_LABEL_KEYS:
-            self.status_combo.addItem(status_label(_internal), userData=_internal)
+        for _internal in STATUS_FILTER_KEYS:
+            self.status_combo.addItem(status_filter_label(_internal), userData=_internal)
         self.status_combo.setMaximumWidth(120)
         self.status_combo.setToolTip(tr("filters.status_tooltip"))
         self.status_combo.currentTextChanged.connect(self.apply_filters)
@@ -5815,7 +5815,7 @@ class MainWindow(QMainWindow):
         # Status combo display text (userData internal values are preserved)
         self.status_combo.blockSignals(True)
         try:
-            self._retranslate_filter_combo(self.status_combo, status_label)
+            self._retranslate_filter_combo(self.status_combo, status_filter_label)
         finally:
             self.status_combo.blockSignals(False)
         self.category_combo.blockSignals(True)

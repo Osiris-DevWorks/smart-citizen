@@ -549,6 +549,42 @@
     "pyperclip_missing": {
       "ht": "",
       "at": "pyperclip não instalado"
+    },
+    "status_modified": {
+      "ht": "",
+      "at": "Modificado"
+    },
+    "status_enhanced": {
+      "ht": "",
+      "at": "Aprimorado"
+    },
+    "status_unmodified": {
+      "ht": "",
+      "at": "Inalterado"
+    },
+    "status_new": {
+      "ht": "",
+      "at": "Novo"
+    },
+    "tip_favorite_remove": {
+      "ht": "",
+      "at": "Favorito — clique para remover"
+    },
+    "tip_favorite_add": {
+      "ht": "",
+      "at": "Clique para marcar como favorito"
+    },
+    "tip_sort_order": {
+      "ht": "",
+      "at": "Ordem: clique para escolher um número para a ordenação do ASOP"
+    },
+    "tip_owned": {
+      "ht": "",
+      "at": "Blueprint adquirido — gerencie a posse na aba Rastreador de Blueprints"
+    },
+    "tip_ownable": {
+      "ht": "",
+      "at": "Blueprint obtível — marque como adquirido na aba Rastreador de Blueprints"
     }
   },
   "config": {
