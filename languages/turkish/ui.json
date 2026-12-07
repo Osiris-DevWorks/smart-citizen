@@ -316,6 +316,38 @@
       "ht": "",
       "at": "Yeni"
     },
+    "category_ships": {
+      "ht": "",
+      "at": "Gemiler"
+    },
+    "category_ship_items": {
+      "ht": "",
+      "at": "Gemi Parçaları"
+    },
+    "category_gear": {
+      "ht": "",
+      "at": "Ekipman"
+    },
+    "category_missions": {
+      "ht": "",
+      "at": "Görevler"
+    },
+    "category_commodities": {
+      "ht": "",
+      "at": "Emtialar"
+    },
+    "category_journal": {
+      "ht": "",
+      "at": "Günlük"
+    },
+    "category_medical_consumables": {
+      "ht": "",
+      "at": "Tıbbi Sarf Malzemeleri"
+    },
+    "category_other": {
+      "ht": "",
+      "at": "Diğer"
+    },
     "hide_unmodified": {
       "ht": "",
       "at": "Değiştirilmemişleri Gizle"

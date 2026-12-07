@@ -316,6 +316,38 @@
       "ht": "",
       "at": "新增"
     },
+    "category_ships": {
+      "ht": "",
+      "at": "舰船"
+    },
+    "category_ship_items": {
+      "ht": "",
+      "at": "舰船部件"
+    },
+    "category_gear": {
+      "ht": "",
+      "at": "装备"
+    },
+    "category_missions": {
+      "ht": "",
+      "at": "任务"
+    },
+    "category_commodities": {
+      "ht": "",
+      "at": "商品"
+    },
+    "category_journal": {
+      "ht": "",
+      "at": "日志"
+    },
+    "category_medical_consumables": {
+      "ht": "",
+      "at": "医疗消耗品"
+    },
+    "category_other": {
+      "ht": "",
+      "at": "其他"
+    },
     "hide_unmodified": {
       "ht": "",
       "at": "隐藏未修改项"

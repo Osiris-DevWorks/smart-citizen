@@ -316,6 +316,38 @@
       "ht": "Novo",
       "at": "Novo"
     },
+    "category_ships": {
+      "ht": "",
+      "at": "Naves"
+    },
+    "category_ship_items": {
+      "ht": "",
+      "at": "Itens de nave"
+    },
+    "category_gear": {
+      "ht": "",
+      "at": "Equipamento"
+    },
+    "category_missions": {
+      "ht": "",
+      "at": "Missões"
+    },
+    "category_commodities": {
+      "ht": "",
+      "at": "Mercadorias"
+    },
+    "category_journal": {
+      "ht": "",
+      "at": "Diário"
+    },
+    "category_medical_consumables": {
+      "ht": "",
+      "at": "Consumíveis médicos"
+    },
+    "category_other": {
+      "ht": "",
+      "at": "Outros"
+    },
     "hide_unmodified": {
       "ht": "Esconder Inalterados",
       "at": "Esconder Inalterados"

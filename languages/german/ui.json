@@ -316,6 +316,38 @@
       "ht": "",
       "at": "Neu"
     },
+    "category_ships": {
+      "ht": "",
+      "at": "Schiffe"
+    },
+    "category_ship_items": {
+      "ht": "",
+      "at": "Schiffsteile"
+    },
+    "category_gear": {
+      "ht": "",
+      "at": "Ausrüstung"
+    },
+    "category_missions": {
+      "ht": "",
+      "at": "Missionen"
+    },
+    "category_commodities": {
+      "ht": "",
+      "at": "Rohstoffe"
+    },
+    "category_journal": {
+      "ht": "",
+      "at": "Journal"
+    },
+    "category_medical_consumables": {
+      "ht": "",
+      "at": "Medizinische Verbrauchsgüter"
+    },
+    "category_other": {
+      "ht": "",
+      "at": "Sonstiges"
+    },
     "hide_unmodified": {
       "ht": "",
       "at": "Unveränderte ausblenden"

@@ -316,6 +316,38 @@
       "ht": "",
       "at": "Nuovo"
     },
+    "category_ships": {
+      "ht": "",
+      "at": "Navi"
+    },
+    "category_ship_items": {
+      "ht": "",
+      "at": "Componenti nave"
+    },
+    "category_gear": {
+      "ht": "",
+      "at": "Equipaggiamento"
+    },
+    "category_missions": {
+      "ht": "",
+      "at": "Missioni"
+    },
+    "category_commodities": {
+      "ht": "",
+      "at": "Merci"
+    },
+    "category_journal": {
+      "ht": "",
+      "at": "Diario"
+    },
+    "category_medical_consumables": {
+      "ht": "",
+      "at": "Consumabili medici"
+    },
+    "category_other": {
+      "ht": "",
+      "at": "Altro"
+    },
     "hide_unmodified": {
       "ht": "",
       "at": "Nascondi Non Modificati"

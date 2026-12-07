@@ -316,6 +316,38 @@
       "ht": "New",
       "at": ""
     },
+    "category_ships": {
+      "ht": "Ships",
+      "at": ""
+    },
+    "category_ship_items": {
+      "ht": "Ship Items",
+      "at": ""
+    },
+    "category_gear": {
+      "ht": "Gear",
+      "at": ""
+    },
+    "category_missions": {
+      "ht": "Missions",
+      "at": ""
+    },
+    "category_commodities": {
+      "ht": "Commodities",
+      "at": ""
+    },
+    "category_journal": {
+      "ht": "Journal",
+      "at": ""
+    },
+    "category_medical_consumables": {
+      "ht": "Medical Consumables",
+      "at": ""
+    },
+    "category_other": {
+      "ht": "Other",
+      "at": ""
+    },
     "hide_unmodified": {
       "ht": "Hide Unmodified",
       "at": ""

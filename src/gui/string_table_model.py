@@ -77,6 +77,41 @@ def status_color(status: str) -> QColor:
 
 
 # ---------------------------------------------------------------------------
+# Shown text for a row's status and category
+# ---------------------------------------------------------------------------
+# StringEntry.status and .category stay English: the filters, the colours and
+# the parser compare them. Only what the user sees goes through tr().
+STATUS_LABEL_KEYS = {
+    "Modified": "filters.status_modified",
+    "Enhanced": "filters.status_enhanced",
+    "Unmodified": "filters.status_unmodified",
+    "New": "filters.status_new",
+}
+CATEGORY_LABEL_KEYS = {
+    "Ships": "filters.category_ships",
+    "Ship Items": "filters.category_ship_items",
+    "Gear": "filters.category_gear",
+    "Missions": "filters.category_missions",
+    "Commodities": "filters.category_commodities",
+    "Journal": "filters.category_journal",
+    "Medical Consumables": "filters.category_medical_consumables",
+    "Other": "filters.category_other",
+}
+
+
+def status_label(status: str) -> str:
+    """The status as shown in the selected UI language."""
+    key = STATUS_LABEL_KEYS.get(status)
+    return tr(key) if key else status
+
+
+def category_label(category: str) -> str:
+    """The category as shown in the selected UI language."""
+    key = CATEGORY_LABEL_KEYS.get(category)
+    return tr(key) if key else category
+
+
+# ---------------------------------------------------------------------------
 # Grouped-sort helpers (moved from main_window.py)
 # ---------------------------------------------------------------------------
 _ITEM_PREFIX_RE = _re.compile(r'^(item_)(Name|Desc|name|desc)(.*)', _re.IGNORECASE)
@@ -136,7 +171,7 @@ def _make_sort_key(entries, default_values, sort_keys, col, grouped, favorite_pr
     if col == COL_KEY and grouped:
         return lambda idx: sort_keys[idx]
     if col == COL_CATEGORY:
-        return lambda idx: entries[idx].category.lower()
+        return lambda idx: category_label(entries[idx].category).lower()
     if col == COL_KEY:
         return lambda idx: entries[idx].key.lower()
     if col == COL_DEFAULT:
@@ -146,7 +181,7 @@ def _make_sort_key(entries, default_values, sort_keys, col, grouped, favorite_pr
     if col == COL_CUSTOM:
         return lambda idx: entries[idx].custom_value.lower()
     if col == COL_STATUS:
-        return lambda idx: entries[idx].status.lower()
+        return lambda idx: status_label(entries[idx].status).lower()
     if col == COL_OWNED:
         # Owned = a blueprint item the user has marked owned (the gold ★).
         # Primary key 0 for owned, 1 otherwise → ascending floats owned rows to
@@ -342,6 +377,13 @@ class StringTableModel(QAbstractTableModel):
         """Recompute cached header labels and notify the view."""
         self._header_labels = [tr(k) for k in _HEADER_KEYS]
         self.headerDataChanged.emit(Qt.Orientation.Horizontal, 0, NUM_COLUMNS - 1)
+        # The Category and Status cells are translated too.
+        rows = self.rowCount()
+        if rows:
+            self.dataChanged.emit(
+                self.index(0, 0), self.index(rows - 1, NUM_COLUMNS - 1),
+                [Qt.ItemDataRole.DisplayRole, Qt.ItemDataRole.ToolTipRole],
+            )
 
     @pyqtSlot()
     def _on_palette_changed(self) -> None:
@@ -383,7 +425,7 @@ class StringTableModel(QAbstractTableModel):
         # -- display text ---------------------------------------------------
         if role == Qt.ItemDataRole.DisplayRole:
             if col == COL_CATEGORY:
-                return entry.category
+                return category_label(entry.category)
             if col == COL_KEY:
                 return entry.key
             if col == COL_DEFAULT:
@@ -401,7 +443,7 @@ class StringTableModel(QAbstractTableModel):
             if col == COL_CUSTOM:
                 return entry.custom_value
             if col == COL_STATUS:
-                return entry.status
+                return status_label(entry.status)
             if col == COL_OWNED:
                 if not self._is_bp_item(entry):
                     return ""

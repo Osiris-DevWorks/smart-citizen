@@ -39,6 +39,7 @@ from src.gui.markdown_renderer import markdown_to_html as _md_to_html
 from src.gui.string_table_model import (
     StringTableModel, COL_CATEGORY, COL_KEY, COL_DEFAULT, COL_CURRENT,
     COL_STAR, COL_ORDER, COL_CUSTOM, COL_STATUS, COL_OWNED,
+    STATUS_LABEL_KEYS, category_label, status_label,
 )
 from src.gui.theme import (
     BRAND_FONT_FAMILY, get_button_color, get_button_text_color,
@@ -1726,14 +1727,9 @@ class MainWindow(QMainWindow):
         self.status_combo = QComboBox()
         # userData stores the English internal value used by the filter engine;
         # display text is translated so the label localizes without breaking comparisons.
-        for _internal, _key in [
-            ("All",        "filters.status_all"),
-            ("Modified",   "filters.status_modified"),
-            ("Enhanced",   "filters.status_enhanced"),
-            ("Unmodified", "filters.status_unmodified"),
-            ("New",        "filters.status_new"),
-        ]:
-            self.status_combo.addItem(tr(_key), userData=_internal)
+        self.status_combo.addItem(tr("filters.status_all"), userData="All")
+        for _internal in STATUS_LABEL_KEYS:
+            self.status_combo.addItem(status_label(_internal), userData=_internal)
         self.status_combo.setMaximumWidth(120)
         self.status_combo.setToolTip(tr("filters.status_tooltip"))
         self.status_combo.currentTextChanged.connect(self.apply_filters)
@@ -5023,7 +5019,7 @@ class MainWindow(QMainWindow):
             self.editor_dock_text.setEnabled(True)
         finally:
             self._editor_dock_loading = False
-        self.editor_dock_status_label.setText(entry.status)
+        self.editor_dock_status_label.setText(status_label(entry.status))
 
     def _on_editor_dock_text_changed(self):
         """Push edits in the dock back to the entry, mirroring inline-edit semantics."""
@@ -5048,7 +5044,7 @@ class MainWindow(QMainWindow):
             # show it (#531), as an emptied cell does.
             entry.status = status_without_override(entry, self.default_values)
         self._model.notify_entry_changed(self._editor_dock_entry_idx)
-        self.editor_dock_status_label.setText(entry.status)
+        self.editor_dock_status_label.setText(status_label(entry.status))
 
     def _show_editor_dock_menu(self, pos):
         """Right-click menu: standard edit actions plus EM3/EM4 wrap."""
@@ -5819,16 +5815,14 @@ class MainWindow(QMainWindow):
         # Status combo display text (userData internal values are preserved)
         self.status_combo.blockSignals(True)
         try:
-            for i, (_internal, _key) in enumerate([
-                ("All",        "filters.status_all"),
-                ("Modified",   "filters.status_modified"),
-                ("Enhanced",   "filters.status_enhanced"),
-                ("Unmodified", "filters.status_unmodified"),
-                ("New",        "filters.status_new"),
-            ]):
-                self.status_combo.setItemText(i, tr(_key))
+            self._retranslate_filter_combo(self.status_combo, status_label)
         finally:
             self.status_combo.blockSignals(False)
+        self.category_combo.blockSignals(True)
+        try:
+            self._retranslate_filter_combo(self.category_combo, category_label)
+        finally:
+            self.category_combo.blockSignals(False)
 
         # Table column headers and filter placeholder text
         new_column_names = [
@@ -5865,6 +5859,9 @@ class MainWindow(QMainWindow):
             # that shouldn't be clobbered by a language switch.
             if self._editor_dock_entry_idx is None:
                 self.editor_dock_key_label.setText(tr("strings_tab.no_row_selected"))
+            elif 0 <= self._editor_dock_entry_idx < len(self.entries):
+                self.editor_dock_status_label.setText(
+                    status_label(self.entries[self._editor_dock_entry_idx].status))
 
         # Side-docked Test Plan (built lazily on first use — skip if never opened)
         if getattr(self, "test_plan_dock", None) is not None:
@@ -8151,13 +8148,23 @@ class MainWindow(QMainWindow):
 
         # Always include standard categories, even if no entries exist for them yet
         standard_categories = {"Ships", "Ship Items", CATEGORY_MISSIONS, "Commodities", "Other"}
-        categories = sorted(standard_categories | entry_categories)
+        categories = sorted(standard_categories | entry_categories,
+                            key=lambda c: category_label(c).lower())
 
         self.category_combo.blockSignals(True)
         self.category_combo.clear()
         self.category_combo.addItem(tr("filters.status_all"), userData="All")
-        self.category_combo.addItems(categories)
+        for category in categories:
+            self.category_combo.addItem(category_label(category), userData=category)
         self.category_combo.blockSignals(False)
+
+    @staticmethod
+    def _retranslate_filter_combo(combo: QComboBox, label) -> None:
+        """Set each item's text again from its English userData."""
+        for i in range(combo.count()):
+            internal = combo.itemData(i)
+            combo.setItemText(
+                i, tr("filters.status_all") if internal == "All" else label(internal))
 
     def _entry_index_for_row(self, row: int) -> int:
         """Map a visual table row to an index into self.entries."""
@@ -8215,7 +8222,7 @@ class MainWindow(QMainWindow):
                         self.editor_dock_text.setPlainText(visual)
                     finally:
                         self._editor_dock_loading = False
-                self.editor_dock_status_label.setText(entry.status)
+                self.editor_dock_status_label.setText(status_label(entry.status))
 
     def _on_preview_row_changed(self, current: QModelIndex, _previous: QModelIndex) -> None:
         """Refresh the preview pane and editor dock when the selected row changes."""

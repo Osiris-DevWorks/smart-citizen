@@ -316,6 +316,38 @@
       "ht": "",
       "at": "신규"
     },
+    "category_ships": {
+      "ht": "",
+      "at": "함선"
+    },
+    "category_ship_items": {
+      "ht": "",
+      "at": "함선 부품"
+    },
+    "category_gear": {
+      "ht": "",
+      "at": "장비"
+    },
+    "category_missions": {
+      "ht": "",
+      "at": "미션"
+    },
+    "category_commodities": {
+      "ht": "",
+      "at": "상품"
+    },
+    "category_journal": {
+      "ht": "",
+      "at": "저널"
+    },
+    "category_medical_consumables": {
+      "ht": "",
+      "at": "의료 소모품"
+    },
+    "category_other": {
+      "ht": "",
+      "at": "기타"
+    },
     "hide_unmodified": {
       "ht": "",
       "at": "수정되지 않은 항목 숨기기"

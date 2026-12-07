@@ -316,6 +316,38 @@
       "ht": "",
       "at": "Новые"
     },
+    "category_ships": {
+      "ht": "",
+      "at": "Корабли"
+    },
+    "category_ship_items": {
+      "ht": "",
+      "at": "Модули кораблей"
+    },
+    "category_gear": {
+      "ht": "",
+      "at": "Снаряжение"
+    },
+    "category_missions": {
+      "ht": "",
+      "at": "Миссии"
+    },
+    "category_commodities": {
+      "ht": "",
+      "at": "Товары"
+    },
+    "category_journal": {
+      "ht": "",
+      "at": "Журнал"
+    },
+    "category_medical_consumables": {
+      "ht": "",
+      "at": "Медицинские расходники"
+    },
+    "category_other": {
+      "ht": "",
+      "at": "Прочее"
+    },
     "hide_unmodified": {
       "ht": "",
       "at": "Скрыть без изменений"
