@@ -154,7 +154,6 @@ Smart Citizen также включает инструментарий из:
 ### Поддержите проект
 Smart Citizen полностью бесплатен. Если вы находите его полезным:
 - 💳 [Пожертвование через PayPal](https://www.paypal.com/ncp/payment/YAWXHMGZH8T76)
-- 💰 [Пожертвование через Venmo](https://venmo.com/u/Amr-Abouelleil)
 
 ## Другие инструменты от Osiris DevWorks
 

@@ -154,7 +154,6 @@
 ### 支援本專案
 智慧公民完全免費。如果你覺得它有價值：
 - 💳 [透過 PayPal 捐贈](https://www.paypal.com/ncp/payment/YAWXHMGZH8T76)
-- 💰 [透過 Venmo 捐贈](https://venmo.com/u/Amr-Abouelleil)
 
 ## Osiris DevWorks 的其他工具
 

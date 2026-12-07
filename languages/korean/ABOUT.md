@@ -154,7 +154,6 @@ Smart Citizen은 다음의 업스트림 도구도 함께 번들로 제공합니�
 ### 이 프로젝트 지원하기
 Smart Citizen은 완전히 무료입니다. 가치 있다고 느끼신다면:
 - 💳 [PayPal로 후원하기](https://www.paypal.com/ncp/payment/YAWXHMGZH8T76)
-- 💰 [Venmo로 후원하기](https://venmo.com/u/Amr-Abouelleil)
 
 ## Osiris DevWorks의 다른 도구
 

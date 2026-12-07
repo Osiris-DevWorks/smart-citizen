@@ -154,7 +154,6 @@ Smart Citizen ayrıca şu kaynaklardan gelen üst akış araçlarını da paketl
 ### Bu Projeyi Destekleyin
 Smart Citizen tamamen ücretsizdir. Değerli buluyorsanız:
 - 💳 [PayPal ile Bağış Yapın](https://www.paypal.com/ncp/payment/YAWXHMGZH8T76)
-- 💰 [Venmo ile Bağış Yapın](https://venmo.com/u/Amr-Abouelleil)
 
 ## Osiris DevWorks'ün Diğer Araçları
 
