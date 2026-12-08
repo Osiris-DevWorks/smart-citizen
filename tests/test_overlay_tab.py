@@ -10,7 +10,7 @@ pytestmark = pytest.mark.unit
 
 
 # The drawer tabs new in 4.0.0 start off; 3.0.1's stay on.
-NEW_IN_4_0_0 = ("order", "finder", "commodity", "ship", "player", "info")
+NEW_IN_4_0_0 = ("finder", "commodity", "ship", "player", "info")
 FROM_3_0_1 = ("blueprints", "minerals", "crafting")
 
 
@@ -26,7 +26,8 @@ def test_options_default_on_but_three_alerts_and_the_new_tabs(json_backend):
     # #523's alerts: the glow (the one there was) and the flash start on.
     # The drawer tabs new in 4.0.0 start off.
     off = {"alert_color", "alert_bigger", "alert_sound"} | {
-        AppSettings.SCO_DRAWER_SECTION_PREFIX + name for name in NEW_IN_4_0_0}
+        AppSettings.SCO_DRAWER_SECTION_PREFIX + name for name in NEW_IN_4_0_0} | {
+        AppSettings.SCO_CRAFT_ORDER}
     for name in AppSettings.SCO_OPTION_SETTING:
         assert AppSettings.get_sco_option(name) is (name not in off), name
 

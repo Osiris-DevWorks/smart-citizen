@@ -3850,6 +3850,14 @@
       "ht": "",
       "at": "Taranabilir bir şey veya eşya adı yazın..."
     },
+    "crafting_tab_search": {
+      "ht": "",
+      "at": "Ara"
+    },
+    "crafting_tab_craft": {
+      "ht": "",
+      "at": "Üret"
+    },
     "minerals_none": {
       "ht": "",
       "at": "Henüz mineral verisi yok. Yapılandırma sekmesinde \"Data.p4k Dosyasından Çıkar\" düğmesine tıklayın (Gelişmiş mod)."
@@ -3898,10 +3906,6 @@
       "ht": "",
       "at": "Buradaki mineraller: {minerals}"
     },
-    "section_order": {
-      "ht": "",
-      "at": "Sipariş"
-    },
     "order_search_placeholder": {
       "ht": "",
       "at": "Siparişe bir eşya ekle..."
@@ -3912,7 +3916,7 @@
     },
     "order_empty": {
       "ht": "",
-      "at": "Siparişte henüz bir şey yok. Eşya eklemek için aşağıda arayın."
+      "at": "Siparişte henüz bir şey yok. Bir eşya eklemek için yukarıdaki arama kutusuna yazın."
     },
     "order_no_data": {
       "ht": "",
@@ -5136,13 +5140,13 @@
       "ht": "",
       "at": "Bu bir kısayol olamaz. Bir harf, rakam, sembol, Boşluk, Tab veya gezinme tuşuyla (oklar, Home, End, Page Up/Down, Insert, Delete) birlikte Ctrl, Alt veya Win tuşunu basılı tutun; isterseniz Shift de ekleyin. Bir F tuşu veya Pause tek başına da çalışır."
     },
-    "drawer_order": {
+    "craft_order": {
       "ht": "",
-      "at": "Sipariş"
+      "at": "Üret"
     },
-    "drawer_order_hint": {
+    "craft_order_hint": {
       "ht": "",
-      "at": "Bir üretim siparişi oluşturun ve gereken her malzemeyi kaliteye göre görün. DataForge çıkarması gerekir."
+      "at": "Üretim'e Ara ve Üret sekmelerini ekler. Üret, bir üretim siparişi oluşturur ve gereken her malzemeyi kaliteye göre gösterir. DataForge çıkarımı gerekir."
     },
     "drawer_commodity": {
       "ht": "",

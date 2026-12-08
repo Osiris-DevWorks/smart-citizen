@@ -3850,6 +3850,14 @@
       "ht": "",
       "at": "Scanbares Objekt oder Gegenstand eingeben..."
     },
+    "crafting_tab_search": {
+      "ht": "",
+      "at": "Suchen"
+    },
+    "crafting_tab_craft": {
+      "ht": "",
+      "at": "Herstellen"
+    },
     "minerals_none": {
       "ht": "",
       "at": "Noch keine Mineraldaten. Klicke im Konfiguration-Tab auf „Aus Data.p4k extrahieren“ (erweiterte Ansicht)."
@@ -3898,10 +3906,6 @@
       "ht": "",
       "at": "Mineralien hier: {minerals}"
     },
-    "section_order": {
-      "ht": "",
-      "at": "Auftrag"
-    },
     "order_search_placeholder": {
       "ht": "",
       "at": "Gegenstand zum Auftrag hinzufügen..."
@@ -3912,7 +3916,7 @@
     },
     "order_empty": {
       "ht": "",
-      "at": "Noch nichts im Auftrag. Suche unten, um einen Gegenstand hinzuzufügen."
+      "at": "Noch nichts im Auftrag. Tippe oben ins Suchfeld, um einen Gegenstand hinzuzufügen."
     },
     "order_no_data": {
       "ht": "",
@@ -5136,13 +5140,13 @@
       "ht": "",
       "at": "Das kann kein Tastenkürzel sein. Halte Strg, Alt oder Win mit einem Buchstaben, einer Ziffer, einem Symbol, der Leertaste, Tab oder einer Navigationstaste (Pfeile, Pos1, Ende, Bild auf/ab, Einfg, Entf), auf Wunsch auch Umschalt. Eine F-Taste oder Pause geht auch allein."
     },
-    "drawer_order": {
+    "craft_order": {
       "ht": "",
-      "at": "Auftrag"
+      "at": "Herstellen"
     },
-    "drawer_order_hint": {
+    "craft_order_hint": {
       "ht": "",
-      "at": "Stelle einen Herstellungsauftrag zusammen und sieh jedes nötige Material, nach Qualität. Erfordert eine DataForge-Extraktion."
+      "at": "Fügt der Herstellung die Tabs Suchen und Herstellen hinzu. Herstellen erstellt einen Handwerksauftrag und zeigt jedes benötigte Material nach Qualität. Erfordert eine DataForge-Extraktion."
     },
     "drawer_commodity": {
       "ht": "",

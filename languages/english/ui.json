@@ -3614,6 +3614,14 @@
       "ht": "Type a scannable or item name...",
       "at": ""
     },
+    "crafting_tab_search": {
+      "ht": "Search",
+      "at": ""
+    },
+    "crafting_tab_craft": {
+      "ht": "Craft",
+      "at": ""
+    },
     "minerals_none": {
       "ht": "No mineral data yet. Extract from Data.p4k on the Config tab (Advanced mode).",
       "at": ""
@@ -3662,10 +3670,6 @@
       "ht": "Minerals here: {minerals}",
       "at": ""
     },
-    "section_order": {
-      "ht": "Order",
-      "at": ""
-    },
     "order_search_placeholder": {
       "ht": "Add an item to the order...",
       "at": ""
@@ -3675,7 +3679,7 @@
       "at": ""
     },
     "order_empty": {
-      "ht": "Nothing on the order yet. Search below to add an item.",
+      "ht": "Nothing on the order yet. Type in the search box above to add an item.",
       "at": ""
     },
     "order_no_data": {
@@ -4900,12 +4904,12 @@
       "ht": "This cannot be a hotkey. Hold Ctrl, Alt or Win with a letter, number, symbol, Space, Tab or navigation key (arrows, Home, End, Page Up/Down, Insert, Delete), and Shift too if you like. An F key or Pause also works on its own.",
       "at": ""
     },
-    "drawer_order": {
-      "ht": "Order",
+    "craft_order": {
+      "ht": "Craft",
       "at": ""
     },
-    "drawer_order_hint": {
-      "ht": "Build a crafting order and see every material it needs, by quality. Requires a DataForge extraction.",
+    "craft_order_hint": {
+      "ht": "Adds Search and Craft tabs to Crafting. Craft builds a crafting order and shows every material it needs, by quality. Requires a DataForge extraction.",
       "at": ""
     },
     "drawer_commodity": {

@@ -65,10 +65,10 @@ from PyQt6.QtGui import (
     QScreen, QTransform,
 )
 from PyQt6.QtWidgets import (
-    QWIDGETSIZE_MAX, QApplication, QBoxLayout, QCheckBox, QFrame, QGraphicsDropShadowEffect,
-    QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget, QListWidgetItem, QPushButton,
-    QStackedWidget, QStyledItemDelegate, QStyleOptionViewItem, QTreeWidget, QTreeWidgetItem,
-    QVBoxLayout, QWidget,
+    QWIDGETSIZE_MAX, QApplication, QBoxLayout, QButtonGroup, QCheckBox, QFrame,
+    QGraphicsDropShadowEffect, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
+    QListWidgetItem, QPushButton, QStackedWidget, QStyledItemDelegate, QStyleOptionViewItem,
+    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, game_screen
@@ -907,17 +907,6 @@ def _crafting_icon() -> QPainterPath:
     return path
 
 
-def _order_icon() -> QPainterPath:
-    """A clipboard with three ticked lines: the crafting order."""
-    path = QPainterPath()
-    _polyline(path, (6, 5), (18, 5), (18, 21), (6, 21), close=True)
-    _polyline(path, (9, 3), (15, 3), (15, 7), (9, 7), close=True)
-    for y in (11, 15, 19):
-        _polyline(path, (8.5, y - 1), (9.5, y), (11, y - 2))
-        _polyline(path, (13, y - 1), (16, y - 1))
-    return path
-
-
 def _finder_icon() -> QPainterPath:
     """A magnifying glass, handle bottom right: the item finder."""
     path = QPainterPath()
@@ -936,12 +925,23 @@ def _commodity_icon() -> QPainterPath:
     return path
 
 
+# The Crafting section's two sub-tabs (4.0.0), in their order under its
+# search box: Search (a mineral lists what it goes into, an item what it
+# needs) and Craft (the crafting order, once a drawer tab of its own).
+CRAFTING_SEARCH = "search"
+CRAFTING_CRAFT = "craft"
+CRAFTING_MODES = (CRAFTING_SEARCH, CRAFTING_CRAFT)
+# What the one search box says on each sub-tab.
+CRAFTING_PLACEHOLDERS = {
+    CRAFTING_SEARCH: "sco.crafting_search_placeholder",
+    CRAFTING_CRAFT: "sco.order_search_placeholder",
+}
+
 # Drawer sections in handle order, each with its icon on a 24-unit grid.
 SECTION_ICONS = {
     "blueprints": _blueprints_icon,
     "minerals": _minerals_icon,
     "crafting": _crafting_icon,
-    "order": _order_icon,
     "finder": _finder_icon,
     "commodity": _commodity_icon,
     # The game telemetry tabs (#636), icons in sco_telemetry.
@@ -986,6 +986,17 @@ def drawer_panel_style(colors: OverlayColors, alpha: int = DRAWER_ALPHA) -> str:
             }}
             QPushButton:hover {{ border-color: {colors.accent}; color: {colors.accent}; }}
             QPushButton:disabled {{ color: {colors.secondary}; }}
+            QPushButton#scoSubTab {{ border-radius: 0; padding: 3px 8px; }}
+            QPushButton#scoSubTab[edge="first"] {{
+                border-top-left-radius: 3px; border-bottom-left-radius: 3px;
+            }}
+            QPushButton#scoSubTab[edge="last"] {{
+                border-top-right-radius: 3px; border-bottom-right-radius: 3px;
+            }}
+            QPushButton#scoSubTab:checked, QPushButton#scoSubTab:checked:hover {{
+                background: {colors.accent}; color: {colors.background};
+                border-color: {colors.accent}; font-weight: bold;
+            }}
             QCheckBox::indicator, QListWidget::indicator, QTreeWidget::indicator {{
                 width: 10px; height: 10px; border: 1px solid {colors.text};
                 background: transparent;
@@ -1315,8 +1326,9 @@ class BlueprintDrawer(QWidget):
         self._meta: dict = {}
         self._owned: set = set()
         # Each item's live name, its Tag Builder tag included, by its bare
-        # name in any case (``set_tagged_names``), and whether Blueprints,
-        # Crafting and Order show it (the Overlay tab's Show Tag Builder tags).
+        # name in any case (``set_tagged_names``), and whether Blueprints and
+        # Crafting's Search and Craft show it (the Overlay tab's Show Tag
+        # Builder tags).
         self._tagged: dict[str, str] = {}
         self._show_tags = AppSettings.SCO_OPTION_SETTING[AppSettings.SCO_ITEM_TAGS][1]
         self._expanded = False
@@ -1388,15 +1400,10 @@ class BlueprintDrawer(QWidget):
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         self._mineral_tree.itemChanged.connect(self._on_mineral_watch_changed)
         self._mineral_note = self._add_note(self._mineral_tree)
-        # Crafting: a mineral lists what it goes into, an item what it needs.
-        self._crafting_search, self._crafting_tree, crafting_page = self._search_page(
-            self._render_crafting)
-        self._crafting_note = self._add_note(self._crafting_tree)
-
-        # Order (4.0.0): a crafting order and everything it needs.
-        self._order = OrderSection()
-        self._order.watch_requested.connect(self._watch_ores)
-        self._order.set_display_name(self.shown_name)
+        # Crafting: one search box over two sub-tabs (4.0.0). Search: a
+        # mineral lists what it goes into, an item what it needs. Craft: a
+        # crafting order and everything it needs, the box adding items to it.
+        crafting_page = self._build_crafting_page()
 
         # Item Finder (4.0.0): the shops that sell an item, from UEX.
         self._shops: Optional[ShopData] = None
@@ -1429,7 +1436,7 @@ class BlueprintDrawer(QWidget):
         self._sections = QStackedWidget(self._panel)
         self._section_pages = dict(zip(
             SECTION_ICONS,
-            (bp_page, mineral_page, crafting_page, self._order, finder_page, self._commodity,
+            (bp_page, mineral_page, crafting_page, finder_page, self._commodity,
              self._ship, self._player, self._info)))
         # Layouts (#631): the saved layouts of the detached tabs, always the
         # last tab. Imported here because sco_detach imports this module.
@@ -1511,7 +1518,9 @@ class BlueprintDrawer(QWidget):
         self._search.setPlaceholderText(tr("sco.drawer_search_placeholder"))
         self._owned_only.setText(tr("sco.drawer_owned_only"))
         self._mineral_search.setPlaceholderText(tr("sco.minerals_search_placeholder"))
-        self._crafting_search.setPlaceholderText(tr("sco.crafting_search_placeholder"))
+        self._crafting_search.setPlaceholderText(tr(CRAFTING_PLACEHOLDERS[self._crafting_mode]))
+        for mode, button in self._crafting_tabs.items():
+            button.setText(tr(f"sco.crafting_tab_{mode}"))
         self._finder_search.setPlaceholderText(tr("sco.finder_search_placeholder"))
         self._decoder_check.setText(tr("overlay.scan_decoder"))
         self._decoder_check.setToolTip(tr("overlay.scan_decoder_hint"))
@@ -1556,7 +1565,7 @@ class BlueprintDrawer(QWidget):
     @staticmethod
     def _add_note(above: QWidget) -> QLabel:
         """A hidden note line just above *above*, a section's list or tree,
-        on the same page (#627). It is the Order tab's status style: word
+        on the same page (#627). It is the Craft sub-tab's status style: word
         wrapped in the secondary colour, so a long note wraps inside the
         panel. As a list row it was cut off at the panel's width."""
         page = above.parentWidget()
@@ -1573,6 +1582,93 @@ class BlueprintDrawer(QWidget):
         """Show *note* with ``tr(key)`` when *shown*, else hide it."""
         note.setText(tr(key) if shown else "")
         note.setHidden(not shown)
+
+    def _build_crafting_page(self) -> QWidget:
+        """The Crafting section: its search box, the Search and Craft
+        sub-tabs under it (shown while the Overlay tab's Craft switch is
+        on, ``set_craft_order``), then the sub-tab's page. Each sub-tab keeps
+        its own text in the one box."""
+        page = QWidget()
+        self._crafting_search = DrawerSearch(page)
+        self._crafting_search.textChanged.connect(self._on_crafting_text)
+        self._crafting_mode = CRAFTING_SEARCH
+        self._crafting_texts = {mode: "" for mode in CRAFTING_MODES}
+        self._craft_order_on = AppSettings.SCO_OPTION_SETTING[AppSettings.SCO_CRAFT_ORDER][1]
+        self._crafting_tab_row = QWidget(page)
+        row = QHBoxLayout(self._crafting_tab_row)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        group = QButtonGroup(self._crafting_tab_row)
+        self._crafting_tabs: dict[str, QPushButton] = {}
+        for mode in CRAFTING_MODES:
+            button = QPushButton(self._crafting_tab_row)
+            button.setObjectName("scoSubTab")
+            button.setCheckable(True)
+            button.setChecked(mode == self._crafting_mode)
+            button.setProperty("edge", "first" if mode == CRAFTING_MODES[0] else "last")
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.clicked.connect(lambda _checked, m=mode: self.set_crafting_mode(m))
+            group.addButton(button)
+            row.addWidget(button, 1)
+            self._crafting_tabs[mode] = button
+        self._crafting_tab_row.setVisible(self._craft_order_on)
+
+        search_page = QWidget()
+        self._crafting_tree = QTreeWidget(search_page)
+        self._crafting_tree.setHeaderHidden(True)
+        search_layout = QVBoxLayout(search_page)
+        search_layout.setContentsMargins(0, 0, 0, 0)
+        search_layout.addWidget(self._crafting_tree)
+        self._crafting_note = self._add_note(self._crafting_tree)
+        # Craft: the order. The section's own search box is fed from this
+        # page's box, so it stays hidden.
+        self._order = OrderSection()
+        self._order.search.hide()
+        self._order.watch_requested.connect(self._watch_ores)
+        self._order.set_display_name(self.shown_name)
+        self._crafting_stack = QStackedWidget(page)
+        self._crafting_stack.addWidget(search_page)
+        self._crafting_stack.addWidget(self._order)
+
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 4, 0, 0)
+        layout.addWidget(self._crafting_search)
+        layout.addWidget(self._crafting_tab_row)
+        layout.addWidget(self._crafting_stack)
+        return page
+
+    @property
+    def crafting_mode(self) -> str:
+        """The Crafting sub-tab showing, one of ``CRAFTING_MODES``."""
+        return self._crafting_mode
+
+    def set_crafting_mode(self, mode: str) -> None:
+        """Show the Crafting sub-tab *mode*, the box back to its text there.
+        Craft only while its switch is on."""
+        if mode not in CRAFTING_MODES or (mode == CRAFTING_CRAFT and not self._craft_order_on):
+            mode = CRAFTING_SEARCH
+        self._crafting_mode = mode
+        self._crafting_stack.setCurrentIndex(CRAFTING_MODES.index(mode))
+        for name, button in self._crafting_tabs.items():
+            button.setChecked(name == mode)
+        self._crafting_search.setPlaceholderText(tr(CRAFTING_PLACEHOLDERS[mode]))
+        self._crafting_search.setText(self._crafting_texts[mode])
+
+    def set_craft_order(self, on: bool) -> None:
+        """The Overlay tab's Craft switch: the Search and Craft sub-tabs
+        show, or Crafting is its search alone."""
+        self._craft_order_on = on
+        self._crafting_tab_row.setVisible(on)
+        if not on and self._crafting_mode == CRAFTING_CRAFT:
+            self.set_crafting_mode(CRAFTING_SEARCH)
+
+    def _on_crafting_text(self, text: str) -> None:
+        """The Crafting box's text, for the sub-tab showing."""
+        self._crafting_texts[self._crafting_mode] = text
+        if self._crafting_mode == CRAFTING_CRAFT:
+            self._order.search.setText(text)
+        else:
+            self._render_crafting()
 
     def _search_page(self, render) -> tuple[QLineEdit, QTreeWidget, QWidget]:
         page = QWidget()
@@ -1835,7 +1931,7 @@ class BlueprintDrawer(QWidget):
         self._render_minerals()
 
     def _watch_ores(self, ores) -> None:
-        """The Order section's Watch minerals: add these ores to the watch list."""
+        """The Craft sub-tab's Watch minerals: add these ores to the watch list."""
         added = set(ores) - self._watched
         if not added:
             return
@@ -1910,7 +2006,7 @@ class BlueprintDrawer(QWidget):
     def set_tagged_names(self, tagged: dict) -> None:
         """Each item's live name with its Tag Builder tag, ``{bare name:
         tagged name}`` (``blueprint_meta.build_blueprint_metadata``'s
-        *tagged_names*). Shown in Blueprints, Crafting and Order while
+        *tagged_names*). Shown in Blueprints and Crafting (Search and Craft) while
         ``set_show_tags`` is on."""
         new = {name.casefold(): value for name, value in tagged.items()}
         if new == self._tagged:
@@ -1926,7 +2022,7 @@ class BlueprintDrawer(QWidget):
         self._redraw_names()
 
     def shown_name(self, name: str) -> str:
-        """*name* as Blueprints, Crafting and Order show it: with its Tag
+        """*name* as Blueprints and Crafting (Search and Craft) show it: with its Tag
         Builder tag while tags are shown and the item has one, else as it is.
         Owned names, saved orders and Copy keep the bare name."""
         if not self._show_tags:
@@ -2276,7 +2372,7 @@ class BlueprintDrawer(QWidget):
         node.setToolTip(1, tooltip)
 
     def _render_crafting(self) -> None:
-        needle = self._crafting_search.text().strip().lower()
+        needle = self._crafting_texts[CRAFTING_SEARCH].strip().lower()
         tree = self._crafting_tree
         tree.clear()
         self._show_note(self._crafting_note, "sco.crafting_none", not self._crafting.materials)
@@ -2584,6 +2680,7 @@ class ScoOverlay(QObject):
         self._show_drawer = on(AppSettings.SCO_DRAWER)
         self.drawer.set_sections(
             [name for name in SECTION_ICONS if on(AppSettings.SCO_DRAWER_SECTION_PREFIX + name)])
+        self.drawer.set_craft_order(on(AppSettings.SCO_CRAFT_ORDER))
         self.drawer.set_show_tags(on(AppSettings.SCO_ITEM_TAGS))
         if self._running:
             self._sync_windows()

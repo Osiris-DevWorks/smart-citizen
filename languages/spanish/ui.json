@@ -3850,6 +3850,14 @@
       "ht": "",
       "at": "Escribe algo escaneable o un objeto..."
     },
+    "crafting_tab_search": {
+      "ht": "",
+      "at": "Buscar"
+    },
+    "crafting_tab_craft": {
+      "ht": "",
+      "at": "Fabricar"
+    },
     "minerals_none": {
       "ht": "",
       "at": "Aún no hay datos de minerales. Haz clic en «Extraer desde Data.p4k» en la pestaña Configuración (modo avanzado)."
@@ -3898,10 +3906,6 @@
       "ht": "",
       "at": "Minerales aquí: {minerals}"
     },
-    "section_order": {
-      "ht": "",
-      "at": "Pedido"
-    },
     "order_search_placeholder": {
       "ht": "",
       "at": "Añadir un objeto al pedido..."
@@ -3912,7 +3916,7 @@
     },
     "order_empty": {
       "ht": "",
-      "at": "El pedido está vacío. Busca abajo para añadir un objeto."
+      "at": "El pedido está vacío. Escribe en el cuadro de búsqueda de arriba para añadir un objeto."
     },
     "order_no_data": {
       "ht": "",
@@ -5136,13 +5140,13 @@
       "ht": "",
       "at": "Esto no puede ser un atajo. Mantén pulsada Ctrl, Alt o Win con una letra, un número, un símbolo, Espacio, Tab o una tecla de navegación (flechas, Inicio, Fin, Re Pág/Av Pág, Insert, Supr), y también Mayús si quieres. Una tecla F o Pausa también sirve sola."
     },
-    "drawer_order": {
+    "craft_order": {
       "ht": "",
-      "at": "Pedido"
+      "at": "Fabricar"
     },
-    "drawer_order_hint": {
+    "craft_order_hint": {
       "ht": "",
-      "at": "Arma un pedido de fabricación y mira cada material que necesita, por calidad. Requiere una extracción de DataForge."
+      "at": "Añade las pestañas Buscar y Fabricar a Fabricación. Fabricar crea un pedido de fabricación y muestra cada material que necesita, por calidad. Requiere una extracción de DataForge."
     },
     "drawer_commodity": {
       "ht": "",

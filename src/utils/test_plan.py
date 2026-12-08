@@ -95,7 +95,7 @@ TEST_SECTIONS: list[dict] = [
         "items": [
             "After More > Clear Cache, answer No to the Extract from Data.p4k prompt, then click Start Overlay: it starts with no message box.",
             "Open the drawer's Minerals tab: a note says to use Extract from Data.p4k on the Config tab. Click that button: the list fills.",
-            "Keep the overlay running and generate with Missions and Commodities ticked: Blueprints, Crafting and Order fill in, with no restart.",
+            "Keep the overlay running and generate with Missions and Commodities ticked: Blueprints and Crafting (Search and Craft) fill in, with no restart.",
         ],
     },
     {
@@ -108,15 +108,19 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "Overlay: new tabs off by default",
         "items": [
-            "Install over 3.0.1, start the overlay: the drawer shows Blueprints, Minerals and Crafting only. Order, Item Finder, Commodity, Ship, Player and Info are unticked.",
-            "Overlay tab: tick Order, Item Finder and Commodity. Their tabs appear in the running drawer at once. Restart: they are still ticked.",
+            "Install over 3.0.1, start the overlay: the drawer shows Blueprints, Minerals and Crafting only. Item Finder, Commodity, Ship, Player, Info and Craft are unticked.",
+            "Overlay tab: tick Item Finder, Commodity and Craft. Their tabs appear in the running drawer at once. Restart: they are still ticked.",
             "Tick Read game telemetry: Ship, Player and Info tick themselves and their tabs appear. Untick Ship: only its tab goes.",
         ],
     },
     {
-        "title": "Overlay: Order tab",
+        "title": "Overlay: Craft tab in Crafting",
         "items": [
-            "Extract DataForge, then generate with Commodities ticked. Drawer Order tab: search an item and click it. It shows as a line, and the Order summary lists its materials.",
+            "Overlay tab: tick Craft under Crafting. The drawer's Crafting tab shows Search and Craft under its search box; the open one is filled in the accent colour. There is no Order tab of its own any more.",
+            "Type a mineral on Search, switch to Craft and type an item, then switch back: each tab still has its own text and results.",
+            "Untick Craft: the Search / Craft tabs go and Crafting is its search alone. Untick Crafting: Craft greys out.",
+            "Drag the Crafting tab off the drawer: its window has both Search and Craft. Put it back: both are in the drawer again.",
+            "Extract DataForge, then generate with Commodities ticked. Crafting > Craft: type an item in the search box and click it. It shows as a line, and the Order summary lists its materials.",
             "Open a line: each slot shows its material and amount. Drag a quality slider: the stat bonuses change.",
             "Compare one blueprint with RK Crafting Central: same materials, amounts and stat bonuses at the same qualities.",
             "Click Copy, then paste in Discord: the order and its materials.",

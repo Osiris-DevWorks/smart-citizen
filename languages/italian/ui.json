@@ -3850,6 +3850,14 @@
       "ht": "",
       "at": "Scrivi un elemento scansionabile o un oggetto..."
     },
+    "crafting_tab_search": {
+      "ht": "",
+      "at": "Cerca"
+    },
+    "crafting_tab_craft": {
+      "ht": "",
+      "at": "Crea"
+    },
     "minerals_none": {
       "ht": "",
       "at": "Nessun dato sui minerali. Fai clic su \"Estrai da Data.p4k\" nella scheda Config (modalità Avanzata)."
@@ -3898,10 +3906,6 @@
       "ht": "",
       "at": "Minerali qui: {minerals}"
     },
-    "section_order": {
-      "ht": "",
-      "at": "Ordine"
-    },
     "order_search_placeholder": {
       "ht": "",
       "at": "Aggiungi un oggetto all'ordine..."
@@ -3912,7 +3916,7 @@
     },
     "order_empty": {
       "ht": "",
-      "at": "L'ordine è vuoto. Cerca qui sotto per aggiungere un oggetto."
+      "at": "L'ordine è ancora vuoto. Scrivi nella casella di ricerca qui sopra per aggiungere un oggetto."
     },
     "order_no_data": {
       "ht": "",
@@ -5136,13 +5140,13 @@
       "ht": "",
       "at": "Questa non può essere una scorciatoia. Tieni premuto Ctrl, Alt o Win con una lettera, un numero, un simbolo, Spazio, Tab o un tasto di navigazione (frecce, Home, Fine, Pag su/giù, Ins, Canc), e anche Maiusc se vuoi. Un tasto F o Pausa funziona anche da solo."
     },
-    "drawer_order": {
+    "craft_order": {
       "ht": "",
-      "at": "Ordine"
+      "at": "Crea"
     },
-    "drawer_order_hint": {
+    "craft_order_hint": {
       "ht": "",
-      "at": "Prepara un ordine di fabbricazione e vedi ogni materiale necessario, per qualità. Richiede un'estrazione DataForge."
+      "at": "Aggiunge le schede Cerca e Crea a Fabbricazione. Crea prepara un ordine di crafting e mostra ogni materiale necessario, per qualità. Richiede un'estrazione DataForge."
     },
     "drawer_commodity": {
       "ht": "",

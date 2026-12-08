@@ -3850,6 +3850,14 @@
       "ht": "",
       "at": "スキャン対象またはアイテム名を入力..."
     },
+    "crafting_tab_search": {
+      "ht": "",
+      "at": "検索"
+    },
+    "crafting_tab_craft": {
+      "ht": "",
+      "at": "製作"
+    },
     "minerals_none": {
       "ht": "",
       "at": "鉱物データがまだありません。「設定」タブの「Data.p4k から抽出」をクリックしてください（詳細モード）。"
@@ -3898,10 +3906,6 @@
       "ht": "",
       "at": "ここの鉱物：{minerals}"
     },
-    "section_order": {
-      "ht": "",
-      "at": "注文"
-    },
     "order_search_placeholder": {
       "ht": "",
       "at": "注文にアイテムを追加..."
@@ -3912,7 +3916,7 @@
     },
     "order_empty": {
       "ht": "",
-      "at": "注文はまだ空です。下で検索してアイテムを追加してください。"
+      "at": "注文はまだ空です。上の検索ボックスに入力してアイテムを追加してください。"
     },
     "order_no_data": {
       "ht": "",
@@ -5136,13 +5140,13 @@
       "ht": "",
       "at": "これはホットキーにできません。Ctrl、Alt、Win のいずれかを押しながら、英字、数字、記号、Space、Tab、または移動キー（矢印、Home、End、Page Up/Down、Insert、Delete）を押してください。Shift を加えてもかまいません。F キーや Pause は単独でも使えます。"
     },
-    "drawer_order": {
+    "craft_order": {
       "ht": "",
-      "at": "注文"
+      "at": "製作"
     },
-    "drawer_order_hint": {
+    "craft_order_hint": {
       "ht": "",
-      "at": "クラフト注文を組み立て、必要な素材をすべて品質別に確認します。DataForge の抽出が必要です。"
+      "at": "クラフトに「検索」と「製作」タブを追加します。「製作」ではクラフト注文を作成し、必要な素材を品質ごとにすべて表示します。DataForge の抽出が必要です。"
     },
     "drawer_commodity": {
       "ht": "",

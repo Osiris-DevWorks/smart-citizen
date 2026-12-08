@@ -3850,6 +3850,14 @@
       "ht": "",
       "at": "Tapez un élément scannable ou un objet..."
     },
+    "crafting_tab_search": {
+      "ht": "",
+      "at": "Rechercher"
+    },
+    "crafting_tab_craft": {
+      "ht": "",
+      "at": "Fabriquer"
+    },
     "minerals_none": {
       "ht": "",
       "at": "Pas encore de données de minéraux. Cliquez sur « Extraire depuis Data.p4k » dans l'onglet Paramètres (mode avancé)."
@@ -3898,10 +3906,6 @@
       "ht": "",
       "at": "Minéraux ici : {minerals}"
     },
-    "section_order": {
-      "ht": "",
-      "at": "Commande"
-    },
     "order_search_placeholder": {
       "ht": "",
       "at": "Ajouter un objet à la commande..."
@@ -3912,7 +3916,7 @@
     },
     "order_empty": {
       "ht": "",
-      "at": "La commande est vide. Cherchez ci-dessous pour ajouter un objet."
+      "at": "La commande est vide. Tapez dans la zone de recherche ci-dessus pour ajouter un objet."
     },
     "order_no_data": {
       "ht": "",
@@ -5136,13 +5140,13 @@
       "ht": "",
       "at": "Ceci ne peut pas servir de raccourci. Maintenez Ctrl, Alt ou Win avec une lettre, un chiffre, un symbole, Espace, Tab ou une touche de navigation (flèches, Origine, Fin, Page préc./suiv., Inser, Suppr), et Maj aussi si vous voulez. Une touche F ou Pause fonctionne aussi seule."
     },
-    "drawer_order": {
+    "craft_order": {
       "ht": "",
-      "at": "Commande"
+      "at": "Fabriquer"
     },
-    "drawer_order_hint": {
+    "craft_order_hint": {
       "ht": "",
-      "at": "Préparez une commande de fabrication et voyez chaque matériau nécessaire, par qualité. Nécessite une extraction DataForge."
+      "at": "Ajoute les onglets Rechercher et Fabriquer à Fabrication. Fabriquer crée une commande d'artisanat et affiche chaque matériau nécessaire, par qualité. Nécessite une extraction DataForge."
     },
     "drawer_commodity": {
       "ht": "",

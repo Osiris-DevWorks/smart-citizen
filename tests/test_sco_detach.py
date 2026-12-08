@@ -130,19 +130,19 @@ def test_a_click_still_opens_and_layouts_cannot_be_dragged(drawer):
 
 
 def test_the_window_x_and_a_drop_on_the_drawer_put_it_back(drawer):
-    assert drawer.detach_section("order", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
-    window = drawer._detached["order"]
+    assert drawer.detach_section("finder", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
+    window = drawer._detached["finder"]
     page = window.page
     window._close.click()
-    assert not drawer.is_detached("order")
+    assert not drawer.is_detached("finder")
     assert drawer._handle.sections == [*SECTION_ICONS, LAYOUTS_TAB]  # its old place
-    drawer.open_section("order")
+    drawer.open_section("finder")
     assert drawer._sections.currentWidget() is page
     assert _saved().tabs == {}
 
-    drawer.detach_section("order", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
-    drawer._detached["order"].dropped.emit("order", drawer.frameGeometry().center())
-    assert not drawer.is_detached("order")
+    drawer.detach_section("finder", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
+    drawer._detached["finder"].dropped.emit("finder", drawer.frameGeometry().center())
+    assert not drawer.is_detached("finder")
 
 
 def test_a_window_dropped_elsewhere_stays_and_is_saved_free(drawer):
@@ -260,7 +260,7 @@ def test_full_screen_fills_its_screen_and_goes_back(drawer, monkeypatch):
 
 def test_esc_leaves_full_screen_and_the_title_does_not_drag_it(drawer, monkeypatch):
     from PyQt6.QtGui import QKeyEvent
-    window = _off_the_game_screen(drawer, monkeypatch, "order")
+    window = _off_the_game_screen(drawer, monkeypatch, "finder")
     window.set_full_screen(True)
     at = window.geometry()
     press = _mouse(QEvent.Type.MouseButtonPress, QPoint(5, 5), Qt.MouseButton.LeftButton)
@@ -316,12 +316,12 @@ def test_only_its_search_boxes_take_the_keyboard(drawer):
 
 def test_tile_and_single_column_arrange_the_windows(drawer):
     area = _area()
-    for name in ("minerals", "order", "finder"):
+    for name in ("minerals", "crafting", "finder"):
         drawer.detach_section(name, QRect(QPoint(5, 5), sd.DETACHED_DEFAULT_SIZE))
     drawer._layouts_page._tile.click()
     state = _saved()
     assert state.arrangement == "tile" and state.screen == ""
-    rects = [QRect(*state.tabs[n]) for n in ("minerals", "order", "finder")]
+    rects = [QRect(*state.tabs[n]) for n in ("minerals", "crafting", "finder")]
     assert all(area.contains(r) for r in rects)
     assert rects[0].top() == rects[1].top() and rects[2].top() > rects[0].top()
     drawer._layouts_page._column.click()
@@ -335,7 +335,7 @@ def test_tile_and_single_column_arrange_the_windows(drawer):
 
 def test_arrange_buttons_need_a_detached_tab(drawer):
     assert not drawer._layouts_page._tile.isEnabled()
-    drawer.detach_section("order", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
+    drawer.detach_section("finder", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
     assert drawer._layouts_page._tile.isEnabled()
 
 
@@ -377,7 +377,7 @@ def test_saving_and_using_layouts(drawer):
 
 def test_a_layout_with_no_tabs_out_puts_every_tab_back(drawer):
     drawer.save_layout("Drawer only")
-    drawer.detach_section("order", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
+    drawer.detach_section("finder", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
     drawer.use_layout("Drawer only")
     assert drawer.detached_names() == []
     label = sd.layout_label(drawer.layouts()[0])
@@ -385,8 +385,8 @@ def test_a_layout_with_no_tabs_out_puts_every_tab_back(drawer):
 
 
 def test_a_rect_on_no_screen_is_brought_onto_one(drawer):
-    drawer.detach_section("order", QRect(QPoint(-50000, -50000), sd.DETACHED_DEFAULT_SIZE))
-    window = drawer._detached["order"]
+    drawer.detach_section("finder", QRect(QPoint(-50000, -50000), sd.DETACHED_DEFAULT_SIZE))
+    window = drawer._detached["finder"]
     assert _area().contains(window.geometry().topLeft())
 
 
@@ -406,21 +406,21 @@ def test_a_saved_state_comes_back_on_a_new_drawer(qapp, tmp_profile):
 
 def test_a_resize_by_the_player_is_saved_but_not_the_drawers_own(drawer, qapp):
     from tests.event_loop import pump_until
-    drawer.detach_section("order", QRect(QPoint(60, 60), sd.DETACHED_DEFAULT_SIZE))
+    drawer.detach_section("finder", QRect(QPoint(60, 60), sd.DETACHED_DEFAULT_SIZE))
     drawer.arrange("tile", "")
     drawer.set_detached_visible(True)
-    window = drawer._detached["order"]
+    window = drawer._detached["finder"]
     window.place(window.geometry())                    # the drawer's own: not reported
     assert _saved().arrangement == "tile"
     window.resize(window.width() - 30, window.height() - 30)
     assert pump_until(lambda: _saved().arrangement == "free", seconds=3)
-    assert _saved().tabs["order"][2] == window.width()
+    assert _saved().tabs["finder"][2] == window.width()
 
 
 def test_the_settings_follow_the_drawer_and_layouts_changed_is_sent(drawer):
     heard = []
     drawer.layouts_changed.connect(lambda: heard.append(1))
-    drawer.detach_section("order", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
+    drawer.detach_section("finder", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
     drawer._save_detached()
     drawer.save_layout("A")
     assert len(heard) == 2
@@ -428,9 +428,9 @@ def test_the_settings_follow_the_drawer_and_layouts_changed_is_sent(drawer):
 
 
 def test_arranged_state_off_the_overlay(qapp):
-    state = sd.arranged_state(["minerals", "order"], "column", "", None, "left")
+    state = sd.arranged_state(["minerals", "finder"], "column", "", None, "left")
     area = _area()
-    assert state.arrangement == "column" and list(state.tabs) == ["minerals", "order"]
+    assert state.arrangement == "column" and list(state.tabs) == ["minerals", "finder"]
     # The drawer on the left: the column goes down the right edge.
     x, _, width, _ = state.tabs["minerals"]
     assert x + width == area.right() + 1 - sd.ARRANGE_GAP
@@ -441,12 +441,12 @@ def test_arranged_state_off_the_overlay(qapp):
 
 def test_retranslate_names_the_windows_and_the_layouts_tab(drawer):
     from src.utils import i18n
-    drawer.detach_section("order", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
+    drawer.detach_section("finder", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
     i18n.set_language("german")
     try:
         drawer.retranslate_ui()
-        window = drawer._detached["order"]
-        assert window.windowTitle() == tr("sco.section_order")
+        window = drawer._detached["finder"]
+        assert window.windowTitle() == tr("sco.section_finder")
         assert drawer._layouts_page._tile.text() == "Kacheln"
     finally:
         i18n.set_language("english")

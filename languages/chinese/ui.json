@@ -3850,6 +3850,14 @@
       "ht": "",
       "at": "输入可扫描物或物品名称..."
     },
+    "crafting_tab_search": {
+      "ht": "",
+      "at": "搜索"
+    },
+    "crafting_tab_craft": {
+      "ht": "",
+      "at": "制作"
+    },
     "minerals_none": {
       "ht": "",
       "at": "还没有矿物数据。请在配置标签页点击“从 Data.p4k 提取”（高级模式）。"
@@ -3898,10 +3906,6 @@
       "ht": "",
       "at": "此处矿物：{minerals}"
     },
-    "section_order": {
-      "ht": "",
-      "at": "订单"
-    },
     "order_search_placeholder": {
       "ht": "",
       "at": "向订单添加物品..."
@@ -3912,7 +3916,7 @@
     },
     "order_empty": {
       "ht": "",
-      "at": "订单还是空的。在下方搜索以添加物品。"
+      "at": "订单还是空的。在上方的搜索框中输入以添加物品。"
     },
     "order_no_data": {
       "ht": "",
@@ -5136,13 +5140,13 @@
       "ht": "",
       "at": "这个不能用作热键。请按住 Ctrl、Alt 或 Win，再加一个字母、数字、符号、空格、Tab 或导航键（方向键、Home、End、Page Up/Down、Insert、Delete），也可以再加 Shift。F 键或 Pause 也可以单独使用。"
     },
-    "drawer_order": {
+    "craft_order": {
       "ht": "",
-      "at": "订单"
+      "at": "制作"
     },
-    "drawer_order_hint": {
+    "craft_order_hint": {
       "ht": "",
-      "at": "创建制造订单，按品质查看所需的每种材料。需要提取 DataForge。"
+      "at": "为制造添加“搜索”和“制作”标签。“制作”可建立制造订单，并按品质显示所需的每种材料。需要先提取 DataForge。"
     },
     "drawer_commodity": {
       "ht": "",

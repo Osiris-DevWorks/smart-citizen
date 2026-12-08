@@ -3850,6 +3850,14 @@
       "ht": "",
       "at": "스캔 대상 또는 아이템 이름 입력..."
     },
+    "crafting_tab_search": {
+      "ht": "",
+      "at": "검색"
+    },
+    "crafting_tab_craft": {
+      "ht": "",
+      "at": "제작하기"
+    },
     "minerals_none": {
       "ht": "",
       "at": "아직 광물 데이터가 없습니다. 설정 탭에서 \"Data.p4k에서 추출\"을 클릭하세요(고급 모드)."
@@ -3898,10 +3906,6 @@
       "ht": "",
       "at": "이곳의 광물: {minerals}"
     },
-    "section_order": {
-      "ht": "",
-      "at": "주문"
-    },
     "order_search_placeholder": {
       "ht": "",
       "at": "주문에 아이템 추가..."
@@ -3912,7 +3916,7 @@
     },
     "order_empty": {
       "ht": "",
-      "at": "주문이 비어 있습니다. 아래에서 검색해 아이템을 추가하세요."
+      "at": "주문이 아직 비어 있습니다. 위 검색 상자에 입력해 아이템을 추가하세요."
     },
     "order_no_data": {
       "ht": "",
@@ -5136,13 +5140,13 @@
       "ht": "",
       "at": "이것은 단축키로 쓸 수 없습니다. Ctrl, Alt 또는 Win을 누른 채 영문자, 숫자, 기호, Space, Tab 또는 이동 키(화살표, Home, End, Page Up/Down, Insert, Delete)를 누르세요. Shift를 더해도 됩니다. F 키나 Pause는 단독으로도 쓸 수 있습니다."
     },
-    "drawer_order": {
+    "craft_order": {
       "ht": "",
-      "at": "주문"
+      "at": "제작하기"
     },
-    "drawer_order_hint": {
+    "craft_order_hint": {
       "ht": "",
-      "at": "제작 주문을 만들고 필요한 모든 재료를 품질별로 확인합니다. DataForge 추출이 필요합니다."
+      "at": "제작에 검색과 제작하기 탭을 추가합니다. 제작하기에서는 제작 주문을 만들고 필요한 모든 재료를 품질별로 보여 줍니다. DataForge 추출이 필요합니다."
     },
     "drawer_commodity": {
       "ht": "",

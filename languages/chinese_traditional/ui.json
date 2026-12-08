@@ -3850,6 +3850,14 @@
       "ht": "",
       "at": "輸入可掃描物或物品名稱..."
     },
+    "crafting_tab_search": {
+      "ht": "",
+      "at": "搜尋"
+    },
+    "crafting_tab_craft": {
+      "ht": "",
+      "at": "製作"
+    },
     "minerals_none": {
       "ht": "",
       "at": "還沒有礦物資料。請在配置標籤頁點選“從 Data.p4k 提取”（高階模式）。"
@@ -3898,10 +3906,6 @@
       "ht": "",
       "at": "此處礦物：{minerals}"
     },
-    "section_order": {
-      "ht": "",
-      "at": "訂單"
-    },
     "order_search_placeholder": {
       "ht": "",
       "at": "將物品加入訂單..."
@@ -3912,7 +3916,7 @@
     },
     "order_empty": {
       "ht": "",
-      "at": "訂單還是空的。在下方搜尋以加入物品。"
+      "at": "訂單還是空的。在上方的搜尋框中輸入以加入物品。"
     },
     "order_no_data": {
       "ht": "",
@@ -5136,13 +5140,13 @@
       "ht": "",
       "at": "這個不能用作快速鍵。請按住 Ctrl、Alt 或 Win，再加一個字母、數字、符號、空白鍵、Tab 或導覽鍵（方向鍵、Home、End、Page Up/Down、Insert、Delete），也可以再加 Shift。F 鍵或 Pause 也可以單獨使用。"
     },
-    "drawer_order": {
+    "craft_order": {
       "ht": "",
-      "at": "訂單"
+      "at": "製作"
     },
-    "drawer_order_hint": {
+    "craft_order_hint": {
       "ht": "",
-      "at": "建立製造訂單，依品質查看所需的每種材料。需要擷取 DataForge。"
+      "at": "為製造加入「搜尋」和「製作」分頁。「製作」可建立製造訂單，並依品質顯示所需的每種材料。需要先擷取 DataForge。"
     },
     "drawer_commodity": {
       "ht": "",
