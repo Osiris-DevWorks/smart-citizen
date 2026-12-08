@@ -5222,7 +5222,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Desligado por padrão. Adiciona três linhas ao user.cfg do jogo, e desligar remove elas. Reinicie o Star Citizen depois de mudar. O Smart Citizen só lê os dados e nunca envia nada ao jogo."
+      "at": "Desligado por padrão. Adiciona três linhas ao user.cfg do jogo, e desligar remove elas. Reinicie o Star Citizen depois de mudar. O Smart Citizen só lê os dados e nunca envia nada ao jogo. Ligar também liga as abas Nave, Jogador e Info."
     },
     "telemetry_status": {
       "ht": "",

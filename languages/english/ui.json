@@ -4985,7 +4985,7 @@
       "at": ""
     },
     "read_telemetry_hint": {
-      "ht": "Off by default. It adds three lines to the game's user.cfg, and turning it off takes them out. Restart Star Citizen after you change it. Smart Citizen only reads the feed and never sends anything to the game.",
+      "ht": "Off by default. It adds three lines to the game's user.cfg, and turning it off takes them out. Restart Star Citizen after you change it. Smart Citizen only reads the feed and never sends anything to the game. Turning it on also turns on the Ship, Player and Info tabs.",
       "at": ""
     },
     "telemetry_status": {

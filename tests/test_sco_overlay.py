@@ -754,6 +754,9 @@ def test_sections_follow_the_options(qapp):
     overlay = ScoOverlay()
     overlay.drawer.open_section("minerals")
     overlay.set_options({"drawer_minerals": False})
+    # A switch not given takes its default: the tabs new in 4.0.0 are off.
+    assert overlay.drawer._handle.sections == ["blueprints", "crafting", "layouts"]
+    overlay.set_options({f"drawer_{name}": name != "minerals" for name in SECTION_ICONS})
     assert overlay.drawer._handle.sections == [
         "blueprints", "crafting", "order", "finder", "commodity", "ship", "player", "info",
         "layouts"]

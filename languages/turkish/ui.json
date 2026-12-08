@@ -5222,7 +5222,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Varsayılan olarak kapalı. Oyunun user.cfg dosyasına üç satır ekler, kapatınca bunları kaldırır. Değiştirdikten sonra Star Citizen'ı yeniden başlatın. Smart Citizen verileri yalnızca okur ve oyuna hiçbir şey göndermez."
+      "at": "Varsayılan olarak kapalı. Oyunun user.cfg dosyasına üç satır ekler, kapatınca bunları kaldırır. Değiştirdikten sonra Star Citizen'ı yeniden başlatın. Smart Citizen verileri yalnızca okur ve oyuna hiçbir şey göndermez. Açmak Gemi, Oyuncu ve Bilgi sekmelerini de açar."
     },
     "telemetry_status": {
       "ht": "",

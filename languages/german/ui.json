@@ -5222,7 +5222,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Standardmäßig aus. Es fügt der user.cfg des Spiels drei Zeilen hinzu, und Ausschalten entfernt sie wieder. Starte Star Citizen nach einer Änderung neu. Smart Citizen liest die Daten nur und sendet nie etwas an das Spiel."
+      "at": "Standardmäßig aus. Es fügt der user.cfg des Spiels drei Zeilen hinzu, und Ausschalten entfernt sie wieder. Starte Star Citizen nach einer Änderung neu. Smart Citizen liest die Daten nur und sendet nie etwas an das Spiel. Einschalten schaltet auch die Tabs Schiff, Spieler und Info ein."
     },
     "telemetry_status": {
       "ht": "",

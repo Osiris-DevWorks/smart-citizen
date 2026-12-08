@@ -5222,7 +5222,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Disattivato per impostazione predefinita. Aggiunge tre righe al user.cfg del gioco e disattivarlo le rimuove. Riavvia Star Citizen dopo averlo cambiato. Smart Citizen legge solo i dati e non invia mai nulla al gioco."
+      "at": "Disattivato per impostazione predefinita. Aggiunge tre righe al user.cfg del gioco e disattivarlo le rimuove. Riavvia Star Citizen dopo averlo cambiato. Smart Citizen legge solo i dati e non invia mai nulla al gioco. Attivarlo attiva anche le schede Nave, Giocatore e Info."
     },
     "telemetry_status": {
       "ht": "",

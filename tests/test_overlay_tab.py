@@ -2,11 +2,16 @@
 import pytest
 from PyQt6.QtCore import Qt
 
-from src.gui.overlay_tab import OverlayTab
+from src.gui.overlay_tab import TELEMETRY_SWITCHES, OverlayTab
 from src.utils.json_settings import JsonSettings
 from src.utils.settings import AppSettings
 
 pytestmark = pytest.mark.unit
+
+
+# The drawer tabs new in 4.0.0 start off; 3.0.1's stay on.
+NEW_IN_4_0_0 = ("order", "finder", "commodity", "ship", "player", "info")
+FROM_3_0_1 = ("blueprints", "minerals", "crafting")
 
 
 @pytest.fixture
@@ -17,9 +22,11 @@ def json_backend(tmp_path):
     AppSettings._backend = saved
 
 
-def test_options_default_on_but_three_alerts(json_backend):
+def test_options_default_on_but_three_alerts_and_the_new_tabs(json_backend):
     # #523's alerts: the glow (the one there was) and the flash start on.
-    off = {"alert_color", "alert_bigger", "alert_sound"}
+    # The drawer tabs new in 4.0.0 start off.
+    off = {"alert_color", "alert_bigger", "alert_sound"} | {
+        AppSettings.SCO_DRAWER_SECTION_PREFIX + name for name in NEW_IN_4_0_0}
     for name in AppSettings.SCO_OPTION_SETTING:
         assert AppSettings.get_sco_option(name) is (name not in off), name
 
@@ -72,7 +79,9 @@ def test_drawer_off_greys_out_its_sections(qapp, json_backend, tmp_path):
     assert sections and all(tab._checks[n].isEnabled() for n in sections)
     tab._checks["drawer"].setChecked(False)
     assert not any(tab._checks[n].isEnabled() for n in sections)
-    assert all(AppSettings.get_sco_option(n) for n in sections)   # kept, just greyed out
+    # Kept as they were, just greyed out.
+    assert all(AppSettings.get_sco_option(n) is AppSettings.SCO_OPTION_SETTING[n][1]
+               for n in sections)
 
 
 def test_catalog_refresh_reads_only_changed_files(json_backend, tmp_path, monkeypatch):
@@ -524,6 +533,7 @@ def test_read_game_telemetry_is_a_switch_off_by_default(
     tab.options_changed.connect(lambda: changed.append(True))
     box.click()
     assert asked == [True] and AppSettings.get_sco_read_telemetry() is True
+    changed.clear()  # turning it on turned on Ship, Player and Info
     box.click()
     assert asked == [True, False] and AppSettings.get_sco_read_telemetry() is False
     assert changed == []
@@ -551,7 +561,44 @@ def test_the_three_telemetry_tabs_have_drawer_switches(qapp, json_backend, tmp_p
     tab = OverlayTab()
     for name in ("ship", "player", "info"):
         key = AppSettings.SCO_DRAWER_SECTION_PREFIX + name
-        assert key in tab._checks and tab._checks[key].isChecked()
+        assert key in tab._checks and not tab._checks[key].isChecked()
+
+
+def test_only_the_tabs_from_3_0_1_are_on_by_default(qapp, json_backend, tmp_path):
+    prefix = AppSettings.SCO_DRAWER_SECTION_PREFIX
+    tab = OverlayTab()
+    for name in FROM_3_0_1:
+        assert AppSettings.get_sco_option(prefix + name), name
+        assert tab._checks[prefix + name].isChecked(), name
+    for name in NEW_IN_4_0_0:
+        assert not AppSettings.get_sco_option(prefix + name), name
+        assert not tab._checks[prefix + name].isChecked(), name
+    switches = {n[len(prefix):] for n in AppSettings.SCO_OPTION_SETTING if n.startswith(prefix)}
+    assert switches == set(FROM_3_0_1 + NEW_IN_4_0_0)
+
+
+def test_a_new_tab_turned_on_stays_on(qapp, json_backend, tmp_path):
+    key = AppSettings.SCO_DRAWER_SECTION_PREFIX + "commodity"
+    OverlayTab()._checks[key].setChecked(True)
+    assert AppSettings.get_sco_option(key)
+    assert OverlayTab()._checks[key].isChecked()
+
+
+def test_reading_telemetry_turns_on_ship_player_and_info(qapp, json_backend, tmp_path):
+    tab = OverlayTab()
+    changed = []
+    tab.options_changed.connect(lambda: changed.append(True))
+    tab._read_telemetry.setChecked(True)
+    for key in TELEMETRY_SWITCHES:
+        assert tab._checks[key].isChecked() and AppSettings.get_sco_option(key), key
+    assert changed
+    # Each can still be turned off, and turning the feed off leaves them.
+    ship = AppSettings.SCO_DRAWER_SECTION_PREFIX + "ship"
+    tab._checks[ship].setChecked(False)
+    tab._read_telemetry.setChecked(False)
+    assert not AppSettings.get_sco_option(ship)
+    for name in ("player", "info"):
+        assert AppSettings.get_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + name)
 
 
 def test_a_refused_hotkey_shows_on_the_tab_and_the_status_bar(qapp, json_backend, tmp_path):

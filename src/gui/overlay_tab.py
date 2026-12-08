@@ -413,6 +413,12 @@ class OverlayTab(QWidget):
 
     def _on_read_telemetry_toggled(self, on: bool) -> None:
         AppSettings.set_sco_read_telemetry(on)
+        # The Ship, Player and Info tabs show only telemetry and are off by
+        # default, so turning the feed on turns them on with it; each can
+        # still be turned off. Turning the feed off leaves them as they are.
+        if on:
+            for name in TELEMETRY_SWITCHES:
+                self._checks[name].setChecked(True)
         self.read_telemetry_toggled.emit(on)
 
     def set_telemetry_status(self, status: str, cfg_failed=()) -> None:

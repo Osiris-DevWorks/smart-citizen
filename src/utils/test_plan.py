@@ -106,6 +106,14 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Overlay: new tabs off by default",
+        "items": [
+            "Install over 3.0.1, start the overlay: the drawer shows Blueprints, Minerals and Crafting only. Order, Item Finder, Commodity, Ship, Player and Info are unticked.",
+            "Overlay tab: tick Order, Item Finder and Commodity. Their tabs appear in the running drawer at once. Restart: they are still ticked.",
+            "Tick Read game telemetry: Ship, Player and Info tick themselves and their tabs appear. Untick Ship: only its tab goes.",
+        ],
+    },
+    {
         "title": "Overlay: Order tab",
         "items": [
             "Extract DataForge, then generate with Commodities ticked. Drawer Order tab: search an item and click it. It shows as a line, and the Order summary lists its materials.",
@@ -155,7 +163,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "Overlay: Ship, Player and Info tabs (#636)",
         "items": [
-            "Start the overlay with Read game telemetry off: Ship and Player say game telemetry is off and how to turn it on. Info shows channel, language and data ages.",
+            "Read game telemetry off, tick Ship, Player and Info, start the overlay: Ship and Player say telemetry is off and how to turn it on. Info shows channel, language, data ages.",
             "Turn Read game telemetry on: each installed channel's user.cfg gets three telemetry lines. Turn it off: the three lines are gone.",
             "With Star Citizen closed and Read game telemetry on, start the overlay: the Overlay tab and the Info tab say Waiting for the game, never Reader missing (#644).",
             "Restart Star Citizen with it on and get in a ship: within a few seconds Ship shows the ship, mode, speed, shields, hull and fuel.",

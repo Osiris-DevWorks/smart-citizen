@@ -239,6 +239,8 @@ def test_the_start_survives_a_cache_folder_it_cannot_make(monkeypatch, caplog):
 
     from src.gui import main_window
 
+    # The Item Finder is off by default since 4.0.0; this start uses it.
+    AppSettings.set_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "finder", True)
     data = AppSettings.get_user_data_dir()
     (data / "LIVE").write_text("not a folder", encoding="utf-8")
     with pytest.raises(OSError):

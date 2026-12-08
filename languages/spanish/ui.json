@@ -5222,7 +5222,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Desactivado por defecto. Añade tres líneas al user.cfg del juego y desactivarlo las quita. Reinicia Star Citizen después de cambiarlo. Smart Citizen solo lee los datos y nunca envía nada al juego."
+      "at": "Desactivado por defecto. Añade tres líneas al user.cfg del juego y desactivarlo las quita. Reinicia Star Citizen después de cambiarlo. Smart Citizen solo lee los datos y nunca envía nada al juego. Activarlo también activa las pestañas Nave, Jugador e Info."
     },
     "telemetry_status": {
       "ht": "",

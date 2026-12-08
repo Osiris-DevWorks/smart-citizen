@@ -812,7 +812,12 @@ class AppSettings:
     SCO_ITEM_TAGS = "item_tags"
     # Option name -> (key, default). On by default, matching how the overlay
     # behaved before the tab existed, except the alerts #523 added: the glow
-    # (the one alert there was) and the flash are on, the rest off.
+    # (the one alert there was) and the flash are on, the rest off. The
+    # drawer tabs new in 4.0.0 (Order, Item Search, Commodity, Ship, Player,
+    # Info) are off too, so a player turns on the ones they want; 3.0.1's
+    # tabs (Blueprints, Minerals, Crafting) stay on. 3.0.1 never saved the
+    # new tabs' keys, so an upgrade gets them off as well. Turning on Read
+    # game telemetry turns on Ship, Player and Info with it (OverlayTab).
     SCO_OPTION_SETTING = {
         SCO_SCAN_DECODER:         ("sco/scan_decoder", True),
         SCO_ALERT_PREFIX + "glow":   ("sco/alert_glow", True),
@@ -824,12 +829,12 @@ class AppSettings:
         SCO_DRAWER_SECTION_PREFIX + "blueprints": ("sco/drawer_blueprints", True),
         SCO_DRAWER_SECTION_PREFIX + "minerals":   ("sco/drawer_minerals", True),
         SCO_DRAWER_SECTION_PREFIX + "crafting":   ("sco/drawer_crafting", True),
-        SCO_DRAWER_SECTION_PREFIX + "order":      ("sco/drawer_order", True),
-        SCO_DRAWER_SECTION_PREFIX + "finder":     ("sco/drawer_finder", True),
-        SCO_DRAWER_SECTION_PREFIX + "commodity":  ("sco/drawer_commodity", True),
-        SCO_DRAWER_SECTION_PREFIX + "ship":       ("sco/drawer_ship", True),
-        SCO_DRAWER_SECTION_PREFIX + "player":     ("sco/drawer_player", True),
-        SCO_DRAWER_SECTION_PREFIX + "info":       ("sco/drawer_info", True),
+        SCO_DRAWER_SECTION_PREFIX + "order":      ("sco/drawer_order", False),
+        SCO_DRAWER_SECTION_PREFIX + "finder":     ("sco/drawer_finder", False),
+        SCO_DRAWER_SECTION_PREFIX + "commodity":  ("sco/drawer_commodity", False),
+        SCO_DRAWER_SECTION_PREFIX + "ship":       ("sco/drawer_ship", False),
+        SCO_DRAWER_SECTION_PREFIX + "player":     ("sco/drawer_player", False),
+        SCO_DRAWER_SECTION_PREFIX + "info":       ("sco/drawer_info", False),
         SCO_ITEM_TAGS:            ("sco/item_tags", True),
         SCO_LIVE_BLUEPRINT_WATCH: ("sco/live_blueprint_watch", True),
     }

@@ -5222,7 +5222,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Désactivé par défaut. Ajoute trois lignes au user.cfg du jeu, et les retire quand vous le désactivez. Redémarrez Star Citizen après un changement. Smart Citizen ne fait que lire les données et n'envoie jamais rien au jeu."
+      "at": "Désactivé par défaut. Ajoute trois lignes au user.cfg du jeu, et les retire quand vous le désactivez. Redémarrez Star Citizen après un changement. Smart Citizen ne fait que lire les données et n'envoie jamais rien au jeu. L'activer active aussi les onglets Vaisseau, Joueur et Infos."
     },
     "telemetry_status": {
       "ht": "",

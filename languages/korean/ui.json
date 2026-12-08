@@ -5222,7 +5222,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "기본값은 꺼짐입니다. 게임의 user.cfg에 세 줄을 추가하고, 끄면 다시 지웁니다. 변경한 뒤 Star Citizen을 다시 시작하세요. Smart Citizen은 데이터를 읽기만 하며 게임에 아무것도 보내지 않습니다."
+      "at": "기본값은 꺼짐입니다. 게임의 user.cfg에 세 줄을 추가하고, 끄면 다시 지웁니다. 변경한 뒤 Star Citizen을 다시 시작하세요. Smart Citizen은 데이터를 읽기만 하며 게임에 아무것도 보내지 않습니다. 켜면 함선, 플레이어, 정보 탭도 켜집니다."
     },
     "telemetry_status": {
       "ht": "",

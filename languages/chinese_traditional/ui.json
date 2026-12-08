@@ -5222,7 +5222,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "預設關閉。開啟後會在遊戲的 user.cfg 中加入三行，關閉時會移除。變更後請重新啟動 Star Citizen。Smart Citizen 只讀取資料，從不向遊戲傳送任何內容。"
+      "at": "預設關閉。開啟後會在遊戲的 user.cfg 中加入三行，關閉時會移除。變更後請重新啟動 Star Citizen。Smart Citizen 只讀取資料，從不向遊戲傳送任何內容。開啟後也會開啟艦船、玩家和資訊分頁。"
     },
     "telemetry_status": {
       "ht": "",
