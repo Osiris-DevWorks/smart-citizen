@@ -15,9 +15,10 @@ from PyQt6.QtWidgets import QHBoxLayout, QLabel, QLayout, QVBoxLayout, QWidget
 
 SUBREDDIT_NAME = "r/LowSodiumStarCitizen"
 SUBREDDIT_URL = "https://www.reddit.com/r/LowSodiumStarCitizen"
-# The Osiris DevWorks logo's average gold, which the Karolinger Guides logo
-# and the subreddit badge are recoloured to, so the text matches the images.
-FOOTER_GOLD = "#A78E5B"
+# The Osiris DevWorks logo's median gold. The subreddit badge is recoloured to
+# it and the Karolinger Guides logo to the Osiris logo's own range of golds,
+# so the text and both images match the Osiris logo.
+FOOTER_GOLD = "#B4985F"
 _BADGE_TEXT_SPACING = 6
 
 

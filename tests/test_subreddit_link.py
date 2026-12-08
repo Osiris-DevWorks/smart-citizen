@@ -28,8 +28,11 @@ def test_the_badge_is_gold_and_see_through():
     from PIL import Image
 
     image = Image.open(ROOT / "assets" / "lowsodium-community.png").convert("RGBA")
+    from src.gui.subreddit_link import FOOTER_GOLD
+
+    gold = tuple(int(FOOTER_GOLD[i:i + 2], 16) for i in (1, 3, 5))
     colours = {pixel[:3] for pixel in image.getdata() if pixel[3] == 255}
-    assert colours == {(0xA7, 0x8E, 0x5B)}
+    assert colours == {gold}
     assert image.getpixel((0, 0))[3] == 0
 
 

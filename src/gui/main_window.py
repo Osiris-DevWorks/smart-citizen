@@ -12,7 +12,7 @@ from PyQt6.QtCore import (
     QFileSystemWatcher,
 )
 from PyQt6.QtWidgets import (
-    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QLabel,
+    QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel,
     QPushButton, QComboBox, QCheckBox,
     QFileDialog, QMessageBox, QTabWidget,
     QHeaderView, QFrame,
@@ -1798,10 +1798,15 @@ class MainWindow(QMainWindow):
         filter_layout.addStretch()
         return filter_layout
 
-    def create_footer(self) -> QHBoxLayout:
-        """Create footer with Osiris DevWorks branding and donation buttons."""
-        footer_layout = QHBoxLayout()
+    def create_footer(self) -> QGridLayout:
+        """Create the footer: Osiris DevWorks and Discord on the left, the
+        PayPal button centred, Karolinger Guides and the subreddit on the right."""
+        footer_layout = QGridLayout()
         footer_layout.setContentsMargins(8, 8, 8, 0)
+        footer_layout.setHorizontalSpacing(10)
+        left_cluster = QHBoxLayout()
+        left_cluster.setContentsMargins(0, 0, 0, 0)
+        left_cluster.setSpacing(self._FOOTER_ITEM_SPACING)
 
         # Osiris DevWorks logo (left side). Built as a stacked pair so the
         # Eye of Horus glyph can pulse-glow while a background worker is
@@ -1862,7 +1867,7 @@ class MainWindow(QMainWindow):
             self.osiris_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
             self.osiris_button.setToolTip(tr("toolbar.osiris_github_tooltip"))
             self.osiris_button.mousePressEvent = self.open_osiris_github
-            footer_layout.addWidget(self.osiris_button)
+            left_cluster.addWidget(self.osiris_button)
 
             # Poll every 300ms and toggle the pulse to match worker state.
             # Cheaper than wiring into every worker start/finish slot and
@@ -1893,13 +1898,13 @@ class MainWindow(QMainWindow):
             self.osiris_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
             self.osiris_button.setToolTip(tr("toolbar.osiris_github_tooltip"))
             self.osiris_button.mousePressEvent = self.open_osiris_github
-            footer_layout.addWidget(self.osiris_button)
+            left_cluster.addWidget(self.osiris_button)
 
         # Feedback button — sits immediately to the right of the Osiris logo.
         # Image link to the dedicated Smart Citizen channel in the Osiris
         # DevWorks Discord; falls back to a styled text label if the asset
         # is missing.
-        footer_layout.addSpacing(10)
+        left_cluster.addSpacing(10)
         self.feedback_label = QLabel()
         discord_pixmap = self._footer_pixmap("discord.png")
         if discord_pixmap is not None:
@@ -1910,38 +1915,11 @@ class MainWindow(QMainWindow):
         self.feedback_label.setToolTip(tr("toolbar.feedback_tooltip"))
         self.feedback_label.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.feedback_label.mousePressEvent = self.open_feedback_link
-        footer_layout.addWidget(self.feedback_label)
+        left_cluster.addWidget(self.feedback_label)
 
-        # Karolinger Guides logo (#602), right of the Discord link: opens the
-        # Smart Citizen guides on Karolinger Guides.
-        footer_layout.addSpacing(10)
-        self.karolinger_label = QLabel()
-        karolinger_pixmap = self._footer_pixmap("karolinger-guides.png")
-        if karolinger_pixmap is not None:
-            self.karolinger_label.setPixmap(karolinger_pixmap)
-        else:
-            self.karolinger_label.setText(tr("toolbar.karolinger_fallback_text"))
-            self.karolinger_label.setStyleSheet("font-size: 12px;")
-        self.karolinger_label.setToolTip(tr("toolbar.karolinger_tooltip"))
-        self.karolinger_label.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
-        self.karolinger_label.mousePressEvent = self.open_karolinger_guides
-        footer_layout.addWidget(self.karolinger_label)
+        left_cluster.addStretch()
 
-        # r/LowSodiumStarCitizen, the official subreddit (#637), right of
-        # Karolinger Guides: the community badge in the footer gold, with the
-        # subreddit's name over a one-line tagline. The whole block is one link.
-        footer_layout.addSpacing(10)
-        self.subreddit_link = SubredditLink(
-            self._footer_pixmap("lowsodium-community.png"),
-            tr("toolbar.subreddit_tagline"),
-            tr("toolbar.subreddit_tooltip"),
-        )
-        footer_layout.addWidget(self.subreddit_link)
-
-        # Stretch to push the donation cluster to the right.
-        footer_layout.addStretch()
-
-        # PayPal button (right side)
+        # PayPal button, centred in the footer.
         self.paypal_button = QLabel()
         paypal_pixmap = self._footer_pixmap("paypal.png")
         if paypal_pixmap is not None:
@@ -1965,12 +1943,49 @@ class MainWindow(QMainWindow):
 
         self.paypal_button.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
         self.paypal_button.mousePressEvent = self.open_paypal_donation
-        footer_layout.addWidget(self.paypal_button)
+
+        # Karolinger Guides logo (#602) and r/LowSodiumStarCitizen (#637) sit
+        # together at the right end. Each opens its own link.
+        right_cluster = QHBoxLayout()
+        right_cluster.setContentsMargins(0, 0, 0, 0)
+        right_cluster.setSpacing(self._FOOTER_ITEM_SPACING)
+        right_cluster.addStretch()
+        self.karolinger_label = QLabel()
+        karolinger_pixmap = self._footer_pixmap("karolinger-guides.png")
+        if karolinger_pixmap is not None:
+            self.karolinger_label.setPixmap(karolinger_pixmap)
+        else:
+            self.karolinger_label.setText(tr("toolbar.karolinger_fallback_text"))
+            self.karolinger_label.setStyleSheet("font-size: 12px;")
+        self.karolinger_label.setToolTip(tr("toolbar.karolinger_tooltip"))
+        self.karolinger_label.setCursor(QCursor(Qt.CursorShape.PointingHandCursor))
+        self.karolinger_label.mousePressEvent = self.open_karolinger_guides
+        right_cluster.addWidget(self.karolinger_label)
+
+        # The subreddit block: the community badge in the footer gold, with the
+        # subreddit's name over a one-line tagline. The whole block is one link.
+        right_cluster.addSpacing(10)
+        self.subreddit_link = SubredditLink(
+            self._footer_pixmap("lowsodium-community.png"),
+            tr("toolbar.subreddit_tagline"),
+            tr("toolbar.subreddit_tooltip"),
+        )
+        right_cluster.addWidget(self.subreddit_link)
+
+        # Three columns: the left and right clusters get equal stretch, so the
+        # PayPal button in the middle column sits at the footer's centre.
+        footer_layout.addLayout(left_cluster, 0, 0)
+        footer_layout.addWidget(self.paypal_button, 0, 1)
+        footer_layout.addLayout(right_cluster, 0, 2)
+        footer_layout.setColumnStretch(0, 1)
+        footer_layout.setColumnStretch(2, 1)
 
         return footer_layout
 
     # Footer images are scaled to the Osiris logo's height.
     _FOOTER_IMAGE_HEIGHT = 40
+    # Gap between items in a footer cluster: what the footer had as one row.
+    _FOOTER_ITEM_SPACING = 8
 
     @classmethod
     def _footer_pixmap(cls, filename: str) -> "QPixmap | None":

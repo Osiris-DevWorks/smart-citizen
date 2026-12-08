@@ -58,6 +58,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "Footer: Karolinger Guides (#602) and r/LowSodiumStarCitizen (#637)",
         "items": [
+            "Wide window: PayPal sits mid-footer, Karolinger Guides and the subreddit at the right end, all in the Osiris logo's gold.",
             "Click the Karolinger Guides logo in the footer: a page opens in your browser.",
             "Right of it: the community badge in the same gold, with r/LowSodiumStarCitizen and The Official Sub of Smart Citizen beside it. Click it: the subreddit opens.",
             "Make the window narrow (about 900 px wide): the two lines of text go and the badge stays. Widen it again: the text comes back.",
