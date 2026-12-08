@@ -28,6 +28,11 @@ root_dir = os.path.dirname(os.path.dirname(project_dir))
 # Add src to path for imports
 sys.path.insert(0, os.path.join(root_dir, 'src'))
 
+# build_checks.py sits beside this script. Python puts the script's folder on
+# sys.path itself, except under -P, -I or PYTHONSAFEPATH, so add it here too.
+sys.path.insert(0, project_dir)
+from build_checks import collected_packages, missing_packages  # noqa: E402
+
 # Handle CLI flags. Position-independent parsing — a list of args we
 # slowly drain, recognising known flags. Anything left over is unused
 # but we don't error on it (forward-compat with future flags).
@@ -155,24 +160,11 @@ if zip_only:
     _write_portable_zip()
     sys.exit(0)
 
-# Clean previous builds
-print("Cleaning old builds...")
-for folder in ['build', 'dist']:
-    path = os.path.join(root_dir, folder)
-    if os.path.exists(path):
-        shutil.rmtree(path)
-        print(f"  - Removed {folder}/")
-# Also clean any stale _build_info.py from an interrupted prior build.
-_cleanup_build_info()
-
-print()
-
 # Write PyInstaller's generated .spec into build/ (ephemeral, wiped each run)
 # instead of the repo root, so the stable --name never clobbers the
 # hand-maintained root SmartCitizen.spec or litters the root with per-version
-# spec files.
+# spec files. The folder is made after the clean below.
 spec_path = os.path.join(root_dir, 'build')
-os.makedirs(spec_path, exist_ok=True)
 
 assets_dir   = os.path.join(root_dir, 'assets')
 icon_path    = os.path.join(assets_dir, 'logo.ico')
@@ -247,6 +239,33 @@ if os.path.isfile(release_notes_file):
     common_args += ['--add-data', f'{release_notes_file}{os.pathsep}docs']
 else:
     print(f"Note: docs/{current_version}-RELEASE-NOTES.md not found; What's New stays hidden")
+
+# Every package collected whole above must load in this Python. When one is
+# not installed, PyInstaller only warns and builds an app that cannot load it:
+# every 4.0.0 preview was built without grpcio, so the telemetry tabs said
+# Reader missing (#644). Stop the build instead, before the clean below, so a
+# refused build keeps the last one.
+_missing = missing_packages(collected_packages(common_args))
+if _missing:
+    for name, error in _missing:
+        print(f"Error: '{name}' does not import in this Python, so the build "
+              f"would leave it out: {error}")
+    print("Install the requirements first: pip install -r requirements-dev.txt")
+    sys.exit(1)
+
+# Clean previous builds
+print("Cleaning old builds...")
+for folder in ['build', 'dist']:
+    path = os.path.join(root_dir, folder)
+    if os.path.exists(path):
+        shutil.rmtree(path)
+        print(f"  - Removed {folder}/")
+# Also clean any stale _build_info.py from an interrupted prior build.
+_cleanup_build_info()
+
+print()
+
+os.makedirs(spec_path, exist_ok=True)
 
 # Build --onedir version only — feeds the Inno Setup installer. The portable
 # --onefile build was retired because we release the installer as the sole

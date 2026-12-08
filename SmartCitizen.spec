@@ -1,6 +1,22 @@
 # -*- mode: python ; coding: utf-8 -*-
 # PyInstaller spec for Smart Citizen
 import os
+import sys
+
+# #644: the telemetry reader imports grpc only inside its worker thread, so it
+# is a hidden import below, and when grpcio is not installed PyInstaller only
+# warns and builds an app without the reader. Stop instead, as build_exe.py
+# does (scripts/build/build_checks.py).
+sys.path.insert(0, os.path.join(SPECPATH, 'scripts', 'build'))
+from build_checks import missing_packages  # noqa: E402
+
+_missing = missing_packages(['grpc'])
+if _missing:
+    _name, _error = _missing[0]
+    raise SystemExit(
+        f"Error: '{_name}' does not import in this Python, so the build would leave "
+        f"it out: {_error}\nInstall the requirements first: pip install -r requirements-dev.txt"
+    )
 
 # This version's release notes, for the What's New dialog after an install or
 # update; left out when not written yet. Mirrors scripts/build/build_exe.py.
