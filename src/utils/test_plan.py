@@ -161,6 +161,12 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Overlay: selected drawer tab",
+        "items": [
+            "Start the overlay and click each drawer tab in turn: the open tab fills solid in the accent colour with a dark icon, the others stay dark. Try it with the drawer on the left, right, top and bottom.",
+        ],
+    },
+    {
         "title": "Overlay: Ship, Player and Info tabs (#636)",
         "items": [
             "Read game telemetry off, tick Ship, Player and Info, start the overlay: Ship and Player say telemetry is off and how to turn it on. Info shows channel, language, data ages.",

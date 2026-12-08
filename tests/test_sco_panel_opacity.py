@@ -146,7 +146,7 @@ def test_the_drawer_panel_and_tabs_take_it(drawer):
     assert drawer._handle.alpha == 51
 
 
-def test_the_open_tab_stays_nearly_solid(drawer, monkeypatch):
+def test_the_open_tab_stays_solid(drawer, monkeypatch):
     """Painting reads the alpha each tab is filled with."""
     from PyQt6.QtGui import QPainter
     filled = []

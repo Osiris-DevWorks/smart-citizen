@@ -250,8 +250,9 @@ TOOLTIP_MAX_MISSIONS = 12
 # The drawer and its detached tabs take the Overlay tab's Panel opacity
 # instead (panel_alpha, #634); the scan label keeps this.
 DRAWER_ALPHA = 184
-# The open section's tab is nearly solid, so it reads as in front.
-DRAWER_HANDLE_SELECTED_ALPHA = 240
+# The open section's tab is inverted: filled solid with the accent colour,
+# its icon in the background colour, so it reads as the one selected.
+DRAWER_HANDLE_SELECTED_ALPHA = 255
 
 # A reader takes a capture of SCAN_REGION and returns the HUD text it found
 # ("10,200") and where, in capture coordinates, or None when nothing is shown.
@@ -1016,7 +1017,7 @@ class SectionTabBar(QWidget):
         self.setMouseTracking(True)
         self.colors = DEFAULT_OVERLAY_COLORS
         # The closed tabs' fill alpha (the Panel opacity, #634); the open
-        # tab's is never less than DRAWER_HANDLE_SELECTED_ALPHA.
+        # tab is inverted and solid (DRAWER_HANDLE_SELECTED_ALPHA).
         self.alpha = DRAWER_ALPHA
         self.sections: list[str] = list(SECTION_ICONS)
         self.current: Optional[str] = None
@@ -1150,8 +1151,10 @@ class SectionTabBar(QWidget):
             name = self.sections[i]
             selected = name == self.current
             tab = self._tab_shape(i)
-            bg = QColor(self.colors.background)
-            bg.setAlpha(max(DRAWER_HANDLE_SELECTED_ALPHA, self.alpha) if selected else self.alpha)
+            # The open tab is inverted: accent fill, icon in the background
+            # colour. The others take the panel's colour at the Panel opacity.
+            bg = QColor(self.colors.accent if selected else self.colors.background)
+            bg.setAlpha(DRAWER_HANDLE_SELECTED_ALPHA if selected else self.alpha)
             # Source mode replaces the tab underneath, so an overlap shows
             # only the tab in front instead of both outlines.
             p.setCompositionMode(QPainter.CompositionMode.CompositionMode_Source)
@@ -1162,7 +1165,8 @@ class SectionTabBar(QWidget):
             colour = QColor(self.colors.accent if lit else self.colors.secondary)
             p.setPen(QPen(colour, DRAWER_HANDLE_SELECTED_PEN if selected else DRAWER_HANDLE_PEN))
             p.drawPath(tab)
-            self._paint_icon(p, to_edge, name, i, colour)
+            icon = QColor(self.colors.background) if selected else colour
+            self._paint_icon(p, to_edge, name, i, icon)
         p.end()
 
     def _paint_icon(self, p: QPainter, to_edge: QTransform, name: str, index: int,

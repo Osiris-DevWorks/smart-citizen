@@ -205,6 +205,35 @@ def test_tabs_overlap_and_the_open_one_is_in_front(qapp):
     assert bar.tab_at(QPointF(1, DRAWER_HANDLE_HEIGHT - DRAWER_HANDLE_OVERLAP / 2)) is None
 
 
+@pytest.mark.parametrize("edge", ["left", "right", "top", "bottom"])
+def test_the_open_tab_is_inverted(qapp, edge):
+    """The open section's tab is filled with the accent colour and its icon
+    is drawn in the background colour; a closed tab keeps the dark fill and
+    an icon in its outline colour."""
+    from PyQt6.QtCore import QPointF
+
+    colors = DEFAULT_OVERLAY_COLORS
+    bar = SectionTabBar()
+    bar.set_edge(edge)
+    bar.set_current("minerals")
+    image = bar.grab().toImage()
+    step = DRAWER_HANDLE_HEIGHT - DRAWER_HANDLE_OVERLAP
+
+    def colours_in_tab(index):
+        """The colours painted in the middle of tab ``index``, icon included."""
+        found = set()
+        for dx in range(6, DRAWER_HANDLE_WIDTH - 3):
+            for dy in range(10, DRAWER_HANDLE_HEIGHT - 10):
+                point = bar._to_edge().map(QPointF(dx + 0.5, index * step + dy + 0.5))
+                found.add(image.pixelColor(int(point.x()), int(point.y())).name())
+        return found
+
+    open_tab, closed_tab = colours_in_tab(1), colours_in_tab(3)
+    assert colors.accent.lower() in open_tab and colors.background.lower() in open_tab
+    assert colors.accent.lower() not in closed_tab
+    assert colors.secondary.lower() in closed_tab
+
+
 def test_a_click_on_a_tab_opens_its_section(qapp):
     from PyQt6.QtCore import QEvent
     from PyQt6.QtGui import QMouseEvent
