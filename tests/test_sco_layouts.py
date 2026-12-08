@@ -24,6 +24,18 @@ def test_the_detached_state_reads_back_as_it_was_saved():
     assert sl.parse_detached(sl.dump_detached(state), KNOWN) == state
 
 
+def test_full_screen_tabs_read_back_and_junk_in_them_is_left_out():
+    state = sl.DetachedTabs({"minerals": (1, 2, 3, 4), "order": (5, 6, 7, 8)},
+                            full={"order"})
+    assert sl.parse_detached(sl.dump_detached(state), KNOWN) == state
+    assert "full" not in sl.DetachedTabs({"minerals": (1, 2, 3, 4)}).to_dict()
+    raw = ('{"tabs": {"minerals": [1, 2, 3, 4]},'
+           ' "full": ["minerals", "order", "gone", 5]}')     # order is not out
+    assert sl.parse_detached(raw, KNOWN).full == {"minerals"}
+    assert sl.parse_detached('{"tabs": {"minerals": [1, 2, 3, 4]}, "full": "minerals"}',
+                             KNOWN).full == set()
+
+
 @pytest.mark.parametrize("raw", ["", "not json", "[]", "3", '{"tabs": 5}',
                                  '{"tabs": {"minerals": [1, 2, 0, 4]}}',
                                  '{"tabs": {"minerals": [1, 2, "a", 4]}}',

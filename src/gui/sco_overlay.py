@@ -1729,12 +1729,15 @@ class BlueprintDrawer(QWidget):
     def detached_state(self):
         """The detached sections, their windows' rects and how they were last
         arranged, as ``sco_layouts.DetachedTabs``."""
-        tabs = {}
+        tabs, full = {}, set()
         for name in self.detached_names():
-            r = self._detached[name].geometry()
+            window = self._detached[name]
+            r = window.normal_rect()
             tabs[name] = (r.x(), r.y(), r.width(), r.height())
+            if window.is_full_screen():
+                full.add(name)
         return DetachedTabs(tabs, self._arrangement if tabs else ARRANGE_FREE,
-                            self._arrange_screen)
+                            self._arrange_screen, full)
 
     def set_detached_state(self, state) -> None:
         """Detach, place and put back sections as *state* (a
@@ -1751,6 +1754,9 @@ class BlueprintDrawer(QWidget):
                                    kept_on_screen(QRect(*rect), self.docked_screen()))
             else:
                 self.detach_section(name, QRect(*rect))
+            # Full screen only off the game's screen (set_full_screen says no
+            # on it), and not reported: the caller saves.
+            self._detached[name].set_full_screen(name in state.full, report=False)
         self._arrangement = state.arrangement if self._detached else ARRANGE_FREE
         self._arrange_screen = state.screen
         self._sync_detached_windows()

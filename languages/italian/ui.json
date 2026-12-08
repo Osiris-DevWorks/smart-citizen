@@ -4450,6 +4450,18 @@
       "ht": "",
       "at": "Rimetti nel cassetto"
     },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "Schermo intero"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "Esci da schermo intero (Esc)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "Sposta questa scheda fuori dallo schermo del gioco per usare lo schermo intero"
+    },
     "layout_label": {
       "ht": "",
       "at": "{name} ({screen}, {arrangement})"

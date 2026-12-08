@@ -4450,6 +4450,18 @@
       "ht": "",
       "at": "放回抽屜"
     },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "全螢幕"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "結束全螢幕 (Esc)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "將此分頁移出遊戲所在螢幕即可全螢幕"
+    },
     "layout_label": {
       "ht": "",
       "at": "{name}（{screen}，{arrangement}）"

@@ -4450,6 +4450,18 @@
       "ht": "",
       "at": "Çekmeceye geri koy"
     },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "Tam ekran"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "Tam ekrandan çık (Esc)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "Tam ekranı kullanmak için bu sekmeyi oyunun ekranından taşıyın"
+    },
     "layout_label": {
       "ht": "",
       "at": "{name} ({screen}, {arrangement})"

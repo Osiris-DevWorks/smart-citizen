@@ -28,7 +28,9 @@ from ctypes import wintypes
 from typing import Optional
 
 from PyQt6.QtCore import QPoint, QRect, QSize, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QGuiApplication, QPainter, QPainterPath, QPen, QScreen
+from PyQt6.QtGui import (
+    QColor, QGuiApplication, QIcon, QPainter, QPainterPath, QPen, QPixmap, QScreen,
+)
 from PyQt6.QtWidgets import (
     QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QPushButton, QSizeGrip, QVBoxLayout, QWidget,
@@ -142,6 +144,10 @@ GHOST_ALPHA = 120
 SETTLE_MS = 400
 # A window off the game's screen is solid.
 SOLID_ALPHA = 255
+# The Full screen button's icon.
+FULL_SCREEN_ICON_SIZE = 10
+# The icon's alpha while the button is greyed out (on the game's screen).
+FULL_SCREEN_GREYED_ALPHA = 90
 
 _WINDOW_FLAGS = Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint
 _GHOST_FLAGS = _OVERLAY_FLAGS | Qt.WindowType.WindowTransparentForInput
@@ -153,6 +159,34 @@ def layouts_icon() -> QPainterPath:
     for x, y in ((4, 4), (13, 4), (4, 13), (13, 13)):
         _polyline(path, (x, y), (x + 7, y), (x + 7, y + 7), (x, y + 7), close=True)
     return path
+
+
+def full_screen_icon(leaving: bool = False) -> QPainterPath:
+    """Four corners pointing out (fill the screen), or in (*leaving*: back to
+    a normal window), on a 12 by 12 grid."""
+    path = QPainterPath()
+    for cx, cy, dx, dy in ((1, 1, 1, 1), (11, 1, -1, 1), (1, 11, 1, -1), (11, 11, -1, -1)):
+        arm = 3.5
+        if leaving:
+            # The corner sits inside, its arms reaching back to the edge.
+            cx, cy, dx, dy, arm = cx + 3.5 * dx, cy + 3.5 * dy, -dx, -dy, 3
+        _polyline(path, (cx, cy + arm * dy), (cx, cy), (cx + arm * dx, cy))
+    return path
+
+
+def _path_icon(path: QPainterPath, color: QColor, size: int = FULL_SCREEN_ICON_SIZE) -> QIcon:
+    """*path* (on a 12 by 12 grid) drawn in *color* as a *size* px icon."""
+    ratio = 2
+    pixmap = QPixmap(size * ratio, size * ratio)
+    pixmap.fill(Qt.GlobalColor.transparent)
+    p = QPainter(pixmap)
+    p.setRenderHint(QPainter.RenderHint.Antialiasing)
+    p.scale(size * ratio / 12, size * ratio / 12)
+    p.setPen(QPen(color, 1.5))
+    p.drawPath(path)
+    p.end()
+    pixmap.setDevicePixelRatio(ratio)
+    return QIcon(pixmap)
 
 
 def arrange_rects(area: QRect, mode: str, count: int, side: str) -> list[QRect]:
@@ -262,8 +296,11 @@ class DetachedSectionWindow(QWidget):
 
     ``put_back`` asks the drawer to take the section back (the X, or a close
     Windows sent an ordinary window), ``dropped`` says where the pointer let
-    go of the title after a move, and ``placed`` that the player resized it.
-    ``set_floating`` gives it the look of the screen it is on.
+    go of the title after a move, and ``placed`` that the player resized it
+    or it filled its screen or left it. ``set_floating`` gives it the look of
+    the screen it is on. Off the game's screen its Full screen button (or
+    ``set_full_screen``) fills the screen it is on; on the game's screen the
+    button is greyed out, so a tab never covers the game.
     """
 
     put_back = pyqtSignal(str)
@@ -290,6 +327,8 @@ class DetachedSectionWindow(QWidget):
         # The rect the drawer last placed it at: a resize that ends there is
         # the drawer's own, not the player's.
         self._placed_rect = QRect()
+        # Its rect before it filled its screen, None while it does not.
+        self._windowed: Optional[QRect] = None
         # The window the focus came from, given back when the pointer leaves
         # (on the game's screen only, see leaveEvent).
         self._front_under_pointer = 0
@@ -315,6 +354,10 @@ class DetachedSectionWindow(QWidget):
         self._title_bar = QWidget(self._frame)
         self._title_bar.setCursor(Qt.CursorShape.SizeAllCursor)
         self._title = QLabel(self._title_bar)
+        self._full = QPushButton(self._title_bar)
+        self._full.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._full.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._full.clicked.connect(lambda: self.set_full_screen(not self.is_full_screen()))
         self._close = QPushButton("✕", self._title_bar)
         self._close.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self._close.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -323,6 +366,7 @@ class DetachedSectionWindow(QWidget):
         row.setContentsMargins(0, 0, 0, 0)
         row.addWidget(self._title)
         row.addStretch()
+        row.addWidget(self._full)
         row.addWidget(self._close)
         self._title_bar.installEventFilter(self)
         self._title.installEventFilter(self)
@@ -332,8 +376,8 @@ class DetachedSectionWindow(QWidget):
         grip_row = QHBoxLayout()
         grip_row.setContentsMargins(0, 0, 0, 0)
         grip_row.addStretch()
-        grip = QSizeGrip(self._frame)
-        grip_row.addWidget(grip)
+        self._grip = QSizeGrip(self._frame)
+        grip_row.addWidget(self._grip)
         inner.addLayout(grip_row)
         self.setMinimumSize(DETACHED_MIN_SIZE)
         self.apply_colors(colors)
@@ -346,6 +390,7 @@ class DetachedSectionWindow(QWidget):
         self._frame.setStyleSheet(drawer_panel_style(
             colors, self._alpha if self.floating else SOLID_ALPHA))
         self._title.setStyleSheet(f"color: {colors.accent}; font-weight: bold;")
+        self._word_full_screen()
 
     def set_alpha(self, alpha: int) -> None:
         """The fill on the game's screen (the drawer's Panel opacity, #634).
@@ -358,6 +403,25 @@ class DetachedSectionWindow(QWidget):
         self._title.setText(title)
         self.setWindowTitle(title)
         self._close.setToolTip(tr("sco.detached_put_back"))
+        self._word_full_screen()
+
+    def _word_full_screen(self) -> None:
+        """The Full screen button for what a click does next, greyed out
+        while the window floats on the game's screen."""
+        full = self.is_full_screen()
+        color = QColor(self._colors.text)
+        if self.floating and not full:
+            color.setAlpha(FULL_SCREEN_GREYED_ALPHA)
+        icon = _path_icon(full_screen_icon(leaving=full), color)
+        self._full.setIcon(icon)
+        self._full.setEnabled(full or not self.floating)
+        if full:
+            hint = "sco.detached_exit_full_screen"
+        elif self.floating:
+            hint = "sco.detached_full_screen_game"
+        else:
+            hint = "sco.detached_full_screen"
+        self._full.setToolTip(tr(hint))
 
     def set_floating(self, floating: bool) -> None:
         """On the game's screen (True): see-through, always on top, out of the
@@ -365,6 +429,10 @@ class DetachedSectionWindow(QWidget):
         flags hides it, so it is shown again where it was."""
         if floating == self.floating:
             return
+        if floating:
+            # The game's screen is never covered: the game moved onto the
+            # screen this window fills.
+            self.set_full_screen(False, report=False)
         self.floating = floating
         shown, rect = self.isVisible(), self.geometry()
         if not floating:
@@ -389,9 +457,48 @@ class DetachedSectionWindow(QWidget):
 
     # -- placing -----------------------------------------------------------
 
+    def is_full_screen(self) -> bool:
+        return self._windowed is not None
+
+    def normal_rect(self) -> QRect:
+        """Its rect outside full screen: the one saved."""
+        return QRect(self._windowed) if self._windowed is not None else self.geometry()
+
+    def set_full_screen(self, on: bool, report: bool = True) -> None:
+        """Fill the screen it is on, taskbar included (*on*), or go back to
+        the rect it had. Never while it floats on the game's screen. The
+        player's change (*report*) goes out through ``placed`` so the drawer
+        saves it; the drawer's own does not."""
+        on = on and not self.floating
+        if on == self.is_full_screen():
+            return
+        full = Qt.WindowState.WindowFullScreen
+        if on:
+            self._windowed = self.geometry()
+            self.setWindowState(self.windowState() | full)
+        else:
+            rect, self._windowed = self._windowed, None
+            self.setWindowState(self.windowState() & ~full)
+            self.setGeometry(rect)
+        self._placed_rect = self.geometry()
+        self._grip.setVisible(not on)
+        self._word_full_screen()
+        logger.info("SCO: detached %s %s full screen", self.name, "fills" if on else "left")
+        if report:
+            self.placed.emit(self.name)
+
+    def keyPressEvent(self, event):  # noqa: N802 (Qt's name)
+        # Esc leaves full screen, as in most programs.
+        if event.key() == Qt.Key.Key_Escape and self.is_full_screen():
+            self.set_full_screen(False)
+            return
+        super().keyPressEvent(event)
+
     def place(self, rect: QRect) -> None:
         """Move and size it as the drawer says (a drop, an arrangement, a
-        layout), which the player did not do, so it is not reported."""
+        layout), which the player did not do, so it is not reported. A
+        window that fills its screen leaves full screen first."""
+        self.set_full_screen(False, report=False)
         rect = QRect(rect)
         rect.setSize(rect.size().expandedTo(self.minimumSize()))
         self._placed_rect = rect
@@ -399,7 +506,8 @@ class DetachedSectionWindow(QWidget):
 
     def resizeEvent(self, event):  # noqa: N802 (Qt's name)
         super().resizeEvent(event)
-        if self.isVisible() and self.geometry() != self._placed_rect:
+        if (self.isVisible() and not self.is_full_screen()
+                and self.geometry() != self._placed_rect):
             self._settle_timer.start()
 
     def _settled(self) -> None:
@@ -409,6 +517,9 @@ class DetachedSectionWindow(QWidget):
 
     def eventFilter(self, watched, event):  # noqa: N802 (Qt's name)
         kind = event.type()
+        if (kind == event.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton
+                and self.is_full_screen()):
+            return True  # a window that fills its screen stays put
         if kind == event.Type.MouseButtonPress and event.button() == Qt.MouseButton.LeftButton:
             self._drag_from = event.globalPosition().toPoint() - self.frameGeometry().topLeft()
             return True

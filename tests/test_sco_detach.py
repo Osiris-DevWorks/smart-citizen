@@ -211,6 +211,93 @@ def test_on_the_game_screen_it_floats_in_the_drawers_look(drawer):
     assert not window.pass_through
 
 
+def _off_the_game_screen(drawer, monkeypatch, name):
+    """Section *name* detached and shown on a screen the game is not on."""
+    monkeypatch.setattr(drawer, "_on_docked_screen", lambda _rect: False)
+    drawer.detach_section(name, QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
+    drawer.set_detached_visible(True)
+    window = drawer._detached[name]
+    assert not window.floating
+    return window
+
+
+def _layout_full(drawer, name):
+    """The tabs saved layout *name* has in full screen."""
+    return next(x for x in drawer.layouts() if x.name == name).state.full
+
+
+def test_full_screen_is_greyed_out_on_the_game_screen(drawer):
+    drawer.detach_section("minerals", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
+    window = drawer._detached["minerals"]
+    drawer.set_detached_visible(True)
+    assert window.floating
+    assert not window._full.isEnabled()
+    assert window._full.toolTip() == tr("sco.detached_full_screen_game")
+    window.set_full_screen(True)                        # asked anyway
+    assert not window.is_full_screen()
+    assert _saved().full == set()
+
+
+def test_full_screen_fills_its_screen_and_goes_back(drawer, monkeypatch):
+    window = _off_the_game_screen(drawer, monkeypatch, "finder")
+    before = window.geometry()
+    assert window._full.isEnabled()
+    assert window._full.toolTip() == tr("sco.detached_full_screen")
+    window._full.click()
+    assert window.is_full_screen()
+    assert window.windowState() & Qt.WindowState.WindowFullScreen
+    assert window._full.toolTip() == tr("sco.detached_exit_full_screen")
+    assert not window._grip.isVisibleTo(window)
+    state = _saved()                                    # saved with its normal rect
+    assert state.full == {"finder"} and QRect(*state.tabs["finder"]) == before
+    assert state.arrangement == "free"
+    window._full.click()
+    assert not window.is_full_screen()
+    assert window.geometry() == before
+    assert window._grip.isVisibleTo(window)
+    assert _saved().full == set()
+
+
+def test_esc_leaves_full_screen_and_the_title_does_not_drag_it(drawer, monkeypatch):
+    from PyQt6.QtGui import QKeyEvent
+    window = _off_the_game_screen(drawer, monkeypatch, "order")
+    window.set_full_screen(True)
+    at = window.geometry()
+    press = _mouse(QEvent.Type.MouseButtonPress, QPoint(5, 5), Qt.MouseButton.LeftButton)
+    assert window.eventFilter(window._title, press)
+    assert window._drag_from is None
+    assert window.geometry() == at
+    window.keyPressEvent(QKeyEvent(QEvent.Type.KeyPress, Qt.Key.Key_Escape,
+                                   Qt.KeyboardModifier.NoModifier))
+    assert not window.is_full_screen()
+
+
+def test_the_game_coming_onto_its_screen_ends_full_screen(drawer, monkeypatch):
+    window = _off_the_game_screen(drawer, monkeypatch, "minerals")
+    before = window.geometry()
+    window.set_full_screen(True)
+    window.set_floating(True)
+    assert not window.is_full_screen()
+    assert window.geometry() == before
+    assert not window._full.isEnabled()
+
+
+def test_full_screen_comes_back_from_a_layout_and_arranging_ends_it(drawer, monkeypatch):
+    window = _off_the_game_screen(drawer, monkeypatch, "commodity")
+    window.set_full_screen(True)
+    page = drawer._layouts_page
+    page._name.setText("Trading")
+    page._save.click()
+    assert _layout_full(drawer, "Trading") == {"commodity"}
+    window.set_full_screen(False)
+    assert drawer.use_layout("Trading")
+    assert drawer._detached["commodity"].is_full_screen()
+    assert _saved().full == {"commodity"}
+    page._tile.click()
+    assert not drawer._detached["commodity"].is_full_screen()
+    assert _saved().full == set()
+
+
 def test_only_its_search_boxes_take_the_keyboard(drawer):
     from PyQt6.QtWidgets import QWidget
 

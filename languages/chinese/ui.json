@@ -4450,6 +4450,18 @@
       "ht": "",
       "at": "放回抽屉"
     },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "全屏"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "退出全屏 (Esc)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "将此标签页移出游戏所在屏幕即可全屏"
+    },
     "layout_label": {
       "ht": "",
       "at": "{name}（{screen}，{arrangement}）"

@@ -4450,6 +4450,18 @@
       "ht": "",
       "at": "Zurück in die Schublade"
     },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "Vollbild"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "Vollbild beenden (Esc)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "Ziehe diesen Tab vom Bildschirm des Spiels, um Vollbild zu nutzen"
+    },
     "layout_label": {
       "ht": "",
       "at": "{name} ({screen}, {arrangement})"

@@ -4450,6 +4450,18 @@
       "ht": "",
       "at": "Devolver al cajón"
     },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "Pantalla completa"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "Salir de pantalla completa (Esc)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "Mueve esta pestaña fuera de la pantalla del juego para usar pantalla completa"
+    },
     "layout_label": {
       "ht": "",
       "at": "{name} ({screen}, {arrangement})"

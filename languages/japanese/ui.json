@@ -4450,6 +4450,18 @@
       "ht": "",
       "at": "ドロワーに戻す"
     },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "全画面"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "全画面を終了 (Esc)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "全画面にするには、このタブをゲームの画面の外へ移動してください"
+    },
     "layout_label": {
       "ht": "",
       "at": "{name}（{screen}、{arrangement}）"

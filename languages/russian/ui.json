@@ -4214,6 +4214,18 @@
       "ht": "",
       "at": "Вернуть в панель"
     },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "Во весь экран"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "Выйти из полноэкранного режима (Esc)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "Перенесите вкладку с экрана игры, чтобы развернуть её на весь экран"
+    },
     "layout_label": {
       "ht": "",
       "at": "{name} ({screen}, {arrangement})"

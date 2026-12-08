@@ -4214,6 +4214,18 @@
       "ht": "Put back in the drawer",
       "at": ""
     },
+    "detached_full_screen": {
+      "ht": "Full screen",
+      "at": ""
+    },
+    "detached_exit_full_screen": {
+      "ht": "Exit full screen (Esc)",
+      "at": ""
+    },
+    "detached_full_screen_game": {
+      "ht": "Move this tab off the game's screen to use full screen",
+      "at": ""
+    },
     "layout_label": {
       "ht": "{name} ({screen}, {arrangement})",
       "at": ""

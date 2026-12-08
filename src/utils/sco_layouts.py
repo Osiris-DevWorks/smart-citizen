@@ -37,15 +37,21 @@ LAYOUT_NAME_MAX = 40
 class DetachedTabs:
     """Which drawer sections are out and their windows' rects, and how they
     were last arranged (an ``ARRANGEMENTS`` value) on which screen (its Qt
-    name, "" for the game's screen)."""
+    name, "" for the game's screen). *full* names the windows that fill
+    their screen; a rect is always the window's size outside full screen."""
 
     tabs: dict[str, Rect] = field(default_factory=dict)
     arrangement: str = ARRANGE_FREE
     screen: str = ""
+    full: set[str] = field(default_factory=set)
 
     def to_dict(self) -> dict:
-        return {"tabs": {name: list(rect) for name, rect in self.tabs.items()},
+        data = {"tabs": {name: list(rect) for name, rect in self.tabs.items()},
                 "arrangement": self.arrangement, "screen": self.screen}
+        full = sorted(name for name in self.full if name in self.tabs)
+        if full:
+            data["full"] = full
+        return data
 
     @staticmethod
     def from_dict(data, known: Optional[set] = None) -> "DetachedTabs":
@@ -67,7 +73,10 @@ class DetachedTabs:
         if arrangement not in ARRANGEMENTS:
             arrangement = ARRANGE_FREE
         screen = data.get("screen")
-        return DetachedTabs(tabs, arrangement, screen if isinstance(screen, str) else "")
+        raw_full = data.get("full")
+        full = ({name for name in raw_full if isinstance(name, str) and name in tabs}
+                if isinstance(raw_full, list) else set())
+        return DetachedTabs(tabs, arrangement, screen if isinstance(screen, str) else "", full)
 
 
 @dataclass

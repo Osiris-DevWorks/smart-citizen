@@ -4450,6 +4450,18 @@
       "ht": "",
       "at": "서랍에 다시 넣기"
     },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "전체 화면"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "전체 화면 종료 (Esc)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "전체 화면을 사용하려면 이 탭을 게임 화면 밖으로 옮기세요"
+    },
     "layout_label": {
       "ht": "",
       "at": "{name} ({screen}, {arrangement})"

@@ -4450,6 +4450,18 @@
       "ht": "",
       "at": "Devolver à gaveta"
     },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "Tela cheia"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "Sair da tela cheia (Esc)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "Mova esta aba para fora da tela do jogo para usar tela cheia"
+    },
     "layout_label": {
       "ht": "",
       "at": "{name} ({screen}, {arrangement})"

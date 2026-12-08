@@ -4450,6 +4450,18 @@
       "ht": "",
       "at": "Remettre dans le tiroir"
     },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "Plein écran"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "Quitter le plein écran (Échap)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "Déplacez cet onglet hors de l'écran du jeu pour utiliser le plein écran"
+    },
     "layout_label": {
       "ht": "",
       "at": "{name} ({screen}, {arrangement})"
