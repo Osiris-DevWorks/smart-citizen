@@ -330,6 +330,7 @@ Discord notification fires via GitHub Actions (`scripts/discord_notify.py`) when
 - **PyQt6** (>=6.10.0) — GUI framework
 - **pyinstaller** (>=6.3.0) — executable builder
 - **pyperclip** (>=1.8.2) — clipboard
-- **lxml** (>=5.0) — XML parsing for DataForge entity XMLs (`src/utils/dataforge_patcher.py`, mission classifiers in `scripts/generate_enhancements_ini.py`)
+- **lxml** (>=6.1.1) — XML parsing for DataForge entity XMLs (`src/utils/dataforge_patcher.py`, mission classifiers in `scripts/generate_enhancements_ini.py`)
+- **grpcio** (>=1.60) — the game telemetry reader behind the overlay drawer's Ship, Player and Info tabs (#636), imported only inside its worker, so `build_exe.py` collects it by name. CI, the preview builds and the release install `requirements-dev.txt`, so every package `requirements.txt` lists must be there too (#644, `tests/test_build_requirements.py`), and `build_exe.py` (and `SmartCitizen.spec`, for grpc) stops when a package it collects by name does not import
 
 Windows-only by default (Windows Registry via QSettings in the standard build; portable builds skip the registry and write a JSON file next to the `.exe`). Python 3.9+, 3.10+ recommended.

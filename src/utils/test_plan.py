@@ -157,6 +157,7 @@ TEST_SECTIONS: list[dict] = [
         "items": [
             "Start the overlay with Read game telemetry off: Ship and Player say game telemetry is off and how to turn it on. Info shows channel, language and data ages.",
             "Turn Read game telemetry on: each installed channel's user.cfg gets three telemetry lines. Turn it off: the three lines are gone.",
+            "With Star Citizen closed and Read game telemetry on, start the overlay: the Overlay tab and the Info tab say Waiting for the game, never Reader missing (#644).",
             "Restart Star Citizen with it on and get in a ship: within a few seconds Ship shows the ship, mode, speed, shields, hull and fuel.",
             "Get out of the ship: Player shows your wallet, location and vitals. Info shows game state, FPS, ping and shard.",
             "Open the Commodity tab with telemetry live: Ship and Wallet fill in by themselves.",

@@ -2,10 +2,9 @@
 
 ## Quick Start
 
-**Build executable (recommended):**
+**Build executable (recommended), from the project root:**
 ```bash
-cd scripts/build
-.venv\Scripts\python.exe build_exe.py
+.venv\Scripts\python.exe scripts\build\build_exe.py
 ```
 
 **Build everything (executable + installer):**
@@ -36,8 +35,7 @@ For creating the installer, download Inno Setup 6.6.0 or newer from: https://jrs
 If distributing to users, optionally clean the DataForge cache to reduce user data size:
 
 ```bash
-cd scripts/build
-.venv\Scripts\python.exe clean_cache_for_distribution.py
+.venv\Scripts\python.exe scripts\build\clean_cache_for_distribution.py
 ```
 
 This removes the `raw/` DataForge extraction (keeping the filtered `libs/` which has all necessary stats data). 
@@ -53,8 +51,7 @@ useful if you've manually included cache in any distribution package.
 Run the build script from the project root:
 
 ```bash
-cd scripts/build
-.venv\Scripts\python.exe build_exe.py
+.venv\Scripts\python.exe scripts\build\build_exe.py
 ```
 
 This will:
