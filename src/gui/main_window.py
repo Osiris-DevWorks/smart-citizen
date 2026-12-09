@@ -33,6 +33,7 @@ from src.gui.enhancements_tab import EnhancementsTab
 from src.gui.filter_header import FilterHeaderView
 from src.gui.log_tab import LogTab
 from src.gui.overlay_tab import OverlayTab, hotkey_problem_text
+from src.gui.sco_telemetry import game_info_missing
 from src.gui.simple_mode_widget import SimpleModeWidget
 from src.gui.tray import TrayController
 from src.gui.markdown_renderer import markdown_to_html as _md_to_html
@@ -9741,7 +9742,8 @@ class MainWindow(QMainWindow):
         """Hand the reader's status and state to the drawer's tabs, the
         Commodity tab's Ship and Wallet, and the Overlay tab's status line."""
         status, snapshot = self._telemetry_status, self._telemetry_snapshot
-        self.overlay_tab.set_telemetry_status(status, self._telemetry_cfg_failed)
+        self.overlay_tab.set_telemetry_status(status, self._telemetry_cfg_failed,
+                                              game_info_missing(status, snapshot))
         drawer = self._sco_drawer()
         if drawer is None:
             return

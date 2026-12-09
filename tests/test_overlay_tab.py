@@ -555,6 +555,9 @@ def test_the_telemetry_status_line_names_the_status_and_failed_files(
         assert tr(f"sco.telemetry_status_{status}") in tab._telemetry_status_label.text()
     tab.set_telemetry_status("waiting", [tmp_path / "LIVE" / "user.cfg"])
     assert str(tmp_path / "LIVE" / "user.cfg") in tab._telemetry_status_label.text()
+    assert tr("sco.telemetry_needs_5_0") not in tab._telemetry_status_label.text()
+    tab.set_telemetry_status("live", game_missing=True)           # 4.10's feed (#645)
+    assert tr("sco.telemetry_needs_5_0") in tab._telemetry_status_label.text()
 
 
 def test_the_three_telemetry_tabs_have_drawer_switches(qapp, json_backend, tmp_path):

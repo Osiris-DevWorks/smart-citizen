@@ -4318,6 +4318,10 @@
       "ht": "Waiting for your character's data from the game.",
       "at": ""
     },
+    "telemetry_needs_5_0": {
+      "ht": "This version of Star Citizen does not send FPS, ping or the shard yet. They need Star Citizen 5.0.",
+      "at": ""
+    },
     "telemetry_speed": {
       "ht": "m/s",
       "at": ""

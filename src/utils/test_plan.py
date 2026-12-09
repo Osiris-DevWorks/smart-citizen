@@ -183,6 +183,7 @@ TEST_SECTIONS: list[dict] = [
             "Restart Star Citizen with it on and get in a ship: within a few seconds Ship shows the ship, mode, speed, shields, hull and fuel.",
             "Get out of the ship: Player shows your wallet, location and vitals. Info shows game state, FPS, ping and shard.",
             "Open the Commodity tab with telemetry live: Ship and Wallet fill in by themselves.",
+            "On Star Citizen 4.10 with telemetry live, open Info: it says FPS, ping and shard need Star Citizen 5.0. The Overlay tab's status line says the same (#645).",
         ],
     },
     {

@@ -4554,6 +4554,10 @@
       "ht": "",
       "at": "Karakterinizin verileri oyundan bekleniyor."
     },
+    "telemetry_needs_5_0": {
+      "ht": "",
+      "at": "Star Citizen'ın bu sürümü henüz FPS, ping ve shard bilgisini göndermiyor. Bunlar için Star Citizen 5.0 gerekiyor."
+    },
     "telemetry_speed": {
       "ht": "",
       "at": "m/s"

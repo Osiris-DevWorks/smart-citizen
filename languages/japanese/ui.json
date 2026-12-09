@@ -4554,6 +4554,10 @@
       "ht": "",
       "at": "ゲームからキャラクターのデータを待っています。"
     },
+    "telemetry_needs_5_0": {
+      "ht": "",
+      "at": "このバージョンのStar CitizenはまだFPS、Ping、シャードを送信しません。Star Citizen 5.0が必要です。"
+    },
     "telemetry_speed": {
       "ht": "",
       "at": "m/s"

@@ -4554,6 +4554,10 @@
       "ht": "",
       "at": "게임에서 캐릭터 데이터를 기다리는 중입니다."
     },
+    "telemetry_needs_5_0": {
+      "ht": "",
+      "at": "이 버전의 Star Citizen은 아직 FPS, 핑, 샤드를 보내지 않습니다. Star Citizen 5.0이 필요합니다."
+    },
     "telemetry_speed": {
       "ht": "",
       "at": "m/s"

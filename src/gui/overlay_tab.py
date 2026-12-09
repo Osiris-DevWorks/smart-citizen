@@ -410,6 +410,7 @@ class OverlayTab(QWidget):
         box.addWidget(self._telemetry_status_label)
         self._telemetry_status = "off" if not self._read_telemetry.isChecked() else "waiting"
         self._telemetry_cfg_failed: list = []
+        self._telemetry_game_missing = False
 
     def _on_read_telemetry_toggled(self, on: bool) -> None:
         AppSettings.set_sco_read_telemetry(on)
@@ -421,16 +422,20 @@ class OverlayTab(QWidget):
                 self._checks[name].setChecked(True)
         self.read_telemetry_toggled.emit(on)
 
-    def set_telemetry_status(self, status: str, cfg_failed=()) -> None:
-        """Show the reader's status (one of ``sco_telemetry.STATUSES``) and
-        the user.cfg files the switch could not change."""
+    def set_telemetry_status(self, status: str, cfg_failed=(), game_missing=False) -> None:
+        """Show the reader's status (one of ``sco_telemetry.STATUSES``), the
+        user.cfg files the switch could not change, and whether the feed
+        leaves out the game's FPS, ping and shard (Star Citizen 4.10, #645)."""
         self._telemetry_status = status
         self._telemetry_cfg_failed = [str(path) for path in cfg_failed]
+        self._telemetry_game_missing = bool(game_missing)
         self._show_telemetry_status()
 
     def _show_telemetry_status(self) -> None:
         text = tr("overlay.telemetry_status",
                   status=tr(f"sco.telemetry_status_{self._telemetry_status}"))
+        if self._telemetry_game_missing:
+            text += "\n" + tr("sco.telemetry_needs_5_0")
         if self._telemetry_cfg_failed:
             failed = "\n".join(self._telemetry_cfg_failed)
             text += "\n" + tr("overlay.telemetry_cfg_failed", files=failed)

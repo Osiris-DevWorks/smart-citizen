@@ -4554,6 +4554,10 @@
       "ht": "",
       "at": "Esperando los datos de tu personaje desde el juego."
     },
+    "telemetry_needs_5_0": {
+      "ht": "",
+      "at": "Esta versión de Star Citizen aún no envía FPS, ping ni el shard. Necesitan Star Citizen 5.0."
+    },
     "telemetry_speed": {
       "ht": "",
       "at": "m/s"
