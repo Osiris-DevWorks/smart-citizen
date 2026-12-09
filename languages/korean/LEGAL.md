@@ -23,6 +23,7 @@ Smart Citizen은 설치 프로그램 안에 다음 타사 소프트웨어를 포
 - **unp4k / unforge** — `assets/unp4k/`에 `unp4k.exe`와 `unforge.exe`로 포함되어 있습니다. Osiris DevWorks는 병렬 추출 및 성능 개선이 더해진, 원본 [dolkensp/unp4k](https://github.com/dolkensp/unp4k) 프로젝트의 자체 포크([odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k))를 제공합니다. `Data.p4k`를 압축 해제하고 DataForge 엔터티 파일을 XML로 변환하는 데 사용됩니다. **MIT 라이선스**에 따라 라이선스가 부여됩니다.
 - **PyQt6** — Riverbank Computing의 UI 프레임워크입니다. 비상업적 배포에는 **GNU General Public License v3(GPL-3.0)**에 따라 사용되며, Riverbank로부터 상업용 라이선스도 제공됩니다. Smart Citizen은 무료 오픈 소스 커뮤니티 도구이며 GPL-3.0 조건에 해당합니다.
 - **lxml** — lxml.de의 XML 파싱 라이브러리입니다. **BSD-3-Clause 라이선스**에 따라 사용됩니다.
+- **grpcio** — gRPC Authors의 gRPC 라이브러리입니다. **Apache License 2.0**에 따라, 켰을 때 게임 자체의 텔레메트리를 읽는 데만 사용됩니다.
 
 Python 표준 라이브러리와 PyInstaller가 번들로 포함하는 기타 런타임 종속성은 자체 라이선스를 가지고 있습니다. [docs.python.org/3/license.html](https://docs.python.org/3/license.html)의 Python Software Foundation 라이선스를 참조하세요.
 

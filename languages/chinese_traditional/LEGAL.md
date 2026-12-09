@@ -23,6 +23,7 @@
 - **unp4k / unforge** —— 捆綁於 `assets/unp4k/`，即 `unp4k.exe` 和 `unforge.exe`。Osiris DevWorks 提供自己的分支（[odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k)），基於原始的 [dolkensp/unp4k](https://github.com/dolkensp/unp4k) 專案，帶有並行提取和效能改進。用於解包 `Data.p4k` 並將 DataForge 實體檔案轉換為 XML。採用 **MIT 許可證**。
 - **PyQt6** —— 圖形介面框架，由 Riverbank Computing 提供。非商業分發採用 **GNU 通用公共許可證 v3（GPL-3.0）**；Riverbank 也提供商業許可。智慧公民是免費的開源社群工具，符合 GPL-3.0 條款。
 - **lxml** —— XML 解析庫，由 lxml.de 提供。採用 **BSD-3-Clause 許可證**。
+- **grpcio** —— gRPC 函式庫，由 gRPC Authors 提供。採用 **Apache 2.0 許可證**，僅在你開啟時用於讀取遊戲本身的遙測資料。
 
 由 PyInstaller 捆綁的 Python 標準庫及其他執行時依賴項各自擁有自己的許可證；請參閱 Python 軟體基金會許可證 [docs.python.org/3/license.html](https://docs.python.org/3/license.html)。
 

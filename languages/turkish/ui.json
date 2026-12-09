@@ -3573,7 +3573,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Katmanı buradan veya araç çubuğundaki Katman düğmesiyle başlatın. Oyunun üzerinde maden tarama imzalarını çözer, planlarınızı, minerallerinizi ve üretimi aramak için bir çekmece açar ve kazandığınız planları sahip olunan olarak işaretler. Oyunu kenarlıksız pencere modunda çalıştırın."
+        "at": "Katmanı buradan veya araç çubuğundaki Katman düğmesiyle başlatın. Oyunun üzerinde maden tarama imzalarını çözer, kazandığınız planları sahip olunan olarak işaretler ve planları, mineralleri ve üretimi aramak, mağazaları ve ticaret rotalarını bulmak ve oyun telemetrisi açıkken geminizi ve oyuncunuzu göstermek için bir çekmece açar. Oyunu kenarlıksız pencere modunda çalıştırın."
       }
     },
     "edit": {

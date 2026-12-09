@@ -25,6 +25,7 @@ Smart Citizen поставляет следующее стороннее про�
 - **unp4k / unforge** — встроено в `assets/unp4k/` как `unp4k.exe` и `unforge.exe`. Osiris DevWorks поставляет свой форк ([odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k)) оригинального проекта [dolkensp/unp4k](https://github.com/dolkensp/unp4k) с параллельным извлечением и улучшениями производительности. Используется для распаковки `Data.p4k` и конвертации файлов сущностей DataForge в XML. Распространяется под лицензией **MIT License**.
 - **PyQt6** — фреймворк GUI, разработанный Riverbank Computing. Используется под лицензией **GNU General Public License v3 (GPL-3.0)** для некоммерческого распространения; коммерческая лицензия также доступна от Riverbank. Smart Citizen — бесплатный инструмент сообщества с открытым исходным кодом и соответствует условиям GPL-3.0.
 - **lxml** — библиотека парсинга XML, разработанная lxml.de. Используется под лицензией **BSD-3-Clause License**.
+- **grpcio** — библиотека gRPC от gRPC Authors. Используется под лицензией **Apache License 2.0**, только чтобы читать собственный поток телеметрии игры, когда вы его включаете.
 
 Стандартная библиотека Python и другие зависимости времени выполнения, встроенные PyInstaller, имеют свои собственные лицензии; см. Python Software Foundation License на [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

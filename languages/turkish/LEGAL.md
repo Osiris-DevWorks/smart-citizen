@@ -25,6 +25,7 @@ Smart Citizen, yükleyicisi içinde aşağıdaki üçüncü taraf yazılımları
 - **unp4k / unforge** — `assets/unp4k/` altında `unp4k.exe` ve `unforge.exe` olarak paketlenmiştir. Osiris DevWorks, özgün [dolkensp/unp4k](https://github.com/dolkensp/unp4k) projesinin paralel çıkarma ve performans iyileştirmeleri içeren kendi çatallamasını ([odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k)) sunar. `Data.p4k` dosyasını açmak ve DataForge varlık dosyalarını XML'e dönüştürmek için kullanılır. **MIT License** kapsamında lisanslanmıştır.
 - **PyQt6** — Riverbank Computing tarafından geliştirilen arayüz çerçevesi. Ticari olmayan dağıtım için **GNU General Public License v3 (GPL-3.0)** kapsamında kullanılır; Riverbank'tan ticari lisans da edinilebilir. Smart Citizen ücretsiz, açık kaynaklı bir topluluk aracıdır ve GPL-3.0 koşullarını karşılar.
 - **lxml** — lxml.de tarafından geliştirilen XML ayrıştırma kütüphanesi. **BSD-3-Clause License** kapsamında kullanılır.
+- **grpcio** — gRPC Authors tarafından geliştirilen gRPC kütüphanesi. **Apache License 2.0** kapsamında, yalnızca açtığınızda oyunun kendi telemetri akışını okumak için kullanılır.
 
 Python standart kütüphanesi ve PyInstaller tarafından paketlenen diğer çalışma zamanı bağımlılıkları kendi lisanslarına tabidir; bkz. Python Software Foundation License: [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

@@ -25,6 +25,7 @@ Smart Citizen livre les logiciels tiers suivants dans son installateur. Le texte
 - **unp4k / unforge** : embarqués dans `assets/unp4k/` sous les noms `unp4k.exe` et `unforge.exe`. Osiris DevWorks livre son propre fork ([odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k)) du projet original [dolkensp/unp4k](https://github.com/dolkensp/unp4k), avec extraction parallèle et améliorations de performance. Utilisés pour décompresser `Data.p4k` et convertir les fichiers d'entités DataForge en XML. Sous licence **MIT**.
 - **PyQt6** : framework d'interface graphique, par Riverbank Computing. Utilisé sous la **GNU General Public License v3 (GPL-3.0)** pour la distribution non commerciale ; une licence commerciale est aussi disponible auprès de Riverbank. Smart Citizen est un outil communautaire gratuit et open source et remplit les conditions de la GPL-3.0.
 - **lxml** : bibliothèque d'analyse XML, par lxml.de. Utilisée sous licence **BSD-3-Clause**.
+- **grpcio** : bibliothèque gRPC, par les gRPC Authors. Utilisée sous **licence Apache 2.0**, uniquement pour lire le flux de télémétrie du jeu quand vous l'activez.
 
 La bibliothèque standard Python et les autres dépendances embarquées par PyInstaller portent leurs propres licences ; voir la licence de la Python Software Foundation à [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

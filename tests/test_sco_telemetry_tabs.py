@@ -7,7 +7,7 @@ from unittest.mock import MagicMock
 
 import pytest
 from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QWidget
+from PyQt6.QtWidgets import QLabel, QWidget
 
 from src.gui import sco_telemetry as gt
 from src.gui.sco_telemetry import InfoSection, PlayerSection, ShipSection
@@ -98,6 +98,19 @@ class TestSections:
         for section in sections:
             for widget in section.findChildren(QWidget):
                 assert widget.focusPolicy() == Qt.FocusPolicy.NoFocus, widget
+
+    def test_feed_text_is_never_read_as_html(self, sections):
+        # Any program on the PC could serve the telemetry port, so a name it
+        # sends must show as typed, never as rich text.
+        ship, player, _info = sections
+        tagged = ShipState(name="<b>Gladius</b>", manufacturer="Aegis")
+        for section in (ship, player):
+            section.set_status(gt.STATUS_LIVE)
+            section.set_state(TelemetrySnapshot(tagged, PLAYER, GAME))
+        assert ship._name.text() == "Aegis <b>Gladius</b>"
+        for section in sections:
+            for label in section.findChildren(QLabel):
+                assert label.textFormat() == Qt.TextFormat.PlainText, label
 
     def test_the_icons_are_drawn(self):
         for icon in (gt.ship_icon(), gt.player_icon(), gt.info_icon()):

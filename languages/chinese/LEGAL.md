@@ -23,6 +23,7 @@
 - **unp4k / unforge** —— 捆绑于 `assets/unp4k/`，即 `unp4k.exe` 和 `unforge.exe`。Osiris DevWorks 提供自己的分支（[odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k)），基于原始的 [dolkensp/unp4k](https://github.com/dolkensp/unp4k) 项目，带有并行提取和性能改进。用于解包 `Data.p4k` 并将 DataForge 实体文件转换为 XML。采用 **MIT 许可证**。
 - **PyQt6** —— 图形界面框架，由 Riverbank Computing 提供。非商业分发采用 **GNU 通用公共许可证 v3（GPL-3.0）**；Riverbank 也提供商业许可。智慧公民是免费的开源社区工具，符合 GPL-3.0 条款。
 - **lxml** —— XML 解析库，由 lxml.de 提供。采用 **BSD-3-Clause 许可证**。
+- **grpcio** —— gRPC 库，由 gRPC Authors 提供。采用 **Apache 2.0 许可证**，仅在你开启时用于读取游戏自身的遥测数据。
 
 由 PyInstaller 捆绑的 Python 标准库及其他运行时依赖项各自拥有自己的许可证；请参阅 Python 软件基金会许可证 [docs.python.org/3/license.html](https://docs.python.org/3/license.html)。
 

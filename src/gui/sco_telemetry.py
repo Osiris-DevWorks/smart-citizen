@@ -303,8 +303,18 @@ def _repolish(widget: QWidget) -> None:
         style.polish(widget)
 
 
+class _PlainLabel(QLabel):
+    """A label that never reads its text as HTML. The telemetry tabs show
+    names the feed sends (ship, location, shard), and any program on the PC
+    could serve that port, so its text is shown as it is."""
+
+    def __init__(self, text: str = ""):
+        super().__init__(text)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+
+
 def _secondary(text: str = "") -> QLabel:
-    label = QLabel(text)
+    label = _PlainLabel(text)
     label.setProperty("role", "secondary")
     return label
 
@@ -322,7 +332,7 @@ class _Readouts:
         self.captions: dict[str, QLabel] = {}
         self.values: dict[str, QLabel] = {}
         for row, name in enumerate(names):
-            caption, value = _secondary(), QLabel(DASH)
+            caption, value = _secondary(), _PlainLabel(DASH)
             value.setWordWrap(True)
             value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             self.layout.addWidget(caption, row, 0)
@@ -367,7 +377,7 @@ class _TelemetrySection(QWidget):
         self._roses: list[ShieldRose] = []
 
     def heading(self) -> QLabel:
-        label = QLabel()
+        label = _PlainLabel()
         label.setObjectName(HEADING_NAME)
         self.body_layout.addWidget(label)
         return label
@@ -380,7 +390,7 @@ class _TelemetrySection(QWidget):
         grid.setColumnStretch(1, 1)
         captions, bars, figures = {}, {}, {}
         for row, name in enumerate(names):
-            caption, bar, figure = _secondary(), LevelBar(), QLabel(DASH)
+            caption, bar, figure = _secondary(), LevelBar(), _PlainLabel(DASH)
             figure.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             figure.setMinimumWidth(40)
             grid.addWidget(caption, row, 0)
@@ -445,11 +455,11 @@ class ShipSection(_TelemetrySection):
     def __init__(self, parent=None):
         super().__init__(parent)
         top = QHBoxLayout()
-        self._name = QLabel()
+        self._name = _PlainLabel()
         self._name.setObjectName(TITLE_NAME)
         self._name.setWordWrap(True)
         top.addWidget(self._name, 1)
-        self._mode = QLabel()
+        self._mode = _PlainLabel()
         self._mode.setProperty("tag", "mode")
         self._mode.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top.addWidget(self._mode, 0, Qt.AlignmentFlag.AlignTop)
@@ -458,7 +468,7 @@ class ShipSection(_TelemetrySection):
         flight = QHBoxLayout()
         speed_box = QVBoxLayout()
         speed_box.setSpacing(0)
-        self._speed = QLabel(DASH)
+        self._speed = _PlainLabel(DASH)
         self._speed.setObjectName(BIG_NAME)
         speed_box.addWidget(self._speed)
         self._speed_caption = _secondary()
@@ -468,7 +478,7 @@ class ShipSection(_TelemetrySection):
         shields_box = QVBoxLayout()
         shields_box.setSpacing(0)
         shields_box.addStretch()
-        self._shields = QLabel(DASH)
+        self._shields = _PlainLabel(DASH)
         self._shields.setObjectName(TITLE_NAME)
         self._shields.setAlignment(Qt.AlignmentFlag.AlignRight)
         shields_box.addWidget(self._shields)
@@ -491,7 +501,7 @@ class ShipSection(_TelemetrySection):
         self._lights: dict[str, QLabel] = {}
 
         self._state_heading = self.heading()
-        self._state = QLabel(DASH)
+        self._state = _PlainLabel(DASH)
         self._state.setWordWrap(True)
         self.body_layout.addWidget(self._state)
 
@@ -501,7 +511,7 @@ class ShipSection(_TelemetrySection):
         self._power_grid.setVerticalSpacing(2)
         self._power: dict[str, tuple[QLabel, QLabel]] = {}
         for index, name in enumerate(POWER_SYSTEMS):
-            caption, value = _secondary(), QLabel(DASH)
+            caption, value = _secondary(), _PlainLabel(DASH)
             row, column = divmod(index, 2)
             self._power_grid.addWidget(caption, row, column * 2)
             self._power_grid.addWidget(value, row, column * 2 + 1)
@@ -597,7 +607,7 @@ class ShipSection(_TelemetrySection):
                 label.deleteLater()
             self._lights = {}
             for index, name in enumerate(names):
-                label = QLabel(name)
+                label = _PlainLabel(name)
                 label.setAlignment(Qt.AlignmentFlag.AlignCenter)
                 label.setFocusPolicy(Qt.FocusPolicy.NoFocus)
                 row, column = divmod(index, LIGHTS_PER_ROW)
@@ -620,7 +630,7 @@ class PlayerSection(_TelemetrySection):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._wallet = QLabel(DASH)
+        self._wallet = _PlainLabel(DASH)
         self._wallet.setObjectName(BIG_NAME)
         self.body_layout.addWidget(self._wallet)
         self._wallet_caption = _secondary()

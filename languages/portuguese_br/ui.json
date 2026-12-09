@@ -3459,7 +3459,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Inicie a sobreposição aqui ou com o botão Sobreposição da barra de ferramentas. Sobre o jogo, ela decodifica assinaturas de escaneamento de mineração, abre uma gaveta para buscar seus blueprints, minerais e fabricação, e marca como possuídos os blueprints que você ganha. Rode o jogo em modo janela sem bordas."
+        "at": "Inicie a sobreposição aqui ou com o botão Sobreposição da barra de ferramentas. Sobre o jogo, ela decodifica assinaturas de escaneamento de mineração, marca como adquiridos os blueprints que você ganha e abre uma gaveta para buscar blueprints, minerais e fabricação, encontrar lojas e rotas de comércio e, com a telemetria do jogo ligada, mostrar sua nave e seu jogador. Rode o jogo em modo janela sem bordas."
       }
     },
     "edit": {

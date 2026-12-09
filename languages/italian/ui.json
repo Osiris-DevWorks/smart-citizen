@@ -3459,7 +3459,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Avvia l'overlay qui o con il pulsante Overlay della barra degli strumenti. Sopra il gioco decodifica le firme delle scansioni minerarie, apre un cassetto per cercare blueprint, minerali e crafting, e segna come posseduti i blueprint che ottieni. Avvia il gioco in modalità finestra senza bordi."
+        "at": "Avvia l'overlay qui o con il pulsante Overlay della barra degli strumenti. Sopra il gioco decodifica le firme delle scansioni minerarie, segna come posseduti i blueprint che ottieni e apre un cassetto per cercare blueprint, minerali e fabbricazione, trovare negozi e rotte commerciali e, con la telemetria del gioco attiva, mostrare la tua nave e il tuo giocatore. Avvia il gioco in modalità finestra senza bordi."
       }
     },
     "edit": {

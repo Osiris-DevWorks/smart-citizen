@@ -3459,7 +3459,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Démarrez la superposition ici ou avec le bouton Superposition de la barre d'outils. Par-dessus le jeu, elle décode les signatures de scan minier, ouvre un tiroir pour chercher vos plans, minéraux et fabrications, et marque comme possédés les plans que vous obtenez. Lancez le jeu en mode fenêtré sans bordure."
+        "at": "Démarrez la superposition ici ou avec le bouton Superposition de la barre d'outils. Par-dessus le jeu, elle décode les signatures de scan minier, marque comme possédés les plans que vous obtenez et ouvre un tiroir pour chercher plans, minéraux et fabrications, trouver boutiques et routes commerciales et, avec la télémétrie du jeu activée, afficher votre vaisseau et votre joueur. Lancez le jeu en mode fenêtré sans bordure."
       }
     },
     "edit": {

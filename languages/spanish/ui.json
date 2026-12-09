@@ -3459,7 +3459,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Inicia la superposición aquí o con el botón Superposición de la barra de herramientas. Sobre el juego decodifica las firmas de escaneo minero, abre un cajón para buscar tus blueprints, minerales y fabricación, y marca como poseídos los blueprints que consigues. Ejecuta el juego en modo ventana sin bordes."
+        "at": "Inicia la superposición aquí o con el botón Superposición de la barra de herramientas. Sobre el juego decodifica las firmas de escaneo minero, marca como adquiridos los blueprints que obtienes y abre un cajón para buscar blueprints, minerales y fabricación, encontrar tiendas y rutas comerciales y, con la telemetría del juego activada, mostrar tu nave y tu jugador. Ejecuta el juego en modo ventana sin bordes."
       }
     },
     "edit": {
