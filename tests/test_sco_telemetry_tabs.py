@@ -102,6 +102,77 @@ class TestSections:
         assert not gt.game_info_missing(gt.STATUS_LIVE, None)      # no frame yet
         assert not gt.game_info_missing(gt.STATUS_WAITING, TelemetrySnapshot())
 
+    def test_info_shows_the_world_clock(self, sections):
+        """The world clock, as on the Righteous Kill site: two cities a
+        region, each in its own zone with summer time."""
+        from PyQt6.QtCore import QDate, QDateTime, QTime, QTimeZone
+        info = sections[2]
+        assert info._clock_heading.text() == tr("sco.clock_heading")
+        assert info._regions["eu"].text() == tr("sco.clock_region_eu")
+        assert info._cities["tokyo"][0].text() == tr("sco.clock_city_tokyo")
+        winter = QDateTime(QDate(2026, 1, 14), QTime(12, 0), QTimeZone.utc())   # a Wednesday
+        summer = QDateTime(QDate(2026, 7, 15), QTime(12, 0), QTimeZone.utc())
+        info._fill_clock(winter)
+        details = {city: labels[1].text() for city, labels in info._cities.items()}
+        assert details["los_angeles"].endswith("UTC-8")
+        assert details["london"].endswith("UTC") and details["berlin"].endswith("UTC+1")
+        assert details["sydney"].endswith("UTC+11") and details["tokyo"].endswith("UTC+9")
+        assert details["los_angeles"].startswith("Wed")
+        info._fill_clock(summer)
+        details = {city: labels[1].text() for city, labels in info._cities.items()}
+        assert details["los_angeles"].endswith("UTC-7") and details["berlin"].endswith("UTC+2")
+        assert details["sydney"].endswith("UTC+10") and details["perth"].endswith("UTC+8")
+        tokyo = info._cities["tokyo"][2].text()
+        assert tokyo == gt.clock_time_text(summer.toTimeZone(QTimeZone(b"Asia/Tokyo")))
+        assert info._local_time.text() == gt.clock_time_text(summer.toLocalTime())
+
+    @pytest.mark.parametrize("seconds, text", [(0, "UTC"), (3600, "UTC+1"), (-28800, "UTC-8"),
+                                               (19800, "UTC+5:30"), (-12600, "UTC-3:30")])
+    def test_utc_offset_text(self, seconds, text):
+        assert gt.utc_offset_text(seconds) == text
+
+    def test_info_shows_the_hangar_timer(self, sections):
+        from src.utils import exec_hangar
+        info = sections[2]
+        base = exec_hangar.BUILTIN
+        info._fill_hangar(base.first_open + 60)
+        assert info._hangar_heading.text() == tr("sco.hangar_heading")
+        assert info._hangar_state.text() == tr("sco.hangar_open")
+        assert info._hangar.captions["countdown"].text() == tr("sco.hangar_closes_in")
+        assert info._hangar.values["countdown"].text() == exec_hangar.countdown_text(
+            base.open_s - 60)
+        assert [light.property("hangar") for light in info._hangar_lights] == ["green"] * 5
+        assert info._hangar.values["synced"].text() == tr("sco.hangar_builtin")
+        closed = base.first_open + base.open_s + base.close_s / 2
+        read = exec_hangar.HangarTiming(base.first_open, 65, 120, 262, fetched_at=closed - 7200)
+        info.set_hangar_timing(read)
+        info._fill_hangar(closed)
+        assert info._hangar_state.text() == tr("sco.hangar_closed")
+        assert info._hangar.captions["next"].text() == tr("sco.hangar_opens_at")
+        assert info._hangar.captions["then"].text() == tr("sco.hangar_then_closes_at")
+        assert [light.property("hangar") for light in info._hangar_lights] == \
+            ["green", "green", "red", "red", "red"]
+        assert info._hangar.values["synced"].text() == tr(
+            "sco.hangar_synced_value", source="exec.xyxyll.com",
+            age=tr("sco.telemetry_age_hours", count=2))
+
+    def test_a_stale_hangar_timing_asks_for_a_sync_now_and_then(self, sections, monkeypatch):
+        from src.utils import exec_hangar
+        info = sections[2]
+        asked = []
+        info.hangar_sync_wanted.connect(lambda: asked.append(1))
+        info._ask_for_hangar_sync(1000.0)                   # built in: ask
+        info._ask_for_hangar_sync(1030.0)                   # not again so soon
+        assert asked == [1]
+        info._ask_for_hangar_sync(1000.0 + gt.HANGAR_ASK_EVERY_S)
+        assert asked == [1, 1]
+        fresh = exec_hangar.HangarTiming(0.0, fetched_at=5000.0)
+        info.set_hangar_timing(fresh)
+        info._ask_for_hangar_sync(5000.0 + exec_hangar.MAX_AGE_S - 1)
+        assert asked == [1, 1]
+        info._ask_for_hangar_sync(5000.0 + exec_hangar.MAX_AGE_S + 1)
+        assert asked == [1, 1, 1]
+
     def test_age_text(self, english_ui):
         assert gt.age_text(None) == gt.DASH
         assert gt.age_text(100.0, now=100.0 + 5 * 60) == tr("sco.telemetry_age_minutes", count=5)
@@ -295,6 +366,50 @@ class TestWindowWiring:
         win._close_committed = False
         monkeypatch.setattr(AppSettings, "get_sco_read_telemetry", staticmethod(lambda: False))
         assert not mw._telemetry_wanted(win)
+
+    def test_the_hangar_timing_is_read_only_for_a_shown_info_tab(self, monkeypatch, tmp_path):
+        import src.gui.workers as workers
+        from src.utils import exec_hangar
+        from src.utils.settings import AppSettings
+        win, mw = self._window()
+        win._close_committed = False
+        win._hangar_worker = None
+        win._hangar_timing = None
+        win._hangar_tried_at = None
+        info_switch = AppSettings.SCO_DRAWER_SECTION_PREFIX + "info"
+        options = {AppSettings.SCO_DRAWER: True, info_switch: False}
+        monkeypatch.setattr(AppSettings, "get_sco_option",
+                            staticmethod(lambda name: options.get(name, False)))
+        monkeypatch.setattr(AppSettings, "get_cache_dir", staticmethod(lambda: tmp_path))
+        started = []
+
+        class FakeWorker:
+            def __init__(self, cache_file):
+                self.finished = MagicMock()
+                started.append(cache_file)
+
+            def start(self):
+                pass
+
+        monkeypatch.setattr(workers, "ExecHangarTimingWorker", FakeWorker)
+        mw._refresh_sco_hangar(win)
+        assert started == []                                # Info tab off
+        options[info_switch] = True
+        mw._refresh_sco_hangar(win)
+        assert started == [tmp_path / exec_hangar.HANGAR_CACHE_FILE]
+        mw._on_hangar_timing_loaded(win, exec_hangar.BUILTIN, "offline")
+        assert win._hangar_worker is None
+        win._sco_overlay.drawer.info.set_hangar_timing.assert_called_with(exec_hangar.BUILTIN)
+        mw._refresh_sco_hangar(win)
+        assert len(started) == 1                            # failed: wait RETRY_S
+        win._hangar_tried_at -= exec_hangar.RETRY_S + 1
+        mw._refresh_sco_hangar(win)
+        assert len(started) == 2
+        mw._on_hangar_timing_loaded(win, exec_hangar.HangarTiming(
+            exec_hangar.BUILTIN.first_open, fetched_at=time.time()), "")
+        win._hangar_tried_at -= exec_hangar.RETRY_S + 1
+        mw._refresh_sco_hangar(win)
+        assert len(started) == 2                            # fresh: no read
 
     def test_closing_stops_the_reader(self):
         win, mw = self._window()

@@ -4845,6 +4845,110 @@
     "telemetry_age_days": {
       "ht": "",
       "at": "{count}일 전"
+    },
+    "clock_heading": {
+      "ht": "",
+      "at": "세계 시계"
+    },
+    "clock_local": {
+      "ht": "",
+      "at": "현지 시간"
+    },
+    "clock_region_na": {
+      "ht": "",
+      "at": "북미"
+    },
+    "clock_region_eu": {
+      "ht": "",
+      "at": "유럽"
+    },
+    "clock_region_asia": {
+      "ht": "",
+      "at": "아시아"
+    },
+    "clock_region_au": {
+      "ht": "",
+      "at": "호주"
+    },
+    "clock_city_los_angeles": {
+      "ht": "",
+      "at": "로스앤젤레스"
+    },
+    "clock_city_new_york": {
+      "ht": "",
+      "at": "뉴욕"
+    },
+    "clock_city_london": {
+      "ht": "",
+      "at": "런던"
+    },
+    "clock_city_berlin": {
+      "ht": "",
+      "at": "베를린"
+    },
+    "clock_city_singapore": {
+      "ht": "",
+      "at": "싱가포르"
+    },
+    "clock_city_tokyo": {
+      "ht": "",
+      "at": "도쿄"
+    },
+    "clock_city_perth": {
+      "ht": "",
+      "at": "퍼스"
+    },
+    "clock_city_sydney": {
+      "ht": "",
+      "at": "시드니"
+    },
+    "hangar_heading": {
+      "ht": "",
+      "at": "이그제큐티브 격납고"
+    },
+    "hangar_open": {
+      "ht": "",
+      "at": "열림"
+    },
+    "hangar_closed": {
+      "ht": "",
+      "at": "닫힘"
+    },
+    "hangar_opens_in": {
+      "ht": "",
+      "at": "열리기까지"
+    },
+    "hangar_opens_at": {
+      "ht": "",
+      "at": "열리는 시각"
+    },
+    "hangar_then_closes_at": {
+      "ht": "",
+      "at": "이후 닫히는 시각"
+    },
+    "hangar_closes_in": {
+      "ht": "",
+      "at": "닫히기까지"
+    },
+    "hangar_closes_at": {
+      "ht": "",
+      "at": "닫히는 시각"
+    },
+    "hangar_then_opens_at": {
+      "ht": "",
+      "at": "이후 열리는 시각"
+    },
+    "hangar_synced": {
+      "ht": "",
+      "at": "동기화"
+    },
+    "hangar_synced_value": {
+      "ht": "",
+      "at": "{source}, {age}"
+    },
+    "hangar_builtin": {
+      "ht": "",
+      "at": "내장 시간, 아직 동기화 안 됨"
     }
   },
   "overlay": {

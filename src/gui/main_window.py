@@ -1356,6 +1356,12 @@ class MainWindow(QMainWindow):
         self._uex_commodities_tried_at = None
         self._uex_distance_worker = None
         self._uex_distances_wanted: set = set()
+        # The Info tab's Executive Hangar timer: the timing read from
+        # exec.xyxyll.com (None: not loaded yet, the tab counts from the
+        # built-in values), one worker at a time.
+        self._hangar_worker = None
+        self._hangar_timing = None
+        self._hangar_tried_at = None      # time.monotonic() of the last load
         # (base.ini, crafting index) paths and mtimes last fed to the drawer.
         self._sco_catalog_key = None
         # #268/#308: multi-channel scan state. _bp_scan_queue holds channels
@@ -8091,6 +8097,8 @@ class MainWindow(QMainWindow):
             self._uex_shop_worker.wait()
         if self._uex_commodity_worker is not None:
             self._uex_commodity_worker.wait()
+        if self._hangar_worker is not None:
+            self._hangar_worker.wait()
         if self._uex_distance_worker is not None:
             self._uex_distance_worker.requestInterruption()
             self._uex_distance_worker.wait()
@@ -9296,6 +9304,7 @@ class MainWindow(QMainWindow):
             drawer = self._sco_overlay.drawer
             drawer.commodity_refresh_requested.connect(self._refresh_sco_commodities)
             drawer.commodity_distances_wanted.connect(self._want_sco_distances)
+            drawer.hangar_sync_wanted.connect(self._refresh_sco_hangar)
             # The tabs left detached last time come back out where they were
             # (#631), shown once the overlay starts.
             drawer.set_detached_state(self._saved_sco_detached_tabs())
@@ -9455,6 +9464,7 @@ class MainWindow(QMainWindow):
         self._push_sco_info()
         self._refresh_sco_shops()
         self._refresh_sco_commodities()
+        self._refresh_sco_hangar()
         if AppSettings.get_sco_option(AppSettings.SCO_LIVE_BLUEPRINT_WATCH):
             if self._sco_log_worker is None:
                 self._start_sco_log_watcher()
@@ -9557,6 +9567,50 @@ class MainWindow(QMainWindow):
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.commodity.set_data(self._uex_commodities, error)
             self._push_sco_info()
+
+    def _refresh_sco_hangar(self):
+        """Read the Executive Hangar timing from exec.xyxyll.com when the
+        Info tab is shown and none is loaded or it is over
+        ``exec_hangar.MAX_AGE_S`` old. The worker reads the cache and the site
+        off the GUI thread (``exec_hangar.load_timing``) and falls back to the
+        cache, then the built-in values."""
+        import time
+
+        from src.utils.exec_hangar import HANGAR_CACHE_FILE, MAX_AGE_S, RETRY_S
+        if self._sco_overlay is None:
+            return
+        if self._hangar_timing is not None:
+            self._sco_overlay.drawer.info.set_hangar_timing(self._hangar_timing)
+        if self._hangar_worker is not None or self._close_committed:
+            return
+        if not (AppSettings.get_sco_option(AppSettings.SCO_DRAWER) and AppSettings.get_sco_option(
+                AppSettings.SCO_DRAWER_SECTION_PREFIX + "info")):
+            return
+        timing = self._hangar_timing
+        if timing is not None and not timing.built_in \
+                and 0 <= time.time() - timing.fetched_at < MAX_AGE_S:
+            return
+        tried = self._hangar_tried_at
+        if tried is not None and time.monotonic() - tried < RETRY_S:
+            return
+        self._hangar_tried_at = time.monotonic()
+        try:
+            cache_file = AppSettings.get_cache_dir() / HANGAR_CACHE_FILE
+        except OSError as e:
+            # As the Item Finder's (#627): no cache, the site alone.
+            logger.warning(f"SCO Executive Hangar timer: no cache folder: {e}")
+            cache_file = None
+        from src.gui.workers import ExecHangarTimingWorker
+        self._hangar_worker = ExecHangarTimingWorker(cache_file)
+        self._hangar_worker.finished.connect(self._on_hangar_timing_loaded)
+        self._hangar_worker.start()
+
+    def _on_hangar_timing_loaded(self, timing, error: str):
+        self._reap_worker(self._hangar_worker)
+        self._hangar_worker = None
+        self._hangar_timing = timing
+        if self._sco_overlay is not None:
+            self._sco_overlay.drawer.info.set_hangar_timing(timing)
 
     def _want_sco_distances(self, pairs):
         """The Commodity tab needs these terminal distances: ask UEX for them

@@ -1306,6 +1306,8 @@ class BlueprintDrawer(QWidget):
     # for distances between UEX terminals (a set of pairs).
     commodity_refresh_requested = pyqtSignal(bool)
     commodity_distances_wanted = pyqtSignal(object)
+    # The Info section's Executive Hangar timing is stale: read the site.
+    hangar_sync_wanted = pyqtSignal()
     # The detached tabs or the saved layouts changed (#631): the Overlay
     # tab's list follows.
     layouts_changed = pyqtSignal()
@@ -1427,6 +1429,7 @@ class BlueprintDrawer(QWidget):
         self._ship = ShipSection()
         self._player = PlayerSection()
         self._info = InfoSection()
+        self._info.hangar_sync_wanted.connect(self.hangar_sync_wanted)
 
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)

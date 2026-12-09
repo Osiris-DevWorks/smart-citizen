@@ -190,6 +190,17 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Overlay: world clock and Executive Hangar timer",
+        "items": [
+            "Tick Info, start the overlay and open the Info tab with telemetry off: World clock and Executive Hangars show at the top, and the seconds count down.",
+            "The big local time matches the Windows clock. Switch Windows between 12 and 24 hour time and restart: the times follow it.",
+            "Each city's time and UTC offset match a world clock site (e.g. time.is), Sydney and Los Angeles included.",
+            "Executive Hangars says Open or Closed, the countdown, the times and the five lights match exec.xyxyll.com at the same moment.",
+            "Synced says exec.xyxyll.com and how long ago. Disconnect the network, delete exec_hangar.json from the channel's cache folder and restart: the timer still runs and Synced says built-in times.",
+            "Switch the app's language: the headings, regions, cities and hangar rows are in that language.",
+        ],
+    },
+    {
         "title": "README badges (#601)",
         "items": [
             "Open the README on GitHub: a row of five badges sits under the title (Windows, Linux (Wine), version, license, VirusTotal).",

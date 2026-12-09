@@ -4845,6 +4845,110 @@
     "telemetry_age_days": {
       "ht": "",
       "at": "{count} giorni fa"
+    },
+    "clock_heading": {
+      "ht": "",
+      "at": "Orologio mondiale"
+    },
+    "clock_local": {
+      "ht": "",
+      "at": "Ora locale"
+    },
+    "clock_region_na": {
+      "ht": "",
+      "at": "Nord America"
+    },
+    "clock_region_eu": {
+      "ht": "",
+      "at": "Europa"
+    },
+    "clock_region_asia": {
+      "ht": "",
+      "at": "Asia"
+    },
+    "clock_region_au": {
+      "ht": "",
+      "at": "Australia"
+    },
+    "clock_city_los_angeles": {
+      "ht": "",
+      "at": "Los Angeles"
+    },
+    "clock_city_new_york": {
+      "ht": "",
+      "at": "New York"
+    },
+    "clock_city_london": {
+      "ht": "",
+      "at": "Londra"
+    },
+    "clock_city_berlin": {
+      "ht": "",
+      "at": "Berlino"
+    },
+    "clock_city_singapore": {
+      "ht": "",
+      "at": "Singapore"
+    },
+    "clock_city_tokyo": {
+      "ht": "",
+      "at": "Tokyo"
+    },
+    "clock_city_perth": {
+      "ht": "",
+      "at": "Perth"
+    },
+    "clock_city_sydney": {
+      "ht": "",
+      "at": "Sydney"
+    },
+    "hangar_heading": {
+      "ht": "",
+      "at": "Hangar esecutivi"
+    },
+    "hangar_open": {
+      "ht": "",
+      "at": "Aperti"
+    },
+    "hangar_closed": {
+      "ht": "",
+      "at": "Chiusi"
+    },
+    "hangar_opens_in": {
+      "ht": "",
+      "at": "Apertura tra"
+    },
+    "hangar_opens_at": {
+      "ht": "",
+      "at": "Apertura alle"
+    },
+    "hangar_then_closes_at": {
+      "ht": "",
+      "at": "Poi chiusura alle"
+    },
+    "hangar_closes_in": {
+      "ht": "",
+      "at": "Chiusura tra"
+    },
+    "hangar_closes_at": {
+      "ht": "",
+      "at": "Chiusura alle"
+    },
+    "hangar_then_opens_at": {
+      "ht": "",
+      "at": "Poi apertura alle"
+    },
+    "hangar_synced": {
+      "ht": "",
+      "at": "Sincronizzato"
+    },
+    "hangar_synced_value": {
+      "ht": "",
+      "at": "{source}, {age}"
+    },
+    "hangar_builtin": {
+      "ht": "",
+      "at": "Orari integrati, non ancora sincronizzati"
     }
   },
   "overlay": {

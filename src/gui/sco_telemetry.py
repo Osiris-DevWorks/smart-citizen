@@ -10,7 +10,10 @@ own switch on the Overlay tab, and detachable like the others (#631):
   countermeasures, quantum travel) and its power switches.
 * ``PlayerSection``: wallet, where the player is, the vitals, the body and
   what is outside.
-* ``InfoSection``: how the game runs (state, FPS, ping, server FPS, shard),
+* ``InfoSection``: a world clock (this PC's time, then two cities in each of
+  four regions) and the Executive Hangars' open or closed state with its
+  countdown and five lights (``src/utils/exec_hangar.py``), both read without
+  the feed; then how the game runs (state, FPS, ping, server FPS, shard),
   Smart Citizen's own state (channel, language, whether the strings are
   applied, the telemetry reader) and how old the UEX data and the
   enhancements are.
@@ -33,13 +36,17 @@ import time
 from types import SimpleNamespace
 from typing import Callable, Optional
 
-from PyQt6.QtCore import QPointF, QRectF, Qt, QTimer
+from PyQt6.QtCore import (
+    QDateTime, QLocale, QPointF, QRectF, Qt, QTimer, QTimeZone, pyqtSignal,
+)
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygonF
 from PyQt6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget,
 )
 
-from src.utils.i18n import tr
+from src.utils import exec_hangar
+from src.utils.exec_hangar import HangarTiming, countdown_text, hangar_state
+from src.utils.i18n import current_language, tr
 from src.utils.sc_telemetry import (
     LIGHT_MAJOR, LIGHT_MINOR, LIGHT_NOMINAL, LIGHT_OFF, POWER_SYSTEMS, VITAL_BARS,
     TelemetrySnapshot,
@@ -81,6 +88,30 @@ STANDARD_GRAVITY = 9.80665
 APP_NAME = "Smart Citizen"
 # How often the Info tab's data ages are worded again while it shows.
 AGE_REFRESH_MS = 30_000
+# The world clock and the hangar countdown move on every second while the
+# Info tab shows.
+CLOCK_TICK_MS = 1000
+# A hangar timing older than exec_hangar.MAX_AGE_S asks MainWindow to read
+# the site again at most this often (MainWindow throttles failures itself).
+HANGAR_ASK_EVERY_S = 60
+
+# The world clock, as on the Righteous Kill site: two cities a region, each
+# by its IANA zone (QTimeZone reads Windows' own zone data, so summer time
+# follows the place).
+WORLD_CLOCK = (
+    ("na", (("los_angeles", b"America/Los_Angeles"), ("new_york", b"America/New_York"))),
+    ("eu", (("london", b"Europe/London"), ("berlin", b"Europe/Berlin"))),
+    ("asia", (("singapore", b"Asia/Singapore"), ("tokyo", b"Asia/Tokyo"))),
+    ("au", (("perth", b"Australia/Perth"), ("sydney", b"Australia/Sydney"))),
+)
+
+# The weekday's language follows the app's, the time's format Windows'.
+_DAY_LOCALES = {
+    "english": "en_US", "chinese": "zh_CN", "chinese_traditional": "zh_TW",
+    "french": "fr_FR", "german": "de_DE", "italian": "it_IT", "japanese": "ja_JP",
+    "korean": "ko_KR", "portuguese_br": "pt_BR", "russian": "ru_RU",
+    "spanish": "es_ES", "turkish": "tr_TR",
+}
 
 # Until apply_colors runs: the drawer's own default theme.
 _FALLBACK_COLORS = SimpleNamespace(
@@ -88,6 +119,9 @@ _FALLBACK_COLORS = SimpleNamespace(
 
 # The style sheet's object names.
 BIG_NAME = "scoTelemetryBig"
+COUNTDOWN_NAME = "scoHangarCountdown"
+REGION_NAME = "scoClockRegion"
+SMALL_NAME = "scoClockDetail"
 TITLE_NAME = "scoTelemetryTitle"
 HEADING_NAME = "scoTelemetryHeading"
 
@@ -175,12 +209,56 @@ def age_text(stamp: Optional[float], now: Optional[float] = None) -> str:
     return tr("sco.telemetry_age_days", count=hours // 24)
 
 
+def utc_offset_text(seconds: int) -> str:
+    """``UTC+1``, ``UTC-8``, ``UTC+5:30`` or ``UTC``."""
+    if not seconds:
+        return "UTC"
+    sign = "+" if seconds > 0 else "-"
+    hours, minutes = divmod(abs(int(seconds)) // 60, 60)
+    return f"UTC{sign}{hours}:{minutes:02d}" if minutes else f"UTC{sign}{hours}"
+
+
+def day_locale() -> QLocale:
+    """The locale the weekday is named in: the app's language."""
+    name = _DAY_LOCALES.get(current_language())
+    return QLocale(name) if name else QLocale.system()
+
+
+def clock_time_text(moment: QDateTime) -> str:
+    """The time of day the way Windows is set to show it (12 or 24 hours)."""
+    return QLocale.system().toString(moment.time(), QLocale.FormatType.ShortFormat)
+
+
+def clock_detail_text(moment: QDateTime) -> str:
+    """``Wed · UTC+1``: the weekday there and how far it is from UTC."""
+    day = day_locale().dayName(moment.date().dayOfWeek(), QLocale.FormatType.ShortFormat)
+    return f"{day} · {utc_offset_text(moment.offsetFromUtc())}"
+
+
+def zone_time(zone_id: bytes, utc: QDateTime) -> Optional[QDateTime]:
+    """*utc* in the zone, or None when Windows does not know the zone."""
+    zone = QTimeZone(zone_id)
+    return utc.toTimeZone(zone) if zone.isValid() else None
+
+
 def section_style(colors) -> str:
     """The readouts' own look, on top of the drawer panel's."""
     pill = "border-radius: 3px; font-size: 9px; font-weight: bold; padding: 1px 4px;"
     return f"""
         QLabel#{BIG_NAME} {{ font-size: 24px; font-weight: bold; }}
         QLabel#{TITLE_NAME} {{ font-size: 14px; font-weight: bold; }}
+        QLabel#{COUNTDOWN_NAME} {{ color: {CAUTION_COLOR}; font-weight: bold; }}
+        QLabel#{REGION_NAME} {{ color: {colors.accent}; font-size: 10px; font-weight: bold; }}
+        QLabel#{SMALL_NAME} {{ font-size: 10px; }}
+        QLabel[hangar="{exec_hangar.LIGHT_GREEN}"] {{
+            background: {NOMINAL_COLOR}; border: 1px solid {NOMINAL_COLOR}; border-radius: 6px;
+        }}
+        QLabel[hangar="{exec_hangar.LIGHT_RED}"] {{
+            background: {WARNING_COLOR}; border: 1px solid {WARNING_COLOR}; border-radius: 6px;
+        }}
+        QLabel[hangar="{exec_hangar.LIGHT_EMPTY}"] {{
+            background: transparent; border: 1px solid {colors.secondary}; border-radius: 6px;
+        }}
         QLabel#{HEADING_NAME} {{ color: {colors.accent}; font-weight: bold; }}
         QLabel[light="{LIGHT_OFF}"] {{
             color: {colors.secondary}; border: 1px solid {colors.secondary}; {pill}
@@ -710,9 +788,18 @@ class InfoSection(_TelemetrySection):
     GAME_ROWS = ("state", "fps", "ping", "server_fps", "shard")
     APP_ROWS = ("channel", "language", "applied", "reader")
     AGE_ROWS = ("uex_prices", "uex_shops", "enhancements")
+    HANGAR_ROWS = ("countdown", "next", "then", "synced")
+
+    # The hangar timing is older than exec_hangar.MAX_AGE_S (or built in):
+    # MainWindow reads the site again.
+    hangar_sync_wanted = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._hangar_timing: HangarTiming = exec_hangar.BUILTIN
+        self._hangar_asked_at = 0.0
+        self._build_clock()
+        self._build_hangar()
         self._game_heading = self.heading()
         self._game_message = _secondary()
         self._game_message.setWordWrap(True)
@@ -733,7 +820,81 @@ class InfoSection(_TelemetrySection):
         self._age_timer = QTimer(self)
         self._age_timer.setInterval(AGE_REFRESH_MS)
         self._age_timer.timeout.connect(self._fill_ages)
+        self._clock_timer = QTimer(self)
+        self._clock_timer.setInterval(CLOCK_TICK_MS)
+        self._clock_timer.timeout.connect(self._tick)
         self.refresh()
+
+    def _build_clock(self) -> None:
+        """This PC's time big, then two cities in each region."""
+        self._clock_heading = self.heading()
+        local = QHBoxLayout()
+        self._local_time = _PlainLabel(DASH)
+        self._local_time.setObjectName(BIG_NAME)
+        local.addWidget(self._local_time)
+        local.addStretch()
+        local_side = QVBoxLayout()
+        local_side.setSpacing(0)
+        self._local_caption = _secondary()
+        self._local_detail = _secondary()
+        self._local_detail.setObjectName(SMALL_NAME)
+        for label in (self._local_caption, self._local_detail):
+            label.setAlignment(Qt.AlignmentFlag.AlignRight)
+            local_side.addWidget(label)
+        local.addLayout(local_side)
+        self.body_layout.addLayout(local)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(10)
+        grid.setVerticalSpacing(2)
+        grid.setColumnStretch(1, 1)
+        self._regions: dict[str, QLabel] = {}
+        self._cities: dict[str, tuple[QLabel, QLabel, QLabel]] = {}
+        row = 0
+        for region, cities in WORLD_CLOCK:
+            caption = _PlainLabel()
+            caption.setObjectName(REGION_NAME)
+            grid.addWidget(caption, row, 0, 1, 3)
+            self._regions[region] = caption
+            row += 1
+            for city, _zone in cities:
+                name, detail, clock = _secondary(), _secondary(), _PlainLabel(DASH)
+                detail.setObjectName(SMALL_NAME)
+                clock.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                grid.addWidget(name, row, 0)
+                grid.addWidget(detail, row, 1)
+                grid.addWidget(clock, row, 2)
+                self._cities[city] = (name, detail, clock)
+                row += 1
+        self.body_layout.addLayout(grid)
+
+    def _build_hangar(self) -> None:
+        """Open or Closed with the five lights, then when it changes."""
+        self._hangar_heading = self.heading()
+        top = QHBoxLayout()
+        self._hangar_state = _PlainLabel(DASH)
+        self._hangar_state.setObjectName(TITLE_NAME)
+        top.addWidget(self._hangar_state)
+        top.addStretch()
+        self._hangar_lights: list[QLabel] = []
+        for _ in range(exec_hangar.LIGHT_COUNT):
+            light = _PlainLabel()
+            light.setFixedSize(12, 12)
+            light.setProperty("hangar", exec_hangar.LIGHT_EMPTY)
+            top.addWidget(light)
+            self._hangar_lights.append(light)
+        self.body_layout.addLayout(top)
+        self._hangar = _Readouts(self.HANGAR_ROWS, lambda name: "")
+        self._hangar.values["countdown"].setObjectName(COUNTDOWN_NAME)
+        self.body_layout.addLayout(self._hangar.layout)
+
+    def set_hangar_timing(self, timing: HangarTiming) -> None:
+        """The values the hangar timer counts from (exec_hangar.load_timing)."""
+        self._hangar_timing = timing
+        self._fill_hangar()
+
+    @property
+    def hangar_timing(self) -> HangarTiming:
+        return self._hangar_timing
 
     def set_app_state(self, channel: str, language: str, applied: Optional[bool]) -> None:
         """The channel and language in use, and whether the game has the
@@ -754,6 +915,15 @@ class InfoSection(_TelemetrySection):
     def fill(self) -> None:
         for rows in (self._game, self._app, self._ages):
             rows.retranslate()
+        self._clock_heading.setText(tr("sco.clock_heading"))
+        self._local_caption.setText(tr("sco.clock_local"))
+        for region, cities in WORLD_CLOCK:
+            self._regions[region].setText(tr(f"sco.clock_region_{region}"))
+            for city, _zone in cities:
+                self._cities[city][0].setText(tr(f"sco.clock_city_{city}"))
+        self._hangar_heading.setText(tr("sco.hangar_heading"))
+        self._fill_clock()
+        self._fill_hangar()
         self._game_heading.setText(tr("sco.telemetry_game"))
         reader_message = super().message_text()
         note = reader_message
@@ -785,11 +955,71 @@ class InfoSection(_TelemetrySection):
         for name in self.AGE_ROWS:
             self._ages.set(name, age_text(self._stamps.get(name)))
 
+    def _fill_clock(self, utc: Optional[QDateTime] = None) -> None:
+        utc = QDateTime.currentDateTimeUtc() if utc is None else utc
+        local = utc.toLocalTime()
+        self._local_time.setText(clock_time_text(local))
+        self._local_detail.setText(clock_detail_text(local))
+        for _region, cities in WORLD_CLOCK:
+            for city, zone in cities:
+                _name, detail, clock = self._cities[city]
+                moment = zone_time(zone, utc)
+                detail.setText(clock_detail_text(moment) if moment is not None else "")
+                clock.setText(clock_time_text(moment) if moment is not None else DASH)
+
+    def _fill_hangar(self, now: Optional[float] = None) -> None:
+        now = time.time() if now is None else now
+        state = hangar_state(self._hangar_timing, now)
+        self._hangar_state.setText(tr("sco.hangar_open" if state.is_open
+                                      else "sco.hangar_closed"))
+        for light, value in zip(self._hangar_lights, state.lights):
+            if light.property("hangar") != value:
+                light.setProperty("hangar", value)
+                _repolish(light)
+        captions = (("sco.hangar_closes_in", "sco.hangar_closes_at", "sco.hangar_then_opens_at")
+                    if state.is_open else
+                    ("sco.hangar_opens_in", "sco.hangar_opens_at", "sco.hangar_then_closes_at"))
+        then = state.opens_at if state.is_open else state.closes_at
+        for name, key in zip(self.HANGAR_ROWS, captions):
+            self._hangar.captions[name].setText(tr(key))
+        self._hangar.set("countdown", countdown_text(state.next_change - now))
+        self._hangar.set("next", clock_time_text(QDateTime.fromSecsSinceEpoch(
+            int(round(state.next_change)))))
+        self._hangar.set("then", clock_time_text(QDateTime.fromSecsSinceEpoch(
+            int(round(then)))))
+        self._hangar.captions["synced"].setText(tr("sco.hangar_synced"))
+        timing = self._hangar_timing
+        if timing.built_in:
+            synced = tr("sco.hangar_builtin")
+        else:
+            synced = tr("sco.hangar_synced_value", source=exec_hangar.SOURCE_SITE,
+                        age=age_text(timing.fetched_at, now))
+        self._hangar.set("synced", synced)
+
+    def _ask_for_hangar_sync(self, now: Optional[float] = None) -> None:
+        """Ask MainWindow to read the site when the timing is stale."""
+        now = time.time() if now is None else now
+        fetched = self._hangar_timing.fetched_at
+        if fetched and 0 <= now - fetched < exec_hangar.MAX_AGE_S:
+            return
+        if now - self._hangar_asked_at < HANGAR_ASK_EVERY_S:
+            return
+        self._hangar_asked_at = now
+        self.hangar_sync_wanted.emit()
+
+    def _tick(self) -> None:
+        self._fill_clock()
+        self._fill_hangar()
+        self._ask_for_hangar_sync()
+
     def showEvent(self, event):  # noqa: N802 (Qt's name)
         super().showEvent(event)
         self._fill_ages()
+        self._tick()
         self._age_timer.start()
+        self._clock_timer.start()
 
     def hideEvent(self, event):  # noqa: N802 (Qt's name)
         super().hideEvent(event)
         self._age_timer.stop()
+        self._clock_timer.stop()

@@ -4609,6 +4609,110 @@
     "telemetry_age_days": {
       "ht": "{count} days ago",
       "at": ""
+    },
+    "clock_heading": {
+      "ht": "World clock",
+      "at": ""
+    },
+    "clock_local": {
+      "ht": "Local time",
+      "at": ""
+    },
+    "clock_region_na": {
+      "ht": "North America",
+      "at": ""
+    },
+    "clock_region_eu": {
+      "ht": "Europe",
+      "at": ""
+    },
+    "clock_region_asia": {
+      "ht": "Asia",
+      "at": ""
+    },
+    "clock_region_au": {
+      "ht": "Australia",
+      "at": ""
+    },
+    "clock_city_los_angeles": {
+      "ht": "Los Angeles",
+      "at": ""
+    },
+    "clock_city_new_york": {
+      "ht": "New York",
+      "at": ""
+    },
+    "clock_city_london": {
+      "ht": "London",
+      "at": ""
+    },
+    "clock_city_berlin": {
+      "ht": "Berlin",
+      "at": ""
+    },
+    "clock_city_singapore": {
+      "ht": "Singapore",
+      "at": ""
+    },
+    "clock_city_tokyo": {
+      "ht": "Tokyo",
+      "at": ""
+    },
+    "clock_city_perth": {
+      "ht": "Perth",
+      "at": ""
+    },
+    "clock_city_sydney": {
+      "ht": "Sydney",
+      "at": ""
+    },
+    "hangar_heading": {
+      "ht": "Executive Hangars",
+      "at": ""
+    },
+    "hangar_open": {
+      "ht": "Open",
+      "at": ""
+    },
+    "hangar_closed": {
+      "ht": "Closed",
+      "at": ""
+    },
+    "hangar_opens_in": {
+      "ht": "Opens in",
+      "at": ""
+    },
+    "hangar_opens_at": {
+      "ht": "Opens at",
+      "at": ""
+    },
+    "hangar_then_closes_at": {
+      "ht": "Then closes at",
+      "at": ""
+    },
+    "hangar_closes_in": {
+      "ht": "Closes in",
+      "at": ""
+    },
+    "hangar_closes_at": {
+      "ht": "Closes at",
+      "at": ""
+    },
+    "hangar_then_opens_at": {
+      "ht": "Then opens at",
+      "at": ""
+    },
+    "hangar_synced": {
+      "ht": "Synced",
+      "at": ""
+    },
+    "hangar_synced_value": {
+      "ht": "{source}, {age}",
+      "at": ""
+    },
+    "hangar_builtin": {
+      "ht": "Built-in times, not synced yet",
+      "at": ""
     }
   },
   "overlay": {

@@ -4845,6 +4845,110 @@
     "telemetry_age_days": {
       "ht": "",
       "at": "{count} 日前"
+    },
+    "clock_heading": {
+      "ht": "",
+      "at": "世界時計"
+    },
+    "clock_local": {
+      "ht": "",
+      "at": "現地時刻"
+    },
+    "clock_region_na": {
+      "ht": "",
+      "at": "北米"
+    },
+    "clock_region_eu": {
+      "ht": "",
+      "at": "ヨーロッパ"
+    },
+    "clock_region_asia": {
+      "ht": "",
+      "at": "アジア"
+    },
+    "clock_region_au": {
+      "ht": "",
+      "at": "オーストラリア"
+    },
+    "clock_city_los_angeles": {
+      "ht": "",
+      "at": "ロサンゼルス"
+    },
+    "clock_city_new_york": {
+      "ht": "",
+      "at": "ニューヨーク"
+    },
+    "clock_city_london": {
+      "ht": "",
+      "at": "ロンドン"
+    },
+    "clock_city_berlin": {
+      "ht": "",
+      "at": "ベルリン"
+    },
+    "clock_city_singapore": {
+      "ht": "",
+      "at": "シンガポール"
+    },
+    "clock_city_tokyo": {
+      "ht": "",
+      "at": "東京"
+    },
+    "clock_city_perth": {
+      "ht": "",
+      "at": "パース"
+    },
+    "clock_city_sydney": {
+      "ht": "",
+      "at": "シドニー"
+    },
+    "hangar_heading": {
+      "ht": "",
+      "at": "エグゼクティブハンガー"
+    },
+    "hangar_open": {
+      "ht": "",
+      "at": "オープン"
+    },
+    "hangar_closed": {
+      "ht": "",
+      "at": "クローズ"
+    },
+    "hangar_opens_in": {
+      "ht": "",
+      "at": "オープンまで"
+    },
+    "hangar_opens_at": {
+      "ht": "",
+      "at": "オープン時刻"
+    },
+    "hangar_then_closes_at": {
+      "ht": "",
+      "at": "次のクローズ"
+    },
+    "hangar_closes_in": {
+      "ht": "",
+      "at": "クローズまで"
+    },
+    "hangar_closes_at": {
+      "ht": "",
+      "at": "クローズ時刻"
+    },
+    "hangar_then_opens_at": {
+      "ht": "",
+      "at": "次のオープン"
+    },
+    "hangar_synced": {
+      "ht": "",
+      "at": "同期"
+    },
+    "hangar_synced_value": {
+      "ht": "",
+      "at": "{source}、{age}"
+    },
+    "hangar_builtin": {
+      "ht": "",
+      "at": "内蔵の時刻（未同期）"
     }
   },
   "overlay": {

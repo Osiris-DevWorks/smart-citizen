@@ -116,6 +116,11 @@ def set_language(lang: str) -> None:
     logger.debug(f"i18n: UI language set to {lang!r}")
 
 
+def current_language() -> str:
+    """The UI language last set (an app folder name such as ``"german"``)."""
+    return _current_lang
+
+
 def tr(i18n_key: str, **kwargs) -> str:
     """Return the translated string for *i18n_key*.
 

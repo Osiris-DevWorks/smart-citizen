@@ -4845,6 +4845,110 @@
     "telemetry_age_days": {
       "ht": "",
       "at": "vor {count} Tagen"
+    },
+    "clock_heading": {
+      "ht": "",
+      "at": "Weltuhr"
+    },
+    "clock_local": {
+      "ht": "",
+      "at": "Ortszeit"
+    },
+    "clock_region_na": {
+      "ht": "",
+      "at": "Nordamerika"
+    },
+    "clock_region_eu": {
+      "ht": "",
+      "at": "Europa"
+    },
+    "clock_region_asia": {
+      "ht": "",
+      "at": "Asien"
+    },
+    "clock_region_au": {
+      "ht": "",
+      "at": "Australien"
+    },
+    "clock_city_los_angeles": {
+      "ht": "",
+      "at": "Los Angeles"
+    },
+    "clock_city_new_york": {
+      "ht": "",
+      "at": "New York"
+    },
+    "clock_city_london": {
+      "ht": "",
+      "at": "London"
+    },
+    "clock_city_berlin": {
+      "ht": "",
+      "at": "Berlin"
+    },
+    "clock_city_singapore": {
+      "ht": "",
+      "at": "Singapur"
+    },
+    "clock_city_tokyo": {
+      "ht": "",
+      "at": "Tokio"
+    },
+    "clock_city_perth": {
+      "ht": "",
+      "at": "Perth"
+    },
+    "clock_city_sydney": {
+      "ht": "",
+      "at": "Sydney"
+    },
+    "hangar_heading": {
+      "ht": "",
+      "at": "Executive-Hangars"
+    },
+    "hangar_open": {
+      "ht": "",
+      "at": "Offen"
+    },
+    "hangar_closed": {
+      "ht": "",
+      "at": "Geschlossen"
+    },
+    "hangar_opens_in": {
+      "ht": "",
+      "at": "Öffnet in"
+    },
+    "hangar_opens_at": {
+      "ht": "",
+      "at": "Öffnet um"
+    },
+    "hangar_then_closes_at": {
+      "ht": "",
+      "at": "Schließt dann um"
+    },
+    "hangar_closes_in": {
+      "ht": "",
+      "at": "Schließt in"
+    },
+    "hangar_closes_at": {
+      "ht": "",
+      "at": "Schließt um"
+    },
+    "hangar_then_opens_at": {
+      "ht": "",
+      "at": "Öffnet dann um"
+    },
+    "hangar_synced": {
+      "ht": "",
+      "at": "Abgeglichen"
+    },
+    "hangar_synced_value": {
+      "ht": "",
+      "at": "{source}, {age}"
+    },
+    "hangar_builtin": {
+      "ht": "",
+      "at": "Eingebaute Zeiten, noch nicht abgeglichen"
     }
   },
   "overlay": {

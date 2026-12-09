@@ -483,6 +483,31 @@ class UexShopDataWorker(QThread):
         self.finished.emit(data, error)
 
 
+class ExecHangarTimingWorker(QThread):
+    """Read the Executive Hangar timer's values (``src/utils/exec_hangar.py``)
+    for the SCO Info tab: the cached copy when it is under six hours old,
+    otherwise exec.xyxyll.com, falling back to the cache and then the
+    built-in values. Always emits ``finished`` once."""
+
+    # (HangarTiming, error text: "" when nothing went wrong)
+    finished = pyqtSignal(object, str)
+
+    def __init__(self, cache_path):
+        super().__init__()
+        self._cache_path = cache_path
+
+    def run(self):
+        from src.utils.exec_hangar import BUILTIN, default_opener, load_timing
+        from src.utils.version import get_version
+        try:
+            timing, error = load_timing(
+                self._cache_path, default_opener(f"SmartCitizen/{get_version()}"))
+        except Exception as e:  # never let the timer take the app down
+            logger.exception(f"Executive Hangar timer load failed: {e}")
+            timing, error = BUILTIN, str(e)
+        self.finished.emit(timing, error)
+
+
 class UexCommodityDataWorker(QThread):
     """Load the SCO Commodity tab's prices (``src/utils/uex_commodities.py``,
     #630): the cached copy when it is under an hour old (unless *force*, the

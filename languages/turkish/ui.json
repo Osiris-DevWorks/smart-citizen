@@ -4845,6 +4845,110 @@
     "telemetry_age_days": {
       "ht": "",
       "at": "{count} gün önce"
+    },
+    "clock_heading": {
+      "ht": "",
+      "at": "Dünya saati"
+    },
+    "clock_local": {
+      "ht": "",
+      "at": "Yerel saat"
+    },
+    "clock_region_na": {
+      "ht": "",
+      "at": "Kuzey Amerika"
+    },
+    "clock_region_eu": {
+      "ht": "",
+      "at": "Avrupa"
+    },
+    "clock_region_asia": {
+      "ht": "",
+      "at": "Asya"
+    },
+    "clock_region_au": {
+      "ht": "",
+      "at": "Avustralya"
+    },
+    "clock_city_los_angeles": {
+      "ht": "",
+      "at": "Los Angeles"
+    },
+    "clock_city_new_york": {
+      "ht": "",
+      "at": "New York"
+    },
+    "clock_city_london": {
+      "ht": "",
+      "at": "Londra"
+    },
+    "clock_city_berlin": {
+      "ht": "",
+      "at": "Berlin"
+    },
+    "clock_city_singapore": {
+      "ht": "",
+      "at": "Singapur"
+    },
+    "clock_city_tokyo": {
+      "ht": "",
+      "at": "Tokyo"
+    },
+    "clock_city_perth": {
+      "ht": "",
+      "at": "Perth"
+    },
+    "clock_city_sydney": {
+      "ht": "",
+      "at": "Sidney"
+    },
+    "hangar_heading": {
+      "ht": "",
+      "at": "Executive Hangarlar"
+    },
+    "hangar_open": {
+      "ht": "",
+      "at": "Açık"
+    },
+    "hangar_closed": {
+      "ht": "",
+      "at": "Kapalı"
+    },
+    "hangar_opens_in": {
+      "ht": "",
+      "at": "Açılmasına"
+    },
+    "hangar_opens_at": {
+      "ht": "",
+      "at": "Açılış saati"
+    },
+    "hangar_then_closes_at": {
+      "ht": "",
+      "at": "Sonra kapanış"
+    },
+    "hangar_closes_in": {
+      "ht": "",
+      "at": "Kapanmasına"
+    },
+    "hangar_closes_at": {
+      "ht": "",
+      "at": "Kapanış saati"
+    },
+    "hangar_then_opens_at": {
+      "ht": "",
+      "at": "Sonra açılış"
+    },
+    "hangar_synced": {
+      "ht": "",
+      "at": "Eşitlendi"
+    },
+    "hangar_synced_value": {
+      "ht": "",
+      "at": "{source}, {age}"
+    },
+    "hangar_builtin": {
+      "ht": "",
+      "at": "Yerleşik saatler, henüz eşitlenmedi"
     }
   },
   "overlay": {

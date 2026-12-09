@@ -4609,6 +4609,110 @@
     "telemetry_age_days": {
       "ht": "",
       "at": "{count} дн. назад"
+    },
+    "clock_heading": {
+      "ht": "",
+      "at": "Мировое время"
+    },
+    "clock_local": {
+      "ht": "",
+      "at": "Местное время"
+    },
+    "clock_region_na": {
+      "ht": "",
+      "at": "Северная Америка"
+    },
+    "clock_region_eu": {
+      "ht": "",
+      "at": "Европа"
+    },
+    "clock_region_asia": {
+      "ht": "",
+      "at": "Азия"
+    },
+    "clock_region_au": {
+      "ht": "",
+      "at": "Австралия"
+    },
+    "clock_city_los_angeles": {
+      "ht": "",
+      "at": "Лос-Анджелес"
+    },
+    "clock_city_new_york": {
+      "ht": "",
+      "at": "Нью-Йорк"
+    },
+    "clock_city_london": {
+      "ht": "",
+      "at": "Лондон"
+    },
+    "clock_city_berlin": {
+      "ht": "",
+      "at": "Берлин"
+    },
+    "clock_city_singapore": {
+      "ht": "",
+      "at": "Сингапур"
+    },
+    "clock_city_tokyo": {
+      "ht": "",
+      "at": "Токио"
+    },
+    "clock_city_perth": {
+      "ht": "",
+      "at": "Перт"
+    },
+    "clock_city_sydney": {
+      "ht": "",
+      "at": "Сидней"
+    },
+    "hangar_heading": {
+      "ht": "",
+      "at": "Executive-ангары"
+    },
+    "hangar_open": {
+      "ht": "",
+      "at": "Открыты"
+    },
+    "hangar_closed": {
+      "ht": "",
+      "at": "Закрыты"
+    },
+    "hangar_opens_in": {
+      "ht": "",
+      "at": "Откроются через"
+    },
+    "hangar_opens_at": {
+      "ht": "",
+      "at": "Откроются в"
+    },
+    "hangar_then_closes_at": {
+      "ht": "",
+      "at": "Затем закроются в"
+    },
+    "hangar_closes_in": {
+      "ht": "",
+      "at": "Закроются через"
+    },
+    "hangar_closes_at": {
+      "ht": "",
+      "at": "Закроются в"
+    },
+    "hangar_then_opens_at": {
+      "ht": "",
+      "at": "Затем откроются в"
+    },
+    "hangar_synced": {
+      "ht": "",
+      "at": "Синхронизировано"
+    },
+    "hangar_synced_value": {
+      "ht": "",
+      "at": "{source}, {age}"
+    },
+    "hangar_builtin": {
+      "ht": "",
+      "at": "Встроенное время, ещё не синхронизировано"
     }
   },
   "overlay": {

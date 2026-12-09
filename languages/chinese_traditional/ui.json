@@ -4845,6 +4845,110 @@
     "telemetry_age_days": {
       "ht": "",
       "at": "{count} 天前"
+    },
+    "clock_heading": {
+      "ht": "",
+      "at": "世界時鐘"
+    },
+    "clock_local": {
+      "ht": "",
+      "at": "本地時間"
+    },
+    "clock_region_na": {
+      "ht": "",
+      "at": "北美"
+    },
+    "clock_region_eu": {
+      "ht": "",
+      "at": "歐洲"
+    },
+    "clock_region_asia": {
+      "ht": "",
+      "at": "亞洲"
+    },
+    "clock_region_au": {
+      "ht": "",
+      "at": "澳洲"
+    },
+    "clock_city_los_angeles": {
+      "ht": "",
+      "at": "洛杉磯"
+    },
+    "clock_city_new_york": {
+      "ht": "",
+      "at": "紐約"
+    },
+    "clock_city_london": {
+      "ht": "",
+      "at": "倫敦"
+    },
+    "clock_city_berlin": {
+      "ht": "",
+      "at": "柏林"
+    },
+    "clock_city_singapore": {
+      "ht": "",
+      "at": "新加坡"
+    },
+    "clock_city_tokyo": {
+      "ht": "",
+      "at": "東京"
+    },
+    "clock_city_perth": {
+      "ht": "",
+      "at": "伯斯"
+    },
+    "clock_city_sydney": {
+      "ht": "",
+      "at": "雪梨"
+    },
+    "hangar_heading": {
+      "ht": "",
+      "at": "行政機庫"
+    },
+    "hangar_open": {
+      "ht": "",
+      "at": "開放"
+    },
+    "hangar_closed": {
+      "ht": "",
+      "at": "關閉"
+    },
+    "hangar_opens_in": {
+      "ht": "",
+      "at": "距開放"
+    },
+    "hangar_opens_at": {
+      "ht": "",
+      "at": "開放時間"
+    },
+    "hangar_then_closes_at": {
+      "ht": "",
+      "at": "隨後關閉於"
+    },
+    "hangar_closes_in": {
+      "ht": "",
+      "at": "距關閉"
+    },
+    "hangar_closes_at": {
+      "ht": "",
+      "at": "關閉時間"
+    },
+    "hangar_then_opens_at": {
+      "ht": "",
+      "at": "隨後開放於"
+    },
+    "hangar_synced": {
+      "ht": "",
+      "at": "同步"
+    },
+    "hangar_synced_value": {
+      "ht": "",
+      "at": "{source}，{age}"
+    },
+    "hangar_builtin": {
+      "ht": "",
+      "at": "內建時間，尚未同步"
     }
   },
   "overlay": {
