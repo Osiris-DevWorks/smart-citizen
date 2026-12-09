@@ -17,6 +17,14 @@ name: Release
 #      picked in "Use workflow from", checks every signature, and uploads
 #      the files as a run artifact. No tag, release, VirusTotal scan,
 #      attestation or Discord post (#599).
+#      With "release_candidate" ticked it builds and signs the release
+#      branch picked in "Use workflow from" as the next release candidate:
+#      it counts the vX.Y.Z-rcN tags already on GitHub, writes X.Y.Z-rcN
+#      into VERSION.TXT on this runner only (never committed), tags the
+#      commit vX.Y.Z-rcN and publishes a GitHub pre-release with both
+#      files. Pre-releases are never "latest", so the in-app update check
+#      never offers one. No VirusTotal scan or Discord post. The final
+#      release is still the merge to main, built from plain X.Y.Z.
 #
 # Builds BOTH the standard installer AND the portable zip, attaches both
 # to the GitHub Release. The existing release-notify.yml workflow fires
@@ -26,7 +34,8 @@ name: Release
 on:
   push:
     branches: [main, master]
-    tags: ["v*.*.*"]
+    # A release-candidate tag (v4.0.0-rc1) is not a release.
+    tags: ["v*.*.*", "!v*-rc*"]
   workflow_dispatch:
     inputs:
       tag:
@@ -35,6 +44,11 @@ on:
         type: string
       test_build:
         description: "Test build: sign the chosen branch and upload the files as an artifact, publish nothing"
+        required: false
+        type: boolean
+        default: false
+      release_candidate:
+        description: "Release candidate: sign the chosen release branch, number it X.Y.Z-rcN, tag it and publish a GitHub pre-release for testers"
         required: false
         type: boolean
         default: false
@@ -75,7 +89,7 @@ jobs:
         with:
           # On tag push: github.ref is the tag. On branch push: it's the
           # branch HEAD. On workflow_dispatch: use the explicit input.
-          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.test_build != true && github.event.inputs.tag || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.test_build != true && inputs.release_candidate != true && github.event.inputs.tag || github.ref }}
           fetch-depth: 0
           # Need write-capable auth so we can push the auto-created tag
           # back to origin on the branch-push path.
@@ -90,7 +104,43 @@ jobs:
         run: |
           $eventName = "${{ github.event_name }}"
           $refType   = "${{ github.ref_type }}"
-          if ($eventName -eq "workflow_dispatch" -and "${{ inputs.test_build }}" -eq "true") {
+          $rc = ""
+          $base = ""
+          if ($eventName -eq "workflow_dispatch" -and "${{ inputs.release_candidate }}" -eq "true") {
+            if ("${{ inputs.test_build }}" -eq "true") {
+              Write-Error "Tick either test_build or release_candidate, not both."
+              exit 1
+            }
+            if ($env:SIGN -ne 'true') {
+              Write-Error "Release candidate asked for, but the AZURE_SIGNING_ACCOUNT repository variable is not set."
+              exit 1
+            }
+            $branch = "${{ github.ref_name }}"
+            if ($refType -ne "branch" -or -not $branch.StartsWith("release/")) {
+              Write-Error "Release candidates are built from a release/X.Y.Z branch, not '$branch'."
+              exit 1
+            }
+            $base = (Get-Content VERSION.TXT).Trim()
+            if ($base -notmatch '^\d+\.\d+\.\d+$') {
+              Write-Error "VERSION.TXT must hold a plain X.Y.Z for a release candidate, not '$base'."
+              exit 1
+            }
+            # Next number = highest vX.Y.Z-rcN already on GitHub, plus one.
+            $last = 0
+            git ls-remote --tags origin "refs/tags/v$base-rc*" | ForEach-Object {
+              if ($_ -match "refs/tags/v$([regex]::Escape($base))-rc(\d+)$") {
+                $n = [int]$Matches[1]
+                if ($n -gt $last) { $last = $n }
+              }
+            }
+            $rc = $last + 1
+            $version_raw = "$base-rc$rc"
+            # On this runner only: every file name and label in the build
+            # reads VERSION.TXT. Never committed.
+            Set-Content -Path VERSION.TXT -Value $version_raw -NoNewline -Encoding ascii
+            $tag = "v$version_raw"
+            $trigger = "rc"
+          } elseif ($eventName -eq "workflow_dispatch" -and "${{ inputs.test_build }}" -eq "true") {
             if ($env:SIGN -ne 'true') {
               Write-Error "Test build asked for, but the AZURE_SIGNING_ACCOUNT repository variable is not set."
               exit 1
@@ -118,6 +168,8 @@ jobs:
           "tag=$tag"         | Out-File -Append $env:GITHUB_OUTPUT
           "version=$version" | Out-File -Append $env:GITHUB_OUTPUT
           "trigger=$trigger" | Out-File -Append $env:GITHUB_OUTPUT
+          "rc=$rc"           | Out-File -Append $env:GITHUB_OUTPUT
+          "base=$base"       | Out-File -Append $env:GITHUB_OUTPUT
 
       - name: Skip if release already exists (branch-push only)
         # Branch-push fires on EVERY merge to main, including doc-only or
@@ -374,7 +426,19 @@ jobs:
           if (-not (Test-Path $notes_file)) {
             $notes_file = "${version}-RELEASE-NOTES.md"
           }
-          if (Test-Path $notes_file) {
+          if ("${{ steps.resolve.outputs.trigger }}" -eq "rc") {
+            # A release candidate reads its release's notes, under a line
+            # that says what this download is.
+            $rc = "${{ steps.resolve.outputs.rc }}"
+            $base = "${{ steps.resolve.outputs.base }}"
+            $notes_file = "docs/${base}-RELEASE-NOTES.md"
+            $body = "> **Release candidate $rc for $base.** This is a test build for testers, not the final release. Please report anything that looks wrong on Discord or GitHub.`n`n"
+            if (Test-Path $notes_file) { $body += Get-Content $notes_file -Raw -Encoding utf8 }
+            $rc_body = Join-Path $env:RUNNER_TEMP "rc-notes.md"
+            Set-Content -Path $rc_body -Value $body -Encoding utf8
+            Write-Host "Release candidate notes from $notes_file"
+            "notes_file=$rc_body" | Out-File -Append $env:GITHUB_OUTPUT
+          } elseif (Test-Path $notes_file) {
             Write-Host "Using release notes from $notes_file"
             "notes_file=$notes_file" | Out-File -Append $env:GITHUB_OUTPUT
           } else {
@@ -409,6 +473,24 @@ jobs:
           git tag -a $tag -m "Release $tag (auto-tagged by release.yml on merge to ${{ github.ref_name }})"
           git push origin $tag
 
+      - name: Create + push release-candidate tag
+        # Tags the commit this release candidate was built from. A tag that
+        # is already there means another run took this number first: stop
+        # before publishing, and run it again for the next number.
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger == 'rc'
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.resolve.outputs.tag }}"
+          $exists = git ls-remote --tags origin "refs/tags/$tag"
+          if ($exists) {
+            Write-Error "Tag $tag already exists. Run the workflow again to build the next release candidate."
+            exit 1
+          }
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a $tag -m "Release candidate $tag (release.yml on ${{ github.ref_name }})" ${{ github.sha }}
+          git push origin $tag
+
       - name: Attest build provenance
         # Records that these exact files were built by this workflow from
         # this commit. Anyone can check a download with
@@ -425,7 +507,7 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.resolve.outputs.tag }}
-          name: "Smart Citizen ${{ steps.resolve.outputs.tag }}"
+          name: ${{ steps.resolve.outputs.trigger == 'rc' && format('Smart Citizen v{0} RC{1}', steps.resolve.outputs.base, steps.resolve.outputs.rc) || format('Smart Citizen {0}', steps.resolve.outputs.tag) }}
           body_path: ${{ steps.notes.outputs.notes_file }}
           generate_release_notes: ${{ steps.notes.outputs.notes_file == '' }}
           files: |
@@ -433,7 +515,10 @@ jobs:
             ${{ steps.artifacts.outputs.portable_path }}
           fail_on_unmatched_files: true
           draft: false
-          prerelease: false
+          # A release candidate is a pre-release: never "latest", so the
+          # in-app update check (releases/latest) never offers it.
+          prerelease: ${{ steps.resolve.outputs.trigger == 'rc' }}
+          make_latest: ${{ steps.resolve.outputs.trigger == 'rc' && 'false' || 'true' }}
 
       - name: Scan release files on VirusTotal
         # Uploads both files to VirusTotal. The README's VirusTotal badge
@@ -443,7 +528,7 @@ jobs:
         # VirusTotal account's key is enough). A VirusTotal outage never
         # fails a release that is already published.
         id: virustotal
-        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test' && env.VT_KEY_SET == 'true'
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test' && steps.resolve.outputs.trigger != 'rc' && env.VT_KEY_SET == 'true'
         uses: crazy-max/ghaction-virustotal@d34968c958ae283fe976efed637081b9f9dcf74f # v4.2.0
         with:
           vt_api_key: ${{ secrets.VIRUSTOTAL_API_KEY }}
@@ -528,7 +613,7 @@ jobs:
         # directly from the same workflow side-steps the safety net
         # entirely. release-notify.yml is now a manual-recovery tool
         # only (workflow_dispatch).
-        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test'
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test' && steps.resolve.outputs.trigger != 'rc'
         shell: pwsh
         run: |
           python -m pip install python-dotenv --quiet

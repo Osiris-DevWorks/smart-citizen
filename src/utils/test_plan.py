@@ -33,6 +33,8 @@ TEST_SECTIONS: list[dict] = [
             "Install over 3.0.1 and start the app: once the update check is done, What's New opens with the 4.0.0 notes.",
             "Close What's New and restart the app: it does not open again.",
             "In this Test Plan, type a note under an item and restart: it is still there, and Copy Report shows it under that item.",
+            "Install a release candidate from its GitHub pre-release: the installer name, window title and About all show the RC number (e.g. v4.0.0-rc1).",
+            "Install the next release candidate over it: the tour and What's New do not open again, and Copy Report names the new RC.",
         ],
     },
     {

@@ -100,7 +100,7 @@ from src.utils.settings import (
     cache_folder_failure,
 )
 from src.utils.i18n import tr
-from src.utils.version import get_version
+from src.utils.version import get_base_version, get_version
 from src.utils.win_paths import win_plain_path
 
 logger = logging.getLogger(__name__)
@@ -5235,7 +5235,7 @@ class MainWindow(QMainWindow):
         the toolbar is always available to replay on demand, so persisting
         Skip costs nothing for the rare accidental case.
         """
-        AppSettings.set_tutorial_completed_version(get_version())
+        AppSettings.set_tutorial_completed_version(get_base_version())
         self._tutorial_tour = None
         # Now that the user is past (or has skipped) the tour, fire the
         # deferred startup tasks. Their modal prompts would otherwise pop
@@ -5293,7 +5293,9 @@ class MainWindow(QMainWindow):
         no notes bundled shows nothing and records nothing, so the release
         build that has them still shows them.
         """
-        current = get_version()
+        # By release, not build: every RC of a release and its final build
+        # show the notes once between them.
+        current = get_base_version()
         if AppSettings.get_whats_new_seen_version() == current:
             return
         notes = bundled_release_notes(current)
@@ -5451,7 +5453,7 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(0, self._start_post_tutorial_tasks)
             return
         last_seen = AppSettings.get_tutorial_completed_version()
-        current = get_version()
+        current = get_base_version()
         if last_seen == current:
             QTimer.singleShot(0, self._start_post_tutorial_tasks)
             return

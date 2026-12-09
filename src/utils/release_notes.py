@@ -8,11 +8,15 @@ offline and shows exactly what shipped.
 from pathlib import Path
 
 from src.utils.resource_path import get_resource_path
+from src.utils.version import base_version
 
 
 def release_notes_path(version: str) -> Path:
-    """Where the notes for *version* live, in the bundle or the repo."""
-    return Path(get_resource_path(f"docs/{version}-RELEASE-NOTES.md"))
+    """Where the notes for *version* live, in the bundle or the repo.
+
+    A release candidate ("4.0.0-rc2") reads its release's notes.
+    """
+    return Path(get_resource_path(f"docs/{base_version(version)}-RELEASE-NOTES.md"))
 
 
 def bundled_release_notes(version: str) -> str:

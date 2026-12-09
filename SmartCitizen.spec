@@ -1,6 +1,7 @@
 # -*- mode: python ; coding: utf-8 -*-
 # PyInstaller spec for Smart Citizen
 import os
+import re
 import sys
 
 # #644: the telemetry reader imports grpc only inside its worker thread, so it
@@ -22,6 +23,8 @@ if _missing:
 # update; left out when not written yet. Mirrors scripts/build/build_exe.py.
 with open(os.path.join(SPECPATH, 'VERSION.TXT')) as _f:
     _version = _f.read().strip()
+# A release-candidate build (X.Y.Z-rcN) bundles its release's notes.
+_version = re.sub(r'-rc\d+$', '', _version, flags=re.IGNORECASE)
 _release_notes = f'docs/{_version}-RELEASE-NOTES.md'
 _extra_docs = [(_release_notes, 'docs')] if os.path.isfile(os.path.join(SPECPATH, _release_notes)) else []
 

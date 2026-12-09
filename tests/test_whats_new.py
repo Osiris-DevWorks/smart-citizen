@@ -8,6 +8,7 @@ from src.gui import main_window
 from src.gui.main_window import MainWindow
 from src.utils import release_notes
 from src.utils.release_notes import bundled_release_notes
+from src.utils import version
 from src.utils.settings import AppSettings
 
 NOTES = (
@@ -82,7 +83,8 @@ class TestShownOncePerVersion:
                 return 0
 
         monkeypatch.setattr(main_window, "WhatsNewDialog", FakeDialog)
-        monkeypatch.setattr(main_window, "get_version", lambda: "9.9.9")
+        calls.version = "9.9.9"
+        monkeypatch.setattr(version, "get_version", lambda: calls.version)
         stub = SimpleNamespace(markdown_to_html=lambda md: f"<html>{md}</html>")
         calls.run = lambda: MainWindow._maybe_show_whats_new(stub)
         return calls
@@ -107,6 +109,20 @@ class TestShownOncePerVersion:
         shown.run()
         assert len(shown) == 1
         assert AppSettings.get_whats_new_seen_version() == "9.9.9"
+
+    def test_release_candidate_shows_its_releases_notes(self, shown, notes_dir):
+        (notes_dir / "9.9.9-RELEASE-NOTES.md").write_text(NOTES, encoding="utf-8")
+        shown.version = "9.9.9-rc1"
+        shown.run()
+        assert len(shown) == 1 and shown[0][0] == "9.9.9"
+        assert AppSettings.get_whats_new_seen_version() == "9.9.9"
+
+    def test_next_rc_and_final_build_show_nothing_again(self, shown, notes_dir):
+        (notes_dir / "9.9.9-RELEASE-NOTES.md").write_text(NOTES, encoding="utf-8")
+        for build in ("9.9.9-rc1", "9.9.9-rc2", "9.9.9"):
+            shown.version = build
+            shown.run()
+        assert len(shown) == 1
 
     def test_no_bundled_notes_shows_and_records_nothing(self, shown):
         shown.run()

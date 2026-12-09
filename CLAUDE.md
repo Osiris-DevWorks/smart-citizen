@@ -33,7 +33,7 @@ Smart Citizen (formerly SC Localization Editor) is a Windows-only PyQt6 GUI for 
 
 **Branding**: User-facing strings, registry path (`Osiris DevWorks\Smart Citizen`), and the default data root (`Documents\Smart Citizen\`) use the new name. `AppSettings` keeps one-shot migrators for the legacy `Osiris DevWorks\SC Localization Editor` registry tree and `Documents\SC Localization Editor\` folder (rebrand was 0.9.0); keep them while pre-0.9 users may upgrade.
 
-**Version**: `VERSION.TXT` is the sole source of truth. Now 4.0.0.
+**Version**: `VERSION.TXT` is the sole source of truth. Now 4.0.0. It always holds a plain `X.Y.Z`: a release-candidate build writes `X.Y.Z-rcN` into it on the build runner only (see *Release candidates*). Code that keys on the release rather than the build (What's New, the tour, the bundled release notes) uses `version.get_base_version()` / `base_version()`.
 
 Build modes are covered in `src/utils/CLAUDE.md` under *Portable vs registry build mode*.
 
@@ -308,6 +308,8 @@ The branching model above is enforced by GitHub settings, not just convention. D
 **Download checks**: every release gets a build provenance attestation for the installer and the portable zip (`gh attestation verify <file> --repo Osiris-DevWorks/smart-citizen`), and, when the `VIRUSTOTAL_API_KEY` secret is set, a VirusTotal scan. The README's VirusTotal badge links to `https://osiris-devworks.github.io/smart-citizen/virustotal/`, a redirect page on the `gh-pages` branch that the release workflow rewrites to the installer's newest scan (#601); the release notes no longer carry scan links, and the README never needs a hand edit. Security reports go through `SECURITY.md` (GitHub private vulnerability reporting).
 
 Discord notification fires via GitHub Actions (`scripts/discord_notify.py`) when `DISCORD_RELEASE_WEBHOOK_URL` secret is set.
+
+**Release candidates**: once `/pre_release` passes, every build testers get is a numbered release candidate. `release.yml` run by `workflow_dispatch` with *release_candidate* ticked on `release/X.Y.Z` takes the next number after the `vX.Y.Z-rcN` tags on GitHub, writes `X.Y.Z-rcN` into `VERSION.TXT` on the runner only (never committed), builds and signs both files, tags the commit and publishes a GitHub pre-release. Pre-releases are never "latest", so the update check (`releases/latest`) never offers one; `app_updater.is_newer()` ranks an RC below its final release, so a tester on an RC is offered the final build. No VirusTotal scan or Discord post for an RC, and the `v*.*.*` tag-push trigger leaves `-rc` tags out. The final release is the merge to `main`, built from plain `X.Y.Z`.
 
 **Tester pre-release installers**: `.github/workflows/installer-preview.yml` builds a downloadable `SmartCitizen-{VERSION}-Setup.exe` artifact outside the standard release flow. Triggers: (1) `workflow_dispatch` from the Actions tab against any branch, (2) adding the `build-installer` label to a PR (later pushes to the labeled PR rebuild via `synchronize`; remove the label to stop rebuilds). In the integration-branch model this is the *primary* signal that a release is near test sign-off — when the user adds the label, treat the active release branch as approaching ship. Artifact: `smartcitizen-installer-{SHA}`, 30-day retention (testers need lead time vs. CI's 7). The `concurrency` group cancels in-flight builds when a newer commit lands on the same PR / branch.
 
