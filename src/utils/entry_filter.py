@@ -6,7 +6,7 @@ tested independently of Qt.
 
 import logging
 
-from src.gui.string_table_model import NUM_COLUMNS
+from src.gui.string_table_model import NUM_COLUMNS, category_label, status_label
 from src.models.string_model import (
     CATEGORY_MISSIONS, StringEntry, is_favoritable_ship,
 )
@@ -91,7 +91,7 @@ def filter_entry_indices(
     # string_table_model. Closures over default_values / favorite_prefix —
     # safe because both are parameters, not loop variables.
     _col_getters = (
-        lambda e: e.category.lower(),
+        lambda e: category_label(e.category).lower(),
         lambda e: e.key.lower(),
         lambda e: default_values.get(e.key, "").lower(),
         lambda e: e.original_value.lower(),
@@ -105,7 +105,7 @@ def filter_entry_indices(
             if is_favoritable_ship(e) else ""
         ),
         lambda e: e.custom_value.lower(),
-        lambda e: e.status.lower(),
+        lambda e: status_label(e.status).lower(),
         # COL_OWNED (#157): the owned star isn't text-filterable from here (the
         # owned set lives on the model), so this getter just keeps the tuple
         # aligned with NUM_COLUMNS for the drift guard. Blueprint filtering is

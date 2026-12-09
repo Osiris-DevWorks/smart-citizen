@@ -1,0 +1,538 @@
+"""Star Citizen's game telemetry feed, read and decoded (#636). Qt-free.
+
+The game (4.10 LIVE with ``GRPC_CLIENT_SERVER_ENABLED``, 5.0 through three
+user.cfg lines, ``USER_CFG_LINES``) serves a local gRPC service,
+``sc.game.telemetry.v1.GameTelemetryService``, on 127.0.0.1:2942, without TLS.
+Its ``TelemetryStream`` call takes an empty request and answers with a frame
+about 20 times a second: the ship the player sits in, the player, the game.
+
+Smart Citizen only ever opens that one stream. It sends the game nothing else:
+the service has a call that presses the game's keys, and no code here names it
+(``tests/test_sc_telemetry.py`` fails on any source in ``src/`` that does).
+Reading the feed is a socket on the player's own PC, which the game opens
+itself when the player turns it on: no memory read, hook or input.
+
+No .proto file or generated code ships: a frame is decoded here by field
+number (``decode_frame``), from the schema read out of game build 13273298 (a
+copy is in the project's files, ``sco/telemetry-schema``). A field the game
+leaves out reads as proto3 says (0, False, ""), but a section or a field the
+schema marks optional reads as None, so the drawer shows a dash for it.
+
+``TelemetryState`` keeps the last of each section a frame carried, since a
+frame can leave one out, and drops the ship once no frame has carried it for
+``SHIP_STALE_S`` (the player got out).
+"""
+from __future__ import annotations
+
+import struct
+from collections import defaultdict
+from dataclasses import dataclass, field
+from typing import Iterator, Optional, overload
+
+# Where the game serves the feed, and the one call read from it.
+TELEMETRY_HOST = "127.0.0.1"
+TELEMETRY_PORT = 2942
+TELEMETRY_ADDRESS = f"{TELEMETRY_HOST}:{TELEMETRY_PORT}"
+STREAM_METHOD = "/sc.game.telemetry.v1.GameTelemetryService/TelemetryStream"
+
+# The user.cfg lines that turn the feed on (Star Citizen 5.0), in order:
+# (key, value). ``user_cfg.set_telemetry_lines`` adds and removes them.
+USER_CFG_LINES = (
+    ("grpc.client.server.enabled", "1"),
+    ("grpc.client.server.port", str(TELEMETRY_PORT)),
+    ("server.game.telemetry.enabled", "1"),
+)
+
+# A ship no frame has carried for this long has been left.
+SHIP_STALE_S = 2.0
+
+# Enum values by name, as the schema numbers them. 0 is "unspecified" in each,
+# read as None.
+MASTER_MODES = {1: "nav", 2: "scm", 3: "stealth"}
+DEPLOYMENT = {1: "retracted", 2: "deploying", 3: "deployed", 4: "retracting"}
+QUANTUM_STATES = {1: "off", 2: "idle", 3: "aligning", 4: "traveling", 5: "cooldown"}
+GAME_STATES = {1: "front_end", 2: "loading", 3: "in_game"}
+LOCOMOTION = {1: "on_foot", 2: "eva", 3: "seated"}
+CREW_ROLES = {1: "pilot", 2: "gunner", 3: "crew"}
+COUNTERMEASURES = {1: "decoy", 2: "noise"}
+
+# The warning lights (VehicleAnnunciator), in the game's order, by their field
+# number, with the game's own short names.
+ANNUNCIATORS = ("PWR", "WPN", "THR", "SHLD", "COOL", "QDRV", "RADR", "PROX", "HIT", "MISL")
+# A light's state, the two flashing states read as their steady ones.
+LIGHT_OFF, LIGHT_NOMINAL, LIGHT_MINOR, LIGHT_MAJOR = "off", "nominal", "minor", "major"
+_LIGHT_STATES = {1: LIGHT_NOMINAL, 2: LIGHT_OFF, 3: LIGHT_MINOR, 4: LIGHT_MINOR,
+                 5: LIGHT_MAJOR, 6: LIGHT_MAJOR}
+
+# The ship's power switches (VehiclePowerState), by field number.
+POWER_SYSTEMS = ("powerplants", "engines", "weapons", "coolers", "life_support",
+                 "gravity_generators", "sensors", "shield_generators", "shield_emitters")
+
+# The player's vitals shown as bars (ActorVitals' gauges), by field number.
+VITAL_BARS = ("health", "oxygen", "hunger", "thirst")
+
+
+class TelemetryDecodeError(ValueError):
+    """A frame that is not a well-formed protobuf message."""
+
+
+# -- the protobuf wire format ----------------------------------------------
+
+def _varint(data: bytes, pos: int) -> tuple[int, int]:
+    result = shift = 0
+    while True:
+        if pos >= len(data):
+            raise TelemetryDecodeError("varint runs past the end")
+        byte = data[pos]
+        pos += 1
+        result |= (byte & 0x7F) << shift
+        if not byte & 0x80:
+            return result, pos
+        shift += 7
+        if shift > 63:
+            raise TelemetryDecodeError("varint too long")
+
+
+def wire_fields(data: bytes) -> Iterator[tuple[int, int, object]]:
+    """Each field of a message as (number, wire type, value): an int for a
+    varint, the raw 4 or 8 bytes for a fixed field, bytes for a
+    length-delimited one."""
+    pos = 0
+    while pos < len(data):
+        key, pos = _varint(data, pos)
+        number, wire_type = key >> 3, key & 7
+        if number == 0:
+            raise TelemetryDecodeError("field number 0")
+        value: object
+        if wire_type == 0:
+            value, pos = _varint(data, pos)
+        elif wire_type == 1:
+            value, pos = data[pos:pos + 8], pos + 8
+        elif wire_type == 5:
+            value, pos = data[pos:pos + 4], pos + 4
+        elif wire_type == 2:
+            size, pos = _varint(data, pos)
+            value, pos = data[pos:pos + size], pos + size
+        else:
+            raise TelemetryDecodeError(f"wire type {wire_type}")
+        if pos > len(data):
+            raise TelemetryDecodeError("field runs past the end")
+        yield number, wire_type, value
+
+
+class Message:
+    """One decoded message: its fields by number, read by the type the schema
+    gives them. A scalar sent more than once reads as its last value, as
+    protobuf says."""
+
+    def __init__(self, data: bytes = b""):
+        self._fields: dict[int, list] = defaultdict(list)
+        for number, wire_type, value in wire_fields(bytes(data)):
+            self._fields[number].append((wire_type, value))
+
+    def has(self, number: int) -> bool:
+        return number in self._fields
+
+    def _last(self, number: int):
+        values = self._fields.get(number)
+        return values[-1] if values else None
+
+    @overload
+    def int_at(self, number: int) -> int: ...
+    @overload
+    def int_at(self, number: int, default: int) -> int: ...
+    @overload
+    def int_at(self, number: int, default: None) -> Optional[int]: ...
+
+    def int_at(self, number: int, default: Optional[int] = 0) -> Optional[int]:
+        """An int32, int64, uint or enum. A negative int64 comes as a 64-bit
+        two's complement varint."""
+        last = self._last(number)
+        if last is None or last[0] != 0:
+            return default
+        value = last[1]
+        return value - (1 << 64) if value >= 1 << 63 else value
+
+    @overload
+    def bool_at(self, number: int) -> bool: ...
+    @overload
+    def bool_at(self, number: int, default: bool) -> bool: ...
+    @overload
+    def bool_at(self, number: int, default: None) -> Optional[bool]: ...
+
+    def bool_at(self, number: int, default: Optional[bool] = False) -> Optional[bool]:
+        value = self.int_at(number, None)
+        return default if value is None else bool(value)
+
+    @overload
+    def float_at(self, number: int) -> float: ...
+    @overload
+    def float_at(self, number: int, default: float) -> float: ...
+    @overload
+    def float_at(self, number: int, default: None) -> Optional[float]: ...
+
+    def float_at(self, number: int, default: Optional[float] = 0.0) -> Optional[float]:
+        """A float (fixed32) or double (fixed64)."""
+        last = self._last(number)
+        if last is None:
+            return default
+        wire_type, raw = last
+        if wire_type == 5 and len(raw) == 4:
+            return struct.unpack("<f", raw)[0]
+        if wire_type == 1 and len(raw) == 8:
+            return struct.unpack("<d", raw)[0]
+        return default
+
+    @overload
+    def str_at(self, number: int) -> str: ...
+    @overload
+    def str_at(self, number: int, default: str) -> str: ...
+    @overload
+    def str_at(self, number: int, default: None) -> Optional[str]: ...
+
+    def str_at(self, number: int, default: Optional[str] = "") -> Optional[str]:
+        last = self._last(number)
+        if last is None or last[0] != 2:
+            return default
+        return bytes(last[1]).decode("utf-8", errors="replace")
+
+    def msg(self, number: int) -> Optional["Message"]:
+        last = self._last(number)
+        if last is None or last[0] != 2:
+            return None
+        return Message(last[1])
+
+    def msgs(self, number: int) -> list["Message"]:
+        return [Message(value) for wire_type, value in self._fields.get(number, ())
+                if wire_type == 2]
+
+    def floats(self, number: int) -> list[float]:
+        """A repeated float, packed or not."""
+        values: list[float] = []
+        for wire_type, raw in self._fields.get(number, ()):
+            if wire_type == 2:
+                count = len(raw) // 4
+                values.extend(struct.unpack(f"<{count}f", raw[:count * 4]))
+            elif wire_type == 5:
+                values.append(struct.unpack("<f", raw)[0])
+        return values
+
+
+# -- what the drawer shows ------------------------------------------------
+
+@dataclass(frozen=True)
+class ShipState:
+    """The ship the player is in (VehicleState). None where the frame gave
+    nothing, a level a fraction from 0 to 1."""
+    name: str = ""
+    manufacturer: str = ""
+    class_name: str = ""
+    master_mode: Optional[str] = None           # MASTER_MODES
+    speed: Optional[float] = None               # metres a second
+    g_force: Optional[float] = None
+    shields: Optional[float] = None
+    shield_faces: tuple = ()
+    hull: Optional[float] = None
+    hydrogen_fuel: Optional[float] = None
+    quantum_fuel: Optional[float] = None
+    boost: Optional[float] = None
+    lights: tuple = ()                          # (ANNUNCIATORS name, LIGHT_*)
+    landed: Optional[bool] = None
+    gear: Optional[str] = None                  # DEPLOYMENT
+    lights_on: Optional[bool] = None
+    doors_locked: Optional[bool] = None
+    decoys: Optional[int] = None
+    noise: Optional[int] = None
+    power: tuple = ()                           # (POWER_SYSTEMS name, on)
+    quantum_state: Optional[str] = None         # QUANTUM_STATES
+    quantum_destination: str = ""
+    quantum_eta_s: Optional[float] = None
+
+
+@dataclass(frozen=True)
+class PlayerState:
+    """The player (ActorFrame)."""
+    name: str = ""
+    wallet: Optional[int] = None                # aUEC
+    location: tuple = ()                        # display names, widest first
+    jurisdiction: str = ""
+    armistice: Optional[bool] = None
+    seat: str = ""
+    locomotion: Optional[str] = None            # LOCOMOTION
+    crew_role: Optional[str] = None             # CREW_ROLES
+    crime_stat: Optional[int] = None
+    vitals: tuple = ()                          # (VITAL_BARS name, level)
+    body_temperature: Optional[float] = None
+    heart_rate: Optional[float] = None
+    gravity: Optional[float] = None
+    breathable: Optional[bool] = None
+    outside_temperature: Optional[float] = None
+    radiation: Optional[float] = None
+
+
+@dataclass(frozen=True)
+class GameInfo:
+    """How the game runs (GameFrame and its debug info)."""
+    state: Optional[str] = None                 # GAME_STATES
+    fps: Optional[float] = None
+    ping_ms: Optional[float] = None
+    packet_loss: Optional[float] = None
+    server_fps: Optional[float] = None
+    shard: str = ""
+
+
+@dataclass(frozen=True)
+class TelemetryFrame:
+    """One decoded frame: each section it carried, None for one it left out."""
+    sequence: Optional[int] = None
+    ship: Optional[ShipState] = None
+    player: Optional[PlayerState] = None
+    game: Optional[GameInfo] = None
+    ship_carried: bool = False                  # a vehicle section, even an empty one
+
+
+def _fraction(value: Optional[float]) -> Optional[float]:
+    if value is None:
+        return None
+    return min(max(float(value), 0.0), 1.0)
+
+
+def _gauge(gauge: Optional[Message]) -> Optional[float]:
+    """A Gauge's current over its max, or None without a max."""
+    if gauge is None:
+        return None
+    top = gauge.float_at(2)
+    return _fraction(gauge.float_at(1) / top) if top else None
+
+
+def _float_in(message: Optional[Message], number: int) -> Optional[float]:
+    """A float field of a message that may not have been sent."""
+    return message.float_at(number) if message is not None else None
+
+
+def _location_name(location: Optional[Message]) -> str:
+    if location is None:
+        return ""
+    return location.str_at(2) or location.str_at(1)
+
+
+def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
+    flight = state.msg(8)
+    instruments = flight.msg(3) if flight else None
+    flight_state = flight.msg(1) if flight else None
+    boost = instruments.msg(5) if instruments else None
+    g_meter = instruments.msg(4) if instruments else None
+    shields = state.msg(10)
+    lights = state.msg(7)
+    doors = state.msg(6)
+    power = state.msg(9)
+    master = state.msg(12)
+    quantum = state.msg(13)
+    decoys = noise = None
+    if weapons is not None:
+        for counter in weapons.msgs(5):
+            kind = COUNTERMEASURES.get(counter.int_at(1))
+            if kind == "decoy":
+                decoys = (decoys or 0) + counter.int_at(2)
+            elif kind == "noise":
+                noise = (noise or 0) + counter.int_at(2)
+    return ShipState(
+        name=state.str_at(1),
+        class_name=state.str_at(2),
+        manufacturer=state.str_at(3),
+        master_mode=MASTER_MODES.get(master.int_at(1)) if master else None,
+        speed=instruments.float_at(1) if instruments else None,
+        g_force=g_meter.float_at(1) if g_meter else None,
+        shields=_fraction(shields.float_at(1)) if shields else None,
+        shield_faces=tuple(_fraction(face) for face in shields.floats(2)) if shields else (),
+        hull=_fraction(state.float_at(11, None)),
+        hydrogen_fuel=_fraction(instruments.float_at(2)) if instruments else None,
+        quantum_fuel=_fraction(instruments.float_at(3, None)) if instruments else None,
+        boost=_fraction(boost.float_at(3)) if boost else None,
+        lights=tuple((name, _LIGHT_STATES.get(lights.int_at(number), LIGHT_OFF))
+                     for number, name in enumerate(ANNUNCIATORS, 1)) if lights else (),
+        landed=flight_state.bool_at(1) if flight_state else None,
+        gear=(DEPLOYMENT.get(flight_state.int_at(2, None) or 0)
+              if flight_state and flight_state.has(2) else None),
+        lights_on=state.bool_at(5),
+        doors_locked=(doors.int_at(2) == 2 if doors and doors.int_at(2) else None),
+        decoys=decoys,
+        noise=noise,
+        power=tuple((name, power.bool_at(number))
+                    for number, name in enumerate(POWER_SYSTEMS, 1)) if power else (),
+        quantum_state=QUANTUM_STATES.get(quantum.int_at(1)) if quantum else None,
+        quantum_destination=_location_name(quantum.msg(4)) if quantum else "",
+        quantum_eta_s=quantum.float_at(5, None) if quantum else None,
+    )
+
+
+def decode_player(actor: Message) -> PlayerState:
+    vitals = actor.msg(1)
+    state = actor.msg(2)
+    outside = actor.msg(3)
+    location = state.msg(6) if state else None
+    return PlayerState(
+        name=state.str_at(9) if state else "",
+        wallet=state.int_at(4) if state else None,
+        location=tuple(name for name in (_location_name(place) for place in location.msgs(1))
+                       if name) if location else (),
+        jurisdiction=_location_name(location.msg(2)) if location else "",
+        armistice=location.bool_at(3) if location else None,
+        seat=state.str_at(3) if state else "",
+        locomotion=LOCOMOTION.get(state.int_at(1)) if state else None,
+        crew_role=CREW_ROLES.get(state.int_at(2)) if state else None,
+        crime_stat=state.int_at(8) if state else None,
+        vitals=tuple((name, _gauge(vitals.msg(number)))
+                     for number, name in enumerate(VITAL_BARS, 1)) if vitals else (),
+        body_temperature=_float_in(vitals.msg(5) if vitals else None, 1),
+        heart_rate=vitals.float_at(7) if vitals else None,
+        gravity=vitals.float_at(8) if vitals else None,
+        breathable=outside.bool_at(3) if outside else None,
+        outside_temperature=outside.float_at(1) if outside else None,
+        radiation=outside.float_at(2) if outside else None,
+    )
+
+
+def decode_game(game: Message) -> GameInfo:
+    debug = game.msg(5)
+    network = debug.msg(7) if debug else None
+    server = debug.msg(8) if debug else None
+    return GameInfo(
+        state=GAME_STATES.get(game.int_at(1)),
+        fps=debug.float_at(1) if debug else None,
+        ping_ms=network.float_at(1) if network else None,
+        packet_loss=network.float_at(2) if network else None,
+        server_fps=server.float_at(1) if server else None,
+        shard=(debug.str_at(11) or debug.str_at(10)) if debug else "",
+    )
+
+
+def decode_frame(data: bytes) -> TelemetryFrame:
+    """One TelemetryStreamResponse. Raises ``TelemetryDecodeError`` for bytes
+    that are not a protobuf message."""
+    frame = Message(data)
+    header = frame.msg(1)
+    vehicle = frame.msg(3)
+    state = vehicle.msg(2) if vehicle else None
+    actor = frame.msg(6)
+    game = frame.msg(9)
+    return TelemetryFrame(
+        sequence=header.int_at(1) if header else None,
+        ship=decode_ship(state, frame.msg(4)) if state is not None else None,
+        player=decode_player(actor) if actor is not None else None,
+        game=decode_game(game) if game is not None else None,
+        ship_carried=vehicle is not None,
+    )
+
+
+@dataclass
+class TelemetryState:
+    """What the drawer shows: the last of each section the frames carried.
+    The ship goes once no frame has carried a vehicle for ``SHIP_STALE_S``."""
+    ship: Optional[ShipState] = None
+    player: Optional[PlayerState] = None
+    game: Optional[GameInfo] = None
+    frames: int = 0
+    _ship_seen_at: float = field(default=0.0, repr=False)
+
+    def take(self, frame: TelemetryFrame, now: float) -> None:
+        self.frames += 1
+        if frame.ship_carried:
+            self.ship = frame.ship
+            self._ship_seen_at = now
+        if frame.player is not None:
+            self.player = frame.player
+        if frame.game is not None:
+            self.game = frame.game
+        self.age(now)
+
+    def age(self, now: float) -> None:
+        """Drop a ship not seen for ``SHIP_STALE_S``."""
+        if self.ship is not None and now - self._ship_seen_at > SHIP_STALE_S:
+            self.ship = None
+
+    def snapshot(self) -> "TelemetrySnapshot":
+        return TelemetrySnapshot(self.ship, self.player, self.game)
+
+
+@dataclass(frozen=True)
+class TelemetrySnapshot:
+    """A copy of the state, handed from the reader's thread to the drawer."""
+    ship: Optional[ShipState] = None
+    player: Optional[PlayerState] = None
+    game: Optional[GameInfo] = None
+
+
+# -- the stream ---------------------------------------------------------------
+
+class TelemetryStream:
+    """One open ``TelemetryStream`` call: iterate it for each frame's bytes,
+    ``cancel()`` it from any thread to end the iteration."""
+
+    def __init__(self, call, channel):
+        self._call = call
+        self._channel = channel
+
+    def __iter__(self):
+        return iter(self._call)
+
+    def cancel(self) -> None:
+        try:
+            self._call.cancel()
+        finally:
+            self._channel.close()
+
+
+def open_grpc_stream(address: str = TELEMETRY_ADDRESS) -> TelemetryStream:
+    """Open the one call Smart Citizen reads, with grpcio, no serializers
+    (each frame comes back as its bytes, for ``decode_frame``). Raises
+    ImportError when grpcio is missing. The call fails on its first frame
+    when the game is not serving the feed."""
+    import grpc  # type: ignore[import-untyped]  # lazy: the tabs say so when it is missing
+    channel = grpc.insecure_channel(address)
+    call = channel.unary_stream(STREAM_METHOD)(b"")
+    return TelemetryStream(call, channel)
+
+
+# -- building frames (the tests' and a sample's seam) -----------------------
+
+def _key(number: int, wire_type: int) -> bytes:
+    return encode_varint(number << 3 | wire_type)
+
+
+def encode_varint(value: int) -> bytes:
+    if value < 0:
+        value += 1 << 64
+    out = bytearray()
+    while True:
+        byte = value & 0x7F
+        value >>= 7
+        if value:
+            out.append(byte | 0x80)
+        else:
+            out.append(byte)
+            return bytes(out)
+
+
+def enc_int(number: int, value: int) -> bytes:
+    return _key(number, 0) + encode_varint(int(value))
+
+
+def enc_float(number: int, value: float) -> bytes:
+    return _key(number, 5) + struct.pack("<f", value)
+
+
+def enc_double(number: int, value: float) -> bytes:
+    return _key(number, 1) + struct.pack("<d", value)
+
+
+def enc_bytes(number: int, value: bytes) -> bytes:
+    return _key(number, 2) + encode_varint(len(value)) + value
+
+
+def enc_str(number: int, value: str) -> bytes:
+    return enc_bytes(number, value.encode("utf-8"))
+
+
+def enc_floats(number: int, values) -> bytes:
+    return enc_bytes(number, b"".join(struct.pack("<f", value) for value in values))

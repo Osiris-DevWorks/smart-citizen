@@ -1,0 +1,1025 @@
+"""The SCO drawer's Ship, Player and Info tabs (#636), fed by the game's
+telemetry feed.
+
+Three drawer sections, each a tab of ``sco_overlay.SECTION_ICONS`` with its
+own switch on the Overlay tab, and detachable like the others (#631):
+
+* ``ShipSection``: the ship the player sits in: name and master mode, speed
+  and G, shields round the ship, hull, fuel and boost bars, the warning
+  lights, what state it is in (flying or landed, gear, lights, doors,
+  countermeasures, quantum travel) and its power switches.
+* ``PlayerSection``: wallet, where the player is, the vitals, the body and
+  what is outside.
+* ``InfoSection``: a world clock (this PC's time, then two cities in each of
+  four regions) and the Executive Hangars' open or closed state with its
+  countdown and five lights (``src/utils/exec_hangar.py``), both read without
+  the feed; then how the game runs (state, FPS, ping, server FPS, shard),
+  Smart Citizen's own state (channel, language, whether the strings are
+  applied, the telemetry reader) and how old the UEX data and the
+  enhancements are.
+
+``MainWindow`` hands them the reader's status (``set_status``, one of the
+``STATUS_*``) and each new state (``set_state``, a
+``sc_telemetry.TelemetrySnapshot`` or None). Until the feed is read each tab
+says why and what to do; anything the game does not send shows a dash.
+
+The reader is ``workers.GameTelemetryWorker`` and the decoding is Qt-free in
+``src/utils/sc_telemetry.py``. Like every drawer page, nothing here takes the
+keyboard (#523): the widgets are labels and bars.
+
+This module imports nothing from ``sco_overlay``, which imports it for the
+icons and sections: colours come in through ``apply_colors``.
+"""
+from __future__ import annotations
+
+import time
+from types import SimpleNamespace
+from typing import Callable, Optional
+
+from PyQt6.QtCore import (
+    QDateTime, QLocale, QPointF, QRectF, Qt, QTimer, QTimeZone, pyqtSignal,
+)
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygonF
+from PyQt6.QtWidgets import (
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget,
+)
+
+from src.utils import exec_hangar
+from src.utils.exec_hangar import HangarTiming, countdown_text, hangar_state
+from src.utils.i18n import current_language, tr
+from src.utils.sc_telemetry import (
+    LIGHT_MAJOR, LIGHT_MINOR, LIGHT_NOMINAL, LIGHT_OFF, POWER_SYSTEMS, VITAL_BARS,
+    TelemetrySnapshot,
+)
+
+# The reader's state, as MainWindow hands it on: the Overlay tab's switch is
+# off, the reader waits for the game, frames are coming in, or grpcio could
+# not be loaded.
+STATUS_OFF = "off"
+STATUS_WAITING = "waiting"
+STATUS_LIVE = "live"
+STATUS_NO_READER = "no_reader"
+STATUSES = (STATUS_OFF, STATUS_WAITING, STATUS_LIVE, STATUS_NO_READER)
+
+
+def game_info_missing(status: str, snapshot: Optional[TelemetrySnapshot]) -> bool:
+    """The feed is live but has sent no game section. Star Citizen 4.10 sends
+    the ship and the player only; FPS, ping and the shard need 5.0 (#645)."""
+    return status == STATUS_LIVE and snapshot is not None and snapshot.game is None
+
+
+# What a readout shows when the game sent nothing for it.
+DASH = "—"
+
+# A readout's colour by how it stands: all well, take care, act now. A level
+# is drawn in the theme's accent down to CAUTION_LEVEL, then in these.
+NOMINAL_COLOR = "#5CFF8A"
+CAUTION_COLOR = "#E8B84F"
+WARNING_COLOR = "#E85F4F"
+CAUTION_LEVEL = 0.5
+WARNING_LEVEL = 0.25
+LIGHTS_PER_ROW = 5
+# The ship's level bars, by the ShipState field. A bar's label is the text
+# sco.telemetry_level_<field>.
+LEVEL_BARS = ("hull", "hydrogen_fuel", "quantum_fuel", "boost")
+# Standard gravity, to show the player's local gravity in G.
+STANDARD_GRAVITY = 9.80665
+# The Info tab's heading for the app's own state: its name, never translated.
+APP_NAME = "Smart Citizen"
+# How often the Info tab's data ages are worded again while it shows.
+AGE_REFRESH_MS = 30_000
+# The world clock and the hangar countdown move on every second while the
+# Info tab shows.
+CLOCK_TICK_MS = 1000
+# A hangar timing older than exec_hangar.MAX_AGE_S asks MainWindow to read
+# the site again at most this often (MainWindow throttles failures itself).
+HANGAR_ASK_EVERY_S = 60
+
+# The world clock, as on the Righteous Kill site: two cities a region, each
+# by its IANA zone (QTimeZone reads Windows' own zone data, so summer time
+# follows the place).
+WORLD_CLOCK = (
+    ("na", (("los_angeles", b"America/Los_Angeles"), ("new_york", b"America/New_York"))),
+    ("eu", (("london", b"Europe/London"), ("berlin", b"Europe/Berlin"))),
+    ("asia", (("singapore", b"Asia/Singapore"), ("tokyo", b"Asia/Tokyo"))),
+    ("au", (("perth", b"Australia/Perth"), ("sydney", b"Australia/Sydney"))),
+)
+
+# The weekday's language follows the app's, the time's format Windows'.
+_DAY_LOCALES = {
+    "english": "en_US", "chinese": "zh_CN", "chinese_traditional": "zh_TW",
+    "french": "fr_FR", "german": "de_DE", "italian": "it_IT", "japanese": "ja_JP",
+    "korean": "ko_KR", "portuguese_br": "pt_BR", "russian": "ru_RU",
+    "spanish": "es_ES", "turkish": "tr_TR",
+}
+
+# Until apply_colors runs: the drawer's own default theme.
+_FALLBACK_COLORS = SimpleNamespace(
+    background="#0d1826", text="#d8e8f0", accent="#4FD7E8", secondary="#6FB5D0")
+
+# The style sheet's object names.
+BIG_NAME = "scoTelemetryBig"
+COUNTDOWN_NAME = "scoHangarCountdown"
+REGION_NAME = "scoClockRegion"
+SMALL_NAME = "scoClockDetail"
+TITLE_NAME = "scoTelemetryTitle"
+HEADING_NAME = "scoTelemetryHeading"
+
+
+# -- the tab icons, on the drawer icons' 24-unit grid ------------------------
+
+def ship_icon() -> QPainterPath:
+    """A ship from above, nose up: swept wings and twin tail fins."""
+    path = QPainterPath()
+    points = ((12, 2.5), (14.2, 9), (21, 14.5), (21, 17), (14, 15.5), (13.2, 19),
+              (15.5, 21), (8.5, 21), (10.8, 19), (10, 15.5), (3, 17), (3, 14.5), (9.8, 9))
+    path.moveTo(*points[0])
+    for point in points[1:]:
+        path.lineTo(*point)
+    path.closeSubpath()
+    path.moveTo(12, 6.5)
+    path.lineTo(12, 10)
+    return path
+
+
+def player_icon() -> QPainterPath:
+    """A person: head and shoulders."""
+    path = QPainterPath()
+    path.addEllipse(QPointF(12, 7), 3.6, 3.6)
+    path.moveTo(4.5, 21)
+    path.cubicTo(4.5, 15.5, 8, 12.8, 12, 12.8)
+    path.cubicTo(16, 12.8, 19.5, 15.5, 19.5, 21)
+    path.closeSubpath()
+    return path
+
+
+def info_icon() -> QPainterPath:
+    """An "i" in a circle."""
+    path = QPainterPath()
+    path.addEllipse(QPointF(12, 12), 9, 9)
+    path.moveTo(12, 11)
+    path.lineTo(12, 17)
+    path.addEllipse(QPointF(12, 7.5), 0.6, 0.6)
+    return path
+
+
+# -- small helpers ----------------------------------------------------------
+
+def level_color(level: float, colors) -> str:
+    """A level's colour: the theme's accent while it is healthy, then the
+    caution colour, then the warning colour."""
+    if level >= CAUTION_LEVEL:
+        return colors.accent
+    return CAUTION_COLOR if level >= WARNING_LEVEL else WARNING_COLOR
+
+
+def percent(level: Optional[float]) -> str:
+    return DASH if level is None else f"{round(level * 100)} %"
+
+
+def number(value: Optional[float], digits: int = 0, unit: str = "") -> str:
+    """*value* to *digits* places with its unit, or a dash."""
+    if value is None:
+        return DASH
+    text = f"{value:,.{digits}f}"
+    return f"{text} {unit}" if unit else text
+
+
+def vital_label(name: str) -> str:
+    """A vital's label in the player's language (sco.telemetry_vital_<name>),
+    or its name as the game gives it when the app has no word for it."""
+    key = f"sco.telemetry_vital_{name}"
+    text = tr(key)
+    return name if text == key else text
+
+
+def age_text(stamp: Optional[float], now: Optional[float] = None) -> str:
+    """How long ago *stamp* (seconds since the epoch) was, or a dash."""
+    if not stamp:
+        return DASH
+    seconds = max(0.0, (time.time() if now is None else now) - stamp)
+    minutes = int(seconds // 60)
+    if minutes < 1:
+        return tr("sco.telemetry_age_now")
+    if minutes < 60:
+        return tr("sco.telemetry_age_minutes", count=minutes)
+    hours = minutes // 60
+    if hours < 48:
+        return tr("sco.telemetry_age_hours", count=hours)
+    return tr("sco.telemetry_age_days", count=hours // 24)
+
+
+def utc_offset_text(seconds: int) -> str:
+    """``UTC+1``, ``UTC-8``, ``UTC+5:30`` or ``UTC``."""
+    if not seconds:
+        return "UTC"
+    sign = "+" if seconds > 0 else "-"
+    hours, minutes = divmod(abs(int(seconds)) // 60, 60)
+    return f"UTC{sign}{hours}:{minutes:02d}" if minutes else f"UTC{sign}{hours}"
+
+
+def day_locale() -> QLocale:
+    """The locale the weekday is named in: the app's language."""
+    name = _DAY_LOCALES.get(current_language())
+    return QLocale(name) if name else QLocale.system()
+
+
+def clock_time_text(moment: QDateTime) -> str:
+    """The time of day the way Windows is set to show it (12 or 24 hours)."""
+    return QLocale.system().toString(moment.time(), QLocale.FormatType.ShortFormat)
+
+
+def clock_detail_text(moment: QDateTime) -> str:
+    """``Wed · UTC+1``: the weekday there and how far it is from UTC."""
+    day = day_locale().dayName(moment.date().dayOfWeek(), QLocale.FormatType.ShortFormat)
+    return f"{day} · {utc_offset_text(moment.offsetFromUtc())}"
+
+
+def zone_time(zone_id: bytes, utc: QDateTime) -> Optional[QDateTime]:
+    """*utc* in the zone, or None when Windows does not know the zone."""
+    zone = QTimeZone(zone_id)
+    return utc.toTimeZone(zone) if zone.isValid() else None
+
+
+def section_style(colors) -> str:
+    """The readouts' own look, on top of the drawer panel's."""
+    pill = "border-radius: 3px; font-size: 9px; font-weight: bold; padding: 1px 4px;"
+    return f"""
+        QLabel#{BIG_NAME} {{ font-size: 24px; font-weight: bold; }}
+        QLabel#{TITLE_NAME} {{ font-size: 14px; font-weight: bold; }}
+        QLabel#{COUNTDOWN_NAME} {{ color: {CAUTION_COLOR}; font-weight: bold; }}
+        QLabel#{REGION_NAME} {{ color: {colors.accent}; font-size: 10px; font-weight: bold; }}
+        QLabel#{SMALL_NAME} {{ font-size: 10px; }}
+        QLabel[hangar="{exec_hangar.LIGHT_GREEN}"] {{
+            background: {NOMINAL_COLOR}; border: 1px solid {NOMINAL_COLOR}; border-radius: 6px;
+        }}
+        QLabel[hangar="{exec_hangar.LIGHT_RED}"] {{
+            background: {WARNING_COLOR}; border: 1px solid {WARNING_COLOR}; border-radius: 6px;
+        }}
+        QLabel[hangar="{exec_hangar.LIGHT_EMPTY}"] {{
+            background: transparent; border: 1px solid {colors.secondary}; border-radius: 6px;
+        }}
+        QLabel#{HEADING_NAME} {{ color: {colors.accent}; font-weight: bold; }}
+        QLabel[light="{LIGHT_OFF}"] {{
+            color: {colors.secondary}; border: 1px solid {colors.secondary}; {pill}
+        }}
+        QLabel[light="{LIGHT_NOMINAL}"] {{
+            color: {NOMINAL_COLOR}; border: 1px solid {NOMINAL_COLOR}; {pill}
+        }}
+        QLabel[light="{LIGHT_MINOR}"] {{
+            color: {colors.background}; background: {CAUTION_COLOR};
+            border: 1px solid {CAUTION_COLOR}; {pill}
+        }}
+        QLabel[light="{LIGHT_MAJOR}"] {{
+            color: {colors.background}; background: {WARNING_COLOR};
+            border: 1px solid {WARNING_COLOR}; {pill}
+        }}
+        QLabel[tag="mode"] {{
+            color: {colors.accent}; border: 1px solid {colors.accent}; {pill}
+        }}
+        QLabel[power="on"] {{ color: {NOMINAL_COLOR}; }}
+        QLabel[power="off"] {{ color: {colors.secondary}; }}
+    """
+
+
+class LevelBar(QWidget):
+    """A thin bar for one level: a dim track with the level filled in, in the
+    level's colour (``level_color``). None draws the track alone."""
+
+    HEIGHT = 6
+    SHORTEST = 36
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.level: Optional[float] = None
+        self._colors = _FALLBACK_COLORS
+        self.setFixedHeight(self.HEIGHT)
+        self.setMinimumWidth(self.SHORTEST)
+
+    def set_level(self, level: Optional[float]) -> None:
+        self.level = None if level is None else min(max(float(level), 0.0), 1.0)
+        self.update()
+
+    def set_colors(self, colors) -> None:
+        self._colors = colors
+        self.update()
+
+    def fill_color(self) -> str:
+        return level_color(self.level or 0.0, self._colors)
+
+    def paintEvent(self, _event):  # noqa: N802 (Qt's name)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        whole = QRectF(self.rect())
+        radius = whole.height() / 2
+        track = QColor(self._colors.secondary)
+        track.setAlpha(70)
+        painter.setBrush(track)
+        painter.drawRoundedRect(whole, radius, radius)
+        if self.level:
+            filled = QRectF(whole)
+            filled.setWidth(max(whole.height(), whole.width() * self.level))
+            painter.setBrush(QColor(self.fill_color()))
+            painter.drawRoundedRect(filled, radius, radius)
+        painter.end()
+
+
+class ShieldRose(QWidget):
+    """The ship from above inside its shield faces: one arc a face the game
+    sends (front, back, left and right for four), each fading as the face
+    drains and turning to the caution and warning colours when it is low."""
+
+    SIZE = 64
+    GAP = 18                                    # degrees between two arcs
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.faces: tuple = ()
+        self._colors = _FALLBACK_COLORS
+        self.setFixedSize(self.SIZE, self.SIZE)
+
+    def set_faces(self, faces) -> None:
+        self.faces = tuple(min(max(float(face), 0.0), 1.0) for face in faces)
+        self.update()
+
+    def set_colors(self, colors) -> None:
+        self._colors = colors
+        self.update()
+
+    def arcs(self) -> list[tuple[float, float]]:
+        """Each face's arc as (start, span) in degrees, counter-clockwise from
+        three o'clock. Four faces sit front (up), back, left and right."""
+        count = len(self.faces)
+        if not count:
+            return []
+        span = 360 / count - self.GAP
+        if count == 4:
+            centres: tuple[float, ...] = (90, 270, 180, 0)
+        else:
+            centres = tuple(90 - index * 360 / count for index in range(count))
+        return [(centre - span / 2, span) for centre in centres]
+
+    def paintEvent(self, _event):  # noqa: N802 (Qt's name)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        ring = QRectF(5, 5, self.SIZE - 10, self.SIZE - 10)
+        for (start, span), face in zip(self.arcs(), self.faces):
+            colour = QColor(level_color(face, self._colors))
+            colour.setAlphaF(0.3 + 0.7 * face)
+            pen = QPen(colour, 5)
+            pen.setCapStyle(Qt.PenCapStyle.RoundCap)
+            painter.setPen(pen)
+            painter.drawArc(ring, round(start * 16), round(span * 16))
+        centre = QPointF(self.SIZE / 2, self.SIZE / 2)
+        hull = QPolygonF([centre + QPointF(0, -12), centre + QPointF(8, 10),
+                          centre + QPointF(0, 5), centre + QPointF(-8, 10)])
+        painter.setPen(QPen(QColor(self._colors.text), 1.4))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawPolygon(hull)
+        painter.end()
+
+
+def _repolish(widget: QWidget) -> None:
+    """Apply the style sheet again after a dynamic property changed."""
+    style = widget.style()
+    if style is not None:
+        style.unpolish(widget)
+        style.polish(widget)
+
+
+class _PlainLabel(QLabel):
+    """A label that never reads its text as HTML. The telemetry tabs show
+    names the feed sends (ship, location, shard), and any program on the PC
+    could serve that port, so its text is shown as it is."""
+
+    def __init__(self, text: str = ""):
+        super().__init__(text)
+        self.setTextFormat(Qt.TextFormat.PlainText)
+
+
+def _secondary(text: str = "") -> QLabel:
+    label = _PlainLabel(text)
+    label.setProperty("role", "secondary")
+    return label
+
+
+class _Readouts:
+    """A grid of rows, each a caption on the left and its value on the right,
+    keyed by name so they can be filled and worded again."""
+
+    def __init__(self, names, caption_key: Callable[[str], str]):
+        self.layout = QGridLayout()
+        self.layout.setHorizontalSpacing(10)
+        self.layout.setVerticalSpacing(3)
+        self.layout.setColumnStretch(1, 1)
+        self._caption_key = caption_key
+        self.captions: dict[str, QLabel] = {}
+        self.values: dict[str, QLabel] = {}
+        for row, name in enumerate(names):
+            caption, value = _secondary(), _PlainLabel(DASH)
+            value.setWordWrap(True)
+            value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            self.layout.addWidget(caption, row, 0)
+            self.layout.addWidget(value, row, 1)
+            self.captions[name] = caption
+            self.values[name] = value
+
+    def retranslate(self) -> None:
+        for name, caption in self.captions.items():
+            caption.setText(tr(self._caption_key(name)))
+
+    def set(self, name: str, text: str) -> None:
+        self.values[name].setText(text or DASH)
+
+
+class _TelemetrySection(QWidget):
+    """What the three tabs share: a message line that says why there is
+    nothing to show, over a scroll area of readouts."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.status = STATUS_OFF
+        self.snapshot: Optional[TelemetrySnapshot] = None
+        self._colors = _FALLBACK_COLORS
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(0, 4, 0, 0)
+        self._message = _secondary()
+        self._message.setWordWrap(True)
+        outer.addWidget(self._message)
+        self._scroll = QScrollArea()
+        self._scroll.setWidgetResizable(True)
+        self._scroll.setFrameShape(QFrame.Shape.NoFrame)
+        self._scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self._scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
+        self._body = QWidget()
+        self.body_layout = QVBoxLayout(self._body)
+        self.body_layout.setContentsMargins(0, 0, 4, 0)
+        self.body_layout.setSpacing(8)
+        self._scroll.setWidget(self._body)
+        outer.addWidget(self._scroll, 1)
+        self._bars: list[LevelBar] = []
+        self._roses: list[ShieldRose] = []
+
+    def heading(self) -> QLabel:
+        label = _PlainLabel()
+        label.setObjectName(HEADING_NAME)
+        self.body_layout.addWidget(label)
+        return label
+
+    def bar_grid(self, names, caption_key: Callable[[str], str]):
+        """One row a level: its label, the bar, its figure."""
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(8)
+        grid.setVerticalSpacing(4)
+        grid.setColumnStretch(1, 1)
+        captions, bars, figures = {}, {}, {}
+        for row, name in enumerate(names):
+            caption, bar, figure = _secondary(), LevelBar(), _PlainLabel(DASH)
+            figure.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+            figure.setMinimumWidth(40)
+            grid.addWidget(caption, row, 0)
+            grid.addWidget(bar, row, 1)
+            grid.addWidget(figure, row, 2)
+            captions[name], bars[name], figures[name] = caption, bar, figure
+            self._bars.append(bar)
+        self.body_layout.addLayout(grid)
+        return captions, bars, figures, caption_key
+
+    # -- what MainWindow calls ---------------------------------------------
+
+    def set_status(self, status: str) -> None:
+        self.status = status if status in STATUSES else STATUS_OFF
+        self.refresh()
+
+    def set_state(self, snapshot: Optional[TelemetrySnapshot]) -> None:
+        self.snapshot = snapshot
+        self.refresh()
+
+    def apply_colors(self, colors) -> None:
+        self._colors = colors
+        self.setStyleSheet(section_style(colors))
+        for widget in self._bars + self._roses:
+            widget.set_colors(colors)
+
+    def retranslate_ui(self) -> None:
+        self.refresh()
+
+    # -- what each tab fills -----------------------------------------------
+
+    def message_text(self) -> str:
+        """Why there is nothing to show, or "" when there is."""
+        if self.status == STATUS_OFF:
+            return tr("sco.telemetry_off")
+        if self.status == STATUS_NO_READER:
+            return tr("sco.telemetry_no_reader")
+        if self.status == STATUS_WAITING:
+            return tr("sco.telemetry_waiting_game")
+        return ""
+
+    def refresh(self) -> None:
+        message = self.message_text()
+        self._message.setText(message)
+        self._message.setVisible(bool(message))
+        self._scroll.setVisible(not message)
+        if not message:
+            self.fill()
+
+    def fill(self) -> None:  # pragma: no cover - each tab has its own
+        raise NotImplementedError
+
+    @property
+    def message(self) -> str:
+        """The message line's text while it shows, else ""."""
+        return self._message.text() if not self._message.isHidden() else ""
+
+
+class ShipSection(_TelemetrySection):
+    """The ship the player is in."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        top = QHBoxLayout()
+        self._name = _PlainLabel()
+        self._name.setObjectName(TITLE_NAME)
+        self._name.setWordWrap(True)
+        top.addWidget(self._name, 1)
+        self._mode = _PlainLabel()
+        self._mode.setProperty("tag", "mode")
+        self._mode.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        top.addWidget(self._mode, 0, Qt.AlignmentFlag.AlignTop)
+        self.body_layout.addLayout(top)
+
+        flight = QHBoxLayout()
+        speed_box = QVBoxLayout()
+        speed_box.setSpacing(0)
+        self._speed = _PlainLabel(DASH)
+        self._speed.setObjectName(BIG_NAME)
+        speed_box.addWidget(self._speed)
+        self._speed_caption = _secondary()
+        speed_box.addWidget(self._speed_caption)
+        flight.addLayout(speed_box)
+        flight.addStretch()
+        shields_box = QVBoxLayout()
+        shields_box.setSpacing(0)
+        shields_box.addStretch()
+        self._shields = _PlainLabel(DASH)
+        self._shields.setObjectName(TITLE_NAME)
+        self._shields.setAlignment(Qt.AlignmentFlag.AlignRight)
+        shields_box.addWidget(self._shields)
+        self._shields_caption = _secondary()
+        self._shields_caption.setAlignment(Qt.AlignmentFlag.AlignRight)
+        shields_box.addWidget(self._shields_caption)
+        shields_box.addStretch()
+        flight.addLayout(shields_box)
+        self._rose = ShieldRose()
+        self._roses.append(self._rose)
+        flight.addWidget(self._rose)
+        self.body_layout.addLayout(flight)
+
+        self._levels = self.bar_grid(LEVEL_BARS, lambda name: f"sco.telemetry_level_{name}")
+
+        self._lights_heading = self.heading()
+        self._lights_grid = QGridLayout()
+        self._lights_grid.setSpacing(4)
+        self.body_layout.addLayout(self._lights_grid)
+        self._lights: dict[str, QLabel] = {}
+
+        self._state_heading = self.heading()
+        self._state = _PlainLabel(DASH)
+        self._state.setWordWrap(True)
+        self.body_layout.addWidget(self._state)
+
+        self._power_heading = self.heading()
+        self._power_grid = QGridLayout()
+        self._power_grid.setHorizontalSpacing(10)
+        self._power_grid.setVerticalSpacing(2)
+        self._power: dict[str, tuple[QLabel, QLabel]] = {}
+        for index, name in enumerate(POWER_SYSTEMS):
+            caption, value = _secondary(), _PlainLabel(DASH)
+            row, column = divmod(index, 2)
+            self._power_grid.addWidget(caption, row, column * 2)
+            self._power_grid.addWidget(value, row, column * 2 + 1)
+            self._power[name] = (caption, value)
+        self.body_layout.addLayout(self._power_grid)
+        self.body_layout.addStretch()
+        self.refresh()
+
+    def message_text(self) -> str:
+        message = super().message_text()
+        if message:
+            return message
+        if self.snapshot is None or self.snapshot.ship is None:
+            return tr("sco.telemetry_no_ship")
+        return ""
+
+    def fill(self) -> None:
+        # Only called once message_text() found a ship.
+        assert self.snapshot is not None and self.snapshot.ship is not None
+        ship = self.snapshot.ship
+        self._name.setText(" ".join(part for part in (ship.manufacturer, ship.name) if part)
+                           or ship.class_name or DASH)
+        self._mode.setText((ship.master_mode or "").upper())
+        self._mode.setVisible(bool(ship.master_mode))
+        speed = number(ship.speed, 0, "m/s")
+        if ship.g_force is not None:
+            speed_caption = tr("sco.telemetry_speed_g", g=f"{ship.g_force:.1f}")
+        else:
+            speed_caption = tr("sco.telemetry_speed")
+        self._speed.setText(speed)
+        self._speed_caption.setText(speed_caption)
+        self._shields.setText(percent(ship.shields))
+        self._shields_caption.setText(tr("sco.telemetry_shields"))
+        self._rose.set_faces(ship.shield_faces)
+        self._rose.setVisible(bool(ship.shield_faces))
+        captions, bars, figures, caption_key = self._levels
+        for name in LEVEL_BARS:
+            level = getattr(ship, name)
+            captions[name].setText(tr(caption_key(name)))
+            bars[name].set_level(level)
+            figures[name].setText(percent(level))
+        self._lights_heading.setText(tr("sco.telemetry_lights"))
+        self._fill_lights(ship.lights)
+        self._state_heading.setText(tr("sco.telemetry_ship_state"))
+        self._state.setText(self.state_text(ship))
+        self._power_heading.setText(tr("sco.telemetry_power"))
+        powered = dict(ship.power)
+        for name, (caption, value) in self._power.items():
+            caption.setText(tr(f"sco.telemetry_power_{name}"))
+            on = powered.get(name)
+            value.setText(DASH if on is None else tr("sco.telemetry_on" if on else
+                                                     "sco.telemetry_off_state"))
+            state = "" if on is None else ("on" if on else "off")
+            if value.property("power") != state:
+                value.setProperty("power", state)
+                _repolish(value)
+
+    @staticmethod
+    def state_text(ship) -> str:
+        """The ship's state in a line: flying or landed, gear, lights, doors,
+        countermeasures and any quantum travel."""
+        parts = []
+        if ship.landed is not None:
+            parts.append(tr("sco.telemetry_landed" if ship.landed else "sco.telemetry_flying"))
+        if ship.gear in ("deployed", "deploying"):
+            parts.append(tr("sco.telemetry_gear_down"))
+        elif ship.gear in ("retracted", "retracting"):
+            parts.append(tr("sco.telemetry_gear_up"))
+        if ship.lights_on is not None:
+            parts.append(tr("sco.telemetry_lights_on" if ship.lights_on
+                            else "sco.telemetry_lights_off"))
+        if ship.doors_locked is not None:
+            parts.append(tr("sco.telemetry_doors_locked" if ship.doors_locked
+                            else "sco.telemetry_doors_unlocked"))
+        if ship.decoys is not None:
+            parts.append(tr("sco.telemetry_decoys", count=ship.decoys))
+        if ship.noise is not None:
+            parts.append(tr("sco.telemetry_noise", count=ship.noise))
+        if ship.quantum_state in ("aligning", "traveling", "cooldown"):
+            text = tr(f"sco.telemetry_quantum_{ship.quantum_state}")
+            if ship.quantum_destination and ship.quantum_state != "cooldown":
+                text += f" → {ship.quantum_destination}"
+            if ship.quantum_eta_s is not None and ship.quantum_state == "traveling":
+                text += f" ({ship.quantum_eta_s:.0f} s)"
+            parts.append(text)
+        return "  ·  ".join(parts) or DASH
+
+    def _fill_lights(self, lights) -> None:
+        names = [name for name, _ in lights]
+        if list(self._lights) != names:
+            for label in self._lights.values():
+                self._lights_grid.removeWidget(label)
+                label.deleteLater()
+            self._lights = {}
+            for index, name in enumerate(names):
+                label = _PlainLabel(name)
+                label.setAlignment(Qt.AlignmentFlag.AlignCenter)
+                label.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+                row, column = divmod(index, LIGHTS_PER_ROW)
+                self._lights_grid.addWidget(label, row, column)
+                self._lights[name] = label
+        for name, state in lights:
+            label = self._lights[name]
+            if label.property("light") != state:
+                label.setProperty("light", state)
+                _repolish(label)
+        self._lights_heading.setVisible(bool(lights))
+
+
+class PlayerSection(_TelemetrySection):
+    """The player: wallet, where they are, vitals, body and outside."""
+
+    WHERE_ROWS = ("where", "zone", "seat")
+    BODY_ROWS = ("heart_rate", "body_temperature", "gravity", "crime_stat")
+    OUTSIDE_ROWS = ("air", "temperature", "radiation")
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._wallet = _PlainLabel(DASH)
+        self._wallet.setObjectName(BIG_NAME)
+        self.body_layout.addWidget(self._wallet)
+        self._wallet_caption = _secondary()
+        self.body_layout.addWidget(self._wallet_caption)
+        self._where = _Readouts(self.WHERE_ROWS, lambda name: f"sco.telemetry_{name}")
+        self.body_layout.addLayout(self._where.layout)
+        self._vitals_heading = self.heading()
+        self._vitals = self.bar_grid(VITAL_BARS, lambda name: f"sco.telemetry_vital_{name}")
+        self._body_heading = self.heading()
+        self._body_rows = _Readouts(self.BODY_ROWS, lambda name: f"sco.telemetry_{name}")
+        self.body_layout.addLayout(self._body_rows.layout)
+        self._outside_heading = self.heading()
+        self._outside = _Readouts(self.OUTSIDE_ROWS, lambda name: f"sco.telemetry_{name}")
+        self.body_layout.addLayout(self._outside.layout)
+        self.body_layout.addStretch()
+        self.refresh()
+
+    def message_text(self) -> str:
+        message = super().message_text()
+        if message:
+            return message
+        if self.snapshot is None or self.snapshot.player is None:
+            return tr("sco.telemetry_waiting_player")
+        return ""
+
+    def fill(self) -> None:
+        # Only called once message_text() found the player.
+        assert self.snapshot is not None and self.snapshot.player is not None
+        player = self.snapshot.player
+        self._wallet.setText(DASH if player.wallet is None else f"{player.wallet:,} aUEC")
+        self._wallet_caption.setText(tr("sco.telemetry_wallet"))
+        for rows in (self._where, self._body_rows, self._outside):
+            rows.retranslate()
+        self._where.set("where", " › ".join(player.location))
+        if player.armistice:
+            zone = tr("sco.telemetry_armistice")
+        else:
+            zone = player.jurisdiction
+        self._where.set("zone", zone)
+        self._where.set("seat", player.seat)
+        self._vitals_heading.setText(tr("sco.telemetry_vitals"))
+        captions, bars, figures, _key = self._vitals
+        levels = dict(player.vitals)
+        for name in VITAL_BARS:
+            captions[name].setText(vital_label(name))
+            bars[name].set_level(levels.get(name))
+            figures[name].setText(percent(levels.get(name)))
+        self._body_heading.setText(tr("sco.telemetry_body"))
+        self._body_rows.set("heart_rate", number(player.heart_rate, 0, "bpm"))
+        self._body_rows.set("body_temperature", number(player.body_temperature, 1, "°C"))
+        gravity = None if player.gravity is None else player.gravity / STANDARD_GRAVITY
+        self._body_rows.set("gravity", number(gravity, 2, "G"))
+        self._body_rows.set("crime_stat", number(player.crime_stat))
+        self._outside_heading.setText(tr("sco.telemetry_outside"))
+        if player.breathable is None:
+            air = DASH
+        else:
+            air = tr("sco.telemetry_breathable" if player.breathable
+                     else "sco.telemetry_not_breathable")
+        self._outside.set("air", air)
+        self._outside.set("temperature", number(player.outside_temperature, 0, "°C"))
+        self._outside.set("radiation", number(player.radiation, 2))
+
+
+class InfoSection(_TelemetrySection):
+    """How the game runs, Smart Citizen's own state and how old its data is.
+    The two lower groups show whatever the reader's state, so the tab never
+    only says telemetry is off."""
+
+    GAME_ROWS = ("state", "fps", "ping", "server_fps", "shard")
+    APP_ROWS = ("channel", "language", "applied", "reader")
+    AGE_ROWS = ("uex_prices", "uex_shops", "enhancements")
+    HANGAR_ROWS = ("countdown", "next", "then", "synced")
+
+    # The hangar timing is older than exec_hangar.MAX_AGE_S (or built in):
+    # MainWindow reads the site again.
+    hangar_sync_wanted = pyqtSignal()
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._hangar_timing: HangarTiming = exec_hangar.BUILTIN
+        self._hangar_asked_at = 0.0
+        self._build_clock()
+        self._build_hangar()
+        self._game_heading = self.heading()
+        self._game_message = _secondary()
+        self._game_message.setWordWrap(True)
+        self.body_layout.addWidget(self._game_message)
+        self._game = _Readouts(self.GAME_ROWS, lambda name: f"sco.telemetry_{name}")
+        self.body_layout.addLayout(self._game.layout)
+        self._app_heading = self.heading()
+        self._app = _Readouts(self.APP_ROWS, lambda name: f"sco.telemetry_{name}")
+        self.body_layout.addLayout(self._app.layout)
+        self._age_heading = self.heading()
+        self._ages = _Readouts(self.AGE_ROWS, lambda name: f"sco.telemetry_{name}")
+        self.body_layout.addLayout(self._ages.layout)
+        self.body_layout.addStretch()
+        self._channel = ""
+        self._language = ""
+        self._applied: Optional[bool] = None
+        self._stamps: dict[str, Optional[float]] = {}
+        self._age_timer = QTimer(self)
+        self._age_timer.setInterval(AGE_REFRESH_MS)
+        self._age_timer.timeout.connect(self._fill_ages)
+        self._clock_timer = QTimer(self)
+        self._clock_timer.setInterval(CLOCK_TICK_MS)
+        self._clock_timer.timeout.connect(self._tick)
+        self.refresh()
+
+    def _build_clock(self) -> None:
+        """This PC's time big, then two cities in each region."""
+        self._clock_heading = self.heading()
+        local = QHBoxLayout()
+        self._local_time = _PlainLabel(DASH)
+        self._local_time.setObjectName(BIG_NAME)
+        local.addWidget(self._local_time)
+        local.addStretch()
+        local_side = QVBoxLayout()
+        local_side.setSpacing(0)
+        self._local_caption = _secondary()
+        self._local_detail = _secondary()
+        self._local_detail.setObjectName(SMALL_NAME)
+        for label in (self._local_caption, self._local_detail):
+            label.setAlignment(Qt.AlignmentFlag.AlignRight)
+            local_side.addWidget(label)
+        local.addLayout(local_side)
+        self.body_layout.addLayout(local)
+        grid = QGridLayout()
+        grid.setHorizontalSpacing(10)
+        grid.setVerticalSpacing(2)
+        grid.setColumnStretch(1, 1)
+        self._regions: dict[str, QLabel] = {}
+        self._cities: dict[str, tuple[QLabel, QLabel, QLabel]] = {}
+        row = 0
+        for region, cities in WORLD_CLOCK:
+            caption = _PlainLabel()
+            caption.setObjectName(REGION_NAME)
+            grid.addWidget(caption, row, 0, 1, 3)
+            self._regions[region] = caption
+            row += 1
+            for city, _zone in cities:
+                name, detail, clock = _secondary(), _secondary(), _PlainLabel(DASH)
+                detail.setObjectName(SMALL_NAME)
+                clock.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
+                grid.addWidget(name, row, 0)
+                grid.addWidget(detail, row, 1)
+                grid.addWidget(clock, row, 2)
+                self._cities[city] = (name, detail, clock)
+                row += 1
+        self.body_layout.addLayout(grid)
+
+    def _build_hangar(self) -> None:
+        """Open or Closed with the five lights, then when it changes."""
+        self._hangar_heading = self.heading()
+        top = QHBoxLayout()
+        self._hangar_state = _PlainLabel(DASH)
+        self._hangar_state.setObjectName(TITLE_NAME)
+        top.addWidget(self._hangar_state)
+        top.addStretch()
+        self._hangar_lights: list[QLabel] = []
+        for _ in range(exec_hangar.LIGHT_COUNT):
+            light = _PlainLabel()
+            light.setFixedSize(12, 12)
+            light.setProperty("hangar", exec_hangar.LIGHT_EMPTY)
+            top.addWidget(light)
+            self._hangar_lights.append(light)
+        self.body_layout.addLayout(top)
+        self._hangar = _Readouts(self.HANGAR_ROWS, lambda name: "")
+        self._hangar.values["countdown"].setObjectName(COUNTDOWN_NAME)
+        self.body_layout.addLayout(self._hangar.layout)
+
+    def set_hangar_timing(self, timing: HangarTiming) -> None:
+        """The values the hangar timer counts from (exec_hangar.load_timing)."""
+        self._hangar_timing = timing
+        self._fill_hangar()
+
+    @property
+    def hangar_timing(self) -> HangarTiming:
+        return self._hangar_timing
+
+    def set_app_state(self, channel: str, language: str, applied: Optional[bool]) -> None:
+        """The channel and language in use, and whether the game has the
+        strings applied (None: not known yet)."""
+        self._channel, self._language, self._applied = channel, language, applied
+        self.refresh()
+
+    def set_data_ages(self, uex_prices: Optional[float], uex_shops: Optional[float],
+                      enhancements: Optional[float]) -> None:
+        """When each was fetched or generated, in seconds since the epoch."""
+        self._stamps = {"uex_prices": uex_prices, "uex_shops": uex_shops,
+                        "enhancements": enhancements}
+        self._fill_ages()
+
+    def message_text(self) -> str:
+        return ""                               # always has something to show
+
+    def fill(self) -> None:
+        for rows in (self._game, self._app, self._ages):
+            rows.retranslate()
+        self._clock_heading.setText(tr("sco.clock_heading"))
+        self._local_caption.setText(tr("sco.clock_local"))
+        for region, cities in WORLD_CLOCK:
+            self._regions[region].setText(tr(f"sco.clock_region_{region}"))
+            for city, _zone in cities:
+                self._cities[city][0].setText(tr(f"sco.clock_city_{city}"))
+        self._hangar_heading.setText(tr("sco.hangar_heading"))
+        self._fill_clock()
+        self._fill_hangar()
+        self._game_heading.setText(tr("sco.telemetry_game"))
+        reader_message = super().message_text()
+        note = reader_message
+        if not note and game_info_missing(self.status, self.snapshot):
+            note = tr("sco.telemetry_needs_5_0")
+        self._game_message.setText(note)
+        self._game_message.setVisible(bool(note))
+        game = self.snapshot.game if self.snapshot is not None and not reader_message else None
+        self._game.set("state", tr(f"sco.telemetry_state_{game.state}")
+                       if game is not None and game.state else "")
+        self._game.set("fps", number(game.fps) if game else "")
+        self._game.set("ping", number(game.ping_ms, 0, "ms") if game else "")
+        self._game.set("server_fps", number(game.server_fps) if game else "")
+        self._game.set("shard", game.shard if game else "")
+        self._app_heading.setText(APP_NAME)
+        self._app.set("channel", self._channel)
+        self._app.set("language", self._language)
+        if self._applied is None:
+            applied = ""
+        else:
+            applied = tr("sco.telemetry_applied_yes" if self._applied
+                         else "sco.telemetry_applied_no")
+        self._app.set("applied", applied)
+        self._app.set("reader", tr(f"sco.telemetry_status_{self.status}"))
+        self._age_heading.setText(tr("sco.telemetry_data_age"))
+        self._fill_ages()
+
+    def _fill_ages(self) -> None:
+        for name in self.AGE_ROWS:
+            self._ages.set(name, age_text(self._stamps.get(name)))
+
+    def _fill_clock(self, utc: Optional[QDateTime] = None) -> None:
+        utc = QDateTime.currentDateTimeUtc() if utc is None else utc
+        local = utc.toLocalTime()
+        self._local_time.setText(clock_time_text(local))
+        self._local_detail.setText(clock_detail_text(local))
+        for _region, cities in WORLD_CLOCK:
+            for city, zone in cities:
+                _name, detail, clock = self._cities[city]
+                moment = zone_time(zone, utc)
+                detail.setText(clock_detail_text(moment) if moment is not None else "")
+                clock.setText(clock_time_text(moment) if moment is not None else DASH)
+
+    def _fill_hangar(self, now: Optional[float] = None) -> None:
+        now = time.time() if now is None else now
+        state = hangar_state(self._hangar_timing, now)
+        self._hangar_state.setText(tr("sco.hangar_open" if state.is_open
+                                      else "sco.hangar_closed"))
+        for light, value in zip(self._hangar_lights, state.lights):
+            if light.property("hangar") != value:
+                light.setProperty("hangar", value)
+                _repolish(light)
+        captions = (("sco.hangar_closes_in", "sco.hangar_closes_at", "sco.hangar_then_opens_at")
+                    if state.is_open else
+                    ("sco.hangar_opens_in", "sco.hangar_opens_at", "sco.hangar_then_closes_at"))
+        then = state.opens_at if state.is_open else state.closes_at
+        for name, key in zip(self.HANGAR_ROWS, captions):
+            self._hangar.captions[name].setText(tr(key))
+        self._hangar.set("countdown", countdown_text(state.next_change - now))
+        self._hangar.set("next", clock_time_text(QDateTime.fromSecsSinceEpoch(
+            int(round(state.next_change)))))
+        self._hangar.set("then", clock_time_text(QDateTime.fromSecsSinceEpoch(
+            int(round(then)))))
+        self._hangar.captions["synced"].setText(tr("sco.hangar_synced"))
+        timing = self._hangar_timing
+        if timing.built_in:
+            synced = tr("sco.hangar_builtin")
+        else:
+            synced = tr("sco.hangar_synced_value", source=exec_hangar.SOURCE_SITE,
+                        age=age_text(timing.fetched_at, now))
+        self._hangar.set("synced", synced)
+
+    def _ask_for_hangar_sync(self, now: Optional[float] = None) -> None:
+        """Ask MainWindow to read the site when the timing is stale."""
+        now = time.time() if now is None else now
+        fetched = self._hangar_timing.fetched_at
+        if fetched and 0 <= now - fetched < exec_hangar.MAX_AGE_S:
+            return
+        if now - self._hangar_asked_at < HANGAR_ASK_EVERY_S:
+            return
+        self._hangar_asked_at = now
+        self.hangar_sync_wanted.emit()
+
+    def _tick(self) -> None:
+        self._fill_clock()
+        self._fill_hangar()
+        self._ask_for_hangar_sync()
+
+    def showEvent(self, event):  # noqa: N802 (Qt's name)
+        super().showEvent(event)
+        self._fill_ages()
+        self._tick()
+        self._age_timer.start()
+        self._clock_timer.start()
+
+    def hideEvent(self, event):  # noqa: N802 (Qt's name)
+        super().hideEvent(event)
+        self._age_timer.stop()
+        self._clock_timer.stop()

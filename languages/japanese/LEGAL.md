@@ -25,6 +25,7 @@ Smart Citizen は、以下のサードパーティソフトウェアをインス
 - **unp4k / unforge** — `assets/unp4k/` に `unp4k.exe` および `unforge.exe` として同梱されています。Osiris DevWorks は、オリジナルの [dolkensp/unp4k](https://github.com/dolkensp/unp4k) プロジェクトの独自フォーク（[odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k)）を、並列抽出とパフォーマンス改善を加えて提供しています。`Data.p4k` の展開と、DataForge エンティティファイルの XML への変換に使用されます。**MIT ライセンス**の下でライセンスされています。
 - **PyQt6** — GUI フレームワーク、Riverbank Computing 製。非商用配布については **GNU General Public License v3（GPL-3.0）**の下で使用されています。Riverbank から商用ライセンスも入手可能です。Smart Citizen は無料のオープンソースコミュニティツールであり、GPL-3.0 の条件を満たしています。
 - **lxml** — XML 解析ライブラリ、lxml.de 製。**BSD-3-Clause ライセンス**の下で使用されています。
+- **grpcio** — gRPC ライブラリ、gRPC Authors 製。**Apache License 2.0** の下で、オンにした場合にゲーム自身のテレメトリーを読み取るためだけに使用されています。
 
 PyInstaller によって同梱される Python 標準ライブラリおよびその他のランタイム依存関係は、それぞれ独自のライセンスを持ちます。Python Software Foundation ライセンスについては [docs.python.org/3/license.html](https://docs.python.org/3/license.html) を参照してください。
 
@@ -40,14 +41,18 @@ Smart Citizen は、**ローカルのデスクトップアプリケーション*
 - **ユーザー編集 + バックアップ** — デフォルトでは `Documents\Smart Citizen\{channel}\`（Config タブで設定可能。ポータブルビルドは代わりに `<exe-dir>\data\` を使用）。
 - **DataForge XML キャッシュ** — `%LOCALAPPDATA%\Smart Citizen\{channel}\cache\dataforge\`。
 - **クラッシュダンプ + 手動のログエクスポート** — `Documents\Smart Citizen\logs\`（またはポータブル相当）。アプリがクラッシュしたとき、または Log タブで *エクスポート* をクリックしたときにのみ書き込まれます。
+- **Smart Sync** — 有効にした場合のみ。Smart Citizen は所有済みブループリント、文字列の編集、設定を Config タブで選んだフォルダーに書き込み、ほかの PC のファイルをそこから読み込みます。そのフォルダーがクラウドフォルダー（OneDrive、Dropbox、Google ドライブ）の場合、ファイルをコピーするのはそのサービスで、Smart Citizen 自体は何も送信しません。
 
 ### ネットワークを経由するもの
 
-Smart Citizen が外部へのネットワークリクエストを行うのは、次の 3 つの場合のみです。
+Smart Citizen が外部へのネットワークリクエストを行うのは、次の 5 つの場合のみです。
 
 - **アップデート確認** — インストール中のバージョンを最新の GitHub リリースと比較するため、約 6 時間ごとに `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` へ小さな認証なしのリクエストを送ります。返されるのはリリースのメタデータ（タグ名、リリース URL）のみで、Smart Citizen の状態は一切送信されません。
 - **言語のダウンロード** — 英語以外の言語に切り替えると、Smart Citizen は設定された URL（デフォルトでは [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub リポジトリ）から、その言語のコミュニティ翻訳された `global.ini` をダウンロードします。ダウンロードはローカルにキャッシュされ、あなたのマシンからは何も送信されません。
 - **ユーザーが設定したリモートソース** — Config タブで `http(s)://` URL を指すデータソースを設定している場合、Smart Citizen はソースファイルの更新時にその URL を取得します。標準状態では、これは `global` ソースの GitHub-raw URL 形式にのみ該当します。v1.0 以降の標準構成では、代わりにローカルの Data.p4k 抽出から `base.ini` を読み込みます。
+- **SCO アイテム検索のショップリスト** — アイテム検索セクションをオンにしてオーバーレイを実行している間、Smart Citizen はショップとアイテム価格のリストを [UEX](https://uexcorp.space) の API（`api.uexcorp.uk`）から最大 12 時間ごとにダウンロードします。アプリ名とバージョンだけを含む 2 回の単純なリクエストで、お使いのマシンの情報は送信されません。リストはローカルにキャッシュされます。止めるには、オーバーレイタブでアイテム検索をオフにしてください。
+- **SCO 商品タブの価格** — オーバーレイが商品セクションを有効にして動作している間、Smart Citizen は [UEX](https://uexcorp.space) API(`api.uexcorp.uk`)から商品価格、取引ターミナル、船の積載サイズを最大1時間に1回、または更新を押したときにダウンロードします。現在地を設定するか最寄り順で並べ替えると、取引ターミナルの組み合わせごとの距離も UEX に問い合わせ(1組につき小さなリクエスト1件)、30日間保存します。リクエストに含まれるのはアプリ名、バージョン、ターミナル番号だけで、所持金、船、現在地はお使いの PC から送信されません。すべてローカルにキャッシュされます。止めるにはオーバーレイタブで商品セクションをオフにしてください。
+- **SCO エグゼクティブハンガータイマー** — オーバーレイが情報セクションを有効にして実行されている間、Smart Citizen はハンガータイマーの設定を [exec.xyxyll.com](https://exec.xyxyll.com)（Xyxyll 氏のエグゼクティブハンガータイマー、MIT ライセンス）から最大 6 時間に 1 回読み込みます。アプリ名とバージョンだけを含む 1 回の単純なリクエストで、お使いのマシンの情報は送信されません。設定はローカルにキャッシュされ、上の世界時計は PC の時計だけを使います。停止するにはオーバーレイタブで情報セクションをオフにしてください。
 
 ### Smart Citizen オーバーレイ
 
@@ -59,6 +64,8 @@ Smart Citizen が外部へのネットワークリクエストを行うのは、
 - **ドロワーのホットキー** — 設定した場合のみ。Star Citizen が最前面にあるとき、ホットキーのキーが押されているかを Windows に問い合わせ、押されているときだけ Ctrl、Alt、Shift、Win も問い合わせます。ほかのキーは問い合わせず、入力した内容を受け取ることもありません。
 
 ゲームのメモリを読み取ることも、ゲームにフックやインジェクトすることも、ゲームに入力を送ることもありません。
+
+オーバーレイタブの **ゲームテレメトリーを読み取る** は、オンにするまでオフのままです。オンの間、Smart Citizen はインストール済みの各チャンネルの Star Citizen の `user.cfg` に 3 行を追加し（オフにすると取り除きます）、オーバーレイの実行中は、ドロワーの艦船・プレイヤー・情報タブを埋めるため、ゲーム自身がこの PC 上で提供するテレメトリーのフィード（127.0.0.1、ポート 2942）を読み取ります。読み取るだけで、ゲームにコマンドや入力を送ることはなく、読み取った内容がこのコンピューターの外に出ることもありません。
 
 ### Smart Citizen が**しない**こと
 

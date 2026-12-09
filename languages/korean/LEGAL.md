@@ -23,6 +23,7 @@ Smart Citizen은 설치 프로그램 안에 다음 타사 소프트웨어를 포
 - **unp4k / unforge** — `assets/unp4k/`에 `unp4k.exe`와 `unforge.exe`로 포함되어 있습니다. Osiris DevWorks는 병렬 추출 및 성능 개선이 더해진, 원본 [dolkensp/unp4k](https://github.com/dolkensp/unp4k) 프로젝트의 자체 포크([odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k))를 제공합니다. `Data.p4k`를 압축 해제하고 DataForge 엔터티 파일을 XML로 변환하는 데 사용됩니다. **MIT 라이선스**에 따라 라이선스가 부여됩니다.
 - **PyQt6** — Riverbank Computing의 UI 프레임워크입니다. 비상업적 배포에는 **GNU General Public License v3(GPL-3.0)**에 따라 사용되며, Riverbank로부터 상업용 라이선스도 제공됩니다. Smart Citizen은 무료 오픈 소스 커뮤니티 도구이며 GPL-3.0 조건에 해당합니다.
 - **lxml** — lxml.de의 XML 파싱 라이브러리입니다. **BSD-3-Clause 라이선스**에 따라 사용됩니다.
+- **grpcio** — gRPC Authors의 gRPC 라이브러리입니다. **Apache License 2.0**에 따라, 켰을 때 게임 자체의 텔레메트리를 읽는 데만 사용됩니다.
 
 Python 표준 라이브러리와 PyInstaller가 번들로 포함하는 기타 런타임 종속성은 자체 라이선스를 가지고 있습니다. [docs.python.org/3/license.html](https://docs.python.org/3/license.html)의 Python Software Foundation 라이선스를 참조하세요.
 
@@ -38,14 +39,18 @@ Smart Citizen은 **로컬 데스크톱 애플리케이션**입니다. 편집 내
 - **사용자 편집 내용 + 백업** — 기본적으로 `Documents\Smart Citizen\{채널}\`(설정 탭에서 사용자 지정 가능; 휴대용 버전은 대신 `<실행 파일 디렉터리>\data\`를 사용).
 - **DataForge XML 캐시** — `%LOCALAPPDATA%\Smart Citizen\{채널}\cache\dataforge\`.
 - **충돌 덤프 + 수동 로그 내보내기** — `Documents\Smart Citizen\logs\`(또는 휴대용 버전에서 동일한 위치). 앱이 충돌하거나 로그 탭에서 *내보내기*를 클릭할 때만 작성됩니다.
+- **Smart Sync** — 켰을 때만. Smart Citizen은 보유한 설계도, 문자열 편집, 설정을 Config 탭에서 고른 폴더에 쓰고, 다른 PC의 파일을 그 폴더에서 읽습니다. 그 폴더가 클라우드 폴더(OneDrive, Dropbox, Google Drive)라면 파일은 그 서비스가 복사하며, Smart Citizen 자체는 아무것도 보내지 않습니다.
 
 ### 네트워크로 전송되는 것
 
-Smart Citizen은 다음 세 가지 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
+Smart Citizen은 다음 다섯 가지 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
 
 - **업데이트 확인** — 설치된 버전을 최신 GitHub 릴리스와 비교하기 위해 약 6시간마다 `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest`로 작은 인증 없는 요청을 보냅니다. 릴리스 메타데이터(태그 이름, 릴리스 URL)만 반환되며, Smart Citizen 상태는 전송되지 않습니다.
 - **언어 다운로드** — 영어가 아닌 언어로 전환하면, Smart Citizen이 구성된 URL에서 해당 언어의 커뮤니티 번역 `global.ini`를 다운로드합니다(기본값은 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 저장소). 다운로드는 로컬에 캐시되며, 컴퓨터에서 아무것도 전송되지 않습니다.
 - **사용자 구성 원격 소스** — 설정 탭에서 `http(s)://` URL을 가리키는 데이터 소스를 구성한 경우, Smart Citizen은 소스 파일을 새로 고칠 때 해당 URL을 가져옵니다. 기본 설정에서는 이는 `global` 소스의 GitHub-raw URL 형태에만 적용되며, v1.0부터 표준 구성은 대신 로컬 Data.p4k 추출에서 `base.ini`를 읽습니다.
+- **SCO 아이템 찾기 상점 목록** — 아이템 찾기 섹션을 켠 상태로 오버레이가 실행되는 동안 Smart Citizen은 [UEX](https://uexcorp.space) API(`api.uexcorp.uk`)에서 상점과 아이템 가격 목록을 최대 12시간마다 내려받습니다. 앱 이름과 버전만 담은 단순한 요청 두 개이며, 컴퓨터의 정보는 전송되지 않습니다. 목록은 로컬에 캐시됩니다. 중지하려면 오버레이 탭에서 아이템 찾기를 끄세요.
+- **SCO 상품 탭 가격** — 오버레이가 상품 섹션을 켠 채로 실행되는 동안 Smart Citizen은 [UEX](https://uexcorp.space) API(`api.uexcorp.uk`)에서 상품 가격, 거래 터미널, 함선 적재 크기를 최대 한 시간에 한 번 또는 새로 고침을 누를 때 내려받습니다. 현재 위치를 설정하거나 가까운 순으로 정렬하면 거래 터미널 쌍 사이의 거리도 UEX에 요청하며(쌍마다 작은 요청 하나) 30일 동안 보관합니다. 요청에는 앱 이름과 버전, 터미널 번호만 담기며 잔액, 함선, 위치는 PC에 남습니다. 모든 것은 로컬에 캐시됩니다. 멈추려면 오버레이 탭에서 상품 섹션을 끄세요.
+- **SCO 이그제큐티브 격납고 타이머** — 오버레이가 정보 섹션을 켠 채로 실행되는 동안 Smart Citizen은 격납고 타이머 설정을 [exec.xyxyll.com](https://exec.xyxyll.com)(Xyxyll의 이그제큐티브 격납고 타이머, MIT 라이선스)에서 최대 6시간에 한 번 읽습니다. 앱 이름과 버전만 담은 단순한 요청 한 번이며, 컴퓨터의 정보는 전송되지 않습니다. 설정은 로컬에 캐시되며, 위의 세계 시계는 PC의 시계만 사용합니다. 중지하려면 오버레이 탭에서 정보 섹션을 끄세요.
 
 ### Smart Citizen 오버레이
 
@@ -57,6 +62,8 @@ Smart Citizen은 다음 세 가지 상황에서만 외부로 나가는 네트워
 - **서랍 단축키** — 설정한 경우에만. Star Citizen이 맨 앞에 있을 때 단축키의 키가 눌려 있는지 Windows에 묻고, 눌려 있을 때만 Ctrl, Alt, Shift, Win 키를 묻습니다. 다른 키는 묻지 않으며 입력한 내용을 받지 않습니다.
 
 게임 메모리를 읽거나, 게임에 후킹 또는 인젝션하거나, 게임에 입력을 보내는 일은 절대 없습니다.
+
+오버레이 탭의 **게임 텔레메트리 읽기**는 직접 켜기 전까지 꺼져 있습니다. 켜져 있는 동안 Smart Citizen은 설치된 각 채널의 Star Citizen `user.cfg`에 세 줄을 추가하고(끄면 다시 뺍니다), 오버레이가 실행되는 동안 서랍의 함선, 플레이어, 정보 탭을 채우기 위해 게임 자체가 이 PC에서 제공하는 텔레메트리 피드(127.0.0.1, 포트 2942)를 읽습니다. 그 피드를 읽기만 하며, 게임에 명령이나 입력을 보내지 않고, 읽은 내용은 컴퓨터 밖으로 나가지 않습니다.
 
 ### Smart Citizen이 **하지 않는** 것
 

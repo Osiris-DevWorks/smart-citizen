@@ -28,7 +28,7 @@ from unittest.mock import patch
 import pytest
 
 from src.utils.win_paths import win_long_path, win_plain_path
-from src.utils.pak_extractor import dataforge_cache_is_fresh
+from src.utils.pak_extractor import dataforge_cache_is_fresh, write_dataforge_keep_stamp
 
 pytestmark = pytest.mark.unit
 
@@ -121,6 +121,8 @@ class TestPakExtractorLongPath:
         libs.mkdir(parents=True)
         (libs / "a.xml").write_text("<x/>")
         (cache_dir / ".p4k_mtime").write_text("2000000000")
+        write_dataforge_keep_stamp(cache_dir)
+        (cache_dir / "tag_database.json").write_text("{}")
 
         with patch(
             "src.utils.pak_extractor._win_long_path", wraps=win_long_path

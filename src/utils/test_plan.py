@@ -19,102 +19,192 @@ import json
 
 # Each section is a title plus a flat list of one-line test items. Keep items
 # imperative and self-contained ("do X, confirm Y") so a tester needs no other
-# doc. This plan covers Smart Citizen 3.0.1 (the diff over its 3.0.0 base).
+# doc. This plan covers Smart Citizen 4.0.0's new features only (over its
+# 3.0.1 base). Bug fixes and regression checks belong in tests/, not here.
 #
 # Keep each item under ~190 characters. tests/test_test_plan.py chunks the
 # submitted report at a 200-char limit and asserts every line survives intact,
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
-        "title": "Core workflow (smoke)",
+        "title": "Install, What's New and Test Plan notes",
         "items": [
-            "Launch the app: it opens to the strings table with no crash dialog.",
-            "Config tab: Extract from Data.p4k, then Generate Enhancements; the progress bar keeps moving and the table reloads.",
-            "Edit a string's Custom Value, then Apply to Game; confirm the change shows in game.",
-            "Upgrade over 3.0.0: settings, user.ini, owned blueprints and backups survive.",
+            "Run the installer: Windows shows Osiris DevWorks, LLC as the verified publisher, and Smart App Control does not block it.",
+            "Install over 3.0.1 and start the app: once the update check is done, What's New opens with the 4.0.0 notes.",
+            "Close What's New and restart the app: it does not open again.",
+            "In this Test Plan, type a note under an item and restart: it is still there, and Copy Report shows it under that item.",
+            "Install a release candidate from its GitHub pre-release: the installer name, window title and About all show the RC number (e.g. v4.0.0-rc1).",
+            "Install the next release candidate over it: the tour and What's New do not open again, and Copy Report names the new RC.",
         ],
     },
     {
-        "title": "Play button reminder (#566)",
+        "title": "Smart Sync (#567)",
         "items": [
-            "Apply in English and start the game: the main menu's Play button has a second line, Run Smart Citizen after every patch, centred under the first.",
-            "Apply twice and start the game: the reminder shows once, not twice.",
-            "Apply in Japanese, Korean or Russian and start the game: both lines on the Play button are centred.",
+            "Two PCs, Smart Sync on both pointed at one cloud-synced folder: on A mark a blueprint Owned and edit a string. B shows both, and its Apply button turns red.",
+            "Change a setting on A (e.g. Theme to Light), then restart B: B uses it.",
+            "After each sync that changes B, B's backups\\smart-sync folder has a new zip.",
         ],
     },
     {
-        "title": "Blueprint scan in other languages (#564)",
+        "title": "Minimize to Tray (#577)",
         "items": [
-            "Select Spanish, apply, and receive a blueprint in game. Scan Logs for Owned Blueprints: it is added to Owned.",
-            "With the overlay running in Spanish and Mark new blueprints as owned on, receive a blueprint: it moves to Owned without a scan.",
-            "In English, Scan Logs for Owned Blueprints: it finds the same blueprints as 3.0.0 did.",
+            "Tick Minimize to Tray on the Config tab and minimise: the window goes to the tray. Start Smart Citizen again: the hidden window comes back, no second copy.",
         ],
     },
     {
-        "title": "Owned names after a language switch (#569, #570)",
+        "title": "Generated text in your language (#579)",
         "items": [
-            "Upgrade with an existing Owned list and open the Blueprint Tracker: no owned blueprint is lost.",
-            "With some blueprints owned, switch English to Spanish: Owned shows them under their Spanish names, none listed twice or back in Available.",
-            "Switch back to English: Owned shows the English names again.",
-            "A Spanish Owned list that showed the S-38 Pistol twice (English and Spanish) shows it once after the upgrade.",
-            "Export Owned Blueprints in English, switch to Spanish, Import it: every blueprint matches, none skipped.",
+            "Select German and Generate Enhancements: ship stats, mission details and journal lines in the table are in German.",
         ],
     },
     {
-        "title": "Overlay: closing the drawer with its tab (#585)",
+        "title": "Footer: Karolinger Guides (#602) and r/LowSodiumStarCitizen (#637)",
         "items": [
-            "In game, hold F, click a drawer tab, click an item in it, then click the same tab to close it: keys and a single click work in game at once.",
-            "In game, open the drawer with its hotkey, click an item with F held, then close it with the hotkey: keys and a single click work in game at once, as in 3.0.0.",
+            "Wide window: PayPal sits mid-footer, Karolinger Guides and the subreddit at the right end, all in the Osiris logo's gold.",
+            "Click the Karolinger Guides logo in the footer: a page opens in your browser.",
+            "Right of it: the community badge in the same gold, with r/LowSodiumStarCitizen and The Official Sub of Smart Citizen beside it. Click it: the subreddit opens.",
+            "Make the window narrow (about 900 px wide): the two lines of text go and the badge stays. Widen it again: the text comes back.",
         ],
     },
     {
-        "title": "Overlay: scan decoder (#546, #563)",
+        "title": "[BP Complete] mission tag",
         "items": [
-            "Golem or Prospector, HDR off: scan rocks; the label shows the deposit as in 3.0.0.",
-            "Scan on a bright planet or in snow (e.g. Microtech), and with Windows HDR on if you have it: the label still reads.",
-            "Set the field of view to its maximum and scan: the label still reads.",
-            "Aurora at 1080p: scan a rock; the label reads. Note your ship and resolution if it does not.",
+            "Generate with Missions ticked, own every blueprint a mission rewards, then Apply: in game that mission's title reads [BP Complete] in place of [BP].",
         ],
     },
     {
-        "title": "Overlay: drawer while aiming (#582)",
+        "title": "CSV export and import (#565)",
         "items": [
-            "Drawer at top right, in game: aim with the pointer hidden and shoot across the drawer and the screen corner. The game keeps focus and every shot fires.",
-            "Hold F (or open the mobiGlas) and click a drawer tab: it opens. Click back into the game, then aim and shoot over the drawer: the game keeps focus.",
-            "With the Smart Citizen window in front, click a drawer tab: it opens as in 3.0.0.",
-            "Windows scale at 125% or 150%, drawer at middle right: click the drawer's outermost edge pixels; a tab opens each time.",
-            "Two screens at different scales, the second to the right: open and close the drawer at middle right; it stays on the main screen at its usual size.",
+            "Filter the String Editor to Missions, then More > Export CSV: the saved file holds only the rows the table showed, in the same order.",
+            "Open the CSV in Excel: accents and other scripts show right.",
+            "Fill in Custom Value on a few rows, save as CSV, then More > Import CSV: those rows show Modified.",
         ],
     },
     {
-        "title": "Overlay: drawer hotkey (#587)",
+        "title": "Mission ships and cooldowns (#620)",
         "items": [
-            "Set a drawer hotkey on the Overlay tab and start the overlay. In game, press it: the drawer opens. Hold F to use it, then press the hotkey again: it closes.",
-            "In game, press the hotkey's key alone, or with one modifier more than it has (Ctrl+Alt+8 for Alt+8): the drawer stays as it is.",
-            "With the Smart Citizen window in front, press the hotkey: the drawer opens in front. Press it again: it closes.",
-            "Set Pause as the drawer hotkey and start the overlay. In game, press Pause: the drawer opens. Press it again: it closes.",
-            "Alt-Tab into the game and at once press the hotkey, holding it a moment: the drawer opens.",
+            "Upgrade from 3.0.x and start the app: it asks to extract DataForge again. Say Yes and let it generate.",
+            "Find an Eckhart Ship Ambush (Medium): Hostiles lists ships by name, one heading per variant.",
+            "Find Stand Our Ground (Headhunters, Very Hard): each variant's groups read Wave 1, Wave 2, ..., one line each.",
+            "Enhancements tab: change Ships per type (beside Hostiles) to 4, then All, and generate: big ship lists shorten, then list every ship.",
+            "Mission details carry a Cooldown line, e.g. 15 min, or None.",
+            "Find Crash some ships (Headhunters, Medium): a Regions block after the flavour text, e.g. Pyro Region B: Bloom; Orbituary, Starlight Service Station.",
+            "Find a CFP security patrol: it lists Ace Pilots (5% chance) and its title reads [ACE?].",
         ],
     },
     {
-        "title": "Enhancements (#555, #561)",
+        "title": "Overlay before generating (#627)",
         "items": [
-            "Generate with Commodities ticked. Point a mining tool at an unfractured Aphorite, Dolivine or Hadanite rock: its HUD name carries the [CF] tag.",
-            "Generate with Ships ticked. Open the Carrack's map: room labels show no ship stats.",
-            "Generate with every category ticked: it finishes with no error and the mission contracts carry their details.",
+            "After More > Clear Cache, answer No to the Extract from Data.p4k prompt, then click Start Overlay: it starts with no message box.",
+            "Open the drawer's Minerals tab: a note says to use Extract from Data.p4k on the Config tab. Click that button: the list fills.",
+            "Keep the overlay running and generate with Missions and Commodities ticked: Blueprints and Crafting (Search and Craft) fill in, with no restart.",
         ],
     },
     {
-        "title": "Guided tour (#545)",
+        "title": "Overlay: game's monitor (#573) and Simple mode button",
         "items": [
-            "Start the guided tour: it has 21 steps, including Settings Backup and Star Citizen Tools, and each step points at the right control.",
+            "Game on your second monitor: start the overlay. The drawer docks on the game's screen and a rock scan still reads.",
+            "In Simple mode, click Start Overlay: the overlay starts and the button reads Stop Overlay.",
         ],
     },
     {
-        "title": "Portable build",
+        "title": "Overlay: new tabs off by default",
         "items": [
-            "Unzip the portable build into a deep folder path, run it, extract, generate and apply: no path-length errors.",
-            "Start the overlay from the portable build: it runs and the drawer works.",
+            "Install over 3.0.1, start the overlay: the drawer shows Minerals and Crafting only. Item Finder, Commodity, Ship, Player and Info are unticked.",
+            "Overlay tab: tick Item Finder and Commodity. Their tabs appear in the running drawer at once. Restart: they are still ticked.",
+            "Tick Read game telemetry: Ship, Player and Info tick themselves and their tabs appear. Untick Ship: only its tab goes.",
+        ],
+    },
+    {
+        "title": "Overlay: Blueprints and Craft tabs in Crafting",
+        "items": [
+            "Overlay tab: Crafting is the only switch for it. The drawer's Crafting tab shows Blueprints, Search and Craft under its search box, the open one filled in the accent colour.",
+            "The drawer has no Blueprints or Order tab of its own any more.",
+            "Type a blueprint on Blueprints, a mineral on Search and an item on Craft, then switch between them: each tab still has its own text and results.",
+            "Blueprints tab: tick an item owned. The Blueprint Tracker tab shows it owned too.",
+            "Untick Crafting: the Crafting tab goes from the drawer, with all three inside it.",
+            "Drag the Crafting tab off the drawer: its window has Blueprints, Search and Craft. Put it back: all three are in the drawer again.",
+            "Extract DataForge, then generate with Commodities ticked. Crafting > Craft: type an item in the search box and click it. It shows as a line, and the Order summary lists its materials.",
+            "Open a line: each slot shows its material and amount. Drag a quality slider: the stat bonuses change.",
+            "Compare one blueprint with RK Crafting Central: same materials, amounts and stat bonuses at the same qualities.",
+            "Click Copy, then paste in Discord: the order and its materials.",
+            "Watch minerals: the Minerals tab ticks the order's minerals.",
+            "Type a name, click Save, then New order. Pick the name under Saved orders and click Load: the order comes back.",
+            "Untick Snap to ore qualities: the slider takes any quality, e.g. Q 650. Tick it again: each slider snaps back to a tier.",
+        ],
+    },
+    {
+        "title": "Overlay: Item Search (#606, #633)",
+        "items": [
+            "Open the magnifying glass tab and type an item (e.g. P4-AR): matches show. Expand one: its shops are grouped by star system, cheapest first.",
+            "Type cutlass: the Cutlass ships show among the items. Expand Cutlass Black: it opens to Buy and Rent, 1 day, each by star system.",
+            "Hover a shop or a ship: the tooltip shows the full place and price (a ship's says Ship, with buy and rent prices).",
+        ],
+    },
+    {
+        "title": "Overlay: Commodity tab (#630)",
+        "items": [
+            "Open the two-arrows tab with the box empty: Best routes for all commodities show, each row starting with its commodity's name.",
+            "Type Laranite: Best routes, Buy at and Sell at list places with an aUEC price.",
+            "Set I'm at to a station, then pick Nearest: the Gm column fills in within a few seconds and the lists sort by distance.",
+            "Pick a ship and type a wallet: Affordable Hold sizes the routes to what you can buy, Full Hold to the whole hold.",
+        ],
+    },
+    {
+        "title": "Overlay: detached tabs and layouts (#631)",
+        "items": [
+            "Drag a tab off the drawer: letting go opens it in its own window and the tab leaves the drawer.",
+            "On the game's screen the window is see-through and on top, and shots pass through it. Hold F: its search and lists take clicks.",
+            "Drag the window's title back onto the drawer: the section goes back to its place in the drawer.",
+            "Detach three tabs. On the drawer's Layouts tab click Tile, then Single column: the windows line up.",
+            "Save a layout as Mining, move the windows, then click Mining: they jump back. Restart: the detached windows come back where you left them.",
+            "Drag a detached tab to another monitor and click the button left of its X: it fills that screen. Esc puts it back.",
+            "With Star Citizen closed, the full screen button works on your main monitor too. With the game running it is greyed out on the game's screen, and a click says why.",
+            "Overlay tab: untick Layouts (hover it: a tooltip says what it is). The drawer's Layouts tab goes away at once. Tick it: it is back last (#646).",
+        ],
+    },
+    {
+        "title": "Overlay: Tag Builder tags (#632) and panel opacity (#634)",
+        "items": [
+            "Generate with Components ticked, start the overlay: Blueprints shows components with their tag, e.g. [MIL-S2-A] Bracer. Type s2: every size 2 component is listed.",
+            "Overlay tab: untick Show Tag Builder tags. The drawer shows bare names at once.",
+            "Drag Panel opacity to 20%, then 100%: the drawer and a detached tab fade and fill as you drag. Text and icons stay sharp.",
+        ],
+    },
+    {
+        "title": "Overlay: selected drawer tab",
+        "items": [
+            "Start the overlay and click each drawer tab in turn: the open tab fills solid in the accent colour with a dark icon, the others stay dark. Try it with the drawer on the left, right, top and bottom.",
+        ],
+    },
+    {
+        "title": "Overlay: Ship, Player and Info tabs (#636)",
+        "items": [
+            "Read game telemetry off, tick Ship, Player and Info, start the overlay: Ship and Player say telemetry is off and how to turn it on. Info shows channel, language, data ages.",
+            "Turn Read game telemetry on: each installed channel's user.cfg gets three telemetry lines. Turn it off: the three lines are gone.",
+            "With Star Citizen closed and Read game telemetry on, start the overlay: the Overlay tab and the Info tab say Waiting for the game, never Reader missing (#644).",
+            "Restart Star Citizen with it on and get in a ship: within a few seconds Ship shows the ship, mode, speed, shields, hull and fuel.",
+            "Get out of the ship: Player shows your wallet, location and vitals. Info shows game state, FPS, ping and shard.",
+            "Open the Commodity tab with telemetry live: Ship and Wallet fill in by themselves.",
+            "On Star Citizen 4.10 with telemetry live, open Info: it says FPS, ping and shard need Star Citizen 5.0. The Overlay tab's status line says the same (#645).",
+        ],
+    },
+    {
+        "title": "Overlay: world clock and Executive Hangar timer",
+        "items": [
+            "Tick Info, start the overlay and open the Info tab with telemetry off: World clock and Executive Hangars show at the top, and the seconds count down.",
+            "The big local time matches the Windows clock. Switch Windows between 12 and 24 hour time and restart: the times follow it.",
+            "Each city's time and UTC offset match a world clock site (e.g. time.is), Sydney and Los Angeles included.",
+            "Executive Hangars says Open or Closed, the countdown, the times and the five lights match exec.xyxyll.com at the same moment.",
+            "Synced says exec.xyxyll.com and how long ago. Disconnect the network, delete exec_hangar.json from the channel's cache folder and restart: the timer still runs and Synced says built-in times.",
+            "Switch the app's language: the headings, regions, cities and hangar rows are in that language.",
+        ],
+    },
+    {
+        "title": "README badges (#601)",
+        "items": [
+            "Open the README on GitHub: a row of five badges sits under the title (Windows, Linux (Wine), version, license, VirusTotal).",
+            "After the 4.0.0 release is published: the version badge reads v4.0.0 and the VirusTotal badge opens the 4.0.0 installer's scan.",
         ],
     },
 ]
@@ -161,13 +251,21 @@ def progress(checked) -> tuple[int, int, int]:
     return done, total, pct
 
 
-def build_report(checked, tester_name: str, version: str, notes: str = "") -> str:
+def build_report(
+    checked,
+    tester_name: str,
+    version: str,
+    notes: str = "",
+    item_notes: dict | None = None,
+) -> str:
     """Render the tester's run as a markdown report (clipboard or Discord).
 
     Shows overall and per-section progress and a ✅/⬜ line per item, so a
-    reader sees exactly what was and wasn't verified.
+    reader sees exactly what was and wasn't verified. A tester's note on an
+    item (*item_notes*, keyed by ``item_key``) follows that item's line.
     """
     checked = set(checked)
+    item_notes = item_notes or {}
     done, total, pct = progress(checked)
     tester = tester_name.strip() or "Anonymous"
     lines = [
@@ -181,8 +279,12 @@ def build_report(checked, tester_name: str, version: str, notes: str = "") -> st
         sec_done = sum(1 for k in sec_keys if k in checked)
         lines.append(f"__{section['title']}__ ({sec_done}/{len(sec_keys)})")
         for i, text in enumerate(section["items"]):
-            mark = "✅" if item_key(s, i) in checked else "⬜"
+            key = item_key(s, i)
+            mark = "✅" if key in checked else "⬜"
             lines.append(f"{mark} {text}")
+            note = " ".join(str(item_notes.get(key, "")).split())
+            if note:
+                lines.append(f"> 📝 {note}")
         lines.append("")
     notes = notes.strip()
     if notes:

@@ -23,6 +23,7 @@
 - **unp4k / unforge** —— 捆綁於 `assets/unp4k/`，即 `unp4k.exe` 和 `unforge.exe`。Osiris DevWorks 提供自己的分支（[odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k)），基於原始的 [dolkensp/unp4k](https://github.com/dolkensp/unp4k) 專案，帶有並行提取和效能改進。用於解包 `Data.p4k` 並將 DataForge 實體檔案轉換為 XML。採用 **MIT 許可證**。
 - **PyQt6** —— 圖形介面框架，由 Riverbank Computing 提供。非商業分發採用 **GNU 通用公共許可證 v3（GPL-3.0）**；Riverbank 也提供商業許可。智慧公民是免費的開源社群工具，符合 GPL-3.0 條款。
 - **lxml** —— XML 解析庫，由 lxml.de 提供。採用 **BSD-3-Clause 許可證**。
+- **grpcio** —— gRPC 函式庫，由 gRPC Authors 提供。採用 **Apache 2.0 許可證**，僅在你開啟時用於讀取遊戲本身的遙測資料。
 
 由 PyInstaller 捆綁的 Python 標準庫及其他執行時依賴項各自擁有自己的許可證；請參閱 Python 軟體基金會許可證 [docs.python.org/3/license.html](https://docs.python.org/3/license.html)。
 
@@ -38,14 +39,18 @@
 - **使用者編輯內容與備份** —— 預設位於 `文件\Smart Citizen\{頻道}\`（可在配置標籤頁中修改；便攜版則使用 `<可執行檔案目錄>\data\`）。
 - **DataForge XML 快取** —— `%LOCALAPPDATA%\Smart Citizen\{頻道}\cache\dataforge\`。
 - **崩潰轉儲與手動匯出的日誌** —— `文件\Smart Citizen\logs\`（或便攜版對應位置），僅在應用崩潰或你在日誌標籤頁點選“匯出”時才會寫入。
+- **智慧同步（Smart Sync）** —— 僅在你開啟時。智慧公民會把你已擁有的藍圖、字串修改和設定寫入你在設定分頁中選擇的資料夾，並從中讀取你其他電腦的檔案。如果該資料夾是雲端資料夾（OneDrive、Dropbox、Google 雲端硬碟），檔案由該服務複製；智慧公民本身不傳送任何內容。
 
 ### 透過網路傳輸的內容
 
-智慧公民僅在以下三種情況下發出出站網路請求：
+智慧公民僅在以下五種情況下發出出站網路請求：
 
 - **更新檢查** —— 大約每 6 小時向 `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` 傳送一次小型的未經身份驗證的請求，以比較已安裝版本與最新 GitHub 釋出版本。僅返回釋出後設資料（標籤名稱、釋出頁面地址）；不會傳送任何智慧公民的狀態資料。
 - **語言下載** —— 當你切換到非英語語言時，智慧公民會從配置的地址下載該語言社群翻譯的 `global.ini`（預設來自 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 倉庫）。下載內容會在本地快取；你機器上的任何內容都不會被髮送出去。
 - **使用者自定義的遠端來源** —— 如果你在配置標籤頁中配置了指向 `http(s)://` 地址的資料來源，智慧公民會在重新整理原始檔時獲取該地址。預設情況下，這僅適用於 `global` 來源的 GitHub-raw 地址形式；自 v1.0 起，標準配置改為從你本地的 Data.p4k 提取內容中讀取 `base.ini`。
+- **SCO 物品搜尋商店清單** — 在開啟物品搜尋分區並執行覆蓋層時，Smart Citizen 會從 [UEX](https://uexcorp.space) 的 API（`api.uexcorp.uk`）下載商店和物品價格清單，最多每 12 小時一次。這只是兩個僅攜帶應用程式名稱和版本的簡單請求，不會傳送你電腦上的任何內容。清單會快取在本機。在覆蓋層分頁關閉物品搜尋即可停止。
+- **SCO 商品分頁價格** — 在疊加層開啟商品區塊執行期間,Smart Citizen 會從 [UEX](https://uexcorp.space) API(`api.uexcorp.uk`)下載商品價格、交易終端和飛船貨艙大小,最多每小時一次,或在你按重新整理時下載。當你設定位置或依最近排序時,它也會向 UEX 請求交易終端兩兩之間的距離,每對一個小請求,並保存 30 天。請求只包含應用程式名稱、版本和終端編號;你的餘額、飛船和位置都留在你的電腦上。所有內容都快取在本機。在疊加層分頁關閉商品區塊即可停止。
+- **SCO 行政機庫計時器** — 在疊加層開啟資訊區塊執行期間,Smart Citizen 會從 [exec.xyxyll.com](https://exec.xyxyll.com)(Xyxyll 的行政機庫計時器,MIT 授權)讀取機庫計時器的設定,最多每 6 小時一次。這是一個只攜帶應用程式名稱和版本的簡單請求;不會傳送你電腦上的任何內容。設定會快取在本機,上方的世界時鐘只使用你電腦的時鐘。在疊加層分頁關閉資訊區塊即可停止。
 
 ### 智慧公民疊加層
 
@@ -57,6 +62,8 @@
 - **抽屜快速鍵** — 僅在你設定了快速鍵時。當 Star Citizen 在最前面時，它詢問 Windows 快速鍵的按鍵是否被按下，只有在按下時才詢問 Ctrl、Alt、Shift 和 Win 鍵。它不詢問任何其他按鍵，也從不接收你輸入的內容。
 
 它從不讀取遊戲記憶體，從不掛鉤或注入遊戲，也從不向遊戲傳送輸入。
+
+疊加層標籤頁中的 **讀取遊戲遙測** 在你開啟之前一直關閉。開啟後，智慧公民會在每個已安裝頻道的 Star Citizen `user.cfg` 中加入三行（關閉則將其移除），並在疊加層執行時讀取遊戲本身在本機提供的遙測資料流（127.0.0.1，連接埠 2942），用來填寫抽屜中的艦船、玩家和資訊分頁。它只讀取該資料流：從不向遊戲傳送任何指令或輸入，讀取的任何內容都不會離開你的電腦。
 
 ### 智慧公民**不會**做的事
 

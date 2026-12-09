@@ -23,6 +23,7 @@
 - **unp4k / unforge** —— 捆绑于 `assets/unp4k/`，即 `unp4k.exe` 和 `unforge.exe`。Osiris DevWorks 提供自己的分支（[odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k)），基于原始的 [dolkensp/unp4k](https://github.com/dolkensp/unp4k) 项目，带有并行提取和性能改进。用于解包 `Data.p4k` 并将 DataForge 实体文件转换为 XML。采用 **MIT 许可证**。
 - **PyQt6** —— 图形界面框架，由 Riverbank Computing 提供。非商业分发采用 **GNU 通用公共许可证 v3（GPL-3.0）**；Riverbank 也提供商业许可。智慧公民是免费的开源社区工具，符合 GPL-3.0 条款。
 - **lxml** —— XML 解析库，由 lxml.de 提供。采用 **BSD-3-Clause 许可证**。
+- **grpcio** —— gRPC 库，由 gRPC Authors 提供。采用 **Apache 2.0 许可证**，仅在你开启时用于读取游戏自身的遥测数据。
 
 由 PyInstaller 捆绑的 Python 标准库及其他运行时依赖项各自拥有自己的许可证；请参阅 Python 软件基金会许可证 [docs.python.org/3/license.html](https://docs.python.org/3/license.html)。
 
@@ -38,14 +39,18 @@
 - **用户编辑内容与备份** —— 默认位于 `文档\Smart Citizen\{频道}\`（可在配置标签页中修改；便携版则使用 `<可执行文件目录>\data\`）。
 - **DataForge XML 缓存** —— `%LOCALAPPDATA%\Smart Citizen\{频道}\cache\dataforge\`。
 - **崩溃转储与手动导出的日志** —— `文档\Smart Citizen\logs\`（或便携版对应位置），仅在应用崩溃或你在日志标签页点击“导出”时才会写入。
+- **智能同步（Smart Sync）** —— 仅在你开启时。智慧公民会把你已拥有的蓝图、字符串修改和设置写入你在配置选项卡中选择的文件夹，并从中读取你其他电脑的文件。如果该文件夹是云文件夹（OneDrive、Dropbox、Google 云端硬盘），文件由该服务复制；智慧公民本身不发送任何内容。
 
 ### 通过网络传输的内容
 
-智慧公民仅在以下三种情况下发出出站网络请求：
+智慧公民仅在以下五种情况下发出出站网络请求：
 
 - **更新检查** —— 大约每 6 小时向 `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` 发送一次小型的未经身份验证的请求，以比较已安装版本与最新 GitHub 发布版本。仅返回发布元数据（标签名称、发布页面地址）；不会发送任何智慧公民的状态数据。
 - **语言下载** —— 当你切换到非英语语言时，智慧公民会从配置的地址下载该语言社区翻译的 `global.ini`（默认来自 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 仓库）。下载内容会在本地缓存；你机器上的任何内容都不会被发送出去。
 - **用户自定义的远程来源** —— 如果你在配置标签页中配置了指向 `http(s)://` 地址的数据来源，智慧公民会在刷新源文件时获取该地址。默认情况下，这仅适用于 `global` 来源的 GitHub-raw 地址形式；自 v1.0 起，标准配置改为从你本地的 Data.p4k 提取内容中读取 `base.ini`。
+- **SCO 物品查找商店列表** — 在开启物品查找分区并运行覆盖层时，Smart Citizen 会从 [UEX](https://uexcorp.space) 的 API（`api.uexcorp.uk`）下载商店和物品价格列表，最多每 12 小时一次。这只是两个仅携带应用名称和版本的简单请求，不会发送你电脑上的任何内容。列表会缓存在本地。在覆盖层标签页关闭物品查找即可停止。
+- **SCO 商品标签页价格** — 在悬浮层开启商品部分运行期间,Smart Citizen 会从 [UEX](https://uexcorp.space) API(`api.uexcorp.uk`)下载商品价格、交易终端和飞船货舱大小,最多每小时一次,或在你点击刷新时下载。当你设置位置或按最近排序时,它还会向 UEX 请求交易终端两两之间的距离,每对一个小请求,并保存 30 天。请求只包含应用名称、版本和终端编号;你的余额、飞船和位置都留在你的电脑上。所有内容都缓存在本地。在悬浮层标签页关闭商品部分即可停止。
+- **SCO 行政机库计时器** — 在悬浮层开启信息部分运行期间,Smart Citizen 会从 [exec.xyxyll.com](https://exec.xyxyll.com)(Xyxyll 的行政机库计时器,MIT 许可证)读取机库计时器的设置,最多每 6 小时一次。这是一个只携带应用名称和版本的简单请求;不会发送你电脑上的任何内容。设置会缓存在本地,上方的世界时钟只使用你电脑的时钟。在悬浮层标签页关闭信息部分即可停止。
 
 ### 智慧公民叠加层
 
@@ -57,6 +62,8 @@
 - **抽屉热键** — 仅在你设置了热键时。当 Star Citizen 在最前面时，它询问 Windows 热键的按键是否被按下，只有在按下时才询问 Ctrl、Alt、Shift 和 Win 键。它不询问任何其他按键，也从不接收你输入的内容。
 
 它从不读取游戏内存，从不挂钩或注入游戏，也从不向游戏发送输入。
+
+叠加层标签页中的 **读取游戏遥测** 在你开启之前一直关闭。开启后，智慧公民会在每个已安装频道的 Star Citizen `user.cfg` 中添加三行（关闭则将其移除），并在叠加层运行时读取游戏自身在本机提供的遥测数据流（127.0.0.1，端口 2942），用来填写抽屉中的舰船、玩家和信息标签页。它只读取该数据流：从不向游戏发送任何命令或输入，读取的任何内容都不会离开你的电脑。
 
 ### 智慧公民**不会**做的事
 

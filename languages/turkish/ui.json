@@ -15,6 +15,24 @@
       "at": "Smart Citizen v{version}"
     }
   },
+  "tray": {
+    "show": {
+      "ht": "",
+      "at": "Smart Citizen'ı Göster"
+    },
+    "quit": {
+      "ht": "",
+      "at": "Çıkış"
+    },
+    "notice_title": {
+      "ht": "",
+      "at": "Smart Citizen çalışmaya devam ediyor"
+    },
+    "notice_body": {
+      "ht": "",
+      "at": "Sistem tepsisinde. Pencereyi geri getirmek için simgesine tıklayın, çıkmak için sağ tıklayın. Simgeyi göremiyorsanız saatin yanındaki ^ okunun içinde olabilir."
+    }
+  },
   "simple_mode": {
     "switch_to_advanced": {
       "ht": "",
@@ -212,6 +230,18 @@
       "ht": "",
       "at": "Geri bildirim, hata bildirimi ve gelecek özelliklere oy vermek için Smart Citizen Discord kanalını açar (Osiris DevWorks Discord sunucusuna katılmayı gerektirir)."
     },
+    "karolinger_tooltip": {
+      "ht": "",
+      "at": "Karolinger Guides'daki Smart Citizen kılavuzlarını aç"
+    },
+    "subreddit_tooltip": {
+      "ht": "",
+      "at": "Reddit'te r/LowSodiumStarCitizen'ı aç"
+    },
+    "subreddit_tagline": {
+      "ht": "",
+      "at": "Smart Citizen'ın resmi subreddit'i"
+    },
     "apply_enabled_tooltip": {
       "ht": "",
       "at": "Birleştirilmiş tablo içeriğini oyunun global.ini dosyasına yazar. Önce mevcut global.ini dosyasının zaman damgalı bir yedeği oluşturulur."
@@ -224,13 +254,13 @@
       "ht": "",
       "at": "Geri Bildirim, Hatalar ve Özellik Oylaması"
     },
+    "karolinger_fallback_text": {
+      "ht": "",
+      "at": "Karolinger Guides"
+    },
     "paypal_fallback_text": {
       "ht": "",
       "at": "PayPal ile Bağış Yap"
-    },
-    "venmo_fallback_text": {
-      "ht": "",
-      "at": "Venmo"
     },
     "sco_btn": {
       "ht": "",
@@ -239,6 +269,22 @@
     "sco_tooltip": {
       "ht": "",
       "at": "Smart Citizen Katmanını (SCO) başlatır veya durdurur: oyunun üzerinde maden imzası çözümleme ve bir plan çekmecesi. Kenarlıksız pencere modu gerekir."
+    },
+    "menu_import_csv": {
+      "ht": "",
+      "at": "CSV İçe Aktar…"
+    },
+    "menu_export_csv": {
+      "ht": "",
+      "at": "CSV Dışa Aktar…"
+    },
+    "import_csv_tooltip": {
+      "ht": "",
+      "at": "Düzenlenmiş metinleri bir CSV dosyasından geri al"
+    },
+    "export_csv_tooltip": {
+      "ht": "",
+      "at": "Tabloda görünen satırları bir CSV dosyasına kaydet"
     }
   },
   "filters": {
@@ -269,6 +315,38 @@
     "status_new": {
       "ht": "",
       "at": "Yeni"
+    },
+    "category_ships": {
+      "ht": "",
+      "at": "Gemiler"
+    },
+    "category_ship_items": {
+      "ht": "",
+      "at": "Gemi Parçaları"
+    },
+    "category_gear": {
+      "ht": "",
+      "at": "Ekipman"
+    },
+    "category_missions": {
+      "ht": "",
+      "at": "Görevler"
+    },
+    "category_commodities": {
+      "ht": "",
+      "at": "Emtialar"
+    },
+    "category_journal": {
+      "ht": "",
+      "at": "Günlük"
+    },
+    "category_medical_consumables": {
+      "ht": "",
+      "at": "Tıbbi Sarf Malzemeleri"
+    },
+    "category_other": {
+      "ht": "",
+      "at": "Diğer"
     },
     "hide_unmodified": {
       "ht": "",
@@ -471,6 +549,42 @@
     "pyperclip_missing": {
       "ht": "",
       "at": "pyperclip yüklü değil"
+    },
+    "status_modified": {
+      "ht": "",
+      "at": "Değiştirilmiş"
+    },
+    "status_enhanced": {
+      "ht": "",
+      "at": "Geliştirilmiş"
+    },
+    "status_unmodified": {
+      "ht": "",
+      "at": "Değiştirilmemiş"
+    },
+    "status_new": {
+      "ht": "",
+      "at": "Yeni"
+    },
+    "tip_favorite_remove": {
+      "ht": "",
+      "at": "Favori — kaldırmak için tıklayın"
+    },
+    "tip_favorite_add": {
+      "ht": "",
+      "at": "Favori olarak işaretlemek için tıklayın"
+    },
+    "tip_sort_order": {
+      "ht": "",
+      "at": "Sıralama: ASOP sıralaması için bir numara seçmek üzere tıklayın"
+    },
+    "tip_owned": {
+      "ht": "",
+      "at": "Sahip olunan plan — sahipliği Plan Takipçisi sekmesinden yönetin"
+    },
+    "tip_ownable": {
+      "ht": "",
+      "at": "Edinilebilir plan — Plan Takipçisi sekmesinden sahip olunan olarak işaretleyin"
     }
   },
   "config": {
@@ -822,6 +936,18 @@
       "ht": "",
       "at": "İşaretlendiğinde, rehberli tur yeni bir sürümde otomatik olarak başlatılmaz. Araç çubuğundaki Rehberli Tur düğmesi çalışmaya devam eder."
     },
+    "minimize_to_tray_cb": {
+      "ht": "",
+      "at": "Sistem Tepsisine Küçült"
+    },
+    "minimize_to_tray_tooltip": {
+      "ht": "",
+      "at": "İşaretlendiğinde, Smart Citizen küçültüldüğünde görev çubuğu yerine sistem tepsisine (saatin yanındaki simgeler) gizlenir. Geri getirmek için tepsideki simgesine tıklayın. Tepsideyken Smart Citizen'ı yeniden başlatmak, ikinci bir kopya açmak yerine o pencereyi geri getirir."
+    },
+    "minimize_to_tray_unavailable_tooltip": {
+      "ht": "",
+      "at": "Sistem tepsisi bulunamadı, bu yüzden Smart Citizen görev çubuğuna küçültülür."
+    },
     "game_path_tooltip": {
       "ht": "",
       "at": "Star Citizen kurulum kök dizini — LIVE/, PTU/, EPTU/, HOTFIX/ ve/veya TECH-PREVIEW/ klasörlerini içeren dizin. Kurulum sırasında otomatik algılanır; oyununuz başka bir yerdeyse düzenleyin. Aşağıdaki 'Kanal' açılır listesi uygulamanın hangisini okuyup yazacağını seçer."
@@ -869,6 +995,50 @@
     "reset_cache_tooltip": {
       "ht": "",
       "at": "Özel önbellek klasörünü temizleyin ve platform varsayılanını kullanın."
+    },
+    "smart_sync_group": {
+      "ht": "",
+      "at": "Smart Sync"
+    },
+    "smart_sync_desc": {
+      "ht": "",
+      "at": "Sahip olduğun planları, metin düzenlemelerini ve ayarlarını oynadığın her bilgisayarda aynı tut. Bulut uygulamanın zaten eşitlediği bir klasör seç, örneğin Google Drive, OneDrive veya Dropbox içinde, sonra diğer bilgisayarlarında da aynı klasörü seç. Eklediğin bir bilgisayar, diğerlerinin zaten paylaştığı ayarları ve düzenlemeleri alır. Bir eşitleme bir şeyi değiştirmeden önce Smart Citizen, Ayarları İçe Aktar ile geri getirebileceğin bir yedek kaydeder. Klasör yolları, oyunun konumu ve pencere düzeni her bilgisayarda kalır ve her bilgisayar kendi global.ini dosyasını oluşturur."
+    },
+    "smart_sync_placeholder": {
+      "ht": "",
+      "at": "Kapalı. Açmak için bir klasör seçin."
+    },
+    "smart_sync_browse_tooltip": {
+      "ht": "",
+      "at": "Bulut uygulamanızın diğer bilgisayarlarınızla eşitlediği bir klasör seçin"
+    },
+    "smart_sync_off_btn": {
+      "ht": "",
+      "at": "Kapat"
+    },
+    "smart_sync_off_tooltip": {
+      "ht": "",
+      "at": "Eşitlemeyi durdur. Bu bilgisayardaki planlar, düzenlemeler ve ayarlar olduğu gibi kalır."
+    },
+    "select_smart_sync_folder": {
+      "ht": "",
+      "at": "Smart Sync klasörünü seçin"
+    },
+    "smart_sync_status_off": {
+      "ht": "",
+      "at": "Smart Sync kapalı."
+    },
+    "smart_sync_status_waiting": {
+      "ht": "",
+      "at": "Eşitleniyor..."
+    },
+    "smart_sync_status_ok": {
+      "ht": "",
+      "at": "Son eşitleme {time}. Bu klasördeki diğer bilgisayarlar: {count}."
+    },
+    "smart_sync_status_failed": {
+      "ht": "",
+      "at": "Eşitlenemedi: {error}"
     },
     "extract_tooltip": {
       "ht": "",
@@ -1436,6 +1606,18 @@
       "ht": "",
       "at": "Düşmanlar"
     },
+    "ships_per_type_label": {
+      "ht": "",
+      "at": "Tür başına gemi"
+    },
+    "ships_per_type_all": {
+      "ht": "",
+      "at": "Tümü"
+    },
+    "ships_per_type_tooltip": {
+      "ht": "",
+      "at": "Görev ayrıntılarındaki Gemi türleri altında her türün kaç gemi listeleyeceği. Daha fazlası olan bir tür en büyük ve en küçük gemilerini, aralarında kalanların sayısıyla gösterir. Bir sonraki iyileştirme oluşturmada geçerli olur."
+    },
     "mission_field_reputation": {
       "ht": "",
       "at": "İtibar"
@@ -1447,6 +1629,10 @@
     "mission_field_ace_pilot": {
       "ht": "",
       "at": "As Pilot"
+    },
+    "mission_field_cooldown": {
+      "ht": "",
+      "at": "Bekleme"
     },
     "mission_field_resource_signatures": {
       "ht": "",
@@ -1599,6 +1785,10 @@
     "mt_tag_rep_track_cb": {
       "ht": "",
       "at": "Rep Yolu Etiketi (Rep etiketine \"(Security)\" / \"(Contractor)\" ekler)"
+    },
+    "mt_tag_bp_complete_cb": {
+      "ht": "",
+      "at": "BP Tamamlandı (\"[BP Complete]\" ekler)"
     },
     "mt_scanning_group": {
       "ht": "",
@@ -2204,6 +2394,18 @@
       "ht": "",
       "at": "Güncellemeler denetlenemedi:\n\n{message}"
     },
+    "whats_new_title": {
+      "ht": "",
+      "at": "Yenilikler"
+    },
+    "whats_new_body": {
+      "ht": "",
+      "at": "Smart Citizen v{version} yüklendi. Değişenler şunlar."
+    },
+    "whats_new_close": {
+      "ht": "",
+      "at": "Kapat"
+    },
     "nothing_to_reset_title": {
       "ht": "",
       "at": "Sıfırlanacak Bir Şey Yok"
@@ -2255,6 +2457,10 @@
     "language_download_failed": {
       "ht": "",
       "at": "{language} yerelleştirmesi yapılandırılan kaynaktan yüklenemedi ve önbelleğe alınmış bir kopya bulunamadı. Bunun yerine İngilizce temel gösteriliyor. Dil Dosyası Eşle'deki URL'yi veya dosyayı kontrol edip yeniden deneyin."
+    },
+    "language_updated_status": {
+      "ht": "",
+      "at": "Daha yeni bir {language} çevirisi indirildi. Onunla yeniden yükleniyor."
     },
     "language_generating_enhancements": {
       "ht": "",
@@ -2363,6 +2569,22 @@
     "reset_proportions_body": {
       "ht": "",
       "at": "Pencere boyutu, panel düzeni ve Metin Düzenleyici sütun genişlikleri varsayılanlarına sıfırlansın mı?\n\nKaydedilmiş boyutlarınız unutulacak. Ayarlarınız ve yerelleştirme verileriniz etkilenmez."
+    },
+    "export_csv_title": {
+      "ht": "",
+      "at": "CSV Dışa Aktar"
+    },
+    "export_csv_empty_body": {
+      "ht": "",
+      "at": "Tabloda dışa aktarılacak satır yok. Bir filtreyi temizleyip tekrar deneyin."
+    },
+    "export_csv_done_body": {
+      "ht": "",
+      "at": "{count} satır kaydedildi:\n{path}"
+    },
+    "export_csv_failed_body": {
+      "ht": "",
+      "at": "CSV dosyası kaydedilemedi:\n{error}"
     }
   },
   "progress": {
@@ -2583,6 +2805,22 @@
     "window_proportions_reset": {
       "ht": "",
       "at": "Pencere oranları varsayılanlara sıfırlandı."
+    },
+    "smart_sync_failed": {
+      "ht": "",
+      "at": "Smart Sync klasörünü kullanamadı: {error}"
+    },
+    "smart_sync_updated": {
+      "ht": "",
+      "at": "Smart Sync diğer bilgisayarlarınızdan {count} sahip olunan planı güncelledi."
+    },
+    "smart_sync_no_backup": {
+      "ht": "",
+      "at": "Smart Sync bir yedek kaydedemedi, bu yüzden bu bilgisayara hiçbir şey eşitlenmedi: {error}"
+    },
+    "smart_sync_settings_waiting": {
+      "ht": "",
+      "at": "Smart Sync diğer bilgisayarlarından {count} ayar aldı. Kullanmak için Smart Citizen'ı yeniden başlat."
     }
   },
   "import_flow": {
@@ -2669,6 +2907,26 @@
     "error_body": {
       "ht": "",
       "at": "INI dosyası içe aktarılamadı:\n{error}"
+    },
+    "select_csv_file_title": {
+      "ht": "",
+      "at": "Bir CSV dosyası seçin"
+    },
+    "csv_file_filter": {
+      "ht": "",
+      "at": "CSV dosyaları (*.csv);;Tüm dosyalar (*)"
+    },
+    "csv_columns_missing_title": {
+      "ht": "",
+      "at": "Bu CSV okunamıyor"
+    },
+    "csv_columns_missing_body": {
+      "ht": "",
+      "at": "Dosyada bir Key sütunu ve bir Custom Value sütunu olmalı. Düzeni görmek için Smart Citizen'dan bir CSV dışa aktarın."
+    },
+    "unchanged_skipped": {
+      "ht": "",
+      "at": "{count} atlandı (boş veya özgün metinle aynı)."
     }
   },
   "restore_backup": {
@@ -3030,9 +3288,25 @@
       "ht": "",
       "at": "{target_path} konumuna uygulandı\n\n  Kullanıcı düzenlemeleri: {user_count}\n\n{enhancement_block}"
     },
+    "bp_complete_count": {
+      "ht": "",
+      "at": "[BP Complete] olarak işaretlenen görevler: {count}"
+    },
     "failed_body": {
       "ht": "",
       "at": "Oyuna uygulanamadı: {error}"
+    },
+    "refused_title": {
+      "ht": "",
+      "at": "Windows oyun klasörünü engelledi"
+    },
+    "refused_game_running_body": {
+      "ht": "",
+      "at": "Smart Citizen şuraya yazamadı:\n{path}\n\nStar Citizen çalışıyor ve dosyayı açık tutuyor. Oyunu kapatın, ardından Uygula'ya tekrar tıklayın."
+    },
+    "refused_body": {
+      "ht": "",
+      "at": "Windows, Smart Citizen'ın şuraya yazmasına izin vermedi:\n{path}\n\nŞunları deneyin, ardından Uygula'ya tekrar tıklayın:\n1. Star Citizen'ı ve RSI Launcher'ı kapatın.\n2. Windows Güvenliği'nde Virüs ve tehdit koruması > Fidye yazılımı koruması'nı açın ve Denetimli klasör erişiminde Smart Citizen'a izin verin. Başka bir antivirüs kullanıyorsanız orada da izin verin.\n3. Oyun Program Files içindeyse Smart Citizen'a sağ tıklayıp Yönetici olarak çalıştır'ı seçin."
     }
   },
   "test_plan": {
@@ -3071,6 +3345,10 @@
     "notes_placeholder": {
       "ht": "",
       "at": "Hataları, beklenmedik durumları veya önerileri açıklayın..."
+    },
+    "item_notes_placeholder": {
+      "ht": "",
+      "at": "Notlar (isteğe bağlı)"
     },
     "copied_status": {
       "ht": "",
@@ -3295,7 +3573,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Katmanı buradan veya araç çubuğundaki Katman düğmesiyle başlatın. Oyunun üzerinde maden tarama imzalarını çözer, planlarınızı, minerallerinizi ve üretimi aramak için bir çekmece açar ve kazandığınız planları sahip olunan olarak işaretler. Oyunu ana ekranınızda kenarlıksız pencere modunda çalıştırın."
+        "at": "Katmanı buradan veya araç çubuğundaki Katman düğmesiyle başlatın. Oyunun üzerinde maden tarama imzalarını çözer, kazandığınız planları sahip olunan olarak işaretler ve planları, mineralleri ve üretimi aramak, mağazaları ve ticaret rotalarını bulmak ve oyun telemetrisi açıkken geminizi ve oyuncunuzu göstermek için bir çekmece açar. Oyunu kenarlıksız pencere modunda çalıştırın."
       }
     },
     "edit": {
@@ -3355,7 +3633,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Uygulama temasını (Varsayılan / Açık / Koyu / ODW) ve yazı boyutunu (Küçük / Orta / Büyük, yeniden başlatınca uygulanır) seçin; isterseniz yeni sürümlerde otomatik turu kapatın."
+        "at": "Uygulama temasını (Varsayılan / Açık / Koyu / ODW) ve yazı boyutunu (Küçük / Orta / Büyük, yeniden başlatınca uygulanır) seçin; isterseniz yeni sürümlerde otomatik turu kapatın. Küçültüldüğünde pencerenin sistem tepsisine gitmesi için Sistem Tepsisine Küçült seçeneğini işaretleyin."
       }
     },
     "cfg_sc_install": {
@@ -3425,7 +3703,21 @@
       },
       "description": {
         "ht": "",
-        "at": "Yardım düğmesi, tam kılavuzu, Bilinen Sorunlar listesini ve Smart Citizen Discord kanalına bir geri bildirim bağlantısını içeren bir yan panel açar. Başlamak için gereken her şey bu kadar — bol şans, vatandaş."
+        "at": "Yardım düğmesi, tam kılavuzu, Bilinen Sorunlar listesini ve Smart Citizen Discord kanalına bir geri bildirim bağlantısını içeren bir yan panel açar."
+      }
+    },
+    "guides": {
+      "title": {
+        "ht": "",
+        "at": "22. Kılavuzlar ve video eğitimi"
+      },
+      "description": {
+        "ht": "",
+        "at": "Pencerenin altındaki Karolinger Guides logosu, Karolinger Guides'daki Smart Citizen kılavuzlarını açar. İzlemeyi mi tercih edersin? Video eğitimi her şeyi adım adım gösterir. Başlamak için gereken her şey bu kadar — bol şans, vatandaş."
+      },
+      "link_text": {
+        "ht": "",
+        "at": "Video eğitimini izle"
       }
     }
   },
@@ -3466,13 +3758,9 @@
       "ht": "",
       "at": "Yeni: {names}"
     },
-    "no_blueprints_title": {
+    "blueprints_no_data": {
       "ht": "",
-      "at": "Smart Citizen Katmanı"
-    },
-    "no_blueprints_body": {
-      "ht": "",
-      "at": "Henüz plan verisi yüklenmedi. Önce metinleri yükleyin, sonra katmanı başlatın."
+      "at": "Henüz plan verisi yok. DataForge'u çıkarın, ardından Missions ve içindeki Planlar alanı işaretliyken geliştirmeleri oluşturun."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3486,9 +3774,49 @@
       "ht": "",
       "at": "Maden tarama çözücüsü bir hatadan sonra durdu. Yeniden denemek için katmanı yeniden başlatın; ayrıntılar Günlük sekmesinde."
     },
-    "section_blueprints": {
+    "telemetry_screen_game": {
       "ht": "",
-      "at": "Planlar"
+      "at": "Oyunun ekranı"
+    },
+    "telemetry_shields": {
+      "ht": "",
+      "at": "Kalkanlar"
+    },
+    "telemetry_level_hull": {
+      "ht": "",
+      "at": "Gövde"
+    },
+    "telemetry_level_hydrogen_fuel": {
+      "ht": "",
+      "at": "Hidrojen"
+    },
+    "telemetry_level_quantum_fuel": {
+      "ht": "",
+      "at": "Kuantum"
+    },
+    "telemetry_level_boost": {
+      "ht": "",
+      "at": "Takviye"
+    },
+    "telemetry_vital_health": {
+      "ht": "",
+      "at": "Sağlık"
+    },
+    "telemetry_vital_oxygen": {
+      "ht": "",
+      "at": "Oksijen"
+    },
+    "telemetry_vital_hunger": {
+      "ht": "",
+      "at": "Açlık"
+    },
+    "telemetry_vital_thirst": {
+      "ht": "",
+      "at": "Susuzluk"
+    },
+    "telemetry_armistice": {
+      "ht": "",
+      "at": "Ateşkes bölgesi"
     },
     "section_minerals": {
       "ht": "",
@@ -3518,13 +3846,25 @@
       "ht": "",
       "at": "Taranabilir bir şey veya eşya adı yazın..."
     },
+    "crafting_tab_blueprints": {
+      "ht": "",
+      "at": "Planlar"
+    },
+    "crafting_tab_search": {
+      "ht": "",
+      "at": "Ara"
+    },
+    "crafting_tab_craft": {
+      "ht": "",
+      "at": "Üret"
+    },
     "minerals_none": {
       "ht": "",
-      "at": "Eşleşen mineral yok. Liste boş kalırsa önce metinleri yükleyin."
+      "at": "Henüz mineral verisi yok. Yapılandırma sekmesinde \"Data.p4k Dosyasından Çıkar\" düğmesine tıklayın (Gelişmiş mod)."
     },
     "crafting_none": {
       "ht": "",
-      "at": "Eşleşme yok. Bu listeyi doldurmak için DataForge'u çıkarın, ardından Commodities veya Journal işaretliyken geliştirmeleri oluşturun."
+      "at": "Henüz üretim verisi yok. DataForge'u çıkarın, ardından Commodities veya Journal işaretliyken geliştirmeleri oluşturun."
     },
     "system_other": {
       "ht": "",
@@ -3565,6 +3905,1050 @@
     "tooltip_minerals_here": {
       "ht": "",
       "at": "Buradaki mineraller: {minerals}"
+    },
+    "order_search_placeholder": {
+      "ht": "",
+      "at": "Siparişe bir eşya ekle..."
+    },
+    "order_summary": {
+      "ht": "",
+      "at": "Sipariş özeti: {items} eşya, {crafts} üretim"
+    },
+    "order_empty": {
+      "ht": "",
+      "at": "Siparişte henüz bir şey yok. Bir eşya eklemek için yukarıdaki arama kutusuna yazın."
+    },
+    "order_no_data": {
+      "ht": "",
+      "at": "Henüz sipariş verisi yok. DataForge'u çıkarın, ardından Commodities veya Journal işaretliyken geliştirmeleri oluşturun."
+    },
+    "order_material_total": {
+      "ht": "",
+      "at": "{material}: {amount}"
+    },
+    "order_band": {
+      "ht": "",
+      "at": "Kalite {quality}+: {amount}"
+    },
+    "order_used_by": {
+      "ht": "",
+      "at": "Kullanan: {items}"
+    },
+    "order_show_scu": {
+      "ht": "",
+      "at": "SCU göster"
+    },
+    "order_show_cscu": {
+      "ht": "",
+      "at": "cSCU göster"
+    },
+    "order_volume_tooltip": {
+      "ht": "",
+      "at": "Cevher miktarlarını SCU veya cSCU olarak göster (oyundaki gibi, SCU'nun yüzde biri)"
+    },
+    "order_copy": {
+      "ht": "",
+      "at": "Kopyala"
+    },
+    "order_copied": {
+      "ht": "",
+      "at": "Kopyalandı"
+    },
+    "order_copy_tooltip": {
+      "ht": "",
+      "at": "Siparişi ve malzemelerini Discord için metin olarak kopyala"
+    },
+    "order_watch": {
+      "ht": "",
+      "at": "Mineralleri izle"
+    },
+    "order_watch_tooltip": {
+      "ht": "",
+      "at": "Siparişin minerallerini tarama izleme listesine ekle; tarayıcı birini okuduğunda uyarır"
+    },
+    "order_new": {
+      "ht": "",
+      "at": "Yeni sipariş"
+    },
+    "order_new_confirm": {
+      "ht": "",
+      "at": "Emin misin?"
+    },
+    "order_new_note": {
+      "ht": "",
+      "at": "Bu siparişi boşaltmak için Yeni sipariş'e tekrar tıklayın. Kayıtlı siparişler korunur."
+    },
+    "order_new_tooltip": {
+      "ht": "",
+      "at": "Yeni bir sipariş başlat: bu siparişteki tüm eşyaları kaldırır. Kayıtlı siparişler korunur."
+    },
+    "order_less": {
+      "ht": "",
+      "at": "Bir eksik"
+    },
+    "order_more": {
+      "ht": "",
+      "at": "Bir fazla"
+    },
+    "order_remove": {
+      "ht": "",
+      "at": "Siparişten kaldır"
+    },
+    "order_not_owned": {
+      "ht": "",
+      "at": "Plan henüz sahip olunmadı"
+    },
+    "order_owned_only": {
+      "ht": "",
+      "at": "Yalnızca sahip olunanlar"
+    },
+    "order_owned_only_tooltip": {
+      "ht": "",
+      "at": "Yalnızca sahip olduğunuz planlarda arayın."
+    },
+    "order_unknown_material": {
+      "ht": "",
+      "at": "Bilinmeyen malzeme"
+    },
+    "order_save_placeholder": {
+      "ht": "",
+      "at": "Sipariş adı"
+    },
+    "order_save": {
+      "ht": "",
+      "at": "Kaydet"
+    },
+    "order_save_tooltip": {
+      "ht": "",
+      "at": "Bu siparişi yazdığınız adla kaydedin."
+    },
+    "order_save_replace": {
+      "ht": "",
+      "at": "Değiştirilsin mi?"
+    },
+    "order_saved": {
+      "ht": "",
+      "at": "Kaydedildi"
+    },
+    "order_save_name_needed": {
+      "ht": "",
+      "at": "Önce sipariş için bir ad yazın."
+    },
+    "order_save_failed": {
+      "ht": "",
+      "at": "Sipariş şuraya kaydedilemedi:\n{file}"
+    },
+    "order_saved_orders": {
+      "ht": "",
+      "at": "Kayıtlı siparişler"
+    },
+    "order_load": {
+      "ht": "",
+      "at": "Yükle"
+    },
+    "order_load_tooltip": {
+      "ht": "",
+      "at": "Bu siparişi listeden seçilen kayıtlı siparişle değiştirin."
+    },
+    "order_delete": {
+      "ht": "",
+      "at": "Sil"
+    },
+    "order_delete_confirm": {
+      "ht": "",
+      "at": "Emin?"
+    },
+    "order_delete_note": {
+      "ht": "",
+      "at": "Kayıtlı \"{name}\" siparişini silmek için Sil'e tekrar tıklayın."
+    },
+    "order_delete_tooltip": {
+      "ht": "",
+      "at": "Listede seçilen kayıtlı siparişi sil. Hazırladığın sipariş kalır."
+    },
+    "order_delete_failed": {
+      "ht": "",
+      "at": "Kayıtlı \"{name}\" siparişi silinemedi."
+    },
+    "order_load_empty": {
+      "ht": "",
+      "at": "\"{name}\" bu oyun verilerinin bildiği hiçbir eşyayı içermiyor."
+    },
+    "order_pick": {
+      "ht": "",
+      "at": "Bunlardan {of} tanesinin {need} tanesini kullanır:"
+    },
+    "order_pick_tooltip": {
+      "ht": "",
+      "at": "Bu yuvayı kullan. Planın gerektirdiğinden fazlasını işaretlemek başka birinin işaretini kaldırır."
+    },
+    "order_slot": {
+      "ht": "",
+      "at": "{slot}: {material}, {amount}"
+    },
+    "order_quality": {
+      "ht": "",
+      "at": "K {quality}"
+    },
+    "order_quality_tooltip": {
+      "ht": "",
+      "at": "Bu yuva için malzemenin kalitesi (0 ile 1000 arası)"
+    },
+    "order_quality_tier": {
+      "ht": "",
+      "at": "Q {quality} ({tier})"
+    },
+    "order_quality_tiers_tooltip": {
+      "ht": "",
+      "at": "{material} yalnızca bu kalitelerde bulunur ({source} verisi): {tiers}. Kaydırıcı bunlarda ve 0, 500 ve 1000'de durur."
+    },
+    "order_quality_steps": {
+      "ht": "",
+      "at": "Cevher kalitelerine hizala"
+    },
+    "order_quality_steps_tooltip": {
+      "ht": "",
+      "at": "Açık: kalite kaydırıcıları her cevherin bulunduğu kalitelerde durur. Kapalı: arada bir kaliteye karıştırılmış cevherler için 0 ile 1000 arasında her kaliteyi alır."
+    },
+    "order_quality_range_tooltip": {
+      "ht": "",
+      "at": "{material} şu kalitelerde bulunur ({source} verisi): {tiers}. Karışımlar arada kalabilir, bu yüzden kaydırıcı her kaliteyi alır."
+    },
+    "order_min_quality": {
+      "ht": "",
+      "at": "En az {quality} kalite gerekir"
+    },
+    "order_item_bonus": {
+      "ht": "",
+      "at": "Tüm yuvalar: {bonuses}"
+    },
+    "order_no_bonus": {
+      "ht": "",
+      "at": "Malzeme kalitesi bu eşyanın değerlerini değiştirmez."
+    },
+    "order_pips": {
+      "ht": "",
+      "at": "{value} pip"
+    },
+    "order_pieces": {
+      "ht": "",
+      "at": "{count} adet"
+    },
+    "order_scu": {
+      "ht": "",
+      "at": "{amount} SCU"
+    },
+    "order_cscu": {
+      "ht": "",
+      "at": "{amount} cSCU"
+    },
+    "order_text_title": {
+      "ht": "",
+      "at": "Üretim siparişi: {count} üretim"
+    },
+    "order_text_materials": {
+      "ht": "",
+      "at": "Malzemeler:"
+    },
+    "order_text_band": {
+      "ht": "",
+      "at": "{quality}+ kalitede {amount}"
+    },
+    "finder_search_placeholder": {
+      "ht": "",
+      "at": "Nereden alınacağını görmek için bir eşya veya gemi yazın..."
+    },
+    "finder_loading": {
+      "ht": "",
+      "at": "Mağaza verileri UEX'ten yükleniyor..."
+    },
+    "finder_failed": {
+      "ht": "",
+      "at": "Mağaza verileri için UEX'e ulaşılamadı. İnternet bağlantınızı kontrol edin. Overlay birkaç dakika içinde yeniden dener."
+    },
+    "finder_source": {
+      "ht": "",
+      "at": "Mağaza verileri {site} sitesinden, oyuncular tarafından bildirildi. Güncelleme: {updated}."
+    },
+    "finder_offline": {
+      "ht": "",
+      "at": "UEX'e ulaşılamadı, bu yüzden bu son kaydedilen kopya."
+    },
+    "finder_none": {
+      "ht": "",
+      "at": "Bu adla bir şey satan veya kiralayan bilinen bir dükkan yok."
+    },
+    "finder_item": {
+      "ht": "",
+      "at": "{item} ({count})"
+    },
+    "finder_location": {
+      "ht": "",
+      "at": "{shop}, {place}: {price} aUEC"
+    },
+    "finder_price_range": {
+      "ht": "",
+      "at": "{low} - {high} aUEC"
+    },
+    "finder_price": {
+      "ht": "",
+      "at": "{price} aUEC"
+    },
+    "finder_more": {
+      "ht": "",
+      "at": "{total} sonuçtan {shown} tanesi gösteriliyor. Daraltmak için daha fazla yazın."
+    },
+    "finder_ship": {
+      "ht": "",
+      "at": "Gemi"
+    },
+    "finder_buy_group": {
+      "ht": "",
+      "at": "Satın al ({count})"
+    },
+    "finder_rent_group": {
+      "ht": "",
+      "at": "Kirala, 1 gün ({count})"
+    },
+    "finder_buy_line": {
+      "ht": "",
+      "at": "Satın alma: {price}"
+    },
+    "finder_rent_line": {
+      "ht": "",
+      "at": "Kiralama, 1 gün: {price}"
+    },
+    "section_finder": {
+      "ht": "",
+      "at": "Eşya Arama"
+    },
+    "section_commodity": {
+      "ht": "",
+      "at": "Emtia"
+    },
+    "commodity_search_placeholder": {
+      "ht": "",
+      "at": "Emtiaları filtrele..."
+    },
+    "commodity_no_telemetry": {
+      "ht": "",
+      "at": "Oyun telemetrisi kullanılamıyor. Nerede olduğunuzu, geminizi ve bakiyenizi aşağıda belirtin."
+    },
+    "commodity_here": {
+      "ht": "",
+      "at": "Bulunduğum yer"
+    },
+    "commodity_here_placeholder": {
+      "ht": "",
+      "at": "Bir istasyon, şehir veya karakol yazın..."
+    },
+    "commodity_ship": {
+      "ht": "",
+      "at": "Gemi"
+    },
+    "commodity_ship_placeholder": {
+      "ht": "",
+      "at": "Geminizi yazın..."
+    },
+    "commodity_wallet": {
+      "ht": "",
+      "at": "Bakiye"
+    },
+    "commodity_wallet_placeholder": {
+      "ht": "",
+      "at": "aUEC miktarınız"
+    },
+    "commodity_telemetry": {
+      "ht": "",
+      "at": "telemetri"
+    },
+    "commodity_telemetry_tip": {
+      "ht": "",
+      "at": "Oyun telemetrisinden dolduruldu."
+    },
+    "commodity_hold_affordable": {
+      "ht": "",
+      "at": "Karşılanabilir Ambar"
+    },
+    "commodity_hold_affordable_tip": {
+      "ht": "",
+      "at": "Rotaları, geminizin ambarına kadar bakiyenizin alabileceğine göre boyutlandırır."
+    },
+    "commodity_hold_full": {
+      "ht": "",
+      "at": "Dolu Ambar"
+    },
+    "commodity_hold_full_tip": {
+      "ht": "",
+      "at": "Rotaları geminizin dolu ambarına göre boyutlandırır."
+    },
+    "commodity_system_all": {
+      "ht": "",
+      "at": "Tüm sistemler"
+    },
+    "commodity_place_any": {
+      "ht": "",
+      "at": "Her yer"
+    },
+    "commodity_place_station": {
+      "ht": "",
+      "at": "İstasyonlar"
+    },
+    "commodity_place_ground": {
+      "ht": "",
+      "at": "Yüzey"
+    },
+    "commodity_stock_any": {
+      "ht": "",
+      "at": "Her stok"
+    },
+    "commodity_stock_hold": {
+      "ht": "",
+      "at": "Ambarımı doldurur"
+    },
+    "commodity_sort": {
+      "ht": "",
+      "at": "Sırala:"
+    },
+    "commodity_sort_price": {
+      "ht": "",
+      "at": "En iyi fiyat"
+    },
+    "commodity_sort_nearest": {
+      "ht": "",
+      "at": "En yakın"
+    },
+    "commodity_sort_nearest_tip": {
+      "ht": "",
+      "at": "Önce nerede olduğunuzu belirtin."
+    },
+    "commodity_col_place": {
+      "ht": "",
+      "at": "Yer"
+    },
+    "commodity_col_price": {
+      "ht": "",
+      "at": "aUEC"
+    },
+    "commodity_col_distance": {
+      "ht": "",
+      "at": "Gm"
+    },
+    "commodity_routes": {
+      "ht": "",
+      "at": "En iyi rotalar ({scu} SCU)"
+    },
+    "commodity_routes_per_scu": {
+      "ht": "",
+      "at": "En iyi rotalar (SCU başına)"
+    },
+    "commodity_buy": {
+      "ht": "",
+      "at": "Satın al (en ucuz)"
+    },
+    "commodity_buy_nearest": {
+      "ht": "",
+      "at": "Satın al (en yakın)"
+    },
+    "commodity_sell": {
+      "ht": "",
+      "at": "Sat (en iyi fiyat)"
+    },
+    "commodity_sell_nearest": {
+      "ht": "",
+      "at": "Sat (en yakın)"
+    },
+    "commodity_none": {
+      "ht": "",
+      "at": "Bulunamadı"
+    },
+    "commodity_route": {
+      "ht": "",
+      "at": "{origin} → {destination}"
+    },
+    "commodity_other_system": {
+      "ht": "",
+      "at": "Başka bir yıldız sisteminde: {system}"
+    },
+    "commodity_route_tip": {
+      "ht": "",
+      "at": "{origin} konumunda {buy} aUEC'ye al\n{destination} konumunda {sell} aUEC'ye sat\nMarj: SCU başına {margin} aUEC\nStok: {stock} SCU, talep: {demand} SCU\nFiyatlar {buy_age} ve {sell_age} bildirildi"
+    },
+    "commodity_route_from_you": {
+      "ht": "",
+      "at": "Sizden başlangıca {gm} Gm"
+    },
+    "commodity_buy_tip": {
+      "ht": "",
+      "at": "{where}\nAlış fiyatı: SCU başına {price} aUEC\nStokta: {scu} SCU\n{age} bildirildi"
+    },
+    "commodity_sell_tip": {
+      "ht": "",
+      "at": "{where}\nSatış fiyatı: SCU başına {price} aUEC\nTalep: {scu} SCU\n{age} bildirildi"
+    },
+    "commodity_age_minutes": {
+      "ht": "",
+      "at": "{n} dk önce"
+    },
+    "commodity_age_hours": {
+      "ht": "",
+      "at": "{n} sa önce"
+    },
+    "commodity_age_days": {
+      "ht": "",
+      "at": "{n} gün önce"
+    },
+    "commodity_age_unknown": {
+      "ht": "",
+      "at": "bilinmeyen bir zamanda"
+    },
+    "commodity_loading": {
+      "ht": "",
+      "at": "Fiyatlar UEX'ten yükleniyor..."
+    },
+    "commodity_failed": {
+      "ht": "",
+      "at": "Fiyatlar için UEX'e ulaşılamadı. İnternet bağlantınızı kontrol edip Yenile'ye basın."
+    },
+    "commodity_source": {
+      "ht": "",
+      "at": "Fiyatlar {site} kaynağından, oyuncular tarafından bildirildi. Güncelleme {updated}."
+    },
+    "commodity_offline": {
+      "ht": "",
+      "at": "UEX'e ulaşılamadı, bu yüzden bu son kaydedilen kopya."
+    },
+    "commodity_refresh": {
+      "ht": "",
+      "at": "Yenile"
+    },
+    "commodity_refresh_tip": {
+      "ht": "",
+      "at": "Fiyatları şimdi UEX'ten yeniden al."
+    },
+    "commodity_no_wallet": {
+      "ht": "",
+      "at": "Karşılanabilir Ambar için bakiyenizi girin. O zamana kadar rotalar ambarı doldurur."
+    },
+    "commodity_no_here": {
+      "ht": "",
+      "at": "Size olan mesafeleri görmek için nerede olduğunuzu belirtin."
+    },
+    "commodity_start": {
+      "ht": "",
+      "at": "Tüm emtiaların rotaları gösteriliyor. Nereden alınıp satılacağını da görmek için yukarıya bir emtianın tam adını yazın."
+    },
+    "commodity_unknown": {
+      "ht": "",
+      "at": "Eşleşen fiyatlı emtia yok."
+    },
+    "section_layouts": {
+      "ht": "",
+      "at": "Düzenler"
+    },
+    "drop_to_detach": {
+      "ht": "",
+      "at": "Ayırmak için bırak"
+    },
+    "detached_put_back": {
+      "ht": "",
+      "at": "Çekmeceye geri koy"
+    },
+    "detached_full_screen": {
+      "ht": "",
+      "at": "Tam ekran"
+    },
+    "detached_exit_full_screen": {
+      "ht": "",
+      "at": "Tam ekrandan çık (Esc)"
+    },
+    "detached_full_screen_game": {
+      "ht": "",
+      "at": "Tam ekranı kullanmak için bu sekmeyi oyunun ekranından taşıyın"
+    },
+    "layout_label": {
+      "ht": "",
+      "at": "{name} ({screen}, {arrangement})"
+    },
+    "layout_label_none": {
+      "ht": "",
+      "at": "{name} (tüm sekmeler çekmecede)"
+    },
+    "arrange_tile": {
+      "ht": "",
+      "at": "Döşe"
+    },
+    "arrange_column": {
+      "ht": "",
+      "at": "Tek sütun"
+    },
+    "arrange_free": {
+      "ht": "",
+      "at": "yerleştirildiği gibi"
+    },
+    "layouts_arrange": {
+      "ht": "",
+      "at": "Ayrılmış sekmeleri düzenle"
+    },
+    "layout_name_placeholder": {
+      "ht": "",
+      "at": "Düzen adı"
+    },
+    "layout_save": {
+      "ht": "",
+      "at": "Düzeni kaydet"
+    },
+    "layout_replace": {
+      "ht": "",
+      "at": "Değiştir?"
+    },
+    "layouts_none": {
+      "ht": "",
+      "at": "Henüz kayıtlı düzen yok. Sekmeleri çekmeceden dışarı sürükleyin, sonra burada kaydedin."
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Kullanmak için bir düzene tıklayın. Düzenler yalnızca bu bilgisayarda tutulur."
+    },
+    "commodity_all_routes": {
+      "ht": "",
+      "at": "En iyi rotalar, tüm emtialar ({scu} SCU)"
+    },
+    "commodity_all_routes_per_scu": {
+      "ht": "",
+      "at": "En iyi rotalar, tüm emtialar (SCU başına)"
+    },
+    "commodity_route_named": {
+      "ht": "",
+      "at": "{commodity}: {route}"
+    },
+    "section_ship": {
+      "ht": "",
+      "at": "Gemi"
+    },
+    "section_player": {
+      "ht": "",
+      "at": "Oyuncu"
+    },
+    "section_info": {
+      "ht": "",
+      "at": "Bilgi"
+    },
+    "telemetry_off": {
+      "ht": "",
+      "at": "Oyun telemetrisi kapalı. Overlay sekmesinde \"Oyun telemetrisini oku\" seçeneğini açın, sonra Star Citizen'ı yeniden başlatın."
+    },
+    "telemetry_no_reader": {
+      "ht": "",
+      "at": "Telemetri okuyucu yüklenemedi. Geri getirmek için Smart Citizen'ı yeniden kurun."
+    },
+    "telemetry_waiting_game": {
+      "ht": "",
+      "at": "Oyun bekleniyor. Star Citizen'ı başlatın ve oyuna girin. Hiçbir şey görünmezse telemetri açıkken Star Citizen'ı bir kez yeniden başlatın."
+    },
+    "telemetry_no_ship": {
+      "ht": "",
+      "at": "Bir gemide değilsiniz. Burada görmek için bir gemiye oturun."
+    },
+    "telemetry_waiting_player": {
+      "ht": "",
+      "at": "Karakterinizin verileri oyundan bekleniyor."
+    },
+    "telemetry_needs_5_0": {
+      "ht": "",
+      "at": "Star Citizen'ın bu sürümü henüz FPS, ping ve shard bilgisini göndermiyor. Bunlar için Star Citizen 5.0 gerekiyor."
+    },
+    "telemetry_speed": {
+      "ht": "",
+      "at": "m/s"
+    },
+    "telemetry_speed_g": {
+      "ht": "",
+      "at": "m/s   {g} G"
+    },
+    "telemetry_lights": {
+      "ht": "",
+      "at": "Uyarı ışıkları"
+    },
+    "telemetry_ship_state": {
+      "ht": "",
+      "at": "Durum"
+    },
+    "telemetry_power": {
+      "ht": "",
+      "at": "Güç"
+    },
+    "telemetry_power_powerplants": {
+      "ht": "",
+      "at": "Güç santralleri"
+    },
+    "telemetry_power_engines": {
+      "ht": "",
+      "at": "Motorlar"
+    },
+    "telemetry_power_weapons": {
+      "ht": "",
+      "at": "Silahlar"
+    },
+    "telemetry_power_coolers": {
+      "ht": "",
+      "at": "Soğutucular"
+    },
+    "telemetry_power_life_support": {
+      "ht": "",
+      "at": "Yaşam desteği"
+    },
+    "telemetry_power_gravity_generators": {
+      "ht": "",
+      "at": "Yerçekimi"
+    },
+    "telemetry_power_sensors": {
+      "ht": "",
+      "at": "Sensörler"
+    },
+    "telemetry_power_shield_generators": {
+      "ht": "",
+      "at": "Kalkan jeneratörleri"
+    },
+    "telemetry_power_shield_emitters": {
+      "ht": "",
+      "at": "Kalkan yayıcıları"
+    },
+    "telemetry_on": {
+      "ht": "",
+      "at": "Açık"
+    },
+    "telemetry_off_state": {
+      "ht": "",
+      "at": "Kapalı"
+    },
+    "telemetry_landed": {
+      "ht": "",
+      "at": "İndi"
+    },
+    "telemetry_flying": {
+      "ht": "",
+      "at": "Uçuşta"
+    },
+    "telemetry_gear_up": {
+      "ht": "",
+      "at": "İniş takımı kapalı"
+    },
+    "telemetry_gear_down": {
+      "ht": "",
+      "at": "İniş takımı açık"
+    },
+    "telemetry_lights_on": {
+      "ht": "",
+      "at": "Işıklar açık"
+    },
+    "telemetry_lights_off": {
+      "ht": "",
+      "at": "Işıklar kapalı"
+    },
+    "telemetry_doors_locked": {
+      "ht": "",
+      "at": "Kapılar kilitli"
+    },
+    "telemetry_doors_unlocked": {
+      "ht": "",
+      "at": "Kapıların kilidi açık"
+    },
+    "telemetry_decoys": {
+      "ht": "",
+      "at": "{count} tuzak"
+    },
+    "telemetry_noise": {
+      "ht": "",
+      "at": "{count} gürültü"
+    },
+    "telemetry_quantum_aligning": {
+      "ht": "",
+      "at": "Kuantum: hizalanıyor"
+    },
+    "telemetry_quantum_traveling": {
+      "ht": "",
+      "at": "Kuantum yolculuğu"
+    },
+    "telemetry_quantum_cooldown": {
+      "ht": "",
+      "at": "Kuantum: soğuyor"
+    },
+    "telemetry_wallet": {
+      "ht": "",
+      "at": "Cüzdan"
+    },
+    "telemetry_where": {
+      "ht": "",
+      "at": "Konum"
+    },
+    "telemetry_zone": {
+      "ht": "",
+      "at": "Bölge"
+    },
+    "telemetry_seat": {
+      "ht": "",
+      "at": "Koltuk"
+    },
+    "telemetry_vitals": {
+      "ht": "",
+      "at": "Yaşam değerleri"
+    },
+    "telemetry_body": {
+      "ht": "",
+      "at": "Vücut"
+    },
+    "telemetry_heart_rate": {
+      "ht": "",
+      "at": "Nabız"
+    },
+    "telemetry_body_temperature": {
+      "ht": "",
+      "at": "Vücut ısısı"
+    },
+    "telemetry_gravity": {
+      "ht": "",
+      "at": "Yerçekimi"
+    },
+    "telemetry_crime_stat": {
+      "ht": "",
+      "at": "CrimeStat"
+    },
+    "telemetry_outside": {
+      "ht": "",
+      "at": "Dışarısı"
+    },
+    "telemetry_air": {
+      "ht": "",
+      "at": "Hava"
+    },
+    "telemetry_temperature": {
+      "ht": "",
+      "at": "Sıcaklık"
+    },
+    "telemetry_radiation": {
+      "ht": "",
+      "at": "Radyasyon"
+    },
+    "telemetry_breathable": {
+      "ht": "",
+      "at": "Solunabilir"
+    },
+    "telemetry_not_breathable": {
+      "ht": "",
+      "at": "Solunamaz"
+    },
+    "telemetry_game": {
+      "ht": "",
+      "at": "Oyun"
+    },
+    "telemetry_state": {
+      "ht": "",
+      "at": "Durum"
+    },
+    "telemetry_fps": {
+      "ht": "",
+      "at": "FPS"
+    },
+    "telemetry_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "telemetry_server_fps": {
+      "ht": "",
+      "at": "Sunucu FPS"
+    },
+    "telemetry_shard": {
+      "ht": "",
+      "at": "Shard"
+    },
+    "telemetry_state_front_end": {
+      "ht": "",
+      "at": "Ana menü"
+    },
+    "telemetry_state_loading": {
+      "ht": "",
+      "at": "Yükleniyor"
+    },
+    "telemetry_state_in_game": {
+      "ht": "",
+      "at": "Oyunda"
+    },
+    "telemetry_channel": {
+      "ht": "",
+      "at": "Kanal"
+    },
+    "telemetry_language": {
+      "ht": "",
+      "at": "Dil"
+    },
+    "telemetry_applied": {
+      "ht": "",
+      "at": "Metinler uygulandı"
+    },
+    "telemetry_reader": {
+      "ht": "",
+      "at": "Telemetri"
+    },
+    "telemetry_applied_yes": {
+      "ht": "",
+      "at": "Evet"
+    },
+    "telemetry_applied_no": {
+      "ht": "",
+      "at": "Hayır"
+    },
+    "telemetry_status_off": {
+      "ht": "",
+      "at": "Kapalı"
+    },
+    "telemetry_status_waiting": {
+      "ht": "",
+      "at": "Oyun bekleniyor"
+    },
+    "telemetry_status_live": {
+      "ht": "",
+      "at": "Okunuyor"
+    },
+    "telemetry_status_no_reader": {
+      "ht": "",
+      "at": "Okuyucu eksik"
+    },
+    "telemetry_data_age": {
+      "ht": "",
+      "at": "Veri yaşı"
+    },
+    "telemetry_uex_prices": {
+      "ht": "",
+      "at": "UEX fiyatları"
+    },
+    "telemetry_uex_shops": {
+      "ht": "",
+      "at": "UEX mağazaları"
+    },
+    "telemetry_enhancements": {
+      "ht": "",
+      "at": "Geliştirmeler"
+    },
+    "telemetry_age_now": {
+      "ht": "",
+      "at": "Az önce"
+    },
+    "telemetry_age_minutes": {
+      "ht": "",
+      "at": "{count} dk önce"
+    },
+    "telemetry_age_hours": {
+      "ht": "",
+      "at": "{count} sa önce"
+    },
+    "telemetry_age_days": {
+      "ht": "",
+      "at": "{count} gün önce"
+    },
+    "clock_heading": {
+      "ht": "",
+      "at": "Dünya saati"
+    },
+    "clock_local": {
+      "ht": "",
+      "at": "Yerel saat"
+    },
+    "clock_region_na": {
+      "ht": "",
+      "at": "Kuzey Amerika"
+    },
+    "clock_region_eu": {
+      "ht": "",
+      "at": "Avrupa"
+    },
+    "clock_region_asia": {
+      "ht": "",
+      "at": "Asya"
+    },
+    "clock_region_au": {
+      "ht": "",
+      "at": "Avustralya"
+    },
+    "clock_city_los_angeles": {
+      "ht": "",
+      "at": "Los Angeles"
+    },
+    "clock_city_new_york": {
+      "ht": "",
+      "at": "New York"
+    },
+    "clock_city_london": {
+      "ht": "",
+      "at": "Londra"
+    },
+    "clock_city_berlin": {
+      "ht": "",
+      "at": "Berlin"
+    },
+    "clock_city_singapore": {
+      "ht": "",
+      "at": "Singapur"
+    },
+    "clock_city_tokyo": {
+      "ht": "",
+      "at": "Tokyo"
+    },
+    "clock_city_perth": {
+      "ht": "",
+      "at": "Perth"
+    },
+    "clock_city_sydney": {
+      "ht": "",
+      "at": "Sidney"
+    },
+    "hangar_heading": {
+      "ht": "",
+      "at": "Executive Hangarlar"
+    },
+    "hangar_open": {
+      "ht": "",
+      "at": "Açık"
+    },
+    "hangar_closed": {
+      "ht": "",
+      "at": "Kapalı"
+    },
+    "hangar_opens_in": {
+      "ht": "",
+      "at": "Açılmasına"
+    },
+    "hangar_opens_at": {
+      "ht": "",
+      "at": "Açılış saati"
+    },
+    "hangar_then_closes_at": {
+      "ht": "",
+      "at": "Sonra kapanış"
+    },
+    "hangar_closes_in": {
+      "ht": "",
+      "at": "Kapanmasına"
+    },
+    "hangar_closes_at": {
+      "ht": "",
+      "at": "Kapanış saati"
+    },
+    "hangar_then_opens_at": {
+      "ht": "",
+      "at": "Sonra açılış"
+    },
+    "hangar_synced": {
+      "ht": "",
+      "at": "Eşitlendi"
+    },
+    "hangar_synced_value": {
+      "ht": "",
+      "at": "{source}, {age}"
+    },
+    "hangar_builtin": {
+      "ht": "",
+      "at": "Yerleşik saatler, henüz eşitlenmedi"
     }
   },
   "overlay": {
@@ -3595,6 +4979,10 @@
     "blueprint_watch_group": {
       "ht": "",
       "at": "Game.log'dan planlar"
+    },
+    "telemetry_group": {
+      "ht": "",
+      "at": "Oyun telemetrisi"
     },
     "scan_decoder": {
       "ht": "",
@@ -3760,14 +5148,6 @@
       "ht": "",
       "at": "Ekran kenarına yerleşen, konumu aşağıda seçilen bir çekmece. Kapatırsanız çekmece ve bölümleri gizlenir."
     },
-    "drawer_blueprints": {
-      "ht": "",
-      "at": "Planlar"
-    },
-    "drawer_blueprints_hint": {
-      "ht": "",
-      "at": "Plan arayın, hangi görevlerin ödül olarak verdiğini görün ve sahip olduklarınızı işaretleyin."
-    },
     "drawer_minerals": {
       "ht": "",
       "at": "Mineraller"
@@ -3782,11 +5162,31 @@
     },
     "drawer_crafting_hint": {
       "ht": "",
-      "at": "Bir mineral yazın, onu kullanan eşyaları görün; ya da bir eşya yazıp gereken mineralleri görün. DataForge çıkarımı gerekir."
+      "at": "Planlar, Ara ve Üret: sahip olduğun planları işaretle, bir eşyanın neye ihtiyacı olduğuna bak ve bir üretim siparişi hazırla. DataForge çıkarımı gerekir."
+    },
+    "drawer_finder": {
+      "ht": "",
+      "at": "Eşya Bulucu"
+    },
+    "drawer_finder_hint": {
+      "ht": "",
+      "at": "Hangi mağazaların sattığını, nerede olduklarını ve fiyatını görmek için bir eşya yazın. Mağaza verileri internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
     },
     "drawer_position": {
       "ht": "",
       "at": "Çekmece konumu:"
+    },
+    "panel_opacity": {
+      "ht": "",
+      "at": "Panel opaklığı:"
+    },
+    "panel_opacity_hint": {
+      "ht": "",
+      "at": "Çekmece, ayrılmış sekmeler ve telemetri panelinin oyunun üzerinde ne kadar opak göründüğü. Metin her ayarda net kalır."
+    },
+    "panel_opacity_value": {
+      "ht": "",
+      "at": "%{percent}"
     },
     "position_top_left": {
       "ht": "",
@@ -3839,6 +5239,138 @@
     "hotkey_unsupported": {
       "ht": "",
       "at": "Bu bir kısayol olamaz. Bir harf, rakam, sembol, Boşluk, Tab veya gezinme tuşuyla (oklar, Home, End, Page Up/Down, Insert, Delete) birlikte Ctrl, Alt veya Win tuşunu basılı tutun; isterseniz Shift de ekleyin. Bir F tuşu veya Pause tek başına da çalışır."
+    },
+    "drawer_commodity": {
+      "ht": "",
+      "at": "Emtia"
+    },
+    "drawer_commodity_hint": {
+      "ht": "",
+      "at": "Nereden alınıp satılacağını ve en iyi ticaret rotalarını görmek için bir emtia yazın. Fiyatlar internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
+    },
+    "drawer_layouts": {
+      "ht": "",
+      "at": "Düzenler"
+    },
+    "drawer_layouts_hint": {
+      "ht": "",
+      "at": "Ayrılmış sekmelerin düzenlerini kaydettiğiniz ve kullandığınız sekme."
+    },
+    "item_tags": {
+      "ht": "",
+      "at": "Tag Builder etiketlerini göster"
+    },
+    "item_tags_hint": {
+      "ht": "",
+      "at": "Üretim bölümünde eşya adlarını oyunun gösterdiği gibi, Tag Builder etiketleriyle gösterir. Aramalar etiket metnini de bulur."
+    },
+    "layouts_group": {
+      "ht": "",
+      "at": "Ayrılmış sekme düzenleri"
+    },
+    "layouts_hint": {
+      "ht": "",
+      "at": "Çekmecedeki bir sekmeyi basılı tutup çekmeceden dışarı sürükleyin, kendi penceresi olsun. Geri koymak için pencerenin başlığını çekmeceye sürükleyin ya da X'e basın. Oyunun ekranında pencere oyunun üzerinde durur; başka bir ekranda normal bir penceredir. Pencerelerinizin yerini düzen olarak kaydedin, sonra düzenleri burada ya da çekmecenin Düzenler sekmesinde değiştirin. Düzenler bu bilgisayarda kalır."
+    },
+    "layouts_empty": {
+      "ht": "",
+      "at": "Henüz kayıtlı düzen yok."
+    },
+    "layout_use": {
+      "ht": "",
+      "at": "Kullan"
+    },
+    "layout_save_as": {
+      "ht": "",
+      "at": "Şu ankini farklı kaydet…"
+    },
+    "layout_rename": {
+      "ht": "",
+      "at": "Yeniden adlandır"
+    },
+    "layout_delete": {
+      "ht": "",
+      "at": "Sil"
+    },
+    "layout_name_title": {
+      "ht": "",
+      "at": "Düzen adı"
+    },
+    "layout_name_prompt": {
+      "ht": "",
+      "at": "Ad:"
+    },
+    "layout_replace_title": {
+      "ht": "",
+      "at": "Düzeni değiştir"
+    },
+    "layout_replace_body": {
+      "ht": "",
+      "at": "\"{name}\" adında bir düzen zaten kayıtlı. Değiştirilsin mi?"
+    },
+    "layout_delete_title": {
+      "ht": "",
+      "at": "Düzeni sil"
+    },
+    "layout_delete_body": {
+      "ht": "",
+      "at": "\"{name}\" düzeni silinsin mi?"
+    },
+    "arrange_on": {
+      "ht": "",
+      "at": "Düzenlenecek ekran"
+    },
+    "arrange_as": {
+      "ht": "",
+      "at": "biçim"
+    },
+    "arrange_now": {
+      "ht": "",
+      "at": "Şimdi düzenle"
+    },
+    "put_all_back": {
+      "ht": "",
+      "at": "Tüm sekmeleri geri koy"
+    },
+    "read_telemetry": {
+      "ht": "",
+      "at": "Oyun telemetrisini oku"
+    },
+    "read_telemetry_hint": {
+      "ht": "",
+      "at": "Varsayılan olarak kapalı. Oyunun user.cfg dosyasına üç satır ekler, kapatınca bunları kaldırır. Değiştirdikten sonra Star Citizen'ı yeniden başlatın. Smart Citizen verileri yalnızca okur ve oyuna hiçbir şey göndermez. Açmak Gemi, Oyuncu ve Bilgi sekmelerini de açar."
+    },
+    "telemetry_status": {
+      "ht": "",
+      "at": "Telemetri: {status}"
+    },
+    "telemetry_cfg_failed": {
+      "ht": "",
+      "at": "Bu user.cfg dosyaları değiştirilemedi:\n{files}"
+    },
+    "drawer_ship": {
+      "ht": "",
+      "at": "Gemi"
+    },
+    "drawer_ship_hint": {
+      "ht": "",
+      "at": "Oyun telemetrisinden geminiz: hız, kalkanlar, gövde, yakıt, uyarı ışıkları ve güç. \"Oyun telemetrisini oku\" gerekir."
+    },
+    "drawer_player": {
+      "ht": "",
+      "at": "Oyuncu"
+    },
+    "drawer_player_hint": {
+      "ht": "",
+      "at": "Oyun telemetrisinden siz: cüzdan, konum, yaşam değerleri ve çevre. \"Oyun telemetrisini oku\" gerekir."
+    },
+    "drawer_info": {
+      "ht": "",
+      "at": "Bilgi"
+    },
+    "drawer_info_hint": {
+      "ht": "",
+      "at": "Oyunun durumu (FPS, ping, sunucu), Smart Citizen'ın kanalı, dili ve uygulama durumu ile verilerinin yaşı."
     }
   },
   "shader_cache": {

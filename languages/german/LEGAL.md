@@ -23,6 +23,7 @@ Smart Citizen liefert die folgende Drittanbieter-Software in seinem Installation
 - **unp4k / unforge** — Mitgeliefert unter `assets/unp4k/` als `unp4k.exe` und `unforge.exe`. Osiris DevWorks liefert einen eigenen Fork ([odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k)) des ursprünglichen Projekts [dolkensp/unp4k](https://github.com/dolkensp/unp4k) mit paralleler Extraktion und Leistungsverbesserungen. Wird verwendet, um `Data.p4k` zu entpacken und DataForge-Entitätsdateien in XML zu konvertieren. Lizenziert unter der **MIT-Lizenz**.
 - **PyQt6** — Oberflächen-Framework von Riverbank Computing. Verwendet unter der **GNU General Public License v3 (GPL-3.0)** für nicht-kommerzielle Verbreitung; eine kommerzielle Lizenzierung ist ebenfalls von Riverbank erhältlich. Smart Citizen ist ein kostenloses, quelloffenes Community-Werkzeug und erfüllt die Bedingungen der GPL-3.0.
 - **lxml** — XML-Parsing-Bibliothek von lxml.de. Verwendet unter der **BSD-3-Clause-Lizenz**.
+- **grpcio** — gRPC-Bibliothek der gRPC Authors. Verwendet unter der **Apache License 2.0**, nur um den eigenen Telemetrie-Feed des Spiels zu lesen, wenn du ihn einschaltest.
 
 Die Python-Standardbibliothek und andere von PyInstaller mitgelieferte Laufzeitabhängigkeiten unterliegen ihren eigenen Lizenzen; siehe die Python Software Foundation License unter [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
@@ -38,14 +39,18 @@ Alles. Deine Lokalisierungsbearbeitungen, Sicherungen, Anwendungseinstellungen u
 - **Benutzerbearbeitungen + Sicherungen** — standardmäßig `Dokumente\Smart Citizen\{Kanal}\` (konfigurierbar im Konfiguration-Tab; der portable Build verwendet stattdessen `<exe-Verzeichnis>\data\`).
 - **DataForge-XML-Cache** — `%LOCALAPPDATA%\Smart Citizen\{Kanal}\cache\dataforge\`.
 - **Absturzprotokolle + manuelle Protokollexporte** — `Dokumente\Smart Citizen\logs\` (oder das portable Äquivalent), nur geschrieben, wenn die App abstürzt oder du im Protokoll-Tab auf *Exportieren* klickst.
+- **Smart Sync** — nur, wenn du es einschaltest. Smart Citizen schreibt deine besessenen Blaupausen, Textänderungen und Einstellungen in den Ordner, den du im Config-Tab wählst, und liest dort die Dateien deiner anderen PCs. Ist dieser Ordner ein Cloud-Ordner (OneDrive, Dropbox, Google Drive), kopiert dieser Dienst die Dateien; Smart Citizen selbst sendet nichts.
 
 ### Was über das Netzwerk läuft
 
-Smart Citizen stellt ausgehende Netzwerkanfragen nur in drei Fällen:
+Smart Citizen stellt ausgehende Netzwerkanfragen nur in fünf Fällen:
 
 - **Update-Prüfung** — Eine kleine, nicht authentifizierte Anfrage an `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` etwa alle 6 Stunden, um die installierte Version mit dem neuesten GitHub-Release zu vergleichen. Liefert nur Release-Metadaten (Tag-Name, Release-URL); es wird kein Smart-Citizen-Zustand gesendet.
 - **Sprach-Downloads** — Wenn du zu einer nicht-englischen Sprache wechselst, lädt Smart Citizen die von der Community übersetzte `global.ini` dieser Sprache von der konfigurierten URL herunter (standardmäßig das GitHub-Repository [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) für einige Sprachen, andere Sprachen verwenden ihre eigene konfigurierte Quelle — siehe `languages/sources.json`). Der Download wird lokal zwischengespeichert; nichts von deinem Rechner wird gesendet.
 - **Benutzerdefinierte Remote-Quellen** — Wenn du im Konfiguration-Tab eine Datenquelle konfiguriert hast, die auf eine `http(s)://`-URL verweist, ruft Smart Citizen diese URL beim Aktualisieren von Quelldateien ab. Standardmäßig gilt dies nur für die GitHub-Raw-URL-Form der `global`-Quelle; die Standardkonfiguration liest seit v1.0 stattdessen `base.ini` aus deiner lokalen Data.p4k-Extraktion.
+- **Shopliste der SCO-Gegenstandssuche** — Solange das Overlay mit eingeschalteter Gegenstandssuche läuft, lädt Smart Citizen die Liste der Shops und Gegenstandspreise von der [UEX](https://uexcorp.space)-API (`api.uexcorp.uk`), höchstens alle 12 Stunden. Es sind zwei einfache Anfragen, die nur den Namen und die Version der App mitsenden; nichts von deinem Rechner wird gesendet. Die Liste wird lokal zwischengespeichert. Schalte die Gegenstandssuche im Overlay-Tab aus, um das zu beenden.
+- **Preise im SCO-Rohstoff-Tab** — Solange das Overlay mit eingeschaltetem Rohstoff-Bereich läuft, lädt Smart Citizen Rohstoffpreise, Handelsterminals und Frachtgrößen der Schiffe von der [UEX](https://uexcorp.space)-API (`api.uexcorp.uk`), höchstens einmal pro Stunde oder wenn du Aktualisieren drückst. Sobald du angibst, wo du bist, oder nach Nähe sortierst, fragt es UEX auch nach der Entfernung zwischen Paaren von Handelsterminals, eine kleine Anfrage pro Paar, und behält diese 30 Tage. Die Anfragen senden nur Namen und Version der App und die Terminalnummern; dein Guthaben, Schiff und Standort bleiben auf deinem Rechner. Alles wird lokal zwischengespeichert. Schalte den Rohstoff-Bereich im Overlay-Tab aus, um das zu beenden.
+- **SCO-Timer für die Executive Hangars** — Solange das Overlay mit eingeschaltetem Info-Bereich läuft, liest Smart Citizen die Einstellungen des Hangar-Timers von [exec.xyxyll.com](https://exec.xyxyll.com) (Xyxylls Executive-Hangar-Timer, MIT-Lizenz), höchstens einmal alle 6 Stunden. Es ist eine einfache Anfrage, die nur den Namen und die Version der App mitschickt; nichts von deinem Rechner wird gesendet. Die Einstellungen werden lokal zwischengespeichert, und die Weltuhr darüber nutzt nur die Uhr deines PCs. Schalte den Info-Bereich im Overlay-Tab aus, um es zu beenden.
 
 ### Das Smart-Citizen-Overlay
 
@@ -57,6 +62,8 @@ Das Overlay ist aus, bis du es startest. Während es läuft, bleibt alles, was e
 - **Tastenkürzel der Schublade** — nur wenn du eins festlegst. Während Star Citizen im Vordergrund ist, fragt es Windows, ob die Taste des Kürzels gedrückt ist, und die Tasten Strg, Alt, Umschalt und Win nur dann, wenn sie es ist. Es fragt nach keiner anderen Taste und empfängt nie, was du tippst.
 
 Es liest nie den Speicher des Spiels, hängt sich nie ins Spiel ein und schleust nichts ein, und es sendet nie Eingaben an das Spiel.
+
+**Spieltelemetrie lesen** im Overlay-Tab ist aus, bis du es einschaltest. Solange es an ist, fügt Smart Citizen der `user.cfg` von Star Citizen in jedem installierten Kanal drei Zeilen hinzu (Ausschalten nimmt sie wieder heraus), und während das Overlay läuft, liest es den Telemetrie-Feed, den das Spiel selbst auf diesem PC anbietet (127.0.0.1, Port 2942), um die Tabs Schiff, Spieler und Info der Schublade zu füllen. Es liest diesen Feed nur: Es sendet dem Spiel nie einen Befehl oder eine Eingabe, und nichts davon verlässt deinen Computer.
 
 ### Was Smart Citizen **nicht** tut
 
