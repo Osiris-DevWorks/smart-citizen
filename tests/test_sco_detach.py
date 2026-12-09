@@ -231,17 +231,57 @@ def test_full_screen_is_greyed_out_on_the_game_screen(drawer):
     window = drawer._detached["minerals"]
     drawer.set_detached_visible(True)
     assert window.floating
-    assert not window._full.isEnabled()
+    assert not window.full_screen_allowed()
+    # Still enabled, so its tooltip shows and a click never moves the window.
+    assert window._full.isEnabled()
     assert window._full.toolTip() == tr("sco.detached_full_screen_game")
+    window._full.click()
+    assert not window.is_full_screen()
     window.set_full_screen(True)                        # asked anyway
     assert not window.is_full_screen()
     assert _saved().full == set()
 
 
+def test_with_the_game_closed_full_screen_works_on_its_screen(drawer):
+    drawer.detach_section("minerals", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
+    window = drawer._detached["minerals"]
+    drawer.set_detached_visible(True)
+    drawer.set_game_running(False)                      # the primary screen, no game
+    assert window.floating and window.full_screen_allowed()
+    assert window._full.toolTip() == tr("sco.detached_full_screen")
+    window._full.click()
+    assert window.is_full_screen()
+    assert _saved().full == {"minerals"}
+    drawer.set_game_running(True)                       # the game starts under it
+    assert not window.is_full_screen()
+    assert not window.full_screen_allowed()
+    # A window detached while the game is closed knows it too.
+    drawer.set_game_running(False)
+    drawer.detach_section("finder", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
+    assert drawer._detached["finder"].full_screen_allowed()
+
+
+def test_the_overlay_tells_the_drawer_whether_the_game_runs(qapp, tmp_profile, monkeypatch):
+    game = {"screen": None}
+    monkeypatch.setattr("src.gui.sco_overlay.running_game_screen", lambda: game["screen"])
+    overlay = ScoOverlay()
+    overlay.drawer.detach_section("crafting", QRect(QPoint(50, 50), sd.DETACHED_DEFAULT_SIZE))
+    window = overlay.drawer._detached["crafting"]
+    overlay.start()
+    try:
+        assert overlay.screen() is QGuiApplication.primaryScreen()
+        assert not window.game_running
+        game["screen"] = QGuiApplication.primaryScreen()
+        overlay._follow_game_screen()
+        assert window.game_running
+    finally:
+        overlay.stop()
+
+
 def test_full_screen_fills_its_screen_and_goes_back(drawer, monkeypatch):
     window = _off_the_game_screen(drawer, monkeypatch, "finder")
     before = window.geometry()
-    assert window._full.isEnabled()
+    assert window.full_screen_allowed()
     assert window._full.toolTip() == tr("sco.detached_full_screen")
     window._full.click()
     assert window.is_full_screen()
@@ -279,7 +319,7 @@ def test_the_game_coming_onto_its_screen_ends_full_screen(drawer, monkeypatch):
     window.set_floating(True)
     assert not window.is_full_screen()
     assert window.geometry() == before
-    assert not window._full.isEnabled()
+    assert not window.full_screen_allowed()
 
 
 def test_full_screen_comes_back_from_a_layout_and_arranging_ends_it(drawer, monkeypatch):

@@ -179,7 +179,7 @@ def screens(monkeypatch):
     desk = {"left": FakeScreen("L", 0, 0, 1920, 1080),
             "right": FakeScreen("R", 1920, 0, 2560, 1440)}
     desk["game"] = desk["right"]
-    monkeypatch.setattr("src.gui.sco_overlay.game_screen", lambda: desk["game"])
+    monkeypatch.setattr("src.gui.sco_overlay.running_game_screen", lambda: desk["game"])
     return desk
 
 

@@ -33,7 +33,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import (
     QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-    QPushButton, QSizeGrip, QVBoxLayout, QWidget,
+    QPushButton, QSizeGrip, QToolTip, QVBoxLayout, QWidget,
 )
 
 from src.gui.global_hotkey import foreground_window, give_focus_back
@@ -146,7 +146,7 @@ SETTLE_MS = 400
 SOLID_ALPHA = 255
 # The Full screen button's icon.
 FULL_SCREEN_ICON_SIZE = 10
-# The icon's alpha while the button is greyed out (on the game's screen).
+# The icon's alpha while the button is greyed out (on a running game's screen).
 FULL_SCREEN_GREYED_ALPHA = 90
 
 _WINDOW_FLAGS = Qt.WindowType.Window | Qt.WindowType.FramelessWindowHint
@@ -300,7 +300,9 @@ class DetachedSectionWindow(QWidget):
     or it filled its screen or left it. ``set_floating`` gives it the look of
     the screen it is on. Off the game's screen its Full screen button (or
     ``set_full_screen``) fills the screen it is on; on the game's screen the
-    button is greyed out, so a tab never covers the game.
+    button is greyed out while the game runs, so a tab never covers the game.
+    With the game closed (the primary screen counts as its screen then) it
+    works there too.
     """
 
     put_back = pyqtSignal(str)
@@ -329,6 +331,9 @@ class DetachedSectionWindow(QWidget):
         self._placed_rect = QRect()
         # Its rect before it filled its screen, None while it does not.
         self._windowed: Optional[QRect] = None
+        # Whether Star Citizen runs: while it does not, the game's screen
+        # (the primary one then) has no game to cover, so Full screen works there.
+        self.game_running = True
         # The window the focus came from, given back when the pointer leaves
         # (on the game's screen only, see leaveEvent).
         self._front_under_pointer = 0
@@ -357,7 +362,7 @@ class DetachedSectionWindow(QWidget):
         self._full = QPushButton(self._title_bar)
         self._full.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self._full.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._full.clicked.connect(lambda: self.set_full_screen(not self.is_full_screen()))
+        self._full.clicked.connect(self._on_full_clicked)
         self._close = QPushButton("✕", self._title_bar)
         self._close.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self._close.setCursor(Qt.CursorShape.PointingHandCursor)
@@ -407,21 +412,44 @@ class DetachedSectionWindow(QWidget):
 
     def _word_full_screen(self) -> None:
         """The Full screen button for what a click does next, greyed out
-        while the window floats on the game's screen."""
+        while the window floats on the screen of a running game."""
         full = self.is_full_screen()
         color = QColor(self._colors.text)
-        if self.floating and not full:
+        if not self.full_screen_allowed():
             color.setAlpha(FULL_SCREEN_GREYED_ALPHA)
         icon = _path_icon(full_screen_icon(leaving=full), color)
         self._full.setIcon(icon)
-        self._full.setEnabled(full or not self.floating)
+        # Greyed out by its icon only: a disabled button shows no tooltip and
+        # lets a click fall through to the title, which moves the window, so
+        # a click here says why instead (_on_full_clicked).
         if full:
             hint = "sco.detached_exit_full_screen"
-        elif self.floating:
+        elif not self.full_screen_allowed():
             hint = "sco.detached_full_screen_game"
         else:
             hint = "sco.detached_full_screen"
         self._full.setToolTip(tr(hint))
+
+    def full_screen_allowed(self) -> bool:
+        return self.is_full_screen() or not (self.floating and self.game_running)
+
+    def set_game_running(self, running: bool) -> None:
+        """The game started (it may now be under this window: leave full
+        screen on its screen) or closed (Full screen works everywhere)."""
+        if running == self.game_running:
+            return
+        self.game_running = running
+        if running and self.floating:
+            self.set_full_screen(False, report=False)
+        self._word_full_screen()
+
+    def _on_full_clicked(self) -> None:
+        if self.full_screen_allowed():
+            self.set_full_screen(not self.is_full_screen())
+            return
+        button = self._full
+        QToolTip.showText(button.mapToGlobal(QPoint(0, button.height())),
+                          tr("sco.detached_full_screen_game"), button)
 
     def set_floating(self, floating: bool) -> None:
         """On the game's screen (True): see-through, always on top, out of the
@@ -429,7 +457,7 @@ class DetachedSectionWindow(QWidget):
         flags hides it, so it is shown again where it was."""
         if floating == self.floating:
             return
-        if floating:
+        if floating and self.game_running:
             # The game's screen is never covered: the game moved onto the
             # screen this window fills.
             self.set_full_screen(False, report=False)
@@ -466,10 +494,10 @@ class DetachedSectionWindow(QWidget):
 
     def set_full_screen(self, on: bool, report: bool = True) -> None:
         """Fill the screen it is on, taskbar included (*on*), or go back to
-        the rect it had. Never while it floats on the game's screen. The
+        the rect it had. Never while it floats on a running game's screen. The
         player's change (*report*) goes out through ``placed`` so the drawer
         saves it; the drawer's own does not."""
-        on = on and not self.floating
+        on = on and not (self.floating and self.game_running)
         if on == self.is_full_screen():
             return
         full = Qt.WindowState.WindowFullScreen

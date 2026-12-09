@@ -154,7 +154,8 @@ TEST_SECTIONS: list[dict] = [
             "Drag the window's title back onto the drawer: the section goes back to its place in the drawer.",
             "Detach three tabs. On the drawer's Layouts tab click Tile, then Single column: the windows line up.",
             "Save a layout as Mining, move the windows, then click Mining: they jump back. Restart: the detached windows come back where you left them.",
-            "Drag a detached tab to another monitor and click the button left of its X: it fills that screen. Esc puts it back. On the game's screen the button is greyed out.",
+            "Drag a detached tab to another monitor and click the button left of its X: it fills that screen. Esc puts it back.",
+            "With Star Citizen closed, the full screen button works on your main monitor too. With the game running it is greyed out on the game's screen, and a click says why.",
         ],
     },
     {

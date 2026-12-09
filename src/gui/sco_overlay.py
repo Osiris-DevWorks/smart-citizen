@@ -71,7 +71,7 @@ from PyQt6.QtWidgets import (
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, game_screen
+from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, running_game_screen
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_order import OrderSection
 from src.gui.sco_commodity import CommoditySection
@@ -1458,6 +1458,9 @@ class BlueprintDrawer(QWidget):
         self._arrangement = ARRANGE_FREE
         self._arrange_screen = ""
         self._detached_visible = False
+        # Whether Star Citizen runs (ScoOverlay._follow_game_screen): while it
+        # does not, a detached tab may fill the screen it would float over.
+        self._game_running = True
         self._ghost = None
         self._current: Optional[str] = None
         # The section the hotkey opens: the one used last.
@@ -1758,6 +1761,7 @@ class BlueprintDrawer(QWidget):
         page = self._section_pages[name]
         self._sections.removeWidget(page)
         window = DetachedSectionWindow(name, page, self._colors, self._alpha)
+        window.set_game_running(self._game_running)
         window.put_back.connect(self._on_put_back)
         window.dropped.connect(self._on_window_dropped)
         window.placed.connect(self._on_window_placed)
@@ -2179,6 +2183,12 @@ class BlueprintDrawer(QWidget):
             self._handle,
             Qt.AlignmentFlag.AlignVCenter if sideways else Qt.AlignmentFlag.AlignHCenter)
         self._dock()
+
+    def set_game_running(self, running: bool) -> None:
+        """Whether Star Citizen runs, for the detached windows' Full screen."""
+        self._game_running = running
+        for window in self._detached.values():
+            window.set_game_running(running)
 
     def set_screen(self, screen: Optional[QScreen]) -> None:
         """Dock to *screen* (None: the primary screen), moving there at once."""
@@ -2757,7 +2767,11 @@ class ScoOverlay(QObject):
         """Move to the screen Star Citizen is on, if that changed: the drawer
         docks there and the next capture reads it. A label still showing
         belongs to the old screen, so it goes, with any pending reading."""
-        screen = game_screen()
+        running = running_game_screen()
+        # With the game closed the overlay keeps to the primary screen, and a
+        # detached tab there may fill it (nothing to cover).
+        self.drawer.set_game_running(running is not None)
+        screen = running or QGuiApplication.primaryScreen()
         if screen is self._screen:
             return
         if self._screen is not None:
