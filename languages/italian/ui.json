@@ -5144,6 +5144,14 @@
       "ht": "",
       "at": "Digita una merce per vedere dove comprarla e venderla e le migliori rotte commerciali. I prezzi arrivano da UEX via Internet e sono segnalati dai giocatori."
     },
+    "drawer_layouts": {
+      "ht": "",
+      "at": "Layout"
+    },
+    "drawer_layouts_hint": {
+      "ht": "",
+      "at": "La scheda dove salvi e usi le disposizioni delle schede staccate."
+    },
     "item_tags": {
       "ht": "",
       "at": "Mostra i tag del Tag Builder"

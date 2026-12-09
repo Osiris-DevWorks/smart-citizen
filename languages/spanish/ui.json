@@ -5144,6 +5144,14 @@
       "ht": "",
       "at": "Escribe una mercancía para ver dónde comprarla y venderla, y las mejores rutas comerciales. Los precios vienen de UEX por Internet y los reportan los jugadores."
     },
+    "drawer_layouts": {
+      "ht": "",
+      "at": "Diseños"
+    },
+    "drawer_layouts_hint": {
+      "ht": "",
+      "at": "La pestaña donde guardas y usas diseños de pestañas separadas."
+    },
     "item_tags": {
       "ht": "",
       "at": "Mostrar etiquetas del Tag Builder"

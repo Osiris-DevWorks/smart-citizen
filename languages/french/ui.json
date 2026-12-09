@@ -5144,6 +5144,14 @@
       "ht": "",
       "at": "Saisissez une marchandise pour voir où l'acheter et la vendre, et les meilleures routes commerciales. Les prix viennent d'UEX par Internet et sont signalés par les joueurs."
     },
+    "drawer_layouts": {
+      "ht": "",
+      "at": "Dispositions"
+    },
+    "drawer_layouts_hint": {
+      "ht": "",
+      "at": "L'onglet où vous enregistrez et utilisez les dispositions des onglets détachés."
+    },
     "item_tags": {
       "ht": "",
       "at": "Afficher les balises du Tag Builder"

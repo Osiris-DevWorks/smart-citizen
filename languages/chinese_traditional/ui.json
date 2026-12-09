@@ -5144,6 +5144,14 @@
       "ht": "",
       "at": "輸入商品以查看在哪裡買賣以及最佳貿易路線。價格透過網路來自 UEX,由玩家回報。"
     },
+    "drawer_layouts": {
+      "ht": "",
+      "at": "版面配置"
+    },
+    "drawer_layouts_hint": {
+      "ht": "",
+      "at": "儲存和使用分離分頁版面配置的分頁。"
+    },
     "item_tags": {
       "ht": "",
       "at": "顯示 Tag Builder 標籤"

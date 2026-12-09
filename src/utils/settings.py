@@ -832,6 +832,9 @@ class AppSettings:
         SCO_DRAWER_SECTION_PREFIX + "crafting":   ("sco/drawer_crafting", True),
         SCO_DRAWER_SECTION_PREFIX + "finder":     ("sco/drawer_finder", False),
         SCO_DRAWER_SECTION_PREFIX + "commodity":  ("sco/drawer_commodity", False),
+        # The Layouts tab (#631) is no section and never detaches; its switch
+        # starts on, as it was always shown before it had one (#646).
+        SCO_DRAWER_SECTION_PREFIX + "layouts":    ("sco/drawer_layouts", True),
         SCO_DRAWER_SECTION_PREFIX + "ship":       ("sco/drawer_ship", False),
         SCO_DRAWER_SECTION_PREFIX + "player":     ("sco/drawer_player", False),
         SCO_DRAWER_SECTION_PREFIX + "info":       ("sco/drawer_info", False),

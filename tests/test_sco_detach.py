@@ -82,7 +82,19 @@ def _drag_tab(drawer, name, to: QPoint) -> None:
                                  global_pos=to))
 
 
-def test_layouts_is_the_last_tab_and_has_no_switch(drawer):
+def test_the_layouts_switch_hides_its_tab(drawer):
+    """The Overlay tab's Layouts switch (#646): off, the tab is gone and an
+    open Layouts page closes; on, it is back after the sections."""
+    drawer.open_section(LAYOUTS_TAB)
+    drawer.set_show_layouts(False)
+    assert LAYOUTS_TAB not in drawer._handle.sections and not drawer.is_open()
+    drawer.set_sections(["minerals"])
+    assert drawer._handle.sections == ["minerals"]
+    drawer.set_show_layouts(True)
+    assert drawer._handle.sections == ["minerals", LAYOUTS_TAB]
+
+
+def test_layouts_is_the_last_tab(drawer):
     assert drawer._handle.sections == [*SECTION_ICONS, LAYOUTS_TAB]
     assert LAYOUTS_TAB not in SECTION_ICONS
     assert drawer._handle.draggable == set(SECTION_ICONS)

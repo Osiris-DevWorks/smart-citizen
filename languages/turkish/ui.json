@@ -5144,6 +5144,14 @@
       "ht": "",
       "at": "Nereden alınıp satılacağını ve en iyi ticaret rotalarını görmek için bir emtia yazın. Fiyatlar internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
     },
+    "drawer_layouts": {
+      "ht": "",
+      "at": "Düzenler"
+    },
+    "drawer_layouts_hint": {
+      "ht": "",
+      "at": "Ayrılmış sekmelerin düzenlerini kaydettiğiniz ve kullandığınız sekme."
+    },
     "item_tags": {
       "ht": "",
       "at": "Tag Builder etiketlerini göster"

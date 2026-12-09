@@ -1463,6 +1463,7 @@ class BlueprintDrawer(QWidget):
         self._last_section: Optional[str] = None
         # The sections switched on (set_sections).
         self._shown: list[str] = list(SECTION_ICONS)
+        self._show_layouts = True
         self._show_tabs()                       # Layouts after the sections
 
         panel_layout = QVBoxLayout(self._panel)
@@ -1687,6 +1688,13 @@ class BlueprintDrawer(QWidget):
         self._sync_detached_windows()
         self._dock()
 
+    def set_show_layouts(self, on: bool) -> None:
+        """Show the Layouts tab after the sections, or not (#646)."""
+        self._show_layouts = on
+        self._show_tabs()
+        if self._current not in self._handle.sections:
+            self.close_drawer()
+
     def has_sections(self) -> bool:
         """False when every section is switched off."""
         return bool(self._shown)
@@ -1695,7 +1703,7 @@ class BlueprintDrawer(QWidget):
         """The tab bar shows the drawer's own sections switched on and not
         detached, then Layouts."""
         own = [name for name in self._shown if name not in self._detached]
-        self._handle.set_sections(own + [LAYOUTS_TAB])
+        self._handle.set_sections(own + ([LAYOUTS_TAB] if self._show_layouts else []))
 
     @property
     def position(self) -> str:
@@ -2684,6 +2692,7 @@ class ScoOverlay(QObject):
         self.drawer.set_sections(
             [name for name in SECTION_ICONS
              if on(AppSettings.SCO_DRAWER_SECTION_PREFIX + name)])
+        self.drawer.set_show_layouts(on(AppSettings.SCO_DRAWER_SECTION_PREFIX + LAYOUTS_TAB))
         self.drawer.set_show_tags(on(AppSettings.SCO_ITEM_TAGS))
         if self._running:
             self._sync_windows()

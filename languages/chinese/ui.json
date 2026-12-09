@@ -5144,6 +5144,14 @@
       "ht": "",
       "at": "输入商品以查看在哪里买卖以及最佳贸易路线。价格通过互联网来自 UEX,由玩家报告。"
     },
+    "drawer_layouts": {
+      "ht": "",
+      "at": "布局"
+    },
+    "drawer_layouts_hint": {
+      "ht": "",
+      "at": "保存和使用分离标签页布局的标签页。"
+    },
     "item_tags": {
       "ht": "",
       "at": "显示 Tag Builder 标签"

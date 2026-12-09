@@ -12,6 +12,8 @@ pytestmark = pytest.mark.unit
 # The drawer tabs new in 4.0.0 start off; 3.0.1's stay on.
 NEW_IN_4_0_0 = ("finder", "commodity", "ship", "player", "info")
 FROM_3_0_1 = ("minerals", "crafting")
+# Layouts (#631) was always shown before its switch (#646), so it starts on.
+ON_BY_DEFAULT = FROM_3_0_1 + ("layouts",)
 
 
 @pytest.fixture
@@ -570,14 +572,14 @@ def test_the_three_telemetry_tabs_have_drawer_switches(qapp, json_backend, tmp_p
 def test_only_the_tabs_from_3_0_1_are_on_by_default(qapp, json_backend, tmp_path):
     prefix = AppSettings.SCO_DRAWER_SECTION_PREFIX
     tab = OverlayTab()
-    for name in FROM_3_0_1:
+    for name in ON_BY_DEFAULT:
         assert AppSettings.get_sco_option(prefix + name), name
         assert tab._checks[prefix + name].isChecked(), name
     for name in NEW_IN_4_0_0:
         assert not AppSettings.get_sco_option(prefix + name), name
         assert not tab._checks[prefix + name].isChecked(), name
     switches = {n[len(prefix):] for n in AppSettings.SCO_OPTION_SETTING if n.startswith(prefix)}
-    assert switches == set(FROM_3_0_1 + NEW_IN_4_0_0)
+    assert switches == set(ON_BY_DEFAULT + NEW_IN_4_0_0)
 
 
 def test_a_new_tab_turned_on_stays_on(qapp, json_backend, tmp_path):

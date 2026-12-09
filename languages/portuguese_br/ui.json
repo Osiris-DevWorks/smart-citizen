@@ -5144,6 +5144,14 @@
       "ht": "",
       "at": "Digite uma mercadoria para ver onde comprar e vender e as melhores rotas comerciais. Os preços vêm do UEX pela internet e são informados por jogadores."
     },
+    "drawer_layouts": {
+      "ht": "",
+      "at": "Layouts"
+    },
+    "drawer_layouts_hint": {
+      "ht": "",
+      "at": "A aba onde você salva e usa layouts de abas destacadas."
+    },
     "item_tags": {
       "ht": "",
       "at": "Mostrar tags do Tag Builder"
