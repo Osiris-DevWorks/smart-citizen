@@ -3582,10 +3582,6 @@
       "ht": "Armistice zone",
       "at": ""
     },
-    "section_blueprints": {
-      "ht": "Blueprints",
-      "at": ""
-    },
     "section_minerals": {
       "ht": "Minerals",
       "at": ""
@@ -3612,6 +3608,10 @@
     },
     "crafting_search_placeholder": {
       "ht": "Type a scannable or item name...",
+      "at": ""
+    },
+    "crafting_tab_blueprints": {
+      "ht": "Blueprints",
       "at": ""
     },
     "crafting_tab_search": {
@@ -4804,14 +4804,6 @@
       "ht": "A drawer docked at the screen edge, at the position chosen below. Turn off to hide it and its sections.",
       "at": ""
     },
-    "drawer_blueprints": {
-      "ht": "Blueprints",
-      "at": ""
-    },
-    "drawer_blueprints_hint": {
-      "ht": "Search blueprints, see which missions reward them and tick the ones you own.",
-      "at": ""
-    },
     "drawer_minerals": {
       "ht": "Minerals",
       "at": ""
@@ -4825,7 +4817,7 @@
       "at": ""
     },
     "drawer_crafting_hint": {
-      "ht": "Type a mineral to see which items use it, or an item to see the minerals it needs. Needs a DataForge extraction.",
+      "ht": "Blueprints, Search and Craft: tick the blueprints you own, look up what an item needs and build a crafting order. Needs a DataForge extraction.",
       "at": ""
     },
     "drawer_finder": {
@@ -4904,14 +4896,6 @@
       "ht": "This cannot be a hotkey. Hold Ctrl, Alt or Win with a letter, number, symbol, Space, Tab or navigation key (arrows, Home, End, Page Up/Down, Insert, Delete), and Shift too if you like. An F key or Pause also works on its own.",
       "at": ""
     },
-    "craft_order": {
-      "ht": "Craft",
-      "at": ""
-    },
-    "craft_order_hint": {
-      "ht": "Adds Search and Craft tabs to Crafting. Craft builds a crafting order and shows every material it needs, by quality. Requires a DataForge extraction.",
-      "at": ""
-    },
     "drawer_commodity": {
       "ht": "Commodity",
       "at": ""
@@ -4925,7 +4909,7 @@
       "at": ""
     },
     "item_tags_hint": {
-      "ht": "Show item names in Blueprints, Crafting and Order as the game shows them, with their Tag Builder tags. Searches find tag text too.",
+      "ht": "Show item names in Crafting as the game shows them, with their Tag Builder tags. Searches find tag text too.",
       "at": ""
     },
     "layouts_group": {

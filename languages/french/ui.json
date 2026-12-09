@@ -3818,10 +3818,6 @@
       "ht": "",
       "at": "Zone d'armistice"
     },
-    "section_blueprints": {
-      "ht": "",
-      "at": "Plans"
-    },
     "section_minerals": {
       "ht": "",
       "at": "Minéraux"
@@ -3849,6 +3845,10 @@
     "crafting_search_placeholder": {
       "ht": "",
       "at": "Tapez un élément scannable ou un objet..."
+    },
+    "crafting_tab_blueprints": {
+      "ht": "",
+      "at": "Plans"
     },
     "crafting_tab_search": {
       "ht": "",
@@ -5040,14 +5040,6 @@
       "ht": "",
       "at": "Un tiroir ancré au bord de l'écran, à la position choisie ci-dessous. Désactivez-le pour le masquer avec ses sections."
     },
-    "drawer_blueprints": {
-      "ht": "",
-      "at": "Plans"
-    },
-    "drawer_blueprints_hint": {
-      "ht": "",
-      "at": "Cherchez des plans, voyez les missions qui les donnent et cochez ceux que vous possédez."
-    },
     "drawer_minerals": {
       "ht": "",
       "at": "Minéraux"
@@ -5062,7 +5054,7 @@
     },
     "drawer_crafting_hint": {
       "ht": "",
-      "at": "Tapez un minéral pour voir les objets qui l'utilisent, ou un objet pour voir les minéraux requis. Nécessite une extraction DataForge."
+      "at": "Plans, Rechercher et Fabriquer : cochez les plans que vous possédez, voyez ce qu'il faut pour un objet et préparez une commande de fabrication. Nécessite une extraction DataForge."
     },
     "drawer_finder": {
       "ht": "",
@@ -5140,14 +5132,6 @@
       "ht": "",
       "at": "Ceci ne peut pas servir de raccourci. Maintenez Ctrl, Alt ou Win avec une lettre, un chiffre, un symbole, Espace, Tab ou une touche de navigation (flèches, Origine, Fin, Page préc./suiv., Inser, Suppr), et Maj aussi si vous voulez. Une touche F ou Pause fonctionne aussi seule."
     },
-    "craft_order": {
-      "ht": "",
-      "at": "Fabriquer"
-    },
-    "craft_order_hint": {
-      "ht": "",
-      "at": "Ajoute les onglets Rechercher et Fabriquer à Fabrication. Fabriquer crée une commande d'artisanat et affiche chaque matériau nécessaire, par qualité. Nécessite une extraction DataForge."
-    },
     "drawer_commodity": {
       "ht": "",
       "at": "Marchandises"
@@ -5162,7 +5146,7 @@
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Affiche les noms d'objets dans Plans, Fabrication et Commande comme le jeu les affiche, avec leurs balises du Tag Builder. Les recherches trouvent aussi le texte des balises."
+      "at": "Affiche les noms d'objets dans Fabrication comme le jeu les affiche, avec leurs balises du Tag Builder. Les recherches trouvent aussi le texte des balises."
     },
     "layouts_group": {
       "ht": "",

@@ -147,7 +147,7 @@ def test_state_is_restored(qapp, tmp_profile):
 
 def test_the_drawer_has_a_commodity_tab_and_its_own_switch(qapp, tmp_profile):
     from src.gui.sco_overlay import SECTION_ICONS, BlueprintDrawer
-    assert list(SECTION_ICONS)[4] == "commodity"           # then #636's ship, player, info
+    assert list(SECTION_ICONS)[3] == "commodity"           # then #636's ship, player, info
     assert AppSettings.SCO_DRAWER_SECTION_PREFIX + "commodity" in AppSettings.SCO_OPTION_SETTING
     drawer = BlueprintDrawer()
     asked = []

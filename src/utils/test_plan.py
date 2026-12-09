@@ -108,18 +108,20 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "Overlay: new tabs off by default",
         "items": [
-            "Install over 3.0.1, start the overlay: the drawer shows Blueprints, Minerals and Crafting only. Item Finder, Commodity, Ship, Player, Info and Craft are unticked.",
-            "Overlay tab: tick Item Finder, Commodity and Craft. Their tabs appear in the running drawer at once. Restart: they are still ticked.",
+            "Install over 3.0.1, start the overlay: the drawer shows Minerals and Crafting only. Item Finder, Commodity, Ship, Player and Info are unticked.",
+            "Overlay tab: tick Item Finder and Commodity. Their tabs appear in the running drawer at once. Restart: they are still ticked.",
             "Tick Read game telemetry: Ship, Player and Info tick themselves and their tabs appear. Untick Ship: only its tab goes.",
         ],
     },
     {
-        "title": "Overlay: Craft tab in Crafting",
+        "title": "Overlay: Blueprints and Craft tabs in Crafting",
         "items": [
-            "Overlay tab: tick Craft under Crafting. The drawer's Crafting tab shows Search and Craft under its search box; the open one is filled in the accent colour. There is no Order tab of its own any more.",
-            "Type a mineral on Search, switch to Craft and type an item, then switch back: each tab still has its own text and results.",
-            "Untick Craft: the Search / Craft tabs go and Crafting is its search alone. Untick Crafting: Craft greys out.",
-            "Drag the Crafting tab off the drawer: its window has both Search and Craft. Put it back: both are in the drawer again.",
+            "Overlay tab: Crafting is the only switch for it. The drawer's Crafting tab shows Blueprints, Search and Craft under its search box, the open one filled in the accent colour.",
+            "The drawer has no Blueprints or Order tab of its own any more.",
+            "Type a blueprint on Blueprints, a mineral on Search and an item on Craft, then switch between them: each tab still has its own text and results.",
+            "Blueprints tab: tick an item owned. The Blueprint Tracker tab shows it owned too.",
+            "Untick Crafting: the Crafting tab goes from the drawer, with all three inside it.",
+            "Drag the Crafting tab off the drawer: its window has Blueprints, Search and Craft. Put it back: all three are in the drawer again.",
             "Extract DataForge, then generate with Commodities ticked. Crafting > Craft: type an item in the search box and click it. It shows as a line, and the Order summary lists its materials.",
             "Open a line: each slot shows its material and amount. Drag a quality slider: the stat bonuses change.",
             "Compare one blueprint with RK Crafting Central: same materials, amounts and stat bonuses at the same qualities.",

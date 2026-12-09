@@ -137,6 +137,7 @@ def test_minerals_and_crafting_say_how_to_fill_them_until_they_have_data(qapp, e
     drawer.set_catalog(*_catalog())
     assert notes["minerals"][0].isHidden() and notes["crafting"][0].isHidden()
     assert _top_rows(drawer._mineral_tree) == ["Beryl", "Salvage"]
+    drawer.set_crafting_mode("search")
     drawer._crafting_search.setText("beryl")
     assert _top_rows(drawer._crafting_tree) == ["Used in (by Beryl):"]
 
@@ -148,7 +149,10 @@ def test_each_note_sits_over_its_list_and_wraps_inside_the_panel(qapp, english_u
     generate enh...", measured with Windows' fonts)."""
     drawer = BlueprintDrawer()
     drawer.show_docked()
-    drawer.open_section(section)
+    # Blueprints is a sub-tab of Crafting, as Search (the crafting tree) is.
+    drawer.open_section("minerals" if section == "minerals" else "crafting")
+    if section != "minerals":
+        drawer.set_crafting_mode("search" if section == "crafting" else "blueprints")
     qapp.processEvents()
     try:
         note, view, _key = _notes(drawer)[section]

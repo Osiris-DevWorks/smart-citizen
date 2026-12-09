@@ -807,22 +807,19 @@ class AppSettings:
     SCO_DRAWER = "drawer"
     SCO_DRAWER_SECTION_PREFIX = "drawer_"
     SCO_LIVE_BLUEPRINT_WATCH = "live_blueprint_watch"
-    # Show item names in the drawer's Blueprints and Crafting (Search and
-    # Craft) with their Tag Builder tags (4.0.0). Not "drawer_"-prefixed: it is no section.
+    # Show item names in the drawer's Crafting tab (Blueprints, Search and
+    # Craft) with their Tag Builder tags (4.0.0). Not "drawer_"-prefixed:
+    # it is no section.
     SCO_ITEM_TAGS = "item_tags"
-    # The Crafting tab's Craft sub-tab (4.0.0): the crafting order, which
-    # was a drawer tab of its own ("Order") until it moved under Crafting.
-    # Not "drawer_"-prefixed: it is no section. It keeps the Order tab's key,
-    # so a tester's saved switch carries over.
-    SCO_CRAFT_ORDER = "craft_order"
     # Option name -> (key, default). On by default, matching how the overlay
     # behaved before the tab existed, except the alerts #523 added: the glow
     # (the one alert there was) and the flash are on, the rest off. The
     # drawer tabs new in 4.0.0 (Item Search, Commodity, Ship, Player, Info)
-    # and Crafting's Craft sub-tab are off too, so a player turns on the
-    # ones they want; 3.0.1's tabs (Blueprints, Minerals, Crafting) stay on. 3.0.1 never saved the
-    # new tabs' keys, so an upgrade gets them off as well. Turning on Read
-    # game telemetry turns on Ship, Player and Info with it (OverlayTab).
+    # are off too, so a player turns on the ones they want; 3.0.1's tabs
+    # stay on (Minerals, and Crafting, which now holds Blueprints and the
+    # crafting order as sub-tabs). 3.0.1 never saved the new tabs' keys, so an upgrade
+    # gets them off as well. Turning on Read game telemetry turns on Ship,
+    # Player and Info with it (OverlayTab).
     SCO_OPTION_SETTING = {
         SCO_SCAN_DECODER:         ("sco/scan_decoder", True),
         SCO_ALERT_PREFIX + "glow":   ("sco/alert_glow", True),
@@ -831,7 +828,6 @@ class AppSettings:
         SCO_ALERT_PREFIX + "bigger": ("sco/alert_bigger", False),
         SCO_ALERT_PREFIX + "sound":  ("sco/alert_sound", False),
         SCO_DRAWER:               ("sco/drawer", True),
-        SCO_DRAWER_SECTION_PREFIX + "blueprints": ("sco/drawer_blueprints", True),
         SCO_DRAWER_SECTION_PREFIX + "minerals":   ("sco/drawer_minerals", True),
         SCO_DRAWER_SECTION_PREFIX + "crafting":   ("sco/drawer_crafting", True),
         SCO_DRAWER_SECTION_PREFIX + "finder":     ("sco/drawer_finder", False),
@@ -839,7 +835,6 @@ class AppSettings:
         SCO_DRAWER_SECTION_PREFIX + "ship":       ("sco/drawer_ship", False),
         SCO_DRAWER_SECTION_PREFIX + "player":     ("sco/drawer_player", False),
         SCO_DRAWER_SECTION_PREFIX + "info":       ("sco/drawer_info", False),
-        SCO_CRAFT_ORDER:          ("sco/drawer_order", False),
         SCO_ITEM_TAGS:            ("sco/item_tags", True),
         SCO_LIVE_BLUEPRINT_WATCH: ("sco/live_blueprint_watch", True),
     }

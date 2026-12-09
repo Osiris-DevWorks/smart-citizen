@@ -3818,10 +3818,6 @@
       "ht": "",
       "at": "Zona de armisticio"
     },
-    "section_blueprints": {
-      "ht": "",
-      "at": "Blueprints"
-    },
     "section_minerals": {
       "ht": "",
       "at": "Minerales"
@@ -3849,6 +3845,10 @@
     "crafting_search_placeholder": {
       "ht": "",
       "at": "Escribe algo escaneable o un objeto..."
+    },
+    "crafting_tab_blueprints": {
+      "ht": "",
+      "at": "Blueprints"
     },
     "crafting_tab_search": {
       "ht": "",
@@ -5040,14 +5040,6 @@
       "ht": "",
       "at": "Un cajón anclado al borde de la pantalla, en la posición elegida abajo. Desactívalo para ocultarlo junto con sus secciones."
     },
-    "drawer_blueprints": {
-      "ht": "",
-      "at": "Blueprints"
-    },
-    "drawer_blueprints_hint": {
-      "ht": "",
-      "at": "Busca blueprints, mira qué misiones los dan y marca los que tienes."
-    },
     "drawer_minerals": {
       "ht": "",
       "at": "Minerales"
@@ -5062,7 +5054,7 @@
     },
     "drawer_crafting_hint": {
       "ht": "",
-      "at": "Escribe un mineral para ver qué objetos lo usan, o un objeto para ver los minerales que necesita. Requiere una extracción de DataForge."
+      "at": "Blueprints, Buscar y Fabricar: marca los blueprints que tienes, mira lo que necesita un objeto y prepara un pedido de fabricación. Requiere una extracción de DataForge."
     },
     "drawer_finder": {
       "ht": "",
@@ -5140,14 +5132,6 @@
       "ht": "",
       "at": "Esto no puede ser un atajo. Mantén pulsada Ctrl, Alt o Win con una letra, un número, un símbolo, Espacio, Tab o una tecla de navegación (flechas, Inicio, Fin, Re Pág/Av Pág, Insert, Supr), y también Mayús si quieres. Una tecla F o Pausa también sirve sola."
     },
-    "craft_order": {
-      "ht": "",
-      "at": "Fabricar"
-    },
-    "craft_order_hint": {
-      "ht": "",
-      "at": "Añade las pestañas Buscar y Fabricar a Fabricación. Fabricar crea un pedido de fabricación y muestra cada material que necesita, por calidad. Requiere una extracción de DataForge."
-    },
     "drawer_commodity": {
       "ht": "",
       "at": "Mercancías"
@@ -5162,7 +5146,7 @@
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Muestra los nombres de objetos en Blueprints, Fabricación y Pedido como los muestra el juego, con sus etiquetas del Tag Builder. Las búsquedas también encuentran el texto de las etiquetas."
+      "at": "Muestra los nombres de objetos en Fabricación como los muestra el juego, con sus etiquetas del Tag Builder. Las búsquedas también encuentran el texto de las etiquetas."
     },
     "layouts_group": {
       "ht": "",

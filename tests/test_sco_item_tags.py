@@ -137,6 +137,7 @@ def test_a_name_matches_in_any_case(qapp):
 
 def test_crafting_shows_the_tag_both_ways(qapp):
     drawer = _drawer()
+    drawer.set_crafting_mode("search")           # Blueprints is the first sub-tab
     drawer._crafting_search.setText("quantainium")
     assert _tree_texts(drawer._crafting_tree) == [
         "Used in (by Quantainium):",

@@ -37,8 +37,6 @@ logger = logging.getLogger(__name__)
 DRAWER_SECTION_PREFIX = AppSettings.SCO_DRAWER_SECTION_PREFIX
 ALERT_PREFIX = AppSettings.SCO_ALERT_PREFIX
 SOUND_ALERT = ALERT_PREFIX + "sound"
-# The Craft switch hangs under Crafting's.
-CRAFTING_SWITCH = DRAWER_SECTION_PREFIX + "crafting"
 # The drawer switches of the game telemetry tabs (#636), on their own row.
 TELEMETRY_SWITCHES = tuple(DRAWER_SECTION_PREFIX + name for name in ("ship", "player", "info"))
 # How far what hangs under a switch sits in, in its box: the scan decoder's
@@ -287,13 +285,6 @@ class OverlayTab(QWidget):
         # The drawer's sections, the game telemetry tabs (#636) on a row of
         # their own, so neither row runs off a narrow window.
         under.addLayout(self._switch_row(DRAWER_SECTION_PREFIX, exclude=TELEMETRY_SWITCHES))
-        # Crafting's Craft sub-tab (the crafting order), set in under the
-        # sections since it hangs under Crafting.
-        craft_row = QHBoxLayout()
-        craft_row.addSpacing(DRAWER_SECTION_INDENT)
-        craft_row.addWidget(self._new_switch(AppSettings.SCO_CRAFT_ORDER))
-        craft_row.addStretch()
-        under.addLayout(craft_row)
         under.addLayout(self._switch_row(DRAWER_SECTION_PREFIX, only=TELEMETRY_SWITCHES))
         self._add_switch(under, AppSettings.SCO_ITEM_TAGS)
         self._position_label, self._position_combo, row = self._picker_row(
@@ -315,8 +306,7 @@ class OverlayTab(QWidget):
 
         layout.addStretch()
 
-        for name in (AppSettings.SCO_SCAN_DECODER, AppSettings.SCO_DRAWER, SOUND_ALERT,
-                     CRAFTING_SWITCH):
+        for name in (AppSettings.SCO_SCAN_DECODER, AppSettings.SCO_DRAWER, SOUND_ALERT):
             self._checks[name].toggled.connect(self._sync_enabled)
         self._sync_enabled()
 
@@ -780,8 +770,6 @@ class OverlayTab(QWidget):
                     check.setEnabled(on)
         for widget in (self._size_label, self._size_combo, self._alerts_title):
             widget.setEnabled(decoder_on)
-        self._checks[AppSettings.SCO_CRAFT_ORDER].setEnabled(
-            drawer_on and self._checks[CRAFTING_SWITCH].isChecked())
         # The sound picker hangs under the "Play a sound" switch.
         sound_on = decoder_on and self._checks[SOUND_ALERT].isChecked()
         for widget in (self._sound_label, self._sound_combo, self._sound_preview):

@@ -3818,10 +3818,6 @@
       "ht": "",
       "at": "Ateşkes bölgesi"
     },
-    "section_blueprints": {
-      "ht": "",
-      "at": "Planlar"
-    },
     "section_minerals": {
       "ht": "",
       "at": "Mineraller"
@@ -3849,6 +3845,10 @@
     "crafting_search_placeholder": {
       "ht": "",
       "at": "Taranabilir bir şey veya eşya adı yazın..."
+    },
+    "crafting_tab_blueprints": {
+      "ht": "",
+      "at": "Planlar"
     },
     "crafting_tab_search": {
       "ht": "",
@@ -5040,14 +5040,6 @@
       "ht": "",
       "at": "Ekran kenarına yerleşen, konumu aşağıda seçilen bir çekmece. Kapatırsanız çekmece ve bölümleri gizlenir."
     },
-    "drawer_blueprints": {
-      "ht": "",
-      "at": "Planlar"
-    },
-    "drawer_blueprints_hint": {
-      "ht": "",
-      "at": "Plan arayın, hangi görevlerin ödül olarak verdiğini görün ve sahip olduklarınızı işaretleyin."
-    },
     "drawer_minerals": {
       "ht": "",
       "at": "Mineraller"
@@ -5062,7 +5054,7 @@
     },
     "drawer_crafting_hint": {
       "ht": "",
-      "at": "Bir mineral yazın, onu kullanan eşyaları görün; ya da bir eşya yazıp gereken mineralleri görün. DataForge çıkarımı gerekir."
+      "at": "Planlar, Ara ve Üret: sahip olduğun planları işaretle, bir eşyanın neye ihtiyacı olduğuna bak ve bir üretim siparişi hazırla. DataForge çıkarımı gerekir."
     },
     "drawer_finder": {
       "ht": "",
@@ -5140,14 +5132,6 @@
       "ht": "",
       "at": "Bu bir kısayol olamaz. Bir harf, rakam, sembol, Boşluk, Tab veya gezinme tuşuyla (oklar, Home, End, Page Up/Down, Insert, Delete) birlikte Ctrl, Alt veya Win tuşunu basılı tutun; isterseniz Shift de ekleyin. Bir F tuşu veya Pause tek başına da çalışır."
     },
-    "craft_order": {
-      "ht": "",
-      "at": "Üret"
-    },
-    "craft_order_hint": {
-      "ht": "",
-      "at": "Üretim'e Ara ve Üret sekmelerini ekler. Üret, bir üretim siparişi oluşturur ve gereken her malzemeyi kaliteye göre gösterir. DataForge çıkarımı gerekir."
-    },
     "drawer_commodity": {
       "ht": "",
       "at": "Emtia"
@@ -5162,7 +5146,7 @@
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Planlar, Üretim ve Sipariş bölümlerinde eşya adlarını oyunun gösterdiği gibi, Tag Builder etiketleriyle gösterir. Aramalar etiket metnini de bulur."
+      "at": "Üretim bölümünde eşya adlarını oyunun gösterdiği gibi, Tag Builder etiketleriyle gösterir. Aramalar etiket metnini de bulur."
     },
     "layouts_group": {
       "ht": "",

@@ -3818,10 +3818,6 @@
       "ht": "",
       "at": "停火區"
     },
-    "section_blueprints": {
-      "ht": "",
-      "at": "藍圖"
-    },
     "section_minerals": {
       "ht": "",
       "at": "礦物"
@@ -3849,6 +3845,10 @@
     "crafting_search_placeholder": {
       "ht": "",
       "at": "輸入可掃描物或物品名稱..."
+    },
+    "crafting_tab_blueprints": {
+      "ht": "",
+      "at": "藍圖"
     },
     "crafting_tab_search": {
       "ht": "",
@@ -5040,14 +5040,6 @@
       "ht": "",
       "at": "停靠在螢幕邊緣的抽屜，位置由下方選擇。關閉後將隱藏抽屜及其各個分區。"
     },
-    "drawer_blueprints": {
-      "ht": "",
-      "at": "藍圖"
-    },
-    "drawer_blueprints_hint": {
-      "ht": "",
-      "at": "搜尋藍圖，查看哪些任務獎勵它們，並勾選已擁有的藍圖。"
-    },
     "drawer_minerals": {
       "ht": "",
       "at": "礦物"
@@ -5062,7 +5054,7 @@
     },
     "drawer_crafting_hint": {
       "ht": "",
-      "at": "輸入礦物可查看使用它的物品，輸入物品可查看所需礦物。需要先擷取 DataForge。"
+      "at": "藍圖、搜尋和製作：勾選你擁有的藍圖，查看物品所需材料，並建立製作訂單。需要先提取 DataForge。"
     },
     "drawer_finder": {
       "ht": "",
@@ -5140,14 +5132,6 @@
       "ht": "",
       "at": "這個不能用作快速鍵。請按住 Ctrl、Alt 或 Win，再加一個字母、數字、符號、空白鍵、Tab 或導覽鍵（方向鍵、Home、End、Page Up/Down、Insert、Delete），也可以再加 Shift。F 鍵或 Pause 也可以單獨使用。"
     },
-    "craft_order": {
-      "ht": "",
-      "at": "製作"
-    },
-    "craft_order_hint": {
-      "ht": "",
-      "at": "為製造加入「搜尋」和「製作」分頁。「製作」可建立製造訂單，並依品質顯示所需的每種材料。需要先擷取 DataForge。"
-    },
     "drawer_commodity": {
       "ht": "",
       "at": "商品"
@@ -5162,7 +5146,7 @@
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "在藍圖、製造和訂單中按遊戲中的樣子顯示物品名稱，並帶上 Tag Builder 標籤。搜尋也會比對標籤文字。"
+      "at": "在製造中按遊戲中的樣子顯示物品名稱，並帶上 Tag Builder 標籤。搜尋也會比對標籤文字。"
     },
     "layouts_group": {
       "ht": "",
