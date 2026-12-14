@@ -38,7 +38,9 @@ class TestSections:
         ship, player, _info = sections
         for status, key in ((gt.STATUS_OFF, "sco.telemetry_off"),
                             (gt.STATUS_NO_READER, "sco.telemetry_no_reader"),
-                            (gt.STATUS_WAITING, "sco.telemetry_waiting_game")):
+                            (gt.STATUS_WAITING, "sco.telemetry_waiting_game"),
+                            (gt.STATUS_NO_FEED, "sco.telemetry_no_feed"),
+                            (gt.STATUS_UNREADABLE, "sco.telemetry_unreadable")):
             for section in (ship, player):
                 section.set_status(status)
                 assert section.message == tr(key)
@@ -238,7 +240,18 @@ def _frame(name="Gladius"):
     return enc_bytes(3, enc_bytes(2, enc_str(1, name) + enc_float(11, 0.5)))
 
 
-def _run(qapp, opens):
+class FakeRpcError(Exception):
+    """A failed gRPC call, with the status code grpcio gives it."""
+
+    def __init__(self, name):
+        super().__init__(name)
+        self.name = name
+
+    def code(self):
+        return type("Code", (), {"name": self.name})()
+
+
+def _run(qapp, opens, game_running=lambda: False):
     from src.gui.workers import GameTelemetryWorker
     calls = iter(opens)
 
@@ -250,7 +263,7 @@ def _run(qapp, opens):
             raise item
         return item
 
-    worker = GameTelemetryWorker(open_stream=open_stream)
+    worker = GameTelemetryWorker(open_stream=open_stream, game_running=game_running)
     worker.RECONNECT_DELAYS_S = (0.01,)
     statuses, states = [], []
     worker.status_changed.connect(statuses.append)
@@ -298,6 +311,82 @@ class TestReader:
         worker.wait(5000)
         assert [s for s in states if s is not None][0].ship.name == "Aurora"
         assert len([r for r in caplog.records if "could not be read" in r.getMessage()]) == 1
+
+    def test_a_game_that_runs_without_a_feed_says_so(self, qapp):
+        worker, statuses, _states = _run(qapp, [], game_running=lambda: True)
+        worker.GAME_RUNNING_GRACE_S = 0.0
+        worker.GAME_CHECK_EVERY_S = 0.0
+        worker.start()
+        assert pump_until(lambda: "no_feed" in statuses)
+        worker.stop()
+        assert worker.wait(5000)
+        assert statuses[:2] == ["waiting", "no_feed"]          # each status said once
+
+    def test_no_feed_waits_for_the_game_to_have_run_a_while(self, qapp):
+        worker, statuses, _states = _run(qapp, [], game_running=lambda: True)
+        worker.GAME_CHECK_EVERY_S = 0.0                          # grace stays 90 s
+        worker.start()
+        time.sleep(0.3)
+        worker.stop()
+        assert worker.wait(5000)
+        pump_until(lambda: statuses)
+        assert statuses == ["waiting"]
+
+    def test_a_closed_game_stays_waiting(self, qapp):
+        worker, statuses, _states = _run(qapp, [])
+        worker.GAME_RUNNING_GRACE_S = 0.0
+        worker.GAME_CHECK_EVERY_S = 0.0
+        worker.start()
+        time.sleep(0.3)
+        worker.stop()
+        assert worker.wait(5000)
+        pump_until(lambda: statuses)
+        assert statuses == ["waiting"]
+
+    def test_frames_it_cannot_read_say_the_feed_changed(self, qapp, caplog):
+        unknown = enc_str(20, "moved")
+        worker, statuses, states = _run(qapp, [FakeStream([unknown] * 3, block=True)])
+        worker.UNREADABLE_AFTER_S = 0.0
+        worker.start()
+        assert pump_until(lambda: "unreadable" in statuses)
+        worker.stop()
+        assert worker.wait(5000)
+        assert "live" not in statuses and not [s for s in states if s is not None]
+        changed = [r for r in caplog.records if "may have changed" in r.getMessage()]
+        assert len(changed) == 1 and changed[0].levelname == "WARNING"
+
+    def test_a_readable_frame_after_unknown_ones_goes_live(self, qapp):
+        frames = [enc_str(20, "moved"), _frame("Aurora")]
+        worker, statuses, states = _run(qapp, [FakeStream(frames, block=True)])
+        worker.start()
+        assert pump_until(lambda: "live" in statuses and states)
+        worker.stop()
+        assert worker.wait(5000)
+        assert "unreadable" not in statuses                    # 10 s had not passed
+
+    def test_a_game_without_the_call_says_the_feed_changed(self, qapp, caplog):
+        caplog.set_level("INFO")
+        opens = [FakeRpcError("UNIMPLEMENTED")] * 3
+        worker, statuses, _states = _run(qapp, opens)
+        worker.start()
+        assert pump_until(lambda: "unreadable" in statuses)
+        worker.stop()
+        assert worker.wait(5000)
+        assert statuses.count("unreadable") == 1
+        assert [r for r in caplog.records if "UNIMPLEMENTED" in r.getMessage()]
+
+    def test_the_log_names_the_grpc_code_once_per_code(self, qapp, caplog):
+        caplog.set_level("INFO")
+        opens = [FakeRpcError("UNAVAILABLE"), FakeRpcError("UNAVAILABLE"),
+                 FakeRpcError("DEADLINE_EXCEEDED"), FakeStream([_frame()], block=True)]
+        worker, statuses, _states = _run(qapp, opens)
+        worker.start()
+        assert pump_until(lambda: "live" in statuses)
+        worker.stop()
+        assert worker.wait(5000)
+        lines = [r.getMessage() for r in caplog.records if "no feed" in r.getMessage()]
+        assert len(lines) == 2
+        assert "UNAVAILABLE" in lines[0] and "DEADLINE_EXCEEDED" in lines[1]
 
     def test_no_grpcio_says_no_reader(self, qapp, monkeypatch):
         import sys

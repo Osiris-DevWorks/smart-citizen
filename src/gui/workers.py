@@ -574,28 +574,50 @@ class GameTelemetryWorker(QThread):
     snapshot to ``state_changed`` at most every ``EMIT_INTERVAL_S``. While
     the game is not serving the feed it tries again after
     ``RECONNECT_DELAYS_S`` (the last one repeating), and a feed that stops
-    sends a None snapshot. ``status_changed`` gives one of
-    ``sco_telemetry.STATUS_WAITING`` / ``STATUS_LIVE`` / ``STATUS_NO_READER``
-    (grpcio could not be loaded; the worker then ends). ``stop()`` asks it to
-    end and cancels the call, so it ends within a moment. Nothing it meets is
-    logged above WARNING: the error box must never open over the game."""
+    sends a None snapshot. ``status_changed`` gives one of the
+    ``sco_telemetry`` statuses, each once until it changes:
+
+    * ``STATUS_WAITING``: no feed, and the game is not running, or has run
+      for less than ``GAME_RUNNING_GRACE_S``.
+    * ``STATUS_NO_FEED``: Star Citizen has run that long and still serves no
+      feed (this game version has none, or it was started before the switch).
+      Whether it runs is asked of Windows (``game_running``) at most every
+      ``GAME_CHECK_EVERY_S``.
+    * ``STATUS_LIVE``: frames this version can read.
+    * ``STATUS_UNREADABLE``: the game answers, but with frames none of which
+      this version can read for ``UNREADABLE_AFTER_S``, or without the one
+      call it reads (gRPC's UNIMPLEMENTED): the game's telemetry changed.
+    * ``STATUS_NO_READER``: grpcio could not be loaded; the worker then ends.
+
+    A failed connection is logged once a streak with its gRPC status code
+    (UNAVAILABLE: nothing serves the port), again when the code changes.
+    ``stop()`` asks it to end and cancels the call, so it ends within a
+    moment. Nothing it meets is logged above WARNING: the error box must
+    never open over the game."""
 
     state_changed = pyqtSignal(object)
     status_changed = pyqtSignal(str)
 
     EMIT_INTERVAL_S = 0.2
     RECONNECT_DELAYS_S = (1.0, 2.0, 5.0, 10.0)
+    GAME_RUNNING_GRACE_S = 90.0
+    GAME_CHECK_EVERY_S = 10.0
+    UNREADABLE_AFTER_S = 10.0
     _WAIT_SLICE_S = 0.1
 
-    def __init__(self, address=None, open_stream=None, clock=None):
+    def __init__(self, address=None, open_stream=None, clock=None, game_running=None):
         super().__init__()
         from src.utils.sc_telemetry import TELEMETRY_ADDRESS
         self._address = address or TELEMETRY_ADDRESS
         self._open_stream = open_stream
         self._clock = clock or time.monotonic
+        self._game_running = game_running
         self._lock = threading.Lock()
         self._stream = None
         self._stop = threading.Event()
+        self._status = None
+        self._game_seen_at = None       # when the game was first seen running
+        self._game_checked_at = None
 
     def stop(self):
         """Ask the reader to end, and cancel the call it is blocked in."""
@@ -612,8 +634,48 @@ class GameTelemetryWorker(QThread):
     def _stopping(self) -> bool:
         return self._stop.is_set() or self.isInterruptionRequested()
 
+    def _say(self, status: str) -> None:
+        if status != self._status:
+            self._status = status
+            self.status_changed.emit(status)
+
+    @staticmethod
+    def _grpc_code(error) -> str:
+        """The gRPC status code's name of a failed call, or "" for an error
+        that has none."""
+        code = getattr(error, "code", None)
+        if not callable(code):
+            return ""
+        try:
+            value = code()
+        except Exception:
+            return ""
+        return str(getattr(value, "name", value) or "")
+
+    def _game_has_run_a_while(self, now: float) -> bool:
+        """Star Citizen has run for ``GAME_RUNNING_GRACE_S``, by a check of
+        Windows' process list made at most every ``GAME_CHECK_EVERY_S``."""
+        if self._game_checked_at is None or now - self._game_checked_at >= self.GAME_CHECK_EVERY_S:
+            self._game_checked_at = now
+            game_running = self._game_running
+            if game_running is None:
+                from src.utils.shader_cache import is_star_citizen_running as game_running
+            try:
+                running = bool(game_running())
+            except Exception as e:
+                logger.debug(f"Game telemetry: could not check for the game ({e})")
+                running = False
+            if not running:
+                self._game_seen_at = None
+            elif self._game_seen_at is None:
+                self._game_seen_at = now
+        return (self._game_seen_at is not None
+                and now - self._game_seen_at >= self.GAME_RUNNING_GRACE_S)
+
     def run(self):
-        from src.gui.sco_telemetry import STATUS_LIVE, STATUS_NO_READER, STATUS_WAITING
+        from src.gui.sco_telemetry import (
+            STATUS_LIVE, STATUS_NO_FEED, STATUS_NO_READER, STATUS_UNREADABLE, STATUS_WAITING,
+        )
         from src.utils.sc_telemetry import (
             TelemetryDecodeError, TelemetryState, decode_frame, open_grpc_stream,
         )
@@ -623,15 +685,17 @@ class GameTelemetryWorker(QThread):
                 import grpc  # noqa: F401  (only to know it loads)
             except Exception as e:
                 logger.warning(f"Game telemetry: grpcio could not be loaded ({e})")
-                self.status_changed.emit(STATUS_NO_READER)
+                self._say(STATUS_NO_READER)
                 return
             open_stream = open_grpc_stream
-        self.status_changed.emit(STATUS_WAITING)
+        self._say(STATUS_WAITING)
         failures = 0
-        logged_failure = False
+        logged_failure = None           # the code last logged this streak, None for none
         while not self._stopping():
             state = TelemetryState()
             live = False
+            unreadable = False
+            first_data_at = None
             last_emit = 0.0
             bad_frames = 0
             try:
@@ -643,30 +707,52 @@ class GameTelemetryWorker(QThread):
                 for data in stream:
                     if self._stopping():
                         break
+                    now = self._clock()
+                    if first_data_at is None:
+                        first_data_at = now
                     try:
                         frame = decode_frame(data)
                     except TelemetryDecodeError as e:
+                        frame = None
                         bad_frames += 1
                         if bad_frames == 1:
                             logger.warning(f"Game telemetry: a frame could not be read ({e})")
+                    if frame is None or not frame.recognised:
+                        if (not live and not unreadable
+                                and now - first_data_at >= self.UNREADABLE_AFTER_S):
+                            unreadable = True
+                            logger.warning("Game telemetry: the game sends frames this version "
+                                           "cannot read; its telemetry may have changed")
+                            self._say(STATUS_UNREADABLE)
                         continue
-                    now = self._clock()
                     state.take(frame, now)
                     if not live:
                         live = True
                         failures = 0
-                        logged_failure = False
+                        logged_failure = None
                         logger.info(f"Game telemetry: reading the feed at {self._address}")
-                        self.status_changed.emit(STATUS_LIVE)
+                        self._say(STATUS_LIVE)
                     if now - last_emit >= self.EMIT_INTERVAL_S:
                         last_emit = now
                         self.state_changed.emit(state.snapshot())
             except Exception as e:
-                if not self._stopping() and not logged_failure:
-                    # The usual case is the game not running or not serving
-                    # the feed: said once per streak, then quietly retried.
-                    logged_failure = True
-                    logger.info(f"Game telemetry: no feed at {self._address} ({type(e).__name__})")
+                if not self._stopping():
+                    code = self._grpc_code(e)
+                    if code != logged_failure:
+                        # The usual case is the game not running or not serving
+                        # the feed: said once per streak, then quietly retried.
+                        logged_failure = code
+                        reason = f"{type(e).__name__}, {code}" if code else type(e).__name__
+                        logger.info(f"Game telemetry: no feed at {self._address} ({reason})")
+                    if code == "UNIMPLEMENTED":
+                        # Something answers, but without the call read here.
+                        if self._status != STATUS_UNREADABLE:
+                            logger.warning("Game telemetry: the game does not offer the "
+                                           "telemetry call this version reads")
+                        self._say(STATUS_UNREADABLE)
+                    elif not live:
+                        self._say(STATUS_NO_FEED if self._game_has_run_a_while(self._clock())
+                                  else STATUS_WAITING)
             finally:
                 with self._lock:
                     stream, self._stream = self._stream, None
@@ -679,7 +765,8 @@ class GameTelemetryWorker(QThread):
                 self.state_changed.emit(None)
                 if not self._stopping():
                     logger.info("Game telemetry: the feed stopped")
-                    self.status_changed.emit(STATUS_WAITING)
+            if (live or unreadable) and not self._stopping():
+                self._say(STATUS_WAITING)
             if self._stopping():
                 break
             delay = self.RECONNECT_DELAYS_S[min(failures, len(self.RECONNECT_DELAYS_S) - 1)]

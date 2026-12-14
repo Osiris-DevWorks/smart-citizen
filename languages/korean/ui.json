@@ -4558,6 +4558,14 @@
       "ht": "",
       "at": "이 버전의 Star Citizen은 아직 FPS, 핑, 샤드를 보내지 않습니다. Star Citizen 5.0이 필요합니다."
     },
+    "telemetry_no_feed": {
+      "ht": "",
+      "at": "Star Citizen이 실행 중이지만 텔레메트리를 보내지 않습니다. 게임이 실행 중일 때 게임 텔레메트리 읽기를 켰다면 Star Citizen을 다시 시작하세요. 그렇지 않다면 이 버전의 게임은 아직 텔레메트리를 제공하지 않을 수 있습니다."
+    },
+    "telemetry_unreadable": {
+      "ht": "",
+      "at": "Star Citizen이 이 버전의 Smart Citizen이 읽을 수 없는 텔레메트리를 보내고 있습니다. 게임의 텔레메트리가 바뀌었습니다. Smart Citizen 업데이트를 확인하세요."
+    },
     "telemetry_speed": {
       "ht": "",
       "at": "m/s"
@@ -4813,6 +4821,14 @@
     "telemetry_status_no_reader": {
       "ht": "",
       "at": "리더 없음"
+    },
+    "telemetry_status_no_feed": {
+      "ht": "",
+      "at": "게임 실행 중, 텔레메트리 없음"
+    },
+    "telemetry_status_unreadable": {
+      "ht": "",
+      "at": "게임의 텔레메트리를 읽을 수 없음"
     },
     "telemetry_data_age": {
       "ht": "",

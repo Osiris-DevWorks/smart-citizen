@@ -133,6 +133,9 @@ class Message:
     def has(self, number: int) -> bool:
         return number in self._fields
 
+    def is_empty(self) -> bool:
+        return not self._fields
+
     def _last(self, number: int):
         values = self._fields.get(number)
         return values[-1] if values else None
@@ -289,6 +292,7 @@ class TelemetryFrame:
     player: Optional[PlayerState] = None
     game: Optional[GameInfo] = None
     ship_carried: bool = False                  # a vehicle section, even an empty one
+    recognised: bool = True                     # False: fields, but none the schema names
 
 
 def _fraction(value: Optional[float]) -> Optional[float]:
@@ -407,10 +411,19 @@ def decode_game(game: Message) -> GameInfo:
     )
 
 
+# A frame's top-level fields, by number, as the schema gives them: the header,
+# the vehicle, its weapons, the actor and the game. Each is a message.
+FRAME_SECTIONS = (1, 3, 4, 6, 9)
+
+
 def decode_frame(data: bytes) -> TelemetryFrame:
     """One TelemetryStreamResponse. Raises ``TelemetryDecodeError`` for bytes
-    that are not a protobuf message."""
+    that are not a protobuf message. A frame with fields but none of
+    ``FRAME_SECTIONS`` as a message is not ``recognised``: the game's schema
+    has changed from the one this decoder knows. An empty frame is."""
     frame = Message(data)
+    recognised = frame.is_empty() or any(frame.msg(number) is not None
+                                         for number in FRAME_SECTIONS)
     header = frame.msg(1)
     vehicle = frame.msg(3)
     state = vehicle.msg(2) if vehicle else None
@@ -422,6 +435,7 @@ def decode_frame(data: bytes) -> TelemetryFrame:
         player=decode_player(actor) if actor is not None else None,
         game=decode_game(game) if game is not None else None,
         ship_carried=vehicle is not None,
+        recognised=recognised,
     )
 
 

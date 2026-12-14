@@ -4558,6 +4558,14 @@
       "ht": "",
       "at": "当前版本的星际公民尚未发送 FPS、延迟或分片信息。这些需要星际公民 5.0。"
     },
+    "telemetry_no_feed": {
+      "ht": "",
+      "at": "星际公民正在运行，但没有发送遥测数据。如果你是在游戏运行时打开了读取游戏遥测，请重启星际公民。否则，此版本的游戏可能尚未提供遥测。"
+    },
+    "telemetry_unreadable": {
+      "ht": "",
+      "at": "星际公民发送的遥测数据此版本的 Smart Citizen 无法读取。游戏的遥测已更改。请检查 Smart Citizen 是否有更新。"
+    },
     "telemetry_speed": {
       "ht": "",
       "at": "m/s"
@@ -4813,6 +4821,14 @@
     "telemetry_status_no_reader": {
       "ht": "",
       "at": "缺少读取器"
+    },
+    "telemetry_status_no_feed": {
+      "ht": "",
+      "at": "游戏运行中，无遥测"
+    },
+    "telemetry_status_unreadable": {
+      "ht": "",
+      "at": "无法读取游戏遥测"
     },
     "telemetry_data_age": {
       "ht": "",

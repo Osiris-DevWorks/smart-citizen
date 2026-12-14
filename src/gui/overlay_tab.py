@@ -24,6 +24,7 @@ from PyQt6.QtWidgets import (
 
 from src.gui.combo_box import NoScrollComboBox
 from src.gui.global_hotkey import HOTKEY_UNSUPPORTED, hotkey_text, windows_hotkey
+from src.gui.sco_telemetry import STATUS_MESSAGES, STATUS_NO_FEED, STATUS_UNREADABLE
 from src.gui.theme import get_button_color, get_button_text_color, host_in_scroll_area
 from src.utils.i18n import tr
 from src.utils.sco_layouts import (
@@ -434,6 +435,8 @@ class OverlayTab(QWidget):
     def _show_telemetry_status(self) -> None:
         text = tr("overlay.telemetry_status",
                   status=tr(f"sco.telemetry_status_{self._telemetry_status}"))
+        if self._telemetry_status in (STATUS_NO_FEED, STATUS_UNREADABLE):
+            text += "\n" + tr(STATUS_MESSAGES[self._telemetry_status])
         if self._telemetry_game_missing:
             text += "\n" + tr("sco.telemetry_needs_5_0")
         if self._telemetry_cfg_failed:

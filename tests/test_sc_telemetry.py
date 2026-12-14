@@ -93,6 +93,17 @@ class TestDecodeFrame:
         parts = (frame.ship, frame.player, frame.game, frame.ship_carried)
         assert parts == (None, None, None, False)
 
+    def test_a_frame_the_schema_knows_is_recognised(self):
+        assert decode_frame(b"").recognised                  # an empty frame is no change
+        assert decode_frame(enc_bytes(1, enc_int(1, 7))).recognised     # the header alone
+        assert decode_frame(enc_bytes(6, b"")).recognised               # an empty actor
+
+    def test_a_changed_schema_is_not_recognised(self):
+        # Fields where the schema has none, or a section number that is no
+        # longer a message: the game's telemetry has changed.
+        assert not decode_frame(enc_str(20, "moved") + enc_int(21, 3)).recognised
+        assert not decode_frame(enc_int(3, 1) + enc_int(6, 2)).recognised
+
     @pytest.mark.parametrize("data", [b"\x0a\x05ab", b"\x08", b"\x0f\x00"])
     def test_garbage_raises_a_decode_error(self, data):
         with pytest.raises(TelemetryDecodeError):

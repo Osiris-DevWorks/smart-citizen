@@ -4558,6 +4558,14 @@
       "ht": "",
       "at": "Diese Version von Star Citizen sendet FPS, Ping und Shard noch nicht. Dafür braucht es Star Citizen 5.0."
     },
+    "telemetry_no_feed": {
+      "ht": "",
+      "at": "Star Citizen läuft, sendet aber keine Telemetrie. Wenn du Spieltelemetrie lesen eingeschaltet hast, während das Spiel lief, starte Star Citizen neu. Sonst bietet diese Version des Spiels vielleicht noch keine Telemetrie."
+    },
+    "telemetry_unreadable": {
+      "ht": "",
+      "at": "Star Citizen sendet Telemetrie, die diese Version von Smart Citizen nicht lesen kann. Die Telemetrie des Spiels hat sich geändert. Sieh nach einem Smart-Citizen-Update."
+    },
     "telemetry_speed": {
       "ht": "",
       "at": "m/s"
@@ -4813,6 +4821,14 @@
     "telemetry_status_no_reader": {
       "ht": "",
       "at": "Leser fehlt"
+    },
+    "telemetry_status_no_feed": {
+      "ht": "",
+      "at": "Spiel läuft, keine Telemetrie"
+    },
+    "telemetry_status_unreadable": {
+      "ht": "",
+      "at": "Telemetrie des Spiels nicht lesbar"
     },
     "telemetry_data_age": {
       "ht": "",

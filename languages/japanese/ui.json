@@ -4558,6 +4558,14 @@
       "ht": "",
       "at": "このバージョンのStar CitizenはまだFPS、Ping、シャードを送信しません。Star Citizen 5.0が必要です。"
     },
+    "telemetry_no_feed": {
+      "ht": "",
+      "at": "Star Citizenは起動していますが、テレメトリーを送信していません。ゲームの起動中に「ゲームテレメトリーを読み取る」をオンにした場合は、Star Citizenを再起動してください。そうでなければ、このバージョンのゲームはまだテレメトリーに対応していない可能性があります。"
+    },
+    "telemetry_unreadable": {
+      "ht": "",
+      "at": "Star Citizenは、このバージョンのSmart Citizenでは読めないテレメトリーを送信しています。ゲームのテレメトリーが変更されました。Smart Citizenのアップデートを確認してください。"
+    },
     "telemetry_speed": {
       "ht": "",
       "at": "m/s"
@@ -4813,6 +4821,14 @@
     "telemetry_status_no_reader": {
       "ht": "",
       "at": "リーダーなし"
+    },
+    "telemetry_status_no_feed": {
+      "ht": "",
+      "at": "ゲーム起動中、テレメトリーなし"
+    },
+    "telemetry_status_unreadable": {
+      "ht": "",
+      "at": "ゲームのテレメトリーを読み取れません"
     },
     "telemetry_data_age": {
       "ht": "",

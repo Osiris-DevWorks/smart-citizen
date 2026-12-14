@@ -54,12 +54,26 @@ from src.utils.sc_telemetry import (
 
 # The reader's state, as MainWindow hands it on: the Overlay tab's switch is
 # off, the reader waits for the game, frames are coming in, or grpcio could
-# not be loaded.
+# not be loaded. Two more for a game that runs but whose feed cannot be used:
+# Star Citizen has run a while and serves no feed (the game version has none,
+# or the game was started before the switch), or the feed answers in a form
+# this version cannot read (the game's telemetry changed).
 STATUS_OFF = "off"
 STATUS_WAITING = "waiting"
 STATUS_LIVE = "live"
 STATUS_NO_READER = "no_reader"
-STATUSES = (STATUS_OFF, STATUS_WAITING, STATUS_LIVE, STATUS_NO_READER)
+STATUS_NO_FEED = "no_feed"
+STATUS_UNREADABLE = "unreadable"
+STATUSES = (STATUS_OFF, STATUS_WAITING, STATUS_LIVE, STATUS_NO_READER,
+            STATUS_NO_FEED, STATUS_UNREADABLE)
+# The statuses that say why there is nothing, by the message they show.
+STATUS_MESSAGES = {
+    STATUS_OFF: "sco.telemetry_off",
+    STATUS_NO_READER: "sco.telemetry_no_reader",
+    STATUS_WAITING: "sco.telemetry_waiting_game",
+    STATUS_NO_FEED: "sco.telemetry_no_feed",
+    STATUS_UNREADABLE: "sco.telemetry_unreadable",
+}
 
 
 def game_info_missing(status: str, snapshot: Optional[TelemetrySnapshot]) -> bool:
@@ -509,13 +523,8 @@ class _TelemetrySection(QWidget):
 
     def message_text(self) -> str:
         """Why there is nothing to show, or "" when there is."""
-        if self.status == STATUS_OFF:
-            return tr("sco.telemetry_off")
-        if self.status == STATUS_NO_READER:
-            return tr("sco.telemetry_no_reader")
-        if self.status == STATUS_WAITING:
-            return tr("sco.telemetry_waiting_game")
-        return ""
+        key = STATUS_MESSAGES.get(self.status)
+        return tr(key) if key else ""
 
     def refresh(self) -> None:
         message = self.message_text()

@@ -4558,6 +4558,14 @@
       "ht": "",
       "at": "Esta versión de Star Citizen aún no envía FPS, ping ni el shard. Necesitan Star Citizen 5.0."
     },
+    "telemetry_no_feed": {
+      "ht": "",
+      "at": "Star Citizen está abierto pero no envía telemetría. Si activaste Leer la telemetría del juego con el juego abierto, reinicia Star Citizen. Si no, puede que esta versión del juego aún no ofrezca telemetría."
+    },
+    "telemetry_unreadable": {
+      "ht": "",
+      "at": "Star Citizen envía una telemetría que esta versión de Smart Citizen no puede leer. La telemetría del juego ha cambiado. Busca una actualización de Smart Citizen."
+    },
     "telemetry_speed": {
       "ht": "",
       "at": "m/s"
@@ -4813,6 +4821,14 @@
     "telemetry_status_no_reader": {
       "ht": "",
       "at": "Falta el lector"
+    },
+    "telemetry_status_no_feed": {
+      "ht": "",
+      "at": "Juego abierto, sin telemetría"
+    },
+    "telemetry_status_unreadable": {
+      "ht": "",
+      "at": "No se puede leer la telemetría del juego"
     },
     "telemetry_data_age": {
       "ht": "",

@@ -4558,6 +4558,14 @@
       "ht": "",
       "at": "Star Citizen'ın bu sürümü henüz FPS, ping ve shard bilgisini göndermiyor. Bunlar için Star Citizen 5.0 gerekiyor."
     },
+    "telemetry_no_feed": {
+      "ht": "",
+      "at": "Star Citizen çalışıyor ama telemetri göndermiyor. Oyun telemetrisini oku seçeneğini oyun açıkken açtıysanız Star Citizen'ı yeniden başlatın. Aksi halde oyunun bu sürümü henüz telemetri sunmuyor olabilir."
+    },
+    "telemetry_unreadable": {
+      "ht": "",
+      "at": "Star Citizen, Smart Citizen'ın bu sürümünün okuyamadığı bir telemetri gönderiyor. Oyunun telemetrisi değişti. Smart Citizen güncellemesi olup olmadığına bakın."
+    },
     "telemetry_speed": {
       "ht": "",
       "at": "m/s"
@@ -4813,6 +4821,14 @@
     "telemetry_status_no_reader": {
       "ht": "",
       "at": "Okuyucu eksik"
+    },
+    "telemetry_status_no_feed": {
+      "ht": "",
+      "at": "Oyun çalışıyor, telemetri yok"
+    },
+    "telemetry_status_unreadable": {
+      "ht": "",
+      "at": "Oyunun telemetrisi okunamıyor"
     },
     "telemetry_data_age": {
       "ht": "",
