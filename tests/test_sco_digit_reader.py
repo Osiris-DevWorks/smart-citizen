@@ -505,3 +505,38 @@ def test_text_further_along_the_line_does_not_hide_the_readout(stem):
     reading = read_signature(w, h, bytes(red), DIGIT_HEIGHT_AT_1600,
                              green=bytes(green), blue=bytes(blue))
     assert reading is not None and reading.text == _expected(path)
+
+
+# #650: the Prospector's Thrust gauge, "000" inside a ring, from the
+# reporter's screenshot (its own folder, so it is no readout fixture). A
+# sliver of the ring's left edge stands beside the zeros at their height.
+THRUST_RING = Path(__file__).parent / "fixtures" / "sco_rejects" / "thrust_ring_650.png"
+RING_SLIVER = (23, 15, 3, 14)
+THRUST_ZEROS = [(36, 15, 9, 14), (47, 15, 8, 14), (57, 15, 9, 14)]
+
+
+def test_a_ring_beside_the_thrust_zeros_is_no_readout():
+    """The sliver matched a 3 or a 6 at about 0.5, but three sharp zeros
+    lifted the row's mean past MIN_READING_SCORE, so with a comma-sized blob
+    on the baseline the gauge read 3,000 or 6,000 and showed as Salvage. A
+    glyph narrower than NARROW_GLYPH of the row's height is a 1 or nothing,
+    and 1,000 is no deposit."""
+    w, _h, red, _green, _blue = _channels(THRUST_RING)
+    row = ([RING_SLIVER] + THRUST_ZEROS, 15, 29)
+    for threshold in sco_digit_reader.THRESHOLDS:
+        assert sco_digit_reader._read_row(w, red, row, threshold) is None
+
+
+def test_the_ring_sliver_reads_as_a_deposit_without_the_narrow_rule(monkeypatch):
+    """The control: with no narrow rule the same row reads as a deposit."""
+    monkeypatch.setattr(sco_digit_reader, "NARROW_GLYPH", 0.0)
+    w, _h, red, _green, _blue = _channels(THRUST_RING)
+    reading = sco_digit_reader._read_row(w, red, ([RING_SLIVER] + THRUST_ZEROS, 15, 29), 180)
+    assert reading is not None and reading.text.endswith(",000")
+
+
+def test_a_narrow_glyph_is_read_as_a_1():
+    """A real 1 is as narrow as the sliver (0.22 of its row's height in
+    hdr15_10000), and still reads."""
+    path = next(p for p in READOUTS if p.stem == "hdr15_10000")
+    assert _read(path).text == "10,000"

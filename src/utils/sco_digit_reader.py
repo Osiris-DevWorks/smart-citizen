@@ -91,6 +91,14 @@ GRID_W, GRID_H = 4, 7
 ALT_MARGIN = 0.15
 ALT_COUNT = 4
 
+# A glyph narrower than this share of its row's height can only be a 1. On
+# the Prospector's Thrust gauge a sliver of the ring beside "000" matched a
+# 3 or a 6 at about 0.5, and three sharp zeros lifted the row's mean past
+# MIN_READING_SCORE, so the gauge showed as Salvage (#650). Every other digit
+# in tests/fixtures/sco is at least 0.38 of its row's height wide, also
+# scaled down to 0.6; a 1 can be 0.22.
+NARROW_GLYPH = 0.34
+
 # A reading must match its reference glyphs at least this well on average,
 # so other white text (desktop clocks and dates while alt-tabbed) stays
 # silent. Real readouts score 0.9+ against the live samples.
@@ -464,9 +472,11 @@ def _read_row(width, red, row, threshold) -> Optional[SignatureReading]:
         if pixels is None:
             return None
         ranked.append(_rank_digit(pixels))
-    # Each digit's best guess, plus runners-up when they're close.
+    # Each digit's best guess, plus runners-up when they're close; a narrow
+    # glyph is a 1 or no digit.
     options = [[r[0]] + [alt for alt in r[1:ALT_COUNT] if r[0][0] - alt[0] <= ALT_MARGIN]
-               for r in ranked]
+               if box[2] >= NARROW_GLYPH * (base - top) else [s for s in r if s[1] == "1"]
+               for box, r in zip(boxes, ranked)]
     best_any = best_decoded = None
     for combo in product(*options):
         if combo[0][1] == "0":

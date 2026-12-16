@@ -108,6 +108,12 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Overlay: Thrust gauge is no scan (#650)",
+        "items": [
+            "Prospector with the overlay on: switch to mining and fire at a rock. No Salvage or FPS label shows under the Thrust gauge's 000, and a rock scan still reads.",
+        ],
+    },
+    {
         "title": "Overlay: new tabs off by default",
         "items": [
             "Install over 3.0.1, start the overlay: the drawer shows Minerals and Crafting only. Item Finder, Commodity, Ship, Player and Info are unticked.",
