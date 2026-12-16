@@ -4,9 +4,8 @@ One place for both links, so the footer logo, the Help panel and the guided
 tour's last step all open the same pages.
 """
 
-# PLACEHOLDER (#602): the Smart Citizen guides page on Karolinger Guides is
-# not published yet. Replace this with the real link before release.
-KAROLINGER_GUIDES_URL = "https://github.com/Osiris-DevWorks/smart-citizen"
+# The Karolinger Guides site (footer logo and Help).
+KAROLINGER_GUIDES_URL = "https://karolinger.games/en/"
 
 # PLACEHOLDER (#602): the Smart Citizen video tutorial is not published yet.
 # Replace this with the real link before release.
