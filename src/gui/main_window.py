@@ -1321,6 +1321,7 @@ class MainWindow(QMainWindow):
         self.overlay_tab.panel_opacity_changed.connect(self._apply_sco_panel_opacity)
         # Read game telemetry (#636): the user.cfg lines and the reader.
         self.overlay_tab.read_telemetry_toggled.connect(self._on_read_telemetry_toggled)
+        self.overlay_tab.telemetry_passphrase_changed.connect(self._restart_telemetry_reader)
         # The drawer's detached tabs and their saved layouts (#631).
         self.overlay_tab.layout_use_requested.connect(self._use_sco_layout)
         self.overlay_tab.layout_save_requested.connect(self._save_sco_layout)
@@ -1341,7 +1342,7 @@ class MainWindow(QMainWindow):
         self._telemetry_status = "off"
         self._telemetry_snapshot = None
         self._telemetry_cfg_failed: list = []
-        self._telemetry_commodity = (None, None)
+        self._telemetry_commodity = (None, None, None)
         # The Item Finder's shop data load (UEX, 4.0.0), and the data and
         # error it last gave, kept for a drawer built after it finished.
         self._uex_shop_worker = None
@@ -9750,7 +9751,9 @@ class MainWindow(QMainWindow):
                 # them back. A file that already has them is not written.
                 self._telemetry_cfg_failed = set_telemetry_in_installed_channels(True)
                 from src.gui.workers import GameTelemetryWorker
-                worker = GameTelemetryWorker()
+                worker = GameTelemetryWorker(passphrases=self._telemetry_passphrases)
+                worker.passphrase_source.connect(
+                    lambda source, w=worker: self._on_telemetry_passphrase_source(w, source))
                 worker.status_changed.connect(
                     lambda status, w=worker: self._on_telemetry_status(w, status))
                 worker.state_changed.connect(
@@ -9764,6 +9767,30 @@ class MainWindow(QMainWindow):
             self._telemetry_status = "off"
             self._telemetry_snapshot = None
         self._show_telemetry()
+
+    @staticmethod
+    def _telemetry_passphrases() -> list:
+        """The telemetry passphrases to offer Star Citizen 5.0, asked by the
+        reader (on its thread) before each connection: each installed
+        channel's game profile, the open channel first, then the one pasted
+        on the Overlay tab."""
+        from src.utils.sc_telemetry import PASTED_SOURCE, profile_passphrases
+        found = profile_passphrases(AppSettings.get_sc_install_root(),
+                                    AppSettings.get_active_channel())
+        pasted = AppSettings.get_sco_telemetry_passphrase()
+        if pasted and all(pasted != phrase for _source, phrase in found):
+            found.append((PASTED_SOURCE, pasted))
+        return found
+
+    def _on_telemetry_passphrase_source(self, worker, source: str):
+        if worker is self._telemetry_worker:
+            self.overlay_tab.set_passphrase_source(source)
+
+    def _restart_telemetry_reader(self):
+        """A new passphrase was pasted: connect again with it now rather
+        than at the reader's next retry."""
+        self._stop_telemetry_reader()
+        self._sync_telemetry_reader()
 
     def _stop_telemetry_reader(self, wait: bool = False):
         worker = getattr(self, "_telemetry_worker", None)
@@ -9806,13 +9833,30 @@ class MainWindow(QMainWindow):
         drawer.set_telemetry(status, snapshot)
         ship = snapshot.ship if snapshot is not None else None
         player = snapshot.player if snapshot is not None else None
-        commodity = ((ship.name or None) if ship is not None else None,
+        here = self._telemetry_terminal(player.location if player is not None else ())
+        commodity = (here,
+                     (ship.name or None) if ship is not None else None,
                      player.wallet if player is not None else None)
         # Five times a second: the routes are worked out again only when the
-        # ship or the wallet changed.
+        # place, the ship or the wallet changed.
         if commodity != self._telemetry_commodity:
             self._telemetry_commodity = commodity
-            drawer.commodity.set_telemetry(ship=commodity[0], wallet=commodity[1])
+            drawer.commodity.set_telemetry(here=commodity[0], ship=commodity[1],
+                                           wallet=commodity[2])
+
+    def _telemetry_terminal(self, location) -> Optional[str]:
+        """The Commodity tab's I'm at from the game's location: the UEX
+        terminal there, or None. Worked out again only when the location or
+        the price data changed (frames come five times a second)."""
+        data = self._uex_commodities
+        key = (tuple(location or ()), id(data))
+        cached = getattr(self, "_telemetry_terminal_cache", None)
+        if cached is not None and cached[0] == key:
+            return cached[1]
+        terminal = data.terminal_at(location) if data is not None and location else None
+        label = terminal.label() if terminal is not None else None
+        self._telemetry_terminal_cache = (key, label)
+        return label
 
     def _push_sco_info(self):
         """Smart Citizen's own state for the drawer's Info tab: the channel,

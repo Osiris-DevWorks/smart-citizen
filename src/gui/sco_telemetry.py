@@ -7,13 +7,18 @@ own switch on the Overlay tab, and detachable like the others (#631):
 * ``ShipSection``: the ship the player sits in: name and master mode, speed
   and G, shields round the ship, hull, fuel and boost bars, the warning
   lights, what state it is in (flying or landed, gear, lights, doors,
-  countermeasures, quantum travel) and its power switches.
-* ``PlayerSection``: wallet, where the player is, the vitals, the body and
-  what is outside.
+  countermeasures), a quantum travel group (destination, arrival, distance
+  left, spool and calibration) while one is under way, and its power
+  switches.
+* ``PlayerSection``: the character's name and what they are doing (operator
+  mode), wallet, where the player is, the contract they track, the vitals,
+  the body and what is outside.
 * ``InfoSection``: a world clock (this PC's time, then two cities in each of
   four regions) and the Executive Hangars' open or closed state with its
   countdown and five lights (``src/utils/exec_hangar.py``), both read without
-  the feed; then how the game runs (state, FPS, ping, server FPS, shard),
+  the feed; then how the game runs (state and mode, FPS and frame time, GPU
+  time and video memory, ping and loss, server FPS and hitches, shard; all
+  but the state need the game's Debug Info switch on),
   Smart Citizen's own state (channel, language, whether the strings are
   applied, the telemetry reader) and how old the UEX data and the
   enhancements are.
@@ -64,8 +69,10 @@ STATUS_LIVE = "live"
 STATUS_NO_READER = "no_reader"
 STATUS_NO_FEED = "no_feed"
 STATUS_UNREADABLE = "unreadable"
+# Star Citizen 5.0 refused every telemetry passphrase there was.
+STATUS_PASSPHRASE = "passphrase"
 STATUSES = (STATUS_OFF, STATUS_WAITING, STATUS_LIVE, STATUS_NO_READER,
-            STATUS_NO_FEED, STATUS_UNREADABLE)
+            STATUS_NO_FEED, STATUS_UNREADABLE, STATUS_PASSPHRASE)
 # The statuses that say why there is nothing, by the message they show.
 STATUS_MESSAGES = {
     STATUS_OFF: "sco.telemetry_off",
@@ -73,6 +80,7 @@ STATUS_MESSAGES = {
     STATUS_WAITING: "sco.telemetry_waiting_game",
     STATUS_NO_FEED: "sco.telemetry_no_feed",
     STATUS_UNREADABLE: "sco.telemetry_unreadable",
+    STATUS_PASSPHRASE: "sco.telemetry_passphrase",
 }
 
 
@@ -197,6 +205,30 @@ def number(value: Optional[float], digits: int = 0, unit: str = "") -> str:
         return DASH
     text = f"{value:,.{digits}f}"
     return f"{text} {unit}" if unit else text
+
+
+def duration_text(seconds: Optional[float]) -> str:
+    """``45 s``, ``3 min 20 s`` or ``2 h 05 min``, or a dash."""
+    if seconds is None:
+        return DASH
+    whole = max(0, int(round(seconds)))
+    if whole < 60:
+        return f"{whole} s"
+    minutes, secs = divmod(whole, 60)
+    if minutes < 60:
+        return f"{minutes} min {secs:02d} s"
+    hours, minutes = divmod(minutes, 60)
+    return f"{hours} h {minutes:02d} min"
+
+
+def distance_text(metres: Optional[float]) -> str:
+    """A distance in m, km, Mm or Gm, whichever reads best, or a dash."""
+    if metres is None:
+        return DASH
+    for unit, size, digits in (("Gm", 1e9, 2), ("Mm", 1e6, 1), ("km", 1e3, 1)):
+        if abs(metres) >= size:
+            return number(metres / size, digits, unit)
+    return number(metres, 0, "m")
 
 
 def vital_label(name: str) -> str:
@@ -475,13 +507,25 @@ class _TelemetrySection(QWidget):
         self._bars: list[LevelBar] = []
         self._roses: list[ShieldRose] = []
 
-    def heading(self) -> QLabel:
+    def heading(self, layout=None) -> QLabel:
         label = _PlainLabel()
         label.setObjectName(HEADING_NAME)
-        self.body_layout.addWidget(label)
+        label.setWordWrap(True)
+        (layout or self.body_layout).addWidget(label)
         return label
 
-    def bar_grid(self, names, caption_key: Callable[[str], str]):
+    @staticmethod
+    def group(parent_layout) -> tuple[QWidget, QVBoxLayout]:
+        """A box of rows that shows only while it has something, added to
+        *parent_layout*."""
+        box = QWidget()
+        layout = QVBoxLayout(box)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(4)
+        parent_layout.addWidget(box)
+        return box, layout
+
+    def bar_grid(self, names, caption_key: Callable[[str], str], layout=None):
         """One row a level: its label, the bar, its figure."""
         grid = QGridLayout()
         grid.setHorizontalSpacing(8)
@@ -497,7 +541,7 @@ class _TelemetrySection(QWidget):
             grid.addWidget(figure, row, 2)
             captions[name], bars[name], figures[name] = caption, bar, figure
             self._bars.append(bar)
-        self.body_layout.addLayout(grid)
+        (layout or self.body_layout).addLayout(grid)
         return captions, bars, figures, caption_key
 
     # -- what MainWindow calls ---------------------------------------------
@@ -545,6 +589,10 @@ class _TelemetrySection(QWidget):
 
 class ShipSection(_TelemetrySection):
     """The ship the player is in."""
+
+    QUANTUM_ROWS = ("arrives", "distance")
+    QUANTUM_BARS = ("spool", "calibration")
+    QUANTUM_UNDER_WAY = ("aligning", "traveling", "cooldown")
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -599,6 +647,13 @@ class ShipSection(_TelemetrySection):
         self._state.setWordWrap(True)
         self.body_layout.addWidget(self._state)
 
+        self._quantum_box, quantum = self.group(self.body_layout)
+        self._quantum_heading = self.heading(quantum)
+        self._quantum = _Readouts(self.QUANTUM_ROWS, lambda name: f"sco.telemetry_quantum_{name}")
+        quantum.addLayout(self._quantum.layout)
+        self._quantum_bars = self.bar_grid(
+            self.QUANTUM_BARS, lambda name: f"sco.telemetry_quantum_{name}", quantum)
+
         self._power_heading = self.heading()
         self._power_grid = QGridLayout()
         self._power_grid.setHorizontalSpacing(10)
@@ -651,6 +706,7 @@ class ShipSection(_TelemetrySection):
         self._fill_lights(ship.lights)
         self._state_heading.setText(tr("sco.telemetry_ship_state"))
         self._state.setText(self.state_text(ship))
+        self._fill_quantum(ship)
         self._power_heading.setText(tr("sco.telemetry_power"))
         powered = dict(ship.power)
         for name, (caption, value) in self._power.items():
@@ -666,7 +722,7 @@ class ShipSection(_TelemetrySection):
     @staticmethod
     def state_text(ship) -> str:
         """The ship's state in a line: flying or landed, gear, lights, doors,
-        countermeasures and any quantum travel."""
+        countermeasures (quantum travel has its own group)."""
         parts = []
         if ship.landed is not None:
             parts.append(tr("sco.telemetry_landed" if ship.landed else "sco.telemetry_flying"))
@@ -684,14 +740,37 @@ class ShipSection(_TelemetrySection):
             parts.append(tr("sco.telemetry_decoys", count=ship.decoys))
         if ship.noise is not None:
             parts.append(tr("sco.telemetry_noise", count=ship.noise))
-        if ship.quantum_state in ("aligning", "traveling", "cooldown"):
-            text = tr(f"sco.telemetry_quantum_{ship.quantum_state}")
-            if ship.quantum_destination and ship.quantum_state != "cooldown":
-                text += f" → {ship.quantum_destination}"
-            if ship.quantum_eta_s is not None and ship.quantum_state == "traveling":
-                text += f" ({ship.quantum_eta_s:.0f} s)"
-            parts.append(text)
         return "  ·  ".join(parts) or DASH
+
+    @classmethod
+    def quantum_heading(cls, ship) -> str:
+        """``Quantum travel → Hurston``: what the drive does, and where to."""
+        if ship.quantum_state not in cls.QUANTUM_UNDER_WAY:
+            return tr("sco.telemetry_quantum_drive")
+        text = tr(f"sco.telemetry_quantum_{ship.quantum_state}")
+        if ship.quantum_destination and ship.quantum_state != "cooldown":
+            text += f" → {ship.quantum_destination}"
+        return text
+
+    def _fill_quantum(self, ship) -> None:
+        """The quantum group, while a jump is spooling, under way or cooling
+        down."""
+        spooling = bool(ship.quantum_spool)
+        shown = ship.quantum_state in self.QUANTUM_UNDER_WAY or spooling
+        self._quantum_box.setVisible(shown)
+        if not shown:
+            return
+        self._quantum_heading.setText(self.quantum_heading(ship))
+        self._quantum.retranslate()
+        traveling = ship.quantum_state == "traveling"
+        self._quantum.set("arrives", duration_text(ship.quantum_eta_s) if traveling else "")
+        self._quantum.set("distance", distance_text(ship.quantum_distance_m))
+        captions, bars, figures, caption_key = self._quantum_bars
+        for name in self.QUANTUM_BARS:
+            level = getattr(ship, f"quantum_{name}")
+            captions[name].setText(tr(caption_key(name)))
+            bars[name].set_level(level)
+            figures[name].setText(percent(level))
 
     def _fill_lights(self, lights) -> None:
         names = [name for name, _ in lights]
@@ -719,11 +798,22 @@ class PlayerSection(_TelemetrySection):
     """The player: wallet, where they are, vitals, body and outside."""
 
     WHERE_ROWS = ("where", "zone", "seat")
+    CONTRACT_ROWS = ("from", "now", "done", "ends")
     BODY_ROWS = ("heart_rate", "body_temperature", "gravity", "crime_stat")
     OUTSIDE_ROWS = ("air", "temperature", "radiation")
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        top = QHBoxLayout()
+        self._name = _PlainLabel()
+        self._name.setObjectName(TITLE_NAME)
+        self._name.setWordWrap(True)
+        top.addWidget(self._name, 1)
+        self._mode = _PlainLabel()
+        self._mode.setProperty("tag", "mode")
+        self._mode.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        top.addWidget(self._mode, 0, Qt.AlignmentFlag.AlignTop)
+        self.body_layout.addLayout(top)
         self._wallet = _PlainLabel(DASH)
         self._wallet.setObjectName(BIG_NAME)
         self.body_layout.addWidget(self._wallet)
@@ -731,6 +821,14 @@ class PlayerSection(_TelemetrySection):
         self.body_layout.addWidget(self._wallet_caption)
         self._where = _Readouts(self.WHERE_ROWS, lambda name: f"sco.telemetry_{name}")
         self.body_layout.addLayout(self._where.layout)
+        self._contract_box, contract = self.group(self.body_layout)
+        self._contract_heading = self.heading(contract)
+        self._contract_title = _PlainLabel()
+        self._contract_title.setWordWrap(True)
+        contract.addWidget(self._contract_title)
+        self._contract = _Readouts(self.CONTRACT_ROWS,
+                                   lambda name: f"sco.telemetry_contract_{name}")
+        contract.addLayout(self._contract.layout)
         self._vitals_heading = self.heading()
         self._vitals = self.bar_grid(VITAL_BARS, lambda name: f"sco.telemetry_vital_{name}")
         self._body_heading = self.heading()
@@ -754,6 +852,12 @@ class PlayerSection(_TelemetrySection):
         # Only called once message_text() found the player.
         assert self.snapshot is not None and self.snapshot.player is not None
         player = self.snapshot.player
+        self._name.setText(player.name)
+        self._name.setVisible(bool(player.name))
+        mode = player.operator_mode
+        self._mode.setText(tr(f"sco.telemetry_operator_{mode}").upper() if mode else "")
+        self._mode.setVisible(bool(mode))
+        self._fill_contract(player.contract, self.snapshot.game_time_ms)
         self._wallet.setText(DASH if player.wallet is None else f"{player.wallet:,} aUEC")
         self._wallet_caption.setText(tr("sco.telemetry_wallet"))
         for rows in (self._where, self._body_rows, self._outside):
@@ -788,13 +892,39 @@ class PlayerSection(_TelemetrySection):
         self._outside.set("temperature", number(player.outside_temperature, 0, "°C"))
         self._outside.set("radiation", number(player.radiation, 2))
 
+    def _fill_contract(self, contract, game_time_ms: Optional[int]) -> None:
+        """The tracked contract, hidden while none is tracked."""
+        self._contract_box.setVisible(contract is not None)
+        if contract is None:
+            return
+        self._contract_heading.setText(tr("sco.telemetry_contract"))
+        self._contract_title.setText(contract.title or DASH)
+        self._contract.retranslate()
+        self._contract.set("from", contract.giver)
+        self._contract.set("now", contract.objective)
+        if contract.total:
+            done = tr("sco.telemetry_contract_progress",
+                      done=contract.done or 0, total=contract.total)
+        else:
+            done = ""
+        self._contract.set("done", done)
+        ends = ""
+        if contract.ends_at_ms:
+            now_ms = game_time_ms or time.time() * 1000
+            ends = duration_text((contract.ends_at_ms - now_ms) / 1000)
+        self._contract.set("ends", ends)
+        for name in ("done", "ends"):
+            shown = self._contract.values[name].text() != DASH
+            self._contract.captions[name].setVisible(shown)
+            self._contract.values[name].setVisible(shown)
+
 
 class InfoSection(_TelemetrySection):
     """How the game runs, Smart Citizen's own state and how old its data is.
     The two lower groups show whatever the reader's state, so the tab never
     only says telemetry is off."""
 
-    GAME_ROWS = ("state", "fps", "ping", "server_fps", "shard")
+    GAME_ROWS = ("state", "fps", "gpu", "ping", "server_fps", "shard")
     APP_ROWS = ("channel", "language", "applied", "reader")
     AGE_ROWS = ("uex_prices", "uex_shops", "enhancements")
     HANGAR_ROWS = ("countdown", "next", "then", "synced")
@@ -936,17 +1066,16 @@ class InfoSection(_TelemetrySection):
         self._game_heading.setText(tr("sco.telemetry_game"))
         reader_message = super().message_text()
         note = reader_message
+        game = self.snapshot.game if self.snapshot is not None and not reader_message else None
         if not note and game_info_missing(self.status, self.snapshot):
             note = tr("sco.telemetry_needs_5_0")
+        elif not note and game is not None and game.fps is None and game.ping_ms is None:
+            # The game sends these only with its Debug Info switch on.
+            note = tr("sco.telemetry_debug_tip")
         self._game_message.setText(note)
         self._game_message.setVisible(bool(note))
-        game = self.snapshot.game if self.snapshot is not None and not reader_message else None
-        self._game.set("state", tr(f"sco.telemetry_state_{game.state}")
-                       if game is not None and game.state else "")
-        self._game.set("fps", number(game.fps) if game else "")
-        self._game.set("ping", number(game.ping_ms, 0, "ms") if game else "")
-        self._game.set("server_fps", number(game.server_fps) if game else "")
-        self._game.set("shard", game.shard if game else "")
+        for name, text in self.game_texts(game).items():
+            self._game.set(name, text)
         self._app_heading.setText(APP_NAME)
         self._app.set("channel", self._channel)
         self._app.set("language", self._language)
@@ -959,6 +1088,33 @@ class InfoSection(_TelemetrySection):
         self._app.set("reader", tr(f"sco.telemetry_status_{self.status}"))
         self._age_heading.setText(tr("sco.telemetry_data_age"))
         self._fill_ages()
+
+    @staticmethod
+    def game_texts(game) -> dict[str, str]:
+        """Each game row's text ("" shows a dash)."""
+        if game is None:
+            return {name: "" for name in InfoSection.GAME_ROWS}
+        state = tr(f"sco.telemetry_state_{game.state}") if game.state else ""
+        if game.game_mode:
+            state = f"{state} · {game.game_mode}" if state else game.game_mode
+        fps = number(game.fps) if game.fps is not None else ""
+        if fps and game.frame_ms is not None:
+            fps += f" · {game.frame_ms:.1f} ms"
+        gpu = number(game.gpu_ms, 1, "ms") if game.gpu_ms is not None else ""
+        if game.vram_used_mb is not None:
+            vram = f"{game.vram_used_mb:,}"
+            if game.vram_budget_mb:
+                vram += f" / {game.vram_budget_mb:,}"
+            vram += " MB"
+            gpu = f"{gpu} · {vram}" if gpu else vram
+        ping = number(game.ping_ms, 0, "ms") if game.ping_ms is not None else ""
+        if ping and game.packet_loss:
+            ping += " · " + tr("sco.telemetry_packet_loss", percent=f"{game.packet_loss:.1f}")
+        server = number(game.server_fps) if game.server_fps is not None else ""
+        if server and game.server_hitches:
+            server += " · " + tr("sco.telemetry_hitches", count=game.server_hitches)
+        return {"state": state, "fps": fps, "gpu": gpu, "ping": ping,
+                "server_fps": server, "shard": game.shard}
 
     def _fill_ages(self) -> None:
         for name in self.AGE_ROWS:

@@ -255,7 +255,7 @@ def _run(qapp, opens, game_running=lambda: False):
     from src.gui.workers import GameTelemetryWorker
     calls = iter(opens)
 
-    def open_stream(address):
+    def open_stream(address, passphrase=None):
         item = next(calls, None)
         if item is None:
             raise ConnectionError("no game")
@@ -407,7 +407,9 @@ class TestWindowWiring:
     def _window(self):
         from src.gui.main_window import MainWindow
         win = MagicMock()
-        win._telemetry_commodity = (None, None)
+        win._telemetry_commodity = (None, None, None)
+        win._uex_commodities = None
+        win._telemetry_terminal = lambda location: MainWindow._telemetry_terminal(win, location)
         win._telemetry_cfg_failed = []
         win._show_telemetry = lambda: MainWindow._show_telemetry(win)
         return win, MainWindow
@@ -419,13 +421,14 @@ class TestWindowWiring:
         win._telemetry_snapshot = TelemetrySnapshot(SHIP, PLAYER, GAME)
         mw._show_telemetry(win)
         drawer.set_telemetry.assert_called_with("live", win._telemetry_snapshot)
-        drawer.commodity.set_telemetry.assert_called_once_with(ship="Gladius", wallet=125000)
+        drawer.commodity.set_telemetry.assert_called_once_with(
+            here=None, ship="Gladius", wallet=125000)
         win.overlay_tab.set_telemetry_status.assert_called_with("live", [], False)
         mw._show_telemetry(win)                             # unchanged: no second render
         drawer.commodity.set_telemetry.assert_called_once()
         win._telemetry_snapshot = None
         mw._show_telemetry(win)
-        drawer.commodity.set_telemetry.assert_called_with(ship=None, wallet=None)
+        drawer.commodity.set_telemetry.assert_called_with(here=None, ship=None, wallet=None)
         win._telemetry_snapshot = TelemetrySnapshot(SHIP, PLAYER, None)     # 4.10
         mw._show_telemetry(win)
         win.overlay_tab.set_telemetry_status.assert_called_with("live", [], True)

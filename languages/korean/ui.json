@@ -4560,7 +4560,7 @@
     },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizen이 실행 중이지만 텔레메트리를 보내지 않습니다. 게임이 실행 중일 때 게임 텔레메트리 읽기를 켰다면 Star Citizen을 다시 시작하세요. 그렇지 않다면 이 버전의 게임은 아직 텔레메트리를 제공하지 않을 수 있습니다."
+      "at": "Star Citizen이 실행 중이지만 텔레메트리를 보내지 않습니다. Star Citizen 5.0에서는 게임 옵션의 FOIP에서 Game Telemetry를 켜세요. 게임 실행 중에 게임 텔레메트리 읽기를 켰다면 Star Citizen을 다시 시작하세요. 그렇지 않다면 이 버전의 게임은 아직 텔레메트리를 제공하지 않을 수 있습니다."
     },
     "telemetry_unreadable": {
       "ht": "",
@@ -4965,6 +4965,110 @@
     "hangar_builtin": {
       "ht": "",
       "at": "내장 시간, 아직 동기화 안 됨"
+    },
+    "telemetry_passphrase": {
+      "ht": "",
+      "at": "Star Citizen이 텔레메트리 암호 문구를 거부했습니다. 다시 생성되었을 수 있습니다. 새 암호 문구를 오버레이 탭에 붙여넣으세요."
+    },
+    "telemetry_status_passphrase": {
+      "ht": "",
+      "at": "잘못된 암호 문구"
+    },
+    "telemetry_quantum_drive": {
+      "ht": "",
+      "at": "퀀텀 드라이브"
+    },
+    "telemetry_quantum_arrives": {
+      "ht": "",
+      "at": "도착까지"
+    },
+    "telemetry_quantum_distance": {
+      "ht": "",
+      "at": "남은 거리"
+    },
+    "telemetry_quantum_spool": {
+      "ht": "",
+      "at": "스풀"
+    },
+    "telemetry_quantum_calibration": {
+      "ht": "",
+      "at": "보정"
+    },
+    "telemetry_contract": {
+      "ht": "",
+      "at": "추적 중인 계약"
+    },
+    "telemetry_contract_from": {
+      "ht": "",
+      "at": "의뢰인"
+    },
+    "telemetry_contract_now": {
+      "ht": "",
+      "at": "현재"
+    },
+    "telemetry_contract_done": {
+      "ht": "",
+      "at": "완료"
+    },
+    "telemetry_contract_ends": {
+      "ht": "",
+      "at": "종료까지"
+    },
+    "telemetry_contract_progress": {
+      "ht": "",
+      "at": "목표 {total}개 중 {done}개"
+    },
+    "telemetry_operator_flight": {
+      "ht": "",
+      "at": "비행"
+    },
+    "telemetry_operator_combat": {
+      "ht": "",
+      "at": "전투"
+    },
+    "telemetry_operator_turret": {
+      "ht": "",
+      "at": "포탑"
+    },
+    "telemetry_operator_missile": {
+      "ht": "",
+      "at": "미사일"
+    },
+    "telemetry_operator_scanning": {
+      "ht": "",
+      "at": "스캔"
+    },
+    "telemetry_operator_mining": {
+      "ht": "",
+      "at": "채광"
+    },
+    "telemetry_operator_quantum": {
+      "ht": "",
+      "at": "퀀텀"
+    },
+    "telemetry_operator_refuel": {
+      "ht": "",
+      "at": "급유"
+    },
+    "telemetry_operator_salvage": {
+      "ht": "",
+      "at": "인양"
+    },
+    "telemetry_gpu": {
+      "ht": "",
+      "at": "GPU"
+    },
+    "telemetry_packet_loss": {
+      "ht": "",
+      "at": "{percent} % 손실"
+    },
+    "telemetry_hitches": {
+      "ht": "",
+      "at": "{count}회 끊김"
+    },
+    "telemetry_debug_tip": {
+      "ht": "",
+      "at": "FPS나 핑이 안 보이나요? Star Citizen 옵션의 FOIP에서 Game Telemetry의 Debug Info를 켜세요."
     }
   },
   "overlay": {
@@ -5354,7 +5458,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "기본값은 꺼짐입니다. 게임의 user.cfg에 세 줄을 추가하고, 끄면 다시 지웁니다. 변경한 뒤 Star Citizen을 다시 시작하세요. Smart Citizen은 데이터를 읽기만 하며 게임에 아무것도 보내지 않습니다. 켜면 함선, 플레이어, 정보 탭도 켜집니다."
+      "at": "기본값은 꺼짐입니다. Star Citizen 5.0에서는 게임 옵션의 FOIP에서 Game Telemetry도 켜세요(Actions는 꺼 둬도 됩니다). Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 게임의 user.cfg에 세 줄을 추가하고, 끄면 그 줄을 지웁니다. 변경한 뒤에는 Star Citizen을 다시 시작하세요. Smart Citizen은 데이터를 읽기만 하고 게임에 아무것도 보내지 않습니다. 켜면 함선, 플레이어, 정보 탭도 켜집니다."
     },
     "telemetry_status": {
       "ht": "",
@@ -5387,6 +5491,26 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "게임 상태(FPS, 핑, 서버), Smart Citizen의 채널, 언어, 적용 상태, 데이터 경과 시간."
+    },
+    "passphrase_placeholder": {
+      "ht": "",
+      "at": "텔레메트리 암호 문구"
+    },
+    "passphrase_paste": {
+      "ht": "",
+      "at": "붙여넣기"
+    },
+    "passphrase_hint": {
+      "ht": "",
+      "at": "Star Citizen이 프로필의 암호 문구를 거부했습니다. 게임에서 옵션, FOIP를 열고 Passphrase를 복사해 여기에 붙여넣으세요."
+    },
+    "passphrase_from_profile": {
+      "ht": "",
+      "at": "암호 문구: {channel} 게임 프로필에서 찾음"
+    },
+    "passphrase_pasted": {
+      "ht": "",
+      "at": "암호 문구: 여기에 붙여넣은 것"
     }
   },
   "shader_cache": {

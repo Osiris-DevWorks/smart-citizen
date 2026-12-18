@@ -4560,7 +4560,7 @@
     },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizen çalışıyor ama telemetri göndermiyor. Oyun telemetrisini oku seçeneğini oyun açıkken açtıysanız Star Citizen'ı yeniden başlatın. Aksi halde oyunun bu sürümü henüz telemetri sunmuyor olabilir."
+      "at": "Star Citizen çalışıyor ama telemetri göndermiyor. Star Citizen 5.0'da oyunun Seçenekler, FOIP bölümündeki Game Telemetry ayarını açın. Oyun çalışırken Oyun telemetrisini oku'yu açtıysanız Star Citizen'ı yeniden başlatın. Aksi halde oyunun bu sürümü henüz telemetri sunmuyor olabilir."
     },
     "telemetry_unreadable": {
       "ht": "",
@@ -4965,6 +4965,110 @@
     "hangar_builtin": {
       "ht": "",
       "at": "Yerleşik saatler, henüz eşitlenmedi"
+    },
+    "telemetry_passphrase": {
+      "ht": "",
+      "at": "Star Citizen telemetri parolasını reddetti. Yeniden oluşturulmuş olabilir. Yenisini Katman sekmesine yapıştırın."
+    },
+    "telemetry_status_passphrase": {
+      "ht": "",
+      "at": "Yanlış parola"
+    },
+    "telemetry_quantum_drive": {
+      "ht": "",
+      "at": "Kuantum sürücü"
+    },
+    "telemetry_quantum_arrives": {
+      "ht": "",
+      "at": "Varış"
+    },
+    "telemetry_quantum_distance": {
+      "ht": "",
+      "at": "Kalan mesafe"
+    },
+    "telemetry_quantum_spool": {
+      "ht": "",
+      "at": "Dolum"
+    },
+    "telemetry_quantum_calibration": {
+      "ht": "",
+      "at": "Kalibrasyon"
+    },
+    "telemetry_contract": {
+      "ht": "",
+      "at": "Takip edilen sözleşme"
+    },
+    "telemetry_contract_from": {
+      "ht": "",
+      "at": "Veren"
+    },
+    "telemetry_contract_now": {
+      "ht": "",
+      "at": "Şimdi"
+    },
+    "telemetry_contract_done": {
+      "ht": "",
+      "at": "Tamamlanan"
+    },
+    "telemetry_contract_ends": {
+      "ht": "",
+      "at": "Bitişe"
+    },
+    "telemetry_contract_progress": {
+      "ht": "",
+      "at": "{total} hedeften {done}"
+    },
+    "telemetry_operator_flight": {
+      "ht": "",
+      "at": "Uçuş"
+    },
+    "telemetry_operator_combat": {
+      "ht": "",
+      "at": "Savaş"
+    },
+    "telemetry_operator_turret": {
+      "ht": "",
+      "at": "Taret"
+    },
+    "telemetry_operator_missile": {
+      "ht": "",
+      "at": "Füze"
+    },
+    "telemetry_operator_scanning": {
+      "ht": "",
+      "at": "Tarama"
+    },
+    "telemetry_operator_mining": {
+      "ht": "",
+      "at": "Madencilik"
+    },
+    "telemetry_operator_quantum": {
+      "ht": "",
+      "at": "Kuantum"
+    },
+    "telemetry_operator_refuel": {
+      "ht": "",
+      "at": "Yakıt ikmali"
+    },
+    "telemetry_operator_salvage": {
+      "ht": "",
+      "at": "Kurtarma"
+    },
+    "telemetry_gpu": {
+      "ht": "",
+      "at": "GPU"
+    },
+    "telemetry_packet_loss": {
+      "ht": "",
+      "at": "%{percent} kayıp"
+    },
+    "telemetry_hitches": {
+      "ht": "",
+      "at": "{count} takılma"
+    },
+    "telemetry_debug_tip": {
+      "ht": "",
+      "at": "FPS veya ping yok mu? Star Citizen'ın Seçenekler, FOIP bölümünde Game Telemetry Debug Info'yu açın."
     }
   },
   "overlay": {
@@ -5354,7 +5458,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Varsayılan olarak kapalı. Oyunun user.cfg dosyasına üç satır ekler, kapatınca bunları kaldırır. Değiştirdikten sonra Star Citizen'ı yeniden başlatın. Smart Citizen verileri yalnızca okur ve oyuna hiçbir şey göndermez. Açmak Gemi, Oyuncu ve Bilgi sekmelerini de açar."
+      "at": "Varsayılan olarak kapalı. Star Citizen 5.0'da oyunun Seçenekler, FOIP bölümündeki Game Telemetry ayarını da açın (Actions kapalı kalabilir). Smart Citizen parolayı oyun profilinizden okur. Ayrıca oyunun user.cfg dosyasına üç satır ekler, kapatınca bunları kaldırır. Değiştirdikten sonra Star Citizen'ı yeniden başlatın. Smart Citizen verileri yalnızca okur ve oyuna asla bir şey göndermez. Açmak Gemi, Oyuncu ve Bilgi sekmelerini de açar."
     },
     "telemetry_status": {
       "ht": "",
@@ -5387,6 +5491,26 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "Oyunun durumu (FPS, ping, sunucu), Smart Citizen'ın kanalı, dili ve uygulama durumu ile verilerinin yaşı."
+    },
+    "passphrase_placeholder": {
+      "ht": "",
+      "at": "Telemetri parolası"
+    },
+    "passphrase_paste": {
+      "ht": "",
+      "at": "Yapıştır"
+    },
+    "passphrase_hint": {
+      "ht": "",
+      "at": "Star Citizen profilindeki parolayı reddetti. Oyunda Seçenekler, FOIP bölümünü açın, Passphrase'i kopyalayıp buraya yapıştırın."
+    },
+    "passphrase_from_profile": {
+      "ht": "",
+      "at": "Parola: {channel} oyun profilinizde bulundu"
+    },
+    "passphrase_pasted": {
+      "ht": "",
+      "at": "Parola: buraya yapıştırılan"
     }
   },
   "shader_cache": {

@@ -4560,7 +4560,7 @@
     },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizen est lancé mais n'envoie pas de télémétrie. Si vous avez activé Lire la télémétrie du jeu pendant que le jeu tournait, redémarrez Star Citizen. Sinon, cette version du jeu ne propose peut-être pas encore de télémétrie."
+      "at": "Star Citizen est lancé mais n'envoie pas de télémétrie. Dans Star Citizen 5.0, activez Game Telemetry dans les Options du jeu, FOIP. Si vous avez activé Lire la télémétrie du jeu pendant que le jeu tournait, redémarrez Star Citizen. Sinon, cette version du jeu n'offre peut-être pas encore de télémétrie."
     },
     "telemetry_unreadable": {
       "ht": "",
@@ -4965,6 +4965,110 @@
     "hangar_builtin": {
       "ht": "",
       "at": "Horaires intégrés, pas encore synchronisés"
+    },
+    "telemetry_passphrase": {
+      "ht": "",
+      "at": "Star Citizen a refusé la phrase secrète de télémétrie. Elle a peut-être été régénérée. Collez la nouvelle dans l'onglet Superposition."
+    },
+    "telemetry_status_passphrase": {
+      "ht": "",
+      "at": "Phrase secrète incorrecte"
+    },
+    "telemetry_quantum_drive": {
+      "ht": "",
+      "at": "Propulseur quantique"
+    },
+    "telemetry_quantum_arrives": {
+      "ht": "",
+      "at": "Arrivée dans"
+    },
+    "telemetry_quantum_distance": {
+      "ht": "",
+      "at": "Distance restante"
+    },
+    "telemetry_quantum_spool": {
+      "ht": "",
+      "at": "Charge"
+    },
+    "telemetry_quantum_calibration": {
+      "ht": "",
+      "at": "Calibrage"
+    },
+    "telemetry_contract": {
+      "ht": "",
+      "at": "Contrat suivi"
+    },
+    "telemetry_contract_from": {
+      "ht": "",
+      "at": "De"
+    },
+    "telemetry_contract_now": {
+      "ht": "",
+      "at": "Maintenant"
+    },
+    "telemetry_contract_done": {
+      "ht": "",
+      "at": "Fait"
+    },
+    "telemetry_contract_ends": {
+      "ht": "",
+      "at": "Se termine dans"
+    },
+    "telemetry_contract_progress": {
+      "ht": "",
+      "at": "{done} objectifs sur {total}"
+    },
+    "telemetry_operator_flight": {
+      "ht": "",
+      "at": "Vol"
+    },
+    "telemetry_operator_combat": {
+      "ht": "",
+      "at": "Combat"
+    },
+    "telemetry_operator_turret": {
+      "ht": "",
+      "at": "Tourelle"
+    },
+    "telemetry_operator_missile": {
+      "ht": "",
+      "at": "Missile"
+    },
+    "telemetry_operator_scanning": {
+      "ht": "",
+      "at": "Scan"
+    },
+    "telemetry_operator_mining": {
+      "ht": "",
+      "at": "Minage"
+    },
+    "telemetry_operator_quantum": {
+      "ht": "",
+      "at": "Quantique"
+    },
+    "telemetry_operator_refuel": {
+      "ht": "",
+      "at": "Ravitaillement"
+    },
+    "telemetry_operator_salvage": {
+      "ht": "",
+      "at": "Récupération"
+    },
+    "telemetry_gpu": {
+      "ht": "",
+      "at": "GPU"
+    },
+    "telemetry_packet_loss": {
+      "ht": "",
+      "at": "{percent} % perdus"
+    },
+    "telemetry_hitches": {
+      "ht": "",
+      "at": "{count} saccades"
+    },
+    "telemetry_debug_tip": {
+      "ht": "",
+      "at": "Pas de FPS ni de ping ? Activez Debug Info de Game Telemetry dans les Options de Star Citizen, FOIP."
     }
   },
   "overlay": {
@@ -5354,7 +5458,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Désactivé par défaut. Ajoute trois lignes au user.cfg du jeu, et les retire quand vous le désactivez. Redémarrez Star Citizen après un changement. Smart Citizen ne fait que lire les données et n'envoie jamais rien au jeu. L'activer active aussi les onglets Vaisseau, Joueur et Infos."
+      "at": "Désactivé par défaut. Dans Star Citizen 5.0, activez aussi Game Telemetry dans les Options du jeu, FOIP (Actions peut rester désactivé). Smart Citizen lit la phrase secrète dans votre profil de jeu. Il ajoute aussi trois lignes au user.cfg du jeu, et le désactiver les retire. Redémarrez Star Citizen après un changement. Smart Citizen lit seulement les données et n'envoie jamais rien au jeu. L'activer active aussi les onglets Vaisseau, Joueur et Info."
     },
     "telemetry_status": {
       "ht": "",
@@ -5387,6 +5491,26 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "Comment tourne le jeu (FPS, ping, serveur), le canal, la langue et l'état d'application de Smart Citizen, et l'âge de ses données."
+    },
+    "passphrase_placeholder": {
+      "ht": "",
+      "at": "Phrase secrète de télémétrie"
+    },
+    "passphrase_paste": {
+      "ht": "",
+      "at": "Coller"
+    },
+    "passphrase_hint": {
+      "ht": "",
+      "at": "Star Citizen a refusé la phrase secrète de son profil. Dans le jeu, ouvrez Options, FOIP, copiez la Passphrase et collez-la ici."
+    },
+    "passphrase_from_profile": {
+      "ht": "",
+      "at": "Phrase secrète : trouvée dans votre profil de jeu {channel}"
+    },
+    "passphrase_pasted": {
+      "ht": "",
+      "at": "Phrase secrète : celle collée ici"
     }
   },
   "shader_cache": {

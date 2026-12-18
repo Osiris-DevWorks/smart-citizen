@@ -4560,7 +4560,7 @@
     },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "星際公民正在執行，但沒有傳送遙測資料。如果你是在遊戲執行時開啟了讀取遊戲遙測，請重新啟動星際公民。否則，此版本的遊戲可能尚未提供遙測。"
+      "at": "Star Citizen 正在執行,但沒有傳送遙測。在 Star Citizen 5.0 中,請在遊戲的選項 FOIP 中開啟 Game Telemetry。如果你是在遊戲執行時開啟了讀取遊戲遙測,請重新啟動 Star Citizen。否則這個版本的遊戲可能還沒有提供遙測。"
     },
     "telemetry_unreadable": {
       "ht": "",
@@ -4965,6 +4965,110 @@
     "hangar_builtin": {
       "ht": "",
       "at": "內建時間，尚未同步"
+    },
+    "telemetry_passphrase": {
+      "ht": "",
+      "at": "Star Citizen 拒絕了遙測通關密語。它可能已重新產生。請將新密語貼到疊加層分頁。"
+    },
+    "telemetry_status_passphrase": {
+      "ht": "",
+      "at": "通關密語錯誤"
+    },
+    "telemetry_quantum_drive": {
+      "ht": "",
+      "at": "量子引擎"
+    },
+    "telemetry_quantum_arrives": {
+      "ht": "",
+      "at": "抵達還需"
+    },
+    "telemetry_quantum_distance": {
+      "ht": "",
+      "at": "剩餘距離"
+    },
+    "telemetry_quantum_spool": {
+      "ht": "",
+      "at": "充能"
+    },
+    "telemetry_quantum_calibration": {
+      "ht": "",
+      "at": "校準"
+    },
+    "telemetry_contract": {
+      "ht": "",
+      "at": "追蹤的合約"
+    },
+    "telemetry_contract_from": {
+      "ht": "",
+      "at": "發布者"
+    },
+    "telemetry_contract_now": {
+      "ht": "",
+      "at": "目前"
+    },
+    "telemetry_contract_done": {
+      "ht": "",
+      "at": "已完成"
+    },
+    "telemetry_contract_ends": {
+      "ht": "",
+      "at": "剩餘時間"
+    },
+    "telemetry_contract_progress": {
+      "ht": "",
+      "at": "{done}/{total} 個目標"
+    },
+    "telemetry_operator_flight": {
+      "ht": "",
+      "at": "飛行"
+    },
+    "telemetry_operator_combat": {
+      "ht": "",
+      "at": "戰鬥"
+    },
+    "telemetry_operator_turret": {
+      "ht": "",
+      "at": "砲塔"
+    },
+    "telemetry_operator_missile": {
+      "ht": "",
+      "at": "飛彈"
+    },
+    "telemetry_operator_scanning": {
+      "ht": "",
+      "at": "掃描"
+    },
+    "telemetry_operator_mining": {
+      "ht": "",
+      "at": "採礦"
+    },
+    "telemetry_operator_quantum": {
+      "ht": "",
+      "at": "量子"
+    },
+    "telemetry_operator_refuel": {
+      "ht": "",
+      "at": "加油"
+    },
+    "telemetry_operator_salvage": {
+      "ht": "",
+      "at": "打撈"
+    },
+    "telemetry_gpu": {
+      "ht": "",
+      "at": "GPU"
+    },
+    "telemetry_packet_loss": {
+      "ht": "",
+      "at": "掉包 {percent} %"
+    },
+    "telemetry_hitches": {
+      "ht": "",
+      "at": "{count} 次卡頓"
+    },
+    "telemetry_debug_tip": {
+      "ht": "",
+      "at": "沒有 FPS 或延遲?請在 Star Citizen 的選項 FOIP 中開啟 Game Telemetry 的 Debug Info。"
     }
   },
   "overlay": {
@@ -5354,7 +5458,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "預設關閉。開啟後會在遊戲的 user.cfg 中加入三行，關閉時會移除。變更後請重新啟動 Star Citizen。Smart Citizen 只讀取資料，從不向遊戲傳送任何內容。開啟後也會開啟艦船、玩家和資訊分頁。"
+      "at": "預設關閉。在 Star Citizen 5.0 中,還需在遊戲的選項 FOIP 中開啟 Game Telemetry(Actions 可以保持關閉)。Smart Citizen 會從你的遊戲檔案中讀取通關密語。它也會在遊戲的 user.cfg 中加入三行,關閉時會刪除它們。變更後請重新啟動 Star Citizen。Smart Citizen 只讀取資料,從不向遊戲傳送任何內容。開啟它也會開啟飛船、玩家和資訊分頁。"
     },
     "telemetry_status": {
       "ht": "",
@@ -5387,6 +5491,26 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "遊戲執行情況（FPS、延遲、伺服器）、Smart Citizen 的頻道、語言和套用狀態，以及資料時效。"
+    },
+    "passphrase_placeholder": {
+      "ht": "",
+      "at": "遙測通關密語"
+    },
+    "passphrase_paste": {
+      "ht": "",
+      "at": "貼上"
+    },
+    "passphrase_hint": {
+      "ht": "",
+      "at": "Star Citizen 拒絕了其檔案中的通關密語。請在遊戲中開啟選項 FOIP,複製 Passphrase 並貼到這裡。"
+    },
+    "passphrase_from_profile": {
+      "ht": "",
+      "at": "通關密語:在你的 {channel} 遊戲檔案中找到"
+    },
+    "passphrase_pasted": {
+      "ht": "",
+      "at": "通關密語:貼在這裡的密語"
     }
   },
   "shader_cache": {

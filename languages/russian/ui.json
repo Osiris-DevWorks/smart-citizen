@@ -4324,7 +4324,7 @@
     },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizen запущен, но не передаёт телеметрию. Если вы включили «Читать телеметрию игры», когда игра уже была запущена, перезапустите Star Citizen. Иначе эта версия игры, возможно, ещё не поддерживает телеметрию."
+      "at": "Star Citizen запущен, но не отправляет телеметрию. В Star Citizen 5.0 включите Game Telemetry в настройках игры, раздел FOIP. Если вы включили «Читать телеметрию игры» при запущенной игре, перезапустите Star Citizen. Иначе эта версия игры, возможно, ещё не поддерживает телеметрию."
     },
     "telemetry_unreadable": {
       "ht": "",
@@ -4729,6 +4729,110 @@
     "hangar_builtin": {
       "ht": "",
       "at": "Встроенное время, ещё не синхронизировано"
+    },
+    "telemetry_passphrase": {
+      "ht": "",
+      "at": "Star Citizen отклонил кодовую фразу телеметрии. Возможно, её создали заново. Вставьте новую на вкладке Оверлей."
+    },
+    "telemetry_status_passphrase": {
+      "ht": "",
+      "at": "Неверная кодовая фраза"
+    },
+    "telemetry_quantum_drive": {
+      "ht": "",
+      "at": "Квантовый двигатель"
+    },
+    "telemetry_quantum_arrives": {
+      "ht": "",
+      "at": "Прибытие через"
+    },
+    "telemetry_quantum_distance": {
+      "ht": "",
+      "at": "Осталось"
+    },
+    "telemetry_quantum_spool": {
+      "ht": "",
+      "at": "Раскрутка"
+    },
+    "telemetry_quantum_calibration": {
+      "ht": "",
+      "at": "Калибровка"
+    },
+    "telemetry_contract": {
+      "ht": "",
+      "at": "Отслеживаемый контракт"
+    },
+    "telemetry_contract_from": {
+      "ht": "",
+      "at": "От"
+    },
+    "telemetry_contract_now": {
+      "ht": "",
+      "at": "Сейчас"
+    },
+    "telemetry_contract_done": {
+      "ht": "",
+      "at": "Выполнено"
+    },
+    "telemetry_contract_ends": {
+      "ht": "",
+      "at": "Закончится через"
+    },
+    "telemetry_contract_progress": {
+      "ht": "",
+      "at": "{done} из {total} задач"
+    },
+    "telemetry_operator_flight": {
+      "ht": "",
+      "at": "Полёт"
+    },
+    "telemetry_operator_combat": {
+      "ht": "",
+      "at": "Бой"
+    },
+    "telemetry_operator_turret": {
+      "ht": "",
+      "at": "Турель"
+    },
+    "telemetry_operator_missile": {
+      "ht": "",
+      "at": "Ракеты"
+    },
+    "telemetry_operator_scanning": {
+      "ht": "",
+      "at": "Сканирование"
+    },
+    "telemetry_operator_mining": {
+      "ht": "",
+      "at": "Добыча"
+    },
+    "telemetry_operator_quantum": {
+      "ht": "",
+      "at": "Квант"
+    },
+    "telemetry_operator_refuel": {
+      "ht": "",
+      "at": "Заправка"
+    },
+    "telemetry_operator_salvage": {
+      "ht": "",
+      "at": "Утилизация"
+    },
+    "telemetry_gpu": {
+      "ht": "",
+      "at": "GPU"
+    },
+    "telemetry_packet_loss": {
+      "ht": "",
+      "at": "{percent} % потерь"
+    },
+    "telemetry_hitches": {
+      "ht": "",
+      "at": "{count} подвисаний"
+    },
+    "telemetry_debug_tip": {
+      "ht": "",
+      "at": "Нет FPS или пинга? Включите Debug Info у Game Telemetry в настройках Star Citizen, раздел FOIP."
     }
   },
   "overlay": {
@@ -5118,7 +5222,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "По умолчанию выключено. Добавляет три строки в user.cfg игры, а выключение убирает их. Перезапустите Star Citizen после изменения. Smart Citizen только читает данные и ничего не отправляет в игру. Включение также включает вкладки Корабль, Игрок и Инфо."
+      "at": "По умолчанию выключено. В Star Citizen 5.0 также включите Game Telemetry в настройках игры, раздел FOIP (Actions можно не включать). Smart Citizen читает кодовую фразу из вашего игрового профиля. Он также добавляет три строки в user.cfg игры, а выключение убирает их. Перезапустите Star Citizen после изменения. Smart Citizen только читает данные и ничего не отправляет в игру. Включение также включает вкладки Корабль, Игрок и Инфо."
     },
     "telemetry_status": {
       "ht": "",
@@ -5151,6 +5255,26 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "Как работает игра (FPS, пинг, сервер), канал, язык и состояние применения Smart Citizen и возраст его данных."
+    },
+    "passphrase_placeholder": {
+      "ht": "",
+      "at": "Кодовая фраза телеметрии"
+    },
+    "passphrase_paste": {
+      "ht": "",
+      "at": "Вставить"
+    },
+    "passphrase_hint": {
+      "ht": "",
+      "at": "Star Citizen отклонил кодовую фразу из своего профиля. В игре откройте настройки, FOIP, скопируйте Passphrase и вставьте её сюда."
+    },
+    "passphrase_from_profile": {
+      "ht": "",
+      "at": "Кодовая фраза: найдена в вашем игровом профиле {channel}"
+    },
+    "passphrase_pasted": {
+      "ht": "",
+      "at": "Кодовая фраза: вставленная здесь"
     }
   },
   "tutorial": {

@@ -4560,7 +4560,7 @@
     },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizen está abierto pero no envía telemetría. Si activaste Leer la telemetría del juego con el juego abierto, reinicia Star Citizen. Si no, puede que esta versión del juego aún no ofrezca telemetría."
+      "at": "Star Citizen está en marcha pero no envía telemetría. En Star Citizen 5.0, activa Game Telemetry en las Opciones del juego, FOIP. Si activaste Leer la telemetría del juego con el juego en marcha, reinicia Star Citizen. Si no, puede que esta versión del juego aún no ofrezca telemetría."
     },
     "telemetry_unreadable": {
       "ht": "",
@@ -4965,6 +4965,110 @@
     "hangar_builtin": {
       "ht": "",
       "at": "Horas integradas, aún sin sincronizar"
+    },
+    "telemetry_passphrase": {
+      "ht": "",
+      "at": "Star Citizen rechazó la frase de acceso de telemetría. Puede que se haya regenerado. Pega la nueva en la pestaña Superposición."
+    },
+    "telemetry_status_passphrase": {
+      "ht": "",
+      "at": "Frase de acceso incorrecta"
+    },
+    "telemetry_quantum_drive": {
+      "ht": "",
+      "at": "Motor cuántico"
+    },
+    "telemetry_quantum_arrives": {
+      "ht": "",
+      "at": "Llega en"
+    },
+    "telemetry_quantum_distance": {
+      "ht": "",
+      "at": "Distancia restante"
+    },
+    "telemetry_quantum_spool": {
+      "ht": "",
+      "at": "Carga"
+    },
+    "telemetry_quantum_calibration": {
+      "ht": "",
+      "at": "Calibración"
+    },
+    "telemetry_contract": {
+      "ht": "",
+      "at": "Contrato seguido"
+    },
+    "telemetry_contract_from": {
+      "ht": "",
+      "at": "De"
+    },
+    "telemetry_contract_now": {
+      "ht": "",
+      "at": "Ahora"
+    },
+    "telemetry_contract_done": {
+      "ht": "",
+      "at": "Hecho"
+    },
+    "telemetry_contract_ends": {
+      "ht": "",
+      "at": "Termina en"
+    },
+    "telemetry_contract_progress": {
+      "ht": "",
+      "at": "{done} de {total} objetivos"
+    },
+    "telemetry_operator_flight": {
+      "ht": "",
+      "at": "Vuelo"
+    },
+    "telemetry_operator_combat": {
+      "ht": "",
+      "at": "Combate"
+    },
+    "telemetry_operator_turret": {
+      "ht": "",
+      "at": "Torreta"
+    },
+    "telemetry_operator_missile": {
+      "ht": "",
+      "at": "Misil"
+    },
+    "telemetry_operator_scanning": {
+      "ht": "",
+      "at": "Escaneo"
+    },
+    "telemetry_operator_mining": {
+      "ht": "",
+      "at": "Minería"
+    },
+    "telemetry_operator_quantum": {
+      "ht": "",
+      "at": "Cuántico"
+    },
+    "telemetry_operator_refuel": {
+      "ht": "",
+      "at": "Repostaje"
+    },
+    "telemetry_operator_salvage": {
+      "ht": "",
+      "at": "Rescate"
+    },
+    "telemetry_gpu": {
+      "ht": "",
+      "at": "GPU"
+    },
+    "telemetry_packet_loss": {
+      "ht": "",
+      "at": "{percent} % perdido"
+    },
+    "telemetry_hitches": {
+      "ht": "",
+      "at": "{count} tirones"
+    },
+    "telemetry_debug_tip": {
+      "ht": "",
+      "at": "¿Sin FPS ni ping? Activa Debug Info de Game Telemetry en las Opciones de Star Citizen, FOIP."
     }
   },
   "overlay": {
@@ -5354,7 +5458,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Desactivado por defecto. Añade tres líneas al user.cfg del juego y desactivarlo las quita. Reinicia Star Citizen después de cambiarlo. Smart Citizen solo lee los datos y nunca envía nada al juego. Activarlo también activa las pestañas Nave, Jugador e Info."
+      "at": "Desactivado por defecto. En Star Citizen 5.0, activa también Game Telemetry en las Opciones del juego, FOIP (Actions puede quedarse desactivado). Smart Citizen lee la frase de acceso de tu perfil del juego. También añade tres líneas al user.cfg del juego, y desactivarlo las quita. Reinicia Star Citizen después de cambiarlo. Smart Citizen solo lee los datos y nunca envía nada al juego. Activarlo también activa las pestañas Nave, Jugador e Info."
     },
     "telemetry_status": {
       "ht": "",
@@ -5387,6 +5491,26 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "Cómo va el juego (FPS, ping, servidor), el canal, idioma y estado de aplicación de Smart Citizen, y la antigüedad de sus datos."
+    },
+    "passphrase_placeholder": {
+      "ht": "",
+      "at": "Frase de acceso de telemetría"
+    },
+    "passphrase_paste": {
+      "ht": "",
+      "at": "Pegar"
+    },
+    "passphrase_hint": {
+      "ht": "",
+      "at": "Star Citizen rechazó la frase de acceso de su perfil. En el juego, abre Opciones, FOIP, copia la Passphrase y pégala aquí."
+    },
+    "passphrase_from_profile": {
+      "ht": "",
+      "at": "Frase de acceso: encontrada en tu perfil del juego de {channel}"
+    },
+    "passphrase_pasted": {
+      "ht": "",
+      "at": "Frase de acceso: la pegada aquí"
     }
   },
   "shader_cache": {

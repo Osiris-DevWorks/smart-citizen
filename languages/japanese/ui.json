@@ -4560,7 +4560,7 @@
     },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizenは起動していますが、テレメトリーを送信していません。ゲームの起動中に「ゲームテレメトリーを読み取る」をオンにした場合は、Star Citizenを再起動してください。そうでなければ、このバージョンのゲームはまだテレメトリーに対応していない可能性があります。"
+      "at": "Star Citizen は起動していますが、テレメトリーを送っていません。Star Citizen 5.0 では、ゲームのオプションの FOIP で Game Telemetry をオンにしてください。ゲームの起動中に「ゲームテレメトリーを読み取る」をオンにした場合は、Star Citizen を再起動してください。それ以外の場合、このバージョンのゲームはまだテレメトリーに対応していない可能性があります。"
     },
     "telemetry_unreadable": {
       "ht": "",
@@ -4965,6 +4965,110 @@
     "hangar_builtin": {
       "ht": "",
       "at": "内蔵の時刻（未同期）"
+    },
+    "telemetry_passphrase": {
+      "ht": "",
+      "at": "Star Citizen がテレメトリーのパスフレーズを拒否しました。再生成された可能性があります。新しいものをオーバーレイタブに貼り付けてください。"
+    },
+    "telemetry_status_passphrase": {
+      "ht": "",
+      "at": "パスフレーズが違います"
+    },
+    "telemetry_quantum_drive": {
+      "ht": "",
+      "at": "量子ドライブ"
+    },
+    "telemetry_quantum_arrives": {
+      "ht": "",
+      "at": "到着まで"
+    },
+    "telemetry_quantum_distance": {
+      "ht": "",
+      "at": "残り距離"
+    },
+    "telemetry_quantum_spool": {
+      "ht": "",
+      "at": "スプール"
+    },
+    "telemetry_quantum_calibration": {
+      "ht": "",
+      "at": "キャリブレーション"
+    },
+    "telemetry_contract": {
+      "ht": "",
+      "at": "追跡中の契約"
+    },
+    "telemetry_contract_from": {
+      "ht": "",
+      "at": "依頼主"
+    },
+    "telemetry_contract_now": {
+      "ht": "",
+      "at": "現在"
+    },
+    "telemetry_contract_done": {
+      "ht": "",
+      "at": "完了"
+    },
+    "telemetry_contract_ends": {
+      "ht": "",
+      "at": "終了まで"
+    },
+    "telemetry_contract_progress": {
+      "ht": "",
+      "at": "目標 {total} 件中 {done} 件"
+    },
+    "telemetry_operator_flight": {
+      "ht": "",
+      "at": "飛行"
+    },
+    "telemetry_operator_combat": {
+      "ht": "",
+      "at": "戦闘"
+    },
+    "telemetry_operator_turret": {
+      "ht": "",
+      "at": "砲塔"
+    },
+    "telemetry_operator_missile": {
+      "ht": "",
+      "at": "ミサイル"
+    },
+    "telemetry_operator_scanning": {
+      "ht": "",
+      "at": "スキャン"
+    },
+    "telemetry_operator_mining": {
+      "ht": "",
+      "at": "採掘"
+    },
+    "telemetry_operator_quantum": {
+      "ht": "",
+      "at": "量子"
+    },
+    "telemetry_operator_refuel": {
+      "ht": "",
+      "at": "給油"
+    },
+    "telemetry_operator_salvage": {
+      "ht": "",
+      "at": "サルベージ"
+    },
+    "telemetry_gpu": {
+      "ht": "",
+      "at": "GPU"
+    },
+    "telemetry_packet_loss": {
+      "ht": "",
+      "at": "{percent} % 損失"
+    },
+    "telemetry_hitches": {
+      "ht": "",
+      "at": "{count} 回のカクつき"
+    },
+    "telemetry_debug_tip": {
+      "ht": "",
+      "at": "FPS や Ping が出ませんか? Star Citizen のオプションの FOIP で Game Telemetry の Debug Info をオンにしてください。"
     }
   },
   "overlay": {
@@ -5354,7 +5458,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "初期設定はオフです。ゲームの user.cfg に3行を追加し、オフにすると削除します。変更後は Star Citizen を再起動してください。Smart Citizen はデータを読み取るだけで、ゲームには何も送信しません。オンにすると艦船、プレイヤー、情報タブもオンになります。"
+      "at": "既定ではオフです。Star Citizen 5.0 では、ゲームのオプションの FOIP で Game Telemetry もオンにしてください(Actions はオフのままで構いません)。Smart Citizen はパスフレーズをゲームのプロフィールから読み取ります。また、ゲームの user.cfg に 3 行を追加し、オフにすると削除します。変更後は Star Citizen を再起動してください。Smart Citizen はデータを読むだけで、ゲームに何も送りません。オンにすると、船、プレイヤー、情報タブもオンになります。"
     },
     "telemetry_status": {
       "ht": "",
@@ -5387,6 +5491,26 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "ゲームの動作 (FPS、Ping、サーバー)、Smart Citizen のチャンネル、言語、適用状態、データの経過時間。"
+    },
+    "passphrase_placeholder": {
+      "ht": "",
+      "at": "テレメトリーのパスフレーズ"
+    },
+    "passphrase_paste": {
+      "ht": "",
+      "at": "貼り付け"
+    },
+    "passphrase_hint": {
+      "ht": "",
+      "at": "Star Citizen がプロフィールのパスフレーズを拒否しました。ゲームでオプションの FOIP を開き、Passphrase をコピーしてここに貼り付けてください。"
+    },
+    "passphrase_from_profile": {
+      "ht": "",
+      "at": "パスフレーズ: {channel} のゲームプロフィールで見つかりました"
+    },
+    "passphrase_pasted": {
+      "ht": "",
+      "at": "パスフレーズ: ここに貼り付けたもの"
     }
   },
   "shader_cache": {

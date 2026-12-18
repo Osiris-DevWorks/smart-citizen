@@ -587,7 +587,19 @@ class GameTelemetryWorker(QThread):
     * ``STATUS_UNREADABLE``: the game answers, but with frames none of which
       this version can read for ``UNREADABLE_AFTER_S``, or without the one
       call it reads (gRPC's UNIMPLEMENTED): the game's telemetry changed.
+    * ``STATUS_PASSPHRASE``: the game refused every passphrase there was
+      (gRPC's UNAUTHENTICATED or PERMISSION_DENIED; none at all counts too).
     * ``STATUS_NO_READER``: grpcio could not be loaded; the worker then ends.
+
+    The passphrase (Star Citizen 5.0 asks for one) is asked of
+    ``passphrases`` before each connection: ``(source, passphrase)`` pairs,
+    the game profile's of each channel and the one pasted on the Overlay tab,
+    read afresh each time because the game's Regenerate makes a new one and
+    drops the apps connected. The one the game last took goes first; a
+    refused one moves on to the next at once. ``passphrase_source`` gives the
+    source of the one the game took (a channel's name, ``PASTED_SOURCE``, or
+    "" for none sent), each time the feed starts. A passphrase is never
+    logged.
 
     A failed connection is logged once a streak with its gRPC status code
     (UNAVAILABLE: nothing serves the port), again when the code changes.
@@ -597,6 +609,9 @@ class GameTelemetryWorker(QThread):
 
     state_changed = pyqtSignal(object)
     status_changed = pyqtSignal(str)
+    passphrase_source = pyqtSignal(str)
+
+    REFUSED_CODES = ("UNAUTHENTICATED", "PERMISSION_DENIED")
 
     EMIT_INTERVAL_S = 0.2
     RECONNECT_DELAYS_S = (1.0, 2.0, 5.0, 10.0)
@@ -605,8 +620,11 @@ class GameTelemetryWorker(QThread):
     UNREADABLE_AFTER_S = 10.0
     _WAIT_SLICE_S = 0.1
 
-    def __init__(self, address=None, open_stream=None, clock=None, game_running=None):
+    def __init__(self, address=None, open_stream=None, clock=None, game_running=None,
+                 passphrases=None):
         super().__init__()
+        self._passphrases = passphrases
+        self._accepted = None           # the passphrase the game last took
         from src.utils.sc_telemetry import TELEMETRY_ADDRESS
         self._address = address or TELEMETRY_ADDRESS
         self._open_stream = open_stream
@@ -652,6 +670,19 @@ class GameTelemetryWorker(QThread):
             return ""
         return str(getattr(value, "name", value) or "")
 
+    def _passphrase_order(self) -> list:
+        """The ``(source, passphrase)`` pairs to try, the one the game last
+        took first; one ``("", None)`` when there is none."""
+        found = []
+        if self._passphrases is not None:
+            try:
+                found = [(str(source), phrase) for source, phrase in self._passphrases() if phrase]
+            except Exception as e:
+                logger.warning("Game telemetry: could not read the passphrase "
+                               f"({type(e).__name__})")
+        found.sort(key=lambda pair: pair[1] != self._accepted)
+        return found or [("", None)]
+
     def _game_has_run_a_while(self, now: float) -> bool:
         """Star Citizen has run for ``GAME_RUNNING_GRACE_S``, by a check of
         Windows' process list made at most every ``GAME_CHECK_EVERY_S``."""
@@ -674,7 +705,8 @@ class GameTelemetryWorker(QThread):
 
     def run(self):
         from src.gui.sco_telemetry import (
-            STATUS_LIVE, STATUS_NO_FEED, STATUS_NO_READER, STATUS_UNREADABLE, STATUS_WAITING,
+            STATUS_LIVE, STATUS_NO_FEED, STATUS_NO_READER, STATUS_PASSPHRASE, STATUS_UNREADABLE,
+            STATUS_WAITING,
         )
         from src.utils.sc_telemetry import (
             TelemetryDecodeError, TelemetryState, decode_frame, open_grpc_stream,
@@ -691,7 +723,12 @@ class GameTelemetryWorker(QThread):
         self._say(STATUS_WAITING)
         failures = 0
         logged_failure = None           # the code last logged this streak, None for none
+        to_try: list = []               # passphrases still to try this round
         while not self._stopping():
+            if not to_try:
+                to_try = self._passphrase_order()
+            source, passphrase = to_try.pop(0)
+            refused = False
             state = TelemetryState()
             live = False
             unreadable = False
@@ -699,7 +736,7 @@ class GameTelemetryWorker(QThread):
             last_emit = 0.0
             bad_frames = 0
             try:
-                stream = open_stream(self._address)
+                stream = open_stream(self._address, passphrase)
                 with self._lock:
                     self._stream = stream
                 if self._stopping():
@@ -730,7 +767,11 @@ class GameTelemetryWorker(QThread):
                         live = True
                         failures = 0
                         logged_failure = None
-                        logger.info(f"Game telemetry: reading the feed at {self._address}")
+                        to_try = []
+                        self._accepted = passphrase
+                        how = f", passphrase from {source}" if source else ""
+                        logger.info(f"Game telemetry: reading the feed at {self._address}{how}")
+                        self.passphrase_source.emit(source)
                         self._say(STATUS_LIVE)
                     if now - last_emit >= self.EMIT_INTERVAL_S:
                         last_emit = now
@@ -744,7 +785,17 @@ class GameTelemetryWorker(QThread):
                         logged_failure = code
                         reason = f"{type(e).__name__}, {code}" if code else type(e).__name__
                         logger.info(f"Game telemetry: no feed at {self._address} ({reason})")
-                    if code == "UNIMPLEMENTED":
+                    if code in self.REFUSED_CODES:
+                        refused = True
+                        if passphrase == self._accepted:
+                            self._accepted = None
+                        if not to_try:
+                            # Every passphrase there was is refused.
+                            if self._status != STATUS_PASSPHRASE:
+                                logger.warning("Game telemetry: Star Citizen refused the "
+                                               "telemetry passphrase")
+                            self._say(STATUS_PASSPHRASE)
+                    elif code == "UNIMPLEMENTED":
                         # Something answers, but without the call read here.
                         if self._status != STATUS_UNREADABLE:
                             logger.warning("Game telemetry: the game does not offer the "
@@ -769,6 +820,9 @@ class GameTelemetryWorker(QThread):
                 self._say(STATUS_WAITING)
             if self._stopping():
                 break
+            if refused and to_try:
+                continue                # the next passphrase, at once
+            to_try = []
             delay = self.RECONNECT_DELAYS_S[min(failures, len(self.RECONNECT_DELAYS_S) - 1)]
             failures += 1
             self._stop.wait(delay)

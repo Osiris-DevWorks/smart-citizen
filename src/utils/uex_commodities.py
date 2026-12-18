@@ -79,6 +79,11 @@ SORT_NEAREST = "nearest"
 SORT_MODES = (SORT_PRICE, SORT_NEAREST)
 
 
+def _place_key(name: str) -> str:
+    """A place's name by its letters and digits, case folded."""
+    return "".join(ch for ch in (name or "").casefold() if ch.isalnum())
+
+
 @dataclass(frozen=True)
 class Terminal:
     """One trade terminal and where it is."""
@@ -144,6 +149,23 @@ class CommodityData:
         for terminal in self.terminals.values():
             if folded in (terminal.label().casefold(), terminal.name.casefold()):
                 return terminal
+        return None
+
+    def terminal_at(self, places) -> Optional[Terminal]:
+        """The terminal where the player is, from the game's location (its
+        names, widest first: system, body, city, ...): the deepest name that
+        is a terminal's place or name, by letters and digits alone (the game
+        writes "Area18", UEX "Area 18"). A place with several terminals takes
+        its trade terminal (TDD) first, then the lowest id. None when no
+        name matches."""
+        for place in reversed(tuple(places or ())):
+            key = _place_key(place)
+            if not key:
+                continue
+            found = [terminal for terminal in self.terminals.values()
+                     if key in (_place_key(terminal.place), _place_key(terminal.name))]
+            if found:
+                return min(found, key=lambda t: ("tdd" not in t.name.casefold(), t.id))
         return None
 
     def search_terminals(self, needle: str, limit: int = SEARCH_LIMIT) -> list[str]:

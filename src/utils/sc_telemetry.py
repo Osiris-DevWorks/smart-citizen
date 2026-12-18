@@ -12,9 +12,20 @@ the service has a call that presses the game's keys, and no code here names it
 Reading the feed is a socket on the player's own PC, which the game opens
 itself when the player turns it on: no memory read, hook or input.
 
+From Star Citizen 5.0 (PTU 5.0.203.55743 on) the game answers only an app
+that sends its telemetry passphrase, as gRPC metadata on every call
+(``authorization: Bearer <passphrase>``; a missing or wrong one is refused
+with UNAUTHENTICATED). The game makes one the first time telemetry is turned
+on and saves it in the channel's profile (``PROFILE_ATTRIBUTES``,
+``GameTelemetryPassphrase``), where ``profile_passphrases`` reads it; the
+player can also paste it on the Overlay tab. 4.10 asks for none and ignores
+one. The passphrase goes to the game on 127.0.0.1 and nowhere else: it is
+never logged.
+
 No .proto file or generated code ships: a frame is decoded here by field
 number (``decode_frame``), from the schema read out of game build 13273298 (a
-copy is in the project's files, ``sco/telemetry-schema``). A field the game
+copy is in the project's files, ``sco/telemetry-schema``). Every field read
+here is numbered the same in PTU 5.0.205.26720. A field the game
 leaves out reads as proto3 says (0, False, ""), but a section or a field the
 schema marks optional reads as None, so the drawer shows a dash for it.
 
@@ -24,10 +35,14 @@ frame can leave one out, and drops the ship once no frame has carried it for
 """
 from __future__ import annotations
 
+import html
+import re
 import struct
 from collections import defaultdict
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
+from pathlib import Path
 from typing import Iterator, Optional, overload
+
 
 # Where the game serves the feed, and the one call read from it.
 TELEMETRY_HOST = "127.0.0.1"
@@ -43,6 +58,19 @@ USER_CFG_LINES = (
     ("server.game.telemetry.enabled", "1"),
 )
 
+# Where a channel's profile keeps the game's settings, the telemetry
+# passphrase among them, under the channel folder (LIVE, PTU, ...).
+PROFILE_ATTRIBUTES = Path("USER", "Client", "0", "Profiles", "default", "attributes.xml")
+PASSPHRASE_ATTRIBUTE = "GameTelemetryPassphrase"
+_PASSPHRASE_RE = re.compile(
+    r'<Attr\s+name="' + PASSPHRASE_ATTRIBUTE + r'"\s+value="([^"]*)"', re.IGNORECASE)
+# The gRPC metadata the passphrase goes in.
+PASSPHRASE_HEADER = "authorization"
+# Where a passphrase came from, when it is not a channel's profile.
+PASTED_SOURCE = "pasted"
+# The longest passphrase the game makes or takes.
+PASSPHRASE_MAX_LENGTH = 128
+
 # A ship no frame has carried for this long has been left.
 SHIP_STALE_S = 2.0
 
@@ -54,6 +82,9 @@ QUANTUM_STATES = {1: "off", 2: "idle", 3: "aligning", 4: "traveling", 5: "cooldo
 GAME_STATES = {1: "front_end", 2: "loading", 3: "in_game"}
 LOCOMOTION = {1: "on_foot", 2: "eva", 3: "seated"}
 CREW_ROLES = {1: "pilot", 2: "gunner", 3: "crew"}
+# What the player is doing (ActorOperatorMode); 1 is "inactive", read as None.
+OPERATOR_MODES = {2: "flight", 3: "combat", 4: "turret", 5: "missile", 6: "scanning",
+                  7: "mining", 8: "quantum", 9: "refuel", 11: "salvage"}
 COUNTERMEASURES = {1: "decoy", 2: "noise"}
 
 # The warning lights (VehicleAnnunciator), in the game's order, by their field
@@ -250,6 +281,20 @@ class ShipState:
     quantum_state: Optional[str] = None         # QUANTUM_STATES
     quantum_destination: str = ""
     quantum_eta_s: Optional[float] = None
+    quantum_spool: Optional[float] = None       # 0 to 1
+    quantum_calibration: Optional[float] = None  # 0 to 1
+    quantum_distance_m: Optional[float] = None
+
+
+@dataclass(frozen=True)
+class ContractInfo:
+    """The contract the player tracks (ContractDetails)."""
+    title: str = ""
+    giver: str = ""
+    objective: str = ""
+    done: Optional[int] = None
+    total: Optional[int] = None
+    ends_at_ms: Optional[int] = None            # Unix time, milliseconds
 
 
 @dataclass(frozen=True)
@@ -264,6 +309,12 @@ class PlayerState:
     locomotion: Optional[str] = None            # LOCOMOTION
     crew_role: Optional[str] = None             # CREW_ROLES
     crime_stat: Optional[int] = None
+    operator_mode: Optional[str] = None         # OPERATOR_MODES
+    # The tracked contract: its revision (None: none tracked) and details,
+    # which the game may send only when the revision changes
+    # (``TelemetryState`` keeps the last ones).
+    contract_revision: Optional[int] = None
+    contract: Optional[ContractInfo] = None
     vitals: tuple = ()                          # (VITAL_BARS name, level)
     body_temperature: Optional[float] = None
     heart_rate: Optional[float] = None
@@ -277,10 +328,18 @@ class PlayerState:
 class GameInfo:
     """How the game runs (GameFrame and its debug info)."""
     state: Optional[str] = None                 # GAME_STATES
+    game_mode: str = ""
+    menu_open: Optional[bool] = None
+    # The rest only while Game Telemetry Debug Info is on in the game.
     fps: Optional[float] = None
+    frame_ms: Optional[float] = None
+    gpu_ms: Optional[float] = None
+    vram_used_mb: Optional[int] = None
+    vram_budget_mb: Optional[int] = None
     ping_ms: Optional[float] = None
     packet_loss: Optional[float] = None
     server_fps: Optional[float] = None
+    server_hitches: Optional[int] = None
     shard: str = ""
 
 
@@ -288,6 +347,7 @@ class GameInfo:
 class TelemetryFrame:
     """One decoded frame: each section it carried, None for one it left out."""
     sequence: Optional[int] = None
+    game_time_ms: Optional[int] = None          # the game's clock, Unix ms
     ship: Optional[ShipState] = None
     player: Optional[PlayerState] = None
     game: Optional[GameInfo] = None
@@ -367,6 +427,21 @@ def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
         quantum_state=QUANTUM_STATES.get(quantum.int_at(1)) if quantum else None,
         quantum_destination=_location_name(quantum.msg(4)) if quantum else "",
         quantum_eta_s=quantum.float_at(5, None) if quantum else None,
+        quantum_spool=_fraction(quantum.float_at(2, None)) if quantum else None,
+        quantum_calibration=_fraction(quantum.float_at(3, None)) if quantum else None,
+        quantum_distance_m=quantum.float_at(6, None) if quantum else None,
+    )
+
+
+def decode_contract(details: Message) -> ContractInfo:
+    objective = details.msg(4)
+    return ContractInfo(
+        title=details.str_at(2),
+        giver=details.str_at(3),
+        objective=objective.str_at(1) if objective else "",
+        done=details.int_at(5, None),
+        total=details.int_at(6, None),
+        ends_at_ms=details.int_at(7, None),
     )
 
 
@@ -375,6 +450,8 @@ def decode_player(actor: Message) -> PlayerState:
     state = actor.msg(2)
     outside = actor.msg(3)
     location = state.msg(6) if state else None
+    tracked = state.msg(7) if state else None
+    details = tracked.msg(2) if tracked else None
     return PlayerState(
         name=state.str_at(9) if state else "",
         wallet=state.int_at(4) if state else None,
@@ -386,6 +463,9 @@ def decode_player(actor: Message) -> PlayerState:
         locomotion=LOCOMOTION.get(state.int_at(1)) if state else None,
         crew_role=CREW_ROLES.get(state.int_at(2)) if state else None,
         crime_stat=state.int_at(8) if state else None,
+        operator_mode=OPERATOR_MODES.get(state.int_at(5)) if state else None,
+        contract_revision=tracked.int_at(1) if tracked else None,
+        contract=decode_contract(details) if details is not None else None,
         vitals=tuple((name, _gauge(vitals.msg(number)))
                      for number, name in enumerate(VITAL_BARS, 1)) if vitals else (),
         body_temperature=_float_in(vitals.msg(5) if vitals else None, 1),
@@ -399,14 +479,22 @@ def decode_player(actor: Message) -> PlayerState:
 
 def decode_game(game: Message) -> GameInfo:
     debug = game.msg(5)
+    vram = debug.msg(6) if debug else None
     network = debug.msg(7) if debug else None
     server = debug.msg(8) if debug else None
     return GameInfo(
         state=GAME_STATES.get(game.int_at(1)),
+        game_mode=game.str_at(3),
+        menu_open=game.bool_at(2, None),
         fps=debug.float_at(1) if debug else None,
+        frame_ms=debug.float_at(2, None) if debug else None,
+        gpu_ms=debug.float_at(5, None) if debug else None,
+        vram_used_mb=vram.int_at(1, None) if vram else None,
+        vram_budget_mb=vram.int_at(2, None) if vram else None,
         ping_ms=network.float_at(1) if network else None,
         packet_loss=network.float_at(2) if network else None,
         server_fps=server.float_at(1) if server else None,
+        server_hitches=server.int_at(4, None) if server else None,
         shard=(debug.str_at(11) or debug.str_at(10)) if debug else "",
     )
 
@@ -431,6 +519,7 @@ def decode_frame(data: bytes) -> TelemetryFrame:
     game = frame.msg(9)
     return TelemetryFrame(
         sequence=header.int_at(1) if header else None,
+        game_time_ms=header.int_at(2, None) if header else None,
         ship=decode_ship(state, frame.msg(4)) if state is not None else None,
         player=decode_player(actor) if actor is not None else None,
         game=decode_game(game) if game is not None else None,
@@ -446,19 +535,38 @@ class TelemetryState:
     ship: Optional[ShipState] = None
     player: Optional[PlayerState] = None
     game: Optional[GameInfo] = None
+    game_time_ms: Optional[int] = None
     frames: int = 0
     _ship_seen_at: float = field(default=0.0, repr=False)
+    _contract: tuple = field(default=(None, None), repr=False)   # (revision, ContractInfo)
 
     def take(self, frame: TelemetryFrame, now: float) -> None:
         self.frames += 1
+        if frame.game_time_ms:
+            self.game_time_ms = frame.game_time_ms
         if frame.ship_carried:
             self.ship = frame.ship
             self._ship_seen_at = now
         if frame.player is not None:
-            self.player = frame.player
+            self.player = self._with_contract(frame.player)
         if frame.game is not None:
             self.game = frame.game
         self.age(now)
+
+    def _with_contract(self, player: PlayerState) -> PlayerState:
+        """The player with the tracked contract's details, the last ones the
+        game sent for this revision when this frame left them out."""
+        revision = player.contract_revision
+        if revision is None:
+            self._contract = (None, None)
+            return player
+        if player.contract is not None:
+            self._contract = (revision, player.contract)
+            return player
+        kept_revision, kept = self._contract
+        if kept is not None and kept_revision == revision:
+            return replace(player, contract=kept)
+        return player
 
     def age(self, now: float) -> None:
         """Drop a ship not seen for ``SHIP_STALE_S``."""
@@ -466,7 +574,7 @@ class TelemetryState:
             self.ship = None
 
     def snapshot(self) -> "TelemetrySnapshot":
-        return TelemetrySnapshot(self.ship, self.player, self.game)
+        return TelemetrySnapshot(self.ship, self.player, self.game, self.game_time_ms)
 
 
 @dataclass(frozen=True)
@@ -475,6 +583,51 @@ class TelemetrySnapshot:
     ship: Optional[ShipState] = None
     player: Optional[PlayerState] = None
     game: Optional[GameInfo] = None
+    game_time_ms: Optional[int] = None          # the game's clock, Unix ms
+
+
+# -- the passphrase -----------------------------------------------------------
+
+def read_profile_passphrase(channel_dir) -> Optional[str]:
+    """The telemetry passphrase the game saved in a channel's profile, or
+    None when there is none (telemetry never turned on there) or the file
+    cannot be read."""
+    path = Path(channel_dir) / PROFILE_ATTRIBUTES
+    try:
+        text = path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        return None
+    match = _PASSPHRASE_RE.search(text)
+    if not match:
+        return None
+    value = html.unescape(match.group(1)).strip()
+    return value or None
+
+
+def profile_passphrases(install_root, first_channel: str = "") -> list[tuple[str, str]]:
+    """``(channel, passphrase)`` for each channel installed under the Star
+    Citizen folder whose profile has one, *first_channel* first. Each
+    passphrase is listed once."""
+    from src.utils.install_scanner import channel_dirs
+
+    if not install_root:
+        return []
+    dirs = channel_dirs(Path(install_root))
+    dirs.sort(key=lambda folder: folder.name.casefold() != first_channel.casefold())
+    found: list[tuple[str, str]] = []
+    for folder in dirs:
+        phrase = read_profile_passphrase(folder)
+        if phrase and all(phrase != known for _source, known in found):
+            found.append((folder.name, phrase))
+    return found
+
+
+def passphrase_metadata(passphrase: Optional[str]) -> Optional[tuple]:
+    """The call's metadata for *passphrase*, None without one. gRPC takes
+    only printable ASCII in a header: anything else could never match."""
+    if not passphrase:
+        return None
+    return ((PASSPHRASE_HEADER, f"Bearer {passphrase}"),)
 
 
 # -- the stream ---------------------------------------------------------------
@@ -497,14 +650,16 @@ class TelemetryStream:
             self._channel.close()
 
 
-def open_grpc_stream(address: str = TELEMETRY_ADDRESS) -> TelemetryStream:
+def open_grpc_stream(address: str = TELEMETRY_ADDRESS,
+                     passphrase: Optional[str] = None) -> TelemetryStream:
     """Open the one call Smart Citizen reads, with grpcio, no serializers
-    (each frame comes back as its bytes, for ``decode_frame``). Raises
-    ImportError when grpcio is missing. The call fails on its first frame
-    when the game is not serving the feed."""
+    (each frame comes back as its bytes, for ``decode_frame``), sending
+    *passphrase* when there is one. Raises ImportError when grpcio is
+    missing. The call fails on its first frame when the game is not serving
+    the feed, or refuses the passphrase (UNAUTHENTICATED)."""
     import grpc  # type: ignore[import-untyped]  # lazy: the tabs say so when it is missing
     channel = grpc.insecure_channel(address)
-    call = channel.unary_stream(STREAM_METHOD)(b"")
+    call = channel.unary_stream(STREAM_METHOD)(b"", metadata=passphrase_metadata(passphrase))
     return TelemetryStream(call, channel)
 
 

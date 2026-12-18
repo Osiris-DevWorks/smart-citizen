@@ -18,15 +18,18 @@ import logging
 from PyQt6.QtCore import QEvent, QKeyCombination, Qt, pyqtSignal
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import (
-    QCheckBox, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit, QListWidget,
-    QListWidgetItem, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
+    QApplication, QCheckBox, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+    QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
 )
 
 from src.gui.combo_box import NoScrollComboBox
 from src.gui.global_hotkey import HOTKEY_UNSUPPORTED, hotkey_text, windows_hotkey
-from src.gui.sco_telemetry import STATUS_MESSAGES, STATUS_NO_FEED, STATUS_UNREADABLE
+from src.gui.sco_telemetry import (
+    STATUS_LIVE, STATUS_MESSAGES, STATUS_NO_FEED, STATUS_PASSPHRASE, STATUS_UNREADABLE,
+)
 from src.gui.theme import get_button_color, get_button_text_color, host_in_scroll_area
 from src.utils.i18n import tr
+from src.utils.sc_telemetry import PASSPHRASE_MAX_LENGTH, PASTED_SOURCE
 from src.utils.sco_layouts import (
     dump_layouts, find_layout, layout_name, parse_layouts, renamed_layout, without_layout,
 )
@@ -219,6 +222,8 @@ class OverlayTab(QWidget):
     panel_opacity_changed = pyqtSignal(int)
     # The Read game telemetry switch (#636), saved before it is announced.
     read_telemetry_toggled = pyqtSignal(bool)
+    # The pasted telemetry passphrase changed (saved before it is announced).
+    telemetry_passphrase_changed = pyqtSignal()
     # Detached tab layouts (#631): use a saved layout, save the drawer's
     # detached tabs as one (its name), arrange them (mode, screen key) and
     # put every tab back; layouts_edited after a Rename or Delete.
@@ -350,6 +355,9 @@ class OverlayTab(QWidget):
         self._show_hotkey_problem()
         self._read_telemetry.setText(tr("overlay.read_telemetry"))
         self._read_telemetry_hint.setText(tr("overlay.read_telemetry_hint"))
+        self._passphrase_edit.setPlaceholderText(tr("overlay.passphrase_placeholder"))
+        self._passphrase_paste.setText(tr("overlay.passphrase_paste"))
+        self._passphrase_hint.setText(tr("overlay.passphrase_hint"))
         self._show_telemetry_status()
         self._layouts_hint.setText(tr("overlay.layouts_hint"))
         for button, key in ((self._layout_use, "layout_use"),
@@ -409,9 +417,57 @@ class OverlayTab(QWidget):
         self._telemetry_status_label.setStyleSheet(f"margin-left: {CHECK_TEXT_INDENT}px;")
         self._telemetry_status_label.setWordWrap(True)
         box.addWidget(self._telemetry_status_label)
+        self._build_passphrase_row(box)
         self._telemetry_status = "off" if not self._read_telemetry.isChecked() else "waiting"
         self._telemetry_cfg_failed: list = []
         self._telemetry_game_missing = False
+        self._passphrase_source = ""
+
+    def _build_passphrase_row(self, box: QVBoxLayout) -> None:
+        """The passphrase box, shown when Star Citizen refuses the one in
+        its profile, or while a pasted one is saved (so it can be changed or
+        emptied)."""
+        self._passphrase_row = QWidget()
+        rows = QVBoxLayout(self._passphrase_row)
+        rows.setContentsMargins(CHECK_TEXT_INDENT, 0, 0, 0)
+        line = QHBoxLayout()
+        self._passphrase_edit = QLineEdit()
+        self._passphrase_edit.setEchoMode(QLineEdit.EchoMode.Password)
+        self._passphrase_edit.setMaxLength(PASSPHRASE_MAX_LENGTH)
+        self._passphrase_edit.setText(AppSettings.get_sco_telemetry_passphrase())
+        self._passphrase_edit.editingFinished.connect(self._save_passphrase)
+        line.addWidget(self._passphrase_edit, 1)
+        self._passphrase_paste = QPushButton()
+        self._passphrase_paste.clicked.connect(self._paste_passphrase)
+        line.addWidget(self._passphrase_paste)
+        rows.addLayout(line)
+        self._passphrase_hint = QLabel()
+        self._passphrase_hint.setProperty("role", "secondary")
+        self._passphrase_hint.setStyleSheet("font-size: 11px;")
+        self._passphrase_hint.setWordWrap(True)
+        rows.addWidget(self._passphrase_hint)
+        box.addWidget(self._passphrase_row)
+        self._passphrase_row.setVisible(bool(self._passphrase_edit.text()))
+
+    def _paste_passphrase(self) -> None:
+        clipboard = QApplication.clipboard()
+        text = clipboard.text().strip() if clipboard is not None else ""
+        if text:
+            self._passphrase_edit.setText(text[:PASSPHRASE_MAX_LENGTH])
+            self._save_passphrase()
+
+    def _save_passphrase(self) -> None:
+        value = self._passphrase_edit.text().strip()
+        if value == AppSettings.get_sco_telemetry_passphrase():
+            return
+        AppSettings.set_sco_telemetry_passphrase(value)
+        self.telemetry_passphrase_changed.emit()
+
+    def set_passphrase_source(self, source: str) -> None:
+        """Where the passphrase the game took came from: a channel's name
+        (its profile), ``sc_telemetry.PASTED_SOURCE``, or "" for none."""
+        self._passphrase_source = source or ""
+        self._show_telemetry_status()
 
     def _on_read_telemetry_toggled(self, on: bool) -> None:
         AppSettings.set_sco_read_telemetry(on)
@@ -435,14 +491,22 @@ class OverlayTab(QWidget):
     def _show_telemetry_status(self) -> None:
         text = tr("overlay.telemetry_status",
                   status=tr(f"sco.telemetry_status_{self._telemetry_status}"))
-        if self._telemetry_status in (STATUS_NO_FEED, STATUS_UNREADABLE):
+        if self._telemetry_status in (STATUS_NO_FEED, STATUS_UNREADABLE, STATUS_PASSPHRASE):
             text += "\n" + tr(STATUS_MESSAGES[self._telemetry_status])
+        if self._telemetry_status == STATUS_LIVE and self._passphrase_source:
+            if self._passphrase_source == PASTED_SOURCE:
+                text += "\n" + tr("overlay.passphrase_pasted")
+            else:
+                text += "\n" + tr("overlay.passphrase_from_profile",
+                                  channel=self._passphrase_source)
         if self._telemetry_game_missing:
             text += "\n" + tr("sco.telemetry_needs_5_0")
         if self._telemetry_cfg_failed:
             failed = "\n".join(self._telemetry_cfg_failed)
             text += "\n" + tr("overlay.telemetry_cfg_failed", files=failed)
         self._telemetry_status_label.setText(text)
+        self._passphrase_row.setVisible(self._telemetry_status == STATUS_PASSPHRASE
+                                        or bool(self._passphrase_edit.text()))
 
     # -- detached tab layouts (#631) -----------------------------------------
 

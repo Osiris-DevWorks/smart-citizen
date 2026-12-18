@@ -4323,7 +4323,7 @@
       "at": ""
     },
     "telemetry_no_feed": {
-      "ht": "Star Citizen is running but is not sending telemetry. If you turned on Read game telemetry while the game was running, restart Star Citizen. Otherwise this version of the game may not offer telemetry yet.",
+      "ht": "Star Citizen is running but is not sending telemetry. In Star Citizen 5.0, turn on Game Telemetry in the game's Options, FOIP. If you turned on Read game telemetry while the game was running, restart Star Citizen. Otherwise this version of the game may not offer telemetry yet.",
       "at": ""
     },
     "telemetry_unreadable": {
@@ -4729,6 +4729,110 @@
     "hangar_builtin": {
       "ht": "Built-in times, not synced yet",
       "at": ""
+    },
+    "telemetry_passphrase": {
+      "ht": "Star Citizen refused the telemetry passphrase. It may have been regenerated. Paste the new one on the Overlay tab.",
+      "at": ""
+    },
+    "telemetry_status_passphrase": {
+      "ht": "Wrong passphrase",
+      "at": ""
+    },
+    "telemetry_quantum_drive": {
+      "ht": "Quantum drive",
+      "at": ""
+    },
+    "telemetry_quantum_arrives": {
+      "ht": "Arrives in",
+      "at": ""
+    },
+    "telemetry_quantum_distance": {
+      "ht": "Distance left",
+      "at": ""
+    },
+    "telemetry_quantum_spool": {
+      "ht": "Spool",
+      "at": ""
+    },
+    "telemetry_quantum_calibration": {
+      "ht": "Calibration",
+      "at": ""
+    },
+    "telemetry_contract": {
+      "ht": "Tracked contract",
+      "at": ""
+    },
+    "telemetry_contract_from": {
+      "ht": "From",
+      "at": ""
+    },
+    "telemetry_contract_now": {
+      "ht": "Now",
+      "at": ""
+    },
+    "telemetry_contract_done": {
+      "ht": "Done",
+      "at": ""
+    },
+    "telemetry_contract_ends": {
+      "ht": "Ends in",
+      "at": ""
+    },
+    "telemetry_contract_progress": {
+      "ht": "{done} of {total} objectives",
+      "at": ""
+    },
+    "telemetry_operator_flight": {
+      "ht": "Flight",
+      "at": ""
+    },
+    "telemetry_operator_combat": {
+      "ht": "Combat",
+      "at": ""
+    },
+    "telemetry_operator_turret": {
+      "ht": "Turret",
+      "at": ""
+    },
+    "telemetry_operator_missile": {
+      "ht": "Missile",
+      "at": ""
+    },
+    "telemetry_operator_scanning": {
+      "ht": "Scanning",
+      "at": ""
+    },
+    "telemetry_operator_mining": {
+      "ht": "Mining",
+      "at": ""
+    },
+    "telemetry_operator_quantum": {
+      "ht": "Quantum",
+      "at": ""
+    },
+    "telemetry_operator_refuel": {
+      "ht": "Refuel",
+      "at": ""
+    },
+    "telemetry_operator_salvage": {
+      "ht": "Salvage",
+      "at": ""
+    },
+    "telemetry_gpu": {
+      "ht": "GPU",
+      "at": ""
+    },
+    "telemetry_packet_loss": {
+      "ht": "{percent} % lost",
+      "at": ""
+    },
+    "telemetry_hitches": {
+      "ht": "{count} hitches",
+      "at": ""
+    },
+    "telemetry_debug_tip": {
+      "ht": "No FPS or ping? Turn on Game Telemetry Debug Info in Star Citizen's Options, FOIP.",
+      "at": ""
     }
   },
   "overlay": {
@@ -5117,7 +5221,7 @@
       "at": ""
     },
     "read_telemetry_hint": {
-      "ht": "Off by default. It adds three lines to the game's user.cfg, and turning it off takes them out. Restart Star Citizen after you change it. Smart Citizen only reads the feed and never sends anything to the game. Turning it on also turns on the Ship, Player and Info tabs.",
+      "ht": "Off by default. In Star Citizen 5.0, also turn on Game Telemetry in the game's Options, FOIP (Actions can stay off). Smart Citizen reads the passphrase from your game profile. It also adds three lines to the game's user.cfg, and turning it off takes them out. Restart Star Citizen after you change it. Smart Citizen only reads the feed and never sends anything to the game. Turning it on also turns on the Ship, Player and Info tabs.",
       "at": ""
     },
     "telemetry_status": {
@@ -5150,6 +5254,26 @@
     },
     "drawer_info_hint": {
       "ht": "How the game runs (FPS, ping, server), Smart Citizen's channel, language and applied state, and how old its data is.",
+      "at": ""
+    },
+    "passphrase_placeholder": {
+      "ht": "Telemetry passphrase",
+      "at": ""
+    },
+    "passphrase_paste": {
+      "ht": "Paste",
+      "at": ""
+    },
+    "passphrase_hint": {
+      "ht": "Star Citizen refused the passphrase in its profile. In the game, open Options, FOIP, copy the Passphrase and paste it here.",
+      "at": ""
+    },
+    "passphrase_from_profile": {
+      "ht": "Passphrase: found in your {channel} game profile",
+      "at": ""
+    },
+    "passphrase_pasted": {
+      "ht": "Passphrase: the one pasted here",
       "at": ""
     }
   },

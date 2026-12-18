@@ -848,6 +848,10 @@ class AppSettings:
     # folder, so it is this PC's own, in PROFILE_EXCLUDE_KEYS: a backup or
     # Smart Sync never turns it on elsewhere.
     SCO_READ_TELEMETRY = "sco/read_telemetry"
+    # The telemetry passphrase the player pasted on the Overlay tab, for when
+    # Star Citizen 5.0 refuses the one in its profile. A key to this PC's
+    # game, so never exported or synced.
+    SCO_TELEMETRY_PASSPHRASE = "sco/telemetry_passphrase"
     # Where the SCO drawer sits: "<top|middle|bottom>_<left|center|right>",
     # every combination but the screen centre.
     SCO_DRAWER_POSITION = "sco/drawer_position"
@@ -949,6 +953,7 @@ class AppSettings:
         "window_geometry",
         "window_state",
         SCO_READ_TELEMETRY,
+        SCO_TELEMETRY_PASSPHRASE,
         SCO_DETACHED_TABS,
         SCO_TAB_LAYOUTS,
         SCO_ARRANGE_SCREEN,
@@ -1905,6 +1910,7 @@ class AppSettings:
         WHATS_NEW_SEEN_VERSION,
         TRAY_NOTICE_SHOWN,
         MERGE_HIERARCHY,
+        SCO_TELEMETRY_PASSPHRASE,
     })
     SMART_SYNC_LOCAL_PREFIXES = (
         BLUEPRINT_LOG_WATERMARK,
@@ -2415,6 +2421,21 @@ class AppSettings:
     @staticmethod
     def set_sco_read_telemetry(enabled: bool) -> None:
         AppSettings.settings().setValue(AppSettings.SCO_READ_TELEMETRY, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_telemetry_passphrase() -> str:
+        """The telemetry passphrase pasted on the Overlay tab, "" for none."""
+        value = AppSettings.settings().value(AppSettings.SCO_TELEMETRY_PASSPHRASE, "", type=str)
+        return (value or "").strip()
+
+    @staticmethod
+    def set_sco_telemetry_passphrase(passphrase: str) -> None:
+        value = (passphrase or "").strip()
+        if value:
+            AppSettings.settings().setValue(AppSettings.SCO_TELEMETRY_PASSPHRASE, value)
+        else:
+            AppSettings.settings().remove(AppSettings.SCO_TELEMETRY_PASSPHRASE)
         AppSettings.settings().sync()
 
     @staticmethod
