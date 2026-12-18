@@ -5085,6 +5085,94 @@
     "commodity_col_route_tip": {
       "ht": "",
       "at": "Alış terminalinden satış terminaline Gm."
+    },
+    "readings_choose": {
+      "ht": "",
+      "at": "Göstergeleri seç"
+    },
+    "readings_title": {
+      "ht": "",
+      "at": "{tab}: göstergeleri seç"
+    },
+    "readings_show_all": {
+      "ht": "",
+      "at": "Tümünü göster"
+    },
+    "readings_all_hidden": {
+      "ht": "",
+      "at": "Bu sekmedeki tüm göstergeler gizli. Hangilerinin görüneceğini seçmek için dişliye tıkla."
+    },
+    "readings_name_mode": {
+      "ht": "",
+      "at": "Ad ve mod"
+    },
+    "readings_name": {
+      "ht": "",
+      "at": "Ad"
+    },
+    "readings_mode": {
+      "ht": "",
+      "at": "Mod"
+    },
+    "readings_speed": {
+      "ht": "",
+      "at": "Hız"
+    },
+    "readings_g_force": {
+      "ht": "",
+      "at": "G kuvveti"
+    },
+    "readings_shield_total": {
+      "ht": "",
+      "at": "Toplam kalkan"
+    },
+    "readings_shield_faces": {
+      "ht": "",
+      "at": "Kalkan yüzleri"
+    },
+    "readings_levels": {
+      "ht": "",
+      "at": "Gövde ve yakıt"
+    },
+    "readings_state_landed": {
+      "ht": "",
+      "at": "Uçuşta veya inişte"
+    },
+    "readings_state_gear": {
+      "ht": "",
+      "at": "İniş takımı"
+    },
+    "readings_state_lights": {
+      "ht": "",
+      "at": "Işıklar"
+    },
+    "readings_state_doors": {
+      "ht": "",
+      "at": "Kapılar"
+    },
+    "readings_state_decoys": {
+      "ht": "",
+      "at": "Yemler"
+    },
+    "readings_state_noise": {
+      "ht": "",
+      "at": "Gürültü"
+    },
+    "readings_where": {
+      "ht": "",
+      "at": "Neredesin"
+    },
+    "readings_hangar_countdown": {
+      "ht": "",
+      "at": "Geri sayım"
+    },
+    "readings_hangar_next": {
+      "ht": "",
+      "at": "Sonraki değişim"
+    },
+    "readings_hangar_then": {
+      "ht": "",
+      "at": "Ondan sonraki değişim"
     }
   },
   "overlay": {
@@ -5527,6 +5615,22 @@
     "passphrase_pasted": {
       "ht": "",
       "at": "Parola: buraya yapıştırılan"
+    },
+    "choose_readings": {
+      "ht": "",
+      "at": "Göstergeleri seç…"
+    },
+    "choose_readings_hint": {
+      "ht": "",
+      "at": "Gemi, Oyuncu ve Bilgi sekmelerinin hangi göstergeleri göstereceğini seç. Her sekmedeki dişli de aynısını yapar."
+    },
+    "choose_readings_title": {
+      "ht": "",
+      "at": "Göstergeleri seç"
+    },
+    "choose_readings_close": {
+      "ht": "",
+      "at": "Kapat"
     }
   },
   "shader_cache": {

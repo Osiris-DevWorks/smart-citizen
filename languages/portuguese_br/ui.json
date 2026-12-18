@@ -5085,6 +5085,94 @@
     "commodity_col_route_tip": {
       "ht": "",
       "at": "Gm do terminal de compra ao de venda."
+    },
+    "readings_choose": {
+      "ht": "",
+      "at": "Escolher dados"
+    },
+    "readings_title": {
+      "ht": "",
+      "at": "{tab}: escolher dados"
+    },
+    "readings_show_all": {
+      "ht": "",
+      "at": "Mostrar tudo"
+    },
+    "readings_all_hidden": {
+      "ht": "",
+      "at": "Todos os dados desta aba estão ocultos. Clique na engrenagem para escolher quais mostrar."
+    },
+    "readings_name_mode": {
+      "ht": "",
+      "at": "Nome e modo"
+    },
+    "readings_name": {
+      "ht": "",
+      "at": "Nome"
+    },
+    "readings_mode": {
+      "ht": "",
+      "at": "Modo"
+    },
+    "readings_speed": {
+      "ht": "",
+      "at": "Velocidade"
+    },
+    "readings_g_force": {
+      "ht": "",
+      "at": "Força G"
+    },
+    "readings_shield_total": {
+      "ht": "",
+      "at": "Escudo total"
+    },
+    "readings_shield_faces": {
+      "ht": "",
+      "at": "Faces do escudo"
+    },
+    "readings_levels": {
+      "ht": "",
+      "at": "Casco e combustível"
+    },
+    "readings_state_landed": {
+      "ht": "",
+      "at": "Voando ou pousado"
+    },
+    "readings_state_gear": {
+      "ht": "",
+      "at": "Trem de pouso"
+    },
+    "readings_state_lights": {
+      "ht": "",
+      "at": "Luzes"
+    },
+    "readings_state_doors": {
+      "ht": "",
+      "at": "Portas"
+    },
+    "readings_state_decoys": {
+      "ht": "",
+      "at": "Iscas"
+    },
+    "readings_state_noise": {
+      "ht": "",
+      "at": "Ruído"
+    },
+    "readings_where": {
+      "ht": "",
+      "at": "Onde você está"
+    },
+    "readings_hangar_countdown": {
+      "ht": "",
+      "at": "Contagem regressiva"
+    },
+    "readings_hangar_next": {
+      "ht": "",
+      "at": "Próxima mudança"
+    },
+    "readings_hangar_then": {
+      "ht": "",
+      "at": "Mudança seguinte"
     }
   },
   "overlay": {
@@ -5527,6 +5615,22 @@
     "passphrase_pasted": {
       "ht": "",
       "at": "Senha: a colada aqui"
+    },
+    "choose_readings": {
+      "ht": "",
+      "at": "Escolher dados…"
+    },
+    "choose_readings_hint": {
+      "ht": "",
+      "at": "Escolha quais dados as abas Nave, Jogador e Info mostram. A engrenagem de cada aba faz o mesmo."
+    },
+    "choose_readings_title": {
+      "ht": "",
+      "at": "Escolher dados"
+    },
+    "choose_readings_close": {
+      "ht": "",
+      "at": "Fechar"
     }
   },
   "shader_cache": {

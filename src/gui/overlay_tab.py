@@ -14,12 +14,14 @@ while Rename and Delete only change the saved list.
 from __future__ import annotations
 
 import logging
+from typing import Optional
 
 from PyQt6.QtCore import QEvent, QKeyCombination, Qt, pyqtSignal
 from PyQt6.QtGui import QKeySequence
 from PyQt6.QtWidgets import (
-    QApplication, QCheckBox, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
-    QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSlider, QVBoxLayout, QWidget,
+    QApplication, QCheckBox, QDialog, QGroupBox, QHBoxLayout, QInputDialog, QLabel, QLineEdit,
+    QListWidget, QListWidgetItem, QMessageBox, QPushButton, QSlider, QTabWidget, QVBoxLayout,
+    QWidget,
 )
 
 from src.gui.combo_box import NoScrollComboBox
@@ -41,8 +43,10 @@ logger = logging.getLogger(__name__)
 DRAWER_SECTION_PREFIX = AppSettings.SCO_DRAWER_SECTION_PREFIX
 ALERT_PREFIX = AppSettings.SCO_ALERT_PREFIX
 SOUND_ALERT = ALERT_PREFIX + "sound"
-# The drawer switches of the game telemetry tabs (#636), on their own row.
-TELEMETRY_SWITCHES = tuple(DRAWER_SECTION_PREFIX + name for name in ("ship", "player", "info"))
+# The game telemetry tabs (#636): their drawer switches, on their own row,
+# with the Choose readings button that picks what each shows (4.0.0).
+READINGS_TABS = ("ship", "player", "info")
+TELEMETRY_SWITCHES = tuple(DRAWER_SECTION_PREFIX + name for name in READINGS_TABS)
 # How far what hangs under a switch sits in, in its box: the scan decoder's
 # text size and alerts, the drawer's sections, position and hotkey.
 DRAWER_SECTION_INDENT = 22
@@ -212,6 +216,55 @@ class OpacitySlider(QSlider):
             event.ignore()
 
 
+class ReadingsDialog(QDialog):
+    """Choose readings (4.0.0): the Ship, Player and Info tabs' readings to
+    tick, a tab each, the same lists the drawer's gears open. Every tick is
+    announced at once with ``changed`` (the whole hidden set)."""
+
+    changed = pyqtSignal(object)
+
+    def __init__(self, hidden, parent=None):
+        super().__init__(parent)
+        from src.gui.sco_telemetry import ReadingsTree
+        self.setMinimumSize(340, 440)
+        layout = QVBoxLayout(self)
+        self._tabs = QTabWidget()
+        self.trees = {}
+        for tab in READINGS_TABS:
+            tree = ReadingsTree(tab)
+            tree.set_hidden(hidden)
+            tree.changed.connect(self._on_changed)
+            self._tabs.addTab(tree, "")
+            self.trees[tab] = tree
+        layout.addWidget(self._tabs)
+        row = QHBoxLayout()
+        self._show_all = QPushButton()
+        self._show_all.clicked.connect(lambda: self._tabs.currentWidget().show_all())
+        row.addWidget(self._show_all)
+        row.addStretch()
+        self._close = QPushButton()
+        self._close.clicked.connect(self.close)
+        row.addWidget(self._close)
+        layout.addLayout(row)
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        self.setWindowTitle(tr("overlay.choose_readings_title"))
+        for index, tab in enumerate(READINGS_TABS):
+            self._tabs.setTabText(index, tr(f"overlay.drawer_{tab}"))
+            self.trees[tab].retranslate_ui()
+        self._show_all.setText(tr("sco.readings_show_all"))
+        self._close.setText(tr("overlay.choose_readings_close"))
+
+    def set_hidden(self, hidden) -> None:
+        for tree in self.trees.values():
+            tree.set_hidden(hidden)
+
+    def _on_changed(self, hidden) -> None:
+        self.set_hidden(hidden)               # the other tabs' lists keep it too
+        self.changed.emit(hidden)
+
+
 class OverlayTab(QWidget):
     """Start/stop button plus one checkbox per SCO option, in a titled box
     per part: scan decoder, drawer, game telemetry, blueprints from Game.log."""
@@ -232,9 +285,13 @@ class OverlayTab(QWidget):
     layout_arrange_requested = pyqtSignal(str, str)
     layouts_put_back_requested = pyqtSignal()
     layouts_edited = pyqtSignal()
+    # Choose readings changed which readings the Ship, Player and Info tabs
+    # show: the whole hidden set (MainWindow saves it).
+    readings_changed = pyqtSignal(object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._readings_dialog: Optional[ReadingsDialog] = None
         self._checks: dict[str, QCheckBox] = {}
         self._hints: dict[str, QLabel] = {}
         self.setup_ui()
@@ -291,7 +348,11 @@ class OverlayTab(QWidget):
         # The drawer's sections, the game telemetry tabs (#636) on a row of
         # their own, so neither row runs off a narrow window.
         under.addLayout(self._switch_row(DRAWER_SECTION_PREFIX, exclude=TELEMETRY_SWITCHES))
-        under.addLayout(self._switch_row(DRAWER_SECTION_PREFIX, only=TELEMETRY_SWITCHES))
+        row = self._switch_row(DRAWER_SECTION_PREFIX, only=TELEMETRY_SWITCHES)
+        self._readings_btn = QPushButton()
+        self._readings_btn.clicked.connect(self.open_readings)
+        row.insertWidget(row.count() - 1, self._readings_btn)
+        under.addLayout(row)
         self._add_switch(under, AppSettings.SCO_ITEM_TAGS)
         self._position_label, self._position_combo, row = self._picker_row(
             AppSettings.SCO_DRAWER_POSITIONS, AppSettings.get_sco_drawer_position(),
@@ -353,6 +414,10 @@ class OverlayTab(QWidget):
         self._hotkey_clear.setText(tr("overlay.drawer_hotkey_clear"))
         self._hotkey_hint.setText(tr("overlay.drawer_hotkey_hint"))
         self._show_hotkey_problem()
+        self._readings_btn.setText(tr("overlay.choose_readings"))
+        self._readings_btn.setToolTip(tr("overlay.choose_readings_hint"))
+        if self._readings_dialog is not None:
+            self._readings_dialog.retranslate_ui()
         self._read_telemetry.setText(tr("overlay.read_telemetry"))
         self._read_telemetry_hint.setText(tr("overlay.read_telemetry_hint"))
         self._passphrase_edit.setPlaceholderText(tr("overlay.passphrase_placeholder"))
@@ -374,6 +439,22 @@ class OverlayTab(QWidget):
                 i, tr(f"sco.arrange_{self._arrange_mode_combo.itemData(i)}"))
         self._fill_arrange_screens()          # the game's screen is a translated name
         self.refresh_layouts()
+
+    def open_readings(self) -> None:
+        """Choose readings: the Ship, Player and Info lists, in a window of
+        their own that stays while the player plays."""
+        if self._readings_dialog is None:
+            self._readings_dialog = ReadingsDialog(AppSettings.get_sco_hidden_readings(), self)
+            self._readings_dialog.changed.connect(self.readings_changed)
+        else:
+            self._readings_dialog.set_hidden(AppSettings.get_sco_hidden_readings())
+        self._readings_dialog.show()
+        self._readings_dialog.raise_()
+
+    def set_hidden_readings(self, hidden) -> None:
+        """A gear in the drawer changed them: an open Choose readings follows."""
+        if self._readings_dialog is not None:
+            self._readings_dialog.set_hidden(hidden)
 
     def refresh_styles(self) -> None:
         """Re-apply the theme's button colours (MainWindow calls this after a

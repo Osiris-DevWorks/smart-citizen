@@ -638,17 +638,20 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
     got = {}
     overlay = SimpleNamespace(
         set_options=lambda options: got.setdefault("options", options),
-        drawer=SimpleNamespace(set_position=lambda p: got.setdefault("position", p)),
+        drawer=SimpleNamespace(set_position=lambda p: got.setdefault("position", p),
+                               set_hidden_readings=lambda h: got.setdefault("readings", h)),
         set_label_size=lambda s: got.setdefault("size", s),
         set_alert_sound=lambda s: got.setdefault("sound", s),
         set_drawer_hotkey=lambda h: got.setdefault("hotkey", h),
         is_running=lambda: False)
     AppSettings.set_sco_panel_opacity(45)
+    AppSettings.set_sco_hidden_readings({"ship.power"})
     MainWindow._apply_sco_options(SimpleNamespace(
         _sco_overlay=overlay,
         _apply_sco_panel_opacity=lambda p: got.setdefault("opacity", p)))
     assert (got["size"], got["hotkey"], got["sound"]) == ("large", "Ctrl+Shift+O", "default")
     assert got["opacity"] == 45                                  # #634
+    assert got["readings"] == {"ship.power"}                     # Choose readings
     assert set(got["options"]) == set(AppSettings.SCO_OPTION_SETTING)
 
 

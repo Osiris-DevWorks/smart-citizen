@@ -5085,6 +5085,94 @@
     "commodity_col_route_tip": {
       "ht": "",
       "at": "从买入终端到卖出终端的 Gm。"
+    },
+    "readings_choose": {
+      "ht": "",
+      "at": "选择显示项"
+    },
+    "readings_title": {
+      "ht": "",
+      "at": "{tab}：选择显示项"
+    },
+    "readings_show_all": {
+      "ht": "",
+      "at": "全部显示"
+    },
+    "readings_all_hidden": {
+      "ht": "",
+      "at": "此标签页的所有项都已隐藏。点击齿轮选择要显示的项。"
+    },
+    "readings_name_mode": {
+      "ht": "",
+      "at": "名称和模式"
+    },
+    "readings_name": {
+      "ht": "",
+      "at": "名称"
+    },
+    "readings_mode": {
+      "ht": "",
+      "at": "模式"
+    },
+    "readings_speed": {
+      "ht": "",
+      "at": "速度"
+    },
+    "readings_g_force": {
+      "ht": "",
+      "at": "G力"
+    },
+    "readings_shield_total": {
+      "ht": "",
+      "at": "护盾总量"
+    },
+    "readings_shield_faces": {
+      "ht": "",
+      "at": "护盾各面"
+    },
+    "readings_levels": {
+      "ht": "",
+      "at": "船体和燃料"
+    },
+    "readings_state_landed": {
+      "ht": "",
+      "at": "飞行或着陆"
+    },
+    "readings_state_gear": {
+      "ht": "",
+      "at": "起落架"
+    },
+    "readings_state_lights": {
+      "ht": "",
+      "at": "灯光"
+    },
+    "readings_state_doors": {
+      "ht": "",
+      "at": "舱门"
+    },
+    "readings_state_decoys": {
+      "ht": "",
+      "at": "诱饵"
+    },
+    "readings_state_noise": {
+      "ht": "",
+      "at": "噪音"
+    },
+    "readings_where": {
+      "ht": "",
+      "at": "所在位置"
+    },
+    "readings_hangar_countdown": {
+      "ht": "",
+      "at": "倒计时"
+    },
+    "readings_hangar_next": {
+      "ht": "",
+      "at": "下次切换"
+    },
+    "readings_hangar_then": {
+      "ht": "",
+      "at": "再下次切换"
     }
   },
   "overlay": {
@@ -5527,6 +5615,22 @@
     "passphrase_pasted": {
       "ht": "",
       "at": "口令:粘贴在这里的口令"
+    },
+    "choose_readings": {
+      "ht": "",
+      "at": "选择显示项…"
+    },
+    "choose_readings_hint": {
+      "ht": "",
+      "at": "选择舰船、玩家和信息标签页显示哪些项。每个标签页上的齿轮也能做到。"
+    },
+    "choose_readings_title": {
+      "ht": "",
+      "at": "选择显示项"
+    },
+    "choose_readings_close": {
+      "ht": "",
+      "at": "关闭"
     }
   },
   "shader_cache": {

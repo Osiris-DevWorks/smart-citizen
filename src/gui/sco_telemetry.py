@@ -46,7 +46,8 @@ from PyQt6.QtCore import (
 )
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygonF
 from PyQt6.QtWidgets import (
-    QFrame, QGridLayout, QHBoxLayout, QLabel, QScrollArea, QVBoxLayout, QWidget,
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QToolButton,
+    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from src.utils import exec_hangar
@@ -146,6 +147,9 @@ REGION_NAME = "scoClockRegion"
 SMALL_NAME = "scoClockDetail"
 TITLE_NAME = "scoTelemetryTitle"
 HEADING_NAME = "scoTelemetryHeading"
+GEAR_NAME = "scoReadingsGear"
+# The gear that opens a tab's readings picker (4.0.0).
+GEAR_TEXT = "\u2699"
 
 
 # -- the tab icons, on the drawer icons' 24-unit grid ------------------------
@@ -292,6 +296,10 @@ def section_style(colors) -> str:
     pill = "border-radius: 3px; font-size: 9px; font-weight: bold; padding: 1px 4px;"
     return f"""
         QLabel#{BIG_NAME} {{ font-size: 24px; font-weight: bold; }}
+        QToolButton#{GEAR_NAME} {{
+            color: {colors.accent}; background: transparent; font-size: 14px;
+            border: 1px solid {colors.accent}; border-radius: 3px; padding: 0px 4px;
+        }}
         QLabel#{TITLE_NAME} {{ font-size: 14px; font-weight: bold; }}
         QLabel#{COUNTDOWN_NAME} {{ color: {CAUTION_COLOR}; font-weight: bold; }}
         QLabel#{REGION_NAME} {{ color: {colors.accent}; font-size: 10px; font-weight: bold; }}
@@ -481,18 +489,42 @@ class _Readouts:
 
 class _TelemetrySection(QWidget):
     """What the three tabs share: a message line that says why there is
-    nothing to show, over a scroll area of readouts."""
+    nothing to show, over a scroll area of readouts, and the gear that picks
+    which readings show (4.0.0)."""
+
+    # The tab's name in READINGS (and SECTION_ICONS).
+    TAB = ""
+
+    # The player changed which readings show, through this tab's gear: the
+    # whole hidden set, every tab's ids included.
+    readings_changed = pyqtSignal(object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.status = STATUS_OFF
         self.snapshot: Optional[TelemetrySnapshot] = None
         self._colors = _FALLBACK_COLORS
+        self._hidden: frozenset = frozenset()
+        # The widgets that show with a reading (or a group: with any of its
+        # readings), and the picker the gear opened.
+        self._parts: dict[str, list[QWidget]] = {}
+        self._popup: Optional[ReadingsPopup] = None
         outer = QVBoxLayout(self)
         outer.setContentsMargins(0, 4, 0, 0)
+        top = QHBoxLayout()
         self._message = _secondary()
         self._message.setWordWrap(True)
-        outer.addWidget(self._message)
+        top.addWidget(self._message, 1)
+        top.addStretch()
+        self._gear = QToolButton()
+        self._gear.setObjectName(GEAR_NAME)
+        self._gear.setText(GEAR_TEXT)
+        self._gear.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._gear.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
+        self._gear.clicked.connect(self.open_picker)
+        self._gear.setToolTip(tr("sco.readings_choose"))
+        top.addWidget(self._gear, 0, Qt.AlignmentFlag.AlignTop)
+        outer.addLayout(top)
         self._scroll = QScrollArea()
         self._scroll.setWidgetResizable(True)
         self._scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -511,7 +543,7 @@ class _TelemetrySection(QWidget):
         label = _PlainLabel()
         label.setObjectName(HEADING_NAME)
         label.setWordWrap(True)
-        (layout or self.body_layout).addWidget(label)
+        (self.body_layout if layout is None else layout).addWidget(label)
         return label
 
     @staticmethod
@@ -541,7 +573,7 @@ class _TelemetrySection(QWidget):
             grid.addWidget(figure, row, 2)
             captions[name], bars[name], figures[name] = caption, bar, figure
             self._bars.append(bar)
-        (layout or self.body_layout).addLayout(grid)
+        (self.body_layout if layout is None else layout).addLayout(grid)
         return captions, bars, figures, caption_key
 
     # -- what MainWindow calls ---------------------------------------------
@@ -559,9 +591,75 @@ class _TelemetrySection(QWidget):
         self.setStyleSheet(section_style(colors))
         for widget in self._bars + self._roses:
             widget.set_colors(colors)
+        if self._popup is not None:
+            self._popup.apply_colors(colors)
 
     def retranslate_ui(self) -> None:
+        self._gear.setToolTip(tr("sco.readings_choose"))
+        if self._popup is not None:
+            self._popup.retranslate_ui()
         self.refresh()
+
+    # -- which readings show ------------------------------------------------
+
+    def set_hidden_readings(self, hidden) -> None:
+        """The readings hidden (``reading_id``s of any tab; this one reads
+        its own)."""
+        hidden = frozenset(hidden)
+        if self._popup is not None:
+            self._popup.tree.set_hidden(hidden)
+        if hidden == self._hidden:
+            return
+        self._hidden = hidden
+        self.refresh()
+
+    @property
+    def hidden_readings(self) -> frozenset:
+        return self._hidden
+
+    def picked(self, group: str, row: str = "") -> bool:
+        """Whether a reading shows; a group shows while any of its readings
+        does."""
+        if row:
+            return reading_id(self.TAB, group, row) not in self._hidden
+        return any(leaf not in self._hidden for leaf in group_leaves(self.TAB, group))
+
+    def register(self, group: str, row: str, *widgets: QWidget) -> None:
+        """*widgets* show with that reading (with the group when *row* is "")."""
+        self._parts.setdefault(reading_id(self.TAB, group, row), []).extend(widgets)
+
+    def register_rows(self, group: str, *by_row: dict) -> None:
+        """Each row's widgets in *by_row* (dicts keyed by row) show with it."""
+        for widgets in by_row:
+            for row, widget in widgets.items():
+                self.register(group, row, widget)
+
+    def all_hidden(self) -> bool:
+        return all(leaf in self._hidden for leaf in tab_leaves(self.TAB))
+
+    def _apply_picks(self) -> None:
+        for name, widgets in self._parts.items():
+            tab, group, *row = name.split(".")
+            shown = self.picked(group, row[0] if row else "")
+            for widget in widgets:
+                widget.setVisible(shown)
+
+    def open_picker(self) -> None:
+        """The gear: this tab's readings to tick, under the gear."""
+        if self._popup is None:
+            self._popup = ReadingsPopup(self.TAB)
+            self._popup.apply_colors(self._colors)
+            self._popup.tree.changed.connect(self._on_picked)
+        self._popup.tree.set_hidden(self._hidden)
+        self._popup.retranslate_ui()
+        self._popup.adjustSize()
+        corner = self._gear.mapToGlobal(self._gear.rect().bottomRight())
+        self._popup.move(corner.x() - self._popup.width(), corner.y() + 2)
+        self._popup.show()
+
+    def _on_picked(self, hidden) -> None:
+        self.set_hidden_readings(hidden)
+        self.readings_changed.emit(self._hidden)
 
     # -- what each tab fills -----------------------------------------------
 
@@ -572,11 +670,14 @@ class _TelemetrySection(QWidget):
 
     def refresh(self) -> None:
         message = self.message_text()
+        if not message and self.all_hidden():
+            message = tr("sco.readings_all_hidden")
         self._message.setText(message)
         self._message.setVisible(bool(message))
         self._scroll.setVisible(not message)
         if not message:
             self.fill()
+            self._apply_picks()
 
     def fill(self) -> None:  # pragma: no cover - each tab has its own
         raise NotImplementedError
@@ -590,6 +691,8 @@ class _TelemetrySection(QWidget):
 class ShipSection(_TelemetrySection):
     """The ship the player is in."""
 
+    TAB = "ship"
+    STATE_PARTS = ("landed", "gear", "lights", "doors", "decoys", "noise")
     QUANTUM_ROWS = ("arrives", "distance")
     QUANTUM_BARS = ("spool", "calibration")
     QUANTUM_UNDER_WAY = ("aligning", "traveling", "cooldown")
@@ -633,19 +736,26 @@ class ShipSection(_TelemetrySection):
         self._roses.append(self._rose)
         flight.addWidget(self._rose)
         self.body_layout.addLayout(flight)
+        self.register("header", "name", self._name)
+        self.register("speed", "speed", self._speed)
+        self.register("speed", "", self._speed_caption)
+        self.register("shields", "total", self._shields, self._shields_caption)
 
         self._levels = self.bar_grid(LEVEL_BARS, lambda name: f"sco.telemetry_level_{name}")
+        self.register_rows("levels", *self._levels[:3])
 
-        self._lights_heading = self.heading()
+        self._lights_box, lights = self.group(self.body_layout)
+        self._lights_heading = self.heading(lights)
         self._lights_grid = QGridLayout()
         self._lights_grid.setSpacing(4)
-        self.body_layout.addLayout(self._lights_grid)
+        lights.addLayout(self._lights_grid)
         self._lights: dict[str, QLabel] = {}
 
         self._state_heading = self.heading()
         self._state = _PlainLabel(DASH)
         self._state.setWordWrap(True)
         self.body_layout.addWidget(self._state)
+        self.register("state", "", self._state_heading, self._state)
 
         self._quantum_box, quantum = self.group(self.body_layout)
         self._quantum_heading = self.heading(quantum)
@@ -653,6 +763,8 @@ class ShipSection(_TelemetrySection):
         quantum.addLayout(self._quantum.layout)
         self._quantum_bars = self.bar_grid(
             self.QUANTUM_BARS, lambda name: f"sco.telemetry_quantum_{name}", quantum)
+        self.register_rows("quantum", self._quantum.captions, self._quantum.values,
+                           *self._quantum_bars[:3])
 
         self._power_heading = self.heading()
         self._power_grid = QGridLayout()
@@ -665,7 +777,9 @@ class ShipSection(_TelemetrySection):
             self._power_grid.addWidget(caption, row, column * 2)
             self._power_grid.addWidget(value, row, column * 2 + 1)
             self._power[name] = (caption, value)
+            self.register("power", name, caption, value)
         self.body_layout.addLayout(self._power_grid)
+        self.register("power", "", self._power_heading)
         self.body_layout.addStretch()
         self.refresh()
 
@@ -684,10 +798,13 @@ class ShipSection(_TelemetrySection):
         self._name.setText(" ".join(part for part in (ship.manufacturer, ship.name) if part)
                            or ship.class_name or DASH)
         self._mode.setText((ship.master_mode or "").upper())
-        self._mode.setVisible(bool(ship.master_mode))
+        self._mode.setVisible(bool(ship.master_mode) and self.picked("header", "mode"))
         speed = number(ship.speed, 0, "m/s")
-        if ship.g_force is not None:
-            speed_caption = tr("sco.telemetry_speed_g", g=f"{ship.g_force:.1f}")
+        g_force = ship.g_force if self.picked("speed", "g_force") else None
+        if not self.picked("speed", "speed"):
+            speed_caption = f"{g_force:.1f} G" if g_force is not None else DASH
+        elif g_force is not None:
+            speed_caption = tr("sco.telemetry_speed_g", g=f"{g_force:.1f}")
         else:
             speed_caption = tr("sco.telemetry_speed")
         self._speed.setText(speed)
@@ -695,7 +812,7 @@ class ShipSection(_TelemetrySection):
         self._shields.setText(percent(ship.shields))
         self._shields_caption.setText(tr("sco.telemetry_shields"))
         self._rose.set_faces(ship.shield_faces)
-        self._rose.setVisible(bool(ship.shield_faces))
+        self._rose.setVisible(bool(ship.shield_faces) and self.picked("shields", "faces"))
         captions, bars, figures, caption_key = self._levels
         for name in LEVEL_BARS:
             level = getattr(ship, name)
@@ -705,7 +822,8 @@ class ShipSection(_TelemetrySection):
         self._lights_heading.setText(tr("sco.telemetry_lights"))
         self._fill_lights(ship.lights)
         self._state_heading.setText(tr("sco.telemetry_ship_state"))
-        self._state.setText(self.state_text(ship))
+        self._state.setText(self.state_text(
+            ship, [part for part in self.STATE_PARTS if self.picked("state", part)]))
         self._fill_quantum(ship)
         self._power_heading.setText(tr("sco.telemetry_power"))
         powered = dict(ship.power)
@@ -719,26 +837,28 @@ class ShipSection(_TelemetrySection):
                 value.setProperty("power", state)
                 _repolish(value)
 
-    @staticmethod
-    def state_text(ship) -> str:
+    @classmethod
+    def state_text(cls, ship, shown=None) -> str:
         """The ship's state in a line: flying or landed, gear, lights, doors,
-        countermeasures (quantum travel has its own group)."""
+        countermeasures (quantum travel has its own group). Only the
+        ``STATE_PARTS`` in *shown* (all when None)."""
+        shown = set(cls.STATE_PARTS if shown is None else shown)
         parts = []
-        if ship.landed is not None:
+        if "landed" in shown and ship.landed is not None:
             parts.append(tr("sco.telemetry_landed" if ship.landed else "sco.telemetry_flying"))
-        if ship.gear in ("deployed", "deploying"):
+        if "gear" in shown and ship.gear in ("deployed", "deploying"):
             parts.append(tr("sco.telemetry_gear_down"))
-        elif ship.gear in ("retracted", "retracting"):
+        elif "gear" in shown and ship.gear in ("retracted", "retracting"):
             parts.append(tr("sco.telemetry_gear_up"))
-        if ship.lights_on is not None:
+        if "lights" in shown and ship.lights_on is not None:
             parts.append(tr("sco.telemetry_lights_on" if ship.lights_on
                             else "sco.telemetry_lights_off"))
-        if ship.doors_locked is not None:
+        if "doors" in shown and ship.doors_locked is not None:
             parts.append(tr("sco.telemetry_doors_locked" if ship.doors_locked
                             else "sco.telemetry_doors_unlocked"))
-        if ship.decoys is not None:
+        if "decoys" in shown and ship.decoys is not None:
             parts.append(tr("sco.telemetry_decoys", count=ship.decoys))
-        if ship.noise is not None:
+        if "noise" in shown and ship.noise is not None:
             parts.append(tr("sco.telemetry_noise", count=ship.noise))
         return "  ·  ".join(parts) or DASH
 
@@ -756,7 +876,8 @@ class ShipSection(_TelemetrySection):
         """The quantum group, while a jump is spooling, under way or cooling
         down."""
         spooling = bool(ship.quantum_spool)
-        shown = ship.quantum_state in self.QUANTUM_UNDER_WAY or spooling
+        shown = ((ship.quantum_state in self.QUANTUM_UNDER_WAY or spooling)
+                 and self.picked("quantum"))
         self._quantum_box.setVisible(shown)
         if not shown:
             return
@@ -791,11 +912,13 @@ class ShipSection(_TelemetrySection):
             if label.property("light") != state:
                 label.setProperty("light", state)
                 _repolish(label)
-        self._lights_heading.setVisible(bool(lights))
+        self._lights_box.setVisible(bool(lights) and self.picked("lights"))
 
 
 class PlayerSection(_TelemetrySection):
     """The player: wallet, where they are, vitals, body and outside."""
+
+    TAB = "player"
 
     WHERE_ROWS = ("where", "zone", "seat")
     CONTRACT_ROWS = ("from", "now", "done", "ends")
@@ -838,6 +961,17 @@ class PlayerSection(_TelemetrySection):
         self._outside = _Readouts(self.OUTSIDE_ROWS, lambda name: f"sco.telemetry_{name}")
         self.body_layout.addLayout(self._outside.layout)
         self.body_layout.addStretch()
+        self.register("wallet", "", self._wallet, self._wallet_caption)
+        for group, rows in (("where", self._where), ("body", self._body_rows),
+                            ("outside", self._outside)):
+            self.register_rows(group, rows.captions, rows.values)
+        self.register_rows("contract", *({name: widgets[name] for name in ("from", "now")}
+                                         for widgets in (self._contract.captions,
+                                                         self._contract.values)))
+        self.register_rows("vitals", *self._vitals[:3])
+        for group, heading in (("vitals", self._vitals_heading), ("body", self._body_heading),
+                               ("outside", self._outside_heading)):
+            self.register(group, "", heading)
         self.refresh()
 
     def message_text(self) -> str:
@@ -853,10 +987,10 @@ class PlayerSection(_TelemetrySection):
         assert self.snapshot is not None and self.snapshot.player is not None
         player = self.snapshot.player
         self._name.setText(player.name)
-        self._name.setVisible(bool(player.name))
+        self._name.setVisible(bool(player.name) and self.picked("header", "name"))
         mode = player.operator_mode
         self._mode.setText(tr(f"sco.telemetry_operator_{mode}").upper() if mode else "")
-        self._mode.setVisible(bool(mode))
+        self._mode.setVisible(bool(mode) and self.picked("header", "mode"))
         self._fill_contract(player.contract, self.snapshot.game_time_ms)
         self._wallet.setText(DASH if player.wallet is None else f"{player.wallet:,} aUEC")
         self._wallet_caption.setText(tr("sco.telemetry_wallet"))
@@ -894,7 +1028,7 @@ class PlayerSection(_TelemetrySection):
 
     def _fill_contract(self, contract, game_time_ms: Optional[int]) -> None:
         """The tracked contract, hidden while none is tracked."""
-        self._contract_box.setVisible(contract is not None)
+        self._contract_box.setVisible(contract is not None and self.picked("contract"))
         if contract is None:
             return
         self._contract_heading.setText(tr("sco.telemetry_contract"))
@@ -914,7 +1048,7 @@ class PlayerSection(_TelemetrySection):
             ends = duration_text((contract.ends_at_ms - now_ms) / 1000)
         self._contract.set("ends", ends)
         for name in ("done", "ends"):
-            shown = self._contract.values[name].text() != DASH
+            shown = self._contract.values[name].text() != DASH and self.picked("contract", name)
             self._contract.captions[name].setVisible(shown)
             self._contract.values[name].setVisible(shown)
 
@@ -924,6 +1058,8 @@ class InfoSection(_TelemetrySection):
     The two lower groups show whatever the reader's state, so the tab never
     only says telemetry is off."""
 
+    TAB = "info"
+    CLOCK_ROWS = ("local",) + tuple(region for region, _cities in WORLD_CLOCK)
     GAME_ROWS = ("state", "fps", "gpu", "ping", "server_fps", "shard")
     APP_ROWS = ("channel", "language", "applied", "reader")
     AGE_ROWS = ("uex_prices", "uex_shops", "enhancements")
@@ -962,6 +1098,13 @@ class InfoSection(_TelemetrySection):
         self._clock_timer = QTimer(self)
         self._clock_timer.setInterval(CLOCK_TICK_MS)
         self._clock_timer.timeout.connect(self._tick)
+        for group, heading, rows in (("game", self._game_heading, self._game),
+                                     ("app", self._app_heading, self._app),
+                                     ("ages", self._age_heading, self._ages),
+                                     ("hangar", self._hangar_heading, self._hangar)):
+            self.register(group, "", heading)
+            self.register_rows(group, rows.captions, rows.values)
+        self.register("hangar", "", self._hangar_state, *self._hangar_lights)
         self.refresh()
 
     def _build_clock(self) -> None:
@@ -982,6 +1125,9 @@ class InfoSection(_TelemetrySection):
             local_side.addWidget(label)
         local.addLayout(local_side)
         self.body_layout.addLayout(local)
+        self.register("clock", "", self._clock_heading)
+        self.register("clock", "local", self._local_time, self._local_caption,
+                      self._local_detail)
         grid = QGridLayout()
         grid.setHorizontalSpacing(10)
         grid.setVerticalSpacing(2)
@@ -994,6 +1140,7 @@ class InfoSection(_TelemetrySection):
             caption.setObjectName(REGION_NAME)
             grid.addWidget(caption, row, 0, 1, 3)
             self._regions[region] = caption
+            self.register("clock", region, caption)
             row += 1
             for city, _zone in cities:
                 name, detail, clock = _secondary(), _secondary(), _PlainLabel(DASH)
@@ -1003,6 +1150,7 @@ class InfoSection(_TelemetrySection):
                 grid.addWidget(detail, row, 1)
                 grid.addWidget(clock, row, 2)
                 self._cities[city] = (name, detail, clock)
+                self.register("clock", region, name, detail, clock)
                 row += 1
         self.body_layout.addLayout(grid)
 
@@ -1073,7 +1221,7 @@ class InfoSection(_TelemetrySection):
             # The game sends these only with its Debug Info switch on.
             note = tr("sco.telemetry_debug_tip")
         self._game_message.setText(note)
-        self._game_message.setVisible(bool(note))
+        self._game_message.setVisible(bool(note) and self.picked("game"))
         for name, text in self.game_texts(game).items():
             self._game.set(name, text)
         self._app_heading.setText(APP_NAME)
@@ -1188,3 +1336,212 @@ class InfoSection(_TelemetrySection):
         super().hideEvent(event)
         self._age_timer.stop()
         self._clock_timer.stop()
+
+
+# -- which readings each tab shows (4.0.0) ------------------------------------
+
+def _rows(names, key: Callable[[str], str]) -> tuple:
+    return tuple((name, key(name)) for name in names)
+
+
+# Each tab's readings the player can hide: its groups in the order the tab
+# shows them, each with its label's tr() key and its readings (row, label key).
+# A group with no rows is one reading. The ids (reading_id) are what
+# AppSettings.SCO_HIDDEN_READINGS stores, so a name here never changes.
+_NAME_MODE = (("name", "sco.readings_name"), ("mode", "sco.readings_mode"))
+READINGS = {
+    "ship": (
+        ("header", "sco.readings_name_mode", _NAME_MODE),
+        ("speed", "sco.readings_speed", (("speed", "sco.readings_speed"),
+                                         ("g_force", "sco.readings_g_force"))),
+        ("shields", "sco.telemetry_shields", (("total", "sco.readings_shield_total"),
+                                              ("faces", "sco.readings_shield_faces"))),
+        ("levels", "sco.readings_levels",
+         _rows(LEVEL_BARS, lambda name: f"sco.telemetry_level_{name}")),
+        ("lights", "sco.telemetry_lights", ()),
+        ("state", "sco.telemetry_ship_state",
+         _rows(ShipSection.STATE_PARTS, lambda name: f"sco.readings_state_{name}")),
+        ("quantum", "sco.telemetry_quantum_drive",
+         _rows(ShipSection.QUANTUM_ROWS + ShipSection.QUANTUM_BARS,
+               lambda name: f"sco.telemetry_quantum_{name}")),
+        ("power", "sco.telemetry_power",
+         _rows(POWER_SYSTEMS, lambda name: f"sco.telemetry_power_{name}")),
+    ),
+    "player": (
+        ("header", "sco.readings_name_mode", _NAME_MODE),
+        ("wallet", "sco.telemetry_wallet", ()),
+        ("where", "sco.readings_where",
+         _rows(PlayerSection.WHERE_ROWS, lambda name: f"sco.telemetry_{name}")),
+        ("contract", "sco.telemetry_contract",
+         _rows(PlayerSection.CONTRACT_ROWS, lambda name: f"sco.telemetry_contract_{name}")),
+        ("vitals", "sco.telemetry_vitals",
+         _rows(VITAL_BARS, lambda name: f"sco.telemetry_vital_{name}")),
+        ("body", "sco.telemetry_body",
+         _rows(PlayerSection.BODY_ROWS, lambda name: f"sco.telemetry_{name}")),
+        ("outside", "sco.telemetry_outside",
+         _rows(PlayerSection.OUTSIDE_ROWS, lambda name: f"sco.telemetry_{name}")),
+    ),
+    "info": (
+        ("clock", "sco.clock_heading",
+         (("local", "sco.clock_local"),)
+         + _rows(InfoSection.CLOCK_ROWS[1:], lambda name: f"sco.clock_region_{name}")),
+        ("hangar", "sco.hangar_heading",
+         _rows(InfoSection.HANGAR_ROWS[:3], lambda name: f"sco.readings_hangar_{name}")
+         + (("synced", "sco.hangar_synced"),)),
+        ("game", "sco.telemetry_game",
+         _rows(InfoSection.GAME_ROWS, lambda name: f"sco.telemetry_{name}")),
+        ("app", "", _rows(InfoSection.APP_ROWS, lambda name: f"sco.telemetry_{name}")),
+        ("ages", "sco.telemetry_data_age",
+         _rows(InfoSection.AGE_ROWS, lambda name: f"sco.telemetry_{name}")),
+    ),
+}
+
+
+def reading_id(tab: str, group: str, row: str = "") -> str:
+    """``ship.levels.boost``, or ``ship.lights`` for a group that is one
+    reading (``ship.levels`` names the group in register)."""
+    return f"{tab}.{group}.{row}" if row else f"{tab}.{group}"
+
+
+def _groups(tab: str) -> dict:
+    return {group: rows for group, _key, rows in READINGS.get(tab, ())}
+
+
+def group_leaves(tab: str, group: str) -> tuple:
+    """The ids of the readings a group holds (the group's own for one with no
+    rows)."""
+    rows = _groups(tab).get(group, ())
+    if not rows:
+        return (reading_id(tab, group),)
+    return tuple(reading_id(tab, group, row) for row, _key in rows)
+
+
+def tab_leaves(tab: str) -> tuple:
+    return tuple(leaf for group in _groups(tab) for leaf in group_leaves(tab, group))
+
+
+def reading_label(key: str) -> str:
+    """A reading's label: its text, the app's name for the Info tab's own
+    group (key ""), or the key's last word when the language has no text
+    (a vital the game names, as vital_label)."""
+    if not key:
+        return APP_NAME
+    text = tr(key)
+    return key.rsplit("_", 1)[-1].capitalize() if text == key else text
+
+
+class ReadingsTree(QTreeWidget):
+    """One tab's readings to tick: a box a group, opened for its readings.
+    A group's box ticks or clears them all, and shows half-ticked while only
+    some show. ``changed`` carries the whole hidden set (other tabs' ids kept)."""
+
+    changed = pyqtSignal(object)
+
+    def __init__(self, tab: str, parent=None):
+        super().__init__(parent)
+        self.tab = tab
+        self._hidden: frozenset = frozenset()
+        self._filling = False
+        self.setHeaderHidden(True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)                 # #523
+        self._items: dict[str, QTreeWidgetItem] = {}
+        self._keys: dict[str, str] = {}
+        checkable = Qt.ItemFlag.ItemIsUserCheckable | Qt.ItemFlag.ItemIsEnabled
+        for group, key, rows in READINGS[tab]:
+            item = QTreeWidgetItem()
+            flags = checkable | (Qt.ItemFlag.ItemIsAutoTristate if rows else Qt.ItemFlag(0))
+            item.setFlags(flags)
+            self.addTopLevelItem(item)
+            name = reading_id(tab, group)
+            self._items[name], self._keys[name] = item, key
+            for row, row_key in rows:
+                child = QTreeWidgetItem(item)
+                child.setFlags(checkable)
+                name = reading_id(tab, group, row)
+                self._items[name], self._keys[name] = child, row_key
+        self.retranslate_ui()
+        self.set_hidden(frozenset(), force=True)
+        self.itemChanged.connect(self._on_item_changed)
+
+    def retranslate_ui(self) -> None:
+        for name, item in self._items.items():
+            item.setText(0, reading_label(self._keys[name]))
+
+    def set_hidden(self, hidden, force: bool = False) -> None:
+        hidden = frozenset(hidden)
+        if hidden == self._hidden and not force:
+            return
+        self._hidden = hidden
+        self._filling = True
+        try:
+            for leaf in tab_leaves(self.tab):
+                state = Qt.CheckState.Unchecked if leaf in hidden else Qt.CheckState.Checked
+                self._items[leaf].setCheckState(0, state)
+        finally:
+            self._filling = False
+
+    @property
+    def hidden(self) -> frozenset:
+        return self._hidden
+
+    def show_all(self) -> None:
+        """Tick every reading of this tab."""
+        self.set_hidden(self._hidden - set(tab_leaves(self.tab)))
+        self.changed.emit(self._hidden)
+
+    def _on_item_changed(self, _item, _column) -> None:
+        if self._filling:
+            return
+        mine = set(tab_leaves(self.tab))
+        unticked = {leaf for leaf in mine
+                    if self._items[leaf].checkState(0) == Qt.CheckState.Unchecked}
+        hidden = frozenset((self._hidden - mine) | unticked)
+        if hidden != self._hidden:
+            self._hidden = hidden
+            self.changed.emit(hidden)
+
+
+class ReadingsPopup(QFrame):
+    """What a tab's gear opens: the tab's ReadingsTree under a title, with
+    Show all. A popup: a click elsewhere closes it."""
+
+    def __init__(self, tab: str, parent=None):
+        super().__init__(parent, Qt.WindowType.Popup)
+        self.tab = tab
+        self.setObjectName("scoReadingsPopup")
+        self.setFixedWidth(260)
+        layout = QVBoxLayout(self)
+        self._title = _PlainLabel()
+        self._title.setObjectName(HEADING_NAME)
+        layout.addWidget(self._title)
+        self.tree = ReadingsTree(tab)
+        self.tree.setMinimumHeight(320)
+        layout.addWidget(self.tree)
+        row = QHBoxLayout()
+        self._show_all = QPushButton()
+        self._show_all.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._show_all.clicked.connect(self.tree.show_all)
+        row.addWidget(self._show_all)
+        row.addStretch()
+        layout.addLayout(row)
+        self.retranslate_ui()
+
+    def retranslate_ui(self) -> None:
+        self._title.setText(tr("sco.readings_title", tab=tr(f"overlay.drawer_{self.tab}")))
+        self._show_all.setText(tr("sco.readings_show_all"))
+        self.tree.retranslate_ui()
+
+    def apply_colors(self, colors) -> None:
+        accent, text, back = colors.accent, colors.text, colors.background
+        self.setStyleSheet(f"""
+            QFrame#scoReadingsPopup {{ background: {back}; border: 1px solid {accent};
+                                       border-radius: 4px; }}
+            QLabel#{HEADING_NAME} {{ color: {accent}; font-weight: bold; }}
+            QTreeWidget {{ background: {back}; color: {text}; border: none; }}
+            QTreeWidget::indicator {{ width: 12px; height: 12px; border: 1px solid {accent};
+                                      border-radius: 2px; background: transparent; }}
+            QTreeWidget::indicator:checked {{ background: {accent}; }}
+            QTreeWidget::indicator:indeterminate {{ background: {colors.secondary}; }}
+            QPushButton {{ color: {accent}; background: transparent;
+                           border: 1px solid {accent}; border-radius: 3px; padding: 3px 8px; }}
+        """)

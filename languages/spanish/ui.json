@@ -5085,6 +5085,94 @@
     "commodity_col_route_tip": {
       "ht": "",
       "at": "Gm de la terminal de compra a la de venta."
+    },
+    "readings_choose": {
+      "ht": "",
+      "at": "Elegir datos"
+    },
+    "readings_title": {
+      "ht": "",
+      "at": "{tab}: elegir datos"
+    },
+    "readings_show_all": {
+      "ht": "",
+      "at": "Mostrar todo"
+    },
+    "readings_all_hidden": {
+      "ht": "",
+      "at": "Todos los datos de esta pestaña están ocultos. Haz clic en el engranaje para elegir cuáles mostrar."
+    },
+    "readings_name_mode": {
+      "ht": "",
+      "at": "Nombre y modo"
+    },
+    "readings_name": {
+      "ht": "",
+      "at": "Nombre"
+    },
+    "readings_mode": {
+      "ht": "",
+      "at": "Modo"
+    },
+    "readings_speed": {
+      "ht": "",
+      "at": "Velocidad"
+    },
+    "readings_g_force": {
+      "ht": "",
+      "at": "Fuerza G"
+    },
+    "readings_shield_total": {
+      "ht": "",
+      "at": "Escudo total"
+    },
+    "readings_shield_faces": {
+      "ht": "",
+      "at": "Caras del escudo"
+    },
+    "readings_levels": {
+      "ht": "",
+      "at": "Casco y combustible"
+    },
+    "readings_state_landed": {
+      "ht": "",
+      "at": "Volando o aterrizado"
+    },
+    "readings_state_gear": {
+      "ht": "",
+      "at": "Tren de aterrizaje"
+    },
+    "readings_state_lights": {
+      "ht": "",
+      "at": "Luces"
+    },
+    "readings_state_doors": {
+      "ht": "",
+      "at": "Puertas"
+    },
+    "readings_state_decoys": {
+      "ht": "",
+      "at": "Señuelos"
+    },
+    "readings_state_noise": {
+      "ht": "",
+      "at": "Ruido"
+    },
+    "readings_where": {
+      "ht": "",
+      "at": "Dónde estás"
+    },
+    "readings_hangar_countdown": {
+      "ht": "",
+      "at": "Cuenta atrás"
+    },
+    "readings_hangar_next": {
+      "ht": "",
+      "at": "Próximo cambio"
+    },
+    "readings_hangar_then": {
+      "ht": "",
+      "at": "Cambio siguiente"
     }
   },
   "overlay": {
@@ -5527,6 +5615,22 @@
     "passphrase_pasted": {
       "ht": "",
       "at": "Frase de acceso: la pegada aquí"
+    },
+    "choose_readings": {
+      "ht": "",
+      "at": "Elegir datos…"
+    },
+    "choose_readings_hint": {
+      "ht": "",
+      "at": "Elige qué datos muestran las pestañas Nave, Jugador e Info. El engranaje de cada pestaña hace lo mismo."
+    },
+    "choose_readings_title": {
+      "ht": "",
+      "at": "Elegir datos"
+    },
+    "choose_readings_close": {
+      "ht": "",
+      "at": "Cerrar"
     }
   },
   "shader_cache": {

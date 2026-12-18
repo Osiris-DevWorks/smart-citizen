@@ -4849,6 +4849,94 @@
     "commodity_col_route_tip": {
       "ht": "",
       "at": "Гм от терминала покупки до терминала продажи."
+    },
+    "readings_choose": {
+      "ht": "",
+      "at": "Выбрать показания"
+    },
+    "readings_title": {
+      "ht": "",
+      "at": "{tab}: выбор показаний"
+    },
+    "readings_show_all": {
+      "ht": "",
+      "at": "Показать все"
+    },
+    "readings_all_hidden": {
+      "ht": "",
+      "at": "Все показания на этой вкладке скрыты. Нажмите на шестерёнку, чтобы выбрать, что показывать."
+    },
+    "readings_name_mode": {
+      "ht": "",
+      "at": "Имя и режим"
+    },
+    "readings_name": {
+      "ht": "",
+      "at": "Имя"
+    },
+    "readings_mode": {
+      "ht": "",
+      "at": "Режим"
+    },
+    "readings_speed": {
+      "ht": "",
+      "at": "Скорость"
+    },
+    "readings_g_force": {
+      "ht": "",
+      "at": "Перегрузка"
+    },
+    "readings_shield_total": {
+      "ht": "",
+      "at": "Щит всего"
+    },
+    "readings_shield_faces": {
+      "ht": "",
+      "at": "Стороны щита"
+    },
+    "readings_levels": {
+      "ht": "",
+      "at": "Корпус и топливо"
+    },
+    "readings_state_landed": {
+      "ht": "",
+      "at": "В полёте или на земле"
+    },
+    "readings_state_gear": {
+      "ht": "",
+      "at": "Шасси"
+    },
+    "readings_state_lights": {
+      "ht": "",
+      "at": "Огни"
+    },
+    "readings_state_doors": {
+      "ht": "",
+      "at": "Двери"
+    },
+    "readings_state_decoys": {
+      "ht": "",
+      "at": "Ловушки"
+    },
+    "readings_state_noise": {
+      "ht": "",
+      "at": "Шум"
+    },
+    "readings_where": {
+      "ht": "",
+      "at": "Где вы"
+    },
+    "readings_hangar_countdown": {
+      "ht": "",
+      "at": "Обратный отсчёт"
+    },
+    "readings_hangar_next": {
+      "ht": "",
+      "at": "Следующая смена"
+    },
+    "readings_hangar_then": {
+      "ht": "",
+      "at": "Смена после неё"
     }
   },
   "overlay": {
@@ -5291,6 +5379,22 @@
     "passphrase_pasted": {
       "ht": "",
       "at": "Кодовая фраза: вставленная здесь"
+    },
+    "choose_readings": {
+      "ht": "",
+      "at": "Выбрать показания…"
+    },
+    "choose_readings_hint": {
+      "ht": "",
+      "at": "Выберите, какие показания видны на вкладках Корабль, Игрок и Инфо. Шестерёнка на каждой вкладке делает то же самое."
+    },
+    "choose_readings_title": {
+      "ht": "",
+      "at": "Выбор показаний"
+    },
+    "choose_readings_close": {
+      "ht": "",
+      "at": "Закрыть"
     }
   },
   "tutorial": {

@@ -1308,6 +1308,9 @@ class BlueprintDrawer(QWidget):
     commodity_distances_wanted = pyqtSignal(object)
     # The Info section's Executive Hangar timing is stale: read the site.
     hangar_sync_wanted = pyqtSignal()
+    # A Ship, Player or Info gear changed which readings show: the whole
+    # hidden set (AppSettings.SCO_HIDDEN_READINGS).
+    readings_changed = pyqtSignal(object)
     # The detached tabs or the saved layouts changed (#631): the Overlay
     # tab's list follows.
     layouts_changed = pyqtSignal()
@@ -1430,6 +1433,8 @@ class BlueprintDrawer(QWidget):
         self._player = PlayerSection()
         self._info = InfoSection()
         self._info.hangar_sync_wanted.connect(self.hangar_sync_wanted)
+        for section in (self._ship, self._player, self._info):
+            section.readings_changed.connect(self.readings_changed)
 
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)
@@ -2003,6 +2008,11 @@ class BlueprintDrawer(QWidget):
     @property
     def info(self) -> InfoSection:
         return self._info
+
+    def set_hidden_readings(self, hidden) -> None:
+        """The readings hidden on the Ship, Player and Info tabs."""
+        for section in (self._ship, self._player, self._info):
+            section.set_hidden_readings(hidden)
 
     def set_telemetry(self, status: str, snapshot) -> None:
         """The game telemetry reader's status and its latest state (#636),

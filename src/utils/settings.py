@@ -920,6 +920,10 @@ class AppSettings:
     SCO_ARRANGE_MODE = "sco/arrange_mode"
     SCO_ARRANGE_MODES = ("tile", "column")
     SCO_ARRANGE_MODE_DEFAULT = "tile"
+    # The readings hidden on the drawer's Ship, Player and Info tabs (4.0.0):
+    # sco_telemetry.reading_id()s, comma-separated. Empty shows everything,
+    # so a reading added later shows until the player hides it.
+    SCO_HIDDEN_READINGS = "sco/hidden_readings"
 
     # Set at Import Settings time so the NEXT launch can prompt "your imported
     # settings need enhancements regenerated + applied" once the app is fully
@@ -2344,6 +2348,20 @@ class AppSettings:
     @staticmethod
     def set_sco_tab_layouts(text: str) -> None:
         AppSettings.settings().setValue(AppSettings.SCO_TAB_LAYOUTS, text or "")
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_hidden_readings() -> frozenset:
+        """The readings hidden on the Ship, Player and Info tabs
+        (``sco_telemetry.reading_id``s); empty when all show."""
+        text = str(AppSettings.settings().value(AppSettings.SCO_HIDDEN_READINGS, "", type=str)
+                   or "")
+        return frozenset(part.strip() for part in text.split(",") if part.strip())
+
+    @staticmethod
+    def set_sco_hidden_readings(hidden) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_HIDDEN_READINGS,
+                                        ",".join(sorted(set(hidden))))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -4729,6 +4747,7 @@ class AppSettings:
             AppSettings.SCO_ORDER_VOLUME: AppSettings.SCO_ORDER_VOLUME_DEFAULT,
             AppSettings.SCO_ORDER_OWNED_ONLY: False,
             AppSettings.SCO_ORDER_QUALITY_STEPS: True,
+            AppSettings.SCO_HIDDEN_READINGS: "",
         }
         # Composed from the same maps the getters read, so these can't drift.
         defaults.update({

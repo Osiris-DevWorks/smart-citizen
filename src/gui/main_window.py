@@ -1321,6 +1321,7 @@ class MainWindow(QMainWindow):
         self.overlay_tab.panel_opacity_changed.connect(self._apply_sco_panel_opacity)
         # Read game telemetry (#636): the user.cfg lines and the reader.
         self.overlay_tab.read_telemetry_toggled.connect(self._on_read_telemetry_toggled)
+        self.overlay_tab.readings_changed.connect(self._set_sco_hidden_readings)
         self.overlay_tab.telemetry_passphrase_changed.connect(self._restart_telemetry_reader)
         # The drawer's detached tabs and their saved layouts (#631).
         self.overlay_tab.layout_use_requested.connect(self._use_sco_layout)
@@ -9306,6 +9307,7 @@ class MainWindow(QMainWindow):
             drawer.commodity_refresh_requested.connect(self._refresh_sco_commodities)
             drawer.commodity_distances_wanted.connect(self._want_sco_distances)
             drawer.hangar_sync_wanted.connect(self._refresh_sco_hangar)
+            drawer.readings_changed.connect(self._set_sco_hidden_readings)
             # The tabs left detached last time come back out where they were
             # (#631), shown once the overlay starts.
             drawer.set_detached_state(self._saved_sco_detached_tabs())
@@ -9459,6 +9461,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
         self._apply_sco_panel_opacity(AppSettings.get_sco_panel_opacity())
+        self._sco_overlay.drawer.set_hidden_readings(AppSettings.get_sco_hidden_readings())
         if not self._sco_overlay.is_running():
             return
         self._sync_telemetry_reader()
@@ -9471,6 +9474,15 @@ class MainWindow(QMainWindow):
                 self._start_sco_log_watcher()
         else:
             self._stop_sco_log_watcher()
+
+    def _set_sco_hidden_readings(self, hidden):
+        """A gear on the Ship, Player or Info tab, or the Overlay tab's
+        Choose readings, changed which readings show: save it, and the other
+        one follows."""
+        AppSettings.set_sco_hidden_readings(hidden)
+        self.overlay_tab.set_hidden_readings(hidden)
+        if self._sco_overlay is not None:
+            self._sco_overlay.drawer.set_hidden_readings(hidden)
 
     def _apply_sco_panel_opacity(self, percent: int):
         """The Overlay tab's Panel opacity (#634), live while its slider

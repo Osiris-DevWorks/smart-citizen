@@ -212,6 +212,20 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Overlay: choose readings on Ship, Player and Info",
+        "items": [
+            "Start the overlay with Ship, Player and Info on: each tab has a gear at its top right, and everything shows as before.",
+            "Click the gear on Ship: a list opens under it with a box per group. Untick Power: the Power group goes from the tab at once.",
+            "Open Levels in that list and untick only Boost: the Boost bar goes, Hull and fuel stay, and the Levels box shows half ticked.",
+            "Click away from the list: it closes. Restart the app and the overlay: Boost and Power are still hidden.",
+            "Drag Player out to its own window, open its gear and untick Wallet: the wallet goes in the detached window too.",
+            "On the Overlay tab click Choose readings: a window with Ship, Player and Info tabs opens, with Boost, Power and Wallet unticked.",
+            "In that window untick World clock on the Info tab: the drawer's Info tab drops the clock at once.",
+            "Untick every reading on a tab: it says every reading is hidden and to use the gear. Show all brings them all back.",
+            "Switch the app to German: the gear's tooltip, the lists, Choose readings and Show all are in German.",
+        ],
+    },
+    {
         "title": "Overlay: world clock and Executive Hangar timer",
         "items": [
             "Tick Info, start the overlay and open the Info tab with telemetry off: World clock and Executive Hangars show at the top, and the seconds count down.",

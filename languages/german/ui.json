@@ -5085,6 +5085,94 @@
     "commodity_col_route_tip": {
       "ht": "",
       "at": "Gm vom Kaufterminal zum Verkaufsterminal."
+    },
+    "readings_choose": {
+      "ht": "",
+      "at": "Anzeigen wählen"
+    },
+    "readings_title": {
+      "ht": "",
+      "at": "{tab}: Anzeigen wählen"
+    },
+    "readings_show_all": {
+      "ht": "",
+      "at": "Alle zeigen"
+    },
+    "readings_all_hidden": {
+      "ht": "",
+      "at": "Alle Anzeigen dieses Tabs sind ausgeblendet. Klicke auf das Zahnrad, um zu wählen, was angezeigt wird."
+    },
+    "readings_name_mode": {
+      "ht": "",
+      "at": "Name und Modus"
+    },
+    "readings_name": {
+      "ht": "",
+      "at": "Name"
+    },
+    "readings_mode": {
+      "ht": "",
+      "at": "Modus"
+    },
+    "readings_speed": {
+      "ht": "",
+      "at": "Geschwindigkeit"
+    },
+    "readings_g_force": {
+      "ht": "",
+      "at": "G-Kraft"
+    },
+    "readings_shield_total": {
+      "ht": "",
+      "at": "Schild gesamt"
+    },
+    "readings_shield_faces": {
+      "ht": "",
+      "at": "Schildseiten"
+    },
+    "readings_levels": {
+      "ht": "",
+      "at": "Hülle und Treibstoff"
+    },
+    "readings_state_landed": {
+      "ht": "",
+      "at": "Fliegt oder gelandet"
+    },
+    "readings_state_gear": {
+      "ht": "",
+      "at": "Fahrwerk"
+    },
+    "readings_state_lights": {
+      "ht": "",
+      "at": "Lichter"
+    },
+    "readings_state_doors": {
+      "ht": "",
+      "at": "Türen"
+    },
+    "readings_state_decoys": {
+      "ht": "",
+      "at": "Täuschkörper"
+    },
+    "readings_state_noise": {
+      "ht": "",
+      "at": "Lärm"
+    },
+    "readings_where": {
+      "ht": "",
+      "at": "Wo du bist"
+    },
+    "readings_hangar_countdown": {
+      "ht": "",
+      "at": "Countdown"
+    },
+    "readings_hangar_next": {
+      "ht": "",
+      "at": "Nächster Wechsel"
+    },
+    "readings_hangar_then": {
+      "ht": "",
+      "at": "Wechsel danach"
     }
   },
   "overlay": {
@@ -5527,6 +5615,22 @@
     "passphrase_pasted": {
       "ht": "",
       "at": "Passphrase: die hier eingefügte"
+    },
+    "choose_readings": {
+      "ht": "",
+      "at": "Anzeigen wählen…"
+    },
+    "choose_readings_hint": {
+      "ht": "",
+      "at": "Wähle, welche Anzeigen die Tabs Schiff, Spieler und Info zeigen. Das Zahnrad auf jedem Tab macht dasselbe."
+    },
+    "choose_readings_title": {
+      "ht": "",
+      "at": "Anzeigen wählen"
+    },
+    "choose_readings_close": {
+      "ht": "",
+      "at": "Schließen"
     }
   },
   "shader_cache": {
