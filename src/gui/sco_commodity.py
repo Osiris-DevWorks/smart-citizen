@@ -13,9 +13,13 @@ From the top:
 - **Affordable Hold** / **Full Hold**: a route's profit for the SCU the
   wallet pays for and the ship carries, or for a full hold;
 - filters (star system, station or ground, stock that fills the hold) and
-  the sort (best price, or nearest to where the player is);
-- one tree: Best routes, Buy at and Sell at, each with the price and the
-  distance in Gm. A row's tooltip has the rest (prices, stock, report age).
+  the sort: Profit, Trip (from where the player is to the start plus the
+  run) or Route (the run alone); Buy at and Sell at sort by distance from
+  the player under either distance sort;
+- one tree: Best routes, Buy at and Sell at, each with the price and two
+  distances in Gm: Trip (a route's whole trip, a place's distance from the
+  player) and Route (a route's run). The sorted column's header carries an
+  arrow. A row's tooltip has the rest (prices, stock, report age).
   Routes are named by commodity while the filter leaves more than one, and
   Buy at and Sell at show once it leaves exactly one;
 - where the prices come from, and **Refresh**.
@@ -64,7 +68,11 @@ OTHER_SYSTEM_MARK = "⤳"
 # Shown for a distance not known (yet).
 NO_DISTANCE = "–"
 # Columns of the tree.
-COL_PLACE, COL_PRICE, COL_DISTANCE = 0, 1, 2
+COL_PLACE, COL_PRICE, COL_TRIP, COL_ROUTE = 0, 1, 2, 3
+COLUMN_KEYS = ("place", "price", "trip", "route")
+# The column each sort orders by, and the arrow its header gets.
+SORTED_COLUMN = {uc.SORT_PRICE: (COL_PRICE, "▼"), uc.SORT_NEAREST: (COL_TRIP, "▲"),
+                 uc.SORT_ROUTE: (COL_ROUTE, "▲")}
 # The wallet box takes up to this many aUEC.
 WALLET_MAX = 2_000_000_000
 
@@ -255,14 +263,15 @@ class CommoditySection(QWidget):
             sort_row.addWidget(btn, 1)
 
         self.tree = QTreeWidget()
-        self.tree.setColumnCount(3)
+        self.tree.setColumnCount(len(COLUMN_KEYS))
         self.tree.setWordWrap(True)
         self.tree.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
         header = self.tree.header()
         header.setStretchLastSection(False)
         header.setSectionResizeMode(COL_PLACE, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(COL_PRICE, QHeaderView.ResizeMode.ResizeToContents)
-        header.setSectionResizeMode(COL_DISTANCE, QHeaderView.ResizeMode.ResizeToContents)
+        for column in (COL_TRIP, COL_ROUTE):
+            header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
         _no_focus(self.tree)
 
         self._note = QLabel()
@@ -446,11 +455,30 @@ class CommoditySection(QWidget):
         self._fill(self._stock, [(tr(f"sco.commodity_stock_{s}"), s) for s in uc.STOCK_FILTERS],
                    self.state["stock"])
         self._fill_systems()
-        self.tree.setHeaderLabels([tr("sco.commodity_col_place"), tr("sco.commodity_col_price"),
-                                   tr("sco.commodity_col_distance")])
+        self._fill_header()
         self._refresh.setText(tr("sco.commodity_refresh"))
         self._refresh.setToolTip(tr("sco.commodity_refresh_tip"))
         self.render()
+
+    def sorted_column(self) -> int:
+        """The column the routes are ordered by: Trip sorts by profit until
+        where you are is set."""
+        sort = self.state["sort"]
+        if sort == uc.SORT_NEAREST and self.here() is None:
+            sort = uc.SORT_PRICE
+        return SORTED_COLUMN[sort][0]
+
+    def _fill_header(self) -> None:
+        sorted_column = self.sorted_column()
+        arrows = {column: arrow for column, arrow in SORTED_COLUMN.values()}
+        item = self.tree.headerItem()
+        for column, key in enumerate(COLUMN_KEYS):
+            text = tr(f"sco.commodity_col_{key}")
+            if column == sorted_column:
+                text = f"{text} {arrows[column]}"
+            item.setText(column, text)
+            tip = tr(f"sco.commodity_col_{key}_tip") if column in (COL_TRIP, COL_ROUTE) else ""
+            item.setToolTip(column, tip)
 
     def _sync_buttons(self) -> None:
         for mode, btn in self._hold_buttons.items():
@@ -464,6 +492,7 @@ class CommoditySection(QWidget):
 
     def render(self) -> None:
         self._sync_buttons()
+        self._fill_header()
         self._render_source()
         self.tree.clear()
         data = self.data
@@ -504,7 +533,7 @@ class CommoditySection(QWidget):
         self._group(title, [self._route_item(r, here, named=one is None) for r in trade])
         if one is None:
             return
-        nearest = filters.sort == uc.SORT_NEAREST and here is not None
+        nearest = filters.sort in uc.SORT_BY_DISTANCE and here is not None
         self._group(tr("sco.commodity_buy_nearest" if nearest else "sco.commodity_buy"),
                     [self._listing_item(row, here, buying=True) for row in buy])
         self._group(tr("sco.commodity_sell_nearest" if nearest else "sco.commodity_sell"),
@@ -541,12 +570,13 @@ class CommoditySection(QWidget):
             return 0.0
         return self.distances.get(uc.pair(here.id, terminal.id))
 
-    def _row(self, place: str, price: str, gm: Optional[float], tooltip: str) -> QTreeWidgetItem:
-        item = QTreeWidgetItem([place, price, _gm(gm)])
+    def _row(self, place: str, price: str, trip: str, route: str,
+             tooltip: str) -> QTreeWidgetItem:
+        item = QTreeWidgetItem([place, price, trip, route])
         right = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
-        item.setTextAlignment(COL_PRICE, right)
-        item.setTextAlignment(COL_DISTANCE, right)
-        for column in range(3):
+        for column in (COL_PRICE, COL_TRIP, COL_ROUTE):
+            item.setTextAlignment(column, right)
+        for column in range(len(COLUMN_KEYS)):
             item.setToolTip(column, tooltip)
         return item
 
@@ -559,7 +589,8 @@ class CommoditySection(QWidget):
         gm = self._from_here(row.terminal, here)
         if here is not None and row.terminal.system != here.system:
             tip += "\n" + tr("sco.commodity_other_system", system=row.terminal.system)
-        return self._row(self._place_text(row.terminal, here), _aUEC(row.value), gm, tip)
+        return self._row(self._place_text(row.terminal, here), _aUEC(row.value), _gm(gm), "",
+                         tip)
 
     def _route_item(self, route: uc.Route, here: Optional[uc.Terminal], *,
                     named: bool = False) -> QTreeWidgetItem:
@@ -575,8 +606,9 @@ class CommoditySection(QWidget):
         start = self._from_here(route.origin, here)
         if start is not None:
             tip += "\n" + tr("sco.commodity_route_from_you", gm=_gm(start))
-        trip = self.distances.get(uc.pair(route.origin.id, route.destination.id))
-        return self._row(place, "+" + _aUEC(route.profit), trip, tip)
+        trip = uc.trip_length(route, here.id, self.distances) if here is not None else None
+        run = uc.route_length(route, self.distances)
+        return self._row(place, "+" + _aUEC(route.profit), _gm(trip), _gm(run), tip)
 
     def _ask(self, pairs: set) -> None:
         missing = {p for p in pairs if p not in self.distances and p not in self._asked}

@@ -4312,11 +4312,11 @@
     },
     "commodity_sort_price": {
       "ht": "",
-      "at": "Mejor precio"
+      "at": "Beneficio"
     },
     "commodity_sort_nearest": {
       "ht": "",
-      "at": "Más cercano"
+      "at": "Viaje"
     },
     "commodity_sort_nearest_tip": {
       "ht": "",
@@ -4329,10 +4329,6 @@
     "commodity_col_price": {
       "ht": "",
       "at": "aUEC"
-    },
-    "commodity_col_distance": {
-      "ht": "",
-      "at": "Gm"
     },
     "commodity_routes": {
       "ht": "",
@@ -5069,6 +5065,26 @@
     "telemetry_debug_tip": {
       "ht": "",
       "at": "¿Sin FPS ni ping? Activa Debug Info de Game Telemetry en las Opciones de Star Citizen, FOIP."
+    },
+    "commodity_sort_route": {
+      "ht": "",
+      "at": "Ruta"
+    },
+    "commodity_col_trip": {
+      "ht": "",
+      "at": "Viaje"
+    },
+    "commodity_col_route": {
+      "ht": "",
+      "at": "Ruta"
+    },
+    "commodity_col_trip_tip": {
+      "ht": "",
+      "at": "Gm desde donde estás hasta el inicio, más la ruta. En Comprar en y Vender en: Gm desde ti."
+    },
+    "commodity_col_route_tip": {
+      "ht": "",
+      "at": "Gm de la terminal de compra a la de venta."
     }
   },
   "overlay": {

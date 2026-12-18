@@ -4312,11 +4312,11 @@
     },
     "commodity_sort_price": {
       "ht": "",
-      "at": "最良価格"
+      "at": "利益"
     },
     "commodity_sort_nearest": {
       "ht": "",
-      "at": "最寄り"
+      "at": "全行程"
     },
     "commodity_sort_nearest_tip": {
       "ht": "",
@@ -4329,10 +4329,6 @@
     "commodity_col_price": {
       "ht": "",
       "at": "aUEC"
-    },
-    "commodity_col_distance": {
-      "ht": "",
-      "at": "Gm"
     },
     "commodity_routes": {
       "ht": "",
@@ -5069,6 +5065,26 @@
     "telemetry_debug_tip": {
       "ht": "",
       "at": "FPS や Ping が出ませんか? Star Citizen のオプションの FOIP で Game Telemetry の Debug Info をオンにしてください。"
+    },
+    "commodity_sort_route": {
+      "ht": "",
+      "at": "ルート"
+    },
+    "commodity_col_trip": {
+      "ht": "",
+      "at": "全行程"
+    },
+    "commodity_col_route": {
+      "ht": "",
+      "at": "ルート"
+    },
+    "commodity_col_trip_tip": {
+      "ht": "",
+      "at": "現在地から出発地までの Gm とルートの合計。購入先と売却先では、あなたからの Gm。"
+    },
+    "commodity_col_route_tip": {
+      "ht": "",
+      "at": "購入端末から売却端末までの Gm。"
     }
   },
   "overlay": {

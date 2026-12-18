@@ -4312,11 +4312,11 @@
     },
     "commodity_sort_price": {
       "ht": "",
-      "at": "En iyi fiyat"
+      "at": "Kâr"
     },
     "commodity_sort_nearest": {
       "ht": "",
-      "at": "En yakın"
+      "at": "Yolculuk"
     },
     "commodity_sort_nearest_tip": {
       "ht": "",
@@ -4329,10 +4329,6 @@
     "commodity_col_price": {
       "ht": "",
       "at": "aUEC"
-    },
-    "commodity_col_distance": {
-      "ht": "",
-      "at": "Gm"
     },
     "commodity_routes": {
       "ht": "",
@@ -5069,6 +5065,26 @@
     "telemetry_debug_tip": {
       "ht": "",
       "at": "FPS veya ping yok mu? Star Citizen'ın Seçenekler, FOIP bölümünde Game Telemetry Debug Info'yu açın."
+    },
+    "commodity_sort_route": {
+      "ht": "",
+      "at": "Rota"
+    },
+    "commodity_col_trip": {
+      "ht": "",
+      "at": "Yolculuk"
+    },
+    "commodity_col_route": {
+      "ht": "",
+      "at": "Rota"
+    },
+    "commodity_col_trip_tip": {
+      "ht": "",
+      "at": "Bulunduğunuz yerden başlangıca Gm, artı rota. Alış ve Satış yerlerinde: sizden Gm."
+    },
+    "commodity_col_route_tip": {
+      "ht": "",
+      "at": "Alış terminalinden satış terminaline Gm."
     }
   },
   "overlay": {

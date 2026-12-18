@@ -268,17 +268,51 @@ def test_nearest_without_a_commodity_asks_only_for_route_distances():
     assert pairs == uc.wanted_distances(3, [], [], every)
 
 
-def test_nearest_sorts_the_routes_of_every_commodity_the_filter_leaves():
-    """#630 (Amr): Nearest sorts across commodities, not within one."""
+def test_trip_sorts_the_routes_of_every_commodity_the_filter_leaves():
+    """#630 (Amr): Trip sorts across commodities by the way to the start plus the run."""
     data = _two_commodities()
     filters = uc.Filters(sort=uc.SORT_NEAREST)
-    # From terminal 1, Laranite's start 3 is nearest, then Agricium's 2,
-    # then Laranite's 4: the order mixes the two commodities.
-    distances = {uc.pair(1, 3): 1.0, uc.pair(1, 2): 2.0, uc.pair(1, 4): 3.0}
+    distances = {uc.pair(1, 3): 1.0, uc.pair(1, 2): 2.0, uc.pair(1, 4): 3.0,
+                 uc.pair(2, 3): 10.0, uc.pair(2, 4): 0.5}
     nearest = uc.routes(data, None, filters, None, here=1, distances=distances)
-    assert [(r.commodity, r.origin.id) for r in nearest] == [
-        ("Laranite", 3), ("Laranite", 3), ("Agricium", 2), ("Laranite", 4), ("Laranite", 4)]
-    assert {r.commodity for r in nearest} == {"Agricium", "Laranite"}
+    # Trips: 3->1 is 1+1, 4->2 is 3+0.5, 2->1 is 2+2, 4->1 is 3+3, 3->2 is 1+10.
+    assert [(r.commodity, r.origin.id, r.destination.id) for r in nearest] == [
+        ("Laranite", 3, 1), ("Laranite", 4, 2), ("Agricium", 2, 1),
+        ("Laranite", 4, 1), ("Laranite", 3, 2)]
+    assert [uc.trip_length(r, 1, distances) for r in nearest] == [2.0, 3.5, 4.0, 6.0, 11.0]
+
+
+def test_route_sorts_by_the_run_alone_and_needs_no_place():
+    data = _two_commodities()
+    filters = uc.Filters(sort=uc.SORT_ROUTE)
+    distances = {uc.pair(1, 3): 1.0, uc.pair(1, 2): 2.0, uc.pair(1, 4): 3.0,
+                 uc.pair(2, 3): 10.0, uc.pair(2, 4): 0.5}
+    by_route = uc.routes(data, None, filters, None, here=None, distances=distances)
+    assert [uc.route_length(r, distances) for r in by_route] == [0.5, 1.0, 2.0, 3.0, 10.0]
+    # A route with no distance yet goes last, the most profitable first.
+    some = uc.routes(data, None, filters, None, distances={uc.pair(1, 3): 1.0})
+    assert [(r.origin.id, r.destination.id) for r in some] == [
+        (3, 1), (2, 1), (4, 1), (4, 2), (3, 2)]
+
+
+def test_trip_and_route_lengths_need_both_distances():
+    data = _two_commodities()
+    route = next(r for r in uc.routes(data, None, uc.Filters(), None)
+                 if (r.origin.id, r.destination.id) == (4, 2))
+    assert uc.route_length(route, {}) is None
+    assert uc.trip_length(route, 1, {uc.pair(2, 4): 0.5}) is None
+    assert uc.trip_length(route, 1, {uc.pair(1, 4): 3.0}) is None
+    assert uc.trip_length(route, 4, {uc.pair(2, 4): 0.5}) == 0.5
+
+
+def test_route_sort_asks_for_route_distances_without_a_place():
+    data = _two_commodities()
+    pairs = uc.nearest_candidates(data, None, uc.Filters(sort=uc.SORT_ROUTE), None,
+                                  uc.HOLD_FULL, None, None)
+    every = uc.routes(data, None, uc.Filters(), None, limit=uc.NEAREST_POOL)
+    assert pairs == {uc.pair(r.origin.id, r.destination.id) for r in every}
+    assert uc.nearest_candidates(data, None, uc.Filters(sort=uc.SORT_NEAREST), None,
+                                 uc.HOLD_FULL, None, None) == set()
 
 
 def test_nearest_for_one_commodity_also_asks_for_buy_and_sell_places():

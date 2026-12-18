@@ -4312,11 +4312,11 @@
     },
     "commodity_sort_price": {
       "ht": "",
-      "at": "最佳价格"
+      "at": "利润"
     },
     "commodity_sort_nearest": {
       "ht": "",
-      "at": "最近"
+      "at": "全程"
     },
     "commodity_sort_nearest_tip": {
       "ht": "",
@@ -4329,10 +4329,6 @@
     "commodity_col_price": {
       "ht": "",
       "at": "aUEC"
-    },
-    "commodity_col_distance": {
-      "ht": "",
-      "at": "Gm"
     },
     "commodity_routes": {
       "ht": "",
@@ -5069,6 +5065,26 @@
     "telemetry_debug_tip": {
       "ht": "",
       "at": "没有 FPS 或延迟?请在 Star Citizen 的选项 FOIP 中打开 Game Telemetry 的 Debug Info。"
+    },
+    "commodity_sort_route": {
+      "ht": "",
+      "at": "航线"
+    },
+    "commodity_col_trip": {
+      "ht": "",
+      "at": "全程"
+    },
+    "commodity_col_route": {
+      "ht": "",
+      "at": "航线"
+    },
+    "commodity_col_trip_tip": {
+      "ht": "",
+      "at": "从你所在位置到起点的 Gm 加上航线。对于买入地和卖出地:离你的 Gm。"
+    },
+    "commodity_col_route_tip": {
+      "ht": "",
+      "at": "从买入终端到卖出终端的 Gm。"
     }
   },
   "overlay": {

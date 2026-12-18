@@ -4075,11 +4075,11 @@
       "at": ""
     },
     "commodity_sort_price": {
-      "ht": "Best price",
+      "ht": "Profit",
       "at": ""
     },
     "commodity_sort_nearest": {
-      "ht": "Nearest",
+      "ht": "Trip",
       "at": ""
     },
     "commodity_sort_nearest_tip": {
@@ -4092,10 +4092,6 @@
     },
     "commodity_col_price": {
       "ht": "aUEC",
-      "at": ""
-    },
-    "commodity_col_distance": {
-      "ht": "Gm",
       "at": ""
     },
     "commodity_routes": {
@@ -4832,6 +4828,26 @@
     },
     "telemetry_debug_tip": {
       "ht": "No FPS or ping? Turn on Game Telemetry Debug Info in Star Citizen's Options, FOIP.",
+      "at": ""
+    },
+    "commodity_sort_route": {
+      "ht": "Route",
+      "at": ""
+    },
+    "commodity_col_trip": {
+      "ht": "Trip",
+      "at": ""
+    },
+    "commodity_col_route": {
+      "ht": "Route",
+      "at": ""
+    },
+    "commodity_col_trip_tip": {
+      "ht": "Gm from where you are to the start, plus the route. For Buy at and Sell at: Gm from you.",
+      "at": ""
+    },
+    "commodity_col_route_tip": {
+      "ht": "Gm from the buy terminal to the sell terminal.",
       "at": ""
     }
   },

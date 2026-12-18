@@ -58,8 +58,9 @@ DISTANCE_MAX_AGE_S = 30 * 24 * 60 * 60
 DISTANCE_BATCH_LIMIT = 60
 # Rows each list shows.
 LIST_LIMIT = 8
-# How many of the best-priced places "Nearest" looks at before sorting by
-# distance (each needs its distance asked once).
+# How many of the best-priced places or routes a distance sort (Trip or
+# Route) looks at before sorting by distance (each needs its distance asked
+# once).
 NEAREST_POOL = 20
 # How many commodity names one search lists.
 SEARCH_LIMIT = 20
@@ -74,9 +75,15 @@ PLACE_FILTERS = (PLACE_ANY, PLACE_STATION, PLACE_GROUND)
 STOCK_ANY = "any"
 STOCK_HOLD = "hold"
 STOCK_FILTERS = (STOCK_ANY, STOCK_HOLD)
+# The sorts: by price (routes by profit); by the whole trip, from where you
+# are to the start plus the run (Buy at and Sell at: nearest to you); and
+# by the run alone, buy terminal to sell terminal (Buy at and Sell at:
+# nearest to you too). "nearest" keeps its old saved value.
 SORT_PRICE = "price"
 SORT_NEAREST = "nearest"
-SORT_MODES = (SORT_PRICE, SORT_NEAREST)
+SORT_ROUTE = "route"
+SORT_MODES = (SORT_PRICE, SORT_NEAREST, SORT_ROUTE)
+SORT_BY_DISTANCE = (SORT_NEAREST, SORT_ROUTE)
 
 
 def _place_key(name: str) -> str:
@@ -533,7 +540,7 @@ def _listings(data, cid, filters, ship, here, distances, limit, *, buying) -> li
             continue
         rows.append(Listing(data.terminals[price.terminal], price, value))
     rows.sort(key=lambda r: (r.value if buying else -r.value, r.terminal.name))
-    if filters.sort == SORT_NEAREST and here is not None:
+    if filters.sort in SORT_BY_DISTANCE and here is not None:
         rows = rows[:NEAREST_POOL]
         rows.sort(key=lambda r: _nearest_key(_distance(distances, here, r.terminal.id)))
     return rows[:limit]
@@ -543,29 +550,52 @@ def _nearest_key(gm: Optional[float]) -> tuple[int, float]:
     return (0, gm) if gm is not None else (1, 0.0)
 
 
+def route_length(route: "Route", distances: dict) -> Optional[float]:
+    """Buy terminal to sell terminal, in Gm, or None while not known."""
+    return _distance(distances, route.origin.id, route.destination.id)
+
+
+def trip_length(route: "Route", here: Optional[int], distances: dict) -> Optional[float]:
+    """From where you are to the buy terminal, then on to the sell terminal,
+    in Gm, or None while either part is not known (or you are nowhere)."""
+    to_start = _distance(distances, here, route.origin.id)
+    run = route_length(route, distances)
+    return None if to_start is None or run is None else to_start + run
+
+
+def _sorts_routes_by_distance(filters: Filters, here: Optional[int]) -> bool:
+    return filters.sort == SORT_ROUTE or (filters.sort == SORT_NEAREST and here is not None)
+
+
 def routes(data: CommodityData, cids: Optional[Iterable[int]], filters: Filters,
            ship: Optional[Ship],
            hold: str = HOLD_FULL, wallet: Optional[int] = None,
            here: Optional[int] = None, distances: Optional[dict] = None,
            limit: int = LIST_LIMIT) -> list[Route]:
-    """Buy-here-sell-there pairs, most profit first (or nearest start first,
-    then shortest trip). With a ship, each is sized by ``plan_for`` and also
-    capped by what the origin has and the destination takes. *cids* names
-    the commodities to pair up, None taking every traded one."""
+    """Buy-here-sell-there pairs, most profit first, or of the
+    ``NEAREST_POOL`` most profitable the shortest whole trip first
+    (``SORT_NEAREST``, with *here*) or the shortest run first
+    (``SORT_ROUTE``); a distance not known yet sorts last. With a ship,
+    each is sized by ``plan_for`` and also capped by what the origin has
+    and the destination takes. *cids* names the commodities to pair up,
+    None taking every traded one."""
     distances = distances or {}
     cids = list(data.prices) if cids is None else list(cids)
-    pool = NEAREST_POOL if filters.sort == SORT_NEAREST and here is not None else limit
+    by_distance = _sorts_routes_by_distance(filters, here)
+    pool = NEAREST_POOL if by_distance else limit
     found = []
     for one in cids:
         # Only each commodity's best can make the list, so the sort below
         # stays small however many commodities there are.
         found.extend(_commodity_routes(data, one, filters, ship, hold, wallet)[:pool])
     found.sort(key=lambda r: (-r.profit, r.commodity, r.origin.name, r.destination.name))
-    if filters.sort == SORT_NEAREST and here is not None:
+    if by_distance:
         found = found[:NEAREST_POOL]
-        found.sort(key=lambda r: (
-            _nearest_key(_distance(distances, here, r.origin.id)),
-            _nearest_key(distances.get(pair(r.origin.id, r.destination.id))), -r.profit))
+        if filters.sort == SORT_ROUTE:
+            found.sort(key=lambda r: (_nearest_key(route_length(r, distances)), -r.profit))
+        else:
+            found.sort(key=lambda r: (_nearest_key(trip_length(r, here, distances)),
+                                      _nearest_key(route_length(r, distances)), -r.profit))
     return found[:limit]
 
 
@@ -615,10 +645,11 @@ def wanted_distances(here: Optional[int], buy: list[Listing], sell: list[Listing
 def nearest_candidates(data: CommodityData, cids: Optional[Iterable[int]], filters: Filters,
                        ship: Optional[Ship], hold: str, wallet: Optional[int],
                        here: Optional[int]) -> set[tuple[int, int]]:
-    """The pairs "Nearest" needs before it can sort: from where you are to
-    each place in the pools it sorts. Buy at and Sell at show only for one
-    commodity, so only then are their places asked for."""
-    if here is None or filters.sort != SORT_NEAREST:
+    """The pairs a distance sort (Trip or Route) needs before it can sort:
+    from where you are to each place in the pools it sorts, and each pooled
+    route's run. Buy at and Sell at show only for one commodity, so only
+    then are their places asked for."""
+    if filters.sort not in SORT_BY_DISTANCE or (filters.sort == SORT_NEAREST and here is None):
         return set()
     cids = list(data.prices) if cids is None else list(cids)
     price_first = Filters(filters.system, filters.place, filters.stock, SORT_PRICE)

@@ -127,6 +127,33 @@ def test_distances_are_asked_once_for_the_rows_shown(section):
     assert "12" in " ".join(row.text(2) for row in rows)
 
 
+def test_trip_and_route_columns_and_the_sorted_header(section):
+    """#630 (Amr): Trip and Route columns, sortable beside Profit; the sorted
+    column's header carries the arrow."""
+    from src.gui.sco_commodity import COL_PRICE, COL_ROUTE, COL_TRIP
+    tree = section.tree
+    assert tree.columnCount() == 4
+    header = tree.headerItem()
+    assert header.text(COL_PRICE).endswith("▼")
+    assert header.text(COL_TRIP) == tr("sco.commodity_col_trip")
+    section._sort_buttons[uc.SORT_ROUTE].click()
+    assert header.text(COL_ROUTE).endswith("▲") and not header.text(COL_PRICE).endswith("▼")
+    # Trip with nowhere set still sorts by profit, so the arrow stays on aUEC.
+    section._sort_buttons[uc.SORT_NEAREST].click()
+    assert section.sorted_column() == COL_PRICE
+    _filter(section, "Laranite")
+    section._here.pick(section.data.terminals[1].label())
+    assert section.sorted_column() == COL_TRIP and header.text(COL_TRIP).endswith("▲")
+    section.set_distances({uc.pair(1, 3): 1.0, uc.pair(1, 2): 2.0, uc.pair(2, 3): 4.0})
+    routes = tree.topLevelItem(0)
+    texts = {(routes.child(j).text(COL_TRIP), routes.child(j).text(COL_ROUTE))
+             for j in range(routes.childCount())}
+    assert ("5.0", "4.0") in texts   # 1 Gm to the start, then 4 Gm of route
+    # Buy at / Sell at rows give their distance from you as Trip, no Route.
+    buys = tree.topLevelItem(1)
+    assert all(buys.child(j).text(COL_ROUTE) == "" for j in range(buys.childCount()))
+
+
 def test_refresh_asks_again(section):
     forced = []
     section.refresh_requested.connect(forced.append)

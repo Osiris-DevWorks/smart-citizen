@@ -4312,11 +4312,11 @@
     },
     "commodity_sort_price": {
       "ht": "",
-      "at": "최고 가격"
+      "at": "수익"
     },
     "commodity_sort_nearest": {
       "ht": "",
-      "at": "가장 가까운 곳"
+      "at": "전체 이동"
     },
     "commodity_sort_nearest_tip": {
       "ht": "",
@@ -4329,10 +4329,6 @@
     "commodity_col_price": {
       "ht": "",
       "at": "aUEC"
-    },
-    "commodity_col_distance": {
-      "ht": "",
-      "at": "Gm"
     },
     "commodity_routes": {
       "ht": "",
@@ -5069,6 +5065,26 @@
     "telemetry_debug_tip": {
       "ht": "",
       "at": "FPS나 핑이 안 보이나요? Star Citizen 옵션의 FOIP에서 Game Telemetry의 Debug Info를 켜세요."
+    },
+    "commodity_sort_route": {
+      "ht": "",
+      "at": "경로"
+    },
+    "commodity_col_trip": {
+      "ht": "",
+      "at": "전체 이동"
+    },
+    "commodity_col_route": {
+      "ht": "",
+      "at": "경로"
+    },
+    "commodity_col_trip_tip": {
+      "ht": "",
+      "at": "현재 위치에서 출발지까지의 Gm과 경로의 합. 구매처와 판매처에서는 나로부터의 Gm."
+    },
+    "commodity_col_route_tip": {
+      "ht": "",
+      "at": "구매 단말기에서 판매 단말기까지의 Gm."
     }
   },
   "overlay": {

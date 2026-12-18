@@ -4076,11 +4076,11 @@
     },
     "commodity_sort_price": {
       "ht": "",
-      "at": "Лучшая цена"
+      "at": "Прибыль"
     },
     "commodity_sort_nearest": {
       "ht": "",
-      "at": "Ближайшие"
+      "at": "Путь"
     },
     "commodity_sort_nearest_tip": {
       "ht": "",
@@ -4093,10 +4093,6 @@
     "commodity_col_price": {
       "ht": "",
       "at": "aUEC"
-    },
-    "commodity_col_distance": {
-      "ht": "",
-      "at": "Гм"
     },
     "commodity_routes": {
       "ht": "",
@@ -4833,6 +4829,26 @@
     "telemetry_debug_tip": {
       "ht": "",
       "at": "Нет FPS или пинга? Включите Debug Info у Game Telemetry в настройках Star Citizen, раздел FOIP."
+    },
+    "commodity_sort_route": {
+      "ht": "",
+      "at": "Маршрут"
+    },
+    "commodity_col_trip": {
+      "ht": "",
+      "at": "Путь"
+    },
+    "commodity_col_route": {
+      "ht": "",
+      "at": "Маршрут"
+    },
+    "commodity_col_trip_tip": {
+      "ht": "",
+      "at": "Гм от вас до начала маршрута плюс сам маршрут. Для «Купить в» и «Продать в»: Гм от вас."
+    },
+    "commodity_col_route_tip": {
+      "ht": "",
+      "at": "Гм от терминала покупки до терминала продажи."
     }
   },
   "overlay": {

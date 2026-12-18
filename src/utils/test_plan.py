@@ -152,7 +152,8 @@ TEST_SECTIONS: list[dict] = [
         "items": [
             "Open the two-arrows tab with the box empty: Best routes for all commodities show, each row starting with its commodity's name.",
             "Type Laranite: Best routes, Buy at and Sell at list places with an aUEC price.",
-            "Set I'm at to a station, then pick Nearest: the Gm column fills in within a few seconds and the lists sort by distance.",
+            "Set I'm at to a station, then pick Trip: Trip and Route fill in within a few seconds and routes sort by Trip, shortest first.",
+            "Pick Route: routes sort by Route length, shortest first, with an arrow on the Route header. Profit puts the arrow back on aUEC.",
             "Pick a ship and type a wallet: Affordable Hold sizes the routes to what you can buy, Full Hold to the whole hold.",
         ],
     },
