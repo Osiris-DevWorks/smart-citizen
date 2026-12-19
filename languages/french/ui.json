@@ -4318,6 +4318,26 @@
       "ht": "",
       "at": "Trier :"
     },
+    "commodity_show": {
+      "ht": "",
+      "at": "Afficher :"
+    },
+    "commodity_view_routes": {
+      "ht": "",
+      "at": "Routes"
+    },
+    "commodity_view_prices": {
+      "ht": "",
+      "at": "Prix"
+    },
+    "commodity_buy_all": {
+      "ht": "",
+      "at": "Acheter à, le moins cher (chaque marchandise)"
+    },
+    "commodity_sell_all": {
+      "ht": "",
+      "at": "Vendre à, meilleur prix (chaque marchandise)"
+    },
     "commodity_sort_price": {
       "ht": "",
       "at": "Profit"
