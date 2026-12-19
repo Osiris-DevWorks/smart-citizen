@@ -84,7 +84,6 @@ from src.utils.entry_filter import filter_entry_indices as _filter_entry_indices
 from src.utils.install_scanner import channel_dirs
 from src.utils.karolinger import (
     KAROLINGER_GUIDES_URL,
-    KAROLINGER_VIDEO_TUTORIAL_URL,
     with_guides_url,
 )
 from src.utils.perf import timed
@@ -5150,9 +5149,9 @@ class MainWindow(QMainWindow):
             "cfg_backup":            {"target": lambda: self.config_tab._backup_group,                         "pre_action": _switch_to(config_tab)},
             "cfg_sc_tools":          {"target": lambda: self.config_tab._sc_tools_group,                       "pre_action": _switch_to(config_tab)},
             "help":                  {"target": lambda: self.help_btn,                                         "pre_action": _switch_to(strings_tab)},
-            # Karolinger Guides (#602): the footer logo, with a link to the video tutorial.
+            # Karolinger Guides (#602): the footer logo, with a link to the guides site.
             "guides":                {"target": lambda: self.karolinger_label,                                 "pre_action": None,
-                                      "link_url": KAROLINGER_VIDEO_TUTORIAL_URL},
+                                      "link_url": KAROLINGER_GUIDES_URL},
         }
 
     def _build_tutorial_steps(self) -> list[CoachMarkStep]:

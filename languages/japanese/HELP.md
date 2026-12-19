@@ -269,7 +269,7 @@ Smart Citizen は、ウィンドウサイズ、ドッキングされた文字列
 
 ## ガイド
 
-Karolinger Guides と作成した Smart Citizen のステップごとのガイドは [Smart Citizen ガイドページ]({KAROLINGER_GUIDES_URL}) にあります。ウィンドウ下部の **Karolinger Guides** のロゴからも同じページが開き、ガイドツアーの最後のステップから動画チュートリアルを見られます。
+Karolinger Guides と作成した Smart Citizen のステップごとのガイドは [Smart Citizen ガイドページ]({KAROLINGER_GUIDES_URL}) にあります。ウィンドウ下部の **Karolinger Guides** のロゴからも同じページが開き、ガイドツアーの最後のステップからも開けます。
 
 ## フィードバック、バグ、機能投票
 

@@ -3595,15 +3595,15 @@
     "guides": {
       "title": {
         "ht": "",
-        "at": "22. ガイドと動画チュートリアル"
+        "at": "22. ガイド"
       },
       "description": {
         "ht": "",
-        "at": "ウィンドウ下部の Karolinger Guides のロゴを押すと、Karolinger Guides の Smart Citizen ガイドが開きます。動画で見たい場合は、動画チュートリアルで一通り確認できます。始めるのに必要なことはこれで全部です — 幸運を、シチズン。"
+        "at": "ウィンドウ下部の Karolinger Guides のロゴを押すと、Karolinger Guides の Smart Citizen ガイドが開きます。始めるのに必要なことはこれで全部です — 幸運を、シチズン。"
       },
       "link_text": {
         "ht": "",
-        "at": "動画チュートリアルを見る"
+        "at": "Karolinger Guides を開く"
       }
     }
   },

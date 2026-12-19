@@ -269,7 +269,7 @@ Bazı görev metni anormallikleri Star Citizen'ın kendi verilerinden kaynaklan�
 
 ## Kılavuzlar
 
-Karolinger Guides ile yazılan adım adım Smart Citizen kılavuzları [Smart Citizen kılavuzlar sayfasında]({KAROLINGER_GUIDES_URL}). Pencerenin altındaki **Karolinger Guides** logosu aynı sayfayı açar ve rehberli turun son adımı video eğitimine bağlanır.
+Karolinger Guides ile yazılan adım adım Smart Citizen kılavuzları [Smart Citizen kılavuzlar sayfasında]({KAROLINGER_GUIDES_URL}). Pencerenin altındaki **Karolinger Guides** logosu aynı sayfayı açar rehberli turun son adımı da öyle.
 
 ## Geri Bildirim, Hatalar ve Özellik Oylaması
 

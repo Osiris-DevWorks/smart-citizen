@@ -269,7 +269,7 @@ Alcune anomalie nei testi delle missioni hanno origine nei dati stessi di Star C
 
 ## Guide
 
-Le guide passo passo per Smart Citizen, scritte con Karolinger Guides, sono sulla [pagina delle guide di Smart Citizen]({KAROLINGER_GUIDES_URL}). Il logo **Karolinger Guides** in fondo alla finestra apre la stessa pagina, e l'ultimo passo del tour guidato porta al video tutorial.
+Le guide passo passo per Smart Citizen, scritte con Karolinger Guides, sono sulla [pagina delle guide di Smart Citizen]({KAROLINGER_GUIDES_URL}). Il logo **Karolinger Guides** in fondo alla finestra apre la stessa pagina, come anche l'ultimo passo del tour guidato.
 
 ## Feedback, bug e voto delle funzionalità
 

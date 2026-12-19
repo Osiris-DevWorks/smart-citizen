@@ -135,9 +135,9 @@
     },
     {
       "id": "guides",
-      "title": "22. Guides & video tutorial",
-      "description": "The Karolinger Guides logo at the bottom of the window opens the Smart Citizen guides on Karolinger Guides. Prefer to watch? The video tutorial walks you through it all. That's everything you need to get started — good luck, citizen.",
-      "link_text": "Watch the video tutorial",
+      "title": "22. Guides",
+      "description": "The Karolinger Guides logo at the bottom of the window opens the Smart Citizen guides on Karolinger Guides. That's everything you need to get started — good luck, citizen.",
+      "link_text": "Open Karolinger Guides",
       "preferred_side": "above"
     }
   ]

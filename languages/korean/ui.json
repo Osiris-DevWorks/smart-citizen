@@ -3709,15 +3709,15 @@
     "guides": {
       "title": {
         "ht": "",
-        "at": "22. 가이드 및 동영상 튜토리얼"
+        "at": "22. 가이드"
       },
       "description": {
         "ht": "",
-        "at": "창 아래쪽의 Karolinger Guides 로고는 Karolinger Guides의 Smart Citizen 가이드를 엽니다. 영상으로 보고 싶다면 동영상 튜토리얼에서 전체 과정을 볼 수 있습니다. 시작하는 데 필요한 모든 것이 여기 있습니다. 행운을 빕니다, 시민."
+        "at": "창 아래쪽의 Karolinger Guides 로고는 Karolinger Guides의 Smart Citizen 가이드를 엽니다. 시작하는 데 필요한 모든 것이 여기 있습니다. 행운을 빕니다, 시민."
       },
       "link_text": {
         "ht": "",
-        "at": "동영상 튜토리얼 보기"
+        "at": "Karolinger Guides 열기"
       }
     }
   },

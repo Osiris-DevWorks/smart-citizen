@@ -3595,15 +3595,15 @@
     "guides": {
       "title": {
         "ht": "",
-        "at": "22. Guides et tutoriel vidéo"
+        "at": "22. Guides"
       },
       "description": {
         "ht": "",
-        "at": "Le logo Karolinger Guides en bas de la fenêtre ouvre les guides Smart Citizen sur Karolinger Guides. Vous préférez regarder ? Le tutoriel vidéo vous montre tout pas à pas. Vous avez tout ce qu'il faut pour démarrer : bonne chance, citoyen."
+        "at": "Le logo Karolinger Guides en bas de la fenêtre ouvre les guides Smart Citizen sur Karolinger Guides. Vous avez tout ce qu'il faut pour démarrer : bonne chance, citoyen."
       },
       "link_text": {
         "ht": "",
-        "at": "Voir le tutoriel vidéo"
+        "at": "Ouvrir Karolinger Guides"
       }
     }
   },

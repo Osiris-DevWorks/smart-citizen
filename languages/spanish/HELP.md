@@ -271,7 +271,7 @@ Algunas anomalías de texto tienen su origen en los propios datos de Star Citize
 
 ## Guías
 
-Las guías paso a paso de Smart Citizen, escritas con Karolinger Guides, están en la [página de guías de Smart Citizen]({KAROLINGER_GUIDES_URL}). El logo de **Karolinger Guides** en la parte inferior de la ventana abre la misma página, y el último paso del tour guiado enlaza al tutorial en vídeo.
+Las guías paso a paso de Smart Citizen, escritas con Karolinger Guides, están en la [página de guías de Smart Citizen]({KAROLINGER_GUIDES_URL}). El logo de **Karolinger Guides** en la parte inferior de la ventana abre la misma página, igual que el último paso del tour guiado.
 
 ## Comentarios, errores y votación de funciones
 

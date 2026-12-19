@@ -9,7 +9,6 @@ import pytest
 from src.utils.karolinger import (
     GUIDES_URL_TOKEN,
     KAROLINGER_GUIDES_URL,
-    KAROLINGER_VIDEO_TUTORIAL_URL,
     with_guides_url,
 )
 
@@ -28,7 +27,7 @@ def test_every_help_links_the_guides_through_the_token(path):
     assert f"]({KAROLINGER_GUIDES_URL})" in rendered
 
 
-def test_the_tour_ends_on_the_guides_step_with_the_video_link():
+def test_the_tour_ends_on_the_guides_step_with_the_guides_link():
     from src.gui.main_window import MainWindow
 
     steps = json.loads((ROOT / "assets" / "tutorial.json").read_text(encoding="utf-8"))["steps"]
@@ -37,7 +36,7 @@ def test_the_tour_ends_on_the_guides_step_with_the_video_link():
     logo = object()
     wiring = MainWindow._tutorial_step_wiring(SimpleNamespace(karolinger_label=logo))
     assert wiring["guides"]["target"]() is logo
-    assert wiring["guides"]["link_url"] == KAROLINGER_VIDEO_TUTORIAL_URL
+    assert wiring["guides"]["link_url"] == KAROLINGER_GUIDES_URL
 
 
 def test_the_footer_logo_is_scaled_to_the_footer_height(qapp):
