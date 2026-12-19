@@ -3746,6 +3746,14 @@
       "ht": "",
       "at": "Solo posseduti"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "Filtri"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "Filtri ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "Posseduti {owned} su {total}"

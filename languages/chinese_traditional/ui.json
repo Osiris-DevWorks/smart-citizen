@@ -3746,6 +3746,14 @@
       "ht": "",
       "at": "僅顯示已擁有"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "篩選"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "篩選 ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "已擁有 {owned} / {total}"

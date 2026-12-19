@@ -245,6 +245,16 @@ TEST_SECTIONS: list[dict] = [
             "After the 4.0.0 release is published: the version badge reads v4.0.0 and the VirusTotal badge opens the 4.0.0 installer's scan.",
         ],
     },
+    {
+        "title": "Overlay: Blueprints filters (#653)",
+        "items": [
+            "Open the overlay's Crafting > Blueprints: a Filters button sits right of Owned only, and the dropdowns are hidden.",
+            "Click Filters: Mission, Type, Class, Size and Grade show, all at Any. Pick Type Shield: only shields are listed.",
+            "Also pick a Size, then close Filters: the button reads Filters (2) and stays lit, and the list stays filtered.",
+            "With a filter set, tick Owned only and type in the search box: all three narrow the list together.",
+            "Restart the app and open Blueprints: Filters is closed and every filter is back at Any.",
+        ],
+    },
 ]
 
 

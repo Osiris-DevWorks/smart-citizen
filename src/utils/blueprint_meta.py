@@ -450,6 +450,60 @@ class BlueprintItem:
     tagged_name: str = ""
 
 
+# The component facets the Blueprint Tracker tab and the overlay's Blueprints
+# list filter on, in their dropdowns' order (#653).
+FACET_ATTRS = ("type", "cls", "size", "grade")
+# Each facet's label in the UI strings, and the mission filter's.
+FACET_LABEL_KEYS = {
+    "type": "enhancements.blueprints_facet_type",
+    "cls": "enhancements.blueprints_facet_class",
+    "size": "enhancements.blueprints_facet_size",
+    "grade": "enhancements.blueprints_facet_grade",
+}
+MISSION_LABEL_KEY = "enhancements.blueprints_mission_label"
+
+
+def facet_sort_key(attr: str, value: str):
+    """Sort facet values naturally, keeping "Other" pinned last.
+
+    The size facet holds bare numbers ("0", "1", ..., "10") and needs a
+    numeric sort -- a plain string sort would put "10" before "2". "Other"
+    only ever appears as a Type value, so the other facets are unaffected.
+    """
+    if attr == "size":
+        try:
+            return (False, int(value))
+        except (TypeError, ValueError):
+            return (False, value)
+    return (value == "Other", value)
+
+
+def filter_choices(meta: dict) -> "tuple[list[str], dict[str, list[str]]]":
+    """The values the filter dropdowns offer for *meta* (``{name:
+    BlueprintItem}``): every mission name, and each facet's values, sorted."""
+    missions = sorted({m for item in meta.values() for m in item.missions or ()},
+                      key=str.lower)
+    facets = {
+        attr: sorted({v for item in meta.values() if (v := getattr(item, attr)) is not None},
+                     key=lambda v, a=attr: facet_sort_key(a, v))
+        for attr in FACET_ATTRS
+    }
+    return missions, facets
+
+
+def passes_filters(item: "Optional[BlueprintItem]", mission: Optional[str],
+                   facets: dict) -> bool:
+    """True if *item* passes the *mission* filter and the *facets* picks
+    (``{attr: value}``); None means Any. An item with no value for a facet
+    (or no metadata at all) is hidden only once that facet is set."""
+    if mission is not None and (item is None or mission not in item.missions):
+        return False
+    for attr, value in facets.items():
+        if value is not None and (item is None or getattr(item, attr) != value):
+            return False
+    return True
+
+
 @lru_cache(maxsize=16)
 def _build_tag_patterns(enclosings: tuple[tuple[str, str], ...]):
     """Compiled (leading_re, trailing_re) for the given (open, close) pairs,

@@ -3746,6 +3746,14 @@
       "ht": "",
       "at": "Solo obtenidos"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "Filtros"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "Filtros ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "Obtenidos {owned} de {total}"

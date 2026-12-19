@@ -23,7 +23,14 @@ from src.gui.combo_box import (
     NoScrollComboBox, reposition_combo_popup_below_if_it_fits,
 )
 from src.gui.theme import get_button_color, host_in_scroll_area
-from src.utils.blueprint_meta import mission_display_name
+from src.utils.blueprint_meta import (
+    FACET_ATTRS,
+    FACET_LABEL_KEYS,
+    facet_sort_key,
+    filter_choices,
+    mission_display_name,
+    passes_filters,
+)
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
 
@@ -359,12 +366,8 @@ class BlueprintTrackerTab(QWidget):
         facet_row = QHBoxLayout()
         self._blueprints_facet_combos = {}
         self._blueprints_facet_labels = {}
-        for attr, label_key in (
-            ("type", "enhancements.blueprints_facet_type"),
-            ("cls", "enhancements.blueprints_facet_class"),
-            ("size", "enhancements.blueprints_facet_size"),
-            ("grade", "enhancements.blueprints_facet_grade"),
-        ):
+        for attr in FACET_ATTRS:
+            label_key = FACET_LABEL_KEYS[attr]
             lbl = QLabel(tr(label_key))
             lbl.setProperty("role", "secondary")
             combo = _NoWheelComboBox()
@@ -566,42 +569,18 @@ class BlueprintTrackerTab(QWidget):
         the renaming, as a load does with the Owned set."""
         self._rename_names = renamer
 
-    def _facet_value(self, name: str, attr: str):
-        """The value of one facet attribute for *name*, or None if unknown."""
-        item = self._blueprint_meta.get(name)
-        return getattr(item, attr, None) if item is not None else None
-
     @staticmethod
     def _facet_sort_key(attr: str, value: str):
-        """Sort facet values naturally, keeping "Other" pinned last.
-
-        The size facet holds bare numbers ("0", "1", ..., "10") and needs a
-        numeric sort — a plain string sort would put "10" before "2". "Other"
-        only ever appears as a Type value, so the other facets are unaffected.
-        """
-        if attr == "size":
-            try:
-                return (False, int(value))
-            except (TypeError, ValueError):
-                return (False, value)
-        return (value == "Other", value)
+        """Sort facet values naturally, "Other" last (``blueprint_meta.facet_sort_key``)."""
+        return facet_sort_key(attr, value)
 
     def _populate_filter_combos(self) -> None:
         """Refill the mission and facet combos with the values present in the
         metadata, preserving each current selection where it still exists."""
-        # Mission combo: the union of every item's mission names.
-        missions = sorted({
-            m for item in self._blueprint_meta.values()
-            for m in getattr(item, "missions", ()) or ()
-        }, key=str.lower)
+        missions, facets = filter_choices(self._blueprint_meta)
         self._refill_combo(self._blueprints_mission_combo, missions)
-        # Scalar facet combos.
         for attr, combo in self._blueprints_facet_combos.items():
-            values = sorted({
-                v for name in self._blueprint_meta
-                if (v := self._facet_value(name, attr)) is not None
-            }, key=lambda v: self._facet_sort_key(attr, v))
-            self._refill_combo(combo, values)
+            self._refill_combo(combo, facets[attr])
 
     @staticmethod
     def _refill_combo(combo, values) -> None:
@@ -697,17 +676,12 @@ class BlueprintTrackerTab(QWidget):
         kw = self._blueprints_search.text().strip().lower()
         if kw and kw not in name.lower():
             return False
-        mission = self._blueprints_mission_combo.currentData()
-        if mission is not None:
-            item = self._blueprint_meta.get(name)
-            missions = getattr(item, "missions", ()) if item is not None else ()
-            if mission not in missions:
-                return False
-        for attr, combo in self._blueprints_facet_combos.items():
-            sel = combo.currentData()
-            if sel is not None and self._facet_value(name, attr) != sel:
-                return False
-        return True
+        return passes_filters(
+            self._blueprint_meta.get(name),
+            self._blueprints_mission_combo.currentData(),
+            {attr: combo.currentData()
+             for attr, combo in self._blueprints_facet_combos.items()},
+        )
 
     def _refilter_blueprint_lists(self, *_args) -> None:
         """Hide rows in both lists that don't pass the current filters (#374).

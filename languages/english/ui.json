@@ -3510,6 +3510,14 @@
       "ht": "Owned only",
       "at": ""
     },
+    "drawer_filters": {
+      "ht": "Filters",
+      "at": ""
+    },
+    "drawer_filters_count": {
+      "ht": "Filters ({count})",
+      "at": ""
+    },
     "drawer_summary": {
       "ht": "Owned {owned} of {total}",
       "at": ""

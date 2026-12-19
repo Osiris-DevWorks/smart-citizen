@@ -3746,6 +3746,14 @@
       "ht": "",
       "at": "Nur besessene"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "Filter"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "Filter ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "{owned} von {total} besessen"

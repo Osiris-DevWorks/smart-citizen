@@ -3746,6 +3746,14 @@
       "ht": "",
       "at": "Possédés uniquement"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "Filtres"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "Filtres ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "Possédés {owned} sur {total}"

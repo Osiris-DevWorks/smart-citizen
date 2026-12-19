@@ -3746,6 +3746,14 @@
       "ht": "",
       "at": "보유한 것만"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "필터"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "필터 ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "보유 {owned} / {total}"

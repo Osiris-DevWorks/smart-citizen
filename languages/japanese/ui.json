@@ -3746,6 +3746,14 @@
       "ht": "",
       "at": "所持のみ"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "フィルター"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "フィルター ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "所持 {owned} / {total}"

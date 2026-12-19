@@ -65,8 +65,9 @@ from PyQt6.QtGui import (
     QScreen, QTransform,
 )
 from PyQt6.QtWidgets import (
-    QWIDGETSIZE_MAX, QApplication, QBoxLayout, QButtonGroup, QCheckBox, QFrame,
-    QGraphicsDropShadowEffect, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
+    QWIDGETSIZE_MAX, QApplication, QBoxLayout, QButtonGroup, QCheckBox, QComboBox, QFrame,
+    QGraphicsDropShadowEffect, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QListWidget,
     QListWidgetItem, QPushButton, QStackedWidget, QStyledItemDelegate, QStyleOptionViewItem,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
@@ -78,7 +79,14 @@ from src.gui.sco_commodity import CommoditySection
 from src.gui.sco_telemetry import (
     InfoSection, PlayerSection, ShipSection, info_icon, player_icon, ship_icon,
 )
-from src.utils.blueprint_meta import mission_display_name
+from src.utils.blueprint_meta import (
+    FACET_ATTRS,
+    FACET_LABEL_KEYS,
+    MISSION_LABEL_KEY,
+    filter_choices,
+    mission_display_name,
+    passes_filters,
+)
 from src.utils.i18n import tr
 from src.utils.win_user32 import private_user32
 from src.utils.mining_catalog import (
@@ -979,6 +987,7 @@ def drawer_panel_style(colors: OverlayColors, alpha: int = DRAWER_ALPHA) -> str:
             }}
             QPushButton:hover {{ border-color: {colors.accent}; color: {colors.accent}; }}
             QPushButton:disabled {{ color: {colors.secondary}; }}
+            QPushButton[active="true"] {{ border-color: {colors.accent}; color: {colors.accent}; }}
             QPushButton#scoSubTab {{ border-radius: 0; padding: 3px 8px; }}
             QPushButton#scoSubTab[edge="first"] {{
                 border-top-left-radius: 3px; border-bottom-left-radius: 3px;
@@ -1366,13 +1375,51 @@ class BlueprintDrawer(QWidget):
         self._search.textChanged.connect(self._render)
         self._owned_only = QCheckBox(bp_page)
         self._owned_only.toggled.connect(self._render)
+        # The Blueprint Tracker tab's filters (#653), behind a Filters button
+        # so the list keeps its room. Not saved: each start shows them all.
+        self._filters_btn = QPushButton(bp_page)
+        self._filters_btn.setCheckable(True)
+        self._filters_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._filters_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._filters_btn.toggled.connect(self._on_filters_toggled)
+        self._filters_box = QWidget(bp_page)
+        grid = QGridLayout(self._filters_box)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(6)
+        grid.setVerticalSpacing(3)
+        grid.setColumnStretch(1, 1)
+        grid.setColumnStretch(3, 1)
+        self._filter_labels: dict[str, QLabel] = {}
+        self._filter_combos: dict[str, QComboBox] = {}
+        # Mission across the top, then Type, Class / Size, Grade.
+        cells = {"mission": (0, 0, 3)}
+        cells.update({attr: (1 + i // 2, (i % 2) * 2, 1)
+                      for i, attr in enumerate(FACET_ATTRS)})
+        for name, (row, col, span) in cells.items():
+            label = QLabel(self._filters_box)
+            label.setProperty("role", "secondary")
+            combo = QComboBox(self._filters_box)
+            combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            combo.view().setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            combo.addItem("", None)
+            combo.currentIndexChanged.connect(self._on_filter_changed)
+            grid.addWidget(label, row, col)
+            grid.addWidget(combo, row, col + 1, 1, span)
+            self._filter_labels[name] = label
+            self._filter_combos[name] = combo
+        self._filters_box.hide()
         self._list = QListWidget(bp_page)
         self._list.itemChanged.connect(self._on_item_changed)
         bp_layout = QVBoxLayout(bp_page)
         bp_layout.setContentsMargins(0, 4, 0, 0)
         bp_layout.addWidget(self._summary)
         bp_layout.addWidget(self._search)
-        bp_layout.addWidget(self._owned_only)
+        owned_row = QHBoxLayout()
+        owned_row.addWidget(self._owned_only)
+        owned_row.addStretch()
+        owned_row.addWidget(self._filters_btn)
+        bp_layout.addLayout(owned_row)
+        bp_layout.addWidget(self._filters_box)
         bp_layout.addWidget(self._list)
         self._search.hide()
         # What to generate, while there is no blueprint data (#627).
@@ -1525,6 +1572,10 @@ class BlueprintDrawer(QWidget):
         and by MainWindow after a language switch."""
         self._search.setPlaceholderText(tr("sco.drawer_search_placeholder"))
         self._owned_only.setText(tr("sco.drawer_owned_only"))
+        self._filter_labels["mission"].setText(tr(MISSION_LABEL_KEY))
+        for attr in FACET_ATTRS:
+            self._filter_labels[attr].setText(tr(FACET_LABEL_KEYS[attr]))
+        self._fill_filters()
         self._mineral_search.setPlaceholderText(tr("sco.minerals_search_placeholder"))
         self._crafting_search.setPlaceholderText(tr(CRAFTING_PLACEHOLDERS[self._crafting_mode]))
         for mode, button in self._crafting_tabs.items():
@@ -2060,6 +2111,7 @@ class BlueprintDrawer(QWidget):
         """Replace the list contents: ``{name: BlueprintItem}`` + owned names."""
         self._meta = dict(meta)
         self._owned = set(owned)
+        self._fill_filters()
         self._render()
         self._order.set_owned(self._owned)
 
@@ -2303,9 +2355,53 @@ class BlueprintDrawer(QWidget):
         self.setGeometry(x, y, width, height)
         self.setFixedSize(width, height)
 
+    def _fill_filters(self) -> None:
+        """Refill the filter dropdowns from the blueprints, each as [Any,
+        *values], keeping a pick that is still there (else back to Any)."""
+        missions, facets = filter_choices(self._meta)
+        values = {"mission": missions, **facets}
+        for name, combo in self._filter_combos.items():
+            prior = combo.currentData()
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem(tr("enhancements.blueprints_facet_any"), None)
+            for value in values[name]:
+                combo.addItem(mission_display_name(value), value)
+            combo.setCurrentIndex(max(0, combo.findData(prior)))
+            combo.blockSignals(False)
+        self._show_filter_count()
+
+    def filter_picks(self) -> dict:
+        """The filters set, ``{"mission" or a FACET_ATTRS name: value}``."""
+        return {name: combo.currentData() for name, combo in self._filter_combos.items()
+                if combo.currentData() is not None}
+
+    def _show_filter_count(self) -> None:
+        """The Filters button: its count and lit while any filter is set,
+        its arrow pointing down while the dropdowns show."""
+        count = len(self.filter_picks())
+        text = tr("sco.drawer_filters_count", count=count) if count else tr("sco.drawer_filters")
+        arrow = "\u25be" if self._filters_btn.isChecked() else "\u25b8"
+        self._filters_btn.setText(f"{text} {arrow}")
+        active = bool(count)
+        if self._filters_btn.property("active") != active:
+            self._filters_btn.setProperty("active", active)
+            self._filters_btn.style().unpolish(self._filters_btn)
+            self._filters_btn.style().polish(self._filters_btn)
+
+    def _on_filters_toggled(self, shown: bool) -> None:
+        self._filters_box.setVisible(shown and bool(self._meta))
+        self._show_filter_count()
+
+    def _on_filter_changed(self, *_args) -> None:
+        self._show_filter_count()
+        self._render()
+
     def _render(self) -> None:
         needle = self._search.text().strip().lower()
         owned_only = self._owned_only.isChecked()
+        picks = self.filter_picks()
+        mission = picks.pop("mission", None)
         self._list.blockSignals(True)
         self._list.clear()
         for name in sorted(self._meta, key=str.lower):
@@ -2314,6 +2410,8 @@ class BlueprintDrawer(QWidget):
             if owned_only and not is_owned:
                 continue
             if needle and not self._matches(needle, name):
+                continue
+            if not passes_filters(item_meta, mission, picks):
                 continue
             # The text is what shows; the bare name, the owned set's, rides along.
             item = QListWidgetItem(self.shown_name(name))
@@ -2328,6 +2426,9 @@ class BlueprintDrawer(QWidget):
             owned=len(self._owned & set(self._meta)), total=len(self._meta),
         ))
         self._show_note(self._bp_note, "sco.blueprints_no_data", not self._meta)
+        # Nothing to filter until there are blueprints.
+        self._filters_btn.setVisible(bool(self._meta))
+        self._filters_box.setVisible(bool(self._meta) and self._filters_btn.isChecked())
 
     @staticmethod
     def _tooltip(item_meta) -> str:

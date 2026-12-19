@@ -3510,6 +3510,14 @@
       "ht": "",
       "at": "Только имеющиеся"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "Фильтры"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "Фильтры ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "Имеется {owned} из {total}"

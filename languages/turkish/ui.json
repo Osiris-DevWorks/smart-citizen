@@ -3746,6 +3746,14 @@
       "ht": "",
       "at": "Yalnızca sahip olunanlar"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "Filtreler"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "Filtreler ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "{total} plandan {owned} tanesine sahipsin"
