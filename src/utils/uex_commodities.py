@@ -146,10 +146,15 @@ class CommodityData:
     def matching_commodities(self, keyword: str) -> list[int]:
         """The traded commodities whose name holds *keyword* (any case), all
         of them for an empty one: the tab's search box is a keyword filter
-        over every commodity (#630, Amr)."""
+        over every commodity (#630, Amr). A commodity whose whole name it is
+        comes alone, so Gold shows Gold's prices though Gold (Ore) holds it
+        too."""
         folded = keyword.strip().casefold()
-        return [cid for cid in self.prices
-                if folded in self.commodities.get(cid, "").casefold()]
+        found = [cid for cid in self.prices
+                 if folded in self.commodities.get(cid, "").casefold()]
+        exact = [cid for cid in found
+                 if self.commodities.get(cid, "").casefold() == folded]
+        return exact if folded and exact else found
 
     def terminal_by_label(self, label: str) -> Optional[Terminal]:
         folded = label.strip().casefold()

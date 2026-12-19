@@ -247,6 +247,19 @@ def test_the_keyword_filter_matches_part_of_any_commodity_name():
     assert data.matching_commodities("gold") == []
 
 
+def test_a_whole_commodity_name_wins_over_names_that_hold_it():
+    """Gold must show Gold's own prices, though Gold (Ore) holds its name."""
+    prices = PRICES + [
+        _price(9, 2, 1000, 0, name="Laranite (Ore)"),
+        _price(9, 1, 0, 2000, name="Laranite (Ore)"),
+    ]
+    data = uc.build_commodity_data(prices, TERMINALS, VEHICLES, NOW)
+    assert data.matching_commodities(" laranite ") == [7]
+    assert data.matching_commodities("Laranite (Ore)") == [9]
+    # Part of a name still lists every commodity that holds it.
+    assert sorted(data.matching_commodities("lara")) == [7, 9]
+
+
 def test_routes_without_a_commodity_cover_every_commodity():
     data = _two_commodities()
     every = uc.routes(data, None, uc.Filters(), None)
