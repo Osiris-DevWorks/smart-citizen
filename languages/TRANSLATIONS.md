@@ -79,6 +79,13 @@ them against the new source.
   1,4 GB (in french and portuguese_br the `at` is a copy of that `ht` and
   was left as it is too). The seven other languages had no `ht` there, so
   their `at` was corrected directly (3.0.0 entry below).
+- `dialogs.clear_localization_done_body` and `dialogs.nothing_to_export_body`
+  — English names the button **Apply Enhancements**, once Apply to Game.
+  Affects french, portuguese_br and spanish, whose human `ht` still gives the
+  old name ("Appliquer au jeu", "Aplicar ao Jogo", "Aplicar al juego") where
+  the app shows `toolbar.apply_btn`. In french and portuguese_br the `at` is a
+  copy of that `ht` and was left as it is too (spanish's is empty). Found in
+  4.0.1.
 
 ## Backfill log
 
@@ -1235,3 +1242,15 @@ The 31 detached tab and layout texts (`sco.section_layouts`, `sco.drop_to_detach
 ## 4.0.0 pre-release docs pass
 
 The overlay follows the monitor Star Citizen is on (#573), so "on your main screen" was taken out of the tour's overlay step (`tutorial.overlay.description`) and the Help's overlay paragraph in every language, with the rest of each sentence kept as it was. The Legal tab's local data list gained a Smart Sync bullet, and its network section now says five cases (it lists five since the Commodity tab). Both were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and are open for review.
+
+## Legal in the More menu (4.0.1)
+
+Legal moved from a tab to the toolbar's **More** menu, so the last line of `ABOUT.md` sends readers to **More → Legal** instead of the Legal tab. Every language writes that path with its own `toolbar.more_btn` and `tabs.legal` words, as it already did for **More → Reset Window Proportions**, and keeps the rest of the sentence (Turkish ends with its Help's "choose the option" in place of "see the tab"). The Japanese line had said **Legal** where the app shows 法的情報. Advanced also opens on the Overlay tab now instead of the String Editor, so step 2 of every `HELP.md` starts by saying to open the String Editor tab, in the words that language's step 1 uses for the Config tab. Changed by **Claude** and open for review. The menu entry and the panel use `tabs.legal`, so they needed no new `ui.json` text.
+
+## Names and the preview pane in Help (4.0.1)
+
+Every `HELP.md` said the preview pane stays visible across all tabs. It is on the String Editor tab only, so section 3 now says so and that clause is gone, with the rest of each sentence kept as it was. All 11 other languages named some tabs, columns, statuses, categories and buttons differently from the app, such as **Configurazione** for the tab labelled Config, **Custom Value** for カスタム値 and **Ships** for the category the French app calls Vaisseaux. Their `HELP.md` and `ABOUT.md`, and the `LEGAL.md` of the eight that had one to correct, now use the app's own words. So do 149 AI texts (`at`) in their `ui.json`: messages, tooltips and tour titles, about 30 of which called the enhancements by another word than their tab does (**Améliorations** for Enrichissements), and the Overlay tab's `overlay.item_tags` box with its hint, which name the Tag Builder as the Enhancements tab does. No human text (`ht`) was changed. The two that still name a button by its old name are under *Needs human re-review*. `tests/test_translated_names.py` fails when one of these texts sends the user to a tab by its English name, or a Help lists the String Editor's columns, statuses or categories in English, where the app shows the language's own.
+
+Some names stay English on purpose, because the app or the game shows them in English in every language: the Enhancements tab's tick boxes (**Ships**, **Ship Items**, **Gear**, **Missions**, **Commodities**, **Journal**, **Medical Consumables**), the Tag Builder's tabs and elements (**Mission Titles**, **Armor**, **Type**, **Label**, **Used To Craft**, **Collection**, **Weight**), the CSV file's headings (**Key**, **Custom Value**) and the game's own settings (**Game Telemetry**).
+
+The English documents had three such slips of their own, corrected in every language that repeated them: the Tag Builder's **Used To Craft** element was called Usage, the Help's Known Issues still said Apply to Game for **Apply Enhancements**, and About said Simple mode has two buttons where it has three. All of it was changed by **Claude** and is open for review.

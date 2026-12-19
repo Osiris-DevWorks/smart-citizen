@@ -273,6 +273,7 @@ class _StubWindow:
 
         self.simple_page = QWidget()
         self.toolbar_container = QWidget()
+        self.legal_dock = QWidget()
         self._content_widget = QWidget()
         content_layout = QVBoxLayout(self._content_widget)
         content_layout.addWidget(self.tabs, 1)
@@ -733,6 +734,14 @@ class _CentralWidgetStub:
         return _StyleStub()
 
 
+class _WindowLayoutStub:
+    """Stand-in for self.layout() -- brought up to date before the sizes
+    above are read (tests/test_tab_order.py checks that it matters)."""
+
+    def activate(self):
+        return True
+
+
 class _ScreenStub:
     """Stand-in for self.screen() -- only availableGeometry() is queried,
     for _default_advanced_windowed_size's first-run default."""
@@ -777,6 +786,9 @@ class _SizeStub:
 
     def centralWidget(self):
         return self._central
+
+    def layout(self):
+        return _WindowLayoutStub()
 
     def width(self):
         # Window (100, 80) vs central widget (96, 64) -> chrome (4, 16).

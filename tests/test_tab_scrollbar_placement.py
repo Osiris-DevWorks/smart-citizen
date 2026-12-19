@@ -1,10 +1,10 @@
 """Every tab's scrollbars must sit in the same place.
 
 This is the contract the whole change exists to deliver, and it had no test.
-It is produced by declarative settings scattered across five builders
-(create_strings_tab, create_about_tab, create_faq_tab, create_legal_tab and
-LogTab.setup_ui) plus the two status labels being moved above their views, so
-reverting any one of them reinstates the misalignment with nothing failing.
+It is produced by declarative settings scattered across four builders
+(create_strings_tab, create_about_tab, create_faq_tab and LogTab.setup_ui)
+plus the two status labels being moved above their views, so reverting any one
+of them reinstates the misalignment with nothing failing.
 
 The faults being locked out, both reported from the real app:
 

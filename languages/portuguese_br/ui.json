@@ -1528,11 +1528,11 @@
     },
     "reset_tag_tooltip": {
       "ht": "",
-      "at": "Restaurar o padrão, mapeamento e ordenação padrão em cada aba do Construtor de Tags (também desliga de novo as tags opcionais de commodities e armaduras). As configurações de tags não são salvas nem regeneradas até você clicar em Aplicar Alterações nas Tags ou Gerar Aprimoramentos, mas as Tags gerais da aba Mission Titles são salvas assim que mudam, então a redefinição as volta aos padrões na hora."
+      "at": "Restaurar o padrão, mapeamento e ordenação padrão em cada aba do Criador de Tags (também desliga de novo as tags opcionais de commodities e armaduras). As configurações de tags não são salvas nem regeneradas até você clicar em Aplicar Alterações nas Tags ou Gerar Aprimoramentos, mas as Tags gerais da aba Mission Titles são salvas assim que mudam, então a redefinição as volta aos padrões na hora."
     },
     "tag_enabled_tooltip": {
       "ht": "",
-      "at": "Salvar as configurações de tags de todas as abas do Construtor de Tags e executar novamente o gerador de aprimoramentos. Novas tags aparecem no jogo após a próxima Aplicação de Aprimoramentos."
+      "at": "Salvar as configurações de tags de todas as abas do Criador de Tags e executar novamente o gerador de aprimoramentos. Novas tags aparecem no jogo após a próxima Aplicação de Aprimoramentos."
     },
     "tag_disabled_tooltip": {
       "ht": "",
@@ -1616,7 +1616,7 @@
     },
     "ships_per_type_tooltip": {
       "ht": "",
-      "at": "Quantas naves cada tipo lista em Tipos de nave nos detalhes da missão. Um tipo com mais lista as maiores e as menores, com o número das outras entre elas. Vale na próxima geração de melhorias."
+      "at": "Quantas naves cada tipo lista em Tipos de nave nos detalhes da missão. Um tipo com mais lista as maiores e as menores, com o número das outras entre elas. Entra em vigor na próxima Geração de Aprimoramentos."
     },
     "mission_field_reputation": {
       "ht": "",
@@ -3505,7 +3505,7 @@
     "apply": {
       "title": {
         "ht": "",
-        "at": "13. Aplicar ao Jogo"
+        "at": "13. Aplicar Aprimoramentos"
       },
       "description": {
         "ht": "",
@@ -4540,7 +4540,7 @@
     },
     "telemetry_off": {
       "ht": "",
-      "at": "A telemetria do jogo está desligada. Ative \"Ler telemetria do jogo\" na aba Overlay e reinicie o Star Citizen."
+      "at": "A telemetria do jogo está desligada. Ative \"Ler telemetria do jogo\" na aba Sobreposição e reinicie o Star Citizen."
     },
     "telemetry_no_reader": {
       "ht": "",
@@ -4848,7 +4848,7 @@
     },
     "telemetry_enhancements": {
       "ht": "",
-      "at": "Melhorias"
+      "at": "Aprimoramentos"
     },
     "telemetry_age_now": {
       "ht": "",
@@ -5490,11 +5490,11 @@
     },
     "item_tags": {
       "ht": "",
-      "at": "Mostrar tags do Tag Builder"
+      "at": "Mostrar tags do Criador de Tags"
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Mostra os nomes dos itens em Fabricação como o jogo os mostra, com suas tags do Tag Builder. As buscas também encontram o texto das tags."
+      "at": "Mostra os nomes dos itens em Fabricação como o jogo os mostra, com suas tags do Criador de Tags. As buscas também encontram o texto das tags."
     },
     "layouts_group": {
       "ht": "",

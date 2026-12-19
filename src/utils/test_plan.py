@@ -19,13 +19,24 @@ import json
 
 # Each section is a title plus a flat list of one-line test items. Keep items
 # imperative and self-contained ("do X, confirm Y") so a tester needs no other
-# doc. This plan covers Smart Citizen 4.0.0's new features only (over its
-# 3.0.1 base). Bug fixes and regression checks belong in tests/, not here.
+# doc. This plan covers new features only: 4.0.1's first, then Smart Citizen
+# 4.0.0's (over its 3.0.1 base). Bug fixes and regression checks belong in
+# tests/, not here.
 #
 # Keep each item under ~190 characters. tests/test_test_plan.py chunks the
 # submitted report at a 200-char limit and asserts every line survives intact,
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
+    {
+        "title": "4.0.1: tab order, and Legal in the More menu",
+        "items": [
+            "In Simple mode click Switch to Advanced: it opens on Overlay. The tabs run Overlay, Enhancements, Blueprint Tracker, String Editor, Config, About, FAQ, Log.",
+            "Open the String Editor tab, then More > Switch to Simple Mode, then Switch to Advanced: the Overlay tab is open again.",
+            "There is no Legal tab. More > Legal (last in the menu) opens a panel on the right with the legal text and the Made by the Community badge. Choose it again: the panel closes.",
+            "Open the Legal panel again, then More > Switch to Simple Mode: the panel goes with the tabs.",
+            "With the Legal panel open, switch the app to German: the panel's title and text, and its entry in the More menu, are in German.",
+        ],
+    },
     {
         "title": "Install, What's New and Test Plan notes",
         "items": [

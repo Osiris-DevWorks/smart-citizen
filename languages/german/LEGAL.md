@@ -39,7 +39,7 @@ Alles. Deine Lokalisierungsbearbeitungen, Sicherungen, Anwendungseinstellungen u
 - **Benutzerbearbeitungen + Sicherungen** — standardmäßig `Dokumente\Smart Citizen\{Kanal}\` (konfigurierbar im Konfiguration-Tab; der portable Build verwendet stattdessen `<exe-Verzeichnis>\data\`).
 - **DataForge-XML-Cache** — `%LOCALAPPDATA%\Smart Citizen\{Kanal}\cache\dataforge\`.
 - **Absturzprotokolle + manuelle Protokollexporte** — `Dokumente\Smart Citizen\logs\` (oder das portable Äquivalent), nur geschrieben, wenn die App abstürzt oder du im Protokoll-Tab auf *Exportieren* klickst.
-- **Smart Sync** — nur, wenn du es einschaltest. Smart Citizen schreibt deine besessenen Blaupausen, Textänderungen und Einstellungen in den Ordner, den du im Config-Tab wählst, und liest dort die Dateien deiner anderen PCs. Ist dieser Ordner ein Cloud-Ordner (OneDrive, Dropbox, Google Drive), kopiert dieser Dienst die Dateien; Smart Citizen selbst sendet nichts.
+- **Smart Sync** — nur, wenn du es einschaltest. Smart Citizen schreibt deine besessenen Blaupausen, Textänderungen und Einstellungen in den Ordner, den du im Konfiguration-Tab wählst, und liest dort die Dateien deiner anderen PCs. Ist dieser Ordner ein Cloud-Ordner (OneDrive, Dropbox, Google Drive), kopiert dieser Dienst die Dateien; Smart Citizen selbst sendet nichts.
 
 ### Was über das Netzwerk läuft
 

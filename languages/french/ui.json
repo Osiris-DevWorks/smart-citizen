@@ -192,7 +192,7 @@
     },
     "editor_tooltip": {
       "ht": "",
-      "at": "Afficher/masquer l'éditeur de chaînes ancré sur le côté, une plus grande zone pour modifier la valeur personnalisée de la ligne sélectionnée"
+      "at": "Afficher/masquer l'Éditeur de textes ancré sur le côté, une plus grande zone pour modifier la valeur personnalisée de la ligne sélectionnée"
     },
     "help_tooltip": {
       "ht": "",
@@ -216,7 +216,7 @@
     },
     "reset_window_proportions_tooltip": {
       "ht": "",
-      "at": "Restaure la taille de la fenêtre, la disposition des panneaux et la largeur des colonnes de l'éditeur de chaînes à leurs valeurs par défaut."
+      "at": "Restaure la taille de la fenêtre, la disposition des panneaux et la largeur des colonnes de l'Éditeur de textes à leurs valeurs par défaut."
     },
     "more_tooltip": {
       "ht": "",
@@ -492,7 +492,7 @@
     },
     "editor_dock_title": {
       "ht": "",
-      "at": "Éditeur de chaînes"
+      "at": "Éditeur de textes"
     },
     "no_row_selected": {
       "ht": "",
@@ -508,7 +508,7 @@
     },
     "editor_placeholder": {
       "ht": "",
-      "at": "Sélectionnez une ligne dans la table de l'éditeur de chaînes pour modifier sa valeur personnalisée ici."
+      "at": "Sélectionnez une ligne dans la table de l'Éditeur de textes pour modifier sa valeur personnalisée ici."
     },
     "context_copy_cell": {
       "ht": "",
@@ -722,7 +722,7 @@
     },
     "map_language_overwrite_warning": {
       "ht": "",
-      "at": "Impossible de mapper {languages} ici : ce chemin est celui où Smart Citizen écrit sa propre sortie fusionnée pour cette langue. Appliquer à nouveau réintégrerait cette sortie comme source et doublerait chaque amélioration. Copiez d'abord le fichier communautaire dans un autre dossier, puis mappez cette copie."
+      "at": "Impossible de mapper {languages} ici : ce chemin est celui où Smart Citizen écrit sa propre sortie fusionnée pour cette langue. Appliquer à nouveau réintégrerait cette sortie comme source et doublerait chaque enrichissement. Copiez d'abord le fichier communautaire dans un autre dossier, puis mappez cette copie."
     },
     "base_localization_label": {
       "ht": "Localisation de base",
@@ -1460,7 +1460,7 @@
     },
     "bp_scan_no_path": {
       "ht": "",
-      "at": "Aucun chemin d'installation de Star Citizen n'est configuré, il n'y a donc aucun journal à analyser. Définissez d'abord le dossier du jeu dans l'onglet Config."
+      "at": "Aucun chemin d'installation de Star Citizen n'est configuré, il n'y a donc aucun journal à analyser. Définissez d'abord le dossier du jeu dans l'onglet Paramètres."
     },
     "bp_scan_no_live_hotfix": {
       "ht": "",
@@ -1616,7 +1616,7 @@
     },
     "ships_per_type_tooltip": {
       "ht": "",
-      "at": "Combien de vaisseaux chaque type liste sous Types de vaisseaux dans les détails de mission. Un type qui en a plus liste les plus grands et les plus petits, avec le nombre des autres entre eux. Prend effet à la prochaine génération des améliorations."
+      "at": "Combien de vaisseaux chaque type liste sous Types de vaisseaux dans les détails de mission. Un type qui en a plus liste les plus grands et les plus petits, avec le nombre des autres entre eux. Prend effet à la prochaine génération des enrichissements."
     },
     "mission_field_reputation": {
       "ht": "",
@@ -2568,7 +2568,7 @@
     },
     "reset_proportions_body": {
       "ht": "",
-      "at": "Réinitialiser la taille de la fenêtre, la disposition des panneaux et la largeur des colonnes de l'éditeur de chaînes à leurs valeurs par défaut ?\n\nVos tailles enregistrées seront oubliées. Vos paramètres et vos données de localisation ne sont pas affectés."
+      "at": "Réinitialiser la taille de la fenêtre, la disposition des panneaux et la largeur des colonnes de l'Éditeur de textes à leurs valeurs par défaut ?\n\nVos tailles enregistrées seront oubliées. Vos paramètres et vos données de localisation ne sont pas affectés."
     },
     "export_csv_title": {
       "ht": "",
@@ -2680,7 +2680,7 @@
   "status_bar": {
     "no_strings_loaded": {
       "ht": "",
-      "at": "Aucune chaîne chargée : extrayez d'abord depuis Data.p4k dans l'onglet Config"
+      "at": "Aucune chaîne chargée : extrayez d'abord depuis Data.p4k dans l'onglet Paramètres"
     },
     "update_checking": {
       "ht": "Vérification…",
@@ -3196,7 +3196,7 @@
     },
     "dataforge_timeout": {
       "ht": "",
-      "at": "La conversion de la base de données du jeu a dépassé 30 minutes et a été interrompue.\n\nBase de données trouvée : {dcb} ({size} Mo) dans :\n{path}\n\nUne installation saine se convertit en bien moins d'une minute. Cela signifie généralement que Smart Citizen lit le mauvais dossier Star Citizen. Une ancienne installation restée sur votre disque paraît valide mais contient des fichiers de jeu obsolètes.\n\nOuvrez le RSI Launcher et vérifiez l'emplacement d'installation affiché. S'il ne correspond pas au chemin ci-dessus, corrigez-le dans l'onglet Config de Smart Citizen. S'il correspond, lancez plutôt \"Verify Files\" dans le launcher."
+      "at": "La conversion de la base de données du jeu a dépassé 30 minutes et a été interrompue.\n\nBase de données trouvée : {dcb} ({size} Mo) dans :\n{path}\n\nUne installation saine se convertit en bien moins d'une minute. Cela signifie généralement que Smart Citizen lit le mauvais dossier Star Citizen. Une ancienne installation restée sur votre disque paraît valide mais contient des fichiers de jeu obsolètes.\n\nOuvrez le RSI Launcher et vérifiez l'emplacement d'installation affiché. S'il ne correspond pas au chemin ci-dessus, corrigez-le dans l'onglet Paramètres de Smart Citizen. S'il correspond, lancez plutôt \"Verify Files\" dans le launcher."
     },
     "no_space_dataforge": {
       "ht": "",
@@ -3505,7 +3505,7 @@
     "apply": {
       "title": {
         "ht": "",
-        "at": "13. Appliquer au jeu"
+        "at": "13. Appliquer les enrichissements"
       },
       "description": {
         "ht": "",
@@ -3646,15 +3646,15 @@
     },
     "import_done_body_detected": {
       "ht": "",
-      "at": "{applied} paramètres et modifications de texte importés pour : {channels}.\n\nLe dossier Star Citizen de la sauvegarde n'est pas sur ce PC, il a donc été détecté automatiquement à la place :\n{root}\n\nSmart Citizen doit redémarrer pour charger vos paramètres importés. Après le redémarrage, il proposera de régénérer et d'appliquer vos améliorations."
+      "at": "{applied} paramètres et modifications de texte importés pour : {channels}.\n\nLe dossier Star Citizen de la sauvegarde n'est pas sur ce PC, il a donc été détecté automatiquement à la place :\n{root}\n\nSmart Citizen doit redémarrer pour charger vos paramètres importés. Après le redémarrage, il proposera de régénérer et d'appliquer vos enrichissements."
     },
     "import_done_body_no_install": {
       "ht": "",
-      "at": "{applied} paramètres et modifications de texte importés pour : {channels}.\n\nAucune installation de Star Citizen n'a été trouvée sur ce PC ; définissez-la dans l'onglet Configuration après le redémarrage.\n\nSmart Citizen doit redémarrer pour charger vos paramètres importés."
+      "at": "{applied} paramètres et modifications de texte importés pour : {channels}.\n\nAucune installation de Star Citizen n'a été trouvée sur ce PC ; définissez-la dans l'onglet Paramètres après le redémarrage.\n\nSmart Citizen doit redémarrer pour charger vos paramètres importés."
     },
     "import_done_body_restored": {
       "ht": "",
-      "at": "{applied} paramètres et modifications de texte importés pour : {channels}.\n\nVotre dossier Star Citizen a été restauré depuis la sauvegarde :\n{root}\n\nSmart Citizen doit redémarrer pour charger vos paramètres importés. Après le redémarrage, il proposera de régénérer et d'appliquer vos améliorations."
+      "at": "{applied} paramètres et modifications de texte importés pour : {channels}.\n\nVotre dossier Star Citizen a été restauré depuis la sauvegarde :\n{root}\n\nSmart Citizen doit redémarrer pour charger vos paramètres importés. Après le redémarrage, il proposera de régénérer et d'appliquer vos enrichissements."
     },
     "import_failed_title": {
       "ht": "",
@@ -3682,7 +3682,7 @@
     },
     "post_import_apply_body": {
       "ht": "",
-      "at": "Vos paramètres sont importés. La dernière étape consiste à construire vos améliorations à partir des fichiers de jeu de ce PC et à les écrire dans le jeu.\n\nLes sauvegardes stockent vos paramètres, pas le texte de jeu généré, donc cela doit être fait une fois sur chaque nouveau PC. Cela prend généralement quelques minutes, un peu plus longtemps la première fois, le temps que vos fichiers de jeu soient décompressés.\n\nVous pouvez aussi le faire plus tard avec le bouton Appliquer les améliorations."
+      "at": "Vos paramètres sont importés. La dernière étape consiste à construire vos enrichissements à partir des fichiers de jeu de ce PC et à les écrire dans le jeu.\n\nLes sauvegardes stockent vos paramètres, pas le texte de jeu généré, donc cela doit être fait une fois sur chaque nouveau PC. Cela prend généralement quelques minutes, un peu plus longtemps la première fois, le temps que vos fichiers de jeu soient décompressés.\n\nVous pouvez aussi le faire plus tard avec le bouton Appliquer les enrichissements."
     },
     "post_import_apply_now_btn": {
       "ht": "",
@@ -3698,7 +3698,7 @@
     },
     "post_import_no_install_body": {
       "ht": "",
-      "at": "Vos paramètres importés sont chargés, mais aucune installation de Star Citizen n'est encore configurée. Définissez le dossier d'installation dans l'onglet Configuration, puis utilisez Appliquer les améliorations pour mettre vos personnalisations dans le jeu."
+      "at": "Vos paramètres importés sont chargés, mais aucune installation de Star Citizen n'est encore configurée. Définissez le dossier d'installation dans l'onglet Paramètres, puis utilisez Appliquer les enrichissements pour mettre vos personnalisations dans le jeu."
     },
     "relaunch_failed_title": {
       "ht": "",
@@ -3768,7 +3768,7 @@
     },
     "blueprints_no_data": {
       "ht": "",
-      "at": "Pas encore de données de plans. Extrayez DataForge, puis générez les améliorations avec Missions et son champ Plans cochés."
+      "at": "Pas encore de données de plans. Extrayez DataForge, puis générez les enrichissements avec Missions et son champ Plans cochés."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3872,7 +3872,7 @@
     },
     "crafting_none": {
       "ht": "",
-      "at": "Pas encore de données de fabrication. Extrayez DataForge, puis générez les améliorations avec Commodities ou Journal coché."
+      "at": "Pas encore de données de fabrication. Extrayez DataForge, puis générez les enrichissements avec Commodities ou Journal coché."
     },
     "system_other": {
       "ht": "",
@@ -3928,7 +3928,7 @@
     },
     "order_no_data": {
       "ht": "",
-      "at": "Pas encore de données de commande. Extrayez DataForge, puis générez les améliorations avec Commodities ou Journal coché."
+      "at": "Pas encore de données de commande. Extrayez DataForge, puis générez les enrichissements avec Commodities ou Journal coché."
     },
     "order_material_total": {
       "ht": "",
@@ -4540,7 +4540,7 @@
     },
     "telemetry_off": {
       "ht": "",
-      "at": "La télémétrie du jeu est désactivée. Activez « Lire la télémétrie du jeu » dans l'onglet Overlay, puis redémarrez Star Citizen."
+      "at": "La télémétrie du jeu est désactivée. Activez « Lire la télémétrie du jeu » dans l'onglet Superposition, puis redémarrez Star Citizen."
     },
     "telemetry_no_reader": {
       "ht": "",
@@ -4848,7 +4848,7 @@
     },
     "telemetry_enhancements": {
       "ht": "",
-      "at": "Améliorations"
+      "at": "Enrichissements"
     },
     "telemetry_age_now": {
       "ht": "",
@@ -5490,11 +5490,11 @@
     },
     "item_tags": {
       "ht": "",
-      "at": "Afficher les balises du Tag Builder"
+      "at": "Afficher les balises du Générateur d'étiquettes"
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Affiche les noms d'objets dans Fabrication comme le jeu les affiche, avec leurs balises du Tag Builder. Les recherches trouvent aussi le texte des balises."
+      "at": "Affiche les noms d'objets dans Fabrication comme le jeu les affiche, avec leurs balises du Générateur d'étiquettes. Les recherches trouvent aussi le texte des balises."
     },
     "layouts_group": {
       "ht": "",
