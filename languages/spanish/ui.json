@@ -5406,7 +5406,7 @@
     },
     "panel_opacity_hint": {
       "ht": "",
-      "at": "Lo sólidos que se ven el cajón, las pestañas separadas y el panel de telemetría sobre el juego. El texto se mantiene nítido con cualquier valor."
+      "at": "Lo sólidos que se ven el cajón y sus pestañas separadas sobre el juego. El texto se mantiene nítido con cualquier valor."
     },
     "panel_opacity_value": {
       "ht": "",

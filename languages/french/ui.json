@@ -5406,7 +5406,7 @@
     },
     "panel_opacity_hint": {
       "ht": "",
-      "at": "Opacité du tiroir, des onglets détachés et du panneau de télémétrie au-dessus du jeu. Le texte reste net quel que soit le réglage."
+      "at": "Opacité du tiroir et de ses onglets détachés au-dessus du jeu. Le texte reste net quel que soit le réglage."
     },
     "panel_opacity_value": {
       "ht": "",

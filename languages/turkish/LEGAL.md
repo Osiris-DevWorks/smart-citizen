@@ -45,7 +45,7 @@ Her şey. Yerelleştirme düzenlemeleriniz, yedekleriniz, uygulama ayarlarınız
 
 ### Ağ üzerinden gidenler
 
-Smart Citizen yalnızca beş durumda giden ağ isteği yapar:
+Smart Citizen yalnızca altı durumda giden ağ isteği yapar:
 
 - **Güncelleme denetimi** — Kurulu sürümü en son GitHub sürümüyle karşılaştırmak için yaklaşık 6 saatte bir `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` adresine yapılan küçük, kimlik doğrulamasız bir istek. Yalnızca sürüm meta verilerini (etiket adı, sürüm URL'si) döndürür; hiçbir Smart Citizen durumu gönderilmez.
 - **Dil indirmeleri** — İngilizce dışında bir dile geçtiğinizde Smart Citizen, o dilin topluluk tarafından çevrilmiş `global.ini` dosyasını yapılandırılmış URL'den (varsayılan olarak [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub deposundan) indirir. İndirme yerel olarak önbelleğe alınır; bilgisayarınızdan hiçbir şey gönderilmez.
@@ -65,7 +65,7 @@ Katman siz başlatana kadar kapalıdır. Çalışırken okuduğu her şey bilgis
 
 Oyunun belleğini asla okumaz, oyuna asla kanca atmaz veya enjekte olmaz ve oyuna asla girdi göndermez.
 
-Katman sekmesindeki **Oyun telemetrisini oku** siz açana kadar kapalıdır. Açıkken Smart Citizen, kurulu her kanalda Star Citizen'ın `user.cfg` dosyasına üç satır ekler (kapatmak bunları çıkarır) ve katman çalışırken çekmecedeki Gemi, Oyuncu ve Bilgi sekmelerini doldurmak için oyunun bu PC'de kendisinin sunduğu telemetri akışını (127.0.0.1, port 2942) okur. Bu akışı yalnızca okur: oyuna asla komut ya da girdi göndermez ve okuduğu hiçbir şey bilgisayarınızdan çıkmaz.
+Katman sekmesindeki **Oyun telemetrisini oku** siz açana kadar kapalıdır. Açıkken Smart Citizen, kurulu her kanalda Star Citizen'ın `user.cfg` dosyasına üç satır ekler (kapatmak bunları çıkarır) ve katman çalışırken çekmecedeki Gemi, Oyuncu ve Bilgi sekmelerini doldurmak için oyunun bu PC'de kendisinin sunduğu telemetri akışını (127.0.0.1, port 2942) okur. Bu akışı yalnızca okur: oyuna asla komut ya da girdi göndermez ve okuduğu hiçbir şey bilgisayarınızdan çıkmaz. Star Citizen 5.0'da her bağlantıda akışın parolasını da oyun profilinden okur ve yalnızca bu bilgisayardaki oyuna gönderir. Katman sekmesine yapıştırdığın parola bu bilgisayarda Smart Citizen ayarlarında tutulur; asla dışa aktarılmaz veya eşitlenmez.
 
 ### Smart Citizen'ın **yapmadığı** şeyler
 

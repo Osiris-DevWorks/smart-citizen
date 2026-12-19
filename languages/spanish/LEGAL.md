@@ -45,7 +45,7 @@ Todo. Tus ediciones de localización, copias de seguridad, configuración de la 
 
 ### Lo que sale por la red
 
-Smart Citizen realiza peticiones de red salientes solo en cinco circunstancias:
+Smart Citizen realiza peticiones de red salientes solo en seis circunstancias:
 
 - **Comprobación de actualizaciones**: una pequeña petición sin autenticación a `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` aproximadamente cada 6 horas para comparar la versión instalada con la última publicada en GitHub. Devuelve solo metadatos de la versión (nombre de la etiqueta, URL de la versión); no se envía ningún estado de Smart Citizen.
 - **Descargas de idiomas**: al cambiar a un idioma distinto del inglés, Smart Citizen descarga el `global.ini` traducido por la comunidad para ese idioma desde la URL configurada (por defecto el repositorio de GitHub [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization)). La descarga se guarda en caché localmente; no se envía nada desde tu equipo.
@@ -65,7 +65,7 @@ La superposición está apagada hasta que la inicias. Mientras funciona, todo lo
 
 Nunca lee la memoria del juego, nunca se engancha ni se inyecta en el juego y nunca le envía entradas.
 
-**Leer la telemetría del juego**, en la pestaña Superposición, está desactivado hasta que lo actives. Mientras está activado, Smart Citizen añade tres líneas al `user.cfg` de Star Citizen en cada canal instalado (desactivarlo las quita) y, mientras la superposición está en marcha, lee el flujo de telemetría que el propio juego ofrece en este PC (127.0.0.1, puerto 2942) para rellenar las pestañas Nave, Jugador e Info del cajón. Solo lee ese flujo: nunca envía al juego órdenes ni entradas, y nada de lo que lee sale de tu ordenador.
+**Leer la telemetría del juego**, en la pestaña Superposición, está desactivado hasta que lo actives. Mientras está activado, Smart Citizen añade tres líneas al `user.cfg` de Star Citizen en cada canal instalado (desactivarlo las quita) y, mientras la superposición está en marcha, lee el flujo de telemetría que el propio juego ofrece en este PC (127.0.0.1, puerto 2942) para rellenar las pestañas Nave, Jugador e Info del cajón. Solo lee ese flujo: nunca envía al juego órdenes ni entradas, y nada de lo que lee sale de tu ordenador. En Star Citizen 5.0 también lee la frase de acceso del flujo de tu perfil de juego cada vez que se conecta y solo la envía al juego en este PC. Una frase de acceso que pegues en la pestaña Overlay se guarda en los ajustes de Smart Citizen en este PC y nunca se exporta ni se sincroniza.
 
 ### Lo que Smart Citizen **no** hace
 

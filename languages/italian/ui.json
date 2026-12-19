@@ -5406,7 +5406,7 @@
     },
     "panel_opacity_hint": {
       "ht": "",
-      "at": "Quanto appaiono pieni il cassetto, le schede staccate e il pannello di telemetria sopra il gioco. Il testo resta nitido con qualsiasi valore."
+      "at": "Quanto appaiono pieni il cassetto e le sue schede staccate sopra il gioco. Il testo resta nitido con qualsiasi valore."
     },
     "panel_opacity_value": {
       "ht": "",

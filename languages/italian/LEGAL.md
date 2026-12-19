@@ -43,7 +43,7 @@ Tutto. Le tue modifiche di localizzazione, i backup, le impostazioni dell'applic
 
 ### Cosa viene trasmesso in rete
 
-Smart Citizen effettua richieste di rete in uscita solo in cinque circostanze:
+Smart Citizen effettua richieste di rete in uscita solo in sei circostanze:
 
 - **Controllo aggiornamenti** — Una piccola richiesta non autenticata a `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` circa ogni 6 ore, per confrontare la versione installata con l'ultima release su GitHub. Restituisce solo metadati della release (nome del tag, URL della release); non viene inviato alcuno stato di Smart Citizen.
 - **Download delle lingue** — Quando passi a una lingua diversa dall'inglese, Smart Citizen scarica il `global.ini` tradotto dalla comunità per quella lingua dall'URL configurato (per impostazione predefinita il repository GitHub [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization)). Il download viene memorizzato in cache localmente; nulla dalla tua macchina viene inviato.
@@ -63,7 +63,7 @@ L'overlay resta spento finché non lo avvii. Mentre è attivo, tutto ciò che le
 
 Non legge mai la memoria del gioco, non si aggancia né si inietta mai nel gioco e non gli invia mai input.
 
-**Leggi la telemetria del gioco** nella scheda Overlay resta spento finché non lo attivi. Quando è attivo, Smart Citizen aggiunge tre righe al `user.cfg` di Star Citizen in ogni canale installato (disattivarlo le toglie) e, mentre l'overlay è in esecuzione, legge il flusso di telemetria che il gioco stesso offre su questo PC (127.0.0.1, porta 2942) per riempire le schede Nave, Giocatore e Info del cassetto. Legge soltanto quel flusso: non invia mai al gioco comandi o input, e nulla di ciò che legge lascia il tuo computer.
+**Leggi la telemetria del gioco** nella scheda Overlay resta spento finché non lo attivi. Quando è attivo, Smart Citizen aggiunge tre righe al `user.cfg` di Star Citizen in ogni canale installato (disattivarlo le toglie) e, mentre l'overlay è in esecuzione, legge il flusso di telemetria che il gioco stesso offre su questo PC (127.0.0.1, porta 2942) per riempire le schede Nave, Giocatore e Info del cassetto. Legge soltanto quel flusso: non invia mai al gioco comandi o input, e nulla di ciò che legge lascia il tuo computer. In Star Citizen 5.0 legge anche la passphrase del flusso dal tuo profilo di gioco a ogni connessione e la invia solo al gioco su questo PC. Una passphrase incollata nella scheda Overlay resta nelle impostazioni di Smart Citizen su questo PC e non viene mai esportata né sincronizzata.
 
 ### Cosa Smart Citizen **non** fa
 

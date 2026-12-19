@@ -45,7 +45,7 @@ Tudo. Suas edições de localização, backups, configurações do app e cache d
 
 ### O que passa pela rede
 
-O Smart Citizen faz requisições de rede de saída em apenas cinco circunstâncias:
+O Smart Citizen faz requisições de rede de saída em apenas seis circunstâncias:
 
 - **Verificação de atualização**: uma pequena requisição não autenticada para `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest`, aproximadamente a cada 6 horas, para comparar a versão instalada com o release mais recente do GitHub. Retorna apenas metadados do release (nome da tag, URL); nenhum estado do Smart Citizen é enviado.
 - **Download de idiomas**: quando você troca para um idioma diferente do inglês, o Smart Citizen baixa o `global.ini` traduzido pela comunidade para aquele idioma a partir da URL configurada (por padrão, o repositório GitHub [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization)). O download fica em cache local; nada da sua máquina é enviado.
@@ -65,7 +65,7 @@ A sobreposição fica desligada até você iniciá-la. Enquanto ela roda, tudo o
 
 Ela nunca lê a memória do jogo, nunca se conecta nem se injeta no jogo e nunca envia entradas para ele.
 
-**Ler telemetria do jogo**, na aba Sobreposição, fica desligado até você ligá-lo. Enquanto está ligado, o Smart Citizen adiciona três linhas ao `user.cfg` do Star Citizen em cada canal instalado (desligar as remove) e, enquanto a sobreposição roda, lê o fluxo de telemetria que o próprio jogo oferece neste PC (127.0.0.1, porta 2942) para preencher as abas Nave, Jogador e Info da gaveta. Ele só lê esse fluxo: nunca envia comandos ou entradas ao jogo, e nada do que lê sai do seu computador.
+**Ler telemetria do jogo**, na aba Sobreposição, fica desligado até você ligá-lo. Enquanto está ligado, o Smart Citizen adiciona três linhas ao `user.cfg` do Star Citizen em cada canal instalado (desligar as remove) e, enquanto a sobreposição roda, lê o fluxo de telemetria que o próprio jogo oferece neste PC (127.0.0.1, porta 2942) para preencher as abas Nave, Jogador e Info da gaveta. Ele só lê esse fluxo: nunca envia comandos ou entradas ao jogo, e nada do que lê sai do seu computador. No Star Citizen 5.0, ele também lê a senha do feed no seu perfil de jogo a cada conexão e a envia só ao jogo neste PC. Uma senha colada na aba Sobreposição fica nas configurações do Smart Citizen neste PC e nunca é exportada nem sincronizada.
 
 ### O que o Smart Citizen **não** faz
 

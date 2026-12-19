@@ -45,7 +45,7 @@ Tout. Vos modifications de localisation, sauvegardes, réglages d'application et
 
 ### Ce qui passe par le réseau
 
-Smart Citizen n'effectue de requêtes réseau sortantes que dans cinq cas :
+Smart Citizen n'effectue de requêtes réseau sortantes que dans six cas :
 
 - **Vérification de mise à jour** : une petite requête non authentifiée vers `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` environ toutes les 6 heures pour comparer la version installée à la dernière version GitHub. Ne renvoie que des métadonnées de version (nom du tag, URL) ; aucun état de Smart Citizen n'est envoyé.
 - **Téléchargement des langues** : quand vous passez à une langue autre que l'anglais, Smart Citizen télécharge le `global.ini` traduit par la communauté pour cette langue depuis l'URL configurée (par défaut, le dépôt GitHub [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization)). Le téléchargement est mis en cache localement ; rien de votre machine n'est envoyé.
@@ -65,7 +65,7 @@ La superposition reste désactivée tant que vous ne la lancez pas. Pendant qu'e
 
 Elle ne lit jamais la mémoire du jeu, ne s'y accroche ni ne s'y injecte jamais, et ne lui envoie jamais d'entrée.
 
-**Lire la télémétrie du jeu**, dans l'onglet Superposition, reste désactivé tant que vous ne l'activez pas. Une fois activé, Smart Citizen ajoute trois lignes au `user.cfg` de Star Citizen dans chaque canal installé (le désactiver les retire), et pendant que la superposition tourne, il lit le flux de télémétrie que le jeu propose lui-même sur ce PC (127.0.0.1, port 2942) pour remplir les onglets Vaisseau, Joueur et Infos du tiroir. Il ne fait que lire ce flux : il n'envoie jamais de commande ni d'entrée au jeu, et rien de ce qu'il lit ne quitte votre ordinateur.
+**Lire la télémétrie du jeu**, dans l'onglet Superposition, reste désactivé tant que vous ne l'activez pas. Une fois activé, Smart Citizen ajoute trois lignes au `user.cfg` de Star Citizen dans chaque canal installé (le désactiver les retire), et pendant que la superposition tourne, il lit le flux de télémétrie que le jeu propose lui-même sur ce PC (127.0.0.1, port 2942) pour remplir les onglets Vaisseau, Joueur et Infos du tiroir. Il ne fait que lire ce flux : il n'envoie jamais de commande ni d'entrée au jeu, et rien de ce qu'il lit ne quitte votre ordinateur. Dans Star Citizen 5.0, il lit aussi la phrase secrète du flux dans votre profil de jeu à chaque connexion et ne l'envoie qu'au jeu sur ce PC. Une phrase secrète collée dans l'onglet Overlay est gardée dans les réglages de Smart Citizen sur ce PC, et n'est jamais exportée ni synchronisée.
 
 ### Ce que Smart Citizen ne fait **pas**
 

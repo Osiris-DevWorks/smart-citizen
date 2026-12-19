@@ -43,7 +43,7 @@ Alles. Deine Lokalisierungsbearbeitungen, Sicherungen, Anwendungseinstellungen u
 
 ### Was über das Netzwerk läuft
 
-Smart Citizen stellt ausgehende Netzwerkanfragen nur in fünf Fällen:
+Smart Citizen stellt ausgehende Netzwerkanfragen nur in sechs Fällen:
 
 - **Update-Prüfung** — Eine kleine, nicht authentifizierte Anfrage an `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` etwa alle 6 Stunden, um die installierte Version mit dem neuesten GitHub-Release zu vergleichen. Liefert nur Release-Metadaten (Tag-Name, Release-URL); es wird kein Smart-Citizen-Zustand gesendet.
 - **Sprach-Downloads** — Wenn du zu einer nicht-englischen Sprache wechselst, lädt Smart Citizen die von der Community übersetzte `global.ini` dieser Sprache von der konfigurierten URL herunter (standardmäßig das GitHub-Repository [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) für einige Sprachen, andere Sprachen verwenden ihre eigene konfigurierte Quelle — siehe `languages/sources.json`). Der Download wird lokal zwischengespeichert; nichts von deinem Rechner wird gesendet.
@@ -63,7 +63,7 @@ Das Overlay ist aus, bis du es startest. Während es läuft, bleibt alles, was e
 
 Es liest nie den Speicher des Spiels, hängt sich nie ins Spiel ein und schleust nichts ein, und es sendet nie Eingaben an das Spiel.
 
-**Spieltelemetrie lesen** im Overlay-Tab ist aus, bis du es einschaltest. Solange es an ist, fügt Smart Citizen der `user.cfg` von Star Citizen in jedem installierten Kanal drei Zeilen hinzu (Ausschalten nimmt sie wieder heraus), und während das Overlay läuft, liest es den Telemetrie-Feed, den das Spiel selbst auf diesem PC anbietet (127.0.0.1, Port 2942), um die Tabs Schiff, Spieler und Info der Schublade zu füllen. Es liest diesen Feed nur: Es sendet dem Spiel nie einen Befehl oder eine Eingabe, und nichts davon verlässt deinen Computer.
+**Spieltelemetrie lesen** im Overlay-Tab ist aus, bis du es einschaltest. Solange es an ist, fügt Smart Citizen der `user.cfg` von Star Citizen in jedem installierten Kanal drei Zeilen hinzu (Ausschalten nimmt sie wieder heraus), und während das Overlay läuft, liest es den Telemetrie-Feed, den das Spiel selbst auf diesem PC anbietet (127.0.0.1, Port 2942), um die Tabs Schiff, Spieler und Info der Schublade zu füllen. Es liest diesen Feed nur: Es sendet dem Spiel nie einen Befehl oder eine Eingabe, und nichts davon verlässt deinen Computer. In Star Citizen 5.0 liest es bei jeder Verbindung auch die Passphrase des Feeds aus deinem Spielprofil und schickt sie nur an das Spiel auf diesem PC. Eine im Overlay-Tab eingefügte Passphrase bleibt in den Einstellungen von Smart Citizen auf diesem PC und wird nie exportiert oder synchronisiert.
 
 ### Was Smart Citizen **nicht** tut
 

@@ -5406,7 +5406,7 @@
     },
     "panel_opacity_hint": {
       "ht": "",
-      "at": "Çekmece, ayrılmış sekmeler ve telemetri panelinin oyunun üzerinde ne kadar opak göründüğü. Metin her ayarda net kalır."
+      "at": "Çekmece ve ayrılmış sekmelerinin oyunun üzerinde ne kadar opak göründüğü. Metin her ayarda net kalır."
     },
     "panel_opacity_value": {
       "ht": "",

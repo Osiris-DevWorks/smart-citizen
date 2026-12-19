@@ -43,7 +43,7 @@ Everything. Your localization edits, backups, application settings, and DataForg
 
 ### What goes over the network
 
-Smart Citizen makes outbound network requests in only five circumstances:
+Smart Citizen makes outbound network requests in only six circumstances:
 
 - **Update check** — A small unauthenticated request to `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` approximately once every 6 hours to compare the installed version against the latest GitHub release. Returns release metadata only (tag name, release URL); no Smart Citizen state is sent.
 - **Language downloads** — When you switch to a non-English language, Smart Citizen downloads that language's community-translated `global.ini` from the configured URL (by default the [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub repository). The download is cached locally; nothing from your machine is sent.
@@ -63,7 +63,7 @@ The overlay is off until you start it. While it runs, everything it reads stays 
 
 It never reads the game's memory, never hooks or injects into the game, and never sends input to it.
 
-**Read game telemetry** on the Overlay tab is off until you turn it on. While it is on, Smart Citizen adds three lines to Star Citizen's `user.cfg` in each installed channel (turning it off takes them out), and while the overlay runs it reads the telemetry feed the game itself offers on this PC (127.0.0.1, port 2942) to fill the drawer's Ship, Player and Info tabs. It only reads that feed: it never sends the game a command or any input, and nothing it reads leaves your computer.
+**Read game telemetry** on the Overlay tab is off until you turn it on. While it is on, Smart Citizen adds three lines to Star Citizen's `user.cfg` in each installed channel (turning it off takes them out), and while the overlay runs it reads the telemetry feed the game itself offers on this PC (127.0.0.1, port 2942) to fill the drawer's Ship, Player and Info tabs. It only reads that feed: it never sends the game a command or any input, and nothing it reads leaves your computer. In Star Citizen 5.0 it also reads the feed's passphrase from your game profile each time it connects and sends it only to the game on this PC. A passphrase you paste on the Overlay tab is kept in Smart Citizen's settings on this PC, and is never exported or synced.
 
 ### What Smart Citizen does **not** do
 
