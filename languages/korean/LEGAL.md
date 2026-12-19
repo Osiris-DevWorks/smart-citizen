@@ -39,7 +39,7 @@ Smart Citizen은 **로컬 데스크톱 애플리케이션**입니다. 편집 내
 - **사용자 편집 내용 + 백업** — 기본적으로 `Documents\Smart Citizen\{채널}\`(설정 탭에서 사용자 지정 가능; 휴대용 버전은 대신 `<실행 파일 디렉터리>\data\`를 사용).
 - **DataForge XML 캐시** — `%LOCALAPPDATA%\Smart Citizen\{채널}\cache\dataforge\`.
 - **충돌 덤프 + 수동 로그 내보내기** — `Documents\Smart Citizen\logs\`(또는 휴대용 버전에서 동일한 위치). 앱이 충돌하거나 로그 탭에서 *내보내기*를 클릭할 때만 작성됩니다.
-- **Smart Sync** — 켰을 때만. Smart Citizen은 보유한 설계도, 문자열 편집, 설정을 Config 탭에서 고른 폴더에 쓰고, 다른 PC의 파일을 그 폴더에서 읽습니다. 그 폴더가 클라우드 폴더(OneDrive, Dropbox, Google Drive)라면 파일은 그 서비스가 복사하며, Smart Citizen 자체는 아무것도 보내지 않습니다.
+- **Smart Sync** — 켰을 때만. Smart Citizen은 보유한 설계도, 문자열 편집, 설정을 설정 탭에서 고른 폴더에 쓰고, 다른 PC의 파일을 그 폴더에서 읽습니다. 그 폴더가 클라우드 폴더(OneDrive, Dropbox, Google Drive)라면 파일은 그 서비스가 복사하며, Smart Citizen 자체는 아무것도 보내지 않습니다.
 
 ### 네트워크로 전송되는 것
 

@@ -1074,6 +1074,10 @@ class MainWindow(QMainWindow):
         # is exiting, which would bring back the orphaned unforge.exe this
         # flag exists to prevent.
         self._close_committed = False
+        # A tab asked for before the window is first shown, which showEvent
+        # then opens: the error box can open (and offer Show Log) while the
+        # window is still being built. See _open_tab.
+        self._tab_to_open: Optional[int] = None
 
         # #180: when True, the Simple-mode one-button flow is running and the
         # enhancements-generation-finished slot should continue into
@@ -1264,8 +1268,9 @@ class MainWindow(QMainWindow):
         self.toolbar_container.setLayout(toolbar_layout)
         main_layout.addWidget(self.toolbar_container)
 
+        # Each tab is built here, and added to the tab bar in one block below.
         self.tabs = QTabWidget()
-        self._strings_tab_index = self.tabs.addTab(self.create_strings_tab(), tr("tabs.string_editor"))
+        strings_tab = self.create_strings_tab()
 
         # Config tab
         self.config_tab = ConfigTab()
@@ -1283,7 +1288,6 @@ class MainWindow(QMainWindow):
         self.config_tab.export_settings_requested.connect(self._handle_export_settings)
         self.config_tab.import_settings_requested.connect(self._handle_import_settings)
         self.config_tab.smart_sync_folder_changed.connect(self._on_smart_sync_folder_changed)
-        self._config_tab_index = self.tabs.addTab(self.config_tab, tr("tabs.config"))
 
         # Enhancements tab
         self.enhancements_tab = EnhancementsTab()
@@ -1295,7 +1299,6 @@ class MainWindow(QMainWindow):
         self.config_tab.preview_starting.connect(
             self.enhancements_tab.apply_pending_category_changes
         )
-        self._enhancements_tab_index = self.tabs.addTab(self.enhancements_tab, tr("tabs.enhancements"))
 
         # Blueprint Tracker tab (#222: split out of the Enhancements tab)
         self.blueprint_tracker_tab = BlueprintTrackerTab()
@@ -1305,9 +1308,6 @@ class MainWindow(QMainWindow):
         self.blueprint_tracker_tab.owned_items_changed.connect(self._recompute_owned)
         self.blueprint_tracker_tab.scan_logs_requested.connect(self._run_blueprint_log_scan)
         self.blueprint_tracker_tab.apply_owned_requested.connect(self._on_apply_owned_tags_clicked)
-        self._blueprint_tracker_tab_index = self.tabs.addTab(
-            self.blueprint_tracker_tab, tr("tabs.blueprint_tracker")
-        )
         self._bp_log_scan_worker = None
         self._bp_log_scan_progress = None
         self._init_smart_sync()
@@ -1328,7 +1328,6 @@ class MainWindow(QMainWindow):
         self.overlay_tab.layout_arrange_requested.connect(self._arrange_sco_tabs)
         self.overlay_tab.layouts_put_back_requested.connect(self._put_sco_tabs_back)
         self.overlay_tab.layouts_edited.connect(self._on_sco_layouts_edited)
-        self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
@@ -1394,11 +1393,20 @@ class MainWindow(QMainWindow):
         self._asks_after_the_job: list = []
 
         self.log_tab = LogTab()
-        self._log_tab_index = self.tabs.addTab(self.log_tab, tr("tabs.log"))
 
-        self._about_tab_index = self.tabs.addTab(self.create_about_tab(), tr("tabs.about"))
-        self._faq_tab_index = self.tabs.addTab(self.create_faq_tab(), tr("tabs.faq"))
-        self._legal_tab_index = self.tabs.addTab(self.create_legal_tab(), tr("tabs.legal"))
+        # The tab bar, left to right. Advanced opens on the first tab (see
+        # _apply_ui_mode), so the Overlay tab comes first. About, FAQ and Legal
+        # are not tabs: the More menu opens each as a side panel (show_document).
+        self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
+        self._enhancements_tab_index = self.tabs.addTab(
+            self.enhancements_tab, tr("tabs.enhancements")
+        )
+        self._blueprint_tracker_tab_index = self.tabs.addTab(
+            self.blueprint_tracker_tab, tr("tabs.blueprint_tracker")
+        )
+        self._strings_tab_index = self.tabs.addTab(strings_tab, tr("tabs.string_editor"))
+        self._config_tab_index = self.tabs.addTab(self.config_tab, tr("tabs.config"))
+        self._log_tab_index = self.tabs.addTab(self.log_tab, tr("tabs.log"))
 
         # Error-dialog handler: surfaces ERROR/CRITICAL log records as a
         # modal QMessageBox so users see failures without having to open
@@ -1450,6 +1458,14 @@ class MainWindow(QMainWindow):
         self._ensure_help_dock()
         self.help_dock.hide()
 
+        # About, FAQ and Legal — same eager-create rationale as the help dock.
+        self._document_docks: dict[str, QDockWidget] = {}
+        self.about_browser, self.faq_browser, self.legal_browser = (
+            self._add_document_panel(name) for name in self._DOCUMENTS)
+        self._render_about_html()
+        self._render_faq_html()
+        self._render_legal_html()
+
         # Editor side-panel — same eager-create rationale as the help dock:
         # restoreState only remembers docks that exist with a stable
         # objectName at restore time. Hidden by default so first-launch
@@ -1477,19 +1493,27 @@ class MainWindow(QMainWindow):
         """Switch between the Simple and Advanced views and persist the choice (#180).
 
         Simple shows the one-button page and hides the advanced toolbar +
-        preview; Advanced restores the full tabbed UI. Safe to call before or
-        after the window is shown.
+        preview; Advanced restores the full tabbed UI, on its first tab (a
+        jump to another picks it after this, see _open_tab). Safe to call
+        before or after the window is shown.
         """
         if mode not in (AppSettings.UI_MODE_SIMPLE, AppSettings.UI_MODE_ADVANCED):
             mode = AppSettings.UI_MODE_SIMPLE
 
         simple = mode == AppSettings.UI_MODE_SIMPLE
+        if not simple:
+            self.tabs.setCurrentIndex(0)
         # Plain visibility, which is the whole mechanism: the hidden page's
         # layout item is empty, so it contributes nothing to the window's
         # size hint and the visible one takes the stretch and centres itself.
         self.simple_page.setVisible(simple)
         self.tabs.setVisible(not simple)
         self.toolbar_container.setVisible(not simple)
+        if simple:
+            # About, FAQ and Legal go with the tabs, as their own tabs did: the
+            # More menu that opens and closes them is hidden here.
+            for dock in self._document_docks.values():
+                dock.hide()
         AppSettings.set_ui_mode(mode)
         # Resize to suit the new view on a live switch. At startup the window
         # isn't shown yet (isVisible() is False) — showEvent applies the
@@ -1497,6 +1521,20 @@ class MainWindow(QMainWindow):
         # exercise the swap without the sizing helper.
         if self.isVisible():
             self._size_window_for_mode(mode)
+
+    def _open_tab(self, index: int) -> None:
+        """Show a tab, whatever hides it: the taskbar, the tray (Minimize to
+        Tray) or Simple mode, whose page stands in for the tabs."""
+        if self._close_committed:
+            return  # a window that is closing stays closed
+        if not getattr(self, "_initial_size_applied", False):
+            self._tab_to_open = index  # not on screen yet: showEvent opens it
+            return
+        if self.isMinimized() or not self.isVisible():
+            self._tray.restore()
+        if self.tabs.isHidden():
+            self._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
+        self.tabs.setCurrentIndex(index)
 
     def _size_window_for_mode(self, mode: str) -> None:
         """Size the window to suit the active view (#180 follow-up).
@@ -1595,6 +1633,10 @@ class MainWindow(QMainWindow):
         deliberately generous margin against that, at the cost of a few
         pixels of window size nobody will notice.
         """
+        # A side panel hidden just now (Legal, say, see _apply_ui_mode) has not
+        # given its room back to the central widget yet, and would be taken
+        # for chrome.
+        self.layout().activate()
         central = self.centralWidget()
         chrome_w = self.width() - central.width()
         chrome_h = self.height() - central.height()
@@ -1703,6 +1745,13 @@ class MainWindow(QMainWindow):
             lambda: self._apply_ui_mode(AppSettings.UI_MODE_SIMPLE),
         )
         self._action_switch_to_simple.setToolTip(tr("toolbar.switch_to_simple_tooltip"))
+        more_menu.addSeparator()
+        # Tabs before 4.0.1: read once in a while, so they left the tab bar.
+        self._document_actions = {
+            name: more_menu.addAction(
+                tr(f"tabs.{name}"), lambda _checked=False, n=name: self.show_document(n))
+            for name in self._DOCUMENTS
+        }
 
         self.more_btn = QPushButton(tr("toolbar.more_btn"))
         self.more_btn.setStyleSheet(f"background-color: {get_button_color('clear')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
@@ -2668,25 +2717,42 @@ class MainWindow(QMainWindow):
             self._apply_default_column_layout()
         return super().eventFilter(obj, event)
 
-    def create_about_tab(self) -> QWidget:
-        """Create about tab."""
-        widget = QWidget()
-        layout = QVBoxLayout(widget)
-        # A QTextBrowser is already a QAbstractScrollArea filling the tab, so
-        # it must never be wrapped in a QScrollArea (that double-nests the
-        # bars). Zeroing the margins is what puts its own bar at the tab
-        # edge, in line with every other tab.
-        layout.setContentsMargins(0, 0, 0, 0)
+    # The documents the More menu opens as side panels, in its order. Each is
+    # called by its ``tabs.<name>`` text, since all three were tabs until 4.0.1.
+    _DOCUMENTS = ("about", "faq", "legal")
 
-        self.about_browser = QTextBrowser()
-        self.about_browser.setFrameShape(QFrame.Shape.NoFrame)
-        self.about_browser.setOpenExternalLinks(True)
-        self._render_about_html()
-        layout.addWidget(self.about_browser)
-        return widget
+    def _add_document_panel(self, name: str) -> QTextBrowser:
+        """Build the closed side panel of one of _DOCUMENTS and return the
+        browser in it, which its _render_*_html fills."""
+        dock = self._new_side_dock(tr(f"tabs.{name}"), f"{name}Dock")
+        browser = QTextBrowser(dock)
+        browser.setOpenExternalLinks(True)
+        dock.setWidget(browser)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+        dock.hide()
+        self._document_docks[name] = dock
+        return browser
+
+    def show_document(self, name: str) -> None:
+        """Toggle one of _DOCUMENTS (the toolbar's More menu). They take turns
+        in one place, as their tabs did, so one that opens docked closes the
+        one that is, and takes over its height beside any other panel. One
+        pulled out into a window of its own is left out of that."""
+        dock = self._document_docks[name]
+        column, heights = [], []
+        if not dock.isVisible() and not dock.isFloating():
+            for other in self._document_docks.values():
+                if other.isVisible() and not other.isFloating():
+                    if self.dockWidgetArea(other) == self.dockWidgetArea(dock):
+                        heights = [d.height() for d in self._docks_beside(other)]
+                        column = [dock if d is other else d for d in self._docks_beside(other)]
+                    other.hide()
+        self._toggle_text_dock(dock)
+        if column:
+            self.resizeDocks(column, heights, Qt.Orientation.Vertical)
 
     def _render_about_html(self):
-        """(Re)render the About tab HTML using the current palette. Also
+        """(Re)render the About panel's HTML using the current palette. Also
         force the browser's palette to match so its chrome (viewport bg,
         scrollbars) tracks the theme — widget-local palette can otherwise
         lag behind QApplication.setPalette."""
@@ -2769,9 +2835,7 @@ class MainWindow(QMainWindow):
             box.addButton(tr("dialogs.dismiss_btn"), QMessageBox.ButtonRole.AcceptRole)
             box.exec()
             if box.clickedButton() is show_log_btn:
-                log_idx = self.tabs.indexOf(self.log_tab)
-                if log_idx >= 0:
-                    self.tabs.setCurrentIndex(log_idx)
+                self._open_tab(self._log_tab_index)
         finally:
             self._error_dialog_showing = False
             self._last_error_dialog_time = time.monotonic()
@@ -2782,26 +2846,10 @@ class MainWindow(QMainWindow):
             if follow_up is not None and not self._close_committed:
                 follow_up()
 
-    def create_faq_tab(self) -> QWidget:
-        """Create the FAQ tab (#152). Content lives in docs/FAQ.md (bundled
-        into the frozen build via SmartCitizen.spec and build_exe.py) and
-        renders through the same markdown_to_html pipeline as About/Legal so
-        theme swaps recolor it consistently."""
-        widget = QWidget()
-        layout = QVBoxLayout(widget)
-        # See create_about_tab: the browser is its own scroll area, so zero
-        # margins (not a wrapper) are what align its bar with the other tabs.
-        layout.setContentsMargins(0, 0, 0, 0)
-        self.faq_browser = QTextBrowser()
-        self.faq_browser.setFrameShape(QFrame.Shape.NoFrame)
-        self.faq_browser.setOpenExternalLinks(True)
-        self._render_faq_html()
-        layout.addWidget(self.faq_browser)
-        return widget
-
     def _render_faq_html(self):
-        """(Re)render the FAQ tab HTML. Mirrors _render_legal_html (sans badge);
-        force the browser palette to track the theme for live theme swaps."""
+        """(Re)render the FAQ panel's HTML (#152). Mirrors _render_legal_html
+        (sans badge); force the browser palette to track the theme for live
+        theme swaps."""
         from PyQt6.QtWidgets import QApplication
         self.faq_browser.setPalette(QApplication.palette())
         try:
@@ -2816,27 +2864,8 @@ class MainWindow(QMainWindow):
                 f"<p style='color: gray;'>{str(e)}</p>"
             )
 
-    def create_legal_tab(self) -> QWidget:
-        """Create the Legal tab — CIG community-content compliance, license
-        notices, privacy/data disclosure, and AI-use statement. Content lives
-        in docs/LEGAL.md (bundled into the frozen build via
-        SmartCitizen.spec) and renders through the same markdown_to_html
-        pipeline as About and Help so theme swaps recolor it consistently.
-        """
-        widget = QWidget()
-        layout = QVBoxLayout(widget)
-        # See create_about_tab: the browser is its own scroll area, so zero
-        # margins (not a wrapper) are what align its bar with the other tabs.
-        layout.setContentsMargins(0, 0, 0, 0)
-        self.legal_browser = QTextBrowser()
-        self.legal_browser.setFrameShape(QFrame.Shape.NoFrame)
-        self.legal_browser.setOpenExternalLinks(True)
-        self._render_legal_html()
-        layout.addWidget(self.legal_browser)
-        return widget
-
     def _render_legal_html(self):
-        """(Re)render the Legal tab HTML. Mirrors _render_about_html — force
+        """(Re)render the Legal panel's HTML. Mirrors _render_about_html — force
         the browser palette to track the current theme so the viewport
         background and scrollbar chrome update on live theme swap.
 
@@ -3839,7 +3868,7 @@ class MainWindow(QMainWindow):
         )
 
     def _render_document_browsers(self):
-        """Re-render the About, FAQ and Legal tabs and the Help panel.
+        """Re-render the Help, About, FAQ and Legal panels.
 
         Each bakes the palette's colors into its HTML and reads its
         per-language doc (get_localized_doc_path), but is otherwise rendered
@@ -3859,7 +3888,7 @@ class MainWindow(QMainWindow):
 
     def refresh_action_buttons(self):
         """Re-apply theme-dependent stylesheets on the toolbar action buttons
-        and re-render the About, FAQ and Legal tabs and the Help panel (whose
+        and re-render the Help, About, FAQ and Legal panels (whose
         palette-derived colors are baked in at render time). Called after a
         live theme swap.
         """
@@ -4375,7 +4404,7 @@ class MainWindow(QMainWindow):
                 tr("settings_backup.post_import_no_install_title"),
                 tr("settings_backup.post_import_no_install_body"),
             )
-            self.tabs.setCurrentIndex(self._config_tab_index)
+            self._open_tab(self._config_tab_index)
             return
 
         # Named buttons rather than stock Yes/No: "Apply Now" / "Later" says
@@ -4732,14 +4761,12 @@ class MainWindow(QMainWindow):
             )
             logger.error(f"Error restoring backup: {e}")
 
-    @pyqtSlot()
-    def _ensure_help_dock(self) -> QDockWidget:
-        """Create the side-docked Help panel on first use and return it."""
-        if getattr(self, "help_dock", None) is not None:
-            return self.help_dock
-
-        dock = QDockWidget(tr("toolbar.help_btn"), self)
-        dock.setObjectName("helpDock")
+    def _new_side_dock(self, title: str, object_name: str) -> QDockWidget:
+        """A panel for either side of the window that the user can close, move
+        and float, not docked yet. saveState keeps its place under
+        ``object_name``, so never rename one."""
+        dock = QDockWidget(title, self)
+        dock.setObjectName(object_name)
         dock.setAllowedAreas(
             Qt.DockWidgetArea.RightDockWidgetArea
             | Qt.DockWidgetArea.LeftDockWidgetArea
@@ -4749,6 +4776,15 @@ class MainWindow(QMainWindow):
             | QDockWidget.DockWidgetFeature.DockWidgetMovable
             | QDockWidget.DockWidgetFeature.DockWidgetFloatable
         )
+        return dock
+
+    @pyqtSlot()
+    def _ensure_help_dock(self) -> QDockWidget:
+        """Create the side-docked Help panel on first use and return it."""
+        if getattr(self, "help_dock", None) is not None:
+            return self.help_dock
+
+        dock = self._new_side_dock(tr("toolbar.help_btn"), "helpDock")
 
         self.help_browser = QTextBrowser(dock)
         self.help_browser.setOpenExternalLinks(True)
@@ -4796,15 +4832,40 @@ class MainWindow(QMainWindow):
             # Cosmetic only — never let a sizing hiccup block the panel.
             logger.debug("Could not widen dock %s", dock.objectName(), exc_info=True)
 
-    def show_help(self):
-        """Toggle the Help side-panel."""
-        dock = self._ensure_help_dock()
+    # The same for height: Qt opens a dock that joins others on its side at
+    # about 167px, a few lines of text. A taller one was sized deliberately.
+    _READABLE_DOCK_HEIGHT = 200
+
+    def _share_height_for_reading(self, dock: QDockWidget) -> None:
+        """Give the docks on *dock*'s side an equal height when it opens beside
+        them too short to read. Heights the user dragged come back with it, so
+        those are left alone."""
+        if dock.isFloating() or dock.height() >= self._READABLE_DOCK_HEIGHT:
+            return
+        column = self._docks_beside(dock)
+        if len(column) > 1:
+            self.resizeDocks(column, [self.height() // len(column)] * len(column),
+                             Qt.Orientation.Vertical)
+
+    def _docks_beside(self, dock: QDockWidget) -> list:
+        """The docks that show on *dock*'s side of the window, itself too."""
+        area = self.dockWidgetArea(dock)
+        return [d for d in self.findChildren(QDockWidget) if d.isVisible()
+                and not d.isFloating() and self.dockWidgetArea(d) == area]
+
+    def _toggle_text_dock(self, dock: QDockWidget) -> None:
+        """Close a text panel that is open, or open it at a readable width."""
         if dock.isVisible():
             dock.hide()
         else:
             dock.show()
             dock.raise_()
             self._widen_dock_for_reading(dock)
+            self._share_height_for_reading(dock)
+
+    def show_help(self):
+        """Toggle the Help side-panel."""
+        self._toggle_text_dock(self._ensure_help_dock())
 
     def _render_help_html(self):
         """(Re)render the Help panel's HTML using the current palette.
@@ -4828,7 +4889,7 @@ class MainWindow(QMainWindow):
             logger.error(f"Error loading HELP.md: {e}", exc_info=True)
             self.help_browser.setHtml(
                 "<h1>Help</h1><p>Help content could not be loaded. "
-                "See the About tab or the project README for usage details.</p>"
+                "See More > About or the project README for usage details.</p>"
             )
 
     # ── Side-docked Test Plan (#144) ─────────────────────────────────────────
@@ -4840,17 +4901,7 @@ class MainWindow(QMainWindow):
 
         from src.gui.test_plan_panel import TestPlanPanel
 
-        dock = QDockWidget(tr("toolbar.menu_test_plan"), self)
-        dock.setObjectName("testPlanDock")
-        dock.setAllowedAreas(
-            Qt.DockWidgetArea.RightDockWidgetArea
-            | Qt.DockWidgetArea.LeftDockWidgetArea
-        )
-        dock.setFeatures(
-            QDockWidget.DockWidgetFeature.DockWidgetClosable
-            | QDockWidget.DockWidgetFeature.DockWidgetMovable
-            | QDockWidget.DockWidgetFeature.DockWidgetFloatable
-        )
+        dock = self._new_side_dock(tr("toolbar.menu_test_plan"), "testPlanDock")
         self.test_plan_panel = TestPlanPanel(dock)
         dock.setWidget(self.test_plan_panel)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
@@ -4859,13 +4910,7 @@ class MainWindow(QMainWindow):
 
     def show_test_plan(self):
         """Toggle the Test Plan side-panel."""
-        dock = self._ensure_test_plan_dock()
-        if dock.isVisible():
-            dock.hide()
-        else:
-            dock.show()
-            dock.raise_()
-            self._widen_dock_for_reading(dock)
+        self._toggle_text_dock(self._ensure_test_plan_dock())
 
     # ── Side-docked String Editor ────────────────────────────────────────────
 
@@ -4888,17 +4933,7 @@ class MainWindow(QMainWindow):
         if getattr(self, "editor_dock", None) is not None:
             return self.editor_dock
 
-        dock = QDockWidget(tr("strings_tab.editor_dock_title"), self)
-        dock.setObjectName("editorDock")
-        dock.setAllowedAreas(
-            Qt.DockWidgetArea.RightDockWidgetArea
-            | Qt.DockWidgetArea.LeftDockWidgetArea
-        )
-        dock.setFeatures(
-            QDockWidget.DockWidgetFeature.DockWidgetClosable
-            | QDockWidget.DockWidgetFeature.DockWidgetMovable
-            | QDockWidget.DockWidgetFeature.DockWidgetFloatable
-        )
+        dock = self._new_side_dock(tr("strings_tab.editor_dock_title"), "editorDock")
 
         container = QWidget(dock)
         vlayout = QVBoxLayout(container)
@@ -5118,11 +5153,11 @@ class MainWindow(QMainWindow):
                     self.tabs.setCurrentIndex(tab_index)
             return _action
 
-        strings_tab = getattr(self, "_strings_tab_index", 0)
-        config_tab = getattr(self, "_config_tab_index", 1)
-        enh_tab = getattr(self, "_enhancements_tab_index", 2)
-        bp_tab = getattr(self, "_blueprint_tracker_tab_index", 3)
-        overlay_tab = getattr(self, "_overlay_tab_index", 4)
+        overlay_tab = getattr(self, "_overlay_tab_index", 0)
+        enh_tab = getattr(self, "_enhancements_tab_index", 1)
+        bp_tab = getattr(self, "_blueprint_tracker_tab_index", 2)
+        config_tab = getattr(self, "_config_tab_index", 3)
+        strings_tab = getattr(self, "_strings_tab_index", 4)
 
         return {
             "welcome":               {"target": lambda: None,                                                  "pre_action": None},
@@ -5481,6 +5516,8 @@ class MainWindow(QMainWindow):
             # persisting geometry would have no visible effect.
             if not getattr(self, "_geometry_restored", False):
                 self._size_window_for_mode(AppSettings.get_ui_mode())
+            if self._tab_to_open is not None:
+                self._open_tab(self._tab_to_open)
         self._maybe_start_first_run_tutorial()
 
     def _default_advanced_windowed_size(self) -> QSize:
@@ -5488,7 +5525,7 @@ class MainWindow(QMainWindow):
         a generous fraction of the screen, which then becomes what
         restore-down returns to (see _size_window_for_mode). Advanced's
         content (the full table, many columns) needs real room to be
-        usable, unlike Simple's minimal two-button page -- so unlike
+        usable, unlike Simple's minimal three-button page -- so unlike
         Simple's shrink-to-minimumSizeHint default, this is sized off the
         screen instead of the content's bare minimum."""
         from PyQt6.QtWidgets import QApplication
@@ -5758,15 +5795,12 @@ class MainWindow(QMainWindow):
         self._tray.retranslate_ui()
 
         # Tab bar
-        self.tabs.setTabText(self._strings_tab_index, tr("tabs.string_editor"))
-        self.tabs.setTabText(self._config_tab_index, tr("tabs.config"))
+        self.tabs.setTabText(self._overlay_tab_index, tr("tabs.overlay"))
         self.tabs.setTabText(self._enhancements_tab_index, tr("tabs.enhancements"))
         self.tabs.setTabText(self._blueprint_tracker_tab_index, tr("tabs.blueprint_tracker"))
-        self.tabs.setTabText(self._overlay_tab_index, tr("tabs.overlay"))
+        self.tabs.setTabText(self._config_tab_index, tr("tabs.config"))
+        self.tabs.setTabText(self._strings_tab_index, tr("tabs.string_editor"))
         self.tabs.setTabText(self._log_tab_index, tr("tabs.log"))
-        self.tabs.setTabText(self._about_tab_index, tr("tabs.about"))
-        self.tabs.setTabText(self._faq_tab_index, tr("tabs.faq"))
-        self.tabs.setTabText(self._legal_tab_index, tr("tabs.legal"))
 
         # Toolbar buttons
         self.apply_btn.setText(tr("toolbar.apply_btn"))
@@ -5802,6 +5836,8 @@ class MainWindow(QMainWindow):
         self._action_reset_proportions.setToolTip(
             tr("toolbar.reset_window_proportions_tooltip")
         )
+        for name, action in self._document_actions.items():
+            action.setText(tr(f"tabs.{name}"))
 
         # Footer
         self.osiris_button.setToolTip(tr("toolbar.osiris_github_tooltip"))
@@ -5910,17 +5946,19 @@ class MainWindow(QMainWindow):
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.retranslate_ui()
 
-        # About / FAQ / Legal tab bodies and the Help panel — loaded from a
-        # per-language doc file (get_localized_doc_path) but only rendered at
-        # creation time and on theme swap (refresh_action_buttons), never on a
-        # language switch. Without this, switching language mid-session
-        # left them showing whatever language was active at startup until
-        # the app was restarted (#314 for the three tabs, #540 for the Help
-        # panel, which was missed when the tabs were fixed). The panel's
-        # title is set only when it is built, so it is set again here.
+        # The Help, About, FAQ and Legal panels — loaded from a per-language
+        # doc file (get_localized_doc_path) but only rendered at creation time
+        # and on theme swap (refresh_action_buttons), never on a language
+        # switch. Without this, switching language mid-session left them
+        # showing whatever language was active at startup until the app was
+        # restarted (#314 for About, FAQ and Legal, #540 for the Help panel,
+        # which was missed when those were fixed). A panel's title is set only
+        # when it is built, so each is set again here.
         self._render_document_browsers()
         if getattr(self, "help_dock", None) is not None:
             self.help_dock.setWindowTitle(tr("toolbar.help_btn"))
+        for name, dock in self._document_docks.items():
+            dock.setWindowTitle(tr(f"tabs.{name}"))
 
         # Status-bar version indicator + Config-tab update status hold the
         # last update-check result; re-render them in the new language
@@ -6438,9 +6476,7 @@ class MainWindow(QMainWindow):
                 tr("extract.path_required_body"),
             )
             # Switch to Config tab so the user lands in the right place.
-            config_idx = self.tabs.indexOf(self.config_tab)
-            if config_idx >= 0:
-                self.tabs.setCurrentIndex(config_idx)
+            self._open_tab(self._config_tab_index)
             return
 
         # Prompt user to extract from p4k if base.ini is missing or outdated.
@@ -6956,8 +6992,7 @@ class MainWindow(QMainWindow):
                 self, tr("simple_mode.set_game_folder_title"),
                 tr("simple_mode.set_game_folder_body"),
             )
-            self._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
-            self.tabs.setCurrentIndex(self._config_tab_index)
+            self._open_tab(self._config_tab_index)
             return
 
         reply = QMessageBox.question(
@@ -10293,6 +10328,11 @@ class MainWindow(QMainWindow):
         state = AppSettings.get_window_state()
         if state:
             self.restoreState(state)
+            if self.tabs.isHidden():
+                # Simple mode picked since that layout was saved (in Setup, or
+                # by an imported setting): see _apply_ui_mode.
+                for dock in self._document_docks.values():
+                    dock.hide()
 
         self._geometry_restored = False
         geometry = AppSettings.get_window_geometry()

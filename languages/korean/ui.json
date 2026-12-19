@@ -746,7 +746,7 @@
     },
     "map_language_overwrite_warning": {
       "ht": "",
-      "at": "{languages}은(는) 여기에 매핑할 수 없습니다: 이 경로는 Smart Citizen이 이 언어의 병합된 출력을 기록하는 위치입니다. 다시 적용하면 그 출력이 소스로 다시 유입되어 모든 개선 사항이 두 배로 늘어납니다. 먼저 커뮤니티 파일을 다른 폴더에 복사한 다음, 그 복사본을 매핑하세요."
+      "at": "{languages}은(는) 여기에 매핑할 수 없습니다: 이 경로는 Smart Citizen이 이 언어의 병합된 출력을 기록하는 위치입니다. 다시 적용하면 그 출력이 소스로 다시 유입되어 모든 강화가 두 배로 늘어납니다. 먼저 커뮤니티 파일을 다른 폴더에 복사한 다음, 그 복사본을 매핑하세요."
     },
     "base_localization_label": {
       "ht": "",
@@ -3768,7 +3768,7 @@
     },
     "blueprints_no_data": {
       "ht": "",
-      "at": "아직 설계도 데이터가 없습니다. DataForge를 추출한 다음 Missions와 그 설계도 항목을 체크하고 향상 기능을 생성하세요."
+      "at": "아직 설계도 데이터가 없습니다. DataForge를 추출한 다음 Missions와 그 설계도 항목을 체크하고 강화를 생성하세요."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3872,7 +3872,7 @@
     },
     "crafting_none": {
       "ht": "",
-      "at": "아직 제작 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 향상 기능을 생성하세요."
+      "at": "아직 제작 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 강화를 생성하세요."
     },
     "system_other": {
       "ht": "",
@@ -3928,7 +3928,7 @@
     },
     "order_no_data": {
       "ht": "",
-      "at": "아직 주문 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 향상 기능을 생성하세요."
+      "at": "아직 주문 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 강화를 생성하세요."
     },
     "order_material_total": {
       "ht": "",
@@ -4848,7 +4848,7 @@
     },
     "telemetry_enhancements": {
       "ht": "",
-      "at": "향상"
+      "at": "강화"
     },
     "telemetry_age_now": {
       "ht": "",
@@ -5490,11 +5490,11 @@
     },
     "item_tags": {
       "ht": "",
-      "at": "Tag Builder 태그 표시"
+      "at": "태그 빌더 태그 표시"
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "제작에서 아이템 이름을 게임에 표시되는 대로 Tag Builder 태그와 함께 보여 줍니다. 검색에서도 태그 텍스트를 찾습니다."
+      "at": "제작에서 아이템 이름을 게임에 표시되는 대로 태그 빌더 태그와 함께 보여 줍니다. 검색에서도 태그 텍스트를 찾습니다."
     },
     "layouts_group": {
       "ht": "",

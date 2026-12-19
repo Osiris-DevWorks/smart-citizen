@@ -6,7 +6,9 @@ tabs (#314) but not the panel, so after one the panel kept the startup
 language's HELP.md, and its title stayed the English "Help" in every
 language, until a restart. The theme swap and the language switch kept their
 own lists of what to re-render, which is how the panel was missed, so both
-now go through `MainWindow._render_document_browsers`.
+now go through `MainWindow._render_document_browsers`. About, FAQ and Legal
+have been side panels too since 4.0.1, so their titles and texts are checked
+beside Help's.
 
 A check of every other text found more a switch left behind, each written
 by a refresh or a load that a switch did not run again: the Blueprint
@@ -61,10 +63,15 @@ def _first_heading(doc: Path, marks: str) -> str:
     raise AssertionError(f"no {marks} heading in {doc}")
 
 
-# HELP.md is told apart by its title. ABOUT.md's title is "Smart Citizen" in
-# both languages, so the About tab is told apart by its first section.
+# HELP.md, FAQ.md and LEGAL.md are told apart by their titles. ABOUT.md's title
+# is "Smart Citizen" in both languages, so the About panel is told apart by its
+# first section.
 ENGLISH_HELP = _first_heading(REPO / "docs" / "HELP.md", "#")
 GERMAN_HELP = _first_heading(GERMAN / "HELP.md", "#")
+ENGLISH_FAQ = _first_heading(REPO / "docs" / "FAQ.md", "#")
+GERMAN_FAQ = _first_heading(GERMAN / "FAQ.md", "#")
+ENGLISH_LEGAL = _first_heading(REPO / "docs" / "LEGAL.md", "#")
+GERMAN_LEGAL = _first_heading(GERMAN / "LEGAL.md", "#")
 ENGLISH_ABOUT = _first_heading(REPO / "docs" / "ABOUT.md", "##")
 GERMAN_ABOUT = _first_heading(GERMAN / "ABOUT.md", "##")
 
@@ -160,7 +167,8 @@ def test_the_headings_tell_the_languages_apart():
     """The checks below tell the two languages apart by these headings, so
     none may be empty or the same in both, and neither language's may turn
     up inside the other's."""
-    for english, german in ((ENGLISH_HELP, GERMAN_HELP), (ENGLISH_ABOUT, GERMAN_ABOUT)):
+    for english, german in ((ENGLISH_HELP, GERMAN_HELP), (ENGLISH_ABOUT, GERMAN_ABOUT),
+                            (ENGLISH_FAQ, GERMAN_FAQ), (ENGLISH_LEGAL, GERMAN_LEGAL)):
         assert english and german
         assert english not in german and german not in english
 
@@ -190,10 +198,12 @@ def test_a_switch_shows_what_a_restart_shows(qapp, tmp_path, monkeypatch,
         retire_main_window(restarted)
 
     # The reading covers what a switch changes: hundreds of texts, the Help
-    # panel's title among them.
+    # panel's and the More menu's documents' titles among them.
     switched = _differences(in_english, after_switch)
     assert len(switched) > 200
     assert ("QDockWidget 'helpDock'", "title", "Help", "Hilfe") in switched
+    assert ("QDockWidget 'aboutDock'", "title", "About", "Über") in switched
+    assert ("QDockWidget 'legalDock'", "title", "Legal", "Rechtliches") in switched
 
     left_behind = _differences(after_switch, after_restart)
     assert not left_behind, "texts a switch left in the old language:\n" + "\n".join(
@@ -201,32 +211,46 @@ def test_a_switch_shows_what_a_restart_shows(qapp, tmp_path, monkeypatch,
         for widget, field, a, b in left_behind)
 
 
-def test_a_switch_reloads_the_help_panel(qapp, tmp_path, monkeypatch,
-                                         english_ui, reloads):
-    """English, then German, then English again: the panel shows each
-    language's HELP.md and title straight after the switch, as the About
-    tab beside it does."""
+def test_a_switch_reloads_the_panels(qapp, tmp_path, monkeypatch, english_ui, reloads):
+    """English, then German, then English again: the Help, About, FAQ and Legal
+    panels each show each language's document and title straight after the
+    switch, and the More menu's entries read as their panels' titles do."""
     window = build_main_window(tmp_path, monkeypatch, ADVANCED)
     try:
-        browser, dock, about = window.help_browser, window.help_dock, window.about_browser
-        assert ENGLISH_HELP in browser.toPlainText()
-        assert dock.windowTitle() == "Help"
+        docks = window._document_docks
+        panels = (
+            (window.help_browser, window.help_dock, "toolbar.help_btn",
+             (ENGLISH_HELP, "Help"), (GERMAN_HELP, "Hilfe")),
+            (window.about_browser, docks["about"], "tabs.about",
+             (ENGLISH_ABOUT, "About"), (GERMAN_ABOUT, "Über")),
+            (window.faq_browser, docks["faq"], "tabs.faq",
+             (ENGLISH_FAQ, "FAQ"), (GERMAN_FAQ, "FAQ")),
+            (window.legal_browser, docks["legal"], "tabs.legal",
+             (ENGLISH_LEGAL, "Legal"), (GERMAN_LEGAL, "Rechtliches")),
+        )
+
+        def entries():
+            return [action.text() for action in window._document_actions.values()]
+
+        for browser, dock, _key, (heading, title), _german in panels:
+            assert heading in browser.toPlainText()
+            assert dock.windowTitle() == title
 
         _switch_to(window, "german")
         assert reloads == ["german"]
-        assert GERMAN_HELP in browser.toPlainText()
-        assert ENGLISH_HELP not in browser.toPlainText()
-        assert dock.windowTitle() == tr("toolbar.help_btn") == "Hilfe"
-        # The tab fixed by #314, as a control that the switch went through.
-        assert GERMAN_ABOUT in about.toPlainText()
-        assert ENGLISH_ABOUT not in about.toPlainText()
+        for browser, dock, key, (english_heading, _title), (heading, title) in panels:
+            assert heading in browser.toPlainText()
+            assert english_heading not in browser.toPlainText()
+            assert dock.windowTitle() == tr(key) == title
+        assert entries() == ["Über", "FAQ", "Rechtliches"]
 
         _switch_to(window, "english")
         assert reloads == ["german", "english"]
-        assert ENGLISH_HELP in browser.toPlainText()
-        assert GERMAN_HELP not in browser.toPlainText()
-        assert dock.windowTitle() == "Help"
-        assert ENGLISH_ABOUT in about.toPlainText()
+        for browser, dock, _key, (heading, title), (german_heading, _title) in panels:
+            assert heading in browser.toPlainText()
+            assert german_heading not in browser.toPlainText()
+            assert dock.windowTitle() == title
+        assert entries() == ["About", "FAQ", "Legal"]
     finally:
         retire_main_window(window)
 

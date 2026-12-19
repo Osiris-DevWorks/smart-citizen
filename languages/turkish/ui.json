@@ -1616,7 +1616,7 @@
     },
     "ships_per_type_tooltip": {
       "ht": "",
-      "at": "Görev ayrıntılarındaki Gemi türleri altında her türün kaç gemi listeleyeceği. Daha fazlası olan bir tür en büyük ve en küçük gemilerini, aralarında kalanların sayısıyla gösterir. Bir sonraki iyileştirme oluşturmada geçerli olur."
+      "at": "Görev ayrıntılarındaki Gemi türleri altında her türün kaç gemi listeleyeceği. Daha fazlası olan bir tür en büyük ve en küçük gemilerini, aralarında kalanların sayısıyla gösterir. Bir sonraki Geliştirmeleri Oluştur'da geçerli olur."
     },
     "mission_field_reputation": {
       "ht": "",
@@ -3044,7 +3044,7 @@
     },
     "p4k_prompt_title": {
       "ht": "",
-      "at": "Data.p4k'dan Çıkar"
+      "at": "Data.p4k Dosyasından Çıkar"
     },
     "p4k_prompt_base_missing": {
       "ht": "",
@@ -3499,7 +3499,7 @@
     "extract": {
       "title": {
         "ht": "",
-        "at": "1. Data.p4k'dan Çıkar"
+        "at": "1. Data.p4k Dosyasından Çıkar"
       },
       "description": {
         "ht": "",
@@ -3593,7 +3593,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Sütun başlıklarının altındaki arama kutuları satırı, siz yazdıkça tabloyu filtreler. Her kutu kendi sütunuyla sınırlıdır (Anahtar, Varsayılan Değer, Mevcut Değer, Özel Değer); sütunlar arası filtreler VE ile birleşir. Temizlemek için kutunun içindeki × işaretine tıklayın."
+        "at": "Sütun başlıklarının altındaki arama kutuları satırı, siz yazdıkça tabloyu filtreler. Her kutu kendi sütunuyla sınırlıdır (Anahtar, Varsayılan Değer, Geçerli Değer, Özel Değer); sütunlar arası filtreler VE ile birleşir. Temizlemek için kutunun içindeki × işaretine tıklayın."
       }
     },
     "editor": {
@@ -3663,7 +3663,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Data.p4k'dan Çıkar düğmesi buradadır. Temel metinler ve geliştirme verileri için tek kaynak budur — yenilemek için oyun yamalarından sonra yeniden çalıştırın."
+        "at": "Data.p4k Dosyasından Çıkar düğmesi buradadır. Temel metinler ve geliştirme verileri için tek kaynak budur — yenilemek için oyun yamalarından sonra yeniden çalıştırın."
       }
     },
     "cfg_tools": {
@@ -4540,7 +4540,7 @@
     },
     "telemetry_off": {
       "ht": "",
-      "at": "Oyun telemetrisi kapalı. Overlay sekmesinde \"Oyun telemetrisini oku\" seçeneğini açın, sonra Star Citizen'ı yeniden başlatın."
+      "at": "Oyun telemetrisi kapalı. Katman sekmesinde \"Oyun telemetrisini oku\" seçeneğini açın, sonra Star Citizen'ı yeniden başlatın."
     },
     "telemetry_no_reader": {
       "ht": "",
@@ -5490,11 +5490,11 @@
     },
     "item_tags": {
       "ht": "",
-      "at": "Tag Builder etiketlerini göster"
+      "at": "Etiket Oluşturucu etiketlerini göster"
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Üretim bölümünde eşya adlarını oyunun gösterdiği gibi, Tag Builder etiketleriyle gösterir. Aramalar etiket metnini de bulur."
+      "at": "Üretim bölümünde eşya adlarını oyunun gösterdiği gibi, Etiket Oluşturucu etiketleriyle gösterir. Aramalar etiket metnini de bulur."
     },
     "layouts_group": {
       "ht": "",
