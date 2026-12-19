@@ -36,7 +36,7 @@ A Windows desktop app for customizing Star Citizen's localization strings. Layer
 - **Settings Backup**: Export your preferences, tag configurations, and every channel's string overrides to one small zip; import it on a new PC (or a fresh portable unzip) and Smart Citizen restores everything, snapshotting your current files first so the import is reversible.
 - **Clear Localization**: Revert your game to vanilla text without losing your saved overrides.
 - **Guided Tutorial**: A coach-mark tour walks new users through the workflow on first launch of each version. Replayable any time from the Tutorial button.
-- **In-App FAQ**: A FAQ tab answers the common questions (what files get touched, ban risk, the Windows unrecognized-app warning, undoing changes) without leaving the app.
+- **In-App FAQ**: **More → FAQ** answers the common questions (what files get touched, ban risk, the Windows unrecognized-app warning, undoing changes) without leaving the app.
 - **In-App Log Viewer**: Real-time application log with level filter, auto-scroll, and an Export button for bug reports.
 - **Auto-Updater**: Smart Citizen checks GitHub Releases at every launch. When a new version is out, review the release notes in-app and click **Update Now**: the installer downloads, Windows asks for permission, and the app reopens updated. Portable builds link to the release page instead.
 - **Themes**: Four built-in themes — SCLE (default deep-navy mobiGlas), Light, Dark, and ODW (Osiris DevWorks signature).

@@ -61,7 +61,8 @@ def _renamed(language: str, *prefixes: str) -> dict:
 
 def _lines(language: str, doc: str) -> list:
     """(where, line) for each line of the language's copy of a document."""
-    text = (LANGUAGES / language / doc).read_text(encoding="utf-8")
+    folder = LANGUAGES.parent / "docs" if language == "english" else LANGUAGES / language
+    text = (folder / doc).read_text(encoding="utf-8")
     return [(f"{doc}:{number}", line) for number, line in enumerate(text.splitlines(), 1)]
 
 
@@ -87,6 +88,23 @@ def test_no_text_sends_the_user_to_a_tab_by_its_english_name(language):
     wrong = [f"  {where}: {found[0]!r}, the app shows {names[found[1]]!r}"
              for where, text in texts for found in named_tab.finditer(text)]
     assert not wrong, "tabs under a name the app does not show:\n" + "\n".join(wrong)
+
+
+@pytest.mark.parametrize("language", ["english", *TAB_WORD])
+def test_no_text_calls_a_document_in_the_more_menu_a_tab(language):
+    """FAQ and Legal were tabs until 4.0.1. About was too, but several
+    languages give the overlay drawer's Info tab the same name."""
+    texts = [(key, i18n._leaf_value(leaf)) for key, leaf in _texts(language).items()]
+    names = [dict(texts)[f"tabs.{name}"] for name in ("faq", "legal")]
+    for doc in DOCS:
+        texts += _lines(language, doc)
+    any_name = "|".join(map(re.escape, names))
+    side, word = TAB_WORD.get(language, (BEFORE, r"[Tt]ab(?![a-z])"))
+    named_tab = re.compile(rf"(?:{any_name}){BETWEEN}(?:{word})" if side == BEFORE
+                           else rf"(?:{word}){BETWEEN}(?:{any_name})")
+    wrong = [f"  {where}: {found[0]!r}" for where, text in texts
+             for found in named_tab.finditer(text)]
+    assert not wrong, "still called a tab:\n" + "\n".join(wrong)
 
 
 @pytest.mark.parametrize("language", TAB_WORD)

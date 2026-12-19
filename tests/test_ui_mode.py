@@ -273,7 +273,7 @@ class _StubWindow:
 
         self.simple_page = QWidget()
         self.toolbar_container = QWidget()
-        self.legal_dock = QWidget()
+        self._document_docks = {name: QWidget() for name in MainWindow._DOCUMENTS}
         self._content_widget = QWidget()
         content_layout = QVBoxLayout(self._content_widget)
         content_layout.addWidget(self.tabs, 1)

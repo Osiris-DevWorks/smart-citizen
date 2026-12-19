@@ -236,9 +236,9 @@ Mostra il conteggio delle voci caricate / modificate e lo stato di qualsiasi pro
 
 Clicca sul pulsante **Tutorial** nella barra degli strumenti in qualsiasi momento per rivedere il tour guidato — una spiegazione passo passo del flusso di lavoro principale con indicazioni a schermo che puntano a ogni controllo. Il tour parte anche automaticamente al primo avvio di una nuova versione, così un'installazione nuova non parte mai a freddo. Premi **Salta** in qualsiasi momento per chiuderlo.
 
-## Scheda FAQ
+## FAQ
 
-La scheda **FAQ** risponde alle domande che riceviamo più spesso, direttamente dentro l'app — quali file tocca Smart Citizen, se si rischia il ban usandolo, perché Windows segnala il programma di installazione, e come annullare le tue modifiche. Controlla lì per prima cosa; se la tua domanda non è coperta, il Discord è a un clic di distanza.
+**Altro → FAQ** risponde alle domande che riceviamo più spesso, direttamente dentro l'app — quali file tocca Smart Citizen, se si rischia il ban usandolo, perché Windows segnala il programma di installazione, e come annullare le tue modifiche. Controlla lì per prima cosa; se la tua domanda non è coperta, il Discord è a un clic di distanza.
 
 ## Scorciatoie da tastiera
 

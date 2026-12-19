@@ -238,9 +238,9 @@ Mostra a contagem de entradas carregadas / modificadas e o estado de qualquer ta
 
 Clique no botão **Tutorial** da barra de ferramentas a qualquer momento para repetir o tour guiado: um passo a passo do fluxo principal com balões apontando cada controle. O tour também roda automaticamente na primeira vez que você inicia uma nova versão, para que uma instalação nova nunca comece no escuro. Clique em **Pular** a qualquer momento para fechá-lo.
 
-## Aba FAQ
+## FAQ
 
-A aba **FAQ** responde às perguntas que mais recebemos, direto no app: quais arquivos o Smart Citizen toca, se dá para ser banido por usá-lo, por que o Windows sinaliza o instalador, e como desfazer as alterações. Confira lá primeiro; se a sua pergunta não estiver coberta, o Discord está a um clique.
+**Mais → FAQ** responde às perguntas que mais recebemos, direto no app: quais arquivos o Smart Citizen toca, se dá para ser banido por usá-lo, por que o Windows sinaliza o instalador, e como desfazer as alterações. Confira lá primeiro; se a sua pergunta não estiver coberta, o Discord está a um clique.
 
 ## Atalhos de Teclado
 

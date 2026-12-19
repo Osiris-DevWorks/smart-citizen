@@ -236,9 +236,9 @@ Yüklenen / değiştirilen kayıt sayısını ve çalışan arka plan işlemleri
 
 Rehberli turu yeniden izlemek için istediğiniz zaman araç çubuğundaki **Rehberli Tur** düğmesine tıklayın — her denetimi işaret eden ekran üstü açıklamalarla temel iş akışının adım adım anlatımı. Tur, yeni bir sürümü ilk kez başlattığınızda da otomatik olarak çalışır; böylece yeni bir kurulum hiçbir zaman boşlukta kalmaz. Kapatmak için istediğiniz zaman **Atla** düğmesine basın.
 
-## SSS Sekmesi
+## SSS
 
-**SSS** sekmesi en sık aldığımız soruları doğrudan uygulama içinde yanıtlar — Smart Citizen'ın hangi dosyalara dokunduğu, kullandığınız için yasaklanıp yasaklanamayacağınız, Windows'un yükleyiciyi neden işaretlediği ve değişikliklerinizi nasıl geri alacağınız. Önce oraya bakın; sorunuz orada yoksa Discord bir tık uzağınızda.
+**Daha Fazla → SSS** en sık aldığımız soruları doğrudan uygulama içinde yanıtlar — Smart Citizen'ın hangi dosyalara dokunduğu, kullandığınız için yasaklanıp yasaklanamayacağınız, Windows'un yükleyiciyi neden işaretlediği ve değişikliklerinizi nasıl geri alacağınız. Önce oraya bakın; sorunuz orada yoksa Discord bir tık uzağınızda.
 
 ## Klavye Kısayolları
 

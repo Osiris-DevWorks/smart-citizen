@@ -238,9 +238,9 @@ Muestra el recuento de entradas cargadas / modificadas y el estado de cualquier 
 
 Haz clic en el botón **Tutorial** de la barra de herramientas en cualquier momento para repetir la visita guiada: un recorrido paso a paso del flujo de trabajo principal con indicaciones en pantalla señalando cada control. La visita también se ejecuta automáticamente la primera vez que inicias una versión nueva, para que una instalación recién hecha nunca empiece a ciegas. Pulsa **Omitir** en cualquier momento para cerrarla.
 
-## Pestaña FAQ
+## FAQ
 
-La pestaña **FAQ** responde a las preguntas que más nos hacen, directamente en la aplicación: qué archivos toca Smart Citizen, si pueden banearte por usarlo, por qué Windows señala el instalador, y cómo deshacer tus cambios. Consúltala primero; si tu pregunta no está cubierta, el Discord está a un clic.
+**Más → FAQ** responde a las preguntas que más nos hacen, directamente en la aplicación: qué archivos toca Smart Citizen, si pueden banearte por usarlo, por qué Windows señala el instalador, y cómo deshacer tus cambios. Consúltalas primero; si tu pregunta no está cubierta, el Discord está a un clic.
 
 ## Atajos de teclado
 

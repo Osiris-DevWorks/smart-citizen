@@ -238,9 +238,9 @@ Affiche le nombre d'entrées chargées / modifiées et l'état de tout traitemen
 
 Cliquez sur le bouton **Tutoriel** de la barre d'outils à tout moment pour rejouer la visite guidée : un parcours pas à pas du flux de travail principal avec des info-bulles pointant chaque contrôle. La visite se lance aussi automatiquement au premier lancement d'une nouvelle version, pour qu'une installation fraîche ne démarre jamais à froid. Cliquez sur **Passer** à tout moment pour la fermer.
 
-## Onglet FAQ
+## FAQ
 
-L'onglet **FAQ** répond aux questions qu'on nous pose le plus souvent, directement dans l'application : quels fichiers Smart Citizen touche, si l'on risque un bannissement en l'utilisant, pourquoi Windows signale l'installateur, et comment annuler ses modifications. Consultez-le d'abord ; si votre question n'y figure pas, le Discord est à un clic.
+**Plus → FAQ** répond aux questions qu'on nous pose le plus souvent, directement dans l'application : quels fichiers Smart Citizen touche, si l'on risque un bannissement en l'utilisant, pourquoi Windows signale l'installateur, et comment annuler ses modifications. Consultez-la d'abord ; si votre question n'y figure pas, le Discord est à un clic.
 
 ## Raccourcis clavier
 

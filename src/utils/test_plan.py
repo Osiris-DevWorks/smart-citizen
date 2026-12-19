@@ -28,13 +28,15 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
-        "title": "4.0.1: tab order, and Legal in the More menu",
+        "title": "4.0.1: tab order, and About, FAQ and Legal in the More menu",
         "items": [
-            "In Simple mode click Switch to Advanced: it opens on Overlay. The tabs run Overlay, Enhancements, Blueprint Tracker, String Editor, Config, About, FAQ, Log.",
+            "In Simple mode click Switch to Advanced: it opens on Overlay. The tabs run Overlay, Enhancements, Blueprint Tracker, String Editor, Config, Log.",
             "Open the String Editor tab, then More > Switch to Simple Mode, then Switch to Advanced: the Overlay tab is open again.",
-            "There is no Legal tab. More > Legal (last in the menu) opens a panel on the right with the legal text and the Made by the Community badge. Choose it again: the panel closes.",
-            "Open the Legal panel again, then More > Switch to Simple Mode: the panel goes with the tabs.",
-            "With the Legal panel open, switch the app to German: the panel's title and text, and its entry in the More menu, are in German.",
+            "The More menu ends with About, FAQ and Legal. Each opens a panel on the right. Choose the same one again: the panel closes.",
+            "With About open, choose More > FAQ: FAQ takes its place. Choose More > Legal: Legal does, with the Made by the Community badge at its end.",
+            "Pull the Legal panel out by its title, then choose More > FAQ: Legal stays in its own window beside it.",
+            "Put Legal back on the right, then More > Switch to Simple Mode: the panel goes with the tabs.",
+            "With the FAQ panel open, switch the app to German: the panel's title and text, and the three entries in the More menu, are in German.",
         ],
     },
     {

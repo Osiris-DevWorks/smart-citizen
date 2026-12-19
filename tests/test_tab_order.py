@@ -1,8 +1,9 @@
-"""4.0.1: the order of the Advanced view's tabs, and Legal in the More menu.
+"""4.0.1: the order of the Advanced view's tabs, and About, FAQ and Legal in
+the More menu.
 
 The tabs run Overlay, Enhancements, Blueprint Tracker, String Editor, Config,
-About, FAQ, Log, and a switch to Advanced opens the first. Legal, a tab until
-then, is the More menu's last entry and opens as a side panel, as Help does.
+Log, and a switch to Advanced opens the first. About, FAQ and Legal, tabs until
+then, end the More menu and open as side panels, as Help does, one at a time.
 
 The jumps to a tab (an error box's Show Log, and Config when no game folder is
 set) leave Simple mode first. They used to pick the tab behind the Simple page,
@@ -10,7 +11,7 @@ where nothing showed it.
 
 On one real MainWindow (tests/gui_window.py): the order, the tab each index
 the window keeps names, and what the menu opens are properties of the whole
-window. What a language switch does to the Legal panel is in
+window. What a language switch does to the panels is in
 test_language_switch_text.py.
 """
 from __future__ import annotations
@@ -42,8 +43,6 @@ TABS = (
      lambda w: w.blueprint_tracker_tab),
     ("tabs.string_editor", "_strings_tab_index", lambda w: w.table),
     ("tabs.config", "_config_tab_index", lambda w: w.config_tab),
-    ("tabs.about", "_about_tab_index", lambda w: w.about_browser),
-    ("tabs.faq", "_faq_tab_index", lambda w: w.faq_browser),
     ("tabs.log", "_log_tab_index", lambda w: w.log_tab),
 )
 
@@ -101,7 +100,7 @@ class _ErrorBox:
 def test_the_tabs_run_in_order(window):
     """Each title sits over its own page, and each index the window keeps
     (the language switch, the tour and the jumps to Config and Log go through
-    them) names that page. Legal is not among them."""
+    them) names that page. About, FAQ and Legal are not among them."""
     tabs = window.tabs
     assert [tabs.tabText(i) for i in range(tabs.count())] == [tr(key) for key, _, _ in TABS]
     for position, (key, index, inside) in enumerate(TABS):
@@ -134,7 +133,7 @@ def test_advanced_opens_on_the_overlay_tab(window):
     """At a start in Advanced, and at every switch to it, whichever tab was
     open when it was left."""
     assert window.opened_on is window.overlay_tab
-    for index in (window._strings_tab_index, window._faq_tab_index):
+    for index in (window._strings_tab_index, window._log_tab_index):
         window.tabs.setCurrentIndex(index)
         _leave_for_simple(window)
         _switch_to_advanced(window)
@@ -268,86 +267,185 @@ def test_a_missing_game_folder_opens_config_from_simple_mode(window, monkeypatch
     assert window.tabs.currentWidget() is window.config_tab
 
 
-# ── Legal, from the More menu ───────────────────────────────────────────────
+# ── About, FAQ and Legal, from the More menu ────────────────────────────────
 
-def test_legal_is_the_more_menus_last_entry(window):
-    *_, separator, legal = window.more_btn.menu().actions()
+DOCUMENTS = {"about": "ABOUT.md", "faq": "FAQ.md", "legal": "LEGAL.md"}
+
+
+def _choose(win, qapp, name):
+    """Choose a document in the More menu."""
+    win._document_actions[name].trigger()
+    qapp.processEvents()
+
+
+def _open_documents(win):
+    return [name for name, dock in win._document_docks.items() if dock.isVisible()]
+
+
+def test_the_documents_end_the_more_menu(window):
+    *_, separator, about, faq, legal = window.more_btn.menu().actions()
     assert separator.isSeparator()
-    assert legal is window._action_legal
-    assert legal.text() == tr("tabs.legal")
+    assert [a.text() for a in (about, faq, legal)] == [tr(f"tabs.{name}") for name in DOCUMENTS]
+    assert list(window._document_actions.values()) == [about, faq, legal]
 
 
-def test_the_legal_entry_opens_and_closes_the_panel(window, qapp):
-    """On the right, wide enough to read, with LEGAL.md and the Made by the
-    Community badge in it."""
-    dock = window.legal_dock
+@pytest.mark.parametrize("name, doc", DOCUMENTS.items())
+def test_a_documents_entry_opens_and_closes_its_panel(window, qapp, name, doc):
+    """On the right, wide enough to read, with that document in it."""
+    dock = window._document_docks[name]
     assert not dock.isVisible()  # closed until asked for
 
-    window._action_legal.trigger()
-    qapp.processEvents()
+    _choose(window, qapp, name)
     assert dock.isVisible()
-    assert dock.windowTitle() == tr("tabs.legal")
+    assert dock.windowTitle() == tr(f"tabs.{name}")
     assert window.dockWidgetArea(dock) == Qt.DockWidgetArea.RightDockWidgetArea
     assert dock.width() >= window._READABLE_DOCK_WIDTH
-    heading = AppSettings.get_localized_doc_path("LEGAL.md").read_text(
-        encoding="utf-8").splitlines()[0].lstrip("# ")
-    assert heading and heading in window.legal_browser.toPlainText()
-    assert "sc-community.png" in window.legal_browser.toHtml()
+    browser = getattr(window, f"{name}_browser")
+    assert dock.isAncestorOf(browser)
+    # Its second heading: ABOUT.md's first gets the version added to it.
+    headings = [line.lstrip("# ") for line in AppSettings.get_localized_doc_path(doc).read_text(
+        encoding="utf-8").splitlines() if line.startswith("#")]
+    assert headings[1] and headings[1] in browser.toPlainText()
+    assert ("sc-community.png" in browser.toHtml()) == (name == "legal")
 
-    window._action_legal.trigger()
+    _choose(window, qapp, name)
     assert not dock.isVisible()
 
 
-def test_the_saved_layout_covers_the_legal_panel(window, qapp, monkeypatch):
-    """Built with the window, as Help is, so a restart brings the panel back
-    as it was left, and Reset Window Proportions closes it."""
-    window.show_legal()
+def test_the_documents_take_turns_in_one_place(window, qapp):
+    """As their tabs did. Stacked, three would leave each a third of the
+    height. Help is the toolbar's own panel and stays beside them."""
+    window.show_help()
+    for name in DOCUMENTS:
+        _choose(window, qapp, name)
+        assert _open_documents(window) == [name]
+    assert window.help_dock.isVisible()
+    window.show_help()
+    _choose(window, qapp, "legal")
+    assert _open_documents(window) == []
+
+
+def _heights(win, qapp, *docks):
+    qapp.processEvents()
+    assert all(dock.isVisible() for dock in docks)
+    return [dock.height() for dock in docks]
+
+
+@pytest.mark.parametrize("help_first", [True, False])
+def test_help_and_a_document_share_the_height(qapp, tmp_path, monkeypatch, help_first):
+    """Qt gave the second to open a sliver: Help 167 of 838 pixels. Heights
+    the user then drags come back with the panel, as they did before."""
+    win = build_main_window(tmp_path, monkeypatch, ADVANCED)
+    monkeypatch.setattr(win, "_size_window_for_mode", lambda _mode: None)
+    try:
+        win.resize(1200, 900)
+        win.show()
+        help_dock, legal = win.help_dock, win._document_docks["legal"]
+        opens = [win.show_help, lambda: win.show_document("legal")]
+        for open_panel in opens if help_first else reversed(opens):
+            open_panel()
+            qapp.processEvents()
+        low, high = sorted(_heights(win, qapp, help_dock, legal))
+        assert low > .8 * high
+
+        win.resizeDocks([help_dock, legal], [600, 250], Qt.Orientation.Vertical)
+        dragged = _heights(win, qapp, help_dock, legal)
+        assert dragged[0] > 1.5 * dragged[1]
+        for open_panel in opens:
+            open_panel()  # closed
+            qapp.processEvents()
+            open_panel()  # and open again
+            assert _heights(win, qapp, help_dock, legal) == pytest.approx(dragged, abs=3)
+
+        # The next document takes the last one's place as it was.
+        for name in ("about", "faq", "legal"):
+            win.show_document(name)
+            assert _heights(win, qapp, help_dock,
+                            win._document_docks[name]) == pytest.approx(dragged, abs=3)
+    finally:
+        retire_main_window(win)
+
+
+def test_a_panel_opened_while_the_window_is_hidden_waits_for_it(window, qapp):
+    """In the tray, say: nothing shows then, so there is nothing to share."""
+    window.hide()
+    window._document_docks["faq"].resize(400, 100)  # as short as one never opened
+    window.show_document("faq")
+    assert _open_documents(window) == []
+    window.show()
+    qapp.processEvents()
+    assert _open_documents(window) == ["faq"]
+    window.show_document("faq")
+
+
+def test_a_document_pulled_out_of_the_window_is_left_alone(window, qapp):
+    """It is in nobody's way there, and the user put it there."""
+    _choose(window, qapp, "legal")
+    legal = window._document_docks["legal"]
+    legal.setFloating(True)
+    qapp.processEvents()
+    _choose(window, qapp, "faq")
+    assert _open_documents(window) == ["faq", "legal"]
+    _choose(window, qapp, "legal")  # its own entry closes it, and only it
+    assert _open_documents(window) == ["faq"]
+    _choose(window, qapp, "legal")  # and it opens where it was, beside FAQ
+    assert _open_documents(window) == ["faq", "legal"] and legal.isFloating()
+    _choose(window, qapp, "legal")
+    _choose(window, qapp, "faq")
+    legal.setFloating(False)
+    assert _open_documents(window) == []
+
+
+def test_the_saved_layout_covers_the_documents(window, qapp, monkeypatch):
+    """Built with the window, as Help is, so a restart brings the open one
+    back as it was left, and Reset Window Proportions closes it."""
+    window.show_document("faq")
     left_open = window.saveState()
-    window.show_legal()
-    assert not window.legal_dock.isVisible()
+    window.show_document("faq")
+    assert _open_documents(window) == []
 
     window.restoreState(left_open)  # as a restart does
     qapp.processEvents()
-    assert window.legal_dock.isVisible()
+    assert _open_documents(window) == ["faq"]
 
     monkeypatch.setattr(main_window.QMessageBox, "question",
                         staticmethod(lambda *_args: QMessageBox.StandardButton.Yes))
     window._reset_window_proportions()
-    assert not window.legal_dock.isVisible()
+    assert _open_documents(window) == []
 
 
-def test_the_legal_panel_closes_with_the_tabs(window, monkeypatch):
-    """Simple mode hides the More menu that opens and closes it, and the
-    Legal tab went away with the tabs. A start in Simple mode leaves it
-    closed too, when the saved layout had it open in Advanced."""
-    window.show_legal()
+@pytest.mark.parametrize("name", DOCUMENTS)
+def test_the_documents_close_with_the_tabs(window, monkeypatch, name):
+    """Simple mode hides the More menu that opens and closes them, and their
+    own tabs went away with the tabs. A start in Simple mode leaves them
+    closed too, when the saved layout had one open in Advanced."""
+    window.show_document(name)
     left_open = window.saveState()
     _leave_for_simple(window)
-    assert not window.legal_dock.isVisible()
+    assert _open_documents(window) == []
 
     monkeypatch.setattr(AppSettings, "get_window_state", staticmethod(lambda: left_open))
     window.restore_window_state()
-    assert not window.legal_dock.isVisible()
+    assert _open_documents(window) == []
 
     _switch_to_advanced(window)
-    assert not window.legal_dock.isVisible()
+    assert _open_documents(window) == []
     window.restore_window_state()
-    assert window.legal_dock.isVisible()  # as it was left, in Advanced
-    window.show_legal()
+    assert _open_documents(window) == [name]  # as it was left, in Advanced
+    window.show_document(name)
 
 
-def test_simple_mode_fits_its_page_after_the_legal_panel(window, qapp):
+def test_simple_mode_fits_its_page_after_a_document(window, qapp):
     """The window shrinks to Simple mode's page straight after the panel
     closes, when the layout still counted the panel's width."""
     widths = []
-    for legal_open in (False, True):
+    for document_open in (False, True):
         window.showNormal()  # Advanced opens maximized
         window.resize(1200, 800)
         qapp.processEvents()
-        if legal_open:
-            window.show_legal()
-            qapp.processEvents()
-            assert window.legal_dock.isVisible()
+        if document_open:
+            _choose(window, qapp, "legal")
+            assert _open_documents(window) == ["legal"]
         _leave_for_simple(window)
         qapp.processEvents()
         widths.append(window.width())

@@ -1,10 +1,9 @@
 """Every tab's scrollbars must sit in the same place.
 
 This is the contract the whole change exists to deliver, and it had no test.
-It is produced by declarative settings scattered across four builders
-(create_strings_tab, create_about_tab, create_faq_tab and LogTab.setup_ui)
-plus the two status labels being moved above their views, so reverting any one
-of them reinstates the misalignment with nothing failing.
+It is produced by declarative settings in two builders (create_strings_tab and
+LogTab.setup_ui) plus the two status labels being moved above their views, so
+reverting any one of them reinstates the misalignment with nothing failing.
 
 The faults being locked out, both reported from the real app:
 
@@ -51,7 +50,7 @@ def window(qapp, tmp_path_factory):
     Module-scoped on purpose. Building one per test made the suite crash
     intermittently with an access violation (measured 1 run in 6 with four
     constructions, and this file was the only unstable one). Every test here
-    walks all eight tabs from wherever the last one left off, so they don't
+    walks every tab from wherever the last one left off, so they don't
     need a fresh window, and one construction is a quarter of the exposure.
     The crash itself turned out to be stale PyQt wrappers left behind by a
     destroyed QApplication (fixed by the run-wide ``qapp`` fixture in

@@ -236,9 +236,9 @@ Zeigt die Anzahl geladener/geänderter Einträge und den Status eines eventuell 
 
 Klicke jederzeit auf den Knopf **Tutorial** in der Symbolleiste, um die geführte Tour erneut abzuspielen — einen Schritt-für-Schritt-Durchgang durch den Kernarbeitsablauf mit Bildschirmhinweisen, die auf jedes Bedienelement zeigen. Die Tour läuft auch automatisch beim ersten Start einer neuen Version, sodass eine frische Installation nie kalt startet. Drücke jederzeit **Überspringen**, um sie zu schließen.
 
-## FAQ-Tab
+## FAQ
 
-Der **FAQ**-Tab beantwortet die Fragen, die wir am häufigsten hören, direkt in der App — welche Dateien Smart Citizen berührt, ob du für die Nutzung gebannt werden kannst, warum Windows das Installationsprogramm markiert und wie du deine Änderungen rückgängig machst. Schau zuerst dort nach; wenn deine Frage nicht behandelt wird, ist der Discord nur einen Klick entfernt.
+**Mehr → FAQ** beantwortet die Fragen, die wir am häufigsten hören, direkt in der App — welche Dateien Smart Citizen berührt, ob du für die Nutzung gebannt werden kannst, warum Windows das Installationsprogramm markiert und wie du deine Änderungen rückgängig machst. Schau zuerst dort nach; wenn deine Frage nicht behandelt wird, ist der Discord nur einen Klick entfernt.
 
 ## Tastenkürzel
 

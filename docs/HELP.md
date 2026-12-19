@@ -236,9 +236,9 @@ Shows the count of loaded / modified entries and the state of any running backgr
 
 Click the **Tutorial** button on the toolbar at any time to replay the guided tour — a step-by-step walkthrough of the core workflow with on-screen callouts pointing at each control. The tour also runs automatically the first time you launch a new version, so a fresh install never lands cold. Hit **Skip** any time to dismiss it.
 
-## FAQ Tab
+## FAQ
 
-The **FAQ** tab answers the questions we get most often, right inside the app — what files Smart Citizen touches, whether you can get banned for using it, why Windows flags the installer, and how to undo your changes. Check there first; if your question isn't covered, the Discord is one click away.
+**More → FAQ** answers the questions we get most often, right inside the app — what files Smart Citizen touches, whether you can get banned for using it, why Windows flags the installer, and how to undo your changes. Check there first; if your question isn't covered, the Discord is one click away.
 
 ## Keyboard Shortcuts
 
