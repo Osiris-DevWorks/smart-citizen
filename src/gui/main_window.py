@@ -88,7 +88,7 @@ from src.utils.karolinger import (
     with_guides_url,
 )
 from src.utils.perf import timed
-from src.utils.release_notes import bundled_release_notes
+from src.utils.release_notes import bundled_release_notes, local_images
 from src.utils.resource_path import get_resource_path
 from src.utils.pak_extractor import base_ini_is_fresh, linked_cache_folder_error, windows_reason
 from src.utils.read_only import clear_read_only
@@ -5310,7 +5310,7 @@ class MainWindow(QMainWindow):
         if not notes:
             return
         WhatsNewDialog(self, version=current,
-                       notes_html=self.markdown_to_html(notes)).exec()
+                       notes_html=self.markdown_to_html(local_images(notes))).exec()
         AppSettings.set_whats_new_seen_version(current)
 
     def _maybe_auto_scan_blueprints(self) -> None:

@@ -31,6 +31,7 @@ TEST_SECTIONS: list[dict] = [
         "items": [
             "Run the installer: Windows shows Osiris DevWorks, LLC as the verified publisher, and Smart App Control does not block it.",
             "Install over 3.0.1 and start the app: once the update check is done, What's New opens with the 4.0.0 notes.",
+            "In What's New, scroll the Overlay notes: five screenshots show, none wider than the window, with no broken-picture icon or stray exclamation mark.",
             "Close What's New and restart the app: it does not open again.",
             "In this Test Plan, type a note under an item and restart: it is still there, and Copy Report shows it under that item.",
             "Install a release candidate from its GitHub pre-release: the installer name, window title and About all show the RC number (e.g. v4.0.0-rc1).",

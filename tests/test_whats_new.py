@@ -143,3 +143,34 @@ def test_dialog_builds(qapp):
     dlg = WhatsNewDialog(None, version="9.9.9", notes_html="<p>hi</p>")
     assert dlg.windowTitle() == "What's New"
     dlg.deleteLater()
+
+
+def test_pictures_point_at_their_bundled_copies_or_are_left_out(tmp_path, monkeypatch):
+    """The release body shows the notes' pictures from main; the dialog reads
+    the copies the build bundled, and leaves out one it has none of."""
+    monkeypatch.setattr(release_notes, "get_resource_path", lambda rel: str(tmp_path / rel))
+    shots = tmp_path / "assets" / "screenshots" / "9.9.9"
+    shots.mkdir(parents=True)
+    (shots / "here.png").write_bytes(
+        b"\x89PNG\r\n\x1a\n" + bytes(8) + (400).to_bytes(4, "big") + (800).to_bytes(4, "big"))
+    base = release_notes.NOTES_IMAGE_BASE
+    notes = (f"- One.\n\n![Here]({base}assets/screenshots/9.9.9/here.png)\n\n"
+             f"![Gone]({base}assets/screenshots/9.9.9/gone.png)\n\n"
+             "![Other](https://example.com/x.png)\n")
+    local = release_notes.local_images(notes)
+    # A tall picture is drawn no taller than PICTURE_MAX_HEIGHT.
+    assert (f'<img src="{(shots / "here.png").as_uri()}" alt="Here" width="200">') in local
+    assert "Gone" not in local and base not in local
+    assert "![Other](https://example.com/x.png)" in local  # not one of ours: untouched
+
+
+def test_the_real_notes_pictures_are_all_in_the_repo():
+    """Every picture the shipped notes name from main is in assets, so the
+    release body and the dialog both find it once the release merges."""
+    import re
+    from pathlib import Path
+    root = Path(__file__).resolve().parent.parent
+    for notes in (root / "docs").glob("*-RELEASE-NOTES.md"):
+        for rel in re.findall(re.escape(release_notes.NOTES_IMAGE_BASE) + r"([^)\s]+)",
+                              notes.read_text(encoding="utf-8")):
+            assert (root / rel).is_file(), f"{notes.name} names a missing picture: {rel}"
