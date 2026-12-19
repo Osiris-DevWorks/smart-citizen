@@ -1,5 +1,32 @@
 # -*- mode: python ; coding: utf-8 -*-
 # PyInstaller spec for Smart Citizen
+import os
+import re
+import sys
+
+# #644: the telemetry reader imports grpc only inside its worker thread, so it
+# is a hidden import below, and when grpcio is not installed PyInstaller only
+# warns and builds an app without the reader. Stop instead, as build_exe.py
+# does (scripts/build/build_checks.py).
+sys.path.insert(0, os.path.join(SPECPATH, 'scripts', 'build'))
+from build_checks import missing_packages  # noqa: E402
+
+_missing = missing_packages(['grpc'])
+if _missing:
+    _name, _error = _missing[0]
+    raise SystemExit(
+        f"Error: '{_name}' does not import in this Python, so the build would leave "
+        f"it out: {_error}\nInstall the requirements first: pip install -r requirements-dev.txt"
+    )
+
+# This version's release notes, for the What's New dialog after an install or
+# update; left out when not written yet. Mirrors scripts/build/build_exe.py.
+with open(os.path.join(SPECPATH, 'VERSION.TXT')) as _f:
+    _version = _f.read().strip()
+# A release-candidate build (X.Y.Z-rcN) bundles its release's notes.
+_version = re.sub(r'-rc\d+$', '', _version, flags=re.IGNORECASE)
+_release_notes = f'docs/{_version}-RELEASE-NOTES.md'
+_extra_docs = [(_release_notes, 'docs')] if os.path.isfile(os.path.join(SPECPATH, _release_notes)) else []
 
 a = Analysis(
     ['src/main.py'],
@@ -15,7 +42,7 @@ a = Analysis(
         ('patches', 'patches'),
         ('languages', 'languages'),
         ('scripts/generate_enhancements_ini.py', 'scripts'),
-    ],
+    ] + _extra_docs,
     # `scripts/generate_enhancements_ini.py` is bundled as a data file (not
     # analyzed as a Python module), so PyInstaller doesn't follow its
     # imports. Without this hint its `from src.utils.progress_sink import
@@ -29,6 +56,9 @@ a = Analysis(
         'PyQt6.QtCore', 'PyQt6.QtGui', 'PyQt6.QtWidgets',
         'src.utils.progress_sink',
         'src.utils.dataforge_patcher',
+        # #636: the game telemetry reader imports grpc lazily, inside the
+        # worker thread, so PyInstaller's import graph never meets it.
+        'grpc',
     ],
     hookspath=[],
     hooksconfig={},

@@ -23,6 +23,7 @@ Contents:
 import logging
 import sys
 import threading
+import time
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
@@ -428,12 +429,17 @@ class LanguageBaseDownloadWorker(QThread):
         super().__init__()
         self._source = source
         self._dest = dest_path
+        # True once a fetch wrote a new base.ini (a URL that changed, or a
+        # local copy), False for an unchanged URL or a failure (#579: the
+        # startup check reloads only after a change).
+        self.changed = False
 
     def run(self):
         from src.utils.updater import fetch_language_base
         is_url = self._source.startswith(("http://", "https://"))
         try:
             changed = fetch_language_base(self._source, self._dest)
+            self.changed = bool(changed)
             if is_url:
                 logger.info(
                     f"Language base.ini ready: {self._dest} "
@@ -448,6 +454,378 @@ class LanguageBaseDownloadWorker(QThread):
             # finished(False): a fetch failure isn't fatal — the caller
             # falls back to any cached copy, or to English.
             self.finished.emit(False)
+
+
+class UexShopDataWorker(QThread):
+    """Load the SCO Item Finder's shop data (``src/utils/uex_shops.py``):
+    the cached copy when it is under 12 hours old, otherwise a fresh one
+    from UEX, falling back to the cached copy when UEX can't be reached.
+    The cache read and the download both stay off the GUI thread."""
+
+    # (ShopData or None, error text: "" when nothing went wrong)
+    finished = pyqtSignal(object, str)
+
+    def __init__(self, cache_path, *, force: bool = False):
+        super().__init__()
+        self._cache_path = cache_path
+        self._force = force
+
+    def run(self):
+        from src.utils.uex_shops import default_opener, load_shop_data
+        from src.utils.version import get_version
+        try:
+            data, error = load_shop_data(
+                self._cache_path, default_opener(f"SmartCitizen/{get_version()}"),
+                force=self._force)
+        except Exception as e:  # never let the finder take the app down
+            logger.exception(f"UEX shop data load failed: {e}")
+            data, error = None, str(e)
+        self.finished.emit(data, error)
+
+
+class ExecHangarTimingWorker(QThread):
+    """Read the Executive Hangar timer's values (``src/utils/exec_hangar.py``)
+    for the SCO Info tab: the cached copy when it is under six hours old,
+    otherwise exec.xyxyll.com, falling back to the cache and then the
+    built-in values. Always emits ``finished`` once."""
+
+    # (HangarTiming, error text: "" when nothing went wrong)
+    finished = pyqtSignal(object, str)
+
+    def __init__(self, cache_path):
+        super().__init__()
+        self._cache_path = cache_path
+
+    def run(self):
+        from src.utils.exec_hangar import BUILTIN, default_opener, load_timing
+        from src.utils.version import get_version
+        try:
+            timing, error = load_timing(
+                self._cache_path, default_opener(f"SmartCitizen/{get_version()}"))
+        except Exception as e:  # never let the timer take the app down
+            logger.exception(f"Executive Hangar timer load failed: {e}")
+            timing, error = BUILTIN, str(e)
+        self.finished.emit(timing, error)
+
+
+class UexCommodityDataWorker(QThread):
+    """Load the SCO Commodity tab's prices (``src/utils/uex_commodities.py``,
+    #630): the cached copy when it is under an hour old (unless *force*, the
+    tab's Refresh), otherwise a fresh one from UEX, falling back to the cached
+    copy when UEX can't be reached. Always emits ``finished`` once."""
+
+    # (CommodityData or None, error text: "" when nothing went wrong)
+    finished = pyqtSignal(object, str)
+
+    def __init__(self, cache_path, *, force: bool = False):
+        super().__init__()
+        self._cache_path = cache_path
+        self._force = force
+
+    def run(self):
+        from src.utils.uex_commodities import load_commodity_data
+        from src.utils.uex_shops import default_opener
+        from src.utils.version import get_version
+        try:
+            data, error = load_commodity_data(
+                self._cache_path, default_opener(f"SmartCitizen/{get_version()}"),
+                force=self._force)
+        except Exception as e:  # never let the tab take the app down
+            logger.exception(f"UEX commodity data load failed: {e}")
+            data, error = None, str(e)
+        self.finished.emit(data, error)
+
+
+class UexDistanceWorker(QThread):
+    """Ask UEX for the distances between terminal pairs the Commodity tab
+    shows (``uex_commodities.update_distances``), one request a pair, saved
+    in a 30-day cache. Stops between requests on ``requestInterruption``.
+    Always emits ``finished`` once: every known distance, the pairs asked
+    for, and the first error ("" when none)."""
+
+    finished = pyqtSignal(object, object, str)
+
+    def __init__(self, cache_path, pairs):
+        super().__init__()
+        self._cache_path = cache_path
+        self._pairs = set(pairs)
+
+    def run(self):
+        from src.utils.uex_commodities import update_distances
+        from src.utils.uex_shops import default_opener
+        from src.utils.version import get_version
+        try:
+            known, error = update_distances(
+                self._cache_path, default_opener(f"SmartCitizen/{get_version()}"),
+                self._pairs, should_stop=self.isInterruptionRequested)
+        except Exception as e:
+            logger.exception(f"UEX distance load failed: {e}")
+            known, error = {}, str(e)
+        self.finished.emit(known, self._pairs, error)
+
+
+class GameTelemetryWorker(QThread):
+    """Read Star Citizen's telemetry feed for the SCO drawer's Ship, Player
+    and Info tabs (#636), while the overlay runs with the Overlay tab's Read
+    game telemetry switch on.
+
+    It opens the one read-only stream (``sc_telemetry.open_grpc_stream``),
+    decodes each frame and keeps ``sc_telemetry.TelemetryState``, handing a
+    snapshot to ``state_changed`` at most every ``EMIT_INTERVAL_S``. While
+    the game is not serving the feed it tries again after
+    ``RECONNECT_DELAYS_S`` (the last one repeating), and a feed that stops
+    sends a None snapshot. ``status_changed`` gives one of the
+    ``sco_telemetry`` statuses, each once until it changes:
+
+    * ``STATUS_WAITING``: no feed, and the game is not running, or has run
+      for less than ``GAME_RUNNING_GRACE_S``.
+    * ``STATUS_NO_FEED``: Star Citizen has run that long and still serves no
+      feed (this game version has none, or it was started before the switch).
+      Whether it runs is asked of Windows (``game_running``) at most every
+      ``GAME_CHECK_EVERY_S``.
+    * ``STATUS_LIVE``: frames this version can read.
+    * ``STATUS_UNREADABLE``: the game answers, but with frames none of which
+      this version can read for ``UNREADABLE_AFTER_S``, or without the one
+      call it reads (gRPC's UNIMPLEMENTED): the game's telemetry changed.
+    * ``STATUS_PASSPHRASE``: the game refused every passphrase there was
+      (gRPC's UNAUTHENTICATED or PERMISSION_DENIED; none at all counts too).
+    * ``STATUS_NO_READER``: grpcio could not be loaded; the worker then ends.
+
+    The passphrase (Star Citizen 5.0 asks for one) is asked of
+    ``passphrases`` before each connection: ``(source, passphrase)`` pairs,
+    the game profile's of each channel and the one pasted on the Overlay tab,
+    read afresh each time because the game's Regenerate makes a new one and
+    drops the apps connected. The one the game last took goes first; a
+    refused one moves on to the next at once. ``passphrase_source`` gives the
+    source of the one the game took (a channel's name, ``PASTED_SOURCE``, or
+    "" for none sent), each time the feed starts. A passphrase is never
+    logged.
+
+    A failed connection is logged once a streak with its gRPC status code
+    (UNAVAILABLE: nothing serves the port), again when the code changes.
+    ``stop()`` asks it to end and cancels the call, so it ends within a
+    moment. Nothing it meets is logged above WARNING: the error box must
+    never open over the game."""
+
+    state_changed = pyqtSignal(object)
+    status_changed = pyqtSignal(str)
+    passphrase_source = pyqtSignal(str)
+
+    REFUSED_CODES = ("UNAUTHENTICATED", "PERMISSION_DENIED")
+
+    EMIT_INTERVAL_S = 0.2
+    RECONNECT_DELAYS_S = (1.0, 2.0, 5.0, 10.0)
+    GAME_RUNNING_GRACE_S = 90.0
+    GAME_CHECK_EVERY_S = 10.0
+    UNREADABLE_AFTER_S = 10.0
+    _WAIT_SLICE_S = 0.1
+
+    def __init__(self, address=None, open_stream=None, clock=None, game_running=None,
+                 passphrases=None):
+        super().__init__()
+        self._passphrases = passphrases
+        self._accepted = None           # the passphrase the game last took
+        from src.utils.sc_telemetry import TELEMETRY_ADDRESS
+        self._address = address or TELEMETRY_ADDRESS
+        self._open_stream = open_stream
+        self._clock = clock or time.monotonic
+        self._game_running = game_running
+        self._lock = threading.Lock()
+        self._stream = None
+        self._stop = threading.Event()
+        self._status = None
+        self._game_seen_at = None       # when the game was first seen running
+        self._game_checked_at = None
+
+    def stop(self):
+        """Ask the reader to end, and cancel the call it is blocked in."""
+        self.requestInterruption()
+        self._stop.set()
+        with self._lock:
+            stream = self._stream
+        if stream is not None:
+            try:
+                stream.cancel()
+            except Exception as e:
+                logger.debug(f"Telemetry stream cancel: {e}")
+
+    def _stopping(self) -> bool:
+        return self._stop.is_set() or self.isInterruptionRequested()
+
+    def _say(self, status: str) -> None:
+        if status != self._status:
+            self._status = status
+            self.status_changed.emit(status)
+
+    @staticmethod
+    def _grpc_code(error) -> str:
+        """The gRPC status code's name of a failed call, or "" for an error
+        that has none."""
+        code = getattr(error, "code", None)
+        if not callable(code):
+            return ""
+        try:
+            value = code()
+        except Exception:
+            return ""
+        return str(getattr(value, "name", value) or "")
+
+    def _passphrase_order(self) -> list:
+        """The ``(source, passphrase)`` pairs to try, the one the game last
+        took first; one ``("", None)`` when there is none."""
+        found = []
+        if self._passphrases is not None:
+            try:
+                found = [(str(source), phrase) for source, phrase in self._passphrases() if phrase]
+            except Exception as e:
+                logger.warning("Game telemetry: could not read the passphrase "
+                               f"({type(e).__name__})")
+        found.sort(key=lambda pair: pair[1] != self._accepted)
+        return found or [("", None)]
+
+    def _game_has_run_a_while(self, now: float) -> bool:
+        """Star Citizen has run for ``GAME_RUNNING_GRACE_S``, by a check of
+        Windows' process list made at most every ``GAME_CHECK_EVERY_S``."""
+        if self._game_checked_at is None or now - self._game_checked_at >= self.GAME_CHECK_EVERY_S:
+            self._game_checked_at = now
+            game_running = self._game_running
+            if game_running is None:
+                from src.utils.shader_cache import is_star_citizen_running as game_running
+            try:
+                running = bool(game_running())
+            except Exception as e:
+                logger.debug(f"Game telemetry: could not check for the game ({e})")
+                running = False
+            if not running:
+                self._game_seen_at = None
+            elif self._game_seen_at is None:
+                self._game_seen_at = now
+        return (self._game_seen_at is not None
+                and now - self._game_seen_at >= self.GAME_RUNNING_GRACE_S)
+
+    def run(self):
+        from src.gui.sco_telemetry import (
+            STATUS_LIVE, STATUS_NO_FEED, STATUS_NO_READER, STATUS_PASSPHRASE, STATUS_UNREADABLE,
+            STATUS_WAITING,
+        )
+        from src.utils.sc_telemetry import (
+            TelemetryDecodeError, TelemetryState, decode_frame, open_grpc_stream,
+        )
+        open_stream = self._open_stream
+        if open_stream is None:
+            try:
+                import grpc  # noqa: F401  (only to know it loads)
+            except Exception as e:
+                logger.warning(f"Game telemetry: grpcio could not be loaded ({e})")
+                self._say(STATUS_NO_READER)
+                return
+            open_stream = open_grpc_stream
+        self._say(STATUS_WAITING)
+        failures = 0
+        logged_failure = None           # the code last logged this streak, None for none
+        to_try: list = []               # passphrases still to try this round
+        while not self._stopping():
+            if not to_try:
+                to_try = self._passphrase_order()
+            source, passphrase = to_try.pop(0)
+            refused = False
+            state = TelemetryState()
+            live = False
+            unreadable = False
+            first_data_at = None
+            last_emit = 0.0
+            bad_frames = 0
+            try:
+                stream = open_stream(self._address, passphrase)
+                with self._lock:
+                    self._stream = stream
+                if self._stopping():
+                    break
+                for data in stream:
+                    if self._stopping():
+                        break
+                    now = self._clock()
+                    if first_data_at is None:
+                        first_data_at = now
+                    try:
+                        frame = decode_frame(data)
+                    except TelemetryDecodeError as e:
+                        frame = None
+                        bad_frames += 1
+                        if bad_frames == 1:
+                            logger.warning(f"Game telemetry: a frame could not be read ({e})")
+                    if frame is None or not frame.recognised:
+                        if (not live and not unreadable
+                                and now - first_data_at >= self.UNREADABLE_AFTER_S):
+                            unreadable = True
+                            logger.warning("Game telemetry: the game sends frames this version "
+                                           "cannot read; its telemetry may have changed")
+                            self._say(STATUS_UNREADABLE)
+                        continue
+                    state.take(frame, now)
+                    if not live:
+                        live = True
+                        failures = 0
+                        logged_failure = None
+                        to_try = []
+                        self._accepted = passphrase
+                        how = f", passphrase from {source}" if source else ""
+                        logger.info(f"Game telemetry: reading the feed at {self._address}{how}")
+                        self.passphrase_source.emit(source)
+                        self._say(STATUS_LIVE)
+                    if now - last_emit >= self.EMIT_INTERVAL_S:
+                        last_emit = now
+                        self.state_changed.emit(state.snapshot())
+            except Exception as e:
+                if not self._stopping():
+                    code = self._grpc_code(e)
+                    if code != logged_failure:
+                        # The usual case is the game not running or not serving
+                        # the feed: said once per streak, then quietly retried.
+                        logged_failure = code
+                        reason = f"{type(e).__name__}, {code}" if code else type(e).__name__
+                        logger.info(f"Game telemetry: no feed at {self._address} ({reason})")
+                    if code in self.REFUSED_CODES:
+                        refused = True
+                        if passphrase == self._accepted:
+                            self._accepted = None
+                        if not to_try:
+                            # Every passphrase there was is refused.
+                            if self._status != STATUS_PASSPHRASE:
+                                logger.warning("Game telemetry: Star Citizen refused the "
+                                               "telemetry passphrase")
+                            self._say(STATUS_PASSPHRASE)
+                    elif code == "UNIMPLEMENTED":
+                        # Something answers, but without the call read here.
+                        if self._status != STATUS_UNREADABLE:
+                            logger.warning("Game telemetry: the game does not offer the "
+                                           "telemetry call this version reads")
+                        self._say(STATUS_UNREADABLE)
+                    elif not live:
+                        self._say(STATUS_NO_FEED if self._game_has_run_a_while(self._clock())
+                                  else STATUS_WAITING)
+            finally:
+                with self._lock:
+                    stream, self._stream = self._stream, None
+                if stream is not None:
+                    try:
+                        stream.cancel()
+                    except Exception as e:
+                        logger.debug(f"Telemetry stream cancel: {e}")
+            if live:
+                self.state_changed.emit(None)
+                if not self._stopping():
+                    logger.info("Game telemetry: the feed stopped")
+            if (live or unreadable) and not self._stopping():
+                self._say(STATUS_WAITING)
+            if self._stopping():
+                break
+            if refused and to_try:
+                continue                # the next passphrase, at once
+            to_try = []
+            delay = self.RECONNECT_DELAYS_S[min(failures, len(self.RECONNECT_DELAYS_S) - 1)]
+            failures += 1
+            self._stop.wait(delay)
 
 
 class ShaderCacheWorker(QThread):
@@ -539,6 +917,55 @@ class BlueprintLogScanWorker(QThread):
             logger.exception(f"Blueprint log scan failed: {e}")
             self.error.emit(str(e))
             self.finished.emit(None)
+
+
+class SmartSyncWorker(QThread):
+    """Run one Smart Sync (#567) off the GUI thread.
+
+    The sync folder is usually a cloud client's folder, and one on a NAS or
+    a OneDrive online-only folder can take a while to answer, so the read,
+    merge and write happen here. Everything it needs is handed in as plain
+    data captured on the main thread, and the merged result goes back in
+    ``finished``; the main-thread slot writes the settings, so the owned set
+    and the ledger are only ever changed on one thread.
+
+    Always emits ``finished`` once: a ``SyncResult``, or None when the folder
+    could not be used (the reason, logged at WARNING, goes in ``error``
+    first, so the global error dialog opens no box for it).
+    """
+
+    finished = pyqtSignal(object)   # smart_sync.SyncResult, or None
+    error = pyqtSignal(str)
+
+    def __init__(self, folder, machine_id, ledger, seeded, last_written, **extra):
+        super().__init__()
+        self._folder = folder
+        self._machine_id = machine_id
+        self._ledger = ledger
+        self._seeded = seeded
+        self._last_written = last_written
+        # Settings and user.ini ledgers and baselines (smart_sync.sync's
+        # keyword arguments), captured on the main thread like the rest.
+        self._extra = extra
+
+    def run(self):
+        from src.utils import smart_sync
+        try:
+            result = smart_sync.sync(
+                self._folder, self._machine_id, self._ledger, self._seeded,
+                last_written=self._last_written, **self._extra,
+            )
+        except OSError as e:
+            logger.warning("Smart Sync: could not use %s: %s", self._folder, e)
+            self.error.emit(str(e))
+            self.finished.emit(None)
+            return
+        except Exception as e:
+            logger.warning("Smart Sync failed: %s", e, exc_info=True)
+            self.error.emit(str(e))
+            self.finished.emit(None)
+            return
+        self.finished.emit(result)
 
 
 class LiveBlueprintLogWorker(QThread):
@@ -723,6 +1150,7 @@ class EnhancementsGeneratorWorker(QThread):
                  mission_headers: dict[str, str] | None = None,
                  mission_header_em_tag: str = AppSettings.DEFAULT_MISSION_HEADER_EM_TAG,
                  mission_detail_fields: dict | None = None,
+                 ships_per_type: str = AppSettings.SHIPS_PER_TYPE_DEFAULT,
                  mission_title_tags: dict | None = None,
                  stats_prepend: bool = False,
                  standardize_earnable_ship_names: bool = False,
@@ -736,6 +1164,7 @@ class EnhancementsGeneratorWorker(QThread):
         self.mission_headers = mission_headers
         self.mission_header_em_tag = mission_header_em_tag
         self.mission_detail_fields = mission_detail_fields
+        self.ships_per_type = ships_per_type
         self.mission_title_tags = mission_title_tags
         self.stats_prepend = stats_prepend
         self.standardize_earnable_ship_names = standardize_earnable_ship_names
@@ -791,7 +1220,11 @@ class EnhancementsGeneratorWorker(QThread):
             # lookup pickles).
             forge_dir    = AppSettings.get_dataforge_cache_leaf()
             english_base = AppSettings.get_base_ini_path(AppSettings.DEFAULT_LANGUAGE)
-            build_key    = AppSettings.get_dataforge_build_key(forge_dir)
+            # With the language's generated-text table in it (#579), so a
+            # table an update changes makes the set read as out of date.
+            text_language = self.language or AppSettings.get_selected_language()
+            build_key    = AppSettings.enhancements_stamp_value(
+                AppSettings.get_dataforge_build_key(forge_dir), text_language)
             tag_stamp    = tag_config_fingerprint(self.tag_configs, self.annotate_mission_descs)
             # Temp files a hard kill left between a write and its swap
             # (atomic_io): the INI folder and the generator's lookup pickle
@@ -870,12 +1303,14 @@ class EnhancementsGeneratorWorker(QThread):
                      mission_headers=self.mission_headers,
                      mission_header_em_tag=self.mission_header_em_tag,
                      mission_detail_fields=self.mission_detail_fields,
+                     ships_per_type=self.ships_per_type,
                      mission_title_tags=self.mission_title_tags,
                      stats_prepend=self.stats_prepend,
                      standardize_earnable_ship_names=self.standardize_earnable_ship_names,
                      rs_ore_name_annotations=self.rs_ore_name_annotations,
                      english_base_ini_path=english_base,
-                     should_cancel=self.isInterruptionRequested)
+                     should_cancel=self.isInterruptionRequested,
+                     language=text_language)
             logger.info("Enhancements generation worker: mod.main() completed successfully")
 
             # Record which Tag Builder config these INIs were generated

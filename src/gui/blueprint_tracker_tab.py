@@ -559,11 +559,11 @@ class BlueprintTrackerTab(QWidget):
     def set_name_renamer(self, renamer) -> None:
         """Receive the callable Import Owned Blueprints renames its names
         with (#569): it takes a set of normalized names and returns ``(names,
-        {old: new})``, each one saved in another language renamed to its
-        name in the loaded strings (``MainWindow._rename_imported_names``).
-        This tab cannot see the loaded strings or the other languages'
-        files, so the window does the renaming, as a load does with the
-        Owned set."""
+        {old: new})``, each one renamed through its loc key to the name this
+        tab lists for its item, or else to its name in the loaded strings
+        (#638, ``MainWindow._rename_imported_names``). This tab cannot see
+        the loaded strings or the other languages' files, so the window does
+        the renaming, as a load does with the Owned set."""
         self._rename_names = renamer
 
     def _facet_value(self, name: str, attr: str):
@@ -887,9 +887,11 @@ class BlueprintTrackerTab(QWidget):
             return
 
         # #569: a list exported while another language was loaded names its
-        # blueprints in that language. Renamed to the loaded names first, as
-        # a load renames the Owned set, and before match_import_names' #372
-        # recovery, which could fold such a name into a shorter item.
+        # blueprints in that language. They are renamed as a load renames
+        # the Owned set, to the name this tab lists for each item or else to
+        # its loaded name (#638: mission rewards stay English on every
+        # language), and before match_import_names' #372 recovery, which
+        # could fold such a name into a shorter item.
         file_names = imported_names
         renamed: dict = {}
         if self._rename_names is not None:

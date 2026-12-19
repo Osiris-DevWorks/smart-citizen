@@ -22,7 +22,7 @@ from typing import Optional
 
 from PyQt6.QtCore import QThread, pyqtSignal
 
-from src.utils.version import get_version
+from src.utils.version import base_version, get_version, release_candidate
 
 logger = logging.getLogger(__name__)
 
@@ -42,13 +42,14 @@ DOWNLOAD_CHUNK_BYTES = 256 * 1024
 def parse_version(s: str) -> Optional[tuple[int, int, int]]:
     """Parse a ``major.minor.patch`` (optionally ``v``-prefixed) into a tuple.
 
-    Returns ``None`` if the input can't be parsed — callers should treat that
-    as "can't compare" rather than "equal" so we never silently pester on
-    malformed tags.
+    A release-candidate suffix ("4.0.0-rc2") is ignored here; ``is_newer``
+    ranks it. Returns ``None`` if the input can't be parsed — callers should
+    treat that as "can't compare" rather than "equal" so we never silently
+    pester on malformed tags.
     """
     if not s:
         return None
-    s = s.strip().lstrip("vV")
+    s = base_version(s.strip().lstrip("vV"))
     parts = s.split(".")
     if len(parts) < 2:
         return None
@@ -92,7 +93,15 @@ def is_newer(latest: str, current: str) -> bool:
     ct = parse_version(current)
     if lt is None or ct is None:
         return False
-    return lt > ct
+    if lt != ct:
+        return lt > ct
+    # Same release: an RC is older than the final build, and a later RC
+    # newer than an earlier one, so a tester on 4.0.0-rc2 is offered 4.0.0.
+    l_rc = release_candidate(latest.strip().lstrip("vV"))
+    c_rc = release_candidate(current.strip().lstrip("vV"))
+    if c_rc is None:
+        return False
+    return l_rc is None or l_rc > c_rc
 
 
 class AppUpdateCheckWorker(QThread):

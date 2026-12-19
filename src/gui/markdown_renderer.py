@@ -34,6 +34,21 @@ def _convert_markdown_links(text: str) -> str:
     return re.sub(pattern, replacement, text)
 
 
+# Width every image is drawn at, in pixels. QTextBrowser keeps the aspect
+# ratio when only the width is given.
+IMAGE_WIDTH = 480
+
+
+def _convert_markdown_images(text: str) -> str:
+    """Convert markdown images ![alt](src) to HTML <img> tags, IMAGE_WIDTH wide."""
+
+    def _img(match: re.Match) -> str:
+        alt, src = escape(match.group(1)), escape(match.group(2), quote=True)
+        return f'<img src="{src}" alt="{alt}" width="{IMAGE_WIDTH}">'
+
+    return re.sub(r"!\[([^\]]*)\]\(([^\)]+)\)", _img, text)
+
+
 def _convert_markdown_inline(text: str) -> str:
     """Apply inline Markdown (code, links, bold, italic) to a single line.
 
@@ -50,6 +65,8 @@ def _convert_markdown_inline(text: str) -> str:
 
     text = re.sub(r"`([^`]+)`", _stash, text)
 
+    # Images before links, or ![alt](src) reads as "!" and a link.
+    text = _convert_markdown_images(text)
     # Links — do before bold/italic so '_' inside URLs doesn't get chewed.
     text = _convert_markdown_links(text)
 

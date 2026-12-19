@@ -130,3 +130,4 @@ Print:
 - Never combine the merge and push into a single non-interactive run. The user is the gate.
 - The local installer build (step 1) is for the user's pre-merge smoke test only. Do NOT attach it to a GitHub release manually; that races with the workflow.
 - Tester pre-release installers (`installer-preview.yml`) are a separate flow — they produce throwaway artifacts off PR branches; this command produces the canonical release via `release.yml`.
+- Release candidates (`vX.Y.Z-rcN` tags and GitHub pre-releases, `/pre_release` step 10) are not shipped by this command. The final `vX.Y.Z` is built from the same branch with plain `VERSION.TXT`, so it is the last RC without the suffix. The RC pre-releases and tags stay on GitHub; deleting them is the user's call.

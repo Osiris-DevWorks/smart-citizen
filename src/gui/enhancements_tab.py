@@ -86,6 +86,9 @@ class EnhancementsTab(QWidget):
     # the saved set (#532). MainWindow keeps Apply Enhancements red for a
     # pending tick, since Apply saves it first.
     category_ticks_changed = pyqtSignal(bool)
+    # The General Tags "BP Completed" switch changed (saved already).
+    # MainWindow re-weaves the [BP Complete] title tag, as for an Owned change.
+    bp_complete_tag_changed = pyqtSignal()
 
     def __init__(self):
         super().__init__()
@@ -236,6 +239,7 @@ class EnhancementsTab(QWidget):
             ("reputation",    "enhancements.mission_field_reputation"),
             ("blueprints",    "enhancements.mission_field_blueprints"),
             ("ace",           "enhancements.mission_field_ace_pilot"),
+            ("cooldown",      "enhancements.mission_field_cooldown"),
             # #331: "Resource Signatures:" breakdown block in the DETAILS
             # body for Recco Battaglia scan/mining contracts -- one line per
             # targeted ore with its full RS value progression. Independent of
@@ -264,6 +268,9 @@ class EnhancementsTab(QWidget):
             cb.toggled.connect(self._mark_enhancements_dirty)
             mf_row.addWidget(cb)
             self._mission_field_checkboxes[_field] = cb
+            if _field == "spawns":
+                for widget in self._build_ships_per_type(cb):
+                    mf_row.addWidget(widget)
         mf_row.addStretch()
         gl.addLayout(mf_row)
 
@@ -778,6 +785,38 @@ class EnhancementsTab(QWidget):
         time, so the change shows up after the next Generate Enhancements."""
         AppSettings.set_mission_detail_field(field, checked)
 
+    @staticmethod
+    def _ships_per_type_text(value: str) -> str:
+        """A Ships per type choice as the dropdown shows it: the number, or
+        the translated All."""
+        return tr("enhancements.ships_per_type_all") if value == "all" else value
+
+    def _build_ships_per_type(self, hostiles_box: QCheckBox) -> tuple:
+        """The Ships per type label and dropdown beside the Hostiles box: how
+        many ships a type lists under Ship types (AppSettings.SHIPS_PER_TYPE_CHOICES,
+        8 by default, All for every ship). Greyed out while Hostiles is
+        unticked, since it has nothing to shape."""
+        label = QLabel(tr("enhancements.ships_per_type_label"))
+        label.setStyleSheet("font-size: 11px;")
+        combo = NoScrollComboBox()
+        combo.setStyleSheet("font-size: 11px;")
+        combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+        for value in AppSettings.SHIPS_PER_TYPE_CHOICES:
+            combo.addItem(self._ships_per_type_text(value), userData=value)
+        combo.setCurrentIndex(max(combo.findData(AppSettings.get_ships_per_type()), 0))
+        for widget in (label, combo):
+            widget.setToolTip(tr("enhancements.ships_per_type_tooltip"))
+            widget.setEnabled(hostiles_box.isChecked())
+            hostiles_box.toggled.connect(widget.setEnabled)
+        combo.currentIndexChanged.connect(self._on_ships_per_type_changed)
+        self._ships_per_type_label = label
+        self._ships_per_type_combo = combo
+        return label, combo
+
+    def _on_ships_per_type_changed(self, index: int) -> None:
+        AppSettings.set_ships_per_type(self._ships_per_type_combo.itemData(index))
+        self._mark_enhancements_dirty()
+
     # ── Favorites ─────────────────────────────────────────────────────────────
 
     def _build_favorites_group(self) -> QGroupBox:
@@ -1082,6 +1121,7 @@ class EnhancementsTab(QWidget):
             cfg = AppSettings.get_tag_config(cat)
             page = _TagBuilderPage(cat, cfg)
             page.config_changed.connect(self._mark_tag_dirty)
+            page.bp_complete_tag_changed.connect(self.bp_complete_tag_changed.emit)
             self._tag_builder_pages[cat] = page
             self._tag_builder_tabs.addTab(page, _CATEGORY_LABELS[cat])
         gl.addWidget(self._tag_builder_tabs)
@@ -1161,6 +1201,11 @@ class EnhancementsTab(QWidget):
             label = _mf_label_by_field.get(field, field)
             cb.setText(label)
             cb.setToolTip(self._mission_field_tooltip(field, label))
+        self._ships_per_type_label.setText(tr("enhancements.ships_per_type_label"))
+        for i, value in enumerate(AppSettings.SHIPS_PER_TYPE_CHOICES):
+            self._ships_per_type_combo.setItemText(i, self._ships_per_type_text(value))
+        for widget in (self._ships_per_type_label, self._ships_per_type_combo):
+            widget.setToolTip(tr("enhancements.ships_per_type_tooltip"))
         self._mf_note.setText(tr("enhancements.mission_detail_fields_note"))
         self._stats_prepend_check.setText(tr("enhancements.stats_prepend_cb"))
         self._stats_prepend_check.setToolTip(tr("enhancements.stats_prepend_tooltip"))
@@ -1519,6 +1564,9 @@ class _TagBuilderPage(QWidget):
     # Fired on every user-driven config mutation (never during construction)
     # so the tab can light up its Save Tag Changes button.
     config_changed = pyqtSignal()
+    # The General Tags "BP Completed" switch changed (saved already). Not a
+    # config change: MainWindow weaves that tag in, so nothing is generated.
+    bp_complete_tag_changed = pyqtSignal()
 
     def __init__(self, category: str, config: TagConfig, parent: QWidget | None = None):
         super().__init__(parent)
@@ -1933,6 +1981,8 @@ class _TagBuilderPage(QWidget):
         _TITLE_TAG_KEYS = [
             ("rep",       "enhancements.mt_tag_rep_cb"),
             ("blueprint", "enhancements.mt_tag_blueprint_cb"),
+            # Right after BP Tag: [BP Complete] sits next to [BP] in the title.
+            (AppSettings.MISSION_TITLE_TAG_BP_COMPLETE, "enhancements.mt_tag_bp_complete_cb"),
             ("ace",       "enhancements.mt_tag_ace_cb"),
             ("rep_track", "enhancements.mt_tag_rep_track_cb"),
         ]
@@ -1945,7 +1995,15 @@ class _TagBuilderPage(QWidget):
             cb.toggled.connect(
                 lambda checked, f=_field: AppSettings.set_mission_title_tag(f, checked)
             )
-            cb.toggled.connect(self.config_changed.emit)
+            if _field == AppSettings.MISSION_TITLE_TAG_BP_COMPLETE:
+                # Woven in on load like [Owned], not generated: a toggle
+                # re-weaves at once and leaves Save Tag Changes alone.
+                # config_changed would light that button, whose save re-runs
+                # the enhancement generator for a change that needs none
+                # (blueprint_meta.MISSION_BLUEPRINT_DESCS_FILE says why).
+                cb.toggled.connect(self.bp_complete_tag_changed.emit)
+            else:
+                cb.toggled.connect(self.config_changed.emit)
             tags_col.addWidget(cb)
             self._title_tag_checkboxes[_field] = cb
         tags_col.addStretch()
@@ -2178,6 +2236,7 @@ class _TagBuilderPage(QWidget):
             # leaving a stale saved value if one had somehow drifted out of
             # sync).
             _tt_saved = AppSettings.get_mission_title_tags()
+            bp_complete_changed = False
             for field, box in self._title_tag_checkboxes.items():
                 if reset_title_tags:
                     value = AppSettings.get_mission_title_tag_default(field)
@@ -2186,6 +2245,8 @@ class _TagBuilderPage(QWidget):
                     # just mirror them. Writing here would be a no-op at best
                     # and could clobber at worst.
                     value = _tt_saved.get(field, True)
+                if field == AppSettings.MISSION_TITLE_TAG_BP_COMPLETE:
+                    bp_complete_changed = box.isChecked() != value
                 box.blockSignals(True)
                 box.setChecked(value)
                 box.blockSignals(False)
@@ -2194,6 +2255,10 @@ class _TagBuilderPage(QWidget):
             self._set_mt_controls_enabled(self._mt_enable.isChecked())
             self._refresh_preview()
             self.config_changed.emit()
+            # The signals were blocked, and this tag needs a re-weave, not
+            # a generation.
+            if bp_complete_changed:
+                self.bp_complete_tag_changed.emit()
             return
         self._select_combo(self.sep_combo, fresh.separator)
         self._select_combo(self.enc_combo, fresh.enclosing)

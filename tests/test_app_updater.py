@@ -42,7 +42,11 @@ class TestParseVersion:
 
     def test_partial_numeric(self):
         # Mixed alphanumeric should fail rather than partially parse.
-        assert parse_version("0.9.3-rc1") is None
+        assert parse_version("0.9.3-beta") is None
+
+    def test_release_candidate_parses_as_its_release(self):
+        assert parse_version("4.0.0-rc2") == (4, 0, 0)
+        assert parse_version("v4.0.0-RC12") == (4, 0, 0)
 
     def test_large_numbers(self):
         assert parse_version("v100.200.300") == (100, 200, 300)
@@ -157,3 +161,25 @@ class TestPickInstallerAsset:
 
 if __name__ == "__main__":
     pytest.main([__file__, "-v"])
+
+
+class TestIsNewerReleaseCandidates:
+    def test_final_is_newer_than_its_rc(self):
+        assert is_newer("v4.0.0", "4.0.0-rc2") is True
+
+    def test_rc_is_not_newer_than_its_final(self):
+        assert is_newer("4.0.0-rc3", "4.0.0") is False
+
+    def test_later_rc_is_newer(self):
+        assert is_newer("4.0.0-rc3", "4.0.0-rc2") is True
+        assert is_newer("4.0.0-rc10", "4.0.0-rc9") is True
+
+    def test_same_or_earlier_rc_is_not_newer(self):
+        assert is_newer("4.0.0-rc2", "4.0.0-rc2") is False
+        assert is_newer("4.0.0-rc1", "4.0.0-rc2") is False
+
+    def test_older_release_is_not_newer_than_an_rc(self):
+        assert is_newer("3.0.1", "4.0.0-rc1") is False
+
+    def test_next_release_is_newer_than_an_rc(self):
+        assert is_newer("4.0.1", "4.0.0-rc5") is True

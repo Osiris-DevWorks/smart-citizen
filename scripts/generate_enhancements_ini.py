@@ -24,6 +24,7 @@ Usage:
 """
 
 import io
+import json
 import logging
 import os
 import pickle
@@ -133,22 +134,36 @@ try:
     if str(_gen_root) not in sys.path:
         sys.path.insert(0, str(_gen_root))
     from src.utils.blueprint_meta import strip_raw_blueprint_filename_prefix
+    # The [BP Complete] title tag's record of each mission's descriptions.
+    from src.utils.blueprint_meta import (
+        MISSION_BLUEPRINT_DESCS_FILE, write_mission_blueprint_descs,
+    )
+    # Event blueprints CIG files under a $templates folder (the NDB repeaters).
+    from src.utils.blueprint_meta import MANUAL_BLUEPRINT_ITEMS
     # The DataForge cache layout, which pak_extractor (the module that
     # writes it) names once for every reader, and the lookup pickle folder
     # in it, whose leftover temps EnhancementsGeneratorWorker sweeps.
-    from src.utils.pak_extractor import DATAFORGE_LOOKUPS_SUBPATH, DATAFORGE_RECORDS_SUBPATH
+    from src.utils.pak_extractor import (
+        DATAFORGE_LOOKUPS_SUBPATH, DATAFORGE_RECORDS_SUBPATH, DATAFORGE_TAGS_FILE,
+    )
+    # The game's tag tree the extraction saves beside the cache, which
+    # names the ships a mission's spawn tags can pick.
+    from src.utils.dcb_tags import load_tag_database, tag_paths, with_ancestors
     # The curated per-ore RS table and the SCO drawer's crafting index,
     # shared with the Smart Citizen Overlay (see the RS consumers below).
     from src.utils.mining_signatures import MINEABLE_RS_VALUES, ORE_SIGNATURES
     from src.utils.mining_catalog import (
         COMPENDIUM_ORE_ALIASES as _MINING_COMPENDIUM_ORE_ALIASES,
-        CRAFTING_INDEX_FILE, write_crafting_index,
+        CRAFTING_INDEX_FILE, ORDER_ITEM_MATERIAL, ORDER_UNKNOWN_MATERIAL, write_crafting_index,
     )
 except ImportError:  # pragma: no cover — only triggers if src/ is removed
+    ORDER_ITEM_MATERIAL, ORDER_UNKNOWN_MATERIAL = "item:", "unknown:"
     MINEABLE_RS_VALUES = {}  # type: ignore[assignment]
     ORE_SIGNATURES = {}  # type: ignore[assignment]
     _MINING_COMPENDIUM_ORE_ALIASES = {"savrilium": "savrillium"}
     CRAFTING_INDEX_FILE = None  # type: ignore[assignment]
+    MISSION_BLUEPRINT_DESCS_FILE = None  # type: ignore[assignment]
+    MANUAL_BLUEPRINT_ITEMS = ()  # type: ignore[assignment]
     def strip_raw_blueprint_filename_prefix(stem):  # type: ignore[misc]
         for prefix in ("bp_craft_", "bp_rewards_", "bp_"):
             if stem.lower().startswith(prefix):
@@ -157,6 +172,63 @@ except ImportError:  # pragma: no cover — only triggers if src/ is removed
 
     DATAFORGE_RECORDS_SUBPATH = Path("raw") / "libs" / "foundry" / "records"
     DATAFORGE_LOOKUPS_SUBPATH = Path(".lookups")
+    DATAFORGE_TAGS_FILE = "tag_database.json"
+
+    def load_tag_database(path):  # type: ignore[misc]
+        return {}
+
+    def tag_paths(tags):  # type: ignore[misc]
+        return {}
+
+    def with_ancestors(guids, tags):  # type: ignore[misc]
+        return frozenset(guids)
+
+# ── Translated generated text (#579) ──────────────────────────────────────────
+# Every label, word and sentence this script adds goes through _t(), keyed by
+# its English text. main() fills _TEXT from languages/<language>/
+# enhancements.json for the language it generates (src/utils/
+# enhancement_text.py), so a German run writes "Max. TP" where an English run
+# writes "Max HP". A text with no translation stays English, and an English
+# run (or a CLI run, or a test that calls a generator directly) has an empty
+# table and writes exactly what it wrote before. The app loads this script
+# afresh for every run, so the table never outlives one. Only text made for
+# the INIs goes through _t: log lines, cache keys and anything matched later
+# (fire-mode and damage keys, mission flags, spawn buckets) stay English, and
+# are looked up only where a line is written.
+try:
+    from src.utils.enhancement_text import load_table as _load_text_table
+except ImportError:  # pragma: no cover — only triggers if src/ is removed
+    def _load_text_table(language):  # type: ignore[misc]
+        return {}
+
+_TEXT: dict[str, str] = {}
+
+
+def _t(text: str, **values) -> str:
+    """*text* in the language being generated, English when it has no
+    translation. ``{name}`` placeholders are filled from *values*."""
+    out = _TEXT.get(text, text)
+    return out.format(**values) if values else out
+
+
+def _set_text_language(language: "str | None") -> None:
+    """Load the table _t() reads for *language* (None or English: none)."""
+    _TEXT.clear()
+    _TEXT.update(_load_text_table(language))
+
+
+# The two section labels. Code reads the English separators back (the
+# _SCItem sibling copy and the stats-prepend tests), so they stay English
+# until write_ini, which swaps in the translated label as each line is
+# written.
+_SEPARATOR_LABELS = ("--- STATS ---", "--- EFFECT ---")
+
+
+def _localize_separators(value: str) -> str:
+    for label in _SEPARATOR_LABELS:
+        if label in value and label in _TEXT:
+            value = value.replace(label, _TEXT[label])
+    return value
 
 
 # ── Paths ─────────────────────────────────────────────────────────────────────
@@ -282,7 +354,7 @@ def write_ini(path: Path, entries: dict[str, str]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     buf = io.StringIO()
     for k, v in sorted(entries.items()):
-        buf.write(f"{k}={v}\n")
+        buf.write(f"{k}={_localize_separators(v) if _TEXT else v}\n")
     # In one step, so a cut-off run leaves the old INI whole. Same bytes as
     # path.write_text: UTF-8, no BOM, CRLF on Windows.
     atomic_write_text(path, buf.getvalue())
@@ -446,6 +518,13 @@ _LOOKUP_VERSIONS: dict[str, str] = {
     # v16: XML facts only (#522, see the history above).
     "blueprint_pools": "v16",
     "scitem_lookups": "v11",
+    # Each ship entity's own tags, name loc key and file stem
+    # (build_ship_spawn_facts). v2: the stem, for the model fallback. v3: the
+    # bounding-box size, for the Simple summary's order.
+    "ship_spawn_tags": "v3",
+    # Each mission location template's tags and strings
+    # (build_location_region_facts), for the Regions block.
+    "location_regions": "v1",
     "standings": "v3",
     "wearables": "v1",
     "xml_path_index": "v2",
@@ -798,18 +877,18 @@ def _synthesize_description(root: ET.Element, xml_file: Path, key: str) -> str:
         attrs: list[str] = []
         career = vpc.get("vehicleCareer", "")
         if career.startswith("@"):
-            attrs.append(f"Class: {career.lstrip('@')}")
+            attrs.append(f"{_t('Class')}: {career.lstrip('@')}")
         role = vpc.get("vehicleRole", "")
         if role.startswith("@"):
-            attrs.append(f"Role: {role.lstrip('@')}")
+            attrs.append(f"{_t('Role')}: {role.lstrip('@')}")
         crew = vpc.get("crewSize", "")
         if crew:
-            attrs.append(f"Crew: {crew}")
+            attrs.append(f"{_t('Crew')}: {crew}")
         bbox = _find(root, "maxBoundingBoxSize")
         if bbox is not None:
             length = bbox.get("y", "")
             if length:
-                attrs.append(f"Length: {length}m")
+                attrs.append(f"{_t('Length')}: {length}m")
         if attrs:
             parts.append(" | ".join(attrs))
 
@@ -818,14 +897,14 @@ def _synthesize_description(root: ET.Element, xml_file: Path, key: str) -> str:
     if icp is not None:
         item_type = icp.get("itemType", "")
         if item_type:
-            parts.append(f"Item Type: {item_type}")
+            parts.append(f"{_t('Item Type')}: {item_type}")
 
     # 4. Missile tracking signal type
     tp = _find(root, "targetingParams")
     if tp is not None:
         sig = tp.get("trackingSignalType", "")
         if sig:
-            parts.append(f"Tracking: {sig}")
+            parts.append(f"{_t('Tracking')}: {sig}")
 
     return "\n".join(parts) if parts else key.replace("_", " ")
 
@@ -1737,7 +1816,7 @@ def _fire_modes(root: ET.Element, loc: dict | None = None) -> list[str]:
         if "WeaponActionFire" in el.tag:
             # Prefer a clean label from the raw name attribute
             raw_name = (el.get("name") or "").strip()
-            label = _FIRE_MODE_LABELS.get(raw_name.lower())
+            label = _t(_FIRE_MODE_LABELS.get(raw_name.lower(), ""))
             if not label:
                 # Try localized name, stripping brackets. Skip CIG sentinel
                 # loc-keys (e.g. @LOC_PLACEHOLDER) — they resolve to literal
@@ -1855,10 +1934,10 @@ def enhancements_shield(root: ET.Element) -> str:
 
     lines = []
     if hp is not None or regen is not None:
-        lines.append(f"Max HP: {_fmt(hp)}  |  Regen: {_fmt(regen, ' HP/s')}")
+        lines.append(f"{_t('Max HP')}: {_fmt(hp)}  |  {_t('Regen')}: {_fmt(regen, ' HP/s')}")
     delays = []
-    if downed  is not None: delays.append(f"Downed Delay: {_fmt(downed, 's', 1)}")
-    if damaged is not None: delays.append(f"Damaged Delay: {_fmt(damaged, 's', 1)}")
+    if downed  is not None: delays.append(f"{_t('Downed Delay')}: {_fmt(downed, 's', 1)}")
+    if damaged is not None: delays.append(f"{_t('Damaged Delay')}: {_fmt(damaged, 's', 1)}")
     if delays:
         lines.append("  |  ".join(delays))
 
@@ -1866,20 +1945,20 @@ def enhancements_shield(root: ET.Element) -> str:
     energy_resist = _resist_pct(1)
     if phys_resist or energy_resist:
         parts = []
-        if phys_resist: parts.append(f"Phys: {phys_resist}")
-        if energy_resist: parts.append(f"Energy: {energy_resist}")
+        if phys_resist: parts.append(f"{_t('Phys')}: {phys_resist}")
+        if energy_resist: parts.append(f"{_t('Energy')}: {energy_resist}")
         lines.append("Resist:  " + "  |  ".join(parts))
 
     if em_sig is not None or ir_sig is not None:
         parts = []
-        if em_sig is not None: parts.append(f"EM: {_fmt(em_sig)}")
-        if ir_sig is not None: parts.append(f"IR: {_fmt(ir_sig)}")
+        if em_sig is not None: parts.append(f"{_t('EM')}: {_fmt(em_sig)}")
+        if ir_sig is not None: parts.append(f"{_t('IR')}: {_fmt(ir_sig)}")
         lines.append("Signatures:  " + "  |  ".join(parts))
 
     if pwr is not None:
-        lines.append(f"Power Draw: {_fmt(pwr, ' PU/s')}")
+        lines.append(f"{_t('Power Draw')}: {_fmt(pwr, ' PU/s')}")
     if comp_hp is not None:
-        lines.append(f"Component HP: {_fmt(comp_hp)}")
+        lines.append(f"{_t('Component HP')}: {_fmt(comp_hp)}")
     return "\\n".join(lines)
 
 
@@ -1900,7 +1979,7 @@ def enhancements_missile(root: ET.Element) -> str:
                         try:
                             vel_val = float(velocity)
                             if vel_val > 0:
-                                lines.append(f"Velocity: {vel_val:,.0f} m/s")
+                                lines.append(f"{_t('Velocity')}: {vel_val:,.0f} m/s")
                         except (ValueError, TypeError):
                             pass
 
@@ -1909,7 +1988,7 @@ def enhancements_missile(root: ET.Element) -> str:
                         try:
                             life_val = float(lifetime)
                             if life_val > 0:
-                                lines.append(f"Lifetime: {life_val:.2f}s")
+                                lines.append(f"{_t('Lifetime')}: {life_val:.2f}s")
                         except (ValueError, TypeError):
                             pass
 
@@ -1917,12 +1996,12 @@ def enhancements_missile(root: ET.Element) -> str:
                 if "guidance" in el.tag.lower() or "tracking" in el.tag.lower():
                     guidance_type = el.get("guidanceType") or el.get("type") or el.tag.replace("Guidance", "").replace("Tracking", "")
                     if guidance_type and "none" not in guidance_type.lower():
-                        lines.append(f"Guidance: {guidance_type}")
+                        lines.append(f"{_t('Guidance')}: {guidance_type}")
 
                     # Seeker type (passive vs active)
                     seeker_type = el.get("seekerType") or el.get("seekerMode")
                     if seeker_type and "none" not in seeker_type.lower():
-                        lines.append(f"Seeker: {seeker_type}")
+                        lines.append(f"{_t('Seeker')}: {seeker_type}")
 
                     # Lock-on time (how long to acquire lock)
                     lock_time = el.get("lockTime") or el.get("lockOnTime") or el.get("lockAcquisitionTime")
@@ -1930,7 +2009,7 @@ def enhancements_missile(root: ET.Element) -> str:
                         try:
                             time_val = float(lock_time)
                             if time_val > 0:
-                                lines.append(f"Lock Time: {time_val:.2f}s")
+                                lines.append(f"{_t('Lock Time')}: {time_val:.2f}s")
                         except (ValueError, TypeError):
                             pass
 
@@ -1940,7 +2019,7 @@ def enhancements_missile(root: ET.Element) -> str:
                         try:
                             min_val = float(min_lock) / 1000  # Convert to km
                             if min_val > 0:
-                                lines.append(f"Min Lock Range: {min_val:,.1f} km")
+                                lines.append(f"{_t('Min Lock Range')}: {min_val:,.1f} km")
                         except (ValueError, TypeError):
                             pass
 
@@ -1950,7 +2029,7 @@ def enhancements_missile(root: ET.Element) -> str:
                         try:
                             max_val = float(max_lock) / 1000  # Convert to km
                             if max_val > 0:
-                                lines.append(f"Max Lock Range: {max_val:,.1f} km")
+                                lines.append(f"{_t('Max Lock Range')}: {max_val:,.1f} km")
                         except (ValueError, TypeError):
                             pass
 
@@ -1960,7 +2039,7 @@ def enhancements_missile(root: ET.Element) -> str:
                         try:
                             track_val = float(track_range) / 1000  # Convert to km
                             if track_val > 0:
-                                lines.append(f"Tracking Range: {track_val:,.1f} km")
+                                lines.append(f"{_t('Tracking Range')}: {track_val:,.1f} km")
                         except (ValueError, TypeError):
                             pass
 
@@ -1970,7 +2049,7 @@ def enhancements_missile(root: ET.Element) -> str:
                         try:
                             prox_val = float(prox_range)
                             if prox_val > 0:
-                                lines.append(f"Proximity Range: {prox_val:,.0f} m")
+                                lines.append(f"{_t('Proximity Range')}: {prox_val:,.0f} m")
                         except (ValueError, TypeError):
                             pass
 
@@ -1980,7 +2059,7 @@ def enhancements_missile(root: ET.Element) -> str:
                         try:
                             g_val = float(max_g)
                             if g_val > 0:
-                                lines.append(f"Max G-Force: {g_val:.1f}G")
+                                lines.append(f"{_t('Max G-Force')}: {g_val:.1f}G")
                         except (ValueError, TypeError):
                             pass
 
@@ -1989,14 +2068,14 @@ def enhancements_missile(root: ET.Element) -> str:
                         try:
                             turn_val = float(turn_rate)
                             if turn_val > 0:
-                                lines.append(f"Turn Rate: {turn_val:.1f}°/s")
+                                lines.append(f"{_t('Turn Rate')}: {turn_val:.1f}°/s")
                         except (ValueError, TypeError):
                             pass
 
                     # Detonation mode
                     detonation = el.get("detonationMode") or el.get("fuseMode") or el.get("detonationType")
                     if detonation and "none" not in detonation.lower():
-                        lines.append(f"Detonation: {detonation}")
+                        lines.append(f"{_t('Detonation')}: {detonation}")
 
                 # Acceleration / Thrust
                 if "propulsion" in el.tag.lower() or "thruster" in el.tag.lower() or "engine" in el.tag.lower():
@@ -2005,7 +2084,7 @@ def enhancements_missile(root: ET.Element) -> str:
                         try:
                             accel_val = float(accel)
                             if accel_val > 0:
-                                lines.append(f"Acceleration: {accel_val:,.1f} m/s²")
+                                lines.append(f"{_t('Acceleration')}: {accel_val:,.1f} m/s²")
                         except (ValueError, TypeError):
                             pass
 
@@ -2016,7 +2095,7 @@ def enhancements_missile(root: ET.Element) -> str:
                         try:
                             fuel_val = float(fuel_amount)
                             if fuel_val > 0:
-                                lines.append(f"Fuel: {fuel_val:.1f}s")
+                                lines.append(f"{_t('Fuel')}: {fuel_val:.1f}s")
                         except (ValueError, TypeError):
                             pass
             except Exception:
@@ -2041,11 +2120,11 @@ def enhancements_missile(root: ET.Element) -> str:
             return f"{v / 1000:,.1f} km" if v >= 1000 else f"{v:,.0f} m"
 
         if lmn is not None and lmn > 0 and lmx is not None and lmx > 0:
-            lines.append(f"Lock Range: {_fmt_range_m(lmn)} – {_fmt_range_m(lmx)}")
+            lines.append(f"{_t('Lock Range')}: {_fmt_range_m(lmn)} – {_fmt_range_m(lmx)}")
         elif lmn is not None and lmn > 0:
-            lines.append(f"Min Lock Range: {_fmt_range_m(lmn)}")
+            lines.append(f"{_t('Min Lock Range')}: {_fmt_range_m(lmn)}")
         elif lmx is not None and lmx > 0:
-            lines.append(f"Max Lock Range: {_fmt_range_m(lmx)}")
+            lines.append(f"{_t('Max Lock Range')}: {_fmt_range_m(lmx)}")
 
         # Arming — `armTime` (seconds before warhead arms) and
         # `explosionSafetyDistance` (meters within which the missile won't
@@ -2072,12 +2151,12 @@ def enhancements_missile(root: ET.Element) -> str:
 
         arm_parts = []
         if arm_t and arm_t > 0:
-            arm_parts.append(f"Arm Time: {arm_t:.1f}s")
+            arm_parts.append(f"{_t('Arm Time')}: {arm_t:.1f}s")
         if arm_t and arm_t > 0 and speed and speed > 0:
             arm_dist = arm_t * speed
-            arm_parts.append(f"Arm Dist: {_fmt_range_m(arm_dist)}")
+            arm_parts.append(f"{_t('Arm Dist')}: {_fmt_range_m(arm_dist)}")
         if safety and safety > 0:
-            arm_parts.append(f"Min Detonate: {safety:,.0f} m")
+            arm_parts.append(f"{_t('Min Detonate')}: {safety:,.0f} m")
         if arm_parts:
             lines.append("  |  ".join(arm_parts))
 
@@ -2088,10 +2167,10 @@ def enhancements_missile(root: ET.Element) -> str:
             if total_dmg and total_dmg > 0:
                 type_str = ""
                 if breakdown and len(breakdown) == 1:
-                    type_str = f" ({list(breakdown.keys())[0]})"
+                    type_str = f" ({_t(list(breakdown.keys())[0])})"
                 elif breakdown and len(breakdown) > 1:
-                    type_str = " (" + " / ".join(f"{lbl}: {v:.1f}" for lbl, v in breakdown.items()) + ")"
-                lines.append(f"Damage: {_fmt(total_dmg, '', 1)}{type_str}")
+                    type_str = " (" + " / ".join(f"{_t(lbl)}: {v:.1f}" for lbl, v in breakdown.items()) + ")"
+                lines.append(f"{_t('Damage')}: {_fmt(total_dmg, '', 1)}{type_str}")
 
         # Blast radius (warhead explosion radius)
         blast = _attr(root, "ExplosionParams", "maxRadius")
@@ -2105,7 +2184,7 @@ def enhancements_missile(root: ET.Element) -> str:
             try:
                 blast_val = float(blast)
                 if blast_val > 0:
-                    lines.append(f"Blast Radius: {blast_val:,.0f} m")
+                    lines.append(f"{_t('Blast Radius')}: {blast_val:,.0f} m")
             except (ValueError, TypeError):
                 pass
 
@@ -2115,7 +2194,7 @@ def enhancements_missile(root: ET.Element) -> str:
             try:
                 eff_val = float(eff_range) / 1000  # Convert to km
                 if eff_val > 0:
-                    lines.append(f"Effective Range: {eff_val:,.1f} km")
+                    lines.append(f"{_t('Effective Range')}: {eff_val:,.1f} km")
             except (ValueError, TypeError):
                 pass
 
@@ -2125,7 +2204,7 @@ def enhancements_missile(root: ET.Element) -> str:
             try:
                 em_val = float(em_sig)
                 if em_val > 0:
-                    lines.append(f"EM Signature: {em_val:,.0f}")
+                    lines.append(f"{_t('EM Signature')}: {em_val:,.0f}")
             except (ValueError, TypeError):
                 pass
 
@@ -2134,14 +2213,14 @@ def enhancements_missile(root: ET.Element) -> str:
             try:
                 ir_val = float(ir_sig)
                 if ir_val > 0:
-                    lines.append(f"IR Signature: {ir_val:,.0f}")
+                    lines.append(f"{_t('IR Signature')}: {ir_val:,.0f}")
             except (ValueError, TypeError):
                 pass
 
         # Component HP
         comp_hp = _attr(root, "SHealthComponentParams", "Health")
         if comp_hp is not None:
-            lines.append(f"Component HP: {_fmt(comp_hp)}")
+            lines.append(f"{_t('Component HP')}: {_fmt(comp_hp)}")
     except Exception:
         pass
 
@@ -2173,13 +2252,13 @@ def enhancements_bomb_rack(root: ET.Element) -> str:
 
     lines = []
     if size:
-        lines.append(f"Size: S{size}")
+        lines.append(f"{_t('Size')}: S{size}")
     if grade:
-        lines.append(f"Grade: {grade}")
+        lines.append(f"{_t('Grade')}: {grade}")
     if slot_count > 0:
-        lines.append(f"Bomb Slots: {slot_count}")
+        lines.append(f"{_t('Bomb Slots')}: {slot_count}")
     if comp_hp:
-        lines.append(f"Component HP: {_fmt(comp_hp)}")
+        lines.append(f"{_t('Component HP')}: {_fmt(comp_hp)}")
     return "\\n".join(lines) if lines else ""
 
 
@@ -2210,7 +2289,7 @@ def enhancements_radar(root: ET.Element) -> str:
         except (TypeError, ValueError):
             min_v = max_v = None
         if min_v is not None and max_v is not None and max_v > 0:
-            lines.append(f"Aim Assist Range: {min_v:,.0f}–{max_v:,.0f} m")
+            lines.append(f"{_t('Aim Assist Range')}: {min_v:,.0f}–{max_v:,.0f} m")
         break
 
     # Ping cooldown (seconds between active radar pings).
@@ -2219,7 +2298,7 @@ def enhancements_radar(root: ET.Element) -> str:
         if cd:
             try:
                 cd_v = float(cd)
-                lines.append(f"Ping Cooldown: {cd_v:.1f}s")
+                lines.append(f"{_t('Ping Cooldown')}: {cd_v:.1f}s")
             except (TypeError, ValueError):
                 pass
         break
@@ -2241,17 +2320,17 @@ def enhancements_radar(root: ET.Element) -> str:
     if active_capable:
         modes.append("Active")
     if modes:
-        lines.append(f"Detection Mode: {' / '.join(modes)}")
+        lines.append(f"{_t('Detection Mode')}: {' / '.join(modes)}")
 
     # Power consumption.
     pwr = _find_resource(root, "Power")
     if pwr is not None:
-        lines.append(f"Power Draw: {_fmt(pwr, ' PU/s')}")
+        lines.append(f"{_t('Power Draw')}: {_fmt(pwr, ' PU/s')}")
 
     # Component health.
     comp_hp = _attr(root, "SHealthComponentParams", "Health")
     if comp_hp is not None:
-        lines.append(f"Component HP: {_fmt(comp_hp)}")
+        lines.append(f"{_t('Component HP')}: {_fmt(comp_hp)}")
 
     return "\\n".join(lines) if lines else ""
 
@@ -2266,22 +2345,22 @@ def enhancements_cooler(root: ET.Element) -> str:
 
     lines = []
     if cooling is not None:
-        lines.append(f"Cooling Rate: {_fmt(cooling, ' CR/s')}")
+        lines.append(f"{_t('Cooling Rate')}: {_fmt(cooling, ' CR/s')}")
     if pwr is not None:
-        lines.append(f"Power Draw: {_fmt(pwr, ' PU/s')}")
+        lines.append(f"{_t('Power Draw')}: {_fmt(pwr, ' PU/s')}")
     if comp_hp is not None:
-        lines.append(f"Component HP: {_fmt(comp_hp)}")
+        lines.append(f"{_t('Component HP')}: {_fmt(comp_hp)}")
     if em_sig is not None or ir_sig is not None:
         parts = []
-        if em_sig is not None: parts.append(f"EM: {_fmt(em_sig)}")
-        if ir_sig is not None: parts.append(f"IR: {_fmt(ir_sig)}")
+        if em_sig is not None: parts.append(f"{_t('EM')}: {_fmt(em_sig)}")
+        if ir_sig is not None: parts.append(f"{_t('IR')}: {_fmt(ir_sig)}")
         lines.append("Signatures:  " + "  |  ".join(parts))
     if overheat is not None:
         try:
             if float(overheat) < _OVERHEAT_PLACEHOLDER:
-                lines.append(f"Overheat Temp: {_fmt(overheat, 'K')}")
+                lines.append(f"{_t('Overheat Temp')}: {_fmt(overheat, 'K')}")
         except (ValueError, TypeError):
-            lines.append(f"Overheat Temp: {_fmt(overheat, 'K')}")
+            lines.append(f"{_t('Overheat Temp')}: {_fmt(overheat, 'K')}")
     return "\\n".join(lines)
 
 
@@ -2295,22 +2374,22 @@ def enhancements_powerplant(root: ET.Element) -> str:
 
     lines = []
     if gen is not None:
-        lines.append(f"Power Output: {_fmt(gen, ' PU/s')}")
+        lines.append(f"{_t('Power Output')}: {_fmt(gen, ' PU/s')}")
     if comp_hp is not None:
-        lines.append(f"Component HP: {_fmt(comp_hp)}")
+        lines.append(f"{_t('Component HP')}: {_fmt(comp_hp)}")
     if em_sig is not None or ir_sig is not None:
         parts = []
-        if em_sig is not None: parts.append(f"EM: {_fmt(em_sig)}")
-        if ir_sig is not None: parts.append(f"IR: {_fmt(ir_sig)}")
+        if em_sig is not None: parts.append(f"{_t('EM')}: {_fmt(em_sig)}")
+        if ir_sig is not None: parts.append(f"{_t('IR')}: {_fmt(ir_sig)}")
         lines.append("Signatures:  " + "  |  ".join(parts))
     if overheat is not None:
         try:
             if float(overheat) < _OVERHEAT_PLACEHOLDER:
-                lines.append(f"Overheat Temp: {_fmt(overheat, 'K')}")
+                lines.append(f"{_t('Overheat Temp')}: {_fmt(overheat, 'K')}")
         except (ValueError, TypeError):
-            lines.append(f"Overheat Temp: {_fmt(overheat, 'K')}")
+            lines.append(f"{_t('Overheat Temp')}: {_fmt(overheat, 'K')}")
     if distort is not None:
-        lines.append(f"Max Distortion: {_fmt(distort)}")
+        lines.append(f"{_t('Max Distortion')}: {_fmt(distort)}")
     return "\\n".join(lines)
 
 
@@ -2353,37 +2432,37 @@ def enhancements_quantum_drive(root: ET.Element) -> str:
         # Tenths, as Cooldown below: spool times are 4.4, 4.8, 5.3, 8.5... and
         # whole seconds showed 4.8 and 5.3 both as "5s" (#485).
         spool_str = _fmt(spool, "s", 1) if spool else "?"
-        lines.append(f"QT Speed: {speed_mm:,.0f} Mm/s  |  Spool: {spool_str}")
+        lines.append(f"{_t('QT Speed')}: {speed_mm:,.0f} Mm/s  |  {_t('Spool')}: {spool_str}")
     if cooldown is not None:
-        lines.append(f"Cooldown: {_fmt(cooldown, 's', 1)}")
+        lines.append(f"{_t('Cooldown')}: {_fmt(cooldown, 's', 1)}")
     if fuel_req is not None:
-        lines.append(f"Fuel/Gm: {float(fuel_req):.4f}")
+        lines.append(f"{_t('Fuel/Gm')}: {float(fuel_req):.4f}")
     if qt_fuel is not None:
-        lines.append(f"QT Fuel Use: {_fmt(qt_fuel)} μ/s")
+        lines.append(f"{_t('QT Fuel Use')}: {_fmt(qt_fuel)} μ/s")
     if accel1 is not None or accel2 is not None:
         parts = []
         if accel1: parts.append(f"S1: {_fmt(accel1)}")
         if accel2: parts.append(f"S2: {_fmt(accel2)}")
         lines.append("Accel:  " + "  |  ".join(parts))
     if cal_rate is not None:
-        lines.append(f"Cal Rate: {_fmt(cal_rate)}  |  Required: {_fmt(cal_min)}–{_fmt(cal_max)}")
+        lines.append(f"{_t('Cal Rate')}: {_fmt(cal_rate)}  |  {_t('Required')}: {_fmt(cal_min)}–{_fmt(cal_max)}")
     if pwr is not None:
-        lines.append(f"Power Draw: {_fmt(pwr, ' PU/s')}")
+        lines.append(f"{_t('Power Draw')}: {_fmt(pwr, ' PU/s')}")
     if comp_hp is not None:
-        lines.append(f"Component HP: {_fmt(comp_hp)}")
+        lines.append(f"{_t('Component HP')}: {_fmt(comp_hp)}")
     if em_sig is not None or ir_sig is not None:
         parts = []
-        if em_sig is not None: parts.append(f"EM: {_fmt(em_sig)}")
-        if ir_sig is not None: parts.append(f"IR: {_fmt(ir_sig)}")
+        if em_sig is not None: parts.append(f"{_t('EM')}: {_fmt(em_sig)}")
+        if ir_sig is not None: parts.append(f"{_t('IR')}: {_fmt(ir_sig)}")
         lines.append("Signatures:  " + "  |  ".join(parts))
     if overheat is not None:
         try:
             if float(overheat) < _OVERHEAT_PLACEHOLDER:
-                lines.append(f"Overheat Temp: {_fmt(overheat, 'K')}")
+                lines.append(f"{_t('Overheat Temp')}: {_fmt(overheat, 'K')}")
         except (ValueError, TypeError):
-            lines.append(f"Overheat Temp: {_fmt(overheat, 'K')}")
+            lines.append(f"{_t('Overheat Temp')}: {_fmt(overheat, 'K')}")
     if distort is not None:
-        lines.append(f"Max Distortion: {_fmt(distort)}")
+        lines.append(f"{_t('Max Distortion')}: {_fmt(distort)}")
     return "\\n".join(lines)
 
 
@@ -2426,7 +2505,7 @@ def enhancements_mining_laser(root: ET.Element) -> str:
         # Mode label from mannequinTag (laser/tractor) → human label.
         mannequin = fa.find("mannequinTag")
         mtag = mannequin.get("tag") if mannequin is not None else ""
-        mode = {"laser": "Fracture", "tractor": "Extraction"}.get(mtag, f"Beam {idx}")
+        mode = {"laser": _t("Fracture"), "tractor": _t("Extraction")}.get(mtag) or f"{_t('Beam')} {idx}"
 
         dps_el = fa.find("damagePerSecond/DamageInfo")
         dps = dps_el.get("DamageEnergy") if dps_el is not None else None
@@ -2446,23 +2525,23 @@ def enhancements_mining_laser(root: ET.Element) -> str:
             continue
         parts: list[str] = []
         if dps not in (None, "0", "0.0"):
-            parts.append(f"DPS: {_fmt(dps)}")
+            parts.append(f"{_t('DPS')}: {_fmt(dps)}")
         if full_r not in (None, "0", "0.0") or zero_r not in (None, "0", "0.0"):
             # En dash, not the arrow "→" this used to use — the in-game
             # Vehicle Loadout Manager's item-description font has no glyph
             # for it and renders a fallback box character instead (reported
             # on GitHub). The en dash is already used for Energy just below
             # and reads fine there, so it's a safe, tested-working choice.
-            parts.append(f"Range: {_fmt(full_r, 'm')}–{_fmt(zero_r, 'm')}")
+            parts.append(f"{_t('Range')}: {_fmt(full_r, 'm')}–{_fmt(zero_r, 'm')}")
         if e_max not in (None, "0", "0.0"):
             if e_min and e_min != e_max and e_min not in ("0", "0.0"):
-                parts.append(f"Energy: {_fmt(e_min)}–{_fmt(e_max)} PU/s")
+                parts.append(f"{_t('Energy')}: {_fmt(e_min)}–{_fmt(e_max)} PU/s")
             else:
-                parts.append(f"Energy: {_fmt(e_max)} PU/s")
+                parts.append(f"{_t('Energy')}: {_fmt(e_max)} PU/s")
         if heat_s not in (None, "0", "0.0"):
-            parts.append(f"Heat: {_fmt(heat_s)}/s")
+            parts.append(f"{_t('Heat')}: {_fmt(heat_s)}/s")
         if wear_s not in (None, "0", "0.0"):
-            parts.append(f"Wear: {wear_s}/s")
+            parts.append(f"{_t('Wear')}: {wear_s}/s")
         if parts:
             # Plain label, not <EM4>-wrapped — matches every other component
             # extractor (enhancements_shield etc.) and avoids the Vehicle
@@ -2495,7 +2574,7 @@ def enhancements_mining_laser(root: ET.Element) -> str:
                 fval = filter_fm.get("value")
                 if fval and fval not in ("0", "0.0"):
                     sign = "+" if float(fval) > 0 else ""
-                    mod_parts.append(f"Inert Filter: {sign}{fval}%")
+                    mod_parts.append(f"{_t('Inert Filter')}: {sign}{fval}%")
             if mod_parts:
                 lines.append("Modifiers:  " + "  |  ".join(mod_parts))
 
@@ -2503,18 +2582,18 @@ def enhancements_mining_laser(root: ET.Element) -> str:
     # signatures if they happen to be present on a ship-mountable laser.
     comp_hp = _attr(root, "SHealthComponentParams", "Health")
     if comp_hp is not None:
-        lines.append(f"Component HP: {_fmt(comp_hp)}")
+        lines.append(f"{_t('Component HP')}: {_fmt(comp_hp)}")
     distort = _attr(root, "SDistortionParams", "Maximum")
     if distort is not None and distort not in ("0", "0.0"):
-        lines.append(f"Max Distortion: {_fmt(distort)}")
+        lines.append(f"{_t('Max Distortion')}: {_fmt(distort)}")
     em_sig = _attr(root, "EMSignature", "nominalSignature")
     ir_sig = _attr(root, "IRSignature", "nominalSignature")
     if em_sig is not None or ir_sig is not None:
         sig_parts: list[str] = []
         if em_sig is not None and em_sig not in ("0", "0.0"):
-            sig_parts.append(f"EM: {_fmt(em_sig)}")
+            sig_parts.append(f"{_t('EM')}: {_fmt(em_sig)}")
         if ir_sig is not None and ir_sig not in ("0", "0.0"):
-            sig_parts.append(f"IR: {_fmt(ir_sig)}")
+            sig_parts.append(f"{_t('IR')}: {_fmt(ir_sig)}")
         if sig_parts:
             lines.append("Signatures:  " + "  |  ".join(sig_parts))
 
@@ -2557,30 +2636,30 @@ def enhancements_salvage_tool(root: ET.Element) -> str:
 
         parts: list[str] = []
         if hp_rate not in (None, "0", "0.0"):
-            parts.append(f"HP Rate: {_fmt(hp_rate)}/s")
+            parts.append(f"{_t('HP Rate')}: {_fmt(hp_rate)}/s")
         if dmg_rate not in (None, "0", "0.0"):
-            parts.append(f"Damage-Map Rate: {_fmt(dmg_rate)}/s")
+            parts.append(f"{_t('Damage-Map Rate')}: {_fmt(dmg_rate)}/s")
         if eff not in (None, "1", "1.0"):
             # 1.0 is the default no-op — only emit when CIG actually tunes
             # below unity (Renovar Salvage mode runs at 0.7 efficiency).
-            parts.append(f"Material Efficiency: {_fmt(eff, '', 2)}")
+            parts.append(f"{_t('Material Efficiency')}: {_fmt(eff, '', 2)}")
         if h2a not in (None, "0", "0.0"):
-            parts.append(f"HP/Ammo: {_fmt(h2a, '', 2)}")
+            parts.append(f"{_t('HP/Ammo')}: {_fmt(h2a, '', 2)}")
         if ramp_up not in (None, "0", "0.0") or ramp_dn not in (None, "0", "0.0"):
             # Plain "up"/"down" words, not the "↑"/"↓" arrows this used to
             # use — same missing-glyph issue as the mining-laser Range line
             # (see the note there): the in-game item-description font has
             # no glyph for them and shows a fallback box character instead.
-            parts.append(f"Ramp: {_fmt(ramp_up, 's', 1)} up, {_fmt(ramp_dn, 's', 1)} down")
+            parts.append(f"{_t('Ramp')}: {_fmt(ramp_up, 's', 1)} {_t('up')}, {_fmt(ramp_dn, 's', 1)} {_t('down')}")
         if e_max not in (None, "0", "0.0"):
             if e_min and e_min != e_max and e_min not in ("0", "0.0"):
-                parts.append(f"Energy: {_fmt(e_min)}–{_fmt(e_max)} PU/s")
+                parts.append(f"{_t('Energy')}: {_fmt(e_min)}–{_fmt(e_max)} PU/s")
             else:
-                parts.append(f"Energy: {_fmt(e_max)} PU/s")
+                parts.append(f"{_t('Energy')}: {_fmt(e_max)} PU/s")
         if heat_s not in (None, "0", "0.0"):
-            parts.append(f"Heat: {_fmt(heat_s)}/s")
+            parts.append(f"{_t('Heat')}: {_fmt(heat_s)}/s")
         if wear_s not in (None, "0", "0.0"):
-            parts.append(f"Wear: {wear_s}/s")
+            parts.append(f"{_t('Wear')}: {wear_s}/s")
         if parts:
             # Plain label — see the matching note in enhancements_mining_laser.
             lines.append(f"{mode}:  " + "  |  ".join(parts))
@@ -2588,10 +2667,10 @@ def enhancements_salvage_tool(root: ET.Element) -> str:
     # Structural stats (durability / wear) — same pattern as mining lasers.
     comp_hp = _attr(root, "SHealthComponentParams", "Health")
     if comp_hp is not None and comp_hp not in ("0", "0.0"):
-        lines.append(f"Component HP: {_fmt(comp_hp)}")
+        lines.append(f"{_t('Component HP')}: {_fmt(comp_hp)}")
     wear_max = _attr(root, "SWearAccumulatorParams", "MaxLifetimeHours")
     if wear_max is not None and wear_max not in ("0", "0.0"):
-        lines.append(f"Max Lifetime: {_fmt(wear_max, 'h', 1)}")
+        lines.append(f"{_t('Max Lifetime')}: {_fmt(wear_max, 'h', 1)}")
 
     return "\\n".join(lines) if lines else ""
 
@@ -2854,10 +2933,13 @@ def _empty_spawn_breakdown() -> SpawnBreakdown:
     }
 
 
-def _add_spawn(breakdown: SpawnBreakdown, bucket: str, label: str, count: int) -> None:
-    if count <= 0:
+def _add_spawn(breakdown: SpawnBreakdown, bucket: str, label: str, count) -> None:
+    """Add *count* (a number, or ``(fewest, most)``, see _span) to a label."""
+    low, high = _span(count)
+    if high <= 0:
         return
-    breakdown[bucket][label] = breakdown[bucket].get(label, 0) + count
+    old_low, old_high = _span(breakdown[bucket].get(label, 0))
+    breakdown[bucket][label] = _span_value(old_low + low, old_high + high)
 
 
 def _within_excluded_subtree(node: ET.Element, scope: ET.Element,
@@ -2902,8 +2984,184 @@ def _spawn_count(value: str, group: str, attribute: str) -> int:
     return 0
 
 
-def _extract_spawn_counts(element: ET.Element,
-                          exclude_within: str | tuple[str, ...] | None = None) -> SpawnBreakdown:
+# ── What a contract runs with: its merged mission properties ─────────────────
+# A contract's mission properties come from three places, each replacing an
+# earlier one with the same missionVariableName: its template's
+# contractProperties (found by the contract's ``template`` GUID), its
+# handler's contractParams/propertyOverrides, then its own
+# paramOverrides/propertyOverrides. Every spawn group on LIVE sits in one of
+# them (Nov 2026), and 174 released contracts have template ship groups they
+# do not override, most of them template aces, which reading the contract
+# alone missed.
+
+
+def _merged_properties(template_props: "ET.Element | None", handler: "ET.Element | None",
+                       contract: "ET.Element | None") -> list:
+    """The ``MissionProperty`` elements a contract runs with, each name once:
+    the template's (*template_props*, its ``contractProperties``), then the
+    handler's, then the contract's own, a later one taking an earlier one's
+    place. Properties with no name, and two of one name in the same place,
+    are all kept."""
+    sources = (
+        (template_props, "./MissionProperty"),
+        (handler, "./contractParams/propertyOverrides/MissionProperty"),
+        (contract, "./paramOverrides/propertyOverrides/MissionProperty"),
+    )
+    merged: dict = {}
+    for element, path in sources:
+        if element is None:
+            continue
+        own: dict = {}
+        for prop in element.findall(path):
+            own.setdefault(prop.get("missionVariableName") or id(prop), []).append(prop)
+        merged.update(own)
+    return [prop for props in merged.values() for prop in props]
+
+
+# The properties that decide whether a spawn property's groups come at all,
+# by the end of their name: a chance (the weighted mean of its float
+# options, out of *scale*) or a switch (a boolean). A prefix before that end
+# carries over to the spawn properties: AllEncounters_AcePilotChance_BP
+# decides AllEncounters_AcePilot_BP, DropoffLocation2_PercentageChanceOf
+# Encounter_BP decides DropoffLocation2_ShipsToSpawn_BP. LIVE's other
+# chances (AmbushChance_BP, InvisibleTimer_ReinforcementChance_BP, ...) name
+# no spawn property they could stand for, so they are left alone.
+_SPAWN_CHANCE_RULES: tuple[tuple[str, tuple[str, ...], float], ...] = (
+    ("AcePilotChance_BP", ("AcePilot_BP",), 1.0),
+    ("EnableAlliedReinforcements_BP", ("AlliedSpawnDescriptions_BP",), 1.0),
+    ("ReinforcementsSpawnChance_BP", ("ReinforcementsSpawnDescription_BP",), 1.0),
+    ("EscortReinforcementChance_BP", ("EscortReinforcementsWave01_BP",
+                                      "EscortReinforcementsWave02_BP",
+                                      "EscortReinforcementsWave03_BP"), 1.0),
+    ("InterdictionChance_BP", ("InterdictionShips_BP",), 1.0),
+    ("ChanceOfReinforcements_BP", ("Reinforcements_BP",), 1.0),
+    ("PercentageChanceOfEncounter_BP", ("ShipsToSpawn_BP",), 100.0),
+)
+
+
+def _property_value(prop: ET.Element) -> "float | None":
+    """A switch property as 1 or 0, or a chance property's weighted mean;
+    None when it holds neither."""
+    switch = prop.find(".//MissionPropertyValue_Boolean")
+    if switch is not None:
+        return 1.0 if switch.get("value") == "1" else 0.0
+    total = weights = 0.0
+    for option in prop.findall(".//MissionPropertyValueOption_Float"):
+        try:
+            value = float(option.get("value", ""))
+            weight = float(option.get("weighting", "1"))
+        except ValueError:
+            continue
+        if weight > 0 and value == value and abs(value) != float("inf"):
+            total += value * weight
+            weights += weight
+    return total / weights if weights else None
+
+
+def _spawn_chances(props) -> dict[str, float]:
+    """Each spawn property's chance of coming, from 0 to 1, for the spawn
+    properties a chance or switch among *props* decides
+    (_SPAWN_CHANCE_RULES); one not named here comes for certain."""
+    chances: dict[str, float] = {}
+    for prop in props:
+        name = prop.get("missionVariableName") or ""
+        for ending, targets, scale in _SPAWN_CHANCE_RULES:
+            prefix = name[: -len(ending)]
+            if not name.endswith(ending) or (prefix and not prefix.endswith("_")):
+                continue
+            value = _property_value(prop)
+            if value is not None:
+                for target in targets:
+                    chances[prefix + target] = min(max(value / scale, 0.0), 1.0)
+            break
+    return chances
+
+
+def _group_chance(group: ET.Element, chances: "dict[str, float] | None") -> float:
+    """The chance a spawn group comes: its property's, 1 when none decides it."""
+    if not chances:
+        return 1.0
+    node = group.getparent()
+    while node is not None:
+        if node.tag == "MissionProperty":
+            return chances.get(node.get("missionVariableName") or "", 1.0)
+        node = node.getparent()
+    return 1.0
+
+
+def _chance_text(chance: float) -> str:
+    """``10%``, or ``<1%`` for a chance that rounds to nothing."""
+    percent = round(chance * 100)
+    return f"{percent}%" if percent >= 1 else "<1%"
+
+
+def _contract_spawn_scopes(props: list, contract: ET.Element) -> tuple[list, bool]:
+    """Where a contract's spawn groups are, as ``(element, exclude_within)``
+    scopes: each of its merged properties (_merged_properties), then its
+    spawn groups that sit in no property (none on LIVE, Nov 2026; kept for a
+    file that places them so). The flag says whether the contract has a
+    spawn group of its own at all; one without inherits its handler's
+    groups that sit in no property."""
+    own = contract.find(".//SpawnDescription_ShipGroup") is not None or \
+        contract.find(".//SpawnDescription_NPC_Group") is not None
+    scopes: list = [(prop, None) for prop in props]
+    if own:
+        scopes.append((contract, ("MissionProperty",)))
+    return scopes, own
+
+
+def _groups_in(element, exclude_within, tag: str):
+    """The *tag* spawn groups in *element* outside *exclude_within*, or in each
+    ``(element, exclude_within)`` scope when *element* is a list of them."""
+    scopes = element if isinstance(element, list) else [(element, exclude_within)]
+    for scope, exclude in scopes:
+        for group in scope.findall(f".//{tag}"):
+            if not _within_excluded_subtree(group, scope, exclude):
+                yield group
+
+
+def _slot_options(group: ET.Element) -> list[list[ET.Element]]:
+    """A ship group's slots, each the ``SpawnDescription_Ship`` options the
+    game picks one of; every slot spawns. A group with no
+    ``SpawnDescription_ShipOptions`` has one slot per ship."""
+    slot_elements = group.findall(".//SpawnDescription_ShipOptions")
+    if slot_elements:
+        return [s.findall("./options/SpawnDescription_Ship") for s in slot_elements]
+    return [[s] for s in group.findall(".//SpawnDescription_Ship")]
+
+
+def _ship_group_span(group: ET.Element, name: str) -> tuple[int, int]:
+    """The fewest and most ships a group spawns: one option per slot, the
+    smallest and the biggest."""
+    low = high = 0
+    for options in _slot_options(group):
+        amounts = [max(_spawn_count(s.get("concurrentAmount", "0"), name, "concurrentAmount"), 0)
+                   for s in options]
+        if amounts:
+            low += min(amounts)
+            high += max(amounts)
+    return low, high
+
+
+# A spawn count in a SpawnBreakdown is a number, or (fewest, most) when the
+# game picks among options of different sizes.
+def _span(count) -> tuple[int, int]:
+    return count if isinstance(count, tuple) else (count, count)
+
+
+def _span_value(low: int, high: int):
+    return low if low == high else (low, high)
+
+
+def _span_text(count) -> str:
+    low, high = _span(count)
+    return f"{low}" if low == high else f"{low}-{high}"
+
+
+def _extract_spawn_counts(element,
+                          exclude_within: str | tuple[str, ...] | None = None,
+                          chances: "dict[str, float] | None" = None,
+                          label_chances: "dict[str, float] | None" = None) -> SpawnBreakdown:
     """Extract a per-bucket per-label breakdown of spawn descriptions.
 
     Parses ``SpawnDescription_ShipGroup`` and ``SpawnDescription_NPC_Group``
@@ -2929,19 +3187,23 @@ def _extract_spawn_counts(element: ET.Element,
     Pre-1.4.1 this returned ``(num_waves, num_enemies, num_not_enemies)`` and
     bucketed everything unrecognized as hostile — see the keyword-table
     docstring for the misclassifications that surfaced.
+
+    *element* may also be a list of ``(element, exclude_within)`` scopes
+    (_contract_spawn_scopes). A ship group counts one option per slot, the
+    game picking one, so a slot of 3 or 4 scouts is ``(3, 4)`` (see _span);
+    adding every option up read a slot of choices as all of them. *chances*
+    (_spawn_chances) leaves out a group whose chance is 0, and
+    *label_chances* gets each label's highest chance of the groups counted.
     """
     breakdown = _empty_spawn_breakdown()
 
-    for sg in element.findall(".//SpawnDescription_ShipGroup"):
-        if _within_excluded_subtree(sg, element, exclude_within):
+    for sg in _groups_in(element, exclude_within, "SpawnDescription_ShipGroup"):
+        chance = _group_chance(sg, chances)
+        if chance <= 0:
             continue
         name = sg.get("Name", "")
-        ships = sg.findall(".//SpawnDescription_Ship")
-        total = sum(
-            _spawn_count(s.get("concurrentAmount", "0"), name, "concurrentAmount")
-            for s in ships
-        )
-        if total <= 0:
+        low, high = _ship_group_span(sg, name)
+        if high <= 0:
             continue
         # Turret ship-groups are reported separately by _extract_turret_info;
         # skipping them here keeps them off the Hostiles tally so the
@@ -2949,46 +3211,35 @@ def _extract_spawn_counts(element: ET.Element,
         # once as Turrets.
         if "turret" in name.lower():
             continue
-        bucket, label = classify_spawn_group(name, "ship")
-        if bucket == SPAWN_UNKNOWN:
-            fallback = _wrapper_hostile_fallback(sg)
-            if fallback is not None:
-                bucket, label = fallback
-        _add_spawn(breakdown, bucket, label, total)
+        bucket, label = _group_bucket(sg, name, "ship")
+        _add_spawn(breakdown, bucket, label, _span_value(low, high))
+        if label_chances is not None:
+            label_chances[label] = max(label_chances.get(label, 0.0), chance)
 
-    for ng in element.findall(".//SpawnDescription_NPC_Group"):
-        if _within_excluded_subtree(ng, element, exclude_within):
+    for ng in _groups_in(element, exclude_within, "SpawnDescription_NPC_Group"):
+        chance = _group_chance(ng, chances)
+        if chance <= 0:
             continue
         name = ng.get("Name", "")
-        auto_settings = ng.findall(".//autoSpawnSettings")
-        total_npcs = 0
-        for auto in auto_settings:
-            max_spawns = auto.get("maxSpawns", "0")
-            if max_spawns != "-1":
-                total_npcs += max(_spawn_count(max_spawns, name, "maxSpawns"), 0)
-            else:
-                max_concurrent = auto.get("maxConcurrentSpawns", "0")
-                if max_concurrent != "-1":
-                    total_npcs += max(
-                        _spawn_count(max_concurrent, name, "maxConcurrentSpawns"), 0
-                    )
-
-        if total_npcs <= 0:
-            m = re.search(r"x\s*(\d+)", name)
-            if m:
-                total_npcs = int(m.group(1))
-
+        total_npcs = _npc_group_total(ng, name)
         if total_npcs <= 0:
             continue
-
-        bucket, label = classify_spawn_group(name, "npc")
-        if bucket == SPAWN_UNKNOWN:
-            fallback = _wrapper_hostile_fallback(ng)
-            if fallback is not None:
-                bucket, label = fallback
+        bucket, label = _group_bucket(ng, name, "npc")
         _add_spawn(breakdown, bucket, label, total_npcs)
+        if label_chances is not None:
+            label_chances[label] = max(label_chances.get(label, 0.0), chance)
 
     return breakdown
+
+
+# Each spawn bucket's heading in MISSION DETAILS, in the order they are
+# written. The first two are the buckets whose ships are listed by name
+# (_extract_spawn_roster); objectives stay a count.
+_ROSTER_HEADERS: tuple[tuple[str, str], ...] = (
+    (SPAWN_HOSTILE,   "Hostiles"),
+    (SPAWN_FRIENDLY,  "Friendlies"),
+)
+_SPAWN_HEADERS = _ROSTER_HEADERS + ((SPAWN_OBJECTIVE, "Objectives"),)
 
 
 def _format_spawn_lines(breakdown: SpawnBreakdown) -> list[str]:
@@ -3006,16 +3257,14 @@ def _format_spawn_lines(breakdown: SpawnBreakdown) -> list[str]:
     ``_wrapper_hostile_fallback`` before they ever land in Unknown.
     """
     lines: list[str] = []
-    for bucket, header in (
-        (SPAWN_HOSTILE,   "Hostiles"),
-        (SPAWN_FRIENDLY,  "Friendlies"),
-        (SPAWN_OBJECTIVE, "Objectives"),
-    ):
+    for bucket, header in _SPAWN_HEADERS:
         items = breakdown.get(bucket) or {}
         if not items:
             continue
-        parts = [f"{lbl} x{cnt}" for lbl, cnt in sorted(items.items())]
-        lines.append(f"<EM4>{header}:</EM4> {', '.join(parts)}")
+        # Sorted by the English label, so the order is the same in every
+        # language and only the words change.
+        parts = [f"{_t(lbl)} x{_span_text(cnt)}" for lbl, cnt in sorted(items.items())]
+        lines.append(f"<EM4>{_t(header)}:</EM4> {', '.join(parts)}")
     return lines
 
 
@@ -3030,8 +3279,1048 @@ def _merge_spawn_breakdowns_max(into: SpawnBreakdown, src: SpawnBreakdown) -> No
     for bucket, items in src.items():
         target = into.setdefault(bucket, {})
         for label, count in items.items():
-            if count > target.get(label, 0):
-                target[label] = count
+            low, high = _span(count)
+            old_low, old_high = _span(target.get(label, 0))
+            target[label] = _span_value(max(low, old_low), max(high, old_high))
+
+
+# ── The ships a mission spawns, and its cooldown ──────────────────────────────
+# A ship spawn option asks for ships by tags (a faction, a difficulty class, a
+# model). The ships it can give are the ship entities that carry every one of
+# its tags, a tag counting for each tag above it (AI/Faction/Criminal for
+# AI/Faction), and none of its negative tags. The tag tree comes from
+# Game2.dcb (src/utils/dcb_tags.py), saved by the extraction as
+# DATAFORGE_TAGS_FILE; without it the Hostiles and Friendlies lines stay the
+# spawn counts they were.
+#
+# Tags in these families set a ship up once it is picked (its behaviour,
+# pilot skill, cargo, crew, the group it joins) and never pick it, so the
+# match leaves them out: no ship carries a group identifier, and each of the
+# others is on one ship at most (LIVE, Nov 2026). Missions/MissionModule and
+# Missions/UnmannedAI look like set-up tags, but the escort and unmanned ships
+# they pick carry them, so they count.
+_SPAWN_SETUP_TAG_FAMILIES: tuple[str, ...] = (
+    "AI/Spawning/Identifier",
+    "AI/SkillDefinitions",
+    "AI/Ship/SpawnFlags",
+    "AI/CargoManifest",
+    "AI/CrewManifest",
+)
+# Left out of a no-match label too: every PU spawn asks for the PU game mode.
+_LABEL_SKIPPED_TAG_FAMILIES = _SPAWN_SETUP_TAG_FAMILIES + ("AI/Spawning/GameMode",)
+# A no-match label's word order: difficulty, faction, then the rest as the
+# option lists them ("Very Easy Ninetails", "Easy Criminal Large Combat Ship").
+_LABEL_TAG_ORDER: tuple[str, ...] = ("AI/Ship/CombatClass/", "AI/Faction/")
+# Model tags. Many mission records still ask for a ship by its model tag
+# (Ship/Model/Hammerhead, Ship/Model/Constellation_Andromeda) while the newer
+# AI ships carry only their series tag, so the exact match finds nothing
+# although the ship is there. Such an option is matched again with the model
+# named by the entity's file name instead (aegs_hammerhead_gs_pu_ai_crim,
+# rsi_constellation_andromeda_gs_pu_ai_crim): 76 of LIVE's 206 options that
+# matched nothing (Nov 2026).
+_MODEL_TAG_PREFIXES: tuple[str, ...] = ("Ship/Model/", "Global/Ship/ShipModel/")
+
+
+# CIG's misspellings in the tag names a type label is made of, put right
+# before the name is split into words: ``CombatRaiting2`` reads ``Combat
+# Rating 2`` (AI/Ship/CombatRaiting1 to 10, LIVE Nov 2026).
+_TAG_NAME_FIXES: tuple[tuple["re.Pattern[str]", str], ...] = (
+    (re.compile(r"Raiting(?=\d|$)"), "Rating "),
+    (re.compile(r"Enemys\b"), "Enemies"),
+)
+
+
+def _tag_words(name: str) -> str:
+    """A tag's name as words: ``VeryEasy`` -> ``Very Easy``,
+    ``Cutlass_Black`` -> ``Cutlass Black``, with CIG's misspellings put
+    right (_TAG_NAME_FIXES)."""
+    for pattern, fix in _TAG_NAME_FIXES:
+        name = pattern.sub(fix, name)
+    return " ".join(re.sub(r"(?<=[a-z0-9])(?=[A-Z])|_+", " ", name).split())
+
+
+class ShipSpawnIndex:
+    """The ships a spawn option's tags can pick, by their in-game names.
+
+    *tags* is the tag tree (``dcb_tags.load_tag_database``), *ships* each ship
+    entity's own tags, name loc key, file stem and size
+    (``build_ship_spawn_facts``; the stem and size may be left off), *loc*
+    the strings of the language being generated and *fallback_loc* the
+    English ones, for a name *loc* lacks. *per_type* is how many ships a
+    type lists under Ship types before the middle ones are counted (the
+    Enhancements tab's Ships per type), 0 for all of them.
+    False when either is empty, which leaves the spawn lines as counts.
+    """
+
+    def __init__(self, tags: dict, ships: list, loc: dict, fallback_loc: dict | None = None,
+                 per_type: int = 8):
+        self._paths = tag_paths(tags)
+        self._ships: list[tuple[frozenset, str, str]] = []
+        self._sizes: dict[str, float] = {}
+        self.per_type = per_type
+        for own, key, *rest in ships:
+            name = " ".join((loc.get(key) or (fallback_loc or {}).get(key) or "").split())
+            if name:
+                stem_text = f"_{rest[0].lower()}_" if rest else ""
+                self._ships.append((with_ancestors(own, tags), name, stem_text))
+                size = float(rest[1]) if len(rest) > 1 else 0.0
+                self._sizes[name] = max(size, self._sizes.get(name, 0.0))
+        self._picks: dict = {}
+
+    def factions(self, positive) -> set[str]:
+        """The factions a spawn option asks for, by their tag names
+        (``Vanduul`` for AI/Faction/Vanduul, ``Criminal`` for one under
+        AI/Faction/Criminal)."""
+        out = set()
+        for g in positive:
+            parts = self._paths.get(g, "").split("/")
+            if len(parts) > 2 and parts[0] == "AI" and parts[1] == "Faction":
+                out.add(parts[2])
+        return out
+
+    def biggest_first(self, names) -> list[str]:
+        """*names* by size, biggest first; equal sizes by name."""
+        return sorted(names, key=lambda n: (-self._sizes.get(n, 0.0), n.casefold()))
+
+    def _match(self, wanted, refused, stem_part: str = "") -> tuple[str, ...]:
+        found = {name for ship_tags, name, stem in self._ships
+                 if refused.isdisjoint(ship_tags) and all(g in ship_tags for g in wanted)
+                 and stem_part in stem}
+        return tuple(sorted(found, key=str.casefold))
+
+    def __bool__(self) -> bool:
+        return bool(self._paths and self._ships)
+
+    def pick(self, positive, negative) -> tuple[tuple[str, ...], str]:
+        """``(names, label)`` for one spawn option: the names of the ships it
+        can give, sorted and each once, and the label its tags make (its type,
+        which names it when no ship matches and which a Simple summary of a
+        big pool shows). Both empty when it asks for no tag that picks a ship.
+        An option whose model tag no ship carries is matched again by the
+        model's name in the entity file names (see _MODEL_TAG_PREFIXES)."""
+        key = (tuple(positive), tuple(negative))
+        if key in self._picks:
+            return self._picks[key]
+        wanted = [g for g in positive
+                  if not self._paths.get(g, "").startswith(_SPAWN_SETUP_TAG_FAMILIES)]
+        names: tuple[str, ...] = ()
+        label = ""
+        if wanted:
+            refused = set(negative)
+            names = self._match(wanted, refused)
+            models = [g for g in wanted if self._paths.get(g, "").startswith(_MODEL_TAG_PREFIXES)]
+            if not names and models:
+                model = self._paths[models[0]].rsplit("/", 1)[-1].lower()
+                names = self._match([g for g in wanted if g not in models], refused,
+                                    f"_{model}_")
+            label = self._label(wanted)
+        self._picks[key] = (names, label)
+        return names, label
+
+    def _label(self, wanted) -> str:
+        paths = [self._paths.get(g, "") for g in wanted]
+        paths = [p for p in paths if p and not p.startswith(_LABEL_SKIPPED_TAG_FAMILIES)]
+        paths.sort(key=lambda p: next(
+            (i for i, prefix in enumerate(_LABEL_TAG_ORDER) if p.startswith(prefix)),
+            len(_LABEL_TAG_ORDER)))
+        words: list[str] = []
+        for p in paths:
+            phrase = _tag_words(p.rsplit("/", 1)[-1])
+            if phrase and phrase.casefold() not in (w.casefold() for w in words):
+                words.append(phrase)
+        return " ".join(words)
+
+
+def _ship_spawn_fact(xml_file) -> tuple[list[str], str, float]:
+    """A ship entity's own tags (the root's ``<tags>``), its name loc key
+    (``VehicleComponentParams`` ``vehicleName``) and its size, the volume of
+    ``VehicleComponentParams``' ``maxBoundingBoxSize`` (0 without one), read
+    only as far as that box, which sits near the top of every ship file."""
+    own: list[str] = []
+    key = ""
+    depth = 0
+    in_params = False
+    with open(xml_file, "rb") as f:
+        for event, el in ET.iterparse(f, events=("start", "end")):
+            if event == "start":
+                depth += 1
+                if el.tag == "VehicleComponentParams":
+                    key = el.get("vehicleName", "")
+                    in_params = True
+                elif in_params and el.tag == "maxBoundingBoxSize":
+                    size = 1.0
+                    for axis in ("x", "y", "z"):
+                        try:
+                            size *= max(float(el.get(axis, "0")), 0.0)
+                        except ValueError:
+                            size = 0.0
+                    return own, key, size
+            else:
+                depth -= 1
+                if el.tag == "VehicleComponentParams":
+                    return own, key, 0.0
+                if depth == 1 and el.tag == "tags":
+                    own = [r.get("value", "") for r in el.findall("Reference")]
+    return own, key, 0.0
+
+
+def build_ship_spawn_facts(spaceships_dir: Path, xml_path_index: dict | None = None,
+                           records_dir: Path | None = None) -> list[tuple]:
+    """``(own tags, name loc key, file stem, size)`` for every ship entity a
+    spawn could pick: AI and player versions alike, templates and ships with
+    no name left out. The stem names the model where the tags do not (see
+    _MODEL_TAG_PREFIXES), and the size orders a Simple summary's ships.
+    XML facts only, so ``_cached_lookup`` keeps it per DataForge build."""
+    if xml_path_index is not None and records_dir is not None:
+        key = spaceships_dir.relative_to(records_dir).as_posix()
+        files = sorted(Path(p) for p in xml_path_index.get(key, []))
+    else:
+        files = sorted(spaceships_dir.glob("*.xml"))
+    facts = []
+    for xml_file in files:
+        if "_template" in xml_file.stem.lower():
+            continue
+        try:
+            own, ref, size = _ship_spawn_fact(xml_file)
+        except (ET.Error, OSError) as e:
+            logger.debug(f"Ship spawn tags: skipped {xml_file.name}: {e}")
+            continue
+        if own and ref.startswith("@") and not _is_sentinel_loc_ref(ref):
+            facts.append((own, ref[1:], xml_file.stem, size))
+    logger.info(f"Ship spawn tags: {len(facts)} ships")
+    return facts
+
+
+# The ShipSpawnIndex the mission generators read, set by _run_gen_missions for
+# its run (as _set_text_language sets _TEXT). None leaves spawn lines as counts.
+_SHIP_SPAWNS: "ShipSpawnIndex | None" = None
+
+
+def _set_ship_spawns(index: "ShipSpawnIndex | None") -> None:
+    global _SHIP_SPAWNS
+    _SHIP_SPAWNS = index if index else None
+
+
+def _group_bucket(group: ET.Element, name: str, kind: str) -> tuple[str, str]:
+    """A spawn group's (bucket, label): by its name, then by the property
+    that holds it (see _wrapper_hostile_fallback)."""
+    bucket, label = classify_spawn_group(name, kind)
+    if bucket == SPAWN_UNKNOWN:
+        fallback = _wrapper_hostile_fallback(group)
+        if fallback is not None:
+            bucket, label = fallback
+    return bucket, label
+
+
+def _npc_group_total(group: ET.Element, name: str) -> int:
+    """How many NPCs an on-foot spawn group brings: its spawn caps, else an
+    ``x N`` in its name."""
+    total = 0
+    for auto in group.findall(".//autoSpawnSettings"):
+        max_spawns = auto.get("maxSpawns", "0")
+        if max_spawns != "-1":
+            total += max(_spawn_count(max_spawns, name, "maxSpawns"), 0)
+        else:
+            max_concurrent = auto.get("maxConcurrentSpawns", "0")
+            if max_concurrent != "-1":
+                total += max(_spawn_count(max_concurrent, name, "maxConcurrentSpawns"), 0)
+    if total <= 0:
+        m = re.search(r"x\s*(\d+)", name)
+        if m:
+            total = int(m.group(1))
+    return total
+
+
+def _ship_group_slots(group: ET.Element, name: str, ships: ShipSpawnIndex) -> "tuple | None":
+    """A ship spawn group's slots, each a tuple of ``(amount, names, label)``
+    choices the game picks one of; every slot spawns. None when a choice asks
+    for no tag that picks a ship, so the group shows as a count instead."""
+    slots = []
+    for choices in _slot_options(group):
+        slot = []
+        for s in choices:
+            amount = _spawn_count(s.get("concurrentAmount", "0"), name, "concurrentAmount")
+            if amount <= 0:
+                continue
+            names, label = ships.pick(
+                [r.get("value", "") for r in s.findall("./tags/tags/Reference")],
+                [r.get("value", "") for r in s.findall("./negativeTags/tags/Reference")],
+            )
+            if not names and not label:
+                return None
+            slot.append((amount, names, label))
+        if slot:
+            slots.append(tuple(slot))
+    return tuple(slots) or None
+
+
+def _hostile_factions(element, ships: ShipSpawnIndex,
+                      exclude_within: str | tuple[str, ...] | None = None,
+                      chances: "dict[str, float] | None" = None) -> frozenset:
+    """The factions *element*'s hostile ship groups ask for
+    (ShipSpawnIndex.factions), a group whose chance is 0 left out, so
+    _variant_names can tell a variant that spawns Vanduul from one that
+    does not. *element* may be a list of scopes, as for
+    _extract_spawn_counts."""
+    out: set[str] = set()
+    for sg in _groups_in(element, exclude_within, "SpawnDescription_ShipGroup"):
+        name = sg.get("Name", "")
+        if "turret" in name.lower() or _group_chance(sg, chances) <= 0:
+            continue
+        if _group_bucket(sg, name, "ship")[0] != SPAWN_HOSTILE:
+            continue
+        for options in _slot_options(sg):
+            for s in options:
+                out |= ships.factions(
+                    [r.get("value", "") for r in s.findall("./tags/tags/Reference")])
+    return frozenset(out)
+
+
+def _shown_slot(slot: tuple) -> tuple:
+    """A slot as it reads: a choice's label counts only where it shows (no
+    ship matched, or a pool big enough to be its type), so two groups whose
+    ships match but whose tags differ read, and merge, as one."""
+    return tuple((amount, names, label if not names or len(names) > _POOL_AS_TYPE_OVER else "")
+                 for amount, names, label in slot)
+
+
+def _add_same_slots(slots: tuple) -> tuple:
+    """*slots* (as they read, _shown_slot) with the slots that pick from the
+    same ships, each at one amount, made one in the first one's place, their
+    amounts added: a group of a 1-ship slot and a 2-ship slot with the same
+    tags is 3 ships from that pool (``3x Criminal ship``, not ``1x Criminal
+    ship and 2x Criminal ship``). A slot whose choices come at different
+    amounts stays as it is."""
+    out: list = []
+    index: dict[tuple, int] = {}
+    for slot in slots:
+        amounts = {amount for amount, _, _ in slot}
+        if len(amounts) != 1:
+            out.append(slot)
+            continue
+        picks = tuple(sorted({(names, label) for _, names, label in slot}))
+        if picks not in index:
+            index[picks] = len(out)
+            out.append(slot)
+            continue
+        first = out[index[picks]]
+        total = first[0][0] + amounts.pop()
+        out[index[picks]] = tuple((total, names, label) for _, names, label in first)
+    return tuple(out)
+
+
+def _extract_spawn_roster(element, ships: ShipSpawnIndex,
+                          exclude_within: str | tuple[str, ...] | None = None,
+                          chances: "dict[str, float] | None" = None) -> tuple:
+    """The hostile and friendly spawn groups of *element*, each
+    ``(bucket, label, ships, chance)``: *ships* the group's slots
+    (_ship_group_slots), or an int, the count of an on-foot group or of a ship
+    group with nothing to name, and *chance* the chance it comes
+    (_spawn_chances; a group whose chance is 0 is left out). Ship groups come
+    first, in file order; on-foot groups follow, one per label with their
+    counts added. Objectives and unknown groups are left out (they stay in the
+    spawn counts), and so are turrets, as _extract_spawn_counts leaves them
+    out. Groups that read the same become one, their amounts added: four
+    recipient groups of one ship each from one pool are four ships from it,
+    and so are two whose ships match but whose tags differ (_shown_slot).
+    Slots of one group that read the same become one too (_add_same_slots).
+    *element* may be a list of scopes, as for _extract_spawn_counts."""
+    ship_groups: dict[tuple, list] = {}
+    for sg in _groups_in(element, exclude_within, "SpawnDescription_ShipGroup"):
+        name = sg.get("Name", "")
+        if "turret" in name.lower():
+            continue
+        chance = _group_chance(sg, chances)
+        if chance <= 0:
+            continue
+        high = _ship_group_span(sg, name)[1]
+        if high <= 0:
+            continue
+        bucket, label = _group_bucket(sg, name, "ship")
+        if bucket not in (SPAWN_HOSTILE, SPAWN_FRIENDLY):
+            continue
+        slots = _ship_group_slots(sg, name, ships)
+        if slots is None:
+            entry = ship_groups.setdefault((bucket, label, None, chance), [None, 0])
+            entry[1] += high
+        else:
+            shown = _add_same_slots(tuple(_shown_slot(slot) for slot in slots))
+            key = (bucket, label, tuple(tuple(sorted(slot)) for slot in shown), chance)
+            entry = ship_groups.setdefault(key, [shown, 0])
+            entry[1] += 1
+    groups: list = []
+    for (bucket, label, _, chance), (slots, times) in ship_groups.items():
+        if slots is None:
+            groups.append((bucket, label, times, chance))
+        else:
+            groups.append((bucket, label, tuple(
+                tuple((amount * times, names, pick_label) for amount, names, pick_label in slot)
+                for slot in slots), chance))
+    npc_totals: dict[tuple[str, str, float], int] = {}
+    for ng in _groups_in(element, exclude_within, "SpawnDescription_NPC_Group"):
+        chance = _group_chance(ng, chances)
+        if chance <= 0:
+            continue
+        name = ng.get("Name", "")
+        total = _npc_group_total(ng, name)
+        if total <= 0:
+            continue
+        bucket, label = _group_bucket(ng, name, "npc")
+        if bucket in (SPAWN_HOSTILE, SPAWN_FRIENDLY):
+            npc_totals[(bucket, label, chance)] = npc_totals.get((bucket, label, chance), 0) + total
+    groups.extend((bucket, label, total, chance)
+                  for (bucket, label, chance), total in npc_totals.items())
+    return tuple(groups)
+
+
+# How _join_words joins a list, by kind: ship names (``A or B``, and with
+# the serial comma ``A, B, or C``) and the parts of a wave that all spawn,
+# on one line (``2x A and 3x B``, ``2x A, 3x B, and 1x C``). Each kind has
+# its text for two items and for three or more, translated through _t, so
+# each language orders the words its own way. Three or more get a text of
+# their own (``{rest}``): English adds the serial comma there, and a
+# language without one leaves it out.
+_LIST_JOINS: dict[str, tuple[str, str]] = {
+    "names": ("{items} or {last}", "{rest}, or {last}"),
+    "parts": ("{items} and {last}", "{rest}, and {last}"),
+}
+
+# The indent of a ship list's lines: no-break spaces, so nothing that trims
+# or collapses plain spaces can take it away. "and ..." lines sit at one
+# step, the choices of a "one of:" at two.
+_ROSTER_INDENT = "  "
+# The spawn labels (_SPAWN_KEYWORD_TABLE) whose groups are numbered Wave 1,
+# Wave 2, ..., in file order (_roster_block): hostile waves when a block has
+# two or more, and target groups when a block has two or more and no waves.
+_WAVE_LABEL = "Hostile Wave"
+_TARGETS_LABEL = "Targets"
+# A wave stays on one line only while no part of it names this many ships:
+# a long list would run into the part after it.
+_ONE_LINE_MAX_NAMES = 3
+# A pool of more than this many ships is shown in a wave as its type, and
+# its ships are named once under Ship types.
+_POOL_AS_TYPE_OVER = 3
+# Under Ship types, a type lists up to the Enhancements tab's Ships per type
+# (AppSettings.SHIPS_PER_TYPE: 4, 8, 16, ... 128, or all) ships, biggest
+# first; a bigger one lists (n - 2) // 2 at each end with the rest counted
+# between them. 8 is the default: on LIVE 4-8 ships is a third of the types,
+# 9-12 almost none and 13 or more the rest.
+_SHIPS_PER_TYPE_DEFAULT = 8
+_SHIPS_PER_TYPE_ALL = "all"
+
+
+def _ships_per_type(value) -> int:
+    """main()'s *ships_per_type* as a number of ships, 0 for all; anything
+    that is neither a number of 4 or more nor "all" is the default."""
+    if str(value).strip().lower() == _SHIPS_PER_TYPE_ALL:
+        return 0
+    try:
+        number = int(value)
+    except (TypeError, ValueError):
+        return _SHIPS_PER_TYPE_DEFAULT
+    return number if number >= 4 else _SHIPS_PER_TYPE_DEFAULT
+
+
+def _join_words(parts: list[str], kind: str) -> str:
+    """*parts* as one phrase, joined as _LIST_JOINS says for *kind*."""
+    if len(parts) == 1:
+        return parts[0]
+    two, many = _LIST_JOINS[kind]
+    head = ", ".join(parts[:-1])
+    return _t(two if len(parts) == 2 else many, items=head, rest=head, last=parts[-1])
+
+
+def _ship_kind(label: str) -> str:
+    """A no-match label as a kind of ship: ``Very Easy Ninetails ship``, or
+    the label as it is when it already ends in "ship"."""
+    if label.casefold().endswith("ship"):
+        return label
+    return _t("{kind} ship", kind=label)
+
+
+def _ship_types_block(pools: dict) -> list[str]:
+    """The ship lists' Ship types: each type a wave named, once, its ships
+    biggest first by bounding-box volume. A type of up to the index's
+    *per_type* ships (all of them at 0) lists them all
+    (``- Easy Criminal ship: Drake Cutlass Black, ..., Anvil Arrow``); a
+    bigger one lists (per_type - 2) // 2 at each end and counts the rest
+    between them (``- Hard Criminal Combat Ship: Crusader A1 Spirit, Aegis
+    Vanguard Harbinger, Aegis Vanguard Warden, (… 7 others), Esperia Talon,
+    Esperia Talon Shrike, Anvil Arrow``). The DataForge records hold no ship
+    mass, and volume ranked better than length on LIVE's types. *pools* maps
+    each pool (``(type, ships)``) to the name it reads as (_ship_pools), in
+    the order the waves name them."""
+    if not pools:
+        return []
+    per_type = _SHIP_SPAWNS.per_type if _SHIP_SPAWNS else _SHIPS_PER_TYPE_DEFAULT
+    lines = [f"<EM4>{_t('Ship types')}:</EM4>"]
+    for (_, names), shown in pools.items():
+        ordered = _SHIP_SPAWNS.biggest_first(names) if _SHIP_SPAWNS else sorted(names)
+        if per_type and len(ordered) > per_type:
+            ends = (per_type - 2) // 2
+            others = _t("(… {count} others)", count=len(ordered) - 2 * ends)
+            ordered = ordered[:ends] + [others] + ordered[-ends:]
+        text = _t("{kind}: {ships}", kind=shown, ships=", ".join(ordered))
+        lines.append(f"- {text}")
+    return lines
+
+
+def _typed_pool(names: tuple, label: str) -> str:
+    """The type a pool reads as in its wave (``Very Hard Criminal Large Combat
+    Ship``) when it has more than _POOL_AS_TYPE_OVER ships and a type, else
+    "". Without a ship index (a test's own groups) every pool is listed."""
+    if _SHIP_SPAWNS and label and len(names) > _POOL_AS_TYPE_OVER:
+        return _ship_kind(label)
+    return ""
+
+
+def _ship_pools(groups) -> dict:
+    """Each pool *groups* show as a type, ``(type, ships)``, mapped to the name
+    it reads as: its type, or, where pools with different ships share a type
+    (their tags differ only in what they leave out), the type numbered in the
+    order the groups name them (``Criminal ship 1``, ``Criminal ship 2``).
+    Pools with the same ships are one. _slot_choices names the pools by it
+    and _ship_types_block lists them."""
+    found: dict[tuple[str, tuple], None] = {}
+    for group in groups:
+        if isinstance(group[2], int):
+            continue
+        for slot in group[2]:
+            for _, names, label in slot:
+                kind = _typed_pool(names, label)
+                if kind:
+                    found.setdefault((kind, names), None)
+    per_kind: dict[str, int] = {}
+    for kind, _ in found:
+        per_kind[kind] = per_kind.get(kind, 0) + 1
+    seen: dict[str, int] = {}
+    pools: dict = {}
+    for kind, names in found:
+        if per_kind[kind] > 1:
+            seen[kind] = seen.get(kind, 0) + 1
+            pools[(kind, names)] = f"{kind} {seen[kind]}"
+        else:
+            pools[(kind, names)] = kind
+    return pools
+
+
+def _slot_choices(slot: tuple, pools: "dict | None" = None) -> list[tuple[str, int]]:
+    """A slot's choices as ``(text, how many ships it names)``: equal ships at
+    different amounts become a range, choices at one amount share one list,
+    and a list reads ``2-3x of A, B, or C`` so the count is not taken for a
+    count of each. A choice no ship matches names its kind of ship, and a
+    pool big enough to be its type (_typed_pool) reads as the name *pools*
+    gives it (_ship_pools), which counts as one name."""
+    ranges: dict[tuple, list[int]] = {}
+    for amount, names, label in slot:
+        low_high = ranges.setdefault((names, label), [amount, amount])
+        low_high[0] = min(low_high[0], amount)
+        low_high[1] = max(low_high[1], amount)
+    by_amount: dict[tuple[int, int], tuple[list[str], list[str]]] = {}
+    for (names, label), (low, high) in ranges.items():
+        named, kinds = by_amount.setdefault((low, high), ([], []))
+        kind = _typed_pool(names, label)
+        if not names:
+            kind = _ship_kind(label) if label else ""
+        elif kind:
+            kind = (pools or {}).get((kind, names), kind)
+        else:
+            named.extend(n for n in names if n not in named)
+            continue
+        if kind and kind not in kinds:
+            kinds.append(kind)
+    out = []
+    for (low, high), (named, kinds) in by_amount.items():
+        items = sorted(named, key=str.casefold) + kinds
+        amount = f"{low}" if low == high else f"{low}-{high}"
+        what = _join_words(items, "names")
+        text = _t("{count}x of {ships}", count=amount, ships=what) if len(items) > 1 \
+            else f"{amount}x {what}"
+        out.append((text, len(items)))
+    return out
+
+
+def _format_roster_group(group: tuple, label: str | None = None,
+                         pools: "dict | None" = None) -> str:
+    """One group's lines, *label* (or the group's own, translated) leading,
+    with its chance when it comes only by chance (``- Ace Pilots (10%
+    chance): ...``); *pools* names the pools shown as types (_ship_pools).
+
+    A group whose every slot is a single choice, with no long list in it,
+    is one line (``- Wave 2: 3x A, 1x of B or C, and 3x D``). Otherwise each
+    choice gets a line: ``- Hostile Wave, one of:`` with its choices under
+    it, and each further slot an ``and ...`` line (``and one of:`` with its
+    own choices under it when it has several). On-foot groups and ship
+    groups with nothing to name are counts (``- Soldiers x6``).
+    """
+    key, ships = group[1], group[2]
+    chance = group[3] if len(group) > 3 else 1.0
+    name = label or _t(key)
+    if chance < 1:
+        name = _t("{label} ({chance} chance)", label=name, chance=_chance_text(chance))
+    if isinstance(ships, int):
+        return f"- {name} x{ships}"
+    slots = [_slot_choices(slot, pools) for slot in ships]
+    if all(len(choices) == 1 for choices in slots) and (
+            len(slots) == 1 or all(c[0][1] < _ONE_LINE_MAX_NAMES for c in slots)):
+        return f"- {name}: " + _join_words([c[0][0] for c in slots], "parts")
+    inner = _ROSTER_INDENT * 2
+    lines: list[str] = []
+    for i, choices in enumerate(slots):
+        texts = [text for text, _ in choices]
+        if i == 0 and len(texts) == 1:
+            lines += [f"- {name}:", _ROSTER_INDENT + texts[0]]
+        elif i == 0:
+            lines.append("- " + _t("{label}, one of:", label=name))
+            lines += [inner + text for text in texts]
+        elif len(texts) == 1:
+            lines.append(_ROSTER_INDENT + _t("and {item}", item=texts[0]))
+        else:
+            lines.append(_ROSTER_INDENT + _t("and one of:"))
+            lines += [inner + text for text in texts]
+    return "\\n".join(lines)
+
+
+def _variant_suffix(numbers: list[int], names: "list[str] | None" = None) -> str:
+    """The variants *numbers* (1-based) stand for: their names (_variant_names)
+    joined with `` / ``, or ``variant 2`` / ``variants 1, 3`` when none has a
+    name (one without a name among named ones is ``variant N``)."""
+    labels = [names[n - 1] if names else "" for n in numbers]
+    if any(labels):
+        return " / ".join(label or _t("variant {n}", n=n) for label, n in zip(labels, numbers))
+    joined = ", ".join(str(n) for n in numbers)
+    return _t("variant {n}", n=joined) if len(numbers) == 1 else _t("variants {n}", n=joined)
+
+
+# The tokens of a contract's debugName that name where it runs
+# (scan_contract_generators' _extract_system). Its system_name falls back to
+# the handler's debugName when it has none, which names no place.
+_SYSTEM_TOKENS = frozenset({"Stanton", "Pyro", "Nyx", "Desert", "ArcCorp", "Crusader"})
+
+
+def _is_system_name(name: str) -> bool:
+    """True for a system_name that names a place (``Nyx``, ``Nyx/Stanton``,
+    ``Pyro RegionA``), not a handler's debugName."""
+    first = (name or "").split(" ")[0]
+    return bool(first) and all(part in _SYSTEM_TOKENS for part in first.split("/"))
+
+
+# ── Regions: CIG's contract regions and the places in them ───────────────────
+# Pyro's contracts are split into Regions A to D: a contract's debugName
+# carries the token (HeadHunters_..._Pyro_RegionB_...), which _extract_system
+# keeps in system_name (``Pyro RegionB``), and its locations are found by the
+# region's tag (Missions/LocationType/System/Pyro/Regions/RegionB). The
+# mission location templates (missiondata/pu_locations) carry that tag on the
+# region's caves, outposts and stations, so _region_places can name each
+# region's planets and stations. The text says ``Pyro Region B`` and ``Pyro
+# Regions B, C, D`` (_place_names), and a Regions block after the flavour text
+# (_regions_block) says where each region it names is.
+_REGION_TOKEN = re.compile(r"Region([A-Z]\d*)")
+
+
+def _region_key(system_name: str) -> "tuple[str, str] | None":
+    """``("Pyro", "RegionB")`` for ``Pyro RegionB``, None for a name with no region."""
+    parts = (system_name or "").split(" ")
+    if len(parts) == 2 and _REGION_TOKEN.fullmatch(parts[1]):
+        return parts[0], parts[1]
+    return None
+
+
+def _place_names(names) -> str:
+    """*names* (system_names) as the text shows them, each once, in order:
+    ``Stanton``, ``Pyro Region B``, and a system's several regions as one
+    ``Pyro Regions B, C, D``."""
+    order: list[tuple[str, str]] = []
+    regions: dict[str, list[str]] = {}
+    for name in names:
+        key = _region_key(name)
+        if key is None:
+            order.append(("place", name))
+            continue
+        system, token = key
+        if system not in regions:
+            regions[system] = []
+            order.append(("regions", system))
+        letter = token[len("Region"):]
+        if letter not in regions[system]:
+            regions[system].append(letter)
+    out = []
+    for kind, value in order:
+        if kind == "place":
+            out.append(value)
+            continue
+        letters = sorted(regions[value])
+        out.append(_t("{system} Region {name}", system=value, name=letters[0])
+                   if len(letters) == 1
+                   else _t("{system} Regions {names}", system=value, names=", ".join(letters)))
+    return ", ".join(dict.fromkeys(out))
+
+
+def build_location_region_facts(locations_dir: Path, xml_path_index: dict | None = None,
+                                records_dir: Path | None = None) -> list[tuple]:
+    """``(file stem, tag GUIDs, ((tag, loc string), ...))`` for every mission
+    location template under *locations_dir* (missiondata/pu_locations): its
+    ``generalTags`` and its string variants (name, address). XML facts only,
+    so ``_cached_lookup`` keeps it per DataForge build; _region_places reads
+    it with the tag tree and the run's strings."""
+    if not locations_dir.exists():
+        return []
+    files = (
+        _index_rglob(xml_path_index, locations_dir, records_dir)
+        if xml_path_index is not None and records_dir is not None
+        else locations_dir.rglob("*.xml")
+    )
+    facts = []
+    for xml_file in sorted(Path(f) for f in files):
+        try:
+            root = _parse_xml_file(xml_file)
+        except (ET.Error, OSError) as e:
+            logger.debug(f"Location regions: skipped {Path(xml_file).name}: {e}")
+            continue
+        tags = tuple(r.get("value", "")
+                     for r in root.findall("./locationData/generalTags/tags/Reference"))
+        strings = tuple((v.get("tag", ""), v.get("string", ""))
+                        for v in root.iter("MissionStringVariant"))
+        if tags:
+            facts.append((Path(xml_file).stem.lower(), tags, strings))
+    logger.info(f"Location regions: {len(facts)} location templates")
+    return facts
+
+
+_SYSTEM_TAG = re.compile(r"Missions/LocationType/System/([^/]+)/([^/]+)")
+_REGION_TAG = re.compile(r"Missions/LocationType/System/([^/]+)/Regions/(Region[A-Z]\d*)")
+_STATION_TAG = re.compile(r"Missions/LocationType/Station/[^/]+/[^/]+/[^/]+")
+_LOCATION_NAME_TAG = "Missions/Text/Name"
+
+
+def _region_places(facts: list, tags: dict, loc: dict,
+                   fallback_loc: dict | None = None) -> dict:
+    """Each region's ``(planets, stations)``, keyed ``(system, token)``.
+
+    A planet is a body one of the region's caves or outposts is on (its
+    ``System/Pyro/Pyro3`` tag), a moon counting as its planet (Pyro5a is
+    Pyro V), named from the strings (``Pyro3=Bloom``); a station's records
+    never add one, since some carry a stray body tag (Patch City's hangar is
+    tagged Bloom, a Gaslight room Monox). A station is in the regions its main
+    record carries, the shortest-named record with its station tag
+    (reststop_..._p3_leo_orb, not ..._orb_clinic), named by that record's
+    name string: one of its rooms tagged for another region (an Orbituary
+    room tagged C) does not move it. On LIVE (Nov 2026): A Pyro I, Monox;
+    Checkmate, Patch City. B Bloom; Orbituary, Starlight Service Station.
+    C Pyro IV, Pyro V; Gaslight. D Terminus; Ruin Station. Rat's Nest, Rod's
+    Fuel and the Terminus stops other than Ruin Station carry no region."""
+    if not facts or not tags:
+        return {}
+    paths = tag_paths(tags)
+
+    def text(key: str) -> str:
+        key = key.lstrip("@")
+        return " ".join((loc.get(key) or (fallback_loc or {}).get(key) or "").split())
+
+    planets: dict[tuple, set] = {}
+    main_station: dict[str, tuple] = {}
+    for stem, guids, strings in facts:
+        tag_texts = [paths.get(g, "") for g in guids]
+        keys = [m.groups() for m in (_REGION_TAG.fullmatch(p) for p in tag_texts) if m]
+        station = next((p for p in tag_texts if _STATION_TAG.fullmatch(p)), None)
+        if station:
+            name = next((text(s) for t, s in strings if paths.get(t, "") == _LOCATION_NAME_TAG), "")
+            if station not in main_station or (len(stem), stem) < main_station[station][:2]:
+                main_station[station] = (len(stem), stem, name, tuple(keys))
+            continue
+        for p in tag_texts:
+            m = _SYSTEM_TAG.fullmatch(p)
+            if m and m.group(2) != "Regions":
+                body = re.sub(r"(?<=\d)[a-z]$", "", m.group(2))
+                for key in keys:
+                    planets.setdefault(key, set()).add(body)
+    stations: dict[tuple, set] = {}
+    for _, _, name, keys in main_station.values():
+        for key in keys:
+            if name:
+                stations.setdefault(key, set()).add(name)
+
+    def body_order(body: str):
+        return [int(x) if x.isdigit() else x for x in re.split(r"(\d+)", body)]
+
+    out = {}
+    for key in set(planets) | set(stations):
+        names = [text(b) or b for b in sorted(planets.get(key, ()), key=body_order)]
+        out[key] = (list(dict.fromkeys(names)),
+                    sorted(stations.get(key, ()), key=str.casefold))
+    return out
+
+
+# The regions' places for the missions run, set by _run_gen_missions (as
+# _SHIP_SPAWNS is). Empty without the tag tree or the location templates.
+_REGION_PLACES: dict = {}
+
+
+def _set_region_places(places: dict) -> None:
+    global _REGION_PLACES
+    _REGION_PLACES = places or {}
+
+
+def _regions_block(keys) -> list[str]:
+    """The Regions block for the regions *keys* name (``(system, token)``):
+    ``- Pyro Region B: Bloom; Orbituary, Starlight Service Station``, one
+    line per region the index knows, in order; nothing when none is known."""
+    lines = []
+    for key in sorted(set(keys)):
+        planets, stations = _REGION_PLACES.get(key, ((), ()))
+        parts = [", ".join(group) for group in (planets, stations) if group]
+        if parts:
+            lines.append(f"- {_place_names([' '.join(key)])}: {'; '.join(parts)}")
+    return [f"<EM4>{_t('Regions')}:</EM4>"] + lines if lines else []
+
+
+# The faction _variant_names names a variant by when nothing else tells it
+# apart: the Vanduul contracts beside a mission's human ones (CIG's _V
+# contracts, CFP_Patrol_Nyx_Easy_V), read from the ships it spawns.
+_VANDUUL_FACTION = "Vanduul"
+
+
+def _place_parts(system_name: str) -> list[str]:
+    """The places a system_name runs in, one per system: ``Nyx/Stanton`` is
+    ``Nyx`` and ``Stanton``, and a region stays with its system (``Pyro
+    RegionB``), so two regions of one system are not one place."""
+    first, _, rest = (system_name or "").partition(" ")
+    return [" ".join(p for p in (part, rest) if p) for part in first.split("/") if part]
+
+
+def _variant_names(members: list[list], regions: "list | None" = None) -> list[str]:
+    """A name for each group of variants that read alike (*members*, each a
+    list of ContractVariant): its star systems where they tell the groups
+    apart (``Stanton, Pyro``, ``Pyro Regions B, C, D``, _place_names), with
+    the combat rating added where it tells every group sharing them apart
+    (``Nyx, Combat 4/7``, the rating alone when all share one system), else
+    ``Vanduul`` on the groups that spawn Vanduul where the others sharing
+    their systems, or some of them, do not (``Nyx`` and ``Nyx, Vanduul``;
+    ``Stanton, Nyx, Pyro`` and ``Nyx, Vanduul``), and a number only
+    where none of these does (``Nyx #1``, ``Nyx #2``); "" for a group with no
+    name at all, which _variant_suffix numbers. *regions*, when given, gets
+    each group's list of the regions its name mentions (``(system, token)``)."""
+    def joined(values) -> str:
+        return ", ".join(dict.fromkeys(v for v in values if v))
+
+    def combat(variants) -> str:
+        parts = ((v.difficulty or "").split(" | ")[0] for v in variants)
+        return joined(p for p in parts if p.startswith(_t("Combat")))
+
+    places = [[v.system_name for v in group if _is_system_name(v.system_name)]
+              for group in members]
+    systems = [_place_names(names) for names in places]
+    # One system for all tells none of them apart, unless the Vanduul name
+    # needs it beside them.
+    one_system = len(set(systems)) == 1
+    combats = [combat(group) for group in members]
+    vanduul = [bool(group) and all(_VANDUUL_FACTION in v.hostile_factions for v in group)
+               for group in members]
+    names = []
+    for i, s in enumerate(systems):
+        sharing = [j for j, s2 in enumerate(systems) if s2 == s]
+        ratings = [combats[j] for j in sharing]
+        base = "" if one_system else s
+        if len(sharing) == 1 and base:
+            names.append(base)
+        elif all(ratings) and len(set(ratings)) == len(ratings):
+            names.append(", ".join(p for p in (base, combats[i]) if p))
+        elif len(sharing) > 1 and any(vanduul[j] for j in sharing) \
+                and not all(vanduul[j] for j in sharing):
+            names.append(", ".join(p for p in (s, _VANDUUL_FACTION if vanduul[i] else "") if p))
+        else:
+            names.append(base)
+    # A Vanduul group named by systems another group also runs in is Vanduul
+    # there too: the Headhunters ambush's Nyx-only Vanduul contract beside
+    # its Stanton, Nyx, Pyro one reads "Nyx, Vanduul", not a second "Nyx".
+    where = [{part for name in group_places for part in _place_parts(name)}
+             for group_places in places]
+    for i, name in enumerate(names):
+        if vanduul[i] and name and name == systems[i] and any(
+                not vanduul[j] and where[i] & where[j] for j in range(len(names)) if j != i):
+            names[i] = f"{name}, {_VANDUUL_FACTION}"
+    if regions is not None:
+        regions.extend(
+            [key for key in map(_region_key, group_places) if key]
+            if s and name.startswith(s) else []
+            for group_places, s, name in zip(places, systems, names))
+    counts = {n: names.count(n) for n in names}
+    seen: dict[str, int] = {}
+    out = []
+    for n in names:
+        if n and counts[n] > 1:
+            # "#1", so the number is not read as part of a region's name
+            # ("Pyro Regions A, B, C, D #1", not "... D 1").
+            seen[n] = seen.get(n, 0) + 1
+            n = f"{n} #{seen[n]}"
+        out.append(n)
+    return out
+
+
+def _cooldown_minutes(value) -> int:
+    try:
+        return max(int(round(float(value))), 0)
+    except (TypeError, ValueError):
+        return 0
+
+
+def _extract_cooldown(availability: "ET.Element | None",
+                      contract: "ET.Element | None" = None) -> "tuple[int, int] | None":
+    """``(personal, abandoned)`` cooldown in minutes, personal 0 when the
+    mission has none. *availability* holds the attributes (a contract
+    handler's ``defaultAvailability``, or a pu_missions record's root);
+    *contract*'s own ``paramOverrides`` win over it. None when there is no
+    *availability*."""
+    if availability is None:
+        return None
+    has = availability.get("hasPersonalCooldown", "0") == "1"
+    personal = _cooldown_minutes(availability.get("personalCooldownTime"))
+    abandoned = _cooldown_minutes(availability.get("abandonedCooldownTime"))
+    if contract is not None:
+        for p in contract.findall("./paramOverrides/boolParamOverrides/ContractBoolParam"):
+            if p.get("param") == "HasPersonalCooldown":
+                has = p.get("value") == "1"
+        for p in contract.findall("./paramOverrides/intParamOverrides/ContractIntParam"):
+            if p.get("param") == "PersonalCooldownTime":
+                personal = _cooldown_minutes(p.get("value"))
+            elif p.get("param") == "AbandonedCooldownTime":
+                abandoned = _cooldown_minutes(p.get("value"))
+    return (personal if has else 0), abandoned
+
+
+def _format_minutes(minutes: int) -> str:
+    """``45 min``, ``1 h``, ``1 h 30 min``, ``2 d``. Units are not translated,
+    as elsewhere in this script."""
+    if minutes < 60:
+        return f"{minutes} min"
+    if minutes % 1440 == 0:
+        return f"{minutes // 1440} d"
+    hours, rest = divmod(minutes, 60)
+    return f"{hours} h" if not rest else f"{hours} h {rest} min"
+
+
+def _ace_chances(variants) -> list[float]:
+    """Each variant's chance of an ace pilot: 0 without one in its spawns,
+    else its ``ace_chance`` (1 for certain)."""
+    return [v.ace_chance if "Ace Pilots" in (v.spawns or {}).get(SPAWN_HOSTILE, {}) else 0.0
+            for v in variants]
+
+
+def _ace_line_text(chances: list[float]) -> str:
+    """The Ace Pilot line's value for a description's variants: ``Yes`` when
+    every one has an ace for certain, ``10% chance`` when each has the same
+    chance, ``up to 33% chance`` otherwise, and "" when none can have one."""
+    if not any(chances):
+        return ""
+    if all(c >= 1 for c in chances):
+        return _t("Yes")
+    if len(set(chances)) == 1:
+        return _t("{chance} chance", chance=_chance_text(chances[0]))
+    return _t("up to {chance} chance", chance=_chance_text(max(chances)))
+
+
+# An abandon cooldown this short is CIG's default and is left out of the
+# Cooldown line (421 missions on LIVE showed "None (abandon: 1 min)").
+_ABANDON_SHOWN_OVER = 1
+
+
+def _format_cooldown(cooldown: "tuple[int, int]") -> str:
+    """``1 h``, ``1 h (abandon: 15 min)`` when abandoning differs and takes
+    more than _ABANDON_SHOWN_OVER minutes, or ``None``."""
+    personal, abandoned = cooldown
+    text = _format_minutes(personal) if personal else _t("None")
+    if abandoned > _ABANDON_SHOWN_OVER and abandoned != personal:
+        text += f" ({_t('abandon: {time}', time=_format_minutes(abandoned))})"
+    return text
+
+
+def _roster_block(header: str, groups: tuple, numbers: "list[int] | None" = None,
+                  pools: "dict | None" = None, names: "list[str] | None" = None) -> list[str]:
+    """A Hostiles or Friendlies heading and its bullets; the heading names
+    the variants it is for when *numbers* is given (by *names*, see
+    _variant_suffix). Two or more hostile waves are numbered, Wave 1, Wave
+    2, ..., in the order the game lists them, and so are two or more target
+    groups in a block with no wave (a patrol's hotspots); any other label
+    that repeats, target groups beside a wave among them, is numbered after
+    its label (``Reinforcements 1``, ``Reinforcements 2``). A lone group
+    keeps its label. *pools* names the pools shown as types (_ship_pools)."""
+    head = _t(header) if not numbers else f"{_t(header)} ({_variant_suffix(numbers, names)})"
+    counts: dict[str, int] = {}
+    for g in groups:
+        counts[g[1]] = counts.get(g[1], 0) + 1
+    lines = [f"<EM4>{head}:</EM4>"]
+    seen: dict[str, int] = {}
+    for g in groups:
+        label = None
+        if counts[g[1]] > 1:
+            seen[g[1]] = seen.get(g[1], 0) + 1
+            if g[1] == _WAVE_LABEL or (g[1] == _TARGETS_LABEL and not counts.get(_WAVE_LABEL)):
+                label = _t("Wave {n}", n=seen[g[1]])
+            else:
+                label = _t("{label} {n}", label=_t(g[1]), n=seen[g[1]])
+        lines.append(_format_roster_group(g, label, pools))
+    return lines
+
+
+def _by_value(values: list) -> list[tuple[object, list[int]]]:
+    """``[(value, [variant numbers])]``: each distinct value with the
+    1-based numbers of the variants that have it, in first-seen order."""
+    out: dict = {}
+    for number, value in enumerate(values, 1):
+        out.setdefault(value, []).append(number)
+    return list(out.items())
+
+
+def _variant_detail_lines(variants: list, show_spawns: bool, show_cooldown: bool,
+                          named_regions: "set | None" = None) -> tuple[list[str], list[str]]:
+    """The roster lines and the cooldown line for one description's variants.
+
+    Variants are grouped by what these lines show of them, so two variants
+    that show the same are one, and a line that is the same for every
+    variant names none. A group is named by what tells it apart
+    (_variant_names: its star systems, else its combat rating, else a
+    number). *named_regions*, when given, gets the regions the written
+    lines name, for _regions_block. Returns ``(roster lines, cooldown lines)``.
+    """
+    # Each variant as what these lines show of it: its groups per
+    # _ROSTER_HEADERS bucket, then its cooldown.
+    displays = [
+        tuple(tuple(g for g in v.roster if g[0] == bucket) if show_spawns else ()
+              for bucket, _ in _ROSTER_HEADERS)
+        + (v.cooldown if show_cooldown else None,)
+        for v in variants
+    ]
+    shown = list(dict.fromkeys(displays))
+    group_regions: list = []
+    names = _variant_names([[v for v, d in zip(variants, displays) if d == s] for s in shown],
+                           group_regions)
+    named: set[int] = set()
+    blocks = []
+    for index, (_, header) in enumerate(_ROSTER_HEADERS):
+        values = _by_value([s[index] for s in shown])
+        blocks += [(header, groups, numbers if len(values) > 1 else None)
+                   for groups, numbers in values if groups]
+    pools = _ship_pools(g for _, groups, _ in blocks for g in groups)
+    roster_lines: list[str] = []
+    for header, groups, numbers in blocks:
+        roster_lines.extend(_roster_block(header, groups, numbers, pools, names))
+        named.update(numbers or ())
+    roster_lines.extend(_ship_types_block(pools))
+    cooldown_lines: list[str] = []
+    values = [(cd, numbers) for cd, numbers in _by_value([s[-1] for s in shown]) if cd is not None]
+    if values:
+        if len(values) == 1 and len(values[0][1]) == len(shown):
+            text = _format_cooldown(values[0][0])
+        else:
+            text = "; ".join(f"{_variant_suffix(numbers, names)}: {_format_cooldown(cd)}"
+                             for cd, numbers in values)
+            for _, numbers in values:
+                named.update(numbers)
+        cooldown_lines.append(f"<EM4>{_t('Cooldown')}:</EM4> {text}")
+    if named_regions is not None:
+        for number in named:
+            named_regions.update(group_regions[number - 1])
+    return roster_lines, cooldown_lines
 
 
 def _extract_turret_info(root: ET.Element) -> str | None:
@@ -3081,11 +4370,11 @@ def _extract_turret_info(root: ET.Element) -> str | None:
     if turret_count == 0 and explicit_hostility is None:
         return None
 
-    count_str = str(turret_count) if turret_count > 0 else "present"
+    count_str = str(turret_count) if turret_count > 0 else _t("present")
 
     if explicit_hostility is False:
-        return f"{count_str} (friendly)"
-    return f"{count_str} (hostile)"
+        return f"{count_str} ({_t('friendly')})"
+    return f"{count_str} ({_t('hostile')})"
 
 
 def _parse_difficulty_rating(value: str) -> int:
@@ -3119,13 +4408,13 @@ def _extract_difficulty(element: ET.Element) -> str:
         if any([combat, complexity, risk, knowledge]):
             parts = []
             if combat:
-                parts.append(f"Combat {combat}/7")
+                parts.append(f"{_t('Combat')} {combat}/7")
             if complexity:
-                parts.append(f"Complexity {complexity}/7")
+                parts.append(f"{_t('Complexity')} {complexity}/7")
             if risk:
-                parts.append(f"Risk {risk}/7")
+                parts.append(f"{_t('Risk')} {risk}/7")
             if knowledge:
-                parts.append(f"Knowledge {knowledge}/7")
+                parts.append(f"{_t('Knowledge')} {knowledge}/7")
             return " | ".join(parts)
 
     # Fallback: simple missionDifficulty attribute (pu_missions)
@@ -3209,15 +4498,15 @@ def enhancements_mission(root: ET.Element, reputation_lookup: dict[str, int] | N
 
     try:
         loc_key = _mission_loc_key(root) or _loc_key(root)
-        lines.append(f"<EM4>Engagement Type:</EM4> {_classify_mission_engagement(loc_key)}")
+        lines.append(f"<EM4>{_t('Engagement Type')}:</EM4> {_t(_classify_mission_engagement(loc_key))}")
 
         flags = _extract_mission_flags(root)
         if _show("mission_type"):
-            lines.append(f"<EM4>Mission Type:</EM4> {', '.join(flags) if flags else 'Standard'}")
+            lines.append(f"<EM4>{_t('Mission Type')}:</EM4> {', '.join(_t(f) for f in flags) if flags else _t('Standard')}")
 
         difficulty = _extract_difficulty(root)
         if difficulty and _show("difficulty"):
-            lines.append(f"<EM4>Difficulty (1-7):</EM4> {difficulty}")
+            lines.append(f"<EM4>{_t('Difficulty (1-7)')}:</EM4> {difficulty}")
 
         total_rep_xp = _extract_mission_xp(root, reputation_lookup)
         if total_rep_xp > 0 and _show("reputation"):
@@ -3237,17 +4526,39 @@ def enhancements_mission(root: ET.Element, reputation_lookup: dict[str, int] | N
         # consistent buckets (e.g. Friendlies "Salvageable Ships") still show.
         _ambiguous = loc_key in spawn_ambiguous_keys if spawn_ambiguous_keys else False
         if _show("spawns"):
-            _bd = _extract_spawn_counts(root)
+            _chances = _spawn_chances(root.iter("MissionProperty"))
+            _bd = _extract_spawn_counts(root, chances=_chances)
             if _ambiguous:
                 _bd[SPAWN_HOSTILE] = {}
-            lines.extend(_format_spawn_lines(_bd))
+            if _SHIP_SPAWNS:
+                # The ships replace the Hostiles and Friendlies counts;
+                # objectives stay a count.
+                _roster = _extract_spawn_roster(root, _SHIP_SPAWNS, chances=_chances)
+                _blocks = [
+                    (_header, tuple(g for g in _roster if g[0] == _bucket))
+                    for _bucket, _header in _ROSTER_HEADERS
+                    if not (_ambiguous and _bucket == SPAWN_HOSTILE)
+                ]
+                _pools = _ship_pools(g for _, _groups in _blocks for g in _groups)
+                for _header, _groups in _blocks:
+                    if _groups:
+                        lines.extend(_roster_block(_header, _groups, pools=_pools))
+                lines.extend(_ship_types_block(_pools))
+                lines.extend(_format_spawn_lines({SPAWN_OBJECTIVE: _bd[SPAWN_OBJECTIVE]}))
+            else:
+                lines.extend(_format_spawn_lines(_bd))
 
         # Turret presence — groups visually with the other hostile-entity
         # tallies so a player sizing up the mission sees enemies + turrets
         # adjacently in the MISSION DETAILS block.
         turret_info = _extract_turret_info(root)
         if turret_info:
-            lines.append(f"<EM4>Turrets:</EM4> {turret_info}")
+            lines.append(f"<EM4>{_t('Turrets')}:</EM4> {turret_info}")
+
+        if _show("cooldown"):
+            _cooldown = _extract_cooldown(root)
+            if _cooldown is not None:
+                lines.append(f"<EM4>{_t('Cooldown')}:</EM4> {_format_cooldown(_cooldown)}")
 
     except Exception:
         pass
@@ -3320,10 +4631,10 @@ def _pool_rank_label(pool_name: str) -> str:
         return ""
     m = _POOL_RANK_RANGE_RE.search(pool_name)
     if m:
-        return f"Rank {m.group(1)}–{m.group(2)}"  # en-dash
+        return f"{_t('Rank')} {m.group(1)}–{m.group(2)}"  # en-dash
     m = _POOL_RANK_SINGLE_RE.search(pool_name)
     if m:
-        return f"Rank {m.group(1)}"
+        return f"{_t('Rank')} {m.group(1)}"
     return ""
 
 
@@ -3476,7 +4787,8 @@ def _warn_if_near_override_miss(fp_items: frozenset[str]) -> None:
 
 def _build_blueprint_body_parts(unique_fps: dict,
                                 allow_overrides: bool = True,
-                                bullet_names: "dict[str, str] | None" = None) -> list[str]:
+                                bullet_names: "dict[str, str] | None" = None,
+                                named_regions: "set | None" = None) -> list[str]:
     """Render a mission's blueprint-pool fingerprints into POTENTIAL
     BLUEPRINTS body text blocks, one per distinct item set.
 
@@ -3516,11 +4828,20 @@ def _build_blueprint_body_parts(unique_fps: dict,
     a bullet line is written, so the overrides, the drift check, the "Set"
     headers and the ordering all keep reading bare names. Without it the
     output is unchanged.
+
+    A header names its systems as _place_names does (``[Pyro Regions A,
+    B]``), and *named_regions*, when given, gets the regions the written
+    headers name, for _regions_block.
     """
     shown = bullet_names or {}
 
     def _bullets(names) -> str:
         return "\\n".join(f"- {shown.get(name, name)}" for name in names)
+
+    def _systems_text(systems) -> str:
+        if named_regions is not None:
+            named_regions.update(key for key in map(_region_key, systems) if key)
+        return _place_names(systems)
 
     if len(unique_fps) == 1:
         items = list(next(iter(unique_fps)))
@@ -3531,7 +4852,7 @@ def _build_blueprint_body_parts(unique_fps: dict,
         only_labels = sorted({l for _, l in only_keys if l})
         if only_labels:
             only_systems = sorted({s for s, _ in only_keys})
-            header = f"{', '.join(only_systems)}, {', '.join(only_labels)}"
+            header = f"{_systems_text(only_systems)}, {', '.join(only_labels)}"
             return [f"<EM4>[{header}]</EM4>\\n" + _bullets(items)]
         return [_bullets(items)]
 
@@ -3543,7 +4864,7 @@ def _build_blueprint_body_parts(unique_fps: dict,
             continue
         systems = sorted({s for s, _ in keys})
         labels = sorted({l for _, l in keys if l})
-        sys_str = ", ".join(systems)
+        sys_str = _systems_text(systems)
         header = f"{sys_str}, {', '.join(labels)}" if labels else sys_str
         header_entries.append((header, fp, keys))
     # Sort by (system/label keys, header text, fingerprint): the keys
@@ -3574,7 +4895,7 @@ def _build_blueprint_body_parts(unique_fps: dict,
     for header, fp in header_entries:
         if header_counts[header] > 1:
             representative = fp[0] if fp else "Unknown"
-            header = f"{header}, {representative} Set"
+            header = f"{header}, " + _t("{item} Set", item=representative)
         named_entries.append((header, fp))
 
     # Pass 2: safety net for the rare case where two colliding sets happen
@@ -3850,11 +5171,16 @@ def _build_template_lookup(
     templates_dir: Path,
     xml_path_index: dict | None = None,
     records_dir: Path | None = None,
+    properties: dict | None = None,
 ) -> dict[str, tuple[str, str]]:
     """Build mapping of contract template UUID → (title_loc_key, desc_loc_key).
 
     Some contracts don't have inline ContractStringParam elements and instead
     inherit title/description from their template via LocID elements.
+
+    *properties*, when given, gets every template's ``contractProperties``
+    element by UUID, titled or not, which a contract's own properties are
+    merged over (_merged_properties).
     """
     lookup: dict[str, tuple[str, str]] = {}
     if not templates_dir.exists():
@@ -3871,6 +5197,10 @@ def _build_template_lookup(
             ref = root.get("__ref", "")
             if not ref:
                 continue
+            if properties is not None:
+                template_props = root.find("contractProperties")
+                if template_props is not None:
+                    properties[ref] = template_props
             title_key = ""
             desc_key = ""
             for lid in root.findall(".//LocID"):
@@ -3950,7 +5280,7 @@ def _format_rs_details_lines(ores: list[str], loc: dict) -> list[str]:
         lines.append(f"<EM4>{label}</EM4>: {' - '.join(str(v) for v in steps)}")
     if not lines:
         return []
-    return ["<EM4>Resource Signatures:</EM4>"] + lines
+    return [f"<EM4>{_t('Resource Signatures')}:</EM4>"] + lines
 
 
 def _build_mineable_rs_name_overrides(loc: dict) -> dict[str, str]:
@@ -4148,6 +5478,17 @@ class ContractVariant(NamedTuple):
     bp_variant: str
     rank_name: str
     rep_track: str
+    # The hostile and friendly groups with their ships (_extract_spawn_roster),
+    # empty without the tag tree, and (personal, abandoned) cooldown minutes
+    # (_extract_cooldown), None when the handler sets no availability.
+    roster: tuple = ()
+    cooldown: "tuple[int, int] | None" = None
+    # The chance its ace pilot comes when its spawns list one (_spawn_chances:
+    # AcePilotChance_BP and the like), 1 for certain.
+    ace_chance: float = 1.0
+    # The factions its hostile ships ask for (_hostile_factions), empty
+    # without the tag tree; _variant_names names a Vanduul variant by it.
+    hostile_factions: frozenset = frozenset()
 
 
 def scan_contract_generators(
@@ -4162,11 +5503,13 @@ def scan_contract_generators(
     standing_track_lookup: dict[str, str] | None = None,
     template_lookup: dict[str, tuple[str, str]] | None = None,
     roots=None,
+    template_properties: dict | None = None,
 ):
     """Scan contract generator XMLs for mission variants with different systems.
 
     *template_lookup* (:func:`_build_template_lookup` of the sibling
-    contracttemplates folder) and *roots* (the parsed contractgen XML roots,
+    contracttemplates folder), *template_properties* (its ``properties``)
+    and *roots* (the parsed contractgen XML roots,
     in file order) let _run_gen_missions hand over the parse it shares with
     the Battaglia RS-tag and calculated-reward scans (#522); each
     is worked out here when omitted, as it always was, so a call with the
@@ -4237,9 +5580,14 @@ def scan_contract_generators(
     # Build template lookup for contracts that inherit title/desc from templates
     if template_lookup is None:
         templates_dir = contractgen_dir.parent / "contracttemplates"
+        if template_properties is None:
+            template_properties = {}
         template_lookup = _build_template_lookup(
-            templates_dir, xml_path_index=xml_path_index, records_dir=records_dir
+            templates_dir, xml_path_index=xml_path_index, records_dir=records_dir,
+            properties=template_properties,
         )
+    if template_properties is None:
+        template_properties = {}
 
     if roots is None:
         roots = _parse_xml_roots(
@@ -4254,7 +5602,7 @@ def scan_contract_generators(
                 (".//ContractGeneratorHandler_List", ".//Contract"),
             ]
 
-            known_systems = {"Stanton", "Pyro", "Nyx", "Desert", "ArcCorp", "Crusader"}
+            known_systems = _SYSTEM_TOKENS
             # Intra-system region markers used by Headhunters / CFP / etc.
             # to partition contracts within a single system (different pools
             # per region). Matches ``RegionA``, ``RegionB1``, etc.
@@ -4304,18 +5652,30 @@ def scan_contract_generators(
                     if has_chain_prereqs:
                         handler_flags.append("Chain")
 
-                    # Extract handler-level spawn breakdown (shared across
-                    # contracts; per-contract overrides win when non-empty).
-                    # Exclude spawns nested inside the handler's CareerContract
-                    # children AND its introContracts' Contract wrapper so the
-                    # fallback inherits only genuine handler-scope defaults,
-                    # not a union of every sibling contract's roster (#186) —
+                    # Extract handler-level spawn breakdown: the spawn groups
+                    # at handler scope that sit in no mission property, which
+                    # a contract with no spawn group of its own inherits (the
+                    # handler's properties reach every contract through
+                    # _merged_properties). Exclude spawns nested inside the
+                    # handler's CareerContract children AND its
+                    # introContracts' Contract wrapper so the fallback
+                    # inherits only genuine handler-scope defaults, not a
+                    # union of every sibling contract's roster (#186) —
                     # including the one-time intro mission's own roster, which
                     # uses the plain <Contract> tag, not <CareerContract>.
+                    handler_scope = ("CareerContract", "Contract", "MissionProperty")
+                    handler_roster: tuple = ()
+                    handler_factions: frozenset = frozenset()
                     try:
                         handler_spawns = _extract_spawn_counts(
-                            handler, exclude_within=("CareerContract", "Contract")
+                            handler, exclude_within=handler_scope
                         )
+                        if _SHIP_SPAWNS:
+                            handler_roster = _extract_spawn_roster(
+                                handler, _SHIP_SPAWNS, exclude_within=handler_scope,
+                            )
+                            handler_factions = _hostile_factions(
+                                handler, _SHIP_SPAWNS, exclude_within=handler_scope)
                     except Exception as e:
                         # Outside the per-contract try, so a failure here used to end
                         # the whole scan. The contracts' own spawns still count.
@@ -4324,6 +5684,9 @@ def scan_contract_generators(
                             f"{type(e).__name__}: {e}"
                         )
                         handler_spawns = _empty_spawn_breakdown()
+                        handler_roster = ()
+                        handler_factions = frozenset()
+                    handler_availability = handler.find("defaultAvailability")
 
                     contracts = handler.findall(contract_xpath)
 
@@ -4533,16 +5896,34 @@ def scan_contract_generators(
                                 if "Starter" not in contract_flags:
                                     contract_flags.append("Starter")
 
-                            # Extract per-contract spawn breakdown; fall back
-                            # to the handler-level breakdown when the contract
-                            # node itself has no spawn descriptions of its own
-                            # (a contract is empty when every bucket is empty).
-                            contract_spawns = _extract_spawn_counts(contract)
-                            spawns = (
-                                contract_spawns
-                                if any(contract_spawns.values())
-                                else handler_spawns
+                            # The spawns the contract runs with: its template's,
+                            # handler's and own mission properties merged by
+                            # name, a group whose chance is 0 left out, and the
+                            # handler's spawns that sit in no property when the
+                            # contract has no spawn group of its own.
+                            props = _merged_properties(
+                                template_properties.get(contract.get("template", "")),
+                                handler, contract,
                             )
+                            chances = _spawn_chances(props)
+                            scopes, own_spawns = _contract_spawn_scopes(props, contract)
+                            label_chances: dict[str, float] = {}
+                            spawns = _extract_spawn_counts(
+                                scopes, chances=chances, label_chances=label_chances)
+                            roster = ()
+                            factions: frozenset = frozenset()
+                            if _SHIP_SPAWNS:
+                                roster = _extract_spawn_roster(
+                                    scopes, _SHIP_SPAWNS, chances=chances)
+                                factions = _hostile_factions(
+                                    scopes, _SHIP_SPAWNS, chances=chances)
+                            if not own_spawns:
+                                for bucket, items in handler_spawns.items():
+                                    for label, count in items.items():
+                                        _add_spawn(spawns, bucket, label, count)
+                                roster += handler_roster
+                                factions |= handler_factions
+                            cooldown = _extract_cooldown(handler_availability, contract)
 
                             # Extract per-contract difficulty
                             contract_difficulty = _extract_difficulty(contract)
@@ -4562,6 +5943,10 @@ def scan_contract_generators(
                                 desc_key=desc_key,
                                 flags=contract_flags,
                                 spawns=spawns,
+                                roster=roster,
+                                cooldown=cooldown,
+                                ace_chance=label_chances.get("Ace Pilots", 1.0),
+                                hostile_factions=factions,
                                 difficulty=contract_difficulty,
                                 has_bp=contract_has_bp,
                                 bp_chance=contract_bp_chance,
@@ -4711,6 +6096,196 @@ def _blueprint_material_uids(root: ET.Element) -> list[str]:
         elif ptype == "CraftingCost_Item":
             uids.append(elem.get("entityClass", ""))
     return uids
+
+
+# A slot's quality ramp, by the element type that states it: "_Linear"
+# scales the stat, "_LinearIntegerAdditive" adds whole units (power plant
+# pips). Any other kind is left out rather than drawn wrong.
+_CRAFT_RAMP_KINDS = {
+    "CraftingGameplayPropertyModifierValueRange_Linear": False,
+    "CraftingGameplayPropertyModifierValueRange_LinearIntegerAdditive": True,
+}
+_ZERO_UUID = "00000000-0000-0000-0000-000000000000"
+
+
+def _float_attr(elem: ET.Element, *names: str) -> float | None:
+    for name in names:
+        raw = elem.get(name)
+        if raw not in (None, ""):
+            try:
+                return float(raw)
+            except ValueError:
+                return None
+    return None
+
+
+def _craft_cost_amount(cost: ET.Element) -> tuple[float, str]:
+    """A cost option's amount and unit: SCU for a ``CraftingCost_Resource``
+    (``quantity/SStandardCargoUnit@standardCargoUnits``, or a centi- or
+    micro-SCU unit should CIG use one), a count of pieces for a
+    ``CraftingCost_Item`` (a bare ``quantity``)."""
+    if _poly_type(cost) == "CraftingCost_Item":
+        return _float_attr(cost, "quantity") or 0.0, "unit"
+    quantity = cost.find("quantity")
+    for unit in (quantity if quantity is not None else []):
+        kind = _poly_type(unit)
+        if kind == "SStandardCargoUnit":
+            return _float_attr(unit, "standardCargoUnits") or 0.0, "scu"
+        if kind == "SCentiCargoUnit":
+            return (_float_attr(unit, "centiSCU") or 0.0) / 100, "scu"
+        if kind == "SMicroCargoUnit":
+            return (_float_attr(unit, "microSCU") or 0.0) / 1_000_000, "scu"
+    return _float_attr(cost, "quantity") or 0.0, "scu"
+
+
+def _craft_slot_modifiers(select: ET.Element) -> list[dict]:
+    """The stats one slot's quality moves: each as ``{"stat": record uuid,
+    "add": bool, "s": [[q_start, q_end, at_start, at_end], ...]}``.
+
+    Read from the slot's own ``context`` only, so a group never takes its
+    inner slots' ramps. A ramp can come in segments (0.95 to 1.0 over
+    0-499, then 1.0 to 1.05 over 500-1000), kept one row each."""
+    context = select.find("context")
+    if context is None:
+        return []
+    mods = []
+    for elem in context.iter():
+        if _poly_type(elem) != "CraftingGameplayPropertyModifierCommon":
+            continue
+        stat = elem.get("gameplayPropertyRecord", "")
+        ranges = elem.find("valueRanges")
+        if not stat or stat == _ZERO_UUID or ranges is None:
+            continue
+        for additive in (False, True):
+            segments = []
+            for rng in ranges:
+                if _CRAFT_RAMP_KINDS.get(_poly_type(rng)) is not additive:
+                    continue
+                prefix = "additiveModifier" if additive else "modifier"
+                start = _float_attr(rng, f"{prefix}AtStart", "modifierAtStart")
+                end = _float_attr(rng, f"{prefix}AtEnd", "modifierAtEnd")
+                if start is None or end is None:
+                    continue
+                segments.append([int(_float_attr(rng, "startQuality") or 0),
+                                 int(_float_attr(rng, "endQuality") or 1000),
+                                 round(start, 4), round(end, 4)])
+            if segments:
+                mods.append({"stat": stat, "add": additive, "s": segments})
+    return mods
+
+
+def _craft_name_info(select: ET.Element) -> tuple[str, str]:
+    """A select's ``nameInfo``: (displayName loc ref, debugName)."""
+    info = select.find("nameInfo")
+    if info is None:
+        return "", ""
+    return info.get("displayName", ""), info.get("debugName", "")
+
+
+def _blueprint_order_facts(root: ET.Element) -> dict | None:
+    """A blueprint's crafting slots for the SCO Order tab, or None.
+
+    Reads the first tier's ``mandatoryCost``: a ``CraftingCost_Select``
+    whose options are slots (a select holding materials) or groups (a select
+    holding selects). A group that needs fewer of its options than it has
+    ("any 2 of these 3") is a pick: its slots carry the pick's index in
+    ``"g"``. Each slot is ``{"name": loc ref, "debug": debugName, "mat":
+    material uuid, "u": "scu"|"unit", "q": amount, "min": lowest quality,
+    "mods": [...]}``. Every slot has one material today; a slot with several
+    ("choose one material") keeps the first.
+    """
+    tier = next((e for e in root.iter() if _poly_type(e) == "CraftingBlueprintTier"), None)
+    mandatory = (tier if tier is not None else root).find(".//mandatoryCost")
+    if mandatory is None:
+        return None
+    top = next((c for c in mandatory if _poly_type(c) == "CraftingCost_Select"), None)
+    if top is None:
+        return None
+    slots: list[dict] = []
+    picks: list[dict] = []
+
+    def walk(select: ET.Element, group: int | None) -> None:
+        options = select.find("options")
+        children = list(options) if options is not None else []
+        inner = [c for c in children if _poly_type(c) == "CraftingCost_Select"]
+        costs = [c for c in children
+                 if _poly_type(c) in ("CraftingCost_Resource", "CraftingCost_Item")]
+        if inner:
+            need = int(_float_attr(select, "count") or len(inner))
+            if 0 < need < len(inner):
+                picks.append({"n": len(inner), "k": need})
+                inner_group = len(picks) - 1
+            else:
+                inner_group = group
+            for child in inner:
+                walk(child, inner_group)
+        if not costs:
+            return
+        cost = costs[0]
+        ref = cost.get("resource") if _poly_type(cost) == "CraftingCost_Resource" \
+            else cost.get("entityClass")
+        if not ref or ref == _ZERO_UUID:
+            return
+        amount, unit = _craft_cost_amount(cost)
+        name, debug = _craft_name_info(select)
+        slot = {"name": name, "debug": debug, "mat": ref, "u": unit,
+                "q": round(amount, 6), "min": int(_float_attr(cost, "minQuality") or 0),
+                "mods": _craft_slot_modifiers(select)}
+        if group is not None:
+            slot["g"] = group
+        slots.append(slot)
+
+    walk(top, None)
+    if not slots:
+        return None
+    return {"slots": slots, "picks": picks}
+
+
+def _crafted_property_names(props_dir: Path, loc_index: dict[str, str],
+                            xml_path_index: dict | None = None,
+                            records_dir: Path | None = None) -> dict[str, tuple[str, str]]:
+    """Crafted stat record uuid -> (stat key, display name), from
+    ``crafting/craftedproperties``. The name comes from the record's
+    ``propertyName`` loc ref, else its file name."""
+    out: dict[str, tuple[str, str]] = {}
+    if not props_dir.exists():
+        return out
+    files = (_index_rglob(xml_path_index, props_dir, records_dir)
+             if xml_path_index is not None and records_dir is not None
+             else props_dir.rglob("*.xml"))
+    for xml_file in sorted(files):
+        try:
+            root = _parse_xml_file(xml_file)
+        except ET.ParseError:
+            continue
+        ref = root.get("__ref", "")
+        if not ref:
+            continue
+        key = xml_file.stem.lower()
+        name = _craft_loc(loc_index, root.get("propertyName", "")) or _humanize_debug_name(key)
+        out[ref] = (key, name)
+    return out
+
+
+def _craft_loc_index(loc: dict[str, str]) -> dict[str, str]:
+    """``loc`` keyed as the slot and stat refs are matched: ``,P`` suffix
+    stripped and lower case (an exact lookup misses CIG's slot names)."""
+    return {k.split(",")[0].lower(): v for k, v in loc.items()}
+
+
+def _craft_loc(loc_index: dict[str, str], ref: str) -> str:
+    """A ``@loc_key`` ref's text from :func:`_craft_loc_index`; "" when none."""
+    if not ref or not ref.startswith("@"):
+        return ""
+    return (loc_index.get(ref[1:].lower()) or "").strip()
+
+
+def _humanize_debug_name(name: str) -> str:
+    """``ARMOURED CARAPACE`` or ``wiring:`` or ``gpp_item_health`` as a label."""
+    words = re.sub(r"[^A-Za-z0-9]+", " ", name).split()
+    if words and words[0].lower() == "gpp":
+        words = words[1:]
+    return " ".join(words).capitalize()
 
 
 def _poly_type(elem: ET.Element) -> str:
@@ -4881,7 +6456,7 @@ def _humanize_craft_category(cat: str) -> str:
         return cat
     label = _CRAFT_CATEGORY_LABELS.get(parts[-1].lower())
     if label:
-        return label
+        return _t(label)
     if len(parts) >= 2:
         label = _CRAFT_CATEGORY_LABELS.get("/".join(parts[-2:]).lower())
         if label:
@@ -4993,8 +6568,10 @@ def _condense_crafted_items(items_list: list[tuple[str, str]]) -> list[str]:
         names = sorted(set(by_cat[cat]))
         parts = cat.split("/")
         if "ammo" in cat:
-            ammo_type = parts[-1].title() if len(parts) > 2 else "Ammo"
-            lines.append(f"{ammo_type} Ammo")
+            if len(parts) > 2:
+                lines.append(_t("{type} Ammo", type=parts[-1].title()))
+            else:
+                lines.append(_t("{type} Ammo", type=_t("Ammo")))
             continue
         if "weapons" in cat:
             base_names = set()
@@ -5006,11 +6583,11 @@ def _condense_crafted_items(items_list: list[tuple[str, str]]) -> list[str]:
                 lines.append(", ".join(sorted(base_names)))
             else:
                 weapon_type = parts[-1].title()
-                lines.append(f"{weapon_type}s ({len(base_names)} types)")
+                lines.append(f"{weapon_type}s (" + _t("{count} types", count=len(base_names)) + ")")
             continue
         if "armour" in cat:
             weight = parts[-1].title() if len(parts) > 2 else ""
-            armour_type = parts[-2].title() if len(parts) > 2 else "Armour"
+            armour_type = parts[-2].title() if len(parts) > 2 else _t("Armour")
             set_names = set()
             for n in names:
                 m2 = re.match(r'^([\w-]+(?:\s[\w-]+)?)\s+(?:Arms|Core|Legs|Helmet|Backpack|Suit|Armor)', n)
@@ -5021,7 +6598,7 @@ def _condense_crafted_items(items_list: list[tuple[str, str]]) -> list[str]:
             if len(set_names) <= 3:
                 label = ", ".join(sorted(set_names))
             else:
-                label = f"{len(set_names)} sets"
+                label = _t("{count} sets", count=len(set_names))
             if weight and armour_type != weight:
                 lines.append(f"{label} ({weight} {armour_type})")
             else:
@@ -5032,9 +6609,9 @@ def _condense_crafted_items(items_list: list[tuple[str, str]]) -> list[str]:
             qd_count += len(names)
             qd_sizes.append(int(qd.group(1)))
             continue
-        lines.append(f"{_humanize_craft_category(cat)}: {len(names)} items")
+        lines.append(f"{_humanize_craft_category(cat)}: " + _t("{count} items", count=len(names)))
     if qd_count:
-        lines.append(f"Quantum Drives: {qd_count} items ({_qd_size_range(qd_sizes)})")
+        lines.append(f"{_t('Quantum Drives')}: " + _t("{count} items", count=qd_count) + f" ({_qd_size_range(qd_sizes)})")
     lines.sort(key=str.lower)
     return lines
 
@@ -5201,6 +6778,166 @@ def _lookup_commodity_locations(mineral_locations: dict, display: str,
     return None
 
 
+# CIG keeps base templates in "$templates" folders, which the crafting
+# search and the Order tab leave out, but files real blueprints there too:
+# the NDB-26, NDB-28 and NDB-30 repeaters (crafting/vehiclegear/weapons/
+# $templates/ballistic) and the Novian crossbows (crafting/fpsgear/weapons/
+# $templates), so the Order search could not find them. A template blueprint
+# is kept when a blueprint reward pool hands it out (what missions reward)
+# or it makes an item in the app's limited-time event list
+# (blueprint_meta.MANUAL_BLUEPRINT_ITEMS).
+_KEPT_TEMPLATE_ITEMS = frozenset(name.casefold() for name, _type in MANUAL_BLUEPRINT_ITEMS)
+
+
+def _is_template(category: str) -> bool:
+    return "$templates" in category.lower()
+
+
+def _rewarded_blueprint_refs(
+    pool_dir: Path,
+    xml_path_index: dict | None = None,
+    records_dir: Path | None = None,
+) -> set[str]:
+    """Every blueprint record a reward pool under *pool_dir* names."""
+    if not pool_dir.exists():
+        return set()
+    files = (_index_rglob(xml_path_index, pool_dir, records_dir)
+             if xml_path_index is not None and records_dir is not None
+             else pool_dir.rglob("*.xml"))
+    refs: set[str] = set()
+    for xml_file in files:
+        try:
+            root = _parse_xml_file(xml_file)
+        except ET.ParseError:
+            continue
+        for elem in root.iter("BlueprintReward"):
+            ref = elem.get("blueprintRecord", "")
+            if ref:
+                refs.add(ref)
+    return refs
+
+
+def _left_out_template(category: str, item_name: str, kept: set[tuple[str, str]]) -> bool:
+    """True for a blueprint in a ``$templates`` folder that is not in
+    *kept* (``(category, item)`` pairs), which the crafting search and the
+    Order tab skip."""
+    return _is_template(category) and (category, item_name) not in kept
+
+
+def _build_crafting_order(
+    order_records: list[tuple[str, str, str, dict]],
+    uuid_names: dict[str, str],
+    stat_names: dict[str, tuple[str, str]],
+    loc_index: dict[str, str],
+    entity_names: dict[str, str] | None = None,
+    kept_templates: set[tuple[str, str]] | None = None,
+) -> dict:
+    """The SCO Order tab's half of ``crafting_index.json``.
+
+    ``{"blueprints": [{"k": key, "n": item, "c": category, "s": slots,
+    "p": picks}], "stats": {stat key: name}, "curves": [{"s": segments,
+    "add": bool}]}``. A slot is ``{"n": name, "mat": material key (the
+    ``materials`` keys), "u": "scu"|"unit", "q": amount, "min": lowest
+    quality, "m": [[stat key, curve index]], "g": pick index}``. Curves are
+    shared by index to keep the file small. A same-named variant with the
+    same recipe (one per paint, say) is left out.
+
+    Every other blueprint is kept, whatever its materials. A material no
+    carryable names is keyed by its uuid: ``item:<uuid>`` for an item cost
+    whose entity has a name (written to ``"mnames"``, key to display name,
+    since it is no commodity), ``unknown:<uuid>`` otherwise, which the
+    drawer shows as an unknown material. Dropping those blueprints hid most
+    of the catalogue (NDB-30 among them), which read as an owned-only
+    filter.
+    """
+    curves: list[dict] = []
+    curve_index: dict[str, int] = {}
+    stats: dict[str, str] = {}
+    blueprints: list[dict] = []
+    seen: dict[str, set[str]] = defaultdict(set)
+    entity_names = entity_names or {}
+    mnames: dict[str, str] = {}
+    unknown = 0
+    for key, category, item_name, facts in order_records:
+        if _left_out_template(category, item_name, kept_templates or set()):
+            continue
+        slots = []
+        for raw in facts["slots"]:
+            material = uuid_names.get(raw["mat"])
+            if material is None:
+                item = entity_names.get(raw["mat"], "").strip()
+                if item:
+                    material = f"{ORDER_ITEM_MATERIAL}{raw['mat']}"
+                    mnames[material] = _strip_cig_size_prefix(item)
+                else:
+                    material = f"{ORDER_UNKNOWN_MATERIAL}{raw['mat']}"
+                    unknown += 1
+            mods = []
+            for mod in raw["mods"]:
+                stat = stat_names.get(mod["stat"])
+                if stat is None:
+                    continue
+                stats.setdefault(stat[0], stat[1])
+                curve = {"s": mod["s"], "add": mod["add"]}
+                curve_key = json.dumps(curve, sort_keys=True)
+                if curve_key not in curve_index:
+                    curve_index[curve_key] = len(curves)
+                    curves.append(curve)
+                mods.append([stat[0], curve_index[curve_key]])
+            slot = {
+                "n": (_craft_loc(loc_index, raw["name"])
+                      or _humanize_debug_name(raw["debug"]) or "Slot"),
+                "mat": material, "u": raw["u"], "q": raw["q"], "min": raw["min"], "m": mods,
+            }
+            if "g" in raw:
+                slot["g"] = raw["g"]
+            slots.append(slot)
+        entry = {"k": key, "n": item_name, "c": _humanize_craft_category(category),
+                 "s": slots, "p": facts["picks"]}
+        same = json.dumps([entry["c"], slots, entry["p"]], sort_keys=True)
+        if same in seen[item_name.casefold()]:
+            continue
+        seen[item_name.casefold()].add(same)
+        blueprints.append(entry)
+    logger.info(f"Crafting order: {len(blueprints)} blueprints, {len(mnames)} item materials, "
+                f"{unknown} slots with a material nothing names")
+    blueprints.sort(key=lambda b: (b["n"].casefold(), b["k"]))
+    return {"blueprints": blueprints, "stats": dict(sorted(stats.items())), "curves": curves,
+            "mnames": dict(sorted(mnames.items()))}
+
+
+def _looks_like_loc_key(name: str) -> bool:
+    """A name the loc did not resolve: _render_scitem_lookups keeps the key
+    itself (``item_NameMXOX_...``) when base.ini has no text for it."""
+    return not name or name.startswith("@") or name.lower().startswith("item_name")
+
+
+def _crafted_item_name(
+    root: ET.Element,
+    xml_file: Path,
+    entity_names: dict[str, str],
+    entity_names_by_filename: dict[str, str],
+) -> tuple[str, bool]:
+    """The display name of the item a blueprint makes, and whether one was
+    found. The same chain as the mission blueprint lists
+    (:func:`build_blueprint_pool_lookup`): the ``CraftingProcess_Creation``
+    entityClass, then the entity file named like the blueprint (CIG ships
+    some blueprints ahead of the entity link, so NDB-30 and others went
+    unnamed and the Order search could not find them), then the file name
+    minus ``bp_craft_``."""
+    stem = xml_file.stem.replace("bp_craft_", "")
+    for elem in root.iter():
+        if _poly_type(elem) == "CraftingProcess_Creation":
+            name = entity_names.get(elem.get("entityClass", ""), "")
+            if not _looks_like_loc_key(name):
+                return name, True
+            break
+    name = entity_names_by_filename.get(stem.lower(), "")
+    if not _looks_like_loc_key(name):
+        return _strip_cig_size_prefix(name), True
+    return stem, False
+
+
 def scan_crafting_blueprints(
     bp_dir: Path,
     carryables_dir: Path,
@@ -5212,6 +6949,8 @@ def scan_crafting_blueprints(
     blueprint_data_header: str = "BLUEPRINT DATA",
     header_em_tag: str = "EM3",
     crafting_index: dict | None = None,
+    crafting_order: dict | None = None,
+    entity_names_by_filename: dict[str, str] | None = None,
 ) -> tuple[dict[str, str], dict[str, str]]:
     """Scan crafting blueprints and produce commodity + journal entries.
 
@@ -5225,6 +6964,10 @@ def scan_crafting_blueprints(
     When *crafting_index* is given it is filled with every material's display
     names and the ``[category, item]`` pairs it goes into, for the SCO
     drawer's crafting search (``src/utils/mining_catalog.py``).
+
+    When *crafting_order* is given it is filled with what the SCO Order tab
+    needs (:func:`_build_crafting_order`): every blueprint's slots with
+    their amounts, lowest qualities and quality ramps, and the stat names.
     """
     import os
 
@@ -5237,6 +6980,18 @@ def scan_crafting_blueprints(
     # material UUIDs it names, collecting those UUIDs as it goes.
     resource_uuids: set[str] = set()
     bp_records: list[tuple[str, str, list[str]]] = []
+    # (blueprint key, category, item name, slot facts) for the Order tab.
+    order_records: list[tuple[str, str, str, dict]] = []
+    # Blueprints whose item has no name (the entity and its file both
+    # missed), logged so a tester's log shows why an item's search fails.
+    unnamed: list[str] = []
+    entity_names_by_filename = entity_names_by_filename or {}
+    # Template blueprints a player can get, (category, item) pairs.
+    kept_templates: set[tuple[str, str]] = set()
+    rewarded_refs = _rewarded_blueprint_refs(
+        (records_dir / "crafting" if records_dir is not None else bp_dir.parent.parent)
+        / "blueprintrewards",
+        xml_path_index, records_dir)
     _bp_files = (
         sorted(_index_rglob(xml_path_index, bp_dir, records_dir))
         if xml_path_index is not None and records_dir is not None
@@ -5249,20 +7004,26 @@ def scan_crafting_blueprints(
             continue
         rel = xml_file.relative_to(bp_dir)
         category = str(rel.parent).replace(os.sep, "/")
-        item_name = xml_file.stem.replace("bp_craft_", "")
-        # Try to resolve display name from entity reference
-        for elem in root.iter():
-            if _poly_type(elem) == "CraftingProcess_Creation":
-                entity_ref = elem.get("entityClass", "")
-                if entity_ref in entity_names:
-                    item_name = entity_names[entity_ref]
-                break
+        item_name, named = _crafted_item_name(root, xml_file, entity_names,
+                                              entity_names_by_filename)
+        if not named:
+            unnamed.append(xml_file.stem)
+        if _is_template(category) and (root.get("__ref", "") in rewarded_refs
+                                       or item_name.casefold() in _KEPT_TEMPLATE_ITEMS):
+            kept_templates.add((category, item_name))
         material_uids = _blueprint_material_uids(root)
         for uid in material_uids:
             if uid and uid != "00000000-0000-0000-0000-000000000000":
                 resource_uuids.add(uid)
         bp_records.append((category, item_name, material_uids))
+        if crafting_order is not None:
+            facts = _blueprint_order_facts(root)
+            if facts is not None:
+                order_records.append((xml_file.stem.lower(), category, item_name, facts))
     logger.info(f"Found {len(resource_uuids)} unique resource UUIDs in blueprints")
+    if unnamed:
+        logger.info(f"Crafting: {len(unnamed)} blueprints with no item name, shown by file name, "
+                    f"e.g. {', '.join(unnamed[:5])}")
 
     # Step 2: Resolve UUIDs to commodity names via carryables
     uuid_names = _build_uuid_to_commodity(resource_uuids, carryables_dir, xml_path_index=xml_path_index, records_dir=records_dir)
@@ -5299,8 +7060,17 @@ def scan_crafting_blueprints(
             crafting_index[commodity] = {
                 "names": names,
                 "items": sorted({(_humanize_craft_category(cat), item) for cat, item in pairs_
-                                 if "$templates" not in cat.lower()}),
+                                 if not _left_out_template(cat, item, kept_templates)}),
             }
+
+    if crafting_order is not None:
+        loc_index = _craft_loc_index(loc)
+        props_dir = (records_dir / "crafting" / "craftedproperties" if records_dir is not None
+                     else bp_dir.parent.parent / "craftedproperties")
+        stat_names = _crafted_property_names(props_dir, loc_index, xml_path_index, records_dir)
+        crafting_order.update(
+            _build_crafting_order(order_records, uuid_names, stat_names, loc_index,
+                                  entity_names, kept_templates))
 
     logger.info(
         f"Crafting: {len(commodity_items)} commodities discovered from blueprints; "
@@ -5355,7 +7125,7 @@ def scan_crafting_blueprints(
                 sections = []
                 loc_list = _lookup_commodity_locations(mineral_locations, base_name, commodity)
                 if loc_list:
-                    loc_block = (f"<{header_em_tag}>Locations:</{header_em_tag}>\\n"
+                    loc_block = (f"<{header_em_tag}>{_t('Locations')}:</{header_em_tag}>\\n"
                                  + "\\n".join(f"- {loc_}" for loc_ in loc_list))
                     sections.append(loc_block)
                 sections.append(enhancements_block)
@@ -5452,13 +7222,13 @@ def scan_crafting_blueprints(
                 ore_key = _MINING_COMPENDIUM_ORE_ALIASES.get(name.lower(), name.lower())
                 rs_value = MINEABLE_RS_VALUES.get(ore_key)
                 if rs_value is not None:
-                    block += [f"Base Resource Signature: <EM4>{rs_value}</EM4>", ""]
+                    block += [f"{_t('Base Resource Signature')}: <EM4>{rs_value}</EM4>", ""]
                     rs_ores_tagged += 1
-                block += ["<EM4>Locations:</EM4>"]
+                block += [f"<EM4>{_t('Locations')}:</EM4>"]
                 block += [f"- {loc_}" for loc_ in locations]
                 craft = mineral_crafting.get(name.lower())
                 if craft:
-                    block += ["", "<EM4>Used To Craft:</EM4>"]
+                    block += ["", f"<EM4>{_t('Used To Craft')}:</EM4>"]
                     block += [f"- {item}" for item in craft]
                 augmented_lines.append("\\n".join(block))
             else:
@@ -5603,31 +7373,31 @@ def enhancements_weapon(root: ET.Element, ammo_lookup: dict[str, ET.Element],
 
     lines = []
     if weight is not None and weight > 0:
-        lines.append(f"Weight: {weight:.1f} kg")
+        lines.append(f"{_t('Weight')}: {weight:.1f} kg")
     if fr:
-        lines.append(f"Fire Rate: {_fmt(fr, ' RPM')}")
+        lines.append(f"{_t('Fire Rate')}: {_fmt(fr, ' RPM')}")
     if modes:
-        lines.append(f"Fire Modes: {' / '.join(modes)}")
+        lines.append(f"{_t('Fire Modes')}: {' / '.join(modes)}")
 
     # Damage line with per-type breakdown
     if total_dmg is not None and total_dmg > 0:
         type_str = ""
         if breakdown and len(breakdown) == 1:
-            type_str = f" ({list(breakdown.keys())[0]})"
+            type_str = f" ({_t(list(breakdown.keys())[0])})"
         elif breakdown and len(breakdown) > 1:
-            type_str = " (" + " / ".join(f"{lbl}: {v:.1f}" for lbl, v in breakdown.items()) + ")"
+            type_str = " (" + " / ".join(f"{_t(lbl)}: {v:.1f}" for lbl, v in breakdown.items()) + ")"
         pellet_str = f" x{pellet_count}" if pellet_count > 1 else ""
-        dmg_part = f"Alpha Dmg: {_fmt(total_dmg, '', 1)}{pellet_str}{type_str}"
-        dps_part = f"DPS: {_fmt(dps, '', 1)}" if dps else ""
+        dmg_part = f"{_t('Alpha Dmg')}: {_fmt(total_dmg, '', 1)}{pellet_str}{type_str}"
+        dps_part = f"{_t('DPS')}: {_fmt(dps, '', 1)}" if dps else ""
         lines.append("  |  ".join(p for p in [dmg_part, dps_part] if p))
 
     if capacity:
-        lines.append(f"Ammo: {_fmt(capacity)}")
+        lines.append(f"{_t('Ammo')}: {_fmt(capacity)}")
     if regen_rate or regen_cooldown:
         parts = []
-        if regen_rate:    parts.append(f"Regen: {_fmt(regen_rate)}/s")
-        if regen_cooldown: parts.append(f"Cooldown: {_fmt(regen_cooldown, 's', 1)}")
-        if regen_cost:    parts.append(f"Cost/Shot: {_fmt(regen_cost)}")
+        if regen_rate:    parts.append(f"{_t('Regen')}: {_fmt(regen_rate)}/s")
+        if regen_cooldown: parts.append(f"{_t('Cooldown')}: {_fmt(regen_cooldown, 's', 1)}")
+        if regen_cost:    parts.append(f"{_t('Cost/Shot')}: {_fmt(regen_cost)}")
         lines.append("  |  ".join(parts))
     if proj_speed is not None:
         try:
@@ -5639,31 +7409,31 @@ def enhancements_weapon(root: ET.Element, ammo_lookup: dict[str, ET.Element],
             # range); ship weapons keep "Range" since the field has been
             # stable there for releases. magazine_lookup is the FPS
             # discriminator — only the FPS callsite passes it.
-            range_label = "Absolute Range" if magazine_lookup is not None else "Range"
+            range_label = _t("Absolute Range") if magazine_lookup is not None else _t("Range")
             if rng_m >= 1000:
-                lines.append(f"Velocity: {_fmt(proj_speed, ' m/s')}  |  {range_label}: {rng_m / 1000:,.1f} km")
+                lines.append(f"{_t('Velocity')}: {_fmt(proj_speed, ' m/s')}  |  {range_label}: {rng_m / 1000:,.1f} km")
             else:
-                lines.append(f"Velocity: {_fmt(proj_speed, ' m/s')}  |  {range_label}: {rng_m:,.0f} m")
+                lines.append(f"{_t('Velocity')}: {_fmt(proj_speed, ' m/s')}  |  {range_label}: {rng_m:,.0f} m")
         except (TypeError, ValueError):
             pass
 
     # Damage drop-off
     if dmg_drop_min_dist is not None and dmg_drop_min_dist > 0:
-        drop_parts = [f"Full Dmg to: {dmg_drop_min_dist:.0f} m"]
+        drop_parts = [f"{_t('Full Dmg to')}: {dmg_drop_min_dist:.0f} m"]
         if dmg_drop_per_m is not None and dmg_drop_per_m > 0:
-            drop_parts.append(f"Drop: -{dmg_drop_per_m:.2f}/m")
+            drop_parts.append(f"{_t('Drop')}: -{dmg_drop_per_m:.2f}/m")
         if dmg_drop_min is not None and dmg_drop_min > 0:
-            drop_parts.append(f"Min Dmg: {dmg_drop_min:.1f}")
+            drop_parts.append(f"{_t('Min Dmg')}: {dmg_drop_min:.1f}")
         lines.append("  |  ".join(drop_parts))
 
     if pwr:
-        lines.append(f"Power Draw: {_fmt(pwr, ' PU/s')}")
+        lines.append(f"{_t('Power Draw')}: {_fmt(pwr, ' PU/s')}")
     if comp_hp is not None:
-        lines.append(f"Component HP: {_fmt(comp_hp)}")
+        lines.append(f"{_t('Component HP')}: {_fmt(comp_hp)}")
     if em_sig is not None or ir_sig is not None:
         parts = []
-        if em_sig is not None: parts.append(f"EM: {_fmt(em_sig)}")
-        if ir_sig is not None: parts.append(f"IR: {_fmt(ir_sig)}")
+        if em_sig is not None: parts.append(f"{_t('EM')}: {_fmt(em_sig)}")
+        if ir_sig is not None: parts.append(f"{_t('IR')}: {_fmt(ir_sig)}")
         lines.append("Signatures:  " + "  |  ".join(parts))
     # Overheat temp is meaningful for ship weapons but not surfaced in-game
     # for FPS weapons; skip it on the FPS path (magazine_lookup is the FPS
@@ -5671,9 +7441,9 @@ def enhancements_weapon(root: ET.Element, ammo_lookup: dict[str, ET.Element],
     if overheat is not None and magazine_lookup is None:
         try:
             if float(overheat) < _OVERHEAT_PLACEHOLDER:
-                lines.append(f"Overheat Temp: {_fmt(overheat, 'K')}")
+                lines.append(f"{_t('Overheat Temp')}: {_fmt(overheat, 'K')}")
         except (ValueError, TypeError):
-            lines.append(f"Overheat Temp: {_fmt(overheat, 'K')}")
+            lines.append(f"{_t('Overheat Temp')}: {_fmt(overheat, 'K')}")
     return "\\n".join(lines)
 
 
@@ -5757,7 +7527,7 @@ def _loadout_summary(root: ET.Element) -> tuple[str, str]:
             counts[key] = counts.get(key, 0) + 1
         parts = []
         for (sz, filled), cnt in sorted(counts.items()):
-            suffix = "" if filled else " (empty)"
+            suffix = "" if filled else f" ({_t('empty')})"
             if sz == "?":
                 # Unknown size: show just count (e.g. turrets with no size info)
                 parts.append(str(cnt))
@@ -5778,21 +7548,21 @@ def _loadout_summary(root: ET.Element) -> tuple[str, str]:
 
     weapon_parts = []
     if guns:
-        weapon_parts.append(f"Guns: {summarize_slots(guns)}")
+        weapon_parts.append(f"{_t('Guns')}: {summarize_slots(guns)}")
     if turrets:
-        weapon_parts.append(f"Turrets: {summarize_slots(turrets)}")
+        weapon_parts.append(f"{_t('Turrets')}: {summarize_slots(turrets)}")
     if mracks:
-        weapon_parts.append(f"MRacks: {summarize_slots(mracks)}")
+        weapon_parts.append(f"{_t('MRacks')}: {summarize_slots(mracks)}")
 
     core_parts = []
     if shields:
-        core_parts.append(f"Shields: {summarize_items(shields)}")
+        core_parts.append(f"{_t('Shields')}: {summarize_items(shields)}")
     if coolers:
-        core_parts.append(f"Coolers: {summarize_items(coolers)}")
+        core_parts.append(f"{_t('Coolers')}: {summarize_items(coolers)}")
     if powers:
-        core_parts.append(f"Power: {summarize_items(powers)}")
+        core_parts.append(f"{_t('Power')}: {summarize_items(powers)}")
     if qd:
-        core_parts.append(f"QD: {summarize_items(qd)}")
+        core_parts.append(f"{_t('QD')}: {summarize_items(qd)}")
 
     return "  |  ".join(weapon_parts), "  |  ".join(core_parts)
 
@@ -5915,13 +7685,13 @@ def _armor_stats_block(armor_stats: tuple) -> str:
     lines: list[str] = []
 
     if health is not None:
-        lines.append(f"Armor HP: {_fmt(health)}")
+        lines.append(f"{_t('Armor HP')}: {_fmt(health)}")
 
     if multipliers is not None:
         p, e, d, t = multipliers
         if any(v is not None for v in (p, e, d, t)):
             lines.append(
-                f"Dmg Mult: P {_fmt(p, 'x', 2)}  |  E {_fmt(e, 'x', 2)}"
+                f"{_t('Dmg Mult')}: P {_fmt(p, 'x', 2)}  |  E {_fmt(e, 'x', 2)}"
                 f"  |  D {_fmt(d, 'x', 2)}  |  T {_fmt(t, 'x', 2)}"
             )
 
@@ -5929,7 +7699,7 @@ def _armor_stats_block(armor_stats: tuple) -> str:
         p, e, d, t = deflection
         if any(v is not None for v in (p, e, d, t)):
             lines.append(
-                f"Deflect: P {_fmt(p)}  |  E {_fmt(e)}  |  D {_fmt(d)}  |  T {_fmt(t)}"
+                f"{_t('Deflect')}: P {_fmt(p)}  |  E {_fmt(e)}  |  D {_fmt(d)}  |  T {_fmt(t)}"
             )
 
     return "\\n".join(lines)
@@ -6040,19 +7810,19 @@ def enhancements_ship_dataforge(
     lines = []
 
     if scm is not None or max_spd is not None:
-        lines.append(f"SCM: {_fmt(scm, ' m/s')}  |  Max: {_fmt(max_spd, ' m/s')}")
+        lines.append(f"{_t('SCM')}: {_fmt(scm, ' m/s')}  |  {_t('Max')}: {_fmt(max_spd, ' m/s')}")
     if boost_fwd is not None or boost_bwd is not None:
-        lines.append(f"Boost: +{_fmt(boost_fwd, ' m/s')}  /  -{_fmt(boost_bwd, ' m/s')}")
+        lines.append(f"{_t('Boost')}: +{_fmt(boost_fwd, ' m/s')}  /  -{_fmt(boost_bwd, ' m/s')}")
     if pitch is not None:
         lines.append(
-            f"Pitch: {_fmt(pitch, '°/s')}  |  Roll: {_fmt(roll, '°/s')}  |  Yaw: {_fmt(yaw, '°/s')}"
+            f"{_t('Pitch')}: {_fmt(pitch, '°/s')}  |  {_t('Roll')}: {_fmt(roll, '°/s')}  |  {_t('Yaw')}: {_fmt(yaw, '°/s')}"
         )
 
     basics = []
-    if crew_size is not None: basics.append(f"Crew: {_fmt(crew_size)}")
-    if length    is not None: basics.append(f"Length: {_fmt(length, 'm', 1)}")
-    if career    is not None: basics.append(f"Class: {career}")
-    if role      is not None: basics.append(f"Role: {role}")
+    if crew_size is not None: basics.append(f"{_t('Crew')}: {_fmt(crew_size)}")
+    if length    is not None: basics.append(f"{_t('Length')}: {_fmt(length, 'm', 1)}")
+    if career    is not None: basics.append(f"{_t('Class')}: {career}")
+    if role      is not None: basics.append(f"{_t('Role')}: {role}")
     if basics:
         lines.append("  |  ".join(basics))
 
@@ -6065,7 +7835,7 @@ def enhancements_ship_dataforge(
 
     if ins_base is not None:
         lines.append(
-            f"Insurance: {_fmt(ins_base, ' min', 2)} base  |  {_fmt(ins_express, ' min', 2)} express"
+            f"{_t('Insurance')}: {_fmt(ins_base, ' min', 2)} {_t('base')}  |  {_fmt(ins_express, ' min', 2)} {_t('express')}"
         )
 
     return "\\n".join(lines)
@@ -6770,7 +8540,7 @@ def enhancements_medical_consumables(ctx: dict) -> dict[str, str]:
     for key, effect in MEDICAL_CONSUMABLE_EFFECTS.items():
         if key not in loc:
             continue
-        out[key] = append_enhancements(loc[key], effect, separator=EFFECT_SEPARATOR, prepend=prepend)
+        out[key] = append_enhancements(loc[key], _t(effect), separator=EFFECT_SEPARATOR, prepend=prepend)
     logger.info(f"Finished medical consumables ({len(out)} entries)")
     return out
 
@@ -7469,7 +9239,55 @@ def _scan_pu_missions(
                           cargo_delivery_descs, title_xps, xp_records)
 
 
+def _load_ship_spawns(ctx: dict, tags: "dict | None" = None) -> "ShipSpawnIndex | None":
+    """The ShipSpawnIndex for this run: the tag tree beside the cache (*tags*,
+    read here when not given) and the ship entities' tags (pickled per
+    DataForge build), names in the run's language with English behind it.
+    None without the tag tree, an older cache's case until it is extracted
+    again."""
+    forge_dir = ctx["forge_dir"]
+    if tags is None:
+        tags = load_tag_database(forge_dir / DATAFORGE_TAGS_FILE)
+    if not tags:
+        logger.info("No tag tree beside the DataForge cache: missions show spawn counts")
+        return None
+    records = ctx["records"]
+    facts = _cached_lookup(forge_dir, "ship_spawn_tags", lambda: build_ship_spawn_facts(
+        records / "entities" / "spaceships", ctx.get("xml_path_index"), records))
+    index = ShipSpawnIndex(tags, facts, ctx["loc"], ctx.get("tag_loc"),
+                           per_type=_ships_per_type(
+                               ctx.get("ships_per_type", _SHIPS_PER_TYPE_DEFAULT)))
+    return index if index else None
+
+
+def _load_region_places(ctx: dict, tags: dict) -> dict:
+    """The regions' places for this run (_region_places): the location
+    templates' facts (pickled per DataForge build) read with the tag tree and
+    the run's strings. Empty without the tag tree or the templates, a cache
+    extracted before 4.0.0's case, which then has no Regions block."""
+    if not tags:
+        return {}
+    records = ctx["records"]
+    facts = _cached_lookup(ctx["forge_dir"], "location_regions",
+                           lambda: build_location_region_facts(
+                               records / "missiondata" / "pu_locations",
+                               ctx.get("xml_path_index"), records))
+    return _region_places(facts, tags, ctx["loc"], ctx.get("tag_loc"))
+
+
 def _run_gen_missions(ctx: dict) -> dict[str, str]:
+    """_gen_missions with the ship index and the regions' places set for its run."""
+    tags = load_tag_database(ctx["forge_dir"] / DATAFORGE_TAGS_FILE)
+    _set_ship_spawns(_load_ship_spawns(ctx, tags))
+    _set_region_places(_load_region_places(ctx, tags))
+    try:
+        return _gen_missions(ctx)
+    finally:
+        _set_ship_spawns(None)
+        _set_region_places({})
+
+
+def _gen_missions(ctx: dict) -> dict[str, str]:
     records           = ctx["records"]
     forge_dir         = ctx["forge_dir"]
     loc               = ctx["loc"]
@@ -7656,10 +9474,12 @@ def _run_gen_missions(ctx: dict) -> dict[str, str]:
     battaglia_error: Exception | None = None
     calc_reward_error: Exception | None = None
     _template_lookup: dict[str, tuple[str, str]] = {}
+    _template_properties: dict = {}
     if contractgen_dir.exists():
         _template_lookup = _build_template_lookup(
             contractgen_dir.parent / "contracttemplates",
             xml_path_index=xml_path_index, records_dir=records,
+            properties=_template_properties,
         )
 
     def _contractgen_roots(xml_files):
@@ -7706,6 +9526,7 @@ def _run_gen_missions(ctx: dict) -> dict[str, str]:
                 standings_lookup=standings_lookup,
                 standing_track_lookup=standing_track_lookup,
                 template_lookup=_template_lookup,
+                template_properties=_template_properties,
                 roots=_roots,
             )
         )
@@ -7742,6 +9563,8 @@ def _run_gen_missions(ctx: dict) -> dict[str, str]:
     # SingleToMultiToken) recurs across many titles and each expansion scans
     # every loc key for the suffix match.
     _route_expand_cache: dict = {}
+    # Filled below, written by main() next to the mission INI.
+    mission_bp_descs: dict = ctx.setdefault("mission_blueprint_descs", {})
     for title_key, variants in contractgen_missions.items():
         base_title = (loc or {}).get(title_key)
         is_discovered_title = not base_title
@@ -7864,17 +9687,15 @@ def _run_gen_missions(ctx: dict) -> dict[str, str]:
                 augmented_title += " <EM4>[BP?]</EM4>"
         # #158: ace-pilot flag. An AcePilotShip spawn group classifies as the
         # "Ace Pilots" hostile label (see _SPAWN_KEYWORD_TABLE). [ACE] when
-        # every variant of this title spawns an ace; [ACE?] when only some do
-        # (mirrors [BP]/[BP?] for shared/ambiguous titles). The ace always
-        # spawns when its group is present — there is no probability in the
-        # data — so there is no percentage to show.
+        # every variant of this title spawns an ace for certain; [ACE?] when
+        # only some do, or one comes only by chance (AcePilotChance_BP and
+        # the like, _spawn_chances; a chance of 0 drops the group, so it adds
+        # no tag). Mirrors [BP]/[BP?] for shared/ambiguous titles.
         if _show_title_tag("ace"):
-            _ace_flags = [
-                "Ace Pilots" in (v.spawns or {}).get(SPAWN_HOSTILE, {}) for v in variants
-            ]
-            if _ace_flags and all(_ace_flags):
+            _ace = _ace_chances(variants)
+            if _ace and all(c >= 1 for c in _ace):
                 augmented_title += " <EM4>[ACE]</EM4>"
-            elif any(_ace_flags):
+            elif any(_ace):
                 augmented_title += " <EM4>[ACE?]</EM4>"
         nonzero_xp = [x for x in unique_xp if x > 0] if _show_title_tag("rep") else []
         # #412: every variant's success_xp resolved to 0 -- either this
@@ -7912,6 +9733,15 @@ def _run_gen_missions(ctx: dict) -> dict[str, str]:
             # dropped because there is no distinct key to hold it.
             if dk and dk != title_key and dk not in unique_desc_keys:
                 unique_desc_keys.append(dk)
+        # The [BP Complete] title tag's record of a blueprint mission's
+        # descriptions (blueprint_meta.MISSION_BLUEPRINT_DESCS_FILE, which
+        # says why it is a file). Only the contract data here knows which
+        # descriptions a title has, so it is recorded now. Whether the
+        # mission is complete is not: the app reads each description's
+        # POTENTIAL BLUEPRINTS list from the loaded strings, so the tag
+        # follows the Owned set with no new generation.
+        if has_blueprints and unique_desc_keys:
+            mission_bp_descs[title_key] = sorted(unique_desc_keys)
 
         for desc_key in unique_desc_keys:
             desc_variants = [v for v in variants if v.desc_key == desc_key]
@@ -7954,17 +9784,32 @@ def _run_gen_missions(ctx: dict) -> dict[str, str]:
 
             details_lines = []
             if _show("mission_type"):
-                details_lines.append(f"<EM4>Mission Type:</EM4> {', '.join(all_flags) if all_flags else 'Standard'}")
+                details_lines.append(f"<EM4>{_t('Mission Type')}:</EM4> {', '.join(_t(f) for f in all_flags) if all_flags else _t('Standard')}")
             if _show("difficulty") and all_difficulties:
-                details_lines.append(f"<EM4>Difficulty (1-7):</EM4> {all_difficulties[0]}")
+                details_lines.append(f"<EM4>{_t('Difficulty (1-7)')}:</EM4> {all_difficulties[0]}")
             if _show("resource_signatures"):
                 _rs_ores = battaglia_mineable_rs_desc_ores.get(desc_key)
                 if _rs_ores:
                     details_lines.extend(_format_rs_details_lines(_rs_ores, loc))
+            # With the tag tree the ships replace the Hostiles and Friendlies
+            # counts, one heading per variant where they differ; objectives
+            # stay a count.
+            named_regions: set = set()
+            roster_lines, cooldown_lines = _variant_detail_lines(
+                desc_variants, _show("spawns") and bool(_SHIP_SPAWNS), _show("cooldown"),
+                named_regions)
             if _show("spawns"):
-                details_lines.extend(_format_spawn_lines(agg_spawns))
-            if _show("ace") and bool(agg_spawns.get(SPAWN_HOSTILE, {}).get("Ace Pilots", 0)):
-                details_lines.append("<EM4>Ace Pilot:</EM4> Yes")
+                if _SHIP_SPAWNS:
+                    details_lines.extend(roster_lines)
+                    details_lines.extend(
+                        _format_spawn_lines({SPAWN_OBJECTIVE: agg_spawns[SPAWN_OBJECTIVE]}))
+                else:
+                    details_lines.extend(_format_spawn_lines(agg_spawns))
+            if _show("ace"):
+                _ace_text = _ace_line_text(_ace_chances(desc_variants))
+                if _ace_text:
+                    details_lines.append(f"<EM4>{_t('Ace Pilot')}:</EM4> {_ace_text}")
+            details_lines.extend(cooldown_lines)
             nonzero_tiers = [(s, f, rn, rt) for s, f, rn, rt in desc_seen_tiers if s > 0]
             if _show("reputation"):
                 if len(nonzero_tiers) == 1:
@@ -7972,13 +9817,13 @@ def _run_gen_missions(ctx: dict) -> dict[str, str]:
                     details_lines.append(_rep_reward_line(rn, f"{sxp:,}", rep_xp_label, rt))
                     if fxp < 0:
                         details_lines.append(
-                            _rep_reward_line("Failure Penalty", f"{fxp:,}", rep_xp_label)
+                            _rep_reward_line(_t("Failure Penalty"), f"{fxp:,}", rep_xp_label)
                         )
                 elif len(nonzero_tiers) > 1:
                     for i, (sxp, fxp, rn, rt) in enumerate(sorted(nonzero_tiers, key=lambda t: t[0]), 1):
-                        line = _rep_reward_line(rn if rn else f"Tier {i}", f"{sxp:,}", rep_xp_label, rt)
+                        line = _rep_reward_line(rn if rn else f"{_t('Tier')} {i}", f"{sxp:,}", rep_xp_label, rt)
                         if fxp < 0:
-                            line += f" (Failure: {fxp:,})"
+                            line += f" ({_t('Failure')}: {fxp:,})"
                         details_lines.append(line)
 
             sections: list[str] = [base_desc]
@@ -7986,12 +9831,13 @@ def _run_gen_missions(ctx: dict) -> dict[str, str]:
                 chance_pct = int(variant_bp_chance * 100)
                 if all_variants_have_bp:
                     bp_header = (
-                        f"<EM4>Blueprint Reward:</EM4> {chance_pct}% chance"
-                        if chance_pct < 100 else "<EM4>Blueprint Reward:</EM4> Guaranteed"
+                        f"<EM4>{_t('Blueprint Reward')}:</EM4> " + _t("{pct}% chance", pct=chance_pct)
+                        if chance_pct < 100 else f"<EM4>{_t('Blueprint Reward')}:</EM4> {_t('Guaranteed')}"
                     )
                 else:
-                    variant_note = ", ".join(bp_variant_names) if bp_variant_names else "select variants"
-                    bp_header = f"<EM4>Blueprint Reward:</EM4> {chance_pct}% chance ({variant_note} only)"
+                    variant_note = ", ".join(bp_variant_names) if bp_variant_names else _t("select variants")
+                    bp_header = (f"<EM4>{_t('Blueprint Reward')}:</EM4> "
+                                 + _t("{pct}% chance ({variants} only)", pct=chance_pct, variants=variant_note))
                 details_lines.append(bp_header)
 
                 pools_by_system = mission_blueprints.get(title_key, {})
@@ -8014,7 +9860,7 @@ def _run_gen_missions(ctx: dict) -> dict[str, str]:
                         fp = tuple(items)
                         unique_fps.setdefault(fp, []).append((sys_name, pool_label))
                 bp_body_parts = _build_blueprint_body_parts(
-                    unique_fps, _overrides_ok, armor_bullets)
+                    unique_fps, _overrides_ok, armor_bullets, named_regions)
                 # Join regional sub-sections with a blank line between them
                 # (two `\n` literals = one empty line in CIG's renderer) so
                 # the eye can tell adjacent [Pyro RegionA] / [Pyro RegionB]
@@ -8041,6 +9887,12 @@ def _run_gen_missions(ctx: dict) -> dict[str, str]:
                         sections.append(f"<EM4>? = only the {quoted} variants award blueprints</EM4>")
                 else:
                     sections.append("<EM4>? = only some variants award blueprints</EM4>")
+
+            # The places of the regions the headers name, right after the
+            # flavour text, so the reader meets them before any header does.
+            regions_lines = _regions_block(named_regions)
+            if regions_lines:
+                sections.insert(1, "\\n".join(regions_lines))
 
             new_text = "\\n\\n".join(sections)
             new_has_bp = f"<{mh_em}>{hdr_blueprints}</{mh_em}>" in new_text
@@ -8242,7 +10094,9 @@ def _run_gen_commodity_journal(ctx: dict) -> tuple[dict[str, str], dict[str, str
                                     tag_config=tag_configs.get("commodities"),
                                     blueprint_data_header=mh.get("blueprint_data", _DEFAULT_MISSION_HEADERS["blueprint_data"]),
                                     header_em_tag=mh_em,
-                                    crafting_index=ctx.get("crafting_index"))
+                                    crafting_index=ctx.get("crafting_index"),
+                                    crafting_order=ctx.get("crafting_order"),
+                                    entity_names_by_filename=ctx.get("entity_names_by_filename"))
 
 
 # ── Main ──────────────────────────────────────────────────────────────────────
@@ -8291,12 +10145,14 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
          mission_headers: dict[str, str] | None = None,
          mission_header_em_tag: str = _DEFAULT_MISSION_HEADER_EM_TAG,
          mission_detail_fields: dict | None = None,
+         ships_per_type: "int | str" = _SHIPS_PER_TYPE_DEFAULT,
          mission_title_tags: dict | None = None,
          stats_prepend: bool = False,
          standardize_earnable_ship_names: bool = False,
          rs_ore_name_annotations: bool = True,
          english_base_ini_path: Path | None = None,
-         should_cancel: Optional[Callable[[], bool]] = None) -> None:
+         should_cancel: Optional[Callable[[], bool]] = None,
+         language: str | None = None) -> None:
     """Generate the enhancement INIs for *categories* (None means all) beside
     *base_ini_path*.
 
@@ -8309,6 +10165,12 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
     the one the GUI always takes (its worker passes max_workers=1); with a
     pool (CLI and tests) only the check before the write phase applies.
     None, the default, never stops.
+
+    *language* is the app folder name of the language the added text is
+    written in (``languages/<language>/enhancements.json``, #579). None, the
+    default, takes it from a ``cache/lang/<language>/base.ini`` path, so a
+    CLI run over a translated base.ini writes that language too, and English
+    otherwise.
     """
     import sys as sys_mod
     # Deferred import — the script is loaded by both the app worker (where
@@ -8346,6 +10208,12 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
             raise GenerationStopped(where)
 
     logger.info("=== SC Enhancements INI Generator (DataForge edition) ===")
+    # The generated text's language (#579): None or "english" writes English.
+    if language is None and Path(base_ini_path).parent.parent.name == "lang":
+        language = Path(base_ini_path).parent.name
+    _set_text_language(language)
+    if _TEXT:
+        logger.info(f"Generated text: {len(_TEXT):,} translated texts for {language}")
     if categories is not None:
         logger.info(f"Selective generation: {', '.join(sorted(categories))}")
     _flush()
@@ -8686,11 +10554,15 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
         "mission_headers":   mission_headers or dict(_DEFAULT_MISSION_HEADERS),
         "mission_header_em": mission_header_em_tag or _DEFAULT_MISSION_HEADER_EM_TAG,
         "mission_detail_fields": mission_detail_fields or {},
+        "ships_per_type": ships_per_type,
         "mission_title_tags": mission_title_tags or {},
         "stats_prepend":     bool(stats_prepend),
         "rs_ore_name_annotations": bool(rs_ore_name_annotations),
         # Filled by the commodity/journal generator for the SCO drawer.
         "crafting_index":    {},
+        "crafting_order":    {},
+        # Filled by the missions generator for the [BP Complete] title tag.
+        "mission_blueprint_descs": {},
     }
 
     gen_jobs: dict[str, Callable] = {}
@@ -8802,6 +10674,13 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
                   {**out_fps_weapons, **out_armor})
     if _want("mission_rewards"):
         write_ini(output_dir / "mission_rewards_enhancements.ini", out_missions)
+        # Beside the INI and from the same run, so the record never names
+        # descriptions an older INI wrote. This is the only place the record
+        # is written; the app only reads it.
+        if MISSION_BLUEPRINT_DESCS_FILE:
+            write_mission_blueprint_descs(
+                output_dir / MISSION_BLUEPRINT_DESCS_FILE, ctx["mission_blueprint_descs"],
+            )
     if _want("commodity_crafting"):
         write_ini(output_dir / "commodity_crafting_enhancements.ini", out_commodities)
     if _want("journal"):
@@ -8813,7 +10692,8 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
     # Written whenever the job ran, empty or not, so a stale index never
     # outlives the INIs it was built with.
     if "commodity_journal" in gen_jobs and CRAFTING_INDEX_FILE:
-        write_crafting_index(output_dir / CRAFTING_INDEX_FILE, ctx["crafting_index"])
+        write_crafting_index(output_dir / CRAFTING_INDEX_FILE, ctx["crafting_index"],
+                             ctx["crafting_order"])
 
     total = (len(out_ships) + len(out_components) + len(out_ship_weapons) +
              len(out_fps_weapons) + len(out_armor) + len(out_missions) + len(out_commodities) +

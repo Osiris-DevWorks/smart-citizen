@@ -82,6 +82,105 @@ them against the new source.
 
 ## Backfill log
 
+- **4.0.0 cycle (2026-11-28, Claude Fable 5.2, game telemetry panel):** the
+  game telemetry panel (a test) on the Overlay tab. 30 new keys: its box,
+  button, hint and docked position picker (`overlay.telemetry_*`, 5), and the
+  panel's own texts (`sco.telemetry_*` and `sco.section_telemetry`, 25: title,
+  status, sample tag and note, Dock and Undock with their tooltips, the place
+  row, and the readouts' labels and two worded lines). AI `at` in all 11
+  other languages, with `{g}`, `{fps}`, `{ping}` and `{server_fps}` kept as
+  they are. New keys, so nothing needs human re-review. One new bullet in
+  `docs/HELP.md`'s Overlay Tab section and one new paragraph in
+  `docs/LEGAL.md`'s overlay section, and the same in the 11 translated
+  `HELP.md` and `LEGAL.md` files (AI-written, in each file's own words for
+  the overlay, the drawer and the panel's buttons). Checked by scripts: only
+  the new leaves and lines changed and every line ending was kept. Not
+  back-translated. Later the same cycle (2026-11-29, Claude Opus 5.5), the
+  window's Full screen: 5 more `sco.telemetry_*` keys (`full_screen`,
+  `full_screen_hint`, `full_screen_game_hint`, `exit_full_screen`,
+  `exit_full_screen_hint`) and the reworded `telemetry_screen_hint`, AI `at`
+  in the 11 other languages, two sentences in each HELP.md bullet and the
+  LEGAL.md sentence on what the panel asks Windows reworded in each
+  language (the separate window now looks where the game is too).
+- **4.0.0 cycle (2026-11-29, Claude Opus 5.5, #627):** the overlay starts
+  without generated enhancements, so the drawer's Blueprints tab says what to
+  generate while it has no blueprint data. One new key,
+  `sco.blueprints_no_data` (`No blueprint data yet. Extract DataForge, then
+  generate enhancements with Missions and its Blueprints field ticked.`), AI
+  `at` in all 11 other languages (chinese_traditional through OpenCC `s2twp`
+  from chinese). `DataForge` and the category name `Missions` stay English,
+  as the Crafting and Order notes keep `Commodities` and `Journal`, and the
+  Blueprints field is named as each `ui.json` names it
+  (`enhancements.mission_field_blueprints`). The start box it replaces is
+  gone: `sco.no_blueprints_title` and `sco.no_blueprints_body` were removed
+  from all 12 files. The drawer's Blueprints bullet in `docs/HELP.md` and the
+  11 translated `HELP.md` files gained a sentence like the Crafting bullet's
+  (the Turkish one names the category **Görevler**, as its Crafting bullet
+  names the others). The Minerals and Crafting notes were reworded in the
+  same shape, each `at` redone in all 11 other languages, none of which had
+  an `ht` for either:
+  - `sco.minerals_none`: `No mineral data yet. Extract from Data.p4k on the
+    Config tab (Advanced mode).` (was `No minerals match. Load strings first
+    if this stays empty.`). Each language names its own
+    `config.extract_btn` label and `tabs.config` name in its own quote
+    marks, and the Advanced view in the word its
+    `simple_mode.switch_to_advanced` uses (chinese_traditional's `高階模式`
+    put back over the `高級模式` that `s2twp` writes).
+  - `sco.crafting_none`: `No crafting data yet. Extract DataForge, then
+    generate enhancements with Commodities or Journal ticked.` (was `No
+    matches. Extract DataForge, then ...`), worded as each language's
+    `sco.order_no_data`, with its own name for the Crafting section.
+
+  The drawer's Minerals bullet in the 12 `HELP.md` files gained a sentence
+  naming the button and tab as that file's own getting-started step names
+  them, and the **Mark new blueprints as owned** bullet a clause saying the
+  watch runs once the strings are loaded, in the word for strings that file
+  already uses. A new key and two AI-only ones, so nothing needs human
+  re-review. Checked by a script: each anchor matched once, nothing else in
+  a file changed and every line ending was kept. Not back-translated.
+- **4.0.0 cycle (2026-11-25, Claude Opus 5.5, [BP Complete]):**
+  `[BP Complete]` now takes the place of `[BP]` / `[BP?]` instead of following
+  it. In `docs/HELP.md` BP Completed "adds `[BP Complete]` after it" became
+  "replaces it with `[BP Complete]`", and the 11 translated `HELP.md` files
+  say the same (AI-written). Checked by a script: each old text matched once
+  and every line ending was kept. Not back-translated.
+- **4.0.0 cycle (2026-11-25, Claude Opus 5.5, [BP Complete]):** the Apply
+  success box now counts the missions it marked `[BP Complete]`, on a line
+  under Missions while the General Tags switch is on. One new key,
+  `apply.bp_complete_count` (`Missions marked [BP Complete]: {count}`), AI
+  `at` in all 11 other languages, `[BP Complete]` and `{count}` kept as is. A
+  new key, so nothing needs human re-review. Not back-translated.
+- **4.0.0 cycle (2026-11-25, Claude Opus 5.5, [BP Complete]):** the
+  `[BP Complete]` mission title tag. One new key,
+  `enhancements.mt_tag_bp_complete_cb` (`BP Completed (adds "[BP Complete]")`,
+  the General Tags checkbox, placed right after BP Tag), AI `at` in all 11
+  other languages, `[BP Complete]` kept as is in every one because the tag
+  itself is English. `docs/HELP.md` gained a sentence after the General Tags
+  passage (what the tag means, that it follows the Owned set with no new
+  generation but needs one generation first, and that hiding POTENTIAL
+  BLUEPRINTS hides it) and an Apply Owned Tags note; `docs/ABOUT.md` and
+  `README.md` gained one sentence in the Blueprint Tracker entry. The 11
+  translated `HELP.md` and `ABOUT.md` files gained the same words, naming
+  General Tags, the checkbox and Generate Enhancements as each `ui.json` does.
+  A new key, so nothing needs human re-review. Checked by a script: each
+  anchor matched once and every line ending was kept. Not back-translated.
+- **4.0.0 cycle (2026-11-15, Claude Opus 5.5, minimize to tray):** seven new
+  keys for the Config tab's **Minimize to Tray**, the tray icon's menu and
+  its one-time "still running" notice: `config.minimize_to_tray_cb`,
+  `config.minimize_to_tray_tooltip`,
+  `config.minimize_to_tray_unavailable_tooltip`, `tray.show`, `tray.quit`,
+  `tray.notice_title` and `tray.notice_body` (Windows cuts a notice's title
+  at 63 characters and its body at 255, which every language keeps to).
+  `ht` in english, `at` in the other eleven (chinese_traditional through
+  OpenCC `s2twp` from chinese, as that language is made). HELP's
+  **Appearance** bullet gains three sentences about it in all eleven translated
+  `HELP.md` files, AI-translated, each naming the tick box with its own
+  `ui.json` text. The guided tour's Appearance step names the tick box too,
+  in a sentence added after the step's text as `release/3.0.1` has it (with
+  the font size): `assets/tutorial.json` in English and
+  `tutorial.cfg_appearance.description` (`at` only in every language, no `ht`
+  touched) in the other eleven, each quoting the box the way that language's
+  tour quotes a control.
 - **3.0.1 cycle (2026-11-17, Claude Opus 5.5):** pre-release, the Legal
   tab's privacy section gained a "The Smart Citizen Overlay" subsection
   (`docs/LEGAL.md`, before "What Smart Citizen does not do"): what the overlay
@@ -1118,3 +1217,21 @@ them against the new source.
   one overwrites the other's `global.ini` in that folder. A Russian-speaking
   reviewer replacing the `at` strings with `ht` is the next step to promote
   it from AI-only to human-reviewed.
+
+## Generated text (`enhancements.json`, #579)
+
+The text Smart Citizen adds to the game strings (stat labels such as `Max HP`, mission details, journal lines) is translated in `languages/<lang>/enhancements.json`, beside `ui.json`. Its keys are the English texts, listed in `languages/english/enhancements.json`, and each leaf has the same `ht` / `at` fields with the same rules: `ht` wins, then `at`, and an empty leaf stays English. Keep every `{placeholder}` and `<EM4>`-style tag. Every non-English table was first written as AI drafts (`at`, with `ht` empty), so all of it is open for review. Item names, tags such as `[BP]`, the mission section headers and the Rep label are not in this file: names come from the community translation, and the headers and the label are settings on the Enhancements tab.
+
+## SCO Commodity tab (#630)
+
+The 57 Commodity tab texts (`sco.commodity_*`, `sco.section_commodity`, `overlay.drawer_commodity` and its hint), its Help bullet and its Legal paragraph were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty). All of it is open for review.
+
+Every commodity without typing (Amr, after the first build): the commodity box became a keyword filter over every commodity. `sco.commodity_search_placeholder`, `sco.commodity_start` and `sco.commodity_unknown` were reworded, `sco.commodity_all_routes`, `sco.commodity_all_routes_per_scu` and `sco.commodity_route_named` were added, and the Help bullet's first sentences were rewritten. All were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and are open for review.
+
+## SCO detached tabs and layouts (#631)
+
+The 31 detached tab and layout texts (`sco.section_layouts`, `sco.drop_to_detach`, `sco.detached_put_back`, `sco.layout*`, `sco.arrange_*`, `sco.layouts_*`, and `overlay.layouts_*`, `overlay.layout_*`, `overlay.arrange_*`, `overlay.put_all_back`) and their Help bullet were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty). All of it is open for review.
+
+## 4.0.0 pre-release docs pass
+
+The overlay follows the monitor Star Citizen is on (#573), so "on your main screen" was taken out of the tour's overlay step (`tutorial.overlay.description`) and the Help's overlay paragraph in every language, with the rest of each sentence kept as it was. The Legal tab's local data list gained a Smart Sync bullet, and its network section now says five cases (it lists five since the Commodity tab). Both were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and are open for review.

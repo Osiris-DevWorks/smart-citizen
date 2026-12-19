@@ -4,12 +4,14 @@
 PyQt6>=6.10.0
 PyInstaller>=6.3.0
 pyperclip>=1.8.2
-lxml>=6.1.0
+lxml>=6.1.1
+grpcio>=1.60  # the game telemetry reader (#636): builds install this file, not requirements.txt (#644)
 
 # Testing
 pytest>=7.0.0
 pytest-mock>=3.10.0
 pytest-cov>=4.0.0
+Pillow>=10.0.0  # image checks in tests (test_subreddit_link)
 
 # Optional: for better test reporting
 pytest-html>=3.2.0

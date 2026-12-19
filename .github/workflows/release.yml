@@ -13,6 +13,18 @@ name: Release
 #      if you want to retag and rebuild deliberately.
 #   3. workflow_dispatch — manual trigger for one-off rebuilds against
 #      an existing tag (e.g. if the first attempt failed mid-publish).
+#      With "test_build" ticked it instead builds and signs the branch
+#      picked in "Use workflow from", checks every signature, and uploads
+#      the files as a run artifact. No tag, release, VirusTotal scan,
+#      attestation or Discord post (#599).
+#      With "release_candidate" ticked it builds and signs the release
+#      branch picked in "Use workflow from" as the next release candidate:
+#      it counts the vX.Y.Z-rcN tags already on GitHub, writes X.Y.Z-rcN
+#      into VERSION.TXT on this runner only (never committed), tags the
+#      commit vX.Y.Z-rcN and publishes a GitHub pre-release with both
+#      files. Pre-releases are never "latest", so the in-app update check
+#      never offers one. No VirusTotal scan or Discord post. The final
+#      release is still the merge to main, built from plain X.Y.Z.
 #
 # Builds BOTH the standard installer AND the portable zip, attaches both
 # to the GitHub Release. The existing release-notify.yml workflow fires
@@ -22,28 +34,52 @@ name: Release
 on:
   push:
     branches: [main, master]
-    tags: ["v*.*.*"]
+    # A release-candidate tag (v4.0.0-rc1) is not a release.
+    tags: ["v*.*.*", "!v*-rc*"]
   workflow_dispatch:
     inputs:
       tag:
-        description: "Existing tag to (re)build a release for (e.g. v1.3.0)"
-        required: true
+        description: "Existing tag to (re)build a release for (e.g. v1.3.0). Leave empty for a test build."
+        required: false
         type: string
+      test_build:
+        description: "Test build: sign the chosen branch and upload the files as an artifact, publish nothing"
+        required: false
+        type: boolean
+        default: false
+      release_candidate:
+        description: "Release candidate: sign the chosen release branch, number it X.Y.Z-rcN, tag it and publish a GitHub pre-release for testers"
+        required: false
+        type: boolean
+        default: false
 
 jobs:
   build-and-release:
     name: Build & Release
     runs-on: windows-latest
     timeout-minutes: 30
+    # A fixed environment name gives the Azure federated credential one
+    # subject to trust (repo:Osiris-DevWorks/smart-citizen:environment:release)
+    # whichever of the three triggers started the run.
+    environment: release
     permissions:
       # Required for: softprops/action-gh-release (create release + upload
       # assets) AND `git push origin <tag>` (auto-tag the merge commit on
       # branch-push trigger).
       contents: write
-      # Required for the build provenance attestation.
+      # Required for the Azure OIDC login that code signing uses, and for
+      # the build provenance attestation.
       id-token: write
       attestations: write
+    # Code signing (Azure Artifact Signing) runs only once the
+    # AZURE_SIGNING_ACCOUNT repository variable is set. Until then every
+    # signing step is skipped and the release ships unsigned, as before.
+    # Repository variables it reads (none are secret): AZURE_CLIENT_ID,
+    # AZURE_TENANT_ID, AZURE_SIGNING_ENDPOINT
+    # (e.g. https://weu.codesigning.azure.net/), AZURE_SIGNING_ACCOUNT,
+    # AZURE_SIGNING_PROFILE.
     env:
+      SIGN: ${{ vars.AZURE_SIGNING_ACCOUNT != '' }}
       # The VirusTotal step runs only when this secret is set.
       VT_KEY_SET: ${{ secrets.VIRUSTOTAL_API_KEY != '' }}
 
@@ -53,7 +89,7 @@ jobs:
         with:
           # On tag push: github.ref is the tag. On branch push: it's the
           # branch HEAD. On workflow_dispatch: use the explicit input.
-          ref: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.tag || github.ref }}
+          ref: ${{ github.event_name == 'workflow_dispatch' && inputs.test_build != true && inputs.release_candidate != true && github.event.inputs.tag || github.ref }}
           fetch-depth: 0
           # Need write-capable auth so we can push the auto-created tag
           # back to origin on the branch-push path.
@@ -68,8 +104,56 @@ jobs:
         run: |
           $eventName = "${{ github.event_name }}"
           $refType   = "${{ github.ref_type }}"
-          if ($eventName -eq "workflow_dispatch") {
+          $rc = ""
+          $base = ""
+          if ($eventName -eq "workflow_dispatch" -and "${{ inputs.release_candidate }}" -eq "true") {
+            if ("${{ inputs.test_build }}" -eq "true") {
+              Write-Error "Tick either test_build or release_candidate, not both."
+              exit 1
+            }
+            if ($env:SIGN -ne 'true') {
+              Write-Error "Release candidate asked for, but the AZURE_SIGNING_ACCOUNT repository variable is not set."
+              exit 1
+            }
+            $branch = "${{ github.ref_name }}"
+            if ($refType -ne "branch" -or -not $branch.StartsWith("release/")) {
+              Write-Error "Release candidates are built from a release/X.Y.Z branch, not '$branch'."
+              exit 1
+            }
+            $base = (Get-Content VERSION.TXT).Trim()
+            if ($base -notmatch '^\d+\.\d+\.\d+$') {
+              Write-Error "VERSION.TXT must hold a plain X.Y.Z for a release candidate, not '$base'."
+              exit 1
+            }
+            # Next number = highest vX.Y.Z-rcN already on GitHub, plus one.
+            $last = 0
+            git ls-remote --tags origin "refs/tags/v$base-rc*" | ForEach-Object {
+              if ($_ -match "refs/tags/v$([regex]::Escape($base))-rc(\d+)$") {
+                $n = [int]$Matches[1]
+                if ($n -gt $last) { $last = $n }
+              }
+            }
+            $rc = $last + 1
+            $version_raw = "$base-rc$rc"
+            # On this runner only: every file name and label in the build
+            # reads VERSION.TXT. Never committed.
+            Set-Content -Path VERSION.TXT -Value $version_raw -NoNewline -Encoding ascii
+            $tag = "v$version_raw"
+            $trigger = "rc"
+          } elseif ($eventName -eq "workflow_dispatch" -and "${{ inputs.test_build }}" -eq "true") {
+            if ($env:SIGN -ne 'true') {
+              Write-Error "Test build asked for, but the AZURE_SIGNING_ACCOUNT repository variable is not set."
+              exit 1
+            }
+            $version_raw = (Get-Content VERSION.TXT).Trim()
+            $tag = "v$version_raw"
+            $trigger = "test"
+          } elseif ($eventName -eq "workflow_dispatch") {
             $tag = "${{ github.event.inputs.tag }}"
+            if (-not $tag) {
+              Write-Error "Give a tag, or tick test_build."
+              exit 1
+            }
             $trigger = "dispatch"
           } elseif ($refType -eq "tag") {
             $tag = "${{ github.ref_name }}"
@@ -84,6 +168,8 @@ jobs:
           "tag=$tag"         | Out-File -Append $env:GITHUB_OUTPUT
           "version=$version" | Out-File -Append $env:GITHUB_OUTPUT
           "trigger=$trigger" | Out-File -Append $env:GITHUB_OUTPUT
+          "rc=$rc"           | Out-File -Append $env:GITHUB_OUTPUT
+          "base=$base"       | Out-File -Append $env:GITHUB_OUTPUT
 
       - name: Skip if release already exists (branch-push only)
         # Branch-push fires on EVERY merge to main, including doc-only or
@@ -160,6 +246,31 @@ jobs:
         if: steps.gate.outputs.skip == 'false'
         run: python scripts/build/build_exe.py
 
+      - name: Azure login (code signing)
+        if: steps.gate.outputs.skip == 'false' && env.SIGN == 'true'
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          # The signing app's only role is Certificate Profile Signer on
+          # the signing account, so it sees no subscription. Signing only
+          # needs the sign-in token, so don't ask for one.
+          allow-no-subscriptions: true
+
+      - name: Sign program files (SmartCitizen.exe, unp4k, unforge)
+        if: steps.gate.outputs.skip == 'false' && env.SIGN == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}\dist\SmartCitizen
+          files-folder-filter: exe
+          files-folder-recurse: true
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
       - name: Install Inno Setup
         if: steps.gate.outputs.skip == 'false'
         shell: pwsh
@@ -168,13 +279,26 @@ jobs:
       - name: Compile installer
         if: steps.gate.outputs.skip == 'false'
         shell: pwsh
+        env:
+          AZURE_SIGNING_ENDPOINT: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          AZURE_SIGNING_ACCOUNT: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          AZURE_SIGNING_PROFILE: ${{ vars.AZURE_SIGNING_PROFILE }}
         run: |
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) {
             Write-Error "ISCC.exe not found at $iscc — Inno Setup install failed?"
             exit 1
           }
-          & $iscc installer.iss
+          if ($env:SIGN -eq 'true') {
+            # Inno signs Setup.exe and the uninstaller itself, so the
+            # uninstaller it writes into the install folder is signed too.
+            $signScript = Join-Path $env:GITHUB_WORKSPACE "scripts\build\sign_file.ps1"
+            # Inno turns $q into a quote and $f into the quoted file name.
+            # Quotes written here would reach ISCC backslash-escaped.
+            & $iscc /DSIGN "/Sazure=pwsh -NoProfile -ExecutionPolicy Bypass -File `$q$signScript`$q `$f" installer.iss
+          } else {
+            & $iscc installer.iss
+          }
           if ($LASTEXITCODE -ne 0) {
             Write-Error "Inno Setup compile failed with exit code $LASTEXITCODE"
             exit $LASTEXITCODE
@@ -203,6 +327,25 @@ jobs:
         # script removes _build_info.py in its finally block.
         if: steps.gate.outputs.skip == 'false'
         run: python scripts/build/build_exe.py --portable
+
+      - name: Sign portable program files
+        if: steps.gate.outputs.skip == 'false' && env.SIGN == 'true'
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_SIGNING_PROFILE }}
+          files-folder: ${{ github.workspace }}\dist\SmartCitizen-Portable-v${{ steps.resolve.outputs.version }}
+          files-folder-filter: exe
+          files-folder-recurse: true
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Zip signed portable build again
+        # build_exe.py --portable zipped the folder before it was signed.
+        if: steps.gate.outputs.skip == 'false' && env.SIGN == 'true'
+        run: python scripts/build/build_exe.py --portable --zip-only
 
       - name: Restore standard installer
         # Move the stashed installer back into dist/ so both artifacts
@@ -235,6 +378,39 @@ jobs:
           "installer_path=$installer" | Out-File -Append $env:GITHUB_OUTPUT
           "portable_path=$portable"   | Out-File -Append $env:GITHUB_OUTPUT
 
+      - name: Check every signature
+        # Fails the run when a shipped .exe is unsigned, untimestamped or
+        # its signature does not check out, so a broken signing setup
+        # never publishes.
+        if: steps.gate.outputs.skip == 'false' && env.SIGN == 'true'
+        shell: pwsh
+        run: |
+          $version = "${{ steps.resolve.outputs.version }}"
+          $files = @(Get-Item "dist/SmartCitizen-${version}-Setup.exe")
+          $files += Get-ChildItem "dist/SmartCitizen-Portable-v${version}" -Recurse -Filter *.exe
+          $bad = 0
+          foreach ($f in $files) {
+            $sig = Get-AuthenticodeSignature -LiteralPath $f.FullName
+            $who = if ($sig.SignerCertificate) { $sig.SignerCertificate.Subject } else { "-" }
+            $ts  = if ($sig.TimeStamperCertificate) { "timestamped" } else { "NO TIMESTAMP" }
+            Write-Host "$($sig.Status)  $ts  $($f.Name)  [$who]"
+            if ($sig.Status -ne 'Valid' -or -not $sig.TimeStamperCertificate) { $bad++ }
+          }
+          if ($bad -gt 0) {
+            Write-Error "$bad file(s) not properly signed."
+            exit 1
+          }
+
+      - name: Upload test build
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger == 'test'
+        uses: actions/upload-artifact@v4
+        with:
+          name: smartcitizen-signed-test-${{ github.sha }}
+          path: |
+            ${{ steps.artifacts.outputs.installer_path }}
+            ${{ steps.artifacts.outputs.portable_path }}
+          retention-days: 30
+
       - name: Resolve release notes
         if: steps.gate.outputs.skip == 'false'
         id: notes
@@ -250,7 +426,19 @@ jobs:
           if (-not (Test-Path $notes_file)) {
             $notes_file = "${version}-RELEASE-NOTES.md"
           }
-          if (Test-Path $notes_file) {
+          if ("${{ steps.resolve.outputs.trigger }}" -eq "rc") {
+            # A release candidate reads its release's notes, under a line
+            # that says what this download is.
+            $rc = "${{ steps.resolve.outputs.rc }}"
+            $base = "${{ steps.resolve.outputs.base }}"
+            $notes_file = "docs/${base}-RELEASE-NOTES.md"
+            $body = "> **Release candidate $rc for $base.** This is a test build for testers, not the final release. Please report anything that looks wrong on Discord or GitHub.`n`n"
+            if (Test-Path $notes_file) { $body += Get-Content $notes_file -Raw -Encoding utf8 }
+            $rc_body = Join-Path $env:RUNNER_TEMP "rc-notes.md"
+            Set-Content -Path $rc_body -Value $body -Encoding utf8
+            Write-Host "Release candidate notes from $notes_file"
+            "notes_file=$rc_body" | Out-File -Append $env:GITHUB_OUTPUT
+          } elseif (Test-Path $notes_file) {
             Write-Host "Using release notes from $notes_file"
             "notes_file=$notes_file" | Out-File -Append $env:GITHUB_OUTPUT
           } else {
@@ -285,11 +473,29 @@ jobs:
           git tag -a $tag -m "Release $tag (auto-tagged by release.yml on merge to ${{ github.ref_name }})"
           git push origin $tag
 
+      - name: Create + push release-candidate tag
+        # Tags the commit this release candidate was built from. A tag that
+        # is already there means another run took this number first: stop
+        # before publishing, and run it again for the next number.
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger == 'rc'
+        shell: pwsh
+        run: |
+          $tag = "${{ steps.resolve.outputs.tag }}"
+          $exists = git ls-remote --tags origin "refs/tags/$tag"
+          if ($exists) {
+            Write-Error "Tag $tag already exists. Run the workflow again to build the next release candidate."
+            exit 1
+          }
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git tag -a $tag -m "Release candidate $tag (release.yml on ${{ github.ref_name }})" ${{ github.sha }}
+          git push origin $tag
+
       - name: Attest build provenance
         # Records that these exact files were built by this workflow from
         # this commit. Anyone can check a download with
         # `gh attestation verify <file> --repo Osiris-DevWorks/smart-citizen`.
-        if: steps.gate.outputs.skip == 'false'
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test'
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: |
@@ -297,11 +503,11 @@ jobs:
             ${{ steps.artifacts.outputs.portable_path }}
 
       - name: Publish GitHub Release
-        if: steps.gate.outputs.skip == 'false'
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.resolve.outputs.tag }}
-          name: "Smart Citizen ${{ steps.resolve.outputs.tag }}"
+          name: ${{ steps.resolve.outputs.trigger == 'rc' && format('Smart Citizen v{0} RC{1}', steps.resolve.outputs.base, steps.resolve.outputs.rc) || format('Smart Citizen {0}', steps.resolve.outputs.tag) }}
           body_path: ${{ steps.notes.outputs.notes_file }}
           generate_release_notes: ${{ steps.notes.outputs.notes_file == '' }}
           files: |
@@ -309,24 +515,91 @@ jobs:
             ${{ steps.artifacts.outputs.portable_path }}
           fail_on_unmatched_files: true
           draft: false
-          prerelease: false
+          # A release candidate is a pre-release: never "latest", so the
+          # in-app update check (releases/latest) never offers it.
+          prerelease: ${{ steps.resolve.outputs.trigger == 'rc' }}
+          make_latest: ${{ steps.resolve.outputs.trigger == 'rc' && 'false' || 'true' }}
 
       - name: Scan release files on VirusTotal
-        # Uploads both files to VirusTotal and adds the scan links to the
-        # end of the release notes, so users can check the results
-        # themselves. Runs only when the VIRUSTOTAL_API_KEY secret is set
-        # (a free VirusTotal account's key is enough). A VirusTotal outage
-        # never fails a release that is already published.
-        if: steps.gate.outputs.skip == 'false' && env.VT_KEY_SET == 'true'
+        # Uploads both files to VirusTotal. The README's VirusTotal badge
+        # opens the installer's scan through the redirect page the next
+        # step writes (#601); the release notes no longer carry the links.
+        # Runs only when the VIRUSTOTAL_API_KEY secret is set (a free
+        # VirusTotal account's key is enough). A VirusTotal outage never
+        # fails a release that is already published.
+        id: virustotal
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test' && steps.resolve.outputs.trigger != 'rc' && env.VT_KEY_SET == 'true'
         uses: crazy-max/ghaction-virustotal@d34968c958ae283fe976efed637081b9f9dcf74f # v4.2.0
         with:
           vt_api_key: ${{ secrets.VIRUSTOTAL_API_KEY }}
           github_token: ${{ secrets.GITHUB_TOKEN }}
-          update_release_body: true
+          update_release_body: false
           request_rate: 4
           files: |
             ${{ steps.artifacts.outputs.installer_path }}
             ${{ steps.artifacts.outputs.portable_path }}
+        continue-on-error: true
+
+      - name: Point the README's VirusTotal badge at the new scan
+        # The badge links to https://osiris-devworks.github.io/smart-citizen/virustotal/
+        # (GitHub Pages, served from the gh-pages branch). This step
+        # rewrites that page so it redirects to the installer's newest
+        # scan. main needs a PR for every change, so the README itself
+        # never changes; only gh-pages does. Skipped when the scan
+        # did not run or failed, which leaves the badge on the last scan.
+        if: steps.virustotal.outcome == 'success' && steps.virustotal.outputs.analysis != ''
+        shell: bash
+        env:
+          ANALYSIS: ${{ steps.virustotal.outputs.analysis }}
+          INSTALLER: ${{ steps.artifacts.outputs.installer_path }}
+          TAG: ${{ steps.resolve.outputs.tag }}
+        run: |
+          set -euo pipefail
+          name="$(basename "$INSTALLER")"
+          # ANALYSIS is "file=url,file=url"; pick the installer's url.
+          url=""
+          IFS=',' read -ra pairs <<< "$ANALYSIS"
+          for pair in "${pairs[@]}"; do
+            if [ "$(basename "${pair%%=*}")" = "$name" ]; then url="${pair#*=}"; fi
+          done
+          case "$url" in
+            https://www.virustotal.com/*) ;;
+            *) echo "No VirusTotal link for $name in: $ANALYSIS"; exit 0 ;;
+          esac
+          work="$RUNNER_TEMP/gh-pages"
+          rm -rf "$work"
+          if git ls-remote --exit-code --heads origin gh-pages >/dev/null; then
+            git clone --quiet --depth 1 --branch gh-pages \
+              "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git" "$work"
+          else
+            git init --quiet -b gh-pages "$work"
+            git -C "$work" remote add origin \
+              "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}.git"
+            touch "$work/.nojekyll"
+          fi
+          mkdir -p "$work/virustotal"
+          cat > "$work/virustotal/index.html" <<HTML
+          <!doctype html>
+          <html lang="en">
+          <head>
+          <meta charset="utf-8">
+          <title>Smart Citizen $TAG on VirusTotal</title>
+          <meta http-equiv="refresh" content="0; url=$url">
+          <link rel="canonical" href="$url">
+          </head>
+          <body>
+          <p>Opening the VirusTotal scan of $name: <a href="$url">$url</a></p>
+          </body>
+          </html>
+          HTML
+          cd "$work"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          if git diff --cached --quiet; then echo "Badge already points at $url"; exit 0; fi
+          git commit --quiet -m "VirusTotal badge: $TAG"
+          git push --quiet origin gh-pages
+          echo "Badge now opens $url"
         continue-on-error: true
 
       - name: Post Discord notification
@@ -340,7 +613,7 @@ jobs:
         # directly from the same workflow side-steps the safety net
         # entirely. release-notify.yml is now a manual-recovery tool
         # only (workflow_dispatch).
-        if: steps.gate.outputs.skip == 'false'
+        if: steps.gate.outputs.skip == 'false' && steps.resolve.outputs.trigger != 'test' && steps.resolve.outputs.trigger != 'rc'
         shell: pwsh
         run: |
           python -m pip install python-dotenv --quiet

@@ -1,10 +1,10 @@
 ---
-description: Pre-release sanity check before merging release/X.Y.Z to main — runs quality checks, a language coverage audit, a tester Test Plan refresh, security review, a contributor + tester acknowledgement audit, triggers the tester preview builds on the release PR, then closes issues testers have verified
+description: Pre-release sanity check before merging release/X.Y.Z to main — runs quality checks, a language coverage audit, a tester Test Plan refresh, security review, a contributor + tester acknowledgement audit, triggers the tester preview builds on the release PR, closes issues testers have verified, then starts the numbered release candidates
 ---
 
 # /pre_release
 
-Run before merging the active `release/X.Y.Z` integration branch to `main`. This is the final gate before the release ships — it confirms code quality, doc currency, test coverage, that every activated language covers the release's user-facing strings and docs, that the tester Test Plan reflects this release's scope, that every code contributor is acknowledged in the project's in-app About and the README, that frequent issue reporters are recognized as testers, and that every issue fixed this cycle is closed (when tester-verified) or explicitly held.
+Run before merging the active `release/X.Y.Z` integration branch to `main`. This is the final gate before the release ships — it confirms code quality, doc currency, test coverage, that every activated language covers the release's user-facing strings and docs, that the tester Test Plan reflects this release's scope, that every code contributor is acknowledged in the project's in-app About and the README, that frequent issue reporters are recognized as testers, that every issue fixed this cycle is closed (when tester-verified) or explicitly held, and, once all that passes, starts the numbered release candidates testers download from.
 
 Work through every step in order. After each step, stop at the **CHECKPOINT** and wait for the user before continuing.
 
@@ -50,7 +50,7 @@ Procedure:
    - **Stale sections** — items left over from a previous release's scope, or items describing UI that this cycle renamed or removed.
 3. Report both lists. For each missing area, draft the section title and imperative, self-contained items in the module's existing style ("do X, confirm Y" — a tester needs no other doc).
 
-Mechanics to remember: `plan_hash()` changes automatically with the content, dropping testers' stale check-marks, so no manual versioning is needed. The plan content must land via a normal PR to the release branch (branch protection blocks direct pushes).
+Mechanics to remember: `plan_hash()` changes automatically with the content, dropping testers' stale check-marks, so no manual versioning is needed. Each feature push should already have added its own section, so this pass mostly catches drift. Plan changes are pushed straight to the release branch as one commit.
 
 **CHECKPOINT — present the proposed Test Plan additions/removals and ask before editing `test_plan.py`.** On approval, apply them and remind the user to re-trigger the preview builds (re-add the label or run the workflow manually) so testers get the updated plan.
 
@@ -181,7 +181,7 @@ Procedure:
 
 1. Find the release PR: `gh pr list --base main --head release/X.Y.Z --state open --json number,title`.
 2. If none exists, this is the moment to open it — `main` only ever receives the release-branch merge via PR, so it's needed for the ship step anyway. Title `Release X.Y.Z`, body summarizing the release scope (link the release notes if drafted). **Opening the PR is not merging it** — the merge stays the user's ship trigger.
-3. **Refresh the Test Plan checklist — always the step right before labeling.** Step 4 ran earlier, but steps 3–7 can land more commits on the branch (language backfills, acknowledgement edits, close-out fixes). Re-run step 4's delta pass — `git log main..HEAD --oneline` vs the current `TEST_SECTIONS` in `src/utils/test_plan.py` — and draft items for anything user-visible that landed since. If there are updates, present them, and on approval land them via a normal PR to the release branch (branch protection blocks direct pushes), so the plan is final before any artifact builds. If nothing changed since step 4, say so and move on.
+3. **Refresh the Test Plan checklist — always the step right before labeling.** Step 4 ran earlier, but steps 3–7 can land more commits on the branch (language backfills, acknowledgement edits, close-out fixes). Re-run step 4's delta pass — `git log main..HEAD --oneline` vs the current `TEST_SECTIONS` in `src/utils/test_plan.py` — and draft items for anything user-visible that landed since. If there are updates, present them, and on approval push them straight to the release branch as one commit, so the plan is final before any artifact builds. If nothing changed since step 4, say so and move on.
 4. Add both labels: `gh pr edit <N> --add-label build-installer --add-label build-portable`.
 5. Report the two workflow runs once they start (`gh run list --limit 2`) so the user can watch them, and note the artifact names (`smartcitizen-installer-{SHA}`, `smartcitizen-portable-{SHA}`, 30-day retention).
 
@@ -231,10 +231,30 @@ Then bucket:
 
 **CHECKPOINT — present the close / hold / flag list and ask before closing anything.** On confirmation, close each verified issue with a short comment in the project voice (plain thanks, the version the fix shipped in, a reopen path) and credit the tester who confirmed it. Do not close an issue without the user's go-ahead, and never close one that is only awaiting verification.
 
+## 10. Start the release candidates
+
+Run only when steps 1–9 left no Critical or Major finding. From here on every build testers get is a numbered release candidate: `X.Y.Z-rc1`, `rc2`, and so on. The number shows in the installer and zip names, the window title, About, the status bar and a tester's Test Plan report, so a report always says which build it came from.
+
+How an RC is made (`.github/workflows/release.yml`, `workflow_dispatch` with **release_candidate** ticked, on `release/X.Y.Z`):
+
+- It counts the `vX.Y.Z-rcN` tags already on GitHub and takes the next number.
+- It writes `X.Y.Z-rcN` into `VERSION.TXT` on the build runner only. The repo keeps plain `X.Y.Z`; never commit an RC suffix.
+- It builds and signs both files, tags the commit `vX.Y.Z-rcN`, and publishes a GitHub **pre-release** "Smart Citizen vX.Y.Z RCN" with both files and the release notes under a line saying it is a test build. Pre-releases are never "latest", so the in-app update check never offers one to players. No VirusTotal scan, no Discord post.
+
+Procedure:
+
+1. Confirm the release notes exist (`docs/X.Y.Z-RELEASE-NOTES.md`): the pre-release body and What's New read them.
+2. Dispatch RC1: `gh api -X POST repos/Osiris-DevWorks/smart-citizen/actions/workflows/release.yml/dispatches -f ref=release/X.Y.Z -f 'inputs[release_candidate]=true'` (or Actions → Release → Run workflow → pick `release/X.Y.Z`, tick *Release candidate*).
+3. Report the run (`gh api 'repos/Osiris-DevWorks/smart-citizen/actions/runs?event=workflow_dispatch&per_page=1'`) and, when it finishes, the pre-release link for testers.
+
+After RC1: when fixes land on the release branch and the user wants testers on them, dispatch the workflow again for the next RC. The `build-installer` / `build-portable` label builds keep running as quick unsigned previews; they carry no RC number and are not what testers download. The final release is the merge to `main` (`/ship_release`), built from plain `X.Y.Z`: the last RC without the suffix.
+
+**CHECKPOINT — confirm before dispatching. An RC creates a tag and a public pre-release on GitHub.** Wait for the user.
+
 ## Final summary
 
-After all nine steps complete, give a one-line overall verdict for release readiness — the worst-case verdict across the checks. List any remaining Critical/Major findings the user needs to address before the `release/X.Y.Z` → `main` merge, plus any issues still open that were expected to ship this cycle.
+After all ten steps complete, give a one-line overall verdict for release readiness — the worst-case verdict across the checks. List any remaining Critical/Major findings the user needs to address before the `release/X.Y.Z` → `main` merge, plus any issues still open that were expected to ship this cycle.
 
-Say plainly where the release stands on testing: the builds are out, and anything step 9 left in "awaiting verification" is now waiting on testers, not on the audit. Re-run step 9 when their sign-offs land.
+Say plainly where the release stands on testing: the release candidate is out (name its number), and anything step 9 left in "awaiting verification" is now waiting on testers, not on the audit. Re-run step 9 when their sign-offs land.
 
 Reminder: this command does not ship the release. Merging `release/X.Y.Z` to `main`, tagging, building the installer, and creating the GitHub release are separate steps documented in root `CLAUDE.md` → *Version & Release → Release checklist*.

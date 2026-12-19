@@ -119,3 +119,14 @@ class TestMarkdownToHtml:
     def test_unclosed_code_block_closed_at_end(self):
         html = markdown_to_html("```\nunterminated")
         assert "</pre>" in html
+
+
+class TestMarkdownImages:
+    def test_an_image_becomes_an_img_tag_not_a_link(self):
+        html = markdown_to_html("![The Info tab](file:///x/info.png)")
+        assert '<img src="file:///x/info.png" alt="The Info tab" width="480">' in html
+        assert "<a " not in html and "!<" not in html
+
+    def test_a_link_beside_an_image_still_links(self):
+        html = markdown_to_html("![pic](a.png) and [site](https://example.com)")
+        assert '<img src="a.png"' in html and '<a href="https://example.com">site</a>' in html

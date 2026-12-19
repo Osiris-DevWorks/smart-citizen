@@ -1,16 +1,17 @@
 @echo off
+REM Every path below is from the repo root, so go there first: the build docs
+REM start this from scripts\build, and a double-click starts it there too.
+cd /d "%~dp0..\.."
 echo ========================================
 echo Smart Citizen - Build Script
 echo ========================================
 echo.
 
-echo Step 1: Cleaning old builds...
-if exist build rmdir /s /q build
-if exist dist rmdir /s /q dist
-echo   - Old builds removed
-echo.
+REM No clean step here: build_exe.py removes build and dist itself, after it
+REM checks that each package it collects whole imports, so a build it refuses
+REM keeps the last one (#644).
 
-echo Step 2: Installing PyInstaller (if needed)...
+echo Step 1: Installing PyInstaller (if needed)...
 .venv\Scripts\python.exe -m pip install pyinstaller --quiet
 if errorlevel 1 (
     echo WARNING: Could not install PyInstaller
@@ -20,7 +21,7 @@ if errorlevel 1 (
 echo   - PyInstaller ready
 echo.
 
-echo Step 3: Building executable...
+echo Step 2: Building executable...
 .venv\Scripts\python.exe scripts\build\build_exe.py
 if errorlevel 1 (
     echo ERROR: Failed to build executable
@@ -30,7 +31,7 @@ if errorlevel 1 (
 echo   - Executable created
 echo.
 
-echo Step 4: Verifying onedir build...
+echo Step 3: Verifying onedir build...
 if exist "dist\SmartCitizen\" (
     echo   - Build folder exists: OK
 ) else (
@@ -40,7 +41,7 @@ if exist "dist\SmartCitizen\" (
 )
 echo.
 
-echo Step 5: Creating installer (requires Inno Setup)...
+echo Step 4: Creating installer (requires Inno Setup)...
 if exist "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" (
     "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" installer.iss
     if errorlevel 1 (

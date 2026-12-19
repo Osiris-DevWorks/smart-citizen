@@ -123,3 +123,70 @@ def ensure_user_cfg_language(language: str | None = None) -> bool:
     except Exception as e:
         logger.exception(f"Failed to manage user.cfg at {user_cfg_path}: {e}")
         return False
+
+
+def _cfg_key_re(key: str) -> re.Pattern:
+    """A line that sets *key*, in any case and spacing, as the game reads it."""
+    return re.compile(rf"^\s*{re.escape(key)}\s*=", re.IGNORECASE)
+
+
+def set_telemetry_lines(user_cfg_path: str | Path, enabled: bool) -> bool:
+    """Add the lines that turn on the game's telemetry feed to one user.cfg
+    (#636, ``sc_telemetry.USER_CFG_LINES``), or take them out. Any line that
+    sets one of those keys is replaced (on) or removed (off), so no key is
+    ever set twice, and the player's other lines are kept as they are.
+
+    Turning it on makes the file when it is missing; turning it off leaves a
+    missing file alone. Returns True when the file now says what was asked
+    (changed or not), False when it could not be read or written (logged at
+    WARNING: a game folder the player cannot write to is theirs to fix)."""
+    from src.utils.sc_telemetry import USER_CFG_LINES
+
+    path = Path(user_cfg_path)
+    patterns = [_cfg_key_re(key) for key, _ in USER_CFG_LINES]
+    try:
+        if not path.exists():
+            if not enabled:
+                return True
+            content = ""
+        else:
+            content = path.read_text(encoding="utf-8", errors="replace")
+        kept = [line for line in content.splitlines()
+                if not any(pattern.match(line) for pattern in patterns)]
+        if not enabled and len(kept) == len(content.splitlines()):
+            return True
+        while kept and not kept[-1].strip():
+            kept.pop()
+        if enabled:
+            if kept:
+                kept.append("")
+            kept += [f"{key} = {value}" for key, value in USER_CFG_LINES]
+        new = "\n".join(kept) + "\n" if kept else ""
+        if new == content:
+            return True
+        path.write_text(new, encoding="utf-8")
+        logger.info("%s the game telemetry lines in %s",
+                    "Added" if enabled else "Removed", path)
+        return True
+    except OSError as error:
+        logger.warning("Could not change the game telemetry lines in %s: %s", path, error)
+        return False
+
+
+def set_telemetry_in_installed_channels(enabled: bool, install_root: str | Path | None = None
+                                        ) -> list[Path]:
+    """``set_telemetry_lines`` on the user.cfg of every channel installed
+    under the Star Citizen folder (LIVE, PTU, ...). Returns the files it could
+    not change."""
+    from src.utils.install_scanner import channel_dirs
+
+    root = install_root if install_root is not None else AppSettings.get_sc_install_root()
+    if not root:
+        logger.info("No Star Citizen folder set: no user.cfg to change for telemetry")
+        return []
+    failed = []
+    for channel_dir in channel_dirs(Path(root)):
+        path = channel_dir / USER_CFG_FILE
+        if not set_telemetry_lines(path, enabled):
+            failed.append(path)
+    return failed
