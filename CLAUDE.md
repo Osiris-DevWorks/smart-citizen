@@ -184,6 +184,7 @@ Anchor examples already in-tree: `COL_*` constants in `src/gui/string_table_mode
 | Change user INI import behavior | `src/gui/import_dialog.py`, `src/utils/user_ini_manager.py` | `ImportConflictDialog` |
 | Change table model | `src/gui/string_table_model.py`, `src/gui/main_window.py` | `StringTableModel`, `COL_*` constants, `setup_string_table()` |
 | Modify auto-update | `src/utils/updater.py` | `check_for_updates()`, `download_base_file()` |
+| Change where the main window reopens (its monitor, size, maximized) | `src/utils/window_placement.py`, `src/gui/main_window.py`, `src/utils/settings.py` | `screen_record()` / `pick_screen()` / `with_screen_number()`, `MainWindow.restore_window_state()` / `_geometry_for_current_screens()`, the geometry save in `closeEvent`, `_size_window_for_mode()` (first run), `AppSettings.get_/set_window_screen()` |
 | Change backup behavior | `src/gui/main_window.py` | `manage_backups()` |
 | Change what Apply says when Windows refuses the game folder (Errno 13) | `src/gui/main_window.py`, `src/merger/ini_merger.py`, `src/utils/read_only.py` | the `except PermissionError` in `apply_to_game()` and `_show_game_folder_refused()` (`apply.refused_game_running_body` when `shader_cache.is_star_citizen_running()`, else `apply.refused_body`); `merge_ini_files` re-raises a `PermissionError` unwrapped; `clear_read_only()` before the write and on each backup |
 | Modify P4K extraction | `src/utils/pak_extractor.py` | `extract_dataforge()` |

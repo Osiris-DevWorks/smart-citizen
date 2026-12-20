@@ -9,7 +9,7 @@ from typing import Optional
 
 from PyQt6.QtCore import (
     Qt, QTimer, pyqtSlot, QModelIndex, QPropertyAnimation, QEasingCurve, QSize, QEvent,
-    QFileSystemWatcher,
+    QFileSystemWatcher, QPoint, QRect,
 )
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel,
@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
     QDockWidget, QPlainTextEdit, QInputDialog, QScrollArea, QStyle,
     QSizePolicy,
 )
-from PyQt6.QtGui import QFont, QCursor, QPixmap, QIcon, QPalette
+from PyQt6.QtGui import QFont, QCursor, QPixmap, QIcon, QPalette, QScreen
 from PyQt6.QtCore import QUrl
 from PyQt6.QtGui import QDesktopServices
 
@@ -87,6 +87,7 @@ from src.utils.karolinger import (
     with_guides_url,
 )
 from src.utils.perf import timed
+from src.utils import window_placement
 from src.utils.release_notes import bundled_release_notes, local_images
 from src.utils.resource_path import get_resource_path
 from src.utils.pak_extractor import base_ini_is_fresh, linked_cache_folder_error, windows_reason
@@ -1522,7 +1523,12 @@ class MainWindow(QMainWindow):
         """
         if mode == AppSettings.UI_MODE_ADVANCED:
             if not self.isMaximized() and not self.isFullScreen():
-                self.resize(self._default_advanced_windowed_size())
+                # Centred on the screen it is sized for, so the moment before
+                # the maximize lands does not reach across onto the next
+                # monitor, and the maximize lands on this one.
+                rect = QRect(QPoint(0, 0), self._default_advanced_windowed_size())
+                rect.moveCenter(self._target_screen().availableGeometry().center())
+                self.setGeometry(rect)
             self.showMaximized()
         elif self.isMaximized() or self.isFullScreen():
             # showNormal() restores the prior (maximized) geometry on the next
@@ -5491,10 +5497,13 @@ class MainWindow(QMainWindow):
         usable, unlike Simple's minimal two-button page -- so unlike
         Simple's shrink-to-minimumSizeHint default, this is sized off the
         screen instead of the content's bare minimum."""
-        from PyQt6.QtWidgets import QApplication
-        screen = self.screen() or QApplication.primaryScreen()
-        available = screen.availableGeometry()
+        available = self._target_screen().availableGeometry()
         return QSize(int(available.width() * 0.85), int(available.height() * 0.85))
+
+    def _target_screen(self):
+        """The screen the window is on, or the primary one before it has one."""
+        from PyQt6.QtWidgets import QApplication
+        return self.screen() or QApplication.primaryScreen()
 
     def keyPressEvent(self, event):
         """Handle keyboard shortcuts."""
@@ -8124,6 +8133,13 @@ class MainWindow(QMainWindow):
         # normal-state rectangle, so restoreGeometry() brings back both, and a
         # window left maximized doesn't reopen as a restored-down rectangle.
         AppSettings.set_window_geometry(self.saveGeometry())
+        # And the monitor it is on, by what the monitor is: saveGeometry()
+        # names it only by its place in Qt's screen list, which Windows can
+        # reorder at the next start (see restore_window_state).
+        screen = self.screen()
+        if isinstance(screen, QScreen):
+            AppSettings.set_window_screen(
+                window_placement.encode_record(window_placement.screen_record(screen)))
 
         # Column widths only once the user has actually changed them. Writing
         # them unconditionally would freeze whatever this session's window
@@ -10295,12 +10311,36 @@ class MainWindow(QMainWindow):
             self.restoreState(state)
 
         self._geometry_restored = False
-        geometry = AppSettings.get_window_geometry()
+        geometry = self._geometry_for_current_screens(AppSettings.get_window_geometry())
         if geometry:
             # restoreGeometry returns False for a malformed/stale blob (e.g.
             # saved on a monitor layout that no longer exists), in which case
             # we leave the mode-driven default to run as if on a first launch.
             self._geometry_restored = bool(self.restoreGeometry(geometry))
+
+    @staticmethod
+    def _geometry_for_current_screens(geometry: bytes) -> bytes:
+        """The saved geometry, pointed at the monitor it was saved on.
+
+        restoreGeometry() puts the window on the screen with the saved
+        *index*, and Windows can number the monitors differently at the next
+        start (one powered on later, one switched to another PC), so the
+        window opened on a monitor the player could not see. The monitor
+        saved beside the geometry is looked up by what it is, and the blob's
+        index set to where it is now. A monitor that is gone gives b"", so
+        the window opens as on a first run, on the primary screen. A blob
+        saved before the monitor was recorded is used as it is.
+        """
+        saved = window_placement.decode_record(AppSettings.get_window_screen())
+        if not geometry or saved is None:
+            return geometry
+        from PyQt6.QtGui import QGuiApplication
+        index = window_placement.pick_screen(saved, QGuiApplication.screens())
+        if index is None:
+            logger.info("The monitor the window was closed on (%s) is not connected; "
+                        "opening on the primary screen", saved.get("name") or "unnamed")
+            return b""
+        return window_placement.with_screen_number(geometry, index)
 
     def markdown_to_html(self, markdown_text: str) -> str:
         """Convert markdown to HTML with theme-aware styling.

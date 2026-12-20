@@ -738,7 +738,9 @@ class _ScreenStub:
     for _default_advanced_windowed_size's first-run default."""
 
     def availableGeometry(self):
-        return QRect(0, 0, 2000, 1000)
+        # Off the desktop's origin, as a second monitor is, so a window
+        # placed by the primary screen's coordinates would show.
+        return QRect(3840, 0, 2000, 1000)
 
 
 class _SizeStub:
@@ -754,6 +756,7 @@ class _SizeStub:
     _default_advanced_windowed_size = MainWindow._default_advanced_windowed_size
     # Reads only _content_widget's hints and layout, both stubbed below.
     _simple_content_size = MainWindow._simple_content_size
+    _target_screen = MainWindow._target_screen
 
     def __init__(self, maximized=False):
         self.calls = []
@@ -774,6 +777,9 @@ class _SizeStub:
 
     def resize(self, size):
         self.calls.append(("resize", size))
+
+    def setGeometry(self, rect):
+        self.calls.append(("geometry", rect))
 
     def centralWidget(self):
         return self._central
@@ -812,8 +818,10 @@ def test_advanced_mode_sizes_window_before_maximizing(qapp):
 
     s = _SizeStub()
     MainWindow._size_window_for_mode(s, AppSettings.UI_MODE_ADVANCED)
-    # 85% of the stubbed screen's (2000, 1000) available geometry, then maximize.
-    assert s.calls == [("resize", QSize(1700, 850)), "max"]
+    # 85% of the stubbed screen's (2000, 1000) available geometry, centred on
+    # that screen (so the moment before the maximize stays on it), then
+    # maximize.
+    assert s.calls == [("geometry", QRect(3990, 75, 1700, 850)), "max"]
 
 
 def test_advanced_mode_already_maximized_does_not_resize(qapp):
