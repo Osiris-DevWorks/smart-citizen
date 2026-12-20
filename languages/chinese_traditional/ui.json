@@ -4590,13 +4590,9 @@
       "ht": "",
       "at": "星際公民傳送的遙測資料此版本的 Smart Citizen 無法讀取。遊戲的遙測已變更。請檢查 Smart Citizen 是否有更新。"
     },
-    "telemetry_speed": {
+    "telemetry_g_force": {
       "ht": "",
-      "at": "m/s"
-    },
-    "telemetry_speed_g": {
-      "ht": "",
-      "at": "m/s   {g} G"
+      "at": "G力 {g} G"
     },
     "telemetry_lights": {
       "ht": "",

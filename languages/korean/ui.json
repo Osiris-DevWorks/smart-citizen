@@ -4590,13 +4590,9 @@
       "ht": "",
       "at": "Star Citizen이 이 버전의 Smart Citizen이 읽을 수 없는 텔레메트리를 보내고 있습니다. 게임의 텔레메트리가 바뀌었습니다. Smart Citizen 업데이트를 확인하세요."
     },
-    "telemetry_speed": {
+    "telemetry_g_force": {
       "ht": "",
-      "at": "m/s"
-    },
-    "telemetry_speed_g": {
-      "ht": "",
-      "at": "m/s   {g} G"
+      "at": "G-포스 {g} G"
     },
     "telemetry_lights": {
       "ht": "",

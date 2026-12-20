@@ -4354,13 +4354,9 @@
       "ht": "",
       "at": "Star Citizen передаёт телеметрию, которую эта версия Smart Citizen не может прочитать. Телеметрия игры изменилась. Проверьте, нет ли обновления Smart Citizen."
     },
-    "telemetry_speed": {
+    "telemetry_g_force": {
       "ht": "",
-      "at": "m/s"
-    },
-    "telemetry_speed_g": {
-      "ht": "",
-      "at": "m/s   {g} G"
+      "at": "Перегрузка {g} G"
     },
     "telemetry_lights": {
       "ht": "",

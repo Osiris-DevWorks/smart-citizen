@@ -4590,13 +4590,9 @@
       "ht": "",
       "at": "Star Citizen sendet Telemetrie, die diese Version von Smart Citizen nicht lesen kann. Die Telemetrie des Spiels hat sich geändert. Sieh nach einem Smart-Citizen-Update."
     },
-    "telemetry_speed": {
+    "telemetry_g_force": {
       "ht": "",
-      "at": "m/s"
-    },
-    "telemetry_speed_g": {
-      "ht": "",
-      "at": "m/s   {g} G"
+      "at": "G-Kraft {g} G"
     },
     "telemetry_lights": {
       "ht": "",
