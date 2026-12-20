@@ -1864,21 +1864,41 @@
       "ht": "",
       "at": "起動時の自動スキャンで新しいブループリントが見つかった場合、ステータスバーのメッセージの代わりに、手動スキャンボタンと同じ概要ポップアップを表示します。スキャンで実際に新しいものが見つかった場合にのみ適用されます。"
     },
-    "apply_owned_tag_btn": {
+    "last_scan": {
       "ht": "",
-      "at": "所有タグを適用"
+      "at": "前回のスキャン: {when}、新規 {count} 件。"
     },
-    "apply_owned_tag_tooltip": {
+    "tags_in_game": {
       "ht": "",
-      "at": "文字列テーブルのブループリント名の [Owned] タグを、現在の所有リストに合わせて更新します。"
+      "at": "[Owned] タグはゲームに反映されています。"
     },
-    "apply_owned_tag_tooltip_disabled": {
+    "tags_not_in_game": {
       "ht": "",
-      "at": "すでに最新です — 前回の適用以降、所有リストは変更されていません。"
+      "at": "[Owned] タグはまだゲームに反映されていません。「{button}」をクリックしてください。"
     },
-    "owned_tags_refreshed": {
+    "counted_heading": {
       "ht": "",
-      "at": "[Owned] タグを現在の所有リストに合わせて更新しました。"
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "タイプ"
+    },
+    "size": {
+      "ht": "",
+      "at": "サイズ {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "グレード {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "所有済み  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  利用可能"
     },
     "export_owned_btn": {
       "ht": "",

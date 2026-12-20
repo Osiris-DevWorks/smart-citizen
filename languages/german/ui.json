@@ -1836,21 +1836,41 @@
       "ht": "",
       "at": "Es läuft bereits ein Scan (möglicherweise der automatische Start-Scan)."
     },
-    "apply_owned_tag_btn": {
+    "last_scan": {
       "ht": "",
-      "at": "Besessen-Tags anwenden"
+      "at": "Letzter Scan: {when}, {count} neu."
     },
-    "apply_owned_tag_tooltip": {
+    "tags_in_game": {
       "ht": "",
-      "at": "Das [Owned]-Tag bei Bauplan-Namen in der String-Tabelle aktualisieren, damit es deiner aktuellen Besessen-Liste entspricht."
+      "at": "Deine [Owned]-Tags sind im Spiel."
     },
-    "apply_owned_tag_tooltip_disabled": {
+    "tags_not_in_game": {
       "ht": "",
-      "at": "Bereits aktuell — deine Besessen-Liste hat sich seit der letzten Anwendung nicht geändert."
+      "at": "Deine [Owned]-Tags sind noch nicht im Spiel. Klicke auf „{button}“."
     },
-    "owned_tags_refreshed": {
+    "counted_heading": {
       "ht": "",
-      "at": "[Owned]-Tags wurden aktualisiert, um deiner aktuellen Besitzliste zu entsprechen."
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Typ"
+    },
+    "size": {
+      "ht": "",
+      "at": "Größe {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "Grad {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Besessen  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Verfügbar"
     },
     "export_csv_filter": {
       "ht": "",

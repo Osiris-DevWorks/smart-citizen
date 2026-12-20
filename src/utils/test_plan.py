@@ -40,6 +40,20 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "4.0.1: easier Blueprint Tracker tab",
+        "items": [
+            "On a new install, open the Blueprint Tracker tab before generating: it shows what to do first. Click Generate Enhancements there: once it is done, the two lists take its place.",
+            "The card at the top shows how many blueprints you own, as a number and a ring. Click Scan Logs for Owned Blueprints: the card shows when that scan was and how many were new.",
+            "Click Apply Enhancements: the card says your [Owned] tags are in the game. Move a blueprint with a number under Missions: it says they are not in the game yet.",
+            "Select two blueprints on the left and click Owned →: they are on the right, still selected, and the left list stays where it was scrolled.",
+            "Double-click a blueprint in each list: it moves to the other list.",
+            "Click the Type heading of a list, then Missions: the list sorts by the heading you clicked. Hover a blueprint: its tooltip names every mission that gives it.",
+            "Pick Shield beside Type, then type a letter in the search box: both lists narrow, and the number in each list's heading is how many rows are left.",
+            "Make the window narrow (about 900 px wide): the filters go on to two lines, and every button and filter can still be read in full.",
+            "Switch the app to German: the tab's own words are in German. Blueprint names, types and classes stay in English.",
+        ],
+    },
+    {
         "title": "Install, What's New and Test Plan notes",
         "items": [
             "Run the installer: Windows shows Osiris DevWorks, LLC as the verified publisher, and Smart App Control does not block it.",

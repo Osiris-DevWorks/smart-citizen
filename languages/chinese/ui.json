@@ -1864,21 +1864,41 @@
       "ht": "",
       "at": "当启动时的自动扫描发现新蓝图时，显示与手动扫描日志按钮相同的摘要弹窗，而不仅仅是状态栏消息。仅在扫描确实发现新内容时适用。"
     },
-    "apply_owned_tag_btn": {
+    "last_scan": {
       "ht": "",
-      "at": "应用已拥有标签"
+      "at": "上次扫描：{when}，新增 {count} 个。"
     },
-    "apply_owned_tag_tooltip": {
+    "tags_in_game": {
       "ht": "",
-      "at": "刷新字符串表中蓝图名称的 [Owned] 标签，使其与你当前的已拥有列表匹配。"
+      "at": "你的 [Owned] 标签已在游戏中。"
     },
-    "apply_owned_tag_tooltip_disabled": {
+    "tags_not_in_game": {
       "ht": "",
-      "at": "已是最新——自上次应用以来，你的已拥有列表没有变化。"
+      "at": "你的 [Owned] 标签还不在游戏中。请点击“{button}”。"
     },
-    "owned_tags_refreshed": {
+    "counted_heading": {
       "ht": "",
-      "at": "[Owned] 标签已刷新，与你当前的已拥有列表保持一致。"
+      "at": "{heading}：{count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "类型"
+    },
+    "size": {
+      "ht": "",
+      "at": "尺寸 {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "品级 {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "已拥有  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  可用"
     },
     "export_owned_btn": {
       "ht": "",

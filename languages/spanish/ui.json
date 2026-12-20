@@ -1864,21 +1864,41 @@
       "ht": "",
       "at": "Cuando el análisis automático al iniciar encuentra nuevos blueprints, muestra la misma ventana emergente de resumen que el botón Escanear registros, en lugar de solo un mensaje en la barra de estado. Solo se aplica cuando un análisis realmente encuentra algo nuevo."
     },
-    "apply_owned_tag_btn": {
+    "last_scan": {
       "ht": "",
-      "at": "Aplicar etiquetas [Owned]"
+      "at": "Último análisis: {when}, nuevos: {count}."
     },
-    "apply_owned_tag_tooltip": {
+    "tags_in_game": {
       "ht": "",
-      "at": "Actualiza la etiqueta [Owned] en los nombres de blueprints de la tabla de cadenas para reflejar tu lista actual de adquiridos."
+      "at": "Tus etiquetas [Owned] están en el juego."
     },
-    "apply_owned_tag_tooltip_disabled": {
+    "tags_not_in_game": {
       "ht": "",
-      "at": "Ya está al día: tu lista de adquiridos no ha cambiado desde la última aplicación."
+      "at": "Tus etiquetas [Owned] aún no están en el juego. Haz clic en {button}."
     },
-    "owned_tags_refreshed": {
+    "counted_heading": {
       "ht": "",
-      "at": "Etiquetas [Owned] actualizadas para coincidir con tu lista de Adquiridos actual."
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Tipo"
+    },
+    "size": {
+      "ht": "",
+      "at": "tamaño {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "grado {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Adquiridos  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Disponibles"
     },
     "export_owned_btn": {
       "ht": "",

@@ -1864,21 +1864,41 @@
       "ht": "",
       "at": "Quando la scansione automatica all'avvio trova nuovi blueprint, mostra lo stesso popup di riepilogo del pulsante Analizza i log, invece di un semplice messaggio nella barra di stato. Si applica solo quando una scansione trova effettivamente qualcosa di nuovo."
     },
-    "apply_owned_tag_btn": {
+    "last_scan": {
       "ht": "",
-      "at": "Applica tag posseduto"
+      "at": "Ultima scansione: {when}, nuovi: {count}."
     },
-    "apply_owned_tag_tooltip": {
+    "tags_in_game": {
       "ht": "",
-      "at": "Aggiorna il tag [Owned] sui nomi dei blueprint nella tabella delle stringhe in base alla tua lista attuale dei posseduti."
+      "at": "I tuoi tag [Owned] sono nel gioco."
     },
-    "apply_owned_tag_tooltip_disabled": {
+    "tags_not_in_game": {
       "ht": "",
-      "at": "Già aggiornato — la tua lista dei posseduti non è cambiata dall'ultima applicazione."
+      "at": "I tuoi tag [Owned] non sono ancora nel gioco. Clicca su {button}."
     },
-    "owned_tags_refreshed": {
+    "counted_heading": {
       "ht": "",
-      "at": "I tag [Owned] sono stati aggiornati in base alla tua lista Posseduti attuale."
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Tipo"
+    },
+    "size": {
+      "ht": "",
+      "at": "dimensione {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "grado {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Posseduti  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Disponibili"
     },
     "export_owned_btn": {
       "ht": "",

@@ -1864,21 +1864,41 @@
       "ht": "",
       "at": "Quando a varredura automática de inicialização encontra novos blueprints, mostra o mesmo popup de resumo do botão Escanear Logs, em vez de apenas uma mensagem na barra de status. Só se aplica quando uma varredura realmente encontra algo novo."
     },
-    "apply_owned_tag_btn": {
+    "last_scan": {
       "ht": "",
-      "at": "Aplicar Tags [Owned]"
+      "at": "Última verificação: {when}, novos: {count}."
     },
-    "apply_owned_tag_tooltip": {
+    "tags_in_game": {
       "ht": "",
-      "at": "Atualiza a tag [Owned] nos nomes de blueprints na tabela de strings para refletir sua lista atual de adquiridos."
+      "at": "Suas tags [Owned] estão no jogo."
     },
-    "apply_owned_tag_tooltip_disabled": {
+    "tags_not_in_game": {
       "ht": "",
-      "at": "Já está atualizado: sua lista de adquiridos não mudou desde a última aplicação."
+      "at": "Suas tags [Owned] ainda não estão no jogo. Clique em {button}."
     },
-    "owned_tags_refreshed": {
+    "counted_heading": {
       "ht": "",
-      "at": "Tags [Owned] atualizadas para corresponder à sua lista de Adquiridos atual."
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Tipo"
+    },
+    "size": {
+      "ht": "",
+      "at": "tamanho {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "grau {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Adquiridos  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Disponíveis"
     },
     "export_owned_btn": {
       "ht": "",

@@ -1864,21 +1864,41 @@
       "ht": "",
       "at": "Otomatik başlangıç taraması yeni planlar bulduğunda, yalnızca bir durum çubuğu mesajı yerine elle kullanılan Günlükleri Tara düğmesinin gösterdiği özet açılır penceresini gösterir. Yalnızca bir tarama gerçekten yeni bir şey bulduğunda geçerlidir."
     },
-    "apply_owned_tag_btn": {
+    "last_scan": {
       "ht": "",
-      "at": "Sahip Olunan Etiketlerini Uygula"
+      "at": "Son tarama: {when}, {count} yeni."
     },
-    "apply_owned_tag_tooltip": {
+    "tags_in_game": {
       "ht": "",
-      "at": "Metin tablosundaki plan adlarında bulunan [Owned] etiketini mevcut Sahip Olunan listenizle eşleşecek şekilde yenileyin."
+      "at": "[Owned] etiketleriniz oyunda."
     },
-    "apply_owned_tag_tooltip_disabled": {
+    "tags_not_in_game": {
       "ht": "",
-      "at": "Zaten güncel — Sahip Olunan listeniz son uygulamadan bu yana değişmedi."
+      "at": "[Owned] etiketleriniz henüz oyunda değil. {button} düğmesine basın."
     },
-    "owned_tags_refreshed": {
+    "counted_heading": {
       "ht": "",
-      "at": "[Owned] etiketleri mevcut Sahip Olunan listenizle eşleşecek şekilde yenilendi."
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Tür"
+    },
+    "size": {
+      "ht": "",
+      "at": "boyut {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "derece {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Sahip olunan  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Mevcut"
     },
     "export_owned_btn": {
       "ht": "",

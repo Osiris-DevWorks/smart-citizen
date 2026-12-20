@@ -1864,20 +1864,40 @@
       "ht": "When the automatic startup scan finds new blueprints, show the same summary popup the manual Scan Logs button shows, instead of just a status bar message. Only applies when a scan actually finds something new.",
       "at": ""
     },
-    "apply_owned_tag_btn": {
-      "ht": "Apply Owned Tags",
+    "last_scan": {
+      "ht": "Last scan: {when}, {count} new.",
       "at": ""
     },
-    "apply_owned_tag_tooltip": {
-      "ht": "Refresh the [Owned] tag on blueprint names in the strings table to match your current Owned list.",
+    "tags_in_game": {
+      "ht": "Your [Owned] tags are in the game.",
       "at": ""
     },
-    "apply_owned_tag_tooltip_disabled": {
-      "ht": "Already up to date — your Owned list hasn't changed since the last apply.",
+    "tags_not_in_game": {
+      "ht": "Your [Owned] tags are not in the game yet. Press {button}.",
       "at": ""
     },
-    "owned_tags_refreshed": {
-      "ht": "[Owned] tags refreshed to match your current Owned list.",
+    "counted_heading": {
+      "ht": "{heading}: {count}",
+      "at": ""
+    },
+    "type_heading": {
+      "ht": "Type",
+      "at": ""
+    },
+    "size": {
+      "ht": "size {size}",
+      "at": ""
+    },
+    "grade": {
+      "ht": "grade {grade}",
+      "at": ""
+    },
+    "to_owned_btn": {
+      "ht": "Owned  →",
+      "at": ""
+    },
+    "to_available_btn": {
+      "ht": "←  Available",
       "at": ""
     },
     "export_owned_btn": {

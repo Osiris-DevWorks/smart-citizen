@@ -1864,21 +1864,41 @@
       "ht": "",
       "at": "Lorsque l'analyse automatique au démarrage trouve de nouveaux plans, affiche la même fenêtre récapitulative que le bouton Rechercher dans les journaux, au lieu d'un simple message dans la barre d'état. Ne s'applique que si une analyse trouve réellement quelque chose de nouveau."
     },
-    "apply_owned_tag_btn": {
+    "last_scan": {
       "ht": "",
-      "at": "Appliquer les étiquettes [Owned]"
+      "at": "Dernière analyse : {when}, nouveaux : {count}."
     },
-    "apply_owned_tag_tooltip": {
+    "tags_in_game": {
       "ht": "",
-      "at": "Met à jour l'étiquette [Owned] sur les noms de plans dans la table des chaînes pour refléter votre liste actuelle de plans possédés."
+      "at": "Vos étiquettes [Owned] sont dans le jeu."
     },
-    "apply_owned_tag_tooltip_disabled": {
+    "tags_not_in_game": {
       "ht": "",
-      "at": "Déjà à jour : votre liste de plans possédés n'a pas changé depuis la dernière application."
+      "at": "Vos étiquettes [Owned] ne sont pas encore dans le jeu. Cliquez sur « {button} »."
     },
-    "owned_tags_refreshed": {
+    "counted_heading": {
       "ht": "",
-      "at": "Étiquettes [Owned] actualisées selon votre liste de possédés actuelle."
+      "at": "{heading} : {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Type"
+    },
+    "size": {
+      "ht": "",
+      "at": "taille {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "grade {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Possédés  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Disponibles"
     },
     "export_owned_btn": {
       "ht": "",

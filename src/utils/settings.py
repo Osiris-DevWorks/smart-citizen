@@ -776,6 +776,14 @@ class AppSettings:
     # the popup anyway. Only affects the "found something new" case; a
     # quiet run (nothing new) never pops anything either way.
     BLUEPRINT_AUTO_SCAN_SHOW_POPUP = "blueprints/auto_scan_show_popup"
+    # 4.0.1, both for the card on the Blueprint Tracker tab and both this PC's
+    # own (PROFILE_EXCLUDE_KEYS). When a scan last read the logs and how many
+    # blueprints it added (JSON: [local ISO time, count]).
+    BLUEPRINT_LAST_SCAN = "blueprints/last_scan"
+    # Which [Owned] tags each channel's game file was last known to hold (JSON:
+    # {channel: [path, size, mtime_ns, owned_items.tags_fingerprint]}). It
+    # speaks only for a file that is still exactly that one.
+    BLUEPRINT_TAGS_IN_GAME = "blueprints/tags_in_game"
     # #416: which of the starter blueprints every player owns
     # (blueprint_meta.DEFAULT_OWNED_BLUEPRINTS) have been added to the Owned
     # set, by loc key, and whether a log scan finished before the strings had
@@ -971,6 +979,8 @@ class AppSettings:
         "base_global_path",
         "vehicles_path",
         "last_overrides_path",
+        BLUEPRINT_LAST_SCAN,
+        BLUEPRINT_TAGS_IN_GAME,
         POST_IMPORT_APPLY_PENDING,
         SMART_SYNC_FOLDER,
         SMART_SYNC_MACHINE_ID,
@@ -2171,6 +2181,48 @@ class AppSettings:
         AppSettings.settings().setValue(
             AppSettings._blueprint_watermark_key(channel), when.isoformat()
         )
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_blueprint_last_scan():
+        """``(when, added)`` of the last scan that read the logs: its local time
+        and how many blueprints it added (4.0.1). None before the first."""
+        try:
+            when, added = json.loads(AppSettings.settings().value(
+                AppSettings.BLUEPRINT_LAST_SCAN, "", type=str))
+            return datetime.datetime.fromisoformat(when), int(added)
+        except (TypeError, ValueError):
+            return None
+
+    @staticmethod
+    def set_blueprint_last_scan(when, added: int) -> None:
+        """Keep when the logs were last scanned, and what that added (4.0.1)."""
+        AppSettings.settings().setValue(
+            AppSettings.BLUEPRINT_LAST_SCAN, json.dumps([when.isoformat(), added]))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def _tags_in_game() -> dict:
+        try:
+            kept = json.loads(AppSettings.settings().value(
+                AppSettings.BLUEPRINT_TAGS_IN_GAME, "", type=str))
+        except (TypeError, ValueError):
+            return {}
+        return kept if isinstance(kept, dict) else {}
+
+    @staticmethod
+    def get_tags_in_game(channel: str) -> list:
+        """``[path, size, mtime_ns, fingerprint]`` as ``set_tags_in_game`` last
+        kept it for *channel*, or ``[]`` (4.0.1)."""
+        kept = AppSettings._tags_in_game().get(channel)
+        return kept if isinstance(kept, list) else []
+
+    @staticmethod
+    def set_tags_in_game(channel: str, record: list) -> None:
+        """Keep which [Owned] tags *channel*'s game file holds (4.0.1)."""
+        AppSettings.settings().setValue(
+            AppSettings.BLUEPRINT_TAGS_IN_GAME,
+            json.dumps({**AppSettings._tags_in_game(), channel: record}))
         AppSettings.settings().sync()
 
     @staticmethod
