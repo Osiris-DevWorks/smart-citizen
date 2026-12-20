@@ -16,7 +16,7 @@ from pathlib import Path
 
 import pytest
 
-from src.utils import dcb_tags
+from src.utils import dcb_file, dcb_tags
 
 pytestmark = pytest.mark.unit
 
@@ -36,7 +36,7 @@ ROOTS = [0, 3]
 
 
 def raw_guid(text: str) -> bytes:
-    """A GUID as DataForge stores it, the inverse of dcb_tags.guid_text."""
+    """A GUID as DataForge stores it, the inverse of dcb_file.guid_text."""
     b = uuid.UUID(text).bytes
     return b[7::-1] + b[15:7:-1]
 
@@ -99,10 +99,10 @@ class TestGuidText:
     def test_matches_unforge(self):
         # The TagDatabase record's id as Game2.dcb holds it and unforge writes it.
         raw = bytes.fromhex("bd410bd9fc5bee6659e3efb3a2e02ead")
-        assert dcb_tags.guid_text(raw) == ROOT_B
+        assert dcb_file.guid_text(raw) == ROOT_B
 
     def test_round_trip(self):
-        assert dcb_tags.guid_text(raw_guid(CHILD)) == CHILD
+        assert dcb_file.guid_text(raw_guid(CHILD)) == CHILD
 
 
 class TestReadTagTree:

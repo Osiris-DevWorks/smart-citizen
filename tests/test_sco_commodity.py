@@ -154,6 +154,27 @@ def test_trip_and_route_columns_and_the_sorted_header(section):
     assert all(buys.child(j).text(COL_ROUTE) == "" for j in range(buys.childCount()))
 
 
+def test_the_prices_view_lists_each_commoditys_best_buy_and_sell(section):
+    """Amr 2026-12-19: plain prices for every commodity, not only routes."""
+    section.set_data(_two_commodities())
+    section._view_buttons[uc.VIEW_PRICES].click()
+    groups = _groups(section)
+    assert [title for title, _rows in groups] == [tr("sco.commodity_buy_all"),
+                                                  tr("sco.commodity_sell_all")]
+    for _title, rows in groups:
+        assert [row.split(":")[0] for row in rows] == ["Agricium", "Laranite"]
+    assert not section._sort_buttons[uc.SORT_PRICE].isEnabled()
+    assert section.sorted_column() == -1
+    # One commodity: its whole lists, sortable again.
+    _filter(section, "Laranite")
+    titles = [title for title, _rows in _groups(section)]
+    assert titles == [tr("sco.commodity_buy"), tr("sco.commodity_sell")]
+    assert section._sort_buttons[uc.SORT_PRICE].isEnabled()
+    assert AppSettings.get_sco_commodity()["view"] == uc.VIEW_PRICES
+    section._view_buttons[uc.VIEW_ROUTES].click()
+    assert _groups(section)[0][0].startswith(tr("sco.commodity_routes", scu=0).split("(")[0])
+
+
 def test_refresh_asks_again(section):
     forced = []
     section.refresh_requested.connect(forced.append)

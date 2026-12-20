@@ -4354,6 +4354,26 @@
       "ht": "",
       "at": "Sortieren:"
     },
+    "commodity_show": {
+      "ht": "",
+      "at": "Zeigen:"
+    },
+    "commodity_view_routes": {
+      "ht": "",
+      "at": "Routen"
+    },
+    "commodity_view_prices": {
+      "ht": "",
+      "at": "Preise"
+    },
+    "commodity_buy_all": {
+      "ht": "",
+      "at": "Kaufen bei, am günstigsten (jede Ware)"
+    },
+    "commodity_sell_all": {
+      "ht": "",
+      "at": "Verkaufen bei, bester Preis (jede Ware)"
+    },
     "commodity_sort_price": {
       "ht": "",
       "at": "Gewinn"

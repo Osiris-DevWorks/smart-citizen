@@ -4354,6 +4354,26 @@
       "ht": "",
       "at": "Ordenar:"
     },
+    "commodity_show": {
+      "ht": "",
+      "at": "Mostrar:"
+    },
+    "commodity_view_routes": {
+      "ht": "",
+      "at": "Rotas"
+    },
+    "commodity_view_prices": {
+      "ht": "",
+      "at": "Preços"
+    },
+    "commodity_buy_all": {
+      "ht": "",
+      "at": "Comprar em, mais barato (cada mercadoria)"
+    },
+    "commodity_sell_all": {
+      "ht": "",
+      "at": "Vender em, melhor preço (cada mercadoria)"
+    },
     "commodity_sort_price": {
       "ht": "",
       "at": "Lucro"

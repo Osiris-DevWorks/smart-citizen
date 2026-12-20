@@ -281,6 +281,15 @@ TEST_SECTIONS: list[dict] = [
             "Restart the app and open Blueprints: Filters is closed and every filter is back at Any.",
         ],
     },
+    {
+        "title": "Overlay: Commodity tab Prices view",
+        "items": [
+            "Open the Commodity tab: a Show row with Routes and Prices sits under the box, Routes lit. The list is today's Best routes.",
+            "Click Prices with the box empty: Buy at and Sell at list every commodity once, A to Z, each with a price. Sort is greyed.",
+            "Type gold: both lists narrow to Gold and Gold (Ore). Type Gold in full: Gold's whole Buy at and Sell at lists show.",
+            "Set I'm at: the Trip column fills with Gm from you. Restart the app: the tab still shows Prices.",
+        ],
+    },
 ]
 
 
