@@ -9,6 +9,7 @@ import (scripts/build/build_checks.py).
 """
 from __future__ import annotations
 
+import ast
 import importlib.util
 import re
 import subprocess
@@ -125,6 +126,34 @@ def test_requirements_are_read_as_pip_reads_them(tmp_path):
         "sphinx-rtd-theme": None,
     }
     assert _padded((1, 60)) == _padded((1, 60, 0)) < _padded((1, 60, 1))
+
+
+def _imported_utils(path: Path) -> set:
+    """Every ``src.utils`` module *path* imports, wherever the import is."""
+    found = set()
+    for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
+        if isinstance(node, ast.ImportFrom) and node.module == "src.utils":
+            found |= {f"src.utils.{alias.name}" for alias in node.names}
+        elif isinstance(node, ast.ImportFrom) and (node.module or "").startswith("src.utils."):
+            found.add(node.module)
+        elif isinstance(node, ast.Import):
+            found |= {a.name for a in node.names if a.name.startswith("src.utils.")}
+    return found
+
+
+@pytest.mark.parametrize("build_file", ["SmartCitizen.spec", "scripts/build/build_exe.py"])
+def test_the_builds_hold_every_helper_the_generator_imports(build_file):
+    """PyInstaller bundles the generator script as data and never reads its
+    imports. A helper no other module imports has to be named in both build
+    lists, or the script falls back to doing without it in a frozen build
+    only: the progress bar never counted, and open_ahead would open nothing."""
+    wanted = _imported_utils(ROOT / "scripts" / "generate_enhancements_ini.py")
+    assert "src.utils.open_ahead" in wanted, "the generator no longer imports it: update this test"
+    in_the_app = set()
+    for module in (ROOT / "src").rglob("*.py"):
+        in_the_app |= _imported_utils(module)
+    named = set(re.findall(r"src\.utils\.\w+", (ROOT / build_file).read_text(encoding="utf-8")))
+    assert not sorted(wanted - in_the_app - named)
 
 
 class TestTheBuildRefusesAMissingPackage:

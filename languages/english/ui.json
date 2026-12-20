@@ -4102,6 +4102,26 @@
       "ht": "Sort:",
       "at": ""
     },
+    "commodity_show": {
+      "ht": "Show:",
+      "at": ""
+    },
+    "commodity_view_routes": {
+      "ht": "Routes",
+      "at": ""
+    },
+    "commodity_view_prices": {
+      "ht": "Prices",
+      "at": ""
+    },
+    "commodity_buy_all": {
+      "ht": "Buy at, cheapest (every commodity)",
+      "at": ""
+    },
+    "commodity_sell_all": {
+      "ht": "Sell at, best price (every commodity)",
+      "at": ""
+    },
     "commodity_sort_price": {
       "ht": "Profit",
       "at": ""

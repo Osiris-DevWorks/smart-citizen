@@ -4338,6 +4338,26 @@
       "ht": "",
       "at": "排序:"
     },
+    "commodity_show": {
+      "ht": "",
+      "at": "顯示："
+    },
+    "commodity_view_routes": {
+      "ht": "",
+      "at": "路線"
+    },
+    "commodity_view_prices": {
+      "ht": "",
+      "at": "價格"
+    },
+    "commodity_buy_all": {
+      "ht": "",
+      "at": "購買地點，最便宜（每種商品）"
+    },
+    "commodity_sell_all": {
+      "ht": "",
+      "at": "出售地點，最高價（每種商品）"
+    },
     "commodity_sort_price": {
       "ht": "",
       "at": "利潤"
