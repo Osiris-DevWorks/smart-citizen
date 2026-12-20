@@ -24,8 +24,8 @@ from src.gui.enhancements_tab import (
     _parted,
 )
 from src.gui.enhancements_widgets import (
-    INSET, STATS, Beside, Dot, GameLine, JoinedButtons, TitledBox, Words, WrappingCheckBox,
-    lay_out_now, shortened,
+    INSET, STATS, Beside, Dot, GameLine, JoinedButtons, TitledBox, WideButton, Words,
+    WrappingCheckBox, lay_out_now, shortened,
 )
 from src.gui.tab_pieces import wrapped_tip
 from src.gui.theme import THEME_LIGHT, THEME_SCLE, _palette_for
@@ -454,6 +454,14 @@ class TestTheDots:
         tab._enhancements_checkboxes["journal"].click()
         assert (self._shown(tab), self._lines(tab)) == (["Journal"], [])
 
+    def test_a_boxs_stands_behind_its_title(self, make_tab):
+        tab = make_tab(opened=["missions"])
+        tab._header_em_buttons._buttons["EM4"].click()
+        box, dot = tab.mission_labels_group, tab.mission_labels_group._dot
+        assert box.is_waiting() and dot.isVisible()
+        title_ends = box.fontMetrics().horizontalAdvance(box.title())
+        assert title_ends < dot.x() < title_ends + 40 and 0 <= dot.y() < box.fontMetrics().height()
+
     def test_the_one_tag_that_is_not_generated_has_none(self, make_tab):
         """[BP Complete] is woven in on load."""
         tab = make_tab()
@@ -494,12 +502,13 @@ class TestTheDots:
 
 # -- its shape ------------------------------------------------------------------------------
 
-def cut_off(tab) -> list:
-    """What shows and has less room than all of its text needs."""
+def cut_off(tab, least: int = 10) -> list:
+    """What shows and has less room than all of its text needs. There have to
+    be more than *least* texts, or nothing was looked at."""
     found = []
     parts = [part for kind in (QLabel, QPushButton, WrappingCheckBox)
              for part in tab.findChildren(kind) if part.isVisible() and part.text()]
-    assert len(parts) > 10
+    assert len(parts) > least
     for part in parts:
         width, height = part.width(), part.height()
         if part.hasHeightForWidth():
@@ -518,7 +527,46 @@ def cut_off(tab) -> list:
     return found
 
 
+def places(tab) -> list:
+    """Where everything on the page stands, with its size and its text."""
+    return [(type(part).__name__, place(part, tab._settings), part.size(),
+             part.text() if isinstance(part, (QLabel, QPushButton, WrappingCheckBox)) else "")
+            for part in tab._settings.findChildren(QWidget) if part.isVisible()]
+
+
 class TestItsShape:
+    @pytest.mark.parametrize("language", [name for name in LANGUAGES if name != "english"])
+    def test_a_switch_leaves_it_as_a_start_in_that_language(self, make_tab, language):
+        """Widths are shared out when the page is built: the labels of the
+        route kept the old language's, so the preview stood out of line."""
+        switched = make_tab(1300, opened=["titles"])
+        i18n.set_language(language)
+        switched.retranslate_ui()
+        started = make_tab(1300, opened=["titles"])
+        for tab in (switched, started):
+            for one in tab._sections:
+                one.set_open(True)
+            lay_out_now()
+            lay_out_now()
+        assert places(switched) == places(started)
+
+    @pytest.mark.parametrize("language", LANGUAGES)
+    def test_the_card_is_never_cut_off(self, make_tab, language):
+        """Its buttons take the width of their text in every language. Only its
+        line is cut short, and then has all of it as its tooltip."""
+        i18n.set_language(language)
+        tab = make_tab()
+        for change, button in ((tab._stats_prepend_check.click, tab._generate_enhancements_btn),
+                               (lambda: (tab._stats_prepend_check.click(),
+                                         tab.set_apply_due(True)), tab._apply_btn)):
+            change()
+            for width in (1900, 1000, 700, 500):
+                tab.resize(width, 900)
+                lay_out_now()
+                lay_out_now()
+                short = [found for found in cut_off(tab._bar, 2) if found[0] != "ShortenedLabel"]
+                assert button.isVisible() and short == [], width
+
     @pytest.mark.parametrize("language", LANGUAGES)
     def test_nothing_is_cut_off(self, make_tab, language):
         """Whatever the window's width, with everything open and after a
@@ -1018,6 +1066,15 @@ class TestBeside:
         assert layout.minimumSize().width() == 100
 
 
+def test_a_wide_button_is_never_narrower_than_its_text(qapp):
+    """A longer language would be cut off where a row is squeezed."""
+    button = WideButton(60)
+    button.setText("A good deal longer than that")
+    assert button.minimumSizeHint().width() > button.fontMetrics().horizontalAdvance(button.text())
+    button.setText("OK")
+    assert button.minimumSizeHint().width() == button.sizeHint().width() == 60
+
+
 class TestWords:
     def test_one_line_where_there_is_room_and_more_where_there_is_not(self, qapp):
         words = Words()
@@ -1165,6 +1222,9 @@ class TestInTheWindow:
                   window.enhancements_tab._rep_xp_label_input]
         assert all(isinstance(field, QLineEdit) for field in fields)
         assert len({field.width() for field in fields}) == 1
+        # With room for the game's own words.
+        longest = max(AppSettings.MISSION_HEADER_DEFAULTS.values(), key=len)
+        assert QFontMetrics(fields[0].font()).horizontalAdvance(longest) + 20 < fields[0].width()
 
     def test_it_scrolls_by_itself_in_the_window(self, window):
         """Only its own area has a bar, not the one around every tab."""
