@@ -13,6 +13,8 @@ config, all without changing a byte of what it writes.
 * The scitem walk finds the magazine with lxml's tag filter when a file
   holds no ``__polymorphicType`` attribute, and keeps the per-element loop
   otherwise.
+* The scitem walk and the wearables list take the items from the list the
+  extraction read straight from Game2.dcb, where the cache has one.
 * _run_gen_missions parses each pu_missions XML once (it was five passes),
   each contractgen XML once and the contract templates once (three and two
   passes), with each step's own error handling. The titles it writes from
@@ -33,6 +35,7 @@ configs) was run by hand; see scripts/CLAUDE.md.
 """
 from __future__ import annotations
 
+import dataclasses
 import importlib.util
 import io
 import logging
@@ -48,6 +51,13 @@ from lxml import etree as ET
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.utils.dcb_items import dump_items, read_items  # noqa: E402
+from src.utils.i18n import tr  # noqa: E402
+from src.utils.pak_extractor import (  # noqa: E402
+    DATAFORGE_ITEM_FOLDERS, DATAFORGE_KEEP_SUBPATHS,
+)
+from tests.dcb_builder import add_item, attachable, item_database  # noqa: E402
+
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
 
@@ -62,6 +72,14 @@ def gen_module():
     sys.modules[spec.name] = mod
     spec.loader.exec_module(mod)
     return mod
+
+
+def _armor_on(gen) -> dict:
+    """Tag Builder configs with the Armor tags on, so the wearables are read."""
+    from src.utils.tag_builder import DEFAULT_TAG_CONFIGS
+    armor = DEFAULT_TAG_CONFIGS["armor"]
+    return {"armor": dataclasses.replace(armor, elements=[
+        gen.ElementSpec(e.kind, True, e.style) for e in armor.elements])}
 
 
 def _write(path: Path, text: str, encoding: str = "utf-8") -> Path:
@@ -515,6 +533,186 @@ class TestMagazineFastPath:
             f'<Base __polymorphicType="{_MAG}" ammoParamsRecord="second" maxAmmoCount="7"/>'))
         mags, _names, _candidates = gen_module._scitem_facts(tmp_path)
         assert mags == {"mag": ("second", "7")}
+
+
+# ── Items read from the database the extraction saved ────────────────────────
+
+_ITEMS = "entities/scitem/"
+_KEPT = _ITEMS + "ships/weapons/gun.xml"        # an item that keeps its file
+_LEFT_OUT = _ITEMS + "usables/chair.xml"        # one that does not
+
+
+def _named(name: str) -> str:
+    return (f'<Entity.Thing __ref="r"><SAttachableComponentParams><AttachDef Type="T" SubType="S"'
+            f' Size="1" Grade="1"><Localization Name="@{name}"/></AttachDef>'
+            '</SAttachableComponentParams></Entity.Thing>')
+
+
+class TestItemsFromTheDatabase:
+    """A cache whose extraction read the items straight from Game2.dcb
+    (dcb_items) has files for the ones read whole alone, and the item steps
+    take every item from the list of them."""
+
+    @pytest.fixture
+    def cache(self, tmp_path, gen_module):
+        """Both items are in the list, and the one with a file reads
+        otherwise there, as after a patch."""
+        records = tmp_path / gen_module.DATAFORGE_RECORDS_SUBPATH
+        _write(records / _KEPT, _named("gun_in_its_file"))
+        (tmp_path / gen_module.DATAFORGE_ITEMS_FILE).write_text(dump_items(
+            {_KEPT: _named("gun"), _LEFT_OUT: _named("chair"),
+             _ITEMS + "ships/weapons_rack/rack.xml": _named("rack")}), encoding="utf-8")
+        return tmp_path
+
+    @staticmethod
+    def _names(gen, cache, folder=_ITEMS[:-1], **kwargs) -> dict[str, str]:
+        records = cache / gen.DATAFORGE_RECORDS_SUBPATH
+        index = gen._build_xml_path_index(records)
+        return {path.relative_to(records).as_posix(): ET.fromstring(data).find(".//Localization")
+                .get("Name")[1:] for path, data in gen._item_files(
+                    records / folder, index, records, cache, **kwargs)}
+
+    def test_they_all_come_from_the_list(self, gen_module, cache):
+        assert list(self._names(gen_module, cache, patched=frozenset()).items()) == [
+            (_KEPT, "gun"), (_ITEMS + "ships/weapons_rack/rack.xml", "rack"),
+            (_LEFT_OUT, "chair")]
+
+    def test_one_a_patch_changes_is_read_from_its_file(self, gen_module, cache):
+        """And one whose patch has no file to change, or is no item, is not."""
+        _write(cache / gen_module.DATAFORGE_RECORDS_SUBPATH / "contracts" / "x.xml", "<X/>")
+        patched = frozenset([_KEPT, _LEFT_OUT, "contracts/x.xml"])
+        names = self._names(gen_module, cache, patched=patched)
+        assert (names[_KEPT], names[_LEFT_OUT]) == ("gun_in_its_file", "chair")
+
+    def test_one_a_patch_gave_its_first_value(self, gen_module, cache):
+        """The list does not name an item that held none of the values."""
+        bare = _ITEMS + "ships/weapons/bare.xml"
+        _write(cache / gen_module.DATAFORGE_RECORDS_SUBPATH / bare, _named("bare"))
+        for patched in (None, frozenset([bare])):
+            assert self._names(gen_module, cache, patched=patched)[bare] == "bare"
+
+    def test_every_file_counts_when_nobody_says_what_was_patched(self, gen_module, cache):
+        """The command line, over a cache the app may have patched."""
+        names = self._names(gen_module, cache)
+        assert (names[_KEPT], names[_LEFT_OUT]) == ("gun_in_its_file", "chair")
+
+    @pytest.mark.parametrize("patched", [None, frozenset([_KEPT])])
+    def test_a_folder_of_them(self, gen_module, cache, patched):
+        assert self._names(gen_module, cache, _ITEMS + "ships/weapons", patched=patched) == {
+            _KEPT: "gun_in_its_file"}
+
+    def test_without_a_list_every_item_is_a_file(self, gen_module, cache):
+        """A cache an older version extracted, or a database that could not
+        be read."""
+        (cache / gen_module.DATAFORGE_ITEMS_FILE).unlink()
+        assert self._names(gen_module, cache, patched=frozenset()) == {_KEPT: "gun_in_its_file"}
+
+    def test_both_steps_get_from_the_list_what_the_files_give(self, gen_module, tmp_path):
+        """The same items as a database and as the XML unforge writes of it."""
+        db = item_database()
+        files = {}
+        for n, (file, name, desc, more) in enumerate([
+            ("ships/cooler/cool.xml", "@nm_cool", "@ds_cool", ""),
+            ("characters/human/armor/vest.xml", "@nm_vest", "@LOC_EMPTY", ""),
+            ("usables/chair.xml", "@LOC_PLACEHOLDER", "", ""),
+            ("weapons/fps_weapons/mag.xml", "", "", _MAG),
+            ("ships/weapons/laser.xml", "@nm_laser", "@ds_laser",
+             "SEntityComponentMiningLaserParams"),
+        ]):
+            ref = f"{n}1111111-1111-1111-1111-111111111111"
+            values = {"ammoParamsRecord": ref, "maxAmmoCount": 30} if more == _MAG else {}
+            add_item(db, file, f"Thing_S0{n}", ref, attachable(
+                name, desc, Type="Char_Armor_Torso", SubType="Heavy", Size=n, Grade=2),
+                *([(more, values)] if more else []))
+            attributes = "".join(f' {k}="{v}"' for k, v in values.items())
+            extra = f"<{more}{attributes}/>" if more else ""
+            files[file] = (
+                f'<EntityClassDefinition.Thing_S0{n} Category="x" __type="EntityClassDefinition"'
+                f' __ref="{ref}">\r\n  <Components>\r\n    <SGeometryResourceParams Path="x"/>\r\n'
+                f'    <SAttachableComponentParams>\r\n      <AttachDef Type="Char_Armor_Torso"'
+                f' SubType="Heavy" Size="{n}" Grade="2" Tags="y">\r\n        <Localization'
+                f' Name="{name}" ShortName="@LOC_EMPTY" Description="{desc}"/>\r\n'
+                f'      </AttachDef>\r\n    </SAttachableComponentParams>\r\n    {extra}\r\n'
+                f'  </Components>\r\n</EntityClassDefinition.Thing_S0{n}>')
+        both = []
+        for what in ("files", "list"):
+            forge = tmp_path / what
+            records = forge / gen_module.DATAFORGE_RECORDS_SUBPATH
+            (records / _ITEMS).mkdir(parents=True)
+            if what == "files":
+                for file, xml in files.items():
+                    _write(records / _ITEMS / file, xml)
+            else:
+                (forge / gen_module.DATAFORGE_ITEMS_FILE).write_text(
+                    dump_items(read_items(db.build())), encoding="utf-8")
+            mags, names, candidates = gen_module._scitem_facts(
+                records / _ITEMS, None, records, forge, frozenset())
+            both.append((mags, sorted(names), sorted(candidates, key=str),
+                         gen_module._load_wearables(records, forge, None, frozenset())))
+        assert both[0] == both[1]
+        mags, names, candidates, wearables = both[0]
+        assert len(mags) == 1 and len(names) == 4 and len(candidates) == 2
+        assert wearables == [("nm_vest", "", "Char_Armor_Torso", "Heavy")]
+
+    def test_main_hands_on_what_the_patches_change(self, gen_module, cache, monkeypatch):
+        """None on the command line, which does not say what was patched."""
+        patches = cache / "patches"
+        _write(patches / "gun.patch.json", f'{{"target": "{_KEPT}", "edits": []}}')
+        base = _write(cache / "out" / "base.ini", "gun_in_its_file=Gun\nchair=Chair\n")
+        asked = []
+        real = gen_module._item_files
+        monkeypatch.setattr(gen_module, "_item_files",
+                            lambda *args: asked.append(args[3:]) or real(*args))
+        for patches_dir in (patches, None):
+            gen_module.main(base, cache, categories={"mission_rewards"}, max_workers=1,
+                            patches_dir=patches_dir, tag_configs=_armor_on(gen_module))
+            for pickled in (cache / ".lookups").glob("*.pkl"):
+                pickled.unlink()
+        forge = gen_module.Path(gen_module.win_long_path(cache))
+        assert asked == [(forge, frozenset([_KEPT]))] * 2 + [(forge, None)] * 2
+
+    def test_a_list_that_is_damaged_ends_the_run(self, gen_module, cache):
+        """The files are not there to read, so a run without it would leave
+        the names out of every mission. The old INI stays."""
+        (cache / gen_module.DATAFORGE_ITEMS_FILE).write_bytes(b"\0" * 100)
+        base = _write(cache / "out" / "base.ini", "chair=Chair\n")
+        old = _write(base.parent / "mission_rewards_enhancements.ini", "old=set\n")
+        with pytest.raises(ValueError, match=re.escape(tr("enhancements.forge_status_outdated"))):
+            gen_module.main(base, cache, categories={"mission_rewards"}, max_workers=1)
+        assert old.read_text(encoding="utf-8") == "old=set\n"
+
+    def test_the_generator_asks_for_no_other_item_folder(self, gen_module, cache, monkeypatch):
+        """A folder that is not in DATAFORGE_ITEM_FOLDERS has no files in such
+        a cache, so a scan of one would find nothing and say nothing."""
+        records = Path(gen_module.win_long_path(cache)) / gen_module.DATAFORGE_RECORDS_SUBPATH
+        for folder in (*DATAFORGE_KEEP_SUBPATHS, *DATAFORGE_ITEM_FOLDERS):
+            (records / folder).mkdir(parents=True, exist_ok=True)
+        asked = set()
+
+        def watch(owner, name, which=0):
+            real = getattr(owner, name)
+
+            def watched(*args, **kwargs):
+                path = str(args[which]).replace("\\", "/").lower()
+                if f"/{_ITEMS}" in f"{path}/":
+                    asked.add((_ITEMS + f"{path}/".split(f"/{_ITEMS}", 1)[1]).rstrip("/"))
+                return real(*args, **kwargs)
+            monkeypatch.setattr(owner, name, watched)
+
+        for name in ("exists", "is_dir", "glob", "rglob", "iterdir"):
+            watch(Path, name)
+        watch(gen_module, "_index_rglob", which=1)
+        base = _write(cache / "out" / "base.ini", "chair=Chair\n")
+        gen_module.main(base, cache, max_workers=1, patches_dir=cache / "none",
+                        tag_configs=_armor_on(gen_module))
+        # Both take what they need from the list of items (_item_files).
+        assert {"entities/scitem", gen_module._WEARABLES_SUBPATH.as_posix()} <= asked
+        asked -= {"entities/scitem", gen_module._WEARABLES_SUBPATH.as_posix()}
+        inside = {a: [folder for folder in DATAFORGE_ITEM_FOLDERS
+                      if f"{a}/".startswith(f"{folder}/")] for a in asked}
+        assert not [a for a, folders in inside.items() if not folders]
+        reached = {folder for folders in inside.values() for folder in folders}
+        assert reached == set(DATAFORGE_ITEM_FOLDERS), "this run does not reach every scan"
 
 
 # ── Blueprint pools ──────────────────────────────────────────────────────────
