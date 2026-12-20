@@ -20,7 +20,9 @@ from types import SimpleNamespace
 import src.utils.pak_extractor as pe
 from src.utils.onedrive import _ONEDRIVE_ENV_VARS
 from src.utils.dataforge_exclude import DATAFORGE_EXCLUDE_SUBPATHS
+from src.utils.dataforge_patcher import patch_targets
 from src.utils.pak_extractor import (
+    DATAFORGE_ITEM_FOLDERS,
     DATAFORGE_KEEP_SUBPATHS,
     DATAFORGE_TAGS_FILE,
     P4kLockedError,
@@ -514,6 +516,7 @@ GENERATOR_READ_SUBPATHS = (
     "entities/scitem/ships/shieldgenerator",             # components gen (indirect via scitem)
     "entities/scitem/ships/cooler",
     "entities/scitem/ships/powerplant",
+    "entities/scitem/ships/bombcompartments",
     "entities/scitem/ships/quantumdrive",
     "entities/scitem/ships/radar",
     "entities/scitem/ships/weapons",                     # ship weapons + missiles
@@ -637,6 +640,62 @@ class TestDataForgeExcludeList:
         assert lines == [f"libs/foundry/records/{entry}"
                          for entry in DATAFORGE_EXCLUDE_SUBPATHS] + [""]
         assert "libs/foundry/records/entities/restricted areas" in lines
+
+
+class TestDataForgeItemFolders:
+    """DATAFORGE_ITEM_FOLDERS: the item folders the generator reads whole
+    files of. Every other item is left out of the cache, and the generator
+    has only the values dcb_items takes from it. (That the generator asks
+    for no other item folder is checked on a real run of it, in
+    tests/test_generator_single_pass.py.)"""
+
+    READ_WHOLE = [read for read in GENERATOR_READ_SUBPATHS if read.startswith("entities/scitem/")]
+
+    def test_it_is_the_item_folders_the_generator_scans(self):
+        missing = [read for read in self.READ_WHOLE
+                   if not any(_is_subpath_of(read, entry) for entry in DATAFORGE_ITEM_FOLDERS)]
+        assert not missing, "unforge is told to leave these out, so they would read as empty"
+        unused = [entry for entry in DATAFORGE_ITEM_FOLDERS
+                  if not any(_is_subpath_of(read, entry) for read in self.READ_WHOLE)]
+        assert not unused
+
+    def test_every_entry_is_a_plain_folder_inside_the_items(self):
+        for entry in DATAFORGE_ITEM_FOLDERS:
+            assert entry == entry.lower() and "\\" not in entry
+            assert not entry.endswith(("/", ".xml"))
+            assert entry.startswith("entities/scitem/")
+            assert not [other for other in DATAFORGE_ITEM_FOLDERS
+                        if other != entry and _is_subpath_of(entry, other)]
+
+    def test_every_item_a_patch_changes_has_a_file(self):
+        """The list of items is what the game shipped, before any patch."""
+        items = [target for target in patch_targets(Path(__file__).parent.parent / "patches")
+                 if target.startswith("entities/scitem/")]
+        assert items, "no patch changes an item any more: this checks nothing"
+        assert not [target for target in items
+                    if not any(_is_subpath_of(target, entry) for entry in DATAFORGE_ITEM_FOLDERS)]
+
+    @pytest.mark.parametrize("item, left_out", [
+        ("usables/a/b/chair.xml", "usables"),
+        ("loose.xml", "loose.xml"),
+        ("ships/loose.xml", "ships/loose.xml"),
+        ("ships/seat/deep/seat.xml", "ships/seat"),
+        ("ships/coolers/cool.xml", "ships/coolers"),
+        ("weapons/melee/knife.xml", "weapons/melee"),
+        ("Usables/Chair.xml", "usables"),
+        ("ships/cooler/cool.xml", None),
+        ("ships/weapons/missiles/deep/missile.xml", None),
+        ("weapons/fps_weapons/rifle.xml", None),
+    ])
+    def test_what_unforge_is_told_to_leave_out(self, item, left_out):
+        """The highest folder with nothing in it that is read whole."""
+        item = f"entities/scitem/{item}"
+        assert pe._items_to_leave_out([item]) == (
+            [f"entities/scitem/{left_out}"] if left_out else [])
+
+    def test_each_is_named_once(self):
+        items = [f"entities/scitem/usables/{n}.xml" for n in range(3)]
+        assert pe._items_to_leave_out(items) == ["entities/scitem/usables"]
 
 
 class TestCacheFilteredRecords:
