@@ -494,6 +494,10 @@
       "ht": "",
       "at": "Anteprima"
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(vuoto)"
+    },
     "no_data": {
       "ht": "",
       "at": "Nessun dato caricato"

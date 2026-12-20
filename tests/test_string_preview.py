@@ -2,6 +2,7 @@
 import pytest
 
 from src.gui.string_preview import highlight_color, preview_html, rendered, ship_list_html
+from src.utils.i18n import set_language
 
 pytestmark = pytest.mark.unit
 
@@ -32,9 +33,15 @@ def test_a_title_stands_over_its_text():
     assert preview_html("The text").count("<div") == 2     # the whole, and the text
 
 
-def test_a_stamp_ends_the_text_and_nothing_reads_as_empty():
+def test_a_stamp_ends_the_text():
     assert "The text<br><br>[Edited]" in preview_html("The text", stamp="[Edited]")
-    assert "(empty)" in preview_html("")
+
+
+def test_a_string_with_no_text_says_so_in_the_apps_language(english_ui):
+    """It said so in English on every language."""
+    assert ">(empty)</em>" in preview_html("")
+    set_language("german")
+    assert ">(leer)</em>" in preview_html("") and "(empty)" not in preview_html("")
 
 
 def test_the_ship_list_marks_the_one_picked():

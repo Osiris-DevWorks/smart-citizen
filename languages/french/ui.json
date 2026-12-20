@@ -494,6 +494,10 @@
       "ht": "",
       "at": "Aperçu"
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(vide)"
+    },
     "no_data": {
       "ht": "Aucune donnée chargée",
       "at": "Aucune donnée chargée"

@@ -5582,6 +5582,7 @@ class MainWindow(QMainWindow):
         self.string_list.fit_columns(self._string_categories())
         self._show_string_count()
         self.string_editor.retranslate_ui()
+        self._show_editing()        # its preview was made before the switch
         self.editor_dock.setWindowTitle(tr("strings_tab.editor_dock_title"))
 
         # Side-docked Test Plan (built lazily on first use — skip if never opened)

@@ -16,6 +16,7 @@ from __future__ import annotations
 import html
 import re
 
+from src.utils.i18n import tr
 from src.utils.string_groups import LINE_BREAK, MISSION_TOKEN_RE
 
 # What the game marks with EM4, on a dark background and on a light one, and
@@ -59,7 +60,8 @@ def preview_html(
     """
     if stamp:
         raw = (raw or "") + LINE_BREAK * 2 + stamp
-    body = rendered(raw, light) if raw else f"<em style='color:{TOKEN_COLOR};'>(empty)</em>"
+    body = (rendered(raw, light) if raw else
+            f"<em style='color:{TOKEN_COLOR};'>{tr('strings_tab.preview_empty')}</em>")
     head = (f'<div style="font-size:15pt;margin-bottom:10px;">{rendered(title, light)}</div>'
             if title else "")
     return ('<div style="font-family:Segoe UI,sans-serif;font-size:10pt;line-height:1.4;">'

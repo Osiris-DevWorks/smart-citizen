@@ -494,6 +494,10 @@
       "ht": "",
       "at": "Önizleme"
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(boş)"
+    },
     "no_data": {
       "ht": "",
       "at": "Veri yüklenmedi"

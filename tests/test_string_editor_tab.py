@@ -1037,6 +1037,18 @@ def test_a_language_switch_renames_the_heading_in_the_sort_box(window):
     assert window.string_sort.currentIndex() == -1
 
 
+def test_a_language_switch_words_the_preview_again(window):
+    """It was made before the switch, and no load has to follow one."""
+    from src.utils.i18n import set_language
+    _entry(window, "hud_fire").original_value = ""
+    _pick(window, "hud_fire")
+    preview = window.string_editor.preview
+    assert preview.toPlainText() == "(empty)"
+    set_language("german")
+    window.retranslate_ui()
+    assert preview.toPlainText() == "(leer)"
+
+
 def test_the_sort_box_has_room_for_its_words_in_every_language(window, qapp):
     """It kept the width its English words had, and does not count the name of
     a picked heading by itself."""

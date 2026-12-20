@@ -494,6 +494,10 @@
       "ht": "",
       "at": "Vorschau"
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(leer)"
+    },
     "no_data": {
       "ht": "",
       "at": "Keine Daten geladen"
