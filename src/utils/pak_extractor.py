@@ -14,13 +14,17 @@ import sys
 import tempfile
 import threading
 import time
+import zlib
 from pathlib import Path
 from typing import NamedTuple, Optional
 
 from src.utils.perf import timed
 
-from src.utils.atomic_io import atomic_write_text
+from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
 from src.utils.dataforge_exclude import DATAFORGE_EXCLUDE_SUBPATHS
+from src.utils.dataforge_trim import trim_contracts
+from src.utils.dcb_file import DCB_READ_ERRORS, mapped
+from src.utils.dcb_items import ITEM_DATABASE_VERSION, dump_items, read_items
 from src.utils.dcb_tags import write_tag_database
 from src.utils.i18n import tr
 from src.utils.onedrive import is_onedrive_path
@@ -62,6 +66,11 @@ DATAFORGE_LOOKUPS_SUBPATH = Path(".lookups")
 # generator matches mission spawn tags to ships with it. A cache without it
 # is not fresh, so an upgrade extracts once more to get it.
 DATAFORGE_TAGS_FILE = "tag_database.json"
+# The item records (dcb_items, #663), read from Game2.dcb before unforge runs and
+# saved beside raw/. A cache with it has files only for the items in
+# DATAFORGE_ITEM_FOLDERS; the generator takes what it needs of the others
+# from here. A cache without it has a file for every item.
+DATAFORGE_ITEMS_FILE = "item_database.json"
 
 # The folder unforge writes beside Game2.dcb in the working folder. The cache
 # keeps its contents under DATAFORGE_LIBS_SUBPATH; the two are separate names
@@ -1705,6 +1714,27 @@ DATAFORGE_KEEP_SUBPATHS: tuple[str, ...] = (
     "reputation/standings",
 )
 
+# The folders in entities/scitem that the generator reads whole files of (#663). It
+# takes a few values from every other item, which come straight from
+# Game2.dcb (dcb_items), so unforge is told to leave those out: 21,000 files,
+# 850 MB, on LIVE 5.0.0. A folder the generator starts to scan goes in here,
+# and so does one that holds an item a DataForge patch changes:
+# tests/test_pak_extraction.py checks both. A cache extracted before then
+# lacks those files, so raise dcb_items.ITEM_DATABASE_VERSION with it.
+DATAFORGE_ITEM_FOLDERS: tuple[str, ...] = (
+    "entities/scitem/carryables",
+    "entities/scitem/ships/armor",
+    "entities/scitem/ships/bombcompartments",
+    "entities/scitem/ships/controller",
+    "entities/scitem/ships/cooler",
+    "entities/scitem/ships/powerplant",
+    "entities/scitem/ships/quantumdrive",
+    "entities/scitem/ships/radar",
+    "entities/scitem/ships/shieldgenerator",
+    "entities/scitem/ships/weapons",
+    "entities/scitem/weapons/fps_weapons",
+)
+
 # A folder rename is refused while another program holds any file or folder
 # under it, even with delete sharing (#484): antivirus, the search indexer,
 # a ghost handle of the just-exited unforge (see robust_rmtree). The waits
@@ -1805,9 +1835,41 @@ _UNFORGE_EXCLUDE_LIST_NAME = "unforge_exclude.txt"
 _UNFORGE_USAGE = "Usage: unforge"
 
 
-def _write_unforge_exclude_list(run_dir: Path) -> Path:
-    """Write DATAFORGE_EXCLUDE_SUBPATHS into *run_dir* as unforge's
-    --exclude-file and return its plain path, for unforge.
+def _read_items(dcb_path: Path) -> dict[str, str] | None:
+    """The items of the database at *dcb_path* (dcb_items), or None when it
+    cannot be read: unforge then writes every item, which only takes longer."""
+    start = time.monotonic()
+    try:
+        with mapped(dcb_path) as data:
+            items = read_items(data)
+    except DCB_READ_ERRORS as e:
+        logger.info(f"Could not read the items straight from {dcb_path.name}, so unforge "
+                    f"writes a file for each: {type(e).__name__}: {e}")
+        return None
+    logger.info(f"Read {len(items):,} items straight from {dcb_path.name} in "
+                f"{time.monotonic() - start:.1f} s")
+    return items
+
+
+def _items_to_leave_out(items) -> list[str]:
+    """The folders and files that hold every one of *items* (their paths
+    under foundry/records) outside DATAFORGE_ITEM_FOLDERS, each as high up as
+    it can be: 236 for 20,954 items on LIVE 5.0.0."""
+    kept = {tuple(rel.split("/")) for rel in DATAFORGE_ITEM_FOLDERS}
+    above = {parts[:n] for parts in kept for n in range(1, len(parts))}
+    out: dict[str, None] = {}
+    for path in items:
+        parts = tuple(path.lower().split("/"))
+        top = next(parts[:n] for n in range(1, len(parts) + 1) if parts[:n] not in above)
+        if top not in kept:
+            out["/".join(top)] = None
+    return list(out)
+
+
+def _write_unforge_exclude_list(run_dir: Path, items=()) -> Path:
+    """Write DATAFORGE_EXCLUDE_SUBPATHS, and what _items_to_leave_out names of
+    *items*, into *run_dir* as unforge's --exclude-file and return its plain
+    path, for unforge.
 
     One record path per line, in UTF-8, as unforge names its records:
     under the folder of the dcb (``libs/foundry/records/actor``). unforge
@@ -1817,7 +1879,8 @@ def _write_unforge_exclude_list(run_dir: Path) -> Path:
     records = f"{_UNFORGE_LIBS_DIR}/{DATAFORGE_RECORDS_UNDER_LIBS.as_posix()}"
     target = Path(win_plain_path(run_dir)) / _UNFORGE_EXCLUDE_LIST_NAME
     Path(_win_long_path(target)).write_text(
-        "".join(f"{records}/{rel}\n" for rel in DATAFORGE_EXCLUDE_SUBPATHS),
+        "".join(f"{records}/{rel}\n"
+                for rel in (*DATAFORGE_EXCLUDE_SUBPATHS, *_items_to_leave_out(items))),
         encoding="utf-8", newline="\n")
     return target
 
@@ -2175,10 +2238,12 @@ def extract_dataforge(
     Pipeline:
       1. unp4k.exe extracts Game2.dcb from the p4k into this run's working
          folder, beside the cache or in %TEMP% (see _scratch_location, #471).
-      2. unforge.exe converts Game2.dcb → individual XML entity files, next to
-         the dcb, leaving out DATAFORGE_EXCLUDE_SUBPATHS (--exclude-file). One
-         that prints its usage for the flag instead (an unforge without it)
-         is run again with the dcb alone.
+      2. The item records are read straight from Game2.dcb (_read_items), and
+         unforge.exe converts it → individual XML entity files, next to the
+         dcb, leaving out DATAFORGE_EXCLUDE_SUBPATHS and the items outside
+         DATAFORGE_ITEM_FOLDERS (--exclude-file). One that prints its usage
+         for the flag instead (an unforge without it) is run again with the
+         dcb alone.
       3. The old cache is set aside in the working folder (wiped in place in
          %TEMP%, on a tight drive or when the rename is refused), the
          generator's subtrees and anything else unforge wrote that the
@@ -2327,7 +2392,10 @@ def extract_dataforge(
         # _cache_filtered_records would skip that subtree without a word. The
         # tools themselves only ever see plain paths.
         libs_dir = Path(_win_long_path(dcb_path.parent))
-        exclude_list = _write_unforge_exclude_list(run_dir)
+        # With the items in hand, unforge leaves out the 21,000 of them that
+        # nobody reads whole.
+        items = _read_items(dcb_path)
+        exclude_list = _write_unforge_exclude_list(run_dir, items or ())
 
         def run_unforge(*extra):
             logger.info(f"Running unforge: {unforge_exe} {dcb_path}"
@@ -2412,7 +2480,10 @@ def extract_dataforge(
         # subtrees, checked while the old cache is still there (#484). Found
         # missing only after the wipe, it cost the old cache and left an
         # empty one that reads as never extracted.
-        _unforge_records(libs_dir / _UNFORGE_LIBS_DIR)
+        records = _unforge_records(libs_dir / _UNFORGE_LIBS_DIR)
+        # A contract unforge blew up to several GB is cut back to size before
+        # it is measured, moved or copied (#663).
+        trim_contracts(records, should_cancel)
 
         # ── Step 3: Cache the full extraction ─────────────────────────────────
         if progress_callback:
@@ -2504,6 +2575,8 @@ def extract_dataforge(
             if tags_error:
                 logger.warning(f"Could not read the tag tree from {dcb_path.name}, so "
                                f"missions show spawn counts without ships: {tags_error}")
+            if items is not None:
+                atomic_write_text(dataforge_cache_dir / DATAFORGE_ITEMS_FILE, dump_items(items))
 
             # Stamp the source Data.p4k's mtime AND size so a later launch can tell
             # whether this cache is still current. Size is the reliable signal —
@@ -2553,23 +2626,38 @@ def extract_dataforge(
     return True
 
 
-def _dataforge_keep_text() -> str:
-    return "\n".join(DATAFORGE_KEEP_SUBPATHS) + "\n"
+def _dataforge_keep_text(dataforge_cache_dir: Path) -> str:
+    """What DATAFORGE_KEEP_STAMP says in a cache with this folder's contents:
+    the folders this version keeps and, where the items are in
+    DATAFORGE_ITEMS_FILE, that file's version and checksum (6 ms)."""
+    lines = list(DATAFORGE_KEEP_SUBPATHS)
+    try:
+        items = read_bytes_retrying(dataforge_cache_dir / DATAFORGE_ITEMS_FILE)
+        lines.append(f"{DATAFORGE_ITEMS_FILE} {ITEM_DATABASE_VERSION} {zlib.crc32(items):08x}")
+    except FileNotFoundError:
+        pass    # the cache has a file for every item
+    return "\n".join(lines) + "\n"
 
 
 def write_dataforge_keep_stamp(dataforge_cache_dir: Path) -> None:
-    """Record the folders this version keeps in the cache (DATAFORGE_KEEP_STAMP)."""
+    """Record what this version keeps in the cache (DATAFORGE_KEEP_STAMP),
+    once it is all there.
+
+    A Smart Citizen that keeps other folders, does not know the list of items
+    (4.0.0) or knows another version of it extracts again rather than miss
+    something. So does this one when the list is damaged or gone: most items
+    have no file to read instead."""
     (Path(dataforge_cache_dir) / DATAFORGE_KEEP_STAMP).write_text(
-        _dataforge_keep_text(), encoding="utf-8")
+        _dataforge_keep_text(Path(dataforge_cache_dir)), encoding="utf-8")
 
 
 def _keeps_current_folders(dataforge_cache_dir: Path) -> bool:
-    """True when the cache was written with this version's keep list."""
+    """True when the cache's stamp says what this version would write there."""
     try:
         text = (dataforge_cache_dir / DATAFORGE_KEEP_STAMP).read_text(encoding="utf-8")
+        return text == _dataforge_keep_text(dataforge_cache_dir)
     except OSError:
         return False
-    return text == _dataforge_keep_text()
 
 
 @timed
@@ -2591,7 +2679,8 @@ def dataforge_cache_is_fresh(p4k_path: Path, dataforge_cache_dir: Path) -> bool:
 
     A cache written with another DATAFORGE_KEEP_SUBPATHS list, or before the
     list was recorded (DATAFORGE_KEEP_STAMP), is stale whatever its size: it
-    may lack a folder this version reads, so it is extracted once.
+    may lack a folder this version reads, so it is extracted once. So is one
+    whose DATAFORGE_ITEMS_FILE is not as it was saved.
     """
     dataforge_cache_dir = Path(_win_long_path(dataforge_cache_dir))
     stamp = dataforge_cache_dir / P4K_MTIME_STAMP
@@ -2610,7 +2699,8 @@ def dataforge_cache_is_fresh(p4k_path: Path, dataforge_cache_dir: Path) -> bool:
         return False
     if not _keeps_current_folders(dataforge_cache_dir):
         logger.info("The DataForge cache was written with another list of kept "
-                    "folders; it needs extracting again")
+                    f"folders, or its {DATAFORGE_ITEMS_FILE} is damaged or gone; it "
+                    "needs extracting again")
         return False
     try:
         p4k_stat = p4k_path.stat()

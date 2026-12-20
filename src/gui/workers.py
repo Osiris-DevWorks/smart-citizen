@@ -1197,7 +1197,8 @@ class EnhancementsGeneratorWorker(QThread):
         import importlib.util
         import sys as sys_module
         from src.utils.dataforge_patcher import apply_patches
-        from src.utils.pak_extractor import DATAFORGE_LOOKUPS_SUBPATH
+        from src.utils.dataforge_trim import trim_contracts
+        from src.utils.pak_extractor import DATAFORGE_LOOKUPS_SUBPATH, DATAFORGE_RECORDS_SUBPATH
         try:
             if getattr(sys, 'frozen', False):
                 script_path = Path(sys._MEIPASS) / 'scripts' / 'generate_enhancements_ini.py'
@@ -1245,6 +1246,13 @@ class EnhancementsGeneratorWorker(QThread):
             # once its ProgressSink is wired up.
             self.progress_pct.emit(0, 0, tr("progress.applying_patches"))
             self.progress.emit(tr("progress.applying_patches"))
+            # A cache extracted before the extraction trimmed it (#663) can hold a
+            # contract file of several GB, which takes over a minute and
+            # ~26 GB of memory to read. Cut back once, here, before anything
+            # opens it. With nothing that big it is a look at ~130 file sizes.
+            trim_contracts(forge_dir / DATAFORGE_RECORDS_SUBPATH, self.isInterruptionRequested)
+            if self._stopped_before("its patches"):
+                return
             patch_report = apply_patches(
                 resolve_patches_dir(), forge_dir,
                 progress_callback=self.progress.emit,

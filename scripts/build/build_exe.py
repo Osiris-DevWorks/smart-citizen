@@ -214,10 +214,11 @@ common_args = [
     # pre-empted `--collect-submodules=src.utils` as a broader fix but it
     # didn't pick up progress_sink (pyinstaller's module-graph walk still
     # needs some in-graph reference to the package to expand it on our
-    # src/ layout). Explicit hidden-import for the two script-only helpers
-    # is the robust fix.
+    # src/ layout). Explicit hidden-import for the script-only helpers
+    # is the robust fix (tests/test_build_requirements.py finds a new one).
     '--hidden-import=src.utils.progress_sink',
     '--hidden-import=src.utils.dataforge_patcher',
+    '--hidden-import=src.utils.open_ahead',
     '--collect-all=lxml',
     # #636: the game telemetry reader imports grpc lazily inside its worker
     # thread; collect it whole so its native module and certificates come too.
