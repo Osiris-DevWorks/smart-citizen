@@ -834,7 +834,7 @@ class ConfigTab(QWidget):
         if deep:
             self._dupe_progress.canceled.connect(self._cancel_install_scan)
 
-        self._dupe_worker = InstallScanWorker(deep=deep, parent=self)
+        self._dupe_worker = InstallScanWorker(deep=deep)
         self._dupe_worker.progress_pct.connect(self._dupe_progress.set_progress)
         self._dupe_worker.error.connect(self._on_install_scan_error)
         # w=self._dupe_worker binds at connect time, not call time -- this is

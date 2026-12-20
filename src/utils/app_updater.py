@@ -189,9 +189,9 @@ class AppUpdateDownloadWorker(QThread):
     download_error = pyqtSignal(str)          # (error_message)
     finished = pyqtSignal()
 
-    def __init__(self, url: str, expected_size: int = 0, parent=None,
+    def __init__(self, url: str, expected_size: int = 0,
                  dest_dir: Optional[Path] = None):
-        super().__init__(parent)
+        super().__init__()
         self._url = url
         self._expected_size = expected_size
         self._dest_dir = dest_dir

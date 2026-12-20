@@ -2033,6 +2033,15 @@ class MainWindow(QMainWindow):
     # call per launch, far under GitHub's 60-req/hr cap. The former 6-hour
     # throttle was removed when the check became the gate for the rest of
     # startup.
+    #
+    # Closing does not wait for the check or a download (#662). Neither has
+    # the window as its Qt parent: the window deletes its children as it goes,
+    # and Qt aborts the process (exit code 0xC0000409) when a QThread is
+    # deleted while it runs. Held by an attribute alone, as every other worker
+    # is, one still running ends with the process. Qt can still deliver its
+    # answer once the window has closed, so the slots below drop it then
+    # (_close_committed): it would open a box with no window, run the rest of
+    # startup or start the installer.
 
     def _on_check_updates_clicked(self) -> None:
         """Handle the Config tab's 'Check for Updates' button."""
@@ -2044,7 +2053,7 @@ class MainWindow(QMainWindow):
             logger.debug("Update check already in flight; ignoring new request")
             return
 
-        worker = AppUpdateCheckWorker(self)
+        worker = AppUpdateCheckWorker()   # no parent, see above
         self._update_check_worker = worker
         self._force_update_dialog = force_dialog
 
@@ -2060,6 +2069,8 @@ class MainWindow(QMainWindow):
     @pyqtSlot(str, str, str, str, int)
     def _on_update_available(self, latest: str, url: str, body: str,
                              asset_url: str, asset_size: int) -> None:
+        if self._close_committed:
+            return
         current = get_version()
         self._latest_release_url = url
         self._update_check_state = ("available", latest)
@@ -2110,7 +2121,7 @@ class MainWindow(QMainWindow):
         )
         self._latest_release_url = url
 
-        worker = AppUpdateDownloadWorker(asset_url, asset_size, self)
+        worker = AppUpdateDownloadWorker(asset_url, asset_size)
         self._update_download_worker = worker
         worker.progress_pct.connect(
             lambda done, total, msg: (
@@ -2128,11 +2139,15 @@ class MainWindow(QMainWindow):
 
     @pyqtSlot(str)
     def _on_update_download_finished(self, installer_path: str) -> None:
+        if self._close_committed:
+            return
         self._close_update_download_progress()
         self._launch_installer_and_quit(installer_path)
 
     @pyqtSlot(str)
     def _on_update_download_error(self, message: str) -> None:
+        if self._close_committed:
+            return
         self._close_update_download_progress()
         logger.error(f"Update download failed: {message}")
         box = QMessageBox(self)
@@ -2200,6 +2215,8 @@ class MainWindow(QMainWindow):
 
     @pyqtSlot(str)
     def _on_update_up_to_date(self, current: str) -> None:
+        if self._close_committed:
+            return
         self._latest_release_url = None
         self._update_check_state = ("up_to_date", current)
         self._app_version_indicator.setStyleSheet("font-size: 11px; padding: 0 8px;")
@@ -2216,6 +2233,8 @@ class MainWindow(QMainWindow):
 
     @pyqtSlot(str)
     def _on_update_check_error(self, message: str) -> None:
+        if self._close_committed:
+            return
         self._latest_release_url = None
         self._update_check_state = ("failed", None)
         self._app_version_indicator.setStyleSheet("font-size: 11px; padding: 0 8px;")
@@ -5275,9 +5294,11 @@ class MainWindow(QMainWindow):
         Called from every terminal outcome of the startup update check: up to
         date, check failed, or update offered but not installed. Guarded by
         the pending flag, so a later manual Config-tab check landing on the
-        same handlers can't restart the sequence.
+        same handlers can't restart the sequence, and by _close_committed:
+        the update box can still be open when the app closes (the tray
+        menu's Quit), and nothing may start after that.
         """
-        if not getattr(self, "_startup_gate_pending", False):
+        if self._close_committed or not getattr(self, "_startup_gate_pending", False):
             return
         self._startup_gate_pending = False
         # First, so a DataForge extraction the startup prompts start waits
@@ -7893,11 +7914,15 @@ class MainWindow(QMainWindow):
         """Ask every running extraction (#471), and enhancement generation,
         to stop. Returns at once: an extraction's tool dies within a quarter
         of a second, and the worker then deletes its working folder in the
-        background. Generation stops at its next job boundary."""
+        background. Generation stops at its next job boundary. An update's
+        download is asked too, so that it deletes its .part file if its next
+        chunk comes in before the process ends, but nothing waits for it."""
         for worker_attr, _dialog_attr in self._WORKERS_STOPPED_ON_CLOSE:
             worker = getattr(self, worker_attr, None)
             if worker is not None:
                 worker.requestInterruption()
+        if self._update_download_worker is not None:
+            self._update_download_worker.requestInterruption()
 
     def _stop_workers_for_close(self, timeout_ms: int = 180_000) -> None:
         """Stop a running global.ini or DataForge extraction (#471), or
