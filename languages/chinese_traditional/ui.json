@@ -588,14 +588,6 @@
     }
   },
   "config": {
-    "title": {
-      "ht": "",
-      "at": "配置"
-    },
-    "instructions": {
-      "ht": "",
-      "at": "配置你的《星際公民》安裝路徑，從 Data.p4k 提取基礎本地化資料，並匯入外部 INI 檔案以自定義你的字串。"
-    },
     "tools_group": {
       "ht": "",
       "at": "工具"
@@ -667,6 +659,10 @@
     "font_size_tooltip": {
       "ht": "",
       "at": "放大或縮小應用程式中的文字。控制項會隨之縮放，避免文字被截斷。重新啟動後生效。"
+    },
+    "font_size_about": {
+      "ht": "",
+      "at": "重新啟動後生效。"
     },
     "font_size_restart_title": {
       "ht": "",
@@ -763,6 +759,10 @@
     "p4k_status_found_with_base": {
       "ht": "",
       "at": "已找到 Data.p4k  |  base.ini 上次更新：{date}"
+    },
+    "p4k_status_newer": {
+      "ht": "",
+      "at": "Data.p4k 比你快取的 base.ini 更新。"
     },
     "p4k_status_found_no_base": {
       "ht": "",
@@ -880,23 +880,47 @@
       "ht": "",
       "at": "勾選後，從 DataForge XML 中發現的、且文字非空的專案（狀態為“新增”）將被包含到應用的 global.ini 中。"
     },
+    "include_new_about": {
+      "ht": "",
+      "at": "勾選後，標記為“新增”的專案會加入 global.ini 中。"
+    },
     "import_ini_tooltip": {
       "ht": "",
       "at": "將外部 .ini 合併到你的覆蓋項中。衝突解決對話方塊可讓你逐鍵決定：保留當前值、使用匯入值、追加、前置，或提供自定義值。"
+    },
+    "import_ini_about": {
+      "ht": "",
+      "at": "將外部 .ini 合併到你的覆蓋項中。"
     },
     "reset_user_ini_tooltip": {
       "ht": "",
       "at": "刪除當前頻道的所有自定義字串覆蓋。會在原檔案旁儲存帶時間戳的備份，方便恢復。"
     },
+    "reset_user_ini_about": {
+      "ht": "",
+      "at": "刪除當前頻道的所有自定義字串覆蓋。"
+    },
     "restore_user_ini_tooltip": {
       "ht": "",
       "at": "從自動快照恢復你的自定義字串覆蓋。智慧公民會保留 user.ini 最近的幾個狀態，方便你回滾錯誤編輯或在檔案被清空後恢復。"
+    },
+    "restore_user_ini_about": {
+      "ht": "",
+      "at": "從自動快照恢復你的自定義字串覆蓋。"
     },
     "preview_apply_tooltip": {
       "ht": "",
       "at": "預演“應用增強內容”將寫入的內容——按來源統計鍵數（增強內容按分類細分），以及已修改/已增強/未修改/新增的狀態統計。在你點選“應用增強內容”之前，不會向遊戲寫入任何內容。"
     },
+    "preview_apply_about": {
+      "ht": "",
+      "at": "在你點選“應用增強內容”之前，不會向遊戲寫入任何內容。"
+    },
     "check_updates_tooltip": {
+      "ht": "",
+      "at": "在 GitHub 上檢查是否有更新的智慧公民版本。"
+    },
+    "check_updates_about": {
       "ht": "",
       "at": "在 GitHub 上檢查是否有更新的智慧公民版本。"
     },
@@ -904,9 +928,17 @@
       "ht": "",
       "at": "切換應用主題。會立即在主視窗、工具欄、標籤頁和幫助面板中生效。"
     },
+    "theme_about": {
+      "ht": "",
+      "at": "切換應用主題。"
+    },
     "disable_tutorial_tooltip": {
       "ht": "",
       "at": "勾選後，引導教程將不會在新版本中自動啟動。工具欄中的教程按鈕仍然可用。"
+    },
+    "disable_tutorial_about": {
+      "ht": "",
+      "at": "勾選後，引導教程將不會在新版本中自動啟動。"
     },
     "minimize_to_tray_cb": {
       "ht": "",
@@ -915,6 +947,10 @@
     "minimize_to_tray_tooltip": {
       "ht": "",
       "at": "勾選後，最小化 Smart Citizen 時會將其隱藏到系統托盤（時鐘旁的圖示）而不是工作列。點選其托盤圖示即可恢復。在托盤中時，再次啟動 Smart Citizen 會恢復該視窗，而不是開啟第二個副本。"
+    },
+    "minimize_to_tray_about": {
+      "ht": "",
+      "at": "勾選後，最小化 Smart Citizen 時會將其隱藏到系統托盤（時鐘旁的圖示）而不是工作列。"
     },
     "minimize_to_tray_unavailable_tooltip": {
       "ht": "",
@@ -932,6 +968,10 @@
       "ht": "",
       "at": "讀取 Data.p4k 及寫入 global.ini 所用的《星際公民》頻道。安裝根目錄下沒有 Data.p4k 的頻道會被禁用。切換頻道會立即針對新頻道的資料重新載入字串。"
     },
+    "channel_about": {
+      "ht": "",
+      "at": "讀取 Data.p4k 及寫入 global.ini 所用的《星際公民》頻道。"
+    },
     "channel_not_installed_tooltip": {
       "ht": "",
       "at": "{channel} 未安裝——在 {path} 未找到 Data.p4k"
@@ -940,6 +980,10 @@
       "ht": "",
       "at": "應用到遊戲的語言。翻譯中缺失的鍵會自動回退到英文。"
     },
+    "language_about": {
+      "ht": "",
+      "at": "應用到遊戲的語言。"
+    },
     "map_language_tooltip": {
       "ht": "",
       "at": "為每種語言的 global.ini 設定一個下載地址或本機檔案路徑。切換到該語言時，智慧公民會將其用作基礎字串，而不是使用英文 Data.p4k 提取結果。"
@@ -947,6 +991,10 @@
     "data_dir_tooltip": {
       "ht": "",
       "at": "智慧公民的應用資料根目錄。每個頻道在此目錄下都有自己的子資料夾。留空或點選重置以使用 文件\\Smart Citizen。"
+    },
+    "data_dir_portable_tooltip": {
+      "ht": "",
+      "at": "便攜版會把資料儲存在程式旁邊。"
     },
     "browse_data_tooltip": {
       "ht": "",
@@ -975,6 +1023,10 @@
     "smart_sync_desc": {
       "ht": "",
       "at": "讓你擁有的藍圖、文字修改和設定在你玩遊戲的每台電腦上保持一致。選擇一個雲端應用程式已在同步的資料夾，例如 Google Drive、OneDrive 或 Dropbox 中的資料夾，然後在其他電腦上選擇同一個資料夾。新加入的電腦會採用其他電腦已共享的設定和修改。同步變更任何內容之前，Smart Citizen 都會儲存一份備份，你可以用「匯入設定」還原。資料夾路徑、遊戲位置和視窗配置保留在各自的電腦上，每台電腦產生自己的 global.ini。"
+    },
+    "smart_sync_about": {
+      "ht": "",
+      "at": "讓你擁有的藍圖、文字修改和設定在你玩遊戲的每台電腦上保持一致。"
     },
     "smart_sync_placeholder": {
       "ht": "",
@@ -1014,7 +1066,7 @@
     },
     "extract_tooltip": {
       "ht": "",
-      "at": "從你已安裝的 Data.p4k 中解包官方本地化內容（base.ini）以及 DataForge 實體 XML。每次《星際公民》更新後執行——提取完成後字串會自動重新載入到表格中。"
+      "at": "從你已安裝的 Data.p4k 中解包官方本地化內容（base.ini）。每次《星際公民》更新後執行——提取完成後字串會自動重新載入到表格中。"
     },
     "include_new_cb": {
       "ht": "",
@@ -1071,6 +1123,10 @@
     "export_settings_tooltip": {
       "ht": "",
       "at": "將你的偏好設定、《星際公民》目錄和自定義字串覆蓋儲存為一個小型備份壓縮包（幾 KB 大小）。可儲存在任何地方——雲盤、U 盤——之後在任意 Smart Citizen 版本上匯入以恢復你的設定。"
+    },
+    "export_settings_about": {
+      "ht": "",
+      "at": "將你的偏好設定、《星際公民》目錄和自定義字串覆蓋儲存為一個小型備份壓縮包（幾 KB 大小）。"
     },
     "import_settings_btn": {
       "ht": "",
@@ -3549,7 +3605,7 @@
       },
       "description": {
         "ht": "",
-        "at": "“從 Data.p4k 提取”按鈕就在此處。這是基礎字串和增強內容資料的唯一來源——在遊戲更新後重新執行以重新整理資料。"
+        "at": "“從 Data.p4k 提取”按鈕就在此處。這是基礎字串的唯一來源——在遊戲更新後重新執行以重新整理資料。"
       }
     },
     "cfg_tools": {

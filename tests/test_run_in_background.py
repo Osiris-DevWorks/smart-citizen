@@ -64,7 +64,8 @@ def window(qapp, tmp_path_factory):
 
 def _config_controls(win) -> list:
     tab = win.config_tab
-    return tab._job_locked_controls() + [tab._dupe_check_btn, tab._check_updates_btn]
+    return tab._job_locked_controls() + [
+        tab._dupe_check_btn, tab._card_check_btn, tab._check_updates_btn]
 
 
 class TestTheLock:
@@ -99,7 +100,7 @@ class TestTheLock:
     def test_the_controls_locked_are_the_ones_a_job_depends_on(self, window):
         tab = window.config_tab
         assert set(map(id, tab._job_locked_controls())) == set(map(id, [
-            tab.game_path_input, tab._game_browse_btn, tab.channel_combo,
+            tab.game_path_input, tab._game_browse_btn, tab._card_browse_btn, tab.channel_combo,
             tab.language_combo, tab._map_lang_btn,
             tab.data_dir_input, tab._data_browse_btn, tab._data_reset_btn,
             tab.cache_dir_input, tab._cache_browse_btn, tab._cache_reset_btn,
@@ -470,19 +471,32 @@ class TestLitButtonsDimWhileLocked:
             page.close()
             page.deleteLater()
 
-    def test_the_config_tabs_extract(self, window):
-        tab = window.config_tab
-        was_lit = bool(tab._extract_btn.styleSheet())
-        tab._set_extract_btn_needs_update(True)
+    def test_the_config_tabs_extract(self, qapp, window, monkeypatch, tmp_path):
+        """On the tab's card it is filled, not red, while there is something to
+        extract (4.0.1), here a game nothing was extracted from yet, and that
+        fill and its text dim with the lock."""
+        from src.gui import theme
+        from src.gui.config_tab import ConfigTab
+        monkeypatch.setattr(AppSettings, "get_theme", staticmethod(lambda: theme.DEFAULT_THEME))
+        (tmp_path / "Data.p4k").write_bytes(b"x")
+        monkeypatch.setattr(AppSettings, "get_p4k_path",
+                            staticmethod(lambda: tmp_path / "Data.p4k"))
+        monkeypatch.setattr(AppSettings, "get_cache_dir", staticmethod(lambda: tmp_path))
+        tab = ConfigTab()
+        tab.resize(1200, 600)
+        tab.show()
+        qapp.processEvents()
         try:
-            lit = _reddest(tab._extract_btn)
+            ready_fill, ready_ink = _stand_out(tab._extract_btn)
             tab.set_data_locations_locked(True, REASON)
-            assert _dimmed_but_red(lit, _reddest(tab._extract_btn))
+            locked_fill, locked_ink = _stand_out(tab._extract_btn)
+            assert locked_fill < 0.7 * ready_fill
+            assert locked_ink < 0.7 * ready_ink
             tab.set_data_locations_locked(False)
-            assert _reddest(tab._extract_btn).name() == lit.name()
+            assert _stand_out(tab._extract_btn) == pytest.approx((ready_fill, ready_ink))
         finally:
-            tab.set_data_locations_locked(False)
-            tab._set_extract_btn_needs_update(was_lit)
+            tab.close()
+            tab.deleteLater()
 
 
 # ── The strings ──────────────────────────────────────────────────────────────

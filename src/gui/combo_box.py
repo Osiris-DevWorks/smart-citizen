@@ -1,7 +1,7 @@
 """Combo box behaviour shared by the tabs that sit in a scroll area.
 
-``NoScrollComboBox`` (Enhancements, Blueprint Tracker and Overlay tabs) lets
-the mouse wheel scroll the page instead of changing an unfocused combo's
+``NoScrollComboBox`` (Enhancements, Blueprint Tracker, Overlay and Config tabs)
+lets the mouse wheel scroll the page instead of changing an unfocused combo's
 selection, and ``reposition_combo_popup_below_if_it_fits`` keeps the option
 list below the box where it fits.
 """

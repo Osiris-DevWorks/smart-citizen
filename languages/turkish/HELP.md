@@ -15,7 +15,7 @@ Varsayılan modunuzu kurulum sırasında seçin veya uygulama içinden istediği
 
 ## 1. Temel Yerelleştirmeyi Data.p4k Dosyasından Çıkarın
 
-**Yapılandırma** sekmesini açın ve **Data.p4k Dosyasından Çıkar** düğmesine tıklayın. Bu işlem orijinal `global.ini` dosyasını ve geliştirme oluşturucunun kullandığı DataForge varlık XML'lerini (gemiler, bileşenler, silahlar, görevler, planlar vb.) açar.
+**Yapılandırma** sekmesini açın ve **Data.p4k Dosyasından Çıkar** düğmesine tıklayın. Bu işlem orijinal `global.ini` dosyasını açar.
 
 Çıkarma bittiğinde, çıkarılan `base.ini` tabloya otomatik olarak yüklenir — geliştirme dosyalarıyla ve kayıtlı `user.ini` geçersiz kılmalarınızla birleştirilmiş olarak.
 
@@ -202,7 +202,7 @@ Tarama çözücüsü bir hatayla karşılaşırsa durur ve durum çubuğu bunu b
 - **Kurulum Konumunu Doğrula** — Smart Citizen'ın gerçekten oynadığınız Star Citizen kopyasını gösterip göstermediğini denetler. Bilgisayarınızda birden fazla kurulum varsa (taşınmış bir kitaplık klasörü, ikinci bir sürücü, yeniden kurulumdan kalanlar) uygulamanın, RSI Launcher'ın hiç başlatmadığı kuruluma yazıyor olması mümkündür: Uygula başarılı olduğunu bildirir, ancak oyunda hiçbir şey değişmez. Bu düğme bulabildiği her kurulumu bulur ve klasör adlarından tahmin yürütmek yerine başlatıcının kendi günlüğünü okuyarak başlatıcının gerçekte hangisini kullandığını söyler. Bulunan her kurulum kanıtıyla birlikte listelenir ve **Bu kurulumu kullan** tek tıklamayla Smart Citizen'ı o kuruluma yönlendirir. Kurulumunuz alışılmadık bir yerdeyse **Tüm sürücüleri tara** daha yavaş, daha derin bir arama yapar.
 - **Smart Citizen Verileri** — `user.ini`, önbelleğe alınmış temel metinler, oluşturulan geliştirme INI dosyaları ve yedekler için klasör. Varsayılan olarak `Documents\Smart Citizen`; önbellek temizliği yavaşsa OneDrive dışına taşıyın.
 - **DataForge önbellek klasörü** — `Data.p4k` dosyasından çıkarılan DataForge varlık verilerinin tutulduğu yer; yukarıdaki veri klasöründen ayrıdır. Varsayılan olarak `%LOCALAPPDATA%\Smart Citizen`. Bir çıkarma işlemi çalışırken en fazla yaklaşık 4,5 GB boş alana ihtiyaç duyar (zaten bir önbellek varsa daha az) ve çalışma dosyalarını bu klasörün yanında tutar; klasör OneDrive'da, bir ağ sürücüsünde veya çıkarılabilir sürücüdeyse ya da yolu çok uzunsa bunun yerine `%TEMP%` kullanılır. Yeterli alan yoksa başlamadan önce durur ve ne kadar alana ihtiyaç duyduğunu bildirir. Bu disk yükünü `C:` sürücüsünden uzak tutmak için **Gözat...** ile başka bir sürücü seçin; klasörü değiştirmek yeniden çıkarma yapmayı gerektirir.
-- **Temel Yerelleştirme (P4K Çıkarma)** — orijinal yerelleştirmeyi ve DataForge varlık verilerini doğrudan kurulu oyununuzdan açmak için **Data.p4k Dosyasından Çıkar** düğmesine tıklayın. Temel metinler ve geliştirme verileri için tek kaynak budur.
+- **Temel Yerelleştirme (P4K Çıkarma)** — orijinal yerelleştirmeyi doğrudan kurulu oyununuzdan açmak için **Data.p4k Dosyasından Çıkar** düğmesine tıklayın. Temel metinler için tek kaynak budur.
 - **INI İçe Aktar...** — mevcut bir INI dosyasını çakışma çözüm iletişim kutusu aracılığıyla geçersiz kılmalarınıza katın.
 - **user.ini Dosyasını Sıfırla...** — etkin kanal için tüm kişisel düzenlemelerinizi silin. Onay ister ve temizlemeden önce mevcut `user.ini` dosyasını otomatik olarak yedekler.
 - **user.ini Dosyasını Geri Yükle...** — kişisel düzenlemelerinizi önceki bir anlık görüntüye geri alın. Smart Citizen `user.ini` dosyasının dönüşümlü yedeklerini saklar (en fazla 5; her değişiklikten önce otomatik olarak alınır); böylece bir içe aktarma veya düzenleme ters giderse önceki bir sürümü seçip metinlerinizi geri alabilirsiniz. Geri yüklemenin kendisi de geri alınabilir: önce mevcut dosyanın anlık görüntüsü alınır.
@@ -247,7 +247,7 @@ Rehberli turu yeniden izlemek için istediğiniz zaman araç çubuğundaki **Reh
 ## Sorun Giderme
 
 - **Tabloda hiçbir şey yok** — **Data.p4k Dosyasından Çıkar** işleminin tamamlandığından ve çıkarma sonrası yeniden yüklemenin bittiğinden emin olun, ardından ayrıştırma hataları için **Günlük Sekmesi**'ne bakın.
-- **Geliştirmeler boş veya öğeler eksik** — Geliştirmeler sekmesinden **Geliştirmeleri Oluştur** işlemini çalıştırın; bir DataForge önbelleği gerektirir (henüz yapmadıysanız önce **Data.p4k Dosyasından Çıkar** düğmesine tıklayın).
+- **Geliştirmeler boş veya öğeler eksik** — Geliştirmeler sekmesinden **Geliştirmeleri Oluştur** işlemini çalıştırın (henüz yapmadıysanız önce **Data.p4k Dosyasından Çıkar** düğmesine tıklayın).
 - **Geliştirmeleri Uygula başarısız oluyor** — **Yapılandırma Sekmesi**'ndeki Star Citizen kurulum yolunu ve oyunun çalışmadığını doğrulayın.
 - **Uygula işe yaradığını söylüyor ama oyunda değişiklik görünmüyor** — Birden fazla Star Citizen kurulumunuz olabilir ve Smart Citizen başlatmadığınız kurulumu gösteriyor olabilir. **Yapılandırma Sekmesi**'nde **Kurulum Konumunu Doğrula** düğmesine tıklayın: RSI Launcher'ın gerçekte kullandığı kurulumu adıyla belirtir ve uygulamayı tek tıklamayla o kuruluma yönlendirir.
 - **Çıkarma, Data.p4k dosyasının kilitli olduğunu söylüyor** — RSI Launcher bir güncelleme indiriyor veya doğruluyor. Bitmesini bekleyin (veya başlatıcıyı kapatın), ardından **Data.p4k Dosyasından Çıkar** düğmesine yeniden tıklayın.

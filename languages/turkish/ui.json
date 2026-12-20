@@ -588,14 +588,6 @@
     }
   },
   "config": {
-    "title": {
-      "ht": "",
-      "at": "Yapılandırma"
-    },
-    "instructions": {
-      "ht": "",
-      "at": "Star Citizen kurulum yolunuzu yapılandırın, Data.p4k dosyasından temel yerelleştirmeyi çıkarın ve metinlerinizi özelleştirmek için harici INI dosyalarını içe aktarın."
-    },
     "tools_group": {
       "ht": "",
       "at": "Araçlar"
@@ -635,6 +627,10 @@
     "export_settings_tooltip": {
       "ht": "",
       "at": "Tercihlerinizi, Star Citizen klasörünüzü ve özel metin geçersiz kılmalarınızı küçük bir yedek zip dosyasına (birkaç KB) kaydedin. İstediğiniz yerde saklayın — bulut sürücü, USB bellek — ve ayarlarınızı geri yüklemek için daha sonra herhangi bir Smart Citizen sürümünde içe aktarın."
+    },
+    "export_settings_about": {
+      "ht": "",
+      "at": "Tercihlerinizi, Star Citizen klasörünüzü ve özel metin geçersiz kılmalarınızı küçük bir yedek zip dosyasına (birkaç KB) kaydedin."
     },
     "import_settings_btn": {
       "ht": "",
@@ -691,6 +687,10 @@
     "font_size_tooltip": {
       "ht": "",
       "at": "Uygulamadaki yazıları büyütür veya küçültür. Hiçbir şey kesilmesin diye kontroller de onunla birlikte boyut değiştirir. Yeniden başlatmadan sonra etkili olur."
+    },
+    "font_size_about": {
+      "ht": "",
+      "at": "Yeniden başlatmadan sonra etkili olur."
     },
     "font_size_restart_title": {
       "ht": "",
@@ -791,6 +791,10 @@
     "p4k_status_found_with_base": {
       "ht": "",
       "at": "Data.p4k bulundu  |  base.ini son güncelleme: {date}"
+    },
+    "p4k_status_newer": {
+      "ht": "",
+      "at": "Data.p4k, önbelleğe alınmış base.ini dosyanızdan daha yeni."
     },
     "p4k_status_found_no_base": {
       "ht": "",
@@ -908,23 +912,47 @@
       "ht": "",
       "at": "İşaretlendiğinde, DataForge XML'den keşfedilen ve boş olmayan metne sahip öğeler ('Yeni' durumundakiler) uygulanan global.ini dosyasına dahil edilir."
     },
+    "include_new_about": {
+      "ht": "",
+      "at": "İşaretlendiğinde, 'Yeni' durumundaki öğeler global.ini dosyasına eklenir."
+    },
     "import_ini_tooltip": {
       "ht": "",
       "at": "Harici bir .ini dosyasını geçersiz kılmalarınıza katın. Çakışma çözüm iletişim kutusu her anahtar için karar vermenizi sağlar: mevcut olanı koru, içe aktarılanı kullan, sonuna ekle, başına ekle veya özel bir değer gir."
+    },
+    "import_ini_about": {
+      "ht": "",
+      "at": "Harici bir .ini dosyasını geçersiz kılmalarınıza katın."
     },
     "reset_user_ini_tooltip": {
       "ht": "",
       "at": "Etkin kanal için tüm özel metin geçersiz kılmalarını silin. Geri yükleyebilmeniz için orijinalin yanına zaman damgalı bir yedek kaydedilir."
     },
+    "reset_user_ini_about": {
+      "ht": "",
+      "at": "Etkin kanal için tüm özel metin geçersiz kılmalarını silin."
+    },
     "restore_user_ini_tooltip": {
       "ht": "",
       "at": "Özel metin geçersiz kılmalarınızı otomatik bir anlık görüntüden geri yükleyin. Smart Citizen user.ini dosyasının son birkaç durumunu saklar; böylece hatalı bir düzenlemeyi geri alabilir veya dosya boşaltıldıktan sonra kurtarabilirsiniz."
+    },
+    "restore_user_ini_about": {
+      "ht": "",
+      "at": "Özel metin geçersiz kılmalarınızı otomatik bir anlık görüntüden geri yükleyin."
     },
     "preview_apply_tooltip": {
       "ht": "",
       "at": "Geliştirmeleri Uygula'nın yazacaklarının deneme özeti — kaynak başına anahtar sayıları (Geliştirmeler kategoriye göre ayrılmış) ve Değiştirilmiş / Geliştirilmiş / Değiştirilmemiş / Yeni durum sayımı. Geliştirmeleri Uygula'ya tıklayana kadar oyuna hiçbir şey yazılmaz."
     },
+    "preview_apply_about": {
+      "ht": "",
+      "at": "Geliştirmeleri Uygula'ya tıklayana kadar oyuna hiçbir şey yazılmaz."
+    },
     "check_updates_tooltip": {
+      "ht": "",
+      "at": "GitHub'da daha yeni bir Smart Citizen sürümü olup olmadığını denetleyin."
+    },
+    "check_updates_about": {
       "ht": "",
       "at": "GitHub'da daha yeni bir Smart Citizen sürümü olup olmadığını denetleyin."
     },
@@ -932,9 +960,17 @@
       "ht": "",
       "at": "Uygulama temasını değiştirin. Ana pencere, araç çubuğu, sekmeler ve Yardım paneli genelinde hemen etkili olur."
     },
+    "theme_about": {
+      "ht": "",
+      "at": "Uygulama temasını değiştirin."
+    },
     "disable_tutorial_tooltip": {
       "ht": "",
       "at": "İşaretlendiğinde, rehberli tur yeni bir sürümde otomatik olarak başlatılmaz. Araç çubuğundaki Rehberli Tur düğmesi çalışmaya devam eder."
+    },
+    "disable_tutorial_about": {
+      "ht": "",
+      "at": "İşaretlendiğinde, rehberli tur yeni bir sürümde otomatik olarak başlatılmaz."
     },
     "minimize_to_tray_cb": {
       "ht": "",
@@ -943,6 +979,10 @@
     "minimize_to_tray_tooltip": {
       "ht": "",
       "at": "İşaretlendiğinde, Smart Citizen küçültüldüğünde görev çubuğu yerine sistem tepsisine (saatin yanındaki simgeler) gizlenir. Geri getirmek için tepsideki simgesine tıklayın. Tepsideyken Smart Citizen'ı yeniden başlatmak, ikinci bir kopya açmak yerine o pencereyi geri getirir."
+    },
+    "minimize_to_tray_about": {
+      "ht": "",
+      "at": "İşaretlendiğinde, Smart Citizen küçültüldüğünde görev çubuğu yerine sistem tepsisine (saatin yanındaki simgeler) gizlenir."
     },
     "minimize_to_tray_unavailable_tooltip": {
       "ht": "",
@@ -960,6 +1000,10 @@
       "ht": "",
       "at": "Data.p4k dosyasının okunacağı ve global.ini dosyasının yazılacağı Star Citizen kanalı. Kurulum kök dizini altında Data.p4k dosyası olmayan kanallar devre dışıdır. Kanal değiştirmek metinleri yeni kanalın verilerine göre hemen yeniden yükler."
     },
+    "channel_about": {
+      "ht": "",
+      "at": "Data.p4k dosyasının okunacağı ve global.ini dosyasının yazılacağı Star Citizen kanalı."
+    },
     "channel_not_installed_tooltip": {
       "ht": "",
       "at": "{channel} kurulu değil — {path} konumunda Data.p4k yok"
@@ -968,6 +1012,10 @@
       "ht": "",
       "at": "Oyuna uygulanacak dil. Çeviride eksik olan anahtarlar otomatik olarak İngilizceye döner."
     },
+    "language_about": {
+      "ht": "",
+      "at": "Oyuna uygulanacak dil."
+    },
     "map_language_tooltip": {
       "ht": "",
       "at": "Her dilin global.ini dosyası için bir URL veya yerel dosya yolu belirleyin. O dile geçtiğinizde Smart Citizen, İngilizce Data.p4k çıkarımı yerine bunu temel metin olarak kullanır."
@@ -975,6 +1023,10 @@
     "data_dir_tooltip": {
       "ht": "",
       "at": "Smart Citizen uygulama veri kök dizini. Her kanal bu dizin içinde kendi alt klasörünü alır. Belgeler\\Smart Citizen kullanmak için boş bırakın veya Sıfırla'ya tıklayın."
+    },
+    "data_dir_portable_tooltip": {
+      "ht": "",
+      "at": "Taşınabilir sürüm, verilerini programın yanında tutar."
     },
     "browse_data_tooltip": {
       "ht": "",
@@ -1003,6 +1055,10 @@
     "smart_sync_desc": {
       "ht": "",
       "at": "Sahip olduğun planları, metin düzenlemelerini ve ayarlarını oynadığın her bilgisayarda aynı tut. Bulut uygulamanın zaten eşitlediği bir klasör seç, örneğin Google Drive, OneDrive veya Dropbox içinde, sonra diğer bilgisayarlarında da aynı klasörü seç. Eklediğin bir bilgisayar, diğerlerinin zaten paylaştığı ayarları ve düzenlemeleri alır. Bir eşitleme bir şeyi değiştirmeden önce Smart Citizen, Ayarları İçe Aktar ile geri getirebileceğin bir yedek kaydeder. Klasör yolları, oyunun konumu ve pencere düzeni her bilgisayarda kalır ve her bilgisayar kendi global.ini dosyasını oluşturur."
+    },
+    "smart_sync_about": {
+      "ht": "",
+      "at": "Sahip olduğun planları, metin düzenlemelerini ve ayarlarını oynadığın her bilgisayarda aynı tut."
     },
     "smart_sync_placeholder": {
       "ht": "",
@@ -1042,7 +1098,7 @@
     },
     "extract_tooltip": {
       "ht": "",
-      "at": "Kurulu Data.p4k dosyanızdan orijinal yerelleştirmeyi (base.ini) ve DataForge varlık XML'lerini çıkarın. Her Star Citizen yamasından sonra çalıştırın — çıkarma bittiğinde metinler tabloya otomatik olarak yeniden yüklenir."
+      "at": "Kurulu Data.p4k dosyanızdan orijinal yerelleştirmeyi (base.ini) çıkarın. Her Star Citizen yamasından sonra çalıştırın — çıkarma bittiğinde metinler tabloya otomatik olarak yeniden yüklenir."
     },
     "include_new_cb": {
       "ht": "",
@@ -3663,7 +3719,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Data.p4k Dosyasından Çıkar düğmesi buradadır. Temel metinler ve geliştirme verileri için tek kaynak budur — yenilemek için oyun yamalarından sonra yeniden çalıştırın."
+        "at": "Data.p4k Dosyasından Çıkar düğmesi buradadır. Temel metinler için tek kaynak budur — yenilemek için oyun yamalarından sonra yeniden çalıştırın."
       }
     },
     "cfg_tools": {

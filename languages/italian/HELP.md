@@ -15,7 +15,7 @@ Scegli la modalità predefinita durante l'installazione, oppure passa dall'una a
 
 ## 1. Estrarre la localizzazione di base da Data.p4k
 
-Apri la scheda **Config** e clicca su **Estrai da Data.p4k**. Questo estrae il `global.ini` stock e gli XML delle entità DataForge usati dal generatore di miglioramenti — navi, componenti, armi, missioni, blueprint, ecc.
+Apri la scheda **Config** e clicca su **Estrai da Data.p4k**. Questo estrae il `global.ini` stock.
 
 Al termine dell'estrazione, il `base.ini` estratto viene caricato automaticamente nella tabella — unito a eventuali file di miglioramenti e alle tue modifiche salvate in `user.ini`.
 
@@ -202,7 +202,7 @@ Se il decodificatore delle scansioni incontra un errore si ferma, e la barra di 
 - **Verifica posizione installazione** — verifica che Smart Citizen punti alla copia di Star Citizen con cui giochi davvero. Se sul PC hai più di un'installazione (una cartella della libreria spostata, un secondo disco, i residui di una reinstallazione), l'app può scrivere proprio in quella che il launcher RSI non avvia mai: l'applicazione segnala il successo, ma in gioco non cambia nulla. Questo pulsante trova ogni installazione rilevabile e ti indica quella che il launcher usa davvero, leggendo il registro del launcher invece di tirare a indovinare dai nomi delle cartelle. Ogni installazione trovata è elencata con le sue prove, e **Usa questa installazione** vi reindirizza Smart Citizen con un clic. Se la tua installazione si trova in un percorso insolito, **Analizza tutti i dischi** esegue una ricerca più lenta e approfondita.
 - **Dati di Smart Citizen** — cartella per `user.ini`, le stringhe di base in cache, gli INI di miglioramenti generati e i backup. Predefinita su `Documents\Smart Citizen`; spostala fuori da OneDrive se la pulizia della cache è lenta.
 - **Cartella cache DataForge** — dove vengono conservati i dati delle entità DataForge estratti da `Data.p4k`, separata dalla cartella dati qui sopra. Predefinita su `%LOCALAPPDATA%\Smart Citizen`. Un'estrazione richiede fino a circa 4,5 GB di spazio libero durante l'esecuzione (meno se c'è già una cache) e lavora accanto a questa cartella, ripiegando su `%TEMP%` quando la cartella si trova su OneDrive, su un'unità di rete o rimovibile, o il suo percorso è molto lungo. Se lo spazio non basta, si ferma prima di iniziare e indica quanto spazio le serve. Puntala su un altro disco con **Sfoglia...** per tenere quel carico sul disco lontano da `C:`; cambiarla comporta una nuova estrazione.
-- **Localizzazione di Base (Estrazione P4K)** — clicca su **Estrai da Data.p4k** per estrarre la localizzazione originale e i dati delle entità DataForge direttamente dal tuo gioco installato. È l'unica fonte per i testi di base e i dati dei miglioramenti.
+- **Localizzazione di Base (Estrazione P4K)** — clicca su **Estrai da Data.p4k** per estrarre la localizzazione originale direttamente dal tuo gioco installato. È l'unica fonte per i testi di base.
 - **Importa INI** — integra un file INI esistente nelle tue modifiche tramite la finestra di risoluzione dei conflitti.
 - **Reimposta user.ini** — cancella tutte le tue modifiche personali per il canale attivo. Richiede conferma ed esegue automaticamente il backup del `user.ini` attuale prima di cancellarlo.
 - **Ripristina user.ini** — riporta le tue modifiche personali a uno snapshot precedente. Smart Citizen mantiene backup rotanti di `user.ini` (fino a 5, eseguiti automaticamente prima di ogni modifica), così se un'importazione o una modifica va storta puoi scegliere una versione precedente e recuperare i tuoi testi. Il ripristino stesso è reversibile: il file attuale viene prima salvato in uno snapshot.
@@ -247,7 +247,7 @@ Clicca sul pulsante **Tutorial** nella barra degli strumenti in qualsiasi moment
 ## Risoluzione dei problemi
 
 - **Tabella vuota** — Assicurati che **Estrai da Data.p4k** sia terminato e che il ricaricamento post-estrazione sia completo, poi controlla la **scheda Log** per errori di parsing.
-- **Miglioramenti vuoti o oggetti mancanti** — Esegui **Genera Miglioramenti** dalla scheda Miglioramenti; richiede una cache DataForge (clicca prima su **Estrai da Data.p4k** se non l'hai ancora fatto).
+- **Miglioramenti vuoti o oggetti mancanti** — Esegui **Genera Miglioramenti** dalla scheda Miglioramenti (clicca prima su **Estrai da Data.p4k** se non l'hai ancora fatto).
 - **Applica Miglioramenti fallisce** — Verifica il percorso di installazione di Star Citizen nella **scheda Config** e che il gioco non sia in esecuzione.
 - **L'applicazione riesce ma il gioco sembra invariato** — Potresti avere più installazioni di Star Citizen, con Smart Citizen puntato su quella che non avvii. Fai clic su **Verifica posizione installazione** nella **scheda Config**: indica l'installazione che il launcher RSI usa davvero e reindirizza l'app con un clic.
 - **L'estrazione dice che Data.p4k è bloccato**: il launcher RSI sta scaricando o verificando un aggiornamento. Attendi che finisca (oppure chiudi il launcher), poi clicca di nuovo su **Estrai da Data.p4k**.

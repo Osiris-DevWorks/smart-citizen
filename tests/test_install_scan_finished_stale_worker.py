@@ -114,6 +114,7 @@ class _Stub:
         self._dupe_worker = current_worker
         self._dupe_progress = _FakeProgress()
         self._dupe_check_btn = _FakeButton()
+        self._card_check_btn = _FakeButton()
         self._check_updates_btn = _FakeButton()
         self._update_check_running = False
         self._data_locations_locked = locked
@@ -129,6 +130,9 @@ class _Stub:
 
     def _job_locked_controls(self):
         return []
+
+    def _refresh_folder_controls(self):
+        pass  # the folders are not a scan's business
 
     def _use_install_root(self, root):
         pass  # only ever connected, never invoked, in these tests

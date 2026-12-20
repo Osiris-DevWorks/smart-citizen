@@ -136,7 +136,7 @@ Smart Citizen ayrıca şu kaynaklardan gelen üst akış araçlarını da paketl
 ## Hızlı Başlangıç
 
 1. **İlk Açılış**: Uygulama Star Citizen kurulumunuzu otomatik olarak algılar (**Yapılandırma** sekmesinden düzenlenebilir)
-2. **Çıkar**: Kurulu oyununuzdan orijinal yerelleştirme + DataForge varlık verilerini açmak için Yapılandırma sekmesinde **Data.p4k Dosyasından Çıkar**'a tıklayın — çıkarma bittiğinde metinler tabloya otomatik olarak yüklenir
+2. **Çıkar**: Kurulu oyununuzdan orijinal yerelleştirmeyi açmak için Yapılandırma sekmesinde **Data.p4k Dosyasından Çıkar**'a tıklayın — çıkarma bittiğinde metinler tabloya otomatik olarak yüklenir
 3. **Metinleri Düzenle**: Arama ve filtre araçlarını kullanın, ardından metni özelleştirmek için herhangi bir Özel Değer hücresine çift tıklayın
 4. **Uygula**: **Geliştirmeleri Uygula**'ya tıklayın — değişiklikleriniz kaydedilir ve otomatik bir yedekle uygulanır
 5. **Geliştirmeler (İsteğe Bağlı)**: Gemiler, bileşenler, silahlar ve görev ödülleri için istatistik katmanlarını etkinleştirmek üzere Geliştirmeler sekmesini açın

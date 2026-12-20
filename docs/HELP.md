@@ -15,7 +15,7 @@ Pick your default during install, or flip between them from within the app. Simp
 
 ## 1. Extract Base Localization from Data.p4k
 
-Open the **Config** tab and click **Extract from Data.p4k**. This unpacks stock `global.ini` plus the DataForge entity XMLs used by the enhancement generator — ships, components, weapons, missions, blueprints, etc.
+Open the **Config** tab and click **Extract from Data.p4k**. This unpacks stock `global.ini`.
 
 When extraction finishes, the extracted `base.ini` is loaded into the table automatically — merged with any enhancement files and your saved `user.ini` overrides.
 
@@ -202,7 +202,7 @@ If the scan decoder hits an error it stops, and the status bar says so. Stop and
 - **Verify Install Location** — checks that Smart Citizen is pointed at the copy of Star Citizen you actually play. If you have more than one install on your PC (a moved library folder, a second drive, leftovers from a reinstall) it's possible to have the app writing to the one the RSI Launcher never starts: apply reports success, but nothing changes in game. This button finds every install it can and tells you which one the launcher is really using, reading the launcher's own log rather than guessing from folder names. Each install found is listed with its evidence, and **Use this install** repoints Smart Citizen at it in one click. If your install sits somewhere unusual, **Scan all drives** does a slower, deeper search.
 - **Smart Citizen Data** — folder for `user.ini`, the cached base strings, generated enhancement INIs, and backups. Defaults to `Documents\Smart Citizen`; move it off OneDrive if cache cleanup is slow.
 - **DataForge cache folder** — where the DataForge entity data extracted from `Data.p4k` is kept, separate from the data folder above. Defaults to `%LOCALAPPDATA%\Smart Citizen`. An extraction needs up to about 4.5 GB free while it runs (less when a cache is already there) and does its work next to this folder, falling back to `%TEMP%` when the folder is on OneDrive, a network or removable drive, or its path is very long. If there is not enough room, it stops before it starts and says how much it needs. Point it at another drive with **Browse** to keep that disk load off `C:`; changing it means extracting again.
-- **Base Localization (P4K Extraction)** — click **Extract from Data.p4k** to unpack stock localization plus DataForge entity data directly from your installed game. This is the sole source for base strings and enhancement data.
+- **Base Localization (P4K Extraction)** — click **Extract from Data.p4k** to unpack stock localization directly from your installed game. This is the sole source for base strings.
 - **Import INI** — fold an existing INI file into your overrides via the conflict-resolution dialog.
 - **Reset user.ini** — wipe all of your personal edits for the active channel. Prompts for confirmation and auto-backs up the current `user.ini` before clearing it.
 - **Restore user.ini** — roll your personal edits back to an earlier snapshot. Smart Citizen keeps rotating backups of `user.ini` (up to 5, taken automatically before each change), so if an import or edit goes wrong you can pick a previous version and get your strings back. The restore itself is reversible: the current file is snapshotted first.
@@ -247,7 +247,7 @@ Click the **Tutorial** button on the toolbar at any time to replay the guided to
 ## Troubleshooting
 
 - **Nothing in the table** — Make sure **Extract from Data.p4k** has completed and the post-extract reload has finished, then check the **Log Tab** for parse errors.
-- **Enhancements empty or missing items** — Run **Generate Enhancements** from the Enhancements tab; it needs a DataForge cache (click **Extract from Data.p4k** first if you haven't).
+- **Enhancements empty or missing items** — Run **Generate Enhancements** from the Enhancements tab (click **Extract from Data.p4k** first if you haven't).
 - **Apply Enhancements fails** — Confirm the Star Citizen install path in the **Config Tab** and that the game isn't running.
 - **Apply says it worked but the game looks unchanged** — You may have more than one Star Citizen install, with Smart Citizen pointed at the one you don't launch. Click **Verify Install Location** on the **Config Tab**: it names the install the RSI Launcher actually uses and repoints the app in one click.
 - **Extraction says Data.p4k is locked** — The RSI Launcher is downloading or verifying an update. Wait for it to finish (or close the launcher), then click **Extract from Data.p4k** again.

@@ -17,7 +17,7 @@ Escolha seu modo padrão na instalação, ou alterne entre eles dentro do app. O
 
 ## 1. Extrair a Localização Base do Data.p4k
 
-Abra a aba **Config** e clique em **Extrair do Data.p4k**. Isso descompacta o `global.ini` original e os XMLs de entidades do DataForge usados pelo gerador de aprimoramentos: naves, componentes, armas, missões, blueprints etc.
+Abra a aba **Config** e clique em **Extrair do Data.p4k**. Isso descompacta o `global.ini` original.
 
 Quando a extração termina, o `base.ini` extraído é carregado na tabela automaticamente, mesclado com os arquivos de aprimoramento e com as suas alterações salvas no `user.ini`.
 
@@ -204,7 +204,7 @@ Se o decodificador de escaneamento encontrar um erro, ele para, e a barra de sta
 - **Verificar local da instalação**: verifica se o Smart Citizen aponta para a cópia do Star Citizen que você realmente joga. Se houver mais de uma instalação no PC (uma pasta de biblioteca movida, um segundo disco, sobras de uma reinstalação), o app pode estar gravando justamente naquela que o launcher da RSI nunca inicia: aplicar informa sucesso, mas nada muda no jogo. Este botão encontra todas as instalações que consegue e diz qual delas o launcher realmente usa, lendo o log do próprio launcher em vez de adivinhar pelos nomes das pastas. Cada instalação encontrada é listada com suas evidências, e **Usar esta instalação** aponta o Smart Citizen para ela com um clique. Se a sua instalação estiver em um local incomum, **Verificar todas as unidades** faz uma busca mais lenta e profunda.
 - **Dados do Smart Citizen**: pasta para `user.ini`, as strings base em cache, INIs de aprimoramento gerados e backups. Padrão `Documents\Smart Citizen`; mova para fora do OneDrive se a limpeza do cache estiver lenta.
 - **Pasta cache do DataForge**: onde ficam os dados de entidades do DataForge extraídos do `Data.p4k`, separada da pasta de dados acima. Padrão `%LOCALAPPDATA%\Smart Citizen`. Uma extração precisa de até cerca de 4,5 GB livres enquanto roda (menos quando já existe um cache) e trabalha ao lado desta pasta, recorrendo a `%TEMP%` quando a pasta está no OneDrive, em uma unidade de rede ou removível, ou quando o caminho é muito longo. Se não houver espaço suficiente, ela para antes de começar e informa de quanto espaço precisa. Aponte-a para outro disco com **Procurar** para tirar essa carga de disco do `C:`; mudá-la significa extrair de novo.
-- **Localização Base (Extração do P4K)**: clique em **Extrair do Data.p4k** para descompactar a localização original e os dados de entidades do DataForge diretamente do jogo instalado. Esta é a única fonte das strings base e dos dados de aprimoramento.
+- **Localização Base (Extração do P4K)**: clique em **Extrair do Data.p4k** para descompactar a localização original diretamente do jogo instalado. Esta é a única fonte das strings base.
 - **Importar INI**: incorpore um arquivo INI existente às suas alterações pela caixa de resolução de conflitos.
 - **Resetar user.ini**: apague todas as suas edições pessoais do canal ativo. Pede confirmação e faz backup automático do `user.ini` atual antes de limpar.
 - **Restaurar user.ini**: volte suas edições pessoais para um snapshot anterior. O Smart Citizen mantém backups rotativos do `user.ini` (até 5, tirados automaticamente antes de cada mudança): se uma importação ou edição der errado, escolha uma versão anterior e recupere suas strings. A restauração é reversível: o arquivo atual é salvo primeiro.
@@ -249,7 +249,7 @@ Clique no botão **Tutorial** da barra de ferramentas a qualquer momento para re
 ## Solução de Problemas
 
 - **Nada na tabela**: confira se **Extrair do Data.p4k** terminou e se o recarregamento pós-extração concluiu, depois verifique a aba **Log** em busca de erros de leitura.
-- **Aprimoramentos vazios ou com itens faltando**: execute **Gerar Aprimoramentos** na aba Aprimoramentos; é preciso ter um cache do DataForge (clique antes em **Extrair do Data.p4k** se ainda não fez).
+- **Aprimoramentos vazios ou com itens faltando**: execute **Gerar Aprimoramentos** na aba Aprimoramentos (clique antes em **Extrair do Data.p4k** se ainda não fez).
 - **Falha ao Aplicar Aprimoramentos**: confirme o caminho de instalação do Star Citizen na aba **Config** e que o jogo não está em execução.
 - **Aplicar diz que deu certo, mas o jogo não muda**: você pode ter mais de uma instalação do Star Citizen, com o Smart Citizen apontando para a que você não inicia. Clique em **Verificar local da instalação** na aba **Config**: ele indica a instalação que o launcher da RSI realmente usa e reaponta o app com um clique.
 - **A extração diz que o Data.p4k está bloqueado**: o RSI Launcher está baixando ou verificando uma atualização. Espere ele terminar (ou feche o launcher) e clique de novo em **Extrair do Data.p4k**.

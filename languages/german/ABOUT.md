@@ -136,7 +136,7 @@ Die nicht-englischen Spieltexte sind Community-Übersetzungen:
 ## Schnellstart
 
 1. **Erster Start**: Die App erkennt deine Star-Citizen-Installation automatisch (bearbeitbar im **Konfiguration**-Tab)
-2. **Extrahieren**: Klicke im Konfiguration-Tab auf **Aus Data.p4k extrahieren**, um Standard-Lokalisierung + DataForge-Entitätsdaten aus deinem installierten Spiel zu entpacken — die Strings werden nach Abschluss der Extraktion automatisch in die Tabelle geladen
+2. **Extrahieren**: Klicke im Konfiguration-Tab auf **Aus Data.p4k extrahieren**, um Standard-Lokalisierung aus deinem installierten Spiel zu entpacken — die Strings werden nach Abschluss der Extraktion automatisch in die Tabelle geladen
 3. **Strings bearbeiten**: Nutze die Such- und Filterwerkzeuge und doppelklicke dann auf eine beliebige Zelle in Benutzerdefinierter Wert, um Text anzupassen
 4. **Anwenden**: Klicke auf **Erweiterungen anwenden** — deine Änderungen werden gespeichert und mit einer automatischen Sicherung angewendet
 5. **Erweiterungen (optional)**: Öffne den Erweiterungen-Tab, um Statistik-Overlays für Schiffe, Komponenten, Waffen und Missionsbelohnungen zu aktivieren

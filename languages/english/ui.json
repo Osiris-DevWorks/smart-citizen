@@ -588,14 +588,6 @@
     }
   },
   "config": {
-    "title": {
-      "ht": "Configuration",
-      "at": ""
-    },
-    "instructions": {
-      "ht": "Configure your Star Citizen installation path, extract base localization from Data.p4k, and import external INI files to customize your strings.",
-      "at": ""
-    },
     "tools_group": {
       "ht": "Tools",
       "at": ""
@@ -634,6 +626,10 @@
     },
     "export_settings_tooltip": {
       "ht": "Save your preferences, Star Citizen folder, and custom string overrides to a small backup zip (a few KB). Keep it anywhere — cloud drive, USB stick — and import it later, on any Smart Citizen version, to restore your settings.",
+      "at": ""
+    },
+    "export_settings_about": {
+      "ht": "Save your preferences, Star Citizen folder, and custom string overrides to a small backup zip (a few KB).",
       "at": ""
     },
     "import_settings_btn": {
@@ -690,6 +686,10 @@
     },
     "font_size_tooltip": {
       "ht": "Make the app's text larger or smaller. Controls grow and shrink with it so nothing gets cut off. Takes effect after a restart.",
+      "at": ""
+    },
+    "font_size_about": {
+      "ht": "Takes effect after a restart.",
       "at": ""
     },
     "font_size_restart_title": {
@@ -790,6 +790,10 @@
     },
     "p4k_status_found_with_base": {
       "ht": "Data.p4k found  |  base.ini last updated: {date}",
+      "at": ""
+    },
+    "p4k_status_newer": {
+      "ht": "Data.p4k is newer than your cached base.ini.",
       "at": ""
     },
     "p4k_status_found_no_base": {
@@ -908,23 +912,47 @@
       "ht": "When checked, items discovered from DataForge XML (status 'New') that have non-empty text will be included in the applied global.ini.",
       "at": ""
     },
+    "include_new_about": {
+      "ht": "When checked, items marked 'New' are added to global.ini.",
+      "at": ""
+    },
     "import_ini_tooltip": {
       "ht": "Fold an external .ini into your overrides. A conflict-resolution dialog lets you decide per key: keep current, use imported, append, prepend, or provide a custom value.",
+      "at": ""
+    },
+    "import_ini_about": {
+      "ht": "Fold an external .ini into your overrides.",
       "at": ""
     },
     "reset_user_ini_tooltip": {
       "ht": "Delete every custom string override for the active channel. A timestamped backup is saved next to the original so you can restore it.",
       "at": ""
     },
+    "reset_user_ini_about": {
+      "ht": "Delete every custom string override for the active channel.",
+      "at": ""
+    },
     "restore_user_ini_tooltip": {
       "ht": "Restore your custom string overrides from an automatic snapshot. Smart Citizen keeps the last few states of user.ini, so you can roll back a bad edit or recover after the file was emptied.",
+      "at": ""
+    },
+    "restore_user_ini_about": {
+      "ht": "Restore your custom string overrides from an automatic snapshot.",
       "at": ""
     },
     "preview_apply_tooltip": {
       "ht": "Dry-run summary of what Apply Enhancements would write — per-source key counts (with Enhancements broken down by category) and a Modified / Enhanced / Unmodified / New status tally. Nothing is written to the game until you click Apply Enhancements.",
       "at": ""
     },
+    "preview_apply_about": {
+      "ht": "Nothing is written to the game until you click Apply Enhancements.",
+      "at": ""
+    },
     "check_updates_tooltip": {
+      "ht": "Check GitHub for a newer Smart Citizen release.",
+      "at": ""
+    },
+    "check_updates_about": {
       "ht": "Check GitHub for a newer Smart Citizen release.",
       "at": ""
     },
@@ -932,8 +960,16 @@
       "ht": "Switch the app theme. Takes effect immediately across the main window, toolbar, tabs, and Help panel.",
       "at": ""
     },
+    "theme_about": {
+      "ht": "Switch the app theme.",
+      "at": ""
+    },
     "disable_tutorial_tooltip": {
       "ht": "When checked, the guided tour will not auto-launch on a new version. The Tutorial button in the toolbar still works.",
+      "at": ""
+    },
+    "disable_tutorial_about": {
+      "ht": "When checked, the guided tour will not auto-launch on a new version.",
       "at": ""
     },
     "minimize_to_tray_cb": {
@@ -942,6 +978,10 @@
     },
     "minimize_to_tray_tooltip": {
       "ht": "When checked, minimizing hides Smart Citizen in the system tray (the icons next to the clock) instead of on the taskbar. Click its tray icon to bring it back. While it is in the tray, starting Smart Citizen again brings that window back instead of opening a second copy.",
+      "at": ""
+    },
+    "minimize_to_tray_about": {
+      "ht": "When checked, minimizing hides Smart Citizen in the system tray (the icons next to the clock) instead of on the taskbar.",
       "at": ""
     },
     "minimize_to_tray_unavailable_tooltip": {
@@ -960,6 +1000,10 @@
       "ht": "Star Citizen channel to read Data.p4k from and write global.ini to. Channels with no Data.p4k under the install root are disabled. Switching channels immediately reloads strings against the new channel's data.",
       "at": ""
     },
+    "channel_about": {
+      "ht": "Star Citizen channel to read Data.p4k from and write global.ini to.",
+      "at": ""
+    },
     "channel_not_installed_tooltip": {
       "ht": "{channel} isn't installed — no Data.p4k at {path}",
       "at": ""
@@ -968,12 +1012,20 @@
       "ht": "Language to apply to the game. Keys missing from the translation fall back to English automatically.",
       "at": ""
     },
+    "language_about": {
+      "ht": "Language to apply to the game.",
+      "at": ""
+    },
     "map_language_tooltip": {
       "ht": "Set a URL or local file path to each language's global.ini. When you switch to that language, Smart Citizen uses it as the base strings instead of the English Data.p4k extraction.",
       "at": ""
     },
     "data_dir_tooltip": {
       "ht": "Smart Citizen's app data root. Each channel gets its own subfolder inside this directory. Leave blank or click Reset to use Documents\\Smart Citizen.",
+      "at": ""
+    },
+    "data_dir_portable_tooltip": {
+      "ht": "The portable version keeps its data next to the program.",
       "at": ""
     },
     "browse_data_tooltip": {
@@ -1002,6 +1054,10 @@
     },
     "smart_sync_desc": {
       "ht": "Keep your Owned blueprints, string edits and settings the same on every PC you play on. Choose a folder your cloud app already syncs, such as one in Google Drive, OneDrive or Dropbox, then choose the same folder on your other PCs. A PC you add takes the settings and edits the others already share. Before a sync changes anything, Smart Citizen saves a backup you can bring back with Import Settings. Folder paths, the game's location and the window layout stay on each PC, and each PC builds its own global.ini.",
+      "at": ""
+    },
+    "smart_sync_about": {
+      "ht": "Keep your Owned blueprints, string edits and settings the same on every PC you play on.",
       "at": ""
     },
     "smart_sync_placeholder": {
@@ -1041,7 +1097,7 @@
       "at": ""
     },
     "extract_tooltip": {
-      "ht": "Unpack stock localization (base.ini) plus the DataForge entity XMLs from your installed Data.p4k. Run after every Star Citizen patch — the strings reload into the table automatically when extraction finishes.",
+      "ht": "Unpack stock localization (base.ini) from your installed Data.p4k. Run after every Star Citizen patch — the strings reload into the table automatically when extraction finishes.",
       "at": ""
     },
     "include_new_cb": {

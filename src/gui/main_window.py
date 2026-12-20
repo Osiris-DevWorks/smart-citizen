@@ -3903,6 +3903,8 @@ class MainWindow(QMainWindow):
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         if hasattr(self, "overlay_tab"):
             self.overlay_tab.refresh_styles()
+        if hasattr(self, "config_tab"):
+            self.config_tab.refresh_styles()
         if hasattr(self, "simple_page"):
             self.simple_page.refresh_styles()
         self._render_document_browsers()
@@ -5161,7 +5163,7 @@ class MainWindow(QMainWindow):
 
         return {
             "welcome":               {"target": lambda: None,                                                  "pre_action": None},
-            "extract":               {"target": lambda: self.config_tab._extract_btn,                          "pre_action": _switch_to(config_tab)},
+            "extract":               {"target": lambda: self.config_tab.extract_step_target(),                 "pre_action": _switch_to(config_tab)},
             "edit":                  {"target": lambda: self.table,                                            "pre_action": _switch_to(strings_tab)},
             "filter_row":            {"target": lambda: self.filter_header,                                    "pre_action": _switch_to(strings_tab)},
             "editor":                {"target": lambda: self.editor_btn,                                       "pre_action": _switch_to(strings_tab)},

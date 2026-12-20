@@ -5,18 +5,22 @@ from pathlib import Path
 from datetime import datetime
 
 from PyQt6.QtWidgets import (
-    QWidget, QVBoxLayout, QHBoxLayout, QGroupBox, QLineEdit,
-    QPushButton, QLabel, QFileDialog, QMessageBox, QComboBox,
-    QCheckBox, QDialog, QDialogButtonBox, QGridLayout,
+    QWidget, QVBoxLayout, QLineEdit, QPushButton, QLabel, QFileDialog, QMessageBox,
+    QDialog, QDialogButtonBox, QGridLayout, QBoxLayout, QStyle,
 )
-from PyQt6.QtCore import pyqtSignal, QTimer
+from PyQt6.QtCore import pyqtSignal, QEvent, QTimer
 
+from src.gui.tab_pieces import (
+    BUSY, GOOD, MISSING, WAITING, WARNING_COLOR, RowBox, RowLabel, RowPicker, RowTick,
+    StatusCard, row_about, row_button, row_name, shade, style_card_button, wrapped_tip,
+)
 from src.gui.theme import (
     AVAILABLE_THEMES, THEME_LIGHT, THEME_DARK, THEME_SCLE, THEME_ODW, host_in_scroll_area,
-    needs_apply_style,
 )
 from src.gui.tray import tray_available
+from src.utils import build_mode
 from src.utils.i18n import tr
+from src.utils.install_scanner import same_path
 from src.utils.pak_extractor import base_ini_is_fresh, windows_reason
 from src.utils.settings import (
     AppSettings,
@@ -38,9 +42,18 @@ _LANGUAGE_COMBO_LABEL_OVERRIDES = {
     "chinese_traditional": "Traditional Chinese",
 }
 
+# The gap between the two columns of boxes.
+COLUMN_GAP = 18
+# The card's buttons are all one size.
+CARD_BUTTON_SIZE = (170, 40)
+# The least a folder box is squeezed to. The whole path is in it all the same.
+FIELD_WIDTH = 110
+
 
 class ConfigTab(QWidget):
-    """Configuration tab — game path, P4K extraction, and import tools."""
+    """Configuration tab: how the game files stand on a card, then the game's
+    folder, channel and language, the tools, and the app's own settings, a row
+    each (4.0.1). Every choice is saved as it is made and then announced."""
 
     merge_requested = pyqtSignal()
     p4k_extract_requested = pyqtSignal()
@@ -97,559 +110,479 @@ class ConfigTab(QWidget):
 
     def __init__(self):
         super().__init__()
+        # While an extraction or a generation runs, what it depends on is
+        # locked and the card says why (#483).
+        self._data_locations_locked = False
+        self._update_check_running = False
+        # How the game files stand, for the card (_refresh_p4k_status).
+        self._p4k_found = False
+        self._needs_extract = False
+        # The active channel while it is not installed under the game folder,
+        # and what the channel list was last made from (_installed_channels).
+        self._missing_channel = ""
+        self._channels_shown: tuple = ()
+        self._abouts: "dict[str, RowLabel]" = {}
         self.setup_ui()
 
     def setup_ui(self):
-        # Build into an inner content widget that a QScrollArea hosts, so the
-        # tab degrades gracefully on short viewports (e.g. a 4K TV with
-        # Windows display scaling, which gives the app a small logical height
-        # and previously squished the Config tab — #98). The wrap is added at
-        # the end of this method.
-        content = QWidget()
-        layout = QVBoxLayout(content)
-        layout.setContentsMargins(16, 16, 16, 16)
-        layout.setSpacing(12)
+        """A card that says how the game files stand, then two columns of
+        boxes: the game and its tools, and this app's own settings."""
+        # Built into a content widget that a scroll area hosts, so the tab
+        # scrolls on a small window instead of squeezing its controls (#98).
+        content = self._content = QWidget()
+        content.installEventFilter(self)
+        self._page = QVBoxLayout(content)
+        self._page.setContentsMargins(16, 12, 16, 10)
+        self._page.setSpacing(8)
+        self._page.addWidget(self._build_card())
+        # Side by side, or under each other where the window is too narrow
+        # for both (_arrange).
+        self._columns = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self._columns.setSpacing(COLUMN_GAP)
+        self._halves = [
+            self._build_column(self._build_star_citizen_box(), self._build_tools_box(),
+                               self._build_sc_tools_box()),
+            self._build_column(self._build_appearance_box(), self._build_backup_box(),
+                               self._build_smart_sync_box(), self._build_data_box()),
+        ]
+        for half in self._halves:
+            self._columns.addWidget(half, 1)
+        self._page.addLayout(self._columns)
+        self._page.addStretch()
+        host_in_scroll_area(self, content)
+        self._populate_language_combo()
+        self.retranslate_ui()
+        self.refresh_styles()
 
-        self._title_label = QLabel(tr("config.title"))
-        self._title_label.setStyleSheet("font-weight: bold; font-size: 14px;")
-        layout.addWidget(self._title_label)
+    # ── The card ─────────────────────────────────────────────────────────────
 
-        self._instructions_label = QLabel(tr("config.instructions"))
-        self._instructions_label.setProperty("role", "secondary")
-        self._instructions_label.setStyleSheet("font-size: 11px;")
-        self._instructions_label.setWordWrap(True)
-        layout.addWidget(self._instructions_label)
+    def _build_card(self) -> StatusCard:
+        """Base localization: whether Data.p4k is there and base.ini matches
+        it, with the button for what to do next. The guided tour points at it."""
+        card = self._p4k_group = StatusCard()
+        self._p4k_title_label = QLabel()
+        self._p4k_title_label.setStyleSheet("font-weight: bold; font-size: 16px;")
+        self._p4k_status_label = row_about()
+        # In its place while a job runs: why the folders, channel and language
+        # are greyed out (#483).
+        self._job_lock_label = row_about()
+        for label in (self._p4k_title_label, self._p4k_status_label, self._job_lock_label):
+            card.words.addWidget(label)
+        # Where there is no Data.p4k to extract from, the way to one.
+        self._card_check_btn = QPushButton()
+        self._card_check_btn.clicked.connect(lambda: self._check_other_installs(deep=False))
+        self._card_browse_btn = QPushButton()
+        self._card_browse_btn.clicked.connect(self._browse_game_path)
+        self._extract_btn = QPushButton()
+        self._extract_btn.clicked.connect(self.p4k_extract_requested.emit)
+        for button in (self._card_check_btn, self._card_browse_btn, self._extract_btn):
+            button.setMinimumSize(*CARD_BUTTON_SIZE)
+            card.buttons.addWidget(button)
+        return card
 
-        # Says why the folders, channel and language are greyed out while an
-        # extraction or a generation runs (#483). Hidden otherwise.
-        self._data_locations_locked = False
-        self._update_check_running = False
-        self._job_lock_label = QLabel()
-        self._job_lock_label.setStyleSheet("font-size: 11px; font-weight: bold;")
-        self._job_lock_label.setWordWrap(True)
-        self._job_lock_label.setVisible(False)
-        layout.addWidget(self._job_lock_label)
+    def extract_step_target(self) -> QWidget:
+        """What the guided tour's Extract step points at: the button, or the
+        card while there is no Data.p4k and so no button on it."""
+        return self._p4k_group if self._extract_btn.isHidden() else self._extract_btn
 
-        # ── Tools ────────────────────────────────────────────────────────────
-        self._tools_group = QGroupBox(tr("config.tools_group"))
-        tools_layout = QVBoxLayout(self._tools_group)
+    def _show_card(self) -> None:
+        """The card as things stand: a job at work, no Data.p4k found, a
+        base.ini to extract, or nothing to do."""
+        locked, missing = self._data_locations_locked, not self._p4k_found
+        self._p4k_group.set_look(
+            BUSY if locked else MISSING if missing else WAITING if self._needs_extract else GOOD)
+        self._p4k_status_label.setVisible(not locked)
+        self._job_lock_label.setVisible(locked)
+        self._card_check_btn.setVisible(missing)
+        self._card_browse_btn.setVisible(missing)
+        self._extract_btn.setVisible(not missing)
+        style_card_button(self._card_check_btn, lit=False)
+        style_card_button(self._card_browse_btn, lit=True)
+        style_card_button(self._extract_btn, lit=self._needs_extract)
 
-        self._tools_desc_label = QLabel(tr("config.tools_desc"))
-        self._tools_desc_label.setProperty("role", "secondary")
-        self._tools_desc_label.setStyleSheet("font-size: 11px;")
-        self._tools_desc_label.setWordWrap(True)
-        tools_layout.addWidget(self._tools_desc_label)
+    # ── The boxes ────────────────────────────────────────────────────────────
 
-        self.include_new_cb = QCheckBox(tr("config.include_new_cb"))
-        self.include_new_cb.setToolTip(tr("config.include_new_tooltip"))
+    @staticmethod
+    def _build_column(*boxes: RowBox) -> QWidget:
+        half = QWidget()
+        rows = QVBoxLayout(half)
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(8)
+        for box in boxes:
+            rows.addWidget(box)
+        rows.addStretch()
+        return half
+
+    def _about(self, name: str) -> RowLabel:
+        """The line about a row, its text ``config.<name>_about``."""
+        label = self._abouts[name] = row_about()
+        return label
+
+    @staticmethod
+    def _button(on_click) -> QPushButton:
+        button = row_button()
+        button.clicked.connect(on_click)
+        return button
+
+    @staticmethod
+    def _picker(*choices: str) -> RowPicker:
+        """A drop-down of *choices* (setting values, their texts set by
+        ``retranslate_ui``). The mouse wheel scrolls the page over it: over a
+        plain one it switched the channel or the language by accident."""
+        combo = RowPicker()
+        for choice in choices:
+            combo.addItem("", choice)
+        return combo
+
+    @staticmethod
+    def _field(text: str, on_edited=None) -> QLineEdit:
+        """A folder box."""
+        field = QLineEdit(text)
+        field.setMinimumWidth(FIELD_WIDTH)
+        if on_edited is not None:
+            field.editingFinished.connect(on_edited)
+        return field
+
+    def _build_star_citizen_box(self) -> RowBox:
+        """The game: where it is installed, and the channel and the language
+        the app reads and writes."""
+        box = self._loc_group = RowBox()
+        self._install_label = row_name()
+        root = AppSettings.get_sc_install_root()
+        self.game_path_input = self._field(
+            os.path.normpath(root) if root else "", self._save_game_path)
+        self._game_browse_btn = self._button(self._browse_game_path)
+        # It answers what the folder box raises, "is this the install I
+        # actually play?" (#385): a second install the RSI Launcher drives
+        # instead makes every apply a silent no-op, and nothing else in the app
+        # can surface that. A lambda, not a bare connect: clicked(bool) would
+        # land its `checked` argument in the `deep` parameter.
+        self._dupe_check_btn = self._button(lambda: self._check_other_installs(deep=False))
+        box.add_row("folder", self._install_label, self.game_path_input,
+                    self._game_browse_btn, self._dupe_check_btn)
+
+        # LIVE / PTU / EPTU / HOTFIX / TECH-PREVIEW. The line about it gives
+        # way to a warning while the active one is not installed.
+        self._channel_label = row_name()
+        self._channel_hint_label = row_about()
+        self.channel_combo = self._picker()
+        self.channel_combo.currentIndexChanged.connect(self._on_channel_changed)
+        box.add_row("channel", self._channel_label, self._channel_hint_label, self.channel_combo)
+
+        self._language_label = row_name()
+        self._map_lang_btn = self._button(self._open_language_source_dialog)
+        self.language_combo = self._picker()
+        self.language_combo.currentIndexChanged.connect(self._on_language_changed)
+        box.add_row("language", self._language_label, self._about("language"),
+                    self._map_lang_btn, self.language_combo)
+        for label, control in ((self._install_label, self.game_path_input),
+                               (self._channel_label, self.channel_combo),
+                               (self._language_label, self.language_combo)):
+            label.setBuddy(control)
+        return box
+
+    def _build_tools_box(self) -> RowBox:
+        """user.ini, Preview Apply, the discovered items and the updates. A
+        button that says what it does needs no name at the start of its row."""
+        box = self._tools_group = RowBox()
+        self._import_btn = self._button(self.import_ini_requested.emit)
+        box.add_row("import", None, self._about("import_ini"), self._import_btn)
+        self._restore_user_ini_btn = self._button(self.restore_user_ini_requested.emit)
+        box.add_row("restore", None, self._about("restore_user_ini"), self._restore_user_ini_btn)
+        self._reset_user_ini_btn = self._button(self.reset_user_ini_requested.emit)
+        box.add_row("reset", None, self._about("reset_user_ini"), self._reset_user_ini_btn)
+        self._preview_btn = self._button(self._on_preview_clicked)
+        box.add_row("preview", None, self._about("preview_apply"), self._preview_btn)
+
+        self._include_new_label = row_name()
+        self.include_new_cb = RowTick()
         self.include_new_cb.setChecked(AppSettings.get_include_new_lines())
         self.include_new_cb.toggled.connect(self._on_include_new_toggled)
-        tools_layout.addWidget(self.include_new_cb)
+        box.add_row("discovered", self._include_new_label, self._about("include_new"),
+                    self.include_new_cb)
 
-        button_layout = QHBoxLayout()
-
-        self._import_btn = QPushButton(tr("config.import_ini_btn"))
-        self._import_btn.setMaximumWidth(150)
-        self._import_btn.setToolTip(tr("config.import_ini_tooltip"))
-        self._import_btn.clicked.connect(self.import_ini_requested.emit)
-        button_layout.addWidget(self._import_btn)
-
-        self._reset_user_ini_btn = QPushButton(tr("config.reset_user_ini_btn"))
-        self._reset_user_ini_btn.setMaximumWidth(150)
-        self._reset_user_ini_btn.setToolTip(tr("config.reset_user_ini_tooltip"))
-        self._reset_user_ini_btn.clicked.connect(self.reset_user_ini_requested.emit)
-        button_layout.addWidget(self._reset_user_ini_btn)
-
-        self._restore_user_ini_btn = QPushButton(tr("config.restore_user_ini_btn"))
-        self._restore_user_ini_btn.setMaximumWidth(150)
-        self._restore_user_ini_btn.setToolTip(tr("config.restore_user_ini_tooltip"))
-        self._restore_user_ini_btn.clicked.connect(self.restore_user_ini_requested.emit)
-        button_layout.addWidget(self._restore_user_ini_btn)
-
-        self._preview_btn = QPushButton(tr("config.preview_apply_btn"))
-        self._preview_btn.setMaximumWidth(150)
-        self._preview_btn.setToolTip(tr("config.preview_apply_tooltip"))
-        self._preview_btn.clicked.connect(self._on_preview_clicked)
-        button_layout.addWidget(self._preview_btn)
-
-        self._check_updates_btn = QPushButton(tr("config.check_updates_btn"))
-        self._check_updates_btn.setMaximumWidth(170)
-        self._check_updates_btn.setToolTip(tr("config.check_updates_tooltip"))
-        self._check_updates_btn.clicked.connect(self.check_updates_requested.emit)
-        button_layout.addWidget(self._check_updates_btn)
-
+        self._check_updates_btn = self._button(self.check_updates_requested.emit)
         self._update_status_label = QLabel("")
         self._update_status_label.setProperty("role", "secondary")
-        self._update_status_label.setStyleSheet("font-size: 11px;")
-        button_layout.addWidget(self._update_status_label)
+        self._update_status_label.setStyleSheet("font-size: 12px;")
+        box.add_row("updates", None, self._about("check_updates"),
+                    self._update_status_label, self._check_updates_btn)
+        return box
 
-        button_layout.addStretch()
-        tools_layout.addLayout(button_layout)
-        # _tools_group is added to the layout near the end (see the bottom of
-        # this method) so Tools stays low on the Config tab, where it sat before
-        # the scroll-area wrap reordered it to the top. Only Star Citizen Tools
-        # and Settings Backup come after it.
+    def _build_sc_tools_box(self) -> RowBox:
+        """Maintenance for the game's own files."""
+        box = self._sc_tools_group = RowBox()
+        self._sc_tools_desc_label = row_about()
+        self._clear_shader_cache_btn = self._button(self._clear_shader_cache)
+        box.add_row("shaders", None, self._sc_tools_desc_label, self._clear_shader_cache_btn)
+        return box
 
-        # ── Appearance ───────────────────────────────────────────────────────
-        self._appearance_group = QGroupBox(tr("config.appearance_group"))
-        appearance_layout = QHBoxLayout(self._appearance_group)
-
-        self._theme_label = QLabel(tr("config.theme_label"))
-        appearance_layout.addWidget(self._theme_label)
-
-        self.theme_combo = QComboBox()
-        self.theme_combo.setToolTip(tr("config.theme_tooltip"))
-        self.theme_combo.addItem(tr("config.theme_default"), THEME_SCLE)
-        self.theme_combo.addItem(tr("config.theme_light"), THEME_LIGHT)
-        self.theme_combo.addItem(tr("config.theme_dark"), THEME_DARK)
-        self.theme_combo.addItem(tr("config.theme_odw"), THEME_ODW)
-        current = AppSettings.get_theme()
-        idx = self.theme_combo.findData(current)
-        if idx >= 0:
-            self.theme_combo.setCurrentIndex(idx)
+    def _build_appearance_box(self) -> RowBox:
+        """How the app looks and behaves on this PC."""
+        box = self._appearance_group = RowBox()
+        self._theme_label = row_name()
+        self.theme_combo = self._picker(THEME_SCLE, THEME_LIGHT, THEME_DARK, THEME_ODW)
+        self.theme_combo.setCurrentIndex(
+            max(self.theme_combo.findData(AppSettings.get_theme()), 0))
         self.theme_combo.currentIndexChanged.connect(self._on_theme_changed)
-        self.theme_combo.setMaximumWidth(150)
-        appearance_layout.addWidget(self.theme_combo)
+        box.add_row("theme", self._theme_label, self._about("theme"), self.theme_combo)
 
-        appearance_layout.addSpacing(20)
-        self._font_size_label = QLabel(tr("config.font_size_label"))
-        appearance_layout.addWidget(self._font_size_label)
-
-        self.font_size_combo = QComboBox()
-        self.font_size_combo.setToolTip(tr("config.font_size_tooltip"))
-        self.font_size_combo.addItem(tr("config.font_size_small"), AppSettings.FONT_SIZE_SMALL)
-        self.font_size_combo.addItem(tr("config.font_size_medium"), AppSettings.FONT_SIZE_MEDIUM)
-        self.font_size_combo.addItem(tr("config.font_size_large"), AppSettings.FONT_SIZE_LARGE)
-        idx = self.font_size_combo.findData(AppSettings.get_font_size())
-        if idx >= 0:
-            self.font_size_combo.setCurrentIndex(idx)
+        self._font_size_label = row_name()
+        self.font_size_combo = self._picker(*AppSettings.FONT_SIZES)
+        self.font_size_combo.setCurrentIndex(
+            max(self.font_size_combo.findData(AppSettings.get_font_size()), 0))
         self.font_size_combo.currentIndexChanged.connect(self._on_font_size_changed)
-        self.font_size_combo.setMaximumWidth(150)
-        appearance_layout.addWidget(self.font_size_combo)
-
-        appearance_layout.addSpacing(20)
-        self.disable_tutorial_cb = QCheckBox(tr("config.disable_tutorial_cb"))
-        self.disable_tutorial_cb.setToolTip(tr("config.disable_tutorial_tooltip"))
-        self.disable_tutorial_cb.setChecked(AppSettings.get_tutorial_disabled())
-        self.disable_tutorial_cb.toggled.connect(AppSettings.set_tutorial_disabled)
-        appearance_layout.addWidget(self.disable_tutorial_cb)
+        box.add_row("font", self._font_size_label, self._about("font_size"), self.font_size_combo)
+        self._theme_label.setBuddy(self.theme_combo)
+        self._font_size_label.setBuddy(self.font_size_combo)
 
         # Greyed out while the desktop has no system tray to minimize to.
-        appearance_layout.addSpacing(20)
-        self.minimize_to_tray_cb = QCheckBox(tr("config.minimize_to_tray_cb"))
+        self._tray_label = row_name()
+        self.minimize_to_tray_cb = RowTick()
         self.minimize_to_tray_cb.setChecked(AppSettings.get_minimize_to_tray())
-        self._refresh_minimize_to_tray_box()
         self.minimize_to_tray_cb.toggled.connect(self._on_minimize_to_tray_toggled)
-        appearance_layout.addWidget(self.minimize_to_tray_cb)
+        box.add_row("tray", self._tray_label, self._about("minimize_to_tray"),
+                    self.minimize_to_tray_cb)
 
-        appearance_layout.addStretch()
-        layout.addWidget(self._appearance_group)
+        self._tutorial_label = row_name()
+        self.disable_tutorial_cb = RowTick()
+        self.disable_tutorial_cb.setChecked(AppSettings.get_tutorial_disabled())
+        self.disable_tutorial_cb.toggled.connect(AppSettings.set_tutorial_disabled)
+        box.add_row("tour", self._tutorial_label, self._about("disable_tutorial"),
+                    self.disable_tutorial_cb)
+        return box
 
-        # ── Star Citizen Installation (path, channel, language) ────────────
-        self._loc_group = QGroupBox(tr("config.star_citizen_group"))
-        loc_outer = QHBoxLayout(self._loc_group)
+    def _build_backup_box(self) -> RowBox:
+        """Every setting and edit in one file (Export / Import Settings)."""
+        box = self._backup_group = RowBox()
+        self._export_settings_btn = self._button(self.export_settings_requested.emit)
+        self._import_settings_btn = self._button(self.import_settings_requested.emit)
+        box.add_row("backup", None, self._about("export_settings"),
+                    self._export_settings_btn, self._import_settings_btn)
+        return box
 
-        # Game install path, channel, language
-        game_layout = QVBoxLayout()
-
-        self._install_label = QLabel(tr("config.installation_label"))
-        self._install_label.setStyleSheet("font-weight: bold; font-size: 11px;")
-        game_layout.addWidget(self._install_label)
-
-        self._game_desc_label = QLabel(tr("config.installation_desc"))
-        self._game_desc_label.setProperty("role", "secondary")
-        self._game_desc_label.setStyleSheet("font-size: 11px; margin-bottom: 5px;")
-        self._game_desc_label.setWordWrap(True)
-        game_layout.addWidget(self._game_desc_label)
-
-        game_input_layout = QHBoxLayout()
-        self.game_path_input = QLineEdit()
-        _initial_game_root = AppSettings.get_sc_install_root()
-        self.game_path_input.setText(os.path.normpath(_initial_game_root) if _initial_game_root else "")
-        self.game_path_input.setPlaceholderText(tr("config.game_path_placeholder"))
-        self.game_path_input.setToolTip(tr("config.game_path_tooltip"))
-        self.game_path_input.editingFinished.connect(self._save_game_path)
-        game_input_layout.addWidget(self.game_path_input)
-
-        self._game_browse_btn = QPushButton(tr("config.browse_btn"))
-        self._game_browse_btn.setMaximumWidth(100)
-        self._game_browse_btn.setToolTip(tr("config.browse_game_tooltip"))
-        self._game_browse_btn.clicked.connect(self._browse_game_path)
-        game_input_layout.addWidget(self._game_browse_btn)
-        game_layout.addLayout(game_input_layout)
-
-        # ── Channel selector (LIVE / PTU / EPTU / HOTFIX / TECH-PREVIEW) ───
-        channel_row = QHBoxLayout()
-        self._channel_label = QLabel(tr("config.channel_label"))
-        self._channel_label.setStyleSheet("font-size: 11px;")
-        channel_row.addWidget(self._channel_label)
-
-        self.channel_combo = QComboBox()
-        self.channel_combo.setMaximumWidth(180)
-        self.channel_combo.setToolTip(tr("config.channel_tooltip"))
-        channel_row.addWidget(self.channel_combo)
-
-        self._channel_hint_label = QLabel()
-        self._channel_hint_label.setProperty("role", "secondary")
-        self._channel_hint_label.setStyleSheet("font-size: 10px;")
-        channel_row.addWidget(self._channel_hint_label)
-        channel_row.addStretch()
-
-        # ── Install-location check (2.4, #385) ─────────────────────────────
-        # Rides the right end of the channel row rather than taking a row of
-        # its own: a dedicated row left a dead gap down the left-hand side
-        # and pushed Channel/Language a row lower, while sharing the path row
-        # ate the QLineEdit's width. The channel row already ends in dead
-        # space, so this costs no vertical room and moves nothing.
-        #
-        # It answers the question the path field above raises -- "is this the
-        # install I actually play?" -- because a second install the RSI
-        # Launcher drives instead makes every apply a silent no-op, and
-        # nothing else in the app can surface that.
-        self._dupe_check_btn = QPushButton(tr("config.dupe_check_btn"))
-        self._dupe_check_btn.setMaximumWidth(220)
-        self._dupe_check_btn.setToolTip(tr("config.dupe_check_tooltip"))
-        # Lambda, not a bare connect: clicked(bool) would land its `checked`
-        # argument in the `deep` parameter.
-        self._dupe_check_btn.clicked.connect(lambda: self._check_other_installs(deep=False))
-        channel_row.addWidget(self._dupe_check_btn)
-        game_layout.addLayout(channel_row)
-
-        self._populate_channel_combo()
-        # Wire AFTER populate so the initial setCurrentIndex inside
-        # _populate_channel_combo doesn't emit a phantom change signal.
-        self.channel_combo.currentIndexChanged.connect(self._on_channel_changed)
-
-        # ── Language selector ────────────────────────────────────────────────
-        language_row = QHBoxLayout()
-        self._language_label = QLabel(tr("config.language_label"))
-        self._language_label.setStyleSheet("font-size: 11px;")
-        language_row.addWidget(self._language_label)
-
-        self.language_combo = QComboBox()
-        self.language_combo.setMaximumWidth(180)
-        self.language_combo.setToolTip(tr("config.language_tooltip"))
-        language_row.addWidget(self.language_combo)
-
-        self._map_lang_btn = QPushButton(tr("config.map_language_btn"))
-        self._map_lang_btn.setMaximumWidth(160)
-        self._map_lang_btn.setToolTip(tr("config.map_language_tooltip"))
-        self._map_lang_btn.clicked.connect(self._open_language_source_dialog)
-        language_row.addWidget(self._map_lang_btn)
-
-        language_row.addStretch()
-        game_layout.addLayout(language_row)
-
-        self._populate_language_combo()
-        self.language_combo.currentIndexChanged.connect(self._on_language_changed)
-
-        game_layout.addStretch()
-        loc_outer.addLayout(game_layout)
-
-        # Base localization / P4K extraction lives in its own standalone
-        # group below (self._p4k_group), not here — this group is just the
-        # install path, channel, and language.
-        layout.addWidget(self._loc_group)
-
-        # ── Smart Citizen Data ───────────────────────────────────────────────
-        self._data_group = QGroupBox(tr("config.data_group"))
-        data_layout = QVBoxLayout(self._data_group)
-
-        self._data_desc_label = QLabel(tr("config.data_desc"))
-        self._data_desc_label.setProperty("role", "secondary")
-        self._data_desc_label.setStyleSheet("font-size: 11px; margin-bottom: 5px;")
-        self._data_desc_label.setWordWrap(True)
-        data_layout.addWidget(self._data_desc_label)
-
-        # Sub-label for the user-data row.
-        self._app_data_label = QLabel(tr("config.app_data_label"))
-        self._app_data_label.setStyleSheet("font-size: 11px;")
-        data_layout.addWidget(self._app_data_label)
-
-        data_input_layout = QHBoxLayout()
-        self.data_dir_input = QLineEdit()
-        self.data_dir_input.setText(os.path.normpath(str(AppSettings.get_user_data_dir())))
-        self.data_dir_input.setToolTip(tr("config.data_dir_tooltip"))
-        self.data_dir_input.editingFinished.connect(self._save_data_dir)
-        data_input_layout.addWidget(self.data_dir_input)
-
-        self._data_browse_btn = QPushButton(tr("config.browse_btn"))
-        self._data_browse_btn.setMaximumWidth(100)
-        self._data_browse_btn.setToolTip(tr("config.browse_data_tooltip"))
-        self._data_browse_btn.clicked.connect(self._browse_data_dir)
-        data_input_layout.addWidget(self._data_browse_btn)
-
-        self._data_reset_btn = QPushButton(tr("config.reset_btn"))
-        self._data_reset_btn.setMaximumWidth(80)
-        self._data_reset_btn.setToolTip(tr("config.reset_data_tooltip"))
-        self._data_reset_btn.clicked.connect(self._reset_data_dir)
-        data_input_layout.addWidget(self._data_reset_btn)
-
-        data_layout.addLayout(data_input_layout)
-
-        # ── DataForge cache row ──────────────────────────────────────────
-        # Independent from the app-data folder above so users can route the
-        # ~1.2 GB / ~31k-file DataForge tree to a fast local SSD while
-        # keeping their tiny user.ini / sources where they like. Default
-        # base is %LOCALAPPDATA% (registry) or <exe-dir>/data/cache/
-        # (portable) — both never OneDrive-synced.
-        self._cache_label = QLabel(tr("config.dataforge_cache_label"))
-        self._cache_label.setStyleSheet("font-size: 11px; margin-top: 8px;")
-        data_layout.addWidget(self._cache_label)
-
-        cache_input_layout = QHBoxLayout()
-        self.cache_dir_input = QLineEdit()
-        self._show_saved_cache_dir()
-        self.cache_dir_input.setToolTip(tr("config.cache_dir_tooltip"))
-        self.cache_dir_input.editingFinished.connect(self._cache_dir_edited)
-        cache_input_layout.addWidget(self.cache_dir_input)
-
-        self._cache_browse_btn = QPushButton(tr("config.browse_btn"))
-        self._cache_browse_btn.setMaximumWidth(100)
-        self._cache_browse_btn.setToolTip(tr("config.browse_cache_tooltip"))
-        self._cache_browse_btn.clicked.connect(self._browse_cache_dir)
-        cache_input_layout.addWidget(self._cache_browse_btn)
-
-        self._cache_reset_btn = QPushButton(tr("config.reset_btn"))
-        self._cache_reset_btn.setMaximumWidth(80)
-        self._cache_reset_btn.setToolTip(tr("config.reset_cache_tooltip"))
-        self._cache_reset_btn.clicked.connect(self._reset_cache_dir)
-        cache_input_layout.addWidget(self._cache_reset_btn)
-
-        data_layout.addLayout(cache_input_layout)
-        layout.addWidget(self._data_group)
-
-        # ── Smart Sync (#567) ────────────────────────────────────────────
-        # Owned blueprints shared through a folder the player's cloud app
-        # already syncs. Off until a folder is chosen.
-        self._smart_sync_group = QGroupBox(tr("config.smart_sync_group"))
-        sync_layout = QVBoxLayout(self._smart_sync_group)
-        self._smart_sync_desc_label = QLabel(tr("config.smart_sync_desc"))
-        self._smart_sync_desc_label.setProperty("role", "secondary")
-        self._smart_sync_desc_label.setStyleSheet("font-size: 11px; margin-bottom: 5px;")
-        self._smart_sync_desc_label.setWordWrap(True)
-        sync_layout.addWidget(self._smart_sync_desc_label)
-
-        sync_input_layout = QHBoxLayout()
-        self.smart_sync_input = QLineEdit()
+    def _build_smart_sync_box(self) -> RowBox:
+        """Owned blueprints, edits and settings shared through a folder the
+        player's cloud app already syncs (#567). Off until one is chosen."""
+        box = self._smart_sync_group = RowBox()
+        self.smart_sync_input = self._field(self._shown_smart_sync_folder())
         self.smart_sync_input.setReadOnly(True)
-        self.smart_sync_input.setPlaceholderText(tr("config.smart_sync_placeholder"))
-        self.smart_sync_input.setText(self._shown_smart_sync_folder())
-        sync_input_layout.addWidget(self.smart_sync_input)
-
-        self._smart_sync_browse_btn = QPushButton(tr("config.browse_btn"))
-        self._smart_sync_browse_btn.setMaximumWidth(100)
-        self._smart_sync_browse_btn.setToolTip(tr("config.smart_sync_browse_tooltip"))
-        self._smart_sync_browse_btn.clicked.connect(self._browse_smart_sync_folder)
-        sync_input_layout.addWidget(self._smart_sync_browse_btn)
-
-        self._smart_sync_off_btn = QPushButton(tr("config.smart_sync_off_btn"))
-        self._smart_sync_off_btn.setMaximumWidth(100)
-        self._smart_sync_off_btn.setToolTip(tr("config.smart_sync_off_tooltip"))
-        self._smart_sync_off_btn.clicked.connect(self._turn_smart_sync_off)
-        sync_input_layout.addWidget(self._smart_sync_off_btn)
-        sync_layout.addLayout(sync_input_layout)
-
-        self._smart_sync_status_label = QLabel()
-        self._smart_sync_status_label.setProperty("role", "secondary")
-        self._smart_sync_status_label.setStyleSheet("font-size: 11px;")
-        self._smart_sync_status_label.setWordWrap(True)
-        sync_layout.addWidget(self._smart_sync_status_label)
+        self._smart_sync_browse_btn = self._button(self._browse_smart_sync_folder)
+        self._smart_sync_off_btn = self._button(self._turn_smart_sync_off)
+        box.add_row("sync", None, self.smart_sync_input,
+                    self._smart_sync_browse_btn, self._smart_sync_off_btn)
+        self._smart_sync_status_label = row_about()
+        box.add_line(self._smart_sync_status_label)
         # What the label says, kept so a language switch can say it again.
         self._smart_sync_state = ""
         self._smart_sync_values: dict = {}
-        self.set_smart_sync_status()
-        layout.addWidget(self._smart_sync_group)
+        return box
 
-        # ── P4K Extraction ───────────────────────────────────────────────────
-        self._p4k_group = QGroupBox(tr("config.p4k_group"))
-        p4k_layout = QVBoxLayout(self._p4k_group)
+    def _build_data_box(self) -> RowBox:
+        """Where this app keeps its files. The DataForge cache has a folder of
+        its own, so the ~1.2 GB and ~31k files of it can go to a fast local
+        drive while user.ini stays where it is. Both defaults stay out of
+        OneDrive: %LOCALAPPDATA%, or <exe-dir>/data/cache/ in a portable."""
+        box = self._data_group = RowBox()
+        self._app_data_label = row_name()
+        self.data_dir_input = self._field(
+            os.path.normpath(str(AppSettings.get_user_data_dir())), self._save_data_dir)
+        self._data_browse_btn = self._button(self._browse_data_dir)
+        self._data_reset_btn = self._button(self._reset_data_dir)
+        box.add_row("folder", self._app_data_label, self.data_dir_input,
+                    self._data_browse_btn, self._data_reset_btn)
+        self._cache_label = row_name()
+        self.cache_dir_input = self._field("", self._cache_dir_edited)
+        self._show_saved_cache_dir()
+        self._cache_browse_btn = self._button(self._browse_cache_dir)
+        self._cache_reset_btn = self._button(self._reset_cache_dir)
+        box.add_row("cache", self._cache_label, self.cache_dir_input,
+                    self._cache_browse_btn, self._cache_reset_btn)
+        self._app_data_label.setBuddy(self.data_dir_input)
+        self._cache_label.setBuddy(self.cache_dir_input)
+        return box
 
-        self._p4k_desc_label = QLabel(tr("config.p4k_desc"))
-        self._p4k_desc_label.setProperty("role", "secondary")
-        self._p4k_desc_label.setStyleSheet("font-size: 11px;")
-        self._p4k_desc_label.setWordWrap(True)
-        p4k_layout.addWidget(self._p4k_desc_label)
+    # ── The shape of the page ────────────────────────────────────────────────
 
-        p4k_status_row = QHBoxLayout()
-        self._p4k_status_dot = QLabel("●")
-        self._p4k_status_dot.setStyleSheet("font-size: 14px;")
-        p4k_status_row.addWidget(self._p4k_status_dot)
+    def resizeEvent(self, event):  # noqa: N802 (Qt's name)
+        super().resizeEvent(event)
+        self._arrange()
 
-        self._p4k_status_label = QLabel()
-        self._p4k_status_label.setProperty("role", "secondary")
-        self._p4k_status_label.setStyleSheet("font-size: 11px;")
-        p4k_status_row.addWidget(self._p4k_status_label)
-        p4k_status_row.addStretch()
+    def eventFilter(self, watched, event):  # noqa: N802 (Qt's name)
+        if watched is self._content:
+            # What a part needs is known only once it has shown with its own
+            # font, after the first resize, and changes with its text.
+            if event.type() == QEvent.Type.LayoutRequest:
+                self._arrange()
+            # The window is in front again, perhaps after the launcher that
+            # has just installed or patched the game.
+            elif event.type() == QEvent.Type.WindowActivate:
+                self._look_at_the_game_again()
+        return super().eventFilter(watched, event)
 
-        self._extract_btn = QPushButton(tr("config.extract_btn"))
-        self._extract_btn.setMaximumWidth(180)
-        self._extract_btn.setToolTip(tr("config.extract_tooltip"))
-        self._extract_btn.clicked.connect(self.p4k_extract_requested.emit)
-        p4k_status_row.addWidget(self._extract_btn)
+    def _arrange(self) -> None:
+        """Both columns side by side while there is room for what each needs,
+        else the second under the first."""
+        self._line_up()
+        margins = self._page.contentsMargins()
+        # As if the scroll bar showed, so that it coming or going changes
+        # nothing here (which could make it come and go without end).
+        room = (self.width() - margins.left() - margins.right()
+                - self.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent))
+        needed = sum(half.minimumSizeHint().width() for half in self._halves) + COLUMN_GAP
+        self._columns.setDirection(
+            QBoxLayout.Direction.LeftToRight if needed <= room
+            else QBoxLayout.Direction.TopToBottom)
 
-        p4k_layout.addLayout(p4k_status_row)
-        layout.addWidget(self._p4k_group)
+    def _line_up(self) -> None:
+        """Two sizes for the buttons and drop-downs in the boxes, so that they
+        line up: a big one, and a small one beside a folder box. The big one is
+        as wide as the widest drop-down, or the widest button of its column in
+        a language where that is wider. Each column has its own, and Map
+        Language File beside a drop-down too: some of those buttons are so long
+        that a small window would lose its two columns."""
+        pickers = self.channel_combo, self.language_combo, self.theme_combo, self.font_size_combo
+        big = (
+            (self._dupe_check_btn, self.channel_combo, self.language_combo, self._import_btn,
+             self._restore_user_ini_btn, self._reset_user_ini_btn, self._preview_btn,
+             self._check_updates_btn, self._clear_shader_cache_btn),
+            (self._map_lang_btn,),
+            (self.theme_combo, self.font_size_combo, self._export_settings_btn,
+             self._import_settings_btn))
+        small = (self._game_browse_btn, self._smart_sync_browse_btn, self._smart_sync_off_btn,
+                 self._data_browse_btn, self._data_reset_btn, self._cache_browse_btn,
+                 self._cache_reset_btn)
+        groups = [(controls, pickers) for controls in big] + [(small, ())]
+        height = max(control.sizeHint().height()
+                     for controls, _ in groups for control in controls)
+        for controls, matched in groups:
+            width = max(control.sizeHint().width() for control in (*controls, *matched))
+            for control in controls:
+                control.setMinimumSize(width, height)
 
-        self._refresh_p4k_status()
+    def _boxes(self) -> tuple:
+        return (self._loc_group, self._tools_group, self._sc_tools_group, self._appearance_group,
+                self._backup_group, self._smart_sync_group, self._data_group)
 
-        # Tools near the bottom of the Config tab, followed only by Star
-        # Citizen Tools and Settings Backup.
-        layout.addWidget(self._tools_group)
-
-        # ── Star Citizen Tools ───────────────────────────────────────────────
-        self._sc_tools_group = QGroupBox(tr("config.sc_tools_group"))
-        sc_tools_layout = QVBoxLayout(self._sc_tools_group)
-
-        self._sc_tools_desc_label = QLabel(tr("config.sc_tools_desc"))
-        self._sc_tools_desc_label.setProperty("role", "secondary")
-        self._sc_tools_desc_label.setStyleSheet("font-size: 11px;")
-        self._sc_tools_desc_label.setWordWrap(True)
-        sc_tools_layout.addWidget(self._sc_tools_desc_label)
-
-        sc_tools_btn_layout = QHBoxLayout()
-        self._clear_shader_cache_btn = QPushButton(tr("config.clear_shader_cache_btn"))
-        self._clear_shader_cache_btn.setMaximumWidth(170)
-        self._clear_shader_cache_btn.setToolTip(tr("config.clear_shader_cache_tooltip"))
-        self._clear_shader_cache_btn.clicked.connect(self._clear_shader_cache)
-        sc_tools_btn_layout.addWidget(self._clear_shader_cache_btn)
-        sc_tools_btn_layout.addStretch()
-        sc_tools_layout.addLayout(sc_tools_btn_layout)
-        layout.addWidget(self._sc_tools_group)
-
-        # ── Settings Backup (Export / Import Settings) ───────────────────────
-        self._backup_group = QGroupBox(tr("config.backup_group"))
-        backup_layout = QVBoxLayout(self._backup_group)
-
-        self._backup_desc_label = QLabel(tr("config.backup_desc"))
-        self._backup_desc_label.setProperty("role", "secondary")
-        self._backup_desc_label.setStyleSheet("font-size: 11px;")
-        self._backup_desc_label.setWordWrap(True)
-        backup_layout.addWidget(self._backup_desc_label)
-
-        backup_btn_layout = QHBoxLayout()
-
-        self._export_settings_btn = QPushButton(tr("config.export_settings_btn"))
-        self._export_settings_btn.setMaximumWidth(150)
-        self._export_settings_btn.setToolTip(tr("config.export_settings_tooltip"))
-        self._export_settings_btn.clicked.connect(self.export_settings_requested.emit)
-        backup_btn_layout.addWidget(self._export_settings_btn)
-
-        self._import_settings_btn = QPushButton(tr("config.import_settings_btn"))
-        self._import_settings_btn.setMaximumWidth(150)
-        self._import_settings_btn.setToolTip(tr("config.import_settings_tooltip"))
-        self._import_settings_btn.clicked.connect(self.import_settings_requested.emit)
-        backup_btn_layout.addWidget(self._import_settings_btn)
-
-        backup_btn_layout.addStretch()
-        backup_layout.addLayout(backup_btn_layout)
-        layout.addWidget(self._backup_group)
-
-        layout.addStretch()
-
-        host_in_scroll_area(self, content)
+    def refresh_styles(self) -> None:
+        """Re-apply the theme's colors (MainWindow calls this after a live
+        theme swap, with its toolbar buttons)."""
+        for box in self._boxes():
+            box.refresh_styles()
+        self._show_channel_hint()
+        self._show_card()
 
     # ── Retranslation ─────────────────────────────────────────────────────────
 
     def retranslate_ui(self) -> None:
-        """Re-apply tr() to every text-bearing widget after a language switch."""
-        self._title_label.setText(tr("config.title"))
-        self._instructions_label.setText(tr("config.instructions"))
-        self._tools_group.setTitle(tr("config.tools_group"))
-        self._tools_desc_label.setText(tr("config.tools_desc"))
-        self.include_new_cb.setText(tr("config.include_new_cb"))
-        self.include_new_cb.setToolTip(tr("config.include_new_tooltip"))
-        self._import_btn.setText(tr("config.import_ini_btn"))
-        self._import_btn.setToolTip(tr("config.import_ini_tooltip"))
-        self._reset_user_ini_btn.setText(tr("config.reset_user_ini_btn"))
-        self._reset_user_ini_btn.setToolTip(tr("config.reset_user_ini_tooltip"))
-        self._restore_user_ini_btn.setText(tr("config.restore_user_ini_btn"))
-        self._restore_user_ini_btn.setToolTip(tr("config.restore_user_ini_tooltip"))
-        self._preview_btn.setText(tr("config.preview_apply_btn"))
-        self._preview_btn.setToolTip(tr("config.preview_apply_tooltip"))
-        self._check_updates_btn.setText(tr("config.check_updates_btn"))
-        self._check_updates_btn.setToolTip(tr("config.check_updates_tooltip"))
-        self._sc_tools_group.setTitle(tr("config.sc_tools_group"))
-        self._sc_tools_desc_label.setText(tr("config.sc_tools_desc"))
-        self._clear_shader_cache_btn.setText(tr("config.clear_shader_cache_btn"))
-        self._clear_shader_cache_btn.setToolTip(tr("config.clear_shader_cache_tooltip"))
-        self._backup_group.setTitle(tr("config.backup_group"))
-        self._backup_desc_label.setText(tr("config.backup_desc"))
-        self._export_settings_btn.setText(tr("config.export_settings_btn"))
-        self._export_settings_btn.setToolTip(tr("config.export_settings_tooltip"))
-        self._import_settings_btn.setText(tr("config.import_settings_btn"))
-        self._import_settings_btn.setToolTip(tr("config.import_settings_tooltip"))
-        self._appearance_group.setTitle(tr("config.appearance_group"))
-        self._theme_label.setText(tr("config.theme_label"))
-        self.theme_combo.setToolTip(tr("config.theme_tooltip"))
-        self.theme_combo.blockSignals(True)
-        try:
-            self.theme_combo.setItemText(0, tr("config.theme_default"))
-            self.theme_combo.setItemText(1, tr("config.theme_light"))
-            self.theme_combo.setItemText(2, tr("config.theme_dark"))
-            self.theme_combo.setItemText(3, tr("config.theme_odw"))
-        finally:
-            self.theme_combo.blockSignals(False)
-        self._font_size_label.setText(tr("config.font_size_label"))
-        self.font_size_combo.setToolTip(tr("config.font_size_tooltip"))
-        self.font_size_combo.blockSignals(True)
-        try:
-            self.font_size_combo.setItemText(0, tr("config.font_size_small"))
-            self.font_size_combo.setItemText(1, tr("config.font_size_medium"))
-            self.font_size_combo.setItemText(2, tr("config.font_size_large"))
-        finally:
-            self.font_size_combo.blockSignals(False)
-        self.disable_tutorial_cb.setText(tr("config.disable_tutorial_cb"))
-        self.disable_tutorial_cb.setToolTip(tr("config.disable_tutorial_tooltip"))
-        self.minimize_to_tray_cb.setText(tr("config.minimize_to_tray_cb"))
-        self._refresh_minimize_to_tray_box()
-        self._loc_group.setTitle(tr("config.star_citizen_group"))
-        self._install_label.setText(tr("config.installation_label"))
-        self._game_desc_label.setText(tr("config.installation_desc"))
-        self.game_path_input.setPlaceholderText(tr("config.game_path_placeholder"))
-        self.game_path_input.setToolTip(tr("config.game_path_tooltip"))
-        self._game_browse_btn.setText(tr("config.browse_btn"))
-        self._game_browse_btn.setToolTip(tr("config.browse_game_tooltip"))
-        self._dupe_check_btn.setText(tr("config.dupe_check_btn"))
-        self._dupe_check_btn.setToolTip(tr("config.dupe_check_tooltip"))
-        self._channel_label.setText(tr("config.channel_label"))
-        self.channel_combo.setToolTip(tr("config.channel_tooltip"))
-        self._language_label.setText(tr("config.language_label"))
-        self.language_combo.setToolTip(tr("config.language_tooltip"))
-        self._map_lang_btn.setText(tr("config.map_language_btn"))
-        self._map_lang_btn.setToolTip(tr("config.map_language_tooltip"))
-        self._extract_btn.setText(tr("config.extract_btn"))
-        self._extract_btn.setToolTip(tr("config.extract_tooltip"))
-        self._data_group.setTitle(tr("config.data_group"))
-        self._data_desc_label.setText(tr("config.data_desc"))
-        self._app_data_label.setText(tr("config.app_data_label"))
-        self.data_dir_input.setToolTip(tr("config.data_dir_tooltip"))
-        self._data_browse_btn.setText(tr("config.browse_btn"))
-        self._data_browse_btn.setToolTip(tr("config.browse_data_tooltip"))
-        self._data_reset_btn.setText(tr("config.reset_btn"))
-        self._data_reset_btn.setToolTip(tr("config.reset_data_tooltip"))
-        self._cache_label.setText(tr("config.dataforge_cache_label"))
-        self.cache_dir_input.setToolTip(tr("config.cache_dir_tooltip"))
-        self._cache_browse_btn.setText(tr("config.browse_btn"))
-        self._cache_browse_btn.setToolTip(tr("config.browse_cache_tooltip"))
-        self._cache_reset_btn.setText(tr("config.reset_btn"))
-        self._cache_reset_btn.setToolTip(tr("config.reset_cache_tooltip"))
-        self._smart_sync_group.setTitle(tr("config.smart_sync_group"))
-        self._smart_sync_desc_label.setText(tr("config.smart_sync_desc"))
-        self.smart_sync_input.setPlaceholderText(tr("config.smart_sync_placeholder"))
-        self._smart_sync_browse_btn.setText(tr("config.browse_btn"))
-        self._smart_sync_browse_btn.setToolTip(tr("config.smart_sync_browse_tooltip"))
-        self._smart_sync_off_btn.setText(tr("config.smart_sync_off_btn"))
-        self._smart_sync_off_btn.setToolTip(tr("config.smart_sync_off_tooltip"))
+        """Set every text on the tab: as it is built, and again after a
+        language switch."""
+        for box, name in (
+                (self._loc_group, "star_citizen"), (self._tools_group, "tools"),
+                (self._sc_tools_group, "sc_tools"), (self._appearance_group, "appearance"),
+                (self._backup_group, "backup"), (self._smart_sync_group, "smart_sync"),
+                (self._data_group, "data")):
+            box.setTitle(tr(f"config.{name}_group"))
+        for name, label in self._abouts.items():
+            label.setText(tr(f"config.{name}_about"))
+        for widget, key in (
+                (self._p4k_title_label, "p4k_group"), (self._sc_tools_desc_label, "sc_tools_desc"),
+                (self._install_label, "installation_label"),
+                (self._channel_label, "channel_label"), (self._language_label, "language_label"),
+                (self._theme_label, "theme_label"), (self._font_size_label, "font_size_label"),
+                (self._app_data_label, "app_data_label"),
+                (self._cache_label, "dataforge_cache_label"),
+                (self._card_check_btn, "dupe_check_btn"), (self._dupe_check_btn, "dupe_check_btn"),
+                (self._extract_btn, "extract_btn"), (self._map_lang_btn, "map_language_btn"),
+                (self._import_btn, "import_ini_btn"),
+                (self._restore_user_ini_btn, "restore_user_ini_btn"),
+                (self._reset_user_ini_btn, "reset_user_ini_btn"),
+                (self._preview_btn, "preview_apply_btn"),
+                (self._check_updates_btn, "check_updates_btn"),
+                (self._clear_shader_cache_btn, "clear_shader_cache_btn"),
+                (self._export_settings_btn, "export_settings_btn"),
+                (self._import_settings_btn, "import_settings_btn"),
+                (self._smart_sync_off_btn, "smart_sync_off_btn"),
+                (self._data_reset_btn, "reset_btn"), (self._cache_reset_btn, "reset_btn")):
+            widget.setText(tr(f"config.{key}"))
+        for button in (self._card_browse_btn, self._game_browse_btn, self._data_browse_btn,
+                       self._cache_browse_btn, self._smart_sync_browse_btn):
+            button.setText(tr("config.browse_btn"))
+        for label, box, key in (
+                (self._include_new_label, self.include_new_cb, "include_new_cb"),
+                (self._tray_label, self.minimize_to_tray_cb, "minimize_to_tray_cb"),
+                (self._tutorial_label, self.disable_tutorial_cb, "disable_tutorial_cb")):
+            label.setText(tr(f"config.{key}"))
+            box.setText(tr(f"config.{key}"))
+        for field, key in ((self.game_path_input, "game_path_placeholder"),
+                           (self.smart_sync_input, "smart_sync_placeholder")):
+            field.setPlaceholderText(tr(f"config.{key}"))
+        for combo, names in ((self.theme_combo, ("default", "light", "dark", "odw")),
+                             (self.font_size_combo, ("small", "medium", "large"))):
+            prefix = "theme" if combo is self.theme_combo else "font_size"
+            for i, name in enumerate(names):
+                combo.setItemText(i, tr(f"config.{prefix}_{name}"))
+        self._retranslate_tips()
+        # These write the texts that change: the channel list's not-installed
+        # tooltips and hint, the Data.p4k status and the last sync. A switch
+        # once left them in the old language until the next change (#540).
         self.set_smart_sync_status(self._smart_sync_state, **self._smart_sync_values)
-        self._p4k_group.setTitle(tr("config.p4k_group"))
-        self._p4k_desc_label.setText(tr("config.p4k_desc"))
-        # These two write the channel list's not-installed tooltips and hint
-        # and the Data.p4k status, when the tab is built and when the path
-        # or channel changes, but a switch never ran them, which left those
-        # texts in the old language until the next change.
         self._populate_channel_combo()
         self._refresh_p4k_status()
+        self._refresh_minimize_to_tray_box()
+        self._refresh_locked_controls()
+        self._arrange()
+
+    def _retranslate_tips(self) -> None:
+        """What each control does, on the control and on its row's words. A
+        box's own paragraph shows wherever a part of it has no tip."""
+        for box, key in ((self._p4k_group, "p4k_desc"), (self._loc_group, "installation_desc"),
+                         (self._tools_group, "tools_desc"), (self._backup_group, "backup_desc"),
+                         (self._smart_sync_group, "smart_sync_desc"),
+                         (self._data_group, "data_desc")):
+            box.setToolTip(wrapped_tip(tr(f"config.{key}")))
+        abouts = self._abouts
+        for widgets, key in (
+                ((self._extract_btn,), "extract_tooltip"),
+                ((self._card_check_btn, self._dupe_check_btn), "dupe_check_tooltip"),
+                ((self._card_browse_btn, self._game_browse_btn), "browse_game_tooltip"),
+                ((self.game_path_input,), "game_path_tooltip"),
+                ((self._channel_label, self.channel_combo), "channel_tooltip"),
+                ((self._language_label, abouts["language"], self.language_combo),
+                 "language_tooltip"),
+                ((self._map_lang_btn,), "map_language_tooltip"),
+                ((abouts["import_ini"], self._import_btn), "import_ini_tooltip"),
+                ((abouts["restore_user_ini"], self._restore_user_ini_btn),
+                 "restore_user_ini_tooltip"),
+                ((abouts["reset_user_ini"], self._reset_user_ini_btn), "reset_user_ini_tooltip"),
+                ((abouts["preview_apply"], self._preview_btn), "preview_apply_tooltip"),
+                ((self._include_new_label, abouts["include_new"], self.include_new_cb),
+                 "include_new_tooltip"),
+                ((abouts["check_updates"], self._check_updates_btn), "check_updates_tooltip"),
+                ((self._sc_tools_desc_label, self._clear_shader_cache_btn),
+                 "clear_shader_cache_tooltip"),
+                ((self._theme_label, abouts["theme"], self.theme_combo), "theme_tooltip"),
+                ((self._font_size_label, abouts["font_size"], self.font_size_combo),
+                 "font_size_tooltip"),
+                ((self._tutorial_label, abouts["disable_tutorial"], self.disable_tutorial_cb),
+                 "disable_tutorial_tooltip"),
+                ((abouts["export_settings"], self._export_settings_btn), "export_settings_tooltip"),
+                ((self._import_settings_btn,), "import_settings_tooltip"),
+                ((self._smart_sync_browse_btn,), "smart_sync_browse_tooltip"),
+                ((self._smart_sync_off_btn,), "smart_sync_off_tooltip"),
+                ((self.data_dir_input,), "data_dir_tooltip"),
+                ((self._data_browse_btn,), "browse_data_tooltip"),
+                ((self._data_reset_btn,), "reset_data_tooltip"),
+                ((self.cache_dir_input,), "cache_dir_tooltip"),
+                ((self._cache_browse_btn,), "browse_cache_tooltip"),
+                ((self._cache_reset_btn,), "reset_cache_tooltip")):
+            for widget in widgets:
+                widget.setToolTip(wrapped_tip(tr(f"config.{key}")))
+        if build_mode.IS_PORTABLE:
+            # Greyed out (_refresh_folder_controls), so why instead of what.
+            for widget in (self._app_data_label, self.data_dir_input, self._data_browse_btn,
+                           self._data_reset_btn):
+                widget.setToolTip(wrapped_tip(tr("config.data_dir_portable_tooltip")))
 
     # ── Theme ────────────────────────────────────────────────────────────────
 
@@ -723,14 +656,17 @@ class ConfigTab(QWidget):
         tray that appeared after the start (a start before the taskbar was
         up) makes the box usable without a restart."""
         available = tray_available()
-        self.minimize_to_tray_cb.setEnabled(available)
-        self.minimize_to_tray_cb.setToolTip(
-            tr("config.minimize_to_tray_tooltip") if available
-            else tr("config.minimize_to_tray_unavailable_tooltip"))
+        tip = wrapped_tip(tr("config.minimize_to_tray_tooltip") if available
+                          else tr("config.minimize_to_tray_unavailable_tooltip"))
+        for widget in (self._tray_label, self._abouts["minimize_to_tray"],
+                       self.minimize_to_tray_cb):
+            widget.setEnabled(available)
+            widget.setToolTip(tip)
 
     def showEvent(self, event) -> None:
         super().showEvent(event)
         self._refresh_minimize_to_tray_box()
+        self._look_at_the_game_again()
 
     # ── Game path ────────────────────────────────────────────────────────────
 
@@ -811,7 +747,8 @@ class ConfigTab(QWidget):
 
         from src.gui.workers import AnimatedProgressDialog, InstallScanWorker
 
-        self._dupe_check_btn.setEnabled(False)
+        for button in (self._dupe_check_btn, self._card_check_btn):
+            button.setEnabled(False)
         # Parent to the results dialog when one is already open (a deep scan
         # launched from inside it) so the progress window stacks above that
         # modal instead of behind it.
@@ -965,9 +902,13 @@ class ConfigTab(QWidget):
         Not while a job runs (#483), the field put back: the field is locked
         then, but change_data_dir_to (the startup OneDrive warning's Move)
         reaches this without it, and a running global.ini extraction would
-        write base.ini into the folder being left."""
+        write base.ini into the folder being left.
+
+        Nor in a portable, whose data folder is always the one beside the
+        program: picking another made an empty folder there, saved a setting
+        nothing reads and moved nothing, without a word."""
         current_dir = AppSettings.get_user_data_dir()
-        if self._data_locations_locked:
+        if self._data_locations_locked or build_mode.IS_PORTABLE:
             self.data_dir_input.setText(os.path.normpath(str(current_dir)))
             return
         raw_path = self.data_dir_input.text().strip()
@@ -1016,6 +957,7 @@ class ConfigTab(QWidget):
             return
 
         self.data_dir_input.setText(os.path.normpath(str(new_dir)))
+        self._refresh_locked_controls()
         if new_dir != current_dir:
             logger.info(f"Smart Citizen data folder changed: {current_dir} → {new_dir}")
             self._maybe_migrate_data(current_dir, new_dir)
@@ -1076,6 +1018,7 @@ class ConfigTab(QWidget):
         AppSettings.set_user_data_dir(None)
         new_dir = AppSettings.get_user_data_dir()
         self.data_dir_input.setText(os.path.normpath(str(new_dir)))
+        self._refresh_locked_controls()
         if new_dir != current_dir:
             logger.info(f"Smart Citizen data folder reset to default: {new_dir}")
             self._maybe_migrate_data(current_dir, new_dir)
@@ -1129,7 +1072,8 @@ class ConfigTab(QWidget):
         elif AppSettings.get_smart_sync_folder():
             text = tr("config.smart_sync_status_waiting")
         else:
-            text = tr("config.smart_sync_status_off")
+            # Off, so it also says what turning it on is for.
+            text = f"{tr('config.smart_sync_status_off')} {tr('config.smart_sync_about')}"
         self._smart_sync_status_label.setText(text)
         self._smart_sync_off_btn.setEnabled(bool(AppSettings.get_smart_sync_folder()))
 
@@ -1281,6 +1225,7 @@ class ConfigTab(QWidget):
         self._show_saved_cache_dir()
         if accepted:
             self._refresh_p4k_status()
+            self._refresh_locked_controls()
 
     def _show_saved_cache_dir(self) -> None:
         """Show the cache folder that is saved now in the field."""
@@ -1336,6 +1281,7 @@ class ConfigTab(QWidget):
         self._show_saved_cache_dir()
         if accepted:
             self._refresh_p4k_status()
+            self._refresh_locked_controls()
 
     # ── Channel selector ─────────────────────────────────────────────────────
 
@@ -1352,9 +1298,8 @@ class ConfigTab(QWidget):
         blocker = self.channel_combo.blockSignals(True)
         try:
             self.channel_combo.clear()
-            root = AppSettings.get_sc_install_root()
-            active = AppSettings.get_active_channel()
-            available_lookup = set(AppSettings.get_available_channels()) if root else set()
+            self._channels_shown = self._installed_channels()
+            root, active, available_lookup = self._channels_shown
             active_index = 0
             for i, channel in enumerate(AppSettings.AVAILABLE_CHANNELS):
                 self.channel_combo.addItem(channel, userData=channel)
@@ -1373,17 +1318,29 @@ class ConfigTab(QWidget):
                     active_index = i
             self.channel_combo.setCurrentIndex(active_index)
 
-            # If the stored active channel is unavailable, surface that with
-            # a hint label so the user knows why things might not work.
-            if root and active not in available_lookup:
-                self._channel_hint_label.setText(
-                    tr("config.channel_not_installed_hint", channel=active)
-                )
-                self._channel_hint_label.setStyleSheet("font-size: 10px; color: #ff9800;")
-            else:
-                self._channel_hint_label.setText("")
+            self._missing_channel = active if root and active not in available_lookup else ""
+            self._show_channel_hint()
         finally:
             self.channel_combo.blockSignals(blocker)
+
+    @staticmethod
+    def _installed_channels() -> tuple:
+        """What the channel list shows: the game folder, the active channel
+        and the channels installed there."""
+        root = AppSettings.get_sc_install_root()
+        return (root, AppSettings.get_active_channel(),
+                tuple(AppSettings.get_available_channels()) if root else ())
+
+    def _show_channel_hint(self) -> None:
+        """The line about the channel. While the stored one is not installed
+        it says so instead, so the user knows why things might not work."""
+        missing = self._missing_channel
+        self._channel_hint_label.setText(
+            tr("config.channel_not_installed_hint", channel=missing) if missing
+            else tr("config.channel_about"))
+        self._channel_hint_label.setStyleSheet(
+            "font-size: 12px;"
+            + (f" color: {shade(WARNING_COLOR, self.palette())};" if missing else ""))
 
     def _on_channel_changed(self, index: int):
         """Persist the new active channel and notify the main window."""
@@ -1458,13 +1415,40 @@ class ConfigTab(QWidget):
 
     # ── P4K status ───────────────────────────────────────────────────────────
 
+    def _look_at_the_game_again(self) -> None:
+        """Read the game files again, each time the tab shows and its window
+        comes back to the front: the game can be installed, patched or
+        unplugged while the app is open. A card that had found no Data.p4k
+        used to keep its Extract button away until a restart.
+
+        The channel list is made again only when it is out of date, because
+        a box closing in the middle of a channel switch brings the window to
+        the front too. With no game folder known nothing is read: finding one
+        searches every drive, and the card has a button for that."""
+        if not self.game_path_input.text().strip():
+            return
+        try:
+            if self._installed_channels() != self._channels_shown:
+                self._populate_channel_combo()
+                # The folder itself changed (a settings backup brought in).
+                # What the user is typing stays.
+                root = self._channels_shown[0]
+                if root and not self.game_path_input.isModified():
+                    self.game_path_input.setText(os.path.normpath(root))
+            self._refresh_p4k_status()
+        except OSError as e:
+            # The data folder is out of reach for a moment, such as Documents
+            # on a share that is offline. The card stays as it was.
+            logger.warning("Could not look at the game files again: %s", e)
+
     def _refresh_p4k_status(self):
+        """Read how the game files stand, and show it on the card."""
         p4k_path = AppSettings.get_p4k_path()
         base_ini = AppSettings.get_cache_dir() / 'base.ini'
         needs_update = False
+        self._p4k_found = p4k_path.exists()
 
-        if p4k_path.exists():
-            self._p4k_status_dot.setStyleSheet("color: #4caf50; font-size: 14px;")
+        if self._p4k_found:
             if base_ini.exists():
                 try:
                     last_str = datetime.fromtimestamp(
@@ -1472,32 +1456,33 @@ class ConfigTab(QWidget):
                     ).strftime("%Y-%m-%d %H:%M")
                 except Exception:
                     last_str = "unknown"
-                self._p4k_status_label.setText(
-                    tr("config.p4k_status_found_with_base", date=last_str)
-                )
-                # The same rule as the startup prompt: Data.p4k's size, not
-                # the modified time a game launch moves (#522).
+                # The same rule as the startup prompt, and the same words: Data.p4k's
+                # size, not the modified time a game launch moves (#522).
                 needs_update = not base_ini_is_fresh(p4k_path, base_ini)
+                self._p4k_status_label.setText(
+                    tr("config.p4k_status_newer") if needs_update
+                    else tr("config.p4k_status_found_with_base", date=last_str)
+                )
             else:
                 self._p4k_status_label.setText(tr("config.p4k_status_found_no_base"))
                 needs_update = True
+        elif AppSettings.get_game_install_path():
+            self._p4k_status_label.setText(tr("config.p4k_status_not_found", path=p4k_path))
         else:
-            self._p4k_status_dot.setStyleSheet("color: #f44336; font-size: 14px;")
-            if AppSettings.get_game_install_path():
-                self._p4k_status_label.setText(tr("config.p4k_status_not_found", path=p4k_path))
-            else:
-                self._p4k_status_label.setText(tr("config.p4k_status_no_path"))
+            self._p4k_status_label.setText(tr("config.p4k_status_no_path"))
 
         self._set_extract_btn_needs_update(needs_update)
 
     def _set_extract_btn_needs_update(self, needs_update: bool) -> None:
-        """Red button text when base.ini has never been extracted or Data.p4k
-        has changed since (``base_ini_is_fresh``) — a nudge, not a gate. Unlike Generate
-        Enhancements/Apply Enhancements, staleness never disables this button:
-        users may legitimately want to re-extract even when nothing looks
-        stale (e.g. after manually clearing part of the cache). Only a running
-        job locks it (#483), and the red then dims."""
-        self._extract_btn.setStyleSheet(needs_apply_style() if needs_update else "")
+        """Light the card's Extract button when base.ini has never been
+        extracted or Data.p4k has changed since (``base_ini_is_fresh``): a
+        nudge, not a gate. Unlike Generate Enhancements/Apply Enhancements,
+        staleness never disables this button: users may legitimately want to
+        re-extract even when nothing looks stale (e.g. after manually clearing
+        part of the cache). Only a running job locks it (#483), and it then
+        dims."""
+        self._needs_extract = needs_update
+        self._show_card()
 
     # ── Updates ──────────────────────────────────────────────────────────────
 
@@ -1522,10 +1507,10 @@ class ConfigTab(QWidget):
         game, data and cache folders, the channel and the language it started
         with, the global.ini extraction (one job at a time), and Import
         Settings, whose restart would start a new copy beside this one. The
-        install scan's button and Check for Updates are handled with their own
-        busy state in _refresh_locked_controls."""
+        install scan's buttons and Check for Updates are handled with their
+        own busy state in _refresh_locked_controls."""
         return [
-            self.game_path_input, self._game_browse_btn,
+            self.game_path_input, self._game_browse_btn, self._card_browse_btn,
             self.channel_combo,
             self.language_combo, self._map_lang_btn,
             self.data_dir_input, self._data_browse_btn, self._data_reset_btn,
@@ -1540,17 +1525,41 @@ class ConfigTab(QWidget):
         whether its progress dialog is shown or not."""
         self._data_locations_locked = locked
         self._job_lock_label.setText(reason)
-        self._job_lock_label.setVisible(locked)
+        self._show_card()
         self._refresh_locked_controls()
+
+    def _refresh_folder_controls(self) -> None:
+        """Grey out what would change nothing: the Reset of a folder that is
+        the default one already, and the app data folder of a portable, which
+        is always the one beside the program."""
+        movable = not build_mode.IS_PORTABLE
+        self.data_dir_input.setEnabled(movable)
+        self._data_browse_btn.setEnabled(movable)
+        self._data_reset_btn.setEnabled(movable and self._is_another_folder(
+            AppSettings.get_user_data_dir_override(), AppSettings.get_default_user_data_dir()))
+        self._cache_reset_btn.setEnabled(self._is_another_folder(
+            AppSettings.get_cache_dir_override(), AppSettings.get_default_dataforge_cache_base()))
+
+    @staticmethod
+    def _is_another_folder(saved: str, default: Path) -> bool:
+        """Whether the folder saved as the user's choice ("" for none) is not
+        the default one. The saved one counts, not the one in use: with it on
+        a drive that is gone the app uses the default, and Reset is how to
+        stop it looking for the other. By name alone, with no look at the
+        disk: the default can be on a share that is offline, which may be why
+        the user chose another."""
+        return bool(saved) and not same_path(
+            Path(os.path.expandvars(saved)).expanduser(), default)
 
     def _refresh_locked_controls(self) -> None:
         """Apply the job lock and the scan's and update check's own busy states."""
         locked = self._data_locations_locked
         for widget in self._job_locked_controls():
             widget.setEnabled(not locked)
-        self._dupe_check_btn.setEnabled(
-            not locked and getattr(self, "_dupe_worker", None) is None
-        )
+        if not locked:
+            self._refresh_folder_controls()
+        for button in (self._dupe_check_btn, self._card_check_btn):
+            button.setEnabled(not locked and getattr(self, "_dupe_worker", None) is None)
         self._check_updates_btn.setEnabled(not locked and not self._update_check_running)
 
     # ── Preview ──────────────────────────────────────────────────────────────

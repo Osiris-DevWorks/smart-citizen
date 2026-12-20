@@ -138,7 +138,7 @@ Les textes du jeu en langues autres que l'anglais sont des traductions communaut
 ## Démarrage rapide
 
 1. **Premier lancement** : l'application détecte automatiquement votre installation Star Citizen (modifiable dans l'onglet **Paramètres**)
-2. **Extraire** : cliquez sur **Extraire depuis Data.p4k** dans l'onglet Paramètres pour décompresser la localisation d'origine et les données d'entités DataForge depuis votre jeu installé ; les textes se chargent automatiquement dans le tableau à la fin de l'extraction
+2. **Extraire** : cliquez sur **Extraire depuis Data.p4k** dans l'onglet Paramètres pour décompresser la localisation d'origine depuis votre jeu installé ; les textes se chargent automatiquement dans le tableau à la fin de l'extraction
 3. **Modifier les textes** : utilisez la recherche et les filtres, puis double-cliquez sur une cellule Valeur personnalisée pour personnaliser le texte
 4. **Appliquer** : cliquez sur **Appliquer les enrichissements** ; vos changements sont enregistrés et appliqués avec une sauvegarde automatique
 5. **Enrichissements (optionnel)** : ouvrez l'onglet Enrichissements pour activer les surcouches de stats des vaisseaux, composants, armes et récompenses de mission

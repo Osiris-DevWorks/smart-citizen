@@ -106,7 +106,7 @@
     {
       "id": "cfg_p4k_extraction",
       "title": "17. Config: Base Localization",
-      "description": "The Extract from Data.p4k button lives here. This is the sole source for base strings and enhancement data — re-run it after game patches to refresh.",
+      "description": "The Extract from Data.p4k button lives here. This is the sole source for base strings — re-run it after game patches to refresh.",
       "preferred_side": "right"
     },
     {

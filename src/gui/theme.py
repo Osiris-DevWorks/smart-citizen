@@ -159,11 +159,11 @@ def needs_apply_style() -> str:
     needs_apply red, dimmed while the button is disabled (#483).
 
     A running job locks some of these buttons while their change is still
-    pending (Generate Enhancements, Save Tag Changes, the Config tab's
-    Extract), and a stylesheet colour outlives setEnabled(False), so a
-    locked button looked ready to click. Dimmed, it still says a change is
-    waiting without looking clickable, and its tooltip or the Config tab's
-    lock label says why.
+    pending (Generate Enhancements, Save Tag Changes), and a stylesheet
+    colour outlives setEnabled(False), so a locked button looked ready to
+    click. Dimmed, it still says a change is waiting without looking
+    clickable, and its tooltip says why. The Config tab's Extract is filled
+    on its card instead, and dims the same way (tab_pieces.style_card_button).
     """
     red = get_button_color("needs_apply")
     return (f"QPushButton {{ color: {red}; }} "

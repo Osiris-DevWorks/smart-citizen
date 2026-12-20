@@ -3593,9 +3593,23 @@ class AppSettings:
                     f"USER_DATA_DIR override {override!r} not usable ({e}); "
                     f"falling back to Documents default"
                 )
-        data_dir = AppSettings._resolve_docs_base() / "Smart Citizen"
+        data_dir = AppSettings.get_default_user_data_dir()
         data_dir.mkdir(parents=True, exist_ok=True)
         return data_dir
+
+    @staticmethod
+    def get_default_user_data_dir() -> Path:
+        """Return the data folder used when no override is set, whether or
+        not one is set now, without making it: the one beside a portable's
+        program, else ``Smart Citizen`` in Documents (step 2 and 3 of
+        :meth:`get_user_data_dir`). The Config tab greys out a Reset that
+        would lead to the folder already chosen, as it does for the cache
+        with :meth:`get_default_dataforge_cache_base`.
+        """
+        from src.utils import build_mode
+        if build_mode.IS_PORTABLE:
+            return AppSettings._portable_data_dir()
+        return AppSettings._resolve_docs_base() / "Smart Citizen"
 
     @staticmethod
     def _portable_data_dir() -> Path:
