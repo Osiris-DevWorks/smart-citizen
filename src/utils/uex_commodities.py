@@ -84,6 +84,11 @@ SORT_NEAREST = "nearest"
 SORT_ROUTE = "route"
 SORT_MODES = (SORT_PRICE, SORT_NEAREST, SORT_ROUTE)
 SORT_BY_DISTANCE = (SORT_NEAREST, SORT_ROUTE)
+# What the tab lists: the trade routes, or plain prices (where to buy and
+# sell each commodity, Amr 2026-12-19).
+VIEW_ROUTES = "routes"
+VIEW_PRICES = "prices"
+VIEW_MODES = (VIEW_ROUTES, VIEW_PRICES)
 
 
 def _place_key(name: str) -> str:
@@ -146,10 +151,15 @@ class CommodityData:
     def matching_commodities(self, keyword: str) -> list[int]:
         """The traded commodities whose name holds *keyword* (any case), all
         of them for an empty one: the tab's search box is a keyword filter
-        over every commodity (#630, Amr)."""
+        over every commodity (#630, Amr). A commodity whose whole name it is
+        comes alone, so Gold shows Gold's prices though Gold (Ore) holds it
+        too."""
         folded = keyword.strip().casefold()
-        return [cid for cid in self.prices
-                if folded in self.commodities.get(cid, "").casefold()]
+        found = [cid for cid in self.prices
+                 if folded in self.commodities.get(cid, "").casefold()]
+        exact = [cid for cid in found
+                 if self.commodities.get(cid, "").casefold() == folded]
+        return exact if folded and exact else found
 
     def terminal_by_label(self, label: str) -> Optional[Terminal]:
         folded = label.strip().casefold()
@@ -524,6 +534,21 @@ def sell_listings(data: CommodityData, cid: int, filters: Filters, ship: Optiona
                   limit: int = LIST_LIMIT) -> list[Listing]:
     """Where to sell, best price first (or nearest first)."""
     return _listings(data, cid, filters, ship, here, distances or {}, limit, buying=False)
+
+
+def best_prices(data: CommodityData, cids: Optional[Iterable[int]], filters: Filters,
+                ship: Optional[Ship], *, buying: bool) -> list[tuple[str, Listing]]:
+    """Each commodity's cheapest place to buy (or best place to sell), as
+    (name, listing), A to Z by name: the Prices view over many commodities.
+    The filters apply; the sort does not."""
+    by_price = Filters(filters.system, filters.place, filters.stock, SORT_PRICE)
+    rows = []
+    for cid in (data.prices if cids is None else cids):
+        best = _listings(data, cid, by_price, ship, None, None, 1, buying=buying)
+        if best:
+            rows.append((data.commodities.get(cid, ""), best[0]))
+    rows.sort(key=lambda row: row[0].casefold())
+    return rows
 
 
 def _listings(data, cid, filters, ship, here, distances, limit, *, buying) -> list[Listing]:
