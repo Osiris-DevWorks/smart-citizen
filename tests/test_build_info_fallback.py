@@ -13,38 +13,61 @@ from __future__ import annotations
 
 import importlib
 import sys
+from contextlib import contextmanager
 from pathlib import Path
 
 import pytest
 
+from src.utils import build_mode as apps_own_copy
+
 pytestmark = pytest.mark.unit
+
+
+@contextmanager
+def _imported_afresh():
+    """Inside, the next import of build_mode reads the disk again. Afterwards
+    the app's own copy is back: a second one left behind had later tests set
+    IS_PORTABLE on the new copy, while a module imported earlier (the Config
+    tab) read the old one."""
+    package = sys.modules["src.utils"]
+    names = ("_build_info", "build_mode")
+    held = {name: sys.modules.pop(f"src.utils.{name}", None) for name in names}
+    try:
+        yield
+    finally:
+        for name, module in held.items():
+            sys.modules.pop(f"src.utils.{name}", None)
+            vars(package).pop(name, None)
+            if module is not None:
+                sys.modules[f"src.utils.{name}"] = module
+                setattr(package, name, module)
 
 
 @pytest.fixture
 def build_info_module_cleanup():
-    """Wipe any cached `src.utils._build_info` from sys.modules so the
-    next import re-evaluates the disk state. Also nukes any temp file
-    we wrote to ``src/utils/_build_info.py`` during the test."""
+    """Have the test import build_mode from the disk's state. Also nukes any
+    temp file we wrote to ``src/utils/_build_info.py`` during the test."""
     repo_root = Path(__file__).resolve().parent.parent
     build_info_path = repo_root / "src" / "utils" / "_build_info.py"
     # Save original state (should not exist in the repo).
     original_existed = build_info_path.exists()
     original_content = build_info_path.read_text(encoding="utf-8") if original_existed else None
 
-    # Drop cached imports so subsequent imports re-read disk.
-    for mod_name in ("src.utils._build_info", "src.utils.build_mode"):
-        sys.modules.pop(mod_name, None)
-
-    yield build_info_path
+    with _imported_afresh():
+        yield build_info_path
 
     # Cleanup: restore original (or remove the temp file we created).
     if original_existed:
         build_info_path.write_text(original_content, encoding="utf-8")
     else:
         build_info_path.unlink(missing_ok=True)
-    # Drop again so subsequent tests see the post-cleanup state.
-    for mod_name in ("src.utils._build_info", "src.utils.build_mode"):
-        sys.modules.pop(mod_name, None)
+
+
+def test_the_apps_own_copy_is_back_afterwards():
+    with _imported_afresh():
+        assert importlib.import_module("src.utils.build_mode") is not apps_own_copy
+    package = sys.modules["src.utils"]
+    assert package.build_mode is apps_own_copy is sys.modules["src.utils.build_mode"]
 
 
 def test_default_when_build_info_missing(build_info_module_cleanup):
