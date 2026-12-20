@@ -1018,7 +1018,7 @@ class MainWindow(QMainWindow):
         self._enhancements_progress_dialog: Optional[AnimatedProgressDialog] = None
 
         # Apply-to-game dirty tracking (same grey-until-changed pattern as
-        # Generate Enhancements / Save Tag Changes / Apply Owned Tags).
+        # Generate Enhancements / Apply Owned Tags).
         # Starts True (clickable) as the pre-load default -- nothing is
         # loaded yet to compare against. After every load,
         # _refresh_apply_dirty_after_reload (#387) starts a background check
@@ -1083,6 +1083,9 @@ class MainWindow(QMainWindow):
         # enhancements-generation-finished slot should continue into
         # apply_to_game. Cleared on completion or any failure.
         self._simple_run_active = False
+        # The same for a run the Enhancements tab's Generate started (4.0.1),
+        # which goes on while that tab's "Apply to game when done" is ticked.
+        self._tab_run_active = False
 
         # Import Settings: True while closing for the post-import restart, so
         # closeEvent neither nags about unapplied edits nor autosaves the
@@ -1292,7 +1295,8 @@ class MainWindow(QMainWindow):
         # Enhancements tab
         self.enhancements_tab = EnhancementsTab()
         self.enhancements_tab.merge_requested.connect(self.perform_merge_and_reload)
-        self.enhancements_tab.enhancements_pipeline_requested.connect(self._run_enhancements_pipeline)
+        self.enhancements_tab.enhancements_pipeline_requested.connect(self._run_generate_from_tab)
+        self.enhancements_tab.apply_requested.connect(self.apply_to_game)
         self.enhancements_tab.favorite_prefix_changed.connect(self._on_favorite_prefix_changed)
         self.enhancements_tab.category_ticks_changed.connect(self._on_category_ticks_changed)
         self.enhancements_tab.bp_complete_tag_changed.connect(self._recompute_owned)
@@ -2934,6 +2938,17 @@ class MainWindow(QMainWindow):
         else:
             logger.debug(f"Cache file not found: {cache_file}. Default values will be empty until sources are downloaded.")
 
+    def _show_apply_state_on_tab(self) -> None:
+        """The Enhancements tab's bar offers Apply Enhancements while this
+        button is red, but says nothing of it while nothing is loaded or the
+        check after a load is still finding out: the red is then only the safe
+        default, which the bar would name as a change."""
+        check = self._applied_state_worker
+        finding_out = not self.entries or (
+            check is not None and (self._applied_check_rerun_pending
+                                   or check.token == self._applied_check_token))
+        self.enhancements_tab.set_apply_due(None if finding_out else self._apply_dirty)
+
     def _set_apply_btn_dirty(self, dirty: bool) -> None:
         """Single chokepoint for the Apply button's enabled state, tooltip and
         color (and the Simple-mode page's own Apply button) so they can't
@@ -2954,6 +2969,10 @@ class MainWindow(QMainWindow):
             f"font-weight: bold; padding: 6px; }}"
             f"QPushButton:disabled {{ background-color: {color}; color: {text}; }}"
         )
+        # Not there yet either at the first call (below): its bar says nothing
+        # of it until it is told.
+        if hasattr(self, "enhancements_tab"):
+            self._show_apply_state_on_tab()
         # simple_page doesn't exist yet when create_toolbar() makes the first
         # call, and it starts dirty too, so skipping that call loses nothing.
         if hasattr(self, "simple_page"):
@@ -2964,8 +2983,8 @@ class MainWindow(QMainWindow):
     def _mark_apply_dirty(self, *_args):
         """Something that Apply to Game would pick up changed — light the
         button back up. Wired to: any table edit (via the model's
-        dataChanged chokepoint), every entries reload (covers Apply Category
-        Changes / Generate Enhancements / Save Tag Changes / language+channel
+        dataChanged chokepoint), every entries reload (covers Generate
+        Enhancements / language+channel
         switches / import / restore, which all funnel through a reload), and
         the Owned-tag re-weave (which doesn't reload but does change what
         Apply would write)."""
@@ -3082,6 +3101,7 @@ class MainWindow(QMainWindow):
         worker.finished.connect(lambda ok, w=worker: self._on_applied_state_ready(w, ok))
         self._applied_state_worker = worker
         worker.start()
+        self._show_apply_state_on_tab()
 
     def _on_applied_state_ready(self, worker, already_applied: bool) -> None:
         worker.quit()
@@ -3186,7 +3206,7 @@ class MainWindow(QMainWindow):
         self._schedule_smart_sync()
 
         # Category ticks not yet saved count (#532): saved and the table
-        # reloaded, as the category Apply button does, so the merge below and
+        # reloaded, so the merge below and
         # the table both use them. The reload is synchronous and reads the
         # user.ini just saved from the table.
         self.enhancements_tab.apply_pending_category_changes()
@@ -3575,8 +3595,7 @@ class MainWindow(QMainWindow):
                 return
 
         self.config_tab._refresh_p4k_status()
-        # The category dots and the DataForge label must not stay green over
-        # what was just deleted.
+        # The Enhancements tab must not stay green over what was just deleted.
         self.enhancements_tab.refresh_enhancements_status()
         self.entries = []
         self._model.set_data_source([], {}, AppSettings.get_favorite_prefix())
@@ -3905,6 +3924,8 @@ class MainWindow(QMainWindow):
             self.overlay_tab.refresh_styles()
         if hasattr(self, "simple_page"):
             self.simple_page.refresh_styles()
+        if hasattr(self, "enhancements_tab"):
+            self.enhancements_tab.refresh_styles()
         self._render_document_browsers()
         self._apply_editor_dock_canvas_tint()
 
@@ -4106,7 +4127,7 @@ class MainWindow(QMainWindow):
 
         # Flush on-screen Tag Builder edits first — same "what you see is
         # what you save" rule Generate Enhancements follows (#215). Tag
-        # configs only reach settings via Save Tag Changes / Generate, so
+        # configs only reach settings via Generate Enhancements, so
         # without this a user who tweaked tags and went straight to Export
         # would back up their *previous* config.
         self.enhancements_tab.flush_pending_tag_edits()
@@ -4120,9 +4141,8 @@ class MainWindow(QMainWindow):
         if not path:
             return
 
-        # And pending category ticks (#532), saved and reloaded as the
-        # category Apply button does, once there is a backup to write them
-        # to: a cancelled export leaves them pending.
+        # And pending category ticks (#532), saved and reloaded once there is
+        # a backup to write them to: a cancelled export leaves them pending.
         self.enhancements_tab.apply_pending_category_changes()
         settings_values = AppSettings.export_all_values()
         overrides = AppSettings.export_channel_overrides()
@@ -4264,7 +4284,7 @@ class MainWindow(QMainWindow):
 
         # Resync widgets that cache settings at construction. Without this the
         # Tag Builder pages still hold the pre-import config, and the next
-        # Save Tag Changes / Generate Enhancements / Export Settings would
+        # Generate Enhancements / Export Settings would
         # write that stale state back over what we just imported — which is
         # exactly how imported tag configs were getting lost.
         self.enhancements_tab.reload_tag_builder_from_settings()
@@ -5153,6 +5173,13 @@ class MainWindow(QMainWindow):
                     self.tabs.setCurrentIndex(tab_index)
             return _action
 
+        def _open_section(name: str):
+            """The Enhancements tab with one part of its settings in view."""
+            def _action():
+                _switch_to(enh_tab)()
+                self.enhancements_tab.show_section(getattr(self.enhancements_tab, name))
+            return _action
+
         overlay_tab = getattr(self, "_overlay_tab_index", 0)
         enh_tab = getattr(self, "_enhancements_tab_index", 1)
         bp_tab = getattr(self, "_blueprint_tracker_tab_index", 2)
@@ -5167,12 +5194,13 @@ class MainWindow(QMainWindow):
             "editor":                {"target": lambda: self.editor_btn,                                       "pre_action": _switch_to(strings_tab)},
             "preview":               {"target": lambda: self.preview_pane,                                     "pre_action": _switch_to(strings_tab)},
             "apply":                 {"target": lambda: self.apply_btn,                                        "pre_action": None},
-            "enhancements":          {"target": lambda: self.enhancements_tab._generate_enhancements_btn,      "pre_action": _switch_to(enh_tab)},
+            # The whole bar, whose button is not always Generate Enhancements
+            "enhancements":          {"target": lambda: self.enhancements_tab._bar,                            "pre_action": _switch_to(enh_tab)},
             # Enhancements tab section deep-dive
             "enh_categories":        {"target": lambda: self.enhancements_tab._enhancements_group,             "pre_action": _switch_to(enh_tab)},
-            "enh_favorites":         {"target": lambda: self.enhancements_tab._favorites_group,                "pre_action": _switch_to(enh_tab)},
-            "enh_mission_labels":    {"target": lambda: self.enhancements_tab.mission_labels_group,            "pre_action": _switch_to(enh_tab)},
-            "enh_tag_builder":       {"target": lambda: self.enhancements_tab._tag_builder_group,              "pre_action": _switch_to(enh_tab)},
+            "enh_favorites":         {"target": lambda: self.enhancements_tab._favorites_group,                "pre_action": _open_section("_favorites_group")},
+            "enh_mission_labels":    {"target": lambda: self.enhancements_tab.mission_labels_group,            "pre_action": _open_section("mission_labels_group")},
+            "enh_tag_builder":       {"target": lambda: self.enhancements_tab._tag_builder_group,              "pre_action": _open_section("_tag_builder_group")},
             "blueprint_tracker":     {"target": lambda: self.blueprint_tracker_tab._blueprints_available_list, "pre_action": _switch_to(bp_tab)},
             "overlay":               {"target": lambda: self.overlay_tab._start_btn,                           "pre_action": _switch_to(overlay_tab)},
             # Config tab section deep-dive
@@ -5708,12 +5736,7 @@ class MainWindow(QMainWindow):
         self._refresh_channel_indicator()
         self.config_tab._refresh_p4k_status()
         if hasattr(self, "enhancements_tab"):
-            # Use the full refresh — it updates the per-category status
-            # dots (which file by file reflect whether each enhancement INI
-            # exists in this channel's cache) and then calls
-            # refresh_forge_status() internally for the DataForge cache
-            # label. Calling only refresh_forge_status() would leave the
-            # per-category dots showing the prior channel's state.
+            # How this channel's DataForge cache stands.
             self.enhancements_tab.refresh_enhancements_status()
             # #273: the Generate Enhancements button's enabled state
             # (_enhancements_dirty) is normally only nudged by discrete UI
@@ -5724,7 +5747,7 @@ class MainWindow(QMainWindow):
             # (re)generation, the button stayed disabled and clicks did
             # nothing until the user happened to retoggle some checkbox.
             self.enhancements_tab.refresh_enhancements_dirty_state()
-            # Save Tag Changes freshness check. Tag configs are global but the
+            # And for its tags. Tag configs are global but the
             # generated INIs are per-channel; generation now stamps each
             # channel with a fingerprint of the tag config it was built from
             # (.tag_config_stamp), so this does a real check — light the button
@@ -6246,7 +6269,11 @@ class MainWindow(QMainWindow):
         self._sync_canonical_source_paths(f"for data folder {data_dir}")
         self.config_tab._refresh_p4k_status()
         if hasattr(self, "enhancements_tab"):
+            # As for a channel switch: the new folder has a set of its own,
+            # with what it was generated with.
             self.enhancements_tab.refresh_enhancements_status()
+            self.enhancements_tab.refresh_enhancements_dirty_state()
+            self.enhancements_tab.refresh_tag_builder_dirty_state()
 
         self._enhancements_prompt_answer = None
 
@@ -7010,21 +7037,21 @@ class MainWindow(QMainWindow):
 
     def _run_enhancements_pipeline(self):
         """Entry point for every Generate Enhancements trigger — manual
-        click, Tag Builder apply, the simple-mode run button, and the
+        click, the simple-mode run button, and the
         automated freshness check — so it's the single place those clear the
         button's dirty flag (#292). Only the click handler used to clear it,
         which left the button stuck red after a successful *automated* run
         since that path calls straight in here. A language switch's own
         regeneration skips this pipeline and clears it itself
         (_reload_with_language_enhancements). Extract DataForge if
-        needed, then generate enhancements."""
+        needed, then generate enhancements. Returns whether a run started."""
         if self._job_running():
-            # One job at a time (#483). Save Tag Changes is locked and Generate
+            # One job at a time (#483). Generate is
             # greyed out during a DataForge run or a generation; this says why
             # if a click still arrives (Generate while a global.ini extraction
             # is stopping).
             self.statusBar().showMessage(tr("extract.locked_while_job_runs"))
-            return
+            return False
 
         self.enhancements_tab.mark_enhancements_clean()
 
@@ -7035,9 +7062,17 @@ class MainWindow(QMainWindow):
         p4k_path  = AppSettings.get_p4k_path()
 
         if dataforge_cache_is_fresh(p4k_path, forge_dir):
-            self._run_enhancements_generation()
-        else:
-            self._run_dataforge_extraction()
+            return self._run_enhancements_generation()
+        return self._run_dataforge_extraction()
+
+    def _run_generate_from_tab(self) -> None:
+        """The Enhancements tab's Generate, which goes on to apply to the game
+        once the run is done, as the Simple page's button does, while the
+        tab's box for that is ticked (asked then, as it can change during the
+        run). Only for a run this starts: one already going keeps its own
+        end."""
+        if self._run_enhancements_pipeline():
+            self._tab_run_active = True
 
     def _run_enhancements_generation(self, categories: set[str] | None = None,
                                      language: str | None = None,
@@ -7078,11 +7113,11 @@ class MainWindow(QMainWindow):
 
         # Use enabled categories from settings if none specified, after
         # saving the ticks on screen that differ from them (#532). A
-        # successful run reloads the table, so this skips the category
-        # Apply's own reload, and a failed one reloads it here unless its
-        # caller already does (a language switch's if_unfinished). Saved,
-        # the set no longer matches the game, and an already-applied check
-        # that read the old set must not turn Apply green during the run.
+        # successful run reloads the table, so this does not, and a failed
+        # one reloads it here unless its caller already does (a language
+        # switch's if_unfinished). Saved, the set no longer matches the game,
+        # and an already-applied check that read the old set must not turn
+        # Apply green during the run.
         if categories is None:
             if self.enhancements_tab.apply_pending_category_changes(reload=False):
                 self._mark_apply_dirty()
@@ -7114,13 +7149,16 @@ class MainWindow(QMainWindow):
             stats_prepend=AppSettings.get_stats_prepend(),
             standardize_earnable_ship_names=AppSettings.get_standardize_earnable_ship_names(),
             rs_ore_name_annotations=AppSettings.get_rs_ore_name_annotations(),
+            generated_with=AppSettings.generation_settings(),
             language=language,
         )
         self._enhancements_worker = worker
         self._refresh_job_lock()
         # Every run sets it, so one left by an earlier run never carries over.
         self._after_unfinished_generation = if_unfinished
-        self.enhancements_tab.set_operation_running(tr("enhancements.generating_enhancements_tooltip"))
+        self.enhancements_tab.set_operation_running(
+            tr("enhancements.generating_enhancements_tooltip"),
+            tr("progress.generating_enhancements_title"))
         self.statusBar().showMessage(tr("status_bar.generating_enhancements_background"))
 
         enhancements_label = tr("progress.enhancements_label")
@@ -7162,8 +7200,11 @@ class MainWindow(QMainWindow):
                 lambda w=worker: self._confirm_stop_generation(w))
 
         # The progress connections stay bound methods, which
-        # _detach_progress_dialog can disconnect.
+        # _detach_progress_dialog can disconnect. The tab's bar keeps its own
+        # when the dialog goes to the background (#483).
         worker.progress.connect(self.statusBar().showMessage)
+        worker.progress.connect(self.enhancements_tab.show_progress_text)
+        worker.progress_pct.connect(self.enhancements_tab.show_progress)
         if self._enhancements_progress_dialog is not None:
             worker.progress.connect(self._enhancements_progress_dialog.setLabelText)
             worker.progress_pct.connect(self._enhancements_progress_dialog.set_progress)
@@ -7183,8 +7224,9 @@ class MainWindow(QMainWindow):
         the Simple page leave its busy state. Idempotent — safe to call when no
         Simple run is in progress (both are already idle). The page stays
         busy while a job still runs (#483): a Stop answered after the run had
-        finished ends the Simple run while generation carries on."""
-        self._simple_run_active = False
+        finished ends the Simple run while generation carries on. A run the
+        Enhancements tab started ends the same way."""
+        self._simple_run_active = self._tab_run_active = False
         self._refresh_job_lock()
 
     def _end_dataforge_run(self):
@@ -7239,21 +7281,19 @@ class MainWindow(QMainWindow):
         # that could not be written keeps Generate lit (set_operation_idle).
         self.enhancements_tab.set_operation_idle(success)
         self.enhancements_tab.refresh_enhancements_status()
-        # #363: and the same for Save Tag Changes, which set_operation_idle
-        # doesn't cover. Both _apply_tag_builder and the Generate click
-        # handler clear that button the moment they *launch* a run, so a run
-        # that then fails left it grey over INIs the tag config never reached
-        # — the stamp is only written on success, so re-deriving from it here
-        # lights the button back up for a retry. On success the stamp matches
-        # what just generated and this leaves it grey, exactly as before.
+        # #363: and the same for the tags, which set_operation_idle doesn't
+        # cover. Their stamp is only written on success, so after a failed run
+        # they are still behind, and after a good one they match it.
         self.enhancements_tab.refresh_tag_builder_dirty_state()
 
         if success:
-            # #180: Simple-mode one-button flow continues into apply here.
+            # #180: Simple-mode one-button flow continues into apply here, and
+            # so does a run the Enhancements tab started, while its box says so.
             # apply_to_game is synchronous and re-loads sources from disk, so
             # the just-written enhancement INIs are picked up; the table reload
             # below keeps the (hidden) Advanced view consistent afterward.
-            if self._simple_run_active:
+            if self._simple_run_active or (
+                    self._tab_run_active and AppSettings.get_apply_when_done()):
                 self._end_simple_run()
                 self.statusBar().showMessage(tr("status_bar.enhancements_generated_applying"))
                 applied = self.apply_to_game()
@@ -7353,7 +7393,9 @@ class MainWindow(QMainWindow):
             cache_base=AppSettings.get_dataforge_cache_base())
         self._forge_worker = worker
         self._refresh_job_lock()
-        self.enhancements_tab.set_operation_running(tr("enhancements.extracting_dataforge_tooltip"))
+        self.enhancements_tab.set_operation_running(
+            tr("enhancements.extracting_dataforge_tooltip"),
+            tr("extract.dataforge_extraction_title"))
         self.statusBar().showMessage(tr("extract.dataforge_extracting_background"))
 
         self._forge_progress_dialog = AnimatedProgressDialog(
@@ -7369,6 +7411,8 @@ class MainWindow(QMainWindow):
         )
 
         worker.progress.connect(self.statusBar().showMessage)
+        worker.progress.connect(self.enhancements_tab.show_progress_text)
+        worker.progress_pct.connect(self.enhancements_tab.show_progress)
         worker.progress.connect(self._forge_progress_dialog.setLabelText)
         worker.progress_pct.connect(self._forge_progress_dialog.set_progress)
         # Bound to this worker, as _launch_applied_state_check does, so a
@@ -7423,7 +7467,7 @@ class MainWindow(QMainWindow):
         # Nothing may be applied after a stop, but the Simple page stays busy
         # until the stop has finished (the finished slot ends the run), so its
         # button never looks ready while a click would be turned away.
-        self._simple_run_active = False
+        self._simple_run_active = self._tab_run_active = False
         self._dismiss_progress_dialog(worker, dialog)
         logger.info("DataForge extraction: stop requested from the progress dialog")
         worker.requestInterruption()
@@ -7465,10 +7509,10 @@ class MainWindow(QMainWindow):
     def _stop_generation_from_dialog(self, worker, dialog) -> None:
         """Stop enhancement generation from its progress dialog (#483). It
         ends at its next job boundary, never during its writes, and the
-        finished slot says it stopped. A Simple-mode run applies nothing after
-        a stop, while the job lock keeps its page busy until the stop has
-        finished. The dialog goes for good, as for the DataForge Stop."""
-        self._simple_run_active = False
+        finished slot says it stopped. Nothing is applied after a stop, while
+        the job lock keeps the Simple page busy until the stop has finished.
+        The dialog goes for good, as for the DataForge Stop."""
+        self._simple_run_active = self._tab_run_active = False
         self._dismiss_progress_dialog(worker, dialog)
         logger.info("Enhancement generation: stop requested from the progress dialog")
         worker.requestInterruption()
@@ -8050,7 +8094,7 @@ class MainWindow(QMainWindow):
 
         # Warn if something changed this session that Apply Enhancements
         # hasn't picked up yet (the button is still showing red) — e.g. the
-        # user clicked Apply Tag Changes but never followed up with Apply
+        # user generated enhancements but never followed up with Apply
         # Enhancements. Gated on _session_has_unapplied_edit rather than
         # _apply_dirty directly since the latter also starts True at launch
         # (see its comment) — that boot-time uncertainty shouldn't nag a user

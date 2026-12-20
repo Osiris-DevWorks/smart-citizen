@@ -44,9 +44,6 @@ Keys whose **English source changed after they were human-translated**. The
 so they were left untouched (AI never edits `ht`); a human should re-translate
 them against the new source.
 
-- `enhancements.apply_tag_changes_btn` — English renamed from "Apply Tag
-  Changes" to "Save Tag Changes" (#214, 2.1.2). Affects french,
-  portuguese_br, spanish (all three still translate "Apply...").
 - `config.map_language_desc`, `dialogs.language_no_url`,
   `dialogs.language_download_failed` — English reworded from URL-only to
   URL-or-local-file phrasing for #367's local-file *Map Language File*
@@ -66,13 +63,6 @@ them against the new source.
   in POTENTIAL BLUEPRINTS lists). Affects french, portuguese_br and spanish,
   whose human `ht` still says components only. The AI `at` fallbacks were
   refreshed where one existed (spanish's was empty and stays empty).
-- `enhancements.desc` and `enhancements.tag_builder_desc` — English now
-  lists every tagged category ("components, missiles, ship weapons,
-  commodities, and armor", and the caption also the route on hauling mission
-  titles) instead of only the first three (#492 review). Affects french,
-  portuguese_br and spanish, whose human `ht` still names three categories.
-  The AI `at` fallbacks were refreshed where one existed (spanish's are empty
-  and stay empty).
 - `config.data_desc` — English's size for the DataForge cache changed from
   ~1.4 GB to ~1.2 GB (#482, 3.0.0), the size measured on LIVE 4.10. Affects
   french, portuguese_br and spanish, whose human `ht` still says 1,4 Go or
@@ -1254,3 +1244,9 @@ Every `HELP.md` said the preview pane stays visible across all tabs. It is on th
 Some names stay English on purpose, because the app or the game shows them in English in every language: the Enhancements tab's tick boxes (**Ships**, **Ship Items**, **Gear**, **Missions**, **Commodities**, **Journal**, **Medical Consumables**), the Tag Builder's tabs and elements (**Mission Titles**, **Armor**, **Type**, **Label**, **Used To Craft**, **Collection**, **Weight**), the CSV file's headings (**Key**, **Custom Value**) and the game's own settings (**Game Telemetry**).
 
 The English documents had three such slips of their own, corrected in every language that repeated them: the Tag Builder's **Used To Craft** element was called Usage, the Help's Known Issues still said Apply to Game for **Apply Enhancements**, and About said Simple mode has two buttons where it has three. All of it was changed by **Claude** and is open for review.
+
+## The Enhancements tab (4.0.1)
+
+The tab keeps its old texts. Three are new in `ui.json`, all under `enhancements`: `apply_when_done` (the tick box beside **Generate Enhancements**), `mt_reset_tooltip` (Mission Titles has a Reset of its own, so what the Tag Builder's tooltip said of it moved here) and `preview_hint` (what is bright in a preview and what is dimmed). Two descriptions told the user to press Apply and Save Tag Changes, buttons the tab no longer has, so they are new texts under new names, `categories_desc` and `tags_desc`. The human texts of `enhancements_desc` and `tag_builder_desc` in French, Portuguese and Spanish went with those buttons, and the sentences of theirs that still hold are in the new `at`. `reset_tag_tooltip` no longer names that button or speaks of the Mission Titles, and `favorite_prefix_tooltip` calls the button beside it Apply, as it is labelled. Eight texts nothing shows any more are gone from all 12 files: `title`, `desc`, `apply_tag_changes_btn`, `apply_categories_tooltip`, `tag_enabled_tooltip`, `tag_disabled_tooltip`, `tag_preview` and `mt_preview_route_on`, the first three with human texts in the same three languages.
+
+In every `HELP.md` the tab's section starts with a bullet on its card and one on its four sections, the Tag Builder's bullet ends with **Generate Enhancements** alone, and section 7 says what the card's colors mean (amber in English, orange in the other languages). Every `FAQ.md` names both buttons that can change the game's file. All of it was AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty), was not back-translated and is open for review.

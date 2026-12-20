@@ -1278,21 +1278,13 @@
     }
   },
   "enhancements": {
-    "title": {
-      "ht": "Mejoras",
-      "at": ""
-    },
-    "desc": {
-      "ht": "Funciones opcionales que amplían los datos de localización base: categorías para el generador de mejoras, un prefijo de favoritos para la lista de naves del juego y un generador de etiquetas que personaliza las marcas entre corchetes en componentes, misiles y armas de nave.",
-      "at": ""
-    },
     "enhancements_group": {
       "ht": "Mejoras de localización",
       "at": ""
     },
-    "enhancements_desc": {
-      "ht": "Selecciona qué categorías de mejoras incluir. Haz clic en Aplicar para guardar los cambios. Las mejoras se generan desde tu Data.p4k instalado.",
-      "at": ""
+    "categories_desc": {
+      "ht": "",
+      "at": "Selecciona qué categorías de mejoras incluir. Las mejoras se generan desde tu Data.p4k instalado."
     },
     "cat_desc_ships": {
       "ht": "Rendimiento, equipamiento y tripulación de naves",
@@ -1330,6 +1322,10 @@
       "ht": "Generar mejoras",
       "at": ""
     },
+    "apply_when_done": {
+      "ht": "",
+      "at": "Aplicar al juego al terminar"
+    },
     "favorites_group": {
       "ht": "Favoritos",
       "at": ""
@@ -1346,20 +1342,20 @@
       "ht": "Generador de etiquetas",
       "at": ""
     },
-    "tag_builder_desc": {
-      "ht": "Personaliza las etiquetas entre corchetes en componentes, misiles y armas de nave. Los cambios se aplican después de hacer clic en Aplicar cambios de etiquetas y volver a ejecutar Generar mejoras.",
-      "at": ""
+    "tags_desc": {
+      "ht": "",
+      "at": "Personaliza las etiquetas entre corchetes en componentes, misiles, armas de nave, mercancías y armaduras. Los cambios se aplican después de volver a ejecutar Generar mejoras."
     },
     "preview_label": {
       "ht": "Vista previa:",
       "at": ""
     },
+    "preview_hint": {
+      "ht": "",
+      "at": "El texto claro es lo que añade Smart Citizen. El texto atenuado es el del propio juego."
+    },
     "annotate_mission_descs_cb": {
       "ht": "Anotar componentes en descripciones de misiones",
-      "at": ""
-    },
-    "apply_tag_changes_btn": {
-      "ht": "Aplicar cambios de etiquetas",
       "at": ""
     },
     "reset_defaults_btn": {
@@ -1490,10 +1486,6 @@
       "ht": "",
       "at": "Añade la Firma de Recurso base de cada mineral a su propio nombre mostrado (p. ej. «Aluminio (RS 4285)»), para que aparezca en todos los lugares donde el juego muestra ese nombre, incluido el rastreador de misiones. Independiente de Firmas de Recursos en Campos de Detalles de Misión. Surte efecto en la próxima generación de mejoras."
     },
-    "apply_categories_tooltip": {
-      "ht": "",
-      "at": "Guardar la selección de categorías. Las categorías sin marcar se desactivarán."
-    },
     "generate_enabled_tooltip": {
       "ht": "",
       "at": "Generar archivos de localización mejorados a partir del Data.p4k de tu juego.\nLos datos de DataForge se extraerán automáticamente si aún no están en caché\n(la primera ejecución tarda unos minutos; las siguientes son rápidas)."
@@ -1504,7 +1496,7 @@
     },
     "favorite_prefix_tooltip": {
       "ht": "",
-      "at": "Carácter que se antepone a los nombres de las naves favoritas para que aparezcan en la parte superior de la lista de naves en el juego. Haz clic en Aplicar prefijo después de cambiarlo para actualizar todos los favoritos existentes."
+      "at": "Carácter que se antepone a los nombres de las naves favoritas para que aparezcan en la parte superior de la lista de naves en el juego. Haz clic en Aplicar después de cambiarlo para actualizar todos los favoritos existentes."
     },
     "rep_xp_label_tooltip": {
       "ht": "",
@@ -1528,15 +1520,7 @@
     },
     "reset_tag_tooltip": {
       "ht": "",
-      "at": "Restaurar el patrón, la asignación y el orden predeterminados en cada pestaña del generador de etiquetas (también vuelve a desactivar las etiquetas opcionales de mercancías y armaduras). Las configuraciones de etiquetas no se guardan ni se regeneran hasta que hagas clic en Aplicar cambios de etiquetas o Generar mejoras, pero las Etiquetas generales de la pestaña Mission Titles se guardan en cuanto cambian, así que el restablecimiento las devuelve al instante a sus valores predeterminados."
-    },
-    "tag_enabled_tooltip": {
-      "ht": "",
-      "at": "Guardar las configuraciones de etiquetas de todas las pestañas del generador de etiquetas y volver a ejecutar el generador de mejoras. Las nuevas etiquetas aparecen en el juego tras la siguiente aplicación de mejoras."
-    },
-    "tag_disabled_tooltip": {
-      "ht": "",
-      "at": "Ya guardado — no hay cambios en el Generador de etiquetas desde el último guardado."
+      "at": "Restaurar el patrón, la asignación y el orden predeterminados en cada pestaña del generador de etiquetas (también vuelve a desactivar las etiquetas opcionales de mercancías y armaduras). Las configuraciones de etiquetas no se guardan ni se regeneran hasta que hagas clic en Generar mejoras."
     },
     "generating_enhancements_tooltip": {
       "ht": "",
@@ -1802,17 +1786,13 @@
       "ht": "",
       "at": "Mostrar etiquetas de firma de recurso (RS)"
     },
+    "mt_reset_tooltip": {
+      "ht": "",
+      "at": "Restaurar los valores predeterminados de Mission Titles. Las Etiquetas generales se guardan en cuanto cambian, así que el restablecimiento las devuelve al instante a sus valores predeterminados."
+    },
     "mt_preview_route_off": {
       "ht": "",
       "at": "Vista previa:  {display} [50 REP]  (ruta desactivada)"
-    },
-    "mt_preview_route_on": {
-      "ht": "",
-      "at": "Vista previa:  {display} [50 REP]"
-    },
-    "tag_preview": {
-      "ht": "",
-      "at": "Vista previa:  {content}"
     },
     "tag_preview_no_tag": {
       "ht": "",

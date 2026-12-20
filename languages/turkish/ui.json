@@ -1278,21 +1278,13 @@
     }
   },
   "enhancements": {
-    "title": {
-      "ht": "",
-      "at": "Geliştirmeler"
-    },
-    "desc": {
-      "ht": "",
-      "at": "Temel yerelleştirme verilerini genişleten isteğe bağlı özellikler: geliştirme oluşturucu için kategori anahtarları, oyun içi gemi listesi için bir favori ön eki ve bileşenler, füzeler, gemi silahları, emtialar ve zırhlardaki köşeli parantezli ad etiketlerini özelleştiren bir Etiket Oluşturucu."
-    },
     "enhancements_group": {
       "ht": "",
       "at": "Yerelleştirme Geliştirmeleri"
     },
-    "enhancements_desc": {
+    "categories_desc": {
       "ht": "",
-      "at": "Dahil edilecek geliştirme kategorilerini seçin. Değişiklikleri kaydetmek için Uygula'ya tıklayın. Geliştirmeler, yüklü Data.p4k dosyanızdan oluşturulur."
+      "at": "Dahil edilecek geliştirme kategorilerini seçin. Geliştirmeler, yüklü Data.p4k dosyanızdan oluşturulur."
     },
     "cat_desc_ships": {
       "ht": "",
@@ -1330,6 +1322,10 @@
       "ht": "",
       "at": "Geliştirmeleri Oluştur"
     },
+    "apply_when_done": {
+      "ht": "",
+      "at": "Bitince oyuna uygula"
+    },
     "favorites_group": {
       "ht": "",
       "at": "Favoriler"
@@ -1346,21 +1342,21 @@
       "ht": "",
       "at": "Etiket Oluşturucu"
     },
-    "tag_builder_desc": {
+    "tags_desc": {
       "ht": "",
-      "at": "Bileşenler, füzeler, gemi silahları, emtialar ve zırhlardaki köşeli parantezli ad etiketlerini ve taşıma görevi başlıklarındaki rotayı özelleştirir. Değişiklikler, Etiket Değişikliklerini Kaydet'e tıklayıp Geliştirmeleri Oluştur'u yeniden çalıştırdıktan sonra geçerli olur."
+      "at": "Bileşenler, füzeler, gemi silahları, emtialar ve zırhlardaki köşeli parantezli ad etiketlerini özelleştirir. Değişiklikler, Geliştirmeleri Oluştur'u yeniden çalıştırdıktan sonra geçerli olur."
     },
     "preview_label": {
       "ht": "",
       "at": "Önizleme:"
     },
+    "preview_hint": {
+      "ht": "",
+      "at": "Parlak metin Smart Citizen'ın eklediğidir. Soluk metin oyunun kendisine aittir."
+    },
     "annotate_mission_descs_cb": {
       "ht": "",
       "at": "Görev açıklamalarındaki bileşenlere ve zırhlara açıklama ekle"
-    },
-    "apply_tag_changes_btn": {
-      "ht": "",
-      "at": "Etiket Değişikliklerini Kaydet"
     },
     "reset_defaults_btn": {
       "ht": "",
@@ -1490,10 +1486,6 @@
       "ht": "",
       "at": "Çıkarılabilir her cevherin temel Kaynak İmzasını kendi görünen adının sonuna ekle (ör. \"Aluminium (RS 4285)\"); böylece görev takipçisi dahil oyunun bu adı gösterdiği her yerde görünür. Görev Ayrıntı Alanları altındaki Kaynak İmzaları'ndan bağımsızdır. Bir sonraki Geliştirmeleri Oluştur'da geçerli olur."
     },
-    "apply_categories_tooltip": {
-      "ht": "",
-      "at": "Kategori seçimini kaydet. İşareti kaldırılan kategoriler devre dışı bırakılır."
-    },
     "generate_enabled_tooltip": {
       "ht": "",
       "at": "Oyununuzun Data.p4k dosyasından geliştirilmiş yerelleştirme dosyaları oluştur.\nDataForge verileri önbellekte yoksa otomatik olarak çıkarılır\n(ilk çalıştırma birkaç dakika sürer; sonraki çalıştırmalar hızlıdır)."
@@ -1504,7 +1496,7 @@
     },
     "favorite_prefix_tooltip": {
       "ht": "",
-      "at": "Favori gemi adlarının başına eklenen ve oyun içi gemi listesinde en üstte sıralanmalarını sağlayan karakter. Değiştirdikten sonra tüm mevcut favorileri güncellemek için Ön Eki Uygula'ya tıklayın."
+      "at": "Favori gemi adlarının başına eklenen ve oyun içi gemi listesinde en üstte sıralanmalarını sağlayan karakter. Değiştirdikten sonra tüm mevcut favorileri güncellemek için Uygula'ya tıklayın."
     },
     "rep_xp_label_tooltip": {
       "ht": "",
@@ -1528,15 +1520,7 @@
     },
     "reset_tag_tooltip": {
       "ht": "",
-      "at": "Etiket Oluşturucu'nun her sekmesinde varsayılan deseni, eşlemeyi ve sıralamayı geri yükle (isteğe bağlı emtia ve zırh etiketlerini de yeniden kapatır). Etiket yapılandırmaları Etiket Değişikliklerini Kaydet'e veya Geliştirmeleri Oluştur'a tıklayana kadar kaydedilmez ya da yeniden oluşturulmaz, ancak Mission Titles sekmesindeki Genel Etiketler değiştikleri anda kaydedilir, bu yüzden sıfırlama onları hemen varsayılanlarına döndürür."
-    },
-    "tag_enabled_tooltip": {
-      "ht": "",
-      "at": "Etiket Oluşturucu'nun tüm sekmelerindeki etiket yapılandırmalarını kaydet ve geliştirme oluşturucuyu yeniden çalıştır. Yeni etiketler, bir sonraki Geliştirmeleri Uygula'dan sonra oyunda görünür."
-    },
-    "tag_disabled_tooltip": {
-      "ht": "",
-      "at": "Zaten kaydedildi — son kayıttan bu yana Etiket Oluşturucu değişikliği yok."
+      "at": "Etiket Oluşturucu'nun her sekmesinde varsayılan deseni, eşlemeyi ve sıralamayı geri yükle (isteğe bağlı emtia ve zırh etiketlerini de yeniden kapatır). Etiket yapılandırmaları Geliştirmeleri Oluştur'a tıklayana kadar kaydedilmez ya da yeniden oluşturulmaz."
     },
     "generating_enhancements_tooltip": {
       "ht": "",
@@ -1802,17 +1786,13 @@
       "ht": "",
       "at": "Kaynak İmzası (RS) Etiketlerini Göster"
     },
+    "mt_reset_tooltip": {
+      "ht": "",
+      "at": "Mission Titles varsayılanlarını geri yükle. Genel Etiketler değiştikleri anda kaydedilir, bu yüzden sıfırlama onları hemen varsayılanlarına döndürür."
+    },
     "mt_preview_route_off": {
       "ht": "",
       "at": "Önizleme:  {display} [50 REP]  (rota kapalı)"
-    },
-    "mt_preview_route_on": {
-      "ht": "",
-      "at": "Önizleme:  {display} [50 REP]"
-    },
-    "tag_preview": {
-      "ht": "",
-      "at": "Önizleme:  {content}"
     },
     "tag_preview_no_tag": {
       "ht": "",

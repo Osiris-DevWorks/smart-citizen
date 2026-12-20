@@ -1278,21 +1278,13 @@
     }
   },
   "enhancements": {
-    "title": {
-      "ht": "",
-      "at": "Miglioramenti"
-    },
-    "desc": {
-      "ht": "",
-      "at": "Funzionalità opzionali che estendono i dati di localizzazione di base: interruttori per categoria per il generatore di miglioramenti, un prefisso per i preferiti nella lista navi di gioco, e un Generatore di Tag che personalizza i tag tra parentesi sui nomi di componenti, missili, armi navali, merci e armature."
-    },
     "enhancements_group": {
       "ht": "",
       "at": "Miglioramenti di Localizzazione"
     },
-    "enhancements_desc": {
+    "categories_desc": {
       "ht": "",
-      "at": "Seleziona quali categorie di miglioramenti includere. Clicca su Applica per salvare le modifiche. I miglioramenti vengono generati dal tuo Data.p4k installato."
+      "at": "Seleziona quali categorie di miglioramenti includere. I miglioramenti vengono generati dal tuo Data.p4k installato."
     },
     "cat_desc_ships": {
       "ht": "",
@@ -1330,6 +1322,10 @@
       "ht": "",
       "at": "Genera Miglioramenti"
     },
+    "apply_when_done": {
+      "ht": "",
+      "at": "Applica al gioco al termine"
+    },
     "favorites_group": {
       "ht": "",
       "at": "Preferiti"
@@ -1346,21 +1342,21 @@
       "ht": "",
       "at": "Generatore di Tag"
     },
-    "tag_builder_desc": {
+    "tags_desc": {
       "ht": "",
-      "at": "Personalizza i tag tra parentesi sui nomi di componenti, missili, armi navali, merci e armature, oltre al percorso nei titoli delle missioni di trasporto. Le modifiche hanno effetto dopo aver cliccato su Salva Modifiche Tag e rieseguito Genera Miglioramenti."
+      "at": "Personalizza i tag tra parentesi sui nomi di componenti, missili, armi navali, merci e armature. Le modifiche hanno effetto dopo aver rieseguito Genera Miglioramenti."
     },
     "preview_label": {
       "ht": "",
       "at": "Anteprima:"
     },
+    "preview_hint": {
+      "ht": "",
+      "at": "Il testo chiaro è ciò che aggiunge Smart Citizen. Il testo attenuato è quello del gioco."
+    },
     "annotate_mission_descs_cb": {
       "ht": "",
       "at": "Annota componenti e armature nelle descrizioni delle missioni"
-    },
-    "apply_tag_changes_btn": {
-      "ht": "",
-      "at": "Salva Modifiche Tag"
     },
     "reset_defaults_btn": {
       "ht": "",
@@ -1486,10 +1482,6 @@
       "ht": "",
       "at": "Rinomina le varianti navi exec-hangar (PYX) e Wikelo (WIK) aggiungendo un suffisso che le distingue dalla versione standard dello store pledge (es. \"Anvil F8C Lightning PYX\"). Ha effetto al prossimo Genera Miglioramenti."
     },
-    "apply_categories_tooltip": {
-      "ht": "",
-      "at": "Salva la selezione delle categorie. Le categorie deselezionate verranno disattivate."
-    },
     "generate_enabled_tooltip": {
       "ht": "",
       "at": "Genera i file di localizzazione migliorati dal Data.p4k del tuo gioco.\nI dati DataForge verranno estratti automaticamente se non già in cache\n(la prima esecuzione richiede alcuni minuti; le successive sono rapide)."
@@ -1500,7 +1492,7 @@
     },
     "favorite_prefix_tooltip": {
       "ht": "",
-      "at": "Carattere aggiunto davanti ai nomi delle navi preferite in modo che compaiano in cima alla lista navi in gioco. Clicca su Applica Prefisso dopo la modifica per aggiornare tutti i preferiti esistenti."
+      "at": "Carattere aggiunto davanti ai nomi delle navi preferite in modo che compaiano in cima alla lista navi in gioco. Clicca su Applica dopo la modifica per aggiornare tutti i preferiti esistenti."
     },
     "rep_xp_label_tooltip": {
       "ht": "",
@@ -1524,15 +1516,7 @@
     },
     "reset_tag_tooltip": {
       "ht": "",
-      "at": "Ripristina il pattern, la mappatura e l'ordinamento predefiniti in ogni scheda del Generatore di Tag (disattiva di nuovo anche i tag opzionali di merci e armature). Le configurazioni dei tag non vengono salvate né rigenerate finché non clicchi su Salva Modifiche Tag o Genera Miglioramenti, ma i Tag Generali della scheda Mission Titles si salvano appena cambiano, quindi il ripristino li riporta subito ai valori predefiniti."
-    },
-    "tag_enabled_tooltip": {
-      "ht": "",
-      "at": "Salva le configurazioni tag di tutte le schede del Generatore di Tag e riesegui il generatore di miglioramenti. I nuovi tag appariranno in gioco dopo il prossimo Applica Miglioramenti."
-    },
-    "tag_disabled_tooltip": {
-      "ht": "",
-      "at": "Già salvato — nessuna modifica al Generatore di Tag dall'ultimo salvataggio."
+      "at": "Ripristina il pattern, la mappatura e l'ordinamento predefiniti in ogni scheda del Generatore di Tag (disattiva di nuovo anche i tag opzionali di merci e armature). Le configurazioni dei tag non vengono salvate né rigenerate finché non clicchi su Genera Miglioramenti."
     },
     "generating_enhancements_tooltip": {
       "ht": "",
@@ -1790,17 +1774,13 @@
       "ht": "",
       "at": "Mostra Tag Firma di Risorsa (RS)"
     },
+    "mt_reset_tooltip": {
+      "ht": "",
+      "at": "Ripristina i valori predefiniti di Mission Titles. I Tag Generali si salvano appena cambiano, quindi il ripristino li riporta subito ai valori predefiniti."
+    },
     "mt_preview_route_off": {
       "ht": "",
       "at": "Anteprima:  {display} [50 REP]  (percorso disattivato)"
-    },
-    "mt_preview_route_on": {
-      "ht": "",
-      "at": "Anteprima:  {display} [50 REP]"
-    },
-    "tag_preview": {
-      "ht": "",
-      "at": "Anteprima:  {content}"
     },
     "tag_preview_no_tag": {
       "ht": "",

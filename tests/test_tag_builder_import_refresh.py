@@ -4,7 +4,7 @@ Regression for the Export/Import Settings feature: `_tag_builder_pages` is
 built once at tab construction, so an import that rewrites the
 `tag_builder/*` keys underneath a live tab leaves the pages holding the
 PRE-import config. The next `_persist_tag_builder_state()` — reachable from
-Save Tag Changes, Generate Enhancements, and Export Settings — then wrote
+Generate Enhancements and Export Settings — then wrote
 that stale state back over everything the import restored, which is how
 imported tag configs were being lost.
 
@@ -95,7 +95,7 @@ class TestImportRefresh:
 
         tab = EnhancementsTab()                 # built against an empty profile
         _import_custom_configs()                # import lands underneath it
-        tab._persist_tag_builder_state()        # Save / Generate / Export
+        tab._persist_tag_builder_state()        # Generate / Export
         assert all(v != CUSTOM_SEPARATOR for v in _separators().values()), (
             "expected the un-refreshed page state to overwrite the import — "
             "if this now passes, the clobber path changed and this test needs review"
@@ -182,7 +182,7 @@ class TestImportRefresh:
 
         tab = EnhancementsTab()
         AppSettings.set_mission_title_tag("rep_track", True)
-        tab._tag_builder_pages["mission_titles"]._reset_to_defaults()
+        tab._tag_builder_pages["mission_titles"].reset_to_defaults()
         assert AppSettings.get_mission_title_tags()["rep_track"] == (
             AppSettings.get_mission_title_tag_default("rep_track")
         )

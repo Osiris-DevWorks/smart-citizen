@@ -515,7 +515,7 @@ class TestFullRoundTrip:
 class TestExportFlushesTagBuilder:
     """Export must back up the Tag Builder state the user is *looking at*.
 
-    Tag configs only reach settings via Save Tag Changes / Generate
+    Tag configs only reach settings via Generate
     Enhancements (`_persist_tag_builder_state`), so exporting without
     flushing would snapshot the previous config — the same trap #215 fixed
     for Generate. Category ticks pending on the Enhancements tab are saved

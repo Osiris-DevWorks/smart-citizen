@@ -1278,21 +1278,13 @@
     }
   },
   "enhancements": {
-    "title": {
-      "ht": "Enrichissements",
-      "at": "Enrichissements"
-    },
-    "desc": {
-      "ht": "Fonctionnalités optionnelles qui enrichissent les données de localisation : sélecteurs de catégories pour le générateur d'enrichissements, un préfixe de tri pour la liste de vaisseaux favoris, et un Générateur d'étiquettes pour personnaliser les balises entre crochets sur les composants, missiles et armes de vaisseau.",
-      "at": "Fonctionnalités optionnelles qui enrichissent les données de localisation : sélecteurs de catégories pour le générateur d'enrichissements, un préfixe de tri pour la liste de vaisseaux favoris, et un Générateur d'étiquettes pour personnaliser les balises entre crochets sur les composants, missiles, armes de vaisseau, marchandises et armures."
-    },
     "enhancements_group": {
       "ht": "Enrichissements de localisation",
       "at": "Enrichissements de localisation"
     },
-    "enhancements_desc": {
-      "ht": "Sélectionnez les catégories d'enrichissements à inclure. Cliquez sur « Appliquer » pour enregistrer les modifications. Les enrichissements sont générés depuis votre Data.p4k installé.",
-      "at": "Sélectionnez les catégories d'enrichissements à inclure. Cliquez sur « Appliquer » pour enregistrer les modifications. Les enrichissements sont générés depuis votre Data.p4k installé."
+    "categories_desc": {
+      "ht": "",
+      "at": "Sélectionnez les catégories d'enrichissements à inclure. Les enrichissements sont générés depuis votre Data.p4k installé."
     },
     "cat_desc_ships": {
       "ht": "Performances, équipement et données d'équipage des vaisseaux",
@@ -1330,6 +1322,10 @@
       "ht": "Générer les enrichissements",
       "at": "Générer les enrichissements"
     },
+    "apply_when_done": {
+      "ht": "",
+      "at": "Appliquer au jeu une fois terminé"
+    },
     "favorites_group": {
       "ht": "Favoris",
       "at": "Favoris"
@@ -1346,21 +1342,21 @@
       "ht": "Générateur d'étiquettes",
       "at": "Générateur d'étiquettes"
     },
-    "tag_builder_desc": {
-      "ht": "Personnalise les balises entre crochets des composants, missiles et armes de vaisseau. Les modifications prennent effet après avoir cliqué sur Appliquer les modifications et relancé la génération des enrichissements.",
-      "at": "Personnalise les balises entre crochets des composants, missiles, armes de vaisseau, marchandises et armures, ainsi que l'itinéraire dans les titres des missions de transport. Les modifications prennent effet après avoir cliqué sur « Enregistrer les modifications d'étiquettes » et relancé la génération des enrichissements."
+    "tags_desc": {
+      "ht": "",
+      "at": "Personnalise les balises entre crochets des composants, missiles, armes de vaisseau, marchandises et armures. Les modifications prennent effet après avoir relancé « Générer les enrichissements »."
     },
     "preview_label": {
       "ht": "Aperçu :",
       "at": "Aperçu :"
     },
+    "preview_hint": {
+      "ht": "",
+      "at": "Le texte clair est ce que Smart Citizen ajoute. Le texte atténué est celui du jeu."
+    },
     "annotate_mission_descs_cb": {
       "ht": "Annoter les composants dans les descriptions de mission",
       "at": "Annoter les composants et les armures dans les descriptions de mission"
-    },
-    "apply_tag_changes_btn": {
-      "ht": "Appliquer les modifications d'étiquettes",
-      "at": "Appliquer les modifications d'étiquettes"
     },
     "reset_defaults_btn": {
       "ht": "Rétablir les valeurs par défaut",
@@ -1490,10 +1486,6 @@
       "ht": "",
       "at": "Ajoute la Signature de Ressource de base de chaque minerai à son propre nom affiché (ex. « Aluminium (RS 4285) »), afin qu'elle apparaisse partout où le jeu affiche ce nom -- y compris le suivi de mission. Indépendant de Signatures de Ressources sous Champs des détails de mission. Prend effet à la prochaine génération des enrichissements."
     },
-    "apply_categories_tooltip": {
-      "ht": "",
-      "at": "Enregistrer la sélection des catégories. Les catégories décochées seront désactivées."
-    },
     "generate_enabled_tooltip": {
       "ht": "",
       "at": "Générer les fichiers de localisation enrichis à partir du Data.p4k de votre jeu.\nLes données DataForge seront extraites automatiquement si elles ne sont pas déjà en cache\n(la première exécution prend quelques minutes ; les suivantes sont rapides)."
@@ -1504,7 +1496,7 @@
     },
     "favorite_prefix_tooltip": {
       "ht": "",
-      "at": "Caractère ajouté devant les noms des vaisseaux favoris afin qu'ils apparaissent en tête de la liste des vaisseaux en jeu. Cliquez sur « Appliquer le préfixe » après modification pour mettre à jour tous les favoris existants."
+      "at": "Caractère ajouté devant les noms des vaisseaux favoris afin qu'ils apparaissent en tête de la liste des vaisseaux en jeu. Cliquez sur « Appliquer » après modification pour mettre à jour tous les favoris existants."
     },
     "rep_xp_label_tooltip": {
       "ht": "",
@@ -1528,15 +1520,7 @@
     },
     "reset_tag_tooltip": {
       "ht": "",
-      "at": "Restaurer le modèle, le mappage et l'ordre par défaut dans chaque onglet du Générateur d'étiquettes (les étiquettes facultatives Marchandises et Armure sont aussi désactivées). Les configurations d'étiquettes ne sont ni enregistrées ni régénérées tant que vous n'avez pas cliqué sur « Enregistrer les modifications d'étiquettes » ou « Générer les enrichissements », mais les Étiquettes générales de l'onglet Mission Titles s'enregistrent dès qu'elles changent : la réinitialisation les remet donc tout de suite à leurs valeurs par défaut."
-    },
-    "tag_enabled_tooltip": {
-      "ht": "",
-      "at": "Enregistrer les configurations d'étiquettes de chaque onglet du Générateur d'étiquettes et relancer le générateur d'enrichissements. Les nouvelles étiquettes apparaissent en jeu après la prochaine application des enrichissements."
-    },
-    "tag_disabled_tooltip": {
-      "ht": "",
-      "at": "Déjà enregistré — aucune modification du Générateur d'étiquettes depuis le dernier enregistrement."
+      "at": "Restaurer le modèle, le mappage et l'ordre par défaut dans chaque onglet du Générateur d'étiquettes (les étiquettes facultatives Marchandises et Armure sont aussi désactivées). Les configurations d'étiquettes ne sont ni enregistrées ni régénérées tant que vous n'avez pas cliqué sur « Générer les enrichissements »."
     },
     "generating_enhancements_tooltip": {
       "ht": "",
@@ -1802,17 +1786,13 @@
       "ht": "",
       "at": "Afficher les étiquettes de signature de ressource (RS)"
     },
+    "mt_reset_tooltip": {
+      "ht": "",
+      "at": "Restaurer les valeurs par défaut de Mission Titles. Les Étiquettes générales s'enregistrent dès qu'elles changent : la réinitialisation les remet donc tout de suite à leurs valeurs par défaut."
+    },
     "mt_preview_route_off": {
       "ht": "",
       "at": "Aperçu :  {display} [50 REP]  (itinéraire désactivé)"
-    },
-    "mt_preview_route_on": {
-      "ht": "",
-      "at": "Aperçu :  {display} [50 REP]"
-    },
-    "tag_preview": {
-      "ht": "",
-      "at": "Aperçu :  {content}"
     },
     "tag_preview_no_tag": {
       "ht": "",

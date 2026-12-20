@@ -27,7 +27,6 @@ import time
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
-from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QProgressBar, QProgressDialog, QStyledItemDelegate
 
 from src.parser.ini_parser import load_source_files, load_sources_from_settings
@@ -174,28 +173,8 @@ class AnimatedProgressDialog(QProgressDialog):
                 # something upstream had set a custom format string.
                 self._bar.setFormat("%p%")
                 self._bar.setTextVisible(True)
-                from src.gui.theme import get_progress_chunk_color, get_progress_groove_color
-                chunk = QColor(get_progress_chunk_color())
-                light = chunk.lighter(135).name()
-                dark  = chunk.darker(125).name()
-                mid   = chunk.name()
-                self._bar.setStyleSheet(
-                    "QProgressBar {"
-                    f" background-color: {get_progress_groove_color()};"
-                    " border: 1px solid rgba(0,0,0,0.25);"
-                    " border-radius: 3px;"
-                    " text-align: center;"
-                    "}"
-                    "QProgressBar::chunk {"
-                    " background: qlineargradient("
-                    "  x1:0, y1:0, x2:0, y2:1,"
-                    f"  stop:0 {light},"
-                    f"  stop:0.5 {mid},"
-                    f"  stop:1 {dark}"
-                    " );"
-                    " border-radius: 2px;"
-                    "}"
-                )
+                from src.gui.theme import progress_bar_style
+                self._bar.setStyleSheet(progress_bar_style())
         if message:
             self.setLabelText(message)
 
@@ -1155,6 +1134,7 @@ class EnhancementsGeneratorWorker(QThread):
                  stats_prepend: bool = False,
                  standardize_earnable_ship_names: bool = False,
                  rs_ore_name_annotations: bool = True,
+                 generated_with: dict | None = None,
                  language: str | None = None):
         super().__init__()
         self.categories = categories
@@ -1169,6 +1149,9 @@ class EnhancementsGeneratorWorker(QThread):
         self.stats_prepend = stats_prepend
         self.standardize_earnable_ship_names = standardize_earnable_ship_names
         self.rs_ore_name_annotations = rs_ore_name_annotations
+        # All of the above by their settings keys (AppSettings.generation_settings),
+        # kept beside the set so the app can say later what changed since.
+        self.generated_with = generated_with
         # Which language's base.ini to generate against. None resolves to the
         # selected language at run time. English uses the P4K base.ini in the
         # channel cache root; other languages use the downloaded per-language
@@ -1321,12 +1304,14 @@ class EnhancementsGeneratorWorker(QThread):
                      language=text_language)
             logger.info("Enhancements generation worker: mod.main() completed successfully")
 
-            # Record which Tag Builder config these INIs were generated
-            # against, so a later channel switch can tell whether the Save Tag
-            # Changes button actually needs to light up instead of always
-            # lighting it. Uses the configs captured for THIS run (self.*),
-            # not live settings, so the stamp reflects exactly what was
-            # generated.
+            # What the INIs were generated with, so the Enhancements tab can
+            # name the settings changed since, and the fingerprint of their
+            # Tag Builder config, so it can tell that their tags are behind.
+            # Both as captured for THIS run (self.*), not live settings, so
+            # they reflect exactly what was generated.
+            if self.generated_with is not None:
+                AppSettings.set_generated_with(self.generated_with, self.language,
+                                               folder=enh_dir)
             AppSettings.set_tag_config_stamp(tag_stamp, self.language, folder=enh_dir)
             # And which DataForge build, so the startup check, the Generate
             # button and a later language switch can tell fresh from stale

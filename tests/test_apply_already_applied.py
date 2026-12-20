@@ -587,10 +587,14 @@ class _FakeWorker:
 
 class _NoTickPending:
     """The Enhancements tab with no category tick waiting to be saved, which
-    a verdict checks before it turns Apply green (#532)."""
+    a verdict checks before it turns Apply green (#532). Its bar is
+    test_enhancements_tab_bar.py's."""
 
     def has_pending_category_changes(self):
         return False
+
+    def set_apply_due(self, due):
+        pass
 
 
 class _Window:
@@ -606,6 +610,9 @@ class _Window:
     _mark_apply_dirty = MainWindow._mark_apply_dirty
     _mark_applied = MainWindow._mark_applied
     _mark_game_file_changed = MainWindow._mark_game_file_changed
+    _show_apply_state_on_tab = MainWindow._show_apply_state_on_tab
+    entries = ("loaded",)
+    _apply_dirty = True
 
     def __init__(self):
         self._applied_state_worker = None
@@ -903,6 +910,9 @@ def _generation_self(simple: bool, apply_cleans: bool, starts_dirty: bool = True
     # Generate run (a MagicMock here would take the switch's reload instead).
     me._after_unfinished_generation = None
     me._simple_run_active = simple
+    # Nor did the Enhancements tab's Generate start it, whose run can apply
+    # too (test_enhancements_tab_bar.py).
+    me._tab_run_active = False
     me._apply_dirty = starts_dirty
     me._reload_follows_clean_apply = False
 

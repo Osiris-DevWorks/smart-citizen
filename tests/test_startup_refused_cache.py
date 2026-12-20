@@ -103,7 +103,7 @@ def _start_smart_citizen(spec_file: str) -> None:
         def exec(self):
             for window in self.topLevelWidgets():
                 if isinstance(window, MainWindow) and window.isVisible():
-                    status = window.enhancements_tab._forge_status_label.text()
+                    status = window.enhancements_tab._bar_title.text()
                     print(f"{_SHOWN}{status}", flush=True)
             return 0
 

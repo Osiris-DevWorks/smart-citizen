@@ -1278,21 +1278,13 @@
     }
   },
   "enhancements": {
-    "title": {
-      "ht": "Aprimoramentos",
-      "at": "Aprimoramentos"
-    },
-    "desc": {
-      "ht": "Recursos opcionais que expandem os dados de localização básicos: alternadores de categoria para o gerador de aprimoramentos, um prefixo de favoritos para a lista de naves no jogo e um Construtor de Tags que personaliza as tags entre colchetes nos componentes, mísseis e armas das naves.",
-      "at": "Recursos opcionais que expandem os dados de localização básicos: alternadores de categoria para o gerador de aprimoramentos, um prefixo de favoritos para a lista de naves no jogo e um Construtor de Tags que personaliza as tags entre colchetes nos componentes, mísseis, armas das naves, commodities e armaduras."
-    },
     "enhancements_group": {
       "ht": "Aprimoramentos na Localização",
       "at": "Aprimoramentos na Localização"
     },
-    "enhancements_desc": {
-      "ht": "Selecione as categorias de aprimoramento a serem incluídas. Clique em Aplicar para salvar as alterações. Os aprimoramentos são gerados a partir do arquivo Data.p4k instalado.",
-      "at": "Selecione as categorias de aprimoramento a serem incluídas. Clique em Aplicar para salvar as alterações. Os aprimoramentos são gerados a partir do arquivo Data.p4k instalado."
+    "categories_desc": {
+      "ht": "",
+      "at": "Selecione as categorias de aprimoramento a serem incluídas. Os aprimoramentos são gerados a partir do arquivo Data.p4k instalado."
     },
     "cat_desc_ships": {
       "ht": "Dados sobre o desempenho, equipamentos e a tripulação",
@@ -1330,6 +1322,10 @@
       "ht": "Gerar Aprimoramentos",
       "at": "Gerar Aprimoramentos"
     },
+    "apply_when_done": {
+      "ht": "",
+      "at": "Aplicar ao jogo ao terminar"
+    },
     "favorites_group": {
       "ht": "Favoritos",
       "at": "Favoritos"
@@ -1346,21 +1342,21 @@
       "ht": "Criador de tags",
       "at": "Criador de tags"
     },
-    "tag_builder_desc": {
-      "ht": "Personaliza as etiquetas de nome entre colchetes em componentes, mísseis e armas da nave. As alterações entram em vigor após clicar em “Aplicar alterações nas tags” e executar novamente a opção “Gerar Aprimoramentos”.",
-      "at": "Personaliza as etiquetas de nome entre colchetes em componentes, mísseis, armas da nave, commodities e armaduras, além da rota nos títulos das missões de transporte. As alterações entram em vigor após clicar em “Aplicar alterações nas tags” e executar novamente a opção “Gerar Aprimoramentos”."
+    "tags_desc": {
+      "ht": "",
+      "at": "Personaliza as etiquetas de nome entre colchetes em componentes, mísseis, armas da nave, commodities e armaduras. As alterações entram em vigor após executar novamente a opção “Gerar Aprimoramentos”."
     },
     "preview_label": {
       "ht": "Pré-visualizar:",
       "at": "Pré-visualizar:"
     },
+    "preview_hint": {
+      "ht": "",
+      "at": "O texto claro é o que o Smart Citizen adiciona. O texto esmaecido é do próprio jogo."
+    },
     "annotate_mission_descs_cb": {
       "ht": "Anotar componentes nas descrições das missões",
       "at": "Anotar componentes e armaduras nas descrições das missões"
-    },
-    "apply_tag_changes_btn": {
-      "ht": "Aplicar alterações nas tags",
-      "at": "Aplicar alterações nas tags"
     },
     "reset_defaults_btn": {
       "ht": "Restaurar padrões",
@@ -1490,10 +1486,6 @@
       "ht": "",
       "at": "Adiciona a Assinatura de Recurso base de cada minério ao seu próprio nome de exibição (ex.: \"Alumínio (RS 4285)\"), para que apareça em todos os lugares onde o jogo mostra esse nome -- incluindo o rastreador de missão. Independente de Assinaturas de Recursos em Campos de Detalhes da Missão. Entra em vigor na próxima Geração de Aprimoramentos."
     },
-    "apply_categories_tooltip": {
-      "ht": "",
-      "at": "Salvar a seleção de categorias. Categorias desmarcadas serão desativadas."
-    },
     "generate_enabled_tooltip": {
       "ht": "",
       "at": "Gerar arquivos de localização aprimorados a partir do Data.p4k do seu jogo.\nOs dados do DataForge serão extraídos automaticamente se ainda não estiverem em cache\n(a primeira execução leva alguns minutos; as seguintes são rápidas)."
@@ -1504,7 +1496,7 @@
     },
     "favorite_prefix_tooltip": {
       "ht": "",
-      "at": "Caractere adicionado antes dos nomes de naves favoritas para que apareçam no topo da lista de naves no jogo. Clique em Aplicar Prefixo após alterar para atualizar todos os favoritos existentes."
+      "at": "Caractere adicionado antes dos nomes de naves favoritas para que apareçam no topo da lista de naves no jogo. Clique em Aplicar após alterar para atualizar todos os favoritos existentes."
     },
     "rep_xp_label_tooltip": {
       "ht": "",
@@ -1528,15 +1520,7 @@
     },
     "reset_tag_tooltip": {
       "ht": "",
-      "at": "Restaurar o padrão, mapeamento e ordenação padrão em cada aba do Criador de Tags (também desliga de novo as tags opcionais de commodities e armaduras). As configurações de tags não são salvas nem regeneradas até você clicar em Aplicar Alterações nas Tags ou Gerar Aprimoramentos, mas as Tags gerais da aba Mission Titles são salvas assim que mudam, então a redefinição as volta aos padrões na hora."
-    },
-    "tag_enabled_tooltip": {
-      "ht": "",
-      "at": "Salvar as configurações de tags de todas as abas do Criador de Tags e executar novamente o gerador de aprimoramentos. Novas tags aparecem no jogo após a próxima Aplicação de Aprimoramentos."
-    },
-    "tag_disabled_tooltip": {
-      "ht": "",
-      "at": "Já salvo — nenhuma alteração no Criador de tags desde o último salvamento."
+      "at": "Restaurar o padrão, mapeamento e ordenação padrão em cada aba do Criador de Tags (também desliga de novo as tags opcionais de commodities e armaduras). As configurações de tags não são salvas nem regeneradas até você clicar em Gerar Aprimoramentos."
     },
     "generating_enhancements_tooltip": {
       "ht": "",
@@ -1802,17 +1786,13 @@
       "ht": "",
       "at": "Mostrar tags de Assinatura de Recurso (RS)"
     },
+    "mt_reset_tooltip": {
+      "ht": "",
+      "at": "Restaurar os padrões de Mission Titles. As Tags gerais são salvas assim que mudam, então a redefinição as volta aos padrões na hora."
+    },
     "mt_preview_route_off": {
       "ht": "",
       "at": "Prévia:  {display} [50 REP]  (rota desligada)"
-    },
-    "mt_preview_route_on": {
-      "ht": "",
-      "at": "Prévia:  {display} [50 REP]"
-    },
-    "tag_preview": {
-      "ht": "",
-      "at": "Prévia:  {content}"
     },
     "tag_preview_no_tag": {
       "ht": "",

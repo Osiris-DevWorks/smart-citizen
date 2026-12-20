@@ -694,39 +694,26 @@ class TestCheckbox:
 
     def test_label_is_translated_text(self, qapp, json_backend):
         _tab, page = self._page()
-        assert page._title_tag_checkboxes[BP_COMPLETE].text() == (
-            'BP Completed (adds "[BP Complete]")'
-        )
+        box = page._title_tag_checkboxes[BP_COMPLETE]
+        assert (box.text(), box.accessibleDescription()) == (
+            "BP Completed", '(adds "[BP Complete]")')
 
     def test_box_comes_right_after_bp_tag(self, qapp, json_backend):
         _tab, page = self._page()
         boxes = page._title_tag_checkboxes
-        layout = boxes["blueprint"].parentWidget().layout()
-
-        def position(box):
-            # The boxes may sit in a nested layout: search it too.
-            for i in range(layout.count()):
-                item = layout.itemAt(i)
-                if item.widget() is box:
-                    return (i, -1)
-                inner = item.layout()
-                if inner is not None and inner.indexOf(box) >= 0:
-                    return (i, inner.indexOf(box))
-            raise AssertionError("checkbox not found in the page layout")
-
-        outer, inner = position(boxes["blueprint"])
-        right_after = (outer, inner + 1) if inner >= 0 else (outer + 1, -1)
-        assert position(boxes[BP_COMPLETE]) == right_after
+        grid = boxes["blueprint"].parentWidget().layout()
+        row, column, *_spans = grid.getItemPosition(grid.indexOf(boxes["blueprint"]))
+        assert grid.itemAtPosition(row + 1, column).widget() is boxes[BP_COMPLETE]
 
     def test_reset_to_defaults_asks_for_a_reweave_when_it_changes(self, qapp, json_backend):
         tab, page = self._page()
         page._title_tag_checkboxes[BP_COMPLETE].setChecked(False)
         reweaves = []
         tab.bp_complete_tag_changed.connect(lambda: reweaves.append(1))
-        page._reset_to_defaults()
+        page.reset_to_defaults()
         assert AppSettings.get_mission_title_tags()[BP_COMPLETE] is True
         assert reweaves == [1]
-        page._reset_to_defaults()  # already at its default: nothing to re-weave
+        page.reset_to_defaults()  # already at its default: nothing to re-weave
         assert reweaves == [1]
 
 

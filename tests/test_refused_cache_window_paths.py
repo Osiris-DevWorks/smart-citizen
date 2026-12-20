@@ -12,7 +12,7 @@ and the close-time autosave wrote them into PTU's user.ini), the reload
 after it at its DataForge refresh check (with Data.p4k there), a language
 switch after changing the language (the tab half translated), a data folder
 change after moving the data, a language reload, the category dialog's
-Generate on the first load, the Enhancements tab's Apply, and the slots that
+Generate on the first load, a category tick being saved, and the slots that
 end an extraction or a generation. Each now runs to the end, and nothing of
 PTU's cache folder is made.
 
@@ -64,7 +64,7 @@ def _window(tab):
     me._loading_progress = None
     me._enhancements_progress_dialog = None
     me._forge_progress_dialog = None
-    me._simple_run_active = False
+    me._simple_run_active = me._tab_run_active = False
     me._p4k_worker = None
     # The real one-job-at-a-time test (#483), reading the workers above: a
     # MagicMock's truthy default would read as a job running.
@@ -75,7 +75,7 @@ def _window(tab):
 
 
 def _reads_not_extracted(tab) -> None:
-    assert tab._forge_status_label.text() == tr("enhancements.forge_status_not_extracted")
+    assert tab._bar_title.text() == tr("enhancements.forge_status_not_extracted")
 
 
 class TestSwitchesCompleteWithUnusableCache:
@@ -134,7 +134,8 @@ class TestSwitchesCompleteWithUnusableCache:
         MainWindow._on_language_changed(me, "german")
 
         assert i18n._current_lang == "german"
-        assert tab._tag_builder_group_box.title() == tr("enhancements.tag_builder_group")
+        title = tab._tag_builder_group.title()
+        assert title == tr("enhancements.tag_builder_group") != "Tag Builder"
         _reads_not_extracted(tab)
         me._apply_language_base_source.assert_called_once_with("german")
 
@@ -224,14 +225,14 @@ class TestSwitchesCompleteWithUnusableCache:
         me._run_enhancements_pipeline.assert_called_once_with()
         assert me._initial_load_done is True
 
-    def test_the_enhancements_apply_asks_for_one_reload(self, ptu_refused, slot_errors):
+    def test_a_tick_that_is_saved_asks_for_one_reload(self, ptu_refused, slot_errors):
         tab, _base = ptu_refused
         reloads = []
         tab.merge_requested.connect(lambda: reloads.append(1))
         checkbox = next(iter(tab._enhancements_checkboxes.values()))
         checkbox.setChecked(not checkbox.isChecked())
 
-        tab._apply_categories_btn.click()
+        assert tab.apply_pending_category_changes() is True
 
         assert slot_errors == []
         assert reloads == [1]

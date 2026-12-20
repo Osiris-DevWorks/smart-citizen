@@ -25,7 +25,7 @@ Trotzdem: die Art und Weise, wie du Smart Citizen nutzt, geschieht auf eigenes R
 
 ## Welche Dateien verändert Smart Citizen?
 
-Nur eine, und nur wenn du auf **Erweiterungen anwenden** klickst:
+Nur eine, und nur wenn du auf **Erweiterungen anwenden** klickst, oder auf **Erweiterungen erstellen** mit aktiviertem **Danach auf das Spiel anwenden**:
 
 - `StarCitizen\<Kanal>\data\Localization\<Sprache>\global.ini` — die Lokalisierungsdatei des Spiels für den Kanal (LIVE, PTU usw.) und die Sprache, die du ausgewählt hast. Smart Citizen sichert zuerst die vorhandene Datei und schreibt dann das zusammengeführte Ergebnis.
 - Es stellt außerdem sicher, dass `g_language` in deiner `user.cfg` festgelegt ist, damit das Spiel die richtige Lokalisierung lädt. Nichts anderes in deiner Spielinstallation wird berührt.

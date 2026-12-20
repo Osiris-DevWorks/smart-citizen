@@ -10,8 +10,9 @@ game. The Tag Builder had the same trap until #215.
 Now generation, Apply Enhancements, Export Settings and Preview Apply save
 pending ticks first (EnhancementsTab.apply_pending_category_changes), leaving
 the tab keeps them, closing without using them drops them, and a pending tick
-keeps Apply Enhancements red. A tick lights Generate too, and ticks put back
-put it back as it was. The tab
+keeps Apply Enhancements red. On the tab's bar (4.0.1) a category ticked lights
+Generate, one only unticked offers Apply Enhancements, and ticks put back put
+the bar back as it was. That small Apply button is gone. The tab
 tests use a real EnhancementsTab on redirected settings, as
 tests/test_tag_config_staleness_startup.py does. Some window tests drive the
 real unbound methods on a stub, as tests/test_enhancements_stale_startup.py
@@ -28,6 +29,7 @@ from src.gui import main_window
 from src.gui.main_window import MainWindow
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
+from tests.enhancement_set import write_generated_set
 from tests.gui_window import build_main_window, retire_main_window
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
@@ -37,20 +39,24 @@ COMMODITIES = "commodities"
 
 @pytest.fixture
 def isolated_settings(tmp_path, monkeypatch):
-    """Redirect the settings store and the user data dir, which the
-    enhancement files live under."""
+    """Redirect the settings store, the user data dir, which the enhancement
+    files live under, and the DataForge cache, which says whether they are
+    current: without that the answer was this PC's own."""
     shared = QSettings(str(tmp_path / "reg.ini"), QSettings.Format.IniFormat)
     monkeypatch.setattr(AppSettings, "settings", staticmethod(lambda: shared))
     AppSettings.set_user_data_dir(tmp_path / "data")
+    AppSettings.set_cache_dir(tmp_path / "cache")
     return tmp_path
 
 
 def _seed_generated_output() -> None:
-    """Every enhancement INI on disk, as a past Generate leaves them."""
+    """Every enhancement INI on disk, as a past Generate leaves them, with the
+    tags it used: tags that are behind light Generate too."""
     enh_dir = AppSettings.get_enhancements_dir()
     enh_dir.mkdir(parents=True, exist_ok=True)
     for filename in AppSettings.ENHANCEMENTS_FILES.values():
         (enh_dir / filename).write_text("; generated\n", encoding="utf-8")
+    AppSettings.set_tag_config_stamp(AppSettings.get_current_tag_config_fingerprint())
 
 
 def _new_tab():
@@ -76,7 +82,7 @@ class TestTheTabSavesPendingTicks:
         tab = _new_tab()
         reloads = _reloads(tab)
         tab._enhancements_checkboxes[COMMODITIES].setChecked(False)
-        assert tab._apply_categories_btn.isEnabled() is True
+        assert tab.has_pending_category_changes() is True
 
         assert tab.apply_pending_category_changes(reload=False) is True
 
@@ -85,7 +91,7 @@ class TestTheTabSavesPendingTicks:
         for fn in _commodity_files(tab):
             assert not (enh_dir / fn).exists()
             assert (enh_dir / (fn + ".disabled")).exists()
-        assert tab._apply_categories_btn.isEnabled() is False
+        assert tab.has_pending_category_changes() is False
         assert reloads == []
 
     def test_a_pending_tick_is_saved_with_its_files_restored(self, qapp, isolated_settings):
@@ -105,8 +111,8 @@ class TestTheTabSavesPendingTicks:
             assert not (enh_dir / (fn + ".disabled")).exists()
 
     def test_the_reload_follows_unless_turned_off(self, qapp, isolated_settings):
-        """As the category Apply button does, so the table shows the new
-        set. Generation turns it off: its finished run reloads anyway."""
+        """So that the table shows the new set. Generation turns it off: its
+        finished run reloads anyway."""
         _seed_generated_output()
         tab = _new_tab()
         reloads = _reloads(tab)
@@ -135,20 +141,8 @@ class TestTheTabSavesPendingTicks:
         box = tab._enhancements_checkboxes[COMMODITIES]
         box.setChecked(False)
         box.setChecked(True)
-        assert tab._apply_categories_btn.isEnabled() is False
+        assert tab.has_pending_category_changes() is False
         assert tab.apply_pending_category_changes() is False
-
-    def test_the_category_apply_button_still_saves_and_reloads(self, qapp, isolated_settings):
-        _seed_generated_output()
-        tab = _new_tab()
-        reloads = _reloads(tab)
-        tab._enhancements_checkboxes[COMMODITIES].setChecked(False)
-
-        tab._apply_category_changes()
-
-        assert AppSettings.get_enhancement_category_enabled(COMMODITIES) is False
-        assert reloads == [True]
-        assert tab._apply_categories_btn.isEnabled() is False
 
 
 class _StubGenerationWorker:
@@ -274,7 +268,7 @@ class TestGenerationBuildsTheTicksOnScreen:
 
         assert made[0].kwargs["categories"] == {"ship_descs"}
         assert AppSettings.get_enhancement_category_enabled(COMMODITIES) is True
-        assert tab._apply_categories_btn.isEnabled() is True
+        assert tab.has_pending_category_changes() is True
 
 
 class _Box:
@@ -462,12 +456,23 @@ def _generate_lit(tab) -> bool:
     return tab._generate_enhancements_btn.isEnabled()
 
 
-class TestGenerateFollowsTheTicks:
-    """A tick lights Generate, and ticks put back put it back as it was
-    before the first one, unless another change lit it meanwhile. It used to
+def _apply_offered(tab) -> bool:
+    """Whether the bar's button is Apply Enhancements."""
+    return not tab._apply_btn.isHidden()
+
+
+class TestTheBarFollowsTheTicks:
+    """A category ticked needs a generation, one only unticked needs Apply
+    Enhancements, which sets its files aside (4.0.1: any tick used to light
+    Generate), and ticks put back put the bar back as it was before the first
+    one, unless another change lit Generate meanwhile. It used to
     stay lit, as if something had changed, while Apply Enhancements went back
-    to green (the user's test of the first build). Every path that sets the
-    button keeps that record up to date."""
+    to green (the user's test of the first build)."""
+
+    @staticmethod
+    def _tab_with_commodities_off():
+        AppSettings.set_enhancement_category_enabled(COMMODITIES, False)
+        return _new_tab()
 
     def test_the_users_steps_on_a_real_window(self, window, monkeypatch):
         """Apply Enhancements green and Generate grey, then a category
@@ -484,15 +489,17 @@ class TestGenerateFollowsTheTicks:
 
         box.setChecked(False)
         assert window.apply_btn.isEnabled() is True
-        assert _generate_lit(tab) is True
+        assert _apply_offered(tab) is True
+        assert _generate_lit(tab) is False
         box.setChecked(True)
 
         assert window.apply_btn.isEnabled() is False
+        assert _apply_offered(tab) is False
         assert _generate_lit(tab) is False
 
     @pytest.mark.parametrize("lit_before", [False, True])
-    def test_ticks_put_back_put_generate_back(self, qapp, isolated_settings, lit_before):
-        tab = _new_tab()
+    def test_ticks_put_back_put_the_bar_back(self, qapp, isolated_settings, lit_before):
+        tab = self._tab_with_commodities_off()
         if lit_before:
             tab.mark_enhancements_dirty()
         else:
@@ -500,15 +507,17 @@ class TestGenerateFollowsTheTicks:
         other = next(key for key in tab._enhancements_checkboxes if key != COMMODITIES)
         commodities = tab._enhancements_checkboxes[COMMODITIES]
         second = tab._enhancements_checkboxes[other]
-        commodities.setChecked(False)
-        second.setChecked(not second.isChecked())
+        commodities.setChecked(True)
+        second.setChecked(False)
         assert _generate_lit(tab) is True
 
-        commodities.setChecked(True)
-        assert _generate_lit(tab) is True, "one tick is still pending"
-        second.setChecked(not second.isChecked())
+        commodities.setChecked(False)
+        assert _generate_lit(tab) is lit_before, "only the untick is pending now"
+        assert _apply_offered(tab) is not lit_before
+        second.setChecked(True)
 
         assert _generate_lit(tab) is lit_before
+        assert _apply_offered(tab) is False
         assert tab._enhancements_dirty is lit_before
 
     @pytest.mark.parametrize("change", ["a setting", "a global.ini extraction"])
@@ -533,17 +542,17 @@ class TestGenerateFollowsTheTicks:
         """A tick made while a run goes on. A run that failed, or left the
         set out of date, lights Generate for another go, so putting the tick
         back keeps it lit."""
-        tab = _new_tab()
+        tab = self._tab_with_commodities_off()
         monkeypatch.setattr(tab, "_compute_initial_enhancements_dirty",
                             lambda keys=None: outcome == "left the set out of date")
         tab.mark_enhancements_clean()    # the launch (#292)
         tab.set_operation_running("Generating")
         box = tab._enhancements_checkboxes[COMMODITIES]
-        box.setChecked(False)
+        box.setChecked(True)
 
         tab.set_operation_idle(outcome != "failed")
         assert _generate_lit(tab) is True, "the tick is still pending"
-        box.setChecked(True)
+        box.setChecked(False)
 
         assert _generate_lit(tab) is lit
 
@@ -553,7 +562,7 @@ class TestGenerateFollowsTheTicks:
         """A switch re-reads the new channel's set. A tick still pending keeps
         Generate lit, and putting it back shows the new channel's answer,
         judged on the saved categories as a finished run's is."""
-        tab = _new_tab()
+        tab = self._tab_with_commodities_off()
         asked = []
 
         def answer(keys=None):
@@ -563,13 +572,14 @@ class TestGenerateFollowsTheTicks:
         monkeypatch.setattr(tab, "_compute_initial_enhancements_dirty", answer)
         tab.mark_enhancements_dirty()    # the old channel needed a run
         box = tab._enhancements_checkboxes[COMMODITIES]
-        box.setChecked(False)
+        box.setChecked(True)
 
         tab.refresh_enhancements_dirty_state()
 
         assert _generate_lit(tab) is True
-        assert COMMODITIES in asked[-1], "the saved set, not the ticks on screen"
-        box.setChecked(True)
+        assert asked[-1] and COMMODITIES not in asked[-1], (
+            "the saved set, not the ticks on screen")
+        box.setChecked(False)
         assert _generate_lit(tab) is new_answer
 
     def test_a_run_starting_meanwhile_puts_it_back_clean(self, qapp, isolated_settings):
@@ -587,23 +597,25 @@ class TestGenerateFollowsTheTicks:
         assert _generate_lit(tab) is False
 
     @pytest.mark.parametrize("lit_before", [False, True])
-    def test_a_saved_untick_puts_it_back(self, qapp, isolated_settings, lit_before):
-        """An untick only sets its category's files aside, so saving it (Apply
-        Enhancements, the category Apply) leaves nothing new to build and
+    def test_an_untick_needs_no_generation(self, qapp, isolated_settings, lit_before):
+        """An untick only sets its category's files aside, so there is nothing
+        new to build, pending or saved (by Apply Enhancements), and
         Generate shows what it showed before. It stayed lit as if a run were
         due, after Apply Now at close too (the user's test)."""
-        _seed_generated_output()
+        write_generated_set()
         tab = _new_tab()
         if lit_before:
             tab.mark_enhancements_dirty()
         else:
             tab.mark_enhancements_clean()
         tab._enhancements_checkboxes[COMMODITIES].setChecked(False)
-        assert _generate_lit(tab) is True
+        assert _generate_lit(tab) is lit_before
+        assert _apply_offered(tab) is not lit_before
 
         assert tab.apply_pending_category_changes(reload=False) is True
 
         assert _generate_lit(tab) is lit_before
+        assert _apply_offered(tab) is False
 
     def test_a_saved_tick_keeps_it_lit(self, qapp, isolated_settings):
         """A tick turns a category on whose files may be missing, or set
@@ -621,48 +633,54 @@ class TestGenerateFollowsTheTicks:
     def test_apply_now_at_close_puts_it_back(self, window, tmp_path, monkeypatch):
         """The user's test on a real window: a category unticked, then Apply
         Now when closing, which runs Apply Enhancements. The untick reaches
-        the game, and Generate goes back to grey."""
+        the game, and the bar has nothing left to do."""
         game = tmp_path / "game" / "global.ini"
         monkeypatch.setattr(AppSettings, "get_game_install_path",
                             staticmethod(lambda: str(game.parent)))
         monkeypatch.setattr(AppSettings, "get_global_ini_path",
                             staticmethod(lambda language=None: game))
         _seed_strings("")
+        write_generated_set()
         window.perform_merge_and_reload()
         tab = window.enhancements_tab
-        tab.mark_enhancements_clean()
+        tab.refresh_enhancements_dirty_state()
         tab._enhancements_checkboxes[COMMODITIES].setChecked(False)
-        assert _generate_lit(tab) is True
+        assert _apply_offered(tab) is True
 
         assert window.apply_to_game() is True
 
         assert AppSettings.get_enhancement_category_enabled(COMMODITIES) is False
+        assert _apply_offered(tab) is False
         assert _generate_lit(tab) is False
 
-    def test_after_a_revert_the_old_answer_is_gone(self, qapp, isolated_settings):
+    @pytest.mark.parametrize("generated", [True, False])
+    def test_categories_saved_elsewhere_light_it_for_missing_files(
+            self, qapp, isolated_settings, monkeypatch, generated):
         """Import Settings and the category question save new categories and
-        put the boxes on them, so the answer from before the old ticks no
-        longer fits, and Generate stays as it is."""
-        tab = _new_tab()
+        put the boxes on them. One turned on that way lights Generate while it
+        has no files, and ticks made and put back after it change nothing."""
+        tab = self._tab_with_commodities_off()
+        monkeypatch.setattr(tab, "_compute_initial_enhancements_dirty",
+                            lambda keys: COMMODITIES in keys and not generated)
         tab.mark_enhancements_clean()
         box = tab._enhancements_checkboxes[COMMODITIES]
-        box.setChecked(False)
-        AppSettings.set_enhancement_category_enabled(COMMODITIES, False)    # imported
+        AppSettings.set_enhancement_category_enabled(COMMODITIES, True)    # imported
         tab.revert_category_checkboxes()
-        assert _generate_lit(tab) is True
+        assert box.isChecked() is True
+        assert _generate_lit(tab) is not generated
 
-        box.setChecked(True)
-        box.setChecked(False)    # back to the saved set
+        box.setChecked(False)
+        box.setChecked(True)    # back to the saved set
 
-        assert _generate_lit(tab) is True
+        assert _generate_lit(tab) is not generated
 
 
 class TestARunningJobKeepsPendingTicksPending:
-    """While an extraction or a generation runs (#483) Apply Category Changes
-    is locked, because saving a tick renames INIs in the folder a generation
+    """While an extraction or a generation runs (#483) no tick is saved,
+    because saving one renames INIs in the folder a generation
     writes and reloads mid-run. The paths that save pending ticks for the
-    user (Apply Enhancements, Export Settings, Preview Apply) must not get
-    round that lock, so they save nothing then and the tick stays pending."""
+    user (Apply Enhancements, Export Settings, Preview Apply)
+    save nothing then, and the tick stays pending."""
 
     def test_a_locked_tab_saves_no_tick_and_reloads_nothing(self, qapp, isolated_settings):
         _seed_generated_output()
@@ -680,35 +698,35 @@ class TestARunningJobKeepsPendingTicksPending:
             assert (enh_dir / fn).exists()
             assert not (enh_dir / (fn + ".disabled")).exists()
         assert reloads == []
-        tab._apply_category_changes()    # the button's own net, as before
-        assert AppSettings.get_enhancement_category_enabled(COMMODITIES) is True
-        assert reloads == []
         tab.set_changes_locked(False)
         assert tab.apply_pending_category_changes(reload=False) is True    # the control
         assert AppSettings.get_enhancement_category_enabled(COMMODITIES) is False
 
-    def test_the_lock_and_the_category_apply_button(self, qapp, isolated_settings):
+    def test_the_lock_and_the_bars_button(self, qapp, isolated_settings, monkeypatch):
         tab = _new_tab()
+        monkeypatch.setattr(tab, "_compute_initial_enhancements_dirty", lambda keys: False)
+        tab.mark_enhancements_clean()
         box = tab._enhancements_checkboxes[COMMODITIES]
         other = next(key for key in tab._enhancements_checkboxes if key != COMMODITIES)
         box.setChecked(False)
-        assert tab._apply_categories_btn.isEnabled() is True
+        assert _apply_offered(tab) is True
 
         tab.set_changes_locked(True, "a job is running")
-        assert tab._apply_categories_btn.isEnabled() is False
+        assert _apply_offered(tab) is False
         tab.revert_category_checkboxes([other])    # a tick pending on another category stays
-        assert tab._apply_categories_btn.isEnabled() is False, "still locked"
+        assert _apply_offered(tab) is False, "still locked"
         box.setChecked(True)
         box.setChecked(False)
-        assert tab._apply_categories_btn.isEnabled() is False, "a tick does not unlock it"
+        assert _apply_offered(tab) is False, "a tick does not unlock it"
+        assert _generate_lit(tab) is False
 
         tab.set_changes_locked(False)
-        assert tab._apply_categories_btn.isEnabled() is True
+        assert _apply_offered(tab) is True
 
     @pytest.mark.parametrize("lit_before", [False, True])
     def test_locking_is_not_a_tick_change(self, qapp, isolated_settings, lit_before):
-        """The lock calls the button refresh, not the tick handler, which
-        would tell MainWindow the ticks changed and move Generate's record."""
+        """The lock calls the bar's refresh, not the tick handler, which
+        would tell MainWindow the ticks changed."""
         tab = _new_tab()
         if lit_before:
             tab.mark_enhancements_dirty()
@@ -717,14 +735,13 @@ class TestARunningJobKeepsPendingTicksPending:
         tab._enhancements_checkboxes[COMMODITIES].setChecked(False)
         told = []
         tab.category_ticks_changed.connect(told.append)
-        record = tab._generate_dirty_without_ticks
-        assert record is lit_before
 
         tab.set_changes_locked(True, "a job is running")
         tab.set_changes_locked(False)
 
         assert told == []
-        assert tab._generate_dirty_without_ticks is record
+        assert _generate_lit(tab) is lit_before
+        assert _apply_offered(tab) is not lit_before
 
     def test_apply_enhancements_keeps_the_tick_and_stays_red(self, window, tmp_path,
                                                              monkeypatch):
@@ -788,7 +805,7 @@ class TestTheCategoryQuestionKeepsOtherTicks:
 
         assert pending.isChecked() is False
         assert AppSettings.get_enhancement_category_enabled(COMMODITIES) is True
-        assert tab._apply_categories_btn.isEnabled() is True
+        assert tab.has_pending_category_changes() is True
         assert AppSettings.get_enhancement_category_enabled(offered) is True
         assert tab._enhancements_checkboxes[offered].isChecked() is True
 
@@ -815,7 +832,6 @@ class TestTheCategoryQuestionKeepsOtherTicks:
         assert AppSettings.get_enhancement_category_enabled(offered) is False
         assert tab._enhancements_checkboxes[offered].isChecked() is False
         assert tab.has_pending_category_changes() is False
-        assert tab._apply_categories_btn.isEnabled() is False
 
     def test_a_pending_untick_is_left_out_of_the_offer(self, window, monkeypatch):
         """The question ticks what it offers, so a category unticked and not
@@ -921,14 +937,13 @@ class TestPreviewApplyShowsTheTicksOnScreen:
         window.config_tab._preview_btn.click()
 
         assert seen == [False]
-        assert window.enhancements_tab._apply_categories_btn.isEnabled() is False
+        assert window.enhancements_tab.has_pending_category_changes() is False
 
 
 class TestLeavingTheTabKeepsPendingTicks:
     def test_switching_tabs_and_back_keeps_the_untick(self, window):
         """A real window: leaving the Enhancements tab used to put the tick
-        back with no warning. Now it stays, unsaved, with the category Apply
-        button still lit."""
+        back with no warning. Now it stays, unsaved and still pending."""
         tab = window.enhancements_tab
         box = tab._enhancements_checkboxes[COMMODITIES]
         assert box.isChecked() is True
@@ -940,7 +955,7 @@ class TestLeavingTheTabKeepsPendingTicks:
         window.tabs.setCurrentIndex(window._enhancements_tab_index)
 
         assert box.isChecked() is False
-        assert tab._apply_categories_btn.isEnabled() is True
+        assert tab.has_pending_category_changes() is True
         assert AppSettings.get_enhancement_category_enabled(COMMODITIES) is True
 
 

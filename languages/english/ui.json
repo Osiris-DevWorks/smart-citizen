@@ -1278,20 +1278,12 @@
     }
   },
   "enhancements": {
-    "title": {
-      "ht": "Enhancements",
-      "at": ""
-    },
-    "desc": {
-      "ht": "Optional features that extend the base localization data: category toggles for the enhancement generator, a favorites prefix for the in-game ship list, and a Tag Builder that customizes the bracketed name tags on components, missiles, ship weapons, commodities, and armor.",
-      "at": ""
-    },
     "enhancements_group": {
       "ht": "Localization Enhancements",
       "at": ""
     },
-    "enhancements_desc": {
-      "ht": "Select which enhancement categories to include. Click Apply to save changes. Enhancements are generated from your installed Data.p4k.",
+    "categories_desc": {
+      "ht": "Select which enhancement categories to include. Enhancements are generated from your installed Data.p4k.",
       "at": ""
     },
     "cat_desc_ships": {
@@ -1330,6 +1322,10 @@
       "ht": "Generate Enhancements",
       "at": ""
     },
+    "apply_when_done": {
+      "ht": "Apply to game when done",
+      "at": ""
+    },
     "favorites_group": {
       "ht": "Favorites",
       "at": ""
@@ -1346,20 +1342,20 @@
       "ht": "Tag Builder",
       "at": ""
     },
-    "tag_builder_desc": {
-      "ht": "Customizes the bracketed name tags on components, missiles, ship weapons, commodities, and armor, plus the route on hauling mission titles. Changes take effect after clicking Save Tag Changes and re-running Generate Enhancements.",
+    "tags_desc": {
+      "ht": "Customizes the bracketed name tags on components, missiles, ship weapons, commodities, and armor. Changes take effect after re-running Generate Enhancements.",
       "at": ""
     },
     "preview_label": {
       "ht": "Preview:",
       "at": ""
     },
-    "annotate_mission_descs_cb": {
-      "ht": "Annotate components and armor in mission descriptions",
+    "preview_hint": {
+      "ht": "Bright text is what Smart Citizen adds. Dimmed text is the game's own.",
       "at": ""
     },
-    "apply_tag_changes_btn": {
-      "ht": "Save Tag Changes",
+    "annotate_mission_descs_cb": {
+      "ht": "Annotate components and armor in mission descriptions",
       "at": ""
     },
     "reset_defaults_btn": {
@@ -1490,10 +1486,6 @@
       "ht": "Append each mineable ore's base Resource Signature to its own display name (e.g. \"Aluminium (RS 4285)\"), so it shows up everywhere the game renders that name -- including the mission tracker. Independent of Resource Signatures under Mission Detail Fields. Takes effect on the next Generate Enhancements.",
       "at": ""
     },
-    "apply_categories_tooltip": {
-      "ht": "Save category selection. Unchecked categories will be disabled.",
-      "at": ""
-    },
     "generate_enabled_tooltip": {
       "ht": "Generate enhanced localization files from your game's Data.p4k.\nDataForge data will be extracted automatically if not already cached\n(first run takes a few minutes; subsequent runs are fast).",
       "at": ""
@@ -1503,7 +1495,7 @@
       "at": ""
     },
     "favorite_prefix_tooltip": {
-      "ht": "Character prepended to favorited ship names so they sort to the top of the in-game ship list. Click Apply Prefix after changing to update all existing favorites.",
+      "ht": "Character prepended to favorited ship names so they sort to the top of the in-game ship list. Click Apply after changing to update all existing favorites.",
       "at": ""
     },
     "rep_xp_label_tooltip": {
@@ -1527,15 +1519,7 @@
       "at": ""
     },
     "reset_tag_tooltip": {
-      "ht": "Restore the default pattern, mapping, and ordering on every Tag Builder tab (this also turns the optional Commodities and Armor tags back off). The tag configs are not saved or regenerated until you click Save Tag Changes or Generate Enhancements, but the Mission Titles tab's General Tags save as soon as they change, so Reset puts them back to their defaults straight away.",
-      "at": ""
-    },
-    "tag_enabled_tooltip": {
-      "ht": "Save the tag configs on every Tag Builder tab and re-run the enhancement generator. New tags appear in-game after the next Apply Enhancements.",
-      "at": ""
-    },
-    "tag_disabled_tooltip": {
-      "ht": "Already saved — no Tag Builder changes since the last save.",
+      "ht": "Restore the default pattern, mapping, and ordering on every Tag Builder tab (this also turns the optional Commodities and Armor tags back off). The tag configs are not saved or regenerated until you click Generate Enhancements.",
       "at": ""
     },
     "generating_enhancements_tooltip": {
@@ -1802,16 +1786,12 @@
       "ht": "Show Resource Signature (RS) Tags",
       "at": ""
     },
+    "mt_reset_tooltip": {
+      "ht": "Restore the Mission Titles defaults. The General Tags save as soon as they change, so Reset puts them back to their defaults straight away.",
+      "at": ""
+    },
     "mt_preview_route_off": {
       "ht": "Preview:  {display} [50 REP]  (route off)",
-      "at": ""
-    },
-    "mt_preview_route_on": {
-      "ht": "Preview:  {display} [50 REP]",
-      "at": ""
-    },
-    "tag_preview": {
-      "ht": "Preview:  {content}",
       "at": ""
     },
     "tag_preview_no_tag": {

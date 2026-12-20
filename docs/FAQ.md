@@ -25,7 +25,7 @@ That said: the way you use Smart Citizen is at your own risk. Our changes should
 
 ## What files does Smart Citizen modify?
 
-Just one, and only when you click **Apply Enhancements**:
+Just one, and only when you click **Apply Enhancements**, or **Generate Enhancements** with **Apply to game when done** ticked:
 
 - `StarCitizen\<channel>\data\Localization\<language>\global.ini` — the game's localization file for the channel (LIVE, PTU, etc.) and language you've selected. Smart Citizen backs up the existing file first, then writes the merged result.
 - It also makes sure `g_language` is set in your `user.cfg` so the game loads the right localization. Nothing else in your game install is touched.

@@ -1278,21 +1278,13 @@
     }
   },
   "enhancements": {
-    "title": {
-      "ht": "",
-      "at": "Erweiterungen"
-    },
-    "desc": {
-      "ht": "",
-      "at": "Optionale Funktionen, die die Basis-Lokalisierungsdaten erweitern: Kategorie-Umschalter für den Erweiterungsgenerator, ein Favoriten-Präfix für die In-Game-Schiffsliste und ein Tag-Generator, der die eingeklammerten Namens-Tags von Komponenten, Raketen, Schiffswaffen, Rohstoffen und Rüstungen anpasst."
-    },
     "enhancements_group": {
       "ht": "",
       "at": "Lokalisierungserweiterungen"
     },
-    "enhancements_desc": {
+    "categories_desc": {
       "ht": "",
-      "at": "Wähle aus, welche Erweiterungskategorien einbezogen werden sollen. Auf Anwenden klicken, um Änderungen zu speichern. Erweiterungen werden aus deiner installierten Data.p4k erzeugt."
+      "at": "Wähle aus, welche Erweiterungskategorien einbezogen werden sollen. Erweiterungen werden aus deiner installierten Data.p4k erzeugt."
     },
     "cat_desc_ships": {
       "ht": "",
@@ -1330,6 +1322,10 @@
       "ht": "",
       "at": "Erweiterungen erstellen"
     },
+    "apply_when_done": {
+      "ht": "",
+      "at": "Danach auf das Spiel anwenden"
+    },
     "favorites_group": {
       "ht": "",
       "at": "Favoriten"
@@ -1346,21 +1342,21 @@
       "ht": "",
       "at": "Tag-Generator"
     },
-    "tag_builder_desc": {
+    "tags_desc": {
       "ht": "",
-      "at": "Passt die eingeklammerten Namens-Tags von Komponenten, Raketen, Schiffswaffen, Rohstoffen und Rüstungen sowie die Route in Frachtmissionstiteln an. Änderungen wirken sich aus, nachdem du auf „Tag-Änderungen speichern“ geklickt und „Erweiterungen erstellen“ erneut ausgeführt hast."
+      "at": "Passt die eingeklammerten Namens-Tags von Komponenten, Raketen, Schiffswaffen, Rohstoffen und Rüstungen an. Änderungen wirken sich aus, nachdem du „Erweiterungen erstellen“ erneut ausgeführt hast."
     },
     "preview_label": {
       "ht": "",
       "at": "Vorschau:"
     },
+    "preview_hint": {
+      "ht": "",
+      "at": "Heller Text ist das, was Smart Citizen hinzufügt. Abgedunkelter Text stammt vom Spiel selbst."
+    },
     "annotate_mission_descs_cb": {
       "ht": "",
       "at": "Komponenten und Rüstungen in Missionsbeschreibungen kennzeichnen"
-    },
-    "apply_tag_changes_btn": {
-      "ht": "",
-      "at": "Tag-Änderungen speichern"
     },
     "reset_defaults_btn": {
       "ht": "",
@@ -1486,10 +1482,6 @@
       "ht": "",
       "at": "Benennt Exec-Hangar- (PYX) und Wikelo- (WIK) Schiffsvarianten um, sodass ein Suffix hinzugefügt wird, das sie von der regulären Pledge-Store-Version unterscheidet (z. B. „Anvil F8C Lightning PYX“). Wirkt sich beim nächsten „Erweiterungen erstellen“ aus."
     },
-    "apply_categories_tooltip": {
-      "ht": "",
-      "at": "Kategorieauswahl speichern. Nicht aktivierte Kategorien werden deaktiviert."
-    },
     "generate_enabled_tooltip": {
       "ht": "",
       "at": "Erweiterte Lokalisierungsdateien aus der Data.p4k deines Spiels erstellen.\nDataForge-Daten werden automatisch extrahiert, falls noch nicht zwischengespeichert\n(der erste Durchlauf dauert einige Minuten; nachfolgende Durchläufe sind schnell)."
@@ -1500,7 +1492,7 @@
     },
     "favorite_prefix_tooltip": {
       "ht": "",
-      "at": "Zeichen, das favorisierten Schiffsnamen vorangestellt wird, damit sie in der In-Game-Schiffsliste ganz oben einsortiert werden. Nach einer Änderung auf „Präfix anwenden“ klicken, um alle vorhandenen Favoriten zu aktualisieren."
+      "at": "Zeichen, das favorisierten Schiffsnamen vorangestellt wird, damit sie in der In-Game-Schiffsliste ganz oben einsortiert werden. Nach einer Änderung auf „Anwenden“ klicken, um alle vorhandenen Favoriten zu aktualisieren."
     },
     "rep_xp_label_tooltip": {
       "ht": "",
@@ -1524,15 +1516,7 @@
     },
     "reset_tag_tooltip": {
       "ht": "",
-      "at": "Das Standardmuster, die Zuordnung und die Reihenfolge auf jedem Tab des Tag-Generators wiederherstellen (schaltet auch die optionalen Rohstoff- und Rüstungs-Tags wieder aus). Die Tag-Konfigurationen werden erst gespeichert oder neu erzeugt, wenn du auf „Tag-Änderungen speichern“ oder „Erweiterungen erstellen“ klickst, aber die Allgemeinen Tags im Tab Mission Titles werden bei jeder Änderung sofort gespeichert, daher setzt Zurücksetzen sie sofort auf ihre Standardwerte."
-    },
-    "tag_enabled_tooltip": {
-      "ht": "",
-      "at": "Die Tag-Konfigurationen aller Tabs des Tag-Generators speichern und den Erweiterungsgenerator erneut ausführen. Neue Tags erscheinen im Spiel nach dem nächsten „Erweiterungen anwenden“."
-    },
-    "tag_disabled_tooltip": {
-      "ht": "",
-      "at": "Bereits gespeichert — keine Änderungen am Tag-Generator seit dem letzten Speichern."
+      "at": "Das Standardmuster, die Zuordnung und die Reihenfolge auf jedem Tab des Tag-Generators wiederherstellen (schaltet auch die optionalen Rohstoff- und Rüstungs-Tags wieder aus). Die Tag-Konfigurationen werden erst gespeichert oder neu erzeugt, wenn du auf „Erweiterungen erstellen“ klickst."
     },
     "generating_enhancements_tooltip": {
       "ht": "",
@@ -1790,17 +1774,13 @@
       "ht": "",
       "at": "Ressourcensignatur-Tags (RS) anzeigen"
     },
+    "mt_reset_tooltip": {
+      "ht": "",
+      "at": "Die Standardwerte von Mission Titles wiederherstellen. Die Allgemeinen Tags werden bei jeder Änderung sofort gespeichert, daher setzt Zurücksetzen sie sofort auf ihre Standardwerte."
+    },
     "mt_preview_route_off": {
       "ht": "",
       "at": "Vorschau:  {display} [50 REP]  (Route aus)"
-    },
-    "mt_preview_route_on": {
-      "ht": "",
-      "at": "Vorschau:  {display} [50 REP]"
-    },
-    "tag_preview": {
-      "ht": "",
-      "at": "Vorschau:  {content}"
     },
     "tag_preview_no_tag": {
       "ht": "",

@@ -748,6 +748,9 @@ class AppSettings:
     # for the full history (shipped bundled with the breakdown, then pulled
     # for being too broad, now split into its own toggle).
     RS_ORE_NAME_ANNOTATIONS = "enhancements/rs_ore_name_annotations"
+    # Whether the Enhancements tab's Generate goes on to apply to the game
+    # once it is done (4.0.1). On by default.
+    APPLY_WHEN_DONE = "enhancements/apply_when_done"
     OWNED_ITEMS = "owned_items"      # #157: blueprint items the user owns (JSON list of names)
     # #222: newest "Received Blueprint" log event a BP Scan has already
     # consumed, so a re-scan only imports genuinely new blueprints. Per-channel
@@ -1562,6 +1565,11 @@ class AppSettings:
         s.sync()
 
     @staticmethod
+    def tag_config_key(category: str) -> str:
+        """The settings key of *category*'s Tag Builder config."""
+        return f"tag_builder/{category}/config"
+
+    @staticmethod
     def get_tag_config(category: str):
         """Return the user's TagConfig for *category*, or the default if absent/bad.
 
@@ -1573,7 +1581,7 @@ class AppSettings:
         # at module load time would create a circular import for callers that
         # do `from src.utils.settings import AppSettings` very early.
         from src.utils.tag_builder import TagConfig, default_config
-        raw = AppSettings.settings().value(f"tag_builder/{category}/config", "", type=str)
+        raw = AppSettings.settings().value(AppSettings.tag_config_key(category), "", type=str)
         if not raw:
             return default_config(category)
         try:
@@ -1604,7 +1612,7 @@ class AppSettings:
                 if cfg.separator == "none":
                     cfg.separator = "pipe"
                     AppSettings.settings().setValue(
-                        f"tag_builder/{category}/config", cfg.to_json()
+                        AppSettings.tag_config_key(category), cfg.to_json()
                     )
                 AppSettings.settings().setValue(marker, True)
                 AppSettings.settings().sync()
@@ -1685,7 +1693,7 @@ class AppSettings:
     def set_tag_config(category: str, config) -> None:
         """Persist *config* (a TagConfig) for *category* as a JSON blob."""
         AppSettings.settings().setValue(
-            f"tag_builder/{category}/config", config.to_json()
+            AppSettings.tag_config_key(category), config.to_json()
         )
 
     @staticmethod
@@ -1766,6 +1774,16 @@ class AppSettings:
             AppSettings.RS_ORE_NAME_ANNOTATIONS, bool(enabled)
         )
         AppSettings.settings().sync()
+
+    @staticmethod
+    def get_apply_when_done() -> bool:
+        """Whether the Enhancements tab's Generate applies to the game once it
+        is done (default True)."""
+        return bool(AppSettings.settings().value(AppSettings.APPLY_WHEN_DONE, True, type=bool))
+
+    @staticmethod
+    def set_apply_when_done(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.APPLY_WHEN_DONE, bool(enabled))
 
     @staticmethod
     def get_owned_items() -> set:
@@ -4130,14 +4148,14 @@ class AppSettings:
         The set in *folder* is in progress from here on, so a run cut off or
         failed before it writes its stamp reads as out of date, and the next
         start offers to generate it again. The tag-config stamp is left alone:
-        the Save Tag Changes button already lights when the live config
-        differs from it. Like the setters, an OSError is only logged."""
+        the Enhancements tab already sees when the live config differs from
+        it. Like the setters, an OSError is only logged."""
         AppSettings._write_stamp(folder, AppSettings.ENHANCEMENTS_STAMP_NAME, "")
 
     # Marker file stamped into a language's enhancement dir recording which
     # Tag Builder config its enhancements were generated against. Sibling of
     # ENHANCEMENTS_STAMP_NAME: that one tracks the DataForge *build*, this one
-    # tracks the *tag config*, so the Save Tag Changes button can do a real
+    # tracks the *tag config*, so the Enhancements tab can do a real
     # per-channel freshness check on switch instead of always lighting up.
     TAG_CONFIG_STAMP_NAME = ".tag_config_stamp"
 
@@ -4175,6 +4193,59 @@ class AppSettings:
             AppSettings.get_all_tag_configs(),
             AppSettings.get_tag_annotate_mission_descs(),
         )
+
+    # What a set was generated with, beside its two stamps: every setting that
+    # shapes its text, by its settings key, so the Enhancements tab can name
+    # the ones changed since, after a restart too. JSON. A set generated
+    # before 4.0.1 has none.
+    GENERATED_WITH_NAME = ".generated_with"
+
+    @staticmethod
+    def generation_settings() -> dict:
+        """Every setting that shapes the text a generation writes, by its
+        settings key, as saved now. Not the categories, which decide which
+        files are written, nor the [BP Complete] title tag, which is woven in
+        on load."""
+        return {
+            AppSettings.STATS_PREPEND: AppSettings.get_stats_prepend(),
+            AppSettings.STANDARDIZE_EARNABLE_SHIP_NAMES:
+                AppSettings.get_standardize_earnable_ship_names(),
+            AppSettings.RS_ORE_NAME_ANNOTATIONS: AppSettings.get_rs_ore_name_annotations(),
+            AppSettings.TAG_ANNOTATE_MISSION_DESCS: AppSettings.get_tag_annotate_mission_descs(),
+            AppSettings.SHIPS_PER_TYPE: AppSettings.get_ships_per_type(),
+            AppSettings.REP_XP_LABEL: AppSettings.get_rep_xp_label(),
+            AppSettings.MISSION_HEADER_EM_TAG: AppSettings.get_mission_header_em_tag(),
+            **{AppSettings._MISSION_HEADER_SETTING[name]: text
+               for name, text in AppSettings.get_mission_headers().items()},
+            **{AppSettings._MISSION_FIELD_SETTING[field]: on
+               for field, on in AppSettings.get_mission_detail_fields().items()},
+            **{AppSettings._MISSION_TITLE_TAG_SETTING[tag]: on
+               for tag, on in AppSettings.get_mission_title_tags().items()
+               if tag != AppSettings.MISSION_TITLE_TAG_BP_COMPLETE},
+            **{AppSettings.tag_config_key(category): config.to_json()
+               for category, config in AppSettings.get_all_tag_configs().items()},
+        }
+
+    @staticmethod
+    def get_generated_with(language: "str | None" = None) -> dict:
+        """The :meth:`generation_settings` *language*'s enhancements were
+        generated with, or {} when nothing says."""
+        record = AppSettings.get_enhancements_dir(language) / AppSettings.GENERATED_WITH_NAME
+        try:
+            settings = json.loads(read_bytes_retrying(record).decode("utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return settings if isinstance(settings, dict) else {}
+
+    @staticmethod
+    def set_generated_with(settings: dict, language: "str | None" = None, *,
+                           folder: "Path | None" = None) -> None:
+        """Record what a run was handed, *folder* as for
+        :meth:`set_enhancements_stamp`."""
+        if folder is None:
+            folder = AppSettings.get_enhancements_dir(language)
+        AppSettings._write_stamp(folder, AppSettings.GENERATED_WITH_NAME,
+                                 json.dumps(settings, ensure_ascii=False, sort_keys=True))
 
     @staticmethod
     def get_language_source_override(language: str) -> str:
@@ -4730,6 +4801,7 @@ class AppSettings:
             AppSettings.AUTO_WRITE_ENABLED: False,
             AppSettings.STANDARDIZE_EARNABLE_SHIP_NAMES: False,
             AppSettings.RS_ORE_NAME_ANNOTATIONS: True,
+            AppSettings.APPLY_WHEN_DONE: True,
             AppSettings.ONEDRIVE_WARNING_DISMISSED: False,
             AppSettings.TUTORIAL_DISABLED: False,
             AppSettings.MINIMIZE_TO_TRAY: False,
@@ -4772,7 +4844,7 @@ class AppSettings:
         # it is what lets an import reset a customised Tag Builder back to
         # stock rather than leaving the customisation in place.
         defaults.update({
-            f"tag_builder/{cat}/config": "" for cat in DEFAULT_TAG_CONFIGS
+            AppSettings.tag_config_key(cat): "" for cat in DEFAULT_TAG_CONFIGS
         })
         return defaults
 

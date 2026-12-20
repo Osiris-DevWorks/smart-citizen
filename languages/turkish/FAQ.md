@@ -25,7 +25,7 @@ Yine de: Smart Citizen'ı nasıl kullandığınız kendi sorumluluğunuzdadır. 
 
 ## Smart Citizen hangi dosyaları değiştirir?
 
-Yalnızca birini ve yalnızca **Geliştirmeleri Uygula**'ya tıkladığınızda:
+Yalnızca birini ve yalnızca **Geliştirmeleri Uygula**'ya veya **Bitince oyuna uygula** işaretliyken **Geliştirmeleri Oluştur**'a tıkladığınızda:
 
 - `StarCitizen\<kanal>\data\Localization\<dil>\global.ini` — seçtiğiniz kanal (LIVE, PTU vb.) ve dil için oyunun yerelleştirme dosyası. Smart Citizen önce mevcut dosyayı yedekler, ardından birleştirilmiş sonucu yazar.
 - Ayrıca oyunun doğru yerelleştirmeyi yüklemesi için `user.cfg` dosyanızda `g_language` değerinin ayarlı olduğundan emin olur. Oyun kurulumunuzdaki başka hiçbir şeye dokunulmaz.
