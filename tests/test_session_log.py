@@ -86,6 +86,7 @@ def test_it_reads_as_an_export_always_has(made):
     ("src.utils.blueprint_log_scanner", "Blueprint log scan skipped", "blueprint_tracker"),
     ("src.parser.ini_parser", "Loaded 91358 entries from global", "string_editor"),
     ("src.utils.pak_extractor", "Running unp4k", "config"),
+    ("src.utils.dcb_items", "Could not read the items in item_database.json", "config"),
     ("src.main", "Application window shown", ""),
     ("src.utils.crash_handler", "Failed to write crash dump", ""),
     # The two that log about everything go by what they say.
