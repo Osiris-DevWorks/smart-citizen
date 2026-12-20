@@ -357,7 +357,9 @@ class TestAClearedRowReadsAsALoadWould:
             _reload(window, reload)
 
         assert _entry(window, "k_new").status == "New"
-        assert "k_new" in window._apply_merge_inputs().discarded_new_keys
+        sources, hierarchy, _categories = load_sources_from_settings()
+        merged = window._build_apply_merged_dict(sources, hierarchy)
+        assert set(merged) == {"k_one", "k_two"}
 
 
 class TestUnsavedEditsStillSurvive:

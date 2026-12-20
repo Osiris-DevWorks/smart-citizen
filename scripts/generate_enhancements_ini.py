@@ -858,7 +858,9 @@ def _synthesize_description(root: ET.Element, xml_file: Path, key: str) -> str:
     """Build a synthetic description from XML attributes when base.ini has no entry.
 
     Returns the richest available description so discovered items still appear
-    in the table with useful context.
+    in the table with useful context. Its lines are joined with the literal
+    "\\n" every loc string uses: a real line break ends the entry in the INI,
+    which lost everything after the first line.
     """
     parts: list[str] = []
 
@@ -906,7 +908,7 @@ def _synthesize_description(root: ET.Element, xml_file: Path, key: str) -> str:
         if sig:
             parts.append(f"{_t('Tracking')}: {sig}")
 
-    return "\n".join(parts) if parts else key.replace("_", " ")
+    return "\\n".join(parts) if parts else key.replace("_", " ")
 
 
 # ── Tag emitters ─────────────────────────────────────────────────────────────

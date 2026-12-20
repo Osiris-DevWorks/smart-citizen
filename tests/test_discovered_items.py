@@ -116,6 +116,30 @@ class TestSynthesizeDescription:
         result = gen_module._synthesize_description(root, xml_file, "item_DescSHLD_TestComp")
         assert "Item Type: ShieldGenerator" in result
 
+    def test_several_lines_stay_one_entry(self, gen_module, tmp_path):
+        """Its parts are joined with the literal "\\n" loc strings use. A real
+        line break ended the entry in the INI, so a discovered missile lost
+        its tracking line and every stat, and a discovered ship its own."""
+        xml_file = tmp_path / "test_missile.xml"
+        xml_file.write_text("""<EntityClassDefinition>
+          <Components>
+            <targetingParams trackingSignalType="Infrared"/>
+            <Localization Name="@item_NameMISL_New" Description="@item_DescMISL_New"/>
+          </Components>
+        </EntityClassDefinition>""", encoding="utf-8")
+        expected = "item_NameMISL_New\\nTracking: Infrared"
+        root = ET.parse(xml_file).getroot()
+        assert gen_module._synthesize_description(root, xml_file, "item_DescMISL_New") == expected
+
+        found = gen_module.scan_entity_dir(tmp_path, lambda root: "Damage: 5", loc={})
+        from src.parser.ini_parser import parse_ini_file
+        ini = tmp_path / "missile_enhancements.ini"
+        gen_module.write_ini(ini, found)
+        text = parse_ini_file(ini)["item_DescMISL_New"]
+        assert text == found["item_DescMISL_New"]
+        assert text.startswith(expected)
+        assert text.endswith("Damage: 5")
+
 
 # ── scan_entity_dir discovery ────────────────────────────────────────────────
 

@@ -31,14 +31,16 @@ def validate_applied_file(
     written_path: Path,
     cache_dir: Path,
     stock_keys: set[str] | None = None,
+    added_keys: set[str] | None = None,
 ) -> str:
     """Validate the written global.ini against the stock base.ini.
 
     Checks (1) that the file starts with a UTF-8 BOM — required by the
     game's own loc-string loader, see ``_UTF8_BOM`` above — and (2) that
-    every key in base.ini is present in the written file. Values are
-    allowed to differ. Extra keys (from components/contracts/commodities
-    sources) are expected and not treated as errors.
+    the written file has exactly the keys it should: every key in base.ini
+    and the New strings Apply added on purpose (*added_keys*). Values are
+    allowed to differ. Any other extra key is reported, since nothing meant
+    to write it.
 
     Args:
         written_path: Path to the global.ini just written to the game directory.
@@ -48,6 +50,7 @@ def validate_applied_file(
             skips a redundant parse — callers that already have base.ini in
             memory should pass it here. The written-file parse always runs as
             independent verification.
+        added_keys: The keys Apply added that base.ini lacks, if any.
 
     Returns:
         Empty string if validation passed, or a human-readable warning message
@@ -91,11 +94,12 @@ def validate_applied_file(
         logger.warning(f"Validation error reading written file: {e}")
         return bom_warning
 
-    missing = stock_keys - written_keys
-    extra = written_keys - stock_keys
+    added_keys = added_keys or set()
+    missing = (stock_keys | added_keys) - written_keys
+    extra = written_keys - stock_keys - added_keys
 
     logger.info(
-        f"Validation: stock={len(stock_keys)} keys, "
+        f"Validation: stock={len(stock_keys)} keys, added={len(added_keys)}, "
         f"written={len(written_keys)} keys, "
         f"missing={len(missing)}, extra={len(extra)}, has_bom={has_bom}"
     )

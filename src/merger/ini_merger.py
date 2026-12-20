@@ -1,7 +1,7 @@
 """INI file merger for combining base and custom strings."""
 from functools import lru_cache
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Container, Dict, List, Optional
 
 from src.utils.ini_io import read_ini_text
 from src.utils.perf import timed
@@ -79,9 +79,15 @@ def merge_sources_by_hierarchy(
 
     # Sync values across key variants (e.g., item_Name_QDRV vs item_nameQDRV_SCItem).
     # Pass along which keys the user explicitly edited so a user's edit to a
-    # variant never gets silently outvoted by a longer sibling value — see
-    # sync_key_variants' docstring.
-    sync_key_variants(result, user_edited_keys=set(user_overrides) if user_overrides else None)
+    # variant never gets silently outvoted by a longer sibling value, and which
+    # keys the base source (the first one loaded) has, so a text made up for a
+    # key it lacks never replaces a real one — see sync_key_variants' docstring.
+    base_source = next((sources_dict[name] for name in hierarchy if name in sources_dict), {})
+    sync_key_variants(
+        result,
+        user_edited_keys=set(user_overrides) if user_overrides else None,
+        base_keys=base_source,
+    )
 
     return result
 
@@ -140,6 +146,7 @@ def _get_canonical_key(key: str) -> str:
 def sync_key_variants(
     merged_dict: Dict[str, str],
     user_edited_keys: Optional[set] = None,
+    base_keys: Optional[Container[str]] = None,
 ) -> None:
     """Sync values across key variants in a merged dictionary.
 
@@ -177,6 +184,11 @@ def sync_key_variants(
             variant of the same canonical key was user-edited, the longest
             of *those* wins (same tie-break as the no-override case — we
             have no ordering signal between two deliberate edits).
+        base_keys: The keys the base source (base.ini) has, if known. A key
+            it lacks is a discovered item, whose text the generator made up
+            from a file name, often longer than the real one. Such a text
+            never wins over a variant the base source has: it takes the real
+            text instead, or keeps its own where the real one is blank.
     """
     # Build a mapping of canonical → list of actual keys with that canonical
     # form, restricted to the item_Name*/item_Desc* namespace this sync is
@@ -193,6 +205,7 @@ def sync_key_variants(
         canonical_keys[canonical].append(key)
 
     user_edited_keys = user_edited_keys or ()
+    base_keys = base_keys or ()
 
     # For each canonical form with multiple variants, sync their values
     for canonical, variants in canonical_keys.items():
@@ -219,14 +232,19 @@ def sync_key_variants(
             # A user-edited variant is excluded from that "arbitrary first
             # duplicate" problem entirely — it's a deliberate choice, not a
             # data artifact — so it takes priority over the length heuristic.
+            # So do the variants the base source has over those it lacks,
+            # whose texts are made up (see base_keys).
             edited_variants = [v for v in variants if v in user_edited_keys]
-            candidates = edited_variants or variants
+            base_variants = [v for v in variants if v in base_keys]
+            candidates = edited_variants or base_variants or variants
             preferred_key = max(candidates, key=lambda v: len(merged_dict[v]))
             synced_value = merged_dict[preferred_key]
 
-            # Apply this value to all variants
+            # Apply this value to all variants. A text base.ini leaves blank
+            # stays blank, but does not wipe the one made for a key it lacks.
             for var in variants:
-                merged_dict[var] = synced_value
+                if synced_value or var in candidates:
+                    merged_dict[var] = synced_value
 
 
 @timed
@@ -241,6 +259,13 @@ def merge_ini_files(
     and writes to output as UTF-8 **with a BOM** (#261). Strips comma-based
     metadata suffixes (e.g., "key,P") from keys to match normalized
     override keys.
+
+    An override for a key the source file lacks is added at the end, each on
+    a line of its own and sorted by key. Star Citizen loads every
+    ``key=text`` line of the file, under a hash of the key, and drops a line
+    whose hash is taken, so a string the file already has keeps its place.
+    The caller decides what is in overrides_dict (strip_unwritten_new_keys
+    for Apply to Game); with nothing to add the file ends as the source does.
 
     Note: Variant key syncing happens in merge_sources_by_hierarchy(), so
     the overrides_dict already has synced values when this is called.
@@ -289,6 +314,7 @@ def merge_ini_files(
         # mismatch, but the game's own parser does — see
         # validate_applied_file's BOM check for the safety net half of
         # this fix.
+        source_keys = set()
         with open(output_path, 'w', encoding='utf-8-sig') as outfile:
             for i, line_rstrip in enumerate(source_lines):
                 # Match the old per-line shape: every line ended with '\n'
@@ -313,6 +339,7 @@ def merge_ini_files(
                 # Strip comma-based metadata suffix (e.g., "key,P" → "key")
                 # This ensures keys from different sources match up correctly
                 clean_key = key_stripped.split(',')[0].strip()
+                source_keys.add(clean_key)
 
                 # Check if we have an override for this key (using clean key)
                 if clean_key in overrides_dict:
@@ -324,6 +351,12 @@ def merge_ini_files(
                     # Keep original line (but with clean key, no metadata)
                     new_line = f"{clean_key}={value}{original_ending}"
                     outfile.write(new_line)
+
+            added_keys = sorted(key for key in overrides_dict if key not in source_keys)
+            if added_keys and not trailing_newline:
+                outfile.write('\n')  # some community files end without one
+            for key in added_keys:
+                outfile.write(f"{key}={overrides_dict[key]}\n")
 
     except PermissionError:
         # Kept as it is so Apply to Game can tell a refused game folder (a
