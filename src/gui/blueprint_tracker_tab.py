@@ -498,7 +498,11 @@ class BlueprintTrackerTab(QWidget):
             fits = taken + sum(part.width() for part in parts) + gap * (len(parts) - 1) <= room
             row.setDirection(QBoxLayout.Direction.LeftToRight if fits
                              else QBoxLayout.Direction.TopToBottom)
-            row.setSpacing(gap if fits else 4)
+            spacing = gap if fits else 4
+            # Only a change: Qt lays the page out again after every setSpacing,
+            # which brings it back here, without end.
+            if row.spacing() != spacing:
+                row.setSpacing(spacing)
 
     def refresh_styles(self) -> None:
         """Re-apply the theme's colors (MainWindow calls this after a live

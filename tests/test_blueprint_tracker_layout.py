@@ -470,7 +470,7 @@ class TestMoving:
 
     def test_only_the_moved_rows_are_drawn_again(self, make_tab, qapp, monkeypatch):
         """The list keeps its place and its rows. It used to be filled again
-        from nothing on every move, and jumped back to the top."""
+        from nothing on every move."""
         meta = {f"Blueprint {i:03}": _item(f"Blueprint {i:03}", {"Crew Wanted"}, "Armor")
                 for i in range(200)}
         tab = make_tab(meta=meta)
@@ -705,6 +705,26 @@ class TestItFits:
         for part in range(2):
             across = [rows[width][part] for width in widths]
             assert across == sorted(across) and set(across) == {False, True}
+
+    @pytest.mark.parametrize("meta, owned", [(META, ["Agni"]), ({}, ["Agni"]), ({}, [])],
+                             ids=["lists", "owned and no list", "first start"])
+    def test_it_rests_while_nobody_touches_it(self, make_tab, qapp, monkeypatch, meta, owned):
+        """Each time Qt laid the page out, the tab set a spacing that was
+        already there, for which Qt laid it out again: most of a processor
+        core, for as long as the lists showed."""
+        tab = make_tab(meta=meta, owned=owned)
+        arranged = []
+        arrange = BlueprintTrackerTab._arrange
+        monkeypatch.setattr(BlueprintTrackerTab, "_arrange",
+                            lambda self: arranged.append(self) or arrange(self))
+        for width in (_least(tab, qapp), 1500, 2600):
+            tab.resize(width, 780)
+            for _ in range(10):                          # a few rounds to settle
+                qapp.processEvents()
+            arranged.clear()
+            for _ in range(10):
+                qapp.processEvents()
+            assert arranged.count(tab) == 0, width
 
     def test_moving_a_blueprint_never_shifts_the_tick_boxes(self, make_tab, qapp):
         """The line about the tags changes with each move, and is longer while
