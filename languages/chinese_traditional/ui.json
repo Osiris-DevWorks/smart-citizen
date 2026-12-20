@@ -1706,6 +1706,14 @@
       "ht": "",
       "at": "用途分隔符："
     },
+    "tag_usage_max_codes_label": {
+      "ht": "",
+      "at": "最多用途代碼："
+    },
+    "tag_usage_max_codes_all": {
+      "ht": "",
+      "at": "全部"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "運輸任務"

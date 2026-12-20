@@ -1718,6 +1718,14 @@
       "ht": "",
       "at": "Séparateur d'usage de fabrication :"
     },
+    "tag_usage_max_codes_label": {
+      "ht": "",
+      "at": "Codes d'usage max :"
+    },
+    "tag_usage_max_codes_all": {
+      "ht": "",
+      "at": "Tous"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "Missions de transport"

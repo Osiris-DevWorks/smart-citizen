@@ -1706,6 +1706,14 @@
       "ht": "",
       "at": "Separatore utilizzo crafting:"
     },
+    "tag_usage_max_codes_label": {
+      "ht": "",
+      "at": "Codici utilizzo max:"
+    },
+    "tag_usage_max_codes_all": {
+      "ht": "",
+      "at": "Tutti"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "Missioni di Trasporto"

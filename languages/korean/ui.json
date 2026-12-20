@@ -1718,6 +1718,14 @@
       "ht": "",
       "at": "제작 용도 구분 기호:"
     },
+    "tag_usage_max_codes_label": {
+      "ht": "",
+      "at": "최대 제작 용도 코드:"
+    },
+    "tag_usage_max_codes_all": {
+      "ht": "",
+      "at": "전체"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "운송 임무"
