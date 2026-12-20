@@ -32,8 +32,7 @@ from src.gui.error_dialog import ErrorDialogHandler, _ErrorDialogEmitter
 from src.gui.enhancements_tab import EnhancementsTab
 from src.gui.filter_header import FilterHeaderView
 from src.gui.log_tab import LogTab
-from src.gui.overlay_tab import OverlayTab, hotkey_problem_text
-from src.gui.sco_telemetry import game_info_missing
+from src.gui.overlay_tab import OverlayStatus, OverlayTab, hotkey_problem_text
 from src.gui.simple_mode_widget import SimpleModeWidget
 from src.gui.tray import TrayController
 from src.gui.markdown_renderer import markdown_to_html as _md_to_html
@@ -415,6 +414,18 @@ def _blueprint_notification_files(channel: str, channel_dir) -> tuple:
         _data_folder_warning = message
     files.append(AppSettings.get_applied_global_ini(channel_dir, language))
     return tuple(files)
+
+
+def _sco_cache_file(name: str, holds: str) -> Path | None:
+    """Where the overlay keeps its file *name* (*holds*, for the log) in the
+    active channel's cache folder, or None where Windows refuses that folder:
+    the overlay can start before anything was ever written to the data folder
+    (#627). What needs it goes without, and is tried again later."""
+    try:
+        return AppSettings.get_cache_dir() / name
+    except OSError as e:
+        logger.warning(f"SCO: no cache folder for {holds}: {e}")
+        return None
 
 
 def _normalized_folder(path) -> str:
@@ -1318,7 +1329,14 @@ class MainWindow(QMainWindow):
         self.overlay_tab.overlay_toggled.connect(lambda on: self.sco_btn.setChecked(on))
         self.overlay_tab.options_changed.connect(self._apply_sco_options)
         self.overlay_tab.panel_opacity_changed.connect(self._apply_sco_panel_opacity)
-        # Read game telemetry (#636): the user.cfg lines and the reader.
+        self.overlay_tab.status_wanted.connect(self._show_sco_status)
+        self.overlay_tab.start_mode_changed.connect(self._sync_game_watch)
+        self.overlay_tab.scan_area_requested.connect(self._set_sco_scan_area)
+        self.overlay_tab.scan_area_reset_requested.connect(self._reset_sco_scan_area)
+        self.overlay_tab.sample_requested.connect(self._toggle_sco_sample)
+        self.overlay_tab.own_window_requested.connect(self._set_sco_own_window)
+        self.overlay_tab.watched_changed.connect(self._on_sco_watched_picked)
+        # Enable game telemetry (#636): the user.cfg lines and the reader.
         self.overlay_tab.read_telemetry_toggled.connect(self._on_read_telemetry_toggled)
         self.overlay_tab.readings_changed.connect(self._set_sco_hidden_readings)
         self.overlay_tab.telemetry_passphrase_changed.connect(self._restart_telemetry_reader)
@@ -1331,11 +1349,18 @@ class MainWindow(QMainWindow):
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
+        self._sco_decoder_stopped = False   # the reader gave up (decoder_failed)
+        self._scan_area_picker = None       # open while the scan area is set
+        # Auto start: With Star Citizen (4.0.1), and whether that is what started
+        # the overlay now running.
+        self._game_watch = None
+        self._sco_started_by_game = False
+        self._borderless_read = (None, None)
         # Set while the live watch waits for the first load of strings (#627).
         self._sco_log_waits_for_strings = False
         self._sco_log_worker = None
         # The game telemetry reader (#636, workers.GameTelemetryWorker): runs
-        # while the overlay runs with the Overlay tab's Read game telemetry
+        # while the overlay runs with the Overlay tab's Enable game telemetry
         # switch on, feeding the drawer's Ship, Player and Info tabs.
         self._telemetry_worker = None
         self._telemetry_status = "off"
@@ -1685,7 +1710,7 @@ class MainWindow(QMainWindow):
 
         # Smart Citizen Overlay (SCO): toggles the over-the-game windows and
         # the live Game.log blueprint watcher.
-        self.sco_btn = QPushButton(tr("toolbar.sco_btn"))
+        self.sco_btn = QPushButton(tr("overlay.start_btn"))
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
         self.sco_btn.setCheckable(True)
         self.sco_btn.setToolTip(tr("toolbar.sco_tooltip"))
@@ -5325,6 +5350,7 @@ class MainWindow(QMainWindow):
         self._maybe_warn_onedrive_data_dir()
         self._maybe_prompt_post_import_apply()
         self._maybe_auto_scan_blueprints()
+        self._start_sco_by_itself()
         self._check_language_translation_at_startup()
 
     def _maybe_show_whats_new(self) -> None:
@@ -5811,7 +5837,7 @@ class MainWindow(QMainWindow):
         self.help_btn.setToolTip(tr("toolbar.help_tooltip"))
         self.tutorial_btn.setText(tr("toolbar.tutorial_btn"))
         self.tutorial_btn.setToolTip(tr("toolbar.tutorial_tooltip"))
-        self.sco_btn.setText(tr("toolbar.sco_btn"))
+        self._sync_sco_btn_text()
         self.sco_btn.setToolTip(tr("toolbar.sco_tooltip"))
         self.more_btn.setText(tr("toolbar.more_btn"))
         self.more_btn.setToolTip(tr("toolbar.more_tooltip"))
@@ -8122,6 +8148,11 @@ class MainWindow(QMainWindow):
         # Smart Citizen Overlay: close its windows and the live log watcher,
         # and let a capture still with the reader finish (a read takes well
         # under a second) so its pool thread is gone before the overlay is.
+        # Nothing may start it again from here.
+        if self._game_watch is not None:
+            self._game_watch.set_watching(False)
+        if self._scan_area_picker is not None:
+            self._scan_area_picker.cancel()
         self._stop_sco_overlay()
         if self._sco_overlay is not None:
             self._sco_overlay.wait_for_reader(2000)
@@ -9328,15 +9359,23 @@ class MainWindow(QMainWindow):
         if not checked:
             self._stop_sco_overlay()
             return
+        self._ready_sco_overlay()
+        self._sco_overlay.start()
+        self._apply_sco_options()
+        self._mirror_sco_running(True)
+
+    def _ready_sco_overlay(self):
+        """Build the overlay on its first use and hand it what it shows, for a
+        start and for the Overlay tab's sample."""
         if self._sco_overlay is None:
             from src.gui.sco_overlay import ScoOverlay
             self._sco_overlay = ScoOverlay(self)
             self._sco_overlay.owned_toggled.connect(self._on_sco_owned_toggled)
             self._sco_overlay.scan_decoder_toggled.connect(self._on_sco_scan_decoder_toggled)
-            self._sco_overlay.watched_changed.connect(AppSettings.set_sco_watched_minerals)
-            self._sco_overlay.decoder_failed.connect(
-                lambda: self.statusBar().showMessage(tr("sco.decoder_stopped")))
+            self._sco_overlay.watched_changed.connect(self._on_sco_watched_ticked)
+            self._sco_overlay.decoder_failed.connect(self._on_sco_decoder_failed)
             self._sco_overlay.hotkey_problem.connect(self._on_sco_hotkey_problem)
+            self._sco_overlay.sample_left.connect(self.overlay_tab.set_sample_left)
             drawer = self._sco_overlay.drawer
             drawer.commodity_refresh_requested.connect(self._refresh_sco_commodities)
             drawer.commodity_distances_wanted.connect(self._want_sco_distances)
@@ -9346,13 +9385,12 @@ class MainWindow(QMainWindow):
             # (#631), shown once the overlay starts.
             drawer.set_detached_state(self._saved_sco_detached_tabs())
             drawer.layouts_changed.connect(self.overlay_tab.refresh_layouts)
+            # Built while the scan area is being set: it waits for that too.
+            self._sco_overlay.set_paused(self._scan_area_picker is not None)
         self._sco_overlay.drawer.set_tagged_names(self._item_tagged_names)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
-        self._sco_overlay.start()
-        self._apply_sco_options()
-        self._mirror_sco_running(True)
 
     def _refresh_sco_catalog(self):
         """Feed the drawer's Minerals and Crafting searches.
@@ -9462,12 +9500,34 @@ class MainWindow(QMainWindow):
             self._save_sco_detached_tabs(DetachedTabs())
         self.overlay_tab.refresh_layouts()
 
+    def _set_sco_own_window(self, name: str, own: bool):
+        """The Overlay tab's Docked / Undocked, for the drawer tab *name*."""
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            drawer.set_own_window(name, own)
+        else:
+            from src.gui.game_screen import game_screen
+            from src.gui.sco_detach import new_window_rect
+            from src.gui.sco_overlay import drawer_edge
+            from src.utils.sco_layouts import ARRANGE_FREE
+            state = self._saved_sco_detached_tabs()
+            if own and name not in state.tabs:
+                rect = new_window_rect(len(state.tabs), game_screen(),
+                                       drawer_edge(AppSettings.get_sco_drawer_position()))
+                state.tabs[name] = rect.getRect()
+            elif not own:
+                state.tabs.pop(name, None)
+            state.arrangement = ARRANGE_FREE
+            self._save_sco_detached_tabs(state)
+        self.overlay_tab.refresh_layouts()
+
     def _on_sco_layouts_edited(self):
         drawer = self._sco_drawer()
         if drawer is not None:
             drawer.refresh_layouts()
 
     def _stop_sco_overlay(self):
+        self._sco_started_by_game = False
         self._stop_sco_log_watcher()
         if self._sco_overlay is not None:
             self._sco_overlay.stop()
@@ -9475,8 +9535,10 @@ class MainWindow(QMainWindow):
         self._mirror_sco_running(False)
 
     def _mirror_sco_running(self, running: bool):
-        """Show the overlay's state on the Overlay tab's and the Simple page's
-        start buttons (the toolbar's is the one that toggled)."""
+        """Show the overlay's state on the Overlay tab, the Simple page's start
+        button and the words of the toolbar's (which is the one that toggled)."""
+        if hasattr(self, "sco_btn"):
+            self._sync_sco_btn_text()
         overlay_tab = getattr(self, "overlay_tab", None)  # closeEvent may run first
         if overlay_tab is not None:
             overlay_tab.set_running(running)
@@ -9484,13 +9546,19 @@ class MainWindow(QMainWindow):
         if simple_page is not None:
             simple_page.set_overlay_running(running)
 
+    def _sync_sco_btn_text(self):
+        self.sco_btn.setText(tr("overlay.stop_btn" if self.sco_btn.isChecked()
+                                else "overlay.start_btn"))
+
     def _apply_sco_options(self):
         """Push the Overlay tab's switches to a running overlay."""
         if self._sco_overlay is None:
             return
+        self._sco_decoder_stopped = False   # this sets a stopped one going again
         self._sco_overlay.set_options(
             {name: AppSettings.get_sco_option(name) for name in AppSettings.SCO_OPTION_SETTING})
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
+        self._sco_overlay.set_scan_area(AppSettings.get_sco_scan_area())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
@@ -9509,9 +9577,148 @@ class MainWindow(QMainWindow):
         else:
             self._stop_sco_log_watcher()
 
+    # -- starting by itself (4.0.1) --------------------------------------------
+
+    def _start_sco_by_itself(self):
+        """At startup, the Overlay tab's Auto start: With Smart Citizen starts
+        the overlay now, and With Star Citizen begins to watch for the game.
+        Neither once the app is closing: a startup box shown before this can
+        still be open when the tray menu's Quit closes the window."""
+        if self._close_committed:
+            return
+        if AppSettings.get_sco_start_mode() == AppSettings.SCO_START_WITH_APP:
+            self.sco_btn.setChecked(True)
+        self._sync_game_watch()
+
+    def _sync_game_watch(self):
+        """Watch for Star Citizen while Auto start is on With Star Citizen. A
+        game already running counts as starting."""
+        wanted = (AppSettings.get_sco_start_mode() == AppSettings.SCO_START_WITH_GAME
+                  and not self._close_committed)
+        if self._game_watch is None:
+            if not wanted:
+                return
+            from src.gui.sco_autostart import GameWatch
+            self._game_watch = GameWatch(parent=self)
+            self._game_watch.started.connect(self._on_star_citizen_started)
+            self._game_watch.closed.connect(self._on_star_citizen_closed)
+        self._game_watch.set_watching(wanted)
+
+    def _on_star_citizen_started(self):
+        if not self.sco_btn.isChecked():
+            logger.info("SCO: Star Citizen started, so the overlay does")
+            self.sco_btn.setChecked(True)
+            self._sco_started_by_game = True
+
+    def _on_star_citizen_closed(self):
+        """Stop the overlay the game started. One the player started, or
+        stopped and started again, is theirs."""
+        if self._sco_started_by_game:
+            logger.info("SCO: Star Citizen closed, so the overlay stops")
+            self.sco_btn.setChecked(False)
+
+    # -- how the game stands, for the Overlay tab's card (4.0.1) ---------------
+
+    def _show_sco_status(self):
+        """Tell the Overlay tab which screen Star Citizen is on and whether its
+        window mode lets the overlay show. Asked every few seconds while the
+        tab shows, so it does nothing slow."""
+        from src.gui.game_screen import running_game_screen
+        screen = running_game_screen()
+        self.overlay_tab.set_status(OverlayStatus(
+            screen.name() if screen is not None else None, self._game_is_borderless(),
+            self._sco_decoder_stopped))
+
+    def _game_is_borderless(self) -> Optional[bool]:
+        """The window mode the active channel's game saved, read again only
+        when the game has written its profile since. None when not known."""
+        from src.utils.game_profile import PROFILE_ATTRIBUTES, is_borderless
+        folder = AppSettings.get_saved_channel_install_path()
+        try:
+            key = (folder, (Path(folder) / PROFILE_ATTRIBUTES).stat().st_mtime_ns)
+        except OSError:
+            return None
+        if self._borderless_read[0] != key:
+            self._borderless_read = (key, is_borderless(folder))
+        return self._borderless_read[1]
+
+    def _on_sco_decoder_failed(self):
+        self._sco_decoder_stopped = True
+        self.statusBar().showMessage(tr("sco.decoder_stopped"))
+        self._show_sco_status()
+
+    # -- the scan area and the sample (4.0.1) ----------------------------------
+
+    def _set_sco_scan_area(self):
+        """Set scan area: open the box over the screen Star Citizen is on. The
+        overlay's own windows go meanwhile, and so does this one when it
+        covers the game."""
+        if self._scan_area_picker is not None:
+            self._scan_area_picker.begin()
+            return
+        from src.gui.game_screen import game_screen, running_game_screen
+        from src.gui.sco_scan_area import ScanAreaPicker
+        screen = game_screen()
+        if screen is None:
+            return
+        if self._sco_overlay is not None:
+            self._sco_overlay.set_paused(True)
+        self._scan_area_picker = ScanAreaPicker(
+            screen, AppSettings.get_sco_scan_area(), AppSettings.get_sco_label_size())
+        self._scan_area_picker.saved.connect(self._save_sco_scan_area)
+        self._scan_area_picker.closed.connect(self._on_scan_area_closed)
+        if running_game_screen() == self.screen():
+            self.lower()
+        self._scan_area_picker.begin()
+
+    def _save_sco_scan_area(self, area):
+        logger.info("SCO: scan area set to %s", area)
+        AppSettings.set_sco_scan_area(area)
+        if self._sco_overlay is not None:
+            self._sco_overlay.set_scan_area(area)
+        self.overlay_tab.refresh_picture()
+
+    def _reset_sco_scan_area(self):
+        """Reset scan area: back to the usual spot at once, and the box with it
+        if that is open on another screen."""
+        from src.utils.sco_scan_area import DEFAULT_AREA
+        if self._scan_area_picker is not None:
+            self._scan_area_picker.reset()
+        self._save_sco_scan_area(DEFAULT_AREA)
+
+    def _on_scan_area_closed(self):
+        self._scan_area_picker.deleteLater()
+        self._scan_area_picker = None
+        if self._sco_overlay is not None:
+            self._sco_overlay.set_paused(False)
+        if not self._close_committed:
+            self.raise_()
+            self.activateWindow()
+
+    def _toggle_sco_sample(self):
+        """Preview Overlay: what the overlay looks like as it is set now,
+        whether or not it or the game runs. Pressed again, it goes."""
+        overlay = self._sco_overlay
+        if overlay is not None and overlay.showing_sample():
+            overlay.hide_sample()
+            return
+        self._ready_sco_overlay()
+        self._apply_sco_options()
+        self._sco_overlay.show_sample()
+
+    # -- the minerals to watch, on the Overlay tab and in the drawer -----------
+
+    def _on_sco_watched_picked(self, ores):
+        if self._sco_overlay is not None:
+            self._sco_overlay.set_watched_minerals(ores)
+
+    def _on_sco_watched_ticked(self, ores):
+        AppSettings.set_sco_watched_minerals(ores)
+        self.overlay_tab.set_watched(ores)
+
     def _set_sco_hidden_readings(self, hidden):
         """A gear on the Ship, Player or Info tab, or the Overlay tab's
-        Choose readings, changed which readings show: save it, and the other
+        Select readings, changed which readings show: save it, and the other
         one follows."""
         AppSettings.set_sco_hidden_readings(hidden)
         self.overlay_tab.set_hidden_readings(hidden)
@@ -9519,7 +9726,7 @@ class MainWindow(QMainWindow):
             self._sco_overlay.drawer.set_hidden_readings(hidden)
 
     def _apply_sco_panel_opacity(self, percent: int):
-        """The Overlay tab's Panel opacity (#634), live while its slider
+        """The Overlay tab's Transparency (#634), live while its slider
         moves: the drawer with its detached tabs."""
         from src.gui.sco_overlay import panel_alpha
         alpha = panel_alpha(percent)
@@ -9548,14 +9755,8 @@ class MainWindow(QMainWindow):
         if tried is not None and time.monotonic() - tried < UEX_RETRY_S:
             return
         self._uex_shops_tried_at = time.monotonic()
-        try:
-            cache_file = AppSettings.get_cache_dir() / SHOP_CACHE_FILE
-        except OSError as e:
-            # The overlay can start before anything was ever written to the
-            # data folder (#627), whose cache folder Windows may refuse. Then
-            # there is no shop list: the finder keeps saying it is loading,
-            # and this is tried again after UEX_RETRY_S, as offline.
-            logger.warning(f"SCO Item Finder: no cache folder for the shop list: {e}")
+        cache_file = _sco_cache_file(SHOP_CACHE_FILE, "the shop list")
+        if cache_file is None:
             return
         from src.gui.workers import UexShopDataWorker
         self._uex_shop_worker = UexShopDataWorker(cache_file)
@@ -9586,11 +9787,14 @@ class MainWindow(QMainWindow):
         section = self._sco_overlay.drawer.commodity
         if section.data is not self._uex_commodities:
             section.set_data(self._uex_commodities, self._uex_commodities_error)
+        if not self._sco_overlay.is_running():
+            return      # the tab shows in Preview Overlay too, which fetches nothing
         if self._uex_commodity_worker is not None or self._close_committed:
             return
         if not (AppSettings.get_sco_option(AppSettings.SCO_DRAWER) and AppSettings.get_sco_option(
                 AppSettings.SCO_DRAWER_SECTION_PREFIX + "commodity")):
             return
+        self._want_sco_distances(())            # those a preview asked for
         if not force:
             data = self._uex_commodities
             if data is not None and 0 <= time.time() - data.fetched_at < MAX_AGE_S:
@@ -9599,9 +9803,11 @@ class MainWindow(QMainWindow):
             if tried is not None and time.monotonic() - tried < UEX_RETRY_S:
                 return
         self._uex_commodities_tried_at = time.monotonic()
+        cache_file = _sco_cache_file(COMMODITY_CACHE_FILE, "the prices")
+        if cache_file is None:
+            return
         from src.gui.workers import UexCommodityDataWorker
-        self._uex_commodity_worker = UexCommodityDataWorker(
-            AppSettings.get_cache_dir() / COMMODITY_CACHE_FILE, force=force)
+        self._uex_commodity_worker = UexCommodityDataWorker(cache_file, force=force)
         self._uex_commodity_worker.finished.connect(self._on_uex_commodities_loaded)
         self._uex_commodity_worker.start()
 
@@ -9628,6 +9834,8 @@ class MainWindow(QMainWindow):
             return
         if self._hangar_timing is not None:
             self._sco_overlay.drawer.info.set_hangar_timing(self._hangar_timing)
+        if not self._sco_overlay.is_running():
+            return                      # as the prices: not for Preview Overlay
         if self._hangar_worker is not None or self._close_committed:
             return
         if not (AppSettings.get_sco_option(AppSettings.SCO_DRAWER) and AppSettings.get_sco_option(
@@ -9641,14 +9849,9 @@ class MainWindow(QMainWindow):
         if tried is not None and time.monotonic() - tried < RETRY_S:
             return
         self._hangar_tried_at = time.monotonic()
-        try:
-            cache_file = AppSettings.get_cache_dir() / HANGAR_CACHE_FILE
-        except OSError as e:
-            # As the Item Finder's (#627): no cache, the site alone.
-            logger.warning(f"SCO Executive Hangar timer: no cache folder: {e}")
-            cache_file = None
         from src.gui.workers import ExecHangarTimingWorker
-        self._hangar_worker = ExecHangarTimingWorker(cache_file)
+        self._hangar_worker = ExecHangarTimingWorker(       # with no cache, the site alone
+            _sco_cache_file(HANGAR_CACHE_FILE, "the hangar timer"))
         self._hangar_worker.finished.connect(self._on_hangar_timing_loaded)
         self._hangar_worker.start()
 
@@ -9661,16 +9864,21 @@ class MainWindow(QMainWindow):
 
     def _want_sco_distances(self, pairs):
         """The Commodity tab needs these terminal distances: ask UEX for them
-        on one worker, queueing what comes in while it runs."""
+        on one worker, queueing what comes in while it runs. What comes in
+        while the overlay does not run (Preview Overlay shows the tab too)
+        waits for its start (``_refresh_sco_commodities``)."""
         self._uex_distances_wanted |= set(pairs)
         if self._uex_distance_worker is not None or self._close_committed \
-                or not self._uex_distances_wanted:
+                or not self._uex_distances_wanted \
+                or self._sco_overlay is None or not self._sco_overlay.is_running():
             return
         from src.gui.workers import UexDistanceWorker
         from src.utils.uex_commodities import DISTANCE_CACHE_FILE
+        cache_file = _sco_cache_file(DISTANCE_CACHE_FILE, "the distances")
+        if cache_file is None:
+            return                      # they wait for the next ask
         pairs, self._uex_distances_wanted = self._uex_distances_wanted, set()
-        self._uex_distance_worker = UexDistanceWorker(
-            AppSettings.get_cache_dir() / DISTANCE_CACHE_FILE, pairs)
+        self._uex_distance_worker = UexDistanceWorker(cache_file, pairs)
         self._uex_distance_worker.finished.connect(self._on_uex_distances_loaded)
         self._uex_distance_worker.start()
 
@@ -9771,7 +9979,7 @@ class MainWindow(QMainWindow):
     # -- game telemetry (#636) -------------------------------------------------
 
     def _on_read_telemetry_toggled(self, on: bool):
-        """The Overlay tab's Read game telemetry switch (already saved): add
+        """The Overlay tab's Enable game telemetry switch (already saved): add
         or take out the user.cfg lines in every installed channel, then start
         or stop the reader."""
         from src.utils.user_cfg import set_telemetry_in_installed_channels
@@ -9871,8 +10079,7 @@ class MainWindow(QMainWindow):
         """Hand the reader's status and state to the drawer's tabs, the
         Commodity tab's Ship and Wallet, and the Overlay tab's status line."""
         status, snapshot = self._telemetry_status, self._telemetry_snapshot
-        self.overlay_tab.set_telemetry_status(status, self._telemetry_cfg_failed,
-                                              game_info_missing(status, snapshot))
+        self.overlay_tab.set_telemetry_status(status, self._telemetry_cfg_failed)
         drawer = self._sco_drawer()
         if drawer is None:
             return

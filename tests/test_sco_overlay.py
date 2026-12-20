@@ -34,12 +34,15 @@ def _hermetic_overlay(monkeypatch, tmp_path):
     """No real theme or samples-folder reads: the overlay takes its colours
     from settings on every start and resolves the samples folder per save.
     Nor is Windows asked which window is in front, which a running overlay
-    does every tick (tests that need it patch their own answer)."""
+    does every tick, or whether a mouse button is held, so a click on the PC
+    while the tests run changes nothing (tests that need either patch their
+    own answer)."""
     monkeypatch.setattr(OverlayColors, "from_theme",
                         classmethod(lambda cls: DEFAULT_OVERLAY_COLORS))
     monkeypatch.setattr("src.gui.sco_overlay.AppSettings.get_sco_samples_dir",
                         staticmethod(lambda: tmp_path / "default_samples"))
     monkeypatch.setattr(so, "game_in_front", lambda: False)
+    monkeypatch.setattr(so, "_mouse_button_held", lambda: False)
 
 
 @pytest.fixture

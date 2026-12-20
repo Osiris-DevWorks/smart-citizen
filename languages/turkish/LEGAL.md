@@ -58,14 +58,15 @@ Smart Citizen yalnızca altı durumda giden ağ isteği yapar:
 
 Katman siz başlatana kadar kapalıdır. Çalışırken okuduğu her şey bilgisayarınızda kalır:
 
-- **Ekran** — sinyal sayısını okumak için maden tarayıcısının göstergesinin çevresindeki küçük bir alanı yakalar. Yakalamalar bellekte okunur ve kaydedilmez.
+- **Ekran** — sinyal sayısını okumak için maden tarayıcısının göstergesinin çevresindeki küçük bir alanı yakalar. "Tarama alanını ayarla" penceresindeki **Otomatik bul** sayıyı tüm ekranda arar. Yakalamalar bellekte okunur ve kaydedilmez.
 - **Game.log** — aldığınız planları bulmak için Star Citizen'ın günlüğünü okur.
-- **Windows** — nişan alırken çekmecenin tıklamalarınızı oyuna geçirmesi için Windows'a hangi pencerenin önde olduğunu ve fare işaretçisinin görünüp görünmediğini sorar.
+- **Windows** — nişan alırken çekmecenin tıklamalarınızı oyuna geçirmesi için Windows'a hangi pencerenin önde olduğunu ve fare işaretçisinin görünüp görünmediğini sorar. Oyunun hangi ekranda olduğunu da sorar. Katman sekmesi de açık olduğu sürece bunu sorar, Star Citizen ile seçili **Otomatik başlat** da oyunun ne zaman başladığını ve kapandığını görmek için sorar.
+- **Pencere modu** — Katman sekmesi, oyun Kenarlıksız (Borderless) olarak ayarlı değilse sizi uyarmak için oyun profilinizde kayıtlı pencere modunu okur.
 - **Çekmece kısayolu** — yalnızca bir kısayol ayarlarsanız. Star Citizen öndeyken Windows'a kısayolun tuşunun basılı olup olmadığını sorar; Ctrl, Alt, Shift ve Win tuşlarını yalnızca o tuş basılıyken sorar. Başka hiçbir tuşu sormaz ve yazdıklarınızı asla almaz.
 
 Oyunun belleğini asla okumaz, oyuna asla kanca atmaz veya enjekte olmaz ve oyuna asla girdi göndermez.
 
-Katman sekmesindeki **Oyun telemetrisini oku** siz açana kadar kapalıdır. Açıkken Smart Citizen, kurulu her kanalda Star Citizen'ın `user.cfg` dosyasına üç satır ekler (kapatmak bunları çıkarır) ve katman çalışırken çekmecedeki Gemi, Oyuncu ve Bilgi sekmelerini doldurmak için oyunun bu PC'de kendisinin sunduğu telemetri akışını (127.0.0.1, port 2942) okur. Bu akışı yalnızca okur: oyuna asla komut ya da girdi göndermez ve okuduğu hiçbir şey bilgisayarınızdan çıkmaz. Star Citizen 5.0'da her bağlantıda akışın parolasını da oyun profilinden okur ve yalnızca bu bilgisayardaki oyuna gönderir. Katman sekmesine yapıştırdığın parola bu bilgisayarda Smart Citizen ayarlarında tutulur; asla dışa aktarılmaz veya eşitlenmez.
+Katman sekmesindeki **Oyun telemetrisini etkinleştir** siz açana kadar kapalıdır. Açıkken Smart Citizen, kurulu her kanalda Star Citizen'ın `user.cfg` dosyasına üç satır ekler (kapatmak bunları çıkarır) ve katman çalışırken çekmecedeki Gemi, Oyuncu ve Bilgi sekmelerini doldurmak için oyunun bu PC'de kendisinin sunduğu telemetri akışını (127.0.0.1, port 2942) okur. Bu akışı yalnızca okur: oyuna asla komut ya da girdi göndermez ve okuduğu hiçbir şey bilgisayarınızdan çıkmaz. Star Citizen 5.0'da her bağlantıda akışın parolasını da oyun profilinden okur ve yalnızca bu bilgisayardaki oyuna gönderir. Katman sekmesine yapıştırdığın parola bu bilgisayarda Smart Citizen ayarlarında tutulur; asla dışa aktarılmaz veya eşitlenmez.
 
 ### Smart Citizen'ın **yapmadığı** şeyler
 

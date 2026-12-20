@@ -11,6 +11,7 @@ from PyQt6.QtCore import QSettings
 import winreg
 
 from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
+from src.utils.sco_scan_area import ScanArea, dump_area, parse_area
 from src.utils.install_scanner import (
     GAME_DATA_FILE,
     SC_CHANNELS,
@@ -818,7 +819,7 @@ class AppSettings:
     # are off too, so a player turns on the ones they want; 3.0.1's tabs
     # stay on (Minerals, and Crafting, which now holds Blueprints and the
     # crafting order as sub-tabs). 3.0.1 never saved the new tabs' keys, so an upgrade
-    # gets them off as well. Turning on Read game telemetry turns on Ship,
+    # gets them off as well. Turning on Enable game telemetry turns on Ship,
     # Player and Info with it (OverlayTab).
     SCO_OPTION_SETTING = {
         SCO_SCAN_DECODER:         ("sco/scan_decoder", True),
@@ -876,7 +877,7 @@ class AppSettings:
     SCO_PANEL_OPACITY_MAX = 100
     SCO_PANEL_OPACITY_STEP = 5
     SCO_PANEL_OPACITY_DEFAULT = 70
-    # What the "Play a sound" alert plays: Smart Citizen's own chime
+    # What the "Play sound" alert plays: Smart Citizen's own chime
     # ("default"), a voice shipped in assets/sounds (sco_overlay.VOICE_ALERT_SOUNDS)
     # or a Windows sound (sco_overlay.WINDOWS_ALERT_SOUNDS).
     SCO_ALERT_SOUND = "sco/alert_sound_choice"
@@ -920,6 +921,17 @@ class AppSettings:
     SCO_ARRANGE_MODE = "sco/arrange_mode"
     SCO_ARRANGE_MODES = ("tile", "column")
     SCO_ARRANGE_MODE_DEFAULT = "tile"
+    # The box the player put round the scan number (4.0.1, sco_scan_area), as
+    # text, "" for the usual place. It follows this PC's screen and the field
+    # of view its game is set to, so it is in PROFILE_EXCLUDE_KEYS too.
+    SCO_SCAN_AREA = "sco/scan_area"
+    # What starts the overlay (4.0.1): the player, Smart Citizen opening, or
+    # Star Citizen starting (which also stops it when the game closes).
+    SCO_START_MODE = "sco/start_mode"
+    SCO_START_MANUAL = "manual"
+    SCO_START_WITH_APP = "app"
+    SCO_START_WITH_GAME = "game"
+    SCO_START_MODES = (SCO_START_MANUAL, SCO_START_WITH_APP, SCO_START_WITH_GAME)
     # The readings hidden on the drawer's Ship, Player and Info tabs (4.0.0):
     # sco_telemetry.reading_id()s, comma-separated. Empty shows everything,
     # so a reading added later shows until the player hides it.
@@ -962,6 +974,7 @@ class AppSettings:
         SCO_TAB_LAYOUTS,
         SCO_ARRANGE_SCREEN,
         SCO_ARRANGE_MODE,
+        SCO_SCAN_AREA,
         # Column widths are machine-local for the same reason window geometry
         # is: they are measured against one screen. Exported and adopted
         # verbatim, a wide-monitor layout arrives on a laptop with columns
@@ -2265,7 +2278,7 @@ class AppSettings:
 
     @staticmethod
     def get_sco_alert_sound() -> str:
-        """What the SCO "Play a sound" alert plays (one of ``SCO_ALERT_SOUNDS``)."""
+        """What the SCO "Play sound" alert plays (one of ``SCO_ALERT_SOUNDS``)."""
         return AppSettings._get_choice(AppSettings.SCO_ALERT_SOUND, AppSettings.SCO_ALERT_SOUNDS,
                                        AppSettings.SCO_ALERT_SOUND_DEFAULT)
 
@@ -2351,6 +2364,29 @@ class AppSettings:
         AppSettings.settings().sync()
 
     @staticmethod
+    def get_sco_scan_area() -> ScanArea:
+        """Where the overlay's scan decoder looks, the usual place until the
+        player sets one."""
+        return parse_area(str(AppSettings.settings().value(AppSettings.SCO_SCAN_AREA, "", type=str)
+                              or ""))
+
+    @staticmethod
+    def set_sco_scan_area(area: ScanArea) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_SCAN_AREA, dump_area(area))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_start_mode() -> str:
+        """What starts the overlay (one of ``SCO_START_MODES``)."""
+        return AppSettings._get_choice(AppSettings.SCO_START_MODE, AppSettings.SCO_START_MODES,
+                                       AppSettings.SCO_START_MANUAL)
+
+    @staticmethod
+    def set_sco_start_mode(mode: str) -> None:
+        AppSettings._set_choice(AppSettings.SCO_START_MODE, mode, AppSettings.SCO_START_MODES,
+                                AppSettings.SCO_START_MANUAL)
+
+    @staticmethod
     def get_sco_hidden_readings() -> frozenset:
         """The readings hidden on the Ship, Player and Info tabs
         (``sco_telemetry.reading_id``s); empty when all show."""
@@ -2377,7 +2413,7 @@ class AppSettings:
 
     @staticmethod
     def get_sco_arrange_mode() -> str:
-        """How the Overlay tab's Arrange now places the detached tabs."""
+        """How the Overlay tab's Arrange places the detached tabs."""
         return AppSettings._get_choice(AppSettings.SCO_ARRANGE_MODE,
                                        AppSettings.SCO_ARRANGE_MODES,
                                        AppSettings.SCO_ARRANGE_MODE_DEFAULT)
@@ -3837,6 +3873,15 @@ class AppSettings:
         return str(Path(root) / AppSettings.get_active_channel())
 
     @staticmethod
+    def get_saved_channel_install_path() -> str:
+        """The active channel's folder under the saved install root, or ""
+        when none is saved. Unlike :meth:`get_channel_install_path` it checks
+        nothing and never looks for the game on the drives, so something that
+        asks every few seconds can use it."""
+        root = AppSettings.settings().value(AppSettings.SC_INSTALL_ROOT, "")
+        return str(Path(root) / AppSettings.get_active_channel()) if root else ""
+
+    @staticmethod
     def get_channel_data_dir() -> Path:
         r"""Return ``{user_data_dir}\{active_channel}\`` (created if needed).
 
@@ -4748,6 +4793,7 @@ class AppSettings:
             AppSettings.SCO_ORDER_OWNED_ONLY: False,
             AppSettings.SCO_ORDER_QUALITY_STEPS: True,
             AppSettings.SCO_HIDDEN_READINGS: "",
+            AppSettings.SCO_START_MODE: AppSettings.SCO_START_MANUAL,
         }
         # Composed from the same maps the getters read, so these can't drift.
         defaults.update({

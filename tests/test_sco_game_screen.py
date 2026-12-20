@@ -68,8 +68,9 @@ class FakeUser32:
     """FindWindowW / MonitorFromWindow / GetMonitorInfoW over a set table."""
 
     def __init__(self, by_class=0, by_title=0, monitor=7, rect=(1920, 0, 4480, 1440),
-                 device="\\\\.\\DISPLAY2", info_ok=True):
+                 device="\\\\.\\DISPLAY2", info_ok=True, class_name="Renamed"):
         self.by_class, self.by_title = by_class, by_title
+        self.class_name = class_name            # of the window found by its title
         self.monitor, self.rect, self.device, self.info_ok = monitor, rect, device, info_ok
         self.calls = []
 
@@ -80,6 +81,11 @@ class FakeUser32:
         if title == GAME_WINDOW_TITLE:
             return self.by_title
         return 0
+
+    def GetClassNameW(self, hwnd, buffer, _size):
+        self.calls.append(("GetClassNameW", hwnd))
+        buffer.value = self.class_name
+        return len(self.class_name)
 
     def MonitorFromWindow(self, hwnd, flags):
         self.calls.append(("MonitorFromWindow", hwnd, flags))
@@ -124,6 +130,16 @@ def test_only_window_lookups_are_used():
     user32 = FakeUser32(by_class=42)
     find_game_monitor(user32)
     assert {call[0] for call in user32.calls} <= {"FindWindowW", "MonitorFromWindow"}
+
+
+def test_a_folder_called_star_citizen_is_not_the_game():
+    """Windows 10 titles an Explorer window with its folder, and the game has
+    a folder of its own name in AppData. Since 4.0.1 the game's window can
+    start the overlay."""
+    assert gs.find_game_window(FakeUser32(by_title=43)) == 43
+    assert gs.find_game_window(FakeUser32(by_title=43, class_name="CabinetWClass")) == 0
+    assert gs.find_game_window(FakeUser32(by_class=42, by_title=43,
+                                          class_name="CabinetWClass")) == 42
 
 
 def test_off_windows_nothing_is_found(monkeypatch):
@@ -319,6 +335,9 @@ def docked(qapp, screens, monkeypatch):
     overlay.start()
     yield overlay
     overlay.stop()
+    # A read still under way when the overlay is let go of never ends: its pool
+    # then waits for it, and it for Python. A busy PC hung the run here.
+    overlay.wait_for_reader()
 
 
 def _docked_from_scratch(screen, position: str, expanded: bool) -> QRect:

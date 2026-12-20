@@ -566,7 +566,7 @@ class UexDistanceWorker(QThread):
 
 class GameTelemetryWorker(QThread):
     """Read Star Citizen's telemetry feed for the SCO drawer's Ship, Player
-    and Info tabs (#636), while the overlay runs with the Overlay tab's Read
+    and Info tabs (#636), while the overlay runs with the Overlay tab's Enable
     game telemetry switch on.
 
     It opens the one read-only stream (``sc_telemetry.open_grpc_stream``),

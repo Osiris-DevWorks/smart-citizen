@@ -262,10 +262,6 @@
       "ht": "",
       "at": "PayPal ile Bağış Yap"
     },
-    "sco_btn": {
-      "ht": "",
-      "at": "Katman"
-    },
     "sco_tooltip": {
       "ht": "",
       "at": "Smart Citizen Katmanını (SCO) başlatır veya durdurur: oyunun üzerinde maden imzası çözümleme ve bir plan çekmecesi. Kenarlıksız pencere modu gerekir."
@@ -3573,7 +3569,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Katmanı buradan veya araç çubuğundaki Katman düğmesiyle başlatın. Oyunun üzerinde maden tarama imzalarını çözer, kazandığınız planları sahip olunan olarak işaretler ve planları, mineralleri ve üretimi aramak, mağazaları ve ticaret rotalarını bulmak ve oyun telemetrisi açıkken geminizi ve oyuncunuzu göstermek için bir çekmece açar. Oyunu kenarlıksız pencere modunda çalıştırın."
+        "at": "Katmanı buradan veya araç çubuğundaki Katmanı Başlat düğmesiyle başlatın. Oyunun üzerinde maden tarama imzalarını çözer, kazandığınız planları sahip olunan olarak işaretler ve planları, mineralleri ve üretimi aramak, mağazaları ve ticaret rotalarını bulmak ve oyun telemetrisi açıkken geminizi ve oyuncunuzu göstermek için bir çekmece açar. Oyunu kenarlıksız pencere modunda çalıştırın."
       }
     },
     "edit": {
@@ -3780,7 +3776,59 @@
     },
     "decoder_stopped": {
       "ht": "",
-      "at": "Maden tarama çözücüsü bir hatadan sonra durdu. Yeniden denemek için katmanı yeniden başlatın; ayrıntılar Günlük sekmesinde."
+      "at": "Maden tarama çözücüsü bir hatadan sonra durdu. Yeniden denemek için katmanı yeniden başlatın, ayrıntılar için Günlük sekmesine bakın."
+    },
+    "scan_area_name": {
+      "ht": "",
+      "at": "Tarama alanı"
+    },
+    "scan_area_title": {
+      "ht": "",
+      "at": "Kutuyu tarama sayısının üzerine sürükleyin"
+    },
+    "scan_area_help": {
+      "ht": "",
+      "at": "Sayının görünmesi için bir kaya tarayın, sonra kutuyu üzerine sürükleyin. Boyutlandırmak için bir kenarı sürükleyin.\nSayının çevresinde biraz boşluk bırakın, başınızı çevirince yeri değişir."
+    },
+    "scan_area_keys": {
+      "ht": "",
+      "at": "Taşımak için ok tuşları, kaydetmek için Enter, iptal için Esc"
+    },
+    "scan_area_find": {
+      "ht": "",
+      "at": "Otomatik bul"
+    },
+    "scan_area_reset": {
+      "ht": "",
+      "at": "Varsayılana sıfırla"
+    },
+    "scan_area_cancel": {
+      "ht": "",
+      "at": "İptal"
+    },
+    "scan_area_save": {
+      "ht": "",
+      "at": "Kaydet"
+    },
+    "scan_area_nothing": {
+      "ht": "",
+      "at": "Henüz sayı bulunamadı"
+    },
+    "scan_area_reads": {
+      "ht": "",
+      "at": "{number} bulundu: {result}"
+    },
+    "scan_area_unknown": {
+      "ht": "",
+      "at": "{number} bulundu, hiçbir minerale uymuyor"
+    },
+    "scan_area_finding": {
+      "ht": "",
+      "at": "Sayı aranıyor…"
+    },
+    "scan_area_not_found": {
+      "ht": "",
+      "at": "Bu ekranda tarama sayısı bulunamadı"
     },
     "telemetry_screen_game": {
       "ht": "",
@@ -4560,7 +4608,7 @@
     },
     "telemetry_off": {
       "ht": "",
-      "at": "Oyun telemetrisi kapalı. Katman sekmesinde \"Oyun telemetrisini oku\" seçeneğini açın, sonra Star Citizen'ı yeniden başlatın."
+      "at": "Oyun telemetrisi kapalı. Katman sekmesinde oyun telemetrisini etkinleştirin, sonra Star Citizen'ı yeniden başlatın."
     },
     "telemetry_no_reader": {
       "ht": "",
@@ -4568,7 +4616,7 @@
     },
     "telemetry_waiting_game": {
       "ht": "",
-      "at": "Oyun bekleniyor. Star Citizen'ı başlatın ve oyuna girin. Hiçbir şey görünmezse telemetri açıkken Star Citizen'ı bir kez yeniden başlatın."
+      "at": "Oyun bekleniyor. Star Citizen'ı başlatıp oyuna girin. Hiçbir şey görünmezse Star Citizen'ı oyun telemetrisi etkinken bir kez yeniden başlatın."
     },
     "telemetry_no_ship": {
       "ht": "",
@@ -4578,17 +4626,13 @@
       "ht": "",
       "at": "Karakterinizin verileri oyundan bekleniyor."
     },
-    "telemetry_needs_5_0": {
-      "ht": "",
-      "at": "Star Citizen'ın bu sürümü henüz FPS, ping ve shard bilgisini göndermiyor. Bunlar için Star Citizen 5.0 gerekiyor."
-    },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizen çalışıyor ama telemetri göndermiyor. Star Citizen 5.0'da oyunun Seçenekler, FOIP bölümündeki Game Telemetry ayarını açın. Oyun çalışırken Oyun telemetrisini oku'yu açtıysanız Star Citizen'ı yeniden başlatın. Aksi halde oyunun bu sürümü henüz telemetri sunmuyor olabilir."
+      "at": "Star Citizen çalışıyor ama telemetri göndermiyor. Star Citizen 5.0'da oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry\" ayarını etkinleştirin. Telemetriyi oyun çalışırken etkinleştirdiyseniz Star Citizen'ı yeniden başlatın. Aksi halde oyunun bu sürümü henüz telemetriyi desteklemiyor olabilir."
     },
     "telemetry_unreadable": {
       "ht": "",
-      "at": "Star Citizen, Smart Citizen'ın bu sürümünün okuyamadığı bir telemetri gönderiyor. Oyunun telemetrisi değişti. Smart Citizen güncellemesi olup olmadığına bakın."
+      "at": "Oyunun telemetrisi değişti ve Smart Citizen'ın bu sürümü onu okuyamıyor. Smart Citizen güncellemesi olup olmadığına bakın.\nBu devam ederse lütfen sorunu bize Discord üzerinden bildirin."
     },
     "telemetry_speed": {
       "ht": "",
@@ -4840,7 +4884,7 @@
     },
     "telemetry_status_live": {
       "ht": "",
-      "at": "Okunuyor"
+      "at": "Bağlı"
     },
     "telemetry_status_no_reader": {
       "ht": "",
@@ -5092,7 +5136,7 @@
     },
     "telemetry_debug_tip": {
       "ht": "",
-      "at": "FPS veya ping yok mu? Star Citizen'ın Seçenekler, FOIP bölümünde Game Telemetry Debug Info'yu açın."
+      "at": "FPS veya ping yok mu? Oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Debug Info\" ayarını etkinleştirin."
     },
     "commodity_sort_route": {
       "ht": "",
@@ -5128,7 +5172,7 @@
     },
     "readings_all_hidden": {
       "ht": "",
-      "at": "Bu sekmedeki tüm göstergeler gizli. Hangilerinin görüneceğini seçmek için dişliye tıkla."
+      "at": "Bu sekmedeki tüm göstergeler gizli. Hangilerinin görüneceğini seçmek için dişliye tıklayın."
     },
     "readings_name_mode": {
       "ht": "",
@@ -5204,13 +5248,17 @@
     }
   },
   "overlay": {
-    "title": {
-      "ht": "",
-      "at": "Smart Citizen Katmanı"
-    },
     "desc": {
       "ht": "",
-      "at": "Star Citizen'ın üzerine çizilen pencereler: maden tarama çözücüsü ve plan çekmecesi. Oyunu kenarlıksız pencere modunda çalıştırın. Katman yalnızca ekranınızı ve Game.log dosyasını okur, Windows'a hangi pencerenin önde olduğunu ve işaretçinin görünüp görünmediğini sorar, bir çekmece kısayolu ayarlarsanız kısayolun tuşunun ve Ctrl, Alt, Shift ve Win tuşlarının basılı olup olmadığını da sorar; oyun işlemine asla dokunmaz."
+      "at": "Katman, Star Citizen'ın üzerinde gösterilen birkaç sade penceredir. Ekranınızı, Game.log dosyasını ve oyunun kayıtlı pencere modunu okur. Resmi telemetri verisini yalnızca etkinleştirildiğinde okur. Windows'a oyunun hangi ekranda olduğunu, hangi pencerenin önde olduğunu ve fare imlecinin görünüp görünmediğini sorar. Çekmece kısayolu ayarlarsanız bu tuşların ve Ctrl, Alt, Shift ve Win tuşlarının basılı olup olmadığını da denetler. Oyunun işlemine asla dokunmaz."
+    },
+    "safety": {
+      "ht": "",
+      "at": "Katman yalnızca ekranınızı, Game.log dosyasını ve resmi telemetriyi okur. Resmi telemetri dışında oyunla asla doğrudan etkileşime girmez."
+    },
+    "safety_more": {
+      "ht": "",
+      "at": "Daha fazla bilgi"
     },
     "start_btn": {
       "ht": "",
@@ -5220,17 +5268,57 @@
       "ht": "",
       "at": "Katmanı Durdur"
     },
-    "scan_group": {
+    "start_when": {
       "ht": "",
-      "at": "Tarama çözücüsü"
+      "at": "Otomatik başlat"
     },
-    "drawer_group": {
+    "start_manual": {
       "ht": "",
-      "at": "Çekmece"
+      "at": "Kapalı"
     },
-    "blueprint_watch_group": {
+    "start_app": {
       "ht": "",
-      "at": "Game.log'dan planlar"
+      "at": "Smart Citizen ile"
+    },
+    "start_game": {
+      "ht": "",
+      "at": "Star Citizen ile"
+    },
+    "start_when_hint": {
+      "ht": "",
+      "at": "Smart Citizen çalışıyor olmalıdır. Star Citizen ile seçiliyken katman oyunla birlikte başlar ve oyundan çıktığınızda kapanır."
+    },
+    "status_off": {
+      "ht": "",
+      "at": "Katman kapalı"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "Katman çalışıyor"
+    },
+    "status_on_screen": {
+      "ht": "",
+      "at": "Katman {screen} üzerinde çalışıyor"
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "Katman açık, Star Citizen bekleniyor"
+    },
+    "status_not_borderless": {
+      "ht": "",
+      "at": "Star Citizen Kenarlıksız (Borderless) olarak ayarlı değil. Katmanı oyunda göremiyorsanız oyunun grafik ayarlarında pencere modunu Kenarlıksız (Borderless) yapın."
+    },
+    "shows_group": {
+      "ht": "",
+      "at": "Katman özellikleri"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "Hedef mineraller"
+    },
+    "looks_group": {
+      "ht": "",
+      "at": "Önizleme"
     },
     "telemetry_group": {
       "ht": "",
@@ -5240,13 +5328,65 @@
       "ht": "",
       "at": "Maden tarama çözücüsü"
     },
+    "scan_decoder_about": {
+      "ht": "",
+      "at": "Tarama imzalarını okur ve sayının altında yatak türünü ve adedini gösterir."
+    },
+    "set_scan_area": {
+      "ht": "",
+      "at": "Tarama alanını ayarla…"
+    },
+    "set_scan_area_hint": {
+      "ht": "",
+      "at": "Ekranınızda bir kutu açar. Oyunda tarama sayısının üzerine sürükleyin, çözücü orada okuyup orada gösterir. Ekran boyutunuz, geminiz veya görüş alanınız sayıyı başka bir yere koyuyorsa bunu kullanın."
+    },
+    "reset_scan_area": {
+      "ht": "",
+      "at": "Tarama alanını sıfırla"
+    },
+    "reset_scan_area_hint": {
+      "ht": "",
+      "at": "Tarama alanını varsayılan konuma sıfırlar."
+    },
+    "watching": {
+      "ht": "",
+      "at": "Hedef mineraller:"
+    },
+    "watching_none": {
+      "ht": "",
+      "at": "Hiçbiri seçilmedi"
+    },
+    "watching_more": {
+      "ht": "",
+      "at": "{names} ve {count} tane daha"
+    },
+    "watch_choose": {
+      "ht": "",
+      "at": "Seç…"
+    },
+    "watch_title": {
+      "ht": "",
+      "at": "Hedef mineraller"
+    },
+    "watch_hint": {
+      "ht": "",
+      "at": "Bunlardan birini taradığınızda uyarı alırsınız."
+    },
+    "watch_search": {
+      "ht": "",
+      "at": "Ara"
+    },
+    "watch_clear": {
+      "ht": "",
+      "at": "Tümünü temizle"
+    },
     "scan_decoder_hint": {
       "ht": "",
       "at": "Radarın altındaki tarama imzasını okur ve altında yatak türünü ve sayısını gösterir."
     },
     "label_size": {
       "ht": "",
-      "at": "Tarama metni boyutu:"
+      "at": "Tarama metni boyutu"
     },
     "size_small": {
       "ht": "",
@@ -5264,17 +5404,13 @@
       "ht": "",
       "at": "Çok büyük"
     },
-    "alerts_title": {
-      "ht": "",
-      "at": "İzlenen bir mineral veya hurda tarandığında:"
-    },
     "alert_glow": {
       "ht": "",
       "at": "Parlama"
     },
     "alert_glow_hint": {
       "ht": "",
-      "at": "Etiket göründüğü sürece çevresinde atan bir parıltı."
+      "at": "Tarama metninin çevresine yanıp sönen bir parıltı ekler."
     },
     "alert_flash": {
       "ht": "",
@@ -5282,7 +5418,7 @@
     },
     "alert_flash_hint": {
       "ht": "",
-      "at": "Hedef ilk okunduğunda etiket üç kez yanıp söner."
+      "at": "Hedef bir minerali ilk taradığınızda tarama metnini üç kez yakıp söndürür."
     },
     "alert_color": {
       "ht": "",
@@ -5290,7 +5426,7 @@
     },
     "alert_color_hint": {
       "ht": "",
-      "at": "Etiketin metni parlak yeşile döner."
+      "at": "Tarama metnini parlak yeşile çevirir."
     },
     "alert_bigger": {
       "ht": "",
@@ -5298,7 +5434,7 @@
     },
     "alert_bigger_hint": {
       "ht": "",
-      "at": "Etiketin metni bir buçuk kat büyür."
+      "at": "Tarama metnini %50 büyütür."
     },
     "alert_sound": {
       "ht": "",
@@ -5306,11 +5442,7 @@
     },
     "alert_sound_hint": {
       "ht": "",
-      "at": "Hedef ilk okunduğunda seçilen ses."
-    },
-    "alert_sound_choice": {
-      "ht": "",
-      "at": "Uyarı sesi:"
+      "at": "Hedef bir minerali ilk taradığınızda seçili sesi çalar."
     },
     "sound_default": {
       "ht": "",
@@ -5378,63 +5510,79 @@
     },
     "sound_preview": {
       "ht": "",
-      "at": "Dinle"
+      "at": "Dene"
     },
     "sound_preview_hint": {
       "ht": "",
-      "at": "Seçilen sesi çalar. Windows sesleri Windows ses düzeninizi izler; orada (Yok) olarak ayarlanan ses çalmaz."
+      "at": "Seçili sesi çalar. Windows sesleri Windows ses düzeninizi kullanır, orada (Yok) olanlar sessiz kalır."
     },
     "live_blueprint_watch": {
       "ht": "",
       "at": "Yeni planları sahip olunan olarak işaretle"
     },
+    "live_blueprint_watch_about": {
+      "ht": "",
+      "at": "Katman çalışırken kendiliğinden güncellenir"
+    },
     "live_blueprint_watch_hint": {
       "ht": "",
-      "at": "Katman çalışırken oyunda aldığınız planlar Game.log dosyasından okunur ve sahip olunan olarak işaretlenir."
+      "at": "Katman çalışırken yeni planları Game.log dosyasından okur ve sahip olunan olarak işaretler."
     },
     "drawer": {
       "ht": "",
       "at": "Katman çekmecesi"
     },
+    "drawer_about": {
+      "ht": "",
+      "at": "Ekranın kenarına yerleşik bir çekmece. Onu ve bölümlerini gizlemek için kapatın."
+    },
     "drawer_hint": {
       "ht": "",
-      "at": "Ekran kenarına yerleşen, konumu aşağıda seçilen bir çekmece. Kapatırsanız çekmece ve bölümleri gizlenir."
+      "at": "Ekranınızın kenarında bir çekmece, konumunu önizlemede seçin. Çekmeceyi ve tüm sekmelerini gizlemek için kapatın."
     },
     "drawer_minerals": {
       "ht": "",
       "at": "Mineraller"
     },
+    "drawer_minerals_about": {
+      "ht": "",
+      "at": "Mineral konumları ve hedef mineraller"
+    },
     "drawer_minerals_hint": {
       "ht": "",
-      "at": "Bir mineral yazın, yıldız sistemine göre nerede bulunduğunu görün; ya da bir konum yazıp oradaki mineralleri görün."
+      "at": "Nerede bulunduğunu görmek için bir mineral, minerallerini görmek için bir konum arayın."
     },
     "drawer_crafting": {
       "ht": "",
       "at": "Üretim"
     },
+    "drawer_crafting_about": {
+      "ht": "",
+      "at": "Sahip olunan planlar, eşya malzemeleri ve üretim siparişleri"
+    },
     "drawer_crafting_hint": {
       "ht": "",
-      "at": "Planlar, Ara ve Üret: sahip olduğun planları işaretle, bir eşyanın neye ihtiyacı olduğuna bak ve bir üretim siparişi hazırla. DataForge çıkarımı gerekir."
+      "at": "Sahip olduğunuz planları işaretleyin, bir eşyanın ne gerektirdiğini arayın ve üretim siparişi oluşturun. DataForge'un çıkarılmış olması gerekir."
     },
     "drawer_finder": {
       "ht": "",
       "at": "Eşya Bulucu"
     },
+    "drawer_finder_about": {
+      "ht": "",
+      "at": "Eşya ve gemiler için mağazalar ve fiyatlar"
+    },
     "drawer_finder_hint": {
       "ht": "",
-      "at": "Hangi mağazaların sattığını, nerede olduklarını ve fiyatını görmek için bir eşya yazın. Mağaza verileri internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
+      "at": "Hangi mağazaların sattığını ve fiyatını görmek için bir eşya veya gemi arayın. Mağaza verileri internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
     },
-    "drawer_position": {
+    "transparency": {
       "ht": "",
-      "at": "Çekmece konumu:"
+      "at": "Saydamlık"
     },
-    "panel_opacity": {
+    "transparency_hint": {
       "ht": "",
-      "at": "Panel opaklığı:"
-    },
-    "panel_opacity_hint": {
-      "ht": "",
-      "at": "Çekmece ve ayrılmış sekmelerinin oyunun üzerinde ne kadar opak göründüğü. Metin her ayarda net kalır."
+      "at": "Çekmecenin ve ayrı pencerelerinin oyun üzerinde ne kadar saydam olduğu. Metin her ayarda net kalır."
     },
     "panel_opacity_value": {
       "ht": "",
@@ -5474,7 +5622,31 @@
     },
     "drawer_hotkey": {
       "ht": "",
-      "at": "Çekmece kısayolu:"
+      "at": "Çekmece kısayolu"
+    },
+    "hotkey_placeholder": {
+      "ht": "",
+      "at": "Kısayol ayarlamak için tıklayın"
+    },
+    "show_sample": {
+      "ht": "",
+      "at": "Katmanı önizle"
+    },
+    "hide_sample": {
+      "ht": "",
+      "at": "Önizlemeyi gizle ({seconds} sn)"
+    },
+    "show_sample_hint": {
+      "ht": "",
+      "at": "Tarama sonucunu ve çekmeceyi 10 saniye boyunca ekranınızda, oyundaki gibi gösterir. Star Citizen'ın çalışması gerekmez."
+    },
+    "telemetry_summary_off": {
+      "ht": "",
+      "at": "Kapalı. Gemi ve oyuncu telemetrisini göstermek için etkinleştirin."
+    },
+    "telemetry_summary_on": {
+      "ht": "",
+      "at": "Açık. Katman çalışırken güncellenir."
     },
     "drawer_hotkey_clear": {
       "ht": "",
@@ -5482,31 +5654,63 @@
     },
     "drawer_hotkey_hint": {
       "ht": "",
-      "at": "Çekmeceyi oyunun içinden, en son kullanılan bölümde açıp kapatır. Oyunda fareyi içinde kullanmak için yine F tuşunu basılı tutun. Kutuya tıklayın, ardından tuşlara birlikte basın, örneğin Alt+8. Star Citizen bu tuşları yine de alır, bu yüzden oyunda kullanmadığınız bir birleşim seçin."
+      "at": "Çekmeceyi oyunda açar ve kapatır. Kutuya tıklayın, sonra tuşlarınıza birlikte basın, örneğin Alt+8. Star Citizen da bu tuşları alır, bu yüzden oyunda kullanmadığınız bir şey seçin. Fareyi kullanmak için yine F'yi basılı tutmanız gerekir."
     },
     "hotkey_taken": {
       "ht": "",
-      "at": "Windows bu kısayolu reddetti. Başka bir program zaten kullanıyor olabilir; başka bir tane seçin."
+      "at": "Bu kısayol kullanılamıyor, başka bir program kullanıyor olabilir. Başka birini deneyin."
     },
     "hotkey_unsupported": {
       "ht": "",
-      "at": "Bu bir kısayol olamaz. Bir harf, rakam, sembol, Boşluk, Tab veya gezinme tuşuyla (oklar, Home, End, Page Up/Down, Insert, Delete) birlikte Ctrl, Alt veya Win tuşunu basılı tutun; isterseniz Shift de ekleyin. Bir F tuşu veya Pause tek başına da çalışır."
+      "at": "Bu kısayol olarak kullanılamaz. Bir harf, rakam, sembol, Boşluk, Tab veya gezinme tuşuyla birlikte Ctrl, Alt veya Win kullanın, Shift isteğe bağlıdır. Bir F tuşu veya Pause tek başına da çalışır."
     },
     "drawer_commodity": {
       "ht": "",
       "at": "Emtia"
     },
+    "drawer_commodity_about": {
+      "ht": "",
+      "at": "Kargo nereden alınır, nereye satılır ve en iyi ticaret rotaları"
+    },
     "drawer_commodity_hint": {
       "ht": "",
-      "at": "Nereden alınıp satılacağını ve en iyi ticaret rotalarını görmek için bir emtia yazın. Fiyatlar internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
+      "at": "Nereden alınıp nereye satılacağını ve en iyi ticaret rotalarını görmek için bir emtia arayın. Fiyatlar internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
     },
     "drawer_layouts": {
       "ht": "",
       "at": "Düzenler"
     },
+    "drawer_layouts_about": {
+      "ht": "",
+      "at": "Kayıtlı düzenleriniz arasında geçiş yapın"
+    },
+    "place_drawer": {
+      "ht": "",
+      "at": "Yerleşik"
+    },
+    "place_window": {
+      "ht": "",
+      "at": "Ayrılmış"
+    },
+    "place_hint": {
+      "ht": "",
+      "at": "Ayrı bir pencere her yere, başka bir ekrana bile konabilir. Başlığından sürükleyin, çekmeceye geri koymak için X'e tıklayın."
+    },
+    "needs_telemetry": {
+      "ht": "",
+      "at": "Oyun telemetrisi gerektirir"
+    },
+    "needs_telemetry_hint": {
+      "ht": "",
+      "at": "Oyun telemetrisi ayarına git."
+    },
+    "picture_hint": {
+      "ht": "",
+      "at": "Dairelerden birine tıklayarak çekmecenin konumunu seçin"
+    },
     "drawer_layouts_hint": {
       "ht": "",
-      "at": "Ayrılmış sekmelerin düzenlerini kaydettiğiniz ve kullandığınız sekme."
+      "at": "Ayrı pencerelerdeki sekmeler için düzenleri kaydedin ve yükleyin."
     },
     "item_tags": {
       "ht": "",
@@ -5514,27 +5718,35 @@
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Üretim bölümünde eşya adlarını oyunun gösterdiği gibi, Etiket Oluşturucu etiketleriyle gösterir. Aramalar etiket metnini de bulur."
+      "at": "Üretim bölümünde eşya adlarını Etiket Oluşturucu etiketleriyle, oyundaki gibi gösterir. Etikete göre de arayabilirsiniz."
     },
     "layouts_group": {
       "ht": "",
-      "at": "Ayrılmış sekme düzenleri"
+      "at": "Kayıtlı düzenler"
+    },
+    "layouts_summary_none": {
+      "ht": "",
+      "at": "Kayıtlı yok"
+    },
+    "layouts_summary": {
+      "ht": "",
+      "at": "{count} kayıtlı"
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Çekmecedeki bir sekmeyi basılı tutup çekmeceden dışarı sürükleyin, kendi penceresi olsun. Geri koymak için pencerenin başlığını çekmeceye sürükleyin ya da X'e basın. Oyunun ekranında pencere oyunun üzerinde durur; başka bir ekranda normal bir penceredir. Pencerelerinizin yerini düzen olarak kaydedin, sonra düzenleri burada ya da çekmecenin Düzenler sekmesinde değiştirin. Düzenler bu bilgisayarda kalır."
+      "at": "Ayrı bir pencere yapmak için bir sekmeyi çekmeceden dışarı sürükleyin, çekmeceye döndürmek için geri sürükleyin ya da X'e tıklayın. Pencereler oyunun üzerinde veya başka bir ekranda durabilir. Pencerelerinizin yerini düzen olarak kaydedin, sonra düzenleri burada ya da çekmecenin Düzenler sekmesinde değiştirin. Düzenler yalnızca bu bilgisayarda kaydedilir."
     },
     "layouts_empty": {
       "ht": "",
-      "at": "Henüz kayıtlı düzen yok."
+      "at": "Kayıtlı düzen yok"
     },
     "layout_use": {
       "ht": "",
-      "at": "Kullan"
+      "at": "Yükle"
     },
     "layout_save_as": {
       "ht": "",
-      "at": "Şu ankini farklı kaydet…"
+      "at": "Şu anki düzeni kaydet…"
     },
     "layout_rename": {
       "ht": "",
@@ -5570,7 +5782,7 @@
     },
     "arrange_on": {
       "ht": "",
-      "at": "Düzenlenecek ekran"
+      "at": "Sekmelerin düzenleneceği ekran"
     },
     "arrange_as": {
       "ht": "",
@@ -5578,19 +5790,19 @@
     },
     "arrange_now": {
       "ht": "",
-      "at": "Şimdi düzenle"
+      "at": "Düzenle"
     },
     "put_all_back": {
       "ht": "",
-      "at": "Tüm sekmeleri geri koy"
+      "at": "Sekmeleri sıfırla"
     },
     "read_telemetry": {
       "ht": "",
-      "at": "Oyun telemetrisini oku"
+      "at": "Oyun telemetrisini etkinleştir"
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Varsayılan olarak kapalı. Star Citizen 5.0'da oyunun Seçenekler, FOIP bölümündeki Game Telemetry ayarını da açın (Actions kapalı kalabilir). Smart Citizen parolayı oyun profilinizden okur. Ayrıca oyunun user.cfg dosyasına üç satır ekler, kapatınca bunları kaldırır. Değiştirdikten sonra Star Citizen'ı yeniden başlatın. Smart Citizen verileri yalnızca okur ve oyuna asla bir şey göndermez. Açmak Gemi, Oyuncu ve Bilgi sekmelerini de açar."
+      "at": "Smart Citizen'ın gemi ve oyuncu telemetrisini gösterebilmesi için etkinleştirin, daha fazla telemetri için oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Debug Info\" ayarını da etkinleştirin. Smart Citizen parolayı oyun profilinizden okur. Telemetriyi etkinleştirmek için oyunun user.cfg dosyasına üç satır da ekler, kapatınca bunlar kaldırılır. Ayarları değiştirdikten sonra Star Citizen'ı yeniden başlatın. Telemetriyi açmak Gemi, Oyuncu ve Bilgi sekmelerini de etkinleştirir."
     },
     "telemetry_status": {
       "ht": "",
@@ -5602,27 +5814,39 @@
     },
     "drawer_ship": {
       "ht": "",
-      "at": "Gemi"
+      "at": "Gemi Telemetrisi"
+    },
+    "drawer_ship_about": {
+      "ht": "",
+      "at": "Kalkanlar, gövde, yakıt ve hız"
     },
     "drawer_ship_hint": {
       "ht": "",
-      "at": "Oyun telemetrisinden geminiz: hız, kalkanlar, gövde, yakıt, uyarı ışıkları ve güç. \"Oyun telemetrisini oku\" gerekir."
+      "at": "Geminizin hızını, kalkanlarını, gövdesini, yakıtını, uyarı ışıklarını ve gücünü gösterir. Oyun telemetrisi gerektirir."
     },
     "drawer_player": {
       "ht": "",
-      "at": "Oyuncu"
+      "at": "Oyuncu Telemetrisi"
+    },
+    "drawer_player_about": {
+      "ht": "",
+      "at": "Cüzdanınız, konumunuz ve yaşam değerleriniz"
     },
     "drawer_player_hint": {
       "ht": "",
-      "at": "Oyun telemetrisinden siz: cüzdan, konum, yaşam değerleri ve çevre. \"Oyun telemetrisini oku\" gerekir."
+      "at": "Cüzdanınızı, konumunuzu, yaşam değerlerinizi ve çevrenizi gösterir. Oyun telemetrisi gerektirir."
     },
     "drawer_info": {
       "ht": "",
       "at": "Bilgi"
     },
+    "drawer_info_about": {
+      "ht": "",
+      "at": "Dünya saati, Executive Hangar zamanlayıcısı, FPS ve ping"
+    },
     "drawer_info_hint": {
       "ht": "",
-      "at": "Oyunun durumu (FPS, ping, sunucu), Smart Citizen'ın kanalı, dili ve uygulama durumu ile verilerinin yaşı."
+      "at": "FPS, ping ve sunucuyu, Smart Citizen'ın kanalını, dilini ve uygulanma durumunu ve verilerinin ne kadar eski olduğunu gösterir."
     },
     "passphrase_placeholder": {
       "ht": "",
@@ -5634,7 +5858,7 @@
     },
     "passphrase_hint": {
       "ht": "",
-      "at": "Star Citizen profilindeki parolayı reddetti. Oyunda Seçenekler, FOIP bölümünü açın, Passphrase'i kopyalayıp buraya yapıştırın."
+      "at": "Star Citizen oyun profilinizdeki parolayı kabul etmedi. Parolayı (Passphrase) oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünden kopyalayıp buraya yapıştırın."
     },
     "passphrase_from_profile": {
       "ht": "",
@@ -5642,15 +5866,11 @@
     },
     "passphrase_pasted": {
       "ht": "",
-      "at": "Parola: buraya yapıştırılan"
+      "at": "Parola"
     },
     "choose_readings": {
       "ht": "",
       "at": "Göstergeleri seç…"
-    },
-    "choose_readings_hint": {
-      "ht": "",
-      "at": "Gemi, Oyuncu ve Bilgi sekmelerinin hangi göstergeleri göstereceğini seç. Her sekmedeki dişli de aynısını yapar."
     },
     "choose_readings_title": {
       "ht": "",

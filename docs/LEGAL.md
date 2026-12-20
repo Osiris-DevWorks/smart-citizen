@@ -56,14 +56,15 @@ Smart Citizen makes outbound network requests in only six circumstances:
 
 The overlay is off until you start it. While it runs, everything it reads stays on your computer:
 
-- **Screen** — it captures a small area around the mining scanner's readout to read the signal number. Captures are read in memory and not saved.
+- **Screen** — it captures a small area around the mining scanner's readout to read the signal number. **Auto detect** in the Set scan area window looks for the number on the whole screen. Captures are read in memory and not saved.
 - **Game.log** — it reads Star Citizen's log to find blueprints you receive.
-- **Windows** — it asks Windows which window is in front and whether the mouse pointer shows, so the drawer lets your clicks through to the game while you aim.
+- **Windows** — it asks Windows which window is in front and whether the mouse pointer shows, so the drawer lets your clicks through to the game while you aim. It also asks which screen the game is on. The Overlay tab asks this too while you have it open, and so does **Auto start** with Star Citizen, to see when the game starts and closes.
+- **Window mode** — the Overlay tab reads the window mode saved in your game profile, to warn you if the game isn't set to Borderless.
 - **Drawer hotkey** — only if you set one. While Star Citizen is in front, it asks Windows whether the hotkey's key is down, and the Ctrl, Alt, Shift and Win keys only when it is. It asks about no other key and never receives what you type.
 
 It never reads the game's memory, never hooks or injects into the game, and never sends input to it.
 
-**Read game telemetry** on the Overlay tab is off until you turn it on. While it is on, Smart Citizen adds three lines to Star Citizen's `user.cfg` in each installed channel (turning it off takes them out), and while the overlay runs it reads the telemetry feed the game itself offers on this PC (127.0.0.1, port 2942) to fill the drawer's Ship, Player and Info tabs. It only reads that feed: it never sends the game a command or any input, and nothing it reads leaves your computer. In Star Citizen 5.0 it also reads the feed's passphrase from your game profile each time it connects and sends it only to the game on this PC. A passphrase you paste on the Overlay tab is kept in Smart Citizen's settings on this PC, and is never exported or synced.
+**Enable game telemetry** on the Overlay tab is off until you turn it on. While it is on, Smart Citizen adds three lines to Star Citizen's `user.cfg` in each installed channel (turning it off takes them out), and while the overlay runs it reads the telemetry feed the game itself offers on this PC (127.0.0.1, port 2942) to fill the drawer's Ship, Player and Info tabs. It only reads that feed: it never sends the game a command or any input, and nothing it reads leaves your computer. In Star Citizen 5.0 it also reads the feed's passphrase from your game profile each time it connects and sends it only to the game on this PC. A passphrase you paste on the Overlay tab is kept in Smart Citizen's settings on this PC, and is never exported or synced.
 
 ### What Smart Citizen does **not** do
 

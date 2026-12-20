@@ -95,6 +95,7 @@ def test_the_overlay_starts_with_or_without_blueprint_data(monkeypatch, has_data
     window = MagicMock()
     window._sco_overlay = None
     window._blueprint_meta = meta
+    _bind(window, "_ready_sco_overlay")
 
     main_window.MainWindow._toggle_sco_overlay(window, True)
 
@@ -236,22 +237,30 @@ def test_the_start_survives_a_cache_folder_it_cannot_make(monkeypatch, caplog):
     """The issue's case end to end, on a data folder whose channel cache
     folder cannot be made (a file named LIVE where the channel's folder goes,
     as Controlled folder access refusing it would): the real start, catalogue
-    read, option push, shop list and Game.log watch. Nothing raises. The
-    overlay starts with an empty catalogue, the Item Finder logs the folder
-    once and fetches nothing, and the watch waits for strings."""
+    read, option push, shop list, prices, distances, hangar timer and Game.log
+    watch. Nothing raises. The overlay starts with an empty catalogue, the Item
+    Finder and the Commodity tab each log the folder once and fetch nothing,
+    the hangar timer asks the site alone, and the watch waits for strings. With
+    Auto start on (4.0.1) this is what every start of Smart Citizen does: the
+    prices raised here, before the buttons heard that the overlay runs."""
     import logging
 
     from src.gui import main_window
 
-    # The Item Finder is off by default since 4.0.0; this start uses it.
-    AppSettings.set_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "finder", True)
+    # These three are off by default since 4.0.0; this start uses them.
+    for name in ("finder", "commodity", "info"):
+        AppSettings.set_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + name, True)
     data = AppSettings.get_user_data_dir()
     (data / "LIVE").write_text("not a folder", encoding="utf-8")
     with pytest.raises(OSError):
         AppSettings.get_cache_dir()  # the getter a start used to reach first
     overlay_class, shop_workers, log_workers = MagicMock(), MagicMock(), MagicMock()
+    price_workers, distance_workers, hangar_workers = MagicMock(), MagicMock(), MagicMock()
     monkeypatch.setattr("src.gui.sco_overlay.ScoOverlay", overlay_class)
     monkeypatch.setattr("src.gui.workers.UexShopDataWorker", shop_workers)
+    monkeypatch.setattr("src.gui.workers.UexCommodityDataWorker", price_workers)
+    monkeypatch.setattr("src.gui.workers.UexDistanceWorker", distance_workers)
+    monkeypatch.setattr("src.gui.workers.ExecHangarTimingWorker", hangar_workers)
     monkeypatch.setattr(main_window, "LiveBlueprintLogWorker", log_workers)
     window = MagicMock()
     for name, value in {
@@ -259,10 +268,15 @@ def test_the_start_survives_a_cache_folder_it_cannot_make(monkeypatch, caplog):
         "_uex_shop_worker": None, "_close_committed": False, "_uex_shops": None,
         "_uex_shops_tried_at": None, "_uex_shops_error": "", "_sco_log_worker": None,
         "_sco_log_waits_for_strings": False, "_known_item_names": set(),
+        "_uex_commodities": None, "_uex_commodity_worker": None,
+        "_uex_commodities_tried_at": None, "_uex_commodities_error": "",
+        "_uex_distance_worker": None, "_uex_distances_wanted": {(1, 2)},
+        "_hangar_timing": None, "_hangar_worker": None, "_hangar_tried_at": None,
     }.items():
         setattr(window, name, value)
-    _bind(window, "_refresh_sco_catalog", "_apply_sco_options", "_refresh_sco_shops",
-          "_start_sco_log_watcher", "_stop_sco_log_watcher")
+    _bind(window, "_ready_sco_overlay", "_refresh_sco_catalog", "_apply_sco_options",
+          "_refresh_sco_shops", "_refresh_sco_commodities", "_want_sco_distances",
+          "_refresh_sco_hangar", "_start_sco_log_watcher", "_stop_sco_log_watcher")
 
     with caplog.at_level(logging.INFO, logger="src.gui.main_window"):
         main_window.MainWindow._toggle_sco_overlay(window, True)
@@ -272,8 +286,13 @@ def test_the_start_survives_a_cache_folder_it_cannot_make(monkeypatch, caplog):
     (minerals, crafting), _kwargs = overlay.drawer.set_catalog.call_args
     assert minerals == {} and not crafting.materials
     assert shop_workers.call_count == 0 and log_workers.call_count == 0
+    assert price_workers.call_count == 0 and distance_workers.call_count == 0
+    hangar_workers.assert_called_once_with(None)
     warnings = [r.getMessage() for r in caplog.records if r.levelno >= logging.WARNING]
-    assert len(warnings) == 1 and "no cache folder for the shop list" in warnings[0]
+    for missing in ("the shop list", "the prices", "the distances", "the hangar timer"):
+        assert sum(f"no cache folder for {missing}" in w for w in warnings) == 1, warnings
+    assert len(warnings) == 4
+    assert window._uex_distances_wanted == {(1, 2)}                   # kept for the next ask
     assert window._sco_log_worker is None and window._sco_log_waits_for_strings is True
     window._mirror_sco_running.assert_called_once_with(True)
     assert (data / "LIVE").is_file()

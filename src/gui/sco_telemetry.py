@@ -85,12 +85,6 @@ STATUS_MESSAGES = {
 }
 
 
-def game_info_missing(status: str, snapshot: Optional[TelemetrySnapshot]) -> bool:
-    """The feed is live but has sent no game section. Star Citizen 4.10 sends
-    the ship and the player only; FPS, ping and the shard need 5.0 (#645)."""
-    return status == STATUS_LIVE and snapshot is not None and snapshot.game is None
-
-
 # What a readout shows when the game sent nothing for it.
 DASH = "—"
 
@@ -1215,9 +1209,7 @@ class InfoSection(_TelemetrySection):
         reader_message = super().message_text()
         note = reader_message
         game = self.snapshot.game if self.snapshot is not None and not reader_message else None
-        if not note and game_info_missing(self.status, self.snapshot):
-            note = tr("sco.telemetry_needs_5_0")
-        elif not note and game is not None and game.fps is None and game.ping_ms is None:
+        if not note and game is not None and game.fps is None and game.ping_ms is None:
             # The game sends these only with its Debug Info switch on.
             note = tr("sco.telemetry_debug_tip")
         self._game_message.setText(note)

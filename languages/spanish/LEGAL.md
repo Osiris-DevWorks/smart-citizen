@@ -58,14 +58,15 @@ Smart Citizen realiza peticiones de red salientes solo en seis circunstancias:
 
 La superposición está apagada hasta que la inicias. Mientras funciona, todo lo que lee se queda en tu equipo:
 
-- **Pantalla** — captura una pequeña zona alrededor del indicador del escáner minero para leer el número de la señal. Las capturas se leen en memoria y no se guardan.
+- **Pantalla** — captura una pequeña zona alrededor del indicador del escáner minero para leer el número de la señal. **Detección automática**, en la ventana «Definir área», busca el número en toda la pantalla. Las capturas se leen en memoria y no se guardan.
 - **Game.log** — lee el registro de Star Citizen para encontrar los blueprints que recibes.
-- **Windows** — pregunta a Windows qué ventana está en primer plano y si el puntero del ratón está visible, para que el cajón deje pasar tus clics al juego mientras apuntas.
+- **Windows** — pregunta a Windows qué ventana está en primer plano y si el puntero del ratón está visible, para que el cajón deje pasar tus clics al juego mientras apuntas. También pregunta en qué pantalla está el juego. La pestaña Superposición también lo pregunta mientras la tienes abierta, igual que **Inicio automático** con Star Citizen, para ver cuándo se inicia y se cierra el juego.
+- **Modo de ventana** — la pestaña Superposición lee el modo de ventana guardado en tu perfil del juego, para avisarte si el juego no está en Sin bordes (Borderless).
 - **Atajo del cajón** — solo si defines uno. Mientras Star Citizen está en primer plano, pregunta a Windows si la tecla del atajo está pulsada, y las teclas Ctrl, Alt, Mayús y Win solo cuando lo está. No pregunta por ninguna otra tecla y nunca recibe lo que escribes.
 
 Nunca lee la memoria del juego, nunca se engancha ni se inyecta en el juego y nunca le envía entradas.
 
-**Leer la telemetría del juego**, en la pestaña Superposición, está desactivado hasta que lo actives. Mientras está activado, Smart Citizen añade tres líneas al `user.cfg` de Star Citizen en cada canal instalado (desactivarlo las quita) y, mientras la superposición está en marcha, lee el flujo de telemetría que el propio juego ofrece en este PC (127.0.0.1, puerto 2942) para rellenar las pestañas Nave, Jugador e Info del cajón. Solo lee ese flujo: nunca envía al juego órdenes ni entradas, y nada de lo que lee sale de tu ordenador. En Star Citizen 5.0 también lee la frase de acceso del flujo de tu perfil de juego cada vez que se conecta y solo la envía al juego en este PC. Una frase de acceso que pegues en la pestaña Superposición se guarda en los ajustes de Smart Citizen en este PC y nunca se exporta ni se sincroniza.
+**Activar la telemetría del juego**, en la pestaña Superposición, está desactivado hasta que lo actives. Mientras está activado, Smart Citizen añade tres líneas al `user.cfg` de Star Citizen en cada canal instalado (desactivarlo las quita) y, mientras la superposición está en marcha, lee el flujo de telemetría que el propio juego ofrece en este PC (127.0.0.1, puerto 2942) para rellenar las pestañas Nave, Jugador e Info del cajón. Solo lee ese flujo: nunca envía al juego órdenes ni entradas, y nada de lo que lee sale de tu ordenador. En Star Citizen 5.0 también lee la frase de acceso del flujo de tu perfil de juego cada vez que se conecta y solo la envía al juego en este PC. Una frase de acceso que pegues en la pestaña Superposición se guarda en los ajustes de Smart Citizen en este PC y nunca se exporta ni se sincroniza.
 
 ### Lo que Smart Citizen **no** hace
 

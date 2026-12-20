@@ -16,7 +16,7 @@ From Star Citizen 5.0 (PTU 5.0.203.55743 on) the game answers only an app
 that sends its telemetry passphrase, as gRPC metadata on every call
 (``authorization: Bearer <passphrase>``; a missing or wrong one is refused
 with UNAUTHENTICATED). The game makes one the first time telemetry is turned
-on and saves it in the channel's profile (``PROFILE_ATTRIBUTES``,
+on and saves it in the channel's profile (``game_profile.PROFILE_ATTRIBUTES``,
 ``GameTelemetryPassphrase``), where ``profile_passphrases`` reads it; the
 player can also paste it on the Overlay tab. 4.10 asks for none and ignores
 one. The passphrase goes to the game on 127.0.0.1 and nowhere else: it is
@@ -35,13 +35,13 @@ frame can leave one out, and drops the ship once no frame has carried it for
 """
 from __future__ import annotations
 
-import html
-import re
 import struct
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Iterator, Optional, overload
+
+from src.utils.game_profile import read_profile_attribute
 
 
 # Where the game serves the feed, and the one call read from it.
@@ -58,12 +58,8 @@ USER_CFG_LINES = (
     ("server.game.telemetry.enabled", "1"),
 )
 
-# Where a channel's profile keeps the game's settings, the telemetry
-# passphrase among them, under the channel folder (LIVE, PTU, ...).
-PROFILE_ATTRIBUTES = Path("USER", "Client", "0", "Profiles", "default", "attributes.xml")
+# The setting in a channel's profile that holds the telemetry passphrase.
 PASSPHRASE_ATTRIBUTE = "GameTelemetryPassphrase"
-_PASSPHRASE_RE = re.compile(
-    r'<Attr\s+name="' + PASSPHRASE_ATTRIBUTE + r'"\s+value="([^"]*)"', re.IGNORECASE)
 # The gRPC metadata the passphrase goes in.
 PASSPHRASE_HEADER = "authorization"
 # Where a passphrase came from, when it is not a channel's profile.
@@ -592,16 +588,7 @@ def read_profile_passphrase(channel_dir) -> Optional[str]:
     """The telemetry passphrase the game saved in a channel's profile, or
     None when there is none (telemetry never turned on there) or the file
     cannot be read."""
-    path = Path(channel_dir) / PROFILE_ATTRIBUTES
-    try:
-        text = path.read_text(encoding="utf-8", errors="replace")
-    except OSError:
-        return None
-    match = _PASSPHRASE_RE.search(text)
-    if not match:
-        return None
-    value = html.unescape(match.group(1)).strip()
-    return value or None
+    return read_profile_attribute(channel_dir, PASSPHRASE_ATTRIBUTE)
 
 
 def profile_passphrases(install_root, first_channel: str = "") -> list[tuple[str, str]]:

@@ -56,14 +56,15 @@ Smart Citizen stellt ausgehende Netzwerkanfragen nur in sechs Fällen:
 
 Das Overlay ist aus, bis du es startest. Während es läuft, bleibt alles, was es liest, auf deinem Computer:
 
-- **Bildschirm** — es nimmt einen kleinen Bereich um die Anzeige des Bergbau-Scanners auf, um die Signalzahl zu lesen. Die Aufnahmen werden im Speicher gelesen und nicht gespeichert.
+- **Bildschirm** — es nimmt einen kleinen Bereich um die Anzeige des Bergbau-Scanners auf, um die Signalzahl zu lesen. **Automatisch erkennen** im Fenster „Bereich festlegen“ sucht die Zahl auf dem ganzen Bildschirm. Die Aufnahmen werden im Speicher gelesen und nicht gespeichert.
 - **Game.log** — es liest das Log von Star Citizen, um Baupläne zu finden, die du erhältst.
-- **Windows** — es fragt Windows, welches Fenster im Vordergrund ist und ob der Mauszeiger sichtbar ist, damit die Schublade deine Klicks beim Zielen zum Spiel durchlässt.
+- **Windows** — es fragt Windows, welches Fenster im Vordergrund ist und ob der Mauszeiger sichtbar ist, damit die Schublade deine Klicks beim Zielen zum Spiel durchlässt. Es fragt auch, auf welchem Bildschirm das Spiel ist. Das fragt auch der Overlay-Tab, solange du ihn geöffnet hast, und **Autostart** mit Star Citizen, um zu sehen, wann das Spiel startet und beendet wird.
+- **Fenstermodus** — der Overlay-Tab liest den in deinem Spielprofil gespeicherten Fenstermodus, um dich zu warnen, wenn das Spiel nicht auf Randlos (Borderless) eingestellt ist.
 - **Tastenkürzel der Schublade** — nur wenn du eins festlegst. Während Star Citizen im Vordergrund ist, fragt es Windows, ob die Taste des Kürzels gedrückt ist, und die Tasten Strg, Alt, Umschalt und Win nur dann, wenn sie es ist. Es fragt nach keiner anderen Taste und empfängt nie, was du tippst.
 
 Es liest nie den Speicher des Spiels, hängt sich nie ins Spiel ein und schleust nichts ein, und es sendet nie Eingaben an das Spiel.
 
-**Spieltelemetrie lesen** im Overlay-Tab ist aus, bis du es einschaltest. Solange es an ist, fügt Smart Citizen der `user.cfg` von Star Citizen in jedem installierten Kanal drei Zeilen hinzu (Ausschalten nimmt sie wieder heraus), und während das Overlay läuft, liest es den Telemetrie-Feed, den das Spiel selbst auf diesem PC anbietet (127.0.0.1, Port 2942), um die Tabs Schiff, Spieler und Info der Schublade zu füllen. Es liest diesen Feed nur: Es sendet dem Spiel nie einen Befehl oder eine Eingabe, und nichts davon verlässt deinen Computer. In Star Citizen 5.0 liest es bei jeder Verbindung auch die Passphrase des Feeds aus deinem Spielprofil und schickt sie nur an das Spiel auf diesem PC. Eine im Overlay-Tab eingefügte Passphrase bleibt in den Einstellungen von Smart Citizen auf diesem PC und wird nie exportiert oder synchronisiert.
+**Spieltelemetrie aktivieren** im Overlay-Tab ist aus, bis du es einschaltest. Solange es an ist, fügt Smart Citizen der `user.cfg` von Star Citizen in jedem installierten Kanal drei Zeilen hinzu (Ausschalten nimmt sie wieder heraus), und während das Overlay läuft, liest es den Telemetrie-Feed, den das Spiel selbst auf diesem PC anbietet (127.0.0.1, Port 2942), um die Tabs Schiff, Spieler und Info der Schublade zu füllen. Es liest diesen Feed nur: Es sendet dem Spiel nie einen Befehl oder eine Eingabe, und nichts davon verlässt deinen Computer. In Star Citizen 5.0 liest es bei jeder Verbindung auch die Passphrase des Feeds aus deinem Spielprofil und schickt sie nur an das Spiel auf diesem PC. Eine im Overlay-Tab eingefügte Passphrase bleibt in den Einstellungen von Smart Citizen auf diesem PC und wird nie exportiert oder synchronisiert.
 
 ### Was Smart Citizen **nicht** tut
 

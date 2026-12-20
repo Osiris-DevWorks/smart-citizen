@@ -43,7 +43,7 @@ import re
 from dataclasses import dataclass
 from functools import lru_cache
 from itertools import product
-from typing import Optional
+from typing import Callable, Optional
 
 from src.utils.mining_signatures import decode_signature
 from src.utils.sco_digit_samples import DIGIT_SAMPLES
@@ -567,7 +567,8 @@ def cut_glyphs(width: int, height: int, red: bytes, digit_count: int,
 def read_signature(width: int, height: int, red: bytes,
                    digit_px: float = DIGIT_HEIGHT_AT_1600,
                    green: Optional[bytes] = None,
-                   blue: Optional[bytes] = None) -> Optional[SignatureReading]:
+                   blue: Optional[bytes] = None,
+                   should_stop: Callable[[], bool] = lambda: False) -> Optional[SignatureReading]:
     """Find and read the signature in a ``width`` x ``height`` red channel.
 
     *digit_px* is the expected digit height in capture pixels; digits down
@@ -575,6 +576,7 @@ def read_signature(width: int, height: int, red: bytes,
     *green* and *blue* channels too, coloured text (red warnings, green
     markers) is skipped, and the blue channel is tried after red
     (``_passes``). Returns the best reading, preferring one that decodes, or None.
+    *should_stop* is asked before each threshold and ends the read with None.
     """
     if len(red) != width * height or width <= 0 or height <= 0:
         return None
@@ -588,6 +590,8 @@ def read_signature(width: int, height: int, red: bytes,
         # higher one reads it sharp.
         decoded = []
         for threshold in thresholds:
+            if should_stop():
+                return None
             rows = [row for row in _rows_at_each_size(width, height, channel, threshold, digit_px)
                     if not colour or _is_white(width, channel, green, blue, row, threshold)]
             readings = [r for row in rows if (r := _read_row(width, channel, row, threshold))]
