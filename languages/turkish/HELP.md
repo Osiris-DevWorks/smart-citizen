@@ -23,9 +23,12 @@ Varsayılan modunuzu kurulum sırasında seçin veya uygulama içinden istediği
 
 ## 2. Yerelleştirme Metinlerini Düzenleyin
 
-**Metin Düzenleyici** sekmesini açın.
+**Metin Düzenleyici** sekmesini açın. Her satır, adı ve açıklamasıyla bir gemi, eşya veya görevdir.
 
-- Metni düzenlemek için herhangi bir **Özel Değer** hücresine çift tıklayın.
+- Bir satıra tıklayın ve metnini listenin yanındaki düzenleyicide, **Özel Değer** altında düzenleyin. **Ad**, **Kısa Ad** ve **Açıklama** ile satırın hangi metnini düzenleyeceğinizi seçersiniz.
+- **Geri Al** yazdıklarınızı geri alır. **Özgün Değere Sıfırla** düzenlemenizi kaldırır; metin, düzenlemeden önceki hâline döner.
+- **Pencereye Ayır** düzenleyiciye kendi penceresini verir. O pencereyi kapattığınızda düzenleyici yeniden listenin yanına gelir.
+- **Tam Tablo** her metni, aşağıdaki sütunlarla birlikte kendi satırında gösterir. Metni orada düzenlemek için herhangi bir **Özel Değer** hücresine çift tıklayın.
 - **Varsayılan Değer** — `Data.p4k` dosyasından çıkarılan `base.ini` içindeki orijinal metin.
 - **Geçerli Değer** — geçersiz kılmanızdan önceki etkin değer (temel + içe aktarılan INI katmanları).
 - **Özel Değer** — kişisel düzenlemeniz. Her değişiklikte otomatik olarak kaydedilir ve `<veri klasörü>\<kanal>\user.ini` dosyasına yazılır (veri klasörü varsayılan olarak `Documents\Smart Citizen` konumundadır ve her Star Citizen kanalının — LIVE, PTU, EPTU, HOTFIX, TECH-PREVIEW — kendi yalıtılmış geçersiz kılmaları vardır).
@@ -34,18 +37,18 @@ Varsayılan modunuzu kurulum sırasında seçin veya uygulama içinden istediği
   - **Geliştirilmiş** — geliştirme hattı tarafından otomatik olarak üretildi (istatistik katmanları, plan etiketleri vb.).
   - **Değiştirilmemiş** — `base.ini` içindeki orijinal metin.
   - **Yeni** — anahtar yalnızca geçersiz kılmalarınızda veya geliştirme hattında var; orijinal `base.ini` dosyasında yok.
-- **Herhangi bir sütunu yeniden boyutlandırmak** için iki sütun başlığı arasındaki ayırıcıyı sürükleyin veya sütunu en geniş görünür içeriğine oturtmak için ayırıcıya çift tıklayın. Genişlikleriniz açılışlar arasında hatırlanır. Siz kendiniz bir şeyi yeniden boyutlandırana kadar Smart Citizen sütunları pencerenize otomatik olarak sığdırır; böylece yeni bir kurulum kendi ekranında her zaman düzgün açılır. Bu otomatik düzeni geri getirmek için **Pencere Oranlarını Sıfırla** seçeneğini kullanın (aşağıya bakın).
+- **Herhangi bir sütunu yeniden boyutlandırmak** için iki sütun başlığı arasındaki ayırıcıyı sürükleyin veya sütunu en geniş görünür içeriğine oturtmak için ayırıcıya çift tıklayın. Genişlikleriniz açılışlar arasında hatırlanır. Siz kendiniz bir şeyi yeniden boyutlandırana kadar Smart Citizen sütunları pencerenize otomatik olarak sığdırır; böylece yeni bir kurulum kendi ekranında her zaman düzgün açılır. Bu otomatik düzeni geri getirmek için **Pencere Oranlarını Sıfırla** seçeneğini kullanın (aşağıya bakın). Birine daha fazla yer vermek için liste ile düzenleyici arasındaki çizgiyi sürükleyin.
 
 ## 3. Önizleme Bölmesi
 
-**Metin Düzenleyici** sekmesinin sağ üstündeki **önizleme bölmesi**, o anda seçili satırın işlenmiş metnini gösterir. Oyunun yerelleştirme metni belirteçleri stillendirilmiş HTML'ye çevrilir; böylece metninizin oyun içinde yaklaşık nasıl görüneceğini görürsünüz:
+**Metin Düzenleyici** sekmesinde düzenleyicinin altındaki **önizleme bölmesi**, o anda seçili satırın işlenmiş metnini gösterir ve yazdıklarınızı izler. Oyunun yerelleştirme metni belirteçleri stillendirilmiş HTML'ye çevrilir; böylece metninizin oyun içinde yaklaşık nasıl görüneceğini görürsünüz:
 
 - `\n` → satır sonu
 - `<EM3>...</EM3>` → altı çizili bölüm başlığı
 - `<EM4>...</EM4>` → kalın mavi satır içi vurgu (genellikle istatistik değerleri)
 - `~mission(Name)` → grileştirilmiş `[Name]` yer tutucusu (oyun gerçek değeri çalışma zamanında yerleştirir)
 
-Bölme, **Metin Düzenleyici**'de en son seçtiğiniz satırı yansıtır — uzun bir görev açıklamasının veya günce kaydının uygulamadan önce nasıl biçimleneceğini denetlemek için kullanışlıdır.
+Uzun bir görev açıklamasının veya günce kaydının uygulamadan önce nasıl biçimleneceğini denetlemek için kullanışlıdır. Bir geminin adı, oyun içi gemi listesinde, yıldız veya numara verdiğiniz gemilerin arasındaki yerini gösterir.
 
 ## 4. Kategoriler
 
@@ -61,18 +64,18 @@ Tek bir alana odaklanmak için **Kategori** filtresini kullanın:
 
 ## 5. Arama ve Filtreleme
 
-- Metinleri anahtara veya metin içeriğine göre bulmak için **arama kutusunu** kullanın.
-- **Kategori** ve **Durum** (Değiştirilmiş / Geliştirilmiş / Değiştirilmemiş / Yeni) filtreleriyle birleştirin.
-- Yalnızca kendi düzenlemelerinize odaklanmak için **Değiştirilmemişleri Gizle** seçeneğini işaretleyin.
-- Her başlığın altındaki **sütun filtre kutuları** tabloyu daha da daraltır.
-- Bir sütuna göre sıralamak için o sütunun başlığına tıklayın. Favorileri en üste sıralamak için **★** başlığına tıklayın.
+- Metinleri anahtara veya metin içeriğine göre bulmak için **arama kutusunu** kullanın. **Aranacak Yer**, nerede arandığını belirler.
+- **Kategori** ve **Durum** (Değiştirilmiş / Geliştirilmiş / Değiştirilmemiş / Yeni) filtreleriyle birleştirin. Her birindeki sayı, kaç satır içerdiğini gösterir.
+- Yalnızca kendi düzenlemelerinize odaklanmak için sadece **Değiştirilmiş** seçeneğini işaretli bırakın.
+- **Tam Tablo** görünümünde her başlığın altındaki **sütun filtre kutuları** sonuçları daha da daraltır.
+- Bir sütuna göre sıralamak için o sütunun başlığına tıklayın. Favorileri en üste sıralamak için **★** başlığına tıklayın. Listenin üstündeki **Sırala** kutusunda **En İyi Eşleşme**, **A'dan Z'ye** ve **Anahtar** bulunur.
 
 ## 6. Gemi Favorileri
 
-- Herhangi bir Gemi satırında **★** sütununa tıklayarak onu favori olarak işaretleyin. Yalnızca bir geminin ad satırı favori yapılabilir; aynı geminin açıklama satırının oyun içinde eşdeğer bir davranışı yoktur, bu nedenle orada yıldız ve sıralama sütunları boş kalır.
+- Herhangi bir Gemi satırında **★** sütununa tıklayarak onu favori olarak işaretleyin. **Tam Tablo** görünümünde yalnızca bir geminin ad satırı favori yapılabilir; aynı geminin açıklama satırının oyun içinde eşdeğer bir davranışı yoktur, bu nedenle orada yıldız ve sıralama sütunları boş kalır.
 - Favori gemilerin adının başına yapılandırılabilir bir ön ek eklenir; böylece oyun içi gemi listesinde en üste sıralanırlar.
 - Ön ek karakterini **Geliştirmeler** sekmesinden değiştirin (varsayılan: `*`).
-- Arama ve Filtreleme satırındaki **Yalnızca Gemi/Araç Adları** seçeneğini işaretleyerek tabloyu yalnızca gemi ve araç adı satırlarına daraltın; gemi açıklamaları ve diğer tüm kategoriler gizlenir. **★ Yalnızca Favoriler** ile birlikte kullanıldığında tam olarak favori yapabileceğiniz satırlara göz atarsınız.
+- **Tam Tablo** görünümündeki **Yalnızca Gemi/Araç Adları** seçeneğini işaretleyerek tabloyu yalnızca gemi ve araç adı satırlarına daraltın; gemi açıklamaları ve diğer tüm kategoriler gizlenir. **★ Yalnızca Favoriler** ile birlikte kullanıldığında tam olarak favori yapabileceğiniz satırlara göz atarsınız.
 
 ## 7. Değişiklikleri Oyuna Uygulayın
 
@@ -98,7 +101,7 @@ Mevcut bir INI dosyasını geçersiz kılmalarınıza katmak için **Yapılandı
 
 İçe aktarma, boş olan veya özgün metinle aynı olan her değeri atlar. Böylece dışa aktarılmış tam bir `global.ini` dosyasını içe aktarmak yalnızca gerçekten değiştirdiğiniz metinleri ekler ve geliştirilmiş metinler oyun yamasından sonra güncellenmeye devam eder.
 
-Birçok metni aynı anda düzenlemek için (örneğin Excel veya Google E-Tablolar'da çevirmek için) **Daha Fazla** menüsünü açın ve **CSV Dışa Aktar…** seçeneğini seçin. Tablonun o anda gösterdiği satırları kaydeder, bu yüzden önce filtreler ve arama ile bir grup seçin. **Custom Value** sütununu doldurun, dosyayı CSV olarak kaydedin, ardından **Daha Fazla → CSV İçe Aktar…** seçeneğini seçin. Yalnızca Key ve Custom Value sütunları okunur ve aynı atlama kuralı geçerlidir. İçe aktarılan satırlar değiştirilmiş olarak görünür ve bir sonraki Uygula'da oyuna girer.
+Birçok metni aynı anda düzenlemek için (örneğin Excel veya Google E-Tablolar'da çevirmek için) **Daha Fazla** menüsünü açın ve **CSV Dışa Aktar…** seçeneğini seçin. O anda gösterilen metinleri kaydeder, bu yüzden önce filtreler ve arama ile bir grup seçin. **Custom Value** sütununu doldurun, dosyayı CSV olarak kaydedin, ardından **Daha Fazla → CSV İçe Aktar…** seçeneğini seçin. Yalnızca Key ve Custom Value sütunları okunur ve aynı atlama kuralı geçerlidir. İçe aktarılan satırlar değiştirilmiş olarak görünür ve bir sonraki Uygula'da oyuna girer.
 
 ## 11. Yerelleştirme Paketini Dışa Aktarın
 
@@ -172,7 +175,7 @@ Hangi üretim planlarına zaten sahip olduğunuzu takip edin ve bunun oyun için
 - **Sahip Olunan Planları Dışa Aktar… / Sahip Olunan Planları İçe Aktar…** sahip olunan listenizi bilgisayarlar arasında taşır veya bir arkadaşınızla paylaşmanızı sağlar. Dışa aktarma sahip olduğunuz her şeyi bir JSON veya CSV dosyasına yazar; içe aktarma böyle bir dosyayı okur ve bulduklarını ekler, zaten sahip olduğunuz hiçbir şeyi kaldırmaz. scmdb.net dışa aktarımları da içe aktarılabilir. İçe aktarma özeti kaç planın yeni olduğunu söyler ve dosyadaki Smart Citizen'ın takip etmediği adları listeler.
 - **Smart Sync**, sahip olunan planlar listenizi oynadığınız her bilgisayarda aynı tutar. **Yapılandırma** sekmesinde, **Smart Sync** altında bulut uygulamanızın zaten eşitlediği bir klasör seçin (Google Drive, OneDrive, Dropbox veya paylaşılan bir ağ klasörü), ardından diğer bilgisayarlarınızda da aynı klasörü seçin. Her bilgisayar oraya kendi küçük dosyasını yazar ve diğerlerininkini okur; böylece bir bilgisayarda aldığınız plan diğerlerinde de sahip olunan olarak görünür, Mevcut listesine geri taşıdığınız plan da orada kalır. Smart Citizen kendisi hiçbir ağ bağlantısı kurmaz; dosyaları bulut uygulamanız taşır. **Kapat** eşitlemeyi durdurur ve bu bilgisayardaki listeyi olduğu gibi bırakır. Ayrıca metin düzenlemelerini (her kanalın user.ini dosyası) ve ayarlarını da eşitler. Başka bir bilgisayardan gelen ayarlar, Smart Citizen bir sonraki açılışında kullanılır. Eklediğin bir bilgisayar, diğerlerinin zaten paylaştığını alır. Bir eşitleme bu bilgisayarda bir şeyi değiştirmeden önce Smart Citizen, `backups\smart-sync` içine **Ayarları İçe Aktar** ile geri getirebileceğin bir yedek kaydeder. Klasör yolları, oyunun konumu ve pencere düzeni her bilgisayarda kalır ve her bilgisayar **Uygula**'ya bastığında kendi global.ini dosyasını oluşturur.
 - **Sahip Olunan Etiketlerini Uygula** sahip olunan listeyi değiştirdikten sonra `[Owned]` etiketlerini yüklü metinlerinize yeniden işler. Diğer işlem düğmeleri gibi, sahip olunan listenizde tablonun henüz almadığı değişiklikler varsa **kırmızı**, her şey eşleştiğinde **yeşil** olur. Görev başlığındaki `[BP Complete]` etiketini de yeniden işler.
-- Metin tablosunun **Sahip Olunan** sütunu hâlâ bir yıldız gösterir ve sahip olunanları önce sıralar, ancak artık salt okunurdur; sahiplik bu sekmeden yönetilir.
+- Metin Düzenleyici'nin **Tam Tablo** görünümündeki **Sahip Olunan** sütunu hâlâ bir yıldız gösterir ve sahip olunanları önce sıralar, ancak artık salt okunurdur; sahiplik bu sekmeden yönetilir.
 
 ## Katman Sekmesi
 
@@ -224,7 +227,7 @@ Tarama çözücüsü bir hatayla karşılaşırsa durur ve durum çubuğu bunu b
 
 ## Pencere Düzeni
 
-Smart Citizen pencere boyutunuzu, yana yerleştirilmiş Metin Düzenleyici'nin düzenini ve Metin Düzenleyici sütun genişliklerinizi açılışlar arasında hatırlar. Her sekme kendi içeriğini kaydırır; bu nedenle pencereyi istediğiniz kadar küçültebilir ve denetimlerin sıkışması veya kırpılması yerine kaydırarak her şeye ulaşabilirsiniz.
+Smart Citizen pencere boyutunuzu, Metin Düzenleyici sütun genişliklerinizi ve düzenleyicisine verdiğiniz genişliği açılışlar arasında hatırlar. Her sekme kendi içeriğini kaydırır; bu nedenle pencereyi istediğiniz kadar küçültebilir ve denetimlerin sıkışması veya kırpılması yerine kaydırarak her şeye ulaşabilirsiniz.
 
 Düzeniniz kullanışsız bir hâle gelirse — ince bir şerit hâline sürüklenmiş bir sütun veya ekranınıza artık uymayan bir pencere boyutu — **Daha Fazla → Pencere Oranlarını Sıfırla** seçeneğini kullanın. Pencere boyutunu, panel düzenini ve sütun genişliklerini varsayılanlarına döndürür. Ayarlarınıza, düzenlemelerinize ve yerelleştirme verilerinize dokunulmaz.
 
@@ -242,7 +245,7 @@ Rehberli turu yeniden izlemek için istediğiniz zaman araç çubuğundaki **Reh
 
 ## Klavye Kısayolları
 
-- **Ctrl+Shift+C** — Filtrelenmiş satırları panoya kopyalar (anahtar=değer biçiminde).
+- **Ctrl+Shift+C** — Filtrelenmiş satırları panoya kopyalar (sekme karakteriyle ayrılmış).
 
 ## Sorun Giderme
 

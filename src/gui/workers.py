@@ -1778,30 +1778,26 @@ class SelectAllDelegate(QStyledItemDelegate):
 
 
 class OrderSpinBoxDelegate(QStyledItemDelegate):
-    """Editor for the Sort Order column (issue #142).
-
-    A 0-99 spin box where 0 means "no order" (shown blank). The model stores
-    the order as a zero-padded two-digit string on the ship's custom_value;
-    this delegate translates between that string and the spin box's int.
+    """Editor for the Sort Order column (issue #142): the String Editor's own box
+    for a ship's number. The model stores the order as a zero-padded two-digit
+    string on the ship's custom_value, "" for none, and the box speaks that.
     """
 
     def createEditor(self, parent, option, index):
-        from PyQt6.QtWidgets import QSpinBox
-        editor = QSpinBox(parent)
-        editor.setRange(0, 99)
-        # 0 reads as "clear the order" — show it blank, not as "0".
-        editor.setSpecialValueText("")
-        return editor
+        from src.gui.string_editor_panel import OrderBox
+        return OrderBox(parent)
+
+    def updateEditorGeometry(self, editor, option, index):
+        """Over the next cell where it has to be: the column is as wide as its
+        numbers, with no room for the box's arrows."""
+        super().updateEditorGeometry(editor, option, index)
+        editor.resize(max(editor.width(), editor.minimumSizeHint().width()), editor.height())
 
     def setEditorData(self, editor, index):
-        text = index.data(Qt.ItemDataRole.EditRole) or ""
-        editor.setValue(int(text) if str(text).isdigit() else 0)
+        editor.set_order(index.data(Qt.ItemDataRole.EditRole) or "")
 
     def setModelData(self, editor, model, index):
-        editor.interpretText()
-        value = editor.value()
-        # 0 clears the order; set_order() treats "" as "no order".
-        model.setData(index, "" if value == 0 else str(value), Qt.ItemDataRole.EditRole)
+        model.setData(index, editor.order(), Qt.ItemDataRole.EditRole)
 
 
 class TestPlanSubmitWorker(QThread):

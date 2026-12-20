@@ -84,9 +84,9 @@ The non-English game strings are community translations:
 - **Multi-Language Support**: Switch the app and game strings between English, French, Spanish, Brazilian Portuguese, Japanese, Chinese (Simplified), Italian, German, Turkish, Korean (bring your own file), Traditional Chinese, and Russian from the Config tab. Non-English languages layer a community-translated `global.ini` over the English base, with English fallback for anything untranslated. More languages will be exposed as community translations land (see `languages/TRANSLATIONS.md`)
 - **Mission Contracts**: Edit mission contract and briefing text from the dedicated Missions category
 - **Smart Filtering**: Search strings, filter by category (Ships, Ship Items, Missions, Gear, Commodities, Journal, Other), or modification status
-- **Per-Column Filters**: Type directly into filter boxes below each column header for fine-grained searching
+- **Per-Column Filters**: In the Full Table, type directly into filter boxes below each column header for fine-grained searching
 - **Live Preview Pane**: A side preview renders the selected row's text with the game's loc-tokens (line breaks, EM3/EM4 emphasis, mission placeholders) translated to styled HTML so you see roughly how the string will read in-game
-- **Editor Side-Panel**: Toolbar-toggleable, drag-resizable, undockable canvas for editing long values (journal entries, mission briefings, ship descriptions) with Underline/Highlight buttons and live cross-pane sync
+- **Editor Side-Panel**: Drag-resizable canvas beside the list, with Pop Out for a window of its own, for editing long values (journal entries, mission briefings, ship descriptions) with Underline/Highlight buttons and live cross-pane sync
 - **Safe Application**: Apply writes to `global.ini` with an automatic timestamped backup first, validates the output against the stock key set, and auto-rolls back on any mismatch
 - **Restore Backups**: Keep up to 5 backup versions per channel — revert changes anytime with one click
 - **Clear Localization**: Revert your game to vanilla text without losing your saved overrides
@@ -137,7 +137,7 @@ The non-English game strings are community translations:
 
 1. **First Launch**: App auto-detects your Star Citizen installation (editable in the **Config** tab)
 2. **Extract**: Click **Extract from Data.p4k** in the Config tab to unpack stock localization + DataForge entity data from your installed game — the strings load into the table automatically when extraction finishes
-3. **Edit Strings**: Use the search and filter tools, then double-click any Custom Value cell to customize text
+3. **Edit Strings**: Use the search and filter tools, then click a row to customize its text in the editor beside it
 4. **Apply**: Click **Apply Enhancements** — your changes are saved and applied with an automatic backup
 5. **Enhancements (Optional)**: Open the Enhancements tab to enable stat overlays for ships, components, weapons, and mission rewards
 6. **After Game Updates**: Re-run Extract from Data.p4k — your edits reapply automatically

@@ -23,9 +23,12 @@ Um weiterzuarbeiten, während sie läuft, drücke **Esc** oder schließe das For
 
 ## 2. Lokalisierungs-Strings bearbeiten
 
-Öffne den **String-Editor**-Tab.
+Öffne den **String-Editor**-Tab. Jede Zeile ist ein Schiff, ein Gegenstand oder eine Mission, mit Name und Beschreibung.
 
-- Doppelklicke eine beliebige Zelle in **Benutzerdefinierter Wert**, um Text zu bearbeiten.
+- Klicke eine Zeile an und bearbeite ihren Text im Editor neben der Liste, unter **Benutzerdefinierter Wert**. Mit **Name**, **Kurzname** und **Beschreibung** wählst du, welchen Text der Zeile du bearbeitest.
+- **Rückgängig** nimmt zurück, was du getippt hast. **Auf Original zurücksetzen** entfernt deine Bearbeitung, sodass der Text wieder so ist wie davor.
+- **Abdocken** gibt dem Editor ein eigenes Fenster. Schließe dieses Fenster, und der Editor steht wieder neben der Liste.
+- **Gesamte Tabelle** zeigt jeden Text in einer eigenen Zeile, mit den folgenden Spalten. Doppelklicke dort eine beliebige Zelle in **Benutzerdefinierter Wert**, um Text zu bearbeiten.
 - **Standardwert** — Originaltext aus der von `Data.p4k` extrahierten `base.ini`.
 - **Aktueller Wert** — der effektive Wert vor deiner Überschreibung (Basis + alle importierten INI-Schichten).
 - **Benutzerdefinierter Wert** — deine persönliche Bearbeitung. Wird bei jeder Änderung automatisch gespeichert und in `<Datenordner>\<Kanal>\user.ini` persistiert (der Datenordner ist standardmäßig `Dokumente\Smart Citizen`, und jeder Star-Citizen-Kanal — LIVE, PTU, EPTU, HOTFIX, TECH-PREVIEW — hat seine eigenen isolierten Überschreibungen).
@@ -34,18 +37,18 @@ Um weiterzuarbeiten, während sie läuft, drücke **Esc** oder schließe das For
   - **Erweitert** — automatisch von der Erweiterungspipeline erzeugt (Statistik-Overlays, Bauplan-Tags usw.).
   - **Unverändert** — Standardtext aus `base.ini`.
   - **Neu** — der Schlüssel existiert nur in deinen Überschreibungen oder in der Erweiterungspipeline, nicht in der Standard-`base.ini`.
-- **Ändere die Breite jeder Spalte**, indem du den Trenner zwischen zwei Spaltenköpfen ziehst, oder doppelklicke auf einen Trenner, damit sich die Spalte an ihren breitesten sichtbaren Inhalt anpasst. Deine Breiten bleiben über Neustarts hinweg erhalten. Solange du nichts selbst anpasst, passt Smart Citizen die Spalten automatisch an dein Fenster an, damit eine frische Installation immer sinnvoll auf ihrem eigenen Bildschirm öffnet. Um dieses automatische Layout zurückzubekommen, nutze **Fensterproportionen zurücksetzen** (siehe unten).
+- **Ändere die Breite jeder Spalte**, indem du den Trenner zwischen zwei Spaltenköpfen ziehst, oder doppelklicke auf einen Trenner, damit sich die Spalte an ihren breitesten sichtbaren Inhalt anpasst. Deine Breiten bleiben über Neustarts hinweg erhalten. Solange du nichts selbst anpasst, passt Smart Citizen die Spalten automatisch an dein Fenster an, damit eine frische Installation immer sinnvoll auf ihrem eigenen Bildschirm öffnet. Um dieses automatische Layout zurückzubekommen, nutze **Fensterproportionen zurücksetzen** (siehe unten). Ziehe die Linie zwischen der Liste und dem Editor, um einem von beiden mehr Platz zu geben.
 
 ## 3. Vorschaubereich
 
-Der **Vorschaubereich** oben rechts im **String-Editor**-Tab zeigt den gerenderten Text der aktuell ausgewählten Zeile. Die Loc-String-Tokens des Spiels werden in gestyltes HTML übersetzt, sodass du ungefähr siehst, wie dein String im Spiel aussehen wird:
+Der **Vorschaubereich** unter dem Editor im **String-Editor**-Tab zeigt den gerenderten Text der aktuell ausgewählten Zeile und folgt deiner Eingabe. Die Loc-String-Tokens des Spiels werden in gestyltes HTML übersetzt, sodass du ungefähr siehst, wie dein String im Spiel aussehen wird:
 
 - `\n` → Zeilenumbruch
 - `<EM3>...</EM3>` → unterstrichene Abschnittsüberschrift
 - `<EM4>...</EM4>` → fette blaue Inline-Hervorhebung (typischerweise Statistikwerte)
 - `~mission(Name)` → grau dargestellter `[Name]`-Platzhalter (das Spiel setzt zur Laufzeit den tatsächlichen Wert ein)
 
-Der Bereich spiegelt die zuletzt im **String-Editor** ausgewählte Zeile — nützlich, um zu prüfen, wie eine lange Missionsbeschreibung oder ein Journaleintrag formatiert wird, bevor du sie anwendest.
+Er ist nützlich, um zu prüfen, wie eine lange Missionsbeschreibung oder ein Journaleintrag formatiert wird, bevor du sie anwendest. Beim Namen eines Schiffs zeigt er dessen Platz in der In-Game-Schiffsliste, unter den Schiffen, denen du einen Stern oder eine Nummer gegeben hast.
 
 ## 4. Kategorien
 
@@ -61,18 +64,18 @@ Verwende den **Kategorie**-Filter, um dich auf einen Bereich zu konzentrieren:
 
 ## 5. Suchen & Filtern
 
-- Verwende das **Suchfeld**, um Strings nach Schlüssel oder Textinhalt zu finden.
-- Kombiniere mit Filtern für **Kategorie** und **Status** (Geändert / Erweitert / Unverändert / Neu).
-- Aktiviere **Unveränderte ausblenden**, um dich nur auf deine eigenen Bearbeitungen zu konzentrieren.
-- Die **Spaltenfilterfelder** unter jeder Überschrift grenzen die Tabelle weiter ein.
-- Klicke auf eine Spaltenüberschrift, um nach dieser Spalte zu sortieren. Klicke auf die Überschrift **★**, um Favoriten nach oben zu sortieren.
+- Verwende das **Suchfeld**, um Strings nach Schlüssel oder Textinhalt zu finden. **Suchen in** legt fest, wo gesucht wird.
+- Kombiniere mit Filtern für **Kategorie** und **Status** (Geändert / Erweitert / Unverändert / Neu). Die Zahl daran sagt, wie viele Zeilen dazugehören.
+- Lass nur **Geändert** angehakt, um dich nur auf deine eigenen Bearbeitungen zu konzentrieren.
+- In der Ansicht **Gesamte Tabelle** grenzen die **Spaltenfilterfelder** unter jeder Überschrift weiter ein.
+- Klicke auf eine Spaltenüberschrift, um nach dieser Spalte zu sortieren. Klicke auf die Überschrift **★**, um Favoriten nach oben zu sortieren. **Sortieren** über der Liste bietet **Beste Treffer**, **A bis Z** und **Schlüssel**.
 
 ## 6. Schiffsfavoriten
 
-- Klicke auf die Spalte **★** einer beliebigen Schiffszeile, um sie als Favorit zu markieren. Nur die Namenszeile eines Schiffs kann favorisiert werden; die Beschreibungszeile desselben Schiffs hat im Spiel kein entsprechendes Verhalten, daher bleiben dort die Spalten für Stern und Sortierreihenfolge leer.
+- Klicke auf die Spalte **★** einer beliebigen Schiffszeile, um sie als Favorit zu markieren. In der Ansicht **Gesamte Tabelle** kann nur die Namenszeile eines Schiffs favorisiert werden; die Beschreibungszeile desselben Schiffs hat im Spiel kein entsprechendes Verhalten, daher bleiben dort die Spalten für Stern und Sortierreihenfolge leer.
 - Favorisierte Schiffe erhalten ein konfigurierbares Präfix vor ihrem Namen, wodurch sie in der In-Game-Schiffsliste ganz oben einsortiert werden.
 - Ändere das Präfix-Zeichen im **Erweiterungen**-Tab (Standard: `*`).
-- Aktiviere **Nur Schiffs-/Fahrzeugnamen** in der Suchen-&-Filtern-Zeile, um die Tabelle auf Schiffs- und Fahrzeugnamenszeilen einzugrenzen und Schiffsbeschreibungen sowie alle anderen Kategorien auszublenden; in Kombination mit **Nur Favoriten** siehst du genau die Zeilen, die du favorisieren kannst.
+- Aktiviere **Nur Schiffs-/Fahrzeugnamen** in der Ansicht **Gesamte Tabelle**, um die Tabelle auf Schiffs- und Fahrzeugnamenszeilen einzugrenzen und Schiffsbeschreibungen sowie alle anderen Kategorien auszublenden; in Kombination mit **Nur Favoriten** siehst du genau die Zeilen, die du favorisieren kannst.
 
 ## 7. Änderungen auf das Spiel anwenden
 
@@ -98,7 +101,7 @@ Verwende **INI importieren** im **Konfiguration**-Tab (auch über das Menü **Me
 
 Der Import überspringt jeden Wert, der leer oder gleich dem Originaltext ist. So fügt der Import einer komplett exportierten `global.ini` nur die Texte hinzu, die du wirklich geändert hast, und erweiterte Texte werden nach einem Spielpatch weiter aktualisiert.
 
-Um viele Texte auf einmal zu bearbeiten (zum Beispiel, um sie in Excel oder Google Sheets zu übersetzen), öffne das Menü **Mehr** und wähle **CSV exportieren…**. Es speichert die Zeilen, die die Tabelle gerade zeigt, also wähle zuerst mit Filtern und Suche einen Stapel aus. Fülle die Spalte **Custom Value** aus, speichere die Datei als CSV und wähle dann **Mehr → CSV importieren…**. Nur die Spalten Key und Custom Value werden gelesen, und es gilt dieselbe Regel. Importierte Zeilen erscheinen als geändert und kommen beim nächsten Anwenden ins Spiel.
+Um viele Texte auf einmal zu bearbeiten (zum Beispiel, um sie in Excel oder Google Sheets zu übersetzen), öffne das Menü **Mehr** und wähle **CSV exportieren…**. Es speichert die Strings, die gerade angezeigt werden, also wähle zuerst mit Filtern und Suche einen Stapel aus. Fülle die Spalte **Custom Value** aus, speichere die Datei als CSV und wähle dann **Mehr → CSV importieren…**. Nur die Spalten Key und Custom Value werden gelesen, und es gilt dieselbe Regel. Importierte Zeilen erscheinen als geändert und kommen beim nächsten Anwenden ins Spiel.
 
 ## 11. Lokalisierungspaket exportieren
 
@@ -172,7 +175,7 @@ Verfolge, welche Herstellungs-Baupläne du bereits besitzt, und sieh es im Spiel
 - **Eigene Baupläne exportieren… / Eigene Baupläne importieren…** übertragen deine Besessen-Liste zwischen PCs oder teilen sie mit einem Freund. Der Export schreibt alles, was du besitzt, in eine JSON- oder CSV-Datei; der Import liest eine solche Datei ein und ergänzt, was er findet, ohne jemals etwas zu entfernen, das du bereits besitzt. Exporte von scmdb.net lassen sich ebenfalls importieren. Die Importzusammenfassung nennt, wie viele Baupläne neu waren, und listet alle Namen in der Datei auf, die Smart Citizen nicht erfasst.
 - **Smart Sync** hält deine Liste besessener Baupläne auf jedem PC gleich, auf dem du spielst. Wähle im Tab **Konfiguration** unter **Smart Sync** einen Ordner, den deine Cloud-App bereits synchronisiert (Google Drive, OneDrive, Dropbox oder ein freigegebener Netzwerkordner), und wähle denselben Ordner auf deinen anderen PCs. Jeder PC schreibt dort seine eigene kleine Datei und liest die der anderen, sodass ein Bauplan, den du auf einem PC bekommst, auch auf den anderen als besessen gilt, und einer, den du zurück nach Verfügbar verschiebst, dort bleibt. Smart Citizen selbst stellt keine Netzwerkverbindungen her; deine Cloud-App überträgt die Dateien. **Ausschalten** beendet die Synchronisierung und lässt die Liste auf diesem PC, wie sie ist. Außerdem werden deine Textänderungen (die user.ini jedes Kanals) und deine Einstellungen synchronisiert. Einstellungen von einem anderen PC gelten beim nächsten Start von Smart Citizen. Ein neu hinzugefügter PC übernimmt, was die anderen bereits teilen. Bevor eine Synchronisierung auf diesem PC etwas ändert, speichert Smart Citizen eine Sicherung in `backups\smart-sync`, die du mit **Einstellungen importieren** zurückholen kannst. Ordnerpfade, der Spielort und das Fensterlayout bleiben auf jedem PC, und jeder PC erstellt seine eigene global.ini, wenn du **Anwenden** drückst.
 - **Besessen-Tags anwenden** webt die `[Owned]`-Tags erneut in deine geladenen Strings ein, nachdem du die Besessen-Liste geändert hast. Wie die anderen Aktionsknöpfe wird er **rot**, wenn deine Besessen-Liste Änderungen hat, die die Tabelle noch nicht übernommen hat, und **grün**, sobald alles übereinstimmt. Er webt auch das Missionstitel-Tag `[BP Complete]` erneut ein.
-- Die Spalte **Besessen** der String-Tabelle zeigt weiterhin einen Stern und sortiert besessene zuerst, ist aber jetzt schreibgeschützt; der Besitz wird von diesem Tab aus verwaltet.
+- Die Spalte **Besessen** in der Ansicht **Gesamte Tabelle** des String-Editors zeigt weiterhin einen Stern und sortiert besessene zuerst, ist aber jetzt schreibgeschützt; der Besitz wird von diesem Tab aus verwaltet.
 
 ## Overlay-Tab
 
@@ -224,7 +227,7 @@ Wähle ein Design im Abschnitt **Konfiguration-Tab → Erscheinungsbild**:
 
 ## Fensterlayout
 
-Smart Citizen merkt sich deine Fenstergröße, das Layout des angedockten String-Editors und deine Spaltenbreiten über Neustarts hinweg. Jeder Tab scrollt seinen eigenen Inhalt, du kannst das Fenster also beliebig klein ziehen und alles durch Scrollen erreichen, statt Bedienelemente gestaucht oder abgeschnitten zu sehen.
+Smart Citizen merkt sich über Neustarts hinweg deine Fenstergröße, deine Spaltenbreiten im String-Editor und die Breite, die du seinem Editor gegeben hast. Jeder Tab scrollt seinen eigenen Inhalt, du kannst das Fenster also beliebig klein ziehen und alles durch Scrollen erreichen, statt Bedienelemente gestaucht oder abgeschnitten zu sehen.
 
 Wenn dein Layout einmal unbrauchbar wird (eine Spalte auf einen Streifen zusammengezogen oder eine Fenstergröße, die nicht mehr zu deinem Bildschirm passt), nutze **Mehr → Fensterproportionen zurücksetzen**. Damit werden Fenstergröße, Panel-Layout und Spaltenbreiten auf die Standardwerte zurückgesetzt. Deine Einstellungen, Bearbeitungen und Lokalisierungsdaten bleiben unberührt.
 
@@ -242,7 +245,7 @@ Klicke jederzeit auf den Knopf **Tutorial** in der Symbolleiste, um die geführt
 
 ## Tastenkürzel
 
-- **Strg+Umschalt+C** — Gefilterte Zeilen in die Zwischenablage kopieren (Schlüssel=Wert-Format).
+- **Strg+Umschalt+C** — Gefilterte Zeilen in die Zwischenablage kopieren (durch Tabulatoren getrennt).
 
 ## Fehlerbehebung
 

@@ -86,9 +86,9 @@ Los textos del juego en idiomas distintos del inglés son traducciones comunitar
 - **Multi-idioma**: alterna la aplicación y los textos del juego entre inglés, francés, español, portugués de Brasil, japonés, chino (simplificado), italiano, alemán, turco, coreano (archivo propio), chino tradicional y ruso desde la pestaña Configuración. Los idiomas distintos del inglés superponen un `global.ini` traducido por la comunidad a la base en inglés, con retorno al inglés para lo no traducido. Se irán exponiendo más idiomas a medida que lleguen traducciones comunitarias (ver `languages/TRANSLATIONS.md`)
 - **Contratos de misión**: edita los textos de contratos y briefings desde la categoría Misiones dedicada
 - **Filtrado inteligente**: busca textos, filtra por categoría (Naves, Componentes de nave, Misiones, Equipo, Mercancías, Diario, Otros) o por estado de modificación
-- **Filtros por columna**: escribe directamente en los cuadros de filtro bajo cada encabezado de columna para búsquedas precisas
+- **Filtros por columna**: en la Tabla completa, escribe directamente en los cuadros de filtro bajo cada encabezado de columna para búsquedas precisas
 - **Vista previa en vivo**: un panel lateral muestra el texto de la fila seleccionada con los tokens de localización del juego (saltos de línea, énfasis EM3/EM4, marcadores de misión) convertidos a HTML con estilo, para ver aproximadamente cómo se leerá el texto en el juego
-- **Panel editor lateral**: un lienzo activable desde la barra de herramientas, redimensionable y desacoplable, para editar valores largos (entradas de diario, briefings de misión, descripciones de naves) con botones Subrayar/Resaltar y sincronización en vivo entre paneles
+- **Panel editor lateral**: un lienzo redimensionable junto a la lista, con Desacoplar para abrirlo en su propia ventana, para editar valores largos (entradas de diario, briefings de misión, descripciones de naves) con botones Subrayar/Resaltar y sincronización en vivo entre paneles
 - **Aplicación segura**: la aplicación escribe en `global.ini` con una copia de seguridad automática previa con fecha y hora, valida el resultado contra el conjunto de claves original y revierte automáticamente ante cualquier discrepancia
 - **Restauración de copias**: conserva hasta 5 versiones de copia de seguridad por canal; revierte los cambios en cualquier momento con un clic
 - **Limpiar localización**: devuelve el juego a su texto original sin perder tus cambios guardados
@@ -139,7 +139,7 @@ Los textos del juego en idiomas distintos del inglés son traducciones comunitar
 
 1. **Primer arranque**: la aplicación detecta automáticamente tu instalación de Star Citizen (editable en la pestaña **Configuración**)
 2. **Extraer**: haz clic en **Extraer desde Data.p4k** en la pestaña Configuración para descomprimir la localización original y los datos de entidades de DataForge desde tu juego instalado; los textos se cargan automáticamente en la tabla al terminar la extracción
-3. **Editar textos**: usa la búsqueda y los filtros, y haz doble clic en cualquier celda de Valor personalizado para personalizar el texto
+3. **Editar textos**: usa la búsqueda y los filtros, y haz clic en una fila para personalizar su texto en el editor de al lado
 4. **Aplicar**: haz clic en **Aplicar mejoras**; tus cambios se guardan y se aplican con una copia de seguridad automática
 5. **Mejoras (opcional)**: abre la pestaña Mejoras para activar las superposiciones de estadísticas de naves, componentes, armas y recompensas de misión
 6. **Tras las actualizaciones del juego**: vuelve a ejecutar Extraer desde Data.p4k; tus ediciones se reaplican automáticamente

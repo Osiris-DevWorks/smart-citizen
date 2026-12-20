@@ -25,9 +25,12 @@ Para continuar trabalhando enquanto ela roda, pressione **Esc** ou feche a janel
 
 ## 2. Editar Strings de Localização
 
-Abra a aba **Editor de Strings**.
+Abra a aba **Editor de Strings**. Cada linha é uma nave, um item ou uma missão, com seu nome e sua descrição.
 
-- Dê um duplo clique em qualquer célula de **Valor Personalizado** para editar o texto.
+- Clique em uma linha e edite o texto dela no editor ao lado da lista, em **Valor Personalizado**. Com **Nome**, **Nome Curto** e **Descrição** você escolhe qual dos textos da linha editar.
+- **Desfazer** volta atrás no que você digitou. **Restaurar original** remove sua edição, e o texto volta a ser como era antes dela.
+- **Desacoplar** dá ao editor uma janela própria. Feche essa janela e o editor volta para o lado da lista.
+- **Tabela Completa** mostra cada texto em uma linha própria, com as colunas abaixo. Dê um duplo clique em qualquer célula de **Valor Personalizado** para editar o texto ali.
 - **Valor Padrão**: texto original do `base.ini` extraído do `Data.p4k`.
 - **Valor Atual**: o valor efetivo antes da sua alteração (base + camadas INI importadas).
 - **Valor Personalizado**: a sua edição pessoal. Salva automaticamente a cada mudança e mantida em `<pasta de dados>\<canal>\user.ini` (a pasta de dados padrão é `Documents\Smart Citizen`, e cada canal do Star Citizen, LIVE, PTU, EPTU, HOTFIX, TECH-PREVIEW, tem suas próprias alterações isoladas).
@@ -36,18 +39,18 @@ Abra a aba **Editor de Strings**.
   - **Aprimorado**: gerado automaticamente pelo processo de aprimoramentos (sobreposições de estatísticas, tags de blueprint etc.).
   - **Inalterado**: texto original do `base.ini`.
   - **Novo**: a chave só existe nas suas alterações ou nos aprimoramentos, não no `base.ini` original.
-- **Redimensione qualquer coluna** arrastando o separador entre dois cabeçalhos, ou dê um duplo clique em um separador para ajustar a coluna à largura do seu conteúdo mais longo. Suas larguras são lembradas entre as execuções. Enquanto você não redimensionar nada, o Smart Citizen ajusta as colunas à sua janela automaticamente, de modo que uma instalação nova sempre abre de forma adequada na própria tela. Para recuperar esse layout automático, use **Redefinir proporções da janela** (veja abaixo).
+- **Redimensione qualquer coluna** arrastando o separador entre dois cabeçalhos, ou dê um duplo clique em um separador para ajustar a coluna à largura do seu conteúdo mais longo. Suas larguras são lembradas entre as execuções. Enquanto você não redimensionar nada, o Smart Citizen ajusta as colunas à sua janela automaticamente, de modo que uma instalação nova sempre abre de forma adequada na própria tela. Para recuperar esse layout automático, use **Redefinir proporções da janela** (veja abaixo). Arraste a linha entre a lista e o editor para dar mais espaço a qualquer um dos dois.
 
 ## 3. Painel de Pré-visualização
 
-O **painel de pré-visualização** no canto superior direito da aba **Editor de Strings** mostra o texto renderizado da linha selecionada. Os tokens de localização do jogo são convertidos em HTML estilizado para você ver mais ou menos como a string aparecerá no jogo:
+O **painel de pré-visualização** abaixo do editor, na aba **Editor de Strings**, mostra o texto renderizado da linha selecionada e acompanha o que você digita. Os tokens de localização do jogo são convertidos em HTML estilizado para você ver mais ou menos como a string aparecerá no jogo:
 
 - `\n` → quebra de linha
 - `<EM3>...</EM3>` → cabeçalho de seção sublinhado
 - `<EM4>...</EM4>` → ênfase em azul e negrito (normalmente valores de estatísticas)
 - `~mission(Name)` → marcador `[Name]` acinzentado (o jogo substitui pelo valor real em tempo de execução)
 
-O painel reflete a última linha selecionada no **Editor de Strings**: útil para conferir a formatação de uma descrição de missão longa ou de uma entrada de diário antes de aplicar.
+Ele é útil para conferir a formatação de uma descrição de missão longa ou de uma entrada de diário antes de aplicar. O nome de uma nave mostra o lugar dela na lista de naves no jogo, entre as naves às quais você deu uma estrela ou um número.
 
 ## 4. Categorias
 
@@ -63,18 +66,18 @@ Use o filtro de **Categoria** para focar em um domínio:
 
 ## 5. Busca e Filtros
 
-- Use a **caixa de busca** para encontrar strings por chave ou conteúdo.
-- Combine com os filtros de **Categoria** e **Status** (Modificado / Aprimorado / Inalterado / Novo).
-- Marque **Esconder Inalterados** para focar apenas nas suas edições.
-- As **caixas de filtro por coluna** sob cada cabeçalho refinam ainda mais dentro da tabela.
-- Clique em qualquer cabeçalho de coluna para ordenar. Clique no cabeçalho **★** para trazer os favoritos para o topo.
+- Use a **caixa de busca** para encontrar strings por chave ou conteúdo. **Buscar em** escolhe onde ela procura.
+- Combine com os filtros de **Categoria** e **Status** (Modificado / Aprimorado / Inalterado / Novo). O número em cada um indica quantas linhas ele contém.
+- Deixe marcado apenas **Modificado** para focar apenas nas suas edições.
+- Na **Tabela Completa**, as **caixas de filtro por coluna** sob cada cabeçalho refinam ainda mais.
+- Clique em qualquer cabeçalho de coluna para ordenar. Clique no cabeçalho **★** para trazer os favoritos para o topo. **Ordenar**, acima da lista, oferece **Relevância**, **De A a Z** e **Chave**.
 
 ## 6. Naves Favoritas
 
-- Clique na coluna **★** de qualquer linha de nave para marcá-la como favorita. Apenas a linha de nome de uma nave pode ser favoritada; a linha de descrição da mesma nave não tem comportamento equivalente no jogo, então as colunas de estrela e de ordenação ficam em branco nela.
+- Clique na coluna **★** de qualquer linha de nave para marcá-la como favorita. Na **Tabela Completa**, apenas a linha de nome de uma nave pode ser favoritada; a linha de descrição da mesma nave não tem comportamento equivalente no jogo, então as colunas de estrela e de ordenação ficam em branco nela.
 - Naves favoritas recebem um prefixo configurável antes do nome, fazendo-as subir ao topo da lista de naves no jogo.
 - Altere o caractere de prefixo na aba **Aprimoramentos** (padrão: `*`).
-- Marque **Somente Nomes de Naves e Veículos** na linha de Busca e Filtros para restringir a tabela apenas às linhas de nomes de naves e veículos, ocultando as descrições de naves e todas as outras categorias; combina com **Apenas Favoritos** para navegar exatamente pelas linhas que você pode favoritar.
+- Na **Tabela Completa**, marque **Somente Nomes de Naves e Veículos** para restringir a tabela apenas às linhas de nomes de naves e veículos, ocultando as descrições de naves e todas as outras categorias; combina com **Apenas Favoritos** para navegar exatamente pelas linhas que você pode favoritar.
 
 ## 7. Aplicar as Alterações ao Jogo
 
@@ -100,7 +103,7 @@ Use **Importar INI** na aba **Config** (também disponível no menu **Mais** da 
 
 A importação ignora qualquer valor vazio ou igual ao texto original, então importar um `global.ini` exportado inteiro só adiciona os textos que você realmente mudou, e os textos aprimorados continuam sendo atualizados depois de um patch do jogo.
 
-Para editar muitos textos de uma vez (por exemplo, para traduzi-los no Excel ou no Google Sheets), abra o menu **Mais** e escolha **Exportar CSV…**. Ele salva as linhas que a tabela mostra no momento, então use antes os filtros e a busca para escolher um lote. Preencha a coluna **Custom Value**, salve o arquivo como CSV e depois escolha **Mais → Importar CSV…**. Só as colunas Key e Custom Value são lidas, e a mesma regra vale. As linhas importadas aparecem como modificadas e entram no jogo no próximo Aplicar.
+Para editar muitos textos de uma vez (por exemplo, para traduzi-los no Excel ou no Google Sheets), abra o menu **Mais** e escolha **Exportar CSV…**. Ele salva as strings mostradas no momento, então use antes os filtros e a busca para escolher um lote. Preencha a coluna **Custom Value**, salve o arquivo como CSV e depois escolha **Mais → Importar CSV…**. Só as colunas Key e Custom Value são lidas, e a mesma regra vale. As linhas importadas aparecem como modificadas e entram no jogo no próximo Aplicar.
 
 ## 11. Exportar Loc-Pack
 
@@ -174,7 +177,7 @@ Acompanhe quais blueprints de fabricação você já possui, e veja isso refleti
 - **Exportar Blueprints Adquiridos… / Importar Blueprints Adquiridos…** movem sua lista de adquiridos entre PCs, ou a compartilham com um amigo. A exportação grava tudo o que você possui em um arquivo JSON ou CSV; a importação lê um arquivo desses e adiciona o que encontrar, sem nunca remover nada que você já possui. Exportações do scmdb.net também importam. O resumo da importação diz quantos blueprints eram novos e lista os nomes do arquivo que o Smart Citizen não rastreia.
 - **Smart Sync** mantém a mesma lista de blueprints adquiridos em todos os PCs em que você joga. Na aba **Config**, em **Smart Sync**, escolha uma pasta que seu app de nuvem já sincroniza (Google Drive, OneDrive, Dropbox ou uma pasta de rede compartilhada) e depois escolha a mesma pasta nos seus outros PCs. Cada PC grava lá o próprio arquivo pequeno e lê os dos outros, então um blueprint que você obtém em um PC aparece como adquirido nos demais, e um que você devolve para Disponíveis fica lá. O Smart Citizen não faz conexões de rede por conta própria; seu app de nuvem transfere os arquivos. **Desligar** para a sincronização e deixa a lista deste PC como está. Ele também sincroniza suas edições de textos (o user.ini de cada canal) e suas configurações. Configurações vindas de outro PC são usadas na próxima vez que o Smart Citizen iniciar. Um PC que você adicionar recebe o que os outros já compartilham. Antes que uma sincronização mude algo neste PC, o Smart Citizen salva um backup em `backups\smart-sync` que você pode recuperar com **Importar configurações**. Caminhos de pastas, o local do jogo e o layout da janela ficam em cada PC, e cada PC gera seu próprio global.ini quando você pressiona **Aplicar**.
 - **Aplicar Tags [Owned]** retece as tags `[Owned]` nas suas strings carregadas depois de mudar a coleção. Como os outros botões de ação, ele fica **vermelho** quando a coleção tem mudanças que a tabela ainda não incorporou e **verde** quando tudo está sincronizado. Ele também retece a tag de título de missão `[BP Complete]`.
-- A coluna **Adquirido** da tabela de strings ainda mostra uma estrela e ordena os adquiridos primeiro, mas agora é somente leitura; a coleção é gerenciada nesta aba.
+- A coluna **Adquirido** da **Tabela Completa** do Editor de Strings ainda mostra uma estrela e ordena os adquiridos primeiro, mas agora é somente leitura; a coleção é gerenciada nesta aba.
 
 ## Aba Sobreposição
 
@@ -226,7 +229,7 @@ Escolha um tema em **Config → Aparência**:
 
 ## Layout da janela
 
-O Smart Citizen lembra o tamanho da sua janela, o layout do editor de strings acoplado e as larguras das suas colunas entre as execuções. Cada aba rola o próprio conteúdo, então você pode reduzir a janela o quanto quiser e alcançar tudo rolando, em vez de ver os controles comprimidos ou cortados.
+O Smart Citizen lembra entre as execuções o tamanho da sua janela, as larguras das suas colunas no Editor de Strings e a que você deu ao editor dele. Cada aba rola o próprio conteúdo, então você pode reduzir a janela o quanto quiser e alcançar tudo rolando, em vez de ver os controles comprimidos ou cortados.
 
 Se o seu layout acabar em um estado incômodo (uma coluna reduzida a uma tira, ou um tamanho de janela que não serve mais para a sua tela), use **Mais → Redefinir proporções da janela**. Isso restaura o tamanho da janela, o layout dos painéis e as larguras das colunas para os padrões. Suas configurações, edições e dados de localização não são afetados.
 
@@ -244,7 +247,7 @@ Clique no botão **Tutorial** da barra de ferramentas a qualquer momento para re
 
 ## Atalhos de Teclado
 
-- **Ctrl+Shift+C**: copiar as linhas filtradas para a área de transferência (formato chave=valor).
+- **Ctrl+Shift+C**: copiar as linhas filtradas para a área de transferência (separadas por tabulações).
 
 ## Solução de Problemas
 

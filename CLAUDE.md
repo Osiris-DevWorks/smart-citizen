@@ -174,9 +174,12 @@ Anchor examples already in-tree: `COL_*` constants in `src/gui/string_table_mode
 | Task | File | Key Function |
 |------|------|-------------|
 | Add/change table columns | `src/gui/main_window.py`, `src/gui/string_table_model.py` | `setup_string_table()`, `NUM_COLUMNS` + `COL_*` constants (also referenced by `entry_filter.py`'s getter tuple) |
-| Add/change filters (UI wiring) | `src/gui/main_window.py` | `apply_filters()`, `on_filter_changed()` |
-| Change row-filter logic | `src/utils/entry_filter.py` | `filter_entry_indices()` (delegated to from `MainWindow._filtered_entry_indices`) |
-| Change per-column filter widgets | `src/gui/filter_header.py` | `FilterHeaderView` |
+| Add/change the String Editor's filters | `src/gui/string_filter_bar.py`, `src/utils/entry_filter.py`, `src/gui/main_window.py` | `StringFilterBar` (the controls, `filters()`, `clear()`), `StringFilters`, `MainWindow.apply_filters()` |
+| Change row-filter logic, or how many rows each filter says it holds | `src/utils/entry_filter.py` | `filter_strings()` (delegated to from `MainWindow._filter_strings`), `Matches` |
+| Change per-column filter widgets (the full table's) | `src/gui/filter_header.py` | `FilterHeaderView` |
+| Change the String Editor's list: what shares a row, its name, its order | `src/utils/string_groups.py`, `src/gui/string_list.py` | `group_strings()`, `best_match_key()`, `StringListModel`, `StringListView` |
+| Change the String Editor's editor, its preview or Pop Out | `src/gui/string_editor_panel.py`, `src/gui/string_preview.py`, `src/gui/main_window.py` | `StringEditorPanel`, `StringView`, `preview_html()`, `ship_list_html()`, `MainWindow._string_view_of()`, `_preview_of()`, `_place_editor_panel()` |
+| Change when the String Editor's edits are saved | `src/gui/main_window.py`, `src/utils/user_ini_manager.py` | `_on_edits_pause()`, `_save_edits()`, `_EDITS_PAUSE_MS`, `save_user_ini(backup=)` |
 | Change category extraction | `src/models/string_model.py` | `StringEntry.extract_category()` |
 | Modify INI parsing | `src/parser/ini_parser.py` | `parse_ini_file()` |
 | Change merge logic | `src/merger/ini_merger.py` | `merge_sources_by_hierarchy()` |
@@ -225,7 +228,7 @@ Anchor examples already in-tree: `COL_*` constants in `src/gui/string_table_mode
 | Change the footer's r/LowSodiumStarCitizen link (#637) | `src/gui/subreddit_link.py`, `src/gui/main_window.py`, `assets/lowsodium-community.png` | `SubredditLink` (the text hides when the footer is too narrow, the badge stays), `SUBREDDIT_URL`, `FOOTER_GOLD`, `MainWindow._footer_pixmap()` |
 | Change the main-menu Play button reminder | `src/gui/main_window.py` | `_add_play_button_reminder()`, `_PLAY_BUTTON_KEY`, `_PLAY_BUTTON_REMINDER` (a replaced wording must stay in `_PLAY_BUTTON_REMINDER_RE`), `_centre_menu_lines()`, the button's fonts `_BLENDER_PRO_MEDIUM` and `_NOTO_SANS` (for `_NOTO_SANS_SLOTS`, picked by `_ApplyMergeInputs.sc_language_id`) (#566) |
 | Change Modified/Enhanced/Unmodified/New status logic | `src/parser/ini_parser.py` | `_determine_status_from_source()` |
-| Adjust close-time user.ini autosave guard | `src/utils/user_ini_manager.py` | `should_autosave_user_ini()` |
+| Adjust the user.ini autosave guard (at close, and after a pause in the edits) | `src/gui/main_window.py`, `src/utils/user_ini_manager.py` | `MainWindow._may_autosave()`, `should_autosave_user_ini()` |
 | Change "Reset user.ini" tool behavior | `src/utils/user_ini_manager.py`, `src/gui/config_tab.py` | `reset_user_ini()` (+ Config-tab button wiring) |
 | Change user.ini backup/restore behavior | `src/utils/user_ini_manager.py`, `src/gui/main_window.py` | `backup_user_ini()` / `list_user_ini_backups()` / `restore_user_ini_backup()` (rotating snapshots in `backups/`, #172); Config-tab **Restore user.ini** → `_handle_restore_user_ini()` |
 | Move DataForge XML cache out of Documents | `src/utils/settings.py` | `migrate_dataforge_cache_to_local()`, `get_dataforge_cache_dir()` |

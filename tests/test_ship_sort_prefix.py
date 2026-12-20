@@ -15,7 +15,9 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from src.utils.ship_sort_prefix import get_order, set_order  # noqa: E402
+from src.utils.ship_sort_prefix import (  # noqa: E402
+    get_order, set_order, set_ship_name, split_ship_name,
+)
 
 pytestmark = pytest.mark.unit
 
@@ -145,3 +147,55 @@ class TestSetOrderPadding:
 
     def test_two_digit_input_unchanged(self):
         assert set_order("Avenger", "Avenger", FAV, "10") == "10-Avenger"
+
+
+# ── the String Editor's editor: the name on its own (4.0.1) ──────────────────
+
+class TestSplitShipName:
+    @pytest.mark.parametrize("value, expected", [
+        ("*01-Gladius", (True, "01", "Gladius")),
+        ("*Gladius", (True, "", "Gladius")),
+        ("12-Gladius", (False, "12", "Gladius")),
+        ("Gladius", (False, "", "Gladius")),
+        ("*890 Jump", (True, "", "890 Jump")),
+        ("", (False, "", "")),
+    ])
+    def test_star_number_and_name(self, value, expected):
+        assert split_ship_name(value, "*") == expected
+
+    def test_no_prefix_makes_no_favorites(self):
+        assert split_ship_name("Gladius", "") == (False, "", "Gladius")
+
+
+class TestSetShipName:
+    def test_star_and_number_stay(self):
+        assert set_ship_name("*01-Gladius", "Aegis Gladius", "*", "Dart") == "*01-Dart"
+
+    def test_a_first_name_of_the_users_own(self):
+        assert set_ship_name("", "Aegis Gladius", "*", "Dart") == "Dart"
+
+    def test_the_stock_name_is_none_of_their_own(self):
+        assert set_ship_name("Dart", "Aegis Gladius", "*", "Aegis Gladius") == ""
+
+    @pytest.mark.parametrize("typed, expected", [
+        ("*Dart", "*Dart"),
+        ("05-Dart", "05-Dart"),
+        ("*05-Dart", "*05-Dart"),
+        ("*", "*Aegis Gladius"),
+        ("05-", "05-Aegis Gladius"),
+        ("890 Jump", "890 Jump"),
+        ("5-Dart", "5-Dart"),
+    ])
+    def test_a_star_or_a_number_typed_in_front_is_the_ships(self, typed, expected):
+        """Key by key, as the editor hands it over. It gave "**Dart"."""
+        value = ""
+        for end in range(1, len(typed) + 1):
+            value = set_ship_name(value, "Aegis Gladius", "*", typed[:end])
+        assert value == expected
+
+    def test_a_typed_number_takes_the_place_of_the_ships(self):
+        assert set_ship_name("*01-Gladius", "Aegis Gladius", "*", "07-Dart") == "*07-Dart"
+
+    def test_no_name_is_the_stock_name_behind_the_star(self):
+        assert set_ship_name("*01-Dart", "Aegis Gladius", "*", "") == "*01-Aegis Gladius"
+        assert set_ship_name("Dart", "Aegis Gladius", "*", "") == ""

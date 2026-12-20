@@ -23,9 +23,12 @@ Per continuare a lavorare mentre è in corso, premi **Esc** o chiudi la finestra
 
 ## 2. Modificare i testi di localizzazione
 
-Apri la scheda **Editor Stringhe**.
+Apri la scheda **Editor Stringhe**. Ogni riga è una nave, un oggetto o una missione, con il suo nome e la sua descrizione.
 
-- Fai doppio clic su qualsiasi cella **Valore personalizzato** per modificare il testo.
+- Clicca su una riga e modificane il testo nell'editor accanto all'elenco, sotto **Valore personalizzato**. Con **Nome**, **Nome breve** e **Descrizione** scegli quale dei testi della riga modificare.
+- **Annulla** riporta indietro ciò che hai digitato. **Ripristina Originale** rimuove la tua modifica, così il testo torna com'era prima.
+- **Sgancia** dà all'editor una finestra tutta sua. Chiudi quella finestra e l'editor torna accanto all'elenco.
+- **Tabella Completa** mostra ogni testo su una riga propria, con le colonne qui sotto. Fai doppio clic su qualsiasi cella **Valore personalizzato** per modificare lì il testo.
 - **Valore predefinito** — testo originale del `base.ini` estratto da `Data.p4k`.
 - **Valore attuale** — il valore effettivo prima della tua modifica (base + eventuali livelli INI importati).
 - **Valore personalizzato** — la tua modifica personale. Salvato automaticamente a ogni cambiamento e conservato in `<cartella dati>\<canale>\user.ini` (la cartella dati predefinita è `Documents\Smart Citizen`, e ogni canale di Star Citizen — LIVE, PTU, EPTU, HOTFIX, TECH-PREVIEW — ha le proprie modifiche isolate).
@@ -34,18 +37,18 @@ Apri la scheda **Editor Stringhe**.
   - **Migliorato** — generato automaticamente dalla pipeline dei miglioramenti (sovrapposizioni di statistiche, tag dei blueprint, ecc.).
   - **Non modificato** — testo originale del `base.ini`.
   - **Nuovo** — la chiave esiste solo nelle tue modifiche o nella pipeline dei miglioramenti, non nel `base.ini` originale.
-- **Ridimensiona qualsiasi colonna** trascinando il separatore tra due intestazioni, oppure fai doppio clic su un separatore per adattare la colonna alla larghezza del suo contenuto più esteso. Le tue larghezze vengono ricordate tra un avvio e l'altro. Finché non ridimensioni nulla tu stesso, Smart Citizen adatta le colonne alla tua finestra automaticamente, così una nuova installazione si apre sempre correttamente sul proprio schermo. Per riavere quella disposizione automatica, usa **Reimposta le proporzioni della finestra** (vedi sotto).
+- **Ridimensiona qualsiasi colonna** trascinando il separatore tra due intestazioni, oppure fai doppio clic su un separatore per adattare la colonna alla larghezza del suo contenuto più esteso. Le tue larghezze vengono ricordate tra un avvio e l'altro. Finché non ridimensioni nulla tu stesso, Smart Citizen adatta le colonne alla tua finestra automaticamente, così una nuova installazione si apre sempre correttamente sul proprio schermo. Per riavere quella disposizione automatica, usa **Reimposta le proporzioni della finestra** (vedi sotto). Trascina la linea tra l'elenco e l'editor per dare più spazio all'uno o all'altro.
 
 ## 3. Riquadro di anteprima
 
-Il **riquadro di anteprima** in alto a destra nella scheda **Editor Stringhe** mostra il rendering del testo della riga attualmente selezionata. I token delle stringhe di localizzazione del gioco vengono tradotti in HTML stilizzato, così puoi vedere all'incirca come apparirà la tua stringa in gioco:
+Il **riquadro di anteprima** sotto l'editor nella scheda **Editor Stringhe** mostra il rendering del testo della riga attualmente selezionata e segue ciò che digiti. I token delle stringhe di localizzazione del gioco vengono tradotti in HTML stilizzato, così puoi vedere all'incirca come apparirà la tua stringa in gioco:
 
 - `\n` → interruzione di riga
 - `<EM3>...</EM3>` → intestazione di sezione sottolineata
 - `<EM4>...</EM4>` → enfasi in linea grassetto blu (in genere valori di statistiche)
 - `~mission(Name)` → segnaposto `[Name]` in grigio (il gioco sostituisce il valore reale a runtime)
 
-Il riquadro riflette l'ultima riga selezionata nell'**Editor Stringhe** — utile per verificare come verrà formattata una lunga descrizione di missione o una voce di journal prima di applicare.
+È utile per verificare come verrà formattata una lunga descrizione di missione o una voce di journal prima di applicare. Il nome di una nave mostra il suo posto nella lista navi in gioco, tra le navi a cui hai dato una stella o un numero.
 
 ## 4. Categorie
 
@@ -61,18 +64,18 @@ Usa il filtro **Categoria** per concentrarti su un ambito specifico:
 
 ## 5. Ricerca e filtri
 
-- Usa la **casella di ricerca** per trovare stringhe per chiave o contenuto testuale.
-- Combina con i filtri **Categoria** e **Stato** (Modificato / Migliorato / Non modificato / Nuovo).
-- Seleziona **Nascondi non modificati** per concentrarti solo sulle tue modifiche.
-- Le **caselle di filtro per colonna** sotto ogni intestazione restringono ulteriormente la tabella.
-- Clicca su un'intestazione di colonna per ordinare in base a essa. Clicca sull'intestazione **★** per portare i preferiti in cima.
+- Usa la **casella di ricerca** per trovare stringhe per chiave o contenuto testuale. **Cerca in** sceglie dove cercare.
+- Combina con i filtri **Categoria** e **Stato** (Modificato / Migliorato / Non modificato / Nuovo). Il numero su ciascuno indica quante righe contiene.
+- Lascia selezionato solo **Modificato** per concentrarti solo sulle tue modifiche.
+- Nella **Tabella Completa**, le **caselle di filtro per colonna** sotto ogni intestazione restringono ulteriormente.
+- Clicca su un'intestazione di colonna per ordinare in base a essa. Clicca sull'intestazione **★** per portare i preferiti in cima. **Ordina**, sopra l'elenco, offre **Pertinenza**, **Dalla A alla Z** e **Chiave**.
 
 ## 6. Navi preferite
 
-- Clicca sulla colonna **★** su qualsiasi riga di nave per contrassegnarla come preferita. Solo la riga del nome di una nave può essere aggiunta ai preferiti; la riga della descrizione della stessa nave non ha un comportamento equivalente in gioco, quindi lì le colonne della stella e dell'ordinamento restano vuote.
+- Clicca sulla colonna **★** su qualsiasi riga di nave per contrassegnarla come preferita. Nella **Tabella Completa**, solo la riga del nome di una nave può essere aggiunta ai preferiti; la riga della descrizione della stessa nave non ha un comportamento equivalente in gioco, quindi lì le colonne della stella e dell'ordinamento restano vuote.
 - Le navi preferite ricevono un prefisso configurabile anteposto al nome, che le porta in cima alla lista navi in gioco.
 - Cambia il carattere del prefisso nella scheda **Miglioramenti** (predefinito: `*`).
-- Seleziona **Solo Nomi di Navi e Veicoli** nella riga Ricerca e filtri per restringere la tabella alle sole righe dei nomi di navi e veicoli, nascondendo le descrizioni delle navi e ogni altra categoria; si abbina a **Solo Preferiti** per sfogliare esattamente le righe che puoi aggiungere ai preferiti.
+- Nella **Tabella Completa**, seleziona **Solo Nomi di Navi e Veicoli** per restringere la tabella alle sole righe dei nomi di navi e veicoli, nascondendo le descrizioni delle navi e ogni altra categoria; si abbina a **Solo Preferiti** per sfogliare esattamente le righe che puoi aggiungere ai preferiti.
 
 ## 7. Applicare le modifiche al gioco
 
@@ -98,7 +101,7 @@ Usa **Importa INI** nella scheda **Config** (disponibile anche nel menu **Altro*
 
 L'importazione salta ogni valore vuoto o uguale al testo originale, quindi importare un `global.ini` esportato per intero aggiunge solo i testi che hai davvero cambiato, e i testi arricchiti continuano ad aggiornarsi dopo una patch del gioco.
 
-Per modificare molti testi insieme (per esempio per tradurli in Excel o Google Sheets), apri il menu **Altro** e scegli **Esporta CSV…**. Salva le righe che la tabella mostra in quel momento, quindi usa prima i filtri e la ricerca per scegliere un gruppo. Compila la colonna **Custom Value**, salva il file come CSV e poi scegli **Altro → Importa CSV…**. Vengono lette solo le colonne Key e Custom Value, e vale la stessa regola. Le righe importate appaiono come modificate ed entrano nel gioco al prossimo Applica.
+Per modificare molti testi insieme (per esempio per tradurli in Excel o Google Sheets), apri il menu **Altro** e scegli **Esporta CSV…**. Salva le stringhe mostrate in quel momento, quindi usa prima i filtri e la ricerca per scegliere un gruppo. Compila la colonna **Custom Value**, salva il file come CSV e poi scegli **Altro → Importa CSV…**. Vengono lette solo le colonne Key e Custom Value, e vale la stessa regola. Le righe importate appaiono come modificate ed entrano nel gioco al prossimo Applica.
 
 ## 11. Esportare un Loc-Pack
 
@@ -172,7 +175,7 @@ Tieni traccia dei blueprint di crafting che possiedi già, e vedi il riscontro i
 - **Esporta Blueprint Posseduti… / Importa Blueprint Posseduti…**: spostano la tua lista dei posseduti tra PC, o la condividono con un amico. L'esportazione scrive tutto ciò che possiedi in un file JSON o CSV; l'importazione ne rilegge uno e aggiunge ciò che trova, senza mai rimuovere nulla che già possiedi. Anche le esportazioni da scmdb.net si importano. Il riepilogo dell'importazione dice quanti blueprint erano nuovi ed elenca gli eventuali nomi nel file che Smart Citizen non traccia.
 - **Smart Sync** mantiene la stessa lista di blueprint posseduti su ogni PC su cui giochi. Nella scheda **Config**, sotto **Smart Sync**, scegli una cartella che la tua app cloud sincronizza già (Google Drive, OneDrive, Dropbox o una cartella di rete condivisa), poi scegli la stessa cartella sugli altri PC. Ogni PC vi scrive un suo piccolo file e legge quelli degli altri, così un blueprint ottenuto su un PC risulta posseduto anche sugli altri, e uno che riporti tra i Disponibili ci resta. Smart Citizen non si collega da solo a nessuna rete; è la tua app cloud a spostare i file. **Disattiva** interrompe la sincronizzazione e lascia la lista di questo PC com'è. Sincronizza anche le tue modifiche ai testi (lo user.ini di ogni canale) e le tue impostazioni. Le impostazioni arrivate da un altro PC si usano al prossimo avvio di Smart Citizen. Un PC che aggiungi prende ciò che gli altri condividono già. Prima che una sincronizzazione cambi qualcosa su questo PC, Smart Citizen salva un backup in `backups\smart-sync` che puoi ripristinare con **Importa impostazioni**. I percorsi delle cartelle, la posizione del gioco e la disposizione della finestra restano su ogni PC, e ogni PC crea il proprio global.ini quando premi **Applica**.
 - **Applica tag posseduto** reintegra i tag `[Owned]` nei tuoi testi caricati dopo che hai modificato la collezione posseduta. Come gli altri pulsanti di azione, diventa **rosso** quando la tua lista posseduti ha modifiche che la tabella non ha ancora recepito, e **verde** quando tutto corrisponde. Reintegra anche il tag del titolo di missione `[BP Complete]`.
-- La colonna **Posseduto** della tabella dei testi mostra ancora una stella e ordina prima i posseduti, ma ora è di sola lettura; il possesso si gestisce da questa scheda.
+- La colonna **Posseduto** della **Tabella Completa** dell'Editor Stringhe mostra ancora una stella e ordina prima i posseduti, ma ora è di sola lettura; il possesso si gestisce da questa scheda.
 
 ## Scheda Overlay
 
@@ -224,7 +227,7 @@ Scegli un tema nella sezione **scheda Config → Aspetto**:
 
 ## Disposizione della finestra
 
-Smart Citizen ricorda le dimensioni della finestra, la disposizione dell'Editor Stringhe agganciato e le larghezze delle colonne tra un avvio e l'altro. Ogni scheda scorre il proprio contenuto, quindi puoi rimpicciolire la finestra quanto vuoi e raggiungere ogni controllo scorrendo, invece di vederli compressi o tagliati.
+Smart Citizen ricorda tra un avvio e l'altro le dimensioni della finestra, le larghezze delle colonne dell'Editor Stringhe e quella che hai dato al suo editor. Ogni scheda scorre il proprio contenuto, quindi puoi rimpicciolire la finestra quanto vuoi e raggiungere ogni controllo scorrendo, invece di vederli compressi o tagliati.
 
 Se la disposizione finisce in uno stato scomodo (una colonna ridotta a una striscia, o una dimensione della finestra che non si adatta più al tuo schermo), usa **Altro → Reimposta le proporzioni della finestra**. Ripristina le dimensioni della finestra, la disposizione dei pannelli e le larghezze delle colonne ai valori predefiniti. Le tue impostazioni, le tue modifiche e i dati di localizzazione non vengono toccati.
 
@@ -242,7 +245,7 @@ Clicca sul pulsante **Tutorial** nella barra degli strumenti in qualsiasi moment
 
 ## Scorciatoie da tastiera
 
-- **Ctrl+Shift+C** — Copia le righe filtrate negli appunti (formato chiave=valore).
+- **Ctrl+Shift+C** — Copia le righe filtrate negli appunti (separate da tabulazioni).
 
 ## Risoluzione dei problemi
 

@@ -146,10 +146,6 @@
       "ht": "Ouvrir le dossier de localisation",
       "at": "Ouvrir le dossier de localisation"
     },
-    "editor_btn": {
-      "ht": "Éditeur",
-      "at": "Éditeur"
-    },
     "help_btn": {
       "ht": "Aide",
       "at": "Aide"
@@ -189,10 +185,6 @@
     "menu_reset_window_proportions": {
       "ht": "",
       "at": "Réinitialiser les proportions de la fenêtre"
-    },
-    "editor_tooltip": {
-      "ht": "",
-      "at": "Afficher/masquer l'Éditeur de textes ancré sur le côté, une plus grande zone pour modifier la valeur personnalisée de la ligne sélectionnée"
     },
     "help_tooltip": {
       "ht": "",
@@ -296,6 +288,22 @@
       "ht": "Statut :",
       "at": "Statut :"
     },
+    "search_placeholder": {
+      "ht": "",
+      "at": "Rechercher un texte ou une clé"
+    },
+    "search_in": {
+      "ht": "",
+      "at": "Rechercher dans"
+    },
+    "view_list": {
+      "ht": "",
+      "at": "Liste"
+    },
+    "view_table": {
+      "ht": "",
+      "at": "Tableau complet"
+    },
     "status_all": {
       "ht": "Tout",
       "at": "Tout"
@@ -348,10 +356,6 @@
       "ht": "",
       "at": "Autre"
     },
-    "hide_unmodified": {
-      "ht": "Masquer les inchangés",
-      "at": "Masquer les inchangés"
-    },
     "ship_vehicle_names_only": {
       "ht": "",
       "at": "Noms de vaisseaux et véhicules uniquement"
@@ -392,10 +396,6 @@
       "ht": "",
       "at": "Filtrer par statut. Modifié = vous avez défini une valeur personnalisée ; Amélioré = généré par le pipeline d'enrichissements de Smart Citizen (statistiques de vaisseau, récompenses de mission, etc.) ; Inchangé = texte par défaut uniquement ; Nouveau = la clé n'existe que dans enhancements/user.ini, pas dans le fichier de base."
     },
-    "hide_unmodified_tooltip": {
-      "ht": "",
-      "at": "Afficher uniquement les lignes où vous avez défini une valeur personnalisée. Identique à l'option « Modifié » du filtre de statut, mais activable indépendamment."
-    },
     "favorites_only_tooltip": {
       "ht": "",
       "at": "Afficher uniquement les lignes marquées comme favorites. Les favoris reçoivent un préfixe configurable ajouté devant leur nom afin qu'ils apparaissent en tête de la liste en jeu."
@@ -414,7 +414,7 @@
     },
     "clear_filters_tooltip": {
       "ht": "",
-      "at": "Réinitialiser tous les filtres (catégorie, statut, recherche, champs par colonne, cases à cocher) afin d'afficher la table complète."
+      "at": "Réinitialiser tous les filtres (catégorie, statut, recherche, champs par colonne, cases à cocher) afin d'afficher tous les textes."
     },
     "copy_filtered_tooltip": {
       "ht": "",
@@ -457,6 +457,42 @@
     "col_owned": {
       "ht": "",
       "at": "Possédé"
+    },
+    "col_name": {
+      "ht": "",
+      "at": "Nom"
+    },
+    "col_description": {
+      "ht": "",
+      "at": "Description"
+    },
+    "part_short": {
+      "ht": "",
+      "at": "Nom court"
+    },
+    "sort_label": {
+      "ht": "",
+      "at": "Trier :"
+    },
+    "sort_best": {
+      "ht": "",
+      "at": "Pertinence"
+    },
+    "sort_name": {
+      "ht": "",
+      "at": "De A à Z"
+    },
+    "pop_out": {
+      "ht": "",
+      "at": "Détacher"
+    },
+    "undo": {
+      "ht": "",
+      "at": "Annuler"
+    },
+    "preview_label": {
+      "ht": "",
+      "at": "Aperçu"
     },
     "no_data": {
       "ht": "Aucune donnée chargée",
@@ -3469,17 +3505,17 @@
       },
       "description": {
         "ht": "",
-        "at": "Chaque ligne correspond à un enregistrement de localisation. Double-cliquez sur une cellule de la colonne Valeur personnalisée pour la modifier : vos changements sont enregistrés automatiquement. La colonne ★ marque les vaisseaux favoris afin qu'ils remontent en tête de l'ASOP."
+        "at": "Chaque ligne est un vaisseau, un objet ou une mission, avec son nom et sa description. Cliquez sur l'une d'elles et modifiez son texte dans l'éditeur à côté. Vos changements sont enregistrés automatiquement. La colonne ★ marque les vaisseaux favoris afin qu'ils remontent en tête de l'ASOP."
       }
     },
     "filter_row": {
       "title": {
         "ht": "",
-        "at": "10. Filtrer par colonne"
+        "at": "10. Rechercher et filtrer"
       },
       "description": {
         "ht": "",
-        "at": "La rangée de champs de recherche sous les en-têtes de colonnes filtre le tableau au fil de la saisie. Chaque champ porte sur sa propre colonne (Clé, Valeur par défaut, Valeur actuelle, Valeur personnalisée) ; les filtres de plusieurs colonnes se combinent en ET. Cliquez sur le × dans un champ pour l'effacer."
+        "at": "La zone de recherche filtre les textes au fil de la saisie, par leur contenu ou leur clé. « Rechercher dans » choisit où elle cherche (Clé, Valeur par défaut, Valeur actuelle, Valeur personnalisée). Catégorie et Statut affinent encore, chacun avec le nombre de lignes qu'il contient. « Tableau complet » affiche un texte par ligne, avec un champ de recherche sous chaque en-tête de colonne."
       }
     },
     "editor": {
@@ -3489,7 +3525,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Pour les textes longs, cliquez sur Éditeur pour ouvrir un canevas d'édition ancré sur le côté, avec plus d'espace. Le panneau suit la ligne sélectionnée ; faites un clic droit sur le texte sélectionné pour appliquer Souligner / Surligner. Faites glisser la barre de titre pour le détacher dans une fenêtre flottante."
+        "at": "Le panneau suit la ligne sélectionnée. Choisissez Nom ou Description, puis modifiez le texte sous Valeur personnalisée ; faites un clic droit sur le texte sélectionné pour appliquer Souligner / Surligner. « Annuler » et « Rétablir l'original » reviennent sur vos changements. Cliquez sur Détacher pour déplacer le panneau dans une fenêtre flottante."
       }
     },
     "preview": {
@@ -3499,7 +3535,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Lorsque vous sélectionnez une ligne, ce panneau à droite affiche le rendu du texte de sa valeur actuelle."
+        "at": "Lorsque vous sélectionnez une ligne, ce panneau sous le texte montre comment il se lit dans le jeu et suit votre saisie. Le nom d'un vaisseau montre sa place dans la liste de vaisseaux en jeu."
       }
     },
     "apply": {

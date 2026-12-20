@@ -5,6 +5,7 @@ from PyQt6.QtGui import QColor, QIcon, QPainter, QPalette, QPen, QPixmap
 from PyQt6.QtWidgets import QHeaderView, QLineEdit
 
 from src.utils.i18n import tr
+from src.utils.string_groups import lowered
 
 
 # Resting-border alpha used to approximate a 1.5px-feeling stroke without
@@ -131,7 +132,7 @@ class FilterHeaderView(QHeaderView):
 
     def get_filter_texts(self) -> list[str]:
         """Return lowered text for each column filter (empty string for skipped columns)."""
-        return [f.text().lower() if f else "" for f in self._filters]
+        return [lowered(f.text()) if f else "" for f in self._filters]
 
     def update_column_names(self, names: list[str]) -> None:
         """Refresh column names and editor placeholder texts after a language change."""

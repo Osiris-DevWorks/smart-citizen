@@ -40,6 +40,21 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "String Editor: one row for each ship, item and mission",
+        "items": [
+            "Open the String Editor tab: each row is a ship, an item or a mission, with its name and description, and the editor is beside the list.",
+            "Search for gladius: the ship is the first row, and the word is colored in every name and description that has it.",
+            "Click Ships, then uncheck everything but Modified beside Status: only the ships you changed stay. Click Clear Filters: every row is back.",
+            "Make the window narrow (about 900 px wide): the filters go on to more lines, and every one is still there.",
+            "Click a ship and type in the Custom Value box: the list and the preview change as you type. Click Undo, then Reset to Original: the old name is back.",
+            "Click Description above the box: the ship's description is there to edit, and the preview shows it as the game does.",
+            "Edit a name, wait two seconds, then end Smart Citizen in Task Manager and start it again: your edit is still there.",
+            "Click a ship's star, then its # and pick a number: the preview shows its place in the in-game ship list.",
+            "Click Pop Out: the editor is in a window of its own and follows the row you pick. Close it: the editor is back beside the list.",
+            "Click Full Table: every text has its own row, with the search boxes under the headers and the same filters. Double-click a Custom Value cell: you can edit it there.",
+        ],
+    },
+    {
         "title": "Install, What's New and Test Plan notes",
         "items": [
             "Run the installer: Windows shows Osiris DevWorks, LLC as the verified publisher, and Smart App Control does not block it.",
@@ -90,7 +105,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "CSV export and import (#565)",
         "items": [
-            "Filter the String Editor to Missions, then More > Export CSV: the saved file holds only the rows the table showed, in the same order.",
+            "Filter the String Editor to Missions, then More > Export CSV: the saved file holds only the missions that showed, in the same order.",
             "Open the CSV in Excel: accents and other scripts show right.",
             "Fill in Custom Value on a few rows, save as CSV, then More > Import CSV: those rows show Modified.",
         ],

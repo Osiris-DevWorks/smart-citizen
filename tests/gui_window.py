@@ -88,8 +88,8 @@ def build_main_window(tmp_dir, patch, mode: str, language: str | None = None):
 
 
 def retire_main_window(window) -> None:
-    """Detach the root-logger handler, wait for the already-applied check and
-    hide the window. Never destroys it.
+    """Detach the root-logger handler, wait for the already-applied check, drop
+    a save of edits that is still to come and hide the window. Never destroys it.
 
     The check (``AppliedStateWorker``) reads ``AppSettings`` on its own thread.
     Left running, it could still be reading when the next test's monkeypatch
@@ -100,6 +100,11 @@ def retire_main_window(window) -> None:
     settle = getattr(window, "_settle_applied_state_check", None)
     if settle is not None:
         settle()
+    # An edit still waiting to be written to user.ini would be, in a later
+    # test's event loop.
+    edits_timer = getattr(window, "_edits_timer", None)
+    if edits_timer is not None:
+        edits_timer.stop()
     handler = getattr(window, "_error_dialog_handler", None)
     if handler is not None:
         logging.getLogger().removeHandler(handler)

@@ -84,9 +84,9 @@ I testi di gioco in lingue diverse dall'inglese sono traduzioni della community:
 - **Supporto multilingua**: passa da una lingua all'altra per l'app e i testi di gioco tra inglese, francese, spagnolo, portoghese brasiliano, giapponese, cinese (semplificato), italiano, tedesco, turco, coreano (file personale), cinese tradizionale e russo dalla scheda Config. Le lingue diverse dall'inglese sovrappongono un `global.ini` tradotto dalla community alla base inglese, con fallback in inglese per tutto ciò che non è tradotto. Altre lingue saranno rese disponibili man mano che arriveranno traduzioni dalla community (vedi `languages/TRANSLATIONS.md`)
 - **Contratti di missione**: modifica il testo dei contratti di missione e dei briefing dalla categoria Missioni dedicata
 - **Filtraggio intelligente**: cerca testi, filtra per categoria (Navi, Componenti nave, Missioni, Equipaggiamento, Merci, Diario, Altro) o per stato di modifica
-- **Filtri per colonna**: digita direttamente nelle caselle di filtro sotto ogni intestazione di colonna per una ricerca dettagliata
+- **Filtri per colonna**: nella Tabella Completa, digita direttamente nelle caselle di filtro sotto ogni intestazione di colonna per una ricerca dettagliata
 - **Pannello di anteprima live**: un pannello laterale visualizza il testo della riga selezionata con i loc-token del gioco (interruzioni di riga, enfasi EM3/EM4, segnaposto di missione) tradotti in HTML formattato, così vedi grosso modo come apparirà la stringa in gioco
-- **Pannello laterale dell'editor**: un'area di modifica attivabile dalla barra degli strumenti, ridimensionabile trascinando e disancorabile, per modificare valori lunghi (voci di diario, briefing di missione, descrizioni di navi) con pulsanti Sottolinea/Evidenzia e sincronizzazione live tra i pannelli
+- **Pannello laterale dell'editor**: un'area di modifica accanto all'elenco, ridimensionabile trascinando, con Sgancia per aprirla in una finestra propria, per modificare valori lunghi (voci di diario, briefing di missione, descrizioni di navi) con pulsanti Sottolinea/Evidenzia e sincronizzazione live tra i pannelli
 - **Applicazione sicura**: l'applicazione scrive su `global.ini` creando prima un backup automatico con timestamp, convalida l'output rispetto all'insieme di chiavi originali e torna automaticamente indietro in caso di incongruenze
 - **Ripristino backup**: conserva fino a 5 versioni di backup per canale — annulla le modifiche in qualsiasi momento con un clic
 - **Cancella localizzazione**: riporta il tuo gioco al testo originale senza perdere le tue modifiche salvate
@@ -137,7 +137,7 @@ I testi di gioco in lingue diverse dall'inglese sono traduzioni della community:
 
 1. **Primo avvio**: l'app rileva automaticamente la tua installazione di Star Citizen (modificabile nella scheda **Config**)
 2. **Estrai**: fai clic su **Estrai da Data.p4k** nella scheda Config per decomprimere la localizzazione originale e i dati delle entità DataForge dal tuo gioco installato — i testi si caricano automaticamente nella tabella al termine dell'estrazione
-3. **Modifica i testi**: usa gli strumenti di ricerca e filtro, poi fai doppio clic su qualsiasi cella Valore personalizzato per personalizzare il testo
+3. **Modifica i testi**: usa gli strumenti di ricerca e filtro, poi clicca su una riga per personalizzarne il testo nell'editor accanto
 4. **Applica**: fai clic su **Applica Miglioramenti** — le tue modifiche vengono salvate e applicate con un backup automatico
 5. **Miglioramenti (opzionale)**: apri la scheda Miglioramenti per attivare le sovrapposizioni di statistiche per navi, componenti, armi e ricompense di missione
 6. **Dopo gli aggiornamenti del gioco**: riesegui Estrai da Data.p4k — le tue modifiche si riapplicano automaticamente

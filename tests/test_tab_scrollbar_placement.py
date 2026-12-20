@@ -14,12 +14,12 @@ The faults being locked out, both reported from the real app:
 * A widget below a view stops that view's horizontal bar reaching the tab's
   bottom edge, which left the Log tab 24px out of line.
 
-Deliberately excluded from the comparison:
+The String Editor is compared with its full table showing: the list beside it
+(4.0.1) has no horizontal bar.
 
-* ``SingleRowScrollArea`` (the String Editor's filter strip) owns a bar
-  *inside* its own 60px box by design, so it is not a tab-level bar.
-* The outer content scroll area is the window's last-resort chrome scroller;
-  a separate test asserts it stays out of the way entirely.
+Deliberately excluded from the comparison: the outer content scroll area, the
+window's last-resort chrome scroller. A separate test asserts it stays out of
+the way entirely.
 """
 from __future__ import annotations
 
@@ -35,6 +35,7 @@ from PyQt6.QtWidgets import (  # noqa: E402
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
+from src.gui.string_table_model import COL_KEY  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
 from tests.gui_window import build_main_window, retire_main_window  # noqa: E402
 
@@ -69,10 +70,13 @@ def window(qapp, tmp_path_factory):
         # horizontal bar to compare; its view is NoWrap precisely so long
         # lines scroll.
         win.log_tab._view.appendPlainText("Y" * 400)
+        # And so does the String Editor's table, with a column dragged wide.
+        win._on_string_view_picked(AppSettings.STRING_VIEW_TABLE)
         win.show()
         win.resize(*NARROW)
         for _ in range(8):
             qapp.processEvents()
+        win.table.setColumnWidth(COL_KEY, 2000)
 
         yield win
 
@@ -117,15 +121,13 @@ def _is_nested(area, outer):
 
 def _tab_level_hbars(win):
     """Visible horizontal bars belonging to a tab's own scrolling widget."""
-    from src.gui.main_window import SingleRowScrollArea
-
     outer = _outer_scroll_area(win)
     found = []
     for bar in win.findChildren(QScrollBar):
         if not bar.isVisible() or bar.orientation() is not Qt.Orientation.Horizontal:
             continue
         area = _owning_area(bar)
-        if area is None or area is outer or isinstance(area, SingleRowScrollArea):
+        if area is None or area is outer:
             continue
         # Nested areas scroll within their own container, so their bars sit
         # wherever that container has scrolled them and have no business in
@@ -153,10 +155,11 @@ def test_every_tab_puts_its_horizontal_bar_on_the_same_line(window, qapp):
 
     # A lower bound on the comparison itself, not just on the result: with a
     # single contributing tab "they all share a y" is vacuously true, so this
-    # would still pass while checking nothing. Four tabs overflow at this
-    # size today (Config, Enhancements, Blueprint Tracker, Log).
+    # would still pass while checking nothing. Five tabs overflow at this
+    # size today (Config, Enhancements, Blueprint Tracker, Log, and the String
+    # Editor with its wide column).
     contributors = {name for names in seen.values() for name in names}
-    assert len(contributors) >= 2, (
+    assert len(contributors) >= 2 and "String Editor" in contributors, (
         f"only {contributors} produced a bar, so nothing was actually "
         f"compared; the alignment assertion below is vacuous"
     )
@@ -196,8 +199,10 @@ def test_window_level_scrollbar_stays_out_of_the_way(window, qapp):
     other tab's bar."""
     outer = _outer_scroll_area(window)
     assert outer is not None
-    for _name, _bars in _walk_tabs(window, qapp):
-        assert not outer.horizontalScrollBar().isVisible()
+    for view in AppSettings.STRING_VIEWS:
+        window._on_string_view_picked(view)
+        for name, _bars in _walk_tabs(window, qapp):
+            assert not outer.horizontalScrollBar().isVisible(), (view, name)
 
 
 def test_switching_tabs_does_not_resize_the_window(window, qapp):

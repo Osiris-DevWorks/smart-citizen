@@ -10,7 +10,7 @@ virtual method calls across the Python/C++ boundary.
 import re as _re
 from typing import Optional
 
-from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt, pyqtSlot
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QApplication
 
@@ -60,6 +60,7 @@ _STATUS_COLORS = {
 }
 _DEFAULT_STATUS_COLOR = QColor("black")
 
+STAR_ON, STAR_OFF = "★", "☆"
 _FAV_GOLD = QColor("#FFD700")
 _FAV_GREY = QColor("#666666")
 _FAV_BG_DARK = QColor("#3a3000")   # deep gold-brown for dark theme
@@ -70,6 +71,11 @@ def _compute_fav_bg() -> QColor:
     from src.utils.settings import AppSettings
     from src.gui.theme import THEME_LIGHT
     return _FAV_BG_LIGHT if AppSettings.get_theme() == THEME_LIGHT else _FAV_BG_DARK
+
+
+def star_color(on: bool) -> QColor:
+    """A favorite's star, or one waiting to be clicked."""
+    return _FAV_GOLD if on else _FAV_GREY
 
 
 def status_color(status: str) -> QColor:
@@ -126,6 +132,13 @@ def status_filter_label(status: str) -> str:
 def category_label(category: str) -> str:
     """The category as shown in the selected UI language."""
     return _label(CATEGORY_LABEL_KEYS, category)
+
+
+def widest_text(view, texts) -> int:
+    """How wide a column of *view* has to be to show any of *texts* whole."""
+    metrics = view.fontMetrics()
+    return (max(map(metrics.horizontalAdvance, texts), default=0)
+            + 2 * metrics.horizontalAdvance("M"))
 
 
 # ---------------------------------------------------------------------------
@@ -253,6 +266,11 @@ class StringTableModel(QAbstractTableModel):
     is dramatically faster than Qt's per-comparison lessThan() virtual calls.
     """
 
+    # The index of an entry whose text of the user's own is another now, on a
+    # row or not. Every change goes through here, the list's and the editor's
+    # too, so the window hears of each from this one place.
+    entry_changed = pyqtSignal(int)
+
     def __init__(self, parent=None):
         super().__init__(parent)
         self._entries: list[StringEntry] = []
@@ -355,6 +373,11 @@ class StringTableModel(QAbstractTableModel):
 
     # -- entry access helpers -----------------------------------------------
 
+    @property
+    def sort_keys(self) -> list:
+        """Each entry's ``_group_sort_key``."""
+        return self._sort_keys
+
     def entry_index_for_row(self, row: int) -> int:
         """Map a model row to an index into self._entries."""
         return self._filtered_indices[row]
@@ -452,7 +475,7 @@ class StringTableModel(QAbstractTableModel):
             if col == COL_STAR:
                 if not is_favoritable_ship(entry):
                     return ""
-                return "\u2605" if entry.custom_value.startswith(prefix) else "\u2606"
+                return STAR_ON if entry.custom_value.startswith(prefix) else STAR_OFF
             if col == COL_ORDER:
                 if not is_favoritable_ship(entry):
                     return ""
@@ -464,7 +487,7 @@ class StringTableModel(QAbstractTableModel):
             if col == COL_OWNED:
                 if not self._is_bp_item(entry):
                     return ""
-                return "★" if self._owned_name(entry) in self._owned_items else "☆"
+                return STAR_ON if self._owned_name(entry) in self._owned_items else STAR_OFF
             return None
 
         # -- edit text (populates the inline editor on double-click) --------
@@ -502,7 +525,7 @@ class StringTableModel(QAbstractTableModel):
         # -- foreground colour ----------------------------------------------
         if role == Qt.ItemDataRole.ForegroundRole:
             if col == COL_STAR and is_favoritable_ship(entry):
-                return _FAV_GOLD if entry.custom_value.startswith(prefix) else _FAV_GREY
+                return star_color(entry.custom_value.startswith(prefix))
             if col == COL_OWNED and self._is_bp_item(entry):
                 return _OWNED_GOLD if self._owned_name(entry) in self._owned_items else _OWNED_GREY
             if col == COL_STATUS:
@@ -567,6 +590,7 @@ class StringTableModel(QAbstractTableModel):
         left = self.index(index.row(), COL_STAR)
         right = self.index(index.row(), COL_STATUS)
         self.dataChanged.emit(left, right)
+        self.entry_changed.emit(self._filtered_indices[index.row()])
         return True
 
     # -- sorting (entirely in Python) ---------------------------------------
@@ -603,9 +627,11 @@ class StringTableModel(QAbstractTableModel):
     # -- targeted refresh ---------------------------------------------------
 
     def notify_entry_changed(self, entry_idx: int) -> None:
-        """Emit dataChanged for the row displaying *entry_idx* (if visible)."""
+        """Entry *entry_idx* was changed from outside: emit dataChanged for the
+        row displaying it (if visible), and say so."""
         source_row = self.source_row_for_entry_index(entry_idx)
         if source_row is not None:
             left = self.index(source_row, 0)
             right = self.index(source_row, NUM_COLUMNS - 1)
             self.dataChanged.emit(left, right)
+        self.entry_changed.emit(entry_idx)

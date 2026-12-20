@@ -146,10 +146,6 @@
       "ht": "Abrir carpeta de localización",
       "at": ""
     },
-    "editor_btn": {
-      "ht": "Editor",
-      "at": ""
-    },
     "help_btn": {
       "ht": "Ayuda",
       "at": ""
@@ -189,10 +185,6 @@
     "menu_reset_window_proportions": {
       "ht": "",
       "at": "Restablecer las proporciones de la ventana"
-    },
-    "editor_tooltip": {
-      "ht": "",
-      "at": "Mostrar/ocultar el Editor de textos acoplado lateralmente, un lienzo más grande para editar el valor personalizado de la fila seleccionada"
     },
     "help_tooltip": {
       "ht": "",
@@ -296,6 +288,22 @@
       "ht": "Estado:",
       "at": ""
     },
+    "search_placeholder": {
+      "ht": "",
+      "at": "Buscar texto o clave"
+    },
+    "search_in": {
+      "ht": "",
+      "at": "Buscar en"
+    },
+    "view_list": {
+      "ht": "",
+      "at": "Lista"
+    },
+    "view_table": {
+      "ht": "",
+      "at": "Tabla completa"
+    },
     "status_all": {
       "ht": "Todo",
       "at": ""
@@ -348,10 +356,6 @@
       "ht": "",
       "at": "Otros"
     },
-    "hide_unmodified": {
-      "ht": "Ocultar sin modificar",
-      "at": ""
-    },
     "ship_vehicle_names_only": {
       "ht": "",
       "at": "Solo nombres de naves y vehículos"
@@ -392,10 +396,6 @@
       "ht": "",
       "at": "Filtrar por estado. Modificado = has establecido un Valor personalizado; Mejorado = producido por el proceso de mejoras de Smart Citizen (estadísticas de naves, recompensas de misiones, etc.); Sin modificar = solo texto predeterminado; Nuevo = la clave existe solo en enhancements/user.ini, no en el archivo base."
     },
-    "hide_unmodified_tooltip": {
-      "ht": "",
-      "at": "Mostrar solo las filas donde has establecido un Valor personalizado. Igual que la opción Modificado del filtro de Estado, pero activable de forma independiente."
-    },
     "favorites_only_tooltip": {
       "ht": "",
       "at": "Mostrar solo las filas marcadas como favoritas. Los favoritos reciben un prefijo configurable delante de su nombre para que aparezcan en la parte superior de la lista dentro del juego."
@@ -414,7 +414,7 @@
     },
     "clear_filters_tooltip": {
       "ht": "",
-      "at": "Restablecer todos los filtros (categoría, estado, búsqueda, campos por columna, casillas de verificación) para mostrar la tabla completa."
+      "at": "Restablecer todos los filtros (categoría, estado, búsqueda, campos por columna, casillas de verificación) para mostrar todos los textos."
     },
     "copy_filtered_tooltip": {
       "ht": "",
@@ -457,6 +457,42 @@
     "col_owned": {
       "ht": "",
       "at": "Adquirido"
+    },
+    "col_name": {
+      "ht": "",
+      "at": "Nombre"
+    },
+    "col_description": {
+      "ht": "",
+      "at": "Descripción"
+    },
+    "part_short": {
+      "ht": "",
+      "at": "Nombre corto"
+    },
+    "sort_label": {
+      "ht": "",
+      "at": "Ordenar:"
+    },
+    "sort_best": {
+      "ht": "",
+      "at": "Relevancia"
+    },
+    "sort_name": {
+      "ht": "",
+      "at": "De la A a la Z"
+    },
+    "pop_out": {
+      "ht": "",
+      "at": "Desacoplar"
+    },
+    "undo": {
+      "ht": "",
+      "at": "Deshacer"
+    },
+    "preview_label": {
+      "ht": "",
+      "at": "Vista previa"
     },
     "no_data": {
       "ht": "No hay datos cargados",
@@ -3469,17 +3505,17 @@
       },
       "description": {
         "ht": "",
-        "at": "Cada fila es un registro de localización. Haz doble clic en una celda de la columna Valor personalizado para editar; tus cambios se guardan automáticamente. La columna ★ marca naves como favoritas para que aparezcan al principio de la ASOP."
+        "at": "Cada fila es una nave, un objeto o una misión, con su nombre y su descripción. Pulsa una y edita su texto en el editor de al lado. Tus cambios se guardan automáticamente. La columna ★ marca naves como favoritas para que aparezcan al principio de la ASOP."
       }
     },
     "filter_row": {
       "title": {
         "ht": "",
-        "at": "10. Filtrar por columna"
+        "at": "10. Buscar y filtrar"
       },
       "description": {
         "ht": "",
-        "at": "La fila de cajas de búsqueda bajo los encabezados filtra la tabla mientras escribes. Cada caja se limita a su propia columna (Clave, Valor predeterminado, Valor actual, Valor personalizado); los filtros de varias columnas se combinan con Y. Pulsa la × dentro de una caja para limpiarla."
+        "at": "El cuadro de búsqueda filtra los textos mientras escribes, por su contenido o su clave. «Buscar en» elige dónde busca (Clave, Valor predeterminado, Valor actual, Valor personalizado). Categoría y Estado acotan aún más, cada uno con cuántas filas contiene. «Tabla completa» muestra un texto por fila, con una caja de búsqueda bajo cada encabezado de columna."
       }
     },
     "editor": {
@@ -3489,7 +3525,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Para cadenas largas, pulsa Editor para abrir un lienzo de edición acoplado con más espacio. El panel sigue a la fila que selecciones; haz clic derecho sobre el texto seleccionado para énfasis de Subrayado / Resaltado. Arrastra la barra de título para desacoplarlo en una ventana flotante."
+        "at": "El panel sigue a la fila que selecciones. Elige Nombre o Descripción y cambia el texto bajo Valor personalizado; haz clic derecho sobre el texto seleccionado para énfasis de Subrayado / Resaltado. «Deshacer» y «Restablecer al original» revierten tus cambios. Pulsa Desacoplar para pasar el panel a una ventana flotante."
       }
     },
     "preview": {
@@ -3499,7 +3535,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Al seleccionar una fila, este panel de la derecha muestra el texto renderizado de su valor actual."
+        "at": "Al seleccionar una fila, este panel bajo el texto muestra cómo se lee en el juego y sigue lo que escribes. El nombre de una nave muestra su lugar en la lista de naves del juego."
       }
     },
     "apply": {

@@ -146,10 +146,6 @@
       "ht": "",
       "at": "Lokalisierungsordner öffnen"
     },
-    "editor_btn": {
-      "ht": "",
-      "at": "Editor"
-    },
     "help_btn": {
       "ht": "",
       "at": "Hilfe"
@@ -189,10 +185,6 @@
     "menu_reset_window_proportions": {
       "ht": "",
       "at": "Fensterproportionen zurücksetzen"
-    },
-    "editor_tooltip": {
-      "ht": "",
-      "at": "Den andockbaren String-Editor umschalten — eine größere Fläche zum Bearbeiten des benutzerdefinierten Werts der ausgewählten Zeile"
     },
     "help_tooltip": {
       "ht": "",
@@ -296,6 +288,22 @@
       "ht": "",
       "at": "Status:"
     },
+    "search_placeholder": {
+      "ht": "",
+      "at": "Text oder Schlüssel suchen"
+    },
+    "search_in": {
+      "ht": "",
+      "at": "Suchen in"
+    },
+    "view_list": {
+      "ht": "",
+      "at": "Liste"
+    },
+    "view_table": {
+      "ht": "",
+      "at": "Gesamte Tabelle"
+    },
     "status_all": {
       "ht": "",
       "at": "Alle"
@@ -348,10 +356,6 @@
       "ht": "",
       "at": "Sonstiges"
     },
-    "hide_unmodified": {
-      "ht": "",
-      "at": "Unveränderte ausblenden"
-    },
     "favorites_only": {
       "ht": "",
       "at": "★ Nur Favoriten"
@@ -384,10 +388,6 @@
       "ht": "",
       "at": "Nach Status filtern. Geändert = du hast einen benutzerdefinierten Wert festgelegt; Erweitert = von der Erweiterungspipeline von Smart Citizen erzeugt (Schiffswerte, Missionsbelohnungen usw.); Unverändert = nur Standardtext; Neu = Schlüssel existiert nur in Erweiterungen/user.ini, nicht in der Basisdatei."
     },
-    "hide_unmodified_tooltip": {
-      "ht": "",
-      "at": "Nur Zeilen anzeigen, für die du einen benutzerdefinierten Wert festgelegt hast. Entspricht der Status-Filteroption „Geändert“, ist aber separat umschaltbar."
-    },
     "favorites_only_tooltip": {
       "ht": "",
       "at": "Nur Zeilen anzeigen, die du als Favoriten markiert hast. Favoriten erhalten ein konfigurierbares Präfix vor ihrem Namen, sodass sie im Spiel ganz oben in der Liste einsortiert werden."
@@ -406,7 +406,7 @@
     },
     "clear_filters_tooltip": {
       "ht": "",
-      "at": "Alle Filter zurücksetzen (Kategorie, Status, Suche, Spaltenfelder, Kontrollkästchen), sodass die gesamte Tabelle angezeigt wird."
+      "at": "Alle Filter zurücksetzen (Kategorie, Status, Suche, Spaltenfelder, Kontrollkästchen), sodass jeder String angezeigt wird."
     },
     "copy_filtered_tooltip": {
       "ht": "",
@@ -457,6 +457,42 @@
     "col_owned": {
       "ht": "",
       "at": "Besessen"
+    },
+    "col_name": {
+      "ht": "",
+      "at": "Name"
+    },
+    "col_description": {
+      "ht": "",
+      "at": "Beschreibung"
+    },
+    "part_short": {
+      "ht": "",
+      "at": "Kurzname"
+    },
+    "sort_label": {
+      "ht": "",
+      "at": "Sortieren:"
+    },
+    "sort_best": {
+      "ht": "",
+      "at": "Beste Treffer"
+    },
+    "sort_name": {
+      "ht": "",
+      "at": "A bis Z"
+    },
+    "pop_out": {
+      "ht": "",
+      "at": "Abdocken"
+    },
+    "undo": {
+      "ht": "",
+      "at": "Rückgängig"
+    },
+    "preview_label": {
+      "ht": "",
+      "at": "Vorschau"
     },
     "no_data": {
       "ht": "",
@@ -3469,17 +3505,17 @@
       },
       "description": {
         "ht": "",
-        "at": "Jede Zeile ist ein Lokalisierungseintrag. Doppelklicke eine Zelle in der Spalte „Benutzerdefinierter Wert“, um sie zu bearbeiten — deine Änderungen werden automatisch gespeichert. Die Spalte ★ markiert Schiffe als Favoriten, damit sie im ASOP ganz oben einsortiert werden."
+        "at": "Jede Zeile ist ein Schiff, ein Gegenstand oder eine Mission, mit Name und Beschreibung. Klicke eine an und bearbeite ihren Text im Editor daneben. Deine Änderungen werden automatisch gespeichert. Die Spalte ★ markiert Schiffe als Favoriten, damit sie im ASOP ganz oben einsortiert werden."
       }
     },
     "filter_row": {
       "title": {
         "ht": "",
-        "at": "10. Nach Spalte filtern"
+        "at": "10. Suchen und filtern"
       },
       "description": {
         "ht": "",
-        "at": "Die Zeile mit Suchfeldern unter den Spaltenüberschriften filtert die Tabelle während der Eingabe. Jedes Feld gilt für seine eigene Spalte (Schlüssel, Standardwert, Aktueller Wert, Benutzerdefinierter Wert); Filter über mehrere Spalten werden mit UND verknüpft. Klicke auf das × in einem Feld, um es zu leeren."
+        "at": "Das Suchfeld filtert die Strings während der Eingabe, nach ihrem Text oder ihrem Schlüssel. „Suchen in“ legt fest, wo gesucht wird (Schlüssel, Standardwert, Aktueller Wert, Benutzerdefinierter Wert). Kategorie und Status grenzen weiter ein und zeigen jeweils ihre Anzahl. „Gesamte Tabelle“ zeigt einen String pro Zeile, mit einem Suchfeld unter jeder Spaltenüberschrift."
       }
     },
     "editor": {
@@ -3489,7 +3525,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Für längere Strings klicke auf Editor, um einen andockbaren Bearbeitungsbereich mit mehr Platz zu öffnen. Der Bereich folgt der ausgewählten Zeile; Rechtsklick auf ausgewählten Text für Unterstreichen/Hervorheben. Ziehe die Titelleiste, um ihn in ein frei schwebendes Fenster abzudocken."
+        "at": "Der Bereich folgt der ausgewählten Zeile. Wähle „Name“ oder „Beschreibung“ und ändere dann den Text unter „Benutzerdefinierter Wert“; Rechtsklick auf ausgewählten Text für Unterstreichen/Hervorheben. „Rückgängig“ und „Auf Original zurücksetzen“ nehmen deine Änderungen zurück. Klicke auf „Abdocken“, um den Bereich in ein frei schwebendes Fenster zu verschieben."
       }
     },
     "preview": {
@@ -3499,7 +3535,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Sobald du eine Zeile auswählst, zeigt dieser Bereich rechts den gerenderten Text ihres aktuellen Werts."
+        "at": "Sobald du eine Zeile auswählst, zeigt dieser Bereich unter dem Text, wie er sich im Spiel liest, und folgt deiner Eingabe. Beim Namen eines Schiffs siehst du seinen Platz in der In-Game-Schiffsliste."
       }
     },
     "apply": {

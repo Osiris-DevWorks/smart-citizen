@@ -86,6 +86,8 @@ _MISSION_PREFIXES = (
     "wantedlevel", "wstr_", "xenothreat_",
 )
 
+CATEGORY_SHIPS = "Ships"
+
 # The category name for mission entries. Named because #354 turned it from a
 # display string into a load-bearing gate: blueprint_meta and entry_filter both
 # refuse to scan an entry for a POTENTIAL BLUEPRINTS section unless it carries
@@ -224,7 +226,7 @@ def is_favoritable_ship(entry) -> bool:
     colours, sort keys, the Favorites Only + Ship/Vehicle Names Only
     filters, and the favorite toggle itself.
     """
-    return entry.category == "Ships" and is_ship_name_key(entry.key)
+    return entry.category == CATEGORY_SHIPS and is_ship_name_key(entry.key)
 
 
 @dataclass

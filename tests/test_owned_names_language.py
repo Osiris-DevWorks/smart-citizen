@@ -633,10 +633,7 @@ class _Window:
     def _restore_pending_user_edits(self, entries, pending, global_values):
         return 0
 
-    def update_category_combo(self):
-        pass
-
-    def apply_filters(self):
+    def _show_loaded_strings(self):
         pass
 
     def _recompute_owned(self):
