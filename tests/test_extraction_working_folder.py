@@ -73,8 +73,10 @@ from pathlib import Path
 import pytest
 
 import src.utils.pak_extractor as pe
+from src.utils.dcb_items import load_items
 from src.utils.onedrive import _ONEDRIVE_ENV_VARS
 from src.utils.win_paths import win_long_path, win_plain_path
+from tests.dcb_builder import add_item, attachable, item_database
 from tests.unusable_folder import new_folders_denied
 
 pytestmark = [
@@ -663,9 +665,144 @@ class TestTheTagTree:
         assert pe.dataforge_cache_is_fresh(p4k, leaf)
 
 
+class TestTheItemsLeftOut:
+    """The items read straight from Game2.dcb, and unforge told to leave out
+    the ones nobody reads whole (src/utils/dcb_items.py has its own tests)."""
+
+    @staticmethod
+    def _tools(handed: list) -> "_FakeTools":
+        db = item_database()
+        for n, file in enumerate(("usables/chair.xml", "ships/cooler/cool.xml",
+                                  "ships/seat/seat.xml", "ships/seat/deep/seat.xml", "loose.xml")):
+            add_item(db, file, f"Item{n}", f"{n}1111111-1111-1111-1111-111111111111",
+                     *([] if file == "loose.xml" else [attachable(f"@name{n}")]))
+
+        def put_a_real_database(run_dir: Path):
+            (run_dir / "Data" / "Game2.dcb").write_bytes(db.build())
+
+        def keep_the_exclude_list(run_dir: Path):
+            listed = (run_dir / pe._UNFORGE_EXCLUDE_LIST_NAME).read_text(encoding="utf-8")
+            handed.extend(listed.splitlines())
+
+        return _FakeTools(during_unp4k=put_a_real_database, during_unforge=keep_the_exclude_list)
+
+    def test_unforge_is_told_and_the_cache_gets_the_list(self, setup, caplog):
+        leaf, run = setup
+        handed = []
+        with caplog.at_level(logging.INFO):
+            assert run(self._tools(handed)) is True
+        left_out = [f"entities/scitem/{rel}" for rel in ("usables", "ships/seat", "loose.xml")]
+        assert handed == [f"libs/foundry/records/{rel}"
+                          for rel in (*pe.DATAFORGE_EXCLUDE_SUBPATHS, *left_out)]
+        items = load_items(leaf / pe.DATAFORGE_ITEMS_FILE)
+        assert sorted(items) == [f"entities/scitem/{rel}" for rel in (
+            "ships/cooler/cool.xml", "ships/seat/deep/seat.xml", "ships/seat/seat.xml",
+            "usables/chair.xml")]
+        assert "Read 5 items straight from Game2.dcb" in caplog.text
+        assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+
+    def test_the_cache_is_fresh_only_for_a_version_that_knows_the_list(self, setup, monkeypatch):
+        """4.0.0 knows the keep list alone, and would miss the items."""
+        leaf, run = setup
+        run(self._tools([]))
+        p4k = leaf.parents[3] / "tools" / "Data.p4k"
+        assert pe.dataforge_cache_is_fresh(p4k, leaf)
+        stamp = (leaf / pe.DATAFORGE_KEEP_STAMP).read_text(encoding="utf-8")
+        assert stamp != "\n".join(pe.DATAFORGE_KEEP_SUBPATHS) + "\n"
+        monkeypatch.setattr(pe, "ITEM_DATABASE_VERSION", pe.ITEM_DATABASE_VERSION + 1)
+        assert not pe.dataforge_cache_is_fresh(p4k, leaf)
+
+    @pytest.mark.parametrize("damage", [
+        lambda saved: b"\0" * len(saved), lambda saved: saved[:-1], lambda saved: b"",
+        lambda saved: saved.replace(b"@name1", b"@nameX"), None])
+    def test_a_damaged_list_makes_the_cache_out_of_date(self, setup, damage):
+        """Nothing else can put it right: the items have no files, and the app
+        extracts DataForge only when the cache is not fresh. The next run
+        saves a good list."""
+        leaf, run = setup
+        run(self._tools([]))
+        p4k, saved = leaf.parents[3] / "tools" / "Data.p4k", leaf / pe.DATAFORGE_ITEMS_FILE
+        good = saved.read_bytes()
+        if damage is None:
+            saved.unlink()
+        else:
+            saved.write_bytes(damage(good))
+        assert not pe.dataforge_cache_is_fresh(p4k, leaf)
+        run(self._tools([]))
+        assert pe.dataforge_cache_is_fresh(p4k, leaf) and saved.read_bytes() == good
+
+    def test_a_database_it_cannot_read_gets_a_file_for_every_item(self, setup, caplog):
+        """_FakeTools' few bytes, as a new format after a game patch would be:
+        slower and complete, so nothing is said at WARNING."""
+        leaf, run = setup
+        handed = []
+
+        def keep_the_exclude_list(run_dir: Path):
+            handed.append((run_dir / pe._UNFORGE_EXCLUDE_LIST_NAME).read_text(encoding="utf-8"))
+
+        with caplog.at_level(logging.INFO):
+            assert run(_FakeTools(during_unforge=keep_the_exclude_list)) is True
+        assert handed[0].count("\n") == len(pe.DATAFORGE_EXCLUDE_SUBPATHS)
+        assert not (leaf / pe.DATAFORGE_ITEMS_FILE).exists()
+        assert "unforge writes a file for each: DcbFormatError" in caplog.text
+        assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+        assert pe.dataforge_cache_is_fresh(leaf.parents[3] / "tools" / "Data.p4k", leaf)
+
+    def test_a_cache_from_before_the_list_stays_fresh(self, setup):
+        """It has a file for every item, so nobody has to extract again."""
+        leaf, _run = setup
+        _stamp_old_cache(leaf)
+        assert not (leaf / pe.DATAFORGE_ITEMS_FILE).exists()
+
+
 def _working_records(run_dir: Path) -> Path:
     """Where _FakeTools' unforge writes the records in the working folder."""
     return run_dir / "Data" / "libs" / "foundry" / "records"
+
+
+class TestAContractUnforgeBlewUp:
+    """The trim itself is in tests/test_dataforge_trim.py."""
+
+    _LIST = (b"    <LocationCondition_NotLocations>\r\n"
+             + b'      <MissionProperty name="stop" />\r\n' * 2000
+             + b"    </LocationCondition_NotLocations>\r\n")
+    _BLOWN_UP = b"<Contract>\r\n" + _LIST + b"</Contract>"
+    _TRIMMED = b"<Contract>\r\n    <LocationCondition_NotLocations />\r\n</Contract>"
+
+    def test_it_is_trimmed_before_it_is_measured_and_cached(self, setup, monkeypatch, caplog):
+        """Measured or copied first, 4.9 GB would count against the free
+        space, and a cache on a network drive or OneDrive would get all of it."""
+        leaf, run = setup
+        monkeypatch.setattr("src.utils.dataforge_trim.TRIM_OVER_BYTES", 10_000)
+        rel = Path("contracts") / "contractgenerator" / "ftl_careerboard.xml"
+        measured = []
+        real = pe._require_room_for_new_cache
+
+        def measure(libs_dir, *args):
+            measured.append((Path(libs_dir) / "libs" / "foundry" / "records" / rel).read_bytes())
+            return real(libs_dir, *args)
+
+        monkeypatch.setattr(pe, "_require_room_for_new_cache", measure)
+
+        def blow_up(run_dir):
+            (_working_records(run_dir) / rel).write_bytes(self._BLOWN_UP)
+
+        with caplog.at_level(logging.INFO):
+            assert run(_FakeTools(during_unforge=blow_up)) is True
+        assert measured == [self._TRIMMED]
+        assert (leaf / pe.DATAFORGE_RECORDS_SUBPATH / rel).read_bytes() == self._TRIMMED
+        assert "Trimmed ftl_careerboard.xml" in caplog.text
+        assert not [r for r in caplog.records if r.levelno >= logging.WARNING]
+
+    def test_a_stop_during_the_trim_keeps_the_old_cache(self, setup, monkeypatch):
+        leaf, run = setup
+        p4k = _stamp_old_cache(leaf)
+        stopping = []
+        monkeypatch.setattr(pe, "trim_contracts",
+                            lambda records, should_cancel: stopping.append(1) or 0)
+        with pytest.raises(pe.ExtractionCancelled):
+            run(_FakeTools(), should_cancel=lambda: bool(stopping))
+        assert stopping and pe.dataforge_cache_is_fresh(p4k, leaf)
 
 
 class _FakeTools:

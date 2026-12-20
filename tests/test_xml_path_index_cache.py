@@ -14,6 +14,7 @@ from __future__ import annotations
 
 import importlib.util
 import pickle
+import shutil
 import sys
 from pathlib import Path
 
@@ -93,3 +94,36 @@ class TestXmlPathIndexCacheVersion:
 
         assert result == cached_value
         assert not builder_called, "A matching-version pickle should be a cache hit"
+
+
+class TestACacheThatMoved:
+    """The index holds full paths, so a portable build's data folder that was
+    moved, or copied beside a new version, listed the files where they used
+    to be: the run failed on the first one, or read the old folder's."""
+
+    @staticmethod
+    def _ship_line(gen, data: Path) -> str:
+        base = data / "LIVE" / "cache" / "base.ini"
+        gen.main(base, data / "dataforge", categories={"ship_descs"}, max_workers=1)
+        return gen.parse_ini(base.parent / "ships_desc_enhancements.ini")["desc_Ship"]
+
+    @pytest.mark.parametrize("old_folder_stays", [True, False])
+    def test_it_reads_its_own_files(self, gen_module, tmp_path, old_folder_stays):
+        old, new = tmp_path / "old" / "data", tmp_path / "new" / "data"
+        ship = Path("dataforge") / gen_module.DATAFORGE_RECORDS_SUBPATH / "entities" / "spaceships"
+        ship /= "ship.xml"
+        (old / ship).parent.mkdir(parents=True)
+        (old / ship).write_text(
+            '<EntityClassDefinition.Ship><VehicleComponentParams crewSize="1" '
+            'vehicleDescription="@desc_Ship"/></EntityClassDefinition.Ship>', encoding="utf-8")
+        (old / "dataforge" / ".p4k_mtime").write_text("12345", encoding="utf-8")
+        (old / "LIVE" / "cache").mkdir(parents=True)
+        (old / "LIVE" / "cache" / "base.ini").write_text("desc_Ship=A ship.\n", encoding="utf-8")
+        assert "Crew: 1" in self._ship_line(gen_module, old)
+
+        shutil.copytree(old, new)
+        (new / ship).write_text((new / ship).read_text(encoding="utf-8").replace(
+            'crewSize="1"', 'crewSize="4"'), encoding="utf-8")
+        if not old_folder_stays:
+            shutil.rmtree(old)
+        assert "Crew: 4" in self._ship_line(gen_module, new)
