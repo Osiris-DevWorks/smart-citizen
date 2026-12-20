@@ -16,6 +16,7 @@ from src.utils.dataforge_patcher import (
     apply_locstring_workarounds,
     apply_patches,
     load_locstring_workarounds,
+    patch_targets,
 )
 
 
@@ -294,6 +295,20 @@ def test_a_temp_a_killed_run_left_beside_a_record_is_swept(tmp_path: Path, alrea
 # ──────────────────────────────────────────────────────────────────────────────
 # Loc-string workarounds
 # ──────────────────────────────────────────────────────────────────────────────
+
+
+def test_patch_targets_names_the_records_patches_change(tmp_path: Path):
+    """In lower case, as the generator compares them, wherever the patch file
+    is. One apply_patches could not read either changes nothing."""
+    assert patch_targets(tmp_path / "missing") == frozenset()
+    _write_patch(tmp_path, "a/one.patch.json", {"target": "Entities/SCItem/One.xml", "edits": []})
+    _write_patch(tmp_path, "two.patch.json", {"target": "contracts/two.xml"})
+    _write_patch(tmp_path, "no_target.patch.json", {"edits": []})
+    _write_patch(tmp_path, "a_number.patch.json", {"target": 3})
+    (tmp_path / "broken.patch.json").write_text("{", encoding="utf-8")
+    (tmp_path / "a_list.patch.json").write_text("[]", encoding="utf-8")
+    (tmp_path / "not_a_patch.json").write_text('{"target": "x.xml"}', encoding="utf-8")
+    assert patch_targets(tmp_path) == {"entities/scitem/one.xml", "contracts/two.xml"}
 
 
 def test_load_workarounds_from_patch_json(tmp_path: Path):
