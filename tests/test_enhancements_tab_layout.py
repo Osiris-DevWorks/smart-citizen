@@ -474,6 +474,11 @@ class TestTheDots:
         tab = EnhancementsTab()
         assert tab._needs_generating()
         assert self._shown(tab) == self._lines(tab) == []
+        # What is changed meanwhile has one, whether it is saved yet or not.
+        tab._mission_field_checkboxes["cooldown"].click()
+        tab._tag_builder_pages["missiles"]._rows[0].enable_cb.click()
+        assert self._shown(tab) == ["Cooldown", "Missiles"]
+        assert self._lines(tab) == ["missions", "tags"]
 
     def test_the_picked_kinds_can_be_seen_on_the_accent(self, make_tab):
         tab = make_tab(opened=["tags"])
@@ -588,6 +593,30 @@ class TestItsShape:
                             page._rows[0].style_combo, page._rows[0].edit_btn or tab,
                             page.sep_combo.parentWidget()))))
         assert len(places) == 1
+
+    def test_the_frames_are_in_place_before_they_are_filled(
+            self, tmp_profile, qapp, monkeypatch):
+        """Qt styles all that is in a frame again as that gets a parent. Put
+        into its frames once it was done, the page made every start of the app
+        a quarter of a second longer."""
+        in_place = {}
+
+        def watch(name):
+            build = getattr(EnhancementsTab, name)
+
+            def watched(tab):
+                frame = tab._page if name == "_build_bar" else tab._settings
+                in_place[name] = tab.isAncestorOf(frame)
+                return build(tab)
+            monkeypatch.setattr(EnhancementsTab, name, watched)
+
+        parts = ("_build_bar", "_build_enhancements_group", "_build_missions_section",
+                 "_build_titles_section", "_build_tag_builder_section",
+                 "_build_favorites_section")
+        for name in parts:
+            watch(name)
+        EnhancementsTab()
+        assert in_place == dict.fromkeys(parts, True)
 
     def test_no_box_takes_the_room_that_is_left_over(self, make_tab):
         """The first one did, and was higher than what is in it."""

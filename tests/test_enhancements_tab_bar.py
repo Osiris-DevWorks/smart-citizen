@@ -281,6 +281,30 @@ class TestWhatItNames:
         tab._titles_page._mt_abbrev_boxes["cargo"].click()
         assert shown(tab).look == GOOD
 
+    def test_a_tag_is_to_be_saved_with_every_category_off_too(self, tab):
+        """There is no set then that it could be behind, so it counted for
+        nothing: no button saved it, and a restart had forgotten it."""
+        for box in tab._enhancements_checkboxes.values():
+            box.setChecked(False)
+        tab.apply_pending_category_changes()
+        assert shown(tab).look == GOOD
+        picker = tab._tag_builder_pages["components"].sep_combo
+        before = picker.currentIndex()
+        picker.setCurrentIndex(picker.findData("none"))
+        bar = shown(tab)
+        assert (bar.look, bar.line, bar.button, bar.lit) == (
+            WAITING, "Tag Builder", "Generate Enhancements", True)
+        assert tab._kind_buttons.is_waiting("components") and tab._tag_builder_group.is_waiting()
+        picker.setCurrentIndex(before)
+        assert shown(tab).look == GOOD
+
+        picker.setCurrentIndex(picker.findData("none"))
+        tab._generate_enhancements_btn.click()
+        tab.refresh_tag_builder_dirty_state()                # as the run's end does
+        assert shown(tab).look == GOOD
+        again = EnhancementsTab()._tag_builder_pages["components"]
+        assert again.sep_combo.currentData() == "none"
+
     def test_the_categories(self, tab):
         boxes = tab._enhancements_checkboxes
         boxes["journal"].click()

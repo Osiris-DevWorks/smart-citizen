@@ -308,9 +308,20 @@ class EnhancementsTab(_Texts, QWidget):
         page = QVBoxLayout(self._page)
         page.setContentsMargins(16, 12, 16, 0)
         page.setSpacing(PART_GAP)
+        # Around it all for a window smaller than the bar and a little of the
+        # rest, as around every other tab. Each frame is in its place before it
+        # is filled: Qt styles all that is in one again when it gets a parent.
+        content = QWidget()
+        hosted = QVBoxLayout(content)
+        hosted.setContentsMargins(0, 0, 0, 0)
+        hosted.addWidget(self._page)
+        host_in_scroll_area(self, content)
         page.addWidget(self._build_bar())
         # The rest scrolls by itself, so that the bar stays in view.
         self._settings = QWidget()
+        self._area = QScrollArea()
+        self._area.setWidget(self._settings)
+        page.addWidget(_clear(self._area), 1)
         parts = QVBoxLayout(self._settings)
         parts.setContentsMargins(0, 0, 0, PAGE_BOTTOM)
         parts.setSpacing(PART_GAP)
@@ -324,16 +335,6 @@ class EnhancementsTab(_Texts, QWidget):
             parts.addWidget(section)
         # All the room that is left over, or the boxes would take some of it.
         parts.addStretch(1)
-        self._area = QScrollArea()
-        self._area.setWidget(self._settings)
-        page.addWidget(_clear(self._area), 1)
-        # Around it all for a window smaller than the bar and a little of the
-        # rest, as around every other tab.
-        content = QWidget()
-        hosted = QVBoxLayout(content)
-        hosted.setContentsMargins(0, 0, 0, 0)
-        hosted.addWidget(self._page)
-        host_in_scroll_area(self, content)
 
         self._generated_with = self._read_generated_with()
         self._forge_state = self._read_forge_state()
@@ -757,15 +758,15 @@ class EnhancementsTab(_Texts, QWidget):
         the tag config", called from every point that can invalidate them
         rather than only a channel switch, so it also gained the gate below:
         being stale requires there to be something that *can* be stale. With no
-        enhancement output on disk there is nothing to be out of date, and
-        Generate Enhancements is already lit for the missing files.
+        enhancement output on disk there is nothing to be out of date. An edit
+        not saved yet counts there too: with every category off nothing else
+        lights the button that saves it, and a restart forgets it.
         """
-        if not self._enhancements_output_exists():
-            self._set_tags_dirty(False)
-            return
-        stamp = AppSettings.get_tag_config_stamp()
-        self._set_tags_dirty(not stamp or stamp != self._live_tag_config_fingerprint()
-                             or self._pages_differ_from_saved())
+        stale = False
+        if self._enhancements_output_exists():
+            stamp = AppSettings.get_tag_config_stamp()
+            stale = not stamp or stamp != self._live_tag_config_fingerprint()
+        self._set_tags_dirty(stale or self._pages_differ_from_saved())
 
     def _set_tags_dirty(self, dirty: bool) -> None:
         self._tag_dirty = dirty
