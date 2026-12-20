@@ -247,6 +247,19 @@ def test_the_keyword_filter_matches_part_of_any_commodity_name():
     assert data.matching_commodities("gold") == []
 
 
+def test_a_whole_commodity_name_wins_over_names_that_hold_it():
+    """Gold must show Gold's own prices, though Gold (Ore) holds its name."""
+    prices = PRICES + [
+        _price(9, 2, 1000, 0, name="Laranite (Ore)"),
+        _price(9, 1, 0, 2000, name="Laranite (Ore)"),
+    ]
+    data = uc.build_commodity_data(prices, TERMINALS, VEHICLES, NOW)
+    assert data.matching_commodities(" laranite ") == [7]
+    assert data.matching_commodities("Laranite (Ore)") == [9]
+    # Part of a name still lists every commodity that holds it.
+    assert sorted(data.matching_commodities("lara")) == [7, 9]
+
+
 def test_routes_without_a_commodity_cover_every_commodity():
     data = _two_commodities()
     every = uc.routes(data, None, uc.Filters(), None)
@@ -321,3 +334,17 @@ def test_nearest_for_one_commodity_also_asks_for_buy_and_sell_places():
     pairs = uc.nearest_candidates(data, [7], filters, None, uc.HOLD_FULL, None, 3)
     buy = uc.buy_listings(data, 7, uc.Filters(), None, limit=uc.NEAREST_POOL)
     assert {uc.pair(3, row.terminal.id) for row in buy if row.terminal.id != 3} <= pairs
+
+
+def test_best_prices_lists_each_commodity_once_a_to_z():
+    data = _two_commodities()
+    filters = uc.Filters("", uc.PLACE_ANY, uc.STOCK_ANY, uc.SORT_ROUTE)
+    buy = uc.best_prices(data, None, filters, None, buying=True)
+    sell = uc.best_prices(data, None, filters, None, buying=False)
+    assert [name for name, _row in buy] == ["Agricium", "Laranite"]
+    assert [name for name, _row in sell] == ["Agricium", "Laranite"]
+    # Each is the commodity's own best: the same as its list's first row.
+    by_price = uc.Filters("", uc.PLACE_ANY, uc.STOCK_ANY, uc.SORT_PRICE)
+    assert buy[1][1] == uc.buy_listings(data, 7, by_price, None)[0]
+    assert sell[1][1] == uc.sell_listings(data, 7, by_price, None)[0]
+    assert uc.best_prices(data, [9], filters, None, buying=True)[0][0] == "Agricium"

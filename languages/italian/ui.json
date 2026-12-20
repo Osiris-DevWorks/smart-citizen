@@ -4374,6 +4374,26 @@
       "ht": "",
       "at": "Ordina:"
     },
+    "commodity_show": {
+      "ht": "",
+      "at": "Mostra:"
+    },
+    "commodity_view_routes": {
+      "ht": "",
+      "at": "Rotte"
+    },
+    "commodity_view_prices": {
+      "ht": "",
+      "at": "Prezzi"
+    },
+    "commodity_buy_all": {
+      "ht": "",
+      "at": "Compra a, più economico (ogni merce)"
+    },
+    "commodity_sell_all": {
+      "ht": "",
+      "at": "Vendi a, miglior prezzo (ogni merce)"
+    },
     "commodity_sort_price": {
       "ht": "",
       "at": "Profitto"

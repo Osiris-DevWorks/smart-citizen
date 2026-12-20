@@ -56,6 +56,9 @@ a = Analysis(
         'PyQt6.QtCore', 'PyQt6.QtGui', 'PyQt6.QtWidgets',
         'src.utils.progress_sink',
         'src.utils.dataforge_patcher',
+        # #663: only the generator script imports it, so without this a frozen
+        # build reads its files one at a time again, with nothing to show why.
+        'src.utils.open_ahead',
         # #636: the game telemetry reader imports grpc lazily, inside the
         # worker thread, so PyInstaller's import graph never meets it.
         'grpc',

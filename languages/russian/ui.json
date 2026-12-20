@@ -4138,6 +4138,26 @@
       "ht": "",
       "at": "Сортировка:"
     },
+    "commodity_show": {
+      "ht": "",
+      "at": "Показать:"
+    },
+    "commodity_view_routes": {
+      "ht": "",
+      "at": "Маршруты"
+    },
+    "commodity_view_prices": {
+      "ht": "",
+      "at": "Цены"
+    },
+    "commodity_buy_all": {
+      "ht": "",
+      "at": "Купить, дешевле всего (каждый товар)"
+    },
+    "commodity_sell_all": {
+      "ht": "",
+      "at": "Продать, лучшая цена (каждый товар)"
+    },
     "commodity_sort_price": {
       "ht": "",
       "at": "Прибыль"

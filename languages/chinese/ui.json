@@ -4374,6 +4374,26 @@
       "ht": "",
       "at": "排序:"
     },
+    "commodity_show": {
+      "ht": "",
+      "at": "显示："
+    },
+    "commodity_view_routes": {
+      "ht": "",
+      "at": "路线"
+    },
+    "commodity_view_prices": {
+      "ht": "",
+      "at": "价格"
+    },
+    "commodity_buy_all": {
+      "ht": "",
+      "at": "购买地点，最便宜（每种商品）"
+    },
+    "commodity_sell_all": {
+      "ht": "",
+      "at": "出售地点，最高价（每种商品）"
+    },
     "commodity_sort_price": {
       "ht": "",
       "at": "利润"
