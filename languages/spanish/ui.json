@@ -1990,9 +1990,53 @@
     }
   },
   "log": {
-    "min_level_label": {
-      "ht": "Nivel mínimo:",
-      "at": ""
+    "status_ok": {
+      "ht": "",
+      "at": "Sin problemas"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "Errores: {errors}, Advertencias: {warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "Copiar registro"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "Copiar el registro como texto, para Discord"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "Todo"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "Advertencias"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "Errores"
+    },
+    "search": {
+      "ht": "",
+      "at": "Buscar en el registro"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "Detalles técnicos"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "Mostrar qué parte del código escribió cada línea"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "Abrir carpeta de registros"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "Abrir la carpeta con tus registros exportados e informes de fallos"
     },
     "auto_scroll_check": {
       "ht": "Desplazamiento automático",
@@ -2014,21 +2058,13 @@
       "ht": "Error al exportar",
       "at": ""
     },
-    "lines_label": {
-      "ht": "{count} líneas",
-      "at": ""
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "Gravedad mínima a mostrar. Las entradas por debajo del nivel seleccionado se ocultan (DEBUG < INFO < WARNING < ERROR)."
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "Desplazarse automáticamente hasta la entrada más reciente del registro a medida que llega. Desactívalo para fijar la vista al inspeccionar líneas anteriores."
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "Borrar el búfer del registro en pantalla. El archivo de registro de la sesión en el disco no se ve afectado."
+      "at": "Borrar el búfer del registro en pantalla."
     },
     "export_tooltip": {
       "ht": "",

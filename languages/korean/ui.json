@@ -1990,9 +1990,53 @@
     }
   },
   "log": {
-    "min_level_label": {
+    "status_ok": {
       "ht": "",
-      "at": "최소 레벨:"
+      "at": "문제 없음"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "오류: {errors}, 경고: {warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "로그 복사"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "로그를 디스코드용 텍스트로 복사합니다"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "전체"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "경고"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "오류"
+    },
+    "search": {
+      "ht": "",
+      "at": "로그 검색"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "기술 세부 정보"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "각 줄을 코드의 어느 부분에서 기록했는지 표시합니다"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "로그 폴더 열기"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "내보낸 로그와 충돌 보고서가 있는 폴더를 엽니다"
     },
     "auto_scroll_check": {
       "ht": "",
@@ -2014,21 +2058,13 @@
       "ht": "",
       "at": "내보내기 실패"
     },
-    "lines_label": {
-      "ht": "",
-      "at": "{count}줄"
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "표시할 최소 심각도입니다. 선택한 레벨 미만의 항목은 숨겨집니다(DEBUG < INFO < WARNING < ERROR)."
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "새 로그 항목이 도착하면 자동으로 최신 항목으로 스크롤합니다. 이전 줄을 살펴보는 동안 화면을 고정하려면 끄세요."
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "화면상의 로그 버퍼를 지웁니다. 디스크의 세션 로그 파일에는 영향을 주지 않습니다."
+      "at": "화면상의 로그 버퍼를 지웁니다."
     },
     "export_tooltip": {
       "ht": "",

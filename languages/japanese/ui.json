@@ -1990,9 +1990,53 @@
     }
   },
   "log": {
-    "min_level_label": {
+    "status_ok": {
       "ht": "",
-      "at": "最小レベル："
+      "at": "問題はありません"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "エラー：{errors}、警告：{warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "ログをコピー"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "ログをテキストとしてコピーします（Discord 用）"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "すべて"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "警告"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "エラー"
+    },
+    "search": {
+      "ht": "",
+      "at": "ログを検索"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "技術的な詳細"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "各行をコードのどの部分が書き込んだかを表示します"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "ログフォルダーを開く"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "エクスポートしたログとクラッシュレポートのあるフォルダーを開きます"
     },
     "auto_scroll_check": {
       "ht": "",
@@ -2014,21 +2058,13 @@
       "ht": "",
       "at": "エクスポートに失敗しました"
     },
-    "lines_label": {
-      "ht": "",
-      "at": "{count} 行"
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "表示する最小の重大度です。選択したレベル未満のエントリーは非表示になります（DEBUG < INFO < WARNING < ERROR）。"
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "新しいログエントリーが届くたびに自動的にスクロールします。古い行を確認する間ビューを固定するにはオフにしてください。"
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "画面上のログバッファをクリアします。ディスク上のセッションログファイルには影響しません。"
+      "at": "画面上のログバッファをクリアします。"
     },
     "export_tooltip": {
       "ht": "",

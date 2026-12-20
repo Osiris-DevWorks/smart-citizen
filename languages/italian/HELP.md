@@ -212,7 +212,8 @@ Se il decodificatore delle scansioni incontra un errore si ferma, e la barra di 
 ## Scheda Log
 
 - Log dell'applicazione in tempo reale.
-- Filtra per livello di log, scorrimento automatico alle voci più recenti, ed **Esporta** il log per la risoluzione dei problemi o le segnalazioni di bug.
+- Mostra solo **Avvisi** o **Errori**, cerca nel log, scorrimento automatico alle voci più recenti, e **Copia log** o **Esporta su file…** per la risoluzione dei problemi o le segnalazioni di bug.
+- **Apri cartella dei log** apre la cartella con i tuoi log esportati e i rapporti di arresto anomalo.
 
 ## Temi
 
@@ -276,4 +277,4 @@ Le guide passo passo per Smart Citizen, scritte con Karolinger Guides, sono sull
 ## Feedback, bug e voto delle funzionalità
 
 - **Segnala bug, condividi configurazioni personalizzate e vota le prossime funzionalità** nel canale Discord dedicato a Smart Citizen: [Osiris DevWorks Discord — #smart-citizen feedback & voting](https://discord.com/channels/1438175448420057323/1472394204347895890) (richiede prima l'iscrizione al server Discord di Osiris DevWorks — [invito](https://discord.gg/BNzRegKZ7k)). La priorità delle funzionalità è guidata dalle reazioni/voti in quel canale, quindi più richiesta ha una proposta, prima verrà realizzata.
-- Quando segnali un bug, allega il log (scheda Log → **Esporta**) e indica la versione di Star Citizen che stai usando, così possiamo distinguere i problemi originali dai cambiamenti a monte.
+- Quando segnali un bug, allega il log (scheda Log → **Copia log** o **Esporta**) e indica la versione di Star Citizen che stai usando, così possiamo distinguere i problemi originali dai cambiamenti a monte.

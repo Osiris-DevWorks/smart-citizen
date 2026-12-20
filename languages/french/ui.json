@@ -1990,9 +1990,53 @@
     }
   },
   "log": {
-    "min_level_label": {
-      "ht": "Niveau min :",
-      "at": "Niveau min :"
+    "status_ok": {
+      "ht": "",
+      "at": "Aucun problème"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "Erreurs : {errors}, Avertissements : {warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "Copier le journal"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "Copier le journal en texte, pour Discord"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "Tout"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "Avertissements"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "Erreurs"
+    },
+    "search": {
+      "ht": "",
+      "at": "Rechercher dans le journal"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "Détails techniques"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "Afficher quelle partie du code a écrit chaque ligne"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "Ouvrir le dossier des journaux"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "Ouvrir le dossier contenant vos journaux exportés et vos rapports de plantage"
     },
     "auto_scroll_check": {
       "ht": "Défilement automatique",
@@ -2014,21 +2058,13 @@
       "ht": "Échec de l'exportation",
       "at": "Échec de l'exportation"
     },
-    "lines_label": {
-      "ht": "{count} lignes",
-      "at": "{count} lignes"
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "Niveau de gravité minimum à afficher. Les entrées inférieures au niveau sélectionné sont masquées (DEBUG < INFO < WARNING < ERROR)."
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "Défiler automatiquement vers la dernière entrée du journal à son arrivée. Désactivez pour figer la vue lors de l'inspection des lignes plus anciennes."
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "Effacer le tampon du journal affiché à l'écran. Le fichier journal de la session sur le disque n'est pas affecté."
+      "at": "Effacer le tampon du journal affiché à l'écran."
     },
     "export_tooltip": {
       "ht": "",

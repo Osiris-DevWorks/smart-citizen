@@ -132,7 +132,7 @@ As strings do jogo em idiomas diferentes do inglês são traduções da comunida
 - **Persistência no Registro**: todos os caminhos e preferências salvos com segurança no Registro do Windows
 - **Armazenamento Configurável**: suas edições ficam em `<pasta de dados>\<canal>\` (padrão `Documents\Smart Citizen`, uma subárvore isolada por canal do Star Citizen) para persistência segura entre sessões
 - **Backup de Configurações**: exporte toda a sua configuração (preferências, configurações de tags e as alterações de strings de todos os canais) para um único zip pequeno, depois importe em um PC novo ou após descompactar uma nova versão portátil. As importações salvam seus arquivos atuais primeiro, então são reversíveis
-- **Visualizador de Log Integrado**: log da aplicação em tempo real com filtro de nível, rolagem automática e botão Exportar para relatórios de bug
+- **Visualizador de Log Integrado**: log da aplicação em tempo real com busca, filtros de alertas e erros, rolagem automática e botões Copiar e Exportar para relatórios de bug
 - **Atualizador Automático**: o Smart Citizen consulta os releases do GitHub ao iniciar e mostra as notas da versão no app; um clique (mais uma permissão do Windows) baixa a atualização, instala e reabre o app
 
 ## Início Rápido

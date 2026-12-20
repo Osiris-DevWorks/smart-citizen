@@ -1990,9 +1990,53 @@
     }
   },
   "log": {
-    "min_level_label": {
+    "status_ok": {
       "ht": "",
-      "at": "最低级别："
+      "at": "没有问题"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "错误：{errors}，警告：{warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "复制日志"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "将日志复制为文本，用于 Discord"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "全部"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "警告"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "错误"
+    },
+    "search": {
+      "ht": "",
+      "at": "搜索日志"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "技术细节"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "显示每一行由代码的哪个部分写入"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "打开日志文件夹"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "打开存放已导出日志和崩溃报告的文件夹"
     },
     "auto_scroll_check": {
       "ht": "",
@@ -2014,21 +2058,13 @@
       "ht": "",
       "at": "导出失败"
     },
-    "lines_label": {
-      "ht": "",
-      "at": "{count} 行"
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "显示的最低严重级别。低于所选级别的条目将被隐藏（DEBUG < INFO < WARNING < ERROR）。"
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "新日志到达时自动滚动到最新条目。关闭后可在查看旧日志时固定视图。"
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "清除屏幕上的日志缓冲区。磁盘上的会话日志文件不受影响。"
+      "at": "清除屏幕上的日志缓冲区。"
     },
     "export_tooltip": {
       "ht": "",

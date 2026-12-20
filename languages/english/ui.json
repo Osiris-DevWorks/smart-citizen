@@ -1990,8 +1990,52 @@
     }
   },
   "log": {
-    "min_level_label": {
-      "ht": "Min level:",
+    "status_ok": {
+      "ht": "No problems",
+      "at": ""
+    },
+    "status_problems": {
+      "ht": "Errors: {errors}, Warnings: {warnings}",
+      "at": ""
+    },
+    "copy_btn": {
+      "ht": "Copy Log",
+      "at": ""
+    },
+    "copy_tooltip": {
+      "ht": "Copy the log as text, for Discord",
+      "at": ""
+    },
+    "show_all": {
+      "ht": "All",
+      "at": ""
+    },
+    "show_warnings": {
+      "ht": "Warnings",
+      "at": ""
+    },
+    "show_errors": {
+      "ht": "Errors",
+      "at": ""
+    },
+    "search": {
+      "ht": "Search the log",
+      "at": ""
+    },
+    "technical_check": {
+      "ht": "Technical details",
+      "at": ""
+    },
+    "technical_tooltip": {
+      "ht": "Show which part of the code wrote each line",
+      "at": ""
+    },
+    "open_folder_btn": {
+      "ht": "Open Logs Folder",
+      "at": ""
+    },
+    "open_folder_tooltip": {
+      "ht": "Open the folder with your exported logs and crash reports",
       "at": ""
     },
     "auto_scroll_check": {
@@ -2014,20 +2058,12 @@
       "ht": "Export failed",
       "at": ""
     },
-    "lines_label": {
-      "ht": "{count} lines",
-      "at": ""
-    },
-    "min_level_tooltip": {
-      "ht": "Minimum severity to display. Entries below the selected level are hidden (DEBUG < INFO < WARNING < ERROR).",
-      "at": ""
-    },
     "auto_scroll_tooltip": {
       "ht": "Automatically scroll to the newest log entry as it arrives. Turn off to pin the view while inspecting older lines.",
       "at": ""
     },
     "clear_tooltip": {
-      "ht": "Clear the on-screen log buffer. The session log file on disk is unaffected.",
+      "ht": "Clear the on-screen log buffer.",
       "at": ""
     },
     "export_tooltip": {

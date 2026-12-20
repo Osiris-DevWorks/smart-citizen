@@ -1990,9 +1990,53 @@
     }
   },
   "log": {
-    "min_level_label": {
+    "status_ok": {
       "ht": "",
-      "at": "En düşük düzey:"
+      "at": "Sorun yok"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "Hata: {errors}, Uyarı: {warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "Günlüğü Kopyala"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "Günlüğü Discord için metin olarak kopyala"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "Tümü"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "Uyarılar"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "Hatalar"
+    },
+    "search": {
+      "ht": "",
+      "at": "Günlükte ara"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "Teknik ayrıntılar"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "Her satırı kodun hangi bölümünün yazdığını gösterir"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "Günlük Klasörünü Aç"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "Dışa aktarılan günlüklerinizin ve çökme raporlarınızın bulunduğu klasörü açar"
     },
     "auto_scroll_check": {
       "ht": "",
@@ -2014,21 +2058,13 @@
       "ht": "",
       "at": "Dışa aktarma başarısız"
     },
-    "lines_label": {
-      "ht": "",
-      "at": "{count} satır"
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "Gösterilecek en düşük önem düzeyi. Seçilen düzeyin altındaki kayıtlar gizlenir (DEBUG < INFO < WARNING < ERROR)."
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "Yeni günlük kaydı geldikçe görünümü otomatik olarak en sona kaydırır. Eski satırları incelerken görünümü sabitlemek için kapatın."
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "Ekrandaki günlük arabelleğini temizler. Diskteki oturum günlüğü dosyası etkilenmez."
+      "at": "Ekrandaki günlük arabelleğini temizler."
     },
     "export_tooltip": {
       "ht": "",

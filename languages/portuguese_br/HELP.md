@@ -214,7 +214,8 @@ Se o decodificador de escaneamento encontrar um erro, ele para, e a barra de sta
 ## Aba Log
 
 - Log da aplicação em tempo real.
-- Filtre por nível, ative a rolagem automática e **exporte** o log para diagnóstico ou relatórios de bug.
+- Mostre só **Alertas** ou **Erros**, busque no log, ative a rolagem automática e use **Copiar log** ou **Exportar para arquivo…** para diagnóstico ou relatórios de bug.
+- **Abrir pasta de logs** abre a pasta com seus logs exportados e relatórios de travamento.
 
 ## Temas
 
@@ -278,4 +279,4 @@ Guias passo a passo do Smart Citizen, escritos com a Karolinger Guides, estão n
 ## Feedback, Bugs e Votação de Recursos
 
 - **Relate bugs, compartilhe configurações personalizadas e vote nos próximos recursos** no canal dedicado do Smart Citizen no Discord: [Discord da Osiris DevWorks, feedback e votação #smart-citizen](https://discord.com/channels/1438175448420057323/1472394204347895890) (é preciso entrar antes no servidor da Osiris DevWorks: [convite](https://discord.gg/BNzRegKZ7k)). A priorização de recursos é guiada pelas reações e votos nesse canal, então quanto mais demanda um pedido tem, mais cedo ele chega.
-- Ao relatar um bug, anexe o log (aba Log → **Exportar**) e mencione a versão do Star Citizen que você está usando, para distinguirmos problemas originais de mudanças do jogo.
+- Ao relatar um bug, anexe o log (aba Log → **Copiar log** ou **Exportar**) e mencione a versão do Star Citizen que você está usando, para distinguirmos problemas originais de mudanças do jogo.

@@ -212,7 +212,8 @@ Wenn der Scan-Decoder auf einen Fehler stößt, hält er an, und die Statusleist
 ## Protokoll-Tab
 
 - Echtzeit-Anwendungsprotokoll.
-- Nach Protokollstufe filtern, automatisch zu den neuesten Einträgen scrollen und das Protokoll für Fehlerbehebung oder Fehlerberichte **exportieren**.
+- Nur **Warnungen** oder **Fehler** anzeigen, das Protokoll durchsuchen, automatisch zu den neuesten Einträgen scrollen und **Protokoll kopieren** oder **In Datei exportieren…** für Fehlerbehebung oder Fehlerberichte.
+- **Protokollordner öffnen** öffnet den Ordner mit deinen exportierten Protokollen und Absturzberichten.
 
 ## Designs
 
@@ -276,4 +277,4 @@ Schritt-für-Schritt-Anleitungen für Smart Citizen, geschrieben mit Karolinger 
 ## Feedback, Fehler & Funktionsabstimmung
 
 - **Melde Fehler, teile benutzerdefinierte Konfigurationen und stimme über kommende Funktionen ab** im eigenen Smart-Citizen-Discord-Kanal: [Osiris DevWorks Discord — #smart-citizen feedback & voting](https://discord.com/channels/1438175448420057323/1472394204347895890) (erfordert zuerst den Beitritt zum Osiris-DevWorks-Discord-Server — [Einladung](https://discord.gg/BNzRegKZ7k)). Die Priorisierung von Funktionen richtet sich nach Reaktionen/Abstimmungen in diesem Kanal, je mehr Nachfrage eine Anfrage hat, desto früher landet sie.
-- Wenn du einen Fehler meldest, hänge das Protokoll an (Protokoll-Tab → **Exportieren**) und gib die Star-Citizen-Version an, die du verwendest, damit wir Standardprobleme von vorgelagerten Änderungen unterscheiden können.
+- Wenn du einen Fehler meldest, hänge das Protokoll an (Protokoll-Tab → **Protokoll kopieren** oder **Exportieren**) und gib die Star-Citizen-Version an, die du verwendest, damit wir Standardprobleme von vorgelagerten Änderungen unterscheiden können.

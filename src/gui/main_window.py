@@ -2836,6 +2836,7 @@ class MainWindow(QMainWindow):
             box.exec()
             if box.clickedButton() is show_log_btn:
                 self._open_tab(self._log_tab_index)
+                self.log_tab.show_error(message)
         finally:
             self._error_dialog_showing = False
             self._last_error_dialog_time = time.monotonic()
@@ -3903,6 +3904,8 @@ class MainWindow(QMainWindow):
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         if hasattr(self, "overlay_tab"):
             self.overlay_tab.refresh_styles()
+        if hasattr(self, "log_tab"):
+            self.log_tab.refresh_styles()
         if hasattr(self, "simple_page"):
             self.simple_page.refresh_styles()
         self._render_document_browsers()

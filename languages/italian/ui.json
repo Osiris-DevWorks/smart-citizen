@@ -1990,9 +1990,53 @@
     }
   },
   "log": {
-    "min_level_label": {
+    "status_ok": {
       "ht": "",
-      "at": "Livello minimo:"
+      "at": "Nessun problema"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "Errori: {errors}, Avvisi: {warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "Copia log"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "Copia il log come testo, per Discord"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "Tutti"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "Avvisi"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "Errori"
+    },
+    "search": {
+      "ht": "",
+      "at": "Cerca nel log"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "Dettagli tecnici"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "Mostra quale parte del codice ha scritto ogni riga"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "Apri cartella dei log"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "Apre la cartella con i tuoi log esportati e i rapporti di arresto anomalo"
     },
     "auto_scroll_check": {
       "ht": "",
@@ -2014,21 +2058,13 @@
       "ht": "",
       "at": "Esportazione non riuscita"
     },
-    "lines_label": {
-      "ht": "",
-      "at": "{count} righe"
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "Gravità minima da visualizzare. Le voci al di sotto del livello selezionato vengono nascoste (DEBUG < INFO < WARNING < ERROR)."
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "Scorre automaticamente fino alla voce di log più recente non appena arriva. Disattiva per bloccare la visualizzazione mentre esamini le righe precedenti."
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "Cancella il buffer di log a schermo. Il file di log della sessione su disco non viene modificato."
+      "at": "Cancella il buffer di log a schermo."
     },
     "export_tooltip": {
       "ht": "",

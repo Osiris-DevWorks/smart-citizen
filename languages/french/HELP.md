@@ -214,7 +214,8 @@ Si le décodeur de scan rencontre une erreur, il s'arrête et la barre d'état l
 ## Onglet Journal
 
 - Journal d'application en temps réel.
-- Filtrez par niveau, activez le défilement automatique, et **exportez** le journal pour le dépannage ou les rapports de bug.
+- Affichez seulement les **Avertissements** ou les **Erreurs**, recherchez dans le journal, activez le défilement automatique, et utilisez **Copier le journal** ou **Exporter…** pour le dépannage ou les rapports de bug.
+- **Ouvrir le dossier des journaux** ouvre le dossier contenant vos journaux exportés et vos rapports de plantage.
 
 ## Thèmes
 
@@ -278,4 +279,4 @@ Des guides pas à pas pour Smart Citizen, écrits avec Karolinger Guides, se tro
 ## Retours, bugs et vote des fonctionnalités
 
 - **Signalez les bugs, partagez vos configurations et votez pour les prochaines fonctionnalités** dans le canal Discord dédié à Smart Citizen : [Discord Osiris DevWorks, retours et votes #smart-citizen](https://discord.com/channels/1438175448420057323/1472394204347895890) (il faut d'abord rejoindre le serveur Osiris DevWorks : [invitation](https://discord.gg/BNzRegKZ7k)). La priorisation des fonctionnalités est pilotée par les réactions et votes dans ce canal : plus une demande a de soutien, plus vite elle arrive.
-- Quand vous signalez un bug, joignez le journal (onglet Journal → **Exporter**) et précisez votre version de Star Citizen, pour que nous puissions distinguer les problèmes d'origine des changements en amont.
+- Quand vous signalez un bug, joignez le journal (onglet Journal → **Copier le journal** ou **Exporter**) et précisez votre version de Star Citizen, pour que nous puissions distinguer les problèmes d'origine des changements en amont.

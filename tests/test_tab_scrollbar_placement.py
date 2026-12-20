@@ -2,7 +2,8 @@
 
 This is the contract the whole change exists to deliver, and it had no test.
 It is produced by declarative settings in two builders (create_strings_tab and
-LogTab.setup_ui) plus the two status labels being moved above their views, so
+LogTab.setup_ui, which has hosted its page in a scroll area as the other tabs do
+since 4.0.1) plus the String Editor's status label being moved above its view, so
 reverting any one of them reinstates the misalignment with nothing failing.
 
 The faults being locked out, both reported from the real app:
@@ -12,7 +13,8 @@ The faults being locked out, both reported from the real app:
   below the tab widget. Measured 70px away from where Config and Enhancements
   put theirs, and outside the tab area entirely.
 * A widget below a view stops that view's horizontal bar reaching the tab's
-  bottom edge, which left the Log tab 24px out of line.
+  bottom edge, which left the Log tab 24px out of line. Its list shows no such
+  bar any more (tests/test_log_tab.py).
 
 Deliberately excluded from the comparison:
 
@@ -65,10 +67,6 @@ def window(qapp, tmp_path_factory):
     tmp = tmp_path_factory.mktemp("tab_scrollbars")
     with pytest.MonkeyPatch.context() as patch:
         win = build_main_window(tmp, patch, AppSettings.UI_MODE_ADVANCED)
-        # A long unwrapped line guarantees the Log tab actually has a
-        # horizontal bar to compare; its view is NoWrap precisely so long
-        # lines scroll.
-        win.log_tab._view.appendPlainText("Y" * 400)
         win.show()
         win.resize(*NARROW)
         for _ in range(8):
@@ -153,8 +151,8 @@ def test_every_tab_puts_its_horizontal_bar_on_the_same_line(window, qapp):
 
     # A lower bound on the comparison itself, not just on the result: with a
     # single contributing tab "they all share a y" is vacuously true, so this
-    # would still pass while checking nothing. Four tabs overflow at this
-    # size today (Config, Enhancements, Blueprint Tracker, Log).
+    # would still pass while checking nothing. Three tabs overflow at this
+    # size today (Config, Enhancements, Blueprint Tracker). The Log tab fits.
     contributors = {name for names in seen.values() for name in names}
     assert len(contributors) >= 2, (
         f"only {contributors} produced a bar, so nothing was actually "

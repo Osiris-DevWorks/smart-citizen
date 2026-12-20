@@ -212,7 +212,8 @@ Tarama çözücüsü bir hatayla karşılaşırsa durur ve durum çubuğu bunu b
 ## Günlük Sekmesi
 
 - Gerçek zamanlı uygulama günlüğü.
-- Günlük düzeyine göre filtreleyin, en son kayıtlara otomatik kaydırın ve sorun giderme veya hata bildirimi için günlüğü **Dosyaya aktar…** ile dışa aktarın.
+- Yalnızca **Uyarılar** veya **Hatalar** satırlarını gösterin, günlükte arayın, en son kayıtlara otomatik kaydırın ve sorun giderme veya hata bildirimi için **Günlüğü Kopyala** ya da **Dosyaya aktar…** düğmesini kullanın.
+- **Günlük Klasörünü Aç**, dışa aktarılan günlüklerinizin ve çökme raporlarınızın bulunduğu klasörü açar.
 
 ## Temalar
 
@@ -276,4 +277,4 @@ Karolinger Guides ile yazılan adım adım Smart Citizen kılavuzları [Smart Ci
 ## Geri Bildirim, Hatalar ve Özellik Oylaması
 
 - Özel Smart Citizen Discord kanalında **hata bildirin, özel yapılandırmalarınızı paylaşın ve gelecek özelliklere oy verin**: [Osiris DevWorks Discord — #smart-citizen feedback & voting](https://discord.com/channels/1438175448420057323/1472394204347895890) (önce Osiris DevWorks Discord sunucusuna katılmayı gerektirir — [davet](https://discord.gg/BNzRegKZ7k)). Özellik önceliklendirmesi o kanaldaki tepkiler/oylarla belirlenir; bir istek ne kadar çok talep görürse o kadar erken gelir.
-- Bir hata bildirirken günlüğü ekleyin (Günlük Sekmesi → **Dosyaya aktar…**) ve kullandığınız Star Citizen sürümünü belirtin; böylece orijinal sorunları yukarı akış değişikliklerinden ayırt edebiliriz.
+- Bir hata bildirirken günlüğü ekleyin (Günlük Sekmesi → **Günlüğü Kopyala** veya **Dosyaya aktar…**) ve kullandığınız Star Citizen sürümünü belirtin; böylece orijinal sorunları yukarı akış değişikliklerinden ayırt edebiliriz.

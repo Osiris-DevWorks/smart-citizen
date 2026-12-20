@@ -1990,9 +1990,53 @@
     }
   },
   "log": {
-    "min_level_label": {
+    "status_ok": {
       "ht": "",
-      "at": "Min. Stufe:"
+      "at": "Keine Probleme"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "Fehler: {errors}, Warnungen: {warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "Protokoll kopieren"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "Das Protokoll als Text kopieren, für Discord"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "Alle"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "Warnungen"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "Fehler"
+    },
+    "search": {
+      "ht": "",
+      "at": "Protokoll durchsuchen"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "Technische Details"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "Zeigen, welcher Teil des Codes jede Zeile geschrieben hat"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "Protokollordner öffnen"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "Den Ordner mit deinen exportierten Protokollen und Absturzberichten öffnen"
     },
     "auto_scroll_check": {
       "ht": "",
@@ -2014,21 +2058,13 @@
       "ht": "",
       "at": "Export fehlgeschlagen"
     },
-    "lines_label": {
-      "ht": "",
-      "at": "{count} Zeilen"
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "Minimaler Schweregrad zur Anzeige. Einträge unterhalb der gewählten Stufe werden ausgeblendet (DEBUG < INFO < WARNING < ERROR)."
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "Automatisch zum neuesten Protokolleintrag scrollen, sobald er eintrifft. Ausschalten, um die Ansicht beim Betrachten älterer Zeilen fest zu halten."
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "Den Bildschirm-Protokollpuffer leeren. Die Sitzungsprotokolldatei auf der Festplatte bleibt unberührt."
+      "at": "Den Bildschirm-Protokollpuffer leeren."
     },
     "export_tooltip": {
       "ht": "",

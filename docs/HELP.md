@@ -212,7 +212,8 @@ If the scan decoder hits an error it stops, and the status bar says so. Stop and
 ## Log Tab
 
 - Real-time application log.
-- Filter by log level, auto-scroll to latest entries, and **Export** the log for troubleshooting or bug reports.
+- Show only **Warnings** or **Errors**, search the log, auto-scroll to latest entries, and **Copy Log** or **Export to file…** for troubleshooting or bug reports.
+- **Open Logs Folder** opens the folder with your exported logs and crash reports.
 
 ## Themes
 
@@ -276,4 +277,4 @@ Step-by-step guides for Smart Citizen, written with Karolinger Guides, are on th
 ## Feedback, Bugs & Feature Voting
 
 - **Report bugs, share custom configs, and vote on upcoming features** in the dedicated Smart Citizen Discord channel: [Osiris DevWorks Discord — #smart-citizen feedback & voting](https://discord.com/channels/1438175448420057323/1472394204347895890) (requires joining the Osiris DevWorks Discord server first — [invite](https://discord.gg/BNzRegKZ7k)). Feature prioritization is driven by reactions/votes in that channel, so the more demand a request has, the sooner it lands.
-- When reporting a bug, attach the log (Log Tab → **Export**) and mention the Star Citizen version you're on so we can tell stock issues from upstream changes.
+- When reporting a bug, attach the log (Log Tab → **Copy Log** or **Export**) and mention the Star Citizen version you're on so we can tell stock issues from upstream changes.
