@@ -5450,10 +5450,6 @@
       "ht": "",
       "at": "A pé"
     },
-    "theme_overlay_theme": {
-      "ht": "",
-      "at": "Tema do overlay"
-    },
     "tablet_lost": {
       "ht": "",
       "at": "Não foi possível acessar o Smart Citizen. O overlay ainda está rodando? Tentando de novo..."

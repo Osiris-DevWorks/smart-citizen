@@ -5450,10 +5450,6 @@
       "ht": "",
       "at": "도보"
     },
-    "theme_overlay_theme": {
-      "ht": "",
-      "at": "오버레이 테마"
-    },
     "tablet_lost": {
       "ht": "",
       "at": "Smart Citizen에 연결할 수 없습니다. 오버레이가 아직 실행 중인가요? 다시 시도하는 중..."

@@ -5214,10 +5214,6 @@
       "ht": "On foot",
       "at": ""
     },
-    "theme_overlay_theme": {
-      "ht": "Overlay theme",
-      "at": ""
-    },
     "tablet_lost": {
       "ht": "Smart Citizen cannot be reached. Is the overlay still running? Trying again...",
       "at": ""

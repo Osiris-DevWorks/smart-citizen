@@ -145,6 +145,14 @@ HEADING_NAME = "scoTelemetryHeading"
 MAKER_NAME = "scoMakerName"
 # The maker logo's height on the Info tab (#715), in logical pixels.
 MAKER_LOGO_HEIGHT = 40
+# A wide logo (Argo's is a strip) is held to this, or it filled the panel.
+MAKER_LOGO_WIDTH = 100
+
+
+def fit_logo(width: int, height: int, box_width: float, box_height: float) -> tuple:
+    """A logo's size inside the box, its shape kept."""
+    scale = min(box_width / max(width, 1), box_height / max(height, 1))
+    return width * scale, height * scale
 GEAR_NAME = "scoReadingsGear"
 # The gear that opens a tab's readings picker (4.0.0).
 GEAR_TEXT = "\u2699"
@@ -1153,18 +1161,23 @@ class InfoSection(_TelemetrySection):
         self._fill_maker_line()
 
     def _logo_pixmap(self, logo: str) -> QPixmap:
-        """The logo at MAKER_LOGO_HEIGHT, sharp on this screen."""
+        """The logo within MAKER_LOGO_WIDTH by MAKER_LOGO_HEIGHT, sharp on
+        this screen."""
         pixmap = QPixmap(str(get_resource_path(logo)))
         if pixmap.isNull():
             return pixmap
         ratio = self.devicePixelRatioF()
-        pixmap = pixmap.scaledToHeight(round(MAKER_LOGO_HEIGHT * ratio),
-                                       Qt.TransformationMode.SmoothTransformation)
+        width, height = fit_logo(pixmap.width(), pixmap.height(),
+                                 MAKER_LOGO_WIDTH * ratio, MAKER_LOGO_HEIGHT * ratio)
+        pixmap = pixmap.scaled(round(width), round(height),
+                               Qt.AspectRatioMode.KeepAspectRatio,
+                               Qt.TransformationMode.SmoothTransformation)
         pixmap.setDevicePixelRatio(ratio)
         return pixmap
 
     def _fill_maker_line(self) -> None:
-        """Under the maker's name: the ship flown, on foot, or neither known."""
+        """Under the maker's name: the ship flown or on foot, and nothing
+        while neither is known."""
         if not self._maker_box.isVisibleTo(self):
             return
         snapshot = self.snapshot if self.status == STATUS_LIVE else None
@@ -1174,8 +1187,9 @@ class InfoSection(_TelemetrySection):
         elif snapshot is not None and snapshot.player is not None:
             text = tr("sco.theme_on_foot")
         else:
-            text = tr("sco.theme_overlay_theme")
+            text = ""
         self._maker_line.setText(text)
+        self._maker_line.setVisible(bool(text))
 
     def _build_clock(self) -> None:
         """This PC's time big, then two cities in each region."""

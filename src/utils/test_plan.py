@@ -414,8 +414,10 @@ TEST_SECTIONS: list[dict] = [
         "title": "4.1.0: Overlay themes and Follow my ship (#715)",
         "items": [
             "On the Overlay tab, Overlay theme says Same as app. Start the overlay: the drawer looks as before, and the scan text takes the app theme's colours.",
-            "Pick Drake: the Preview picture turns red and dark. Start the overlay: the drawer, its detached tabs and the scan text are in Drake's colours.",
-            "With Drake, open the drawer's Info tab: the Drake logo and name are at the top, and the headings and text tabs use Drake's font.",
+            "Pick Drake: the Preview picture turns red and dark, with the drawer open on Info and Drake's logo at its top.",
+            "Start the overlay with Drake: the drawer, its detached tabs and the scan text are in Drake's colours.",
+            "With Drake, open the drawer's Info tab: the Drake logo and name are at the top with no line under them, and the headings and text tabs use Drake's font.",
+            "Pick Argo and open the Info tab: its logo is no wider than Drake's.",
             "Try MISC, RSI and Esperia: each changes the colours, the heading font and the Info tab logo. The main window keeps its own theme.",
             "Watch a mineral and scan it with a maker theme on: the alert colour and the flash look the same as in the app's theme.",
             "Turn on game telemetry and tick Follow my ship. Sit in a Drake ship: the overlay turns Drake, and Info says Flying and the ship's name.",

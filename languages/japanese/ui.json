@@ -5450,10 +5450,6 @@
       "ht": "",
       "at": "徒歩"
     },
-    "theme_overlay_theme": {
-      "ht": "",
-      "at": "オーバーレイのテーマ"
-    },
     "tablet_lost": {
       "ht": "",
       "at": "Smart Citizenに接続できません。オーバーレイは実行中ですか？ 再試行しています..."

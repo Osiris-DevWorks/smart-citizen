@@ -24,6 +24,7 @@ from src.gui.sco_overlay import (
     LABEL_SIZE_SCALE, LAYOUTS_TAB, LEFT, RIGHT, SALVAGE, SAMPLE_SIGNATURE,
     SECTION_ICONS, TOP, OverlayColors, SectionTabBar, drawer_edge, format_matches, panel_alpha,
 )
+from src.gui.sco_telemetry import MAKER_LOGO_HEIGHT, MAKER_LOGO_WIDTH, fit_logo
 from src.gui.tab_pieces import RowButton
 from src.gui.theme import get_title_color
 from src.utils import sco_themes
@@ -38,6 +39,8 @@ from src.utils.settings import AppSettings
 GAME_SCREEN = "assets/overlay-game-screen.jpg"
 # An icon the drawer does not have is drawn on the same 24 by 24 grid.
 ICON_GRID = 24
+# The drawer's tab that carries a maker theme's logo (#715).
+INFO_TAB = "info"
 # The least a button on the tab is wide, so that the short ones are one size.
 BUTTON_WIDTH = 80
 
@@ -146,6 +149,8 @@ class ScreenPicture(QWidget):
         self._theme = sco_themes.THEME_DEFAULT
         self._area: ScanArea = DEFAULT_AREA
         self._tabs: tuple = ()
+        self._open_tab = ""
+        self._logos: dict = {}
         self._decoder = self._drawer = True
         self._picture, self._scaled = QPixmap(get_resource_path(GAME_SCREEN)), QPixmap()
         # The drawer's own tab bar, which only lends its painting.
@@ -170,8 +175,16 @@ class ScreenPicture(QWidget):
         self._position, self._opacity, self._size = position, opacity, size
         self._theme = theme
         self._area, self._tabs = area, tuple(tabs)
+        self._open_tab = self._tab_shown()
         self._decoder, self._drawer = decoder, drawer and bool(self._tabs)
         self.update()
+
+    def _tab_shown(self) -> str:
+        """The tab the drawer is drawn open on: Info with a maker's theme, so
+        its logo shows, else the first."""
+        if OverlayColors.for_theme(self._theme).maker_id and INFO_TAB in self._tabs:
+            return INFO_TAB
+        return self._tabs[0] if self._tabs else ""
 
     def retranslate_ui(self) -> None:
         self.setAccessibleName(tr("overlay.picture_hint"))
@@ -336,13 +349,13 @@ class ScreenPicture(QWidget):
                              area.top() + down * (area.height() - size.height())), drawer)
 
     def _real_drawer(self, edge: str, screen_height: float) -> QPixmap:
-        """The drawer at its real size, open on its first tab. The tabs are
+        """The drawer at its real size, open on its tab. The tabs are
         painted by the drawer's own tab bar, so they look as they do in game."""
         colors, bar, larger = OverlayColors.for_theme(self._theme), self._bar, self.TABS_LARGER
         bar.colors, bar.alpha = colors, panel_alpha(self._opacity)
         bar.set_edge(edge)
         bar.set_sections(list(self._tabs))
-        bar.set_current(self._tabs[0])
+        bar.set_current(self._open_tab)
         tabs = QPixmap(bar.size() * larger)
         tabs.fill(Qt.GlobalColor.transparent)
         tabs.setDevicePixelRatio(larger)
@@ -380,8 +393,9 @@ class ScreenPicture(QWidget):
     def _draw_section(self, p: QPainter, colors: OverlayColors, height: int) -> None:
         """What the open tab shows: the scan decoder's switch, the search and
         the minerals with their boxes, as the Minerals tab has them. Another
-        tab has its name there, and plain rows."""
-        minerals, right = self._tabs[0] == "minerals", DRAWER_PANEL_WIDTH - 10
+        tab has its name there, and plain rows, with the maker's logo and
+        name on Info in a maker's theme."""
+        minerals, right = self._open_tab == "minerals", DRAWER_PANEL_WIDTH - 10
         text, line, grey = QColor(colors.text), QColor(colors.secondary), QColor(colors.text)
         grey.setAlpha(130)
         font, middle = QFont(self.font()), Qt.AlignmentFlag.AlignVCenter
@@ -400,15 +414,19 @@ class ScreenPicture(QWidget):
             title.setCoords(28, title.top(), button.left() - 6, title.bottom())
         p.setPen(text)
         p.drawText(title, middle, tr(
-            "overlay.scan_decoder" if minerals else f"sco.section_{self._tabs[0]}"))
-        p.setPen(QPen(line, 1))
-        p.drawRoundedRect(QRectF(10, 40, right - 10, 24), 3, 3)
+            "overlay.scan_decoder" if minerals else f"sco.section_{self._open_tab}"))
+        first_row = 70
+        if self._open_tab == INFO_TAB and colors.maker_id:
+            first_row = self._draw_maker(p, colors, QRectF(10, 40, right - 10, 44)) + 8
+        else:
+            p.setPen(QPen(line, 1))
+            p.drawRoundedRect(QRectF(10, 40, right - 10, 24), 3, 3)
         if minerals:
             p.setPen(grey)
             p.drawText(QRectF(17, 40, right - 24, 24), middle,
                        tr("sco.minerals_search_placeholder"))
         for i, kind in enumerate([*sorted(ORE_SIGNATURES), SALVAGE]):
-            row = QRectF(33, 70 + i * 16, 260, 16)
+            row = QRectF(33, first_row + i * 16, 260, 16)
             if row.bottom() > height - 8:
                 break
             if not minerals:
@@ -422,6 +440,32 @@ class ScreenPicture(QWidget):
                 arrow.lineTo(21.5, row.top() + 8)
                 arrow.lineTo(17, row.top() + 12)
                 p.fillPath(arrow, grey)
+
+    def _draw_maker(self, p: QPainter, colors: OverlayColors, box: QRectF) -> float:
+        """The Info tab's top line in a maker's theme: the logo, then the
+        maker's name in its heading font. Gives where it ends."""
+        logo = self._logos.get(colors.logo)
+        if logo is None:
+            logo = QPixmap(str(get_resource_path(colors.logo)))
+            self._logos[colors.logo] = logo
+        left = box.left()
+        if not logo.isNull():
+            # As the Info tab holds it, in a box as tall as this line.
+            width, height = fit_logo(logo.width(), logo.height(),
+                                     box.height() * MAKER_LOGO_WIDTH / MAKER_LOGO_HEIGHT,
+                                     box.height())
+            p.drawPixmap(QRectF(left, box.center().y() - height / 2, width, height), logo,
+                         QRectF(logo.rect()))
+            left += width + 10
+        font = QFont(colors.heading_font)
+        font.setPixelSize(15)
+        font.setWeight(QFont.Weight(colors.heading_weight))
+        font.setItalic(colors.heading_italic)
+        p.setFont(font)
+        p.setPen(QColor(colors.accent))
+        p.drawText(QRectF(left, box.top(), box.right() - left, box.height()),
+                   Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap, colors.maker_name)
+        return box.bottom()
 
     def _draw_spots(self, p: QPainter) -> None:
         for name in self.SPOTS:

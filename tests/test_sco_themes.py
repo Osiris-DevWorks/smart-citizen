@@ -199,7 +199,43 @@ class TestInfoHeader:
         assert info._maker_line.text() == "On foot"
         info.set_status("off")
         info.set_state(None)
-        assert info._maker_line.text() == "Overlay theme"
+        assert info._maker_line.text() == "" and info._maker_line.isHidden()
+
+    def test_a_wide_logo_is_held_to_the_width(self, qapp):
+        """Argo's logo is a strip: by height alone it filled the panel."""
+        from src.gui.sco_telemetry import MAKER_LOGO_HEIGHT, MAKER_LOGO_WIDTH
+
+        info = InfoSection()
+        for maker in sco_themes.MAKER_THEMES:
+            info.apply_colors(OverlayColors.for_theme(maker.id))
+            size = info._maker_logo.pixmap().deviceIndependentSize()
+            assert size.width() <= MAKER_LOGO_WIDTH + 1, maker.id
+            assert size.height() <= MAKER_LOGO_HEIGHT + 1, maker.id
+
+
+# -- the Overlay tab's Preview picture -------------------------------------
+
+
+class TestPreviewPicture:
+    def _picture(self, theme, tabs=("minerals", "info")):
+        from src.gui.overlay_tab_widgets import ScreenPicture
+        from src.utils.sco_scan_area import DEFAULT_AREA
+
+        picture = ScreenPicture()
+        picture.show_settings(position="middle_right", opacity=70, size=AppSettings.SCO_LABEL_SIZE_DEFAULT,
+                              area=DEFAULT_AREA, tabs=tabs, decoder=True, drawer=True,
+                              theme=theme)
+        return picture
+
+    def test_a_maker_theme_opens_the_info_tab(self, qapp):
+        assert self._picture("drake")._open_tab == "info"
+        assert self._picture("odw")._open_tab == "minerals"
+        assert self._picture("drake", tabs=("minerals",))._open_tab == "minerals"
+
+    def test_it_draws_the_logo(self, qapp):
+        picture = self._picture("argo")
+        assert not picture.grab().isNull()
+        assert not picture._logos["assets/sco_logos/argo.png"].isNull()
 
 
 # -- the overlay's rule -------------------------------------------------------

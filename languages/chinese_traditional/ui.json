@@ -5450,10 +5450,6 @@
       "ht": "",
       "at": "步行"
     },
-    "theme_overlay_theme": {
-      "ht": "",
-      "at": "疊加層主題"
-    },
     "tablet_lost": {
       "ht": "",
       "at": "無法連線 Smart Citizen。疊加層還在執行嗎？正在重試..."
