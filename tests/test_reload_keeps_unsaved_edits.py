@@ -846,7 +846,7 @@ class TestASyncedEditLeavesTheRestSaved:
 
     def test_nothing_else_is_unsaved(self, window, monkeypatch):
         # A line more than the next snapshot, so the picker tells the two apart.
-        user_ini = _seed("k_two=Old\n\n")
+        user_ini = seed_strings("k_two=Old\n\n")
         assert backup_user_ini(user_ini) is not None
         user_ini.write_text("k_one=Mine\n", encoding="utf-8")
         _async_reload(window)    # the startup load
@@ -862,7 +862,7 @@ class TestASyncedEditLeavesTheRestSaved:
     @pytest.mark.parametrize("typed", ["Newer", ""])
     def test_what_the_user_has_just_changed_still_is(self, window, typed):
         """An edit made here while the sync ran, or a reset, and not saved yet."""
-        user_ini = _seed("k_one=Mine\n")
+        user_ini = seed_strings("k_one=Mine\n")
         _async_reload(window)
         _edit(window, "k_one", typed)
         self._sync(window, user_ini, {**self.HAD, "k_two": "Theirs"})
