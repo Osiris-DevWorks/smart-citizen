@@ -28,7 +28,8 @@ from src.gui.tab_pieces import (
     wrapped_tip,
 )
 from src.gui.theme import (
-    THEME_DARK, THEME_LIGHT, THEME_ODW, THEME_SCLE, apply_theme, get_title_color,
+    THEME_DARK, THEME_LIGHT, THEME_ODW, THEME_SCLE, _app_stylesheet_for, _palette_for,
+    get_title_color,
 )
 from src.utils import i18n
 from src.utils.i18n import tr
@@ -91,6 +92,8 @@ def make_tab(qapp, profile):
     def make(width=1400, height=900) -> ConfigTab:
         tab = ConfigTab()
         _LIVE.append(tab)
+        if _THEMED:                           # the theme fixture's look, given to the tab
+            _give_theme(tab, _THEMED[-1])
         tab.resize(width, height)
         tab.show()
         for _ in range(3):                    # what a part needs goes up a box at a time
@@ -101,17 +104,32 @@ def make_tab(qapp, profile):
         tab.hide()
 
 
-@pytest.fixture
-def theme(qapp):
-    """Puts the app in a theme, and back in the one it had."""
-    before = QApplication.palette(), qapp.styleSheet()
+# The theme the theme fixture put the tabs in, while it is in use.
+_THEMED: list = []
 
+
+def _give_theme(tab, name) -> None:
+    tab.setPalette(_palette_for(name))
+    tab.setStyleSheet(_app_stylesheet_for(name))
+
+
+@pytest.fixture
+def theme(qapp, monkeypatch):
+    """Puts the tabs in a theme, as a theme swap puts the app in one.
+
+    The tabs get the palette and the style sheet, and QApplication.palette()
+    gives that palette, rather than apply_theme on the app: that restyles the
+    MainWindows tests/gui_window.py keeps alive too, and on Windows that ended
+    the run with an access violation (#711, as test_log_tab's)."""
     def use(name):
         AppSettings.set_theme(name)
-        apply_theme(qapp, name)
+        palette = _palette_for(name)
+        monkeypatch.setattr(QApplication, "palette", staticmethod(lambda *_a: palette))
+        _THEMED.append(name)
+        for tab in _LIVE:
+            _give_theme(tab, name)
     yield use
-    qapp.setPalette(before[0])
-    qapp.setStyleSheet(before[1])
+    _THEMED.clear()
 
 
 def _content(tab) -> QWidget:
