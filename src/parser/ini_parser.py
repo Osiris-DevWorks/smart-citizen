@@ -1,6 +1,6 @@
 """INI file parser for localization strings."""
 import logging
-from collections import Counter
+from collections import Counter, namedtuple
 from pathlib import Path
 from typing import Dict, List, Optional
 
@@ -10,6 +10,9 @@ from src.utils.ini_io import read_ini_text
 from src.utils.perf import timed
 
 logger = logging.getLogger(__name__)
+
+# A user.ini a load could not read (#700): its path, and Windows' reason.
+UnreadUserIni = namedtuple("UnreadUserIni", ["path", "reason"])
 
 
 @timed
@@ -45,6 +48,22 @@ def parse_ini_file(path: str | Path, *, strip_values: bool = True) -> Dict[str, 
     except Exception as e:
         logger.warning(f"Error parsing INI file {path}: {e}")
         return {}
+
+
+def read_user_ini(path: str | Path) -> Dict[str, str]:
+    """user.ini's overrides, their values kept as they are (#100), for a load
+    that must know whether it read them (#700).
+
+    A file that is not there holds no edits. One that is there and cannot be
+    read (another program holds it, a share dropped for a moment) raises the
+    OSError, where ``parse_ini_file`` reads it as empty: taken for a user.ini
+    with no edits, it was saved over with the table's edits alone.
+    """
+    try:
+        text = read_ini_text(Path(path))
+    except FileNotFoundError:
+        return {}
+    return parse_ini_text(text, strip_values=False)
 
 
 def parse_ini_text(text: str, *, strip_values: bool = True) -> Dict[str, str]:
@@ -276,12 +295,19 @@ def count_enhancement_categories(
 
 
 @timed
-def load_sources_from_settings() -> tuple[Dict[str, Dict[str, str]], List[str], Dict[str, str]]:
+def load_sources_from_settings(
+    unread: Optional[list] = None,
+) -> tuple[Dict[str, Dict[str, str]], List[str], Dict[str, str]]:
     """Load all sources from application settings.
 
     For remote URLs, loads from cached local files if available.
     For local paths, loads directly.
     Remote sources are downloaded asynchronously by the update checker, not here.
+
+    Args:
+        unread: When given, a user.ini that is there but could not be read is
+            added to it as an ``UnreadUserIni``, and loads no user source, as
+            before (#700).
 
     Returns:
         Tuple of (sources_dict, hierarchy) where:
@@ -341,14 +367,21 @@ def load_sources_from_settings() -> tuple[Dict[str, Dict[str, str]], List[str], 
 
             # User source can be empty on first run
             if source_name == AppSettings.SOURCE_USER:
-                if local_file.exists():
-                    # strip_values=False so a space favourite prefix survives (#100)
-                    source_data = parse_ini_file(source_path, strip_values=False)
-                    if source_data:
-                        sources_dict[source_name] = source_data
-                        logger.info(f"Loaded {len(source_data)} entries from {source_name}")
-                    else:
-                        logger.info(f"User overrides file is empty: {source_path}")
+                try:
+                    source_data = read_user_ini(local_file)
+                except OSError as e:
+                    # Not a user.ini with no edits (#700): the caller is told,
+                    # so nothing is saved over the edits it could not read.
+                    from src.utils.pak_extractor import windows_reason
+                    logger.warning(f"Could not read {source_path}: {e}")
+                    if unread is not None:
+                        unread.append(UnreadUserIni(source_path, windows_reason(e)))
+                    continue
+                if source_data:
+                    sources_dict[source_name] = source_data
+                    logger.info(f"Loaded {len(source_data)} entries from {source_name}")
+                elif local_file.exists():
+                    logger.info(f"User overrides file is empty: {source_path}")
                 else:
                     logger.info(f"No user overrides yet: {source_path}")
                 continue

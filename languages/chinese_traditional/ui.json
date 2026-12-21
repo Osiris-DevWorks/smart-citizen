@@ -2434,6 +2434,14 @@
       "ht": "",
       "at": "無法重置 user.ini：\n\n{error}\n\n檔案仍然存在。請關閉其他可能開啟該檔案的程式（文字編輯器、同步客戶端），然後重試。"
     },
+    "user_ini_unread_title": {
+      "ht": "",
+      "at": "無法讀取 user.ini"
+    },
+    "user_ini_unread_body": {
+      "ht": "",
+      "at": "Smart Citizen 無法讀取儲存你的字串編輯內容的 user.ini：\n\n{path}\n\n{reason}\n\n字串編輯器不會顯示這些編輯內容。為保護它們，在能夠讀取該檔案之前，不會向該檔案儲存任何內容，也不會應用到遊戲，因此現在所做的編輯不會被保留。請關閉可能開啟該檔案的程式（OneDrive、備份工具、防毒軟體掃描），然後關閉 Smart Citizen 並重新開啟。"
+    },
     "no_sources_body": {
       "ht": "",
       "at": "未配置任何來源。請在配置標籤頁中配置資料來源。"

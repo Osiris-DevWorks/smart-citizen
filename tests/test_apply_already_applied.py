@@ -1361,7 +1361,7 @@ class TestOtherEntryPointsMarkTheButton:
         """Channel switch, Config save, restore and the rest reload through
         perform_merge_and_reload, not the async loader; they need the same
         authoritative check, after _recompute_owned marks everything red."""
-        monkeypatch.setattr(main_window, "load_sources_from_settings", lambda: (
+        monkeypatch.setattr(main_window, "load_sources_from_settings", lambda unread=None: (
             {AppSettings.SOURCE_GLOBAL: {}}, [AppSettings.SOURCE_GLOBAL], {},
         ))
         monkeypatch.setattr(main_window, "load_source_files", lambda *a, **k: [])

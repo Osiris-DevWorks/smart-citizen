@@ -2434,6 +2434,14 @@
       "ht": "",
       "at": "Impossibile ripristinare user.ini:\n\n{error}\n\nIl file è ancora presente. Chiudi qualsiasi altra applicazione che potrebbe averlo aperto (editor di testo, client di sincronizzazione) e riprova."
     },
+    "user_ini_unread_title": {
+      "ht": "",
+      "at": "Impossibile Leggere user.ini"
+    },
+    "user_ini_unread_body": {
+      "ht": "",
+      "at": "Smart Citizen non è riuscito a leggere user.ini, che contiene le tue modifiche alle stringhe:\n\n{path}\n\n{reason}\n\nL'Editor Stringhe non mostra queste modifiche. Per proteggerle, nulla viene salvato nel file né applicato al gioco finché non può essere letto, quindi le modifiche fatte ora non vengono conservate. Chiudi qualsiasi programma che potrebbe averlo aperto (OneDrive, uno strumento di backup, una scansione antivirus), poi chiudi Smart Citizen e riaprilo."
+    },
     "no_sources_body": {
       "ht": "",
       "at": "Nessuna fonte configurata. Configura le fonti dati nella scheda Configurazione."

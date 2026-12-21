@@ -874,7 +874,7 @@ class TestLoadPathsQueueTheReportLast:
     def test_the_synchronous_reload(self, json_backend, monkeypatch):
         monkeypatch.setattr(
             main_window, "load_sources_from_settings",
-            lambda: ({AppSettings.SOURCE_GLOBAL: {}}, [AppSettings.SOURCE_GLOBAL], {}),
+            lambda unread=None: ({AppSettings.SOURCE_GLOBAL: {}}, [AppSettings.SOURCE_GLOBAL], {}),
         )
         monkeypatch.setattr(main_window, "load_source_files", lambda *a, **k: [])
         me = MagicMock()

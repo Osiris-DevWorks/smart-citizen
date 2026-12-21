@@ -2434,6 +2434,14 @@
       "ht": "Impossible de réinitialiser user.ini :\n\n{error}\n\nLe fichier est toujours en place. Fermez toute autre application qui pourrait l'utiliser (éditeur de texte, client de synchronisation) et réessayez.",
       "at": "Impossible de réinitialiser user.ini :\n\n{error}\n\nLe fichier est toujours en place. Fermez toute autre application qui pourrait l'utiliser (éditeur de texte, client de synchronisation) et réessayez."
     },
+    "user_ini_unread_title": {
+      "ht": "",
+      "at": "Impossible de lire user.ini"
+    },
+    "user_ini_unread_body": {
+      "ht": "",
+      "at": "Smart Citizen n'a pas pu lire user.ini, qui contient vos modifications de textes :\n\n{path}\n\n{reason}\n\nL'Éditeur de textes n'affiche pas ces modifications. Pour les protéger, rien n'est enregistré dans le fichier ni appliqué au jeu tant qu'il ne peut pas être lu, donc les modifications faites maintenant ne sont pas conservées. Fermez tout programme qui pourrait l'avoir ouvert (OneDrive, un outil de sauvegarde, une analyse antivirus), puis fermez Smart Citizen et rouvrez-le."
+    },
     "no_sources_body": {
       "ht": "Aucune source configurée. Veuillez configurer les sources de données dans l'onglet Paramètres.",
       "at": "Aucune source configurée. Veuillez configurer les sources de données dans l'onglet Paramètres."

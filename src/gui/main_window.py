@@ -74,6 +74,7 @@ from src.parser.ini_parser import (
 )
 # Lives in the parser module so the Config tab's Apply Preview counts the same way (#443).
 from src.parser.ini_parser import count_enhancement_categories as _count_enhancement_categories
+from src.parser.ini_parser import UnreadUserIni
 from src.gui.update_dialog import UpdateDialog
 from src.gui.subreddit_link import SubredditLink
 from src.gui.whats_new_dialog import WhatsNewDialog
@@ -993,6 +994,9 @@ class MainWindow(QMainWindow):
         self.entries: list[StringEntry] = []
         self.filtered_row_indices: list[int] = []
         self.default_values: dict = {}  # Store default values from cached base source
+        # The user.ini a load could not read, while the table holds no edit
+        # read from it: nothing is saved over it (#700).
+        self._user_ini_unread: Optional[UnreadUserIni] = None
         # What user.ini held at the table's last load or save, and the user
         # source it was read from, so a reload restores only the edits not in
         # it (_snapshot_pending_user_edits, #531).
@@ -3136,6 +3140,13 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, tr("dialogs.warning_title"), tr("dialogs.no_game_path"))
             return False
 
+        if isinstance(self._user_ini_unread, UnreadUserIni):
+            # Saving the table would write over the edits the load could not
+            # read, and the game would get none of them (#700).
+            logger.warning(f"Not applying: the load could not read {self._user_ini_unread.path}")
+            self._tell_user_ini_unread()
+            return False
+
         # Save user.ini FIRST, before touching the game file. Pre-1.4.1 the
         # save ran AFTER the game write succeeded; an OS-level write failure
         # (Controlled Folder Access on the game-folder portable install, a
@@ -3680,10 +3691,17 @@ class MainWindow(QMainWindow):
             if e.custom_value != saved.get(e.key, "")
         }
 
-    def _record_reloaded_overrides(self, entries: list, pending: dict) -> dict:
+    def _record_reloaded_overrides(self, entries: list, pending: dict, unread=None) -> dict:
         """Record what a reload read from user.ini, the overrides in its fresh
         *entries* before the restore, and return the edits to restore over
         them: *pending*, from _snapshot_pending_user_edits.
+
+        A load that could not read user.ini at all (*unread*, its path and
+        Windows' reason, #700) records nothing. When the table has not read
+        or saved that file before (the first load, a channel switch), it holds
+        none of the file's edits, so nothing is saved over it until a load has
+        read it (``_user_ini_unread``), and the user is told once the load is
+        over. When it has, the load is not trusted either, as below.
 
         A reload that read no override at all from the user.ini the record
         says held some is not trusted (#531). That file could not be read
@@ -3694,7 +3712,17 @@ class MainWindow(QMainWindow):
         """
         source = AppSettings.get_source_path(AppSettings.SOURCE_USER)
         read = _overrides_of(entries)
-        if not read and self._saved_overrides and self._saved_overrides_source == source:
+        if unread is not None and self._saved_overrides_source != source:
+            if self._user_ini_unread is None or self._user_ini_unread.path != unread.path:
+                # Not inside the load, which may open boxes of its own.
+                self._ask_after_the_job(self._tell_user_ini_unread)
+            self._user_ini_unread = unread
+            logger.warning(
+                f"The table holds no edit read from {source}: nothing is saved "
+                f"over it until a load reads it")
+            return _overrides_of(self.entries)
+        if not read and self._saved_overrides_source == source and (
+                self._saved_overrides or unread is not None):
             logger.warning(
                 f"The reload read no overrides from {source}, which held "
                 f"{len(self._saved_overrides)} at the last load or save: "
@@ -3702,6 +3730,7 @@ class MainWindow(QMainWindow):
             return _overrides_of(self.entries)
         self._saved_overrides = read
         self._saved_overrides_source = source
+        self._user_ini_unread = None
         return pending
 
     def _remember_saved_overrides(self, entries: list) -> None:
@@ -3727,7 +3756,20 @@ class MainWindow(QMainWindow):
                 entry.custom_value = written[entry.key]
             elif entry.key not in unsaved:
                 entry.custom_value = ""
+        # The table holds what that user.ini holds now (#700).
+        self._user_ini_unread = None
         self._remember_saved_overrides([e for e in self.entries if e.key in written])
+
+    def _tell_user_ini_unread(self) -> None:
+        """Say that a load could not read user.ini, and that nothing is saved
+        to it or applied to the game until a load can (#700): once the load
+        that met it is over, and again at Apply."""
+        unread = self._user_ini_unread
+        if not isinstance(unread, UnreadUserIni):
+            return
+        QMessageBox.warning(
+            self, tr("dialogs.user_ini_unread_title"),
+            tr("dialogs.user_ini_unread_body", path=unread.path, reason=unread.reason))
 
     def _restore_pending_user_edits(self, entries: list, snapshot: dict, global_keys) -> int:
         """Re-apply *snapshot* on top of freshly-loaded *entries*.
@@ -3784,7 +3826,9 @@ class MainWindow(QMainWindow):
         language_tables = LanguageNameTablesRead(self._language_name_tables)
         try:
             # Load all configured sources
-            sources_dict, hierarchy, enhancements_key_categories = load_sources_from_settings()
+            unread = []
+            sources_dict, hierarchy, enhancements_key_categories = load_sources_from_settings(
+                unread=unread)
 
             if not sources_dict or not hierarchy:
                 QMessageBox.warning(self, tr("dialogs.warning_title"), tr("dialogs.no_sources_body"))
@@ -3799,7 +3843,8 @@ class MainWindow(QMainWindow):
                 entries = _drop_none_entries(entries)
                 logger.info(f"Merge complete: {len(entries)} entries")
                 # Before the restore, while the entries hold only user.ini's values.
-                pending_edits = self._record_reloaded_overrides(entries, pending_edits)
+                pending_edits = self._record_reloaded_overrides(
+                    entries, pending_edits, unread[0] if unread else None)
                 restored = self._restore_pending_user_edits(
                     entries, pending_edits, sources_dict.get(AppSettings.SOURCE_GLOBAL, {}))
                 if restored:
@@ -3973,7 +4018,8 @@ class MainWindow(QMainWindow):
         # user.ini holds nothing now, by the user's choice, so the reload's
         # empty read is not a file it could not read (#531). With the old
         # file still recorded, a later Restore user.ini, or the backup renamed
-        # back, came back blank.
+        # back, came back blank. The table holds what it holds (#700).
+        self._user_ini_unread = None
         self._remember_saved_overrides([])
 
         self._show_loading_progress(
@@ -6838,11 +6884,11 @@ class MainWindow(QMainWindow):
         self._loader_worker.progress_pct.connect(self._loading_progress.set_progress)
         self._loader_worker.start()
 
-    @pyqtSlot(list, dict, list, object)
+    @pyqtSlot(list, dict, list, object, object)
     @timed
     def _on_loading_finished(
         self, entries: list, default_values: dict, sort_keys: list,
-        language_tables: "dict | None" = None,
+        language_tables: "dict | None" = None, unread_user_ini=None,
     ):
         """Handle file loading completion.
 
@@ -6852,6 +6898,8 @@ class MainWindow(QMainWindow):
             sort_keys: Pre-computed grouped sort keys (one per entry).
             language_tables: The other languages' item name tables the worker
                 read (#569), or None to keep the window's.
+            unread_user_ini: The user.ini the worker could not read, with
+                Windows' reason, or None (#700).
         """
         # Close modal progress dialog and clean up worker FIRST so the modal
         # event loop exits before heavy synchronous UI work.
@@ -6874,7 +6922,7 @@ class MainWindow(QMainWindow):
         # loaded entries whose custom_value comes only from user.ini, so
         # any un-saved edits would be silently dropped without this.
         pending_edits = self._snapshot_pending_user_edits()
-        pending_edits = self._record_reloaded_overrides(entries, pending_edits)
+        pending_edits = self._record_reloaded_overrides(entries, pending_edits, unread_user_ini)
         restored = self._restore_pending_user_edits(entries, pending_edits, default_values or {})
         if restored:
             logger.info(f"Restored {restored} in-memory user edits not yet persisted to user.ini")
@@ -8072,10 +8120,12 @@ class MainWindow(QMainWindow):
 
         # Auto-save overrides if there are unsaved edits. Skipped when closing
         # for a post-import restart — the in-memory entries reflect the OLD
-        # user.ini and would clobber the files Import Settings just wrote.
+        # user.ini and would clobber the files Import Settings just wrote —
+        # and while the table holds no edit read from user.ini (#700).
         if (
             self.entries
             and not self._suppress_user_ini_autosave
+            and not isinstance(self._user_ini_unread, UnreadUserIni)
             and not (self._loader_worker and self._loader_worker.isRunning())
         ):
             try:
@@ -9233,6 +9283,10 @@ class MainWindow(QMainWindow):
         to the newer edit. What was written is recorded as saved (#531), and
         Apply lights up, since the game file does not have it yet.
         """
+        if isinstance(self._user_ini_unread, UnreadUserIni):
+            # The table holds none of user.ini's other edits, so these wait
+            # in the file for the load that reads it (#700).
+            return
         changed = {key for key in set(have) | set(wanted) if have.get(key) != wanted.get(key)}
         if not changed or not self.entries:
             return

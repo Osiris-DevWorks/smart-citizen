@@ -2434,6 +2434,14 @@
       "ht": "Não foi possível redefinir o arquivo user.ini:\n\n{error}\n\nO arquivo ainda está aberto. Feche qualquer outro aplicativo que possa tê-lo aberto (editor de texto, cliente de sincronização) e tente novamente.",
       "at": "Não foi possível redefinir o arquivo user.ini:\n\n{error}\n\nO arquivo ainda está aberto. Feche qualquer outro aplicativo que possa tê-lo aberto (editor de texto, cliente de sincronização) e tente novamente."
     },
+    "user_ini_unread_title": {
+      "ht": "",
+      "at": "Não foi possível ler o user.ini"
+    },
+    "user_ini_unread_body": {
+      "ht": "",
+      "at": "O Smart Citizen não conseguiu ler o user.ini, que guarda suas edições de strings:\n\n{path}\n\n{reason}\n\nO Editor de Strings não mostra essas edições. Para mantê-las seguras, nada é salvo no arquivo nem aplicado ao jogo até que ele possa ser lido, então as edições feitas agora não são mantidas. Feche qualquer programa que possa tê-lo aberto (OneDrive, uma ferramenta de backup, uma verificação de antivírus) e depois feche o Smart Citizen e abra-o novamente."
+    },
     "no_sources_body": {
       "ht": "Nenhuma fonte de dados configurada. Configure as fontes de dados na aba “Config”.",
       "at": "Nenhuma fonte de dados configurada. Configure as fontes de dados na aba “Config”."
