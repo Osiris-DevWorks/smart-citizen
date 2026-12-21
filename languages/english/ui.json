@@ -5206,14 +5206,6 @@
       "ht": "Change after that",
       "at": ""
     },
-    "theme_flying": {
-      "ht": "Flying: {ship}",
-      "at": ""
-    },
-    "theme_on_foot": {
-      "ht": "On foot",
-      "at": ""
-    },
     "tablet_lost": {
       "ht": "Smart Citizen cannot be reached. Is the overlay still running? Trying again...",
       "at": ""

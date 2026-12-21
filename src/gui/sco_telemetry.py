@@ -503,6 +503,57 @@ class _Readouts:
         self.values[name].setText(text or DASH)
 
 
+class MakerHeader(QWidget):
+    """A maker theme's header (#715), on top of the Ship tab: its logo and
+    name. Hidden in the app themes."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        row = QHBoxLayout(self)
+        row.setContentsMargins(0, 0, 0, 2)
+        row.setSpacing(10)
+        self.logo = _PlainLabel()
+        self.logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        row.addWidget(self.logo)
+        names = QVBoxLayout()
+        names.setSpacing(0)
+        self.name = _PlainLabel()
+        self.name.setObjectName(MAKER_NAME)
+        self.name.setWordWrap(True)          # a wide font's long name
+        names.addWidget(self.name)
+        row.addLayout(names, 1)
+        self._logo_file = ""
+        self.hide()
+
+    def set_colors(self, colors) -> bool:
+        """Shows the theme's maker, or hides while it has none. True when
+        it shows."""
+        maker = getattr(colors, "maker_id", "")
+        self.setVisible(bool(maker))
+        if not maker:
+            return False
+        self.name.setText(colors.maker_name)
+        if colors.logo != self._logo_file:
+            self._logo_file = colors.logo
+            self.logo.setPixmap(self._logo_pixmap(colors.logo))
+        return True
+
+    def _logo_pixmap(self, logo: str) -> QPixmap:
+        """The logo within MAKER_LOGO_WIDTH by MAKER_LOGO_HEIGHT, sharp on
+        this screen."""
+        pixmap = QPixmap(str(get_resource_path(logo)))
+        if pixmap.isNull():
+            return pixmap
+        ratio = self.devicePixelRatioF()
+        width, height = fit_logo(pixmap.width(), pixmap.height(),
+                                 MAKER_LOGO_WIDTH * ratio, MAKER_LOGO_HEIGHT * ratio)
+        pixmap = pixmap.scaled(round(width), round(height),
+                               Qt.AspectRatioMode.KeepAspectRatio,
+                               Qt.TransformationMode.SmoothTransformation)
+        pixmap.setDevicePixelRatio(ratio)
+        return pixmap
+
+
 class _TelemetrySection(QWidget):
     """What the three tabs share: a message line that says why there is
     nothing to show, over a scroll area of readouts, and the gear that picks
@@ -715,6 +766,8 @@ class ShipSection(_TelemetrySection):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._maker = MakerHeader()
+        self.body_layout.addWidget(self._maker)
         top = QHBoxLayout()
         self._name = _PlainLabel()
         self._name.setObjectName(TITLE_NAME)
@@ -798,6 +851,10 @@ class ShipSection(_TelemetrySection):
         self.register("power", "", self._power_heading)
         self.body_layout.addStretch()
         self.refresh()
+
+    def apply_colors(self, colors) -> None:
+        super().apply_colors(colors)
+        self._maker.set_colors(colors)
 
     def message_text(self) -> str:
         message = super().message_text()
@@ -946,6 +1003,8 @@ class PlayerSection(_TelemetrySection):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._maker = MakerHeader()
+        self.body_layout.addWidget(self._maker)
         top = QHBoxLayout()
         self._name = _PlainLabel()
         self._name.setObjectName(TITLE_NAME)
@@ -1092,7 +1151,6 @@ class InfoSection(_TelemetrySection):
         super().__init__(parent)
         self._hangar_timing: HangarTiming = exec_hangar.BUILTIN
         self._hangar_asked_at = 0.0
-        self._build_maker()
         self._build_clock()
         self._build_hangar()
         self._game_heading = self.heading()
@@ -1126,72 +1184,6 @@ class InfoSection(_TelemetrySection):
             self.register_rows(group, rows.captions, rows.values)
         self.register("hangar", "", self._hangar_state, *self._hangar_lights)
         self.refresh()
-
-    def _build_maker(self) -> None:
-        """A maker theme's header (#715): its logo and name, and the ship the
-        player flies. Hidden in the app themes."""
-        self._maker_box = QWidget()
-        row = QHBoxLayout(self._maker_box)
-        row.setContentsMargins(0, 0, 0, 2)
-        row.setSpacing(10)
-        self._maker_logo = _PlainLabel()
-        self._maker_logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        row.addWidget(self._maker_logo)
-        names = QVBoxLayout()
-        names.setSpacing(0)
-        self._maker_name = _PlainLabel()
-        self._maker_name.setObjectName(MAKER_NAME)
-        self._maker_name.setWordWrap(True)          # a wide font's long name
-        self._maker_line = _secondary()
-        names.addWidget(self._maker_name)
-        names.addWidget(self._maker_line)
-        row.addLayout(names, 1)
-        self._maker_logo_file = ""
-        self._maker_box.hide()
-        self.body_layout.addWidget(self._maker_box)
-
-    def apply_colors(self, colors) -> None:
-        super().apply_colors(colors)
-        maker = getattr(colors, "maker_id", "")
-        self._maker_box.setVisible(bool(maker))
-        if not maker:
-            return
-        self._maker_name.setText(colors.maker_name)
-        if colors.logo != self._maker_logo_file:
-            self._maker_logo_file = colors.logo
-            self._maker_logo.setPixmap(self._logo_pixmap(colors.logo))
-        self._fill_maker_line()
-
-    def _logo_pixmap(self, logo: str) -> QPixmap:
-        """The logo within MAKER_LOGO_WIDTH by MAKER_LOGO_HEIGHT, sharp on
-        this screen."""
-        pixmap = QPixmap(str(get_resource_path(logo)))
-        if pixmap.isNull():
-            return pixmap
-        ratio = self.devicePixelRatioF()
-        width, height = fit_logo(pixmap.width(), pixmap.height(),
-                                 MAKER_LOGO_WIDTH * ratio, MAKER_LOGO_HEIGHT * ratio)
-        pixmap = pixmap.scaled(round(width), round(height),
-                               Qt.AspectRatioMode.KeepAspectRatio,
-                               Qt.TransformationMode.SmoothTransformation)
-        pixmap.setDevicePixelRatio(ratio)
-        return pixmap
-
-    def _fill_maker_line(self) -> None:
-        """Under the maker's name: the ship flown or on foot, and nothing
-        while neither is known."""
-        if not self._maker_box.isVisibleTo(self):
-            return
-        snapshot = self.snapshot if self.status == STATUS_LIVE else None
-        ship = snapshot.ship if snapshot is not None else None
-        if ship is not None and ship.name:
-            text = tr("sco.theme_flying", ship=ship.name)
-        elif snapshot is not None and snapshot.player is not None:
-            text = tr("sco.theme_on_foot")
-        else:
-            text = ""
-        self._maker_line.setText(text)
-        self._maker_line.setVisible(bool(text))
 
     def _build_clock(self) -> None:
         """This PC's time big, then two cities in each region."""
@@ -1286,7 +1278,6 @@ class InfoSection(_TelemetrySection):
         return ""                               # always has something to show
 
     def fill(self) -> None:
-        self._fill_maker_line()
         for rows in (self._game, self._app, self._ages):
             rows.retranslate()
         self._clock_heading.setText(tr("sco.clock_heading"))

@@ -5442,14 +5442,6 @@
       "ht": "",
       "at": "Ondan sonraki değişim"
     },
-    "theme_flying": {
-      "ht": "",
-      "at": "Uçuyor: {ship}"
-    },
-    "theme_on_foot": {
-      "ht": "",
-      "at": "Yaya"
-    },
     "tablet_lost": {
       "ht": "",
       "at": "Smart Citizen'a ulaşılamıyor. Katman hâlâ çalışıyor mu? Yeniden deneniyor..."

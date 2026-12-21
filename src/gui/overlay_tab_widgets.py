@@ -40,7 +40,7 @@ GAME_SCREEN = "assets/overlay-game-screen.jpg"
 # An icon the drawer does not have is drawn on the same 24 by 24 grid.
 ICON_GRID = 24
 # The drawer's tab that carries a maker theme's logo (#715).
-INFO_TAB = "info"
+SHIP_TAB = "ship"
 # The least a button on the tab is wide, so that the short ones are one size.
 BUTTON_WIDTH = 80
 
@@ -180,10 +180,10 @@ class ScreenPicture(QWidget):
         self.update()
 
     def _tab_shown(self) -> str:
-        """The tab the drawer is drawn open on: Info with a maker's theme, so
+        """The tab the drawer is drawn open on: Ship with a maker's theme, so
         its logo shows, else the first."""
-        if OverlayColors.for_theme(self._theme).maker_id and INFO_TAB in self._tabs:
-            return INFO_TAB
+        if OverlayColors.for_theme(self._theme).maker_id and SHIP_TAB in self._tabs:
+            return SHIP_TAB
         return self._tabs[0] if self._tabs else ""
 
     def retranslate_ui(self) -> None:
@@ -394,7 +394,7 @@ class ScreenPicture(QWidget):
         """What the open tab shows: the scan decoder's switch, the search and
         the minerals with their boxes, as the Minerals tab has them. Another
         tab has its name there, and plain rows, with the maker's logo and
-        name on Info in a maker's theme."""
+        name on Ship in a maker's theme."""
         minerals, right = self._open_tab == "minerals", DRAWER_PANEL_WIDTH - 10
         text, line, grey = QColor(colors.text), QColor(colors.secondary), QColor(colors.text)
         grey.setAlpha(130)
@@ -416,7 +416,7 @@ class ScreenPicture(QWidget):
         p.drawText(title, middle, tr(
             "overlay.scan_decoder" if minerals else f"sco.section_{self._open_tab}"))
         first_row = 70
-        if self._open_tab == INFO_TAB and colors.maker_id:
+        if self._open_tab == SHIP_TAB and colors.maker_id:
             first_row = self._draw_maker(p, colors, QRectF(10, 40, right - 10, 44)) + 8
         else:
             p.setPen(QPen(line, 1))
@@ -442,7 +442,7 @@ class ScreenPicture(QWidget):
                 p.fillPath(arrow, grey)
 
     def _draw_maker(self, p: QPainter, colors: OverlayColors, box: QRectF) -> float:
-        """The Info tab's top line in a maker's theme: the logo, then the
+        """The Ship tab's top line in a maker's theme: the logo, then the
         maker's name in its heading font. Gives where it ends."""
         logo = self._logos.get(colors.logo)
         if logo is None:

@@ -5442,14 +5442,6 @@
       "ht": "",
       "at": "Changement suivant"
     },
-    "theme_flying": {
-      "ht": "",
-      "at": "En vol : {ship}"
-    },
-    "theme_on_foot": {
-      "ht": "",
-      "at": "À pied"
-    },
     "tablet_lost": {
       "ht": "",
       "at": "Smart Citizen est injoignable. La superposition tourne-t-elle encore ? Nouvel essai..."

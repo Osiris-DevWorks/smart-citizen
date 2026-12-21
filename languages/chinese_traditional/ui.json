@@ -5442,14 +5442,6 @@
       "ht": "",
       "at": "再下次切換"
     },
-    "theme_flying": {
-      "ht": "",
-      "at": "飛行中：{ship}"
-    },
-    "theme_on_foot": {
-      "ht": "",
-      "at": "步行"
-    },
     "tablet_lost": {
       "ht": "",
       "at": "無法連線 Smart Citizen。疊加層還在執行嗎？正在重試..."

@@ -5442,14 +5442,6 @@
       "ht": "",
       "at": "Cambio successivo"
     },
-    "theme_flying": {
-      "ht": "",
-      "at": "In volo: {ship}"
-    },
-    "theme_on_foot": {
-      "ht": "",
-      "at": "A piedi"
-    },
     "tablet_lost": {
       "ht": "",
       "at": "Smart Citizen non è raggiungibile. L'overlay è ancora attivo? Nuovo tentativo..."

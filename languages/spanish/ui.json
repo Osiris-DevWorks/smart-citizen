@@ -5442,14 +5442,6 @@
       "ht": "",
       "at": "Cambio siguiente"
     },
-    "theme_flying": {
-      "ht": "",
-      "at": "Volando: {ship}"
-    },
-    "theme_on_foot": {
-      "ht": "",
-      "at": "A pie"
-    },
     "tablet_lost": {
       "ht": "",
       "at": "No se puede contactar con Smart Citizen. ¿Sigue funcionando la superposición? Reintentando..."

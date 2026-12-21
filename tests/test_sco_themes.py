@@ -17,7 +17,7 @@ from src.gui import sco_overlay as so
 from src.gui.sco_overlay import (
     DEFAULT_OVERLAY_COLORS, BlueprintDrawer, OverlayColors, ScanLabelWindow, ScoOverlay,
 )
-from src.gui.sco_telemetry import STATUS_LIVE, InfoSection
+from src.gui.sco_telemetry import STATUS_LIVE, InfoSection, ShipSection
 from src.utils import sco_themes
 from src.utils.sc_telemetry import GameInfo, PlayerState, ShipState, TelemetrySnapshot
 from src.utils.settings import AppSettings
@@ -172,43 +172,44 @@ class TestOverlayColors:
         label.hide()
 
 
-# -- the Info tab's maker header ---------------------------------------------
+# -- the Ship tab's maker header ---------------------------------------------
 
 
-def _snapshot(ship_name="", class_name=""):
+def _snapshot(ship_name="Prospector", class_name="MISC_Prospector"):
     ship = ShipState(name=ship_name, class_name=class_name) if ship_name else None
     return TelemetrySnapshot(ship, PlayerState(name="Osiris"), GameInfo(state="in_game"))
 
 
-class TestInfoHeader:
+class TestShipHeader:
     def test_hidden_in_an_app_theme(self, qapp):
-        info = InfoSection()
-        info.apply_colors(OverlayColors.for_theme("scle"))
-        assert not info._maker_box.isVisibleTo(info)
+        ship = ShipSection()
+        ship.apply_colors(OverlayColors.for_theme("scle"))
+        assert not ship._maker.isVisibleTo(ship)
 
-    def test_a_maker_theme_shows_its_logo_name_and_ship(self, qapp):
+    def test_a_maker_theme_shows_its_logo_and_name_on_ship(self, qapp):
+        ship = ShipSection()
+        ship.apply_colors(OverlayColors.for_theme("misc"))
+        ship.set_status(STATUS_LIVE)
+        ship.set_state(_snapshot())
+        assert ship._maker.isVisibleTo(ship)
+        assert ship._maker.name.text() == "MISC"
+        assert not ship._maker.logo.pixmap().isNull()
+        layout = ship.body_layout
+        assert layout.itemAt(0).widget() is ship._maker      # on top
+
+    def test_info_has_no_maker_header(self, qapp):
         info = InfoSection()
         info.apply_colors(OverlayColors.for_theme("misc"))
-        assert info._maker_box.isVisibleTo(info)
-        assert info._maker_name.text() == "MISC"
-        assert not info._maker_logo.pixmap().isNull()
-        info.set_status(STATUS_LIVE)
-        info.set_state(_snapshot("Prospector", "MISC_Prospector"))
-        assert info._maker_line.text() == "Flying: Prospector"
-        info.set_state(_snapshot())
-        assert info._maker_line.text() == "On foot"
-        info.set_status("off")
-        info.set_state(None)
-        assert info._maker_line.text() == "" and info._maker_line.isHidden()
+        assert not hasattr(info, "_maker")
 
     def test_a_wide_logo_is_held_to_the_width(self, qapp):
         """Argo's logo is a strip: by height alone it filled the panel."""
         from src.gui.sco_telemetry import MAKER_LOGO_HEIGHT, MAKER_LOGO_WIDTH
 
-        info = InfoSection()
+        ship = ShipSection()
         for maker in sco_themes.MAKER_THEMES:
-            info.apply_colors(OverlayColors.for_theme(maker.id))
-            size = info._maker_logo.pixmap().deviceIndependentSize()
+            ship.apply_colors(OverlayColors.for_theme(maker.id))
+            size = ship._maker.logo.pixmap().deviceIndependentSize()
             assert size.width() <= MAKER_LOGO_WIDTH + 1, maker.id
             assert size.height() <= MAKER_LOGO_HEIGHT + 1, maker.id
 
@@ -217,7 +218,7 @@ class TestInfoHeader:
 
 
 class TestPreviewPicture:
-    def _picture(self, theme, tabs=("minerals", "info")):
+    def _picture(self, theme, tabs=("minerals", "ship")):
         from src.gui.overlay_tab_widgets import ScreenPicture
         from src.utils.sco_scan_area import DEFAULT_AREA
 
@@ -228,8 +229,8 @@ class TestPreviewPicture:
                               theme=theme)
         return picture
 
-    def test_a_maker_theme_opens_the_info_tab(self, qapp):
-        assert self._picture("drake")._open_tab == "info"
+    def test_a_maker_theme_opens_the_ship_tab(self, qapp):
+        assert self._picture("drake")._open_tab == "ship"
         assert self._picture("odw")._open_tab == "minerals"
         assert self._picture("drake", tabs=("minerals",))._open_tab == "minerals"
 

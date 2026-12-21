@@ -5442,14 +5442,6 @@
       "ht": "",
       "at": "그다음 전환"
     },
-    "theme_flying": {
-      "ht": "",
-      "at": "비행 중: {ship}"
-    },
-    "theme_on_foot": {
-      "ht": "",
-      "at": "도보"
-    },
     "tablet_lost": {
       "ht": "",
       "at": "Smart Citizen에 연결할 수 없습니다. 오버레이가 아직 실행 중인가요? 다시 시도하는 중..."
