@@ -18,7 +18,7 @@ from PyQt6.QtCore import QPoint
 from PyQt6.QtWidgets import QBoxLayout
 
 from src.gui import blueprint_tracker_tab as module
-from src.gui.tab_pieces import wrapped_tip
+from src.gui.tab_pieces import style_card_button, wrapped_tip
 from src.gui.theme import get_button_color
 from src.utils import i18n
 from src.utils.i18n import tr
@@ -47,6 +47,14 @@ def _lit(button) -> bool:
         return True
     assert not red and tip == wrapped_tip(tr(GREY_TIP)), (red, tip)
     return False
+
+
+def _red_pixels(button) -> int:
+    """How many of the button's pixels, as it draws itself, are clearly red."""
+    image = button.grab().toImage()
+    return sum(1 for x in range(image.width()) for y in range(image.height())
+               if (c := image.pixelColor(x, y)).red() > 140
+               and c.red() - max(c.green(), c.blue()) > 60)
 
 
 def _own(tab, *names: str) -> None:
@@ -205,6 +213,30 @@ class TestTextsAndThemes:
         assert len(seen) == len(THEMES)
         tab.mark_owned_clean()
         assert not _lit(tab._apply_owned_btn)
+
+    @pytest.mark.parametrize("form", ["declarations", "rule"])
+    def test_the_red_is_on_the_screen(self, make_tab, theme, monkeypatch, form):
+        """The lit text is red in its pixels too, in every theme, whether the
+        card's plain style comes as a list of declarations or as a QPushButton
+        rule, as another copy of tab_pieces.py writes it. Qt ignores a
+        declaration added after a rule, and the style's text does not show
+        that."""
+        if form == "rule":
+            def as_rule(button, lit):
+                style_card_button(button, lit)
+                if "{" not in button.styleSheet():
+                    button.setStyleSheet(f"QPushButton {{ {button.styleSheet()} }}")
+            monkeypatch.setattr(module, "style_card_button", as_rule)
+        tab = make_tab()
+        button = tab._apply_owned_btn
+        grey = button.sizeHint()
+        tab.mark_owned_dirty()
+        for name in THEMES:
+            theme(name, tab)
+            assert _red_pixels(button) > 20, name
+            assert button.sizeHint() == grey, name             # the red changes no size
+        tab.mark_owned_clean()
+        assert _red_pixels(button) == 0
 
 
 # -- the window ---------------------------------------------------------------

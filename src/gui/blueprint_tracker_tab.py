@@ -183,6 +183,16 @@ def _relabel_details_button(box: QMessageBox, shown_label: str, hidden_label: st
             box.adjustSize()
 
 
+def _with_text_color(sheet: str, color: str) -> str:
+    """A button's style sheet with its text in *color*. The card's plain style
+    can be a list of declarations or a QPushButton rule, and Qt ignores a
+    declaration added after a rule, so the color goes in a rule of its own,
+    with a list of declarations made a rule first."""
+    if "{" not in sheet:
+        sheet = f"QPushButton {{ {sheet} }}"
+    return f"{sheet} QPushButton {{ color: {color}; }}"
+
+
 class BlueprintTrackerTab(QWidget):
     """Track owned blueprints against mission POTENTIAL BLUEPRINTS rewards."""
 
@@ -1105,9 +1115,8 @@ class BlueprintTrackerTab(QWidget):
         # never shows on a button that cannot be clicked.
         style_card_button(self._apply_owned_btn, lit=False)
         if dirty:
-            self._apply_owned_btn.setStyleSheet(
-                self._apply_owned_btn.styleSheet()
-                + f" color: {get_button_color('needs_apply')};")
+            self._apply_owned_btn.setStyleSheet(_with_text_color(
+                self._apply_owned_btn.styleSheet(), get_button_color("needs_apply")))
 
     def mark_owned_dirty(self) -> None:
         """Public: light the Apply Owned Tags button back up. Called from
