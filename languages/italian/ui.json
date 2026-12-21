@@ -64,7 +64,7 @@
     },
     "set_game_folder_body": {
       "ht": "",
-      "at": "Smart Citizen deve sapere dove è installato Star Citizen prima di poter applicare le modifiche.\n\nPassaggio alla modalità Avanzata per impostare la cartella di gioco nella scheda Configurazione."
+      "at": "Smart Citizen deve sapere dove è installato Star Citizen prima di poter applicare le modifiche.\n\nPassaggio alla modalità Avanzata per impostare la cartella di gioco nella scheda Config."
     },
     "apply_enhancements_confirm_title": {
       "ht": "",
@@ -216,7 +216,7 @@
     },
     "reset_window_proportions_tooltip": {
       "ht": "",
-      "at": "Ripristina le dimensioni della finestra, il layout dei pannelli e la larghezza delle colonne dell'editor di stringhe ai valori predefiniti."
+      "at": "Ripristina le dimensioni della finestra, il layout dei pannelli e la larghezza delle colonne dell'Editor Stringhe ai valori predefiniti."
     },
     "more_tooltip": {
       "ht": "",
@@ -746,7 +746,7 @@
     },
     "data_desc": {
       "ht": "",
-      "at": "Cartella per user.ini, cache delle sorgenti, INI degli enhancement e backup. Spostala fuori dalla cartella Documenti sincronizzata con OneDrive se la pulizia della cache fallisce. La cache XML di DataForge ha un proprio percorso qui sotto — è di circa 1,2 GB, quindi il percorso predefinito la tiene automaticamente fuori da OneDrive."
+      "at": "Cartella per user.ini, cache delle sorgenti, INI dei miglioramenti e backup. Spostala fuori dalla cartella Documenti sincronizzata con OneDrive se la pulizia della cache fallisce. La cache XML di DataForge ha un proprio percorso qui sotto — è di circa 1,2 GB, quindi il percorso predefinito la tiene automaticamente fuori da OneDrive."
     },
     "app_data_label": {
       "ht": "",
@@ -902,7 +902,7 @@
     },
     "preview_apply_tooltip": {
       "ht": "",
-      "at": "Riepilogo di prova di ciò che Applica Enhancement scriverebbe — conteggio delle chiavi per sorgente (con gli Enhancement suddivisi per categoria) e un totale per stato Modificato / Migliorato / Invariato / Nuovo. Non viene scritto nulla nel gioco finché non clicchi su Applica Enhancement."
+      "at": "Riepilogo di prova di ciò che Applica Miglioramenti scriverebbe — conteggio delle chiavi per sorgente (con i Miglioramenti suddivisi per categoria) e un totale per stato Modificato / Migliorato / Invariato / Nuovo. Non viene scritto nulla nel gioco finché non clicchi su Applica Miglioramenti."
     },
     "check_updates_tooltip": {
       "ht": "",
@@ -1464,7 +1464,7 @@
     },
     "bp_scan_no_path": {
       "ht": "",
-      "at": "Non è configurato alcun percorso di installazione di Star Citizen, quindi non ci sono log da scansionare. Imposta prima la cartella di gioco nella scheda Configurazione."
+      "at": "Non è configurato alcun percorso di installazione di Star Citizen, quindi non ci sono log da scansionare. Imposta prima la cartella di gioco nella scheda Config."
     },
     "bp_scan_no_live_hotfix": {
       "ht": "",
@@ -2150,7 +2150,7 @@
   "tag_mapping_dialog": {
     "hint": {
       "ht": "",
-      "at": "Modifica come ogni valore grezzo viene visualizzato nelle lunghezze Breve / Media / Lunga. Il menu a tendina dello stile dell'elemento nel Tag Builder determina quale lunghezza viene usata."
+      "at": "Modifica come ogni valore grezzo viene visualizzato nelle lunghezze Breve / Media / Lunga. Il menu a tendina dello stile dell'elemento nel Generatore di Tag determina quale lunghezza viene usata."
     },
     "reset_btn": {
       "ht": "",
@@ -2196,7 +2196,7 @@
     },
     "no_game_path": {
       "ht": "",
-      "at": "Configura il percorso di installazione del gioco nella scheda Configurazione"
+      "at": "Configura il percorso di installazione del gioco nella scheda Config"
     },
     "missing_sources_title": {
       "ht": "",
@@ -2448,7 +2448,7 @@
     },
     "no_sources_body": {
       "ht": "",
-      "at": "Nessuna fonte configurata. Configura le fonti dati nella scheda Configurazione."
+      "at": "Nessuna fonte configurata. Configura le fonti dati nella scheda Config."
     },
     "merge_failed": {
       "ht": "",
@@ -2588,7 +2588,7 @@
     },
     "reset_proportions_body": {
       "ht": "",
-      "at": "Reimpostare le dimensioni della finestra, il layout dei pannelli e la larghezza delle colonne dell'editor di stringhe ai valori predefiniti?\n\nLe dimensioni salvate andranno perse. Le impostazioni e i dati di localizzazione non vengono modificati."
+      "at": "Reimpostare le dimensioni della finestra, il layout dei pannelli e la larghezza delle colonne dell'Editor Stringhe ai valori predefiniti?\n\nLe dimensioni salvate andranno perse. Le impostazioni e i dati di localizzazione non vengono modificati."
     },
     "export_csv_title": {
       "ht": "",
@@ -2700,7 +2700,7 @@
   "status_bar": {
     "no_strings_loaded": {
       "ht": "",
-      "at": "Nessuna stringa caricata: estrai prima da Data.p4k nella scheda Configurazione"
+      "at": "Nessuna stringa caricata: estrai prima da Data.p4k nella scheda Config"
     },
     "update_checking": {
       "ht": "",
@@ -3060,7 +3060,7 @@
     },
     "path_required_body": {
       "ht": "",
-      "at": "Nessun percorso di installazione di Star Citizen configurato e nessun dato di localizzazione in cache trovato.\n\nImposta il percorso di installazione di Star Citizen nella scheda Configurazione, quindi clicca su Estrai per caricare le stringhe di localizzazione del tuo gioco."
+      "at": "Nessun percorso di installazione di Star Citizen configurato e nessun dato di localizzazione in cache trovato.\n\nImposta il percorso di installazione di Star Citizen nella scheda Config, quindi clicca su Estrai per caricare le stringhe di localizzazione del tuo gioco."
     },
     "p4k_prompt_title": {
       "ht": "",
@@ -3465,7 +3465,7 @@
     "blueprint_tracker": {
       "title": {
         "ht": "",
-        "at": "7. Blueprint Tracker"
+        "at": "7. Tracker Blueprint"
       },
       "description": {
         "ht": "",
@@ -3535,7 +3535,7 @@
     "cfg_appearance": {
       "title": {
         "ht": "",
-        "at": "14. Configurazione: Aspetto"
+        "at": "14. Config: Aspetto"
       },
       "description": {
         "ht": "",
@@ -3545,7 +3545,7 @@
     "cfg_sc_install": {
       "title": {
         "ht": "",
-        "at": "15. Configurazione: Installazione di Star Citizen"
+        "at": "15. Config: Installazione di Star Citizen"
       },
       "description": {
         "ht": "",
@@ -3555,7 +3555,7 @@
     "cfg_data_folder": {
       "title": {
         "ht": "",
-        "at": "16. Configurazione: Dati di Smart Citizen"
+        "at": "16. Config: Dati di Smart Citizen"
       },
       "description": {
         "ht": "",
@@ -3565,7 +3565,7 @@
     "cfg_p4k_extraction": {
       "title": {
         "ht": "",
-        "at": "17. Configurazione: Localizzazione di Base"
+        "at": "17. Config: Localizzazione di Base"
       },
       "description": {
         "ht": "",
@@ -3575,7 +3575,7 @@
     "cfg_tools": {
       "title": {
         "ht": "",
-        "at": "18. Configurazione: Strumenti"
+        "at": "18. Config: Strumenti"
       },
       "description": {
         "ht": "",
@@ -3585,7 +3585,7 @@
     "cfg_backup": {
       "title": {
         "ht": "",
-        "at": "19. Configurazione: Backup Impostazioni"
+        "at": "19. Config: Backup Impostazioni"
       },
       "description": {
         "ht": "",
@@ -3595,7 +3595,7 @@
     "cfg_sc_tools": {
       "title": {
         "ht": "",
-        "at": "20. Configurazione: Strumenti di Star Citizen"
+        "at": "20. Config: Strumenti di Star Citizen"
       },
       "description": {
         "ht": "",
@@ -3666,7 +3666,7 @@
     },
     "import_done_body_no_install": {
       "ht": "",
-      "at": "Importate {applied} impostazioni e sostituzioni di stringhe per: {channels}.\n\nNessuna installazione di Star Citizen trovata su questo PC — impostala nella scheda Configurazione dopo il riavvio.\n\nSmart Citizen deve riavviarsi per caricare le impostazioni importate."
+      "at": "Importate {applied} impostazioni e sostituzioni di stringhe per: {channels}.\n\nNessuna installazione di Star Citizen trovata su questo PC — impostala nella scheda Config dopo il riavvio.\n\nSmart Citizen deve riavviarsi per caricare le impostazioni importate."
     },
     "import_done_body_restored": {
       "ht": "",
@@ -3714,7 +3714,7 @@
     },
     "post_import_no_install_body": {
       "ht": "",
-      "at": "Le tue impostazioni importate sono state caricate, ma non è ancora configurata alcuna installazione di Star Citizen. Imposta la cartella di installazione nella scheda Configurazione, poi usa Applica Miglioramenti per inserire le tue personalizzazioni nel gioco."
+      "at": "Le tue impostazioni importate sono state caricate, ma non è ancora configurata alcuna installazione di Star Citizen. Imposta la cartella di installazione nella scheda Config, poi usa Applica Miglioramenti per inserire le tue personalizzazioni nel gioco."
     },
     "post_import_no_install_title": {
       "ht": "",
@@ -5526,11 +5526,11 @@
     },
     "item_tags": {
       "ht": "",
-      "at": "Mostra i tag del Tag Builder"
+      "at": "Mostra i tag del Generatore di Tag"
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Mostra i nomi degli oggetti in Fabbricazione come li mostra il gioco, con i loro tag del Tag Builder. Le ricerche trovano anche il testo dei tag."
+      "at": "Mostra i nomi degli oggetti in Fabbricazione come li mostra il gioco, con i loro tag del Generatore di Tag. Le ricerche trovano anche il testo dei tag."
     },
     "layouts_group": {
       "ht": "",

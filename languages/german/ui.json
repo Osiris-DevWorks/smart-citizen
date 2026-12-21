@@ -64,7 +64,7 @@
     },
     "set_game_folder_body": {
       "ht": "",
-      "at": "Smart Citizen muss wissen, wo Star Citizen installiert ist, bevor Änderungen angewendet werden können.\n\nWechsel in den erweiterten Modus, damit du den Spieleordner im Konfig-Tab festlegen kannst."
+      "at": "Smart Citizen muss wissen, wo Star Citizen installiert ist, bevor Änderungen angewendet werden können.\n\nWechsel in den erweiterten Modus, damit du den Spieleordner im Konfiguration-Tab festlegen kannst."
     },
     "apply_enhancements_confirm_title": {
       "ht": "",
@@ -1616,7 +1616,7 @@
     },
     "ships_per_type_tooltip": {
       "ht": "",
-      "at": "Wie viele Schiffe jeder Typ unter Schiffstypen in den Missionsdetails auflistet. Ein Typ mit mehr nennt seine größten und kleinsten, mit der Zahl der übrigen dazwischen. Wirkt beim nächsten Erzeugen der Verbesserungen."
+      "at": "Wie viele Schiffe jeder Typ unter Schiffstypen in den Missionsdetails auflistet. Ein Typ mit mehr nennt seine größten und kleinsten, mit der Zahl der übrigen dazwischen. Wirkt sich beim nächsten „Erweiterungen erstellen“ aus."
     },
     "mission_field_reputation": {
       "ht": "",
@@ -1636,7 +1636,7 @@
     },
     "mission_detail_fields_note": {
       "ht": "",
-      "at": "Nicht angehakte Felder werden aus den Missionsbeschreibungen weggelassen. Wird beim nächsten „Erweiterungen erzeugen“ angewendet."
+      "at": "Nicht angehakte Felder werden aus den Missionsbeschreibungen weggelassen. Wird beim nächsten „Erweiterungen erstellen“ angewendet."
     },
     "stats_prepend_cb": {
       "ht": "",
@@ -1684,11 +1684,11 @@
     },
     "forge_status_not_extracted": {
       "ht": "",
-      "at": "DataForge: noch nicht extrahiert — klicke auf „Erweiterungen erzeugen“, um zu beginnen"
+      "at": "DataForge: noch nicht extrahiert — klicke auf „Erweiterungen erstellen“, um zu beginnen"
     },
     "forge_status_outdated": {
       "ht": "",
-      "at": "DataForge: Cache veraltet — klicke auf „Erweiterungen erzeugen“, um neu zu extrahieren und zu aktualisieren"
+      "at": "DataForge: Cache veraltet — klicke auf „Erweiterungen erstellen“, um neu zu extrahieren und zu aktualisieren"
     },
     "forge_status_up_to_date": {
       "ht": "",
@@ -1828,7 +1828,7 @@
     },
     "rs_ore_name_annotations_tooltip": {
       "ht": "",
-      "at": "Hängt die Basis-Ressourcensignatur jedes abbaubaren Erzes an dessen Anzeigenamen an (z. B. „Aluminium (RS 4285)“), sodass sie überall erscheint, wo das Spiel diesen Namen anzeigt — einschließlich des Missions-Trackers. Unabhängig von den Ressourcensignaturen unter Missions-Detailfeldern. Wird beim nächsten Generieren von Verbesserungen wirksam."
+      "at": "Hängt die Basis-Ressourcensignatur jedes abbaubaren Erzes an dessen Anzeigenamen an (z. B. „Aluminium (RS 4285)“), sodass sie überall erscheint, wo das Spiel diesen Namen anzeigt — einschließlich des Missions-Trackers. Unabhängig von den Ressourcensignaturen unter Missions-Detailfeldern. Wirkt sich beim nächsten „Erweiterungen erstellen“ aus."
     }
   },
   "blueprint_tracker": {
@@ -2564,7 +2564,7 @@
     },
     "suppressed_errors_suffix": {
       "ht": "",
-      "at": "\n\n(+{count} weitere Fehler unterdrückt — Details im Log-Tab)"
+      "at": "\n\n(+{count} weitere Fehler unterdrückt — Details im Protokoll-Tab)"
     },
     "failed_to_delete_global_ini": {
       "ht": "",
@@ -2756,7 +2756,7 @@
     },
     "enhancement_generation_failed": {
       "ht": "",
-      "at": "Erzeugung der Erweiterungen fehlgeschlagen — Details im Log-Tab"
+      "at": "Erzeugung der Erweiterungen fehlgeschlagen — Details im Protokoll-Tab"
     },
     "enhancement_generation_stopped": {
       "ht": "",
@@ -3060,7 +3060,7 @@
     },
     "path_required_body": {
       "ht": "",
-      "at": "Es ist kein Star-Citizen-Installationspfad konfiguriert und es wurden keine zwischengespeicherten Lokalisierungsdaten gefunden.\n\nBitte lege deinen Star-Citizen-Installationspfad im Konfig-Tab fest und klicke dann auf Extrahieren, um die Lokalisierungsstrings deines Spiels zu laden."
+      "at": "Es ist kein Star-Citizen-Installationspfad konfiguriert und es wurden keine zwischengespeicherten Lokalisierungsdaten gefunden.\n\nBitte lege deinen Star-Citizen-Installationspfad im Konfiguration-Tab fest und klicke dann auf Extrahieren, um die Lokalisierungsstrings deines Spiels zu laden."
     },
     "p4k_prompt_title": {
       "ht": "",
@@ -3084,7 +3084,7 @@
     },
     "generate_dialog_title": {
       "ht": "",
-      "at": "Erweiterungen erzeugen"
+      "at": "Erweiterungen erstellen"
     },
     "category_singular": {
       "ht": "",
@@ -3136,7 +3136,7 @@
     },
     "dataforge_extraction_error_body": {
       "ht": "",
-      "at": "DataForge-Extraktion fehlgeschlagen:\n\n{message}\n\nDetails im Log-Tab."
+      "at": "DataForge-Extraktion fehlgeschlagen:\n\n{message}\n\nDetails im Protokoll-Tab."
     },
     "dataforge_extracted_generating": {
       "ht": "",
@@ -3144,7 +3144,7 @@
     },
     "dataforge_extraction_failed": {
       "ht": "",
-      "at": "DataForge-Extraktion fehlgeschlagen — Details im Log-Tab"
+      "at": "DataForge-Extraktion fehlgeschlagen — Details im Protokoll-Tab"
     },
     "dataforge_running_title": {
       "ht": "",
@@ -3216,7 +3216,7 @@
     },
     "dataforge_timeout": {
       "ht": "",
-      "at": "Die Konvertierung der Spieldatenbank hat länger als 30 Minuten gedauert und wurde abgebrochen.\n\nGefundene Datenbank: {dcb} ({size} MB) unter:\n{path}\n\nEine intakte Installation konvertiert in deutlich unter einer Minute. Meist bedeutet das, dass Smart Citizen den falschen Star-Citizen-Ordner liest. Eine alte oder übrig gebliebene Installation auf Ihrem Laufwerk wirkt gültig, enthält aber veraltete Spieldateien.\n\nÖffnen Sie den RSI Launcher und prüfen Sie den dort angezeigten Installationspfad. Stimmt er nicht mit dem obigen Pfad überein, korrigieren Sie ihn im Config-Tab von Smart Citizen. Ist es derselbe Pfad, führen Sie stattdessen \"Verify Files\" im Launcher aus."
+      "at": "Die Konvertierung der Spieldatenbank hat länger als 30 Minuten gedauert und wurde abgebrochen.\n\nGefundene Datenbank: {dcb} ({size} MB) unter:\n{path}\n\nEine intakte Installation konvertiert in deutlich unter einer Minute. Meist bedeutet das, dass Smart Citizen den falschen Star-Citizen-Ordner liest. Eine alte oder übrig gebliebene Installation auf Ihrem Laufwerk wirkt gültig, enthält aber veraltete Spieldateien.\n\nÖffnen Sie den RSI Launcher und prüfen Sie den dort angezeigten Installationspfad. Stimmt er nicht mit dem obigen Pfad überein, korrigieren Sie ihn im Konfiguration-Tab von Smart Citizen. Ist es derselbe Pfad, führen Sie stattdessen \"Verify Files\" im Launcher aus."
     },
     "no_space_dataforge": {
       "ht": "",
@@ -3662,7 +3662,7 @@
     },
     "import_done_body_detected": {
       "ht": "",
-      "at": "{applied} Einstellungen und Text-Overrides importiert für: {channels}.\n\nDer Star-Citizen-Ordner aus dem Backup existiert nicht auf diesem PC und wurde daher automatisch erkannt:\n{root}\n\nSmart Citizen muss neu starten, um deine importierten Einstellungen zu laden. Nach dem Neustart wird angeboten, deine Verbesserungen neu zu generieren und anzuwenden."
+      "at": "{applied} Einstellungen und Text-Overrides importiert für: {channels}.\n\nDer Star-Citizen-Ordner aus dem Backup existiert nicht auf diesem PC und wurde daher automatisch erkannt:\n{root}\n\nSmart Citizen muss neu starten, um deine importierten Einstellungen zu laden. Nach dem Neustart wird angeboten, deine Erweiterungen neu zu generieren und anzuwenden."
     },
     "import_done_body_no_install": {
       "ht": "",
@@ -3670,7 +3670,7 @@
     },
     "import_done_body_restored": {
       "ht": "",
-      "at": "{applied} Einstellungen und Text-Overrides importiert für: {channels}.\n\nDein Star-Citizen-Ordner wurde aus dem Backup wiederhergestellt:\n{root}\n\nSmart Citizen muss neu starten, um deine importierten Einstellungen zu laden. Nach dem Neustart wird angeboten, deine Verbesserungen neu zu generieren und anzuwenden."
+      "at": "{applied} Einstellungen und Text-Overrides importiert für: {channels}.\n\nDein Star-Citizen-Ordner wurde aus dem Backup wiederhergestellt:\n{root}\n\nSmart Citizen muss neu starten, um deine importierten Einstellungen zu laden. Nach dem Neustart wird angeboten, deine Erweiterungen neu zu generieren und anzuwenden."
     },
     "import_done_title": {
       "ht": "",
@@ -3698,7 +3698,7 @@
     },
     "post_import_apply_body": {
       "ht": "",
-      "at": "Deine Einstellungen wurden importiert. Der letzte Schritt besteht darin, deine Verbesserungen aus den Spieldateien dieses PCs zu erstellen und in das Spiel zu schreiben.\n\nBackups speichern deine Einstellungen, nicht den generierten Spieltext, daher muss dies einmal auf jedem neuen PC erfolgen. Es dauert normalerweise nur wenige Minuten — beim ersten Mal etwas länger, während deine Spieldateien entpackt werden.\n\nDu kannst dies auch später mit der Schaltfläche „Verbesserungen anwenden“ erledigen."
+      "at": "Deine Einstellungen wurden importiert. Der letzte Schritt besteht darin, deine Erweiterungen aus den Spieldateien dieses PCs zu erstellen und in das Spiel zu schreiben.\n\nBackups speichern deine Einstellungen, nicht den generierten Spieltext, daher muss dies einmal auf jedem neuen PC erfolgen. Es dauert normalerweise nur wenige Minuten — beim ersten Mal etwas länger, während deine Spieldateien entpackt werden.\n\nDu kannst dies auch später mit der Schaltfläche „Erweiterungen anwenden“ erledigen."
     },
     "post_import_apply_later_btn": {
       "ht": "",
@@ -3714,7 +3714,7 @@
     },
     "post_import_no_install_body": {
       "ht": "",
-      "at": "Deine importierten Einstellungen wurden geladen, aber es ist noch keine Star-Citizen-Installation konfiguriert. Lege den Installationsordner im Tab „Konfiguration“ fest und verwende dann „Verbesserungen anwenden“, um deine Anpassungen in das Spiel zu übernehmen."
+      "at": "Deine importierten Einstellungen wurden geladen, aber es ist noch keine Star-Citizen-Installation konfiguriert. Lege den Installationsordner im Tab „Konfiguration“ fest und verwende dann „Erweiterungen anwenden“, um deine Anpassungen in das Spiel zu übernehmen."
     },
     "post_import_no_install_title": {
       "ht": "",
@@ -5526,11 +5526,11 @@
     },
     "item_tags": {
       "ht": "",
-      "at": "Tag-Builder-Tags anzeigen"
+      "at": "Tags des Tag-Generators anzeigen"
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Zeigt Gegenstandsnamen in Herstellung so, wie das Spiel sie zeigt, mit ihren Tag-Builder-Tags. Die Suche findet auch den Text der Tags."
+      "at": "Zeigt Gegenstandsnamen in Herstellung so, wie das Spiel sie zeigt, mit ihren Tags aus dem Tag-Generator. Die Suche findet auch den Text der Tags."
     },
     "layouts_group": {
       "ht": "",

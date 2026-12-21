@@ -192,7 +192,7 @@
     },
     "editor_tooltip": {
       "ht": "",
-      "at": "Mostrar/ocultar el Editor de cadenas acoplado lateralmente, un lienzo más grande para editar el valor personalizado de la fila seleccionada"
+      "at": "Mostrar/ocultar el Editor de textos acoplado lateralmente, un lienzo más grande para editar el valor personalizado de la fila seleccionada"
     },
     "help_tooltip": {
       "ht": "",
@@ -216,7 +216,7 @@
     },
     "reset_window_proportions_tooltip": {
       "ht": "",
-      "at": "Restaura el tamaño de la ventana, la disposición de los paneles y el ancho de las columnas del editor de cadenas a sus valores predeterminados."
+      "at": "Restaura el tamaño de la ventana, la disposición de los paneles y el ancho de las columnas del Editor de textos a sus valores predeterminados."
     },
     "more_tooltip": {
       "ht": "",
@@ -496,7 +496,7 @@
     },
     "editor_dock_title": {
       "ht": "",
-      "at": "Editor de cadenas"
+      "at": "Editor de textos"
     },
     "no_row_selected": {
       "ht": "",
@@ -512,7 +512,7 @@
     },
     "editor_placeholder": {
       "ht": "",
-      "at": "Selecciona una fila en la tabla del Editor de cadenas para editar aquí su valor personalizado."
+      "at": "Selecciona una fila en la tabla del Editor de textos para editar aquí su valor personalizado."
     },
     "context_copy_cell": {
       "ht": "",
@@ -1464,7 +1464,7 @@
     },
     "bp_scan_no_path": {
       "ht": "",
-      "at": "No hay ninguna ruta de instalación de Star Citizen configurada, así que no hay registros que escanear. Configura primero la carpeta del juego en la pestaña Config."
+      "at": "No hay ninguna ruta de instalación de Star Citizen configurada, así que no hay registros que escanear. Configura primero la carpeta del juego en la pestaña Configuración."
     },
     "bp_scan_no_live_hotfix": {
       "ht": "",
@@ -2588,7 +2588,7 @@
     },
     "reset_proportions_body": {
       "ht": "",
-      "at": "¿Restablecer el tamaño de la ventana, la disposición de los paneles y el ancho de las columnas del editor de cadenas a sus valores predeterminados?\n\nSe olvidarán los tamaños guardados. Su configuración y sus datos de localización no se ven afectados."
+      "at": "¿Restablecer el tamaño de la ventana, la disposición de los paneles y el ancho de las columnas del Editor de textos a sus valores predeterminados?\n\nSe olvidarán los tamaños guardados. Su configuración y sus datos de localización no se ven afectados."
     },
     "export_csv_title": {
       "ht": "",
@@ -2700,7 +2700,7 @@
   "status_bar": {
     "no_strings_loaded": {
       "ht": "",
-      "at": "No hay cadenas cargadas: extrae primero desde Data.p4k en la pestaña Config"
+      "at": "No hay cadenas cargadas: extrae primero desde Data.p4k en la pestaña Configuración"
     },
     "update_checking": {
       "ht": "Comprobando...",
@@ -3216,7 +3216,7 @@
     },
     "dataforge_timeout": {
       "ht": "",
-      "at": "La conversión de la base de datos del juego superó los 30 minutos y se detuvo.\n\nBase de datos encontrada: {dcb} ({size} MB) en:\n{path}\n\nUna instalación correcta se convierte en mucho menos de un minuto. Normalmente esto significa que Smart Citizen está leyendo la carpeta equivocada de Star Citizen. Una instalación antigua o sobrante en tu disco parece válida pero contiene archivos de juego desactualizados.\n\nAbre el RSI Launcher y comprueba la ubicación de instalación que muestra. Si no coincide con la ruta de arriba, corrígela en la pestaña Config de Smart Citizen. Si coincide, ejecuta \"Verify Files\" en el launcher."
+      "at": "La conversión de la base de datos del juego superó los 30 minutos y se detuvo.\n\nBase de datos encontrada: {dcb} ({size} MB) en:\n{path}\n\nUna instalación correcta se convierte en mucho menos de un minuto. Normalmente esto significa que Smart Citizen está leyendo la carpeta equivocada de Star Citizen. Una instalación antigua o sobrante en tu disco parece válida pero contiene archivos de juego desactualizados.\n\nAbre el RSI Launcher y comprueba la ubicación de instalación que muestra. Si no coincide con la ruta de arriba, corrígela en la pestaña Configuración de Smart Citizen. Si coincide, ejecuta \"Verify Files\" en el launcher."
     },
     "no_space_dataforge": {
       "ht": "",
@@ -3499,7 +3499,7 @@
       },
       "description": {
         "ht": "",
-        "at": "La fila de cajas de búsqueda bajo los encabezados filtra la tabla mientras escribes. Cada caja se limita a su propia columna (Clave, Valor por defecto, Valor actual, Valor personalizado); los filtros de varias columnas se combinan con Y. Pulsa la × dentro de una caja para limpiarla."
+        "at": "La fila de cajas de búsqueda bajo los encabezados filtra la tabla mientras escribes. Cada caja se limita a su propia columna (Clave, Valor predeterminado, Valor actual, Valor personalizado); los filtros de varias columnas se combinan con Y. Pulsa la × dentro de una caja para limpiarla."
       }
     },
     "editor": {
@@ -3535,7 +3535,7 @@
     "cfg_appearance": {
       "title": {
         "ht": "",
-        "at": "14. Config: Apariencia"
+        "at": "14. Configuración: Apariencia"
       },
       "description": {
         "ht": "",
@@ -3545,7 +3545,7 @@
     "cfg_sc_install": {
       "title": {
         "ht": "",
-        "at": "15. Config: Instalación de Star Citizen"
+        "at": "15. Configuración: Instalación de Star Citizen"
       },
       "description": {
         "ht": "",
@@ -3555,7 +3555,7 @@
     "cfg_data_folder": {
       "title": {
         "ht": "",
-        "at": "16. Config: Datos de Smart Citizen"
+        "at": "16. Configuración: Datos de Smart Citizen"
       },
       "description": {
         "ht": "",
@@ -3565,7 +3565,7 @@
     "cfg_p4k_extraction": {
       "title": {
         "ht": "",
-        "at": "17. Config: Localización base"
+        "at": "17. Configuración: Localización base"
       },
       "description": {
         "ht": "",
@@ -3575,7 +3575,7 @@
     "cfg_tools": {
       "title": {
         "ht": "",
-        "at": "18. Config: Herramientas"
+        "at": "18. Configuración: Herramientas"
       },
       "description": {
         "ht": "",
@@ -3585,7 +3585,7 @@
     "cfg_backup": {
       "title": {
         "ht": "",
-        "at": "19. Config: Copia de seguridad de ajustes"
+        "at": "19. Configuración: Copia de seguridad de ajustes"
       },
       "description": {
         "ht": "",
@@ -3595,7 +3595,7 @@
     "cfg_sc_tools": {
       "title": {
         "ht": "",
-        "at": "20. Config: Herramientas de Star Citizen"
+        "at": "20. Configuración: Herramientas de Star Citizen"
       },
       "description": {
         "ht": "",
@@ -4580,7 +4580,7 @@
     },
     "telemetry_off": {
       "ht": "",
-      "at": "La telemetría del juego está desactivada. Activa «Leer la telemetría del juego» en la pestaña Overlay y reinicia Star Citizen."
+      "at": "La telemetría del juego está desactivada. Activa «Leer la telemetría del juego» en la pestaña Superposición y reinicia Star Citizen."
     },
     "telemetry_no_reader": {
       "ht": "",
@@ -5526,11 +5526,11 @@
     },
     "item_tags": {
       "ht": "",
-      "at": "Mostrar etiquetas del Tag Builder"
+      "at": "Mostrar etiquetas del Generador de etiquetas"
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Muestra los nombres de objetos en Fabricación como los muestra el juego, con sus etiquetas del Tag Builder. Las búsquedas también encuentran el texto de las etiquetas."
+      "at": "Muestra los nombres de objetos en Fabricación como los muestra el juego, con sus etiquetas del Generador de etiquetas. Las búsquedas también encuentran el texto de las etiquetas."
     },
     "layouts_group": {
       "ht": "",

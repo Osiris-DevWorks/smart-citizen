@@ -1616,7 +1616,7 @@
     },
     "ships_per_type_tooltip": {
       "ht": "",
-      "at": "任務詳情的艦船類型中，每種類型最多列出多少艘艦船。超出的類型列出最大和最小的艦船，中間註明其餘的數量。下次產生增強時生效。"
+      "at": "任務詳情的艦船類型中，每種類型最多列出多少艘艦船。超出的類型列出最大和最小的艦船，中間註明其餘的數量。將在下次“生成增強內容”時生效。"
     },
     "mission_field_reputation": {
       "ht": "",
@@ -3216,7 +3216,7 @@
     },
     "dataforge_timeout": {
       "ht": "",
-      "at": "遊戲資料庫轉換超過 30 分鐘已被中止。\n\n找到的資料庫：{dcb}（{size} MB），位於：\n{path}\n\n正常安裝的轉換用時遠少於一分鐘。這通常表示 Smart Citizen 讀取了錯誤的星際公民資料夾。驅動器上殘留的舊安裝看起來有效，但包含過時的遊戲檔案。\n\n請開啟 RSI Launcher 檢視其顯示的安裝位置。如果與上面的路徑不同，請在 Smart Citizen 的 Config 標籤頁中更正。如果路徑相同，請改為在啟動器中執行 Verify Files。"
+      "at": "遊戲資料庫轉換超過 30 分鐘已被中止。\n\n找到的資料庫：{dcb}（{size} MB），位於：\n{path}\n\n正常安裝的轉換用時遠少於一分鐘。這通常表示 Smart Citizen 讀取了錯誤的星際公民資料夾。驅動器上殘留的舊安裝看起來有效，但包含過時的遊戲檔案。\n\n請開啟 RSI Launcher 檢視其顯示的安裝位置。如果與上面的路徑不同，請在 Smart Citizen 的配置標籤頁中更正。如果路徑相同，請改為在啟動器中執行 Verify Files。"
     },
     "no_space_dataforge": {
       "ht": "",
@@ -3322,11 +3322,11 @@
     },
     "refused_game_running_body": {
       "ht": "",
-      "at": "Smart Citizen 無法寫入：\n{path}\n\nStar Citizen 正在執行並開啟了該檔案。請關閉遊戲，然後再次點擊「套用」。"
+      "at": "Smart Citizen 無法寫入：\n{path}\n\nStar Citizen 正在執行並開啟了該檔案。請關閉遊戲，然後再次點擊「應用」。"
     },
     "refused_body": {
       "ht": "",
-      "at": "Windows 不允許 Smart Citizen 寫入：\n{path}\n\n請嘗試以下步驟，然後再次點擊「套用」：\n1. 關閉 Star Citizen 和 RSI Launcher。\n2. 在 Windows 安全性中開啟「病毒與威脅防護」>「勒索軟體防護」，在「受控制的資料夾存取權」中允許 Smart Citizen。如有其他防毒軟體，也請在其中允許。\n3. 如果遊戲安裝在 Program Files 中，請以滑鼠右鍵點擊 Smart Citizen 並選擇「以系統管理員身分執行」。"
+      "at": "Windows 不允許 Smart Citizen 寫入：\n{path}\n\n請嘗試以下步驟，然後再次點擊「應用」：\n1. 關閉 Star Citizen 和 RSI Launcher。\n2. 在 Windows 安全性中開啟「病毒與威脅防護」>「勒索軟體防護」，在「受控制的資料夾存取權」中允許 Smart Citizen。如有其他防毒軟體，也請在其中允許。\n3. 如果遊戲安裝在 Program Files 中，請以滑鼠右鍵點擊 Smart Citizen 並選擇「以系統管理員身分執行」。"
     }
   },
   "test_plan": {
@@ -3579,7 +3579,7 @@
       },
       "description": {
         "ht": "",
-        "at": "透過衝突處理對話框將外部 INI 匯入你的覆蓋項。重設目前頻道的 user.ini（會先備份），或用「恢復 user.ini」找回之前的副本。預覽會顯示「套用」將寫入的內容，「檢查更新」會尋找新版本。"
+        "at": "透過衝突處理對話框將外部 INI 匯入你的覆蓋項。重設目前頻道的 user.ini（會先備份），或用「恢復 user.ini」找回之前的副本。預覽會顯示「應用」將寫入的內容，「檢查更新」會尋找新版本。"
       }
     },
     "cfg_backup": {
@@ -4580,7 +4580,7 @@
     },
     "telemetry_off": {
       "ht": "",
-      "at": "遊戲遙測已關閉。請在「覆蓋層」分頁開啟「讀取遊戲遙測」，然後重新啟動 Star Citizen。"
+      "at": "遊戲遙測已關閉。請在「疊加層」分頁開啟「讀取遊戲遙測」，然後重新啟動 Star Citizen。"
     },
     "telemetry_no_reader": {
       "ht": "",
@@ -4884,7 +4884,7 @@
     },
     "telemetry_enhancements": {
       "ht": "",
-      "at": "增強"
+      "at": "增強內容"
     },
     "telemetry_age_now": {
       "ht": "",
@@ -5526,11 +5526,11 @@
     },
     "item_tags": {
       "ht": "",
-      "at": "顯示 Tag Builder 標籤"
+      "at": "顯示標籤生成器的標籤"
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "在製造中按遊戲中的樣子顯示物品名稱，並帶上 Tag Builder 標籤。搜尋也會比對標籤文字。"
+      "at": "在製造中按遊戲中的樣子顯示物品名稱，並帶上標籤生成器的標籤。搜尋也會比對標籤文字。"
     },
     "layouts_group": {
       "ht": "",
