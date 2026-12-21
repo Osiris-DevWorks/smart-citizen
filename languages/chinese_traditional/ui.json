@@ -466,6 +466,10 @@
       "ht": "",
       "at": "選擇一行以預覽其渲染後的文字。"
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "（空）"
+    },
     "context_underline": {
       "ht": "",
       "at": "下劃線"

@@ -466,6 +466,10 @@
       "ht": "Sélectionnez une ligne pour prévisualiser son texte.",
       "at": "Sélectionnez une ligne pour prévisualiser son texte."
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(vide)"
+    },
     "context_underline": {
       "ht": "",
       "at": "Souligner"

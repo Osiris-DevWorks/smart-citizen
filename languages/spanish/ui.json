@@ -466,6 +466,10 @@
       "ht": "Selecciona una fila para previsualizar su texto renderizado.",
       "at": ""
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(vacío)"
+    },
     "context_underline": {
       "ht": "Subrayar",
       "at": ""

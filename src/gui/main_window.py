@@ -816,7 +816,8 @@ def _render_preview_html(key: str, raw: str, stamp: str | None = None) -> str:
     if stamp:
         raw = (raw or "") + _LOC_LINE_BREAK * 2 + stamp
     if not raw:
-        body = "<em style='color:#888;'>(empty)</em>"
+        # A string with no text says so in the app's language.
+        body = f"<em style='color:#888;'>{_html_mod.escape(tr('strings_tab.preview_empty'))}</em>"
     else:
         escaped = _html_mod.escape(raw)
         # Literal backslash-n in the INI → actual line break. Handle the
@@ -5925,8 +5926,15 @@ class MainWindow(QMainWindow):
         self.filter_header.update_column_names(new_column_names)
         self._model.retranslate()
 
-        # Preview pane placeholder
+        # Preview pane placeholder, and the preview of the row picked, made
+        # before the switch: a string with no text says so in the app's language.
         self.preview_pane.setPlaceholderText(tr("strings_tab.preview_placeholder"))
+        current = self.table.selectionModel().currentIndex()
+        if self.entries and current.isValid():
+            try:
+                self._show_preview(self.entries[self._entry_index_for_row(current.row())])
+            except (IndexError, AttributeError):
+                pass
 
         # Status label (only update if no data is loaded — otherwise it shows row count)
         if not self.entries:
@@ -8348,11 +8356,7 @@ class MainWindow(QMainWindow):
             sel = sel_model.currentIndex()
             if sel.isValid() and top_left.row() <= sel.row() <= bottom_right.row():
                 try:
-                    entry = self.entries[self._entry_index_for_row(sel.row())]
-                    raw = entry.custom_value or entry.original_value or ""
-                    self.preview_pane.setHtml(
-                        _render_preview_html(entry.key, raw, stamp=_journal_stamp_for_entry(entry))
-                    )
+                    self._show_preview(self.entries[self._entry_index_for_row(sel.row())])
                 except (IndexError, AttributeError):
                     pass
 
@@ -8391,11 +8395,16 @@ class MainWindow(QMainWindow):
             self.preview_pane.clear()
             self._clear_editor_dock()
             return
+        self._show_preview(entry)
+        self._load_editor_dock_from_row(current.row())
+
+    def _show_preview(self, entry) -> None:
+        """Show *entry* in the preview pane as the game shows it: the user's
+        own text, or the current one."""
         raw = entry.custom_value or entry.original_value or ""
         self.preview_pane.setHtml(
             _render_preview_html(entry.key, raw, stamp=_journal_stamp_for_entry(entry))
         )
-        self._load_editor_dock_from_row(current.row())
 
     @pyqtSlot()
     def apply_filters(self):

@@ -466,6 +466,10 @@
       "ht": "",
       "at": "Seleziona una riga per visualizzare l'anteprima del testo."
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(vuoto)"
+    },
     "context_underline": {
       "ht": "",
       "at": "Sottolinea"

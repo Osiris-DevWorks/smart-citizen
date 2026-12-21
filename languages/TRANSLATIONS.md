@@ -1239,3 +1239,7 @@ Help said Ctrl+Shift+C copies the filtered rows in key=value format, in English 
 ## 4.0.0 pre-release docs pass
 
 The overlay follows the monitor Star Citizen is on (#573), so "on your main screen" was taken out of the tour's overlay step (`tutorial.overlay.description`) and the Help's overlay paragraph in every language, with the rest of each sentence kept as it was. The Legal tab's local data list gained a Smart Sync bullet, and its network section now says five cases (it lists five since the Commodity tab). Both were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and are open for review.
+
+## The preview's "(empty)" (4.0.1)
+
+The String Editor's preview showed "(empty)" in English for a string with no text, in every language. It now shows `strings_tab.preview_empty`, AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty). All of it is open for review.

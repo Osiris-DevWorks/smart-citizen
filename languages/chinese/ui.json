@@ -466,6 +466,10 @@
       "ht": "",
       "at": "选择一行以预览其渲染后的文本。"
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "（空）"
+    },
     "context_underline": {
       "ht": "",
       "at": "下划线"
