@@ -518,6 +518,7 @@ class _ColumnStub:
         from PyQt6.QtWidgets import QTableView
         from src.gui.main_window import MainWindow
 
+        self.entries = []
         self.table = QTableView()
         self.table.setModel(_widths_model(self.N_COLUMNS))
         self.filter_header = self.table.horizontalHeader()

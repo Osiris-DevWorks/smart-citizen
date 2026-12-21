@@ -40,7 +40,8 @@ from src.gui.markdown_renderer import markdown_to_html as _md_to_html
 from src.gui.string_table_model import (
     StringTableModel, COL_CATEGORY, COL_KEY, COL_DEFAULT, COL_CURRENT,
     COL_STAR, COL_ORDER, COL_CUSTOM, COL_STATUS, COL_OWNED,
-    STATUS_FILTER_KEYS, category_label, status_filter_label, status_label,
+    STATUS_FILTER_KEYS, STATUS_LABEL_KEYS, category_label, status_filter_label,
+    status_label, widest_text,
 )
 from src.gui.theme import (
     BRAND_FONT_FAMILY, get_button_color, get_button_text_color,
@@ -2587,8 +2588,7 @@ class MainWindow(QMainWindow):
         Verified against Qt's own output at four viewport widths (1886, 1200,
         900, 628 -- exact match at every one):
 
-        * a ResizeToContents column takes sectionSizeHint, which already
-          accounts for both the header label and the visible cell contents;
+        * a ResizeToContents column takes its hint (_section_size_hints);
         * the Stretch columns split whatever is left in equal shares, with
           the leftover remainder handed one pixel at a time to the first of
           them. Stretch notably does NOT floor at sectionSizeHint -- at a
@@ -2623,14 +2623,11 @@ class MainWindow(QMainWindow):
         return widths
 
     def _section_size_hints(self, header, count: int) -> list[int]:
-        """Per-column content hints, cached between data loads.
+        """How wide each column wants to be, cached between data loads.
 
-        sectionSizeHint delegates to QTableView.sizeHintForColumn, which walks
-        every row currently in the viewport and asks each delegate for a size
-        hint -- roughly 270 delegate calls across nine columns at a typical
-        row count. _default_column_widths runs from the viewport's resize
-        event, so uncached this repeated that walk on every frame of a window
-        drag, with two columns carrying custom delegates.
+        _default_column_widths runs from the viewport's resize event, and the
+        categories are looked up among every string, so uncached this would
+        repeat that on every frame of a window drag.
 
         The hints only move when the data, the font or the translations do,
         never when the window is dragged, so the cache is dropped at those
@@ -2640,6 +2637,13 @@ class MainWindow(QMainWindow):
         if cache is not None and len(cache) == count:
             return list(cache)
         hints = [header.sectionSizeHint(i) for i in range(count)]
+        # That is the heading's width. These two columns hold words from a
+        # short list, so they are made wide enough for the longest of them,
+        # wherever in the table it is ("Unmodified" was always cut off).
+        for column, words in (
+                (COL_CATEGORY, {category_label(e.category) for e in self.entries}),
+                (COL_STATUS, {status_label(status) for status in STATUS_LABEL_KEYS})):
+            hints[column] = max(hints[column], widest_text(self.table, words))
         self._section_hint_cache = hints
         return list(hints)
 
@@ -3813,6 +3817,11 @@ class MainWindow(QMainWindow):
                     AppSettings.get_favorite_prefix(),
                 )
                 self.apply_filters()
+                # The Category column fits the categories loaded, so it is
+                # fitted again, as after an async load. No-op once the user
+                # has taken the columns over.
+                self._invalidate_section_size_hints()
+                QTimer.singleShot(0, self._apply_default_column_layout)
                 # #569, before the rebuild's rename
                 self._language_name_tables = language_tables.result()
                 self._rebuild_blueprint_metadata()  # #157 follow-up: filter data
