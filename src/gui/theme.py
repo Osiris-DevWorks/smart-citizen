@@ -71,7 +71,7 @@ _SECONDARY_TEXT_COLORS = {
 # dark uses Material 300 so buttons read softer against the dark background.
 # "needs_apply" is the attention-red used by the dirty-tracking system
 # (Apply Enhancements' background when a change is pending; the text color
-# on Generate Enhancements / Save Tag Changes / Apply Owned Tags when they
+# on Apply Owned Tags and the Favorites' Apply when they
 # light up) — kept in this per-theme palette rather than a hardcoded hex so
 # it stays visually consistent with each theme's own saturation/warmth.
 _BUTTON_COLORS = {
@@ -160,11 +160,11 @@ def needs_apply_style() -> str:
     needs_apply red, dimmed while the button is disabled (#483).
 
     A running job locks some of these buttons while their change is still
-    pending (Generate Enhancements, Save Tag Changes), and a stylesheet
-    colour outlives setEnabled(False), so a locked button looked ready to
-    click. Dimmed, it still says a change is waiting without looking
-    clickable, and its tooltip says why. The Config tab's Extract is filled
-    on its card instead, and dims the same way (tab_pieces.style_card_button).
+    pending, and a stylesheet colour outlives setEnabled(False), so a locked
+    button looked ready to click. Dimmed, it still says a change is waiting
+    without looking clickable. The buttons on the Config and Enhancements
+    tabs' cards are filled instead, and dim the same way
+    (tab_pieces.style_card_button).
     """
     red = get_button_color("needs_apply")
     return (f"QPushButton {{ color: {red}; }} "
@@ -259,6 +259,28 @@ def get_progress_chunk_color() -> str:
                                       _PROGRESS_CHUNK_COLORS[DEFAULT_THEME])
 
 
+def progress_bar_style() -> str:
+    """The stylesheet of a progress bar that has something counted: a two-tone
+    fill in the theme's color. Clear it (``""``) for the moving busy bar, whose
+    animation any stylesheet on the fill stops."""
+    chunk = QColor(get_progress_chunk_color())
+    return (
+        "QProgressBar {"
+        f" background-color: {get_progress_groove_color()};"
+        " border: 1px solid rgba(0,0,0,0.25);"
+        " border-radius: 3px;"
+        " text-align: center;"
+        "}"
+        "QProgressBar::chunk {"
+        " background: qlineargradient("
+        "  x1:0, y1:0, x2:0, y2:1,"
+        f"  stop:0 {chunk.lighter(135).name()},"
+        f"  stop:0.5 {chunk.name()},"
+        f"  stop:1 {chunk.darker(125).name()}"
+        " );"
+        " border-radius: 2px;"
+        "}"
+    )
 
 
 def _light_palette() -> QPalette:

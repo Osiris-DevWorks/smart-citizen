@@ -1,5 +1,5 @@
 """What an easier settings tab is made of (4.0.1): a card that says how things
-stand, and boxes of rows. The Config tab is built from these.
+stand, and boxes of rows. The Config and Enhancements tabs are built from these.
 
 A row is one setting or tool, read from left to right: its icon, its name, a
 line about it (or the folder it is set to), and at the right end the controls
@@ -15,8 +15,8 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import (
     QApplication, QCheckBox, QFrame, QGridLayout, QGroupBox, QHBoxLayout, QLabel, QLineEdit,
-    QPushButton, QStyle, QStyleOptionButton, QStyleOptionComboBox, QStylePainter, QToolTip,
-    QVBoxLayout, QWidget,
+    QPushButton, QSizePolicy, QStyle, QStyleOptionButton, QStyleOptionComboBox, QStylePainter,
+    QToolButton, QToolTip, QVBoxLayout, QWidget,
 )
 
 from src.gui.combo_box import NoScrollComboBox
@@ -37,9 +37,10 @@ TIP_WIDTH = 1000
 # The card's dot, and what its color says: fine, something to do, something
 # missing, or a job at work. Each has a darker twin for a light theme.
 DOT_SIZE = 16
-GOOD, WAITING, MISSING, BUSY = "good", "waiting", "missing", "busy"
+GOOD, WAITING, MISSING, BUSY, IDLE = "good", "waiting", "missing", "busy", "idle"
 CARD_COLORS = {GOOD: ("#5CFF8A", "#2e8b50"), WAITING: ("#ffb74d", "#b86200"),
-               MISSING: ("#ff6b6b", "#b3261e"), BUSY: ("#4FD7E8", "#1a73c7")}
+               MISSING: ("#ff6b6b", "#b3261e"), BUSY: ("#4FD7E8", "#1a73c7"),
+               IDLE: ("#6f8aa3", "#5c6670")}
 WARNING_COLOR = ("#ff9800", "#9c4a00")
 
 
@@ -219,8 +220,8 @@ ICONS: "dict[str, Callable[[], QPainterPath]]" = {
 }
 
 
-def icon_pixmap(name: str, color: str, size: int = ROW_ICON) -> QPixmap:
-    """The icon *name* in *color*, *size* px."""
+def path_pixmap(path: QPainterPath, color: str, size: int = ROW_ICON) -> QPixmap:
+    """An icon drawn on the ``ICON_GRID``, in *color*, *size* px."""
     ratio = 2
     pixmap = QPixmap(size * ratio, size * ratio)
     pixmap.fill(Qt.GlobalColor.transparent)
@@ -229,10 +230,15 @@ def icon_pixmap(name: str, color: str, size: int = ROW_ICON) -> QPixmap:
     painter.scale(size * ratio / ICON_GRID, size * ratio / ICON_GRID)
     painter.setPen(QPen(QColor(color), 1.7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
                         Qt.PenJoinStyle.RoundJoin))
-    painter.drawPath(ICONS[name]())
+    painter.drawPath(path)
     painter.end()
     pixmap.setDevicePixelRatio(ratio)
     return pixmap
+
+
+def icon_pixmap(name: str, color: str, size: int = ROW_ICON) -> QPixmap:
+    """The icon *name* in *color*, *size* px."""
+    return path_pixmap(ICONS[name](), color, size)
 
 
 # -- the parts of a row -------------------------------------------------------
@@ -325,7 +331,6 @@ class RowButton(QPushButton):
         # Not a minimum width: a narrow window could then squeeze a button
         # down to it, and cut a text that needs more.
         return super().sizeHint().expandedTo(QSize(self._least, 0))
-
 
 
 class RowPicker(NoScrollComboBox):
@@ -422,6 +427,77 @@ class RowBox(QGroupBox):
             style_field(field)
 
 
+class FoldBox(QFrame):
+    """A section that opens and closes with a click on its line, which says
+    how things stand while it is closed. ``rows`` is what is inside."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setObjectName("foldBox")
+        outer = QVBoxLayout(self)
+        outer.setContentsMargins(6, 3, 10, 3)
+        outer.setSpacing(0)
+        line = QHBoxLayout()
+        self._head = QToolButton()
+        self._head.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self._head.setArrowType(Qt.ArrowType.RightArrow)
+        self._head.setCheckable(True)
+        self._head.setStyleSheet("QToolButton { border: none; font-weight: bold; padding: 3px; }")
+        self._head.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._head.toggled.connect(self._on_toggled)
+        line.addWidget(self._head)
+        self._says = QLabel()
+        self._says.setProperty("role", "secondary")
+        # It keeps its room while hidden, so the title stays where it is.
+        policy = QSizePolicy(QSizePolicy.Policy.Ignored, QSizePolicy.Policy.Preferred)
+        policy.setRetainSizeWhenHidden(True)
+        self._says.setSizePolicy(policy)
+        line.addWidget(self._says, 1)
+        outer.addLayout(line)
+        self._inside = QWidget()
+        self.rows = QVBoxLayout(self._inside)
+        self.rows.setContentsMargins(18, 4, 4, 8)
+        self._inside.hide()
+        outer.addWidget(self._inside)
+        self.refresh_styles()
+
+    def refresh_styles(self) -> None:
+        """The frame in the theme's colors, again after a theme swap."""
+        self.setStyleSheet("QFrame#foldBox { border-radius: 4px;"
+                           f" border: 1px solid {edge_color(QApplication.palette())}; }}")
+
+    def title(self) -> str:
+        return self._head.text()
+
+    def setTitle(self, title: str) -> None:  # noqa: N802 (a QGroupBox's name)
+        self._head.setText(title)
+
+    def summary(self) -> str:
+        return self._says.text()
+
+    def set_summary(self, text: str) -> None:
+        self._says.setText(text)
+
+    def is_open(self) -> bool:
+        return self._head.isChecked()
+
+    def set_open(self, on: bool) -> None:
+        self._head.setChecked(on)
+
+    def _on_toggled(self, on: bool) -> None:
+        self._head.setArrowType(Qt.ArrowType.DownArrow if on else Qt.ArrowType.RightArrow)
+        self._inside.setVisible(on)
+        self._says.setVisible(not on)
+
+    def mousePressEvent(self, event):  # noqa: N802 (Qt's name)
+        # The whole line works, not only the words on it.
+        if event.button() == Qt.MouseButton.LeftButton \
+                and event.position().y() <= self._head.geometry().bottom():
+            self._head.toggle()
+        else:
+            super().mousePressEvent(event)
+
+
 # -- the card -----------------------------------------------------------------
 
 class StatusCard(QFrame):
@@ -449,7 +525,7 @@ class StatusCard(QFrame):
         return self._look
 
     def set_look(self, look: str) -> None:
-        """One of ``GOOD``, ``WAITING``, ``MISSING`` and ``BUSY``."""
+        """One of ``GOOD``, ``WAITING``, ``MISSING``, ``BUSY`` and ``IDLE``."""
         self._look = look
         self.refresh_styles()
 
@@ -459,7 +535,8 @@ class StatusCard(QFrame):
         # once it has one, and so read a dark theme as a light one.
         palette = QApplication.palette()
         color = QColor(shade(CARD_COLORS[self._look], palette))
-        edge = edge_color(palette) if self._look == BUSY else color.darker(150).name()
+        edge = (edge_color(palette) if self._look in (BUSY, IDLE)
+                else color.darker(150).name())
         self._dot.setStyleSheet(
             f"border-radius: {DOT_SIZE // 2}px; background: {color.name()};")
         self.setStyleSheet(
@@ -470,9 +547,10 @@ class StatusCard(QFrame):
 def style_card_button(button: QPushButton, lit: bool) -> None:
     """A card's button: filled while it is what to press next, plain otherwise.
     A style sheet's color outlives setEnabled(False), so a lit one dims itself
-    (#483)."""
+    (#483). For the button alone, or its tooltip would be in bold too."""
     if not lit:
-        button.setStyleSheet("font-weight: bold; font-size: 13px; padding: 8px 18px;")
+        button.setStyleSheet(
+            "QPushButton { font-weight: bold; font-size: 13px; padding: 8px 18px; }")
         return
     fill, text = get_button_color("open"), get_button_text_color()
     button.setStyleSheet(

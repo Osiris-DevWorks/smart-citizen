@@ -1,4 +1,4 @@
-"""Mission Titles page: checkbox toggles must mark Save Tag Changes dirty (#259).
+"""Mission Titles: checkbox toggles must say that the tags changed (#259).
 
 Reported: toggling "Underline Direct" on the Enhancements tab's Mission
 Titles page didn't light up the Save Tag Changes button. Every other
@@ -9,9 +9,11 @@ disabled while not dirty). Four handler methods updated ``self.config`` and
 refreshed the preview but never emitted the signal: ``_on_mt_standardize_toggle``,
 ``_on_mt_abbrev_toggle`` (backs Cargo/Haul/Rank *and* Underline Direct),
 ``_on_mt_shorten_titles_toggle``, and ``_on_mt_shorten_sizes_toggle`` — 7
-checkboxes silently failed to arm the dirty state.
+checkboxes silently failed to arm the dirty state. (4.0.1: the page is the
+Mission Titles section's ``_MissionTitlesPage``, and the tab's bar lists what
+changed beside Generate Enhancements. The signal is what tells it.)
 
-Drives the real ``_TagBuilderPage`` widget headlessly (QT_QPA_PLATFORM=
+Drives the real widget headlessly (QT_QPA_PLATFORM=
 offscreen), same pattern as tests/test_restore_backup.py — no pytest-qt.
 """
 from __future__ import annotations
@@ -25,7 +27,7 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
-from src.gui.enhancements_tab import _TagBuilderPage  # noqa: E402
+from src.gui.enhancements_tab import _MissionTitlesPage  # noqa: E402
 from src.utils.tag_builder import default_config  # noqa: E402
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
@@ -33,7 +35,7 @@ pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
 @pytest.fixture
 def page(qapp):
-    return _TagBuilderPage("mission_titles", default_config("mission_titles"))
+    return _MissionTitlesPage(default_config("mission_titles"))
 
 
 def _emits_config_changed(page, action) -> bool:

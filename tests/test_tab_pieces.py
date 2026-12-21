@@ -1,5 +1,5 @@
 """The pieces an easier settings tab is made of (4.0.1, src/gui/tab_pieces.py): its
-drop-downs, its text boxes, its card's buttons and its tooltips of long lines.
+drop-downs, its text boxes, its card and its buttons, and its tooltips of long lines.
 """
 from __future__ import annotations
 
@@ -13,8 +13,8 @@ from PyQt6.QtWidgets import QApplication, QLineEdit, QPushButton, QToolTip, QWid
 
 from src.gui import tab_pieces
 from src.gui.tab_pieces import (
-    BUTTON_GAP, WARNING_COLOR, RowPicker, edge_color, shade, style_card_button, style_field,
-    wrapped_tip,
+    BUSY, BUTTON_GAP, CARD_COLORS, GOOD, IDLE, MISSING, WAITING, WARNING_COLOR, RowPicker,
+    StatusCard, edge_color, shade, style_card_button, style_field, wrapped_tip,
 )
 from src.gui.theme import THEME_DARK, THEME_LIGHT, THEME_ODW, THEME_SCLE, _palette_for
 from src.utils.settings import AppSettings
@@ -160,3 +160,20 @@ def test_a_lit_button_that_is_greyed_out_is_dim(qapp, palette):
     assert stands_out() == lit
     style_card_button(button, lit=False)
     assert "background" not in button.styleSheet()
+
+
+@pytest.mark.parametrize("look", [GOOD, WAITING, MISSING, BUSY, IDLE])
+def test_the_cards_dot_and_tint_say_how_things_stand(qapp, palette, look):
+    """Twice: once it had a tint, the card read that as the theme's background
+    and took the other theme's color."""
+    card = StatusCard()
+    card.resize(400, 60)
+    page, color = palette.window().color(), QColor(CARD_COLORS[look][palette.name == THEME_LIGHT])
+    for _ in range(2):
+        card.set_look(look)
+        drawn = _drawn(card)
+        assert card.look() == look
+        assert QColor(drawn.pixel(card._dot.geometry().center())).name() == color.name()
+        tint = QColor(drawn.pixel(200, 30))       # a tenth of it over the page
+        for got, below, above in zip(tint.getRgb()[:3], page.getRgb()[:3], color.getRgb()[:3]):
+            assert abs(got - (below + (above - below) * 26 / 255)) <= 2

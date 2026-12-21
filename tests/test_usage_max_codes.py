@@ -15,6 +15,7 @@ import pytest
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 
+from src.utils.enhancement_preview import plain  # noqa: E402
 from src.utils.tag_builder import (  # noqa: E402
     USAGE_MAX_CODES_CHOICES,
     USAGE_MAX_CODES_DEFAULT,
@@ -121,7 +122,7 @@ class TestTagBuilderPage:
         assert [combo.itemData(i) for i in range(combo.count())] == list(USAGE_MAX_CODES_CHOICES)
         assert combo.itemText(combo.count() - 1) == tr("enhancements.tag_usage_max_codes_all")
         assert combo.currentData() == 4
-        assert "|+2]" in page.preview_label.text()
+        assert "|+2]" in plain(page.preview.markup())
 
     def test_picking_two_updates_config_preview_and_dirty(self, page):
         fired = []
@@ -129,9 +130,9 @@ class TestTagBuilderPage:
         page.usage_max_combo.setCurrentIndex(page.usage_max_combo.findData(2))
         assert fired
         assert page.config.usage_max_codes == 2
-        assert "Agricium [ARM|CL|+4]" in page.preview_label.text()
+        assert "Agricium [ARM|CL|+4]" in plain(page.preview.markup())
         page.usage_max_combo.setCurrentIndex(page.usage_max_combo.findData(0))
-        assert "Agricium [ARM|CL|PP|QD|RD|SH]" in page.preview_label.text()
+        assert "Agricium [ARM|CL|PP|QD|RD|SH]" in plain(page.preview.markup())
 
     def test_reset_goes_back_to_four(self, page):
         page.usage_max_combo.setCurrentIndex(page.usage_max_combo.findData(1))

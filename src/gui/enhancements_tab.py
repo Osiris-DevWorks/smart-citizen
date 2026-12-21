@@ -1,86 +1,263 @@
-"""Enhancements tab for Smart Citizen."""
+"""Enhancements tab for Smart Citizen.
+
+One page since 4.0.1: on top a bar that says how the enhancements stand, with
+one button for the next step there is. Under it every enhancement with its
+switch, and then the missions' settings, their titles, the Tag Builder and the
+favorites, each in a section that folds away. Closed, its line shows what is
+set, as the game will (``src/utils/enhancement_preview.py``). A dot marks what
+waits for the next generation, beside the setting and on its section's line.
+"""
 import logging
+import re
 
 from PyQt6.QtCore import Qt, pyqtSignal
+from PyQt6.QtGui import QIcon, QPalette
 from PyQt6.QtWidgets import (
-    QCheckBox, QComboBox, QGridLayout, QGroupBox,
-    QHBoxLayout, QLabel, QLineEdit, QMessageBox,
-    QPushButton, QSizePolicy, QTabBar, QTabWidget, QVBoxLayout,
-    QWidget,
+    QApplication, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
+    QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
 )
 
-from src.gui.combo_box import NoScrollComboBox
+from src.gui.enhancements_widgets import (
+    GAP, ICONS, INSET, STATS, Beside, Dot, GameLine, JoinedButtons, Meter, Rows, Section,
+    ShortenedLabel, TitledBox, WideButton, Words, WrappingCheckBox, lay_out_now, renew_sizes,
+)
+from src.gui.tab_pieces import (
+    BUSY, BUTTON_GAP, GOOD, IDLE, WAITING, RowPicker, StatusCard, path_pixmap, style_card_button,
+    style_field, wrapped_tip,
+)
 from src.gui.tag_mapping_dialog import TagMappingDialog
-from src.gui.theme import host_in_scroll_area, needs_apply_style
+from src.gui.theme import get_title_color, host_in_scroll_area, needs_apply_style
+from src.utils.enhancement_preview import (
+    FAVORITES, HAUL_REP, HAUL_TRACK, dim, haul_title, starred_ship, stock_haul_title, tag_of,
+    tagged_name,
+)
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
 from src.utils.tag_builder import (
     CATEGORIES, ELEMENT_LABELS, LOCATION_DETAILS,
     MAPPED_KIND_NAMES, MISSION_TITLE_PLACEMENTS, PLACEMENTS, RANK_SEPARATORS,
     REMOVE_WORD_OPTIONS, ROUTE_ARROWS, SEPARATORS, SHORTEN_PHRASE_OPTIONS,
-    SIZE_ABBREV_BY_WORD, STYLES_BY_KIND, TITLE_SEPARATORS, TagConfig,
-    USAGE_INPUT_SEP, USAGE_MAX_CODES_CHOICES, abbreviate_title, apply_mission_title,
-    cap_usage_codes,
-    default_config, enclosings_for, render_route, render_tag, route_enabled,
+    SIZE_ABBREV_BY_WORD, STYLES_BY_KIND, TITLE_SEPARATORS, USAGE_MAX_CODES_CHOICES, TagConfig,
+    default_config, enclosings_for,
 )
 from src.utils.user_ini_manager import write_user_ini_text
 
 # All cargo-size words, for the single "Shorten cargo sizes" master toggle.
 _ALL_SIZE_WORDS: frozenset[str] = frozenset(SIZE_ABBREV_BY_WORD)
+# What the single "Shorten original titles" toggle shortens.
+_SHORTEN_PHRASES: frozenset[str] = frozenset(key for key, *_ in SHORTEN_PHRASE_OPTIONS)
 
 logger = logging.getLogger(__name__)
 
-
-class _NoScrollTabBar(QTabBar):
-    """A tab bar that never switches tabs on mouse wheel scroll.
-
-    Unlike a combo box (NoScrollComboBox), there's no legitimate case
-    for wheel-scrolling through tabs here — a hover-scroll over the Tag
-    Builder's category tabs (Components/Missiles/.../Mission Titles) should
-    scroll the page, not silently jump categories. Always ignores the wheel
-    event so it bubbles up to the enclosing scroll area instead.
-    """
-
-    def wheelEvent(self, event):  # noqa: N802 (Qt override)
-        event.ignore()
-
-
-# Sample values used by the live preview so the user can see what their
-# config will produce without re-running the generator.
-_PREVIEW_VALUES: dict[str, dict[str, str]] = {
-    "components":   {"class": "Military", "size": "2", "grade": "A", "type": "Shield Generator"},
-    "missiles":     {"ordinance": "Infrared", "size": "1"},
-    "ship_weapons": {"damage": "Energy",   "size": "2"},
-    # Six craft-usage names, more than the default cap of 4, so the preview
-    # shows the "+N" the Max craft-usage codes dropdown controls (#661).
-    "commodities":  {"label": "Crafting",
-                     "usage": USAGE_INPUT_SEP.join(["Armor", "Cooler", "Power Plant",
-                                                    "Quantum Drive", "Radar", "Shield"]),
-                     "collection": "Collection"},
-    "armor":        {"weight": "Heavy"},
-}
-_PREVIEW_NAMES: dict[str, str] = {
-    "components":   "FR-76",
-    "missiles":     "Marksman I Missile",
-    "ship_weapons": "MaxOx NN-14",
-    "commodities":  "Agricium",
-    "armor":        "ADP-mk4 Core",
-}
+MISSION_TITLES = "mission_titles"
 _CATEGORY_LABELS: dict[str, str] = {
     "components":   "Components",
     "missiles":     "Missiles",
     "ship_weapons": "Ship Weapons",
     "commodities":  "Commodities",
-    "mission_titles": "Mission Titles",
+    MISSION_TITLES: "Mission Titles",
     "armor":        "Armor",
 }
+# The kinds the Tag Builder has a page for, and the enhancement that writes each
+# one's tag on its items.
+KINDS = tuple(kind for kind in CATEGORIES if kind != MISSION_TITLES)
+WRITTEN_WITH = {"components": "ship_items", "missiles": "ship_items",
+                "ship_weapons": "ship_items", "commodities": "commodities", "armor": "gear"}
+
+# The mission detail fields (#121), in two columns.
+# #331: "Resource Signatures:" is the breakdown block in the DETAILS body for
+# Recco Battaglia scan/mining contracts -- one line per targeted ore with its
+# full RS value progression. Independent of the "Show Resource Signatures (RS)
+# next to ore names" checkbox (which annotates the ore's own display name
+# instead of adding a body line).
+# "ace" controls ONLY the "Ace Pilot: Yes" body line: the [BP]/[ACE]/rep-xp
+# mission-TITLE markers are the General Tags (2.2.0), see
+# AppSettings.get_mission_title_tags().
+MISSION_FIELDS = (
+    ("mission_type",  "enhancements.mission_field_mission_type"),
+    ("difficulty",    "enhancements.mission_field_difficulty"),
+    ("spawns",        "enhancements.mission_field_hostiles"),
+    ("reputation",    "enhancements.mission_field_reputation"),
+    ("blueprints",    "enhancements.mission_field_blueprints"),
+    ("ace",           "enhancements.mission_field_ace_pilot"),
+    ("cooldown",      "enhancements.mission_field_cooldown"),
+    ("resource_signatures", "enhancements.mission_field_resource_signatures"),
+)
+# The tags on a mission's title. [BP Complete] sits next to [BP], as it does in
+# the title. "rs" is in a box of its own: it is one mission family's (Recco
+# Battaglia's Scan/Mining contracts), not every mission's.
+GENERAL_TAGS = (
+    ("rep",       "enhancements.mt_tag_rep_cb"),
+    ("blueprint", "enhancements.mt_tag_blueprint_cb"),
+    (AppSettings.MISSION_TITLE_TAG_BP_COMPLETE, "enhancements.mt_tag_bp_complete_cb"),
+    ("ace",       "enhancements.mt_tag_ace_cb"),
+    ("rep_track", "enhancements.mt_tag_rep_track_cb"),
+)
+SCANNING_TAG = ("rs", "enhancements.mt_tag_rs_cb")
+# Mission Labels: the section headers, by their key in settings.
+MISSION_LABELS = (
+    ("details", "enhancements.mission_label_details"),
+    ("blueprints", "enhancements.mission_label_blueprints"),
+    ("items", "enhancements.mission_label_item_rewards"),
+    ("blueprint_data", "enhancements.mission_label_blueprint_data"),
+)
+
+# How the DataForge cache stands.
+FORGE_MISSING, FORGE_OUTDATED, FORGE_FRESH = "not_extracted", "outdated", "up_to_date"
+
+# -- the shape of the page --
+# Between its parts and under the last one, and between the halves of a box.
+PART_GAP, PAGE_BOTTOM, HALF_GAP = 12, 10, 40
+# The most room a line over some settings asks for, and the width of a
+# mission label's box and of a button at the end of a section.
+NOTE_WIDTH, FIELD_WIDTH, BUTTON_WIDTH = 220, 320, 140
+# On a kind of tag's page: the style of an element, its button, what is picked
+# beside them, and how far that is away.
+STYLE_WIDTH, MAPPING_WIDTH, PICKER_WIDTH, TAG_GAP = 180, 120, 200, 60
 
 
-class EnhancementsTab(QWidget):
+def _bold(widget: QWidget) -> None:
+    # Through the font, not a style sheet, so that its width is known at once.
+    font = widget.font()
+    font.setBold(True)
+    widget.setFont(font)
+
+
+def _side_by_side(*parts: QWidget, gap: int = GAP) -> QWidget:
+    """Widgets from the left, each as wide as it likes, as one thing to lay
+    out."""
+    holder = QWidget()
+    line = QHBoxLayout(holder)
+    line.setContentsMargins(0, 0, 0, 0)
+    line.setSpacing(gap)
+    for part in parts:
+        line.addWidget(part, 0, Qt.AlignmentFlag.AlignVCenter)
+    line.addStretch()
+    return holder
+
+
+def _clear(area: QScrollArea) -> QScrollArea:
+    """A scroll area without a frame or a background of its own."""
+    area.setFrameShape(QFrame.Shape.NoFrame)
+    area.setWidgetResizable(True)
+    area.viewport().setAutoFillBackground(False)
+    area.widget().setAutoFillBackground(False)
+    return area
+
+
+def _same_width(*widgets: QWidget, least: int = 0) -> None:
+    """As wide as the widest of them, so that they stand in a column."""
+    for widget in widgets:
+        widget.setMinimumWidth(0)
+    widest = max((widget.sizeHint().width() for widget in widgets), default=0)
+    for widget in widgets:
+        widget.setMinimumWidth(max(widest, least))
+
+
+def _element_widths() -> "tuple[int, int]":
+    """What the longest name and the longest style of an element take, whatever
+    kind of tag it is part of, so that they stand in one place on every page."""
+    name, style, names = WrappingCheckBox(marks=False), RowPicker(), []
+    for label in ELEMENT_LABELS.values():
+        name.setText(label)
+        names.append(name.sizeHint().width())
+    for styles in STYLES_BY_KIND.values():
+        style.addItems([label for _key, label in styles])
+    return max(names), max(style.sizeHint().width(), STYLE_WIDTH)
+
+
+def _parted(text: str) -> "tuple[str, str]":
+    """A tick box's text as its name and what stands in the brackets that end
+    it, if any: ``Rep Tag`` and ``(adds "[500 REP]")``."""
+    found = re.fullmatch(r"(.*?)\s*([(（].*[)）])", text, re.DOTALL)
+    return found.groups() if found else (text, "")
+
+
+def _aside(key: str) -> str:
+    """What stands in the brackets that end a preview's text: ``(route off)``."""
+    found = re.search(r"[(（][^()（）]*[)）]\s*$", tr(key))
+    return found[0].strip() if found else ""
+
+
+class _Texts:
+    """A widget that knows the text of each of its parts by its key, so that a
+    language switch sets them all again."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._texts: list = []
+
+    def _put(self, setter, key: str) -> None:
+        """Set a text now, and again after a language switch."""
+        self._texts.append((setter, key))
+        setter(tr(key))
+
+    def _put_tip(self, key: str, *widgets: QWidget) -> None:
+        for widget in widgets:
+            self._put(lambda text, w=widget: w.setToolTip(wrapped_tip(text)), key)
+
+    def _label(self, key: str, inset: int = 0) -> QLabel:
+        label = QLabel()
+        label.setIndent(inset)
+        self._put(label.setText, key)
+        return label
+
+    def _preview_line(self, inset: int = 0) -> "tuple[QLabel, GameLine]":
+        """The label of a preview and its line, which both say on hover what
+        is bright in it and what is dimmed."""
+        label, line = self._label("enhancements.preview_label", inset), GameLine()
+        self._put_tip("enhancements.preview_hint", label, line)
+        return label, line
+
+    def _box(self, title: str, note: str, *parts) -> TitledBox:
+        """A titled box: a line about what is in it, if there is one, and then
+        *parts*, widgets and layouts, one under the other."""
+        box = TitledBox()
+        self._put(box.setTitle, title)
+        rows = QVBoxLayout(box)
+        rows.setContentsMargins(12, 8, 12, 10)
+        rows.setSpacing(2)
+        if note:
+            line = Words(NOTE_WIDTH)
+            line.setMinimumHeight(26)
+            self._put(line.setText, note)
+            rows.addWidget(line)
+        for inside in parts:
+            if isinstance(inside, QWidget):
+                rows.addWidget(inside)
+            else:
+                rows.addLayout(inside)
+        rows.addStretch()
+        return box
+
+    def _reset_button(self, tip: str, reset) -> QPushButton:
+        button = WideButton(BUTTON_WIDTH)
+        self._put(button.setText, "enhancements.reset_defaults_btn")
+        self._put_tip(tip, button)
+        button.clicked.connect(reset)
+        return button
+
+    def retranslate_ui(self) -> None:
+        for setter, key in self._texts:
+            setter(tr(key))
+
+
+class _Page(QWidget):
+    """The whole page, which shares out the height it gets: its wrapped texts
+    are its own business. Passed on, they made the scroll area around it ask
+    for all the height the page would like, and scroll."""
+
+    def hasHeightForWidth(self):  # noqa: N802 (Qt's name)
+        return False
+
+
+class EnhancementsTab(_Texts, QWidget):
     """Tab for optional enhancements: localization enhancements and ship favorites."""
 
     merge_requested = pyqtSignal()
-    enhancements_pipeline_requested = pyqtSignal()   # extract DataForge if needed, then generate enhancements
+    enhancements_pipeline_requested = pyqtSignal()   # extract DataForge if needed, then generate
+    # The bar's Apply Enhancements, which is the toolbar's.
+    apply_requested = pyqtSignal()
     # (old_prefix, new_prefix) — the favourite sort prefix changed. MainWindow
     # re-prefixes in-memory favourites to match the migrated user.ini before
     # reloading, so the reload's pending-edit snapshot doesn't clobber the new
@@ -97,317 +274,372 @@ class EnhancementsTab(QWidget):
     def __init__(self):
         super().__init__()
         self._loaded_prefix = AppSettings.get_favorite_prefix()
-        # Dirty flags gate the Generate Enhancements / Save Tag Changes
-        # buttons: disabled until something in their own section changes,
-        # so a grey button tells the user "already up to date" instead of
-        # inviting a redundant multi-minute regen (see _mark_*_dirty below).
+        # Two of the reasons to generate, see _needs_generating: the set on
+        # disk is not current or something outside this tab changed, and the
+        # tags are not those the set was generated with.
         self._enhancements_dirty = False
         self._tag_dirty = False
         self._prefix_dirty = False
-        # Apply Category Changes and Save Tag Changes are locked while an
-        # extraction or a generation runs (#483), see set_changes_locked.
+        # What the set was generated with, which names what changed since. A set
+        # from before 4.0.1 does not say: then what was saved when the tab
+        # first looked at it.
+        self._generated_with: dict = {}
+        # Whether an apply is due, None while MainWindow is still finding out.
+        self._apply_due = None
+        # The bar's button is locked while an extraction or a generation runs
+        # (#483), see set_changes_locked.
         self._changes_locked = False
         self._changes_lock_reason = ""
-        self._operation_message = ""
-        # What Generate shows once pending category ticks are put back: its
-        # flag from before the first one, lit by any other change since. None
-        # while the ticks match the saved set (#532).
-        self._generate_dirty_without_ticks = None
+        self._operation_message = self._operation_title = self._progress_text = ""
+        self._forge_state = ""
+        # (setter, getter) of every setting shown as it is saved (_keep).
+        self._settings_shown: list = []
+        # While they are set from the settings, which is no change of the user's.
+        self._reloading = False
+        # What shows that a setting waits: (its section, if it is in one, its
+        # keys in settings, the setter).
+        self._marks: list = []
+        # The section the tour opened, which closes as it goes on to another.
+        self._shown_by_the_tour = None
         self.setup_ui()
 
     def setup_ui(self):
+        self._page = _Page()
+        page = QVBoxLayout(self._page)
+        page.setContentsMargins(16, 12, 16, 0)
+        page.setSpacing(PART_GAP)
+        # Around it all for a window smaller than the bar and a little of the
+        # rest, as around every other tab. Each frame is in its place before it
+        # is filled: Qt styles all that is in one again when it gets a parent.
         content = QWidget()
-        layout = QVBoxLayout(content)
-        layout.setContentsMargins(16, 16, 16, 16)
-        layout.setSpacing(12)
-
-        self._title_label = QLabel(tr("enhancements.title"))
-        self._title_label.setStyleSheet("font-weight: bold; font-size: 14px;")
-        layout.addWidget(self._title_label)
-
-        self._desc_label = QLabel(tr("enhancements.desc"))
-        self._desc_label.setProperty("role", "secondary")
-        self._desc_label.setStyleSheet("font-size: 11px;")
-        self._desc_label.setWordWrap(True)
-        layout.addWidget(self._desc_label)
-
-        self._enhancements_group = self._build_enhancements_group()
-        layout.addWidget(self._enhancements_group)
-
-        mid_row = QHBoxLayout()
-        self._favorites_group = self._build_favorites_group()
-        mid_row.addWidget(self._favorites_group)
-        mid_row.addWidget(self._build_mission_labels_group(), 1)
-        layout.addLayout(mid_row)
-
-        self._tag_builder_group = self._build_tag_builder_group()
-        layout.addWidget(self._tag_builder_group, 1)
-        layout.addStretch()
-
+        hosted = QVBoxLayout(content)
+        hosted.setContentsMargins(0, 0, 0, 0)
+        hosted.addWidget(self._page)
         host_in_scroll_area(self, content)
+        page.addWidget(self._build_bar())
+        # The rest scrolls by itself, so that the bar stays in view.
+        self._settings = QWidget()
+        self._area = QScrollArea()
+        self._area.setWidget(self._settings)
+        page.addWidget(_clear(self._area), 1)
+        parts = QVBoxLayout(self._settings)
+        parts.setContentsMargins(0, 0, 0, PAGE_BOTTOM)
+        parts.setSpacing(PART_GAP)
+        self._tag_builder_pages: dict = {}
+        self._enhancements_group = self._build_enhancements_group()
+        parts.addWidget(self._enhancements_group)
+        self._sections = (self._build_missions_section(), self._build_titles_section(),
+                          self._build_tag_builder_section(), self._build_favorites_section())
+        for section in self._sections:
+            section.opened.connect(lambda s=section: self._bring_into_view(s))
+            parts.addWidget(section)
+        # All the room that is left over, or the boxes would take some of it.
+        parts.addStretch(1)
 
-    # ── Enhancements ─────────────────────────────────────────────────────────
+        self._generated_with = self._read_generated_with()
+        self._forge_state = self._read_forge_state()
+        # Start with something to do when there's nothing generated yet or the
+        # DataForge cache is stale.
+        self._enhancements_dirty = self._compute_initial_enhancements_dirty()
+        # #363: derive the starting state rather than asserting clean. This
+        # was an unconditional "clean", which made launch the one moment the
+        # freshness check never ran — it was wired only to the channel switch —
+        # so INIs that didn't match the tag config were invisible on startup.
+        # See the module docstring of tests/test_tag_config_staleness_startup.py
+        # for the reported symptom and why cycling the checkbox appeared to fix it.
+        self.refresh_tag_builder_dirty_state()
+        self.refresh_styles()
 
-    def _build_enhancements_group(self) -> QGroupBox:
-        group = QGroupBox(tr("enhancements.enhancements_group"))
-        self._enhancements_group_box = group
-        gl = QVBoxLayout(group)
+    def _keep(self, setter, saved) -> None:
+        """Show a setting as it is saved, now and again after Import Settings."""
+        self._settings_shown.append((setter, saved))
+        setter(saved())
 
-        self._enhancements_desc_label = QLabel(tr("enhancements.enhancements_desc"))
-        self._enhancements_desc_label.setProperty("role", "secondary")
-        self._enhancements_desc_label.setStyleSheet("font-size: 11px;")
-        self._enhancements_desc_label.setWordWrap(True)
-        gl.addWidget(self._enhancements_desc_label)
+    def _mark(self, section: "Section | None", keys, show) -> None:
+        """Have *show* say whether one of the settings *keys* waits for the
+        next generation, and the line of the *section* it is in with it."""
+        self._marks.append((section, frozenset(keys), show))
 
-        # Per-category checkbox + description + status dot
-        _CATEGORY_DESCRIPTIONS = {
-            "ships":       tr("enhancements.cat_desc_ships"),
-            "ship_items":  tr("enhancements.cat_desc_ship_items"),
-            "gear":        tr("enhancements.cat_desc_gear"),
-            "missions":    tr("enhancements.cat_desc_missions"),
-            "commodities": tr("enhancements.cat_desc_commodities"),
-            "journal":     tr("enhancements.cat_desc_journal"),
-            "medical_consumables": tr("enhancements.cat_desc_medical_consumables"),
-        }
+    # ── The shape of the page ────────────────────────────────────────────────
 
-        self._enhancements_status_labels: dict = {}
-        self._enhancements_checkboxes: dict = {}
-        self._cat_desc_labels: dict = {}
-        # Two-column grid: column-major fill so the first three categories
-        # stack down the left column and the next three down the right —
-        # reads top-to-bottom-then-right rather than left-to-right.
-        categories_layout = QGridLayout()
-        categories_layout.setHorizontalSpacing(12)
-        categories_layout.setVerticalSpacing(4)
-        column_height = 2
-        for idx, (key, label) in enumerate(AppSettings.ENHANCEMENT_LABELS.items()):
-            cell_row = idx % column_height
-            cell_col = idx // column_height
+    def show_section(self, part: QWidget) -> None:
+        """Open the section *part* is in and bring *part* into view, for the
+        tour. The one it opened before closes again."""
+        section = next(one for one in self._sections if one is part or one.isAncestorOf(part))
+        before = self._shown_by_the_tour
+        if before not in (None, section):
+            before.set_open(False)
+        if not section.is_open():
+            self._shown_by_the_tour = section
+            section.set_open(True)
+        self._bring_into_view(part)
 
-            row = QHBoxLayout()
-            row.setContentsMargins(0, 0, 0, 0)
-            description = _CATEGORY_DESCRIPTIONS.get(key, "")
+    def _bring_into_view(self, part: QWidget) -> None:
+        """Scroll to all of *part*, or to its top where it has no room."""
+        lay_out_now()
+        bar, room = self._area.verticalScrollBar(), self._area.viewport().height()
+        top = part.mapTo(self._settings, part.rect().topLeft()).y()
+        bottom = top + part.height()
+        if bottom > bar.value() + room:
+            bar.setValue(min(top, bottom - room))
+        elif top < bar.value():
+            bar.setValue(top)
 
-            dot = QLabel("●")
-            dot.setStyleSheet("color: #999; font-size: 12px;")
-            row.addWidget(dot)
-            self._enhancements_status_labels[key] = dot
+    def refresh_styles(self) -> None:
+        """Re-apply the theme's colors (MainWindow calls this after a live
+        theme swap, with its toolbar buttons)."""
+        for kind in (Dot, JoinedButtons, Section, Words):
+            for widget in self.findChildren(kind):
+                widget.refresh_styles()
+        for field in (*self._header_inputs.values(), self._rep_xp_label_input):
+            style_field(field)
+        self._star.setPixmap(path_pixmap(ICONS[FAVORITES](), get_title_color()))
+        self._sync_switches()
+        self._show_bar()
 
-            cb = QCheckBox(label)
-            cb.setChecked(AppSettings.get_enhancement_category_enabled(key))
-            cb.setStyleSheet("font-size: 11px;")
-            cb.toggled.connect(self._on_category_checkbox_changed)
-            row.addWidget(cb)
-            self._enhancements_checkboxes[key] = cb
+    # ── The bar ──────────────────────────────────────────────────────────────
 
-            desc = QLabel(description)
-            desc.setProperty("role", "secondary")
-            desc.setStyleSheet("font-size: 10px;")
-            row.addWidget(desc)
-            self._cat_desc_labels[key] = desc
+    def _build_bar(self) -> StatusCard:
+        self._bar = StatusCard()
+        self._bar.setMinimumHeight(64)
+        self._bar_title = QLabel()
+        self._bar_title.setStyleSheet("font-weight: bold; font-size: 15px;")
+        self._bar.words.addWidget(self._bar_title)
+        self._bar_line = ShortenedLabel()
+        self._bar_line.setProperty("role", "secondary")
+        self._bar_line.setObjectName("barLine")
+        self._bar_line.setStyleSheet("QLabel#barLine { font-size: 12px; }")
+        self._bar.words.addWidget(self._bar_line)
+        self._meter = Meter()
+        # Between the words and the buttons, with more of the room than them.
+        self._bar.layout().insertWidget(2, self._meter, 3)
 
-            cell = QWidget()
-            cell.setLayout(row)
-            cell.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
-            categories_layout.addWidget(cell, cell_row, cell_col)
-
-        categories_layout.setColumnStretch(0, 0)
-        categories_layout.setColumnStretch(1, 0)
-        categories_layout.setColumnStretch(2, 0)
-        categories_layout.setColumnStretch(3, 0)
-        # Pack the grid to its natural (left-hugging) width and let a
-        # trailing stretch absorb the rest of the row — previously column 3
-        # itself carried the stretch, which spread the categories out across
-        # the full tab width and forced horizontal scrolling.
-        categories_row = QHBoxLayout()
-        categories_row.setContentsMargins(0, 0, 0, 0)
-        categories_row.addLayout(categories_layout)
-        categories_row.addStretch()
-        gl.addLayout(categories_row)
-
-        # ── Mission detail fields (#121) ───────────────────────────────────
-        # Granular show/hide for each line the generator adds to a mission
-        # DETAILS body. Persisted on toggle; baked at generation time, so a
-        # change takes effect on the next Generate Enhancements run.
-        self._mf_heading = QLabel(tr("enhancements.mission_detail_fields_heading"))
-        self._mf_heading.setStyleSheet("font-size: 11px; font-weight: bold;")
-        gl.addWidget(self._mf_heading)
-
-        # Keys stored on self (not a local) so retranslate_ui can rebuild each
-        # checkbox's text/tooltip after a language switch without duplicating
-        # this list.
-        self._mission_field_keys = [
-            ("mission_type",  "enhancements.mission_field_mission_type"),
-            ("difficulty",    "enhancements.mission_field_difficulty"),
-            ("spawns",        "enhancements.mission_field_hostiles"),
-            ("reputation",    "enhancements.mission_field_reputation"),
-            ("blueprints",    "enhancements.mission_field_blueprints"),
-            ("ace",           "enhancements.mission_field_ace_pilot"),
-            ("cooldown",      "enhancements.mission_field_cooldown"),
-            # #331: "Resource Signatures:" breakdown block in the DETAILS
-            # body for Recco Battaglia scan/mining contracts -- one line per
-            # targeted ore with its full RS value progression. Independent of
-            # the "Show Resource Signatures (RS) next to ore names" checkbox
-            # below (which annotates the ore's own display name instead of
-            # adding a body line).
-            ("resource_signatures", "enhancements.mission_field_resource_signatures"),
-        ]
-        self._mission_field_labels = [(f, tr(k)) for f, k in self._mission_field_keys]
-        # 2.2.0: the [BP]/[ACE]/rep-xp mission-TITLE markers moved to their own
-        # "General Tags" section (independent of this body-fields group) —
-        # see AppSettings.get_mission_title_tags(). "ace" here now controls
-        # ONLY the "Ace Pilot: Yes" body line.
-        self._mission_field_checkboxes: dict = {}
-        _mf_saved = AppSettings.get_mission_detail_fields()
-        mf_row = QHBoxLayout()
-        mf_row.setContentsMargins(0, 0, 0, 0)
-        for _field, _label in self._mission_field_labels:
-            cb = QCheckBox(_label)
-            cb.setChecked(_mf_saved.get(_field, True))
-            cb.setStyleSheet("font-size: 11px;")
-            cb.setToolTip(self._mission_field_tooltip(_field, _label))
-            cb.toggled.connect(
-                lambda checked, f=_field: self._on_mission_field_toggled(f, checked)
-            )
-            cb.toggled.connect(self._mark_enhancements_dirty)
-            mf_row.addWidget(cb)
-            self._mission_field_checkboxes[_field] = cb
-            if _field == "spawns":
-                for widget in self._build_ships_per_type(cb):
-                    mf_row.addWidget(widget)
-        mf_row.addStretch()
-        gl.addLayout(mf_row)
-
-        self._mf_note = QLabel(tr("enhancements.mission_detail_fields_note"))
-        self._mf_note.setProperty("role", "secondary")
-        self._mf_note.setStyleSheet("font-size: 10px;")
-        self._mf_note.setWordWrap(True)
-        gl.addWidget(self._mf_note)
-
-        # #153: place the stats block above the prose description (for ship and
-        # component/weapon entries), so the useful numbers sit at the top when
-        # comparing modules in the Hologlass. Baked at generation time.
-        self._stats_prepend_check = QCheckBox(tr("enhancements.stats_prepend_cb"))
-        self._stats_prepend_check.setChecked(AppSettings.get_stats_prepend())
-        self._stats_prepend_check.setStyleSheet("font-size: 11px;")
-        self._stats_prepend_check.setToolTip(tr("enhancements.stats_prepend_tooltip"))
-        self._stats_prepend_check.toggled.connect(
-            lambda checked: AppSettings.set_stats_prepend(checked)
-        )
-        self._stats_prepend_check.toggled.connect(self._mark_enhancements_dirty)
-        gl.addWidget(self._stats_prepend_check)
-
-        self._standardize_ship_names_check = QCheckBox(tr("enhancements.standardize_ship_names_cb"))
-        self._standardize_ship_names_check.setChecked(
-            AppSettings.get_standardize_earnable_ship_names()
-        )
-        self._standardize_ship_names_check.setStyleSheet("font-size: 11px;")
-        self._standardize_ship_names_check.setToolTip(tr("enhancements.standardize_ship_names_tooltip"))
-        self._standardize_ship_names_check.toggled.connect(
-            lambda checked: AppSettings.set_standardize_earnable_ship_names(checked)
-        )
-        self._standardize_ship_names_check.toggled.connect(self._mark_enhancements_dirty)
-        gl.addWidget(self._standardize_ship_names_check)
-
-        # #331: annotates every mineable ore's own display name with its base
-        # Resource Signature ("Aluminium (RS 4285)"), so the value shows up
-        # everywhere the game renders that name -- including the top-right
-        # mission tracker, which is the case users specifically asked for.
-        # Independent of "Resource Signatures" under Mission Detail Fields
-        # above (the DETAILS-body breakdown): that one adds a line to the
-        # mission body, this one patches the ore's own name at its source.
-        # Default on -- see AppSettings.RS_ORE_NAME_ANNOTATIONS for why.
-        self._rs_ore_name_annotations_check = QCheckBox(tr("enhancements.rs_ore_name_annotations_cb"))
-        self._rs_ore_name_annotations_check.setChecked(
-            AppSettings.get_rs_ore_name_annotations()
-        )
-        self._rs_ore_name_annotations_check.setStyleSheet("font-size: 11px;")
-        self._rs_ore_name_annotations_check.setToolTip(tr("enhancements.rs_ore_name_annotations_tooltip"))
-        self._rs_ore_name_annotations_check.toggled.connect(
-            lambda checked: AppSettings.set_rs_ore_name_annotations(checked)
-        )
-        self._rs_ore_name_annotations_check.toggled.connect(self._mark_enhancements_dirty)
-        gl.addWidget(self._rs_ore_name_annotations_check)
-
-        btn_row = QHBoxLayout()
-
-        self._apply_categories_btn = QPushButton(tr("enhancements.apply_btn"))
-        self._apply_categories_btn.setMaximumWidth(100)
-        self._apply_categories_btn.setEnabled(False)
-        self._apply_categories_btn.setToolTip(tr("enhancements.apply_categories_tooltip"))
-        self._apply_categories_btn.clicked.connect(self._apply_category_changes)
-        btn_row.addWidget(self._apply_categories_btn)
-
-        self._generate_enhancements_btn = QPushButton(tr("enhancements.generate_btn"))
-        self._generate_enhancements_btn.setMaximumWidth(160)
+        self._apply_when_done = WrappingCheckBox(marks=False)
+        self._put(self._apply_when_done.setText, "enhancements.apply_when_done")
+        self._keep(self._apply_when_done.setChecked, AppSettings.get_apply_when_done)
+        self._apply_when_done.toggled.connect(
+            lambda on: self._save(AppSettings.set_apply_when_done, on))
+        self._bar.buttons.addWidget(self._apply_when_done)
+        self._bar.buttons.addSpacing(8)
+        self._generate_enhancements_btn, self._apply_btn = WideButton(210), WideButton(210)
+        self._put(self._generate_enhancements_btn.setText, "enhancements.generate_btn")
+        self._put(self._apply_btn.setText, "toolbar.apply_btn")
         self._generate_enhancements_btn.clicked.connect(self._on_generate_enhancements_clicked)
-        btn_row.addWidget(self._generate_enhancements_btn)
+        self._apply_btn.clicked.connect(self.apply_requested)
+        for button in (self._generate_enhancements_btn, self._apply_btn):
+            button.setMinimumHeight(42)
+            self._bar.buttons.addWidget(button)
+        return self._bar
 
-        btn_row.addStretch()
-        gl.addLayout(btn_row)
+    def _show_bar(self) -> None:
+        """The bar as things stand: the job at work, the next step there is, or
+        that nothing waits. One button shows, and it does that step.
 
-        self._forge_status_label = QLabel()
-        self._forge_status_label.setProperty("role", "secondary")
-        self._forge_status_label.setStyleSheet("font-size: 10px;")
-        gl.addWidget(self._forge_status_label)
-
-        self.refresh_enhancements_status()
-        # Start dirty (button clickable) when there's nothing generated yet
-        # or the DataForge cache is stale — otherwise start clean, since the
-        # loaded checkbox/field state matches what's already on disk.
-        self._set_generate_btn_dirty(self._compute_initial_enhancements_dirty())
-        return group
-
-    @staticmethod
-    def _mission_field_tooltip(field: str, label: str) -> str:
-        """Tooltip for one mission-detail-field checkbox. "ace" gets a
-        dedicated string (it shares its settings key with the unrelated
-        [ACE] title tag under General Tags, so the distinction needs
-        spelling out); every other field gets the generic template. Shared
-        by setup_ui() and retranslate_ui() so the two can't drift apart."""
-        if field == "ace":
-            return tr("enhancements.mission_field_ace_tooltip")
-        return tr("enhancements.mission_field_default_tooltip", label=label)
-
-    def _set_generate_btn_dirty(self, dirty: bool) -> None:
-        """Single chokepoint for the button's enabled state, tooltip, and
-        text color so none of the three can drift apart. Red text signals
-        "click me — something changed"; clean/disabled reverts to Qt's
-        default look. The two tooltip variants are resolved via tr() here
-        (not cached class constants) so they always reflect the active
-        language — the disabled-state text is what a user hovering a
-        gone-grey button most wants to know: "why can't I click this?"
-        A running job keeps it off (#483), with that job's own message as
-        the tooltip when it set one (set_operation_running), otherwise the
-        lock reason: a category tick or a setting changed meanwhile lit it
-        again in full red, and its click saved the Tag Builder pages before
-        the one-job rule refused the run."""
-        self._enhancements_dirty = dirty
-        self._generate_enhancements_btn.setEnabled(dirty and not self._changes_locked)
-        if self._changes_locked:
-            self._generate_enhancements_btn.setToolTip(
-                self._operation_message or self._changes_lock_reason)
+        The single chokepoint for all of it, so that the words, the buttons,
+        their tooltips and colors can't drift apart. Texts are resolved via
+        tr() here, so they always reflect the active language. A running job
+        keeps the button off (#483), with that job's own message as its tooltip
+        when it set one (set_operation_running), otherwise the lock reason: a
+        setting changed meanwhile lit it again, and its click saved the Tag
+        Builder pages before the one-job rule refused the run."""
+        working = self._changes_locked or bool(self._operation_message)
+        generate = self._needs_generating()
+        apply = not working and not generate and self._needs_applying()
+        line = ""
+        if working:
+            look, title = BUSY, self._operation_title or tr("extract.p4k_extraction_title")
+            line = self._progress_text or self._operation_message or self._changes_lock_reason
+        elif self._forge_state != FORGE_FRESH:
+            look = IDLE if self._forge_state == FORGE_MISSING else WAITING
+            title = tr(f"enhancements.forge_status_{self._forge_state}")
+        elif generate or apply:
+            look, title = WAITING, tr("dialogs.unapplied_changes_title")
+            line = ", ".join(self._waiting())
         else:
-            self._generate_enhancements_btn.setToolTip(
-                tr("enhancements.generate_enabled_tooltip") if dirty
-                else tr("enhancements.generate_disabled_tooltip")
-            )
+            look, title = GOOD, tr("enhancements.forge_status_up_to_date")
+            if self._apply_due is False:
+                line = tr("toolbar.apply_disabled_tooltip")
+        self._bar.set_look(look)
+        self._bar_title.setText(title)
+        # On one line beside the meter, or it would break in two for nothing.
+        self._bar_title.setWordWrap(not working)
+        self._bar_line.setText(line)
+        self._bar_line.setVisible(bool(line))
+        self._meter.setVisible(bool(self._operation_message))
+        self._bar.layout().setStretch(1, 2 if self._operation_message else 1)
+
+        button = self._generate_enhancements_btn
+        button.setVisible(not apply)
+        button.setEnabled(generate and not working)
+        button.setToolTip(wrapped_tip(
+            self._operation_message or self._changes_lock_reason if working
+            else tr("enhancements.generate_enabled_tooltip") if generate
+            else tr("enhancements.generate_disabled_tooltip")))
         # Dimmed while a running job keeps it disabled (#483).
-        self._generate_enhancements_btn.setStyleSheet(needs_apply_style() if dirty else "")
+        style_card_button(button, lit=generate)
+        self._apply_btn.setVisible(apply)
+        self._apply_btn.setToolTip(wrapped_tip(tr("toolbar.apply_enabled_tooltip")))
+        style_card_button(self._apply_btn, lit=True)
+        self._show_marks()
+        self._show_previews()
 
-    def _compute_initial_enhancements_dirty(self, keys: "list[str] | None" = None) -> bool:
-        """True if Generate Enhancements has work to do right now: the
-        DataForge cache was never extracted or is stale vs. Data.p4k, or an
-        enabled category's output file doesn't exist yet.
+    def _show_marks(self) -> None:
+        """A dot beside each category and setting the bar names, and on the
+        line of every section with one."""
+        changed, sections = self._changed_keys(), set()
+        if self._tag_dirty:
+            kinds = self._changed_tags()
+            changed |= {AppSettings.tag_config_key(kind) for kind in kinds}
+            if not kinds and tr("enhancements.tag_builder_group") in self._waiting():
+                sections.add(self._tag_builder_group)       # which of them, nothing says
+        for section, keys, show in self._marks:
+            show(bool(keys & changed))
+            if keys & changed:
+                sections.add(section)
+        for section in self._sections:
+            section.set_waiting(section in sections)
+        categories = (self._waiting_categories() if self._forge_state == FORGE_FRESH else ())
+        for key, cb in self._enhancements_checkboxes.items():
+            cb.set_waiting(key in categories)
 
-        Looks in get_enhancements_dir(), not get_cache_dir(). Those are the
+    def show_progress(self, done: int, total: int, message: str) -> None:
+        """How far the running job has come, from its worker's progress."""
+        self._meter.show_progress(done, total)
+        self.show_progress_text(message)
+
+    def show_progress_text(self, message: str) -> None:
+        if message and self._operation_message:
+            # The first line of one written for the pop-up, which has room.
+            self._progress_text = message.split("\n")[0]
+            self._bar_line.setText(self._progress_text)
+
+    def set_apply_due(self, due: "bool | None") -> None:
+        """Whether Apply Enhancements has something to write, as the toolbar's
+        button shows it. None while MainWindow is still finding out, after a
+        load: the bar then says nothing about it. The same answer again
+        changes nothing, and each row of a batch of edits gives it."""
+        if due != self._apply_due:
+            self._apply_due = due
+            self._show_bar()
+
+    # ── What the next step is ────────────────────────────────────────────────
+
+    def _needs_generating(self) -> bool:
+        """True while a generation would change something. A category that was
+        only unticked needs none: Apply Enhancements sets its files aside."""
+        return bool(self._enhancements_dirty or self._tag_dirty or self._newly_ticked()
+                    or self._changed_settings())
+
+    def _needs_applying(self) -> bool:
+        return bool(self._apply_due) or self.has_pending_category_changes()
+
+    def _newly_ticked(self) -> list:
+        """The categories ticked on screen and not saved yet."""
+        return [key for key, cb in self._enhancements_checkboxes.items()
+                if cb.isChecked() and not AppSettings.get_enhancement_category_enabled(key)]
+
+    def _waiting_categories(self) -> set:
+        """The categories that wait for the bar's button."""
+        boxes = self._enhancements_checkboxes
+        ticked = {key for key, cb in boxes.items() if cb.isChecked()}
+        categories = {key for key, cb in boxes.items()
+                      if cb.isChecked() != AppSettings.get_enhancement_category_enabled(key)}
+        if self._enhancements_dirty:
+            # The ones with a file missing, or the whole set when it is there
+            # but not current (cut off, or from before the last extraction).
+            categories |= {key for key in ticked if self._files_missing(key)} or ticked
+        return categories
+
+    def _waiting(self) -> list:
+        """What waits for the bar's button, by its name on this page: the
+        categories first, then the settings."""
+        categories = self._waiting_categories()
+        names = [label for key, label in AppSettings.ENHANCEMENT_LABELS.items()
+                 if key in categories]
+        names += self._changed_settings()
+        if self._tag_dirty:
+            names += [tr("enhancements.mt_hauling_group" if kind == MISSION_TITLES
+                         else "enhancements.tag_builder_group") for kind in self._changed_tags()
+                      ] or ([] if names else [tr("enhancements.tag_builder_group")])
+        return list(dict.fromkeys(names))
+
+    def _setting_names(self) -> list:
+        """(settings key, its name on this page) of each setting that is saved
+        as it changes and counts from the next generation on."""
+        labels = tr("enhancements.mission_labels_group")
+        return [
+            (AppSettings.STANDARDIZE_EARNABLE_SHIP_NAMES,
+             tr("enhancements.standardize_ship_names_cb")),
+            (AppSettings.RS_ORE_NAME_ANNOTATIONS, tr("enhancements.rs_ore_name_annotations_cb")),
+            (AppSettings.STATS_PREPEND, tr("enhancements.stats_prepend_cb")),
+            *((AppSettings._MISSION_FIELD_SETTING[field], tr(key))
+              for field, key in MISSION_FIELDS),
+            (AppSettings.SHIPS_PER_TYPE, tr("enhancements.ships_per_type_label")),
+            (AppSettings.TAG_ANNOTATE_MISSION_DESCS, tr("enhancements.annotate_mission_descs_cb")),
+            *((AppSettings._MISSION_TITLE_TAG_SETTING[tag], box.text())
+              for tag, box in self._titles_page.tag_boxes().items()),
+            *((key, labels) for key in (*AppSettings._MISSION_HEADER_SETTING.values(),
+                                        AppSettings.REP_XP_LABEL,
+                                        AppSettings.MISSION_HEADER_EM_TAG)),
+        ]
+
+    def _changed_keys(self) -> set:
+        """The settings the set was not generated with, by their keys."""
+        now = AppSettings.generation_settings()
+        return {key for key, value in self._generated_with.items()
+                if key in now and now[key] != value}
+
+    def _changed_settings(self) -> list:
+        """Their names on this page."""
+        changed = self._changed_keys()
+        return list(dict.fromkeys(name for key, name in self._setting_names() if key in changed))
+
+    def _changed_tags(self) -> list:
+        """The kinds whose tag config is not the one the set was generated
+        with. None where nothing says which, as for a set from before 4.0.1."""
+        changed = []
+        for kind, page in self._tag_builder_pages.items():
+            made_with = self._generated_with.get(AppSettings.tag_config_key(kind))
+            if made_with is not None and page.config.to_json() != made_with:
+                changed.append(kind)
+        return changed
+
+    def _read_generated_with(self) -> dict:
+        """What the selected language's set says it was generated with, or what
+        is saved now for one that does not say."""
+        return AppSettings.get_generated_with() or AppSettings.generation_settings()
+
+    def _files_missing(self, key: str) -> bool:
+        """Looks in get_enhancements_dir(), not get_cache_dir(). Those are the
         same path for English, but every other language keeps its generated
         INIs in cache/lang/{language} (get_enhancements_dir), which is where
         the generator writes them (workers.py, enh_dir). Checking the channel
         root instead answered for English no matter which language was
         selected, so a language with nothing generated could report "nothing
         to do" purely because English had been generated earlier. #363 made
-        that reachable on every language switch, which is what surfaced it.
+        that reachable on every language switch, which is what surfaced it."""
+        enh_dir = AppSettings.get_enhancements_dir()
+        return any(not (enh_dir / fn).exists() for fn in self._files_for_category(key))
+
+    def _read_forge_state(self) -> str:
+        """Reads the cache folder without creating it (#494). This runs while
+        the tab is built, so a folder Windows refused to create, or one on a
+        drive that is gone, kept Smart Citizen from opening. A missing folder
+        has no stamp, so it reads as not extracted."""
+        from src.utils.pak_extractor import P4K_MTIME_STAMP, dataforge_cache_is_fresh
+        forge_dir = AppSettings.get_dataforge_cache_leaf()
+        p4k_path = AppSettings.get_p4k_path()
+        if not (forge_dir / P4K_MTIME_STAMP).exists():
+            return FORGE_MISSING
+        if p4k_path.exists() and not dataforge_cache_is_fresh(p4k_path, forge_dir):
+            return FORGE_OUTDATED
+        return FORGE_FRESH
+
+    def _compute_initial_enhancements_dirty(self, keys: "list[str] | None" = None) -> bool:
+        """True if Generate Enhancements has work to do right now, whatever has
+        changed on this tab: the DataForge cache was never extracted or is
+        stale vs. Data.p4k, or an enabled category's output file doesn't exist
+        yet (_files_missing).
 
         It also has work when a category is ticked and the selected
         language's set was not built from the current DataForge build
@@ -422,29 +654,17 @@ class EnhancementsTab(QWidget):
         (refresh_enhancements_dirty_state) pass the saved set
         (_saved_category_keys), which is what a run builds: it saves any
         pending tick when it starts (#532). A pending tick, such as one
-        changed while a run went on, lights Generate by itself
-        (_on_category_checkbox_changed).
-
-        Reads the cache folder without creating it (#494), as
-        refresh_forge_status does.
+        turned on while a run went on, lights Generate by itself
+        (_newly_ticked).
         """
-        from src.utils.pak_extractor import P4K_MTIME_STAMP, dataforge_cache_is_fresh
-        forge_dir = AppSettings.get_dataforge_cache_leaf()
-        p4k_path = AppSettings.get_p4k_path()
-        if not (forge_dir / P4K_MTIME_STAMP).exists():
-            return True
-        if p4k_path.exists() and not dataforge_cache_is_fresh(p4k_path, forge_dir):
+        if self._read_forge_state() != FORGE_FRESH:
             return True
         if keys is None:
             keys = [key for key, cb in self._enhancements_checkboxes.items()
                     if cb.isChecked()]
-        enh_dir = AppSettings.get_enhancements_dir()
-        for key in keys:
-            if any(not (enh_dir / fn).exists() for fn in self._files_for_category(key)):
-                return True
-        if keys and not AppSettings.enhancements_built_from_current_dataforge():
+        if any(self._files_missing(key) for key in keys):
             return True
-        return False
+        return bool(keys) and not AppSettings.enhancements_built_from_current_dataforge()
 
     def _saved_category_keys(self) -> list[str]:
         """The checkbox keys whose category is saved as enabled: what a
@@ -454,15 +674,6 @@ class EnhancementsTab(QWidget):
         return [key for key in self._enhancements_checkboxes
                 if AppSettings.get_enhancement_category_enabled(key)]
 
-    def _mark_enhancements_dirty(self, *_args):
-        """A setting that feeds Generate Enhancements changed since the last
-        run — light the button back up. It stays lit when pending category
-        ticks are put back (#532). The ticks themselves light it in
-        _on_category_checkbox_changed."""
-        if self._generate_dirty_without_ticks is not None:
-            self._generate_dirty_without_ticks = True
-        self._set_generate_btn_dirty(True)
-
     def mark_enhancements_dirty(self) -> None:
         """Public entrypoint for external callers (MainWindow) to flag that
         something outside this tab affects Generate Enhancements — e.g. a
@@ -471,23 +682,24 @@ class EnhancementsTab(QWidget):
         the freshness check above looks at, so without this a stale cached
         enhancement entry for that item could sit indefinitely with the
         button never lighting up to prompt a re-run."""
-        self._mark_enhancements_dirty()
+        self._enhancements_dirty = True
+        self._show_bar()
 
     def mark_enhancements_clean(self) -> None:
         """Public entrypoint for external callers (MainWindow) to flag that
         a Generate Enhancements run is starting, regardless of how it was
-        triggered — manual click, Tag Builder apply, the automated
-        freshness check (#292), or a language switch's regeneration. Call
-        at the point a run is launched, not on
-        completion: set_operation_idle() only re-enables the button on
+        triggered — manual click, the automated freshness check (#292), or a
+        language switch's regeneration. Call at the point a run is launched,
+        not on completion: set_operation_idle() only re-enables the button on
         success, it doesn't force it clean, so if a run is triggered while
         already dirty this needs to have cleared the flag first or the
-        button stays red after a successful generation. A category tick
-        still pending then, which generation saves when it starts, puts
-        the button back clean (#532)."""
-        if self._generate_dirty_without_ticks is not None:
-            self._generate_dirty_without_ticks = False
-        self._set_generate_btn_dirty(False)
+        button stays lit after a successful generation. The run is handed
+        the settings as they are saved now. A category ticked and not saved
+        yet keeps the button lit until generation saves it when it starts
+        (#532)."""
+        self._enhancements_dirty = False
+        self._generated_with = AppSettings.generation_settings()
+        self._show_bar()
 
     def refresh_enhancements_dirty_state(self) -> None:
         """Public entrypoint for external callers (MainWindow) to re-derive
@@ -495,10 +707,9 @@ class EnhancementsTab(QWidget):
         channel's real disk state (#273).
 
         _enhancements_dirty is otherwise only ever set once, at tab
-        construction, then nudged True/False by discrete UI events
-        (a checkbox toggle, clicking Generate itself). Switching the active
-        channel changes what "the current channel's real disk state" even
-        means — the flag needs recomputing from scratch, not left at
+        construction, then nudged True/False by discrete events. Switching the
+        active channel changes what "the current channel's real disk state"
+        even means — the flag needs recomputing from scratch, not left at
         whatever it held for the previous channel. Without this, switching
         to a channel that genuinely needs (re)generation left the button
         disabled (still reflecting the previous channel's now-clean state),
@@ -506,19 +717,17 @@ class EnhancementsTab(QWidget):
         retoggle some checkbox that forces the flag back on.
 
         It judges the saved categories, as a finished run does
-        (set_operation_idle). A category tick still pending keeps the button
-        lit, and putting it back shows this answer (#532)."""
-        dirty = self._compute_initial_enhancements_dirty(self._saved_category_keys())
-        pending = self.has_pending_category_changes()
-        self._generate_dirty_without_ticks = dirty if pending else None
-        self._set_generate_btn_dirty(dirty or pending)
+        (set_operation_idle). A category turned on and not saved keeps the
+        button lit by itself (#532)."""
+        self._generated_with = self._read_generated_with()
+        self._enhancements_dirty = self._compute_initial_enhancements_dirty(
+            self._saved_category_keys())
+        self._show_bar()
 
     def _live_tag_config_fingerprint(self) -> str:
         """Fingerprint the Tag Builder config as it stands in the pages right
-        now — INCLUDING unsaved in-session edits — so a freshness check reflects
-        what the user actually sees, not just what's been persisted. Falls back
-        to the persisted config when the Tag Builder group hasn't been built
-        yet (same getattr guard as _persist_tag_builder_state).
+        now — INCLUDING edits not saved yet — so a freshness check reflects
+        what the user actually sees, not just what's been persisted.
 
         Using the live page state (not AppSettings.get_current_tag_config_
         fingerprint()) is deliberate: comparing persisted-only config against a
@@ -527,70 +736,59 @@ class EnhancementsTab(QWidget):
         the no-edit steady state the pages equal the persisted config, so this
         still matches the stamp the generator wrote from those same values."""
         from src.utils.tag_builder import tag_config_fingerprint
-        pages = getattr(self, "_tag_builder_pages", None)
-        annotate_cb = getattr(self, "_annotate_mission_descs_cb", None)
-        if not pages or annotate_cb is None:
-            return AppSettings.get_current_tag_config_fingerprint()
-        configs = {cat: page.config for cat, page in pages.items()}
-        return tag_config_fingerprint(configs, annotate_cb.isChecked())
+        return tag_config_fingerprint(
+            {cat: page.config for cat, page in self._tag_builder_pages.items()},
+            self._annotate_mission_descs_cb.isChecked())
 
     def refresh_tag_builder_dirty_state(self) -> None:
-        """Public entrypoint for external callers (MainWindow) to re-derive the
-        Save Tag Changes button's state after a channel switch (#273 follow-up).
+        """Re-derive whether the tags are those the selected language's set was
+        generated with: after each edit on this tab, and for external callers
+        (MainWindow) after a channel switch (#273 follow-up), an import or a
+        finished run.
 
         Tag Builder configs are global, but the generated enhancement INIs they
-        feed are per-channel. Generation now stamps each channel's enhancement
+        feed are per-channel. Generation stamps each channel's enhancement
         dir with a fingerprint of the tag config it was built from (see
-        workers.py / AppSettings.get/set_tag_config_stamp), so we can do a real
-        freshness check here — matching Generate Enhancements' own
-        refresh_enhancements_dirty_state — instead of always lighting the
-        button. Light it only when the new channel's stamp is missing or
-        differs from the config currently shown in the pages (so its INIs
-        genuinely lack those tags); leave it grey when they already match. A
-        missing stamp (channels generated before this feature, or never
-        generated) reads as dirty, so the button stays clickable exactly as it
-        did before until the next generation records a stamp.
+        workers.py / AppSettings.get/set_tag_config_stamp), so this is a real
+        freshness check, like refresh_enhancements_dirty_state. A missing
+        stamp (channels generated before this feature) reads as stale, so
+        the button stays clickable until the next generation records a stamp.
 
         #363 made this the single definition of "the generated INIs don't match
         the tag config", called from every point that can invalidate them
-        (launch, an import, a finished run) rather than only a channel switch,
-        so it also gained the gate below: being stale requires there to be
-        something that *can* be stale. With no enhancement output on disk there
-        is nothing to be out of date, and Generate Enhancements is already
-        lit for the missing files, so lighting this one too would just put a
-        second red button in front of a new user who has done nothing wrong.
+        rather than only a channel switch, so it also gained the gate below:
+        being stale requires there to be something that *can* be stale. With no
+        enhancement output on disk there is nothing to be out of date. An edit
+        not saved yet counts there too: with every category off nothing else
+        lights the button that saves it, and a restart forgets it.
         """
-        if getattr(self, "_apply_tag_btn", None) is None:
-            return
-        if not self._enhancements_output_exists():
-            self._set_tag_btn_dirty(False)
-            return
-        stamp = AppSettings.get_tag_config_stamp()
-        current = self._live_tag_config_fingerprint()
-        self._set_tag_btn_dirty(not stamp or stamp != current
-                                or self._pages_differ_from_saved())
+        stale = False
+        if self._enhancements_output_exists():
+            stamp = AppSettings.get_tag_config_stamp()
+            stale = not stamp or stamp != self._live_tag_config_fingerprint()
+        self._set_tags_dirty(stale or self._pages_differ_from_saved())
+
+    def _set_tags_dirty(self, dirty: bool) -> None:
+        self._tag_dirty = dirty
+        self._show_bar()
 
     def _pages_differ_from_saved(self) -> bool:
         """True when a Tag Builder page holds an edit not yet saved.
 
         The fingerprint leaves the Armor config out while its tag is off
-        (#492), so an Armor-tab edit made in that state (brackets, mapping,
+        (#492), so an Armor edit made in that state (brackets, mapping,
         Reset) would not change it, and a refresh would grey the button over
         an edit that is lost on restart. Comparing each page with its saved
         config keeps the "you have unsaved changes" signal for those too."""
-        pages = getattr(self, "_tag_builder_pages", None) or {}
         return any(page.config.to_json() != AppSettings.get_tag_config(cat).to_json()
-                   for cat, page in pages.items())
+                   for cat, page in self._tag_builder_pages.items())
 
     def _enhancements_output_exists(self) -> bool:
         """True if any enabled category has at least one generated INI on disk.
 
         Deliberately "any", not "all": a partially generated set is still
         output that a tag-config change can invalidate, and the missing half is
-        Generate Enhancements' business (_compute_initial_enhancements_dirty
-        lights it for exactly that). Guarded with getattr so it stays a safe
-        no-op if the enhancements group hasn't been built — setup_ui builds it
-        before the Tag Builder group, so in practice it always has.
+        _enhancements_dirty's business.
 
         Uses get_enhancements_dir() so it agrees with the stamp it gates: the
         stamp lives in that same per-language dir, and for anything but
@@ -599,15 +797,183 @@ class EnhancementsTab(QWidget):
         non-English user who had never generated English enhancements — no
         files found, so "nothing can be stale", so the stamp never read.
         """
-        checkboxes = getattr(self, "_enhancements_checkboxes", None)
-        if not checkboxes:
-            return False
         enh_dir = AppSettings.get_enhancements_dir()
         return any(
             (enh_dir / fn).exists()
-            for key, cb in checkboxes.items() if cb.isChecked()
+            for key, cb in self._enhancements_checkboxes.items() if cb.isChecked()
             for fn in self._files_for_category(key)
         )
+
+    def refresh_enhancements_status(self):
+        """Read the files on disk again: after a run, a channel or data folder
+        change, Clear Cache or a category saved elsewhere. A set that is not
+        all there any more is a reason to generate."""
+        if self._compute_initial_enhancements_dirty(self._saved_category_keys()):
+            self._enhancements_dirty = True
+        self.refresh_forge_status()
+
+    def refresh_forge_status(self):
+        """Read the DataForge cache again. One that was fine and no longer is
+        (the game was patched, or Clear Cache) is a reason to generate."""
+        state = self._read_forge_state()
+        if state != FORGE_FRESH and self._forge_state == FORGE_FRESH:
+            self._enhancements_dirty = True
+        self._forge_state = state
+        self._show_bar()
+
+    # ── Operation state ───────────────────────────────────────────────────────
+
+    def set_changes_locked(self, locked: bool, reason: str = "") -> None:
+        """Lock the bar's button while an extraction or a generation runs
+        (#483), shown or hidden: Generate would start a run one job at a time
+        refuses. Saving a category tick is locked with it
+        (apply_pending_category_changes): it renames INIs to and from
+        ``.disabled`` in the folder a generation writes; a category changed
+        then came back beside its ``.disabled`` copy or was restored from an
+        older one, under a stamp that called the folder current. The
+        checkboxes and the Tag Builder stay free: the change waits for the
+        button, whose tooltip gives *reason* while locked, or the running
+        job's own message when it set one."""
+        self._changes_locked = locked
+        self._changes_lock_reason = reason if locked else ""
+        self._show_bar()
+
+    def set_operation_running(self, message: str, title: str = ""):
+        """A job with progress to show has started: *title* says which, and
+        *message* is the button's tooltip and the line until it reports."""
+        self._operation_message, self._operation_title = message, title
+        self._progress_text = ""
+        self._meter.show_progress(0, 0)
+        self._show_bar()
+
+    def set_operation_idle(self, success: bool = True):
+        """Re-enable after a background run. A successful run means
+        mark_enhancements_clean() already cleared the dirty flag when the
+        run was launched (#292), so leave it grey unless something changed
+        mid-run or the set on disk is still not current. The second is read
+        from disk (_compute_initial_enhancements_dirty, the startup rule): a
+        run whose final .dataforge_stamp write failed still finishes as a
+        success, because set_enhancements_stamp only logs that, and the
+        button must stay lit over that set, as the next start will. It only
+        ever lights the button, so a change made mid-run is kept. A failed
+        run re-enables unconditionally so the user has a way to retry
+        without first having to touch an unrelated setting. The re-read
+        judges the saved categories, which are what the run generated. The
+        settings a run was handed are in the record beside its files, so one
+        changed while it went on still counts as changed."""
+        self._operation_message = self._operation_title = self._progress_text = ""
+        self._generated_with = AppSettings.get_generated_with() or self._generated_with
+        if not success or self._compute_initial_enhancements_dirty(self._saved_category_keys()):
+            self._enhancements_dirty = True
+        self._show_bar()
+
+    def _on_generate_enhancements_clicked(self):
+        """Generate Enhancements entry point.
+
+        Persists the current Tag Builder edits first (#215) so "what you see is
+        what you generate": a user who disabled a tag and clicked Generate got
+        the old tag in the output. Whether the tags are behind is read again
+        when the run ends (refresh_tag_builder_dirty_state), so a run that was
+        refused or failed leaves them waiting.
+        """
+        if self._changes_locked:
+            return  # a job is running (#483): the button is locked, this is the net
+        self._persist_tag_builder_state()
+        self.enhancements_pipeline_requested.emit()
+
+    # ── Enhancements ─────────────────────────────────────────────────────────
+
+    def _build_enhancements_group(self) -> TitledBox:
+        """Every category in two columns, with its switch, its icon and what it
+        is. An option that counts only with one stands under it."""
+        self._standardize_ship_names_check = self._new_switch(
+            "standardize_ship_names", AppSettings.STANDARDIZE_EARNABLE_SHIP_NAMES,
+            AppSettings.get_standardize_earnable_ship_names,
+            AppSettings.set_standardize_earnable_ship_names, inset=INSET)
+        # #331: annotates every mineable ore's own display name with its base
+        # Resource Signature ("Aluminium (RS 4285)"), so the value shows up
+        # everywhere the game renders that name -- including the top-right
+        # mission tracker, which is the case users specifically asked for. It
+        # is written with the Missions. Independent of the "Resource
+        # Signatures" mission detail field: that one adds a line to the
+        # mission body, this one patches the ore's own name at its source.
+        # Default on -- see AppSettings.RS_ORE_NAME_ANNOTATIONS for why.
+        self._rs_ore_name_annotations_check = self._new_switch(
+            "rs_ore_name_annotations", AppSettings.RS_ORE_NAME_ANNOTATIONS,
+            AppSettings.get_rs_ore_name_annotations, AppSettings.set_rs_ore_name_annotations,
+            inset=INSET)
+        under = {"ships": self._standardize_ship_names_check,
+                 "missions": self._rs_ore_name_annotations_check}
+        self._enhancements_checkboxes: dict = {}
+        columns, labels = (Rows(), Rows()), AppSettings.ENHANCEMENT_LABELS
+        for i, (key, name) in enumerate(labels.items()):
+            rows = columns[i >= len(labels) // 2]
+            rows.add(*self._new_category(key, name))
+            if key in under:
+                rows.add(under[key])
+        # #153: place the stats block above the prose description (for ship and
+        # component/weapon entries), so the useful numbers sit at the top when
+        # comparing modules in the Hologlass. Baked at generation time. One for
+        # the categories above it.
+        stats = self._stats_prepend_check = self._new_switch(
+            "stats_prepend", AppSettings.STATS_PREPEND, AppSettings.get_stats_prepend,
+            AppSettings.set_stats_prepend)
+        stats.toggled.connect(lambda _on: self._show_icon(STATS, stats))
+        self._show_icon(STATS, stats)
+        columns[0].add(stats)
+        widest = max(cb.sizeHint().width() for cb in self._enhancements_checkboxes.values())
+        for rows in columns:
+            rows.set_name_width(widest)
+        return self._box("enhancements.enhancements_group", "enhancements.categories_desc",
+                         Beside(*columns, gap=HALF_GAP, line_gap=0, slack=(100, 100)))
+
+    def _new_category(self, key: str, name: str) -> tuple:
+        """A category's switch, and what it is, which works as the switch does."""
+        cb = self._enhancements_checkboxes[key] = WrappingCheckBox(name)
+        _bold(cb)
+        cb.setChecked(AppSettings.get_enhancement_category_enabled(key))
+        cb.toggled.connect(self._on_category_checkbox_changed)
+        self._show_icon(key, cb)
+        about = Words()
+        self._put(about.setText, f"enhancements.cat_desc_{key}")
+        self._put(cb.setAccessibleDescription, f"enhancements.cat_desc_{key}")
+        about.clicked.connect(cb.click)
+        return cb, about
+
+    def _new_switch(self, name: str, key: str, saved, save,
+                    section: "Section | None" = None, inset: int = 0) -> WrappingCheckBox:
+        """The setting *key*, which is saved as it changes and counts from the
+        next generation on."""
+        cb = WrappingCheckBox(inset=inset)
+        self._put(cb.setText, f"enhancements.{name}_cb")
+        self._put_tip(f"enhancements.{name}_tooltip", cb)
+        self._keep(cb.setChecked, saved)
+        cb.toggled.connect(lambda checked: self._save(save, checked))
+        self._mark(section, [key], cb.set_waiting)
+        return cb
+
+    def _save(self, save, value) -> None:
+        if not self._reloading:
+            save(value)
+            self._show_bar()
+
+    def _show_icon(self, key: str, switch: QCheckBox) -> None:
+        """A switch's icon, in the theme's accent while it is on."""
+        color = get_title_color() if switch.isChecked() else QApplication.palette().color(
+            QPalette.ColorGroup.Disabled, QPalette.ColorRole.WindowText).name()
+        switch.setIcon(QIcon(path_pixmap(ICONS[key](), color)))
+
+    def _sync_switches(self) -> None:
+        """The icons, and what counts only with a category greyed out while it
+        is off. Not its tags and the mission labels, which other categories'
+        texts have too."""
+        for key, cb in (*self._enhancements_checkboxes.items(), (STATS, self._stats_prepend_check)):
+            self._show_icon(key, cb)
+        for key, parts in (("ships", (self._standardize_ship_names_check,)),
+                           ("missions", (self._rs_ore_name_annotations_check,
+                                         self._details_group, self._titles_page))):
+            for counts_with_it in parts:
+                counts_with_it.setEnabled(self._enhancements_checkboxes[key].isChecked())
 
     def has_pending_category_changes(self) -> bool:
         """True when any category checkbox differs from the saved set."""
@@ -626,71 +992,33 @@ class EnhancementsTab(QWidget):
             for file_key in AppSettings.ENHANCEMENT_CATEGORY_FILES.get(key, [key])
         }
 
-    def _refresh_category_apply_btn(self) -> None:
-        """Enable the category Apply button while any checkbox differs from
-        the saved set, unless a running job keeps it locked (#483)."""
-        self._apply_categories_btn.setEnabled(
-            self.has_pending_category_changes() and not self._changes_locked)
-
     def _on_category_checkbox_changed(self):
-        """Refresh the category Apply button and tell MainWindow
-        (category_ticks_changed). A tick lights Generate, and ticks put back
-        to the saved set put it back as it was before the first one, unless
-        another change lit it meanwhile (#532). It used to stay lit, as if
-        something had changed, while Apply Enhancements went back to green."""
-        self._refresh_category_apply_btn()
-        pending = self.has_pending_category_changes()
-        if pending:
-            if self._generate_dirty_without_ticks is None:
-                self._generate_dirty_without_ticks = self._enhancements_dirty
-            self._set_generate_btn_dirty(True)
-        elif self._generate_dirty_without_ticks is not None:
-            self._set_generate_btn_dirty(self._generate_dirty_without_ticks)
-            self._generate_dirty_without_ticks = None
-        self.category_ticks_changed.emit(pending)
-
-    def set_changes_locked(self, locked: bool, reason: str = "") -> None:
-        """Lock Apply Category Changes, Save Tag Changes and Generate
-        Enhancements while an extraction or a generation runs (#483), shown
-        or hidden. Generate would start a run one job at a time refuses. Apply
-        Category Changes renames INIs to and from ``.disabled`` in the folder
-        a generation writes, and starts a reload that reads the set mid-run;
-        a category changed then came back beside its ``.disabled`` copy or was
-        restored from an older one, under a stamp that called the folder
-        current. Save Tag Changes asks for a regeneration that one job at a
-        time would refuse, after saving the tags and turning itself off. The
-        checkboxes and the Tag Builder stay free: the change waits for the
-        button. Each button's tooltip gives *reason* while locked, except that
-        Generate keeps the running job's own message when it set one."""
-        self._changes_locked = locked
-        self._changes_lock_reason = reason if locked else ""
-        self._apply_categories_btn.setToolTip(
-            reason if locked else tr("enhancements.apply_categories_tooltip")
-        )
-        self._refresh_category_apply_btn()
-        self._set_tag_btn_dirty(self._tag_dirty)
-        self._set_generate_btn_dirty(self._enhancements_dirty)
+        """Tell MainWindow (category_ticks_changed) and show the next step. One
+        ticked lights Generate, one only unticked lights Apply Enhancements,
+        and ticks put back to the saved set light neither, unless another
+        change did (#532)."""
+        self._sync_switches()
+        self._show_bar()
+        self.category_ticks_changed.emit(self.has_pending_category_changes())
 
     def apply_pending_category_changes(self, *, reload: bool = True) -> bool:
         """Save the category ticks on screen when they differ from the saved
-        set, as the category Apply button does, and return whether anything
-        was saved (#532). *reload* re-merges the table afterwards, as that
-        button does. Generation passes False and reloads the table itself
-        when its run ends, failed or not.
+        set, and return whether anything was saved (#532). *reload* re-merges
+        the table afterwards. Generation passes False and reloads the table
+        itself when its run ends, failed or not.
 
         Generation, Apply Enhancements, Export Settings and Preview Apply
         call this first, so they build, write, back up and preview what the
         checkboxes show, the rule #215 gave Generate for the Tag Builder.
         While a tick is pending, Apply Enhancements stays red
-        (category_ticks_changed). Only the category Apply button used to
-        save a tick: a user who unticked Commodities and went straight to
-        Generate and Apply Enhancements kept its tags in game, with Apply
+        (category_ticks_changed). Only a button of its own used to save a
+        tick: a user who unticked Commodities and went straight to Generate
+        and Apply Enhancements kept its tags in game, with Apply
         Enhancements green, and leaving the tab quietly put the tick back.
 
-        While a job runs (#483) it saves nothing and the tick stays pending,
-        as the category Apply button is locked then: the renames would land
-        in the folder a generation writes. A generation's own launch is not
-        a job yet, so it always saves."""
+        While a job runs (#483) it saves nothing and the tick stays pending:
+        the renames would land in the folder a generation writes. A
+        generation's own launch is not a job yet, so it always saves."""
         if self._changes_locked or not self.has_pending_category_changes():
             return False
         self._save_category_state()
@@ -698,23 +1026,15 @@ class EnhancementsTab(QWidget):
             self.merge_requested.emit()
         return True
 
-    def _apply_category_changes(self):
-        """Save checkbox states, disable/restore enhancement files, and trigger reload."""
-        if self._changes_locked:
-            return  # a job is running (#483): the button is locked, this is the net
-        self._save_category_state()
-        self.merge_requested.emit()
-
     def _save_category_state(self):
         """Save every checkbox state and disable or restore its enhancement
-        files, without the reload. Generate then shows what it showed before
-        the ticks when they only turned categories off, whose files are just
-        set aside, and stays lit when one was turned on, since its files may
-        be missing or set aside from an older run (#532). A generation
-        that saves the ticks builds them, and its launch leaves Generate
-        clean."""
-        turned_on = any(cb.isChecked() and not AppSettings.get_enhancement_category_enabled(key)
-                        for key, cb in self._enhancements_checkboxes.items())
+        files, without the reload. Generate is lit afterwards when one was
+        turned on, since its files may be missing or set aside from an older
+        run; the files of one turned off are just set aside (#532). A
+        generation that saves the ticks builds them, and its launch leaves
+        Generate clean."""
+        if self._newly_ticked():
+            self._enhancements_dirty = True
         for key, cb in self._enhancements_checkboxes.items():
             now_enabled = cb.isChecked()
             AppSettings.set_enhancement_category_enabled(key, now_enabled)
@@ -753,10 +1073,6 @@ class EnhancementsTab(QWidget):
                     except OSError as e:
                         logger.warning(f"Failed to restore {filename}: {e}")
 
-        self._apply_categories_btn.setEnabled(False)
-        if self._generate_dirty_without_ticks is not None:
-            self._set_generate_btn_dirty(self._generate_dirty_without_ticks or turned_on)
-            self._generate_dirty_without_ticks = None
         self.refresh_enhancements_status()
 
     @staticmethod
@@ -769,25 +1085,77 @@ class EnhancementsTab(QWidget):
         """Reset checkboxes to match the saved settings: every one after
         Import Settings saved new ones, or only *keys*, the categories the
         enhancement category question offered and saved. A tick pending on
-        any other stays, as it does when the tab is left (#532): the
-        category Apply button stays lit for it, and generation, Apply
-        Enhancements, Export Settings and Preview Apply save it first."""
+        any other stays, as it does when the tab is left (#532): generation,
+        Apply Enhancements, Export Settings and Preview Apply save it first."""
         for key, cb in self._enhancements_checkboxes.items():
             if keys is not None and key not in keys:
                 continue
             cb.blockSignals(True)
             cb.setChecked(AppSettings.get_enhancement_category_enabled(key))
             cb.blockSignals(False)
-        self._refresh_category_apply_btn()
-        if not self.has_pending_category_changes():
-            # The saved set changed under the ticks (Import Settings, or the
-            # question saving its answer), so Generate stays as it is.
-            self._generate_dirty_without_ticks = None
+        # One just saved as on may have no files yet.
+        if self._compute_initial_enhancements_dirty(self._saved_category_keys()):
+            self._enhancements_dirty = True
+        self._sync_switches()
+        self._show_bar()
 
-    def _on_mission_field_toggled(self, field: str, checked: bool) -> None:
-        """Persist a mission-detail field toggle (#121). Baked at generation
-        time, so the change shows up after the next Generate Enhancements."""
-        AppSettings.set_mission_detail_field(field, checked)
+    # ── Missions: the detail fields (#121) and the labels ────────────────────
+
+    def _build_missions_section(self) -> Section:
+        """What a mission's text says, and what the parts of it are called."""
+        section = self._missions_section = Section()
+        section.setTitle(AppSettings.ENHANCEMENT_LABELS["missions"])
+        self._details_group = self._build_details_group(section)
+        self.mission_labels_group = self._build_mission_labels_group(section)
+        section.rows.addLayout(Beside(self._details_group, self.mission_labels_group))
+        return section
+
+    def _build_details_group(self, section: Section) -> TitledBox:
+        """Granular show/hide for each line the generator adds to a mission
+        DETAILS body. Persisted on toggle; baked at generation time, so a
+        change takes effect on the next Generate Enhancements run."""
+        # Issue #31 follow-up: whether the component tag is woven into the
+        # POTENTIAL BLUEPRINTS lists, and the armor weight tag there too while
+        # Armor > Weight is on (#492). Default ON preserves v1.4.0 behavior.
+        # When off, mission bodies render bare names ("Norfield") even though
+        # the same item on the strings tab still shows the configured tag.
+        annotate = self._annotate_mission_descs_cb = WrappingCheckBox(inset=INSET)
+        self._put(annotate.setText, "enhancements.annotate_mission_descs_cb")
+        self._put_tip("enhancements.annotate_mission_descs_tooltip", annotate)
+        self._keep(annotate.setChecked, AppSettings.get_tag_annotate_mission_descs)
+        annotate.toggled.connect(self._on_annotate_toggled)
+        self._mark(section, [AppSettings.TAG_ANNOTATE_MISSION_DESCS], annotate.set_waiting)
+
+        columns = Rows(), Rows()
+        self._mission_field_checkboxes: dict = {}
+        for i, (field, key) in enumerate(MISSION_FIELDS):
+            cb = WrappingCheckBox()
+            self._keep(cb.setChecked, lambda f=field: AppSettings.get_mission_detail_fields()[f])
+            cb.toggled.connect(lambda on, f=field: self._save(
+                lambda value: AppSettings.set_mission_detail_field(f, value), on))
+            self._put(cb.setText, key)
+            # "ace" gets a dedicated tooltip (it shares its settings key with
+            # the unrelated [ACE] title tag, so the distinction needs
+            # spelling out); every other field gets the generic template.
+            self._put(lambda name, w=cb, f=field: w.setToolTip(wrapped_tip(
+                tr("enhancements.mission_field_ace_tooltip") if f == "ace" else
+                tr("enhancements.mission_field_default_tooltip", label=name))), key)
+            self._mission_field_checkboxes[field] = cb
+            self._mark(section, [AppSettings._MISSION_FIELD_SETTING[field]], cb.set_waiting)
+            rows = columns[i >= len(MISSION_FIELDS) // 2]
+            rows.add(_side_by_side(cb, self._build_ships_per_type(section, cb))
+                     if field == "spawns" else cb)
+            if field == "blueprints":
+                rows.add(annotate)
+        return self._box(
+            "enhancements.mission_detail_fields_heading", "enhancements.mission_detail_fields_note",
+            Beside(*columns, gap=HALF_GAP, line_gap=0))
+
+    def _on_annotate_toggled(self, on: bool) -> None:
+        if not self._reloading:
+            AppSettings.set_tag_annotate_mission_descs(on)
+            # It is part of the tag config's fingerprint.
+            self.refresh_tag_builder_dirty_state()
 
     @staticmethod
     def _ships_per_type_text(value: str) -> str:
@@ -795,196 +1163,250 @@ class EnhancementsTab(QWidget):
         the translated All."""
         return tr("enhancements.ships_per_type_all") if value == "all" else value
 
-    def _build_ships_per_type(self, hostiles_box: QCheckBox) -> tuple:
-        """The Ships per type label and dropdown beside the Hostiles box: how
-        many ships a type lists under Ship types (AppSettings.SHIPS_PER_TYPE_CHOICES,
-        8 by default, All for every ship). Greyed out while Hostiles is
-        unticked, since it has nothing to shape."""
-        label = QLabel(tr("enhancements.ships_per_type_label"))
-        label.setStyleSheet("font-size: 11px;")
-        combo = NoScrollComboBox()
-        combo.setStyleSheet("font-size: 11px;")
-        combo.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
+    def _build_ships_per_type(self, section: Section, hostiles_box: QCheckBox) -> QWidget:
+        """The Ships per type label and dropdown: how many ships a type lists
+        under Ship types (AppSettings.SHIPS_PER_TYPE_CHOICES, 8 by default,
+        All for every ship). Greyed out while Hostiles is unticked, since it
+        has nothing to shape."""
+        label, combo = QLabel(), RowPicker()
         for value in AppSettings.SHIPS_PER_TYPE_CHOICES:
             combo.addItem(self._ships_per_type_text(value), userData=value)
-        combo.setCurrentIndex(max(combo.findData(AppSettings.get_ships_per_type()), 0))
+        self._keep(lambda value: combo.setCurrentIndex(max(combo.findData(value), 0)),
+                   AppSettings.get_ships_per_type)
+        self._put(label.setText, "enhancements.ships_per_type_label")
+        every = combo.findData("all")
+        self._put(lambda text: combo.setItemText(every, text), "enhancements.ships_per_type_all")
+        self._put_tip("enhancements.ships_per_type_tooltip", label, combo)
         for widget in (label, combo):
-            widget.setToolTip(tr("enhancements.ships_per_type_tooltip"))
             widget.setEnabled(hostiles_box.isChecked())
             hostiles_box.toggled.connect(widget.setEnabled)
-        combo.currentIndexChanged.connect(self._on_ships_per_type_changed)
+        combo.currentIndexChanged.connect(lambda i: self._save(
+            AppSettings.set_ships_per_type, combo.itemData(i)))
         self._ships_per_type_label = label
         self._ships_per_type_combo = combo
-        return label, combo
+        dot = Dot()
+        self._mark(section, [AppSettings.SHIPS_PER_TYPE], dot.setVisible)
+        return _side_by_side(dot, label, combo, gap=6)
 
-    def _on_ships_per_type_changed(self, index: int) -> None:
-        AppSettings.set_ships_per_type(self._ships_per_type_combo.itemData(index))
-        self._mark_enhancements_dirty()
-
-    # ── Favorites ─────────────────────────────────────────────────────────────
-
-    def _build_favorites_group(self) -> QGroupBox:
-        group = QGroupBox(tr("enhancements.favorites_group"))
-        self._favorites_group_box = group
-        gl = QVBoxLayout(group)
-
-        self._favorites_desc_label = QLabel(tr("enhancements.favorites_desc"))
-        self._favorites_desc_label.setProperty("role", "secondary")
-        self._favorites_desc_label.setStyleSheet("font-size: 11px;")
-        self._favorites_desc_label.setWordWrap(True)
-        gl.addWidget(self._favorites_desc_label)
-
-
-        prefix_row = QHBoxLayout()
-        self._sort_prefix_label = QLabel(tr("enhancements.sort_prefix_label"))
-        prefix_row.addWidget(self._sort_prefix_label)
-
-        self.favorite_prefix_combo = NoScrollComboBox()
-        self.favorite_prefix_combo.setToolTip(tr("enhancements.favorite_prefix_tooltip"))
-        self.favorite_prefix_combo.setSizeAdjustPolicy(
-            QComboBox.SizeAdjustPolicy.AdjustToContents
-        )
-        self.favorite_prefix_combo.addItem("  (space)", userData=" ")
-        for code in range(33, 65):
-            self.favorite_prefix_combo.addItem(chr(code), userData=chr(code))
-
-        for i in range(self.favorite_prefix_combo.count()):
-            if self.favorite_prefix_combo.itemData(i) == self._loaded_prefix:
-                self.favorite_prefix_combo.setCurrentIndex(i)
-                break
-        self.favorite_prefix_combo.currentIndexChanged.connect(self._mark_prefix_dirty)
-
-        self.favorite_prefix_combo.view().setMinimumWidth(
-            self.favorite_prefix_combo.sizeHint().width() + 20
-        )
-        prefix_row.addWidget(self.favorite_prefix_combo)
-
-        self._apply_prefix_btn = QPushButton(tr("enhancements.apply_btn"))
-        self._apply_prefix_btn.clicked.connect(self._apply_favorite_prefix)
-        prefix_row.addWidget(self._apply_prefix_btn)
-        self._set_prefix_btn_dirty(False)
-
-        prefix_row.addStretch()
-        gl.addLayout(prefix_row)
-        return group
-
-    # ── Mission Labels ──────────────────────────────────────────────────────
-
-    def _build_mission_labels_group(self) -> QGroupBox:
-        self.mission_labels_group = QGroupBox(tr("enhancements.mission_labels_group"))
-        group = self.mission_labels_group
-        gl = QVBoxLayout(group)
-
-        headers = AppSettings.get_mission_headers()
+    def _build_mission_labels_group(self, section: Section) -> TitledBox:
+        rows = Rows()
         self._header_inputs: dict[str, QLineEdit] = {}
-
-        # 6 fields in a 3-col × 2-row grid
-        d = AppSettings.MISSION_HEADER_DEFAULTS
-        fields = [
-            ("details",        "enhancements.mission_label_details",        headers.get("details", d["details"])),
-            ("blueprints",     "enhancements.mission_label_blueprints",     headers.get("blueprints", d["blueprints"])),
-            ("items",          "enhancements.mission_label_item_rewards",   headers.get("items", d["items"])),
-            ("blueprint_data", "enhancements.mission_label_blueprint_data", headers.get("blueprint_data", d["blueprint_data"])),
-        ]
-
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(16)
-        grid.setVerticalSpacing(4)
-        col_height = 2
-        self._mission_label_widgets: list[tuple[QLabel, str]] = []
-        for idx, (key, label_key, value) in enumerate(fields):
-            row = idx % col_height
-            col = (idx // col_height) * 2
-            lbl_widget = QLabel(tr(label_key))
-            grid.addWidget(lbl_widget, row, col)
-            self._mission_label_widgets.append((lbl_widget, label_key))
-            inp = QLineEdit()
-            inp.setText(value)
-            inp.editingFinished.connect(lambda k=key: self._save_mission_header(k))
-            self._header_inputs[key] = inp
-            grid.addWidget(inp, row, col + 1)
-
-        # XP label and header tag in the third column pair
-        self._xp_label_widget = QLabel(tr("enhancements.mission_label_xp"))
-        grid.addWidget(self._xp_label_widget, 0, 4)
+        for name, key in MISSION_LABELS:
+            inp = self._header_inputs[name] = QLineEdit()
+            self._keep(inp.setText, lambda n=name: AppSettings.get_mission_headers()[n])
+            inp.editingFinished.connect(lambda n=name: self._save_mission_header(n))
+            rows.add(self._label(key), inp, keep_small=True)
         self._rep_xp_label_input = QLineEdit()
-        self._rep_xp_label_input.setText(AppSettings.get_rep_xp_label())
-        self._rep_xp_label_input.setMaximumWidth(100)
-        self._rep_xp_label_input.setToolTip(tr("enhancements.rep_xp_label_tooltip"))
+        self._keep(self._rep_xp_label_input.setText, AppSettings.get_rep_xp_label)
+        self._put_tip("enhancements.rep_xp_label_tooltip", self._rep_xp_label_input)
+        # Shown as it is typed, saved once it is done.
+        self._rep_xp_label_input.textEdited.connect(lambda _text: self._show_previews())
         self._rep_xp_label_input.editingFinished.connect(self._save_rep_xp_label)
-        grid.addWidget(self._rep_xp_label_input, 0, 5)
-
-        self._header_style_label_widget = QLabel(tr("enhancements.mission_label_header_style"))
-        grid.addWidget(self._header_style_label_widget, 1, 4)
-        self._header_em_combo = NoScrollComboBox()
+        rows.add(self._label("enhancements.mission_label_xp"), self._rep_xp_label_input,
+                 keep_small=True)
+        for inp in (*self._header_inputs.values(), self._rep_xp_label_input):
+            inp.setFixedWidth(FIELD_WIDTH)
         # #164: show what the tags actually do in-game (EM3 underlines, EM4
         # renders blue) instead of the opaque EM3/EM4 names. The stored value
         # stays the EM tag, so the generator output is unchanged.
-        for tag in AppSettings.MISSION_HEADER_EM_TAGS:
-            self._header_em_combo.addItem(self._em_label(tag), userData=tag)
-        current_em = AppSettings.get_mission_header_em_tag()
-        for i in range(self._header_em_combo.count()):
-            if self._header_em_combo.itemData(i) == current_em:
-                self._header_em_combo.setCurrentIndex(i)
-                break
-        self._header_em_combo.setToolTip(tr("enhancements.header_em_tooltip"))
-        self._header_em_combo.currentIndexChanged.connect(self._save_header_em_tag)
-        grid.addWidget(self._header_em_combo, 1, 5)
-
-        gl.addLayout(grid)
+        self._header_em_buttons = JoinedButtons(
+            (tag, "") for tag in AppSettings.MISSION_HEADER_EM_TAGS)
+        self._keep(self._header_em_buttons.set_current, AppSettings.get_mission_header_em_tag)
+        for tag, key in (("EM3", "enhancements.em_label_underline"),
+                         ("EM4", "enhancements.em_label_blue_text")):
+            self._put(lambda text, t=tag: self._header_em_buttons.set_text(t, text), key)
+        self._put_tip("enhancements.header_em_tooltip", self._header_em_buttons)
+        self._header_em_buttons.picked.connect(
+            lambda tag: self._save(AppSettings.set_mission_header_em_tag, tag))
+        rows.add(self._label("enhancements.mission_label_header_style"), self._header_em_buttons)
+        group = self._box("enhancements.mission_labels_group", "", rows)
+        self._mark(section, (*AppSettings._MISSION_HEADER_SETTING.values(),
+                             AppSettings.REP_XP_LABEL, AppSettings.MISSION_HEADER_EM_TAG),
+                   group.set_waiting)
         return group
 
     def _save_rep_xp_label(self):
-        label = self._rep_xp_label_input.text().strip()
-        if not label:
-            label = AppSettings.DEFAULT_REP_XP_LABEL
-            self._rep_xp_label_input.setText(label)
+        label = self._rep_xp_label_input.text().strip() or AppSettings.DEFAULT_REP_XP_LABEL
+        self._rep_xp_label_input.setText(label)
         AppSettings.set_rep_xp_label(label)
-        self._mark_enhancements_dirty()
+        self._show_bar()
 
-    def _save_mission_header(self, key: str):
-        inp = self._header_inputs.get(key)
-        if inp:
-            val = inp.text().strip()
-            if val:
-                AppSettings.set_mission_header(key, val)
-                self._mark_enhancements_dirty()
+    def _save_mission_header(self, name: str):
+        inp = self._header_inputs[name]
+        # A header cannot be left out, so an emptied box goes back to the last one.
+        text = inp.text().strip() or AppSettings.get_mission_headers()[name]
+        inp.setText(text)
+        AppSettings.set_mission_header(name, text)
+        self._show_bar()
 
-    def _save_header_em_tag(self):
-        tag = self._header_em_combo.currentData()
-        if tag:
-            AppSettings.set_mission_header_em_tag(tag)
-            self._mark_enhancements_dirty()
+    # ── Mission Titles ───────────────────────────────────────────────────────
 
-    @staticmethod
-    def _em_label(tag: str) -> str:
-        """Friendly combo-item text for a header EM tag ("EM3" -> "Underline").
+    def _build_titles_section(self) -> Section:
+        section = self._titles_section = Section()
+        section.setTitle(_CATEGORY_LABELS[MISSION_TITLES])
+        page = self._titles_page = _MissionTitlesPage(AppSettings.get_tag_config(MISSION_TITLES))
+        self._tag_builder_pages[MISSION_TITLES] = page
+        page.config_changed.connect(self._on_tags_edited)
+        # One of the tags on a mission's title, which is saved already.
+        page.title_tag_changed.connect(lambda _tag: self._show_bar())
+        page.bp_complete_tag_changed.connect(self.bp_complete_tag_changed)
+        self._mark(section, [AppSettings.tag_config_key(MISSION_TITLES)],
+                   page.hauling_box.set_waiting)
+        for tag, box in page.tag_boxes().items():
+            self._mark(section, [AppSettings._MISSION_TITLE_TAG_SETTING[tag]], box.set_waiting)
+        section.rows.addWidget(page)
+        return section
 
-        Shared by construction and retranslate_ui() so the two can't drift apart.
+    # ── Tag Builder (issue #31) ──────────────────────────────────────────────
+
+    def _build_tag_builder_section(self) -> Section:
+        """What the bracketed tags on the names are made of, one kind of item
+        at a time: the element list (reorderable via the ▲/▼ buttons),
+        per-element styles and the separator/enclosing/placement choices. An
+        edit stays on the page until Generate Enhancements saves and builds
+        it."""
+        section = self._tag_builder_group = Section()
+        section.rows.setSpacing(8)
+        self._put(section.setTitle, "enhancements.tag_builder_group")
+        desc = Words()
+        self._put(desc.setText, "enhancements.tags_desc")
+        section.rows.addWidget(desc)
+        kinds = self._kind_buttons = JoinedButtons(
+            ((kind, _CATEGORY_LABELS[kind]) for kind in KINDS), marks=True)
+        section.rows.addWidget(kinds)
+        # As high as the highest of them, so that nothing moves with the pick.
+        stack = QStackedWidget()
+        for kind in KINDS:
+            page = self._tag_builder_pages[kind] = _TagBuilderPage(
+                kind, AppSettings.get_tag_config(kind))
+            page.config_changed.connect(self._on_tags_edited)
+            self._mark(section, [AppSettings.tag_config_key(kind)],
+                       lambda waiting, k=kind: kinds.set_waiting(k, waiting))
+            stack.addWidget(page)
+        kinds.picked.connect(
+            lambda kind: stack.setCurrentWidget(self._tag_builder_pages[kind]))
+        section.rows.addWidget(stack)
+        self._reset_tag_btn = self._reset_button(
+            "enhancements.reset_tag_tooltip", self._reset_all_tag_builder_pages)
+        section.rows.addWidget(self._reset_tag_btn, 0, Qt.AlignmentFlag.AlignRight)
+        return section
+
+    def _on_tags_edited(self) -> None:
+        """A tag config changed on its page, where it waits for the next
+        generation."""
+        if not self._reloading:
+            self.refresh_tag_builder_dirty_state()
+
+    def _persist_tag_builder_state(self) -> None:
+        """Save every Tag Builder page's TagConfig to settings, so that the
+        on-screen Tag Builder state is what gets generated (#215) and what
+        Export Settings backs up: a toggled-off label (e.g. the commodity CF
+        flag) can't linger just because the config wasn't saved first."""
+        for cat, page in self._tag_builder_pages.items():
+            AppSettings.set_tag_config(cat, page.config)
+        logger.info("Tag Builder: saved configs for %s", ", ".join(self._tag_builder_pages))
+
+    def reload_tag_builder_from_settings(self) -> None:
+        """Re-read every Tag Builder page, and every other setting the tab
+        shows but the category ticks (:meth:`revert_category_checkboxes`),
+        discarding UI state.
+
+        Import Settings rewrites the settings underneath a tab that was built
+        at launch, so the on-screen pages still hold the *pre-import* config.
+        That stale state is not just cosmetic: the next
+        ``_persist_tag_builder_state()`` — reachable from Generate Enhancements
+        *and* Export Settings — would write it back over everything the import
+        just restored. Refreshing here keeps the widgets and settings in
+        agreement, so neither path can resurrect the old config (and a user who
+        picks "Restart Later" sees their imported tags immediately).
         """
-        return {
-            "EM3": tr("enhancements.em_label_underline"),
-            "EM4": tr("enhancements.em_label_blue_text"),
-        }.get(tag, tag)
+        self._reloading = True
+        try:
+            for cat, page in self._tag_builder_pages.items():
+                page.apply_config(AppSettings.get_tag_config(cat))
+            self._loaded_prefix = AppSettings.get_favorite_prefix()
+            for show, saved in self._settings_shown:
+                show(saved())
+        finally:
+            self._reloading = False
+        self._mark_prefix_dirty()
+        # #363: nothing is *unsaved* now, but an import that changes the tag
+        # config leaves the generated INIs built from the pre-import one.
+        self.refresh_tag_builder_dirty_state()
+        logger.info("Tag Builder: reloaded configs from settings for %s",
+                    ", ".join(self._tag_builder_pages))
+
+    def flush_pending_tag_edits(self) -> None:
+        """Persist on-screen Tag Builder edits *without* regenerating.
+
+        Same "what you see is what you save" contract as Generate
+        Enhancements (#215), for callers that need settings to match the UI
+        but must not kick off the pipeline. Export Settings uses this so a
+        backup captures the Tag Builder state the user is looking at, not
+        whatever was last generated. #363: persisting is not regenerating, so
+        the bar goes on saying that the output is behind.
+        """
+        self._persist_tag_builder_state()
+        self.refresh_tag_builder_dirty_state()
+
+    def _reset_all_tag_builder_pages(self):
+        """Reset every kind's tag config back to its built-in default, on the
+        pages only: like any edit, it waits for Generate Enhancements. The
+        Mission Titles have a Reset of their own."""
+        for kind, page in self._tag_builder_pages.items():
+            if kind != MISSION_TITLES:
+                page.reset_to_defaults()
+
+    # ── Favorites ─────────────────────────────────────────────────────────────
+
+    def _build_favorites_section(self) -> Section:
+        section = self._favorites_group = Section()
+        self._put(section.setTitle, "enhancements.favorites_group")
+        self._star, desc = QLabel(), Words()
+        self._put(desc.setText, "enhancements.favorites_desc")
+        combo = self.favorite_prefix_combo = RowPicker()
+        self._put_tip("enhancements.favorite_prefix_tooltip", combo)
+        combo.addItem("  (space)", userData=" ")
+        for code in range(33, 65):
+            combo.addItem(chr(code), userData=chr(code))
+        self._keep(lambda prefix: combo.setCurrentIndex(max(combo.findData(prefix), 0)),
+                   AppSettings.get_favorite_prefix)
+        combo.currentIndexChanged.connect(self._on_prefix_picked)
+        combo.view().setMinimumWidth(combo.sizeHint().width() + 20)
+        self._apply_prefix_btn = WideButton(BUTTON_WIDTH)
+        self._put(self._apply_prefix_btn.setText, "enhancements.apply_btn")
+        self._apply_prefix_btn.clicked.connect(self._apply_favorite_prefix)
+        self._set_prefix_btn_dirty(False)
+        line = QHBoxLayout()
+        line.setSpacing(GAP)
+        for widget in (self._star, desc, self._label("enhancements.sort_prefix_label"), combo,
+                       self._apply_prefix_btn):
+            line.addWidget(widget, int(widget is desc))
+        section.rows.addLayout(line)
+        return section
 
     def _set_prefix_btn_dirty(self, dirty: bool) -> None:
         """Single chokepoint for the button's enabled state, tooltip, and
-        text color so none of the three can drift apart. Same enabled/
-        disabled tooltip + red-text pattern as the other dirty-tracked
-        buttons on this tab; resolved via tr() here (not cached class
-        constants) so they always reflect the active language."""
+        text color so none of the three can drift apart. Resolved via tr() here
+        so they always reflect the active language."""
         self._prefix_dirty = dirty
         self._apply_prefix_btn.setEnabled(dirty)
         self._apply_prefix_btn.setToolTip(
             tr("enhancements.prefix_enabled_tooltip") if dirty
             else tr("enhancements.prefix_disabled_tooltip")
         )
-        self._apply_prefix_btn.setStyleSheet(needs_apply_style() if dirty else "")
+        self._apply_prefix_btn.setStyleSheet(
+            f"QPushButton {{ padding: 3px {BUTTON_GAP}px; }}"
+            + (needs_apply_style() if dirty else ""))
 
-    def _mark_prefix_dirty(self, *_args) -> None:
+    def _mark_prefix_dirty(self) -> None:
         """Recompute dirty state whenever the prefix combo selection
         changes — dirty only when it actually differs from what's saved."""
         self._set_prefix_btn_dirty(self.favorite_prefix_combo.currentData() != self._loaded_prefix)
+
+    def _on_prefix_picked(self) -> None:
+        if not self._reloading:
+            self._mark_prefix_dirty()
 
     def _apply_favorite_prefix(self):
         new_prefix = self.favorite_prefix_combo.currentData()
@@ -1021,392 +1443,65 @@ class EnhancementsTab(QWidget):
         AppSettings.set_favorite_prefix(new_prefix)
         self._loaded_prefix = new_prefix
         self._set_prefix_btn_dirty(False)
+        self._show_previews()
         # Hand the old/new prefix to MainWindow so it can re-prefix in-memory
         # favourites before the reload (see signal doc). Emitting merge_requested
         # alone would let the pending-edit snapshot restore the old prefix.
         self.favorite_prefix_changed.emit(old_prefix, new_prefix)
 
-    # ── Operation state ───────────────────────────────────────────────────────
+    # ── The previews ──────────────────────────────────────────────────────────
 
-    def set_operation_running(self, message: str):
-        self._operation_message = message  # kept while the job lock refreshes the button
-        self._generate_enhancements_btn.setEnabled(False)
-        self._generate_enhancements_btn.setToolTip(message)
+    def _show_previews(self) -> None:
+        """What the settings on screen do, saved or not, on the line of each
+        section, and for the titles on the page too. Each kind of tag has its
+        own on its page."""
+        ticked = {key for key, cb in self._enhancements_checkboxes.items() if cb.isChecked()}
+        self._missions_section.set_summary(dim(", ".join(
+            cb.text() for cb in self._mission_field_checkboxes.values() if cb.isChecked())))
+        page = self._titles_page
+        title = (haul_title(page.config, self._rep_tag()) if "missions" in ticked
+                 else stock_haul_title())
+        self._titles_section.set_summary(title)
+        page.show_preview(title)
+        self._tag_builder_group.set_summary("    ".join(
+            tagged_name(kind, self._tag_builder_pages[kind].config) for kind in KINDS
+            if WRITTEN_WITH[kind] in ticked
+            and tag_of(kind, self._tag_builder_pages[kind].config)))
+        self._favorites_group.set_summary(starred_ship(self._loaded_prefix))
 
-    def set_operation_idle(self, success: bool = True):
-        """Re-enable after a background run. A successful run means
-        mark_enhancements_clean() already cleared the dirty flag when the
-        run was launched (#292), so leave it grey unless something changed
-        mid-run or the set on disk is still not current. The second is read
-        from disk (_compute_initial_enhancements_dirty, the startup rule): a
-        run whose final .dataforge_stamp write failed still finishes as a
-        success, because set_enhancements_stamp only logs that, and the
-        button must stay lit over that set, as the next start will. It only
-        ever lights the button, so a change made mid-run is kept. A failed
-        run re-enables unconditionally so the user has a way to retry
-        without first having to touch an unrelated setting. The re-read
-        judges the saved categories, which are what the run generated.
-        Lighting it is a change like any other, so it stays lit when a
-        category tick pending meanwhile is put back (#532)."""
-        self._operation_message = ""
-        if not success or self._compute_initial_enhancements_dirty(self._saved_category_keys()):
-            self._mark_enhancements_dirty()
-        else:
-            self._set_generate_btn_dirty(self._enhancements_dirty)
-
-    # ── Status refresh ────────────────────────────────────────────────────────
-
-    def refresh_enhancements_status(self):
-        """Update enhancement file status indicators and DataForge cache status.
-
-        Reads get_enhancements_dir() for the same reason
-        _compute_initial_enhancements_dirty does: the generator writes each
-        language's INIs to cache/lang/{language}, and only English collapses
-        onto the channel root. These dots sit directly beside the Generate
-        Enhancements button, so leaving them on get_cache_dir() while that
-        button reads the per-language dir let the two contradict each other
-        outright -- a German user with English enhancements generated saw
-        every category green AND the button lit, at the same time.
-        """
-        enh_dir = AppSettings.get_enhancements_dir()
-        for key, dot in self._enhancements_status_labels.items():
-            # Check all files controlled by this checkbox
-            filenames = self._files_for_category(key)
-            all_present = all((enh_dir / fn).exists() for fn in filenames)
-            dot.setStyleSheet(f"color: {'#4caf50' if all_present else '#f44336'}; font-size: 12px;")
-        self.refresh_forge_status()
-
-    def refresh_forge_status(self):
-        """Update the DataForge cache status label.
-
-        Reads the cache folder without creating it (#494). This runs while
-        the tab is built, so a folder Windows refused to create, or one on a
-        drive that is gone, kept Smart Citizen from opening. A missing folder
-        has no stamp, so it reads as not extracted.
-        """
-        from src.utils.pak_extractor import P4K_MTIME_STAMP, dataforge_cache_is_fresh
-        forge_dir = AppSettings.get_dataforge_cache_leaf()
-        p4k_path = AppSettings.get_p4k_path()
-        if not (forge_dir / P4K_MTIME_STAMP).exists():
-            self._forge_status_label.setText(tr("enhancements.forge_status_not_extracted"))
-            self._forge_status_label.setStyleSheet("font-size: 10px; color: #f44336;")
-        elif p4k_path.exists() and not dataforge_cache_is_fresh(p4k_path, forge_dir):
-            self._forge_status_label.setText(tr("enhancements.forge_status_outdated"))
-            self._forge_status_label.setStyleSheet("font-size: 10px; color: #ff9800;")
-        else:
-            self._forge_status_label.setText(tr("enhancements.forge_status_up_to_date"))
-            self._forge_status_label.setStyleSheet("font-size: 10px; color: #4caf50;")
-
-    # ── Tag Builder (issue #31) ──────────────────────────────────────────────
-
-    def _build_tag_builder_group(self) -> QGroupBox:
-        """Construct the Tag Builder QGroupBox shown below Favorites.
-
-        Each supported category (components, missiles, ship_weapons) gets a
-        tab page with an element list (reorderable via the ▲/▼ buttons),
-        per-element style dropdowns, separator/enclosing/placement
-        dropdowns, and a live preview. The "Apply Tag Builder" button at
-        the bottom persists every page's config and re-runs the enhancement
-        generator so the new tags take effect immediately."""
-        group = QGroupBox(tr("enhancements.tag_builder_group"))
-        self._tag_builder_group_box = group
-        gl = QVBoxLayout(group)
-
-        self._tag_builder_desc_label = QLabel(tr("enhancements.tag_builder_desc"))
-        self._tag_builder_desc_label.setProperty("role", "secondary")
-        self._tag_builder_desc_label.setStyleSheet("font-size: 11px;")
-        self._tag_builder_desc_label.setWordWrap(True)
-        gl.addWidget(self._tag_builder_desc_label)
-
-        self._tag_builder_tabs = QTabWidget()
-        self._tag_builder_tabs.setTabBar(_NoScrollTabBar())
-        self._tag_builder_pages: dict[str, _TagBuilderPage] = {}
-        for cat in CATEGORIES:
-            cfg = AppSettings.get_tag_config(cat)
-            page = _TagBuilderPage(cat, cfg)
-            page.config_changed.connect(self._mark_tag_dirty)
-            page.bp_complete_tag_changed.connect(self.bp_complete_tag_changed.emit)
-            self._tag_builder_pages[cat] = page
-            self._tag_builder_tabs.addTab(page, _CATEGORY_LABELS[cat])
-        gl.addWidget(self._tag_builder_tabs)
-
-        # Issue #31 follow-up: cross-surface toggle for the inline
-        # component annotation inside mission POTENTIAL BLUEPRINTS lists,
-        # and the armor weight tag there too while Armor > Weight is on
-        # (#492). Default ON preserves v1.4.0 behavior. When off, mission
-        # bodies render bare names ("Norfield") even though the same item
-        # on the strings tab still shows the configured tag. The toggle
-        # is persisted alongside the per-category configs and applied
-        # by the same "Save Tag Changes" button below — no separate
-        # save action so the user can't end up with the toggle and the
-        # configs out of sync on disk.
-        self._annotate_mission_descs_cb = QCheckBox(
-            tr("enhancements.annotate_mission_descs_cb")
-        )
-        self._annotate_mission_descs_cb.setChecked(
-            AppSettings.get_tag_annotate_mission_descs()
-        )
-        self._annotate_mission_descs_cb.toggled.connect(self._mark_tag_dirty)
-        self._annotate_mission_descs_cb.setToolTip(tr("enhancements.annotate_mission_descs_tooltip"))
-        gl.addWidget(self._annotate_mission_descs_cb)
-
-        btn_row = QHBoxLayout()
-        self._apply_tag_btn = QPushButton(tr("enhancements.apply_tag_changes_btn"))
-        self._apply_tag_btn.clicked.connect(self._apply_tag_builder)
-        btn_row.addWidget(self._apply_tag_btn)
-        # #363: derive the starting state rather than asserting clean. This
-        # was an unconditional _set_tag_btn_dirty(False), which made launch
-        # the one moment the freshness check never ran — it was wired only to
-        # the channel switch — so INIs that didn't match the tag config were
-        # invisible on startup behind two grey buttons. See the module
-        # docstring of tests/test_tag_config_staleness_startup.py for the
-        # reported symptom and why cycling the checkbox appeared to fix it.
-        # Safe here: the pages, the annotate checkbox and _apply_tag_btn are
-        # all built above, so the fingerprint comes from the live pages.
-        self.refresh_tag_builder_dirty_state()
-
-        self._reset_tag_btn = QPushButton(tr("enhancements.reset_defaults_btn"))
-        self._reset_tag_btn.setToolTip(tr("enhancements.reset_tag_tooltip"))
-        self._reset_tag_btn.clicked.connect(self._reset_all_tag_builder_pages)
-        btn_row.addWidget(self._reset_tag_btn)
-
-        btn_row.addStretch()
-        gl.addLayout(btn_row)
-        return group
+    def _rep_tag(self) -> str:
+        """What the Rep Tag says on the sample haul, "" while it is off."""
+        tags = self._titles_page.title_tags()
+        if not tags["rep"]:
+            return ""
+        label = self._rep_xp_label_input.text().strip() or AppSettings.DEFAULT_REP_XP_LABEL
+        return f"{HAUL_REP} {label}" + (f" ({HAUL_TRACK})" if tags["rep_track"] else "")
 
     # ── Retranslation ─────────────────────────────────────────────────────────
 
     def retranslate_ui(self) -> None:
         """Re-apply tr() to every text-bearing widget after a language switch."""
-        self._title_label.setText(tr("enhancements.title"))
-        self._desc_label.setText(tr("enhancements.desc"))
-        self._enhancements_group_box.setTitle(tr("enhancements.enhancements_group"))
-        self._enhancements_desc_label.setText(tr("enhancements.enhancements_desc"))
-        self._apply_categories_btn.setText(tr("enhancements.apply_btn"))
-        self._apply_categories_btn.setToolTip(tr("enhancements.apply_categories_tooltip"))
-        self._generate_enhancements_btn.setText(tr("enhancements.generate_btn"))
-        self._set_generate_btn_dirty(self._enhancements_dirty)
-        _CAT_KEYS = {
-            "ships":       "enhancements.cat_desc_ships",
-            "ship_items":  "enhancements.cat_desc_ship_items",
-            "gear":        "enhancements.cat_desc_gear",
-            "missions":    "enhancements.cat_desc_missions",
-            "commodities": "enhancements.cat_desc_commodities",
-            "journal":     "enhancements.cat_desc_journal",
-            "medical_consumables": "enhancements.cat_desc_medical_consumables",
-        }
-        for key, lbl in self._cat_desc_labels.items():
-            if key in _CAT_KEYS:
-                lbl.setText(tr(_CAT_KEYS[key]))
-        self._mf_heading.setText(tr("enhancements.mission_detail_fields_heading"))
-        self._mission_field_labels = [(f, tr(k)) for f, k in self._mission_field_keys]
-        _mf_label_by_field = dict(self._mission_field_labels)
-        for field, cb in self._mission_field_checkboxes.items():
-            label = _mf_label_by_field.get(field, field)
-            cb.setText(label)
-            cb.setToolTip(self._mission_field_tooltip(field, label))
-        self._ships_per_type_label.setText(tr("enhancements.ships_per_type_label"))
-        for i, value in enumerate(AppSettings.SHIPS_PER_TYPE_CHOICES):
-            self._ships_per_type_combo.setItemText(i, self._ships_per_type_text(value))
-        for widget in (self._ships_per_type_label, self._ships_per_type_combo):
-            widget.setToolTip(tr("enhancements.ships_per_type_tooltip"))
-        self._mf_note.setText(tr("enhancements.mission_detail_fields_note"))
-        self._stats_prepend_check.setText(tr("enhancements.stats_prepend_cb"))
-        self._stats_prepend_check.setToolTip(tr("enhancements.stats_prepend_tooltip"))
-        self._standardize_ship_names_check.setText(tr("enhancements.standardize_ship_names_cb"))
-        self._standardize_ship_names_check.setToolTip(tr("enhancements.standardize_ship_names_tooltip"))
-        self._rs_ore_name_annotations_check.setText(tr("enhancements.rs_ore_name_annotations_cb"))
-        self._rs_ore_name_annotations_check.setToolTip(tr("enhancements.rs_ore_name_annotations_tooltip"))
-        self._favorites_group_box.setTitle(tr("enhancements.favorites_group"))
-        self._favorites_desc_label.setText(tr("enhancements.favorites_desc"))
-        self._sort_prefix_label.setText(tr("enhancements.sort_prefix_label"))
-        self.favorite_prefix_combo.setToolTip(tr("enhancements.favorite_prefix_tooltip"))
-        self._apply_prefix_btn.setText(tr("enhancements.apply_btn"))
-        self._set_prefix_btn_dirty(self._prefix_dirty)
-
-        # Mission Labels group
-        self.mission_labels_group.setTitle(tr("enhancements.mission_labels_group"))
-        for lbl_widget, lbl_key in self._mission_label_widgets:
-            lbl_widget.setText(tr(lbl_key))
-        self._xp_label_widget.setText(tr("enhancements.mission_label_xp"))
-        self._header_style_label_widget.setText(tr("enhancements.mission_label_header_style"))
-        self._rep_xp_label_input.setToolTip(tr("enhancements.rep_xp_label_tooltip"))
-        self._header_em_combo.setToolTip(tr("enhancements.header_em_tooltip"))
-        self._header_em_combo.blockSignals(True)
-        try:
-            for i in range(self._header_em_combo.count()):
-                self._header_em_combo.setItemText(i, self._em_label(self._header_em_combo.itemData(i)))
-        finally:
-            self._header_em_combo.blockSignals(False)
-
-        # Tag Builder pages (element rows, Mission Titles page, etc.)
-        for page in getattr(self, "_tag_builder_pages", {}).values():
-            page.retranslate_ui()
-        self.refresh_forge_status()
-
-        self._tag_builder_group_box.setTitle(tr("enhancements.tag_builder_group"))
-        self._tag_builder_desc_label.setText(tr("enhancements.tag_builder_desc"))
-        self._annotate_mission_descs_cb.setText(tr("enhancements.annotate_mission_descs_cb"))
-        self._annotate_mission_descs_cb.setToolTip(tr("enhancements.annotate_mission_descs_tooltip"))
-        self._apply_tag_btn.setText(tr("enhancements.apply_tag_changes_btn"))
-        self._set_tag_btn_dirty(self._tag_dirty)
-        self._reset_tag_btn.setText(tr("enhancements.reset_defaults_btn"))
-        self._reset_tag_btn.setToolTip(tr("enhancements.reset_tag_tooltip"))
-
-    def _persist_tag_builder_state(self) -> None:
-        """Save every Tag Builder page's TagConfig plus the annotate-descs
-        toggle to settings.
-
-        Shared by the dedicated *Save Tag Changes* button and the *Generate
-        Enhancements* button (#215): whichever the user clicks, the on-screen
-        Tag Builder state is what gets generated, so a toggled-off label (e.g.
-        the commodity CF flag) can't linger just because the config wasn't
-        saved first. Guarded with getattr so it's a safe no-op if the Tag
-        Builder group hasn't been built."""
-        pages = getattr(self, "_tag_builder_pages", None)
-        if not pages:
-            return
-        for cat, page in pages.items():
-            AppSettings.set_tag_config(cat, page.config)
-        annotate_cb = getattr(self, "_annotate_mission_descs_cb", None)
-        if annotate_cb is not None:
-            AppSettings.set_tag_annotate_mission_descs(annotate_cb.isChecked())
-        logger.info("Tag Builder: saved configs for %s", ", ".join(pages))
-
-    def reload_tag_builder_from_settings(self) -> None:
-        """Re-read every Tag Builder page from settings, discarding UI state.
-
-        Import Settings rewrites the ``tag_builder/*`` keys underneath a tab
-        that was built at launch, so the on-screen pages still hold the
-        *pre-import* config. That stale state is not just cosmetic: the next
-        ``_persist_tag_builder_state()`` — reachable from Save Tag Changes,
-        Generate Enhancements, *and* Export Settings — would write it back
-        over everything the import just restored. Refreshing here keeps the
-        widgets and settings in agreement, so none of those paths can
-        resurrect the old config (and a user who picks "Restart Later" sees
-        their imported tags immediately).
-
-        Same shape as :meth:`revert_category_checkboxes`, which MainWindow
-        already calls to resync the category checkboxes from settings.
-        """
-        pages = getattr(self, "_tag_builder_pages", None)
-        if not pages:
-            return
-        for cat, page in pages.items():
-            page.apply_config(AppSettings.get_tag_config(cat))
-        annotate_cb = getattr(self, "_annotate_mission_descs_cb", None)
-        if annotate_cb is not None:
-            annotate_cb.blockSignals(True)
-            annotate_cb.setChecked(AppSettings.get_tag_annotate_mission_descs())
-            annotate_cb.blockSignals(False)
-        # apply_config emits config_changed per page, which lights the Save
-        # button — but nothing is actually *unsaved* here, so drop that
-        # signal. #363: re-derive rather than clearing outright, though. An
-        # import that changes the tag config leaves the generated INIs built
-        # from the pre-import one, and clearing unconditionally hid that the
-        # same way launch did: grey button, stale output, no way to tell.
-        # The pages now equal the persisted config, so this reports only
-        # genuine staleness and never the unsaved edits it's here to drop.
-        self.refresh_tag_builder_dirty_state()
-        logger.info("Tag Builder: reloaded configs from settings for %s", ", ".join(pages))
-
-    def flush_pending_tag_edits(self) -> None:
-        """Persist on-screen Tag Builder edits *without* regenerating.
-
-        Same "what you see is what you save" contract as Generate
-        Enhancements (#215), for callers that need settings to match the UI
-        but must not kick off the pipeline. Export Settings uses this so a
-        backup captures the Tag Builder state the user is looking at, not
-        whatever was last committed via Save Tag Changes.
-        """
-        self._persist_tag_builder_state()
-        # #363: persisting is not regenerating. Clearing the button outright
-        # here threw away a correct "you still need to regenerate" signal the
-        # user had already been shown: edit the Tag Builder, click Export
-        # Settings, and the edits landed in settings while the INIs kept the
-        # old config — stale output behind a grey button, the same end state
-        # as the launch and import cases. Re-deriving keeps it lit for exactly
-        # as long as the output really is behind.
-        self.refresh_tag_builder_dirty_state()
-
-    def _set_tag_btn_dirty(self, dirty: bool) -> None:
-        """Single chokepoint for the button's enabled state, tooltip, and
-        text color so none of the three can drift apart. Same enabled/
-        disabled tooltip pattern as Generate Enhancements; resolved via
-        tr() here (not cached class constants) so they always reflect
-        the active language. A running job locks it, with the reason as the
-        tooltip (#483), and the colour dims but still says the tags are
-        unsaved."""
-        self._tag_dirty = dirty
-        self._apply_tag_btn.setEnabled(dirty and not self._changes_locked)
-        if self._changes_locked:
-            self._apply_tag_btn.setToolTip(self._changes_lock_reason)
-        else:
-            self._apply_tag_btn.setToolTip(
-                tr("enhancements.tag_enabled_tooltip") if dirty
-                else tr("enhancements.tag_disabled_tooltip")
-            )
-        self._apply_tag_btn.setStyleSheet(needs_apply_style() if dirty else "")
-
-    def _mark_tag_dirty(self, *_args):
-        """A Tag Builder config changed since the last save — light the
-        Save Tag Changes button back up."""
-        self._set_tag_btn_dirty(True)
-
-    def _apply_tag_builder(self):
-        """Persist every page's TagConfig and kick off enhancement regen."""
-        if self._changes_locked:
-            return  # a job is running (#483): the button is locked, this is the net
-        self._persist_tag_builder_state()
-        # Re-run the generator so the new tags show up in the output INIs;
-        # MainWindow handles the worker lifecycle + progress UI.
-        self.enhancements_pipeline_requested.emit()
-        self._set_tag_btn_dirty(False)
-
-    def _on_generate_enhancements_clicked(self):
-        """Generate Enhancements entry point.
-
-        Persists the current Tag Builder edits first (#215) so "what you see is
-        what you generate" — previously only the separate *Save Tag Changes*
-        button saved them, so a user who disabled a tag and clicked Generate
-        still got the old tag in the output.
-        """
-        self._persist_tag_builder_state()
-        # enhancements_pipeline_requested is a direct connection, so by the
-        # time emit() returns MainWindow._run_enhancements_pipeline has
-        # already called mark_enhancements_clean() for us (#292) — no need
-        # to clear the dirty flag here too.
-        self.enhancements_pipeline_requested.emit()
-        # Generate also persists Tag Builder edits (see docstring above), so
-        # it satisfies Save Tag Changes too — otherwise that button would
-        # stay lit for a save that already happened.
-        self._set_tag_btn_dirty(False)
-
-    def _reset_all_tag_builder_pages(self):
-        """Reset every category's tag config back to its built-in default.
-
-        Resets in-memory only — the user still has to click Apply Tag
-        Changes to persist + regenerate. That matches the per-page Edit
-        mapping… flow where edits are tentative until Apply.
-        """
+        super().retranslate_ui()
         for page in self._tag_builder_pages.values():
-            page._reset_to_defaults()
+            page.retranslate_ui()
+        self._set_prefix_btn_dirty(self._prefix_dirty)
+        self._show_bar()
+        renew_sizes(self._settings)
 
 
 # ── Tag Builder helpers ──────────────────────────────────────────────────────
-# Row + page widgets live alongside the tab so the live-preview wiring stays
-# local. The mapping editor (TagMappingDialog) is in its own module because
-# it's a modal dialog and gets reused by all three pages.
+# Row + page widgets live alongside the tab. The mapping editor
+# (TagMappingDialog) is in its own module because it's a modal dialog and gets
+# reused by all the pages.
 
-
-class _ElementRow(QWidget):
+class _ElementRow(_Texts, QWidget):
     """One element row inside a category's reorderable container.
 
     Holds the live ``ElementSpec`` from the parent's ``TagConfig`` so toggle
     + style-change events mutate the config in place. The page listens to
-    ``changed`` to refresh its preview, to ``edit_mapping_requested`` to
-    open the ``TagMappingDialog``, and to ``move_up`` / ``move_down`` to
-    swap rows in the element list.
+    ``changed``, to ``edit_mapping_requested`` to open the
+    ``TagMappingDialog``, and to ``move_up`` / ``move_down`` to swap rows in
+    the element list.
     """
 
     changed = pyqtSignal()
@@ -1415,10 +1510,10 @@ class _ElementRow(QWidget):
     move_down = pyqtSignal()
 
     # Sample raw value used to build dynamic style-dropdown labels for
-    # mapped kinds. Picked to match the values in _PREVIEW_VALUES so the
-    # dropdown's parenthetical hint matches what the user sees in the
-    # preview row below. Unmapped kinds (size, grade) ignore this and use
-    # the static STYLES_BY_KIND labels.
+    # mapped kinds. Picked to match the values in
+    # enhancement_preview.TAG_VALUES so the dropdown's parenthetical hint
+    # matches what the user sees in the preview beside it. Unmapped kinds
+    # (size, grade) ignore this and use the static STYLES_BY_KIND labels.
     _SAMPLE_MAPPED_RAW: dict[str, str] = {
         "class":      "Military",
         "ordinance":  "Infrared",
@@ -1434,55 +1529,46 @@ class _ElementRow(QWidget):
         super().__init__(parent)
         self.spec = spec  # ElementSpec from src.utils.tag_builder
         self._mapping = mapping or {}
-        # Lock vertical size so the page's QVBoxLayout can't stretch a
-        # single row to fill the tab — that's the symptom that produced
-        # the overlapping-text bug.
+        # Lock vertical size so the page's layout can't stretch a single row
+        # — that's the symptom that produced the overlapping-text bug.
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
 
         row = QHBoxLayout(self)
-        row.setContentsMargins(4, 2, 4, 2)
-        row.setSpacing(8)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(GAP)
 
         # Up/down reorder buttons, leading the row so users can't miss them.
         # QPushButton (not QToolButton) so they have visible chrome under
         # every theme; explicit width to keep them stacked tightly.
-        self.up_btn = QPushButton("▲")
-        self.up_btn.setToolTip(tr("enhancements.tag_move_up_tooltip"))
-        self.up_btn.setFixedSize(28, 26)
-        self.up_btn.clicked.connect(self.move_up.emit)
-        row.addWidget(self.up_btn)
+        move_buttons = QHBoxLayout()
+        move_buttons.setSpacing(4)
+        row.addLayout(move_buttons)
+        self.up_btn, self.down_btn = QPushButton("▲"), QPushButton("▼")
+        for button, tip, move in (
+                (self.up_btn, "enhancements.tag_move_up_tooltip", self.move_up),
+                (self.down_btn, "enhancements.tag_move_down_tooltip", self.move_down)):
+            self._put(button.setToolTip, tip)
+            button.setFixedSize(28, 24)
+            button.clicked.connect(move.emit)
+            move_buttons.addWidget(button)
 
-        self.down_btn = QPushButton("▼")
-        self.down_btn.setToolTip(tr("enhancements.tag_move_down_tooltip"))
-        self.down_btn.setFixedSize(28, 26)
-        self.down_btn.clicked.connect(self.move_down.emit)
-        row.addWidget(self.down_btn)
-
-        self.enable_cb = QCheckBox()
+        self.enable_cb = WrappingCheckBox(ELEMENT_LABELS.get(spec.kind, spec.kind), marks=False)
         self.enable_cb.setChecked(spec.enabled)
-        self.enable_cb.setToolTip(tr("enhancements.tag_untick_exclude_tooltip"))
+        self._put(self.enable_cb.setToolTip, "enhancements.tag_untick_exclude_tooltip")
         self.enable_cb.toggled.connect(self._on_enabled_toggled)
         row.addWidget(self.enable_cb)
 
-        self.label = QLabel(ELEMENT_LABELS.get(spec.kind, spec.kind))
-        self.label.setMinimumWidth(90)
-        row.addWidget(self.label)
-
-        self.style_combo = NoScrollComboBox()
+        # Empty for a kind this version does not know (a config from a newer one).
+        self.style_combo = RowPicker()
         for style_key, style_label in STYLES_BY_KIND.get(spec.kind, ()):
             self.style_combo.addItem(
-                self._build_style_label(spec.kind, style_key, style_label),
-                userData=style_key,
-            )
-        target_idx = 0
-        for i in range(self.style_combo.count()):
-            if self.style_combo.itemData(i) == spec.style:
-                target_idx = i
-                break
-        self.style_combo.setCurrentIndex(target_idx)
+                self._build_style_label(spec.kind, style_key, style_label), userData=style_key)
+        self.style_combo.setCurrentIndex(max(self.style_combo.findData(spec.style), 0))
         if self.style_combo.currentData() is not None:
             self.spec.style = self.style_combo.currentData()
         self.style_combo.currentIndexChanged.connect(self._on_style_changed)
+        # Dimmed with its element off, so disabled state is visually obvious.
+        self.style_combo.setEnabled(spec.enabled)
         row.addWidget(self.style_combo)
 
         # Only kinds backed by the per-category variant mapping get the
@@ -1490,8 +1576,9 @@ class _ElementRow(QWidget):
         # and have nothing user-editable beyond style.
         self.edit_btn = None
         if spec.kind in MAPPED_KIND_NAMES:
-            self.edit_btn = QPushButton(tr("enhancements.tag_edit_mapping_row_btn"))
-            self.edit_btn.setToolTip(tr(self._mapping_tooltip_key(spec.kind)))
+            self.edit_btn = WideButton(MAPPING_WIDTH)
+            self._put(self.edit_btn.setText, "enhancements.tag_edit_mapping_row_btn")
+            self._put_tip(self._mapping_tooltip_key(spec.kind), self.edit_btn)
             self.edit_btn.clicked.connect(self.edit_mapping_requested.emit)
             row.addWidget(self.edit_btn)
 
@@ -1508,19 +1595,8 @@ class _ElementRow(QWidget):
             "weight": "enhancements.tag_mapping_tooltip_weight",
         }.get(kind, "enhancements.tag_mapping_tooltip_default")
 
-    def retranslate_ui(self) -> None:
-        """Re-apply tr() to this row's static chrome after a language switch."""
-        self.up_btn.setToolTip(tr("enhancements.tag_move_up_tooltip"))
-        self.down_btn.setToolTip(tr("enhancements.tag_move_down_tooltip"))
-        self.enable_cb.setToolTip(tr("enhancements.tag_untick_exclude_tooltip"))
-        if self.edit_btn is not None:
-            self.edit_btn.setText(tr("enhancements.tag_edit_mapping_row_btn"))
-            self.edit_btn.setToolTip(tr(self._mapping_tooltip_key(self.spec.kind)))
-
     def _on_enabled_toggled(self, checked: bool):
         self.spec.enabled = bool(checked)
-        # Dim the row so disabled state is visually obvious.
-        self.label.setEnabled(checked)
         self.style_combo.setEnabled(checked)
         self.changed.emit()
 
@@ -1561,190 +1637,145 @@ class _ElementRow(QWidget):
         return f"{base} ({variant_text})"
 
 
-class _TagBuilderPage(QWidget):
-    """One category's Tag Builder page (element list + separator/enclosing
-    dropdowns + live preview + Reset button)."""
+class _TagPage(_Texts, QWidget):
+    """The controls of one category's TagConfig, which they change in place."""
 
     # Fired on every user-driven config mutation (never during construction)
-    # so the tab can light up its Save Tag Changes button.
+    # so the tab can show that the tags are waiting.
     config_changed = pyqtSignal()
-    # The General Tags "BP Completed" switch changed (saved already). Not a
-    # config change: MainWindow weaves that tag in, so nothing is generated.
-    bp_complete_tag_changed = pyqtSignal()
 
     def __init__(self, category: str, config: TagConfig, parent: QWidget | None = None):
         super().__init__(parent)
         self.category = category
         self.config = config
+
+    def _picker(self, field: str, choices) -> RowPicker:
+        """A dropdown of the config's *field*. *choices* is one of
+        tag_builder's option tables, (key, label, ...) each. "None" is offered
+        as a separator for every category, commodities included: a deliberate
+        no-separator commodity tag renders "[CFCollection]". A legacy leftover
+        "none" is upgraded once to "pipe" by AppSettings.get_tag_config so
+        existing users don't regress (#97)."""
+        combo = RowPicker()
+        for key, label, *_rest in choices:
+            combo.addItem(label, userData=key)
+        self._select(combo, getattr(self.config, field))
+        combo.currentIndexChanged.connect(
+            lambda i: self._set_field(field, combo.itemData(i)))
+        return combo
+
+    def _select(self, combo: QComboBox, key: str) -> None:
+        """Show *key* as the one picked, without the signal of a change."""
+        combo.blockSignals(True)
+        combo.setCurrentIndex(max(combo.findData(key), 0))
+        combo.blockSignals(False)
+
+    def _set_field(self, field: str, value) -> None:
+        setattr(self.config, field, value)
+        self.config_changed.emit()
+
+    def reset_to_defaults(self) -> None:
+        self.apply_config(default_config(self.category))
+
+    def apply_config(self, cfg: TagConfig) -> None:
+        """Adopt *cfg* as this page's config and resync every widget to it: a
+        fresh default for Reset, the imported one for Import Settings. Without
+        the second the page kept the pre-import config in memory, and the next
+        Generate / Export wrote that stale state straight over the imported
+        one."""
+        self.config = cfg
+        self._show_config()
+        self.config_changed.emit()
+
+
+class _TagBuilderPage(_TagPage):
+    """One kind's Tag Builder page: the element list, and beside it the choices
+    for the separator, the brackets and the place of the tag, over a preview."""
+
+    # Fixed pixel height for each row widget; pinned on the row itself
+    # so the page's layout can't stretch it on first show.
+    _ROW_H = 34
+
+    def __init__(self, category: str, config: TagConfig, parent: QWidget | None = None):
+        super().__init__(category, config, parent)
         self._rows: list[_ElementRow] = []
-        self.usage_sep_combo = None
-
-        # Mission Titles is a purpose-built page (route controls, not element
-        # rows + variant mappings), so it has its own layout branch.
-        if category == "mission_titles":
-            self._build_mission_titles_page()
-            return
-
-        # Rows + separator/preview/reset go directly into the page's own
-        # QVBoxLayout. An earlier iteration wrapped this in a QScrollArea
-        # to avoid forcing a hard minimum height up the widget tree (which
-        # was squeezing the main window's footer), but the scroll area
-        # introduced its own dark "Base" palette background and made the
-        # Apply Tag Builder button render against the group-box border.
-        # With the Localization Enhancements section now using a two-column
-        # grid (freeing ~84px of vertical space), the natural layout
-        # comfortably fits without needing scroll/min-height tricks.
-        top = QHBoxLayout(self)
-        top.setContentsMargins(8, 4, 8, 4)
-        top.setSpacing(12)
-
-        # ── Left: element rows ────────────────────────────────────────
-        self._rows_column = QVBoxLayout()
-        self._rows_column.setSpacing(2)
-        self._page_layout = self._rows_column
-        self._rows_insert_at = 0
-        self._repopulate_list()
+        elements = QWidget()
+        self._rows_column = QVBoxLayout(elements)
+        self._rows_column.setContentsMargins(0, 0, 0, 0)
+        self._rows_column.setSpacing(0)
         self._rows_column.addStretch()
-        top.addLayout(self._rows_column, 0)
+        self._repopulate_list()
 
-        # ── Right: controls + preview ─────────────────────────────────
-        right = QVBoxLayout()
-        right.setSpacing(4)
-
-        ctrl_grid = QGridLayout()
-        ctrl_grid.setVerticalSpacing(4)
-        ctrl_grid.setHorizontalSpacing(6)
-
-        self._sep_label = QLabel(tr("enhancements.tag_separator_label"))
-        ctrl_grid.addWidget(self._sep_label, 0, 0)
-        self.sep_combo = NoScrollComboBox()
-        for key, label, _ in SEPARATORS:
-            # "None" is offered for every category, commodities included: a
-            # deliberate no-separator commodity tag renders "[CFCollection]".
-            # A legacy leftover "none" is upgraded once to "pipe" by
-            # AppSettings.get_tag_config so existing users don't regress (#97).
-            self.sep_combo.addItem(label, userData=key)
-        self._select_combo(self.sep_combo, config.separator)
-        self.sep_combo.currentIndexChanged.connect(self._on_sep_changed)
-        ctrl_grid.addWidget(self.sep_combo, 0, 1)
-
-        self._enc_label = QLabel(tr("enhancements.tag_enclosing_label"))
-        ctrl_grid.addWidget(self._enc_label, 1, 0)
-        self.enc_combo = NoScrollComboBox()
-        for key, label, _open, _close in enclosings_for(self.category):
-            self.enc_combo.addItem(label, userData=key)
-        self._select_combo(self.enc_combo, config.enclosing)
-        self.enc_combo.currentIndexChanged.connect(self._on_enc_changed)
-        ctrl_grid.addWidget(self.enc_combo, 1, 1)
-
-        self._placement_label = QLabel(tr("enhancements.tag_placement_label"))
-        ctrl_grid.addWidget(self._placement_label, 2, 0)
-        self.placement_combo = NoScrollComboBox()
-        for key, label in PLACEMENTS:
-            self.placement_combo.addItem(label, userData=key)
-        self._select_combo(self.placement_combo, config.placement)
-        self.placement_combo.currentIndexChanged.connect(self._on_placement_changed)
-        ctrl_grid.addWidget(self.placement_combo, 2, 1)
-
+        self.sep_combo = self._picker("separator", SEPARATORS)
+        self.enc_combo = self._picker("enclosing", enclosings_for(category))
+        self.placement_combo = self._picker("placement", PLACEMENTS)
+        pickers = [("enhancements.tag_separator_label", self.sep_combo),
+                   ("enhancements.tag_enclosing_label", self.enc_combo),
+                   ("enhancements.tag_placement_label", self.placement_combo)]
         # Commodities get a second separator: the one used INSIDE the multi-value
         # "Used To Craft" element, independent of the element separator above.
         self.usage_sep_combo = None
-        self._usage_sep_label = None
         self.usage_max_combo = None
-        self._usage_max_label = None
-        if self.category == "commodities":
-            self._usage_sep_label = QLabel(tr("enhancements.tag_craft_usage_separator_label"))
-            ctrl_grid.addWidget(self._usage_sep_label, 3, 0)
-            self.usage_sep_combo = NoScrollComboBox()
-            for key, label, _ in SEPARATORS:
-                self.usage_sep_combo.addItem(label, userData=key)
-            self._select_combo(self.usage_sep_combo, config.usage_separator)
-            self.usage_sep_combo.currentIndexChanged.connect(self._on_usage_sep_changed)
-            ctrl_grid.addWidget(self.usage_sep_combo, 3, 1)
-
+        if category == "commodities":
+            self.usage_sep_combo = self._picker("usage_separator", SEPARATORS)
+            pickers.append(("enhancements.tag_craft_usage_separator_label", self.usage_sep_combo))
             # How many craft-usage codes the name tag lists before "+N"
             # (#661): a long tag pushes the tractor beam's crate quality off
             # its one line in game. 0 = All.
-            self._usage_max_label = QLabel(tr("enhancements.tag_usage_max_codes_label"))
-            ctrl_grid.addWidget(self._usage_max_label, 4, 0)
-            self.usage_max_combo = NoScrollComboBox()
-            for n in USAGE_MAX_CODES_CHOICES:
-                self.usage_max_combo.addItem(self._usage_max_text(n), userData=n)
-            self._select_combo(self.usage_max_combo, config.usage_max_codes)
-            self.usage_max_combo.currentIndexChanged.connect(self._on_usage_max_changed)
-            ctrl_grid.addWidget(self.usage_max_combo, 4, 1)
+            self.usage_max_combo = self._picker(
+                "usage_max_codes", [(n, self._usage_max_text(n)) for n in USAGE_MAX_CODES_CHOICES])
+            pickers.append(("enhancements.tag_usage_max_codes_label", self.usage_max_combo))
+        _same_width(*(combo for _key, combo in pickers), least=PICKER_WIDTH)
+        choices = Rows(self._ROW_H)
+        for key, combo in pickers:
+            choices.add(self._label(key), combo, keep_small=True)
+        label, self.preview = self._preview_line()
+        choices.add(label, self.preview, keep_small=True)
+        column = QVBoxLayout(self)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.addLayout(Beside(elements, choices, gap=TAG_GAP, share=0))
+        column.addStretch()
+        self.config_changed.connect(self._show_preview)
+        self._show_preview()
 
-        right.addLayout(ctrl_grid)
-
-        self.preview_label = QLabel()
-        self.preview_label.setMinimumHeight(28)
-        self.preview_label.setStyleSheet(
-            "font-family: Consolas, 'Courier New', monospace; "
-            "font-size: 12px; padding: 4px; "
-            "background: rgba(0, 0, 0, 30); border-radius: 3px;"
-        )
-        right.addWidget(self.preview_label)
-        right.addStretch()
-        top.addLayout(right, 0)
-        top.addStretch(1)
-
-        self._refresh_preview()
+    def _show_preview(self) -> None:
+        name = tagged_name(self.category, self.config)
+        if not tag_of(self.category, self.config):
+            name += "   " + dim(_aside("enhancements.tag_preview_no_tag"))
+        self.preview.show_line(name)
 
     # ── Row population + reorder ─────────────────────────────────────────
 
-    # Fixed pixel height for each row widget; pinned on the row itself
-    # (setFixedHeight below) so the page's QVBoxLayout can't stretch it
-    # on first show.
-    _ROW_H = 32
-
     def _repopulate_list(self) -> None:
-        """Rebuild the row widgets from ``self.config.elements`` in order.
-
-        Rows live directly in ``self._page_layout`` between the hint label
-        and the separator/enclosing/placement row — no nested container.
-        Insertion index is tracked in ``self._rows_insert_at`` and stays
-        valid because we remove every existing row before adding new ones.
-        """
-        # Remove every existing row from the layout + delete the widget.
+        """Rebuild the row widgets from ``self.config.elements`` in order."""
         for row in self._rows:
-            self._page_layout.removeWidget(row)
+            self._rows_column.removeWidget(row)
             row.setParent(None)
             row.deleteLater()
         self._rows.clear()
 
-        insert_at = self._rows_insert_at
         for idx, spec in enumerate(self.config.elements):
             row_widget = _ElementRow(spec, mapping=self.config.class_mapping)
             row_widget.setFixedHeight(self._ROW_H)
-            row_widget.changed.connect(self._refresh_preview)
-            row_widget.changed.connect(self.config_changed.emit)
+            row_widget.changed.connect(self.config_changed)
             row_widget.edit_mapping_requested.connect(
-                lambda _checked=False, k=spec.kind: self._open_mapping_dialog(k)
+                lambda k=spec.kind: self._open_mapping_dialog(k)
             )
             row_widget.move_up.connect(lambda i=idx: self._move_row(i, -1))
             row_widget.move_down.connect(lambda i=idx: self._move_row(i, +1))
-            # Initial enabled-state visual sync — the row constructor sets
-            # checkbox state but doesn't fire toggled, so dim styling is
-            # applied here.
-            row_widget.label.setEnabled(spec.enabled)
-            row_widget.style_combo.setEnabled(spec.enabled)
-            self._page_layout.insertWidget(insert_at + idx, row_widget)
+            self._rows_column.insertWidget(idx, row_widget)
             self._rows.append(row_widget)
 
         # Disable the up-arrow on the first row and down-arrow on the
         # last, so users can't move rows off the ends.
-        n = max(len(self._rows), 1)
         for i, r in enumerate(self._rows):
-            r.set_move_enabled(can_up=(i > 0), can_down=(i < n - 1))
+            r.set_move_enabled(can_up=(i > 0), can_down=(i < len(self._rows) - 1))
 
-        # Equalize style-combo and label widths across all rows so columns
-        # line up visually.
-        if self._rows:
-            max_combo = max(r.style_combo.sizeHint().width() for r in self._rows)
-            max_label = max(r.label.sizeHint().width() for r in self._rows)
-            for r in self._rows:
-                r.style_combo.setMinimumWidth(max_combo)
-                r.label.setMinimumWidth(max_label)
+        # Equalize the names' and the styles' widths across all rows so
+        # columns line up visually, on the other kinds' pages too.
+        name, style = _element_widths()
+        _same_width(*(r.enable_cb for r in self._rows), least=name)
+        _same_width(*(r.style_combo for r in self._rows), least=style)
 
     def _move_row(self, index: int, delta: int) -> None:
         """Swap ``self.config.elements[index]`` with its neighbor at
@@ -1755,49 +1786,7 @@ class _TagBuilderPage(QWidget):
         elems = self.config.elements
         elems[index], elems[target] = elems[target], elems[index]
         self._repopulate_list()
-        self._refresh_preview()
         self.config_changed.emit()
-
-    # ── Separator/Enclosing change handlers ──────────────────────────────
-
-    def _on_sep_changed(self, _idx: int):
-        data = self.sep_combo.currentData()
-        if data is not None:
-            self.config.separator = data
-            self._refresh_preview()
-            self.config_changed.emit()
-
-    def _on_enc_changed(self, _idx: int):
-        data = self.enc_combo.currentData()
-        if data is not None:
-            self.config.enclosing = data
-            self._refresh_preview()
-            self.config_changed.emit()
-
-    def _on_placement_changed(self, _idx: int):
-        data = self.placement_combo.currentData()
-        if data is not None:
-            self.config.placement = data
-            self._refresh_preview()
-            self.config_changed.emit()
-
-    def _on_usage_sep_changed(self, _idx: int):
-        data = self.usage_sep_combo.currentData()
-        if data is not None:
-            self.config.usage_separator = data
-            self._refresh_preview()
-            self.config_changed.emit()
-
-    @staticmethod
-    def _usage_max_text(n: int) -> str:
-        return tr("enhancements.tag_usage_max_codes_all") if n == 0 else str(n)
-
-    def _on_usage_max_changed(self, _idx: int):
-        data = self.usage_max_combo.currentData()
-        if data is not None:
-            self.config.usage_max_codes = int(data)
-            self._refresh_preview()
-            self.config_changed.emit()
 
     # ── Mapping editor ───────────────────────────────────────────────────
 
@@ -1834,484 +1823,252 @@ class _TagBuilderPage(QWidget):
                     del self.config.class_mapping[k]
             self.config.class_mapping.update(result)
             self._repopulate_list()
-            self._refresh_preview()
             self.config_changed.emit()
 
-    # ── Mission Titles page (route controls) ─────────────────────────────
+    def _show_config(self) -> None:
+        self._select(self.sep_combo, self.config.separator)
+        self._select(self.enc_combo, self.config.enclosing)
+        self._select(self.placement_combo, self.config.placement)
+        if self.usage_sep_combo is not None:
+            self._select(self.usage_sep_combo, self.config.usage_separator)
+        if self.usage_max_combo is not None:
+            self._select(self.usage_max_combo, self.config.usage_max_codes)
+        self._repopulate_list()
 
-    def _build_mission_titles_page(self) -> None:
-        """Purpose-built page for the mission-title route: an enable toggle plus
-        placement / arrow / separator / location-detail combos and a preview."""
-        # Hauling missions get their own titled box rather than filling the
-        # whole page, so future mission types (bounty, delivery, etc.) can
-        # sit as sibling boxes in the empty space to the right without a
-        # layout rework later.
-        page = QHBoxLayout(self)
-        page.setContentsMargins(10, 6, 10, 6)
-        page.setSpacing(12)
-
-        self._mt_group = QGroupBox(tr("enhancements.mt_hauling_group"))
-        col = QVBoxLayout(self._mt_group)
-        col.setContentsMargins(10, 10, 10, 10)
-        col.setSpacing(6)
-        page.addWidget(self._mt_group)
-
-        top_row = QHBoxLayout()
-        self._mt_enable = QCheckBox(tr("enhancements.mt_enable_route_cb"))
-        route_el = next((e for e in self.config.elements if e.kind == "route"), None)
-        self._mt_enable.setChecked(bool(route_el and route_el.enabled))
-        self._mt_enable.toggled.connect(self._on_mt_enable)
-        top_row.addWidget(self._mt_enable)
-
-        self._mt_standardize = QCheckBox(tr("enhancements.mt_standardize_cb"))
-        self._mt_standardize.setChecked(
-            getattr(self.config, "standardize_hauling_names", False)
-        )
-        self._mt_standardize.toggled.connect(self._on_mt_standardize_toggle)
-        top_row.addWidget(self._mt_standardize)
-        top_row.addStretch()
-        col.addLayout(top_row)
-
-        self._mt_hint = QLabel(tr("enhancements.mt_route_hint"))
-        self._mt_hint.setProperty("role", "secondary")
-        self._mt_hint.setStyleSheet("font-size: 11px;")
-        self._mt_hint.setWordWrap(True)
-        col.addWidget(self._mt_hint)
-
-        def _combo(items) -> QComboBox:
-            c = NoScrollComboBox()
-            for entry in items:
-                c.addItem(entry[1], userData=entry[0])
-            # AdjustToContents (rather than the default
-            # AdjustToContentsOnFirstShow) so sizeHint() below reflects every
-            # item's width immediately, before the widget is ever shown.
-            c.setSizeAdjustPolicy(QComboBox.SizeAdjustPolicy.AdjustToContents)
-            return c
-
-        enabled_phrases = set(getattr(self.config, "abbreviated_phrases", frozenset()))
-        shortened_sizes = set(getattr(self.config, "shortened_sizes", frozenset()))
-        _shorten_phrase_keys = frozenset(k for k, *_ in SHORTEN_PHRASE_OPTIONS)
-
-        # #200 follow-up, generalized: one grid pairs each dropdown with a
-        # checkbox on the same row (label | combo | gap | checkbox), so the
-        # page reads as 5 aligned rows instead of separate blocks. Column 2
-        # is a deliberately empty spacer — tight label-to-combo spacing plus
-        # one wider gap before the checkboxes, rather than uniform spacing
-        # everywhere. Rank separator moved in here (after Title separator)
-        # instead of its own row. Each checkbox's example lives in
-        # parentheses in its own label (one line) instead of a separate
-        # description widget. "Underline Direct" doesn't pair with a
-        # dropdown, so it sits as its own row below the grid.
-        self._mt_placement = _combo(MISSION_TITLE_PLACEMENTS)
-        self._mt_arrow = _combo(ROUTE_ARROWS)
-        self._mt_sep = _combo(TITLE_SEPARATORS)
-        self._mt_rank_sep = _combo(RANK_SEPARATORS)
-        self._mt_detail = _combo(LOCATION_DETAILS)
-        self._select_combo(self._mt_placement, self.config.placement)
-        self._select_combo(self._mt_arrow, self.config.route_arrow)
-        self._select_combo(self._mt_sep, self.config.title_separator)
-        self._select_combo(self._mt_rank_sep, self.config.rank_separator)
-        self._select_combo(self._mt_detail, self.config.location_detail)
-        for combo in (self._mt_placement, self._mt_arrow, self._mt_sep, self._mt_detail):
-            combo.currentIndexChanged.connect(self._on_mt_changed)
-        self._mt_rank_sep.currentIndexChanged.connect(self._on_mt_rank_sep_changed)
-
-        self._mt_shorten_titles = QCheckBox(tr("enhancements.mt_shorten_titles_cb"))
-        self._mt_shorten_titles.setChecked(_shorten_phrase_keys <= enabled_phrases)
-        self._mt_shorten_titles.toggled.connect(self._on_mt_shorten_titles_toggle)
-
-        self._mt_shorten_sizes = QCheckBox(tr("enhancements.mt_shorten_sizes_cb"))
-        self._mt_shorten_sizes.setChecked(_ALL_SIZE_WORDS <= shortened_sizes)
-        self._mt_shorten_sizes.toggled.connect(self._on_mt_shorten_sizes_toggle)
-
-        self._mt_abbrev_boxes: dict[str, QCheckBox] = {}
-        for key, label, *_rest in REMOVE_WORD_OPTIONS:
-            box = QCheckBox(label)
-            box.setChecked(key in enabled_phrases)
-            box.toggled.connect(lambda checked, k=key: self._on_mt_abbrev_toggle(k, checked))
-            self._mt_abbrev_boxes[key] = box
-
-        # Explicit fixed widths instead of leaving it to Qt's auto-sizing —
-        # sharing a plain grid column let one combo's natural sizeHint (e.g.
-        # Route arrow's "Route shape ( ->- / ->= / =>- / =>= )") inflate
-        # every other row too, pushing dropdowns much further right than
-        # their own label needed. Uniform width here instead sized to
-        # whichever of the 5 combos actually needs the most room, via Qt's
-        # own sizeHint (accounts for the widest item's text plus the
-        # dropdown arrow and frame padding) — so the longest option always
-        # displays in full, in whichever combo it belongs to.
-        _LABEL_WIDTH = 110
-        _mt_combos = (self._mt_placement, self._mt_arrow, self._mt_sep,
-                      self._mt_rank_sep, self._mt_detail)
-        _COMBO_WIDTH = max(c.sizeHint().width() for c in _mt_combos) + 10  # small safety margin
-        grid = QGridLayout()
-        grid.setHorizontalSpacing(6)
-        grid.setVerticalSpacing(4)
-        grid.setColumnMinimumWidth(2, 24)  # gap between dropdowns and checkboxes
-        grid_rows = [
-            ("enhancements.tag_placement_label", self._mt_placement, self._mt_shorten_titles),
-            ("enhancements.mt_route_arrow_label", self._mt_arrow, self._mt_shorten_sizes),
-            ("enhancements.mt_title_separator_label", self._mt_sep, self._mt_abbrev_boxes["cargo"]),
-            ("enhancements.mt_rank_separator_label", self._mt_rank_sep, self._mt_abbrev_boxes["haul"]),
-            ("enhancements.mt_location_detail_label", self._mt_detail, self._mt_abbrev_boxes["rank"]),
-        ]
-        self._mt_grid_labels: list[tuple[QLabel, str]] = []
-        for r, (lbl_key, combo, box) in enumerate(grid_rows):
-            lbl_widget = QLabel(tr(lbl_key))
-            lbl_widget.setFixedWidth(_LABEL_WIDTH)
-            combo.setFixedWidth(_COMBO_WIDTH)
-            grid.addWidget(lbl_widget, r, 0)
-            grid.addWidget(combo, r, 1)
-            grid.addWidget(box, r, 3)
-            self._mt_grid_labels.append((lbl_widget, lbl_key))
-        col.addLayout(grid)
-
-        underline_row = QHBoxLayout()
-        self._mt_underline_direct = QCheckBox(tr("enhancements.mt_underline_direct_cb"))
-        self._mt_underline_direct.setChecked("underline_direct" in enabled_phrases)
-        self._mt_underline_direct.toggled.connect(
-            lambda checked: self._on_mt_abbrev_toggle("underline_direct", checked)
-        )
-        self._mt_abbrev_boxes["underline_direct"] = self._mt_underline_direct
-        underline_row.addWidget(self._mt_underline_direct)
-        underline_row.addStretch()
-        col.addLayout(underline_row)
-
-        self.preview_label = QLabel()
-        self.preview_label.setMinimumHeight(28)
-        self.preview_label.setWordWrap(True)
-        self.preview_label.setTextFormat(Qt.TextFormat.RichText)
-        self.preview_label.setStyleSheet(
-            "font-family: Consolas, 'Courier New', monospace; "
-            "font-size: 12px; padding: 4px; "
-            "background: rgba(0, 0, 0, 30); border-radius: 3px;"
-        )
-        col.addWidget(self.preview_label)
-        col.addStretch()
-        self._set_mt_controls_enabled(self._mt_enable.isChecked())
-        self._refresh_preview()
-
-        # "General Tags" (2.2.0): show/hide the [REP]/[BP]/[ACE] markers on
-        # the mission TITLE only, across every mission type — independent of
-        # the "Mission detail fields" body toggles above (which is per-
-        # category, per-#121) and independent of the Hauling Missions
-        # TagConfig to its left. Persisted directly via AppSettings, same
-        # pattern as the mission-detail-field checkboxes.
-        self._mt_tags_group = QGroupBox(tr("enhancements.mt_general_tags_group"))
-        tags_col = QVBoxLayout(self._mt_tags_group)
-        tags_col.setContentsMargins(10, 10, 10, 10)
-        tags_col.setSpacing(6)
-        self._mt_tags_hint = QLabel(tr("enhancements.mt_general_tags_hint"))
-        self._mt_tags_hint.setProperty("role", "secondary")
-        self._mt_tags_hint.setStyleSheet("font-size: 11px;")
-        self._mt_tags_hint.setWordWrap(True)
-        tags_col.addWidget(self._mt_tags_hint)
-
-        _TITLE_TAG_KEYS = [
-            ("rep",       "enhancements.mt_tag_rep_cb"),
-            ("blueprint", "enhancements.mt_tag_blueprint_cb"),
-            # Right after BP Tag: [BP Complete] sits next to [BP] in the title.
-            (AppSettings.MISSION_TITLE_TAG_BP_COMPLETE, "enhancements.mt_tag_bp_complete_cb"),
-            ("ace",       "enhancements.mt_tag_ace_cb"),
-            ("rep_track", "enhancements.mt_tag_rep_track_cb"),
-        ]
-        self._title_tag_checkboxes: dict = {}
-        self._title_tag_keys: dict = dict(_TITLE_TAG_KEYS)
-        _tt_saved = AppSettings.get_mission_title_tags()
-        for _field, _key in _TITLE_TAG_KEYS:
-            cb = QCheckBox(tr(_key))
-            cb.setChecked(_tt_saved.get(_field, True))
-            cb.toggled.connect(
-                lambda checked, f=_field: AppSettings.set_mission_title_tag(f, checked)
-            )
-            if _field == AppSettings.MISSION_TITLE_TAG_BP_COMPLETE:
-                # Woven in on load like [Owned], not generated: a toggle
-                # re-weaves at once and leaves Save Tag Changes alone.
-                # config_changed would light that button, whose save re-runs
-                # the enhancement generator for a change that needs none
-                # (blueprint_meta.MISSION_BLUEPRINT_DESCS_FILE says why).
-                cb.toggled.connect(self.bp_complete_tag_changed.emit)
-            else:
-                cb.toggled.connect(self.config_changed.emit)
-            tags_col.addWidget(cb)
-            self._title_tag_checkboxes[_field] = cb
-        tags_col.addStretch()
-        page.addWidget(self._mt_tags_group)
-
-        # "Scanning/Mining Missions" (4.9+): its own box next to General Tags
-        # rather than folded into it, since it's specific to one mission
-        # family (Recco Battaglia's Scan/Mining contracts) rather than a
-        # tag shown across every mission type. Same immediate-persist
-        # pattern as the General Tags checkboxes above (shares
-        # self._title_tag_checkboxes so Reset-to-defaults picks it up too).
-        self._mt_scanning_group = QGroupBox(tr("enhancements.mt_scanning_group"))
-        scanning_col = QVBoxLayout(self._mt_scanning_group)
-        scanning_col.setContentsMargins(10, 10, 10, 10)
-        scanning_col.setSpacing(6)
-        self._mt_scanning_hint = QLabel(tr("enhancements.mt_scanning_hint"))
-        self._mt_scanning_hint.setProperty("role", "secondary")
-        self._mt_scanning_hint.setStyleSheet("font-size: 11px;")
-        self._mt_scanning_hint.setWordWrap(True)
-        scanning_col.addWidget(self._mt_scanning_hint)
-
-        _rs_cb = QCheckBox(tr("enhancements.mt_tag_rs_cb"))
-        _rs_cb.setChecked(_tt_saved.get("rs", True))
-        _rs_cb.toggled.connect(
-            lambda checked: AppSettings.set_mission_title_tag("rs", checked)
-        )
-        _rs_cb.toggled.connect(self.config_changed.emit)
-        scanning_col.addWidget(_rs_cb)
-        self._title_tag_checkboxes["rs"] = _rs_cb
-        self._title_tag_keys["rs"] = "enhancements.mt_tag_rs_cb"
-        scanning_col.addStretch()
-        page.addWidget(self._mt_scanning_group)
-
-        page.addStretch()
-
-    def _set_mt_controls_enabled(self, on: bool) -> None:
-        for c in (self._mt_placement, self._mt_arrow, self._mt_sep, self._mt_detail):
-            c.setEnabled(on)
-
-    def _on_mt_enable(self, checked: bool) -> None:
-        for e in self.config.elements:
-            if e.kind == "route":
-                e.enabled = checked
-        self._set_mt_controls_enabled(checked)
-        self._refresh_preview()
-        self.config_changed.emit()
-
-    def _on_mt_standardize_toggle(self, checked: bool) -> None:
-        self.config.standardize_hauling_names = checked
-        self._refresh_preview()
-        self.config_changed.emit()
-
-    def _on_mt_abbrev_toggle(self, key: str, checked: bool) -> None:
-        phrases = set(getattr(self.config, "abbreviated_phrases", frozenset()))
-        if checked:
-            phrases.add(key)
-        else:
-            phrases.discard(key)
-        self.config.abbreviated_phrases = frozenset(phrases)
-        self._refresh_preview()
-        self.config_changed.emit()
-
-    def _on_mt_shorten_titles_toggle(self, checked: bool) -> None:
-        phrases = set(getattr(self.config, "abbreviated_phrases", frozenset()))
-        keys = {k for k, *_ in SHORTEN_PHRASE_OPTIONS}
-        phrases = (phrases | keys) if checked else (phrases - keys)
-        self.config.abbreviated_phrases = frozenset(phrases)
-        self._refresh_preview()
-        self.config_changed.emit()
-
-    def _on_mt_shorten_sizes_toggle(self, checked: bool) -> None:
-        self.config.shortened_sizes = frozenset(_ALL_SIZE_WORDS) if checked else frozenset()
-        self._refresh_preview()
-        self.config_changed.emit()
-
-    def _on_mt_rank_sep_changed(self, _idx: int) -> None:
-        self.config.rank_separator = self._mt_rank_sep.currentData() or self.config.rank_separator
-        self._refresh_preview()
-        self.config_changed.emit()
-
-    def _on_mt_changed(self, _idx: int) -> None:
-        self.config.placement = self._mt_placement.currentData() or self.config.placement
-        self.config.route_arrow = self._mt_arrow.currentData() or self.config.route_arrow
-        self.config.title_separator = self._mt_sep.currentData() or self.config.title_separator
-        self.config.location_detail = self._mt_detail.currentData() or self.config.location_detail
-        self._refresh_preview()
-        self.config_changed.emit()
-
-    # In-game emphasis tag written to the real generated INI — must stay
-    # exactly this for _EM3_DISPLAY_MARKUP below to find and swap it.
-    _EM3_DIRECT = "<EM3>DIRECT</EM3>"
-
-    def _refresh_mt_preview(self) -> None:
-        sample_title = "Master Rank - Direct Medium Cargo Haul"
-        enabled_phrases = getattr(self.config, "abbreviated_phrases", frozenset())
-        # Always applied — the Rank separator is an independent, always-on
-        # feature and doesn't need any checkbox ticked; the word/phrase
-        # toggles inside abbreviate_title stay individually gated. This is
-        # the SAME function the generator calls, so when "underline_direct"
-        # is on, sample_title genuinely contains the real <EM3>DIRECT</EM3>
-        # in-game emphasis tag — swapped for a visual underline only when
-        # displayed below, never in the data itself.
-        sample_title = abbreviate_title(
-            sample_title, enabled_phrases, self.config.rank_separator,
-            getattr(self.config, "standardize_hauling_names", False)
-        )
-        # In-game the size comes from the CargoGradeToken loc keys the
-        # generator overrides; mirror that on the literal sample here, per
-        # size, independent of the word/phrase removal checkboxes above.
-        for word in getattr(self.config, "shortened_sizes", frozenset()):
-            short = SIZE_ABBREV_BY_WORD.get(word)
-            if short:
-                sample_title = sample_title.replace(word, short)
-        if not route_enabled(self.config):
-            display = sample_title.replace(self._EM3_DIRECT, "<u>DIRECT</u>")
-            self.preview_label.setText(tr("enhancements.mt_preview_route_off", display=display))
-            return
-        if self.config.location_detail == "address":
-            frm, to = "Area18, Crusader", "Lorville, Hurston"
-        else:
-            frm, to = "Area18", "Lorville"
-        route = render_route(frm, to, self.config.route_arrow)
-        title = apply_mission_title(sample_title, route, self.config)
-        display = title.replace(self._EM3_DIRECT, "<u>DIRECT</u>")
-        self.preview_label.setText(tr("enhancements.mt_preview_route_on", display=display))
-
-    # ── Preview ──────────────────────────────────────────────────────────
-
-    def _refresh_preview(self):
-        if self.category == "mission_titles":
-            self._refresh_mt_preview()
-            return
-        values = dict(_PREVIEW_VALUES.get(self.category, {}))
-        if "usage" in values:
-            values["usage"] = USAGE_INPUT_SEP.join(cap_usage_codes(
-                values["usage"].split(USAGE_INPUT_SEP), self.config.usage_max_codes))
-        tag = render_tag(self.config, values)
-        name = _PREVIEW_NAMES.get(self.category, "Sample")
-        if tag:
-            if self.config.placement == "append":
-                self.preview_label.setText(tr("enhancements.tag_preview", content=f"{name} {tag}"))
-            else:
-                self.preview_label.setText(tr("enhancements.tag_preview", content=f"{tag} {name}"))
-        else:
-            self.preview_label.setText(tr("enhancements.tag_preview_no_tag", name=name))
+    @staticmethod
+    def _usage_max_text(n: int) -> str:
+        return tr("enhancements.tag_usage_max_codes_all") if n == 0 else str(n)
 
     def retranslate_ui(self) -> None:
         """Re-apply tr() to every static widget on this page after a language
-        switch. Element rows and combo-box item text supplied by
-        src.utils.tag_builder's option tables are out of scope here — that
-        module doesn't route through tr() (a separate, larger conversion)."""
-        if self.category == "mission_titles":
-            self._mt_group.setTitle(tr("enhancements.mt_hauling_group"))
-            self._mt_enable.setText(tr("enhancements.mt_enable_route_cb"))
-            self._mt_standardize.setText(tr("enhancements.mt_standardize_cb"))
-            self._mt_hint.setText(tr("enhancements.mt_route_hint"))
-            for lbl_widget, lbl_key in self._mt_grid_labels:
-                lbl_widget.setText(tr(lbl_key))
-            self._mt_shorten_titles.setText(tr("enhancements.mt_shorten_titles_cb"))
-            self._mt_shorten_sizes.setText(tr("enhancements.mt_shorten_sizes_cb"))
-            self._mt_underline_direct.setText(tr("enhancements.mt_underline_direct_cb"))
-            self._mt_tags_group.setTitle(tr("enhancements.mt_general_tags_group"))
-            self._mt_tags_hint.setText(tr("enhancements.mt_general_tags_hint"))
-            for field, cb in self._title_tag_checkboxes.items():
-                key = self._title_tag_keys.get(field)
-                if key:
-                    cb.setText(tr(key))
-            self._mt_scanning_group.setTitle(tr("enhancements.mt_scanning_group"))
-            self._mt_scanning_hint.setText(tr("enhancements.mt_scanning_hint"))
-        else:
-            self._sep_label.setText(tr("enhancements.tag_separator_label"))
-            self._enc_label.setText(tr("enhancements.tag_enclosing_label"))
-            self._placement_label.setText(tr("enhancements.tag_placement_label"))
-            if self._usage_sep_label is not None:
-                self._usage_sep_label.setText(tr("enhancements.tag_craft_usage_separator_label"))
-            if self._usage_max_label is not None:
-                self._usage_max_label.setText(tr("enhancements.tag_usage_max_codes_label"))
-                for i in range(self.usage_max_combo.count()):
-                    self.usage_max_combo.setItemText(
-                        i, self._usage_max_text(self.usage_max_combo.itemData(i)))
-            for row in self._rows:
-                row.retranslate_ui()
-        self._refresh_preview()
-
-    # ── Reset ────────────────────────────────────────────────────────────
-
-    def _reset_to_defaults(self):
-        """Reset-to-defaults button: swap in a fresh default config.
-
-        Thin wrapper over :meth:`apply_config` — ``reset_title_tags=True``
-        keeps the historical behaviour of *persisting* each General Tags
-        default (see the long comment in ``apply_config``).
-        """
-        self.apply_config(default_config(self.category), reset_title_tags=True)
-
-    def apply_config(self, cfg: TagConfig, *, reset_title_tags: bool = False):
-        """Adopt *cfg* as this page's config and resync every widget to it.
-
-        Two callers, two intents:
-
-        - **Reset to defaults** passes a fresh default config with
-          ``reset_title_tags=True``: General Tags are written back to their
-          per-field defaults *and persisted*, since Reset is an explicit
-          user action on that immediately-saved settings domain.
-        - **Import Settings** passes the freshly-imported saved config with
-          ``reset_title_tags=False``: the checkboxes are re-read from the
-          (already imported) settings and nothing is written back. Without
-          this refresh the page keeps the pre-import config in memory, and
-          the next Save Tag Changes / Generate / Export would write that
-          stale state straight over the imported one.
-        """
-        # Replace this page's config, rebuild the row list, resync
-        # separator/enclosing/placement combos + preview.
-        fresh = cfg
-        self.config = fresh
-        if self.category == "mission_titles":
-            route_el = next((e for e in fresh.elements if e.kind == "route"), None)
-            self._mt_enable.setChecked(bool(route_el and route_el.enabled))
-            self._mt_standardize.setChecked(fresh.standardize_hauling_names)
-            _shorten_phrase_keys = frozenset(k for k, *_ in SHORTEN_PHRASE_OPTIONS)
-            self._mt_shorten_titles.setChecked(_shorten_phrase_keys <= fresh.abbreviated_phrases)
-            self._mt_shorten_sizes.setChecked(_ALL_SIZE_WORDS <= fresh.shortened_sizes)
-            for key, box in self._mt_abbrev_boxes.items():
-                box.setChecked(key in fresh.abbreviated_phrases)
-            self._select_combo(self._mt_rank_sep, fresh.rank_separator)
-            self._select_combo(self._mt_placement, fresh.placement)
-            self._select_combo(self._mt_arrow, fresh.route_arrow)
-            self._select_combo(self._mt_sep, fresh.title_separator)
-            self._select_combo(self._mt_detail, fresh.location_detail)
-            # General Tags (Rep/BP/ACE/Rep Track) aren't part of TagConfig —
-            # they're their own settings domain
-            # (AppSettings.set_mission_title_tag), persisted immediately on
-            # toggle rather than staged until Apply Tag Changes like the rest
-            # of this page. Reset explicitly persists each field's own
-            # default (get_mission_title_tag_default — all on except Rep
-            # Track, which defaults off) to match that immediate-save
-            # behavior, rather than relying solely on setChecked's toggled
-            # signal (a checkbox already at its default wouldn't fire it,
-            # leaving a stale saved value if one had somehow drifted out of
-            # sync).
-            _tt_saved = AppSettings.get_mission_title_tags()
-            bp_complete_changed = False
-            for field, box in self._title_tag_checkboxes.items():
-                if reset_title_tags:
-                    value = AppSettings.get_mission_title_tag_default(field)
-                else:
-                    # Import path: settings already hold the imported values;
-                    # just mirror them. Writing here would be a no-op at best
-                    # and could clobber at worst.
-                    value = _tt_saved.get(field, True)
-                if field == AppSettings.MISSION_TITLE_TAG_BP_COMPLETE:
-                    bp_complete_changed = box.isChecked() != value
-                box.blockSignals(True)
-                box.setChecked(value)
-                box.blockSignals(False)
-                if reset_title_tags:
-                    AppSettings.set_mission_title_tag(field, value)
-            self._set_mt_controls_enabled(self._mt_enable.isChecked())
-            self._refresh_preview()
-            self.config_changed.emit()
-            # The signals were blocked, and this tag needs a re-weave, not
-            # a generation.
-            if bp_complete_changed:
-                self.bp_complete_tag_changed.emit()
-            return
-        self._select_combo(self.sep_combo, fresh.separator)
-        self._select_combo(self.enc_combo, fresh.enclosing)
-        self._select_combo(self.placement_combo, fresh.placement)
-        if self.usage_sep_combo is not None:
-            self._select_combo(self.usage_sep_combo, fresh.usage_separator)
+        switch. Element names and the text of the styles and dropdowns come
+        from src.utils.tag_builder's option tables, which don't route through
+        tr() (a separate, larger conversion)."""
+        super().retranslate_ui()
         if self.usage_max_combo is not None:
-            self._select_combo(self.usage_max_combo, fresh.usage_max_codes)
-        self._repopulate_list()
-        self._refresh_preview()
+            for i in range(self.usage_max_combo.count()):
+                self.usage_max_combo.setItemText(
+                    i, self._usage_max_text(self.usage_max_combo.itemData(i)))
+        for row in self._rows:
+            row.retranslate_ui()
+        self._show_preview()
+
+
+class _MissionTitlesPage(_TagPage):
+    """What goes on a mission's title. The hauling ones get a route and shorter
+    words: a TagConfig, as the other pages' is. The tags on any mission's are
+    settings of their own, saved as they change."""
+
+    # One of those tags was switched on or off.
+    title_tag_changed = pyqtSignal(str)
+    # The same for [BP Complete]. MainWindow weaves that tag in, as it does
+    # [Owned], so nothing is generated for it
+    # (blueprint_meta.MISSION_BLUEPRINT_DESCS_FILE says why).
+    bp_complete_tag_changed = pyqtSignal()
+
+    def __init__(self, config: TagConfig, parent: QWidget | None = None):
+        super().__init__(MISSION_TITLES, config, parent)
+        self._title_tag_checkboxes: dict[str, WrappingCheckBox] = {}
+        self.hauling_box = self._build_hauling()
+        tags = QWidget()
+        tags.setLayout(Beside(self._build_general_tags(), self._build_scanning_tag(), share=.6))
+        self.reset_btn = self._reset_button("enhancements.mt_reset_tooltip", self.reset_to_defaults)
+        lines = QVBoxLayout(self)
+        lines.setContentsMargins(0, 0, 0, 0)
+        lines.setSpacing(8)
+        # The longest line about a hauling setting goes on to a second one
+        # before the tags have to go under them.
+        lines.addLayout(Beside(self.hauling_box, tags, share=.65, slack=(120, 0)))
+        lines.addWidget(self.reset_btn, 0, Qt.AlignmentFlag.AlignRight)
+        self._show_title_tags()
+        self._show_config()
+
+    # ── Hauling missions ─────────────────────────────────────────────────
+
+    def _build_hauling(self) -> TitledBox:
+        """On the left the route and what it looks like, on the right the words
+        of the title, and under both what they make of one."""
+        self._mt_placement = self._picker("placement", MISSION_TITLE_PLACEMENTS)
+        self._mt_arrow = self._picker("route_arrow", ROUTE_ARROWS)
+        self._mt_sep = self._picker("title_separator", TITLE_SEPARATORS)
+        self._mt_detail = self._picker("location_detail", LOCATION_DETAILS)
+        self._mt_rank_sep = self._picker("rank_separator", RANK_SEPARATORS)
+        # What shapes the route, which is greyed out without one.
+        self._route_pickers = (self._mt_placement, self._mt_arrow, self._mt_sep, self._mt_detail)
+        _same_width(*self._route_pickers, self._mt_rank_sep)
+        route, words = Rows(), Rows()
+        self._mt_enable = self._tick("enhancements.mt_enable_route_cb", self._on_mt_enable)
+        route.add(self._mt_enable)
+        self._route_labels = []
+        for key, combo in zip(("enhancements.tag_placement_label",
+                               "enhancements.mt_route_arrow_label",
+                               "enhancements.mt_title_separator_label",
+                               "enhancements.mt_location_detail_label"), self._route_pickers):
+            self._route_labels.append(self._label(key, INSET))
+            route.add(self._route_labels[-1], combo, keep_small=True)
+
+        self._mt_standardize = self._add_tick(
+            words, "enhancements.mt_standardize_cb",
+            lambda on: self._set_field("standardize_hauling_names", on))
+        self._mt_shorten_titles = self._add_tick(
+            words, "enhancements.mt_shorten_titles_cb",
+            lambda on: self._set_phrases(_SHORTEN_PHRASES, on))
+        self._mt_shorten_sizes = self._add_tick(
+            words, "enhancements.mt_shorten_sizes_cb",
+            lambda on: self._set_field("shortened_sizes", _ALL_SIZE_WORDS if on else frozenset()))
+        self._mt_abbrev_boxes: dict[str, QCheckBox] = {}
+        self._mt_underline_direct = self._mt_abbrev_boxes["underline_direct"] = self._add_tick(
+            words, "enhancements.mt_underline_direct_cb",
+            lambda on: self._set_phrases(("underline_direct",), on))
+        for key, label, *_rest in REMOVE_WORD_OPTIONS:
+            box = self._mt_abbrev_boxes[key] = WrappingCheckBox(label, marks=False)
+            box.toggled.connect(lambda on, k=key: self._set_phrases((k,), on))
+        words.add(_side_by_side(*(self._mt_abbrev_boxes[key] for key, *_ in REMOVE_WORD_OPTIONS),
+                                gap=INSET))
+        words.add(self._label("enhancements.mt_rank_separator_label", INSET), self._mt_rank_sep,
+                  keep_small=True)
+
+        label, self.preview = self._preview_line(INSET)
+        self._route_labels.append(label)
+        _same_width(*self._route_labels)
+        shown = _side_by_side(self._route_labels[-1], self.preview)
+        shown.layout().setContentsMargins(0, 6, 0, 2)
+        return self._box("enhancements.mt_hauling_group", "enhancements.mt_route_hint",
+                         Beside(route, words, gap=30, line_gap=0, share=0, slack=(0, 260)), shown)
+
+    def show_preview(self, title: str) -> None:
+        """What the settings make of a hauling mission's title."""
+        if not self._mt_enable.isChecked():
+            title += "  " + dim(_aside("enhancements.mt_preview_route_off"))
+        self.preview.show_line(title)
+
+    def _tick(self, key: str, changed, marks: bool = False) -> WrappingCheckBox:
+        box = WrappingCheckBox(marks=marks)
+        self._put(box.setText, key)
+        box.toggled.connect(changed)
+        return box
+
+    def _add_tick(self, rows: Rows, key: str, changed, marks: bool = False) -> WrappingCheckBox:
+        """A line with a tick box, and beside it what its text says in brackets,
+        which works as the box does."""
+        box, about = self._tick(key, changed, marks), Words()
+
+        def share_out(text: str) -> None:
+            name, explanation = _parted(text)
+            box.setText(name)
+            about.setText(explanation)
+            box.setAccessibleDescription(explanation)
+
+        self._put(share_out, key)
+        about.clicked.connect(box.click)
+        rows.add(box, about)
+        return box
+
+    def _route(self):
+        """The config's one element, which is the route's on/off switch."""
+        return next((e for e in self.config.elements if e.kind == "route"), None)
+
+    def _on_mt_enable(self, checked: bool) -> None:
+        if self._route():
+            self._route().enabled = checked
+        self._sync_route_pickers()
         self.config_changed.emit()
 
-    @staticmethod
-    def _select_combo(combo: QComboBox, key: str) -> None:
-        for i in range(combo.count()):
-            if combo.itemData(i) == key:
-                combo.setCurrentIndex(i)
-                return
+    def _sync_route_pickers(self) -> None:
+        """What shapes the route is greyed out without one. The rank separator
+        is no part of it."""
+        for picker in self._route_pickers:
+            picker.setEnabled(self._mt_enable.isChecked())
+
+    def _set_phrases(self, keys, on: bool) -> None:
+        """Have *keys* among the words to shorten, take out or underline, or not."""
+        phrases = self.config.abbreviated_phrases
+        self._set_field("abbreviated_phrases",
+                        phrases | frozenset(keys) if on else phrases - frozenset(keys))
+
+    def _show_config(self) -> None:
+        cfg, route = self.config, self._route()
+        ticks = {self._mt_enable: bool(route and route.enabled),
+                 self._mt_standardize: cfg.standardize_hauling_names,
+                 self._mt_shorten_titles: _SHORTEN_PHRASES <= cfg.abbreviated_phrases,
+                 self._mt_shorten_sizes: _ALL_SIZE_WORDS <= cfg.shortened_sizes}
+        ticks.update((box, key in cfg.abbreviated_phrases)
+                     for key, box in self._mt_abbrev_boxes.items())
+        for box, on in ticks.items():
+            box.blockSignals(True)
+            box.setChecked(on)
+            box.blockSignals(False)
+        self._select(self._mt_placement, cfg.placement)
+        self._select(self._mt_arrow, cfg.route_arrow)
+        self._select(self._mt_sep, cfg.title_separator)
+        self._select(self._mt_rank_sep, cfg.rank_separator)
+        self._select(self._mt_detail, cfg.location_detail)
+        self._sync_route_pickers()
+
+    # ── The tags ─────────────────────────────────────────────────────────
+
+    def _build_general_tags(self) -> TitledBox:
+        """Show/hide the [REP]/[BP]/[ACE] markers on the mission TITLE only:
+        "General Tags" (2.2.0) on every mission type's, independent of the
+        mission detail fields (the body) and of the hauling config."""
+        rows = Rows()
+        for tag, key in GENERAL_TAGS:
+            self._title_tag_checkboxes[tag] = self._add_tick(
+                rows, key, lambda on, t=tag: self._on_title_tag_toggled(t, on), marks=True)
+        return self._box("enhancements.mt_general_tags_group", "enhancements.mt_general_tags_hint",
+                         rows)
+
+    def _build_scanning_tag(self) -> TitledBox:
+        """The one tag of a single mission family, Recco Battaglia's
+        Scan/Mining contracts (4.9+)."""
+        (tag, key), rows = SCANNING_TAG, Rows()
+        box = self._title_tag_checkboxes[tag] = self._tick(
+            key, lambda on: self._on_title_tag_toggled(tag, on), marks=True)
+        rows.add(box)
+        return self._box("enhancements.mt_scanning_group", "enhancements.mt_scanning_hint", rows)
+
+    def tag_boxes(self) -> dict:
+        """The tick box of each tag a generation writes: not [BP Complete]'s,
+        which is woven in on load."""
+        return {tag: box for tag, box in self._title_tag_checkboxes.items()
+                if tag != AppSettings.MISSION_TITLE_TAG_BP_COMPLETE}
+
+    def _on_title_tag_toggled(self, tag: str, on: bool) -> None:
+        AppSettings.set_mission_title_tag(tag, on)
+        self.title_tag_changed.emit(tag)
+        if tag == AppSettings.MISSION_TITLE_TAG_BP_COMPLETE:
+            self.bp_complete_tag_changed.emit()
+
+    def title_tags(self) -> dict[str, bool]:
+        """Which of the tags are on."""
+        return {tag: box.isChecked() for tag, box in self._title_tag_checkboxes.items()}
+
+    def _show_title_tags(self) -> None:
+        for tag, on in AppSettings.get_mission_title_tags().items():
+            box = self._title_tag_checkboxes[tag]
+            box.blockSignals(True)
+            box.setChecked(on)
+            box.blockSignals(False)
+
+    # ── Reset, import and language ───────────────────────────────────────
+
+    def reset_to_defaults(self) -> None:
+        # The tags aren't staged until the next generation like the rest of
+        # the page, so a reset saves them too.
+        for tag in self._title_tag_checkboxes:
+            AppSettings.set_mission_title_tag(tag, AppSettings.get_mission_title_tag_default(tag))
+        super().reset_to_defaults()
+
+    def apply_config(self, cfg: TagConfig) -> None:
+        """Adopt *cfg*, and show the tags as they are saved."""
+        bp_complete = self._title_tag_checkboxes[AppSettings.MISSION_TITLE_TAG_BP_COMPLETE]
+        was = bp_complete.isChecked()
+        self._show_title_tags()
+        super().apply_config(cfg)
+        # It needs a re-weave, not a generation.
+        if bp_complete.isChecked() != was:
+            self.bp_complete_tag_changed.emit()
+
+    def retranslate_ui(self) -> None:
+        super().retranslate_ui()
+        _same_width(*self._route_labels)

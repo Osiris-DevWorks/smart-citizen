@@ -25,7 +25,7 @@ Detto questo: il modo in cui usi Smart Citizen è a tuo rischio. Le nostre modif
 
 ## Quali file modifica Smart Citizen?
 
-Uno solo, e soltanto quando clicchi **Applica Miglioramenti**:
+Uno solo, e soltanto quando clicchi **Applica Miglioramenti**, oppure **Genera Miglioramenti** con **Applica al gioco al termine** spuntato:
 
 - `StarCitizen\<canale>\data\Localization\<lingua>\global.ini` — il file di localizzazione del gioco per il canale (LIVE, PTU, ecc.) e la lingua che hai selezionato. Smart Citizen fa prima il backup del file esistente, poi scrive il risultato unito.
 - Si assicura anche che `g_language` sia impostato nel tuo `user.cfg`, così il gioco carica la localizzazione giusta. Nient'altro nella tua installazione di gioco viene toccato.

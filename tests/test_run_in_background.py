@@ -12,8 +12,8 @@ update started a second copy beside one still finishing. Now one job runs at a
 time (a global.ini extraction, a DataForge extraction or a generation), and
 while any of them runs, shown or not, the Config tab's game, data and cache
 folders, channel, language, Map Language File, global.ini Extract, install
-scan, Import Settings and Check for Updates, the Enhancements tab's Apply
-Category Changes, Save Tag Changes and Generate Enhancements and the Simple
+scan, Import Settings and Check for Updates, the button on the Enhancements
+tab's bar (since 4.0.1 the one for its categories and tags too) and the Simple
 page's button are locked with the reason shown. The finished slot also checks
 the run still matches the settings before it clears the old cache or chains
 generation, as the net behind the lock, and the startup questions a job
@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 import src.gui.main_window as main_window  # noqa: E402
 from src.gui.main_window import MainWindow  # noqa: E402
+from src.gui.tab_pieces import wrapped_tip  # noqa: E402
 from src.utils.i18n import tr  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
 from tests.gui_window import build_main_window, retire_main_window  # noqa: E402
@@ -72,7 +73,7 @@ class TestTheLock:
     @pytest.mark.parametrize("job", JOBS)
     def test_any_running_job_locks_what_it_depends_on(self, window, job):
         """Whichever of the three jobs runs, the Config tab's locations, the
-        category Apply and the Simple page's button are locked with the
+        Enhancements tab's button and the Simple page's are locked with the
         reason shown, and all come back when it ends."""
         tab, enh, simple = window.config_tab, window.enhancements_tab, window.simple_page
         setattr(window, job, object())
@@ -81,10 +82,9 @@ class TestTheLock:
             assert [w for w in _config_controls(window) if w.isEnabled()] == []
             assert not tab._job_lock_label.isHidden()
             assert tab._job_lock_label.text() == REASON
-            assert not enh._apply_categories_btn.isEnabled()
-            assert enh._apply_categories_btn.toolTip() == REASON
-            assert not enh._apply_tag_btn.isEnabled()
-            assert enh._apply_tag_btn.toolTip() == REASON
+            assert not enh._generate_enhancements_btn.isEnabled()
+            assert enh._generate_enhancements_btn.toolTip() == wrapped_tip(REASON)
+            assert enh._apply_btn.isHidden()
             assert not simple.generate_apply_btn.isEnabled()
             assert simple.generate_apply_btn.toolTip() == REASON
         finally:
@@ -92,8 +92,8 @@ class TestTheLock:
             window._refresh_job_lock()
         assert [w for w in _config_controls(window) if not w.isEnabled()] == []
         assert tab._job_lock_label.isHidden()
-        assert enh._apply_categories_btn.toolTip() == tr("enhancements.apply_categories_tooltip")
-        assert enh._apply_tag_btn.toolTip() != REASON
+        assert enh._generate_enhancements_btn.isEnabled()    # nothing generated yet
+        assert enh._generate_enhancements_btn.toolTip() != wrapped_tip(REASON)
         assert simple.generate_apply_btn.isEnabled()
         assert simple.generate_apply_btn.toolTip() != REASON
 
@@ -239,36 +239,53 @@ class TestTheConfigTabsOwnBusyStates:
 
 
 class TestTheEnhancementsTabsChanges:
+    """Its ticks and its tags stay free while a job runs, and wait for the
+    button, which is off until then. Apply Category Changes and Save Tag
+    Changes were buttons of their own until 4.0.1."""
+
+    @pytest.fixture
+    def tab(self, window, monkeypatch):
+        """The window's tab with nothing to do."""
+        tab = window.enhancements_tab
+        monkeypatch.setattr(tab, "_compute_initial_enhancements_dirty", lambda keys=None: False)
+        was = tab._enhancements_dirty, tab._tag_dirty
+        tab.mark_enhancements_clean()
+        tab._set_tags_dirty(False)
+        yield tab
+        tab.set_operation_idle()
+        tab.set_changes_locked(False)
+        tab._enhancements_dirty, tab._tag_dirty = was
+        tab._show_bar()
+
     @staticmethod
-    def _pending_change(tab):
+    def _pending_untick(tab):
         key, box = next(iter(tab._enhancements_checkboxes.items()))
-        box.setChecked(not box.isChecked())
+        box.setChecked(False)
         return key, box
 
-    def test_locked_with_a_change_pending_and_back_after(self, window):
-        tab = window.enhancements_tab
-        _key, box = self._pending_change(tab)
+    def test_locked_with_an_untick_pending_and_back_after(self, tab):
+        """Apply Enhancements is what an untick waits for."""
+        key, box = self._pending_untick(tab)
         try:
-            assert tab._apply_categories_btn.isEnabled()
+            assert not tab._apply_btn.isHidden()
             tab.set_changes_locked(True, REASON)
-            assert not tab._apply_categories_btn.isEnabled()
-            box.setChecked(box.isChecked())           # another tick changes nothing
-            tab._on_category_checkbox_changed()
-            assert not tab._apply_categories_btn.isEnabled()
+            assert tab._apply_btn.isHidden()
+            tab._on_category_checkbox_changed()    # another tick changes nothing
+            assert tab._apply_btn.isHidden()
+            assert not tab._generate_enhancements_btn.isEnabled()
             tab.set_changes_locked(False)
-            assert tab._apply_categories_btn.isEnabled()
+            assert not tab._apply_btn.isHidden()
         finally:
-            box.setChecked(not box.isChecked())
-            tab.set_changes_locked(False)
-        assert not tab._apply_categories_btn.isEnabled()
+            box.setChecked(True)
+        assert tab._apply_btn.isHidden()
 
-    def test_a_locked_apply_changes_nothing(self, window):
-        """Issue case 10: it renamed INIs to and from .disabled in the folder a
-        generation writes, and started a reload that read the set mid-run."""
-        tab = window.enhancements_tab
-        key, box = self._pending_change(tab)
+    def test_a_tick_is_not_saved_while_locked(self, window, tab):
+        """Issue case 10: saving one renamed INIs to and from .disabled in the
+        folder a generation writes, and started a reload that read the set
+        mid-run."""
+        key, box = self._pending_untick(tab)
         saved = AppSettings.get_enhancement_category_enabled(key)
-        # The window's reload is swapped for a recorder, so an apply that got
+        # The window's reload is swapped for a recorder, so a save that got
         # through fails here instead of reloading the shared window.
         reloads = []
 
@@ -279,7 +296,7 @@ class TestTheEnhancementsTabsChanges:
         tab.merge_requested.connect(record)
         tab.set_changes_locked(True, REASON)
         try:
-            tab._apply_category_changes()
+            assert tab.apply_pending_category_changes() is False
             assert AppSettings.get_enhancement_category_enabled(key) == saved
             assert reloads == []
         finally:
@@ -287,62 +304,42 @@ class TestTheEnhancementsTabsChanges:
             AppSettings.set_enhancement_category_enabled(key, saved)
             tab.merge_requested.disconnect(record)
             tab.merge_requested.connect(window.perform_merge_and_reload)
-            box.setChecked(not box.isChecked())
+            box.setChecked(True)
 
-    def test_save_tag_changes_locked_with_tags_unsaved_and_back_after(self, window):
-        tab = window.enhancements_tab
-        was_dirty = tab._tag_dirty
-        tab._mark_tag_dirty()
-        try:
-            assert tab._apply_tag_btn.isEnabled()
-            tab.set_changes_locked(True, REASON)
-            assert not tab._apply_tag_btn.isEnabled()
-            assert tab._apply_tag_btn.toolTip() == REASON
-            tab._mark_tag_dirty()                     # another tag edit
-            assert not tab._apply_tag_btn.isEnabled()
-            assert tab._apply_tag_btn.toolTip() == REASON
-            tab.set_changes_locked(False)
-            assert tab._apply_tag_btn.isEnabled()
-            assert tab._apply_tag_btn.toolTip() == tr("enhancements.tag_enabled_tooltip")
-        finally:
-            tab.set_changes_locked(False)
-            tab._set_tag_btn_dirty(was_dirty)
-
-    def test_generate_stays_off_through_a_change_made_while_locked(self, window):
+    @pytest.mark.parametrize("change", ["something outside the tab", "a tag"])
+    def test_generate_stays_off_through_a_change_made_while_locked(self, tab, change):
         """A category tick or a setting changed during a job lit Generate again
         in full red, and its click saved the Tag Builder pages before the
         one-job rule refused the run. It stays off with the reason, or with the
         running job's own message, and comes back after."""
-        tab = window.enhancements_tab
-        btn = tab._generate_enhancements_btn
-        was_dirty = tab._enhancements_dirty
-        tab.set_changes_locked(True, REASON)
-        try:
-            tab._mark_enhancements_dirty()
-            assert not btn.isEnabled()
-            assert btn.toolTip() == REASON
-            tab.set_operation_running("running")
-            tab._mark_enhancements_dirty()
-            assert not btn.isEnabled()
-            assert btn.toolTip() == "running"
-            # The run ends while the lock holds (another job still runs): its
-            # message goes with it, and the lock reason is back.
-            tab.set_operation_idle()
-            tab._mark_enhancements_dirty()
-            assert not btn.isEnabled()
-            assert btn.toolTip() == REASON
-            tab.set_changes_locked(False)
-            assert btn.isEnabled()
-            assert btn.toolTip() == tr("enhancements.generate_enabled_tooltip")
-        finally:
-            tab.set_changes_locked(False)
-            tab._set_generate_btn_dirty(was_dirty)
+        def make_it():
+            if change == "a tag":
+                tab._set_tags_dirty(True)
+            else:
+                tab.mark_enhancements_dirty()
 
-    def test_a_locked_save_tag_changes_saves_and_asks_nothing(self, window, monkeypatch):
-        """It saved the tags, turned itself off and asked for a regeneration
-        that one job at a time refused, so the tags never reached the INIs."""
-        tab = window.enhancements_tab
-        was_dirty = tab._tag_dirty
+        btn = tab._generate_enhancements_btn
+        tab.set_changes_locked(True, REASON)
+        make_it()
+        assert not btn.isEnabled()
+        assert btn.toolTip() == wrapped_tip(REASON)
+        tab.set_operation_running("running")
+        make_it()
+        assert not btn.isEnabled()
+        assert btn.toolTip() == wrapped_tip("running")
+        # The run ends while the lock holds (another job still runs): its
+        # message goes with it, and the lock reason is back.
+        tab.set_operation_idle()
+        make_it()
+        assert not btn.isEnabled()
+        assert btn.toolTip() == wrapped_tip(REASON)
+        tab.set_changes_locked(False)
+        assert btn.isEnabled()
+        assert btn.toolTip() == wrapped_tip(tr("enhancements.generate_enabled_tooltip"))
+
+    def test_a_locked_click_saves_and_asks_nothing(self, window, tab, monkeypatch):
+        """It saved the tags and asked for a run that one job at a time
+        refused."""
         saved = MagicMock()
         monkeypatch.setattr(tab, "_persist_tag_builder_state", saved)
         runs = []
@@ -350,20 +347,22 @@ class TestTheEnhancementsTabsChanges:
         def record():
             runs.append(True)
 
-        tab.enhancements_pipeline_requested.disconnect(window._run_enhancements_pipeline)
+        tab.enhancements_pipeline_requested.disconnect(window._run_generate_from_tab)
         tab.enhancements_pipeline_requested.connect(record)
-        tab._mark_tag_dirty()
+        tab._set_tags_dirty(True)
         tab.set_changes_locked(True, REASON)
         try:
-            tab._apply_tag_builder()
+            tab._on_generate_enhancements_clicked()
             saved.assert_not_called()
             assert runs == []
             assert tab._tag_dirty is True
-        finally:
             tab.set_changes_locked(False)
+            tab._on_generate_enhancements_clicked()    # the control
+            saved.assert_called_once_with()
+            assert runs == [True]
+        finally:
             tab.enhancements_pipeline_requested.disconnect(record)
-            tab.enhancements_pipeline_requested.connect(window._run_enhancements_pipeline)
-            tab._set_tag_btn_dirty(was_dirty)
+            tab.enhancements_pipeline_requested.connect(window._run_generate_from_tab)
 
 
 def _reddest(button) -> QColor:
@@ -408,35 +407,35 @@ def _dimmed_but_red(lit: QColor, locked: QColor) -> bool:
 
 class TestLitButtonsDimWhileLocked:
     """A stylesheet colour outlives setEnabled(False), so a lit button a job
-    had locked still looked ready to click. Locked, it keeps a dimmed red, so
+    had locked still looked ready to click. Locked, it keeps a dimmed color, so
     the pending change still shows, and the tooltip or the Config tab's lock
-    label says why; unlocked, it is full red again."""
+    label says why; unlocked, it is as it was again."""
 
-    def test_save_tag_changes(self, window):
-        tab = window.enhancements_tab
-        was_dirty = tab._tag_dirty
-        tab._mark_tag_dirty()
+    def test_the_enhancements_tabs_button(self, qapp, tmp_path, monkeypatch):
+        """Filled while it is the next step, not red text as it was until 4.0.1."""
+        from src.gui import theme
+        from src.gui.enhancements_tab import EnhancementsTab
+        from src.utils.json_settings import JsonSettings
+        monkeypatch.setattr(AppSettings, "_backend", JsonSettings(tmp_path / "config.json"))
+        AppSettings.set_user_data_dir(tmp_path / "data")
+        monkeypatch.setattr(AppSettings, "get_theme", staticmethod(lambda: theme.DEFAULT_THEME))
+        tab = EnhancementsTab()
+        tab.mark_enhancements_dirty()
+        tab.resize(1200, 600)
+        tab.show()
+        qapp.processEvents()
+        button = tab._generate_enhancements_btn
         try:
-            lit = _reddest(tab._apply_tag_btn)
+            ready_fill, ready_ink = _stand_out(button)
             tab.set_changes_locked(True, REASON)
-            assert _dimmed_but_red(lit, _reddest(tab._apply_tag_btn))
+            locked_fill, locked_ink = _stand_out(button)
+            assert locked_fill < 0.7 * ready_fill
+            assert locked_ink < 0.7 * ready_ink
             tab.set_changes_locked(False)
-            assert _reddest(tab._apply_tag_btn).name() == lit.name()
+            assert _stand_out(button) == pytest.approx((ready_fill, ready_ink))
         finally:
-            tab.set_changes_locked(False)
-            tab._set_tag_btn_dirty(was_dirty)
-
-    def test_generate_enhancements(self, window):
-        tab = window.enhancements_tab
-        was_dirty = tab._enhancements_dirty
-        tab._set_generate_btn_dirty(True)
-        try:
-            lit = _reddest(tab._generate_enhancements_btn)
-            tab.set_operation_running(tr("enhancements.extracting_dataforge_tooltip"))
-            assert _dimmed_but_red(lit, _reddest(tab._generate_enhancements_btn))
-        finally:
-            tab.set_operation_idle()   # ends the run, its message with it
-            tab._set_generate_btn_dirty(was_dirty)
+            tab.close()
+            tab.deleteLater()
 
     @pytest.mark.parametrize("dirty", [True, False], ids=["red", "green"])
     def test_the_simple_pages_button(self, qapp, monkeypatch, dirty):
@@ -544,7 +543,7 @@ def _stub(**attrs):
     me._forge_progress_dialog = None
     me._enhancements_progress_dialog = None
     me._p4k_progress = None
-    me._simple_run_active = False
+    me._simple_run_active = me._tab_run_active = False
     me._after_unfinished_generation = None
     me._WORKERS_STOPPED_ON_CLOSE = MainWindow._WORKERS_STOPPED_ON_CLOSE
     me._working_folder_deleters = []
@@ -838,8 +837,10 @@ class TestGenerationInTheBackground:
         dialogs.assert_not_called()
         assert me._enhancements_progress_dialog is None
         worker = made[0]
-        worker.progress.connect.assert_called_once_with(me.statusBar().showMessage)
-        worker.progress_pct.connect.assert_not_called()
+        # The status bar and the Enhancements tab's bar, which needs no dialog.
+        assert worker.progress.connect.call_args_list == [
+            call(me.statusBar().showMessage), call(me.enhancements_tab.show_progress_text)]
+        worker.progress_pct.connect.assert_called_once_with(me.enhancements_tab.show_progress)
         worker.start.assert_called_once_with()
 
     def test_a_leftover_extraction_dialog_is_closed_not_reused(self, monkeypatch, made):

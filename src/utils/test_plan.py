@@ -116,6 +116,21 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "4.0.1: easier Enhancements tab",
+        "items": [
+            "Open the Enhancements tab: the categories are in two columns, and Missions, Mission Titles, Tag Builder and Favorites are closed under them. Each line shows how that section is set.",
+            "Untick Journal, then open Missions and untick Cooldown: the card at the top turns amber and names both, with a dot beside each one.",
+            "With Apply to game when done ticked, click Generate Enhancements: when it finishes the card is green, and the changes are in the game without clicking Apply Enhancements.",
+            "Untick Apply to game when done, change a setting and generate: the button now says Apply Enhancements. Click it: the card turns green.",
+            "Open Mission Titles and change Route arrow: the Preview changes with it. Close the section: its line shows the new title.",
+            "Open Tag Builder and click through Components, Missiles, Ship Weapons, Commodities and Armor: each has its own settings and Preview.",
+            "Change a tag and a Mission Titles setting, then click Reset to defaults in Tag Builder: the tags are back to default and Mission Titles keeps your change.",
+            "Make the window narrow (about 900 px wide): the columns go under each other, and every setting is still there when you scroll.",
+            "Switch the app to German: the tab and its hover texts are in German, and no text is cut off.",
+            "Run the Tutorial: its Enhancements steps open Favorites, Missions and Tag Builder by themselves and point at them.",
+        ],
+    },
+    {
         "title": "Install, What's New and Test Plan notes",
         "items": [
             "Run the installer: Windows shows Osiris DevWorks, LLC as the verified publisher, and Smart App Control does not block it.",
@@ -177,7 +192,7 @@ TEST_SECTIONS: list[dict] = [
             "Upgrade from 3.0.x and start the app: it asks to extract DataForge again. Say Yes and let it generate.",
             "Find an Eckhart Ship Ambush (Medium): Hostiles lists ships by name, one heading per variant.",
             "Find Stand Our Ground (Headhunters, Very Hard): each variant's groups read Wave 1, Wave 2, ..., one line each.",
-            "Enhancements tab: change Ships per type (beside Hostiles) to 4, then All, and generate: big ship lists shorten, then list every ship.",
+            "Enhancements tab: open Missions, change Ships per type (beside Hostiles) to 4, then All, and generate: big ship lists shorten, then list every ship.",
             "Mission details carry a Cooldown line, e.g. 15 min, or None.",
             "Find Crash some ships (Headhunters, Medium): a Regions block after the flavour text, e.g. Pyro Region B: Bloom; Orbituary, Starlight Service Station.",
             "Find a CFP security patrol: it lists Ace Pilots (5% chance) and its title reads [ACE?].",
