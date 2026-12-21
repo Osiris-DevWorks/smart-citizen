@@ -44,7 +44,7 @@ from typing import Callable, Optional
 from PyQt6.QtCore import (
     QDateTime, QLocale, QPointF, QRectF, Qt, QTimer, QTimeZone, pyqtSignal,
 )
-from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPolygonF
+from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PyQt6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QToolButton,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -53,6 +53,7 @@ from PyQt6.QtWidgets import (
 from src.utils import exec_hangar
 from src.utils.exec_hangar import HangarTiming, countdown_text, hangar_state
 from src.utils.i18n import current_language, tr
+from src.utils.resource_path import get_resource_path
 from src.utils.sc_telemetry import (
     LIGHT_MAJOR, LIGHT_MINOR, LIGHT_NOMINAL, LIGHT_OFF, POWER_SYSTEMS, VITAL_BARS,
     TelemetrySnapshot,
@@ -141,6 +142,9 @@ REGION_NAME = "scoClockRegion"
 SMALL_NAME = "scoClockDetail"
 TITLE_NAME = "scoTelemetryTitle"
 HEADING_NAME = "scoTelemetryHeading"
+MAKER_NAME = "scoMakerName"
+# The maker logo's height on the Info tab (#715), in logical pixels.
+MAKER_LOGO_HEIGHT = 40
 GEAR_NAME = "scoReadingsGear"
 # The gear that opens a tab's readings picker (4.0.0).
 GEAR_TEXT = "\u2699"
@@ -285,6 +289,13 @@ def zone_time(zone_id: bytes, utc: QDateTime) -> Optional[QDateTime]:
     return utc.toTimeZone(zone) if zone.isValid() else None
 
 
+def heading_css(colors, points: float = 0.0) -> str:
+    """A heading's font in the overlay theme (#715): bold in the app's font,
+    or a maker theme's own (``OverlayColors.heading_css``)."""
+    css = getattr(colors, "heading_css", None)
+    return css(points) if css is not None else "font-weight: bold;"
+
+
 def section_style(colors) -> str:
     """The readouts' own look, on top of the drawer panel's."""
     pill = "border-radius: 3px; font-size: 9px; font-weight: bold; padding: 1px 4px;"
@@ -294,7 +305,7 @@ def section_style(colors) -> str:
             color: {colors.accent}; background: transparent; font-size: 14px;
             border: 1px solid {colors.accent}; border-radius: 3px; padding: 0px 4px;
         }}
-        QLabel#{TITLE_NAME} {{ font-size: 14px; font-weight: bold; }}
+        QLabel#{TITLE_NAME} {{ font-size: 14px; {heading_css(colors, 10.5)} }}
         QLabel#{COUNTDOWN_NAME} {{ color: {CAUTION_COLOR}; font-weight: bold; }}
         QLabel#{REGION_NAME} {{ color: {colors.accent}; font-size: 10px; font-weight: bold; }}
         QLabel#{SMALL_NAME} {{ font-size: 10px; }}
@@ -307,7 +318,8 @@ def section_style(colors) -> str:
         QLabel[hangar="{exec_hangar.LIGHT_EMPTY}"] {{
             background: transparent; border: 1px solid {colors.secondary}; border-radius: 6px;
         }}
-        QLabel#{HEADING_NAME} {{ color: {colors.accent}; font-weight: bold; }}
+        QLabel#{HEADING_NAME} {{ color: {colors.accent}; {heading_css(colors)} }}
+        QLabel#{MAKER_NAME} {{ color: {colors.accent}; font-size: 15px; {heading_css(colors, 11)} }}
         QLabel[light="{LIGHT_OFF}"] {{
             color: {colors.secondary}; border: 1px solid {colors.secondary}; {pill}
         }}
@@ -1070,6 +1082,7 @@ class InfoSection(_TelemetrySection):
         super().__init__(parent)
         self._hangar_timing: HangarTiming = exec_hangar.BUILTIN
         self._hangar_asked_at = 0.0
+        self._build_maker()
         self._build_clock()
         self._build_hangar()
         self._game_heading = self.heading()
@@ -1103,6 +1116,66 @@ class InfoSection(_TelemetrySection):
             self.register_rows(group, rows.captions, rows.values)
         self.register("hangar", "", self._hangar_state, *self._hangar_lights)
         self.refresh()
+
+    def _build_maker(self) -> None:
+        """A maker theme's header (#715): its logo and name, and the ship the
+        player flies. Hidden in the app themes."""
+        self._maker_box = QWidget()
+        row = QHBoxLayout(self._maker_box)
+        row.setContentsMargins(0, 0, 0, 2)
+        row.setSpacing(10)
+        self._maker_logo = _PlainLabel()
+        self._maker_logo.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        row.addWidget(self._maker_logo)
+        names = QVBoxLayout()
+        names.setSpacing(0)
+        self._maker_name = _PlainLabel()
+        self._maker_name.setObjectName(MAKER_NAME)
+        self._maker_name.setWordWrap(True)          # a wide font's long name
+        self._maker_line = _secondary()
+        names.addWidget(self._maker_name)
+        names.addWidget(self._maker_line)
+        row.addLayout(names, 1)
+        self._maker_logo_file = ""
+        self._maker_box.hide()
+        self.body_layout.addWidget(self._maker_box)
+
+    def apply_colors(self, colors) -> None:
+        super().apply_colors(colors)
+        maker = getattr(colors, "maker_id", "")
+        self._maker_box.setVisible(bool(maker))
+        if not maker:
+            return
+        self._maker_name.setText(colors.maker_name)
+        if colors.logo != self._maker_logo_file:
+            self._maker_logo_file = colors.logo
+            self._maker_logo.setPixmap(self._logo_pixmap(colors.logo))
+        self._fill_maker_line()
+
+    def _logo_pixmap(self, logo: str) -> QPixmap:
+        """The logo at MAKER_LOGO_HEIGHT, sharp on this screen."""
+        pixmap = QPixmap(str(get_resource_path(logo)))
+        if pixmap.isNull():
+            return pixmap
+        ratio = self.devicePixelRatioF()
+        pixmap = pixmap.scaledToHeight(round(MAKER_LOGO_HEIGHT * ratio),
+                                       Qt.TransformationMode.SmoothTransformation)
+        pixmap.setDevicePixelRatio(ratio)
+        return pixmap
+
+    def _fill_maker_line(self) -> None:
+        """Under the maker's name: the ship flown, on foot, or neither known."""
+        if not self._maker_box.isVisibleTo(self):
+            return
+        snapshot = self.snapshot if self.status == STATUS_LIVE else None
+        ship = snapshot.ship if snapshot is not None else None
+        if ship is not None and ship.name:
+            text = tr("sco.theme_flying", ship=ship.name)
+        elif snapshot is not None and snapshot.player is not None:
+            text = tr("sco.theme_on_foot")
+        else:
+            text = tr("sco.theme_overlay_theme")
+        self._maker_line.setText(text)
 
     def _build_clock(self) -> None:
         """This PC's time big, then two cities in each region."""
@@ -1197,6 +1270,7 @@ class InfoSection(_TelemetrySection):
         return ""                               # always has something to show
 
     def fill(self) -> None:
+        self._fill_maker_line()
         for rows in (self._game, self._app, self._ages):
             rows.retranslate()
         self._clock_heading.setText(tr("sco.clock_heading"))
@@ -1531,7 +1605,7 @@ class ReadingsPopup(QFrame):
         self.setStyleSheet(f"""
             QFrame#scoReadingsPopup {{ background: {back}; border: 1px solid {accent};
                                        border-radius: 4px; }}
-            QLabel#{HEADING_NAME} {{ color: {accent}; font-weight: bold; }}
+            QLabel#{HEADING_NAME} {{ color: {accent}; {heading_css(colors)} }}
             QTreeWidget {{ background: {back}; color: {text}; border: none; }}
             QTreeWidget::indicator {{ width: 12px; height: 12px; border: 1px solid {accent};
                                       border-radius: 2px; background: transparent; }}

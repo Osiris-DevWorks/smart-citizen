@@ -26,6 +26,7 @@ Smart Citizen поставляет следующее стороннее про�
 - **PyQt6** — фреймворк GUI, разработанный Riverbank Computing. Используется под лицензией **GNU General Public License v3 (GPL-3.0)** для некоммерческого распространения; коммерческая лицензия также доступна от Riverbank. Smart Citizen — бесплатный инструмент сообщества с открытым исходным кодом и соответствует условиям GPL-3.0.
 - **lxml** — библиотека парсинга XML, разработанная lxml.de. Используется под лицензией **BSD-3-Clause License**.
 - **grpcio** — библиотека gRPC от gRPC Authors. Используется под лицензией **Apache License 2.0**, только чтобы читать собственный поток телеметрии игры, когда вы его включаете.
+- **Шрифты тем оверлея**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One и Teko, в `assets/fonts/makers/` для тем производителей кораблей. Каждый распространяется по **SIL Open Font License 1.1**, текст лицензии лежит рядом. Названия и логотипы производителей в этих темах — товарные знаки Star Citizen, принадлежащие Cloud Imperium Rights LLC, и используются здесь как фанатский контент.
 
 Стандартная библиотека Python и другие зависимости времени выполнения, встроенные PyInstaller, имеют свои собственные лицензии; см. Python Software Foundation License на [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

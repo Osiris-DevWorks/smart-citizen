@@ -506,12 +506,13 @@ def test_one_frame_misread_does_not_replace_the_label(qapp):
     overlay.stop()
 
 
-def test_label_is_centred_under_the_readout_in_odw_colours(qapp):
+def test_label_is_centred_under_the_readout_in_the_theme_colours(qapp):
     from PyQt6.QtCore import QPoint
 
     from src.gui.sco_overlay import ODW_OVERLAY_COLORS, ScanLabelWindow
 
     label = ScanLabelWindow()
+    label.set_colors(ODW_OVERLAY_COLORS)        # the overlay theme (#715)
     label.show_text("3 × Lindinium", QPoint(500, 300))
     assert abs(label.x() + label.width() // 2 - 500) <= 1
     # The box sits on the anchor; the window around it leaves room for a glow,

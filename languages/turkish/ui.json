@@ -5441,6 +5441,18 @@
     "readings_hangar_then": {
       "ht": "",
       "at": "Ondan sonraki değişim"
+    },
+    "theme_flying": {
+      "ht": "",
+      "at": "Uçuyor: {ship}"
+    },
+    "theme_on_foot": {
+      "ht": "",
+      "at": "Yaya"
+    },
+    "theme_overlay_theme": {
+      "ht": "",
+      "at": "Katman teması"
     }
   },
   "overlay": {
@@ -6075,6 +6087,38 @@
     "choose_readings_close": {
       "ht": "",
       "at": "Kapat"
+    },
+    "theme": {
+      "ht": "",
+      "at": "Katman teması"
+    },
+    "theme_hint": {
+      "ht": "",
+      "at": "Katmanın renkleri ve başlık yazı tipi. Uygulamayla aynı, uygulamanın temasını kullanır. Bir üreticinin teması, logosunu Bilgi sekmesine ekler."
+    },
+    "theme_same_as_app": {
+      "ht": "",
+      "at": "Uygulamayla aynı"
+    },
+    "theme_follow_ship": {
+      "ht": "",
+      "at": "Gemimi takip et"
+    },
+    "theme_follow_ship_hint": {
+      "ht": "",
+      "at": "Oturduğunuz geminin üreticisini kullanır. Oyun telemetrisi gerekir. Yayayken veya telemetri yokken overlay, Gemide değil temasını kullanır."
+    },
+    "theme_not_in_ship": {
+      "ht": "",
+      "at": "Gemide değil"
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "",
+      "at": "Gemimi takip et'in yayayken, telemetri yokken veya üreticisinin teması olmayan bir gemide kullandığı tema."
+    },
+    "theme_use_overlay_theme": {
+      "ht": "",
+      "at": "Katman teması"
     }
   },
   "shader_cache": {

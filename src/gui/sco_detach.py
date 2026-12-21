@@ -416,7 +416,7 @@ class DetachedSectionWindow(QWidget):
         self._colors = colors
         self._frame.setStyleSheet(drawer_panel_style(
             colors, self._alpha if self.floating else SOLID_ALPHA))
-        self._title.setStyleSheet(f"color: {colors.accent}; font-weight: bold;")
+        self._title.setStyleSheet(f"color: {colors.accent}; {colors.heading_css()}")
         self._word_full_screen()
 
     def set_alpha(self, alpha: int) -> None:

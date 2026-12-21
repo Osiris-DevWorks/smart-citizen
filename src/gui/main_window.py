@@ -34,6 +34,7 @@ from src.gui.enhancements_tab import EnhancementsTab
 from src.gui.filter_header import FilterHeaderView
 from src.gui.log_tab import LogTab
 from src.gui.overlay_tab import OverlayStatus, OverlayTab, hotkey_problem_text
+from src.gui.sco_telemetry import STATUS_LIVE
 from src.gui.simple_mode_widget import SimpleModeWidget
 from src.gui.tray import TrayController
 from src.gui.markdown_renderer import markdown_to_html as _md_to_html
@@ -9790,6 +9791,9 @@ class MainWindow(QMainWindow):
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
         self._sco_overlay.set_scan_area(AppSettings.get_sco_scan_area())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
+        self._sco_overlay.set_theme(AppSettings.get_sco_theme(),
+                                    AppSettings.get_sco_theme_follow_ship(),
+                                    AppSettings.get_sco_theme_not_in_ship())
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
         self._apply_sco_panel_opacity(AppSettings.get_sco_panel_opacity())
@@ -10319,6 +10323,10 @@ class MainWindow(QMainWindow):
             return
         drawer.set_telemetry(status, snapshot)
         ship = snapshot.ship if snapshot is not None else None
+        if self._sco_overlay is not None:
+            # Follow my ship (#715): the maker of the ship sat in, while live.
+            live = status == STATUS_LIVE and ship is not None
+            self._sco_overlay.set_vehicle(ship.class_name if live else "")
         player = snapshot.player if snapshot is not None else None
         here = self._telemetry_terminal(player.location if player is not None else ())
         commodity = (here,

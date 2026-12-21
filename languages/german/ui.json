@@ -5441,6 +5441,18 @@
     "readings_hangar_then": {
       "ht": "",
       "at": "Wechsel danach"
+    },
+    "theme_flying": {
+      "ht": "",
+      "at": "Fliegt: {ship}"
+    },
+    "theme_on_foot": {
+      "ht": "",
+      "at": "Zu Fuß"
+    },
+    "theme_overlay_theme": {
+      "ht": "",
+      "at": "Overlay-Design"
     }
   },
   "overlay": {
@@ -6075,6 +6087,38 @@
     "choose_readings_close": {
       "ht": "",
       "at": "Schließen"
+    },
+    "theme": {
+      "ht": "",
+      "at": "Overlay-Design"
+    },
+    "theme_hint": {
+      "ht": "",
+      "at": "Die Farben und die Überschriftenschrift des Overlays. Wie die App nutzt das Design der App. Das Design eines Herstellers zeigt sein Logo im Info-Tab."
+    },
+    "theme_same_as_app": {
+      "ht": "",
+      "at": "Wie die App"
+    },
+    "theme_follow_ship": {
+      "ht": "",
+      "at": "Meinem Schiff folgen"
+    },
+    "theme_follow_ship_hint": {
+      "ht": "",
+      "at": "Nutzt den Hersteller des Schiffs, in dem du sitzt. Braucht Spieltelemetrie. Zu Fuß oder ohne Telemetrie nutzt das Overlay das Design Nicht im Schiff."
+    },
+    "theme_not_in_ship": {
+      "ht": "",
+      "at": "Nicht im Schiff"
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "",
+      "at": "Das Design, das Meinem Schiff folgen zu Fuß, ohne Telemetrie oder in einem Schiff ohne Hersteller-Design nutzt."
+    },
+    "theme_use_overlay_theme": {
+      "ht": "",
+      "at": "Overlay-Design"
     }
   },
   "shader_cache": {

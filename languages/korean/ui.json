@@ -5441,6 +5441,18 @@
     "readings_hangar_then": {
       "ht": "",
       "at": "그다음 전환"
+    },
+    "theme_flying": {
+      "ht": "",
+      "at": "비행 중: {ship}"
+    },
+    "theme_on_foot": {
+      "ht": "",
+      "at": "도보"
+    },
+    "theme_overlay_theme": {
+      "ht": "",
+      "at": "오버레이 테마"
     }
   },
   "overlay": {
@@ -6075,6 +6087,38 @@
     "choose_readings_close": {
       "ht": "",
       "at": "닫기"
+    },
+    "theme": {
+      "ht": "",
+      "at": "오버레이 테마"
+    },
+    "theme_hint": {
+      "ht": "",
+      "at": "오버레이의 색상과 제목 글꼴. '앱과 같게'는 앱의 테마를 사용합니다. 제조사 테마는 정보 탭에 로고를 추가합니다."
+    },
+    "theme_same_as_app": {
+      "ht": "",
+      "at": "앱과 같게"
+    },
+    "theme_follow_ship": {
+      "ht": "",
+      "at": "내 함선 따라가기"
+    },
+    "theme_follow_ship_hint": {
+      "ht": "",
+      "at": "앉아 있는 함선의 제조사를 사용합니다. 게임 텔레메트리가 필요합니다. 도보 중이거나 텔레메트리가 없으면 '함선 밖' 테마를 사용합니다."
+    },
+    "theme_not_in_ship": {
+      "ht": "",
+      "at": "함선 밖"
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "",
+      "at": "'내 함선 따라가기'가 도보 중, 텔레메트리가 없을 때, 테마가 없는 제조사의 함선에서 사용하는 테마."
+    },
+    "theme_use_overlay_theme": {
+      "ht": "",
+      "at": "오버레이 테마"
     }
   },
   "shader_cache": {

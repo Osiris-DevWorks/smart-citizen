@@ -5441,6 +5441,18 @@
     "readings_hangar_then": {
       "ht": "",
       "at": "Mudança seguinte"
+    },
+    "theme_flying": {
+      "ht": "",
+      "at": "Voando: {ship}"
+    },
+    "theme_on_foot": {
+      "ht": "",
+      "at": "A pé"
+    },
+    "theme_overlay_theme": {
+      "ht": "",
+      "at": "Tema do overlay"
     }
   },
   "overlay": {
@@ -6075,6 +6087,38 @@
     "choose_readings_close": {
       "ht": "",
       "at": "Fechar"
+    },
+    "theme": {
+      "ht": "",
+      "at": "Tema do overlay"
+    },
+    "theme_hint": {
+      "ht": "",
+      "at": "As cores e a fonte dos títulos do overlay. Igual ao app usa o tema do app. O tema de um fabricante adiciona o logo dele à aba Info."
+    },
+    "theme_same_as_app": {
+      "ht": "",
+      "at": "Igual ao app"
+    },
+    "theme_follow_ship": {
+      "ht": "",
+      "at": "Seguir minha nave"
+    },
+    "theme_follow_ship_hint": {
+      "ht": "",
+      "at": "Usa o fabricante da nave em que você está sentado. Precisa da telemetria do jogo. A pé, ou sem telemetria, o overlay usa o tema Fora de uma nave."
+    },
+    "theme_not_in_ship": {
+      "ht": "",
+      "at": "Fora de uma nave"
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "",
+      "at": "O tema que Seguir minha nave usa a pé, sem telemetria ou numa nave cujo fabricante não tem tema."
+    },
+    "theme_use_overlay_theme": {
+      "ht": "",
+      "at": "Tema do overlay"
     }
   },
   "shader_cache": {

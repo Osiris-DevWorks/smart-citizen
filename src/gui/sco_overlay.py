@@ -93,6 +93,7 @@ from src.utils.blueprint_meta import (
     mission_display_name,
     passes_filters,
 )
+from src.utils import sco_themes
 from src.utils.i18n import tr
 from src.utils.win_user32 import private_user32
 from src.utils.mining_catalog import (
@@ -322,11 +323,22 @@ _OVERLAY_FLAGS = (
 
 @dataclass(frozen=True)
 class OverlayColors:
-    """Drawer colours, taken from the Smart Citizen theme in use."""
-    background: str   # the theme's window colour (drawn at DRAWER_ALPHA)
+    """The overlay's colours and heading font: its theme (#715), which is
+    the app's own theme unless the Overlay tab picks another."""
+    background: str   # the panel tint (drawn at the Transparency's alpha)
     text: str
     accent: str       # outline, arrow, header, checked boxes
     secondary: str    # counts, placeholder text
+    # A maker theme's heading font (headings and the text tabs only), its
+    # weight, slant and size against the usual one; none for the app themes.
+    heading_font: str = ""
+    heading_weight: int = 700
+    heading_italic: bool = False
+    heading_scale: float = 1.0
+    # A maker theme's own: its id, full name and logo (under the resources).
+    maker_id: str = ""
+    maker_name: str = ""
+    logo: str = ""
 
     @classmethod
     def from_theme(cls) -> "OverlayColors":
@@ -339,17 +351,45 @@ class OverlayColors:
             secondary=get_tagline_color(),
         )
 
+    @classmethod
+    def for_theme(cls, theme_id: str) -> "OverlayColors":
+        """The overlay theme *theme_id* (an ``sco_themes.THEME_CHOICES`` id):
+        the app's theme in use for Same as app or an id it does not know."""
+        maker = sco_themes.MAKERS_BY_ID.get(theme_id)
+        if maker is not None:
+            return cls(
+                maker.background, maker.text, maker.accent, maker.secondary,
+                heading_font=maker.font_family, heading_weight=maker.weight,
+                heading_italic=maker.italic, heading_scale=maker.heading_scale,
+                maker_id=maker.id, maker_name=maker.name,
+                logo=f"{sco_themes.LOGOS_DIR}/{maker.logo_file}",
+            )
+        colours = sco_themes.APP_THEME_COLORS.get(theme_id)
+        if colours is not None:
+            return cls(*colours)
+        return cls.from_theme()
+
+    def heading_css(self, points: float = 0.0) -> str:
+        """The heading font as style sheet lines: the theme's font, weight
+        and slant, or bold in the app's font. *points* is the heading's
+        usual size (0 for the app font's), which a maker font's scale
+        changes."""
+        if not self.heading_font:
+            return "font-weight: bold;"
+        css = (f'font-family: "{self.heading_font}"; font-weight: {self.heading_weight};'
+               f' font-style: {"italic" if self.heading_italic else "normal"};')
+        if self.heading_scale != 1.0:
+            base = points or QGuiApplication.font().pointSizeF()
+            css += f" font-size: {(base if base > 0 else 9.0) * self.heading_scale:.1f}pt;"
+        return css
+
 
 # The default SCLE theme, used until a theme is applied (and in tests).
-DEFAULT_OVERLAY_COLORS = OverlayColors(
-    background="#0d1826", text="#d8e8f0", accent="#4FD7E8", secondary="#6FB5D0",
-)
+DEFAULT_OVERLAY_COLORS = OverlayColors(*sco_themes.APP_THEME_COLORS["scle"])
 
-# The signature label always uses the ODW theme (navy, cream, Osiris gold),
-# whatever theme the app runs in. Same values as theme.py's ODW palette.
-ODW_OVERLAY_COLORS = OverlayColors(
-    background="#1A1F2E", text="#F0E6CF", accent="#C9A961", secondary="#A08C5A",
-)
+# The ODW theme's colours (navy, cream, Osiris gold), the Overlay tab's
+# picture of the scan label. Same values as theme.py's ODW palette.
+ODW_OVERLAY_COLORS = OverlayColors(*sco_themes.APP_THEME_COLORS["odw"])
 
 
 def panel_alpha(percent: int) -> int:
@@ -497,7 +537,7 @@ class ScanLabelWindow(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self._label = QLabel(self)
         self._label.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._glow_color = DEFAULT_OVERLAY_COLORS.accent
+        self._colors = DEFAULT_OVERLAY_COLORS
         self._alerts = _default_alerts()
         self._size = AppSettings.SCO_LABEL_SIZE_DEFAULT
         self._anchor: Optional[QPoint] = None
@@ -544,9 +584,10 @@ class ScanLabelWindow(QWidget):
         """The point the label is centred under (its last ``show_text``), or None."""
         return QPoint(self._anchor) if self._anchor is not None else None
 
-    def set_glow_color(self, color: str) -> None:
-        """The theme colour the glow pulses in (the label keeps ODW colours)."""
-        self._glow_color = color
+    def set_colors(self, colors: OverlayColors) -> None:
+        """The overlay theme (#715): the label's colours, and the accent the
+        glow pulses in. The alert colour stays the same in every theme."""
+        self._colors = colors
         self._restyle()
 
     def set_alerts(self, alerts) -> None:
@@ -618,8 +659,8 @@ class ScanLabelWindow(QWidget):
         return points
 
     def _restyle(self) -> None:
-        c = ODW_OVERLAY_COLORS
-        border = self._glow_color if self.glowing else c.accent
+        c = self._colors
+        border = c.accent
         text = ALERT_COLOR if self.watched and "color" in self._alerts else c.text
         background = _rgba(c.background)
         if self._flash_on:
@@ -641,7 +682,7 @@ class ScanLabelWindow(QWidget):
     def _on_pulse(self, value: float) -> None:
         low, high = GLOW_BLUR
         self._glow.setBlurRadius(low + (high - low) * value)
-        color = QColor(self._glow_color)
+        color = QColor(self._colors.accent)
         color.setAlpha(int(90 + 165 * value))
         self._glow.setColor(color)
 
@@ -1097,7 +1138,9 @@ def drawer_panel_style(colors: OverlayColors, alpha: int = DRAWER_ALPHA) -> str:
     """The drawer panel's look, for the ``QFrame#scoDrawerPanel`` that holds
     the sections and everything in it: the theme's window colour at *alpha*
     under an accent outline. A detached tab's window (#631) wears it too,
-    see-through on the game's screen and solid elsewhere."""
+    see-through on the game's screen and solid elsewhere. A maker theme's
+    font (#715) is on the text tabs too, not only when checked."""
+    tab_font = colors.heading_css() if colors.heading_font else ""
     return f"""
             QFrame#scoDrawerPanel {{
                 background: {_rgba(colors.background, alpha)};
@@ -1129,7 +1172,7 @@ def drawer_panel_style(colors: OverlayColors, alpha: int = DRAWER_ALPHA) -> str:
             QPushButton:hover {{ border-color: {colors.accent}; color: {colors.accent}; }}
             QPushButton:disabled {{ color: {colors.secondary}; }}
             QPushButton[active="true"] {{ border-color: {colors.accent}; color: {colors.accent}; }}
-            QPushButton#scoSubTab {{ border-radius: 0; padding: 3px 8px; }}
+            QPushButton#scoSubTab {{ border-radius: 0; padding: 3px 8px; {tab_font} }}
             QPushButton#scoSubTab[edge="first"] {{
                 border-top-left-radius: 3px; border-bottom-left-radius: 3px;
             }}
@@ -1138,7 +1181,7 @@ def drawer_panel_style(colors: OverlayColors, alpha: int = DRAWER_ALPHA) -> str:
             }}
             QPushButton#scoSubTab:checked, QPushButton#scoSubTab:checked:hover {{
                 background: {colors.accent}; color: {colors.background};
-                border-color: {colors.accent}; font-weight: bold;
+                border-color: {colors.accent}; {colors.heading_css()}
             }}
             QCheckBox::indicator, QListWidget::indicator, QTreeWidget::indicator {{
                 width: 10px; height: 10px; border: 1px solid {colors.text};
@@ -1755,7 +1798,7 @@ class BlueprintDrawer(QWidget):
             window.apply_colors(colors)
         self._handle.colors = colors
         self._handle.update()
-        self._summary.setStyleSheet(f"color: {colors.accent}; font-weight: bold;")
+        self._summary.setStyleSheet(f"color: {colors.accent}; {colors.heading_css()}")
         self._panel.setStyleSheet(drawer_panel_style(colors, self._alpha))
         for section in (self._ship, self._player, self._info):
             section.apply_colors(colors)
@@ -3089,6 +3132,13 @@ class ScoOverlay(QObject):
         super().__init__(parent)
         self.label = ScanLabelWindow()
         self.drawer = BlueprintDrawer(OverlayColors.from_theme())
+        # The overlay theme (#715): the Overlay tab's picks, the class name of
+        # the ship the player sits in (Follow my ship), and the theme shown.
+        self._theme = sco_themes.THEME_DEFAULT
+        self._follow_ship = False
+        self._not_in_ship = sco_themes.NOT_IN_SHIP_DEFAULT
+        self._vehicle = ""
+        self._shown_theme = ""
         self.drawer.owned_toggled.connect(self.owned_toggled)
         self.drawer.scan_decoder_toggled.connect(self.scan_decoder_toggled)
         self.drawer.watched_changed.connect(self._on_watched_changed)
@@ -3181,6 +3231,38 @@ class ScoOverlay(QObject):
         if self.showing_sample() and not self.label.isVisible():
             self._show_sample_label()           # the scan decoder is back on
 
+    # -- the overlay theme (#715) ---------------------------------------------
+
+    def set_theme(self, theme: str, follow_ship: bool, not_in_ship: str) -> None:
+        """The Overlay tab's Overlay theme, Follow my ship and Not in a ship."""
+        self._theme, self._follow_ship, self._not_in_ship = theme, follow_ship, not_in_ship
+        self._apply_theme_if_changed()
+
+    def set_vehicle(self, class_name: str) -> None:
+        """The class name of the ship the player sits in, from the game
+        telemetry ("" on foot or without it), for Follow my ship."""
+        if class_name == self._vehicle:
+            return
+        self._vehicle = class_name
+        self._apply_theme_if_changed()
+
+    def theme_shown(self) -> str:
+        """The theme the overlay shows now (an ``sco_themes.THEME_CHOICES`` id)."""
+        return sco_themes.resolve_theme(
+            self._theme, self._follow_ship, self._not_in_ship, self._vehicle)
+
+    def apply_theme(self) -> None:
+        """Colour the drawer, its detached tabs and the scan label in the
+        theme shown, read again (Same as app follows the app's theme)."""
+        self._shown_theme = self.theme_shown()
+        colors = OverlayColors.for_theme(self._shown_theme)
+        self.drawer.apply_colors(colors)
+        self.label.set_colors(colors)
+
+    def _apply_theme_if_changed(self) -> None:
+        if self.theme_shown() != self._shown_theme:
+            self.apply_theme()
+
     def set_label_size(self, size: str) -> None:
         """The signature label's text size (``AppSettings.SCO_LABEL_SIZES``)."""
         self.label.set_text_size(size)
@@ -3268,9 +3350,7 @@ class ScoOverlay(QObject):
         if self._paused:
             return                                  # the scan area is being set
         if not self._running:
-            colors = OverlayColors.from_theme()
-            self.drawer.apply_colors(colors)
-            self.label.set_glow_color(colors.accent)
+            self.apply_theme()
             self._follow_game_screen()
         self._drop_reading()
         self._sample_seconds = SAMPLE_SECONDS
@@ -3322,9 +3402,7 @@ class ScoOverlay(QObject):
         self._running = True
         self.hide_sample()
         # Pick up a theme change made since the overlay was last shown.
-        colors = OverlayColors.from_theme()
-        self.drawer.apply_colors(colors)
-        self.label.set_glow_color(colors.accent)
+        self.apply_theme()
         self._follow_game_screen()
         self._screen_timer.start()
         self._sync_windows()

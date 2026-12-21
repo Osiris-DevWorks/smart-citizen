@@ -5441,6 +5441,18 @@
     "readings_hangar_then": {
       "ht": "",
       "at": "Changement suivant"
+    },
+    "theme_flying": {
+      "ht": "",
+      "at": "En vol : {ship}"
+    },
+    "theme_on_foot": {
+      "ht": "",
+      "at": "À pied"
+    },
+    "theme_overlay_theme": {
+      "ht": "",
+      "at": "Thème de la superposition"
     }
   },
   "overlay": {
@@ -6075,6 +6087,38 @@
     "choose_readings_close": {
       "ht": "",
       "at": "Fermer"
+    },
+    "theme": {
+      "ht": "",
+      "at": "Thème de la superposition"
+    },
+    "theme_hint": {
+      "ht": "",
+      "at": "Les couleurs et la police des titres de la superposition. Comme l'application utilise le thème de l'application. Le thème d'un constructeur ajoute son logo à l'onglet Infos."
+    },
+    "theme_same_as_app": {
+      "ht": "",
+      "at": "Comme l'application"
+    },
+    "theme_follow_ship": {
+      "ht": "",
+      "at": "Suivre mon vaisseau"
+    },
+    "theme_follow_ship_hint": {
+      "ht": "",
+      "at": "Utilise le constructeur du vaisseau dans lequel vous êtes assis. Nécessite la télémétrie du jeu. À pied, ou sans télémétrie, la superposition utilise le thème Hors d'un vaisseau."
+    },
+    "theme_not_in_ship": {
+      "ht": "",
+      "at": "Hors d'un vaisseau"
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "",
+      "at": "Le thème que Suivre mon vaisseau utilise à pied, sans télémétrie, ou dans un vaisseau dont le constructeur n'a pas de thème."
+    },
+    "theme_use_overlay_theme": {
+      "ht": "",
+      "at": "Thème de la superposition"
     }
   },
   "shader_cache": {

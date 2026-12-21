@@ -24,6 +24,7 @@ Smart Citizen ships the following third-party software inside its installer. The
 - **PyQt6** — GUI framework, by Riverbank Computing. Used under the **GNU General Public License v3 (GPL-3.0)** for non-commercial distribution; commercial licensing is also available from Riverbank. Smart Citizen is a free, open-source community tool and qualifies under the GPL-3.0 terms.
 - **lxml** — XML parsing library, by lxml.de. Used under the **BSD-3-Clause License**.
 - **grpcio** — gRPC library, by the gRPC Authors. Used under the **Apache License 2.0**, only to read the game's own telemetry feed when you turn it on.
+- **Overlay theme fonts**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One and Teko, bundled at `assets/fonts/makers/` for the overlay's ship maker themes. Each is licensed under the **SIL Open Font License 1.1**, with its licence text beside it. The ship maker names and logos those themes show are Star Citizen trademarks of Cloud Imperium Rights LLC, used here as fan content.
 
 The Python standard library and other runtime dependencies bundled by PyInstaller carry their own licenses; see the Python Software Foundation License at [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

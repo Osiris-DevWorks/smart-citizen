@@ -1,0 +1,255 @@
+"""4.1.0 (#715): the overlay's own theme, its ship maker themes and Follow my ship.
+
+The catalogue (``src/utils/sco_themes.py``) is Qt-free; the rest runs on real
+widgets offscreen: the drawer, the scan label, the Info tab's maker header,
+the overlay's theme rule and the Overlay tab's three rows.
+"""
+
+from __future__ import annotations
+
+import re
+from pathlib import Path
+
+import pytest
+from PyQt6.QtCore import QPoint
+
+from src.gui import sco_overlay as so
+from src.gui.sco_overlay import (
+    DEFAULT_OVERLAY_COLORS, BlueprintDrawer, OverlayColors, ScanLabelWindow, ScoOverlay,
+)
+from src.gui.sco_telemetry import STATUS_LIVE, InfoSection
+from src.utils import sco_themes
+from src.utils.sc_telemetry import GameInfo, PlayerState, ShipState, TelemetrySnapshot
+from src.utils.settings import AppSettings
+
+REPO = Path(__file__).resolve().parent.parent
+
+
+@pytest.fixture(autouse=True)
+def _app_theme(monkeypatch, tmp_path):
+    """Same as app reads the app's palette; pin it, and keep samples out."""
+    monkeypatch.setattr(OverlayColors, "from_theme",
+                        classmethod(lambda cls: DEFAULT_OVERLAY_COLORS))
+    monkeypatch.setattr("src.gui.sco_overlay.AppSettings.get_sco_samples_dir",
+                        staticmethod(lambda: tmp_path / "samples"))
+    monkeypatch.setattr(so, "game_in_front", lambda: False)
+    monkeypatch.setattr(so, "_mouse_button_held", lambda: False)
+
+
+# -- the catalogue ------------------------------------------------------------
+
+
+class TestCatalogue:
+    def test_every_choice_once_same_as_app_first(self):
+        assert sco_themes.THEME_CHOICES[0] == sco_themes.SAME_AS_APP
+        assert len(set(sco_themes.THEME_CHOICES)) == len(sco_themes.THEME_CHOICES)
+        assert sco_themes.NOT_IN_SHIP_CHOICES[0] == sco_themes.NOT_IN_SHIP_OVERLAY
+        assert set(sco_themes.APP_THEMES) == set(sco_themes.APP_THEME_COLORS)
+
+    def test_app_theme_colours_match_the_app(self):
+        from src.gui import theme
+
+        for theme_id, (_bg, _text, accent, secondary) in sco_themes.APP_THEME_COLORS.items():
+            assert theme._TITLE_COLORS[theme_id].lower() == accent.lower()
+            assert theme._TAGLINE_COLORS[theme_id].lower() == secondary.lower()
+
+    def test_every_maker_has_its_font_licence_and_logo(self):
+        fonts = REPO / sco_themes.FONTS_DIR
+        for maker in sco_themes.MAKER_THEMES:
+            assert (fonts / maker.font_file).is_file(), maker.font_file
+            assert (REPO / sco_themes.LOGOS_DIR / maker.logo_file).is_file(), maker.id
+            for colour in (maker.background, maker.text, maker.accent, maker.secondary):
+                assert re.fullmatch(r"#[0-9A-Fa-f]{6}", colour)
+        licences = list((fonts / "licenses").glob("*-OFL.txt"))
+        assert len(licences) == len(sco_themes.font_files())
+        for licence in licences:
+            assert "SIL OPEN FONT LICENSE" in licence.read_text(encoding="utf-8").upper()
+
+    def test_no_prefix_is_claimed_twice(self):
+        prefixes = [p for maker in sco_themes.MAKER_THEMES for p in maker.prefixes]
+        assert len(prefixes) == len(set(prefixes))
+
+    @pytest.mark.parametrize("class_name, maker", [
+        ("MISC_Prospector", "misc"), ("DRAK_Cutlass_Black", "drake"),
+        ("AEGS_Gladius", "aegis"), ("RSI_Constellation_Andromeda", "rsi"),
+        ("XNAA_SanTokYai", "aopoa"), ("XIAN_Nox", "aopoa"), ("CNOU_Mustang_Alpha", "consolidated"),
+        ("misc_prospector", "misc"), (" ORIG_400i ", "origin"),
+    ])
+    def test_maker_for_vehicle(self, class_name, maker):
+        assert sco_themes.maker_for_vehicle(class_name).id == maker
+
+    @pytest.mark.parametrize("class_name", ["", "BANU_Defender", "MRAI_Guardian",
+                                            "GAMA_Syulen", "GRIN_ROC", "Prospector"])
+    def test_a_maker_with_no_theme(self, class_name):
+        assert sco_themes.maker_for_vehicle(class_name) is None
+
+
+class TestResolveTheme:
+    def test_without_follow_my_ship_the_pick_stands(self):
+        assert sco_themes.resolve_theme("odw", False, "rsi", "DRAK_Cutlass") == "odw"
+        assert sco_themes.resolve_theme("app", False, "overlay", "") == "app"
+
+    def test_follow_my_ship_takes_the_ship_maker(self):
+        assert sco_themes.resolve_theme("odw", True, "rsi", "DRAK_Cutlass") == "drake"
+
+    def test_not_in_a_ship(self):
+        assert sco_themes.resolve_theme("odw", True, "rsi", "") == "rsi"
+        assert sco_themes.resolve_theme("odw", True, "overlay", "") == "odw"
+        assert sco_themes.resolve_theme("odw", True, "overlay", "BANU_Defender") == "odw"
+
+    def test_an_unknown_choice_reads_as_same_as_app(self):
+        assert sco_themes.resolve_theme("nope", False, "overlay") == sco_themes.SAME_AS_APP
+        assert sco_themes.resolve_theme("misc", True, "nope", "") == "misc"
+
+
+# -- settings -----------------------------------------------------------------
+
+
+class TestSettings:
+    def test_defaults_and_round_trip(self, tmp_profile):
+        assert AppSettings.get_sco_theme() == "app"
+        assert AppSettings.get_sco_theme_follow_ship() is False
+        assert AppSettings.get_sco_theme_not_in_ship() == "overlay"
+        AppSettings.set_sco_theme("drake")
+        AppSettings.set_sco_theme_follow_ship(True)
+        AppSettings.set_sco_theme_not_in_ship("odw")
+        assert AppSettings.get_sco_theme() == "drake"
+        assert AppSettings.get_sco_theme_follow_ship() is True
+        assert AppSettings.get_sco_theme_not_in_ship() == "odw"
+
+    def test_an_unknown_value_reads_as_the_default(self, tmp_profile):
+        AppSettings.settings().setValue(AppSettings.SCO_THEME, "gatac")
+        assert AppSettings.get_sco_theme() == "app"
+        AppSettings.set_sco_theme_not_in_ship("gatac")
+        assert AppSettings.get_sco_theme_not_in_ship() == "overlay"
+
+    def test_a_backup_holds_their_defaults(self, tmp_profile):
+        defaults = AppSettings.profile_default_values()
+        assert defaults[AppSettings.SCO_THEME] == "app"
+        assert defaults[AppSettings.SCO_THEME_FOLLOW_SHIP] is False
+        assert defaults[AppSettings.SCO_THEME_NOT_IN_SHIP] == "overlay"
+
+
+# -- the colours --------------------------------------------------------------
+
+
+class TestOverlayColors:
+    def test_a_maker_theme(self):
+        colors = OverlayColors.for_theme("drake")
+        assert (colors.background, colors.accent) == ("#1A1210", "#E8403A")
+        assert colors.heading_font == "Teko" and colors.maker_name == "Drake Interplanetary"
+        assert colors.logo == "assets/sco_logos/drake.png"
+
+    def test_app_themes_have_no_heading_font(self):
+        assert OverlayColors.for_theme("odw") == OverlayColors(
+            *sco_themes.APP_THEME_COLORS["odw"])
+        assert OverlayColors.for_theme("odw").heading_css() == "font-weight: bold;"
+        assert OverlayColors.for_theme("app") == DEFAULT_OVERLAY_COLORS
+
+    def test_heading_css(self, qapp):
+        misc = OverlayColors.for_theme("misc").heading_css()
+        assert '"Exo 2"' in misc and "italic" in misc and "800" in misc
+        assert "font-size" not in misc
+        drake = OverlayColors.for_theme("drake").heading_css(10.0)
+        assert "font-size: 14.0pt" in drake
+
+    def test_the_drawer_wears_the_heading_font(self, qapp):
+        drawer = BlueprintDrawer()
+        drawer.apply_colors(OverlayColors.for_theme("rsi"))
+        assert '"Michroma"' in drawer._panel.styleSheet()
+        assert "#00D4FF" in drawer._panel.styleSheet()
+        drawer.apply_colors(OverlayColors.for_theme("odw"))
+        assert "Michroma" not in drawer._panel.styleSheet()
+
+    def test_the_scan_label_follows_the_theme(self, qapp):
+        label = ScanLabelWindow()
+        label.set_colors(OverlayColors.for_theme("argo"))
+        label.show_text("1 × Gold", QPoint(300, 300))
+        assert "#FF8753" in label._label.styleSheet()
+        label.watched, label._alerts = True, {"color"}
+        label._restyle()
+        assert so.ALERT_COLOR in label._label.styleSheet()     # alerts keep their colour
+        label.hide()
+
+
+# -- the Info tab's maker header ---------------------------------------------
+
+
+def _snapshot(ship_name="", class_name=""):
+    ship = ShipState(name=ship_name, class_name=class_name) if ship_name else None
+    return TelemetrySnapshot(ship, PlayerState(name="Osiris"), GameInfo(state="in_game"))
+
+
+class TestInfoHeader:
+    def test_hidden_in_an_app_theme(self, qapp):
+        info = InfoSection()
+        info.apply_colors(OverlayColors.for_theme("scle"))
+        assert not info._maker_box.isVisibleTo(info)
+
+    def test_a_maker_theme_shows_its_logo_name_and_ship(self, qapp):
+        info = InfoSection()
+        info.apply_colors(OverlayColors.for_theme("misc"))
+        assert info._maker_box.isVisibleTo(info)
+        assert info._maker_name.text() == "MISC"
+        assert not info._maker_logo.pixmap().isNull()
+        info.set_status(STATUS_LIVE)
+        info.set_state(_snapshot("Prospector", "MISC_Prospector"))
+        assert info._maker_line.text() == "Flying: Prospector"
+        info.set_state(_snapshot())
+        assert info._maker_line.text() == "On foot"
+        info.set_status("off")
+        info.set_state(None)
+        assert info._maker_line.text() == "Overlay theme"
+
+
+# -- the overlay's rule -------------------------------------------------------
+
+
+class TestScoOverlayTheme:
+    def test_set_theme_and_follow_my_ship(self, qapp):
+        overlay = ScoOverlay()
+        overlay.set_theme("odw", False, "overlay")
+        assert overlay.theme_shown() == "odw"
+        assert overlay.drawer._colors == OverlayColors.for_theme("odw")
+        overlay.set_theme("odw", True, "rsi")
+        assert overlay.theme_shown() == "rsi"
+        overlay.set_vehicle("DRAK_Cutlass_Black")
+        assert overlay.drawer._colors.maker_id == "drake"
+        assert overlay.label._colors.maker_id == "drake"
+        overlay.set_vehicle("")
+        assert overlay.drawer._colors.maker_id == "rsi"
+
+    def test_the_same_theme_is_not_applied_again(self, qapp, monkeypatch):
+        overlay = ScoOverlay()
+        overlay.set_theme("odw", True, "overlay")
+        calls = []
+        monkeypatch.setattr(overlay.drawer, "apply_colors", calls.append)
+        for _ in range(5):
+            overlay.set_vehicle("BANU_Defender")      # no theme: still odw
+        overlay.set_theme("odw", True, "overlay")
+        assert calls == []
+
+
+# -- the Overlay tab ----------------------------------------------------------
+
+
+class TestOverlayTabRows:
+    def test_rows_save_and_grey_out(self, qapp, tmp_profile):
+        from src.gui.overlay_tab import OverlayTab
+
+        tab = OverlayTab()
+        emitted = []
+        tab.options_changed.connect(lambda: emitted.append(1))
+        assert tab._theme_combo.currentData() == "app"
+        assert tab._theme_combo.currentText() == "Same as app"
+        assert tab._theme_combo.itemText(tab._theme_combo.findData("drake")) == "Drake"
+        assert not tab._not_in_ship_combo.isEnabled()
+        tab._theme_combo.setCurrentIndex(tab._theme_combo.findData("drake"))
+        assert AppSettings.get_sco_theme() == "drake"
+        assert tab._picture._theme == "drake"
+        tab._follow_ship.setChecked(True)
+        assert AppSettings.get_sco_theme_follow_ship() is True
+        assert tab._not_in_ship_combo.isEnabled()
+        tab._not_in_ship_combo.setCurrentIndex(tab._not_in_ship_combo.findData("odw"))
+        assert AppSettings.get_sco_theme_not_in_ship() == "odw"
+        assert len(emitted) == 3

@@ -73,7 +73,7 @@ def test_the_wheel_scrolls_the_tab_over_every_drop_down(qapp, json_backend, tmp_
 
     from src.gui.combo_box import NoScrollComboBox
     combos = OverlayTab().findChildren(QComboBox)
-    assert len(combos) == 12 and all(isinstance(c, NoScrollComboBox) for c in combos)
+    assert len(combos) == 14 and all(isinstance(c, NoScrollComboBox) for c in combos)
 
 
 def test_option_defaults_reach_settings_backups(json_backend):
@@ -643,8 +643,11 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
         set_scan_area=lambda a: got.setdefault("area", a),
         set_alert_sound=lambda s: got.setdefault("sound", s),
         set_drawer_hotkey=lambda h: got.setdefault("hotkey", h),
+        set_theme=lambda *theme: got.setdefault("theme", theme),
         is_running=lambda: False)
     AppSettings.set_sco_panel_opacity(45)
+    AppSettings.set_sco_theme("drake")                           # #715
+    AppSettings.set_sco_theme_follow_ship(True)
     AppSettings.set_sco_hidden_readings({"ship.power"})
     MainWindow._apply_sco_options(SimpleNamespace(
         _sco_overlay=overlay,
@@ -652,6 +655,7 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
     assert (got["size"], got["hotkey"], got["sound"]) == ("large", "Ctrl+Shift+O", "default")
     assert got["opacity"] == 45                                  # #634
     assert got["readings"] == {"ship.power"}                     # Select readings
+    assert got["theme"] == ("drake", True, "overlay")
     assert set(got["options"]) == set(AppSettings.SCO_OPTION_SETTING)
 
 

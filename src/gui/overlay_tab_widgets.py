@@ -20,11 +20,12 @@ from PyQt6.QtWidgets import (
 from src.gui.sco_detach import layouts_icon
 from src.gui.sco_overlay import (
     DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, DRAWER_SIDE_LENGTH, DRAWER_TOP_BOTTOM_LENGTH,
-    LABEL_SIZE_SCALE, LAYOUTS_TAB, LEFT, ODW_OVERLAY_COLORS, RIGHT, SALVAGE, SAMPLE_SIGNATURE,
+    LABEL_SIZE_SCALE, LAYOUTS_TAB, LEFT, RIGHT, SALVAGE, SAMPLE_SIGNATURE,
     SECTION_ICONS, TOP, OverlayColors, SectionTabBar, drawer_edge, format_matches, panel_alpha,
 )
 from src.gui.tab_pieces import RowButton
 from src.gui.theme import get_title_color
+from src.utils import sco_themes
 from src.utils.i18n import tr
 from src.utils.mining_signatures import ORE_SIGNATURES, decode_signature
 from src.utils.resource_path import get_resource_path
@@ -141,6 +142,7 @@ class ScreenPicture(QWidget):
         self._position = AppSettings.SCO_DRAWER_POSITION_DEFAULT
         self._opacity = AppSettings.SCO_PANEL_OPACITY_DEFAULT
         self._size = AppSettings.SCO_LABEL_SIZE_DEFAULT
+        self._theme = sco_themes.THEME_DEFAULT
         self._area: ScanArea = DEFAULT_AREA
         self._tabs: tuple = ()
         self._decoder = self._drawer = True
@@ -160,9 +162,12 @@ class ScreenPicture(QWidget):
         self.setFixedSize(width, round(width * 9 / 16))
 
     def show_settings(self, *, position: str, opacity: int, size: str, area: ScanArea,
-                      tabs: Iterable[str], decoder: bool, drawer: bool) -> None:
-        """Draw it as the overlay is set now. *tabs* are the drawer's tabs."""
+                      tabs: Iterable[str], decoder: bool, drawer: bool,
+                      theme: str = sco_themes.THEME_DEFAULT) -> None:
+        """Draw it as the overlay is set now. *tabs* are the drawer's tabs,
+        *theme* the overlay theme picked (#715)."""
         self._position, self._opacity, self._size = position, opacity, size
+        self._theme = theme
         self._area, self._tabs = area, tuple(tabs)
         self._decoder, self._drawer = decoder, drawer and bool(self._tabs)
         self.update()
@@ -307,12 +312,13 @@ class ScreenPicture(QWidget):
         label = QRectF(0, number.bottom() + 2, metrics.horizontalAdvance(text) + 13,
                        metrics.height() + 4)
         label.moveLeft(box.center().x() - label.width() / 2)
-        fill = QColor(ODW_OVERLAY_COLORS.background)
+        colors = OverlayColors.for_theme(self._theme)
+        fill = QColor(colors.background)
         fill.setAlpha(215)
-        p.setPen(QPen(QColor(ODW_OVERLAY_COLORS.accent), 1.3))
+        p.setPen(QPen(QColor(colors.accent), 1.3))
         p.setBrush(fill)
         p.drawRoundedRect(label, 4, 4)
-        p.setPen(QColor(ODW_OVERLAY_COLORS.text))
+        p.setPen(QColor(colors.text))
         p.drawText(label, Qt.AlignmentFlag.AlignCenter, text)
 
     def _draw_drawer(self, p: QPainter, area: QRectF) -> None:
@@ -331,7 +337,7 @@ class ScreenPicture(QWidget):
     def _real_drawer(self, edge: str, screen_height: float) -> QPixmap:
         """The drawer at its real size, open on its first tab. The tabs are
         painted by the drawer's own tab bar, so they look as they do in game."""
-        colors, bar, larger = OverlayColors.from_theme(), self._bar, self.TABS_LARGER
+        colors, bar, larger = OverlayColors.for_theme(self._theme), self._bar, self.TABS_LARGER
         bar.colors, bar.alpha = colors, panel_alpha(self._opacity)
         bar.set_edge(edge)
         bar.set_sections(list(self._tabs))

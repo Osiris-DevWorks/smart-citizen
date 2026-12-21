@@ -11,6 +11,7 @@ from PyQt6.QtCore import QSettings
 import winreg
 
 from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
+from src.utils import sco_themes
 from src.utils.sco_scan_area import ScanArea, dump_area, parse_area
 from src.utils.install_scanner import (
     GAME_DATA_FILE,
@@ -892,6 +893,13 @@ class AppSettings:
     SCO_LABEL_SIZE = "sco/label_size"
     SCO_LABEL_SIZES = ("small", "medium", "large", "extra_large")
     SCO_LABEL_SIZE_DEFAULT = "medium"
+    # The overlay's own theme (#715): one of sco_themes.THEME_CHOICES, Same
+    # as app by default; Follow my ship (the maker of the ship the player
+    # sits in, from the game telemetry); and the theme when not in a ship
+    # (sco_themes.NOT_IN_SHIP_CHOICES, the overlay theme by default).
+    SCO_THEME = "sco/theme"
+    SCO_THEME_FOLLOW_SHIP = "sco/theme_follow_ship"
+    SCO_THEME_NOT_IN_SHIP = "sco/theme_not_in_ship"
     # How solid the overlay panels' background is, in percent (#634): the
     # drawer and its detached tabs on the game's screen. Text, icons and outlines stay solid. 70 is close to the fixed
     # look before the slider (sco_overlay.DRAWER_ALPHA, 184 of 255).
@@ -2337,6 +2345,39 @@ class AppSettings:
     def set_sco_label_size(size: str) -> None:
         AppSettings._set_choice(AppSettings.SCO_LABEL_SIZE, size, AppSettings.SCO_LABEL_SIZES,
                                 AppSettings.SCO_LABEL_SIZE_DEFAULT)
+
+    @staticmethod
+    def get_sco_theme() -> str:
+        """The overlay theme picked on the Overlay tab (#715)."""
+        return AppSettings._get_choice(AppSettings.SCO_THEME, sco_themes.THEME_CHOICES,
+                                       sco_themes.THEME_DEFAULT)
+
+    @staticmethod
+    def set_sco_theme(theme: str) -> None:
+        AppSettings._set_choice(AppSettings.SCO_THEME, theme, sco_themes.THEME_CHOICES,
+                                sco_themes.THEME_DEFAULT)
+
+    @staticmethod
+    def get_sco_theme_follow_ship() -> bool:
+        """Follow my ship (#715): the overlay takes the theme of the ship's maker."""
+        return AppSettings.settings().value(AppSettings.SCO_THEME_FOLLOW_SHIP, False, type=bool)
+
+    @staticmethod
+    def set_sco_theme_follow_ship(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_THEME_FOLLOW_SHIP, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_theme_not_in_ship() -> str:
+        """Follow my ship's theme when not in a ship (#715)."""
+        return AppSettings._get_choice(AppSettings.SCO_THEME_NOT_IN_SHIP,
+                                       sco_themes.NOT_IN_SHIP_CHOICES,
+                                       sco_themes.NOT_IN_SHIP_DEFAULT)
+
+    @staticmethod
+    def set_sco_theme_not_in_ship(theme: str) -> None:
+        AppSettings._set_choice(AppSettings.SCO_THEME_NOT_IN_SHIP, theme,
+                                sco_themes.NOT_IN_SHIP_CHOICES, sco_themes.NOT_IN_SHIP_DEFAULT)
 
     @staticmethod
     def clamp_sco_panel_opacity(value) -> int:
@@ -5007,6 +5048,9 @@ class AppSettings:
             AppSettings.SCO_DRAWER_POSITION: AppSettings.SCO_DRAWER_POSITION_DEFAULT,
             AppSettings.SCO_DRAWER_HOTKEY: "",
             AppSettings.SCO_LABEL_SIZE: AppSettings.SCO_LABEL_SIZE_DEFAULT,
+            AppSettings.SCO_THEME: sco_themes.THEME_DEFAULT,
+            AppSettings.SCO_THEME_FOLLOW_SHIP: False,
+            AppSettings.SCO_THEME_NOT_IN_SHIP: sco_themes.NOT_IN_SHIP_DEFAULT,
             AppSettings.SCO_PANEL_OPACITY: AppSettings.SCO_PANEL_OPACITY_DEFAULT,
             AppSettings.SHIPS_PER_TYPE: AppSettings.SHIPS_PER_TYPE_DEFAULT,
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,

@@ -5441,6 +5441,18 @@
     "readings_hangar_then": {
       "ht": "",
       "at": "Cambio successivo"
+    },
+    "theme_flying": {
+      "ht": "",
+      "at": "In volo: {ship}"
+    },
+    "theme_on_foot": {
+      "ht": "",
+      "at": "A piedi"
+    },
+    "theme_overlay_theme": {
+      "ht": "",
+      "at": "Tema dell'overlay"
     }
   },
   "overlay": {
@@ -6075,6 +6087,38 @@
     "choose_readings_close": {
       "ht": "",
       "at": "Chiudi"
+    },
+    "theme": {
+      "ht": "",
+      "at": "Tema dell'overlay"
+    },
+    "theme_hint": {
+      "ht": "",
+      "at": "I colori e il carattere dei titoli dell'overlay. Come l'app usa il tema dell'app. Il tema di un costruttore aggiunge il suo logo alla scheda Info."
+    },
+    "theme_same_as_app": {
+      "ht": "",
+      "at": "Come l'app"
+    },
+    "theme_follow_ship": {
+      "ht": "",
+      "at": "Segui la mia nave"
+    },
+    "theme_follow_ship_hint": {
+      "ht": "",
+      "at": "Usa il costruttore della nave in cui sei seduto. Richiede la telemetria del gioco. A piedi, o senza telemetria, l'overlay usa il tema Fuori dalla nave."
+    },
+    "theme_not_in_ship": {
+      "ht": "",
+      "at": "Fuori dalla nave"
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "",
+      "at": "Il tema che Segui la mia nave usa a piedi, senza telemetria o in una nave il cui costruttore non ha un tema."
+    },
+    "theme_use_overlay_theme": {
+      "ht": "",
+      "at": "Tema dell'overlay"
     }
   },
   "shader_cache": {

@@ -39,6 +39,7 @@ from src.gui.tab_pieces import BUTTON_GAP, RowButton, RowPicker
 from src.gui.theme import (
     get_button_color, get_button_text_color, get_title_color, host_in_scroll_area,
 )
+from src.utils import sco_themes
 from src.utils.i18n import tr
 from src.utils.sc_telemetry import PASSPHRASE_MAX_LENGTH, PASTED_SOURCE
 from src.utils.sco_layouts import (
@@ -477,6 +478,8 @@ class OverlayTab(QWidget):
                 (self._watching_label, "watching"), (self._watch_btn, "watch_choose"),
                 (self._sound_preview, "sound_preview"), (self._picture_hint, "picture_hint"),
                 (self._size_label, "label_size"), (self._transparency_label, "transparency"),
+                (self._theme_label, "theme"), (self._follow_ship, "theme_follow_ship"),
+                (self._not_in_ship_label, "theme_not_in_ship"),
                 (self._hotkey_label, "drawer_hotkey"), (self._hotkey_clear, "drawer_hotkey_clear"),
                 (self._read_telemetry, "read_telemetry"),
                 (self._read_telemetry_hint, "read_telemetry_hint"),
@@ -496,13 +499,18 @@ class OverlayTab(QWidget):
                 (self._transparency_label, "transparency_hint"),
                 (self._transparency_slider, "transparency_hint"),
                 (self._hotkey_label, "drawer_hotkey_hint"),
-                (self._hotkey_edit, "drawer_hotkey_hint"), (self._sample_btn, "show_sample_hint")):
+                (self._hotkey_edit, "drawer_hotkey_hint"), (self._sample_btn, "show_sample_hint"),
+                (self._theme_label, "theme_hint"), (self._theme_combo, "theme_hint"),
+                (self._follow_ship, "theme_follow_ship_hint"),
+                (self._not_in_ship_label, "theme_not_in_ship_hint"),
+                (self._not_in_ship_combo, "theme_not_in_ship_hint")):
             widget.setToolTip(tr(f"overlay.{key}"))
         self._hotkey_edit.setPlaceholderText(tr("overlay.hotkey_placeholder"))
         self._passphrase_edit.setPlaceholderText(tr("overlay.passphrase_placeholder"))
         for i in range(self._arrange_mode_combo.count()):
             self._arrange_mode_combo.setItemText(
                 i, tr(f"sco.arrange_{self._arrange_mode_combo.itemData(i)}"))
+        self._name_themes()
         self._picture.retranslate_ui()
         self._show_transparency(self._transparency_slider.value())
         self._fit_sample_btn()
@@ -956,6 +964,7 @@ class OverlayTab(QWidget):
         line.addWidget(self._transparency_value)
         line.addStretch()
         rows.addLayout(line)
+        self._build_theme_rows(rows)
         rows.addLayout(self._hotkey_row())
         rows.addWidget(self._hotkey_problem)
         line = QHBoxLayout()
@@ -969,6 +978,56 @@ class OverlayTab(QWidget):
         rows.addLayout(line)
         rows.addStretch()
         return box
+
+    def _build_theme_rows(self, rows: QVBoxLayout) -> None:
+        """The overlay theme (#715): its own pick, Follow my ship, and the
+        theme when not in a ship."""
+        line = QHBoxLayout()
+        self._theme_label = QLabel()
+        line.addWidget(self._theme_label)
+        self._theme_combo = self._picker(
+            sco_themes.THEME_CHOICES, AppSettings.get_sco_theme(),
+            lambda theme: self._save_pick(AppSettings.set_sco_theme, theme))
+        line.addWidget(self._theme_combo)
+        line.addSpacing(16)
+        self._follow_ship = QCheckBox()
+        self._follow_ship.setChecked(AppSettings.get_sco_theme_follow_ship())
+        self._follow_ship.toggled.connect(self._on_follow_ship_toggled)
+        line.addWidget(self._follow_ship)
+        line.addStretch()
+        rows.addLayout(line)
+        line = QHBoxLayout()
+        self._not_in_ship_label = QLabel()
+        line.addWidget(self._not_in_ship_label)
+        self._not_in_ship_combo = self._picker(
+            sco_themes.NOT_IN_SHIP_CHOICES, AppSettings.get_sco_theme_not_in_ship(),
+            lambda theme: self._save_pick(AppSettings.set_sco_theme_not_in_ship, theme))
+        line.addWidget(self._not_in_ship_combo)
+        line.addStretch()
+        rows.addLayout(line)
+
+    def _on_follow_ship_toggled(self, on: bool) -> None:
+        AppSettings.set_sco_theme_follow_ship(on)
+        self._sync_enabled()
+        self.options_changed.emit()
+
+    def _name_themes(self) -> None:
+        """The theme lists' texts: the app's themes as the Config tab names
+        them, each maker by its name."""
+        for combo in (self._theme_combo, self._not_in_ship_combo):
+            for i in range(combo.count()):
+                theme = combo.itemData(i)
+                if theme == sco_themes.SAME_AS_APP:
+                    text = tr("overlay.theme_same_as_app")
+                elif theme == sco_themes.NOT_IN_SHIP_OVERLAY:
+                    text = tr("overlay.theme_use_overlay_theme")
+                elif theme == "scle":
+                    text = tr("config.theme_default")
+                elif theme in sco_themes.APP_THEMES:
+                    text = tr(f"config.theme_{theme}")
+                else:
+                    text = sco_themes.theme_name(theme)
+                combo.setItemText(i, text)
 
     def refresh_picture(self) -> None:
         """Draw the picture as the overlay is set now, and light Reset scan
@@ -986,7 +1045,7 @@ class OverlayTab(QWidget):
             position=AppSettings.get_sco_drawer_position(),
             opacity=self._transparency_slider.opacity(), size=self._size_combo.currentData(),
             area=area, tabs=in_drawer, decoder=decoder_on,
-            drawer=self._is_on(AppSettings.SCO_DRAWER))
+            drawer=self._is_on(AppSettings.SCO_DRAWER), theme=self._theme_combo.currentData())
 
     def set_sample_left(self, seconds: int) -> None:
         """The seconds the preview has left, as each one goes by, and 0 once it
@@ -1133,6 +1192,9 @@ class OverlayTab(QWidget):
         for widget in (self._checks[AppSettings.SCO_ITEM_TAGS], self._picture,
                        self._picture_hint, self._hotkey_label, self._hotkey_edit):
             widget.setEnabled(drawer_on)
+        following = self._follow_ship.isChecked()
+        for widget in (self._not_in_ship_label, self._not_in_ship_combo):
+            widget.setEnabled(following)
         self._hotkey_clear.setEnabled(drawer_on and bool(self._hotkey_edit.sequence()))
         self._sample_btn.setEnabled(decoder_on or drawer_on)
         self._sync_telemetry_links()

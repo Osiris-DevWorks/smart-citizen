@@ -26,6 +26,7 @@ Smart Citizen, yükleyicisi içinde aşağıdaki üçüncü taraf yazılımları
 - **PyQt6** — Riverbank Computing tarafından geliştirilen arayüz çerçevesi. Ticari olmayan dağıtım için **GNU General Public License v3 (GPL-3.0)** kapsamında kullanılır; Riverbank'tan ticari lisans da edinilebilir. Smart Citizen ücretsiz, açık kaynaklı bir topluluk aracıdır ve GPL-3.0 koşullarını karşılar.
 - **lxml** — lxml.de tarafından geliştirilen XML ayrıştırma kütüphanesi. **BSD-3-Clause License** kapsamında kullanılır.
 - **grpcio** — gRPC Authors tarafından geliştirilen gRPC kütüphanesi. **Apache License 2.0** kapsamında, yalnızca açtığınızda oyunun kendi telemetri akışını okumak için kullanılır.
+- **Katman teması yazı tipleri**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One ve Teko, gemi üreticisi temaları için `assets/fonts/makers/` içinde. Her biri **SIL Open Font License 1.1** ile lisanslıdır ve lisans metni yanındadır. Bu temaların gösterdiği üretici adları ve logoları, Cloud Imperium Rights LLC'ye ait Star Citizen ticari markalarıdır ve burada hayran içeriği olarak kullanılır.
 
 Python standart kütüphanesi ve PyInstaller tarafından paketlenen diğer çalışma zamanı bağımlılıkları kendi lisanslarına tabidir; bkz. Python Software Foundation License: [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

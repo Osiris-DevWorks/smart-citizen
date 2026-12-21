@@ -24,6 +24,7 @@ Smart Citizen liefert die folgende Drittanbieter-Software in seinem Installation
 - **PyQt6** — Oberflächen-Framework von Riverbank Computing. Verwendet unter der **GNU General Public License v3 (GPL-3.0)** für nicht-kommerzielle Verbreitung; eine kommerzielle Lizenzierung ist ebenfalls von Riverbank erhältlich. Smart Citizen ist ein kostenloses, quelloffenes Community-Werkzeug und erfüllt die Bedingungen der GPL-3.0.
 - **lxml** — XML-Parsing-Bibliothek von lxml.de. Verwendet unter der **BSD-3-Clause-Lizenz**.
 - **grpcio** — gRPC-Bibliothek der gRPC Authors. Verwendet unter der **Apache License 2.0**, nur um den eigenen Telemetrie-Feed des Spiels zu lesen, wenn du ihn einschaltest.
+- **Schriften der Overlay-Designs**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One und Teko, enthalten in `assets/fonts/makers/` für die Designs der Schiffshersteller. Jede steht unter der **SIL Open Font License 1.1**, mit ihrem Lizenztext daneben. Die Namen und Logos der Hersteller in diesen Designs sind Star-Citizen-Marken von Cloud Imperium Rights LLC und werden hier als Fan-Inhalt genutzt.
 
 Die Python-Standardbibliothek und andere von PyInstaller mitgelieferte Laufzeitabhängigkeiten unterliegen ihren eigenen Lizenzen; siehe die Python Software Foundation License unter [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

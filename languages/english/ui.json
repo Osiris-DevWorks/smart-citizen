@@ -5205,6 +5205,18 @@
     "readings_hangar_then": {
       "ht": "Change after that",
       "at": ""
+    },
+    "theme_flying": {
+      "ht": "Flying: {ship}",
+      "at": ""
+    },
+    "theme_on_foot": {
+      "ht": "On foot",
+      "at": ""
+    },
+    "theme_overlay_theme": {
+      "ht": "Overlay theme",
+      "at": ""
     }
   },
   "overlay": {
@@ -5838,6 +5850,38 @@
     },
     "choose_readings_close": {
       "ht": "Close",
+      "at": ""
+    },
+    "theme": {
+      "ht": "Overlay theme",
+      "at": ""
+    },
+    "theme_hint": {
+      "ht": "The overlay's colours and heading font. Same as app uses the app's theme. A ship maker's theme adds its logo to the Info tab.",
+      "at": ""
+    },
+    "theme_same_as_app": {
+      "ht": "Same as app",
+      "at": ""
+    },
+    "theme_follow_ship": {
+      "ht": "Follow my ship",
+      "at": ""
+    },
+    "theme_follow_ship_hint": {
+      "ht": "Uses the maker of the ship you sit in. Needs game telemetry. On foot, or without telemetry, the overlay uses the Not in a ship theme.",
+      "at": ""
+    },
+    "theme_not_in_ship": {
+      "ht": "Not in a ship",
+      "at": ""
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "The theme Follow my ship uses on foot, without telemetry, or in a ship whose maker has no theme.",
+      "at": ""
+    },
+    "theme_use_overlay_theme": {
+      "ht": "Overlay theme",
       "at": ""
     }
   },

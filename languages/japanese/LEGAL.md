@@ -26,6 +26,7 @@ Smart Citizen は、以下のサードパーティソフトウェアをインス
 - **PyQt6** — GUI フレームワーク、Riverbank Computing 製。非商用配布については **GNU General Public License v3（GPL-3.0）**の下で使用されています。Riverbank から商用ライセンスも入手可能です。Smart Citizen は無料のオープンソースコミュニティツールであり、GPL-3.0 の条件を満たしています。
 - **lxml** — XML 解析ライブラリ、lxml.de 製。**BSD-3-Clause ライセンス**の下で使用されています。
 - **grpcio** — gRPC ライブラリ、gRPC Authors 製。**Apache License 2.0** の下で、オンにした場合にゲーム自身のテレメトリーを読み取るためだけに使用されています。
+- **オーバーレイのテーマのフォント**：Audiowide、Cinzel、Exo 2、Jura、Krona One、Michroma、Orbitron、Oswald、Rajdhani、Russo One、Teko。船のメーカーのテーマ用に `assets/fonts/makers/` に同梱しています。いずれも **SIL Open Font License 1.1** で、ライセンス文を隣に置いています。これらのテーマに表示されるメーカー名とロゴは Cloud Imperium Rights LLC の Star Citizen の商標で、ファンコンテンツとして使用しています。
 
 PyInstaller によって同梱される Python 標準ライブラリおよびその他のランタイム依存関係は、それぞれ独自のライセンスを持ちます。Python Software Foundation ライセンスについては [docs.python.org/3/license.html](https://docs.python.org/3/license.html) を参照してください。
 

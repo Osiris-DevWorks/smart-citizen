@@ -48,6 +48,22 @@ def load_application_fonts() -> None:
         return
     families = QFontDatabase.applicationFontFamilies(font_id)
     logger.info(f"Registered brand font families: {families}")
+    load_maker_fonts()
+
+
+def load_maker_fonts() -> None:
+    """Register the overlay's maker theme fonts (#715, all SIL Open Font
+    License, with their licences beside them)."""
+    from src.utils.sco_themes import FONTS_DIR, font_files
+    folder = _assets_fonts_dir().parent.parent / FONTS_DIR
+    loaded = []
+    for name in font_files():
+        font_id = QFontDatabase.addApplicationFont(str(folder / name))
+        if font_id < 0:
+            logger.warning(f"Failed to register the overlay theme font {folder / name}")
+        else:
+            loaded += QFontDatabase.applicationFontFamilies(font_id)
+    logger.info(f"Registered overlay theme fonts: {sorted(set(loaded))}")
 
 THEME_LIGHT = "light"
 THEME_DARK = "dark"

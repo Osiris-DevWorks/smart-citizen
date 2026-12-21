@@ -5441,6 +5441,18 @@
     "readings_hangar_then": {
       "ht": "",
       "at": "その次の切り替え"
+    },
+    "theme_flying": {
+      "ht": "",
+      "at": "搭乗中: {ship}"
+    },
+    "theme_on_foot": {
+      "ht": "",
+      "at": "徒歩"
+    },
+    "theme_overlay_theme": {
+      "ht": "",
+      "at": "オーバーレイのテーマ"
     }
   },
   "overlay": {
@@ -6075,6 +6087,38 @@
     "choose_readings_close": {
       "ht": "",
       "at": "閉じる"
+    },
+    "theme": {
+      "ht": "",
+      "at": "オーバーレイのテーマ"
+    },
+    "theme_hint": {
+      "ht": "",
+      "at": "オーバーレイの色と見出しのフォント。「アプリと同じ」はアプリのテーマを使います。メーカーのテーマは情報タブにそのロゴを表示します。"
+    },
+    "theme_same_as_app": {
+      "ht": "",
+      "at": "アプリと同じ"
+    },
+    "theme_follow_ship": {
+      "ht": "",
+      "at": "乗っている船に合わせる"
+    },
+    "theme_follow_ship_hint": {
+      "ht": "",
+      "at": "座っている船のメーカーを使います。ゲームのテレメトリーが必要です。徒歩中やテレメトリーがない時は「船外」のテーマを使います。"
+    },
+    "theme_not_in_ship": {
+      "ht": "",
+      "at": "船外"
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "",
+      "at": "「乗っている船に合わせる」が徒歩中、テレメトリーがない時、またはテーマのないメーカーの船で使うテーマ。"
+    },
+    "theme_use_overlay_theme": {
+      "ht": "",
+      "at": "オーバーレイのテーマ"
     }
   },
   "shader_cache": {

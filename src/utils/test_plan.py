@@ -395,6 +395,21 @@ TEST_SECTIONS: list[dict] = [
             "In Advanced, More > Reset Window Proportions, then restart: it opens maximized on the primary, never reaching onto the next monitor first.",
         ],
     },
+    {
+        "title": "4.1.0: Overlay themes and Follow my ship (#715)",
+        "items": [
+            "On the Overlay tab, Overlay theme says Same as app. Start the overlay: the drawer looks as before, and the scan text takes the app theme's colours.",
+            "Pick Drake: the Preview picture turns red and dark. Start the overlay: the drawer, its detached tabs and the scan text are in Drake's colours.",
+            "With Drake, open the drawer's Info tab: the Drake logo and name are at the top, and the headings and text tabs use Drake's font.",
+            "Try MISC, RSI and Esperia: each changes the colours, the heading font and the Info tab logo. The main window keeps its own theme.",
+            "Watch a mineral and scan it with a maker theme on: the alert colour and the flash look the same as in the app's theme.",
+            "Turn on game telemetry and tick Follow my ship. Sit in a Drake ship: the overlay turns Drake, and Info says Flying and the ship's name.",
+            "Get out of the seat: the overlay takes the Not in a ship theme and Info says On foot. Set Not in a ship to ODW: on foot it is ODW.",
+            "Sit in a Banu or Mirai ship with Follow my ship on: the overlay uses the Not in a ship theme.",
+            "Restart the app: Overlay theme, Follow my ship and Not in a ship are as you left them.",
+            "Switch the app to German: the three theme rows and their tooltips are in German, and the maker names stay as they are.",
+        ],
+    },
 ]
 
 

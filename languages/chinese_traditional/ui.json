@@ -5441,6 +5441,18 @@
     "readings_hangar_then": {
       "ht": "",
       "at": "再下次切換"
+    },
+    "theme_flying": {
+      "ht": "",
+      "at": "飛行中：{ship}"
+    },
+    "theme_on_foot": {
+      "ht": "",
+      "at": "步行"
+    },
+    "theme_overlay_theme": {
+      "ht": "",
+      "at": "疊加層主題"
     }
   },
   "overlay": {
@@ -6075,6 +6087,38 @@
     "choose_readings_close": {
       "ht": "",
       "at": "關閉"
+    },
+    "theme": {
+      "ht": "",
+      "at": "疊加層主題"
+    },
+    "theme_hint": {
+      "ht": "",
+      "at": "疊加層的顏色和標題字型。「與應用程式相同」使用應用程式的主題。製造商主題會在資訊分頁顯示其標誌。"
+    },
+    "theme_same_as_app": {
+      "ht": "",
+      "at": "與應用程式相同"
+    },
+    "theme_follow_ship": {
+      "ht": "",
+      "at": "跟隨我的飛船"
+    },
+    "theme_follow_ship_hint": {
+      "ht": "",
+      "at": "使用你所乘坐飛船的製造商。需要遊戲遙測。步行或沒有遙測時，疊加層使用「不在飛船中」主題。"
+    },
+    "theme_not_in_ship": {
+      "ht": "",
+      "at": "不在飛船中"
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "",
+      "at": "「跟隨我的飛船」在步行、沒有遙測或所乘飛船的製造商沒有主題時使用的主題。"
+    },
+    "theme_use_overlay_theme": {
+      "ht": "",
+      "at": "疊加層主題"
     }
   },
   "shader_cache": {

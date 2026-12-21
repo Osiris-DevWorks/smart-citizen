@@ -24,6 +24,7 @@
 - **PyQt6** —— 圖形介面框架，由 Riverbank Computing 提供。非商業分發採用 **GNU 通用公共許可證 v3（GPL-3.0）**；Riverbank 也提供商業許可。智慧公民是免費的開源社群工具，符合 GPL-3.0 條款。
 - **lxml** —— XML 解析庫，由 lxml.de 提供。採用 **BSD-3-Clause 許可證**。
 - **grpcio** —— gRPC 函式庫，由 gRPC Authors 提供。採用 **Apache 2.0 許可證**，僅在你開啟時用於讀取遊戲本身的遙測資料。
+- **疊加層主題字型**：Audiowide、Cinzel、Exo 2、Jura、Krona One、Michroma、Orbitron、Oswald、Rajdhani、Russo One 和 Teko，隨飛船製造商主題打包在 `assets/fonts/makers/`。每種字型均採用 **SIL Open Font License 1.1**，授權文字放在旁邊。這些主題顯示的製造商名稱和標誌是 Cloud Imperium Rights LLC 的 Star Citizen 商標，在此作為粉絲內容使用。
 
 由 PyInstaller 捆綁的 Python 標準庫及其他執行時依賴項各自擁有自己的許可證；請參閱 Python 軟體基金會許可證 [docs.python.org/3/license.html](https://docs.python.org/3/license.html)。
 
