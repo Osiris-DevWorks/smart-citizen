@@ -189,8 +189,12 @@ def load_source_files(
             source_origin[key] = source_name
     logger.info(f"Source origin tracking complete. {len(source_origin)} keys tracked")
 
-    # Build the full key universe: all base keys + user-only "New" keys
-    all_keys = set(base_merged.keys()) | set(effective_user_overrides.keys())
+    # Build the full key universe: all base keys + user-only "New" keys, A to Z.
+    # A set's own order is another one at every start, and the rows of a
+    # category came in it. Sorted by the key itself first, so keys that differ
+    # only in capitals keep one order too.
+    all_keys = sorted(sorted(base_merged.keys() | effective_user_overrides.keys()),
+                      key=str.lower)
 
     # Create StringEntry for each key
     logger.info("Creating StringEntry objects...")

@@ -6,7 +6,7 @@ Test suite layout. See the root `CLAUDE.md` for project context.
 
 Split by domain:
 
-- `test_core.py` — INI parsing/merging/category extraction. `TestStringEntry` is `@pytest.mark.skip`: its constructor calls predate `category` and `status` becoming required positional args (cleanup pending). `parse_ini_file` skips a line with no `=` and keeps the lines after it, and parses a missing file to `{}` without logging a warning. `parse_ini_text` gives what `parse_ini_file` gives for the same text in a file (a BOM, CRLF, comments, a `,P` suffix, values with and without stripping).
+- `test_core.py` — INI parsing/merging/category extraction. `TestStringEntry` is `@pytest.mark.skip`: its constructor calls predate `category` and `status` becoming required positional args (cleanup pending). `parse_ini_file` skips a line with no `=` and keeps the lines after it, and parses a missing file to `{}` without logging a warning. `parse_ini_text` gives what `parse_ini_file` gives for the same text in a file (a BOM, CRLF, comments, a `,P` suffix, values with and without stripping). `TestLoadOrder`: `load_source_files` gives the strings A to Z by key in any case, a key only user.ini holds in its place among them, and keys that differ only in capitals capitals first, so the rows of a category come in the same order at every start (they came in a set's order, another one in each run).
 - `test_missions.py` — mission rewards pipeline.
 - `test_mission_engagement.py` — FPS / Ship / FPS&Ship engagement classifier from CIG loc-key naming.
 - `test_mission_turrets.py` — turret detection from `SpawnDescription_ShipGroup Name="Turrets"` plus the `OverrideTurretHosility_BP` mission-variable signal. Fabricated XML, so no populated cache needed.
