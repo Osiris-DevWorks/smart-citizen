@@ -377,51 +377,57 @@ def parse_ini(path: Path) -> dict[str, str]:
     return result
 
 
-# How much of one text the game shows (#624). A 20,000-character contract
-# description, set as a custom value on LIVE 4.10 (2026-11-27), showed in the
-# Contracts app's DETAILS panel up to about 16,384 characters, each line break
+# How much of one text the game holds (#624): 16,384 bytes of UTF-8. Plain
+# English, a byte a character, showed in full up to there: a 20,000-character
+# contract description, set as a custom value on LIVE 4.10 (2026-11-27),
+# showed in the Contracts app up to about 16,384 characters, each line break
 # counted as one, and the rest was cut off with no error.
-GAME_TEXT_LIMIT = 16_384
-# A contract text longer than half of that is named in the log too (#624), so
-# a game update that makes the mission texts longer is seen well before the
-# game would cut one off. The longest on Star Citizen 5.0.0 is 4,834
-# characters at 8 ships per type, and 6,349 at All.
-CONTRACT_TEXT_MARK = GAME_TEXT_LIMIT // 2
+GAME_TEXT_BYTES = 16_384
+# Text with three-byte characters was cut sooner, with junk letters after it:
+# a test text of curly apostrophes on 5.0 (2026-12-21) stopped at about 13,600
+# bytes in the Contracts app and 15,000 in the Journal. A text past this is
+# named in the log (#624).
+TEXT_CUT_BYTES = 15_000
+# A contract text past half of what the game holds is named too (#624), so a
+# game update that makes the mission texts longer is seen well before the
+# game would cut one off. The longest on Star Citizen 5.0.0 is 4,898 bytes in
+# English at 8 ships per type (6,395 at All), and 5,869 in Russian.
+CONTRACT_TEXT_MARK = GAME_TEXT_BYTES // 2
 
 
-def shown_length(value: str) -> int:
-    """The length of an INI *value* as the game reads it, each ``\\n`` escape
-    being one line break (#624). Markup such as ``<EM4>`` counts too, which
-    errs on the long side."""
-    return len(value) - value.count("\\n")
+def text_bytes(value: str) -> int:
+    """The size of an INI *value* in UTF-8 bytes as the game holds it, each
+    ``\\n`` escape being one line break (#624). A Chinese, Japanese or Korean
+    character counts three, and markup such as ``<EM4>`` counts too."""
+    return len(value.encode("utf-8")) - value.count("\\n")
 
 
 def write_ini(path: Path, entries: dict[str, str], contract_texts: bool = False) -> None:
-    """Write *entries* to *path* in one step, sorted by key. A text longer
-    than GAME_TEXT_LIMIT gets a WARNING naming it, and with *contract_texts*
-    so does one longer than CONTRACT_TEXT_MARK (#624). Every text is written
-    whole: the warning is only for whoever reads the log."""
+    """Write *entries* to *path* in one step, sorted by key. A text past
+    TEXT_CUT_BYTES gets a WARNING naming it, and with *contract_texts* so does
+    one past CONTRACT_TEXT_MARK (#624). Every text is written whole: the
+    warning is only for whoever reads the log."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    mark = CONTRACT_TEXT_MARK if contract_texts else GAME_TEXT_LIMIT
+    mark = CONTRACT_TEXT_MARK if contract_texts else TEXT_CUT_BYTES
     buf = io.StringIO()
     long_texts: list[tuple[str, int]] = []
     for k, v in sorted(entries.items()):
         text = _localize_separators(v) if _TEXT else v
         buf.write(f"{k}={text}\n")
-        length = shown_length(text)
-        if length > mark:
-            long_texts.append((k, length))
+        size = text_bytes(text)
+        if size > mark:
+            long_texts.append((k, size))
     # In one step, so a cut-off run leaves the old INI whole. Same bytes as
     # path.write_text: UTF-8, no BOM, CRLF on Windows.
     atomic_write_text(path, buf.getvalue())
     logger.info(f"Written {len(entries):,} entries -> {path}")
-    for k, length in long_texts:
-        if length > GAME_TEXT_LIMIT:
-            logger.warning(f"{k} in {path.name} is {length:,} characters, "
-                           f"and the game shows at most {GAME_TEXT_LIMIT:,}")
+    for k, size in long_texts:
+        if size > TEXT_CUT_BYTES:
+            logger.warning(f"{k} in {path.name} is {size:,} bytes, "
+                           f"and the game can cut a text off past {TEXT_CUT_BYTES:,}")
         else:
-            logger.warning(f"{k} in {path.name} is {length:,} characters, "
-                           f"over half of the {GAME_TEXT_LIMIT:,} the game shows")
+            logger.warning(f"{k} in {path.name} is {size:,} bytes, "
+                           f"over half of the {GAME_TEXT_BYTES:,} the game holds")
 
 
 # ── Derived-lookup disk cache ─────────────────────────────────────────────────
