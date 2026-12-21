@@ -240,7 +240,7 @@ The **FAQ** tab answers the questions we get most often, right inside the app �
 
 ## Keyboard Shortcuts
 
-- **Ctrl+Shift+C** — Copy filtered rows to clipboard (key=value format).
+- **Ctrl+Shift+C** — Copy filtered rows to clipboard (tab-separated columns with a heading row, ready to paste into a spreadsheet).
 
 ## Troubleshooting
 

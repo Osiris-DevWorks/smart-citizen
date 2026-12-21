@@ -240,7 +240,7 @@ Rehberli turu yeniden izlemek için istediğiniz zaman araç çubuğundaki **Reh
 
 ## Klavye Kısayolları
 
-- **Ctrl+Shift+C** — Filtrelenmiş satırları panoya kopyalar (anahtar=değer biçiminde).
+- **Ctrl+Shift+C** — Filtrelenmiş satırları panoya kopyalar (başlık satırlı, sekmeyle ayrılmış sütunlar halinde, doğrudan bir elektronik tabloya yapıştırılabilir).
 
 ## Sorun Giderme
 

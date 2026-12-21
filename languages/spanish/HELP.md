@@ -242,7 +242,7 @@ La pestaña **FAQ** responde a las preguntas que más nos hacen, directamente en
 
 ## Atajos de teclado
 
-- **Ctrl+Shift+C**: copiar las filas filtradas al portapapeles (formato clave=valor).
+- **Ctrl+Shift+C**: copiar las filas filtradas al portapapeles (columnas separadas por tabuladores con una fila de encabezado, listas para pegar en una hoja de cálculo).
 
 ## Solución de problemas
 

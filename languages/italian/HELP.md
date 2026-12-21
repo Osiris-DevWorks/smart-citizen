@@ -240,7 +240,7 @@ La scheda **FAQ** risponde alle domande che riceviamo più spesso, direttamente 
 
 ## Scorciatoie da tastiera
 
-- **Ctrl+Shift+C** — Copia le righe filtrate negli appunti (formato chiave=valore).
+- **Ctrl+Shift+C** — Copia le righe filtrate negli appunti (colonne separate da tabulazioni con una riga di intestazione, pronte da incollare in un foglio di calcolo).
 
 ## Risoluzione dei problemi
 
