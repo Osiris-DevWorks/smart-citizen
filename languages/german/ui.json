@@ -2438,6 +2438,14 @@
       "ht": "",
       "at": "user.ini konnte nicht zurückgesetzt werden:\n\n{error}\n\nDie Datei ist weiterhin vorhanden. Schließe alle anderen Programme, die sie geöffnet haben könnten (Texteditor, Sync-Client), und versuche es erneut."
     },
+    "user_ini_unread_title": {
+      "ht": "",
+      "at": "user.ini konnte nicht gelesen werden"
+    },
+    "user_ini_unread_body": {
+      "ht": "",
+      "at": "Smart Citizen konnte die user.ini mit deinen String-Bearbeitungen nicht lesen:\n\n{path}\n\n{reason}\n\nDer String-Editor zeigt diese Bearbeitungen nicht an. Damit sie sicher bleiben, wird nichts in die Datei gespeichert oder auf das Spiel angewendet, bis sie gelesen werden kann. Bearbeitungen, die du jetzt vornimmst, bleiben daher nicht erhalten. Schließe alle Programme, die sie geöffnet haben könnten (OneDrive, ein Backup-Programm, ein Virenscan), schließe dann Smart Citizen und öffne es erneut."
+    },
     "no_sources_body": {
       "ht": "",
       "at": "Keine Quellen konfiguriert. Bitte Datenquellen im Konfiguration-Tab einrichten."

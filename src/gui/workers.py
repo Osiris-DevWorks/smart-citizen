@@ -276,8 +276,9 @@ class FileLoaderWorker(QThread):
     """
 
     # (entries, default_values dict, pre-computed group sort keys,
-    #  the other languages' name tables, or None to keep the window's)
-    finished = pyqtSignal(list, dict, list, object)
+    #  the other languages' name tables, or None to keep the window's,
+    #  and the user.ini it could not read with Windows' reason, or None, #700)
+    finished = pyqtSignal(list, dict, list, object, object)
     error = pyqtSignal(str)
     progress = pyqtSignal(str)
     progress_pct = pyqtSignal(int, int, str)  # (completed, total, message)
@@ -299,7 +300,9 @@ class FileLoaderWorker(QThread):
             self.progress_pct.emit(0, self._PHASE_TOTAL, tr("progress.reading_sources"))
             self.progress.emit(tr("progress.reading_sources"))
 
-            sources_dict, hierarchy, enhancements_key_categories = load_sources_from_settings()
+            unread = []
+            sources_dict, hierarchy, enhancements_key_categories = load_sources_from_settings(
+                unread=unread)
             logger.info(f"Loaded from settings: sources={list(sources_dict.keys())}, hierarchy={hierarchy}")
 
             if not (sources_dict and hierarchy):
@@ -319,7 +322,8 @@ class FileLoaderWorker(QThread):
 
             self.progress_pct.emit(3, self._PHASE_TOTAL, tr("progress.ready"))
             logger.info("FileLoaderWorker finished successfully")
-            self.finished.emit(entries, default_values, sort_keys, language_tables)
+            self.finished.emit(entries, default_values, sort_keys, language_tables,
+                               unread[0] if unread else None)
         except Exception as e:
             logger.exception(f"Error loading files: {e}")
             self.error.emit(str(e))

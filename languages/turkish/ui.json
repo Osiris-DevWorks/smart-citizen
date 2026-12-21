@@ -2438,6 +2438,14 @@
       "ht": "",
       "at": "user.ini sıfırlanamadı:\n\n{error}\n\nDosya hâlâ yerinde. Dosyayı açık tutuyor olabilecek diğer uygulamaları (metin düzenleyici, eşitleme istemcisi) kapatıp yeniden deneyin."
     },
+    "user_ini_unread_title": {
+      "ht": "",
+      "at": "user.ini Okunamadı"
+    },
+    "user_ini_unread_body": {
+      "ht": "",
+      "at": "Smart Citizen, metin düzenlemelerinizi tutan user.ini dosyasını okuyamadı:\n\n{path}\n\n{reason}\n\nMetin Düzenleyici bu düzenlemeleri göstermiyor. Onları korumak için dosya okunabilene kadar dosyaya hiçbir şey kaydedilmez ve oyuna uygulanmaz. Bu yüzden şimdi yapılan düzenlemeler saklanmaz. Dosyayı açık tutuyor olabilecek programları (OneDrive, bir yedekleme aracı, bir virüs taraması) kapatın, ardından Smart Citizen'ı kapatıp yeniden açın."
+    },
     "no_sources_body": {
       "ht": "",
       "at": "Yapılandırılmış kaynak yok. Lütfen Yapılandırma sekmesinden veri kaynaklarını yapılandırın."

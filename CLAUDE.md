@@ -182,6 +182,7 @@ Anchor examples already in-tree: `COL_*` constants in `src/gui/string_table_mode
 | Modify INI parsing | `src/parser/ini_parser.py` | `parse_ini_file()` |
 | Change merge logic | `src/merger/ini_merger.py` | `merge_sources_by_hierarchy()` |
 | Change overrides persistence | `src/utils/user_ini_manager.py` (save) / `src/parser/ini_parser.py` (load) | `save_user_ini()`, `load_overrides()` |
+| Change what happens when a load cannot read user.ini (#700) | `src/parser/ini_parser.py`, `src/gui/workers.py`, `src/gui/main_window.py` | `read_user_ini()`, `UnreadUserIni`, `load_sources_from_settings(unread=)`, `FileLoaderWorker.finished` (its fifth value), `MainWindow._user_ini_unread`, `_record_reloaded_overrides()`, `_tell_user_ini_unread()` |
 | Change user INI import behavior | `src/gui/import_dialog.py`, `src/utils/user_ini_manager.py` | `ImportConflictDialog` |
 | Change table model | `src/gui/string_table_model.py`, `src/gui/main_window.py` | `StringTableModel`, `COL_*` constants, `setup_string_table()` |
 | Modify auto-update | `src/utils/updater.py` | `check_for_updates()`, `download_base_file()` |

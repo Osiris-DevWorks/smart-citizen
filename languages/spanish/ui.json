@@ -2438,6 +2438,14 @@
       "ht": "No se pudo restablecer user.ini:\n\n{error}\n\nEl archivo sigue en su sitio. Cierra cualquier otra aplicación que pueda tenerlo abierto (editor de texto, cliente de sincronización) e inténtalo de nuevo.",
       "at": ""
     },
+    "user_ini_unread_title": {
+      "ht": "",
+      "at": "No se pudo leer user.ini"
+    },
+    "user_ini_unread_body": {
+      "ht": "",
+      "at": "Smart Citizen no pudo leer user.ini, que guarda tus ediciones de textos:\n\n{path}\n\n{reason}\n\nEl Editor de textos no muestra esas ediciones. Para mantenerlas a salvo, no se guarda nada en el archivo ni se aplica al juego hasta que se pueda leer, así que las ediciones que hagas ahora no se conservan. Cierra cualquier programa que pueda tenerlo abierto (OneDrive, una herramienta de copias de seguridad, un análisis antivirus) y luego cierra Smart Citizen y vuelve a abrirlo."
+    },
     "no_sources_body": {
       "ht": "No hay fuentes configuradas. Configura las fuentes de datos en la pestaña Configuración.",
       "at": ""

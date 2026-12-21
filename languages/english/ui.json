@@ -2438,6 +2438,14 @@
       "ht": "Could not reset user.ini:\n\n{error}\n\nThe file is still in place. Close any other application that might have it open (text editor, sync client) and try again.",
       "at": ""
     },
+    "user_ini_unread_title": {
+      "ht": "user.ini Could Not Be Read",
+      "at": ""
+    },
+    "user_ini_unread_body": {
+      "ht": "Smart Citizen could not read user.ini, which holds your string edits:\n\n{path}\n\n{reason}\n\nThe String Editor does not show those edits. To keep them safe, nothing is saved to the file or applied to the game until it can be read, so edits made now are not kept. Close any program that might have it open (OneDrive, a backup tool, an antivirus scan), then close Smart Citizen and open it again.",
+      "at": ""
+    },
     "no_sources_body": {
       "ht": "No sources configured. Please configure data sources in Config tab.",
       "at": ""
