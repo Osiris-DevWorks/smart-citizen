@@ -52,7 +52,11 @@ jobs:
       contains(github.event.pull_request.labels.*.name, 'build-installer')
     name: Build installer
     runs-on: windows-latest
-    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [alone, log-then-sco, from-log, all-before]
+    timeout-minutes: 120
     permissions:
       # contents: read — checkout the PR branch.
       # pull-requests: write — required for the final `gh pr comment` step
@@ -64,6 +68,8 @@ jobs:
 
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
 
       - name: Set up Python 3.11
         uses: actions/setup-python@v5
@@ -77,117 +83,14 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements-dev.txt
 
-      - name: Run pytest
-        # Same `python -m pytest` invocation and pak_extraction.TestDataForgeCache
-        # deselect as ci.yml / release.yml — see those files for rationale.
-        # A failed test still red-X's the workflow; testers should not get
-        # an installer compiled from a broken commit. If a tester needs an
-        # installer DESPITE failing tests, re-run with workflow_dispatch
-        # against the same SHA and amend the deselects locally.
+      - name: Run a set ending in the overlay test
         run: |
-          python -m pytest tests/ `
-            --deselect tests/test_pak_extraction.py::TestDataForgeCache `
-            -q
-
-      - name: Build PyInstaller onedir
-        run: python scripts/build/build_exe.py
-
-      - name: Install Inno Setup
-        shell: pwsh
-        run: choco install innosetup --no-progress --yes
-
-      - name: Compile installer
-        shell: pwsh
-        run: |
-          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
-          if (-not (Test-Path $iscc)) {
-            Write-Error "ISCC.exe not found at $iscc — Inno Setup install failed?"
-            exit 1
+          $all = Get-ChildItem tests -Filter "test_*.py" | ForEach-Object { $_.Name }
+          switch ("${{ matrix.set }}") {
+            "alone" { $f = @("test_sco_overlay.py") }
+            "log-then-sco" { $f = @("test_log_tab.py", "test_sco_overlay.py") }
+            "from-log" { $f = $all | Where-Object { $_ -ge "test_log_tab.py" -and $_ -le "test_sco_overlay.py" } }
+            "all-before" { $f = $all | Where-Object { $_ -le "test_sco_overlay.py" } }
           }
-          & $iscc installer.iss
-          if ($LASTEXITCODE -ne 0) {
-            Write-Error "Inno Setup compile failed with exit code $LASTEXITCODE"
-            exit $LASTEXITCODE
-          }
-
-      - name: Locate installer + capture version
-        id: artifact
-        shell: pwsh
-        run: |
-          $version = (Get-Content VERSION.TXT).Trim()
-          $installer = "dist/SmartCitizen-${version}-Setup.exe"
-          if (-not (Test-Path $installer)) {
-            Write-Error "Installer not found at $installer"
-            Get-ChildItem dist -Recurse -Depth 2 | ForEach-Object { Write-Host $_.FullName }
-            exit 1
-          }
-          $size_mb = [math]::Round((Get-Item $installer).Length / 1MB, 1)
-          Write-Host "Installer: $installer ($size_mb MB)"
-          "installer_path=$installer" | Out-File -Append $env:GITHUB_OUTPUT
-          "version=$version" | Out-File -Append $env:GITHUB_OUTPUT
-
-      - name: Upload installer artifact
-        uses: actions/upload-artifact@v4
-        with:
-          # SHA in the artifact name lets multiple in-flight builds for
-          # different commits coexist in the Actions UI without clobbering
-          # each other. The filename INSIDE the zip is the canonical
-          # SmartCitizen-{VERSION}-Setup.exe so testers don't have to
-          # rename anything.
-          name: smartcitizen-installer-${{ github.sha }}
-          path: ${{ steps.artifact.outputs.installer_path }}
-          retention-days: 30
-          if-no-files-found: error
-
-      - name: Hide prior installer-preview comments
-        # Pushes to a labeled PR trigger a rebuild + new comment on each
-        # commit, so an active integration PR accumulates a stack of stale
-        # download links. Minimize all prior comments matching our marker
-        # via GitHub's GraphQL minimizeComment so the latest is the only
-        # one users see at full opacity. Uses minimize (not delete) so the
-        # comment history is preserved.
-        if: github.event_name == 'pull_request'
-        shell: pwsh
-        run: |
-          $pr = ${{ github.event.pull_request.number }}
-          # List comments, filter to ours by the unique marker phrase
-          $comments = gh api "repos/${{ github.repository }}/issues/$pr/comments" --paginate --jq '.[] | select(.body | contains("Tester installer built for this PR")) | select(.user.login == "github-actions[bot]") | .node_id'
-          if (-not $comments) {
-            Write-Host "No prior installer-preview comments to hide"
-            exit 0
-          }
-          foreach ($node_id in $comments -split "`n") {
-            if (-not $node_id) { continue }
-            $mutation = "mutation { minimizeComment(input: { subjectId: ""$node_id"", classifier: OUTDATED }) { minimizedComment { isMinimized } } }"
-            gh api graphql -f query="$mutation" 2>&1 | Out-Null
-            Write-Host "Hid prior comment: $node_id"
-          }
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        continue-on-error: true
-
-      - name: Comment on PR with download instructions
-        # Only relevant for pull_request triggers (workflow_dispatch
-        # doesn't have a PR to comment on). Uses gh CLI which is
-        # pre-installed on windows-latest runners. The comment includes
-        # the run URL so testers can click straight through to the
-        # Artifacts section — GitHub doesn't expose stable direct-download
-        # URLs for artifacts (you have to go through the run page).
-        if: github.event_name == 'pull_request'
-        shell: pwsh
-        run: |
-          $version = "${{ steps.artifact.outputs.version }}"
-          $run_url = "${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
-          $body = @"
-          📦 **Tester installer built for this PR**
-
-          - Version: ``$version``
-          - Commit: ``${{ github.sha }}``
-          - [Download from workflow run]($run_url) → scroll to **Artifacts** → ``smartcitizen-installer-${{ github.sha }}``
-
-          Testers need a GitHub account but no special repo permissions. The download is a zip; inside is ``SmartCitizen-$version-Setup.exe``. Artifact expires in 30 days. Pushing more commits to this PR will rebuild and post a new link.
-          "@
-          gh pr comment ${{ github.event.pull_request.number }} --body $body
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        continue-on-error: true
+          $f = $f | ForEach-Object { "tests/" + $_ }
+          python -X faulthandler -m pytest @f -q -p no:cacheprovider --deselect tests/test_pak_extraction.py::TestDataForgeCache 2>&1 | Select-String -Pattern "FAILED|passed|failed|Failed to create" | Select-Object -Last 15
