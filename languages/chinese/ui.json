@@ -592,14 +592,6 @@
     }
   },
   "config": {
-    "title": {
-      "ht": "",
-      "at": "配置"
-    },
-    "instructions": {
-      "ht": "",
-      "at": "配置你的《星际公民》安装路径，从 Data.p4k 提取基础本地化数据，并导入外部 INI 文件以自定义你的字符串。"
-    },
     "tools_group": {
       "ht": "",
       "at": "工具"
@@ -671,6 +663,10 @@
     "font_size_tooltip": {
       "ht": "",
       "at": "放大或缩小应用中的文字。控件会随之缩放，避免文字被截断。重启后生效。"
+    },
+    "font_size_about": {
+      "ht": "",
+      "at": "重启后生效。"
     },
     "font_size_restart_title": {
       "ht": "",
@@ -771,6 +767,10 @@
     "p4k_status_found_with_base": {
       "ht": "",
       "at": "已找到 Data.p4k  |  base.ini 上次更新：{date}"
+    },
+    "p4k_status_newer": {
+      "ht": "",
+      "at": "Data.p4k 比你缓存的 base.ini 更新。"
     },
     "p4k_status_found_no_base": {
       "ht": "",
@@ -888,23 +888,47 @@
       "ht": "",
       "at": "勾选后，从 DataForge XML 中发现的、且文本非空的项目（状态为“新增”）将被包含到应用的 global.ini 中。"
     },
+    "include_new_about": {
+      "ht": "",
+      "at": "勾选后，标记为“新增”的项目会添加到 global.ini 中。"
+    },
     "import_ini_tooltip": {
       "ht": "",
       "at": "将外部 .ini 合并到你的覆盖项中。冲突解决对话框可让你逐键决定：保留当前值、使用导入值、追加、前置，或提供自定义值。"
+    },
+    "import_ini_about": {
+      "ht": "",
+      "at": "将外部 .ini 合并到你的覆盖项中。"
     },
     "reset_user_ini_tooltip": {
       "ht": "",
       "at": "删除当前频道的所有自定义字符串覆盖。会在原文件旁保存带时间戳的备份，方便恢复。"
     },
+    "reset_user_ini_about": {
+      "ht": "",
+      "at": "删除当前频道的所有自定义字符串覆盖。"
+    },
     "restore_user_ini_tooltip": {
       "ht": "",
       "at": "从自动快照恢复你的自定义字符串覆盖。智慧公民会保留 user.ini 最近的几个状态，方便你回滚错误编辑或在文件被清空后恢复。"
+    },
+    "restore_user_ini_about": {
+      "ht": "",
+      "at": "从自动快照恢复你的自定义字符串覆盖。"
     },
     "preview_apply_tooltip": {
       "ht": "",
       "at": "预演“应用增强内容”将写入的内容——按来源统计键数（增强内容按分类细分），以及已修改/已增强/未修改/新增的状态统计。在你点击“应用增强内容”之前，不会向游戏写入任何内容。"
     },
+    "preview_apply_about": {
+      "ht": "",
+      "at": "在你点击“应用增强内容”之前，不会向游戏写入任何内容。"
+    },
     "check_updates_tooltip": {
+      "ht": "",
+      "at": "在 GitHub 上检查是否有更新的智慧公民版本。"
+    },
+    "check_updates_about": {
       "ht": "",
       "at": "在 GitHub 上检查是否有更新的智慧公民版本。"
     },
@@ -912,9 +936,17 @@
       "ht": "",
       "at": "切换应用主题。会立即在主窗口、工具栏、标签页和帮助面板中生效。"
     },
+    "theme_about": {
+      "ht": "",
+      "at": "切换应用主题。"
+    },
     "disable_tutorial_tooltip": {
       "ht": "",
       "at": "勾选后，引导教程将不会在新版本中自动启动。工具栏中的教程按钮仍然可用。"
+    },
+    "disable_tutorial_about": {
+      "ht": "",
+      "at": "勾选后，引导教程将不会在新版本中自动启动。"
     },
     "minimize_to_tray_cb": {
       "ht": "",
@@ -923,6 +955,10 @@
     "minimize_to_tray_tooltip": {
       "ht": "",
       "at": "勾选后，最小化 Smart Citizen 时会将其隐藏到系统托盘（时钟旁的图标）而不是任务栏。点击其托盘图标即可恢复。在托盘中时，再次启动 Smart Citizen 会恢复该窗口，而不是打开第二个副本。"
+    },
+    "minimize_to_tray_about": {
+      "ht": "",
+      "at": "勾选后，最小化 Smart Citizen 时会将其隐藏到系统托盘（时钟旁的图标）而不是任务栏。"
     },
     "minimize_to_tray_unavailable_tooltip": {
       "ht": "",
@@ -940,6 +976,10 @@
       "ht": "",
       "at": "读取 Data.p4k 及写入 global.ini 所用的《星际公民》频道。安装根目录下没有 Data.p4k 的频道会被禁用。切换频道会立即针对新频道的数据重新加载字符串。"
     },
+    "channel_about": {
+      "ht": "",
+      "at": "读取 Data.p4k 及写入 global.ini 所用的《星际公民》频道。"
+    },
     "channel_not_installed_tooltip": {
       "ht": "",
       "at": "{channel} 未安装——在 {path} 未找到 Data.p4k"
@@ -948,6 +988,10 @@
       "ht": "",
       "at": "应用到游戏的语言。翻译中缺失的键会自动回退到英文。"
     },
+    "language_about": {
+      "ht": "",
+      "at": "应用到游戏的语言。"
+    },
     "map_language_tooltip": {
       "ht": "",
       "at": "为每种语言的 global.ini 设置一个下载地址或本地文件路径。切换到该语言时，智慧公民会将其用作基础字符串，而不是使用英文 Data.p4k 提取结果。"
@@ -955,6 +999,10 @@
     "data_dir_tooltip": {
       "ht": "",
       "at": "智慧公民的应用数据根目录。每个频道在此目录下都有自己的子文件夹。留空或点击重置以使用 文档\\Smart Citizen。"
+    },
+    "data_dir_portable_tooltip": {
+      "ht": "",
+      "at": "便携版会把数据保存在程序旁边。"
     },
     "browse_data_tooltip": {
       "ht": "",
@@ -983,6 +1031,10 @@
     "smart_sync_desc": {
       "ht": "",
       "at": "让你拥有的蓝图、文本修改和设置在你玩游戏的每台电脑上保持一致。选择一个云应用已在同步的文件夹，例如 Google Drive、OneDrive 或 Dropbox 中的文件夹，然后在其他电脑上选择同一个文件夹。新加入的电脑会采用其他电脑已共享的设置和修改。同步改动任何内容之前，Smart Citizen 都会保存一份备份，你可以用“导入设置”恢复。文件夹路径、游戏位置和窗口布局保留在各自的电脑上，每台电脑生成自己的 global.ini。"
+    },
+    "smart_sync_about": {
+      "ht": "",
+      "at": "让你拥有的蓝图、文本修改和设置在你玩游戏的每台电脑上保持一致。"
     },
     "smart_sync_placeholder": {
       "ht": "",
@@ -1022,7 +1074,7 @@
     },
     "extract_tooltip": {
       "ht": "",
-      "at": "从你已安装的 Data.p4k 中解包官方本地化内容（base.ini）以及 DataForge 实体 XML。每次《星际公民》更新后运行——提取完成后字符串会自动重新加载到表格中。"
+      "at": "从你已安装的 Data.p4k 中解包官方本地化内容（base.ini）。每次《星际公民》更新后运行——提取完成后字符串会自动重新加载到表格中。"
     },
     "include_new_cb": {
       "ht": "",
@@ -1079,6 +1131,10 @@
     "export_settings_tooltip": {
       "ht": "",
       "at": "将你的偏好设置、《星际公民》目录和自定义字符串覆盖保存为一个小型备份压缩包（几 KB 大小）。可保存在任何地方——云盘、U 盘——之后在任意 Smart Citizen 版本上导入以恢复你的设置。"
+    },
+    "export_settings_about": {
+      "ht": "",
+      "at": "将你的偏好设置、《星际公民》目录和自定义字符串覆盖保存为一个小型备份压缩包（几 KB 大小）。"
     },
     "import_settings_btn": {
       "ht": "",
@@ -3641,7 +3697,7 @@
       },
       "description": {
         "ht": "",
-        "at": "“从 Data.p4k 提取”按钮就在此处。这是基础字符串和增强内容数据的唯一来源——在游戏更新后重新运行以刷新数据。"
+        "at": "“从 Data.p4k 提取”按钮就在此处。这是基础字符串的唯一来源——在游戏更新后重新运行以刷新数据。"
       }
     },
     "cfg_tools": {

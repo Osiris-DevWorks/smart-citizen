@@ -34,6 +34,7 @@ from src.gui import main_window as main_window_module
 from src.gui import tray
 from src.gui.config_tab import ConfigTab
 from src.gui.main_window import MainWindow
+from src.gui.tab_pieces import wrapped_tip
 from src.gui.tray import WAKE_MESSAGE, TrayController
 from src.utils import i18n
 from src.utils.i18n import tr
@@ -181,7 +182,7 @@ class TestTheConfigTab:
         tab.minimize_to_tray_changed.connect(changes.append)
         assert box.isChecked() and box.isEnabled()
         assert box.text() == "Minimize to Tray"
-        assert box.toolTip() == tr("config.minimize_to_tray_tooltip")
+        assert box.toolTip() == wrapped_tip(tr("config.minimize_to_tray_tooltip"))
 
         box.setChecked(False)
         assert changes == [False]
@@ -195,7 +196,7 @@ class TestTheConfigTab:
             self, qapp, tmp_profile, monkeypatch, english_ui):
         box = self._tab(monkeypatch, False).minimize_to_tray_cb
         assert not box.isEnabled()
-        assert box.toolTip() == (
+        assert box.toolTip() == wrapped_tip(
             "No system tray was found, so Smart Citizen minimizes to the taskbar.")
 
     def test_a_tray_that_appears_later_makes_the_box_usable(
@@ -210,7 +211,7 @@ class TestTheConfigTab:
         tab.show()
         try:
             assert box.isEnabled()
-            assert box.toolTip() == tr("config.minimize_to_tray_tooltip")
+            assert box.toolTip() == wrapped_tip(tr("config.minimize_to_tray_tooltip"))
         finally:
             tab.hide()
 
@@ -228,7 +229,7 @@ class TestTheConfigTab:
         tooltip = ("minimize_to_tray_tooltip" if available
                    else "minimize_to_tray_unavailable_tooltip")
         assert shown == (_ui_text("german", "config", "minimize_to_tray_cb"),
-                         _ui_text("german", "config", tooltip))
+                         wrapped_tip(_ui_text("german", "config", tooltip)))
 
 
 class TestMinimizing:

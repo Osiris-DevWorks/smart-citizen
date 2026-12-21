@@ -592,14 +592,6 @@
     }
   },
   "config": {
-    "title": {
-      "ht": "Paramètres",
-      "at": "Paramètres"
-    },
-    "instructions": {
-      "ht": "Configurez le chemin d'installation de Star Citizen, extrayez la localisation de base depuis Data.p4k et importez des fichiers INI externes pour personnaliser vos textes.",
-      "at": "Configurez le chemin d'installation de Star Citizen, extrayez la localisation de base depuis Data.p4k et importez des fichiers INI externes pour personnaliser vos textes."
-    },
     "tools_group": {
       "ht": "Outils",
       "at": "Outils"
@@ -671,6 +663,10 @@
     "font_size_tooltip": {
       "ht": "",
       "at": "Agrandit ou réduit le texte de l'application. Les contrôles suivent pour que rien ne soit coupé. Prend effet après un redémarrage."
+    },
+    "font_size_about": {
+      "ht": "",
+      "at": "Prend effet après un redémarrage."
     },
     "font_size_restart_title": {
       "ht": "",
@@ -771,6 +767,10 @@
     "p4k_status_found_with_base": {
       "ht": "Data.p4k trouvé  |  base.ini dernière mise à jour : {date}",
       "at": "Data.p4k trouvé  |  base.ini dernière mise à jour : {date}"
+    },
+    "p4k_status_newer": {
+      "ht": "",
+      "at": "Data.p4k est plus récent que votre base.ini en cache."
     },
     "p4k_status_found_no_base": {
       "ht": "Data.p4k trouvé  |  base.ini pas encore extrait",
@@ -888,23 +888,47 @@
       "ht": "",
       "at": "Si coché, les éléments découverts dans le XML DataForge (statut « Nouveau ») dont le texte n'est pas vide seront inclus dans le global.ini appliqué."
     },
+    "include_new_about": {
+      "ht": "",
+      "at": "Si coché, les éléments marqués « Nouveau » sont ajoutés à global.ini."
+    },
     "import_ini_tooltip": {
       "ht": "",
       "at": "Intégrer un fichier .ini externe dans vos remplacements. Une boîte de dialogue de résolution des conflits vous permet de décider clé par clé : conserver l'actuelle, utiliser l'importée, ajouter à la suite, ajouter au début, ou fournir une valeur personnalisée."
+    },
+    "import_ini_about": {
+      "ht": "",
+      "at": "Intégrer un fichier .ini externe dans vos remplacements."
     },
     "reset_user_ini_tooltip": {
       "ht": "",
       "at": "Supprimer tous les remplacements de chaînes personnalisés du canal actif. Une sauvegarde horodatée est enregistrée à côté de l'original afin de pouvoir la restaurer."
     },
+    "reset_user_ini_about": {
+      "ht": "",
+      "at": "Supprimer tous les remplacements de chaînes personnalisés du canal actif."
+    },
     "restore_user_ini_tooltip": {
       "ht": "",
       "at": "Restaurer vos remplacements de chaînes personnalisés à partir d'un instantané automatique. Smart Citizen conserve les derniers états de user.ini, ce qui permet d'annuler une mauvaise modification ou de récupérer le fichier après qu'il a été vidé."
+    },
+    "restore_user_ini_about": {
+      "ht": "",
+      "at": "Restaurer vos remplacements de chaînes personnalisés à partir d'un instantané automatique."
     },
     "preview_apply_tooltip": {
       "ht": "",
       "at": "Résumé à blanc de ce que « Appliquer les enrichissements » écrirait — nombre de clés par source (avec le détail des enrichissements par catégorie) et un décompte des statuts Modifié / Amélioré / Inchangé / Nouveau. Rien n'est écrit dans le jeu tant que vous n'avez pas cliqué sur « Appliquer les enrichissements »."
     },
+    "preview_apply_about": {
+      "ht": "",
+      "at": "Rien n'est écrit dans le jeu tant que vous n'avez pas cliqué sur « Appliquer les enrichissements »."
+    },
     "check_updates_tooltip": {
+      "ht": "",
+      "at": "Vérifier sur GitHub si une nouvelle version de Smart Citizen est disponible."
+    },
+    "check_updates_about": {
       "ht": "",
       "at": "Vérifier sur GitHub si une nouvelle version de Smart Citizen est disponible."
     },
@@ -912,9 +936,17 @@
       "ht": "",
       "at": "Changer le thème de l'application. Le changement s'applique immédiatement à la fenêtre principale, la barre d'outils, les onglets et le panneau d'aide."
     },
+    "theme_about": {
+      "ht": "",
+      "at": "Changer le thème de l'application."
+    },
     "disable_tutorial_tooltip": {
       "ht": "",
       "at": "Si coché, la visite guidée ne se lancera pas automatiquement lors d'une nouvelle version. Le bouton Tutoriel de la barre d'outils reste fonctionnel."
+    },
+    "disable_tutorial_about": {
+      "ht": "",
+      "at": "Si coché, la visite guidée ne se lancera pas automatiquement lors d'une nouvelle version."
     },
     "minimize_to_tray_cb": {
       "ht": "",
@@ -923,6 +955,10 @@
     "minimize_to_tray_tooltip": {
       "ht": "",
       "at": "Si coché, réduire Smart Citizen le place dans la zone de notification (les icônes près de l'horloge) au lieu de la barre des tâches. Cliquez sur son icône pour le faire revenir. Tant qu'il s'y trouve, relancer Smart Citizen fait revenir cette fenêtre au lieu d'ouvrir une deuxième copie."
+    },
+    "minimize_to_tray_about": {
+      "ht": "",
+      "at": "Si coché, réduire Smart Citizen le place dans la zone de notification (les icônes près de l'horloge) au lieu de la barre des tâches."
     },
     "minimize_to_tray_unavailable_tooltip": {
       "ht": "",
@@ -940,6 +976,10 @@
       "ht": "",
       "at": "Canal Star Citizen depuis lequel lire Data.p4k et dans lequel écrire global.ini. Les canaux sans Data.p4k sous la racine d'installation sont désactivés. Changer de canal recharge immédiatement les chaînes avec les données du nouveau canal."
     },
+    "channel_about": {
+      "ht": "",
+      "at": "Canal Star Citizen depuis lequel lire Data.p4k et dans lequel écrire global.ini."
+    },
     "channel_not_installed_tooltip": {
       "ht": "",
       "at": "{channel} n'est pas installé — aucun Data.p4k à {path}"
@@ -948,6 +988,10 @@
       "ht": "",
       "at": "Langue à appliquer au jeu. Les clés absentes de la traduction reviennent automatiquement à l'anglais."
     },
+    "language_about": {
+      "ht": "",
+      "at": "Langue à appliquer au jeu."
+    },
     "map_language_tooltip": {
       "ht": "",
       "at": "Définissez une URL ou un chemin de fichier local vers le global.ini de chaque langue. Lorsque vous passez à cette langue, Smart Citizen l'utilise comme texte de base à la place de l'extraction anglaise de Data.p4k."
@@ -955,6 +999,10 @@
     "data_dir_tooltip": {
       "ht": "",
       "at": "Racine des données de l'application Smart Citizen. Chaque canal reçoit son propre sous-dossier dans ce répertoire. Laissez vide ou cliquez sur Réinitialiser pour utiliser Documents\\Smart Citizen."
+    },
+    "data_dir_portable_tooltip": {
+      "ht": "",
+      "at": "La version portable conserve ses données à côté du programme."
     },
     "browse_data_tooltip": {
       "ht": "",
@@ -983,6 +1031,10 @@
     "smart_sync_desc": {
       "ht": "",
       "at": "Gardez vos plans possédés, vos modifications de textes et vos paramètres identiques sur chaque PC où vous jouez. Choisissez un dossier que votre application cloud synchronise déjà, par exemple dans Google Drive, OneDrive ou Dropbox, puis choisissez le même dossier sur vos autres PC. Un PC que vous ajoutez reprend les paramètres et modifications que les autres partagent déjà. Avant qu'une synchronisation ne change quoi que ce soit, Smart Citizen enregistre une sauvegarde que vous pouvez restaurer avec Importer les paramètres. Les chemins de dossiers, l'emplacement du jeu et la disposition de la fenêtre restent sur chaque PC, et chaque PC génère son propre global.ini."
+    },
+    "smart_sync_about": {
+      "ht": "",
+      "at": "Gardez vos plans possédés, vos modifications de textes et vos paramètres identiques sur chaque PC où vous jouez."
     },
     "smart_sync_placeholder": {
       "ht": "",
@@ -1022,7 +1074,7 @@
     },
     "extract_tooltip": {
       "ht": "",
-      "at": "Extraire la localisation d'origine (base.ini) ainsi que les XML d'entités DataForge depuis votre Data.p4k installé. À exécuter après chaque mise à jour de Star Citizen — les chaînes se rechargent automatiquement dans la table une fois l'extraction terminée."
+      "at": "Extraire la localisation d'origine (base.ini) depuis votre Data.p4k installé. À exécuter après chaque mise à jour de Star Citizen — les chaînes se rechargent automatiquement dans la table une fois l'extraction terminée."
     },
     "include_new_cb": {
       "ht": "",
@@ -1079,6 +1131,10 @@
     "export_settings_tooltip": {
       "ht": "",
       "at": "Enregistrez vos préférences, votre dossier Star Citizen et vos modifications de texte personnalisées dans un petit fichier zip de sauvegarde (quelques Ko). Conservez-le n'importe où (drive cloud, clé USB) et importez-le plus tard, sur n'importe quelle version de Smart Citizen, pour restaurer vos paramètres."
+    },
+    "export_settings_about": {
+      "ht": "",
+      "at": "Enregistrez vos préférences, votre dossier Star Citizen et vos modifications de texte personnalisées dans un petit fichier zip de sauvegarde (quelques Ko)."
     },
     "import_settings_btn": {
       "ht": "",
@@ -3641,7 +3697,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Le bouton Extraire depuis Data.p4k se trouve ici. C'est l'unique source des textes de base et des données d'enrichissements ; relancez-le après chaque patch du jeu pour actualiser."
+        "at": "Le bouton Extraire depuis Data.p4k se trouve ici. C'est l'unique source des textes de base ; relancez-le après chaque patch du jeu pour actualiser."
       }
     },
     "cfg_tools": {

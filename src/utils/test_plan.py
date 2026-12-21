@@ -70,6 +70,19 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "4.0.1: the Config tab on one page",
+        "items": [
+            "Open the Config tab in a full size window: everything is on one page, with no scrolling. Make the window narrow: the right side moves under the left one.",
+            "Set Installation to a folder without the game: the card on top turns red and offers Verify Install Location and Browse. Set it back: the card is as it was.",
+            "Click Generate Enhancements, press Esc and pick Run in Background. On Config the card is blue and says why the folders, channel and language are greyed out until it is done.",
+            "Point at a button or a line of text: the box with its explanation is one or a few long lines, not a small square.",
+            "Click the words Minimize to Tray or Disable Tutorial instead of the box beside them: the box ticks, and another click unticks it.",
+            "Turn the mouse wheel over the Channel, Language, Theme and Font size lists: the page scrolls and none of them changes.",
+            "Switch the theme, then the language: the whole tab follows, the buttons still line up and no text is cut off.",
+            "Portable version only: App data folder is greyed out, and pointing at it says the portable version keeps its data next to the program.",
+        ],
+    },
+    {
         "title": "Install, What's New and Test Plan notes",
         "items": [
             "Run the installer: Windows shows Osiris DevWorks, LLC as the verified publisher, and Smart App Control does not block it.",

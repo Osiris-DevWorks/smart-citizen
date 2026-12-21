@@ -136,7 +136,7 @@ I testi di gioco in lingue diverse dall'inglese sono traduzioni della community:
 ## Avvio rapido
 
 1. **Primo avvio**: l'app rileva automaticamente la tua installazione di Star Citizen (modificabile nella scheda **Config**)
-2. **Estrai**: fai clic su **Estrai da Data.p4k** nella scheda Config per decomprimere la localizzazione originale e i dati delle entità DataForge dal tuo gioco installato — i testi si caricano automaticamente nella tabella al termine dell'estrazione
+2. **Estrai**: fai clic su **Estrai da Data.p4k** nella scheda Config per decomprimere la localizzazione originale dal tuo gioco installato — i testi si caricano automaticamente nella tabella al termine dell'estrazione
 3. **Modifica i testi**: usa gli strumenti di ricerca e filtro, poi fai doppio clic su qualsiasi cella Valore personalizzato per personalizzare il testo
 4. **Applica**: fai clic su **Applica Miglioramenti** — le tue modifiche vengono salvate e applicate con un backup automatico
 5. **Miglioramenti (opzionale)**: apri la scheda Miglioramenti per attivare le sovrapposizioni di statistiche per navi, componenti, armi e ricompense di missione

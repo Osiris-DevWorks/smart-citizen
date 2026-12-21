@@ -136,7 +136,7 @@ The non-English game strings are community translations:
 ## Quick Start
 
 1. **First Launch**: App auto-detects your Star Citizen installation (editable in the **Config** tab)
-2. **Extract**: Click **Extract from Data.p4k** in the Config tab to unpack stock localization + DataForge entity data from your installed game — the strings load into the table automatically when extraction finishes
+2. **Extract**: Click **Extract from Data.p4k** in the Config tab to unpack stock localization from your installed game — the strings load into the table automatically when extraction finishes
 3. **Edit Strings**: Use the search and filter tools, then double-click any Custom Value cell to customize text
 4. **Apply**: Click **Apply Enhancements** — your changes are saved and applied with an automatic backup
 5. **Enhancements (Optional)**: Open the Enhancements tab to enable stat overlays for ships, components, weapons, and mission rewards

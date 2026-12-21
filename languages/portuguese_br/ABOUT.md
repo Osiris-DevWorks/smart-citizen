@@ -138,7 +138,7 @@ As strings do jogo em idiomas diferentes do inglês são traduções da comunida
 ## Início Rápido
 
 1. **Primeiro Uso**: o app detecta automaticamente sua instalação do Star Citizen (editável na aba **Config**)
-2. **Extrair**: clique em **Extrair do Data.p4k** na aba Config para descompactar a localização original e os dados de entidades do DataForge do jogo instalado; as strings carregam na tabela automaticamente quando a extração termina
+2. **Extrair**: clique em **Extrair do Data.p4k** na aba Config para descompactar a localização original do jogo instalado; as strings carregam na tabela automaticamente quando a extração termina
 3. **Editar Strings**: use a busca e os filtros, depois dê um duplo clique em qualquer célula de Valor Personalizado para personalizar o texto
 4. **Aplicar**: clique em **Aplicar Aprimoramentos**; suas mudanças são salvas e aplicadas com backup automático
 5. **Aprimoramentos (Opcional)**: abra a aba Aprimoramentos para ativar sobreposições de estatísticas de naves, componentes, armas e recompensas de missão
