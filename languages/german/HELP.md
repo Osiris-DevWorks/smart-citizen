@@ -240,7 +240,7 @@ Der **FAQ**-Tab beantwortet die Fragen, die wir am häufigsten hören, direkt in
 
 ## Tastenkürzel
 
-- **Strg+Umschalt+C** — Gefilterte Zeilen in die Zwischenablage kopieren (Schlüssel=Wert-Format).
+- **Strg+Umschalt+C** — Gefilterte Zeilen in die Zwischenablage kopieren (tabulatorgetrennte Spalten mit einer Kopfzeile, bereit zum Einfügen in eine Tabellenkalkulation).
 
 ## Fehlerbehebung
 

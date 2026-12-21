@@ -242,7 +242,7 @@ L'onglet **FAQ** répond aux questions qu'on nous pose le plus souvent, directem
 
 ## Raccourcis clavier
 
-- **Ctrl+Shift+C** : copier les lignes filtrées dans le presse-papiers (format clé=valeur).
+- **Ctrl+Shift+C** : copier les lignes filtrées dans le presse-papiers (colonnes séparées par des tabulations avec une ligne d'en-tête, prêtes à coller dans un tableur).
 
 ## Dépannage
 

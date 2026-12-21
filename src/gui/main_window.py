@@ -8342,8 +8342,11 @@ class MainWindow(QMainWindow):
                 continue
 
             entry = self.entries[entry_idx]
-            line = f"{entry.key}\t{entry.original_value}\t{entry.original_value}\t{entry.custom_value}\t{entry.status}"
-            lines.append(line)
+            # Original Value is the stock text, the table's Default Value. It
+            # used to be the Current Value text again.
+            lines.append("\t".join((
+                entry.key, self.default_values.get(entry.key, ""), entry.original_value,
+                entry.custom_value, entry.status)))
 
         if len(lines) <= 1:
             QMessageBox.information(self, tr("dialogs.copy_filtered_title"), tr("dialogs.copy_filtered_empty"))

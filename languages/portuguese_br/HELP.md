@@ -242,7 +242,7 @@ A aba **FAQ** responde às perguntas que mais recebemos, direto no app: quais ar
 
 ## Atalhos de Teclado
 
-- **Ctrl+Shift+C**: copiar as linhas filtradas para a área de transferência (formato chave=valor).
+- **Ctrl+Shift+C**: copiar as linhas filtradas para a área de transferência (colunas separadas por tabulação com uma linha de cabeçalho, prontas para colar em uma planilha).
 
 ## Solução de Problemas
 

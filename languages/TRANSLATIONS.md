@@ -1232,6 +1232,10 @@ Every commodity without typing (Amr, after the first build): the commodity box b
 
 The 31 detached tab and layout texts (`sco.section_layouts`, `sco.drop_to_detach`, `sco.detached_put_back`, `sco.layout*`, `sco.arrange_*`, `sco.layouts_*`, and `overlay.layouts_*`, `overlay.layout_*`, `overlay.arrange_*`, `overlay.put_all_back`) and their Help bullet were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty). All of it is open for review.
 
+## Copy Filtered's Help line (4.0.1)
+
+Help said Ctrl+Shift+C copies the filtered rows in key=value format, in English and the 11 translated `HELP.md` files, while it copies tab-separated columns with a heading row (#686). The bracket at the end of that line was rewritten in `docs/HELP.md` and AI-written by **Claude** in the 11 translated `HELP.md` files, the rest of each line kept as it was. Not back-translated, open for review.
+
 ## 4.0.0 pre-release docs pass
 
 The overlay follows the monitor Star Citizen is on (#573), so "on your main screen" was taken out of the tour's overlay step (`tutorial.overlay.description`) and the Help's overlay paragraph in every language, with the rest of each sentence kept as it was. The Legal tab's local data list gained a Smart Sync bullet, and its network section now says five cases (it lists five since the Commodity tab). Both were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and are open for review.
