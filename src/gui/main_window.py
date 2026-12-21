@@ -8017,6 +8017,7 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         """Save state and overrides, and stop a running extraction (#471)
         or enhancement generation, before closing."""
+        self._finish_open_cell()
         # Let a running already-applied check finish first: its verdict feeds
         # the unapplied-changes warning below, and the thread must be gone
         # before exit.
@@ -8400,6 +8401,12 @@ class MainWindow(QMainWindow):
     def edit_cell(self, proxy_row: int):
         """Edit custom value cell."""
         self.table.edit(self._model.index(proxy_row, COL_CUSTOM))
+
+    def _finish_open_cell(self) -> None:
+        """Take what is in a cell of the table that is still open, as a click
+        anywhere else does."""
+        if self.table.state() == QAbstractItemView.State.EditingState:
+            self.table.setFocus()
 
     def reset_to_original(self, proxy_row: int):
         """Reset custom value to original."""
@@ -8898,6 +8905,7 @@ class MainWindow(QMainWindow):
         the tag. The eligible-name set + filter metadata are built separately by
         `_rebuild_blueprint_metadata` (cached, not rescanned here). Weaves the
         [BP Complete] title tag the same way (`_bp_complete_titles`)."""
+        self._finish_open_cell()        # the table starts afresh below, which closes it
         from src.utils.owned_items import (
             BP_TITLE_TAG, apply_bp_complete_to_title, apply_owned_to_value, bp_title_tag,
             enclosings_from_tag_configs, has_bp_complete_tag,

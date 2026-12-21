@@ -366,6 +366,7 @@ class _Window:
         self._blueprint_meta = {}
         self._sco_overlay = None
         self._model = MagicMock()
+        self._finish_open_cell = MagicMock()
         self.marked_dirty = 0
 
     def _bp_header(self):
