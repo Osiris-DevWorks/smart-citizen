@@ -28,7 +28,7 @@ from src.gui import main_window
 from src.gui.main_window import MainWindow
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
-from tests.gui_window import build_main_window, retire_main_window
+from tests.gui_window import build_main_window, retire_main_window, seed_strings
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
@@ -291,20 +291,6 @@ class _Box:
     warning = information = critical = question
 
 
-def _seed_strings(user_text: str):
-    """A base.ini and user.ini for the active channel, with the sources
-    pointed at them."""
-    base = AppSettings.get_base_ini_path()
-    base.parent.mkdir(parents=True, exist_ok=True)
-    base.write_text("k_one=Stock one\nk_two=Stock two\n", encoding="utf-8")
-    AppSettings.set_source_path(AppSettings.SOURCE_GLOBAL, str(base))
-    user_ini = AppSettings.get_user_ini_path()
-    user_ini.parent.mkdir(parents=True, exist_ok=True)
-    user_ini.write_text(user_text, encoding="utf-8")
-    AppSettings.set_source_path(AppSettings.SOURCE_USER, str(user_ini))
-    return user_ini
-
-
 def _seed_p4k() -> None:
     """A Data.p4k, which the category question needs before it asks."""
     p4k = AppSettings.get_p4k_path()
@@ -381,7 +367,7 @@ class TestApplyWritesTheTicksOnScreen:
                             staticmethod(lambda: str(game.parent)))
         monkeypatch.setattr(AppSettings, "get_global_ini_path",
                             staticmethod(lambda language=None: game))
-        user_ini = _seed_strings("k_one=Mine\n")
+        user_ini = seed_strings("k_one=Mine\n")
         window.perform_merge_and_reload()
         row = next(r for r in range(window._model.rowCount())
                    if window.entries[window._entry_index_for_row(r)].key == "k_one")
@@ -404,7 +390,7 @@ class TestAPendingTickLightsApply:
         checks = []
         monkeypatch.setattr(window, "_refresh_apply_dirty_after_reload",
                             lambda: checks.append("check"))
-        _seed_strings("k_one=Mine\n")
+        seed_strings("k_one=Mine\n")
         window.perform_merge_and_reload()    # the first load
         checks.clear()
         window._initial_load_done = True
@@ -430,7 +416,7 @@ class TestAPendingTickLightsApply:
         monkeypatch.setattr(window, "_refresh_apply_dirty_after_reload",
                             lambda: checks.append("check"))
         if state != "nothing loaded":
-            _seed_strings("k_one=Mine\n")
+            seed_strings("k_one=Mine\n")
             window.perform_merge_and_reload()
             checks.clear()
         if state == "a load running":
@@ -474,7 +460,7 @@ class TestGenerateFollowsTheTicks:
         unticked and ticked again: both go back."""
         monkeypatch.setattr(window, "_refresh_apply_dirty_after_reload",
                             lambda: window._apply_applied_state_verdict(True))
-        _seed_strings("k_one=Mine\n")
+        seed_strings("k_one=Mine\n")
         window.perform_merge_and_reload()    # the first load
         window._initial_load_done = True
         window._apply_applied_state_verdict(True)
@@ -627,7 +613,7 @@ class TestGenerateFollowsTheTicks:
                             staticmethod(lambda: str(game.parent)))
         monkeypatch.setattr(AppSettings, "get_global_ini_path",
                             staticmethod(lambda language=None: game))
-        _seed_strings("")
+        seed_strings("")
         window.perform_merge_and_reload()
         tab = window.enhancements_tab
         tab.mark_enhancements_clean()
@@ -736,7 +722,7 @@ class TestARunningJobKeepsPendingTicksPending:
                             staticmethod(lambda: str(game.parent)))
         monkeypatch.setattr(AppSettings, "get_global_ini_path",
                             staticmethod(lambda language=None: game))
-        _seed_strings("")
+        seed_strings("")
         window.perform_merge_and_reload()
         tab = window.enhancements_tab
         tab._enhancements_checkboxes[COMMODITIES].setChecked(False)
@@ -758,7 +744,7 @@ class TestARunningJobKeepsPendingTicksPending:
                             staticmethod(lambda: str(game.parent)))
         monkeypatch.setattr(AppSettings, "get_global_ini_path",
                             staticmethod(lambda language=None: game))
-        _seed_strings("")
+        seed_strings("")
         window.perform_merge_and_reload()
         window.enhancements_tab.set_changes_locked(True, "a job is running")
 
@@ -823,7 +809,7 @@ class TestTheCategoryQuestionKeepsOtherTicks:
         pending, and the generation that follows saves it off."""
         from PyQt6.QtWidgets import QCheckBox, QDialog
 
-        _seed_strings("")
+        seed_strings("")
         _seed_p4k()
         tab = window.enhancements_tab
         tab._enhancements_checkboxes[COMMODITIES].setChecked(False)
@@ -853,7 +839,7 @@ class TestTheCategoryQuestionKeepsOtherTicks:
         left out most often."""
         from PyQt6.QtWidgets import QCheckBox, QDialog, QLabel
 
-        _seed_strings("")
+        seed_strings("")
         _seed_p4k()
         _seed_generated_output()
         monkeypatch.setattr(window, "_out_of_date_build_key", lambda: "build-2")
@@ -884,7 +870,7 @@ class TestTheCategoryQuestionKeepsOtherTicks:
         nothing is asked and no answer is kept for the session."""
         from PyQt6.QtWidgets import QDialog
 
-        _seed_strings("")
+        seed_strings("")
         _seed_p4k()
         for box in window.enhancements_tab._enhancements_checkboxes.values():
             box.setChecked(False)

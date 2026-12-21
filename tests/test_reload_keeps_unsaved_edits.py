@@ -41,11 +41,9 @@ from src.utils import settings_profile, user_ini_manager
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
 from src.utils.user_ini_manager import backup_user_ini
-from tests.gui_window import build_main_window, retire_main_window
+from tests.gui_window import build_main_window, retire_main_window, seed_strings
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
-
-BASE = "k_one=Stock one\nk_two=Stock two\n"
 
 
 class _Box:
@@ -61,19 +59,6 @@ class _Box:
     warning = question
     information = question
     critical = question
-
-
-def _seed(user_text: str):
-    """This channel's base.ini and user.ini, with the sources pointed at them."""
-    base = AppSettings.get_base_ini_path()
-    base.parent.mkdir(parents=True, exist_ok=True)
-    base.write_text(BASE, encoding="utf-8")
-    AppSettings.set_source_path(AppSettings.SOURCE_GLOBAL, str(base))
-    user_ini = AppSettings.get_user_ini_path()
-    user_ini.parent.mkdir(parents=True, exist_ok=True)
-    user_ini.write_text(user_text, encoding="utf-8")
-    AppSettings.set_source_path(AppSettings.SOURCE_USER, str(user_ini))
-    return user_ini
 
 
 def _seed_enhancements(text: str) -> None:
@@ -247,7 +232,7 @@ class TestAClearedOverrideStaysCleared:
         """Reset to Original lives in memory until Apply saves it. A reload
         (a finished Generate, the category Apply button) used to bring the
         override straight back from the old user.ini."""
-        _seed("k_one=Mine\n")
+        seed_strings("k_one=Mine\n")
         window.perform_merge_and_reload()
         assert _entry(window, "k_one").custom_value == "Mine"
 
@@ -260,7 +245,7 @@ class TestAClearedOverrideStaysCleared:
 
     @pytest.mark.parametrize("reload", ["sync", "async"])
     def test_an_emptied_cell_survives_a_reload(self, window, reload):
-        _seed("k_one=Mine\n")
+        seed_strings("k_one=Mine\n")
         window.perform_merge_and_reload()
         _edit(window, "k_one", "")
         assert _entry(window, "k_one").status == "Unmodified"
@@ -274,7 +259,7 @@ class TestAClearedOverrideStaysCleared:
     def test_the_next_apply_writes_the_reset(self, window, game):
         """What the bug cost: the override came back, and Apply then saved
         it to user.ini and wrote it into the game."""
-        user_ini = _seed("k_one=Mine\n")
+        user_ini = seed_strings("k_one=Mine\n")
         window.perform_merge_and_reload()
         window.reset_to_original(_row(window, "k_one"))
         window.perform_merge_and_reload()
@@ -293,7 +278,7 @@ class TestAClearedRowReadsAsALoadWould:
 
     @pytest.mark.parametrize("reload", ["none", "sync", "async"])
     def test_a_reset_enhanced_row_reads_enhanced(self, window, reload):
-        _seed("k_one=Mine\n")
+        seed_strings("k_one=Mine\n")
         _seed_enhancements("k_one=Enhanced one\n")
         window.perform_merge_and_reload()
         assert _entry(window, "k_one").status == "Modified"
@@ -309,7 +294,7 @@ class TestAClearedRowReadsAsALoadWould:
     @pytest.mark.parametrize("reload", ["none", "sync", "async"])
     @pytest.mark.parametrize("where", ["cell", "editor dock"])
     def test_an_emptied_enhanced_value_reads_enhanced(self, window, where, reload):
-        _seed("k_one=Mine\n")
+        seed_strings("k_one=Mine\n")
         _seed_enhancements("k_one=Enhanced one\n")
         window.perform_merge_and_reload()
 
@@ -348,7 +333,7 @@ class TestAClearedRowReadsAsALoadWould:
         discovered items off Apply leaves New keys out. Read as Unmodified,
         a reset one went into the merge."""
         assert AppSettings.get_include_new_lines() is False
-        _seed("k_new=Mine new\n")
+        seed_strings("k_new=Mine new\n")
         _seed_enhancements("k_new=Discovered\n")
         window.perform_merge_and_reload()
 
@@ -365,7 +350,7 @@ class TestUnsavedEditsStillSurvive:
     def test_an_edit_survives_two_reloads(self, window, reload):
         """The reload's whole point, kept: an edit not yet applied stays,
         and still counts as unsaved at the reload after that."""
-        _seed("")
+        seed_strings("")
         window.perform_merge_and_reload()
         _edit(window, "k_two", "Edited")
 
@@ -386,7 +371,7 @@ class TestAnUnreadUserIniIsNotTrusted:
     @pytest.mark.parametrize("reload", ["sync", "async"])
     def test_the_table_keeps_its_overrides(self, window, game, monkeypatch, caplog,
                                            reload, failure):
-        user_ini = _seed("k_one=Mine\n")
+        user_ini = seed_strings("k_one=Mine\n")
         window.perform_merge_and_reload()
         _edit(window, "k_two", "Edited")
 
@@ -405,7 +390,7 @@ class TestAnUnreadUserIniIsNotTrusted:
     def test_it_keeps_the_record_too(self, window, monkeypatch, reload, failure):
         """What user.ini held stays recorded, so a Reset to Original after
         that reload is still a change at the next one that reads user.ini."""
-        user_ini = _seed("k_one=Mine\n")
+        user_ini = seed_strings("k_one=Mine\n")
         window.perform_merge_and_reload()
         _reload_unread(window, monkeypatch, user_ini, reload, failure)
         assert window._saved_overrides == {"k_one": "Mine"}
@@ -460,7 +445,7 @@ class TestAFailedSaveKeepsUserIni:
 
     def test_import_settings(self, window, tmp_path, monkeypatch):
         """Import Settings writes each channel's user.ini from the backup."""
-        user_ini = _seed("k_one=Mine\n")
+        user_ini = seed_strings("k_one=Mine\n")
         before = user_ini.read_bytes()
         backup = tmp_path / "settings.zip"
         settings_profile.write_profile_zip(
@@ -481,7 +466,7 @@ class TestAFailedSaveKeepsUserIni:
         assert len(boxes) == 1
 
     def test_the_favourite_prefix_migration(self, window, monkeypatch):
-        user_ini = _seed("k_one=*Mine\n")
+        user_ini = seed_strings("k_one=*Mine\n")
         before = user_ini.read_bytes()
         tab = window.enhancements_tab
         assert tab._loaded_prefix == "*"
@@ -501,7 +486,7 @@ class TestAFailedSaveKeepsUserIni:
     def test_the_favourite_prefix_migration_sweeps_old_temps(self, window):
         """It writes through write_user_ini_text, as every user.ini write
         does, so it sweeps a temp a killed write left beside user.ini too."""
-        user_ini = _seed("k_one=*Mine\n")
+        user_ini = seed_strings("k_one=*Mine\n")
         left = user_ini.with_name(f"{atomic_io.TEMP_PREFIX}0123abcd{atomic_io.TEMP_SUFFIX}")
         left.write_text("k_one=*Mi", encoding="utf-8")
         then = time.time() - atomic_io.STALE_TEMP_AGE_S - 60
@@ -540,7 +525,7 @@ class TestAFileWrittenOutsideTheTableWins:
         """Restore user.ini writes the snapshot and reloads. The table's own
         value for the key used to win, so nothing it already had changed, and
         then a Reset to Original of that key not yet applied."""
-        user_ini = _seed("k_one=Old\n")
+        user_ini = seed_strings("k_one=Old\n")
         assert backup_user_ini(user_ini) is not None
         user_ini.write_text("k_one=Mine\n", encoding="utf-8")
         _async_reload(window)    # the startup load
@@ -560,7 +545,7 @@ class TestAFileWrittenOutsideTheTableWins:
         that fails leaves the table as it is (_on_loading_error), which used
         to keep such an override there for the next Apply to save into the
         restored user.ini."""
-        user_ini = _seed("k_one=Old\n")
+        user_ini = seed_strings("k_one=Old\n")
         assert backup_user_ini(user_ini) is not None
         user_ini.write_text("k_one=Mine\nk_two=Saved\n", encoding="utf-8")
         _async_reload(window)    # the startup load
@@ -580,7 +565,7 @@ class TestAFileWrittenOutsideTheTableWins:
         """Import INI writes the merged user.ini and reloads. A conflict
         resolved to the imported value used to lose to the table's old one,
         and then to a Reset to Original of that key not yet applied."""
-        _seed("k_one=Mine\n")
+        seed_strings("k_one=Mine\n")
         _async_reload(window)    # the startup load
         if reset_first:
             window.reset_to_original(_row(window, "k_one"))
@@ -609,7 +594,7 @@ class TestAFileWrittenOutsideTheTableWins:
         """A conflict kept as it is (Keep Current, the dialog's default)
         leaves user.ini's value, so the import changed nothing there and the
         table's own change of that key, not yet applied, stays."""
-        user_ini = _seed("k_one=Mine\n")
+        user_ini = seed_strings("k_one=Mine\n")
         _async_reload(window)    # the startup load
         if change == "edit":
             _edit(window, "k_one", "Edited")
@@ -637,7 +622,7 @@ class TestAResetUserIniIsRecorded:
     def test_a_restore_after_it_restores(self, window, monkeypatch, caplog):
         """With nothing saved before it: the reset's own snapshot is the one
         Restore user.ini lists (it listed none, found in testing)."""
-        user_ini = _seed("k_one=Mine\n")
+        user_ini = seed_strings("k_one=Mine\n")
         _async_reload(window)    # the startup load
         _pick_oldest_snapshot(monkeypatch)
 
@@ -656,7 +641,7 @@ class TestAResetUserIniIsRecorded:
         Reset set it aside and reported a reset that Restore user.ini could
         not undo, since an empty file leaves no snapshot (the user's test).
         It now shows the nothing-to-reset box and changes nothing."""
-        user_ini = _seed("")
+        user_ini = seed_strings("")
         _async_reload(window)    # the startup load
         boxes = []
         monkeypatch.setattr(_Box, "information",
@@ -675,7 +660,7 @@ class TestAResetUserIniIsRecorded:
         size Windows will not give is not known to be either, so Reset asks
         as usual, with the size unknown, and a reset that then fails reports
         its own error."""
-        user_ini = _seed("k_one=Mine\n")
+        user_ini = seed_strings("k_one=Mine\n")
         _async_reload(window)    # the startup load
         boxes = []
         monkeypatch.setattr(_Box, "information",
@@ -700,7 +685,7 @@ class TestAResetUserIniIsRecorded:
     @pytest.mark.parametrize("reload", ["sync", "async"])
     def test_the_backup_renamed_back_is_read(self, window, caplog, reload):
         """What the Reset dialog says to do to undo it."""
-        user_ini = _seed("k_one=Mine\n")
+        user_ini = seed_strings("k_one=Mine\n")
         _async_reload(window)    # the startup load
 
         with caplog.at_level(logging.WARNING, logger=main_window.logger.name):
@@ -730,7 +715,7 @@ class TestImportSettingsRestartLater:
         it is (_on_loading_error): the table already holds the import then.
         A close while the reload runs saves nothing, since closeEvent skips
         the autosave while the loader runs."""
-        user_ini = _seed("k_one=Mine\nk_two=Saved\n")
+        user_ini = seed_strings("k_one=Mine\nk_two=Saved\n")
         _async_reload(window)    # the startup load
         if reload_fails:
             monkeypatch.setattr(window, "_show_loading_progress", lambda *_a, **_k: None)
@@ -756,7 +741,7 @@ class TestImportSettingsRestartLater:
         holds (k_one), an override the user had not changed goes with the
         file it came from (k_two), and an unapplied change to a key the
         import does not hold stays."""
-        user_ini = _seed("k_one=Mine\nk_two=Saved\n")
+        user_ini = seed_strings("k_one=Mine\nk_two=Saved\n")
         _async_reload(window)    # the startup load
         if edited:
             _edit(window, edited, "Edited")
@@ -777,7 +762,7 @@ class TestImportSettingsRestartLater:
         with only a comment). That is what the import wrote, not a file the
         reload could not read, so the old override goes, with nothing logged
         at WARNING."""
-        _seed("k_one=Mine\n")
+        seed_strings("k_one=Mine\n")
         _async_reload(window)    # the startup load
 
         with caplog.at_level(logging.WARNING, logger=main_window.logger.name):
@@ -794,7 +779,7 @@ class TestImportSettingsRestartLater:
         from the file just written, a read another program blocked for a
         moment (an antivirus scan, a sync client) parsed as no overrides, and
         a reload blocked the same way then kept nothing of the import."""
-        user_ini = _seed("k_one=Mine\n")
+        user_ini = seed_strings("k_one=Mine\n")
         _async_reload(window)    # the startup load
         real = ini_io.read_bytes_retrying
 
@@ -814,7 +799,7 @@ class TestImportSettingsRestartLater:
 
     def test_restart_now_still_restarts(self, window, tmp_path, monkeypatch):
         """And leaves the table alone, since the window is closing."""
-        _seed("k_one=Mine\n")
+        seed_strings("k_one=Mine\n")
         _async_reload(window)    # the startup load
 
         offered, restarts = _import_settings(
@@ -833,7 +818,7 @@ class TestImportSettingsRestartLater:
         user.ini at the next close or Apply, over the import or PTU's own
         overrides. Shutting the box restarts too."""
         AppSettings.set_active_channel("LIVE")
-        _seed("k_one=Mine\n")
+        seed_strings("k_one=Mine\n")
         _async_reload(window)    # the startup load
 
         offered, restarts = _import_settings(
@@ -850,10 +835,10 @@ class TestAChannelSwitchCarriesTheOverrides:
         (they reach its user.ini at the next Apply). Only a reload of the same
         user.ini narrows what it restores."""
         AppSettings.set_active_channel("LIVE")
-        _seed("k_one=Live mine\n")
+        seed_strings("k_one=Live mine\n")
         window.perform_merge_and_reload()
         AppSettings.set_active_channel("PTU")
-        _seed("k_two=Ptu mine\n")
+        seed_strings("k_two=Ptu mine\n")
         monkeypatch.setattr(window, "_check_p4k_freshness", lambda **_k: False)
         monkeypatch.setattr(window, "_maybe_prompt_dataforge_refresh", lambda *_a, **_k: None)
 
@@ -867,7 +852,7 @@ class TestApplyRecordsWhatItSaved:
     def test_an_applied_edit_loses_to_a_later_restore(self, window, game):
         """After Apply saved an edit it is in user.ini, so a file written
         later (a restore) wins over it at the next reload."""
-        user_ini = _seed("")
+        user_ini = seed_strings("")
         window.perform_merge_and_reload()
         _edit(window, "k_two", "Edited")
         assert window.apply_to_game() is True
@@ -882,7 +867,7 @@ class TestApplyRecordsWhatItSaved:
         """Apply that could not save user.ini (a locked file, Controlled
         Folder Access) records nothing, so the next reload keeps the edit.
         user.ini holds another override, so that reload is trusted."""
-        _seed("k_one=Mine\n")
+        seed_strings("k_one=Mine\n")
         window.perform_merge_and_reload()
         _edit(window, "k_two", "Edited")
 
@@ -902,7 +887,7 @@ class TestApplyRecordsWhatItSaved:
         Apply must not record it as saved. When the stock text then changes,
         the reload keeps the user's text as an override. user.ini holds
         another override, so that reload is trusted."""
-        user_ini = _seed("k_two=Mine\n")
+        user_ini = seed_strings("k_two=Mine\n")
         window.perform_merge_and_reload()
         _edit(window, "k_one", "Stock one")
         assert window.apply_to_game() is True
