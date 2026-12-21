@@ -40,6 +40,8 @@ PORT_TRIES = 10
 WATCHING_S = 5.0
 # The largest action body read; a search box's text is far shorter.
 MAX_ACTION_BYTES = 16 * 1024
+# What a refused request may still send before the connection closes.
+DRAIN_BYTES, DRAIN_SECONDS = 1024 * 1024, 1.0
 
 # The files the page is made of: served path -> content type.
 PAGE_FILES = {
@@ -284,6 +286,28 @@ def _handler_for(server: TabletServer):
                 self.send_header("Connection", "close")
                 self.close_connection = True
             self.end_headers()
+            if code >= 400:
+                self._let_go()
+
+        def _let_go(self) -> None:
+            """Send the answer off, then drop what the device still sends.
+
+            Closed with a body left unread, Windows resets the connection, and
+            the device can lose the answer before it reads it. So the answer
+            goes first and the rest is read and thrown away, a little at most
+            and for a moment at most, never parsed."""
+            try:
+                self.wfile.flush()
+                self.connection.shutdown(socket.SHUT_WR)
+                self.connection.settimeout(DRAIN_SECONDS)
+                left = DRAIN_BYTES
+                while left > 0:
+                    chunk = self.connection.recv(min(left, 65536))
+                    if not chunk:
+                        break
+                    left -= len(chunk)
+            except OSError:
+                pass
 
         def _send(self, body: bytes, content_type: str) -> None:
             self.send_response(200)
