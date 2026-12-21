@@ -3754,7 +3754,11 @@ class MainWindow(QMainWindow):
         """Record what save_user_ini just wrote from *entries*, the overrides
         that differ from their original, as what user.ini now holds (see
         ``_snapshot_pending_user_edits``)."""
-        self._saved_overrides = {e.key: e.custom_value for e in entries if e.is_modified}
+        self._remember_user_ini({e.key: e.custom_value for e in entries if e.is_modified})
+
+    def _remember_user_ini(self, overrides: dict) -> None:
+        """Record *overrides*, ``{key: value}``, as what user.ini now holds."""
+        self._saved_overrides = overrides
         self._saved_overrides_source = AppSettings.get_source_path(AppSettings.SOURCE_USER)
 
     def _take_replaced_user_ini(self, written: dict) -> None:
@@ -9348,13 +9352,16 @@ class MainWindow(QMainWindow):
 
         Only the keys another PC changed are touched, so an edit not yet
         applied here to another string stays; one to the same string loses
-        to the newer edit. What was written is recorded as saved (#531), and
-        Apply lights up, since the game file does not have it yet.
+        to the newer edit. *wanted* is all that user.ini now holds, and is
+        recorded as that (#531): recording only what changed made every other
+        override here count as unsaved. Apply lights up, since the game file
+        does not have it yet.
         """
         changed = {key for key in set(have) | set(wanted) if have.get(key) != wanted.get(key)}
         if not changed or not self.entries:
             return
-        touched = []
+        self._remember_user_ini(wanted)
+        touched = False
         for idx, entry in enumerate(self.entries):
             if entry.key not in changed:
                 continue
@@ -9364,9 +9371,8 @@ class MainWindow(QMainWindow):
                                 else "Unmodified")
             else:
                 entry.status = status_without_override(entry, self.default_values)
-            touched.append(entry)
+            touched = True
             self._model.notify_entry_changed(idx)
-        self._remember_saved_overrides(touched)
         if touched:
             self._mark_apply_dirty()
 
