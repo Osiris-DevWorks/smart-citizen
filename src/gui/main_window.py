@@ -2639,9 +2639,11 @@ class MainWindow(QMainWindow):
         hints = [header.sectionSizeHint(i) for i in range(count)]
         # That is the heading's width. These two columns hold words from a
         # short list, so they are made wide enough for the longest of them,
-        # wherever in the table it is ("Unmodified" was always cut off).
+        # wherever in the table it is ("Unmodified" was always cut off). Each
+        # category's label is looked up once: a lookup for every string took
+        # about 70 ms with 90,000 strings.
         for column, words in (
-                (COL_CATEGORY, {category_label(e.category) for e in self.entries}),
+                (COL_CATEGORY, {category_label(c) for c in {e.category for e in self.entries}}),
                 (COL_STATUS, {status_label(status) for status in STATUS_LABEL_KEYS})):
             hints[column] = max(hints[column], widest_text(self.table, words))
         self._section_hint_cache = hints
