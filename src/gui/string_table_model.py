@@ -128,6 +128,13 @@ def category_label(category: str) -> str:
     return _label(CATEGORY_LABEL_KEYS, category)
 
 
+def widest_text(view, texts) -> int:
+    """How wide a column of *view* has to be to show any of *texts* whole."""
+    metrics = view.fontMetrics()
+    return (max(map(metrics.horizontalAdvance, texts), default=0)
+            + 2 * metrics.horizontalAdvance("M"))
+
+
 # ---------------------------------------------------------------------------
 # Grouped-sort helpers (moved from main_window.py)
 # ---------------------------------------------------------------------------

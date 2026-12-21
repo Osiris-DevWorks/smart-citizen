@@ -639,6 +639,12 @@ class _Window:
     def apply_filters(self):
         pass
 
+    def _invalidate_section_size_hints(self):
+        pass
+
+    def _apply_default_column_layout(self):
+        pass
+
     def _recompute_owned(self):
         pass
 
