@@ -4429,6 +4429,14 @@ class MainWindow(QMainWindow):
         extraction, and the pipeline would refuse an Apply Now then. An
         Apply Now answered after a job started under the open question is
         put off the same way, so the choice is never lost.
+
+        It is the start's enhancements question too (#657): the imported
+        settings say which categories to build, and Apply Now builds them.
+        Its answer stands for _check_enhancements_freshness's for the rest of
+        the session, Later as a Skip and Apply Now as a Generate, and that
+        check asks nothing while this question is still to come. The string
+        load starts just before this question and finished inside its event
+        loop, and the check opened its category question on top of it.
         """
         if not AppSettings.get_post_import_apply_pending():
             return
@@ -4445,6 +4453,10 @@ class MainWindow(QMainWindow):
             )
             self.tabs.setCurrentIndex(self._config_tab_index)
             return
+
+        # Recorded before the box opens (#657): its event loop delivers the
+        # startup load, and the check that load runs must ask nothing.
+        self._enhancements_prompt_answer = False
 
         # Named buttons rather than stock Yes/No: "Apply Now" / "Later" says
         # what each choice does without the body having to end in a question,
@@ -4476,6 +4488,7 @@ class MainWindow(QMainWindow):
             self._ask_after_the_job(self._maybe_prompt_post_import_apply)
             self.statusBar().showMessage(tr("extract.locked_while_job_runs"))
             return
+        self._enhancements_prompt_answer = True    # a Generate (#657)
         self._simple_run_active = True
         self._refresh_job_lock()
         self._run_enhancements_pipeline()
@@ -6720,6 +6733,14 @@ class MainWindow(QMainWindow):
         set is generated. It is recorded before the dialog opens, because the
         dialog's event loop can deliver another load whose call must start
         nothing.
+
+        After Import Settings the post-import question
+        (_maybe_prompt_post_import_apply) is the start's question instead
+        (#657): the imported settings say which categories to build, and it
+        offers to build them. Nothing is asked while Import Settings' flag is
+        set, so while that question is still to come (a box before it at
+        startup, a job that put it off, or the session an import with Restart
+        Later was made in), and its answer is the session's answer.
         """
         if self._close_committed:
             return  # closing (#471): nothing new may start
@@ -6728,6 +6749,10 @@ class MainWindow(QMainWindow):
         if self._job_running():
             # One job at a time (#483): its Generate would be refused. A
             # global.ini extraction's reload asks again when it ends.
+            return
+        if AppSettings.get_post_import_apply_pending():
+            # The post-import question is still to come and asks about the
+            # imported set (#657).
             return
 
         # Only check enabled categories, less any the Enhancements tab has
