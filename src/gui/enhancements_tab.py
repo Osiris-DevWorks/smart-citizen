@@ -326,11 +326,11 @@ class EnhancementsTab(_Texts, QWidget):
         parts.setContentsMargins(0, 0, 0, PAGE_BOTTOM)
         parts.setSpacing(PART_GAP)
         self._tag_builder_pages: dict = {}
-        self._enhancements_group = self._build_enhancements_group()
-        parts.addWidget(self._enhancements_group)
+        # The categories fold as the sections do, but start open.
+        categories = self._build_enhancements_group()
         self._sections = (self._build_missions_section(), self._build_titles_section(),
                           self._build_tag_builder_section(), self._build_favorites_section())
-        for section in self._sections:
+        for section in (categories, *self._sections):
             section.opened.connect(lambda s=section: self._bring_into_view(s))
             parts.addWidget(section)
         # All the room that is left over, or the boxes would take some of it.
@@ -365,7 +365,8 @@ class EnhancementsTab(_Texts, QWidget):
     def show_section(self, part: QWidget) -> None:
         """Open the section *part* is in and bring *part* into view, for the
         tour. The one it opened before closes again."""
-        section = next(one for one in self._sections if one is part or one.isAncestorOf(part))
+        section = next(one for one in (self._enhancements_group, *self._sections)
+                       if one is part or one.isAncestorOf(part))
         before = self._shown_by_the_tour
         if before not in (None, section):
             before.set_open(False)
@@ -496,11 +497,13 @@ class EnhancementsTab(_Texts, QWidget):
             show(bool(keys & changed))
             if keys & changed:
                 sections.add(section)
-        for section in self._sections:
-            section.set_waiting(section in sections)
         categories = (self._waiting_categories() if self._forge_state == FORGE_FRESH else ())
         for key, cb in self._enhancements_checkboxes.items():
             cb.set_waiting(key in categories)
+        if categories:
+            sections.add(self._enhancements_group)
+        for section in (self._enhancements_group, *self._sections):
+            section.set_waiting(section in sections)
 
     def show_progress(self, done: int, total: int, message: str) -> None:
         """How far the running job has come, from its worker's progress."""
@@ -883,13 +886,17 @@ class EnhancementsTab(_Texts, QWidget):
 
     # ── Enhancements ─────────────────────────────────────────────────────────
 
-    def _build_enhancements_group(self) -> TitledBox:
+    def _build_enhancements_group(self) -> Section:
         """Every category in two columns, with its switch, its icon and what it
-        is. An option that counts only with one stands under it."""
+        is. An option that counts only with one stands under it. It folds
+        away as the sections under it do, and closed its line names the
+        categories that are on."""
+        section = self._enhancements_group = Section()
+        self._put(section.setTitle, "enhancements.enhancements_group")
         self._standardize_ship_names_check = self._new_switch(
             "standardize_ship_names", AppSettings.STANDARDIZE_EARNABLE_SHIP_NAMES,
             AppSettings.get_standardize_earnable_ship_names,
-            AppSettings.set_standardize_earnable_ship_names, inset=INSET)
+            AppSettings.set_standardize_earnable_ship_names, section, inset=INSET)
         # #331: annotates every mineable ore's own display name with its base
         # Resource Signature ("Aluminium (RS 4285)"), so the value shows up
         # everywhere the game renders that name -- including the top-right
@@ -901,7 +908,7 @@ class EnhancementsTab(_Texts, QWidget):
         self._rs_ore_name_annotations_check = self._new_switch(
             "rs_ore_name_annotations", AppSettings.RS_ORE_NAME_ANNOTATIONS,
             AppSettings.get_rs_ore_name_annotations, AppSettings.set_rs_ore_name_annotations,
-            inset=INSET)
+            section, inset=INSET)
         under = {"ships": self._standardize_ship_names_check,
                  "missions": self._rs_ore_name_annotations_check}
         self._enhancements_checkboxes: dict = {}
@@ -917,15 +924,21 @@ class EnhancementsTab(_Texts, QWidget):
         # the categories above it.
         stats = self._stats_prepend_check = self._new_switch(
             "stats_prepend", AppSettings.STATS_PREPEND, AppSettings.get_stats_prepend,
-            AppSettings.set_stats_prepend)
+            AppSettings.set_stats_prepend, section)
         stats.toggled.connect(lambda _on: self._show_icon(STATS, stats))
         self._show_icon(STATS, stats)
         columns[0].add(stats)
         widest = max(cb.sizeHint().width() for cb in self._enhancements_checkboxes.values())
         for rows in columns:
             rows.set_name_width(widest)
-        return self._box("enhancements.enhancements_group", "enhancements.categories_desc",
-                         Beside(*columns, gap=HALF_GAP, line_gap=0, slack=(100, 100)))
+        note = Words(NOTE_WIDTH)
+        note.setMinimumHeight(26)
+        self._put(note.setText, "enhancements.categories_desc")
+        section.rows.addWidget(note)
+        section.rows.addLayout(Beside(*columns, gap=HALF_GAP, line_gap=0, slack=(100, 100)))
+        # Open at the start: these are the tab's main switches.
+        section.set_open(True)
+        return section
 
     def _new_category(self, key: str, name: str) -> tuple:
         """A category's switch, and what it is, which works as the switch does."""
@@ -1456,6 +1469,8 @@ class EnhancementsTab(_Texts, QWidget):
         section, and for the titles on the page too. Each kind of tag has its
         own on its page."""
         ticked = {key for key, cb in self._enhancements_checkboxes.items() if cb.isChecked()}
+        self._enhancements_group.set_summary(dim(", ".join(
+            cb.text() for cb in self._enhancements_checkboxes.values() if cb.isChecked())))
         self._missions_section.set_summary(dim(", ".join(
             cb.text() for cb in self._mission_field_checkboxes.values() if cb.isChecked())))
         page = self._titles_page

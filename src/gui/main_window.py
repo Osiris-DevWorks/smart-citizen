@@ -5127,7 +5127,7 @@ class MainWindow(QMainWindow):
             # The whole bar, whose button is not always Generate Enhancements
             "enhancements":          {"target": lambda: self.enhancements_tab._bar,                            "pre_action": _switch_to(enh_tab)},
             # Enhancements tab section deep-dive
-            "enh_categories":        {"target": lambda: self.enhancements_tab._enhancements_group,             "pre_action": _switch_to(enh_tab)},
+            "enh_categories":        {"target": lambda: self.enhancements_tab._enhancements_group,             "pre_action": _open_section("_enhancements_group")},
             "enh_favorites":         {"target": lambda: self.enhancements_tab._favorites_group,                "pre_action": _open_section("_favorites_group")},
             "enh_mission_labels":    {"target": lambda: self.enhancements_tab.mission_labels_group,            "pre_action": _open_section("mission_labels_group")},
             "enh_tag_builder":       {"target": lambda: self.enhancements_tab._tag_builder_group,              "pre_action": _open_section("_tag_builder_group")},

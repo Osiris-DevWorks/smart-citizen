@@ -28,6 +28,14 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "4.1.0: Localization Enhancements folds away",
+        "items": [
+            "Open the Enhancements tab: Localization Enhancements is an expand box like Missions below it, and it starts open.",
+            "Click its title: it closes, and its line lists the categories that are ticked. Untick Journal: Journal leaves that line.",
+            "With it closed, untick a category and tick it back: the orange dot shows on its line while the change waits for Generate.",
+        ],
+    },
+    {
         "title": "4.1.0: overlay tabs on a tablet (#654)",
         "items": [
             "On the Overlay tab open Tablet view, tick its box and start the overlay: a QR code and an address like http://192.168.x.x:8765 show.",

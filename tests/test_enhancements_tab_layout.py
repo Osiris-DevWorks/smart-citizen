@@ -233,6 +233,26 @@ class TestTheSwitches:
         click(about)
         assert (box.isChecked(), told) == (True, [True, False])
 
+    def test_they_fold_away_as_the_sections_do(self, make_tab):
+        """Open at the start, and closed its line names the categories that
+        are on."""
+        tab = make_tab()
+        group, boxes = tab._enhancements_group, tab._enhancements_checkboxes
+        assert group.title() == "Localization Enhancements" and group.is_open()
+        assert all(box.isVisible() for box in boxes.values())
+        click(group._head)
+        assert not group.is_open() and not any(box.isVisible() for box in boxes.values())
+        assert plain(group.summary()) == ", ".join(AppSettings.ENHANCEMENT_LABELS.values())
+        boxes["journal"].click()
+        assert "Journal" not in plain(group.summary())
+
+    def test_a_waiting_category_puts_a_dot_on_its_line(self, make_tab):
+        tab = make_tab()
+        group = tab._enhancements_group
+        assert not group.is_waiting()
+        tab._enhancements_checkboxes["journal"].click()
+        assert group.is_waiting()
+
     def test_an_option_stands_under_its_category(self, make_tab):
         """Its box under the icon, so its name lines up with the names."""
         tab = make_tab()
