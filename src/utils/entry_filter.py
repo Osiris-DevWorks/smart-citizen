@@ -16,6 +16,13 @@ from src.utils.ship_sort_prefix import get_order
 logger = logging.getLogger(__name__)
 
 
+def lowered(text: str) -> str:
+    """*text* in small letters, as a search compares it. Python makes the small
+    form of the Turkish İ two characters, an i and a dot above it, which hid it
+    from a search for i."""
+    return text.replace("İ", "i").lower()
+
+
 def filter_entry_indices(
     entries: list[StringEntry],
     default_values: dict[str, str],
@@ -91,10 +98,10 @@ def filter_entry_indices(
     # string_table_model. Closures over default_values / favorite_prefix —
     # safe because both are parameters, not loop variables.
     _col_getters = (
-        lambda e: category_label(e.category).lower(),
-        lambda e: e.key.lower(),
-        lambda e: default_values.get(e.key, "").lower(),
-        lambda e: e.original_value.lower(),
+        lambda e: lowered(category_label(e.category)),
+        lambda e: lowered(e.key),
+        lambda e: lowered(default_values.get(e.key, "")),
+        lambda e: lowered(e.original_value),
         lambda e: (
             "★"
             if is_favoritable_ship(e) and e.custom_value.startswith(favorite_prefix)
@@ -104,8 +111,8 @@ def filter_entry_indices(
             get_order(e.custom_value, favorite_prefix)
             if is_favoritable_ship(e) else ""
         ),
-        lambda e: e.custom_value.lower(),
-        lambda e: status_label(e.status).lower(),
+        lambda e: lowered(e.custom_value),
+        lambda e: lowered(status_label(e.status)),
         # COL_OWNED (#157): the owned star isn't text-filterable from here (the
         # owned set lives on the model), so this getter just keeps the tuple
         # aligned with NUM_COLUMNS for the drift guard. Blueprint filtering is
