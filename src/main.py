@@ -31,6 +31,7 @@ from PyQt6.QtWidgets import QApplication
 from src.gui.main_window import MainWindow
 from src.gui.theme import apply_theme, load_application_fonts
 from src.gui.tray import bring_back_hidden_copy, instance_name
+from src.utils.session_log import keep_early_log
 from src.utils.version import get_version
 from src.utils.settings import AppSettings
 from src.utils import i18n
@@ -54,6 +55,9 @@ logger = logging.getLogger(__name__)
 
 def main():
     """Application entry point."""
+    # The Log tab is built much later. It shows the log from its first line,
+    # which is the one that says which version this is.
+    keep_early_log()
     logger.info(f"Starting Smart Citizen v{get_version()}")
 
     # Portable mode: swap the JSON backend in BEFORE any AppSettings

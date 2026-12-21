@@ -2002,9 +2002,53 @@
     }
   },
   "log": {
-    "min_level_label": {
+    "status_ok": {
       "ht": "",
-      "at": "最低階別："
+      "at": "沒有問題"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "錯誤：{errors}，警告：{warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "複製日誌"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "將日誌複製為文字，用於 Discord"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "全部"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "警告"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "錯誤"
+    },
+    "search": {
+      "ht": "",
+      "at": "搜尋日誌"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "技術細節"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "顯示每一行由程式碼的哪個部分寫入"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "開啟日誌資料夾"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "開啟存放已匯出日誌和崩潰報告的資料夾"
     },
     "auto_scroll_check": {
       "ht": "",
@@ -2026,21 +2070,13 @@
       "ht": "",
       "at": "匯出失敗"
     },
-    "lines_label": {
-      "ht": "",
-      "at": "{count} 行"
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "顯示的最低嚴重級別。低於所選級別的條目將被隱藏（DEBUG < INFO < WARNING < ERROR）。"
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "新日誌到達時自動滾動到最新條目。關閉後可在檢視舊日誌時固定檢視。"
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "清除螢幕上的日誌緩衝區。磁碟上的會話日誌檔案不受影響。"
+      "at": "清除螢幕上的日誌緩衝區。"
     },
     "export_tooltip": {
       "ht": "",

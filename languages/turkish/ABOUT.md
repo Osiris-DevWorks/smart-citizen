@@ -130,7 +130,7 @@ Smart Citizen ayrıca şu kaynaklardan gelen üst akış araçlarını da paketl
 - **Kayıt Defteri Kalıcılığı**: Tüm yollar ve tercihler Windows Kayıt Defteri'nde güvenle saklanır
 - **Yapılandırılabilir Veri Depolama**: Özel düzenlemeleriniz, oturumlar arasında güvenli kalıcılık için `<veri klasörü>\<kanal>\` altında saklanır (varsayılan `Belgeler\Smart Citizen`, her Star Citizen kanalı için yalıtılmış bir alt ağaç)
 - **Ayar Yedeği**: Tüm kurulumunuzu (tercihler, etiket yapılandırmaları ve her kanalın metin geçersiz kılmaları) tek bir küçük zip dosyasına dışa aktarın, ardından yeni bir bilgisayarda veya taşınabilir sürümü yeniden açtıktan sonra içe aktarın. İçe aktarma önce mevcut dosyalarınızın anlık görüntüsünü alır, bu nedenle geri alınabilir
-- **Uygulama İçi Günlük Görüntüleyici**: Seviye filtresi, otomatik kaydırma ve hata bildirimleri için bir Dışa Aktar düğmesi içeren gerçek zamanlı uygulama günlüğü
+- **Uygulama İçi Günlük Görüntüleyici**: Arama, uyarı ve hata filtreleri, otomatik kaydırma ve hata bildirimleri için Kopyala ve Dışa Aktar düğmeleri içeren gerçek zamanlı uygulama günlüğü
 - **Otomatik Güncelleyici**: Smart Citizen açılışta GitHub Releases'i denetler ve sürüm notlarını uygulama içinde gösterir; tek tıkla (artı bir Windows izin istemi) güncelleme indirilir, kurulur ve uygulama yeniden açılır
 
 ## Hızlı Başlangıç

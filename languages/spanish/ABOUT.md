@@ -132,7 +132,7 @@ Los textos del juego en idiomas distintos del inglés son traducciones comunitar
 - **Persistencia en el registro**: todas las rutas y preferencias se guardan de forma segura en el Registro de Windows
 - **Almacenamiento configurable**: tus ediciones se guardan bajo `<carpeta de datos>\<canal>\` (por defecto `Documents\Smart Citizen`, un subárbol aislado por canal de Star Citizen) para una persistencia segura entre sesiones
 - **Copia de seguridad de ajustes**: exporta toda tu configuración (preferencias, configuraciones de etiquetas y los cambios de textos de todos los canales) a un único zip pequeño, e impórtalo después en un PC nuevo o tras descomprimir una versión portable limpia. Las importaciones guardan primero una instantánea de tus archivos actuales, así que son reversibles
-- **Registro integrado**: registro de la aplicación en tiempo real con filtro de nivel, desplazamiento automático y botón de exportación para informes de errores
+- **Registro integrado**: registro de la aplicación en tiempo real con búsqueda, filtros de advertencias y errores, desplazamiento automático y botones de copia y exportación para informes de errores
 - **Actualizador automático**: Smart Citizen consulta las versiones de GitHub al arrancar y muestra las notas de la versión en la aplicación; un clic (más un permiso de Windows) descarga la actualización, la instala y reabre la aplicación
 
 ## Inicio rápido

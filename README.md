@@ -37,7 +37,7 @@ A Windows desktop app for customizing Star Citizen's localization strings. Layer
 - **Clear Localization**: Revert your game to vanilla text without losing your saved overrides.
 - **Guided Tutorial**: A coach-mark tour walks new users through the workflow on first launch of each version. Replayable any time from the Tutorial button.
 - **In-App FAQ**: **More → FAQ** answers the common questions (what files get touched, ban risk, the Windows unrecognized-app warning, undoing changes) without leaving the app.
-- **In-App Log Viewer**: Real-time application log with level filter, auto-scroll, and an Export button for bug reports.
+- **In-App Log Viewer**: Real-time application log with search, warning and error filters, auto-scroll, and Copy and Export buttons for bug reports.
 - **Auto-Updater**: Smart Citizen checks GitHub Releases at every launch. When a new version is out, review the release notes in-app and click **Update Now**: the installer downloads, Windows asks for permission, and the app reopens updated. Portable builds link to the release page instead.
 - **Themes**: Four built-in themes — SCLE (default deep-navy mobiGlas), Light, Dark, and ODW (Osiris DevWorks signature).
 
@@ -266,7 +266,7 @@ Smart Citizen is licensed under the **Apache License, Version 2.0** — see [LIC
 All bug reports, feature requests, and prioritization happen in the dedicated `#smart-citizen` channel on the Osiris DevWorks Discord. Reactions and polls drive what lands next.
 
 - **[Discord Server Invite](https://discord.gg/BNzRegKZ7k)** — join the server first, then jump into the [Smart Citizen feedback channel](https://discord.com/channels/1438175448420057323/1472394204347895890).
-- When reporting a bug, attach the log (Log tab → **Export**) and mention the SC version you're on.
+- When reporting a bug, attach the log (Log tab → **Copy Log** or **Export**) and mention the SC version you're on.
 
 ### Video Guides
 

@@ -214,7 +214,8 @@ Si el decodificador de escaneo encuentra un error, se detiene y la barra de esta
 ## Pestaña Registro
 
 - Registro de la aplicación en tiempo real.
-- Filtra por nivel, activa el desplazamiento automático y **exporta** el registro para diagnóstico o informes de errores.
+- Muestra solo **Advertencias** o **Errores**, busca en el registro, activa el desplazamiento automático y usa **Copiar registro** o **Exportar a archivo...** para diagnóstico o informes de errores.
+- **Abrir carpeta de registros** abre la carpeta con tus registros exportados e informes de fallos.
 
 ## Temas
 
@@ -278,4 +279,4 @@ Las guías paso a paso de Smart Citizen, escritas con Karolinger Guides, están 
 ## Comentarios, errores y votación de funciones
 
 - **Informa de errores, comparte configuraciones personalizadas y vota las próximas funciones** en el canal de Discord dedicado a Smart Citizen: [Discord de Osiris DevWorks, comentarios y votación #smart-citizen](https://discord.com/channels/1438175448420057323/1472394204347895890) (primero hay que unirse al servidor de Osiris DevWorks: [invitación](https://discord.gg/BNzRegKZ7k)). La priorización de funciones se guía por las reacciones y votos de ese canal: cuanta más demanda tiene una petición, antes llega.
-- Al informar de un error, adjunta el registro (pestaña Registro → **Exportar**) y menciona tu versión de Star Citizen, para que podamos distinguir los problemas propios de los cambios del juego.
+- Al informar de un error, adjunta el registro (pestaña Registro → **Copiar registro** o **Exportar**) y menciona tu versión de Star Citizen, para que podamos distinguir los problemas propios de los cambios del juego.

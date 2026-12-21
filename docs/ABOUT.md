@@ -130,7 +130,7 @@ The non-English game strings are community translations:
 - **Registry Persistence**: All paths and preferences saved securely in Windows Registry
 - **Configurable Data Storage**: Your custom edits are stored under `<data folder>\<channel>\` (default `Documents\Smart Citizen`, one isolated subtree per Star Citizen channel) for safe persistence across sessions
 - **Settings Backup**: Export your whole setup (preferences, tag configurations, and every channel's string overrides) to one small zip, then import it on a new PC or after a fresh portable unzip. Imports snapshot your current files first, so they're reversible
-- **In-App Log Viewer**: Real-time application log with level filter, auto-scroll, and an Export button for bug reports
+- **In-App Log Viewer**: Real-time application log with search, warning and error filters, auto-scroll, and Copy and Export buttons for bug reports
 - **Auto-Updater**: Smart Citizen checks GitHub Releases at launch and shows the release notes in-app; one click (plus a Windows permission prompt) downloads the update, installs it, and reopens the app
 
 ## Quick Start

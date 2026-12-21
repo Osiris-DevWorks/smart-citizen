@@ -40,6 +40,19 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "4.0.1: easier Log tab",
+        "items": [
+            "Open the Log tab: the card at the top says No problems, or counts the errors and warnings. Scroll to the top: the first line names this version.",
+            "Click Warnings, then Errors: only those lines show. Click All: every line is back.",
+            "Type a word in Search the log: only the lines with that word show. Clear the box: every line is back.",
+            "Pick Errors, click Copy Log and paste it in Notepad: the whole log is there, not just the errors.",
+            "Click Export to file, save the log, then click Open Logs Folder: the file is there.",
+            "Scroll up in the log, open the Config tab and come back: the log is where you left it.",
+            "If an error box opens, click Show Log: the Log tab opens with that error picked. Click the arrow beside it: its details open.",
+            "Switch the app to German: the tab and the names in the list are in German.",
+        ],
+    },
+    {
         "title": "Install, What's New and Test Plan notes",
         "items": [
             "Run the installer: Windows shows Osiris DevWorks, LLC as the verified publisher, and Smart App Control does not block it.",

@@ -130,7 +130,7 @@ Die nicht-englischen Spieltexte sind Community-Übersetzungen:
 - **Registry-Persistenz**: Alle Pfade und Einstellungen werden sicher in der Windows-Registry gespeichert
 - **Konfigurierbare Datenspeicherung**: Deine benutzerdefinierten Bearbeitungen werden unter `<Datenordner>\<Kanal>\` gespeichert (Standard `Dokumente\Smart Citizen`, ein isolierter Unterbaum pro Star-Citizen-Kanal) für sichere Persistenz über Sitzungen hinweg
 - **Einstellungssicherung**: Exportiere dein gesamtes Setup (Einstellungen, Tag-Konfigurationen und die String-Überschreibungen jedes Kanals) in ein kleines Zip und importiere es dann auf einem neuen PC oder nach dem Entpacken einer frischen portablen Version. Importe sichern zuerst deine aktuellen Dateien als Momentaufnahme, daher sind sie umkehrbar
-- **Protokollanzeige in der App**: Echtzeit-Anwendungsprotokoll mit Stufenfilter, automatischem Scrollen und einem Export-Knopf für Fehlerberichte
+- **Protokollanzeige in der App**: Echtzeit-Anwendungsprotokoll mit Suche, Filtern für Warnungen und Fehler, automatischem Scrollen sowie Knöpfen zum Kopieren und Exportieren für Fehlerberichte
 - **Auto-Updater**: Smart Citizen prüft beim Start GitHub Releases und zeigt die Release-Notizen in der App; ein Klick (plus eine Windows-Berechtigungsabfrage) lädt das Update herunter, installiert es und öffnet die App neu
 
 ## Schnellstart

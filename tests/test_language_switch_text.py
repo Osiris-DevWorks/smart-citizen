@@ -25,6 +25,7 @@ of run.
 """
 from __future__ import annotations
 
+import logging
 import sys
 from pathlib import Path
 
@@ -41,6 +42,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 
 from src.utils import i18n  # noqa: E402
 from src.utils.i18n import tr  # noqa: E402
+from src.utils.session_log import LogEntry  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
 from tests.gui_window import build_main_window, retire_main_window  # noqa: E402
 
@@ -140,6 +142,16 @@ def _open_lazy_panels(window) -> None:
     window._ensure_test_plan_dock()
 
 
+def _same_log(window) -> None:
+    """Put the same lines in *window*'s Log tab, whose own log is like no
+    other window's. What a switch changes in them is the tab each is about."""
+    window.log_tab._clear()
+    for level, name in ((logging.ERROR, "src.gui.config_tab"), (logging.INFO, "src.main"),
+                        (logging.WARNING, "src.utils.blueprint_meta")):
+        window.log_tab._append(LogEntry(0.0, level, name, "Something happened"))
+    window.log_tab._refresh()
+
+
 def _differences(first: list, second: list) -> list:
     widgets = [widget for widget, _ in first], [widget for widget, _ in second]
     if widgets[0] != widgets[1]:
@@ -183,6 +195,7 @@ def test_a_switch_shows_what_a_restart_shows(qapp, tmp_path, monkeypatch,
     window = build_main_window(tmp_path, monkeypatch, mode)
     try:
         _open_lazy_panels(window)
+        _same_log(window)
         in_english = _shown_texts(window)
         _switch_to(window, "german")
         after_switch = _shown_texts(window)
@@ -193,6 +206,7 @@ def test_a_switch_shows_what_a_restart_shows(qapp, tmp_path, monkeypatch,
     restarted = build_main_window(tmp_path, monkeypatch, mode, language="german")
     try:
         _open_lazy_panels(restarted)
+        _same_log(restarted)
         after_restart = _shown_texts(restarted)
     finally:
         retire_main_window(restarted)
@@ -204,6 +218,9 @@ def test_a_switch_shows_what_a_restart_shows(qapp, tmp_path, monkeypatch,
     assert ("QDockWidget 'helpDock'", "title", "Help", "Hilfe") in switched
     assert ("QDockWidget 'aboutDock'", "title", "About", "Über") in switched
     assert ("QDockWidget 'legalDock'", "title", "Legal", "Rechtliches") in switched
+    rows = next(now for _widget, field, _before, now in switched
+                if field == "rows" and any("Something happened" in row for row in now))
+    assert [row[1] for row in rows] == ["Konfiguration", "Smart Citizen", "Bauplan-Tracker"]
 
     left_behind = _differences(after_switch, after_restart)
     assert not left_behind, "texts a switch left in the old language:\n" + "\n".join(
