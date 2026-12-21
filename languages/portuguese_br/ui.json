@@ -466,6 +466,10 @@
       "ht": "Selecione uma linha para visualizar o texto renderizado.",
       "at": "Selecione uma linha para visualizar o texto renderizado."
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(vazio)"
+    },
     "context_underline": {
       "ht": "",
       "at": "Sublinhar"

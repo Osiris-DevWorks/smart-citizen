@@ -466,6 +466,10 @@
       "ht": "Select a row to preview its rendered text.",
       "at": ""
     },
+    "preview_empty": {
+      "ht": "(empty)",
+      "at": ""
+    },
     "context_underline": {
       "ht": "Underline",
       "at": ""

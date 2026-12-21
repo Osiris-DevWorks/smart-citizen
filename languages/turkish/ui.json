@@ -466,6 +466,10 @@
       "ht": "",
       "at": "İşlenmiş metnini önizlemek için bir satır seçin."
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(boş)"
+    },
     "context_underline": {
       "ht": "",
       "at": "Altını Çiz"

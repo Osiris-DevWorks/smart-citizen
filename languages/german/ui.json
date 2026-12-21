@@ -466,6 +466,10 @@
       "ht": "",
       "at": "Wähle eine Zeile aus, um ihren gerenderten Text als Vorschau zu sehen."
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(leer)"
+    },
     "context_underline": {
       "ht": "",
       "at": "Unterstreichen"
