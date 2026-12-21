@@ -70,7 +70,7 @@ from src.models.string_model import (
 )
 from src.parser.ini_parser import (
     load_source_files, load_sources_from_settings, parse_ini_file, parse_ini_text,
-    status_without_override,
+    status_without_override, strip_unwritten_new_keys,
 )
 # Lives in the parser module so the Config tab's Apply Preview counts the same way (#443).
 from src.parser.ini_parser import count_enhancement_categories as _count_enhancement_categories
@@ -281,19 +281,20 @@ def _matches_applied_output(stock_dict: dict, merged_dict: dict, applied_dict: d
     test_apply_already_applied.py. _compute_already_applied resolves the
     three dicts this takes.
 
-    Only ``stock_dict``'s own keys are ever compared: ``merge_ini_files``
-    (the actual writer) only overwrites a key present in its structure-
-    preservation source file (the stock base.ini), leaving that key's
-    stock value untouched on disk when *merged_dict* doesn't override it,
-    and never writing a key ``stock_dict`` lacks at all regardless of what
-    *merged_dict* carries for it. Comparing every ``merged_dict`` key
-    instead would report a false "dirty" for any profile with such a key,
-    even immediately after a genuine apply.
+    ``merge_ini_files`` (the actual writer) writes every key of its
+    structure-preservation source file (the stock base.ini), with the stock
+    value where *merged_dict* doesn't override it, and adds the keys
+    *merged_dict* has that ``stock_dict`` lacks (the New strings
+    ``_merge_for_apply`` left in). So every stock key is compared, and the
+    added keys must be the same on both sides: a file applied with Include
+    discovered items on no longer matches once it is off, because a new apply
+    would take those strings out again.
     """
     for key, stock_value in stock_dict.items():
         if applied_dict.get(key) != merged_dict.get(key, stock_value):
             return False
-    return True
+    added = {key: value for key, value in merged_dict.items() if key not in stock_dict}
+    return added == {key: value for key, value in applied_dict.items() if key not in stock_dict}
 
 
 def _user_cfg_language_matches(selected_language: str, actual_g_language: str | None) -> bool:
@@ -596,7 +597,7 @@ class _ApplyMergeInputs:
     apply_to_game and the background already-applied check (#398 review)."""
 
     user_overrides: dict       # key -> custom_value, for entries the user edited
-    discarded_new_keys: frozenset  # "New" entries without an override, when "Include discovered items" is off
+    include_new: bool          # the Config tab's "Include discovered items"
     owned: set
     enclosings: tuple
     bp_header: "str | None"
@@ -615,23 +616,25 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     """Build the merged dict apply_to_game() writes, without writing it.
 
     Shared by apply_to_game and the already-applied check (#387) so the two
-    can never compute different content for the same loaded state. Mutates
-    *sources_dict* in place (stripping discarded "New" keys from the
-    enhancements source), matching apply_to_game's own behavior; only
-    sources_dict["enhancements"] is touched, so the caller's later reads of
-    sources_dict["global"] are unaffected.
+    can never compute different content for the same loaded state. A key in it
+    that base.ini lacks is one the writer adds to the file. Mutates
+    *sources_dict* in place (taking out the New strings that are not
+    written), matching apply_to_game's own behavior; sources_dict["global"]
+    is never touched, so the caller's later reads of it are unaffected.
     """
-    # When "Include discovered items" is off, strip discovered items
-    # (status "New" with no user override) from the enhancements
-    # source so they don't flow into the applied global.ini.
-    if inputs.discarded_new_keys and AppSettings.SOURCE_ENHANCEMENTS in sources_dict:
-        sources_dict[AppSettings.SOURCE_ENHANCEMENTS] = {
-            k: v for k, v in sources_dict[AppSettings.SOURCE_ENHANCEMENTS].items()
-            if k not in inputs.discarded_new_keys
-        }
+    stock_dict = sources_dict.get(AppSettings.SOURCE_GLOBAL, {})
+
+    # Leave out the New strings (status "New", not in base.ini) that are not
+    # written: the discovered items while "Include discovered items" is off.
+    # Before the merge, so they reach neither a variant of the same item
+    # (sync_key_variants) nor the counts read from sources_dict afterwards.
+    new_keys = strip_unwritten_new_keys(sources_dict, inputs.user_overrides, inputs.include_new)
+    user_overrides = {
+        k: v for k, v in inputs.user_overrides.items() if k in stock_dict or k in new_keys
+    }
 
     # Merge all sources in hierarchy order, with user edits on top
-    merged_dict = merge_sources_by_hierarchy(sources_dict, hierarchy, inputs.user_overrides)
+    merged_dict = merge_sources_by_hierarchy(sources_dict, hierarchy, user_overrides)
 
     # Which missions get [BP Complete], from these strings rather than the last
     # load's: Simple mode applies straight after a generation, before the
@@ -674,7 +677,6 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     # base.ini values from sources_dict["global"], so any merged
     # value that diverges from stock gets the stamp. Purely
     # write-time and idempotent across re-applies.
-    stock_dict = sources_dict.get(AppSettings.SOURCE_GLOBAL, {})
     merged_dict = _stamp_journal_entries(merged_dict, stock_dict)
 
     # Add the Play button reminder to run Smart Citizen after every patch,
@@ -719,8 +721,8 @@ def _compute_already_applied(snapshot: _AppliedStateSnapshot, should_stop=lambda
     """True if what's loaded already matches the game's global.ini on disk
     (#387): lets the Apply button read green when nothing has changed since
     the last apply. Resolves the dicts _matches_applied_output needs and
-    delegates the comparison to it (see that function for why only
-    stock_dict's keys are compared).
+    delegates the comparison to it (see that function for how the keys
+    base.ini lacks are compared).
 
     Runs on AppliedStateWorker. *should_stop* is polled between the
     expensive steps so a superseded check gives up early; stopping returns
@@ -1281,6 +1283,7 @@ class MainWindow(QMainWindow):
         self.config_tab.check_updates_requested.connect(self._on_check_updates_clicked)
         self.config_tab.data_dir_changed.connect(self._on_data_dir_changed)
         self.config_tab.cache_dir_changed.connect(self._on_cache_dir_changed)
+        self.config_tab.include_new_changed.connect(self._on_include_new_changed)
         self.config_tab.export_settings_requested.connect(self._handle_export_settings)
         self.config_tab.import_settings_requested.connect(self._handle_import_settings)
         self.config_tab.smart_sync_folder_changed.connect(self._on_smart_sync_folder_changed)
@@ -3000,15 +3003,6 @@ class MainWindow(QMainWindow):
         """Capture, on the main thread, what _merge_for_apply reads from the
         window and settings. One pass over the entries; the result is plain
         data, so it can also be handed to a worker thread."""
-        include_new = AppSettings.get_include_new_lines()
-        user_overrides: dict = {}
-        discarded_new_keys: set = set()
-        for entry in self.entries:
-            if entry.custom_value:
-                user_overrides[entry.key] = entry.custom_value
-            elif not include_new and entry.status == "New":
-                discarded_new_keys.add(entry.key)
-
         owned = AppSettings.get_owned_items()
         enclosings: tuple = ()
         if owned:
@@ -3018,8 +3012,8 @@ class MainWindow(QMainWindow):
         # after the generation that wrote it, before the reload that would.
         self._read_mission_bp_descs()
         return _ApplyMergeInputs(
-            user_overrides=user_overrides,
-            discarded_new_keys=frozenset(discarded_new_keys),
+            user_overrides=_overrides_of(self.entries),
+            include_new=AppSettings.get_include_new_lines(),
             owned=owned,
             enclosings=enclosings,
             bp_header=self._bp_header(),
@@ -3037,9 +3031,10 @@ class MainWindow(QMainWindow):
         applies and then reloads, and a reload on its own must not leave the
         button red over state that was just applied. A failed restore, a
         cancelled close prompt, an Apply Now that stopped before it touched
-        the button and a log scan that added blueprints (#416) call it too,
-        since each can leave the button without a current verdict. The
-        verdict lands in _on_applied_state_ready.
+        the button, a log scan that added blueprints (#416) and a change of
+        Include discovered items call it too, since each can leave the button
+        without a current verdict. The verdict lands in
+        _on_applied_state_ready.
 
         One check runs at a time. A reload that arrives mid-check interrupts
         it and queues a rerun, which snapshots the newer state when it starts.
@@ -3118,6 +3113,17 @@ class MainWindow(QMainWindow):
             self._mark_apply_dirty()
         elif (not self._close_committed and self.entries
               and self._loader_worker is None):
+            self._refresh_apply_dirty_after_reload()
+
+    def _on_include_new_changed(self) -> None:
+        """Include discovered items was ticked or unticked on the Config tab.
+        Apply would write another file, so the button goes red at once (a
+        green one is disabled), and the background check turns it green again
+        where nothing differs: no discovered item in what is loaded, or the
+        box put back to what was applied. With nothing loaded there is
+        nothing to apply yet, and the load that comes runs its own check."""
+        if self.entries:
+            self._mark_apply_dirty()
             self._refresh_apply_dirty_after_reload()
 
     def _settle_applied_state_check(self, timeout_ms: int = 10000) -> None:
@@ -3298,7 +3304,13 @@ class MainWindow(QMainWindow):
                 if AppSettings.SOURCE_GLOBAL in sources_dict
                 else None
             )
-            validation_msg = self._validate_applied_file(target_path, stock_keys=stock_keys_hint)
+            # The New strings the merge left in: the user's own texts, and the
+            # discovered items when "Include discovered items" is on.
+            added_keys = set(merged_dict) - (stock_keys_hint or set())
+            if added_keys:
+                logger.info(f"Added {len(added_keys)} strings that base.ini does not have")
+            validation_msg = self._validate_applied_file(
+                target_path, stock_keys=stock_keys_hint, added_keys=added_keys)
 
             if validation_msg:
                 # Delete the bad file and restore the backup we just made
@@ -3416,6 +3428,7 @@ class MainWindow(QMainWindow):
         self,
         written_path: Path,
         stock_keys: set[str] | None = None,
+        added_keys: set[str] | None = None,
     ) -> str:
         """Thin Qt-side wrapper around src.utils.applied_file_validator.
 
@@ -3427,6 +3440,7 @@ class MainWindow(QMainWindow):
             written_path,
             AppSettings.get_cache_dir(),
             stock_keys=stock_keys,
+            added_keys=added_keys,
         )
 
     @pyqtSlot()

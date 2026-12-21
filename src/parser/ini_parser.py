@@ -2,7 +2,7 @@
 import logging
 from collections import Counter
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 
 from src.models.string_model import CATEGORY_MISSIONS, StringEntry
 from src.merger.ini_merger import merge_sources_by_hierarchy
@@ -247,6 +247,64 @@ def load_source_files(
     return entries
 
 
+def strip_unwritten_new_keys(
+    sources_dict: Dict[str, Dict[str, str]],
+    user_overrides: Dict[str, str],
+    include_new: bool,
+) -> Set[str]:
+    """Take the New strings Apply does not write out of *sources_dict*, in
+    place, and return the keys of those it does.
+
+    A New string is one the game's own file (the `global` source) lacks. This
+    is the one rule for which of them reach the game's file. The merge for
+    Apply, the already-applied check and the Config tab's Apply Preview all
+    use it, so what is written, compared and counted is the same:
+
+    * A text the user typed is always written. An override equal to the text
+      Smart Citizen made is not one: the String Editor leaves it behind when
+      an edit is undone, and user.ini does not keep it.
+    * A text Smart Citizen made for a key it found in the game's data (a
+      discovered item) is written only with *include_new*, the Config tab's
+      Include discovered items, and only when there is a text.
+    * A key the game's file has with other capitals is left out, and so is a
+      second New key that differs only by capitals. The game looks a string
+      up whatever its capitals and keeps the first one it loads.
+
+    New is worked out from the sources and not from the table's statuses:
+    Simple mode applies straight after a generation, before the reload, so on
+    a first run the table knows no discovered item yet. With no `global`
+    source nothing can be told to be discovered, so only overrides are left.
+    The `global` source itself is never touched.
+    """
+    from src.utils.settings import AppSettings
+
+    stock = sources_dict.get(AppSettings.SOURCE_GLOBAL) or {}
+    made: Dict[str, str] = {}
+    for name, source in sources_dict.items():
+        if stock and name not in (AppSettings.SOURCE_GLOBAL, AppSettings.SOURCE_USER):
+            made.update((key, text) for key, text in source.items() if text and key not in stock)
+    typed = {key for key, text in user_overrides.items()
+             if text and key not in stock and text != made.get(key)}
+
+    written: Set[str] = set()
+    # The user's own texts first, so one of them wins over a made-up text
+    # whose key differs only by capitals.
+    candidates = sorted(typed) + (sorted(made.keys() - typed) if include_new else [])
+    if candidates:
+        taken = {key.lower() for key in stock}
+        for key in candidates:
+            if key.lower() not in taken:
+                taken.add(key.lower())
+                written.add(key)
+
+    for name, source in sources_dict.items():
+        if name != AppSettings.SOURCE_GLOBAL:
+            sources_dict[name] = {
+                key: text for key, text in source.items() if key in stock or key in written
+            }
+    return written
+
+
 def count_enhancement_categories(
     sources_dict: Dict[str, Dict[str, str]],
     enhancements_key_categories: Optional[Dict[str, str]] = None,
@@ -254,9 +312,9 @@ def count_enhancement_categories(
     """Category breakdown of the enhancements merged into the game file.
 
     Shared by the Apply success dialog (#399) and the Config tab's Apply
-    Preview (#443), so the two cannot report different totals. Both drop the
-    discovered ("New") keys from the enhancements source first when Include
-    discovered items is off, then count what is left.
+    Preview (#443), so the two cannot report different totals. Both take the
+    New strings Apply does not write out of the enhancements source first
+    (strip_unwritten_new_keys), then count what is left.
 
     Counts sources_dict["enhancements"], not the table's entries: Simple mode
     applies before the reload that refreshes the entries, so on a first-time

@@ -13,12 +13,11 @@ Three layers, all driven without constructing the whole window:
   one-thread-at-a-time reruns, settling on close), driven on a lightweight
   stand-in ``self`` with a fake worker so no thread is involved.
 
-The comparison walks stock_dict's own keys, not merged_dict's, because
-merge_ini_files (the real writer) only ever overwrites a key present in its
-structure-preservation source file -- a key merged_dict carries that
-stock_dict lacks is never actually written, so it must never influence this
-result, or a profile with such a key would show a false "dirty" on every
-launch even immediately after a genuine apply.
+The comparison walks stock_dict's own keys, then the keys only merged_dict
+has: the New strings _merge_for_apply left in, which merge_ini_files (the real
+writer) adds at the end of the file. Those must be the same in the applied
+file, no fewer and no more. The whole round trip with discovered items is in
+test_include_discovered_items.py.
 """
 from __future__ import annotations
 
@@ -75,13 +74,22 @@ class TestMatchesAppliedOutput:
         applied = {"a": "1"}
         assert _matches_applied_output(stock, merged, applied) is False
 
-    def test_merged_key_outside_stock_is_ignored(self):
-        """merge_ini_files never writes a key stock_dict doesn't have --
-        such a key in merged_dict must not affect the verdict either way."""
+    def test_an_added_key_must_be_in_the_file(self):
+        """merge_ini_files adds a key stock_dict doesn't have, so a file
+        without it, or with another text for it, is not what an apply would
+        write."""
         stock = {"a": "1"}
-        merged = {"a": "1", "enhancement_only_key": "something new"}
-        applied = {"a": "1"}  # the extra key was never written
-        assert _matches_applied_output(stock, merged, applied) is True
+        merged = {"a": "1", "new_key": "something new"}
+        assert _matches_applied_output(stock, merged, dict(merged)) is True
+        assert _matches_applied_output(stock, merged, {"a": "1"}) is False
+        assert _matches_applied_output(stock, merged, {"a": "1", "new_key": "older"}) is False
+
+    def test_an_added_key_no_longer_wanted_is_dirty(self):
+        """Applied with Include discovered items on, then switched off: a new
+        apply would take the key out again."""
+        stock = {"a": "1"}
+        applied = {"a": "1", "new_key": "something new"}
+        assert _matches_applied_output(stock, {"a": "1"}, applied) is False
 
     def test_missing_key_in_applied_file_is_dirty(self):
         stock = {"a": "1"}
@@ -139,7 +147,7 @@ class TestUserCfgLanguageMatches:
 
 def _inputs(**overrides) -> _ApplyMergeInputs:
     values = dict(
-        user_overrides={}, discarded_new_keys=frozenset(), owned=set(),
+        user_overrides={}, include_new=False, owned=set(),
         enclosings=(), bp_header=None, sc_language_id="english",
     )
     values.update(overrides)
@@ -162,35 +170,38 @@ class TestMergeForApply:
         merged = _merge_for_apply(sources, ["global", "enhancements"], _inputs())
         assert merged["a"] == "enhanced"
 
-    def test_discarded_new_keys_are_dropped_from_the_enhancements_source(self):
+    def test_discovered_items_are_left_out_while_the_box_is_empty(self):
+        """Also out of the enhancements source, which the counts read."""
         sources = {
             "global": {"a": "stock"},
             "enhancements": {"a": "enhanced", "new_key": "discovered"},
         }
-        merged = _merge_for_apply(
-            sources, ["global", "enhancements"],
-            _inputs(discarded_new_keys=frozenset({"new_key"})),
-        )
-        assert "new_key" not in merged
-        assert merged["a"] == "enhanced"
-
-    def test_new_keys_are_kept_when_nothing_is_discarded(self):
-        sources = {"global": {"a": "stock"}, "enhancements": {"new_key": "discovered"}}
         merged = _merge_for_apply(sources, ["global", "enhancements"], _inputs())
-        assert merged["new_key"] == "discovered"
+        assert merged == {"a": "enhanced"}
+        assert sources["enhancements"] == {"a": "enhanced"}
 
-    def test_stripping_only_touches_the_enhancements_source(self):
-        """A discarded key that the stock source also has must keep its stock
-        value: only the enhancements copy is dropped."""
-        sources = {
-            "global": {"new_key": "stock has it too"},
-            "enhancements": {"new_key": "discovered"},
-        }
+    def test_discovered_items_are_kept_with_the_box_ticked(self):
+        sources = {"global": {"a": "stock"}, "enhancements": {"new_key": "discovered"}}
         merged = _merge_for_apply(
-            sources, ["global", "enhancements"],
-            _inputs(discarded_new_keys=frozenset({"new_key"})),
-        )
-        assert merged["new_key"] == "stock has it too"
+            sources, ["global", "enhancements"], _inputs(include_new=True))
+        assert merged == {"a": "stock", "new_key": "discovered"}
+
+    def test_the_users_own_text_for_one_is_kept_either_way(self):
+        for include_new in (False, True):
+            sources = {"global": {"a": "stock"}, "enhancements": {"new_key": "discovered"}}
+            merged = _merge_for_apply(
+                sources, ["global", "enhancements"],
+                _inputs(user_overrides={"new_key": "mine"}, include_new=include_new),
+            )
+            assert merged == {"a": "stock", "new_key": "mine"}, include_new
+
+    def test_the_stock_source_is_never_touched(self):
+        """apply_to_game reads the stock keys from it after the merge."""
+        stock = {"a": "stock"}
+        sources = {"global": stock, "enhancements": {"new_key": "discovered"}}
+        _merge_for_apply(sources, ["global", "enhancements"], _inputs(include_new=True))
+        assert sources["global"] is stock
+        assert stock == {"a": "stock"}
 
     def test_owned_weave_is_skipped_when_nothing_is_owned(self, monkeypatch):
         calls = []
@@ -308,21 +319,25 @@ class TestApplyMergeInputs:
         window = _InputsWindow([_Entry("a", "x"), _Entry("b", ""), _Entry("c", "y")])
         assert window._apply_merge_inputs().user_overrides == {"a": "x", "c": "y"}
 
-    def test_nothing_is_discarded_when_discovered_items_are_included(self, settings):
-        settings["include_new"] = True
-        window = _InputsWindow([_Entry("new", "", "New")])
-        assert window._apply_merge_inputs().discarded_new_keys == frozenset()
-
-    def test_new_entries_without_an_override_are_discarded_when_excluded(self, settings):
-        settings["include_new"] = False
-        window = _InputsWindow([
-            _Entry("new_plain", "", "New"),
-            _Entry("new_edited", "mine", "New"),
-            _Entry("old_plain", "", "Unmodified"),
-        ])
+    @pytest.mark.parametrize("ticked", [True, False])
+    def test_include_discovered_items_is_captured(self, settings, ticked):
+        settings["include_new"] = ticked
+        window = _InputsWindow([_Entry("new", "", "New"), _Entry("new_edited", "mine", "New")])
         inputs = window._apply_merge_inputs()
-        assert inputs.discarded_new_keys == frozenset({"new_plain"})
+        assert inputs.include_new is ticked
         assert inputs.user_overrides == {"new_edited": "mine"}
+
+    def test_the_tables_statuses_do_not_decide(self, settings):
+        """Simple mode applies straight after a generation, before the reload,
+        so the table can know none of the discovered items yet. They are still
+        left out while the box is empty."""
+        settings["include_new"] = False
+        window = _InputsWindow([_Entry("a")])  # loaded before the generation
+        merged = window._build_apply_merged_dict(
+            {"global": {"a": "stock"}, "enhancements": {"new_key": "discovered"}},
+            ["global", "enhancements"],
+        )
+        assert merged == {"a": "stock"}
 
     def test_tag_configs_are_not_read_when_nothing_is_owned(self, settings):
         window = _InputsWindow([])
@@ -359,7 +374,7 @@ class TestApplyMergeInputs:
         # language in Blender Pro.
         with pytest.raises(TypeError, match="sc_language_id"):
             _ApplyMergeInputs(
-                user_overrides={}, discarded_new_keys=frozenset(), owned=set(),
+                user_overrides={}, include_new=False, owned=set(),
                 enclosings=(), bp_header=None,
             )
 

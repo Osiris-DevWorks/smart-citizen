@@ -493,7 +493,7 @@ class TestReadRecord:
 
 def _inputs(**overrides) -> _ApplyMergeInputs:
     values = dict(
-        user_overrides={}, discarded_new_keys=frozenset(), owned=set(),
+        user_overrides={}, include_new=False, owned=set(),
         enclosings=(), bp_header=None, sc_language_id="english",
     )
     values.update(overrides)
@@ -507,7 +507,7 @@ class TestMergeForApply:
     TAGGED = f"Clear {TAG} <EM4>[100 Rep]</EM4>"
 
     def _sources(self, *names):
-        return {"global": {"M_Title_001": self.TITLE, "X": "x"},
+        return {"global": {"M_Title_001": self.TITLE, "M_Desc_001": "Flavor", "X": "x"},
                 "enhancements": {"M_Desc_001": _desc(*names)}}
 
     def _merge(self, sources, **inputs):
@@ -570,7 +570,7 @@ class TestApplyStraightAfterAGeneration:
         owned["owned"] = {"Arrow"}
 
         merged = _merge_for_apply(
-            {"global": {"M_Title_001": TestMergeForApply.TITLE},
+            {"global": {"M_Title_001": TestMergeForApply.TITLE, "M_Desc_001": "Flavor"},
              "enhancements": {"M_Desc_001": _desc("Arrow")}},
             ["global", "enhancements"], window._apply_merge_inputs(),
         )

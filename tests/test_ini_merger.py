@@ -21,6 +21,7 @@ can never again silently expand to swallow unrelated content.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -163,6 +164,45 @@ class TestMergeSourcesByHierarchyUserOverrideSurvival:
         assert result["item_Name_COOL_WCPR_S02_Taiga"] == "[COOL-S2-B] Taiga Cooler"
 
 
+class TestMadeUpTextsNeverReplaceRealOnes:
+    """A key base.ini lacks is a discovered item, and its text is made up from
+    a file name, often longer than the item's real name. With Include
+    discovered items on it is in the merge, where the longest text used to
+    win, so the game would have shown the file name for the real item too."""
+
+    STOCK = "item_Name_COOL_WCPR_S02_Taiga"
+    NEW = "item_NameCOOL_WCPR_S02_Taiga_SCItem"
+    MADE_UP = "[IND-2-C] cool wcpr s02 taiga scitem"
+
+    def _merge(self, enhancements, user_overrides=None):
+        return merge_sources_by_hierarchy(
+            {"global": {self.STOCK: "Taiga"}, "enhancements": enhancements},
+            ["global", "enhancements"], user_overrides)
+
+    def test_the_real_text_wins_and_the_new_key_takes_it(self):
+        assert self._merge({self.NEW: self.MADE_UP}) == {self.STOCK: "Taiga", self.NEW: "Taiga"}
+
+    def test_the_real_items_enhancement_is_what_both_get(self):
+        merged = self._merge({self.STOCK: "[IND-2-C] Taiga", self.NEW: self.MADE_UP})
+        assert merged == {self.STOCK: "[IND-2-C] Taiga", self.NEW: "[IND-2-C] Taiga"}
+
+    def test_a_users_edit_of_the_new_key_still_wins(self):
+        merged = self._merge({self.NEW: self.MADE_UP}, {self.NEW: "Mine"})
+        assert merged == {self.STOCK: "Mine", self.NEW: "Mine"}
+
+    def test_a_blank_real_text_stays_blank_and_wipes_nothing(self):
+        merged = merge_sources_by_hierarchy(
+            {"global": {self.STOCK: ""}, "enhancements": {self.NEW: self.MADE_UP}},
+            ["global", "enhancements"])
+        assert merged == {self.STOCK: "", self.NEW: self.MADE_UP}
+
+    def test_two_new_variants_still_sync_by_the_longest(self):
+        other = "item_NameCOOL_WCPR_S02_Other"
+        merged = self._merge({other: "Other", other + "_SCItem": "[IND-2-C] Other"})
+        assert merged[other] == merged[other + "_SCItem"] == "[IND-2-C] Other"
+        assert merged[self.STOCK] == "Taiga"
+
+
 class TestSyncKeyVariantsDomainScope:
     """#255: sync_key_variants must never touch a key outside item_Name*/
     item_Desc* — that's the one guarantee this whole test class exists to
@@ -251,6 +291,55 @@ class TestSyncKeyVariantsDomainScope:
         result = merge_sources_by_hierarchy(sources, ["global"])
         assert result["Stanton2"] == "Crusader"
         assert result["Stanton_2"] == "Stanton (Star)"
+
+
+class TestMergeIniFilesAddsWhatTheSourceLacks:
+    """An override for a key base.ini lacks used to be dropped without a word,
+    so Include discovered items changed nothing in the game's file."""
+
+    BOM = b"\xef\xbb\xbf"
+
+    def _merge(self, tmp_path, source: bytes, overrides) -> bytes:
+        src, out = tmp_path / "base.ini", tmp_path / "global.ini"
+        src.write_bytes(source)
+        merge_ini_files(src, overrides, out)
+        return out.read_bytes()
+
+    def _file(self, *lines, last_line_break=True) -> bytes:
+        """What the game's folder gets: a BOM and this PC's line breaks."""
+        text = os.linesep.join(lines) + (os.linesep if last_line_break else "")
+        return self.BOM + text.encode("utf-8")
+
+    def test_added_at_the_end_one_a_line_and_sorted(self, tmp_path):
+        out = self._merge(tmp_path, self.BOM + b"a=1\r\nb=2\r\n",
+                          {"z_new": "Zed", "b": "two", "m_new": "\u00c4hm"})
+        assert out == self._file("a=1", "b=two", "m_new=\u00c4hm", "z_new=Zed")
+
+    def test_a_source_without_a_last_line_break(self, tmp_path):
+        """The German and Turkish community files end like this. Added right
+        after it, the first new key would become part of the last text."""
+        out = self._merge(tmp_path, b"a=1\nb=2", {"new": "N"})
+        assert out == self._file("a=1", "b=2", "new=N")
+
+    def test_after_comments_blank_lines_and_lines_with_no_text(self, tmp_path):
+        out = self._merge(tmp_path, b"; head\na=1\n\nstray line\n; tail\n", {"new": "N"})
+        assert out == self._file("; head", "a=1", "", "stray line", "; tail", "new=N")
+
+    def test_a_key_the_source_has_is_never_added_again(self, tmp_path):
+        """Also written as "key,P", and also when it is there twice, as
+        thousands are in the Traditional Chinese file."""
+        out = self._merge(tmp_path, b"a,P=1\nb=2\nb=2\n", {"a": "one", "b": "two"})
+        assert out == self._file("a=one", "b=two", "b=two")
+
+    def test_an_empty_source(self, tmp_path):
+        assert self._merge(tmp_path, b"", {"new": "N"}) == self._file("new=N")
+
+    def test_with_nothing_to_add_the_file_ends_as_the_source_does(self, tmp_path):
+        assert self._merge(tmp_path, b"a=1\nb=2\n", {"a": "one"}) == self._file("a=one", "b=2")
+        assert self._merge(tmp_path, b"a=1\nb=2", {"b": "two"}) == self._file(
+            "a=1", "b=two", last_line_break=False)
+        assert self._merge(tmp_path, b"a=1\n; tail", {}) == self._file(
+            "a=1", "; tail", last_line_break=False)
 
 
 class TestMergeIniFilesBom:
