@@ -418,7 +418,7 @@
     },
     "copy_filtered_tooltip": {
       "ht": "",
-      "at": "將當前可見的篩選行復制到剪貼簿（以製表符分隔）"
+      "at": "將當前可見的篩選行複製到剪貼簿（以製表符分隔）"
     }
   },
   "strings_tab": {
@@ -2512,7 +2512,7 @@
     },
     "copy_filtered_done": {
       "ht": "",
-      "at": "已將 {count} 行復制到剪貼簿。"
+      "at": "已將 {count} 行複製到剪貼簿。"
     },
     "copy_error_title": {
       "ht": "",

@@ -1245,6 +1245,10 @@ A load that could not read user.ini, because another program held it, left the S
 
 The text Smart Citizen adds to the game strings (stat labels such as `Max HP`, mission details, journal lines) is translated in `languages/<lang>/enhancements.json`, beside `ui.json`. Its keys are the English texts, listed in `languages/english/enhancements.json`, and each leaf has the same `ht` / `at` fields with the same rules: `ht` wins, then `at`, and an empty leaf stays English. Keep every `{placeholder}` and `<EM4>`-style tag. Every non-English table was first written as AI drafts (`at`, with `ht` empty), so all of it is open for review. Item names, tags such as `[BP]`, the mission section headers and the Rep label are not in this file: names come from the community translation, and the headers and the label are settings on the Enhancements tab.
 
+## Traditional Chinese "copy" (4.0.1)
+
+Three Copy Filtered texts in Traditional Chinese wrote "copy" as 復制 from the day the language was added (#403), while the rest of the language writes 複製 (#702). `filters.copy_filtered_tooltip`, `dialogs.copy_filtered_done` and the Ctrl+Shift+C line of `HELP.md` were changed to 複製 by **Claude**, the rest of each text kept as it was. Open for review.
+
 ## SCO Commodity tab (#630)
 
 The 57 Commodity tab texts (`sco.commodity_*`, `sco.section_commodity`, `overlay.drawer_commodity` and its hint), its Help bullet and its Legal paragraph were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty). All of it is open for review.
