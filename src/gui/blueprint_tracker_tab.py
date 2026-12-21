@@ -5,8 +5,9 @@ rewards that the player does not own, and the ones they do, with arrow
 buttons to move picked rows between them. Owned items get an ``[Owned]`` tag
 wherever they show up in a mission's potential blueprint rewards. Over the
 lists are a card (how far along the player is, the last log scan, whether
-the tags are in the game, and the scan itself) and one row of filters; a
-first start shows what to do first instead (4.0.1). Originally a section at
+the tags are in the game, Apply Owned Tags and the scan itself) and one row
+of filters; a first start shows what to do first instead (4.0.1). Originally
+a section at
 the bottom of the Enhancements tab; moved to its own tab (still hosting most
 of its i18n strings under the ``enhancements.blueprints_*`` namespace —
 unchanged on purpose, since only the tab housing it changed, not the
@@ -30,7 +31,7 @@ from src.gui.combo_box import reposition_combo_popup_below_if_it_fits
 from src.gui.tab_pieces import (
     WARNING_COLOR, RowPicker, edge_color, shade, style_card_button, style_field, wrapped_tip,
 )
-from src.gui.theme import host_in_scroll_area
+from src.gui.theme import get_button_color, host_in_scroll_area
 from src.utils.blueprint_meta import (
     FACET_ATTRS,
     FACET_LABEL_KEYS,
@@ -194,6 +195,11 @@ class BlueprintTrackerTab(QWidget):
     # AppSettings.set_owned_items() + _recompute_owned() on completion,
     # which re-renders this tab the same way any other Owned change does.
     scan_logs_requested = pyqtSignal()
+    # The user clicked "Apply Owned Tags". MainWindow re-weaves the [Owned]
+    # tag into the loaded strings' blueprint-list bullets so the current
+    # Owned set is reflected on demand, without needing to move an item
+    # between the two lists first.
+    apply_owned_requested = pyqtSignal()
     # The user clicked Generate Enhancements, shown here while there is no
     # blueprint list (4.0.1). MainWindow runs it as the Enhancements tab's own.
     generate_requested = pyqtSignal()
@@ -201,6 +207,8 @@ class BlueprintTrackerTab(QWidget):
     # The widest the first start's steps get, and each filter's share of the
     # room its row has left.
     _STEPS_WIDTH = 980
+    # The least width of the card's two buttons, Apply Owned Tags and the scan.
+    _CARD_BUTTON_WIDTH = 270
     _FILTER_SHARES = {"type": 2, "mission": 4, "cls": 2, "size": 1, "grade": 1}
 
     def __init__(self):
@@ -219,6 +227,10 @@ class BlueprintTrackerTab(QWidget):
         self._tags_in_game = None
         # Why Generate Enhancements is greyed out (#483), "" when it is not.
         self._generate_lock_reason = ""
+        # Gates the Apply Owned Tags button, same pattern as the
+        # Enhancements tab's Generate Enhancements / Save Tag Changes:
+        # disabled until the Owned set changes since the last apply.
+        self._owned_dirty = False
         self.setup_ui()
 
     # ── Building ──────────────────────────────────────────────────────────────
@@ -303,7 +315,11 @@ class BlueprintTrackerTab(QWidget):
             self._card.words.addWidget(label)
         self._card.words.addStretch()
 
-        self._scan_logs_btn = WideButton(270)
+        self._scan_logs_btn = WideButton(self._CARD_BUTTON_WIDTH)
+        # Beside the scan and as wide as it, as the two were before 4.0.1. Lit
+        # red while the Owned set has changed since the last apply.
+        self._apply_owned_btn = WideButton(self._CARD_BUTTON_WIDTH)
+        self._apply_owned_btn.clicked.connect(self._on_apply_owned_clicked)
 
         # #308: force a full rescan back to the scanner's epoch floor,
         # ignoring the saved watermark -- for the rare case a user's owned
@@ -357,9 +373,18 @@ class BlueprintTrackerTab(QWidget):
                             self._auto_scan_popup_checkbox)
         for box in self._tick_boxes:
             self._scan_ticks.addWidget(box)
+        # Apply Owned Tags on the scan's left, so the tick boxes stay right
+        # under the button all three are about. _arrange puts it over the
+        # scan where there is no room for the two side by side.
+        self._card_buttons = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self._card_buttons.setSpacing(8)
+        self._card_buttons.addStretch()
+        for button in (self._apply_owned_btn, self._scan_logs_btn):
+            # At their own width on the right, under each other too.
+            self._card_buttons.addWidget(button, 0, Qt.AlignmentFlag.AlignRight)
         scan = QVBoxLayout()
         scan.setSpacing(5)
-        scan.addWidget(self._scan_logs_btn, 0, Qt.AlignmentFlag.AlignRight)
+        scan.addLayout(self._card_buttons)
         scan.addLayout(self._scan_ticks)
         self._card.buttons.addLayout(scan)
         return self._card
@@ -475,9 +500,10 @@ class BlueprintTrackerTab(QWidget):
         return super().eventFilter(watched, event)
 
     def _arrange(self) -> None:
-        """The filters in one row, and the scan's tick boxes beside each other,
-        while there is room for what they need. Else the second half of the
-        filters goes under the first, and the tick boxes under each other."""
+        """The filters in one row, Apply Owned Tags beside the scan and the
+        scan's tick boxes beside each other, while there is room for what they
+        need. Else the second half of the filters goes under the first, Apply
+        Owned Tags over the scan and the tick boxes under each other."""
         margins, inside = self._page.contentsMargins(), self._card.layout().contentsMargins()
         # As if the scroll bar showed, so that it coming or going changes
         # nothing here (which could make it come and go without end).
@@ -494,6 +520,8 @@ class BlueprintTrackerTab(QWidget):
                   + 2 * self._card.layout().spacing())
         for row, gap, taken, parts in (
                 (self._filters, 8, 0, [h.minimumSizeHint() for h in self._filter_halves]),
+                (self._card_buttons, 8, beside, [button.sizeHint() for button in (
+                    self._apply_owned_btn, self._scan_logs_btn)]),
                 (self._scan_ticks, 14, beside, [box.sizeHint() for box in self._tick_boxes])):
             fits = taken + sum(part.width() for part in parts) + gap * (len(parts) - 1) <= room
             row.setDirection(QBoxLayout.Direction.LeftToRight if fits
@@ -511,9 +539,20 @@ class BlueprintTrackerTab(QWidget):
         for step in (self._generate_step, self._scan_step, self._import_step):
             step.refresh_styles()
         style_card_button(self._scan_logs_btn, lit=True)
+        self._set_owned_btn_dirty(self._owned_dirty)  # the theme's own red
+        self._pair_card_buttons()
         style_field(self._blueprints_search)
         self._search_icon.setIcon(search_icon(edge_color(QApplication.palette(), .6)))
         self._show_tags_line()
+
+    def _pair_card_buttons(self) -> None:
+        """Apply Owned Tags and the scan as wide as each other, as the old page
+        had them: each as wide as the longer of the two texts needs, and never
+        less than _CARD_BUTTON_WIDTH. Again after each change of text or style."""
+        pair = (self._apply_owned_btn, self._scan_logs_btn)
+        width = max(self._CARD_BUTTON_WIDTH, *(button.text_width() for button in pair))
+        for button in pair:
+            button.set_least(width)
 
     # ── Texts ─────────────────────────────────────────────────────────────────
 
@@ -551,6 +590,9 @@ class BlueprintTrackerTab(QWidget):
         # rather than a second tracked flag -- correct even if a scan happens
         # to be running when the language switches.
         self.set_scan_logs_enabled(self._scan_logs_btn.isEnabled())
+        self._apply_owned_btn.setText(tr("blueprint_tracker.apply_owned_tag_btn"))
+        self._set_owned_btn_dirty(self._owned_dirty)  # re-applies the right tooltip
+        self._pair_card_buttons()
         self.set_generate_locked(self._generate_lock_reason)
         self._blueprints_show_tags.setText(tr("enhancements.blueprints_show_tags_checkbox"))
         self._blueprints_search.setPlaceholderText(tr("enhancements.blueprints_search_placeholder"))
@@ -843,6 +885,7 @@ class BlueprintTrackerTab(QWidget):
         target.pick(names)
         source.setFocus()               # the arrow that had it is greyed out now
         self.owned_items_changed.emit()
+        self.mark_owned_dirty()
 
     def _export_owned_blueprints(self) -> None:
         """Export the Owned set to a JSON (SCMDB-shaped) or CSV file (#234).
@@ -999,6 +1042,13 @@ class BlueprintTrackerTab(QWidget):
             AppSettings.set_owned_items(owned)
             self._render_blueprint_lists()
             self.owned_items_changed.emit()
+            # owned_items_changed already triggers MainWindow._recompute_owned()
+            # -- the same [Owned]-tag re-weave Apply Owned Tags performs -- so
+            # mark clean rather than dirty. Mirrors the log-scan flow's #296
+            # fix: re-dirtying after work that just happened would leave the
+            # button red right after this summary told the user its tags were
+            # already applied.
+            self.mark_owned_clean()
 
         added_text = (
             tr("blueprint_tracker.owned_added_singular") if len(new_names) == 1
@@ -1022,6 +1072,59 @@ class BlueprintTrackerTab(QWidget):
                 tr("blueprint_tracker.hide_skipped_btn"),
             )
         box.exec()
+
+    # ── Apply Owned Tags dirty-tracking ──────────────────────────────────────
+    # Mirrors the Enhancements tab's Generate Enhancements / Save Tag Changes
+    # pattern: the button greys out once its own click clears the dirty flag,
+    # and lights back up the moment the Owned set changes again — from the
+    # arrow buttons (or a double-click) between the lists, or a channel switch
+    # (MainWindow calls mark_owned_dirty() there since the reload bypasses
+    # this tab's own move method, and the owned set's items may not all be
+    # visible bullets in the new channel's data yet).
+    #
+    # A log scan is *not* one of these cases (#296): MainWindow's scan-finish
+    # handler already calls _recompute_owned() itself — the same re-weave
+    # Apply Owned Tags performs — before the button is touched, so it calls
+    # mark_owned_clean() instead of mark_owned_dirty(). Re-dirtying after
+    # work that just happened left the button red right after the scan
+    # summary had told the user its tags were applied.
+    #
+    # Gone in 4.0.1's first redesign of the tab (#668), back by the user's
+    # choice: it sits in the card beside the scan and works as it did before.
+
+    def _set_owned_btn_dirty(self, dirty: bool) -> None:
+        """Single chokepoint for the button's enabled state, tooltip, and
+        text color so none of the three can drift apart."""
+        self._owned_dirty = dirty
+        self._apply_owned_btn.setEnabled(dirty)
+        self._apply_owned_btn.setToolTip(wrapped_tip(
+            tr("blueprint_tracker.apply_owned_tag_tooltip") if dirty
+            else tr("blueprint_tracker.apply_owned_tag_tooltip_disabled")))
+        # The card's plain button, its text in the theme's needs-apply red
+        # while there is something to apply. Greyed out otherwise, so the red
+        # never shows on a button that cannot be clicked.
+        style_card_button(self._apply_owned_btn, lit=False)
+        if dirty:
+            self._apply_owned_btn.setStyleSheet(
+                self._apply_owned_btn.styleSheet()
+                + f" color: {get_button_color('needs_apply')};")
+
+    def mark_owned_dirty(self) -> None:
+        """Public: light the Apply Owned Tags button back up. Called from
+        this tab's own moves between the lists, and by MainWindow after a
+        channel switch."""
+        self._set_owned_btn_dirty(True)
+
+    def mark_owned_clean(self) -> None:
+        """Public: grey the Apply Owned Tags button out. Called by
+        MainWindow after a log scan's own _recompute_owned() call has
+        already done the re-weave the button would otherwise prompt for
+        (#296), and by this tab after an import that added names."""
+        self._set_owned_btn_dirty(False)
+
+    def _on_apply_owned_clicked(self) -> None:
+        self.apply_owned_requested.emit()
+        self._set_owned_btn_dirty(False)
 
     def is_force_rescan_checked(self) -> bool:
         """#308: whether "Rescan all logs" is checked. Read by MainWindow

@@ -2,9 +2,9 @@
 player is, one row of filters, and the two lists with a column for what each
 blueprint is and one for its missions. A first start shows what to do first.
 
-Nothing but the Apply Owned Tags button was taken away: every other control of
-the old page is on the new one and does what it did, and a move no longer draws
-both lists again.
+Nothing was taken away: every control of the old page is on the new one and
+does what it did (Apply Owned Tags, which went and came back, in
+test_apply_owned_tags_button.py), and a move no longer draws both lists again.
 """
 from __future__ import annotations
 
@@ -124,7 +124,8 @@ def _lists(tab) -> tuple:
 def _signals(tab) -> list:
     """Every signal the tab sends from now on, by name."""
     sent = []
-    for name in ("owned_items_changed", "scan_logs_requested", "generate_requested"):
+    for name in ("owned_items_changed", "scan_logs_requested", "apply_owned_requested",
+                 "generate_requested"):
         getattr(tab, name).connect(lambda name=name: sent.append(name))
     return sent
 
@@ -144,6 +145,8 @@ class TestEveryControlIsStillThere:
             button.click()
         assert sent == ["scan_logs_requested"]
         assert done == ["_export_owned_blueprints", "_import_owned_blueprints"]
+        # Greyed out until the Owned set changes, as it was.
+        assert tab._apply_owned_btn.isVisible() and not tab._apply_owned_btn.isEnabled()
 
     def test_the_tick_boxes_save_what_they_did(self, make_tab):
         tab = make_tab()
@@ -175,6 +178,7 @@ class TestEveryControlIsStillThere:
         tab = make_tab()
         for widget, text, tip in (
                 (tab._scan_logs_btn, "scan_logs_btn", "scan_logs_tooltip"),
+                (tab._apply_owned_btn, "apply_owned_tag_btn", "apply_owned_tag_tooltip_disabled"),
                 (tab._force_rescan_checkbox, "force_rescan_checkbox", "force_rescan_tooltip"),
                 (tab._auto_scan_startup_checkbox, "auto_scan_startup_checkbox",
                  "auto_scan_startup_tooltip"),

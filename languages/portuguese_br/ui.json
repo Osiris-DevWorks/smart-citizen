@@ -1900,6 +1900,22 @@
       "ht": "",
       "at": "←  Disponíveis"
     },
+    "apply_owned_tag_btn": {
+      "ht": "",
+      "at": "Aplicar Tags [Owned]"
+    },
+    "apply_owned_tag_tooltip": {
+      "ht": "",
+      "at": "Atualiza a tag [Owned] nos nomes de blueprints na tabela de strings para refletir sua lista atual de adquiridos."
+    },
+    "apply_owned_tag_tooltip_disabled": {
+      "ht": "",
+      "at": "Já está atualizado: sua lista de adquiridos não mudou desde a última aplicação."
+    },
+    "owned_tags_refreshed": {
+      "ht": "",
+      "at": "Tags [Owned] atualizadas para corresponder à sua lista de Adquiridos atual."
+    },
     "export_owned_btn": {
       "ht": "",
       "at": "Exportar Blueprints Adquiridos…"

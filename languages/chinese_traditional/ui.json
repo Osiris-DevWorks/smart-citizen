@@ -1876,6 +1876,22 @@
       "ht": "",
       "at": "←  可用"
     },
+    "apply_owned_tag_btn": {
+      "ht": "",
+      "at": "應用已擁有標籤"
+    },
+    "apply_owned_tag_tooltip": {
+      "ht": "",
+      "at": "重新整理字串表中藍圖名稱的 [Owned] 標籤，使其與你當前的已擁有列表匹配。"
+    },
+    "apply_owned_tag_tooltip_disabled": {
+      "ht": "",
+      "at": "已是最新——自上次應用以來，你的已擁有列表沒有變化。"
+    },
+    "owned_tags_refreshed": {
+      "ht": "",
+      "at": "[Owned] 標籤已重新整理，與你當前的已擁有列表保持一致。"
+    },
     "export_owned_btn": {
       "ht": "",
       "at": "匯出已擁有藍圖…"

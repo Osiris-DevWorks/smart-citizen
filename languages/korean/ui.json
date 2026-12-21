@@ -1876,6 +1876,22 @@
       "ht": "",
       "at": "←  사용 가능"
     },
+    "apply_owned_tag_btn": {
+      "ht": "",
+      "at": "보유 태그 적용"
+    },
+    "apply_owned_tag_tooltip": {
+      "ht": "",
+      "at": "텍스트 테이블의 설계도 이름에 있는 [Owned] 태그를 현재 보유 목록과 일치하도록 새로 고칩니다."
+    },
+    "apply_owned_tag_tooltip_disabled": {
+      "ht": "",
+      "at": "이미 최신 상태입니다. 마지막 적용 이후 보유 목록이 변경되지 않았습니다."
+    },
+    "owned_tags_refreshed": {
+      "ht": "",
+      "at": "[Owned] 태그가 현재 보유 목록과 일치하도록 새로 고쳐졌습니다."
+    },
     "export_owned_btn": {
       "ht": "",
       "at": "보유 설계도 내보내기…"

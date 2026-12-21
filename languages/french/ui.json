@@ -1900,6 +1900,22 @@
       "ht": "",
       "at": "←  Disponibles"
     },
+    "apply_owned_tag_btn": {
+      "ht": "",
+      "at": "Appliquer les étiquettes [Owned]"
+    },
+    "apply_owned_tag_tooltip": {
+      "ht": "",
+      "at": "Met à jour l'étiquette [Owned] sur les noms de plans dans la table des chaînes pour refléter votre liste actuelle de plans possédés."
+    },
+    "apply_owned_tag_tooltip_disabled": {
+      "ht": "",
+      "at": "Déjà à jour : votre liste de plans possédés n'a pas changé depuis la dernière application."
+    },
+    "owned_tags_refreshed": {
+      "ht": "",
+      "at": "Étiquettes [Owned] actualisées selon votre liste de possédés actuelle."
+    },
     "export_owned_btn": {
       "ht": "",
       "at": "Exporter les plans possédés…"

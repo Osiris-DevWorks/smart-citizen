@@ -1900,6 +1900,22 @@
       "ht": "",
       "at": "←  利用可能"
     },
+    "apply_owned_tag_btn": {
+      "ht": "",
+      "at": "所有タグを適用"
+    },
+    "apply_owned_tag_tooltip": {
+      "ht": "",
+      "at": "文字列テーブルのブループリント名の [Owned] タグを、現在の所有リストに合わせて更新します。"
+    },
+    "apply_owned_tag_tooltip_disabled": {
+      "ht": "",
+      "at": "すでに最新です — 前回の適用以降、所有リストは変更されていません。"
+    },
+    "owned_tags_refreshed": {
+      "ht": "",
+      "at": "[Owned] タグを現在の所有リストに合わせて更新しました。"
+    },
     "export_owned_btn": {
       "ht": "",
       "at": "所有ブループリントをエクスポート…"

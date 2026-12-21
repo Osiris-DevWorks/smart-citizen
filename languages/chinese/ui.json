@@ -1900,6 +1900,22 @@
       "ht": "",
       "at": "←  可用"
     },
+    "apply_owned_tag_btn": {
+      "ht": "",
+      "at": "应用已拥有标签"
+    },
+    "apply_owned_tag_tooltip": {
+      "ht": "",
+      "at": "刷新字符串表中蓝图名称的 [Owned] 标签，使其与你当前的已拥有列表匹配。"
+    },
+    "apply_owned_tag_tooltip_disabled": {
+      "ht": "",
+      "at": "已是最新——自上次应用以来，你的已拥有列表没有变化。"
+    },
+    "owned_tags_refreshed": {
+      "ht": "",
+      "at": "[Owned] 标签已刷新，与你当前的已拥有列表保持一致。"
+    },
     "export_owned_btn": {
       "ht": "",
       "at": "导出已拥有蓝图…"

@@ -28,6 +28,17 @@ class WideButton(QPushButton):
     def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
         return super().sizeHint().expandedTo(QSize(self._least, 0))
 
+    def text_width(self) -> int:
+        """The width its own text needs, whatever its least width."""
+        return super().sizeHint().width()
+
+    def set_least(self, least: int) -> None:
+        """Another least width, for a button as wide as another one. Only a
+        change: Qt lays the page out again after each one."""
+        if least != self._least:
+            self._least = least
+            self.updateGeometry()
+
 
 def search_icon(color: str) -> QIcon:
     """A magnifying glass, on the 24 by 24 grid of the overlay's icons."""

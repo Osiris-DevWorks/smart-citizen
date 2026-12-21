@@ -1916,6 +1916,22 @@
       "ht": "",
       "at": "Nichts zu exportieren"
     },
+    "apply_owned_tag_btn": {
+      "ht": "",
+      "at": "Besessen-Tags anwenden"
+    },
+    "apply_owned_tag_tooltip": {
+      "ht": "",
+      "at": "Das [Owned]-Tag bei Bauplan-Namen in der String-Tabelle aktualisieren, damit es deiner aktuellen Besessen-Liste entspricht."
+    },
+    "apply_owned_tag_tooltip_disabled": {
+      "ht": "",
+      "at": "Bereits aktuell — deine Besessen-Liste hat sich seit der letzten Anwendung nicht geändert."
+    },
+    "owned_tags_refreshed": {
+      "ht": "",
+      "at": "[Owned]-Tags wurden aktualisiert, um deiner aktuellen Besitzliste zu entsprechen."
+    },
     "export_owned_btn": {
       "ht": "",
       "at": "Eigene Baupläne exportieren…"

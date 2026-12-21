@@ -71,7 +71,7 @@ _SECONDARY_TEXT_COLORS = {
 # dark uses Material 300 so buttons read softer against the dark background.
 # "needs_apply" is the attention-red used by the dirty-tracking system
 # (Apply Enhancements' background when a change is pending; the text color
-# on Generate Enhancements / Save Tag Changes when they
+# on Generate Enhancements / Save Tag Changes / Apply Owned Tags when they
 # light up) — kept in this per-theme palette rather than a hardcoded hex so
 # it stays visually consistent with each theme's own saturation/warmth.
 _BUTTON_COLORS = {

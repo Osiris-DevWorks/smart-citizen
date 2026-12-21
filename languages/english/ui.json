@@ -1900,6 +1900,22 @@
       "ht": "←  Available",
       "at": ""
     },
+    "apply_owned_tag_btn": {
+      "ht": "Apply Owned Tags",
+      "at": ""
+    },
+    "apply_owned_tag_tooltip": {
+      "ht": "Refresh the [Owned] tag on blueprint names in the strings table to match your current Owned list.",
+      "at": ""
+    },
+    "apply_owned_tag_tooltip_disabled": {
+      "ht": "Already up to date — your Owned list hasn't changed since the last apply.",
+      "at": ""
+    },
+    "owned_tags_refreshed": {
+      "ht": "[Owned] tags refreshed to match your current Owned list.",
+      "at": ""
+    },
     "export_owned_btn": {
       "ht": "Export Owned Blueprints…",
       "at": ""

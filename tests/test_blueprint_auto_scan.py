@@ -61,11 +61,15 @@ class _FakeTrackerTab:
 
     def __init__(self):
         self.force_rescan_reset = False
+        self.marked_clean = False
         self.last_scan_refreshes = 0
         self.scan_logs_enabled_calls = []
 
     def reset_force_rescan_checkbox(self):
         self.force_rescan_reset = True
+
+    def mark_owned_clean(self):
+        self.marked_clean = True
 
     def refresh_last_scan(self):
         self.last_scan_refreshes += 1
@@ -239,6 +243,9 @@ class _FinishStub:
         # background check; tests/test_default_owned_blueprints.py covers it.
         pass
 
+    # The real guard in front of it, as the scan's finish calls it.
+    _maybe_refresh_apply_dirty = MainWindow._maybe_refresh_apply_dirty
+
     def finish(self):
         MainWindow._finish_blueprint_scan_queue(self)
 
@@ -263,6 +270,7 @@ class TestFinishQueueSilentMode:
 
         assert AppSettings.get_owned_items() == {"R97 Shotgun", "P4-AR"}
         assert stub.recompute_called is True
+        assert stub.blueprint_tracker_tab.marked_clean is True
         assert len(stub._status_bar.messages) == 1
         assert "2" in stub._status_bar.messages[0]
 

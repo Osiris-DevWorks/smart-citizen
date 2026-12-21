@@ -1900,6 +1900,22 @@
       "ht": "",
       "at": "←  Mevcut"
     },
+    "apply_owned_tag_btn": {
+      "ht": "",
+      "at": "Sahip Olunan Etiketlerini Uygula"
+    },
+    "apply_owned_tag_tooltip": {
+      "ht": "",
+      "at": "Metin tablosundaki plan adlarında bulunan [Owned] etiketini mevcut Sahip Olunan listenizle eşleşecek şekilde yenileyin."
+    },
+    "apply_owned_tag_tooltip_disabled": {
+      "ht": "",
+      "at": "Zaten güncel — Sahip Olunan listeniz son uygulamadan bu yana değişmedi."
+    },
+    "owned_tags_refreshed": {
+      "ht": "",
+      "at": "[Owned] etiketleri mevcut Sahip Olunan listenizle eşleşecek şekilde yenilendi."
+    },
     "export_owned_btn": {
       "ht": "",
       "at": "Sahip Olunan Planları Dışa Aktar…"

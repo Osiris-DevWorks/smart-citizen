@@ -1900,6 +1900,22 @@
       "ht": "",
       "at": "←  Disponibili"
     },
+    "apply_owned_tag_btn": {
+      "ht": "",
+      "at": "Applica tag posseduto"
+    },
+    "apply_owned_tag_tooltip": {
+      "ht": "",
+      "at": "Aggiorna il tag [Owned] sui nomi dei blueprint nella tabella delle stringhe in base alla tua lista attuale dei posseduti."
+    },
+    "apply_owned_tag_tooltip_disabled": {
+      "ht": "",
+      "at": "Già aggiornato — la tua lista dei posseduti non è cambiata dall'ultima applicazione."
+    },
+    "owned_tags_refreshed": {
+      "ht": "",
+      "at": "I tag [Owned] sono stati aggiornati in base alla tua lista Posseduti attuale."
+    },
     "export_owned_btn": {
       "ht": "",
       "at": "Esporta blueprint posseduti…"

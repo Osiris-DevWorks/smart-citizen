@@ -1019,7 +1019,7 @@ class MainWindow(QMainWindow):
         self._enhancements_progress_dialog: Optional[AnimatedProgressDialog] = None
 
         # Apply-to-game dirty tracking (same grey-until-changed pattern as
-        # Generate Enhancements / Save Tag Changes).
+        # Generate Enhancements / Save Tag Changes / Apply Owned Tags).
         # Starts True (clickable) as the pre-load default -- nothing is
         # loaded yet to compare against. After every load,
         # _refresh_apply_dirty_after_reload (#387) starts a background check
@@ -1310,6 +1310,7 @@ class MainWindow(QMainWindow):
         # language, as the load does with the Owned set.
         self.blueprint_tracker_tab.set_name_renamer(self._rename_imported_names)
         self.blueprint_tracker_tab.owned_items_changed.connect(self._recompute_owned)
+        self.blueprint_tracker_tab.apply_owned_requested.connect(self._on_apply_owned_tags_clicked)
         self.blueprint_tracker_tab.scan_logs_requested.connect(self._run_blueprint_log_scan)
         self.blueprint_tracker_tab.generate_requested.connect(self._generate_blueprint_list)
         self._bp_log_scan_worker = None
@@ -3117,6 +3118,18 @@ class MainWindow(QMainWindow):
             return
         self._launch_applied_state_check()
 
+    def _maybe_refresh_apply_dirty(self) -> None:
+        """Hand Apply's verdict to the background check after a change that
+        needs no reload but can leave Apply red over a game file that already
+        matches: a log scan that added blueprints, a Smart Sync, category ticks
+        put back and Apply Owned Tags. Not while closing (the check is a thread
+        closeEvent would no longer wait for), and not while nothing is loaded
+        or a load is running: that load runs its own check after its own
+        re-weave."""
+        if (not self._close_committed and self.entries
+                and self._loader_worker is None):
+            self._refresh_apply_dirty_after_reload()
+
     def _invalidate_applied_check(self) -> None:
         """Make any in-flight already-applied result untrustworthy. An edit,
         Apply's write, a successful apply, the game file changing outside
@@ -3184,9 +3197,8 @@ class MainWindow(QMainWindow):
         is loaded or a load is running, which checks after its own reload."""
         if pending:
             self._mark_apply_dirty()
-        elif (not self._close_committed and self.entries
-              and self._loader_worker is None):
-            self._refresh_apply_dirty_after_reload()
+        else:
+            self._maybe_refresh_apply_dirty()
 
     def _settle_applied_state_check(self, timeout_ms: int = 10000) -> None:
         """Let an in-flight already-applied check finish, and apply its verdict,
@@ -5798,6 +5810,21 @@ class MainWindow(QMainWindow):
             # live Tag Builder config, matching the Generate Enhancements
             # freshness check above rather than always lighting it.
             self.enhancements_tab.refresh_tag_builder_dirty_state()
+        if hasattr(self, "blueprint_tracker_tab"):
+            # #273 follow-up: and for Apply Owned Tags. The reload's own
+            # re-weave keeps the in-memory table right, but the button was
+            # left grey ("no changes") after a switch, so the user couldn't
+            # force a re-weave for the new channel. Only the button's own
+            # click clears this flag, so it survives the reload below.
+            #
+            # Deliberately NOT given the same real-freshness treatment as
+            # Save Tag Changes above: a prior attempt at that (mark_owned_
+            # clean() here, matching #296's scan-path fix) made the button
+            # stay grey on every switch, which took away the user's ability
+            # to force-reapply owned tags on a freshly-switched channel — an
+            # affordance they want to keep regardless of whether the reload
+            # already did the weave.
+            self.blueprint_tracker_tab.mark_owned_dirty()
 
         # Forget this session's answer to the generate-enhancements question
         # so the category-selection dialog fires again for this channel's
@@ -9215,9 +9242,7 @@ class MainWindow(QMainWindow):
         # As after a log scan: let the background check say whether the game
         # file needs another Apply, rather than leaving it red for a change
         # (a starter blueprint) that no mission list shows.
-        if (not self._close_committed and self.entries
-                and self._loader_worker is None):
-            self._refresh_apply_dirty_after_reload()
+        self._maybe_refresh_apply_dirty()
 
     def _take_synced_edits(self, result, ledger) -> bool:
         """Back up, then write the string edits other PCs made, and note the
@@ -10001,6 +10026,17 @@ class MainWindow(QMainWindow):
         AppSettings.set_owned_items(owned)
         self._recompute_owned()
 
+    def _on_apply_owned_tags_clicked(self):
+        """Manual "Apply Owned Tags" button: force a re-weave on demand
+        instead of relying on it happening as a side effect of moving an
+        item between the Available/Owned lists or a log scan. Apply
+        Enhancements leaves the button lit, so a click often comes right
+        after it: the re-weave marks Apply dirty, and only the background
+        check can say the game file already holds every tag."""
+        self._recompute_owned()
+        self._maybe_refresh_apply_dirty()
+        self.statusBar().showMessage(tr("blueprint_tracker.owned_tags_refreshed"))
+
     def _run_blueprint_log_scan(self):
         """Scan SC logs for received-blueprint events and fold them into the
         owned set. Launched by the Blueprint Tracker tab's "BP Scan" button;
@@ -10295,12 +10331,12 @@ class MainWindow(QMainWindow):
         # are in no mission's list. Let the background check decide, as a
         # reload does, so the first scan after updating doesn't leave Apply
         # red and the close prompt armed over a file that would not change.
-        # Not while closing (the check is a thread closeEvent would no longer
-        # wait for), and not while nothing is loaded or a load is running:
-        # that load runs its own check after its own re-weave.
-        if (not self._close_committed and self.entries
-                and self._loader_worker is None):
-            self._refresh_apply_dirty_after_reload()
+        self._maybe_refresh_apply_dirty()
+        # _recompute_owned() just did the exact re-weave Apply Owned Tags
+        # performs, so mark the button clean rather than dirty (#296) —
+        # otherwise it stayed red immediately after the summary below told
+        # the user its tags were applied.
+        self.blueprint_tracker_tab.mark_owned_clean()
         self._report_blueprints_added(new_names, silent)
 
     def _report_blueprints_added(self, new_names, silent: bool) -> None:

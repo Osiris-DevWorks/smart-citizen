@@ -379,10 +379,14 @@ class TestSeedMarkerInABackup:
 
 class _FakeTrackerTab:
     def __init__(self):
+        self.marked_clean = False
         self.known_item_names = None
 
     def reset_force_rescan_checkbox(self):
         pass
+
+    def mark_owned_clean(self):
+        self.marked_clean = True
 
     def refresh_last_scan(self):
         pass
@@ -489,6 +493,9 @@ class _Stub:
     def _refresh_apply_dirty_after_reload(self):
         self.events.append("applied-check")
 
+    # The real guard in front of it, as the scan's finish calls it.
+    _maybe_refresh_apply_dirty = MainWindow._maybe_refresh_apply_dirty
+
     def _bp_header(self):
         return None
 
@@ -547,6 +554,7 @@ class TestFirstScanSeeds:
         assert AppSettings.get_owned_items() == set(ENGLISH_NAMES) | {"R97 Shotgun"}
         assert _seed() == ALL_SEEDED
         assert stub.recompute_calls == 1
+        assert stub.blueprint_tracker_tab.marked_clean is True
         (box,) = fake_boxes
         assert set(box.detailed_text.split("\n")) == set(ENGLISH_NAMES) | {"R97 Shotgun"}
 

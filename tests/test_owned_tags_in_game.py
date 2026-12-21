@@ -374,12 +374,11 @@ class TestTheTabAndTheWindow:
         MainWindow.refresh_action_buttons(window)
         window.blueprint_tracker_tab.refresh_styles.assert_called_once_with()
 
-    def test_a_channel_switch_leaves_no_button_behind(self, start):
-        """Apply Owned Tags is gone (4.0.1): a move, a scan, an import and a
-        load each weave the tags themselves, so it had nothing left to do."""
+    def test_a_move_weaves_the_tags_itself(self, start):
+        """A move, a scan, an import and a load each weave the tags
+        themselves. Apply Owned Tags only weaves them again on demand
+        (test_apply_owned_tags_button.py)."""
         win = start()
-        assert not hasattr(win.blueprint_tracker_tab, "mark_owned_dirty")
-        assert not hasattr(MainWindow, "_on_apply_owned_tags_clicked")
         _move(win, "Shield A")
         entry = next(e for e in win.entries if e.key == "Bounty_Desc_001")
         assert OWNED_A in entry.original_value
