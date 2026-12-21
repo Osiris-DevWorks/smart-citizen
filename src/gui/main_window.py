@@ -9608,6 +9608,7 @@ class MainWindow(QMainWindow):
             drawer = self._sco_overlay.drawer
             drawer.commodity_refresh_requested.connect(self._refresh_sco_commodities)
             drawer.commodity_distances_wanted.connect(self._want_sco_distances)
+            drawer.finder_distances_wanted.connect(self._want_sco_distances)
             drawer.hangar_sync_wanted.connect(self._refresh_sco_hangar)
             drawer.readings_changed.connect(self._set_sco_hidden_readings)
             # The tabs left detached last time come back out where they were
@@ -10092,7 +10093,8 @@ class MainWindow(QMainWindow):
             self._sco_overlay.drawer.info.set_hangar_timing(timing)
 
     def _want_sco_distances(self, pairs):
-        """The Commodity tab needs these terminal distances: ask UEX for them
+        """The Commodity tab, or the Item Finder's Nearest sort (#652), needs
+        these terminal distances: ask UEX for them
         on one worker, queueing what comes in while it runs. What comes in
         while the overlay does not run (Preview Overlay shows the tab too)
         waits for its start (``_refresh_sco_commodities``)."""
@@ -10115,15 +10117,18 @@ class MainWindow(QMainWindow):
         self._reap_worker(self._uex_distance_worker)
         self._uex_distance_worker = None
         if self._sco_overlay is not None:
-            section = self._sco_overlay.drawer.commodity
+            drawer = self._sco_overlay.drawer
+            section = drawer.commodity
             missing = {p for p in pairs if p not in known}
             if missing and not error:
                 # Left for the next batch: a later render asks again. After
-                # a failure they wait for the tab's Refresh, so an offline
-                # PC is not asked in a loop.
+                # a failure they wait for the tab's Refresh (the finder's:
+                # the next start), so an offline PC is not asked in a loop.
                 section.distances_failed(missing)
+                drawer.finder_distances_failed(missing)
             if known:
                 section.set_distances(known)
+                drawer.set_finder_distances(known)
         if not error:
             self._want_sco_distances(())
 

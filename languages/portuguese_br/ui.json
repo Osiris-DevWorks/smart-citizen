@@ -4442,6 +4442,38 @@
       "ht": "",
       "at": "Aluguel, 1 dia: {price}"
     },
+    "finder_sort_cheapest": {
+      "ht": "",
+      "at": "Mais barato"
+    },
+    "finder_sort_nearest": {
+      "ht": "",
+      "at": "Mais perto"
+    },
+    "finder_no_location": {
+      "ht": "",
+      "at": "Defina \"Estou em\" na aba Mercadorias, ou marque \"Ativar telemetria do jogo\", para ordenar por distância."
+    },
+    "finder_from_game": {
+      "ht": "",
+      "at": "De {place}, pelo jogo"
+    },
+    "finder_from_here": {
+      "ht": "",
+      "at": "De {place}, por \"Estou em\""
+    },
+    "finder_here": {
+      "ht": "",
+      "at": "Aqui"
+    },
+    "finder_distance": {
+      "ht": "",
+      "at": "{gm} Gm"
+    },
+    "finder_location_distance": {
+      "ht": "",
+      "at": "{shop}, {place}: {price} aUEC · {distance}"
+    },
     "section_finder": {
       "ht": "",
       "at": "Busca de itens"

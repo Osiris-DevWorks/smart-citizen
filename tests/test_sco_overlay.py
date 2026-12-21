@@ -2892,3 +2892,74 @@ def test_an_old_copy_shown_offline_says_so(qapp):
     drawer = BlueprintDrawer()
     drawer.set_shop_data(_shop_data(), "no network")
     assert drawer._finder_source.text().endswith("this is the last saved copy.")
+
+
+# --- Item Finder: the Nearest sort (#652) -----------------------------------
+
+def _snapshot(*location):
+    from src.utils.sc_telemetry import PlayerState, TelemetrySnapshot
+    return TelemetrySnapshot(player=PlayerState(location=tuple(location)))
+
+
+@pytest.fixture
+def finder_cheapest():
+    AppSettings.set_sco_finder_sort("cheapest")
+    yield
+    AppSettings.set_sco_finder_sort("cheapest")
+
+
+def test_nearest_waits_for_a_location(qapp, finder_cheapest):
+    drawer = BlueprintDrawer()
+    drawer.set_shop_data(_shop_data())
+    nearest = drawer._finder_sort_buttons["nearest"]
+    assert not nearest.isEnabled() and nearest.toolTip() == "Set where you are first."
+    assert drawer._finder_sort_buttons["cheapest"].isChecked()
+    assert drawer._finder_here_line.text().startswith("Set I'm at on the Commodity tab")
+
+
+def test_nearest_lists_shops_by_distance_from_where_the_game_says_you_are(
+        qapp, finder_cheapest):
+    from src.utils.uex_shops import pair
+    drawer = BlueprintDrawer()
+    asked = []
+    drawer.finder_distances_wanted.connect(asked.append)
+    drawer.set_shop_data(_shop_data())
+    drawer.set_telemetry("streaming", _snapshot("Stanton", "ArcCorp", "Area18"))
+    assert drawer._finder_here_line.text() == "From Area 18 (ArcCorp), from the game"
+    drawer.set_finder_sort("nearest")
+    assert AppSettings.get_sco_finder_sort() == "nearest"
+    assert drawer._finder_sort_buttons["nearest"].isChecked()
+    drawer._finder_search.setText("p4-ar")
+    # One list per item, no star systems; nothing asked until one opens.
+    assert _tree(drawer._finder_tree) == [
+        ["P4-AR Magazine (1)", [["CenterMass, Area 18: 198 aUEC · Here", []]]],
+        ["P4-AR Rifle (2)", [["CenterMass, Area 18: 4,757 aUEC · Here", []],
+                             ["Conscientious Objects, Levski: 4,600 aUEC · … Gm", []]]],
+    ]
+    assert asked == []
+    drawer._finder_tree.topLevelItem(1).setExpanded(True)
+    assert asked == [{pair(1, 2)}]
+    drawer.set_finder_distances({pair(1, 2): 312.4})
+    rifle = drawer._finder_tree.topLevelItem(1)
+    assert rifle.isExpanded()                       # stays open as it redraws
+    assert rifle.child(1).text(0) == "Conscientious Objects, Levski: 4,600 aUEC · 312 Gm"
+    assert len(asked) == 1                          # known now: not asked again
+    # Cheapest goes back to the list by system.
+    drawer.set_finder_sort("cheapest")
+    assert rifle is not drawer._finder_tree.topLevelItem(1)
+    assert drawer._finder_tree.topLevelItem(1).child(0).text(0) == "Stanton"
+
+
+def test_nearest_falls_back_to_the_commodity_tabs_im_at(qapp, finder_cheapest, monkeypatch):
+    from src.utils.uex_commodities import Terminal
+    drawer = BlueprintDrawer()
+    drawer.set_shop_data(_shop_data())
+    tdd = Terminal(12, "TDD Area 18", "Area 18", "ArcCorp", "Stanton", False)
+    monkeypatch.setattr(drawer._commodity, "here", lambda: tdd)
+    drawer._on_finder_here_changed()
+    assert drawer._finder_here_line.text() == "From TDD Area 18 (ArcCorp), from I'm at"
+    drawer.set_finder_sort("nearest")
+    drawer._finder_search.setText("rifle")
+    # The shop in the same city is Here even with a trade terminal as the start.
+    assert drawer._finder_tree.topLevelItem(0).child(0).text(0) == (
+        "CenterMass, Area 18: 4,757 aUEC · Here")

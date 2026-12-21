@@ -80,7 +80,8 @@ from PyQt6.QtWidgets import (
 from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, running_game_screen
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_order import OrderSection
-from src.gui.sco_commodity import CommoditySection
+from src.gui.sco_commodity import NO_DISTANCE, CommoditySection
+from src.gui.sco_commodity import _gm as _gm_text
 from src.gui.sco_telemetry import (
     InfoSection, PlayerSection, ShipSection, info_icon, player_icon, ship_icon,
 )
@@ -108,7 +109,9 @@ from src.utils.sco_layouts import (
 )
 from src.utils.sco_scan_area import DEFAULT_AREA, SCAN_REGION, ScanArea
 from src.utils.settings import AppSettings
-from src.utils.uex_shops import UEX_SITE, ShopData, ShopLocation
+from src.utils.uex_shops import (
+    PENDING, UEX_SITE, UNKNOWN, Here, ShopData, ShopLocation, nearest_first, wanted_pairs,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -1453,6 +1456,8 @@ class BlueprintDrawer(QWidget):
     # for distances between UEX terminals (a set of pairs).
     commodity_refresh_requested = pyqtSignal(bool)
     commodity_distances_wanted = pyqtSignal(object)
+    # The terminal pairs the Item Finder's Nearest sort needs (#652).
+    finder_distances_wanted = pyqtSignal(object)
     # The Info section's Executive Hangar timing is stale: read the site.
     hangar_sync_wanted = pyqtSignal()
     # A Ship, Player or Info gear changed which readings show: the whole
@@ -1609,11 +1614,13 @@ class BlueprintDrawer(QWidget):
         self._finder_source.setProperty("role", "secondary")
         self._finder_source.setWordWrap(True)
         finder_page.layout().addWidget(self._finder_source)
+        self._build_finder_sort(finder_page)
 
         # Commodity (4.0.0, #630): where to buy and sell, from UEX.
         self._commodity = CommoditySection()
         self._commodity.refresh_requested.connect(self.commodity_refresh_requested)
         self._commodity.distances_wanted.connect(self.commodity_distances_wanted)
+        self._commodity.here_changed.connect(self._on_finder_here_changed)
 
         # Ship, Player and Info (#636): the game's telemetry feed, which
         # MainWindow hands them (ship, player, info).
@@ -1722,6 +1729,9 @@ class BlueprintDrawer(QWidget):
         for mode, button in self._crafting_tabs.items():
             button.setText(tr(f"sco.crafting_tab_{mode}"))
         self._finder_search.setPlaceholderText(tr("sco.finder_search_placeholder"))
+        self._finder_sort_label.setText(tr("sco.commodity_sort"))
+        for sort, button in self._finder_sort_buttons.items():
+            button.setText(tr(f"sco.finder_sort_{sort}"))
         self._decoder_check.setText(tr("overlay.scan_decoder"))
         self._decoder_check.setToolTip(tr("overlay.scan_decoder_hint"))
         self._clear_watched_btn.setText(tr("sco.clear_watched"))
@@ -1866,6 +1876,115 @@ class BlueprintDrawer(QWidget):
             feed.setText(text)
         else:
             self._render_crafting()
+
+    def _build_finder_sort(self, page: QWidget) -> None:
+        """The Item Finder's Cheapest / Nearest switch under its search box,
+        and the line saying where Nearest measures from (#652)."""
+        self._finder_sort = AppSettings.get_sco_finder_sort()
+        self._finder_location: tuple = ()
+        self._finder_distances: dict = {}
+        self._finder_asked: set = set()
+        self._finder_here_key: Optional[Here] = None
+        row_widget = QWidget(page)
+        row = QHBoxLayout(row_widget)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        self._finder_sort_label = QLabel(row_widget)
+        self._finder_sort_label.setProperty("role", "secondary")
+        row.addWidget(self._finder_sort_label)
+        row.addSpacing(5)
+        group = QButtonGroup(row_widget)
+        self._finder_sort_buttons: dict[str, QPushButton] = {}
+        sorts = AppSettings.SCO_FINDER_SORTS
+        for sort in sorts:
+            button = QPushButton(row_widget)
+            button.setObjectName("scoSubTab")
+            button.setProperty("edge", "first" if sort == sorts[0] else "last")
+            button.setCheckable(True)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            button.clicked.connect(lambda _checked, s=sort: self.set_finder_sort(s))
+            group.addButton(button)
+            row.addWidget(button, 1)
+            self._finder_sort_buttons[sort] = button
+        self._finder_here_line = QLabel(page)
+        self._finder_here_line.setProperty("role", "secondary")
+        self._finder_here_line.setWordWrap(True)
+        layout = page.layout()
+        assert isinstance(layout, QVBoxLayout)
+        layout.insertWidget(1, row_widget)
+        layout.insertWidget(2, self._finder_here_line)
+        self._finder_tree.itemExpanded.connect(self._ask_finder_distances)
+
+    @property
+    def finder_sort(self) -> str:
+        return self._finder_sort
+
+    def set_finder_sort(self, sort: str) -> None:
+        """Order the Item Finder's shops cheapest first by system, or nearest
+        first (``AppSettings.SCO_FINDER_SORTS``); the choice is saved."""
+        if sort not in AppSettings.SCO_FINDER_SORTS:
+            return
+        if sort != self._finder_sort:
+            self._finder_sort = sort
+            AppSettings.set_sco_finder_sort(sort)
+        self._render_finder()
+
+    def finder_here(self) -> Optional[Here]:
+        """Where the Nearest sort measures from: the shop at the game's
+        location when telemetry gives one, else the Commodity tab's I'm at
+        (which telemetry fills when the location is a trade terminal)."""
+        if self._shops is not None and self._finder_location:
+            here = self._shops.here_at(self._finder_location)
+            if here is not None:
+                return here
+        terminal = self._commodity.here()
+        if terminal is None:
+            return None
+        return Here(terminal.id, terminal.label(), terminal.place, terminal.system,
+                    self._commodity.here_from_game())
+
+    def _on_finder_here_changed(self) -> None:
+        """Draw the finder again only when the Nearest sort's place moved."""
+        here = self.finder_here()
+        if here != self._finder_here_key:
+            self._render_finder()
+
+    def set_finder_distances(self, distances: dict) -> None:
+        """Every terminal distance known so far (``update_distances``)."""
+        self._finder_distances = dict(distances)
+        if self._finder_sort == "nearest":
+            self._render_finder()
+
+    def finder_distances_failed(self, pairs) -> None:
+        """MainWindow could not get these pairs: let a later open ask again."""
+        self._finder_asked -= set(pairs)
+
+    def _ask_finder_distances(self, node: QTreeWidgetItem) -> None:
+        """An item opened on the Nearest sort: ask for its shops' distances.
+        Only opened items ask, so a search sends no requests by itself."""
+        match = node.data(0, Qt.ItemDataRole.UserRole)
+        here = self._finder_here_key
+        if self._finder_sort != "nearest" or here is None or match is None:
+            return
+        missing = wanted_pairs(match.locations, here, self._finder_distances) - self._finder_asked
+        if missing:
+            self._finder_asked |= missing
+            self.finder_distances_wanted.emit(missing)
+
+    def _render_finder_here(self, here: Optional[Here]) -> None:
+        nearest = self._finder_sort_buttons["nearest"]
+        nearest.setEnabled(here is not None)
+        nearest.setToolTip("" if here is not None else tr("sco.commodity_sort_nearest_tip"))
+        for sort, button in self._finder_sort_buttons.items():
+            button.setChecked(sort == ("nearest" if self._finder_sort == "nearest"
+                                       and here is not None else "cheapest"))
+        if here is None:
+            text = tr("sco.finder_no_location")
+        else:
+            text = tr("sco.finder_from_game" if here.from_game else "sco.finder_from_here",
+                      place=here.label)
+        self._finder_here_line.setText(text)
 
     def _search_page(self, render) -> tuple[QLineEdit, QTreeWidget, QWidget]:
         page = QWidget()
@@ -2221,10 +2340,16 @@ class BlueprintDrawer(QWidget):
 
     def set_telemetry(self, status: str, snapshot) -> None:
         """The game telemetry reader's status and its latest state (#636),
-        for the Ship, Player and Info tabs."""
+        for the Ship, Player and Info tabs, and the player's location for the
+        Item Finder's Nearest sort (#652)."""
         for section in (self._ship, self._player, self._info):
             section.status = status
             section.set_state(snapshot)
+        player = getattr(snapshot, "player", None)
+        location = tuple(getattr(player, "location", None) or ())
+        if location != self._finder_location:
+            self._finder_location = location
+            self._on_finder_here_changed()
 
     def set_tagged_names(self, tagged: dict) -> None:
         """Each item's live name with its Tag Builder tag, ``{bare name:
@@ -2699,8 +2824,16 @@ class BlueprintDrawer(QWidget):
 
     def _render_finder(self) -> None:
         tree = self._finder_tree
+        # Items left open stay open when the list is drawn again (a distance
+        # came in, or the player moved).
+        tops = [tree.topLevelItem(i) for i in range(tree.topLevelItemCount())]
+        opened = {top.text(0) for top in tops if top is not None and top.isExpanded()}
         tree.clear()
         shops = self._shops
+        here = self.finder_here()
+        self._finder_here_key = here
+        self._render_finder_here(here)
+        nearest = here if self._finder_sort == "nearest" else None
         if shops is None or shops.is_empty():
             self._finder_source.setText(tr("sco.finder_failed") if self._shops_error
                                         else tr("sco.finder_loading"))
@@ -2731,23 +2864,49 @@ class BlueprintDrawer(QWidget):
                         continue
                     lines.append(tr(key, price=self._price_range(locations)))
                     group = QTreeWidgetItem([tr(group_key, count=len(locations))])
-                    self._add_shops_by_system(group, locations, ship=True)
+                    self._add_shops(group, locations, nearest, ship=True)
                     node.addChild(group)
                 node.setToolTip(0, "\n".join(lines))
             else:
                 node.setToolTip(0, "\n".join((match.name, self._price_range(match.locations))))
-                self._add_shops_by_system(node, match.locations)
+                self._add_shops(node, match.locations, nearest)
+            node.setData(0, Qt.ItemDataRole.UserRole, match)
             tree.addTopLevelItem(node)
-        if len(matches) == 1:
-            stack = [tree.topLevelItem(0)]
-            while stack:
-                node = stack.pop()
-                if node.childCount():
-                    node.setExpanded(True)
-                    stack.extend(node.child(i) for i in range(node.childCount()))
+        for i in range(tree.topLevelItemCount()):
+            top = tree.topLevelItem(i)
+            if top is not None and (len(matches) == 1
+                                    or (top.childCount() and top.text(0) in opened)):
+                stack = [top]
+                while stack:
+                    node = stack.pop()
+                    if node.childCount():
+                        node.setExpanded(True)
+                        stack.extend(node.child(i) for i in range(node.childCount()))
         if total > len(matches):
             tree.addTopLevelItem(QTreeWidgetItem([tr("sco.finder_more",
                                                      shown=len(matches), total=total)]))
+
+    def _add_shops(self, parent: QTreeWidgetItem, locations, here: Optional[Here],
+                   ship: bool = False) -> None:
+        """An item's shops: by system, cheapest first, or with *here* (the
+        Nearest sort, #652) in one list, nearest first, each with its distance."""
+        if here is None:
+            self._add_shops_by_system(parent, locations, ship)
+            return
+        for loc, gm in nearest_first(locations, here, self._finder_distances):
+            if gm == PENDING:
+                distance = tr("sco.finder_distance", gm="…")
+            elif gm == UNKNOWN:
+                distance = tr("sco.finder_distance", gm=NO_DISTANCE)
+            elif here.is_at(loc):
+                distance = tr("sco.finder_here")
+            else:
+                distance = tr("sco.finder_distance", gm=_gm_text(gm if isinstance(gm, float) else None))
+            child = QTreeWidgetItem([tr("sco.finder_location_distance", shop=loc.shop,
+                                        place=loc.place, price=f"{loc.price:,.0f}",
+                                        distance=distance)])
+            child.setToolTip(0, self._shop_tooltip(loc, ship))
+            parent.addChild(child)
 
     def _add_shops_by_system(self, parent: QTreeWidgetItem, locations,
                              ship: bool = False) -> None:

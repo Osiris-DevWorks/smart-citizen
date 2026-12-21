@@ -359,6 +359,16 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Overlay: nearest shops in Item Search (#652)",
+        "items": [
+            "Open Item Search with Enable game telemetry off and I'm at empty: Nearest is greyed, and the line under it says how to set where you are.",
+            "Set I'm at on the Commodity tab to Area 18, back to Item Search: the line says From ... Area 18, from I'm at. Click Nearest.",
+            "Search P8-SC and open it: one list, nearest first. Area 18 shops say Here, others show Gm a moment later. Restart the app: Nearest is still picked.",
+            "With telemetry on in game, land at another city: the line says from the game, and the list reorders around the new place.",
+            "Click Cheapest: the list goes back to star systems, cheapest first. Search a ship on Nearest: Buy and Rent each list nearest first.",
+        ],
+    },
+    {
         "title": "Overlay: Commodity tab Prices view",
         "items": [
             "Open the Commodity tab: a Show row with Routes and Prices sits under the box, Routes lit. The list is today's Best routes.",

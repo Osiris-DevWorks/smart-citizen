@@ -4442,6 +4442,38 @@
       "ht": "",
       "at": "租用，1 天：{price}"
     },
+    "finder_sort_cheapest": {
+      "ht": "",
+      "at": "最便宜"
+    },
+    "finder_sort_nearest": {
+      "ht": "",
+      "at": "最近"
+    },
+    "finder_no_location": {
+      "ht": "",
+      "at": "要依距離排序，請在商品分頁設定「我在」，或開啟「啟用遊戲遙測」。"
+    },
+    "finder_from_game": {
+      "ht": "",
+      "at": "從 {place}（來自遊戲）"
+    },
+    "finder_from_here": {
+      "ht": "",
+      "at": "從 {place}（來自「我在」）"
+    },
+    "finder_here": {
+      "ht": "",
+      "at": "此處"
+    },
+    "finder_distance": {
+      "ht": "",
+      "at": "{gm} Gm"
+    },
+    "finder_location_distance": {
+      "ht": "",
+      "at": "{shop}，{place}：{price} aUEC · {distance}"
+    },
     "section_finder": {
       "ht": "",
       "at": "物品搜尋"
