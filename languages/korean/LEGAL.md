@@ -8,7 +8,7 @@ Smart Citizen은 Star Citizen을 위한 **비공식 커뮤니티 도구**입니�
 
 **Star Citizen®**, **Roberts Space Industries®**, **Cloud Imperium®**는 Cloud Imperium Rights LLC와 Cloud Imperium Rights Ltd.의 등록 상표입니다. `Data.p4k`의 내용, 함선 및 부품 모델, 아이템 이름, 임무 텍스트, 설정 자료를 포함한 모든 Star Citizen 게임 데이터는 Cloud Imperium Rights LLC의 지적 재산입니다.
 
-Smart Citizen은 어떠한 CIG 또는 RSI 콘텐츠도 재배포하지 않습니다. 이 앱은 로컬 컴퓨터에 있는 **본인의 라이선스가 있는 Star Citizen 설치본**에서 파일을 읽고, 사용자가 사용자 지정한 텍스트를 동일한 설치본에 다시 씁니다. CIG 소유 콘텐츠는 Smart Citizen을 통해 컴퓨터 밖으로 나가지 않습니다.
+오버레이가 보여 주는 함선 이미지와 제조사 로고(*번들로 포함된 타사 소프트웨어* 참조)를 제외하면, Smart Citizen은 어떠한 CIG 또는 RSI 콘텐츠도 재배포하지 않습니다. 이 앱은 로컬 컴퓨터에 있는 **본인의 라이선스가 있는 Star Citizen 설치본**에서 파일을 읽고, 사용자가 사용자 지정한 텍스트를 동일한 설치본에 다시 씁니다. CIG 소유 콘텐츠는 Smart Citizen을 통해 컴퓨터 밖으로 나가지 않습니다.
 
 ## Smart Citizen 라이선스
 
@@ -26,6 +26,7 @@ Smart Citizen은 설치 프로그램 안에 다음 타사 소프트웨어를 포
 - **grpcio** — gRPC Authors의 gRPC 라이브러리입니다. **Apache License 2.0**에 따라, 켰을 때 게임 자체의 텔레메트리를 읽는 데만 사용됩니다.
 - **오버레이 테마 글꼴**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One, Teko. 함선 제조사 테마용으로 `assets/fonts/makers/`에 포함되어 있습니다. 모두 **SIL Open Font License 1.1**이며 라이선스 전문이 옆에 있습니다. 이 테마들이 보여 주는 제조사 이름과 로고는 Cloud Imperium Rights LLC의 Star Citizen 상표이며 팬 콘텐츠로 사용됩니다.
 - **segno** — Lars Heuer의 QR 코드 라이브러리입니다. **BSD 3-Clause 라이선스**에 따라, 오버레이 탭의 태블릿 보기 QR 코드를 그리는 데만 사용됩니다.
+- **함선 상면도**: 오버레이의 함선 탭이 실드 표시 안에 그리는, 위에서 본 각 함선의 이미지로, `assets/ship_tops/`에 번들되어 있습니다. 함선 렌더는 [Starjump Fleetviewer](https://hangar.link/fleet/canvas)의 호의로 Osiris DevWorks의 Battlestations를 통해 제공됩니다. 함선 자체는 Cloud Imperium Rights LLC의 Star Citizen 콘텐츠이며, 여기서는 팬 콘텐츠로 사용됩니다.
 
 Python 표준 라이브러리와 PyInstaller가 번들로 포함하는 기타 런타임 종속성은 자체 라이선스를 가지고 있습니다. [docs.python.org/3/license.html](https://docs.python.org/3/license.html)의 Python Software Foundation 라이선스를 참조하세요.
 

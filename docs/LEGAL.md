@@ -8,7 +8,7 @@ Smart Citizen is an **unofficial community tool** for Star Citizen. It is not de
 
 **Star Citizen®**, **Roberts Space Industries®**, and **Cloud Imperium®** are registered trademarks of Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. All Star Citizen game data, including the contents of `Data.p4k`, ship and component models, item names, mission text, and lore, is the intellectual property of Cloud Imperium Rights LLC.
 
-Smart Citizen does not redistribute any CIG or RSI content. The app reads files from **your own licensed Star Citizen installation** on your local machine and writes user-customized strings back to that same installation. No CIG-owned content leaves your computer through Smart Citizen.
+Apart from the ship pictures and ship maker logos the overlay shows (see *Bundled Third-Party Software*), Smart Citizen does not redistribute any CIG or RSI content. The app reads files from **your own licensed Star Citizen installation** on your local machine and writes user-customized strings back to that same installation. No CIG-owned content leaves your computer through Smart Citizen.
 
 ## Smart Citizen License
 
@@ -26,6 +26,7 @@ Smart Citizen ships the following third-party software inside its installer. The
 - **grpcio** — gRPC library, by the gRPC Authors. Used under the **Apache License 2.0**, only to read the game's own telemetry feed when you turn it on.
 - **Overlay theme fonts**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One and Teko, bundled at `assets/fonts/makers/` for the overlay's ship maker themes. Each is licensed under the **SIL Open Font License 1.1**, with its licence text beside it. The ship maker names and logos those themes show are Star Citizen trademarks of Cloud Imperium Rights LLC, used here as fan content.
 - **segno** — QR code library, by Lars Heuer. Used under the **BSD 3-Clause License**, only to draw the Overlay tab's tablet view QR code.
+- **Ship top views**: the pictures of each ship from above that the overlay's Ship tab draws inside its shield display, bundled at `assets/ship_tops/`. Ship renders courtesy of [Starjump Fleetviewer](https://hangar.link/fleet/canvas), by way of Osiris DevWorks' Battlestations. The ships themselves are Star Citizen content of Cloud Imperium Rights LLC, used here as fan content.
 
 The Python standard library and other runtime dependencies bundled by PyInstaller carry their own licenses; see the Python Software Foundation License at [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

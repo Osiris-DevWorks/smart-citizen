@@ -37,6 +37,7 @@ icons and sections: colours come in through ``apply_colors``.
 """
 from __future__ import annotations
 
+import math
 import time
 from types import SimpleNamespace
 from typing import Callable, Optional
@@ -44,7 +45,7 @@ from typing import Callable, Optional
 from PyQt6.QtCore import (
     QDateTime, QLocale, QPointF, QRectF, Qt, QTimer, QTimeZone, pyqtSignal,
 )
-from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
+from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PyQt6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QToolButton,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -58,6 +59,7 @@ from src.utils.sc_telemetry import (
     LIGHT_MAJOR, LIGHT_MINOR, LIGHT_NOMINAL, LIGHT_OFF, POWER_SYSTEMS, VITAL_BARS,
     TelemetrySnapshot,
 )
+from src.utils.ship_top_views import top_view_path
 
 # The reader's state, as MainWindow hands it on: the Overlay tab's switch is
 # off, the reader waits for the game, frames are coming in, or grpcio could
@@ -93,6 +95,9 @@ DASH = "—"
 # is drawn in the theme's accent down to CAUTION_LEVEL, then in these.
 NOMINAL_COLOR = "#5CFF8A"
 CAUTION_COLOR = "#E8B84F"
+# A healthy shield face, the same in every theme (#715's maker themes gave
+# Drake and Aegis a red accent, which read as a weak shield).
+SHIELD_COLOR = "#64B5F6"
 WARNING_COLOR = "#E85F4F"
 CAUTION_LEVEL = 0.5
 WARNING_LEVEL = 0.25
@@ -205,6 +210,14 @@ def level_color(level: float, colors) -> str:
     if level >= CAUTION_LEVEL:
         return colors.accent
     return CAUTION_COLOR if level >= WARNING_LEVEL else WARNING_COLOR
+
+
+def shield_color(level: float, colors) -> str:
+    """A shield face's colour: the shield blue while it is healthy, in every
+    theme, then the caution colour, then the warning colour."""
+    if level >= CAUTION_LEVEL:
+        return SHIELD_COLOR
+    return level_color(level, colors)
 
 
 def percent(level: Optional[float]) -> str:
@@ -398,16 +411,26 @@ class LevelBar(QWidget):
 class ShieldRose(QWidget):
     """The ship from above inside its shield faces: one arc a face the game
     sends (front, back, left and right for four), each fading as the face
-    drains and turning to the caution and warning colours when it is low."""
+    drains, with its percent beside it. A healthy face is drawn in the shield
+    blue in every theme (a red maker accent read as a weak shield), and a low
+    one in the caution and warning colours. The ship is its own top view
+    (``ship_top_views``), or an arrow for a ship with none."""
 
-    SIZE = 64
-    GAP = 18                                    # degrees between two arcs
+    SIZE = 200                                  # the ring's widest diameter
+    SMALLEST = 120                              # ... and its narrowest
+    GAP = 14                                    # degrees between two arcs
+    PAD = 16                                    # room above and below for a percent
+    PEN = 8
+    LABEL_WIDTH = 54                            # room beside the ring for a percent
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.faces: tuple = ()
         self._colors = _FALLBACK_COLORS
-        self.setFixedSize(self.SIZE, self.SIZE)
+        self.class_name = ""
+        self.top_view = QPixmap()
+        self.setFixedHeight(self.SIZE + 2 * self.PAD)
+        self.setMinimumWidth(self.SMALLEST + 2 * self.LABEL_WIDTH)
 
     def set_faces(self, faces) -> None:
         self.faces = tuple(min(max(float(face), 0.0), 1.0) for face in faces)
@@ -417,6 +440,16 @@ class ShieldRose(QWidget):
         self._colors = colors
         self.update()
 
+    def set_ship(self, class_name: str) -> None:
+        """Show the top view of the ship *class_name* names, or the arrow."""
+        class_name = class_name or ""
+        if class_name == self.class_name:
+            return
+        self.class_name = class_name
+        path = top_view_path(class_name)
+        self.top_view = QPixmap(str(path)) if path is not None else QPixmap()
+        self.update()
+
     def arcs(self) -> list[tuple[float, float]]:
         """Each face's arc as (start, span) in degrees, counter-clockwise from
         three o'clock. Four faces sit front (up), back, left and right."""
@@ -424,30 +457,69 @@ class ShieldRose(QWidget):
         if not count:
             return []
         span = 360 / count - self.GAP
+        return [(centre - span / 2, span) for centre in self._centres()]
+
+    def _centres(self) -> tuple[float, ...]:
+        count = len(self.faces)
         if count == 4:
-            centres: tuple[float, ...] = (90, 270, 180, 0)
-        else:
-            centres = tuple(90 - index * 360 / count for index in range(count))
-        return [(centre - span / 2, span) for centre in centres]
+            return (90, 270, 180, 0)
+        return tuple(90 - index * 360 / count for index in range(count))
+
+    def _diameter(self) -> float:
+        return max(self.SMALLEST, min(self.SIZE, self.width() - 2 * self.LABEL_WIDTH))
 
     def paintEvent(self, _event):  # noqa: N802 (Qt's name)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        ring = QRectF(5, 5, self.SIZE - 10, self.SIZE - 10)
+        painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        size = self._diameter()
+        centre = QPointF(self.width() / 2, self.height() / 2)
+        radius = (size - 2 * self.PEN) / 2
+        ring = QRectF(centre.x() - radius, centre.y() - radius, 2 * radius, 2 * radius)
+        track = QColor(self._colors.text)
+        track.setAlphaF(0.10)
+        painter.setPen(QPen(track, self.PEN))
+        painter.setBrush(Qt.BrushStyle.NoBrush)
+        painter.drawEllipse(ring)
         for (start, span), face in zip(self.arcs(), self.faces):
-            colour = QColor(level_color(face, self._colors))
+            colour = QColor(shield_color(face, self._colors))
             colour.setAlphaF(0.3 + 0.7 * face)
-            pen = QPen(colour, 5)
+            pen = QPen(colour, self.PEN)
             pen.setCapStyle(Qt.PenCapStyle.RoundCap)
             painter.setPen(pen)
             painter.drawArc(ring, round(start * 16), round(span * 16))
-        centre = QPointF(self.SIZE / 2, self.SIZE / 2)
-        hull = QPolygonF([centre + QPointF(0, -12), centre + QPointF(8, 10),
-                          centre + QPointF(0, 5), centre + QPointF(-8, 10)])
-        painter.setPen(QPen(QColor(self._colors.text), 1.4))
-        painter.setBrush(Qt.BrushStyle.NoBrush)
-        painter.drawPolygon(hull)
+        inner = size - 52
+        if not self.top_view.isNull():
+            view = self.top_view
+            scale = min(inner / view.width(), inner / view.height())
+            width, height = view.width() * scale, view.height() * scale
+            painter.drawPixmap(QRectF(centre.x() - width / 2, centre.y() - height / 2,
+                                      width, height), view, QRectF(view.rect()))
+        else:
+            k = inner / 46
+            hull = QPolygonF([centre + QPointF(0, -12 * k), centre + QPointF(8 * k, 10 * k),
+                              centre + QPointF(0, 5 * k), centre + QPointF(-8 * k, 10 * k)])
+            painter.setPen(QPen(QColor(self._colors.text), 2))
+            painter.drawPolygon(hull)
+        font = QFont(self.font())
+        font.setPointSizeF(font.pointSizeF() * 0.85)
+        painter.setFont(font)
+        out = radius + self.PEN / 2 + 4
+        for angle, face in zip(self._centres(), self.faces):
+            spot = _label_spot(centre, out, angle, self.LABEL_WIDTH, self.PAD)
+            painter.setPen(QColor(shield_color(face, self._colors)))
+            painter.drawText(spot, Qt.AlignmentFlag.AlignCenter, percent(face))
         painter.end()
+
+
+def _label_spot(centre: QPointF, out: float, angle: float, width: float,
+                height: float) -> QRectF:
+    """The box a face's percent sits in, just outside the ring at *angle*."""
+    radians = math.radians(angle)
+    dx, dy = math.cos(radians), -math.sin(radians)
+    x = centre.x() + dx * (out + width / 2 * abs(dx))
+    y = centre.y() + dy * (out + height / 2 * abs(dy))
+    return QRectF(x - width / 2, y - height / 2, width, height)
 
 
 def _repolish(widget: QWidget) -> None:
@@ -801,10 +873,10 @@ class ShipSection(_TelemetrySection):
         shields_box.addWidget(self._shields_caption)
         shields_box.addStretch()
         flight.addLayout(shields_box)
+        self.body_layout.addLayout(flight)
         self._rose = ShieldRose()
         self._roses.append(self._rose)
-        flight.addWidget(self._rose)
-        self.body_layout.addLayout(flight)
+        self.body_layout.addWidget(self._rose)
         self.register("header", "name", self._name)
         self.register("speed", "speed", self._speed)
         self.register("speed", "", self._speed_caption)
@@ -888,6 +960,7 @@ class ShipSection(_TelemetrySection):
         self._shields.setText(percent(ship.shields))
         self._shields_caption.setText(tr("sco.telemetry_shields"))
         self._rose.set_faces(ship.shield_faces)
+        self._rose.set_ship(ship.class_name)
         self._rose.setVisible(bool(ship.shield_faces) and self.picked("shields", "faces"))
         captions, bars, figures, caption_key = self._levels
         for name in LEVEL_BARS:

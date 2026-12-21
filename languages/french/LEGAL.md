@@ -10,7 +10,7 @@ Smart Citizen est un **outil communautaire non officiel** pour Star Citizen. Il 
 
 **Star Citizen®**, **Roberts Space Industries®** et **Cloud Imperium®** sont des marques déposées de Cloud Imperium Rights LLC et Cloud Imperium Rights Ltd. Toutes les données du jeu Star Citizen, y compris le contenu de `Data.p4k`, les modèles de vaisseaux et de composants, les noms d'objets, les textes de mission et le lore, sont la propriété intellectuelle de Cloud Imperium Rights LLC.
 
-Smart Citizen ne redistribue aucun contenu de CIG ou RSI. L'application lit des fichiers depuis **votre propre installation licenciée de Star Citizen** sur votre machine locale et écrit des textes personnalisés par l'utilisateur dans cette même installation. Aucun contenu appartenant à CIG ne quitte votre ordinateur par l'intermédiaire de Smart Citizen.
+Hormis les images de vaisseaux et les logos de constructeurs qu'affiche la superposition (voir *Logiciels tiers embarqués*), Smart Citizen ne redistribue aucun contenu de CIG ou RSI. L'application lit des fichiers depuis **votre propre installation licenciée de Star Citizen** sur votre machine locale et écrit des textes personnalisés par l'utilisateur dans cette même installation. Aucun contenu appartenant à CIG ne quitte votre ordinateur par l'intermédiaire de Smart Citizen.
 
 ## Licence de Smart Citizen
 
@@ -28,6 +28,7 @@ Smart Citizen livre les logiciels tiers suivants dans son installateur. Le texte
 - **grpcio** : bibliothèque gRPC, par les gRPC Authors. Utilisée sous **licence Apache 2.0**, uniquement pour lire le flux de télémétrie du jeu quand vous l'activez.
 - **Polices des thèmes de la superposition** : Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One et Teko, incluses dans `assets/fonts/makers/` pour les thèmes des constructeurs de vaisseaux. Chacune est sous **SIL Open Font License 1.1**, avec le texte de sa licence à côté. Les noms et logos des constructeurs affichés par ces thèmes sont des marques de Star Citizen appartenant à Cloud Imperium Rights LLC, utilisées ici comme contenu de fan.
 - **segno** : bibliothèque de QR codes, par Lars Heuer. Utilisée sous **licence BSD 3-Clause**, uniquement pour dessiner le QR code de la vue tablette de l'onglet Superposition.
+- **Vues de dessus des vaisseaux** : les images de chaque vaisseau vu de dessus que l'onglet Vaisseau de la superposition dessine dans son indicateur de boucliers, incluses dans `assets/ship_tops/`. Rendus des vaisseaux avec l'aimable autorisation de [Starjump Fleetviewer](https://hangar.link/fleet/canvas), via Battlestations d'Osiris DevWorks. Les vaisseaux sont du contenu Star Citizen de Cloud Imperium Rights LLC, utilisé ici comme contenu de fans.
 
 La bibliothèque standard Python et les autres dépendances embarquées par PyInstaller portent leurs propres licences ; voir la licence de la Python Software Foundation à [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

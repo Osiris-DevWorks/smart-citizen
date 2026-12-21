@@ -10,7 +10,7 @@ O Smart Citizen é uma **ferramenta comunitária não oficial** para Star Citize
 
 **Star Citizen®**, **Roberts Space Industries®** e **Cloud Imperium®** são marcas registradas da Cloud Imperium Rights LLC e da Cloud Imperium Rights Ltd. Todos os dados do jogo Star Citizen, incluindo o conteúdo do `Data.p4k`, modelos de naves e componentes, nomes de itens, textos de missão e lore, são propriedade intelectual da Cloud Imperium Rights LLC.
 
-O Smart Citizen não redistribui nenhum conteúdo da CIG ou da RSI. O app lê arquivos da **sua própria instalação licenciada do Star Citizen** na sua máquina local e grava strings personalizadas pelo usuário de volta nessa mesma instalação. Nenhum conteúdo da CIG sai do seu computador por meio do Smart Citizen.
+Fora as imagens de naves e os logotipos de fabricantes que o overlay mostra (veja *Software de Terceiros Embarcado*), o Smart Citizen não redistribui nenhum conteúdo da CIG ou da RSI. O app lê arquivos da **sua própria instalação licenciada do Star Citizen** na sua máquina local e grava strings personalizadas pelo usuário de volta nessa mesma instalação. Nenhum conteúdo da CIG sai do seu computador por meio do Smart Citizen.
 
 ## Licença do Smart Citizen
 
@@ -28,6 +28,7 @@ O Smart Citizen distribui no instalador os softwares de terceiros abaixo. O text
 - **grpcio**: biblioteca gRPC, dos gRPC Authors. Usada sob a **Licença Apache 2.0**, só para ler o feed de telemetria do próprio jogo quando você o liga.
 - **Fontes dos temas do overlay**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One e Teko, incluídas em `assets/fonts/makers/` para os temas dos fabricantes de naves. Cada uma está sob a **SIL Open Font License 1.1**, com o texto da licença ao lado. Os nomes e logos dos fabricantes mostrados por esses temas são marcas de Star Citizen da Cloud Imperium Rights LLC, usadas aqui como conteúdo de fã.
 - **segno**: biblioteca de códigos QR, de Lars Heuer. Usada sob a **Licença BSD 3-Clause**, só para desenhar o código QR da visão no tablet da aba Sobreposição.
+- **Vistas de cima das naves**: as imagens de cada nave vista de cima que a aba Nave do overlay desenha dentro do indicador de escudos, incluídas em `assets/ship_tops/`. Renders das naves cortesia de [Starjump Fleetviewer](https://hangar.link/fleet/canvas), por meio do Battlestations da Osiris DevWorks. As naves são conteúdo de Star Citizen da Cloud Imperium Rights LLC, usado aqui como conteúdo de fãs.
 
 A biblioteca padrão do Python e as demais dependências empacotadas pelo PyInstaller têm suas próprias licenças; veja a licença da Python Software Foundation em [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

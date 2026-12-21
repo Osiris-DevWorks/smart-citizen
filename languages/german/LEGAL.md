@@ -8,7 +8,7 @@ Smart Citizen ist ein **inoffizielles Community-Werkzeug** für Star Citizen. Es
 
 **Star Citizen®**, **Roberts Space Industries®** und **Cloud Imperium®** sind eingetragene Marken der Cloud Imperium Rights LLC und der Cloud Imperium Rights Ltd. Alle Star-Citizen-Spieldaten, einschließlich des Inhalts von `Data.p4k`, Schiffs- und Komponentenmodelle, Gegenstandsnamen, Missionstext und Hintergrundgeschichte, sind geistiges Eigentum der Cloud Imperium Rights LLC.
 
-Smart Citizen verbreitet keine Inhalte von CIG oder RSI weiter. Die App liest Dateien aus **deiner eigenen lizenzierten Star-Citizen-Installation** auf deinem lokalen Rechner und schreibt benutzerdefinierte Strings zurück in dieselbe Installation. Kein CIG-eigener Inhalt verlässt deinen Computer über Smart Citizen.
+Abgesehen von den Schiffsbildern und Herstellerlogos, die das Overlay zeigt (siehe *Gebündelte Drittanbieter-Software*), verbreitet Smart Citizen keine Inhalte von CIG oder RSI weiter. Die App liest Dateien aus **deiner eigenen lizenzierten Star-Citizen-Installation** auf deinem lokalen Rechner und schreibt benutzerdefinierte Strings zurück in dieselbe Installation. Kein CIG-eigener Inhalt verlässt deinen Computer über Smart Citizen.
 
 ## Smart-Citizen-Lizenz
 
@@ -26,6 +26,7 @@ Smart Citizen liefert die folgende Drittanbieter-Software in seinem Installation
 - **grpcio** — gRPC-Bibliothek der gRPC Authors. Verwendet unter der **Apache License 2.0**, nur um den eigenen Telemetrie-Feed des Spiels zu lesen, wenn du ihn einschaltest.
 - **Schriften der Overlay-Designs**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One und Teko, enthalten in `assets/fonts/makers/` für die Designs der Schiffshersteller. Jede steht unter der **SIL Open Font License 1.1**, mit ihrem Lizenztext daneben. Die Namen und Logos der Hersteller in diesen Designs sind Star-Citizen-Marken von Cloud Imperium Rights LLC und werden hier als Fan-Inhalt genutzt.
 - **segno** — QR-Code-Bibliothek von Lars Heuer. Verwendet unter der **BSD-3-Clause-Lizenz**, nur um den QR-Code der Tablet-Ansicht im Overlay-Tab zu zeichnen.
+- **Schiffsansichten von oben**: die Bilder jedes Schiffs von oben, die der Schiff-Tab des Overlays in seiner Schildanzeige zeichnet, mitgeliefert unter `assets/ship_tops/`. Schiffsrenders mit freundlicher Genehmigung von [Starjump Fleetviewer](https://hangar.link/fleet/canvas), über Battlestations von Osiris DevWorks. Die Schiffe sind Star-Citizen-Inhalte der Cloud Imperium Rights LLC, hier als Fan-Inhalte verwendet.
 
 Die Python-Standardbibliothek und andere von PyInstaller mitgelieferte Laufzeitabhängigkeiten unterliegen ihren eigenen Lizenzen; siehe die Python Software Foundation License unter [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

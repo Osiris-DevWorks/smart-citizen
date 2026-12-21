@@ -8,7 +8,7 @@ Smart Citizen è uno **strumento comunitario non ufficiale** per Star Citizen. N
 
 **Star Citizen®**, **Roberts Space Industries®** e **Cloud Imperium®** sono marchi registrati di Cloud Imperium Rights LLC e Cloud Imperium Rights Ltd. Tutti i dati di gioco di Star Citizen, inclusi i contenuti di `Data.p4k`, i modelli di navi e componenti, i nomi degli oggetti, i testi delle missioni e il lore, sono proprietà intellettuale di Cloud Imperium Rights LLC.
 
-Smart Citizen non ridistribuisce alcun contenuto di CIG o RSI. L'applicazione legge i file dalla **tua installazione di Star Citizen regolarmente licenziata** sulla tua macchina locale e riscrive le stringhe personalizzate dall'utente su quella stessa installazione. Nessun contenuto di proprietà di CIG lascia il tuo computer tramite Smart Citizen.
+A parte le immagini delle navi e i loghi dei costruttori che l'overlay mostra (vedi *Software di terze parti incluso*), Smart Citizen non ridistribuisce alcun contenuto di CIG o RSI. L'applicazione legge i file dalla **tua installazione di Star Citizen regolarmente licenziata** sulla tua macchina locale e riscrive le stringhe personalizzate dall'utente su quella stessa installazione. Nessun contenuto di proprietà di CIG lascia il tuo computer tramite Smart Citizen.
 
 ## Licenza di Smart Citizen
 
@@ -26,6 +26,7 @@ Smart Citizen distribuisce nel proprio installer i seguenti software di terze pa
 - **grpcio** — Libreria gRPC, dei gRPC Authors. Utilizzata secondo i termini della **licenza Apache 2.0**, solo per leggere il flusso di telemetria del gioco quando lo attivi.
 - **Caratteri dei temi dell'overlay**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One e Teko, inclusi in `assets/fonts/makers/` per i temi dei costruttori di navi. Ognuno è sotto **SIL Open Font License 1.1**, con il testo della licenza accanto. I nomi e i loghi dei costruttori mostrati da questi temi sono marchi di Star Citizen di Cloud Imperium Rights LLC, usati qui come contenuto dei fan.
 - **segno** — Libreria per codici QR, di Lars Heuer. Utilizzata secondo i termini della **licenza BSD 3-Clause**, solo per disegnare il codice QR della vista tablet nella scheda Overlay.
+- **Viste dall'alto delle navi**: le immagini di ogni nave vista dall'alto che la scheda Nave dell'overlay disegna dentro l'indicatore degli scudi, incluse in `assets/ship_tops/`. Render delle navi per gentile concessione di [Starjump Fleetviewer](https://hangar.link/fleet/canvas), tramite Battlestations di Osiris DevWorks. Le navi sono contenuti di Star Citizen di Cloud Imperium Rights LLC, usati qui come contenuti dei fan.
 
 La libreria standard di Python e le altre dipendenze di runtime incluse tramite PyInstaller sono soggette alle rispettive licenze; vedi la Python Software Foundation License su [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 

@@ -34,7 +34,7 @@ from PyQt6.QtWidgets import (
 
 from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS
 from src.gui.sco_telemetry import (
-    CAUTION_COLOR, GEAR_NAME, NOMINAL_COLOR, WARNING_COLOR, LevelBar, ShieldRose, level_color,
+    CAUTION_COLOR, GEAR_NAME, NOMINAL_COLOR, WARNING_COLOR, LevelBar, ShieldRose, shield_color,
 )
 from src.utils.exec_hangar import LIGHT_GREEN, LIGHT_RED
 from src.utils.i18n import tr
@@ -149,7 +149,7 @@ class Snapshot:
         if isinstance(widget, ShieldRose):
             colors = widget._colors
             return {"t": "rose", "arcs": [
-                [start, span, face, level_color(face, colors)]
+                [start, span, face, shield_color(face, colors)]
                 for (start, span), face in zip(widget.arcs(), widget.faces)],
                 "color": colors.text}
         if isinstance(widget, QLabel):

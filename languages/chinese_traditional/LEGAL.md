@@ -8,7 +8,7 @@
 
 **Star Citizen®**、**Roberts Space Industries®** 和 **Cloud Imperium®** 是 Cloud Imperium Rights LLC 和 Cloud Imperium Rights Ltd. 的註冊商標。所有《星際公民》遊戲資料，包括 `Data.p4k` 的內容、飛船和元件模型、物品名稱、任務文字及背景設定，均為 Cloud Imperium Rights LLC 的智慧財產權。
 
-智慧公民不會重新分發任何 CIG 或 RSI 的內容。該應用讀取的是**你本機上自己已授權的《星際公民》安裝檔案**，並將使用者自定義的字串寫回同一安裝目錄。任何 CIG 擁有的內容都不會透過智慧公民離開你的電腦。
+除疊加層顯示的艦船圖片和廠商標誌（見*捆綁的第三方軟體*）外，智慧公民不會重新分發任何 CIG 或 RSI 的內容。該應用讀取的是**你本機上自己已授權的《星際公民》安裝檔案**，並將使用者自定義的字串寫回同一安裝目錄。任何 CIG 擁有的內容都不會透過智慧公民離開你的電腦。
 
 ## 智慧公民許可證
 
@@ -26,6 +26,7 @@
 - **grpcio** —— gRPC 函式庫，由 gRPC Authors 提供。採用 **Apache 2.0 許可證**，僅在你開啟時用於讀取遊戲本身的遙測資料。
 - **疊加層主題字型**：Audiowide、Cinzel、Exo 2、Jura、Krona One、Michroma、Orbitron、Oswald、Rajdhani、Russo One 和 Teko，隨飛船製造商主題打包在 `assets/fonts/makers/`。每種字型均採用 **SIL Open Font License 1.1**，授權文字放在旁邊。這些主題顯示的製造商名稱和標誌是 Cloud Imperium Rights LLC 的 Star Citizen 商標，在此作為粉絲內容使用。
 - **segno** —— QR 碼函式庫，由 Lars Heuer 提供。採用 **BSD 3-Clause 許可證**，僅用於繪製疊加層分頁中平板檢視的 QR 碼。
+- **艦船俯視圖**：疊加層「艦船」分頁在護盾顯示中繪製的每艘艦船的俯視圖片，隨附於 `assets/ship_tops/`。艦船渲染圖由 [Starjump Fleetviewer](https://hangar.link/fleet/canvas) 惠允提供，經由 Osiris DevWorks 的 Battlestations。艦船本身是 Cloud Imperium Rights LLC 的《星際公民》內容，在此作為粉絲內容使用。
 
 由 PyInstaller 捆綁的 Python 標準庫及其他執行時依賴項各自擁有自己的許可證；請參閱 Python 軟體基金會許可證 [docs.python.org/3/license.html](https://docs.python.org/3/license.html)。
 

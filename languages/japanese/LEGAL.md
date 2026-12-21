@@ -10,7 +10,7 @@ Smart Citizen は、Star Citizen 向けの**非公式なコミュニティツー
 
 **Star Citizen®**、**Roberts Space Industries®**、**Cloud Imperium®** は、Cloud Imperium Rights LLC および Cloud Imperium Rights Ltd. の登録商標です。`Data.p4k` の内容、艦船やコンポーネントのモデル、アイテム名、ミッションテキスト、ロアを含む、Star Citizen のすべてのゲームデータは、Cloud Imperium Rights LLC の知的財産です。
 
-Smart Citizen は、CIG または RSI のコンテンツを一切再配布しません。本アプリは、あなたのローカルマシン上にある**あなた自身のライセンス済み Star Citizen インストール**からファイルを読み取り、ユーザーがカスタマイズした文字列を同じインストールに書き戻します。CIG が所有するコンテンツが Smart Citizen を通じてあなたのコンピューターから外に出ることはありません。
+オーバーレイが表示する船の画像とメーカーのロゴ（*同梱されるサードパーティソフトウェア* を参照）を除き、Smart Citizen は CIG または RSI のコンテンツを一切再配布しません。本アプリは、あなたのローカルマシン上にある**あなた自身のライセンス済み Star Citizen インストール**からファイルを読み取り、ユーザーがカスタマイズした文字列を同じインストールに書き戻します。CIG が所有するコンテンツが Smart Citizen を通じてあなたのコンピューターから外に出ることはありません。
 
 ## Smart Citizen のライセンス
 
@@ -28,6 +28,7 @@ Smart Citizen は、以下のサードパーティソフトウェアをインス
 - **grpcio** — gRPC ライブラリ、gRPC Authors 製。**Apache License 2.0** の下で、オンにした場合にゲーム自身のテレメトリーを読み取るためだけに使用されています。
 - **オーバーレイのテーマのフォント**：Audiowide、Cinzel、Exo 2、Jura、Krona One、Michroma、Orbitron、Oswald、Rajdhani、Russo One、Teko。船のメーカーのテーマ用に `assets/fonts/makers/` に同梱しています。いずれも **SIL Open Font License 1.1** で、ライセンス文を隣に置いています。これらのテーマに表示されるメーカー名とロゴは Cloud Imperium Rights LLC の Star Citizen の商標で、ファンコンテンツとして使用しています。
 - **segno** — Lars Heuer 製の QR コードライブラリ。**BSD 3-Clause License** の下で、オーバーレイタブのタブレット表示の QR コードを描くためだけに使用されています。
+- **船の上面図**：オーバーレイの船タブがシールド表示の中に描く、各船を上から見た画像。`assets/ship_tops/` に同梱しています。船のレンダー画像は [Starjump Fleetviewer](https://hangar.link/fleet/canvas) のご厚意により、Osiris DevWorks の Battlestations を通じて提供されています。船そのものは Cloud Imperium Rights LLC の Star Citizen コンテンツであり、ここではファンコンテンツとして使用しています。
 
 PyInstaller によって同梱される Python 標準ライブラリおよびその他のランタイム依存関係は、それぞれ独自のライセンスを持ちます。Python Software Foundation ライセンスについては [docs.python.org/3/license.html](https://docs.python.org/3/license.html) を参照してください。
 

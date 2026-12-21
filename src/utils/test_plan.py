@@ -434,6 +434,19 @@ TEST_SECTIONS: list[dict] = [
             "Restart the app: Overlay theme, Follow my ship and Not in a ship are as you left them.",
             "Switch the app to German: the three theme rows and their tooltips are in German, and the maker names stay as they are.",
         ],
+    },    {
+        "title": "4.1.0: Ship top views in the shield display",
+        "items": [
+            "Turn on game telemetry and sit in a Cutlass Black: the Ship tab shows a big shield ring under the speed, with the Cutlass seen from above inside it, nose up.",
+            "Each shield face shows its percent beside its arc. Take shield hits on one side: that arc fades, turns yellow under 50 % and red under 25 %, and its percent follows.",
+            "Full shields are blue in every overlay theme: try Drake, Aegis and Same as app.",
+            "Sit in three or four other ships, a small one and a big one among them: each shows its own top view.",
+            "Sit in a ship with no picture (a new one, or a ground vehicle): the ring shows an arrow instead, and nothing breaks.",
+            "Untick Shield faces in the Ship tab's gear: the ring and the ship go away. Tick it again and they come back.",
+            "Make the drawer narrow: the ring gets smaller and the side percents still fit.",
+            "Open the Ship tab on a tablet: the shield arcs use the same colours as the overlay.",
+            "Open More > Legal: Bundled Third-Party Software lists Ship top views with the Starjump Fleetviewer credit. Switch to Spanish: the Legal page has it too.",
+        ],
     },
 ]
 

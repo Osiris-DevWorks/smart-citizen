@@ -10,7 +10,7 @@ Smart Citizen, Star Citizen için **resmî olmayan bir topluluk aracıdır**. Cl
 
 **Star Citizen®**, **Roberts Space Industries®** ve **Cloud Imperium®**, Cloud Imperium Rights LLC ve Cloud Imperium Rights Ltd'nin tescilli ticari markalarıdır. `Data.p4k` içeriği, gemi ve bileşen modelleri, eşya adları, görev metinleri ve evren hikâyesi dahil tüm Star Citizen oyun verileri Cloud Imperium Rights LLC'nin fikri mülkiyetidir.
 
-Smart Citizen hiçbir CIG veya RSI içeriğini yeniden dağıtmaz. Uygulama, yerel bilgisayarınızdaki **kendi lisanslı Star Citizen kurulumunuzdan** dosyaları okur ve kullanıcı tarafından özelleştirilmiş metinleri aynı kuruluma geri yazar. CIG'ye ait hiçbir içerik Smart Citizen aracılığıyla bilgisayarınızdan dışarı çıkmaz.
+Katmanın gösterdiği gemi resimleri ve üretici logoları dışında (bkz. *Paketle Sunulan Üçüncü Taraf Yazılımlar*), Smart Citizen hiçbir CIG veya RSI içeriğini yeniden dağıtmaz. Uygulama, yerel bilgisayarınızdaki **kendi lisanslı Star Citizen kurulumunuzdan** dosyaları okur ve kullanıcı tarafından özelleştirilmiş metinleri aynı kuruluma geri yazar. CIG'ye ait hiçbir içerik Smart Citizen aracılığıyla bilgisayarınızdan dışarı çıkmaz.
 
 ## Smart Citizen Lisansı
 
@@ -28,6 +28,7 @@ Smart Citizen, yükleyicisi içinde aşağıdaki üçüncü taraf yazılımları
 - **grpcio** — gRPC Authors tarafından geliştirilen gRPC kütüphanesi. **Apache License 2.0** kapsamında, yalnızca açtığınızda oyunun kendi telemetri akışını okumak için kullanılır.
 - **Katman teması yazı tipleri**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One ve Teko, gemi üreticisi temaları için `assets/fonts/makers/` içinde. Her biri **SIL Open Font License 1.1** ile lisanslıdır ve lisans metni yanındadır. Bu temaların gösterdiği üretici adları ve logoları, Cloud Imperium Rights LLC'ye ait Star Citizen ticari markalarıdır ve burada hayran içeriği olarak kullanılır.
 - **segno** — Lars Heuer tarafından geliştirilen QR kod kütüphanesi. **BSD 3-Clause Lisansı** kapsamında, yalnızca Katman sekmesindeki tablet görünümünün QR kodunu çizmek için kullanılır.
+- **Gemilerin üstten görünümleri**: katmanın Gemi sekmesinin kalkan göstergesinin içine çizdiği, her geminin üstten görünen resimleri; `assets/ship_tops/` altında paketlenmiştir. Gemi görselleri [Starjump Fleetviewer](https://hangar.link/fleet/canvas) izniyle, Osiris DevWorks'ün Battlestations'ı aracılığıyla kullanılmıştır. Gemiler, Cloud Imperium Rights LLC'ye ait Star Citizen içeriğidir ve burada hayran içeriği olarak kullanılmaktadır.
 
 Python standart kütüphanesi ve PyInstaller tarafından paketlenen diğer çalışma zamanı bağımlılıkları kendi lisanslarına tabidir; bkz. Python Software Foundation License: [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
