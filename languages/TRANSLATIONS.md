@@ -82,6 +82,14 @@ them against the new source.
 
 ## Backfill log
 
+- **4.0.1 cycle (2026-12-21, Claude Opus 5.5):** #642, a click from the game
+  only opens a drawer tab. One new pair of sentences after the drag sentence
+  in `docs/HELP.md`'s **Detached tabs and layouts** bullet ("In game, a click
+  straight from the game only opens a tab. Press it again and drag to pull it
+  off."), and the same in the 11 translated `HELP.md` files, AI-written in
+  each file's own words for a tab and for detaching it. Checked by a script:
+  each file's drag sentence matched once, only that line changed and every
+  line ending was kept. Not back-translated. No `ui.json` changed.
 - **4.0.0 cycle (2026-11-28, Claude Fable 5.2, game telemetry panel):** the
   game telemetry panel (a test) on the Overlay tab. 30 new keys: its box,
   button, hint and docked position picker (`overlay.telemetry_*`, 5), and the

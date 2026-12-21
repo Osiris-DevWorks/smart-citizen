@@ -13,7 +13,9 @@ Two windows, because they need opposite input behaviour:
   has to take clicks, so using it takes focus from the game; the player
   needs a free cursor. While Star Citizen is in front with its pointer
   hidden (the player aiming), clicks pass through it to the game
-  (``game_in_front``, ``pointer_hidden``).
+  (``game_in_front``, ``pointer_hidden``). A click that takes focus from
+  the game is held where it was pressed (``PressPin``, #642), since the
+  game then moves the pointer to the middle of the screen.
 
 ``ScoOverlay`` owns both, plus the capture timer and the drawer's hotkey
 (``global_hotkey.py``). The reader that turns a
@@ -28,7 +30,8 @@ hotkey set, registers that one key combination with Windows and, while Star
 Citizen is in front, asks Windows whether its key and the modifier keys are
 down (``global_hotkey.py``); it never reads game memory or sends input, and
 no key press made in the game or another program reaches it. It also asks
-Windows which window is in front and whether the mouse pointer shows, never
+Windows which window is in front (and, for a click, the class or title of
+the window it takes focus from) and whether the mouse pointer shows, never
 the game. Both windows and the capture follow the screen the game window is
 on (``game_screen.py``, by window class and title only), the primary screen
 when the game is not found (#573).
@@ -56,12 +59,13 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
+from PyQt6 import sip
 from PyQt6.QtCore import (
-    QObject, QPoint, QPointF, QRect, QRectF, QRunnable, QSize, Qt, QThreadPool, QTimer,
-    QVariantAnimation, pyqtSignal,
+    QEvent, QObject, QPoint, QPointF, QRect, QRectF, QRunnable, QSize, Qt, QThreadPool,
+    QTimer, QVariantAnimation, pyqtSignal,
 )
 from PyQt6.QtGui import (
-    QColor, QGuiApplication, QImage, QPainter, QPainterPath, QPalette, QPen,
+    QColor, QGuiApplication, QImage, QMouseEvent, QPainter, QPainterPath, QPalette, QPen,
     QScreen, QTransform,
 )
 from PyQt6.QtWidgets import (
@@ -213,6 +217,20 @@ WM_MOUSELEAVE = 0x02A3
 # in game, and the game never gets a button's release without its press.
 HAND_BACK_CHECK_MS = 15
 HAND_BACK_WAIT_MS = 5000
+# A click that takes focus from Star Citizen while the game holds the mouse
+# makes the game put the pointer in the middle of the screen 5 to 11 ms
+# later, with the button still down (#642, measured in game: 16 presses of
+# 16). Qt hands that jump to the pressed widget as a move, so a press on a
+# tab became a drag that dropped the tab in the middle of the screen, and a
+# button let go off itself did nothing (a detached window's X). Such a press
+# is pinned (``PressPin``): no move reaches the widget until the button comes
+# up, and the release arrives where the press was. A press with one of the
+# app's windows already in front is left alone (the pointer never jumped
+# then), so a drag still starts with a second press. A pin that no press
+# reaches within PIN_PRESS_WAIT_MS lets go. WM_MOUSEACTIVATE names the click
+# it comes before (WM_LBUTTONDOWN for a left one) in its lParam's high word.
+PIN_PRESS_WAIT_MS = 500
+WM_LBUTTONDOWN = 0x0201
 # The Minerals section's one row that is not a mineral (#523): the
 # OTHER_SIGNATURES key it watches.
 SALVAGE = "salvage"
@@ -718,18 +736,24 @@ def _window_text(read, hwnd) -> str:
     return buf.value
 
 
+def is_game_window(hwnd: int, user32=None) -> bool:
+    """Whether window *hwnd* is Star Citizen's: its class, or its title when
+    the class is another. Only Windows is asked, never the game. False off
+    Windows or for no window."""
+    user32 = user32 or _user32()
+    if not user32 or not hwnd:
+        return False
+    return (_window_text(user32.GetClassNameW, hwnd) == GAME_WINDOW_CLASS
+            or _window_text(user32.GetWindowTextW, hwnd) == GAME_WINDOW_TITLE)
+
+
 def game_in_front(user32=None) -> bool:
-    """Whether Star Citizen's window is the one in front: its class, or its
-    title when the class is another. Only Windows is asked, never the game.
+    """Whether Star Citizen's window is the one in front (``is_game_window``).
     False off Windows or with nothing in front."""
     user32 = user32 or _user32()
     if not user32:
         return False
-    hwnd = user32.GetForegroundWindow()
-    if not hwnd:
-        return False
-    return (_window_text(user32.GetClassNameW, hwnd) == GAME_WINDOW_CLASS
-            or _window_text(user32.GetWindowTextW, hwnd) == GAME_WINDOW_TITLE)
+    return is_game_window(user32.GetForegroundWindow(), user32)
 
 
 def pointer_hidden(user32=None) -> bool:
@@ -864,6 +888,115 @@ def close_tooltips() -> None:
     for widget in QApplication.topLevelWidgets():
         if widget.objectName() == TOOLTIP_OBJECT_NAME and widget.isVisible():
             widget.close()
+
+
+def left_press_coming(message) -> bool:
+    """Whether the ``WM_MOUSEACTIVATE`` in *message* (a ``wintypes.MSG``)
+    comes before a left button press: its lParam's high word names the
+    click."""
+    return (message.lParam >> 16) & 0xFFFF == WM_LBUTTONDOWN
+
+
+class PressPin(QObject):
+    """Holds one press on *window* where it was pressed (#642, see
+    PIN_PRESS_WAIT_MS). ``arm()`` comes before the press of a click that
+    takes focus from Star Citizen: while its left button is held no move
+    reaches the pressed widget, and its release reaches it at the press's own
+    place. A tab stays a click, a button still clicks, a title or a size grip
+    stays put and a slider keeps its value. The app's events are watched only
+    from ``arm()`` until that release, ``disarm()`` or PIN_PRESS_WAIT_MS with
+    no press. A press whose release goes elsewhere (a popup it opened, such as
+    a drop-down's list, takes it) is let go when the popup shows or another
+    press comes, so it never holds a later press."""
+
+    _MOUSE_EVENTS = (QEvent.Type.MouseButtonPress, QEvent.Type.MouseMove,
+                     QEvent.Type.MouseButtonRelease)
+
+    def __init__(self, window: QWidget):
+        super().__init__(window)
+        self._window = window
+        self._armed = False
+        # The widget the press reached and where, None until it comes.
+        self._pressed: Optional[QWidget] = None
+        self._press_at = QPointF()
+        self._press_global = QPointF()
+        self._press_wait = QTimer(self)
+        self._press_wait.setSingleShot(True)
+        self._press_wait.setInterval(PIN_PRESS_WAIT_MS)
+        self._press_wait.timeout.connect(self._no_press)
+
+    @property
+    def armed(self) -> bool:
+        return self._armed
+
+    def arm(self) -> None:
+        self._pressed = None
+        self._press_wait.start()
+        if not self._armed:
+            self._armed = True
+            QApplication.instance().installEventFilter(self)
+
+    def disarm(self) -> None:
+        self._press_wait.stop()
+        self._pressed = None
+        if self._armed:
+            self._armed = False
+            QApplication.instance().removeEventFilter(self)
+
+    def _no_press(self) -> None:
+        if self._pressed is None:
+            self.disarm()
+
+    def _passed_on(self, watched, event) -> bool:
+        """Whether a press reaching *watched* is the pinned press handed on.
+        Qt hands a press the pressed widget ignores on to each of its parents
+        in turn, as a copy at the same place on the desktop (within a pixel,
+        as the copy may round it). Any other press is a new one: the pressed
+        widget's own, one on a parent somewhere else, or one in another
+        window."""
+        if sip.isdeleted(self._pressed) or watched is self._pressed:
+            return False
+        return (watched.isAncestorOf(self._pressed)
+                and (event.globalPosition() - self._press_global).manhattanLength() < 2)
+
+    def eventFilter(self, watched, event):  # noqa: N802 (Qt's name)
+        kind = event.type()
+        if kind not in self._MOUSE_EVENTS or not isinstance(watched, QWidget):
+            return False
+        if self._pressed is not None and (
+                QApplication.activePopupWidget() is not None
+                or (kind == QEvent.Type.MouseButtonPress
+                    and not self._passed_on(watched, event))):
+            # The press opened a popup (a drop-down's list), which takes its
+            # release, or a new press came, in any window: the pinned press
+            # is over, so the pin lets go rather than hold a later press.
+            self.disarm()
+            return False
+        if watched.window() is not self._window:
+            return False
+        left = Qt.MouseButton.LeftButton
+        if self._pressed is None:
+            if kind == QEvent.Type.MouseButtonPress and event.button() == left:
+                self._pressed = watched
+                self._press_at = event.position()
+                self._press_global = event.globalPosition()
+                self._press_wait.stop()
+            return False
+        if kind == QEvent.Type.MouseMove:
+            if event.buttons() & left:
+                return True                 # the game's jump, held back
+            self.disarm()                   # the release went elsewhere
+            return False
+        if kind != QEvent.Type.MouseButtonRelease or event.button() != left:
+            return False
+        pressed, at, at_global = self._pressed, self._press_at, self._press_global
+        self.disarm()
+        if sip.isdeleted(pressed):
+            return False
+        QApplication.sendEvent(pressed, QMouseEvent(
+            QEvent.Type.MouseButtonRelease, at, at_global, left, event.buttons(),
+            event.modifiers()))
+        return True
 
 
 def _arc(path: QPainterPath, center: tuple[float, float], radius: float,
@@ -1343,6 +1476,9 @@ class BlueprintDrawer(QWidget):
         # drawer, 0 once it has left: the one a click takes focus from (see
         # nativeEvent).
         self._front_under_pointer = 0
+        # Holds a click that takes focus from the game where it was pressed
+        # (#642).
+        self._press_pin = PressPin(self)
         # The panel's fill alpha, the Overlay tab's Panel opacity (#634).
         self._alpha = DRAWER_ALPHA
 
@@ -2205,27 +2341,33 @@ class BlueprintDrawer(QWidget):
         Windows asks before a click activates the drawer
         (``WM_MOUSEACTIVATE``), but by then it has taken focus from the window
         in front (in game GetForegroundWindow gave none), so that window is
-        noted while the pointer moves over the drawer (``WM_MOUSEMOVE``). Qt
-        then handles each message as before, so a click still activates the
-        drawer. Never call ``super().nativeEvent()`` here: with PyQt6 6.11 that
-        crashes the app when the window shows, and QWidget's own only answers
-        False."""
+        noted while the pointer moves over the drawer (``WM_MOUSEMOVE``). A
+        left click that takes focus from Star Citizen is pinned where it is
+        pressed (``PressPin``, #642). Qt then handles each message as before,
+        so a click still activates the drawer. Never call
+        ``super().nativeEvent()`` here: with PyQt6 6.11 that crashes the app
+        when the window shows, and QWidget's own only answers False."""
         if bytes(event_type) == b"windows_generic_MSG" and message:
-            kind = wintypes.MSG.from_address(int(message)).message
+            msg = wintypes.MSG.from_address(int(message))
+            kind = msg.message
             if kind == WM_MOUSEMOVE:
                 self._front_under_pointer = self.window_to_hand_back()
             elif kind == WM_MOUSELEAVE:
                 self._front_under_pointer = 0
             elif kind == WM_MOUSEACTIVATE:
-                self.taking_focus.emit(self.window_to_hand_back())
+                left = self.window_to_hand_back()
+                self.taking_focus.emit(left)
+                if left_press_coming(msg) and is_game_window(left):
+                    self._press_pin.arm()
         return False, 0
 
     def hideEvent(self, event):  # noqa: N802 (Qt's name)
         # Windows may send no WM_MOUSELEAVE for a window hidden under the
         # pointer (the overlay stopped or the drawer switched off), so the
         # window noted there is dropped: shown again, a click names none from
-        # before.
+        # before. A press still pinned ended with the window.
         self._front_under_pointer = 0
+        self._press_pin.disarm()
         super().hideEvent(event)
 
     def set_position(self, position: str) -> None:
