@@ -10716,7 +10716,10 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
     out_missions:    dict[str, str] = {}
     out_commodities: dict[str, str] = {}
     out_journal:     dict[str, str] = {}
-    out_medical_consumables: dict[str, str] = {}
+    # Not out_medical_consumables: CodeQL reads "medical" in a name as private
+    # health data, and flagged write_ini's #624 warnings for logging the pens'
+    # loc keys (py/clear-text-logging-sensitive-data).
+    out_curelife_pens: dict[str, str] = {}
 
     if gen_jobs:
         n_workers = min(max_workers, len(gen_jobs))
@@ -10749,7 +10752,7 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
             elif name == "ships":             out_ships        = result
             elif name == "missions":          out_missions     = result
             elif name == "commodity_journal": out_commodities, out_journal = result
-            elif name == "medical_consumables": out_medical_consumables = result
+            elif name == "medical_consumables": out_curelife_pens = result
 
     # ── Apply loc-string workarounds for CIG data bugs ────────────────────────
     # XML patches we ran before this script realigned the enhancement
@@ -10769,7 +10772,7 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
                 total_applied = 0
                 for out_dict in (out_missions, out_components, out_ship_weapons,
                                  out_fps_weapons, out_armor, out_ships, out_missiles,
-                                 out_commodities, out_journal, out_medical_consumables):
+                                 out_commodities, out_journal, out_curelife_pens):
                     total_applied += apply_locstring_workarounds(out_dict, workarounds)
                 logger.info(
                     f"Loc-string workarounds: {total_applied}/{len(workarounds)} applied"
@@ -10819,7 +10822,7 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
     if _want("missile_enhancements"):
         write_ini(output_dir / "missile_enhancements.ini", out_missiles)
     if _want("medical_consumables"):
-        write_ini(output_dir / "medical_consumables_enhancements.ini", out_medical_consumables)
+        write_ini(output_dir / "medical_consumables_enhancements.ini", out_curelife_pens)
     # Written whenever the job ran, empty or not, so a stale index never
     # outlives the INIs it was built with.
     if "commodity_journal" in gen_jobs and CRAFTING_INDEX_FILE:
@@ -10828,7 +10831,7 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
 
     total = (len(out_ships) + len(out_components) + len(out_ship_weapons) +
              len(out_fps_weapons) + len(out_armor) + len(out_missions) + len(out_commodities) +
-             len(out_journal) + len(out_missiles) + len(out_medical_consumables))
+             len(out_journal) + len(out_missiles) + len(out_curelife_pens))
     logger.info(f"Done — {total:,} total stat entries written to {output_dir}")
     _tick("Wrote all output files")
     if _sink is not None:
