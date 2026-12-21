@@ -2306,7 +2306,13 @@ def test_closing_after_a_click_in_game_hands_focus_back(qapp, monkeypatch, slot_
         drawer.open_section("minerals")                         # its tab closes it, button down
         assert handed == []
         held["button"] = False
-        assert pump_until(lambda: handed == [0x15057C], seconds=2)
+        print("\nDIAG before", overlay._hand_back_to, overlay._focus_before_drawer,
+              overlay._hand_back_timer.isActive(), overlay._hand_back_waited, handed,
+              drawer.is_open(), int(drawer.winId()), flush=True)
+        ok = pump_until(lambda: handed == [0x15057C], seconds=2)
+        print("DIAG after", ok, overlay._hand_back_to, overlay._focus_before_drawer,
+              overlay._hand_back_timer.isActive(), overlay._hand_back_waited, handed, flush=True)
+        assert ok
     finally:
         overlay.stop()
     assert not slot_errors

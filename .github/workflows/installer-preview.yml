@@ -55,7 +55,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        set: [pak-then-sco, all-before]
+        set: [all-before]
     timeout-minutes: 120
     permissions:
       # contents: read — checkout the PR branch.
@@ -93,4 +93,4 @@ jobs:
             "all-before" { $f = $all | Where-Object { $_ -le "test_sco_overlay.py" } }
           }
           $f = $f | ForEach-Object { "tests/" + $_ }
-          python -X faulthandler -m pytest @f -q -p no:cacheprovider 2>&1 | Select-String -Pattern "FAILED|passed|failed|Failed to create" | Select-Object -Last 15
+          python -X faulthandler -m pytest @f -q -s -p no:cacheprovider 2>&1 | Select-String -Pattern "DIAG|FAILED|passed|failed|imer" | Select-Object -Last 15
