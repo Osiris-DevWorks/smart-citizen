@@ -106,6 +106,9 @@ def windows(qapp, tmp_path, monkeypatch, english_ui, slot_errors):
     a restart starts) and retires them all. A slot that raises fails the
     test (slot_errors)."""
     built = []
+    # A release whose notes are bundled shows What's New once at the start,
+    # first of all its boxes. These tests are about the boxes after it.
+    monkeypatch.setattr(main_window.MainWindow, "_maybe_show_whats_new", lambda self: None)
 
     def build():
         window = build_main_window(tmp_path, monkeypatch, AppSettings.UI_MODE_ADVANCED)
