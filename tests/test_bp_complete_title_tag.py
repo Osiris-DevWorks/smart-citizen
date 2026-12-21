@@ -366,6 +366,7 @@ class _Window:
         self._blueprint_meta = {}
         self._sco_overlay = None
         self._model = MagicMock()
+        self._show_woven_texts = MagicMock()
         self._finish_open_cell = MagicMock()
         self.marked_dirty = 0
 
@@ -419,6 +420,8 @@ class TestRecomputeOwned:
         window._recompute_owned()
         assert window.entries[0].original_value == f"Clear {TAG} <EM4>[100 Rep]</EM4>"
         assert window.marked_dirty == 1
+        # The String Editor's list and its editor show the tag too.
+        window._show_woven_texts.assert_called_once_with()
 
     def test_unowning_one_takes_the_tag_off(self, owned):
         owned["owned"] = {"Arrow"}

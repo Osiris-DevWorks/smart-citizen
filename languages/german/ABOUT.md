@@ -84,9 +84,9 @@ Die nicht-englischen Spieltexte sind Community-Übersetzungen:
 - **Unterstützung mehrerer Sprachen**: Wechsle App und Spieltexte zwischen Englisch, Französisch, Spanisch, brasilianischem Portugiesisch, Japanisch, Chinesisch (vereinfacht), Italienisch, Deutsch, Türkisch, Koreanisch (eigene Datei), traditionellem Chinesisch und Russisch im Konfiguration-Tab. Nicht-englische Sprachen legen eine von der Community übersetzte `global.ini` über die englische Basis, mit englischem Rückfall für alles Unübersetzte. Weitere Sprachen werden freigeschaltet, sobald Community-Übersetzungen eintreffen (siehe `languages/TRANSLATIONS.md`)
 - **Missionsverträge**: Bearbeite Missionsvertrags- und Briefing-Text aus der eigenen Kategorie Missionen
 - **Intelligente Filterung**: Strings durchsuchen, nach Kategorie (Schiffe, Schiffsteile, Missionen, Ausrüstung, Rohstoffe, Journal, Sonstiges) oder Änderungsstatus filtern
-- **Spaltenfilter**: Direkt in Filterfelder unter jeder Spaltenüberschrift tippen für feingranulare Suche
+- **Spaltenfilter**: In der Ansicht „Gesamte Tabelle“ direkt in Filterfelder unter jeder Spaltenüberschrift tippen für feingranulare Suche
 - **Live-Vorschaubereich**: Eine seitliche Vorschau rendert den Text der ausgewählten Zeile, wobei die Loc-Tokens des Spiels (Zeilenumbrüche, EM3/EM4-Hervorhebung, Missionsplatzhalter) in gestyltes HTML übersetzt werden, sodass du ungefähr siehst, wie der String im Spiel aussehen wird
-- **Editor-Seitenpanel**: Über die Symbolleiste umschaltbare, größenveränderbare, abdockbare Fläche zum Bearbeiten langer Werte (Journaleinträge, Missionsbriefings, Schiffsbeschreibungen) mit Unterstreichen-/Hervorheben-Knöpfen und Live-Synchronisation zwischen den Bereichen
+- **Editor-Seitenpanel**: Größenveränderbare Fläche neben der Liste, mit „Abdocken“ auch in einem eigenen Fenster, zum Bearbeiten langer Werte (Journaleinträge, Missionsbriefings, Schiffsbeschreibungen) mit Unterstreichen-/Hervorheben-Knöpfen und Live-Synchronisation zwischen den Bereichen
 - **Sichere Anwendung**: Anwenden schreibt in `global.ini`, zuerst mit einer automatischen Sicherung mit Zeitstempel, validiert die Ausgabe gegen den Standard-Schlüsselsatz und macht bei jeder Abweichung automatisch rückgängig
 - **Sicherungen wiederherstellen**: Bis zu 5 Sicherungsversionen pro Kanal aufbewahren — Änderungen jederzeit mit einem Klick rückgängig machen
 - **Lokalisierung leeren**: Dein Spiel auf den Originaltext zurücksetzen, ohne deine gespeicherten Überschreibungen zu verlieren
@@ -137,7 +137,7 @@ Die nicht-englischen Spieltexte sind Community-Übersetzungen:
 
 1. **Erster Start**: Die App erkennt deine Star-Citizen-Installation automatisch (bearbeitbar im **Konfiguration**-Tab)
 2. **Extrahieren**: Klicke im Konfiguration-Tab auf **Aus Data.p4k extrahieren**, um Standard-Lokalisierung aus deinem installierten Spiel zu entpacken — die Strings werden nach Abschluss der Extraktion automatisch in die Tabelle geladen
-3. **Strings bearbeiten**: Nutze die Such- und Filterwerkzeuge und doppelklicke dann auf eine beliebige Zelle in Benutzerdefinierter Wert, um Text anzupassen
+3. **Strings bearbeiten**: Nutze die Such- und Filterwerkzeuge und klicke dann eine Zeile an, um ihren Text im Editor daneben anzupassen
 4. **Anwenden**: Klicke auf **Erweiterungen anwenden** — deine Änderungen werden gespeichert und mit einer automatischen Sicherung angewendet
 5. **Erweiterungen (optional)**: Öffne den Erweiterungen-Tab, um Statistik-Overlays für Schiffe, Komponenten, Waffen und Missionsbelohnungen zu aktivieren
 6. **Nach Spiel-Updates**: Führe „Aus Data.p4k extrahieren“ erneut aus — deine Bearbeitungen werden automatisch erneut angewendet

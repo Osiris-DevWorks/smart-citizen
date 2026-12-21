@@ -20,7 +20,7 @@ from src.gui.string_table_model import (
 from src.models import string_model
 from src.models.string_model import CATEGORY_MISSIONS, StringEntry
 from src.utils import i18n
-from src.utils.entry_filter import filter_entry_indices
+from src.utils.entry_filter import StringFilters, filter_strings
 from src.utils.settings import AppSettings
 
 pytestmark = pytest.mark.unit
@@ -148,10 +148,10 @@ def test_column_filter_matches_what_the_cell_shows():
     entries = [_entry(status="Modified"), _entry(category="Gear", status="Unmodified")]
     filters = [""] * 9
     filters[COL_STATUS] = "geänd"
-    assert filter_entry_indices(entries, {}, filters, "All", "All", False, False, "*") == [0]
+    assert filter_strings(entries, {}, StringFilters(columns=filters), "*").shown == [0]
     filters = [""] * 9
     filters[COL_CATEGORY] = "ausrüst"
-    assert filter_entry_indices(entries, {}, filters, "All", "All", False, False, "*") == [1]
-    # The drop-down filters still compare the English internal values.
-    assert filter_entry_indices(entries, {}, [""] * 9, "Gear", "Unmodified",
-                                False, False, "*") == [1]
+    assert filter_strings(entries, {}, StringFilters(columns=filters), "*").shown == [1]
+    # The category buttons and state ticks still compare the English internal values.
+    assert filter_strings(entries, {}, StringFilters(category="Gear", statuses={"Unmodified"}),
+                          "*").shown == [1]

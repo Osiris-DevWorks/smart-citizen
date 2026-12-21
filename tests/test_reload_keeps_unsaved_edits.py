@@ -72,14 +72,14 @@ def _entry(window, key):
     return next(e for e in window.entries if e.key == key)
 
 
-def _row(window, key) -> int:
-    return next(r for r in range(window._model.rowCount())
-                if window.entries[window._entry_index_for_row(r)].key == key)
+def _idx(window, key) -> int:
+    return next(i for i, e in enumerate(window.entries) if e.key == key)
 
 
 def _edit(window, key, text):
     """Type *text* into the key's Custom cell, as the table's editor does."""
-    index = window._model.index(_row(window, key), COL_CUSTOM)
+    row = window._model.source_row_for_entry_index(_idx(window, key))
+    index = window._model.index(row, COL_CUSTOM)
     assert window._model.setData(index, text, Qt.ItemDataRole.EditRole) is True
 
 
@@ -124,12 +124,11 @@ def _pick_oldest_snapshot(monkeypatch):
     monkeypatch.setattr(main_window, "QInputDialog", Picker)
 
 
-def _empty_editor_dock(window, key):
-    """Show the key's row in the String Editor dock and delete its text."""
-    window._ensure_editor_dock()
-    window._load_editor_dock_from_row(_row(window, key))
-    assert window.editor_dock_text.toPlainText() == _entry(window, key).custom_value
-    window.editor_dock_text.setPlainText("")
+def _empty_editor(window, key):
+    """Put the key's string in the String Editor's editor and delete its text."""
+    window._show_in_editor(_idx(window, key))
+    assert window.string_editor.text.toPlainText() == _entry(window, key).custom_value
+    window.string_editor.text.setPlainText("")
 
 
 def _reload_unread(window, monkeypatch, user_ini, reload: str, failure: str):
@@ -236,7 +235,7 @@ class TestAClearedOverrideStaysCleared:
         window.perform_merge_and_reload()
         assert _entry(window, "k_one").custom_value == "Mine"
 
-        window.reset_to_original(_row(window, "k_one"))
+        window.reset_to_original(_idx(window, "k_one"))
         _reload(window, reload)
 
         entry = _entry(window, "k_one")
@@ -261,7 +260,7 @@ class TestAClearedOverrideStaysCleared:
         it to user.ini and wrote it into the game."""
         user_ini = seed_strings("k_one=Mine\n")
         window.perform_merge_and_reload()
-        window.reset_to_original(_row(window, "k_one"))
+        window.reset_to_original(_idx(window, "k_one"))
         window.perform_merge_and_reload()
 
         assert window.apply_to_game() is True
@@ -273,7 +272,7 @@ class TestAClearedOverrideStaysCleared:
 class TestAClearedRowReadsAsALoadWould:
     """A cleared override labelled the row whatever its value came from:
     Unmodified after Reset to Original, a removed favourite or a cleared sort
-    order, Modified after an emptied cell or editor dock. It now reads as a
+    order, Modified after an emptied cell or editor. It now reads as a
     load would show it (status_without_override)."""
 
     @pytest.mark.parametrize("reload", ["none", "sync", "async"])
@@ -283,7 +282,7 @@ class TestAClearedRowReadsAsALoadWould:
         window.perform_merge_and_reload()
         assert _entry(window, "k_one").status == "Modified"
 
-        window.reset_to_original(_row(window, "k_one"))
+        window.reset_to_original(_idx(window, "k_one"))
         if reload != "none":
             _reload(window, reload)
 
@@ -292,7 +291,7 @@ class TestAClearedRowReadsAsALoadWould:
         assert entry.status == "Enhanced"
 
     @pytest.mark.parametrize("reload", ["none", "sync", "async"])
-    @pytest.mark.parametrize("where", ["cell", "editor dock"])
+    @pytest.mark.parametrize("where", ["cell", "editor"])
     def test_an_emptied_enhanced_value_reads_enhanced(self, window, where, reload):
         seed_strings("k_one=Mine\n")
         _seed_enhancements("k_one=Enhanced one\n")
@@ -301,7 +300,7 @@ class TestAClearedRowReadsAsALoadWould:
         if where == "cell":
             _edit(window, "k_one", "")
         else:
-            _empty_editor_dock(window, "k_one")
+            _empty_editor(window, "k_one")
         if reload != "none":
             _reload(window, reload)
 
@@ -337,7 +336,7 @@ class TestAClearedRowReadsAsALoadWould:
         _seed_enhancements("k_new=Discovered\n")
         window.perform_merge_and_reload()
 
-        window.reset_to_original(_row(window, "k_new"))
+        window.reset_to_original(_idx(window, "k_new"))
         if reload != "none":
             _reload(window, reload)
 
@@ -397,7 +396,7 @@ class TestAnUnreadUserIniIsNotTrusted:
         _reload_unread(window, monkeypatch, user_ini, reload, failure)
         assert window._saved_overrides == {"k_one": "Mine"}
 
-        window.reset_to_original(_row(window, "k_one"))
+        window.reset_to_original(_idx(window, "k_one"))
         _reload(window, reload)
 
         assert _entry(window, "k_one").custom_value == ""
@@ -533,7 +532,7 @@ class TestAFileWrittenOutsideTheTableWins:
         _async_reload(window)    # the startup load
         assert _entry(window, "k_one").custom_value == "Mine"
         if reset_first:
-            window.reset_to_original(_row(window, "k_one"))
+            window.reset_to_original(_idx(window, "k_one"))
 
         _pick_oldest_snapshot(monkeypatch)    # "Old"
         window._handle_restore_user_ini()
@@ -570,7 +569,7 @@ class TestAFileWrittenOutsideTheTableWins:
         seed_strings("k_one=Mine\n")
         _async_reload(window)    # the startup load
         if reset_first:
-            window.reset_to_original(_row(window, "k_one"))
+            window.reset_to_original(_idx(window, "k_one"))
         imported = tmp_path / "shared.ini"
         imported.write_text("k_one=Imported\n", encoding="utf-8")
 
@@ -601,7 +600,7 @@ class TestAFileWrittenOutsideTheTableWins:
         if change == "edit":
             _edit(window, "k_one", "Edited")
         else:
-            window.reset_to_original(_row(window, "k_one"))
+            window.reset_to_original(_idx(window, "k_one"))
         kept = _entry(window, "k_one").custom_value
         imported = tmp_path / "shared.ini"
         imported.write_text("k_one=Imported\n", encoding="utf-8")

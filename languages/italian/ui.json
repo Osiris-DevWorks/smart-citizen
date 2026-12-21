@@ -146,10 +146,6 @@
       "ht": "",
       "at": "Apri Cartella Localizzazione"
     },
-    "editor_btn": {
-      "ht": "",
-      "at": "Editor"
-    },
     "help_btn": {
       "ht": "",
       "at": "Aiuto"
@@ -189,10 +185,6 @@
     "menu_reset_window_proportions": {
       "ht": "",
       "at": "Reimposta le proporzioni della finestra"
-    },
-    "editor_tooltip": {
-      "ht": "",
-      "at": "Attiva/disattiva l'Editor Stringhe laterale, un'area più ampia per modificare il valore personalizzato della riga selezionata"
     },
     "help_tooltip": {
       "ht": "",
@@ -292,6 +284,22 @@
       "ht": "",
       "at": "Stato:"
     },
+    "search_placeholder": {
+      "ht": "",
+      "at": "Cerca testo o chiave"
+    },
+    "search_in": {
+      "ht": "",
+      "at": "Cerca in"
+    },
+    "view_list": {
+      "ht": "",
+      "at": "Elenco"
+    },
+    "view_table": {
+      "ht": "",
+      "at": "Tabella Completa"
+    },
     "status_all": {
       "ht": "",
       "at": "Tutti"
@@ -344,10 +352,6 @@
       "ht": "",
       "at": "Altro"
     },
-    "hide_unmodified": {
-      "ht": "",
-      "at": "Nascondi Non Modificati"
-    },
     "ship_vehicle_names_only": {
       "ht": "",
       "at": "Solo Nomi di Navi e Veicoli"
@@ -388,10 +392,6 @@
       "ht": "",
       "at": "Filtra per stato. Modificato = hai impostato un Valore Personalizzato; Migliorato = generato dalla pipeline di miglioramenti di Smart Citizen (statistiche delle navi, ricompense delle missioni, ecc.); Non modificato = solo testo predefinito; Nuovo = la chiave esiste solo in enhancements/user.ini, non nel file base."
     },
-    "hide_unmodified_tooltip": {
-      "ht": "",
-      "at": "Mostra solo le righe in cui hai impostato un Valore Personalizzato. Equivale all'opzione Modificato del filtro Stato, ma attivabile separatamente."
-    },
     "favorites_only_tooltip": {
       "ht": "",
       "at": "Mostra solo le righe contrassegnate come preferite. Ai preferiti viene anteposto un prefisso configurabile in modo che compaiano in cima all'elenco di gioco."
@@ -410,7 +410,7 @@
     },
     "clear_filters_tooltip": {
       "ht": "",
-      "at": "Reimposta tutti i filtri (categoria, stato, ricerca, caselle per colonna, checkbox) in modo da mostrare l'intera tabella."
+      "at": "Reimposta tutti i filtri (categoria, stato, ricerca, caselle per colonna, checkbox) in modo da mostrare ogni stringa."
     },
     "copy_filtered_tooltip": {
       "ht": "",
@@ -453,6 +453,46 @@
     "col_owned": {
       "ht": "",
       "at": "Posseduto"
+    },
+    "col_name": {
+      "ht": "",
+      "at": "Nome"
+    },
+    "col_description": {
+      "ht": "",
+      "at": "Descrizione"
+    },
+    "part_short": {
+      "ht": "",
+      "at": "Nome breve"
+    },
+    "sort_label": {
+      "ht": "",
+      "at": "Ordina:"
+    },
+    "sort_best": {
+      "ht": "",
+      "at": "Pertinenza"
+    },
+    "sort_name": {
+      "ht": "",
+      "at": "Dalla A alla Z"
+    },
+    "pop_out": {
+      "ht": "",
+      "at": "Sgancia"
+    },
+    "undo": {
+      "ht": "",
+      "at": "Annulla"
+    },
+    "preview_label": {
+      "ht": "",
+      "at": "Anteprima"
+    },
+    "preview_empty": {
+      "ht": "",
+      "at": "(vuoto)"
     },
     "no_data": {
       "ht": "",
@@ -3613,17 +3653,17 @@
       },
       "description": {
         "ht": "",
-        "at": "Ogni riga è un record di localizzazione. Fai doppio clic su una cella nella colonna Valore Personalizzato per modificarla — le modifiche vengono salvate automaticamente. La colonna ★ contrassegna le navi come preferite in modo che vengano ordinate in cima all'ASOP."
+        "at": "Ogni riga è una nave, un oggetto o una missione, con il suo nome e la sua descrizione. Fai clic su una riga e modificane il testo nell'editor accanto. Le modifiche vengono salvate automaticamente. La colonna ★ contrassegna le navi come preferite in modo che vengano ordinate in cima all'ASOP."
       }
     },
     "filter_row": {
       "title": {
         "ht": "",
-        "at": "10. Filtra per colonna"
+        "at": "10. Cerca e filtra"
       },
       "description": {
         "ht": "",
-        "at": "La riga di caselle di ricerca sotto le intestazioni delle colonne filtra la tabella man mano che digiti. Ogni casella si applica alla propria colonna (Chiave, Valore Predefinito, Valore Attuale, Valore Personalizzato); i filtri tra colonne diverse si combinano con l'operatore AND. Fai clic sulla × all'interno di una casella per svuotarla."
+        "at": "La casella di ricerca filtra le stringhe man mano che digiti, in base al testo o alla chiave. \"Cerca in\" sceglie dove cercare (Chiave, Valore predefinito, Valore attuale, Valore personalizzato). Categoria e Stato restringono ancora, ciascuno con il numero di righe che contiene. \"Tabella Completa\" mostra una stringa per riga, con una casella di ricerca sotto ogni intestazione di colonna."
       }
     },
     "editor": {
@@ -3633,7 +3673,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Per le stringhe più lunghe fai clic su Editor per aprire un'area di modifica agganciata lateralmente con più spazio. Il pannello segue la riga selezionata; fai clic destro sul testo selezionato per l'enfasi Sottolineato / Evidenziato. Trascina la barra del titolo per sganciarlo in una finestra libera."
+        "at": "Il pannello segue la riga selezionata. Scegli Nome o Descrizione, poi cambia il testo sotto Valore personalizzato; fai clic destro sul testo selezionato per l'enfasi Sottolineato / Evidenziato. \"Annulla\" e \"Ripristina Originale\" riportano indietro le tue modifiche. Fai clic su Sgancia per spostare il pannello in una finestra libera."
       }
     },
     "preview": {
@@ -3643,7 +3683,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Ogni volta che selezioni una riga, questo pannello a destra mostra il testo renderizzato del suo valore attuale."
+        "at": "Ogni volta che selezioni una riga, questo pannello sotto il testo mostra come si legge nel gioco e segue ciò che digiti. Il nome di una nave mostra il suo posto nella lista navi in gioco."
       }
     },
     "apply": {

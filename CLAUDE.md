@@ -174,10 +174,12 @@ Anchor examples already in-tree: `COL_*` constants in `src/gui/string_table_mode
 | Task | File | Key Function |
 |------|------|-------------|
 | Add/change table columns | `src/gui/main_window.py`, `src/gui/string_table_model.py` | `setup_string_table()`, `NUM_COLUMNS` + `COL_*` constants (also referenced by `entry_filter.py`'s getter tuple) |
-| Add/change filters (UI wiring) | `src/gui/main_window.py` | `apply_filters()`, `on_filter_changed()` |
-| Change row-filter logic | `src/utils/entry_filter.py` | `filter_entry_indices()` (delegated to from `MainWindow._filtered_entry_indices`) |
-| Change per-column filter widgets | `src/gui/filter_header.py` | `FilterHeaderView` |
-| Change when the String Editor's edits are saved | `src/gui/main_window.py`, `src/gui/string_table_model.py`, `src/utils/user_ini_manager.py` | `_on_entry_changed()` (from the model's `entry_changed`), `_save_edits()`, `_EDITS_PAUSE_MS`, `save_user_ini(backup=)` |
+| Add/change the String Editor's filters | `src/gui/string_filter_bar.py`, `src/utils/entry_filter.py`, `src/gui/main_window.py` | `StringFilterBar` (the controls, `filters()`, `clear()`), `StringFilters`, `MainWindow.apply_filters()` |
+| Change row-filter logic, or how many rows each filter says it holds | `src/utils/entry_filter.py` | `filter_strings()` (delegated to from `MainWindow._filter_strings`), `Matches` |
+| Change per-column filter widgets (the full table's) | `src/gui/filter_header.py` | `FilterHeaderView` |
+| Change the String Editor's list: what shares a row, its name, its order | `src/utils/string_groups.py`, `src/gui/string_list.py` | `group_strings()`, `best_match_key()`, `StringListModel`, `StringListView` |
+| Change the String Editor's editor, its preview or Pop Out | `src/gui/string_editor_panel.py`, `src/gui/string_preview.py`, `src/gui/main_window.py` | `StringEditorPanel`, `StringView`, `preview_html()`, `ship_list_html()`, `MainWindow._string_view_of()`, `_preview_of()`, `_place_editor_panel()` |
+| Change when the String Editor's edits are saved | `src/gui/main_window.py`, `src/gui/string_table_model.py`, `src/utils/user_ini_manager.py` | `_on_entry_changed()` (from the model's `entry_changed`), `_on_edits_pause()`, `_save_edits()`, `_EDITS_PAUSE_MS`, `save_user_ini(backup=)` |
 | Change category extraction | `src/models/string_model.py` | `StringEntry.extract_category()` |
 | Modify INI parsing | `src/parser/ini_parser.py` | `parse_ini_file()` |
 | Change merge logic | `src/merger/ini_merger.py` | `merge_sources_by_hierarchy()` |

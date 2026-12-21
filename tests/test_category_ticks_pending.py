@@ -369,9 +369,7 @@ class TestApplyWritesTheTicksOnScreen:
                             staticmethod(lambda language=None: game))
         user_ini = seed_strings("k_one=Mine\n")
         window.perform_merge_and_reload()
-        row = next(r for r in range(window._model.rowCount())
-                   if window.entries[window._entry_index_for_row(r)].key == "k_one")
-        window.reset_to_original(row)
+        window.reset_to_original([e.key for e in window.entries].index("k_one"))
         window.enhancements_tab._enhancements_checkboxes[COMMODITIES].setChecked(False)
 
         assert window.apply_to_game() is True

@@ -130,8 +130,8 @@ def dimmed_color(color: str) -> str:
     return f"rgba({c.red()}, {c.green()}, {c.blue()}, {DISABLED_ALPHA})"
 
 
-def host_in_scroll_area(tab: QWidget, content: QWidget) -> None:
-    """Fill *tab* with a frameless scroll area showing *content*.
+def host_in_scroll_area(tab: QWidget, content: QWidget) -> QScrollArea:
+    """Fill *tab* with a frameless scroll area showing *content*, and return it.
 
     The Config, Enhancements, Blueprint Tracker and Overlay tabs build into a
     content widget and host it this way, so each scrolls instead of squeezing
@@ -152,6 +152,7 @@ def host_in_scroll_area(tab: QWidget, content: QWidget) -> None:
     outer = QVBoxLayout(tab)
     outer.setContentsMargins(0, 0, 0, 0)
     outer.addWidget(scroll)
+    return scroll
 
 
 def needs_apply_style() -> str:
@@ -168,6 +169,25 @@ def needs_apply_style() -> str:
     red = get_button_color("needs_apply")
     return (f"QPushButton {{ color: {red}; }} "
             f"QPushButton:disabled {{ color: {dimmed_color(red)}; }}")
+
+
+def blend(back: QColor, over: QColor, share: float) -> str:
+    """The color that *share* of the way from *back* to *over* is."""
+    return QColor(*(round(b + (o - b) * share) for b, o in zip(
+        back.getRgb()[:3], over.getRgb()[:3]))).name()
+
+
+def edge_color(palette: QPalette) -> str:
+    """The color of a frame that can be seen on every theme: a quarter of the
+    way from the window's background to its text."""
+    return blend(palette.color(QPalette.ColorRole.Window),
+                 palette.color(QPalette.ColorRole.WindowText), .25)
+
+
+def is_light(palette: QPalette) -> bool:
+    """Whether the theme's background is light, where a bright color has to be
+    a darker one to be seen."""
+    return palette.color(QPalette.ColorRole.Window).lightness() > 128
 
 
 def get_button_text_color() -> str:

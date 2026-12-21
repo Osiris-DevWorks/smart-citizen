@@ -86,9 +86,9 @@ As strings do jogo em idiomas diferentes do inglês são traduções da comunida
 - **Suporte a Vários Idiomas**: alterne o app e as strings do jogo entre inglês, francês, espanhol, português do Brasil, japonês, chinês (simplificado), italiano, alemão, turco, coreano (arquivo próprio), chinês tradicional e russo na aba Config. Idiomas diferentes do inglês sobrepõem um `global.ini` traduzido pela comunidade à base em inglês, com fallback para o inglês no que não estiver traduzido. Mais idiomas serão expostos conforme as traduções da comunidade chegarem (veja `languages/TRANSLATIONS.md`)
 - **Contratos de Missão**: edite textos de contratos e briefings na categoria Missões dedicada
 - **Filtragem Inteligente**: busque strings, filtre por categoria (Naves, Itens de nave, Missões, Equipamento, Mercadorias, Diário, Outros) ou por status de modificação
-- **Filtros por Coluna**: digite direto nas caixas de filtro sob cada cabeçalho de coluna para buscas refinadas
+- **Filtros por Coluna**: na Tabela Completa, digite direto nas caixas de filtro sob cada cabeçalho de coluna para buscas refinadas
 - **Pré-visualização ao Vivo**: um painel lateral renderiza o texto da linha selecionada com os tokens de localização do jogo (quebras de linha, ênfases EM3/EM4, marcadores de missão) convertidos em HTML estilizado, mostrando mais ou menos como a string aparecerá no jogo
-- **Painel Editor Lateral**: área de edição acionável pela barra de ferramentas, redimensionável e desacoplável, para editar valores longos (entradas de diário, briefings de missão, descrições de naves) com botões Sublinhar/Destacar e sincronização ao vivo entre painéis
+- **Painel Editor Lateral**: área de edição redimensionável ao lado da lista, com Desacoplar para abri-la em uma janela própria, para editar valores longos (entradas de diário, briefings de missão, descrições de naves) com botões Sublinhar/Destacar e sincronização ao vivo entre painéis
 - **Aplicação Segura**: a aplicação grava no `global.ini` com backup automático com data e hora antes, valida a saída contra o conjunto de chaves original e desfaz automaticamente em caso de divergência
 - **Restauração de Backups**: mantenha até 5 versões de backup por canal; reverta mudanças a qualquer momento com um clique
 - **Limpar Localização**: faça o jogo voltar ao texto original sem perder suas alterações salvas
@@ -139,7 +139,7 @@ As strings do jogo em idiomas diferentes do inglês são traduções da comunida
 
 1. **Primeiro Uso**: o app detecta automaticamente sua instalação do Star Citizen (editável na aba **Config**)
 2. **Extrair**: clique em **Extrair do Data.p4k** na aba Config para descompactar a localização original do jogo instalado; as strings carregam na tabela automaticamente quando a extração termina
-3. **Editar Strings**: use a busca e os filtros, depois dê um duplo clique em qualquer célula de Valor Personalizado para personalizar o texto
+3. **Editar Strings**: use a busca e os filtros, depois clique em uma linha para personalizar o texto dela no editor ao lado
 4. **Aplicar**: clique em **Aplicar Aprimoramentos**; suas mudanças são salvas e aplicadas com backup automático
 5. **Aprimoramentos (Opcional)**: abra a aba Aprimoramentos para ativar sobreposições de estatísticas de naves, componentes, armas e recompensas de missão
 6. **Após Atualizações do Jogo**: execute novamente Extrair do Data.p4k; suas edições se reaplicam automaticamente

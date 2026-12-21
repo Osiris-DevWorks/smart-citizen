@@ -27,8 +27,8 @@ import time
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
-from PyQt6.QtGui import QColor, QValidator
-from PyQt6.QtWidgets import QProgressBar, QProgressDialog, QSpinBox, QStyledItemDelegate
+from PyQt6.QtGui import QColor
+from PyQt6.QtWidgets import QProgressBar, QProgressDialog, QStyledItemDelegate
 
 from src.parser.ini_parser import load_source_files, load_sources_from_settings
 from src.utils.atomic_io import sweep_stale_temps
@@ -1789,49 +1789,14 @@ class SelectAllDelegate(QStyledItemDelegate):
         editor.setCursorPosition(start + len(f"<{tag}>") + len(sel))
 
 
-class OrderBox(QSpinBox):
-    """A ship's number, "01" to "99", or "" for none, which is a 0 or an empty
-    box. A ship can have 00 too: it shows, and the arrows pass it by."""
-
-    _NONE = -1
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setRange(self._NONE, 99)
-        self.setSpecialValueText(" ")       # what _NONE shows
-
-    def order(self) -> str:
-        return "" if self.value() == self._NONE else f"{self.value():02d}"
-
-    def set_order(self, order: str) -> None:
-        self.setValue(int(order) if order else self._NONE)
-
-    def textFromValue(self, value):  # noqa: N802 (Qt's name)
-        return str(value) if value else "00"
-
-    def valueFromText(self, text):  # noqa: N802 (Qt's name)
-        digits = text.strip()
-        return self._NONE if digits in ("", "0") else int(digits)
-
-    def validate(self, text, pos):
-        digits = text.strip()
-        fits = not digits or digits.isdecimal() and len(digits) <= 2
-        return (QValidator.State.Acceptable if fits else QValidator.State.Invalid), text, pos
-
-    def stepBy(self, steps):  # noqa: N802 (Qt's name)
-        number = max(self.value(), 0) + steps
-        self.setValue(number if number > 0 else self._NONE)
-        self.selectAll()
-
-
 class OrderSpinBoxDelegate(QStyledItemDelegate):
-    """Editor for the Sort Order column (issue #142): an ``OrderBox``. The model
-    stores the order as a zero-padded two-digit string on the ship's
-    custom_value, "" for none, and the box speaks that. It showed a ship's 00
-    as 0, and took it away with Enter and nothing typed.
+    """Editor for the Sort Order column (issue #142): the String Editor's own box
+    for a ship's number. The model stores the order as a zero-padded two-digit
+    string on the ship's custom_value, "" for none, and the box speaks that.
     """
 
     def createEditor(self, parent, option, index):
+        from src.gui.string_editor_panel import OrderBox
         return OrderBox(parent)
 
     def updateEditorGeometry(self, editor, option, index):
@@ -1844,7 +1809,6 @@ class OrderSpinBoxDelegate(QStyledItemDelegate):
         editor.set_order(index.data(Qt.ItemDataRole.EditRole) or "")
 
     def setModelData(self, editor, model, index):
-        editor.interpretText()
         model.setData(index, editor.order(), Qt.ItemDataRole.EditRole)
 
 

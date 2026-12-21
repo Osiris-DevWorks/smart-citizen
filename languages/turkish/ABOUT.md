@@ -84,9 +84,9 @@ Smart Citizen ayrıca şu kaynaklardan gelen üst akış araçlarını da paketl
 - **Çoklu Dil Desteği**: Uygulama ve oyun metinlerini Yapılandırma sekmesinden İngilizce, Fransızca, İspanyolca, Brezilya Portekizcesi, Japonca, Basitleştirilmiş Çince, İtalyanca, Almanca, Türkçe, Korece (kendi dosyanızı getirin), Geleneksel Çince ve Rusça arasında değiştirin. İngilizce dışındaki diller, topluluk tarafından çevrilmiş bir `global.ini` dosyasını İngilizce temelin üzerine katmanlar; çevrilmemiş her şey için İngilizceye geri dönülür. Topluluk çevirileri geldikçe daha fazla dil sunulacaktır (bkz. `languages/TRANSLATIONS.md`)
 - **Görev Sözleşmeleri**: Görev sözleşmesi ve brifing metinlerini özel Görevler kategorisinden düzenleyin
 - **Akıllı Filtreleme**: Metinlerde arama yapın, kategoriye (Gemiler, Gemi Parçaları, Görevler, Ekipman, Emtialar, Günlük, Diğer) veya değişiklik durumuna göre filtreleyin
-- **Sütun Bazlı Filtreler**: Ayrıntılı arama için her sütun başlığının altındaki filtre kutularına doğrudan yazın
+- **Sütun Bazlı Filtreler**: Ayrıntılı arama için Tam Tablo görünümünde her sütun başlığının altındaki filtre kutularına doğrudan yazın
 - **Canlı Önizleme Bölmesi**: Yan önizleme, seçili satırın metnini oyunun yerelleştirme belirteçlerini (satır sonları, EM3/EM4 vurguları, görev yer tutucuları) biçimlendirilmiş HTML'e çevirerek gösterir; böylece metnin oyun içinde yaklaşık nasıl görüneceğini görürsünüz
-- **Düzenleyici Yan Paneli**: Uzun değerleri (günce kayıtları, görev brifingleri, gemi açıklamaları) düzenlemek için araç çubuğundan açılıp kapatılabilen, sürükleyerek boyutlandırılabilen, ayrılabilir bir alan; Altını Çiz / Vurgula düğmeleri ve bölmeler arası canlı eşitleme ile
+- **Düzenleyici Yan Paneli**: Uzun değerleri (günce kayıtları, görev brifingleri, gemi açıklamaları) düzenlemek için listenin yanında, sürükleyerek boyutlandırılabilen ve Pencereye Ayır ile kendi penceresine taşınabilen bir alan; Altını Çiz / Vurgula düğmeleri ve bölmeler arası canlı eşitleme ile
 - **Güvenli Uygulama**: Uygulama işlemi `global.ini` dosyasına yazmadan önce otomatik olarak zaman damgalı bir yedek alır, çıktıyı orijinal anahtar kümesine göre doğrular ve herhangi bir uyuşmazlıkta otomatik olarak geri alır
 - **Yedekleri Geri Yükle**: Kanal başına 5 yedek sürüme kadar saklayın — değişiklikleri istediğiniz zaman tek tıkla geri alın
 - **Yerelleştirmeyi Temizle**: Kayıtlı geçersiz kılmalarınızı kaybetmeden oyununuzu orijinal metne döndürün
@@ -137,7 +137,7 @@ Smart Citizen ayrıca şu kaynaklardan gelen üst akış araçlarını da paketl
 
 1. **İlk Açılış**: Uygulama Star Citizen kurulumunuzu otomatik olarak algılar (**Yapılandırma** sekmesinden düzenlenebilir)
 2. **Çıkar**: Kurulu oyununuzdan orijinal yerelleştirmeyi açmak için Yapılandırma sekmesinde **Data.p4k Dosyasından Çıkar**'a tıklayın — çıkarma bittiğinde metinler tabloya otomatik olarak yüklenir
-3. **Metinleri Düzenle**: Arama ve filtre araçlarını kullanın, ardından metni özelleştirmek için herhangi bir Özel Değer hücresine çift tıklayın
+3. **Metinleri Düzenle**: Arama ve filtre araçlarını kullanın, ardından bir satıra tıklayıp metnini yanındaki düzenleyicide özelleştirin
 4. **Uygula**: **Geliştirmeleri Uygula**'ya tıklayın — değişiklikleriniz kaydedilir ve otomatik bir yedekle uygulanır
 5. **Geliştirmeler (İsteğe Bağlı)**: Gemiler, bileşenler, silahlar ve görev ödülleri için istatistik katmanlarını etkinleştirmek üzere Geliştirmeler sekmesini açın
 6. **Oyun Güncellemelerinden Sonra**: Data.p4k Dosyasından Çıkar'ı yeniden çalıştırın — düzenlemeleriniz otomatik olarak yeniden uygulanır

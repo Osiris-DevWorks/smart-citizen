@@ -706,6 +706,15 @@ class AppSettings:
     # which is what keeps every fresh install opening at the same computed
     # default layout. See get_string_column_widths.
     STRING_COLUMN_WIDTHS = "string_column_widths"
+    # The String Editor's two views (4.0.1): the list, a ship, an item or a
+    # mission on each row, and the full table, a string on each.
+    STRING_VIEW = "string_editor_view"
+    STRING_VIEW_LIST, STRING_VIEW_TABLE = "list", "table"
+    STRING_VIEWS = (STRING_VIEW_LIST, STRING_VIEW_TABLE)
+    # How the tab is shared between them and the editor beside them, and how
+    # wide the list's names are. Both written once the user has dragged them.
+    STRING_EDITOR_SPLIT = "string_editor_split"
+    STRING_NAME_WIDTH = "string_editor_name_width"
     # Explicit override for the user-data directory. When set, takes
     # precedence over the Documents\Smart Citizen\ default. Users who have
     # Documents redirected to OneDrive can point this at a local path to
@@ -993,6 +1002,8 @@ class AppSettings:
         # running off the edge, and HELP.md promises an export carries no
         # machine-specific layout.
         "string_column_widths",
+        "string_editor_split",
+        "string_editor_name_width",
         "base_global_path",
         "vehicles_path",
         "last_overrides_path",
@@ -2890,7 +2901,7 @@ class AppSettings:
     @staticmethod
     def reset_window_layout() -> None:
         """Forget every persisted size: window geometry, dock/toolbar layout,
-        and String Editor column widths.
+        String Editor column widths and the width of its editor.
 
         Backs the "Reset Window Proportions" action. Removing the keys rather
         than writing defaults into them is deliberate — absence is what the
@@ -2903,55 +2914,94 @@ class AppSettings:
         for key in (AppSettings.WINDOW_GEOMETRY,
                     AppSettings.WINDOW_SCREEN,
                     AppSettings.WINDOW_STATE,
-                    AppSettings.STRING_COLUMN_WIDTHS):
+                    AppSettings.STRING_COLUMN_WIDTHS,
+                    AppSettings.STRING_EDITOR_SPLIT,
+                    AppSettings.STRING_NAME_WIDTH):
             settings.remove(key)
         settings.sync()
+
+    @staticmethod
+    def get_string_view() -> str:
+        """Which of the String Editor's ``STRING_VIEWS`` shows."""
+        return AppSettings._get_choice(AppSettings.STRING_VIEW, AppSettings.STRING_VIEWS,
+                                       AppSettings.STRING_VIEW_LIST)
+
+    @staticmethod
+    def set_string_view(view: str) -> None:
+        AppSettings._set_choice(AppSettings.STRING_VIEW, view, AppSettings.STRING_VIEWS,
+                                AppSettings.STRING_VIEW_LIST)
 
     @staticmethod
     def get_string_column_widths() -> list[int]:
         """Return saved String Editor column widths, or [] if never set.
 
-        Stored as a JSON list string for the same reason as get_owned_items:
-        a raw Python list round-trips through the registry as a QStringList.
-
         An empty list means the user has never resized a column, and the
         table computes its default layout from the current window and data
         instead. That is what makes every fresh install open identically
         while still letting a user's own widths stick once they set them.
+        """
+        return AppSettings._get_sizes(AppSettings.STRING_COLUMN_WIDTHS)
+
+    @staticmethod
+    def set_string_column_widths(widths) -> None:
+        """Persist String Editor column widths (list of pixel ints)."""
+        AppSettings._set_sizes(AppSettings.STRING_COLUMN_WIDTHS, widths)
+
+    @staticmethod
+    def get_string_editor_split() -> list[int]:
+        """How wide the String Editor's rows and its editor are beside each
+        other, or [] while the user has not dragged the line between them."""
+        return AppSettings._get_sizes(AppSettings.STRING_EDITOR_SPLIT)
+
+    @staticmethod
+    def set_string_editor_split(sizes) -> None:
+        AppSettings._set_sizes(AppSettings.STRING_EDITOR_SPLIT, sizes)
+
+    @staticmethod
+    def get_string_name_width() -> int:
+        """How wide the names are in the String Editor's list, 0 while the user
+        has not dragged them."""
+        return next(iter(AppSettings._get_sizes(AppSettings.STRING_NAME_WIDTH)), 0)
+
+    @staticmethod
+    def set_string_name_width(width: int) -> None:
+        AppSettings._set_sizes(AppSettings.STRING_NAME_WIDTH, [width])
+
+    @staticmethod
+    def _get_sizes(key: str) -> list[int]:
+        """A saved list of pixel sizes, [] if never set.
+
+        Stored as a JSON list string for the same reason as get_owned_items:
+        a raw Python list round-trips through the registry as a QStringList.
         Any non-int or malformed value degrades to [] rather than raising —
         a corrupt setting must never stop the table from being built.
         """
         import json
-        raw = AppSettings.settings().value(
-            AppSettings.STRING_COLUMN_WIDTHS, "", type=str
-        )
+        raw = AppSettings.settings().value(key, "", type=str)
         if not raw:
             return []
         try:
-            widths = json.loads(raw)
-            return [int(w) for w in widths] if isinstance(widths, list) else []
+            sizes = json.loads(raw)
+            return [int(size) for size in sizes] if isinstance(sizes, list) else []
         except (ValueError, TypeError):
             return []
 
     @staticmethod
-    def set_string_column_widths(widths) -> None:
-        """Persist String Editor column widths (list of pixel ints).
+    def _set_sizes(key: str, sizes) -> None:
+        """Save a list of pixel sizes.
 
         Defensive for the same reason the getter is, and more so: this runs
         from closeEvent, so an unhandled coercion error here would surface
         while the window is shutting down. A layout that can't be stored is
-        dropped, which just means the table recomputes its default next
-        launch.
+        dropped, which just means its default is computed again next launch.
         """
         import json
         try:
-            cleaned = [int(w) for w in widths]
+            cleaned = [int(size) for size in sizes]
         except (TypeError, ValueError):
-            logger.warning("Discarding unstorable column widths: %r", widths)
+            logger.warning("Discarding unstorable sizes for %s: %r", key, sizes)
             return
-        AppSettings.settings().setValue(
-            AppSettings.STRING_COLUMN_WIDTHS, json.dumps(cleaned)
-        )
+        AppSettings.settings().setValue(key, json.dumps(cleaned))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -4844,6 +4894,7 @@ class AppSettings:
         defaults: dict = {
             AppSettings.THEME: DEFAULT_THEME,
             AppSettings.UI_MODE: AppSettings.UI_MODE_SIMPLE,
+            AppSettings.STRING_VIEW: AppSettings.STRING_VIEW_LIST,
             AppSettings.FONT_SIZE: AppSettings.FONT_SIZE_MEDIUM,
             AppSettings.ACTIVE_CHANNEL: AppSettings.DEFAULT_CHANNEL,
             AppSettings.SELECTED_LANGUAGE: AppSettings.DEFAULT_LANGUAGE,

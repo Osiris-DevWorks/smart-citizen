@@ -25,9 +25,12 @@ Para seguir trabajando mientras se ejecuta, pulsa **Esc** o cierra la ventana de
 
 ## 2. Editar textos de localización
 
-Abre la pestaña **Editor de textos**.
+Abre la pestaña **Editor de textos**. Cada fila es una nave, un objeto o una misión, con su nombre y su descripción.
 
-- Haz doble clic en cualquier celda de **Valor personalizado** para editar el texto.
+- Haz clic en una fila y edita su texto en el editor junto a la lista, bajo **Valor personalizado**. Con **Nombre**, **Nombre corto** y **Descripción** eliges cuál de los textos de la fila editas.
+- **Deshacer** revierte lo que has escrito. **Restablecer al original** quita tu edición, y el texto vuelve a ser el de antes.
+- **Desacoplar** da al editor su propia ventana. Cierra esa ventana y el editor vuelve junto a la lista.
+- **Tabla completa** muestra cada texto en su propia fila, con las columnas de abajo. Haz doble clic en cualquier celda de **Valor personalizado** para editar ahí el texto.
 - **Valor predeterminado**: texto original del `base.ini` extraído de `Data.p4k`.
 - **Valor actual**: el valor efectivo antes de tu cambio (base + capas INI importadas).
 - **Valor personalizado**: tu edición personal. Se guarda automáticamente con cada cambio y se conserva en `<carpeta de datos>\<canal>\user.ini` (la carpeta de datos por defecto es `Documents\Smart Citizen`, y cada canal de Star Citizen — LIVE, PTU, EPTU, HOTFIX, TECH-PREVIEW — tiene sus propios cambios aislados).
@@ -36,18 +39,18 @@ Abre la pestaña **Editor de textos**.
   - **Mejorado**: generado automáticamente por el proceso de mejoras (superposiciones de estadísticas, etiquetas de blueprints, etc.).
   - **Sin modificar**: texto original del `base.ini`.
   - **Nuevo**: la clave solo existe en tus cambios o en el proceso de mejoras, no en el `base.ini` original.
-- **Cambia el ancho de cualquier columna** arrastrando el separador entre dos encabezados, o haz doble clic en un separador para ajustar la columna al ancho de su contenido más largo. Tus anchos se recuerdan entre sesiones. Mientras no cambies nada tú mismo, Smart Citizen ajusta las columnas a tu ventana automáticamente, de modo que una instalación nueva siempre se abre correctamente en su propia pantalla. Para recuperar esa disposición automática, usa **Restablecer las proporciones de la ventana** (más abajo).
+- **Cambia el ancho de cualquier columna** arrastrando el separador entre dos encabezados, o haz doble clic en un separador para ajustar la columna al ancho de su contenido más largo. Tus anchos se recuerdan entre sesiones. Mientras no cambies nada tú mismo, Smart Citizen ajusta las columnas a tu ventana automáticamente, de modo que una instalación nueva siempre se abre correctamente en su propia pantalla. Para recuperar esa disposición automática, usa **Restablecer las proporciones de la ventana** (más abajo). Arrastra la línea entre la lista y el editor para dar más espacio a cualquiera de los dos.
 
 ## 3. Panel de vista previa
 
-El **panel de vista previa** en la esquina superior derecha de la pestaña **Editor de textos** muestra el texto renderizado de la fila seleccionada. Los tokens de localización del juego se convierten en HTML con estilo para que veas aproximadamente cómo se leerá tu texto en el juego:
+El **panel de vista previa** bajo el editor, en la pestaña **Editor de textos**, muestra el texto renderizado de la fila seleccionada y sigue lo que escribes. Los tokens de localización del juego se convierten en HTML con estilo para que veas aproximadamente cómo se leerá tu texto en el juego:
 
 - `\n` → salto de línea
 - `<EM3>...</EM3>` → encabezado de sección subrayado
 - `<EM4>...</EM4>` → énfasis en azul y negrita (normalmente valores de estadísticas)
 - `~mission(Name)` → marcador `[Name]` en gris (el juego sustituye el valor real en tiempo de ejecución)
 
-El panel refleja la última fila seleccionada en el **Editor de textos**: útil para comprobar el formato de una descripción de misión larga o una entrada de diario antes de aplicar.
+Es útil para comprobar el formato de una descripción de misión larga o una entrada de diario antes de aplicar. El nombre de una nave muestra su lugar en la lista de naves del juego, entre las naves a las que has dado una estrella o un número.
 
 ## 4. Categorías
 
@@ -63,18 +66,18 @@ Usa el filtro de **Categoría** para centrarte en un dominio:
 
 ## 5. Búsqueda y filtros
 
-- Usa el **cuadro de búsqueda** para encontrar textos por clave o por contenido.
-- Combínalo con los filtros de **Categoría** y **Estado** (Modificado / Mejorado / Sin modificar / Nuevo).
-- Marca **Ocultar sin modificar** para ver solo tus propias ediciones.
-- Los **cuadros de filtro por columna** bajo cada encabezado afinan la búsqueda dentro de la tabla.
-- Haz clic en cualquier encabezado de columna para ordenar. Haz clic en el encabezado **★** para subir los favoritos arriba.
+- Usa el **cuadro de búsqueda** para encontrar textos por clave o por contenido. **Buscar en** elige dónde busca.
+- Combínalo con los filtros de **Categoría** y **Estado** (Modificado / Mejorado / Sin modificar / Nuevo). El número de cada uno indica cuántas filas contiene.
+- Deja marcado solo **Modificado** para ver solo tus propias ediciones.
+- En la **Tabla completa**, los **cuadros de filtro por columna** bajo cada encabezado afinan aún más la búsqueda.
+- Haz clic en cualquier encabezado de columna para ordenar. Haz clic en el encabezado **★** para subir los favoritos arriba. **Ordenar**, encima de la lista, ofrece **Relevancia**, **De la A a la Z** y **Clave**.
 
 ## 6. Naves favoritas
 
-- Haz clic en la columna **★** de cualquier fila de nave para marcarla como favorita. Solo la fila del nombre de una nave puede marcarse como favorita; la fila de descripción de la misma nave no tiene un comportamiento equivalente en el juego, así que las columnas de estrella y de orden quedan vacías ahí.
+- Haz clic en la columna **★** de cualquier fila de nave para marcarla como favorita. En la **Tabla completa**, solo la fila del nombre de una nave puede marcarse como favorita; la fila de descripción de la misma nave no tiene un comportamiento equivalente en el juego, así que las columnas de estrella y de orden quedan vacías ahí.
 - Las naves favoritas reciben un prefijo configurable delante del nombre, lo que las sube al principio de la lista de naves del juego.
 - Cambia el carácter de prefijo en la pestaña **Mejoras** (por defecto: `*`).
-- Marca **Solo nombres de naves y vehículos** en la fila de búsqueda y filtros para reducir la tabla a solo las filas de nombres de naves y vehículos, ocultando las descripciones de naves y el resto de categorías; combínalo con **Solo favoritos** para recorrer exactamente las filas que puedes marcar como favoritas.
+- En la **Tabla completa**, marca **Solo nombres de naves y vehículos** para reducir la tabla a solo las filas de nombres de naves y vehículos, ocultando las descripciones de naves y el resto de categorías; combínalo con **Solo favoritos** para recorrer exactamente las filas que puedes marcar como favoritas.
 
 ## 7. Aplicar los cambios al juego
 
@@ -100,7 +103,7 @@ Usa **Importar INI** en la pestaña **Configuración** (también disponible en e
 
 La importación omite cualquier valor vacío o igual al texto original, así que importar un `global.ini` exportado completo solo añade los textos que de verdad cambiaste, y los textos mejorados se siguen actualizando tras un parche del juego.
 
-Para editar muchos textos a la vez (por ejemplo, para traducirlos en Excel o Google Sheets), abre el menú **Más** y elige **Exportar CSV…**. Guarda las filas que muestra la tabla en ese momento, así que usa antes los filtros y la búsqueda para elegir un lote. Rellena la columna **Custom Value**, guarda el archivo como CSV y luego elige **Más → Importar CSV…**. Solo se leen las columnas Key y Custom Value, y se aplica la misma regla. Las filas importadas aparecen como modificadas y entran en el juego en tu próximo Aplicar.
+Para editar muchos textos a la vez (por ejemplo, para traducirlos en Excel o Google Sheets), abre el menú **Más** y elige **Exportar CSV…**. Guarda los textos que se muestran en ese momento, así que usa antes los filtros y la búsqueda para elegir un lote. Rellena la columna **Custom Value**, guarda el archivo como CSV y luego elige **Más → Importar CSV…**. Solo se leen las columnas Key y Custom Value, y se aplica la misma regla. Las filas importadas aparecen como modificadas y entran en el juego en tu próximo Aplicar.
 
 ## 11. Exportar un Loc-Pack
 
@@ -176,7 +179,7 @@ Lleva el control de qué blueprints de fabricación ya posees, y míralo refleja
 - **Exportar blueprints adquiridos… / Importar blueprints adquiridos…** mueven tu colección entre PC, o la comparten con un amigo. La exportación escribe todo lo que posees en un archivo JSON o CSV; la importación lee uno y añade lo que encuentra, sin quitar nunca nada que ya poseas. Las exportaciones de scmdb.net también se importan. El resumen de la importación indica cuántos blueprints eran nuevos y lista los nombres del archivo que Smart Citizen no rastrea.
 - **Smart Sync** mantiene la misma lista de blueprints adquiridos en todos los PC en los que juegas. En la pestaña **Configuración**, en **Smart Sync**, elige una carpeta que tu aplicación en la nube ya sincronice (Google Drive, OneDrive, Dropbox o una carpeta de red compartida) y luego elige la misma carpeta en tus otros PC. Cada PC escribe allí su propio archivo pequeño y lee los de los demás, así que un blueprint que consigues en un PC aparece como adquirido en los demás, y uno que devuelves a Disponibles se queda ahí. Smart Citizen no se conecta por sí mismo a ninguna red; tu aplicación en la nube mueve los archivos. **Desactivar** detiene la sincronización y deja la lista de este PC como está. También sincroniza tus cambios de textos (el user.ini de cada canal) y tus ajustes. Los ajustes que llegan de otro PC se usan la próxima vez que se inicia Smart Citizen. Un PC que añadas toma lo que los demás ya comparten. Antes de que una sincronización cambie algo en este PC, Smart Citizen guarda una copia de seguridad en `backups\smart-sync` que puedes recuperar con **Importar ajustes**. Las rutas de carpetas, la ubicación del juego y la disposición de la ventana se quedan en cada PC, y cada PC genera su propio global.ini cuando pulsas **Aplicar**.
 - **Aplicar etiquetas [Owned]** vuelve a tejer las etiquetas `[Owned]` en tus textos cargados tras cambiar la colección. Como los demás botones de acción, se pone **rojo** cuando tu colección tiene cambios que la tabla aún no ha incorporado y gris cuando todo está sincronizado. También vuelve a tejer la etiqueta de título de misión `[BP Complete]`.
-- La columna **Adquirido** de la tabla de textos sigue mostrando una estrella y ordenando primero los adquiridos, pero ahora es de solo lectura; la colección se gestiona desde esta pestaña.
+- La columna **Adquirido** de la **Tabla completa** del Editor de textos sigue mostrando una estrella y ordenando primero los adquiridos, pero ahora es de solo lectura; la colección se gestiona desde esta pestaña.
 
 ## Pestaña Superposición
 
@@ -229,7 +232,7 @@ Elige un tema en **Configuración → Apariencia**:
 
 ## Disposición de la ventana
 
-Smart Citizen recuerda el tamaño de tu ventana, la disposición del editor de cadenas acoplado y los anchos de tus columnas entre sesiones. Cada pestaña desplaza su propio contenido, así que puedes reducir la ventana todo lo que quieras y llegar a cualquier control desplazándote, en lugar de ver los controles comprimidos o recortados.
+Smart Citizen recuerda entre sesiones el tamaño de tu ventana, los anchos de tus columnas en el Editor de textos y el que has dado a su editor. Cada pestaña desplaza su propio contenido, así que puedes reducir la ventana todo lo que quieras y llegar a cualquier control desplazándote, en lugar de ver los controles comprimidos o recortados.
 
 Si tu disposición acaba en un estado incómodo (una columna reducida a una franja, o un tamaño de ventana que ya no encaja en tu pantalla), usa **Más → Restablecer las proporciones de la ventana**. Restaura el tamaño de la ventana, la disposición de los paneles y los anchos de columna a sus valores predeterminados. Tus ajustes, tus ediciones y tus datos de localización no se tocan.
 

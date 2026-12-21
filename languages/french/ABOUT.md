@@ -86,9 +86,9 @@ Les textes du jeu en langues autres que l'anglais sont des traductions communaut
 - **Multilingue** : basculez l'application et les textes du jeu entre anglais, français, espagnol, portugais du Brésil, japonais, chinois (simplifié), italien, allemand, turc, coréen (fichier personnel), chinois traditionnel et russe depuis l'onglet Paramètres. Les langues autres que l'anglais superposent un `global.ini` traduit par la communauté à la base anglaise, avec repli sur l'anglais pour tout texte non traduit. D'autres langues seront proposées à mesure que les traductions communautaires arrivent (voir `languages/TRANSLATIONS.md`)
 - **Contrats de mission** : modifiez les textes de contrats et de briefings depuis la catégorie Missions dédiée
 - **Filtrage intelligent** : recherchez des textes, filtrez par catégorie (Vaisseaux, Équipements de vaisseau, Missions, Équipement, Marchandises, Journal, Autre) ou par statut de modification
-- **Filtres par colonne** : tapez directement dans les champs de filtre sous chaque en-tête de colonne pour une recherche fine
+- **Filtres par colonne** : dans le Tableau complet, tapez directement dans les champs de filtre sous chaque en-tête de colonne pour une recherche fine
 - **Aperçu en direct** : un panneau latéral affiche le rendu du texte de la ligne sélectionnée avec les jetons de localisation du jeu (sauts de ligne, emphases EM3/EM4, libellés de mission) traduits en HTML stylisé, pour un aperçu proche du rendu en jeu
-- **Panneau d'édition latéral** : un canevas activable depuis la barre d'outils, redimensionnable et détachable, pour modifier les valeurs longues (entrées de journal, briefings de mission, descriptions de vaisseaux) avec boutons Souligner/Surligner et synchronisation en direct entre panneaux
+- **Panneau d'édition latéral** : un canevas redimensionnable à côté de la liste, avec Détacher pour l'ouvrir dans sa propre fenêtre, pour modifier les valeurs longues (entrées de journal, briefings de mission, descriptions de vaisseaux) avec boutons Souligner/Surligner et synchronisation en direct entre panneaux
 - **Application sûre** : l'application écrit dans `global.ini` avec une sauvegarde horodatée automatique préalable, valide le résultat par rapport au jeu de clés d'origine, et revient automatiquement en arrière en cas d'anomalie
 - **Restauration de sauvegardes** : conservez jusqu'à 5 versions de sauvegarde par canal ; revenez en arrière à tout moment en un clic
 - **Effacer la localisation** : ramenez votre jeu au texte d'origine sans perdre vos modifications enregistrées
@@ -139,7 +139,7 @@ Les textes du jeu en langues autres que l'anglais sont des traductions communaut
 
 1. **Premier lancement** : l'application détecte automatiquement votre installation Star Citizen (modifiable dans l'onglet **Paramètres**)
 2. **Extraire** : cliquez sur **Extraire depuis Data.p4k** dans l'onglet Paramètres pour décompresser la localisation d'origine depuis votre jeu installé ; les textes se chargent automatiquement dans le tableau à la fin de l'extraction
-3. **Modifier les textes** : utilisez la recherche et les filtres, puis double-cliquez sur une cellule Valeur personnalisée pour personnaliser le texte
+3. **Modifier les textes** : utilisez la recherche et les filtres, puis cliquez sur une ligne pour personnaliser son texte dans l'éditeur à côté
 4. **Appliquer** : cliquez sur **Appliquer les enrichissements** ; vos changements sont enregistrés et appliqués avec une sauvegarde automatique
 5. **Enrichissements (optionnel)** : ouvrez l'onglet Enrichissements pour activer les surcouches de stats des vaisseaux, composants, armes et récompenses de mission
 6. **Après les mises à jour du jeu** : relancez Extraire depuis Data.p4k ; vos modifications se réappliquent automatiquement

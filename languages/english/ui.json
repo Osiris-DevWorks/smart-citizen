@@ -146,10 +146,6 @@
       "ht": "Open Localization Dir",
       "at": ""
     },
-    "editor_btn": {
-      "ht": "Editor",
-      "at": ""
-    },
     "help_btn": {
       "ht": "Help",
       "at": ""
@@ -188,10 +184,6 @@
     },
     "menu_reset_window_proportions": {
       "ht": "Reset Window Proportions",
-      "at": ""
-    },
-    "editor_tooltip": {
-      "ht": "Toggle the side-docked String Editor, a larger canvas for editing the selected row's custom value",
       "at": ""
     },
     "help_tooltip": {
@@ -292,6 +284,22 @@
       "ht": "Status:",
       "at": ""
     },
+    "search_placeholder": {
+      "ht": "Search text or key",
+      "at": ""
+    },
+    "search_in": {
+      "ht": "Search In",
+      "at": ""
+    },
+    "view_list": {
+      "ht": "List",
+      "at": ""
+    },
+    "view_table": {
+      "ht": "Full Table",
+      "at": ""
+    },
     "status_all": {
       "ht": "All",
       "at": ""
@@ -344,10 +352,6 @@
       "ht": "Other",
       "at": ""
     },
-    "hide_unmodified": {
-      "ht": "Hide Unmodified",
-      "at": ""
-    },
     "ship_vehicle_names_only": {
       "ht": "Ship/Vehicle Names Only",
       "at": ""
@@ -388,10 +392,6 @@
       "ht": "Filter by status. Modified = you've set a Custom Value; Enhanced = produced by Smart Citizen's enhancements pipeline (ship stats, mission rewards, etc.); Unmodified = default text only; New = key exists only in enhancements/user.ini, not in the base file.",
       "at": ""
     },
-    "hide_unmodified_tooltip": {
-      "ht": "Show only rows where you've set a Custom Value. Same as the Status filter's Modified option but togglable on its own.",
-      "at": ""
-    },
     "favorites_only_tooltip": {
       "ht": "Show only rows you've starred as favorites. Favorites get a configurable prefix prepended to their name so they sort to the top of the in-game list.",
       "at": ""
@@ -409,7 +409,7 @@
       "at": ""
     },
     "clear_filters_tooltip": {
-      "ht": "Reset every filter (category, status, search, per-column boxes, checkboxes) so the full table is shown.",
+      "ht": "Reset every filter (category, status, search, per-column boxes, checkboxes) so every string is shown.",
       "at": ""
     },
     "copy_filtered_tooltip": {
@@ -452,6 +452,46 @@
     },
     "col_owned": {
       "ht": "Owned",
+      "at": ""
+    },
+    "col_name": {
+      "ht": "Name",
+      "at": ""
+    },
+    "col_description": {
+      "ht": "Description",
+      "at": ""
+    },
+    "part_short": {
+      "ht": "Short Name",
+      "at": ""
+    },
+    "sort_label": {
+      "ht": "Sort:",
+      "at": ""
+    },
+    "sort_best": {
+      "ht": "Best Match",
+      "at": ""
+    },
+    "sort_name": {
+      "ht": "A to Z",
+      "at": ""
+    },
+    "pop_out": {
+      "ht": "Pop Out",
+      "at": ""
+    },
+    "undo": {
+      "ht": "Undo",
+      "at": ""
+    },
+    "preview_label": {
+      "ht": "Preview",
+      "at": ""
+    },
+    "preview_empty": {
+      "ht": "(empty)",
       "at": ""
     },
     "no_data": {

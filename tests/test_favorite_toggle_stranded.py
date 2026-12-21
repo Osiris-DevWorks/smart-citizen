@@ -38,6 +38,8 @@ class _ModelStub:
 class _Stub:
     """Carries just what toggle_favorite touches."""
 
+    _set_custom_value = MainWindow._set_custom_value
+
     def __init__(self, entries):
         self.entries = entries
         # The stock base source the rows come from: a cleared row's status
@@ -45,11 +47,8 @@ class _Stub:
         self.default_values = {e.key: e.original_value for e in entries}
         self._model = _ModelStub()
 
-    def _entry_index_for_row(self, row):
-        return row
-
-    def toggle(self, row=0):
-        MainWindow.toggle_favorite(self, row)
+    def toggle(self, entry_idx=0):
+        MainWindow.toggle_favorite(self, entry_idx)
 
 
 @pytest.fixture(autouse=True)
@@ -120,7 +119,7 @@ def test_empty_prefix_never_touches_non_name_rows(monkeypatch):
     assert stub._model.changed == []
 
 
-def test_out_of_range_row_is_a_noop():
+def test_an_entry_that_is_gone_is_a_noop():
     stub = _Stub([])
     stub.toggle(5)
     assert stub._model.changed == []

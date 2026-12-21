@@ -25,9 +25,12 @@ Pour continuer à travailler pendant l'extraction, appuyez sur **Échap** ou fer
 
 ## 2. Modifier les textes de localisation
 
-Ouvrez l'onglet **Éditeur de textes**.
+Ouvrez l'onglet **Éditeur de textes**. Chaque ligne est un vaisseau, un objet ou une mission, avec son nom et sa description.
 
-- Double-cliquez sur une cellule **Valeur personnalisée** pour modifier le texte.
+- Cliquez sur une ligne et modifiez son texte dans l'éditeur à côté de la liste, sous **Valeur personnalisée**. **Nom**, **Nom court** et **Description** permettent de choisir lequel des textes de la ligne vous modifiez.
+- **Annuler** revient sur votre saisie. **Rétablir l'original** supprime votre modification : le texte redevient ce qu'il était avant elle.
+- **Détacher** donne à l'éditeur sa propre fenêtre. Fermez cette fenêtre et l'éditeur revient à côté de la liste.
+- **Tableau complet** affiche chaque texte sur sa propre ligne, avec les colonnes ci-dessous. Double-cliquez sur une cellule **Valeur personnalisée** pour y modifier le texte.
 - **Valeur par défaut** : texte d'origine du `base.ini` extrait de `Data.p4k`.
 - **Valeur actuelle** : la valeur effective avant votre modification (base + couches INI importées).
 - **Valeur personnalisée** : votre modification personnelle. Enregistrée automatiquement à chaque changement et conservée dans `<dossier de données>\<canal>\user.ini` (le dossier de données par défaut est `Documents\Smart Citizen`, et chaque canal de Star Citizen, LIVE, PTU, EPTU, HOTFIX, TECH-PREVIEW, a ses propres modifications isolées).
@@ -36,18 +39,18 @@ Ouvrez l'onglet **Éditeur de textes**.
   - **Enrichi** : généré automatiquement par le pipeline d'enrichissements (surcouches de stats, balises de plans, etc.).
   - **Inchangé** : texte d'origine du `base.ini`.
   - **Nouveau** : la clé n'existe que dans vos modifications ou dans le pipeline d'enrichissements, pas dans le `base.ini` d'origine.
-- **Redimensionnez n'importe quelle colonne** en faisant glisser le séparateur entre deux en-têtes, ou double-cliquez sur un séparateur pour ajuster la colonne à la largeur de son contenu le plus large. Vos largeurs sont mémorisées d'une session à l'autre. Tant que vous ne redimensionnez rien vous-même, Smart Citizen ajuste les colonnes à votre fenêtre automatiquement, afin qu'une nouvelle installation s'ouvre toujours correctement sur son propre écran. Pour retrouver cette mise en page automatique, utilisez **Réinitialiser les proportions de la fenêtre** (voir plus bas).
+- **Redimensionnez n'importe quelle colonne** en faisant glisser le séparateur entre deux en-têtes, ou double-cliquez sur un séparateur pour ajuster la colonne à la largeur de son contenu le plus large. Vos largeurs sont mémorisées d'une session à l'autre. Tant que vous ne redimensionnez rien vous-même, Smart Citizen ajuste les colonnes à votre fenêtre automatiquement, afin qu'une nouvelle installation s'ouvre toujours correctement sur son propre écran. Pour retrouver cette mise en page automatique, utilisez **Réinitialiser les proportions de la fenêtre** (voir plus bas). Faites glisser la ligne entre la liste et l'éditeur pour donner plus de place à l'un ou à l'autre.
 
 ## 3. Panneau d'aperçu
 
-Le **panneau d'aperçu** en haut à droite de l'onglet **Éditeur de textes** affiche le rendu du texte de la ligne sélectionnée. Les jetons de localisation du jeu sont traduits en HTML stylisé pour donner un aperçu proche du rendu en jeu :
+Le **panneau d'aperçu** sous l'éditeur, dans l'onglet **Éditeur de textes**, affiche le rendu du texte de la ligne sélectionnée et suit votre saisie. Les jetons de localisation du jeu sont traduits en HTML stylisé pour donner un aperçu proche du rendu en jeu :
 
 - `\n` → saut de ligne
 - `<EM3>...</EM3>` → titre de section souligné
 - `<EM4>...</EM4>` → emphase en gras bleu (généralement des valeurs de stats)
 - `~mission(Name)` → libellé `[Name]` grisé (le jeu substitue la valeur réelle à l'exécution)
 
-Le panneau reflète la dernière ligne sélectionnée dans l'**Éditeur de textes** : pratique pour vérifier la mise en forme d'une longue description de mission ou d'une entrée de journal avant d'appliquer.
+Il est pratique pour vérifier la mise en forme d'une longue description de mission ou d'une entrée de journal avant d'appliquer. Le nom d'un vaisseau montre sa place dans la liste de vaisseaux en jeu, parmi ceux auxquels vous avez donné une étoile ou un numéro.
 
 ## 4. Catégories
 
@@ -63,18 +66,18 @@ Utilisez le filtre **Catégorie** pour vous concentrer sur un domaine :
 
 ## 5. Recherche et filtres
 
-- Utilisez la **zone de recherche** pour trouver des textes par clé ou par contenu.
-- Combinez avec les filtres **Catégorie** et **Statut** (Modifié / Enrichi / Inchangé / Nouveau).
-- Cochez **Masquer les inchangés** pour ne voir que vos propres modifications.
-- Les **champs de filtre par colonne** sous chaque en-tête affinent la recherche dans le tableau.
-- Cliquez sur un en-tête de colonne pour trier. Cliquez sur l'en-tête **★** pour remonter les favoris en haut.
+- Utilisez la **zone de recherche** pour trouver des textes par clé ou par contenu. **Rechercher dans** choisit où elle cherche.
+- Combinez avec les filtres **Catégorie** et **Statut** (Modifié / Enrichi / Inchangé / Nouveau). Le nombre affiché sur chacun indique combien de lignes il contient.
+- Ne laissez coché que **Modifié** pour ne voir que vos propres modifications.
+- Dans le **Tableau complet**, les **champs de filtre par colonne** sous chaque en-tête affinent encore la recherche.
+- Cliquez sur un en-tête de colonne pour trier. Cliquez sur l'en-tête **★** pour remonter les favoris en haut. **Trier**, au-dessus de la liste, propose **Pertinence**, **De A à Z** et **Clé**.
 
 ## 6. Vaisseaux favoris
 
-- Cliquez sur la colonne **★** d'une ligne de vaisseau pour le marquer comme favori. Seule la ligne de nom d'un vaisseau peut être mise en favori ; la ligne de description du même vaisseau n'a pas de comportement équivalent en jeu, donc les colonnes d'étoile et d'ordre de tri y restent vides.
+- Cliquez sur la colonne **★** d'une ligne de vaisseau pour le marquer comme favori. Dans le **Tableau complet**, seule la ligne de nom d'un vaisseau peut être mise en favori ; la ligne de description du même vaisseau n'a pas de comportement équivalent en jeu, donc les colonnes d'étoile et d'ordre de tri y restent vides.
 - Les vaisseaux favoris reçoivent un préfixe configurable devant leur nom, ce qui les fait remonter en tête de la liste de vaisseaux en jeu.
 - Changez le caractère de préfixe dans l'onglet **Enrichissements** (par défaut : `*`).
-- Cochez **Noms de vaisseaux et véhicules uniquement** dans la ligne Recherche et filtres pour réduire le tableau aux seules lignes de noms de vaisseaux et de véhicules, en masquant les descriptions de vaisseaux et toutes les autres catégories ; se combine avec **Favoris uniquement** pour parcourir exactement les lignes que vous pouvez mettre en favori.
+- Dans le **Tableau complet**, cochez **Noms de vaisseaux et véhicules uniquement** pour réduire le tableau aux seules lignes de noms de vaisseaux et de véhicules, en masquant les descriptions de vaisseaux et toutes les autres catégories ; se combine avec **Favoris uniquement** pour parcourir exactement les lignes que vous pouvez mettre en favori.
 
 ## 7. Appliquer les modifications au jeu
 
@@ -100,7 +103,7 @@ Utilisez **Importer un INI** dans l'onglet **Paramètres** (aussi disponible dan
 
 L'import ignore toute valeur vide ou identique au texte d'origine : importer un `global.ini` exporté en entier n'ajoute que les textes que vous avez vraiment modifiés, et les textes enrichis continuent de se mettre à jour après un patch du jeu.
 
-Pour modifier beaucoup de textes à la fois (par exemple pour les traduire dans Excel ou Google Sheets), ouvrez le menu **Plus** et choisissez **Exporter en CSV…**. Il enregistre les lignes que le tableau affiche, alors utilisez d'abord les filtres et la recherche pour choisir un lot. Remplissez la colonne **Custom Value**, enregistrez le fichier en CSV, puis choisissez **Plus → Importer un CSV…**. Seules les colonnes Key et Custom Value sont lues, et la même règle s'applique. Les lignes importées apparaissent comme modifiées et vont dans le jeu au prochain Appliquer.
+Pour modifier beaucoup de textes à la fois (par exemple pour les traduire dans Excel ou Google Sheets), ouvrez le menu **Plus** et choisissez **Exporter en CSV…**. Il enregistre les textes affichés à ce moment-là, alors utilisez d'abord les filtres et la recherche pour choisir un lot. Remplissez la colonne **Custom Value**, enregistrez le fichier en CSV, puis choisissez **Plus → Importer un CSV…**. Seules les colonnes Key et Custom Value sont lues, et la même règle s'applique. Les lignes importées apparaissent comme modifiées et vont dans le jeu au prochain Appliquer.
 
 ## 11. Exporter un Loc-Pack
 
@@ -176,7 +179,7 @@ Suivez les plans de fabrication que vous possédez déjà, et retrouvez cette in
 - **Exporter les plans possédés… / Importer des plans possédés…** déplacent votre collection d'un PC à l'autre, ou la partagent avec un ami. L'export écrit tout ce que vous possédez dans un fichier JSON ou CSV ; l'import en relit un et ajoute ce qu'il y trouve, sans jamais retirer ce que vous possédez déjà. Les exports de scmdb.net s'importent aussi. Le résumé d'import indique combien de plans étaient nouveaux et liste les noms du fichier que Smart Citizen ne suit pas.
 - **Smart Sync** garde la même liste de plans possédés sur tous les PC où vous jouez. Dans l'onglet **Paramètres**, sous **Smart Sync**, choisissez un dossier que votre application cloud synchronise déjà (Google Drive, OneDrive, Dropbox ou un dossier réseau partagé), puis choisissez le même dossier sur vos autres PC. Chaque PC y écrit son propre petit fichier et lit ceux des autres : un plan obtenu sur un PC apparaît comme possédé sur les autres, et un plan remis dans Disponibles y reste. Smart Citizen ne se connecte lui-même à aucun réseau ; c'est votre application cloud qui déplace les fichiers. **Désactiver** arrête la synchronisation et laisse la liste de ce PC telle quelle. Il synchronise aussi vos modifications de textes (le user.ini de chaque canal) et vos paramètres. Les paramètres venus d'un autre PC s'appliquent au prochain démarrage de Smart Citizen. Un PC que vous ajoutez reprend ce que les autres partagent déjà. Avant qu'une synchronisation ne change quoi que ce soit sur ce PC, Smart Citizen enregistre une sauvegarde dans `backups\smart-sync`, que vous pouvez restaurer avec **Importer les paramètres**. Les chemins de dossiers, l'emplacement du jeu et la disposition de la fenêtre restent sur chaque PC, et chaque PC génère son propre global.ini quand vous appuyez sur **Appliquer**.
 - **Appliquer les étiquettes [Owned]** retisse les balises `[Owned]` dans vos textes chargés après un changement de collection. Comme les autres boutons d'action, il passe au **rouge** quand votre collection contient des changements que le tableau n'a pas encore intégrés, et se grise une fois tout synchronisé. Il retisse aussi la balise de titre de mission `[BP Complete]`.
-- La colonne **Possédé** du tableau de textes affiche toujours une étoile et trie les possédés en premier, mais elle est désormais en lecture seule ; la collection se gère depuis cet onglet.
+- La colonne **Possédé** du **Tableau complet** de l'Éditeur de textes affiche toujours une étoile et trie les possédés en premier, mais elle est désormais en lecture seule ; la collection se gère depuis cet onglet.
 
 ## Onglet Superposition
 
@@ -229,7 +232,7 @@ Choisissez un thème dans **Paramètres → Apparence** :
 
 ## Disposition de la fenêtre
 
-Smart Citizen mémorise la taille de votre fenêtre, la disposition de l'éditeur de textes ancré et la largeur de vos colonnes d'une session à l'autre. Chaque onglet fait défiler son propre contenu : vous pouvez donc réduire la fenêtre autant que vous le souhaitez et atteindre chaque contrôle en faisant défiler, plutôt que de les voir comprimés ou tronqués.
+Smart Citizen mémorise d'une session à l'autre la taille de votre fenêtre, la largeur de vos colonnes dans l'Éditeur de textes et celle que vous avez donnée à son éditeur. Chaque onglet fait défiler son propre contenu : vous pouvez donc réduire la fenêtre autant que vous le souhaitez et atteindre chaque contrôle en faisant défiler, plutôt que de les voir comprimés ou tronqués.
 
 Si votre disposition finit dans un état gênant (une colonne réduite à un filet, ou une taille de fenêtre qui ne convient plus à votre écran), utilisez **Plus → Réinitialiser les proportions de la fenêtre**. Cela restaure la taille de la fenêtre, la disposition des panneaux et la largeur des colonnes par défaut. Vos réglages, vos modifications et vos données de localisation ne sont pas touchés.
 

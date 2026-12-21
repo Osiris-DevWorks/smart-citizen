@@ -4,8 +4,8 @@ from PyQt6.QtCore import Qt, QTimer, QEvent, pyqtSignal, QSize, QRect
 from PyQt6.QtGui import QColor, QIcon, QPainter, QPalette, QPen, QPixmap
 from PyQt6.QtWidgets import QHeaderView, QLineEdit
 
-from src.utils.entry_filter import lowered
 from src.utils.i18n import tr
+from src.utils.string_groups import lowered
 
 
 # Resting-border alpha used to approximate a 1.5px-feeling stroke without

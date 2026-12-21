@@ -146,10 +146,6 @@
       "ht": "",
       "at": "Yerelleştirme Klasörünü Aç"
     },
-    "editor_btn": {
-      "ht": "",
-      "at": "Düzenleyici"
-    },
     "help_btn": {
       "ht": "",
       "at": "Yardım"
@@ -189,10 +185,6 @@
     "menu_reset_window_proportions": {
       "ht": "",
       "at": "Pencere Oranlarını Sıfırla"
-    },
-    "editor_tooltip": {
-      "ht": "",
-      "at": "Seçili satırın özel değerini düzenlemek için daha geniş bir alan sunan, yana yerleştirilmiş Metin Düzenleyici'yi aç/kapat"
     },
     "help_tooltip": {
       "ht": "",
@@ -292,6 +284,22 @@
       "ht": "",
       "at": "Durum:"
     },
+    "search_placeholder": {
+      "ht": "",
+      "at": "Metin veya anahtar ara"
+    },
+    "search_in": {
+      "ht": "",
+      "at": "Aranacak Yer"
+    },
+    "view_list": {
+      "ht": "",
+      "at": "Liste"
+    },
+    "view_table": {
+      "ht": "",
+      "at": "Tam Tablo"
+    },
     "status_all": {
       "ht": "",
       "at": "Tümü"
@@ -344,10 +352,6 @@
       "ht": "",
       "at": "Diğer"
     },
-    "hide_unmodified": {
-      "ht": "",
-      "at": "Değiştirilmemişleri Gizle"
-    },
     "ship_vehicle_names_only": {
       "ht": "",
       "at": "Yalnızca Gemi/Araç Adları"
@@ -388,10 +392,6 @@
       "ht": "",
       "at": "Duruma göre filtreler. Değiştirilmiş = bir Özel Değer belirlediniz; Geliştirilmiş = Smart Citizen'ın geliştirme hattı tarafından üretildi (gemi istatistikleri, görev ödülleri vb.); Değiştirilmemiş = yalnızca varsayılan metin; Yeni = anahtar yalnızca geliştirmelerde/user.ini içinde var, temel dosyada yok."
     },
-    "hide_unmodified_tooltip": {
-      "ht": "",
-      "at": "Yalnızca Özel Değer belirlediğiniz satırları gösterir. Durum filtresinin Değiştirilmiş seçeneğiyle aynıdır, ancak tek başına açılıp kapatılabilir."
-    },
     "favorites_only_tooltip": {
       "ht": "",
       "at": "Yalnızca favori olarak yıldızladığınız satırları gösterir. Favorilerin adının başına, oyun içi listede en üstte sıralanmaları için yapılandırılabilir bir ön ek eklenir."
@@ -410,7 +410,7 @@
     },
     "clear_filters_tooltip": {
       "ht": "",
-      "at": "Tablonun tamamı görünsün diye tüm filtreleri (kategori, durum, arama, sütun kutuları, onay kutuları) sıfırlar."
+      "at": "Tüm metinler görünsün diye tüm filtreleri (kategori, durum, arama, sütun kutuları, onay kutuları) sıfırlar."
     },
     "copy_filtered_tooltip": {
       "ht": "",
@@ -453,6 +453,46 @@
     "col_owned": {
       "ht": "",
       "at": "Sahip Olunan"
+    },
+    "col_name": {
+      "ht": "",
+      "at": "Ad"
+    },
+    "col_description": {
+      "ht": "",
+      "at": "Açıklama"
+    },
+    "part_short": {
+      "ht": "",
+      "at": "Kısa Ad"
+    },
+    "sort_label": {
+      "ht": "",
+      "at": "Sırala:"
+    },
+    "sort_best": {
+      "ht": "",
+      "at": "En İyi Eşleşme"
+    },
+    "sort_name": {
+      "ht": "",
+      "at": "A'dan Z'ye"
+    },
+    "pop_out": {
+      "ht": "",
+      "at": "Pencereye Ayır"
+    },
+    "undo": {
+      "ht": "",
+      "at": "Geri Al"
+    },
+    "preview_label": {
+      "ht": "",
+      "at": "Önizleme"
+    },
+    "preview_empty": {
+      "ht": "",
+      "at": "(boş)"
     },
     "no_data": {
       "ht": "",
@@ -3727,17 +3767,17 @@
       },
       "description": {
         "ht": "",
-        "at": "Her satır bir yerelleştirme kaydıdır. Düzenlemek için Özel Değer sütunundaki bir hücreye çift tıklayın — değişiklikleriniz otomatik olarak kaydedilir. ★ sütunu gemileri favori olarak işaretler; böylece ASOP'ta en üstte sıralanırlar."
+        "at": "Her satır, adı ve açıklamasıyla bir gemi, eşya veya görevdir. Birine tıklayın ve metnini yanındaki düzenleyicide düzenleyin. Değişiklikleriniz otomatik olarak kaydedilir. ★ sütunu gemileri favori olarak işaretler; böylece ASOP'ta en üstte sıralanırlar."
       }
     },
     "filter_row": {
       "title": {
         "ht": "",
-        "at": "10. Sütuna göre filtreleyin"
+        "at": "10. Arayın ve filtreleyin"
       },
       "description": {
         "ht": "",
-        "at": "Sütun başlıklarının altındaki arama kutuları satırı, siz yazdıkça tabloyu filtreler. Her kutu kendi sütunuyla sınırlıdır (Anahtar, Varsayılan Değer, Geçerli Değer, Özel Değer); sütunlar arası filtreler VE ile birleşir. Temizlemek için kutunun içindeki × işaretine tıklayın."
+        "at": "Arama kutusu, siz yazdıkça metinleri içeriklerine veya anahtarlarına göre filtreler. \"Aranacak Yer\" nerede arandığını belirler (Anahtar, Varsayılan Değer, Geçerli Değer, Özel Değer). Kategori ve Durum sonuçları daha da daraltır; her biri kaç satır içerdiğini gösterir. \"Tam Tablo\" her satırda tek bir metin gösterir ve her sütun başlığının altında bir arama kutusu bulunur."
       }
     },
     "editor": {
@@ -3747,7 +3787,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Daha uzun metinler için Düzenleyici'ye tıklayarak yana yerleştirilmiş, daha geniş bir düzenleme alanı açın. Bölme seçtiğiniz satırı izler; Altı Çizili / Vurgulu vurgusu için seçili metne sağ tıklayın. Başlık çubuğunu sürükleyerek serbest duran bir pencereye ayırın."
+        "at": "Bölme seçtiğiniz satırı izler. Ad veya Açıklama düğmesini seçin, ardından Özel Değer altındaki metni değiştirin; Altı Çizili / Vurgulu vurgusu için seçili metne sağ tıklayın. \"Geri Al\" ve \"Özgün Değere Sıfırla\" değişikliklerinizi geri alır. Bölmeyi serbest duran bir pencereye taşımak için Pencereye Ayır düğmesine tıklayın."
       }
     },
     "preview": {
@@ -3757,7 +3797,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Bir satır seçtiğinizde sağdaki bu bölme, mevcut değerinin işlenmiş metnini gösterir."
+        "at": "Bir satır seçtiğinizde metnin altındaki bu bölme, metnin oyunda nasıl okunduğunu gösterir ve yazdıklarınızı izler. Bir geminin adı, oyun içi gemi listesindeki yerini gösterir."
       }
     },
     "apply": {
