@@ -294,6 +294,24 @@ TEST_SECTIONS: list[dict] = [
             "Set I'm at: the Trip column fills with Gm from you. Restart the app: the tab still shows Prices.",
         ],
     },
+    {
+        "title": "Tag Builder: max craft-usage codes (#661)",
+        "items": [
+            "Open Enhancements > Tag Builder > Commodities: Max craft-usage codes sits under Craft-usage separator, set to 4.",
+            "Tick Used To Craft. Pick 2: the preview shows two codes then +4. Pick All: six codes show, no +.",
+            "Pick 2, Save Tag Changes, Generate and Apply. In game, tractor a resource crate: the name ends in [..|..|+N] and [AVG ...Q] shows.",
+            "Restart the app: Commodities still shows 2.",
+        ],
+    },
+    {
+        "title": "Main window opens on the monitor it was closed on",
+        "items": [
+            "With two or more monitors, close the app on one that is not the primary. Start it again: it opens there, at the same size.",
+            "Close the app on a second monitor, then change the monitors' order (Display settings, or swap their ports). Start it: it opens on that monitor.",
+            "Close the app on a monitor, then turn that monitor off or unplug it. Start the app: it opens on the primary monitor.",
+            "In Advanced, More > Reset Window Proportions, then restart: it opens maximized on the primary, never reaching onto the next monitor first.",
+        ],
+    },
 ]
 
 

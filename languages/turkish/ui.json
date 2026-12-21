@@ -1718,6 +1718,14 @@
       "ht": "",
       "at": "Üretim kullanımı ayırıcısı:"
     },
+    "tag_usage_max_codes_label": {
+      "ht": "",
+      "at": "En fazla kullanım kodu:"
+    },
+    "tag_usage_max_codes_all": {
+      "ht": "",
+      "at": "Tümü"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "Nakliye Görevleri"
@@ -4626,13 +4634,9 @@
       "ht": "",
       "at": "Star Citizen, Smart Citizen'ın bu sürümünün okuyamadığı bir telemetri gönderiyor. Oyunun telemetrisi değişti. Smart Citizen güncellemesi olup olmadığına bakın."
     },
-    "telemetry_speed": {
+    "telemetry_g_force": {
       "ht": "",
-      "at": "m/s"
-    },
-    "telemetry_speed_g": {
-      "ht": "",
-      "at": "m/s   {g} G"
+      "at": "G kuvveti {g} G"
     },
     "telemetry_lights": {
       "ht": "",

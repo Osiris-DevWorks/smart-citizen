@@ -800,13 +800,16 @@ class ShipSection(_TelemetrySection):
         self._mode.setText((ship.master_mode or "").upper())
         self._mode.setVisible(bool(ship.master_mode) and self.picked("header", "mode"))
         speed = number(ship.speed, 0, "m/s")
+        # The caption under the speed names what it shows (#681): the speed's
+        # own unit is already on the big figure, so an "m/s" here read as the
+        # G-force's unit.
         g_force = ship.g_force if self.picked("speed", "g_force") else None
-        if not self.picked("speed", "speed"):
-            speed_caption = f"{g_force:.1f} G" if g_force is not None else DASH
-        elif g_force is not None:
-            speed_caption = tr("sco.telemetry_speed_g", g=f"{g_force:.1f}")
+        if g_force is not None:
+            speed_caption = tr("sco.telemetry_g_force", g=f"{g_force:.1f}")
+        elif self.picked("speed", "speed"):
+            speed_caption = tr("sco.readings_speed")
         else:
-            speed_caption = tr("sco.telemetry_speed")
+            speed_caption = DASH
         self._speed.setText(speed)
         self._speed_caption.setText(speed_caption)
         self._shields.setText(percent(ship.shields))

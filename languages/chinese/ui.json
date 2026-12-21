@@ -1706,6 +1706,14 @@
       "ht": "",
       "at": "用途分隔符："
     },
+    "tag_usage_max_codes_label": {
+      "ht": "",
+      "at": "最多用途代码："
+    },
+    "tag_usage_max_codes_all": {
+      "ht": "",
+      "at": "全部"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "运输任务"
@@ -4626,13 +4634,9 @@
       "ht": "",
       "at": "星际公民发送的遥测数据此版本的 Smart Citizen 无法读取。游戏的遥测已更改。请检查 Smart Citizen 是否有更新。"
     },
-    "telemetry_speed": {
+    "telemetry_g_force": {
       "ht": "",
-      "at": "m/s"
-    },
-    "telemetry_speed_g": {
-      "ht": "",
-      "at": "m/s   {g} G"
+      "at": "G力 {g} G"
     },
     "telemetry_lights": {
       "ht": "",

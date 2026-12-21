@@ -1718,6 +1718,14 @@
       "ht": "",
       "at": "Separador de uso de fabricação:"
     },
+    "tag_usage_max_codes_label": {
+      "ht": "",
+      "at": "Máx. códigos de uso:"
+    },
+    "tag_usage_max_codes_all": {
+      "ht": "",
+      "at": "Todos"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "Missões de transporte"
@@ -4626,13 +4634,9 @@
       "ht": "",
       "at": "O Star Citizen envia uma telemetria que esta versão do Smart Citizen não consegue ler. A telemetria do jogo mudou. Procure uma atualização do Smart Citizen."
     },
-    "telemetry_speed": {
+    "telemetry_g_force": {
       "ht": "",
-      "at": "m/s"
-    },
-    "telemetry_speed_g": {
-      "ht": "",
-      "at": "m/s   {g} G"
+      "at": "Força G {g} G"
     },
     "telemetry_lights": {
       "ht": "",

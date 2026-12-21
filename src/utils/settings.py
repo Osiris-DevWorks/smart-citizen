@@ -697,6 +697,9 @@ class AppSettings:
     AUTO_WRITE_ENABLED = "auto_write_enabled"
     WINDOW_GEOMETRY = "window_geometry"
     WINDOW_STATE = "window_state"
+    # The monitor the window was closed on, by what it is and where it sits
+    # (src/utils/window_placement.py): saveGeometry() keeps only its index.
+    WINDOW_SCREEN = "window_screen"
     # String Editor column widths, written only once the user has actually
     # dragged (or double-click-fitted) a column. Absent means "never touched",
     # which is what keeps every fresh install opening at the same computed
@@ -964,6 +967,7 @@ class AppSettings:
         "pending_data_move_from",
         "window_geometry",
         "window_state",
+        "window_screen",
         SCO_READ_TELEMETRY,
         SCO_TELEMETRY_PASSPHRASE,
         SCO_DETACHED_TABS,
@@ -2823,6 +2827,17 @@ class AppSettings:
         )
 
     @staticmethod
+    def get_window_screen() -> str:
+        """The saved monitor record (JSON text), or "" when none was saved."""
+        value = AppSettings.settings().value(AppSettings.WINDOW_SCREEN, "")
+        return value if isinstance(value, str) else ""
+
+    @staticmethod
+    def set_window_screen(record: str) -> None:
+        """Save the monitor record the window was closed on."""
+        AppSettings.settings().setValue(AppSettings.WINDOW_SCREEN, record)
+
+    @staticmethod
     def get_window_state() -> bytes:
         """Get saved window state."""
         return AppSettings._decode_qbytes(
@@ -2850,6 +2865,7 @@ class AppSettings:
         """
         settings = AppSettings.settings()
         for key in (AppSettings.WINDOW_GEOMETRY,
+                    AppSettings.WINDOW_SCREEN,
                     AppSettings.WINDOW_STATE,
                     AppSettings.STRING_COLUMN_WIDTHS):
             settings.remove(key)

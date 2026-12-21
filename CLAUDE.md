@@ -184,6 +184,7 @@ Anchor examples already in-tree: `COL_*` constants in `src/gui/string_table_mode
 | Change user INI import behavior | `src/gui/import_dialog.py`, `src/utils/user_ini_manager.py` | `ImportConflictDialog` |
 | Change table model | `src/gui/string_table_model.py`, `src/gui/main_window.py` | `StringTableModel`, `COL_*` constants, `setup_string_table()` |
 | Modify auto-update | `src/utils/updater.py` | `check_for_updates()`, `download_base_file()` |
+| Change where the main window reopens (its monitor, size, maximized) | `src/utils/window_placement.py`, `src/gui/main_window.py`, `src/utils/settings.py` | `screen_record()` / `pick_screen()` / `with_screen_number()`, `MainWindow.restore_window_state()` / `_geometry_for_current_screens()`, the geometry save in `closeEvent`, `_size_window_for_mode()` (first run), `AppSettings.get_/set_window_screen()` |
 | Change backup behavior | `src/gui/main_window.py` | `manage_backups()` |
 | Change what Apply says when Windows refuses the game folder (Errno 13) | `src/gui/main_window.py`, `src/merger/ini_merger.py`, `src/utils/read_only.py` | the `except PermissionError` in `apply_to_game()` and `_show_game_folder_refused()` (`apply.refused_game_running_body` when `shader_cache.is_star_citizen_running()`, else `apply.refused_body`); `merge_ini_files` re-raises a `PermissionError` unwrapped; `clear_read_only()` before the write and on each backup |
 | Modify P4K extraction | `src/utils/pak_extractor.py` | `extract_dataforge()` |
@@ -235,6 +236,7 @@ Anchor examples already in-tree: `COL_*` constants in `src/gui/string_table_mode
 | Move DataForge XML cache out of Documents | `src/utils/settings.py` | `migrate_dataforge_cache_to_local()`, `get_dataforge_cache_dir()` |
 | Add a tag-builder element/style/category | `src/utils/tag_builder.py` | `CATEGORY_ELEMENT_KINDS`, `STYLES_BY_KIND`, `DEFAULT_TAG_CONFIGS`, `render_tag()` |
 | Change Tag Builder UI / live preview | `src/gui/enhancements_tab.py`, `src/gui/tag_mapping_dialog.py` | `_PREVIEW_VALUES`, `TagMappingDialog` |
+| Change how many craft-usage codes a commodity name tag lists (#661) | `src/utils/tag_builder.py`, `src/gui/enhancements_tab.py`, `scripts/generate_enhancements_ini.py` | `TagConfig.usage_max_codes`, `USAGE_MAX_CODES_CHOICES`, `cap_usage_codes()`, `_TagBuilderPage.usage_max_combo`, `_commodity_tag()` |
 | Persist/load tag configs | `src/utils/settings.py` | `AppSettings.get_tag_config()`, `set_tag_config()`, `get_all_tag_configs()` |
 | Add a new stats-enhancement generator (e.g. mining/salvage analogue) | `scripts/generate_enhancements_ini.py` | `enhancements_mining_laser`, `enhancements_salvage_tool` (reference pattern); register in `DATAFORGE_KEEP_SUBPATHS`, and take the path out of `DATAFORGE_EXCLUDE_SUBPATHS` |
 | Add a new *static* enhancement category with no DataForge dependency | `scripts/generate_enhancements_ini.py` | `enhancements_medical_consumables` (reference pattern) — reads only `loc`/base.ini, no XML scan, so it needs no `DATAFORGE_KEEP_SUBPATHS` entry; still needs `ENHANCEMENTS_FILES` + `ENHANCEMENT_LABELS` + `ENHANCEMENT_CATEGORY_FILES` entries in `settings.py` |

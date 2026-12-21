@@ -56,8 +56,8 @@ try:
         CRAFT_USAGE_CATEGORIES, DAMAGE_LABEL_TO_MAPPING_KEY,
         DEFAULT_COMMODITY_USAGE_MAPPING, DEFAULT_COMPONENT_CLASS_MAPPING,
         DEFAULT_COMPONENT_TYPE_MAPPING, DEFAULT_TAG_CONFIGS, ElementSpec,
-        SIZE_ABBREV_BY_WORD, TagConfig, USAGE_INPUT_SEP,
-        abbreviate_title, apply_mission_title, join_tag, render_route,
+        SIZE_ABBREV_BY_WORD, TagConfig, USAGE_INPUT_SEP, USAGE_MAX_CODES_DEFAULT,
+        abbreviate_title, cap_usage_codes, apply_mission_title, join_tag, render_route,
         render_tag, route_enabled, tag_enabled,
     )
 except ImportError:  # pragma: no cover — only triggers if src/ is removed
@@ -70,6 +70,13 @@ except ImportError:  # pragma: no cover — only triggers if src/ is removed
     ElementSpec = None  # type: ignore[assignment]
     TagConfig = None  # type: ignore[assignment]
     USAGE_INPUT_SEP = "\x1f"  # type: ignore[assignment]
+    USAGE_MAX_CODES_DEFAULT = 4  # type: ignore[assignment]
+
+    def cap_usage_codes(names, limit):  # type: ignore[misc]
+        names = list(names)
+        if limit <= 0 or len(names) <= limit:
+            return names
+        return names[:limit] + [f"+{len(names) - limit}"]
     render_tag = None  # type: ignore[assignment]
     render_route = None  # type: ignore[assignment]
     apply_mission_title = None  # type: ignore[assignment]
@@ -6726,10 +6733,12 @@ COLLECTION_ITEM_KEYS: frozenset[str] = frozenset({
 # Cap the number of craft-usage codes shown inside a commodity *name* tag.
 # A commodity that feeds many recipes could otherwise produce a tag like
 # ``[CF|QDRV|SHLD|POWR|COOL|RADR|…|Collection]`` long enough to overflow and
-# overlap the item name in the in-game Fabricator (#208). Beyond this count
-# the extras collapse to a ``+N`` token; the full, uncapped list still renders
-# in the item's description ("BLUEPRINT DATA" section), so no information is lost.
-USAGE_TAG_MAX_CODES = 4
+# overlap the item name in the in-game Fabricator (#208). Beyond the cap the
+# extras collapse to a ``+N`` token; the full, uncapped list still renders in
+# the item's description ("BLUEPRINT DATA" section), so no information is lost.
+# The cap is the config's usage_max_codes (Tag Builder, #661); this is the
+# default it falls back to.
+USAGE_TAG_MAX_CODES = USAGE_MAX_CODES_DEFAULT
 
 
 def _commodity_tag(cfg, *, crafting: bool, collection: bool,
@@ -6749,11 +6758,8 @@ def _commodity_tag(cfg, *, crafting: bool, collection: bool,
     if crafting:
         values["label"] = "Crafting"
     if usage_keys:
-        shown = list(usage_keys)
-        if len(shown) > USAGE_TAG_MAX_CODES:
-            overflow = len(shown) - USAGE_TAG_MAX_CODES
-            shown = shown[:USAGE_TAG_MAX_CODES] + [f"+{overflow}"]
-        values["usage"] = USAGE_INPUT_SEP.join(shown)
+        limit = getattr(cfg, "usage_max_codes", USAGE_TAG_MAX_CODES)
+        values["usage"] = USAGE_INPUT_SEP.join(cap_usage_codes(usage_keys, limit))
     if collection:
         values["collection"] = "Collection"
     if not values:
