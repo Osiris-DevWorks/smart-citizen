@@ -159,6 +159,52 @@ class TestSaveBacksUp:
         uim.save_user_ini(e, p)  # identical write
         assert uim.list_user_ini_backups(p) == []
 
+    def test_a_save_that_keeps_failing_leaves_the_older_backups(self, tmp_path, monkeypatch):
+        """Each try made one more copy of the same file, and the String Editor
+        tries at every pause: soon all five were alike."""
+        p = _user_ini(tmp_path)
+        for i in range(4):
+            p.write_text(f"k=v{i}\n", encoding="utf-8")
+            uim.backup_user_ini(p)
+        p.write_text("k=now\n", encoding="utf-8")
+
+        def held(*_args):
+            raise PermissionError(13, "held by another program")
+
+        monkeypatch.setattr(uim, "write_user_ini_text", held)
+        for i in range(3):
+            with pytest.raises(PermissionError):
+                uim.save_user_ini([_entry("k", "Avenger", f"try {i}")], p)
+        kept = [b.read_text(encoding="utf-8") for b in uim.list_user_ini_backups(p)]
+        assert kept == ["k=now\n", "k=v3\n", "k=v2\n", "k=v1\n", "k=v0\n"]
+
+    def test_a_state_that_comes_back_is_backed_up_again(self, tmp_path):
+        """Only the newest backup can stand for the file as it is."""
+        p = _user_ini(tmp_path)
+        for value in ("one", "two", "one", "three"):
+            uim.save_user_ini([_entry("k", "Avenger", value)], p)
+        kept = [b.read_text(encoding="utf-8") for b in uim.list_user_ini_backups(p)]
+        assert kept == ["k=one\n", "k=two\n", "k=one\n"]
+
+    def test_a_backup_that_cannot_be_read_is_no_reason_to_make_none(self, tmp_path, monkeypatch):
+        p = _user_ini(tmp_path)
+        uim.save_user_ini([_entry("k", "Avenger", "one")], p)
+        uim.save_user_ini([_entry("k", "Avenger", "two")], p)
+        (held,) = uim.list_user_ini_backups(p)
+        read = Path.read_bytes
+        monkeypatch.setattr(Path, "read_bytes", lambda path: (
+            (_ for _ in ()).throw(PermissionError(13, "held")) if path == held else read(path)))
+        uim.save_user_ini([_entry("k", "Avenger", "three")], p)
+        assert len(uim.list_user_ini_backups(p)) == 2
+
+    def test_no_backup_when_the_save_asks_for_none(self, tmp_path):
+        """A save in the middle of a stretch of edits (the String Editor's)."""
+        p = _user_ini(tmp_path)
+        uim.save_user_ini([_entry("k", "Avenger", "*Avenger")], p)
+        uim.save_user_ini([_entry("k", "Avenger", "*Avenger Titan")], p, backup=False)
+        assert uim.list_user_ini_backups(p) == []
+        assert p.read_text(encoding="utf-8") == "k=*Avenger Titan\n"
+
     def test_truncating_save_snapshots_populated_file(self, tmp_path):
         # The exact disaster: a populated user.ini is overwritten with empty
         # edits. The prior 36-favorite state must be snapshotted first.

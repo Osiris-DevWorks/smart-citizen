@@ -348,10 +348,21 @@ def restore_user_ini_backup(backup_path: Path, user_ini_path: Path) -> Path:
     return user_ini_path
 
 
+def _newest_backup_is(user_ini_path: Path, content: bytes) -> bool:
+    """Whether the newest snapshot holds *content*. One that cannot be read
+    stands for nothing."""
+    try:
+        return list_user_ini_backups(user_ini_path)[0].read_bytes() == content
+    except (IndexError, OSError):
+        return False
+
+
 def _backup_if_changing(user_ini_path: Path, new_text: str) -> None:
     """Snapshot the existing user.ini before overwriting it with *different*
     content. No-op when the file is missing/empty or the content is unchanged,
-    so identical saves don't rotate real history out of the backup set.
+    so identical saves don't rotate real history out of the backup set, and
+    when the newest snapshot has the file already. A save that fails after its
+    snapshot leaves it that way, and each new try made one more.
     """
     try:
         if user_ini_path.exists() and user_ini_path.stat().st_size > 0:
@@ -366,11 +377,9 @@ def _backup_if_changing(user_ini_path: Path, new_text: str) -> None:
             # while new_text carries bare \n — without this every identical
             # save would look "changed" and churn real history out of the
             # 5-slot backup rotation.
-            on_disk = (
-                user_ini_path.read_bytes()
-                .replace(b"\r\n", b"\n").replace(b"\r", b"\n")
-            )
-            if on_disk != new_text.encode("utf-8"):
+            raw = user_ini_path.read_bytes()
+            on_disk = raw.replace(b"\r\n", b"\n").replace(b"\r", b"\n")
+            if on_disk != new_text.encode("utf-8") and not _newest_backup_is(user_ini_path, raw):
                 backup_user_ini(user_ini_path)
     except OSError as e:
         logger.warning(
@@ -395,9 +404,9 @@ def should_autosave_user_ini(entries: List[StringEntry], user_ini_path: Path) ->
       * File doesn't exist → first save, nothing to protect.
       * File is already empty → write is a no-op rewrite.
 
-    Trade-off: a user who manually reverts *every* edit and closes will
-    not have their clear persisted via autosave. The explicit Apply-to-Game
-    path remains the authoritative "persist current state" action.
+    A user who reverts *every* edit looks the same from here.
+    ``MainWindow._may_autosave``, which knows what the table read from the
+    file, tells the two apart and asks this only when it cannot.
     """
     if any(e.is_modified for e in entries):
         return True
@@ -425,12 +434,15 @@ def write_user_ini_text(user_ini_path: Path, text: str) -> None:
 
 
 @timed
-def save_user_ini(entries: List[StringEntry], user_ini_path: Path) -> int:
+def save_user_ini(entries: List[StringEntry], user_ini_path: Path, *, backup: bool = True) -> int:
     """Write only user-modified entries to user.ini.
 
     Args:
         entries: List of StringEntry objects from self.entries
         user_ini_path: Destination path for user.ini
+        backup: Keep the file as it was among the rotating snapshots first.
+            Off for a save that follows another within one stretch of edits,
+            which would push the older snapshots out with half-done work.
 
     Returns:
         Number of entries written
@@ -449,7 +461,8 @@ def save_user_ini(entries: List[StringEntry], user_ini_path: Path) -> int:
     user_ini_path.parent.mkdir(parents=True, exist_ok=True)
     # Snapshot the prior file before overwriting, so even a truncating write
     # (empty edits over a populated file) stays recoverable.
-    _backup_if_changing(user_ini_path, new_text)
+    if backup:
+        _backup_if_changing(user_ini_path, new_text)
 
     try:
         write_user_ini_text(user_ini_path, new_text)
