@@ -21,6 +21,7 @@ import ipaddress
 import json
 import logging
 import socket
+import sys
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -103,6 +104,23 @@ def named_by_address(host: Optional[str]) -> bool:
     return True
 
 
+class _Server(ThreadingHTTPServer):
+    """An HTTP server that never shares its port.
+
+    ``ThreadingHTTPServer`` sets ``SO_REUSEADDR``, which on Windows lets a
+    second socket bind a port another one is listening on, so a busy port
+    never moved on to the next one and two copies took the same port. On
+    Windows the port is held with ``SO_EXCLUSIVEADDRUSE`` instead."""
+
+    allow_reuse_address = sys.platform != "win32"
+
+    def server_bind(self) -> None:
+        exclusive = getattr(socket, "SO_EXCLUSIVEADDRUSE", None)
+        if sys.platform == "win32" and exclusive is not None:
+            self.socket.setsockopt(socket.SOL_SOCKET, exclusive, 1)
+        super().server_bind()
+
+
 class TabletServer:
     """The tablet view's server. ``start`` it, ``publish`` each tab's
     contents and ``set_meta`` what the page needs around them (the tab list,
@@ -142,7 +160,7 @@ class TabletServer:
         error: Optional[OSError] = None
         for offset in range(max(1, tries) if port else 1):
             try:
-                httpd = ThreadingHTTPServer((host, port + offset), handler)
+                httpd = _Server((host, port + offset), handler)
                 break
             except OSError as exc:
                 error = exc

@@ -43,6 +43,8 @@ def window(qapp, tmp_path, monkeypatch, slot_errors, english_ui):
     AppSettings.set_source_path(AppSettings.SOURCE_GLOBAL, str(AppSettings.get_base_ini_path()))
     AppSettings.set_source_path(AppSettings.SOURCE_USER, str(AppSettings.get_user_ini_path()))
     win.tabs.setCurrentIndex(win._strings_tab_index)
+    # These are the table's cells: the String Editor opens on its list (#675).
+    win._on_string_view_picked(AppSettings.STRING_VIEW_TABLE)
     win.show()
     win.perform_merge_and_reload()
     try:
