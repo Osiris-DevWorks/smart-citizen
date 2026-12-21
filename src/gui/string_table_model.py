@@ -189,23 +189,30 @@ def _group_sort_key(key: str) -> tuple[str, int]:
 # ---------------------------------------------------------------------------
 def _make_sort_key(entries, default_values, sort_keys, col, grouped, favorite_prefix,
                    owned_items=None, bp_item_names=None, enclosings=None):
-    """Return a key function for sorted() given the column and grouped-sort state."""
+    """Return a key function for sorted() given the column and grouped-sort state.
+
+    A text column sorts its text as a search compares it (`lowered`), so a
+    word that starts with a Turkish İ sorts among the other i words (#701).
+    """
+    # Imported here: entry_filter imports this module.
+    from src.utils.entry_filter import lowered
+
     owned_items = owned_items or set()
     bp_item_names = bp_item_names or set()
     if col == COL_KEY and grouped:
         return lambda idx: sort_keys[idx]
     if col == COL_CATEGORY:
-        return lambda idx: category_label(entries[idx].category).lower()
+        return lambda idx: lowered(category_label(entries[idx].category))
     if col == COL_KEY:
-        return lambda idx: entries[idx].key.lower()
+        return lambda idx: lowered(entries[idx].key)
     if col == COL_DEFAULT:
-        return lambda idx: default_values.get(entries[idx].key, "").lower()
+        return lambda idx: lowered(default_values.get(entries[idx].key, ""))
     if col == COL_CURRENT:
-        return lambda idx: entries[idx].original_value.lower()
+        return lambda idx: lowered(entries[idx].original_value)
     if col == COL_CUSTOM:
-        return lambda idx: entries[idx].custom_value.lower()
+        return lambda idx: lowered(entries[idx].custom_value)
     if col == COL_STATUS:
-        return lambda idx: status_label(entries[idx].status).lower()
+        return lambda idx: lowered(status_label(entries[idx].status))
     if col == COL_OWNED:
         # Owned = a blueprint item the user has marked owned (the gold ★).
         # Primary key 0 for owned, 1 otherwise → ascending floats owned rows to
