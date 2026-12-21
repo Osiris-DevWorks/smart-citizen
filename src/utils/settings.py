@@ -911,6 +911,11 @@ class AppSettings:
     SCO_ORDER_VOLUME = "sco/order_volume"
     SCO_ORDER_VOLUMES = ("cscu", "scu")
     SCO_ORDER_VOLUME_DEFAULT = "cscu"
+    # How the Item Finder orders an item's shops (#652): "cheapest" (by
+    # system, cheapest first) or "nearest" (by distance from the player).
+    SCO_FINDER_SORT = "sco/finder_sort"
+    SCO_FINDER_SORTS = ("cheapest", "nearest")
+    SCO_FINDER_SORT_DEFAULT = "cheapest"
     # The Order tab's "Owned only" search filter (off: every blueprint).
     SCO_ORDER_OWNED_ONLY = "sco/order_owned_only"
     # The Order tab's quality sliders stop at each ore's tier qualities (on)
@@ -2491,6 +2496,18 @@ class AppSettings:
         AppSettings._set_choice(AppSettings.SCO_ORDER_VOLUME, volume,
                                 AppSettings.SCO_ORDER_VOLUMES,
                                 AppSettings.SCO_ORDER_VOLUME_DEFAULT)
+
+    @staticmethod
+    def get_sco_finder_sort() -> str:
+        return AppSettings._get_choice(AppSettings.SCO_FINDER_SORT,
+                                       AppSettings.SCO_FINDER_SORTS,
+                                       AppSettings.SCO_FINDER_SORT_DEFAULT)
+
+    @staticmethod
+    def set_sco_finder_sort(sort: str) -> None:
+        AppSettings._set_choice(AppSettings.SCO_FINDER_SORT, sort,
+                                AppSettings.SCO_FINDER_SORTS,
+                                AppSettings.SCO_FINDER_SORT_DEFAULT)
 
     @staticmethod
     def get_sco_order_owned_only() -> bool:
@@ -4872,6 +4889,7 @@ class AppSettings:
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,
             AppSettings.SCO_WATCHED_MINERALS: "[]",
             AppSettings.SCO_ORDER_VOLUME: AppSettings.SCO_ORDER_VOLUME_DEFAULT,
+            AppSettings.SCO_FINDER_SORT: AppSettings.SCO_FINDER_SORT_DEFAULT,
             AppSettings.SCO_ORDER_OWNED_ONLY: False,
             AppSettings.SCO_ORDER_QUALITY_STEPS: True,
             AppSettings.SCO_HIDDEN_READINGS: "",

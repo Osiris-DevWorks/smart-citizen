@@ -179,10 +179,13 @@ class CommoditySection(QWidget):
     """The drawer's Commodity page. ``refresh_requested(force)`` asks
     MainWindow for the price data (force: the Refresh button, else only
     when it is missing or over an hour old); ``distances_wanted`` carries
-    the terminal pairs whose distance the lists need."""
+    the terminal pairs whose distance the lists need; ``here_changed`` says
+    where the player is may have changed (the Item Finder's Nearest sort
+    reads it too, #652)."""
 
     refresh_requested = pyqtSignal(bool)
     distances_wanted = pyqtSignal(object)
+    here_changed = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -374,6 +377,8 @@ class CommoditySection(QWidget):
         self.state[key] = value
         AppSettings.set_sco_commodity(self.state)
         self.render()
+        if key == "here":
+            self.here_changed.emit()
 
     def _on_wallet(self, text: str) -> None:
         try:
@@ -385,6 +390,10 @@ class CommoditySection(QWidget):
     def here(self) -> Optional[uc.Terminal]:
         label = self._telemetry["here"] or self.state["here"]
         return self.data.terminal_by_label(str(label)) if self.data and label else None
+
+    def here_from_game(self) -> bool:
+        """Where the player is comes from the game's telemetry, not I'm at."""
+        return self._telemetry["here"] is not None
 
     def ship(self) -> Optional[uc.Ship]:
         name = self._telemetry["ship"] or self.state["ship"]
@@ -417,6 +426,7 @@ class CommoditySection(QWidget):
             tag.setVisible(self._telemetry[key] is not None)
         self._no_telemetry.setVisible(not self.has_telemetry())
         self.render()
+        self.here_changed.emit()
 
     def has_telemetry(self) -> bool:
         return any(value is not None for value in self._telemetry.values())
@@ -430,6 +440,7 @@ class CommoditySection(QWidget):
         self._error = error
         self._fill_systems()
         self.render()
+        self.here_changed.emit()
 
     def set_distances(self, distances: dict) -> None:
         """Every distance known so far (``uex_commodities.update_distances``)."""

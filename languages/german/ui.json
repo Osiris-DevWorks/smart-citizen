@@ -4422,6 +4422,38 @@
       "ht": "",
       "at": "Mieten, 1 Tag: {price}"
     },
+    "finder_sort_cheapest": {
+      "ht": "",
+      "at": "Günstigste"
+    },
+    "finder_sort_nearest": {
+      "ht": "",
+      "at": "Nächste"
+    },
+    "finder_no_location": {
+      "ht": "",
+      "at": "Lege auf dem Tab „Rohstoffe“ „Ich bin bei“ fest oder schalte „Spieltelemetrie aktivieren“ ein, um nach Entfernung zu sortieren."
+    },
+    "finder_from_game": {
+      "ht": "",
+      "at": "Ab {place}, aus dem Spiel"
+    },
+    "finder_from_here": {
+      "ht": "",
+      "at": "Ab {place}, aus „Ich bin bei“"
+    },
+    "finder_here": {
+      "ht": "",
+      "at": "Hier"
+    },
+    "finder_distance": {
+      "ht": "",
+      "at": "{gm} Gm"
+    },
+    "finder_location_distance": {
+      "ht": "",
+      "at": "{shop}, {place}: {price} aUEC · {distance}"
+    },
     "section_finder": {
       "ht": "",
       "at": "Gegenstandssuche"

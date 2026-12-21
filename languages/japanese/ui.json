@@ -4422,6 +4422,38 @@
       "ht": "",
       "at": "レンタル、1日: {price}"
     },
+    "finder_sort_cheapest": {
+      "ht": "",
+      "at": "最安"
+    },
+    "finder_sort_nearest": {
+      "ht": "",
+      "at": "最寄り"
+    },
+    "finder_no_location": {
+      "ht": "",
+      "at": "距離で並べ替えるには、商品タブで「現在地」を設定するか、「ゲームテレメトリーを有効にする」をオンにしてください。"
+    },
+    "finder_from_game": {
+      "ht": "",
+      "at": "{place}から（ゲームより）"
+    },
+    "finder_from_here": {
+      "ht": "",
+      "at": "{place}から（現在地より）"
+    },
+    "finder_here": {
+      "ht": "",
+      "at": "ここ"
+    },
+    "finder_distance": {
+      "ht": "",
+      "at": "{gm} Gm"
+    },
+    "finder_location_distance": {
+      "ht": "",
+      "at": "{shop}、{place}: {price} aUEC · {distance}"
+    },
     "section_finder": {
       "ht": "",
       "at": "アイテム検索"

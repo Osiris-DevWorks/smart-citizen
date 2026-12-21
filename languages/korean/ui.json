@@ -4422,6 +4422,38 @@
       "ht": "",
       "at": "대여, 1일: {price}"
     },
+    "finder_sort_cheapest": {
+      "ht": "",
+      "at": "최저가"
+    },
+    "finder_sort_nearest": {
+      "ht": "",
+      "at": "가까운 순"
+    },
+    "finder_no_location": {
+      "ht": "",
+      "at": "거리순으로 정렬하려면 상품 탭에서 '현재 위치'를 설정하거나 '게임 텔레메트리 사용'을 켜세요."
+    },
+    "finder_from_game": {
+      "ht": "",
+      "at": "{place}에서 (게임 기준)"
+    },
+    "finder_from_here": {
+      "ht": "",
+      "at": "{place}에서 (현재 위치 기준)"
+    },
+    "finder_here": {
+      "ht": "",
+      "at": "여기"
+    },
+    "finder_distance": {
+      "ht": "",
+      "at": "{gm} Gm"
+    },
+    "finder_location_distance": {
+      "ht": "",
+      "at": "{shop}, {place}: {price} aUEC · {distance}"
+    },
     "section_finder": {
       "ht": "",
       "at": "아이템 검색"

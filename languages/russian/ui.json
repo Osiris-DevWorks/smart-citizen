@@ -4186,6 +4186,38 @@
       "ht": "",
       "at": "Аренда, 1 день: {price}"
     },
+    "finder_sort_cheapest": {
+      "ht": "",
+      "at": "Дешевле"
+    },
+    "finder_sort_nearest": {
+      "ht": "",
+      "at": "Ближе"
+    },
+    "finder_no_location": {
+      "ht": "",
+      "at": "Укажите «Я в» на вкладке «Товары» или включите «Включить телеметрию игры», чтобы сортировать по расстоянию."
+    },
+    "finder_from_game": {
+      "ht": "",
+      "at": "От {place}, по данным игры"
+    },
+    "finder_from_here": {
+      "ht": "",
+      "at": "От {place}, по полю «Я в»"
+    },
+    "finder_here": {
+      "ht": "",
+      "at": "Здесь"
+    },
+    "finder_distance": {
+      "ht": "",
+      "at": "{gm} Гм"
+    },
+    "finder_location_distance": {
+      "ht": "",
+      "at": "{shop}, {place}: {price} aUEC · {distance}"
+    },
     "section_finder": {
       "ht": "",
       "at": "Поиск предметов"

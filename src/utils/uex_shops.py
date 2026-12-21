@@ -20,6 +20,12 @@ in the channel cache (``SHOP_CACHE_FILE``). A fetch that fails falls back to
 that file, however old, so the finder still works offline. Nothing about
 the player is sent: plain GET requests with the app's name and version.
 
+With a Nearest sort (#652) the finder orders an item's shops by distance
+from where the player is (``Here``, ``nearest_first``), with the
+terminal-to-terminal distances the Commodity tab already asks UEX for
+(``uex_commodities.update_distances``): item terminals share one id space
+with the trade terminals, so either kind can be where the player is.
+
 Stdlib only, no Qt: ``workers.UexShopDataWorker`` runs ``load_shop_data``
 off the GUI thread, and the tests run it with a fake opener.
 """
@@ -31,7 +37,7 @@ import logging
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Optional
+from typing import Callable, Optional, Union
 from urllib.request import Request, urlopen
 
 from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
@@ -61,6 +67,17 @@ MATCH_LIMIT = 50
 Opener = Callable[[str], bytes]
 
 
+def place_key(name: str) -> str:
+    """A place's name by its letters and digits, case folded (the game
+    writes "Area18", UEX "Area 18")."""
+    return "".join(ch for ch in (name or "").casefold() if ch.isalnum())
+
+
+def pair(a: int, b: int) -> tuple[int, int]:
+    """A distance's key: the two terminal ids, smaller first (A to B is B to A)."""
+    return (a, b) if a <= b else (b, a)
+
+
 @dataclass(frozen=True)
 class ShopLocation:
     """One shop that sells an item, and where it is."""
@@ -71,6 +88,24 @@ class ShopLocation:
     price: float     # last reported price, aUEC (a rental's is for one day)
     reported: int    # when that price was reported, Unix time (0: unknown)
     rent: bool = False   # a ship rental desk, not a shop or showroom
+    terminal: int = 0    # UEX's terminal id, for its distance from the player (#652)
+
+
+@dataclass(frozen=True)
+class Here:
+    """Where the player is, for the Nearest sort (#652): a UEX terminal (an
+    item shop's or a trade terminal's) and its place."""
+    terminal: int
+    label: str       # "Area 18 (ArcCorp)": how the finder names it
+    place: str       # "Area 18": a shop here is at the same place
+    system: str
+    from_game: bool  # from the game's telemetry, else the Commodity tab's I'm at
+
+    def is_at(self, loc: ShopLocation) -> bool:
+        """The shop is at the player's own city, station or outpost."""
+        return (loc.terminal == self.terminal
+                or (bool(place_key(self.place)) and place_key(loc.place) == place_key(self.place)
+                    and loc.system == self.system))
 
 
 @dataclass(frozen=True)
@@ -113,7 +148,8 @@ class ShopData:
         for _, ship, key in found[:limit]:
             rows = (self.ship_prices[key] if ship
                     else [(*row, 0) for row in self.prices[key]])
-            locations = [ShopLocation(*self.terminals[terminal_id], price, reported, bool(rent))
+            locations = [ShopLocation(*self.terminals[terminal_id], price, reported, bool(rent),
+                                      terminal_id)
                          for terminal_id, price, reported, rent in rows
                          if terminal_id in self.terminals]
             if locations:
@@ -122,6 +158,62 @@ class ShopData:
                 name = (self.ships if ship else self.items)[key]
                 matches.append(ItemMatch(name, tuple(locations), ship))
         return matches, len(found)
+
+    def here_at(self, places) -> Optional[Here]:
+        """Where the player is, from the game's location (its names, widest
+        first): the deepest name that is a shop terminal's place, by letters
+        and digits alone, as ``CommodityData.terminal_at`` reads it. None
+        when no name matches."""
+        for name in reversed(tuple(places or ())):
+            key = place_key(name)
+            if not key:
+                continue
+            found = [t for t, (_shop, place, _body, _system) in self.terminals.items()
+                     if place_key(place) == key]
+            if found:
+                terminal = min(found)
+                _shop, place, body, system = self.terminals[terminal]
+                label = f"{place} ({body})" if body and body not in place else place
+                return Here(terminal, label, place, system, True)
+        return None
+
+
+# A shop's distance on the Nearest sort, past its Gm: at the player's place,
+# not asked of UEX yet, or one UEX has none for.
+HERE_DISTANCE = 0.0
+PENDING = "pending"
+UNKNOWN = "unknown"
+
+
+def shop_distance(loc: ShopLocation, here: Here, distances: dict) -> Union[float, str]:
+    """The shop's distance from the player in Gm, ``HERE_DISTANCE`` at the
+    same place, ``PENDING`` until UEX has been asked, ``UNKNOWN`` when UEX
+    has no distance for the pair."""
+    if here.is_at(loc):
+        return HERE_DISTANCE
+    key = pair(here.terminal, loc.terminal)
+    if key not in distances:
+        return PENDING
+    gm = distances[key]
+    return UNKNOWN if gm is None else gm
+
+
+def nearest_first(locations, here: Here,
+                  distances: dict) -> list[tuple[ShopLocation, Union[float, str]]]:
+    """The shops with their ``shop_distance``, nearest first: the player's
+    own place, then by Gm, then those with no distance yet or at all, each
+    tie cheapest first."""
+    rows = [(loc, shop_distance(loc, here, distances)) for loc in locations]
+    rows.sort(key=lambda row: (isinstance(row[1], str),
+                               row[1] if not isinstance(row[1], str) else 0.0,
+                               row[0].price, row[0].system, row[0].place, row[0].shop))
+    return rows
+
+
+def wanted_pairs(locations, here: Here, distances: dict) -> set[tuple[int, int]]:
+    """The terminal pairs whose distance UEX must be asked for the shops."""
+    return {pair(here.terminal, loc.terminal) for loc in locations
+            if loc.terminal and shop_distance(loc, here, distances) == PENDING}
 
 
 def _shop_and_place(terminal: dict) -> tuple[str, str, str, str]:

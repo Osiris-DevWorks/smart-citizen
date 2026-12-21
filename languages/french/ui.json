@@ -4422,6 +4422,38 @@
       "ht": "",
       "at": "Location, 1 jour : {price}"
     },
+    "finder_sort_cheapest": {
+      "ht": "",
+      "at": "Moins cher"
+    },
+    "finder_sort_nearest": {
+      "ht": "",
+      "at": "Plus proche"
+    },
+    "finder_no_location": {
+      "ht": "",
+      "at": "Indiquez « Je suis à » dans l'onglet Marchandises, ou activez « Activer la télémétrie du jeu », pour trier par distance."
+    },
+    "finder_from_game": {
+      "ht": "",
+      "at": "Depuis {place}, d'après le jeu"
+    },
+    "finder_from_here": {
+      "ht": "",
+      "at": "Depuis {place}, d'après « Je suis à »"
+    },
+    "finder_here": {
+      "ht": "",
+      "at": "Ici"
+    },
+    "finder_distance": {
+      "ht": "",
+      "at": "{gm} Gm"
+    },
+    "finder_location_distance": {
+      "ht": "",
+      "at": "{shop}, {place} : {price} aUEC · {distance}"
+    },
     "section_finder": {
       "ht": "",
       "at": "Recherche d'objets"

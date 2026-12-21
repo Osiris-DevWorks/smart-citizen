@@ -4422,6 +4422,38 @@
       "ht": "",
       "at": "Kiralama, 1 gün: {price}"
     },
+    "finder_sort_cheapest": {
+      "ht": "",
+      "at": "En ucuz"
+    },
+    "finder_sort_nearest": {
+      "ht": "",
+      "at": "En yakın"
+    },
+    "finder_no_location": {
+      "ht": "",
+      "at": "Mesafeye göre sıralamak için Emtia sekmesinde \"Bulunduğum yer\" alanını doldurun ya da \"Oyun telemetrisini etkinleştir\" seçeneğini açın."
+    },
+    "finder_from_game": {
+      "ht": "",
+      "at": "{place} konumundan, oyundan"
+    },
+    "finder_from_here": {
+      "ht": "",
+      "at": "{place} konumundan, \"Bulunduğum yer\" alanından"
+    },
+    "finder_here": {
+      "ht": "",
+      "at": "Burada"
+    },
+    "finder_distance": {
+      "ht": "",
+      "at": "{gm} Gm"
+    },
+    "finder_location_distance": {
+      "ht": "",
+      "at": "{shop}, {place}: {price} aUEC · {distance}"
+    },
     "section_finder": {
       "ht": "",
       "at": "Eşya Arama"

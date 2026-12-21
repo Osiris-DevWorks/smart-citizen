@@ -4186,6 +4186,38 @@
       "ht": "Rent, 1 day: {price}",
       "at": ""
     },
+    "finder_sort_cheapest": {
+      "ht": "Cheapest",
+      "at": ""
+    },
+    "finder_sort_nearest": {
+      "ht": "Nearest",
+      "at": ""
+    },
+    "finder_no_location": {
+      "ht": "Set I'm at on the Commodity tab, or turn on Enable game telemetry, to sort by distance.",
+      "at": ""
+    },
+    "finder_from_game": {
+      "ht": "From {place}, from the game",
+      "at": ""
+    },
+    "finder_from_here": {
+      "ht": "From {place}, from I'm at",
+      "at": ""
+    },
+    "finder_here": {
+      "ht": "Here",
+      "at": ""
+    },
+    "finder_distance": {
+      "ht": "{gm} Gm",
+      "at": ""
+    },
+    "finder_location_distance": {
+      "ht": "{shop}, {place}: {price} aUEC · {distance}",
+      "at": ""
+    },
     "section_finder": {
       "ht": "Item Search",
       "at": ""
