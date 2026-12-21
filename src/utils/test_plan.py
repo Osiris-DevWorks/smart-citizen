@@ -28,6 +28,21 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "4.1.0: overlay tabs on a tablet (#654)",
+        "items": [
+            "On the Overlay tab open Tablet view, tick its box and start the overlay: a QR code and an address like http://192.168.x.x:8765 show.",
+            "Scan the QR code with a tablet or phone on the same Wi-Fi: its browser opens the drawer's tabs. If Windows asks about private networks, allow it.",
+            "Each tab you switched on in the drawer has a button along the top, plus Ship + Player + Info. Tap each one: it shows what the drawer shows.",
+            "On a tablet held sideways, Ship + Player + Info sit side by side. Turn it upright: they stack, and the tab and scroll stay where they were.",
+            "On the tablet, type in the Crafting search: the list narrows, the keyboard stays up, and the drawer on the PC shows the same search.",
+            "On the tablet, tick a blueprint on Crafting > Blueprints: it is owned in the drawer and on the Blueprint Tracker tab too.",
+            "On the tablet, open Crafting > Craft, add an item and move a quality slider: the drawer's Craft tab shows the same order.",
+            "Open the page on two devices at once: Devices watching on the Overlay tab says 2.",
+            "Stop the overlay: the tablet says Smart Citizen cannot be reached. Start it again: the page comes back by itself.",
+            "Untick Tablet view: the address goes and the tablet can no longer open the page.",
+        ],
+    },
+    {
         "title": "4.0.1: easier Overlay tab and Set scan area (#656)",
         "items": [
             "Open the Overlay tab: the top says Overlay is off. Click Start Overlay with the game closed: it says Overlay is on, waiting for Star Citizen.",

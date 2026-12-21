@@ -5217,6 +5217,14 @@
     "theme_overlay_theme": {
       "ht": "Overlay theme",
       "at": ""
+    },
+    "tablet_lost": {
+      "ht": "Smart Citizen cannot be reached. Is the overlay still running? Trying again...",
+      "at": ""
+    },
+    "tablet_no_tabs": {
+      "ht": "No drawer tabs are switched on. Turn some on in Smart Citizen's Overlay tab.",
+      "at": ""
     }
   },
   "overlay": {
@@ -5882,6 +5890,46 @@
     },
     "theme_use_overlay_theme": {
       "ht": "Overlay theme",
+      "at": ""
+    },
+    "tablet_group": {
+      "ht": "Tablet view",
+      "at": ""
+    },
+    "tablet_view": {
+      "ht": "Show the overlay tabs on a tablet or phone",
+      "at": ""
+    },
+    "tablet_view_hint": {
+      "ht": "While the overlay runs, a tablet or phone on the same Wi-Fi can open the drawer's tabs in its web browser.",
+      "at": ""
+    },
+    "tablet_about": {
+      "ht": "Scan the code, or type the address, on a tablet or phone on the same Wi-Fi. Anyone on this network can open it and use the tabs as you do in the drawer. It never talks to the game. The first time, Windows may ask to allow Smart Citizen on private networks.",
+      "at": ""
+    },
+    "tablet_copy": {
+      "ht": "Copy address",
+      "at": ""
+    },
+    "tablet_qr_hint": {
+      "ht": "Point a tablet's or phone's camera at this code to open the tabs.",
+      "at": ""
+    },
+    "tablet_watching": {
+      "ht": "Devices watching: {count}",
+      "at": ""
+    },
+    "tablet_summary_off": {
+      "ht": "Off",
+      "at": ""
+    },
+    "tablet_failed": {
+      "ht": "Could not start the tablet page: {error}",
+      "at": ""
+    },
+    "tablet_waiting": {
+      "ht": "On. The tablet page starts with the overlay.",
       "at": ""
     }
   },

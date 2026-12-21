@@ -1,0 +1,209 @@
+"""#654: the tablet view's web server (src/utils/tablet_server.py), Qt-free.
+
+A real server on a free port of 127.0.0.1, asked as a tablet's browser asks
+it: the page's files, the tabs as JSON only when they changed, an action
+handed on, and what it refuses (another site's page, a name in place of an
+address, a body too big, a public client).
+"""
+
+import http.client
+import json
+import threading
+
+import pytest
+
+from src.utils import tablet_server as ts
+from src.utils.tablet_server import TabletServer
+
+FILES = {"/": b"<html>page</html>", "/tablet.js": b"// js", "/tablet.css": b"/* css */"}
+
+
+class Clock:
+    def __init__(self):
+        self.now = 100.0
+
+    def __call__(self):
+        return self.now
+
+
+@pytest.fixture
+def served():
+    actions = []
+    clock = Clock()
+    server = TabletServer(FILES, actions.append, clock=clock)
+    server.start(0, host="127.0.0.1")
+    yield server, actions, clock
+    server.stop()
+
+
+def ask(server, method, path, body=None, headers=None):
+    connection = http.client.HTTPConnection("127.0.0.1", server.port, timeout=5)
+    sent = {"Host": f"127.0.0.1:{server.port}"}
+    sent.update(headers or {})
+    connection.request(method, path, body=body, headers=sent)
+    answer = connection.getresponse()
+    data = answer.read()
+    connection.close()
+    return answer.status, answer.getheader("Content-Type"), data
+
+
+def test_it_serves_the_page_files_and_nothing_else(served):
+    server, _, _ = served
+    for path, data in FILES.items():
+        status, kind, body = ask(server, "GET", path)
+        assert (status, body) == (200, data)
+        assert kind == ts.PAGE_FILES[path]
+    assert ask(server, "GET", "/../settings.json")[0] == 404
+    assert ask(server, "GET", "/index.html")[0] == 404
+
+
+def test_the_tabs_come_only_when_something_changed(served):
+    server, _, _ = served
+    server.set_meta({"tabs": [{"name": "ship"}]})
+    server.publish("ship", {"t": "label", "text": "Gladius"})
+    status, _, body = ask(server, "GET", "/state?v=0&tabs=ship")
+    state = json.loads(body)
+    assert status == 200
+    assert state["tabs"] == {"ship": {"t": "label", "text": "Gladius"}}
+    assert state["meta"] == {"tabs": [{"name": "ship"}]}
+    version = state["version"]
+    assert ask(server, "GET", f"/state?v={version}&tabs=ship")[0] == 204
+    assert not server.publish("ship", {"t": "label", "text": "Gladius"})   # the same
+    assert ask(server, "GET", f"/state?v={version}&tabs=ship")[0] == 204
+    assert server.publish("ship", {"t": "label", "text": "Arrow"})
+    status, _, body = ask(server, "GET", f"/state?v={version}&tabs=ship")
+    assert status == 200 and json.loads(body)["tabs"]["ship"]["text"] == "Arrow"
+
+
+def test_only_the_tabs_asked_for_are_sent(served):
+    server, _, _ = served
+    server.publish("ship", 1)
+    server.publish("info", 2)
+    _, _, body = ask(server, "GET", "/state?v=0&tabs=info")
+    assert json.loads(body)["tabs"] == {"info": 2}
+
+
+def test_a_tab_is_wanted_and_a_device_watching_for_a_while(served):
+    server, _, clock = served
+    assert server.wanted_tabs() == set() and server.watching() == 0
+    ask(server, "GET", "/state?v=0&tabs=ship,player")
+    assert server.wanted_tabs() == {"ship", "player"}
+    assert server.watching() == 1
+    clock.now += ts.WATCHING_S + 1
+    assert server.wanted_tabs() == set() and server.watching() == 0
+
+
+def test_an_action_is_handed_on(served):
+    server, actions, _ = served
+    action = {"tab": "crafting", "path": "123", "kind": "text", "value": "agni"}
+    status, _, _ = ask(server, "POST", "/action", json.dumps(action),
+                       {"Origin": f"http://127.0.0.1:{server.port}",
+                        "Content-Type": "application/json"})
+    assert status == 204
+    assert actions == [action]
+
+
+@pytest.mark.parametrize("body", [b"not json", b"[1, 2]", b'{"tab": 1, "path": "x", "kind": "y"}',
+                                  b'{"tab": "a", "kind": "y"}'])
+def test_an_action_that_is_not_one_is_refused(served, body):
+    server, actions, _ = served
+    assert ask(server, "POST", "/action", body)[0] == 400
+    assert actions == []
+
+
+def test_another_sites_page_cannot_send_a_tap(served):
+    server, actions, _ = served
+    action = json.dumps({"tab": "a", "path": "b", "kind": "click"})
+    status, _, _ = ask(server, "POST", "/action", action, {"Origin": "http://evil.example"})
+    assert status == 403
+    assert actions == []
+
+
+def test_a_name_in_place_of_an_address_is_refused(served):
+    """A site that points its own name at this PC (DNS rebinding) sends that
+    name as the Host: it reads nothing and sends nothing."""
+    server, actions, _ = served
+    server.publish("ship", 1)
+    host = {"Host": f"evil.example:{server.port}"}
+    assert ask(server, "GET", "/state?v=0&tabs=ship", headers=host)[0] == 403
+    assert ask(server, "GET", "/", headers=host)[0] == 403
+    action = json.dumps({"tab": "a", "path": "b", "kind": "click"})
+    assert ask(server, "POST", "/action", action,
+               {**host, "Origin": f"http://evil.example:{server.port}"})[0] == 403
+    assert actions == []
+    assert ask(server, "GET", "/", headers={"Host": f"localhost:{server.port}"})[0] == 200
+
+
+def test_a_body_too_big_is_refused_unread(served):
+    server, actions, _ = served
+    big = b"x" * (ts.MAX_ACTION_BYTES + 1)
+    assert ask(server, "POST", "/action", big)[0] == 413
+    assert actions == []
+
+
+def test_an_action_that_fails_does_not_stop_the_server(served):
+    server, _, _ = served
+
+    def boom(_action):
+        raise RuntimeError("bad tap")
+
+    server._on_action = boom
+    action = json.dumps({"tab": "a", "path": "b", "kind": "click"})
+    assert ask(server, "POST", "/action", action)[0] == 204
+    assert ask(server, "GET", "/")[0] == 200
+
+
+@pytest.mark.parametrize("host, local", [
+    ("192.168.1.20", True), ("10.0.0.5", True), ("172.16.3.4", True), ("127.0.0.1", True),
+    ("169.254.1.1", True), ("::1", True), ("::ffff:192.168.1.20", True), ("fe80::1%eth0", True),
+    ("8.8.8.8", False), ("::ffff:8.8.8.8", False), ("not an address", False)])
+def test_only_this_networks_devices_count_as_local(host, local):
+    assert ts.is_local_client(host) is local
+
+
+@pytest.mark.parametrize("host, ok", [
+    ("192.168.1.20:8765", True), ("127.0.0.1", True), ("localhost:8765", True),
+    ("[::1]:8765", True), ("evil.example:8765", False), ("", False), (None, False)])
+def test_the_host_must_be_an_address(host, ok):
+    assert ts.named_by_address(host) is ok
+
+
+def test_a_busy_port_moves_on_to_the_next():
+    first = TabletServer(FILES, lambda action: None)
+    port = first.start(0, host="127.0.0.1")
+    second = TabletServer(FILES, lambda action: None)
+    try:
+        assert second.start(port, host="127.0.0.1", tries=5) > port
+    finally:
+        second.stop()
+        first.stop()
+
+
+def test_stop_frees_the_port_and_start_twice_is_one_server():
+    server = TabletServer(FILES, lambda action: None)
+    port = server.start(0, host="127.0.0.1")
+    assert server.start(0, host="127.0.0.1") == port
+    assert server.address().endswith(f":{port}")
+    server.stop()
+    assert not server.running and server.address() == ""
+    again = TabletServer(FILES, lambda action: None)
+    try:
+        assert again.start(port, host="127.0.0.1", tries=1) == port
+    finally:
+        again.stop()
+
+
+def test_many_devices_at_once(served):
+    server, _, _ = served
+    server.publish("ship", {"n": 1})
+    answers = []
+
+    def poll():
+        answers.append(ask(server, "GET", "/state?v=0&tabs=ship")[0])
+
+    threads = [threading.Thread(target=poll) for _ in range(8)]
+    for thread in threads:
+        thread.start()
+    for thread in threads:
+        thread.join(5)
+    assert answers == [200] * 8

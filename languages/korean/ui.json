@@ -5453,6 +5453,14 @@
     "theme_overlay_theme": {
       "ht": "",
       "at": "오버레이 테마"
+    },
+    "tablet_lost": {
+      "ht": "",
+      "at": "Smart Citizen에 연결할 수 없습니다. 오버레이가 아직 실행 중인가요? 다시 시도하는 중..."
+    },
+    "tablet_no_tabs": {
+      "ht": "",
+      "at": "켜진 서랍 탭이 없습니다. Smart Citizen의 오버레이 탭에서 켜세요."
     }
   },
   "overlay": {
@@ -6119,6 +6127,46 @@
     "theme_use_overlay_theme": {
       "ht": "",
       "at": "오버레이 테마"
+    },
+    "tablet_group": {
+      "ht": "",
+      "at": "태블릿 보기"
+    },
+    "tablet_view": {
+      "ht": "",
+      "at": "오버레이 탭을 태블릿이나 휴대폰에 표시"
+    },
+    "tablet_view_hint": {
+      "ht": "",
+      "at": "오버레이가 실행되는 동안 같은 Wi-Fi의 태블릿이나 휴대폰 브라우저에서 서랍 탭을 열 수 있습니다."
+    },
+    "tablet_about": {
+      "ht": "",
+      "at": "같은 Wi-Fi의 태블릿이나 휴대폰에서 코드를 스캔하거나 주소를 입력하세요. 이 네트워크의 누구나 열어서 서랍처럼 탭을 사용할 수 있습니다. 게임과는 전혀 통신하지 않습니다. 처음에는 Windows가 개인 네트워크에서 Smart Citizen을 허용할지 물을 수 있습니다."
+    },
+    "tablet_copy": {
+      "ht": "",
+      "at": "주소 복사"
+    },
+    "tablet_qr_hint": {
+      "ht": "",
+      "at": "태블릿이나 휴대폰 카메라를 이 코드에 비추면 탭이 열립니다."
+    },
+    "tablet_watching": {
+      "ht": "",
+      "at": "연결된 기기: {count}"
+    },
+    "tablet_summary_off": {
+      "ht": "",
+      "at": "꺼짐"
+    },
+    "tablet_failed": {
+      "ht": "",
+      "at": "태블릿 페이지를 시작할 수 없습니다: {error}"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "켜짐. 태블릿 페이지는 오버레이와 함께 시작됩니다."
     }
   },
   "shader_cache": {

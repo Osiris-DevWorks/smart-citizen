@@ -5453,6 +5453,14 @@
     "theme_overlay_theme": {
       "ht": "",
       "at": "Overlay-Design"
+    },
+    "tablet_lost": {
+      "ht": "",
+      "at": "Smart Citizen ist nicht erreichbar. Läuft das Overlay noch? Neuer Versuch..."
+    },
+    "tablet_no_tabs": {
+      "ht": "",
+      "at": "Keine Tabs der Schublade sind an. Schalte welche im Overlay-Tab von Smart Citizen ein."
     }
   },
   "overlay": {
@@ -6119,6 +6127,46 @@
     "theme_use_overlay_theme": {
       "ht": "",
       "at": "Overlay-Design"
+    },
+    "tablet_group": {
+      "ht": "",
+      "at": "Tablet-Ansicht"
+    },
+    "tablet_view": {
+      "ht": "",
+      "at": "Die Overlay-Tabs auf einem Tablet oder Handy zeigen"
+    },
+    "tablet_view_hint": {
+      "ht": "",
+      "at": "Solange das Overlay läuft, kann ein Tablet oder Handy im selben WLAN die Tabs der Schublade im Browser öffnen."
+    },
+    "tablet_about": {
+      "ht": "",
+      "at": "Scanne den Code oder tippe die Adresse auf einem Tablet oder Handy im selben WLAN ein. Jeder in diesem Netzwerk kann sie öffnen und die Tabs wie in der Schublade nutzen. Mit dem Spiel spricht sie nie. Beim ersten Mal fragt Windows eventuell, ob Smart Citizen in privaten Netzwerken erlaubt ist."
+    },
+    "tablet_copy": {
+      "ht": "",
+      "at": "Adresse kopieren"
+    },
+    "tablet_qr_hint": {
+      "ht": "",
+      "at": "Richte die Kamera eines Tablets oder Handys auf diesen Code, um die Tabs zu öffnen."
+    },
+    "tablet_watching": {
+      "ht": "",
+      "at": "Verbundene Geräte: {count}"
+    },
+    "tablet_summary_off": {
+      "ht": "",
+      "at": "Aus"
+    },
+    "tablet_failed": {
+      "ht": "",
+      "at": "Die Tablet-Seite konnte nicht starten: {error}"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "An. Die Tablet-Seite startet mit dem Overlay."
     }
   },
   "shader_cache": {

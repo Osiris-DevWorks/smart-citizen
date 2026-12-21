@@ -1,0 +1,85 @@
+/* The overlay drawer's tabs on a tablet (#654). The colors come from the
+   drawer's theme (tablet.js sets the variables). */
+:root {
+  --bg: #0d1826; --text: #d8e8f0; --accent: #4fd7e8; --secondary: #6fb5d0;
+  --edge: rgba(111, 181, 208, 0.35);
+  --scale: 1.35;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; background: var(--bg); color: var(--text);
+  font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  -webkit-text-size-adjust: 100%; }
+body { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+#bar { position: sticky; top: 0; z-index: 5; background: var(--bg);
+  border-bottom: 1px solid var(--edge); padding-top: env(safe-area-inset-top); }
+#tabs { display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto;
+  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+#tabs::-webkit-scrollbar { display: none; }
+#tabs button { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 8px;
+  border: 1px solid var(--accent); background: transparent; color: var(--accent);
+  font-size: 16px; font-weight: 600; white-space: nowrap; }
+#tabs button[aria-selected="true"] { background: var(--accent); color: var(--bg); }
+#lost { padding: 10px 14px; background: #E85F4F; color: #fff; font-weight: 600; }
+#page { padding: 12px 14px 40px; }
+.empty { color: var(--secondary); padding: 30px 0; text-align: center; }
+
+/* The combined Ship + Player + Info view: side by side in landscape,
+   one under another in portrait. */
+.combined { display: grid; gap: 14px; grid-template-columns: repeat(var(--parts), minmax(0, 1fr)); }
+.combined > section { border: 1px solid var(--edge); border-radius: 10px; padding: 10px; min-width: 0; }
+.combined > section > h2 { margin: 0 0 8px; font-size: 15px; color: var(--accent); }
+@media (orientation: portrait), (max-width: 760px) {
+  .combined { grid-template-columns: minmax(0, 1fr); }
+}
+
+.col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.row { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
+.grow { flex: 1 1 0; min-width: 0; }
+.grid { display: grid; gap: 6px 12px; align-items: center; min-width: 0; }
+.card { border: 1px solid var(--edge); border-radius: 10px; padding: 10px; }
+.label { white-space: pre-line; overflow-wrap: anywhere; min-width: 0; }
+.label.nowrap { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
+.label.right { text-align: right; }
+.pill { display: inline-block; border: 1px solid; border-radius: 5px; padding: 2px 8px;
+  font-weight: 700; font-size: 12px; }
+.dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1px solid; }
+
+button.act, select, input[type=search], input[type=text] {
+  min-height: 44px; font-size: 16px; border-radius: 8px; color: var(--text);
+  border: 1px solid var(--edge); background: rgba(255, 255, 255, 0.04); padding: 0 12px; }
+input[type=search], input[type=text] { width: 100%; }
+input::placeholder { color: var(--secondary); opacity: 0.8; }
+button.act { color: var(--accent); border-color: var(--accent); background: transparent;
+  font-weight: 600; min-width: 44px; }
+button.act.on, button.act.sub.on { background: var(--accent); color: var(--bg); }
+button.act:disabled, select:disabled, input:disabled { opacity: 0.4; }
+.subtabs { flex-wrap: nowrap; gap: 0; }
+.subtabs > button.act.sub { flex: 1 1 0; border-radius: 0; margin-left: -1px; }
+.subtabs > button.act.sub:first-child { border-radius: 8px 0 0 8px; margin-left: 0; }
+.subtabs > button.act.sub:last-child { border-radius: 0 8px 8px 0; }
+label.check { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; }
+input[type=checkbox] { width: 24px; height: 24px; accent-color: var(--accent); margin: 0; }
+input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); }
+.slider { display: flex; align-items: center; gap: 10px; }
+.slider output { min-width: 3.5em; text-align: right; color: var(--secondary); }
+
+.bar { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.08);
+  overflow: hidden; min-width: 80px; flex: 1 1 120px; }
+.bar > div { height: 100%; border-radius: 5px; }
+svg.rose { width: 96px; height: 96px; flex: 0 0 auto; }
+
+/* Trees and lists: a row a tap, wide enough for a finger. */
+.tree { border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
+.tree .heads, .tree .item { display: flex; align-items: center; gap: 8px; padding: 0 10px; }
+.tree .heads { min-height: 34px; color: var(--secondary); font-size: 13px;
+  border-bottom: 1px solid var(--edge); }
+.tree .item { min-height: 46px; border-top: 1px solid rgba(111, 181, 208, 0.12); }
+.tree .item:first-of-type { border-top: 0; }
+.tree .item.picked { background: rgba(79, 215, 232, 0.15); }
+.tree .cell { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; padding: 8px 0; }
+.tree .cell + .cell { flex: 0 0 auto; max-width: 45%; text-align: right; color: var(--secondary); }
+.tree .twist { flex: 0 0 28px; height: 46px; border: 0; background: none; color: var(--accent);
+  font-size: 18px; padding: 0; }
+.tree .twist.none { visibility: hidden; }
+.tree .kids { padding-left: 22px; }
+.tree .empty-tree { padding: 12px; color: var(--secondary); }

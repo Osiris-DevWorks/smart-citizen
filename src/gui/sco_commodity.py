@@ -157,7 +157,7 @@ class DrawerPicker(QWidget):
         self.picked.emit(text)
 
     def _pick_first(self) -> None:
-        if self.matches.isVisible() and self.matches.count():
+        if not self.matches.isHidden() and self.matches.count():
             self.pick(self.matches.item(0).text())
 
     def _on_text(self, text: str) -> None:
@@ -454,6 +454,10 @@ class CommoditySection(QWidget):
 
     def showEvent(self, event):  # noqa: N802 (Qt's name)
         super().showEvent(event)
+        self.refresh_requested.emit(False)
+
+    def tablet_opened(self) -> None:
+        """A tablet opened this tab (#654): ask for prices as a show does."""
         self.refresh_requested.emit(False)
 
     # --- texts --------------------------------------------------------------

@@ -1394,6 +1394,12 @@ class InfoSection(_TelemetrySection):
         self._fill_hangar()
         self._ask_for_hangar_sync()
 
+    def tick(self) -> None:
+        """Move the clock and the hangar timer on while the tab is not
+        showing, for the tablet view (#654), which reads it then too."""
+        self._fill_ages()
+        self._tick()
+
     def showEvent(self, event):  # noqa: N802 (Qt's name)
         super().showEvent(event)
         self._fill_ages()

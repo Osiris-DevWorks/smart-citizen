@@ -27,6 +27,7 @@ Smart Citizen livre les logiciels tiers suivants dans son installateur. Le texte
 - **lxml** : bibliothèque d'analyse XML, par lxml.de. Utilisée sous licence **BSD-3-Clause**.
 - **grpcio** : bibliothèque gRPC, par les gRPC Authors. Utilisée sous **licence Apache 2.0**, uniquement pour lire le flux de télémétrie du jeu quand vous l'activez.
 - **Polices des thèmes de la superposition** : Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One et Teko, incluses dans `assets/fonts/makers/` pour les thèmes des constructeurs de vaisseaux. Chacune est sous **SIL Open Font License 1.1**, avec le texte de sa licence à côté. Les noms et logos des constructeurs affichés par ces thèmes sont des marques de Star Citizen appartenant à Cloud Imperium Rights LLC, utilisées ici comme contenu de fan.
+- **segno** : bibliothèque de QR codes, par Lars Heuer. Utilisée sous **licence BSD 3-Clause**, uniquement pour dessiner le QR code de la vue tablette de l'onglet Superposition.
 
 La bibliothèque standard Python et les autres dépendances embarquées par PyInstaller portent leurs propres licences ; voir la licence de la Python Software Foundation à [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
@@ -68,6 +69,8 @@ La superposition reste désactivée tant que vous ne la lancez pas. Pendant qu'e
 Elle ne lit jamais la mémoire du jeu, ne s'y accroche ni ne s'y injecte jamais, et ne lui envoie jamais d'entrée.
 
 **Activer la télémétrie du jeu**, dans l'onglet Superposition, reste désactivé tant que vous ne l'activez pas. Une fois activé, Smart Citizen ajoute trois lignes au `user.cfg` de Star Citizen dans chaque canal installé (le désactiver les retire), et pendant que la superposition tourne, il lit le flux de télémétrie que le jeu propose lui-même sur ce PC (127.0.0.1, port 2942) pour remplir les onglets Vaisseau, Joueur et Infos du tiroir. Il ne fait que lire ce flux : il n'envoie jamais de commande ni d'entrée au jeu, et rien de ce qu'il lit ne quitte votre ordinateur. Dans Star Citizen 5.0, il lit aussi la phrase secrète du flux dans votre profil de jeu à chaque connexion et ne l'envoie qu'au jeu sur ce PC. Une phrase secrète collée dans l'onglet Superposition est gardée dans les réglages de Smart Citizen sur ce PC, et n'est jamais exportée ni synchronisée.
+
+**Vue tablette**, dans l'onglet Superposition, reste désactivée tant que vous ne l'activez pas. Une fois activée et pendant que la superposition tourne, Smart Citizen sert les onglets du tiroir comme une page web depuis ce PC (port 8765, ou le suivant de libre) aux tablettes et téléphones de votre réseau local uniquement. Toute personne sur ce réseau peut ouvrir la page, voir ce que montre le tiroir (votre portefeuille et votre position aussi, quand la télémétrie du jeu est activée) et l'utiliser comme dans le tiroir. Rien ne part sur Internet, et la page ne parle jamais au jeu.
 
 ### Ce que Smart Citizen ne fait **pas**
 

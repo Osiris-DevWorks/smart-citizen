@@ -25,6 +25,7 @@ Smart Citizen liefert die folgende Drittanbieter-Software in seinem Installation
 - **lxml** — XML-Parsing-Bibliothek von lxml.de. Verwendet unter der **BSD-3-Clause-Lizenz**.
 - **grpcio** — gRPC-Bibliothek der gRPC Authors. Verwendet unter der **Apache License 2.0**, nur um den eigenen Telemetrie-Feed des Spiels zu lesen, wenn du ihn einschaltest.
 - **Schriften der Overlay-Designs**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One und Teko, enthalten in `assets/fonts/makers/` für die Designs der Schiffshersteller. Jede steht unter der **SIL Open Font License 1.1**, mit ihrem Lizenztext daneben. Die Namen und Logos der Hersteller in diesen Designs sind Star-Citizen-Marken von Cloud Imperium Rights LLC und werden hier als Fan-Inhalt genutzt.
+- **segno** — QR-Code-Bibliothek von Lars Heuer. Verwendet unter der **BSD-3-Clause-Lizenz**, nur um den QR-Code der Tablet-Ansicht im Overlay-Tab zu zeichnen.
 
 Die Python-Standardbibliothek und andere von PyInstaller mitgelieferte Laufzeitabhängigkeiten unterliegen ihren eigenen Lizenzen; siehe die Python Software Foundation License unter [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
@@ -66,6 +67,8 @@ Das Overlay ist aus, bis du es startest. Während es läuft, bleibt alles, was e
 Es liest nie den Speicher des Spiels, hängt sich nie ins Spiel ein und schleust nichts ein, und es sendet nie Eingaben an das Spiel.
 
 **Spieltelemetrie aktivieren** im Overlay-Tab ist aus, bis du es einschaltest. Solange es an ist, fügt Smart Citizen der `user.cfg` von Star Citizen in jedem installierten Kanal drei Zeilen hinzu (Ausschalten nimmt sie wieder heraus), und während das Overlay läuft, liest es den Telemetrie-Feed, den das Spiel selbst auf diesem PC anbietet (127.0.0.1, Port 2942), um die Tabs Schiff, Spieler und Info der Schublade zu füllen. Es liest diesen Feed nur: Es sendet dem Spiel nie einen Befehl oder eine Eingabe, und nichts davon verlässt deinen Computer. In Star Citizen 5.0 liest es bei jeder Verbindung auch die Passphrase des Feeds aus deinem Spielprofil und schickt sie nur an das Spiel auf diesem PC. Eine im Overlay-Tab eingefügte Passphrase bleibt in den Einstellungen von Smart Citizen auf diesem PC und wird nie exportiert oder synchronisiert.
+
+**Tablet-Ansicht** im Overlay-Tab ist aus, bis du sie einschaltest. Solange sie an ist und das Overlay läuft, stellt Smart Citizen die Tabs der Schublade als Webseite von diesem PC bereit (Port 8765 oder der nächste freie), nur für Tablets und Handys in deinem lokalen Netzwerk. Jeder in diesem Netzwerk kann die Seite öffnen, sehen, was die Schublade zeigt (bei eingeschalteter Spieltelemetrie auch dein Guthaben und deinen Ort), und sie wie die Schublade nutzen. Nichts geht ins Internet, und die Seite spricht nie mit dem Spiel.
 
 ### Was Smart Citizen **nicht** tut
 

@@ -2,12 +2,13 @@
 
 Export Settings carries every setting but a short list of this PC's own
 (AppSettings.PROFILE_EXCLUDE_KEYS), and Smart Sync shares what Export carries
-less its own list. Six overlay settings are on that list on purpose: the Read
+less its own list. Seven overlay settings are on that list on purpose: the Read
 game telemetry switch (turning it on writes three lines into the game's
 user.cfg, #636), the telemetry passphrase pasted on the Overlay tab (a key to
 this PC's game, #636), and the detached tabs, the saved tab layouts and the
 Arrange screen and mode (window places in this PC's screen coordinates,
-#631). #658 found them missing from a backup. They stay on each PC (the
+#631), and the Tablet view switch (it opens a port on this PC, #654).
+#658 found them missing from a backup. They stay on each PC (the
 user's choice), and Help's Export / Import Settings section names them in
 every language, which it did not.
 
@@ -34,6 +35,7 @@ REPO = Path(__file__).resolve().parent.parent
 THIS_PCS_OWN = {
     AppSettings.SCO_READ_TELEMETRY,
     AppSettings.SCO_TELEMETRY_PASSPHRASE,
+    AppSettings.SCO_TABLET_VIEW,
     AppSettings.SCO_DETACHED_TABS,
     AppSettings.SCO_TAB_LAYOUTS,
     AppSettings.SCO_ARRANGE_SCREEN,
@@ -104,8 +106,9 @@ def test_every_help_names_them_in_its_export_import_section():
     files = _help_files()
     assert len(files) == 12
     for language, help_file in files.items():
-        label = _ui_text(language, "overlay.read_telemetry")
-        assert f"**{label}**" in _export_import_section(help_file), language
+        for switch in ("overlay.read_telemetry", "overlay.tablet_view"):
+            label = _ui_text(language, switch)
+            assert f"**{label}**" in _export_import_section(help_file), (language, switch)
     english = _export_import_section(files["english"])
     for words in ("telemetry passphrase", "detached tab windows", "saved layouts"):
         assert words in english

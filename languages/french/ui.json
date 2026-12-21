@@ -5453,6 +5453,14 @@
     "theme_overlay_theme": {
       "ht": "",
       "at": "Thème de la superposition"
+    },
+    "tablet_lost": {
+      "ht": "",
+      "at": "Smart Citizen est injoignable. La superposition tourne-t-elle encore ? Nouvel essai..."
+    },
+    "tablet_no_tabs": {
+      "ht": "",
+      "at": "Aucun onglet du tiroir n'est activé. Activez-en dans l'onglet Superposition de Smart Citizen."
     }
   },
   "overlay": {
@@ -6119,6 +6127,46 @@
     "theme_use_overlay_theme": {
       "ht": "",
       "at": "Thème de la superposition"
+    },
+    "tablet_group": {
+      "ht": "",
+      "at": "Vue tablette"
+    },
+    "tablet_view": {
+      "ht": "",
+      "at": "Afficher les onglets de la superposition sur une tablette ou un téléphone"
+    },
+    "tablet_view_hint": {
+      "ht": "",
+      "at": "Pendant que la superposition tourne, une tablette ou un téléphone sur le même Wi-Fi peut ouvrir les onglets du tiroir dans son navigateur."
+    },
+    "tablet_about": {
+      "ht": "",
+      "at": "Scannez le code, ou tapez l'adresse, sur une tablette ou un téléphone sur le même Wi-Fi. Tout le monde sur ce réseau peut l'ouvrir et utiliser les onglets comme dans le tiroir. Rien n'est envoyé au jeu. La première fois, Windows peut demander d'autoriser Smart Citizen sur les réseaux privés."
+    },
+    "tablet_copy": {
+      "ht": "",
+      "at": "Copier l'adresse"
+    },
+    "tablet_qr_hint": {
+      "ht": "",
+      "at": "Pointez l'appareil photo d'une tablette ou d'un téléphone vers ce code pour ouvrir les onglets."
+    },
+    "tablet_watching": {
+      "ht": "",
+      "at": "Appareils connectés : {count}"
+    },
+    "tablet_summary_off": {
+      "ht": "",
+      "at": "Désactivée"
+    },
+    "tablet_failed": {
+      "ht": "",
+      "at": "Impossible de démarrer la page tablette : {error}"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "Activée. La page tablette démarre avec la superposition."
     }
   },
   "shader_cache": {

@@ -5453,6 +5453,14 @@
     "theme_overlay_theme": {
       "ht": "",
       "at": "Tema do overlay"
+    },
+    "tablet_lost": {
+      "ht": "",
+      "at": "Não foi possível acessar o Smart Citizen. O overlay ainda está rodando? Tentando de novo..."
+    },
+    "tablet_no_tabs": {
+      "ht": "",
+      "at": "Nenhuma aba da gaveta está ligada. Ligue algumas na aba Sobreposição do Smart Citizen."
     }
   },
   "overlay": {
@@ -6119,6 +6127,46 @@
     "theme_use_overlay_theme": {
       "ht": "",
       "at": "Tema do overlay"
+    },
+    "tablet_group": {
+      "ht": "",
+      "at": "Visão no tablet"
+    },
+    "tablet_view": {
+      "ht": "",
+      "at": "Mostrar as abas da sobreposição em um tablet ou celular"
+    },
+    "tablet_view_hint": {
+      "ht": "",
+      "at": "Enquanto a sobreposição roda, um tablet ou celular na mesma Wi-Fi pode abrir as abas da gaveta no navegador."
+    },
+    "tablet_about": {
+      "ht": "",
+      "at": "Escaneie o código, ou digite o endereço, em um tablet ou celular na mesma Wi-Fi. Qualquer pessoa nesta rede pode abri-lo e usar as abas como na gaveta. Ele nunca fala com o jogo. Na primeira vez, o Windows pode pedir para permitir o Smart Citizen em redes privadas."
+    },
+    "tablet_copy": {
+      "ht": "",
+      "at": "Copiar endereço"
+    },
+    "tablet_qr_hint": {
+      "ht": "",
+      "at": "Aponte a câmera de um tablet ou celular para este código para abrir as abas."
+    },
+    "tablet_watching": {
+      "ht": "",
+      "at": "Dispositivos conectados: {count}"
+    },
+    "tablet_summary_off": {
+      "ht": "",
+      "at": "Desligada"
+    },
+    "tablet_failed": {
+      "ht": "",
+      "at": "Não foi possível iniciar a página do tablet: {error}"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "Ligada. A página do tablet inicia com a sobreposição."
     }
   },
   "shader_cache": {

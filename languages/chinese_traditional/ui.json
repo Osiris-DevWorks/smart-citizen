@@ -5453,6 +5453,14 @@
     "theme_overlay_theme": {
       "ht": "",
       "at": "疊加層主題"
+    },
+    "tablet_lost": {
+      "ht": "",
+      "at": "無法連線 Smart Citizen。疊加層還在執行嗎？正在重試..."
+    },
+    "tablet_no_tabs": {
+      "ht": "",
+      "at": "沒有開啟任何抽屜分頁。請在 Smart Citizen 的疊加層分頁中開啟。"
     }
   },
   "overlay": {
@@ -6119,6 +6127,46 @@
     "theme_use_overlay_theme": {
       "ht": "",
       "at": "疊加層主題"
+    },
+    "tablet_group": {
+      "ht": "",
+      "at": "平板檢視"
+    },
+    "tablet_view": {
+      "ht": "",
+      "at": "在平板或手機上顯示疊加層分頁"
+    },
+    "tablet_view_hint": {
+      "ht": "",
+      "at": "疊加層執行時，同一 Wi-Fi 下的平板或手機可以在瀏覽器中開啟抽屜的分頁。"
+    },
+    "tablet_about": {
+      "ht": "",
+      "at": "在同一 Wi-Fi 下的平板或手機上掃描 QR 碼，或輸入網址。此網路上的任何人都可以開啟，並像在抽屜中一樣使用分頁。它從不與遊戲通訊。第一次使用時，Windows 可能會詢問是否允許 Smart Citizen 存取私人網路。"
+    },
+    "tablet_copy": {
+      "ht": "",
+      "at": "複製網址"
+    },
+    "tablet_qr_hint": {
+      "ht": "",
+      "at": "用平板或手機的相機對準此 QR 碼即可開啟分頁。"
+    },
+    "tablet_watching": {
+      "ht": "",
+      "at": "已連線裝置：{count}"
+    },
+    "tablet_summary_off": {
+      "ht": "",
+      "at": "關閉"
+    },
+    "tablet_failed": {
+      "ht": "",
+      "at": "無法啟動平板頁面：{error}"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "已開啟。平板頁面隨疊加層一起啟動。"
     }
   },
   "shader_cache": {

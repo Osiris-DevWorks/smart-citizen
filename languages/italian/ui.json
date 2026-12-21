@@ -5453,6 +5453,14 @@
     "theme_overlay_theme": {
       "ht": "",
       "at": "Tema dell'overlay"
+    },
+    "tablet_lost": {
+      "ht": "",
+      "at": "Smart Citizen non è raggiungibile. L'overlay è ancora attivo? Nuovo tentativo..."
+    },
+    "tablet_no_tabs": {
+      "ht": "",
+      "at": "Nessuna scheda del cassetto è attiva. Attivane alcune nella scheda Overlay di Smart Citizen."
     }
   },
   "overlay": {
@@ -6119,6 +6127,46 @@
     "theme_use_overlay_theme": {
       "ht": "",
       "at": "Tema dell'overlay"
+    },
+    "tablet_group": {
+      "ht": "",
+      "at": "Vista tablet"
+    },
+    "tablet_view": {
+      "ht": "",
+      "at": "Mostra le schede dell'overlay su un tablet o telefono"
+    },
+    "tablet_view_hint": {
+      "ht": "",
+      "at": "Mentre l'overlay è attivo, un tablet o telefono sulla stessa Wi-Fi può aprire le schede del cassetto nel browser."
+    },
+    "tablet_about": {
+      "ht": "",
+      "at": "Scansiona il codice, o scrivi l'indirizzo, su un tablet o telefono sulla stessa Wi-Fi. Chiunque su questa rete può aprirlo e usare le schede come nel cassetto. Non comunica mai con il gioco. La prima volta Windows potrebbe chiedere di consentire Smart Citizen sulle reti private."
+    },
+    "tablet_copy": {
+      "ht": "",
+      "at": "Copia indirizzo"
+    },
+    "tablet_qr_hint": {
+      "ht": "",
+      "at": "Inquadra questo codice con la fotocamera di un tablet o telefono per aprire le schede."
+    },
+    "tablet_watching": {
+      "ht": "",
+      "at": "Dispositivi collegati: {count}"
+    },
+    "tablet_summary_off": {
+      "ht": "",
+      "at": "Disattivata"
+    },
+    "tablet_failed": {
+      "ht": "",
+      "at": "Impossibile avviare la pagina tablet: {error}"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "Attiva. La pagina tablet parte con l'overlay."
     }
   },
   "shader_cache": {

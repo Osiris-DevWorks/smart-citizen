@@ -877,6 +877,10 @@ class AppSettings:
     # Star Citizen 5.0 refuses the one in its profile. A key to this PC's
     # game, so never exported or synced.
     SCO_TELEMETRY_PASSPHRASE = "sco/telemetry_passphrase"
+    # Show the overlay drawer's tabs on a tablet or phone on the same network
+    # (#654): the Overlay tab's switch, off by default. It opens a port on
+    # this PC, so it is this PC's own, in PROFILE_EXCLUDE_KEYS.
+    SCO_TABLET_VIEW = "sco/tablet_view"
     # Where the SCO drawer sits: "<top|middle|bottom>_<left|center|right>",
     # every combination but the screen centre.
     SCO_DRAWER_POSITION = "sco/drawer_position"
@@ -1006,6 +1010,7 @@ class AppSettings:
         "window_state",
         "window_screen",
         SCO_READ_TELEMETRY,
+        SCO_TABLET_VIEW,
         SCO_TELEMETRY_PASSPHRASE,
         SCO_DETACHED_TABS,
         SCO_TAB_LAYOUTS,
@@ -2618,6 +2623,17 @@ class AppSettings:
     @staticmethod
     def set_sco_read_telemetry(enabled: bool) -> None:
         AppSettings.settings().setValue(AppSettings.SCO_READ_TELEMETRY, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_tablet_view() -> bool:
+        """Whether the overlay serves its drawer's tabs to a tablet on this
+        network while it runs (off until the player turns it on, #654)."""
+        return AppSettings.settings().value(AppSettings.SCO_TABLET_VIEW, False, type=bool)
+
+    @staticmethod
+    def set_sco_tablet_view(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_TABLET_VIEW, bool(enabled))
         AppSettings.settings().sync()
 
     @staticmethod

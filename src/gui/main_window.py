@@ -1229,6 +1229,9 @@ class MainWindow(QMainWindow):
         self.overlay_tab.read_telemetry_toggled.connect(self._on_read_telemetry_toggled)
         self.overlay_tab.readings_changed.connect(self._set_sco_hidden_readings)
         self.overlay_tab.telemetry_passphrase_changed.connect(self._restart_telemetry_reader)
+        # Tablet view (#654): the drawer's tabs served to this network.
+        self.overlay_tab.tablet_view_toggled.connect(lambda _on: self._sync_tablet_view())
+        self._tablet_view = None
         # The drawer's detached tabs and their saved layouts (#631).
         self.overlay_tab.layout_use_requested.connect(self._use_sco_layout)
         self.overlay_tab.layout_save_requested.connect(self._save_sco_layout)
@@ -9593,6 +9596,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.start()
         self._apply_sco_options()
         self._mirror_sco_running(True)
+        self._sync_tablet_view()
 
     def _ready_sco_overlay(self):
         """Build the overlay on its first use and hand it what it shows, for a
@@ -9763,7 +9767,38 @@ class MainWindow(QMainWindow):
         if self._sco_overlay is not None:
             self._sco_overlay.stop()
         self._sync_telemetry_reader()
+        self._sync_tablet_view()
         self._mirror_sco_running(False)
+
+    def _sync_tablet_view(self):
+        """Serve the drawer's tabs to a tablet (#654) only while the overlay
+        runs with the Overlay tab's Tablet view on, and show on that tab
+        where."""
+        overlay = getattr(self, "_sco_overlay", None)
+        wanted = (overlay is not None and overlay.is_running()
+                  and AppSettings.get_sco_tablet_view())
+        view = getattr(self, "_tablet_view", None)
+        box = self.overlay_tab.tablet_box
+        if not wanted:
+            if view is not None and view.running:
+                view.stop()
+            box.set_serving()
+            return
+        if view is None:
+            from src.gui.sco_tablet import TabletView
+            view = self._tablet_view = TabletView(overlay.drawer, self)
+            view.watching_changed.connect(
+                lambda count: self.overlay_tab.tablet_box.set_serving(view.address(), count))
+        if view.running:
+            return
+        try:
+            address = view.start()
+        except OSError as error:
+            logger.warning(f"Tablet view: could not start: {error}")
+            box.set_serving(error=str(error))
+            return
+        logger.info(f"Tablet view: serving the drawer's tabs at {address}")
+        box.set_serving(address, view.watching())
 
     def _mirror_sco_running(self, running: bool):
         """Show the overlay's state on the Overlay tab, the Simple page's start

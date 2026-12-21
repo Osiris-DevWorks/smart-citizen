@@ -826,6 +826,13 @@ class OrderSection(QWidget):
         except Exception as exc:  # a Qt override: an exception here ends the app
             logger.warning(f"Could not list the saved crafting orders: {exc}")
 
+    def tablet_opened(self) -> None:
+        """A tablet opened this tab (#654): list the saved orders as a show does."""
+        try:
+            self.refresh_saved_orders()
+        except Exception as exc:  # noqa: BLE001 - as showEvent
+            logger.warning(f"Could not list the saved crafting orders: {exc}")
+
     def refresh_saved_orders(self, select: str = "") -> None:
         """Fill the saved-orders list from the orders folder, keeping the
         current choice (or choosing *select*)."""

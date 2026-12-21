@@ -27,6 +27,7 @@ Smart Citizen, yükleyicisi içinde aşağıdaki üçüncü taraf yazılımları
 - **lxml** — lxml.de tarafından geliştirilen XML ayrıştırma kütüphanesi. **BSD-3-Clause License** kapsamında kullanılır.
 - **grpcio** — gRPC Authors tarafından geliştirilen gRPC kütüphanesi. **Apache License 2.0** kapsamında, yalnızca açtığınızda oyunun kendi telemetri akışını okumak için kullanılır.
 - **Katman teması yazı tipleri**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One ve Teko, gemi üreticisi temaları için `assets/fonts/makers/` içinde. Her biri **SIL Open Font License 1.1** ile lisanslıdır ve lisans metni yanındadır. Bu temaların gösterdiği üretici adları ve logoları, Cloud Imperium Rights LLC'ye ait Star Citizen ticari markalarıdır ve burada hayran içeriği olarak kullanılır.
+- **segno** — Lars Heuer tarafından geliştirilen QR kod kütüphanesi. **BSD 3-Clause Lisansı** kapsamında, yalnızca Katman sekmesindeki tablet görünümünün QR kodunu çizmek için kullanılır.
 
 Python standart kütüphanesi ve PyInstaller tarafından paketlenen diğer çalışma zamanı bağımlılıkları kendi lisanslarına tabidir; bkz. Python Software Foundation License: [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
@@ -68,6 +69,8 @@ Katman siz başlatana kadar kapalıdır. Çalışırken okuduğu her şey bilgis
 Oyunun belleğini asla okumaz, oyuna asla kanca atmaz veya enjekte olmaz ve oyuna asla girdi göndermez.
 
 Katman sekmesindeki **Oyun telemetrisini etkinleştir** siz açana kadar kapalıdır. Açıkken Smart Citizen, kurulu her kanalda Star Citizen'ın `user.cfg` dosyasına üç satır ekler (kapatmak bunları çıkarır) ve katman çalışırken çekmecedeki Gemi, Oyuncu ve Bilgi sekmelerini doldurmak için oyunun bu PC'de kendisinin sunduğu telemetri akışını (127.0.0.1, port 2942) okur. Bu akışı yalnızca okur: oyuna asla komut ya da girdi göndermez ve okuduğu hiçbir şey bilgisayarınızdan çıkmaz. Star Citizen 5.0'da her bağlantıda akışın parolasını da oyun profilinden okur ve yalnızca bu bilgisayardaki oyuna gönderir. Katman sekmesine yapıştırdığın parola bu bilgisayarda Smart Citizen ayarlarında tutulur; asla dışa aktarılmaz veya eşitlenmez.
+
+Katman sekmesindeki **Tablet görünümü**, siz açana kadar kapalıdır. Açıkken ve katman çalışırken Smart Citizen, çekmecenin sekmelerini bu PC'den (8765 numaralı port ya da bir sonraki boş port) yalnızca yerel ağınızdaki tablet ve telefonlara bir web sayfası olarak sunar. Bu ağdaki herkes sayfayı açabilir, çekmecenin gösterdiklerini görebilir (oyun telemetrisi açıkken cüzdanınızı ve konumunuzu da) ve onu çekmecedeki gibi kullanabilir. İnternete hiçbir şey gitmez ve sayfa oyunla hiç konuşmaz.
 
 ### Smart Citizen'ın **yapmadığı** şeyler
 

@@ -27,8 +27,8 @@ from PyQt6.QtWidgets import (
 
 from src.gui.global_hotkey import HOTKEY_UNSUPPORTED, hotkey_text, windows_hotkey
 from src.gui.overlay_tab_widgets import (
-    BUTTON_WIDTH, FoldBox, ScreenPicture, WatchedMineralsDialog, edge_color, icon_pixmap,
-    on_light, watch_name,
+    BUTTON_WIDTH, FoldBox, ScreenPicture, TabletViewBox, WatchedMineralsDialog, edge_color,
+    icon_pixmap, on_light, watch_name,
 )
 from src.gui.sco_detach import screen_label
 from src.gui.sco_overlay import LAYOUTS_TAB, SAMPLE_SECONDS, SECTION_ICONS
@@ -370,6 +370,8 @@ class OverlayTab(QWidget):
     read_telemetry_toggled = pyqtSignal(bool)
     # The pasted telemetry passphrase changed (saved before it is announced).
     telemetry_passphrase_changed = pyqtSignal()
+    # The Tablet view switch (#654), saved before it is announced.
+    tablet_view_toggled = pyqtSignal(bool)
     # Saved layouts (#631): use a saved layout, save the drawer's
     # detached tabs as one (its name), arrange them (mode, screen key) and
     # put every tab back; layouts_edited after a Rename or Delete.
@@ -423,8 +425,16 @@ class OverlayTab(QWidget):
         self._columns.addWidget(self._looks_box)
         self._page.addLayout(self._columns)
 
+        # Game telemetry and Tablet view (#654: the drawer's tabs on a tablet on
+        # this network) side by side, so the page still fits a 1080p screen.
+        folds = QHBoxLayout()
+        folds.setSpacing(COLUMN_GAP)
         self._telemetry_box = self._build_telemetry_box()
-        self._page.addWidget(self._telemetry_box)
+        folds.addWidget(self._telemetry_box, 1, Qt.AlignmentFlag.AlignTop)
+        self.tablet_box = TabletViewBox()
+        self.tablet_box.toggled.connect(self.tablet_view_toggled)
+        folds.addWidget(self.tablet_box, 1, Qt.AlignmentFlag.AlignTop)
+        self._page.addLayout(folds)
         self._layouts_box = self._build_layouts_box()
         self._page.addWidget(self._layouts_box)
         self._page.addStretch()
@@ -452,6 +462,7 @@ class OverlayTab(QWidget):
                          (self._looks_box, "looks_group"), (self._telemetry_box, "telemetry_group"),
                          (self._layouts_box, "layouts_group")):
             box.setTitle(tr(f"overlay.{key}"))
+        self.tablet_box.retranslate_ui()
         for name, check in self._checks.items():
             check.setText(tr(f"overlay.{name}"))
             check.setToolTip(tr(f"overlay.{name}_hint"))
@@ -543,7 +554,7 @@ class OverlayTab(QWidget):
         self._hotkey_edit.setStyleSheet(
             f"QLineEdit {{ border: 1px solid {edge}; border-radius: 3px; padding: 3px 6px; }}"
             f" QLineEdit:focus {{ border-color: {get_title_color()}; }}")
-        for fold in (self._telemetry_box, self._layouts_box):
+        for fold in (self._telemetry_box, self.tablet_box, self._layouts_box):
             fold.refresh_styles()
         warning = self._shade(WARNING_COLOR)
         self._status_warning.setStyleSheet(f"font-size: 12px; color: {warning};")

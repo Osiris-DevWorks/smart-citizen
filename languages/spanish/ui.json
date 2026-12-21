@@ -5453,6 +5453,14 @@
     "theme_overlay_theme": {
       "ht": "",
       "at": "Tema del overlay"
+    },
+    "tablet_lost": {
+      "ht": "",
+      "at": "No se puede contactar con Smart Citizen. ¿Sigue funcionando la superposición? Reintentando..."
+    },
+    "tablet_no_tabs": {
+      "ht": "",
+      "at": "No hay pestañas del cajón activadas. Activa algunas en la pestaña Superposición de Smart Citizen."
     }
   },
   "overlay": {
@@ -6119,6 +6127,46 @@
     "theme_use_overlay_theme": {
       "ht": "",
       "at": "Tema del overlay"
+    },
+    "tablet_group": {
+      "ht": "",
+      "at": "Vista en tableta"
+    },
+    "tablet_view": {
+      "ht": "",
+      "at": "Mostrar las pestañas de la superposición en una tableta o teléfono"
+    },
+    "tablet_view_hint": {
+      "ht": "",
+      "at": "Mientras la superposición funciona, una tableta o teléfono en la misma Wi-Fi puede abrir las pestañas del cajón en su navegador."
+    },
+    "tablet_about": {
+      "ht": "",
+      "at": "Escanea el código, o escribe la dirección, en una tableta o teléfono en la misma Wi-Fi. Cualquiera en esta red puede abrirla y usar las pestañas como en el cajón. Nunca habla con el juego. La primera vez, Windows puede pedir que permitas Smart Citizen en redes privadas."
+    },
+    "tablet_copy": {
+      "ht": "",
+      "at": "Copiar dirección"
+    },
+    "tablet_qr_hint": {
+      "ht": "",
+      "at": "Apunta la cámara de una tableta o teléfono a este código para abrir las pestañas."
+    },
+    "tablet_watching": {
+      "ht": "",
+      "at": "Dispositivos conectados: {count}"
+    },
+    "tablet_summary_off": {
+      "ht": "",
+      "at": "Desactivada"
+    },
+    "tablet_failed": {
+      "ht": "",
+      "at": "No se pudo iniciar la página de la tableta: {error}"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "Activada. La página de la tableta empieza con la superposición."
     }
   },
   "shader_cache": {

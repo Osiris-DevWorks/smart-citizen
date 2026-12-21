@@ -1791,6 +1791,15 @@ class BlueprintDrawer(QWidget):
         for window in self._detached.values():
             window.retranslate_ui()
 
+    @property
+    def colors(self) -> OverlayColors:
+        return self._colors
+
+    def tablet_pages(self) -> dict:
+        """The sections switched on, by name, for the tablet view (#654):
+        detached ones too, since a tablet shows the same page."""
+        return {name: self._section_pages[name] for name in self._shown}
+
     def apply_colors(self, colors: OverlayColors) -> None:
         """Restyle the tab and panel, e.g. after the app theme changes."""
         self._colors = colors

@@ -25,6 +25,7 @@ Smart Citizen distribuisce nel proprio installer i seguenti software di terze pa
 - **lxml** — Libreria per il parsing XML, di lxml.de. Utilizzata secondo i termini della **licenza BSD-3-Clause**.
 - **grpcio** — Libreria gRPC, dei gRPC Authors. Utilizzata secondo i termini della **licenza Apache 2.0**, solo per leggere il flusso di telemetria del gioco quando lo attivi.
 - **Caratteri dei temi dell'overlay**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One e Teko, inclusi in `assets/fonts/makers/` per i temi dei costruttori di navi. Ognuno è sotto **SIL Open Font License 1.1**, con il testo della licenza accanto. I nomi e i loghi dei costruttori mostrati da questi temi sono marchi di Star Citizen di Cloud Imperium Rights LLC, usati qui come contenuto dei fan.
+- **segno** — Libreria per codici QR, di Lars Heuer. Utilizzata secondo i termini della **licenza BSD 3-Clause**, solo per disegnare il codice QR della vista tablet nella scheda Overlay.
 
 La libreria standard di Python e le altre dipendenze di runtime incluse tramite PyInstaller sono soggette alle rispettive licenze; vedi la Python Software Foundation License su [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
@@ -66,6 +67,8 @@ L'overlay resta spento finché non lo avvii. Mentre è attivo, tutto ciò che le
 Non legge mai la memoria del gioco, non si aggancia né si inietta mai nel gioco e non gli invia mai input.
 
 **Attiva la telemetria del gioco** nella scheda Overlay resta spento finché non lo attivi. Quando è attivo, Smart Citizen aggiunge tre righe al `user.cfg` di Star Citizen in ogni canale installato (disattivarlo le toglie) e, mentre l'overlay è in esecuzione, legge il flusso di telemetria che il gioco stesso offre su questo PC (127.0.0.1, porta 2942) per riempire le schede Nave, Giocatore e Info del cassetto. Legge soltanto quel flusso: non invia mai al gioco comandi o input, e nulla di ciò che legge lascia il tuo computer. In Star Citizen 5.0 legge anche la passphrase del flusso dal tuo profilo di gioco a ogni connessione e la invia solo al gioco su questo PC. Una passphrase incollata nella scheda Overlay resta nelle impostazioni di Smart Citizen su questo PC e non viene mai esportata né sincronizzata.
+
+**Vista tablet** nella scheda Overlay resta disattivata finché non la attivi. Quando è attiva e l'overlay è in esecuzione, Smart Citizen offre le schede del cassetto come pagina web da questo PC (porta 8765, o la successiva libera) solo a tablet e telefoni della tua rete locale. Chiunque su quella rete può aprire la pagina, vedere ciò che mostra il cassetto (anche il portafoglio e la posizione, quando la telemetria del gioco è attiva) e usarla come nel cassetto. Niente va su Internet e la pagina non comunica mai con il gioco.
 
 ### Cosa Smart Citizen **non** fa
 

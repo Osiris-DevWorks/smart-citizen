@@ -27,6 +27,7 @@ Smart Citizen incluye el siguiente software de terceros en su instalador. El tex
 - **lxml**: biblioteca de análisis XML, de lxml.de. Usada bajo la licencia **BSD-3-Clause**.
 - **grpcio**: biblioteca gRPC, de los gRPC Authors. Usada bajo la licencia **Apache 2.0**, solo para leer el flujo de telemetría del propio juego cuando lo activas.
 - **Fuentes de los temas del overlay**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One y Teko, incluidas en `assets/fonts/makers/` para los temas de fabricantes de naves. Cada una tiene la **SIL Open Font License 1.1**, con el texto de su licencia al lado. Los nombres y logos de los fabricantes que muestran estos temas son marcas de Star Citizen de Cloud Imperium Rights LLC, usadas aquí como contenido de fans.
+- **segno**: biblioteca de códigos QR, de Lars Heuer. Usada bajo la licencia **BSD 3-Clause**, solo para dibujar el código QR de la vista en tableta de la pestaña Superposición.
 
 La biblioteca estándar de Python y las demás dependencias de ejecución empaquetadas por PyInstaller llevan sus propias licencias; consulta la Python Software Foundation License en [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
@@ -68,6 +69,8 @@ La superposición está apagada hasta que la inicias. Mientras funciona, todo lo
 Nunca lee la memoria del juego, nunca se engancha ni se inyecta en el juego y nunca le envía entradas.
 
 **Activar la telemetría del juego**, en la pestaña Superposición, está desactivado hasta que lo actives. Mientras está activado, Smart Citizen añade tres líneas al `user.cfg` de Star Citizen en cada canal instalado (desactivarlo las quita) y, mientras la superposición está en marcha, lee el flujo de telemetría que el propio juego ofrece en este PC (127.0.0.1, puerto 2942) para rellenar las pestañas Nave, Jugador e Info del cajón. Solo lee ese flujo: nunca envía al juego órdenes ni entradas, y nada de lo que lee sale de tu ordenador. En Star Citizen 5.0 también lee la frase de acceso del flujo de tu perfil de juego cada vez que se conecta y solo la envía al juego en este PC. Una frase de acceso que pegues en la pestaña Superposición se guarda en los ajustes de Smart Citizen en este PC y nunca se exporta ni se sincroniza.
+
+**Vista en tableta**, en la pestaña Superposición, está desactivada hasta que la actives. Mientras está activada y la superposición funciona, Smart Citizen sirve las pestañas del cajón como una página web desde este PC (puerto 8765, o el siguiente libre) solo a tabletas y teléfonos de tu red local. Cualquiera en esa red puede abrir la página, ver lo que muestra el cajón (también tu cartera y tu ubicación, cuando la telemetría del juego está activada) y usarla como en el cajón. Nada sale a Internet y la página nunca habla con el juego.
 
 ### Lo que Smart Citizen **no** hace
 

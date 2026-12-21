@@ -27,6 +27,7 @@ O Smart Citizen distribui no instalador os softwares de terceiros abaixo. O text
 - **lxml**: biblioteca de análise XML, de lxml.de. Usada sob a **Licença BSD-3-Clause**.
 - **grpcio**: biblioteca gRPC, dos gRPC Authors. Usada sob a **Licença Apache 2.0**, só para ler o feed de telemetria do próprio jogo quando você o liga.
 - **Fontes dos temas do overlay**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One e Teko, incluídas em `assets/fonts/makers/` para os temas dos fabricantes de naves. Cada uma está sob a **SIL Open Font License 1.1**, com o texto da licença ao lado. Os nomes e logos dos fabricantes mostrados por esses temas são marcas de Star Citizen da Cloud Imperium Rights LLC, usadas aqui como conteúdo de fã.
+- **segno**: biblioteca de códigos QR, de Lars Heuer. Usada sob a **Licença BSD 3-Clause**, só para desenhar o código QR da visão no tablet da aba Sobreposição.
 
 A biblioteca padrão do Python e as demais dependências empacotadas pelo PyInstaller têm suas próprias licenças; veja a licença da Python Software Foundation em [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
@@ -68,6 +69,8 @@ A sobreposição fica desligada até você iniciá-la. Enquanto ela roda, tudo o
 Ela nunca lê a memória do jogo, nunca se conecta nem se injeta no jogo e nunca envia entradas para ele.
 
 **Ativar telemetria do jogo**, na aba Sobreposição, fica desligado até você ligá-lo. Enquanto está ligado, o Smart Citizen adiciona três linhas ao `user.cfg` do Star Citizen em cada canal instalado (desligar as remove) e, enquanto a sobreposição roda, lê o fluxo de telemetria que o próprio jogo oferece neste PC (127.0.0.1, porta 2942) para preencher as abas Nave, Jogador e Info da gaveta. Ele só lê esse fluxo: nunca envia comandos ou entradas ao jogo, e nada do que lê sai do seu computador. No Star Citizen 5.0, ele também lê a senha do feed no seu perfil de jogo a cada conexão e a envia só ao jogo neste PC. Uma senha colada na aba Sobreposição fica nas configurações do Smart Citizen neste PC e nunca é exportada nem sincronizada.
+
+**Visão no tablet**, na aba Sobreposição, fica desligada até você ligá-la. Enquanto ligada e com a sobreposição rodando, o Smart Citizen serve as abas da gaveta como uma página web a partir deste PC (porta 8765, ou a próxima livre) só para tablets e celulares da sua rede local. Qualquer pessoa nessa rede pode abrir a página, ver o que a gaveta mostra (sua carteira e localização também, quando a telemetria do jogo está ligada) e usá-la como na gaveta. Nada vai para a Internet, e a página nunca fala com o jogo.
 
 ### O que o Smart Citizen **não** faz
 

@@ -5453,6 +5453,14 @@
     "theme_overlay_theme": {
       "ht": "",
       "at": "Katman teması"
+    },
+    "tablet_lost": {
+      "ht": "",
+      "at": "Smart Citizen'a ulaşılamıyor. Katman hâlâ çalışıyor mu? Yeniden deneniyor..."
+    },
+    "tablet_no_tabs": {
+      "ht": "",
+      "at": "Hiçbir çekmece sekmesi açık değil. Smart Citizen'ın Katman sekmesinden birkaçını açın."
     }
   },
   "overlay": {
@@ -6119,6 +6127,46 @@
     "theme_use_overlay_theme": {
       "ht": "",
       "at": "Katman teması"
+    },
+    "tablet_group": {
+      "ht": "",
+      "at": "Tablet görünümü"
+    },
+    "tablet_view": {
+      "ht": "",
+      "at": "Katman sekmelerini tablette veya telefonda göster"
+    },
+    "tablet_view_hint": {
+      "ht": "",
+      "at": "Katman çalışırken aynı Wi-Fi'deki bir tablet veya telefon çekmecenin sekmelerini tarayıcısında açabilir."
+    },
+    "tablet_about": {
+      "ht": "",
+      "at": "Aynı Wi-Fi'deki bir tablette veya telefonda kodu okutun ya da adresi yazın. Bu ağdaki herkes açıp sekmeleri çekmecedeki gibi kullanabilir. Oyunla hiç konuşmaz. İlk seferde Windows, Smart Citizen'a özel ağlarda izin vermenizi isteyebilir."
+    },
+    "tablet_copy": {
+      "ht": "",
+      "at": "Adresi kopyala"
+    },
+    "tablet_qr_hint": {
+      "ht": "",
+      "at": "Sekmeleri açmak için bir tablet veya telefon kamerasını bu koda tutun."
+    },
+    "tablet_watching": {
+      "ht": "",
+      "at": "Bağlı cihazlar: {count}"
+    },
+    "tablet_summary_off": {
+      "ht": "",
+      "at": "Kapalı"
+    },
+    "tablet_failed": {
+      "ht": "",
+      "at": "Tablet sayfası başlatılamadı: {error}"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "Açık. Tablet sayfası katmanla birlikte başlar."
     }
   },
   "shader_cache": {

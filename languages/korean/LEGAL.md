@@ -25,6 +25,7 @@ Smart Citizen은 설치 프로그램 안에 다음 타사 소프트웨어를 포
 - **lxml** — lxml.de의 XML 파싱 라이브러리입니다. **BSD-3-Clause 라이선스**에 따라 사용됩니다.
 - **grpcio** — gRPC Authors의 gRPC 라이브러리입니다. **Apache License 2.0**에 따라, 켰을 때 게임 자체의 텔레메트리를 읽는 데만 사용됩니다.
 - **오버레이 테마 글꼴**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One, Teko. 함선 제조사 테마용으로 `assets/fonts/makers/`에 포함되어 있습니다. 모두 **SIL Open Font License 1.1**이며 라이선스 전문이 옆에 있습니다. 이 테마들이 보여 주는 제조사 이름과 로고는 Cloud Imperium Rights LLC의 Star Citizen 상표이며 팬 콘텐츠로 사용됩니다.
+- **segno** — Lars Heuer의 QR 코드 라이브러리입니다. **BSD 3-Clause 라이선스**에 따라, 오버레이 탭의 태블릿 보기 QR 코드를 그리는 데만 사용됩니다.
 
 Python 표준 라이브러리와 PyInstaller가 번들로 포함하는 기타 런타임 종속성은 자체 라이선스를 가지고 있습니다. [docs.python.org/3/license.html](https://docs.python.org/3/license.html)의 Python Software Foundation 라이선스를 참조하세요.
 
@@ -66,6 +67,8 @@ Smart Citizen은 다음 여섯 가지 상황에서만 외부로 나가는 네트
 게임 메모리를 읽거나, 게임에 후킹 또는 인젝션하거나, 게임에 입력을 보내는 일은 절대 없습니다.
 
 오버레이 탭의 **게임 텔레메트리 사용**은 직접 켜기 전까지 꺼져 있습니다. 켜져 있는 동안 Smart Citizen은 설치된 각 채널의 Star Citizen `user.cfg`에 세 줄을 추가하고(끄면 다시 뺍니다), 오버레이가 실행되는 동안 서랍의 함선, 플레이어, 정보 탭을 채우기 위해 게임 자체가 이 PC에서 제공하는 텔레메트리 피드(127.0.0.1, 포트 2942)를 읽습니다. 그 피드를 읽기만 하며, 게임에 명령이나 입력을 보내지 않고, 읽은 내용은 컴퓨터 밖으로 나가지 않습니다. Star Citizen 5.0에서는 연결할 때마다 게임 프로필에서 피드의 암호 문구도 읽어 이 PC의 게임에만 보냅니다. 오버레이 탭에 붙여 넣은 암호 문구는 이 PC의 Smart Citizen 설정에 보관되며, 내보내거나 동기화하지 않습니다.
+
+오버레이 탭의 **태블릿 보기**는 켜기 전까지 꺼져 있습니다. 켜져 있고 오버레이가 실행되는 동안 Smart Citizen은 서랍 탭을 이 PC에서(포트 8765 또는 다음 빈 포트) 웹 페이지로 로컬 네트워크의 태블릿과 휴대폰에만 제공합니다. 이 네트워크의 누구나 페이지를 열어 서랍이 보여 주는 내용(게임 텔레메트리가 켜져 있으면 지갑과 위치도)을 보고 서랍처럼 사용할 수 있습니다. 인터넷으로는 아무것도 나가지 않으며, 페이지는 게임과 전혀 통신하지 않습니다.
 
 ### Smart Citizen이 **하지 않는** 것
 

@@ -10,11 +10,12 @@ from __future__ import annotations
 import math
 from typing import Iterable, Optional
 
+import segno
 from PyQt6.QtCore import QPoint, QPointF, QRect, QRectF, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPalette, QPen, QPixmap, QRegion
 from PyQt6.QtWidgets import (
-    QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem, QSizePolicy,
-    QToolButton, QToolTip, QVBoxLayout, QWidget,
+    QApplication, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget,
+    QListWidgetItem, QSizePolicy, QToolButton, QToolTip, QVBoxLayout, QWidget,
 )
 
 from src.gui.sco_detach import layouts_icon
@@ -594,3 +595,124 @@ class WatchedMineralsDialog(QDialog):
         for item in self._items():
             item.setText(watch_name(item.data(Qt.ItemDataRole.UserRole)))
         self._list.blockSignals(False)
+
+
+def qr_pixmap(text: str, size: int) -> QPixmap:
+    """*text* as a QR code *size* px square, dark on white with its quiet
+    zone, which every phone camera reads whatever the theme (#654)."""
+    code = segno.make(text, error="m")
+    rows = [list(row) for row in code.matrix]
+    border = 2
+    cells = len(rows) + 2 * border
+    image = QPixmap(size, size)
+    image.fill(QColor("white"))
+    painter = QPainter(image)
+    painter.setPen(Qt.PenStyle.NoPen)
+    painter.setBrush(QColor("black"))
+    cell = size / cells
+    for y, row in enumerate(rows):
+        for x, dark in enumerate(row):
+            if dark:
+                painter.drawRect(QRectF((x + border) * cell, (y + border) * cell,
+                                        cell + 0.5, cell + 0.5))
+    painter.end()
+    return image
+
+
+class TabletViewBox(FoldBox):
+    """The Overlay tab's Tablet view (#654), folded: its switch (off by
+    default, this PC's own), what it does, and while it serves the page the
+    address as a QR code and as text, Copy address and how many devices are
+    watching."""
+
+    toggled = pyqtSignal(bool)
+    QR_SIZE = 132
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._address = ""
+        self._watching = 0
+        self._error = ""
+        self.switch = QCheckBox()
+        self.switch.setChecked(AppSettings.get_sco_tablet_view())
+        self.switch.toggled.connect(self._on_toggled_switch)
+        self.rows.addWidget(self.switch)
+        self.about = QLabel()
+        self.about.setProperty("role", "secondary")
+        self.about.setStyleSheet("font-size: 11px;")
+        self.about.setWordWrap(True)
+        self.rows.addWidget(self.about)
+        self.served = QWidget()
+        line = QHBoxLayout(self.served)
+        line.setContentsMargins(0, 6, 0, 0)
+        line.setSpacing(14)
+        self.qr = QLabel()
+        self.qr.setFixedSize(self.QR_SIZE, self.QR_SIZE)
+        line.addWidget(self.qr, 0, Qt.AlignmentFlag.AlignTop)
+        texts = QVBoxLayout()
+        texts.setSpacing(6)
+        self.address = QLabel()
+        self.address.setTextInteractionFlags(Qt.TextInteractionFlag.TextSelectableByMouse)
+        font = self.address.font()
+        font.setBold(True)
+        font.setPointSizeF(font.pointSizeF() * 1.3)
+        self.address.setFont(font)
+        texts.addWidget(self.address)
+        self.copy = RowButton(0)
+        self.copy.clicked.connect(self._copy_address)
+        texts.addWidget(self.copy, 0, Qt.AlignmentFlag.AlignLeft)
+        self.watching = QLabel()
+        texts.addWidget(self.watching)
+        texts.addStretch()
+        line.addLayout(texts, 1)
+        self.rows.addWidget(self.served)
+        self.state = QLabel()
+        self.state.setWordWrap(True)
+        self.rows.addWidget(self.state)
+        self.retranslate_ui()
+
+    def _on_toggled_switch(self, on: bool) -> None:
+        AppSettings.set_sco_tablet_view(on)
+        self._show()
+        self.toggled.emit(on)
+
+    def set_serving(self, address: str = "", watching: int = 0, error: str = "") -> None:
+        """What the tablet view is doing: serving at *address* (with
+        *watching* devices), not serving (""), or *error* when it could not
+        start."""
+        if address != self._address:
+            self.qr.setPixmap(qr_pixmap(address, self.QR_SIZE) if address else QPixmap())
+        self._address, self._watching, self._error = address, watching, error
+        self._show()
+
+    def _copy_address(self) -> None:
+        clipboard = QApplication.clipboard()
+        if clipboard is not None and self._address:
+            clipboard.setText(self._address)
+
+    def _show(self) -> None:
+        on = self.switch.isChecked()
+        serving = on and bool(self._address)
+        self.served.setVisible(serving)
+        self.address.setText(self._address)
+        self.watching.setText(tr("overlay.tablet_watching", count=self._watching))
+        if not on:
+            state, summary = "", tr("overlay.tablet_summary_off")
+        elif self._error:
+            state = summary = tr("overlay.tablet_failed", error=self._error)
+        elif serving:
+            state, summary = "", self._address
+        else:
+            state = summary = tr("overlay.tablet_waiting")
+        self.state.setText(state)
+        self.state.setVisible(bool(state))
+        self.set_summary(summary)
+
+    def retranslate_ui(self) -> None:
+        self.setTitle(tr("overlay.tablet_group"))
+        self.switch.setText(tr("overlay.tablet_view"))
+        self.switch.setToolTip(tr("overlay.tablet_view_hint"))
+        self.about.setText(tr("overlay.tablet_about"))
+        self.copy.setText(tr("overlay.tablet_copy"))
+        self.qr.setToolTip(tr("overlay.tablet_qr_hint"))
+        self._show()
