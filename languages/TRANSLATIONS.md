@@ -82,6 +82,17 @@ them against the new source.
 
 ## Backfill log
 
+- **4.0.1 cycle (2026-12-21, Claude Opus 5.5, #658):** Help's Export /
+  Import Settings section now names the overlay settings a settings backup
+  leaves out on purpose, in one sentence after its list of what is left
+  out: the Read game telemetry switch, a telemetry passphrase you pasted,
+  the detached tab windows and the saved layouts. The same sentence in the
+  11 translated `HELP.md` files (AI-written, naming the switch with each
+  language's own `overlay.read_telemetry` label and the passphrase, the
+  detached tabs and the layouts in the words its Overlay Tab section uses).
+  No `ui.json` key changed, so nothing needs human re-review. Checked by a
+  script: each anchor matched once, only that line changed in each file and
+  every line ending was kept. Not back-translated.
 - **4.0.0 cycle (2026-11-28, Claude Fable 5.2, game telemetry panel):** the
   game telemetry panel (a test) on the Overlay tab. 30 new keys: its box,
   button, hint and docked position picker (`overlay.telemetry_*`, 5), and the
