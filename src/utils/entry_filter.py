@@ -17,10 +17,12 @@ logger = logging.getLogger(__name__)
 
 
 def lowered(text: str) -> str:
-    """*text* in small letters, as a search compares it. Python makes the small
-    form of the Turkish İ two characters, an i and a dot above it, which hid it
-    from a search for i."""
-    return text.replace("İ", "i").lower()
+    """*text* in small letters, as a search compares it and a column sorts it.
+    The Turkish İ, I, ı and i all count as i. Python makes the small form of
+    İ two characters, an i and a dot above it, which hid it from a search for
+    i and sorted it after every other i word. It makes I a dotted i, while
+    the Turkish small form of I is the dotless ı, which kept the two apart."""
+    return text.replace("İ", "i").lower().replace("ı", "i")
 
 
 def filter_entry_indices(
