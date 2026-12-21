@@ -191,6 +191,7 @@ Anchor examples already in-tree: `COL_*` constants in `src/gui/string_table_mode
 | Change the extraction free-space check | `src/utils/pak_extractor.py` | `_require_free_space()`, `_dataforge_needs()`, `_require_room_for_new_cache()`, the #482 constants |
 | Change how a folder tree is deleted (working folder, old cache, Clear Cache, queued cleanup) | `src/utils/pak_extractor.py` | `robust_rmtree()`, `_delete_files_first()` (the threaded file pass, #522), `_DELETE_THREADS` |
 | Change enhancements generation | `scripts/generate_enhancements_ini.py` | (standalone script) |
+| Change the log warning for a generated text the game would cut off, or a contract text past half of what it shows (#624) | `scripts/generate_enhancements_ini.py` | `GAME_TEXT_LIMIT` (16,384, what the Contracts app shows), `CONTRACT_TEXT_MARK` (half of it, the mission INI only), `shown_length()`, `write_ini(contract_texts=)` |
 | Add performance profiling | `src/utils/perf.py` | `@timed` decorator |
 | Change user data paths | `src/utils/settings.py` | `AppSettings.get_user_data_dir()` |
 | Change DataForge freshness | `src/utils/settings.py`, `src/gui/main_window.py` | `dataforge_cache_is_fresh()` |
