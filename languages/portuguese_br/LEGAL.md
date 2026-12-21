@@ -58,14 +58,15 @@ O Smart Citizen faz requisições de rede de saída em apenas seis circunstânci
 
 A sobreposição fica desligada até você iniciá-la. Enquanto ela roda, tudo o que ela lê fica no seu computador:
 
-- **Tela** — ela captura uma pequena área ao redor do mostrador do scanner de mineração para ler o número do sinal. As capturas são lidas na memória e não são salvas.
+- **Tela** — ela captura uma pequena área ao redor do mostrador do scanner de mineração para ler o número do sinal. **Detectar automaticamente**, na janela "Definir área", procura o número na tela inteira. As capturas são lidas na memória e não são salvas.
 - **Game.log** — ela lê o log do Star Citizen para encontrar os blueprints que você recebe.
-- **Windows** — ela pergunta ao Windows qual janela está em primeiro plano e se o ponteiro do mouse está visível, para que a gaveta deixe seus cliques passarem para o jogo enquanto você mira.
+- **Windows** — ela pergunta ao Windows qual janela está em primeiro plano e se o ponteiro do mouse está visível, para que a gaveta deixe seus cliques passarem para o jogo enquanto você mira. Ela também pergunta em qual tela o jogo está. A aba Sobreposição também pergunta isso enquanto está aberta, assim como **Início automático** com o Star Citizen, para ver quando o jogo inicia e fecha.
+- **Modo de janela** — a aba Sobreposição lê o modo de janela salvo no seu perfil do jogo, para avisar você se o jogo não está em Sem bordas (Borderless).
 - **Atalho da gaveta** — só se você definir um. Enquanto o Star Citizen está em primeiro plano, ela pergunta ao Windows se a tecla do atalho está pressionada, e as teclas Ctrl, Alt, Shift e Win só quando ela está. Ela não pergunta sobre nenhuma outra tecla e nunca recebe o que você digita.
 
 Ela nunca lê a memória do jogo, nunca se conecta nem se injeta no jogo e nunca envia entradas para ele.
 
-**Ler telemetria do jogo**, na aba Sobreposição, fica desligado até você ligá-lo. Enquanto está ligado, o Smart Citizen adiciona três linhas ao `user.cfg` do Star Citizen em cada canal instalado (desligar as remove) e, enquanto a sobreposição roda, lê o fluxo de telemetria que o próprio jogo oferece neste PC (127.0.0.1, porta 2942) para preencher as abas Nave, Jogador e Info da gaveta. Ele só lê esse fluxo: nunca envia comandos ou entradas ao jogo, e nada do que lê sai do seu computador. No Star Citizen 5.0, ele também lê a senha do feed no seu perfil de jogo a cada conexão e a envia só ao jogo neste PC. Uma senha colada na aba Sobreposição fica nas configurações do Smart Citizen neste PC e nunca é exportada nem sincronizada.
+**Ativar telemetria do jogo**, na aba Sobreposição, fica desligado até você ligá-lo. Enquanto está ligado, o Smart Citizen adiciona três linhas ao `user.cfg` do Star Citizen em cada canal instalado (desligar as remove) e, enquanto a sobreposição roda, lê o fluxo de telemetria que o próprio jogo oferece neste PC (127.0.0.1, porta 2942) para preencher as abas Nave, Jogador e Info da gaveta. Ele só lê esse fluxo: nunca envia comandos ou entradas ao jogo, e nada do que lê sai do seu computador. No Star Citizen 5.0, ele também lê a senha do feed no seu perfil de jogo a cada conexão e a envia só ao jogo neste PC. Uma senha colada na aba Sobreposição fica nas configurações do Smart Citizen neste PC e nunca é exportada nem sincronizada.
 
 ### O que o Smart Citizen **não** faz
 

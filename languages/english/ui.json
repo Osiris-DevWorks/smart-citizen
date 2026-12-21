@@ -262,10 +262,6 @@
       "ht": "Donate via PayPal",
       "at": ""
     },
-    "sco_btn": {
-      "ht": "Overlay",
-      "at": ""
-    },
     "sco_tooltip": {
       "ht": "Start or stop the Smart Citizen Overlay (SCO): mining signature decoding and a blueprint drawer over the game. Needs borderless windowed mode.",
       "at": ""
@@ -3691,7 +3687,59 @@
       "at": ""
     },
     "decoder_stopped": {
-      "ht": "Mining scan decoder stopped after an error. Restart the overlay to try again; the Log tab has the details.",
+      "ht": "Mining scan decoder stopped after an error. Restart the overlay to try again, see the Log tab for details.",
+      "at": ""
+    },
+    "scan_area_name": {
+      "ht": "Scan area",
+      "at": ""
+    },
+    "scan_area_title": {
+      "ht": "Drag the box over the scan number",
+      "at": ""
+    },
+    "scan_area_help": {
+      "ht": "Scan a rock so the number shows, then drag the box over it. Drag an edge to resize.\nLeave some room around the number as it moves when you turn your head.",
+      "at": ""
+    },
+    "scan_area_keys": {
+      "ht": "Arrow keys to move, Enter to save, Esc to cancel",
+      "at": ""
+    },
+    "scan_area_find": {
+      "ht": "Auto detect",
+      "at": ""
+    },
+    "scan_area_reset": {
+      "ht": "Reset to default",
+      "at": ""
+    },
+    "scan_area_cancel": {
+      "ht": "Cancel",
+      "at": ""
+    },
+    "scan_area_save": {
+      "ht": "Save",
+      "at": ""
+    },
+    "scan_area_nothing": {
+      "ht": "No number found yet",
+      "at": ""
+    },
+    "scan_area_reads": {
+      "ht": "Found {number}: {result}",
+      "at": ""
+    },
+    "scan_area_unknown": {
+      "ht": "Found {number}, doesn't match any mineral",
+      "at": ""
+    },
+    "scan_area_finding": {
+      "ht": "Looking for the number…",
+      "at": ""
+    },
+    "scan_area_not_found": {
+      "ht": "Couldn't find a scan number on this screen",
       "at": ""
     },
     "telemetry_screen_game": {
@@ -4471,7 +4519,7 @@
       "at": ""
     },
     "telemetry_off": {
-      "ht": "Game telemetry is off. Turn on Read game telemetry on the Overlay tab, then restart Star Citizen.",
+      "ht": "Game telemetry is off. Enable game telemetry on the Overlay tab, then restart Star Citizen.",
       "at": ""
     },
     "telemetry_no_reader": {
@@ -4479,7 +4527,7 @@
       "at": ""
     },
     "telemetry_waiting_game": {
-      "ht": "Waiting for the game. Start Star Citizen and get into the game. If nothing shows, restart Star Citizen once with Read game telemetry on.",
+      "ht": "Waiting for the game. Start Star Citizen and get into the game. If nothing shows, restart Star Citizen once with game telemetry enabled.",
       "at": ""
     },
     "telemetry_no_ship": {
@@ -4490,16 +4538,12 @@
       "ht": "Waiting for your character's data from the game.",
       "at": ""
     },
-    "telemetry_needs_5_0": {
-      "ht": "This version of Star Citizen does not send FPS, ping or the shard yet. They need Star Citizen 5.0.",
-      "at": ""
-    },
     "telemetry_no_feed": {
-      "ht": "Star Citizen is running but is not sending telemetry. In Star Citizen 5.0, turn on Game Telemetry in the game's Options, FOIP. If you turned on Read game telemetry while the game was running, restart Star Citizen. Otherwise this version of the game may not offer telemetry yet.",
+      "ht": "Star Citizen is running but isn't sending telemetry. In Star Citizen 5.0 enable \"Game Telemetry\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING. If you enabled telemetry while the game was running, restart Star Citizen. Otherwise this version of the game may not support telemetry yet.",
       "at": ""
     },
     "telemetry_unreadable": {
-      "ht": "Star Citizen sends telemetry that this version of Smart Citizen cannot read. The game's telemetry has changed. Check for a Smart Citizen update.",
+      "ht": "The game's telemetry has changed and this version of Smart Citizen can't read it. Check for a Smart Citizen update.\nIf this continues please report the issue to us via Discord.",
       "at": ""
     },
     "telemetry_g_force": {
@@ -4747,7 +4791,7 @@
       "at": ""
     },
     "telemetry_status_live": {
-      "ht": "Reading",
+      "ht": "Connected",
       "at": ""
     },
     "telemetry_status_no_reader": {
@@ -4999,7 +5043,7 @@
       "at": ""
     },
     "telemetry_debug_tip": {
-      "ht": "No FPS or ping? Turn on Game Telemetry Debug Info in Star Citizen's Options, FOIP.",
+      "ht": "No FPS or ping? Enable \"Game Telemetry Debug Info\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING.",
       "at": ""
     },
     "commodity_sort_route": {
@@ -5023,11 +5067,11 @@
       "at": ""
     },
     "readings_choose": {
-      "ht": "Choose readings",
+      "ht": "Select readings",
       "at": ""
     },
     "readings_title": {
-      "ht": "{tab}: choose readings",
+      "ht": "{tab}: select readings",
       "at": ""
     },
     "readings_show_all": {
@@ -5035,7 +5079,7 @@
       "at": ""
     },
     "readings_all_hidden": {
-      "ht": "Every reading on this tab is hidden. Click the gear to choose which to show.",
+      "ht": "Every reading on this tab is hidden. Click the gear to select which to show.",
       "at": ""
     },
     "readings_name_mode": {
@@ -5112,12 +5156,16 @@
     }
   },
   "overlay": {
-    "title": {
-      "ht": "Smart Citizen Overlay",
+    "desc": {
+      "ht": "The overlay is a few plain windows displayed over Star Citizen. It reads your screen, Game.log and the game's saved window mode. It only reads the official telemetry data when enabled. It checks with Windows which screen the game is on, which window is in front and if the mouse pointer is showing. If you set a drawer hotkey it also checks if those keys and Ctrl, Alt, Shift and Win are pressed. It never touches the game process.",
       "at": ""
     },
-    "desc": {
-      "ht": "Windows drawn over Star Citizen: the mining scan decoder and the blueprint drawer. Run the game in borderless windowed mode. The overlay only reads your screen and Game.log, asks Windows which window is in front and whether the pointer shows and, if you set a drawer hotkey, whether its key and the Ctrl, Alt, Shift and Win keys are down; it never touches the game process.",
+    "safety": {
+      "ht": "The overlay only reads your screen, Game.log and official telemetry. It never directly interacts with the game outside of official telemetry.",
+      "at": ""
+    },
+    "safety_more": {
+      "ht": "More info",
       "at": ""
     },
     "start_btn": {
@@ -5128,16 +5176,56 @@
       "ht": "Stop Overlay",
       "at": ""
     },
-    "scan_group": {
-      "ht": "Scan decoder",
+    "start_when": {
+      "ht": "Auto start",
       "at": ""
     },
-    "drawer_group": {
-      "ht": "Drawer",
+    "start_manual": {
+      "ht": "Off",
       "at": ""
     },
-    "blueprint_watch_group": {
-      "ht": "Blueprints from Game.log",
+    "start_app": {
+      "ht": "With Smart Citizen",
+      "at": ""
+    },
+    "start_game": {
+      "ht": "With Star Citizen",
+      "at": ""
+    },
+    "start_when_hint": {
+      "ht": "Smart Citizen needs to be running. With Star Citizen, the overlay starts with the game and closes when you exit the game.",
+      "at": ""
+    },
+    "status_off": {
+      "ht": "Overlay is off",
+      "at": ""
+    },
+    "status_on": {
+      "ht": "Overlay is running",
+      "at": ""
+    },
+    "status_on_screen": {
+      "ht": "Overlay is running on {screen}",
+      "at": ""
+    },
+    "status_waiting": {
+      "ht": "Overlay is on, waiting for Star Citizen",
+      "at": ""
+    },
+    "status_not_borderless": {
+      "ht": "Star Citizen isn't set to Borderless. If you can't see the overlay in game, change Window Mode to Borderless in the game's Graphics settings.",
+      "at": ""
+    },
+    "shows_group": {
+      "ht": "Overlay features",
+      "at": ""
+    },
+    "alerts_group": {
+      "ht": "Target minerals",
+      "at": ""
+    },
+    "looks_group": {
+      "ht": "Preview",
       "at": ""
     },
     "telemetry_group": {
@@ -5148,12 +5236,64 @@
       "ht": "Mining scan decoder",
       "at": ""
     },
+    "scan_decoder_about": {
+      "ht": "Reads scan signatures and shows the deposit type and count below the number.",
+      "at": ""
+    },
+    "set_scan_area": {
+      "ht": "Set scan area…",
+      "at": ""
+    },
+    "set_scan_area_hint": {
+      "ht": "Opens a box on your screen. Drag it over the scan number in game and the decoder will read and display there. Use this if your screen size, ship or FOV puts the number somewhere else.",
+      "at": ""
+    },
+    "reset_scan_area": {
+      "ht": "Reset scan area",
+      "at": ""
+    },
+    "reset_scan_area_hint": {
+      "ht": "Resets the scan area to the default position.",
+      "at": ""
+    },
+    "watching": {
+      "ht": "Target minerals:",
+      "at": ""
+    },
+    "watching_none": {
+      "ht": "None selected",
+      "at": ""
+    },
+    "watching_more": {
+      "ht": "{names} and {count} more",
+      "at": ""
+    },
+    "watch_choose": {
+      "ht": "Select…",
+      "at": ""
+    },
+    "watch_title": {
+      "ht": "Target minerals",
+      "at": ""
+    },
+    "watch_hint": {
+      "ht": "You'll get an alert when you scan one of these.",
+      "at": ""
+    },
+    "watch_search": {
+      "ht": "Search",
+      "at": ""
+    },
+    "watch_clear": {
+      "ht": "Clear all",
+      "at": ""
+    },
     "scan_decoder_hint": {
       "ht": "Reads the scan signature under the radar and shows the deposit type and count below it.",
       "at": ""
     },
     "label_size": {
-      "ht": "Scan text size:",
+      "ht": "Scan text size",
       "at": ""
     },
     "size_small": {
@@ -5172,16 +5312,12 @@
       "ht": "Extra large",
       "at": ""
     },
-    "alerts_title": {
-      "ht": "When a watched mineral or salvage is scanned:",
-      "at": ""
-    },
     "alert_glow": {
       "ht": "Glow",
       "at": ""
     },
     "alert_glow_hint": {
-      "ht": "A pulsing glow around the label while it shows.",
+      "ht": "Adds a pulsing glow around the scan text.",
       "at": ""
     },
     "alert_flash": {
@@ -5189,7 +5325,7 @@
       "at": ""
     },
     "alert_flash_hint": {
-      "ht": "The label flashes three times when the target is first read.",
+      "ht": "Flashes the scan text three times when you first scan a target mineral.",
       "at": ""
     },
     "alert_color": {
@@ -5197,7 +5333,7 @@
       "at": ""
     },
     "alert_color_hint": {
-      "ht": "The label's text turns bright green.",
+      "ht": "Changes the scan text to bright green.",
       "at": ""
     },
     "alert_bigger": {
@@ -5205,19 +5341,15 @@
       "at": ""
     },
     "alert_bigger_hint": {
-      "ht": "The label's text is one and a half times its size.",
+      "ht": "Makes the scan text 50% bigger.",
       "at": ""
     },
     "alert_sound": {
-      "ht": "Play a sound",
+      "ht": "Play sound",
       "at": ""
     },
     "alert_sound_hint": {
-      "ht": "The chosen sound when the target is first read.",
-      "at": ""
-    },
-    "alert_sound_choice": {
-      "ht": "Alert sound:",
+      "ht": "Plays the selected sound when you first scan a target mineral.",
       "at": ""
     },
     "sound_default": {
@@ -5285,63 +5417,79 @@
       "at": ""
     },
     "sound_preview": {
-      "ht": "Preview",
+      "ht": "Test",
       "at": ""
     },
     "sound_preview_hint": {
-      "ht": "Play the chosen sound. Windows sounds follow your Windows sound scheme, so one set to (None) there stays silent.",
+      "ht": "Plays the selected sound. Windows sounds use your Windows sound scheme, so any set to (None) there will be silent.",
       "at": ""
     },
     "live_blueprint_watch": {
       "ht": "Mark new blueprints as owned",
       "at": ""
     },
+    "live_blueprint_watch_about": {
+      "ht": "Updates automatically while the overlay is running",
+      "at": ""
+    },
     "live_blueprint_watch_hint": {
-      "ht": "While the overlay runs, blueprints you receive in game are read from Game.log and marked owned.",
+      "ht": "Reads new blueprints from Game.log while the overlay is running and marks them as owned.",
       "at": ""
     },
     "drawer": {
       "ht": "Overlay drawer",
       "at": ""
     },
+    "drawer_about": {
+      "ht": "A drawer docked at the screen edge. Turn off to hide it and its sections.",
+      "at": ""
+    },
     "drawer_hint": {
-      "ht": "A drawer docked at the screen edge, at the position chosen below. Turn off to hide it and its sections.",
+      "ht": "A drawer on the edge of your screen, select its position in the Preview. Turn off to hide the drawer and all its tabs.",
       "at": ""
     },
     "drawer_minerals": {
       "ht": "Minerals",
       "at": ""
     },
+    "drawer_minerals_about": {
+      "ht": "Mineral locations and target minerals",
+      "at": ""
+    },
     "drawer_minerals_hint": {
-      "ht": "Type a mineral to see where it is found, grouped by star system, or a location to see its minerals.",
+      "ht": "Search a mineral to see where it's found, or a location to see its minerals.",
       "at": ""
     },
     "drawer_crafting": {
       "ht": "Crafting",
       "at": ""
     },
+    "drawer_crafting_about": {
+      "ht": "Owned blueprints, item materials and crafting orders",
+      "at": ""
+    },
     "drawer_crafting_hint": {
-      "ht": "Blueprints, Search and Craft: tick the blueprints you own, look up what an item needs and build a crafting order. Needs a DataForge extraction.",
+      "ht": "Tick the blueprints you own, search what an item needs and build a crafting order. Requires DataForge to be extracted.",
       "at": ""
     },
     "drawer_finder": {
       "ht": "Item Finder",
       "at": ""
     },
+    "drawer_finder_about": {
+      "ht": "Shops and prices for items and ships",
+      "at": ""
+    },
     "drawer_finder_hint": {
-      "ht": "Type an item to see which shops sell it, where they are and the price. Shop data comes from UEX over the internet and is reported by players.",
+      "ht": "Search an item or ship to see which shops sell it and the price. Shop data comes from UEX over the internet and is reported by players.",
       "at": ""
     },
-    "drawer_position": {
-      "ht": "Drawer position:",
+    "transparency": {
+      "ht": "Transparency",
       "at": ""
     },
-    "panel_opacity": {
-      "ht": "Panel opacity:",
-      "at": ""
-    },
-    "panel_opacity_hint": {
-      "ht": "How solid the drawer and its detached tabs look over the game. Text stays sharp at any setting.",
+    "transparency_hint": {
+      "ht": "How transparent the drawer and its separate windows are over the game. Text stays sharp at any setting.",
       "at": ""
     },
     "panel_opacity_value": {
@@ -5381,7 +5529,31 @@
       "at": ""
     },
     "drawer_hotkey": {
-      "ht": "Drawer hotkey:",
+      "ht": "Drawer hotkey",
+      "at": ""
+    },
+    "hotkey_placeholder": {
+      "ht": "Click to set a hotkey",
+      "at": ""
+    },
+    "show_sample": {
+      "ht": "Preview Overlay",
+      "at": ""
+    },
+    "hide_sample": {
+      "ht": "Hide Preview ({seconds}sec)",
+      "at": ""
+    },
+    "show_sample_hint": {
+      "ht": "Displays the scan result and drawer on your screen for 10 seconds, the same as in game. Star Citizen doesn't need to be running.",
+      "at": ""
+    },
+    "telemetry_summary_off": {
+      "ht": "Off. Enable to display Ship and Player Telemetry.",
+      "at": ""
+    },
+    "telemetry_summary_on": {
+      "ht": "On. Updates while the overlay is running.",
       "at": ""
     },
     "drawer_hotkey_clear": {
@@ -5389,31 +5561,63 @@
       "at": ""
     },
     "drawer_hotkey_hint": {
-      "ht": "Opens and closes the drawer from the game, on the section used last. In game you still hold F to use the mouse in it. Click the box, then press the keys together, such as Alt+8. Star Citizen still gets these keys, so pick a combination you do not use in game.",
+      "ht": "Opens and closes the drawer in game. Click the box then press your keys together, for example Alt+8. Star Citizen gets these keys too, so pick something you don't use in game. You still need to hold F to use the mouse.",
       "at": ""
     },
     "hotkey_taken": {
-      "ht": "Windows refused this hotkey. Another program may already use it; pick another one.",
+      "ht": "This hotkey isn't available, another program may be using it. Try a different one.",
       "at": ""
     },
     "hotkey_unsupported": {
-      "ht": "This cannot be a hotkey. Hold Ctrl, Alt or Win with a letter, number, symbol, Space, Tab or navigation key (arrows, Home, End, Page Up/Down, Insert, Delete), and Shift too if you like. An F key or Pause also works on its own.",
+      "ht": "This can't be used as a hotkey. Use Ctrl, Alt or Win with a letter, number, symbol, Space, Tab or navigation key, Shift is optional. An F key or Pause also works on its own.",
       "at": ""
     },
     "drawer_commodity": {
       "ht": "Commodity",
       "at": ""
     },
+    "drawer_commodity_about": {
+      "ht": "Where to buy and sell cargo, and the best trade routes",
+      "at": ""
+    },
     "drawer_commodity_hint": {
-      "ht": "Type a commodity to see where to buy and sell it and the best trade routes. Prices come from UEX over the internet and are reported by players.",
+      "ht": "Search a commodity to see where to buy and sell it and the best trade routes. Prices come from UEX over the internet and are reported by players.",
       "at": ""
     },
     "drawer_layouts": {
       "ht": "Layouts",
       "at": ""
     },
+    "drawer_layouts_about": {
+      "ht": "Switch between your saved layouts",
+      "at": ""
+    },
+    "place_drawer": {
+      "ht": "Docked",
+      "at": ""
+    },
+    "place_window": {
+      "ht": "Undocked",
+      "at": ""
+    },
+    "place_hint": {
+      "ht": "A separate window can go anywhere, even on another screen. Drag it by its title, click the X to put it back in the drawer.",
+      "at": ""
+    },
+    "needs_telemetry": {
+      "ht": "Requires game telemetry",
+      "at": ""
+    },
+    "needs_telemetry_hint": {
+      "ht": "Go to the Game telemetry setting.",
+      "at": ""
+    },
+    "picture_hint": {
+      "ht": "Select drawer position by clicking one of the circles",
+      "at": ""
+    },
     "drawer_layouts_hint": {
-      "ht": "The tab where you save and use layouts of detached tabs.",
+      "ht": "Save and load layouts for tabs in separate windows.",
       "at": ""
     },
     "item_tags": {
@@ -5421,27 +5625,35 @@
       "at": ""
     },
     "item_tags_hint": {
-      "ht": "Show item names in Crafting as the game shows them, with their Tag Builder tags. Searches find tag text too.",
+      "ht": "Displays item names in Crafting with their Tag Builder tags, the same as in game. You can search by tag too.",
       "at": ""
     },
     "layouts_group": {
-      "ht": "Detached tab layouts",
+      "ht": "Saved layouts",
+      "at": ""
+    },
+    "layouts_summary_none": {
+      "ht": "None saved",
+      "at": ""
+    },
+    "layouts_summary": {
+      "ht": "{count} saved",
       "at": ""
     },
     "layouts_hint": {
-      "ht": "Hold a drawer tab and drag it off the drawer to give it its own window. Drag the window's title back onto the drawer, or press its X, to put it back. On the game's screen the window floats over the game; on another screen it is a normal window. Save where your windows are as a layout, then switch layouts here or on the drawer's Layouts tab. Layouts stay on this PC.",
+      "ht": "Drag a tab off the drawer to make it a separate window, drag it back or click the X to return it to the drawer. Windows can sit over the game or on another screen. Save where your windows are as a layout, then switch layouts here or on the drawer's Layouts tab. Layouts are only saved on this PC.",
       "at": ""
     },
     "layouts_empty": {
-      "ht": "No saved layouts yet.",
+      "ht": "No saved layouts",
       "at": ""
     },
     "layout_use": {
-      "ht": "Use",
+      "ht": "Load",
       "at": ""
     },
     "layout_save_as": {
-      "ht": "Save current as…",
+      "ht": "Save current layout…",
       "at": ""
     },
     "layout_rename": {
@@ -5477,7 +5689,7 @@
       "at": ""
     },
     "arrange_on": {
-      "ht": "Arrange on",
+      "ht": "Arrange tabs on",
       "at": ""
     },
     "arrange_as": {
@@ -5485,19 +5697,19 @@
       "at": ""
     },
     "arrange_now": {
-      "ht": "Arrange now",
+      "ht": "Arrange",
       "at": ""
     },
     "put_all_back": {
-      "ht": "Put every tab back",
+      "ht": "Reset tabs",
       "at": ""
     },
     "read_telemetry": {
-      "ht": "Read game telemetry",
+      "ht": "Enable game telemetry",
       "at": ""
     },
     "read_telemetry_hint": {
-      "ht": "Off by default. In Star Citizen 5.0, also turn on Game Telemetry in the game's Options, FOIP (Actions can stay off). Smart Citizen reads the passphrase from your game profile. It also adds three lines to the game's user.cfg, and turning it off takes them out. Restart Star Citizen after you change it. Smart Citizen only reads the feed and never sends anything to the game. Turning it on also turns on the Ship, Player and Info tabs.",
+      "ht": "Enable to allow Smart Citizen to display Ship and Player Telemetry, for more Telemetry also enable \"Game Telemetry Debug Info\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen reads the passphrase from your game profile. It also adds three lines to the game's user.cfg to enable telemetry, turning it off removes them. Restart Star Citizen after changing settings. Turning telemetry on enables the Ship, Player and Info tabs.",
       "at": ""
     },
     "telemetry_status": {
@@ -5509,27 +5721,39 @@
       "at": ""
     },
     "drawer_ship": {
-      "ht": "Ship",
+      "ht": "Ship Telemetry",
+      "at": ""
+    },
+    "drawer_ship_about": {
+      "ht": "Shields, hull, fuel and speed",
       "at": ""
     },
     "drawer_ship_hint": {
-      "ht": "Your ship from the game's telemetry: speed, shields, hull, fuel, warning lights and power. Needs Read game telemetry.",
+      "ht": "Displays your ship's speed, shields, hull, fuel, warning lights and power. Requires game telemetry.",
       "at": ""
     },
     "drawer_player": {
-      "ht": "Player",
+      "ht": "Player Telemetry",
+      "at": ""
+    },
+    "drawer_player_about": {
+      "ht": "Your wallet, location and vitals",
       "at": ""
     },
     "drawer_player_hint": {
-      "ht": "You from the game's telemetry: wallet, location, vitals and surroundings. Needs Read game telemetry.",
+      "ht": "Displays your wallet, location, vitals and surroundings. Requires game telemetry.",
       "at": ""
     },
     "drawer_info": {
       "ht": "Info",
       "at": ""
     },
+    "drawer_info_about": {
+      "ht": "World clock, Executive Hangars timer, FPS and ping",
+      "at": ""
+    },
     "drawer_info_hint": {
-      "ht": "How the game runs (FPS, ping, server), Smart Citizen's channel, language and applied state, and how old its data is.",
+      "ht": "Displays FPS, ping and server, Smart Citizen's channel, language and applied state, and how old its data is.",
       "at": ""
     },
     "passphrase_placeholder": {
@@ -5541,7 +5765,7 @@
       "at": ""
     },
     "passphrase_hint": {
-      "ht": "Star Citizen refused the passphrase in its profile. In the game, open Options, FOIP, copy the Passphrase and paste it here.",
+      "ht": "Star Citizen didn't accept the passphrase from your game profile. Copy the Passphrase from the game's Options -> COMMS, FOIP, VR & HEAD TRACKING and paste it here.",
       "at": ""
     },
     "passphrase_from_profile": {
@@ -5549,19 +5773,15 @@
       "at": ""
     },
     "passphrase_pasted": {
-      "ht": "Passphrase: the one pasted here",
+      "ht": "Passphrase",
       "at": ""
     },
     "choose_readings": {
-      "ht": "Choose readings…",
-      "at": ""
-    },
-    "choose_readings_hint": {
-      "ht": "Pick which readings the Ship, Player and Info tabs show. The gear on each tab does the same.",
+      "ht": "Select readings…",
       "at": ""
     },
     "choose_readings_title": {
-      "ht": "Choose readings",
+      "ht": "Select readings",
       "at": ""
     },
     "choose_readings_close": {

@@ -56,6 +56,7 @@ from array import array
 from ctypes import wintypes
 from dataclasses import dataclass
 from datetime import datetime
+from functools import partial
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -105,20 +106,12 @@ from src.utils.sco_layouts import (
     ARRANGE_FREE, DetachedTabs, TabLayout, dump_detached, dump_layouts, find_layout,
     layout_name, parse_layouts, with_layout,
 )
+from src.utils.sco_scan_area import DEFAULT_AREA, SCAN_REGION, ScanArea
 from src.utils.settings import AppSettings
 from src.utils.uex_shops import UEX_SITE, ShopData, ShopLocation
 
 logger = logging.getLogger(__name__)
 
-# Where the scanner's signature readout sits, as fractions of the screen
-# Star Citizen is on (x, y, w, h). Measured from 2560x1600 Drake Golem screenshots: the
-# pin + number sit in a small panel under the cockpit radar screen, top
-# centre. In-game checks found the area is the same across cockpits; the box is
-# padded for head movement (~115 px between the two samples). The panel is
-# part of the 3D cockpit, so a wider field of view draws it smaller and nearer
-# the middle of the screen: at max field of view the readout sits about 0.39
-# down, so the box reaches 0.45 to keep room for head movement there (#546).
-SCAN_REGION = (0.38, 0.28, 0.24, 0.17)
 CAPTURE_INTERVAL_MS = 250
 # How often a running overlay looks for the screen Star Citizen is on, so the
 # drawer and the capture follow the game to another monitor (#573).
@@ -167,6 +160,11 @@ READINGS_TO_CHANGE = 2
 # label holds still through that instead of twitching on every capture (#523).
 ANCHOR_DEAD_ZONE = 0.6
 NEW_BLUEPRINT_BANNER_MS = 8000
+
+# Preview Overlay (the Overlay tab, 4.0.1): how many seconds the sample stays,
+# and the reading it pretends to have found.
+SAMPLE_SECONDS = 10
+SAMPLE_SIGNATURE = 3170
 
 # The signature label's text size per AppSettings.SCO_LABEL_SIZES name,
 # against the app font (#523).
@@ -273,20 +271,28 @@ LAYOUTS_TAB = "layouts"
 # Missions listed in a blueprint's tooltip before "...and N more".
 TOOLTIP_MAX_MISSIONS = 12
 # How much of the game shows through the drawer: 0 = invisible, 255 = solid.
-# The drawer and its detached tabs take the Overlay tab's Panel opacity
+# The drawer and its detached tabs take the Overlay tab's Transparency
 # instead (panel_alpha, #634); the scan label keeps this.
 DRAWER_ALPHA = 184
 # The open section's tab is inverted: filled solid with the accent colour,
 # its icon in the background colour, so it reads as the one selected.
 DRAWER_HANDLE_SELECTED_ALPHA = 255
 
-# A reader takes a capture of SCAN_REGION and returns the HUD text it found
+# A reader takes a capture of the scan area and returns the HUD text it found
 # ("10,200") and where, in capture coordinates, or None when nothing is shown.
 SignatureReader = Callable[[QImage], Optional[tuple[str, QRect]]]
 
 
-def hud_signature_reader(image: QImage) -> Optional[tuple[str, QRect]]:
-    """The default ``SignatureReader``: digit matching on the red channel."""
+def hud_signature_reader(image: QImage, screen_height: Optional[float] = None, digits: float = 1.0,
+                         should_stop: Callable[[], bool] = lambda: False
+                         ) -> Optional[tuple[str, QRect]]:
+    """The default ``SignatureReader``: digit matching on the red channel.
+
+    *screen_height* is the whole screen's height in the capture's pixels, which
+    says how tall the digits are (None: the capture spans ``SCAN_REGION``), and
+    *digits* how big they are against the usual (``ScanArea.digits``).
+    *should_stop* can end a read early (``read_signature``).
+    """
     if image.isNull():
         return None
     rgb = image.convertToFormat(QImage.Format.Format_RGB32)
@@ -294,10 +300,11 @@ def hud_signature_reader(image: QImage) -> Optional[tuple[str, QRect]]:
     data = rgb.constBits().asstring(rgb.sizeInBytes())
     # Format_RGB32 is 0xffRRGGBB per pixel: B, G, R, A in memory on x86.
     red, green, blue = data[2::4], data[1::4], data[0::4]
-    # The capture spans SCAN_REGION's height, so this is the screen height.
-    screen_height = height / SCAN_REGION[3]
-    reading = read_signature(width, height, red, DIGIT_HEIGHT_AT_1600 * screen_height / 1600,
-                             green=green, blue=blue)
+    if screen_height is None:
+        screen_height = height / SCAN_REGION[3]
+    reading = read_signature(width, height, red,
+                             DIGIT_HEIGHT_AT_1600 * digits * screen_height / 1600,
+                             green=green, blue=blue, should_stop=should_stop)
     if reading is None:
         return None
     return reading.text, QRect(*reading.box)
@@ -343,7 +350,8 @@ ODW_OVERLAY_COLORS = OverlayColors(
 
 
 def panel_alpha(percent: int) -> int:
-    """The Overlay tab's Panel opacity (percent) as a colour's alpha, 0-255."""
+    """How solid the panels are (the Overlay tab's Transparency, as its setting
+    keeps it, in percent) as a colour's alpha, 0-255."""
     return max(0, min(255, round(percent * 255 / 100)))
 
 
@@ -352,15 +360,10 @@ def _rgba(hex_color: str, alpha: int = DRAWER_ALPHA) -> str:
     return f"rgba({c.red()}, {c.green()}, {c.blue()}, {alpha})"
 
 
-def scan_region_rect(screen_rect: QRect) -> QRect:
-    """SCAN_REGION resolved against a screen's geometry."""
-    fx, fy, fw, fh = SCAN_REGION
-    return QRect(
-        screen_rect.x() + int(screen_rect.width() * fx),
-        screen_rect.y() + int(screen_rect.height() * fy),
-        int(screen_rect.width() * fw),
-        int(screen_rect.height() * fh),
-    )
+def scan_region_rect(screen_rect: QRect, area: ScanArea = DEFAULT_AREA) -> QRect:
+    """The scan area on a screen with this geometry."""
+    x, y, width, height = area.rect(screen_rect.width(), screen_rect.height())
+    return QRect(screen_rect.x() + x, screen_rect.y() + y, width, height)
 
 
 def format_matches(matches: list[SignatureMatch]) -> str:
@@ -521,16 +524,18 @@ class ScanLabelWindow(QWidget):
         self._hide_timer.setSingleShot(True)
         self._hide_timer.timeout.connect(self.hide)
 
-    def show_text(self, text: str, anchor: QPoint, watched: bool = False) -> None:
+    def show_text(self, text: str, anchor: QPoint, watched: bool = False,
+                  hold_ms: int = LABEL_HOLD_MS) -> None:
         """Show *text* centred under *anchor*: the middle of the box's top
         edge sits on that point (screen coordinates). *watched* (a watched
-        mineral or salvage) sets off the lasting alerts."""
+        mineral or salvage) sets off the lasting alerts. It goes *hold_ms*
+        after the last call."""
         self._label.setText(text)
         self._anchor = QPoint(anchor)
         self.set_watched(watched)
         self._place()
         self.show()
-        self._hide_timer.start(LABEL_HOLD_MS)
+        self._hide_timer.start(hold_ms)
 
     def anchor(self) -> Optional[QPoint]:
         """The point the label is centred under (its last ``show_text``), or None."""
@@ -1162,7 +1167,7 @@ class SectionTabBar(QWidget):
         self.setCursor(Qt.CursorShape.PointingHandCursor)
         self.setMouseTracking(True)
         self.colors = DEFAULT_OVERLAY_COLORS
-        # The closed tabs' fill alpha (the Panel opacity, #634); the open
+        # The closed tabs' fill alpha (the Transparency, #634); the open
         # tab is inverted and solid (DRAWER_HANDLE_SELECTED_ALPHA).
         self.alpha = DRAWER_ALPHA
         self.sections: list[str] = list(SECTION_ICONS)
@@ -1298,7 +1303,7 @@ class SectionTabBar(QWidget):
             selected = name == self.current
             tab = self._tab_shape(i)
             # The open tab is inverted: accent fill, icon in the background
-            # colour. The others take the panel's colour at the Panel opacity.
+            # colour. The others take the panel's colour at the Transparency.
             bg = QColor(self.colors.accent if selected else self.colors.background)
             bg.setAlpha(DRAWER_HANDLE_SELECTED_ALPHA if selected else self.alpha)
             # Source mode replaces the tab underneath, so an overlap shows
@@ -1479,7 +1484,7 @@ class BlueprintDrawer(QWidget):
         # Holds a click that takes focus from the game where it was pressed
         # (#642).
         self._press_pin = PressPin(self)
-        # The panel's fill alpha, the Overlay tab's Panel opacity (#634).
+        # The panel's fill alpha, the Overlay tab's Transparency (#634).
         self._alpha = DRAWER_ALPHA
 
         self._handle = SectionTabBar(self)
@@ -1746,7 +1751,7 @@ class BlueprintDrawer(QWidget):
             section.apply_colors(colors)
 
     def set_panel_alpha(self, alpha: int) -> None:
-        """The Overlay tab's Panel opacity (#634), as an alpha: the panel's
+        """The Overlay tab's Transparency (#634), as an alpha: the panel's
         and the closed tabs' fill, and the detached windows' on the game's
         screen. Text, icons and outlines keep their own colours."""
         if alpha == self._alpha:
@@ -1984,6 +1989,19 @@ class BlueprintDrawer(QWidget):
         self.refresh_layouts()
         self._dock()
         return True
+
+    def set_own_window(self, name: str, own: bool) -> None:
+        """Give section *name* a window of its own across from the drawer, or
+        put it back in the drawer (the Overlay tab's choice, saved)."""
+        from src.gui.sco_detach import new_window_rect
+        if own:
+            moved = self.detach_section(name, new_window_rect(
+                len(self._detached), self.docked_screen(), drawer_edge(self._position)))
+        else:
+            moved = self.attach_section(name)
+        if moved:
+            self._arrangement = ARRANGE_FREE
+            self._save_detached()
 
     def attach_all(self) -> None:
         """Every detached section back in the drawer (saved)."""
@@ -2825,7 +2843,7 @@ class _ReadTask(QRunnable):
     """Runs a ``SignatureReader`` on one capture off the GUI thread.
 
     The reader is pure Python and can take 100+ ms on a busy capture (text
-    or noise under the scan region), which would stall the windows if it ran
+    or noise in the scan area), which would stall the windows if it ran
     in the capture timer's slot. ``QImage`` is safe to use from any thread.
     """
 
@@ -2849,6 +2867,45 @@ def _mouse_button_held() -> bool:
     return QGuiApplication.mouseButtons() != Qt.MouseButton.NoButton
 
 
+def under_readout(box: QRect, image: QImage, region: QRect) -> tuple[QPoint, int]:
+    """Where the label goes for the readout the reader found at *box* in
+    *image*, a capture of *region*: the point its top edge is centred on, and
+    the digits' height, both in the screen's own (logical) pixels."""
+    # The reader works in capture pixels; the screen may be DPI-scaled.
+    # Each edge is rounded outward, so the box covers every digit pixel.
+    # Rounding x, y, width and height down one by one could end it short
+    # of the digits, and the label just below it then covered their bottom
+    # row and was blacked out over it in the next capture, so the reads
+    # failed (1080 px at 125%, #523).
+    scale = region.width() / image.width() if image.width() else 1.0
+    left, top = math.floor(box.x() * scale), math.floor(box.y() * scale)
+    right = math.ceil((box.x() + box.width()) * scale)
+    bottom = math.ceil((box.y() + box.height()) * scale)
+    box = QRect(left, top, right - left, bottom - top)
+    # Just under the readout, centred on the pin icon and the number together.
+    readout = box.adjusted(-round(READOUT_PIN_WIDTH * box.height()), 0, 0, 0)
+    return (QPoint(region.x() + readout.center().x(), region.y() + box.bottom() + LABEL_GAP),
+            box.height())
+
+
+def mask_window(image: QImage, region: QRect, window: QWidget) -> None:
+    """Black out *window* in *image*, a capture of *region*, so that its own
+    text is never read (it can sit over the readout for a moment while the
+    head moves)."""
+    if not window.isVisible() or not region.width():
+        return
+    overlap = window.geometry().intersected(region)
+    if overlap.isEmpty():
+        return
+    scale = image.width() / region.width()
+    local = overlap.translated(-region.x(), -region.y())
+    painter = QPainter(image)
+    painter.fillRect(QRect(int(local.x() * scale), int(local.y() * scale),
+                           int(local.width() * scale) + 1, int(local.height() * scale) + 1),
+                     QColor(0, 0, 0))
+    painter.end()
+
+
 class ScoOverlay(QObject):
     """Owns the overlay windows and the signature capture loop."""
 
@@ -2865,6 +2922,9 @@ class ScoOverlay(QObject):
     # After each try at the drawer hotkey: "" when it is in use or there is
     # none, else global_hotkey.HOTKEY_TAKEN or HOTKEY_UNSUPPORTED (#523).
     hotkey_problem = pyqtSignal(str)
+    # The seconds the sample (show_sample) has left, as each one goes by, and 0
+    # once it is gone.
+    sample_left = pyqtSignal(int)
 
     def __init__(self, parent=None, sample_dir: Optional[Path] = None):
         super().__init__(parent)
@@ -2904,6 +2964,13 @@ class ScoOverlay(QObject):
         self._watched: set[str] = set()
         self._shown_matches: list[SignatureMatch] = []
         self._reader: Optional[SignatureReader] = hud_signature_reader
+        self._area = DEFAULT_AREA
+        self._paused = False        # the scan area is being set
+        self._sample_timer = QTimer(self)
+        self._sample_timer.setInterval(1000)
+        self._sample_timer.timeout.connect(self._count_sample_down)
+        self._sample_seconds = 0        # left of the sample, 0 with none on screen
+        self._sample_opened = False     # it opened the drawer, so it closes it
         self._sample_dir = sample_dir
         self._save_samples = bool(os.environ.get(SAVE_SAMPLES_ENV))
         self._sampled: set[str] = set()
@@ -2950,8 +3017,10 @@ class ScoOverlay(QObject):
              if on(AppSettings.SCO_DRAWER_SECTION_PREFIX + name)])
         self.drawer.set_show_layouts(on(AppSettings.SCO_DRAWER_SECTION_PREFIX + LAYOUTS_TAB))
         self.drawer.set_show_tags(on(AppSettings.SCO_ITEM_TAGS))
-        if self._running:
+        if self._running or self.showing_sample():
             self._sync_windows()
+        if self.showing_sample() and not self.label.isVisible():
+            self._show_sample_label()           # the scan decoder is back on
 
     def set_label_size(self, size: str) -> None:
         """The signature label's text size (``AppSettings.SCO_LABEL_SIZES``)."""
@@ -2991,11 +3060,108 @@ class ScoOverlay(QObject):
         if self.is_running():
             self._sync_timer()
 
+    def set_scan_area(self, area: ScanArea) -> None:
+        """Where the scan decoder looks from the next capture on. The label
+        showing, and a read under way, belong to the old place. The sample's
+        moves along, so the new place can be seen."""
+        if area == self._area:
+            return
+        self._area = area
+        self._drop_reading()
+        if self.showing_sample():
+            self._show_sample_label()
+
+    def scan_area(self) -> ScanArea:
+        return self._area
+
+    def _drop_reading(self) -> None:
+        """What was read no longer counts: the label goes, and so do a first
+        sighting and a read still under way."""
+        self.label.hide()
+        self._candidate, self._candidate_count = None, 0
+        self._read_token += 1
+
+    def set_paused(self, paused: bool) -> None:
+        """Take every window off the screen while the scan area is set, so
+        none of them covers the number or is read as one, and put them back
+        after. The overlay still counts as running."""
+        if paused == self._paused:
+            return
+        self.hide_sample()
+        self._drop_reading()
+        self._paused = paused
+        if self._running:
+            self._sync_windows()
+
     def is_running(self) -> bool:
         return self._running
 
+    # -- a sample of it (4.0.1) ------------------------------------------------
+
+    def showing_sample(self) -> bool:
+        return self._sample_seconds > 0
+
+    def show_sample(self) -> None:
+        """Show what the overlay looks like for ``SAMPLE_SECONDS``, whether or
+        not it or the game runs: the scan label as a watched mineral sets it
+        off, under the middle of the scan area, where a number would be, and
+        the drawer open. Switched off on the Overlay tab, either stays away."""
+        if self._paused:
+            return                                  # the scan area is being set
+        if not self._running:
+            colors = OverlayColors.from_theme()
+            self.drawer.apply_colors(colors)
+            self.label.set_glow_color(colors.accent)
+            self._follow_game_screen()
+        self._drop_reading()
+        self._sample_seconds = SAMPLE_SECONDS
+        self._sample_timer.start()
+        self._sync_windows()
+        self._show_sample_label()
+        if self.label.isVisible():
+            self.label.flash()
+            if self._sound_alert:
+                play_alert_sound(self._alert_sound)
+        if self.drawer.isVisible() and not self.drawer.is_open():
+            self.drawer.open_last_section()
+            self._sample_opened = True
+        self.sample_left.emit(self._sample_seconds)
+
+    def _show_sample_label(self) -> None:
+        """The sample's result, where the scan area puts results now."""
+        if not self._show_label or self._screen is None:
+            return
+        screen = self._screen.geometry()
+        digits = DIGIT_HEIGHT_AT_1600 * self._area.digits * screen.height() / 1600
+        self.label.show_text(
+            format_matches(decode_signature(SAMPLE_SIGNATURE)),
+            scan_region_rect(screen, self._area).center()
+            + QPoint(0, round(digits / 2) + LABEL_GAP),
+            watched=True, hold_ms=2000 * SAMPLE_SECONDS)        # hide_sample ends it
+
+    def _count_sample_down(self) -> None:
+        if self._sample_seconds > 1:
+            self._sample_seconds -= 1
+            self.sample_left.emit(self._sample_seconds)
+        else:
+            self.hide_sample()
+
+    def hide_sample(self) -> None:
+        """Put everything back as it was before the sample."""
+        if not self.showing_sample():
+            return
+        self._sample_seconds = 0
+        self._sample_timer.stop()
+        self.label.hide()
+        if self._sample_opened and self.drawer.is_open():
+            self.drawer.close_drawer()
+        self._sample_opened = False
+        self._sync_windows()
+        self.sample_left.emit(0)
+
     def start(self) -> None:
         self._running = True
+        self.hide_sample()
         # Pick up a theme change made since the overlay was last shown.
         colors = OverlayColors.from_theme()
         self.drawer.apply_colors(colors)
@@ -3006,6 +3172,7 @@ class ScoOverlay(QObject):
 
     def stop(self) -> None:
         self._running = False
+        self.hide_sample()
         self._timer.stop()
         self._screen_timer.stop()
         self._pass_through_timer.stop()
@@ -3037,9 +3204,7 @@ class ScoOverlay(QObject):
                         screen.name() if screen else "none")
         self._screen = screen
         self.drawer.set_screen(screen)
-        self.label.hide()
-        self._candidate, self._candidate_count = None, 0
-        self._read_token += 1           # a capture of the old screen is void
+        self._drop_reading()            # a capture of the old screen is void
 
     def _on_screen_removed(self, screen: QScreen) -> None:
         # Never keep a screen Qt is about to delete.
@@ -3051,7 +3216,8 @@ class ScoOverlay(QObject):
             self._follow_game_screen()
 
     def _sync_windows(self) -> None:
-        if self._show_drawer and self.drawer.has_sections():
+        up = (self._running or self.showing_sample()) and not self._paused
+        if up and self._show_drawer and self.drawer.has_sections():
             if not self.drawer.isVisible():
                 self.drawer.show_docked()
             self._sync_pass_through()
@@ -3063,7 +3229,7 @@ class ScoOverlay(QObject):
             self._pass_through_timer.stop()
             self.drawer.hide()
         self.drawer.set_detached_visible(self.drawer.isVisible())
-        if not self._show_label:
+        if not self._show_label or self._paused:
             self.label.hide()
         self._sync_timer()
         self._sync_hotkey()
@@ -3090,7 +3256,8 @@ class ScoOverlay(QObject):
         drawer showing. While it is held, Windows keeps the combination from
         the program with focus, apart from Star Citizen, which keeps it away
         and still gets the keys (``_sync_pass_through``)."""
-        drawer_up = self._running and self._show_drawer and self.drawer.has_sections()
+        drawer_up = (self._running and not self._paused and self._show_drawer
+                     and self.drawer.has_sections())
         wanted = self._hotkey_sequence if drawer_up else ""
         if wanted and wanted == self._hotkey_refused:
             return
@@ -3193,8 +3360,10 @@ class ScoOverlay(QObject):
         self._hand_back_to = 0
 
     def _sync_timer(self) -> None:
-        # No reader, or no label to show, means nothing to do with a capture.
-        if self._reader is None or not self._show_label:
+        # No reader, or no label to show, means nothing to do with a capture,
+        # and the sample's label is no reading.
+        if (self._reader is None or not self._show_label or self._paused
+                or not self._running or self.showing_sample()):
             self._timer.stop()
         else:
             self._timer.start()
@@ -3209,15 +3378,21 @@ class ScoOverlay(QObject):
         if screen is None:
             return  # no screen at all for a moment: nothing to capture
         geometry = screen.geometry()
-        region = scan_region_rect(geometry)
+        region = scan_region_rect(geometry, self._area)
         # With window 0, grabWindow's x and y count from the screen's own
         # top-left; the region is in desktop coordinates.
         image = screen.grabWindow(
             0, region.x() - geometry.x(), region.y() - geometry.y(),
             region.width(), region.height()).toImage()
         self._mask_own_label(image, region)
+        reader = self._reader
+        if reader is hud_signature_reader and region.height():
+            # The screen's height, in the capture's own pixels, and the digits'
+            # size: the capture alone no longer tells them.
+            reader = partial(reader, digits=self._area.digits, screen_height=(
+                geometry.height() * image.height() / region.height()))
         self._reading = True
-        self._pool.start(_ReadTask(self._reader, image, region, self._read_done, self._read_token))
+        self._pool.start(_ReadTask(reader, image, region, self._read_done, self._read_token))
 
     def wait_for_reader(self, msecs: int = -1) -> bool:
         """Block until no capture is being read and no sample is being saved
@@ -3243,21 +3418,8 @@ class ScoOverlay(QObject):
         value = parse_signature_text(text)
         if value is None:
             return
-        # The reader works in capture pixels; the screen may be DPI-scaled.
-        # Each edge is rounded outward, so the box covers every digit pixel.
-        # Rounding x, y, width and height down one by one could end it short
-        # of the digits, and the label just below it then covered their bottom
-        # row and was blacked out over it in the next capture, so the reads
-        # failed (1080 px at 125%, #523).
-        scale = region.width() / image.width() if image.width() else 1.0
-        left, top = math.floor(where.x() * scale), math.floor(where.y() * scale)
-        right = math.ceil((where.x() + where.width()) * scale)
-        bottom = math.ceil((where.y() + where.height()) * scale)
-        where = QRect(left, top, right - left, bottom - top)
-        # Just under the readout, centred on the pin icon and the number together.
-        readout = where.adjusted(-round(READOUT_PIN_WIDTH * where.height()), 0, 0, 0)
-        anchor = QPoint(region.x() + readout.center().x(), region.y() + where.bottom() + LABEL_GAP)
-        self._on_reading(value, self._steady_anchor(anchor, where.height()))
+        anchor, digit_height = under_readout(where, image, region)
+        self._on_reading(value, self._steady_anchor(anchor, digit_height))
 
     def _steady_anchor(self, anchor: QPoint, digit_height: int) -> QPoint:
         """*anchor*, or the label's own while it shows and the readout has
@@ -3305,20 +3467,7 @@ class ScoOverlay(QObject):
                 play_alert_sound(self._alert_sound)
 
     def _mask_own_label(self, image: QImage, region: QRect) -> None:
-        """Black out our own label in the capture so its text is never read
-        (it can sit over the readout for a moment while the head moves)."""
-        if not self.label.isVisible() or not region.width():
-            return
-        overlap = self.label.geometry().intersected(region)
-        if overlap.isEmpty():
-            return
-        scale = image.width() / region.width()
-        local = overlap.translated(-region.x(), -region.y())
-        painter = QPainter(image)
-        painter.fillRect(QRect(int(local.x() * scale), int(local.y() * scale),
-                               int(local.width() * scale) + 1, int(local.height() * scale) + 1),
-                         QColor(0, 0, 0))
-        painter.end()
+        mask_window(image, region, self.label)
 
     def _save_sample(self, image: QImage, text: str, where: QRect) -> None:
         """Keep one crop per distinct reading, named after the text read."""

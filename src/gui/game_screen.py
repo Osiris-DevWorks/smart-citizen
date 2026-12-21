@@ -29,6 +29,9 @@ logger = logging.getLogger(__name__)
 # fallback in case a build renames the class.
 GAME_WINDOW_CLASS = "CryENGINE"
 GAME_WINDOW_TITLE = "Star Citizen"
+# A File Explorer window is titled with the folder it shows (Windows 10), and
+# the game's own folder in AppData is called Star Citizen.
+EXPLORER_WINDOW_CLASS = "CabinetWClass"
 MONITOR_DEFAULTTONULL = 0
 # A size off by this many native pixels still matches (DPI rounding).
 SIZE_SLACK = 2
@@ -56,6 +59,7 @@ def _user32():
             "FindWindowW": ([wintypes.LPCWSTR, wintypes.LPCWSTR], wintypes.HWND),
             "MonitorFromWindow": ([wintypes.HWND, wintypes.DWORD], wintypes.HMONITOR),
             "GetMonitorInfoW": ([wintypes.HMONITOR, ctypes.POINTER(_MonitorInfoEx)], wintypes.BOOL),
+            "GetClassNameW": ([wintypes.HWND, wintypes.LPWSTR, ctypes.c_int], ctypes.c_int),
         })
     return _user32_dll
 
@@ -75,9 +79,15 @@ def find_game_window(user32=None) -> int:
     user32 = user32 or _user32()
     if not user32:
         return 0
-    hwnd = user32.FindWindowW(GAME_WINDOW_CLASS, None) \
-        or user32.FindWindowW(None, GAME_WINDOW_TITLE)
-    return int(hwnd or 0)
+    hwnd = user32.FindWindowW(GAME_WINDOW_CLASS, None)
+    if hwnd:
+        return int(hwnd)
+    hwnd = user32.FindWindowW(None, GAME_WINDOW_TITLE)
+    if not hwnd:
+        return 0
+    name = ctypes.create_unicode_buffer(64)
+    user32.GetClassNameW(hwnd, name, len(name))
+    return 0 if name.value == EXPLORER_WINDOW_CLASS else int(hwnd)
 
 
 def find_game_monitor(user32=None) -> Optional[GameMonitor]:

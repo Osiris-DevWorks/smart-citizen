@@ -262,10 +262,6 @@
       "ht": "",
       "at": "Faire un don via PayPal"
     },
-    "sco_btn": {
-      "ht": "",
-      "at": "Superposition"
-    },
     "sco_tooltip": {
       "ht": "",
       "at": "Démarrer ou arrêter la Superposition Smart Citizen (SCO) : décodage des signatures de minage et tiroir de plans par-dessus le jeu. Nécessite le mode fenêtré sans bordure."
@@ -3607,7 +3603,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Démarrez la superposition ici ou avec le bouton Superposition de la barre d'outils. Par-dessus le jeu, elle décode les signatures de scan minier, marque comme possédés les plans que vous obtenez et ouvre un tiroir pour chercher plans, minéraux et fabrications, trouver boutiques et routes commerciales et, avec la télémétrie du jeu activée, afficher votre vaisseau et votre joueur. Lancez le jeu en mode fenêtré sans bordure."
+        "at": "Démarrez la superposition ici ou avec le bouton Démarrer la superposition de la barre d'outils. Par-dessus le jeu, elle décode les signatures de scan minier, marque comme possédés les plans que vous obtenez et ouvre un tiroir pour chercher plans, minéraux et fabrications, trouver boutiques et routes commerciales et, avec la télémétrie du jeu activée, afficher votre vaisseau et votre joueur. Lancez le jeu en mode fenêtré sans bordure."
       }
     },
     "edit": {
@@ -3928,7 +3924,59 @@
     },
     "decoder_stopped": {
       "ht": "",
-      "at": "Le décodeur de scan minier s'est arrêté après une erreur. Redémarrez la superposition pour réessayer ; l'onglet Journal donne les détails."
+      "at": "Le décodeur de scan minier s'est arrêté après une erreur. Redémarrez la superposition pour réessayer, consultez l'onglet Journal pour les détails."
+    },
+    "scan_area_name": {
+      "ht": "",
+      "at": "Zone de scan"
+    },
+    "scan_area_title": {
+      "ht": "",
+      "at": "Faites glisser le cadre sur le nombre du scan"
+    },
+    "scan_area_help": {
+      "ht": "",
+      "at": "Scannez un rocher pour afficher le nombre, puis faites glisser le cadre dessus. Faites glisser un bord pour le redimensionner.\nLaissez un peu de place autour du nombre, car il bouge quand vous tournez la tête."
+    },
+    "scan_area_keys": {
+      "ht": "",
+      "at": "Flèches pour déplacer, Entrée pour enregistrer, Échap pour annuler"
+    },
+    "scan_area_find": {
+      "ht": "",
+      "at": "Détection auto"
+    },
+    "scan_area_reset": {
+      "ht": "",
+      "at": "Rétablir par défaut"
+    },
+    "scan_area_cancel": {
+      "ht": "",
+      "at": "Annuler"
+    },
+    "scan_area_save": {
+      "ht": "",
+      "at": "Enregistrer"
+    },
+    "scan_area_nothing": {
+      "ht": "",
+      "at": "Aucun nombre trouvé pour l'instant"
+    },
+    "scan_area_reads": {
+      "ht": "",
+      "at": "{number} trouvé : {result}"
+    },
+    "scan_area_unknown": {
+      "ht": "",
+      "at": "{number} trouvé, ne correspond à aucun minéral"
+    },
+    "scan_area_finding": {
+      "ht": "",
+      "at": "Recherche du nombre…"
+    },
+    "scan_area_not_found": {
+      "ht": "",
+      "at": "Aucun nombre de scan trouvé sur cet écran"
     },
     "telemetry_screen_game": {
       "ht": "",
@@ -4708,7 +4756,7 @@
     },
     "telemetry_off": {
       "ht": "",
-      "at": "La télémétrie du jeu est désactivée. Activez « Lire la télémétrie du jeu » dans l'onglet Superposition, puis redémarrez Star Citizen."
+      "at": "La télémétrie du jeu est désactivée. Activez la télémétrie du jeu dans l'onglet Superposition, puis redémarrez Star Citizen."
     },
     "telemetry_no_reader": {
       "ht": "",
@@ -4716,7 +4764,7 @@
     },
     "telemetry_waiting_game": {
       "ht": "",
-      "at": "En attente du jeu. Lancez Star Citizen et entrez en jeu. Si rien n'apparaît, redémarrez Star Citizen une fois avec la télémétrie activée."
+      "at": "En attente du jeu. Lancez Star Citizen et entrez en jeu. Si rien ne s'affiche, redémarrez Star Citizen une fois avec la télémétrie du jeu activée."
     },
     "telemetry_no_ship": {
       "ht": "",
@@ -4726,17 +4774,13 @@
       "ht": "",
       "at": "En attente des données de votre personnage."
     },
-    "telemetry_needs_5_0": {
-      "ht": "",
-      "at": "Cette version de Star Citizen n'envoie pas encore les FPS, le ping ni le shard. Il faut Star Citizen 5.0."
-    },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizen est lancé mais n'envoie pas de télémétrie. Dans Star Citizen 5.0, activez Game Telemetry dans les Options du jeu, FOIP. Si vous avez activé Lire la télémétrie du jeu pendant que le jeu tournait, redémarrez Star Citizen. Sinon, cette version du jeu n'offre peut-être pas encore de télémétrie."
+      "at": "Star Citizen est lancé mais n'envoie pas de télémétrie. Dans Star Citizen 5.0, activez « Game Telemetry » dans les Options du jeu -> COMMS, FOIP, VR & HEAD TRACKING. Si vous avez activé la télémétrie pendant que le jeu tournait, redémarrez Star Citizen. Sinon, cette version du jeu ne prend peut-être pas encore en charge la télémétrie."
     },
     "telemetry_unreadable": {
       "ht": "",
-      "at": "Star Citizen envoie une télémétrie que cette version de Smart Citizen ne sait pas lire. La télémétrie du jeu a changé. Vérifiez s'il existe une mise à jour de Smart Citizen."
+      "at": "La télémétrie du jeu a changé et cette version de Smart Citizen ne peut pas la lire. Vérifiez s'il existe une mise à jour de Smart Citizen.\nSi cela continue, signalez-nous le problème sur Discord."
     },
     "telemetry_g_force": {
       "ht": "",
@@ -4984,7 +5028,7 @@
     },
     "telemetry_status_live": {
       "ht": "",
-      "at": "Lecture en cours"
+      "at": "Connectée"
     },
     "telemetry_status_no_reader": {
       "ht": "",
@@ -5236,7 +5280,7 @@
     },
     "telemetry_debug_tip": {
       "ht": "",
-      "at": "Pas de FPS ni de ping ? Activez Debug Info de Game Telemetry dans les Options de Star Citizen, FOIP."
+      "at": "Pas de FPS ni de ping ? Activez « Game Telemetry Debug Info » dans les Options du jeu -> COMMS, FOIP, VR & HEAD TRACKING."
     },
     "commodity_sort_route": {
       "ht": "",
@@ -5260,11 +5304,11 @@
     },
     "readings_choose": {
       "ht": "",
-      "at": "Choisir les infos"
+      "at": "Sélectionner les infos"
     },
     "readings_title": {
       "ht": "",
-      "at": "{tab} : choisir les infos"
+      "at": "{tab} : sélectionner les infos"
     },
     "readings_show_all": {
       "ht": "",
@@ -5272,7 +5316,7 @@
     },
     "readings_all_hidden": {
       "ht": "",
-      "at": "Toutes les infos de cet onglet sont masquées. Cliquez sur l'engrenage pour choisir celles à afficher."
+      "at": "Toutes les infos de cet onglet sont masquées. Cliquez sur l'engrenage pour sélectionner celles à afficher."
     },
     "readings_name_mode": {
       "ht": "",
@@ -5348,13 +5392,17 @@
     }
   },
   "overlay": {
-    "title": {
-      "ht": "",
-      "at": "Superposition Smart Citizen"
-    },
     "desc": {
       "ht": "",
-      "at": "Fenêtres affichées par-dessus Star Citizen : le décodeur de scan minier et le tiroir des plans. Lancez le jeu en mode fenêtré sans bordure. La superposition lit seulement votre écran et Game.log, demande à Windows quelle fenêtre est au premier plan et si le pointeur est affiché et, si vous définissez un raccourci pour le tiroir, si sa touche et les touches Ctrl, Alt, Maj et Win sont enfoncées ; elle ne touche jamais au processus du jeu."
+      "at": "La superposition se compose de quelques simples fenêtres affichées par-dessus Star Citizen. Elle lit votre écran, Game.log et le mode de fenêtre enregistré du jeu. Elle ne lit les données officielles de télémétrie que si elles sont activées. Elle demande à Windows sur quel écran se trouve le jeu, quelle fenêtre est au premier plan et si le pointeur de la souris est affiché. Si vous définissez un raccourci pour le tiroir, elle vérifie aussi si ses touches ainsi que Ctrl, Alt, Maj et Win sont enfoncées. Elle ne touche jamais au processus du jeu."
+    },
+    "safety": {
+      "ht": "",
+      "at": "La superposition ne lit que votre écran, Game.log et la télémétrie officielle. Elle n'interagit jamais directement avec le jeu en dehors de la télémétrie officielle."
+    },
+    "safety_more": {
+      "ht": "",
+      "at": "Plus d'infos"
     },
     "start_btn": {
       "ht": "",
@@ -5364,17 +5412,57 @@
       "ht": "",
       "at": "Arrêter la superposition"
     },
-    "scan_group": {
+    "start_when": {
       "ht": "",
-      "at": "Décodeur de scan"
+      "at": "Démarrage auto"
     },
-    "drawer_group": {
+    "start_manual": {
       "ht": "",
-      "at": "Tiroir"
+      "at": "Désactivé"
     },
-    "blueprint_watch_group": {
+    "start_app": {
       "ht": "",
-      "at": "Plans depuis Game.log"
+      "at": "Avec Smart Citizen"
+    },
+    "start_game": {
+      "ht": "",
+      "at": "Avec Star Citizen"
+    },
+    "start_when_hint": {
+      "ht": "",
+      "at": "Smart Citizen doit être lancé. Avec Star Citizen, la superposition démarre avec le jeu et se ferme quand vous le quittez."
+    },
+    "status_off": {
+      "ht": "",
+      "at": "La superposition est arrêtée"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "La superposition est active"
+    },
+    "status_on_screen": {
+      "ht": "",
+      "at": "La superposition est active sur {screen}"
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "La superposition est démarrée, en attente de Star Citizen"
+    },
+    "status_not_borderless": {
+      "ht": "",
+      "at": "Star Citizen n'est pas réglé sur Sans bordure (Borderless). Si vous ne voyez pas la superposition en jeu, réglez le mode de fenêtre sur Sans bordure (Borderless) dans les paramètres graphiques du jeu."
+    },
+    "shows_group": {
+      "ht": "",
+      "at": "Fonctions de la superposition"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "Minéraux cibles"
+    },
+    "looks_group": {
+      "ht": "",
+      "at": "Aperçu"
     },
     "telemetry_group": {
       "ht": "",
@@ -5384,13 +5472,65 @@
       "ht": "",
       "at": "Décodeur de scan minier"
     },
+    "scan_decoder_about": {
+      "ht": "",
+      "at": "Lit les signatures de scan et affiche le type et le nombre de gisements sous le nombre."
+    },
+    "set_scan_area": {
+      "ht": "",
+      "at": "Définir la zone…"
+    },
+    "set_scan_area_hint": {
+      "ht": "",
+      "at": "Ouvre un cadre sur votre écran. Faites-le glisser sur le nombre du scan en jeu, le décodeur lira et affichera à cet endroit. Utilisez ceci si la taille de votre écran, votre vaisseau ou votre champ de vision place le nombre ailleurs."
+    },
+    "reset_scan_area": {
+      "ht": "",
+      "at": "Réinitialiser la zone"
+    },
+    "reset_scan_area_hint": {
+      "ht": "",
+      "at": "Remet la zone de scan à sa position par défaut."
+    },
+    "watching": {
+      "ht": "",
+      "at": "Minéraux cibles :"
+    },
+    "watching_none": {
+      "ht": "",
+      "at": "Aucun sélectionné"
+    },
+    "watching_more": {
+      "ht": "",
+      "at": "{names} et {count} de plus"
+    },
+    "watch_choose": {
+      "ht": "",
+      "at": "Sélectionner…"
+    },
+    "watch_title": {
+      "ht": "",
+      "at": "Minéraux cibles"
+    },
+    "watch_hint": {
+      "ht": "",
+      "at": "Vous recevrez une alerte quand vous scannerez l'un d'eux."
+    },
+    "watch_search": {
+      "ht": "",
+      "at": "Rechercher"
+    },
+    "watch_clear": {
+      "ht": "",
+      "at": "Tout effacer"
+    },
     "scan_decoder_hint": {
       "ht": "",
       "at": "Lit la signature de scan sous le radar et affiche le type et le nombre de gisements en dessous."
     },
     "label_size": {
       "ht": "",
-      "at": "Taille du texte du scan :"
+      "at": "Taille du texte du scan"
     },
     "size_small": {
       "ht": "",
@@ -5408,17 +5548,13 @@
       "ht": "",
       "at": "Très grand"
     },
-    "alerts_title": {
-      "ht": "",
-      "at": "Quand un minéral surveillé ou de la récupération est scanné :"
-    },
     "alert_glow": {
       "ht": "",
       "at": "Lueur"
     },
     "alert_glow_hint": {
       "ht": "",
-      "at": "Une lueur pulsante autour de l'étiquette tant qu'elle s'affiche."
+      "at": "Ajoute un halo pulsé autour du texte du scan."
     },
     "alert_flash": {
       "ht": "",
@@ -5426,7 +5562,7 @@
     },
     "alert_flash_hint": {
       "ht": "",
-      "at": "L'étiquette clignote trois fois quand la cible est lue pour la première fois."
+      "at": "Fait clignoter le texte du scan trois fois quand vous scannez un minéral cible pour la première fois."
     },
     "alert_color": {
       "ht": "",
@@ -5434,7 +5570,7 @@
     },
     "alert_color_hint": {
       "ht": "",
-      "at": "Le texte de l'étiquette devient vert vif."
+      "at": "Passe le texte du scan en vert vif."
     },
     "alert_bigger": {
       "ht": "",
@@ -5442,7 +5578,7 @@
     },
     "alert_bigger_hint": {
       "ht": "",
-      "at": "Le texte de l'étiquette est une fois et demie plus grand."
+      "at": "Agrandit le texte du scan de 50 %."
     },
     "alert_sound": {
       "ht": "",
@@ -5450,11 +5586,7 @@
     },
     "alert_sound_hint": {
       "ht": "",
-      "at": "Le son choisi quand la cible est lue pour la première fois."
-    },
-    "alert_sound_choice": {
-      "ht": "",
-      "at": "Son d'alerte :"
+      "at": "Joue le son sélectionné quand vous scannez un minéral cible pour la première fois."
     },
     "sound_default": {
       "ht": "",
@@ -5522,63 +5654,79 @@
     },
     "sound_preview": {
       "ht": "",
-      "at": "Écouter"
+      "at": "Tester"
     },
     "sound_preview_hint": {
       "ht": "",
-      "at": "Joue le son choisi. Les sons Windows suivent votre modèle de sons Windows : un son réglé sur (Aucun) reste muet."
+      "at": "Joue le son sélectionné. Les sons Windows suivent votre modèle de sons Windows, ceux réglés sur (Aucun) y restent donc muets."
     },
     "live_blueprint_watch": {
       "ht": "",
       "at": "Marquer les nouveaux plans comme possédés"
     },
+    "live_blueprint_watch_about": {
+      "ht": "",
+      "at": "Mise à jour automatique pendant que la superposition est active"
+    },
     "live_blueprint_watch_hint": {
       "ht": "",
-      "at": "Pendant que la superposition tourne, les plans reçus en jeu sont lus dans Game.log et marqués comme possédés."
+      "at": "Lit les nouveaux plans dans Game.log pendant que la superposition est active et les marque comme possédés."
     },
     "drawer": {
       "ht": "",
       "at": "Tiroir de la superposition"
     },
+    "drawer_about": {
+      "ht": "",
+      "at": "Un tiroir ancré au bord de l'écran. Désactivez-le pour le masquer avec ses sections."
+    },
     "drawer_hint": {
       "ht": "",
-      "at": "Un tiroir ancré au bord de l'écran, à la position choisie ci-dessous. Désactivez-le pour le masquer avec ses sections."
+      "at": "Un tiroir au bord de votre écran, sélectionnez sa position dans l'aperçu. Désactivez-le pour masquer le tiroir et tous ses onglets."
     },
     "drawer_minerals": {
       "ht": "",
       "at": "Minéraux"
     },
+    "drawer_minerals_about": {
+      "ht": "",
+      "at": "Emplacements des minéraux et minéraux cibles"
+    },
     "drawer_minerals_hint": {
       "ht": "",
-      "at": "Tapez un minéral pour voir où le trouver, par système stellaire, ou un lieu pour voir ses minéraux."
+      "at": "Cherchez un minéral pour voir où le trouver, ou un lieu pour voir ses minéraux."
     },
     "drawer_crafting": {
       "ht": "",
       "at": "Fabrication"
     },
+    "drawer_crafting_about": {
+      "ht": "",
+      "at": "Plans possédés, matériaux des objets et commandes de fabrication"
+    },
     "drawer_crafting_hint": {
       "ht": "",
-      "at": "Plans, Rechercher et Fabriquer : cochez les plans que vous possédez, voyez ce qu'il faut pour un objet et préparez une commande de fabrication. Nécessite une extraction DataForge."
+      "at": "Cochez les plans que vous possédez, cherchez ce qu'il faut pour un objet et préparez une commande de fabrication. Nécessite l'extraction de DataForge."
     },
     "drawer_finder": {
       "ht": "",
       "at": "Recherche d'objets"
     },
+    "drawer_finder_about": {
+      "ht": "",
+      "at": "Boutiques et prix des objets et des vaisseaux"
+    },
     "drawer_finder_hint": {
       "ht": "",
-      "at": "Tapez un objet pour voir quelles boutiques le vendent, où elles se trouvent et à quel prix. Les données de boutiques viennent d'UEX par Internet et sont signalées par les joueurs."
+      "at": "Cherchez un objet ou un vaisseau pour voir quelles boutiques le vendent et à quel prix. Les données des boutiques viennent d'UEX par Internet et sont signalées par les joueurs."
     },
-    "drawer_position": {
+    "transparency": {
       "ht": "",
-      "at": "Position du tiroir :"
+      "at": "Transparence"
     },
-    "panel_opacity": {
+    "transparency_hint": {
       "ht": "",
-      "at": "Opacité des panneaux :"
-    },
-    "panel_opacity_hint": {
-      "ht": "",
-      "at": "Opacité du tiroir et de ses onglets détachés au-dessus du jeu. Le texte reste net quel que soit le réglage."
+      "at": "Transparence du tiroir et de ses fenêtres séparées par-dessus le jeu. Le texte reste net à tous les réglages."
     },
     "panel_opacity_value": {
       "ht": "",
@@ -5618,7 +5766,31 @@
     },
     "drawer_hotkey": {
       "ht": "",
-      "at": "Raccourci du tiroir :"
+      "at": "Raccourci du tiroir"
+    },
+    "hotkey_placeholder": {
+      "ht": "",
+      "at": "Cliquez pour définir un raccourci"
+    },
+    "show_sample": {
+      "ht": "",
+      "at": "Aperçu de la superposition"
+    },
+    "hide_sample": {
+      "ht": "",
+      "at": "Masquer l'aperçu ({seconds} s)"
+    },
+    "show_sample_hint": {
+      "ht": "",
+      "at": "Affiche le résultat du scan et le tiroir sur votre écran pendant 10 secondes, comme en jeu. Star Citizen n'a pas besoin d'être lancé."
+    },
+    "telemetry_summary_off": {
+      "ht": "",
+      "at": "Désactivée. Activez-la pour afficher la télémétrie du vaisseau et du joueur."
+    },
+    "telemetry_summary_on": {
+      "ht": "",
+      "at": "Activée. Mise à jour pendant que la superposition est active."
     },
     "drawer_hotkey_clear": {
       "ht": "",
@@ -5626,31 +5798,63 @@
     },
     "drawer_hotkey_hint": {
       "ht": "",
-      "at": "Ouvre et ferme le tiroir depuis le jeu, sur la dernière section utilisée. En jeu, maintenez toujours F pour vous servir de la souris dedans. Cliquez dans la case, puis appuyez sur les touches ensemble, par exemple Alt+8. Star Citizen reçoit quand même ces touches : choisissez donc une combinaison que vous n'utilisez pas en jeu."
+      "at": "Ouvre et ferme le tiroir en jeu. Cliquez sur la case puis appuyez sur vos touches ensemble, par exemple Alt+8. Star Citizen reçoit aussi ces touches, choisissez donc une combinaison que vous n'utilisez pas en jeu. Il faut toujours maintenir F pour utiliser la souris."
     },
     "hotkey_taken": {
       "ht": "",
-      "at": "Windows a refusé ce raccourci. Un autre programme l'utilise peut-être déjà ; choisissez-en un autre."
+      "at": "Ce raccourci n'est pas disponible, un autre programme l'utilise peut-être. Essayez-en un autre."
     },
     "hotkey_unsupported": {
       "ht": "",
-      "at": "Ceci ne peut pas servir de raccourci. Maintenez Ctrl, Alt ou Win avec une lettre, un chiffre, un symbole, Espace, Tab ou une touche de navigation (flèches, Origine, Fin, Page préc./suiv., Inser, Suppr), et Maj aussi si vous voulez. Une touche F ou Pause fonctionne aussi seule."
+      "at": "Ceci ne peut pas servir de raccourci. Utilisez Ctrl, Alt ou Win avec une lettre, un chiffre, un symbole, Espace, Tab ou une touche de navigation, Maj est facultative. Une touche F ou Pause fonctionne aussi seule."
     },
     "drawer_commodity": {
       "ht": "",
       "at": "Marchandises"
     },
+    "drawer_commodity_about": {
+      "ht": "",
+      "at": "Où acheter et vendre des marchandises, et les meilleures routes commerciales"
+    },
     "drawer_commodity_hint": {
       "ht": "",
-      "at": "Saisissez une marchandise pour voir où l'acheter et la vendre, et les meilleures routes commerciales. Les prix viennent d'UEX par Internet et sont signalés par les joueurs."
+      "at": "Cherchez une marchandise pour voir où l'acheter et la vendre et les meilleures routes commerciales. Les prix viennent d'UEX par Internet et sont signalés par les joueurs."
     },
     "drawer_layouts": {
       "ht": "",
       "at": "Dispositions"
     },
+    "drawer_layouts_about": {
+      "ht": "",
+      "at": "Passez d'une disposition enregistrée à l'autre"
+    },
+    "place_drawer": {
+      "ht": "",
+      "at": "Ancré"
+    },
+    "place_window": {
+      "ht": "",
+      "at": "Détaché"
+    },
+    "place_hint": {
+      "ht": "",
+      "at": "Une fenêtre séparée peut aller n'importe où, même sur un autre écran. Faites-la glisser par son titre, cliquez sur le X pour la remettre dans le tiroir."
+    },
+    "needs_telemetry": {
+      "ht": "",
+      "at": "Nécessite la télémétrie du jeu"
+    },
+    "needs_telemetry_hint": {
+      "ht": "",
+      "at": "Aller au réglage Télémétrie du jeu."
+    },
+    "picture_hint": {
+      "ht": "",
+      "at": "Sélectionnez la position du tiroir en cliquant sur l'un des cercles"
+    },
     "drawer_layouts_hint": {
       "ht": "",
-      "at": "L'onglet où vous enregistrez et utilisez les dispositions des onglets détachés."
+      "at": "Enregistrez et chargez des dispositions pour les onglets dans des fenêtres séparées."
     },
     "item_tags": {
       "ht": "",
@@ -5658,27 +5862,35 @@
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Affiche les noms d'objets dans Fabrication comme le jeu les affiche, avec leurs balises du Générateur d'étiquettes. Les recherches trouvent aussi le texte des balises."
+      "at": "Affiche les noms des objets dans Fabrication avec leurs balises du Générateur d'étiquettes, comme en jeu. Vous pouvez aussi chercher par balise."
     },
     "layouts_group": {
       "ht": "",
-      "at": "Dispositions des onglets détachés"
+      "at": "Dispositions enregistrées"
+    },
+    "layouts_summary_none": {
+      "ht": "",
+      "at": "Aucune enregistrée"
+    },
+    "layouts_summary": {
+      "ht": "",
+      "at": "Enregistrées : {count}"
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Maintenez un onglet du tiroir et faites-le glisser hors du tiroir pour lui donner sa propre fenêtre. Faites glisser le titre de la fenêtre sur le tiroir, ou cliquez sur son X, pour le remettre. Sur l'écran du jeu, la fenêtre flotte au-dessus du jeu ; sur un autre écran, c'est une fenêtre normale. Enregistrez l'emplacement de vos fenêtres comme disposition, puis changez de disposition ici ou dans l'onglet Dispositions du tiroir. Les dispositions restent sur ce PC."
+      "at": "Faites glisser un onglet hors du tiroir pour en faire une fenêtre séparée, ramenez-la ou cliquez sur le X pour la remettre dans le tiroir. Les fenêtres peuvent être au-dessus du jeu ou sur un autre écran. Enregistrez l'emplacement de vos fenêtres comme disposition, puis changez de disposition ici ou dans l'onglet Dispositions du tiroir. Les dispositions ne sont enregistrées que sur ce PC."
     },
     "layouts_empty": {
       "ht": "",
-      "at": "Aucune disposition enregistrée."
+      "at": "Aucune disposition enregistrée"
     },
     "layout_use": {
       "ht": "",
-      "at": "Utiliser"
+      "at": "Charger"
     },
     "layout_save_as": {
       "ht": "",
-      "at": "Enregistrer l'actuelle sous…"
+      "at": "Enregistrer la disposition actuelle…"
     },
     "layout_rename": {
       "ht": "",
@@ -5714,7 +5926,7 @@
     },
     "arrange_on": {
       "ht": "",
-      "at": "Disposer sur"
+      "at": "Disposer les onglets sur"
     },
     "arrange_as": {
       "ht": "",
@@ -5726,15 +5938,15 @@
     },
     "put_all_back": {
       "ht": "",
-      "at": "Remettre tous les onglets"
+      "at": "Réinitialiser les onglets"
     },
     "read_telemetry": {
       "ht": "",
-      "at": "Lire la télémétrie du jeu"
+      "at": "Activer la télémétrie du jeu"
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Désactivé par défaut. Dans Star Citizen 5.0, activez aussi Game Telemetry dans les Options du jeu, FOIP (Actions peut rester désactivé). Smart Citizen lit la phrase secrète dans votre profil de jeu. Il ajoute aussi trois lignes au user.cfg du jeu, et le désactiver les retire. Redémarrez Star Citizen après un changement. Smart Citizen lit seulement les données et n'envoie jamais rien au jeu. L'activer active aussi les onglets Vaisseau, Joueur et Info."
+      "at": "Activez ceci pour que Smart Citizen affiche la télémétrie du vaisseau et du joueur, pour plus de télémétrie activez aussi « Game Telemetry Debug Info » dans les Options du jeu -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen lit la phrase secrète dans votre profil de jeu. Il ajoute aussi trois lignes au user.cfg du jeu pour activer la télémétrie, la désactiver les retire. Redémarrez Star Citizen après tout changement. Activer la télémétrie active aussi les onglets Vaisseau, Joueur et Infos."
     },
     "telemetry_status": {
       "ht": "",
@@ -5746,27 +5958,39 @@
     },
     "drawer_ship": {
       "ht": "",
-      "at": "Vaisseau"
+      "at": "Télémétrie du vaisseau"
+    },
+    "drawer_ship_about": {
+      "ht": "",
+      "at": "Boucliers, coque, carburant et vitesse"
     },
     "drawer_ship_hint": {
       "ht": "",
-      "at": "Votre vaisseau via la télémétrie : vitesse, boucliers, coque, carburant, voyants et énergie. Nécessite « Lire la télémétrie du jeu »."
+      "at": "Affiche la vitesse, les boucliers, la coque, le carburant, les voyants et l'énergie de votre vaisseau. Nécessite la télémétrie du jeu."
     },
     "drawer_player": {
       "ht": "",
-      "at": "Joueur"
+      "at": "Télémétrie du joueur"
+    },
+    "drawer_player_about": {
+      "ht": "",
+      "at": "Votre portefeuille, votre position et vos signes vitaux"
     },
     "drawer_player_hint": {
       "ht": "",
-      "at": "Vous via la télémétrie : portefeuille, lieu, constantes vitales et environnement. Nécessite « Lire la télémétrie du jeu »."
+      "at": "Affiche votre portefeuille, votre position, vos signes vitaux et votre environnement. Nécessite la télémétrie du jeu."
     },
     "drawer_info": {
       "ht": "",
       "at": "Infos"
     },
+    "drawer_info_about": {
+      "ht": "",
+      "at": "Horloge mondiale, minuteur des hangars exécutifs, FPS et ping"
+    },
     "drawer_info_hint": {
       "ht": "",
-      "at": "Comment tourne le jeu (FPS, ping, serveur), le canal, la langue et l'état d'application de Smart Citizen, et l'âge de ses données."
+      "at": "Affiche les FPS, le ping et le serveur, le canal, la langue et l'état d'application de Smart Citizen, et l'âge de ses données."
     },
     "passphrase_placeholder": {
       "ht": "",
@@ -5778,7 +6002,7 @@
     },
     "passphrase_hint": {
       "ht": "",
-      "at": "Star Citizen a refusé la phrase secrète de son profil. Dans le jeu, ouvrez Options, FOIP, copiez la Passphrase et collez-la ici."
+      "at": "Star Citizen n'a pas accepté la phrase secrète de votre profil de jeu. Copiez la phrase secrète (Passphrase) dans les Options du jeu -> COMMS, FOIP, VR & HEAD TRACKING et collez-la ici."
     },
     "passphrase_from_profile": {
       "ht": "",
@@ -5786,19 +6010,15 @@
     },
     "passphrase_pasted": {
       "ht": "",
-      "at": "Phrase secrète : celle collée ici"
+      "at": "Phrase secrète"
     },
     "choose_readings": {
       "ht": "",
-      "at": "Choisir les infos…"
-    },
-    "choose_readings_hint": {
-      "ht": "",
-      "at": "Choisissez les infos affichées par les onglets Vaisseau, Joueur et Infos. L'engrenage de chaque onglet fait de même."
+      "at": "Sélectionner les infos…"
     },
     "choose_readings_title": {
       "ht": "",
-      "at": "Choisir les infos"
+      "at": "Sélectionner les infos"
     },
     "choose_readings_close": {
       "ht": "",

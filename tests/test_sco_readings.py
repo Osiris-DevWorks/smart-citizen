@@ -1,13 +1,15 @@
 """4.0.0: choosing which readings the SCO drawer's Ship, Player and Info tabs
 show. The catalogue (``sco_telemetry.READINGS``), the saved hidden set, each
 tab hiding what is unticked, the gear's picker, the drawer passing it on and
-the Overlay tab's Choose readings window."""
+the Overlay tab's Select readings window."""
 import json
 from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
 from PyQt6.QtCore import Qt
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QToolButton
 
 from src.gui import sco_telemetry as gt
 from src.gui.overlay_tab import OverlayTab, ReadingsDialog
@@ -15,6 +17,7 @@ from src.gui.sco_telemetry import (
     READINGS, InfoSection, PlayerSection, ReadingsTree, ShipSection, group_leaves,
     reading_id, tab_leaves,
 )
+from src.utils import i18n
 from src.utils.i18n import tr
 from src.utils.sc_telemetry import (
     ContractInfo, GameInfo, PlayerState, ShipState, TelemetrySnapshot,
@@ -22,6 +25,9 @@ from src.utils.sc_telemetry import (
 from src.utils.settings import AppSettings
 
 pytestmark = [pytest.mark.unit]
+
+LANGUAGES = sorted(path.parent.name for path in (
+    Path(__file__).parent.parent / "languages").glob("*/ui.json"))
 
 SHIP = ShipState(name="Cutlass Black", manufacturer="Drake", master_mode="nav", speed=212.0,
                  g_force=1.5, shields=0.9, shield_faces=(0.9, 0.8, 1.0, 0.7), hull=0.8,
@@ -84,8 +90,8 @@ class TestCatalogue:
         keys = [name for name in json.loads(Path("languages/english/ui.json").read_text(
             encoding="utf-8"))["sco"] if name.startswith("readings_")]
         keys = [("sco", name) for name in keys] + [
-            ("overlay", name) for name in ("choose_readings", "choose_readings_hint",
-                                           "choose_readings_title", "choose_readings_close")]
+            ("overlay", name) for name in ("choose_readings", "choose_readings_title",
+                                           "choose_readings_close")]
         for folder in Path("languages").iterdir():
             if not (folder / "ui.json").exists() or folder.name == "english":
                 continue
@@ -280,12 +286,18 @@ class TestOverlayTab:
     def test_choose_readings_opens_the_three_lists(self, qapp, json_backend, english_ui):
         AppSettings.set_sco_hidden_readings({"ship.lights"})
         tab = OverlayTab()
-        assert tab._readings_btn.text() == tr("overlay.choose_readings")
+        # A gear on each one's row, as on the drawer's own tabs (4.0.1).
+        assert list(tab._gears) == ["drawer_ship", "drawer_player", "drawer_info"]
+        assert {g.toolTip() for g in tab._gears.values()} == {tr("overlay.choose_readings")}
         got = []
         tab.readings_changed.connect(got.append)
-        tab.open_readings()
+        tab._checks["drawer_player"].setChecked(True)
+        tab._gears["drawer_player"].click()
         dialog = tab._readings_dialog
         assert isinstance(dialog, ReadingsDialog) and dialog.isVisible()
+        assert dialog._tabs.currentWidget() is dialog.trees["player"]
+        tab.open_readings("info")
+        assert dialog._tabs.currentWidget() is dialog.trees["info"]
         assert [dialog._tabs.tabText(i) for i in range(3)] == [
             tr("overlay.drawer_ship"), tr("overlay.drawer_player"), tr("overlay.drawer_info")]
         assert dialog.trees["ship"]._items["ship.lights"].checkState(0) == Qt.CheckState.Unchecked
@@ -297,6 +309,22 @@ class TestOverlayTab:
         assert dialog.trees["ship"]._items["ship.lights"].checkState(0) == Qt.CheckState.Checked
         dialog.close()
         tab.deleteLater()
+
+    @pytest.mark.parametrize("language", LANGUAGES)
+    def test_the_three_names_show_whole(self, qapp, english_ui, language):
+        """The window is as wide as they need, also when the language changes
+        while it is open: arrows would cover the last one."""
+        dialog = ReadingsDialog(())
+        dialog.show()
+        for name in (language, "english", language):
+            i18n.set_language(name)
+            dialog.retranslate_ui()
+            QTest.qWait(20)
+            names = dialog._tabs.tabBar()
+            assert names.tabRect(2).right() < names.width(), [names.tabText(i) for i in range(3)]
+            assert not any(arrow.isVisible() for arrow in names.findChildren(QToolButton))
+        dialog.close()
+        dialog.deleteLater()
 
 
 def test_main_window_saves_and_spreads_a_change(json_backend):

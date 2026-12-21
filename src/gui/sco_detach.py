@@ -129,6 +129,9 @@ PANEL_NAME = "scoDrawerPanel"
 # A detached window's smallest size, and its size when first dropped.
 DETACHED_MIN_SIZE = QSize(240, 160)
 DETACHED_DEFAULT_SIZE = QSize(DRAWER_PANEL_WIDTH, 520)
+# Windows opened from the Overlay tab: how far each sits in from the corner and
+# from the one before, and after how many it starts at the corner again.
+NEW_WINDOW_STEP, NEW_WINDOW_STEPS = 36, 6
 # Gap between arranged windows and from the work area's edges, and a
 # Single column window's width.
 ARRANGE_GAP = 8
@@ -221,6 +224,21 @@ def arranged_state(names: list[str], mode: str, screen_key: str,
     rects = arrange_rects(screen.availableGeometry(), mode, len(names), side)
     return DetachedTabs({name: (r.x(), r.y(), r.width(), r.height())
                          for name, r in zip(names, rects)}, mode, screen_key)
+
+
+def new_window_rect(already: int, screen: Optional[QScreen], drawer_edge: str) -> QRect:
+    """Where a tab given its own window from the Overlay tab opens on *screen*
+    (None: the primary screen): near the top across from the drawer, clear of
+    the middle of the screen, a step on from each of the *already* there."""
+    screen = screen or QGuiApplication.primaryScreen()
+    size = DETACHED_DEFAULT_SIZE
+    if screen is None:
+        return QRect(QPoint(0, 0), size)
+    area = screen.availableGeometry()
+    in_by = NEW_WINDOW_STEP * (1 + already % NEW_WINDOW_STEPS)
+    x = (area.right() + 1 - size.width() - in_by if drawer_edge == "left"
+         else area.x() + in_by)
+    return QRect(QPoint(x, area.y() + in_by), size)
 
 
 def kept_on_screen(rect: QRect, fallback: Optional[QScreen]) -> QRect:
@@ -323,7 +341,7 @@ class DetachedSectionWindow(QWidget):
         self.floating = True
         self.pass_through = False
         self._colors = colors
-        # Its fill on the game's screen, the drawer's (the Panel opacity, #634).
+        # Its fill on the game's screen, the drawer's (the Transparency, #634).
         self._alpha = alpha
         # Where the pointer holds the title while it moves the window.
         self._drag_from: Optional[QPoint] = None
@@ -402,7 +420,7 @@ class DetachedSectionWindow(QWidget):
         self._word_full_screen()
 
     def set_alpha(self, alpha: int) -> None:
-        """The fill on the game's screen (the drawer's Panel opacity, #634).
+        """The fill on the game's screen (the drawer's Transparency, #634).
         Off it the window stays solid."""
         self._alpha = alpha
         self.apply_colors(self._colors)
@@ -742,5 +760,5 @@ class LayoutsPage(QWidget):
 
 def window_background(colors: OverlayColors, floating: bool, alpha: int = DRAWER_ALPHA) -> str:
     """The colour a detached window is filled with (tests read it): *alpha*,
-    the drawer's Panel opacity, on the game's screen, solid elsewhere."""
+    the drawer's Transparency, on the game's screen, solid elsewhere."""
     return _rgba(colors.background, alpha if floating else SOLID_ALPHA)

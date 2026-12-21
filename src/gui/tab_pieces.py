@@ -313,6 +313,21 @@ def row_button() -> QPushButton:
     return button
 
 
+class RowButton(QPushButton):
+    """A button at the end of a row, *least* px wide or more."""
+
+    def __init__(self, least: int = 0, parent=None):
+        super().__init__(parent)
+        self._least = least
+        self.setStyleSheet(f"padding: 3px {BUTTON_GAP}px;")
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        # Not a minimum width: a narrow window could then squeeze a button
+        # down to it, and cut a text that needs more.
+        return super().sizeHint().expandedTo(QSize(self._least, 0))
+
+
+
 class RowPicker(NoScrollComboBox):
     """A drop-down at the end of a row, with the gap a button has around its
     text. The style's own is half of that, so the text sat against the edge

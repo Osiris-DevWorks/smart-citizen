@@ -58,14 +58,15 @@ Smart Citizen n'effectue de requêtes réseau sortantes que dans six cas :
 
 La superposition reste désactivée tant que vous ne la lancez pas. Pendant qu'elle tourne, tout ce qu'elle lit reste sur votre ordinateur :
 
-- **Écran** — elle capture une petite zone autour de l'affichage du scanner minier pour lire le nombre du signal. Les captures sont lues en mémoire et ne sont pas enregistrées.
+- **Écran** — elle capture une petite zone autour de l'affichage du scanner minier pour lire le nombre du signal. **Détection auto**, dans la fenêtre « Définir la zone », cherche le nombre sur tout l'écran. Les captures sont lues en mémoire et ne sont pas enregistrées.
 - **Game.log** — elle lit le journal de Star Citizen pour trouver les plans que vous recevez.
-- **Windows** — elle demande à Windows quelle fenêtre est au premier plan et si le pointeur de la souris est affiché, pour que le tiroir laisse passer vos clics vers le jeu pendant que vous visez.
+- **Windows** — elle demande à Windows quelle fenêtre est au premier plan et si le pointeur de la souris est affiché, pour que le tiroir laisse passer vos clics vers le jeu pendant que vous visez. Elle demande aussi sur quel écran se trouve le jeu. L'onglet Superposition le demande aussi tant que vous l'avez ouvert, tout comme **Démarrage auto** avec Star Citizen, pour savoir quand le jeu démarre et se ferme.
+- **Mode de fenêtre** — l'onglet Superposition lit le mode de fenêtre enregistré dans votre profil de jeu, pour vous avertir si le jeu n'est pas réglé sur Sans bordure (Borderless).
 - **Raccourci du tiroir** — seulement si vous en définissez un. Quand Star Citizen est au premier plan, elle demande à Windows si la touche du raccourci est enfoncée, et les touches Ctrl, Alt, Maj et Win seulement quand elle l'est. Elle ne demande l'état d'aucune autre touche et ne reçoit jamais ce que vous tapez.
 
 Elle ne lit jamais la mémoire du jeu, ne s'y accroche ni ne s'y injecte jamais, et ne lui envoie jamais d'entrée.
 
-**Lire la télémétrie du jeu**, dans l'onglet Superposition, reste désactivé tant que vous ne l'activez pas. Une fois activé, Smart Citizen ajoute trois lignes au `user.cfg` de Star Citizen dans chaque canal installé (le désactiver les retire), et pendant que la superposition tourne, il lit le flux de télémétrie que le jeu propose lui-même sur ce PC (127.0.0.1, port 2942) pour remplir les onglets Vaisseau, Joueur et Infos du tiroir. Il ne fait que lire ce flux : il n'envoie jamais de commande ni d'entrée au jeu, et rien de ce qu'il lit ne quitte votre ordinateur. Dans Star Citizen 5.0, il lit aussi la phrase secrète du flux dans votre profil de jeu à chaque connexion et ne l'envoie qu'au jeu sur ce PC. Une phrase secrète collée dans l'onglet Superposition est gardée dans les réglages de Smart Citizen sur ce PC, et n'est jamais exportée ni synchronisée.
+**Activer la télémétrie du jeu**, dans l'onglet Superposition, reste désactivé tant que vous ne l'activez pas. Une fois activé, Smart Citizen ajoute trois lignes au `user.cfg` de Star Citizen dans chaque canal installé (le désactiver les retire), et pendant que la superposition tourne, il lit le flux de télémétrie que le jeu propose lui-même sur ce PC (127.0.0.1, port 2942) pour remplir les onglets Vaisseau, Joueur et Infos du tiroir. Il ne fait que lire ce flux : il n'envoie jamais de commande ni d'entrée au jeu, et rien de ce qu'il lit ne quitte votre ordinateur. Dans Star Citizen 5.0, il lit aussi la phrase secrète du flux dans votre profil de jeu à chaque connexion et ne l'envoie qu'au jeu sur ce PC. Une phrase secrète collée dans l'onglet Superposition est gardée dans les réglages de Smart Citizen sur ce PC, et n'est jamais exportée ni synchronisée.
 
 ### Ce que Smart Citizen ne fait **pas**
 

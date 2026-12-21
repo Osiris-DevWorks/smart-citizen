@@ -1,4 +1,4 @@
-"""The Overlay tab's Panel opacity (#634): the setting, the slider, and the
+"""The Overlay tab's Transparency (#634): the setting, the slider, and the
 fill it gives the drawer and its detached tabs,
 while text, outlines and the scan label keep their own look."""
 
@@ -12,7 +12,7 @@ from PyQt6.QtCore import QRect
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.gui import sco_detach as sd  # noqa: E402
-from src.gui.overlay_tab import OpacitySlider, OverlayTab  # noqa: E402
+from src.gui.overlay_tab import OverlayTab, TransparencySlider  # noqa: E402
 from src.gui.sco_overlay import (  # noqa: E402
     DRAWER_ALPHA, DRAWER_HANDLE_SELECTED_ALPHA, ODW_OVERLAY_COLORS, BlueprintDrawer,
     _rgba, panel_alpha,
@@ -73,10 +73,25 @@ def test_percent_to_alpha():
 def test_the_slider_reads_the_saved_value_and_its_range(qapp, json_backend):
     AppSettings.set_sco_panel_opacity(40)
     tab = OverlayTab()
-    slider = tab._opacity_slider
-    assert isinstance(slider, OpacitySlider)
-    assert (slider.minimum(), slider.maximum(), slider.value()) == (20, 100, 40)
-    assert tab._opacity_value.text() == "40%"
+    slider = tab._transparency_slider
+    assert isinstance(slider, TransparencySlider)
+    assert (slider.minimum(), slider.maximum(), slider.value()) == (0, 80, 60)
+    assert tab._transparency_value.text() == "60%"
+
+
+def test_it_is_called_transparency_and_goes_that_way(qapp, json_backend, english_ui):
+    """4.0.1: the setting says how solid the drawer is, the slider how
+    see-through, so further right is a fainter drawer and a bigger number."""
+    tab = OverlayTab()
+    assert tab._transparency_label.text() == "Transparency"
+    assert tab._transparency_value.text() == "30%"          # the default, 70% solid
+    fills = []
+    tab.panel_opacity_changed.connect(lambda percent: fills.append(panel_alpha(percent)))
+    for percent in (0, 40, 80):
+        tab._transparency_slider.setValue(percent)
+        assert tab._transparency_value.text() == f"{percent}%"
+        assert tab._picture._opacity == 100 - percent
+    assert fills == sorted(fills, reverse=True) and fills[0] == 255
 
 
 def test_moving_it_applies_at_once_and_saves(qapp, json_backend):
@@ -85,10 +100,10 @@ def test_moving_it_applies_at_once_and_saves(qapp, json_backend):
     options = []
     tab.panel_opacity_changed.connect(seen.append)
     tab.options_changed.connect(lambda: options.append(True))
-    tab._opacity_slider.setValue(35)
+    tab._transparency_slider.setValue(65)
     assert seen == [35]
     assert AppSettings.get_sco_panel_opacity() == 35
-    assert tab._opacity_value.text() == "35%"
+    assert tab._transparency_value.text() == "65%"
     assert options == []                  # never the heavier options handler
 
 
@@ -96,20 +111,20 @@ def test_a_value_between_steps_snaps(qapp, json_backend):
     tab = OverlayTab()
     seen = []
     tab.panel_opacity_changed.connect(seen.append)
-    tab._opacity_slider.setValue(43)
-    assert tab._opacity_slider.value() == 45
-    assert seen == [45]
-    assert AppSettings.get_sco_panel_opacity() == 45
+    tab._transparency_slider.setValue(43)
+    assert tab._transparency_slider.value() == 45
+    assert seen == [55]
+    assert AppSettings.get_sco_panel_opacity() == 55
 
 
 def test_a_drag_saves_only_when_let_go(qapp, json_backend):
     tab = OverlayTab()
-    slider = tab._opacity_slider
+    slider = tab._transparency_slider
     seen = []
     tab.panel_opacity_changed.connect(seen.append)
     slider.setSliderDown(True)
-    slider.setValue(30)
-    slider.setValue(25)
+    slider.setValue(70)
+    slider.setValue(75)
     assert seen == [30, 25]                 # live while dragged
     assert AppSettings.get_sco_panel_opacity() == 70
     slider.setSliderDown(False)             # emits sliderReleased
@@ -119,13 +134,13 @@ def test_a_drag_saves_only_when_let_go(qapp, json_backend):
 def test_it_is_not_greyed_out_with_the_drawer(qapp, json_backend):
     tab = OverlayTab()
     tab._checks[AppSettings.SCO_DRAWER].setChecked(False)
-    assert tab._opacity_slider.isEnabled()
+    assert tab._transparency_slider.isEnabled()
 
 
 def test_the_wheel_scrolls_the_tab_unless_it_has_focus(qapp, json_backend):
     from PyQt6.QtCore import QPoint, QPointF, Qt
     from PyQt6.QtGui import QWheelEvent
-    slider = OpacitySlider()
+    slider = TransparencySlider()
     slider.setValue(50)
     event = QWheelEvent(QPointF(5, 5), QPointF(5, 5), QPoint(0, 0), QPoint(0, 120),
                         Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,

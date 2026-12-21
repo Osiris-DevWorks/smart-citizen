@@ -1,4 +1,8 @@
-"""Overlay tab: SCO switches persist, and the start button mirrors the overlay."""
+"""Overlay tab: SCO switches persist, and the start button mirrors the overlay.
+
+What the tab looks like and its newer parts (4.0.1: the card, the rows, the
+picture, the folded sections) are in ``test_overlay_tab_layout.py``.
+"""
 import pytest
 from PyQt6.QtCore import Qt
 
@@ -64,9 +68,12 @@ def test_refresh_styles_follows_a_theme_swap(qapp, json_backend, tmp_path, monke
     assert "background-color: #123456" in tab._start_btn.styleSheet()
 
 
-def test_position_picker_is_a_no_scroll_combo(qapp, json_backend, tmp_path):
+def test_the_wheel_scrolls_the_tab_over_every_drop_down(qapp, json_backend, tmp_path):
+    from PyQt6.QtWidgets import QComboBox
+
     from src.gui.combo_box import NoScrollComboBox
-    assert isinstance(OverlayTab()._position_combo, NoScrollComboBox)
+    combos = OverlayTab().findChildren(QComboBox)
+    assert len(combos) == 12 and all(isinstance(c, NoScrollComboBox) for c in combos)
 
 
 def test_option_defaults_reach_settings_backups(json_backend):
@@ -134,20 +141,25 @@ def test_tour_has_an_overlay_step_on_the_start_button():
     assert wiring["overlay"]["target"]() is start_btn
 
 
-def test_drawer_position_picker(qapp, json_backend, tmp_path):
+def test_the_picture_moves_the_drawer(qapp, json_backend, tmp_path):
+    """#584's eight places, picked on a picture of the screen since 4.0.1."""
+    from PyQt6.QtTest import QTest
     assert AppSettings.get_sco_drawer_position() == "middle_right"
     tab = OverlayTab()
-    combo = tab._position_combo
-    assert combo.count() == len(AppSettings.SCO_DRAWER_POSITIONS) == 8
-    assert combo.currentData() == "middle_right"
-    assert combo.currentText() == "Middle right"
+    picture = tab._picture
+    assert set(picture.SPOTS) == set(AppSettings.SCO_DRAWER_POSITIONS) and len(picture.SPOTS) == 8
     changed = []
     tab.options_changed.connect(lambda: changed.append(True))
-    combo.setCurrentIndex(AppSettings.SCO_DRAWER_POSITIONS.index("bottom_center"))
-    assert AppSettings.get_sco_drawer_position() == "bottom_center" and changed == [True]
-    assert OverlayTab()._position_combo.currentData() == "bottom_center"
+    for position in AppSettings.SCO_DRAWER_POSITIONS:
+        QTest.mouseClick(picture, Qt.MouseButton.LeftButton, pos=picture._spot(position).toPoint())
+        assert AppSettings.get_sco_drawer_position() == position == picture._position
+    assert len(changed) == 8
+    QTest.mouseClick(picture, Qt.MouseButton.LeftButton, pos=picture.rect().center())
+    assert len(changed) == 8                                  # no spot there
+    assert OverlayTab()._picture._position == AppSettings.SCO_DRAWER_POSITIONS[-1]
     tab._checks["drawer"].setChecked(False)
-    assert not combo.isEnabled()
+    QTest.mouseClick(picture, Qt.MouseButton.LeftButton, pos=picture._spot("top_left").toPoint())
+    assert AppSettings.get_sco_drawer_position() == AppSettings.SCO_DRAWER_POSITIONS[-1]
 
 
 def test_bad_stored_position_reads_as_default(json_backend):
@@ -269,15 +281,16 @@ def test_alerts_and_text_size_hang_under_the_scan_decoder(qapp, json_backend, tm
     alerts = [n for n in tab._checks if n.startswith("alert_")]
     assert alerts == ["alert_glow", "alert_flash", "alert_color", "alert_bigger", "alert_sound"]
     assert tab._checks["alert_glow"].text() == "Glow"
-    assert tab._alerts_title.text() == "When a watched mineral or salvage is scanned:"
+    assert tab._alerts_box.title() == "Target minerals"
     assert all(tab._checks[n].isEnabled() for n in alerts) and tab._size_combo.isEnabled()
     tab._checks["scan_decoder"].setChecked(False)
     assert not any(tab._checks[n].isEnabled() for n in alerts)
-    assert not tab._size_combo.isEnabled() and not tab._alerts_title.isEnabled()
+    assert not (tab._size_combo.isEnabled() or tab._watch_btn.isEnabled()
+                or tab._set_area_btn.isEnabled())
     assert tab._hotkey_edit.isEnabled()                       # the drawer's, not the decoder's
     assert AppSettings.get_sco_option("alert_glow") is True   # kept, just greyed out
     tab._checks["drawer"].setChecked(False)
-    assert not tab._hotkey_edit.isEnabled() and not tab._position_combo.isEnabled()
+    assert not tab._hotkey_edit.isEnabled() and not tab._picture.isEnabled()
 
 
 def test_scan_text_size_picker(qapp, json_backend, tmp_path):
@@ -300,8 +313,8 @@ def test_scan_text_size_picker(qapp, json_backend, tmp_path):
 
 
 def test_alert_sound_picker_and_preview(qapp, json_backend, tmp_path, monkeypatch):
-    """The "Play a sound" alert's sound: Smart Citizen's chime by default or a
-    Windows sound, saved when picked, and a Preview button that plays it."""
+    """The "Play sound" alert's sound: Smart Citizen's chime by default or a
+    Windows sound, saved when picked, and a Test button that plays it."""
     from src.gui import sco_overlay
     from src.gui.combo_box import NoScrollComboBox
 
@@ -318,8 +331,7 @@ def test_alert_sound_picker_and_preview(qapp, json_backend, tmp_path, monkeypatc
         "Voice: Nigeria, female", "Voice: Nigeria, male",
         "Windows Asterisk", "Windows Exclamation",
         "Windows Critical Stop", "Windows Default Beep", "Windows Notification"]
-    assert tab._sound_label.text() == "Alert sound:"
-    assert tab._sound_preview.text() == "Preview"
+    assert tab._sound_preview.text() == "Test"
     played = []
     monkeypatch.setattr(sco_overlay, "play_alert_sound", played.append)
     tab._sound_preview.click()
@@ -337,7 +349,7 @@ def test_alert_sound_picker_and_preview(qapp, json_backend, tmp_path, monkeypatc
 
 def test_the_sound_picker_hangs_under_play_a_sound(qapp, json_backend, tmp_path):
     tab = OverlayTab()
-    parts = (tab._sound_label, tab._sound_combo, tab._sound_preview)
+    parts = (tab._sound_combo, tab._sound_preview)
     assert AppSettings.get_sco_option("alert_sound") is False
     assert not any(w.isEnabled() for w in parts)            # sound alert off by default
     tab._checks["alert_sound"].setChecked(True)
@@ -386,7 +398,7 @@ def test_hotkey_box_takes_combinations_and_refuses_others(qapp, json_backend, tm
     _press(edit, Qt.Key.Key_Escape, CTRL, 0x1B)
     assert AppSettings.get_sco_drawer_hotkey() == "Ctrl+Shift+1" and len(changed) == 2
     assert edit.text() == "Ctrl+Shift+1" and not tab._hotkey_problem.isHidden()
-    assert tab._hotkey_problem.text().startswith("This cannot be a hotkey.")
+    assert tab._hotkey_problem.text().startswith("This can't be used as a hotkey.")
     tab._hotkey_clear.click()                                  # the Clear button
     assert AppSettings.get_sco_drawer_hotkey() == "" and len(changed) == 3
     assert edit.text() == "" and tab._hotkey_problem.isHidden()
@@ -483,39 +495,29 @@ def test_hotkey_box_without_a_virtual_key_uses_qt_key(qapp, json_backend, tmp_pa
     assert edit.sequence() == "Ctrl+Alt+O"
 
 
-def test_options_sit_in_titled_boxes_with_rows_of_switches(qapp, json_backend, tmp_path):
-    """#523: one box per part (#631 adds layouts, #636 game telemetry), and the alerts and
-    drawer sections side by side with their help as tooltips (the drawer's in two rows: its
-    own sections, then the three telemetry tabs)."""
-    from PyQt6.QtWidgets import QGroupBox
-
-    from src.gui.overlay_tab import TELEMETRY_SWITCHES
+def test_every_option_sits_in_its_titled_box(qapp, json_backend, tmp_path):
+    """#523's titled boxes, as 4.0.1 arranges them: the overlay's features, what
+    a target mineral sets off, where the drawer sits and how it looks, and the
+    two folded sections."""
     tab = OverlayTab()
-    boxes = tab.findChildren(QGroupBox)
-    assert [b.title() for b in boxes] == [
-        "Scan decoder", "Drawer", "Game telemetry", "Detached tab layouts",
-        "Blueprints from Game.log"]
-    for widget in (tab._read_telemetry, tab._read_telemetry_hint, tab._telemetry_status_label):
-        assert boxes[2].isAncestorOf(widget)
-    home = {"scan_decoder": 0, "drawer": 1, "live_blueprint_watch": 4}
+    boxes = {"shows": tab._shows_box, "alerts": tab._alerts_box, "looks": tab._looks_box,
+             "telemetry": tab._telemetry_box, "layouts": tab._layouts_box}
+    assert [box.title() for box in boxes.values()] == [
+        "Overlay features", "Target minerals", "Preview", "Game telemetry", "Saved layouts"]
     for name, check in tab._checks.items():
-        index = home.get(name, 0 if name.startswith("alert_") else 1)
-        assert boxes[index].isAncestorOf(check), name
-    assert tab._size_combo.parent() is not None and boxes[0].isAncestorOf(tab._size_combo)
-    for widget in (tab._position_combo, tab._hotkey_edit):
-        assert boxes[1].isAncestorOf(widget)
-    rows = {"alert_": lambda n: n.startswith("alert_"),
-            "drawer_": lambda n: n.startswith("drawer_") and n not in TELEMETRY_SWITCHES,
-            "telemetry": lambda n: n in TELEMETRY_SWITCHES}
-    for prefix, wanted in rows.items():
-        row = [tab._checks[n] for n in tab._checks if wanted(n)]
-        tab.resize(1000, 900)
-        tab.show()
-        qapp.processEvents()
-        assert len({c.mapTo(tab, c.rect().topLeft()).y() for c in row}) == 1, prefix
-        assert all(c.toolTip() for c in row) and not any(n in tab._hints for n in tab._checks
-                                                         if wanted(n))
-    tab.hide()
+        home = ("alerts" if name.startswith("alert_")
+                else "looks" if name == AppSettings.SCO_ITEM_TAGS else "shows")
+        assert boxes[home].isAncestorOf(check), name
+    for home, widgets in {
+            "shows": (tab._set_area_btn, *tab._places.values(), *tab._gears.values()),
+            "alerts": (tab._watching, tab._watch_btn, tab._sound_combo, tab._sound_preview),
+            "looks": (tab._picture, tab._size_combo, tab._transparency_slider, tab._hotkey_edit,
+                      tab._sample_btn),
+            "telemetry": (tab._read_telemetry, tab._read_telemetry_hint,
+                          tab._telemetry_status_label, tab._passphrase_row),
+            "layouts": (tab._layout_list, tab._arrange_btn, tab._put_back_btn)}.items():
+        for widget in widgets:
+            assert boxes[home].isAncestorOf(widget)
 
 
 def test_read_game_telemetry_is_a_switch_off_by_default(
@@ -526,10 +528,10 @@ def test_read_game_telemetry_is_a_switch_off_by_default(
     from src.utils import i18n
     tab = OverlayTab()
     box = tab._read_telemetry
-    assert box.text() == "Read game telemetry" and not box.isChecked()
+    assert box.text() == "Enable game telemetry" and not box.isChecked()
     assert AppSettings.get_sco_read_telemetry() is False
     assert "three lines to the game's user.cfg" in tab._read_telemetry_hint.text()
-    assert "never sends anything to the game" in tab._read_telemetry_hint.text()
+    assert "turning it off removes them" in tab._read_telemetry_hint.text()
     asked, changed = [], []
     tab.read_telemetry_toggled.connect(asked.append)
     tab.options_changed.connect(lambda: changed.append(True))
@@ -544,7 +546,7 @@ def test_read_game_telemetry_is_a_switch_off_by_default(
     assert again._read_telemetry.isChecked()
     i18n.set_language("german")                 # english_ui puts English back
     again.retranslate_ui()
-    assert again._read_telemetry.text() != "Read game telemetry"
+    assert again._read_telemetry.text() != "Enable game telemetry"
 
 
 def test_the_telemetry_status_line_names_the_status_and_failed_files(
@@ -557,9 +559,6 @@ def test_the_telemetry_status_line_names_the_status_and_failed_files(
         assert tr(f"sco.telemetry_status_{status}") in tab._telemetry_status_label.text()
     tab.set_telemetry_status("waiting", [tmp_path / "LIVE" / "user.cfg"])
     assert str(tmp_path / "LIVE" / "user.cfg") in tab._telemetry_status_label.text()
-    assert tr("sco.telemetry_needs_5_0") not in tab._telemetry_status_label.text()
-    tab.set_telemetry_status("live", game_missing=True)           # 4.10's feed (#645)
-    assert tr("sco.telemetry_needs_5_0") in tab._telemetry_status_label.text()
     for status in ("no_feed", "unreadable"):                     # says what to do too
         tab.set_telemetry_status(status)
         assert tr(f"sco.telemetry_{status}") in tab._telemetry_status_label.text()
@@ -622,7 +621,7 @@ def test_a_refused_hotkey_shows_on_the_tab_and_the_status_bar(qapp, json_backend
                            statusBar=lambda: SimpleNamespace(showMessage=shown.append))
     MainWindow._on_sco_hotkey_problem(stub, "taken")
     assert not tab._hotkey_problem.isHidden()
-    assert tab._hotkey_problem.text().startswith("Windows refused this hotkey.")
+    assert tab._hotkey_problem.text().startswith("This hotkey isn't available")
     assert shown == [tab._hotkey_problem.text()]
     MainWindow._on_sco_hotkey_problem(stub, "")
     assert tab._hotkey_problem.isHidden() and len(shown) == 1
@@ -641,6 +640,7 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
         drawer=SimpleNamespace(set_position=lambda p: got.setdefault("position", p),
                                set_hidden_readings=lambda h: got.setdefault("readings", h)),
         set_label_size=lambda s: got.setdefault("size", s),
+        set_scan_area=lambda a: got.setdefault("area", a),
         set_alert_sound=lambda s: got.setdefault("sound", s),
         set_drawer_hotkey=lambda h: got.setdefault("hotkey", h),
         is_running=lambda: False)
@@ -651,7 +651,7 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
         _apply_sco_panel_opacity=lambda p: got.setdefault("opacity", p)))
     assert (got["size"], got["hotkey"], got["sound"]) == ("large", "Ctrl+Shift+O", "default")
     assert got["opacity"] == 45                                  # #634
-    assert got["readings"] == {"ship.power"}                     # Choose readings
+    assert got["readings"] == {"ship.power"}                     # Select readings
     assert set(got["options"]) == set(AppSettings.SCO_OPTION_SETTING)
 
 

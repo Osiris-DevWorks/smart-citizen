@@ -28,6 +28,24 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "4.0.1: easier Overlay tab and Set scan area (#656)",
+        "items": [
+            "Open the Overlay tab: the top says Overlay is off. Click Start Overlay with the game closed: it says Overlay is on, waiting for Star Citizen.",
+            "Start Star Citizen: the top says Overlay is running. Set the game to Fullscreen and restart it: an orange line says it isn't set to Borderless.",
+            "Set Auto start to With Star Citizen, then start the game: the overlay starts by itself. Close the game: it stops. With Smart Citizen starts it with the app.",
+            "Scan a rock, click Set scan area and drag the box over the number: it says Found, the number and the mineral. Click Save: the next result shows there.",
+            "In the Set scan area window click Auto detect while a scan number shows: the box moves onto it. Press Esc: nothing is saved.",
+            "Click Reset scan area: the result goes back to the default position, and the button greys out.",
+            "Click Select under Target minerals and tick Gold and Salvage: the tab names both, and both are ticked on the drawer's Minerals tab.",
+            "With the overlay on, click each circle on the Preview picture: the drawer moves there, on the picture and on your screen.",
+            "Click Preview Overlay with the game closed: the scan text and the drawer show while the button counts down from 10. Click it again: they go at once.",
+            "With the overlay on, change Minerals to Undocked: it opens in its own window. Drag that window back onto the drawer: the list says Docked again.",
+            "With Enable game telemetry off, click Requires game telemetry beside Ship Telemetry: the Game telemetry section opens.",
+            "Make the window narrow: Preview moves under the other boxes, and nothing is cut off.",
+            "Switch the app to German: the tab, its tooltips, the Set scan area window and the Target minerals window are in German.",
+        ],
+    },
+    {
         "title": "4.0.1: tab order, and About, FAQ and Legal in the More menu",
         "items": [
             "In Simple mode click Switch to Advanced: it opens on Overlay. The tabs run Overlay, Enhancements, Blueprint Tracker, String Editor, Config, Log.",
@@ -174,9 +192,9 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "Overlay: new tabs off by default",
         "items": [
-            "Install over 3.0.1, start the overlay: the drawer shows Minerals and Crafting only. Item Finder, Commodity, Ship, Player and Info are unticked.",
+            "Install over 3.0.1, start the overlay: the drawer shows Minerals and Crafting only. Item Finder, Commodity, Ship Telemetry, Player Telemetry and Info are unticked.",
             "Overlay tab: tick Item Finder and Commodity. Their tabs appear in the running drawer at once. Restart: they are still ticked.",
-            "Tick Read game telemetry: Ship, Player and Info tick themselves and their tabs appear. Untick Ship: only its tab goes.",
+            "Tick Enable game telemetry: Ship Telemetry, Player Telemetry and Info tick themselves and their tabs appear. Untick Ship Telemetry: only its tab goes.",
         ],
     },
     {
@@ -229,11 +247,11 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
-        "title": "Overlay: Tag Builder tags (#632) and panel opacity (#634)",
+        "title": "Overlay: Tag Builder tags (#632) and transparency (#634)",
         "items": [
             "Generate with Components ticked, start the overlay: Blueprints shows components with their tag, e.g. [MIL-S2-A] Bracer. Type s2: every size 2 component is listed.",
             "Overlay tab: untick Show Tag Builder tags. The drawer shows bare names at once.",
-            "Drag Panel opacity to 20%, then 100%: the drawer and a detached tab fade and fill as you drag. Text and icons stay sharp.",
+            "Drag Transparency to 80%, then 0%: the drawer and a detached tab fade and fill as you drag. Text and icons stay sharp.",
         ],
     },
     {
@@ -245,20 +263,19 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "Overlay: Ship, Player and Info tabs (#636)",
         "items": [
-            "Read game telemetry off, tick Ship, Player and Info, start the overlay: Ship and Player say telemetry is off and how to turn it on. Info shows channel, language, data ages.",
-            "Turn Read game telemetry on: each installed channel's user.cfg gets three telemetry lines. Turn it off: the three lines are gone.",
-            "With Star Citizen closed and Read game telemetry on, start the overlay: the Overlay tab and the Info tab say Waiting for the game, never Reader missing (#644).",
+            "Enable game telemetry off, tick Ship and Player Telemetry and Info, start the overlay: Ship and Player say telemetry is off and how to turn it on. Info shows channel, language, data ages.",
+            "Turn Enable game telemetry on: each installed channel's user.cfg gets three telemetry lines. Turn it off: the three lines are gone.",
+            "With Star Citizen closed and Enable game telemetry on, start the overlay: the Overlay tab and the Info tab say Waiting for the game, never Reader missing (#644).",
             "Restart Star Citizen with it on and get in a ship: within a few seconds Ship shows the ship, mode, speed, shields, hull and fuel.",
             "Get out of the ship: Player shows your wallet, location and vitals. Info shows game state, FPS, ping and shard.",
             "Open the Commodity tab with telemetry live: Ship and Wallet fill in by themselves.",
-            "On Star Citizen 4.10 with telemetry live, open Info: it says FPS, ping and shard need Star Citizen 5.0. The Overlay tab's status line says the same (#645).",
-            "Start Star Citizen with Read game telemetry off, then turn it on and start the overlay: after about 90 seconds Ship says the game is not sending telemetry.",
+            "Start Star Citizen with Enable game telemetry off, then turn it on and start the overlay: after about 90 seconds Ship says the game is not sending telemetry.",
         ],
     },
     {
         "title": "Overlay: Star Citizen 5.0 telemetry and passphrase",
         "items": [
-            "In 5.0 turn on Options, FOIP, Game Telemetry (Actions off). With Read game telemetry on, the Overlay tab says Reading and that the passphrase came from your game profile.",
+            "In 5.0 turn on Game Telemetry in the game's options (Actions off). With Enable game telemetry on, the Overlay tab says Connected and that the passphrase came from your game profile.",
             "Press Regenerate in the game's FOIP options: the tabs go quiet for a moment, then read again by themselves.",
             "Paste a wrong passphrase on a channel whose profile has none: the Overlay tab says Wrong passphrase and shows the paste box. Paste the right one: it reads again within seconds.",
             "Player tab: your character name and what you are doing (FLIGHT, MINING...) show at the top.",
@@ -277,10 +294,10 @@ TEST_SECTIONS: list[dict] = [
             "Open Levels in that list and untick only Boost: the Boost bar goes, Hull and fuel stay, and the Levels box shows half ticked.",
             "Click away from the list: it closes. Restart the app and the overlay: Boost and Power are still hidden.",
             "Drag Player out to its own window, open its gear and untick Wallet: the wallet goes in the detached window too.",
-            "On the Overlay tab click Choose readings: a window with Ship, Player and Info tabs opens, with Boost, Power and Wallet unticked.",
+            "On the Overlay tab click the gear beside Ship Telemetry: a window with a tab each for Ship, Player and Info opens, with Boost, Power and Wallet unticked.",
             "In that window untick World clock on the Info tab: the drawer's Info tab drops the clock at once.",
             "Untick every reading on a tab: it says every reading is hidden and to use the gear. Show all brings them all back.",
-            "Switch the app to German: the gear's tooltip, the lists, Choose readings and Show all are in German.",
+            "Switch the app to German: the gear's tooltip, the lists, Select readings and Show all are in German.",
         ],
     },
     {

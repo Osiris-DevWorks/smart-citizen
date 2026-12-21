@@ -11,6 +11,7 @@ from src.gui.sco_telemetry import InfoSection, PlayerSection, ShipSection
 from src.utils import sc_telemetry as st
 from src.utils.i18n import tr
 from src.utils.json_settings import JsonSettings
+from src.utils.game_profile import PROFILE_ATTRIBUTES
 from src.utils.sc_telemetry import (
     ContractInfo, GameInfo, PlayerState, ShipState, TelemetrySnapshot, TelemetryState,
     decode_frame, enc_bytes, enc_double, enc_float, enc_int, enc_str,
@@ -23,7 +24,7 @@ pytestmark = pytest.mark.unit
 
 
 def _profile(channel_dir, value):
-    path = channel_dir / st.PROFILE_ATTRIBUTES
+    path = channel_dir / PROFILE_ATTRIBUTES
     path.parent.mkdir(parents=True)
     path.write_text('<Attributes Version="1">\n'
                     ' <Attr name="GameTelemetryEnabled" value="1"/>\n'
@@ -48,7 +49,7 @@ class TestPassphrase:
 
     def test_none_without_a_profile_or_the_attribute(self, tmp_path):
         assert st.read_profile_passphrase(tmp_path) is None
-        path = tmp_path / st.PROFILE_ATTRIBUTES
+        path = tmp_path / PROFILE_ATTRIBUTES
         path.parent.mkdir(parents=True)
         path.write_text('<Attributes><Attr name="Other" value="x"/></Attributes>')
         assert st.read_profile_passphrase(tmp_path) is None

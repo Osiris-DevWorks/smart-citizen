@@ -91,18 +91,15 @@ class TestSections:
         info.set_app_state("LIVE", "german", None)
         assert info._app.values["applied"].text() == gt.DASH
 
-    def test_info_says_fps_ping_and_shard_need_5_0(self, sections):
-        """Star Citizen 4.10's feed sends no game section (#645, #648)."""
+    def test_info_shows_dashes_until_the_game_section_comes(self, sections):
         info = sections[2]
         info.set_status(gt.STATUS_LIVE)
         info.set_state(TelemetrySnapshot(SHIP, PLAYER, None))
-        assert info._game_message.text() == tr("sco.telemetry_needs_5_0")
-        assert not info._game_message.isHidden()
         assert info._game.values["fps"].text() == gt.DASH
-        info.set_state(TelemetrySnapshot(SHIP, PLAYER, GAME))
         assert info._game_message.isHidden()
-        assert not gt.game_info_missing(gt.STATUS_LIVE, None)      # no frame yet
-        assert not gt.game_info_missing(gt.STATUS_WAITING, TelemetrySnapshot())
+        info.set_state(TelemetrySnapshot(SHIP, PLAYER, GAME))
+        assert info._game.values["fps"].text() != gt.DASH
+        assert info._game_message.isHidden()
 
     def test_info_shows_the_world_clock(self, sections):
         """The world clock, as on the Righteous Kill site: two cities a
@@ -423,15 +420,12 @@ class TestWindowWiring:
         drawer.set_telemetry.assert_called_with("live", win._telemetry_snapshot)
         drawer.commodity.set_telemetry.assert_called_once_with(
             here=None, ship="Gladius", wallet=125000)
-        win.overlay_tab.set_telemetry_status.assert_called_with("live", [], False)
+        win.overlay_tab.set_telemetry_status.assert_called_with("live", [])
         mw._show_telemetry(win)                             # unchanged: no second render
         drawer.commodity.set_telemetry.assert_called_once()
         win._telemetry_snapshot = None
         mw._show_telemetry(win)
         drawer.commodity.set_telemetry.assert_called_with(here=None, ship=None, wallet=None)
-        win._telemetry_snapshot = TelemetrySnapshot(SHIP, PLAYER, None)     # 4.10
-        mw._show_telemetry(win)
-        win.overlay_tab.set_telemetry_status.assert_called_with("live", [], True)
 
     def test_the_switch_changes_user_cfg_and_the_reader(self, monkeypatch):
         win, mw = self._window()

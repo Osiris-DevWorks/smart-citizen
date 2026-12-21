@@ -262,10 +262,6 @@
       "ht": "",
       "at": "PayPal로 후원하기"
     },
-    "sco_btn": {
-      "ht": "",
-      "at": "오버레이"
-    },
     "sco_tooltip": {
       "ht": "",
       "at": "Smart Citizen 오버레이(SCO)를 시작하거나 중지합니다. 게임 화면 위에 채굴 신호 해독과 설계도 서랍을 표시합니다. 테두리 없는 창 모드가 필요합니다."
@@ -3721,7 +3717,7 @@
       },
       "description": {
         "ht": "",
-        "at": "여기서 또는 도구 모음의 오버레이 버튼으로 오버레이를 시작하세요. 게임 위에서 채굴 스캔 신호를 해독하고, 획득한 설계도를 보유로 표시하며, 서랍에서 설계도·광물·제작 검색, 상점과 무역 경로 찾기, 게임 텔레메트리를 켜면 함선과 플레이어 표시까지 할 수 있습니다. 게임은 테두리 없는 창 모드로 실행하세요."
+        "at": "여기서 또는 도구 모음의 오버레이 시작 버튼으로 오버레이를 시작하세요. 게임 위에서 채굴 스캔 신호를 해독하고, 획득한 설계도를 보유로 표시하며, 서랍에서 설계도·광물·제작 검색, 상점과 무역 경로 찾기, 게임 텔레메트리를 켜면 함선과 플레이어 표시까지 할 수 있습니다. 게임은 테두리 없는 창 모드로 실행하세요."
       }
     },
     "edit": {
@@ -3928,7 +3924,59 @@
     },
     "decoder_stopped": {
       "ht": "",
-      "at": "채굴 스캔 해독기가 오류로 중지되었습니다. 다시 시도하려면 오버레이를 다시 시작하세요. 자세한 내용은 로그 탭에 있습니다."
+      "at": "채굴 스캔 해독기가 오류로 중지되었습니다. 오버레이를 다시 시작해 시도해 보세요. 자세한 내용은 로그 탭을 확인하세요."
+    },
+    "scan_area_name": {
+      "ht": "",
+      "at": "스캔 영역"
+    },
+    "scan_area_title": {
+      "ht": "",
+      "at": "상자를 스캔 숫자 위로 끌어다 놓으세요"
+    },
+    "scan_area_help": {
+      "ht": "",
+      "at": "바위를 스캔해 숫자가 나타나면 상자를 그 위로 끌어다 놓으세요. 가장자리를 끌면 크기가 바뀝니다.\n고개를 돌리면 숫자가 움직이므로 주변에 여유를 조금 두세요."
+    },
+    "scan_area_keys": {
+      "ht": "",
+      "at": "화살표 키로 이동, Enter로 저장, Esc로 취소"
+    },
+    "scan_area_find": {
+      "ht": "",
+      "at": "자동 감지"
+    },
+    "scan_area_reset": {
+      "ht": "",
+      "at": "기본값으로 재설정"
+    },
+    "scan_area_cancel": {
+      "ht": "",
+      "at": "취소"
+    },
+    "scan_area_save": {
+      "ht": "",
+      "at": "저장"
+    },
+    "scan_area_nothing": {
+      "ht": "",
+      "at": "아직 숫자를 찾지 못했습니다"
+    },
+    "scan_area_reads": {
+      "ht": "",
+      "at": "{number} 찾음: {result}"
+    },
+    "scan_area_unknown": {
+      "ht": "",
+      "at": "{number} 찾음, 일치하는 광물이 없습니다"
+    },
+    "scan_area_finding": {
+      "ht": "",
+      "at": "숫자를 찾는 중…"
+    },
+    "scan_area_not_found": {
+      "ht": "",
+      "at": "이 화면에서 스캔 숫자를 찾지 못했습니다"
     },
     "telemetry_screen_game": {
       "ht": "",
@@ -4708,7 +4756,7 @@
     },
     "telemetry_off": {
       "ht": "",
-      "at": "게임 텔레메트리가 꺼져 있습니다. 오버레이 탭에서 '게임 텔레메트리 읽기'를 켠 다음 Star Citizen을 다시 시작하세요."
+      "at": "게임 텔레메트리가 꺼져 있습니다. 오버레이 탭에서 게임 텔레메트리를 사용하도록 설정한 다음 Star Citizen을 다시 시작하세요."
     },
     "telemetry_no_reader": {
       "ht": "",
@@ -4716,7 +4764,7 @@
     },
     "telemetry_waiting_game": {
       "ht": "",
-      "at": "게임을 기다리는 중입니다. Star Citizen을 실행하고 게임에 들어가세요. 아무것도 나오지 않으면 텔레메트리를 켠 상태로 Star Citizen을 한 번 다시 시작하세요."
+      "at": "게임을 기다리는 중입니다. Star Citizen을 시작하고 게임에 접속하세요. 아무것도 나타나지 않으면 게임 텔레메트리를 켠 상태로 Star Citizen을 한 번 다시 시작하세요."
     },
     "telemetry_no_ship": {
       "ht": "",
@@ -4726,17 +4774,13 @@
       "ht": "",
       "at": "게임에서 캐릭터 데이터를 기다리는 중입니다."
     },
-    "telemetry_needs_5_0": {
-      "ht": "",
-      "at": "이 버전의 Star Citizen은 아직 FPS, 핑, 샤드를 보내지 않습니다. Star Citizen 5.0이 필요합니다."
-    },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizen이 실행 중이지만 텔레메트리를 보내지 않습니다. Star Citizen 5.0에서는 게임 옵션의 FOIP에서 Game Telemetry를 켜세요. 게임 실행 중에 게임 텔레메트리 읽기를 켰다면 Star Citizen을 다시 시작하세요. 그렇지 않다면 이 버전의 게임은 아직 텔레메트리를 제공하지 않을 수 있습니다."
+      "at": "Star Citizen이 실행 중이지만 텔레메트리를 보내지 않습니다. Star Citizen 5.0에서는 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry\"를 켜세요. 게임 실행 중에 텔레메트리를 켰다면 Star Citizen을 다시 시작하세요. 그렇지 않으면 이 버전의 게임이 아직 텔레메트리를 지원하지 않을 수 있습니다."
     },
     "telemetry_unreadable": {
       "ht": "",
-      "at": "Star Citizen이 이 버전의 Smart Citizen이 읽을 수 없는 텔레메트리를 보내고 있습니다. 게임의 텔레메트리가 바뀌었습니다. Smart Citizen 업데이트를 확인하세요."
+      "at": "게임의 텔레메트리가 바뀌어 이 버전의 Smart Citizen에서는 읽을 수 없습니다. Smart Citizen 업데이트를 확인하세요.\n문제가 계속되면 Discord로 알려 주세요."
     },
     "telemetry_g_force": {
       "ht": "",
@@ -4984,7 +5028,7 @@
     },
     "telemetry_status_live": {
       "ht": "",
-      "at": "읽는 중"
+      "at": "연결됨"
     },
     "telemetry_status_no_reader": {
       "ht": "",
@@ -5236,7 +5280,7 @@
     },
     "telemetry_debug_tip": {
       "ht": "",
-      "at": "FPS나 핑이 안 보이나요? Star Citizen 옵션의 FOIP에서 Game Telemetry의 Debug Info를 켜세요."
+      "at": "FPS나 핑이 보이지 않나요? 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Debug Info\"를 켜세요."
     },
     "commodity_sort_route": {
       "ht": "",
@@ -5272,7 +5316,7 @@
     },
     "readings_all_hidden": {
       "ht": "",
-      "at": "이 탭의 모든 항목이 숨겨져 있습니다. 톱니바퀴를 눌러 표시할 항목을 고르세요."
+      "at": "이 탭의 모든 표시 항목이 숨겨져 있습니다. 톱니바퀴를 클릭해 표시할 항목을 선택하세요."
     },
     "readings_name_mode": {
       "ht": "",
@@ -5348,13 +5392,17 @@
     }
   },
   "overlay": {
-    "title": {
-      "ht": "",
-      "at": "Smart Citizen 오버레이"
-    },
     "desc": {
       "ht": "",
-      "at": "Star Citizen 위에 표시되는 창입니다. 채굴 스캔 해독기와 설계도 서랍이 있습니다. 게임은 테두리 없는 창 모드로 실행하세요. 오버레이는 화면과 Game.log만 읽고, 어떤 창이 맨 앞에 있는지와 포인터가 보이는지를 Windows에 묻고, 서랍 단축키를 설정하면 그 키와 Ctrl, Alt, Shift, Win 키가 눌려 있는지도 묻습니다. 게임 프로세스에는 절대 손대지 않습니다."
+      "at": "오버레이는 Star Citizen 위에 표시되는 몇 개의 단순한 창입니다. 화면, Game.log, 게임에 저장된 창 모드를 읽습니다. 공식 텔레메트리 데이터는 사용하도록 설정했을 때만 읽습니다. 게임이 어느 화면에 있는지, 어떤 창이 맨 앞에 있는지, 마우스 포인터가 보이는지 Windows에 확인합니다. 서랍 단축키를 설정하면 그 키와 Ctrl, Alt, Shift, Win 키가 눌려 있는지도 확인합니다. 게임 프로세스는 절대 건드리지 않습니다."
+    },
+    "safety": {
+      "ht": "",
+      "at": "오버레이는 화면, Game.log, 공식 텔레메트리만 읽습니다. 공식 텔레메트리 외에는 게임과 직접 상호작용하지 않습니다."
+    },
+    "safety_more": {
+      "ht": "",
+      "at": "자세히"
     },
     "start_btn": {
       "ht": "",
@@ -5364,17 +5412,57 @@
       "ht": "",
       "at": "오버레이 중지"
     },
-    "scan_group": {
+    "start_when": {
       "ht": "",
-      "at": "스캔 해독기"
+      "at": "자동 시작"
     },
-    "drawer_group": {
+    "start_manual": {
       "ht": "",
-      "at": "서랍"
+      "at": "끄기"
     },
-    "blueprint_watch_group": {
+    "start_app": {
       "ht": "",
-      "at": "Game.log의 설계도"
+      "at": "Smart Citizen과 함께"
+    },
+    "start_game": {
+      "ht": "",
+      "at": "Star Citizen과 함께"
+    },
+    "start_when_hint": {
+      "ht": "",
+      "at": "Smart Citizen이 실행 중이어야 합니다. Star Citizen과 함께를 선택하면 오버레이가 게임과 함께 시작되고 게임을 종료하면 닫힙니다."
+    },
+    "status_off": {
+      "ht": "",
+      "at": "오버레이가 꺼져 있습니다"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "오버레이가 실행 중입니다"
+    },
+    "status_on_screen": {
+      "ht": "",
+      "at": "오버레이가 {screen}에서 실행 중입니다"
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "오버레이가 켜져 있으며 Star Citizen을 기다리는 중입니다"
+    },
+    "status_not_borderless": {
+      "ht": "",
+      "at": "Star Citizen이 테두리 없음(Borderless)으로 설정되어 있지 않습니다. 게임에서 오버레이가 보이지 않으면 게임의 그래픽 설정에서 창 모드를 테두리 없음(Borderless)으로 바꾸세요."
+    },
+    "shows_group": {
+      "ht": "",
+      "at": "오버레이 기능"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "대상 광물"
+    },
+    "looks_group": {
+      "ht": "",
+      "at": "미리 보기"
     },
     "telemetry_group": {
       "ht": "",
@@ -5384,13 +5472,65 @@
       "ht": "",
       "at": "채굴 스캔 해독기"
     },
+    "scan_decoder_about": {
+      "ht": "",
+      "at": "스캔 신호를 읽어 숫자 아래에 매장지의 종류와 개수를 표시합니다."
+    },
+    "set_scan_area": {
+      "ht": "",
+      "at": "스캔 영역 설정…"
+    },
+    "set_scan_area_hint": {
+      "ht": "",
+      "at": "화면에 상자를 엽니다. 게임에서 스캔 숫자 위로 끌어다 놓으면 해독기가 그곳을 읽고 그곳에 표시합니다. 화면 크기, 함선, 시야각 때문에 숫자가 다른 곳에 나타날 때 사용하세요."
+    },
+    "reset_scan_area": {
+      "ht": "",
+      "at": "스캔 영역 재설정"
+    },
+    "reset_scan_area_hint": {
+      "ht": "",
+      "at": "스캔 영역을 기본 위치로 되돌립니다."
+    },
+    "watching": {
+      "ht": "",
+      "at": "대상 광물:"
+    },
+    "watching_none": {
+      "ht": "",
+      "at": "선택 안 함"
+    },
+    "watching_more": {
+      "ht": "",
+      "at": "{names} 외 {count}개"
+    },
+    "watch_choose": {
+      "ht": "",
+      "at": "선택…"
+    },
+    "watch_title": {
+      "ht": "",
+      "at": "대상 광물"
+    },
+    "watch_hint": {
+      "ht": "",
+      "at": "이 중 하나를 스캔하면 알림을 받습니다."
+    },
+    "watch_search": {
+      "ht": "",
+      "at": "검색"
+    },
+    "watch_clear": {
+      "ht": "",
+      "at": "모두 지우기"
+    },
     "scan_decoder_hint": {
       "ht": "",
       "at": "레이더 아래의 스캔 신호를 읽고 그 아래에 매장지 종류와 개수를 표시합니다."
     },
     "label_size": {
       "ht": "",
-      "at": "스캔 글자 크기:"
+      "at": "스캔 글자 크기"
     },
     "size_small": {
       "ht": "",
@@ -5408,17 +5548,13 @@
       "ht": "",
       "at": "아주 크게"
     },
-    "alerts_title": {
-      "ht": "",
-      "at": "관심 광물이나 인양물이 스캔되면:"
-    },
     "alert_glow": {
       "ht": "",
       "at": "빛나기"
     },
     "alert_glow_hint": {
       "ht": "",
-      "at": "라벨이 보이는 동안 주위가 맥박치듯 빛납니다."
+      "at": "스캔 글자 주위에 깜박이는 빛을 더합니다."
     },
     "alert_flash": {
       "ht": "",
@@ -5426,7 +5562,7 @@
     },
     "alert_flash_hint": {
       "ht": "",
-      "at": "대상을 처음 읽으면 라벨이 세 번 깜박입니다."
+      "at": "대상 광물을 처음 스캔하면 스캔 글자가 세 번 깜박입니다."
     },
     "alert_color": {
       "ht": "",
@@ -5434,7 +5570,7 @@
     },
     "alert_color_hint": {
       "ht": "",
-      "at": "라벨 글자가 밝은 초록색이 됩니다."
+      "at": "스캔 글자를 밝은 녹색으로 바꿉니다."
     },
     "alert_bigger": {
       "ht": "",
@@ -5442,7 +5578,7 @@
     },
     "alert_bigger_hint": {
       "ht": "",
-      "at": "라벨 글자가 1.5배 커집니다."
+      "at": "스캔 글자를 50% 크게 합니다."
     },
     "alert_sound": {
       "ht": "",
@@ -5450,11 +5586,7 @@
     },
     "alert_sound_hint": {
       "ht": "",
-      "at": "대상을 처음 읽으면 선택한 소리가 울립니다."
-    },
-    "alert_sound_choice": {
-      "ht": "",
-      "at": "알림 소리:"
+      "at": "대상 광물을 처음 스캔하면 선택한 소리를 재생합니다."
     },
     "sound_default": {
       "ht": "",
@@ -5522,63 +5654,79 @@
     },
     "sound_preview": {
       "ht": "",
-      "at": "미리 듣기"
+      "at": "테스트"
     },
     "sound_preview_hint": {
       "ht": "",
-      "at": "선택한 소리를 재생합니다. Windows 소리는 Windows 소리 구성표를 따르므로 그곳에서 (없음)으로 설정된 소리는 울리지 않습니다."
+      "at": "선택한 소리를 재생합니다. Windows 소리는 Windows 소리 구성표를 따르므로 그곳에서 (없음)으로 설정된 소리는 나지 않습니다."
     },
     "live_blueprint_watch": {
       "ht": "",
       "at": "새 설계도를 보유로 표시"
     },
+    "live_blueprint_watch_about": {
+      "ht": "",
+      "at": "오버레이가 실행되는 동안 자동으로 업데이트됩니다"
+    },
     "live_blueprint_watch_hint": {
       "ht": "",
-      "at": "오버레이가 실행되는 동안 게임에서 받은 설계도를 Game.log에서 읽어 보유로 표시합니다."
+      "at": "오버레이가 실행되는 동안 Game.log에서 새 설계도를 읽어 보유로 표시합니다."
     },
     "drawer": {
       "ht": "",
       "at": "오버레이 서랍"
     },
+    "drawer_about": {
+      "ht": "",
+      "at": "화면 가장자리에 고정된 서랍입니다. 끄면 서랍과 그 항목이 숨겨집니다."
+    },
     "drawer_hint": {
       "ht": "",
-      "at": "화면 가장자리에 붙는 서랍이며, 위치는 아래에서 고릅니다. 끄면 서랍과 모든 섹션이 숨겨집니다."
+      "at": "화면 가장자리에 있는 서랍입니다. 위치는 미리 보기에서 선택하세요. 끄면 서랍과 모든 탭이 숨겨집니다."
     },
     "drawer_minerals": {
       "ht": "",
       "at": "광물"
     },
+    "drawer_minerals_about": {
+      "ht": "",
+      "at": "광물 위치와 대상 광물"
+    },
     "drawer_minerals_hint": {
       "ht": "",
-      "at": "광물 이름을 입력하면 산지를 성계별로, 장소를 입력하면 그곳의 광물을 보여 줍니다."
+      "at": "광물을 검색하면 어디서 나는지, 장소를 검색하면 그곳의 광물을 볼 수 있습니다."
     },
     "drawer_crafting": {
       "ht": "",
       "at": "제작"
     },
+    "drawer_crafting_about": {
+      "ht": "",
+      "at": "보유한 설계도, 아이템 재료, 제작 주문"
+    },
     "drawer_crafting_hint": {
       "ht": "",
-      "at": "설계도, 검색, 제작하기: 보유한 설계도를 체크하고, 아이템에 필요한 재료를 찾아보고, 제작 주문을 만듭니다. DataForge 추출이 필요합니다."
+      "at": "보유한 설계도를 체크하고, 아이템에 필요한 것을 검색하고, 제작 주문을 만드세요. DataForge 추출이 필요합니다."
     },
     "drawer_finder": {
       "ht": "",
       "at": "아이템 찾기"
     },
+    "drawer_finder_about": {
+      "ht": "",
+      "at": "아이템과 함선의 상점과 가격"
+    },
     "drawer_finder_hint": {
       "ht": "",
-      "at": "아이템을 입력하면 어떤 상점이 팔고, 어디에 있으며, 가격이 얼마인지 볼 수 있습니다. 상점 데이터는 인터넷을 통해 UEX에서 가져오며 플레이어가 제보한 것입니다."
+      "at": "아이템이나 함선을 검색하면 판매하는 상점과 가격을 볼 수 있습니다. 상점 데이터는 인터넷을 통해 UEX에서 가져오며 플레이어가 제보한 것입니다."
     },
-    "drawer_position": {
+    "transparency": {
       "ht": "",
-      "at": "서랍 위치:"
+      "at": "투명도"
     },
-    "panel_opacity": {
+    "transparency_hint": {
       "ht": "",
-      "at": "패널 불투명도:"
-    },
-    "panel_opacity_hint": {
-      "ht": "",
-      "at": "게임 위에 표시되는 서랍과 분리된 탭의 불투명한 정도입니다. 어떤 값에서도 글자는 선명하게 유지됩니다."
+      "at": "게임 위에서 서랍과 별도 창이 얼마나 투명한지 정합니다. 글자는 어떤 설정에서도 선명합니다."
     },
     "panel_opacity_value": {
       "ht": "",
@@ -5618,7 +5766,31 @@
     },
     "drawer_hotkey": {
       "ht": "",
-      "at": "서랍 단축키:"
+      "at": "서랍 단축키"
+    },
+    "hotkey_placeholder": {
+      "ht": "",
+      "at": "클릭해서 단축키 설정"
+    },
+    "show_sample": {
+      "ht": "",
+      "at": "오버레이 미리 보기"
+    },
+    "hide_sample": {
+      "ht": "",
+      "at": "미리 보기 숨기기({seconds}초)"
+    },
+    "show_sample_hint": {
+      "ht": "",
+      "at": "스캔 결과와 서랍을 게임에서와 똑같이 10초 동안 화면에 표시합니다. Star Citizen을 실행할 필요는 없습니다."
+    },
+    "telemetry_summary_off": {
+      "ht": "",
+      "at": "꺼짐. 켜면 함선과 플레이어 텔레메트리가 표시됩니다."
+    },
+    "telemetry_summary_on": {
+      "ht": "",
+      "at": "켜짐. 오버레이가 실행되는 동안 업데이트됩니다."
     },
     "drawer_hotkey_clear": {
       "ht": "",
@@ -5626,31 +5798,63 @@
     },
     "drawer_hotkey_hint": {
       "ht": "",
-      "at": "게임 중에 서랍을 마지막으로 쓴 섹션으로 열고 닫습니다. 게임 중에 마우스로 쓰려면 지금처럼 F를 누르고 있으세요. 칸을 클릭한 다음 Alt+8처럼 키를 함께 누르세요. Star Citizen도 이 키를 그대로 받으므로 게임에서 쓰지 않는 조합을 고르세요."
+      "at": "게임에서 서랍을 열고 닫습니다. 상자를 클릭한 다음 Alt+8처럼 키를 함께 누르세요. Star Citizen도 이 키를 받으므로 게임에서 쓰지 않는 키를 고르세요. 마우스를 쓰려면 여전히 F를 누르고 있어야 합니다."
     },
     "hotkey_taken": {
       "ht": "",
-      "at": "Windows가 이 단축키를 거부했습니다. 다른 프로그램이 이미 쓰고 있을 수 있으니 다른 키를 고르세요."
+      "at": "이 단축키는 사용할 수 없습니다. 다른 프로그램이 쓰고 있을 수 있습니다. 다른 키를 시도해 보세요."
     },
     "hotkey_unsupported": {
       "ht": "",
-      "at": "이것은 단축키로 쓸 수 없습니다. Ctrl, Alt 또는 Win을 누른 채 영문자, 숫자, 기호, Space, Tab 또는 이동 키(화살표, Home, End, Page Up/Down, Insert, Delete)를 누르세요. Shift를 더해도 됩니다. F 키나 Pause는 단독으로도 쓸 수 있습니다."
+      "at": "이것은 단축키로 쓸 수 없습니다. Ctrl, Alt 또는 Win을 영문자, 숫자, 기호, Space, Tab 또는 이동 키와 함께 쓰세요. Shift는 선택 사항입니다. F 키나 Pause는 단독으로도 쓸 수 있습니다."
     },
     "drawer_commodity": {
       "ht": "",
       "at": "상품"
     },
+    "drawer_commodity_about": {
+      "ht": "",
+      "at": "화물을 사고팔 수 있는 곳과 최고의 무역 경로"
+    },
     "drawer_commodity_hint": {
       "ht": "",
-      "at": "상품을 입력하면 사고팔 곳과 최고의 무역 경로가 표시됩니다. 가격은 인터넷을 통해 UEX에서 가져오며 플레이어가 보고한 것입니다."
+      "at": "상품을 검색하면 사고팔 수 있는 곳과 최고의 무역 경로를 볼 수 있습니다. 가격은 인터넷을 통해 UEX에서 가져오며 플레이어가 제보한 것입니다."
     },
     "drawer_layouts": {
       "ht": "",
       "at": "레이아웃"
     },
+    "drawer_layouts_about": {
+      "ht": "",
+      "at": "저장한 레이아웃 사이를 전환합니다"
+    },
+    "place_drawer": {
+      "ht": "",
+      "at": "고정됨"
+    },
+    "place_window": {
+      "ht": "",
+      "at": "분리됨"
+    },
+    "place_hint": {
+      "ht": "",
+      "at": "별도 창은 다른 화면을 포함해 어디에나 둘 수 있습니다. 제목을 끌어 옮기고, X를 클릭하면 서랍으로 되돌아갑니다."
+    },
+    "needs_telemetry": {
+      "ht": "",
+      "at": "게임 텔레메트리 필요"
+    },
+    "needs_telemetry_hint": {
+      "ht": "",
+      "at": "게임 텔레메트리 설정으로 이동합니다."
+    },
+    "picture_hint": {
+      "ht": "",
+      "at": "원 중 하나를 클릭해 서랍 위치를 선택하세요"
+    },
     "drawer_layouts_hint": {
       "ht": "",
-      "at": "분리된 탭의 레이아웃을 저장하고 사용하는 탭입니다."
+      "at": "별도 창에 있는 탭의 레이아웃을 저장하고 불러옵니다."
     },
     "item_tags": {
       "ht": "",
@@ -5658,27 +5862,35 @@
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "제작에서 아이템 이름을 게임에 표시되는 대로 태그 빌더 태그와 함께 보여 줍니다. 검색에서도 태그 텍스트를 찾습니다."
+      "at": "제작의 아이템 이름을 게임에서와 똑같이 태그 빌더 태그와 함께 표시합니다. 태그로도 검색할 수 있습니다."
     },
     "layouts_group": {
       "ht": "",
-      "at": "분리된 탭 레이아웃"
+      "at": "저장된 레이아웃"
+    },
+    "layouts_summary_none": {
+      "ht": "",
+      "at": "저장된 항목 없음"
+    },
+    "layouts_summary": {
+      "ht": "",
+      "at": "{count}개 저장됨"
     },
     "layouts_hint": {
       "ht": "",
-      "at": "서랍의 탭을 누른 채 서랍 밖으로 끌어내면 자체 창이 생깁니다. 창 제목을 서랍으로 다시 끌어오거나 X를 누르면 되돌아갑니다. 게임 화면에서는 창이 게임 위에 떠 있고, 다른 화면에서는 일반 창입니다. 창 위치를 레이아웃으로 저장한 다음 여기나 서랍의 레이아웃 탭에서 전환하세요. 레이아웃은 이 PC에 저장됩니다."
+      "at": "탭을 서랍 밖으로 끌어내면 별도 창이 되고, 다시 끌어오거나 X를 클릭하면 서랍으로 되돌아갑니다. 창은 게임 위나 다른 화면에 둘 수 있습니다. 창 위치를 레이아웃으로 저장한 다음 여기나 서랍의 레이아웃 탭에서 전환하세요. 레이아웃은 이 PC에만 저장됩니다."
     },
     "layouts_empty": {
       "ht": "",
-      "at": "저장된 레이아웃이 아직 없습니다."
+      "at": "저장된 레이아웃 없음"
     },
     "layout_use": {
       "ht": "",
-      "at": "사용"
+      "at": "불러오기"
     },
     "layout_save_as": {
       "ht": "",
-      "at": "현재 상태 저장…"
+      "at": "현재 레이아웃 저장…"
     },
     "layout_rename": {
       "ht": "",
@@ -5714,7 +5926,7 @@
     },
     "arrange_on": {
       "ht": "",
-      "at": "정렬할 화면"
+      "at": "탭을 정렬할 화면"
     },
     "arrange_as": {
       "ht": "",
@@ -5722,19 +5934,19 @@
     },
     "arrange_now": {
       "ht": "",
-      "at": "지금 정렬"
+      "at": "정렬"
     },
     "put_all_back": {
       "ht": "",
-      "at": "모든 탭 되돌리기"
+      "at": "탭 재설정"
     },
     "read_telemetry": {
       "ht": "",
-      "at": "게임 텔레메트리 읽기"
+      "at": "게임 텔레메트리 사용"
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "기본값은 꺼짐입니다. Star Citizen 5.0에서는 게임 옵션의 FOIP에서 Game Telemetry도 켜세요(Actions는 꺼 둬도 됩니다). Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 게임의 user.cfg에 세 줄을 추가하고, 끄면 그 줄을 지웁니다. 변경한 뒤에는 Star Citizen을 다시 시작하세요. Smart Citizen은 데이터를 읽기만 하고 게임에 아무것도 보내지 않습니다. 켜면 함선, 플레이어, 정보 탭도 켜집니다."
+      "at": "사용하도록 설정하면 Smart Citizen이 함선과 플레이어 텔레메트리를 표시할 수 있습니다. 더 많은 텔레메트리를 보려면 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Debug Info\"도 켜세요. Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 텔레메트리를 켜기 위해 게임의 user.cfg에 세 줄을 추가하며, 끄면 제거합니다. 설정을 바꾼 뒤에는 Star Citizen을 다시 시작하세요. 텔레메트리를 켜면 함선, 플레이어, 정보 탭도 켜집니다."
     },
     "telemetry_status": {
       "ht": "",
@@ -5746,27 +5958,39 @@
     },
     "drawer_ship": {
       "ht": "",
-      "at": "함선"
+      "at": "함선 텔레메트리"
+    },
+    "drawer_ship_about": {
+      "ht": "",
+      "at": "실드, 선체, 연료, 속도"
     },
     "drawer_ship_hint": {
       "ht": "",
-      "at": "텔레메트리로 보는 함선: 속도, 보호막, 선체, 연료, 경고등, 전원. '게임 텔레메트리 읽기'가 필요합니다."
+      "at": "함선의 속도, 실드, 선체, 연료, 경고등, 전력을 표시합니다. 게임 텔레메트리가 필요합니다."
     },
     "drawer_player": {
       "ht": "",
-      "at": "플레이어"
+      "at": "플레이어 텔레메트리"
+    },
+    "drawer_player_about": {
+      "ht": "",
+      "at": "지갑, 위치, 생체 신호"
     },
     "drawer_player_hint": {
       "ht": "",
-      "at": "텔레메트리로 보는 나: 지갑, 위치, 생체 신호, 주변 환경. '게임 텔레메트리 읽기'가 필요합니다."
+      "at": "지갑, 위치, 생체 신호, 주변 환경을 표시합니다. 게임 텔레메트리가 필요합니다."
     },
     "drawer_info": {
       "ht": "",
       "at": "정보"
     },
+    "drawer_info_about": {
+      "ht": "",
+      "at": "세계 시계, 이그제큐티브 격납고 타이머, FPS와 핑"
+    },
     "drawer_info_hint": {
       "ht": "",
-      "at": "게임 상태(FPS, 핑, 서버), Smart Citizen의 채널, 언어, 적용 상태, 데이터 경과 시간."
+      "at": "FPS, 핑, 서버, Smart Citizen의 채널, 언어, 적용 상태, 데이터가 얼마나 오래되었는지 표시합니다."
     },
     "passphrase_placeholder": {
       "ht": "",
@@ -5778,7 +6002,7 @@
     },
     "passphrase_hint": {
       "ht": "",
-      "at": "Star Citizen이 프로필의 암호 문구를 거부했습니다. 게임에서 옵션, FOIP를 열고 Passphrase를 복사해 여기에 붙여넣으세요."
+      "at": "Star Citizen이 게임 프로필의 암호 문구를 받아들이지 않았습니다. 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 암호 문구(Passphrase)를 복사해 여기에 붙여넣으세요."
     },
     "passphrase_from_profile": {
       "ht": "",
@@ -5786,15 +6010,11 @@
     },
     "passphrase_pasted": {
       "ht": "",
-      "at": "암호 문구: 여기에 붙여넣은 것"
+      "at": "암호 문구"
     },
     "choose_readings": {
       "ht": "",
       "at": "표시 항목 선택…"
-    },
-    "choose_readings_hint": {
-      "ht": "",
-      "at": "함선, 플레이어, 정보 탭에 표시할 항목을 고릅니다. 각 탭의 톱니바퀴도 같은 일을 합니다."
     },
     "choose_readings_title": {
       "ht": "",

@@ -56,14 +56,15 @@ Smart Citizen effettua richieste di rete in uscita solo in sei circostanze:
 
 L'overlay resta spento finché non lo avvii. Mentre è attivo, tutto ciò che legge rimane sul tuo computer:
 
-- **Schermo** — cattura una piccola area intorno al display dello scanner minerario per leggere il numero del segnale. Le catture vengono lette in memoria e non salvate.
+- **Schermo** — cattura una piccola area intorno al display dello scanner minerario per leggere il numero del segnale. **Rileva automaticamente**, nella finestra «Imposta area», cerca il numero su tutto lo schermo. Le catture vengono lette in memoria e non salvate.
 - **Game.log** — legge il log di Star Citizen per trovare i blueprint che ricevi.
-- **Windows** — chiede a Windows quale finestra è in primo piano e se il puntatore del mouse è visibile, così il cassetto lascia passare i tuoi clic al gioco mentre miri.
+- **Windows** — chiede a Windows quale finestra è in primo piano e se il puntatore del mouse è visibile, così il cassetto lascia passare i tuoi clic al gioco mentre miri. Chiede anche su quale schermo si trova il gioco. Lo chiede anche la scheda Overlay mentre la tieni aperta, e così fa **Avvio automatico** con Star Citizen, per vedere quando il gioco si avvia e si chiude.
+- **Modalità finestra** — la scheda Overlay legge la modalità finestra salvata nel tuo profilo di gioco, per avvisarti se il gioco non è impostato su Senza bordi (Borderless).
 - **Scorciatoia del cassetto** — solo se ne imposti una. Mentre Star Citizen è in primo piano, chiede a Windows se il tasto della scorciatoia è premuto, e i tasti Ctrl, Alt, Maiusc e Win solo quando lo è. Non chiede di nessun altro tasto e non riceve mai ciò che digiti.
 
 Non legge mai la memoria del gioco, non si aggancia né si inietta mai nel gioco e non gli invia mai input.
 
-**Leggi la telemetria del gioco** nella scheda Overlay resta spento finché non lo attivi. Quando è attivo, Smart Citizen aggiunge tre righe al `user.cfg` di Star Citizen in ogni canale installato (disattivarlo le toglie) e, mentre l'overlay è in esecuzione, legge il flusso di telemetria che il gioco stesso offre su questo PC (127.0.0.1, porta 2942) per riempire le schede Nave, Giocatore e Info del cassetto. Legge soltanto quel flusso: non invia mai al gioco comandi o input, e nulla di ciò che legge lascia il tuo computer. In Star Citizen 5.0 legge anche la passphrase del flusso dal tuo profilo di gioco a ogni connessione e la invia solo al gioco su questo PC. Una passphrase incollata nella scheda Overlay resta nelle impostazioni di Smart Citizen su questo PC e non viene mai esportata né sincronizzata.
+**Attiva la telemetria del gioco** nella scheda Overlay resta spento finché non lo attivi. Quando è attivo, Smart Citizen aggiunge tre righe al `user.cfg` di Star Citizen in ogni canale installato (disattivarlo le toglie) e, mentre l'overlay è in esecuzione, legge il flusso di telemetria che il gioco stesso offre su questo PC (127.0.0.1, porta 2942) per riempire le schede Nave, Giocatore e Info del cassetto. Legge soltanto quel flusso: non invia mai al gioco comandi o input, e nulla di ciò che legge lascia il tuo computer. In Star Citizen 5.0 legge anche la passphrase del flusso dal tuo profilo di gioco a ogni connessione e la invia solo al gioco su questo PC. Una passphrase incollata nella scheda Overlay resta nelle impostazioni di Smart Citizen su questo PC e non viene mai esportata né sincronizzata.
 
 ### Cosa Smart Citizen **non** fa
 
