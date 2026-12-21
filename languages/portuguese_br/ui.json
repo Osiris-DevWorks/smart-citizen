@@ -1876,6 +1876,42 @@
       "ht": "",
       "at": "Quando a varredura automática de inicialização encontra novos blueprints, mostra o mesmo popup de resumo do botão Escanear Logs, em vez de apenas uma mensagem na barra de status. Só se aplica quando uma varredura realmente encontra algo novo."
     },
+    "last_scan": {
+      "ht": "",
+      "at": "Última verificação: {when}, novos: {count}."
+    },
+    "tags_in_game": {
+      "ht": "",
+      "at": "Suas tags [Owned] estão no jogo."
+    },
+    "tags_not_in_game": {
+      "ht": "",
+      "at": "Suas tags [Owned] ainda não estão no jogo. Clique em {button}."
+    },
+    "counted_heading": {
+      "ht": "",
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Tipo"
+    },
+    "size": {
+      "ht": "",
+      "at": "tamanho {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "grau {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Adquiridos  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Disponíveis"
+    },
     "apply_owned_tag_btn": {
       "ht": "",
       "at": "Aplicar Tags [Owned]"

@@ -1876,6 +1876,42 @@
       "ht": "",
       "at": "Cuando el análisis automático al iniciar encuentra nuevos blueprints, muestra la misma ventana emergente de resumen que el botón Escanear registros, en lugar de solo un mensaje en la barra de estado. Solo se aplica cuando un análisis realmente encuentra algo nuevo."
     },
+    "last_scan": {
+      "ht": "",
+      "at": "Último análisis: {when}, nuevos: {count}."
+    },
+    "tags_in_game": {
+      "ht": "",
+      "at": "Tus etiquetas [Owned] están en el juego."
+    },
+    "tags_not_in_game": {
+      "ht": "",
+      "at": "Tus etiquetas [Owned] aún no están en el juego. Haz clic en {button}."
+    },
+    "counted_heading": {
+      "ht": "",
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Tipo"
+    },
+    "size": {
+      "ht": "",
+      "at": "tamaño {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "grado {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Adquiridos  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Disponibles"
+    },
     "apply_owned_tag_btn": {
       "ht": "",
       "at": "Aplicar etiquetas [Owned]"

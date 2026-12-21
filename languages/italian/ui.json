@@ -1876,6 +1876,42 @@
       "ht": "",
       "at": "Quando la scansione automatica all'avvio trova nuovi blueprint, mostra lo stesso popup di riepilogo del pulsante Analizza i log, invece di un semplice messaggio nella barra di stato. Si applica solo quando una scansione trova effettivamente qualcosa di nuovo."
     },
+    "last_scan": {
+      "ht": "",
+      "at": "Ultima scansione: {when}, nuovi: {count}."
+    },
+    "tags_in_game": {
+      "ht": "",
+      "at": "I tuoi tag [Owned] sono nel gioco."
+    },
+    "tags_not_in_game": {
+      "ht": "",
+      "at": "I tuoi tag [Owned] non sono ancora nel gioco. Clicca su {button}."
+    },
+    "counted_heading": {
+      "ht": "",
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Tipo"
+    },
+    "size": {
+      "ht": "",
+      "at": "dimensione {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "grado {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Posseduti  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Disponibili"
+    },
     "apply_owned_tag_btn": {
       "ht": "",
       "at": "Applica tag posseduto"

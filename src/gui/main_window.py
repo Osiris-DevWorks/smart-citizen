@@ -92,6 +92,7 @@ from src.utils.perf import timed
 from src.utils import window_placement
 from src.utils.release_notes import bundled_release_notes, local_images
 from src.utils.resource_path import get_resource_path
+from src.utils.owned_items import tags_fingerprint
 from src.utils.pak_extractor import base_ini_is_fresh, linked_cache_folder_error, windows_reason
 from src.utils.read_only import clear_read_only
 from src.utils.settings import (
@@ -1140,6 +1141,9 @@ class MainWindow(QMainWindow):
         # MISSION_BLUEPRINT_DESCS_FILE), read again only once the file
         # changes (_mission_bp_descs_key: its path and stat).
         self._bp_names_by_desc: dict = {}
+        # Every blueprint some loaded mission lists, so the ones an [Owned]
+        # tag shows on in the game (4.0.1, _owned_and_listed).
+        self._bp_listed_names: frozenset = frozenset()
         # Each loaded item's live name, its Tag Builder tag included, by its
         # bare name, for the SCO drawer's Show Tag Builder tags (4.0.0).
         self._item_tagged_names: dict = {}
@@ -1322,8 +1326,9 @@ class MainWindow(QMainWindow):
         # language, as the load does with the Owned set.
         self.blueprint_tracker_tab.set_name_renamer(self._rename_imported_names)
         self.blueprint_tracker_tab.owned_items_changed.connect(self._recompute_owned)
-        self.blueprint_tracker_tab.scan_logs_requested.connect(self._run_blueprint_log_scan)
         self.blueprint_tracker_tab.apply_owned_requested.connect(self._on_apply_owned_tags_clicked)
+        self.blueprint_tracker_tab.scan_logs_requested.connect(self._run_blueprint_log_scan)
+        self.blueprint_tracker_tab.generate_requested.connect(self._generate_blueprint_list)
         self._bp_log_scan_worker = None
         self._bp_log_scan_progress = None
         self._init_smart_sync()
@@ -1391,6 +1396,9 @@ class MainWindow(QMainWindow):
         self._bp_scan_channel = None
         self._bp_scan_new_names = set()
         self._bp_scan_force_rescan = False
+        # Whether this run read any channel's logs (4.0.1): one that failed on
+        # all of them was no scan, so the tab keeps the last one's time.
+        self._bp_scan_read = False
         # #386: True for a run kicked off by the startup auto-scan rather
         # than a manual button click -- read only in _finish_blueprint_scan_
         # queue to swap the completion popups for a status bar message, so a
@@ -3006,8 +3014,62 @@ class MainWindow(QMainWindow):
         # call, and it starts dirty too, so skipping that call loses nothing.
         if hasattr(self, "simple_page"):
             self.simple_page.set_apply_dirty(dirty)
+            self._show_tags_in_game()
         if getattr(self, "_sco_overlay", None) is not None:
             self._push_sco_info()
+
+    # -- the [Owned] tags and the game's file (4.0.1) -------------------------
+    #
+    # The Blueprint Tracker's card says whether the [Owned] tags are in the
+    # game. A change of the Owned set is in the table at once, but reaches the
+    # game only with Apply Enhancements, and the Apply button is red for any
+    # other change too. So what the game's file holds is kept whenever the
+    # file is known to match what is loaded, and compared with what is owned.
+    # Of any other file it says nothing: an older version applied it, or
+    # another tool wrote it, and the tags may or may not be there.
+
+    def _owned_and_listed(self) -> frozenset:
+        """The owned blueprints a loaded mission lists, the ones whose tag
+        shows in the game. A starter no mission gives has no tag anywhere."""
+        return self._bp_listed_names & AppSettings.get_owned_items()
+
+    @staticmethod
+    def _game_file_now() -> list:
+        """``[path, size, mtime_ns]`` of the active channel's game file, or
+        ``[]`` when it is not there."""
+        try:
+            path = AppSettings.get_global_ini_path()
+            st = os.stat(path)
+        except (OSError, TypeError, ValueError):
+            return []
+        return [str(path), st.st_size, st.st_mtime_ns]
+
+    def _keep_tags_in_game(self) -> None:
+        """The game's file holds exactly what is loaded: keep its tags."""
+        file_now = self._game_file_now()
+        if file_now:
+            AppSettings.set_tags_in_game(
+                AppSettings.get_active_channel(),
+                file_now + [tags_fingerprint(self._owned_and_listed())])
+
+    def _tags_in_game(self) -> "bool | None":
+        """Whether the game's file holds the [Owned] tags of the Owned set as it
+        is now. None with nothing to say: no strings loaded, no tag to show, or
+        a file nobody has matched with what is loaded."""
+        if not self.entries:
+            return None
+        tagged, file_now = self._owned_and_listed(), self._game_file_now()
+        if not file_now:
+            return False if tagged else None
+        *kept_file, kept_tags = AppSettings.get_tags_in_game(
+            AppSettings.get_active_channel()) or [None]
+        if kept_file != file_now:
+            return None
+        same = kept_tags == tags_fingerprint(tagged)
+        return None if same and not tagged else same
+
+    def _show_tags_in_game(self) -> None:
+        self.blueprint_tracker_tab.set_tags_in_game(self._tags_in_game())
 
     def _mark_apply_dirty(self, *_args):
         """Something that Apply to Game would pick up changed — light the
@@ -3044,6 +3106,7 @@ class MainWindow(QMainWindow):
         now stale. A category tick still pending stays to be written: a
         running job (#483) kept Apply from saving it (#532)."""
         self._invalidate_applied_check()
+        self._keep_tags_in_game()
         pending = self.enhancements_tab.has_pending_category_changes()
         self._set_apply_btn_dirty(pending)
         self._session_has_unapplied_edit = pending
@@ -3095,6 +3158,18 @@ class MainWindow(QMainWindow):
             return
         self._launch_applied_state_check()
 
+    def _maybe_refresh_apply_dirty(self) -> None:
+        """Hand Apply's verdict to the background check after a change that
+        needs no reload but can leave Apply red over a game file that already
+        matches: a log scan that added blueprints, a Smart Sync, category ticks
+        put back and Apply Owned Tags. Not while closing (the check is a thread
+        closeEvent would no longer wait for), and not while nothing is loaded
+        or a load is running: that load runs its own check after its own
+        re-weave."""
+        if (not self._close_committed and self.entries
+                and self._loader_worker is None):
+            self._refresh_apply_dirty_after_reload()
+
     def _invalidate_applied_check(self) -> None:
         """Make any in-flight already-applied result untrustworthy. An edit,
         Apply's write, a successful apply, the game file changing outside
@@ -3138,6 +3213,8 @@ class MainWindow(QMainWindow):
         self._apply_applied_state_verdict(already_applied)
 
     def _apply_applied_state_verdict(self, already_applied: bool) -> None:
+        if already_applied:
+            self._keep_tags_in_game()
         # The check merges the saved category set, so it cannot see a tick
         # still pending on the Enhancements tab, which Apply saves and
         # writes (#532).
@@ -3160,9 +3237,8 @@ class MainWindow(QMainWindow):
         is loaded or a load is running, which checks after its own reload."""
         if pending:
             self._mark_apply_dirty()
-        elif (not self._close_committed and self.entries
-              and self._loader_worker is None):
-            self._refresh_apply_dirty_after_reload()
+        else:
+            self._maybe_refresh_apply_dirty()
 
     def _on_include_new_changed(self) -> None:
         """Include discovered items was ticked or unticked on the Config tab.
@@ -4019,6 +4095,8 @@ class MainWindow(QMainWindow):
             self.overlay_tab.refresh_styles()
         if hasattr(self, "log_tab"):
             self.log_tab.refresh_styles()
+        if hasattr(self, "blueprint_tracker_tab"):
+            self.blueprint_tracker_tab.refresh_styles()
         if hasattr(self, "simple_page"):
             self.simple_page.refresh_styles()
         self._render_document_browsers()
@@ -5303,7 +5381,7 @@ class MainWindow(QMainWindow):
             "enh_favorites":         {"target": lambda: self.enhancements_tab._favorites_group,                "pre_action": _switch_to(enh_tab)},
             "enh_mission_labels":    {"target": lambda: self.enhancements_tab.mission_labels_group,            "pre_action": _switch_to(enh_tab)},
             "enh_tag_builder":       {"target": lambda: self.enhancements_tab._tag_builder_group,              "pre_action": _switch_to(enh_tab)},
-            "blueprint_tracker":     {"target": lambda: self.blueprint_tracker_tab._blueprints_available_list, "pre_action": _switch_to(bp_tab)},
+            "blueprint_tracker":     {"target": lambda: self.blueprint_tracker_tab.tour_target(),              "pre_action": _switch_to(bp_tab)},
             "overlay":               {"target": lambda: self.overlay_tab._start_btn,                           "pre_action": _switch_to(overlay_tab)},
             # Config tab section deep-dive
             "cfg_appearance":        {"target": lambda: self.config_tab._appearance_group,                     "pre_action": _switch_to(config_tab)},
@@ -7164,6 +7242,17 @@ class MainWindow(QMainWindow):
         self._refresh_job_lock()
         self._run_enhancements_pipeline()
 
+    def _generate_blueprint_list(self) -> None:
+        """Generate Enhancements on the Blueprint Tracker, shown while it has no
+        list (4.0.1): the Enhancements tab's own, with what the list is made
+        of ticked there, the missions and their Blueprints line. Without
+        either the run would end on the same empty tab."""
+        tab = self.enhancements_tab
+        for box in (tab._enhancements_checkboxes["missions"],
+                    tab._mission_field_checkboxes["blueprints"]):
+            box.setChecked(True)
+        tab._on_generate_enhancements_clicked()
+
     def _run_enhancements_pipeline(self):
         """Entry point for every Generate Enhancements trigger — manual
         click, Tag Builder apply, the simple-mode run button, and the
@@ -8078,6 +8167,7 @@ class MainWindow(QMainWindow):
         reason = tr("extract.locked_while_job_runs") if running else ""
         self.config_tab.set_data_locations_locked(running, reason)
         self.enhancements_tab.set_changes_locked(running, reason)
+        self.blueprint_tracker_tab.set_generate_locked(reason)
         self.simple_page.set_busy(self._simple_run_active or running, reason)
 
     def _request_stops_for_close(self) -> None:
@@ -8752,13 +8842,17 @@ class MainWindow(QMainWindow):
         bp_header = self._bp_header()
         self._bp_names_by_desc = {}
         self._item_tagged_names = {}
+        # First: the record also names the missions of a blueprint whose
+        # mission the keys alone do not give away.
+        self._read_mission_bp_descs()
         self._blueprint_meta = build_blueprint_metadata(
             self.entries, enclosings=enclosings,
             default_values=self.default_values, bp_header=bp_header,
             names_by_desc=self._bp_names_by_desc,
             tagged_names=self._item_tagged_names,
+            title_descs=self._mission_bp_descs,
         )
-        self._read_mission_bp_descs()
+        self._bp_listed_names = frozenset().union(*self._bp_names_by_desc.values())
         self._bp_item_names = set(self._blueprint_meta)
         # Deliberately broader than _bp_item_names -- every real item name
         # this install knows about, not just ones currently offered as a
@@ -9384,9 +9478,7 @@ class MainWindow(QMainWindow):
         # As after a log scan: let the background check say whether the game
         # file needs another Apply, rather than leaving it red for a change
         # (a starter blueprint) that no mission list shows.
-        if (not self._close_committed and self.entries
-                and self._loader_worker is None):
-            self._refresh_apply_dirty_after_reload()
+        self._maybe_refresh_apply_dirty()
 
     def _take_synced_edits(self, result, ledger) -> bool:
         """Back up, then write the string edits other PCs made, and note the
@@ -10179,8 +10271,12 @@ class MainWindow(QMainWindow):
     def _on_apply_owned_tags_clicked(self):
         """Manual "Apply Owned Tags" button: force a re-weave on demand
         instead of relying on it happening as a side effect of moving an
-        item between the Available/Owned lists or a log scan."""
+        item between the Available/Owned lists or a log scan. Apply
+        Enhancements leaves the button lit, so a click often comes right
+        after it: the re-weave marks Apply dirty, and only the background
+        check can say the game file already holds every tag."""
         self._recompute_owned()
+        self._maybe_refresh_apply_dirty()
         self.statusBar().showMessage(tr("blueprint_tracker.owned_tags_refreshed"))
 
     def _run_blueprint_log_scan(self):
@@ -10392,6 +10488,7 @@ class MainWindow(QMainWindow):
         self._bp_scan_channel = None
 
         if result is not None:
+            self._bp_scan_read = True
             scanned = self._owned_names_from_log(result.names)
 
             owned = AppSettings.get_owned_items()
@@ -10453,6 +10550,11 @@ class MainWindow(QMainWindow):
         # (every channel), whether it found anything new or errored, so it
         # doesn't silently keep forcing a full rescan on every future click.
         self.blueprint_tracker_tab.reset_force_rescan_checkbox()
+        if self._bp_scan_read:
+            from datetime import datetime
+            AppSettings.set_blueprint_last_scan(datetime.now(), len(new_names))
+            self.blueprint_tracker_tab.refresh_last_scan()
+        self._bp_scan_read = False
 
         if not new_names:
             if not silent:
@@ -10471,12 +10573,7 @@ class MainWindow(QMainWindow):
         # are in no mission's list. Let the background check decide, as a
         # reload does, so the first scan after updating doesn't leave Apply
         # red and the close prompt armed over a file that would not change.
-        # Not while closing (the check is a thread closeEvent would no longer
-        # wait for), and not while nothing is loaded or a load is running:
-        # that load runs its own check after its own re-weave.
-        if (not self._close_committed and self.entries
-                and self._loader_worker is None):
-            self._refresh_apply_dirty_after_reload()
+        self._maybe_refresh_apply_dirty()
         # _recompute_owned() just did the exact re-weave Apply Owned Tags
         # performs, so mark the button clean rather than dirty (#296) —
         # otherwise it stayed red immediately after the summary below told

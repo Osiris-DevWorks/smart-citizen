@@ -1876,6 +1876,42 @@
       "ht": "",
       "at": "Otomatik başlangıç taraması yeni planlar bulduğunda, yalnızca bir durum çubuğu mesajı yerine elle kullanılan Günlükleri Tara düğmesinin gösterdiği özet açılır penceresini gösterir. Yalnızca bir tarama gerçekten yeni bir şey bulduğunda geçerlidir."
     },
+    "last_scan": {
+      "ht": "",
+      "at": "Son tarama: {when}, {count} yeni."
+    },
+    "tags_in_game": {
+      "ht": "",
+      "at": "[Owned] etiketleriniz oyunda."
+    },
+    "tags_not_in_game": {
+      "ht": "",
+      "at": "[Owned] etiketleriniz henüz oyunda değil. {button} düğmesine basın."
+    },
+    "counted_heading": {
+      "ht": "",
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Tür"
+    },
+    "size": {
+      "ht": "",
+      "at": "boyut {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "derece {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Sahip olunan  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Mevcut"
+    },
     "apply_owned_tag_btn": {
       "ht": "",
       "at": "Sahip Olunan Etiketlerini Uygula"

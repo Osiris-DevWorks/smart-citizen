@@ -388,6 +388,9 @@ class _FakeTrackerTab:
     def mark_owned_clean(self):
         self.marked_clean = True
 
+    def refresh_last_scan(self):
+        pass
+
     def set_scan_logs_enabled(self, enabled):
         pass
 
@@ -448,6 +451,8 @@ class _Stub:
     _queue_deferred_starter_report = MainWindow._queue_deferred_starter_report
     _flush_deferred_starter_report = MainWindow._flush_deferred_starter_report
 
+    _mission_bp_descs = {}
+
     def _read_mission_bp_descs(self):
         """The [BP Complete] record is not what these tests are about."""
 
@@ -455,6 +460,7 @@ class _Stub:
         self.entries = list(entries)
         self.default_values = {}
         self._bp_scan_silent = silent
+        self._bp_scan_read = True
         self._bp_scan_new_names = set(log_names)
         self._status_bar = _FakeStatusBar()
         self.blueprint_tracker_tab = _FakeTrackerTab()
@@ -486,6 +492,9 @@ class _Stub:
 
     def _refresh_apply_dirty_after_reload(self):
         self.events.append("applied-check")
+
+    # The real guard in front of it, as the scan's finish calls it.
+    _maybe_refresh_apply_dirty = MainWindow._maybe_refresh_apply_dirty
 
     def _bp_header(self):
         return None

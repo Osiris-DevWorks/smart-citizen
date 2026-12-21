@@ -1,4 +1,4 @@
-"""4.0.1: a translated text names the app's tabs and columns as the app does.
+"""4.0.1: a translated text names the app's tabs, columns and tags as the app does.
 
 "Set it on the Config tab" helps nobody whose tab reads 設定. Until 4.0.1 many
 of the app's messages and translated documents kept the English name, or an
@@ -119,3 +119,26 @@ def test_help_lists_the_string_editors_names_as_it_shows_them(language):
              for where, line in _lines(language, "HELP.md")
              if (item := re.match(r"\s*- \*\*(.+?)\*\*", line)) and item[1] in names]
     assert not wrong, "names the app does not show:\n" + "\n".join(wrong)
+
+
+@pytest.mark.parametrize("language", TAB_WORD)
+def test_a_tag_keeps_the_name_the_game_shows(language):
+    """The tags the app puts in the game, such as [Owned], are in English in
+    every language. Korean and both Chinese told players to look for their own
+    word for that one. Not a link's words, nor what Help says the preview shows
+    for one of the game's own codes."""
+    def tags(text):
+        return set() if "~mission(" in text else set(re.findall(r"\[[^\[\]]+\](?!\()", text))
+
+    english = [(LANGUAGES.parent / "assets" / "tutorial.json").read_text(encoding="utf-8")]
+    english += [i18n._leaf_value(leaf) for leaf in _texts("english").values()]
+    english += [line for doc in DOCS for _where, line in _lines("english", doc)]
+    known = set().union(*map(tags, english))
+    assert "[Owned]" in known
+
+    texts = [(key, leaf["at"]) for key, leaf in _texts(language).items() if not leaf["ht"]]
+    for doc in DOCS:
+        texts += _lines(language, doc)
+    wrong = [f"  {where}: {' '.join(sorted(tags(text) - known))}"
+             for where, text in texts if tags(text) - known]
+    assert not wrong, "tags no game shows:\n" + "\n".join(wrong)

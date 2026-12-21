@@ -642,6 +642,9 @@ class _Window:
     def _set_apply_btn_dirty(self, dirty: bool) -> None:
         self.dirty_calls.append(dirty)
 
+    def _keep_tags_in_game(self) -> None:
+        """The Blueprint Tracker's line, in test_owned_tags_in_game.py."""
+
 
 @pytest.fixture
 def window(monkeypatch):

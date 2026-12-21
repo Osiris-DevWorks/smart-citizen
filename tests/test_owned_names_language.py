@@ -597,6 +597,8 @@ class _Window:
     _rename_imported_names = MainWindow._rename_imported_names
     _owned_names_from_log = MainWindow._owned_names_from_log
 
+    _mission_bp_descs = {}
+
     def _read_mission_bp_descs(self):
         """The [BP Complete] record is not what these tests are about."""
 

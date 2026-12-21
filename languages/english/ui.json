@@ -1876,6 +1876,42 @@
       "ht": "When the automatic startup scan finds new blueprints, show the same summary popup the manual Scan Logs button shows, instead of just a status bar message. Only applies when a scan actually finds something new.",
       "at": ""
     },
+    "last_scan": {
+      "ht": "Last scan: {when}, {count} new.",
+      "at": ""
+    },
+    "tags_in_game": {
+      "ht": "Your [Owned] tags are in the game.",
+      "at": ""
+    },
+    "tags_not_in_game": {
+      "ht": "Your [Owned] tags are not in the game yet. Press {button}.",
+      "at": ""
+    },
+    "counted_heading": {
+      "ht": "{heading}: {count}",
+      "at": ""
+    },
+    "type_heading": {
+      "ht": "Type",
+      "at": ""
+    },
+    "size": {
+      "ht": "size {size}",
+      "at": ""
+    },
+    "grade": {
+      "ht": "grade {grade}",
+      "at": ""
+    },
+    "to_owned_btn": {
+      "ht": "Owned  →",
+      "at": ""
+    },
+    "to_available_btn": {
+      "ht": "←  Available",
+      "at": ""
+    },
     "apply_owned_tag_btn": {
       "ht": "Apply Owned Tags",
       "at": ""

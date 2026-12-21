@@ -1876,6 +1876,42 @@
       "ht": "",
       "at": "当启动时的自动扫描发现新蓝图时，显示与手动扫描日志按钮相同的摘要弹窗，而不仅仅是状态栏消息。仅在扫描确实发现新内容时适用。"
     },
+    "last_scan": {
+      "ht": "",
+      "at": "上次扫描：{when}，新增 {count} 个。"
+    },
+    "tags_in_game": {
+      "ht": "",
+      "at": "你的 [Owned] 标签已在游戏中。"
+    },
+    "tags_not_in_game": {
+      "ht": "",
+      "at": "你的 [Owned] 标签还不在游戏中。请点击“{button}”。"
+    },
+    "counted_heading": {
+      "ht": "",
+      "at": "{heading}：{count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "类型"
+    },
+    "size": {
+      "ht": "",
+      "at": "尺寸 {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "品级 {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "已拥有  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  可用"
+    },
     "apply_owned_tag_btn": {
       "ht": "",
       "at": "应用已拥有标签"

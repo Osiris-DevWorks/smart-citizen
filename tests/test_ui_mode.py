@@ -205,6 +205,9 @@ def test_main_window_forwards_apply_state_to_the_simple_button(qapp):
             if with_page:
                 self.simple_page = SimpleModeWidget()
 
+        def _show_tags_in_game(self):
+            """The Blueprint Tracker's line, in test_owned_tags_in_game.py."""
+
     stub = _Stub()
     stub._set_apply_btn_dirty(False)
     # Recorded too: a theme, language or mode switch re-applies it from here.

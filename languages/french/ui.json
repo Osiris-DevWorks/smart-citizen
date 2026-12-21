@@ -1876,6 +1876,42 @@
       "ht": "",
       "at": "Lorsque l'analyse automatique au démarrage trouve de nouveaux plans, affiche la même fenêtre récapitulative que le bouton Rechercher dans les journaux, au lieu d'un simple message dans la barre d'état. Ne s'applique que si une analyse trouve réellement quelque chose de nouveau."
     },
+    "last_scan": {
+      "ht": "",
+      "at": "Dernière analyse : {when}, nouveaux : {count}."
+    },
+    "tags_in_game": {
+      "ht": "",
+      "at": "Vos étiquettes [Owned] sont dans le jeu."
+    },
+    "tags_not_in_game": {
+      "ht": "",
+      "at": "Vos étiquettes [Owned] ne sont pas encore dans le jeu. Cliquez sur « {button} »."
+    },
+    "counted_heading": {
+      "ht": "",
+      "at": "{heading} : {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Type"
+    },
+    "size": {
+      "ht": "",
+      "at": "taille {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "grade {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Possédés  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Disponibles"
+    },
     "apply_owned_tag_btn": {
       "ht": "",
       "at": "Appliquer les étiquettes [Owned]"

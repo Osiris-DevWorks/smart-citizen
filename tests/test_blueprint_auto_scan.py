@@ -12,6 +12,7 @@ stale_worker.py.
 """
 from __future__ import annotations
 
+import datetime
 from types import SimpleNamespace
 
 import pytest
@@ -61,6 +62,7 @@ class _FakeTrackerTab:
     def __init__(self):
         self.force_rescan_reset = False
         self.marked_clean = False
+        self.last_scan_refreshes = 0
         self.scan_logs_enabled_calls = []
 
     def reset_force_rescan_checkbox(self):
@@ -68,6 +70,9 @@ class _FakeTrackerTab:
 
     def mark_owned_clean(self):
         self.marked_clean = True
+
+    def refresh_last_scan(self):
+        self.last_scan_refreshes += 1
 
     def set_scan_logs_enabled(self, enabled):
         self.scan_logs_enabled_calls.append(enabled)
@@ -214,8 +219,9 @@ class _FinishStub:
     _seed_default_owned_blueprints = MainWindow._seed_default_owned_blueprints
     _report_blueprints_added = MainWindow._report_blueprints_added
 
-    def __init__(self, silent, new_names):
+    def __init__(self, silent, new_names, read=True):
         self._bp_scan_silent = silent
+        self._bp_scan_read = read
         self._bp_scan_new_names = set(new_names)
         self._bp_scan_status = ""
         self._status_bar = _FakeStatusBar()
@@ -236,6 +242,9 @@ class _FinishStub:
         # #416: a scan that adds blueprints hands Apply's verdict to the
         # background check; tests/test_default_owned_blueprints.py covers it.
         pass
+
+    # The real guard in front of it, as the scan's finish calls it.
+    _maybe_refresh_apply_dirty = MainWindow._maybe_refresh_apply_dirty
 
     def finish(self):
         MainWindow._finish_blueprint_scan_queue(self)
@@ -272,6 +281,46 @@ class TestFinishQueueSilentMode:
         stub = _FinishStub(silent=True, new_names=[])
         stub.finish()
         assert stub._bp_scan_silent is False
+
+
+class TestTheLastScanIsKept:
+    """4.0.1: the tab's card says when the logs were last scanned and how many
+    blueprints that added, so every run that read them keeps both."""
+
+    @pytest.mark.parametrize("names", [[], ["R97 Shotgun"], ["R97 Shotgun", "P4-AR"]])
+    def test_a_scan_keeps_its_time_and_what_it_added(self, json_backend, names):
+        before = datetime.datetime.now()
+        stub = _FinishStub(silent=True, new_names=names)
+        stub.finish()
+        when, added = AppSettings.get_blueprint_last_scan()
+        assert before <= when <= datetime.datetime.now()
+        assert added == len(names)
+        assert stub.blueprint_tracker_tab.last_scan_refreshes == 1
+
+    def test_one_that_read_nothing_leaves_the_last_one(self, json_backend):
+        """Every channel failed (a locked or unreadable folder): no scan."""
+        last = datetime.datetime(2026, 12, 20, 21, 14)
+        AppSettings.set_blueprint_last_scan(last, 3)
+        stub = _FinishStub(silent=True, new_names=[], read=False)
+        stub.finish()
+        assert AppSettings.get_blueprint_last_scan() == (last, 3)
+        assert stub.blueprint_tracker_tab.last_scan_refreshes == 0
+
+    def test_the_next_run_starts_afresh(self, json_backend):
+        stub = _FinishStub(silent=True, new_names=[])
+        stub.finish()
+        assert stub._bp_scan_read is False
+
+    @pytest.mark.parametrize("result, read", [
+        (SimpleNamespace(names=[], latest_timestamp=None), True), (None, False)])
+    def test_a_channel_counts_once_its_logs_were_read(self, json_backend, result, read):
+        stub = SimpleNamespace(
+            _bp_log_scan_progress=None, _bp_log_scan_worker=None, _bp_scan_channel="LIVE",
+            _bp_scan_queue=[], _bp_scan_new_names=set(), _bp_scan_read=False,
+            _reap_worker=lambda worker: None, _owned_names_from_log=lambda names: set(),
+            _finish_blueprint_scan_queue=lambda: None)
+        MainWindow._on_blueprint_log_scan_finished(stub, result)
+        assert stub._bp_scan_read is read
 
 
 class TestTheScansStatusTextGoes:

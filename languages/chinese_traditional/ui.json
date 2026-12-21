@@ -1852,6 +1852,42 @@
       "ht": "",
       "at": "通常掃描只會讀取自上次掃描以來的事件，以保持速度。如果你的已擁有列表看起來不正確，且你想從頭重新讀取每個日誌，請勾選此項。下次掃描後會自動取消勾選。"
     },
+    "last_scan": {
+      "ht": "",
+      "at": "上次掃描：{when}，新增 {count} 個。"
+    },
+    "tags_in_game": {
+      "ht": "",
+      "at": "你的 [Owned] 標籤已在遊戲中。"
+    },
+    "tags_not_in_game": {
+      "ht": "",
+      "at": "你的 [Owned] 標籤還不在遊戲中。請點選“{button}”。"
+    },
+    "counted_heading": {
+      "ht": "",
+      "at": "{heading}：{count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "型別"
+    },
+    "size": {
+      "ht": "",
+      "at": "尺寸 {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "品級 {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "已擁有  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  可用"
+    },
     "apply_owned_tag_btn": {
       "ht": "",
       "at": "應用已擁有標籤"

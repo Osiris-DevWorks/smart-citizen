@@ -224,6 +224,14 @@ DEFAULT_OWNED_BLUEPRINTS: tuple[tuple[str, str], ...] = (
 )
 
 
+def has_mission_list(meta: dict) -> bool:
+    """Whether some loaded mission lists its blueprints, so whether *meta*
+    (``build_blueprint_metadata``) is the list a generation makes. The ones
+    declared above are in it from the first load on, long before that."""
+    declared = {_MANUAL_MISSION_LABEL, DEFAULT_OWNED_MISSION_LABEL}
+    return any(not item.missions or item.missions - declared for item in meta.values())
+
+
 def mission_display_name(mission: str) -> str:
     """*mission* as the UI shows it. DEFAULT_OWNED_MISSION_LABEL stays English
     in the metadata (it is the filter's value) and shows in the selected
@@ -405,6 +413,16 @@ _DESC_KEY_RE = re.compile(r"^(?P<base>.*)_Desc(?:_(?P<num>\d+))?$", re.IGNORECAS
 
 # Trailing reward tags on a title, e.g. "<EM4>[BP]</EM4> <EM4>[150 REP]</EM4>".
 _TITLE_TAG_RE = re.compile(r"(?:\s*<EM\d>\[[^\]]*\]</EM\d>)+\s*$")
+# The game's own code in a title, which it fills in when it offers the mission:
+# "Defend ~mission(Location) From Mercs". A haul's route at the end of a title
+# is nothing but code ("- ~mission(Location|Address) > ~mission(Destination|
+# Address)"), and a few titles are one code alone, whose text each contractor
+# brings ("~mission(Contractor|BlackBoxRecoverTitleEasy)").
+_MISSION_CODE = r"~mission\([^)]*\)"
+_MISSION_CODE_RE = re.compile(_MISSION_CODE)
+_MISSION_ROUTE_RE = re.compile(
+    rf"\s*[-\u2013|]\s*(?:to\s+)?{_MISSION_CODE}(?:\s*[,>]\s*{_MISSION_CODE})*\s*$")
+_CONTRACTOR_TITLE_RE = re.compile(r"~mission\(Contractor\|(\w*Title\w*)\)")
 
 # The generator's record of which descriptions belong to each blueprint
 # mission: title key -> the keys of every description written under it.
@@ -685,12 +703,20 @@ def blueprint_type_from_key(key: str):
 def clean_mission_title(value: str) -> str:
     """Recover the human mission name from a title entry value.
 
-    Takes the first line and strips trailing ``[BP]`` / ``[REP]`` reward tags.
+    Takes the first line and strips trailing ``[BP]`` / ``[REP]`` reward tags,
+    then the game's own code (``_MISSION_CODE``): a route at the end goes, a
+    code elsewhere reads "…", and a title that is one contractor's code alone
+    is named by the words in it ("Black Box Recover Easy"), the only name the
+    files have for it.
     """
     if not value:
         return ""
-    head = value.split("\\n", 1)[0]
-    return _TITLE_TAG_RE.sub("", head).strip()
+    head = _TITLE_TAG_RE.sub("", value.split("\\n", 1)[0]).strip()
+    whole = _CONTRACTOR_TITLE_RE.fullmatch(head)
+    if whole:
+        words = re.sub(r"(?<=[a-z0-9])(?=[A-Z])", " ", whole.group(1).replace("Title", " "))
+        return " ".join(words.split())
+    return _MISSION_CODE_RE.sub("\u2026", _MISSION_ROUTE_RE.sub("", head)).strip()
 
 
 def _title_pair_key(base: str, num) -> tuple:
@@ -989,6 +1015,7 @@ def build_blueprint_metadata(
     bp_header: "str | None" = None,
     names_by_desc: "dict | None" = None,
     tagged_names: "dict | None" = None,
+    title_descs: "dict[str, tuple[str, ...]] | None" = None,
 ) -> dict:
     """Scan loaded strings once and return ``{name: BlueprintItem}``.
 
@@ -1038,6 +1065,13 @@ def build_blueprint_metadata(
     Tag Builder tag): the same ``tagged_name`` a ``BlueprintItem`` gets, for
     every item, so the SCO drawer can show any item it lists as the game
     shows it, blueprint or not.
+
+    ``title_descs``, when given, is the generator's record of which
+    descriptions belong to each mission title (``read_mission_blueprint_
+    descs``). The key pairing alone names no mission for a description whose
+    title is keyed unlike it, which left 132 of game 5.0's 785 blueprints
+    with no mission at all. Without a record (no generation yet) the pairing
+    is all there is.
     """
     enclosings = tuple(enclosings) if enclosings is not None else _DEFAULT_ENCLOSINGS
     default_values = default_values or {}
@@ -1048,6 +1082,8 @@ def build_blueprint_metadata(
     name_to_value: dict = {}    # normalized display name -> its raw item_Name value (tag intact)
     attrs: dict = {}            # normalized name -> (cls, size, grade)
     titles: dict = {}           # (base_lower, num) -> cleaned mission name
+    title_descs = title_descs or {}
+    recorded: dict = {}         # desc key -> the names the record gives its missions
     bp_descs: list = []         # (desc key, pair_key | None, value)
     keyslug_to_name: dict = {}  # _key_slug(key) -> normalized display name
     default_loaded: dict = {}   # #416: declared starter key -> (entry key, value)
@@ -1099,6 +1135,8 @@ def build_blueprint_metadata(
         if tm:
             titles[_title_pair_key(tm.group("base"), tm.group("num"))] = \
                 clean_mission_title(val)
+        for desc_key in title_descs.get(key, ()):
+            recorded.setdefault(desc_key, set()).add(clean_mission_title(val))
 
         # #354: gated to Missions entries only. A POTENTIAL BLUEPRINTS
         # section only ever legitimately exists in a mission's Desc text --
@@ -1126,7 +1164,7 @@ def build_blueprint_metadata(
     # instead of creating a separate untagged "Other" entry.
     missions_by_name: dict = {}
     for desc_key, pair, val in bp_descs:
-        title = titles.get(pair) if pair else None
+        missions = {titles.get(pair) if pair else None, *recorded.get(desc_key, ())} - {None, ""}
         desc_names: set = set()
         for raw_nm in extract_bp_item_names(val, enclosings, bp_header):
             if raw_nm in name_to_value:
@@ -1139,9 +1177,7 @@ def build_blueprint_metadata(
                 slug = _raw_blueprint_filename_slug(raw_nm)
                 nm = _BULLET_NAME_ALIASES.get(slug, raw_nm) if slug else raw_nm
             desc_names.add(nm)
-            bucket = missions_by_name.setdefault(nm, set())
-            if title:
-                bucket.add(title)
+            missions_by_name.setdefault(nm, set()).update(missions)
         if names_by_desc is not None:
             names_by_desc[desc_key] = frozenset(desc_names)
 

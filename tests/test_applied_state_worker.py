@@ -152,6 +152,9 @@ class _RealWindow:
         self.dirty_calls.append(dirty)
         self.dirty_threads.append(threading.current_thread())
 
+    def _keep_tags_in_game(self):
+        """The Blueprint Tracker's line, in test_owned_tags_in_game.py."""
+
 
 @pytest.fixture
 def real_window(qapp, monkeypatch):
