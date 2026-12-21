@@ -1000,6 +1000,12 @@ class MainWindow(QMainWindow):
         # it (_snapshot_pending_user_edits, #531).
         self._saved_overrides: dict[str, str] = {}
         self._saved_overrides_source: Optional[str] = None
+        # Runs out once the user stops making edits: they are saved then.
+        self._edits_timer = QTimer(self)
+        self._edits_timer.setSingleShot(True)
+        self._edits_timer.setInterval(self._EDITS_PAUSE_MS)
+        self._edits_timer.timeout.connect(self._save_edits)
+        self._edits_backed_up = False   # user.ini as it was before them is among the snapshots
 
         # File loader worker
         self._loader_worker: Optional[FileLoaderWorker] = None
@@ -2374,6 +2380,8 @@ class MainWindow(QMainWindow):
         # track those edits live without each mutator having to know which
         # other surfaces to nudge.
         self._model.dataChanged.connect(self._on_model_data_changed)
+        # Every change to a string, on a row or not, is saved after a pause.
+        self._model.entry_changed.connect(self._on_entry_changed)
 
         # Table view
         self.table = QTableView()
@@ -3184,6 +3192,7 @@ class MainWindow(QMainWindow):
         # What save_user_ini wrote, so the next reload counts none of it as
         # unsaved (#531).
         self._remember_saved_overrides(self.entries)
+        self._edits_backed_up = False
         # Smart Sync shares the saved edits with the other PCs.
         self._schedule_smart_sync()
 
@@ -3724,7 +3733,11 @@ class MainWindow(QMainWindow):
         it as empty would drop every saved override from the table, and from
         user.ini at the next Apply or close. Every override in the table is
         restored instead, as before, and the record is kept.
+
+        A reload also starts a new stretch of edits: the first save after it
+        keeps user.ini as it was among the snapshots (``_save_edits``).
         """
+        self._edits_backed_up = False
         source = AppSettings.get_source_path(AppSettings.SOURCE_USER)
         read = _overrides_of(entries)
         if not read and self._saved_overrides and self._saved_overrides_source == source:
@@ -8118,9 +8131,9 @@ class MainWindow(QMainWindow):
             and not (self._loader_worker and self._loader_worker.isRunning())
         ):
             try:
-                from src.utils.user_ini_manager import save_user_ini, should_autosave_user_ini
+                from src.utils.user_ini_manager import save_user_ini
                 user_ini_path = AppSettings.get_user_ini_path()
-                if should_autosave_user_ini(self.entries, user_ini_path):
+                if self._may_autosave(user_ini_path):
                     save_user_ini(self.entries, user_ini_path)
             except Exception as e:
                 logger.error(f"Failed to auto-save overrides on exit: {e}")
@@ -8247,6 +8260,61 @@ class MainWindow(QMainWindow):
             internal = combo.itemData(i)
             combo.setItemText(
                 i, tr("filters.status_all") if internal == "All" else label(internal))
+
+    def _on_entry_changed(self, _entry_idx: int) -> None:
+        """A string was changed, wherever: a cell, a star, the editor dock, or
+        another PC's edit that Smart Sync brought. It is saved after a pause."""
+        self._edits_timer.start()
+
+    # How long after the last edit the user is taken to have stopped: a pause
+    # in the typing, not every key.
+    _EDITS_PAUSE_MS = 1500
+
+    def _save_edits(self) -> None:
+        """Write the edits to user.ini once the user has stopped making them, so
+        a crash loses none. Only Apply and a normal close wrote them before.
+
+        Later instead while a load runs or a box is open, which may be about to
+        read or replace user.ini. Not at all when the table was read from
+        another user.ini than the one in use (a channel switch on its way),
+        holds nothing that is not saved, or may not have been able to read the
+        file (``_may_autosave``). user.ini as it was before them is
+        kept as a snapshot once for each load or Apply: one for every pause
+        would soon push the older ones out.
+        """
+        if self._close_committed or self._suppress_user_ini_autosave:
+            return
+        if self._loader_worker is not None or QApplication.activeModalWidget() is not None:
+            self._edits_timer.start()
+            return
+        if (self._saved_overrides_source != AppSettings.get_source_path(AppSettings.SOURCE_USER)
+                or not self._snapshot_pending_user_edits()):
+            return
+        from src.utils.user_ini_manager import save_user_ini
+        path = AppSettings.get_user_ini_path()
+        if not self._may_autosave(path):
+            return
+        try:
+            save_user_ini(self.entries, path, backup=not self._edits_backed_up)
+        except Exception:
+            return      # save_user_ini has logged it, and Apply and closing try again
+        self._edits_backed_up = True
+        self._remember_saved_overrides(self.entries)
+
+    def _may_autosave(self, path: Path) -> bool:
+        """Whether the edits may be written to *path*, user.ini, without the
+        user asking: after a pause in them, or at close.
+
+        ``should_autosave_user_ini`` never empties a file that holds some,
+        since a table with none may be one that could not read them (1.3.0).
+        Where the record (#531) says the table did read them from that file,
+        and something in it was changed since, the user cleared them.
+        """
+        from src.utils.user_ini_manager import should_autosave_user_ini
+        if (self._saved_overrides and Path(self._saved_overrides_source) == path
+                and self._snapshot_pending_user_edits()):
+            return True
+        return should_autosave_user_ini(self.entries, path)
 
     def _entry_index_for_row(self, row: int) -> int:
         """Map a visual table row to an index into self.entries."""

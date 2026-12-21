@@ -10,7 +10,7 @@ virtual method calls across the Python/C++ boundary.
 import re as _re
 from typing import Optional
 
-from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt, pyqtSlot
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QApplication
 
@@ -252,6 +252,11 @@ class StringTableModel(QAbstractTableModel):
     Sorting is handled by overriding sort() to use Python's sorted(), which
     is dramatically faster than Qt's per-comparison lessThan() virtual calls.
     """
+
+    # The index of an entry whose text of the user's own is another now, on a
+    # row or not. Every change goes through here, the editor dock's too, so
+    # the window hears of each from this one place.
+    entry_changed = pyqtSignal(int)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -567,6 +572,7 @@ class StringTableModel(QAbstractTableModel):
         left = self.index(index.row(), COL_STAR)
         right = self.index(index.row(), COL_STATUS)
         self.dataChanged.emit(left, right)
+        self.entry_changed.emit(self._filtered_indices[index.row()])
         return True
 
     # -- sorting (entirely in Python) ---------------------------------------
@@ -603,9 +609,11 @@ class StringTableModel(QAbstractTableModel):
     # -- targeted refresh ---------------------------------------------------
 
     def notify_entry_changed(self, entry_idx: int) -> None:
-        """Emit dataChanged for the row displaying *entry_idx* (if visible)."""
+        """Entry *entry_idx* was changed from outside: emit dataChanged for the
+        row displaying it (if visible), and say so."""
         source_row = self.source_row_for_entry_index(entry_idx)
         if source_row is not None:
             left = self.index(source_row, 0)
             right = self.index(source_row, NUM_COLUMNS - 1)
             self.dataChanged.emit(left, right)
+        self.entry_changed.emit(entry_idx)
