@@ -284,7 +284,7 @@ class TestPlanPanel(QWidget):
         chunks = test_plan.discord_chunks(self._build_report())
         self.submit_btn.setEnabled(False)
         self.status_label.setText(tr("test_plan.sending_status"))
-        self._submit_worker = TestPlanSubmitWorker(webhook, chunks, self)
+        self._submit_worker = TestPlanSubmitWorker(webhook, chunks)
         self._submit_worker.finished.connect(self._on_submit_finished)
         self._submit_worker.start()
 

@@ -285,8 +285,8 @@ class FileLoaderWorker(QThread):
     # 3 phase boundaries: sources read → entries built → sort keys computed.
     _PHASE_TOTAL = 3
 
-    def __init__(self, language_tables: "dict | None" = None, parent=None):
-        super().__init__(parent)
+    def __init__(self, language_tables: "dict | None" = None):
+        super().__init__()
         # A copy: the window may replace its own while this runs. The
         # tables in it are never changed, only replaced, so sharing them
         # across threads is safe.
@@ -1065,8 +1065,8 @@ class InstallScanWorker(QThread):
     finished = pyqtSignal(object)  # ScanReport, or None on error
     error = pyqtSignal(str)
 
-    def __init__(self, deep: bool = False, parent=None):
-        super().__init__(parent)
+    def __init__(self, deep: bool = False):
+        super().__init__()
         self._deep = deep
         self._cancelled = False
 
@@ -1822,8 +1822,8 @@ class TestPlanSubmitWorker(QThread):
 
     finished = pyqtSignal(bool, str)
 
-    def __init__(self, webhook_url: str, chunks: list, parent=None):
-        super().__init__(parent)
+    def __init__(self, webhook_url: str, chunks: list):
+        super().__init__()
         self._webhook_url = webhook_url
         self._chunks = chunks
 

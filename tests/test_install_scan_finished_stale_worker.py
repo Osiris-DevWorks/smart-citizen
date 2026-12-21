@@ -39,8 +39,8 @@ pytestmark = pytest.mark.unit
 
 class _FakeWorker:
     def __init__(self, *args, **kwargs):
-        # *args/**kwargs: also stands in for a real InstallScanWorker(deep=,
-        # parent=) construction in TestReentrantScanGuard below.
+        # *args/**kwargs: also stands in for a real InstallScanWorker(deep=)
+        # construction in TestReentrantScanGuard below.
         self.quit_called = False
         self.wait_called = False
         self.started = False
