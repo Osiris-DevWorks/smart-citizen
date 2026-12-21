@@ -126,5 +126,8 @@ def retire_main_window(window) -> None:
     handler = getattr(window, "_error_dialog_handler", None)
     if handler is not None:
         logging.getLogger().removeHandler(handler)
+    log_tab = getattr(window, "log_tab", None)
+    if log_tab is not None:
+        log_tab.remove_handler()
     window.hide()
     QApplication.processEvents()
