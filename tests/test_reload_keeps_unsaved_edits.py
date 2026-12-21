@@ -844,6 +844,48 @@ class TestImportSettingsRestartLater:
         assert restarts == [True]
 
 
+class TestASyncedEditLeavesTheRestSaved:
+    """Smart Sync writes user.ini and puts what another PC changed into the
+    table. It used to record only that as saved, so every other override
+    counted as unsaved, and a Restore user.ini kept the ones its snapshot does
+    not have."""
+
+    HAD = {"k_one": "Mine"}
+
+    def _sync(self, window, user_ini, wanted):
+        user_ini_manager.save_user_ini_dict(wanted, user_ini)
+        window._take_synced_user_ini(self.HAD, wanted)
+        assert _entry(window, "k_two").custom_value == "Theirs"
+
+    def test_nothing_else_is_unsaved(self, window, monkeypatch):
+        # A line more than the next snapshot, so the picker tells the two apart.
+        user_ini = _seed("k_two=Old\n\n")
+        assert backup_user_ini(user_ini) is not None
+        user_ini.write_text("k_one=Mine\n", encoding="utf-8")
+        _async_reload(window)    # the startup load
+        self._sync(window, user_ini, {**self.HAD, "k_two": "Theirs"})
+        assert window._snapshot_pending_user_edits() == {}
+
+        _pick_oldest_snapshot(monkeypatch)    # k_two alone
+        window._handle_restore_user_ini()
+
+        assert _entry(window, "k_one").custom_value == ""
+        assert _entry(window, "k_two").custom_value == "Old"
+
+    @pytest.mark.parametrize("typed", ["Newer", ""])
+    def test_what_the_user_has_just_changed_still_is(self, window, typed):
+        """An edit made here while the sync ran, or a reset, and not saved yet."""
+        user_ini = _seed("k_one=Mine\n")
+        _async_reload(window)
+        _edit(window, "k_one", typed)
+        self._sync(window, user_ini, {**self.HAD, "k_two": "Theirs"})
+
+        assert window._snapshot_pending_user_edits() == {"k_one": typed}
+        _async_reload(window)
+        assert _entry(window, "k_one").custom_value == typed
+        assert _entry(window, "k_two").custom_value == "Theirs"
+
+
 class TestAChannelSwitchCarriesTheOverrides:
     def test_live_overrides_follow_to_ptu(self, window, monkeypatch):
         """Intended: the table's overrides follow the user to another channel
