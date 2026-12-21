@@ -106,7 +106,7 @@ def seed_strings(user_text: str, base_text: str = STOCK_STRINGS):
 
 
 def retire_main_window(window) -> None:
-    """Detach the root-logger handler, wait for the already-applied check, drop
+    """Detach the root-logger handlers, wait for the already-applied check, drop
     a save of edits that is still to come and hide the window. Never destroys it.
 
     The check (``AppliedStateWorker``) reads ``AppSettings`` on its own thread.
@@ -126,5 +126,13 @@ def retire_main_window(window) -> None:
     handler = getattr(window, "_error_dialog_handler", None)
     if handler is not None:
         logging.getLogger().removeHandler(handler)
+    # Its Log tab's handler too: every line logged for the rest of the run
+    # would add a row to each retired window's list and start its refresh
+    # timer at 0 ms, and with fifty such windows that stream of events kept
+    # Windows from ever firing a later test's short timer (the overlay's
+    # focus hand-back on CI, #711).
+    log_tab = getattr(window, "log_tab", None)
+    if log_tab is not None:
+        log_tab.remove_handler()
     window.hide()
     QApplication.processEvents()
