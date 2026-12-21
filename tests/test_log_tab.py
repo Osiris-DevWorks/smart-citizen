@@ -21,7 +21,7 @@ from src.gui import log_tab as lt  # noqa: E402
 from src.gui.log_tab import (  # noqa: E402
     CODE, ERROR, MESSAGE, PLAIN, TAB, WARNING, WHEN, LogTab,
 )
-from src.gui.theme import THEME_LIGHT, THEME_SCLE, apply_theme  # noqa: E402
+from src.gui.theme import THEME_LIGHT, THEME_SCLE, _palette_for  # noqa: E402
 from src.utils import i18n  # noqa: E402
 from src.utils.session_log import (  # noqa: E402
     MAX_ENTRIES, LogEntry, entry_text, keep_early_log,
@@ -598,26 +598,27 @@ def test_a_search_follows_the_tabs_names_through_a_switch(filled):
     assert shown(filled) == [LOADED.message]
 
 
-def test_a_theme_swap_recolors_the_rows(filled, qapp):
+def test_a_theme_swap_recolors_the_rows(filled, monkeypatch):
+    """The theme's palette goes to the tab, not the app: apply_theme on the
+    app draws every window the run has made again, and with the windows
+    tests/gui_window.py keeps alive that ended the run on Windows with an
+    access violation."""
     def colors():
         bad, plain = row_of(filled, FAILED.message), row_of(filled, LOADED.message)
         return (bad.foreground(TAB).color().name(), plain.foreground(TAB).color().name(),
                 plain.foreground(WHEN).color().name(), filled._view.styleSheet())
 
-    before = qapp.palette(), qapp.styleSheet()
-    try:
-        seen = []
-        for theme in (THEME_SCLE, THEME_LIGHT):
-            AppSettings.set_theme(theme)
-            apply_theme(qapp, theme)
-            filled.refresh_styles()
-            seen.append(colors())
-        assert all(dark != light for dark, light in zip(*seen))
-        # Light text on the dark list, and the other way round.
-        assert QColor(seen[1][2]).lightness() < 128 < QColor(seen[0][2]).lightness()
-    finally:
-        qapp.setPalette(before[0])
-        qapp.setStyleSheet(before[1])
+    seen = []
+    for theme in (THEME_SCLE, THEME_LIGHT):
+        AppSettings.set_theme(theme)
+        palette = _palette_for(theme)
+        monkeypatch.setattr(QApplication, "palette", staticmethod(lambda *_args, p=palette: p))
+        filled.setPalette(palette)
+        filled.refresh_styles()
+        seen.append(colors())
+    assert all(dark != light for dark, light in zip(*seen))
+    # Light text on the dark list, and the other way round.
+    assert QColor(seen[1][2]).lightness() < 128 < QColor(seen[0][2]).lightness()
 
 
 # -- in the window --------------------------------------------------------------
