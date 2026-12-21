@@ -466,6 +466,10 @@
       "ht": "Select a row to preview its rendered text.",
       "at": ""
     },
+    "preview_empty": {
+      "ht": "(empty)",
+      "at": ""
+    },
     "context_underline": {
       "ht": "Underline",
       "at": ""
@@ -1718,6 +1722,14 @@
       "ht": "Craft-usage separator:",
       "at": ""
     },
+    "tag_usage_max_codes_label": {
+      "ht": "Max craft-usage codes:",
+      "at": ""
+    },
+    "tag_usage_max_codes_all": {
+      "ht": "All",
+      "at": ""
+    },
     "mt_hauling_group": {
       "ht": "Hauling Missions",
       "at": ""
@@ -2424,6 +2436,14 @@
     },
     "reset_failed_body": {
       "ht": "Could not reset user.ini:\n\n{error}\n\nThe file is still in place. Close any other application that might have it open (text editor, sync client) and try again.",
+      "at": ""
+    },
+    "user_ini_unread_title": {
+      "ht": "user.ini Could Not Be Read",
+      "at": ""
+    },
+    "user_ini_unread_body": {
+      "ht": "Smart Citizen could not read user.ini, which holds your string edits:\n\n{path}\n\n{reason}\n\nThe String Editor does not show those edits. To keep them safe, nothing is saved to the file or applied to the game until it can be read, so edits made now are not kept. Close any program that might have it open (OneDrive, a backup tool, an antivirus scan), then close Smart Citizen and open it again.",
       "at": ""
     },
     "no_sources_body": {
@@ -3510,6 +3530,14 @@
       "ht": "Owned only",
       "at": ""
     },
+    "drawer_filters": {
+      "ht": "Filters",
+      "at": ""
+    },
+    "drawer_filters_count": {
+      "ht": "Filters ({count})",
+      "at": ""
+    },
     "drawer_summary": {
       "ht": "Owned {owned} of {total}",
       "at": ""
@@ -4074,6 +4102,26 @@
       "ht": "Sort:",
       "at": ""
     },
+    "commodity_show": {
+      "ht": "Show:",
+      "at": ""
+    },
+    "commodity_view_routes": {
+      "ht": "Routes",
+      "at": ""
+    },
+    "commodity_view_prices": {
+      "ht": "Prices",
+      "at": ""
+    },
+    "commodity_buy_all": {
+      "ht": "Buy at, cheapest (every commodity)",
+      "at": ""
+    },
+    "commodity_sell_all": {
+      "ht": "Sell at, best price (every commodity)",
+      "at": ""
+    },
     "commodity_sort_price": {
       "ht": "Profit",
       "at": ""
@@ -4326,12 +4374,8 @@
       "ht": "Star Citizen sends telemetry that this version of Smart Citizen cannot read. The game's telemetry has changed. Check for a Smart Citizen update.",
       "at": ""
     },
-    "telemetry_speed": {
-      "ht": "m/s",
-      "at": ""
-    },
-    "telemetry_speed_g": {
-      "ht": "m/s   {g} G",
+    "telemetry_g_force": {
+      "ht": "G-force {g} G",
       "at": ""
     },
     "telemetry_lights": {

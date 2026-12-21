@@ -27,8 +27,8 @@ import time
 from pathlib import Path
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
-from PyQt6.QtGui import QColor
-from PyQt6.QtWidgets import QProgressBar, QProgressDialog, QStyledItemDelegate
+from PyQt6.QtGui import QColor, QValidator
+from PyQt6.QtWidgets import QProgressBar, QProgressDialog, QSpinBox, QStyledItemDelegate
 
 from src.parser.ini_parser import load_source_files, load_sources_from_settings
 from src.utils.atomic_io import sweep_stale_temps
@@ -276,8 +276,9 @@ class FileLoaderWorker(QThread):
     """
 
     # (entries, default_values dict, pre-computed group sort keys,
-    #  the other languages' name tables, or None to keep the window's)
-    finished = pyqtSignal(list, dict, list, object)
+    #  the other languages' name tables, or None to keep the window's,
+    #  and the user.ini it could not read with Windows' reason, or None, #700)
+    finished = pyqtSignal(list, dict, list, object, object)
     error = pyqtSignal(str)
     progress = pyqtSignal(str)
     progress_pct = pyqtSignal(int, int, str)  # (completed, total, message)
@@ -285,8 +286,8 @@ class FileLoaderWorker(QThread):
     # 3 phase boundaries: sources read → entries built → sort keys computed.
     _PHASE_TOTAL = 3
 
-    def __init__(self, language_tables: "dict | None" = None, parent=None):
-        super().__init__(parent)
+    def __init__(self, language_tables: "dict | None" = None):
+        super().__init__()
         # A copy: the window may replace its own while this runs. The
         # tables in it are never changed, only replaced, so sharing them
         # across threads is safe.
@@ -299,7 +300,9 @@ class FileLoaderWorker(QThread):
             self.progress_pct.emit(0, self._PHASE_TOTAL, tr("progress.reading_sources"))
             self.progress.emit(tr("progress.reading_sources"))
 
-            sources_dict, hierarchy, enhancements_key_categories = load_sources_from_settings()
+            unread = []
+            sources_dict, hierarchy, enhancements_key_categories = load_sources_from_settings(
+                unread=unread)
             logger.info(f"Loaded from settings: sources={list(sources_dict.keys())}, hierarchy={hierarchy}")
 
             if not (sources_dict and hierarchy):
@@ -319,7 +322,8 @@ class FileLoaderWorker(QThread):
 
             self.progress_pct.emit(3, self._PHASE_TOTAL, tr("progress.ready"))
             logger.info("FileLoaderWorker finished successfully")
-            self.finished.emit(entries, default_values, sort_keys, language_tables)
+            self.finished.emit(entries, default_values, sort_keys, language_tables,
+                               unread[0] if unread else None)
         except Exception as e:
             logger.exception(f"Error loading files: {e}")
             self.error.emit(str(e))
@@ -1065,8 +1069,8 @@ class InstallScanWorker(QThread):
     finished = pyqtSignal(object)  # ScanReport, or None on error
     error = pyqtSignal(str)
 
-    def __init__(self, deep: bool = False, parent=None):
-        super().__init__(parent)
+    def __init__(self, deep: bool = False):
+        super().__init__()
         self._deep = deep
         self._cancelled = False
 
@@ -1197,7 +1201,8 @@ class EnhancementsGeneratorWorker(QThread):
         import importlib.util
         import sys as sys_module
         from src.utils.dataforge_patcher import apply_patches
-        from src.utils.pak_extractor import DATAFORGE_LOOKUPS_SUBPATH
+        from src.utils.dataforge_trim import trim_contracts
+        from src.utils.pak_extractor import DATAFORGE_LOOKUPS_SUBPATH, DATAFORGE_RECORDS_SUBPATH
         try:
             if getattr(sys, 'frozen', False):
                 script_path = Path(sys._MEIPASS) / 'scripts' / 'generate_enhancements_ini.py'
@@ -1245,6 +1250,13 @@ class EnhancementsGeneratorWorker(QThread):
             # once its ProgressSink is wired up.
             self.progress_pct.emit(0, 0, tr("progress.applying_patches"))
             self.progress.emit(tr("progress.applying_patches"))
+            # A cache extracted before the extraction trimmed it (#663) can hold a
+            # contract file of several GB, which takes over a minute and
+            # ~26 GB of memory to read. Cut back once, here, before anything
+            # opens it. With nothing that big it is a look at ~130 file sizes.
+            trim_contracts(forge_dir / DATAFORGE_RECORDS_SUBPATH, self.isInterruptionRequested)
+            if self._stopped_before("its patches"):
+                return
             patch_report = apply_patches(
                 resolve_patches_dir(), forge_dir,
                 progress_callback=self.progress.emit,
@@ -1777,31 +1789,63 @@ class SelectAllDelegate(QStyledItemDelegate):
         editor.setCursorPosition(start + len(f"<{tag}>") + len(sel))
 
 
-class OrderSpinBoxDelegate(QStyledItemDelegate):
-    """Editor for the Sort Order column (issue #142).
+class OrderBox(QSpinBox):
+    """A ship's number, "01" to "99", or "" for none, which is a 0 or an empty
+    box. A ship can have 00 too: it shows, and the arrows pass it by."""
 
-    A 0-99 spin box where 0 means "no order" (shown blank). The model stores
-    the order as a zero-padded two-digit string on the ship's custom_value;
-    this delegate translates between that string and the spin box's int.
+    _NONE = -1
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setRange(self._NONE, 99)
+        self.setSpecialValueText(" ")       # what _NONE shows
+
+    def order(self) -> str:
+        return "" if self.value() == self._NONE else f"{self.value():02d}"
+
+    def set_order(self, order: str) -> None:
+        self.setValue(int(order) if order else self._NONE)
+
+    def textFromValue(self, value):  # noqa: N802 (Qt's name)
+        return str(value) if value else "00"
+
+    def valueFromText(self, text):  # noqa: N802 (Qt's name)
+        digits = text.strip()
+        return self._NONE if digits in ("", "0") else int(digits)
+
+    def validate(self, text, pos):
+        digits = text.strip()
+        fits = not digits or digits.isdecimal() and len(digits) <= 2
+        return (QValidator.State.Acceptable if fits else QValidator.State.Invalid), text, pos
+
+    def stepBy(self, steps):  # noqa: N802 (Qt's name)
+        number = max(self.value(), 0) + steps
+        self.setValue(number if number > 0 else self._NONE)
+        self.selectAll()
+
+
+class OrderSpinBoxDelegate(QStyledItemDelegate):
+    """Editor for the Sort Order column (issue #142): an ``OrderBox``. The model
+    stores the order as a zero-padded two-digit string on the ship's
+    custom_value, "" for none, and the box speaks that. It showed a ship's 00
+    as 0, and took it away with Enter and nothing typed.
     """
 
     def createEditor(self, parent, option, index):
-        from PyQt6.QtWidgets import QSpinBox
-        editor = QSpinBox(parent)
-        editor.setRange(0, 99)
-        # 0 reads as "clear the order" — show it blank, not as "0".
-        editor.setSpecialValueText("")
-        return editor
+        return OrderBox(parent)
+
+    def updateEditorGeometry(self, editor, option, index):
+        """Over the next cell where it has to be: the column is as wide as its
+        numbers, with no room for the box's arrows."""
+        super().updateEditorGeometry(editor, option, index)
+        editor.resize(max(editor.width(), editor.minimumSizeHint().width()), editor.height())
 
     def setEditorData(self, editor, index):
-        text = index.data(Qt.ItemDataRole.EditRole) or ""
-        editor.setValue(int(text) if str(text).isdigit() else 0)
+        editor.set_order(index.data(Qt.ItemDataRole.EditRole) or "")
 
     def setModelData(self, editor, model, index):
         editor.interpretText()
-        value = editor.value()
-        # 0 clears the order; set_order() treats "" as "no order".
-        model.setData(index, "" if value == 0 else str(value), Qt.ItemDataRole.EditRole)
+        model.setData(index, editor.order(), Qt.ItemDataRole.EditRole)
 
 
 class TestPlanSubmitWorker(QThread):
@@ -1814,8 +1858,8 @@ class TestPlanSubmitWorker(QThread):
 
     finished = pyqtSignal(bool, str)
 
-    def __init__(self, webhook_url: str, chunks: list, parent=None):
-        super().__init__(parent)
+    def __init__(self, webhook_url: str, chunks: list):
+        super().__init__()
         self._webhook_url = webhook_url
         self._chunks = chunks
 

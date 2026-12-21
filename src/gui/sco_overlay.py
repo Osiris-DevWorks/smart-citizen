@@ -13,7 +13,9 @@ Two windows, because they need opposite input behaviour:
   has to take clicks, so using it takes focus from the game; the player
   needs a free cursor. While Star Citizen is in front with its pointer
   hidden (the player aiming), clicks pass through it to the game
-  (``game_in_front``, ``pointer_hidden``).
+  (``game_in_front``, ``pointer_hidden``). A click that takes focus from
+  the game is held where it was pressed (``PressPin``, #642), since the
+  game then moves the pointer to the middle of the screen.
 
 ``ScoOverlay`` owns both, plus the capture timer and the drawer's hotkey
 (``global_hotkey.py``). The reader that turns a
@@ -28,7 +30,8 @@ hotkey set, registers that one key combination with Windows and, while Star
 Citizen is in front, asks Windows whether its key and the modifier keys are
 down (``global_hotkey.py``); it never reads game memory or sends input, and
 no key press made in the game or another program reaches it. It also asks
-Windows which window is in front and whether the mouse pointer shows, never
+Windows which window is in front (and, for a click, the class or title of
+the window it takes focus from) and whether the mouse pointer shows, never
 the game. Both windows and the capture follow the screen the game window is
 on (``game_screen.py``, by window class and title only), the primary screen
 when the game is not found (#573).
@@ -56,17 +59,19 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
+from PyQt6 import sip
 from PyQt6.QtCore import (
-    QObject, QPoint, QPointF, QRect, QRectF, QRunnable, QSize, Qt, QThreadPool, QTimer,
-    QVariantAnimation, pyqtSignal,
+    QEvent, QObject, QPoint, QPointF, QRect, QRectF, QRunnable, QSize, Qt, QThreadPool,
+    QTimer, QVariantAnimation, pyqtSignal,
 )
 from PyQt6.QtGui import (
-    QColor, QGuiApplication, QImage, QPainter, QPainterPath, QPalette, QPen,
+    QColor, QGuiApplication, QImage, QMouseEvent, QPainter, QPainterPath, QPalette, QPen,
     QScreen, QTransform,
 )
 from PyQt6.QtWidgets import (
-    QWIDGETSIZE_MAX, QApplication, QBoxLayout, QButtonGroup, QCheckBox, QFrame,
-    QGraphicsDropShadowEffect, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidget,
+    QWIDGETSIZE_MAX, QApplication, QBoxLayout, QButtonGroup, QCheckBox, QComboBox, QFrame,
+    QGraphicsDropShadowEffect, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QListWidget,
     QListWidgetItem, QPushButton, QStackedWidget, QStyledItemDelegate, QStyleOptionViewItem,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
@@ -78,7 +83,14 @@ from src.gui.sco_commodity import CommoditySection
 from src.gui.sco_telemetry import (
     InfoSection, PlayerSection, ShipSection, info_icon, player_icon, ship_icon,
 )
-from src.utils.blueprint_meta import mission_display_name
+from src.utils.blueprint_meta import (
+    FACET_ATTRS,
+    FACET_LABEL_KEYS,
+    MISSION_LABEL_KEY,
+    filter_choices,
+    mission_display_name,
+    passes_filters,
+)
 from src.utils.i18n import tr
 from src.utils.win_user32 import private_user32
 from src.utils.mining_catalog import (
@@ -205,6 +217,20 @@ WM_MOUSELEAVE = 0x02A3
 # in game, and the game never gets a button's release without its press.
 HAND_BACK_CHECK_MS = 15
 HAND_BACK_WAIT_MS = 5000
+# A click that takes focus from Star Citizen while the game holds the mouse
+# makes the game put the pointer in the middle of the screen 5 to 11 ms
+# later, with the button still down (#642, measured in game: 16 presses of
+# 16). Qt hands that jump to the pressed widget as a move, so a press on a
+# tab became a drag that dropped the tab in the middle of the screen, and a
+# button let go off itself did nothing (a detached window's X). Such a press
+# is pinned (``PressPin``): no move reaches the widget until the button comes
+# up, and the release arrives where the press was. A press with one of the
+# app's windows already in front is left alone (the pointer never jumped
+# then), so a drag still starts with a second press. A pin that no press
+# reaches within PIN_PRESS_WAIT_MS lets go. WM_MOUSEACTIVATE names the click
+# it comes before (WM_LBUTTONDOWN for a left one) in its lParam's high word.
+PIN_PRESS_WAIT_MS = 500
+WM_LBUTTONDOWN = 0x0201
 # The Minerals section's one row that is not a mineral (#523): the
 # OTHER_SIGNATURES key it watches.
 SALVAGE = "salvage"
@@ -710,18 +736,24 @@ def _window_text(read, hwnd) -> str:
     return buf.value
 
 
+def is_game_window(hwnd: int, user32=None) -> bool:
+    """Whether window *hwnd* is Star Citizen's: its class, or its title when
+    the class is another. Only Windows is asked, never the game. False off
+    Windows or for no window."""
+    user32 = user32 or _user32()
+    if not user32 or not hwnd:
+        return False
+    return (_window_text(user32.GetClassNameW, hwnd) == GAME_WINDOW_CLASS
+            or _window_text(user32.GetWindowTextW, hwnd) == GAME_WINDOW_TITLE)
+
+
 def game_in_front(user32=None) -> bool:
-    """Whether Star Citizen's window is the one in front: its class, or its
-    title when the class is another. Only Windows is asked, never the game.
+    """Whether Star Citizen's window is the one in front (``is_game_window``).
     False off Windows or with nothing in front."""
     user32 = user32 or _user32()
     if not user32:
         return False
-    hwnd = user32.GetForegroundWindow()
-    if not hwnd:
-        return False
-    return (_window_text(user32.GetClassNameW, hwnd) == GAME_WINDOW_CLASS
-            or _window_text(user32.GetWindowTextW, hwnd) == GAME_WINDOW_TITLE)
+    return is_game_window(user32.GetForegroundWindow(), user32)
 
 
 def pointer_hidden(user32=None) -> bool:
@@ -858,6 +890,115 @@ def close_tooltips() -> None:
             widget.close()
 
 
+def left_press_coming(message) -> bool:
+    """Whether the ``WM_MOUSEACTIVATE`` in *message* (a ``wintypes.MSG``)
+    comes before a left button press: its lParam's high word names the
+    click."""
+    return (message.lParam >> 16) & 0xFFFF == WM_LBUTTONDOWN
+
+
+class PressPin(QObject):
+    """Holds one press on *window* where it was pressed (#642, see
+    PIN_PRESS_WAIT_MS). ``arm()`` comes before the press of a click that
+    takes focus from Star Citizen: while its left button is held no move
+    reaches the pressed widget, and its release reaches it at the press's own
+    place. A tab stays a click, a button still clicks, a title or a size grip
+    stays put and a slider keeps its value. The app's events are watched only
+    from ``arm()`` until that release, ``disarm()`` or PIN_PRESS_WAIT_MS with
+    no press. A press whose release goes elsewhere (a popup it opened, such as
+    a drop-down's list, takes it) is let go when the popup shows or another
+    press comes, so it never holds a later press."""
+
+    _MOUSE_EVENTS = (QEvent.Type.MouseButtonPress, QEvent.Type.MouseMove,
+                     QEvent.Type.MouseButtonRelease)
+
+    def __init__(self, window: QWidget):
+        super().__init__(window)
+        self._window = window
+        self._armed = False
+        # The widget the press reached and where, None until it comes.
+        self._pressed: Optional[QWidget] = None
+        self._press_at = QPointF()
+        self._press_global = QPointF()
+        self._press_wait = QTimer(self)
+        self._press_wait.setSingleShot(True)
+        self._press_wait.setInterval(PIN_PRESS_WAIT_MS)
+        self._press_wait.timeout.connect(self._no_press)
+
+    @property
+    def armed(self) -> bool:
+        return self._armed
+
+    def arm(self) -> None:
+        self._pressed = None
+        self._press_wait.start()
+        if not self._armed:
+            self._armed = True
+            QApplication.instance().installEventFilter(self)
+
+    def disarm(self) -> None:
+        self._press_wait.stop()
+        self._pressed = None
+        if self._armed:
+            self._armed = False
+            QApplication.instance().removeEventFilter(self)
+
+    def _no_press(self) -> None:
+        if self._pressed is None:
+            self.disarm()
+
+    def _passed_on(self, watched, event) -> bool:
+        """Whether a press reaching *watched* is the pinned press handed on.
+        Qt hands a press the pressed widget ignores on to each of its parents
+        in turn, as a copy at the same place on the desktop (within a pixel,
+        as the copy may round it). Any other press is a new one: the pressed
+        widget's own, one on a parent somewhere else, or one in another
+        window."""
+        if sip.isdeleted(self._pressed) or watched is self._pressed:
+            return False
+        return (watched.isAncestorOf(self._pressed)
+                and (event.globalPosition() - self._press_global).manhattanLength() < 2)
+
+    def eventFilter(self, watched, event):  # noqa: N802 (Qt's name)
+        kind = event.type()
+        if kind not in self._MOUSE_EVENTS or not isinstance(watched, QWidget):
+            return False
+        if self._pressed is not None and (
+                QApplication.activePopupWidget() is not None
+                or (kind == QEvent.Type.MouseButtonPress
+                    and not self._passed_on(watched, event))):
+            # The press opened a popup (a drop-down's list), which takes its
+            # release, or a new press came, in any window: the pinned press
+            # is over, so the pin lets go rather than hold a later press.
+            self.disarm()
+            return False
+        if watched.window() is not self._window:
+            return False
+        left = Qt.MouseButton.LeftButton
+        if self._pressed is None:
+            if kind == QEvent.Type.MouseButtonPress and event.button() == left:
+                self._pressed = watched
+                self._press_at = event.position()
+                self._press_global = event.globalPosition()
+                self._press_wait.stop()
+            return False
+        if kind == QEvent.Type.MouseMove:
+            if event.buttons() & left:
+                return True                 # the game's jump, held back
+            self.disarm()                   # the release went elsewhere
+            return False
+        if kind != QEvent.Type.MouseButtonRelease or event.button() != left:
+            return False
+        pressed, at, at_global = self._pressed, self._press_at, self._press_global
+        self.disarm()
+        if sip.isdeleted(pressed):
+            return False
+        QApplication.sendEvent(pressed, QMouseEvent(
+            QEvent.Type.MouseButtonRelease, at, at_global, left, event.buttons(),
+            event.modifiers()))
+        return True
+
+
 def _arc(path: QPainterPath, center: tuple[float, float], radius: float,
          end: tuple[float, float]) -> None:
     """Counter-clockwise arc from the path's current point to ``end``."""
@@ -979,6 +1120,7 @@ def drawer_panel_style(colors: OverlayColors, alpha: int = DRAWER_ALPHA) -> str:
             }}
             QPushButton:hover {{ border-color: {colors.accent}; color: {colors.accent}; }}
             QPushButton:disabled {{ color: {colors.secondary}; }}
+            QPushButton[active="true"] {{ border-color: {colors.accent}; color: {colors.accent}; }}
             QPushButton#scoSubTab {{ border-radius: 0; padding: 3px 8px; }}
             QPushButton#scoSubTab[edge="first"] {{
                 border-top-left-radius: 3px; border-bottom-left-radius: 3px;
@@ -1334,6 +1476,9 @@ class BlueprintDrawer(QWidget):
         # drawer, 0 once it has left: the one a click takes focus from (see
         # nativeEvent).
         self._front_under_pointer = 0
+        # Holds a click that takes focus from the game where it was pressed
+        # (#642).
+        self._press_pin = PressPin(self)
         # The panel's fill alpha, the Overlay tab's Panel opacity (#634).
         self._alpha = DRAWER_ALPHA
 
@@ -1366,13 +1511,51 @@ class BlueprintDrawer(QWidget):
         self._search.textChanged.connect(self._render)
         self._owned_only = QCheckBox(bp_page)
         self._owned_only.toggled.connect(self._render)
+        # The Blueprint Tracker tab's filters (#653), behind a Filters button
+        # so the list keeps its room. Not saved: each start shows them all.
+        self._filters_btn = QPushButton(bp_page)
+        self._filters_btn.setCheckable(True)
+        self._filters_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._filters_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._filters_btn.toggled.connect(self._on_filters_toggled)
+        self._filters_box = QWidget(bp_page)
+        grid = QGridLayout(self._filters_box)
+        grid.setContentsMargins(0, 0, 0, 0)
+        grid.setHorizontalSpacing(6)
+        grid.setVerticalSpacing(3)
+        grid.setColumnStretch(1, 1)
+        grid.setColumnStretch(3, 1)
+        self._filter_labels: dict[str, QLabel] = {}
+        self._filter_combos: dict[str, QComboBox] = {}
+        # Mission across the top, then Type, Class / Size, Grade.
+        cells = {"mission": (0, 0, 3)}
+        cells.update({attr: (1 + i // 2, (i % 2) * 2, 1)
+                      for i, attr in enumerate(FACET_ATTRS)})
+        for name, (row, col, span) in cells.items():
+            label = QLabel(self._filters_box)
+            label.setProperty("role", "secondary")
+            combo = QComboBox(self._filters_box)
+            combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            combo.view().setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            combo.addItem("", None)
+            combo.currentIndexChanged.connect(self._on_filter_changed)
+            grid.addWidget(label, row, col)
+            grid.addWidget(combo, row, col + 1, 1, span)
+            self._filter_labels[name] = label
+            self._filter_combos[name] = combo
+        self._filters_box.hide()
         self._list = QListWidget(bp_page)
         self._list.itemChanged.connect(self._on_item_changed)
         bp_layout = QVBoxLayout(bp_page)
         bp_layout.setContentsMargins(0, 4, 0, 0)
         bp_layout.addWidget(self._summary)
         bp_layout.addWidget(self._search)
-        bp_layout.addWidget(self._owned_only)
+        owned_row = QHBoxLayout()
+        owned_row.addWidget(self._owned_only)
+        owned_row.addStretch()
+        owned_row.addWidget(self._filters_btn)
+        bp_layout.addLayout(owned_row)
+        bp_layout.addWidget(self._filters_box)
         bp_layout.addWidget(self._list)
         self._search.hide()
         # What to generate, while there is no blueprint data (#627).
@@ -1525,6 +1708,10 @@ class BlueprintDrawer(QWidget):
         and by MainWindow after a language switch."""
         self._search.setPlaceholderText(tr("sco.drawer_search_placeholder"))
         self._owned_only.setText(tr("sco.drawer_owned_only"))
+        self._filter_labels["mission"].setText(tr(MISSION_LABEL_KEY))
+        for attr in FACET_ATTRS:
+            self._filter_labels[attr].setText(tr(FACET_LABEL_KEYS[attr]))
+        self._fill_filters()
         self._mineral_search.setPlaceholderText(tr("sco.minerals_search_placeholder"))
         self._crafting_search.setPlaceholderText(tr(CRAFTING_PLACEHOLDERS[self._crafting_mode]))
         for mode, button in self._crafting_tabs.items():
@@ -2060,6 +2247,7 @@ class BlueprintDrawer(QWidget):
         """Replace the list contents: ``{name: BlueprintItem}`` + owned names."""
         self._meta = dict(meta)
         self._owned = set(owned)
+        self._fill_filters()
         self._render()
         self._order.set_owned(self._owned)
 
@@ -2153,27 +2341,33 @@ class BlueprintDrawer(QWidget):
         Windows asks before a click activates the drawer
         (``WM_MOUSEACTIVATE``), but by then it has taken focus from the window
         in front (in game GetForegroundWindow gave none), so that window is
-        noted while the pointer moves over the drawer (``WM_MOUSEMOVE``). Qt
-        then handles each message as before, so a click still activates the
-        drawer. Never call ``super().nativeEvent()`` here: with PyQt6 6.11 that
-        crashes the app when the window shows, and QWidget's own only answers
-        False."""
+        noted while the pointer moves over the drawer (``WM_MOUSEMOVE``). A
+        left click that takes focus from Star Citizen is pinned where it is
+        pressed (``PressPin``, #642). Qt then handles each message as before,
+        so a click still activates the drawer. Never call
+        ``super().nativeEvent()`` here: with PyQt6 6.11 that crashes the app
+        when the window shows, and QWidget's own only answers False."""
         if bytes(event_type) == b"windows_generic_MSG" and message:
-            kind = wintypes.MSG.from_address(int(message)).message
+            msg = wintypes.MSG.from_address(int(message))
+            kind = msg.message
             if kind == WM_MOUSEMOVE:
                 self._front_under_pointer = self.window_to_hand_back()
             elif kind == WM_MOUSELEAVE:
                 self._front_under_pointer = 0
             elif kind == WM_MOUSEACTIVATE:
-                self.taking_focus.emit(self.window_to_hand_back())
+                left = self.window_to_hand_back()
+                self.taking_focus.emit(left)
+                if left_press_coming(msg) and is_game_window(left):
+                    self._press_pin.arm()
         return False, 0
 
     def hideEvent(self, event):  # noqa: N802 (Qt's name)
         # Windows may send no WM_MOUSELEAVE for a window hidden under the
         # pointer (the overlay stopped or the drawer switched off), so the
         # window noted there is dropped: shown again, a click names none from
-        # before.
+        # before. A press still pinned ended with the window.
         self._front_under_pointer = 0
+        self._press_pin.disarm()
         super().hideEvent(event)
 
     def set_position(self, position: str) -> None:
@@ -2303,9 +2497,53 @@ class BlueprintDrawer(QWidget):
         self.setGeometry(x, y, width, height)
         self.setFixedSize(width, height)
 
+    def _fill_filters(self) -> None:
+        """Refill the filter dropdowns from the blueprints, each as [Any,
+        *values], keeping a pick that is still there (else back to Any)."""
+        missions, facets = filter_choices(self._meta)
+        values = {"mission": missions, **facets}
+        for name, combo in self._filter_combos.items():
+            prior = combo.currentData()
+            combo.blockSignals(True)
+            combo.clear()
+            combo.addItem(tr("enhancements.blueprints_facet_any"), None)
+            for value in values[name]:
+                combo.addItem(mission_display_name(value), value)
+            combo.setCurrentIndex(max(0, combo.findData(prior)))
+            combo.blockSignals(False)
+        self._show_filter_count()
+
+    def filter_picks(self) -> dict:
+        """The filters set, ``{"mission" or a FACET_ATTRS name: value}``."""
+        return {name: combo.currentData() for name, combo in self._filter_combos.items()
+                if combo.currentData() is not None}
+
+    def _show_filter_count(self) -> None:
+        """The Filters button: its count and lit while any filter is set,
+        its arrow pointing down while the dropdowns show."""
+        count = len(self.filter_picks())
+        text = tr("sco.drawer_filters_count", count=count) if count else tr("sco.drawer_filters")
+        arrow = "\u25be" if self._filters_btn.isChecked() else "\u25b8"
+        self._filters_btn.setText(f"{text} {arrow}")
+        active = bool(count)
+        if self._filters_btn.property("active") != active:
+            self._filters_btn.setProperty("active", active)
+            self._filters_btn.style().unpolish(self._filters_btn)
+            self._filters_btn.style().polish(self._filters_btn)
+
+    def _on_filters_toggled(self, shown: bool) -> None:
+        self._filters_box.setVisible(shown and bool(self._meta))
+        self._show_filter_count()
+
+    def _on_filter_changed(self, *_args) -> None:
+        self._show_filter_count()
+        self._render()
+
     def _render(self) -> None:
         needle = self._search.text().strip().lower()
         owned_only = self._owned_only.isChecked()
+        picks = self.filter_picks()
+        mission = picks.pop("mission", None)
         self._list.blockSignals(True)
         self._list.clear()
         for name in sorted(self._meta, key=str.lower):
@@ -2314,6 +2552,8 @@ class BlueprintDrawer(QWidget):
             if owned_only and not is_owned:
                 continue
             if needle and not self._matches(needle, name):
+                continue
+            if not passes_filters(item_meta, mission, picks):
                 continue
             # The text is what shows; the bare name, the owned set's, rides along.
             item = QListWidgetItem(self.shown_name(name))
@@ -2328,6 +2568,9 @@ class BlueprintDrawer(QWidget):
             owned=len(self._owned & set(self._meta)), total=len(self._meta),
         ))
         self._show_note(self._bp_note, "sco.blueprints_no_data", not self._meta)
+        # Nothing to filter until there are blueprints.
+        self._filters_btn.setVisible(bool(self._meta))
+        self._filters_box.setVisible(bool(self._meta) and self._filters_btn.isChecked())
 
     @staticmethod
     def _tooltip(item_meta) -> str:

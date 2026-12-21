@@ -9,7 +9,7 @@ from typing import Optional
 
 from PyQt6.QtCore import (
     Qt, QTimer, pyqtSlot, QModelIndex, QPropertyAnimation, QEasingCurve, QSize, QEvent,
-    QFileSystemWatcher,
+    QFileSystemWatcher, QPoint, QRect,
 )
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel,
@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import (
     QDockWidget, QPlainTextEdit, QInputDialog, QScrollArea, QStyle,
     QSizePolicy,
 )
-from PyQt6.QtGui import QFont, QCursor, QPixmap, QIcon, QPalette
+from PyQt6.QtGui import QFont, QCursor, QPixmap, QIcon, QPalette, QScreen
 from PyQt6.QtCore import QUrl
 from PyQt6.QtGui import QDesktopServices
 
@@ -40,7 +40,8 @@ from src.gui.markdown_renderer import markdown_to_html as _md_to_html
 from src.gui.string_table_model import (
     StringTableModel, COL_CATEGORY, COL_KEY, COL_DEFAULT, COL_CURRENT,
     COL_STAR, COL_ORDER, COL_CUSTOM, COL_STATUS, COL_OWNED,
-    STATUS_FILTER_KEYS, category_label, status_filter_label, status_label,
+    STATUS_FILTER_KEYS, STATUS_LABEL_KEYS, category_label, status_filter_label,
+    status_label, widest_text,
 )
 from src.gui.theme import (
     BRAND_FONT_FAMILY, get_button_color, get_button_text_color,
@@ -70,10 +71,11 @@ from src.models.string_model import (
 )
 from src.parser.ini_parser import (
     load_source_files, load_sources_from_settings, parse_ini_file, parse_ini_text,
-    status_without_override,
+    status_without_override, strip_unwritten_new_keys,
 )
 # Lives in the parser module so the Config tab's Apply Preview counts the same way (#443).
 from src.parser.ini_parser import count_enhancement_categories as _count_enhancement_categories
+from src.parser.ini_parser import UnreadUserIni
 from src.gui.update_dialog import UpdateDialog
 from src.gui.subreddit_link import SubredditLink
 from src.gui.whats_new_dialog import WhatsNewDialog
@@ -87,6 +89,7 @@ from src.utils.karolinger import (
     with_guides_url,
 )
 from src.utils.perf import timed
+from src.utils import window_placement
 from src.utils.release_notes import bundled_release_notes, local_images
 from src.utils.resource_path import get_resource_path
 from src.utils.pak_extractor import base_ini_is_fresh, linked_cache_folder_error, windows_reason
@@ -280,19 +283,20 @@ def _matches_applied_output(stock_dict: dict, merged_dict: dict, applied_dict: d
     test_apply_already_applied.py. _compute_already_applied resolves the
     three dicts this takes.
 
-    Only ``stock_dict``'s own keys are ever compared: ``merge_ini_files``
-    (the actual writer) only overwrites a key present in its structure-
-    preservation source file (the stock base.ini), leaving that key's
-    stock value untouched on disk when *merged_dict* doesn't override it,
-    and never writing a key ``stock_dict`` lacks at all regardless of what
-    *merged_dict* carries for it. Comparing every ``merged_dict`` key
-    instead would report a false "dirty" for any profile with such a key,
-    even immediately after a genuine apply.
+    ``merge_ini_files`` (the actual writer) writes every key of its
+    structure-preservation source file (the stock base.ini), with the stock
+    value where *merged_dict* doesn't override it, and adds the keys
+    *merged_dict* has that ``stock_dict`` lacks (the New strings
+    ``_merge_for_apply`` left in). So every stock key is compared, and the
+    added keys must be the same on both sides: a file applied with Include
+    discovered items on no longer matches once it is off, because a new apply
+    would take those strings out again.
     """
     for key, stock_value in stock_dict.items():
         if applied_dict.get(key) != merged_dict.get(key, stock_value):
             return False
-    return True
+    added = {key: value for key, value in merged_dict.items() if key not in stock_dict}
+    return added == {key: value for key, value in applied_dict.items() if key not in stock_dict}
 
 
 def _user_cfg_language_matches(selected_language: str, actual_g_language: str | None) -> bool:
@@ -595,7 +599,7 @@ class _ApplyMergeInputs:
     apply_to_game and the background already-applied check (#398 review)."""
 
     user_overrides: dict       # key -> custom_value, for entries the user edited
-    discarded_new_keys: frozenset  # "New" entries without an override, when "Include discovered items" is off
+    include_new: bool          # the Config tab's "Include discovered items"
     owned: set
     enclosings: tuple
     bp_header: "str | None"
@@ -614,23 +618,25 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     """Build the merged dict apply_to_game() writes, without writing it.
 
     Shared by apply_to_game and the already-applied check (#387) so the two
-    can never compute different content for the same loaded state. Mutates
-    *sources_dict* in place (stripping discarded "New" keys from the
-    enhancements source), matching apply_to_game's own behavior; only
-    sources_dict["enhancements"] is touched, so the caller's later reads of
-    sources_dict["global"] are unaffected.
+    can never compute different content for the same loaded state. A key in it
+    that base.ini lacks is one the writer adds to the file. Mutates
+    *sources_dict* in place (taking out the New strings that are not
+    written), matching apply_to_game's own behavior; sources_dict["global"]
+    is never touched, so the caller's later reads of it are unaffected.
     """
-    # When "Include discovered items" is off, strip discovered items
-    # (status "New" with no user override) from the enhancements
-    # source so they don't flow into the applied global.ini.
-    if inputs.discarded_new_keys and AppSettings.SOURCE_ENHANCEMENTS in sources_dict:
-        sources_dict[AppSettings.SOURCE_ENHANCEMENTS] = {
-            k: v for k, v in sources_dict[AppSettings.SOURCE_ENHANCEMENTS].items()
-            if k not in inputs.discarded_new_keys
-        }
+    stock_dict = sources_dict.get(AppSettings.SOURCE_GLOBAL, {})
+
+    # Leave out the New strings (status "New", not in base.ini) that are not
+    # written: the discovered items while "Include discovered items" is off.
+    # Before the merge, so they reach neither a variant of the same item
+    # (sync_key_variants) nor the counts read from sources_dict afterwards.
+    new_keys = strip_unwritten_new_keys(sources_dict, inputs.user_overrides, inputs.include_new)
+    user_overrides = {
+        k: v for k, v in inputs.user_overrides.items() if k in stock_dict or k in new_keys
+    }
 
     # Merge all sources in hierarchy order, with user edits on top
-    merged_dict = merge_sources_by_hierarchy(sources_dict, hierarchy, inputs.user_overrides)
+    merged_dict = merge_sources_by_hierarchy(sources_dict, hierarchy, user_overrides)
 
     # Which missions get [BP Complete], from these strings rather than the last
     # load's: Simple mode applies straight after a generation, before the
@@ -673,7 +679,6 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     # base.ini values from sources_dict["global"], so any merged
     # value that diverges from stock gets the stamp. Purely
     # write-time and idempotent across re-applies.
-    stock_dict = sources_dict.get(AppSettings.SOURCE_GLOBAL, {})
     merged_dict = _stamp_journal_entries(merged_dict, stock_dict)
 
     # Add the Play button reminder to run Smart Citizen after every patch,
@@ -718,8 +723,8 @@ def _compute_already_applied(snapshot: _AppliedStateSnapshot, should_stop=lambda
     """True if what's loaded already matches the game's global.ini on disk
     (#387): lets the Apply button read green when nothing has changed since
     the last apply. Resolves the dicts _matches_applied_output needs and
-    delegates the comparison to it (see that function for why only
-    stock_dict's keys are compared).
+    delegates the comparison to it (see that function for how the keys
+    base.ini lacks are compared).
 
     Runs on AppliedStateWorker. *should_stop* is polled between the
     expensive steps so a superseded check gives up early; stopping returns
@@ -813,7 +818,8 @@ def _render_preview_html(key: str, raw: str, stamp: str | None = None) -> str:
     if stamp:
         raw = (raw or "") + _LOC_LINE_BREAK * 2 + stamp
     if not raw:
-        body = "<em style='color:#888;'>(empty)</em>"
+        # A string with no text says so in the app's language.
+        body = f"<em style='color:#888;'>{_html_mod.escape(tr('strings_tab.preview_empty'))}</em>"
     else:
         escaped = _html_mod.escape(raw)
         # Literal backslash-n in the INI → actual line break. Handle the
@@ -992,11 +998,20 @@ class MainWindow(QMainWindow):
         self.entries: list[StringEntry] = []
         self.filtered_row_indices: list[int] = []
         self.default_values: dict = {}  # Store default values from cached base source
+        # The user.ini a load could not read, while the table holds no edit
+        # read from it: nothing is saved over it (#700).
+        self._user_ini_unread: Optional[UnreadUserIni] = None
         # What user.ini held at the table's last load or save, and the user
         # source it was read from, so a reload restores only the edits not in
         # it (_snapshot_pending_user_edits, #531).
         self._saved_overrides: dict[str, str] = {}
         self._saved_overrides_source: Optional[str] = None
+        # Runs out once the user stops making edits: they are saved then.
+        self._edits_timer = QTimer(self)
+        self._edits_timer.setSingleShot(True)
+        self._edits_timer.setInterval(self._EDITS_PAUSE_MS)
+        self._edits_timer.timeout.connect(self._save_edits)
+        self._edits_backed_up = False   # user.ini as it was before them is among the snapshots
 
         # File loader worker
         self._loader_worker: Optional[FileLoaderWorker] = None
@@ -1280,6 +1295,7 @@ class MainWindow(QMainWindow):
         self.config_tab.check_updates_requested.connect(self._on_check_updates_clicked)
         self.config_tab.data_dir_changed.connect(self._on_data_dir_changed)
         self.config_tab.cache_dir_changed.connect(self._on_cache_dir_changed)
+        self.config_tab.include_new_changed.connect(self._on_include_new_changed)
         self.config_tab.export_settings_requested.connect(self._handle_export_settings)
         self.config_tab.import_settings_requested.connect(self._handle_import_settings)
         self.config_tab.smart_sync_folder_changed.connect(self._on_smart_sync_folder_changed)
@@ -1522,7 +1538,12 @@ class MainWindow(QMainWindow):
         """
         if mode == AppSettings.UI_MODE_ADVANCED:
             if not self.isMaximized() and not self.isFullScreen():
-                self.resize(self._default_advanced_windowed_size())
+                # Centred on the screen it is sized for, so the moment before
+                # the maximize lands does not reach across onto the next
+                # monitor, and the maximize lands on this one.
+                rect = QRect(QPoint(0, 0), self._default_advanced_windowed_size())
+                rect.moveCenter(self._target_screen().availableGeometry().center())
+                self.setGeometry(rect)
             self.showMaximized()
         elif self.isMaximized() or self.isFullScreen():
             # showNormal() restores the prior (maximized) geometry on the next
@@ -2033,6 +2054,15 @@ class MainWindow(QMainWindow):
     # call per launch, far under GitHub's 60-req/hr cap. The former 6-hour
     # throttle was removed when the check became the gate for the rest of
     # startup.
+    #
+    # Closing does not wait for the check or a download (#662). Neither has
+    # the window as its Qt parent: the window deletes its children as it goes,
+    # and Qt aborts the process (exit code 0xC0000409) when a QThread is
+    # deleted while it runs. Held by an attribute alone, as every other worker
+    # is, one still running ends with the process. Qt can still deliver its
+    # answer once the window has closed, so the slots below drop it then
+    # (_close_committed): it would open a box with no window, run the rest of
+    # startup or start the installer.
 
     def _on_check_updates_clicked(self) -> None:
         """Handle the Config tab's 'Check for Updates' button."""
@@ -2044,7 +2074,7 @@ class MainWindow(QMainWindow):
             logger.debug("Update check already in flight; ignoring new request")
             return
 
-        worker = AppUpdateCheckWorker(self)
+        worker = AppUpdateCheckWorker()   # no parent, see above
         self._update_check_worker = worker
         self._force_update_dialog = force_dialog
 
@@ -2060,6 +2090,8 @@ class MainWindow(QMainWindow):
     @pyqtSlot(str, str, str, str, int)
     def _on_update_available(self, latest: str, url: str, body: str,
                              asset_url: str, asset_size: int) -> None:
+        if self._close_committed:
+            return
         current = get_version()
         self._latest_release_url = url
         self._update_check_state = ("available", latest)
@@ -2110,7 +2142,7 @@ class MainWindow(QMainWindow):
         )
         self._latest_release_url = url
 
-        worker = AppUpdateDownloadWorker(asset_url, asset_size, self)
+        worker = AppUpdateDownloadWorker(asset_url, asset_size)
         self._update_download_worker = worker
         worker.progress_pct.connect(
             lambda done, total, msg: (
@@ -2128,11 +2160,15 @@ class MainWindow(QMainWindow):
 
     @pyqtSlot(str)
     def _on_update_download_finished(self, installer_path: str) -> None:
+        if self._close_committed:
+            return
         self._close_update_download_progress()
         self._launch_installer_and_quit(installer_path)
 
     @pyqtSlot(str)
     def _on_update_download_error(self, message: str) -> None:
+        if self._close_committed:
+            return
         self._close_update_download_progress()
         logger.error(f"Update download failed: {message}")
         box = QMessageBox(self)
@@ -2200,6 +2236,8 @@ class MainWindow(QMainWindow):
 
     @pyqtSlot(str)
     def _on_update_up_to_date(self, current: str) -> None:
+        if self._close_committed:
+            return
         self._latest_release_url = None
         self._update_check_state = ("up_to_date", current)
         self._app_version_indicator.setStyleSheet("font-size: 11px; padding: 0 8px;")
@@ -2216,6 +2254,8 @@ class MainWindow(QMainWindow):
 
     @pyqtSlot(str)
     def _on_update_check_error(self, message: str) -> None:
+        if self._close_committed:
+            return
         self._latest_release_url = None
         self._update_check_state = ("failed", None)
         self._app_version_indicator.setStyleSheet("font-size: 11px; padding: 0 8px;")
@@ -2346,6 +2386,8 @@ class MainWindow(QMainWindow):
         # track those edits live without each mutator having to know which
         # other surfaces to nudge.
         self._model.dataChanged.connect(self._on_model_data_changed)
+        # Every change to a string, on a row or not, is saved after a pause.
+        self._model.entry_changed.connect(self._on_entry_changed)
 
         # Table view
         self.table = QTableView()
@@ -2581,8 +2623,7 @@ class MainWindow(QMainWindow):
         Verified against Qt's own output at four viewport widths (1886, 1200,
         900, 628 -- exact match at every one):
 
-        * a ResizeToContents column takes sectionSizeHint, which already
-          accounts for both the header label and the visible cell contents;
+        * a ResizeToContents column takes its hint (_section_size_hints);
         * the Stretch columns split whatever is left in equal shares, with
           the leftover remainder handed one pixel at a time to the first of
           them. Stretch notably does NOT floor at sectionSizeHint -- at a
@@ -2617,14 +2658,11 @@ class MainWindow(QMainWindow):
         return widths
 
     def _section_size_hints(self, header, count: int) -> list[int]:
-        """Per-column content hints, cached between data loads.
+        """How wide each column wants to be, cached between data loads.
 
-        sectionSizeHint delegates to QTableView.sizeHintForColumn, which walks
-        every row currently in the viewport and asks each delegate for a size
-        hint -- roughly 270 delegate calls across nine columns at a typical
-        row count. _default_column_widths runs from the viewport's resize
-        event, so uncached this repeated that walk on every frame of a window
-        drag, with two columns carrying custom delegates.
+        _default_column_widths runs from the viewport's resize event, and the
+        categories are looked up among every string, so uncached this would
+        repeat that on every frame of a window drag.
 
         The hints only move when the data, the font or the translations do,
         never when the window is dragged, so the cache is dropped at those
@@ -2634,6 +2672,15 @@ class MainWindow(QMainWindow):
         if cache is not None and len(cache) == count:
             return list(cache)
         hints = [header.sectionSizeHint(i) for i in range(count)]
+        # That is the heading's width. These two columns hold words from a
+        # short list, so they are made wide enough for the longest of them,
+        # wherever in the table it is ("Unmodified" was always cut off). Each
+        # category's label is looked up once: a lookup for every string took
+        # about 70 ms with 90,000 strings.
+        for column, words in (
+                (COL_CATEGORY, {category_label(c) for c in {e.category for e in self.entries}}),
+                (COL_STATUS, {status_label(status) for status in STATUS_LABEL_KEYS})):
+            hints[column] = max(hints[column], widest_text(self.table, words))
         self._section_hint_cache = hints
         return list(hints)
 
@@ -2975,15 +3022,6 @@ class MainWindow(QMainWindow):
         """Capture, on the main thread, what _merge_for_apply reads from the
         window and settings. One pass over the entries; the result is plain
         data, so it can also be handed to a worker thread."""
-        include_new = AppSettings.get_include_new_lines()
-        user_overrides: dict = {}
-        discarded_new_keys: set = set()
-        for entry in self.entries:
-            if entry.custom_value:
-                user_overrides[entry.key] = entry.custom_value
-            elif not include_new and entry.status == "New":
-                discarded_new_keys.add(entry.key)
-
         owned = AppSettings.get_owned_items()
         enclosings: tuple = ()
         if owned:
@@ -2993,8 +3031,8 @@ class MainWindow(QMainWindow):
         # after the generation that wrote it, before the reload that would.
         self._read_mission_bp_descs()
         return _ApplyMergeInputs(
-            user_overrides=user_overrides,
-            discarded_new_keys=frozenset(discarded_new_keys),
+            user_overrides=_overrides_of(self.entries),
+            include_new=AppSettings.get_include_new_lines(),
             owned=owned,
             enclosings=enclosings,
             bp_header=self._bp_header(),
@@ -3012,9 +3050,10 @@ class MainWindow(QMainWindow):
         applies and then reloads, and a reload on its own must not leave the
         button red over state that was just applied. A failed restore, a
         cancelled close prompt, an Apply Now that stopped before it touched
-        the button and a log scan that added blueprints (#416) call it too,
-        since each can leave the button without a current verdict. The
-        verdict lands in _on_applied_state_ready.
+        the button, a log scan that added blueprints (#416) and a change of
+        Include discovered items call it too, since each can leave the button
+        without a current verdict. The verdict lands in
+        _on_applied_state_ready.
 
         One check runs at a time. A reload that arrives mid-check interrupts
         it and queues a rerun, which snapshots the newer state when it starts.
@@ -3095,6 +3134,17 @@ class MainWindow(QMainWindow):
               and self._loader_worker is None):
             self._refresh_apply_dirty_after_reload()
 
+    def _on_include_new_changed(self) -> None:
+        """Include discovered items was ticked or unticked on the Config tab.
+        Apply would write another file, so the button goes red at once (a
+        green one is disabled), and the background check turns it green again
+        where nothing differs: no discovered item in what is loaded, or the
+        box put back to what was applied. With nothing loaded there is
+        nothing to apply yet, and the load that comes runs its own check."""
+        if self.entries:
+            self._mark_apply_dirty()
+            self._refresh_apply_dirty_after_reload()
+
     def _settle_applied_state_check(self, timeout_ms: int = 10000) -> None:
         """Let an in-flight already-applied check finish, and apply its verdict,
         before the window closes. The thread has to be gone before the process
@@ -3130,6 +3180,13 @@ class MainWindow(QMainWindow):
             QMessageBox.warning(self, tr("dialogs.warning_title"), tr("dialogs.no_game_path"))
             return False
 
+        if isinstance(self._user_ini_unread, UnreadUserIni):
+            # Saving the table would write over the edits the load could not
+            # read, and the game would get none of them (#700).
+            logger.warning(f"Not applying: the load could not read {self._user_ini_unread.path}")
+            self._tell_user_ini_unread()
+            return False
+
         # Save user.ini FIRST, before touching the game file. Pre-1.4.1 the
         # save ran AFTER the game write succeeded; an OS-level write failure
         # (Controlled Folder Access on the game-folder portable install, a
@@ -3153,6 +3210,7 @@ class MainWindow(QMainWindow):
         # What save_user_ini wrote, so the next reload counts none of it as
         # unsaved (#531).
         self._remember_saved_overrides(self.entries)
+        self._edits_backed_up = False
         # Smart Sync shares the saved edits with the other PCs.
         self._schedule_smart_sync()
 
@@ -3273,7 +3331,13 @@ class MainWindow(QMainWindow):
                 if AppSettings.SOURCE_GLOBAL in sources_dict
                 else None
             )
-            validation_msg = self._validate_applied_file(target_path, stock_keys=stock_keys_hint)
+            # The New strings the merge left in: the user's own texts, and the
+            # discovered items when "Include discovered items" is on.
+            added_keys = set(merged_dict) - (stock_keys_hint or set())
+            if added_keys:
+                logger.info(f"Added {len(added_keys)} strings that base.ini does not have")
+            validation_msg = self._validate_applied_file(
+                target_path, stock_keys=stock_keys_hint, added_keys=added_keys)
 
             if validation_msg:
                 # Delete the bad file and restore the backup we just made
@@ -3391,6 +3455,7 @@ class MainWindow(QMainWindow):
         self,
         written_path: Path,
         stock_keys: set[str] | None = None,
+        added_keys: set[str] | None = None,
     ) -> str:
         """Thin Qt-side wrapper around src.utils.applied_file_validator.
 
@@ -3402,6 +3467,7 @@ class MainWindow(QMainWindow):
             written_path,
             AppSettings.get_cache_dir(),
             stock_keys=stock_keys,
+            added_keys=added_keys,
         )
 
     @pyqtSlot()
@@ -3674,10 +3740,17 @@ class MainWindow(QMainWindow):
             if e.custom_value != saved.get(e.key, "")
         }
 
-    def _record_reloaded_overrides(self, entries: list, pending: dict) -> dict:
+    def _record_reloaded_overrides(self, entries: list, pending: dict, unread=None) -> dict:
         """Record what a reload read from user.ini, the overrides in its fresh
         *entries* before the restore, and return the edits to restore over
         them: *pending*, from _snapshot_pending_user_edits.
+
+        A load that could not read user.ini at all (*unread*, its path and
+        Windows' reason, #700) records nothing. When the table has not read
+        or saved that file before (the first load, a channel switch), it holds
+        none of the file's edits, so nothing is saved over it until a load has
+        read it (``_user_ini_unread``), and the user is told once the load is
+        over. When it has, the load is not trusted either, as below.
 
         A reload that read no override at all from the user.ini the record
         says held some is not trusted (#531). That file could not be read
@@ -3685,10 +3758,24 @@ class MainWindow(QMainWindow):
         it as empty would drop every saved override from the table, and from
         user.ini at the next Apply or close. Every override in the table is
         restored instead, as before, and the record is kept.
+
+        A reload also starts a new stretch of edits: the first save after it
+        keeps user.ini as it was among the snapshots (``_save_edits``).
         """
+        self._edits_backed_up = False
         source = AppSettings.get_source_path(AppSettings.SOURCE_USER)
         read = _overrides_of(entries)
-        if not read and self._saved_overrides and self._saved_overrides_source == source:
+        if unread is not None and self._saved_overrides_source != source:
+            if self._user_ini_unread is None or self._user_ini_unread.path != unread.path:
+                # Not inside the load, which may open boxes of its own.
+                self._ask_after_the_job(self._tell_user_ini_unread)
+            self._user_ini_unread = unread
+            logger.warning(
+                f"The table holds no edit read from {source}: nothing is saved "
+                f"over it until a load reads it")
+            return _overrides_of(self.entries)
+        if not read and self._saved_overrides_source == source and (
+                self._saved_overrides or unread is not None):
             logger.warning(
                 f"The reload read no overrides from {source}, which held "
                 f"{len(self._saved_overrides)} at the last load or save: "
@@ -3696,13 +3783,18 @@ class MainWindow(QMainWindow):
             return _overrides_of(self.entries)
         self._saved_overrides = read
         self._saved_overrides_source = source
+        self._user_ini_unread = None
         return pending
 
     def _remember_saved_overrides(self, entries: list) -> None:
         """Record what save_user_ini just wrote from *entries*, the overrides
         that differ from their original, as what user.ini now holds (see
         ``_snapshot_pending_user_edits``)."""
-        self._saved_overrides = {e.key: e.custom_value for e in entries if e.is_modified}
+        self._remember_user_ini({e.key: e.custom_value for e in entries if e.is_modified})
+
+    def _remember_user_ini(self, overrides: dict) -> None:
+        """Record *overrides*, ``{key: value}``, as what user.ini now holds."""
+        self._saved_overrides = overrides
         self._saved_overrides_source = AppSettings.get_source_path(AppSettings.SOURCE_USER)
 
     def _take_replaced_user_ini(self, written: dict) -> None:
@@ -3721,7 +3813,20 @@ class MainWindow(QMainWindow):
                 entry.custom_value = written[entry.key]
             elif entry.key not in unsaved:
                 entry.custom_value = ""
+        # The table holds what that user.ini holds now (#700).
+        self._user_ini_unread = None
         self._remember_saved_overrides([e for e in self.entries if e.key in written])
+
+    def _tell_user_ini_unread(self) -> None:
+        """Say that a load could not read user.ini, and that nothing is saved
+        to it or applied to the game until a load can (#700): once the load
+        that met it is over, and again at Apply."""
+        unread = self._user_ini_unread
+        if not isinstance(unread, UnreadUserIni):
+            return
+        QMessageBox.warning(
+            self, tr("dialogs.user_ini_unread_title"),
+            tr("dialogs.user_ini_unread_body", path=unread.path, reason=unread.reason))
 
     def _restore_pending_user_edits(self, entries: list, snapshot: dict, global_keys) -> int:
         """Re-apply *snapshot* on top of freshly-loaded *entries*.
@@ -3778,7 +3883,9 @@ class MainWindow(QMainWindow):
         language_tables = LanguageNameTablesRead(self._language_name_tables)
         try:
             # Load all configured sources
-            sources_dict, hierarchy, enhancements_key_categories = load_sources_from_settings()
+            unread = []
+            sources_dict, hierarchy, enhancements_key_categories = load_sources_from_settings(
+                unread=unread)
 
             if not sources_dict or not hierarchy:
                 QMessageBox.warning(self, tr("dialogs.warning_title"), tr("dialogs.no_sources_body"))
@@ -3793,7 +3900,8 @@ class MainWindow(QMainWindow):
                 entries = _drop_none_entries(entries)
                 logger.info(f"Merge complete: {len(entries)} entries")
                 # Before the restore, while the entries hold only user.ini's values.
-                pending_edits = self._record_reloaded_overrides(entries, pending_edits)
+                pending_edits = self._record_reloaded_overrides(
+                    entries, pending_edits, unread[0] if unread else None)
                 restored = self._restore_pending_user_edits(
                     entries, pending_edits, sources_dict.get(AppSettings.SOURCE_GLOBAL, {}))
                 if restored:
@@ -3807,6 +3915,11 @@ class MainWindow(QMainWindow):
                     AppSettings.get_favorite_prefix(),
                 )
                 self.apply_filters()
+                # The Category column fits the categories loaded, so it is
+                # fitted again, as after an async load. No-op once the user
+                # has taken the columns over.
+                self._invalidate_section_size_hints()
+                QTimer.singleShot(0, self._apply_default_column_layout)
                 # #569, before the rebuild's rename
                 self._language_name_tables = language_tables.result()
                 self._rebuild_blueprint_metadata()  # #157 follow-up: filter data
@@ -3967,7 +4080,8 @@ class MainWindow(QMainWindow):
         # user.ini holds nothing now, by the user's choice, so the reload's
         # empty read is not a file it could not read (#531). With the old
         # file still recorded, a later Restore user.ini, or the backup renamed
-        # back, came back blank.
+        # back, came back blank. The table holds what it holds (#700).
+        self._user_ini_unread = None
         self._remember_saved_overrides([])
 
         self._show_loading_progress(
@@ -4361,6 +4475,14 @@ class MainWindow(QMainWindow):
         extraction, and the pipeline would refuse an Apply Now then. An
         Apply Now answered after a job started under the open question is
         put off the same way, so the choice is never lost.
+
+        It is the start's enhancements question too (#657): the imported
+        settings say which categories to build, and Apply Now builds them.
+        Its answer stands for _check_enhancements_freshness's for the rest of
+        the session, Later as a Skip and Apply Now as a Generate, and that
+        check asks nothing while this question is still to come. The string
+        load starts just before this question and finished inside its event
+        loop, and the check opened its category question on top of it.
         """
         if not AppSettings.get_post_import_apply_pending():
             return
@@ -4377,6 +4499,10 @@ class MainWindow(QMainWindow):
             )
             self.tabs.setCurrentIndex(self._config_tab_index)
             return
+
+        # Recorded before the box opens (#657): its event loop delivers the
+        # startup load, and the check that load runs must ask nothing.
+        self._enhancements_prompt_answer = False
 
         # Named buttons rather than stock Yes/No: "Apply Now" / "Later" says
         # what each choice does without the body having to end in a question,
@@ -4408,6 +4534,7 @@ class MainWindow(QMainWindow):
             self._ask_after_the_job(self._maybe_prompt_post_import_apply)
             self.statusBar().showMessage(tr("extract.locked_while_job_runs"))
             return
+        self._enhancements_prompt_answer = True    # a Generate (#657)
         self._simple_run_active = True
         self._refresh_job_lock()
         self._run_enhancements_pipeline()
@@ -5275,9 +5402,11 @@ class MainWindow(QMainWindow):
         Called from every terminal outcome of the startup update check: up to
         date, check failed, or update offered but not installed. Guarded by
         the pending flag, so a later manual Config-tab check landing on the
-        same handlers can't restart the sequence.
+        same handlers can't restart the sequence, and by _close_committed:
+        the update box can still be open when the app closes (the tray
+        menu's Quit), and nothing may start after that.
         """
-        if not getattr(self, "_startup_gate_pending", False):
+        if self._close_committed or not getattr(self, "_startup_gate_pending", False):
             return
         self._startup_gate_pending = False
         # First, so a DataForge extraction the startup prompts start waits
@@ -5491,10 +5620,13 @@ class MainWindow(QMainWindow):
         usable, unlike Simple's minimal two-button page -- so unlike
         Simple's shrink-to-minimumSizeHint default, this is sized off the
         screen instead of the content's bare minimum."""
-        from PyQt6.QtWidgets import QApplication
-        screen = self.screen() or QApplication.primaryScreen()
-        available = screen.availableGeometry()
+        available = self._target_screen().availableGeometry()
         return QSize(int(available.width() * 0.85), int(available.height() * 0.85))
+
+    def _target_screen(self):
+        """The screen the window is on, or the primary one before it has one."""
+        from PyQt6.QtWidgets import QApplication
+        return self.screen() or QApplication.primaryScreen()
 
     def keyPressEvent(self, event):
         """Handle keyboard shortcuts."""
@@ -5864,8 +5996,15 @@ class MainWindow(QMainWindow):
         self.filter_header.update_column_names(new_column_names)
         self._model.retranslate()
 
-        # Preview pane placeholder
+        # Preview pane placeholder, and the preview of the row picked, made
+        # before the switch: a string with no text says so in the app's language.
         self.preview_pane.setPlaceholderText(tr("strings_tab.preview_placeholder"))
+        current = self.table.selectionModel().currentIndex()
+        if self.entries and current.isValid():
+            try:
+                self._show_preview(self.entries[self._entry_index_for_row(current.row())])
+            except (IndexError, AttributeError):
+                pass
 
         # Status label (only update if no data is loaded — otherwise it shows row count)
         if not self.entries:
@@ -6640,6 +6779,14 @@ class MainWindow(QMainWindow):
         set is generated. It is recorded before the dialog opens, because the
         dialog's event loop can deliver another load whose call must start
         nothing.
+
+        After Import Settings the post-import question
+        (_maybe_prompt_post_import_apply) is the start's question instead
+        (#657): the imported settings say which categories to build, and it
+        offers to build them. Nothing is asked while Import Settings' flag is
+        set, so while that question is still to come (a box before it at
+        startup, a job that put it off, or the session an import with Restart
+        Later was made in), and its answer is the session's answer.
         """
         if self._close_committed:
             return  # closing (#471): nothing new may start
@@ -6648,6 +6795,10 @@ class MainWindow(QMainWindow):
         if self._job_running():
             # One job at a time (#483): its Generate would be refused. A
             # global.ini extraction's reload asks again when it ends.
+            return
+        if AppSettings.get_post_import_apply_pending():
+            # The post-import question is still to come and asks about the
+            # imported set (#657).
             return
 
         # Only check enabled categories, less any the Enhancements tab has
@@ -6829,11 +6980,11 @@ class MainWindow(QMainWindow):
         self._loader_worker.progress_pct.connect(self._loading_progress.set_progress)
         self._loader_worker.start()
 
-    @pyqtSlot(list, dict, list, object)
+    @pyqtSlot(list, dict, list, object, object)
     @timed
     def _on_loading_finished(
         self, entries: list, default_values: dict, sort_keys: list,
-        language_tables: "dict | None" = None,
+        language_tables: "dict | None" = None, unread_user_ini=None,
     ):
         """Handle file loading completion.
 
@@ -6843,6 +6994,8 @@ class MainWindow(QMainWindow):
             sort_keys: Pre-computed grouped sort keys (one per entry).
             language_tables: The other languages' item name tables the worker
                 read (#569), or None to keep the window's.
+            unread_user_ini: The user.ini the worker could not read, with
+                Windows' reason, or None (#700).
         """
         # Close modal progress dialog and clean up worker FIRST so the modal
         # event loop exits before heavy synchronous UI work.
@@ -6865,7 +7018,7 @@ class MainWindow(QMainWindow):
         # loaded entries whose custom_value comes only from user.ini, so
         # any un-saved edits would be silently dropped without this.
         pending_edits = self._snapshot_pending_user_edits()
-        pending_edits = self._record_reloaded_overrides(entries, pending_edits)
+        pending_edits = self._record_reloaded_overrides(entries, pending_edits, unread_user_ini)
         restored = self._restore_pending_user_edits(entries, pending_edits, default_values or {})
         if restored:
             logger.info(f"Restored {restored} in-memory user edits not yet persisted to user.ini")
@@ -7893,11 +8046,15 @@ class MainWindow(QMainWindow):
         """Ask every running extraction (#471), and enhancement generation,
         to stop. Returns at once: an extraction's tool dies within a quarter
         of a second, and the worker then deletes its working folder in the
-        background. Generation stops at its next job boundary."""
+        background. Generation stops at its next job boundary. An update's
+        download is asked too, so that it deletes its .part file if its next
+        chunk comes in before the process ends, but nothing waits for it."""
         for worker_attr, _dialog_attr in self._WORKERS_STOPPED_ON_CLOSE:
             worker = getattr(self, worker_attr, None)
             if worker is not None:
                 worker.requestInterruption()
+        if self._update_download_worker is not None:
+            self._update_download_worker.requestInterruption()
 
     def _stop_workers_for_close(self, timeout_ms: int = 180_000) -> None:
         """Stop a running global.ini or DataForge extraction (#471), or
@@ -8008,6 +8165,7 @@ class MainWindow(QMainWindow):
     def closeEvent(self, event):
         """Save state and overrides, and stop a running extraction (#471)
         or enhancement generation, before closing."""
+        self._finish_open_cell()
         # Let a running already-applied check finish first: its verdict feeds
         # the unapplied-changes warning below, and the thread must be gone
         # before exit.
@@ -8063,16 +8221,18 @@ class MainWindow(QMainWindow):
 
         # Auto-save overrides if there are unsaved edits. Skipped when closing
         # for a post-import restart — the in-memory entries reflect the OLD
-        # user.ini and would clobber the files Import Settings just wrote.
+        # user.ini and would clobber the files Import Settings just wrote —
+        # and while the table holds no edit read from user.ini (#700).
         if (
             self.entries
             and not self._suppress_user_ini_autosave
+            and not isinstance(self._user_ini_unread, UnreadUserIni)
             and not (self._loader_worker and self._loader_worker.isRunning())
         ):
             try:
-                from src.utils.user_ini_manager import save_user_ini, should_autosave_user_ini
+                from src.utils.user_ini_manager import save_user_ini
                 user_ini_path = AppSettings.get_user_ini_path()
-                if should_autosave_user_ini(self.entries, user_ini_path):
+                if self._may_autosave(user_ini_path):
                     save_user_ini(self.entries, user_ini_path)
             except Exception as e:
                 logger.error(f"Failed to auto-save overrides on exit: {e}")
@@ -8124,6 +8284,13 @@ class MainWindow(QMainWindow):
         # normal-state rectangle, so restoreGeometry() brings back both, and a
         # window left maximized doesn't reopen as a restored-down rectangle.
         AppSettings.set_window_geometry(self.saveGeometry())
+        # And the monitor it is on, by what the monitor is: saveGeometry()
+        # names it only by its place in Qt's screen list, which Windows can
+        # reorder at the next start (see restore_window_state).
+        screen = self.screen()
+        if isinstance(screen, QScreen):
+            AppSettings.set_window_screen(
+                window_placement.encode_record(window_placement.screen_record(screen)))
 
         # Column widths only once the user has actually changed them. Writing
         # them unconditionally would freeze whatever this session's window
@@ -8193,6 +8360,61 @@ class MainWindow(QMainWindow):
             combo.setItemText(
                 i, tr("filters.status_all") if internal == "All" else label(internal))
 
+    def _on_entry_changed(self, _entry_idx: int) -> None:
+        """A string was changed, wherever: a cell, a star, the editor dock, or
+        another PC's edit that Smart Sync brought. It is saved after a pause."""
+        self._edits_timer.start()
+
+    # How long after the last edit the user is taken to have stopped: a pause
+    # in the typing, not every key.
+    _EDITS_PAUSE_MS = 1500
+
+    def _save_edits(self) -> None:
+        """Write the edits to user.ini once the user has stopped making them, so
+        a crash loses none. Only Apply and a normal close wrote them before.
+
+        Later instead while a load runs or a box is open, which may be about to
+        read or replace user.ini. Not at all when the table was read from
+        another user.ini than the one in use (a channel switch on its way),
+        holds nothing that is not saved, or may not have been able to read the
+        file (``_may_autosave``). user.ini as it was before them is
+        kept as a snapshot once for each load or Apply: one for every pause
+        would soon push the older ones out.
+        """
+        if self._close_committed or self._suppress_user_ini_autosave:
+            return
+        if self._loader_worker is not None or QApplication.activeModalWidget() is not None:
+            self._edits_timer.start()
+            return
+        if (self._saved_overrides_source != AppSettings.get_source_path(AppSettings.SOURCE_USER)
+                or not self._snapshot_pending_user_edits()):
+            return
+        from src.utils.user_ini_manager import save_user_ini
+        path = AppSettings.get_user_ini_path()
+        if not self._may_autosave(path):
+            return
+        try:
+            save_user_ini(self.entries, path, backup=not self._edits_backed_up)
+        except Exception:
+            return      # save_user_ini has logged it, and Apply and closing try again
+        self._edits_backed_up = True
+        self._remember_saved_overrides(self.entries)
+
+    def _may_autosave(self, path: Path) -> bool:
+        """Whether the edits may be written to *path*, user.ini, without the
+        user asking: after a pause in them, or at close.
+
+        ``should_autosave_user_ini`` never empties a file that holds some,
+        since a table with none may be one that could not read them (1.3.0).
+        Where the record (#531) says the table did read them from that file,
+        and something in it was changed since, the user cleared them.
+        """
+        from src.utils.user_ini_manager import should_autosave_user_ini
+        if (self._saved_overrides and Path(self._saved_overrides_source) == path
+                and self._snapshot_pending_user_edits()):
+            return True
+        return should_autosave_user_ini(self.entries, path)
+
     def _entry_index_for_row(self, row: int) -> int:
         """Map a visual table row to an index into self.entries."""
         return self._model.entry_index_for_row(row)
@@ -8220,11 +8442,7 @@ class MainWindow(QMainWindow):
             sel = sel_model.currentIndex()
             if sel.isValid() and top_left.row() <= sel.row() <= bottom_right.row():
                 try:
-                    entry = self.entries[self._entry_index_for_row(sel.row())]
-                    raw = entry.custom_value or entry.original_value or ""
-                    self.preview_pane.setHtml(
-                        _render_preview_html(entry.key, raw, stamp=_journal_stamp_for_entry(entry))
-                    )
+                    self._show_preview(self.entries[self._entry_index_for_row(sel.row())])
                 except (IndexError, AttributeError):
                     pass
 
@@ -8263,11 +8481,16 @@ class MainWindow(QMainWindow):
             self.preview_pane.clear()
             self._clear_editor_dock()
             return
+        self._show_preview(entry)
+        self._load_editor_dock_from_row(current.row())
+
+    def _show_preview(self, entry) -> None:
+        """Show *entry* in the preview pane as the game shows it: the user's
+        own text, or the current one."""
         raw = entry.custom_value or entry.original_value or ""
         self.preview_pane.setHtml(
             _render_preview_html(entry.key, raw, stamp=_journal_stamp_for_entry(entry))
         )
-        self._load_editor_dock_from_row(current.row())
 
     @pyqtSlot()
     def apply_filters(self):
@@ -8326,8 +8549,11 @@ class MainWindow(QMainWindow):
                 continue
 
             entry = self.entries[entry_idx]
-            line = f"{entry.key}\t{entry.original_value}\t{entry.original_value}\t{entry.custom_value}\t{entry.status}"
-            lines.append(line)
+            # Original Value is the stock text, the table's Default Value. It
+            # used to be the Current Value text again.
+            lines.append("\t".join((
+                entry.key, self.default_values.get(entry.key, ""), entry.original_value,
+                entry.custom_value, entry.status)))
 
         if len(lines) <= 1:
             QMessageBox.information(self, tr("dialogs.copy_filtered_title"), tr("dialogs.copy_filtered_empty"))
@@ -8384,6 +8610,12 @@ class MainWindow(QMainWindow):
     def edit_cell(self, proxy_row: int):
         """Edit custom value cell."""
         self.table.edit(self._model.index(proxy_row, COL_CUSTOM))
+
+    def _finish_open_cell(self) -> None:
+        """Take what is in a cell of the table that is still open, as a click
+        anywhere else does."""
+        if self.table.state() == QAbstractItemView.State.EditingState:
+            self.table.setFocus()
 
     def reset_to_original(self, proxy_row: int):
         """Reset custom value to original."""
@@ -8882,6 +9114,7 @@ class MainWindow(QMainWindow):
         the tag. The eligible-name set + filter metadata are built separately by
         `_rebuild_blueprint_metadata` (cached, not rescanned here). Weaves the
         [BP Complete] title tag the same way (`_bp_complete_titles`)."""
+        self._finish_open_cell()        # the table starts afresh below, which closes it
         from src.utils.owned_items import (
             BP_TITLE_TAG, apply_bp_complete_to_title, apply_owned_to_value, bp_title_tag,
             enclosings_from_tag_configs, has_bp_complete_tag,
@@ -9214,13 +9447,20 @@ class MainWindow(QMainWindow):
 
         Only the keys another PC changed are touched, so an edit not yet
         applied here to another string stays; one to the same string loses
-        to the newer edit. What was written is recorded as saved (#531), and
-        Apply lights up, since the game file does not have it yet.
+        to the newer edit. *wanted* is all that user.ini now holds, and is
+        recorded as that (#531): recording only what changed made every other
+        override here count as unsaved. Apply lights up, since the game file
+        does not have it yet.
         """
+        if isinstance(self._user_ini_unread, UnreadUserIni):
+            # The table holds none of user.ini's other edits, so these wait
+            # in the file for the load that reads it (#700).
+            return
         changed = {key for key in set(have) | set(wanted) if have.get(key) != wanted.get(key)}
         if not changed or not self.entries:
             return
-        touched = []
+        self._remember_user_ini(wanted)
+        touched = False
         for idx, entry in enumerate(self.entries):
             if entry.key not in changed:
                 continue
@@ -9230,9 +9470,8 @@ class MainWindow(QMainWindow):
                                 else "Unmodified")
             else:
                 entry.status = status_without_override(entry, self.default_values)
-            touched.append(entry)
+            touched = True
             self._model.notify_entry_changed(idx)
-        self._remember_saved_overrides(touched)
         if touched:
             self._mark_apply_dirty()
 
@@ -10295,12 +10534,36 @@ class MainWindow(QMainWindow):
             self.restoreState(state)
 
         self._geometry_restored = False
-        geometry = AppSettings.get_window_geometry()
+        geometry = self._geometry_for_current_screens(AppSettings.get_window_geometry())
         if geometry:
             # restoreGeometry returns False for a malformed/stale blob (e.g.
             # saved on a monitor layout that no longer exists), in which case
             # we leave the mode-driven default to run as if on a first launch.
             self._geometry_restored = bool(self.restoreGeometry(geometry))
+
+    @staticmethod
+    def _geometry_for_current_screens(geometry: bytes) -> bytes:
+        """The saved geometry, pointed at the monitor it was saved on.
+
+        restoreGeometry() puts the window on the screen with the saved
+        *index*, and Windows can number the monitors differently at the next
+        start (one powered on later, one switched to another PC), so the
+        window opened on a monitor the player could not see. The monitor
+        saved beside the geometry is looked up by what it is, and the blob's
+        index set to where it is now. A monitor that is gone gives b"", so
+        the window opens as on a first run, on the primary screen. A blob
+        saved before the monitor was recorded is used as it is.
+        """
+        saved = window_placement.decode_record(AppSettings.get_window_screen())
+        if not geometry or saved is None:
+            return geometry
+        from PyQt6.QtGui import QGuiApplication
+        index = window_placement.pick_screen(saved, QGuiApplication.screens())
+        if index is None:
+            logger.info("The monitor the window was closed on (%s) is not connected; "
+                        "opening on the primary screen", saved.get("name") or "unnamed")
+            return b""
+        return window_placement.with_screen_number(geometry, index)
 
     def markdown_to_html(self, markdown_text: str) -> str:
         """Convert markdown to HTML with theme-aware styling.

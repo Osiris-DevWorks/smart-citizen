@@ -123,7 +123,13 @@ class TestShip:
         assert ship.message == ""
         _caps, bars, _figs, _key = ship._levels
         assert _shown(bars["boost"]) and _shown(ship._power_heading) and _shown(ship._rose)
-        assert ship._speed_caption.text() == tr("sco.telemetry_speed_g", g="1.5")
+        assert ship._speed_caption.text() == tr("sco.telemetry_g_force", g="1.5")
+
+    def test_g_force_caption_has_no_speed_unit(self, sections):
+        # #681: "m/s   1.0 G" read as the G-force being in m/s.
+        caption = sections[0]._speed_caption.text()
+        assert "m/s" not in caption
+        assert caption.startswith(tr("sco.readings_g_force")) and caption.endswith("1.5 G")
 
     def test_a_hidden_reading_and_group_go(self, sections):
         ship = sections[0]
@@ -154,9 +160,10 @@ class TestShip:
     def test_g_force_without_speed_and_speed_without_g_force(self, sections):
         ship = sections[0]
         ship.set_hidden_readings({"ship.speed.g_force"})
-        assert ship._speed_caption.text() == tr("sco.telemetry_speed")
+        assert ship._speed_caption.text() == tr("sco.readings_speed")
         ship.set_hidden_readings({"ship.speed.speed"})
-        assert not _shown(ship._speed) and ship._speed_caption.text() == "1.5 G"
+        assert not _shown(ship._speed)
+        assert ship._speed_caption.text() == tr("sco.telemetry_g_force", g="1.5")
         ship.set_hidden_readings(group_leaves("ship", "speed"))
         assert not _shown(ship._speed_caption)
 

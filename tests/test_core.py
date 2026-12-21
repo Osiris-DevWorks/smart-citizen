@@ -10,14 +10,16 @@ Tests cover:
 """
 
 import pytest
+import itertools
 import logging
+import random
 import tempfile
 import os
 from pathlib import Path
 
 # Import app modules
 from src.models.string_model import StringEntry
-from src.parser.ini_parser import parse_ini_file, parse_ini_text, load_overrides
+from src.parser.ini_parser import load_overrides, load_source_files, parse_ini_file, parse_ini_text
 from src.merger.ini_merger import merge_sources_by_hierarchy
 from src.utils.user_ini_manager import save_user_ini_dict as save_overrides
 
@@ -211,6 +213,35 @@ class TestMerging:
         result = merge_sources_by_hierarchy(sources, hierarchy, {})
         assert result['key1'] == 'value1'
         assert result['key2'] == 'value2'
+
+
+class TestLoadOrder:
+    """The strings load A to Z by key, the same at every start. They came in a
+    set's order, which Python's string hashing makes another one in each run,
+    and so did the rows of a category, since the table opens sorted by
+    category alone."""
+
+    def test_the_strings_load_a_to_z_by_key_in_any_case(self):
+        keys = [f"{prefix}_{n:02d}" for prefix in ("ui", "Vehicle_Name", "item_Desc")
+                for n in range(15)]
+        random.Random(675).shuffle(keys)
+        entries = load_source_files({"global": {key: key for key in keys}}, ["global"])
+        assert [e.key for e in entries] == sorted(keys, key=str.lower)
+
+    def test_a_key_only_user_ini_holds_takes_its_place(self):
+        sources = {"global": {"b_key": "b", "A_key": "a", "c_key": "c"},
+                   "user": {"B2_key": "new"}}
+        entries = load_source_files(sources, ["global", "user"])
+        assert [e.key for e in entries] == ["A_key", "B2_key", "b_key", "c_key"]
+
+    def test_keys_that_differ_only_in_capitals_keep_one_order(self):
+        """Capitals first, letter by letter, so not even these are left to the
+        set's order."""
+        spellings = ["".join(letters) + "_key"
+                     for letters in itertools.product(*zip("abcde", "ABCDE"))]
+        random.Random(675).shuffle(spellings)
+        entries = load_source_files({"global": dict.fromkeys(spellings, "x")}, ["global"])
+        assert [e.key for e in entries] == sorted(spellings)
 
 
 @pytest.mark.skip(

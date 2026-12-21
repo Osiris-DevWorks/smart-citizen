@@ -245,6 +245,43 @@ TEST_SECTIONS: list[dict] = [
             "After the 4.0.0 release is published: the version badge reads v4.0.0 and the VirusTotal badge opens the 4.0.0 installer's scan.",
         ],
     },
+    {
+        "title": "Overlay: Blueprints filters (#653)",
+        "items": [
+            "Open the overlay's Crafting > Blueprints: a Filters button sits right of Owned only, and the dropdowns are hidden.",
+            "Click Filters: Mission, Type, Class, Size and Grade show, all at Any. Pick Type Shield: only shields are listed.",
+            "Also pick a Size, then close Filters: the button reads Filters (2) and stays lit, and the list stays filtered.",
+            "With a filter set, tick Owned only and type in the search box: all three narrow the list together.",
+            "Restart the app and open Blueprints: Filters is closed and every filter is back at Any.",
+        ],
+    },
+    {
+        "title": "Overlay: Commodity tab Prices view",
+        "items": [
+            "Open the Commodity tab: a Show row with Routes and Prices sits under the box, Routes lit. The list is today's Best routes.",
+            "Click Prices with the box empty: Buy at and Sell at list every commodity once, A to Z, each with a price. Sort is greyed.",
+            "Type gold: both lists narrow to Gold and Gold (Ore). Type Gold in full: Gold's whole Buy at and Sell at lists show.",
+            "Set I'm at: the Trip column fills with Gm from you. Restart the app: the tab still shows Prices.",
+        ],
+    },
+    {
+        "title": "Tag Builder: max craft-usage codes (#661)",
+        "items": [
+            "Open Enhancements > Tag Builder > Commodities: Max craft-usage codes sits under Craft-usage separator, set to 4.",
+            "Tick Used To Craft. Pick 2: the preview shows two codes then +4. Pick All: six codes show, no +.",
+            "Pick 2, Save Tag Changes, Generate and Apply. In game, tractor a resource crate: the name ends in [..|..|+N] and [AVG ...Q] shows.",
+            "Restart the app: Commodities still shows 2.",
+        ],
+    },
+    {
+        "title": "Main window opens on the monitor it was closed on",
+        "items": [
+            "With two or more monitors, close the app on one that is not the primary. Start it again: it opens there, at the same size.",
+            "Close the app on a second monitor, then change the monitors' order (Display settings, or swap their ports). Start it: it opens on that monitor.",
+            "Close the app on a monitor, then turn that monitor off or unplug it. Start the app: it opens on the primary monitor.",
+            "In Advanced, More > Reset Window Proportions, then restart: it opens maximized on the primary, never reaching onto the next monitor first.",
+        ],
+    },
 ]
 
 

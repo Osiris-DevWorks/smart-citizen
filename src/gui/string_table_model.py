@@ -10,7 +10,7 @@ virtual method calls across the Python/C++ boundary.
 import re as _re
 from typing import Optional
 
-from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt, pyqtSlot
+from PyQt6.QtCore import QAbstractTableModel, QModelIndex, Qt, pyqtSignal, pyqtSlot
 from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QApplication
 
@@ -128,6 +128,13 @@ def category_label(category: str) -> str:
     return _label(CATEGORY_LABEL_KEYS, category)
 
 
+def widest_text(view, texts) -> int:
+    """How wide a column of *view* has to be to show any of *texts* whole."""
+    metrics = view.fontMetrics()
+    return (max(map(metrics.horizontalAdvance, texts), default=0)
+            + 2 * metrics.horizontalAdvance("M"))
+
+
 # ---------------------------------------------------------------------------
 # Grouped-sort helpers (moved from main_window.py)
 # ---------------------------------------------------------------------------
@@ -182,23 +189,30 @@ def _group_sort_key(key: str) -> tuple[str, int]:
 # ---------------------------------------------------------------------------
 def _make_sort_key(entries, default_values, sort_keys, col, grouped, favorite_prefix,
                    owned_items=None, bp_item_names=None, enclosings=None):
-    """Return a key function for sorted() given the column and grouped-sort state."""
+    """Return a key function for sorted() given the column and grouped-sort state.
+
+    A text column sorts its text as a search compares it (`lowered`), so a
+    word that starts with a Turkish İ sorts among the other i words (#701).
+    """
+    # Imported here: entry_filter imports this module.
+    from src.utils.entry_filter import lowered
+
     owned_items = owned_items or set()
     bp_item_names = bp_item_names or set()
     if col == COL_KEY and grouped:
         return lambda idx: sort_keys[idx]
     if col == COL_CATEGORY:
-        return lambda idx: category_label(entries[idx].category).lower()
+        return lambda idx: lowered(category_label(entries[idx].category))
     if col == COL_KEY:
-        return lambda idx: entries[idx].key.lower()
+        return lambda idx: lowered(entries[idx].key)
     if col == COL_DEFAULT:
-        return lambda idx: default_values.get(entries[idx].key, "").lower()
+        return lambda idx: lowered(default_values.get(entries[idx].key, ""))
     if col == COL_CURRENT:
-        return lambda idx: entries[idx].original_value.lower()
+        return lambda idx: lowered(entries[idx].original_value)
     if col == COL_CUSTOM:
-        return lambda idx: entries[idx].custom_value.lower()
+        return lambda idx: lowered(entries[idx].custom_value)
     if col == COL_STATUS:
-        return lambda idx: status_label(entries[idx].status).lower()
+        return lambda idx: lowered(status_label(entries[idx].status))
     if col == COL_OWNED:
         # Owned = a blueprint item the user has marked owned (the gold ★).
         # Primary key 0 for owned, 1 otherwise → ascending floats owned rows to
@@ -252,6 +266,11 @@ class StringTableModel(QAbstractTableModel):
     Sorting is handled by overriding sort() to use Python's sorted(), which
     is dramatically faster than Qt's per-comparison lessThan() virtual calls.
     """
+
+    # The index of an entry whose text of the user's own is another now, on a
+    # row or not. Every change goes through here, the editor dock's too, so
+    # the window hears of each from this one place.
+    entry_changed = pyqtSignal(int)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -567,6 +586,7 @@ class StringTableModel(QAbstractTableModel):
         left = self.index(index.row(), COL_STAR)
         right = self.index(index.row(), COL_STATUS)
         self.dataChanged.emit(left, right)
+        self.entry_changed.emit(self._filtered_indices[index.row()])
         return True
 
     # -- sorting (entirely in Python) ---------------------------------------
@@ -603,9 +623,11 @@ class StringTableModel(QAbstractTableModel):
     # -- targeted refresh ---------------------------------------------------
 
     def notify_entry_changed(self, entry_idx: int) -> None:
-        """Emit dataChanged for the row displaying *entry_idx* (if visible)."""
+        """Entry *entry_idx* was changed from outside: emit dataChanged for the
+        row displaying it (if visible), and say so."""
         source_row = self.source_row_for_entry_index(entry_idx)
         if source_row is not None:
             left = self.index(source_row, 0)
             right = self.index(source_row, NUM_COLUMNS - 1)
             self.dataChanged.emit(left, right)
+        self.entry_changed.emit(entry_idx)

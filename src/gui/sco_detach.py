@@ -18,8 +18,9 @@ data and the arrangement maths are Qt-free, in ``src/utils/sco_layouts.py``.
 
 Anti-cheat: as the drawer, a window here only asks Windows which window is in
 front and whether the pointer shows (through the overlay's pass-through
-tick), sets its own window's click-through style and hands the focus back to
-the window it took it from (``give_focus_back``).
+tick), and for a click the class or title of the window it takes focus from
+(``is_game_window``, #642), sets its own window's click-through style and
+hands the focus back to the window it took it from (``give_focus_back``).
 """
 from __future__ import annotations
 
@@ -41,8 +42,8 @@ from src.gui.sco_order import CLEAR_CONFIRM_MS
 from src.gui.sco_overlay import (
     _OVERLAY_FLAGS, DEFAULT_OVERLAY_COLORS, DRAWER_ALPHA, DRAWER_PANEL_WIDTH,
     HAND_BACK_CHECK_MS, HAND_BACK_WAIT_MS, WM_MOUSEACTIVATE, WM_MOUSELEAVE, WM_MOUSEMOVE,
-    DrawerSearch, OverlayColors, _mouse_button_held, _polyline, _rgba, close_tooltips,
-    drawer_panel_style, set_click_through,
+    DrawerSearch, OverlayColors, PressPin, _mouse_button_held, _polyline, _rgba,
+    close_tooltips, drawer_panel_style, is_game_window, left_press_coming, set_click_through,
 )
 from src.utils.i18n import tr
 from src.utils.sco_layouts import (
@@ -343,6 +344,9 @@ class DetachedSectionWindow(QWidget):
         self._hand_back_timer.setSingleShot(True)
         self._hand_back_timer.setInterval(HAND_BACK_CHECK_MS)
         self._hand_back_timer.timeout.connect(self._hand_back_when_released)
+        # Holds a click that takes focus from the game where it was pressed
+        # (#642), so its X still clicks and its title stays put.
+        self._press_pin = PressPin(self)
         self._settle_timer = QTimer(self)
         self._settle_timer.setSingleShot(True)
         self._settle_timer.setInterval(SETTLE_MS)
@@ -577,21 +581,26 @@ class DetachedSectionWindow(QWidget):
     def nativeEvent(self, event_type, message):  # noqa: N802 (Qt's name)
         """Note the window a click takes the focus from, as the drawer does
         (``BlueprintDrawer.nativeEvent``, including why super() is never
-        called), so it can be given back when the pointer leaves."""
+        called), so it can be given back when the pointer leaves. A left
+        click that takes focus from Star Citizen is pinned where it is
+        pressed (``PressPin``, #642), on any screen."""
         if bytes(event_type) == b"windows_generic_MSG" and message:
-            kind = wintypes.MSG.from_address(int(message)).message
+            msg = wintypes.MSG.from_address(int(message))
+            kind = msg.message
             if kind == WM_MOUSEMOVE:
                 front = foreground_window()
                 if front and front != int(self.winId()):
                     self._front_under_pointer = front
             elif kind == WM_MOUSELEAVE:
                 self._front_under_pointer = 0
-            elif kind == WM_MOUSEACTIVATE and self.floating:
+            elif kind == WM_MOUSEACTIVATE:
                 front = foreground_window()
-                if front and front != int(self.winId()):
-                    self._hand_back_to = front
-                elif self._front_under_pointer:
-                    self._hand_back_to = self._front_under_pointer
+                left = (front if front and front != int(self.winId())
+                        else self._front_under_pointer)
+                if self.floating and left:
+                    self._hand_back_to = left
+                if left_press_coming(msg) and is_game_window(left):
+                    self._press_pin.arm()
         return False, 0
 
     def leaveEvent(self, event):  # noqa: N802 (Qt's name)
@@ -618,6 +627,7 @@ class DetachedSectionWindow(QWidget):
     def hideEvent(self, event):  # noqa: N802 (Qt's name)
         self._front_under_pointer = 0
         self._hand_back_timer.stop()
+        self._press_pin.disarm()
         super().hideEvent(event)
 
     def take_page(self) -> QWidget:

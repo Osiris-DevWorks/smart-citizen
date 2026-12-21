@@ -553,6 +553,26 @@ DEFAULT_ARMOR_WEIGHT_MAPPING: dict[str, tuple[str, str, str]] = {
 # rendered separator — that's TagConfig.usage_separator.
 USAGE_INPUT_SEP = "\x1f"
 
+# How many craft-usage codes a commodity name tag lists before the rest
+# collapse to a "+N" token (#208). The Tag Builder's "Max craft-usage codes"
+# dropdown picks it per player (#661): a long tag pushes other text off the
+# in-game line the name sits on, e.g. the tractor beam's "[AVG 880Q]" on a
+# resource crate. 0 means All (no cap). TagConfig.usage_max_codes holds it.
+USAGE_MAX_CODES_DEFAULT = 4
+USAGE_MAX_CODES_CHOICES: tuple[int, ...] = (1, 2, 3, 4, 5, 6, 0)
+
+
+def cap_usage_codes(names: "list[str]", limit: int) -> list[str]:
+    """*names* with everything past the first *limit* collapsed to "+N".
+
+    *limit* 0 (All) keeps every name. Shared by the generator and the Tag
+    Builder preview so the two can't disagree."""
+    names = list(names)
+    if limit <= 0 or len(names) <= limit:
+        return names
+    return names[:limit] + [f"+{len(names) - limit}"]
+
+
 DEFAULT_KIND_MAPPINGS: dict[str, dict[str, tuple[str, str, str]]] = {
     "class":     DEFAULT_COMPONENT_CLASS_MAPPING,
     "type":      DEFAULT_COMPONENT_TYPE_MAPPING,
@@ -600,6 +620,9 @@ class TagConfig:
     # Separator INSIDE a multi-value element (the commodity "usage" list),
     # independent of `separator`. Key from SEPARATORS. Only commodities use it.
     usage_separator: str = "pipe"
+    # How many craft-usage codes the commodity name tag lists (#661): one of
+    # USAGE_MAX_CODES_CHOICES, 0 = All. Only commodities use it.
+    usage_max_codes: int = USAGE_MAX_CODES_DEFAULT
     # Mission-title route config (only the "mission_titles" category uses these).
     route_arrow: str = "gt"        # key from ROUTE_ARROWS (origin > destination)
     title_separator: str = "dash"  # key from TITLE_SEPARATORS (route <-> title)
@@ -634,6 +657,10 @@ class TagConfig:
         d["class_mapping"] = {k: list(v) for k, v in self.class_mapping.items()}
         d["abbreviated_phrases"] = sorted(self.abbreviated_phrases)
         d["shortened_sizes"] = sorted(self.shortened_sizes)
+        # Left out at its default, so a config saved before #661 keeps the
+        # same tag_config_fingerprint and upgrading lights no Save button.
+        if self.usage_max_codes == USAGE_MAX_CODES_DEFAULT:
+            del d["usage_max_codes"]
         return d
 
     def to_json(self) -> str:
@@ -683,6 +710,12 @@ class TagConfig:
             shortened_sizes = frozenset(_SIZE_WORDS) if legacy_on else frozenset()
         else:
             shortened_sizes = frozenset(w for w in raw_sizes if w in _SIZE_WORDS)
+        try:
+            usage_max_codes = int(data.get("usage_max_codes", USAGE_MAX_CODES_DEFAULT))
+        except (TypeError, ValueError):
+            usage_max_codes = USAGE_MAX_CODES_DEFAULT
+        if usage_max_codes not in USAGE_MAX_CODES_CHOICES:
+            usage_max_codes = USAGE_MAX_CODES_DEFAULT
         return cls(
             elements=elements,
             separator=data.get("separator", "hyphen") or "hyphen",
@@ -690,6 +723,7 @@ class TagConfig:
             placement=placement,
             class_mapping=mapping,
             usage_separator=data.get("usage_separator", "pipe") or "pipe",
+            usage_max_codes=usage_max_codes,
             route_arrow=data.get("route_arrow", "gt") or "gt",
             title_separator=data.get("title_separator", "dash") or "dash",
             location_detail=data.get("location_detail", "address") or "address",

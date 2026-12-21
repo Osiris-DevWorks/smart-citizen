@@ -19,7 +19,8 @@ from src.utils.tag_builder import (
     MAPPED_KIND_NAMES, MISSION_TITLE_PLACEMENTS, PLACEMENTS, RANK_SEPARATORS,
     REMOVE_WORD_OPTIONS, ROUTE_ARROWS, SEPARATORS, SHORTEN_PHRASE_OPTIONS,
     SIZE_ABBREV_BY_WORD, STYLES_BY_KIND, TITLE_SEPARATORS, TagConfig,
-    USAGE_INPUT_SEP, abbreviate_title, apply_mission_title,
+    USAGE_INPUT_SEP, USAGE_MAX_CODES_CHOICES, abbreviate_title, apply_mission_title,
+    cap_usage_codes,
     default_config, enclosings_for, render_route, render_tag, route_enabled,
 )
 from src.utils.user_ini_manager import write_user_ini_text
@@ -50,8 +51,11 @@ _PREVIEW_VALUES: dict[str, dict[str, str]] = {
     "components":   {"class": "Military", "size": "2", "grade": "A", "type": "Shield Generator"},
     "missiles":     {"ordinance": "Infrared", "size": "1"},
     "ship_weapons": {"damage": "Energy",   "size": "2"},
+    # Six craft-usage names, more than the default cap of 4, so the preview
+    # shows the "+N" the Max craft-usage codes dropdown controls (#661).
     "commodities":  {"label": "Crafting",
-                     "usage": USAGE_INPUT_SEP.join(["Quantum Drive", "Shield"]),
+                     "usage": USAGE_INPUT_SEP.join(["Armor", "Cooler", "Power Plant",
+                                                    "Quantum Drive", "Radar", "Shield"]),
                      "collection": "Collection"},
     "armor":        {"weight": "Heavy"},
 }
@@ -1646,6 +1650,8 @@ class _TagBuilderPage(QWidget):
         # "Used To Craft" element, independent of the element separator above.
         self.usage_sep_combo = None
         self._usage_sep_label = None
+        self.usage_max_combo = None
+        self._usage_max_label = None
         if self.category == "commodities":
             self._usage_sep_label = QLabel(tr("enhancements.tag_craft_usage_separator_label"))
             ctrl_grid.addWidget(self._usage_sep_label, 3, 0)
@@ -1655,6 +1661,18 @@ class _TagBuilderPage(QWidget):
             self._select_combo(self.usage_sep_combo, config.usage_separator)
             self.usage_sep_combo.currentIndexChanged.connect(self._on_usage_sep_changed)
             ctrl_grid.addWidget(self.usage_sep_combo, 3, 1)
+
+            # How many craft-usage codes the name tag lists before "+N"
+            # (#661): a long tag pushes the tractor beam's crate quality off
+            # its one line in game. 0 = All.
+            self._usage_max_label = QLabel(tr("enhancements.tag_usage_max_codes_label"))
+            ctrl_grid.addWidget(self._usage_max_label, 4, 0)
+            self.usage_max_combo = NoScrollComboBox()
+            for n in USAGE_MAX_CODES_CHOICES:
+                self.usage_max_combo.addItem(self._usage_max_text(n), userData=n)
+            self._select_combo(self.usage_max_combo, config.usage_max_codes)
+            self.usage_max_combo.currentIndexChanged.connect(self._on_usage_max_changed)
+            ctrl_grid.addWidget(self.usage_max_combo, 4, 1)
 
         right.addLayout(ctrl_grid)
 
@@ -1767,6 +1785,17 @@ class _TagBuilderPage(QWidget):
         data = self.usage_sep_combo.currentData()
         if data is not None:
             self.config.usage_separator = data
+            self._refresh_preview()
+            self.config_changed.emit()
+
+    @staticmethod
+    def _usage_max_text(n: int) -> str:
+        return tr("enhancements.tag_usage_max_codes_all") if n == 0 else str(n)
+
+    def _on_usage_max_changed(self, _idx: int):
+        data = self.usage_max_combo.currentData()
+        if data is not None:
+            self.config.usage_max_codes = int(data)
             self._refresh_preview()
             self.config_changed.emit()
 
@@ -2136,7 +2165,11 @@ class _TagBuilderPage(QWidget):
         if self.category == "mission_titles":
             self._refresh_mt_preview()
             return
-        tag = render_tag(self.config, _PREVIEW_VALUES.get(self.category, {}))
+        values = dict(_PREVIEW_VALUES.get(self.category, {}))
+        if "usage" in values:
+            values["usage"] = USAGE_INPUT_SEP.join(cap_usage_codes(
+                values["usage"].split(USAGE_INPUT_SEP), self.config.usage_max_codes))
+        tag = render_tag(self.config, values)
         name = _PREVIEW_NAMES.get(self.category, "Sample")
         if tag:
             if self.config.placement == "append":
@@ -2175,6 +2208,11 @@ class _TagBuilderPage(QWidget):
             self._placement_label.setText(tr("enhancements.tag_placement_label"))
             if self._usage_sep_label is not None:
                 self._usage_sep_label.setText(tr("enhancements.tag_craft_usage_separator_label"))
+            if self._usage_max_label is not None:
+                self._usage_max_label.setText(tr("enhancements.tag_usage_max_codes_label"))
+                for i in range(self.usage_max_combo.count()):
+                    self.usage_max_combo.setItemText(
+                        i, self._usage_max_text(self.usage_max_combo.itemData(i)))
             for row in self._rows:
                 row.retranslate_ui()
         self._refresh_preview()
@@ -2265,6 +2303,8 @@ class _TagBuilderPage(QWidget):
         self._select_combo(self.placement_combo, fresh.placement)
         if self.usage_sep_combo is not None:
             self._select_combo(self.usage_sep_combo, fresh.usage_separator)
+        if self.usage_max_combo is not None:
+            self._select_combo(self.usage_max_combo, fresh.usage_max_codes)
         self._repopulate_list()
         self._refresh_preview()
         self.config_changed.emit()

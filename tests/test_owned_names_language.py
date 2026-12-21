@@ -627,7 +627,7 @@ class _Window:
     def _snapshot_pending_user_edits(self):
         return {}
 
-    def _record_reloaded_overrides(self, entries, pending):
+    def _record_reloaded_overrides(self, entries, pending, unread=None):
         return pending
 
     def _restore_pending_user_edits(self, entries, pending, global_values):
@@ -637,6 +637,12 @@ class _Window:
         pass
 
     def apply_filters(self):
+        pass
+
+    def _invalidate_section_size_hints(self):
+        pass
+
+    def _apply_default_column_layout(self):
         pass
 
     def _recompute_owned(self):
@@ -989,7 +995,7 @@ class TestTheWindowsLoadWiring:
                 events.append(("result",))
                 return read
 
-        def load_sources():
+        def load_sources(unread=None):
             events.append(("sources",))
             return {AppSettings.SOURCE_GLOBAL: {}}, [AppSettings.SOURCE_GLOBAL], {}
 

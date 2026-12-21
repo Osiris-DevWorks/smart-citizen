@@ -22,6 +22,10 @@ From the top:
   arrow. A row's tooltip has the rest (prices, stock, report age).
   Routes are named by commodity while the filter leaves more than one, and
   Buy at and Sell at show once it leaves exactly one;
+- **Show: Routes / Prices** (Amr 2026-12-19): Prices swaps the routes for
+  each commodity's cheapest buy and best sell, A to Z with the sort greyed
+  (``uex_commodities.best_prices``), or, for one commodity, its whole Buy at
+  and Sell at lists;
 - where the prices come from, and **Refresh**.
 
 The maths is ``src/utils/uex_commodities.py``. Distances come one pair at a
@@ -200,6 +204,7 @@ class CommoditySection(QWidget):
             "place": state.get("place") if state.get("place") in uc.PLACE_FILTERS else uc.PLACE_ANY,
             "stock": state.get("stock") if state.get("stock") in uc.STOCK_FILTERS else uc.STOCK_ANY,
             "sort": state.get("sort") if state.get("sort") in uc.SORT_MODES else uc.SORT_PRICE,
+            "view": state.get("view") if state.get("view") in uc.VIEW_MODES else uc.VIEW_ROUTES,
         }
 
         from src.gui.sco_overlay import DrawerSearch
@@ -242,6 +247,8 @@ class CommoditySection(QWidget):
             form.addWidget(self._tags[key], row, 2, Qt.AlignmentFlag.AlignTop)
         form.setColumnStretch(1, 1)
 
+        self._view_buttons = {mode: self._toggle(lambda _c, m=mode: self._set("view", m))
+                              for mode in uc.VIEW_MODES}
         self._hold_buttons = {mode: self._toggle(lambda _c, m=mode: self._set("hold", m))
                               for mode in uc.HOLD_MODES}
         self._sort_buttons = {mode: self._toggle(lambda _c, m=mode: self._set("sort", m))
@@ -249,6 +256,12 @@ class CommoditySection(QWidget):
         self._system = self._combo(lambda: self._set("system", self._system.currentData() or ""))
         self._place = self._combo(lambda: self._set("place", self._place.currentData()))
         self._stock = self._combo(lambda: self._set("stock", self._stock.currentData()))
+        view_row = QHBoxLayout()
+        self._view_label = QLabel()
+        self._view_label.setProperty("role", "secondary")
+        view_row.addWidget(self._view_label)
+        for btn in self._view_buttons.values():
+            view_row.addWidget(btn, 1)
         hold_row = QHBoxLayout()
         for btn in self._hold_buttons.values():
             hold_row.addWidget(btn, 1)
@@ -292,6 +305,7 @@ class CommoditySection(QWidget):
         layout.setContentsMargins(0, 4, 0, 0)
         layout.setSpacing(5)
         layout.addWidget(self._commodity)
+        layout.addLayout(view_row)
         layout.addWidget(self._no_telemetry)
         layout.addLayout(form)
         layout.addLayout(hold_row)
@@ -444,6 +458,9 @@ class CommoditySection(QWidget):
         for tag in self._tags.values():
             tag.setText(tr("sco.commodity_telemetry"))
             tag.setToolTip(tr("sco.commodity_telemetry_tip"))
+        self._view_label.setText(tr("sco.commodity_show"))
+        for mode, btn in self._view_buttons.items():
+            btn.setText(tr(f"sco.commodity_view_{mode}"))
         for mode, btn in self._hold_buttons.items():
             btn.setText(tr(f"sco.commodity_hold_{mode}"))
             btn.setToolTip(tr(f"sco.commodity_hold_{mode}_tip"))
@@ -460,9 +477,18 @@ class CommoditySection(QWidget):
         self._refresh.setToolTip(tr("sco.commodity_refresh_tip"))
         self.render()
 
+    def _all_prices(self) -> bool:
+        """The Prices view over more than one commodity: one row each, A to
+        Z, so the sort does not apply."""
+        if self.state["view"] != uc.VIEW_PRICES or self.data is None:
+            return False
+        return len(self.data.matching_commodities(self.state["commodity"])) > 1
+
     def sorted_column(self) -> int:
         """The column the routes are ordered by: Trip sorts by profit until
-        where you are is set."""
+        where you are is set. -1 where the lists run A to Z."""
+        if self._all_prices():
+            return -1
         sort = self.state["sort"]
         if sort == uc.SORT_NEAREST and self.here() is None:
             sort = uc.SORT_PRICE
@@ -481,6 +507,13 @@ class CommoditySection(QWidget):
             item.setToolTip(column, tip)
 
     def _sync_buttons(self) -> None:
+        for mode, btn in self._view_buttons.items():
+            btn.setChecked(self.state["view"] == mode)
+        # Greyed where it changes nothing: the A to Z price lists.
+        sortable = not self._all_prices()
+        for btn in self._sort_buttons.values():
+            btn.setEnabled(sortable)
+        self._sort_label.setEnabled(sortable)
         for mode, btn in self._hold_buttons.items():
             btn.setChecked(self.state["hold"] == mode)
         for mode, btn in self._sort_buttons.items():
@@ -509,9 +542,12 @@ class CommoditySection(QWidget):
         here, ship, wallet, filters = self.here(), self.ship(), self.wallet(), self.filters()
         here_id = here.id if here else None
         hold = self.state["hold"]
+        one = cids[0] if len(cids) == 1 else None
+        if self.state["view"] == uc.VIEW_PRICES:
+            self._render_prices(data, cids, one, here, ship, filters)
+            return
         # The routes of every commodity the filter leaves, sorted as picked
         # whatever is typed (#630, Amr). Buy at and Sell at need one commodity.
-        one = cids[0] if len(cids) == 1 else None
         trade = uc.routes(data, cids, filters, ship, hold, wallet, here_id, self.distances)
         buy = [] if one is None else uc.buy_listings(data, one, filters, ship, here_id,
                                                      self.distances)
@@ -538,6 +574,34 @@ class CommoditySection(QWidget):
                     [self._listing_item(row, here, buying=True) for row in buy])
         self._group(tr("sco.commodity_sell_nearest" if nearest else "sco.commodity_sell"),
                     [self._listing_item(row, here, buying=False) for row in sell])
+
+    def _render_prices(self, data: uc.CommodityData, cids: list[int], one: Optional[int],
+                       here: Optional[uc.Terminal], ship: Optional[uc.Ship],
+                       filters: uc.Filters) -> None:
+        """The Prices view: one commodity's whole Buy at and Sell at lists,
+        or, over many, each one's cheapest buy and best sell, A to Z."""
+        here_id = here.id if here else None
+        self._show_note(tr("sco.commodity_no_here") if here is None else "")
+        if one is not None:
+            buy = uc.buy_listings(data, one, filters, ship, here_id, self.distances)
+            sell = uc.sell_listings(data, one, filters, ship, here_id, self.distances)
+            self._ask(uc.wanted_distances(here_id, buy, sell, [])
+                      | uc.nearest_candidates(data, [one], filters, ship, self.state["hold"],
+                                              self.wallet(), here_id))
+            nearest = filters.sort in uc.SORT_BY_DISTANCE and here is not None
+            self._group(tr("sco.commodity_buy_nearest" if nearest else "sco.commodity_buy"),
+                        [self._listing_item(row, here, buying=True) for row in buy])
+            self._group(tr("sco.commodity_sell_nearest" if nearest else "sco.commodity_sell"),
+                        [self._listing_item(row, here, buying=False) for row in sell])
+            return
+        best_buy = uc.best_prices(data, cids, filters, ship, buying=True)
+        best_sell = uc.best_prices(data, cids, filters, ship, buying=False)
+        self._ask(uc.wanted_distances(here_id, [r for _n, r in best_buy],
+                                      [r for _n, r in best_sell], []))
+        for key, rows, buying in (("sco.commodity_buy_all", best_buy, True),
+                                  ("sco.commodity_sell_all", best_sell, False)):
+            self._group(tr(key), [self._listing_item(row, here, buying=buying, commodity=name)
+                                  for name, row in rows])
 
     def _show_note(self, text: str) -> None:
         self._note.setText(text)
@@ -581,7 +645,7 @@ class CommoditySection(QWidget):
         return item
 
     def _listing_item(self, row: uc.Listing, here: Optional[uc.Terminal], *,
-                      buying: bool) -> QTreeWidgetItem:
+                      buying: bool, commodity: str = "") -> QTreeWidgetItem:
         key = "sco.commodity_buy_tip" if buying else "sco.commodity_sell_tip"
         tip = tr(key, where=where(row.terminal), price=_aUEC(row.value),
                  scu=f"{row.price.stock if buying else row.price.demand:,}",
@@ -589,8 +653,10 @@ class CommoditySection(QWidget):
         gm = self._from_here(row.terminal, here)
         if here is not None and row.terminal.system != here.system:
             tip += "\n" + tr("sco.commodity_other_system", system=row.terminal.system)
-        return self._row(self._place_text(row.terminal, here), _aUEC(row.value), _gm(gm), "",
-                         tip)
+        place = self._place_text(row.terminal, here)
+        if commodity:
+            place = tr("sco.commodity_route_named", commodity=commodity, route=place)
+        return self._row(place, _aUEC(row.value), _gm(gm), "", tip)
 
     def _route_item(self, route: uc.Route, here: Optional[uc.Terminal], *,
                     named: bool = False) -> QTreeWidgetItem:

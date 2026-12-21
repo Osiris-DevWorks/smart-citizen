@@ -82,6 +82,25 @@ them against the new source.
 
 ## Backfill log
 
+- **4.0.1 cycle (2026-12-21, Claude Opus 5.5, #658):** Help's Export /
+  Import Settings section now names the overlay settings a settings backup
+  leaves out on purpose, in one sentence after its list of what is left
+  out: the Read game telemetry switch, a telemetry passphrase you pasted,
+  the detached tab windows and the saved layouts. The same sentence in the
+  11 translated `HELP.md` files (AI-written, naming the switch with each
+  language's own `overlay.read_telemetry` label and the passphrase, the
+  detached tabs and the layouts in the words its Overlay Tab section uses).
+  No `ui.json` key changed, so nothing needs human re-review. Checked by a
+  script: each anchor matched once, only that line changed in each file and
+  every line ending was kept. Not back-translated.
+- **4.0.1 cycle (2026-12-21, Claude Opus 5.5):** #642, a click from the game
+  only opens a drawer tab. One new pair of sentences after the drag sentence
+  in `docs/HELP.md`'s **Detached tabs and layouts** bullet ("In game, a click
+  straight from the game only opens a tab. Press it again and drag to pull it
+  off."), and the same in the 11 translated `HELP.md` files, AI-written in
+  each file's own words for a tab and for detaching it. Checked by a script:
+  each file's drag sentence matched once, only that line changed and every
+  line ending was kept. Not back-translated. No `ui.json` changed.
 - **4.0.0 cycle (2026-11-28, Claude Fable 5.2, game telemetry panel):** the
   game telemetry panel (a test) on the Overlay tab. 30 new keys: its box,
   button, hint and docked position picker (`overlay.telemetry_*`, 5), and the
@@ -1218,9 +1237,17 @@ them against the new source.
   reviewer replacing the `at` strings with `ht` is the next step to promote
   it from AI-only to human-reviewed.
 
+## user.ini could not be read (4.0.1)
+
+A load that could not read user.ini, because another program held it, left the String Editor without its edits, and the next save wrote over them (#700). The box that now says so, `dialogs.user_ini_unread_title` and `dialogs.user_ini_unread_body`, was AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty). All of it is open for review.
+
 ## Generated text (`enhancements.json`, #579)
 
 The text Smart Citizen adds to the game strings (stat labels such as `Max HP`, mission details, journal lines) is translated in `languages/<lang>/enhancements.json`, beside `ui.json`. Its keys are the English texts, listed in `languages/english/enhancements.json`, and each leaf has the same `ht` / `at` fields with the same rules: `ht` wins, then `at`, and an empty leaf stays English. Keep every `{placeholder}` and `<EM4>`-style tag. Every non-English table was first written as AI drafts (`at`, with `ht` empty), so all of it is open for review. Item names, tags such as `[BP]`, the mission section headers and the Rep label are not in this file: names come from the community translation, and the headers and the label are settings on the Enhancements tab.
+
+## Traditional Chinese "copy" (4.0.1)
+
+Three Copy Filtered texts in Traditional Chinese wrote "copy" as 復制 from the day the language was added (#403), while the rest of the language writes 複製 (#702). `filters.copy_filtered_tooltip`, `dialogs.copy_filtered_done` and the Ctrl+Shift+C line of `HELP.md` were changed to 複製 by **Claude**, the rest of each text kept as it was. Open for review.
 
 ## SCO Commodity tab (#630)
 
@@ -1232,6 +1259,14 @@ Every commodity without typing (Amr, after the first build): the commodity box b
 
 The 31 detached tab and layout texts (`sco.section_layouts`, `sco.drop_to_detach`, `sco.detached_put_back`, `sco.layout*`, `sco.arrange_*`, `sco.layouts_*`, and `overlay.layouts_*`, `overlay.layout_*`, `overlay.arrange_*`, `overlay.put_all_back`) and their Help bullet were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty). All of it is open for review.
 
+## Copy Filtered's Help line (4.0.1)
+
+Help said Ctrl+Shift+C copies the filtered rows in key=value format, in English and the 11 translated `HELP.md` files, while it copies tab-separated columns with a heading row (#686). The bracket at the end of that line was rewritten in `docs/HELP.md` and AI-written by **Claude** in the 11 translated `HELP.md` files, the rest of each line kept as it was. Not back-translated, open for review.
+
 ## 4.0.0 pre-release docs pass
 
 The overlay follows the monitor Star Citizen is on (#573), so "on your main screen" was taken out of the tour's overlay step (`tutorial.overlay.description`) and the Help's overlay paragraph in every language, with the rest of each sentence kept as it was. The Legal tab's local data list gained a Smart Sync bullet, and its network section now says five cases (it lists five since the Commodity tab). Both were AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and are open for review.
+
+## The preview's "(empty)" (4.0.1)
+
+The String Editor's preview showed "(empty)" in English for a string with no text, in every language. It now shows `strings_tab.preview_empty`, AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty). All of it is open for review.

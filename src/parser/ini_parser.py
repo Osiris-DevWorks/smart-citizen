@@ -1,8 +1,8 @@
 """INI file parser for localization strings."""
 import logging
-from collections import Counter
+from collections import Counter, namedtuple
 from pathlib import Path
-from typing import Dict, List, Optional
+from typing import Dict, List, Optional, Set
 
 from src.models.string_model import CATEGORY_MISSIONS, StringEntry
 from src.merger.ini_merger import merge_sources_by_hierarchy
@@ -10,6 +10,9 @@ from src.utils.ini_io import read_ini_text
 from src.utils.perf import timed
 
 logger = logging.getLogger(__name__)
+
+# A user.ini a load could not read (#700): its path, and Windows' reason.
+UnreadUserIni = namedtuple("UnreadUserIni", ["path", "reason"])
 
 
 @timed
@@ -45,6 +48,22 @@ def parse_ini_file(path: str | Path, *, strip_values: bool = True) -> Dict[str, 
     except Exception as e:
         logger.warning(f"Error parsing INI file {path}: {e}")
         return {}
+
+
+def read_user_ini(path: str | Path) -> Dict[str, str]:
+    """user.ini's overrides, their values kept as they are (#100), for a load
+    that must know whether it read them (#700).
+
+    A file that is not there holds no edits. One that is there and cannot be
+    read (another program holds it, a share dropped for a moment) raises the
+    OSError, where ``parse_ini_file`` reads it as empty: taken for a user.ini
+    with no edits, it was saved over with the table's edits alone.
+    """
+    try:
+        text = read_ini_text(Path(path))
+    except FileNotFoundError:
+        return {}
+    return parse_ini_text(text, strip_values=False)
 
 
 def parse_ini_text(text: str, *, strip_values: bool = True) -> Dict[str, str]:
@@ -189,8 +208,12 @@ def load_source_files(
             source_origin[key] = source_name
     logger.info(f"Source origin tracking complete. {len(source_origin)} keys tracked")
 
-    # Build the full key universe: all base keys + user-only "New" keys
-    all_keys = set(base_merged.keys()) | set(effective_user_overrides.keys())
+    # Build the full key universe: all base keys + user-only "New" keys, A to Z.
+    # A set's own order is another one at every start, and the rows of a
+    # category came in it. Sorted by the key itself first, so keys that differ
+    # only in capitals keep one order too.
+    all_keys = sorted(sorted(base_merged.keys() | effective_user_overrides.keys()),
+                      key=str.lower)
 
     # Create StringEntry for each key
     logger.info("Creating StringEntry objects...")
@@ -247,6 +270,64 @@ def load_source_files(
     return entries
 
 
+def strip_unwritten_new_keys(
+    sources_dict: Dict[str, Dict[str, str]],
+    user_overrides: Dict[str, str],
+    include_new: bool,
+) -> Set[str]:
+    """Take the New strings Apply does not write out of *sources_dict*, in
+    place, and return the keys of those it does.
+
+    A New string is one the game's own file (the `global` source) lacks. This
+    is the one rule for which of them reach the game's file. The merge for
+    Apply, the already-applied check and the Config tab's Apply Preview all
+    use it, so what is written, compared and counted is the same:
+
+    * A text the user typed is always written. An override equal to the text
+      Smart Citizen made is not one: the String Editor leaves it behind when
+      an edit is undone, and user.ini does not keep it.
+    * A text Smart Citizen made for a key it found in the game's data (a
+      discovered item) is written only with *include_new*, the Config tab's
+      Include discovered items, and only when there is a text.
+    * A key the game's file has with other capitals is left out, and so is a
+      second New key that differs only by capitals. The game looks a string
+      up whatever its capitals and keeps the first one it loads.
+
+    New is worked out from the sources and not from the table's statuses:
+    Simple mode applies straight after a generation, before the reload, so on
+    a first run the table knows no discovered item yet. With no `global`
+    source nothing can be told to be discovered, so only overrides are left.
+    The `global` source itself is never touched.
+    """
+    from src.utils.settings import AppSettings
+
+    stock = sources_dict.get(AppSettings.SOURCE_GLOBAL) or {}
+    made: Dict[str, str] = {}
+    for name, source in sources_dict.items():
+        if stock and name not in (AppSettings.SOURCE_GLOBAL, AppSettings.SOURCE_USER):
+            made.update((key, text) for key, text in source.items() if text and key not in stock)
+    typed = {key for key, text in user_overrides.items()
+             if text and key not in stock and text != made.get(key)}
+
+    written: Set[str] = set()
+    # The user's own texts first, so one of them wins over a made-up text
+    # whose key differs only by capitals.
+    candidates = sorted(typed) + (sorted(made.keys() - typed) if include_new else [])
+    if candidates:
+        taken = {key.lower() for key in stock}
+        for key in candidates:
+            if key.lower() not in taken:
+                taken.add(key.lower())
+                written.add(key)
+
+    for name, source in sources_dict.items():
+        if name != AppSettings.SOURCE_GLOBAL:
+            sources_dict[name] = {
+                key: text for key, text in source.items() if key in stock or key in written
+            }
+    return written
+
+
 def count_enhancement_categories(
     sources_dict: Dict[str, Dict[str, str]],
     enhancements_key_categories: Optional[Dict[str, str]] = None,
@@ -254,9 +335,9 @@ def count_enhancement_categories(
     """Category breakdown of the enhancements merged into the game file.
 
     Shared by the Apply success dialog (#399) and the Config tab's Apply
-    Preview (#443), so the two cannot report different totals. Both drop the
-    discovered ("New") keys from the enhancements source first when Include
-    discovered items is off, then count what is left.
+    Preview (#443), so the two cannot report different totals. Both take the
+    New strings Apply does not write out of the enhancements source first
+    (strip_unwritten_new_keys), then count what is left.
 
     Counts sources_dict["enhancements"], not the table's entries: Simple mode
     applies before the reload that refreshes the entries, so on a first-time
@@ -276,12 +357,19 @@ def count_enhancement_categories(
 
 
 @timed
-def load_sources_from_settings() -> tuple[Dict[str, Dict[str, str]], List[str], Dict[str, str]]:
+def load_sources_from_settings(
+    unread: Optional[list] = None,
+) -> tuple[Dict[str, Dict[str, str]], List[str], Dict[str, str]]:
     """Load all sources from application settings.
 
     For remote URLs, loads from cached local files if available.
     For local paths, loads directly.
     Remote sources are downloaded asynchronously by the update checker, not here.
+
+    Args:
+        unread: When given, a user.ini that is there but could not be read is
+            added to it as an ``UnreadUserIni``, and loads no user source, as
+            before (#700).
 
     Returns:
         Tuple of (sources_dict, hierarchy) where:
@@ -341,14 +429,21 @@ def load_sources_from_settings() -> tuple[Dict[str, Dict[str, str]], List[str], 
 
             # User source can be empty on first run
             if source_name == AppSettings.SOURCE_USER:
-                if local_file.exists():
-                    # strip_values=False so a space favourite prefix survives (#100)
-                    source_data = parse_ini_file(source_path, strip_values=False)
-                    if source_data:
-                        sources_dict[source_name] = source_data
-                        logger.info(f"Loaded {len(source_data)} entries from {source_name}")
-                    else:
-                        logger.info(f"User overrides file is empty: {source_path}")
+                try:
+                    source_data = read_user_ini(local_file)
+                except OSError as e:
+                    # Not a user.ini with no edits (#700): the caller is told,
+                    # so nothing is saved over the edits it could not read.
+                    from src.utils.pak_extractor import windows_reason
+                    logger.warning(f"Could not read {source_path}: {e}")
+                    if unread is not None:
+                        unread.append(UnreadUserIni(source_path, windows_reason(e)))
+                    continue
+                if source_data:
+                    sources_dict[source_name] = source_data
+                    logger.info(f"Loaded {len(source_data)} entries from {source_name}")
+                elif local_file.exists():
+                    logger.info(f"User overrides file is empty: {source_path}")
                 else:
                     logger.info(f"No user overrides yet: {source_path}")
                 continue

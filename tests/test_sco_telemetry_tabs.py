@@ -58,7 +58,7 @@ class TestSections:
             assert section.message == ""
         assert ship._name.text() == "Aegis Gladius" and ship._mode.text() == "SCM"
         assert ship._speed.text().startswith("212")
-        assert ship._speed_caption.text() == tr("sco.telemetry_speed_g", g="1.5")
+        assert ship._speed_caption.text() == tr("sco.telemetry_g_force", g="1.5")
         state = ShipSection.state_text(SHIP)
         assert tr("sco.telemetry_flying") in state and tr("sco.telemetry_gear_up") in state
         assert tr("sco.telemetry_decoys", count=12) in state

@@ -94,6 +94,10 @@ class ConfigTab(QWidget):
     # Emitted when Minimize to Tray is ticked or unticked, once the setting is
     # saved. MainWindow hands it to its TrayController (src/gui/tray.py).
     minimize_to_tray_changed = pyqtSignal(bool)
+    # Emitted when Include discovered items is ticked or unticked, once the
+    # setting is saved. Apply would write another file then, so MainWindow
+    # lights its button up again: a green one is disabled.
+    include_new_changed = pyqtSignal()
 
     def __init__(self):
         super().__init__()
@@ -709,6 +713,7 @@ class ConfigTab(QWidget):
 
     def _on_include_new_toggled(self, checked: bool):
         AppSettings.set_include_new_lines(checked)
+        self.include_new_changed.emit()
 
     def _on_minimize_to_tray_toggled(self, checked: bool):
         """Save Minimize to Tray and tell MainWindow, which turns its tray
@@ -834,7 +839,7 @@ class ConfigTab(QWidget):
         if deep:
             self._dupe_progress.canceled.connect(self._cancel_install_scan)
 
-        self._dupe_worker = InstallScanWorker(deep=deep, parent=self)
+        self._dupe_worker = InstallScanWorker(deep=deep)
         self._dupe_worker.progress_pct.connect(self._dupe_progress.set_progress)
         self._dupe_worker.error.connect(self._on_install_scan_error)
         # w=self._dupe_worker binds at connect time, not call time -- this is
@@ -1573,6 +1578,7 @@ class ConfigTab(QWidget):
         try:
             from src.parser.ini_parser import (
                 count_enhancement_categories, load_source_files, load_sources_from_settings,
+                strip_unwritten_new_keys,
             )
 
             sources_dict, hierarchy, enhancements_key_categories = load_sources_from_settings()
@@ -1596,20 +1602,22 @@ class ConfigTab(QWidget):
             # preview always reads 0 unless the user added a brand-new key.
             from src.utils.settings import AppSettings as _AS
             source_counts: dict[str, int] = {}
+            # Only what Apply writes is counted: the New strings it leaves out
+            # (the discovered items while Include discovered items is off) go
+            # by the rule Apply itself uses, from the rows and from the
+            # sources.
+            new_keys = strip_unwritten_new_keys(
+                sources_dict, {e.key: e.custom_value for e in entries if e.custom_value},
+                _AS.get_include_new_lines(),
+            )
+            stock = sources_dict.get(_AS.SOURCE_GLOBAL, {})
+            entries = [e for e in entries if e.key in stock or e.key in new_keys]
             # The Enhancements row and its category list are not counted per
             # winning source. They come from the one function the Apply dialog
-            # uses, over the same enhancements source with the discovered
-            # ("New") keys dropped when Include discovered items is off, so the
-            # two totals cannot drift apart (#443). An overridden enhancement
-            # key therefore counts here and under User, as it does in the Apply
+            # uses, over the same enhancements source, so the two totals
+            # cannot drift apart (#443). An overridden enhancement key
+            # therefore counts here and under User, as it does in the Apply
             # dialog.
-            if not _AS.get_include_new_lines() and _AS.SOURCE_ENHANCEMENTS in sources_dict:
-                discarded = {e.key for e in entries if not e.custom_value and e.status == "New"}
-                sources_dict[_AS.SOURCE_ENHANCEMENTS] = {
-                    key: value
-                    for key, value in sources_dict[_AS.SOURCE_ENHANCEMENTS].items()
-                    if key not in discarded
-                }
             enhancement_categories = count_enhancement_categories(
                 sources_dict, enhancements_key_categories
             )

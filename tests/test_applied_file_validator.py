@@ -43,6 +43,28 @@ def test_extra_keys_reported(tmp_path):
     assert "extra" in result
 
 
+def test_keys_added_on_purpose_are_not_unexpected(tmp_path):
+    """Any extra key used to fail the check, which puts the old file back, so
+    Apply would have refused its own discovered items."""
+    written = tmp_path / "written.ini"
+    written.write_text("key1=a\nadded=b\n", encoding="utf-8-sig")
+    assert validate_applied_file(written, tmp_path, stock_keys={"key1"}, added_keys={"added"}) == ""
+
+    written.write_text("key1=a\nadded=b\nextra=c\n", encoding="utf-8-sig")
+    result = validate_applied_file(written, tmp_path, stock_keys={"key1"}, added_keys={"added"})
+    assert "1 unexpected key(s)" in result
+    assert "extra" in result
+    assert "added" not in result
+
+
+def test_an_added_key_that_is_not_there_is_reported(tmp_path):
+    written = tmp_path / "written.ini"
+    written.write_text("key1=a\n", encoding="utf-8-sig")
+    result = validate_applied_file(written, tmp_path, stock_keys={"key1"}, added_keys={"added"})
+    assert "1 key(s)" in result
+    assert "added" in result
+
+
 def test_precomputed_stock_keys_skips_cache_dir(tmp_path):
     written = tmp_path / "written.ini"
     written.write_text("key1=a\n", encoding="utf-8-sig")

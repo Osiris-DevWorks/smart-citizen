@@ -1780,6 +1780,7 @@ class TestLeftoversAreSweptAtStartup:
     def test_the_startup_gate_sweeps_before_anything_can_start_an_extraction(self):
         me = MagicMock()
         me._startup_gate_pending = True
+        me._close_committed = False
         order = []
         me._sweep_stale_working_folders_at_startup.side_effect = lambda: order.append("sweep")
         me._start_startup_sync.side_effect = lambda: order.append("sync")

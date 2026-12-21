@@ -466,6 +466,10 @@
       "ht": "Selecione uma linha para visualizar o texto renderizado.",
       "at": "Selecione uma linha para visualizar o texto renderizado."
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(vazio)"
+    },
     "context_underline": {
       "ht": "",
       "at": "Sublinhar"
@@ -1718,6 +1722,14 @@
       "ht": "",
       "at": "Separador de uso de fabricação:"
     },
+    "tag_usage_max_codes_label": {
+      "ht": "",
+      "at": "Máx. códigos de uso:"
+    },
+    "tag_usage_max_codes_all": {
+      "ht": "",
+      "at": "Todos"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "Missões de transporte"
@@ -2425,6 +2437,14 @@
     "reset_failed_body": {
       "ht": "Não foi possível redefinir o arquivo user.ini:\n\n{error}\n\nO arquivo ainda está aberto. Feche qualquer outro aplicativo que possa tê-lo aberto (editor de texto, cliente de sincronização) e tente novamente.",
       "at": "Não foi possível redefinir o arquivo user.ini:\n\n{error}\n\nO arquivo ainda está aberto. Feche qualquer outro aplicativo que possa tê-lo aberto (editor de texto, cliente de sincronização) e tente novamente."
+    },
+    "user_ini_unread_title": {
+      "ht": "",
+      "at": "Não foi possível ler o user.ini"
+    },
+    "user_ini_unread_body": {
+      "ht": "",
+      "at": "O Smart Citizen não conseguiu ler o user.ini, que guarda suas edições de strings:\n\n{path}\n\n{reason}\n\nO Editor de Strings não mostra essas edições. Para mantê-las seguras, nada é salvo no arquivo nem aplicado ao jogo até que ele possa ser lido, então as edições feitas agora não são mantidas. Feche qualquer programa que possa tê-lo aberto (OneDrive, uma ferramenta de backup, uma verificação de antivírus) e depois feche o Smart Citizen e abra-o novamente."
     },
     "no_sources_body": {
       "ht": "Nenhuma fonte de dados configurada. Configure as fontes de dados na aba “Config”.",
@@ -3746,6 +3766,14 @@
       "ht": "",
       "at": "Somente obtidos"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "Filtros"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "Filtros ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "Obtidos {owned} de {total}"
@@ -4310,6 +4338,26 @@
       "ht": "",
       "at": "Ordenar:"
     },
+    "commodity_show": {
+      "ht": "",
+      "at": "Mostrar:"
+    },
+    "commodity_view_routes": {
+      "ht": "",
+      "at": "Rotas"
+    },
+    "commodity_view_prices": {
+      "ht": "",
+      "at": "Preços"
+    },
+    "commodity_buy_all": {
+      "ht": "",
+      "at": "Comprar em, mais barato (cada mercadoria)"
+    },
+    "commodity_sell_all": {
+      "ht": "",
+      "at": "Vender em, melhor preço (cada mercadoria)"
+    },
     "commodity_sort_price": {
       "ht": "",
       "at": "Lucro"
@@ -4562,13 +4610,9 @@
       "ht": "",
       "at": "O Star Citizen envia uma telemetria que esta versão do Smart Citizen não consegue ler. A telemetria do jogo mudou. Procure uma atualização do Smart Citizen."
     },
-    "telemetry_speed": {
+    "telemetry_g_force": {
       "ht": "",
-      "at": "m/s"
-    },
-    "telemetry_speed_g": {
-      "ht": "",
-      "at": "m/s   {g} G"
+      "at": "Força G {g} G"
     },
     "telemetry_lights": {
       "ht": "",

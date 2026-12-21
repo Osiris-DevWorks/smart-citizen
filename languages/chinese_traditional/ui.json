@@ -418,7 +418,7 @@
     },
     "copy_filtered_tooltip": {
       "ht": "",
-      "at": "將當前可見的篩選行復制到剪貼簿（以製表符分隔）"
+      "at": "將當前可見的篩選行複製到剪貼簿（以製表符分隔）"
     }
   },
   "strings_tab": {
@@ -465,6 +465,10 @@
     "preview_placeholder": {
       "ht": "",
       "at": "選擇一行以預覽其渲染後的文字。"
+    },
+    "preview_empty": {
+      "ht": "",
+      "at": "（空）"
     },
     "context_underline": {
       "ht": "",
@@ -1706,6 +1710,14 @@
       "ht": "",
       "at": "用途分隔符："
     },
+    "tag_usage_max_codes_label": {
+      "ht": "",
+      "at": "最多用途代碼："
+    },
+    "tag_usage_max_codes_all": {
+      "ht": "",
+      "at": "全部"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "運輸任務"
@@ -2426,6 +2438,14 @@
       "ht": "",
       "at": "無法重置 user.ini：\n\n{error}\n\n檔案仍然存在。請關閉其他可能開啟該檔案的程式（文字編輯器、同步客戶端），然後重試。"
     },
+    "user_ini_unread_title": {
+      "ht": "",
+      "at": "無法讀取 user.ini"
+    },
+    "user_ini_unread_body": {
+      "ht": "",
+      "at": "Smart Citizen 無法讀取儲存你的字串編輯內容的 user.ini：\n\n{path}\n\n{reason}\n\n字串編輯器不會顯示這些編輯內容。為保護它們，在能夠讀取該檔案之前，不會向該檔案儲存任何內容，也不會應用到遊戲，因此現在所做的編輯不會被保留。請關閉可能開啟該檔案的程式（OneDrive、備份工具、防毒軟體掃描），然後關閉 Smart Citizen 並重新開啟。"
+    },
     "no_sources_body": {
       "ht": "",
       "at": "未配置任何來源。請在配置標籤頁中配置資料來源。"
@@ -2492,7 +2512,7 @@
     },
     "copy_filtered_done": {
       "ht": "",
-      "at": "已將 {count} 行復制到剪貼簿。"
+      "at": "已將 {count} 行複製到剪貼簿。"
     },
     "copy_error_title": {
       "ht": "",
@@ -3746,6 +3766,14 @@
       "ht": "",
       "at": "僅顯示已擁有"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "篩選"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "篩選 ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "已擁有 {owned} / {total}"
@@ -4310,6 +4338,26 @@
       "ht": "",
       "at": "排序:"
     },
+    "commodity_show": {
+      "ht": "",
+      "at": "顯示："
+    },
+    "commodity_view_routes": {
+      "ht": "",
+      "at": "路線"
+    },
+    "commodity_view_prices": {
+      "ht": "",
+      "at": "價格"
+    },
+    "commodity_buy_all": {
+      "ht": "",
+      "at": "購買地點，最便宜（每種商品）"
+    },
+    "commodity_sell_all": {
+      "ht": "",
+      "at": "出售地點，最高價（每種商品）"
+    },
     "commodity_sort_price": {
       "ht": "",
       "at": "利潤"
@@ -4562,13 +4610,9 @@
       "ht": "",
       "at": "星際公民傳送的遙測資料此版本的 Smart Citizen 無法讀取。遊戲的遙測已變更。請檢查 Smart Citizen 是否有更新。"
     },
-    "telemetry_speed": {
+    "telemetry_g_force": {
       "ht": "",
-      "at": "m/s"
-    },
-    "telemetry_speed_g": {
-      "ht": "",
-      "at": "m/s   {g} G"
+      "at": "G力 {g} G"
     },
     "telemetry_lights": {
       "ht": "",

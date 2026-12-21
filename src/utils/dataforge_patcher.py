@@ -265,6 +265,19 @@ def _apply_edit(root: ET.Element, edit: dict, patch_name: str) -> str:
     return "no_match"
 
 
+def patch_targets(patch_root: Path) -> frozenset[str]:
+    """The records the patches under *patch_root* change, each as its path
+    under ``foundry/records`` in lower case. One that cannot be read changes
+    nothing, and apply_patches has logged it."""
+    targets = set()
+    for patch_file in patch_root.rglob("*.patch.json"):
+        try:
+            targets.add(json.loads(patch_file.read_text(encoding="utf-8"))["target"].lower())
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+    return frozenset(targets)
+
+
 def load_locstring_workarounds(patch_root: Path) -> list[LocstringWorkaround]:
     """Scan ``*.patch.json`` files for ``locstring_workarounds`` declarations.
 

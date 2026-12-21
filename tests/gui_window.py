@@ -87,9 +87,27 @@ def build_main_window(tmp_dir, patch, mode: str, language: str | None = None):
     return window
 
 
+# What seed_strings writes to base.ini unless it is handed other text.
+STOCK_STRINGS = "k_one=Stock one\nk_two=Stock two\n"
+
+
+def seed_strings(user_text: str, base_text: str = STOCK_STRINGS):
+    """The active channel's base.ini and user.ini, with the sources pointed
+    at them, so a window's load has strings. Returns user.ini's path."""
+    base = AppSettings.get_base_ini_path()
+    base.parent.mkdir(parents=True, exist_ok=True)
+    base.write_text(base_text, encoding="utf-8")
+    AppSettings.set_source_path(AppSettings.SOURCE_GLOBAL, str(base))
+    user_ini = AppSettings.get_user_ini_path()
+    user_ini.parent.mkdir(parents=True, exist_ok=True)
+    user_ini.write_text(user_text, encoding="utf-8")
+    AppSettings.set_source_path(AppSettings.SOURCE_USER, str(user_ini))
+    return user_ini
+
+
 def retire_main_window(window) -> None:
-    """Detach the root-logger handler, wait for the already-applied check and
-    hide the window. Never destroys it.
+    """Detach the root-logger handler, wait for the already-applied check, drop
+    a save of edits that is still to come and hide the window. Never destroys it.
 
     The check (``AppliedStateWorker``) reads ``AppSettings`` on its own thread.
     Left running, it could still be reading when the next test's monkeypatch
@@ -100,6 +118,11 @@ def retire_main_window(window) -> None:
     settle = getattr(window, "_settle_applied_state_check", None)
     if settle is not None:
         settle()
+    # An edit still waiting to be written to user.ini would be, in a later
+    # test's event loop.
+    edits_timer = getattr(window, "_edits_timer", None)
+    if edits_timer is not None:
+        edits_timer.stop()
     handler = getattr(window, "_error_dialog_handler", None)
     if handler is not None:
         logging.getLogger().removeHandler(handler)

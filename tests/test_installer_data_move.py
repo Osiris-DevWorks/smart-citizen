@@ -331,6 +331,7 @@ class TestTheReport:
     def test_the_startup_gate_says_it_before_the_onedrive_warning(self):
         me = MagicMock()
         me._startup_gate_pending = True
+        me._close_committed = False
         order = []
         me._report_installer_data_move.side_effect = lambda: order.append("report")
         me._maybe_warn_onedrive_data_dir.side_effect = lambda: order.append("warning")

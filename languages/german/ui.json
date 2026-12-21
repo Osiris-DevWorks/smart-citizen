@@ -466,6 +466,10 @@
       "ht": "",
       "at": "Wähle eine Zeile aus, um ihren gerenderten Text als Vorschau zu sehen."
     },
+    "preview_empty": {
+      "ht": "",
+      "at": "(leer)"
+    },
     "context_underline": {
       "ht": "",
       "at": "Unterstreichen"
@@ -1706,6 +1710,14 @@
       "ht": "",
       "at": "Craft-Nutzung-Trennzeichen:"
     },
+    "tag_usage_max_codes_label": {
+      "ht": "",
+      "at": "Max. Craft-Nutzungscodes:"
+    },
+    "tag_usage_max_codes_all": {
+      "ht": "",
+      "at": "Alle"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "Frachtmissionen"
@@ -2425,6 +2437,14 @@
     "reset_failed_body": {
       "ht": "",
       "at": "user.ini konnte nicht zurückgesetzt werden:\n\n{error}\n\nDie Datei ist weiterhin vorhanden. Schließe alle anderen Programme, die sie geöffnet haben könnten (Texteditor, Sync-Client), und versuche es erneut."
+    },
+    "user_ini_unread_title": {
+      "ht": "",
+      "at": "user.ini konnte nicht gelesen werden"
+    },
+    "user_ini_unread_body": {
+      "ht": "",
+      "at": "Smart Citizen konnte die user.ini mit deinen String-Bearbeitungen nicht lesen:\n\n{path}\n\n{reason}\n\nDer String-Editor zeigt diese Bearbeitungen nicht an. Damit sie sicher bleiben, wird nichts in die Datei gespeichert oder auf das Spiel angewendet, bis sie gelesen werden kann. Bearbeitungen, die du jetzt vornimmst, bleiben daher nicht erhalten. Schließe alle Programme, die sie geöffnet haben könnten (OneDrive, ein Backup-Programm, ein Virenscan), schließe dann Smart Citizen und öffne es erneut."
     },
     "no_sources_body": {
       "ht": "",
@@ -3746,6 +3766,14 @@
       "ht": "",
       "at": "Nur besessene"
     },
+    "drawer_filters": {
+      "ht": "",
+      "at": "Filter"
+    },
+    "drawer_filters_count": {
+      "ht": "",
+      "at": "Filter ({count})"
+    },
     "drawer_summary": {
       "ht": "",
       "at": "{owned} von {total} besessen"
@@ -4310,6 +4338,26 @@
       "ht": "",
       "at": "Sortieren:"
     },
+    "commodity_show": {
+      "ht": "",
+      "at": "Zeigen:"
+    },
+    "commodity_view_routes": {
+      "ht": "",
+      "at": "Routen"
+    },
+    "commodity_view_prices": {
+      "ht": "",
+      "at": "Preise"
+    },
+    "commodity_buy_all": {
+      "ht": "",
+      "at": "Kaufen bei, am günstigsten (jede Ware)"
+    },
+    "commodity_sell_all": {
+      "ht": "",
+      "at": "Verkaufen bei, bester Preis (jede Ware)"
+    },
     "commodity_sort_price": {
       "ht": "",
       "at": "Gewinn"
@@ -4562,13 +4610,9 @@
       "ht": "",
       "at": "Star Citizen sendet Telemetrie, die diese Version von Smart Citizen nicht lesen kann. Die Telemetrie des Spiels hat sich geändert. Sieh nach einem Smart-Citizen-Update."
     },
-    "telemetry_speed": {
+    "telemetry_g_force": {
       "ht": "",
-      "at": "m/s"
-    },
-    "telemetry_speed_g": {
-      "ht": "",
-      "at": "m/s   {g} G"
+      "at": "G-Kraft {g} G"
     },
     "telemetry_lights": {
       "ht": "",

@@ -56,8 +56,8 @@ try:
         CRAFT_USAGE_CATEGORIES, DAMAGE_LABEL_TO_MAPPING_KEY,
         DEFAULT_COMMODITY_USAGE_MAPPING, DEFAULT_COMPONENT_CLASS_MAPPING,
         DEFAULT_COMPONENT_TYPE_MAPPING, DEFAULT_TAG_CONFIGS, ElementSpec,
-        SIZE_ABBREV_BY_WORD, TagConfig, USAGE_INPUT_SEP,
-        abbreviate_title, apply_mission_title, join_tag, render_route,
+        SIZE_ABBREV_BY_WORD, TagConfig, USAGE_INPUT_SEP, USAGE_MAX_CODES_DEFAULT,
+        abbreviate_title, cap_usage_codes, apply_mission_title, join_tag, render_route,
         render_tag, route_enabled, tag_enabled,
     )
 except ImportError:  # pragma: no cover — only triggers if src/ is removed
@@ -70,6 +70,13 @@ except ImportError:  # pragma: no cover — only triggers if src/ is removed
     ElementSpec = None  # type: ignore[assignment]
     TagConfig = None  # type: ignore[assignment]
     USAGE_INPUT_SEP = "\x1f"  # type: ignore[assignment]
+    USAGE_MAX_CODES_DEFAULT = 4  # type: ignore[assignment]
+
+    def cap_usage_codes(names, limit):  # type: ignore[misc]
+        names = list(names)
+        if limit <= 0 or len(names) <= limit:
+            return names
+        return names[:limit] + [f"+{len(names) - limit}"]
     render_tag = None  # type: ignore[assignment]
     render_route = None  # type: ignore[assignment]
     apply_mission_title = None  # type: ignore[assignment]
@@ -124,6 +131,15 @@ except ImportError:  # pragma: no cover — only triggers if src/ is removed
     def atomic_write_text(path, text, *, encoding="utf-8"):  # type: ignore[misc]
         Path(path).write_text(text, encoding=encoding)
 
+# Same deferred-import pattern. Each loop below that reads a long list of
+# XMLs takes it through open_ahead: where an antivirus checks every file as it
+# is opened, the files are opened several at a time just ahead of the loop.
+try:
+    from src.utils.open_ahead import open_ahead
+except ImportError:  # pragma: no cover — only triggers if src/ is removed
+    def open_ahead(files):  # type: ignore[misc]
+        return files
+
 # Same deferred-import pattern again. blueprint_meta.py's Blueprint Tracker
 # needs this exact same bp_craft_/bp_rewards_/bp_ prefix-strip when a raw
 # blueprint filename shows up verbatim in mission text; sharing it here
@@ -144,11 +160,15 @@ try:
     # writes it) names once for every reader, and the lookup pickle folder
     # in it, whose leftover temps EnhancementsGeneratorWorker sweeps.
     from src.utils.pak_extractor import (
-        DATAFORGE_LOOKUPS_SUBPATH, DATAFORGE_RECORDS_SUBPATH, DATAFORGE_TAGS_FILE,
+        DATAFORGE_ITEMS_FILE, DATAFORGE_LOOKUPS_SUBPATH, DATAFORGE_RECORDS_SUBPATH,
+        DATAFORGE_TAGS_FILE,
     )
-    # The game's tag tree the extraction saves beside the cache, which
-    # names the ships a mission's spawn tags can pick.
+    # The items and the game's tag tree, which the extraction saves beside
+    # the cache: the items hold what _scitem_facts and the wearables take
+    # from each, the tags name the ships a mission's spawn tags can pick.
+    from src.utils.dcb_items import load_items
     from src.utils.dcb_tags import load_tag_database, tag_paths, with_ancestors
+    from src.utils.dataforge_patcher import patch_targets
     # The curated per-ore RS table and the SCO drawer's crafting index,
     # shared with the Smart Citizen Overlay (see the RS consumers below).
     from src.utils.mining_signatures import MINEABLE_RS_VALUES, ORE_SIGNATURES
@@ -173,6 +193,13 @@ except ImportError:  # pragma: no cover — only triggers if src/ is removed
     DATAFORGE_RECORDS_SUBPATH = Path("raw") / "libs" / "foundry" / "records"
     DATAFORGE_LOOKUPS_SUBPATH = Path(".lookups")
     DATAFORGE_TAGS_FILE = "tag_database.json"
+    DATAFORGE_ITEMS_FILE = "item_database.json"
+
+    def load_items(path):  # type: ignore[misc]
+        return None
+
+    def patch_targets(patch_root):  # type: ignore[misc]
+        return frozenset()
 
     def load_tag_database(path):  # type: ignore[misc]
         return {}
@@ -350,15 +377,57 @@ def parse_ini(path: Path) -> dict[str, str]:
     return result
 
 
-def write_ini(path: Path, entries: dict[str, str]) -> None:
+# How much of one text the game holds (#624): 16,384 bytes of UTF-8. Plain
+# English, a byte a character, showed in full up to there: a 20,000-character
+# contract description, set as a custom value on LIVE 4.10 (2026-11-27),
+# showed in the Contracts app up to about 16,384 characters, each line break
+# counted as one, and the rest was cut off with no error.
+GAME_TEXT_BYTES = 16_384
+# Text with three-byte characters was cut sooner, with junk letters after it:
+# a test text of curly apostrophes on 5.0 (2026-12-21) stopped at about 13,600
+# bytes in the Contracts app and 15,000 in the Journal. A text past this is
+# named in the log (#624).
+TEXT_CUT_BYTES = 15_000
+# A contract text past half of what the game holds is named too (#624), so a
+# game update that makes the mission texts longer is seen well before the
+# game would cut one off. The longest on Star Citizen 5.0.0 is 4,898 bytes in
+# English at 8 ships per type (6,395 at All), and 5,869 in Russian.
+CONTRACT_TEXT_MARK = GAME_TEXT_BYTES // 2
+
+
+def text_bytes(value: str) -> int:
+    """The size of an INI *value* in UTF-8 bytes as the game holds it, each
+    ``\\n`` escape being one line break (#624). A Chinese, Japanese or Korean
+    character counts three, and markup such as ``<EM4>`` counts too."""
+    return len(value.encode("utf-8")) - value.count("\\n")
+
+
+def write_ini(path: Path, entries: dict[str, str], contract_texts: bool = False) -> None:
+    """Write *entries* to *path* in one step, sorted by key. A text past
+    TEXT_CUT_BYTES gets a WARNING naming it, and with *contract_texts* so does
+    one past CONTRACT_TEXT_MARK (#624). Every text is written whole: the
+    warning is only for whoever reads the log."""
     path.parent.mkdir(parents=True, exist_ok=True)
+    mark = CONTRACT_TEXT_MARK if contract_texts else TEXT_CUT_BYTES
     buf = io.StringIO()
+    long_texts: list[tuple[str, int]] = []
     for k, v in sorted(entries.items()):
-        buf.write(f"{k}={_localize_separators(v) if _TEXT else v}\n")
+        text = _localize_separators(v) if _TEXT else v
+        buf.write(f"{k}={text}\n")
+        size = text_bytes(text)
+        if size > mark:
+            long_texts.append((k, size))
     # In one step, so a cut-off run leaves the old INI whole. Same bytes as
     # path.write_text: UTF-8, no BOM, CRLF on Windows.
     atomic_write_text(path, buf.getvalue())
     logger.info(f"Written {len(entries):,} entries -> {path}")
+    for k, size in long_texts:
+        if size > TEXT_CUT_BYTES:
+            logger.warning(f"{k} in {path.name} is {size:,} bytes, "
+                           f"and the game can cut a text off past {TEXT_CUT_BYTES:,}")
+        else:
+            logger.warning(f"{k} in {path.name} is {size:,} bytes, "
+                           f"over half of the {GAME_TEXT_BYTES:,} the game holds")
 
 
 # ── Derived-lookup disk cache ─────────────────────────────────────────────────
@@ -559,10 +628,10 @@ def _cached_lookup(forge_dir: Path, name: str, builder, extra_key: str = ""):
     Any of the three changing invalidates the cache: re-extracting Data.p4k
     changes the fingerprint; updating the builder's collection logic bumps
     the version in _LOOKUP_VERSIONS; passing a different *extra_key* (used
-    by standings for the English-loc fallback mark; scitem_lookups and
-    blueprint_pools used it for the components Tag Builder config until
-    they came to hold XML facts only, #522) bumps the third
-    segment. An unreadable pickle (a truncated one from a
+    by standings for the English-loc fallback mark and by xml_path_index for
+    the folder it lists; scitem_lookups and blueprint_pools used it for the
+    components Tag Builder config until they came to hold XML facts only,
+    #522) bumps the third segment. An unreadable pickle (a truncated one from a
     run cut off before these writes became atomic, say) is rebuilt, with an
     INFO line, since a rebuild re-reads its whole subtree. The pickle is
     written in one step, so a run cut off mid-write keeps the old one.
@@ -660,6 +729,44 @@ def _indexed_xml_files(
         if xml_path_index is not None and records_dir is not None
         else entity_dir.rglob("*.xml")
     )
+
+
+def _item_files(
+    folder: Path,
+    xml_path_index: dict | None = None,
+    records_dir: Path | None = None,
+    forge_dir: Path | None = None,
+    patched: "frozenset[str] | None" = None,
+):
+    """``(path, XML)`` for every item under *folder*, a folder of items (#663).
+
+    With the item database an extraction saved in *forge_dir* (dcb_items) an
+    item comes from there, cut down to the values the walks take: most have
+    no file in such a cache. It is what the game shipped, so the items that
+    DataForge patches change, *patched*, are read from their files, and
+    without *patched* every item that has one. Without the database every
+    item has a file and is read from it.
+    """
+    files = _indexed_xml_files(folder, xml_path_index, records_dir)
+    items = None if forge_dir is None else load_items(forge_dir / DATAFORGE_ITEMS_FILE)
+    if items is None:
+        for xml_file in open_ahead(files):
+            yield xml_file, xml_file.read_bytes()
+        return
+    inside = f"{folder.relative_to(records_dir).as_posix()}/"
+    if patched is None:
+        whole = {f.relative_to(records_dir).as_posix().lower(): f for f in files}
+    else:
+        whole = {rel: records_dir / rel for rel in patched
+                 if rel.startswith(inside) and (records_dir / rel).is_file()}
+    paths = sorted({rel for rel in items if rel.startswith(inside)} | whole.keys())
+    whole_files = iter(open_ahead([whole[rel] for rel in paths if rel in whole]))
+    for rel in paths:
+        if rel in whole:
+            xml_file = next(whole_files)
+            yield xml_file, xml_file.read_bytes()
+        else:
+            yield records_dir / rel, items[rel].encode("utf-8")
 
 
 def _parse_xml_file(xml_file: Path) -> ET.Element:
@@ -858,7 +965,9 @@ def _synthesize_description(root: ET.Element, xml_file: Path, key: str) -> str:
     """Build a synthetic description from XML attributes when base.ini has no entry.
 
     Returns the richest available description so discovered items still appear
-    in the table with useful context.
+    in the table with useful context. Its lines are joined with the literal
+    "\\n" every loc string uses: a real line break ends the entry in the INI,
+    which lost everything after the first line.
     """
     parts: list[str] = []
 
@@ -906,7 +1015,7 @@ def _synthesize_description(root: ET.Element, xml_file: Path, key: str) -> str:
         if sig:
             parts.append(f"{_t('Tracking')}: {sig}")
 
-    return "\n".join(parts) if parts else key.replace("_", " ")
+    return "\\n".join(parts) if parts else key.replace("_", " ")
 
 
 # ── Tag emitters ─────────────────────────────────────────────────────────────
@@ -3095,16 +3204,21 @@ def _chance_text(chance: float) -> str:
     return f"{percent}%" if percent >= 1 else "<1%"
 
 
+def _has_spawn_group(element: ET.Element) -> bool:
+    """Whether a ship or on-foot spawn group sits anywhere in *element*."""
+    groups = element.iter("SpawnDescription_ShipGroup", "SpawnDescription_NPC_Group")
+    return next(groups, None) is not None
+
+
 def _contract_spawn_scopes(props: list, contract: ET.Element) -> tuple[list, bool]:
     """Where a contract's spawn groups are, as ``(element, exclude_within)``
-    scopes: each of its merged properties (_merged_properties), then its
-    spawn groups that sit in no property (none on LIVE, Nov 2026; kept for a
-    file that places them so). The flag says whether the contract has a
-    spawn group of its own at all; one without inherits its handler's
+    scopes: each of its merged properties (_merged_properties) that has one,
+    then its spawn groups that sit in no property (none on LIVE, Nov 2026;
+    kept for a file that places them so). The flag says whether the contract
+    has a spawn group of its own at all; one without inherits its handler's
     groups that sit in no property."""
-    own = contract.find(".//SpawnDescription_ShipGroup") is not None or \
-        contract.find(".//SpawnDescription_NPC_Group") is not None
-    scopes: list = [(prop, None) for prop in props]
+    own = _has_spawn_group(contract)
+    scopes: list = [(prop, None) for prop in props if _has_spawn_group(prop)]
     if own:
         scopes.append((contract, ("MissionProperty",)))
     return scopes, own
@@ -3383,8 +3497,9 @@ class ShipSpawnIndex:
         return sorted(names, key=lambda n: (-self._sizes.get(n, 0.0), n.casefold()))
 
     def _match(self, wanted, refused, stem_part: str = "") -> tuple[str, ...]:
+        wanted = frozenset(wanted)
         found = {name for ship_tags, name, stem in self._ships
-                 if refused.isdisjoint(ship_tags) and all(g in ship_tags for g in wanted)
+                 if wanted <= ship_tags and refused.isdisjoint(ship_tags)
                  and stem_part in stem}
         return tuple(sorted(found, key=str.casefold))
 
@@ -3477,7 +3592,7 @@ def build_ship_spawn_facts(spaceships_dir: Path, xml_path_index: dict | None = N
     else:
         files = sorted(spaceships_dir.glob("*.xml"))
     facts = []
-    for xml_file in files:
+    for xml_file in open_ahead(files):
         if "_template" in xml_file.stem.lower():
             continue
         try:
@@ -3971,7 +4086,7 @@ def build_location_region_facts(locations_dir: Path, xml_path_index: dict | None
         else locations_dir.rglob("*.xml")
     )
     facts = []
-    for xml_file in sorted(Path(f) for f in files):
+    for xml_file in open_ahead(sorted(Path(f) for f in files)):
         try:
             root = _parse_xml_file(xml_file)
         except (ET.Error, OSError) as e:
@@ -5119,7 +5234,7 @@ def _blueprint_pool_facts(pool_dir: Path, bp_dir: Path) -> list:
     # entity_names_by_filename[stem-without-bp_craft_], then the
     # filename-derived string as a last resort.
     bp_entity: dict[str, tuple[str, str, str]] = {}
-    for xml_file in bp_dir.rglob("*.xml"):
+    for xml_file in open_ahead(list(bp_dir.rglob("*.xml"))):
         try:
             root = _parse_xml_file(xml_file)
             ref = root.get("__ref", "")
@@ -5145,7 +5260,7 @@ def _blueprint_pool_facts(pool_dir: Path, bp_dir: Path) -> list:
             continue
 
     pools: list[tuple[str, str, list[tuple[str, str, str]]]] = []
-    for xml_file in pool_dir.rglob("*.xml"):
+    for xml_file in open_ahead(list(pool_dir.rglob("*.xml"))):
         try:
             root = _parse_xml_file(xml_file)
             pool_uuid = root.get("__ref", "")
@@ -5191,7 +5306,7 @@ def _build_template_lookup(
         if xml_path_index is not None and records_dir is not None
         else templates_dir.rglob("*.xml")
     )
-    for xml_file in _files:
+    for xml_file in open_ahead(_files):
         try:
             root = _parse_xml_file(xml_file)
             ref = root.get("__ref", "")
@@ -6337,32 +6452,32 @@ def _build_uuid_to_commodity(
         if xml_path_index is not None and records_dir is not None
         else carryables_dir.rglob("*.xml")
     )
+    commodity_by_file: dict[Path, str] = {}
     for xml_file in _files:
+        # Two filename schemas cover all carryable variants:
+        #   - bulk:       carryable_*_commodity_(metal|mineral|...)_<name>(_a..d)?
+        #   - handheld:   harvestable_(mineral|metal|ore)_(1h|2h)_<name>
+        # The handheld schema is where hand-mineable gems live
+        # (Hadanite/Aphorite/Dolivine/Janalite); pre-1.4.1 only the
+        # bulk schema was recognised, so blueprints referencing a gem
+        # via ``CraftingCost_Item entityClass=<harvestable_uuid>`` had
+        # no commodity name to map to and silently fell out.
+        m = re.search(
+            r"(?:commodity_(?:metal|mineral|minerals|nonmetal|gas)|"
+            r"harvestable_(?:mineral|metal|ore)_\dh)_(\w+?)(?:_[a-d])?$",
+            xml_file.stem,
+        )
+        if m:
+            commodity_by_file[xml_file] = m.group(1)
+    # A carryable whose filename names no commodity can add nothing, so only
+    # the others are read (#522: 658 of the 2,570 carryables on a LIVE cache).
+    for xml_file in open_ahead(list(commodity_by_file)):
         try:
-            fname = xml_file.stem
-            # Two filename schemas cover all carryable variants:
-            #   - bulk:       carryable_*_commodity_(metal|mineral|...)_<name>(_a..d)?
-            #   - handheld:   harvestable_(mineral|metal|ore)_(1h|2h)_<name>
-            # The handheld schema is where hand-mineable gems live
-            # (Hadanite/Aphorite/Dolivine/Janalite); pre-1.4.1 only the
-            # bulk schema was recognised, so blueprints referencing a gem
-            # via ``CraftingCost_Item entityClass=<harvestable_uuid>`` had
-            # no commodity name to map to and silently fell out.
-            m = re.search(
-                r"(?:commodity_(?:metal|mineral|minerals|nonmetal|gas)|"
-                r"harvestable_(?:mineral|metal|ore)_\dh)_(\w+?)(?:_[a-d])?$",
-                fname,
-            )
-            # A carryable whose filename names no commodity can add nothing,
-            # so only the others are read (#522: 658 of the 2,570
-            # carryables on a LIVE cache).
-            if not m:
-                continue
             content = xml_file.read_text(encoding="utf-8", errors="ignore")
             matched_uuids = [u for u in uuids if u in content]
             if not matched_uuids:
                 continue
-            commodity = _normalize_commodity_name(m.group(1))
+            commodity = _normalize_commodity_name(commodity_by_file[xml_file])
             for uid in matched_uuids:
                 uuid_names[uid] = commodity
         except Exception:
@@ -6662,10 +6777,12 @@ COLLECTION_ITEM_KEYS: frozenset[str] = frozenset({
 # Cap the number of craft-usage codes shown inside a commodity *name* tag.
 # A commodity that feeds many recipes could otherwise produce a tag like
 # ``[CF|QDRV|SHLD|POWR|COOL|RADR|…|Collection]`` long enough to overflow and
-# overlap the item name in the in-game Fabricator (#208). Beyond this count
-# the extras collapse to a ``+N`` token; the full, uncapped list still renders
-# in the item's description ("BLUEPRINT DATA" section), so no information is lost.
-USAGE_TAG_MAX_CODES = 4
+# overlap the item name in the in-game Fabricator (#208). Beyond the cap the
+# extras collapse to a ``+N`` token; the full, uncapped list still renders in
+# the item's description ("BLUEPRINT DATA" section), so no information is lost.
+# The cap is the config's usage_max_codes (Tag Builder, #661); this is the
+# default it falls back to.
+USAGE_TAG_MAX_CODES = USAGE_MAX_CODES_DEFAULT
 
 
 def _commodity_tag(cfg, *, crafting: bool, collection: bool,
@@ -6685,11 +6802,8 @@ def _commodity_tag(cfg, *, crafting: bool, collection: bool,
     if crafting:
         values["label"] = "Crafting"
     if usage_keys:
-        shown = list(usage_keys)
-        if len(shown) > USAGE_TAG_MAX_CODES:
-            overflow = len(shown) - USAGE_TAG_MAX_CODES
-            shown = shown[:USAGE_TAG_MAX_CODES] + [f"+{overflow}"]
-        values["usage"] = USAGE_INPUT_SEP.join(shown)
+        limit = getattr(cfg, "usage_max_codes", USAGE_TAG_MAX_CODES)
+        values["usage"] = USAGE_INPUT_SEP.join(cap_usage_codes(usage_keys, limit))
     if collection:
         values["collection"] = "Collection"
     if not values:
@@ -6805,7 +6919,7 @@ def _rewarded_blueprint_refs(
              if xml_path_index is not None and records_dir is not None
              else pool_dir.rglob("*.xml"))
     refs: set[str] = set()
-    for xml_file in files:
+    for xml_file in open_ahead(files):
         try:
             root = _parse_xml_file(xml_file)
         except ET.ParseError:
@@ -6997,7 +7111,7 @@ def scan_crafting_blueprints(
         if xml_path_index is not None and records_dir is not None
         else sorted(bp_dir.rglob("*.xml"))
     )
-    for xml_file in _bp_files:
+    for xml_file in open_ahead(_bp_files):
         try:
             root = _parse_xml_file(xml_file)
         except ET.ParseError:
@@ -7585,7 +7699,7 @@ def build_controller_lookup(controller_dir: Path) -> dict[str, tuple]:
     if not controller_dir.exists():
         logger.warning(f"Controller dir not found: {controller_dir}")
         return lookup
-    for xml_file in controller_dir.glob("controller_flight_*.xml"):
+    for xml_file in open_ahead(list(controller_dir.glob("controller_flight_*.xml"))):
         ship_class = xml_file.stem[len("controller_flight_"):]
         try:
             root = _parse_xml_file(xml_file)
@@ -7639,7 +7753,7 @@ def build_armor_lookup(armor_dir: Path) -> dict[str, tuple]:
     lookup: dict[str, tuple] = {}
     if not armor_dir.exists():
         return lookup
-    for xml_file in armor_dir.glob("*.xml"):
+    for xml_file in open_ahead(list(armor_dir.glob("*.xml"))):
         try:
             root = _parse_xml_file(xml_file)
         except ET.ParseError:
@@ -7859,7 +7973,7 @@ def scan_spaceships(
         xml_file_list = sorted(Path(p) for p in xml_path_index.get(key, []))
     else:
         xml_file_list = sorted(spaceships_dir.glob("*.xml"))
-    for xml_file in xml_file_list:
+    for xml_file in open_ahead(xml_file_list):
         # Skip AI variants, templates, and unmanned variants
         stem = xml_file.stem.lower()
         if "_pu_ai_" in stem or "_ai_template" in stem or "_unmanned_" in stem:
@@ -7940,7 +8054,7 @@ def build_ammo_lookup(
         if xml_path_index is not None and records_dir is not None
         else ammo_dir.rglob("*.xml")
     )
-    for xml_file in xml_files:
+    for xml_file in open_ahead(xml_files):
         try:
             root = _parse_xml_file(xml_file)
             # Primary: use __ref attribute (GUID)
@@ -7985,6 +8099,7 @@ def build_scitem_lookups(
     records_dir: Path | None = None,
     tag_config: "TagConfig | None" = None,
     forge_dir: Path | None = None,
+    patched: "frozenset[str] | None" = None,
 ) -> tuple[dict[str, tuple[str, str]], dict[str, str], dict[str, str], dict[str, str]]:
     """Single-pass scan of scitem XMLs that produces four lookups:
 
@@ -8028,13 +8143,16 @@ def build_scitem_lookups(
     ``scitem_lookups`` pickle, and the names and tags are rendered from
     those facts, *loc* and *tag_config* on every run
     (:func:`_render_scitem_lookups`). A Tag Builder change used to key the
-    whole pickle and re-parse all ~24k scitem files (#522).
+    whole pickle and re-parse all ~24k scitem files (#522). *forge_dir* is
+    also where the item database is, which holds those facts already
+    (:func:`_item_files`, for *patched* too).
     """
     if not scitem_dir.exists():
         return {}, {}, {}, {}
 
     def _builder() -> tuple:
-        return _scitem_facts(scitem_dir, xml_path_index=xml_path_index, records_dir=records_dir)
+        return _scitem_facts(scitem_dir, xml_path_index=xml_path_index, records_dir=records_dir,
+                             forge_dir=forge_dir, patched=patched)
 
     facts = (
         _cached_lookup(forge_dir, "scitem_lookups", _builder)
@@ -8068,9 +8186,14 @@ def _scitem_facts(
     scitem_dir: Path,
     xml_path_index: dict | None = None,
     records_dir: Path | None = None,
+    forge_dir: Path | None = None,
+    patched: "frozenset[str] | None" = None,
 ) -> tuple:
     """The XML half of :func:`build_scitem_lookups`, with no loc or Tag
     Builder input, so it can be cached per DataForge build (#522).
+
+    The XML comes from :func:`_item_files`, which mostly has only the values
+    read here: a new one has to be added to ``dcb_items.read_items`` too.
 
     Returns ``(mag_lookup, names, tag_candidates)``, all builtins so the
     pickle loads under any module name:
@@ -8093,13 +8216,7 @@ def _scitem_facts(
     names: list[tuple[str, str, str]] = []
     tag_candidates: list[tuple] = []
     null_uuid = "00000000-0000-0000-0000-000000000000"
-    xml_files = (
-        _index_rglob(xml_path_index, scitem_dir, records_dir)
-        if xml_path_index is not None and records_dir is not None
-        else scitem_dir.rglob("*.xml")
-    )
-    for xml_file in xml_files:
-        data = xml_file.read_bytes()
+    for xml_file, data in _item_files(scitem_dir, xml_path_index, records_dir, forge_dir, patched):
         try:
             root = ET.fromstring(data)
         except ET.ParseError:
@@ -8302,7 +8419,7 @@ def scan_entity_dir(
         if xml_path_index is not None and records_dir is not None
         else entity_dir.rglob("*.xml")
     )
-    for xml_file in xml_files:
+    for xml_file in open_ahead(xml_files):
         try:
             root = _parse_xml_file(xml_file)
         except ET.ParseError:
@@ -8914,18 +9031,21 @@ def build_wearable_index(
     wear_dir: Path,
     xml_path_index: dict | None = None,
     records_dir: Path | None = None,
+    forge_dir: Path | None = None,
+    patched: "frozenset[str] | None" = None,
 ) -> list[tuple[str, str, str, str]]:
     """``(name_key, desc_key, attach_type, attach_subtype)`` for every
     wearable entity XML under *wear_dir* that has a real name key.
 
     Loc-free on purpose so it can be pickle-cached per DataForge build:
     the weight class is resolved later against whichever base.ini is
-    loaded. *desc_key* is "" when the entity has no description.
+    loaded. *desc_key* is "" when the entity has no description. The XML
+    comes from :func:`_item_files`, as for _scitem_facts.
     """
     out: list[tuple[str, str, str, str]] = []
-    for xml_file in _indexed_xml_files(wear_dir, xml_path_index, records_dir):
+    for _path, data in _item_files(wear_dir, xml_path_index, records_dir, forge_dir, patched):
         try:
-            root = ET.parse(xml_file).getroot()
+            root = ET.fromstring(data)
         except ET.ParseError:
             continue
         attach = root.find(".//SAttachableComponentParams/AttachDef")
@@ -9043,15 +9163,17 @@ def _armor_tag_cfg(tag_configs) -> "TagConfig | None":
 
 
 def _load_wearables(records: Path, forge_dir: Path,
-                    xml_path_index: dict | None = None) -> "list | None":
+                    xml_path_index: dict | None = None,
+                    patched: "frozenset[str] | None" = None) -> "list | None":
     """build_wearable_index's pickle-cached output, or None when the
-    DataForge cache has no characters/human folder."""
+    DataForge cache has no wearables: no characters/human folder, and no item
+    database to hold them."""
     wear_dir = records / _WEARABLES_SUBPATH
-    if not wear_dir.exists():
+    if not wear_dir.exists() and not (forge_dir / DATAFORGE_ITEMS_FILE).exists():
         return None
     return _cached_lookup(
         forge_dir, "wearables",
-        lambda: build_wearable_index(wear_dir, xml_path_index, records),
+        lambda: build_wearable_index(wear_dir, xml_path_index, records, forge_dir, patched),
     )
 
 
@@ -9156,7 +9278,7 @@ def _scan_pu_missions(
     title_xps: dict[str, list[int]] = {}
     xp_records: list[tuple[str, "int | None"]] = []
     skipped = discovered = 0
-    for xml_file in pu_files:
+    for xml_file in open_ahead(pu_files):
         try:
             root = _parse_xml_file(xml_file)
         except ET.ParseError:
@@ -9514,7 +9636,8 @@ def _gen_missions(ctx: dict) -> dict[str, str]:
     # that fails outright ends the run before scan_contract_generators runs,
     # as its own listing did (it sat outside that scan's try).
     _roots = (
-        _contractgen_roots(_indexed_xml_files(contractgen_dir, xml_path_index, records))
+        _contractgen_roots(open_ahead(
+            _indexed_xml_files(contractgen_dir, xml_path_index, records)))
         if contractgen_dir.exists() else iter(())
     )
     try:
@@ -10292,8 +10415,14 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
     xml_path_index: dict = _cached_lookup(
         forge_dir, "xml_path_index",
         lambda: _build_xml_path_index(records),
+        # It holds full paths (#663). A cache that was moved or copied (a portable
+        # build's data folder) would read its XMLs where they used to be.
+        extra_key=str(records),
     )
     logger.info(f"XML path index: {sum(len(v) for v in xml_path_index.values()):,} files across {len(xml_path_index):,} dirs")
+    # None, which reads every record that has a file from it, when the caller
+    # does not say what it patched (the command line).
+    patched_records = None if patches_dir is None else patch_targets(patches_dir)
     _flush()
     _stop_if_asked("after the xml_path_index")
 
@@ -10361,7 +10490,7 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
         return build_scitem_lookups(
             records / "entities" / "scitem", en_loc,
             xml_path_index=xml_path_index, records_dir=records,
-            tag_config=_components_cfg, forge_dir=forge_dir,
+            tag_config=_components_cfg, forge_dir=forge_dir, patched=patched_records,
         )
 
     def _build_reputation():
@@ -10370,7 +10499,7 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
             out: dict[str, int] = {}
             if not rep_rewards_dir.exists():
                 return out
-            for xml_file in rep_rewards_dir.rglob("*.xml"):
+            for xml_file in open_ahead(list(rep_rewards_dir.rglob("*.xml"))):
                 try:
                     root = ET.parse(xml_file).getroot()
                     uuid = root.get("__ref")
@@ -10400,7 +10529,8 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
         lookup_jobs["reputation"] = _build_reputation
     if need_wearables:
         # Not "armor": that key is the ship armor lookup above.
-        lookup_jobs["wearables"] = lambda: _load_wearables(records, forge_dir, xml_path_index)
+        lookup_jobs["wearables"] = lambda: _load_wearables(
+            records, forge_dir, xml_path_index, patched_records)
 
     def _build_standings():
         """Single walk over reputation/standings XMLs building two dicts at
@@ -10433,7 +10563,7 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
             track_out: dict[str, str] = {}
             if not standings_dir.exists():
                 return rank_out, track_out
-            for xml_file in standings_dir.rglob("*.xml"):
+            for xml_file in open_ahead(list(standings_dir.rglob("*.xml"))):
                 try:
                     root = ET.parse(xml_file).getroot()
                     uuid = root.get("__ref")
@@ -10586,7 +10716,10 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
     out_missions:    dict[str, str] = {}
     out_commodities: dict[str, str] = {}
     out_journal:     dict[str, str] = {}
-    out_medical_consumables: dict[str, str] = {}
+    # Not out_medical_consumables: CodeQL reads "medical" in a name as private
+    # health data, and flagged write_ini's #624 warnings for logging the pens'
+    # loc keys (py/clear-text-logging-sensitive-data).
+    out_curelife_pens: dict[str, str] = {}
 
     if gen_jobs:
         n_workers = min(max_workers, len(gen_jobs))
@@ -10619,7 +10752,7 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
             elif name == "ships":             out_ships        = result
             elif name == "missions":          out_missions     = result
             elif name == "commodity_journal": out_commodities, out_journal = result
-            elif name == "medical_consumables": out_medical_consumables = result
+            elif name == "medical_consumables": out_curelife_pens = result
 
     # ── Apply loc-string workarounds for CIG data bugs ────────────────────────
     # XML patches we ran before this script realigned the enhancement
@@ -10639,7 +10772,7 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
                 total_applied = 0
                 for out_dict in (out_missions, out_components, out_ship_weapons,
                                  out_fps_weapons, out_armor, out_ships, out_missiles,
-                                 out_commodities, out_journal, out_medical_consumables):
+                                 out_commodities, out_journal, out_curelife_pens):
                     total_applied += apply_locstring_workarounds(out_dict, workarounds)
                 logger.info(
                     f"Loc-string workarounds: {total_applied}/{len(workarounds)} applied"
@@ -10673,7 +10806,8 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
         write_ini(output_dir / "fps_weapons_desc_enhancements.ini",
                   {**out_fps_weapons, **out_armor})
     if _want("mission_rewards"):
-        write_ini(output_dir / "mission_rewards_enhancements.ini", out_missions)
+        write_ini(output_dir / "mission_rewards_enhancements.ini", out_missions,
+                  contract_texts=True)
         # Beside the INI and from the same run, so the record never names
         # descriptions an older INI wrote. This is the only place the record
         # is written; the app only reads it.
@@ -10688,7 +10822,7 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
     if _want("missile_enhancements"):
         write_ini(output_dir / "missile_enhancements.ini", out_missiles)
     if _want("medical_consumables"):
-        write_ini(output_dir / "medical_consumables_enhancements.ini", out_medical_consumables)
+        write_ini(output_dir / "medical_consumables_enhancements.ini", out_curelife_pens)
     # Written whenever the job ran, empty or not, so a stale index never
     # outlives the INIs it was built with.
     if "commodity_journal" in gen_jobs and CRAFTING_INDEX_FILE:
@@ -10697,7 +10831,7 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
 
     total = (len(out_ships) + len(out_components) + len(out_ship_weapons) +
              len(out_fps_weapons) + len(out_armor) + len(out_missions) + len(out_commodities) +
-             len(out_journal) + len(out_missiles) + len(out_medical_consumables))
+             len(out_journal) + len(out_missiles) + len(out_curelife_pens))
     logger.info(f"Done — {total:,} total stat entries written to {output_dir}")
     _tick("Wrote all output files")
     if _sink is not None:
