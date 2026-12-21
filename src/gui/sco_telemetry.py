@@ -153,6 +153,8 @@ def fit_logo(width: int, height: int, box_width: float, box_height: float) -> tu
     """A logo's size inside the box, its shape kept."""
     scale = min(box_width / max(width, 1), box_height / max(height, 1))
     return width * scale, height * scale
+
+
 GEAR_NAME = "scoReadingsGear"
 # The gear that opens a tab's readings picker (4.0.0).
 GEAR_TEXT = "\u2699"

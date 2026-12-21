@@ -222,7 +222,8 @@ class TestPreviewPicture:
         from src.utils.sco_scan_area import DEFAULT_AREA
 
         picture = ScreenPicture()
-        picture.show_settings(position="middle_right", opacity=70, size=AppSettings.SCO_LABEL_SIZE_DEFAULT,
+        picture.show_settings(position="middle_right", opacity=70,
+                              size=AppSettings.SCO_LABEL_SIZE_DEFAULT,
                               area=DEFAULT_AREA, tabs=tabs, decoder=True, drawer=True,
                               theme=theme)
         return picture
