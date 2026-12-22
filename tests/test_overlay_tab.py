@@ -505,8 +505,7 @@ def test_every_option_sits_in_its_titled_box(qapp, json_backend, tmp_path):
     assert [box.title() for box in boxes.values()] == [
         "Overlay features", "Target minerals", "Preview", "Game telemetry", "Saved layouts"]
     for name, check in tab._checks.items():
-        home = ("alerts" if name.startswith("alert_")
-                else "looks" if name == AppSettings.SCO_ITEM_TAGS else "shows")
+        home = "alerts" if name.startswith("alert_") else "shows"
         assert boxes[home].isAncestorOf(check), name
     for home, widgets in {
             "shows": (tab._set_area_btn, *tab._places.values(), *tab._gears.values()),

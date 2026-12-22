@@ -24,7 +24,8 @@ from PyQt6.QtWidgets import (
 
 from src.gui.main_window import MainWindow
 from src.gui.overlay_tab import (
-    LAYOUTS_SWITCH, STATUS_EVERY_MS, WATCHED_NAMES, OverlayStatus, OverlayTab,
+    BESIDE_GAP, HOTKEY_EDIT_WIDTH, LAYOUTS_SWITCH, STATUS_EVERY_MS, WATCHED_NAMES, OverlayStatus,
+    OverlayTab,
 )
 from src.gui.overlay_tab_widgets import (
     BUTTON_WIDTH, GAME_SCREEN, ROW_ICONS, FoldBox, ScreenPicture, WatchedMineralsDialog,
@@ -151,6 +152,27 @@ def test_a_row_for_everything_that_shows(tab):
     lefts = {name: p.x() for name, p in zip(rows, tops)}
     inset = {lefts[name] - lefts["drawer"] for name in rows if name.startswith(PREFIX)}
     assert len(inset) == 1 and inset.pop() > 10                       # the tabs under the drawer
+
+
+def test_show_tag_builder_tags_sits_under_crafting(tab):
+    """It tags Crafting's item names, so it is in Overlay features right under
+    Crafting's row, one step further in than the tabs, and no longer in
+    Preview (the user, 2026-12-22). Its own text and tooltip, no line."""
+    tags = tab._checks[AppSettings.SCO_ITEM_TAGS]
+    crafting, finder = tab._checks[PREFIX + "crafting"], tab._checks[PREFIX + "finder"]
+    assert tab._shows_box.isAncestorOf(tags) and not tab._looks_box.isAncestorOf(tags)
+    assert tags.text() == tr("overlay.item_tags")
+    assert tags.toolTip() == tr("overlay.item_tags_hint")
+    assert AppSettings.SCO_ITEM_TAGS not in tab._abouts
+    tab.resize(1900, 800)
+    tab.show()
+    QTest.qWait(30)
+
+    def top_left(widget):
+        return widget.mapTo(tab, QPoint(0, 0))
+
+    assert top_left(crafting).y() < top_left(tags).y() < top_left(finder).y()
+    assert top_left(tags).x() > top_left(crafting).x() == top_left(finder).x()
 
 
 def _lit(check):
@@ -822,6 +844,45 @@ def test_nothing_is_cut_in_any_language(tab, language):
         assert width == 300 or area.horizontalScrollBar().maximum() == 0, width
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_the_previews_settings_line_up(tab, language):
+    """Scan text size, Overlay theme, Not in a ship and Drawer hotkey under
+    the picture: their names start at one place, their controls at another,
+    all as wide as the widest of them and no wider, and Transparency, Follow
+    my ship and Clear beside them at a third. Each started right after its
+    own name, so no two lined up (the user's screenshot, 2026-12-22)."""
+    i18n.set_language(language)
+    tab.retranslate_ui()
+    tab.resize(2600, 900)
+    tab.show()
+    QTest.qWait(60)
+
+    def left(widget):
+        return widget.mapTo(tab, QPoint(0, 0)).x()
+
+    names = [tab._size_label, tab._theme_label, tab._not_in_ship_label, tab._hotkey_label]
+    combos = [tab._size_combo, tab._theme_combo, tab._not_in_ship_combo]
+    controls = [*combos, tab._hotkey_edit]
+    beside = [tab._transparency_label, tab._follow_ship, tab._hotkey_clear]
+    assert len({left(name) for name in names}) == 1
+    assert len({left(control) for control in controls}) == 1
+    widest = max(HOTKEY_EDIT_WIDTH, *(combo.sizeHint().width() for combo in combos))
+    assert {control.width() for control in controls} == {widest}
+    assert len({left(widget) for widget in beside}) == 1
+    assert left(controls[0]) >= left(names[0]) + max(n.sizeHint().width() for n in names)
+    assert left(beside[0]) >= left(controls[0]) + widest + BESIDE_GAP
+    # Preview Overlay ends the hotkey's row, at the right where the Transparency
+    # row ends, rather than on a line of its own under it (the user, r1).
+
+    def middle(widget):
+        return widget.mapTo(tab, QPoint(0, widget.height() // 2)).y()
+
+    sample, value = tab._sample_btn, tab._transparency_value
+    assert abs(middle(sample) - middle(tab._hotkey_edit)) <= 2
+    assert left(sample) > left(tab._hotkey_clear) + tab._hotkey_clear.width()
+    assert left(sample) + sample.width() >= left(value) + value.width()
+
+
 def test_a_drop_down_on_its_own_is_never_squeezed_under_its_text(qapp):
     """Qt works the least width out once, here before there is a choice."""
     picker = RowPicker()
@@ -840,9 +901,11 @@ def test_the_columns_stack_where_both_do_not_fit(tab):
     Nothing ever runs off to the side."""
     side, stacked = QBoxLayout.Direction.LeftToRight, QBoxLayout.Direction.TopToBottom
     area = tab.findChild(QScrollArea)
-    # The tests' font is so wide that the row under the picture would keep it
-    # from ever getting smaller.
+    # The tests' font is so wide that the rows under the picture would keep it
+    # from ever getting smaller: Transparency's, and the hotkey's, which ends
+    # in Preview Overlay.
     tab._transparency_slider.setFixedWidth(10)
+    tab._sample_btn.setFixedWidth(10)
     tab.show()
 
     def at(width):

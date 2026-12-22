@@ -62,6 +62,9 @@ TELEMETRY_SWITCHES = tuple(DRAWER_SECTION_PREFIX + name for name in READINGS_TAB
 # The two with nothing to show without telemetry: Info has its clock and timer.
 NEED_TELEMETRY = TELEMETRY_SWITCHES[:2]
 LAYOUTS_SWITCH = DRAWER_SECTION_PREFIX + LAYOUTS_TAB
+# Show Tag Builder tags puts the tags on Crafting's item names, so it sits in
+# under Crafting's row and greys out with it.
+CRAFTING_SWITCH = DRAWER_SECTION_PREFIX + "crafting"
 # The rows of "Overlay features" that are no drawer tab, and their icons
 # (``overlay_tab_widgets.ROW_ICONS`` names; a drawer tab's is its own name).
 SHOWS_ICONS = {AppSettings.SCO_SCAN_DECODER: "scan", AppSettings.SCO_DRAWER: "drawer",
@@ -95,6 +98,29 @@ CHECK_TEXT_INDENT = 22
 LAYOUT_LIST_HEIGHT = 110
 # The Transparency slider's width (#634).
 TRANSPARENCY_SLIDER_WIDTH = 130
+# The gap before what sits beside a Preview setting's control (Transparency,
+# Follow my ship, Clear), on top of the layout's own spacing.
+BESIDE_GAP = 16
+
+
+def _add_setting(grid: QGridLayout, row: int, label: QLabel, control: QWidget,
+                 *beside: QWidget, end: Optional[QWidget] = None) -> None:
+    """One of the Preview's settings on *row* of *grid*: its name in the first
+    column, its control in the second, which makes every control there as wide
+    as the widest, and *beside* after a gap in the third. So the names, the
+    controls and what sits beside them each start at one place. *end* goes
+    at the row's right end."""
+    grid.addWidget(label, row, 0)
+    grid.addWidget(control, row, 1)
+    if beside or end is not None:
+        line = QHBoxLayout()
+        line.addSpacing(BESIDE_GAP)
+        for widget in beside:
+            line.addWidget(widget)
+        line.addStretch()
+        if end is not None:
+            line.addWidget(end)
+        grid.addLayout(line, row, 2)
 
 
 def hotkey_problem_text(problem: str) -> str:
@@ -139,6 +165,11 @@ class HotkeyEdit(QLineEdit):
 
     recorded = pyqtSignal(str)
     refused = pyqtSignal()
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        # Room for a long combination, not a line edit's stock width, which
+        # depends on the font and made it wider than the drop-downs above it.
+        return QSize(HOTKEY_EDIT_WIDTH, super().sizeHint().height())
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -763,6 +794,8 @@ class OverlayTab(QWidget):
             self._add_row(grid, DRAWER_SECTION_PREFIX + name,
                           self._tab_controls(name) if name != LAYOUTS_TAB else None,
                           inset=TAB_INSET)
+            if DRAWER_SECTION_PREFIX + name == CRAFTING_SWITCH:
+                self._add_tab_option(grid, AppSettings.SCO_ITEM_TAGS)
         self._add_row(grid, AppSettings.SCO_LIVE_BLUEPRINT_WATCH)
         grid.setRowStretch(grid.rowCount(), 1)
         return box
@@ -790,6 +823,18 @@ class OverlayTab(QWidget):
         if end is not None:
             line.addWidget(end)
         grid.addLayout(line, row, 1)
+        grid.setRowMinimumHeight(row, ROW_HEIGHT)
+
+    def _add_tab_option(self, grid: QGridLayout, name: str) -> None:
+        """A switch for how the drawer tab above it shows, in under that tab's
+        row: no icon and no line of its own, since its tooltip says it all.
+        It spans both columns, so a long name never widens the first."""
+        row = grid.rowCount()
+        cell = QHBoxLayout()
+        cell.setContentsMargins(2 * TAB_INSET, 0, 0, 0)
+        cell.addWidget(self._new_switch(name))
+        cell.addStretch()
+        grid.addLayout(cell, row, 0, 1, 2)
         grid.setRowMinimumHeight(row, ROW_HEIGHT)
 
     def _area_controls(self) -> QWidget:
@@ -955,67 +1000,52 @@ class OverlayTab(QWidget):
         self._picture.position_picked.connect(
             lambda position: self._save_pick(AppSettings.set_sco_drawer_position, position))
         rows.addWidget(self._picture)
-        line = QHBoxLayout()
+        # Scan text size, the theme rows and the hotkey: their names in one
+        # column and their controls in the next, so that they line up.
+        settings = QGridLayout()
+        settings.setColumnStretch(2, 1)
         self._size_label = QLabel()
-        line.addWidget(self._size_label)
         self._size_combo = self._picker(
             AppSettings.SCO_LABEL_SIZES, AppSettings.get_sco_label_size(),
             lambda size: self._save_pick(AppSettings.set_sco_label_size, size))
-        line.addWidget(self._size_combo)
-        line.addSpacing(16)
         self._transparency_label = QLabel()
-        line.addWidget(self._transparency_label)
         self._transparency_slider = TransparencySlider()
         self._transparency_slider.setFixedWidth(TRANSPARENCY_SLIDER_WIDTH)
         self._transparency_slider.set_opacity(AppSettings.get_sco_panel_opacity())
         self._transparency_slider.valueChanged.connect(self._on_transparency_moved)
         self._transparency_slider.sliderReleased.connect(self._save_opacity)
-        line.addWidget(self._transparency_slider)
         self._transparency_value = QLabel()
-        line.addWidget(self._transparency_value)
-        line.addStretch()
-        rows.addLayout(line)
-        self._build_theme_rows(rows)
-        rows.addLayout(self._hotkey_row())
-        rows.addWidget(self._hotkey_problem)
-        line = QHBoxLayout()
-        line.addWidget(self._new_switch(AppSettings.SCO_ITEM_TAGS))
-        line.addStretch()
+        _add_setting(settings, 0, self._size_label, self._size_combo, self._transparency_label,
+                     self._transparency_slider, self._transparency_value)
+        self._build_theme_rows(settings, 1)
+        # Preview Overlay ends the hotkey's row, so the box has no line under
+        # its settings for one button.
         self._sample_btn = QPushButton()
         self._sample_btn.setStyleSheet(f"font-weight: bold; padding: 5px {BUTTON_GAP}px;")
         self._sample_btn.clicked.connect(self.sample_requested)
         self._sample_left = 0
-        line.addWidget(self._sample_btn)
-        rows.addLayout(line)
+        self._build_hotkey_row(settings, 3, end=self._sample_btn)
+        rows.addLayout(settings)
+        rows.addWidget(self._hotkey_problem)
         rows.addStretch()
         return box
 
-    def _build_theme_rows(self, rows: QVBoxLayout) -> None:
+    def _build_theme_rows(self, settings: QGridLayout, row: int) -> None:
         """The overlay theme (#715): its own pick, Follow my ship, and the
-        theme when not in a ship."""
-        line = QHBoxLayout()
+        theme when not in a ship, as rows *row* and *row* + 1 of *settings*."""
         self._theme_label = QLabel()
-        line.addWidget(self._theme_label)
         self._theme_combo = self._picker(
             sco_themes.THEME_CHOICES, AppSettings.get_sco_theme(),
             lambda theme: self._save_pick(AppSettings.set_sco_theme, theme))
-        line.addWidget(self._theme_combo)
-        line.addSpacing(16)
         self._follow_ship = QCheckBox()
         self._follow_ship.setChecked(AppSettings.get_sco_theme_follow_ship())
         self._follow_ship.toggled.connect(self._on_follow_ship_toggled)
-        line.addWidget(self._follow_ship)
-        line.addStretch()
-        rows.addLayout(line)
-        line = QHBoxLayout()
+        _add_setting(settings, row, self._theme_label, self._theme_combo, self._follow_ship)
         self._not_in_ship_label = QLabel()
-        line.addWidget(self._not_in_ship_label)
         self._not_in_ship_combo = self._picker(
             sco_themes.NOT_IN_SHIP_CHOICES, AppSettings.get_sco_theme_not_in_ship(),
             lambda theme: self._save_pick(AppSettings.set_sco_theme_not_in_ship, theme))
-        line.addWidget(self._not_in_ship_combo)
-        line.addStretch()
-        rows.addLayout(line)
+        _add_setting(settings, row + 1, self._not_in_ship_label, self._not_in_ship_combo)
 
     def _on_follow_ship_toggled(self, on: bool) -> None:
         AppSettings.set_sco_theme_follow_ship(on)
@@ -1098,13 +1128,17 @@ class OverlayTab(QWidget):
     def _save_opacity(self) -> None:
         AppSettings.set_sco_panel_opacity(self._transparency_slider.opacity())
 
-    def _hotkey_row(self) -> QHBoxLayout:
+    def _build_hotkey_row(self, settings: QGridLayout, row: int,
+                          end: Optional[QWidget] = None) -> None:
         """The keys that open the drawer (one combination: a key with Ctrl, Alt
-        or Win, and Shift if wanted, or an F key or Pause alone), and, when they
-        cannot be used, why."""
+        or Win, and Shift if wanted, or an F key or Pause alone), as row *row*
+        of *settings* with *end* at its right end, and, when they cannot be
+        used, why (put under it by the caller)."""
         self._hotkey_label = QLabel()
         self._hotkey_edit = HotkeyEdit()
-        self._hotkey_edit.setFixedWidth(HOTKEY_EDIT_WIDTH)
+        # Never narrower than its size hint, and as wide as the drop-downs
+        # above it where they are wider.
+        self._hotkey_edit.setMinimumWidth(HOTKEY_EDIT_WIDTH)
         self._hotkey_edit.set_sequence(AppSettings.get_sco_drawer_hotkey())
         self._hotkey_edit.recorded.connect(self._on_hotkey_recorded)
         self._hotkey_edit.refused.connect(lambda: self.set_hotkey_problem(HOTKEY_UNSUPPORTED))
@@ -1114,12 +1148,8 @@ class OverlayTab(QWidget):
         # The box takes every key as the hotkey, so this is how it is emptied.
         self._hotkey_clear = RowButton(BUTTON_WIDTH)
         self._hotkey_clear.clicked.connect(self._hotkey_edit.clear_hotkey)
-        row = QHBoxLayout()
-        row.addWidget(self._hotkey_label)
-        row.addWidget(self._hotkey_edit)
-        row.addWidget(self._hotkey_clear)
-        row.addStretch()
-        return row
+        _add_setting(settings, row, self._hotkey_label, self._hotkey_edit, self._hotkey_clear,
+                     end=end)
 
     def _on_hotkey_recorded(self, sequence: str) -> None:
         AppSettings.set_sco_drawer_hotkey(sequence)
@@ -1200,9 +1230,10 @@ class OverlayTab(QWidget):
         # The sound picker hangs under the "Play sound" switch.
         for widget in (self._sound_combo, self._sound_preview):
             widget.setEnabled(decoder_on and self._is_on(SOUND_ALERT))
-        for widget in (self._checks[AppSettings.SCO_ITEM_TAGS], self._picture,
-                       self._picture_hint, self._hotkey_label, self._hotkey_edit):
+        for widget in (self._picture, self._picture_hint, self._hotkey_label, self._hotkey_edit):
             widget.setEnabled(drawer_on)
+        self._checks[AppSettings.SCO_ITEM_TAGS].setEnabled(
+            drawer_on and self._is_on(CRAFTING_SWITCH))
         following = self._follow_ship.isChecked()
         for widget in (self._not_in_ship_label, self._not_in_ship_combo):
             widget.setEnabled(following)
