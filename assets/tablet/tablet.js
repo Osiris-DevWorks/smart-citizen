@@ -20,6 +20,7 @@
   let meta = null;
   let metaText = "";
   let version = 0;
+  let asked = "";
   let tabs = {};
   let current = localStorage.getItem("scoTablet.tab") || "";
   const opened = new Map();    // tree row id -> open
@@ -44,7 +45,12 @@
   async function poll() {
     for (;;) {
       try {
-        const url = `/state?v=${version}&tabs=${encodeURIComponent(wanted().join(","))}`;
+        const asking = wanted().join(",");
+        // Tabs not asked for last time come whole, even when nothing changed
+        // (the first answer names the tabs before the page knows which shows).
+        if (asking !== asked) version = 0;
+        asked = asking;
+        const url = `/state?v=${version}&tabs=${encodeURIComponent(asking)}`;
         const answer = await fetch(url, { cache: "no-store" });
         if (answer.status === 200) {
           const body = await answer.json();
@@ -87,6 +93,11 @@
     takeFont(next.font);
     full.title = next.texts.fullscreen;
     full.setAttribute("aria-label", next.texts.fullscreen);
+    for (const [id, text] of [["zoomin", next.texts.zoom_in], ["zoomout", next.texts.zoom_out]]) {
+      const button = document.getElementById(id);
+      button.title = text;
+      button.setAttribute("aria-label", text);
+    }
     drawTabs();
   }
 
@@ -147,10 +158,10 @@
       content = el("div", { class: "combined", style: `--parts: ${tab.parts.length}` });
       for (const part of tab.parts) {
         const label = (meta.tabs.find((t) => t.name === part) || { label: part }).label;
-        content.append(el("section", {}, el("h2", {}, label), draw(tabs[part], part)));
+        content.append(el("section", {}, el("h2", {}, label), drawTab(tabs[part], part)));
       }
     } else {
-      content = draw(tabs[tab.name], tab.name);
+      content = drawTab(tabs[tab.name], tab.name);
     }
     const old = page.firstElementChild;
     if (old) morph(old, content);
@@ -193,6 +204,49 @@
       else old.append(kid);
     });
     for (const extra of olds.slice(freshes.length)) extra.remove();
+  }
+
+  // The Ship, Player and Info tabs are cut into blocks at their headings:
+  // the part above the first heading (the ship's name, speed and shield ring)
+  // and one block a heading. tablet.css lays the blocks out for the shape of
+  // the screen: side by side in landscape, one under another in portrait.
+  const BLOCKED_TABS = new Set(["ship", "player", "info"]);
+  const BLOCK_HEADING = "scoTelemetryHeading";
+  // The Ship tab stays one block: in landscape its groups (state, power...)
+  // go on under the Boost bar, beside the shield ring.
+  const ONE_BLOCK_TABS = new Set(["ship"]);
+
+  // The ship's state as icons (sco_telemetry.ShipSection.state_parts), each
+  // named by its text; a dimmed one is off.
+  const STATE_ICONS = {
+    flying: '<path d="M12 3 19 20 12 16 5 20Z"/>',
+    landed: '<path d="M12 4 17 15 12 12.5 7 15Z"/><path d="M3 20H21"/>',
+    gear_up: '<path d="M12 9V2M9 5l3-3 3 3"/><circle cx="12" cy="16" r="4"/>',
+    gear_down: '<path d="M12 2v7M9 6l3 3 3-3"/><circle cx="12" cy="16" r="4"/>',
+    lights_on: '<circle cx="12" cy="10" r="5"/><path d="M10 17h4M10 20h4M12 1.5V3M3 10h1.5M19.5 10H21M5.6 3.6l1 1M18.4 3.6l-1 1"/>',
+    lights_off: '<circle cx="12" cy="10" r="5"/><path d="M10 17h4M10 20h4"/>',
+    doors_locked: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+    doors_unlocked: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 7.7-1.5"/>',
+    decoys: '<circle cx="12" cy="12" r="2"/><path d="M12 3v4M12 17v4M3 12h4M17 12h4M5.6 5.6l2.9 2.9M15.5 15.5l2.9 2.9M5.6 18.4l2.9-2.9M15.5 8.5l2.9-2.9"/>',
+    noise: '<path d="M4 9h4l5-4v14l-5-4H4Z"/><path d="M16 9a4 4 0 0 1 0 6M18.5 6.5a7.5 7.5 0 0 1 0 11"/>',
+  };
+  const STATE_OFF = new Set(["lights_off", "doors_unlocked"]);
+
+  function drawTab(node, tab) {
+    if (!node || !BLOCKED_TABS.has(tab) || node.t !== "col") return draw(node, tab);
+    const blocks = el("div", { class: "blocks" });
+    let block = el("div", { class: "block hero" });
+    for (const kid of node.kids || []) {
+      if (kid.t === "label" && kid.name === BLOCK_HEADING && !ONE_BLOCK_TABS.has(tab)) {
+        if (block.childNodes.length) blocks.append(block);
+        block = el("div", { class: "block" });
+      }
+      block.append(draw(kid, tab));
+    }
+    if (block.childNodes.length) blocks.append(block);
+    // The box around is what the layout measures (a container query cannot
+    // change the box it measures).
+    return el("div", { class: "blockbox" }, blocks);
   }
 
   function draw(node, tab) {
@@ -260,11 +314,11 @@
     rose(node) {
       const ns = "http://www.w3.org/2000/svg";
       const svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("viewBox", "0 0 64 64");
+      svg.setAttribute("viewBox", "0 0 80 80");
       svg.setAttribute("class", "rose");
-      const point = (deg) => {
+      const point = (deg, r = 27) => {
         const rad = (deg * Math.PI) / 180;
-        return [32 + 27 * Math.cos(rad), 32 - 27 * Math.sin(rad)];
+        return [40 + r * Math.cos(rad), 40 - r * Math.sin(rad)];
       };
       for (const [start, span, face, color] of node.arcs) {
         const [x1, y1] = point(start);
@@ -277,12 +331,23 @@
         path.setAttribute("stroke-width", "5");
         path.setAttribute("stroke-linecap", "round");
         svg.append(path);
+        // The face's percent just outside its arc, as the drawer shows it.
+        const [tx, ty] = point(start + span / 2, 35.5);
+        const text = document.createElementNS(ns, "text");
+        text.setAttribute("x", String(tx));
+        text.setAttribute("y", String(ty));
+        text.setAttribute("fill", color);
+        text.setAttribute("font-size", "5");
+        text.setAttribute("text-anchor", "middle");
+        text.setAttribute("dominant-baseline", "central");
+        text.textContent = `${Math.round(face * 100)} %`;
+        svg.append(text);
       }
       // The ship's own top view sits inside the ring as an <img> beside the
       // <svg>, so morph() keeps it and the tablet does not fetch it again.
       if (!node.top) {
         const hull = document.createElementNS(ns, "polygon");
-        hull.setAttribute("points", "32,20 40,42 32,37 24,42");
+        hull.setAttribute("points", "40,28 48,50 40,45 32,50");
         hull.setAttribute("fill", "none");
         hull.setAttribute("stroke", node.color);
         hull.setAttribute("stroke-width", "1.4");
@@ -292,6 +357,20 @@
       if (node.top) box.append(el("img", { class: "top", src: node.top, alt: "" }));
       box.append(svg);
       return box;
+    },
+    states(node) {
+      const row = el("div", { class: "states" });
+      for (const item of node.items) {
+        const chip = el("span", { class: STATE_OFF.has(item.icon) ? "state off" : "state",
+          title: item.text, "aria-label": item.text, role: "img" });
+        const icon = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        icon.setAttribute("viewBox", "0 0 24 24");
+        icon.innerHTML = STATE_ICONS[item.icon] || "";
+        chip.append(icon);
+        if (item.count !== null && item.count !== undefined) chip.append(el("b", {}, String(item.count)));
+        row.append(chip);
+      }
+      return row;
     },
     maker(node) {
       const row = el("div", { class: "maker" });
@@ -482,6 +561,69 @@
     document.addEventListener("pointerup", enterFull, { once: true, capture: true });
     showFullButton();
   }
+
+  // Pinch to zoom: two fingers make the tab's page bigger or smaller and it
+  // lays itself out again at that size (the tabs bar keeps its size). The
+  // browser's own pinch only magnifies, so it is held off; each tablet keeps
+  // its own zoom. A double tap with two fingers goes back to 100 %.
+  const ZOOM_KEY = "scoTablet.zoom";
+  const ZOOM_MIN = 0.6;
+  const ZOOM_MAX = 2.5;
+  const zoomTip = el("div", { id: "zoomtip", hidden: "" });
+  document.body.append(zoomTip);
+  let zoom = clampZoom(Number(localStorage.getItem(ZOOM_KEY)) || 1);
+  let pinch = null;
+  let tipTimer = 0;
+  let lastTwoTap = 0;
+
+  function clampZoom(value) {
+    return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 20) / 20));
+  }
+
+  function setZoom(value, show) {
+    zoom = clampZoom(value);
+    page.style.zoom = zoom === 1 ? "" : String(zoom);
+    localStorage.setItem(ZOOM_KEY, String(zoom));
+    if (!show) return;
+    zoomTip.textContent = `${Math.round(zoom * 100)} %`;
+    zoomTip.hidden = false;
+    clearTimeout(tipTimer);
+    tipTimer = setTimeout(() => { zoomTip.hidden = true; }, 900);
+  }
+
+  function spread(touches) {
+    return Math.hypot(touches[0].clientX - touches[1].clientX,
+      touches[0].clientY - touches[1].clientY);
+  }
+
+  document.addEventListener("touchstart", (event) => {
+    if (event.touches.length !== 2) return;
+    pinch = { from: spread(event.touches), zoom, moved: false };
+  }, { passive: true });
+  document.addEventListener("touchmove", (event) => {
+    if (!pinch || event.touches.length !== 2) return;
+    event.preventDefault();
+    const ratio = spread(event.touches) / (pinch.from || 1);
+    if (Math.abs(ratio - 1) > 0.04) pinch.moved = true;
+    if (pinch.moved) setZoom(pinch.zoom * ratio, true);
+  }, { passive: false });
+  document.addEventListener("touchend", (event) => {
+    if (!pinch || event.touches.length) return;
+    if (!pinch.moved) {
+      const now = Date.now();
+      if (now - lastTwoTap < 400) setZoom(1, true);
+      lastTwoTap = now;
+    }
+    pinch = null;
+  });
+  // Safari pinches the whole page on these unless told not to.
+  for (const name of ["gesturestart", "gesturechange"]) {
+    document.addEventListener(name, (event) => event.preventDefault(), { passive: false });
+  }
+  // The same in steps of 10 %, for one hand or a tablet in a stand.
+  document.getElementById("zoomout").addEventListener("click", () => setZoom(zoom - 0.1, true));
+  document.getElementById("zoomin").addEventListener("click", () => setZoom(zoom + 0.1, true));
+  setZoom(zoom, false);
 
   function el(tag, attrs = {}, ...kids) {
     const node = document.createElement(tag);

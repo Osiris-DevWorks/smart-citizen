@@ -262,6 +262,16 @@ def test_the_page_asks_for_full_screen():
     assert b"requestFullscreen" in files["/tablet.js"]
 
 
+def test_the_page_zooms_with_buttons_and_a_pinch():
+    """The tabs bar has - and + beside full screen, named in the selected
+    language, and the page takes a two-finger pinch itself."""
+    files = sco_tablet.page_files()
+    assert b'id="zoomout"' in files["/"] and b'id="zoomin"' in files["/"]
+    assert b"touchmove" in files["/tablet.js"] and b"scoTablet.zoom" in files["/tablet.js"]
+    for key in ("sco.tablet_zoom_in", "sco.tablet_zoom_out"):
+        assert tr(key) != key
+
+
 def _ask(port, method, path, body=None):
     connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
     headers = {"Host": f"127.0.0.1:{port}", "Content-Type": "application/json"}

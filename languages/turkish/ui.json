@@ -5453,6 +5453,14 @@
     "tablet_fullscreen": {
       "ht": "",
       "at": "Tam ekran"
+    },
+    "tablet_zoom_in": {
+      "ht": "",
+      "at": "Yakınlaştır"
+    },
+    "tablet_zoom_out": {
+      "ht": "",
+      "at": "Uzaklaştır"
     }
   },
   "overlay": {

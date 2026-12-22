@@ -5453,6 +5453,14 @@
     "tablet_fullscreen": {
       "ht": "",
       "at": "Schermo intero"
+    },
+    "tablet_zoom_in": {
+      "ht": "",
+      "at": "Ingrandisci"
+    },
+    "tablet_zoom_out": {
+      "ht": "",
+      "at": "Riduci"
     }
   },
   "overlay": {
