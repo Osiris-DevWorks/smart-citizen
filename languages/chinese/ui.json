@@ -5449,6 +5449,10 @@
     "tablet_no_tabs": {
       "ht": "",
       "at": "没有开启任何抽屉标签页。请在 Smart Citizen 的叠加层标签页中开启。"
+    },
+    "tablet_fullscreen": {
+      "ht": "",
+      "at": "全屏"
     }
   },
   "overlay": {

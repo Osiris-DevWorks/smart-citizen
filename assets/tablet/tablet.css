@@ -12,13 +12,18 @@ html, body { margin: 0; background: var(--bg); color: var(--text);
 body { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
 #bar { position: sticky; top: 0; z-index: 5; background: var(--bg);
   border-bottom: 1px solid var(--edge); padding-top: env(safe-area-inset-top); }
-#tabs { display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto;
+#bar { display: flex; align-items: center; }
+#tabs { flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto;
   scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 #tabs::-webkit-scrollbar { display: none; }
 #tabs button { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 8px;
   border: 1px solid var(--accent); background: transparent; color: var(--accent);
   font-size: 16px; font-weight: 600; white-space: nowrap; }
 #tabs button[aria-selected="true"] { background: var(--accent); color: var(--bg); }
+#full { flex: 0 0 auto; width: 44px; height: 44px; margin-right: 10px; border-radius: 8px;
+  border: 1px solid var(--edge); background: transparent; color: var(--accent);
+  font-size: 22px; line-height: 1; }
+#full[hidden] { display: none; }
 #lost { padding: 10px 14px; background: #E85F4F; color: #fff; font-weight: 600; }
 #page { padding: 12px 14px 40px; }
 .empty { color: var(--secondary); padding: 30px 0; text-align: center; }

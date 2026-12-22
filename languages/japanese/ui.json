@@ -5449,6 +5449,10 @@
     "tablet_no_tabs": {
       "ht": "",
       "at": "有効なドロワーのタブがありません。Smart Citizenのオーバーレイタブで有効にしてください。"
+    },
+    "tablet_fullscreen": {
+      "ht": "",
+      "at": "全画面表示"
     }
   },
   "overlay": {

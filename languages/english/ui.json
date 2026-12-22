@@ -5213,6 +5213,10 @@
     "tablet_no_tabs": {
       "ht": "No drawer tabs are switched on. Turn some on in Smart Citizen's Overlay tab.",
       "at": ""
+    },
+    "tablet_fullscreen": {
+      "ht": "Full screen",
+      "at": ""
     }
   },
   "overlay": {

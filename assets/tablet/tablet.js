@@ -13,6 +13,7 @@
   const tabsNav = document.getElementById("tabs");
   const page = document.getElementById("page");
   const lost = document.getElementById("lost");
+  const full = document.getElementById("full");
 
   let meta = null;
   let metaText = "";
@@ -81,6 +82,8 @@
     root.setProperty("--accent", next.colors.accent);
     root.setProperty("--secondary", next.colors.secondary);
     document.querySelector('meta[name="theme-color"]').content = next.colors.background;
+    full.title = next.texts.fullscreen;
+    full.setAttribute("aria-label", next.texts.fullscreen);
     drawTabs();
   }
 
@@ -405,6 +408,39 @@
     if (entry) clearTimeout(entry.timer);
     send(tab, id, "text", control.value).then(() => send(tab, id, "submit"));
   });
+
+  // -- full screen ----------------------------------------------------------
+  // A browser goes full screen only on a tap, so the first tap anywhere does
+  // it, and the button beside the tabs does it again after the tablet left
+  // it. A page opened from the home screen is full screen already (the
+  // manifest asks for it), and a browser without the Fullscreen API (Safari
+  // on an iPhone) gets no button: there, Add to Home Screen does it.
+  const root = document.documentElement;
+  const goFull = root.requestFullscreen || root.webkitRequestFullscreen;
+  const isFull = () => Boolean(document.fullscreenElement || document.webkitFullscreenElement);
+  const fromHome = ["fullscreen", "standalone"].some(
+    (mode) => window.matchMedia(`(display-mode: ${mode})`).matches) || navigator.standalone === true;
+
+  function enterFull() {
+    if (!goFull || isFull()) return;
+    try {
+      const asked = goFull.call(root, { navigationUI: "hide" });
+      if (asked && asked.catch) asked.catch(() => {});
+    } catch (error) { /* the browser said no; the button stays */ }
+  }
+
+  function showFullButton() {
+    full.hidden = !goFull || fromHome || isFull();
+  }
+
+  if (goFull && !fromHome) {
+    full.textContent = "\u26F6";
+    full.addEventListener("click", enterFull);
+    document.addEventListener("fullscreenchange", showFullButton);
+    document.addEventListener("webkitfullscreenchange", showFullButton);
+    document.addEventListener("pointerup", enterFull, { once: true, capture: true });
+    showFullButton();
+  }
 
   function el(tag, attrs = {}, ...kids) {
     const node = document.createElement(tag);
