@@ -226,7 +226,12 @@ def fit_loadout(ship: MiningShip, saved, parts: MiningParts) -> list:
                    if isinstance(m, str)] if laser else []
         slots = laser.slots if laser else 0
         modules = (modules + [""] * slots)[:slots]
-        heads.append({"laser": laser.key if laser else stock, "modules": modules})
+        fitted = {"laser": laser.key if laser else stock, "modules": modules}
+        crafted = head.get("crafted")
+        if (laser is not None and laser.key == head.get("laser")
+                and isinstance(crafted, (int, float)) and crafted > 0):
+            fitted["crafted"] = float(crafted)
+        heads.append(fitted)
     return heads
 
 
@@ -239,11 +244,12 @@ class Head:
 
 def head_stats(head: dict, parts: MiningParts, active_on: bool) -> Head:
     """A head's power and resistance factor: its laser's times each module's
-    (an active module's only while *active_on*). An unknown laser has none."""
+    (an active module's only while *active_on*), the power times the head's
+    ``"crafted"`` bonus when it has one. An unknown laser has none."""
     laser = parts.lasers.get(head.get("laser", ""))
     if laser is None:
         return Head(0.0, 1.0)
-    power, resistance = laser.power, laser.resistance_factor
+    power, resistance = laser.power * head.get("crafted", 1.0), laser.resistance_factor
     for key in head.get("modules", []):
         module = parts.modules.get(key)
         if module is None or (module.active and not active_on):

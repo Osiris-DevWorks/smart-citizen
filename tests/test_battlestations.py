@@ -182,6 +182,18 @@ def test_only_a_saved_loadout_with_a_mining_block_counts(parts):
         assert bs.mining_loadout(answer, parts) is None
 
 
+def test_a_crafted_laser_brings_battlestations_bonus_not_its_power(parts):
+    answer = json.loads(json.dumps(PROSPECTOR))
+    head = answer["readout"]["mining"]["heads"][0]
+    head.update(quality=[800, 900], power={"min": 140, "max": 2808},
+                stock_power={"min": 117, "max": 2340})
+    assert bs.mining_loadout(answer, parts) == [
+        {"laser": mb.STOCK_S1_ARBOR, "modules": [""], "crafted": pytest.approx(1.2)}]
+    # Not crafted, or no stock power to compare with: no bonus.
+    assert bs.crafted_bonus(dict(head, quality=None)) == 1.0
+    assert bs.crafted_bonus({k: v for k, v in head.items() if k != "stock_power"}) == 1.0
+
+
 def test_names_match_without_the_part_words():
     assert bs.name_key("Arbor MH1 Mining Laser") == bs.name_key("Arbor MH1") == "arbormh1"
     assert bs.name_key("Rieger-C3 Mining Module") == bs.name_key("Rieger-C3 Module")

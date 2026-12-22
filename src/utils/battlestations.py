@@ -264,8 +264,9 @@ def _by_english(table: dict) -> dict:
 
 def mining_loadout(answer: Optional[dict], parts) -> Optional[list]:
     """The Resolver loadout in *answer*'s mining block: one
-    ``{"laser": key, "modules": [key or ""]}`` a head, in port order, or None
-    when it has no saved loadout, no mining block or no laser SCO knows.
+    ``{"laser": key, "modules": [key or ""]}`` a head, in port order, with
+    ``"crafted"`` (:func:`crafted_bonus`) on a crafted laser, or None when it
+    has no saved loadout, no mining block or no laser SCO knows.
     *parts* is ``mining_break.MiningParts``."""
     if answer is None or not is_saved_loadout(answer):
         return None
@@ -282,10 +283,31 @@ def mining_loadout(answer: Optional[dict], parts) -> Optional[list]:
         for module in head.get("modules") or []:
             name = module.get("name") if isinstance(module, dict) else ""
             fitted.append(modules.get(name_key(name or ""), "") if name else "")
-        loadout.append({"laser": laser, "modules": fitted})
+        fitted_head = {"laser": laser, "modules": fitted}
+        bonus = crafted_bonus(head)
+        if laser and bonus != 1.0:
+            fitted_head["crafted"] = bonus
+        loadout.append(fitted_head)
     if not any(head["laser"] for head in loadout):
         return None
     return loadout
+
+
+def _top_power(value) -> float:
+    top = value.get("max") if isinstance(value, dict) else None
+    return float(top) if isinstance(top, (int, float)) and top > 0 else 0.0
+
+
+def crafted_bonus(head: dict) -> float:
+    """What a crafted laser's slot qualities do to its power: Battlestations'
+    crafted power over its stock power, 1.0 for a laser not crafted or an
+    answer without both. Battlestations' powers come from the wiki, which can
+    be a patch behind, so the Resolver takes only this ratio and keeps the
+    power the game's own text gives."""
+    if not isinstance(head, dict) or head.get("quality") is None:
+        return 1.0
+    crafted, stock = _top_power(head.get("power")), _top_power(head.get("stock_power"))
+    return crafted / stock if crafted and stock else 1.0
 
 
 # -- keeping the token -----------------------------------------------------

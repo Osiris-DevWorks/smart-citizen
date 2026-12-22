@@ -134,6 +134,17 @@ def test_head_stats_multiply_and_count_active_modules_only_while_on(parts):
     assert mb.head_stats({"laser": "gone"}, parts, True) == mb.Head(0.0, 1.0)
 
 
+def test_a_crafted_laser_keeps_its_bonus_only_while_it_is_fitted(parts):
+    prospector = mb.SHIPS_BY_CLASS["MISC_Prospector"]
+    crafted = [{"laser": mb.STOCK_S1_ARBOR, "modules": [], "crafted": 1.2}]
+    fitted = mb.fit_loadout(prospector, crafted, parts)
+    assert fitted[0]["crafted"] == 1.2
+    assert mb.head_stats(fitted[0], parts, True).power == pytest.approx(1890 * 1.2)
+    # A laser that does not fit goes back to stock, without the bonus.
+    mole = mb.SHIPS_BY_CLASS["ARGO_MOLE"]
+    assert "crafted" not in mb.fit_loadout(mole, crafted, parts)[0]
+
+
 def test_power_needed_is_the_community_formula():
     # 10,000 kg at 30% with a +25% laser: R_eff 0.375.
     assert mb.power_needed(10000, 30, 1.25) == pytest.approx(10000 * 0.2 / 0.625)
