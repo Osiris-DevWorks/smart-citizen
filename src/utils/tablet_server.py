@@ -42,6 +42,10 @@ WATCHING_S = 5.0
 MAX_ACTION_BYTES = 16 * 1024
 # What a refused request may still send before the connection closes.
 DRAIN_BYTES, DRAIN_SECONDS = 1024 * 1024, 1.0
+# How long a program that is closing stays for the pages still open, so that
+# each hears it: a page asks every half second (tablet.js POLL_MS), and a
+# tablet saving power on its Wi-Fi gets each answer a little late.
+GOODBYE_S = 1.0
 
 # The files the page is made of: served path -> content type.
 PAGE_FILES = {
@@ -187,6 +191,13 @@ class TabletServer:
         return self.port
 
     def stop(self) -> None:
+        """Stop listening. A page still open is told at its next ask.
+
+        Its connection outlives the port, and its thread goes on answering
+        until the program ends, from here with 503 alone. Asking on a new
+        connection gets no answer at all, not even a refusal: Windows'
+        firewall drops what is sent to a port nobody listens on, and a
+        browser waits 21 seconds or more for one."""
         httpd, self._httpd = self._httpd, None
         if httpd is None:
             return
@@ -195,6 +206,10 @@ class TabletServer:
         if self._thread is not None:
             self._thread.join(2.0)
             self._thread = None
+        if self.watching():
+            # Not a daemon, so a program that is closing waits for it, with
+            # its window already gone. Nothing else does.
+            threading.Thread(target=time.sleep, args=(GOODBYE_S,), name="TabletGoodbye").start()
         with self._lock:
             self._seen.clear()
             self._wanted.clear()
@@ -345,8 +360,20 @@ def _handler_for(server: TabletServer):
                 return False
             return True
 
+        def _stopped(self) -> bool:
+            """Tell a page whose connection outlived ``stop()`` that the view
+            has stopped. The connection stays open, so the page also hears at
+            once when the view starts again."""
+            if server.running:
+                return False
+            self.send_response(503)
+            self.send_header("Content-Length", "0")
+            self.send_header("Cache-Control", "no-store")
+            self.end_headers()
+            return True
+
         def do_GET(self):  # noqa: N802 (the base class's name)
-            if not self._allowed():
+            if not self._allowed() or self._stopped():
                 return
             url = urlsplit(self.path)
             if url.path == "/state":
@@ -392,6 +419,8 @@ def _handler_for(server: TabletServer):
                 self._refuse(413 if length > MAX_ACTION_BYTES else 400)
                 return
             action = parse_action(self.rfile.read(length))
+            if self._stopped():        # its body is read, so the connection can stay
+                return
             if action is None:
                 self._refuse(400)
                 return
