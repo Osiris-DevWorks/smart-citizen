@@ -5581,6 +5581,10 @@
     "tablet_no_tabs": {
       "ht": "",
       "at": "Hiçbir çekmece sekmesi açık değil. Smart Citizen'ın Katman sekmesinden birkaçını açın."
+    },
+    "tablet_fullscreen": {
+      "ht": "",
+      "at": "Tam ekran"
     }
   },
   "overlay": {

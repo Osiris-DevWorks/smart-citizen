@@ -15,7 +15,7 @@ import pytest
 from src.utils import tablet_server as ts
 from src.utils.tablet_server import TabletServer
 
-FILES = {"/": b"<html>page</html>", "/tablet.js": b"// js", "/tablet.css": b"/* css */"}
+FILES = {path: f"file {path}".encode() for path in ts.PAGE_FILES}
 
 
 class Clock:

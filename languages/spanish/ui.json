@@ -5581,6 +5581,10 @@
     "tablet_no_tabs": {
       "ht": "",
       "at": "No hay pestañas del cajón activadas. Activa algunas en la pestaña Superposición de Smart Citizen."
+    },
+    "tablet_fullscreen": {
+      "ht": "",
+      "at": "Pantalla completa"
     }
   },
   "overlay": {

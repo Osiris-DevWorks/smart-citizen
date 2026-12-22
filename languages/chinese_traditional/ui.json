@@ -5581,6 +5581,10 @@
     "tablet_no_tabs": {
       "ht": "",
       "at": "沒有開啟任何抽屜分頁。請在 Smart Citizen 的疊加層分頁中開啟。"
+    },
+    "tablet_fullscreen": {
+      "ht": "",
+      "at": "全螢幕"
     }
   },
   "overlay": {

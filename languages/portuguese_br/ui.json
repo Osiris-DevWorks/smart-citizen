@@ -5581,6 +5581,10 @@
     "tablet_no_tabs": {
       "ht": "",
       "at": "Nenhuma aba da gaveta está ligada. Ligue algumas na aba Sobreposição do Smart Citizen."
+    },
+    "tablet_fullscreen": {
+      "ht": "",
+      "at": "Tela cheia"
     }
   },
   "overlay": {

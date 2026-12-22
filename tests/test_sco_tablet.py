@@ -211,6 +211,19 @@ def test_the_page_files_are_bundled():
     assert b"/state" in files["/tablet.js"] and b"/action" in files["/tablet.js"]
 
 
+def test_the_page_asks_for_full_screen():
+    """Opened from a home screen the page is full screen (its manifest), and in
+    a browser the first tap or the button beside the tabs makes it so."""
+    files = sco_tablet.page_files()
+    assert b'href="/manifest.webmanifest"' in files["/"]
+    assert b'id="full"' in files["/"]
+    manifest = json.loads(files["/manifest.webmanifest"])
+    assert manifest["display"] == "fullscreen" and manifest["start_url"] == "/"
+    for icon in manifest["icons"]:
+        assert files[icon["src"]].startswith(b"\x89PNG")
+    assert b"requestFullscreen" in files["/tablet.js"]
+
+
 def _ask(port, method, path, body=None):
     connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
     headers = {"Host": f"127.0.0.1:{port}", "Content-Type": "application/json"}

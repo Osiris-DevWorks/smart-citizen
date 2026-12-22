@@ -48,6 +48,9 @@ PAGE_FILES = {
     "/": "text/html; charset=utf-8",
     "/tablet.js": "text/javascript; charset=utf-8",
     "/tablet.css": "text/css; charset=utf-8",
+    "/manifest.webmanifest": "application/manifest+json; charset=utf-8",
+    "/icon-192.png": "image/png",
+    "/icon-512.png": "image/png",
 }
 
 Action = dict

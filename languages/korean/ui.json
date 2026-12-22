@@ -5581,6 +5581,10 @@
     "tablet_no_tabs": {
       "ht": "",
       "at": "켜진 서랍 탭이 없습니다. Smart Citizen의 오버레이 탭에서 켜세요."
+    },
+    "tablet_fullscreen": {
+      "ht": "",
+      "at": "전체 화면"
     }
   },
   "overlay": {

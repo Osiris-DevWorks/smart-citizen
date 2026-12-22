@@ -40,6 +40,8 @@ TEST_SECTIONS: list[dict] = [
         "items": [
             "On the Overlay tab open Tablet view, tick its box and start the overlay: a QR code and an address like http://192.168.x.x:8765 show.",
             "Scan the QR code with a tablet or phone on the same Wi-Fi: its browser opens the drawer's tabs. If Windows asks about private networks, allow it.",
+            "Tap anywhere on the tablet's page: it goes full screen. Leave full screen: a full-screen button shows beside the tabs and brings it back.",
+            "On an iPhone, Share > Add to Home Screen in Safari, then open Smart Citizen from the new icon: it opens with no browser bar.",
             "Each tab you switched on in the drawer has a button along the top, plus Ship + Player + Info. Tap each one: it shows what the drawer shows.",
             "On a tablet held sideways, Ship + Player + Info sit side by side. Turn it upright: they stack, and the tab and scroll stay where they were.",
             "On the tablet, type in the Crafting search: the list narrows, the keyboard stays up, and the drawer on the PC shows the same search.",

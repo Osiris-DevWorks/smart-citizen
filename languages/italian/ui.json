@@ -5581,6 +5581,10 @@
     "tablet_no_tabs": {
       "ht": "",
       "at": "Nessuna scheda del cassetto è attiva. Attivane alcune nella scheda Overlay di Smart Citizen."
+    },
+    "tablet_fullscreen": {
+      "ht": "",
+      "at": "Schermo intero"
     }
   },
   "overlay": {

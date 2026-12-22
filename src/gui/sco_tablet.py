@@ -48,7 +48,8 @@ logger = logging.getLogger(__name__)
 PUBLISH_MS = 500
 # The page's files, by the path they are served at.
 PAGE_FOLDER = "assets/tablet"
-PAGE_SOURCES = {"/": "index.html", "/tablet.js": "tablet.js", "/tablet.css": "tablet.css"}
+PAGE_SOURCES = {path: path.lstrip("/") for path in PAGE_FILES if path != "/"}
+PAGE_SOURCES["/"] = "index.html"
 # The combined view of the three telemetry tabs, a tab of the page's own.
 COMBINED_TAB = "combined"
 COMBINED_PARTS = ("ship", "player", "info")
@@ -454,7 +455,8 @@ class TabletView(QObject):
                 "colors": {"background": colors.background, "text": colors.text,
                            "accent": colors.accent, "secondary": colors.secondary},
                 "texts": {"title": "Smart Citizen", "lost": tr("sco.tablet_lost"),
-                          "none": tr("sco.tablet_no_tabs")}}
+                          "none": tr("sco.tablet_no_tabs"),
+                          "fullscreen": tr("sco.tablet_fullscreen")}}
 
     def publish(self) -> None:
         """Read the tabs a tablet shows and hand them to the server."""
