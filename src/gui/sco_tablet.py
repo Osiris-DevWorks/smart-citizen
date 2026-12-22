@@ -37,7 +37,7 @@ from PyQt6.QtWidgets import (
 from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS
 from src.gui.sco_telemetry import (
     CAUTION_COLOR, GEAR_NAME, NOMINAL_COLOR, WARNING_COLOR, LevelBar, MakerHeader, ShieldRose,
-    shield_color,
+    STATE_PARTS_PROPERTY, shield_color,
 )
 from src.utils.exec_hangar import LIGHT_GREEN, LIGHT_RED
 from src.utils.i18n import tr
@@ -292,6 +292,10 @@ class Snapshot:
         return None
 
     def _label(self, label: QLabel) -> Optional[dict]:
+        parts = label.property(STATE_PARTS_PROPERTY)
+        if parts:                       # the ship's state: icons on a tablet
+            return {"t": "states", "items": [
+                {"icon": icon, "text": text, "count": count} for icon, text, count in parts]}
         text = plain_text(label)
         hangar = label.property("hangar")
         if not text.strip() and not hangar:
@@ -511,7 +515,9 @@ class TabletView(QObject):
                 "font": heading_font(colors),
                 "texts": {"title": "Smart Citizen", "lost": tr("sco.tablet_lost"),
                           "none": tr("sco.tablet_no_tabs"),
-                          "fullscreen": tr("sco.tablet_fullscreen")}}
+                          "fullscreen": tr("sco.tablet_fullscreen"),
+                          "zoom_in": tr("sco.tablet_zoom_in"),
+                          "zoom_out": tr("sco.tablet_zoom_out")}}
 
     def publish(self) -> None:
         """Read the tabs a tablet shows and hand them to the server."""

@@ -5593,6 +5593,14 @@
     "tablet_fullscreen": {
       "ht": "",
       "at": "전체 화면"
+    },
+    "tablet_zoom_in": {
+      "ht": "",
+      "at": "확대"
+    },
+    "tablet_zoom_out": {
+      "ht": "",
+      "at": "축소"
     }
   },
   "overlay": {

@@ -5593,6 +5593,14 @@
     "tablet_fullscreen": {
       "ht": "",
       "at": "全画面表示"
+    },
+    "tablet_zoom_in": {
+      "ht": "",
+      "at": "拡大"
+    },
+    "tablet_zoom_out": {
+      "ht": "",
+      "at": "縮小"
     }
   },
   "overlay": {

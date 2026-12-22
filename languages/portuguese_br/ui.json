@@ -5593,6 +5593,14 @@
     "tablet_fullscreen": {
       "ht": "",
       "at": "Tela cheia"
+    },
+    "tablet_zoom_in": {
+      "ht": "",
+      "at": "Aumentar zoom"
+    },
+    "tablet_zoom_out": {
+      "ht": "",
+      "at": "Diminuir zoom"
     }
   },
   "overlay": {
