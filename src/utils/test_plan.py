@@ -55,6 +55,14 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "4.1.0: Overlay tab, Preview settings lined up (#721)",
+        "items": [
+            "Open the Overlay tab: under the Preview picture, the names of the settings line up, their boxes are one width, and Preview Overlay is at the end of the Drawer hotkey row.",
+            "Untick Crafting: Show Tag Builder tags, right under it, greys out. Tick Crafting again: it is as you left it.",
+            "Switch the app to German: the Preview settings still line up, and nothing is cut off.",
+        ],
+    },
+    {
         "title": "4.0.1: easier Overlay tab and Set scan area (#656)",
         "items": [
             "Open the Overlay tab: the top says Overlay is off. Click Start Overlay with the game closed: it says Overlay is on, waiting for Star Citizen.",
