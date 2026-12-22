@@ -9,9 +9,11 @@ game. The Tag Builder had the same trap until #215.
 
 Now generation, Apply Enhancements, Export Settings and Preview Apply save
 pending ticks first (EnhancementsTab.apply_pending_category_changes), leaving
-the tab keeps them, closing without using them drops them, and a pending tick
-keeps Apply Enhancements red. On the tab's bar (4.0.1) a category ticked lights
-Generate, one only unticked offers Apply Enhancements, and ticks put back put
+the tab keeps them, closing without using them drops them, and a pending untick
+keeps Apply Enhancements red, also beside a category ticked on, while a tick on
+alone leaves it to the check, Generate being its step (4.1.0). On the tab's bar
+(4.0.1) a category ticked lights Generate, one only unticked offers Apply
+Enhancements, and ticks put back put
 the bar back as it was. That small Apply button is gone. The tab
 tests use a real EnhancementsTab on redirected settings, as
 tests/test_tag_config_staleness_startup.py does. Some window tests drive the
@@ -35,6 +37,7 @@ from tests.gui_window import build_main_window, retire_main_window, seed_strings
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
 COMMODITIES = "commodities"
+SHIPS = "ships"
 
 
 @pytest.fixture
@@ -377,16 +380,22 @@ class TestAPendingTickLightsApply:
     """Apply Enhancements saves pending ticks first, so a pending tick is a
     change it would write: it must not stay green and greyed out."""
 
+    @staticmethod
+    def _loaded_with_apply_green(window) -> None:
+        """The first load done and the game matching it, so Apply is green.
+        The load starts the check the test has patched in."""
+        seed_strings("k_one=Mine\n")
+        window.perform_merge_and_reload()    # the first load
+        window._initial_load_done = True
+        window._apply_applied_state_verdict(True)    # the game matches
+
     def test_an_untick_turns_a_green_apply_red_and_ticking_back_checks_again(
             self, window, monkeypatch):
         checks = []
         monkeypatch.setattr(window, "_refresh_apply_dirty_after_reload",
                             lambda: checks.append("check"))
-        seed_strings("k_one=Mine\n")
-        window.perform_merge_and_reload()    # the first load
+        self._loaded_with_apply_green(window)
         checks.clear()
-        window._initial_load_done = True
-        window._apply_applied_state_verdict(True)    # the game matches
         assert window.apply_btn.isEnabled() is False
         box = window.enhancements_tab._enhancements_checkboxes[COMMODITIES]
 
@@ -435,6 +444,52 @@ class TestAPendingTickLightsApply:
         window._apply_applied_state_verdict(True)
         assert window.apply_btn.isEnabled() is False    # control: nothing pending
 
+    def test_a_tick_on_leaves_apply_to_the_check_and_closing_still_asks(
+            self, window, monkeypatch):
+        """A category ticked on is Generate's: the files Apply would put back
+        may be from an older run, so the card offers Generate. A red Apply
+        beside it put them in the game and left Unapplied Changes on the card
+        (found in testing). Closing still offers Apply Now."""
+        checks = []
+        monkeypatch.setattr(window, "_refresh_apply_dirty_after_reload",
+                            lambda: checks.append("check"))
+        self._loaded_with_apply_green(window)
+        checks.clear()
+        tab = window.enhancements_tab
+        AppSettings.set_enhancement_category_enabled(COMMODITIES, False)
+        tab.revert_category_checkboxes([COMMODITIES])
+        box = tab._enhancements_checkboxes[COMMODITIES]
+
+        box.setChecked(True)
+
+        assert window.apply_btn.isEnabled() is False, "Apply stays as it was"
+        assert checks == ["check"], "the check decides, as for ticks put back"
+        assert window._session_has_unapplied_edit is True, "closing offers Apply Now"
+        window._apply_applied_state_verdict(True)
+        assert window.apply_btn.isEnabled() is False
+        assert window._session_has_unapplied_edit is True, "the verdict keeps the reminder"
+
+    def test_an_untick_beside_a_tick_on_still_turns_apply_red(self, window, monkeypatch):
+        """Apply Enhancements would set the unticked category's files aside,
+        so it is a change Apply writes, also beside a category ticked on.
+        Apply stayed green there, and the check, which merges the saved set,
+        could not turn it red (found in review)."""
+        monkeypatch.setattr(window, "_refresh_apply_dirty_after_reload", lambda: None)
+        self._loaded_with_apply_green(window)
+        tab = window.enhancements_tab
+        AppSettings.set_enhancement_category_enabled(COMMODITIES, False)
+        AppSettings.set_enhancement_category_enabled(SHIPS, True)
+        tab.revert_category_checkboxes([COMMODITIES, SHIPS])
+        tab._enhancements_checkboxes[COMMODITIES].setChecked(True)
+        assert window.apply_btn.isEnabled() is False, "a tick on alone leaves it green"
+
+        tab._enhancements_checkboxes[SHIPS].setChecked(False)
+
+        assert window.apply_btn.isEnabled() is True
+        assert window._session_has_unapplied_edit is True, "closing offers Apply Now"
+        window._apply_applied_state_verdict(True)
+        assert window.apply_btn.isEnabled() is True, "a verdict cannot turn it green"
+
 
 def _generate_lit(tab) -> bool:
     return tab._generate_enhancements_btn.isEnabled()
@@ -457,6 +512,17 @@ class TestTheBarFollowsTheTicks:
     def _tab_with_commodities_off():
         AppSettings.set_enhancement_category_enabled(COMMODITIES, False)
         return _new_tab()
+
+    @classmethod
+    def _commodities_tick_saved(cls):
+        """A generated set with Commodities off, then Commodities ticked on and
+        saved, as Apply Enhancements saves it. Gives the tab and the box."""
+        write_generated_set()
+        tab = cls._tab_with_commodities_off()
+        box = tab._enhancements_checkboxes[COMMODITIES]
+        box.setChecked(True)
+        assert tab.apply_pending_category_changes(reload=False) is True
+        return tab, box
 
     def test_the_users_steps_on_a_real_window(self, window, monkeypatch):
         """Apply Enhancements green and Generate grey, then a category
@@ -613,6 +679,79 @@ class TestTheBarFollowsTheTicks:
         assert tab.apply_pending_category_changes(reload=False) is True
 
         assert _generate_lit(tab) is True
+
+    def test_a_saved_tick_names_only_its_own_category(self, qapp, isolated_settings):
+        """Generate stays lit for the category ticked on, whose files may be
+        from an older run, not for the rest of the set. The card named every
+        ticked category, so Gear showed up beside Ship Items after Apply
+        Enhancements (found in testing)."""
+        tab, _box = self._commodities_tick_saved()
+
+        assert _generate_lit(tab) is True
+        assert tab._waiting() == [AppSettings.ENHANCEMENT_LABELS[COMMODITIES]]
+
+    @pytest.mark.parametrize("then", ["a fresh extraction", "a file gone"])
+    def test_a_whole_set_out_of_date_still_names_it_all(self, qapp, isolated_settings, then):
+        """Only a tick saved since the last run narrows it. A reason that
+        leaves the whole set behind names every ticked category again, and a
+        file gone names its own category, as before."""
+        tab, _box = self._commodities_tick_saved()
+
+        if then == "a fresh extraction":
+            tab.mark_enhancements_dirty()
+            ticked = [key for key, box in tab._enhancements_checkboxes.items() if box.isChecked()]
+            named = {AppSettings.ENHANCEMENT_LABELS[key] for key in ticked}
+        else:
+            for filename in tab._files_for_category(SHIPS):
+                (AppSettings.get_enhancements_dir() / filename).unlink()
+            tab.refresh_enhancements_status()
+            named = {AppSettings.ENHANCEMENT_LABELS[SHIPS]}
+
+        assert set(tab._waiting()) == named
+
+    def test_a_tick_saved_then_taken_back_leaves_nothing_to_generate(
+            self, qapp, isolated_settings):
+        """Its files are set aside again, so the set is the last run's: the
+        card named the whole set and kept Generate lit."""
+        tab, box = self._commodities_tick_saved()
+        assert _generate_lit(tab) is True
+
+        box.setChecked(False)
+        assert tab.apply_pending_category_changes(reload=False) is True
+
+        assert _generate_lit(tab) is False
+        assert tab._waiting() == []
+
+    def test_a_saved_tick_taken_back_waits_for_apply_alone(self, qapp, isolated_settings):
+        """Unticked again before that is saved, it waits for Apply
+        Enhancements, which sets its files aside, as any untick does. The card
+        named the whole set and asked for Generate beside a red Apply (found
+        in review). Ticked again, it waits for Generate again."""
+        tab, box = self._commodities_tick_saved()
+
+        box.setChecked(False)
+
+        assert _generate_lit(tab) is False
+        assert _apply_offered(tab) is True
+        assert tab._waiting() == [AppSettings.ENHANCEMENT_LABELS[COMMODITIES]]
+        box.setChecked(True)
+        assert _generate_lit(tab) is True
+        assert tab._waiting() == [AppSettings.ENHANCEMENT_LABELS[COMMODITIES]]
+
+    def test_import_settings_turning_a_saved_tick_off_leaves_nothing_to_generate(
+            self, qapp, isolated_settings):
+        """Import Settings can turn off a category a saved tick turned on, and
+        its box follows (revert_category_checkboxes). The set is then the last
+        run's again, so nothing waits: the card named every ticked category
+        and kept Generate lit."""
+        tab, box = self._commodities_tick_saved()
+
+        AppSettings.set_enhancement_category_enabled(COMMODITIES, False)
+        tab.revert_category_checkboxes()
+
+        assert box.isChecked() is False
+        assert _generate_lit(tab) is False
+        assert tab._waiting() == []
 
     def test_apply_now_at_close_puts_it_back(self, window, tmp_path, monkeypatch):
         """The user's test on a real window: a category unticked, then Apply
