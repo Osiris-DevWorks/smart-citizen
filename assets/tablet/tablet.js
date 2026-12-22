@@ -314,12 +314,16 @@
     rose(node) {
       const ns = "http://www.w3.org/2000/svg";
       const svg = document.createElementNS(ns, "svg");
-      svg.setAttribute("viewBox", "0 0 80 80");
       svg.setAttribute("class", "rose");
-      const point = (deg, r = 27) => {
+      // The place *r* from the ring's middle at *deg*, further out by *wide*
+      // at the sides and by *high* above and below.
+      const point = (deg, r = 27, wide = 0, high = 0) => {
         const rad = (deg * Math.PI) / 180;
-        return [40 + r * Math.cos(rad), 40 - r * Math.sin(rad)];
+        const [dx, dy] = [Math.cos(rad), -Math.sin(rad)];
+        return [40 + dx * (r + wide * Math.abs(dx)), 40 + dy * (r + high * Math.abs(dy))];
       };
+      const room = { wide: 8, high: 3.5 };   // half of what a face's percent takes
+      let half = 40;           // half the picture's width: more for a percent at a side
       for (const [start, span, face, color] of node.arcs) {
         const [x1, y1] = point(start);
         const [x2, y2] = point(start + span);
@@ -331,8 +335,11 @@
         path.setAttribute("stroke-width", "5");
         path.setAttribute("stroke-linecap", "round");
         svg.append(path);
-        // The face's percent just outside its arc, as the drawer shows it.
-        const [tx, ty] = point(start + span / 2, 35.5);
+        // The face's percent just outside its arc, as the drawer shows it: past
+        // the ring by half the room it takes, so a wide "100 %" clears the ring
+        // at the sides too (the drawer's _label_spot).
+        const [tx, ty] = point(start + span / 2, 32, room.wide, room.high);
+        half = Math.max(half, Math.abs(tx - 40) + room.wide);
         const text = document.createElementNS(ns, "text");
         text.setAttribute("x", String(tx));
         text.setAttribute("y", String(ty));
@@ -353,7 +360,8 @@
         hull.setAttribute("stroke-width", "1.4");
         svg.append(hull);
       }
-      const box = el("div", { class: "rosebox" });
+      svg.setAttribute("viewBox", `${40 - half} 0 ${2 * half} 80`);
+      const box = el("div", { class: "rosebox", style: `--wide: ${half / 40}` });
       if (node.top) box.append(el("img", { class: "top", src: node.top, alt: "" }));
       box.append(svg);
       return box;

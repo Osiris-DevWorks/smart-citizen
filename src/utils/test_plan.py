@@ -453,6 +453,7 @@ TEST_SECTIONS: list[dict] = [
             "Untick Shield faces in the Ship tab's gear: the ring and the ship go away. Tick it again and they come back.",
             "Make the drawer narrow: the ring gets smaller and the side percents still fit.",
             "Open the Ship tab on a tablet: the shield arcs use the same colours as the overlay.",
+            "On a tablet, in a ship with four shields such as an RSI Galaxy: on Ship and on Ship + Player + Info, all four percents are clear of the ring.",
             "Open More > Legal: Bundled Third-Party Software lists Ship top views with the Starjump Fleetviewer credit. Switch to Spanish: the Legal page has it too.",
         ],
     },
