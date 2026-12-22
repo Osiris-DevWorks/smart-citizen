@@ -11,11 +11,29 @@
   const TYPED_KEEP_MS = 3000;  // what was typed wins this long over an older page
   // The labels a maker theme draws in its heading font, by their Qt names.
   const HEADINGS = new Set(["scoTelemetryTitle", "scoTelemetryHeading"]);
+  // Scale tabs with window size when undocked: what fit.js works with, in the
+  // page's own pixels. A column of blocks is as wide as the drawer is at SCALE.
+  const PAGE_ACROSS = 28;      // #page's padding, across and down
+  const PAGE_DOWN = 24;
+  const SIZE = { column: 420, gap: 14, between: 28, across: PAGE_ACROSS, down: PAGE_DOWN,
+    box: { across: 22, gap: 14 } };
+  // Ship, Player and Info at once may be this much smaller, to show them all: on a
+  // 1280x800 tablet in Drake's theme too, whose headings are the largest.
+  const LEAST_AT_ONCE = 0.6;
+  const LIST_COLUMN = 400;     // as wide as the controls beside a list
+  const LIST_BETWEEN = 16;
+  const PANES_BETWEEN = 28;
+  const LIST_ROW = 47;
+  const LIST_CONTROLS = 130;   // the search box and what else is over a list
+  // A tab that got smaller for a group that came up (a quantum jump) grows back
+  // only once there has been room for this long, so its size never pumps.
+  const GROW_BACK_MS = 5000;
 
   const tabsNav = document.getElementById("tabs");
   const page = document.getElementById("page");
   const lost = document.getElementById("lost");
   const full = document.getElementById("full");
+  const bar = document.getElementById("bar");
 
   let meta = null;
   let metaText = "";
@@ -26,6 +44,9 @@
   const opened = new Map();    // tree row id -> open
   const typed = new Map();     // box id -> {text, at, timer}
   let wake = null;
+  let fitted = 1;              // how large the page draws the tab by itself
+  let plan = null;             // the columns a telemetry tab is laid out in
+  let list = null;             // the room a list has, in the page's own pixels
 
   const sleep = (ms) => new Promise((done) => {
     const timer = setTimeout(done, ms);
@@ -91,6 +112,9 @@
     root.setProperty("--secondary", next.colors.secondary);
     document.querySelector('meta[name="theme-color"]').content = next.colors.background;
     takeFont(next.font);
+    document.documentElement.classList.toggle("fit", Boolean(next.scale));
+    zoom = keptZoom();
+    plan = null;
     full.title = next.texts.fullscreen;
     full.setAttribute("aria-label", next.texts.fullscreen);
     for (const [id, text] of [["zoomin", next.texts.zoom_in], ["zoomout", next.texts.zoom_out]]) {
@@ -117,7 +141,10 @@
     if (!fonts.has(font.url) && window.FontFace) {
       const face = new FontFace(family, `url(${font.url})`);
       fonts.set(font.url, face);
-      face.load().then((loaded) => document.fonts.add(loaded)).catch(() => {});
+      face.load().then((loaded) => {
+        document.fonts.add(loaded);
+        afresh();              // it is wider or taller than the page's own
+      }).catch(() => {});
     }
     style.setProperty("--heading-font", `"${family}"`);
     style.setProperty("--heading-weight", String(font.weight));
@@ -152,8 +179,12 @@
   function render() {
     const tab = shownTab();
     let content;
+    list = null;
+    fitted = 1;
     if (!tab) {
       content = el("div", { class: "empty" }, meta ? meta.texts.none : "");
+    } else if (meta.scale) {
+      content = drawFitted(tab);
     } else if (tab.parts) {
       content = el("div", { class: "combined", style: `--parts: ${tab.parts.length}` });
       for (const part of tab.parts) {
@@ -166,7 +197,136 @@
     const old = page.firstElementChild;
     if (old) morph(old, content);
     else page.append(content);
+    showZoom();
   }
+
+  // -- as large as the screen has room for ----------------------------------
+  // Scale tabs with window size when undocked: Ship, Player and Info fill the
+  // screen, in the columns that let them be largest, and a list is drawn larger on
+  // a larger screen and runs on in more columns. fit.js has the sums. A pinch or
+  // the zoom buttons go on from there.
+  const measure = el("div", { id: "measure", "aria-hidden": "true" });
+  document.body.append(measure);
+
+  // The screen's size without the browser's bars, which come and go as the page
+  // scrolls. A keyboard that comes up over a search does not count either: the
+  // page stays as it is while something is typed.
+  let screenSize = { width: 0, height: 0 };
+  function takeScreen() {
+    const { clientWidth: width, clientHeight: height } = document.documentElement;
+    const typing = document.activeElement && document.activeElement.type === "search";
+    if (!typing || width !== screenSize.width || height > screenSize.height) screenSize = { width, height };
+    return screenSize;
+  }
+
+  function drawFitted(tab) {
+    const { width, height } = takeScreen();
+    const larger = Fit.listZoom(width, height);
+    // The tablet can keep its edges for itself (the body's padding).
+    const edge = getComputedStyle(document.body);
+    const across = width - parseFloat(edge.paddingLeft) - parseFloat(edge.paddingRight);
+    // The tabs keep to one line where they do at their usual size.
+    bar.style.setProperty("--bar", "1");
+    const one = tabsNav.scrollWidth > tabsNav.clientWidth ? 1 : across / (barWidth() || across);
+    bar.style.setProperty("--bar", String(Math.max(1, Math.min(larger, one))));
+    // A little less, for what the edges round up to: a line drawn smaller than
+    // usual is still a pixel, and three tabs at once are.
+    const room = { width: across, height: height - bar.offsetHeight - lost.offsetHeight
+      - parseFloat(edge.paddingBottom) - (tab.parts ? 3 : 1) };
+    if (tab.parts || (tabs[tab.name] && tabs[tab.name].blocks)) return drawBlocks(tab, tab.parts || [tab.name], room);
+    fitted = larger;
+    list = { width: room.width / fitted - PAGE_ACROSS, height: room.height / fitted - PAGE_DOWN };
+    return draw(tabs[tab.name], tab.name);
+  }
+
+  function barWidth() {
+    return [...bar.children].reduce((sum, part) => sum + (part === tabsNav
+      ? [...part.children].reduce((all, button) => all + button.offsetWidth + 6, 20)
+      : part.offsetWidth + 10), 0);
+  }
+
+  // A telemetry tab's blocks, each with its number in the app: one that comes
+  // up later (a quantum jump, a contract) goes to the column it belongs in.
+  function blocksOf(node, tab) {
+    if (!node || !node.blocks) return [{ number: 0, block: el("div", { class: "block" }, draw(node, tab)) }];
+    return node.blocks.map(([start, number], i) => {
+      const next = node.blocks[i + 1];
+      const kids = node.kids.slice(start, next ? next[0] : undefined);
+      return { number, block: el("div", { class: "block" }, ...kids.map((kid) => draw(kid, tab))) };
+    });
+  }
+
+  const heading = (name) => el("h2", {}, (meta.tabs.find((tab) => tab.name === name) || { label: name }).label);
+
+  function drawBlocks(tab, names, room) {
+    const boxes = names.map((name) => blocksOf(tabs[name], name));
+    // A heading over each of the three takes what the theme's font does.
+    const headed = tab.parts ? names.map((name) => el("section", {}, heading(name))) : [];
+    measure.style.width = `${SIZE.column}px`;
+    measure.replaceChildren(el("div", { class: "combined" }, ...headed), ...boxes.flat().map((part) => part.block));
+    const tall = (node) => node.getBoundingClientRect().height;
+    for (const part of boxes.flat()) part.height = tall(part.block);
+    planFor(tab, boxes, room, { ...SIZE, box: { ...SIZE.box, down: Math.max(0, ...headed.map(tall)) } });
+    fitted = plan.zoom;
+    const columns = boxes.map((parts, box) => inColumns(parts, plan.starts[box])
+      .map((run) => el("div", { class: "fitcol" }, ...run.map((part) => part.block))));
+    if (!tab.parts) return el("div", { class: "fitcols" }, ...columns[0]);
+    const across = plan.stacked ? "minmax(0, 1fr)"
+      : columns.map((runs) => `minmax(0, ${runs.length}fr)`).join(" ");
+    return el("div", { class: "combined fitboxes", style: `grid-template-columns: ${across}` },
+      ...names.map((name, box) => el("section", {}, heading(name),
+        el("div", { class: "fitcols" }, ...columns[box]))));
+  }
+
+  // The parts of a box in its columns, *starts* being the first number in each.
+  function inColumns(parts, starts) {
+    return starts.map((start, i) => parts.filter(({ number }) => (i === 0 || number >= start)
+      && (i + 1 === starts.length || number < starts[i + 1])));
+  }
+
+  function planFor(tab, boxes, room, size) {
+    const key = `${tab.name} ${room.width}x${room.height}`;
+    const heights = boxes.map((parts) => parts.map((part) => part.height));
+    const best = tab.parts ? Fit.bestBoxes(heights, size, room.width, room.height, LEAST_AT_ONCE,
+      room.width > 760 && window.matchMedia("(orientation: landscape)").matches)
+      : Fit.bestColumns(heights[0], size, room.width, room.height, 1);
+    if (plan && plan.key === key && planFits(boxes, room, tab, size)) {
+      if (plan.scroll ? best.scroll : best.zoom <= plan.zoom + 0.02) {
+        plan.growAt = 0;
+        return;
+      }
+      if (!plan.growAt) {
+        plan.growAt = Date.now() + GROW_BACK_MS;
+        setTimeout(render, GROW_BACK_MS + 50);
+      }
+      if (Date.now() < plan.growAt) return;
+    }
+    const runs = tab.parts ? best.runs : [best.runs];
+    plan = { key, zoom: best.zoom, scroll: best.scroll, stacked: Boolean(best.stacked), growAt: 0,
+      starts: runs.map((some, box) => some.map((run) => (run.length ? boxes[box][run[0]].number : 0))) };
+  }
+
+  function planFits(boxes, room, tab, size) {
+    const tall = boxes.map((parts, box) => Math.max(...inColumns(parts, plan.starts[box]).map(
+      (run) => run.reduce((sum, part) => sum + part.height, 0) + size.gap * Math.max(run.length - 1, 0))));
+    let height = Math.max(...tall);
+    if (tab.parts) {
+      height = plan.stacked
+        ? tall.reduce((sum, each) => sum + each + size.box.down, (tall.length - 1) * size.box.gap)
+        : height + size.box.down;
+    }
+    // More to scroll through changes nothing.
+    return plan.scroll || (height + size.down) * plan.zoom <= room.height + 1;
+  }
+
+  function afresh() {
+    plan = null;
+    if (meta) render();
+  }
+  const refit = () => { if (meta && meta.scale) afresh(); };
+  window.addEventListener("resize", refit);
+  // The line that Smart Citizen is gone takes room from the page, and gives it back.
+  if (window.ResizeObserver) new ResizeObserver(refit).observe(lost);
 
   // Bring *old* in line with *fresh* in place, so the box being typed in
   // keeps its focus, caret and keyboard, and a list keeps its scroll.
@@ -261,7 +421,23 @@
 
   const DRAW = {
     col(node, tab) {
-      return el("div", { class: "col" }, ...node.kids.map((kid) => draw(kid, tab)));
+      const kids = (from, to) => node.kids.slice(from, to).map((kid) => draw(kid, tab));
+      if (!list || !node.panes) return el("div", { class: "col" }, ...kids(0));
+      // A tab's controls over what they are for, or beside it where there is
+      // room for both. In one box either way, so that a box being typed in
+      // stays as the tablet is turned, and what is in each is laid out for the
+      // room that side has.
+      const [first, middle, last] = node.panes;
+      const whole = list;
+      const beside = whole.width >= 2 * LIST_COLUMN + LIST_BETWEEN;
+      const side = (width, from, to) => {
+        list = { ...whole, width: beside ? width : whole.width };
+        return el("div", { class: "col" }, ...kids(from, to));
+      };
+      const panes = el("div", { class: beside ? "panes" : "panes over" }, side(LIST_COLUMN, first, middle),
+        side(whole.width - LIST_COLUMN - PANES_BETWEEN, middle, last));
+      list = whole;
+      return el("div", { class: "col" }, ...kids(0, first), panes, ...kids(last));
     },
     row(node, tab) {
       const row = el("div", { class: "row" }, ...node.kids.map((kid) => draw(kid, tab)));
@@ -275,10 +451,14 @@
       return el("div", { class: "card" }, ...node.kids.map((kid) => draw(kid, tab)));
     },
     grid(node, tab) {
-      const columns = node.stretch.length
-        ? node.stretch.map((weight) => (weight > 0 ? `minmax(0, ${weight}fr)` : "auto")).join(" ")
-        : "auto";
-      const grid = el("div", { class: "grid", style: `grid-template-columns: ${columns}` });
+      // The warning lights fill the row, each as wide as the next, as in the drawer.
+      const lights = node.cells.length > 0 && node.cells.every((cell) => cell.n.pill);
+      const columns = lights ? `repeat(${Math.max(...node.cells.map((cell) => cell.c)) + 1}, minmax(0, 1fr))`
+        : node.stretch.length
+          ? node.stretch.map((weight) => (weight > 0 ? `minmax(0, ${weight}fr)` : "auto")).join(" ")
+          : "auto";
+      const grid = el("div", { class: lights ? "grid lights" : "grid",
+        style: `grid-template-columns: ${columns}` });
       for (const cell of node.cells) {
         const part = draw(cell.n, tab);
         part.style.gridRow = `${cell.r + 1} / span ${Math.max(1, cell.rs)}`;
@@ -429,8 +609,19 @@
     },
     tree(node, tab) {
       if (!node.items.length) return el("div");
-      const tree = el("div", { class: "tree" });
       const heads = (node.heads || []).filter((_, column) => !node.hidden.includes(column));
+      const columns = list && !node.part && !heads.some((head) => head) ? Fit.listColumns(node.items.length,
+        Math.floor((list.height - LIST_CONTROLS) / LIST_ROW), list.width, LIST_COLUMN, LIST_BETWEEN) : 1;
+      if (columns > 1) {
+        // Down each column in turn, so what a row opens moves only its own
+        // column, or across for a long list, which only scrolls.
+        const each = Math.ceil(node.items.length / columns);
+        const parts = node.flat ? [node.items]
+          : [...Array(columns).keys()].map((i) => node.items.slice(i * each, (i + 1) * each));
+        return el("div", { class: node.flat ? "listcols across" : "listcols", style: `--cols: ${columns}` },
+          ...parts.map((items) => DRAW.tree({ ...node, items, part: true }, tab)));
+      }
+      const tree = el("div", { class: "tree" });
       if (heads.some((head) => head)) {
         tree.append(el("div", { class: "heads" },
           el("span", { class: "twist none" }),
@@ -579,7 +770,11 @@
   const ZOOM_MAX = 2.5;
   const zoomTip = el("div", { id: "zoomtip", hidden: "" });
   document.body.append(zoomTip);
-  let zoom = clampZoom(Number(localStorage.getItem(ZOOM_KEY)) || 1);
+  // A page that fills the screen keeps a zoom of its own: one picked before, to
+  // make up for the room that was left, would only push the tabs off it.
+  const zoomKey = () => (meta && meta.scale ? `${ZOOM_KEY}.fitted` : ZOOM_KEY);
+  const keptZoom = () => clampZoom(Number(localStorage.getItem(zoomKey())) || 1);
+  let zoom = keptZoom();
   let pinch = null;
   let tipTimer = 0;
   let lastTwoTap = 0;
@@ -588,10 +783,14 @@
     return Math.min(ZOOM_MAX, Math.max(ZOOM_MIN, Math.round(value * 20) / 20));
   }
 
+  function showZoom() {
+    page.style.zoom = zoom * fitted === 1 ? "" : String(zoom * fitted);
+  }
+
   function setZoom(value, show) {
     zoom = clampZoom(value);
-    page.style.zoom = zoom === 1 ? "" : String(zoom);
-    localStorage.setItem(ZOOM_KEY, String(zoom));
+    showZoom();
+    localStorage.setItem(zoomKey(), String(zoom));
     if (!show) return;
     zoomTip.textContent = `${Math.round(zoom * 100)} %`;
     zoomTip.hidden = false;

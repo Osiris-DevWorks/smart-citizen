@@ -35,6 +35,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS
+from src.gui.sco_scale import Blocks, Panes, TreeColumns, scale_of
 from src.gui.sco_telemetry import (
     CAUTION_COLOR, GEAR_NAME, NOMINAL_COLOR, WARNING_COLOR, LevelBar, MakerHeader, ShieldRose,
     STATE_PARTS_PROPERTY, shield_color,
@@ -129,7 +130,7 @@ def _font_px(widget: QWidget) -> float:
     font = widget.font()
     if font.pixelSize() > 0:
         return float(font.pixelSize())
-    return round(font.pointSizeF() * 96 / 72, 1)
+    return font.pointSizeF() * 96 / 72
 
 
 def label_look(label: QLabel, colors) -> dict:
@@ -159,6 +160,7 @@ class Snapshot:
     def __init__(self, colors=None):
         self.targets: dict[str, object] = {}
         self._colors = colors or DEFAULT_OVERLAY_COLORS
+        self._scale = 1.0
 
     def name(self, thing, owner: Optional[QWidget] = None) -> str:
         """The id a node gives *thing*: a widget, or an item of *owner*."""
@@ -180,6 +182,9 @@ class Snapshot:
         page.ensurePolished()
         if page.layout() is None:
             return None
+        # A tab drawn larger in a window of its own (sco_scale) reads as it is
+        # in the drawer: the tablet has a size of its own.
+        self._scale = scale_of(page)
         return self.layout_node(page.layout())
 
     def widget_node(self, widget: QWidget) -> Optional[dict]:
@@ -233,6 +238,10 @@ class Snapshot:
                     "min": widget.minimum(), "max": widget.maximum(),
                     "step": max(1, widget.singleStep()), "enabled": widget.isEnabled(),
                     "spin": True}
+        if isinstance(widget, Blocks):
+            return self._blocks(widget)
+        if isinstance(widget, TreeColumns):
+            return self._tree(*widget.trees)
         if isinstance(widget, QTreeWidget):
             return self._tree(widget)
         if isinstance(widget, QListWidget):
@@ -265,9 +274,17 @@ class Snapshot:
         row = (isinstance(layout, QBoxLayout)
                and layout.direction() in (QBoxLayout.Direction.LeftToRight,
                                           QBoxLayout.Direction.RightToLeft))
-        kids = []
+        kids, panes = [], None
         for i in range(layout.count()):
             item = layout.itemAt(i)
+            if isinstance(item.widget(), Panes):
+                # One under the other, with where each starts and the last
+                # ends: the page puts them beside each other for itself.
+                panes = [len(kids)]
+                for pane in (item.widget().side, item.widget().main):
+                    kids.extend(self._pane_kids(pane))
+                    panes.append(len(kids))
+                continue
             if row and item.spacerItem() is not None:
                 policy = item.spacerItem().sizePolicy().horizontalPolicy()
                 if (policy.value & QSizePolicy.PolicyFlag.ExpandFlag.value
@@ -282,7 +299,32 @@ class Snapshot:
             return None
         if len(kids) == 1:
             return kids[0]
-        return {"t": "row" if row else "col", "kids": kids}
+        node = {"t": "row" if row else "col", "kids": kids}
+        if panes is not None:
+            node["panes"] = panes
+        return node
+
+    def _pane_kids(self, pane: QWidget) -> list[dict]:
+        """What is in one of a tab's panes: a tree, or a column of its own."""
+        node = self.widget_node(pane)
+        if node is None:
+            return []
+        plain = pane.layout() is not None and not isinstance(pane, (QTreeWidget, TreeColumns))
+        return node["kids"] if plain and node["t"] == "col" else [node]
+
+    def _blocks(self, blocks: Blocks) -> Optional[dict]:
+        """A telemetry tab's blocks, one under another, with where each starts
+        and which one it is: the page lays them out for its own screen, whatever
+        a window here shows. A box that comes and goes stays one node."""
+        kids, starts = [], []
+        for number, block in enumerate(blocks.blocks):
+            node = self.widget_node(block)
+            if node is None:
+                continue
+            starts.append([len(kids), number])
+            kids.extend(node["kids"] if node["t"] == "col" and block not in blocks.boxed
+                        else [node])
+        return {"t": "col", "kids": kids, "blocks": starts} if kids else None
 
     def _item_node(self, item) -> Optional[dict]:
         if item.widget() is not None:
@@ -302,7 +344,7 @@ class Snapshot:
             return None
         node = {"t": "label", "text": text,
                 "color": label.palette().color(QPalette.ColorRole.WindowText).name(),
-                "px": _font_px(label), "bold": label.font().bold(),
+                "px": round(_font_px(label) / self._scale, 1), "bold": label.font().bold(),
                 "wrap": label.wordWrap()}
         look = label_look(label, self._colors)
         if look:
@@ -352,13 +394,15 @@ class Snapshot:
             node["kids"] = kids
         return node
 
-    def _tree(self, tree: QTreeWidget) -> dict:
+    def _tree(self, *trees: QTreeWidget) -> dict:
+        """A tree, or one whose rows run on in more columns (``TreeColumns``)."""
+        tree = trees[0]
         columns = tree.columnCount()
         header = tree.headerItem()
         heads = ([header.text(c) for c in range(columns)]
                  if not tree.isHeaderHidden() and header is not None else [])
-        items = [self._tree_item(tree, tree.topLevelItem(i), columns)
-                 for i in range(tree.topLevelItemCount())]
+        items = [self._tree_item(part, part.topLevelItem(i), columns)
+                 for part in trees for i in range(part.topLevelItemCount())]
         hidden = [c for c in range(columns) if tree.isColumnHidden(c)]
         return {"t": "tree", "id": self.name(tree), "heads": heads, "hidden": hidden,
                 "items": [item for item in items if item is not None]}
@@ -513,6 +557,8 @@ class TabletView(QObject):
                 "colors": {"background": colors.background, "text": colors.text,
                            "accent": colors.accent, "secondary": colors.secondary},
                 "font": heading_font(colors),
+                # Scale tabs with window size when undocked: so does the page.
+                "scale": drawer.scale_with_window,
                 "texts": {"title": "Smart Citizen", "lost": tr("sco.tablet_lost"),
                           "none": tr("sco.tablet_no_tabs"),
                           "fullscreen": tr("sco.tablet_fullscreen"),

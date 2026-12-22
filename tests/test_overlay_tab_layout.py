@@ -902,9 +902,10 @@ def test_the_columns_stack_where_both_do_not_fit(tab):
     side, stacked = QBoxLayout.Direction.LeftToRight, QBoxLayout.Direction.TopToBottom
     area = tab.findChild(QScrollArea)
     # The tests' font is so wide that the rows under the picture would keep it
-    # from ever getting smaller: Transparency's, and the hotkey's, which ends
-    # in Preview Overlay.
+    # from ever getting smaller: Transparency's, the one that scales undocked
+    # tabs, and the hotkey's, which ends in Preview Overlay.
     tab._transparency_slider.setFixedWidth(10)
+    tab._scale_with_window.setFixedWidth(10)
     tab._sample_btn.setFixedWidth(10)
     tab.show()
 
@@ -1011,6 +1012,9 @@ def test_the_alerts_sit_together(tab, width):
 def test_the_page_fits_a_1080p_screen(tab):
     """The tab as it was took 1193 px and showed two thirds of itself. The
     window leaves a tab about 794 px on a 1080p screen."""
+    # Twice as long in the tests' font as in Windows', where it is no wider
+    # than the picture's row of settings needs anyway.
+    tab._scale_with_window.setFixedWidth(260)
     tab.resize(1900, 794)
     tab.show()
     QApplication.processEvents()

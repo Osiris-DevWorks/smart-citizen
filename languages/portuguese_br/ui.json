@@ -6128,6 +6128,14 @@
       "ht": "",
       "at": "Tema do overlay"
     },
+    "scale_with_window": {
+      "ht": "",
+      "at": "Ajustar abas destacadas à janela"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "As abas destacadas e a visão no tablet crescem até preencher a janela. A gaveta encaixada continua como está."
+    },
     "tablet_group": {
       "ht": "",
       "at": "Visão no tablet"

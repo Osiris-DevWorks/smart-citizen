@@ -904,6 +904,9 @@ class AppSettings:
     SCO_THEME = "sco/theme"
     SCO_THEME_FOLLOW_SHIP = "sco/theme_follow_ship"
     SCO_THEME_NOT_IN_SHIP = "sco/theme_not_in_ship"
+    # Scale tabs with window size when undocked (4.1.0): a drawer tab in a window
+    # of its own, or on a tablet, grows to fill it (src/gui/sco_scale.py).
+    SCO_SCALE_WITH_WINDOW = "sco/scale_with_window"
     # How solid the overlay panels' background is, in percent (#634): the
     # drawer and its detached tabs on the game's screen. Text, icons and outlines stay solid. 70 is close to the fixed
     # look before the slider (sco_overlay.DRAWER_ALPHA, 184 of 255).
@@ -2383,6 +2386,17 @@ class AppSettings:
     def set_sco_theme_not_in_ship(theme: str) -> None:
         AppSettings._set_choice(AppSettings.SCO_THEME_NOT_IN_SHIP, theme,
                                 sco_themes.NOT_IN_SHIP_CHOICES, sco_themes.NOT_IN_SHIP_DEFAULT)
+
+    @staticmethod
+    def get_sco_scale_with_window() -> bool:
+        """Scale tabs with window size when undocked: those tabs and the tablet
+        view grow to fill their window."""
+        return AppSettings.settings().value(AppSettings.SCO_SCALE_WITH_WINDOW, False, type=bool)
+
+    @staticmethod
+    def set_sco_scale_with_window(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_SCALE_WITH_WINDOW, bool(enabled))
+        AppSettings.settings().sync()
 
     @staticmethod
     def clamp_sco_panel_opacity(value) -> int:
@@ -5067,6 +5081,7 @@ class AppSettings:
             AppSettings.SCO_THEME: sco_themes.THEME_DEFAULT,
             AppSettings.SCO_THEME_FOLLOW_SHIP: False,
             AppSettings.SCO_THEME_NOT_IN_SHIP: sco_themes.NOT_IN_SHIP_DEFAULT,
+            AppSettings.SCO_SCALE_WITH_WINDOW: False,
             AppSettings.SCO_PANEL_OPACITY: AppSettings.SCO_PANEL_OPACITY_DEFAULT,
             AppSettings.SHIPS_PER_TYPE: AppSettings.SHIPS_PER_TYPE_DEFAULT,
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,

@@ -188,6 +188,25 @@ def test_the_telemetry_tabs_read_their_bars_rose_and_lights(drawer):
     assert bars and all(bar["color"].startswith("#") for bar in bars)
 
 
+def test_the_warning_lights_are_a_grid_of_nothing_else(drawer):
+    """That is how the page knows them: it has them fill the row, each as wide
+    as the next, as the drawer does. As any other grid's, each light was only
+    as wide as its name."""
+    from src.utils.sc_telemetry import ANNUNCIATORS, LIGHT_NOMINAL
+
+    ship = dataclasses.replace(SHIP, lights=tuple((name, LIGHT_NOMINAL) for name in ANNUNCIATORS))
+    drawer.set_telemetry(gt.STATUS_LIVE, TelemetrySnapshot(ship, PLAYER, GAME))
+    node = Snapshot(drawer.colors).page_node(drawer.tablet_pages()["ship"])
+    [lights] = [grid for grid in _find(node, t="grid")
+                if any("pill" in cell["n"] for cell in grid["cells"])]
+    assert [(cell["r"], cell["c"], cell["n"]["text"]) for cell in lights["cells"]] == [
+        (i // gt.LIGHTS_PER_ROW, i % gt.LIGHTS_PER_ROW, name)
+        for i, name in enumerate(ANNUNCIATORS)]
+    assert all("pill" in cell["n"] for cell in lights["cells"])
+    files = sco_tablet.page_files()
+    assert b'"grid lights"' in files["/tablet.js"] and b".lights .pill" in files["/tablet.css"]
+
+
 def test_the_ship_tab_shows_its_top_view_and_the_makers_logo(drawer):
     """A ship with a top view sends its picture's address, and a maker
     theme's header its logo and name; both are files the server hands out."""

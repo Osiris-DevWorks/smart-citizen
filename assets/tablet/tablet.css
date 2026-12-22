@@ -48,6 +48,8 @@ body { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(saf
 .label.right { text-align: right; }
 .pill { display: inline-block; border: 1px solid; border-radius: 5px; padding: 2px 8px;
   font-weight: 700; font-size: 12px; }
+.lights { gap: 6px; }
+.lights .pill { display: block; text-align: center; padding: 2px 4px; }
 .dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1px solid; }
 
 button.act, select, input[type=search], input[type=text] {
@@ -141,6 +143,26 @@ input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); 
 /* A narrow font reads small at the same size (the theme's heading scale). */
 #tabs button { font-size: calc(16px * var(--heading-scale, 1)); }
 .combined > section > h2 { font-size: calc(15px * var(--heading-scale, 1)); }
+
+/* Scale tabs with window size when undocked (tablet.js, fit.js): the page fills
+   the screen, whatever its shape, and the tabs grow with it. */
+.fit #tabs, .fit #bar > button { zoom: var(--bar, 1); }
+.fit #page { padding: 12px 14px; }
+/* A line's own height is rounded at each size, so what fits would not quite. */
+.fit #page, #measure { line-height: 1.33; }
+#measure { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none;
+  height: 0; overflow: hidden; }
+.fitcols { display: flex; align-items: flex-start; gap: 28px; }
+.fitcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+/* The ring as large in a wide column as in the 420 px one it is measured in. */
+.fit .rosebox, .fit .combined .rosebox { --ring: min(80%, 336px); }
+.panes { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 28px; align-items: start;
+  min-width: 0; }
+.panes.over { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.listcols { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 16px;
+  align-items: start; }
+.listcols.across { display: block; }
+.listcols.across > .tree { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
 
 /* Pinch to zoom (tablet.js): the size, shown while the fingers move. */
 #zoomtip { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20;

@@ -2730,7 +2730,7 @@ def test_the_finder_has_a_magnifying_glass_tab_and_its_own_switch(qapp):
     assert AppSettings.SCO_DRAWER_SECTION_PREFIX + "finder" in AppSettings.SCO_OPTION_SETTING
     drawer = BlueprintDrawer()
     drawer.open_section("finder")
-    assert drawer._sections.currentWidget() is drawer._finder_tree.parentWidget()
+    assert drawer._sections.currentWidget() is drawer._finder_columns.parentWidget()
 
 
 def test_the_finder_says_it_is_loading_then_why_it_has_nothing(qapp):
@@ -2903,9 +2903,9 @@ def _snapshot(*location):
 
 
 @pytest.fixture
-def finder_cheapest():
-    AppSettings.set_sco_finder_sort("cheapest")
-    yield
+def finder_cheapest(tmp_profile):
+    """Settings of the test's own: picking a sort saves it, and it used to be
+    saved over the player's."""
     AppSettings.set_sco_finder_sort("cheapest")
 
 

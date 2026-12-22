@@ -6128,6 +6128,14 @@
       "ht": "",
       "at": "Tema del overlay"
     },
+    "scale_with_window": {
+      "ht": "",
+      "at": "Ajustar pestañas separadas a la ventana"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "Las pestañas separadas y la vista en tableta crecen hasta llenar su ventana. El cajón acoplado se queda como está."
+    },
     "tablet_group": {
       "ht": "",
       "at": "Vista en tableta"

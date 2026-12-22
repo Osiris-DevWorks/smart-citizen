@@ -6128,6 +6128,14 @@
       "ht": "",
       "at": "Overlay-Design"
     },
+    "scale_with_window": {
+      "ht": "",
+      "at": "Abgedockte Tabs mit dem Fenster skalieren"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "Abgedockte Tabs und die Tablet-Ansicht wachsen, bis sie ihr Fenster füllen. Die angedockte Schublade bleibt, wie sie ist."
+    },
     "tablet_group": {
       "ht": "",
       "at": "Tablet-Ansicht"

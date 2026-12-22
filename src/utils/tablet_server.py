@@ -47,6 +47,7 @@ DRAIN_BYTES, DRAIN_SECONDS = 1024 * 1024, 1.0
 PAGE_FILES = {
     "/": "text/html; charset=utf-8",
     "/tablet.js": "text/javascript; charset=utf-8",
+    "/fit.js": "text/javascript; charset=utf-8",
     "/tablet.css": "text/css; charset=utf-8",
     "/manifest.webmanifest": "application/manifest+json; charset=utf-8",
     "/icon-192.png": "image/png",

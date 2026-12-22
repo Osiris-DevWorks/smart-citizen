@@ -435,6 +435,17 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "4.1.0: Undocked tabs scale with their window",
+        "items": [
+            "On the Overlay tab set Ship to Undocked and tick Scale tabs with window size when undocked. Drag its window larger: text, bars and shield ring grow with it.",
+            "Make that window wide, then tall: its groups sit side by side when it is wide and under each other when it is tall, and nothing is cut off.",
+            "Undock Minerals, Crafting and Commodity and make each window large: the text grows and the lists use more columns. Nothing overlaps.",
+            "Drag an undocked tab back onto the drawer: it looks as it did before. The docked drawer never changes size.",
+            "Untick it: every undocked tab goes back to the drawer's size at once. Restart: the tick is as you left it.",
+            "With it ticked, open the tablet view: Ship, Player and Info fill the screen. Turn the tablet: they are laid out again.",
+        ],
+    },
+    {
         "title": "4.1.0: Overlay themes and Follow my ship (#715)",
         "items": [
             "On the Overlay tab, Overlay theme says Same as app. Start the overlay: the drawer looks as before, and the scan text takes the app theme's colours.",

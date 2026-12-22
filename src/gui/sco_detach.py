@@ -28,6 +28,7 @@ import logging
 from ctypes import wintypes
 from typing import Optional
 
+from PyQt6 import sip
 from PyQt6.QtCore import QPoint, QRect, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
     QColor, QGuiApplication, QIcon, QPainter, QPainterPath, QPen, QPixmap, QScreen,
@@ -45,11 +46,13 @@ from src.gui.sco_overlay import (
     DrawerSearch, OverlayColors, PressPin, _mouse_button_held, _polyline, _rgba,
     close_tooltips, drawer_panel_style, is_game_window, left_press_coming, set_click_through,
 )
+from src.gui.sco_scale import PageFit, font_css
 from src.utils.i18n import tr
 from src.utils.sco_layouts import (
     ARRANGE_COLUMN, ARRANGE_MODES, ARRANGE_TILE, LAYOUT_NAME_MAX, DetachedTabs, TabLayout,
     column_rects, find_layout, layout_name, tile_rects,
 )
+from src.utils.sco_scale import BASE_HEIGHT, BASE_WIDTH, scaled_css, scaled_px
 
 logger = logging.getLogger(__name__)
 
@@ -128,7 +131,7 @@ def screen_label(key: str) -> str:
 PANEL_NAME = "scoDrawerPanel"
 # A detached window's smallest size, and its size when first dropped.
 DETACHED_MIN_SIZE = QSize(240, 160)
-DETACHED_DEFAULT_SIZE = QSize(DRAWER_PANEL_WIDTH, 520)
+DETACHED_DEFAULT_SIZE = QSize(BASE_WIDTH, BASE_HEIGHT)
 # Windows opened from the Overlay tab: how far each sits in from the corner and
 # from the one before, and after how many it starts at the corner again.
 NEW_WINDOW_STEP, NEW_WINDOW_STEPS = 36, 6
@@ -148,8 +151,9 @@ GHOST_ALPHA = 120
 SETTLE_MS = 400
 # A window off the game's screen is solid.
 SOLID_ALPHA = 255
-# The Full screen button's icon.
+# The Full screen button's icon, and the room the style gives a button's.
 FULL_SCREEN_ICON_SIZE = 10
+BUTTON_ICON_BOX = 16
 # The icon's alpha while the button is greyed out (on a running game's screen).
 FULL_SCREEN_GREYED_ALPHA = 90
 
@@ -372,9 +376,9 @@ class DetachedSectionWindow(QWidget):
 
         self._frame = QFrame(self)
         self._frame.setObjectName(PANEL_NAME)
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 0, 0, 0)
-        outer.addWidget(self._frame)
+        self._hold_to_texts(True)
+        # Scale tabs with window size when undocked, off until set_scaling.
+        self._fit = PageFit(self, self._frame, page, self._restyle)
         inner = QVBoxLayout(self._frame)
         inner.setContentsMargins(8, 4, 8, 2)
         inner.setSpacing(2)
@@ -414,10 +418,48 @@ class DetachedSectionWindow(QWidget):
 
     def apply_colors(self, colors: OverlayColors) -> None:
         self._colors = colors
-        self._frame.setStyleSheet(drawer_panel_style(
-            colors, self._alpha if self.floating else SOLID_ALPHA))
-        self._title.setStyleSheet(f"color: {colors.accent}; {colors.heading_css()}")
+        self._restyle(self._fit.scale)
+        self._fit.later()                       # a maker's font takes other room
+
+    def _restyle(self, scale: float) -> None:
+        """The frame's look with everything in it drawn *scale* times as large
+        as in the drawer (``PageFit``)."""
+        colors = self._colors
+        self._frame.setStyleSheet(font_css(scale) + scaled_css(drawer_panel_style(
+            colors, self._alpha if self.floating else SOLID_ALPHA), scale))
+        self._title.setStyleSheet(scaled_css(
+            f"color: {colors.accent}; {colors.heading_css()}", scale))
         self._word_full_screen()
+
+    def set_scaling(self, on: bool) -> None:
+        """Scale tabs with window size when undocked: the tab grows with its
+        window, and is laid out for its shape (*on*), or stays as it is in the
+        drawer."""
+        if on != self._fit.on:
+            if on:
+                self._hold_to_texts(False)
+            self._fit.set_on(on)
+            if not on:
+                self._hold_to_texts(True)
+
+    def _hold_to_texts(self, on: bool) -> None:
+        """The frame in a layout of the window's (*on*), which keeps the window
+        as large as the texts in it need. A tab drawn larger could then not be
+        dragged smaller again, so while tabs scale the frame is in none and
+        ``resizeEvent`` keeps it as large as the window."""
+        held = self.layout()
+        if on and held is None:
+            outer = QVBoxLayout(self)
+            outer.setContentsMargins(0, 0, 0, 0)
+            outer.addWidget(self._frame)
+        elif held is not None and not on:
+            sip.delete(held)
+            self._frame.setGeometry(self.rect())
+
+    @property
+    def scale(self) -> float:
+        """How large the tab is drawn, against the drawer."""
+        return self._fit.scale
 
     def set_alpha(self, alpha: int) -> None:
         """The fill on the game's screen (the drawer's Transparency, #634).
@@ -439,8 +481,11 @@ class DetachedSectionWindow(QWidget):
         color = QColor(self._colors.text)
         if not self.full_screen_allowed():
             color.setAlpha(FULL_SCREEN_GREYED_ALPHA)
-        icon = _path_icon(full_screen_icon(leaving=full), color)
+        icon = _path_icon(full_screen_icon(leaving=full), color,
+                          scaled_px(FULL_SCREEN_ICON_SIZE, self.scale))
         self._full.setIcon(icon)
+        box = scaled_px(BUTTON_ICON_BOX, self.scale)
+        self._full.setIconSize(QSize(box, box))
         # Greyed out by its icon only: a disabled button shows no tooltip and
         # lets a click fall through to the title, which moves the window, so
         # a click here says why instead (_on_full_clicked).
@@ -523,6 +568,8 @@ class DetachedSectionWindow(QWidget):
         if on == self.is_full_screen():
             return
         full = Qt.WindowState.WindowFullScreen
+        # First, so that a tab that scales is fitted to the room it has then.
+        self._grip.setVisible(not on)
         if on:
             self._windowed = self.geometry()
             self.setWindowState(self.windowState() | full)
@@ -531,7 +578,6 @@ class DetachedSectionWindow(QWidget):
             self.setWindowState(self.windowState() & ~full)
             self.setGeometry(rect)
         self._placed_rect = self.geometry()
-        self._grip.setVisible(not on)
         self._word_full_screen()
         logger.info("SCO: detached %s %s full screen", self.name, "fills" if on else "left")
         if report:
@@ -554,8 +600,15 @@ class DetachedSectionWindow(QWidget):
         self._placed_rect = rect
         self.setGeometry(rect)
 
+    def showEvent(self, event):  # noqa: N802 (Qt's name)
+        super().showEvent(event)
+        self._frame.setGeometry(self.rect())
+        self._fit.fit()
+
     def resizeEvent(self, event):  # noqa: N802 (Qt's name)
         super().resizeEvent(event)
+        self._frame.setGeometry(self.rect())
+        self._fit.fit()
         if (self.isVisible() and not self.is_full_screen()
                 and self.geometry() != self._placed_rect):
             self._settle_timer.start()
@@ -652,6 +705,7 @@ class DetachedSectionWindow(QWidget):
         """Hand the section's page back to the drawer."""
         page, self.page = self.page, None
         if page is not None:
+            self._fit.release()
             self._frame.layout().removeWidget(page)
             page.setParent(None)
         return page
