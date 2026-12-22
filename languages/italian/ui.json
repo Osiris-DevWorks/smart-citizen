@@ -4218,6 +4218,14 @@
       "ht": "",
       "at": "Nessun componente da estrazione. Fai clic su \"Estrai da Data.p4k\" nella scheda Config (modalità Avanzata)."
     },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "Il tuo equipaggiamento Battlestations"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "Usa l'equipaggiamento Battlestations"
+    },
     "crafting_none": {
       "ht": "",
       "at": "Nessun dato di fabbricazione. Estrai DataForge, poi genera i miglioramenti con Commodities o Journal spuntato."
@@ -6063,6 +6071,58 @@
     "layouts_group": {
       "ht": "",
       "at": "Layout salvati"
+    },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "Collega il tuo account Battlestations così il Resolver usa i laser e i moduli da estrazione salvati per la tua nave."
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "Non collegato"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "Collegato come {name}"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "In attesa che tu prema Consenti nel browser."
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "Collega account"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "Scollega"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "Annulla"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "Hai premuto Annulla su Battlestations, quindi non è stato collegato nulla."
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations non ha risposto entro 5 minuti. Riprova."
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "Il codice di collegamento è scaduto. Riprova."
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "Impossibile raggiungere Battlestations. Controlla la connessione e riprova."
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "Questo collegamento è stato rimosso su Battlestations. Collega di nuovo per usare gli equipaggiamenti salvati."
     },
     "layouts_summary_none": {
       "ht": "",

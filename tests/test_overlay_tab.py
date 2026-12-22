@@ -108,7 +108,10 @@ def test_catalog_refresh_reads_only_changed_files(json_backend, tmp_path, monkey
     fed = []
     stub = SimpleNamespace(_sco_catalog_key=None, _sco_overlay=SimpleNamespace(
         drawer=SimpleNamespace(set_catalog=lambda m, c: fed.append(sorted(m)),
-                               set_mining_parts=lambda parts: None)))
+                               set_mining_parts=lambda parts: None,
+                               break_section=SimpleNamespace(shown_hull=lambda: ""))),
+        _show_battlestations_loadouts=lambda: None,
+        _want_battlestations_loadout=lambda hull: None)
     MainWindow._refresh_sco_catalog(stub)
     MainWindow._refresh_sco_catalog(stub)
     assert fed == [["Beryl"]]
@@ -670,3 +673,25 @@ def test_channel_switch_restarts_the_live_watch(monkeypatch):
     main_window.MainWindow._on_channel_changed(me, "PTU")
     me._stop_sco_log_watcher.assert_called_once_with()
     me._apply_sco_options.assert_called_once_with()
+
+
+def test_the_battlestations_box_links_waits_and_unlinks(qapp, json_backend, english_ui):
+    from src.utils.i18n import tr
+    tab = OverlayTab()
+    asked = []
+    tab.battlestations_link_requested.connect(lambda: asked.append("link"))
+    tab.battlestations_cancel_requested.connect(lambda: asked.append("cancel"))
+    tab.battlestations_unlink_requested.connect(lambda: asked.append("unlink"))
+    button = tab._battlestations_btn
+    assert tab._battlestations_label.text() == tr("overlay.battlestations_not_linked")
+    button.click()
+    tab.set_battlestations(tab.BS_WAITING)
+    button.click()
+    tab.set_battlestations(tab.BS_UNLINKED, failure="timeout")
+    assert tab._battlestations_problem.text() == tr("overlay.battlestations_failed_timeout")
+    tab.set_battlestations(tab.BS_LINKED, "Osiris")
+    assert tab._battlestations_label.text() == tr("overlay.battlestations_linked", name="Osiris")
+    assert button.text() == tr("overlay.battlestations_unlink")
+    button.click()
+    assert asked == ["link", "cancel", "unlink"]
+    tab.deleteLater()

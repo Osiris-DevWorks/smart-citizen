@@ -178,3 +178,34 @@ def test_the_drawer_has_scan_and_break_under_minerals(qapp, tmp_profile, english
         assert drawer.break_section._parts is parts
     finally:
         drawer.deleteLater()
+
+
+# -- the loadout saved in Battlestations (5.0.0) -------------------------------
+
+HELIX = mb.STOCK_PITMAN           # another size 1 laser
+
+
+def test_a_battlestations_loadout_beats_stock_and_own_picks_beat_it(section, parts):
+    assert section.loadout()[0]["laser"] == mb.STOCK_S1_ARBOR
+    section.set_battlestations_loadout("MISC_Prospector", [{"laser": HELIX, "modules": []}])
+    assert section.loadout()[0]["laser"] == HELIX
+    assert tr("sco.break_battlestations_loadout") in section._loadout_label.text()
+    assert section._stock_btn.text() == tr("sco.break_use_battlestations")
+    section._set_loadout([{"laser": mb.STOCK_S1_ARBOR, "modules": []}])
+    assert section.loadout()[0]["laser"] == mb.STOCK_S1_ARBOR        # own picks first
+    section._use_stock()                                             # back to Battlestations'
+    assert section.loadout()[0]["laser"] == HELIX
+    section.clear_battlestations()
+    assert section.loadout()[0]["laser"] == mb.STOCK_S1_ARBOR
+    assert section._stock_btn.text() == tr("sco.break_use_stock")
+
+
+def test_it_says_which_hull_it_shows_the_variant_included(section):
+    shown = []
+    section.ship_shown.connect(shown.append)
+    section.set_vehicle("ARGO_MOLE_Carbon_Edition")
+    assert shown == ["ARGO_MOLE_Carbon_Edition"]
+    assert section.shown_hull() == "ARGO_MOLE_Carbon_Edition"
+    section.set_battlestations_loadout("ARGO_MOLE_Carbon_Edition", None)    # no error
+    section.set_battlestations_loadout("RSI_Aurora", [{"laser": "x"}])      # no mining ship
+    assert section.loadout()[0]["laser"] == mb.STOCK_S2_ARBOR

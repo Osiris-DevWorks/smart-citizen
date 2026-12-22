@@ -1273,6 +1273,17 @@ class MainWindow(QMainWindow):
         self._uex_commodities_tried_at = None
         self._uex_distance_worker = None
         self._uex_distances_wanted: set = set()
+        # The Battlestations account link (5.0.0): the link, loadout and
+        # unlink workers (one of each at a time), Battlestations' answer for
+        # each hull asked about this session, and the hull waiting its turn.
+        self.overlay_tab.battlestations_link_requested.connect(self._link_battlestations)
+        self.overlay_tab.battlestations_cancel_requested.connect(self._cancel_battlestations_link)
+        self.overlay_tab.battlestations_unlink_requested.connect(self._unlink_battlestations)
+        self._bs_link_worker = None
+        self._bs_loadout_worker = None
+        self._bs_unlink_worker = None
+        self._bs_answers: dict = {}
+        self._bs_pending = ""
         # The Info tab's Executive Hangar timer: the timing read from
         # exec.xyxyll.com (None: not loaded yet, the tab counts from the
         # built-in values), one worker at a time.
@@ -8099,6 +8110,12 @@ class MainWindow(QMainWindow):
             self._uex_commodity_worker.wait()
         if self._hangar_worker is not None:
             self._hangar_worker.wait()
+        if self._bs_link_worker is not None:
+            self._bs_link_worker.cancel()
+            self._bs_link_worker.wait()
+        for worker in (self._bs_loadout_worker, self._bs_unlink_worker):
+            if worker is not None:
+                worker.wait()
         if self._uex_distance_worker is not None:
             self._uex_distance_worker.requestInterruption()
             self._uex_distance_worker.wait()
@@ -9616,6 +9633,7 @@ class MainWindow(QMainWindow):
             drawer.finder_distances_wanted.connect(self._want_sco_distances)
             drawer.hangar_sync_wanted.connect(self._refresh_sco_hangar)
             drawer.readings_changed.connect(self._set_sco_hidden_readings)
+            drawer.break_section.ship_shown.connect(self._want_battlestations_loadout)
             # The tabs left detached last time come back out where they were
             # (#631), shown once the overlay starts.
             drawer.set_detached_state(self._saved_sco_detached_tabs())
@@ -9673,6 +9691,8 @@ class MainWindow(QMainWindow):
         logger.info(f"SCO drawer: {len(parts.lasers)} mining lasers, "
                     f"{len(parts.modules)} modules, {len(parts.gadgets)} gadgets")
         self._sco_overlay.drawer.set_mining_parts(parts)
+        self._show_battlestations_loadouts()
+        self._want_battlestations_loadout(self._sco_overlay.drawer.break_section.shown_hull())
 
     # -- the drawer's detached tabs and their layouts (#631) ------------------
     # With the overlay built, its drawer does the work and saves; before the
@@ -10138,6 +10158,102 @@ class MainWindow(QMainWindow):
         self._hangar_timing = timing
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.info.set_hangar_timing(timing)
+
+    # -- the Battlestations account link (5.0.0) -------------------------------
+
+    def _link_battlestations(self):
+        """Link account: the browser opens Battlestations, and the worker
+        waits for it to come back with the code."""
+        if self._bs_link_worker is not None or self._close_committed:
+            return
+        from src.gui.workers import BattlestationsLinkWorker
+        self._bs_link_worker = BattlestationsLinkWorker()
+        self._bs_link_worker.url_ready.connect(
+            lambda url: QDesktopServices.openUrl(QUrl(url)))
+        self._bs_link_worker.finished.connect(self._on_battlestations_linked)
+        self.overlay_tab.set_battlestations(self.overlay_tab.BS_WAITING)
+        self._bs_link_worker.start()
+
+    def _cancel_battlestations_link(self):
+        if self._bs_link_worker is not None:
+            self._bs_link_worker.cancel()
+
+    def _on_battlestations_linked(self, secret: str, name: str, failure: str):
+        self._reap_worker(self._bs_link_worker)
+        self._bs_link_worker = None
+        tab = self.overlay_tab
+        if not secret:
+            tab.set_battlestations(tab.BS_UNLINKED,
+                                   failure="" if failure == "cancelled" else failure)
+            return
+        AppSettings.set_battlestations_link(secret, name)
+        tab.set_battlestations(tab.BS_LINKED, name)
+        self._bs_answers = {}
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            self._want_battlestations_loadout(drawer.break_section.shown_hull())
+
+    def _unlink_battlestations(self, failure: str = ""):
+        """Unlink: forget the token here at once, and tell Battlestations."""
+        secret = AppSettings.get_battlestations_token()
+        AppSettings.set_battlestations_link("")
+        self._bs_answers = {}
+        self._bs_pending = ""
+        self.overlay_tab.set_battlestations(self.overlay_tab.BS_UNLINKED, failure=failure)
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            drawer.break_section.clear_battlestations()
+        if secret and not failure and self._bs_unlink_worker is None \
+                and not self._close_committed:
+            from src.gui.workers import BattlestationsUnlinkWorker
+            self._bs_unlink_worker = BattlestationsUnlinkWorker(secret)
+            self._bs_unlink_worker.finished.connect(self._on_battlestations_unlinked)
+            self._bs_unlink_worker.start()
+
+    def _on_battlestations_unlinked(self):
+        self._reap_worker(self._bs_unlink_worker)
+        self._bs_unlink_worker = None
+
+    def _want_battlestations_loadout(self, hull: str):
+        """The Resolver shows *hull*: ask Battlestations once a session for
+        the mining loadout the player saved for it, while linked."""
+        from src.utils.mining_break import ship_for
+        if not hull or ship_for(hull) is None or hull in self._bs_answers \
+                or self._close_committed:
+            return
+        secret = AppSettings.get_battlestations_token()
+        if not secret:
+            return
+        if self._bs_loadout_worker is not None:
+            self._bs_pending = hull
+            return
+        from src.gui.workers import BattlestationsLoadoutWorker
+        self._bs_loadout_worker = BattlestationsLoadoutWorker(hull, secret)
+        self._bs_loadout_worker.finished.connect(self._on_battlestations_loadout)
+        self._bs_loadout_worker.start()
+
+    def _on_battlestations_loadout(self, hull: str, answer, state: str):
+        self._reap_worker(self._bs_loadout_worker)
+        self._bs_loadout_worker = None
+        if state == "unlinked":
+            self._unlink_battlestations(failure="unlinked")
+            return
+        if state == "ok":              # a failure is asked again next time
+            self._bs_answers[hull] = answer
+            self._show_battlestations_loadouts()
+        pending, self._bs_pending = self._bs_pending, ""
+        if pending and pending != hull:
+            self._want_battlestations_loadout(pending)
+
+    def _show_battlestations_loadouts(self):
+        """Hand the Resolver each saved loadout, fitted to the parts it has."""
+        from src.utils.battlestations import mining_loadout
+        drawer = self._sco_drawer()
+        if drawer is None:
+            return
+        section = drawer.break_section
+        for hull, answer in self._bs_answers.items():
+            section.set_battlestations_loadout(hull, mining_loadout(answer, section.parts()))
 
     def _want_sco_distances(self, pairs):
         """The Commodity tab, or the Item Finder's Nearest sort (#652), needs

@@ -29,7 +29,7 @@ from __future__ import annotations
 
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Optional
 
@@ -75,6 +75,7 @@ class MiningPart:
     power_factor: float = 1.0       # a module's
     resistance_factor: float = 1.0  # a laser's, module's or gadget's
     active: bool = False            # an active module (counts only while on)
+    english: str = ""               # its English name (Battlestations' loadouts match on it)
 
 
 @dataclass
@@ -189,7 +190,9 @@ def read_mining_parts(base_ini: Path, names_ini: Optional[Path] = None) -> Minin
             continue
         part = parse_part(key, name, description)
         if part is not None:
-            by_kind[part.kind][key] = part
+            english_name = next((english[k] for k in (key, key + "_Name")
+                                 if english.get(k, "").strip()), "").strip()
+            by_kind[part.kind][key] = replace(part, english=english_name)
     return parts
 
 

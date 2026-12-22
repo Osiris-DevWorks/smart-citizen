@@ -953,6 +953,12 @@ class AppSettings:
     # rock typed in, the gadget, the ship picked, whether active modules count
     # as on, and each ship's own loadout. User data, like the order.
     SCO_MINING = "sco/mining"
+    # The Battlestations account link (5.0.0): the app token, encrypted for this
+    # Windows account (battlestations.protect), and the player's name there.
+    # Both are this PC's own (PROFILE_EXCLUDE_KEYS, SMART_SYNC_LOCAL_KEYS): a
+    # backup or Smart Sync never carries the token to another PC.
+    BATTLESTATIONS_TOKEN = "battlestations/token"
+    BATTLESTATIONS_NAME = "battlestations/name"
     # Detached drawer tabs (#631): which sections are out in windows of their
     # own and where (JSON, sco_layouts.DetachedTabs), the named layouts saved
     # from that (JSON list, sco_layouts.TabLayout), and the screen ("" for the
@@ -1021,6 +1027,8 @@ class AppSettings:
         SCO_ARRANGE_SCREEN,
         SCO_ARRANGE_MODE,
         SCO_SCAN_AREA,
+        BATTLESTATIONS_TOKEN,
+        BATTLESTATIONS_NAME,
         # Column widths are machine-local for the same reason window geometry
         # is: they are measured against one screen. Exported and adopted
         # verbatim, a wide-monitor layout arrives on a laptop with columns
@@ -1994,6 +2002,8 @@ class AppSettings:
         TRAY_NOTICE_SHOWN,
         MERGE_HIERARCHY,
         SCO_TELEMETRY_PASSPHRASE,
+        BATTLESTATIONS_TOKEN,
+        BATTLESTATIONS_NAME,
     })
     SMART_SYNC_LOCAL_PREFIXES = (
         BLUEPRINT_LOG_WATERMARK,
@@ -2498,6 +2508,34 @@ class AppSettings:
         import json
         AppSettings.settings().setValue(AppSettings.SCO_MINING, json.dumps(dict(state)))
         AppSettings.settings().sync()
+
+    @staticmethod
+    def get_battlestations_token() -> str:
+        """The Battlestations app token (5.0.0), "" when not linked or when it
+        cannot be read on this Windows account."""
+        from src.utils.battlestations import unprotect
+        stored = AppSettings.settings().value(AppSettings.BATTLESTATIONS_TOKEN, "", type=str)
+        return unprotect(stored or "")
+
+    @staticmethod
+    def get_battlestations_name() -> str:
+        """The player's Battlestations name, "" when not linked."""
+        if not AppSettings.get_battlestations_token():
+            return ""
+        return AppSettings.settings().value(AppSettings.BATTLESTATIONS_NAME, "", type=str) or ""
+
+    @staticmethod
+    def set_battlestations_link(token: str, name: str = "") -> None:
+        """Keep the link (*token* encrypted), or forget it with an empty token."""
+        from src.utils.battlestations import protect
+        settings = AppSettings.settings()
+        if token:
+            settings.setValue(AppSettings.BATTLESTATIONS_TOKEN, protect(token))
+            settings.setValue(AppSettings.BATTLESTATIONS_NAME, name or "")
+        else:
+            settings.remove(AppSettings.BATTLESTATIONS_TOKEN)
+            settings.remove(AppSettings.BATTLESTATIONS_NAME)
+        settings.sync()
 
     @staticmethod
     def get_sco_detached_tabs() -> str:

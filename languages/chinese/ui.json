@@ -4218,6 +4218,14 @@
       "ht": "",
       "at": "还没有采矿部件数据。请在配置标签页点击“从 Data.p4k 提取”（高级模式）。"
     },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "你的 Battlestations 配置"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "使用 Battlestations 配置"
+    },
     "crafting_none": {
       "ht": "",
       "at": "还没有制造数据。提取 DataForge，然后勾选 Commodities 或 Journal 生成增强内容。"
@@ -6063,6 +6071,58 @@
     "layouts_group": {
       "ht": "",
       "at": "已保存的布局"
+    },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "关联你的 Battlestations 账户，破碎解算即可使用你为飞船保存的采矿激光和模块。"
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "未关联"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "已关联为 {name}"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "正在等待你在浏览器中点击“允许”。"
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "关联账户"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "取消关联"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "取消"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "你在 Battlestations 上点击了取消，因此没有关联。"
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations 在 5 分钟内没有响应。请重试。"
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "关联码已过期。请重试。"
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "无法连接 Battlestations。请检查网络后重试。"
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "此关联已在 Battlestations 上移除。请重新关联以使用已保存的配置。"
     },
     "layouts_summary_none": {
       "ht": "",

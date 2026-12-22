@@ -4218,6 +4218,14 @@
       "ht": "",
       "at": "採掘パーツのデータがまだありません。「設定」タブの「Data.p4k から抽出」をクリックしてください（詳細モード）。"
     },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "Battlestations のロードアウト"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "Battlestations のロードアウトを使う"
+    },
     "crafting_none": {
       "ht": "",
       "at": "クラフトデータがまだありません。DataForge を抽出し、Commodities または Journal にチェックを入れて拡張を生成してください。"
@@ -6063,6 +6071,58 @@
     "layouts_group": {
       "ht": "",
       "at": "保存したレイアウト"
+    },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "Battlestations アカウントを連携すると、リゾルバーが船に保存した採掘レーザーとモジュールを使います。"
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "未連携"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "{name} として連携中"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "ブラウザーで「許可」を押すのを待っています。"
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "アカウントを連携"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "連携を解除"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "キャンセル"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "Battlestations でキャンセルが押されたため、連携されませんでした。"
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations から 5 分以内に応答がありませんでした。もう一度お試しください。"
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "連携コードの期限が切れました。もう一度お試しください。"
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "Battlestations に接続できません。接続を確認して、もう一度お試しください。"
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "この連携は Battlestations で削除されました。保存したロードアウトを使うには、もう一度連携してください。"
     },
     "layouts_summary_none": {
       "ht": "",

@@ -4218,6 +4218,14 @@
       "ht": "",
       "at": "Noch keine Bergbauteile. Klicke im Konfiguration-Tab auf „Aus Data.p4k extrahieren“ (erweiterte Ansicht)."
     },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "Deine Battlestations-Ausrüstung"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "Battlestations-Ausrüstung verwenden"
+    },
     "crafting_none": {
       "ht": "",
       "at": "Noch keine Herstellungsdaten. Extrahiere DataForge und erzeuge dann die Erweiterungen mit aktiviertem Commodities oder Journal."
@@ -6063,6 +6071,58 @@
     "layouts_group": {
       "ht": "",
       "at": "Gespeicherte Layouts"
+    },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "Verknüpfe dein Battlestations-Konto, damit der Resolver die Bergbaulaser und Module nutzt, die du für dein Schiff gespeichert hast."
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "Nicht verknüpft"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "Verknüpft als {name}"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "Warte darauf, dass du im Browser auf Erlauben klickst."
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "Konto verknüpfen"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "Trennen"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "Abbrechen"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "Du hast auf Battlestations Abbrechen gedrückt, daher wurde nichts verknüpft."
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations hat nicht innerhalb von 5 Minuten geantwortet. Versuch es noch einmal."
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "Der Verknüpfungscode ist abgelaufen. Versuch es noch einmal."
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "Battlestations ist nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal."
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "Diese Verknüpfung wurde auf Battlestations entfernt. Verknüpfe erneut, um deine gespeicherten Ausrüstungen zu nutzen."
     },
     "layouts_summary_none": {
       "ht": "",

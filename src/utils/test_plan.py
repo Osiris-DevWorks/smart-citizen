@@ -464,6 +464,19 @@ TEST_SECTIONS: list[dict] = [
             "Switch to German: the Resolver tab's texts are German, and part names follow the game's German names where the German file has them.",
         ],
     },
+    {
+        "title": "5.0.0: Battlestations link for the Resolver",
+        "items": [
+            "Overlay tab: open the Battlestations box. It says Not linked, with a Link account button.",
+            "Click Link account: Battlestations opens in your browser. Sign in with Discord and press Allow. The tab says you can close it, and the app says Linked as your name.",
+            "Try again and press Cancel on Battlestations: the app says nothing was linked. Click Link account, then the app's Cancel: it stops waiting.",
+            "Save a mining laser and module for your Prospector in Battlestations. In the Resolver, the ship line shows them with Your Battlestations loadout.",
+            "Click Change and pick another laser: it says Your loadout. Use Battlestations loadout puts the saved one back.",
+            "Restart the app: it is still linked. Export Settings: the zip holds no battlestations entries.",
+            "Unlink in the app: it says Not linked and Linked Apps on the website no longer lists Smart Citizen. The Resolver goes back to stock.",
+            "Link again, then remove the link on the website and open the Resolver on another ship: the app says the link was removed.",
+        ],
+    },
 ]
 
 

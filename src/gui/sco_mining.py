@@ -9,8 +9,9 @@ From the top:
 - **Gadget**: the one placed on the rock, or None;
 - the ship and its loadout, with **Change**: the ship comes from the game's
   telemetry when the player sits in a mining ship, else from the picker;
-  the lasers and modules are the player's picks for that ship, else its
-  stock fit;
+  the lasers and modules are the player's picks for that ship, else the
+  loadout they saved for it in Battlestations (once linked on the Overlay
+  tab, 5.0.0), else its stock fit;
 - the verdict (Breaks, or Can't break), a bar of the power the lasers have
   against the power the rock needs, and one icon per head: pulsing green
   for each head to fire, red for the rest.
@@ -28,7 +29,7 @@ import math
 import re
 from typing import Optional
 
-from PyQt6.QtCore import QRectF, QRegularExpression, Qt, QTimer
+from PyQt6.QtCore import QRectF, QRegularExpression, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QRegularExpressionValidator
 from PyQt6.QtWidgets import (
     QCheckBox,
@@ -164,8 +165,14 @@ class BreakSection(QWidget):
     """The Resolver sub-tab: the rock, the gadget, the ship's lasers and whether
     they break it."""
 
+    # The ship whose loadout it shows changed (its telemetry class name), so
+    # MainWindow can ask Battlestations for the loadout saved for it.
+    ship_shown = pyqtSignal(str)
+
     def __init__(self, parent=None):
         super().__init__(parent)
+        self._bs_loadouts: dict = {}    # ship class name -> Battlestations loadout
+        self._shown_ship = ""
         from src.gui.sco_overlay import DrawerSearch  # the drawer's own box
         self._parts = mb.MiningParts()
         self._vehicle = ""
@@ -326,6 +333,13 @@ class BreakSection(QWidget):
         self._fill_picker()
         self.refresh()
 
+    def parts(self) -> mb.MiningParts:
+        return self._parts
+
+    def shown_hull(self) -> str:
+        """The class name ``ship_shown`` last gave."""
+        return self._shown_ship
+
     def set_vehicle(self, class_name: str) -> None:
         """The ship the player sits in, from the telemetry ("" for none)."""
         class_name = class_name or ""
@@ -353,8 +367,37 @@ class BreakSection(QWidget):
         return loadouts if isinstance(loadouts, dict) else {}
 
     def loadout(self) -> list:
+        """The ship's heads: the player's own picks, else the loadout saved in
+        Battlestations, else stock."""
         ship = self.ship()
-        return mb.fit_loadout(ship, self._loadouts().get(ship.class_name), self._parts)
+        saved = self._loadouts().get(ship.class_name)
+        if saved is None:
+            saved = self._bs_loadouts.get(ship.class_name)
+        return mb.fit_loadout(ship, saved, self._parts)
+
+    def has_battlestations_loadout(self) -> bool:
+        return self.ship().class_name in self._bs_loadouts
+
+    def set_battlestations_loadout(self, class_name: str, loadout: Optional[list]) -> None:
+        """The loadout the player saved in Battlestations for the ship
+        *class_name* (``battlestations.mining_loadout``), None for none."""
+        ship = mb.ship_for(class_name)
+        if ship is None:
+            return
+        if loadout:
+            self._bs_loadouts[ship.class_name] = loadout
+        else:
+            self._bs_loadouts.pop(ship.class_name, None)
+        if ship == self.ship():
+            self._fill_picker()
+            self.refresh()
+
+    def clear_battlestations(self) -> None:
+        """Forget every Battlestations loadout (the account was unlinked)."""
+        if self._bs_loadouts:
+            self._bs_loadouts = {}
+            self._fill_picker()
+            self.refresh()
 
     def is_own_loadout(self) -> bool:
         return self.ship().class_name in self._loadouts()
@@ -483,8 +526,17 @@ class BreakSection(QWidget):
                 row += 1
             self._pick_widgets.append((laser_box, module_boxes))
         self._picker_title.setText(tr("sco.break_loadout_title", ship=ship.name))
-        self._picker_note.setText(tr("sco.break_own_loadout") if self.is_own_loadout()
-                                  else tr("sco.break_stock_loadout"))
+        self._picker_note.setText(self._whose_loadout())
+        self._stock_btn.setText(tr("sco.break_use_battlestations")
+                                if self.has_battlestations_loadout()
+                                else tr("sco.break_use_stock"))
+
+    def _whose_loadout(self) -> str:
+        if self.is_own_loadout():
+            return tr("sco.break_own_loadout")
+        if self.has_battlestations_loadout():
+            return tr("sco.break_battlestations_loadout")
+        return tr("sco.break_stock_loadout")
 
     def _set_head_icons(self, count: int) -> None:
         while len(self._heads) > count:
@@ -530,8 +582,13 @@ class BreakSection(QWidget):
                    if m in self._parts.modules]
         summary = ", ".join(lasers + modules)
         source = tr("sco.break_from_telemetry") if mb.ship_for(self._vehicle) else ""
-        whose = tr("sco.break_own_loadout" if self.is_own_loadout()
-                   else "sco.break_stock_loadout")
+        whose = self._whose_loadout()
+        # The hull Battlestations is asked about: the variant the player
+        # sits in, else the ship picked.
+        hull = self._vehicle if mb.ship_for(self._vehicle) == ship else ship.class_name
+        if hull != self._shown_ship:
+            self._shown_ship = hull
+            self.ship_shown.emit(hull)
         self._loadout_label.setText(" · ".join(t for t in (summary, whose, source) if t))
 
         active_on = self._active_on.isChecked()
@@ -608,7 +665,6 @@ class BreakSection(QWidget):
         self._ship_pick_label.setText(tr("sco.break_ship"))
         self._active_on.setText(tr("sco.break_active_on"))
         self._active_on.setToolTip(tr("sco.break_active_on_hint"))
-        self._stock_btn.setText(tr("sco.break_use_stock"))
         self._fill_gadgets()
         self._fill_picker()
         self.refresh()

@@ -4218,6 +4218,14 @@
       "ht": "",
       "at": "Pas encore de pièces de minage. Cliquez sur « Extraire depuis Data.p4k » dans l'onglet Paramètres (mode avancé)."
     },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "Votre équipement Battlestations"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "Utiliser l'équipement Battlestations"
+    },
     "crafting_none": {
       "ht": "",
       "at": "Pas encore de données de fabrication. Extrayez DataForge, puis générez les enrichissements avec Commodities ou Journal coché."
@@ -6063,6 +6071,58 @@
     "layouts_group": {
       "ht": "",
       "at": "Dispositions enregistrées"
+    },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "Liez votre compte Battlestations pour que le Résolveur utilise les lasers et modules de minage enregistrés pour votre vaisseau."
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "Non lié"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "Lié en tant que {name}"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "En attente de votre clic sur Autoriser dans le navigateur."
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "Lier le compte"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "Délier"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "Annuler"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "Vous avez cliqué sur Annuler sur Battlestations, rien n'a été lié."
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations n'a pas répondu en 5 minutes. Réessayez."
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "Le code de liaison a expiré. Réessayez."
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "Impossible de joindre Battlestations. Vérifiez votre connexion et réessayez."
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "Cette liaison a été supprimée sur Battlestations. Liez à nouveau pour utiliser vos équipements enregistrés."
     },
     "layouts_summary_none": {
       "ht": "",

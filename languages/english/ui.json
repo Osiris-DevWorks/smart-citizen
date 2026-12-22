@@ -3982,6 +3982,14 @@
       "ht": "No mining parts yet. Extract from Data.p4k on the Config tab (Advanced mode).",
       "at": ""
     },
+    "break_battlestations_loadout": {
+      "ht": "Your Battlestations loadout",
+      "at": ""
+    },
+    "break_use_battlestations": {
+      "ht": "Use Battlestations loadout",
+      "at": ""
+    },
     "crafting_none": {
       "ht": "No crafting data yet. Extract DataForge, then generate enhancements with Commodities or Journal ticked.",
       "at": ""
@@ -5826,6 +5834,58 @@
     },
     "layouts_group": {
       "ht": "Saved layouts",
+      "at": ""
+    },
+    "battlestations_group": {
+      "ht": "Battlestations",
+      "at": ""
+    },
+    "battlestations_hint": {
+      "ht": "Link your Battlestations account so the Resolver uses the mining lasers and modules you saved for your ship.",
+      "at": ""
+    },
+    "battlestations_not_linked": {
+      "ht": "Not linked",
+      "at": ""
+    },
+    "battlestations_linked": {
+      "ht": "Linked as {name}",
+      "at": ""
+    },
+    "battlestations_waiting": {
+      "ht": "Waiting for you to press Allow in your browser.",
+      "at": ""
+    },
+    "battlestations_link": {
+      "ht": "Link account",
+      "at": ""
+    },
+    "battlestations_unlink": {
+      "ht": "Unlink",
+      "at": ""
+    },
+    "battlestations_cancel": {
+      "ht": "Cancel",
+      "at": ""
+    },
+    "battlestations_failed_denied": {
+      "ht": "You pressed Cancel on Battlestations, so nothing was linked.",
+      "at": ""
+    },
+    "battlestations_failed_timeout": {
+      "ht": "Battlestations did not answer within 5 minutes. Try again.",
+      "at": ""
+    },
+    "battlestations_failed_expired": {
+      "ht": "The link code ran out. Try again.",
+      "at": ""
+    },
+    "battlestations_failed_network": {
+      "ht": "Could not reach Battlestations. Check your connection and try again.",
+      "at": ""
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "This link was removed on Battlestations. Link again to use your saved loadouts.",
       "at": ""
     },
     "layouts_summary_none": {

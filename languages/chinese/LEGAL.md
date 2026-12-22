@@ -46,7 +46,7 @@
 
 ### 通过网络传输的内容
 
-智慧公民仅在以下六种情况下发出出站网络请求：
+智慧公民仅在以下七种情况下发出出站网络请求：
 
 - **更新检查** —— 大约每 6 小时向 `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest` 发送一次小型的未经身份验证的请求，以比较已安装版本与最新 GitHub 发布版本。仅返回发布元数据（标签名称、发布页面地址）；不会发送任何智慧公民的状态数据。
 - **语言下载** —— 当你切换到非英语语言时，智慧公民会从配置的地址下载该语言社区翻译的 `global.ini`（默认来自 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 仓库）。下载内容会在本地缓存；你机器上的任何内容都不会被发送出去。
@@ -54,6 +54,7 @@
 - **SCO 物品查找商店列表** — 在开启物品查找分区并运行覆盖层时，Smart Citizen 会从 [UEX](https://uexcorp.space) 的 API（`api.uexcorp.uk`）下载商店和物品价格列表，最多每 12 小时一次。这只是两个仅携带应用名称和版本的简单请求，不会发送你电脑上的任何内容。列表会缓存在本地。在覆盖层标签页关闭物品查找即可停止。
 - **SCO 商品标签页价格** — 在悬浮层开启商品部分运行期间,Smart Citizen 会从 [UEX](https://uexcorp.space) API(`api.uexcorp.uk`)下载商品价格、交易终端和飞船货舱大小,最多每小时一次,或在你点击刷新时下载。当你设置位置或按最近排序时,它还会向 UEX 请求交易终端两两之间的距离,每对一个小请求,并保存 30 天。请求只包含应用名称、版本和终端编号;你的余额、飞船和位置都留在你的电脑上。所有内容都缓存在本地。在悬浮层标签页关闭商品部分即可停止。
 - **SCO 行政机库计时器** — 在悬浮层开启信息部分运行期间,Smart Citizen 会从 [exec.xyxyll.com](https://exec.xyxyll.com)(Xyxyll 的行政机库计时器,MIT 许可证)读取机库计时器的设置,最多每 6 小时一次。这是一个只携带应用名称和版本的简单请求;不会发送你电脑上的任何内容。设置会缓存在本地,上方的世界时钟只使用你电脑的时钟。在悬浮层标签页关闭信息部分即可停止。
+- **Battlestations 账户关联** —— 仅当你在叠加层标签页点击 **关联账户** 时。浏览器会打开 Battlestations（`battlestations.osiris-devworks.com`，由 Osiris DevWorks 制作），你在那里用 Discord 登录并点击“允许”；智慧公民从不接触你的 Discord 登录信息。之后它会保存一个用你的 Windows 账户加密的关联密钥，该密钥不会进入设置备份或 Smart Sync。关联期间，破碎解算会向 `api-battlestations.osiris-devworks.com` 请求你为当前采矿船保存的配置，每次会话每艘船一次；请求只包含密钥和飞船名称。在叠加层标签页点击 **取消关联**，或在网站的已关联应用中，即可删除该密钥。
 
 ### 智慧公民叠加层
 

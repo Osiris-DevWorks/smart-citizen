@@ -4218,6 +4218,14 @@
       "ht": "",
       "at": "Ainda não há peças de mineração. Clique em \"Extrair do Data.p4k\" na aba Config (Modo Avançado)."
     },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "Seu equipamento do Battlestations"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "Usar equipamento do Battlestations"
+    },
     "crafting_none": {
       "ht": "",
       "at": "Ainda não há dados de fabricação. Extraia o DataForge e gere os aprimoramentos com Commodities ou Journal marcado."
@@ -6063,6 +6071,58 @@
     "layouts_group": {
       "ht": "",
       "at": "Layouts salvos"
+    },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "Vincule sua conta do Battlestations para o Resolvedor usar os lasers e módulos de mineração que você salvou para sua nave."
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "Não vinculado"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "Vinculado como {name}"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "Aguardando você clicar em Permitir no navegador."
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "Vincular conta"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "Desvincular"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "Cancelar"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "Você clicou em Cancelar no Battlestations, então nada foi vinculado."
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "O Battlestations não respondeu em 5 minutos. Tente de novo."
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "O código de vínculo expirou. Tente de novo."
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "Não foi possível acessar o Battlestations. Verifique sua conexão e tente de novo."
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "Este vínculo foi removido no Battlestations. Vincule de novo para usar seus equipamentos salvos."
     },
     "layouts_summary_none": {
       "ht": "",

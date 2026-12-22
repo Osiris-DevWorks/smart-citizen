@@ -383,6 +383,11 @@ class OverlayTab(QWidget):
     # Select readings changed which readings the Ship, Player and Info tabs
     # show: the whole hidden set (MainWindow saves it).
     readings_changed = pyqtSignal(object)
+    # The Battlestations box's button (5.0.0): link the account, stop waiting
+    # for the browser, or unlink.
+    battlestations_link_requested = pyqtSignal()
+    battlestations_cancel_requested = pyqtSignal()
+    battlestations_unlink_requested = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -435,8 +440,14 @@ class OverlayTab(QWidget):
         self.tablet_box.toggled.connect(self.tablet_view_toggled)
         folds.addWidget(self.tablet_box, 1, Qt.AlignmentFlag.AlignTop)
         self._page.addLayout(folds)
+        # Saved layouts and Battlestations side by side, as the two above.
+        folds = QHBoxLayout()
+        folds.setSpacing(COLUMN_GAP)
         self._layouts_box = self._build_layouts_box()
-        self._page.addWidget(self._layouts_box)
+        folds.addWidget(self._layouts_box, 1, Qt.AlignmentFlag.AlignTop)
+        self._battlestations_box = self._build_battlestations_box()
+        folds.addWidget(self._battlestations_box, 1, Qt.AlignmentFlag.AlignTop)
+        self._page.addLayout(folds)
         self._page.addStretch()
 
         self._safety = _secondary()
@@ -460,8 +471,11 @@ class OverlayTab(QWidget):
         """Re-apply tr() to every text-bearing widget after a language switch."""
         for box, key in ((self._shows_box, "shows_group"), (self._alerts_box, "alerts_group"),
                          (self._looks_box, "looks_group"), (self._telemetry_box, "telemetry_group"),
-                         (self._layouts_box, "layouts_group")):
+                         (self._layouts_box, "layouts_group"),
+                         (self._battlestations_box, "battlestations_group")):
             box.setTitle(tr(f"overlay.{key}"))
+        self._battlestations_hint.setText(tr("overlay.battlestations_hint"))
+        self._show_battlestations()
         self.tablet_box.retranslate_ui()
         for name, check in self._checks.items():
             check.setText(tr(f"overlay.{name}"))
@@ -554,7 +568,8 @@ class OverlayTab(QWidget):
         self._hotkey_edit.setStyleSheet(
             f"QLineEdit {{ border: 1px solid {edge}; border-radius: 3px; padding: 3px 6px; }}"
             f" QLineEdit:focus {{ border-color: {get_title_color()}; }}")
-        for fold in (self._telemetry_box, self.tablet_box, self._layouts_box):
+        for fold in (self._telemetry_box, self.tablet_box, self._layouts_box,
+                     self._battlestations_box):
             fold.refresh_styles()
         warning = self._shade(WARNING_COLOR)
         self._status_warning.setStyleSheet(f"font-size: 12px; color: {warning};")
@@ -1360,6 +1375,74 @@ class OverlayTab(QWidget):
         self._telemetry_status_label.setText(text)
         self._passphrase_row.setVisible(self._telemetry_status == STATUS_PASSPHRASE
                                         or bool(self._passphrase_edit.text()))
+
+    # -- the Battlestations account link (5.0.0) -------------------------------
+
+    BS_UNLINKED, BS_WAITING, BS_LINKED = "unlinked", "waiting", "linked"
+
+    def _build_battlestations_box(self) -> FoldBox:
+        """Link the player's Battlestations account, so the Resolver uses the
+        mining loadout they saved there. Folded; its line says who is linked."""
+        box = FoldBox()
+        self._battlestations_hint = _secondary(11)
+        box.rows.addWidget(self._battlestations_hint)
+        line = QHBoxLayout()
+        self._battlestations_label = QLabel()
+        self._battlestations_label.setWordWrap(True)
+        line.addWidget(self._battlestations_label, 1)
+        self._battlestations_btn = RowButton(BUTTON_WIDTH)
+        self._battlestations_btn.clicked.connect(self._on_battlestations_clicked)
+        line.addWidget(self._battlestations_btn)
+        box.rows.addLayout(line)
+        self._battlestations_problem = _secondary(11)
+        self._battlestations_problem.hide()
+        box.rows.addWidget(self._battlestations_problem)
+        name = AppSettings.get_battlestations_name()
+        self._battlestations_state = self.BS_LINKED if (
+            name or AppSettings.get_battlestations_token()) else self.BS_UNLINKED
+        self._battlestations_name = name
+        self._battlestations_failure = ""
+        return box
+
+    def set_battlestations(self, state: str, name: str = "", failure: str = "") -> None:
+        """Show the link as it stands: ``BS_UNLINKED``, ``BS_WAITING`` (for
+        the browser) or ``BS_LINKED`` as *name*. *failure* is why the last
+        try did not link (``battlestations.LinkError.reason``), "" for none."""
+        self._battlestations_state = state
+        self._battlestations_name = name
+        self._battlestations_failure = failure
+        self._show_battlestations()
+
+    def _show_battlestations(self) -> None:
+        state = self._battlestations_state
+        if state == self.BS_LINKED:
+            name = self._battlestations_name or "?"
+            text = tr("overlay.battlestations_linked", name=name)
+            button = tr("overlay.battlestations_unlink")
+        elif state == self.BS_WAITING:
+            text = tr("overlay.battlestations_waiting")
+            button = tr("overlay.battlestations_cancel")
+        else:
+            text = tr("overlay.battlestations_not_linked")
+            button = tr("overlay.battlestations_link")
+        self._battlestations_box.set_summary(text)
+        self._battlestations_label.setText(text)
+        self._battlestations_btn.setText(button)
+        failure = self._battlestations_failure
+        self._battlestations_problem.setVisible(bool(failure) and state == self.BS_UNLINKED)
+        if failure:
+            self._battlestations_problem.setText(
+                tr(f"overlay.battlestations_failed_{failure}")
+                if failure in ("denied", "timeout", "expired", "network", "unlinked")
+                else tr("overlay.battlestations_failed_network"))
+
+    def _on_battlestations_clicked(self) -> None:
+        if self._battlestations_state == self.BS_LINKED:
+            self.battlestations_unlink_requested.emit()
+        elif self._battlestations_state == self.BS_WAITING:
+            self.battlestations_cancel_requested.emit()
+        else:
+            self.battlestations_link_requested.emit()
 
     # -- saved layouts (#631) ------------------------------------------------
 

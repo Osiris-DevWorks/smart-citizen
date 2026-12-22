@@ -4218,6 +4218,14 @@
       "ht": "",
       "at": "아직 채굴 부품 데이터가 없습니다. 설정 탭에서 \"Data.p4k에서 추출\"을 클릭하세요(고급 모드)."
     },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "내 Battlestations 로드아웃"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "Battlestations 로드아웃 사용"
+    },
     "crafting_none": {
       "ht": "",
       "at": "아직 제작 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 강화를 생성하세요."
@@ -6063,6 +6071,58 @@
     "layouts_group": {
       "ht": "",
       "at": "저장된 레이아웃"
+    },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "Battlestations 계정을 연결하면 리졸버가 함선에 저장한 채굴 레이저와 모듈을 사용합니다."
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "연결 안 됨"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "{name}(으)로 연결됨"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "브라우저에서 허용을 누르기를 기다리는 중입니다."
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "계정 연결"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "연결 해제"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "취소"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "Battlestations에서 취소를 눌러 아무것도 연결되지 않았습니다."
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations가 5분 안에 응답하지 않았습니다. 다시 시도하세요."
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "연결 코드가 만료되었습니다. 다시 시도하세요."
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "Battlestations에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요."
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "이 연결은 Battlestations에서 삭제되었습니다. 저장한 로드아웃을 쓰려면 다시 연결하세요."
     },
     "layouts_summary_none": {
       "ht": "",

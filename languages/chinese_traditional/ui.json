@@ -4218,6 +4218,14 @@
       "ht": "",
       "at": "還沒有採礦部件資料。請在配置標籤頁點選“從 Data.p4k 提取”（高階模式）。"
     },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "你的 Battlestations 配置"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "使用 Battlestations 配置"
+    },
     "crafting_none": {
       "ht": "",
       "at": "還沒有製造資料。提取 DataForge，然後勾選 Commodities 或 Journal 生成增強內容。"
@@ -6063,6 +6071,58 @@
     "layouts_group": {
       "ht": "",
       "at": "已儲存的版面配置"
+    },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "連結你的 Battlestations 帳號，破碎解算即可使用你為飛船儲存的採礦雷射和模組。"
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "未連結"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "已連結為 {name}"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "正在等待你在瀏覽器中點擊「允許」。"
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "連結帳號"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "取消連結"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "取消"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "你在 Battlestations 上點擊了取消，因此沒有連結。"
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations 在 5 分鐘內沒有回應。請重試。"
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "連結碼已過期。請重試。"
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "無法連線到 Battlestations。請檢查網路後重試。"
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "此連結已在 Battlestations 上移除。請重新連結以使用已儲存的配置。"
     },
     "layouts_summary_none": {
       "ht": "",

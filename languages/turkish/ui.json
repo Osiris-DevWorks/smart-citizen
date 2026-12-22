@@ -4218,6 +4218,14 @@
       "ht": "",
       "at": "Henüz madencilik parçası yok. Yapılandırma sekmesinde \"Data.p4k Dosyasından Çıkar\" düğmesine tıklayın (Gelişmiş mod)."
     },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "Battlestations donanımın"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "Battlestations donanımını kullan"
+    },
     "crafting_none": {
       "ht": "",
       "at": "Henüz üretim verisi yok. DataForge'u çıkarın, ardından Commodities veya Journal işaretliyken geliştirmeleri oluşturun."
@@ -6063,6 +6071,58 @@
     "layouts_group": {
       "ht": "",
       "at": "Kayıtlı düzenler"
+    },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "Battlestations hesabını bağla, böylece Resolver geminin için kaydettiğin madencilik lazerlerini ve modüllerini kullanır."
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "Bağlı değil"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "{name} olarak bağlı"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "Tarayıcında İzin Ver'e basmanı bekliyor."
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "Hesabı bağla"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "Bağlantıyı kes"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "İptal"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "Battlestations'ta İptal'e bastın, bu yüzden hiçbir şey bağlanmadı."
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations 5 dakika içinde yanıt vermedi. Tekrar dene."
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "Bağlantı kodunun süresi doldu. Tekrar dene."
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "Battlestations'a ulaşılamadı. Bağlantını kontrol edip tekrar dene."
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "Bu bağlantı Battlestations'ta kaldırıldı. Kaydettiğin donanımları kullanmak için yeniden bağla."
     },
     "layouts_summary_none": {
       "ht": "",

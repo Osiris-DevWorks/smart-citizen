@@ -3982,6 +3982,14 @@
       "ht": "",
       "at": "Пока нет деталей для добычи. Нажмите «Извлечь из Data.p4k» на вкладке «Настройки» (расширенный режим)."
     },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "Ваше снаряжение из Battlestations"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "Использовать снаряжение Battlestations"
+    },
     "crafting_none": {
       "ht": "",
       "at": "Данных для крафта пока нет. Извлеките DataForge, затем сгенерируйте улучшения с отмеченными категориями Commodities или Journal."
@@ -5827,6 +5835,58 @@
     "layouts_group": {
       "ht": "",
       "at": "Сохранённые раскладки"
+    },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "Привяжите аккаунт Battlestations, чтобы Резолвер использовал горные лазеры и модули, сохранённые для вашего корабля."
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "Не привязан"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "Привязан как {name}"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "Ожидание, пока вы нажмёте «Разрешить» в браузере."
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "Привязать аккаунт"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "Отвязать"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "Отмена"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "Вы нажали «Отмена» в Battlestations, поэтому ничего не привязано."
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations не ответил за 5 минут. Попробуйте ещё раз."
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "Срок действия кода привязки истёк. Попробуйте ещё раз."
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "Не удалось связаться с Battlestations. Проверьте подключение и попробуйте ещё раз."
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "Эта привязка удалена в Battlestations. Привяжите снова, чтобы использовать сохранённое снаряжение."
     },
     "layouts_summary_none": {
       "ht": "",
