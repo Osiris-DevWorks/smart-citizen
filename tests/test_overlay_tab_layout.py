@@ -42,6 +42,7 @@ from src.utils.sco_layouts import DetachedTabs, dump_detached, parse_detached
 from src.utils.sco_scan_area import DEFAULT_AREA, DIGIT_SIZES, ScanArea
 from src.utils.settings import AppSettings
 from src.utils.i18n import tr
+from tests.event_loop import pump_until_still
 
 pytestmark = pytest.mark.unit
 
@@ -206,10 +207,14 @@ def test_reset_scan_area_is_lit_only_while_there_is_something_to_reset(tab, area
 
 def _ends_of_the_rows(tab) -> list:
     """Where each control at the right end of a row starts and stops, the
-    second scan area button first."""
-    ends = [(w.mapTo(tab, QPoint()).x(), w.width())
-            for w in (tab._reset_area_btn, *tab._places.values()) if w.isVisible()]
-    return [(x, x + wide) for x, wide in ends]
+    second scan area button first, once the page has come to rest."""
+    def now():
+        ends = [(w.mapTo(tab, QPoint()).x(), w.width())
+                for w in (tab._reset_area_btn, *tab._places.values()) if w.isVisible()]
+        return [(x, x + wide) for x, wide in ends]
+
+    assert pump_until_still(now)
+    return now()
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
@@ -222,7 +227,6 @@ def test_the_ends_of_the_rows_line_up(tab, language):
     tab.show()
     for width in (2600, 1300):
         tab.resize(width, 900)
-        QTest.qWait(40)
         ends = _ends_of_the_rows(tab)
         assert len(ends) == 8 and len(set(ends)) == 1, (width, ends)
     # And when a list needs more than the buttons do, and again when not.
@@ -230,7 +234,6 @@ def test_the_ends_of_the_rows_line_up(tab, language):
     for text, wider in (("x" * 40, True), ("x", False)):
         for combo in tab._places.values():
             combo.setItemText(1, text)
-        QTest.qWait(40)
         ends = _ends_of_the_rows(tab)
         assert len(set(ends)) == 1 and (ends[0][1] - ends[0][0] > wide) is wider, ends
 

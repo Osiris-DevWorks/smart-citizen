@@ -5,8 +5,9 @@ test_live_blueprint_log_worker.py and test_pending_cache_cleanup.py).
 
 A signal from a real thread reaches a slot on the GUI thread only while the
 loop runs, and the helper returns as soon as the condition holds, asks once
-more at the deadline and otherwise gives up there. Offscreen Qt via the
-session ``qapp`` fixture, no pytest-qt.
+more at the deadline and otherwise gives up there. ``pump_until_still``, for
+tests that measure a page, sees out late changes and pauses. Offscreen Qt via
+the session ``qapp`` fixture, no pytest-qt.
 """
 from __future__ import annotations
 
@@ -15,10 +16,10 @@ import time
 
 import pytest
 
-from PyQt6.QtCore import QThread, pyqtSignal
+from PyQt6.QtCore import QThread, QTimer, pyqtSignal
 
 import tests.event_loop as event_loop
-from tests.event_loop import pump_until
+from tests.event_loop import pump_until, pump_until_still
 
 pytestmark = pytest.mark.unit
 
@@ -89,3 +90,49 @@ def test_it_asks_once_more_at_the_deadline(qapp, monkeypatch):
 
     assert pump_until(from_the_deadline_on, seconds=0.2) is True
     assert all(now < 0.2 for now in asked_at[:-1]) and asked_at[-1] >= 0.2
+
+
+def test_a_page_is_still_only_after_its_late_changes(qapp):
+    """Two changes, each on a 20 ms timer of its own that the one before
+    starts, as Qt sizes a drop-down again."""
+    seen = []
+
+    def second():
+        seen.append("second")
+
+    def first():
+        seen.append("first")
+        QTimer.singleShot(20, second)
+
+    QTimer.singleShot(20, first)
+    assert pump_until_still(lambda: len(seen)) is True
+    assert seen == ["first", "second"]
+
+
+def test_what_never_stops_is_never_still(qapp):
+    asked = []
+
+    def one_more():
+        asked.append(1)
+        return len(asked)
+
+    started = time.monotonic()
+    assert pump_until_still(one_more, seconds=0.2) is False
+    assert 0.2 <= time.monotonic() - started < 2
+
+
+def test_a_pause_is_not_taken_for_a_page_at_rest(qapp, monkeypatch):
+    """A busy runner can stop for longer than the whole wait between two
+    rounds. The change that comes in the round after is still seen, and ten
+    more rounds follow it."""
+    clock = _Clock()
+    monkeypatch.setattr(event_loop, "time", clock)
+    monkeypatch.setattr(clock, "sleep", lambda _seconds: setattr(clock, "now", clock.now + 1))
+    asked = []
+
+    def changes_in_the_third_round():
+        asked.append(1)
+        return len(asked) > 3
+
+    assert pump_until_still(changes_in_the_third_round, seconds=60) is True
+    assert len(asked) == 1 + 3 + 10
