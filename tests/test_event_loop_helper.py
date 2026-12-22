@@ -93,8 +93,8 @@ def test_it_asks_once_more_at_the_deadline(qapp, monkeypatch):
 
 
 def test_a_page_is_still_only_after_its_late_changes(qapp):
-    """Two changes, each on a 20 ms timer of its own that the one before
-    starts, as Qt sizes a drop-down again."""
+    """Two changes on 20 ms timers, as Qt sizes a drop-down again. The first
+    starts the second's timer."""
     seen = []
 
     def second():
