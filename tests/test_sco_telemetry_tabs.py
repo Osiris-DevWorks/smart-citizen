@@ -67,6 +67,16 @@ class TestSections:
         assert player._where.values["zone"].text() == tr("sco.telemetry_armistice")
         assert player._outside.values["temperature"].text() == gt.DASH       # not sent
 
+    def test_gravity_shows_as_the_game_sends_it(self, sections):
+        # The game sends G (1.0 is Earth's). Taken for m/s² and divided by
+        # 9.8, a station's 1 G read as 0.10 G.
+        player = sections[1]
+        player.set_status(gt.STATUS_LIVE)
+        for sent, shown in ((1.0, "1.00 G"), (0.357, "0.36 G"), (0.0, "0.00 G"),
+                            (None, gt.DASH)):
+            player.set_state(TelemetrySnapshot(player=PlayerState(gravity=sent)))
+            assert player._body_rows.values["gravity"].text() == shown
+
     def test_a_ship_with_nothing_sent_shows_dashes(self, sections):
         ship = sections[0]
         ship.set_status(gt.STATUS_LIVE)

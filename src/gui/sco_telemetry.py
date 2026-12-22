@@ -105,8 +105,6 @@ LIGHTS_PER_ROW = 5
 # The ship's level bars, by the ShipState field. A bar's label is the text
 # sco.telemetry_level_<field>.
 LEVEL_BARS = ("hull", "hydrogen_fuel", "quantum_fuel", "boost")
-# Standard gravity, to show the player's local gravity in G.
-STANDARD_GRAVITY = 9.80665
 # The Info tab's heading for the app's own state: its name, never translated.
 APP_NAME = "Smart Citizen"
 # How often the Info tab's data ages are worded again while it shows.
@@ -1182,8 +1180,7 @@ class PlayerSection(_TelemetrySection):
         self._body_heading.setText(tr("sco.telemetry_body"))
         self._body_rows.set("heart_rate", number(player.heart_rate, 0, "bpm"))
         self._body_rows.set("body_temperature", number(player.body_temperature, 1, "°C"))
-        gravity = None if player.gravity is None else player.gravity / STANDARD_GRAVITY
-        self._body_rows.set("gravity", number(gravity, 2, "G"))
+        self._body_rows.set("gravity", number(player.gravity, 2, "G"))
         self._body_rows.set("crime_stat", number(player.crime_stat))
         self._outside_heading.setText(tr("sco.telemetry_outside"))
         if player.breathable is None:

@@ -340,6 +340,7 @@ TEST_SECTIONS: list[dict] = [
             "Press Regenerate in the game's FOIP options: the tabs go quiet for a moment, then read again by themselves.",
             "Paste a wrong passphrase on a channel whose profile has none: the Overlay tab says Wrong passphrase and shows the paste box. Paste the right one: it reads again within seconds.",
             "Player tab: your character name and what you are doing (FLIGHT, MINING...) show at the top.",
+            "Player tab: stand in a space station and Gravity reads 1.00 G.",
             "Track a contract: Player shows its title, giver, current objective, objectives done and time left. Untrack it: the group goes.",
             "During a quantum jump the Ship tab shows the destination, Arrives in, Distance left and Spool and Calibration bars. It goes after the jump.",
             "With FOIP Debug Info on, Info shows ms a frame, GPU and video memory, packet loss and server hitches. With it off, a tip says to turn it on.",
