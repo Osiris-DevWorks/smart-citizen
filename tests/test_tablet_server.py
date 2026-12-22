@@ -207,3 +207,32 @@ def test_many_devices_at_once(served):
     for thread in threads:
         thread.join(5)
     assert answers == [200] * 8
+
+
+def test_pictures_come_from_the_lookup_and_may_be_kept():
+    asked = []
+
+    def images(name):
+        asked.append(name)
+        return (b"PNG", "image/png") if name == "sco_logos/aegis.png" else None
+
+    server = TabletServer(FILES, lambda action: None, images=images)
+    server.start(0, host="127.0.0.1")
+    try:
+        connection = http.client.HTTPConnection("127.0.0.1", server.port, timeout=5)
+        connection.request("GET", "/img/sco_logos/aegis.png",
+                           headers={"Host": f"127.0.0.1:{server.port}"})
+        answer = connection.getresponse()
+        assert (answer.status, answer.read()) == (200, b"PNG")
+        assert answer.getheader("Content-Type") == "image/png"
+        assert answer.getheader("Cache-Control") == f"max-age={ts.IMAGE_MAX_AGE_S}"
+        connection.close()
+        assert ask(server, "GET", "/img/nothing.png")[0] == 404
+        assert asked == ["sco_logos/aegis.png", "nothing.png"]
+    finally:
+        server.stop()
+
+
+def test_without_a_lookup_there_are_no_pictures(served):
+    server, _, _ = served
+    assert ask(server, "GET", "/img/sco_logos/aegis.png")[0] == 404

@@ -54,6 +54,11 @@ PAGE_FILES = {
 }
 
 Action = dict
+# The page asks for a picture (a ship's top view, a maker's logo) at this
+# path plus its name; ``TabletServer(images=)`` says which names it serves.
+IMAGE_PATH = "/img/"
+# How long a device may keep a picture: they change only with an update.
+IMAGE_MAX_AGE_S = 24 * 60 * 60
 
 
 def local_address() -> str:
@@ -132,8 +137,10 @@ class TabletServer:
     colours, texts); ``stop`` it when the overlay stops."""
 
     def __init__(self, files: dict[str, bytes], on_action: Callable[[Action], None],
-                 clock: Callable[[], float] = time.monotonic):
+                 clock: Callable[[], float] = time.monotonic,
+                 images: Optional[Callable[[str], Optional[tuple[bytes, str]]]] = None):
         self._files = {path: files[path] for path in PAGE_FILES}
+        self._images = images
         self._on_action = on_action
         self._clock = clock
         self._lock = threading.Lock()
@@ -252,6 +259,16 @@ class TabletServer:
             return self._files[path], PAGE_FILES[path]
         return None
 
+    def image(self, name: str) -> Optional[tuple[bytes, str]]:
+        """The picture *name* (after ``IMAGE_PATH``) and its type, or None:
+        the ``images`` lookup decides which names exist."""
+        if self._images is None:
+            return None
+        try:
+            return self._images(name)
+        except OSError:
+            return None
+
     def take_action(self, action: Action) -> None:
         try:
             self._on_action(action)
@@ -312,11 +329,11 @@ def _handler_for(server: TabletServer):
             except OSError:
                 pass
 
-        def _send(self, body: bytes, content_type: str) -> None:
+        def _send(self, body: bytes, content_type: str, max_age: int = 0) -> None:
             self.send_response(200)
             self.send_header("Content-Type", content_type)
             self.send_header("Content-Length", str(len(body)))
-            self.send_header("Cache-Control", "no-store")
+            self.send_header("Cache-Control", f"max-age={max_age}" if max_age else "no-store")
             self.send_header("X-Content-Type-Options", "nosniff")
             self.end_headers()
             self.wfile.write(body)
@@ -344,6 +361,13 @@ def _handler_for(server: TabletServer):
                     self._refuse(204)
                 else:
                     self._send(body, "application/json; charset=utf-8")
+                return
+            if url.path.startswith(IMAGE_PATH):
+                picture = server.image(url.path[len(IMAGE_PATH):])
+                if picture is None:
+                    self._refuse(404)
+                else:
+                    self._send(*picture, max_age=IMAGE_MAX_AGE_S)
                 return
             page = server.page_file(url.path)
             if page is None:

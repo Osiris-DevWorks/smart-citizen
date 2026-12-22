@@ -9,6 +9,8 @@
   const RETRY_MS = 1500;
   const TYPE_MS = 250;         // typing is sent this long after the last key
   const TYPED_KEEP_MS = 3000;  // what was typed wins this long over an older page
+  // The labels a maker theme draws in its heading font, by their Qt names.
+  const HEADINGS = new Set(["scoTelemetryTitle", "scoTelemetryHeading"]);
 
   const tabsNav = document.getElementById("tabs");
   const page = document.getElementById("page");
@@ -82,9 +84,34 @@
     root.setProperty("--accent", next.colors.accent);
     root.setProperty("--secondary", next.colors.secondary);
     document.querySelector('meta[name="theme-color"]').content = next.colors.background;
+    takeFont(next.font);
     full.title = next.texts.fullscreen;
     full.setAttribute("aria-label", next.texts.fullscreen);
     drawTabs();
+  }
+
+  // A maker theme's heading font, loaded from Smart Citizen, for the tabs
+  // and headings; the page's own font for the app themes.
+  const fonts = new Map();     // url -> its FontFace, loaded once
+  function takeFont(font) {
+    const style = document.documentElement.style;
+    if (!font) {
+      style.removeProperty("--heading-font");
+      style.removeProperty("--heading-weight");
+      style.removeProperty("--heading-style");
+      style.removeProperty("--heading-scale");
+      return;
+    }
+    const family = `sc-${font.family.replace(/[^A-Za-z0-9]/g, "-")}`;
+    if (!fonts.has(font.url) && window.FontFace) {
+      const face = new FontFace(family, `url(${font.url})`);
+      fonts.set(font.url, face);
+      face.load().then((loaded) => document.fonts.add(loaded)).catch(() => {});
+    }
+    style.setProperty("--heading-font", `"${family}"`);
+    style.setProperty("--heading-weight", String(font.weight));
+    style.setProperty("--heading-style", font.italic ? "italic" : "normal");
+    style.setProperty("--heading-scale", String(font.scale || 1));
   }
 
   function drawTabs() {
@@ -222,6 +249,7 @@
       let names = "label";
       if (!node.wrap) names += " nowrap";
       if (node.right) names += " right";
+      if (HEADINGS.has(node.name)) names += " heading";
       return el("div", { class: names, style }, node.text);
     },
     bar(node) {
@@ -250,13 +278,26 @@
         path.setAttribute("stroke-linecap", "round");
         svg.append(path);
       }
-      const hull = document.createElementNS(ns, "polygon");
-      hull.setAttribute("points", "32,20 40,42 32,37 24,42");
-      hull.setAttribute("fill", "none");
-      hull.setAttribute("stroke", node.color);
-      hull.setAttribute("stroke-width", "1.4");
-      svg.append(hull);
-      return svg;
+      // The ship's own top view sits inside the ring as an <img> beside the
+      // <svg>, so morph() keeps it and the tablet does not fetch it again.
+      if (!node.top) {
+        const hull = document.createElementNS(ns, "polygon");
+        hull.setAttribute("points", "32,20 40,42 32,37 24,42");
+        hull.setAttribute("fill", "none");
+        hull.setAttribute("stroke", node.color);
+        hull.setAttribute("stroke-width", "1.4");
+        svg.append(hull);
+      }
+      const box = el("div", { class: "rosebox" });
+      if (node.top) box.append(el("img", { class: "top", src: node.top, alt: "" }));
+      box.append(svg);
+      return box;
+    },
+    maker(node) {
+      const row = el("div", { class: "maker" });
+      if (node.logo) row.append(el("img", { src: node.logo, alt: "" }));
+      row.append(el("span", { style: `color: ${node.color}` }, node.name));
+      return row;
     },
     button(node, tab) {
       let names = "act";

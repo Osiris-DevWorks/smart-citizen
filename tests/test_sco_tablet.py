@@ -19,7 +19,9 @@ from PyQt6.QtWidgets import QApplication, QLabel, QLineEdit, QVBoxLayout, QWidge
 
 from src.gui import sco_telemetry as gt
 from src.gui import sco_tablet
-from src.gui.sco_overlay import CRAFTING_CRAFT, CRAFTING_SEARCH, SECTION_ICONS, BlueprintDrawer
+from src.gui.sco_overlay import (
+    CRAFTING_CRAFT, CRAFTING_SEARCH, SECTION_ICONS, BlueprintDrawer, OverlayColors,
+)
 from src.gui.sco_tablet import COMBINED_TAB, Snapshot, TabletView, apply_action
 from src.utils.blueprint_meta import BlueprintItem
 from src.utils.i18n import tr
@@ -184,6 +186,42 @@ def test_the_telemetry_tabs_read_their_bars_rose_and_lights(drawer):
     assert [arc[2] for arc in rose["arcs"]] == [0.9, 0.8, 0.3, 0.1]
     bars = [bar for bar in _find(node, t="bar") if bar["level"] is not None]
     assert bars and all(bar["color"].startswith("#") for bar in bars)
+
+
+def test_the_ship_tab_shows_its_top_view_and_the_makers_logo(drawer):
+    """A ship with a top view sends its picture's address, and a maker
+    theme's header its logo and name; both are files the server hands out."""
+    ship = dataclasses.replace(SHIP, class_name="AEGS_Gladius", shield_faces=(1, 1, 1, 1))
+    drawer.set_telemetry(gt.STATUS_LIVE, TelemetrySnapshot(ship, PLAYER, GAME))
+    drawer.apply_colors(OverlayColors.for_theme("aegis"))
+    node = Snapshot(drawer.colors).page_node(drawer.tablet_pages()["ship"])
+    [rose] = _find(node, t="rose")
+    assert rose["top"] == "/img/ship_tops/aegs_gladius.webp"
+    [maker] = _find(node, t="maker")
+    assert maker["name"] == "Aegis Dynamics" and maker["logo"] == "/img/sco_logos/aegis.png"
+    for url in (rose["top"], maker["logo"]):
+        body, kind = sco_tablet.tablet_image(url[len("/img/"):])
+        assert kind.startswith("image/") and body
+    drawer.apply_colors(OverlayColors.for_theme("scle"))
+    node = Snapshot(drawer.colors).page_node(drawer.tablet_pages()["ship"])
+    assert not _find(node, t="maker")
+
+
+@pytest.mark.parametrize("name", [
+    "ship_tops/../../settings.webp", "ship_tops/aegs_gladius.png", "sco_logos/aegis.webp",
+    "secrets/aegis.png", "ship_tops/no_such_ship.webp", "fonts/../ui.json", ""])
+def test_only_the_bundled_pictures_and_fonts_are_handed_out(name):
+    assert sco_tablet.tablet_image(name) is None
+
+
+def test_the_meta_carries_a_maker_themes_heading_font(drawer):
+    view = TabletView(drawer)
+    assert view.meta(drawer.tablet_pages())["font"] is None
+    drawer.apply_colors(OverlayColors.for_theme("drake"))
+    font = view.meta(drawer.tablet_pages())["font"]
+    assert font["family"] == "Teko" and font["url"] == "/img/fonts/Teko.ttf"
+    body, kind = sco_tablet.tablet_image("fonts/Teko.ttf")
+    assert kind == "font/ttf" and body
 
 
 def test_the_hangar_lights_read_as_dots(drawer):

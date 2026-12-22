@@ -43,6 +43,8 @@ TEST_SECTIONS: list[dict] = [
             "Tap anywhere on the tablet's page: it goes full screen. Leave full screen: a full-screen button shows beside the tabs and brings it back.",
             "On an iPhone, Share > Add to Home Screen in Safari, then open Smart Citizen from the new icon: it opens with no browser bar.",
             "Each tab you switched on in the drawer has a button along the top, plus Ship + Player + Info. Tap each one: it shows what the drawer shows.",
+            "In a ship with a maker theme, the tablet's Ship tab shows the maker's logo and the ship's picture inside the shield ring, as the drawer does.",
+            "Change the overlay theme on the Overlay tab, or let Follow my ship change it: the tablet's colours, heading font and logo change with it.",
             "On a tablet held sideways, Ship + Player + Info sit side by side. Turn it upright: they stack, and the tab and scroll stay where they were.",
             "On the tablet, type in the Crafting search: the list narrows, the keyboard stays up, and the drawer on the PC shows the same search.",
             "On the tablet, tick a blueprint on Crafting > Blueprints: it is owned in the drawer and on the Blueprint Tracker tab too.",
