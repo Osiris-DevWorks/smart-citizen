@@ -3850,6 +3850,138 @@
       "ht": "No mineral data yet. Extract from Data.p4k on the Config tab (Advanced mode).",
       "at": ""
     },
+    "minerals_tab_scan": {
+      "ht": "Scan",
+      "at": ""
+    },
+    "minerals_tab_break": {
+      "ht": "Resolver",
+      "at": ""
+    },
+    "break_rock": {
+      "ht": "Rock",
+      "at": ""
+    },
+    "break_mass": {
+      "ht": "Mass (kg)",
+      "at": ""
+    },
+    "break_resistance": {
+      "ht": "Resistance (%)",
+      "at": ""
+    },
+    "break_instability": {
+      "ht": "Instability",
+      "at": ""
+    },
+    "break_gadget": {
+      "ht": "Gadget",
+      "at": ""
+    },
+    "break_no_gadget": {
+      "ht": "None",
+      "at": ""
+    },
+    "break_gadget_resistance": {
+      "ht": "{name} (resistance {change})",
+      "at": ""
+    },
+    "break_change": {
+      "ht": "Change",
+      "at": ""
+    },
+    "break_done": {
+      "ht": "Done",
+      "at": ""
+    },
+    "break_ship": {
+      "ht": "Ship",
+      "at": ""
+    },
+    "break_head": {
+      "ht": "Laser",
+      "at": ""
+    },
+    "break_head_n": {
+      "ht": "Head {n}",
+      "at": ""
+    },
+    "break_module_n": {
+      "ht": "Module {n}",
+      "at": ""
+    },
+    "break_no_module": {
+      "ht": "Empty",
+      "at": ""
+    },
+    "break_active_module": {
+      "ht": "{name} (active)",
+      "at": ""
+    },
+    "break_loadout_title": {
+      "ht": "{ship} loadout",
+      "at": ""
+    },
+    "break_stock_loadout": {
+      "ht": "Stock loadout",
+      "at": ""
+    },
+    "break_own_loadout": {
+      "ht": "Your loadout",
+      "at": ""
+    },
+    "break_from_telemetry": {
+      "ht": "from the game",
+      "at": ""
+    },
+    "break_active_on": {
+      "ht": "Count active modules as on",
+      "at": ""
+    },
+    "break_active_on_hint": {
+      "ht": "Active modules add their power only while you turn them on in game. Tick this to count them as on.",
+      "at": ""
+    },
+    "break_use_stock": {
+      "ht": "Reset to stock",
+      "at": ""
+    },
+    "break_type_rock": {
+      "ht": "Type the rock's mass and resistance from your scan.",
+      "at": ""
+    },
+    "break_breaks": {
+      "ht": "Breaks",
+      "at": ""
+    },
+    "break_breaks_heads": {
+      "ht": "Breaks: fire {n} of {total} heads",
+      "at": ""
+    },
+    "break_cannot": {
+      "ht": "Can't break",
+      "at": ""
+    },
+    "break_need": {
+      "ht": "Need {power}",
+      "at": ""
+    },
+    "break_have": {
+      "ht": "Have {power}",
+      "at": ""
+    },
+    "break_too_resistant": {
+      "ht": "Too resistant for these lasers. Try a gadget that lowers resistance.",
+      "at": ""
+    },
+    "break_cannot_hint": {
+      "ht": "Try more heads, a stronger laser, power modules or a gadget.",
+      "at": ""
+    },
+    "break_no_parts": {
+      "ht": "No mining parts yet. Extract from Data.p4k on the Config tab (Advanced mode).",
+      "at": ""
+    },
     "crafting_none": {
       "ht": "No crafting data yet. Extract DataForge, then generate enhancements with Commodities or Journal ticked.",
       "at": ""

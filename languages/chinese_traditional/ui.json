@@ -4086,6 +4086,138 @@
       "ht": "",
       "at": "還沒有礦物資料。請在配置標籤頁點選“從 Data.p4k 提取”（高階模式）。"
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "掃描"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "破碎解算"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "岩石"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "質量 (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "抗性 (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "不穩定性"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "小工具"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "無"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name}（抗性 {change}）"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "更改"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "完成"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "艦船"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "雷射"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "採礦頭 {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "模組 {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "空"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name}（主動）"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "{ship} 配置"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "出廠配置"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "你的配置"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "來自遊戲"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "將主動模組計為開啟"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "主動模組只有在遊戲中開啟時才會增加功率。勾選後按開啟計算。"
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "恢復出廠"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "輸入掃描到的岩石質量和抗性。"
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "可以破碎"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "可以破碎：使用 {total} 個採礦頭中的 {n} 個"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "無法破碎"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "需要 {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "擁有 {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "對這些雷射來說抗性太高。試試降低抗性的小工具。"
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "試試更多採礦頭、更強的雷射、功率模組或小工具。"
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "還沒有採礦部件資料。請在配置標籤頁點選“從 Data.p4k 提取”（高階模式）。"
+    },
     "crafting_none": {
       "ht": "",
       "at": "還沒有製造資料。提取 DataForge，然後勾選 Commodities 或 Journal 生成增強內容。"

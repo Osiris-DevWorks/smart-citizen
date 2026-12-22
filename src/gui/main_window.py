@@ -9643,6 +9643,7 @@ class MainWindow(QMainWindow):
         read must neither make the cache folders nor raise where Windows
         refuses them. A missing file reads as empty.
         """
+        from src.utils.mining_break import read_mining_parts
         from src.utils.mining_catalog import (
             CRAFTING_INDEX_FILE, load_crafting_index, read_compendium,
         )
@@ -9657,7 +9658,10 @@ class MainWindow(QMainWindow):
             except OSError:
                 return (str(path), None)
 
-        key = (stamp(base_ini), stamp(index))
+        # The Resolver sub-tab's mining parts (5.0.0): their numbers from the
+        # English descriptions, their names from the selected language's.
+        names_ini = AppSettings.get_base_ini_leaf()
+        key = (stamp(base_ini), stamp(index), stamp(names_ini))
         if key == self._sco_catalog_key:
             return
         self._sco_catalog_key = key
@@ -9665,6 +9669,10 @@ class MainWindow(QMainWindow):
         logger.info(f"SCO drawer: {len(minerals)} minerals from {base_ini}, "
                     f"{len(crafting.materials)} crafting materials from {index}")
         self._sco_overlay.drawer.set_catalog(minerals, crafting)
+        parts = read_mining_parts(base_ini, names_ini)
+        logger.info(f"SCO drawer: {len(parts.lasers)} mining lasers, "
+                    f"{len(parts.modules)} modules, {len(parts.gadgets)} gadgets")
+        self._sco_overlay.drawer.set_mining_parts(parts)
 
     # -- the drawer's detached tabs and their layouts (#631) ------------------
     # With the overlay built, its drawer does the work and saves; before the

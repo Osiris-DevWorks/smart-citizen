@@ -4086,6 +4086,138 @@
       "ht": "",
       "at": "Noch keine Mineraldaten. Klicke im Konfiguration-Tab auf „Aus Data.p4k extrahieren“ (erweiterte Ansicht)."
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "Scan"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "Resolver"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "Gestein"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "Masse (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "Widerstand (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "Instabilität"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "Gadget"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "Keins"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name} (Widerstand {change})"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "Ändern"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "Fertig"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "Schiff"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "Laser"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "Kopf {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "Modul {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "Leer"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name} (aktiv)"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "Ausrüstung der {ship}"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "Standardausrüstung"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "Deine Ausrüstung"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "aus dem Spiel"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "Aktive Module als eingeschaltet zählen"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "Aktive Module geben ihre Leistung nur dazu, während du sie im Spiel einschaltest. Hake das an, um sie als eingeschaltet zu zählen."
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "Auf Standard zurücksetzen"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "Gib Masse und Widerstand des Gesteins aus deinem Scan ein."
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "Bricht"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "Bricht: {n} von {total} Köpfen feuern"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "Bricht nicht"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "Benötigt {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "Vorhanden {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "Zu widerstandsfähig für diese Laser. Versuch ein Gadget, das den Widerstand senkt."
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "Versuch mehr Köpfe, einen stärkeren Laser, Leistungsmodule oder ein Gadget."
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "Noch keine Bergbauteile. Klicke im Konfiguration-Tab auf „Aus Data.p4k extrahieren“ (erweiterte Ansicht)."
+    },
     "crafting_none": {
       "ht": "",
       "at": "Noch keine Herstellungsdaten. Extrahiere DataForge und erzeuge dann die Erweiterungen mit aktiviertem Commodities oder Journal."

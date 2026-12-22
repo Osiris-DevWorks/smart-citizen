@@ -4086,6 +4086,138 @@
       "ht": "",
       "at": "Ainda não há dados de minerais. Clique em \"Extrair do Data.p4k\" na aba Config (Modo Avançado)."
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "Escanear"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "Resolvedor"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "Rocha"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "Massa (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "Resistência (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "Instabilidade"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "Gadget"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "Nenhum"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name} (resistência {change})"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "Alterar"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "Pronto"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "Nave"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "Laser"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "Cabeça {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "Módulo {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "Vazio"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name} (ativo)"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "Equipamento da {ship}"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "Equipamento de fábrica"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "Seu equipamento"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "do jogo"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "Contar módulos ativos como ligados"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "Módulos ativos só somam potência enquanto você os liga no jogo. Marque para contá-los como ligados."
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "Voltar ao de fábrica"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "Digite a massa e a resistência da rocha do seu scan."
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "Quebra"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "Quebra: dispare {n} de {total} cabeças"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "Não quebra"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "Precisa {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "Tem {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "Resistente demais para estes lasers. Tente um gadget que reduza a resistência."
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "Tente mais cabeças, um laser mais forte, módulos de potência ou um gadget."
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "Ainda não há peças de mineração. Clique em \"Extrair do Data.p4k\" na aba Config (Modo Avançado)."
+    },
     "crafting_none": {
       "ht": "",
       "at": "Ainda não há dados de fabricação. Extraia o DataForge e gere os aprimoramentos com Commodities ou Journal marcado."

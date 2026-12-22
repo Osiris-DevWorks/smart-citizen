@@ -4086,6 +4086,138 @@
       "ht": "",
       "at": "Henüz mineral verisi yok. Yapılandırma sekmesinde \"Data.p4k Dosyasından Çıkar\" düğmesine tıklayın (Gelişmiş mod)."
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "Tarama"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "Resolver"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "Kaya"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "Kütle (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "Direnç (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "Kararsızlık"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "Gadget"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "Yok"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name} (direnç {change})"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "Değiştir"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "Tamam"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "Gemi"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "Lazer"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "Kafa {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "Modül {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "Boş"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name} (aktif)"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "{ship} donanımı"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "Fabrika donanımı"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "Senin donanımın"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "oyundan"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "Aktif modülleri açık say"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "Aktif modüller gücünü yalnızca oyunda açtığında ekler. Açık saymak için işaretle."
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "Fabrikaya döndür"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "Taramandaki kayanın kütlesini ve direncini yaz."
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "Kırılır"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "Kırılır: {total} kafadan {n} tanesini ateşle"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "Kırılmaz"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "Gereken {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "Olan {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "Bu lazerler için fazla dirençli. Direnci düşüren bir gadget dene."
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "Daha çok kafa, daha güçlü bir lazer, güç modülleri veya bir gadget dene."
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "Henüz madencilik parçası yok. Yapılandırma sekmesinde \"Data.p4k Dosyasından Çıkar\" düğmesine tıklayın (Gelişmiş mod)."
+    },
     "crafting_none": {
       "ht": "",
       "at": "Henüz üretim verisi yok. DataForge'u çıkarın, ardından Commodities veya Journal işaretliyken geliştirmeleri oluşturun."

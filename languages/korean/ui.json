@@ -4086,6 +4086,138 @@
       "ht": "",
       "at": "아직 광물 데이터가 없습니다. 설정 탭에서 \"Data.p4k에서 추출\"을 클릭하세요(고급 모드)."
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "스캔"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "리졸버"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "암석"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "질량 (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "저항 (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "불안정성"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "가젯"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "없음"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name} (저항 {change})"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "변경"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "완료"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "함선"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "레이저"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "헤드 {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "모듈 {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "비어 있음"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name} (액티브)"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "{ship} 장비"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "기본 장비"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "내 장비"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "게임에서"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "액티브 모듈을 켜진 것으로 계산"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "액티브 모듈은 게임에서 켜 둔 동안에만 출력을 더합니다. 켜진 것으로 계산하려면 체크하세요."
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "기본으로 되돌리기"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "스캔한 암석의 질량과 저항을 입력하세요."
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "파쇄 가능"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "파쇄 가능: 헤드 {total}개 중 {n}개 발사"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "파쇄 불가"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "필요 {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "보유 {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "이 레이저로는 저항이 너무 높습니다. 저항을 낮추는 가젯을 써 보세요."
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "헤드를 더 쓰거나, 더 강한 레이저, 출력 모듈 또는 가젯을 써 보세요."
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "아직 채굴 부품 데이터가 없습니다. 설정 탭에서 \"Data.p4k에서 추출\"을 클릭하세요(고급 모드)."
+    },
     "crafting_none": {
       "ht": "",
       "at": "아직 제작 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 강화를 생성하세요."

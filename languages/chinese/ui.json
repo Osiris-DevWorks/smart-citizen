@@ -4086,6 +4086,138 @@
       "ht": "",
       "at": "还没有矿物数据。请在配置标签页点击“从 Data.p4k 提取”（高级模式）。"
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "扫描"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "破碎解算"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "岩石"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "质量 (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "抗性 (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "不稳定性"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "小工具"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "无"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name}（抗性 {change}）"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "更改"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "完成"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "舰船"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "激光"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "采矿头 {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "模块 {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "空"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name}（主动）"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "{ship} 配置"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "出厂配置"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "你的配置"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "来自游戏"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "将主动模块计为开启"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "主动模块只有在游戏中开启时才会增加功率。勾选后按开启计算。"
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "恢复出厂"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "输入扫描到的岩石质量和抗性。"
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "可以破碎"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "可以破碎：使用 {total} 个采矿头中的 {n} 个"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "无法破碎"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "需要 {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "拥有 {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "对这些激光来说抗性太高。试试降低抗性的小工具。"
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "试试更多采矿头、更强的激光、功率模块或小工具。"
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "还没有采矿部件数据。请在配置标签页点击“从 Data.p4k 提取”（高级模式）。"
+    },
     "crafting_none": {
       "ht": "",
       "at": "还没有制造数据。提取 DataForge，然后勾选 Commodities 或 Journal 生成增强内容。"

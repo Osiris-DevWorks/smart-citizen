@@ -949,6 +949,10 @@ class AppSettings:
     # searched, where the player is, their ship and wallet, the hold switch,
     # the filters and the sort. User data, like the order.
     SCO_COMMODITY = "sco/commodity"
+    # The SCO Minerals > Resolver sub-tab's choices (5.0.0), one JSON object: the
+    # rock typed in, the gadget, the ship picked, whether active modules count
+    # as on, and each ship's own loadout. User data, like the order.
+    SCO_MINING = "sco/mining"
     # Detached drawer tabs (#631): which sections are out in windows of their
     # own and where (JSON, sco_layouts.DetachedTabs), the named layouts saved
     # from that (JSON list, sco_layouts.TabLayout), and the screen ("" for the
@@ -1063,6 +1067,7 @@ class AppSettings:
         "owned_items",
         SCO_ORDER,
         SCO_COMMODITY,
+        SCO_MINING,
         DEFAULT_BLUEPRINTS_SEED,
         "tutorial_completed_version",
         WHATS_NEW_SEEN_VERSION,
@@ -2475,6 +2480,23 @@ class AppSettings:
     def set_sco_commodity(state: dict) -> None:
         import json
         AppSettings.settings().setValue(AppSettings.SCO_COMMODITY, json.dumps(dict(state)))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_mining() -> dict:
+        """The SCO Resolver sub-tab's saved choices (5.0.0), {} when none or unreadable."""
+        import json
+        raw = AppSettings.settings().value(AppSettings.SCO_MINING, "", type=str)
+        try:
+            state = json.loads(raw) if raw else {}
+        except (ValueError, TypeError):
+            return {}
+        return state if isinstance(state, dict) else {}
+
+    @staticmethod
+    def set_sco_mining(state: dict) -> None:
+        import json
+        AppSettings.settings().setValue(AppSettings.SCO_MINING, json.dumps(dict(state)))
         AppSettings.settings().sync()
 
     @staticmethod

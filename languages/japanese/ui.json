@@ -4086,6 +4086,138 @@
       "ht": "",
       "at": "鉱物データがまだありません。「設定」タブの「Data.p4k から抽出」をクリックしてください（詳細モード）。"
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "スキャン"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "リゾルバー"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "岩石"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "質量 (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "抵抗 (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "不安定性"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "ガジェット"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "なし"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name}（抵抗 {change}）"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "変更"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "完了"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "艦船"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "レーザー"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "ヘッド {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "モジュール {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "空き"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name}（アクティブ）"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "{ship} の装備"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "標準装備"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "あなたの装備"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "ゲームから"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "アクティブモジュールをオンとして数える"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "アクティブモジュールはゲーム内でオンにしている間だけ出力を加えます。オンとして数えるにはチェックしてください。"
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "標準に戻す"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "スキャンした岩石の質量と抵抗を入力してください。"
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "破砕できます"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "破砕できます：{total} 基中 {n} 基のヘッドを使用"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "破砕できません"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "必要 {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "出力 {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "このレーザーには抵抗が高すぎます。抵抗を下げるガジェットを試してください。"
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "ヘッドを増やす、より強いレーザー、出力モジュール、またはガジェットを試してください。"
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "採掘パーツのデータがまだありません。「設定」タブの「Data.p4k から抽出」をクリックしてください（詳細モード）。"
+    },
     "crafting_none": {
       "ht": "",
       "at": "クラフトデータがまだありません。DataForge を抽出し、Commodities または Journal にチェックを入れて拡張を生成してください。"

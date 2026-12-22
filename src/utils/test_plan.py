@@ -448,6 +448,20 @@ TEST_SECTIONS: list[dict] = [
             "Open More > Legal: Bundled Third-Party Software lists Ship top views with the Starjump Fleetviewer credit. Switch to Spanish: the Legal page has it too.",
         ],
     },
+    {
+        "title": "5.0.0: Mining Resolver sub-tab",
+        "items": [
+            "Open the overlay drawer's Minerals tab: it has two sub-tabs, Scan and Resolver. Scan is the old mineral list and works as before.",
+            "Open Resolver with nothing typed: it asks for the rock's mass and resistance. Only the three rock boxes take typing; hold F in game and nothing types into them.",
+            "In a Prospector, type a scanned rock's mass and resistance: it says Breaks or Can't break, the bar shows Need and Have, and the head icon pulses green if needed, red if not.",
+            "Try a rock you know you can't break with the stock Arbor: it says Can't break with a hint. Pick Sabir under Gadget: the power needed drops.",
+            "With game telemetry on, sit in a MOLE: the ship turns to Argo MOLE by itself with three heads. On a small rock only one head pulses green and it says fire 1 of 3 heads.",
+            "Click Change and pick other lasers and modules: the verdict updates and the ship line says Your loadout. Restart the app: your loadout and the rock are still there.",
+            "Put an active module (Surge, Brandt...) on a head and untick Count active modules as on: the power goes down. Reset to stock puts the ship's own lasers back.",
+            "Compare a few rocks against another mining calculator you trust: the verdict should agree.",
+            "Switch to German: the Resolver tab's texts are German, and part names follow the game's German names where the German file has them.",
+        ],
+    },
 ]
 
 

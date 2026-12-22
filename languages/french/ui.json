@@ -4086,6 +4086,138 @@
       "ht": "",
       "at": "Pas encore de données de minéraux. Cliquez sur « Extraire depuis Data.p4k » dans l'onglet Paramètres (mode avancé)."
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "Scan"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "Résolveur"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "Roche"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "Masse (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "Résistance (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "Instabilité"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "Gadget"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "Aucun"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name} (résistance {change})"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "Changer"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "Terminé"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "Vaisseau"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "Laser"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "Tête {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "Module {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "Vide"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name} (actif)"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "Équipement du {ship}"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "Équipement d'origine"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "Votre équipement"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "depuis le jeu"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "Compter les modules actifs comme allumés"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "Les modules actifs n'ajoutent leur puissance que lorsque vous les allumez en jeu. Cochez pour les compter comme allumés."
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "Revenir à l'origine"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "Saisissez la masse et la résistance de la roche depuis votre scan."
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "Se fracture"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "Se fracture : tirez avec {n} têtes sur {total}"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "Ne se fracture pas"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "Requis {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "Disponible {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "Trop résistante pour ces lasers. Essayez un gadget qui réduit la résistance."
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "Essayez plus de têtes, un laser plus puissant, des modules de puissance ou un gadget."
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "Pas encore de pièces de minage. Cliquez sur « Extraire depuis Data.p4k » dans l'onglet Paramètres (mode avancé)."
+    },
     "crafting_none": {
       "ht": "",
       "at": "Pas encore de données de fabrication. Extrayez DataForge, puis générez les enrichissements avec Commodities ou Journal coché."

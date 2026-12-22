@@ -107,7 +107,8 @@ def test_catalog_refresh_reads_only_changed_files(json_backend, tmp_path, monkey
                         staticmethod(lambda language=None, channel=None: base))
     fed = []
     stub = SimpleNamespace(_sco_catalog_key=None, _sco_overlay=SimpleNamespace(
-        drawer=SimpleNamespace(set_catalog=lambda m, c: fed.append(sorted(m)))))
+        drawer=SimpleNamespace(set_catalog=lambda m, c: fed.append(sorted(m)),
+                               set_mining_parts=lambda parts: None)))
     MainWindow._refresh_sco_catalog(stub)
     MainWindow._refresh_sco_catalog(stub)
     assert fed == [["Beryl"]]
