@@ -20,10 +20,11 @@ body { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(saf
   border: 1px solid var(--accent); background: transparent; color: var(--accent);
   font-size: 16px; font-weight: 600; white-space: nowrap; }
 #tabs button[aria-selected="true"] { background: var(--accent); color: var(--bg); }
-#full { flex: 0 0 auto; width: 44px; height: 44px; margin-right: 10px; border-radius: 8px;
+#full, .zoom { flex: 0 0 auto; width: 44px; height: 44px; margin-right: 10px; border-radius: 8px;
   border: 1px solid var(--edge); background: transparent; color: var(--accent);
   font-size: 22px; line-height: 1; }
 #full[hidden] { display: none; }
+.zoom { margin-right: 6px; font-size: 26px; font-weight: 700; }
 #lost { padding: 10px 14px; background: #E85F4F; color: #fff; font-weight: 600; }
 #page { padding: 12px 14px 40px; }
 .empty { color: var(--secondary); padding: 30px 0; text-align: center; }
@@ -71,9 +72,47 @@ input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); 
 .bar { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.08);
   overflow: hidden; min-width: 80px; flex: 1 1 120px; }
 .bar > div { height: 100%; border-radius: 5px; }
-.rosebox { position: relative; width: 160px; height: 160px; flex: 0 0 auto; }
-.rosebox svg.rose { position: absolute; inset: 0; width: 100%; height: 100%; }
-.rosebox img.top { position: absolute; inset: 26%; width: 48%; height: 48%; object-fit: contain; }
+/* The shield ring: as large as the screen allows, the ship's top view
+   inside it (inset to fit within the ring) and each face's percent outside.
+   --ring is its size. A ship with shields at its sides has a percent there
+   too, so its box is --wide times that (tablet.js rose), as far as --room
+   lets it grow: with less room the ring is drawn smaller instead. */
+.rosebox { --ring: min(72vw, 52vh, 420px); --room: 100%; position: relative;
+  width: clamp(var(--ring), var(--room), calc(var(--ring) * var(--wide)));
+  aspect-ratio: var(--wide); flex: 0 0 auto; margin: 4px auto; }
+.rosebox svg.rose { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.rosebox img.top { position: absolute; inset: 0; margin: auto; height: 42%; aspect-ratio: 1;
+  object-fit: contain; }
+.combined .rosebox { --ring: min(100%, 260px); }
+
+/* The Ship, Player and Info tabs in blocks (tablet.js drawTab): one under
+   another in portrait; in landscape the blocks sit two side by side, and the
+   block on top (the ship's name, speed and bars) puts the shield ring on
+   the left with the rest beside it. The combined view's narrow columns stay
+   one block under another. */
+.blockbox { container: blocks / inline-size; }
+.blocks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
+.block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+@media (orientation: landscape) {
+  @container blocks (min-width: 700px) {
+    .blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+    .block.hero { grid-column: 1 / -1; }
+    .block.hero:has(.rosebox) { display: grid; grid-template-columns: auto minmax(0, 1fr);
+      column-gap: 28px; align-items: start; align-content: start; }
+    .block.hero:has(.rosebox) > * { grid-column: 2; }
+    .block.hero:has(.rosebox) > .maker { grid-column: 1; grid-row: 1; justify-content: center; }
+    .block.hero:has(.rosebox) > .rosebox { grid-column: 1; grid-row: 2 / span 40;
+      --ring: min(40vw, 56vh, 420px); --room: 48cqw; margin: 0; }
+  }
+}
+/* The ship's state as icons, a count beside decoys and noise. */
+.states { display: flex; flex-wrap: wrap; gap: 10px; }
+.state { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
+  border: 1px solid var(--edge); border-radius: 10px; color: var(--text); }
+.state svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; }
+.state b { font-size: 18px; }
+.state.off { color: var(--secondary); opacity: 0.6; }
 .maker { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .maker img { height: 40px; max-width: 120px; object-fit: contain; }
 .maker span { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; overflow-wrap: anywhere; }
@@ -102,3 +141,9 @@ input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); 
 /* A narrow font reads small at the same size (the theme's heading scale). */
 #tabs button { font-size: calc(16px * var(--heading-scale, 1)); }
 .combined > section > h2 { font-size: calc(15px * var(--heading-scale, 1)); }
+
+/* Pinch to zoom (tablet.js): the size, shown while the fingers move. */
+#zoomtip { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20;
+  padding: 10px 18px; border-radius: 10px; background: rgba(0, 0, 0, 0.75); color: #fff;
+  font-size: 22px; font-weight: 700; pointer-events: none; }
+#zoomtip[hidden] { display: none; }

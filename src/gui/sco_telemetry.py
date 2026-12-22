@@ -163,6 +163,9 @@ def fit_logo(width: int, height: int, box_width: float, box_height: float) -> tu
 GEAR_NAME = "scoReadingsGear"
 # The gear that opens a tab's readings picker (4.0.0).
 GEAR_TEXT = "\u2699"
+# The Ship tab's state line carries its parts ([icon, text, count], see
+# ShipSection.state_parts) here, so a tablet can draw them as icons (4.1.0).
+STATE_PARTS_PROPERTY = "stateParts"
 
 
 # -- the tab icons, on the drawer icons' 24-unit grid ------------------------
@@ -971,8 +974,9 @@ class ShipSection(_TelemetrySection):
         self._lights_heading.setText(tr("sco.telemetry_lights"))
         self._fill_lights(ship.lights)
         self._state_heading.setText(tr("sco.telemetry_ship_state"))
-        self._state.setText(self.state_text(
-            ship, [part for part in self.STATE_PARTS if self.picked("state", part)]))
+        shown = [part for part in self.STATE_PARTS if self.picked("state", part)]
+        self._state.setText(self.state_text(ship, shown))
+        self._state.setProperty(STATE_PARTS_PROPERTY, self.state_parts(ship, shown))
         self._fill_quantum(ship)
         self._power_heading.setText(tr("sco.telemetry_power"))
         powered = dict(ship.power)
@@ -987,29 +991,43 @@ class ShipSection(_TelemetrySection):
                 _repolish(value)
 
     @classmethod
-    def state_text(cls, ship, shown=None) -> str:
-        """The ship's state in a line: flying or landed, gear, lights, doors,
-        countermeasures (quantum travel has its own group). Only the
-        ``STATE_PARTS`` in *shown* (all when None)."""
+    def state_parts(cls, ship, shown=None) -> list:
+        """The ship's state as ``[icon, text, count]`` parts: flying or landed,
+        gear, lights, doors, countermeasures (quantum travel has its own
+        group). Only the ``STATE_PARTS`` in *shown* (all when None). The
+        tablet draws each part's icon (``STATE_ICONS``) with its text as its
+        name; the drawer shows the texts in a line."""
         shown = set(cls.STATE_PARTS if shown is None else shown)
         parts = []
+
+        def add(icon, key, count=None):
+            text = tr(key, count=count) if count is not None else tr(key)
+            parts.append([icon, text, count])
+
         if "landed" in shown and ship.landed is not None:
-            parts.append(tr("sco.telemetry_landed" if ship.landed else "sco.telemetry_flying"))
+            add("landed" if ship.landed else "flying",
+                "sco.telemetry_landed" if ship.landed else "sco.telemetry_flying")
         if "gear" in shown and ship.gear in ("deployed", "deploying"):
-            parts.append(tr("sco.telemetry_gear_down"))
+            add("gear_down", "sco.telemetry_gear_down")
         elif "gear" in shown and ship.gear in ("retracted", "retracting"):
-            parts.append(tr("sco.telemetry_gear_up"))
+            add("gear_up", "sco.telemetry_gear_up")
         if "lights" in shown and ship.lights_on is not None:
-            parts.append(tr("sco.telemetry_lights_on" if ship.lights_on
-                            else "sco.telemetry_lights_off"))
+            add("lights_on" if ship.lights_on else "lights_off",
+                "sco.telemetry_lights_on" if ship.lights_on else "sco.telemetry_lights_off")
         if "doors" in shown and ship.doors_locked is not None:
-            parts.append(tr("sco.telemetry_doors_locked" if ship.doors_locked
-                            else "sco.telemetry_doors_unlocked"))
+            add("doors_locked" if ship.doors_locked else "doors_unlocked",
+                "sco.telemetry_doors_locked" if ship.doors_locked
+                else "sco.telemetry_doors_unlocked")
         if "decoys" in shown and ship.decoys is not None:
-            parts.append(tr("sco.telemetry_decoys", count=ship.decoys))
+            add("decoys", "sco.telemetry_decoys", ship.decoys)
         if "noise" in shown and ship.noise is not None:
-            parts.append(tr("sco.telemetry_noise", count=ship.noise))
-        return "  ·  ".join(parts) or DASH
+            add("noise", "sco.telemetry_noise", ship.noise)
+        return parts
+
+    @classmethod
+    def state_text(cls, ship, shown=None) -> str:
+        """:meth:`state_parts` in a line."""
+        return "  ·  ".join(text for _icon, text, _count in cls.state_parts(ship, shown)) or DASH
 
     @classmethod
     def quantum_heading(cls, ship) -> str:

@@ -5217,6 +5217,14 @@
     "tablet_fullscreen": {
       "ht": "Full screen",
       "at": ""
+    },
+    "tablet_zoom_in": {
+      "ht": "Zoom in",
+      "at": ""
+    },
+    "tablet_zoom_out": {
+      "ht": "Zoom out",
+      "at": ""
     }
   },
   "overlay": {
