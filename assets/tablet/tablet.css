@@ -71,7 +71,12 @@ input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); 
 .bar { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.08);
   overflow: hidden; min-width: 80px; flex: 1 1 120px; }
 .bar > div { height: 100%; border-radius: 5px; }
-svg.rose { width: 96px; height: 96px; flex: 0 0 auto; }
+.rosebox { position: relative; width: 160px; height: 160px; flex: 0 0 auto; }
+.rosebox svg.rose { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rosebox img.top { position: absolute; inset: 26%; width: 48%; height: 48%; object-fit: contain; }
+.maker { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.maker img { height: 40px; max-width: 120px; object-fit: contain; }
+.maker span { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; overflow-wrap: anywhere; }
 
 /* Trees and lists: a row a tap, wide enough for a finger. */
 .tree { border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
@@ -88,3 +93,12 @@ svg.rose { width: 96px; height: 96px; flex: 0 0 auto; }
 .tree .twist.none { visibility: hidden; }
 .tree .kids { padding-left: 22px; }
 .tree .empty-tree { padding: 12px; color: var(--secondary); }
+
+/* A maker theme's heading font (tablet.js sets the variables). */
+#tabs button, .combined > section > h2, .maker span, .label.heading {
+  font-family: var(--heading-font, inherit), "Segoe UI", system-ui, sans-serif; }
+#tabs button, .maker span, .label.heading {
+  font-weight: var(--heading-weight, 700); font-style: var(--heading-style, normal); }
+/* A narrow font reads small at the same size (the theme's heading scale). */
+#tabs button { font-size: calc(16px * var(--heading-scale, 1)); }
+.combined > section > h2 { font-size: calc(15px * var(--heading-scale, 1)); }

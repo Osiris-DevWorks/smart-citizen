@@ -19,7 +19,9 @@ shows. It reads only Smart Citizen's own windows and sends the game nothing.
 from __future__ import annotations
 
 import logging
+import re
 import weakref
+from pathlib import Path
 from typing import Optional
 
 from PyQt6 import sip
@@ -34,13 +36,16 @@ from PyQt6.QtWidgets import (
 
 from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS
 from src.gui.sco_telemetry import (
-    CAUTION_COLOR, GEAR_NAME, NOMINAL_COLOR, WARNING_COLOR, LevelBar, ShieldRose, shield_color,
+    CAUTION_COLOR, GEAR_NAME, NOMINAL_COLOR, WARNING_COLOR, LevelBar, MakerHeader, ShieldRose,
+    shield_color,
 )
 from src.utils.exec_hangar import LIGHT_GREEN, LIGHT_RED
 from src.utils.i18n import tr
 from src.utils.resource_path import get_resource_path
 from src.utils.sc_telemetry import LIGHT_MAJOR, LIGHT_MINOR, LIGHT_NOMINAL, LIGHT_OFF
-from src.utils.tablet_server import PAGE_FILES, TabletServer
+from src.utils.sco_themes import FONTS_DIR, LOGOS_DIR, MAKERS_BY_ID
+from src.utils.ship_top_views import SHIP_TOPS_DIR, top_view_path
+from src.utils.tablet_server import IMAGE_PATH, PAGE_FILES, TabletServer
 
 logger = logging.getLogger(__name__)
 
@@ -68,6 +73,44 @@ def page_files() -> dict[str, bytes]:
             files[served] = handle.read()
     assert set(files) == set(PAGE_FILES)
     return files
+
+
+# The files a tablet may ask for after IMAGE_PATH (ships' top views, makers'
+# logos and their themes' heading fonts): a folder under the app's resources
+# by its name there, and the type its files are served as.
+IMAGE_FOLDERS = {"ship_tops": (SHIP_TOPS_DIR, ".webp", "image/webp"),
+                 "sco_logos": (LOGOS_DIR, ".png", "image/png"),
+                 "fonts": (FONTS_DIR, ".ttf", "font/ttf")}
+_IMAGE_NAME = re.compile(r"([a-z_]+)/([A-Za-z0-9_-]+)(\.[a-z]+)")
+
+
+def image_url(folder: str, path) -> str:
+    """The page's address for the file *path* in IMAGE_FOLDERS' *folder*."""
+    return f"{IMAGE_PATH}{folder}/{Path(path).name}"
+
+
+def tablet_image(name: str) -> Optional[tuple[bytes, str]]:
+    """The file *name* (``ship_tops/x.webp``) and its type, or None for a
+    name that is not one of IMAGE_FOLDERS' files."""
+    match = _IMAGE_NAME.fullmatch(name)
+    if match is None or match.group(1) not in IMAGE_FOLDERS:
+        return None
+    folder, suffix, kind = IMAGE_FOLDERS[match.group(1)]
+    if match.group(3) != suffix:
+        return None
+    path = Path(get_resource_path(folder)) / f"{match.group(2)}{suffix}"
+    if not path.is_file():
+        return None
+    return path.read_bytes(), kind
+
+
+def heading_font(colors) -> Optional[dict]:
+    """A maker theme's heading font as the page loads it, None otherwise."""
+    maker = MAKERS_BY_ID.get(getattr(colors, "maker_id", ""))
+    if maker is None:
+        return None
+    return {"family": maker.font_family, "url": image_url("fonts", maker.font_file),
+            "weight": maker.weight, "italic": maker.italic, "scale": maker.heading_scale}
 
 
 def plain_text(label: QLabel) -> str:
@@ -149,10 +192,20 @@ class Snapshot:
             return {"t": "bar", "level": level, "color": widget.fill_color()}
         if isinstance(widget, ShieldRose):
             colors = widget._colors
-            return {"t": "rose", "arcs": [
+            node = {"t": "rose", "arcs": [
                 [start, span, face, shield_color(face, colors)]
                 for (start, span), face in zip(widget.arcs(), widget.faces)],
                 "color": colors.text}
+            top = top_view_path(widget.class_name)
+            if top is not None:
+                node["top"] = image_url("ship_tops", top)
+            return node
+        if isinstance(widget, MakerHeader):
+            node = {"t": "maker", "name": widget.name.text(),
+                    "color": widget.name.palette().color(QPalette.ColorRole.WindowText).name()}
+            if widget.logo_file:
+                node["logo"] = image_url("sco_logos", widget.logo_file)
+            return node
         if isinstance(widget, QLabel):
             return self._label(widget)
         if isinstance(widget, QCheckBox):
@@ -406,7 +459,8 @@ class TabletView(QObject):
         super().__init__(parent)
         self._drawer = weakref.ref(drawer)
         self._targets: dict[str, dict] = {}
-        self._server = TabletServer(page_files(), self._action_arrived.emit)
+        self._server = TabletServer(page_files(), self._action_arrived.emit,
+                                    images=tablet_image)
         self._action_arrived.connect(self._take_action, Qt.ConnectionType.QueuedConnection)
         self._timer = QTimer(self)
         self._timer.setInterval(PUBLISH_MS)
@@ -454,6 +508,7 @@ class TabletView(QObject):
         return {"tabs": tabs,
                 "colors": {"background": colors.background, "text": colors.text,
                            "accent": colors.accent, "secondary": colors.secondary},
+                "font": heading_font(colors),
                 "texts": {"title": "Smart Citizen", "lost": tr("sco.tablet_lost"),
                           "none": tr("sco.tablet_no_tabs"),
                           "fullscreen": tr("sco.tablet_fullscreen")}}

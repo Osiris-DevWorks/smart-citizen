@@ -594,7 +594,7 @@ class MakerHeader(QWidget):
         self.name.setWordWrap(True)          # a wide font's long name
         names.addWidget(self.name)
         row.addLayout(names, 1)
-        self._logo_file = ""
+        self.logo_file = ""
         self.hide()
 
     def set_colors(self, colors) -> bool:
@@ -605,8 +605,8 @@ class MakerHeader(QWidget):
         if not maker:
             return False
         self.name.setText(colors.maker_name)
-        if colors.logo != self._logo_file:
-            self._logo_file = colors.logo
+        if colors.logo != self.logo_file:
+            self.logo_file = colors.logo
             self.logo.setPixmap(self._logo_pixmap(colors.logo))
         return True
 
