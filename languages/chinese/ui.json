@@ -123,6 +123,10 @@
     "overlay": {
       "ht": "",
       "at": "叠加层"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
     }
   },
   "toolbar": {
@@ -501,10 +505,6 @@
     "preview_placeholder": {
       "ht": "",
       "at": "选择一行以预览其渲染后的文本。"
-    },
-    "preview_empty": {
-      "ht": "",
-      "at": "（空）"
     },
     "context_underline": {
       "ht": "",
@@ -6413,6 +6413,376 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen 正在运行。请先关闭游戏：游戏会占用着色器缓存，现在删除只会删掉一部分。"
+    }
+  },
+  "safe_citizen": {
+    "title_on": {
+      "ht": "",
+      "at": "Safe Citizen 已开启"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Safe Citizen 已关闭"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "量子航行时监视拦截。游戏遥测已开启。"
+    },
+    "status_off": {
+      "ht": "",
+      "at": "开启后可使用语音警报和拦截逃脱。"
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "正在等待游戏遥测。在 叠加层标签页开启游戏遥测，然后启动 Star Citizen。"
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "正在等待 Star Citizen。"
+    },
+    "status_active": {
+      "ht": "",
+      "at": "拦截逃脱进行中。"
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "开启"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "关闭"
+    },
+    "test_alert": {
+      "ht": "",
+      "at": "测试警报"
+    },
+    "test_alert_hint": {
+      "ht": "",
+      "at": "在此屏幕和平板上演示一次拦截。不会向游戏发送任何内容。"
+    },
+    "escape_group": {
+      "ht": "",
+      "at": "拦截逃脱"
+    },
+    "voice_group": {
+      "ht": "",
+      "at": "语音"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "警报"
+    },
+    "watch": {
+      "ht": "",
+      "at": "监视拦截"
+    },
+    "watch_about": {
+      "ht": "",
+      "at": "量子航行时从屏幕读取拦截警告"
+    },
+    "tablet_steps": {
+      "ht": "",
+      "at": "平板上的步骤"
+    },
+    "tablet_steps_about": {
+      "ht": "",
+      "at": "退出量子，然后干扰弹，然后关闭电源，每步点一下"
+    },
+    "screen_keys": {
+      "ht": "",
+      "at": "此屏幕上的按键"
+    },
+    "screen_keys_about": {
+      "ht": "",
+      "at": "显示每一步要按的你自己的按键"
+    },
+    "advisor": {
+      "ht": "",
+      "at": "战斗顾问"
+    },
+    "advisor_about": {
+      "ht": "",
+      "at": "完成步骤后对抗拦截者的提示"
+    },
+    "voice": {
+      "ht": "",
+      "at": "语音"
+    },
+    "voice_about": {
+      "ht": "",
+      "at": "大声读出每个警报"
+    },
+    "voice_uk_female": {
+      "ht": "",
+      "at": "英国女声"
+    },
+    "voice_uk_male": {
+      "ht": "",
+      "at": "英国男声"
+    },
+    "voice_us_female": {
+      "ht": "",
+      "at": "美国女声"
+    },
+    "voice_us_male": {
+      "ht": "",
+      "at": "美国男声"
+    },
+    "voice_none": {
+      "ht": "",
+      "at": "无语音"
+    },
+    "voice_test": {
+      "ht": "",
+      "at": "测试"
+    },
+    "voice_test_hint": {
+      "ht": "",
+      "at": "用此语音播放一次拦截警报。"
+    },
+    "alert_interdiction": {
+      "ht": "",
+      "at": "拦截"
+    },
+    "alert_interdiction_about": {
+      "ht": "",
+      "at": "拦截，立即行动。重复直到完成步骤"
+    },
+    "alert_missile": {
+      "ht": "",
+      "at": "导弹来袭"
+    },
+    "alert_missile_about": {
+      "ht": "",
+      "at": "导弹已锁定或正在来袭"
+    },
+    "alert_shields": {
+      "ht": "",
+      "at": "护盾受击"
+    },
+    "alert_shields_about": {
+      "ht": "",
+      "at": "受到攻击时，以及在"
+    },
+    "alert_hull": {
+      "ht": "",
+      "at": "船体受损"
+    },
+    "alert_hull_about": {
+      "ht": "",
+      "at": "受损时，以及在"
+    },
+    "alert_faults": {
+      "ht": "",
+      "at": "系统故障"
+    },
+    "alert_faults_about": {
+      "ht": "",
+      "at": "电源、武器、推进器、护盾、冷却、量子或雷达"
+    },
+    "alert_quantum_interrupted": {
+      "ht": "",
+      "at": "量子航行中断"
+    },
+    "alert_quantum_interrupted_about": {
+      "ht": "",
+      "at": "量子航行在到达前结束"
+    },
+    "alert_countermeasures": {
+      "ht": "",
+      "at": "反制措施不足"
+    },
+    "alert_countermeasures_about": {
+      "ht": "",
+      "at": "干扰弹或诱饵不足或用尽"
+    },
+    "alert_fuel": {
+      "ht": "",
+      "at": "燃料不足"
+    },
+    "alert_fuel_about": {
+      "ht": "",
+      "at": "氢燃料或量子燃料不足"
+    },
+    "alert_boost": {
+      "ht": "",
+      "at": "推进危急"
+    },
+    "alert_boost_about": {
+      "ht": "",
+      "at": "推进储备危急"
+    },
+    "alert_oxygen": {
+      "ht": "",
+      "at": "氧气与空气"
+    },
+    "alert_oxygen_about": {
+      "ht": "",
+      "at": "氧气不足，或周围空气无法呼吸"
+    },
+    "alert_health": {
+      "ht": "",
+      "at": "生命值低"
+    },
+    "alert_health_about": {
+      "ht": "",
+      "at": "生命值大幅下降，或你已倒地"
+    },
+    "stage_percent": {
+      "ht": "",
+      "at": "{percent}%"
+    },
+    "stage_down": {
+      "ht": "",
+      "at": "耗尽"
+    },
+    "repeat_once": {
+      "ht": "",
+      "at": "一次"
+    },
+    "repeat_every": {
+      "ht": "",
+      "at": "每 {seconds} 秒"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds} 秒"
+    },
+    "footer": {
+      "ht": "",
+      "at": "需要游戏遥测（叠加层标签页）。平板按钮还需要在游戏中开启 Game Telemetry Actions。Smart Citizen 绝不会替你按键。"
+    },
+    "alert_title": {
+      "ht": "",
+      "at": "拦截！"
+    },
+    "alert_test_title": {
+      "ht": "",
+      "at": "{title}（测试）"
+    },
+    "step_quantum": {
+      "ht": "",
+      "at": "退出量子"
+    },
+    "step_noise": {
+      "ht": "",
+      "at": "发射干扰弹"
+    },
+    "step_power": {
+      "ht": "",
+      "at": "关闭电源"
+    },
+    "hint_quantum": {
+      "ht": "",
+      "at": "立即退出量子。"
+    },
+    "hint_noise": {
+      "ht": "",
+      "at": "立即发射干扰弹。"
+    },
+    "hint_power": {
+      "ht": "",
+      "at": "立即关闭所有电源。"
+    },
+    "hint_done": {
+      "ht": "",
+      "at": "完成。你的飞船已熄灯。"
+    },
+    "advisor_title": {
+      "ht": "",
+      "at": "战斗顾问"
+    },
+    "advisor_1": {
+      "ht": "",
+      "at": "打开电源。"
+    },
+    "advisor_2": {
+      "ht": "",
+      "at": "锁定拦截舰。"
+    },
+    "advisor_3": {
+      "ht": "",
+      "at": "逐枚发射导弹，直到它放出 8 次热焰弹。"
+    },
+    "advisor_4": {
+      "ht": "",
+      "at": "然后发射导弹将其击毁。"
+    },
+    "advisor_closes": {
+      "ht": "",
+      "at": "{seconds} 秒后关闭"
+    },
+    "tablet_tap": {
+      "ht": "",
+      "at": "点击发送"
+    },
+    "tablet_press_key": {
+      "ht": "",
+      "at": "按下你的干扰弹键（{key}）"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "等待中"
+    },
+    "tablet_done": {
+      "ht": "",
+      "at": "完成"
+    },
+    "tablet_step_quantum": {
+      "ht": "",
+      "at": "第 1 步：点击退出量子。"
+    },
+    "tablet_step_noise": {
+      "ht": "",
+      "at": "第 2 步：按下你的干扰弹键（{key}）。干扰弹数量减少后进入下一步。"
+    },
+    "tablet_step_power": {
+      "ht": "",
+      "at": "第 3 步：点击关闭电源。"
+    },
+    "tablet_sending": {
+      "ht": "",
+      "at": "正在发送..."
+    },
+    "tablet_sent": {
+      "ht": "",
+      "at": "已发送。游戏已执行。"
+    },
+    "tablet_test_sent": {
+      "ht": "",
+      "at": "测试：未向游戏发送任何内容。"
+    },
+    "action_unknown_action": {
+      "ht": "",
+      "at": "游戏不认识此操作。"
+    },
+    "action_map_inactive": {
+      "ht": "",
+      "at": "游戏现在不接受飞船操控。"
+    },
+    "action_rate_limited": {
+      "ht": "",
+      "at": "太快了。稍后再点一次。"
+    },
+    "action_hold_not_allowed": {
+      "ht": "",
+      "at": "游戏拒绝了此操作。"
+    },
+    "action_filtered": {
+      "ht": "",
+      "at": "游戏阻止了此操作。请在游戏设置中开启 Game Telemetry Actions。"
+    },
+    "action_no_game": {
+      "ht": "",
+      "at": "Star Citizen 没有回应。"
+    },
+    "action_refused": {
+      "ht": "",
+      "at": "游戏拒绝了遥测密码。"
+    },
+    "action_failed": {
+      "ht": "",
+      "at": "游戏无法执行。"
     }
   }
 }

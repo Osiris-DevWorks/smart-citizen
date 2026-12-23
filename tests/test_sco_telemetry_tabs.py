@@ -443,9 +443,15 @@ class TestWindowWiring:
         win._close_committed = False
         win._sco_overlay.is_running.return_value = True
         monkeypatch.setattr(AppSettings, "get_sco_read_telemetry", staticmethod(lambda: True))
+        safe = {"on": False}
+        monkeypatch.setattr(AppSettings, "get_safe_citizen_switch",
+                            staticmethod(lambda key: safe["on"]))
         assert mw._telemetry_wanted(win)
         win._sco_overlay.is_running.return_value = False
         assert not mw._telemetry_wanted(win)
+        safe["on"] = True           # Safe Citizen reads it with the overlay stopped (5.0.0)
+        assert mw._telemetry_wanted(win)
+        safe["on"] = False
         win._sco_overlay.is_running.return_value = True
         win._close_committed = True
         assert not mw._telemetry_wanted(win)

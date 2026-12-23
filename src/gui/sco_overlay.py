@@ -492,11 +492,8 @@ def alert_chime_wav() -> bytes:
     return buffer.getvalue()
 
 
-def play_alert_sound(sound: str = AppSettings.SCO_ALERT_SOUND_DEFAULT) -> bool:
-    """Start the alert sound (an ``AppSettings.SCO_ALERT_SOUNDS`` name: a
-    Windows sound by alias, a recorded voice from its file, and the chime for
-    "default" or an unknown name) and return at once (Windows only)."""
-    global _chime, _play_sound
+def _load_play_sound() -> bool:
+    global _play_sound
     if sys.platform != "win32":
         return False
     if _play_sound is None:
@@ -504,12 +501,34 @@ def play_alert_sound(sound: str = AppSettings.SCO_ALERT_SOUND_DEFAULT) -> bool:
         function.argtypes = [ctypes.c_void_p, wintypes.HMODULE, wintypes.DWORD]
         function.restype = wintypes.BOOL
         _play_sound = function
+    return True
+
+
+def _play_named(name: str, kind: int) -> bool:
+    text = _wide_texts.setdefault(name, ctypes.c_wchar_p(name))
+    pointer = ctypes.cast(text, ctypes.c_void_p)
+    return bool(_play_sound(pointer, None, kind | SND_ASYNC | SND_NODEFAULT))
+
+
+def play_sound_file(path: str) -> bool:
+    """Start the WAV file at *path* and return at once (Windows only). One
+    sound plays at a time: this one stops any sound before it."""
+    if not _load_play_sound():
+        return False
+    return _play_named(path, SND_FILENAME)
+
+
+def play_alert_sound(sound: str = AppSettings.SCO_ALERT_SOUND_DEFAULT) -> bool:
+    """Start the alert sound (an ``AppSettings.SCO_ALERT_SOUNDS`` name: a
+    Windows sound by alias, a recorded voice from its file, and the chime for
+    "default" or an unknown name) and return at once (Windows only)."""
+    global _chime
+    if not _load_play_sound():
+        return False
     for name, kind in ((WINDOWS_ALERT_SOUNDS.get(sound), SND_ALIAS),
                        (voice_sound_path(sound), SND_FILENAME)):
         if name is not None:
-            text = _wide_texts.setdefault(name, ctypes.c_wchar_p(name))
-            pointer = ctypes.cast(text, ctypes.c_void_p)
-            return bool(_play_sound(pointer, None, kind | SND_ASYNC | SND_NODEFAULT))
+            return _play_named(name, kind)
     if _chime is None:
         _chime = alert_chime_wav()
     pointer = ctypes.cast(ctypes.c_char_p(_chime), ctypes.c_void_p)

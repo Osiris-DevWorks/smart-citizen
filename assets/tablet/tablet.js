@@ -80,6 +80,9 @@
 
   function takeMeta(next) {
     if (!next) return;
+    drawSafe(next.safe || null);
+    next = Object.assign({}, next);
+    delete next.safe;
     const text = JSON.stringify(next);
     if (text === metaText) return;
     metaText = text;
@@ -99,6 +102,64 @@
       button.setAttribute("aria-label", text);
     }
     drawTabs();
+  }
+
+  // -- Safe Citizen's pop-up (5.0.0) ----------------------------------------
+  // Over every tab while an interdiction escape runs: the steps in order, the
+  // one on now glowing. Exit Quantum and Power Off are buttons, one tap one
+  // game action; the noise step is the player's own key. Then the combat
+  // advisor with its countdown. Smart Citizen sends nothing by itself.
+  const safe = document.getElementById("safe");
+  let safeText = "";
+
+  function el(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function drawSafe(next) {
+    const text = JSON.stringify(next);
+    if (text === safeText) return;
+    safeText = text;
+    safe.hidden = !next;
+    safe.replaceChildren();
+    if (!next) return;
+    const panel = el("div", next.advisor ? "safePanel adv" : "safePanel");
+    panel.setAttribute("role", "alertdialog");
+    if (next.advisor) {
+      const adv = next.advisor;
+      panel.append(el("h3", "", adv.title));
+      const list = el("ol");
+      for (const line of adv.lines) list.append(el("li", "", line));
+      panel.append(list);
+      const bar = el("div", "safeTimer");
+      const fill = el("div");
+      fill.style.width = `${Math.max(0, Math.min(100, (adv.left / Math.max(1, adv.total)) * 100))}%`;
+      bar.append(fill);
+      panel.append(bar, el("div", "safeLeft", adv.closes));
+    } else {
+      panel.append(el("h3", "", next.title));
+      panel.append(el("p", "safeMsg", next.message));
+      const steps = el("div", "safeSteps");
+      for (const step of next.steps) {
+        const live = step.state === "now" && step.button;
+        const node = el(live ? "button" : "div",
+          `safeStep ${step.state === "now" ? (step.button ? "now" : "wait") : step.state}`);
+        if (live) {
+          node.type = "button";
+          node.disabled = next.sending;
+          node.addEventListener("click", () => send(next.tab, `step:${step.id}`, "press"));
+        }
+        node.append(el("span", "", (step.state === "done" ? "✓ " : "") + step.label),
+          el("small", "", step.tip));
+        steps.append(node);
+      }
+      panel.append(steps);
+      if (next.note) panel.append(el("p", "safeNote", next.note));
+    }
+    safe.append(panel);
   }
 
   // A maker theme's heading font, loaded from Smart Citizen, for the tabs

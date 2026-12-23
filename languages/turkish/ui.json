@@ -123,6 +123,10 @@
     "overlay": {
       "ht": "",
       "at": "Katman"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
     }
   },
   "toolbar": {
@@ -501,10 +505,6 @@
     "preview_placeholder": {
       "ht": "",
       "at": "İşlenmiş metnini önizlemek için bir satır seçin."
-    },
-    "preview_empty": {
-      "ht": "",
-      "at": "(boş)"
     },
     "context_underline": {
       "ht": "",
@@ -6413,6 +6413,376 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen çalışıyor. Önce oyunu kapatın: oyun gölgelendirici önbelleğini açık tutar, şimdi silmek onu yarım bırakır."
+    }
+  },
+  "safe_citizen": {
+    "title_on": {
+      "ht": "",
+      "at": "Safe Citizen açık"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Safe Citizen kapalı"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "Kuantum yolculuğundayken engellemeyi izliyor. Oyun telemetrisi açık."
+    },
+    "status_off": {
+      "ht": "",
+      "at": "Sesli uyarılar ve engellemeden kaçış için açın."
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "Oyun telemetrisi bekleniyor. Katman sekmesinde Oyun telemetrisini etkinleştir'i açın, sonra Star Citizen'ı başlatın."
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "Star Citizen bekleniyor."
+    },
+    "status_active": {
+      "ht": "",
+      "at": "Engellemeden kaçış sürüyor."
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "Aç"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "Kapat"
+    },
+    "test_alert": {
+      "ht": "",
+      "at": "Uyarıyı test et"
+    },
+    "test_alert_hint": {
+      "ht": "",
+      "at": "Bu ekranda ve tabletlerinizde deneme bir engelleme çalıştırır. Oyuna hiçbir şey gönderilmez."
+    },
+    "escape_group": {
+      "ht": "",
+      "at": "Engellemeden kaçış"
+    },
+    "voice_group": {
+      "ht": "",
+      "at": "Ses"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "Uyarılar"
+    },
+    "watch": {
+      "ht": "",
+      "at": "Engellemeyi izle"
+    },
+    "watch_about": {
+      "ht": "",
+      "at": "Kuantum yolculuğunda engelleme uyarısını ekranınızdan okur"
+    },
+    "tablet_steps": {
+      "ht": "",
+      "at": "Tabletlerde adımlar"
+    },
+    "tablet_steps_about": {
+      "ht": "",
+      "at": "Kuantumdan çık, sonra gürültü, sonra gücü kapat, her biri bir dokunuş"
+    },
+    "screen_keys": {
+      "ht": "",
+      "at": "Bu ekranda tuşlar"
+    },
+    "screen_keys_about": {
+      "ht": "",
+      "at": "Her adımda kendi hangi tuşunuza basacağınızı gösterir"
+    },
+    "advisor": {
+      "ht": "",
+      "at": "Savaş danışmanı"
+    },
+    "advisor_about": {
+      "ht": "",
+      "at": "Adımlardan sonra engelleyiciyle savaşmak için ipuçları"
+    },
+    "voice": {
+      "ht": "",
+      "at": "Ses"
+    },
+    "voice_about": {
+      "ht": "",
+      "at": "Her uyarıyı sesli söyler"
+    },
+    "voice_uk_female": {
+      "ht": "",
+      "at": "UK Kadın"
+    },
+    "voice_uk_male": {
+      "ht": "",
+      "at": "UK Erkek"
+    },
+    "voice_us_female": {
+      "ht": "",
+      "at": "US Kadın"
+    },
+    "voice_us_male": {
+      "ht": "",
+      "at": "US Erkek"
+    },
+    "voice_none": {
+      "ht": "",
+      "at": "Ses yok"
+    },
+    "voice_test": {
+      "ht": "",
+      "at": "Test"
+    },
+    "voice_test_hint": {
+      "ht": "",
+      "at": "Engelleme uyarısını bu sesle bir kez çalar."
+    },
+    "alert_interdiction": {
+      "ht": "",
+      "at": "Engelleme"
+    },
+    "alert_interdiction_about": {
+      "ht": "",
+      "at": "Engelleme, hemen harekete geç. Adımlar bitene kadar tekrarlar"
+    },
+    "alert_missile": {
+      "ht": "",
+      "at": "Füze geliyor"
+    },
+    "alert_missile_about": {
+      "ht": "",
+      "at": "Bir füze size kilitlendi veya geliyor"
+    },
+    "alert_shields": {
+      "ht": "",
+      "at": "Kalkanlar vuruldu"
+    },
+    "alert_shields_about": {
+      "ht": "",
+      "at": "Ateş altında, ve şurada"
+    },
+    "alert_hull": {
+      "ht": "",
+      "at": "Gövde hasarlı"
+    },
+    "alert_hull_about": {
+      "ht": "",
+      "at": "Hasarda, ve şurada"
+    },
+    "alert_faults": {
+      "ht": "",
+      "at": "Sistem arızaları"
+    },
+    "alert_faults_about": {
+      "ht": "",
+      "at": "Güç, silahlar, iticiler, kalkanlar, soğutma, kuantum veya radar"
+    },
+    "alert_quantum_interrupted": {
+      "ht": "",
+      "at": "Kuantum yolculuğu kesildi"
+    },
+    "alert_quantum_interrupted_about": {
+      "ht": "",
+      "at": "Kuantum yolculuğu varmadan bitti"
+    },
+    "alert_countermeasures": {
+      "ht": "",
+      "at": "Karşı önlemler az"
+    },
+    "alert_countermeasures_about": {
+      "ht": "",
+      "at": "Gürültü veya tuzaklar az ya da bitti"
+    },
+    "alert_fuel": {
+      "ht": "",
+      "at": "Yakıt az"
+    },
+    "alert_fuel_about": {
+      "ht": "",
+      "at": "Hidrojen veya kuantum yakıtı az"
+    },
+    "alert_boost": {
+      "ht": "",
+      "at": "Takviye kritik"
+    },
+    "alert_boost_about": {
+      "ht": "",
+      "at": "Takviye rezervi kritik"
+    },
+    "alert_oxygen": {
+      "ht": "",
+      "at": "Oksijen ve hava"
+    },
+    "alert_oxygen_about": {
+      "ht": "",
+      "at": "Oksijen az, ya da çevrenizdeki hava solunamaz"
+    },
+    "alert_health": {
+      "ht": "",
+      "at": "Sağlık düşük"
+    },
+    "alert_health_about": {
+      "ht": "",
+      "at": "Sağlığınız çok düşüyor, ya da yere düştünüz"
+    },
+    "stage_percent": {
+      "ht": "",
+      "at": "%{percent}"
+    },
+    "stage_down": {
+      "ht": "",
+      "at": "Çöktü"
+    },
+    "repeat_once": {
+      "ht": "",
+      "at": "Bir kez"
+    },
+    "repeat_every": {
+      "ht": "",
+      "at": "Her {seconds} sn"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds} sn"
+    },
+    "footer": {
+      "ht": "",
+      "at": "Oyun telemetrisi gerekir (Katman sekmesi). Tablet düğmeleri için oyunda Game Telemetry Actions da açık olmalı. Smart Citizen sizin yerinize asla tuşa basmaz."
+    },
+    "alert_title": {
+      "ht": "",
+      "at": "Engelleme!"
+    },
+    "alert_test_title": {
+      "ht": "",
+      "at": "{title} (test)"
+    },
+    "step_quantum": {
+      "ht": "",
+      "at": "Kuantumdan çık"
+    },
+    "step_noise": {
+      "ht": "",
+      "at": "Gürültü at"
+    },
+    "step_power": {
+      "ht": "",
+      "at": "Gücü kapat"
+    },
+    "hint_quantum": {
+      "ht": "",
+      "at": "Hemen kuantumdan çık."
+    },
+    "hint_noise": {
+      "ht": "",
+      "at": "Hemen gürültü at."
+    },
+    "hint_power": {
+      "ht": "",
+      "at": "Hemen tüm gücü kapat."
+    },
+    "hint_done": {
+      "ht": "",
+      "at": "Tamam. Geminiz karanlıkta."
+    },
+    "advisor_title": {
+      "ht": "",
+      "at": "Savaş danışmanı"
+    },
+    "advisor_1": {
+      "ht": "",
+      "at": "Gücü aç."
+    },
+    "advisor_2": {
+      "ht": "",
+      "at": "Engelleyici gemiyi hedef al."
+    },
+    "advisor_3": {
+      "ht": "",
+      "at": "8 kez işaret fişeği atana kadar füzeleri tek tek ateşle."
+    },
+    "advisor_4": {
+      "ht": "",
+      "at": "Sonra onu yok etmek için füze ateşle."
+    },
+    "advisor_closes": {
+      "ht": "",
+      "at": "{seconds} sn içinde kapanır"
+    },
+    "tablet_tap": {
+      "ht": "",
+      "at": "Göndermek için dokun"
+    },
+    "tablet_press_key": {
+      "ht": "",
+      "at": "Gürültü tuşuna bas ({key})"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "Bekliyor"
+    },
+    "tablet_done": {
+      "ht": "",
+      "at": "Tamam"
+    },
+    "tablet_step_quantum": {
+      "ht": "",
+      "at": "Adım 1: Kuantumdan çık'a dokun."
+    },
+    "tablet_step_noise": {
+      "ht": "",
+      "at": "Adım 2: gürültü tuşuna bas ({key}). Gürültü sayın azalınca ilerler."
+    },
+    "tablet_step_power": {
+      "ht": "",
+      "at": "Adım 3: Gücü kapat'a dokun."
+    },
+    "tablet_sending": {
+      "ht": "",
+      "at": "Gönderiliyor..."
+    },
+    "tablet_sent": {
+      "ht": "",
+      "at": "Gönderildi. Oyun yaptı."
+    },
+    "tablet_test_sent": {
+      "ht": "",
+      "at": "Test: oyuna hiçbir şey gönderilmedi."
+    },
+    "action_unknown_action": {
+      "ht": "",
+      "at": "Oyun bu eylemi tanımıyor."
+    },
+    "action_map_inactive": {
+      "ht": "",
+      "at": "Oyun şu anda gemi kontrollerini almıyor."
+    },
+    "action_rate_limited": {
+      "ht": "",
+      "at": "Çok hızlı. Birazdan tekrar dokun."
+    },
+    "action_hold_not_allowed": {
+      "ht": "",
+      "at": "Oyun bu eylemi reddetti."
+    },
+    "action_filtered": {
+      "ht": "",
+      "at": "Oyun bu eylemi engelledi. Oyun ayarlarında Game Telemetry Actions'ı açın."
+    },
+    "action_no_game": {
+      "ht": "",
+      "at": "Star Citizen yanıt vermedi."
+    },
+    "action_refused": {
+      "ht": "",
+      "at": "Oyun telemetri parolasını reddetti."
+    },
+    "action_failed": {
+      "ht": "",
+      "at": "Oyun bunu yapamadı."
     }
   }
 }

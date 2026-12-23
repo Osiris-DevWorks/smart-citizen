@@ -29,6 +29,7 @@ Smart Citizen, yükleyicisi içinde aşağıdaki üçüncü taraf yazılımları
 - **Katman teması yazı tipleri**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One ve Teko, gemi üreticisi temaları için `assets/fonts/makers/` içinde. Her biri **SIL Open Font License 1.1** ile lisanslıdır ve lisans metni yanındadır. Bu temaların gösterdiği üretici adları ve logoları, Cloud Imperium Rights LLC'ye ait Star Citizen ticari markalarıdır ve burada hayran içeriği olarak kullanılır.
 - **segno** — Lars Heuer tarafından geliştirilen QR kod kütüphanesi. **BSD 3-Clause Lisansı** kapsamında, yalnızca Katman sekmesindeki tablet görünümünün QR kodunu çizmek için kullanılır.
 - **Gemilerin üstten görünümleri**: katmanın Gemi sekmesinin kalkan göstergesinin içine çizdiği, her geminin üstten görünen resimleri; `assets/ship_tops/` altında paketlenmiştir. Gemi görselleri [Starjump Fleetviewer](https://hangar.link/fleet/canvas) izniyle, Osiris DevWorks'ün Battlestations'ı aracılığıyla kullanılmıştır. Gemiler, Cloud Imperium Rights LLC'ye ait Star Citizen içeriğidir ve burada hayran içeriği olarak kullanılmaktadır.
+- **Safe Citizen sesleri**: `assets/sounds/safe_citizen/` içinde gelen sesli uyarılar; hexgrad'ın Kokoro metinden sese modeliyle (UK Kadın, UK Erkek ve US Kadın sesleri, **Apache License 2.0** altında kullanılır) ve Supertone'un Supertonic metinden sese modeliyle (US Erkek sesi, **OpenRAIL-M Lisansı** altında kullanılır) önceden hazırlandı. Smart Citizen kayıtları çalar ve iki modelden hiçbirini içermez.
 
 Python standart kütüphanesi ve PyInstaller tarafından paketlenen diğer çalışma zamanı bağımlılıkları kendi lisanslarına tabidir; bkz. Python Software Foundation License: [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
@@ -72,6 +73,8 @@ Oyunun belleğini asla okumaz, oyuna asla kanca atmaz veya enjekte olmaz ve oyun
 
 Katman sekmesindeki **Oyun telemetrisini etkinleştir** siz açana kadar kapalıdır. Açıkken Smart Citizen, kurulu her kanalda Star Citizen'ın `user.cfg` dosyasına üç satır ekler (kapatmak bunları çıkarır) ve katman çalışırken çekmecedeki Gemi, Oyuncu ve Bilgi sekmelerini doldurmak için oyunun bu PC'de kendisinin sunduğu telemetri akışını (127.0.0.1, port 2942) okur. Bu akışı yalnızca okur: oyuna asla komut ya da girdi göndermez ve okuduğu hiçbir şey bilgisayarınızdan çıkmaz. Star Citizen 5.0'da her bağlantıda akışın parolasını da oyun profilinden okur ve yalnızca bu bilgisayardaki oyuna gönderir. Katman sekmesine yapıştırdığın parola bu bilgisayarda Smart Citizen ayarlarında tutulur; asla dışa aktarılmaz veya eşitlenmez.
 
+**Safe Citizen**, Smart Citizen'ın oyundan bir şey istediği tek yerdir ve bunu yalnızca bir tablette bir düğmeye dokunduğunuzda yapar: Kuantumdan Çık, oyunun telemetri akışından oyunun kendi `v_toggle_qdrive_engagement` eylemini, Gücü Kapat ise `v_power_set_off` eylemini her dokunuşta bir kez ister. Telemetrinin veya ekranın gösterdiği bir şey yüzünden asla bir şey gönderilmez; tuş veya başka bir giriş de gönderilmez. Safe Citizen açıkken, kaplama durdurulmuş olsa bile (Oyun telemetrisini etkinleştir açıksa) telemetri akışını okur. Kendi tuşlarınızı göstermek için oyun profilinizde kayıtlı tuş atamalarını (`actionmaps.xml`) okur.
+
 Katman sekmesindeki **Tablet görünümü**, siz açana kadar kapalıdır. Açıkken ve katman çalışırken Smart Citizen, çekmecenin sekmelerini bu PC'den (8765 numaralı port ya da bir sonraki boş port) yalnızca yerel ağınızdaki tablet ve telefonlara bir web sayfası olarak sunar. Bu ağdaki herkes sayfayı açabilir, çekmecenin gösterdiklerini görebilir (oyun telemetrisi açıkken cüzdanınızı ve konumunuzu da) ve onu çekmecedeki gibi kullanabilir. İnternete hiçbir şey gitmez ve sayfa oyunla hiç konuşmaz.
 
 ### Smart Citizen'ın **yapmadığı** şeyler
@@ -94,6 +97,7 @@ Smart Citizen kaynak kodunun bazı bölümleri, Anthropic'in yapay zekâ kodlama
 - Tüm Star Citizen oyun verisi ayrıştırma mantığı, görev sınıflandırması ve metin işleme kuralları insan proje yürütücüleri tarafından tasarlanır ve gerçek DataForge önbellek örnekleriyle doğrulanır.
 - Smart Citizen'ın bazı arayüz ve belge çevirileri, insan çevirileri gelene kadar yer tutucu olarak yapay zekâ tarafından üretilmiştir. Bunlar dil ve metin bazında `languages/TRANSLATIONS.md` dosyasında izlenir ve insan çevirileri geldikçe değiştirilir. Mevcut insan çevirileri yapay zekâ tarafından hiçbir zaman değiştirilmez.
 - **Uygulamanın kendisi hiçbir yapay zekâ veya makine öğrenimi özelliği içermez.** Smart Citizen hiçbir model paketlemez, çalışma zamanında hiçbir yapay zekâ hizmetini çağırmaz ve düzenlemelerinizi ya da Star Citizen oyun verilerini bir yapay zekâ sağlayıcısına iletmez.
+- Safe Citizen'ın sesli satırları yayından önce metinden sese modelleriyle hazırlandı (yukarıdaki teşekkürlere bakın). Uygulama bu kayıtları çalar; hiçbir model çalıştırmaz.
 
 ## Yasal Endişelerin Bildirilmesi
 

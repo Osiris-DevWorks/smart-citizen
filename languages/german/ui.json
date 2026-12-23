@@ -123,6 +123,10 @@
     "overlay": {
       "ht": "",
       "at": "Overlay"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
     }
   },
   "toolbar": {
@@ -501,10 +505,6 @@
     "preview_placeholder": {
       "ht": "",
       "at": "Wähle eine Zeile aus, um ihren gerenderten Text als Vorschau zu sehen."
-    },
-    "preview_empty": {
-      "ht": "",
-      "at": "(leer)"
     },
     "context_underline": {
       "ht": "",
@@ -6413,6 +6413,376 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen läuft. Schließe zuerst das Spiel: Es hält den Shader-Cache geöffnet, ein Löschen jetzt würde ihn nur halb entfernen."
+    }
+  },
+  "safe_citizen": {
+    "title_on": {
+      "ht": "",
+      "at": "Safe Citizen ist an"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Safe Citizen ist aus"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "Achtet im Quantumflug auf einen Abfangversuch. Spieltelemetrie ist an."
+    },
+    "status_off": {
+      "ht": "",
+      "at": "Schalte es ein für Sprachwarnungen und die Abfang-Flucht."
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "Warte auf Spieltelemetrie. Schalte auf dem Overlay-Tab Spieltelemetrie aktivieren ein und starte dann Star Citizen."
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "Warte auf Star Citizen."
+    },
+    "status_active": {
+      "ht": "",
+      "at": "Abfang-Flucht läuft."
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "Einschalten"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "Ausschalten"
+    },
+    "test_alert": {
+      "ht": "",
+      "at": "Testalarm"
+    },
+    "test_alert_hint": {
+      "ht": "",
+      "at": "Spielt einen Übungs-Abfang auf diesem Bildschirm und deinen Tablets ab. An das Spiel wird nichts gesendet."
+    },
+    "escape_group": {
+      "ht": "",
+      "at": "Abfang-Flucht"
+    },
+    "voice_group": {
+      "ht": "",
+      "at": "Stimme"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "Warnungen"
+    },
+    "watch": {
+      "ht": "",
+      "at": "Auf Abfang achten"
+    },
+    "watch_about": {
+      "ht": "",
+      "at": "Liest die Abfangwarnung im Quantumflug von deinem Bildschirm"
+    },
+    "tablet_steps": {
+      "ht": "",
+      "at": "Schritte auf Tablets"
+    },
+    "tablet_steps_about": {
+      "ht": "",
+      "at": "Quantum verlassen, dann Störsignal, dann Energie aus, je ein Tippen"
+    },
+    "screen_keys": {
+      "ht": "",
+      "at": "Tasten auf diesem Bildschirm"
+    },
+    "screen_keys_about": {
+      "ht": "",
+      "at": "Zeigt, welche deiner eigenen Tasten du für jeden Schritt drückst"
+    },
+    "advisor": {
+      "ht": "",
+      "at": "Kampfberater"
+    },
+    "advisor_about": {
+      "ht": "",
+      "at": "Tipps zum Kampf gegen den Abfänger nach den Schritten"
+    },
+    "voice": {
+      "ht": "",
+      "at": "Stimme"
+    },
+    "voice_about": {
+      "ht": "",
+      "at": "Spricht jede Warnung laut aus"
+    },
+    "voice_uk_female": {
+      "ht": "",
+      "at": "UK weiblich"
+    },
+    "voice_uk_male": {
+      "ht": "",
+      "at": "UK männlich"
+    },
+    "voice_us_female": {
+      "ht": "",
+      "at": "US weiblich"
+    },
+    "voice_us_male": {
+      "ht": "",
+      "at": "US männlich"
+    },
+    "voice_none": {
+      "ht": "",
+      "at": "Keine Stimme"
+    },
+    "voice_test": {
+      "ht": "",
+      "at": "Test"
+    },
+    "voice_test_hint": {
+      "ht": "",
+      "at": "Spielt die Abfangwarnung einmal in dieser Stimme ab."
+    },
+    "alert_interdiction": {
+      "ht": "",
+      "at": "Abfang"
+    },
+    "alert_interdiction_about": {
+      "ht": "",
+      "at": "Abfang, jetzt handeln. Wiederholt sich, bis die Schritte erledigt sind"
+    },
+    "alert_missile": {
+      "ht": "",
+      "at": "Rakete im Anflug"
+    },
+    "alert_missile_about": {
+      "ht": "",
+      "at": "Eine Rakete hat dich erfasst oder ist im Anflug"
+    },
+    "alert_shields": {
+      "ht": "",
+      "at": "Schilde getroffen"
+    },
+    "alert_shields_about": {
+      "ht": "",
+      "at": "Unter Beschuss, und bei"
+    },
+    "alert_hull": {
+      "ht": "",
+      "at": "Rumpf beschädigt"
+    },
+    "alert_hull_about": {
+      "ht": "",
+      "at": "Bei Schaden, und bei"
+    },
+    "alert_faults": {
+      "ht": "",
+      "at": "Systemfehler"
+    },
+    "alert_faults_about": {
+      "ht": "",
+      "at": "Energie, Waffen, Triebwerke, Schilde, Kühlung, Quantum oder Radar"
+    },
+    "alert_quantum_interrupted": {
+      "ht": "",
+      "at": "Quantumflug unterbrochen"
+    },
+    "alert_quantum_interrupted_about": {
+      "ht": "",
+      "at": "Der Quantumflug endete vor der Ankunft"
+    },
+    "alert_countermeasures": {
+      "ht": "",
+      "at": "Gegenmaßnahmen niedrig"
+    },
+    "alert_countermeasures_about": {
+      "ht": "",
+      "at": "Störsignale oder Täuschkörper niedrig oder leer"
+    },
+    "alert_fuel": {
+      "ht": "",
+      "at": "Treibstoff niedrig"
+    },
+    "alert_fuel_about": {
+      "ht": "",
+      "at": "Wasserstoff oder Quantumtreibstoff niedrig"
+    },
+    "alert_boost": {
+      "ht": "",
+      "at": "Boost kritisch"
+    },
+    "alert_boost_about": {
+      "ht": "",
+      "at": "Boost-Reserven kritisch"
+    },
+    "alert_oxygen": {
+      "ht": "",
+      "at": "Sauerstoff und Luft"
+    },
+    "alert_oxygen_about": {
+      "ht": "",
+      "at": "Sauerstoff niedrig, oder die Luft um dich ist nicht atembar"
+    },
+    "alert_health": {
+      "ht": "",
+      "at": "Gesundheit niedrig"
+    },
+    "alert_health_about": {
+      "ht": "",
+      "at": "Deine Gesundheit fällt tief, oder du bist kampfunfähig"
+    },
+    "stage_percent": {
+      "ht": "",
+      "at": "{percent} %"
+    },
+    "stage_down": {
+      "ht": "",
+      "at": "Weg"
+    },
+    "repeat_once": {
+      "ht": "",
+      "at": "Einmal"
+    },
+    "repeat_every": {
+      "ht": "",
+      "at": "Alle {seconds} s"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds} s"
+    },
+    "footer": {
+      "ht": "",
+      "at": "Braucht Spieltelemetrie (Overlay-Tab). Die Tablet-Tasten brauchen außerdem Game Telemetry Actions im Spiel. Smart Citizen drückt nie eine Taste für dich."
+    },
+    "alert_title": {
+      "ht": "",
+      "at": "Abfang!"
+    },
+    "alert_test_title": {
+      "ht": "",
+      "at": "{title} (Test)"
+    },
+    "step_quantum": {
+      "ht": "",
+      "at": "Quantum verlassen"
+    },
+    "step_noise": {
+      "ht": "",
+      "at": "Störsignal starten"
+    },
+    "step_power": {
+      "ht": "",
+      "at": "Energie aus"
+    },
+    "hint_quantum": {
+      "ht": "",
+      "at": "Jetzt aus dem Quantum fallen."
+    },
+    "hint_noise": {
+      "ht": "",
+      "at": "Jetzt Störsignal auslösen."
+    },
+    "hint_power": {
+      "ht": "",
+      "at": "Jetzt alle Energie abschalten."
+    },
+    "hint_done": {
+      "ht": "",
+      "at": "Fertig. Dein Schiff ist dunkel."
+    },
+    "advisor_title": {
+      "ht": "",
+      "at": "Kampfberater"
+    },
+    "advisor_1": {
+      "ht": "",
+      "at": "Energie an."
+    },
+    "advisor_2": {
+      "ht": "",
+      "at": "Ziele auf das Abfangschiff."
+    },
+    "advisor_3": {
+      "ht": "",
+      "at": "Feuere Raketen einzeln, bis es 8-mal Flares ausgestoßen hat."
+    },
+    "advisor_4": {
+      "ht": "",
+      "at": "Feuere dann Raketen, um es zu zerstören."
+    },
+    "advisor_closes": {
+      "ht": "",
+      "at": "Schließt in {seconds} s"
+    },
+    "tablet_tap": {
+      "ht": "",
+      "at": "Tippen zum Senden"
+    },
+    "tablet_press_key": {
+      "ht": "",
+      "at": "Drück deine Störsignal-Taste ({key})"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "Wartet"
+    },
+    "tablet_done": {
+      "ht": "",
+      "at": "Erledigt"
+    },
+    "tablet_step_quantum": {
+      "ht": "",
+      "at": "Schritt 1: Tippe Quantum verlassen."
+    },
+    "tablet_step_noise": {
+      "ht": "",
+      "at": "Schritt 2: Drück deine Störsignal-Taste ({key}). Es geht weiter, wenn deine Störsignale weniger werden."
+    },
+    "tablet_step_power": {
+      "ht": "",
+      "at": "Schritt 3: Tippe Energie aus."
+    },
+    "tablet_sending": {
+      "ht": "",
+      "at": "Wird gesendet..."
+    },
+    "tablet_sent": {
+      "ht": "",
+      "at": "Gesendet. Das Spiel hat es getan."
+    },
+    "tablet_test_sent": {
+      "ht": "",
+      "at": "Test: An das Spiel wurde nichts gesendet."
+    },
+    "action_unknown_action": {
+      "ht": "",
+      "at": "Das Spiel kennt diese Aktion nicht."
+    },
+    "action_map_inactive": {
+      "ht": "",
+      "at": "Das Spiel nimmt gerade keine Schiffssteuerung an."
+    },
+    "action_rate_limited": {
+      "ht": "",
+      "at": "Zu schnell. Tippe gleich noch einmal."
+    },
+    "action_hold_not_allowed": {
+      "ht": "",
+      "at": "Das Spiel hat diese Aktion abgelehnt."
+    },
+    "action_filtered": {
+      "ht": "",
+      "at": "Das Spiel hat diese Aktion blockiert. Schalte Game Telemetry Actions in den Spieleinstellungen ein."
+    },
+    "action_no_game": {
+      "ht": "",
+      "at": "Star Citizen hat nicht geantwortet."
+    },
+    "action_refused": {
+      "ht": "",
+      "at": "Das Spiel hat das Telemetrie-Passwort abgelehnt."
+    },
+    "action_failed": {
+      "ht": "",
+      "at": "Das Spiel konnte es nicht tun."
     }
   }
 }

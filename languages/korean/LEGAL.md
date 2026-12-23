@@ -27,6 +27,7 @@ Smart Citizen은 설치 프로그램 안에 다음 타사 소프트웨어를 포
 - **오버레이 테마 글꼴**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One, Teko. 함선 제조사 테마용으로 `assets/fonts/makers/`에 포함되어 있습니다. 모두 **SIL Open Font License 1.1**이며 라이선스 전문이 옆에 있습니다. 이 테마들이 보여 주는 제조사 이름과 로고는 Cloud Imperium Rights LLC의 Star Citizen 상표이며 팬 콘텐츠로 사용됩니다.
 - **segno** — Lars Heuer의 QR 코드 라이브러리입니다. **BSD 3-Clause 라이선스**에 따라, 오버레이 탭의 태블릿 보기 QR 코드를 그리는 데만 사용됩니다.
 - **함선 상면도**: 오버레이의 함선 탭이 실드 표시 안에 그리는, 위에서 본 각 함선의 이미지로, `assets/ship_tops/`에 번들되어 있습니다. 함선 렌더는 [Starjump Fleetviewer](https://hangar.link/fleet/canvas)의 호의로 Osiris DevWorks의 Battlestations를 통해 제공됩니다. 함선 자체는 Cloud Imperium Rights LLC의 Star Citizen 콘텐츠이며, 여기서는 팬 콘텐츠로 사용됩니다.
+- **Safe Citizen 음성**: `assets/sounds/safe_citizen/`에 번들된 음성 경고로, hexgrad의 음성 합성 모델 Kokoro(UK 여성, UK 남성, US 여성 음성, **Apache License 2.0**에 따라 사용)와 Supertone의 음성 합성 모델 Supertonic(US 남성 음성, **OpenRAIL-M 라이선스**에 따라 사용)으로 미리 만들었습니다. Smart Citizen은 녹음을 재생할 뿐 어느 모델도 번들하지 않습니다.
 
 Python 표준 라이브러리와 PyInstaller가 번들로 포함하는 기타 런타임 종속성은 자체 라이선스를 가지고 있습니다. [docs.python.org/3/license.html](https://docs.python.org/3/license.html)의 Python Software Foundation 라이선스를 참조하세요.
 
@@ -70,6 +71,8 @@ Smart Citizen은 다음 일곱 가지 상황에서만 외부로 나가는 네트
 
 오버레이 탭의 **게임 텔레메트리 사용**은 직접 켜기 전까지 꺼져 있습니다. 켜져 있는 동안 Smart Citizen은 설치된 각 채널의 Star Citizen `user.cfg`에 세 줄을 추가하고(끄면 다시 뺍니다), 오버레이가 실행되는 동안 서랍의 함선, 플레이어, 정보 탭을 채우기 위해 게임 자체가 이 PC에서 제공하는 텔레메트리 피드(127.0.0.1, 포트 2942)를 읽습니다. 그 피드를 읽기만 하며, 게임에 명령이나 입력을 보내지 않고, 읽은 내용은 컴퓨터 밖으로 나가지 않습니다. Star Citizen 5.0에서는 연결할 때마다 게임 프로필에서 피드의 암호 문구도 읽어 이 PC의 게임에만 보냅니다. 오버레이 탭에 붙여 넣은 암호 문구는 이 PC의 Smart Citizen 설정에 보관되며, 내보내거나 동기화하지 않습니다.
 
+**Safe Citizen**은 Smart Citizen이 게임에 무언가를 요청하는 유일한 기능이며, 태블릿에서 버튼을 탭할 때만 그렇게 합니다. 양자 이동 종료는 게임의 텔레메트리 피드에 게임 자체의 `v_toggle_qdrive_engagement` 동작을, 전원 끄기는 `v_power_set_off`를 탭 한 번에 한 번씩 요청합니다. 텔레메트리나 화면에 보이는 것 때문에 무언가를 보내는 일은 없으며, 키나 다른 입력도 보내지 않습니다. Safe Citizen이 켜져 있는 동안에는 오버레이가 멈춰 있어도(게임 텔레메트리 사용이 켜져 있으면) 텔레메트리 피드를 읽습니다. 사용자의 키를 보여 주기 위해 게임 프로필에 저장된 키 설정(`actionmaps.xml`)을 읽습니다.
+
 오버레이 탭의 **태블릿 보기**는 켜기 전까지 꺼져 있습니다. 켜져 있고 오버레이가 실행되는 동안 Smart Citizen은 서랍 탭을 이 PC에서(포트 8765 또는 다음 빈 포트) 웹 페이지로 로컬 네트워크의 태블릿과 휴대폰에만 제공합니다. 이 네트워크의 누구나 페이지를 열어 서랍이 보여 주는 내용(게임 텔레메트리가 켜져 있으면 지갑과 위치도)을 보고 서랍처럼 사용할 수 있습니다. 인터넷으로는 아무것도 나가지 않으며, 페이지는 게임과 전혀 통신하지 않습니다.
 
 ### Smart Citizen이 **하지 않는** 것
@@ -92,6 +95,7 @@ Smart Citizen 소스 코드의 일부는 Anthropic의 AI 코딩 어시스턴트�
 - 모든 Star Citizen 게임 데이터 파싱 로직, 임무 분류, 텍스트 처리 규칙은 인간 관리자가 설계하며 실제 DataForge 캐시 샘플을 기준으로 검증합니다.
 - Smart Citizen의 인터페이스 및 문서 번역 중 일부는 인간 번역이 도착할 때까지 AI가 임시로 생성합니다. 이는 `languages/TRANSLATIONS.md`에 언어별, 텍스트별로 추적되며, 인간 번역이 도착하면 교체됩니다. 기존 인간 번역은 AI가 절대 수정하지 않습니다.
 - **애플리케이션 자체에는 AI나 머신러닝 기능이 전혀 포함되어 있지 않습니다.** Smart Citizen은 어떤 모델도 번들로 포함하지 않으며, 실행 시 어떤 AI 서비스도 호출하지 않고, 편집 내용이나 Star Citizen 게임 데이터를 AI 제공업체로 전송하지 않습니다.
+- Safe Citizen의 음성 대사는 출시 전에 음성 합성 모델로 만들었습니다(위의 크레딧 참고). 앱은 그 녹음을 재생할 뿐이며, 어떤 모델도 실행하지 않습니다.
 
 ## 법적 문제 신고
 

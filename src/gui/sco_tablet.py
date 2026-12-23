@@ -449,6 +449,10 @@ def opened(page: QWidget) -> None:
             part.tablet_opened()
 
 
+# The tab name a tap on Safe Citizen's pop-up is sent with.
+SAFE_CITIZEN_TAB = "safe_citizen"
+
+
 class TabletView(QObject):
     """The tablet view while it runs: the server and the reading of the
     drawer's tabs. Built by MainWindow, which starts and stops it with the
@@ -471,6 +475,12 @@ class TabletView(QObject):
         self._timer.timeout.connect(self.publish)
         self._watching = 0
         self._shown_tabs: set[str] = set()
+        self._safe_citizen = None
+
+    def set_safe_citizen(self, controller) -> None:
+        """Safe Citizen (``src/gui/safe_citizen.py``): its pop-up goes in the
+        meta as ``safe``, and a tap on its tab ``SAFE_CITIZEN_TAB`` goes to it."""
+        self._safe_citizen = controller
 
     @property
     def running(self) -> bool:
@@ -509,7 +519,9 @@ class TabletView(QObject):
             tabs.append({"name": COMBINED_TAB,
                          "label": " + ".join(tr(f"sco.section_{name}") for name in parts),
                          "parts": parts})
+        safe = self._safe_citizen.tablet_meta() if self._safe_citizen is not None else None
         return {"tabs": tabs,
+                "safe": safe,
                 "colors": {"background": colors.background, "text": colors.text,
                            "accent": colors.accent, "secondary": colors.secondary},
                 "font": heading_font(colors),
@@ -545,5 +557,10 @@ class TabletView(QObject):
 
     def _take_action(self, action: dict) -> None:
         tab = action.get("tab")
+        if tab == SAFE_CITIZEN_TAB:
+            if self._safe_citizen is not None:
+                self._safe_citizen.tablet_action(action.get("path", ""))
+            self.publish()
+            return
         if apply_action(self._targets.get(tab, {}), action):
             self.publish()

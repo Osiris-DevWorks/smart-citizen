@@ -28,6 +28,21 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "5.0.0: Safe Citizen",
+        "items": [
+            "Open the new Safe Citizen tab (after Overlay): it shows a card, Escape, Voice and Alerts boxes. Turn Safe Citizen on with the card's button.",
+            "Press Voice Test: UK Female (the default) says the beep and \"Interdiction. Act now.\" once. Pick each other voice and test it.",
+            "Press the card's Test alert: a red glowing alert shows top centre with Exit Quantum, Noise and Power Off and your keys; each step ticks green in turn.",
+            "After the steps the combat advisor shows its 4 lines with a countdown bar and closes after 30 s. Set 15 s, test again: it closes after 15 s.",
+            "Turn Tablet view on and start the overlay, open it on a tablet, press Test alert: the tablet pops up the steps with Exit Quantum and Power Off buttons.",
+            "Change a key in game (Exit Quantum to Left Alt+B), restart Smart Citizen, press Test alert: the PC alert shows Left Alt + B.",
+            "Enable game telemetry, fly in quantum and press the tablet's Exit Quantum: the ship drops out, then fire noise: the step moves on. Power Off turns the ship off.",
+            "In a fight with Shields and Hull on: a hit is called once, then each ticked stage. A quadrant-shield ship names the face (fore, aft, port, starboard).",
+            "Get a missile lock with the Missile alert on Every 3 s: the call repeats with 3 s of quiet between, and stops when the lock ends.",
+            "Pick No voice: Voice Test is greyed out and no alert speaks, but Test alert still shows the pop-ups.",
+        ],
+    },
+    {
         "title": "4.1.0: Localization Enhancements folds away",
         "items": [
             "Open the Enhancements tab: Localization Enhancements is an expand box like Missions below it, and it starts open.",

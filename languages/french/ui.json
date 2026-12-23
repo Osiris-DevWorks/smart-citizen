@@ -123,6 +123,10 @@
     "overlay": {
       "ht": "",
       "at": "Superposition"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
     }
   },
   "toolbar": {
@@ -501,10 +505,6 @@
     "preview_placeholder": {
       "ht": "Sélectionnez une ligne pour prévisualiser son texte.",
       "at": "Sélectionnez une ligne pour prévisualiser son texte."
-    },
-    "preview_empty": {
-      "ht": "",
-      "at": "(vide)"
     },
     "context_underline": {
       "ht": "",
@@ -6413,6 +6413,376 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen est en cours d'exécution. Fermez d'abord le jeu : il garde le cache des shaders ouvert, une suppression maintenant le laisserait à moitié effacé."
+    }
+  },
+  "safe_citizen": {
+    "title_on": {
+      "ht": "",
+      "at": "Safe Citizen est activé"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Safe Citizen est désactivé"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "Surveille une interdiction pendant le voyage quantique. La télémétrie du jeu est active."
+    },
+    "status_off": {
+      "ht": "",
+      "at": "Activez-le pour les alertes vocales et l'évasion d'interdiction."
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "En attente de la télémétrie du jeu. Activez la télémétrie du jeu dans l'onglet Superposition, puis lancez Star Citizen."
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "En attente de Star Citizen."
+    },
+    "status_active": {
+      "ht": "",
+      "at": "Évasion d'interdiction en cours."
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "Activer"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "Désactiver"
+    },
+    "test_alert": {
+      "ht": "",
+      "at": "Tester l'alerte"
+    },
+    "test_alert_hint": {
+      "ht": "",
+      "at": "Lance une fausse interdiction sur cet écran et vos tablettes. Rien n'est envoyé au jeu."
+    },
+    "escape_group": {
+      "ht": "",
+      "at": "Évasion d'interdiction"
+    },
+    "voice_group": {
+      "ht": "",
+      "at": "Voix"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "Alertes"
+    },
+    "watch": {
+      "ht": "",
+      "at": "Surveiller les interdictions"
+    },
+    "watch_about": {
+      "ht": "",
+      "at": "Lit l'avertissement d'interdiction sur votre écran pendant le voyage quantique"
+    },
+    "tablet_steps": {
+      "ht": "",
+      "at": "Étapes sur les tablettes"
+    },
+    "tablet_steps_about": {
+      "ht": "",
+      "at": "Quitter le quantique, puis leurre, puis couper l'énergie, une touche chacun"
+    },
+    "screen_keys": {
+      "ht": "",
+      "at": "Touches sur cet écran"
+    },
+    "screen_keys_about": {
+      "ht": "",
+      "at": "Montre quelles touches à vous appuyer pour chaque étape"
+    },
+    "advisor": {
+      "ht": "",
+      "at": "Conseiller de combat"
+    },
+    "advisor_about": {
+      "ht": "",
+      "at": "Conseils pour combattre l'intercepteur après les étapes"
+    },
+    "voice": {
+      "ht": "",
+      "at": "Voix"
+    },
+    "voice_about": {
+      "ht": "",
+      "at": "Annonce chaque alerte à voix haute"
+    },
+    "voice_uk_female": {
+      "ht": "",
+      "at": "Femme UK"
+    },
+    "voice_uk_male": {
+      "ht": "",
+      "at": "Homme UK"
+    },
+    "voice_us_female": {
+      "ht": "",
+      "at": "Femme US"
+    },
+    "voice_us_male": {
+      "ht": "",
+      "at": "Homme US"
+    },
+    "voice_none": {
+      "ht": "",
+      "at": "Pas de voix"
+    },
+    "voice_test": {
+      "ht": "",
+      "at": "Tester"
+    },
+    "voice_test_hint": {
+      "ht": "",
+      "at": "Joue l'alerte d'interdiction une fois avec cette voix."
+    },
+    "alert_interdiction": {
+      "ht": "",
+      "at": "Interdiction"
+    },
+    "alert_interdiction_about": {
+      "ht": "",
+      "at": "Interdiction, agissez maintenant. Se répète jusqu'à la fin des étapes"
+    },
+    "alert_missile": {
+      "ht": "",
+      "at": "Missile en approche"
+    },
+    "alert_missile_about": {
+      "ht": "",
+      "at": "Un missile vous verrouille ou arrive"
+    },
+    "alert_shields": {
+      "ht": "",
+      "at": "Boucliers touchés"
+    },
+    "alert_shields_about": {
+      "ht": "",
+      "at": "Sous le feu, et à"
+    },
+    "alert_hull": {
+      "ht": "",
+      "at": "Coque endommagée"
+    },
+    "alert_hull_about": {
+      "ht": "",
+      "at": "Aux dégâts, et à"
+    },
+    "alert_faults": {
+      "ht": "",
+      "at": "Pannes système"
+    },
+    "alert_faults_about": {
+      "ht": "",
+      "at": "Énergie, armes, propulseurs, boucliers, refroidissement, quantique ou radar"
+    },
+    "alert_quantum_interrupted": {
+      "ht": "",
+      "at": "Voyage quantique interrompu"
+    },
+    "alert_quantum_interrupted_about": {
+      "ht": "",
+      "at": "Le voyage quantique s'est arrêté avant l'arrivée"
+    },
+    "alert_countermeasures": {
+      "ht": "",
+      "at": "Contre-mesures faibles"
+    },
+    "alert_countermeasures_about": {
+      "ht": "",
+      "at": "Leurres sonores ou leurres faibles ou vides"
+    },
+    "alert_fuel": {
+      "ht": "",
+      "at": "Carburant faible"
+    },
+    "alert_fuel_about": {
+      "ht": "",
+      "at": "Hydrogène ou carburant quantique faible"
+    },
+    "alert_boost": {
+      "ht": "",
+      "at": "Boost critique"
+    },
+    "alert_boost_about": {
+      "ht": "",
+      "at": "Réserves de boost critiques"
+    },
+    "alert_oxygen": {
+      "ht": "",
+      "at": "Oxygène et air"
+    },
+    "alert_oxygen_about": {
+      "ht": "",
+      "at": "Oxygène faible, ou l'air autour de vous n'est pas respirable"
+    },
+    "alert_health": {
+      "ht": "",
+      "at": "Santé faible"
+    },
+    "alert_health_about": {
+      "ht": "",
+      "at": "Votre santé baisse, ou vous êtes à terre"
+    },
+    "stage_percent": {
+      "ht": "",
+      "at": "{percent} %"
+    },
+    "stage_down": {
+      "ht": "",
+      "at": "À zéro"
+    },
+    "repeat_once": {
+      "ht": "",
+      "at": "Une fois"
+    },
+    "repeat_every": {
+      "ht": "",
+      "at": "Toutes les {seconds} s"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds} s"
+    },
+    "footer": {
+      "ht": "",
+      "at": "Nécessite la télémétrie du jeu (onglet Superposition). Les boutons des tablettes exigent aussi Game Telemetry Actions dans le jeu. Smart Citizen n'appuie jamais sur une touche pour vous."
+    },
+    "alert_title": {
+      "ht": "",
+      "at": "Interdiction !"
+    },
+    "alert_test_title": {
+      "ht": "",
+      "at": "{title} (test)"
+    },
+    "step_quantum": {
+      "ht": "",
+      "at": "Quitter le quantique"
+    },
+    "step_noise": {
+      "ht": "",
+      "at": "Lancer un leurre"
+    },
+    "step_power": {
+      "ht": "",
+      "at": "Couper l'énergie"
+    },
+    "hint_quantum": {
+      "ht": "",
+      "at": "Sortez du quantique maintenant."
+    },
+    "hint_noise": {
+      "ht": "",
+      "at": "Lancez un leurre maintenant."
+    },
+    "hint_power": {
+      "ht": "",
+      "at": "Coupez toute l'énergie maintenant."
+    },
+    "hint_done": {
+      "ht": "",
+      "at": "Terminé. Votre vaisseau est éteint."
+    },
+    "advisor_title": {
+      "ht": "",
+      "at": "Conseiller de combat"
+    },
+    "advisor_1": {
+      "ht": "",
+      "at": "Rallumez l'énergie."
+    },
+    "advisor_2": {
+      "ht": "",
+      "at": "Ciblez le vaisseau intercepteur."
+    },
+    "advisor_3": {
+      "ht": "",
+      "at": "Tirez des missiles un par un jusqu'à ce qu'il ait lâché 8 fois ses leurres."
+    },
+    "advisor_4": {
+      "ht": "",
+      "at": "Puis tirez des missiles pour le détruire."
+    },
+    "advisor_closes": {
+      "ht": "",
+      "at": "Se ferme dans {seconds} s"
+    },
+    "tablet_tap": {
+      "ht": "",
+      "at": "Touchez pour envoyer"
+    },
+    "tablet_press_key": {
+      "ht": "",
+      "at": "Appuyez sur votre touche de leurre ({key})"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "En attente"
+    },
+    "tablet_done": {
+      "ht": "",
+      "at": "Fait"
+    },
+    "tablet_step_quantum": {
+      "ht": "",
+      "at": "Étape 1 : touchez Quitter le quantique."
+    },
+    "tablet_step_noise": {
+      "ht": "",
+      "at": "Étape 2 : appuyez sur votre touche de leurre ({key}). On passe à la suite quand vos leurres diminuent."
+    },
+    "tablet_step_power": {
+      "ht": "",
+      "at": "Étape 3 : touchez Couper l'énergie."
+    },
+    "tablet_sending": {
+      "ht": "",
+      "at": "Envoi..."
+    },
+    "tablet_sent": {
+      "ht": "",
+      "at": "Envoyé. Le jeu l'a fait."
+    },
+    "tablet_test_sent": {
+      "ht": "",
+      "at": "Test : rien n'a été envoyé au jeu."
+    },
+    "action_unknown_action": {
+      "ht": "",
+      "at": "Le jeu ne connaît pas cette action."
+    },
+    "action_map_inactive": {
+      "ht": "",
+      "at": "Le jeu ne prend pas les commandes du vaisseau pour l'instant."
+    },
+    "action_rate_limited": {
+      "ht": "",
+      "at": "Trop rapide. Touchez à nouveau dans un instant."
+    },
+    "action_hold_not_allowed": {
+      "ht": "",
+      "at": "Le jeu a refusé cette action."
+    },
+    "action_filtered": {
+      "ht": "",
+      "at": "Le jeu a bloqué cette action. Activez Game Telemetry Actions dans les réglages du jeu."
+    },
+    "action_no_game": {
+      "ht": "",
+      "at": "Star Citizen n'a pas répondu."
+    },
+    "action_refused": {
+      "ht": "",
+      "at": "Le jeu a refusé la phrase secrète de télémétrie."
+    },
+    "action_failed": {
+      "ht": "",
+      "at": "Le jeu n'a pas pu le faire."
     }
   }
 }

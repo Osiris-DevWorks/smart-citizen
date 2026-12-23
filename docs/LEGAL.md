@@ -27,6 +27,7 @@ Smart Citizen ships the following third-party software inside its installer. The
 - **Overlay theme fonts**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One and Teko, bundled at `assets/fonts/makers/` for the overlay's ship maker themes. Each is licensed under the **SIL Open Font License 1.1**, with its licence text beside it. The ship maker names and logos those themes show are Star Citizen trademarks of Cloud Imperium Rights LLC, used here as fan content.
 - **segno** — QR code library, by Lars Heuer. Used under the **BSD 3-Clause License**, only to draw the Overlay tab's tablet view QR code.
 - **Ship top views**: the pictures of each ship from above that the overlay's Ship tab draws inside its shield display, bundled at `assets/ship_tops/`. Ship renders courtesy of [Starjump Fleetviewer](https://hangar.link/fleet/canvas), by way of Osiris DevWorks' Battlestations. The ships themselves are Star Citizen content of Cloud Imperium Rights LLC, used here as fan content.
+- **Safe Citizen voices**: the spoken alerts bundled at `assets/sounds/safe_citizen/`, made ahead of time with the Kokoro text-to-speech model by hexgrad (UK Female, UK Male and US Female voices), used under the **Apache License 2.0**, and the Supertonic text-to-speech model by Supertone (US Male voice), used under the **OpenRAIL-M License**. Smart Citizen plays the recordings and bundles neither model.
 
 The Python standard library and other runtime dependencies bundled by PyInstaller carry their own licenses; see the Python Software Foundation License at [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
@@ -70,6 +71,8 @@ It never reads the game's memory, never hooks or injects into the game, and neve
 
 **Enable game telemetry** on the Overlay tab is off until you turn it on. While it is on, Smart Citizen adds three lines to Star Citizen's `user.cfg` in each installed channel (turning it off takes them out), and while the overlay runs it reads the telemetry feed the game itself offers on this PC (127.0.0.1, port 2942) to fill the drawer's Ship, Player and Info tabs. It only reads that feed: it never sends the game a command or any input, and nothing it reads leaves your computer. In Star Citizen 5.0 it also reads the feed's passphrase from your game profile each time it connects and sends it only to the game on this PC. A passphrase you paste on the Overlay tab is kept in Smart Citizen's settings on this PC, and is never exported or synced.
 
+**Safe Citizen** is the one place Smart Citizen asks the game to do something, and only when you tap a button on a tablet: Exit Quantum asks the game's telemetry feed for the game's own `v_toggle_qdrive_engagement` action and Power Off for `v_power_set_off`, once for each tap. Nothing is ever sent because of what the telemetry or the screen shows, and it sends no keys or other input. While Safe Citizen is on it reads the telemetry feed (when Enable game telemetry is on) even with the overlay stopped. To show your own keys, it reads the key bindings saved in your game profile (`actionmaps.xml`).
+
 **Tablet view** on the Overlay tab is off until you turn it on. While it is on and the overlay runs, Smart Citizen serves the drawer's tabs as a web page from this PC (port 8765, or the next free one) to tablets and phones on your local network only. Anyone on that network can open the page, see what the drawer shows (your wallet and location too, when game telemetry is on) and use it as you do in the drawer. Nothing goes to the Internet, and the page never talks to the game.
 
 ### What Smart Citizen does **not** do
@@ -92,6 +95,7 @@ Specifically:
 - All Star Citizen game-data parsing logic, mission classification, and string-handling rules are designed by the human maintainers and validated against real DataForge cache samples.
 - Some of Smart Citizen's interface and documentation translations are AI-generated as placeholders until human translations arrive. They are tracked, per language and per string, in `languages/TRANSLATIONS.md`, and are replaced as human translations land. Existing human translations are never modified by AI.
 - **The application itself contains no AI or machine-learning features.** Smart Citizen does not bundle any model, does not call any AI service at runtime, and does not transmit your edits or Star Citizen game data to an AI provider.
+- Safe Citizen's voice lines were made with text-to-speech models before release (see the credits above). The app plays those recordings; it runs no model.
 
 ## Reporting Legal Concerns
 

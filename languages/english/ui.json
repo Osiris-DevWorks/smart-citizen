@@ -123,6 +123,10 @@
     "overlay": {
       "ht": "Overlay",
       "at": ""
+    },
+    "safe_citizen": {
+      "ht": "Safe Citizen",
+      "at": ""
     }
   },
   "toolbar": {
@@ -500,10 +504,6 @@
     },
     "preview_placeholder": {
       "ht": "Select a row to preview its rendered text.",
-      "at": ""
-    },
-    "preview_empty": {
-      "ht": "(empty)",
       "at": ""
     },
     "context_underline": {
@@ -6176,6 +6176,376 @@
     },
     "game_running_body": {
       "ht": "Star Citizen is running. Close the game first: it keeps the shader cache open, so deleting now would leave it half removed.",
+      "at": ""
+    }
+  },
+  "safe_citizen": {
+    "title_on": {
+      "ht": "Safe Citizen is on",
+      "at": ""
+    },
+    "title_off": {
+      "ht": "Safe Citizen is off",
+      "at": ""
+    },
+    "status_on": {
+      "ht": "Watching for an interdiction while you are in quantum. Game telemetry is on.",
+      "at": ""
+    },
+    "status_off": {
+      "ht": "Turn it on for the voice alerts and the interdiction escape.",
+      "at": ""
+    },
+    "status_no_telemetry": {
+      "ht": "Waiting for game telemetry. Turn on Enable game telemetry on the Overlay tab, then start Star Citizen.",
+      "at": ""
+    },
+    "status_waiting": {
+      "ht": "Waiting for Star Citizen.",
+      "at": ""
+    },
+    "status_active": {
+      "ht": "Interdiction escape running.",
+      "at": ""
+    },
+    "turn_on": {
+      "ht": "Turn On",
+      "at": ""
+    },
+    "turn_off": {
+      "ht": "Turn Off",
+      "at": ""
+    },
+    "test_alert": {
+      "ht": "Test alert",
+      "at": ""
+    },
+    "test_alert_hint": {
+      "ht": "Runs a pretend interdiction on this screen and on your tablets. Nothing is sent to the game.",
+      "at": ""
+    },
+    "escape_group": {
+      "ht": "Interdiction escape",
+      "at": ""
+    },
+    "voice_group": {
+      "ht": "Voice",
+      "at": ""
+    },
+    "alerts_group": {
+      "ht": "Alerts",
+      "at": ""
+    },
+    "watch": {
+      "ht": "Watch for interdiction",
+      "at": ""
+    },
+    "watch_about": {
+      "ht": "Reads the interdiction warning off your screen during quantum travel",
+      "at": ""
+    },
+    "tablet_steps": {
+      "ht": "Steps on tablets",
+      "at": ""
+    },
+    "tablet_steps_about": {
+      "ht": "Exit Quantum, then noise, then Power Off, one tap each",
+      "at": ""
+    },
+    "screen_keys": {
+      "ht": "Keys on this screen",
+      "at": ""
+    },
+    "screen_keys_about": {
+      "ht": "Shows which of your own keys to press for each step",
+      "at": ""
+    },
+    "advisor": {
+      "ht": "Combat advisor",
+      "at": ""
+    },
+    "advisor_about": {
+      "ht": "Tips for fighting the interdictor after the steps",
+      "at": ""
+    },
+    "voice": {
+      "ht": "Voice",
+      "at": ""
+    },
+    "voice_about": {
+      "ht": "Says each alert out loud",
+      "at": ""
+    },
+    "voice_uk_female": {
+      "ht": "UK Female",
+      "at": ""
+    },
+    "voice_uk_male": {
+      "ht": "UK Male",
+      "at": ""
+    },
+    "voice_us_female": {
+      "ht": "US Female",
+      "at": ""
+    },
+    "voice_us_male": {
+      "ht": "US Male",
+      "at": ""
+    },
+    "voice_none": {
+      "ht": "No voice",
+      "at": ""
+    },
+    "voice_test": {
+      "ht": "Test",
+      "at": ""
+    },
+    "voice_test_hint": {
+      "ht": "Plays the interdiction alert once in this voice.",
+      "at": ""
+    },
+    "alert_interdiction": {
+      "ht": "Interdiction",
+      "at": ""
+    },
+    "alert_interdiction_about": {
+      "ht": "Interdiction, act now. Repeats until the steps are done",
+      "at": ""
+    },
+    "alert_missile": {
+      "ht": "Missile incoming",
+      "at": ""
+    },
+    "alert_missile_about": {
+      "ht": "A missile is locked on or inbound",
+      "at": ""
+    },
+    "alert_shields": {
+      "ht": "Shields hit",
+      "at": ""
+    },
+    "alert_shields_about": {
+      "ht": "Under fire, and at",
+      "at": ""
+    },
+    "alert_hull": {
+      "ht": "Hull damaged",
+      "at": ""
+    },
+    "alert_hull_about": {
+      "ht": "On damage, and at",
+      "at": ""
+    },
+    "alert_faults": {
+      "ht": "System faults",
+      "at": ""
+    },
+    "alert_faults_about": {
+      "ht": "Power, weapons, thrusters, shields, cooling, quantum or radar",
+      "at": ""
+    },
+    "alert_quantum_interrupted": {
+      "ht": "Quantum travel interrupted",
+      "at": ""
+    },
+    "alert_quantum_interrupted_about": {
+      "ht": "Quantum travel ended before you arrived",
+      "at": ""
+    },
+    "alert_countermeasures": {
+      "ht": "Countermeasures low",
+      "at": ""
+    },
+    "alert_countermeasures_about": {
+      "ht": "Noise or decoys low or empty",
+      "at": ""
+    },
+    "alert_fuel": {
+      "ht": "Fuel low",
+      "at": ""
+    },
+    "alert_fuel_about": {
+      "ht": "Hydrogen or quantum fuel low",
+      "at": ""
+    },
+    "alert_boost": {
+      "ht": "Boost critical",
+      "at": ""
+    },
+    "alert_boost_about": {
+      "ht": "Boost reserves critical",
+      "at": ""
+    },
+    "alert_oxygen": {
+      "ht": "Oxygen and air",
+      "at": ""
+    },
+    "alert_oxygen_about": {
+      "ht": "Oxygen low, or the air around you is not breathable",
+      "at": ""
+    },
+    "alert_health": {
+      "ht": "Health low",
+      "at": ""
+    },
+    "alert_health_about": {
+      "ht": "Your health drops low, or you are downed",
+      "at": ""
+    },
+    "stage_percent": {
+      "ht": "{percent}%",
+      "at": ""
+    },
+    "stage_down": {
+      "ht": "Down",
+      "at": ""
+    },
+    "repeat_once": {
+      "ht": "Once",
+      "at": ""
+    },
+    "repeat_every": {
+      "ht": "Every {seconds} s",
+      "at": ""
+    },
+    "seconds": {
+      "ht": "{seconds} s",
+      "at": ""
+    },
+    "footer": {
+      "ht": "Needs game telemetry (Overlay tab). The tablet buttons also need Game Telemetry Actions turned on in the game. Smart Citizen never presses a key for you.",
+      "at": ""
+    },
+    "alert_title": {
+      "ht": "Interdiction!",
+      "at": ""
+    },
+    "alert_test_title": {
+      "ht": "{title} (test)",
+      "at": ""
+    },
+    "step_quantum": {
+      "ht": "Exit Quantum",
+      "at": ""
+    },
+    "step_noise": {
+      "ht": "Launch Noise",
+      "at": ""
+    },
+    "step_power": {
+      "ht": "Power Off",
+      "at": ""
+    },
+    "hint_quantum": {
+      "ht": "Drop out of quantum now.",
+      "at": ""
+    },
+    "hint_noise": {
+      "ht": "Pop noise now.",
+      "at": ""
+    },
+    "hint_power": {
+      "ht": "Turn all power off now.",
+      "at": ""
+    },
+    "hint_done": {
+      "ht": "Done. Your ship is dark.",
+      "at": ""
+    },
+    "advisor_title": {
+      "ht": "Combat advisor",
+      "at": ""
+    },
+    "advisor_1": {
+      "ht": "Power on.",
+      "at": ""
+    },
+    "advisor_2": {
+      "ht": "Target the interdiction ship.",
+      "at": ""
+    },
+    "advisor_3": {
+      "ht": "Fire missiles one at a time until it has flared 8 times.",
+      "at": ""
+    },
+    "advisor_4": {
+      "ht": "Then fire missiles to kill it.",
+      "at": ""
+    },
+    "advisor_closes": {
+      "ht": "Closes in {seconds} s",
+      "at": ""
+    },
+    "tablet_tap": {
+      "ht": "Tap to send",
+      "at": ""
+    },
+    "tablet_press_key": {
+      "ht": "Press your noise key ({key})",
+      "at": ""
+    },
+    "tablet_waiting": {
+      "ht": "Waiting",
+      "at": ""
+    },
+    "tablet_done": {
+      "ht": "Done",
+      "at": ""
+    },
+    "tablet_step_quantum": {
+      "ht": "Step 1: tap Exit Quantum.",
+      "at": ""
+    },
+    "tablet_step_noise": {
+      "ht": "Step 2: press your noise key ({key}). This moves on when your noise count drops.",
+      "at": ""
+    },
+    "tablet_step_power": {
+      "ht": "Step 3: tap Power Off.",
+      "at": ""
+    },
+    "tablet_sending": {
+      "ht": "Sending...",
+      "at": ""
+    },
+    "tablet_sent": {
+      "ht": "Sent. The game did it.",
+      "at": ""
+    },
+    "tablet_test_sent": {
+      "ht": "Test: nothing was sent to the game.",
+      "at": ""
+    },
+    "action_unknown_action": {
+      "ht": "The game does not know this action.",
+      "at": ""
+    },
+    "action_map_inactive": {
+      "ht": "The game is not taking ship controls right now.",
+      "at": ""
+    },
+    "action_rate_limited": {
+      "ht": "Too fast. Tap again in a moment.",
+      "at": ""
+    },
+    "action_hold_not_allowed": {
+      "ht": "The game refused this action.",
+      "at": ""
+    },
+    "action_filtered": {
+      "ht": "The game blocked this action. Turn on Game Telemetry Actions in the game's settings.",
+      "at": ""
+    },
+    "action_no_game": {
+      "ht": "Star Citizen did not answer.",
+      "at": ""
+    },
+    "action_refused": {
+      "ht": "The game refused the telemetry passphrase.",
+      "at": ""
+    },
+    "action_failed": {
+      "ht": "The game could not do it.",
       "at": ""
     }
   }

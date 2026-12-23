@@ -142,3 +142,40 @@ input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); 
   padding: 10px 18px; border-radius: 10px; background: rgba(0, 0, 0, 0.75); color: #fff;
   font-size: 22px; font-weight: 700; pointer-events: none; }
 #zoomtip[hidden] { display: none; }
+
+/* Safe Citizen's pop-up (5.0.0): the theme's panel and text, a red pulse
+   round it and a red ring round the step on now, red in every theme. */
+#safe { position: fixed; inset: 0; z-index: 50; background: rgba(5, 10, 18, 0.82);
+  display: flex; align-items: center; justify-content: center; padding: 16px; }
+#safe[hidden] { display: none; }
+.safePanel { width: min(100%, 760px); background: var(--bg); color: var(--text);
+  border: 1px solid #FF5C5C; border-radius: 10px; padding: 24px 26px;
+  display: flex; flex-direction: column; gap: 16px; animation: safePulse 1.1s ease-in-out infinite alternate; }
+.safePanel h3 { margin: 0; color: #FF5C5C; font-size: 30px; font-family: var(--heading-font, inherit); font-weight: var(--heading-weight, 700); font-style: var(--heading-style, normal); }
+.safeMsg { margin: 0; font-size: 18px; min-height: 2.8em; }
+.safeNote { margin: 0; font-size: 15px; color: var(--secondary); }
+.safeSteps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.safeStep { min-height: 120px; border-radius: 8px; border: 1px solid rgba(111, 181, 208, 0.35);
+  background: transparent; color: var(--secondary); font: 600 20px/1.2 "Segoe UI", system-ui, sans-serif;
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+  padding: 10px; text-align: center; }
+.safeStep small { font-weight: 400; font-size: 14px; }
+.safeStep.now { border-color: #FF5C5C; background: #FF5C5C; color: #fff; cursor: pointer;
+  animation: safeRing 1.1s ease-out infinite; }
+.safeStep.now:disabled { opacity: 0.6; }
+.safeStep.wait { border-color: #FF5C5C; color: #FF5C5C; animation: safeRing 1.1s ease-out infinite; }
+.safeStep.done { border-color: #5CFF8A; color: #5CFF8A; }
+.safePanel.adv { border-color: var(--accent); animation: none; box-shadow: 0 0 14px 2px rgba(79, 215, 232, 0.35); }
+.safePanel.adv h3 { color: var(--accent); }
+.safePanel.adv ol { margin: 0; padding-left: 1.4em; font-size: 18px; }
+.safePanel.adv li { padding: 3px 0; }
+.safeTimer { height: 6px; border-radius: 3px; background: rgba(255, 255, 255, 0.08); overflow: hidden; }
+.safeTimer > div { height: 100%; background: var(--accent); transition: width 0.25s linear; }
+.safeLeft { font-size: 14px; color: var(--secondary); }
+@keyframes safePulse { from { box-shadow: 0 0 6px 1px rgba(255, 92, 92, 0.35); }
+  to { box-shadow: 0 0 28px 8px rgba(255, 92, 92, 0.85); } }
+@keyframes safeRing { 0% { box-shadow: 0 0 0 0 rgba(255, 92, 92, 0.8); }
+  100% { box-shadow: 0 0 0 14px rgba(255, 92, 92, 0); } }
+@media (prefers-reduced-motion: reduce) { .safePanel, .safeStep { animation: none !important; }
+  .safePanel { box-shadow: 0 0 18px 4px rgba(255, 92, 92, 0.7); } }
+@media (orientation: portrait) { .safeSteps { grid-template-columns: 1fr; } .safeStep { min-height: 72px; } }

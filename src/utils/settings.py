@@ -881,6 +881,25 @@ class AppSettings:
     # (#654): the Overlay tab's switch, off by default. It opens a port on
     # this PC, so it is this PC's own, in PROFILE_EXCLUDE_KEYS.
     SCO_TABLET_VIEW = "sco/tablet_view"
+    # Safe Citizen (5.0.0): its tab's switches, by key, with their defaults.
+    SAFE_CITIZEN_ON = "safe_citizen/on"
+    SAFE_CITIZEN_WATCH = "safe_citizen/watch_interdiction"
+    SAFE_CITIZEN_TABLET_STEPS = "safe_citizen/tablet_steps"
+    SAFE_CITIZEN_SCREEN_KEYS = "safe_citizen/screen_keys"
+    SAFE_CITIZEN_ADVISOR = "safe_citizen/advisor"
+    SAFE_CITIZEN_SWITCHES = {
+        SAFE_CITIZEN_ON: True,
+        SAFE_CITIZEN_WATCH: True,
+        SAFE_CITIZEN_TABLET_STEPS: True,
+        SAFE_CITIZEN_SCREEN_KEYS: True,
+        SAFE_CITIZEN_ADVISOR: True,
+    }
+    SAFE_CITIZEN_ADVISOR_S = "safe_citizen/advisor_seconds"
+    SAFE_CITIZEN_VOICE = "safe_citizen/voice"
+    # Each alert's own: "safe_citizen/alert/<id>/on", ".../repeat", ".../level".
+    SAFE_CITIZEN_ALERT_PREFIX = "safe_citizen/alert/"
+    SAFE_CITIZEN_SHIELD_STAGES = "safe_citizen/shield_stages"
+    SAFE_CITIZEN_HULL_STAGES = "safe_citizen/hull_stages"
     # Where the SCO drawer sits: "<top|middle|bottom>_<left|center|right>",
     # every combination but the screen centre.
     SCO_DRAWER_POSITION = "sco/drawer_position"
@@ -2695,6 +2714,148 @@ class AppSettings:
     def set_sco_tablet_view(enabled: bool) -> None:
         AppSettings.settings().setValue(AppSettings.SCO_TABLET_VIEW, bool(enabled))
         AppSettings.settings().sync()
+
+    # -- Safe Citizen (5.0.0) ---------------------------------------------------
+
+    @staticmethod
+    def get_safe_citizen_switch(key: str) -> bool:
+        """One of ``SAFE_CITIZEN_SWITCHES``."""
+        default = AppSettings.SAFE_CITIZEN_SWITCHES[key]
+        return AppSettings.settings().value(key, default, type=bool)
+
+    @staticmethod
+    def set_safe_citizen_switch(key: str, on: bool) -> None:
+        if key not in AppSettings.SAFE_CITIZEN_SWITCHES:
+            raise KeyError(key)
+        AppSettings.settings().setValue(key, bool(on))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def _get_int_choice(key: str, choices: tuple, default: int) -> int:
+        try:
+            value = int(AppSettings.settings().value(key, default))
+        except (TypeError, ValueError):
+            return default
+        return value if value in choices else default
+
+    @staticmethod
+    def _set_int_choice(key: str, value: int, choices: tuple, default: int) -> None:
+        AppSettings.settings().setValue(key, int(value) if value in choices else default)
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_safe_citizen_advisor_seconds() -> int:
+        """How long the combat advisor stays up (``safe_citizen.ADVISOR_CHOICES``)."""
+        from src.utils import safe_citizen as sc
+        return AppSettings._get_int_choice(AppSettings.SAFE_CITIZEN_ADVISOR_S,
+                                           sc.ADVISOR_CHOICES, sc.ADVISOR_DEFAULT)
+
+    @staticmethod
+    def set_safe_citizen_advisor_seconds(seconds: int) -> None:
+        from src.utils import safe_citizen as sc
+        AppSettings._set_int_choice(AppSettings.SAFE_CITIZEN_ADVISOR_S, seconds,
+                                    sc.ADVISOR_CHOICES, sc.ADVISOR_DEFAULT)
+
+    @staticmethod
+    def get_safe_citizen_voice() -> str:
+        """The voice Safe Citizen speaks in (``safe_citizen.VOICE_CHOICES``)."""
+        from src.utils import safe_citizen as sc
+        return AppSettings._get_choice(AppSettings.SAFE_CITIZEN_VOICE, sc.VOICE_CHOICES,
+                                       sc.VOICE_DEFAULT)
+
+    @staticmethod
+    def set_safe_citizen_voice(voice: str) -> None:
+        from src.utils import safe_citizen as sc
+        AppSettings._set_choice(AppSettings.SAFE_CITIZEN_VOICE, voice, sc.VOICE_CHOICES,
+                                sc.VOICE_DEFAULT)
+
+    @staticmethod
+    def get_safe_citizen_alert_on(alert: str) -> bool:
+        from src.utils import safe_citizen as sc
+        return AppSettings.settings().value(f"{AppSettings.SAFE_CITIZEN_ALERT_PREFIX}{alert}/on",
+                                            sc.ALERT_ON_DEFAULT[alert], type=bool)
+
+    @staticmethod
+    def set_safe_citizen_alert_on(alert: str, on: bool) -> None:
+        AppSettings.settings().setValue(f"{AppSettings.SAFE_CITIZEN_ALERT_PREFIX}{alert}/on",
+                                        bool(on))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_safe_citizen_alert_repeat(alert: str) -> int:
+        """Seconds of quiet between an alert's lines, 0 for once."""
+        from src.utils import safe_citizen as sc
+        return AppSettings._get_int_choice(
+            f"{AppSettings.SAFE_CITIZEN_ALERT_PREFIX}{alert}/repeat", sc.REPEAT_CHOICES,
+            sc.ALERT_REPEAT_DEFAULT[alert])
+
+    @staticmethod
+    def set_safe_citizen_alert_repeat(alert: str, seconds: int) -> None:
+        from src.utils import safe_citizen as sc
+        AppSettings._set_int_choice(f"{AppSettings.SAFE_CITIZEN_ALERT_PREFIX}{alert}/repeat",
+                                    seconds, sc.REPEAT_CHOICES, sc.ALERT_REPEAT_DEFAULT[alert])
+
+    @staticmethod
+    def get_safe_citizen_alert_level(alert: str) -> int:
+        """A "low" alert's level, percent (``safe_citizen.LEVEL_CHOICES``)."""
+        from src.utils import safe_citizen as sc
+        return AppSettings._get_int_choice(
+            f"{AppSettings.SAFE_CITIZEN_ALERT_PREFIX}{alert}/level", sc.LEVEL_CHOICES,
+            sc.LEVEL_DEFAULT[alert])
+
+    @staticmethod
+    def set_safe_citizen_alert_level(alert: str, percent: int) -> None:
+        from src.utils import safe_citizen as sc
+        AppSettings._set_int_choice(f"{AppSettings.SAFE_CITIZEN_ALERT_PREFIX}{alert}/level",
+                                    percent, sc.LEVEL_CHOICES, sc.LEVEL_DEFAULT[alert])
+
+    @staticmethod
+    def _get_stages(key: str, allowed: tuple, default: tuple) -> frozenset:
+        value = AppSettings.settings().value(key, ",".join(default))
+        parts = value if isinstance(value, (list, tuple)) else str(value or "").split(",")
+        return frozenset(part.strip() for part in parts if part.strip() in allowed)
+
+    @staticmethod
+    def get_safe_citizen_shield_stages() -> frozenset:
+        from src.utils import safe_citizen as sc
+        return AppSettings._get_stages(AppSettings.SAFE_CITIZEN_SHIELD_STAGES, sc.SHIELD_STAGES,
+                                       sc.SHIELD_STAGES_DEFAULT)
+
+    @staticmethod
+    def set_safe_citizen_shield_stages(stages) -> None:
+        from src.utils import safe_citizen as sc
+        AppSettings.settings().setValue(
+            AppSettings.SAFE_CITIZEN_SHIELD_STAGES,
+            ",".join(stage for stage in sc.SHIELD_STAGES if stage in stages))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_safe_citizen_hull_stages() -> frozenset:
+        from src.utils import safe_citizen as sc
+        return AppSettings._get_stages(AppSettings.SAFE_CITIZEN_HULL_STAGES, sc.HULL_STAGES,
+                                       sc.HULL_STAGES_DEFAULT)
+
+    @staticmethod
+    def set_safe_citizen_hull_stages(stages) -> None:
+        from src.utils import safe_citizen as sc
+        AppSettings.settings().setValue(
+            AppSettings.SAFE_CITIZEN_HULL_STAGES,
+            ",".join(stage for stage in sc.HULL_STAGES if stage in stages))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_safe_citizen_alerts():
+        """Every alert's settings, as ``safe_citizen.AlertWatch`` takes them."""
+        from src.utils import safe_citizen as sc
+        return sc.AlertSettings(
+            on={alert: AppSettings.get_safe_citizen_alert_on(alert) for alert in sc.ALERT_IDS},
+            repeat={alert: AppSettings.get_safe_citizen_alert_repeat(alert)
+                    for alert in sc.ALERT_IDS},
+            levels={alert: AppSettings.get_safe_citizen_alert_level(alert)
+                    for alert in sc.LEVEL_DEFAULT},
+            shield_stages=AppSettings.get_safe_citizen_shield_stages(),
+            hull_stages=AppSettings.get_safe_citizen_hull_stages(),
+        )
 
     @staticmethod
     def get_sco_telemetry_passphrase() -> str:
@@ -5153,6 +5314,18 @@ class AppSettings:
             key: AppSettings._MISSION_TITLE_TAG_DEFAULTS.get(name, True)
             for name, key in AppSettings._MISSION_TITLE_TAG_SETTING.items()
         })
+        from src.utils import safe_citizen as sc
+        defaults.update(AppSettings.SAFE_CITIZEN_SWITCHES)
+        defaults[AppSettings.SAFE_CITIZEN_ADVISOR_S] = sc.ADVISOR_DEFAULT
+        defaults[AppSettings.SAFE_CITIZEN_VOICE] = sc.VOICE_DEFAULT
+        defaults[AppSettings.SAFE_CITIZEN_SHIELD_STAGES] = ",".join(sc.SHIELD_STAGES_DEFAULT)
+        defaults[AppSettings.SAFE_CITIZEN_HULL_STAGES] = ",".join(sc.HULL_STAGES_DEFAULT)
+        prefix = AppSettings.SAFE_CITIZEN_ALERT_PREFIX
+        defaults.update({f"{prefix}{alert}/on": on for alert, on in sc.ALERT_ON_DEFAULT.items()})
+        defaults.update({f"{prefix}{alert}/repeat": repeat
+                         for alert, repeat in sc.ALERT_REPEAT_DEFAULT.items()})
+        defaults.update({f"{prefix}{alert}/level": level
+                         for alert, level in sc.LEVEL_DEFAULT.items()})
         defaults.update({
             f"enhancements/categories/{cat}/enabled": True
             for cat in AppSettings.ENHANCEMENT_LABELS

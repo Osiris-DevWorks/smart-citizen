@@ -29,6 +29,7 @@ O Smart Citizen distribui no instalador os softwares de terceiros abaixo. O text
 - **Fontes dos temas do overlay**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One e Teko, incluídas em `assets/fonts/makers/` para os temas dos fabricantes de naves. Cada uma está sob a **SIL Open Font License 1.1**, com o texto da licença ao lado. Os nomes e logos dos fabricantes mostrados por esses temas são marcas de Star Citizen da Cloud Imperium Rights LLC, usadas aqui como conteúdo de fã.
 - **segno**: biblioteca de códigos QR, de Lars Heuer. Usada sob a **Licença BSD 3-Clause**, só para desenhar o código QR da visão no tablet da aba Sobreposição.
 - **Vistas de cima das naves**: as imagens de cada nave vista de cima que a aba Nave do overlay desenha dentro do indicador de escudos, incluídas em `assets/ship_tops/`. Renders das naves cortesia de [Starjump Fleetviewer](https://hangar.link/fleet/canvas), por meio do Battlestations da Osiris DevWorks. As naves são conteúdo de Star Citizen da Cloud Imperium Rights LLC, usado aqui como conteúdo de fãs.
+- **Vozes do Safe Citizen**: os alertas falados incluídos em `assets/sounds/safe_citizen/`, criados de antemão com o modelo de texto para fala Kokoro, de hexgrad (vozes Feminina UK, Masculina UK e Feminina US), usado sob a **Licença Apache 2.0**, e o modelo de texto para fala Supertonic, da Supertone (voz Masculina US), usado sob a **Licença OpenRAIL-M**. O Smart Citizen toca as gravações e não embarca nenhum dos dois modelos.
 
 A biblioteca padrão do Python e as demais dependências empacotadas pelo PyInstaller têm suas próprias licenças; veja a licença da Python Software Foundation em [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
@@ -72,6 +73,8 @@ Ela nunca lê a memória do jogo, nunca se conecta nem se injeta no jogo e nunca
 
 **Ativar telemetria do jogo**, na aba Sobreposição, fica desligado até você ligá-lo. Enquanto está ligado, o Smart Citizen adiciona três linhas ao `user.cfg` do Star Citizen em cada canal instalado (desligar as remove) e, enquanto a sobreposição roda, lê o fluxo de telemetria que o próprio jogo oferece neste PC (127.0.0.1, porta 2942) para preencher as abas Nave, Jogador e Info da gaveta. Ele só lê esse fluxo: nunca envia comandos ou entradas ao jogo, e nada do que lê sai do seu computador. No Star Citizen 5.0, ele também lê a senha do feed no seu perfil de jogo a cada conexão e a envia só ao jogo neste PC. Uma senha colada na aba Sobreposição fica nas configurações do Smart Citizen neste PC e nunca é exportada nem sincronizada.
 
+**Safe Citizen** é o único lugar em que o Smart Citizen pede algo ao jogo, e só quando você toca um botão em um tablet: Sair do quantum pede ao fluxo de telemetria do jogo a ação do próprio jogo `v_toggle_qdrive_engagement` e Desligar energia pede `v_power_set_off`, uma vez por toque. Nada é enviado por causa do que a telemetria ou a tela mostram, e ele não envia teclas nem qualquer outra entrada. Enquanto o Safe Citizen está ligado, ele lê o fluxo de telemetria (quando Ativar telemetria do jogo está ligado) mesmo com a sobreposição parada. Para mostrar suas próprias teclas, ele lê os atalhos salvos no seu perfil do jogo (`actionmaps.xml`).
+
 **Visão no tablet**, na aba Sobreposição, fica desligada até você ligá-la. Enquanto ligada e com a sobreposição rodando, o Smart Citizen serve as abas da gaveta como uma página web a partir deste PC (porta 8765, ou a próxima livre) só para tablets e celulares da sua rede local. Qualquer pessoa nessa rede pode abrir a página, ver o que a gaveta mostra (sua carteira e localização também, quando a telemetria do jogo está ligada) e usá-la como na gaveta. Nada vai para a Internet, e a página nunca fala com o jogo.
 
 ### O que o Smart Citizen **não** faz
@@ -94,6 +97,7 @@ Especificamente:
 - Toda a lógica de leitura dos dados do jogo, a classificação de missões e as regras de tratamento de strings são projetadas pelos mantenedores humanos e validadas com amostras reais do cache do DataForge.
 - Algumas traduções da interface e da documentação do Smart Citizen são geradas por IA como provisórias, até que traduções humanas cheguem. Elas são registradas, por idioma e por string, em `languages/TRANSLATIONS.md`, e substituídas conforme as traduções humanas chegam. Traduções humanas existentes nunca são modificadas pela IA.
 - **O aplicativo em si não contém nenhum recurso de IA ou aprendizado de máquina.** O Smart Citizen não embarca nenhum modelo, não chama nenhum serviço de IA em tempo de execução e não transmite suas edições nem os dados do jogo Star Citizen a nenhum provedor de IA.
+- As falas do Safe Citizen foram criadas com modelos de texto para fala antes do lançamento (veja os créditos acima). O aplicativo toca essas gravações; ele não executa nenhum modelo.
 
 ## Relatar Questões Legais
 

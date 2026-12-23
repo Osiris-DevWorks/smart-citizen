@@ -1238,6 +1238,7 @@ class MainWindow(QMainWindow):
         self.overlay_tab.layout_arrange_requested.connect(self._arrange_sco_tabs)
         self.overlay_tab.layouts_put_back_requested.connect(self._put_sco_tabs_back)
         self.overlay_tab.layouts_edited.connect(self._on_sco_layouts_edited)
+        self._build_safe_citizen()
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
@@ -1329,6 +1330,8 @@ class MainWindow(QMainWindow):
         # _apply_ui_mode), so the Overlay tab comes first. About, FAQ and Legal
         # are not tabs: the More menu opens each as a side panel (show_document).
         self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
+        self._safe_citizen_tab_index = self.tabs.addTab(
+            self.safe_citizen_tab, tr("tabs.safe_citizen"))
         self._enhancements_tab_index = self.tabs.addTab(
             self.enhancements_tab, tr("tabs.enhancements")
         )
@@ -3989,6 +3992,8 @@ class MainWindow(QMainWindow):
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         if hasattr(self, "overlay_tab"):
             self.overlay_tab.refresh_styles()
+        if hasattr(self, "safe_citizen_tab"):
+            self.safe_citizen_tab.refresh_styles()
         if hasattr(self, "log_tab"):
             self.log_tab.refresh_styles()
         if hasattr(self, "blueprint_tracker_tab"):
@@ -5300,6 +5305,8 @@ class MainWindow(QMainWindow):
         self._maybe_auto_scan_blueprints()
         self._start_sco_by_itself()
         self._check_language_translation_at_startup()
+        # Safe Citizen (5.0.0) listens to the game telemetry without the overlay.
+        self._sync_telemetry_reader()
 
     def _maybe_show_whats_new(self) -> None:
         """Show this version's release notes once, after an install or update.
@@ -5768,6 +5775,7 @@ class MainWindow(QMainWindow):
 
         # Tab bar
         self.tabs.setTabText(self._overlay_tab_index, tr("tabs.overlay"))
+        self.tabs.setTabText(self._safe_citizen_tab_index, tr("tabs.safe_citizen"))
         self.tabs.setTabText(self._enhancements_tab_index, tr("tabs.enhancements"))
         self.tabs.setTabText(self._blueprint_tracker_tab_index, tr("tabs.blueprint_tracker"))
         self.tabs.setTabText(self._config_tab_index, tr("tabs.config"))
@@ -5866,6 +5874,7 @@ class MainWindow(QMainWindow):
         self.enhancements_tab.retranslate_ui()
         self.blueprint_tracker_tab.retranslate_ui()
         self.overlay_tab.retranslate_ui()
+        self.safe_citizen_tab.retranslate_ui()
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.retranslate_ui()
 
@@ -8102,6 +8111,8 @@ class MainWindow(QMainWindow):
             self._sco_overlay.wait_for_reader(2000)
         # The telemetry reader ends within a moment of its call's cancel.
         self._stop_telemetry_reader(wait=True)
+        if getattr(self, "_safe_citizen", None) is not None:
+            self._safe_citizen.shut_down()
         # A shop data fetch ends within its request timeouts; a QThread
         # dropped while it runs would abort the exit.
         if self._uex_shop_worker is not None:
@@ -9798,6 +9809,47 @@ class MainWindow(QMainWindow):
         self._sync_tablet_view()
         self._mirror_sco_running(False)
 
+    # -- Safe Citizen (5.0.0) ---------------------------------------------------
+
+    def _build_safe_citizen(self):
+        """The Safe Citizen tab and what it runs: the voice alerts and the
+        interdiction escape (``src/gui/safe_citizen.py``)."""
+        from src.gui.safe_citizen import SafeCitizen
+        from src.gui.safe_citizen_tab import SafeCitizenTab
+        self.safe_citizen_tab = SafeCitizenTab()
+        self._safe_citizen = SafeCitizen(
+            passphrases=self._telemetry_passphrases, channel_dir=self._safe_citizen_channel_dir,
+            screen=self._safe_citizen_screen, colors=self._safe_citizen_colors, parent=self)
+        self._safe_citizen.status_changed.connect(self.safe_citizen_tab.set_status)
+        self.safe_citizen_tab.changed.connect(self._on_safe_citizen_changed)
+        self.safe_citizen_tab.test_alert_requested.connect(self._safe_citizen.test_alert)
+        self.safe_citizen_tab.voice_test_requested.connect(self._safe_citizen.voice_test)
+
+    def _on_safe_citizen_changed(self):
+        self._safe_citizen.reload_settings()
+        self._sync_telemetry_reader()
+
+    @staticmethod
+    def _safe_citizen_channel_dir():
+        """The active channel's install folder, where the game keeps the
+        player's key bindings; None while no game folder is set."""
+        root = AppSettings.get_sc_install_root()
+        return Path(root) / AppSettings.get_active_channel() if root else None
+
+    @staticmethod
+    def _safe_citizen_screen():
+        from src.gui.game_screen import game_screen
+        return game_screen()
+
+    def _safe_citizen_colors(self):
+        """The overlay's colours as it shows them now, or its theme's while
+        it is not running."""
+        overlay = getattr(self, "_sco_overlay", None)
+        if overlay is not None:
+            return overlay.drawer.colors
+        from src.gui.sco_overlay import OverlayColors
+        return OverlayColors.for_theme(AppSettings.get_sco_theme())
+
     def _sync_tablet_view(self):
         """Serve the drawer's tabs to a tablet (#654) only while the overlay
         runs with the Overlay tab's Tablet view on, and show on that tab
@@ -9815,6 +9867,9 @@ class MainWindow(QMainWindow):
         if view is None:
             from src.gui.sco_tablet import TabletView
             view = self._tablet_view = TabletView(overlay.drawer, self)
+            safe = getattr(self, "_safe_citizen", None)
+            if safe is not None:
+                safe.set_tablet_view(view)
             view.watching_changed.connect(
                 lambda count: self.overlay_tab.tablet_box.set_serving(view.address(), count))
         if view.running:
@@ -10384,9 +10439,12 @@ class MainWindow(QMainWindow):
         self._sync_telemetry_reader()
 
     def _telemetry_wanted(self) -> bool:
+        """While the overlay runs, or Safe Citizen is on, with the Overlay
+        tab's Enable game telemetry switch on."""
         overlay = getattr(self, "_sco_overlay", None)   # closeEvent may run first
-        return (overlay is not None and overlay.is_running()
-                and AppSettings.get_sco_read_telemetry()
+        running = overlay is not None and overlay.is_running()
+        safe = AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON)
+        return ((running or safe) and AppSettings.get_sco_read_telemetry()
                 and not self._close_committed)
 
     def _sync_telemetry_reader(self):
@@ -10477,6 +10535,9 @@ class MainWindow(QMainWindow):
         Commodity tab's Ship and Wallet, and the Overlay tab's status line."""
         status, snapshot = self._telemetry_status, self._telemetry_snapshot
         self.overlay_tab.set_telemetry_status(status, self._telemetry_cfg_failed)
+        safe = getattr(self, "_safe_citizen", None)
+        if safe is not None:
+            safe.set_telemetry(status, snapshot)
         drawer = self._sco_drawer()
         if drawer is None:
             return
