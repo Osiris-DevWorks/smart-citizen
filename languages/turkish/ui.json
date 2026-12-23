@@ -4798,6 +4798,10 @@
       "ht": "",
       "at": "Gemi"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "Kontroller"
+    },
     "section_player": {
       "ht": "",
       "at": "Oyuncu"
@@ -4805,6 +4809,270 @@
     "section_info": {
       "ht": "",
       "at": "Bilgi"
+    },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "Ana mod"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "Farlar"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "Operatör modu"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "Tümü"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "Kapalı"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "Açık"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "Oyun bunu reddetti. Biraz sonra yeniden deneyin."
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "Oyun kontrolleri kabul etmiyor. Oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Actions\" ayarını etkinleştirin."
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "Sol"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "Sağ"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "Değiştir"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "Sıfırla"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "Modül {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "Kırma / Çıkarma"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "Odak"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "Tüm başlıklar"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "Kırma"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "Parçalama"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "Sonraki değiştirici"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "Odaktaki"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "Yapısal"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "Gimbal"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "Işın aralığı"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "Işın ekseni"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "Vizörü sil"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "Kask"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "El feneri"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "Envanter"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "Yıldız haritası"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "İfadeler"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "{master} modunda olmanız gerekir."
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "Onayla"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "Kızgın"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "Rahat"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "Hazır ol"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "Falan filan"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "Sıkılmış"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "Eğil"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "Geğir"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "Tezahürat"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "Korkak"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "Alkışla"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "Gel"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "Ağla"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "Dans et"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "Reddet"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "Başarısızlık"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "Kas göster"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "Flört et"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "Şaşır"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "Böbürlen"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "Selamla"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "Gül"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "Kalkışı onayla"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "İşaret et"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "Kaba"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "Selam dur"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "Otur"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "Uyu"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "Kokla"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "Alay et"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "Tehdit et"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "Bekle"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "El salla"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "Islık çal"
     },
     "telemetry_off": {
       "ht": "",
@@ -5466,11 +5734,11 @@
   "overlay": {
     "desc": {
       "ht": "",
-      "at": "Katman, Star Citizen'ın üzerinde gösterilen birkaç sade penceredir. Ekranınızı, Game.log dosyasını ve oyunun kayıtlı pencere modunu okur. Resmi telemetri verisini yalnızca etkinleştirildiğinde okur. Windows'a oyunun hangi ekranda olduğunu, hangi pencerenin önde olduğunu ve fare imlecinin görünüp görünmediğini sorar. Çekmece kısayolu ayarlarsanız bu tuşların ve Ctrl, Alt, Shift ve Win tuşlarının basılı olup olmadığını da denetler. Oyunun işlemine asla dokunmaz."
+      "at": "Katman, Star Citizen'ın üzerinde gösterilen birkaç sade penceredir. Ekranınızı, Game.log dosyasını ve oyunun kayıtlı pencere modunu okur. Resmi telemetri verisini yalnızca etkinleştirildiğinde okur. Oyun kontrollerini etkinleştirirseniz kullandıklarınızı resmi telemetri üzerinden oyuna da gönderir. Windows'a oyunun hangi ekranda olduğunu, hangi pencerenin önde olduğunu ve fare imlecinin görünüp görünmediğini sorar. Çekmece kısayolu ayarlarsanız bu tuşların ve Ctrl, Alt, Shift ve Win tuşlarının basılı olup olmadığını da denetler. Oyunun işlemine asla dokunmaz."
     },
     "safety": {
       "ht": "",
-      "at": "Katman yalnızca ekranınızı, Game.log dosyasını ve resmi telemetriyi okur. Resmi telemetri dışında oyunla asla doğrudan etkileşime girmez."
+      "at": "Oyun kontrollerini etkinleştirmediğiniz sürece katman yalnızca ekranınızı, Game.log dosyasını ve resmi telemetriyi okur. Resmi telemetri dışında oyunla asla doğrudan etkileşime girmez."
     },
     "safety_more": {
       "ht": "",
@@ -5920,6 +6188,10 @@
       "ht": "",
       "at": "Oyun telemetrisi ayarına git."
     },
+    "needs_controls": {
+      "ht": "",
+      "at": "Oyun kontrolleri gerektirir"
+    },
     "picture_hint": {
       "ht": "",
       "at": "Dairelerden birine tıklayarak çekmecenin konumunu seçin"
@@ -6020,6 +6292,14 @@
       "ht": "",
       "at": "Smart Citizen'ın gemi ve oyuncu telemetrisini gösterebilmesi için etkinleştirin, daha fazla telemetri için oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Debug Info\" ayarını da etkinleştirin. Smart Citizen parolayı oyun profilinizden okur. Telemetriyi etkinleştirmek için oyunun user.cfg dosyasına üç satır da ekler, kapatınca bunlar kaldırılır. Ayarları değiştirdikten sonra Star Citizen'ı yeniden başlatın. Telemetriyi açmak Gemi, Oyuncu ve Bilgi sekmelerini de etkinleştirir."
     },
+    "game_controls": {
+      "ht": "",
+      "at": "Oyun kontrollerini etkinleştir"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "Gemi, madencilik, kurtarma ve birinci şahıs kontrollerini katmandan kullanmak için etkinleştirin. Oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Actions\" ayarını da etkinleştirin. Smart Citizen bir kontrolü yalnızca siz kullandığınızda gönderir. Oyun kontrollerini açmak Kontroller sekmesini de etkinleştirir."
+    },
     "telemetry_status": {
       "ht": "",
       "at": "Telemetri: {status}"
@@ -6039,6 +6319,18 @@
     "drawer_ship_hint": {
       "ht": "",
       "at": "Geminizin hızını, kalkanlarını, gövdesini, yakıtını, uyarı ışıklarını ve gücünü gösterir. Oyun telemetrisi gerektirir."
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "Kontroller"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "Gemi, madencilik, kurtarma ve birinci şahıs kontrolleri"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "Gemi, madencilik, kurtarma ve birinci şahıs kontrollerini kullanın. Oyun kontrolleri gerektirir."
     },
     "drawer_player": {
       "ht": "",

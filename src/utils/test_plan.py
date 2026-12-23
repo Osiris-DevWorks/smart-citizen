@@ -42,7 +42,7 @@ TEST_SECTIONS: list[dict] = [
             "Scan the QR code with a tablet or phone on the same Wi-Fi: its browser opens the drawer's tabs. If Windows asks about private networks, allow it.",
             "Tap anywhere on the tablet's page: it goes full screen. Leave full screen: a full-screen button shows beside the tabs and brings it back.",
             "On an iPhone, Share > Add to Home Screen in Safari, then open Smart Citizen from the new icon: it opens with no browser bar.",
-            "Each tab you switched on in the drawer has a button along the top, plus Ship + Player + Info. Tap each one: it shows what the drawer shows.",
+            "Each tab you switched on in the drawer, except Controls, has a button along the top, plus Ship + Player + Info. Tap each one: it shows what the drawer shows.",
             "In a ship with a maker theme, the tablet's Ship tab shows the maker's logo and the ship's picture inside the shield ring, as the drawer does.",
             "Change the overlay theme on the Overlay tab, or let Follow my ship change it: the tablet's colours, heading font and logo change with it.",
             "On a tablet held sideways, Ship + Player + Info sit side by side. Turn it upright: they stack, and the tab and scroll stay where they were.",
@@ -56,6 +56,23 @@ TEST_SECTIONS: list[dict] = [
             "Open the page on two devices at once: Devices watching on the Overlay tab says 2.",
             "Stop the overlay: the tablet says Smart Citizen cannot be reached. Start it again: the page comes back by itself.",
             "Untick Tablet view: the address goes and the tablet can no longer open the page.",
+        ],
+    },
+    {
+        "title": "4.1.0: game controls",
+        "items": [
+            "On the Overlay tab open Game telemetry: Enable game controls starts unticked, and is greyed out while Enable game telemetry is off. The Controls row says Requires game controls.",
+            "With the overlay running tick Enable game telemetry, then Enable game controls: the Controls row gets ticked and the drawer has a new tab (three sliders). Untick it: the tab goes.",
+            "In Star Citizen 5.0 turn on Game Telemetry Actions beside Game Telemetry, and sit in a powered ship: Controls shows how its gear, headlights, power and modes stand.",
+            "Click Down beside Landing gear: it lights up as you press and stays lit while the gear moves. Raise the gear with your own key: the tab follows.",
+            "Click each choice of Master mode and Headlights, and Off and On for Weapons, Engines and Shields: each lights up as you press, the ship does it, and you can fly on right after.",
+            "Turn Weapons, Engines and Shields off: All stays On. Click Off beside All: all power goes off at once. On brings it all back.",
+            "In SCM click Quantum: a line under the controls says You need to be in NAV mode. Click NAV, then Quantum: it lights up. In NAV, Combat says SCM mode.",
+            "Sit in a ship that can't mine, salvage or refuel others: Mining, Salvage and Refuel aren't there. In a mining ship Mining is.",
+            "In a mining ship click Mining, in SCM and in NAV: Fracture / Extract and the three modules show, and each one works. Click Mining again: its light goes out, and they go.",
+            "In a salvage ship click Salvage, in SCM and in NAV: Focus, Next modifier, Gimbal, Beam spacing and Beam axis show, and each one works. Click Salvage again: its light goes out, and they go.",
+            "Turn Game Telemetry Actions off in the game and click a control: a line says the game isn't taking controls and names the option to turn on.",
+            "Get out of the ship: Controls has the first person controls, from Wipe visor to the emotes, and each one works. Sit down again: the ship's controls are back.",
         ],
     },
     {
@@ -344,7 +361,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "Overlay: Star Citizen 5.0 telemetry and passphrase",
         "items": [
-            "In 5.0 turn on Game Telemetry in the game's options (Actions off). With Enable game telemetry on, the Overlay tab says Connected and that the passphrase came from your game profile.",
+            "In 5.0 turn on Game Telemetry in the game's options. With Enable game telemetry on, the Overlay tab says Connected and that the passphrase came from your game profile.",
             "Press Regenerate in the game's FOIP options: the tabs go quiet for a moment, then read again by themselves.",
             "Paste a wrong passphrase on a channel whose profile has none: the Overlay tab says Wrong passphrase and shows the paste box. Paste the right one: it reads again within seconds.",
             "Player tab: your character name and what you are doing (FLIGHT, MINING...) show at the top.",

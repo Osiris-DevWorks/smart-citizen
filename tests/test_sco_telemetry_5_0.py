@@ -344,6 +344,7 @@ class TestOverlayTab:
 
 
 def test_reader_never_names_the_action_call():
-    """SCO stays read-only (EAC): the new code adds no call but the stream."""
+    """The feed's own module stays read-only (EAC): it adds no call but the
+    stream (``test_game_controls.py`` for the one module that does)."""
     import inspect
     assert "TriggerGameAction" not in inspect.getsource(st)

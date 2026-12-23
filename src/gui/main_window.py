@@ -9616,6 +9616,7 @@ class MainWindow(QMainWindow):
             drawer.finder_distances_wanted.connect(self._want_sco_distances)
             drawer.hangar_sync_wanted.connect(self._refresh_sco_hangar)
             drawer.readings_changed.connect(self._set_sco_hidden_readings)
+            self._sco_overlay.control_pressed.connect(self._press_game_control)
             # The tabs left detached last time come back out where they were
             # (#631), shown once the overlay starts.
             drawer.set_detached_state(self._saved_sco_detached_tabs())
@@ -9820,9 +9821,9 @@ class MainWindow(QMainWindow):
         """Push the Overlay tab's switches to a running overlay."""
         if self._sco_overlay is None:
             return
+        from src.gui.sco_overlay import switched_on
         self._sco_decoder_stopped = False   # this sets a stopped one going again
-        self._sco_overlay.set_options(
-            {name: AppSettings.get_sco_option(name) for name in AppSettings.SCO_OPTION_SETTING})
+        self._sco_overlay.set_options(switched_on())
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
         self._sco_overlay.set_scan_area(AppSettings.get_sco_scan_area())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
@@ -10279,13 +10280,17 @@ class MainWindow(QMainWindow):
                 # them back. A file that already has them is not written.
                 self._telemetry_cfg_failed = set_telemetry_in_installed_channels(True)
                 from src.gui.workers import GameTelemetryWorker
-                worker = GameTelemetryWorker(passphrases=self._telemetry_passphrases)
+                worker = GameTelemetryWorker(passphrases=self._telemetry_passphrases,
+                                             actions_off=self._game_actions_off,
+                                             allowed=AppSettings.get_sco_game_controls)
                 worker.passphrase_source.connect(
                     lambda source, w=worker: self._on_telemetry_passphrase_source(w, source))
                 worker.status_changed.connect(
                     lambda status, w=worker: self._on_telemetry_status(w, status))
                 worker.state_changed.connect(
                     lambda snapshot, w=worker: self._on_telemetry_state(w, snapshot))
+                worker.control_answered.connect(
+                    lambda *answer, w=worker: self._on_game_control_answered(w, *answer))
                 worker.finished.connect(lambda w=worker: self._on_telemetry_reader_done(w))
                 self._telemetry_worker = worker
                 self._telemetry_status = "waiting"
@@ -10340,6 +10345,38 @@ class MainWindow(QMainWindow):
             return
         self._telemetry_snapshot = snapshot
         self._show_telemetry()
+
+    # -- game controls (4.1.0) -------------------------------------------------
+
+    def _press_game_control(self, control: str, choice: str):
+        """A press on the drawer's Controls tab: the one place that has
+        anything sent to the game. It asks for Enable game controls itself,
+        not only the tab for whether it shows."""
+        worker = self._telemetry_worker
+        if worker is None or not AppSettings.get_sco_game_controls():
+            self._on_game_control_answered(worker, control, choice, False, False)
+            return
+        worker.press_control(control, choice)
+
+    def _on_game_control_answered(self, worker, control: str, choice: str, took: bool,
+                                  off: bool):
+        drawer = self._sco_drawer()
+        if worker is self._telemetry_worker and drawer is not None:
+            drawer.controls.answered(control, choice, took, off)
+
+    @staticmethod
+    def _game_actions_off(source: str) -> bool:
+        """Whether Star Citizen's own Game Telemetry Actions option is off,
+        asked by the reader (on a thread of its own) for a press it is not
+        sure the game took: as the profile of the channel whose passphrase
+        the game took has it, or the open channel's for a pasted one."""
+        from src.utils.game_controls import actions_off
+        from src.utils.sc_telemetry import PASTED_SOURCE
+        root = AppSettings.get_sc_install_root()
+        if not root:
+            return False
+        channel = source if source not in ("", PASTED_SOURCE) else AppSettings.get_active_channel()
+        return actions_off(Path(root) / channel)
 
     def _on_telemetry_reader_done(self, worker):
         """A reader ended: reaped here, on the GUI thread. One that ended on

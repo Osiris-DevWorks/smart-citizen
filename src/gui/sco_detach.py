@@ -361,6 +361,9 @@ class DetachedSectionWindow(QWidget):
         # (on the game's screen only, see leaveEvent).
         self._front_under_pointer = 0
         self._hand_back_to = 0
+        # The window the last click here took the focus from, on any screen
+        # (ScoOverlay gives it back after a press on the Controls tab).
+        self.taken_from = 0
         self._hand_back_waited = 0
         self._hand_back_timer = QTimer(self)
         self._hand_back_timer.setSingleShot(True)
@@ -668,8 +671,10 @@ class DetachedSectionWindow(QWidget):
                 front = foreground_window()
                 left = (front if front and front != int(self.winId())
                         else self._front_under_pointer)
-                if self.floating and left:
-                    self._hand_back_to = left
+                if left:
+                    self.taken_from = left
+                    if self.floating:
+                        self._hand_back_to = left
                 if left_press_coming(msg) and is_game_window(left):
                     self._press_pin.arm()
         return False, 0

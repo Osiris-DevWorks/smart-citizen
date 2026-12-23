@@ -4798,6 +4798,10 @@
       "ht": "",
       "at": "艦船"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "控制"
+    },
     "section_player": {
       "ht": "",
       "at": "玩家"
@@ -4805,6 +4809,270 @@
     "section_info": {
       "ht": "",
       "at": "資訊"
+    },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "主控模式"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "頭燈"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "操作員模式"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "全部"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "收起"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "放下"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "遊戲拒絕了此操作。請稍後再試。"
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "遊戲未接受控制。請在遊戲的選項 -> COMMS, FOIP, VR & HEAD TRACKING 中啟用「Game Telemetry Actions」。"
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "左"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "右"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "切換"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "重設"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "模組 {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "破碎 / 提取"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "選擇"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "所有打撈頭"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "碎裂"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "分解"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "下一個改裝件"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "目前選擇"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "結構"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "萬向節"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "光束間距"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "光束軸向"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "擦拭面罩"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "頭盔"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "手電筒"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "庫存"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "星圖"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "表情動作"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "需要處於 {master} 模式。"
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "同意"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "生氣"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "稍息"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "立正"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "廢話"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "無聊"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "鞠躬"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "打嗝"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "歡呼"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "膽小鬼"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "鼓掌"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "過來"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "哭泣"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "跳舞"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "反對"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "失敗"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "秀肌肉"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "調情"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "驚訝"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "得意"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "問候"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "大笑"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "確認起飛"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "指向"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "粗魯"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "敬禮"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "坐下"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "睡覺"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "聞"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "嘲諷"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "威脅"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "等待"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "揮手"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "吹口哨"
     },
     "telemetry_off": {
       "ht": "",
@@ -5466,11 +5734,11 @@
   "overlay": {
     "desc": {
       "ht": "",
-      "at": "疊加層是顯示在 Star Citizen 之上的幾個普通視窗。它讀取你的螢幕、Game.log 和遊戲儲存的視窗模式。只有在啟用後才讀取官方遙測資料。它向 Windows 查詢遊戲在哪個螢幕上、哪個視窗在最前面以及滑鼠指標是否顯示。如果你設定了抽屜快速鍵，它還會檢查這些按鍵以及 Ctrl、Alt、Shift 和 Win 是否被按下。它從不接觸遊戲程序。"
+      "at": "疊加層是顯示在 Star Citizen 之上的幾個普通視窗。它讀取你的螢幕、Game.log 和遊戲儲存的視窗模式。只有在啟用後才讀取官方遙測資料。如果你啟用遊戲控制，它還會透過官方遙測把你使用的控制傳送給遊戲。它向 Windows 查詢遊戲在哪個螢幕上、哪個視窗在最前面以及滑鼠指標是否顯示。如果你設定了抽屜快速鍵，它還會檢查這些按鍵以及 Ctrl、Alt、Shift 和 Win 是否被按下。它從不接觸遊戲程序。"
     },
     "safety": {
       "ht": "",
-      "at": "疊加層只讀取你的螢幕、Game.log 和官方遙測。除官方遙測外，它從不直接與遊戲互動。"
+      "at": "除非你啟用遊戲控制，否則疊加層只讀取你的螢幕、Game.log 和官方遙測。除官方遙測外，它從不直接與遊戲互動。"
     },
     "safety_more": {
       "ht": "",
@@ -5920,6 +6188,10 @@
       "ht": "",
       "at": "前往遊戲遙測設定。"
     },
+    "needs_controls": {
+      "ht": "",
+      "at": "需要遊戲控制"
+    },
     "picture_hint": {
       "ht": "",
       "at": "點選其中一個圓圈選擇抽屜位置"
@@ -6020,6 +6292,14 @@
       "ht": "",
       "at": "啟用後，Smart Citizen 可以顯示艦船和玩家遙測，如需更多遙測資料，還請在遊戲的選項 -> COMMS, FOIP, VR & HEAD TRACKING 中啟用「Game Telemetry Debug Info」。Smart Citizen 會從你的遊戲設定檔中讀取通關密語。它也會在遊戲的 user.cfg 中加入三行以啟用遙測，關閉時會刪除它們。變更設定後請重新啟動 Star Citizen。開啟遙測也會啟用艦船、玩家和資訊分頁。"
     },
+    "game_controls": {
+      "ht": "",
+      "at": "啟用遊戲控制"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "啟用後，可以從疊加層使用艦船、採礦、打撈和第一人稱控制。還請在遊戲的選項 -> COMMS, FOIP, VR & HEAD TRACKING 中啟用「Game Telemetry Actions」。Smart Citizen 只在你使用某項控制時才傳送它。開啟遊戲控制也會啟用控制分頁。"
+    },
     "telemetry_status": {
       "ht": "",
       "at": "遙測：{status}"
@@ -6039,6 +6319,18 @@
     "drawer_ship_hint": {
       "ht": "",
       "at": "顯示艦船的速度、護盾、船體、燃料、警告燈和電力。需要遊戲遙測。"
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "控制"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "艦船、採礦、打撈和第一人稱控制"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "使用艦船、採礦、打撈和第一人稱控制。需要遊戲控制。"
     },
     "drawer_player": {
       "ht": "",

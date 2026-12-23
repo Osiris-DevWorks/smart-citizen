@@ -4798,6 +4798,10 @@
       "ht": "",
       "at": "함선"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "조작"
+    },
     "section_player": {
       "ht": "",
       "at": "플레이어"
@@ -4805,6 +4809,270 @@
     "section_info": {
       "ht": "",
       "at": "정보"
+    },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "마스터 모드"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "전조등"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "오퍼레이터 모드"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "전체"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "접힘"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "펼침"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "게임이 거부했습니다. 잠시 후 다시 시도하세요."
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "게임이 조작을 받지 않고 있습니다. 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Actions\"를 켜세요."
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "왼쪽"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "오른쪽"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "전환"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "재설정"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "모듈 {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "파쇄 / 추출"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "포커스"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "모든 헤드"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "파쇄"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "분해"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "다음 모디파이어"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "포커스 중"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "구조물"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "짐벌"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "빔 간격"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "빔 축"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "바이저 닦기"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "헬멧"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "손전등"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "인벤토리"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "스타맵"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "감정 표현"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "{master} 모드여야 합니다."
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "동의"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "화남"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "쉬어"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "차렷"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "어쩌고"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "지루함"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "절하기"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "트림"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "환호"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "겁쟁이"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "박수"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "이리 와"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "울기"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "춤"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "반대"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "실패"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "근육 자랑"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "유혹"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "헉"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "으스대기"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "인사"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "웃음"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "이륙 확인"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "가리키기"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "무례"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "경례"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "앉기"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "잠자기"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "냄새"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "도발"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "위협"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "기다려"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "손 흔들기"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "휘파람"
     },
     "telemetry_off": {
       "ht": "",
@@ -5466,11 +5734,11 @@
   "overlay": {
     "desc": {
       "ht": "",
-      "at": "오버레이는 Star Citizen 위에 표시되는 몇 개의 단순한 창입니다. 화면, Game.log, 게임에 저장된 창 모드를 읽습니다. 공식 텔레메트리 데이터는 사용하도록 설정했을 때만 읽습니다. 게임이 어느 화면에 있는지, 어떤 창이 맨 앞에 있는지, 마우스 포인터가 보이는지 Windows에 확인합니다. 서랍 단축키를 설정하면 그 키와 Ctrl, Alt, Shift, Win 키가 눌려 있는지도 확인합니다. 게임 프로세스는 절대 건드리지 않습니다."
+      "at": "오버레이는 Star Citizen 위에 표시되는 몇 개의 단순한 창입니다. 화면, Game.log, 게임에 저장된 창 모드를 읽습니다. 공식 텔레메트리 데이터는 사용하도록 설정했을 때만 읽습니다. 게임 조작을 사용하도록 설정하면, 사용한 조작을 공식 텔레메트리를 통해 게임에 보냅니다. 게임이 어느 화면에 있는지, 어떤 창이 맨 앞에 있는지, 마우스 포인터가 보이는지 Windows에 확인합니다. 서랍 단축키를 설정하면 그 키와 Ctrl, Alt, Shift, Win 키가 눌려 있는지도 확인합니다. 게임 프로세스는 절대 건드리지 않습니다."
     },
     "safety": {
       "ht": "",
-      "at": "오버레이는 화면, Game.log, 공식 텔레메트리만 읽습니다. 공식 텔레메트리 외에는 게임과 직접 상호작용하지 않습니다."
+      "at": "게임 조작을 사용하도록 설정하지 않는 한, 오버레이는 화면, Game.log, 공식 텔레메트리만 읽습니다. 공식 텔레메트리 외에는 게임과 직접 상호작용하지 않습니다."
     },
     "safety_more": {
       "ht": "",
@@ -5920,6 +6188,10 @@
       "ht": "",
       "at": "게임 텔레메트리 설정으로 이동합니다."
     },
+    "needs_controls": {
+      "ht": "",
+      "at": "게임 조작 필요"
+    },
     "picture_hint": {
       "ht": "",
       "at": "원 중 하나를 클릭해 서랍 위치를 선택하세요"
@@ -6020,6 +6292,14 @@
       "ht": "",
       "at": "사용하도록 설정하면 Smart Citizen이 함선과 플레이어 텔레메트리를 표시할 수 있습니다. 더 많은 텔레메트리를 보려면 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Debug Info\"도 켜세요. Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 텔레메트리를 켜기 위해 게임의 user.cfg에 세 줄을 추가하며, 끄면 제거합니다. 설정을 바꾼 뒤에는 Star Citizen을 다시 시작하세요. 텔레메트리를 켜면 함선, 플레이어, 정보 탭도 켜집니다."
     },
+    "game_controls": {
+      "ht": "",
+      "at": "게임 조작 사용"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "사용하도록 설정하면 함선, 채광, 인양, 1인칭 조작을 오버레이에서 할 수 있습니다. 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Actions\"도 켜세요. Smart Citizen은 사용자가 조작할 때만 전송합니다. 게임 조작을 켜면 조작 탭도 켜집니다."
+    },
     "telemetry_status": {
       "ht": "",
       "at": "텔레메트리: {status}"
@@ -6039,6 +6319,18 @@
     "drawer_ship_hint": {
       "ht": "",
       "at": "함선의 속도, 실드, 선체, 연료, 경고등, 전력을 표시합니다. 게임 텔레메트리가 필요합니다."
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "조작"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "함선, 채광, 인양, 1인칭 조작"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "함선, 채광, 인양, 1인칭 조작을 사용합니다. 게임 조작이 필요합니다."
     },
     "drawer_player": {
       "ht": "",

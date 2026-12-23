@@ -322,8 +322,10 @@ def test_a_tab_in_the_drawer_or_in_its_own_window(tab):
 
 
 def test_ship_and_player_say_they_need_telemetry(tab):
-    ship, player, info = (PREFIX + name for name in ("ship", "player", "info"))
-    assert set(tab._telemetry_links) == {ship, player}                # Info has its clock and timer
+    ship, player, info, controls = (
+        PREFIX + name for name in ("ship", "player", "info", "controls"))
+    # Info has its clock and timer. Controls has more to need (test_game_controls.py).
+    assert set(tab._telemetry_links) == {ship, player, controls}
     # Their names say it too, so that people know before they tick one.
     assert [tab._checks[switch].text() for switch in (ship, player, info)] == [
         "Ship Telemetry", "Player Telemetry", "Info"]
@@ -743,6 +745,7 @@ def everything(tab):
     not buttons."""
     tab.resize(1900, 1500)
     tab._read_telemetry.setChecked(True)
+    tab._game_controls.setChecked(True)       # else Controls' row has a link for a drop-down
     for box in (tab._telemetry_box, tab._layouts_box):
         box.set_open(True)
     tab._passphrase_row.show()
@@ -752,7 +755,7 @@ def everything(tab):
     QTest.qWait(60)                           # Qt takes 20 ms to size a drop-down again
     found = [w for kind in (QPushButton, QComboBox) for w in tab.findChildren(kind)
              if w.isVisible()]
-    assert len(found) == 14 + 18 and not set(found) & set(tab._telemetry_links.values())
+    assert len(found) == 15 + 18 and not set(found) & set(tab._telemetry_links.values())
     return found
 
 
@@ -820,14 +823,16 @@ def test_nothing_is_cut_in_any_language(tab, language):
     """Every choice of a drop-down and every button shows its whole text, from
     a wide window down to the narrowest the page fits in."""
     tab._read_telemetry.setChecked(True)
-    tab._layouts_box.set_open(True)
+    tab._game_controls.setChecked(True)
+    for box in (tab._telemetry_box, tab.tablet_box, tab._layouts_box):
+        box.set_open(True)
     i18n.set_language(language)
     tab.retranslate_ui()
     tab.show()
     area = tab.findChild(QScrollArea)
     combos = tab.findChildren(QComboBox)
     buttons = [b for b in tab.findChildren(QPushButton) if b.text()]
-    assert len(combos) == 14 and len(buttons) > 14
+    assert len(combos) == 15 and len(buttons) > 14
     for width in (2600, 1900, 300, 0):
         if width == 0:                        # what it needs, as it stacks at 300
             width = area.widget().minimumSizeHint().width() + 20

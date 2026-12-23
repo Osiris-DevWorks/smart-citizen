@@ -4562,12 +4562,280 @@
       "ht": "Ship",
       "at": ""
     },
+    "section_controls": {
+      "ht": "Controls",
+      "at": ""
+    },
     "section_player": {
       "ht": "Player",
       "at": ""
     },
     "section_info": {
       "ht": "Info",
+      "at": ""
+    },
+    "controls_master_mode": {
+      "ht": "Master mode",
+      "at": ""
+    },
+    "controls_headlights": {
+      "ht": "Headlights",
+      "at": ""
+    },
+    "controls_operator_mode": {
+      "ht": "Operator mode",
+      "at": ""
+    },
+    "controls_all_power": {
+      "ht": "All",
+      "at": ""
+    },
+    "controls_up": {
+      "ht": "Up",
+      "at": ""
+    },
+    "controls_down": {
+      "ht": "Down",
+      "at": ""
+    },
+    "controls_refused": {
+      "ht": "The game refused that. Try again in a moment.",
+      "at": ""
+    },
+    "controls_actions_off": {
+      "ht": "The game isn't taking controls. Enable \"Game Telemetry Actions\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING.",
+      "at": ""
+    },
+    "controls_left": {
+      "ht": "Left",
+      "at": ""
+    },
+    "controls_right": {
+      "ht": "Right",
+      "at": ""
+    },
+    "controls_switch": {
+      "ht": "Switch",
+      "at": ""
+    },
+    "controls_reset": {
+      "ht": "Reset",
+      "at": ""
+    },
+    "controls_module": {
+      "ht": "Module {number}",
+      "at": ""
+    },
+    "controls_mining_modes": {
+      "ht": "Fracture / Extract",
+      "at": ""
+    },
+    "controls_salvage_focus": {
+      "ht": "Focus",
+      "at": ""
+    },
+    "controls_salvage_all": {
+      "ht": "All heads",
+      "at": ""
+    },
+    "controls_salvage_fracture": {
+      "ht": "Fracture",
+      "at": ""
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "Disintegrate",
+      "at": ""
+    },
+    "controls_salvage_modifier": {
+      "ht": "Next modifier",
+      "at": ""
+    },
+    "controls_salvage_focused": {
+      "ht": "In focus",
+      "at": ""
+    },
+    "controls_salvage_structural": {
+      "ht": "Structural",
+      "at": ""
+    },
+    "controls_salvage_gimbal": {
+      "ht": "Gimbal",
+      "at": ""
+    },
+    "controls_salvage_spacing": {
+      "ht": "Beam spacing",
+      "at": ""
+    },
+    "controls_salvage_axis": {
+      "ht": "Beam axis",
+      "at": ""
+    },
+    "controls_foot_visor": {
+      "ht": "Wipe visor",
+      "at": ""
+    },
+    "controls_foot_helmet": {
+      "ht": "Helmet",
+      "at": ""
+    },
+    "controls_foot_flashlight": {
+      "ht": "Flashlight",
+      "at": ""
+    },
+    "controls_foot_inventory": {
+      "ht": "Inventory",
+      "at": ""
+    },
+    "controls_foot_mobiglas": {
+      "ht": "mobiGlas",
+      "at": ""
+    },
+    "controls_foot_starmap": {
+      "ht": "Starmap",
+      "at": ""
+    },
+    "controls_emotes": {
+      "ht": "Emotes",
+      "at": ""
+    },
+    "controls_needs_mode": {
+      "ht": "You need to be in {master} mode.",
+      "at": ""
+    },
+    "emote_agree": {
+      "ht": "Agree",
+      "at": ""
+    },
+    "emote_angry": {
+      "ht": "Angry",
+      "at": ""
+    },
+    "emote_atease": {
+      "ht": "At ease",
+      "at": ""
+    },
+    "emote_attention": {
+      "ht": "Attention",
+      "at": ""
+    },
+    "emote_blah": {
+      "ht": "Blah",
+      "at": ""
+    },
+    "emote_bored": {
+      "ht": "Bored",
+      "at": ""
+    },
+    "emote_bow": {
+      "ht": "Bow",
+      "at": ""
+    },
+    "emote_burp": {
+      "ht": "Burp",
+      "at": ""
+    },
+    "emote_cheer": {
+      "ht": "Cheer",
+      "at": ""
+    },
+    "emote_chicken": {
+      "ht": "Chicken",
+      "at": ""
+    },
+    "emote_clap": {
+      "ht": "Clap",
+      "at": ""
+    },
+    "emote_come": {
+      "ht": "Come",
+      "at": ""
+    },
+    "emote_cry": {
+      "ht": "Cry",
+      "at": ""
+    },
+    "emote_dance": {
+      "ht": "Dance",
+      "at": ""
+    },
+    "emote_disagree": {
+      "ht": "Disagree",
+      "at": ""
+    },
+    "emote_failure": {
+      "ht": "Failure",
+      "at": ""
+    },
+    "emote_flex": {
+      "ht": "Flex",
+      "at": ""
+    },
+    "emote_flirt": {
+      "ht": "Flirt",
+      "at": ""
+    },
+    "emote_gasp": {
+      "ht": "Gasp",
+      "at": ""
+    },
+    "emote_gloat": {
+      "ht": "Gloat",
+      "at": ""
+    },
+    "emote_greet": {
+      "ht": "Greet",
+      "at": ""
+    },
+    "emote_laugh": {
+      "ht": "Laugh",
+      "at": ""
+    },
+    "emote_launch": {
+      "ht": "Confirm launch",
+      "at": ""
+    },
+    "emote_point": {
+      "ht": "Point",
+      "at": ""
+    },
+    "emote_rude": {
+      "ht": "Rude",
+      "at": ""
+    },
+    "emote_salute": {
+      "ht": "Salute",
+      "at": ""
+    },
+    "emote_sit": {
+      "ht": "Sit",
+      "at": ""
+    },
+    "emote_sleep": {
+      "ht": "Sleep",
+      "at": ""
+    },
+    "emote_smell": {
+      "ht": "Smell",
+      "at": ""
+    },
+    "emote_taunt": {
+      "ht": "Taunt",
+      "at": ""
+    },
+    "emote_threaten": {
+      "ht": "Threaten",
+      "at": ""
+    },
+    "emote_wait": {
+      "ht": "Wait",
+      "at": ""
+    },
+    "emote_wave": {
+      "ht": "Wave",
+      "at": ""
+    },
+    "emote_whistle": {
+      "ht": "Whistle",
       "at": ""
     },
     "telemetry_off": {
@@ -5229,11 +5497,11 @@
   },
   "overlay": {
     "desc": {
-      "ht": "The overlay is a few plain windows displayed over Star Citizen. It reads your screen, Game.log and the game's saved window mode. It only reads the official telemetry data when enabled. It checks with Windows which screen the game is on, which window is in front and if the mouse pointer is showing. If you set a drawer hotkey it also checks if those keys and Ctrl, Alt, Shift and Win are pressed. It never touches the game process.",
+      "ht": "The overlay is a few plain windows displayed over Star Citizen. It reads your screen, Game.log and the game's saved window mode. It only reads the official telemetry data when enabled. If you enable game controls, it also sends the game the ones you use, through official telemetry. It checks with Windows which screen the game is on, which window is in front and if the mouse pointer is showing. If you set a drawer hotkey it also checks if those keys and Ctrl, Alt, Shift and Win are pressed. It never touches the game process.",
       "at": ""
     },
     "safety": {
-      "ht": "The overlay only reads your screen, Game.log and official telemetry. It never directly interacts with the game outside of official telemetry.",
+      "ht": "The overlay only reads your screen, Game.log and official telemetry, unless you enable game controls. It never directly interacts with the game outside of official telemetry.",
       "at": ""
     },
     "safety_more": {
@@ -5684,6 +5952,10 @@
       "ht": "Go to the Game telemetry setting.",
       "at": ""
     },
+    "needs_controls": {
+      "ht": "Requires game controls",
+      "at": ""
+    },
     "picture_hint": {
       "ht": "Select drawer position by clicking one of the circles",
       "at": ""
@@ -5784,6 +6056,14 @@
       "ht": "Enable to allow Smart Citizen to display Ship and Player Telemetry, for more Telemetry also enable \"Game Telemetry Debug Info\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen reads the passphrase from your game profile. It also adds three lines to the game's user.cfg to enable telemetry, turning it off removes them. Restart Star Citizen after changing settings. Turning telemetry on enables the Ship, Player and Info tabs.",
       "at": ""
     },
+    "game_controls": {
+      "ht": "Enable game controls",
+      "at": ""
+    },
+    "game_controls_hint": {
+      "ht": "Enable to use ship, mining, salvage and first person controls from the overlay. Also enable \"Game Telemetry Actions\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen only sends a control when you use it. Turning game controls on enables the Controls tab.",
+      "at": ""
+    },
     "telemetry_status": {
       "ht": "Telemetry: {status}",
       "at": ""
@@ -5802,6 +6082,18 @@
     },
     "drawer_ship_hint": {
       "ht": "Displays your ship's speed, shields, hull, fuel, warning lights and power. Requires game telemetry.",
+      "at": ""
+    },
+    "drawer_controls": {
+      "ht": "Controls",
+      "at": ""
+    },
+    "drawer_controls_about": {
+      "ht": "Ship, mining, salvage and first person controls",
+      "at": ""
+    },
+    "drawer_controls_hint": {
+      "ht": "Use ship, mining, salvage and first person controls. Requires game controls.",
       "at": ""
     },
     "drawer_player": {

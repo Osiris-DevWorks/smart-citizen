@@ -861,6 +861,9 @@ class AppSettings:
         # starts on, as it was always shown before it had one (#646).
         SCO_DRAWER_SECTION_PREFIX + "layouts":    ("sco/drawer_layouts", True),
         SCO_DRAWER_SECTION_PREFIX + "ship":       ("sco/drawer_ship", False),
+        # The Controls tab (4.1.0) also needs SCO_GAME_CONTROLS, which turns
+        # this one on with it.
+        SCO_DRAWER_SECTION_PREFIX + "controls":   ("sco/drawer_controls", False),
         SCO_DRAWER_SECTION_PREFIX + "player":     ("sco/drawer_player", False),
         SCO_DRAWER_SECTION_PREFIX + "info":       ("sco/drawer_info", False),
         SCO_ITEM_TAGS:            ("sco/item_tags", True),
@@ -881,6 +884,11 @@ class AppSettings:
     # (#654): the Overlay tab's switch, off by default. It opens a port on
     # this PC, so it is this PC's own, in PROFILE_EXCLUDE_KEYS.
     SCO_TABLET_VIEW = "sco/tablet_view"
+    # Enable game controls (4.1.0): the drawer's Controls tab, whose presses go
+    # to the game (src/utils/game_controls.py). Off by default, and this PC's
+    # own, in PROFILE_EXCLUDE_KEYS: a backup or Smart Sync never lets another
+    # PC send its game anything.
+    SCO_GAME_CONTROLS = "sco/game_controls"
     # Where the SCO drawer sits: "<top|middle|bottom>_<left|center|right>",
     # every combination but the screen centre.
     SCO_DRAWER_POSITION = "sco/drawer_position"
@@ -1014,6 +1022,7 @@ class AppSettings:
         "window_screen",
         SCO_READ_TELEMETRY,
         SCO_TABLET_VIEW,
+        SCO_GAME_CONTROLS,
         SCO_TELEMETRY_PASSPHRASE,
         SCO_DETACHED_TABS,
         SCO_TAB_LAYOUTS,
@@ -2648,6 +2657,18 @@ class AppSettings:
     @staticmethod
     def set_sco_tablet_view(enabled: bool) -> None:
         AppSettings.settings().setValue(AppSettings.SCO_TABLET_VIEW, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_game_controls() -> bool:
+        """Whether a press on the drawer's Controls tab goes to the game (off
+        until the player turns it on, 4.1.0). It works through the telemetry
+        feed, so only while that is read."""
+        return AppSettings.settings().value(AppSettings.SCO_GAME_CONTROLS, False, type=bool)
+
+    @staticmethod
+    def set_sco_game_controls(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_GAME_CONTROLS, bool(enabled))
         AppSettings.settings().sync()
 
     @staticmethod

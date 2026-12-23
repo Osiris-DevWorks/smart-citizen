@@ -36,6 +36,7 @@ THIS_PCS_OWN = {
     AppSettings.SCO_READ_TELEMETRY,
     AppSettings.SCO_TELEMETRY_PASSPHRASE,
     AppSettings.SCO_TABLET_VIEW,
+    AppSettings.SCO_GAME_CONTROLS,
     AppSettings.SCO_DETACHED_TABS,
     AppSettings.SCO_TAB_LAYOUTS,
     AppSettings.SCO_ARRANGE_SCREEN,
@@ -56,7 +57,7 @@ def _overlay_keys() -> set[str]:
 def test_a_backup_carries_every_overlay_setting_but_this_pcs_own(tmp_path, monkeypatch):
     """Every overlay setting stored with a value of its own, then the real
     export, the zip, and the real import into an empty profile: all of them
-    come back but the seven, which the empty profile does not have."""
+    come back but this PC's own, which the empty profile does not have."""
     monkeypatch.setattr(AppSettings, "_backend", JsonSettings(tmp_path / "before.json"))
     keys = _overlay_keys()
     assert THIS_PCS_OWN <= keys

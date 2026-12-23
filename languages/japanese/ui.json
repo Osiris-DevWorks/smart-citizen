@@ -4798,6 +4798,10 @@
       "ht": "",
       "at": "艦船"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "操作"
+    },
     "section_player": {
       "ht": "",
       "at": "プレイヤー"
@@ -4805,6 +4809,270 @@
     "section_info": {
       "ht": "",
       "at": "情報"
+    },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "マスターモード"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "ヘッドライト"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "オペレーターモード"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "すべて"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "格納"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "展開"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "ゲームに拒否されました。少ししてからもう一度お試しください。"
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "ゲームが操作を受け付けていません。ゲームのオプション -> COMMS, FOIP, VR & HEAD TRACKINGで「Game Telemetry Actions」を有効にしてください。"
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "左"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "右"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "切替"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "リセット"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "モジュール {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "破砕 / 抽出"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "フォーカス"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "全ヘッド"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "破砕"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "解体"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "次のモディファイア"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "フォーカス中"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "構造物"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "ジンバル"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "ビーム間隔"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "ビーム軸"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "バイザーを拭く"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "ヘルメット"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "ライト"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "インベントリ"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "スターマップ"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "エモート"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "{master}モードにする必要があります。"
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "同意"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "怒る"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "休め"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "気をつけ"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "ぺちゃくちゃ"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "退屈"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "お辞儀"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "げっぷ"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "歓声"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "チキン"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "拍手"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "おいで"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "泣く"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "踊る"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "反対"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "落胆"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "力こぶ"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "口説く"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "息をのむ"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "勝ち誇る"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "挨拶"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "笑う"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "発進確認"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "指さす"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "無礼"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "敬礼"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "座る"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "眠る"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "臭う"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "挑発"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "脅す"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "待って"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "手を振る"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "口笛"
     },
     "telemetry_off": {
       "ht": "",
@@ -5466,11 +5734,11 @@
   "overlay": {
     "desc": {
       "ht": "",
-      "at": "オーバーレイは、Star Citizenの上に表示されるいくつかの単純なウィンドウです。画面、Game.log、ゲームに保存されたウィンドウモードを読み取ります。公式のテレメトリーデータは、有効にしたときだけ読み取ります。ゲームがどの画面にあるか、どのウィンドウが手前にあるか、マウスポインターが表示されているかをWindowsに確認します。ドロワーのホットキーを設定すると、そのキーとCtrl、Alt、Shift、Winが押されているかも確認します。ゲームのプロセスには一切触れません。"
+      "at": "オーバーレイは、Star Citizenの上に表示されるいくつかの単純なウィンドウです。画面、Game.log、ゲームに保存されたウィンドウモードを読み取ります。公式のテレメトリーデータは、有効にしたときだけ読み取ります。ゲーム操作を有効にすると、使った操作を公式テレメトリー経由でゲームに送ります。ゲームがどの画面にあるか、どのウィンドウが手前にあるか、マウスポインターが表示されているかをWindowsに確認します。ドロワーのホットキーを設定すると、そのキーとCtrl、Alt、Shift、Winが押されているかも確認します。ゲームのプロセスには一切触れません。"
     },
     "safety": {
       "ht": "",
-      "at": "オーバーレイが読み取るのは、画面、Game.log、公式テレメトリーだけです。公式テレメトリー以外でゲームに直接働きかけることはありません。"
+      "at": "ゲーム操作を有効にしない限り、オーバーレイは画面、Game.log、公式テレメトリーを読み取るだけです。公式テレメトリー以外でゲームに直接働きかけることはありません。"
     },
     "safety_more": {
       "ht": "",
@@ -5920,6 +6188,10 @@
       "ht": "",
       "at": "ゲームテレメトリーの設定に移動します。"
     },
+    "needs_controls": {
+      "ht": "",
+      "at": "ゲーム操作が必要"
+    },
     "picture_hint": {
       "ht": "",
       "at": "円のいずれかをクリックしてドロワーの位置を選択"
@@ -6020,6 +6292,14 @@
       "ht": "",
       "at": "有効にすると、Smart Citizenが艦船とプレイヤーのテレメトリーを表示できるようになります。さらに多くのテレメトリーを表示するには、ゲームのオプション -> COMMS, FOIP, VR & HEAD TRACKINGで「Game Telemetry Debug Info」も有効にしてください。Smart Citizenはゲームのプロファイルからパスフレーズを読み取ります。また、テレメトリーを有効にするためにゲームのuser.cfgに3行を追加し、オフにすると削除します。設定を変えたらStar Citizenを再起動してください。テレメトリーをオンにすると、艦船、プレイヤー、情報のタブも有効になります。"
     },
+    "game_controls": {
+      "ht": "",
+      "at": "ゲーム操作を有効にする"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "有効にすると、艦船、採掘、サルベージ、一人称の操作をオーバーレイから使えます。ゲームのオプション -> COMMS, FOIP, VR & HEAD TRACKINGで「Game Telemetry Actions」も有効にしてください。Smart Citizenが操作を送るのは、あなたが使ったときだけです。ゲーム操作をオンにすると、操作のタブも有効になります。"
+    },
     "telemetry_status": {
       "ht": "",
       "at": "テレメトリー: {status}"
@@ -6039,6 +6319,18 @@
     "drawer_ship_hint": {
       "ht": "",
       "at": "艦船の速度、シールド、船体、燃料、警告灯、電力を表示します。ゲームテレメトリーが必要です。"
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "操作"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "艦船、採掘、サルベージ、一人称の操作"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "艦船、採掘、サルベージ、一人称の操作を使います。ゲーム操作が必要です。"
     },
     "drawer_player": {
       "ht": "",

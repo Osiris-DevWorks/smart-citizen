@@ -25,6 +25,7 @@ import sys
 import threading
 import time
 from pathlib import Path
+from typing import Callable, NamedTuple
 
 from PyQt6.QtCore import Qt, QThread, pyqtSignal
 from PyQt6.QtWidgets import QProgressBar, QProgressDialog, QStyledItemDelegate
@@ -547,6 +548,18 @@ class UexDistanceWorker(QThread):
         self.finished.emit(known, self._pairs, error)
 
 
+class _Press(NamedTuple):
+    """A press on a control, on its way to the game."""
+
+    control: str
+    choice: str
+    thing: object       # what a newer press takes its place on: the control, or this choice
+    number: int         # how many presses had changed that by then,
+    own: int            # and how many of them were on it itself
+    rest: tuple = ()    # what to ask for once the game took it (``_ask_for_the_rest``)
+    due: tuple = ()     # or that itself, which is over once the ship has followed
+
+
 class GameTelemetryWorker(QThread):
     """Read Star Citizen's telemetry feed for the SCO drawer's Ship, Player
     and Info tabs (#636), while the overlay runs with the Overlay tab's Enable
@@ -554,7 +567,8 @@ class GameTelemetryWorker(QThread):
 
     It opens the one read-only stream (``sc_telemetry.open_grpc_stream``),
     decodes each frame and keeps ``sc_telemetry.TelemetryState``, handing a
-    snapshot to ``state_changed`` at most every ``EMIT_INTERVAL_S``. While
+    snapshot to ``state_changed`` every ``EMIT_INTERVAL_S``, and at once when a
+    frame changes what the Controls tab shows. While
     the game is not serving the feed it tries again after
     ``RECONNECT_DELAYS_S`` (the last one repeating), and a feed that stops
     sends a None snapshot. ``status_changed`` gives one of the
@@ -588,15 +602,28 @@ class GameTelemetryWorker(QThread):
     (UNAVAILABLE: nothing serves the port), again when the code changes.
     ``stop()`` asks it to end and cancels the call, so it ends within a
     moment. Nothing it meets is logged above WARNING: the error box must
-    never open over the game."""
+    never open over the game.
+
+    It holds the one connection to the game, so a press of a control on the
+    drawer's Controls tab goes through it too (``press_control``, 4.1.0),
+    and ``control_answered`` says how the game answered."""
 
     state_changed = pyqtSignal(object)
     status_changed = pyqtSignal(str)
     passphrase_source = pyqtSignal(str)
+    # A press of a control: which one, the choice, whether the game did it,
+    # and whether its Game Telemetry Actions option is off.
+    control_answered = pyqtSignal(str, str, bool, bool)
 
     REFUSED_CODES = ("UNAUTHENTICATED", "PERMISSION_DENIED")
 
     EMIT_INTERVAL_S = 0.2
+    # How long after the game says "not now" a press is asked for again, each
+    # time. Never within 200 ms: the game refuses the same action that soon.
+    ASK_AGAIN_S = (0.3, 0.5)
+    # And the rest of a press (``game_controls.AND_THEN``), until the ship has followed once:
+    # one that is only just starting may say OK to it and stay as it is.
+    REST_AGAIN_S = (1.5, 2.5)
     RECONNECT_DELAYS_S = (1.0, 2.0, 5.0, 10.0)
     GAME_RUNNING_GRACE_S = 90.0
     GAME_CHECK_EVERY_S = 10.0
@@ -604,10 +631,22 @@ class GameTelemetryWorker(QThread):
     _WAIT_SLICE_S = 0.1
 
     def __init__(self, address=None, open_stream=None, clock=None, game_running=None,
-                 passphrases=None):
+                 passphrases=None, actions_off=None, allowed=None):
         super().__init__()
         self._passphrases = passphrases
         self._accepted = None           # the passphrase the game last took
+        self._source = ""               # and where that one came from
+        self._actions_off = actions_off
+        self._own: dict = {}            # how often each thing was pressed
+        self._newest: dict = {}         # and with All power and its parts counted for each other
+        self._asked_at: dict = {}       # when the game was last asked for each choice, or took it
+        self._due: tuple = ()           # the rest of a press, until the ship has done it
+        self._ran = False               # and whether the ship was seen on since
+        # Held from a look at whether something is still to be asked for until it was: the
+        # player presses in the window's thread, and what is asked for later comes from others.
+        self._asking = threading.RLock()
+        # Whether the player has the game's controls on (AppSettings.get_sco_game_controls).
+        self._allowed = allowed or (lambda: True)
         from src.utils.sc_telemetry import TELEMETRY_ADDRESS
         self._address = address or TELEMETRY_ADDRESS
         self._open_stream = open_stream
@@ -640,18 +679,125 @@ class GameTelemetryWorker(QThread):
             self._status = status
             self.status_changed.emit(status)
 
-    @staticmethod
-    def _grpc_code(error) -> str:
-        """The gRPC status code's name of a failed call, or "" for an error
-        that has none."""
-        code = getattr(error, "code", None)
-        if not callable(code):
-            return ""
+    def press_control(self, control: str, choice: str) -> None:
+        """Ask the game for *choice* on *control* (``game_controls``), for a
+        press on the Controls tab and nothing else. Returns at once;
+        ``control_answered`` follows, from one of gRPC's threads."""
+        from src.utils.game_controls import AND_THEN, POWER_READINGS, STATED
+        # A control with a reading is on one of its choices, so the next press on
+        # it is the newer one whatever it asks for. Any other choice is a thing by
+        # itself, and many of those are toggles.
+        thing = control if control in STATED else (control, choice)
+        self._own[thing] = self._own.get(thing, 0) + 1
+        # All power has the weapons', the engines' and the shields' in it: a press on
+        # either is the newer one on the other too.
+        parts = POWER_READINGS if control == "power" else ()
+        for each in (thing, *(("power",) if control in POWER_READINGS else parts)):
+            self._newest[each] = self._newest.get(each, 0) + 1
+        rest = AND_THEN.get((control, choice), ())
+        if rest:
+            rest = (*rest, self._newest[rest[0]])
+        self._ask_the_game(_Press(
+            control, choice, thing, self._newest[thing], self._own[thing], rest))
+
+    def _ask_the_game(self, press: _Press, asked: int = 0) -> None:
+        from src.utils.game_controls import Answer, press_control
+
+        def answered(answer) -> None:
+            self._on_control_answer(press, answer, asked)
+
+        with self._asking:
+            if asked and (self._newest[press.thing] != press.number or not self._allowed()
+                          or press.due and press.due != self._due):
+                return                          # the player or the ship was quicker
+            self._asked_at[press.control, press.choice] = self._clock()
+            with self._lock:
+                stream = self._stream
+            try:
+                if stream is None:
+                    raise ConnectionError("no feed")
+                press_control(stream, press.control, press.choice, answered)
+            except Exception as e:
+                answered(Answer(False, True, type(e).__name__))
+
+    def _on_control_answer(self, press: _Press, answer, asked: int) -> None:
+        """Log how the game answered and pass it on. Where the answer leaves
+        open whether the game takes controls at all, its own option says
+        (``actions_off``, asked with where the passphrase came from): even
+        for one it took, in case nothing comes of it.
+
+        A press on the drawer comes just as the game gets its focus back, so
+        one it says "not now" to is asked for again, a moment later."""
+        from src.utils.game_controls import FRAME_LATE_S
+        what = f"Game controls: {press.control} {press.choice}"
+        if answer.not_now and asked < len(self.ASK_AGAIN_S) and not self._stopping():
+            logger.info(f"{what}: {answer.detail}, asking again")
+            self._later(self.ASK_AGAIN_S[asked], self._ask_the_game, press, asked + 1)
+            return
+        off = answer.taking is False
+        if answer.taking is None and self._actions_off is not None:
+            try:
+                off = bool(self._actions_off(self._source))
+            except Exception as e:
+                logger.debug(f"Game controls: could not read the game's option ({e})")
+        logger.info(f"{what}: {answer.detail}"
+                    + (" (the game has Game Telemetry Actions off)" if off else ""))
         try:
-            value = code()
-        except Exception:
-            return ""
-        return str(getattr(value, "name", value) or "")
+            # Not once it was told to stop: nobody is left to hear it, and one
+            # still queued when the reader is let go would call what is gone. Nor for
+            # one that the player has pressed again since: that waits for its own.
+            if not self._stopping() and self._own.get(press.thing, 0) == press.own:
+                self.control_answered.emit(press.control, press.choice, answer.took, off)
+        except RuntimeError:            # the reader went while the game answered
+            return
+        if answer.took:
+            self._asked_at[press.control, press.choice] = self._clock()
+            if press.rest:              # until then a frame can be from before the last Off
+                last = max(self._asked_at.get((each, "off"), float("-inf"))
+                           for each in (press.control, press.rest[0]))
+                self._ask_for_the_rest((*press.rest, last + FRAME_LATE_S))
+
+    def _ask_for_the_rest(self, due: tuple, asked: int = 0) -> None:
+        """What a press asks for as well (``game_controls.AND_THEN``), now that the game took
+        the first: *due* is that control, its choice, how many presses had changed it by then,
+        and from when on a frame counts. The first time whatever the feed says, and again after
+        each of ``REST_AGAIN_S`` until the ship has followed, the player has pressed something
+        newer on it or got out, or has the controls off."""
+        control, choice, number, _late = due
+        with self._asking:
+            if not asked:
+                self._due, self._ran = due, False
+            if (self._stopping() or self._due != due or self._newest[control] != number
+                    or not self._allowed()):
+                return
+            if asked:
+                logger.info(f"Game controls: {control} {choice}: the ship did not follow, "
+                            "asking again")
+            self._ask_the_game(_Press(
+                control, choice, control, number, self._own.get(control, 0), due=due))
+        if asked < len(self.REST_AGAIN_S):
+            self._later(self.REST_AGAIN_S[asked], self._ask_for_the_rest, due, asked + 1)
+
+    def _see(self, ship, player) -> None:
+        """A new frame. Once the ship is as the rest of a press asked, that is done: what
+        changes from then on is the player's own doing, by a key of the game's. Nor is it
+        asked for once they are out of the ship, or have switched it off by such a key."""
+        from src.utils.game_controls import control_state, on_foot
+        with self._asking:
+            due = self._due
+            if due and on_foot(ship, player):
+                self._due = ()
+            elif due and ship is not None and self._clock() >= due[3]:
+                runs = control_state("power", ship, None).choice == "on"
+                if self._ran and not runs or control_state(due[0], ship, None).choice == due[1]:
+                    self._due = ()
+                self._ran = runs
+
+    @staticmethod
+    def _later(seconds: float, what: Callable, *args) -> None:
+        timer = threading.Timer(seconds, what, args)
+        timer.daemon = True
+        timer.start()
 
     def _passphrase_order(self) -> list:
         """The ``(source, passphrase)`` pairs to try, the one the game last
@@ -691,8 +837,9 @@ class GameTelemetryWorker(QThread):
             STATUS_LIVE, STATUS_NO_FEED, STATUS_NO_READER, STATUS_PASSPHRASE, STATUS_UNREADABLE,
             STATUS_WAITING,
         )
+        from src.utils.game_controls import shown_readings
         from src.utils.sc_telemetry import (
-            TelemetryDecodeError, TelemetryState, decode_frame, open_grpc_stream,
+            TelemetryDecodeError, TelemetryState, decode_frame, grpc_code, open_grpc_stream,
         )
         open_stream = self._open_stream
         if open_stream is None:
@@ -717,6 +864,7 @@ class GameTelemetryWorker(QThread):
             unreadable = False
             first_data_at = None
             last_emit = 0.0
+            last_shown = None
             bad_frames = 0
             try:
                 stream = open_stream(self._address, passphrase)
@@ -746,22 +894,27 @@ class GameTelemetryWorker(QThread):
                             self._say(STATUS_UNREADABLE)
                         continue
                     state.take(frame, now)
+                    self._see(state.ship, state.player)
                     if not live:
                         live = True
                         failures = 0
                         logged_failure = None
                         to_try = []
                         self._accepted = passphrase
+                        self._source = source
                         how = f", passphrase from {source}" if source else ""
                         logger.info(f"Game telemetry: reading the feed at {self._address}{how}")
                         self.passphrase_source.emit(source)
                         self._say(STATUS_LIVE)
-                    if now - last_emit >= self.EMIT_INTERVAL_S:
-                        last_emit = now
+                    # What the Controls tab shows goes out with its frame, so
+                    # that a gear lever pulled in the cockpit moves there too.
+                    shown = shown_readings(state.ship, state.player)
+                    if shown != last_shown or now - last_emit >= self.EMIT_INTERVAL_S:
+                        last_emit, last_shown = now, shown
                         self.state_changed.emit(state.snapshot())
             except Exception as e:
                 if not self._stopping():
-                    code = self._grpc_code(e)
+                    code = grpc_code(e)
                     if code != logged_failure:
                         # The usual case is the game not running or not serving
                         # the feed: said once per streak, then quietly retried.
@@ -790,6 +943,7 @@ class GameTelemetryWorker(QThread):
             finally:
                 with self._lock:
                     stream, self._stream = self._stream, None
+                self._due = ()
                 if stream is not None:
                     try:
                         stream.cancel()

@@ -79,6 +79,25 @@ them against the new source.
 
 ## Backfill log
 
+- **4.1.0 cycle (2026-12-23, Claude Opus 5.6, game controls):** 73 new keys
+  in `ui.json` (`sco.section_controls`, `sco.controls_*` and `sco.emote_*`,
+  the drawer's Controls tab and the 34 emotes on it, and
+  `overlay.game_controls*`, `overlay.needs_controls` and
+  `overlay.drawer_controls*`, its switch and its row), AI `at` in all 11
+  other languages. English changed in two more, `overlay.safety` and
+  `overlay.desc` (the overlay only reads, unless game controls are on).
+  Neither had an `ht`, so their `at` was rewritten and nothing needs human
+  re-review. SCM, NAV, mobiGlas and the
+  game's own option names stay English. The names of the mining and salvage
+  controls and the emotes were checked against the community translations in
+  `sources.json` in a second pass, so that a button says what the game says
+  (Korean's is not public, and no native speaker has read any of it).
+  Spanish's `sco.telemetry_operator_salvage` was "Rescate", a rescue, and is
+  "Recuperación" as elsewhere in that file. In the documents: LEGAL's lines
+  on what is sent to the game with one new paragraph, HELP's Overlay Tab
+  section with two new bullets, and a sentence each in ABOUT and FAQ, in all
+  11 languages, AI-written, each naming the switch as its `ui.json` does
+  (`tests/test_game_controls.py` checks that). Not back-translated.
 - **4.0.1 cycle (2026-12-21, Claude Opus 5.5, #658):** Help's Export /
   Import Settings section now names the overlay settings a settings backup
   leaves out on purpose, in one sentence after its list of what is left

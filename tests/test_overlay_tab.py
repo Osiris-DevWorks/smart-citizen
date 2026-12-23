@@ -15,6 +15,8 @@ pytestmark = pytest.mark.unit
 
 # The drawer tabs new in 4.0.0 start off; 3.0.1's stay on.
 NEW_IN_4_0_0 = ("finder", "commodity", "ship", "player", "info")
+# So does Controls (4.1.0), until Enable game controls turns it on.
+OFF_BY_DEFAULT = NEW_IN_4_0_0 + ("controls",)
 FROM_3_0_1 = ("minerals", "crafting")
 # Layouts (#631) was always shown before its switch (#646), so it starts on.
 ON_BY_DEFAULT = FROM_3_0_1 + ("layouts",)
@@ -30,9 +32,9 @@ def json_backend(tmp_path):
 
 def test_options_default_on_but_three_alerts_and_the_new_tabs(json_backend):
     # #523's alerts: the glow (the one there was) and the flash start on.
-    # The drawer tabs new in 4.0.0 start off.
+    # The drawer tabs new since 4.0.0 start off.
     off = {"alert_color", "alert_bigger", "alert_sound"} | {
-        AppSettings.SCO_DRAWER_SECTION_PREFIX + name for name in NEW_IN_4_0_0}
+        AppSettings.SCO_DRAWER_SECTION_PREFIX + name for name in OFF_BY_DEFAULT}
     for name in AppSettings.SCO_OPTION_SETTING:
         assert AppSettings.get_sco_option(name) is (name not in off), name
 
@@ -73,7 +75,7 @@ def test_the_wheel_scrolls_the_tab_over_every_drop_down(qapp, json_backend, tmp_
 
     from src.gui.combo_box import NoScrollComboBox
     combos = OverlayTab().findChildren(QComboBox)
-    assert len(combos) == 14 and all(isinstance(c, NoScrollComboBox) for c in combos)
+    assert len(combos) == 15 and all(isinstance(c, NoScrollComboBox) for c in combos)
 
 
 def test_option_defaults_reach_settings_backups(json_backend):
@@ -578,11 +580,11 @@ def test_only_the_tabs_from_3_0_1_are_on_by_default(qapp, json_backend, tmp_path
     for name in ON_BY_DEFAULT:
         assert AppSettings.get_sco_option(prefix + name), name
         assert tab._checks[prefix + name].isChecked(), name
-    for name in NEW_IN_4_0_0:
+    for name in OFF_BY_DEFAULT:
         assert not AppSettings.get_sco_option(prefix + name), name
         assert not tab._checks[prefix + name].isChecked(), name
     switches = {n[len(prefix):] for n in AppSettings.SCO_OPTION_SETTING if n.startswith(prefix)}
-    assert switches == set(ON_BY_DEFAULT + NEW_IN_4_0_0)
+    assert switches == set(ON_BY_DEFAULT + OFF_BY_DEFAULT)
 
 
 def test_a_new_tab_turned_on_stays_on(qapp, json_backend, tmp_path):

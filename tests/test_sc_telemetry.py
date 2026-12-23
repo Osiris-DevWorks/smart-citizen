@@ -67,6 +67,15 @@ class TestDecodeFrame:
         assert ship.lights[-1] == ("MISL", st.LIGHT_MAJOR)
         assert dict(ship.power)["powerplants"] and not dict(ship.power)["weapons"]
 
+    @pytest.mark.parametrize("systems, on", [
+        ((3,), set()),                                  # switched off, the game says that yet
+        ((1, 3), {"powerplants", "weapons"}), ((1,), {"powerplants"}), ((), set())])
+    def test_a_ship_that_is_switched_off_has_none_for_its_weapons(self, systems, on):
+        """All power never read as off (cig-oss/starcitizen-sdk#16)."""
+        power = b"".join(enc_int(number, 1) for number in systems)
+        ship = decode_frame(enc_bytes(3, enc_bytes(2, enc_str(1, "Ship") + enc_bytes(9, power)))).ship
+        assert {name for name, is_on in ship.power if is_on} == on and len(ship.power) == 9
+
     def test_a_player_and_game_frame(self):
         frame = decode_frame(_player_frame() + _game_frame())
         player, game = frame.player, frame.game
@@ -169,17 +178,10 @@ class TestUserCfgLines:
         assert (tmp_path / "LIVE" / "user.cfg").read_text() == ""
 
 
-def test_no_source_names_the_call_that_sends_input():
-    """The service also has a call that presses the game's keys. Smart
-    Citizen reads only, so no source may name it."""
-    banned = "Trigger" + "GameAction"
-    hits = [str(path.relative_to(REPO)) for folder in ("src", "scripts")
-            for path in (REPO / folder).rglob("*.py")
-            if banned.lower() in path.read_text(encoding="utf-8", errors="replace").lower()]
-    assert hits == []
-
-
-def test_the_stream_is_the_only_method_named():
+def test_the_stream_is_the_only_method_the_reader_names():
+    """The service also has a call that does one of the game's own actions.
+    ``game_controls.py`` alone makes it, for a press on the Controls tab
+    (4.1.0): test_game_controls.py holds every other source to that."""
     source = (REPO / "src" / "utils" / "sc_telemetry.py").read_text(encoding="utf-8")
     assert re.findall(r'"/sc\.game\.telemetry\.v1\.GameTelemetryService/(\w+)"', source) == [
         "TelemetryStream"]

@@ -6,11 +6,13 @@ user.cfg lines, ``USER_CFG_LINES``) serves a local gRPC service,
 Its ``TelemetryStream`` call takes an empty request and answers with a frame
 about 20 times a second: the ship the player sits in, the player, the game.
 
-Smart Citizen only ever opens that one stream. It sends the game nothing else:
-the service has a call that presses the game's keys, and no code here names it
-(``tests/test_sc_telemetry.py`` fails on any source in ``src/`` that does).
-Reading the feed is a socket on the player's own PC, which the game opens
-itself when the player turns it on: no memory read, hook or input.
+This module only ever opens that one stream, and sends the game nothing else.
+The service's other call, which does one of the game's own actions, is made by
+``game_controls`` alone, for a press of a control on the drawer's Controls tab
+while the player has Enable game controls on (``tests/test_game_controls.py``
+fails on any other source that names it). Reading the feed is a socket on the
+player's own PC, which the game opens itself when the player turns it on: no
+memory read, hook or input.
 
 From Star Citizen 5.0 (PTU 5.0.203.55743 on) the game answers only an app
 that sends its telemetry passphrase, as gRPC metadata on every call
@@ -258,6 +260,9 @@ class ShipState:
     manufacturer: str = ""
     class_name: str = ""
     master_mode: Optional[str] = None           # MASTER_MODES
+    # False while the ship still spools into that mode, None for a ship with
+    # no master modes.
+    master_spooled: Optional[bool] = None
     speed: Optional[float] = None               # metres a second
     g_force: Optional[float] = None
     shields: Optional[float] = None
@@ -401,6 +406,7 @@ def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
         class_name=state.str_at(2),
         manufacturer=state.str_at(3),
         master_mode=MASTER_MODES.get(master.int_at(1)) if master else None,
+        master_spooled=master.bool_at(2) if master else None,
         speed=instruments.float_at(1) if instruments else None,
         g_force=g_meter.float_at(1) if g_meter else None,
         shields=_fraction(shields.float_at(1)) if shields else None,
@@ -418,8 +424,7 @@ def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
         doors_locked=(doors.int_at(2) == 2 if doors and doors.int_at(2) else None),
         decoys=decoys,
         noise=noise,
-        power=tuple((name, power.bool_at(number))
-                    for number, name in enumerate(POWER_SYSTEMS, 1)) if power else (),
+        power=_power(power) if power else (),
         quantum_state=QUANTUM_STATES.get(quantum.int_at(1)) if quantum else None,
         quantum_destination=_location_name(quantum.msg(4)) if quantum else "",
         quantum_eta_s=quantum.float_at(5, None) if quantum else None,
@@ -427,6 +432,14 @@ def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
         quantum_calibration=_fraction(quantum.float_at(3, None)) if quantum else None,
         quantum_distance_m=quantum.float_at(6, None) if quantum else None,
     )
+
+
+def _power(power: Message) -> tuple:
+    """What of the ship has power. In a ship that is switched off the game leaves the
+    weapons' on (cig-oss/starcitizen-sdk#16), and nothing is on without the rest."""
+    on = {name: power.bool_at(number) for number, name in enumerate(POWER_SYSTEMS, 1)}
+    on["weapons"] &= any(is_on for name, is_on in on.items() if name != "weapons")
+    return tuple(on.items())
 
 
 def decode_contract(details: Message) -> ContractInfo:
@@ -619,13 +632,29 @@ def passphrase_metadata(passphrase: Optional[str]) -> Optional[tuple]:
 
 # -- the stream ---------------------------------------------------------------
 
+def grpc_code(error) -> str:
+    """The gRPC status code's name of a failed call, or "" for an error that
+    has none."""
+    code = getattr(error, "code", None)
+    if not callable(code):
+        return ""
+    try:
+        value = code()
+    except Exception:
+        return ""
+    return str(getattr(value, "name", value) or "")
+
+
 class TelemetryStream:
     """One open ``TelemetryStream`` call: iterate it for each frame's bytes,
-    ``cancel()`` it from any thread to end the iteration."""
+    ``cancel()`` it from any thread to end the iteration. ``channel`` is the
+    connection it runs over and ``metadata`` what every call on it has to
+    send, for ``game_controls``."""
 
-    def __init__(self, call, channel):
+    def __init__(self, call, channel, metadata=None):
         self._call = call
-        self._channel = channel
+        self.channel = channel
+        self.metadata = metadata
 
     def __iter__(self):
         return iter(self._call)
@@ -634,7 +663,7 @@ class TelemetryStream:
         try:
             self._call.cancel()
         finally:
-            self._channel.close()
+            self.channel.close()
 
 
 def open_grpc_stream(address: str = TELEMETRY_ADDRESS,
@@ -646,8 +675,9 @@ def open_grpc_stream(address: str = TELEMETRY_ADDRESS,
     the feed, or refuses the passphrase (UNAUTHENTICATED)."""
     import grpc  # type: ignore[import-untyped]  # lazy: the tabs say so when it is missing
     channel = grpc.insecure_channel(address)
-    call = channel.unary_stream(STREAM_METHOD)(b"", metadata=passphrase_metadata(passphrase))
-    return TelemetryStream(call, channel)
+    metadata = passphrase_metadata(passphrase)
+    call = channel.unary_stream(STREAM_METHOD)(b"", metadata=metadata)
+    return TelemetryStream(call, channel, metadata)
 
 
 # -- building frames (the tests' and a sample's seam) -----------------------
