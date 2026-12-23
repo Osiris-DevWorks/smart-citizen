@@ -29,7 +29,7 @@ The goal is little friction and few GitHub Actions runs: checks and code review 
 
 ## Project Overview
 
-Smart Citizen (formerly SC Localization Editor) is a Windows-only PyQt6 GUI for customizing Star Citizen localization strings. Tagline: *Smarter Strings for Star Citizen*. Users edit strings in a table backed by the `global` source (locally cached `base.ini` from Data.p4k) merged with per-channel `user.ini` overrides, then apply the result to their game with backup management.
+Smart Citizen (formerly SC Localization Editor) is a Windows-only PyQt6 GUI for customizing Star Citizen localization strings. Tagline: *Smarter Gameplay for Star Citizen* (5.0.0; was *Smarter Strings for Star Citizen*). Users edit strings in a table backed by the `global` source (locally cached `base.ini` from Data.p4k) merged with per-channel `user.ini` overrides, then apply the result to their game with backup management.
 
 **Branding**: User-facing strings, registry path (`Osiris DevWorks\Smart Citizen`), and the default data root (`Documents\Smart Citizen\`) use the new name. `AppSettings` keeps one-shot migrators for the legacy `Osiris DevWorks\SC Localization Editor` registry tree and `Documents\SC Localization Editor\` folder (rebrand was 0.9.0); keep them while pre-0.9 users may upgrade.
 

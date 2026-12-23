@@ -1,6 +1,6 @@
 # Smart Citizen
 
-*Умные строки для Star Citizen*
+*Умный геймплей для Star Citizen*
 
 ## О проекте
 
