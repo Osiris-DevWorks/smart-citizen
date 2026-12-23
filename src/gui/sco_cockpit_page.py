@@ -19,7 +19,7 @@ from __future__ import annotations
 import math
 import time
 from functools import lru_cache, partial
-from typing import Callable, Optional
+from typing import Callable, NamedTuple, Optional
 
 from PyQt6.QtCore import QEvent, QPoint, QPointF, QRect, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
@@ -1149,6 +1149,8 @@ class Panel(_Holder):
             pads[0], pads[1], pads[0], pads[3]))
         self.gap = (8 if look.compact else 10) * look.unit
         self._figures = [part for part in self.every() if isinstance(part, Figure)]
+        # Those that have its place by turns: never drawn, but it leaves the room they need.
+        self.instead = [Panel(look, one) for one in node.get("instead", ())]
         self._big = 0.0
         self._tall: dict[tuple, float] = {}     # how tall it is, by its width and theirs
 
@@ -1221,6 +1223,15 @@ class Panel(_Holder):
                 painter.drawLine(QPointF(kid.at.x(), y), QPointF(kid.at.right(), y))
 
 
+class Line(NamedTuple):
+    """A line of a page (``sco_cockpit.line``)."""
+
+    grows: float
+    shares: bool
+    first: int
+    panels: list[Panel]
+
+
 class Sheet(_Holder):
     """A page: its panels in lines beside each other on a wide one, or under each
     other, the half ones two to a line, or on a narrow page one and the late ones last."""
@@ -1230,16 +1241,15 @@ class Sheet(_Holder):
         self.lying, self.narrow = lying, narrow
         self.gap = (8 if look.compact else 10) * look.unit
         self._lines = self._made(node["lines"])
-        self.kids = [one for _grows, panels, _shares in self._lines for _wide, one in panels]
+        self.kids = [one for line in self._lines for one in line.panels]
         for part in self.every():
             if isinstance(part, Instruments):
                 part.narrow = narrow
         look.kept = list(self.kids)
 
-    def _made(self, lines: list) -> list:
-        """(grows, [(wide, Panel)], shares) for each line."""
-        return [(line["grows"], [(one["wide"], self._panel(one)) for one in line["panels"]],
-                 line["shares"]) for line in lines]
+    def _made(self, lines: list) -> list[Line]:
+        return [Line(line["grows"], line["shares"], line["first"],
+                     [self._panel(one) for one in line["panels"]]) for line in lines]
 
     def _panel(self, node: dict) -> Panel:
         """The one of the frame before where it is the same: most are."""
@@ -1254,18 +1264,39 @@ class Sheet(_Holder):
         for panel in self.kids:
             panel.set_big(big)
 
+    @staticmethod
+    def _turned(panels: list[Panel]) -> list[Panel]:
+        """*panels*, but with the others that have the last place on a page by turns in it. A
+        page leaves the room that either needs, so that what is beside it stays where it is as
+        the ship goes from SCM to NAV and back."""
+        for i, one in enumerate(panels):
+            if one.instead:
+                return panels[:i] + one.instead
+        return panels
+
     # -- upright: rows of one or two panels --
 
-    def _rows(self) -> list[list[Panel]]:
+    def _ways(self) -> list[list[list[Panel]]]:
+        """The rows, and those with what has the last place by turns where that is more panels:
+        a page with fewer keeps the room for them. Not in the drawer, where it scrolls."""
+        other = self._turned(self.kids)
+        more = not self.narrow and len(other) > len(self.kids)
+        return [self._rows(some) for some in ((self.kids, other) if more else (self.kids,))]
+
+    def _row_talls(self, rows: list[list[Panel]], width: float) -> list[float]:
+        return [max(one.height((width - self.gap * (len(row) - 1)) / len(row)) for one in row)
+                for row in rows]
+
+    def _rows(self, panels: list[Panel]) -> list[list[Panel]]:
         if self.narrow:
-            return [[one] for one in sorted(self.kids, key=lambda one: one.node["late"])]
-        halves = [one for one in self.kids if one.node["half"]]
+            return [[one] for one in sorted(panels, key=lambda one: one.node["late"])]
+        halves = [one for one in panels if one.node["half"]]
         # The one that has none beside it, and makes the most of a whole line.
         alone = max(reversed(halves), key=lambda one: sum(
             len(part.kids) for part in one.kids if isinstance(part, Keys)),
             default=None) if len(halves) % 2 else None
         rows, waiting = [], None
-        for one in self.kids:
+        for one in panels:
             if not one.node["half"] or one is alone:
                 rows.append([one])
             elif waiting is None:
@@ -1278,46 +1309,52 @@ class Sheet(_Holder):
 
     # -- lying down: lines of panels --
 
-    def _widths(self, panels: list, width: float) -> list[float]:
-        """One in the place of several has the gaps between them too."""
-        places = [wide if isinstance(wide, list) else [wide] for wide, _one in panels]
+    def _rooms(self, panels: list[Panel], width: float) -> list[tuple[Panel, float]]:
+        """Each of a line's panels with how wide it is there. One in the place of several has the
+        gaps between them too."""
+        places = [wide if isinstance(wide, list) else [wide]
+                  for wide in (one.node["wide"] for one in panels)]
         whole = width - self.gap * (sum(map(len, places)) - 1)
         each = whole / sum(map(sum, places))
-        return [each * sum(place) + self.gap * (len(place) - 1) for place in places]
+        return [(one, each * sum(place) + self.gap * (len(place) - 1))
+                for one, place in zip(panels, places)]
 
-    def _fitting(self, lines: list, width: float) -> list:
+    def _fitting(self, lines: list[Line], width: float) -> list[Line]:
         """A line of several goes on two where one of its panels is too narrow for its longest
-        word: in German, in a window that is only just wide enough to have them side by side."""
+        word: in German, in a window that is only just wide enough to have them side by side.
+        Or where one that has its place by turns would be."""
         found = []
-        for grows, panels, shares in lines:
-            tight = len(panels) > 2 and any(
-                one.least_width() > wide
-                for (_wide, one), wide in zip(panels, self._widths(panels, width)))
-            found += [(grows, some, shares) for some in (
-                (panels[:2], panels[2:]) if tight else (panels,))]
+        for line in lines:
+            tight = 0 < line.first < len(line.panels) and any(
+                len(some) > 2 and one.least_width() > room
+                for some in (line.panels, self._turned(line.panels))
+                for one, room in self._rooms(some, width))
+            found += [line._replace(panels=some) for some in (
+                (line.panels[:line.first], line.panels[line.first:]) if tight
+                else (line.panels,))]
         return found
 
-    def _line_height(self, panels: list, width: float) -> float:
-        return max(one.height(wide) for (_wide, one), wide in zip(
-            panels, self._widths(panels, width)))
+    def _line_height(self, panels: list[Panel], width: float) -> float:
+        return max(one.height(room) for some in (panels, self._turned(panels))
+                   for one, room in self._rooms(some, width))
 
-    def _talls(self, lines: list, at: QRectF) -> list[float]:
+    def _talls(self, lines: list[Line], at: QRectF) -> list[float]:
         """How tall each line is: as tall as it needs, with its part of what is left. Those that
         share have their part of all that they take together, but for one that needs more."""
-        talls = [self._line_height(panels, at.width()) for _grows, panels, _shares in lines]
+        talls = [self._line_height(line.panels, at.width()) for line in lines]
         left = max(at.height() - sum(talls) - self.gap * (len(lines) - 1), 0)
-        shared = [i for i, (_grows, _panels, shares) in enumerate(lines) if shares]
+        shared = [i for i, line in enumerate(lines) if line.shares]
         if not shared:
-            whole = sum(grows for grows, _panels, _shares in lines)
-            return [tall + (left * grows / whole if whole else 0)
-                    for tall, (grows, _panels, _shares) in zip(talls, lines)]
+            whole = sum(line.grows for line in lines)
+            return [tall + (left * line.grows / whole if whole else 0)
+                    for tall, line in zip(talls, lines)]
         left += sum(talls[i] for i in shared)
         while shared:
-            each = left / sum(lines[i][0] for i in shared)
-            more = [i for i in shared if talls[i] > lines[i][0] * each]
+            each = left / sum(lines[i].grows for i in shared)
+            more = [i for i in shared if talls[i] > lines[i].grows * each]
             if not more:
                 for i in shared:
-                    talls[i] = lines[i][0] * each
+                    talls[i] = lines[i].grows * each
                 break
             left -= sum(talls[i] for i in more)
             shared = [i for i in shared if i not in more]
@@ -1326,9 +1363,9 @@ class Sheet(_Holder):
     def _put_lines(self, at: QRectF) -> None:
         lines = self._fitting(self._lines, at.width())
         y = at.y()
-        for (_grows, panels, _shares), tall in zip(lines, self._talls(lines, at)):
+        for line, tall in zip(lines, self._talls(lines, at)):
             x = at.x()
-            for (_wide, one), wide in zip(panels, self._widths(panels, at.width())):
+            for one, wide in self._rooms(line.panels, at.width()):
                 one.put(QRectF(x, y, wide, tall))
                 x += wide + self.gap
             y += tall + self.gap
@@ -1337,12 +1374,11 @@ class Sheet(_Holder):
         self.set_width(width)
         if self.lying:
             lines = self._fitting(self._lines, width)
-            tall = (sum(self._line_height(panels, width) for _grows, panels, _shares in lines)
+            tall = (sum(self._line_height(line.panels, width) for line in lines)
                     + self.gap * (len(lines) - 1))
         else:
-            rows = self._rows()
-            tall = sum(max(one.height((width - self.gap * (len(row) - 1)) / len(row))
-                           for one in row) for row in rows) + self.gap * (len(rows) - 1)
+            tall = max(sum(self._row_talls(rows, width)) + self.gap * (len(rows) - 1)
+                       for rows in self._ways())
         self.set_width(self.at.width())         # it is drawn as wide as it was put
         return tall
 
@@ -1352,15 +1388,17 @@ class Sheet(_Holder):
         if self.lying:
             self._put_lines(at)
             return
-        rows = self._rows()
-        heights = [max(one.height((at.width() - self.gap * (len(row) - 1)) / len(row))
-                       for one in row) for row in rows]
+        ways = self._ways()
+        talls = [self._row_talls(rows, at.width()) for rows in ways]
+        over = [at.height() - sum(some) - self.gap * (len(some) - 1) for some in talls]
         # In the drawer they keep their own height, over the room that is left.
-        left = 0 if self.narrow else max(
-            at.height() - sum(heights) - self.gap * (len(rows) - 1), 0)
+        each = 0 if self.narrow else max(min(over), 0) / max(map(len, ways))
+        rows, same = ways[0], [row in ways[-1] for row in ways[0]]
+        # The rows that are the same with either are as tall with either. The others have the rest.
+        rest = max(over[0] - each * sum(same), 0) / max(same.count(False), 1)
         y = at.y()
-        for row, tall in zip(rows, heights):
-            tall += left / len(rows)
+        for row, tall, both in zip(rows, talls[0], same):
+            tall += each if both else rest
             wide = (at.width() - self.gap * (len(row) - 1)) / len(row)
             for i, one in enumerate(row):
                 one.put(QRectF(at.x() + i * (wide + self.gap), y, wide, tall))
@@ -1886,7 +1924,7 @@ class CockpitPage(QWidget):
 
     def show_page(self, cockpit, tools: list) -> None:
         """Fill it from a ``sco_cockpit.Cockpit``. *tools* are the page's own keys."""
-        page = cockpit.page(self.name)
+        page = cockpit.page(self.name, turns=True)
         says, silent = page.get("says", ""), bool(self.message)
         bar, before = self._scroll.verticalScrollBar(), self._boxes(self.canvas)
         if not silent:

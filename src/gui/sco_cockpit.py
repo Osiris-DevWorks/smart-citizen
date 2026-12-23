@@ -154,11 +154,13 @@ def panel(wide, title: str, parts, half: bool = False, late: bool = False,
             "kids": parts} if parts else None
 
 
-def line(grows: float, *panels, shares: bool = False) -> Optional[dict]:
+def line(grows: float, *panels, shares: bool = False, first: int = 2) -> Optional[dict]:
     """Panels beside each other. *grows* is the line's part of the height that is
     left, 0 for one that only takes its own. For one that *shares* it is its part of all
-    that those have, so that nothing moves as there is less or more on one of them."""
-    return {"grows": grows, "shares": shares, "panels": _some(panels)} if _some(panels) else None
+    that those have, so that nothing moves as there is less or more on one of them. In a window
+    too narrow for all of them the *first* ones go over the others (``sco_cockpit_page``)."""
+    return {"grows": grows, "shares": shares, "first": first,
+            "panels": _some(panels)} if _some(panels) else None
 
 
 def _level(level: Optional[float], judged: bool = True) -> Optional[list]:
@@ -190,7 +192,7 @@ class Cockpit:
 
     def __init__(self, drawer, presses: bool, url: Callable[[str, object], str]):
         self._drawer, self._desk = drawer, drawer.controls
-        self._presses, self._url = presses, url
+        self._presses, self._url, self._turns = presses, url, False
         # Why there is nothing to show on the pages about the ship, and on the
         # one about the player. Each goes with the frame of its own tab: while a
         # new one is handed round, the one may have it and the other not yet.
@@ -202,8 +204,10 @@ class Cockpit:
         self.ship: Optional[ShipState] = None if self._ship_says else ship.ship
         self.player: Optional[PlayerState] = None if self._foot_says else player.player
 
-    def page(self, name: str) -> dict:
-        """The page *name*: its lines, or what it says instead."""
+    def page(self, name: str, turns: bool = False) -> dict:
+        """The page *name*: its lines, or what it says instead. With *turns* a panel has with
+        it those that have its place by turns, for who leaves the room that either needs."""
+        self._turns = turns
         says = self._foot_says if name == FOOT else self._ship_says
         if says:
             return {"says": says}
@@ -498,19 +502,22 @@ class Cockpit:
                 self._once("ship", "ports", tr("sco.cockpit_ports"), "port"),
                 self._once("foot", "starmap", choice_name("foot", "starmap"), "starmap"),
                 self._flip("locks", tr("sco.telemetry_doors_locked"), "lock"))])),
-            line(1, *others, *self._fight_or_drive(), shares=True)]
+            line(1, *others, *self._fight_or_drive(), shares=True, first=len(_some(others)))]
 
     def _fight_or_drive(self) -> list:
         """What a ship fires with, or the quantum drive in NAV and in one that has nothing to
         fire: all in one place, so that what is beside it stays where it is."""
         guns, fire = self._guns(), _breadth(*(tr(f"sco.cockpit_{name}") for name in FIRE))
         place = [fire, guns["wide"] if guns else 40]
-        shown = _some([panel(fire, tr("sco.cockpit_fire"), [self._flips(FIRE)], half=True), guns])
-        if self.ship.master_mode == "nav" or not shown:
-            return [panel(place, tr("sco.telemetry_quantum_drive"),
-                          [self._drive(), words(self._decoys())], half=True)]
-        if len(shown) == 1:
-            shown[0]["wide"] = place
+        fight = _some([panel(fire, tr("sco.cockpit_fire"), [self._flips(FIRE)], half=True), guns])
+        if len(fight) == 1:
+            fight[0]["wide"] = place
+        drive = _some([panel(place, tr("sco.telemetry_quantum_drive"),
+                             [self._drive(), words(self._decoys())], half=True)])
+        shown, other = ((drive, fight) if self.ship.master_mode == "nav" or not fight
+                        else (fight, drive))
+        if self._turns and shown:
+            shown[0]["instead"] = other
         return shown
 
     def _guns(self) -> Optional[dict]:

@@ -344,6 +344,29 @@ class TestThePages:
                        for ship in (SPACE, JUMP))
         assert fire["Fire settings"] == drive["Quantum drive"] and len(fire["Fire settings"]) == 2
 
+    def test_a_panel_has_those_with_it_that_have_its_place_by_turns(self, drawer):
+        """For the overlay alone, which leaves the room that either needs. A tablet is not sent
+        what it does not show."""
+        def turns(ship, asked=True) -> dict:
+            page = cockpit(feed(drawer, ship)).page("flight", turns=asked)
+            return {one["title"]: [other["title"] for other in one["instead"]]
+                    for line in page["lines"] for one in line["panels"] if one.get("instead")}
+
+        assert turns(SPACE) == {"Fire settings": ["Quantum drive"]}
+        assert turns(JUMP) == {"Quantum drive": ["Fire settings", "Weapons"]}
+        assert not any(turns(replace(PLAIN, master_mode=mode)) for mode in ("scm", "nav"))
+        assert "instead" not in json.dumps([
+            cockpit(feed(drawer, ship)).page("flight") for ship in (SPACE, JUMP)])
+
+    def test_that_place_goes_on_a_line_of_its_own_whole(self, drawer):
+        """In a window too narrow for the last line: also without a speed limiter before it."""
+        def first(ship) -> int:
+            return cockpit(feed(drawer, ship)).page("flight")["lines"][-1]["first"]
+
+        no_limiter = tuple(one for one in SPACE.switches if one[0] != "limiter")
+        for ship in (SPACE, JUMP):
+            assert first(ship) == 2 and first(replace(ship, switches=no_limiter)) == 1
+
     def test_a_block_with_long_words_has_a_wider_panel(self, drawer):
         """German has a word of twenty letters where English has twelve. In panels all alike
         each of its flight assists was in a row of its own."""
@@ -1153,8 +1176,14 @@ class TestTheTabletsPage:
             assert "innerHTML" not in (TABLET / name).read_text(encoding="utf-8")
 
 
+def sco_titles(*names) -> list[str]:
+    """The titles of Flight's last panels in the language that is set."""
+    return [tr({"fire": "sco.cockpit_fire", "guns": "sco.telemetry_power_weapons",
+                "drive": "sco.telemetry_quantum_drive"}[name]) for name in names]
+
+
 def _page_with(*parts) -> dict:
-    return {"lines": [{"grows": 1, "shares": False, "panels": [
+    return {"lines": [{"grows": 1, "shares": False, "first": 2, "panels": [
         {"wide": 12, "title": "", "aside": "", "half": False, "late": False,
          "kids": list(parts)}]}]}
 
@@ -2504,27 +2533,80 @@ class TestTheOverlaysPage:
         assert order(607, 874)[1] == [["instruments"], ["Power", "Flight assists"], ["lamps"],
                                       ["keys"], ["Speed limiter", "Quantum drive"]]
 
-    @pytest.mark.parametrize("size", [(1300, 700), (1920, 1080)])
-    def test_no_key_moves_as_scm_becomes_nav(self, drawer, page_of, size):
-        """Everything but the guns and the drive stays, though one of them needs more height.
-        The drive has their place to the pixel."""
-        feed(drawer, SPACE)
-        page, stood, places = page_of("flight", *size), [], []
+    @staticmethod
+    def in_both(drawer, page) -> tuple:
+        """Where each key of Flight is in SCM and in NAV, by its name, and the place that the
+        fire settings and the guns have by turns with the drive."""
+        stood, places = [], []
         for ship in (SPACE, JUMP):
             feed(drawer, ship)
             page.show_page(cockpit(drawer), [])
             page._settle()
             stood.append({key.ident: key.at.getCoords() for key in page.canvas.keys()})
             shared = [panel.at for panel in page.canvas._part.kids
-                      if panel.node["title"] in ("Fire settings", "Weapons", "Quantum drive")]
-            places.append((shared[0].left(), shared[0].top(), shared[-1].right(),
-                           shared[-1].bottom()))
-        scm, nav = stood
-        assert {"ship:engage"} == nav.keys() - scm.keys()
-        assert {name.split(":")[0] for name in scm.keys() - nav.keys()} == set(FIGHTING)
-        for ident in scm.keys() & nav.keys():
-            assert nav[ident] == pytest.approx(scm[ident], abs=0.01), ident
-        assert places[0] == pytest.approx(places[1], abs=0.01)
+                      if panel.node["title"] in sco_titles("fire", "guns", "drive")]
+            places.append((min(at.left() for at in shared), min(at.top() for at in shared),
+                           max(at.right() for at in shared), max(at.bottom() for at in shared)))
+        return *stood, places
+
+    @pytest.mark.parametrize("language", ["english", "german"])
+    @pytest.mark.parametrize("height", [480, 700, 1080])
+    def test_no_key_moves_as_scm_becomes_nav(self, drawer, page_of, language, height):
+        """Everything but the guns and the drive stays, though one of them needs more height, or
+        more width: in a small window the last line went on two in SCM and on one in NAV. The
+        drive has their place to the pixel."""
+        i18n.set_language(language)
+        feed(drawer, SPACE)
+        lines = set()
+        for width in (*range(max(600, height + 1), 1100, 40), 1300, 1920):
+            page = page_of("flight", width, height)
+            scm, nav, places = self.in_both(drawer, page)
+            assert page.canvas._shape.lying
+            assert {"ship:engage"} == nav.keys() - scm.keys()
+            assert {name.split(":")[0] for name in scm.keys() - nav.keys()} == set(FIGHTING)
+            for ident in scm.keys() & nav.keys():
+                assert nav[ident] == pytest.approx(scm[ident], abs=0.01), (width, ident)
+            assert places[0] == pytest.approx(places[1], abs=0.01), width
+            assists, *_others, last = page.canvas._part.kids[-3:]
+            lines.add(last.at.top() > assists.at.top())
+        assert height > 480 or lines == {True, False}
+
+    @pytest.mark.parametrize("size", [(607, 874), (640, 700), (700, 900), (1000, 1700)])
+    def test_upright_only_the_panel_beside_the_drive_changes(self, drawer, page_of, size):
+        """The drive is one panel where the fire settings and the guns are two, on two rows. It
+        has the room of both, or the page was drawn larger in NAV and all of it moved. SCM is as
+        it would be by itself."""
+        feed(drawer, SPACE)
+        page = page_of("flight", *size)
+        page.show_page(cockpit(drawer), [])
+        scm, nav, places = self.in_both(drawer, page)
+        drawn = page._drawn
+        moved = {ident for ident in scm.keys() & nav.keys()
+                 if nav[ident] != pytest.approx(scm[ident], abs=9)}     # a scroll bar's width
+        assert not page.canvas._shape.lying and moved <= {"limiter:", "limit:less", "limit:more"}
+        assert places[0][3] == pytest.approx(places[1][3], abs=9)
+        by_itself = page_of("flight", *size)
+        feed(drawer, SPACE)
+        with pytest.MonkeyPatch.context() as patch:
+            patch.setattr(pages.Sheet, "_turned", staticmethod(lambda panels: panels))
+            by_itself.show_page(cockpit(drawer), [])
+            by_itself._settle()
+        assert by_itself._drawn == drawn
+        assert {key.ident: key.at.getCoords() for key in by_itself.canvas.keys()} == scm
+        # Whatever the drive needs: just the one in NAV looks at the rows of both.
+        assert [len(one.canvas._part._ways()) for one in (by_itself, page)] == [1, 2]
+
+    def test_in_the_drawer_no_room_is_kept_for_what_does_not_show(self, drawer, page_of):
+        """It scrolls there."""
+        heights = []
+        for turned in (True, False):
+            feed(drawer, JUMP)
+            page = page_of("flight", 316, 760)
+            tree = cockpit(drawer).page("flight", turns=turned)
+            assert page.canvas._shape.narrow
+            page.canvas.show_tree(tree)
+            heights.append(page.canvas.heightForWidth(300))
+        assert heights[0] == heights[1]
 
     def test_the_drive_is_in_two_halves_where_both_have_room(self, drawer, page_of):
         """Beside each other in a window, and one under the other in the drawer."""

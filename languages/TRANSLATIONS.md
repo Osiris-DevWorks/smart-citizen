@@ -79,7 +79,7 @@ them against the new source.
 
 ## Backfill log
 
-- **4.1.0 cycle (2026-12-23, Claude Opus 5.6, game controls):** 75 new keys
+- **4.1.0 cycle (2026-12-23, Claude Opus 5.6, game controls):** 76 new keys
   in `ui.json` (`sco.section_controls`, `sco.controls_*` and `sco.emote_*`,
   the drawer's Controls tab and the 34 emotes on it, and
   `overlay.game_controls*`, `overlay.needs_controls`,
@@ -1345,12 +1345,12 @@ The Overlay tab's new tick box has a text and a tooltip (`overlay.scale_with_win
 
 ## The flight tabs, on the tablet and the overlay (4.1.0)
 
-The tablet view's first six tabs (Flight, Combat, Quantum, Mining, Salvage and On foot) and the overlay's own copy of them brought 69 keys to `ui.json`: `sco.section_*` for the names of the tabs, `sco.cockpit_*` for what is on them, `overlay.advanced_telemetry*` and `overlay.advanced_on` for the switch on the Overlay tab, and `overlay.drawer_*_hint` for the tooltips of the tabs there. They word every reading and control that the Ship, Player and Controls tabs have as those do, so only what is new has a key of its own. SCM, NAV, VTOL, ESP and G-Safe stay as the game has them, and PIP too.
+The tablet view's first four tabs (Flight, Mining, Salvage and On foot) and the overlay's own copy of them brought 62 keys to `ui.json`: `sco.section_*` for the names of the tabs, `sco.cockpit_*` for what is on them, `overlay.advanced_telemetry*` and `overlay.advanced_on` for the switch on the Overlay tab, and `overlay.drawer_*_hint` for the tooltips of the tabs there. They word every reading and control that the Ship, Player and Controls tabs have as those do, so only what is new has a key of its own. SCM, NAV, VTOL, ESP and G-Safe stay as the game has them, and PIP too.
 
 What is easy to get wrong: `cockpit_single` is one PIP for each weapon (the game's own option is "Use Individual PIPs"), `cockpit_ports` locks the ship's fitted parts so that nobody takes them off, `cockpit_idle` is a quantum drive that is on and waits, `cockpit_ready` is a gun's, and `cockpit_wings` is for a ship that changes its shape. `cockpit_follow` (**Auto switch**) changes the tab by itself: Italian, Portuguese and Spanish call it an automatic tab, because an automatic change is a car's gearbox there. A key is narrow and its name takes two lines at most, so a short word is worth more than an exact one.
 
 Three older texts were put right with it: `sco.telemetry_doors_unlocked` said in Russian and Korean that the doors are open, and `sco.readings_state_doors` had a word of its own for them in Italian.
 
-In the documents: `HELP.md`'s Overlay Tab section (a new bullet on the switch, and the tablet view's rewritten), two lines of `LEGAL.md` and one of `ABOUT.md`, each naming the switches as its `ui.json` does. Where a sentence there was rewritten, an old wrong word in it was put right too. The tablet view's last sentence names two of the tablet's own settings, **Auto-Lock** as Apple's iPad guide has it in each language and **Screen timeout** as Android's own source does.
+In the documents: `HELP.md`'s Overlay Tab section (a new bullet on the switch, and the tablet view's rewritten), three lines of `LEGAL.md` and one of `ABOUT.md`, each naming the switches as its `ui.json` does. Where a sentence there was rewritten, an old wrong word in it was put right too. The tablet view's last sentence names two of the tablet's own settings, **Auto-Lock** as Apple's iPad guide has it in each language and **Screen timeout** as Android's own source does.
 
 All of it was AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and read through a second time, language by language. It was not back-translated, no native speaker has read it, and it is open for review.
