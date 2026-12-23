@@ -24,15 +24,16 @@ from PyQt6.QtWidgets import (
 
 from src.gui.main_window import MainWindow
 from src.gui.overlay_tab import (
-    BESIDE_GAP, HOTKEY_EDIT_WIDTH, LAYOUTS_SWITCH, STATUS_EVERY_MS, WATCHED_NAMES, OverlayStatus,
-    OverlayTab,
+    BESIDE_GAP, HOTKEY_EDIT_WIDTH, LAYOUTS_SWITCH, PAGE_SWITCHES, STATUS_EVERY_MS, WATCHED_NAMES,
+    OverlayStatus, OverlayTab,
 )
 from src.gui.overlay_tab_widgets import (
     BUTTON_WIDTH, GAME_SCREEN, ROW_ICONS, FoldBox, ScreenPicture, WatchedMineralsDialog,
     edge_color, icon_pixmap,
 )
+from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
-    DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, LAYOUTS_TAB, SALVAGE, SECTION_ICONS,
+    COCKPIT_FOR, DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, LAYOUTS_TAB, SALVAGE, SECTION_ICONS,
     BlueprintDrawer, OverlayColors, drawer_edge, panel_alpha,
 )
 from src.gui.tab_pieces import RowButton, RowPicker
@@ -137,8 +138,9 @@ def test_what_starts_it(tab):
 # -- what shows in game ---------------------------------------------------------------
 
 def test_a_row_for_everything_that_shows(tab):
-    rows = ["scan_decoder", "drawer", *(PREFIX + name for name in (*SECTION_ICONS, LAYOUTS_TAB)),
-            "live_blueprint_watch"]
+    # The cockpit's pages have theirs under Enable tablet tabs on overlay.
+    rows = ["scan_decoder", "drawer", *(PREFIX + name for name in (*SECTION_ICONS, LAYOUTS_TAB)
+                                        if name not in PAGES), "live_blueprint_watch"]
     assert list(tab._abouts) == rows
     for name in rows:
         check, about = tab._checks[name], tab._abouts[name]
@@ -167,7 +169,7 @@ def test_show_tag_builder_tags_sits_under_crafting(tab):
     assert AppSettings.SCO_ITEM_TAGS not in tab._abouts
     tab.resize(1900, 800)
     tab.show()
-    QTest.qWait(30)
+    assert _at_rest(tab)
 
     def top_left(widget):
         return widget.mapTo(tab, QPoint(0, 0))
@@ -225,6 +227,15 @@ def test_reset_scan_area_is_lit_only_while_there_is_something_to_reset(tab, area
     AppSettings.set_sco_scan_area(DEFAULT_AREA)
     tab.refresh_picture()
     assert not button.isEnabled()
+
+
+def _at_rest(tab) -> bool:
+    """Let the page come to rest: Qt sizes a drop-down again 20 ms after it changed, and
+    a busy PC takes its time for the rest. Returns whether it did."""
+    area = tab.findChild(QScrollArea)
+    parts = tab.findChildren(QPushButton) + tab.findChildren(QComboBox)
+    return pump_until_still(lambda: (area.horizontalScrollBar().maximum(), area.widget().size(),
+                                     [part.geometry() for part in parts]))
 
 
 def _ends_of_the_rows(tab) -> list:
@@ -346,6 +357,185 @@ def test_ship_and_player_say_they_need_telemetry(tab):
         assert not tab._telemetry_links[switch].isVisible()
         assert tab._places[switch].isVisible() and tab._places[switch].isEnabled()
         assert tab._gears[switch].isEnabled()
+
+
+# -- Enable tablet tabs on overlay (4.1.0) ---------------------------------------------------
+
+@pytest.fixture
+def reading(tab):
+    """The tab with the feed on and its section open."""
+    tab.resize(1600, 900)
+    tab.show()
+    tab._telemetry_box.set_open(True)
+    tab._read_telemetry.setChecked(True)
+    return tab
+
+
+def test_advanced_telemetry_is_off_until_ticked_and_needs_the_feed(tab):
+    assert not tab._advanced.isChecked() and not AppSettings.get_sco_advanced_telemetry()
+    assert tab._advanced.text() == "Enable tablet tabs on overlay"
+    tab._telemetry_box.set_open(True)
+    tab.show()
+    assert not tab._advanced.isEnabled() and not tab._advanced_tabs.isVisible()
+    tab._read_telemetry.setChecked(True)
+    assert tab._advanced.isEnabled() and not tab._advanced_tabs.isVisible()
+    asked = []
+    tab.options_changed.connect(lambda: asked.append(AppSettings.get_sco_advanced_telemetry()))
+    tab._advanced.setChecked(True)
+    assert asked == [True] and tab._advanced_tabs.isVisible()
+    # Kept for when the feed is on again.
+    tab._read_telemetry.setChecked(False)
+    assert tab._advanced.isChecked() and not tab._advanced.isEnabled()
+    assert not tab._advanced_tabs.isVisible() and not set(PAGES) & set(tab._picture._tabs)
+    again = OverlayTab()
+    assert again._advanced.isChecked()
+    again.deleteLater()
+
+
+def test_the_tablet_tabs_line_up_side_by_side(tab):
+    """Two and two."""
+    tab._read_telemetry.setChecked(True)
+    tab._advanced.setChecked(True)
+    tab._telemetry_box.set_open(True)
+    tab.show()
+    for width in (1300, 1900, 2600):
+        tab.resize(width, 900)
+        assert _at_rest(tab)
+        columns: dict = {}
+        for name in PAGES:
+            at = tab._checks[PREFIX + name].mapTo(tab, QPoint(0, 0))
+            columns.setdefault(at.x(), []).append(at.y())
+        left, right = (columns[x] for x in sorted(columns))
+        assert len(left) == 2 and right == left, width
+
+
+def test_the_game_controls_come_before_the_tablet_tabs(reading):
+    """In the tab key's order too, and with nothing between that switch and its tabs."""
+    tab = reading
+    tab._telemetry_box.set_open(True)
+    tab._advanced.setChecked(True)
+    tab.show()
+    QApplication.processEvents()
+    parts = [tab._read_telemetry, tab._read_telemetry_hint, tab._game_controls,
+             tab._game_controls_hint, tab._advanced, tab._advanced_hint, tab._advanced_tabs]
+    tops = [part.mapTo(tab._telemetry_box, QPoint()).y() for part in parts]
+    assert tops == sorted(set(tops))
+    after, seen = tab._read_telemetry.nextInFocusChain(), []
+    while after is not tab._read_telemetry:
+        seen.append(after)
+        after = after.nextInFocusChain()
+    assert (seen.index(tab._game_controls) < seen.index(tab._advanced)
+            < seen.index(tab._checks[PAGE_SWITCHES[0]]))
+
+
+def test_each_of_its_tabs_has_a_switch_and_a_place(reading):
+    """By the name the tab has, all on until one is turned off."""
+    tab = reading
+    tab._advanced.setChecked(True)
+    for name in PAGES:
+        check = tab._checks[PREFIX + name]
+        assert check.text() == tr(f"sco.section_{name}") and check.isVisible()
+        assert check.isChecked() and check.isEnabled() and not check.icon().isNull()
+        assert check.toolTip() == tr(f"overlay.drawer_{name}_hint")
+        assert tab._places[PREFIX + name].isVisible() and tab._places[PREFIX + name].isEnabled()
+    assert set(PAGES) <= set(tab._picture._tabs)
+    assert not set(COCKPIT_FOR) & set(tab._picture._tabs)
+    asked = []
+    tab.own_window_requested.connect(lambda *a: asked.append(a))
+    tab._places[PREFIX + "mining"].setCurrentIndex(1)
+    assert asked == [("mining", True)]
+    tab._checks[PREFIX + "salvage"].setChecked(False)
+    assert not AppSettings.get_sco_option(PREFIX + "salvage")
+    assert not tab._places[PREFIX + "salvage"].isEnabled()
+    assert "salvage" not in tab._picture._tabs
+    tab._checks[AppSettings.SCO_DRAWER].setChecked(False)
+    assert not any(tab._checks[PREFIX + name].isEnabled() for name in PAGES)
+
+
+def test_the_tabs_it_takes_the_place_of_say_so(reading):
+    tab = reading
+    tab._game_controls.setChecked(True)
+    tab._checks[PREFIX + "player"].setChecked(False)
+    ticks = {name: tab._checks[PREFIX + name].isChecked() for name in COCKPIT_FOR}
+    tab._advanced.setChecked(True)
+    for name in COCKPIT_FOR:
+        link = tab._telemetry_links[PREFIX + name]
+        assert link.isVisible() and link.text() == "Replaced by the new tabs"
+        assert not tab._checks[PREFIX + name].isEnabled()
+        assert not tab._abouts[PREFIX + name].isEnabled()
+        assert not tab._places[PREFIX + name].isVisible()
+    # What a gear hides is hidden on the pages too, so those stay, also for a tab
+    # that was off.
+    gears = [tab._gears[PREFIX + name] for name in ("ship", "player")]
+    assert all(gear.isVisible() and gear.isEnabled() for gear in gears)
+    assert not ticks["player"]
+    tab._checks[AppSettings.SCO_DRAWER].setChecked(False)
+    assert not any(gear.isEnabled() for gear in gears)
+    tab._checks[AppSettings.SCO_DRAWER].setChecked(True)
+    tab._telemetry_box.set_open(False)
+    tab.activateWindow()
+    tab._telemetry_links[PREFIX + "controls"].click()
+    assert tab._telemetry_box.is_open() and tab._advanced.isVisible()
+    assert tab.window().focusWidget() is tab._advanced
+    tab._advanced.setChecked(False)
+    assert ticks == {name: tab._checks[PREFIX + name].isChecked() for name in COCKPIT_FOR}
+    assert [gear.isEnabled() for gear in gears] == [True, False]
+    assert all(tab._checks[PREFIX + name].isEnabled() for name in COCKPIT_FOR)
+    assert not any(tab._telemetry_links[PREFIX + name].isVisible() for name in COCKPIT_FOR)
+
+
+def test_in_a_narrow_window_its_tabs_give_way_before_the_boxes(reading):
+    """Two halves beside each other, then one under the other, and only then the
+    Tablet view under Game telemetry, where the halves have room again."""
+    tab, side, under = reading, QBoxLayout.Direction.LeftToRight, QBoxLayout.Direction.TopToBottom
+    tab._advanced.setChecked(True)
+    tab.tablet_box.set_open(True)
+    looks = [(side, side), (side, under), (under, side), (under, under)]
+    seen = []
+    for width in range(1900, 340, -60):
+        tab.resize(width, 900)
+        QTest.qWait(5)
+        look = tab._folds.direction(), tab._page_halves.direction()
+        if look not in seen:
+            seen.append(look)
+    assert len(seen) > 2 and seen == [look for look in looks if look in seen]
+    tab.resize(1900, 900)
+    QTest.qWait(5)
+    assert (tab._folds.direction(), tab._page_halves.direction()) == (side, side)
+
+
+@pytest.mark.parametrize("language", ["english", "japanese", "spanish"])
+def test_the_page_comes_to_rest_at_any_width(reading, language, monkeypatch):
+    """Where the halves only just fit beside each other they went under and back
+    without end, since they took more room beside each other than under."""
+    tab = reading
+    i18n.set_language(language)
+    tab.retranslate_ui()
+    tab._advanced.setChecked(True)
+    tab._game_controls.setChecked(True)
+    for box in (tab.tablet_box, tab._layouts_box):
+        box.set_open(True)
+    arranged, real = [0], OverlayTab._arrange
+    monkeypatch.setattr(OverlayTab, "_arrange", lambda self: (
+        arranged.__setitem__(0, arranged[0] + 1), real(self)))
+    tab.resize(500, 900)
+    QTest.qWait(50)                             # done with all of the above
+    for width in range(500, 2050, 7):
+        tab.resize(width, 900)
+        arranged[0] = 0
+        for _ in range(12):
+            QApplication.processEvents()
+        assert arranged[0] <= 6, width
+
+
+def test_a_backup_carries_it_with_its_tabs(tmp_profile):
+    """Unlike the feed and the game controls, which are this PC's own."""
+    AppSettings.set_sco_advanced_telemetry(True)
+    AppSettings.set_sco_option(PREFIX + "salvage", False)
+    AppSettings.set_sco_follow_me(False)
+    values = AppSettings.export_all_values()
+    assert values[AppSettings.SCO_ADVANCED_TELEMETRY] is True
+    assert values["sco/drawer_salvage"] is values[AppSettings.SCO_FOLLOW_ME] is False
 
 
 # -- when a watched mineral is scanned ----------------------------------------------------
@@ -755,7 +945,7 @@ def everything(tab):
     tab.open_watched()
     tab.open_readings()
     tab.show()
-    QTest.qWait(60)                           # Qt takes 20 ms to size a drop-down again
+    assert _at_rest(tab)
     found = [w for kind in (QPushButton, QComboBox) for w in tab.findChildren(kind)
              if w.isVisible()]
     assert len(found) == 15 + 18 and not set(found) & set(tab._telemetry_links.values())
@@ -826,6 +1016,7 @@ def test_nothing_is_cut_in_any_language(tab, language):
     """Every choice of a drop-down and every button shows its whole text, from
     a wide window down to the narrowest the page fits in."""
     tab._read_telemetry.setChecked(True)
+    tab._advanced.setChecked(True)
     tab._game_controls.setChecked(True)
     for box in (tab._telemetry_box, tab.tablet_box, tab._layouts_box):
         box.set_open(True)
@@ -835,12 +1026,12 @@ def test_nothing_is_cut_in_any_language(tab, language):
     area = tab.findChild(QScrollArea)
     combos = tab.findChildren(QComboBox)
     buttons = [b for b in tab.findChildren(QPushButton) if b.text()]
-    assert len(combos) == 15 and len(buttons) > 14
+    assert len(combos) == 19 and len(buttons) > 14
     for width in (2600, 1900, 300, 0):
         if width == 0:                        # what it needs, as it stacks at 300
             width = area.widget().minimumSizeHint().width() + 20
         tab.resize(width, 900)
-        QTest.qWait(60)
+        assert _at_rest(tab)
         for combo in combos:
             wide = combo.fontMetrics().horizontalAdvance
             for i in range(combo.count()):
@@ -863,7 +1054,7 @@ def test_the_previews_settings_line_up(tab, language):
     tab.retranslate_ui()
     tab.resize(2600, 900)
     tab.show()
-    QTest.qWait(60)
+    assert _at_rest(tab)
 
     def left(widget):
         return widget.mapTo(tab, QPoint(0, 0)).x()
@@ -896,7 +1087,7 @@ def test_a_drop_down_on_its_own_is_never_squeezed_under_its_text(qapp):
     picker = RowPicker()
     picker.minimumSizeHint()
     picker.addItem("x" * 40)
-    QTest.qWait(60)
+    assert pump_until_still(picker.minimumSizeHint)
     picker.resize(picker.minimumSizeHint())
     assert _room_for_text(picker) >= picker.fontMetrics().horizontalAdvance("x" * 40)
 
@@ -954,7 +1145,7 @@ def test_the_page_fits_the_first_time_it_shows(qapp):
         tab._read_telemetry.setChecked(width % 250 == 0)
         tab.resize(width, 900)
         tab.show()
-        QTest.qWait(60)
+        assert _at_rest(tab)
         area = tab.findChild(QScrollArea)
 
         def shape():
@@ -966,8 +1157,7 @@ def test_the_page_fits_the_first_time_it_shows(qapp):
         tab.resize(width + 300, 900)
         QTest.qWait(1)
         tab.resize(width, 900)
-        QTest.qWait(1)
-        assert shape() == first, width
+        assert _at_rest(tab) and shape() == first, width
         seen.add(first[0])
         tab.hide()
         tab.deleteLater()
@@ -980,7 +1170,7 @@ def test_a_longer_text_moves_what_no_longer_fits(tab, at_once):
     the change once left the page too wide for a window that just opened."""
     tab.show()
     tab.resize(3000, 900)
-    QTest.qWait(30)
+    assert _at_rest(tab)
     for text, direction in (("x" * 400, QBoxLayout.Direction.TopToBottom),
                             ("Test", QBoxLayout.Direction.LeftToRight)):
         assert tab._alert_lines.direction() != direction
@@ -988,7 +1178,7 @@ def test_a_longer_text_moves_what_no_longer_fits(tab, at_once):
         if at_once:
             tab._arrange()
         else:
-            QTest.qWait(30)
+            assert _at_rest(tab)
         assert tab._alert_lines.direction() == direction
 
 

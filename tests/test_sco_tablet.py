@@ -5,10 +5,10 @@ A real BlueprintDrawer offscreen. Each tab reads as the nodes the page draws
 to the widget what a click or typing in the drawer does (``apply_action``).
 ``TabletView`` serves them over a real server on this PC and hands a tablet's
 tap to the GUI thread. The Overlay tab's Tablet view box saves its switch and
-shows the address with its QR code.
+shows the address with its QR code. The ship, its controls and the player are on
+the cockpit's pages: ``tests/test_sco_cockpit.py``.
 """
 
-import dataclasses
 import http.client
 import json
 import re
@@ -21,15 +21,16 @@ from PyQt6.QtWidgets import QApplication, QLabel, QLineEdit, QVBoxLayout, QWidge
 from src.gui import sco_telemetry as gt
 from src.gui import sco_tablet
 from src.gui.sco_overlay import (
-    CONTROLS_TAB, CRAFTING_CRAFT, CRAFTING_SEARCH, SECTION_ICONS, BlueprintDrawer, OverlayColors,
+    CRAFTING_CRAFT, CRAFTING_SEARCH, SECTION_ICONS, BlueprintDrawer, OverlayColors,
 )
-from src.gui.sco_tablet import COMBINED_TAB, Snapshot, TabletView, apply_action
+from src.gui.sco_tablet import Snapshot, TabletView, apply_action
 from src.utils.blueprint_meta import BlueprintItem
 from src.utils.i18n import tr
-from src.utils.sc_telemetry import TelemetrySnapshot
 from src.utils.tablet_server import GOODBYE_S
 from tests.event_loop import pump_until
-from tests.test_sco_telemetry_tabs import GAME, PLAYER, SHIP
+
+# The drawer's tabs that a tablet has as they stand.
+TABS = ["minerals", "crafting", "finder", "commodity", "info"]
 
 
 def _meta():
@@ -68,15 +69,16 @@ def _tree_items(tree):
 
 def test_every_section_switched_on_reads_while_the_drawer_is_closed(drawer):
     assert not drawer.isVisible()
+    assert list(drawer.tablet_pages()) == TABS
+    drawer.set_sections(SECTION_ICONS)
     pages = drawer.tablet_pages()
-    # Controls (4.1.0) sends the game something, and anyone on the network can open this.
-    assert list(pages) == [name for name in SECTION_ICONS if name != CONTROLS_TAB]
+    assert list(pages) == TABS
     for name, page in pages.items():
         node = Snapshot(drawer.colors).page_node(page)
         assert node is not None, name
         json.dumps(node)                      # what the server sends
     drawer.set_sections(["minerals", "ship"])
-    assert list(drawer.tablet_pages()) == ["minerals", "ship"]
+    assert list(drawer.tablet_pages()) == ["minerals"]
 
 
 def test_the_blueprint_list_reads_with_its_ticks(drawer):
@@ -179,56 +181,6 @@ def test_hidden_widgets_passwords_and_the_readings_gear_are_left_out(qapp):
     assert gt.GEAR_NAME not in json.dumps(Snapshot().page_node(ship))
 
 
-def test_the_telemetry_tabs_read_their_bars_rose_and_lights(drawer):
-    ship = dataclasses.replace(SHIP, shield_faces=(0.9, 0.8, 0.3, 0.1))
-    drawer.set_telemetry(gt.STATUS_LIVE, TelemetrySnapshot(ship, PLAYER, GAME))
-    node = Snapshot(drawer.colors).page_node(drawer.tablet_pages()["ship"])
-    text = json.dumps(node)
-    assert "Gladius" in text
-    [rose] = _find(node, t="rose")
-    assert [arc[2] for arc in rose["arcs"]] == [0.9, 0.8, 0.3, 0.1]
-    bars = [bar for bar in _find(node, t="bar") if bar["level"] is not None]
-    assert bars and all(bar["color"].startswith("#") for bar in bars)
-
-
-def test_the_warning_lights_are_a_grid_of_nothing_else(drawer):
-    """That is how the page knows them: it has them fill the row, each as wide
-    as the next, as the drawer does. As any other grid's, each light was only
-    as wide as its name."""
-    from src.utils.sc_telemetry import ANNUNCIATORS, LIGHT_NOMINAL
-
-    ship = dataclasses.replace(SHIP, lights=tuple((name, LIGHT_NOMINAL) for name in ANNUNCIATORS))
-    drawer.set_telemetry(gt.STATUS_LIVE, TelemetrySnapshot(ship, PLAYER, GAME))
-    node = Snapshot(drawer.colors).page_node(drawer.tablet_pages()["ship"])
-    [lights] = [grid for grid in _find(node, t="grid")
-                if any("pill" in cell["n"] for cell in grid["cells"])]
-    assert [(cell["r"], cell["c"], cell["n"]["text"]) for cell in lights["cells"]] == [
-        (i // gt.LIGHTS_PER_ROW, i % gt.LIGHTS_PER_ROW, name)
-        for i, name in enumerate(ANNUNCIATORS)]
-    assert all("pill" in cell["n"] for cell in lights["cells"])
-    files = sco_tablet.page_files()
-    assert b'"grid lights"' in files["/tablet.js"] and b".lights .pill" in files["/tablet.css"]
-
-
-def test_the_ship_tab_shows_its_top_view_and_the_makers_logo(drawer):
-    """A ship with a top view sends its picture's address, and a maker
-    theme's header its logo and name; both are files the server hands out."""
-    ship = dataclasses.replace(SHIP, class_name="AEGS_Gladius", shield_faces=(1, 1, 1, 1))
-    drawer.set_telemetry(gt.STATUS_LIVE, TelemetrySnapshot(ship, PLAYER, GAME))
-    drawer.apply_colors(OverlayColors.for_theme("aegis"))
-    node = Snapshot(drawer.colors).page_node(drawer.tablet_pages()["ship"])
-    [rose] = _find(node, t="rose")
-    assert rose["top"] == "/img/ship_tops/aegs_gladius.webp"
-    [maker] = _find(node, t="maker")
-    assert maker["name"] == "Aegis Dynamics" and maker["logo"] == "/img/sco_logos/aegis.png"
-    for url in (rose["top"], maker["logo"]):
-        body, kind = sco_tablet.tablet_image(url[len("/img/"):])
-        assert kind.startswith("image/") and body
-    drawer.apply_colors(OverlayColors.for_theme("scle"))
-    node = Snapshot(drawer.colors).page_node(drawer.tablet_pages()["ship"])
-    assert not _find(node, t="maker")
-
-
 @pytest.mark.parametrize("name", [
     "ship_tops/../../settings.webp", "ship_tops/aegs_gladius.png", "sco_logos/aegis.webp",
     "secrets/aegis.png", "ship_tops/no_such_ship.webp", "fonts/../ui.json", ""])
@@ -238,9 +190,9 @@ def test_only_the_bundled_pictures_and_fonts_are_handed_out(name):
 
 def test_the_meta_carries_a_maker_themes_heading_font(drawer):
     view = TabletView(drawer)
-    assert view.meta(drawer.tablet_pages())["font"] is None
+    assert view.meta()["font"] is None
     drawer.apply_colors(OverlayColors.for_theme("drake"))
-    font = view.meta(drawer.tablet_pages())["font"]
+    font = view.meta()["font"]
     assert font["family"] == "Teko" and font["url"] == "/img/fonts/Teko.ttf"
     body, kind = sco_tablet.tablet_image("fonts/Teko.ttf")
     assert kind == "font/ttf" and body
@@ -252,17 +204,15 @@ def test_the_hangar_lights_read_as_dots(drawer):
     assert len(dots) == 5
 
 
-def test_the_meta_names_each_tab_and_the_combined_one(drawer):
+def test_the_meta_names_each_tab(drawer):
     view = TabletView(drawer)
-    meta = view.meta(drawer.tablet_pages())
-    names = [tab["name"] for tab in meta["tabs"]]
-    assert names == [*(n for n in SECTION_ICONS if n != CONTROLS_TAB), COMBINED_TAB]
-    combined = meta["tabs"][-1]
-    assert combined["parts"] == ["ship", "player", "info"]
-    assert combined["label"] == " + ".join(tr(f"sco.section_{n}") for n in combined["parts"])
+    meta = view.meta()
+    assert [tab["name"] for tab in meta["tabs"] if not tab["cockpit"]] == TABS
+    assert {tab["name"]: tab["label"] for tab in meta["tabs"]}["info"] == tr("sco.section_info")
     assert meta["colors"]["accent"] == drawer.colors.accent
+    assert meta["colors"]["tab"] == sco_tablet.tab_color(drawer.colors)
     drawer.set_sections(["minerals", "info"])
-    assert COMBINED_TAB not in [tab["name"] for tab in view.meta(drawer.tablet_pages())["tabs"]]
+    assert [tab["name"] for tab in view.meta()["tabs"]] == ["minerals", "info"]
 
 
 def test_the_page_files_are_bundled():
@@ -307,16 +257,17 @@ def test_the_page_does_not_wait_long_for_an_answer():
 
 
 def test_the_line_that_smart_citizen_is_gone_stays_in_view():
-    """It is part of the block that stays on top, with the tabs. Between the
-    tabs and the page it scrolled away, so nobody far down a long list saw
-    it. The readings, which are old then, are dimmed."""
+    """It is over the one part of the page that scrolls. In that part it
+    scrolled away, so nobody far down a long list saw it. The readings, which are
+    old then, are dimmed."""
     files = {path: data.decode("utf-8") for path, data in sco_tablet.page_files().items()
              if not path.endswith(".png")}
-    assert re.search(r'<div id="top">\s*<header id="bar">.*</header>\s*'
-                     r'<div id="lost" hidden></div>\s*</div>\s*<main id="page">',
-                     files["/"], re.DOTALL)
-    assert re.search(r"#top \{[^}]*position: sticky; top: 0;", files["/tablet.css"])
-    assert "#page.old {" in files["/tablet.css"]
+    assert re.search(r'</header>\s*<div id="lost" hidden></div>\s*'
+                     r'<main id="room"><div id="page"></div></main>', files["/"])
+    css = files["/tablet.css"]
+    assert re.search(r"\nhtml, body \{[^}]*overflow: hidden;", css)
+    assert re.search(r"#room \{[^}]*overflow: hidden auto;", css)
+    assert re.search(r"\.old #room, \.old #about \{ opacity", css)
     assert 'classList.toggle("old"' in files["/tablet.js"]
 
 
@@ -359,9 +310,9 @@ def test_only_the_tabs_a_tablet_shows_are_read(view, drawer, monkeypatch):
                         lambda self, page: read.append(page) or real(self, page))
     view.publish()
     assert read == []                                   # nobody watching
-    _ask(view._server.port, "GET", "/state?v=0&tabs=ship")
+    _ask(view._server.port, "GET", "/state?v=0&tabs=info")
     view.publish()
-    assert read == [drawer.tablet_pages()["ship"]]
+    assert read == [drawer.tablet_pages()["info"]]
     assert view.watching() == 1
 
 

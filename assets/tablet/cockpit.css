@@ -1,0 +1,212 @@
+/* The tablet view's cockpit (cockpit.js): panels of instruments and controls that
+   fill the screen, in the overlay's colors (tablet.js sets the variables and the
+   classes on the body that say how the page stands on this screen). Nothing in here
+   moves or fades but the heading, which glides from one reading to the next: a
+   control is lit as it is let go. */
+
+/* A page: lines of panels. */
+#page.cockpit { display: grid; padding: 10px 12px 12px; line-height: 1.3; -webkit-user-select: none; user-select: none; }
+.cockpit * { min-width: 0; }
+.sheet { display: flex; flex-direction: column; gap: 10px; }
+.line { flex: var(--grows) 0 auto; display: grid; gap: 10px; grid-template-columns: var(--cols); }
+/* Its part of all that such lines have, not of what is left: nothing moves with what is on it. */
+.line.shares { flex-basis: 0px; }
+.lying .line > .panel { grid-column: span var(--places); }
+.panel { display: flex; flex-direction: column; gap: 10px; padding: 10px 14px 14px; overflow: hidden;
+  border: 1px solid var(--edge); border-radius: 10px; background: var(--soft); }
+.panel > h2 { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
+  color: var(--accent); font: var(--heading-style, normal) var(--heading-weight, 700)
+  calc(16px * var(--heading-scale, 1))/1.2 var(--heading-font, "Segoe UI"), "Segoe UI", system-ui, sans-serif; }
+.panel > h2 > span { font: 400 14px/1.3 "Segoe UI", system-ui, sans-serif; color: var(--secondary); text-align: right; }
+.stack { flex: 1; display: grid; gap: 12px; align-content: space-evenly; }
+.beside { flex: 1; display: grid; gap: 12px 24px; grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); }
+.beside .gauge { grid-template-columns: minmax(0, min(60%, max(34%, var(--longest, 0px)))) minmax(0, 1fr) auto; }
+
+/* Readings. */
+.big { font: var(--heading-style, normal) var(--heading-weight, 700)
+  clamp(42px, calc(var(--part, 10px) * 6.2 * var(--heading-scale, 1)), 104px)/1.12
+  var(--heading-font, "Segoe UI"), "Segoe UI", system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+.instruments .big { white-space: nowrap; }
+.big small { margin-left: 8px; font: 400 22px/1 "Segoe UI", system-ui, sans-serif; color: var(--secondary); }
+.cockpit p { margin: 0; }
+.hint { color: var(--secondary); }
+.big + .hint { margin-top: 6px; }
+.mid { font-size: 21px; font-weight: 700; line-height: 1.2; }
+.fact { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+.fact > span, .choice > span, .gauge > span { color: var(--secondary); }
+.fact > b { max-width: 75%; min-width: min-content; font-size: 20px; line-height: 1.2; text-align: right;
+  font-variant-numeric: tabular-nums; overflow-wrap: break-word; }
+/* Where a quantum jump goes: as large as the other figures where its panel has height to
+   spare, and a long name smaller (evenOut in tablet.js). */
+.jump { display: flex; align-items: center; gap: 12px; height: 45px; }
+.jump > .big { flex: 1; min-width: 0; overflow-wrap: break-word; }
+.jump > b { max-width: 45%; font-size: 24px; white-space: nowrap; color: var(--secondary); }
+/* The names of the levels beside each other in one column, as wide as the longest needs. */
+.gauge { display: grid; grid-template-columns: minmax(0, min(50%, max(34%, var(--longest, 0px)))) minmax(0, 1fr) auto;
+  gap: 10px; align-items: center; }
+.gauge > b { min-width: 3.4em; text-align: right; font-variant-numeric: tabular-nums; }
+.gauge > i { height: 12px; border-radius: 6px; background: var(--track); overflow: hidden; }
+.gauge > i > i { display: block; height: 100%; border-radius: 6px; background: var(--accent); }
+.gauge.warn > i > i { background: var(--warn); }
+.gauge.bad > i > i { background: var(--bad); }
+.fact > .ok { color: var(--ok); }
+.fact > .bad { color: var(--bad); }
+
+/* What is on, or wrong: the ship's warning lights, a gun's, and a control's reading
+   where a tablet may not press it. */
+.lamps { display: grid; gap: 6px; grid-template-columns: repeat(var(--across, 2), minmax(0, 1fr)); }
+.lamps.words { grid-template-columns: repeat(auto-fit, minmax(max(110px, var(--longest) + 20px), 1fr)); }
+.panel > .lamps { flex: 1 1 auto; grid-auto-rows: minmax(38px, 1fr); }
+/* A block of lights or keys is no higher than its rows go (tablet.js), in the
+   middle of what is left. */
+.panel > :is(.lamps:last-child, .keys) { margin: auto 0; }
+.panel > .lamps > span { max-height: 72px; align-self: center; height: 100%; }
+.panel > .lamps:not(:last-child) { flex: 0 1 60px; }
+.lamps > span { display: grid; place-items: center; padding: 2px 8px; border: 1px solid var(--edge); border-radius: 6px;
+  font-weight: 700; font-size: 14px; line-height: 1.15; text-align: center; color: var(--secondary); }
+.lamps > .off { opacity: 0.6; }
+.lamps > .nominal { border-color: var(--ok); color: var(--ok); }
+.lamps > .minor { border-color: var(--warn); background: var(--warn); color: var(--on-lit); }
+.lamps > .major { border-color: var(--bad); background: var(--bad); color: var(--on-lit); }
+.gun { display: grid; grid-template-columns: 28px minmax(0, 1fr) auto; gap: 10px; align-items: center;
+  border-top: 1px solid var(--edge); padding-top: 10px; }
+.panel > .gun:first-of-type { border-top: 0; padding-top: 0; }
+.gun > i { font-style: normal; color: var(--secondary); }
+.gun + p { margin-top: auto; border-top: 1px solid var(--edge); padding-top: 10px; }
+
+/* The instruments of Flight, the shields in their middle. */
+.instruments { flex: 1; display: grid; gap: 18px; align-items: center;
+  grid-template-columns: repeat(var(--sides), minmax(0, 1fr)); }
+.instruments > div { display: grid; gap: 14px; align-content: center; }
+.instruments > .middle { align-self: stretch; display: flex; flex-direction: column; justify-content: center; }
+.instruments > .right { justify-items: end; text-align: right; }
+.instruments > .right > :not(.figure) { width: 100%; }
+.instruments :is(.fact, .gauge) > span { -webkit-hyphens: auto; hyphens: auto; }
+/* What a reading is called goes on two lines before the reading does, and a short one stays whole. */
+.instruments .fact > span { flex-shrink: 1000; min-width: min(50px, var(--longest) + 3px); overflow-wrap: break-word;
+  text-align: left; }
+.instruments .gauge { grid-template-columns: minmax(0, min(50%, var(--longest))) minmax(0, 1fr) auto; }
+.tape { position: relative; flex: none; height: 62px; overflow: hidden;
+  --fade: linear-gradient(to right, transparent, #000 14%, #000 86%, transparent);
+  -webkit-mask-image: var(--fade); mask-image: var(--fade); }
+.tape > .ticks { position: absolute; left: 50%; top: 0; transition: transform 0.2s linear; }
+.ticks > span { position: absolute; top: 0; width: 60px; height: 36px; margin-left: -30px; text-align: center;
+  font: 700 14px/1.2 "Segoe UI", system-ui, sans-serif; color: var(--secondary); }
+.ticks > span::after { content: ""; position: absolute; left: 50%; bottom: 0; width: 1px; height: 8px; background: var(--secondary); }
+.ticks > .named::after { width: 2px; margin-left: -1px; height: 14px; }
+.tape::after { content: ""; position: absolute; left: 50%; top: 37px; margin-left: -6px; border: 6px solid transparent;
+  border-top: 0; border-bottom: 7px solid var(--accent); }
+.tape > b { position: absolute; left: 0; right: 0; bottom: 0; text-align: center; font-size: 18px; line-height: 1;
+  font-variant-numeric: tabular-nums; }
+@media (prefers-reduced-motion: reduce) { .tape > .ticks { transition: none; } }
+
+/* The shields, as large as there is room for, with what is left of them under it. */
+.rose + .stack { flex: 0 0 auto; }
+.rose { flex: 1 1 190px; position: relative; min-height: 190px; }
+.rose > svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+.rose path { fill: none; stroke-width: 12; stroke: var(--shield); }
+.rose path.track { stroke: var(--track); }
+.rose path.warn { stroke: var(--warn); }
+.rose path.bad { stroke: var(--bad); }
+.rose text { fill: var(--text); font-size: 17px; font-weight: 700; font-family: inherit; }
+.rose text.total { font-size: 36px; }
+
+/* The controls: sized for a finger. */
+.key { min-height: 52px; padding: 4px 8px; border: 1px solid var(--edge); border-radius: 10px; background: none;
+  color: var(--text); font: 600 16px/1.15 "Segoe UI", system-ui, sans-serif; cursor: pointer;
+  touch-action: manipulation; -webkit-tap-highlight-color: transparent; -webkit-touch-callout: none;
+  -webkit-user-select: none; user-select: none; }
+.key > * { pointer-events: none; }
+.key small { display: block; font-size: 12px; font-weight: 400; }
+@media (hover: hover) { .key:hover { border-color: var(--accent); } }
+.key.down { background: var(--track); border-color: var(--accent); }
+.key[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.key[aria-disabled] { background: none; border-color: var(--edge); color: var(--secondary); cursor: default; }
+.key[aria-disabled][aria-pressed="true"] { background: var(--track); }
+button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
+.icon { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
+  stroke-linecap: round; stroke-linejoin: round; }
+.keys { flex: 1; display: grid; gap: 8px; grid-auto-rows: minmax(58px, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(max(92px, var(--longest) + 20px), 1fr)); }
+.keys > .key { height: 100%; max-height: 132px; align-self: center; display: grid; place-content: center;
+  justify-items: center; gap: 5px; padding: 6px; }
+.keys > .wide { grid-column: 1 / -1; grid-auto-flow: column; align-items: center; }
+/* Larger where the keys have room to spare (tablet.js), all of a block's the same. */
+.keys > .key > .icon { width: var(--icon, 26px); height: var(--icon, 26px); }
+.choice { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr); gap: 10px; align-items: center; }
+/* The names of several take as much as the longest one needs, so their keys line up. */
+@supports (grid-template-columns: subgrid) {
+  .stack.choices { grid-template-columns: fit-content(45%) minmax(0, 1fr); column-gap: 10px; }
+  .choices > * { grid-column: 1 / -1; }
+  .choices > .choice { grid-template-columns: subgrid; }
+}
+.joined { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+.joined > .key { border-radius: 0; }
+.joined > .key + .key { margin-left: -1px; }
+.joined > .key:first-child { border-radius: 10px 0 0 10px; }
+.joined > .key:last-child { border-radius: 0 10px 10px 0; }
+.joined > .key:only-child { border-radius: 10px; }
+/* A long word is drawn as much smaller as it takes to fit its share of the width. */
+.choice > .joined { container-type: inline-size; }
+.choice > .joined > .key { padding: 4px 5px;
+  font-size: clamp(11px, calc((100cqi / var(--count) - 12px) / (var(--letters) * 0.53)), 16px); }
+
+/* The ship's modes, in the strip: SCM and NAV joined, which not every vehicle has, and
+   the operator modes, on a line of their own where a language needs it. */
+#about > .joined { flex: 0 1 150px; }
+#about > [data-control="operator"] { flex: 1 0 auto; max-width: 100%; display: flex; flex-wrap: wrap; gap: 6px; }
+#about > [data-control="operator"] > .key { flex: 1 1 auto; margin: 0; border-radius: 10px; font-size: 14px; }
+#about .key { min-height: 44px; }
+/* Those it is in, where nobody may press them. */
+#about > .lamps { flex: none; display: flex; }
+#about > .lamps > span { min-width: 84px; min-height: 36px; padding: 2px 12px; }
+
+/* A low screen lying down, a small tablet's or a phone's, and a page with a little
+   more on it than its screen has room for (tablet.js): all of it closer together. */
+.low .panel { padding: 8px 12px 10px; gap: 8px; }
+.low .key { min-height: 44px; }
+.low .stack { gap: 6px; }
+.low .rose { flex-basis: 120px; min-height: 120px; }
+.crowded .panel, .crowded #page.cockpit { padding: 8px; }
+.crowded :is(.sheet, .line, .gun) { gap: 8px; }
+.crowded .rose { flex-basis: 160px; min-height: 160px; }
+.low .instruments > div { gap: 8px; }
+.crowded .instruments > div { gap: 2px; align-self: stretch; align-content: space-evenly; }
+.crowded .instruments .fact > b { font-size: 18px; }
+.low .keys { grid-auto-rows: minmax(48px, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(max(72px, var(--longest) + 10px), 1fr)); }
+.low .keys > .key { padding: 4px; gap: 3px; }
+.low .panel > .lamps { grid-auto-rows: minmax(30px, 1fr); }
+
+/* Upright: the panels one under another, the half ones two to a line. */
+body:not(.lying) .sheet { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-flow: dense; }
+body:not(.lying) .line { display: contents; }
+body:not(.lying) .panel { grid-column: span 2; }
+body:not(.lying) .panel.half { grid-column: span 1; }
+body:not(.lying) .rose { max-height: 300px; }
+/* A phone: all of them one under another, to scroll. */
+body.narrow .sheet { grid-template-columns: minmax(0, 1fr); align-content: start; }
+body.narrow .panel, body.narrow .panel.half { grid-column: auto; }
+body.narrow .panel.late { order: 1; }
+.narrow .instruments { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+.narrow .instruments > .middle { grid-column: 1 / -1; order: -1; }
+.narrow .instruments > .middle > .rose { flex-basis: 230px; }
+.narrow .instruments .fact { display: block; }
+.narrow .instruments .fact > b { display: block; max-width: none; text-align: inherit; }
+.narrow .instruments .gauge { grid-template-columns: minmax(0, 1fr) auto; gap: 6px 10px; }
+.narrow .instruments .gauge > b { min-width: 0; }
+.narrow .instruments .gauge > i { grid-column: 1 / -1; grid-row: 2; }
+/* SCM and NAV beside the page's own buttons, and the operator modes under them. */
+.narrow #strip { flex-wrap: wrap; }
+.narrow #about:not(:has(> .title:only-child)) { display: contents; }
+.narrow #about > .title:not(:only-child) { display: none; }
+.narrow #about > .joined { flex-grow: 1; }
+.narrow #about > [data-control="operator"] { order: 3; flex: 1 1 100%; display: grid; grid-auto-flow: row;
+  grid-template-columns: repeat(var(--across), minmax(0, 1fr)); container-type: inline-size; }
+.narrow #about > [data-control="operator"] > .key { padding: 4px;
+  font-size: clamp(11px, calc((100cqi / var(--across) - 14px) / (var(--letters) * 0.53)), 14px); }
+.phone #tools .zoom { display: none; }        /* two fingers do it */
+/* A phone lying down has no height to give away: the modes on one line. */
+.phone.side #about > .title:not(:only-child) { display: none; }
+.phone.side #about > .joined { flex-basis: 104px; }
+.phone.side #about > [data-control="operator"] > .key { padding: 4px 5px; }

@@ -4602,6 +4602,10 @@
       "ht": "The game refused that. Try again in a moment.",
       "at": ""
     },
+    "controls_landed": {
+      "ht": "That doesn't work while landed.",
+      "at": ""
+    },
     "controls_actions_off": {
       "ht": "The game isn't taking controls. Enable \"Game Telemetry Actions\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING.",
       "at": ""
@@ -4836,6 +4840,226 @@
     },
     "emote_whistle": {
       "ht": "Whistle",
+      "at": ""
+    },
+    "section_flight": {
+      "ht": "Flight",
+      "at": ""
+    },
+    "section_mining": {
+      "ht": "Mining",
+      "at": ""
+    },
+    "section_salvage": {
+      "ht": "Salvage",
+      "at": ""
+    },
+    "section_foot": {
+      "ht": "On foot",
+      "at": ""
+    },
+    "cockpit_altitude": {
+      "ht": "Altitude",
+      "at": ""
+    },
+    "cockpit_ground": {
+      "ht": "Above ground",
+      "at": ""
+    },
+    "cockpit_vertical": {
+      "ht": "Vertical speed",
+      "at": ""
+    },
+    "cockpit_ready": {
+      "ht": "Ready",
+      "at": ""
+    },
+    "cockpit_guns_ready": {
+      "ht": "{ready} of {count} ready",
+      "at": ""
+    },
+    "cockpit_gun_group": {
+      "ht": "Group: {name}",
+      "at": ""
+    },
+    "cockpit_idle": {
+      "ht": "Idle",
+      "at": ""
+    },
+    "cockpit_aligning": {
+      "ht": "Aligning",
+      "at": ""
+    },
+    "cockpit_traveling": {
+      "ht": "Traveling",
+      "at": ""
+    },
+    "cockpit_cooldown": {
+      "ht": "Cooling down",
+      "at": ""
+    },
+    "cockpit_last_scan": {
+      "ht": "Last scan",
+      "at": ""
+    },
+    "cockpit_signature": {
+      "ht": "Signature {value}",
+      "at": ""
+    },
+    "cockpit_signature_target": {
+      "ht": "Signature {value}, one of your target minerals",
+      "at": ""
+    },
+    "cockpit_found": {
+      "ht": "Where it is found",
+      "at": ""
+    },
+    "cockpit_before": {
+      "ht": "Before that",
+      "at": ""
+    },
+    "cockpit_no_scan": {
+      "ht": "Nothing scanned yet",
+      "at": ""
+    },
+    "cockpit_request_landing": {
+      "ht": "Request landing",
+      "at": ""
+    },
+    "cockpit_dock": {
+      "ht": "Dock",
+      "at": ""
+    },
+    "cockpit_ping": {
+      "ht": "Ping",
+      "at": ""
+    },
+    "cockpit_hail": {
+      "ht": "Hail",
+      "at": ""
+    },
+    "cockpit_vtol": {
+      "ht": "VTOL",
+      "at": ""
+    },
+    "cockpit_wings": {
+      "ht": "Transform",
+      "at": ""
+    },
+    "cockpit_doors_open": {
+      "ht": "Doors open",
+      "at": ""
+    },
+    "cockpit_cig_bug": {
+      "ht": "(Disabled, CIG Bug)",
+      "at": ""
+    },
+    "cockpit_ports": {
+      "ht": "Port locks",
+      "at": ""
+    },
+    "cockpit_speed_limiter": {
+      "ht": "Speed limiter",
+      "at": ""
+    },
+    "cockpit_limiter": {
+      "ht": "Limiter",
+      "at": ""
+    },
+    "cockpit_lower": {
+      "ht": "Lower",
+      "at": ""
+    },
+    "cockpit_higher": {
+      "ht": "Higher",
+      "at": ""
+    },
+    "cockpit_engage": {
+      "ht": "Engage quantum",
+      "at": ""
+    },
+    "cockpit_scan": {
+      "ht": "Scan",
+      "at": ""
+    },
+    "cockpit_narrower": {
+      "ht": "Narrower",
+      "at": ""
+    },
+    "cockpit_wider": {
+      "ht": "Wider",
+      "at": ""
+    },
+    "cockpit_beams": {
+      "ht": "Beams",
+      "at": ""
+    },
+    "cockpit_fire": {
+      "ht": "Fire settings",
+      "at": ""
+    },
+    "cockpit_gimbals": {
+      "ht": "Lock gimbals",
+      "at": ""
+    },
+    "cockpit_staggered": {
+      "ht": "Staggered fire",
+      "at": ""
+    },
+    "cockpit_precision": {
+      "ht": "Precision lines",
+      "at": ""
+    },
+    "cockpit_fade": {
+      "ht": "Fading PIPs",
+      "at": ""
+    },
+    "cockpit_lag": {
+      "ht": "Lag PIPs",
+      "at": ""
+    },
+    "cockpit_single": {
+      "ht": "Individual PIPs",
+      "at": ""
+    },
+    "cockpit_assists": {
+      "ht": "Flight assists",
+      "at": ""
+    },
+    "cockpit_gsafe": {
+      "ht": "G-Safe",
+      "at": ""
+    },
+    "cockpit_esp": {
+      "ht": "ESP",
+      "at": ""
+    },
+    "cockpit_gravity": {
+      "ht": "Gravity compensation",
+      "at": ""
+    },
+    "cockpit_proximity": {
+      "ht": "Proximity assist",
+      "at": ""
+    },
+    "cockpit_decoupled": {
+      "ht": "Decoupled",
+      "at": ""
+    },
+    "cockpit_cruise": {
+      "ht": "Cruise control",
+      "at": ""
+    },
+    "cockpit_night": {
+      "ht": "Night vision",
+      "at": ""
+    },
+    "cockpit_follow": {
+      "ht": "Auto switch",
+      "at": ""
+    },
+    "cockpit_follow_tip": {
+      "ht": "Switches to the tab that fits what you are doing",
       "at": ""
     },
     "telemetry_off": {
@@ -5956,6 +6180,18 @@
       "ht": "Requires game controls",
       "at": ""
     },
+    "advanced_telemetry": {
+      "ht": "Enable tablet tabs on overlay",
+      "at": ""
+    },
+    "advanced_telemetry_hint": {
+      "ht": "Enable to use the tablet view's tabs on the overlay, in place of Ship, Controls and Player.",
+      "at": ""
+    },
+    "advanced_on": {
+      "ht": "Replaced by the new tabs",
+      "at": ""
+    },
     "picture_hint": {
       "ht": "Select drawer position by clicking one of the circles",
       "at": ""
@@ -6096,6 +6332,22 @@
       "ht": "Use ship, mining, salvage and first person controls. Requires game controls.",
       "at": ""
     },
+    "drawer_flight_hint": {
+      "ht": "Speed, altitude, heading, shields, hull, fuel, weapons, warning lights and the quantum drive, with the landing gear, doors, docking, power, flight assists and fire settings.",
+      "at": ""
+    },
+    "drawer_mining_hint": {
+      "ht": "The scan decoder's last result, the mining laser's controls and scanning.",
+      "at": ""
+    },
+    "drawer_salvage_hint": {
+      "ht": "The salvage tools' controls, shields and power.",
+      "at": ""
+    },
+    "drawer_foot_hint": {
+      "ht": "Vitals, your tracked contract, first person controls and emotes.",
+      "at": ""
+    },
     "drawer_player": {
       "ht": "Player Telemetry",
       "at": ""
@@ -6197,15 +6449,23 @@
       "at": ""
     },
     "tablet_view": {
-      "ht": "Show the overlay tabs on a tablet or phone",
+      "ht": "Show the overlay tabs on a tablet, phone or another PC",
       "at": ""
     },
     "tablet_view_hint": {
-      "ht": "While the overlay runs, a tablet or phone on the same Wi-Fi can open the drawer's tabs in its web browser.",
+      "ht": "While the overlay runs, a tablet, phone or another PC on the same network can open the drawer's tabs in its web browser.",
       "at": ""
     },
     "tablet_about": {
-      "ht": "Scan the code, or type the address, on a tablet or phone on the same Wi-Fi. Anyone on this network can open it and use the tabs as you do in the drawer. It never talks to the game. The first time, Windows may ask to allow Smart Citizen on private networks.",
+      "ht": "Scan the code, or type the address, on a tablet, phone or another PC on the same network. Anyone on this network can open it and use the tabs as you do in the drawer. It can't use the game controls unless you enable them for the tablet view. The first time, Windows may ask to allow Smart Citizen on private networks.",
+      "at": ""
+    },
+    "tablet_controls": {
+      "ht": "Enable game controls on the tablet view",
+      "at": ""
+    },
+    "tablet_controls_hint": {
+      "ht": "Enable to use the game controls from a tablet, a phone or another PC, by touch or mouse. Anyone on this network can then use them too. Requires \"Enable game controls\" in the Game telemetry section.",
       "at": ""
     },
     "tablet_copy": {

@@ -27,12 +27,13 @@ What a press does:
   in it leaves it (``game_controls.OFF_AGAIN``).
 * A click anywhere on the tab says ``used``, whether it sends anything or not:
   nothing here takes the keyboard, so the game gets its focus back
-  (``ScoOverlay``).
+  (``ScoOverlay``). A tablet's tap took none (``by_tablet``).
 
 The line is under the controls, and has its place there even while it says
-nothing: one that made room for itself would move the controls the pointer may
-already be on its way to. Like every drawer page nothing here takes the keyboard
-(#523). The tablet view leaves this tab out: anyone on the network can open that.
+nothing: one that made room for itself would move the controls a finger may
+already be on its way to. The cockpit's pages (``sco_cockpit``) press the same
+controls, in the drawer and, while Enable game controls on the tablet view is on,
+on a tablet. Like every drawer page nothing here takes the keyboard (#523).
 """
 from __future__ import annotations
 
@@ -52,8 +53,9 @@ from src.gui.sco_telemetry import (
     CAUTION_COLOR, _PlainLabel, _secondary, _TelemetrySection, heading_css, section_style,
 )
 from src.utils.game_controls import (
-    ACTIONS, AND_THEN, FRAME_LATE_S, MODES, NO_CONTROL, OFF, OFF_AGAIN, POWER_READINGS, STATED,
-    ControlState, control_state, modes_of, needed_mode, on_foot, pressed_again,
+    ACTIONS, AND_THEN, CIG_BUGS, FRAME_LATE_S, IN_FLIGHT, MODE_OF, MODES, NO_CONTROL, OFF,
+    OFF_AGAIN, POWER_READINGS, STATED, TOGGLED, ControlState, control_state, modes_of,
+    needed_mode, on_foot, pressed_again,
 )
 from src.utils.i18n import tr
 from src.utils.sco_scale import scaled_css
@@ -70,6 +72,9 @@ REST_WAIT_S = 7.0
 # The game takes the same action again only after 200 ms, so a second press
 # before that is the first one, twice.
 REPEAT_S = 0.2
+# And a double click on one with the same action for both ways (``TOGGLED``) is one press:
+# asked for again (``game_controls.read_answer``) it would go back a moment later.
+TOGGLED_S = 0.3
 # The controls of the ship's power.
 POWER = ("power", *POWER_READINGS)
 # From when on a frame says whether the ship followed (``_Wait.counts_from``).
@@ -293,7 +298,9 @@ class ControlsSection(_TelemetrySection):
 
     # The player pressed a control: which one, and the choice (``ACTIONS``).
     control_pressed = pyqtSignal(str, str)
-    # The player clicked on the tab, whether that sends anything or not.
+    # Something the tab shows changed, for a tablet that shows it too.
+    changed = pyqtSignal()
+    # The player clicked on the tab, on this PC.
     used = pyqtSignal()
 
     def __init__(self, parent=None):
@@ -303,11 +310,13 @@ class ControlsSection(_TelemetrySection):
         self._waiting: dict[str, _Wait] = {}
         # When each choice of POWER was last pressed, went out or was taken.
         self._power_at: dict[tuple, float] = {}
+        self.by_tablet = False                  # a tablet's tap is being done now
         # The button of the last press that was sent, and when.
         self._last = ("", "", 0.0)
         # The operator mode the ship is in without one of ``OFF_AGAIN``, by its master
         # mode: in SCM Flight without guns, in NAV Flight with Quantum put away.
         self._at_rest: dict[str, str] = {}
+        self._drawn: tuple = ()
         self._clock = time.monotonic
         self._captions: dict[str, QLabel] = {}
         self._buttons: dict[str, dict[str, QPushButton]] = {}
@@ -419,19 +428,23 @@ class ControlsSection(_TelemetrySection):
         # As it goes down, not once it is let go.
         button.pressed.connect(lambda c=control, v=choice: self.press(
             c, pressed_again(c, v) if button.isChecked() else v))
-        button.pressed.connect(self.used)
+        button.pressed.connect(self._used)
         return button
 
     # -- a click on the tab -----------------------------------------------------
 
+    def _used(self) -> None:
+        if not self.by_tablet:
+            self.used.emit()
+
     def mousePressEvent(self, event) -> None:  # noqa: N802 (Qt's name)
         """Beside the buttons, or on a greyed one."""
-        self.used.emit()
+        self._used()
         super().mousePressEvent(event)
 
     def eventFilter(self, watched, event) -> bool:  # noqa: N802 (Qt's name)
         if event.type() in CLICKS:
-            self.used.emit()                    # on the scroll bar
+            self._used()                        # on the scroll bar
         return super().eventFilter(watched, event)
 
     def set_scale(self, scale: float) -> None:
@@ -474,6 +487,7 @@ class ControlsSection(_TelemetrySection):
         if self.message_text():
             self._forget()                      # no feed: nothing is on its way any more
         super().refresh()
+        self._tell_of_a_change()
 
     def _forget(self) -> None:
         self._waiting.clear()
@@ -570,7 +584,8 @@ class ControlsSection(_TelemetrySection):
     def _reading(self, control: str) -> str:
         """How the feed has *control*, for the log of a press that nothing came of."""
         state, ship = self._states.get(control, NO_CONTROL), self._now()[0]
-        flags = []
+        flags = [f"{name} {is_on}" for one, *both in (ship.flags if ship is not None else ())
+                 if one == control for name, is_on in zip(("enabled", "active"), both)]
         if control == "power" and ship is not None:
             flags = [f"{name} {'on' if is_on else 'off'}" for name, is_on in ship.power]
         return f"it reads {state.choice or 'nothing'}" + (f" ({', '.join(flags)})" if flags else "")
@@ -584,17 +599,19 @@ class ControlsSection(_TelemetrySection):
     # -- a press --------------------------------------------------------------
 
     def press(self, control: str, choice: str) -> None:
-        """The player pressed *choice* on *control*. ``OFF`` is the operator mode
-        that is lit, once more."""
+        """The player pressed *choice* on *control*, here or on a tablet. ``OFF``
+        is the operator mode that is lit, once more."""
         now, button = self._clock(), choice
         if control == "operator" and choice == OFF:
             button, master = self.showing(control), self.showing("mode")
             if button not in OFF_AGAIN:
                 return                          # the ship is out of it already
             choice = self._at_rest.get(master) or ("quantum" if master == "nav" else "combat")
-        if self._last[:2] == (control, button) and now - self._last[2] < REPEAT_S:
+        last, its, since = *self._last[:2], now - self._last[2]
+        if last == control and (since < TOGGLED_S if control in TOGGLED
+                                else its == button and since < REPEAT_S):
             return                              # a double click
-        if control in STATED and not self.there(control):
+        if control in CIG_BUGS or control in STATED and not self.there(control):
             return
         needs = self.needs(control, choice)
         if needs:
@@ -606,6 +623,8 @@ class ControlsSection(_TelemetrySection):
             if (control not in POWER and control not in self._waiting
                     and self.showing(control) == choice):
                 return
+            if control in TOGGLED and control in self._waiting:
+                return                          # it may do the opposite, by the moment
             for other, wait in list(self._waiting.items()):
                 if control == "power" and other in POWER:
                     del self._waiting[other]    # this press is the newer one on that
@@ -667,7 +686,7 @@ class ControlsSection(_TelemetrySection):
         self._draw()
 
     def _refused(self, control: str, choice: str, off: bool) -> None:
-        """Nothing came of a press on *choice*: say so."""
+        """Nothing came of a press on *choice*: say so, and why where that is known."""
         master = self.showing("mode")
         rests = ["quantum" if master == "nav" else "combat", "flight"]
         if control == "operator" and choice in rests and not off:
@@ -675,18 +694,33 @@ class ControlsSection(_TelemetrySection):
             # A ship without guns has no Combat, and one with them does not stay in
             # Flight: the next press on the mode it is in asks for the other one.
             self._at_rest[master] = rests[0]
-        self._say(tr("sco.controls_actions_off" if off else "sco.controls_refused"))
+        ship, mode = self._now()[0], MODE_OF.get(control)
+        if off:
+            self._say(tr("sco.controls_actions_off"))
+        elif control in IN_FLIGHT and ship is not None and ship.landed:
+            self._say(tr("sco.controls_landed"))
+        elif mode and mode != self.showing("operator"):
+            self._say(tr("sco.controls_needs_mode", master=choice_name("operator", mode)))
+        else:
+            self._say(tr("sco.controls_refused"))
 
     def _say(self, text: str) -> None:
         """Say *text* under the controls for a while."""
         self._note.setText(text)
         self._note.show()
         self._note_timer.start()
+        self._tell_of_a_change()
 
     def _drop_note(self) -> None:
         self._note_timer.stop()
         self._note.hide()
         self._note.setText(NO_NOTE)             # a long one's room goes with it
+        self._tell_of_a_change()
+
+    def close_note(self) -> None:
+        """The player clicked the line away, on a page or a tablet that has it over its
+        keys."""
+        self._drop_note()
 
     @property
     def note(self) -> str:
@@ -699,9 +733,21 @@ class ControlsSection(_TelemetrySection):
         """Light each control's choice."""
         for control in STATED:
             there, showing = self.there(control), self.showing(control)
-            for choice, button in self._buttons[control].items():
+            for choice, button in self._buttons.get(control, {}).items():
                 button.setEnabled(there)
                 button.setChecked(choice == showing)
+        self._tell_of_a_change()
+
+    def _tell_of_a_change(self) -> None:
+        """Say so when the tab shows something else than last time."""
+        drawn = (self.message, self.note, self._on_foot,
+                 # Whose controls show, which a press on a mode does not change yet.
+                 self._states.get("operator", NO_CONTROL).choice,
+                 *(None if state is None else (state.there, self.showing(control))
+                   for control, state in ((c, self._states.get(c)) for c in STATED)))
+        if drawn != self._drawn:
+            self._drawn = drawn
+            self.changed.emit()
 
     @property
     def face(self) -> Optional[str]:

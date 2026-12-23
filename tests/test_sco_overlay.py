@@ -15,6 +15,7 @@ from PyQt6.QtCore import QObject, QPoint, QRect, Qt, pyqtSignal
 from PyQt6.QtGui import QColor
 
 from src.gui import sco_overlay as so
+from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     DEFAULT_OVERLAY_COLORS, DRAWER_HANDLE_HEIGHT, DRAWER_HANDLE_OVERLAP,
     DRAWER_HANDLE_WIDTH, LABEL_GAP, PASS_THROUGH_IDLE_POLL_MS, PASS_THROUGH_POLL_MS,
@@ -789,9 +790,12 @@ def test_sections_follow_the_options(qapp):
     overlay = ScoOverlay()
     overlay.drawer.open_section("minerals")
     overlay.set_options({"drawer_minerals": False})
-    # A switch not given takes its default: the tabs new since 4.0.0 are off.
-    assert overlay.drawer._handle.sections == ["crafting", "layouts"]
-    overlay.set_options({f"drawer_{name}": name != "minerals" for name in SECTION_ICONS})
+    # A switch not given takes its default: the tabs new since 4.0.0 are off. The
+    # cockpit's pages are on, and MainWindow leaves them out until Enable advanced
+    # game telemetry is (test_sco_cockpit.py).
+    assert overlay.drawer._handle.sections == ["crafting", *PAGES, "layouts"]
+    overlay.set_options({f"drawer_{name}": name not in ("minerals", *PAGES)
+                         for name in SECTION_ICONS})
     assert overlay.drawer._handle.sections == [
         "crafting", "finder", "commodity", "ship", "controls", "player", "info",
         "layouts"]

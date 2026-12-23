@@ -865,6 +865,13 @@ class AppSettings:
         # this one on with it.
         SCO_DRAWER_SECTION_PREFIX + "controls":   ("sco/drawer_controls", False),
         SCO_DRAWER_SECTION_PREFIX + "player":     ("sco/drawer_player", False),
+        # The cockpit's pages (4.1.0, sco_cockpit.PAGES), in place of the three
+        # above while SCO_ADVANCED_TELEMETRY is on. All of them until the player
+        # switches one off.
+        SCO_DRAWER_SECTION_PREFIX + "flight":     ("sco/drawer_flight", True),
+        SCO_DRAWER_SECTION_PREFIX + "mining":     ("sco/drawer_mining", True),
+        SCO_DRAWER_SECTION_PREFIX + "salvage":    ("sco/drawer_salvage", True),
+        SCO_DRAWER_SECTION_PREFIX + "foot":       ("sco/drawer_foot", True),
         SCO_DRAWER_SECTION_PREFIX + "info":       ("sco/drawer_info", False),
         SCO_ITEM_TAGS:            ("sco/item_tags", True),
         SCO_LIVE_BLUEPRINT_WATCH: ("sco/live_blueprint_watch", True),
@@ -876,6 +883,13 @@ class AppSettings:
     # folder, so it is this PC's own, in PROFILE_EXCLUDE_KEYS: a backup or
     # Smart Sync never turns it on elsewhere.
     SCO_READ_TELEMETRY = "sco/read_telemetry"
+    # Enable tablet tabs on overlay (4.1.0): the drawer has the tablet view's
+    # cockpit pages (src/gui/sco_cockpit.py) in place of its Ship, Controls and
+    # Player tabs. Off by default, and nothing without SCO_READ_TELEMETRY.
+    SCO_ADVANCED_TELEMETRY = "sco/advanced_telemetry"
+    # Auto switch on those pages: the drawer goes to the one that fits what the
+    # player does. On by default. A tablet keeps its own.
+    SCO_FOLLOW_ME = "sco/follow_me"
     # The telemetry passphrase the player pasted on the Overlay tab, for when
     # Star Citizen 5.0 refuses the one in its profile. A key to this PC's
     # game, so never exported or synced.
@@ -889,6 +903,10 @@ class AppSettings:
     # own, in PROFILE_EXCLUDE_KEYS: a backup or Smart Sync never lets another
     # PC send its game anything.
     SCO_GAME_CONTROLS = "sco/game_controls"
+    # Enable game controls on the tablet view: on its pages too, for anyone on
+    # the network. Off by default and this PC's own as well, and nothing without
+    # SCO_GAME_CONTROLS.
+    SCO_TABLET_CONTROLS = "sco/tablet_controls"
     # Where the SCO drawer sits: "<top|middle|bottom>_<left|center|right>",
     # every combination but the screen centre.
     SCO_DRAWER_POSITION = "sco/drawer_position"
@@ -1023,6 +1041,7 @@ class AppSettings:
         SCO_READ_TELEMETRY,
         SCO_TABLET_VIEW,
         SCO_GAME_CONTROLS,
+        SCO_TABLET_CONTROLS,
         SCO_TELEMETRY_PASSPHRASE,
         SCO_DETACHED_TABS,
         SCO_TAB_LAYOUTS,
@@ -2660,15 +2679,49 @@ class AppSettings:
         AppSettings.settings().sync()
 
     @staticmethod
+    def get_sco_advanced_telemetry() -> bool:
+        """Whether the drawer has the cockpit's pages in place of Ship, Controls
+        and Player (off until the player turns it on, 4.1.0). Only while the
+        telemetry feed is read."""
+        return AppSettings.settings().value(AppSettings.SCO_ADVANCED_TELEMETRY, False, type=bool)
+
+    @staticmethod
+    def set_sco_advanced_telemetry(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_ADVANCED_TELEMETRY, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_follow_me() -> bool:
+        """Whether the drawer goes to the cockpit page that fits what the player
+        does (on by default, 4.1.0)."""
+        return AppSettings.settings().value(AppSettings.SCO_FOLLOW_ME, True, type=bool)
+
+    @staticmethod
+    def set_sco_follow_me(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_FOLLOW_ME, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
     def get_sco_game_controls() -> bool:
-        """Whether a press on the drawer's Controls tab goes to the game (off
-        until the player turns it on, 4.1.0). It works through the telemetry
-        feed, so only while that is read."""
+        """Whether a press on one of the drawer's game controls goes to the game
+        (off until the player turns it on, 4.1.0). It works through the
+        telemetry feed, so only while that is read."""
         return AppSettings.settings().value(AppSettings.SCO_GAME_CONTROLS, False, type=bool)
 
     @staticmethod
     def set_sco_game_controls(enabled: bool) -> None:
         AppSettings.settings().setValue(AppSettings.SCO_GAME_CONTROLS, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_tablet_controls() -> bool:
+        """Whether the tablet view has the game controls too (off until the
+        player turns it on, 4.1.0), which also takes the switch for those."""
+        return AppSettings.settings().value(AppSettings.SCO_TABLET_CONTROLS, False, type=bool)
+
+    @staticmethod
+    def set_sco_tablet_controls(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_TABLET_CONTROLS, bool(enabled))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -5103,6 +5156,8 @@ class AppSettings:
             AppSettings.SCO_THEME_FOLLOW_SHIP: False,
             AppSettings.SCO_THEME_NOT_IN_SHIP: sco_themes.NOT_IN_SHIP_DEFAULT,
             AppSettings.SCO_SCALE_WITH_WINDOW: False,
+            AppSettings.SCO_ADVANCED_TELEMETRY: False,
+            AppSettings.SCO_FOLLOW_ME: True,
             AppSettings.SCO_PANEL_OPACITY: AppSettings.SCO_PANEL_OPACITY_DEFAULT,
             AppSettings.SHIPS_PER_TYPE: AppSettings.SHIPS_PER_TYPE_DEFAULT,
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,

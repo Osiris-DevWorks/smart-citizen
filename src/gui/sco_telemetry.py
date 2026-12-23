@@ -43,7 +43,7 @@ from types import SimpleNamespace
 from typing import Callable, Optional
 
 from PyQt6.QtCore import (
-    QDateTime, QLocale, QPointF, QRectF, Qt, QTimer, QTimeZone, pyqtSignal,
+    QDateTime, QLocale, QPoint, QPointF, QRectF, Qt, QTimer, QTimeZone, pyqtSignal,
 )
 from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PyQt6.QtWidgets import (
@@ -165,9 +165,6 @@ def fit_logo(width: int, height: int, box_width: float, box_height: float) -> tu
 GEAR_NAME = "scoReadingsGear"
 # The gear that opens a tab's readings picker (4.0.0).
 GEAR_TEXT = "\u2699"
-# The Ship tab's state line carries its parts ([icon, text, count], see
-# ShipSection.state_parts) here, so a tablet can draw them as icons (4.1.0).
-STATE_PARTS_PROPERTY = "stateParts"
 
 
 # -- the tab icons, on the drawer icons' 24-unit grid ------------------------
@@ -657,6 +654,8 @@ class _TelemetrySection(QWidget):
     # The player changed which readings show, through this tab's gear: the
     # whole hidden set, every tab's ids included.
     readings_changed = pyqtSignal(object)
+    # The list the gear opens is closed again.
+    picker_closed = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -680,7 +679,7 @@ class _TelemetrySection(QWidget):
         self._gear.setText(GEAR_TEXT)
         self._gear.setCursor(Qt.CursorShape.PointingHandCursor)
         self._gear.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
-        self._gear.clicked.connect(self.open_picker)
+        self._gear.clicked.connect(lambda: self.open_picker())
         self._gear.setToolTip(tr("sco.readings_choose"))
         top.addWidget(self._gear, 0, Qt.AlignmentFlag.AlignTop)
         outer.addLayout(top)
@@ -807,21 +806,26 @@ class _TelemetrySection(QWidget):
                 widget.setVisible(shown)
         self._body.sync_shown()
 
-    def open_picker(self) -> None:
-        """The gear: this tab's readings to tick, under the gear."""
+    def open_picker(self, corner: Optional[QPoint] = None,
+                    beside: Optional[QWidget] = None) -> None:
+        """The gear: this tab's readings to tick, under the gear. A page of the
+        cockpit shows them for its own gear, whose *corner* on the desktop that
+        is and the widget it is on (*beside*)."""
         if self._popup is None:
             self._popup = ReadingsPopup(self.TAB)
             self._popup.apply_colors(self._colors)
             self._popup.tree.changed.connect(self._on_picked)
+            self._popup.closed.connect(self.picker_closed)
         self._popup.tree.set_hidden(self._hidden)
         self._popup.retranslate_ui()
         # As large as the tab, but no taller than its window, down to the size
         # it has in the drawer.
-        window = self.window()
+        beside = beside or self
+        window = beside.window()
         draw_at(self._popup, max(1.0, min(
-            scale_of(self), window_scale(window.width(), window.height()))))
+            scale_of(beside), window_scale(window.width(), window.height()))))
         self._popup.adjustSize()
-        corner = self._gear.mapToGlobal(self._gear.rect().bottomRight())
+        corner = corner or self._gear.mapToGlobal(self._gear.rect().bottomRight())
         self._popup.move(corner.x() - self._popup.width(), corner.y() + 2)
         self._popup.show()
 
@@ -1006,7 +1010,6 @@ class ShipSection(_TelemetrySection):
         self._state_heading.setText(tr("sco.telemetry_ship_state"))
         shown = [part for part in self.STATE_PARTS if self.picked("state", part)]
         self._state.setText(self.state_text(ship, shown))
-        self._state.setProperty(STATE_PARTS_PROPERTY, self.state_parts(ship, shown))
         self._fill_quantum(ship)
         self._power_heading.setText(tr("sco.telemetry_power"))
         powered = dict(ship.power)
@@ -1021,43 +1024,29 @@ class ShipSection(_TelemetrySection):
                 _repolish(value)
 
     @classmethod
-    def state_parts(cls, ship, shown=None) -> list:
-        """The ship's state as ``[icon, text, count]`` parts: flying or landed,
-        gear, lights, doors, countermeasures (quantum travel has its own
-        group). Only the ``STATE_PARTS`` in *shown* (all when None). The
-        tablet draws each part's icon (``STATE_ICONS``) with its text as its
-        name; the drawer shows the texts in a line."""
+    def state_text(cls, ship, shown=None) -> str:
+        """The ship's state in a line: flying or landed, gear, lights, doors,
+        countermeasures (quantum travel has its own group). Only the
+        ``STATE_PARTS`` in *shown* (all when None)."""
         shown = set(cls.STATE_PARTS if shown is None else shown)
         parts = []
-
-        def add(icon, key, count=None):
-            text = tr(key, count=count) if count is not None else tr(key)
-            parts.append([icon, text, count])
-
         if "landed" in shown and ship.landed is not None:
-            add("landed" if ship.landed else "flying",
-                "sco.telemetry_landed" if ship.landed else "sco.telemetry_flying")
+            parts.append(tr("sco.telemetry_landed" if ship.landed else "sco.telemetry_flying"))
         if "gear" in shown and ship.gear in ("deployed", "deploying"):
-            add("gear_down", "sco.telemetry_gear_down")
+            parts.append(tr("sco.telemetry_gear_down"))
         elif "gear" in shown and ship.gear in ("retracted", "retracting"):
-            add("gear_up", "sco.telemetry_gear_up")
+            parts.append(tr("sco.telemetry_gear_up"))
         if "lights" in shown and ship.lights_on is not None:
-            add("lights_on" if ship.lights_on else "lights_off",
-                "sco.telemetry_lights_on" if ship.lights_on else "sco.telemetry_lights_off")
+            parts.append(tr("sco.telemetry_lights_on" if ship.lights_on
+                            else "sco.telemetry_lights_off"))
         if "doors" in shown and ship.doors_locked is not None:
-            add("doors_locked" if ship.doors_locked else "doors_unlocked",
-                "sco.telemetry_doors_locked" if ship.doors_locked
-                else "sco.telemetry_doors_unlocked")
+            parts.append(tr("sco.telemetry_doors_locked" if ship.doors_locked
+                            else "sco.telemetry_doors_unlocked"))
         if "decoys" in shown and ship.decoys is not None:
-            add("decoys", "sco.telemetry_decoys", ship.decoys)
+            parts.append(tr("sco.telemetry_decoys", count=ship.decoys))
         if "noise" in shown and ship.noise is not None:
-            add("noise", "sco.telemetry_noise", ship.noise)
-        return parts
-
-    @classmethod
-    def state_text(cls, ship, shown=None) -> str:
-        """:meth:`state_parts` in a line."""
-        return "  ·  ".join(text for _icon, text, _count in cls.state_parts(ship, shown)) or DASH
+            parts.append(tr("sco.telemetry_noise", count=ship.noise))
+        return "  ·  ".join(parts) or DASH
 
     @classmethod
     def quantum_heading(cls, ship) -> str:
@@ -1714,6 +1703,8 @@ class ReadingsPopup(QFrame):
     """What a tab's gear opens: the tab's ReadingsTree under a title, with
     Show all. A popup: a click elsewhere closes it."""
 
+    closed = pyqtSignal()
+
     def __init__(self, tab: str, parent=None):
         super().__init__(parent, Qt.WindowType.Popup)
         self.tab = tab
@@ -1756,6 +1747,10 @@ class ReadingsPopup(QFrame):
                            border: 1px solid {accent}; border-radius: 3px; padding: 3px 8px; }}
         """
         self.set_scale(scale_of(self))
+
+    def hideEvent(self, event):  # noqa: N802 (Qt's name)
+        super().hideEvent(event)
+        self.closed.emit()
 
     def set_scale(self, scale: float) -> None:
         """Its look beside a tab drawn *scale* times as large (``sco_scale``)."""

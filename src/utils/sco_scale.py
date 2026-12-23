@@ -11,6 +11,8 @@ own or on a tablet left most of a bigger window empty. With the option on:
   the window is against the one a tab gets when it is dragged off the drawer
   (``window_scale``), since there is always more of a list to show. Minerals has
   a length of its own, so its rows are fitted as blocks are.
+* The cockpit's pages are made for a window of one size, and are drawn as much
+  larger as theirs is (``cockpit_scale``).
 
 ``src/gui/sco_scale.py`` does it to the drawer's widgets, and
 ``assets/tablet/tablet.js`` does the same for a tablet.
@@ -18,8 +20,9 @@ own or on a tablet left most of a bigger window empty. With the option on:
 
 from __future__ import annotations
 
+import math
 import re
-from typing import Sequence
+from typing import Callable, NamedTuple, Sequence
 
 # The window a tab gets when it is dragged off the drawer: there it is drawn as
 # large as in the drawer (``sco_detach.DETACHED_DEFAULT_SIZE``).
@@ -32,6 +35,16 @@ SMALLEST_SCALE, LARGEST_SCALE = 0.8, 4.0
 SCALE_STEP = 0.05
 # The most columns a tab's blocks are laid in.
 MOST_COLUMNS = 4
+
+# The window the cockpit's pages are laid out for, lying down or upright: the
+# tablet ``assets/tablet/fit.js`` has them for, at the drawer's size.
+COCKPIT_LONG, COCKPIT_SHORT = 874, 607
+# From this wide on their panels lie beside each other, and under this wide they
+# all go under each other, as in the drawer.
+COCKPIT_LYING, COCKPIT_NARROW = 578, 415
+# The smallest letters of a place's name, in cockpit.css's pixels, and how high a line of the
+# big figures is against its letters.
+LEAST_NAME, BIG_LINE = 20, 1.12
 
 _CSS_FONT = re.compile(r"font-size:\s*([\d.]+)(px|pt)")
 _CSS_LENGTH = re.compile(r"(radius:\s*)?(?<![\w.#-])(\d+(?:\.\d+)?)px")
@@ -56,6 +69,82 @@ def least_scale(width: float, height: float) -> float:
     in the drawer, and smaller only where the window is smaller than the base
     one. What does not fit then scrolls."""
     return min(1.0, window_scale(width, height))
+
+
+class Piece(NamedTuple):
+    """What a block of the cockpit's is made of: the gap between two, the least and
+    the most one is tall, how much wider than tall it looks best, how large its icon
+    is where it has the room, and the least one is wide: a key as its longest word
+    says (0)."""
+
+    gap: float
+    short: float
+    tall: float
+    shape: float
+    icon: float
+    least: float
+
+
+KEY, LAMP = Piece(8, 72, 132, 1.25, 38, 0), Piece(6, 38, 72, 1.6, 0, 46)
+
+
+class CockpitShape(NamedTuple):
+    """How a page of the cockpit stands in its window."""
+
+    lying: bool             # its panels beside each other
+    narrow: bool            # or under each other, else the half ones two to a line
+    compact: bool           # short of room, so everything takes less
+    drawn: float = 1.0      # and how large, beside what its window is drawn at
+
+
+# A page with still more on it than its window has room for is drawn smaller by this
+# much at a time, down to the least, on the tablet as well (tablet.js).
+DRAWN_STEP, LEAST_DRAWN = 0.04, 0.8
+
+
+def cockpit_shape(width: float, height: float) -> CockpitShape:
+    """The shape for a page of this size, by the drawer's own."""
+    lying = width >= COCKPIT_LYING and width > height
+    narrow = width < COCKPIT_NARROW
+    return CockpitShape(lying, narrow, narrow or (lying and height < 440))
+
+
+def cockpit_scale(width: float, height: float) -> float:
+    """How large the cockpit's pages are drawn in a window of this size: never
+    smaller than in the drawer, where they scroll."""
+    return stepped(min(max(width, height) / COCKPIT_LONG, min(width, height) / COCKPIT_SHORT),
+                   1.0)
+
+
+def keys_across(count: int, fitting: int, width: float, height: float,
+                piece: Piece = KEY) -> int:
+    """How many of a block's *count* keys, or lights, go side by side, where
+    *fitting* do at most: as many as leave none by itself in the last row, or fewer
+    in more rows, all of them full, where *height* gives those a better shape. In
+    the pixels of *piece*."""
+    least = rows_each(count, fitting)
+    best, nearest = rows_each(count, least), math.inf
+    for rows in range(least, count + 1):
+        across = rows_each(count, rows)
+        tall = min((height - piece.gap * (rows - 1)) / rows, piece.tall)
+        if rows > least and (across * rows != count or tall < piece.short):
+            continue
+        wide = (width - piece.gap * (across - 1)) / across
+        off = abs(math.log(max(wide, 1) / max(tall, 1) / piece.shape))
+        if off < nearest:
+            best, nearest = across, off
+    return best
+
+
+def name_size(name: str, wide: Callable[[str], float], width: float, big: float) -> float:
+    """How large a place's name is written in *width*, where a short one has letters of
+    *big*: as large as goes on one line, or on two of half the height, so that a long
+    one takes no more of it. *wide* says how wide a text is in the big ones."""
+    words = name.split(" ")
+    halves = [max(wide(" ".join(words[:i])), wide(" ".join(words[i:]))) for i in range(len(words))]
+    one, two = (min(big / lines, big * 0.98 * width / max(widest, 1))
+                for lines, widest in ((1, wide(name)), (2, min(halves))))
+    return max(one, two, LEAST_NAME)
 
 
 def run_height(heights: Sequence[float], run: Sequence[int], gap: float) -> float:

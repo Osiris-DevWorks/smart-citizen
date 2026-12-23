@@ -27,11 +27,14 @@ from PyQt6.QtWidgets import (
 
 from src.gui.global_hotkey import HOTKEY_UNSUPPORTED, hotkey_text, windows_hotkey
 from src.gui.overlay_tab_widgets import (
-    BUTTON_WIDTH, FoldBox, ScreenPicture, TabletViewBox, WatchedMineralsDialog, edge_color,
-    icon_pixmap, on_light, watch_name,
+    BUTTON_WIDTH, CHECK_TEXT_INDENT, FoldBox, ScreenPicture, TabletViewBox,
+    WatchedMineralsDialog, edge_color, icon_pixmap, on_light, watch_name,
 )
 from src.gui.sco_detach import screen_label
-from src.gui.sco_overlay import CONTROLS_TAB, LAYOUTS_TAB, SAMPLE_SECONDS, SECTION_ICONS
+from src.gui.sco_cockpit import PAGES
+from src.gui.sco_overlay import (
+    COCKPIT_FOR, CONTROLS_TAB, LAYOUTS_TAB, SAMPLE_SECONDS, SECTION_ICONS,
+)
 from src.gui.sco_telemetry import (
     STATUS_LIVE, STATUS_MESSAGES, STATUS_NO_FEED, STATUS_OFF, STATUS_PASSPHRASE, STATUS_UNREADABLE,
 )
@@ -63,6 +66,13 @@ TELEMETRY_SWITCHES = tuple(DRAWER_SECTION_PREFIX + name for name in READINGS_TAB
 CONTROLS_SWITCH = DRAWER_SECTION_PREFIX + CONTROLS_TAB
 # The tabs with nothing to show without telemetry: Info has its clock and timer.
 NEED_TELEMETRY = (*TELEMETRY_SWITCHES[:2], CONTROLS_SWITCH)
+# The cockpit's pages (4.1.0), which Enable tablet tabs on overlay has in place of
+# those of COCKPIT_FOR: under it in two halves, beside each other with a gap or, in
+# a narrow box, one under the other.
+PAGE_SWITCHES = tuple(DRAWER_SECTION_PREFIX + name for name in PAGES)
+PAGE_ROWS = 2
+PAGE_GAP = 24
+PAGE_ROW_GAP = 2
 LAYOUTS_SWITCH = DRAWER_SECTION_PREFIX + LAYOUTS_TAB
 # Show Tag Builder tags puts the tags on Crafting's item names, so it sits in
 # under Crafting's row and greys out with it.
@@ -93,9 +103,6 @@ WARNING_COLOR = ("#ff9800", "#9c4a00")
 WATCHED_NAMES, WATCHED_WIDTH = 6, 420
 # The hotkey box's width: room for a long combination such as Ctrl+Alt+Shift+F12.
 HOTKEY_EDIT_WIDTH = 196
-# A checkbox's indicator plus its gap: a switch's hint lines up with the
-# checkbox text above it, not its box.
-CHECK_TEXT_INDENT = 22
 # The saved layouts list's height: about five rows, then it scrolls.
 LAYOUT_LIST_HEIGHT = 110
 # The Transparency slider's width (#634).
@@ -460,12 +467,13 @@ class OverlayTab(QWidget):
 
         # Game telemetry and Tablet view (#654: the drawer's tabs on a tablet on
         # this network) side by side, so the page still fits a 1080p screen.
-        folds = QHBoxLayout()
+        folds = self._folds = QHBoxLayout()
         folds.setSpacing(COLUMN_GAP)
         self._telemetry_box = self._build_telemetry_box()
         folds.addWidget(self._telemetry_box, 1, Qt.AlignmentFlag.AlignTop)
         self.tablet_box = TabletViewBox()
         self.tablet_box.toggled.connect(self.tablet_view_toggled)
+        self.tablet_box.controls_toggled.connect(lambda _on: self.options_changed.emit())
         folds.addWidget(self.tablet_box, 1, Qt.AlignmentFlag.AlignTop)
         self._page.addLayout(folds)
         self._layouts_box = self._build_layouts_box()
@@ -497,7 +505,8 @@ class OverlayTab(QWidget):
             box.setTitle(tr(f"overlay.{key}"))
         self.tablet_box.retranslate_ui()
         for name, check in self._checks.items():
-            check.setText(tr(f"overlay.{name}"))
+            page = name.removeprefix(DRAWER_SECTION_PREFIX) if name in PAGE_SWITCHES else ""
+            check.setText(tr(f"sco.section_{page}" if page else f"overlay.{name}"))
             check.setToolTip(tr(f"overlay.{name}_hint"))
         for name, about in self._abouts.items():
             about.setText(tr(f"overlay.{name}_about"))
@@ -528,6 +537,8 @@ class OverlayTab(QWidget):
                 (self._hotkey_label, "drawer_hotkey"), (self._hotkey_clear, "drawer_hotkey_clear"),
                 (self._read_telemetry, "read_telemetry"),
                 (self._read_telemetry_hint, "read_telemetry_hint"),
+                (self._advanced, "advanced_telemetry"),
+                (self._advanced_hint, "advanced_telemetry_hint"),
                 (self._game_controls, "game_controls"),
                 (self._game_controls_hint, "game_controls_hint"),
                 (self._passphrase_paste, "passphrase_paste"),
@@ -634,7 +645,8 @@ class OverlayTab(QWidget):
         # Each box works out what it needs now, and the page after them. Left
         # to itself Qt can ask the page first, which then stayed as wide as its
         # boxes had been, with a scroll bar under it.
-        for box in (self._shows_box, self._alerts_box, self._switches, self._looks_box):
+        for box in (self._shows_box, self._alerts_box, self._switches, self._looks_box,
+                    self._advanced_tabs, self._telemetry_box, self.tablet_box):
             box.layout().activate()
         self._page.activate()
         side, under = QBoxLayout.Direction.LeftToRight, QBoxLayout.Direction.TopToBottom
@@ -667,6 +679,33 @@ class OverlayTab(QWidget):
             left = room - COLUMN_GAP - around - max(least, self._picture.width())
         one_line = sum(halves) + max(self._alert_lines.spacing(), 0) + around
         self._alert_lines.setDirection(side if one_line <= left else under)
+        self._arrange_folds(room)
+
+    def _arrange_folds(self, room: int) -> None:
+        """Game telemetry and Tablet view side by side while there is room, and
+        the two halves of the advanced tabs too. Where there is not, those give
+        way first. Only from sizes that neither changes, or the page would go
+        from one to the other and back without end."""
+        side, under = QBoxLayout.Direction.LeftToRight, QBoxLayout.Direction.TopToBottom
+        box, tabs = self._telemetry_box, self._page_halves
+        items = [box.rows.itemAt(i) for i in range(box.rows.count())]
+        others = max(item.minimumSize().width() for item in items
+                     if item.widget() is not self._advanced_tabs) if box.is_open() else 0
+        both = one = 0
+        if not self._advanced_tabs.isHidden():
+            halves = [tabs.itemAt(i).minimumSize().width() for i in range(tabs.count())]
+            both = CHECK_TEXT_INDENT + sum(halves) + PAGE_GAP
+            one = CHECK_TEXT_INDENT + max(halves)
+        around = sum(margins.left() + margins.right() for margins in (
+            box.contentsMargins(), box.layout().contentsMargins(), box.rows.contentsMargins()))
+        beside = room - COLUMN_GAP - self.tablet_box.minimumSizeHint().width()
+        boxes = side if max(others, one) + around <= beside else under
+        left = beside if boxes == side else room
+        halves = side if max(others, both) + around <= left else under
+        self._folds.setDirection(boxes)
+        if tabs.direction() != halves:
+            tabs.setDirection(halves)
+            tabs.setSpacing(PAGE_GAP if halves == side else PAGE_ROW_GAP)
 
     def _scroll_to(self, widget: QWidget) -> None:
         """Bring *widget* into view, once the page has made room for it."""
@@ -797,6 +836,8 @@ class OverlayTab(QWidget):
                       about_width=DECODER_ABOUT_WIDTH)
         self._add_row(grid, AppSettings.SCO_DRAWER)
         for name in (*SECTION_ICONS, LAYOUTS_TAB):
+            if name in PAGES:
+                continue                        # under Enable tablet tabs on overlay
             self._add_row(grid, DRAWER_SECTION_PREFIX + name,
                           self._tab_controls(name) if name != LAYOUTS_TAB else None,
                           inset=TAB_INSET)
@@ -1092,10 +1133,12 @@ class OverlayTab(QWidget):
         area = AppSettings.get_sco_scan_area()
         decoder_on = self._is_on(AppSettings.SCO_SCAN_DECODER)
         self._reset_area_btn.setEnabled(decoder_on and area != DEFAULT_AREA)
+        advanced = self._is_advanced()
         in_drawer = [
             name for name in (*SECTION_ICONS, LAYOUTS_TAB)
             if self._is_on(DRAWER_SECTION_PREFIX + name)
             and (name != CONTROLS_TAB or self._game_controls.isChecked())
+            and name not in (COCKPIT_FOR if advanced else PAGES)
             and not (name in SECTION_ICONS
                      and self._places[DRAWER_SECTION_PREFIX + name].currentData())]
         self._picture.show_settings(
@@ -1230,16 +1273,22 @@ class OverlayTab(QWidget):
         and show the rest of the tab as the switches stand."""
         decoder_on = self._is_on(AppSettings.SCO_SCAN_DECODER)
         drawer_on = self._is_on(AppSettings.SCO_DRAWER)
+        # The tabs that the cockpit's pages take the place of now.
+        away = ({DRAWER_SECTION_PREFIX + name for name in COCKPIT_FOR}
+                if self._is_advanced() else set())
         for name, check in self._checks.items():
             for prefix, on in ((DRAWER_SECTION_PREFIX, drawer_on), (ALERT_PREFIX, decoder_on)):
                 if name.startswith(prefix):
-                    check.setEnabled(on)
+                    check.setEnabled(on and name not in away)
         for name, about in self._abouts.items():
-            about.setEnabled(drawer_on or not name.startswith(DRAWER_SECTION_PREFIX))
+            about.setEnabled(name not in away
+                             and (drawer_on or not name.startswith(DRAWER_SECTION_PREFIX)))
         for switch, combo in self._places.items():
-            for control in (combo, self._gears.get(switch)):
-                if control is not None:
-                    control.setEnabled(drawer_on and self._is_on(switch))
+            combo.setEnabled(drawer_on and self._is_on(switch))
+        for switch, gear in self._gears.items():
+            # What one of those hides is hidden on the pages too, whether or not
+            # its own tab was on.
+            gear.setEnabled(drawer_on and (self._is_on(switch) or switch in away))
         for widget in (self._set_area_btn, self._size_label, self._size_combo,
                        self._watching_label, self._watching, self._watch_btn):
             widget.setEnabled(decoder_on)
@@ -1260,21 +1309,30 @@ class OverlayTab(QWidget):
         self.refresh_picture()
         self._show_status()
 
+    def _is_advanced(self) -> bool:
+        """Whether the drawer has the cockpit's pages now."""
+        return self._read_telemetry.isChecked() and self._advanced.isChecked()
+
     def _sync_telemetry_links(self) -> None:
         """Ship and Player have nothing to show without telemetry, and Controls
         nothing without Enable game controls either, so while what a tab needs
-        is off its row says so in place of where the tab sits."""
+        is off its row says so in place of where the tab sits. So it does while
+        the cockpit's pages are there instead of it."""
         reading, sending = self._read_telemetry.isChecked(), self._game_controls.isChecked()
-        self._game_controls.setEnabled(reading)
+        advanced = self._is_advanced()
+        for switch in (self._advanced, self._game_controls):
+            switch.setEnabled(reading)
+        self._advanced_tabs.setVisible(advanced)
+        self.tablet_box.set_controls_allowed(reading and sending)
         for switch, link in self._telemetry_links.items():
-            controls_off = switch == CONTROLS_SWITCH and not sending
-            link.setText(tr("overlay.needs_controls" if controls_off
-                            else "overlay.needs_telemetry"))
-            needed = controls_off or not reading
-            link.setVisible(needed)
-            for control in (self._places[switch], self._gears.get(switch)):
-                if control is not None:
-                    control.setVisible(not needed)
+            why = ("advanced_on" if advanced
+                   else "needs_controls" if switch == CONTROLS_SWITCH and not sending
+                   else "" if reading else "needs_telemetry")
+            link.setText(tr(f"overlay.{why}") if why else "")
+            link.setVisible(bool(why))
+            self._places[switch].setVisible(not why)
+            if switch in self._gears:           # what is hidden is on neither
+                self._gears[switch].setVisible(not why or advanced)
 
     def _shade(self, pair: tuple) -> str:
         """The one of a (bright, dark) pair of colors that shows on this theme."""
@@ -1286,7 +1344,7 @@ class OverlayTab(QWidget):
     def _sync_icons(self) -> None:
         """Each row's icon, in the theme's accent while it is on."""
         accent, greyed = QColor(get_title_color()), self._greyed()
-        for name in self._abouts:
+        for name in (*self._abouts, *PAGE_SWITCHES):
             check = self._checks[name]
             lit = check.isChecked() and check.isEnabled()
             icon = SHOWS_ICONS.get(name, name.removeprefix(DRAWER_SECTION_PREFIX))
@@ -1300,7 +1358,8 @@ class OverlayTab(QWidget):
     def _build_telemetry_box(self) -> FoldBox:
         """Game telemetry, folded: the Enable game telemetry switch (off by
         default, this PC's own), its hint and the reader's status, and under
-        them Enable game controls (4.1.0, off by default too)."""
+        them Enable game controls and Enable tablet tabs on overlay with its tabs
+        (4.1.0, both off by default too)."""
         box = FoldBox()
         self._read_telemetry = QCheckBox()
         self._read_telemetry.setChecked(AppSettings.get_sco_read_telemetry())
@@ -1323,17 +1382,49 @@ class OverlayTab(QWidget):
         self._game_controls_hint.setStyleSheet(
             f"font-size: 11px; margin-left: {CHECK_TEXT_INDENT}px;")
         box.rows.addWidget(self._game_controls_hint)
+        self._build_advanced(box.rows)
         self._telemetry_status = "off" if not self._read_telemetry.isChecked() else "waiting"
         self._telemetry_cfg_failed: list = []
         self._passphrase_source = ""
         return box
 
+    def _build_advanced(self, box: QVBoxLayout) -> None:
+        """Enable tablet tabs on overlay, and while it is on a switch for each of
+        the tabs that brings, with where it sits."""
+        self._advanced = QCheckBox()
+        self._advanced.setChecked(AppSettings.get_sco_advanced_telemetry())
+        self._advanced.toggled.connect(self._on_advanced_toggled)
+        box.addWidget(self._advanced)
+        self._advanced_hint = _secondary(11)
+        self._advanced_hint.setStyleSheet(f"font-size: 11px; margin-left: {CHECK_TEXT_INDENT}px;")
+        box.addWidget(self._advanced_hint)
+        self._advanced_tabs = QWidget()
+        halves = self._page_halves = QHBoxLayout(self._advanced_tabs)
+        halves.setContentsMargins(CHECK_TEXT_INDENT, 0, 0, 0)
+        halves.setSpacing(PAGE_GAP)
+        for first in range(0, len(PAGES), PAGE_ROWS):
+            half = QGridLayout()
+            # Its own both ways: a layout with none takes that of the one it is in.
+            half.setHorizontalSpacing(PAGE_GAP // 2)
+            half.setVerticalSpacing(PAGE_ROW_GAP)
+            half.setColumnStretch(1, 1)
+            for row, page in enumerate(PAGES[first:first + PAGE_ROWS]):
+                check = self._new_switch(DRAWER_SECTION_PREFIX + page)
+                check.setIconSize(QSize(ROW_ICON, ROW_ICON))
+                half.addWidget(check, row, 0)
+                half.addWidget(self._tab_controls(page), row, 1)
+                half.setRowMinimumHeight(row, ROW_HEIGHT)
+            # One with fewer rows keeps them beside the other's.
+            half.setRowStretch(PAGE_ROWS, 1)
+            halves.addLayout(half, 1)
+        box.addWidget(self._advanced_tabs)
+
     def show_telemetry(self) -> None:
-        """Requires game telemetry, or Requires game controls: unfold the
-        switch that turns it on."""
+        """Requires game telemetry, Replaced by the new tabs, or Requires game
+        controls: unfold the switch that is about."""
         self._telemetry_box.set_open(True)
-        (self._game_controls if self._read_telemetry.isChecked()
-         else self._read_telemetry).setFocus()
+        (self._read_telemetry if not self._read_telemetry.isChecked()
+         else self._advanced if self._is_advanced() else self._game_controls).setFocus()
         self._scroll_to(self._telemetry_box)
 
     def _build_passphrase_row(self, box: QVBoxLayout) -> None:
@@ -1387,9 +1478,14 @@ class OverlayTab(QWidget):
         if on:
             for name in TELEMETRY_SWITCHES:
                 self._checks[name].setChecked(True)
-        self._sync_telemetry_links()
+        self._sync_enabled()
         self._show_telemetry_status()
         self.read_telemetry_toggled.emit(on)
+
+    def _on_advanced_toggled(self, on: bool) -> None:
+        AppSettings.set_sco_advanced_telemetry(on)
+        self._sync_enabled()
+        self.options_changed.emit()
 
     def _on_game_controls_toggled(self, on: bool) -> None:
         """Enable game controls: its tab comes with it, as the telemetry tabs

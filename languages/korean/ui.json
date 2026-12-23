@@ -4838,6 +4838,10 @@
       "ht": "",
       "at": "게임이 거부했습니다. 잠시 후 다시 시도하세요."
     },
+    "controls_landed": {
+      "ht": "",
+      "at": "착륙해 있는 동안에는 작동하지 않습니다."
+    },
     "controls_actions_off": {
       "ht": "",
       "at": "게임이 조작을 받지 않고 있습니다. 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Actions\"를 켜세요."
@@ -5074,6 +5078,226 @@
       "ht": "",
       "at": "휘파람"
     },
+    "section_flight": {
+      "ht": "",
+      "at": "비행"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "채광"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "인양"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "도보"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "고도"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "대지 고도"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "수직 속도"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "준비됨"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{count}개 중 {ready}개 준비됨"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "그룹: {name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "대기 중"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "정렬 중"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "이동 중"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "냉각 중"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "마지막 스캔"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "신호 {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "신호 {value}, 대상 광물 중 하나"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "발견 장소"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "그 전"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "아직 스캔한 것이 없음"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "착륙 요청"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "도킹"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "핑"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "호출"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "변형"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "문 개방"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(비활성화됨, CIG 버그)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "포트 잠금"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "속도 제한기"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "제한기"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "낮추기"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "높이기"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "퀀텀 이동 시작"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "스캔"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "좁게"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "넓게"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "빔"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "사격 설정"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "짐벌 고정"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "순차 사격"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "정밀선"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "PIP 페이드"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "지연 PIP"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "개별 PIP"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "비행 보조"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "중력 보정"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "근접 보조"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "디커플 모드"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "크루즈 컨트롤"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "야간 투시"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "자동 전환"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "지금 하는 일에 맞는 탭으로 전환합니다"
+    },
     "telemetry_off": {
       "ht": "",
       "at": "게임 텔레메트리가 꺼져 있습니다. 오버레이 탭에서 게임 텔레메트리를 사용하도록 설정한 다음 Star Citizen을 다시 시작하세요."
@@ -5192,7 +5416,7 @@
     },
     "telemetry_doors_unlocked": {
       "ht": "",
-      "at": "문 열림"
+      "at": "문 잠금 해제"
     },
     "telemetry_decoys": {
       "ht": "",
@@ -6192,6 +6416,18 @@
       "ht": "",
       "at": "게임 조작 필요"
     },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "오버레이에서 태블릿 탭 사용"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "사용하도록 설정하면 함선, 조작, 플레이어 대신 태블릿 보기의 탭을 오버레이에서 사용할 수 있습니다."
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "새 탭으로 대체됨"
+    },
     "picture_hint": {
       "ht": "",
       "at": "원 중 하나를 클릭해 서랍 위치를 선택하세요"
@@ -6332,6 +6568,22 @@
       "ht": "",
       "at": "함선, 채광, 인양, 1인칭 조작을 사용합니다. 게임 조작이 필요합니다."
     },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "속도, 고도, 방향, 실드, 선체, 연료, 무기, 경고등, 퀀텀 드라이브와 랜딩 기어, 문, 도킹, 전원, 비행 보조, 사격 설정."
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "스캔 해독기의 마지막 결과, 채광 레이저 조작, 스캔."
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "인양 도구 조작, 실드, 전원."
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "생체 신호, 추적 중인 계약, 1인칭 조작, 감정 표현."
+    },
     "drawer_player": {
       "ht": "",
       "at": "플레이어 텔레메트리"
@@ -6434,15 +6686,23 @@
     },
     "tablet_view": {
       "ht": "",
-      "at": "오버레이 탭을 태블릿이나 휴대폰에 표시"
+      "at": "오버레이 탭을 태블릿, 휴대폰, 다른 PC에 표시"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "오버레이가 실행되는 동안 같은 Wi-Fi의 태블릿이나 휴대폰 브라우저에서 서랍 탭을 열 수 있습니다."
+      "at": "오버레이가 실행되는 동안 같은 네트워크의 태블릿, 휴대폰, 다른 PC 브라우저에서 서랍 탭을 열 수 있습니다."
     },
     "tablet_about": {
       "ht": "",
-      "at": "같은 Wi-Fi의 태블릿이나 휴대폰에서 코드를 스캔하거나 주소를 입력하세요. 이 네트워크의 누구나 열어서 서랍처럼 탭을 사용할 수 있습니다. 게임과는 전혀 통신하지 않습니다. 처음에는 Windows가 개인 네트워크에서 Smart Citizen을 허용할지 물을 수 있습니다."
+      "at": "같은 네트워크의 태블릿, 휴대폰, 다른 PC에서 코드를 스캔하거나 주소를 입력하세요. 이 네트워크의 누구나 열어서 서랍처럼 탭을 사용할 수 있습니다. 태블릿 보기에서 게임 조작을 사용하도록 설정하지 않으면 게임 조작은 사용할 수 없습니다. 처음에는 Windows가 개인 네트워크에서 Smart Citizen을 허용할지 물을 수 있습니다."
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "태블릿 보기에서 게임 조작 사용"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "사용하도록 설정하면 태블릿, 휴대폰, 다른 PC에서 터치나 마우스로 게임 조작을 사용할 수 있습니다. 그러면 이 네트워크의 누구나 사용할 수 있습니다. 게임 텔레메트리 섹션의 \"게임 조작 사용\"이 필요합니다."
     },
     "tablet_copy": {
       "ht": "",

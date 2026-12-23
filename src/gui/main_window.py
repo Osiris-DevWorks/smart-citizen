@@ -9718,13 +9718,14 @@ class MainWindow(QMainWindow):
             drawer.arrange(mode, screen_key)
         else:
             from src.gui.sco_detach import arranged_state
-            from src.gui.sco_overlay import SECTION_ICONS, drawer_edge
-            state = self._saved_sco_detached_tabs()
-            names = [name for name in SECTION_ICONS if name in state.tabs]
+            from src.gui.sco_overlay import SECTION_ICONS, drawer_edge, switched_on
+            state, on = self._saved_sco_detached_tabs(), switched_on()
+            names = [name for name in SECTION_ICONS if name in state.tabs
+                     and on[AppSettings.SCO_DRAWER_SECTION_PREFIX + name]]
             if names:
                 self._save_sco_detached_tabs(arranged_state(
                     names, mode, screen_key, None,
-                    drawer_edge(AppSettings.get_sco_drawer_position())))
+                    drawer_edge(AppSettings.get_sco_drawer_position()), state))
         self.overlay_tab.refresh_layouts()
 
     def _put_sco_tabs_back(self):
@@ -9824,6 +9825,8 @@ class MainWindow(QMainWindow):
         from src.gui.sco_overlay import switched_on
         self._sco_decoder_stopped = False   # this sets a stopped one going again
         self._sco_overlay.set_options(switched_on())
+        self._sco_overlay.drawer.set_controls_allowed(
+            AppSettings.get_sco_game_controls(), AppSettings.get_sco_tablet_controls())
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
         self._sco_overlay.set_scan_area(AppSettings.get_sco_scan_area())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
@@ -10259,6 +10262,9 @@ class MainWindow(QMainWindow):
         or stop the reader."""
         from src.utils.user_cfg import set_telemetry_in_installed_channels
         self._telemetry_cfg_failed = set_telemetry_in_installed_channels(on)
+        # Without it Enable tablet tabs on overlay brings nothing: the drawer is back to
+        # Ship, Controls and Player.
+        self._apply_sco_options()
         self._sync_telemetry_reader()
 
     def _telemetry_wanted(self) -> bool:
@@ -10349,9 +10355,9 @@ class MainWindow(QMainWindow):
     # -- game controls (4.1.0) -------------------------------------------------
 
     def _press_game_control(self, control: str, choice: str):
-        """A press on the drawer's Controls tab: the one place that has
-        anything sent to the game. It asks for Enable game controls itself,
-        not only the tab for whether it shows."""
+        """A press on the drawer's Controls tab, made there or on a tablet:
+        the one place that has anything sent to the game. It asks for Enable
+        game controls itself, not only the tab for whether it shows."""
         worker = self._telemetry_worker
         if worker is None or not AppSettings.get_sco_game_controls():
             self._on_game_control_answered(worker, control, choice, False, False)

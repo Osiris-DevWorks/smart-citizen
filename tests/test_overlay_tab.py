@@ -6,7 +6,8 @@ picture, the folded sections) are in ``test_overlay_tab_layout.py``.
 import pytest
 from PyQt6.QtCore import Qt
 
-from src.gui.overlay_tab import TELEMETRY_SWITCHES, OverlayTab
+from src.gui.overlay_tab import PAGE_SWITCHES, TELEMETRY_SWITCHES, OverlayTab
+from src.gui.sco_cockpit import PAGES
 from src.utils.json_settings import JsonSettings
 from src.utils.settings import AppSettings
 
@@ -18,8 +19,9 @@ NEW_IN_4_0_0 = ("finder", "commodity", "ship", "player", "info")
 # So does Controls (4.1.0), until Enable game controls turns it on.
 OFF_BY_DEFAULT = NEW_IN_4_0_0 + ("controls",)
 FROM_3_0_1 = ("minerals", "crafting")
-# Layouts (#631) was always shown before its switch (#646), so it starts on.
-ON_BY_DEFAULT = FROM_3_0_1 + ("layouts",)
+# Layouts (#631) was always shown before its switch (#646), so it starts on. So do
+# the cockpit's pages (4.1.0), which show with Enable tablet tabs on overlay on.
+ON_BY_DEFAULT = FROM_3_0_1 + ("layouts",) + PAGES
 
 
 @pytest.fixture
@@ -75,7 +77,7 @@ def test_the_wheel_scrolls_the_tab_over_every_drop_down(qapp, json_backend, tmp_
 
     from src.gui.combo_box import NoScrollComboBox
     combos = OverlayTab().findChildren(QComboBox)
-    assert len(combos) == 15 and all(isinstance(c, NoScrollComboBox) for c in combos)
+    assert len(combos) == 19 and all(isinstance(c, NoScrollComboBox) for c in combos)
 
 
 def test_option_defaults_reach_settings_backups(json_backend):
@@ -507,15 +509,19 @@ def test_every_option_sits_in_its_titled_box(qapp, json_backend, tmp_path):
     assert [box.title() for box in boxes.values()] == [
         "Overlay features", "Target minerals", "Preview", "Game telemetry", "Saved layouts"]
     for name, check in tab._checks.items():
-        home = "alerts" if name.startswith("alert_") else "shows"
+        home = ("alerts" if name.startswith("alert_") else
+                "telemetry" if name in PAGE_SWITCHES else "shows")
         assert boxes[home].isAncestorOf(check), name
+        if name in tab._places:
+            assert boxes[home].isAncestorOf(tab._places[name]), name
     for home, widgets in {
-            "shows": (tab._set_area_btn, *tab._places.values(), *tab._gears.values()),
+            "shows": (tab._set_area_btn, *tab._gears.values()),
             "alerts": (tab._watching, tab._watch_btn, tab._sound_combo, tab._sound_preview),
             "looks": (tab._picture, tab._size_combo, tab._transparency_slider, tab._hotkey_edit,
                       tab._sample_btn),
             "telemetry": (tab._read_telemetry, tab._read_telemetry_hint,
-                          tab._telemetry_status_label, tab._passphrase_row),
+                          tab._telemetry_status_label, tab._passphrase_row, tab._advanced,
+                          tab._game_controls),
             "layouts": (tab._layout_list, tab._arrange_btn, tab._put_back_btn)}.items():
         for widget in widgets:
             assert boxes[home].isAncestorOf(widget)
@@ -639,7 +645,8 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
     overlay = SimpleNamespace(
         set_options=lambda options: got.setdefault("options", options),
         drawer=SimpleNamespace(set_position=lambda p: got.setdefault("position", p),
-                               set_hidden_readings=lambda h: got.setdefault("readings", h)),
+                               set_hidden_readings=lambda h: got.setdefault("readings", h),
+                               set_controls_allowed=lambda *on: got.setdefault("controls", on)),
         set_label_size=lambda s: got.setdefault("size", s),
         set_scan_area=lambda a: got.setdefault("area", a),
         set_alert_sound=lambda s: got.setdefault("sound", s),

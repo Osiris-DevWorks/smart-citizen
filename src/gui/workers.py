@@ -642,6 +642,7 @@ class GameTelemetryWorker(QThread):
         self._asked_at: dict = {}       # when the game was last asked for each choice, or took it
         self._due: tuple = ()           # the rest of a press, until the ship has done it
         self._ran = False               # and whether the ship was seen on since
+        self._ship = None               # as the last frame had it
         # Held from a look at whether something is still to be asked for until it was: the
         # player presses in the window's thread, and what is asked for later comes from others.
         self._asking = threading.RLock()
@@ -701,14 +702,17 @@ class GameTelemetryWorker(QThread):
             control, choice, thing, self._newest[thing], self._own[thing], rest))
 
     def _ask_the_game(self, press: _Press, asked: int = 0) -> None:
-        from src.utils.game_controls import Answer, press_control
+        from src.utils.game_controls import TOGGLED, Answer, control_state, press_control
 
         def answered(answer) -> None:
             self._on_control_answer(press, answer, asked)
 
         with self._asking:
             if asked and (self._newest[press.thing] != press.number or not self._allowed()
-                          or press.due and press.due != self._due):
+                          or press.due and press.due != self._due
+                          or press.control in TOGGLED and self._ship is not None
+                          and press.choice == control_state(
+                              press.control, self._ship, None).choice):
                 return                          # the player or the ship was quicker
             self._asked_at[press.control, press.choice] = self._clock()
             with self._lock:
@@ -784,7 +788,7 @@ class GameTelemetryWorker(QThread):
         asked for once they are out of the ship, or have switched it off by such a key."""
         from src.utils.game_controls import control_state, on_foot
         with self._asking:
-            due = self._due
+            self._ship, due = ship, self._due
             if due and on_foot(ship, player):
                 self._due = ()
             elif due and ship is not None and self._clock() >= due[3]:

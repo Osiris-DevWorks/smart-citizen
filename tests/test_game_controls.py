@@ -2,9 +2,11 @@
 
 ``src/utils/game_controls.py`` (what can be sent, and how the ship stands), the
 drawer's Controls tab (``src/gui/sco_controls.py``), the reader that makes the
-call, the window between them and the switch on the Overlay tab.
+call, the window between them and the two switches on the Overlay tab. The
+cockpit's pages, in the drawer and on a tablet, press the same controls and more:
+``tests/test_sco_cockpit.py``.
 
-``TestWhatCanBeSent`` holds it to what Legal says: these 79 actions and no
+``TestWhatCanBeSent`` holds it to what Legal says: these 130 actions and no
 others, asked for in one place, for a press and for nothing else. The rest
 runs on the real pieces, against ``fake_game.FakeGame``: a real gRPC server on
 this PC that asks for the passphrase and flies a ship.
@@ -37,15 +39,17 @@ from PyQt6.QtWidgets import QApplication, QPushButton, QWidget
 from src.gui import sco_controls, sco_detach, sco_overlay
 from src.gui.main_window import MainWindow
 from src.gui.overlay_tab import CONTROLS_SWITCH, OverlayTab
-from src.gui.sco_controls import CHANGE_WAIT_S, REPEAT_S, REST_WAIT_S, ControlsSection, TileLayout
+from src.gui.sco_controls import (
+    CHANGE_WAIT_S, REPEAT_S, REST_WAIT_S, TOGGLED_S, ControlsSection, TileLayout,
+)
 from src.gui.sco_overlay import CONTROLS_TAB, SECTION_ICONS, BlueprintDrawer, OverlayColors
 from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF, STATUS_WAITING
 from src.gui.workers import GameTelemetryWorker
 from src.utils import game_controls, i18n, sc_telemetry, user_cfg
 from src.utils.game_controls import (
-    ACTIONS, ACTIONS_OPTION, AND_THEN, EMOTES, FRAME_LATE_S, GEAR_SHIPS, MODES, NO_CONTROL, STATED,
-    ControlState, actions_off, control_request, control_state, modes_of, needed_mode, on_foot,
-    read_answer, shown_readings,
+    ACTIONS, ACTIONS_OPTION, AND_THEN, CIG_BUGS, EMOTES, FRAME_LATE_S, GEAR_SHIPS, MODES,
+    NO_CONTROL, OFF, STATED, TOGGLED, ControlState, actions_off, control_request, control_state,
+    modes_of, needed_mode, on_foot, read_answer, shown_readings,
 )
 from src.utils.game_profile import PROFILE_ATTRIBUTES
 from src.utils.i18n import tr
@@ -147,7 +151,57 @@ THE_LIST = {
     ("emote", "wait"): "emote_wait",
     ("emote", "wave"): "emote_wave",
     ("emote", "whistle"): "emote_whistle",
+    ("vtol", "off"): "v_vtol_off",
+    ("vtol", "on"): "v_vtol_on",
+    ("wings", "off"): "v_transform_retract",
+    ("wings", "on"): "v_transform_deploy",
+    ("doors", "off"): "v_close_all_doors",
+    ("doors", "on"): "v_open_all_doors",
+    ("locks", "off"): "v_unlock_all_doors",
+    ("locks", "on"): "v_lock_all_doors",
+    ("limiter", "off"): "v_ifcs_speed_limiter_off",
+    ("limiter", "on"): "v_ifcs_speed_limiter_on",
+    ("gimbals", "off"): "v_weapon_gimbals_state_set_unlocked",
+    ("gimbals", "on"): "v_weapon_gimbals_state_set_locked",
+    ("staggered", "off"): "v_weapon_staggered_fire_off",
+    ("staggered", "on"): "v_weapon_staggered_fire_on",
+    ("precision", "off"): "v_weapon_pip_prec_line_off",
+    ("precision", "on"): "v_weapon_pip_prec_line_on",
+    ("fade", "off"): "v_weapon_pip_fade_off",
+    ("fade", "on"): "v_weapon_pip_fade_on",
+    ("lag", "off"): "v_weapon_pip_set_lead",
+    ("lag", "on"): "v_weapon_pip_set_lag",
+    ("single", "off"): "v_weapon_pip_combination_type_set_combined_weapon_group",
+    ("single", "on"): "v_weapon_pip_combination_type_set_single",
+    ("gsafe", "off"): "v_ifcs_gsafe_off",
+    ("gsafe", "on"): "v_ifcs_gsafe_on",
+    ("esp", "off"): "v_ifcs_toggle_esp",
+    ("esp", "on"): "v_ifcs_toggle_esp",
+    ("gravity", "off"): "v_ifcs_gravity_compensation_off",
+    ("gravity", "on"): "v_ifcs_gravity_compensation_on",
+    ("proximity", "off"): "v_ifcs_proximity_assist_toggle",
+    ("proximity", "on"): "v_ifcs_proximity_assist_toggle",
+    ("decoupled", "off"): "v_ifcs_vector_decoupling_toggle",
+    ("decoupled", "on"): "v_ifcs_vector_decoupling_toggle",
+    ("cruise", "off"): "v_ifcs_throttle_set_normal",
+    ("cruise", "on"): "v_ifcs_throttle_set_sticky",
+    ("night", "off"): "v_light_amplification_off",
+    ("night", "on"): "v_light_amplification_on",
+    ("ship", "landing"): "v_atc_request",
+    ("ship", "dock"): "v_toggle_docking_request",
+    ("ship", "ping"): "v_invoke_ping",
+    ("ship", "hail"): "v_target_hail",
+    ("ship", "engage"): "v_toggle_qdrive_engagement",
+    ("ship", "ports"): "v_toggle_all_portlocks",
+    ("scan", "scan"): "v_scanning_trigger_scan",
+    ("scan", "narrower"): "v_inc_scan_focus_level",         # more focus
+    ("scan", "wider"): "v_dec_scan_focus_level",
+    ("limit", "less"): "v_ifcs_speed_limiter_down",
+    ("limit", "more"): "v_ifcs_speed_limiter_up",
 }
+# How long the game wants a key held for these, in milliseconds. It holds no other.
+HELD = {("ship", "ping"): 1000, ("scan", "scan"): 3000,
+        ("limit", "less"): 300, ("limit", "more"): 300}
 # The game takes these too, and Smart Citizen never asks for them.
 NEVER = {"v_eject", "v_self_destruct", "v_emergency_exit", "v_jettison_volatile_cargo"}
 
@@ -225,10 +279,12 @@ class TestWhatCanBeSent:
 
     @pytest.mark.parametrize("press, action", THE_LIST.items(), ids=lambda v: str(v))
     def test_a_request_is_the_actions_name_and_no_more(self, press, action):
-        """Field 2 would hold the key down: nothing here does."""
+        """Field 2 holds the key down, for the few the game wants held."""
         request = control_request(*press)
-        assert [number for number, _kind, _value in wire_fields(request)] == [1]
+        assert [number for number, _kind, _value in wire_fields(request)] == (
+            [1, 2] if press in HELD else [1])
         assert Message(request).str_at(1) == action
+        assert (Message(request).int_at(2) or 0) == HELD.get(press, 0)
 
     @pytest.mark.parametrize("press", [
         ("v_eject", ""), ("gear", "v_deploy_landing_system"), ("gear", "on"), ("", ""),
@@ -287,14 +343,24 @@ class TestWhatCanBeSent:
             node = parents[node]
         assert ast.unparse(node.func) == "button.pressed.connect"
 
-    def test_nothing_else_in_the_app_presses_a_control(self):
+    def test_a_page_of_the_cockpit_presses_nothing_by_itself(self):
+        """Its keys and a tablet's tap press the tab's controls, and nothing
+        else in the app does."""
         presses = []
         for path, source in _sources():
             tree = ast.parse(source)
             parents = _parents(tree)
             presses += [(path, _where(node, parents)) for node in ast.walk(tree)
                         if isinstance(node, ast.Attribute) and node.attr == "press"]
-        assert presses == [("src/gui/sco_controls.py", "ControlsSection._button")]
+        assert presses == [("src/gui/sco_controls.py", "ControlsSection._button"),
+                           ("src/gui/sco_overlay.py", "BlueprintDrawer._on_page_pressed"),
+                           ("src/gui/sco_tablet.py", "TabletView._take_press")]
+        assert _uses("_on_page_pressed") == [
+            ("src/gui/sco_overlay.py", "BlueprintDrawer.__init__")]
+        assert _uses("_take_press") == [("src/gui/sco_tablet.py", "TabletView._take_action")]
+        assert sorted(set(_uses("key_pressed"))) == [
+            ("src/gui/sco_cockpit_page.py", "Canvas.mousePressEvent"),
+            ("src/gui/sco_cockpit_page.py", "CockpitPage.__init__")]
 
 
 # -- how the game answers ------------------------------------------------------------
@@ -408,6 +474,15 @@ class TestTheGamesOwnOption:
 # -- how the ship stands -------------------------------------------------------------
 
 class TestHowTheShipStands:
+    @pytest.mark.parametrize("ship", [
+        {}, {"quantum_state": "traveling"}, {"power": (("engines", False),)}])
+    def test_an_assist_can_be_set_whatever_the_ship_does(self, ship):
+        """In a jump and without engines ESP does nothing, and is set all the same."""
+        for on in (True, False):
+            stands = control_state("esp", ShipState(switches=(("esp", on),), **ship), None)
+            assert stands == ControlState("on" if on else "off")
+        assert control_state("esp", ShipState(**ship), None) == NO_CONTROL
+
     @pytest.mark.parametrize("ship, state", [
         ({}, ControlState("scm")),
         ({"master_mode": "nav"}, ControlState("nav")),
@@ -599,7 +674,7 @@ class Played:
     and so is whether the game is ready, whether the ship starts its engines at once, and how
     long each of its systems takes to go on or off."""
 
-    metadata, flips = (), ()
+    metadata, flips = (), ("decoupled",)
 
     def __init__(self, tab, rng):
         self.tab, self.rng, self.todo, self.count = tab, rng, [], itertools.count()
@@ -929,21 +1004,6 @@ class TestTheReader:
         assert pump_until(lambda: len(game.pressed) == 5)
         assert game.pressed[2:] == [f"v_mining_use_consumable{n}" for n in (1, 2, 1)]
 
-    @pytest.mark.parametrize("control, choice", [("foot", "helmet"), ("foot", "mobiglas")])
-    def test_a_toggle_is_not_undone_by_an_older_press_of_it(
-            self, reading, game, put_off, control, choice):
-        """The game says nothing back about those. Each time it takes one it
-        switches over, so the last try of the first press would undo the second."""
-        game.first = [3, 3]
-        reading.worker.press_control(control, choice)
-        assert pump_until(lambda: put_off)
-        put_off.pop()()                                         # and asked for once more
-        assert pump_until(lambda: put_off)
-        reading.worker.press_control(control, choice)
-        assert pump_until(lambda: len(game.pressed) == 3)
-        put_off.pop()()
-        assert not pump_until(lambda: len(game.pressed) > 3, 0.4)
-
     @pytest.mark.parametrize("first, then", [
         (("power", "on"), ("weapons", "off")), (("power", "off"), ("shields", "on")),
         (("engines", "off"), ("power", "on"))])
@@ -1067,6 +1127,21 @@ class TestTheReader:
         assert pump_until(lambda: len(game.pressed) == 2)
         put_off.pop()()
         assert pump_until(lambda: game.pressed[2:] == ["v_power_set_weapons_off"])
+
+    @pytest.mark.parametrize("control, choice", [("ship", "dock"), ("foot", "mobiglas")])
+    def test_a_toggle_is_not_undone_by_an_older_press_of_it(
+            self, reading, game, put_off, control, choice):
+        """The game says nothing back about those. Each time it takes one it
+        switches over, so the last try of the first press would undo the second."""
+        game.first = [3, 3]
+        reading.worker.press_control(control, choice)
+        assert pump_until(lambda: put_off)
+        put_off.pop()()                                         # and asked for once more
+        assert pump_until(lambda: put_off)
+        reading.worker.press_control(control, choice)
+        assert pump_until(lambda: len(game.pressed) == 3)
+        put_off.pop()()
+        assert not pump_until(lambda: len(game.pressed) > 3, 0.4)
 
     def test_what_the_tab_shows_comes_with_its_frame(self, reading, game):
         """Not with the next of the few snapshots a second."""
@@ -1223,6 +1298,28 @@ class TestTheReadersThreads:
         worker.later.pop()()
         assert worker._stream.sent[1:] == [THE_LIST["engines", "on"]] and not worker.later
 
+    @pytest.mark.parametrize("by_key", [True, False])
+    def test_a_toggle_the_player_used_meanwhile_is_not_asked_for_again(self, worker, by_key):
+        """Decoupled, which the game was not ready for, and then their own key for it: the second
+        try had the ship coupled again."""
+        worker.press_control("decoupled", "on")
+        worker._stream.answer(3)
+        worker._see(replace(SHIP, switches=(("decoupled", by_key),)), PLAYER)
+        worker.later.pop()()
+        assert len(worker._stream.sent) == (1 if by_key else 2)
+
+    def test_nor_does_one_fail_without_a_ship(self, worker):
+        """Decoupled as they got up: the game was not ready for it, and the next frame had no
+        ship to look at. The second try raised on its timer's thread, and the tab never heard."""
+        told = []
+        worker.control_answered.connect(lambda *answer: told.append(answer))
+        worker.press_control("decoupled", "on")
+        worker._stream.answer(3)
+        worker._see(None, WALKING)
+        worker.later.pop()()
+        worker._stream.answer()
+        assert told == [("decoupled", "on", True, False)]
+
 
 # -- the Controls tab -------------------------------------------------------------------
 
@@ -1231,9 +1328,10 @@ class Tab(ControlsSection):
 
     def __init__(self):
         super().__init__()
-        self.sent, self.now = [], 100.0
+        self.sent, self.now, self.changes = [], 100.0, 0
         self._clock = lambda: self.now
         self.control_pressed.connect(lambda *press: self.sent.append(press))
+        self.changed.connect(lambda: setattr(self, "changes", self.changes + 1))
 
     def show_ship(self, ship=SHIP, player=PLAYER, **changes):
         self.status = STATUS_LIVE
@@ -1309,13 +1407,15 @@ def _fit_the_drawer(folder: str) -> None:
 SHIP_CONTROLS = {"mode", "gear", "lights", "operator", "power", "weapons", "engines", "shields"}
 MINING = {control for control in ACTIONS if control.startswith("mining")}
 SALVAGE = {control for control in ACTIONS if control.startswith("salvage")}
-# Those with a button, which Flight has none of.
-ON_THE_TAB = [press for press in THE_LIST if press != ("operator", "flight")]
+# The tab's own. The others are on the cockpit's pages alone.
+ON_THE_TAB = [press for press in THE_LIST
+              if press[0] in SHIP_CONTROLS | MINING | SALVAGE | {"foot", "emote"}
+              and press != ("operator", "flight")]          # which has no button
 
 
 class TestWhatTheTabShows:
     def test_how_the_ship_stands(self, tab):
-        assert {control: tab.look(control) for control in STATED} == {
+        assert {control: tab.look(control) for control in SHIP_CONTROLS} == {
             "mode": "scm* nav", "gear": "up* down", "lights": "off* on",
             "operator": "combat* scanning quantum mining salvage refuel",
             "power": "off on*", "weapons": "off on*", "engines": "off on*", "shields": "off on*"}
@@ -1659,6 +1759,14 @@ class TestAPress:
         tab.show_ship()
         assert tab.look("gear") == "up* down" and tab.note == tr("sco.controls_refused")
 
+    def test_a_tablet_hears_when_the_modes_own_controls_come(self, tab):
+        """The mode is lit since the press: only its controls are new."""
+        tab.click("operator", "mining")
+        tab.answered("operator", "mining", True, False)
+        before = tab.changes
+        tab.show_ship(player=doing("mining"))
+        assert tab.shows() == SHIP_CONTROLS | MINING and tab.changes > before
+
     def test_the_last_of_several_quick_ones_counts(self, tab):
         """On, off and on again before the ship has followed any of them."""
         for choice in ("on", "off", "on"):
@@ -1733,6 +1841,47 @@ class TestAPress:
         tab.show_ship(**ship | {"power": powered(shield_generators=shields, weapons=False)})
         assert tab.note == says and not tab._waiting
 
+    def test_a_toggle_is_asked_for_once_until_the_ship_has_followed(self, tab):
+        """Two on their way leave it by the moment."""
+        assert TOGGLED == ("esp", "proximity", "decoupled")
+        tab.show_ship(switches=(("decoupled", True), ("gravity", True)))
+        for choice in ("off", "on", "off"):
+            tab.now += REPEAT_S + 0.1
+            tab.press("decoupled", choice)
+            tab.press("gravity", choice)                   # one with an action for each way
+        assert tab.sent == [
+            ("decoupled", "off"), ("gravity", "off"), ("gravity", "on"), ("gravity", "off")]
+        assert tab.showing("decoupled") == "off"
+        tab.answered("decoupled", "off", True, False)
+        tab.show_ship(switches=(("decoupled", False),))
+        tab.press("decoupled", "on")
+        assert tab.sent[-1] == ("decoupled", "on")
+
+    def test_two_quick_presses_on_a_toggle_are_one(self, tab):
+        """A double click asked for the way back as well: the ship was as before again, or the
+        tab said for nothing that the game refused."""
+        tab.show_ship(switches=(("decoupled", False),))
+        tab.now += 1
+        tab.press("decoupled", "on")
+        tab.answered("decoupled", "on", True, False)
+        tab.show_ship(switches=(("decoupled", True),))
+        for wait in (0.15, 0.1):
+            tab.now += wait
+            tab.press("decoupled", "off")
+        assert tab.sent == [("decoupled", "on")] and tab.showing("decoupled") == "on"
+        tab.now += TOGGLED_S
+        tab.press("decoupled", "off")
+        assert tab.sent[1:] == [("decoupled", "off")]
+
+    @pytest.mark.parametrize("control", ["locks", "esp", "proximity"])
+    def test_what_the_game_does_not_do_is_never_sent(self, tab, control):
+        """It says OK to it and nothing comes of it. What it reads still counts."""
+        assert control in CIG_BUGS
+        tab.show_ship(switches=(("esp", True), ("proximity", True)), doors_locked=True)
+        for choice in ("off", "on"):
+            tab.press(control, choice)
+        assert tab.sent == [] and tab.note == "" and tab.showing(control) == "on"
+
     def test_all_power_off_goes_at_once(self, tab):
         tab.click("power", "off")
         assert tab.sent == [("power", "off")] and tab.look("power") == "off* on"
@@ -1802,6 +1951,15 @@ class TestAPress:
             tab.click("operator", mode)
             assert tab.sent[1:] == [("operator", mode)]
         tab.deleteLater()
+
+    def test_one_left_on_a_tablet_that_the_ship_is_out_of_already(self, tab):
+        """Its page is a moment behind the ship."""
+        for master, mode in (("scm", "combat"), ("nav", "quantum"), ("scm", "missile"),
+                             ("scm", "flight")):
+            tab.show_ship(master_mode=master, player=doing(mode))
+            before = tab.look("operator")
+            tab.press("operator", OFF)
+            assert tab.sent == [] and tab.look("operator") == before and tab.note == ""
 
     def test_each_master_mode_has_one_of_its_own_to_go_back_to(self, tab):
         for master, before, back in (("nav", "quantum", "quantum"), ("scm", "combat", "combat"),
@@ -2079,6 +2237,52 @@ class TestAPress:
         assert [record.getMessage() for record in caplog.records] == [
             "Game controls: gear down: the ship did not follow, it reads up"]
 
+    def test_and_both_flags_of_a_flight_setting(self, tab, caplog):
+        """Which of the two is the switch was found out in game."""
+        gravity = {"switches": (("gravity", True),),
+                   "flags": (("gsafe", True, True), ("gravity", True, False))}
+        tab.show_ship(**gravity)
+        tab.press("gravity", "off")
+        tab.now += CHANGE_WAIT_S + 0.1
+        with caplog.at_level(logging.INFO, "src.gui.sco_controls"):
+            tab.show_ship(**gravity)
+        assert [record.getMessage() for record in caplog.records] == [
+            "Game controls: gravity off: the ship did not follow, it reads on"
+            " (enabled True, active False)"]
+
+    @pytest.mark.parametrize("landed, says", [
+        (True, "That doesn't work while landed."), (False, None), (None, None)])
+    def test_the_speed_limiter_on_the_ground(self, tab, landed, says):
+        """The game blocks it there, for as long as the ship is landed."""
+        refused = tr("sco.controls_refused")
+        tab.show_ship(landed=landed, switches=(("limiter", True), ("gravity", True)))
+        for control, choice in (("limiter", "off"), ("limit", "less"), ("limit", "more")):
+            tab.press(control, choice)
+            tab.answered(control, choice, False, False)
+            assert tab.note == (says or refused)
+        # Only that, and not where the game takes no controls at all.
+        tab.press("gravity", "off")
+        tab.answered("gravity", "off", False, False)
+        assert tab.note == refused
+        tab.answered("limit", "more", False, True)
+        assert tab.note == tr("sco.controls_actions_off")
+
+    @pytest.mark.parametrize("control, choice, mode, says", [
+        ("scan", "scan", "scanning", "Scanning"), ("scan", "wider", "scanning", "Scanning"),
+        ("mining", "modes", "mining", "Mining"), ("mining_module", "2", "mining", "Mining"),
+        *((control, next(iter(ACTIONS[control])), "salvage", "Salvage")
+          for control in ACTIONS if control.startswith("salvage_"))])
+    def test_one_of_another_operator_mode_says_which(self, tab, control, choice, mode, says):
+        """Scan is on the Mining page, and the game has it in Scanning alone."""
+        for doing_now, line in (("combat", f"You need to be in {says} mode."),
+                                (mode, tr("sco.controls_refused"))):
+            tab.show_ship(player=doing(doing_now))
+            tab.press(control, choice)
+            assert tab.sent.pop() == (control, choice)      # the game is asked all the same
+            tab.answered(control, choice, False, False)
+            assert tab.note == line
+            tab.now += 1
+
     def test_the_next_ship_may_have_guns(self, tab):
         """What the last one was in goes with it."""
         for there, back in ((["combat"], "combat"), (["flight"], "flight"), ([], "combat")):
@@ -2182,6 +2386,22 @@ class TestAPress:
         tab.answered("gear", "down", True, False)
         tab.show_ship()
         assert tab.sent == []
+
+    def test_a_tablet_hears_of_what_changed_and_of_nothing_else(self, tab):
+        """``changed`` is what has the page read again."""
+        before = tab.changes
+        tab.show_ship(speed=250.0)
+        tab.show_ship(speed=251.0)
+        assert tab.changes == before
+        for change in (lambda: tab.click("lights", "on"),
+                       lambda: tab.answered("lights", "on", False, False),
+                       lambda: tab._note_timer.timeout.emit(),
+                       lambda: tab.show_ship(gear="deploying"),
+                       lambda: tab.show_ship(player=doing("mining")), tab.walk,
+                       lambda: tab.set_status(STATUS_OFF)):
+            before = tab.changes
+            change()
+            assert tab.changes > before
 
     def test_the_line_shows_wherever_the_tab_is_scrolled_to(self, qapp, english_ui):
         """Salvage is taller than the drawer: the line is under what scrolls."""
@@ -2326,6 +2546,14 @@ class TestTheDrawer:
         assert pump_until(lambda: len(flying.done) == 1 + len(sent))
         assert flying.done == [77, *sent]
         assert not pump_until(lambda: len(flying.done) > 1 + len(sent), 0.1)
+
+    def test_a_tablets_tap_leaves_the_focus_alone(self, flying):
+        """The player may be typing in the drawer's search box."""
+        flying.drawer.controls.by_tablet = True
+        for control, choice in (("gear", "down"), ("operator", "quantum")):
+            flying.drawer.controls._buttons[control][choice].click()
+        assert flying.done == [("gear", "down")]
+        assert not pump_until(lambda: len(flying.done) > 1, 0.1)
 
     def test_by_way_of_another_window_of_the_overlay(self, flying, monkeypatch):
         """A tab dragged out of the drawer takes the focus from the drawer,
@@ -2517,13 +2745,15 @@ class TestTheWindow:
         one to another PC, and never this one."""
         settings.set_sco_game_controls(controls)
         settings.set_sco_option(CONTROLS_SWITCH, its_tab)
+        settings.set_sco_tablet_controls(True)
         window = MagicMock()
         MainWindow._apply_sco_options(window)
         [options] = window._sco_overlay.set_options.call_args.args
         assert options[CONTROLS_SWITCH] is shown
+        window._sco_overlay.drawer.set_controls_allowed.assert_called_once_with(controls, True)
 
 
-# -- the switch ----------------------------------------------------------------------------
+# -- the two switches ---------------------------------------------------------------------
 
 @pytest.fixture
 def overlay_tab(qapp, english_ui, settings):
@@ -2533,13 +2763,15 @@ def overlay_tab(qapp, english_ui, settings):
     tab.deleteLater()
 
 
-class TestTheSwitch:
-    def test_it_starts_off_and_stays_on_this_pc(self, settings):
-        assert not settings.get_sco_game_controls()
+class TestTheSwitches:
+    def test_both_start_off_and_stay_on_this_pc(self, settings):
+        assert not settings.get_sco_game_controls() and not settings.get_sco_tablet_controls()
         settings.set_sco_game_controls(True)
-        assert settings.SCO_GAME_CONTROLS in settings.PROFILE_EXCLUDE_KEYS
+        settings.set_sco_tablet_controls(True)
+        own = {settings.SCO_GAME_CONTROLS, settings.SCO_TABLET_CONTROLS}
+        assert own <= settings.PROFILE_EXCLUDE_KEYS
         for shared in (settings.export_all_values(), settings.smart_sync_settings_values()):
-            assert settings.SCO_GAME_CONTROLS not in shared
+            assert not own & set(shared)
 
     def test_turning_it_on_saves_it_and_brings_its_tab(self, overlay_tab, settings):
         changed = []
@@ -2582,11 +2814,33 @@ class TestTheSwitch:
         # Greyed with telemetry off, and kept.
         assert not overlay_tab._game_controls.isEnabled() and overlay_tab._game_controls.isChecked()
 
+    def test_the_tablets_own_needs_both_boxes(self, overlay_tab, settings):
+        box, asked = overlay_tab.tablet_box, []
+        overlay_tab.options_changed.connect(
+            lambda: asked.append(settings.get_sco_tablet_controls()))
+        assert not box.controls_switch.isEnabled()
+        box.switch.setChecked(True)
+        assert not box.controls_switch.isEnabled()                       # no game controls yet
+        overlay_tab._read_telemetry.setChecked(True)
+        overlay_tab._game_controls.setChecked(True)
+        assert box.controls_switch.isEnabled() and not box.controls_switch.isChecked()
+        asked.clear()
+        box.controls_switch.setChecked(True)
+        assert asked == [True]                                           # and the drawer hears
+        overlay_tab._game_controls.setChecked(False)
+        assert not box.controls_switch.isEnabled() and box.controls_switch.isChecked()
+        overlay_tab._game_controls.setChecked(True)
+        box.switch.setChecked(False)
+        assert not box.controls_switch.isEnabled()
+
     def test_the_words(self, overlay_tab):
         assert overlay_tab._game_controls.text() == "Enable game controls"
+        assert overlay_tab.tablet_box.controls_switch.text() == (
+            "Enable game controls on the tablet view")
         i18n.set_language("german")
         overlay_tab.retranslate_ui()
         assert overlay_tab._game_controls.text() == "Spielsteuerung aktivieren"
+        assert overlay_tab.tablet_box.controls_hint.text() == tr("overlay.tablet_controls_hint")
         assert overlay_tab._telemetry_links[CONTROLS_SWITCH].text() == tr("overlay.needs_controls")
 
 
@@ -2597,13 +2851,17 @@ def _ui(language) -> dict:
 
 
 @pytest.mark.parametrize("language", LANGUAGES)
-def test_the_documents_name_the_switch_as_the_tab_does(language):
-    """What is sent, when, and what the game itself has to allow."""
+def test_the_documents_name_both_switches_as_the_tab_does(language):
+    """Legal and Help on each, the FAQ and About on the first: what is sent,
+    when, and what the game itself has to allow."""
     folder = REPO / "docs" if language == "english" else REPO / "languages" / language
-    name = _ui(language)["overlay"]["game_controls"]
-    controls = f"**{name.get('ht') or name['at']}**"
+    overlay = _ui(language)["overlay"]
+    controls, tablet = (f"**{overlay[key].get('ht') or overlay[key]['at']}**"
+                        for key in ("game_controls", "tablet_controls"))
     text = {name: (folder / f"{name}.md").read_text(encoding="utf-8")
             for name in ("LEGAL", "HELP", "FAQ", "ABOUT")}
     assert all(controls in words for words in text.values())
+    assert tablet in text["LEGAL"] and tablet in text["HELP"]
     assert "**Game Telemetry Actions**" in text["LEGAL"]
     assert text["HELP"].count("**Game Telemetry Actions**") == 2
+    assert text["HELP"].count(overlay["tablet_view"].get("ht") or overlay["tablet_view"]["at"]) == 2

@@ -215,19 +215,22 @@ def column_side(drawer_edge: str, same_screen: bool) -> str:
     return "left" if same_screen and drawer_edge == "right" else "right"
 
 
-def arranged_state(names: list[str], mode: str, screen_key: str,
-                   game: Optional[QScreen], drawer_edge: str) -> DetachedTabs:
+def arranged_state(names: list[str], mode: str, screen_key: str, game: Optional[QScreen],
+                   drawer_edge: str, before: Optional[DetachedTabs] = None) -> DetachedTabs:
     """The detached state with the windows *names* arranged as *mode* on the
     screen saved as *screen_key* (``GAME_SCREEN``: *game*, the screen the
-    overlay works on, None for the primary screen). Empty with no screen."""
+    overlay works on, None for the primary screen). Any other window is where
+    it was *before*. Empty with no screen."""
     game = game or QGuiApplication.primaryScreen()
     screen = chosen_screen(screen_key, game)
     if screen is None or not names:
         return DetachedTabs(arrangement=mode, screen=screen_key)
     side = column_side(drawer_edge, screen is game)
     rects = arrange_rects(screen.availableGeometry(), mode, len(names), side)
-    return DetachedTabs({name: (r.x(), r.y(), r.width(), r.height())
-                         for name, r in zip(names, rects)}, mode, screen_key)
+    before = before or DetachedTabs()
+    tabs = {**before.tabs, **{name: (r.x(), r.y(), r.width(), r.height())
+                              for name, r in zip(names, rects)}}
+    return DetachedTabs(tabs, mode, screen_key, before.full - set(names))
 
 
 def new_window_rect(already: int, screen: Optional[QScreen], drawer_edge: str) -> QRect:

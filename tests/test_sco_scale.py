@@ -4,7 +4,8 @@ its own, and on a tablet, fills the room it has.
 The sums (``src/utils/sco_scale.py``, and the tablet page's own copy,
 ``assets/tablet/fit.js``, run here in Qt's JavaScript engine), the pieces a tab
 is made of (``src/gui/sco_scale.py``), a real drawer's tabs in windows of many
-sizes, what a tablet is told, and the option with its tick box.
+sizes, what a tablet is told, and the option with its tick box. The cockpit's pages
+lay themselves out: ``tests/test_sco_cockpit.py`` has their sizes.
 """
 
 from __future__ import annotations
@@ -28,11 +29,11 @@ from PyQt6.QtWidgets import (
 from src.gui import sco_scale as ss
 from src.gui import sco_telemetry as gt
 from src.gui.overlay_tab import OverlayTab
+from src.gui.sco_cockpit import PAGES
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE, DETACHED_MIN_SIZE
 from src.gui.sco_order import TICK_HEIGHT, StepSlider
 from src.gui.sco_overlay import (
-    CONTROLS_TAB, CRAFTING_CRAFT, CRAFTING_MODES, SECTION_ICONS, BlueprintDrawer, OverlayColors,
-    ScoOverlay,
+    CRAFTING_CRAFT, CRAFTING_MODES, SECTION_ICONS, BlueprintDrawer, OverlayColors, ScoOverlay,
 )
 from src.gui.sco_tablet import Snapshot, TabletView, page_files
 from src.utils import uex_commodities as uc
@@ -54,6 +55,9 @@ pytestmark = pytest.mark.unit
 
 TABLET_PAGE = Path(__file__).resolve().parents[1] / "assets" / "tablet"
 TELEMETRY = ("ship", "player", "info")
+# The tabs of labels, lists and buttons, and those of them that a tablet has.
+WIDGET_TABS = [name for name in SECTION_ICONS if name not in PAGES]
+ON_A_TABLET = ("minerals", "crafting", "finder", "commodity", "info")
 
 
 # -- the sums ----------------------------------------------------------------------
@@ -211,43 +215,6 @@ def test_the_page_cuts_a_long_list_without_trying_every_way_either(fit):
     assert not fit.engine.evaluate(
         f"Fit.splitBlocks(new Proxy({json.dumps(heights)}, {count}), 4, 14)").isError()
     assert 0 < fit.engine.globalObject().property("looks").toInt() < 300 * len(heights)
-
-
-def test_ship_player_and_info_show_at_once_or_keep_their_size_and_scroll(fit):
-    rng = random.Random(4)
-    size = {"column": 420, "gap": 14, "between": 28, "across": 28, "down": 24,
-            "box": {"across": 22, "down": 50, "gap": 14}}
-    shown = scrolled = 0
-    for _ in range(200):
-        boxes = [[rng.randint(40, 240) for _ in range(rng.randint(1, 6))] for _ in range(3)]
-        width, height, beside = rng.randint(360, 2600), rng.randint(360, 1500), rng.random() < 0.5
-        best = fit("bestBoxes", boxes, size, width, height, 0.65, beside)
-        for box, runs in zip(boxes, best["runs"]):
-            assert [i for run in runs for i in run] == list(range(len(box)))
-        tall = [_tallest(box, runs, 14) + 50 for box, runs in zip(boxes, best["runs"])]
-        wide = [len(runs) * 420 + (len(runs) - 1) * 28 + 22 for runs in best["runs"]]
-        across = (max(wide) if best["stacked"] else sum(wide) + 28) + 28
-        down = (sum(tall) + 28 if best["stacked"] else max(tall)) + 24
-        if across * best["zoom"] <= width + 0.01 and down * best["zoom"] <= height + 0.01:
-            shown += 1
-            assert 0.65 <= best["zoom"] <= LARGEST_SCALE and not best["scroll"]
-        else:
-            scrolled += 1
-            assert best["zoom"] == 1 and best["scroll"] and best["stacked"] == (not beside)
-            assert all(len(runs) == 1 for runs in best["runs"])
-    assert shown > 20 and scrolled > 20                 # both were tried
-
-
-def test_the_three_at_once_go_small_enough_for_the_theme_with_the_largest_headings(fit):
-    """Drake's. The heights are what the page measured in it, and the room what
-    a 1280x800 tablet has under the tabs: they scrolled at their usual size."""
-    script = (TABLET_PAGE / "tablet.js").read_text(encoding="utf-8")
-    [least] = [float(value) for value in re.findall(r"const LEAST_AT_ONCE = ([\d.]+);", script)]
-    boxes = [[516, 104, 88, 136, 170], [200, 142, 142, 115], [404, 186, 197, 142, 115]]
-    size = {"column": 420, "gap": 14, "between": 28, "across": 28, "down": 24,
-            "box": {"across": 22, "down": 58, "gap": 14}}
-    best = fit("bestBoxes", boxes, size, 1280, 736, least, True)
-    assert not best["scroll"] and least <= best["zoom"] < 0.65
 
 
 def test_a_list_on_a_phone_or_a_tablet_keeps_its_size_and_a_monitor_draws_it_larger(fit):
@@ -775,6 +742,7 @@ def still_clock(monkeypatch):
 @pytest.fixture
 def drawer(qapp, english_ui, tmp_profile, still_clock):
     made = BlueprintDrawer()
+    made.set_sections(SECTION_ICONS)
     _fill(made)
     made.show_docked()
     made.set_detached_visible(True)
@@ -818,7 +786,7 @@ def test_with_the_option_off_a_window_changes_nothing(drawer):
     assert "font-size" not in ss.font_css(window.scale)
 
 
-@pytest.mark.parametrize("name", SECTION_ICONS)
+@pytest.mark.parametrize("name", WIDGET_TABS)
 def test_every_tab_grows_with_its_window(drawer, name):
     drawer.set_scale_with_window(True)
     window = _undock(drawer, name)
@@ -1207,8 +1175,9 @@ def _without_ids(node):
     return [_without_ids(part) for part in node] if isinstance(node, list) else node
 
 
-@pytest.mark.parametrize("name", [name for name in SECTION_ICONS if name != CONTROLS_TAB])
+@pytest.mark.parametrize("name", ON_A_TABLET)
 def test_a_tablet_reads_a_tab_the_same_however_a_window_shows_it(drawer, name):
+    assert tuple(drawer.tablet_pages()) == ON_A_TABLET
     page = drawer.tablet_pages()[name]
     before = _without_ids(Snapshot(drawer.colors).page_node(page))
     drawer.set_scale_with_window(True)
@@ -1223,13 +1192,15 @@ def test_a_tablet_is_told_where_the_blocks_and_the_controls_are(drawer):
     def blocks_of(name):
         return Snapshot(drawer.colors).page_node(pages[name])
 
-    ship = blocks_of("ship")
-    assert [start for start, _number in ship["blocks"]] == sorted(
-        {start for start, _number in ship["blocks"]}) and ship["blocks"][0] == [0, 0]
-    # The quantum group comes up between two others, each keeping its number.
-    _live(drawer, JUMP)
-    jumping = blocks_of("ship")
-    numbers, more = ([number for _start, number in node["blocks"]] for node in (ship, jumping))
+    # The hangars come up between two others, each keeping its number.
+    drawer.set_hidden_readings({
+        gt.reading_id("info", "hangar", row) for row in ("countdown", "next", "then", "synced")})
+    without = blocks_of("info")
+    assert [start for start, _number in without["blocks"]] == sorted(
+        {start for start, _number in without["blocks"]}) and without["blocks"][0] == [0, 0]
+    drawer.set_hidden_readings(())
+    numbers, more = ([number for _start, number in node["blocks"]]
+                     for node in (without, blocks_of("info")))
     assert set(numbers) < set(more) and more == sorted(more) and len(more) == len(numbers) + 1
     first, middle, last = blocks_of("commodity")["panes"]
     kids = blocks_of("commodity")["kids"]
@@ -1237,16 +1208,17 @@ def test_a_tablet_is_told_where_the_blocks_and_the_controls_are(drawer):
 
 
 def test_a_tablet_is_told_whether_to_scale(drawer):
-    view, pages = TabletView(drawer), drawer.tablet_pages()
-    assert view.meta(pages)["scale"] is False
+    view = TabletView(drawer)
+    assert view.meta()["scale"] is False
     drawer.set_scale_with_window(True)
-    assert view.meta(pages)["scale"] is True
+    assert view.meta()["scale"] is True
     view.deleteLater()
 
 
 def test_the_page_has_its_sums_before_it_draws():
     html = (TABLET_PAGE / "index.html").read_text(encoding="utf-8")
-    assert 0 < html.index('src="/fit.js"') < html.index('src="/tablet.js"')
+    for script in ("fit.js", "cockpit.js", "taps.js"):
+        assert 0 < html.index(f'src="/{script}"') < html.index('src="/tablet.js"')
     files = page_files()                                # and gets all it asks for
     assert set(re.findall(r'(?:src|href)="(/[^"]+)"', html)) <= set(files)
     assert files["/fit.js"] == (TABLET_PAGE / "fit.js").read_bytes()
@@ -1272,18 +1244,11 @@ def test_the_page_counts_on_the_sizes_its_style_sheet_gives():
     across, down = number("PAGE_ACROSS") // 2, number("PAGE_DOWN") // 2
     assert _rule(css, ".fit #page") == f"padding: {down}px {across}px;"
     [size] = re.findall(r"const SIZE = \{(.*?)\};", script, re.DOTALL)
-    column, gap, between, box_across, box_gap = (int(value) for value in re.fullmatch(
-        r"\s*column: (\d+), gap: (\d+), between: (\d+), across: PAGE_ACROSS, down: PAGE_DOWN,"
-        r"\s*box: \{ across: (\d+), gap: (\d+) \}\s*", size).groups())
+    _column, gap, between = (int(value) for value in re.fullmatch(
+        r"\s*column: (\d+), gap: (\d+), between: (\d+), across: PAGE_ACROSS, down: PAGE_DOWN\s*",
+        size).groups())
     assert f"gap: {between}px;" in _rule(css, ".fitcols")
     assert f"gap: {gap}px;" in _rule(css, ".fitcol")
-    assert _rule(css, ".combined").startswith(f"display: grid; gap: {box_gap}px;")
-    section = _rule(css, ".combined > section")
-    border, padding = (int(re.search(rf"{part}: (\d+)px", section)[1])
-                       for part in ("border", "padding"))
-    assert box_across == 2 * (border + padding)
-    # The ring is as large in any column as in the one it is measured in.
-    assert f"min(80%, {column * 8 // 10}px)" in _rule(css, ".fit .rosebox, .fit .combined .rosebox")
     panes = _rule(css, ".panes")
     assert f"{number('LIST_COLUMN')}px minmax(0, 1fr); gap: {number('PANES_BETWEEN')}px;" in panes
     assert f"gap: {number('LIST_BETWEEN')}px;" in _rule(css, ".listcols")

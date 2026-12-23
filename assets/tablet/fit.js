@@ -1,7 +1,8 @@
-// How large the tablet page draws a tab for the screen it is on, and in how
-// many columns (Scale tabs with window size when undocked). Only sums, nothing of
-// the page itself: tablet.js measures and draws. src/utils/sco_scale.py works the
-// same out for a tab in a window on the PC, and a test holds the two together.
+// How the tablet page suits the screen it is on: how large it is drawn and in
+// what shape, and with Scale tabs with window size when undocked how large a tab
+// is and in how many columns. Only sums, nothing of the page itself: tablet.js
+// measures and draws. src/utils/sco_scale.py works the same out for a tab in a
+// window on the PC, and a test holds the two together.
 "use strict";
 var Fit = (() => {
   const LARGEST = 4;
@@ -10,6 +11,78 @@ var Fit = (() => {
   const TABLET = 1280 * 800;
   // The least a list keeps across, so a phone's never runs out of room.
   const NARROWEST = 360;
+  // The tablet the cockpit's pages are laid out for, lying down or upright. They
+  // are drawn larger on a larger screen, and on a smaller tablet as much smaller
+  // as a finger can still use. A phone gets them at their usual size, to scroll.
+  const LONG = 1180;
+  const SHORT = 820;
+  const SMALLEST = 0.85;
+  const PHONE = 500;           // a screen's shorter side, under which it is one
+  // Room for a page's panels beside each other, and for two of them at all.
+  const LYING = 780;
+  const NARROW = 560;
+  const RAIL = 104;            // the tabs, at the side of a screen lying down
+
+  // An older browser (Safari until late in 2025) measures what is zoomed in pixels of its
+  // own. How many of them go to one of the screen's, for a button that is *wide* by its box
+  // and *own* by itself, drawn *zoom* times as large: 1 in any other browser.
+  const pixels = (wide, own, zoom) => (Math.abs(wide / own - 1) < Math.abs(wide / own - zoom) ? 1 / zoom : 1);
+
+  // How the page stands on a screen: *zoom* is how large it is drawn; the tabs are
+  // at the *side*, or at the bottom; a page's panels lie beside each other
+  // (*lying*), or go under each other two to a line, or on a *narrow* screen one;
+  // *low* is one with little height for them.
+  function shape(width, height) {
+    const least = Math.min(width, height);
+    const phone = least < PHONE;
+    const zoom = phone ? 1 : Math.max(SMALLEST,
+      Math.min(Math.max(width, height) / LONG, least / SHORT, LARGEST));
+    const side = width >= height;
+    const across = width / zoom - (side ? RAIL : 0);
+    return { zoom, side, phone, lying: side && !phone && across >= LYING, narrow: across < NARROW,
+      low: side && height / zoom < 700 };
+  }
+
+  // What a block of the cockpit's is made of, its keys and its lights: the gap
+  // between two, the least and the most one is tall, how much wider than tall it
+  // looks best, and the least one is wide: a key as its longest word says (0).
+  const KEY = { gap: 8, short: 72, tall: 132, shape: 1.25, icon: 38, least: 0 };
+  const LAMP = { gap: 6, short: 38, tall: 72, shape: 1.6, icon: 0, least: 46 };
+
+  // How many of a block's *count* keys, or lights, go side by side, where
+  // *fitting* do at most: as many as leave none by itself in the last row, or fewer
+  // in more rows, all of them full, where *height* gives those a better shape.
+  function keysAcross(count, fitting, width, height, piece = KEY) {
+    const each = (rows) => Math.ceil(count / rows);
+    const least = each(Math.max(fitting, 1));
+    let best = each(least);
+    let nearest = Infinity;
+    for (let rows = least; rows <= count; rows += 1) {
+      const across = each(rows);
+      const tall = Math.min((height - piece.gap * (rows - 1)) / rows, piece.tall);
+      if (rows > least && (across * rows !== count || tall < piece.short)) continue;
+      const wide = (width - piece.gap * (across - 1)) / across;
+      const off = Math.abs(Math.log(Math.max(wide, 1) / Math.max(tall, 1) / piece.shape));
+      if (off < nearest) {
+        best = across;
+        nearest = off;
+      }
+    }
+    return best;
+  }
+
+  // The smallest letters of a place's name.
+  const LEAST_NAME = 20;
+
+  // How large a place's name is written in *width*, where a short one has letters of
+  // *big*: as large as goes on one line, or on two of half the height, so that a long
+  // one takes no more of it. *wide* says how wide a text is in the big ones.
+  function nameSize(name, wide, width, big) {
+    const words = name.split(" ");
+    const halves = words.map((_, i) => Math.max(wide(words.slice(0, i).join(" ")), wide(words.slice(i).join(" "))));
+    const size = (lines, widest) => Math.min(big / lines, big * 0.98 * width / Math.max(widest, 1));
+    return Math.max(size(1, wide(name)), size(2, Math.min(...halves)), LEAST_NAME);
+  }
 
   function runHeight(heights, run, gap) {
     return run.reduce((sum, i) => sum + heights[i], 0) + gap * Math.max(run.length - 1, 0);
@@ -77,41 +150,6 @@ var Fit = (() => {
     return { runs: best.runs, zoom: Math.max(best.zoom, least), scroll: best.zoom < least };
   }
 
-  // Several tabs at once, each a box of blocks with *size*.box around it: side
-  // by side, a tall one in more columns than a short one, or one under another
-  // on an upright screen. Each box's runs, whichever lets them be largest, which
-  // may be smaller than usual down to *least*. Where not even that shows them
-  // all they keep their usual size, side by side when *beside*, and *scroll*.
-  function bestBoxes(boxes, size, width, height, least, beside) {
-    let best = null;
-    const weigh = (stacked, runs) => {
-      const tall = runs.map((run, i) => tallestOf(boxes[i], run, size.gap) + size.box.down);
-      const wide = runs.map((run) => run.length * size.column
-        + (run.length - 1) * size.between + size.box.across);
-      const gaps = (boxes.length - 1) * size.box.gap;
-      const sum = (lengths) => lengths.reduce((a, b) => a + b, 0) + gaps;
-      const across = width / ((stacked ? Math.max(...wide) : sum(wide)) + size.across);
-      const down = height / ((stacked ? sum(tall) : Math.max(...tall)) + size.down);
-      const zoom = Math.min(across, down, LARGEST);
-      if (!best || zoom > best.zoom + 1e-6) best = { stacked, runs, zoom, scroll: false };
-      return tall;
-    };
-    const columns = boxes.map(() => 1);
-    for (;;) {
-      const runs = boxes.map((heights, i) => splitBlocks(heights, columns[i], size.gap));
-      const tall = weigh(false, runs);
-      const tallest = tall.indexOf(Math.max(...tall));
-      if (columns[tallest] >= Math.min(MOST_COLUMNS, boxes[tallest].length)) break;
-      columns[tallest] += 1;
-    }
-    for (let count = 1; count <= MOST_COLUMNS; count += 1) {
-      weigh(true, boxes.map((heights) => splitBlocks(heights, count, size.gap)));
-    }
-    if (best.zoom >= least) return best;
-    return { stacked: !beside, runs: boxes.map((heights) => splitBlocks(heights, 1, size.gap)), zoom: 1,
-      scroll: true };
-  }
-
   // How large a list is drawn: as the screen is against a tablet's, whichever
   // way up it is held, since there is always more of a list to show.
   function listZoom(width, height) {
@@ -126,5 +164,6 @@ var Fit = (() => {
     return Math.max(1, Math.min(most, Math.ceil(rows / Math.max(room, 1))));
   }
 
-  return { LARGEST, runHeight, splitBlocks, bestColumns, bestBoxes, listZoom, listColumns };
+  return { pixels, LARGEST, KEY, LAMP, LEAST_NAME, shape, keysAcross, nameSize, runHeight, splitBlocks, bestColumns,
+    listZoom, listColumns };
 })();

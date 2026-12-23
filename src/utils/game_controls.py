@@ -3,14 +3,15 @@
 The game's telemetry service (``sc_telemetry``) has a call beside the feed,
 ``TriggerGameAction``, that does one of the game's own actions. The overlay
 drawer's Controls tab uses it for the ship's controls, those of mining and
-salvage, and a few on foot, once the player turns on **Enable game controls**
+salvage, and a few on foot, and the tablet view's cockpit for more of the
+ship's, once the player turns on **Enable game controls**
 (``AppSettings.SCO_GAME_CONTROLS``, off by default) and the game's own **Game
 Telemetry Actions** option.
 
 What holds it to that:
 
-* ``ACTIONS`` is every action there is here, 79 of them, each a choice of one
-  of the tab's controls. ``control_request`` makes the call's message from a
+* ``ACTIONS`` is every action there is here, 123 of them, each a choice of one
+  of the controls. ``control_request`` makes the call's message from a
   control and a choice, never from an action's name, so nothing else can be
   asked for: no weapon fires, no cargo is dropped, nothing ejects or
   self-destructs.
@@ -34,7 +35,7 @@ from typing import Callable, Optional
 
 from src.utils.game_profile import read_profile_attribute
 from src.utils.sc_telemetry import (
-    Message, PlayerState, ShipState, TelemetryDecodeError, enc_str, grpc_code,
+    Message, PlayerState, ShipState, TelemetryDecodeError, enc_int, enc_str, grpc_code,
     read_profile_passphrase,
 )
 from src.utils.ship_top_views import top_view_name, top_view_path
@@ -70,8 +71,48 @@ ACTIONS = {
     # The game's action says thrusters, its reading engines: one and the same.
     "engines": {"off": "v_power_set_thrusters_off", "on": "v_power_set_thrusters_on"},
     "shields": {"off": "v_power_set_shields_off", "on": "v_power_set_shields_on"},
-    # From here on the game sends no reading of how a control stands. In
-    # mining mode: "modes" swaps the laser between fracturing and extraction.
+    # On the tablet view's cockpit pages alone, from here to "night": each has
+    # a reading too, and is there only while the pilot can use it.
+    "vtol": {"off": "v_vtol_off", "on": "v_vtol_on"},
+    "wings": {"off": "v_transform_retract", "on": "v_transform_deploy"},
+    "doors": {"off": "v_close_all_doors", "on": "v_open_all_doors"},
+    "locks": {"off": "v_unlock_all_doors", "on": "v_lock_all_doors"},
+    "limiter": {"off": "v_ifcs_speed_limiter_off", "on": "v_ifcs_speed_limiter_on"},
+    "gimbals": {"off": "v_weapon_gimbals_state_set_unlocked",
+                "on": "v_weapon_gimbals_state_set_locked"},
+    "staggered": {"off": "v_weapon_staggered_fire_off", "on": "v_weapon_staggered_fire_on"},
+    "precision": {"off": "v_weapon_pip_prec_line_off", "on": "v_weapon_pip_prec_line_on"},
+    "fade": {"off": "v_weapon_pip_fade_off", "on": "v_weapon_pip_fade_on"},
+    "lag": {"off": "v_weapon_pip_set_lead", "on": "v_weapon_pip_set_lag"},
+    "single": {"off": "v_weapon_pip_combination_type_set_combined_weapon_group",
+               "on": "v_weapon_pip_combination_type_set_single"},
+    "gsafe": {"off": "v_ifcs_gsafe_off", "on": "v_ifcs_gsafe_on"},
+    # A toggle for both ways (``TOGGLED``). Its reading says which way it goes, and a
+    # press on what it is on already is never sent. The game has no other for ESP.
+    "esp": {"off": "v_ifcs_toggle_esp", "on": "v_ifcs_toggle_esp"},
+    "gravity": {"off": "v_ifcs_gravity_compensation_off", "on": "v_ifcs_gravity_compensation_on"},
+    # A toggle as well, and the game does nothing at its one for each way either (``CIG_BUGS``).
+    # Wind compensation and stability are left out: they do nothing in game yet (LIVE 5.0.205).
+    "proximity": {"off": "v_ifcs_proximity_assist_toggle", "on": "v_ifcs_proximity_assist_toggle"},
+    # A toggle as well. The game has one for each way too, but the wrong way round: its on
+    # flies coupled and its off decoupled (LIVE 5.0.205). A press on either asked for what
+    # the ship did already, and the game said OK.
+    "decoupled": {"off": "v_ifcs_vector_decoupling_toggle",
+                  "on": "v_ifcs_vector_decoupling_toggle"},
+    # Cruise control is a throttle that stays where it is let go.
+    "cruise": {"off": "v_ifcs_throttle_set_normal", "on": "v_ifcs_throttle_set_sticky"},
+    "night": {"off": "v_light_amplification_off", "on": "v_light_amplification_on"},
+    # From here on the game sends no reading of how a control stands.
+    "ship": {
+        "landing": "v_atc_request", "dock": "v_toggle_docking_request",
+        "ping": "v_invoke_ping", "hail": "v_target_hail",
+        "engage": "v_toggle_qdrive_engagement", "ports": "v_toggle_all_portlocks",
+    },
+    # More focus is a narrower scan (tried in LIVE 5.0.205).
+    "scan": {"scan": "v_scanning_trigger_scan", "narrower": "v_inc_scan_focus_level",
+             "wider": "v_dec_scan_focus_level"},
+    "limit": {"less": "v_ifcs_speed_limiter_down", "more": "v_ifcs_speed_limiter_up"},
+    # In mining mode: "modes" swaps the laser between fracturing and extraction.
     # The laser's power is neither here nor in the feed: the game takes no action
     # that turns it up or down, and its Toggle Laser Beam (High / low),
     # v_mining_use_permanent_modifier, did nothing in game. The laser never fires
@@ -102,8 +143,23 @@ ACTIONS = {
     },
     "emote": {name: f"emote_{name}" for name in EMOTES},
 }
-# The controls the feed has a reading for.
-STATED = ("mode", "gear", "lights", "operator", "power", "weapons", "engines", "shields")
+# The controls the feed has a reading for: those of the drawer's tab too, and
+# the ship's other switches (``sc_telemetry.ShipState.switches``).
+SWITCHES = ("limiter", "gimbals", "staggered", "precision", "fade", "lag", "single", "gsafe",
+            "esp", "gravity", "proximity", "decoupled", "cruise", "night")
+STATED = ("mode", "gear", "lights", "operator", "power", "weapons", "engines", "shields",
+          "vtol", "wings", "doors", "locks") + SWITCHES
+# Of those the ones with one action for both ways: asked for twice, it is off again.
+TOGGLED = tuple(control for control in STATED if len(set(ACTIONS[control].values())) == 1)
+# What the game says OK to and does not do (LIVE 5.0.205, the doors' locks are
+# cig-oss/starcitizen-sdk#17). Their buttons say so, and a press sends nothing. Take one out
+# here, and out of the test plan, once the game does it.
+CIG_BUGS = ("locks", "esp", "proximity")
+# The actions the game holds down when asked, for as long as they take effect:
+# a ping is charged, a scan runs while it is held, and the speed limiter goes
+# on moving. Milliseconds, and no other action may have any.
+HOLD_MS = {("ship", "ping"): 1000, ("scan", "scan"): 3000, ("limit", "less"): 300,
+           ("limit", "more"): 300}
 # The feed's power reading (``sc_telemetry.POWER_SYSTEMS``) behind each power
 # control but "power", which goes by those and the sensors. The rest of a ship can be on
 # in one that is not started (recordings of 5.0).
@@ -118,7 +174,14 @@ FRAME_LATE_S = 1.5
 # The master mode a choice needs: Combat belongs to SCM and Quantum to NAV, where the
 # game also keeps the shields' power off. Every other operator mode goes with both.
 NEEDS_MODE = {("operator", "combat"): "scm", ("operator", "quantum"): "nav",
-              ("shields", "on"): "scm"}
+              ("shields", "on"): "scm", ("ship", "engage"): "nav"}
+
+# What the game blocks in a ship that is landed (LIVE 5.0.205).
+IN_FLIGHT = ("limiter", "limit")
+# The operator mode these belong to. The game has their actions in that one alone.
+MODE_OF = {"scan": "scanning", "mining": "mining", "mining_module": "mining",
+           **dict.fromkeys((control for control in ACTIONS if control.startswith("salvage_")),
+                           "salvage")}
 
 # The operator modes with a button.
 MODES = tuple(mode for mode in ACTIONS["operator"] if mode != "flight")
@@ -169,9 +232,12 @@ def pressed_again(control: str, choice: str) -> str:
 
 
 def control_request(control: str, choice: str) -> bytes:
-    """The call's message for *choice* on *control*: its action's name and no
-    more (nothing here is held down). KeyError for what ``ACTIONS`` lacks."""
-    return enc_str(1, ACTIONS[control][choice])
+    """The call's message for *choice* on *control*: its action's name, and
+    for those of ``HOLD_MS`` how long it is held. KeyError for what ``ACTIONS``
+    lacks."""
+    request = enc_str(1, ACTIONS[control][choice])
+    held = HOLD_MS.get((control, choice))
+    return request + enc_int(2, held) if held else request
 
 
 @dataclass(frozen=True)
@@ -262,10 +328,12 @@ def modes_of(ship: Optional[ShipState], doing: str = "") -> tuple:
 
 
 def shown_readings(ship: Optional[ShipState], player: Optional[PlayerState]) -> tuple:
-    """What the Controls tab shows of a frame, to tell a frame that changes
-    the tab from the many that do not."""
+    """How the controls stand in a frame, to tell a frame that changes them
+    from the many that do not."""
     return (on_foot(ship, player), None if player is None else player.operator_mode,
-            None if ship is None else (ship.master_mode, ship.gear, ship.lights_on, ship.power))
+            None if ship is None else (
+                ship.master_mode, ship.gear, ship.lights_on, ship.power, ship.vtol, ship.wings,
+                ship.doors_open, ship.doors_locked, ship.switches))
 
 
 @dataclass(frozen=True)
@@ -283,9 +351,21 @@ def _on_or_off(on) -> str:
     return "on" if on else "off"
 
 
+def _switch(on: Optional[bool]) -> ControlState:
+    return NO_CONTROL if on is None else ControlState(_on_or_off(on))
+
+
 def control_state(control: str, ship: ShipState, player: Optional[PlayerState]) -> ControlState:
     """How *ship* stands on *control* (one of ``STATED``), from the feed's
     latest frame: a gear or a master mode still on its way counts as there."""
+    if control in SWITCHES:
+        return _switch(dict(ship.switches).get(control))
+    if control in ("vtol", "wings"):
+        shape = getattr(ship, control)
+        return _switch(None if shape is None else shape in ("deploying", "deployed"))
+    if control in ("doors", "locks", "lights"):
+        return _switch({"doors": ship.doors_open, "locks": ship.doors_locked,
+                        "lights": ship.lights_on}[control])
     if control == "mode":
         if ship.master_spooled is None:         # the ship has no master modes
             return NO_CONTROL
@@ -295,8 +375,6 @@ def control_state(control: str, ship: ShipState, player: Optional[PlayerState]) 
         if ship.gear is None:
             return NO_CONTROL
         return ControlState("down" if ship.gear in ("deploying", "deployed") else "up")
-    if control == "lights":
-        return NO_CONTROL if ship.lights_on is None else ControlState(_on_or_off(ship.lights_on))
     if control == "operator":
         doing = (player.operator_mode if player is not None else None) or ""
         return ControlState(doing if doing in ACTIONS["operator"] else "")
