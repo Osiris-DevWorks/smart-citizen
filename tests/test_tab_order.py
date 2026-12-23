@@ -283,8 +283,10 @@ def _open_documents(win):
 
 
 def test_the_documents_end_the_more_menu(window):
-    *_, separator, about, faq, legal = window.more_btn.menu().actions()
+    *_, separator, whats_new, about, faq, legal = window.more_btn.menu().actions()
     assert separator.isSeparator()
+    assert whats_new is window._action_whats_new
+    assert whats_new.text() == tr("dialogs.whats_new_title")
     assert [a.text() for a in (about, faq, legal)] == [tr(f"tabs.{name}") for name in DOCUMENTS]
     assert list(window._document_actions.values()) == [about, faq, legal]
 

@@ -202,6 +202,10 @@
       "ht": "",
       "at": "Открыть тест-план: контрольный список изменений с отслеживанием прогресса и отправкой отчёта."
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "Посмотреть, что изменилось в этой версии Smart Citizen."
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "Переключить на упрощённый вид с одной кнопкой."
@@ -2561,6 +2565,22 @@
     "whats_new_close": {
       "ht": "",
       "at": "Закрыть"
+    },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Что нового в Smart Citizen {version}"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen всегда будет бесплатным. Пожертвования покрывают подпись кода, обновления после каждого патча и другие текущие расходы."
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris и команда ODW 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "Поддержать Smart Citizen"
     },
     "nothing_to_reset_title": {
       "ht": "",

@@ -202,6 +202,10 @@
       "ht": "",
       "at": "開啟測試者的測試計劃：本次版本更新內容的檢查清單，帶進度跟蹤，並可提交報告。"
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "查看此版本 Smart Citizen 的更新內容。"
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "切換到簡化的單按鈕檢視。"
@@ -2561,6 +2565,22 @@
     "whats_new_close": {
       "ht": "",
       "at": "關閉"
+    },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Smart Citizen {version} 新功能"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen 將永遠免費。捐贈用於程式碼簽章、每次修補後的更新以及其他營運費用。"
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris 與 ODW 團隊 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "支持 Smart Citizen"
     },
     "nothing_to_reset_title": {
       "ht": "",

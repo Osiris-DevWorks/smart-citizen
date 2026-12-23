@@ -202,6 +202,10 @@
       "ht": "",
       "at": "テスター向けのテストプランを開きます。このリリースでの変更点のチェックリストで、進捗の追跡と提出可能なレポートが含まれます。"
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "このバージョンの Smart Citizen で変わった点を見る。"
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "簡略化されたワンボタンビューに切り替えます。"
@@ -2561,6 +2565,22 @@
     "whats_new_close": {
       "ht": "",
       "at": "閉じる"
+    },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Smart Citizen {version} の新機能"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen はこれからもずっと無料です。寄付はコード署名、パッチごとのアップデート、その他の運営費用に使われます。"
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris と ODW チーム 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "Smart Citizen を支援する"
     },
     "nothing_to_reset_title": {
       "ht": "",

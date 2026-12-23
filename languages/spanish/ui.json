@@ -202,6 +202,10 @@
       "ht": "",
       "at": "Abrir el Plan de pruebas del tester: una lista de verificación de los cambios en esta versión, con seguimiento del progreso y un informe que puedes enviar."
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "Mira qué ha cambiado en esta versión de Smart Citizen."
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "Cambiar a la vista simplificada de un solo botón."
@@ -2561,6 +2565,22 @@
     "whats_new_close": {
       "ht": "",
       "at": "Cerrar"
+    },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Novedades de Smart Citizen {version}"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen siempre será gratis. Las donaciones cubren la firma de código, las actualizaciones tras cada parche y otros gastos."
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris y el equipo de ODW 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "Apoyar a Smart Citizen"
     },
     "nothing_to_reset_title": {
       "ht": "Nada que restablecer",

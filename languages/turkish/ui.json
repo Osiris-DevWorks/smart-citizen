@@ -202,6 +202,10 @@
       "ht": "",
       "at": "Test edici Test Planı'nı açar: bu sürümde nelerin değiştiğini gösteren, ilerleme takibi ve gönderebileceğiniz bir rapor içeren bir kontrol listesi."
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "Smart Citizen'in bu sürümünde nelerin değiştiğini gör."
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "Tek düğmeli basitleştirilmiş görünüme geçer."
@@ -2561,6 +2565,22 @@
     "whats_new_close": {
       "ht": "",
       "at": "Kapat"
+    },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Smart Citizen {version} sürümündeki yenilikler"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen her zaman ücretsiz kalacak. Bağışlar kod imzalamayı, her yamadan sonraki güncellemeleri ve diğer işletme giderlerini karşılıyor."
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris ve ODW ekibi 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "Smart Citizen'i destekle"
     },
     "nothing_to_reset_title": {
       "ht": "",

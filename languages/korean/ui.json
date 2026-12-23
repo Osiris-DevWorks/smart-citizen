@@ -202,6 +202,10 @@
       "ht": "",
       "at": "테스터용 테스트 계획을 엽니다. 이번 릴리스에서 변경된 사항의 체크리스트로, 진행 상황 추적과 제출 가능한 보고서를 포함합니다."
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "이번 Smart Citizen 버전에서 바뀐 점을 봅니다."
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "단순화된 버튼 하나짜리 화면으로 전환합니다."
@@ -2561,6 +2565,22 @@
     "whats_new_close": {
       "ht": "",
       "at": "닫기"
+    },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Smart Citizen {version}의 새로운 기능"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen은 앞으로도 항상 무료입니다. 후원금은 코드 서명, 패치마다의 업데이트, 기타 운영 비용에 쓰입니다."
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris와 ODW 팀 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "Smart Citizen 후원하기"
     },
     "nothing_to_reset_title": {
       "ht": "",

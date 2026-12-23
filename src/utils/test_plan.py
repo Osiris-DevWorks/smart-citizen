@@ -28,6 +28,16 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "4.1.0: What's New title bar and support bar",
+        "items": [
+            "Open More > What's New: the title and an X sit above the notes, and only the notes scroll.",
+            "Click the X, then open it again and press Esc: both close it.",
+            "The gold bar under the notes is signed by Osiris & the ODW team, and Support Smart Citizen opens the PayPal page.",
+            "Switch the language to another one and open What's New: the title, the support text and the button are in that language.",
+            "Switch to the Light theme and open What's New: the support text can still be read.",
+        ],
+    },
+    {
         "title": "4.1.0: Localization Enhancements folds away",
         "items": [
             "Open the Enhancements tab: Localization Enhancements is an expand box like Missions below it, and it starts open.",
