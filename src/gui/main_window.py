@@ -1255,6 +1255,7 @@ class MainWindow(QMainWindow):
         # while the overlay runs with the Overlay tab's Enable game telemetry
         # switch on, feeding the drawer's Ship, Player and Info tabs.
         self._telemetry_worker = None
+        self._ending_readers: set = set()       # told to stop, and still running
         self._telemetry_status = "off"
         self._telemetry_snapshot = None
         self._telemetry_cfg_failed: list = []
@@ -10324,6 +10325,11 @@ class MainWindow(QMainWindow):
         if worker is None:
             return
         self._telemetry_worker = None
+        # Held until its thread has ended (_on_telemetry_reader_done). Once its run()
+        # has returned only its own connections would, in a circle that Python's
+        # collector breaks, and Qt ends the app when that happens before it has wound
+        # the thread up.
+        self._ending_readers.add(worker)
         worker.stop()
         if wait:
             worker.wait(5000)
@@ -10345,6 +10351,7 @@ class MainWindow(QMainWindow):
         its own (no grpcio) keeps its status for the tabs."""
         worker.wait()
         worker.deleteLater()
+        self._ending_readers.discard(worker)
         if worker is self._telemetry_worker:
             self._telemetry_worker = None
 
