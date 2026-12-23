@@ -1,0 +1,65 @@
+name: Azure signing smoke test
+
+# Exercises the Azure Artifact Signing OIDC path without building or
+# publishing a release. The release environment matches the federated
+# credential subject `repo:Osiris-DevWorks/smart-citizen:environment:release`.
+on:
+  pull_request:
+    branches: [main, master, "release/**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  sign-smoke:
+    name: Sign and verify a test executable
+    runs-on: windows-latest
+    timeout-minutes: 10
+    environment: release
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Azure login (code signing)
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          # The signing app only has Certificate Profile Signer on the
+          # signing account, so it needs no subscription.
+          allow-no-subscriptions: true
+
+      - name: Sign the test executable
+        uses: azure/artifact-signing-action@v2
+        with:
+          endpoint: ${{ vars.AZURE_SIGNING_ENDPOINT }}
+          signing-account-name: ${{ vars.AZURE_SIGNING_ACCOUNT }}
+          certificate-profile-name: ${{ vars.AZURE_SIGNING_PROFILE }}
+          files: ${{ github.workspace }}\tools\signing-smoke\target.exe
+          file-digest: SHA256
+          timestamp-rfc3161: http://timestamp.acs.microsoft.com
+          timestamp-digest: SHA256
+
+      - name: Verify the signature and publisher
+        shell: pwsh
+        run: |
+          $sig = Get-AuthenticodeSignature -LiteralPath 'tools\signing-smoke\target.exe'
+          $sig | Format-List Status, StatusMessage, SignerCertificate, TimeStamperCertificate
+          if ($sig.Status -ne 'Valid') {
+            throw "Signature status is $($sig.Status): $($sig.StatusMessage)"
+          }
+          if (-not $sig.TimeStamperCertificate) {
+            throw "The executable signature has no timestamp."
+          }
+          if ($sig.SignerCertificate.Subject -notmatch 'Osiris DevWorks') {
+            throw "Unexpected signer: $($sig.SignerCertificate.Subject)"
+          }
+
+      - name: Upload the signed test executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: signing-smoke-signed
+          path: tools/signing-smoke/target.exe
+          retention-days: 7
+          if-no-files-found: error
