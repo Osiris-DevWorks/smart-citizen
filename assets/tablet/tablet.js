@@ -7,6 +7,12 @@
   const SCALE = 1.35;          // the drawer's 12 px text is 16 px here
   const POLL_MS = 500;
   const RETRY_MS = 1500;
+  // Smart Citizen answers in a moment while it runs. Once it is closed its port
+  // is silent, not refused (Windows' firewall), and a browser waits 21 seconds
+  // or more, so the page stops waiting by itself. An answer that has begun may
+  // take longer: a long list on a slow Wi-Fi.
+  const ANSWER_MS = 3000;
+  const LOAD_MS = 20000;
   const TYPE_MS = 250;         // typing is sent this long after the last key
   const TYPED_KEEP_MS = 3000;  // what was typed wins this long over an older page
   // The labels a maker theme draws in its heading font, by their Qt names.
@@ -63,6 +69,25 @@
     return tab ? (tab.parts || [tab.name]) : [];
   }
 
+  // Every ask for the tabs and every tap goes through here (the browser loads
+  // pictures and fonts by itself). The JSON that came back, or null for an
+  // answer without any (nothing changed, a tap taken); throws when none came
+  // in time, or when Smart Citizen says the view has stopped (503).
+  async function ask(url, options) {
+    const limit = new AbortController();
+    let timer = setTimeout(() => limit.abort(), ANSWER_MS);
+    try {
+      const answer = await fetch(url, { ...options, signal: limit.signal });
+      if (!answer.ok) throw new Error(`${answer.status} for ${url}`);
+      if (answer.status !== 200) return null;
+      clearTimeout(timer);
+      timer = setTimeout(() => limit.abort(), LOAD_MS);
+      return await answer.json();
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
   async function poll() {
     for (;;) {
       try {
@@ -72,27 +97,33 @@
         if (asking !== asked) version = 0;
         asked = asking;
         const url = `/state?v=${version}&tabs=${encodeURIComponent(asking)}`;
-        const answer = await fetch(url, { cache: "no-store" });
-        if (answer.status === 200) {
-          const body = await answer.json();
+        const body = await ask(url, { cache: "no-store" });
+        if (body) {
           version = body.version;
           tabs = body.tabs || {};
           takeMeta(body.meta);
           render();
         }
-        lost.hidden = true;
+        showLost(false);
         await sleep(POLL_MS);
       } catch (error) {
-        lost.textContent = meta ? meta.texts.lost : "Smart Citizen cannot be reached. Trying again...";
-        lost.hidden = false;
+        showLost(true);
+        version = 0;             // it may come back as another run: take it whole
         await sleep(RETRY_MS);
       }
     }
   }
 
+  // Nothing new comes: say so, and show what is on the page as old.
+  function showLost(on) {
+    if (on) lost.textContent = meta ? meta.texts.lost : "Smart Citizen cannot be reached. Trying again...";
+    lost.hidden = !on;
+    page.classList.toggle("old", on);
+  }
+
   function send(tab, path, kind, value) {
     const body = JSON.stringify({ tab, path, kind, value });
-    return fetch("/action", { method: "POST", headers: { "Content-Type": "application/json" }, body })
+    return ask("/action", { method: "POST", headers: { "Content-Type": "application/json" }, body })
       .catch(() => {})
       .finally(() => { if (wake) setTimeout(wake, 120); });
   }

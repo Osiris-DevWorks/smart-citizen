@@ -11,6 +11,7 @@ shows the address with its QR code.
 import dataclasses
 import http.client
 import json
+import re
 from unittest.mock import MagicMock
 
 import pytest
@@ -26,6 +27,7 @@ from src.gui.sco_tablet import COMBINED_TAB, Snapshot, TabletView, apply_action
 from src.utils.blueprint_meta import BlueprintItem
 from src.utils.i18n import tr
 from src.utils.sc_telemetry import TelemetrySnapshot
+from src.utils.tablet_server import GOODBYE_S
 from tests.event_loop import pump_until
 from tests.test_sco_telemetry_tabs import GAME, PLAYER, SHIP
 
@@ -290,6 +292,32 @@ def test_the_page_zooms_with_buttons_and_a_pinch():
     assert b"touchmove" in files["/tablet.js"] and b"scoTablet.zoom" in files["/tablet.js"]
     for key in ("sco.tablet_zoom_in", "sco.tablet_zoom_out"):
         assert tr(key) != key
+
+
+def test_the_page_does_not_wait_long_for_an_answer():
+    """Nothing listens on the port once Smart Citizen is closed, and Windows'
+    firewall then says nothing at all, so the page sat on its old readings
+    until the browser gave up, 21 seconds or more later. Every request has a
+    limit of its own, and a program that is closing stays for the next one."""
+    script = sco_tablet.page_files()["/tablet.js"].decode("utf-8")
+    numbers = dict(re.findall(r"const (\w+) = (\d+);", script))
+    assert script.count("fetch(") == 1 and "signal: limit.signal" in script
+    assert int(numbers["ANSWER_MS"]) <= 5000
+    assert int(numbers["POLL_MS"]) < GOODBYE_S * 1000
+
+
+def test_the_line_that_smart_citizen_is_gone_stays_in_view():
+    """It is part of the block that stays on top, with the tabs. Between the
+    tabs and the page it scrolled away, so nobody far down a long list saw
+    it. The readings, which are old then, are dimmed."""
+    files = {path: data.decode("utf-8") for path, data in sco_tablet.page_files().items()
+             if not path.endswith(".png")}
+    assert re.search(r'<div id="top">\s*<header id="bar">.*</header>\s*'
+                     r'<div id="lost" hidden></div>\s*</div>\s*<main id="page">',
+                     files["/"], re.DOTALL)
+    assert re.search(r"#top \{[^}]*position: sticky; top: 0;", files["/tablet.css"])
+    assert "#page.old {" in files["/tablet.css"]
+    assert 'classList.toggle("old"' in files["/tablet.js"]
 
 
 def _ask(port, method, path, body=None):

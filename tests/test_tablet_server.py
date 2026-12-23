@@ -3,12 +3,16 @@
 A real server on a free port of 127.0.0.1, asked as a tablet's browser asks
 it: the page's files, the tabs as JSON only when they changed, an action
 handed on, and what it refuses (another site's page, a name in place of an
-address, a body too big, a public client).
+address, a body too big, a public client). A page still open when the server
+stops is told so, also when the program is closing.
 """
 
 import http.client
 import json
+import subprocess
+import sys
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -16,6 +20,10 @@ from src.utils import tablet_server as ts
 from src.utils.tablet_server import TabletServer
 
 FILES = {path: f"file {path}".encode() for path in ts.PAGE_FILES}
+ROOT = Path(__file__).resolve().parent.parent
+# The interpreter itself: a venv's python.exe is a launcher, and killing it
+# would leave its child behind.
+PYTHON = getattr(sys, "_base_executable", None) or sys.executable
 
 
 class Clock:
@@ -191,6 +199,79 @@ def test_stop_frees_the_port_and_start_twice_is_one_server():
         assert again.start(port, host="127.0.0.1", tries=1) == port
     finally:
         again.stop()
+
+
+class OpenPage:
+    """A page a tablet has open: it asks on the one connection it made."""
+
+    def __init__(self, port):
+        self._host = f"127.0.0.1:{port}"
+        self._connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        self._connection.connect()
+        self._connection.auto_open = 0           # a closed one is an error, not a new one
+
+    def ask(self, method="GET", path="/state?v=0&tabs=ship", body=None):
+        self._connection.request(method, path, body=body, headers={"Host": self._host})
+        answer = self._connection.getresponse()
+        return answer.status, answer.getheader("Cache-Control"), answer.read()
+
+
+def test_an_open_page_hears_that_the_view_stopped_and_when_it_is_back(served):
+    """``stop`` closes the port, not the connections already open. Their
+    threads went on answering that nothing had changed, so a page that was
+    open never knew that the overlay had stopped."""
+    server, actions, _ = served
+    server.publish("ship", {"n": 1})
+    port = server.port
+    page = OpenPage(port)
+    assert page.ask()[0] == 200
+    server.stop()
+    for path in ("/state?v=0&tabs=ship", "/", "/img/sco_logos/aegis.png"):
+        assert page.ask(path=path) == (503, "no-store", b"")
+    tap = json.dumps({"tab": "ship", "path": "1", "kind": "click"})
+    assert page.ask("POST", "/action", tap)[0] == 503
+    assert actions == [] and server.watching() == 0
+    server.start(port, host="127.0.0.1", tries=1)
+    assert page.ask()[0] == 200
+
+
+CLOSING_PROGRAM = """
+import sys
+from src.utils import tablet_server as ts
+ts.GOODBYE_S = 3.0
+server = ts.TabletServer(dict.fromkeys(ts.PAGE_FILES, b""), print)
+print(server.start(0, host="127.0.0.1"), flush=True)
+sys.stdin.readline()
+server.stop()
+print("stopped", flush=True)
+"""
+
+
+def test_a_closing_program_stays_until_an_open_page_has_heard():
+    """Python ends as soon as only daemon threads are left, and the server's
+    are. A page's next ask would then get no answer at all."""
+    program = subprocess.Popen([PYTHON, "-c", CLOSING_PROGRAM], cwd=ROOT, text=True,
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    try:
+        page = OpenPage(int(program.stdout.readline()))
+        assert page.ask()[0] == 204
+        program.stdin.write("\n")
+        program.stdin.flush()
+        assert program.stdout.readline().strip() == "stopped"
+        assert page.ask()[0] == 503
+        assert program.wait(30) == 0             # and it does end, by itself
+    finally:
+        program.kill()
+        program.communicate()
+
+
+def test_with_no_page_open_a_closing_program_waits_for_nothing(served):
+    server, _, clock = served
+    ask(server, "GET", "/state?v=0&tabs=ship")
+    clock.now += ts.WATCHING_S + 1               # that page was closed a while ago
+    before = set(threading.enumerate())
+    server.stop()
+    assert set(threading.enumerate()) <= before
 
 
 def test_many_devices_at_once(served):
