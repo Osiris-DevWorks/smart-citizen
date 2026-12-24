@@ -304,3 +304,14 @@ def test_the_real_notes_pictures_are_all_in_the_repo():
         for rel in re.findall(re.escape(release_notes.NOTES_IMAGE_BASE) + r"([^)\s]+)",
                               notes.read_text(encoding="utf-8")):
             assert (root / rel).is_file(), f"{notes.name} names a missing picture: {rel}"
+
+
+def test_the_sign_off_emojis_are_not_in_italics():
+    from src.gui.whats_new_dialog import _signature_html
+
+    html = _signature_html("\u2014 Osiris & the ODW team \U0001fae1\u2764\ufe0f")
+    italic, plain = html.split("</span>", 1)
+    assert "font-style: italic" in italic and "Osiris &amp; the ODW team" in italic
+    assert "\U0001fae1" not in italic and "\U0001fae1\u2764\ufe0f" in plain
+    assert "font-style" not in plain
+    assert "<span" in _signature_html("plain") and "</span><span" not in _signature_html("plain")

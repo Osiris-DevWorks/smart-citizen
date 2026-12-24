@@ -9,6 +9,7 @@ for a donation; only the notes scroll (4.1.0).
 """
 
 import math
+import unicodedata
 from pathlib import Path
 from typing import Optional
 
@@ -37,6 +38,19 @@ _SUPPORT_TEXT_ON_DARK = "#E6D3A8"
 _SUPPORT_TEXT_ON_LIGHT = "#6E5828"
 _BUTTON_HOVER = "#C9AD72"
 _BUTTON_TEXT = "#14110A"
+
+
+def _signature_html(signature: str) -> str:
+    """The sign-off in italics, but not the emojis it ends with."""
+    words = signature.rstrip()
+    while words and (unicodedata.category(words[-1]) in ("So", "Sk", "Mn", "Cf")
+                     or words[-1] in "\u200d\ufe0f"):
+        words = words[:-1]
+    emojis = signature.rstrip()[len(words):]
+    words = words.rstrip()
+    return ('<span style="font-weight: normal; font-style: italic;">'
+            f"{_escape(words)}</span>"
+            + (f'<span style="font-weight: normal;"> {_escape(emojis)}</span>' if emojis else ""))
 
 
 class BannerPicture(QWidget):
@@ -190,8 +204,7 @@ class WhatsNewDialog(QDialog):
         text_color = _SUPPORT_TEXT_ON_DARK if dark else _SUPPORT_TEXT_ON_LIGHT
         self.support_text = QLabel(
             f"{_escape(tr('dialogs.whats_new_support_body'))}<br>"
-            '<span style="font-weight: normal; font-style: italic;">'
-            f"{_escape(tr('dialogs.whats_new_support_signature'))}</span>"
+            f"{_signature_html(tr('dialogs.whats_new_support_signature'))}"
         )
         self.support_text.setTextFormat(Qt.TextFormat.RichText)
         self.support_text.setWordWrap(True)
