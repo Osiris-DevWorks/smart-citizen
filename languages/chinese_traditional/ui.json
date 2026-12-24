@@ -4870,6 +4870,10 @@
       "ht": "",
       "at": "遊戲拒絕了此操作。請稍後再試。"
     },
+    "controls_landed": {
+      "ht": "",
+      "at": "著陸時無法使用。"
+    },
     "controls_actions_off": {
       "ht": "",
       "at": "遊戲未接受控制。請在遊戲的選項 -> COMMS, FOIP, VR & HEAD TRACKING 中啟用「Game Telemetry Actions」。"
@@ -5105,6 +5109,226 @@
     "emote_whistle": {
       "ht": "",
       "at": "吹口哨"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "飛行"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "採礦"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "打撈"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "步行"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "高度"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "離地高度"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "垂直速度"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "就緒"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready}/{count} 就緒"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "群組：{name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "閒置"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "對準中"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "航行中"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "冷卻中"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "上次掃描"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "訊號 {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "訊號 {value}，你的目標礦物之一"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "分布地點"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "再上一次"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "尚未掃描"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "請求著陸"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "對接"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "雷達脈衝"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "呼叫"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "變形"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "艙門開啟"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(已禁用，CIG 的錯誤)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "掛點鎖"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "限速器"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "限速"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "降低"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "提高"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "啟動量子航行"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "掃描"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "收窄"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "加寬"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "光束"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "開火設定"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "鎖定萬向節"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "交錯射擊"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "精準線"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "PIP 淡出"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "滯後 PIP"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "獨立 PIP"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "飛行輔助"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "重力補償"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "近距輔助"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "解耦模式"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "定速巡航"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "夜視"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "自動切換"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "切換到與你目前活動相符的分頁"
     },
     "telemetry_off": {
       "ht": "",
@@ -6240,6 +6464,18 @@
       "ht": "",
       "at": "需要遊戲控制"
     },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "在疊加層啟用平板分頁"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "啟用後，疊加層會使用平板檢視的分頁，取代「艦船」、「控制」和「玩家」。"
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "已由新分頁取代"
+    },
     "picture_hint": {
       "ht": "",
       "at": "點選其中一個圓圈選擇抽屜位置"
@@ -6380,6 +6616,22 @@
       "ht": "",
       "at": "使用艦船、採礦、打撈和第一人稱控制。需要遊戲控制。"
     },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "速度、高度、航向、護盾、船體、燃料、武器、警告燈和量子引擎，以及起落架、艙門、對接、電源、飛行輔助和開火設定。"
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "掃描解碼器的上次結果、採礦雷射的控制和掃描。"
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "打撈工具的控制、護盾和電源。"
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "生命徵象、追蹤的合約、第一人稱控制和表情動作。"
+    },
     "drawer_player": {
       "ht": "",
       "at": "玩家遙測"
@@ -6482,15 +6734,23 @@
     },
     "tablet_view": {
       "ht": "",
-      "at": "在平板或手機上顯示疊加層分頁"
+      "at": "在平板、手機或另一台電腦上顯示疊加層分頁"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "疊加層執行時，同一 Wi-Fi 下的平板或手機可以在瀏覽器中開啟抽屜的分頁。"
+      "at": "疊加層執行時，同一網路下的平板、手機或另一台電腦可以在瀏覽器中開啟抽屜的分頁。"
     },
     "tablet_about": {
       "ht": "",
-      "at": "在同一 Wi-Fi 下的平板或手機上掃描 QR 碼，或輸入網址。此網路上的任何人都可以開啟，並像在抽屜中一樣使用分頁。它從不與遊戲通訊。第一次使用時，Windows 可能會詢問是否允許 Smart Citizen 存取私人網路。"
+      "at": "在同一網路下的平板、手機或另一台電腦上掃描 QR 碼，或輸入網址。此網路上的任何人都可以開啟，並像在抽屜中一樣使用分頁。除非你為平板檢視啟用遊戲控制，否則它無法使用遊戲控制。第一次使用時，Windows 可能會詢問是否允許 Smart Citizen 存取私人網路。"
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "在平板檢視中啟用遊戲控制"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "啟用後，可以在平板、手機或另一台電腦上透過觸控或滑鼠使用遊戲控制。屆時此網路上的任何人也都能使用。需要「遊戲遙測」區段中的「啟用遊戲控制」。"
     },
     "tablet_copy": {
       "ht": "",

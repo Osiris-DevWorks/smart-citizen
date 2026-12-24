@@ -79,15 +79,17 @@ them against the new source.
 
 ## Backfill log
 
-- **4.1.0 cycle (2026-12-23, Claude Opus 5.6, game controls):** 73 new keys
+- **4.1.0 cycle (2026-12-23, Claude Opus 5.6, game controls):** 76 new keys
   in `ui.json` (`sco.section_controls`, `sco.controls_*` and `sco.emote_*`,
   the drawer's Controls tab and the 34 emotes on it, and
-  `overlay.game_controls*`, `overlay.needs_controls` and
-  `overlay.drawer_controls*`, its switch and its row), AI `at` in all 11
-  other languages. English changed in two more, `overlay.safety` and
-  `overlay.desc` (the overlay only reads, unless game controls are on).
-  Neither had an `ht`, so their `at` was rewritten and nothing needs human
-  re-review. SCM, NAV, mobiGlas and the
+  `overlay.game_controls*`, `overlay.needs_controls`,
+  `overlay.drawer_controls*` and `overlay.tablet_controls*`, its two
+  switches and its row), AI `at` in all 11 other languages. English
+  changed in five more: `overlay.safety` and `overlay.desc` (the overlay
+  only reads, unless game controls are on) and `overlay.tablet_view`,
+  `overlay.tablet_view_hint` and `overlay.tablet_about` (another PC beside a
+  tablet and a phone). None of the five had an `ht`, so their `at` was
+  rewritten and nothing needs human re-review. SCM, NAV, mobiGlas and the
   game's own option names stay English. The names of the mining and salvage
   controls and the emotes were checked against the community translations in
   `sources.json` in a second pass, so that a button says what the game says
@@ -96,7 +98,7 @@ them against the new source.
   "Recuperación" as elsewhere in that file. In the documents: LEGAL's lines
   on what is sent to the game with one new paragraph, HELP's Overlay Tab
   section with two new bullets, and a sentence each in ABOUT and FAQ, in all
-  11 languages, AI-written, each naming the switch as its `ui.json` does
+  11 languages, AI-written, each naming the switches as its `ui.json` does
   (`tests/test_game_controls.py` checks that). Not back-translated.
 - **4.0.1 cycle (2026-12-21, Claude Opus 5.5, #658):** Help's Export /
   Import Settings section now names the overlay settings a settings backup
@@ -1340,3 +1342,15 @@ In every `HELP.md` the tab's section starts with a bullet on its card and one on
 ## Scale tabs with window size when undocked (4.1.0)
 
 The Overlay tab's new tick box has a text and a tooltip (`overlay.scale_with_window` and `overlay.scale_with_window_hint`), and every `HELP.md` a line on it after the overlay theme's. They name the docked drawer, the undocked tabs and the tablet view as each language's Overlay tab and Help already do. French, Italian, Portuguese, Russian, Spanish and Turkish fit the tabs to the window instead of scaling them with its size, which is shorter: Russian's and Turkish's longer texts made the Preview box wider. All of it was AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty), was not back-translated and is open for review.
+
+## The flight tabs, on the tablet and the overlay (4.1.0)
+
+The tablet view's first four tabs (Flight, Mining, Salvage and On foot) and the overlay's own copy of them brought 62 keys to `ui.json`: `sco.section_*` for the names of the tabs, `sco.cockpit_*` for what is on them, `overlay.advanced_telemetry*` and `overlay.advanced_on` for the switch on the Overlay tab, and `overlay.drawer_*_hint` for the tooltips of the tabs there. They word every reading and control that the Ship, Player and Controls tabs have as those do, so only what is new has a key of its own. SCM, NAV, VTOL, ESP and G-Safe stay as the game has them, and PIP too.
+
+What is easy to get wrong: `cockpit_single` is one PIP for each weapon (the game's own option is "Use Individual PIPs"), `cockpit_ports` locks the ship's fitted parts so that nobody takes them off, `cockpit_idle` is a quantum drive that is on and waits, `cockpit_ready` is a gun's, and `cockpit_wings` is for a ship that changes its shape. `cockpit_follow` (**Auto switch**) changes the tab by itself: Italian, Portuguese and Spanish call it an automatic tab, because an automatic change is a car's gearbox there. A key is narrow and its name takes two lines at most, so a short word is worth more than an exact one.
+
+Three older texts were put right with it: `sco.telemetry_doors_unlocked` said in Russian and Korean that the doors are open, and `sco.readings_state_doors` had a word of its own for them in Italian.
+
+In the documents: `HELP.md`'s Overlay Tab section (a new bullet on the switch, and the tablet view's rewritten), three lines of `LEGAL.md` and one of `ABOUT.md`, each naming the switches as its `ui.json` does. Where a sentence there was rewritten, an old wrong word in it was put right too. The tablet view's last sentence names two of the tablet's own settings, **Auto-Lock** as Apple's iPad guide has it in each language and **Screen timeout** as Android's own source does.
+
+All of it was AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and read through a second time, language by language. It was not back-translated, no native speaker has read it, and it is open for review.

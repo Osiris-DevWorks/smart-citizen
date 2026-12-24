@@ -4870,6 +4870,10 @@
       "ht": "",
       "at": "O jogo recusou. Tente de novo em um instante."
     },
+    "controls_landed": {
+      "ht": "",
+      "at": "Isso não funciona com a nave pousada."
+    },
     "controls_actions_off": {
       "ht": "",
       "at": "O jogo não está aceitando controles. Ative \"Game Telemetry Actions\" nas Opções do jogo -> COMMS, FOIP, VR & HEAD TRACKING."
@@ -5105,6 +5109,226 @@
     "emote_whistle": {
       "ht": "",
       "at": "Assobiar"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "Voo"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "Mineração"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "Salvamento"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "A pé"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "Altitude"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "Acima do solo"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "Velocidade vertical"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "Pronta"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready} de {count} prontas"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "Grupo: {name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "Em espera"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "Alinhando"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "Em viagem"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "Resfriando"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "Último escaneamento"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "Assinatura {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "Assinatura {value}, um dos seus minerais-alvo"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "Onde é encontrado"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "Antes disso"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "Nada escaneado ainda"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "Solicitar pouso"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "Acoplar"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "Chamar"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "Transformar"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "Portas abertas"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(desativado, bug da CIG)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "Travas de peças"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "Limitador de velocidade"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "Limitador"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "Reduzir"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "Aumentar"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "Iniciar salto quântico"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "Escanear"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "Mais estreito"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "Mais largo"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "Feixes"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "Ajustes de disparo"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "Travar gimbals"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "Disparo escalonado"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "Linhas de precisão"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "Esmaecer PIPs"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "PIPs de atraso"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "PIP por arma"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "Assistências de voo"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "Compensação de gravidade"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "Assistência de proximidade"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "Modo desacoplado"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "Controle de cruzeiro"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "Visão noturna"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "Aba automática"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "Muda para a aba que combina com o que você está fazendo"
     },
     "telemetry_off": {
       "ht": "",
@@ -6240,6 +6464,18 @@
       "ht": "",
       "at": "Requer controles do jogo"
     },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "Ativar abas do tablet na sobreposição"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "Ative para usar na sobreposição as abas da visão no tablet, no lugar de Nave, Controles e Jogador."
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "Substituída pelas novas abas"
+    },
     "picture_hint": {
       "ht": "",
       "at": "Selecione a posição da gaveta clicando em um dos círculos"
@@ -6380,6 +6616,22 @@
       "ht": "",
       "at": "Use os controles da nave, de mineração, de salvamento e em primeira pessoa. Requer controles do jogo."
     },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "Velocidade, altitude, rumo, escudos, casco, combustível, armas, luzes de alerta e o motor quântico, com o trem de pouso, as portas, a acoplagem, a energia, as assistências de voo e os ajustes de disparo."
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "O último resultado do decodificador de escaneamento, os controles do laser de mineração e o escaneamento."
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "Os controles das ferramentas de salvamento, os escudos e a energia."
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "Sinais vitais, seu contrato acompanhado, controles em primeira pessoa e emotes."
+    },
     "drawer_player": {
       "ht": "",
       "at": "Telemetria do jogador"
@@ -6482,15 +6734,23 @@
     },
     "tablet_view": {
       "ht": "",
-      "at": "Mostrar as abas da sobreposição em um tablet ou celular"
+      "at": "Mostrar as abas da sobreposição em um tablet, celular ou outro PC"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "Enquanto a sobreposição roda, um tablet ou celular na mesma Wi-Fi pode abrir as abas da gaveta no navegador."
+      "at": "Enquanto a sobreposição roda, um tablet, celular ou outro PC na mesma rede pode abrir as abas da gaveta no navegador."
     },
     "tablet_about": {
       "ht": "",
-      "at": "Escaneie o código, ou digite o endereço, em um tablet ou celular na mesma Wi-Fi. Qualquer pessoa nesta rede pode abri-lo e usar as abas como na gaveta. Ele nunca fala com o jogo. Na primeira vez, o Windows pode pedir para permitir o Smart Citizen em redes privadas."
+      "at": "Escaneie o código, ou digite o endereço, em um tablet, celular ou outro PC na mesma rede. Qualquer pessoa nesta rede pode abri-lo e usar as abas como na gaveta. Ele não pode usar os controles do jogo, a menos que você os ative para a visão no tablet. Na primeira vez, o Windows pode pedir para permitir o Smart Citizen em redes privadas."
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "Ativar controles do jogo na visão no tablet"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "Ative para usar os controles do jogo em um tablet, um celular ou outro PC, por toque ou mouse. Qualquer pessoa nesta rede também poderá usá-los. Requer \"Ativar controles do jogo\" na seção Telemetria do jogo."
     },
     "tablet_copy": {
       "ht": "",

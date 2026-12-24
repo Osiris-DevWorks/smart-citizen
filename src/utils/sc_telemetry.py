@@ -37,6 +37,8 @@ frame can leave one out, and drops the ship once no frame has carried it for
 """
 from __future__ import annotations
 
+import math
+import re
 import struct
 from collections import defaultdict
 from dataclasses import dataclass, field, replace
@@ -92,6 +94,25 @@ ANNUNCIATORS = ("PWR", "WPN", "THR", "SHLD", "COOL", "QDRV", "RADR", "PROX", "HI
 LIGHT_OFF, LIGHT_NOMINAL, LIGHT_MINOR, LIGHT_MAJOR = "off", "nominal", "minor", "major"
 _LIGHT_STATES = {1: LIGHT_NOMINAL, 2: LIGHT_OFF, 3: LIGHT_MINOR, 4: LIGHT_MINOR,
                  5: LIGHT_MAJOR, 6: LIGHT_MAJOR}
+
+# A height or a distance to the ground the game has none for: the largest float.
+NO_HEIGHT = 1e30
+# Away from a planet the ground is a station's, the pad under the ship. A farther one is that of
+# the planet a ship has just jumped away from, which the game goes on sending for some seconds.
+STATION_GROUND_M = 10_000
+# What a pilot can switch that the feed has a reading for, by where it is: the
+# flight settings that are an Availability, the one that is not, and the weapons'
+# settings. An Availability has two flags. The first is the pilot's switch, and the
+# second whether that is in effect now: G-Safe's goes off in a boost, and ESP's in a
+# quantum jump. CIG's notes call the first "can be toggled", which is not what it does.
+ASSISTS = {"esp": 2, "gravity": 3, "gsafe": 4, "cruise": 5, "limiter": 7, "proximity": 8}
+# The other way round: the game reports coupled flight, and a pilot switches it off.
+COUPLED = 1
+# The flight computer they are all part of.
+FLIGHT_COMPUTER = 11
+NIGHT_VISION = 19
+WEAPON_SWITCHES = {"precision": 3, "staggered": 4, "lag": 5, "single": 6, "fade": 7,
+                   "gimbals": 8}
 
 # The ship's power switches (VehiclePowerState), by field number.
 POWER_SYSTEMS = ("powerplants", "engines", "weapons", "coolers", "life_support",
@@ -204,16 +225,19 @@ class Message:
     def float_at(self, number: int, default: None) -> Optional[float]: ...
 
     def float_at(self, number: int, default: Optional[float] = 0.0) -> Optional[float]:
-        """A float (fixed32) or double (fixed64)."""
+        """A float (fixed32) or double (fixed64). One that is no number, or an
+        endless one, is none."""
         last = self._last(number)
         if last is None:
             return default
         wire_type, raw = last
         if wire_type == 5 and len(raw) == 4:
-            return struct.unpack("<f", raw)[0]
-        if wire_type == 1 and len(raw) == 8:
-            return struct.unpack("<d", raw)[0]
-        return default
+            value = struct.unpack("<f", raw)[0]
+        elif wire_type == 1 and len(raw) == 8:
+            value = struct.unpack("<d", raw)[0]
+        else:
+            return default
+        return value if math.isfinite(value) else default
 
     @overload
     def str_at(self, number: int) -> str: ...
@@ -247,7 +271,7 @@ class Message:
                 values.extend(struct.unpack(f"<{count}f", raw[:count * 4]))
             elif wire_type == 5:
                 values.append(struct.unpack("<f", raw)[0])
-        return values
+        return [value if math.isfinite(value) else 0.0 for value in values]
 
 
 # -- what the drawer shows ------------------------------------------------
@@ -285,6 +309,46 @@ class ShipState:
     quantum_spool: Optional[float] = None       # 0 to 1
     quantum_calibration: Optional[float] = None  # 0 to 1
     quantum_distance_m: Optional[float] = None
+    # Over a planet or a moon only: in space the game sends none.
+    altitude_m: Optional[float] = None
+    ground_m: Optional[float] = None            # straight down, by radar
+    vertical_speed: Optional[float] = None      # metres a second, up is more
+    heading: Optional[float] = None             # degrees, 0 is north
+    vtol: Optional[str] = None                  # DEPLOYMENT, None on a ship without
+    wings: Optional[str] = None                 # the ship's other shape, the same
+    doors_open: Optional[bool] = None
+    # (name in ASSISTS or WEAPON_SWITCHES, "decoupled" or "night", on), each one
+    # the ship has.
+    switches: tuple = ()
+    # (name, set, in effect), the two flags of each flight setting as the game sends them,
+    # for the log. "decoupled" has those of coupled flight.
+    flags: tuple = field(default=(), compare=False)
+    guns: tuple = ()                            # Gun, those of the group in use
+    gun_group: str = ""
+
+
+@dataclass(frozen=True)
+class Gun:
+    """A gun of the ship (WeaponState)."""
+    name: str                                   # as the game names it, see gun_name
+    powered: bool
+    ready: bool
+
+
+def gun_name(name: str) -> str:
+    """A gun's name as a player reads it. The game sends its own name for it
+    with a number of that very gun (``KLWE_LaserRepeater_S3_902296844062``),
+    which gives ``Laser Repeater S3``. A name with a space in it is one
+    already."""
+    if " " in name:
+        return name
+    parts = [part for part in name.split("_") if part]
+    if len(parts) > 1 and len(parts[-1]) > 6 and parts[-1].isdigit():
+        parts.pop()
+    if len(parts) > 1 and parts[0].isupper():
+        parts.pop(0)                            # the maker
+    words = " ".join(parts)
+    return re.sub(r"(?<=[a-z])(?=[A-Z])", " ", words) or name
 
 
 @dataclass(frozen=True)
@@ -393,6 +457,9 @@ def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
     power = state.msg(9)
     master = state.msg(12)
     quantum = state.msg(13)
+    height, ground = _height(instruments, 6), _height(instruments, 7)
+    if height is None and ground is not None and ground > STATION_GROUND_M:
+        ground = None
     decoys = noise = None
     if weapons is not None:
         for counter in weapons.msgs(5):
@@ -418,8 +485,7 @@ def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
         lights=tuple((name, _LIGHT_STATES.get(lights.int_at(number), LIGHT_OFF))
                      for number, name in enumerate(ANNUNCIATORS, 1)) if lights else (),
         landed=flight_state.bool_at(1) if flight_state else None,
-        gear=(DEPLOYMENT.get(flight_state.int_at(2, None) or 0)
-              if flight_state and flight_state.has(2) else None),
+        gear=_deployment(flight_state, 2),
         lights_on=state.bool_at(5),
         doors_locked=(doors.int_at(2) == 2 if doors and doors.int_at(2) else None),
         decoys=decoys,
@@ -431,6 +497,19 @@ def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
         quantum_spool=_fraction(quantum.float_at(2, None)) if quantum else None,
         quantum_calibration=_fraction(quantum.float_at(3, None)) if quantum else None,
         quantum_distance_m=quantum.float_at(6, None) if quantum else None,
+        altitude_m=height,
+        ground_m=ground,
+        # Both mean something only over a planet: in space they stand still.
+        vertical_speed=instruments.float_at(8) if height is not None else None,
+        heading=instruments.float_at(10) % 360 if height is not None else None,
+        vtol=_deployment(flight_state, 3),
+        wings=_deployment(flight_state, 4),
+        doors_open=(doors.int_at(1) == 1 if doors and doors.int_at(1) else None),
+        switches=_switches(flight.msg(2) if flight else None, weapons),
+        flags=_flags(flight.msg(2)) if flight and flight.msg(2) else (),
+        guns=tuple(Gun(gun.str_at(1), gun.bool_at(2), gun.bool_at(3))
+                   for gun in weapons.msgs(4)) if weapons is not None else (),
+        gun_group=weapons.str_at(3) if weapons is not None else "",
     )
 
 
@@ -440,6 +519,47 @@ def _power(power: Message) -> tuple:
     on = {name: power.bool_at(number) for number, name in enumerate(POWER_SYSTEMS, 1)}
     on["weapons"] &= any(is_on for name, is_on in on.items() if name != "weapons")
     return tuple(on.items())
+
+
+def _height(instruments: Optional[Message], number: int) -> Optional[float]:
+    height = instruments.float_at(number, None) if instruments else None
+    return height if height is not None and abs(height) < NO_HEIGHT else None
+
+
+def _deployment(flight_state: Optional[Message], number: int) -> Optional[str]:
+    if flight_state is None or not flight_state.has(number):
+        return None
+    return DEPLOYMENT.get(flight_state.int_at(number, None) or 0)
+
+
+def _assists(settings: Message) -> list:
+    """How the pilot has set the flight assists, none in a vehicle without a flight
+    computer."""
+    are_set = {number: assist.bool_at(1)
+               for number in (*ASSISTS.values(), COUPLED, FLIGHT_COMPUTER)
+               if (assist := settings.msg(number)) is not None}
+    if not any(are_set.values()):
+        return []
+    return [*((name, are_set[number]) for name, number in ASSISTS.items() if number in are_set),
+            ("decoupled", not are_set.get(COUPLED))]
+
+
+def _flags(settings: Message) -> tuple:
+    return tuple((name, sent.bool_at(1), sent.bool_at(2))
+                 for name, number in {**ASSISTS, "decoupled": COUPLED}.items()
+                 if (sent := settings.msg(number)) is not None)
+
+
+def _switches(settings: Optional[Message], weapons: Optional[Message]) -> tuple:
+    """How each switch of the ship stands."""
+    found = []
+    if settings is not None:
+        found += _assists(settings)
+        found.append(("night", settings.bool_at(NIGHT_VISION)))
+    fire = weapons.msg(1) if weapons is not None else None
+    if fire is not None and weapons.msgs(4):    # a ship without guns has none to set
+        found += [(name, fire.bool_at(number)) for name, number in WEAPON_SWITCHES.items()]
+    return tuple(found)
 
 
 def decode_contract(details: Message) -> ContractInfo:

@@ -670,7 +670,12 @@ class PageFit(QObject):
 
     def _fill(self) -> None:
         """Draw the page at the scale that suits it, look again there, and go
-        on until that says the same."""
+        on until that says the same. A page made for one size of window
+        (``sco_cockpit_page``) says itself how large it is in this one."""
+        scale_in = getattr(self._page, "scale_in", None)
+        if scale_in is not None:
+            self._draw(scale_in(self._window.width(), self._window.height()))
+            return
         for _ in range(20):                     # two or three, but never for ever
             _lay_out_now(self._frame)
             taken = self._measure()

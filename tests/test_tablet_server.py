@@ -83,6 +83,29 @@ def test_the_tabs_come_only_when_something_changed(served):
     assert status == 200 and json.loads(body)["tabs"]["ship"]["text"] == "Arrow"
 
 
+def test_what_is_round_the_tabs_comes_once_and_when_it_changes(served):
+    """A page asks for its readings many times a second, and has the rest."""
+    server, _, _ = served
+
+    def state(version):
+        return json.loads(ask(server, "GET", f"/state?v={version}&tabs=ship")[2])
+
+    server.set_meta({"theme": "scle"})
+    server.publish("ship", 1)
+    first = state(0)
+    assert first["meta"] == {"theme": "scle"}
+    server.publish("ship", 2)
+    second = state(first["version"])
+    assert second["meta"] is None and second["tabs"] == {"ship": 2}
+    server.set_meta({"theme": "drake"})
+    server.publish("ship", 3)
+    third = state(second["version"])
+    assert third["meta"] == {"theme": "drake"} and third["tabs"] == {"ship": 3}
+    # A page that comes back, or one ahead of this server, gets all of it.
+    for version in (0, third["version"] + 5):
+        assert state(version)["meta"] == {"theme": "drake"}
+
+
 def test_only_the_tabs_asked_for_are_sent(served):
     server, _, _ = served
     server.publish("ship", 1)
@@ -101,6 +124,43 @@ def test_a_tab_is_wanted_and_a_device_watching_for_a_while(served):
     assert server.wanted_tabs() == set() and server.watching() == 0
 
 
+def test_only_the_tabs_a_device_shows_are_kept(served):
+    """One nobody showed for a while, or that a device may no longer have,
+    would come back with what was on it then."""
+    server, _, _ = served
+    for tab in ("ship", "controls"):
+        server.publish(tab, tab)
+    version = json.loads(ask(server, "GET", "/state?v=0&tabs=ship,controls")[2])["version"]
+    server.keep({"ship"})
+    body = json.loads(ask(server, "GET", "/state?v=0&tabs=ship,controls")[2])
+    assert body["tabs"] == {"ship": "ship"} and body["version"] == version
+    assert server.publish("controls", "controls")           # the same, but new to the page
+    server.stop()
+    server.start(0, host="127.0.0.1")
+    assert json.loads(ask(server, "GET", "/state?v=0&tabs=ship,controls")[2])["tabs"] == {}
+
+
+def test_a_tab_a_device_opens_is_asked_for_at_once():
+    """And once: a page that goes on asking for one it cannot have costs
+    nothing."""
+    opened, clock = [], Clock()
+    server = TabletServer(FILES, print, clock=clock, on_opened=lambda: opened.append(clock.now))
+    for _ in range(5):
+        server.state("tablet", ["ship"], 0)
+        clock.now += 0.1
+    assert opened == [100.0]
+    server.publish("ship", {})
+    clock.now += ts.WATCHING_S * 2
+    server.state("tablet", ["ship"], 0)                     # there is one of it still
+    assert len(opened) == 1
+    server.keep(set())
+    server.state("tablet", ["ship"], 0)                     # shown just now, so it comes anyway
+    assert len(opened) == 1
+    clock.now += ts.WATCHING_S
+    server.state("tablet", ["ship"], 0)
+    assert len(opened) == 2
+
+
 def test_an_action_is_handed_on(served):
     server, actions, _ = served
     action = {"tab": "crafting", "path": "123", "kind": "text", "value": "agni"}
@@ -109,6 +169,28 @@ def test_an_action_is_handed_on(served):
                         "Content-Type": "application/json"})
     assert status == 204
     assert actions == [action]
+
+
+@pytest.mark.parametrize("age, taken", [(0.1, True), (ts.LATE_S - 0.1, True), (-5.0, True),
+                                        (-10.0 ** 300, True), (None, True),
+                                        (ts.LATE_S + 0.1, False), (60.0, False)])
+def test_a_press_made_too_long_ago_is_not_taken(served, age, taken):
+    """A tablet whose Wi-Fi was gone sends it once that is back, minutes later. It
+    says when it was made, by the clock that every answer brings."""
+    server, actions, clock = served
+    connection = http.client.HTTPConnection("127.0.0.1", server.port, timeout=5)
+    connection.request("GET", "/state?v=0&tabs=flight")
+    answer = connection.getresponse()
+    answer.read()
+    connection.close()
+    now = int(answer.getheader("X-Now"))
+    assert now == clock.now * 1000
+    action = {"tab": "cockpit", "path": "gear:down", "kind": "press"}
+    if age is not None:
+        action["at"] = int(now - age * 1000)
+    status, _, _ = ask(server, "POST", "/action", json.dumps(action))
+    # Not 408: a browser sends one again at that, on each connection it has open.
+    assert (status, actions) == ((204, [action]) if taken else (409, []))
 
 
 @pytest.mark.parametrize("body", [b"not json", b"[1, 2]", b'{"tab": 1, "path": "x", "kind": "y"}',

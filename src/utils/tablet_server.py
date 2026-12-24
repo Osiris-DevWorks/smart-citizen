@@ -1,11 +1,11 @@
 """The tablet view's web server (#654): the overlay drawer's tabs as a web
 page that a tablet or phone on the same network opens.
 
-Qt-free. ``TabletServer`` serves three fixed files (the page, its script and
-its style, handed in as bytes, never read from disk by a request), the
-tabs' latest contents as JSON (``publish``, from the GUI thread) and takes
-the taps and typing the page sends back (``on_action``, called on the
-server's own thread: the caller hands it on to the GUI thread).
+Qt-free. ``TabletServer`` serves the page's own files (handed in as bytes,
+never read from disk by a request), the tabs' latest contents as JSON
+(``publish``, from the GUI thread) and takes the taps and typing the page
+sends back (``on_action``, called on the server's own thread: the caller
+hands it on to the GUI thread).
 
 It listens on every network interface of this PC, so any device on the same
 network can open it, which the player chose over a secret link. Requests
@@ -40,6 +40,10 @@ PORT_TRIES = 10
 WATCHING_S = 5.0
 # The largest action body read; a search box's text is far shorter.
 MAX_ACTION_BYTES = 16 * 1024
+# A press on a game control older than this is not taken any more. A tablet whose
+# Wi-Fi was gone sends what it was given meanwhile once that is back, also when the
+# page has long given up on it, and the ship is somewhere else by then.
+LATE_S = 2.5
 # What a refused request may still send before the connection closes.
 DRAIN_BYTES, DRAIN_SECONDS = 1024 * 1024, 1.0
 # How long a program that is closing stays for the pages still open, so that
@@ -52,7 +56,10 @@ PAGE_FILES = {
     "/": "text/html; charset=utf-8",
     "/tablet.js": "text/javascript; charset=utf-8",
     "/fit.js": "text/javascript; charset=utf-8",
+    "/cockpit.js": "text/javascript; charset=utf-8",
+    "/taps.js": "text/javascript; charset=utf-8",
     "/tablet.css": "text/css; charset=utf-8",
+    "/cockpit.css": "text/css; charset=utf-8",
     "/manifest.webmanifest": "application/manifest+json; charset=utf-8",
     "/icon-192.png": "image/png",
     "/icon-512.png": "image/png",
@@ -143,15 +150,18 @@ class TabletServer:
 
     def __init__(self, files: dict[str, bytes], on_action: Callable[[Action], None],
                  clock: Callable[[], float] = time.monotonic,
-                 images: Optional[Callable[[str], Optional[tuple[bytes, str]]]] = None):
+                 images: Optional[Callable[[str], Optional[tuple[bytes, str]]]] = None,
+                 on_opened: Optional[Callable[[], None]] = None):
         self._files = {path: files[path] for path in PAGE_FILES}
         self._images = images
+        self._on_opened = on_opened              # a device opened a tab: publish it now
         self._on_action = on_action
         self._clock = clock
         self._lock = threading.Lock()
         self._version = 0
         self._tabs: dict[str, str] = {}          # tab -> its JSON
         self._meta = "{}"
+        self._meta_version = 0                   # the version it came with
         self._seen: dict[str, float] = {}         # client address -> last ask
         self._wanted: dict[str, float] = {}       # tab -> last asked for
         self._httpd: Optional[ThreadingHTTPServer] = None
@@ -214,6 +224,7 @@ class TabletServer:
         with self._lock:
             self._seen.clear()
             self._wanted.clear()
+            self._tabs.clear()
         logger.info("Tablet view: stopped")
 
     def address(self) -> str:
@@ -232,6 +243,14 @@ class TabletServer:
             self._version += 1
             return True
 
+    def keep(self, tabs: set[str]) -> None:
+        """Forget every tab but *tabs*: one no device shows, whose old contents
+        would be the first thing a device sees that opens it again, and one a
+        device may no longer have."""
+        with self._lock:
+            for gone in set(self._tabs) - tabs:
+                del self._tabs[gone]
+
     def set_meta(self, meta) -> bool:
         """What the page shows around the tabs; True when it changed."""
         text = json.dumps(meta, separators=(",", ":"), ensure_ascii=False)
@@ -240,6 +259,7 @@ class TabletServer:
                 return False
             self._meta = text
             self._version += 1
+            self._meta_version = self._version
             return True
 
     def wanted_tabs(self) -> set[str]:
@@ -257,16 +277,23 @@ class TabletServer:
     # -- what the server thread does -----------------------------------------
 
     def state(self, client: str, tabs: list[str], since: int) -> Optional[bytes]:
-        """The page's poll: None when nothing changed since *since*."""
+        """The page's poll: None when nothing changed since *since*. What is
+        around the tabs comes with the first answer and whenever it changes,
+        null otherwise: the cockpit asks for its readings many times a second."""
         now = self._clock()
         with self._lock:
             self._seen[client] = now
+            opened = any(tab not in self._tabs and
+                         now - self._wanted.get(tab, -WATCHING_S) >= WATCHING_S for tab in tabs)
             for tab in tabs:
                 self._wanted[tab] = now
+            if opened and self._on_opened is not None:
+                self._on_opened()
             if since == self._version:
                 return None
             parts = [f'"{tab}":{self._tabs[tab]}' for tab in tabs if tab in self._tabs]
-            body = (f'{{"version":{self._version},"meta":{self._meta},'
+            known = self._meta_version <= since < self._version
+            body = (f'{{"version":{self._version},"meta":{"null" if known else self._meta},'
                     f'"tabs":{{{",".join(parts)}}}}}')
         return body.encode("utf-8")
 
@@ -284,6 +311,13 @@ class TabletServer:
             return self._images(name)
         except OSError:
             return None
+
+    def late(self, action: Action) -> bool:
+        """Whether *action* says it was made longer ago than ``LATE_S``. Its ``at``
+        is this clock's own time in milliseconds: every answer has the time with
+        it (``X-Now``), so the page knows how far its own clock is off."""
+        at = action.get("at")
+        return isinstance(at, (int, float)) and at < (self._clock() - LATE_S) * 1000
 
     def take_action(self, action: Action) -> None:
         try:
@@ -313,6 +347,10 @@ def _handler_for(server: TabletServer):
 
         def log_message(self, format, *args):  # noqa: A002 (the base class's name)
             logger.debug("Tablet view: " + format % args)
+
+        def end_headers(self) -> None:
+            self.send_header("X-Now", str(round(server._clock() * 1000)))
+            super().end_headers()
 
         def _refuse(self, code: int) -> None:
             self.send_response(code)
@@ -424,6 +462,10 @@ def _handler_for(server: TabletServer):
                 return
             if action is None:
                 self._refuse(400)
+                return
+            if server.late(action):
+                logger.info(f"Tablet view: a press on {action['path'][:40]!r} came too late")
+                self._refuse(409)      # a browser sends it all over again at a 408
                 return
             server.take_action(action)
             self._refuse(204)

@@ -1,6 +1,7 @@
 """#636: the game telemetry feed, decoded by field number (``src/utils/sc_telemetry.py``),
 the user.cfg lines that turn it on, and the guard that keeps Smart Citizen read-only."""
 import re
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -118,6 +119,176 @@ class TestDecodeFrame:
     def test_garbage_raises_a_decode_error(self, data):
         with pytest.raises(TelemetryDecodeError):
             decode_frame(data)
+
+
+def _flying(instruments=b"", flight_state=b"", settings=b"", doors=b"", weapons=None):
+    """The ship of a frame, each part by its number in the game's schema
+    (VehicleState, VehicleFlight, WeaponsFrame)."""
+    flight = enc_bytes(1, flight_state) + enc_bytes(2, settings) + enc_bytes(3, instruments)
+    vehicle = enc_str(1, "Cutlass Black") + enc_bytes(6, doors) + enc_bytes(8, flight)
+    guns = b"" if weapons is None else enc_bytes(4, weapons)
+    return decode_frame(enc_bytes(3, enc_bytes(2, vehicle)) + guns).ship
+
+
+class TestTheFlightTabsReadings:
+    """4.1.0: what the tablet's flight tabs show besides, by the game's schema."""
+
+    def test_over_a_planet_a_height_a_climb_and_a_heading(self):
+        ship = _flying(enc_float(1, 90.0) + enc_float(6, 1840.0) + enc_float(7, 212.5)
+                       + enc_float(8, -3.4) + enc_float(10, 459.0))
+        assert ship.altitude_m == pytest.approx(1840.0)
+        assert ship.ground_m == pytest.approx(212.5)
+        assert ship.vertical_speed == pytest.approx(-3.4)
+        assert ship.heading == pytest.approx(99.0)               # never past the full circle
+
+    def test_a_height_of_nothing_is_a_height(self):
+        ship = _flying(enc_float(1, 0.5) + enc_float(6, 0.0) + enc_float(7, 0.0))
+        assert ship.altitude_m == 0.0 and ship.ground_m == 0.0
+        assert ship.vertical_speed == 0.0 and ship.heading == 0.0
+
+    @pytest.mark.parametrize("instruments", [
+        enc_float(1, 90.0) + enc_float(7, 3.4028234663852886e38) + enc_float(8, 1.0)
+        + enc_float(10, 12.0),
+        enc_float(1, 90.0) + enc_float(6, 3.4028234663852886e38) + enc_float(10, 12.0),
+    ])
+    def test_in_space_there_is_none_of_them(self, instruments):
+        # The game sends the largest number there is for a ground it cannot see,
+        # and a climb and a heading that stand still.
+        ship = _flying(instruments)
+        readings = (ship.altitude_m, ship.ground_m, ship.vertical_speed, ship.heading)
+        assert readings == (None, None, None, None)
+        assert ship.speed == pytest.approx(90.0)
+
+    def test_at_a_station_the_ground_alone(self):
+        ship = _flying(enc_float(7, 4.4) + enc_float(10, 12.0))
+        assert ship.ground_m == pytest.approx(4.4)
+        assert (ship.altitude_m, ship.vertical_speed, ship.heading) == (None, None, None)
+
+    def test_the_ground_of_a_planet_left_behind_is_none(self):
+        # Seen in the game: 2 to 6 seconds into a jump it still sends the last one,
+        # and no altitude.
+        assert _flying(enc_float(1, 130.0) + enc_float(7, 119_804.0)).ground_m is None
+        assert _flying(enc_float(6, 497_551.0) + enc_float(7, 119_804.0)).ground_m == 119_804.0
+
+    @pytest.mark.parametrize("odd", [float("nan"), float("inf"), float("-inf")])
+    def test_a_number_that_is_none(self, odd):
+        """One of them made a page no tablet could read, and could not be drawn."""
+        ship = _flying(enc_float(1, odd) + enc_float(3, odd) + enc_float(6, 10.0)
+                       + enc_float(7, odd) + enc_float(8, odd) + enc_float(10, odd))
+        assert (ship.speed, ship.quantum_fuel, ship.ground_m) == (0.0, None, None)
+        assert (ship.altitude_m, ship.vertical_speed, ship.heading) == (10.0, 0.0, 0.0)
+        shields = enc_bytes(10, enc_float(1, odd) + enc_floats(2, [odd, 0.5]))
+        ship = decode_frame(enc_bytes(3, enc_bytes(2, shields))).ship
+        assert ship.shields == 0.0 and ship.shield_faces == pytest.approx((0.0, 0.5))
+
+    @pytest.mark.parametrize("state, name", [
+        (1, "retracted"), (2, "deploying"), (3, "deployed"), (4, "retracting")])
+    def test_gear_vtol_and_the_ships_other_shape(self, state, name):
+        assert _flying(flight_state=enc_int(2, state)).gear == name
+        assert _flying(flight_state=enc_int(3, state)).vtol == name
+        assert _flying(flight_state=enc_int(4, state)).wings == name
+
+    def test_a_ship_without_them_has_none(self):
+        ship = _flying(flight_state=enc_int(1, 1) + enc_int(2, 3))
+        assert (ship.gear, ship.vtol, ship.wings) == ("deployed", None, None)
+
+    @pytest.mark.parametrize("doors, opened, locked", [
+        (enc_int(1, 1) + enc_int(2, 1), True, False), (enc_int(1, 2) + enc_int(2, 2), False, True),
+        (enc_int(1, 1) + enc_int(2, 2), True, True), (enc_int(1, 2) + enc_int(2, 1), False, False),
+        (enc_int(1, 2), False, None), (enc_int(2, 2), None, True), (b"", None, None)])
+    def test_doors_open_and_doors_locked_are_two_things(self, doors, opened, locked):
+        ship = _flying(doors=doors)
+        assert (ship.doors_open, ship.doors_locked) == (opened, locked)
+
+    # The flight settings by field number, and the flight computer itself. Each has
+    # two flags.
+    FLYING = {1: "coupled", 2: "esp", 3: "gravity", 4: "gsafe", 5: "cruise", 7: "limiter",
+              8: "proximity", 11: "core"}
+
+    def _assists(self, **sent) -> bytes:
+        """Each of them on, with both its flags, but for those *sent* as something else, or
+        as None, which are not sent."""
+        return b"".join(
+            enc_bytes(number, enc_int(1, state[0]) + enc_int(2, state[1]))
+            for number, name in self.FLYING.items()
+            if (state := sent.get(name, (1, 1))) is not None)
+
+    def test_the_assists(self):
+        """As a ship is in a quantum jump (recordings of 5.0). The game reports flying
+        coupled, the other way round from what a pilot switches on."""
+        ship = _flying(settings=self._assists(
+            esp=(1, 0), gsafe=(1, 0), proximity=(1, 0), cruise=(0, 0), gravity=(0, 0))
+            + enc_int(19, 1))
+        assert dict(ship.switches) == {
+            "esp": True, "gravity": False, "gsafe": True, "limiter": True, "proximity": True,
+            "cruise": False, "decoupled": False, "night": True}
+
+    @pytest.mark.parametrize("name", [name for name in FLYING.values() if name != "core"])
+    @pytest.mark.parametrize("in_effect", [0, 1])
+    def test_one_goes_by_the_pilots_switch(self, name, in_effect):
+        """And not by whether that is in effect. None is left out while it is off, or it
+        cannot be switched back: Decoupled was gone from the page once it was pressed."""
+        all_on = {"esp", "gravity", "gsafe", "limiter", "proximity", "cruise"}
+        switch = "decoupled" if name == "coupled" else name
+        for is_set, lit in ((1, all_on), (0, all_on ^ {switch})):
+            switches = dict(_flying(settings=self._assists(**{name: (is_set, in_effect)})).switches)
+            assert {one for one, on in switches.items() if on} == lit
+            assert switches.keys() == all_on | {"decoupled", "night"}
+
+    def test_what_the_game_does_not_send(self):
+        """An assist it no longer has is none to switch. Not to be flying coupled is to be
+        decoupled, whichever way the game says so: its button went once before."""
+        switches = dict(_flying(settings=self._assists(gravity=None, coupled=None)).switches)
+        assert "gravity" not in switches and switches["decoupled"] is True and len(switches) == 7
+
+    def test_both_flags_are_there_for_the_log(self):
+        ship = _flying(settings=self._assists(coupled=(0, 1), gsafe=(1, 0), gravity=None))
+        flags = {name: flags for name, *flags in ship.flags}
+        assert flags["decoupled"] == [False, True] and flags["gsafe"] == [True, False]
+        assert flags["esp"] == [True, True] and "gravity" not in flags
+        # They say nothing new about the ship: a frame that changes them alone is the same.
+        assert ship == replace(ship, flags=())
+
+    def test_a_vehicle_without_a_flight_computer_has_no_assists(self):
+        none = {name: (0, 0) for name in self.FLYING.values()}
+        assert dict(_flying(settings=self._assists(**none)).switches) == {"night": False}
+        # A ship has one, with every assist off too.
+        all_off = dict(_flying(settings=self._assists(**{**none, "core": (1, 1)})).switches)
+        assert len(all_off) == 8 and [name for name, on in all_off.items() if on] == ["decoupled"]
+        assert dict(_flying(settings=enc_int(19, 1)).switches) == {"night": True}
+
+    def test_a_gunner_who_flies_nothing_has_no_assists(self):
+        vehicle = enc_bytes(3, enc_bytes(2, enc_str(1, "Cutlass Black")))
+        assert decode_frame(vehicle).ship.switches == ()
+
+    def test_the_guns_with_their_settings_and_their_group(self):
+        def gun(name, powered, ready):
+            return enc_bytes(4, enc_str(1, name) + enc_int(2, powered) + enc_int(3, ready))
+        fire = enc_int(3, 1) + enc_int(4, 0) + enc_int(5, 1) + enc_int(6, 0) + enc_int(7, 1) \
+            + enc_int(8, 1)
+        ship = _flying(weapons=enc_bytes(1, fire) + enc_str(3, "All Weapons")
+                       + gun("KLWE_LaserRepeater_S3_902296844062", 1, 1)
+                       + gun("Badger Repeater", 1, 0))
+        assert ship.guns == (st.Gun("KLWE_LaserRepeater_S3_902296844062", True, True),
+                             st.Gun("Badger Repeater", True, False))
+        assert ship.gun_group == "All Weapons"
+        assert dict(ship.switches) == {
+            "night": False, "precision": True, "staggered": False, "lag": True, "single": False,
+            "fade": True, "gimbals": True}
+
+    def test_a_ship_without_guns_has_nothing_of_theirs_to_set(self):
+        ship = _flying(weapons=enc_bytes(1, enc_int(8, 1)) + enc_bytes(5, enc_int(1, 1)))
+        assert ship.guns == () and dict(ship.switches) == {"night": False}
+
+    @pytest.mark.parametrize("sent, read", [
+        ("KLWE_LaserRepeater_S3_902296844062", "Laser Repeater S3"),
+        ("BEHR_BallisticCannon_S3_902296844070", "Ballistic Cannon S3"),
+        ("CF-227 Badger Laser Repeater", "CF-227 Badger Laser Repeater"),
+        ("behr_ballisticcannon_s4", "behr ballisticcannon s4"),  # its maker is not told apart
+        ("GATS_BallisticGatling_Mounted_S1", "Ballistic Gatling Mounted S1"),
+        ("BEHR_12345678", "BEHR"), ("12345678", "12345678"), ("_", "_"), ("", "")])
+    def test_a_guns_name_as_a_player_reads_it(self, sent, read):
+        assert st.gun_name(sent) == read
 
 
 class TestTelemetryState:

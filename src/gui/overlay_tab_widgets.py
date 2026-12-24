@@ -19,6 +19,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.sco_detach import layouts_icon
+from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, DRAWER_SIDE_LENGTH, DRAWER_TOP_BOTTOM_LENGTH,
     LABEL_SIZE_SCALE, LAYOUTS_TAB, LEFT, RIGHT, SALVAGE, SAMPLE_SIGNATURE,
@@ -39,10 +40,13 @@ from src.utils.settings import AppSettings
 GAME_SCREEN = "assets/overlay-game-screen.jpg"
 # An icon the drawer does not have is drawn on the same 24 by 24 grid.
 ICON_GRID = 24
-# The drawer's tab that carries a maker theme's logo (#715).
-SHIP_TAB = "ship"
+# The drawer's tabs that carry a maker's logo (#715), the first of them to show it.
+LOGO_TABS = ("ship", *PAGES)
 # The least a button on the tab is wide, so that the short ones are one size.
 BUTTON_WIDTH = 80
+# A checkbox's indicator plus its gap: a switch's hint lines up with the
+# checkbox text above it, not its box.
+CHECK_TEXT_INDENT = 22
 
 
 def scan_icon() -> QPainterPath:
@@ -183,10 +187,12 @@ class ScreenPicture(QWidget):
         self.update()
 
     def _tab_shown(self) -> str:
-        """The tab the drawer is drawn open on: Ship with a maker's theme, so
-        its logo shows, else the first."""
-        if OverlayColors.for_theme(self._theme).maker_id and SHIP_TAB in self._tabs:
-            return SHIP_TAB
+        """The tab the drawer is drawn open on: one with the maker's logo in a
+        maker's theme, else the first."""
+        if OverlayColors.for_theme(self._theme).maker_id:
+            for name in LOGO_TABS:
+                if name in self._tabs:
+                    return name
         return self._tabs[0] if self._tabs else ""
 
     def retranslate_ui(self) -> None:
@@ -421,7 +427,7 @@ class ScreenPicture(QWidget):
         p.drawText(title, middle, tr(
             "overlay.scan_decoder" if minerals else f"sco.section_{self._open_tab}"))
         first_row = 70
-        if self._open_tab == SHIP_TAB and colors.maker_id:
+        if self._open_tab in LOGO_TABS and colors.maker_id:
             first_row = self._draw_maker(p, colors, QRectF(10, 40, right - 10, 44)) + 8
         else:
             p.setPen(QPen(line, 1))
@@ -670,11 +676,13 @@ def qr_pixmap(text: str, size: int) -> QPixmap:
 
 class TabletViewBox(FoldBox):
     """The Overlay tab's Tablet view (#654), folded: its switch (off by
-    default, this PC's own), what it does, and while it serves the page the
-    address as a QR code and as text, Copy address and how many devices are
-    watching."""
+    default, this PC's own), what it does, Enable game controls on the tablet
+    view (4.1.0, off by default too) and, while it serves the page, the address
+    as a QR code and as text, Copy address and how many devices are watching."""
 
     toggled = pyqtSignal(bool)
+    # Enable game controls on the tablet view, saved before it is announced.
+    controls_toggled = pyqtSignal(bool)
     QR_SIZE = 132
 
     def __init__(self, parent=None):
@@ -688,9 +696,22 @@ class TabletViewBox(FoldBox):
         self.rows.addWidget(self.switch)
         self.about = QLabel()
         self.about.setProperty("role", "secondary")
-        self.about.setStyleSheet("font-size: 11px;")
+        self.about.setStyleSheet(f"font-size: 11px; margin-left: {CHECK_TEXT_INDENT}px;")
         self.about.setWordWrap(True)
         self.rows.addWidget(self.about)
+        # Whether Enable game controls is on, which this one counts on
+        # (set_controls_allowed).
+        self._controls_allowed = False
+        self.controls_switch = QCheckBox()
+        self.controls_switch.setChecked(AppSettings.get_sco_tablet_controls())
+        self.controls_switch.toggled.connect(self._on_controls_toggled)
+        self.rows.addWidget(self.controls_switch)
+        self.controls_hint = QLabel()
+        self.controls_hint.setProperty("role", "secondary")
+        self.controls_hint.setStyleSheet(
+            f"font-size: 11px; margin-left: {CHECK_TEXT_INDENT}px;")
+        self.controls_hint.setWordWrap(True)
+        self.rows.addWidget(self.controls_hint)
         self.served = QWidget()
         line = QHBoxLayout(self.served)
         line.setContentsMargins(0, 6, 0, 0)
@@ -725,6 +746,16 @@ class TabletViewBox(FoldBox):
         self._show()
         self.toggled.emit(on)
 
+    def _on_controls_toggled(self, on: bool) -> None:
+        AppSettings.set_sco_tablet_controls(on)
+        self.controls_toggled.emit(on)
+
+    def set_controls_allowed(self, on: bool) -> None:
+        """Whether there are game controls to put on a tablet at all: grey
+        out their switch (kept, not changed) while there are none."""
+        self._controls_allowed = on
+        self._show()
+
     def set_serving(self, address: str = "", watching: int = 0, error: str = "") -> None:
         """What the tablet view is doing: serving at *address* (with
         *watching* devices), not serving (""), or *error* when it could not
@@ -741,6 +772,7 @@ class TabletViewBox(FoldBox):
 
     def _show(self) -> None:
         on = self.switch.isChecked()
+        self.controls_switch.setEnabled(on and self._controls_allowed)
         serving = on and bool(self._address)
         self.served.setVisible(serving)
         self.address.setText(self._address)
@@ -762,6 +794,8 @@ class TabletViewBox(FoldBox):
         self.switch.setText(tr("overlay.tablet_view"))
         self.switch.setToolTip(tr("overlay.tablet_view_hint"))
         self.about.setText(tr("overlay.tablet_about"))
+        self.controls_switch.setText(tr("overlay.tablet_controls"))
+        self.controls_hint.setText(tr("overlay.tablet_controls_hint"))
         self.copy.setText(tr("overlay.tablet_copy"))
         self.qr.setToolTip(tr("overlay.tablet_qr_hint"))
         self._show()

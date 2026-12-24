@@ -4870,6 +4870,10 @@
       "ht": "",
       "at": "游戏拒绝了此操作。请稍后再试。"
     },
+    "controls_landed": {
+      "ht": "",
+      "at": "着陆时无法使用。"
+    },
     "controls_actions_off": {
       "ht": "",
       "at": "游戏未接受控制。请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Actions”。"
@@ -5105,6 +5109,226 @@
     "emote_whistle": {
       "ht": "",
       "at": "吹口哨"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "飞行"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "采矿"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "打捞"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "步行"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "高度"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "离地高度"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "垂直速度"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "就绪"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready}/{count} 就绪"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "分组：{name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "空闲"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "对准中"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "航行中"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "冷却中"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "上次扫描"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "信号 {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "信号 {value}，你的目标矿物之一"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "分布地点"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "再上一次"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "尚未扫描"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "请求着陆"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "对接"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "雷达脉冲"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "呼叫"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "变形"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "舱门开启"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(已禁用，CIG 的漏洞)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "挂点锁"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "限速器"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "限速"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "降低"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "提高"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "启动量子航行"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "扫描"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "收窄"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "加宽"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "光束"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "开火设置"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "锁定万向节"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "交错射击"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "精准线"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "PIP 淡出"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "滞后 PIP"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "独立 PIP"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "飞行辅助"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "重力补偿"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "近距辅助"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "解耦模式"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "定速巡航"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "夜视"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "自动切换"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "切换到与你当前活动相符的标签页"
     },
     "telemetry_off": {
       "ht": "",
@@ -6240,6 +6464,18 @@
       "ht": "",
       "at": "需要游戏控制"
     },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "在叠加层启用平板标签页"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "启用后，叠加层会使用平板视图的标签页，取代“舰船”、“控制”和“玩家”。"
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "已由新标签页取代"
+    },
     "picture_hint": {
       "ht": "",
       "at": "点击其中一个圆圈选择抽屉位置"
@@ -6380,6 +6616,22 @@
       "ht": "",
       "at": "使用舰船、采矿、打捞和第一人称控制。需要游戏控制。"
     },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "速度、高度、航向、护盾、船体、燃料、武器、警告灯和量子引擎，以及起落架、舱门、对接、电源、飞行辅助和开火设置。"
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "扫描解码器的上次结果、采矿激光的控制和扫描。"
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "打捞工具的控制、护盾和电源。"
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "生命体征、追踪的合约、第一人称控制和表情动作。"
+    },
     "drawer_player": {
       "ht": "",
       "at": "玩家遥测"
@@ -6482,15 +6734,23 @@
     },
     "tablet_view": {
       "ht": "",
-      "at": "在平板或手机上显示叠加层标签页"
+      "at": "在平板、手机或另一台电脑上显示叠加层标签页"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "叠加层运行时，同一 Wi-Fi 下的平板或手机可以在浏览器中打开抽屉的标签页。"
+      "at": "叠加层运行时，同一网络下的平板、手机或另一台电脑可以在浏览器中打开抽屉的标签页。"
     },
     "tablet_about": {
       "ht": "",
-      "at": "在同一 Wi-Fi 下的平板或手机上扫描二维码，或输入地址。此网络上的任何人都可以打开它，并像在抽屉中一样使用标签页。它从不与游戏通信。首次使用时，Windows 可能会询问是否允许 Smart Citizen 访问专用网络。"
+      "at": "在同一网络下的平板、手机或另一台电脑上扫描二维码，或输入地址。此网络上的任何人都可以打开它，并像在抽屉中一样使用标签页。除非你为平板视图启用游戏控制，否则它无法使用游戏控制。首次使用时，Windows 可能会询问是否允许 Smart Citizen 访问专用网络。"
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "在平板视图中启用游戏控制"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "启用后，可以在平板、手机或另一台电脑上通过触摸或鼠标使用游戏控制。届时此网络上的任何人也都能使用它们。需要“游戏遥测”部分中的“启用游戏控制”。"
     },
     "tablet_copy": {
       "ht": "",

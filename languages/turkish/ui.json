@@ -4870,6 +4870,10 @@
       "ht": "",
       "at": "Oyun bunu reddetti. Biraz sonra yeniden deneyin."
     },
+    "controls_landed": {
+      "ht": "",
+      "at": "Gemi inmişken bu çalışmaz."
+    },
     "controls_actions_off": {
       "ht": "",
       "at": "Oyun kontrolleri kabul etmiyor. Oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Actions\" ayarını etkinleştirin."
@@ -5105,6 +5109,226 @@
     "emote_whistle": {
       "ht": "",
       "at": "Islık çal"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "Uçuş"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "Madencilik"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "Kurtarma"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "Yaya"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "İrtifa"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "Yerden yükseklik"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "Dikey hız"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "Hazır"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready}/{count} hazır"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "Grup: {name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "Boşta"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "Hizalanıyor"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "Yolda"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "Soğuyor"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "Son tarama"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "İmza {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "İmza {value}, hedef minerallerinizden biri"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "Nerede bulunur"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "Ondan önce"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "Henüz tarama yok"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "İniş izni iste"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "Kenetlen"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "Çağrı yap"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "Dönüştür"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "Kapılar açık"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(devre dışı, CIG hatası)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "Yuva kilitleri"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "Hız sınırlayıcı"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "Sınırlayıcı"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "Azalt"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "Artır"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "Kuantumu başlat"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "Tara"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "Daralt"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "Genişlet"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "Işınlar"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "Ateş ayarları"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "Gimballeri kilitle"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "Kademeli ateş"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "Hassasiyet çizgileri"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "Solan PIP'ler"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "Gecikmeli PIP'ler"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "Ayrı PIP'ler"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "Uçuş yardımları"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "Yerçekimi telafisi"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "Yakınlık yardımı"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "Ayrık mod"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "Hız sabitleyici"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "Gece görüşü"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "Otomatik geçiş"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "Yaptığınız işe uyan sekmeye geçer"
     },
     "telemetry_off": {
       "ht": "",
@@ -6240,6 +6464,18 @@
       "ht": "",
       "at": "Oyun kontrolleri gerektirir"
     },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "Tablet sekmelerini katmanda etkinleştir"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "Gemi, Kontroller ve Oyuncu yerine tablet görünümünün sekmelerini katmanda kullanmak için etkinleştirin."
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "Yerini yeni sekmeler aldı"
+    },
     "picture_hint": {
       "ht": "",
       "at": "Dairelerden birine tıklayarak çekmecenin konumunu seçin"
@@ -6380,6 +6616,22 @@
       "ht": "",
       "at": "Gemi, madencilik, kurtarma ve birinci şahıs kontrollerini kullanın. Oyun kontrolleri gerektirir."
     },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "Hız, irtifa, yön, kalkanlar, gövde, yakıt, silahlar, uyarı ışıkları ve kuantum sürücü ile iniş takımı, kapılar, kenetlenme, güç, uçuş yardımları ve ateş ayarları."
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "Tarama çözücüsünün son sonucu, maden lazerinin kontrolleri ve tarama."
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "Kurtarma araçlarının kontrolleri, kalkanlar ve güç."
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "Yaşam değerleri, takip ettiğiniz sözleşme, birinci şahıs kontrolleri ve ifadeler."
+    },
     "drawer_player": {
       "ht": "",
       "at": "Oyuncu Telemetrisi"
@@ -6482,15 +6734,23 @@
     },
     "tablet_view": {
       "ht": "",
-      "at": "Katman sekmelerini tablette veya telefonda göster"
+      "at": "Katman sekmelerini tablette, telefonda veya başka bir bilgisayarda göster"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "Katman çalışırken aynı Wi-Fi'deki bir tablet veya telefon çekmecenin sekmelerini tarayıcısında açabilir."
+      "at": "Katman çalışırken aynı ağdaki bir tablet, telefon veya başka bir bilgisayar çekmecenin sekmelerini tarayıcısında açabilir."
     },
     "tablet_about": {
       "ht": "",
-      "at": "Aynı Wi-Fi'deki bir tablette veya telefonda kodu okutun ya da adresi yazın. Bu ağdaki herkes açıp sekmeleri çekmecedeki gibi kullanabilir. Oyunla hiç konuşmaz. İlk seferde Windows, Smart Citizen'a özel ağlarda izin vermenizi isteyebilir."
+      "at": "Aynı ağdaki bir tablette, telefonda veya başka bir bilgisayarda kodu okutun ya da adresi yazın. Bu ağdaki herkes açıp sekmeleri çekmecedeki gibi kullanabilir. Tablet görünümü için etkinleştirmediğiniz sürece oyun kontrollerini kullanamaz. İlk seferde Windows, Smart Citizen'a özel ağlarda izin vermenizi isteyebilir."
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "Tablet görünümünde oyun kontrollerini etkinleştir"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "Oyun kontrollerini bir tabletten, telefondan veya başka bir bilgisayardan dokunarak ya da fareyle kullanmak için etkinleştirin. O zaman bu ağdaki herkes de onları kullanabilir. Oyun telemetrisi bölümündeki \"Oyun kontrollerini etkinleştir\" ayarını gerektirir."
     },
     "tablet_copy": {
       "ht": "",

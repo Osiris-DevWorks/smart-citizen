@@ -37,6 +37,7 @@ THIS_PCS_OWN = {
     AppSettings.SCO_TELEMETRY_PASSPHRASE,
     AppSettings.SCO_TABLET_VIEW,
     AppSettings.SCO_GAME_CONTROLS,
+    AppSettings.SCO_TABLET_CONTROLS,
     AppSettings.SCO_DETACHED_TABS,
     AppSettings.SCO_TAB_LAYOUTS,
     AppSettings.SCO_ARRANGE_SCREEN,

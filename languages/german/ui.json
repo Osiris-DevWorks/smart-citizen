@@ -4870,6 +4870,10 @@
       "ht": "",
       "at": "Das Spiel hat das abgelehnt. Versuche es gleich noch einmal."
     },
+    "controls_landed": {
+      "ht": "",
+      "at": "Das geht nicht, solange das Schiff gelandet ist."
+    },
     "controls_actions_off": {
       "ht": "",
       "at": "Das Spiel nimmt keine Befehle an. Aktiviere „Game Telemetry Actions“ in den Optionen des Spiels -> COMMS, FOIP, VR & HEAD TRACKING."
@@ -5105,6 +5109,226 @@
     "emote_whistle": {
       "ht": "",
       "at": "Pfeifen"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "Flug"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "Bergbau"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "Bergung"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "Zu Fuß"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "Höhe"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "Über Grund"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "Steigrate"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "Bereit"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready} von {count} bereit"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "Gruppe: {name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "Leerlauf"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "Ausrichten"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "Unterwegs"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "Abkühlung"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "Letzter Scan"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "Signatur {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "Signatur {value}, eines deiner Zielmineralien"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "Fundorte"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "Davor"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "Noch nichts gescannt"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "Landung anfragen"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "Andocken"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "Funkruf"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "Transformieren"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "Türen offen"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(deaktiviert, CIG-Bug)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "Port-Sperren"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "Tempobegrenzer"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "Begrenzer"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "Senken"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "Erhöhen"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "Quantensprung starten"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "Scannen"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "Schmaler"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "Breiter"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "Strahlen"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "Feuereinstellungen"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "Gimbals sperren"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "Versetztes Feuer"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "Präzisionslinien"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "Verblassende PIPs"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "Lag-PIPs"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "PIP je Waffe"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "Flughilfen"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "Schwerkraftausgleich"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "Näherungshilfe"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "Entkoppelt"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "Tempomat"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "Nachtsicht"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "Auto-Wechsel"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "Wechselt zu dem Tab, der zu dem passt, was du gerade tust"
     },
     "telemetry_off": {
       "ht": "",
@@ -6240,6 +6464,18 @@
       "ht": "",
       "at": "Benötigt Spielsteuerung"
     },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "Tablet-Tabs im Overlay aktivieren"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "Aktiviere das, um die Tabs der Tablet-Ansicht im Overlay zu nutzen, anstelle von Schiff, Steuerung und Spieler."
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "Durch die neuen Tabs ersetzt"
+    },
     "picture_hint": {
       "ht": "",
       "at": "Wähle die Position der Schublade, indem du auf einen der Kreise klickst"
@@ -6380,6 +6616,22 @@
       "ht": "",
       "at": "Nutze Schiffs-, Bergbau-, Bergungs- und First-Person-Steuerung. Benötigt Spielsteuerung."
     },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "Geschwindigkeit, Höhe, Kurs, Schilde, Hülle, Treibstoff, Waffen, Warnleuchten und der Quantenantrieb, dazu Fahrwerk, Türen, Andocken, Energie, Flughilfen und Feuereinstellungen."
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "Das letzte Ergebnis des Scan-Decoders, die Steuerung des Bergbaulasers und das Scannen."
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "Die Steuerung der Bergungswerkzeuge, Schilde und Energie."
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "Vitalwerte, dein verfolgter Auftrag, First-Person-Steuerung und Emotes."
+    },
     "drawer_player": {
       "ht": "",
       "at": "Spielertelemetrie"
@@ -6482,15 +6734,23 @@
     },
     "tablet_view": {
       "ht": "",
-      "at": "Die Overlay-Tabs auf einem Tablet oder Handy zeigen"
+      "at": "Die Overlay-Tabs auf einem Tablet, Handy oder anderen PC zeigen"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "Solange das Overlay läuft, kann ein Tablet oder Handy im selben WLAN die Tabs der Schublade im Browser öffnen."
+      "at": "Solange das Overlay läuft, kann ein Tablet, Handy oder anderer PC im selben Netzwerk die Tabs der Schublade im Browser öffnen."
     },
     "tablet_about": {
       "ht": "",
-      "at": "Scanne den Code oder tippe die Adresse auf einem Tablet oder Handy im selben WLAN ein. Jeder in diesem Netzwerk kann sie öffnen und die Tabs wie in der Schublade nutzen. Mit dem Spiel spricht sie nie. Beim ersten Mal fragt Windows eventuell, ob Smart Citizen in privaten Netzwerken erlaubt ist."
+      "at": "Scanne den Code oder tippe die Adresse auf einem Tablet, Handy oder anderen PC im selben Netzwerk ein. Jeder in diesem Netzwerk kann sie öffnen und die Tabs wie in der Schublade nutzen. Die Spielsteuerung kann sie nur nutzen, wenn du sie für die Tablet-Ansicht aktivierst. Beim ersten Mal fragt Windows eventuell, ob Smart Citizen in privaten Netzwerken erlaubt ist."
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "Spielsteuerung in der Tablet-Ansicht aktivieren"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "Aktiviere das, um die Spielsteuerung auf einem Tablet, Handy oder anderen PC per Berührung oder Maus zu nutzen. Jeder in diesem Netzwerk kann sie dann auch nutzen. Benötigt „Spielsteuerung aktivieren“ im Abschnitt Spieltelemetrie."
     },
     "tablet_copy": {
       "ht": "",

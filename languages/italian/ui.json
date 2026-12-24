@@ -4870,6 +4870,10 @@
       "ht": "",
       "at": "Il gioco ha rifiutato. Riprova tra un momento."
     },
+    "controls_landed": {
+      "ht": "",
+      "at": "Non funziona quando la nave è atterrata."
+    },
     "controls_actions_off": {
       "ht": "",
       "at": "Il gioco non accetta comandi. Attiva \"Game Telemetry Actions\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING."
@@ -5105,6 +5109,226 @@
     "emote_whistle": {
       "ht": "",
       "at": "Fischia"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "Volo"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "Estrazione"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "Recupero"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "A piedi"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "Altitudine"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "Dal suolo"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "Velocità verticale"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "Pronta"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready} di {count} pronte"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "Gruppo: {name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "In attesa"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "Allineamento"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "In viaggio"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "Raffreddamento"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "Ultima scansione"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "Firma {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "Firma {value}, uno dei tuoi minerali bersaglio"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "Dove si trova"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "Prima di questa"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "Ancora nessuna scansione"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "Richiedi atterraggio"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "Attracca"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "Chiama"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "Trasforma"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "Porte aperte"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(disabilitato, bug di CIG)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "Blocco pezzi"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "Limitatore di velocità"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "Limitatore"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "Riduci"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "Aumenta"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "Avvia salto quantico"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "Scansiona"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "Più stretto"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "Più largo"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "Raggi"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "Impostazioni di fuoco"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "Blocca i gimbal"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "Fuoco scaglionato"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "Linee di precisione"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "PIP in dissolvenza"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "PIP in ritardo"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "PIP per arma"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "Assistenze di volo"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "Compensazione gravità"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "Assistenza di prossimità"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "Disaccoppiato"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "Controllo di crociera"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "Visione notturna"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "Scheda automatica"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "Passa alla scheda adatta a ciò che stai facendo"
     },
     "telemetry_off": {
       "ht": "",
@@ -5716,7 +5940,7 @@
     },
     "readings_state_doors": {
       "ht": "",
-      "at": "Portelli"
+      "at": "Porte"
     },
     "readings_state_decoys": {
       "ht": "",
@@ -6240,6 +6464,18 @@
       "ht": "",
       "at": "Richiede i comandi di gioco"
     },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "Attiva le schede tablet nell'overlay"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "Attivale per usare nell'overlay le schede della vista tablet, al posto di Nave, Comandi e Giocatore."
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "Sostituita dalle nuove schede"
+    },
     "picture_hint": {
       "ht": "",
       "at": "Seleziona la posizione del cassetto facendo clic su uno dei cerchi"
@@ -6380,6 +6616,22 @@
       "ht": "",
       "at": "Usa i comandi della nave, di estrazione, di recupero e in prima persona. Richiede i comandi di gioco."
     },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "Velocità, altitudine, rotta, scudi, scafo, carburante, armi, spie di avviso e motore quantico, con carrello, porte, attracco, energia, assistenze di volo e impostazioni di fuoco."
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "L'ultimo risultato del decodificatore di scansioni, i comandi del laser da estrazione e la scansione."
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "I comandi degli strumenti di recupero, gli scudi e l'energia."
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "Parametri vitali, il contratto seguito, comandi in prima persona ed emote."
+    },
     "drawer_player": {
       "ht": "",
       "at": "Telemetria del giocatore"
@@ -6482,15 +6734,23 @@
     },
     "tablet_view": {
       "ht": "",
-      "at": "Mostra le schede dell'overlay su un tablet o telefono"
+      "at": "Mostra le schede dell'overlay su un tablet, un telefono o un altro PC"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "Mentre l'overlay è attivo, un tablet o telefono sulla stessa Wi-Fi può aprire le schede del cassetto nel browser."
+      "at": "Mentre l'overlay è attivo, un tablet, un telefono o un altro PC sulla stessa rete può aprire le schede del cassetto nel browser."
     },
     "tablet_about": {
       "ht": "",
-      "at": "Scansiona il codice, o scrivi l'indirizzo, su un tablet o telefono sulla stessa Wi-Fi. Chiunque su questa rete può aprirlo e usare le schede come nel cassetto. Non comunica mai con il gioco. La prima volta Windows potrebbe chiedere di consentire Smart Citizen sulle reti private."
+      "at": "Scansiona il codice, o scrivi l'indirizzo, su un tablet, un telefono o un altro PC sulla stessa rete. Chiunque su questa rete può aprirlo e usare le schede come nel cassetto. Non può usare i comandi di gioco a meno che tu non li attivi per la vista tablet. La prima volta Windows potrebbe chiedere di consentire Smart Citizen sulle reti private."
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "Attiva i comandi di gioco nella vista tablet"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "Attivalo per usare i comandi di gioco da un tablet, un telefono o un altro PC, con il tocco o il mouse. Chiunque su questa rete potrà usarli. Richiede \"Attiva i comandi di gioco\" nella sezione Telemetria del gioco."
     },
     "tablet_copy": {
       "ht": "",

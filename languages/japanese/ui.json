@@ -4870,6 +4870,10 @@
       "ht": "",
       "at": "ゲームに拒否されました。少ししてからもう一度お試しください。"
     },
+    "controls_landed": {
+      "ht": "",
+      "at": "着陸中は使えません。"
+    },
     "controls_actions_off": {
       "ht": "",
       "at": "ゲームが操作を受け付けていません。ゲームのオプション -> COMMS, FOIP, VR & HEAD TRACKINGで「Game Telemetry Actions」を有効にしてください。"
@@ -5105,6 +5109,226 @@
     "emote_whistle": {
       "ht": "",
       "at": "口笛"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "飛行"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "採掘"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "サルベージ"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "徒歩"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "高度"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "対地高度"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "垂直速度"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "準備完了"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{count}門中{ready}門が準備完了"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "グループ: {name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "待機中"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "照準中"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "航行中"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "クールダウン中"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "直近のスキャン"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "シグネチャー {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "シグネチャー {value}、対象の鉱物です"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "見つかる場所"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "その前"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "まだスキャンがありません"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "着陸要請"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "ドッキング"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "ピング"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "呼び出し"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "変形"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "ドア開放"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(無効、CIGのバグ)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "ポートロック"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "速度リミッター"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "リミッター"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "下げる"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "上げる"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "量子航行を開始"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "スキャン"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "狭く"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "広く"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "ビーム"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "射撃設定"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "ジンバル固定"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "時差射撃"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "精密ライン"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "PIPフェード"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "ラグPIP"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "個別PIP"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "飛行アシスト"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "重力補正"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "近接アシスト"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "デカップル"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "クルーズコントロール"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "暗視"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "自動切り替え"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "今していることに合ったタブに切り替えます"
     },
     "telemetry_off": {
       "ht": "",
@@ -6240,6 +6464,18 @@
       "ht": "",
       "at": "ゲーム操作が必要"
     },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "オーバーレイでタブレットのタブを有効にする"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "有効にすると、「艦船」「操作」「プレイヤー」の代わりに、タブレット表示のタブをオーバーレイで使えます。"
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "新しいタブに置き換え済み"
+    },
     "picture_hint": {
       "ht": "",
       "at": "円のいずれかをクリックしてドロワーの位置を選択"
@@ -6380,6 +6616,22 @@
       "ht": "",
       "at": "艦船、採掘、サルベージ、一人称の操作を使います。ゲーム操作が必要です。"
     },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "速度、高度、方位、シールド、船体、燃料、武器、警告灯、量子ドライブと、ランディングギア、ドア、ドッキング、電源、飛行アシスト、射撃設定。"
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "スキャンデコーダーの直近の結果、採掘レーザーの操作、スキャン。"
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "サルベージツールの操作、シールド、電源。"
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "バイタル、追跡中の契約、一人称の操作、エモート。"
+    },
     "drawer_player": {
       "ht": "",
       "at": "プレイヤーテレメトリー"
@@ -6482,15 +6734,23 @@
     },
     "tablet_view": {
       "ht": "",
-      "at": "オーバーレイのタブをタブレットやスマホに表示"
+      "at": "オーバーレイのタブをタブレット、スマホ、別のPCに表示"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "オーバーレイの実行中、同じWi-Fiのタブレットやスマホのブラウザでドロワーのタブを開けます。"
+      "at": "オーバーレイの実行中、同じネットワークのタブレット、スマホ、別のPCのブラウザでドロワーのタブを開けます。"
     },
     "tablet_about": {
       "ht": "",
-      "at": "同じWi-Fiのタブレットやスマホでコードを読み取るか、アドレスを入力してください。このネットワークの誰でも開いて、ドロワーと同じようにタブを使えます。ゲームとは一切通信しません。初回はWindowsがプライベートネットワークでSmart Citizenを許可するか尋ねることがあります。"
+      "at": "同じネットワークのタブレット、スマホ、別のPCでコードを読み取るか、アドレスを入力してください。このネットワークの誰でも開いて、ドロワーと同じようにタブを使えます。タブレット表示でゲーム操作を有効にしない限り、ゲーム操作は使えません。初回はWindowsがプライベートネットワークでSmart Citizenを許可するか尋ねることがあります。"
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "タブレット表示でゲーム操作を有効にする"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "有効にすると、タブレット、スマホ、別のPCから、タッチやマウスでゲーム操作を使えます。このネットワークの誰でも使えるようになります。「ゲームテレメトリー」の「ゲーム操作を有効にする」が必要です。"
     },
     "tablet_copy": {
       "ht": "",

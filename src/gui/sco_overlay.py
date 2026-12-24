@@ -53,6 +53,7 @@ import os
 import sys
 import wave
 from array import array
+from collections import deque
 from ctypes import wintypes
 from dataclasses import dataclass
 from datetime import datetime
@@ -79,9 +80,14 @@ from PyQt6.QtWidgets import (
 from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, running_game_screen
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_order import OrderSection
+from src.gui.sco_cockpit import (
+    FIGHT, FOOT, PAGE_OF_MODE, PAGES, Cockpit, Doing, Scan, page_for,
+)
+from src.gui.sco_cockpit_page import FOLLOW, READINGS, CockpitPage
 from src.gui.sco_controls import ControlsSection, controls_icon
 from src.gui.sco_commodity import NO_DISTANCE, CommoditySection
 from src.gui.sco_commodity import _gm as _gm_text
+from src.gui.sco_icons import icon_path
 from src.gui.sco_scale import DrawerTree, ListColumns, TreeColumns, scale_of
 from src.gui.sco_telemetry import (
     InfoSection, PlayerSection, ShipSection, info_icon, player_icon, ship_icon,
@@ -283,6 +289,9 @@ LEFT, RIGHT, TOP, BOTTOM = "left", "right", "top", "bottom"
 LAYOUTS_TAB = "layouts"
 # The Controls tab (4.1.0): the one that sends the game something.
 CONTROLS_TAB = "controls"
+# The tabs that the cockpit's pages are there for: on a tablet, and with Enable
+# tablet tabs on overlay on in the drawer too.
+COCKPIT_FOR = ("ship", CONTROLS_TAB, "player")
 # Missions listed in a blueprint's tooltip before "...and N more".
 TOOLTIP_MAX_MISSIONS = 12
 # How much of the game shows through the drawer: 0 = invisible, 255 = solid.
@@ -728,10 +737,25 @@ def switched_on() -> dict[str, bool]:
     """The Overlay tab's switches, by their names, as the overlay goes by them."""
     options = {name: AppSettings.get_sco_option(name) for name in AppSettings.SCO_OPTION_SETTING}
     # There is no Controls tab without Enable game controls, whatever its own switch
-    # says (a settings backup carries that one).
-    options[AppSettings.SCO_DRAWER_SECTION_PREFIX + CONTROLS_TAB] &= (
-        AppSettings.get_sco_game_controls())
+    # says (a settings backup carries that one). With Enable tablet tabs on overlay on, the
+    # cockpit's pages take its place, and Ship's and Player's.
+    prefix = AppSettings.SCO_DRAWER_SECTION_PREFIX
+    options[prefix + CONTROLS_TAB] &= AppSettings.get_sco_game_controls()
+    advanced = (AppSettings.get_sco_read_telemetry()
+                and AppSettings.get_sco_advanced_telemetry())
+    for names, on in ((COCKPIT_FOR, not advanced), (PAGES, advanced)):
+        for name in names:
+            options[prefix + name] &= on
     return options
+
+
+def _picture_file(folder: str, path) -> str:
+    """The file of a picture on the cockpit's pages: a ship's top view, or a
+    maker's logo by its name."""
+    if folder == "sco_logos":
+        from src.utils.resource_path import get_resource_path
+        return str(get_resource_path(f"{sco_themes.LOGOS_DIR}/{path}"))
+    return str(path)
 
 
 def drawer_edge(position: str) -> str:
@@ -1169,6 +1193,9 @@ SECTION_ICONS = {
     # A few of the ship's controls (4.1.0), while Enable game controls is on.
     CONTROLS_TAB: controls_icon,
     "player": player_icon,
+    # The cockpit's pages (4.1.0, sco_cockpit), in place of the three above with
+    # Enable tablet tabs on overlay on.
+    **{name: partial(icon_path, name) for name in PAGES},
     "info": info_icon,
 }
 
@@ -1564,11 +1591,15 @@ class BlueprintDrawer(QWidget):
     # A Ship, Player or Info gear changed which readings show: the whole
     # hidden set (AppSettings.SCO_HIDDEN_READINGS).
     readings_changed = pyqtSignal(object)
-    # The player pressed a control on the Controls tab: which one, and the
-    # choice (game_controls.ACTIONS).
+    # The player pressed a control on the Controls tab, here or on a tablet:
+    # which one, and the choice (game_controls.ACTIONS).
     control_pressed = pyqtSignal(str, str)
+    # The Controls tab shows something else than before.
+    controls_changed = pyqtSignal()
     # The player clicked on it, whether that sends anything or not.
     controls_used = pyqtSignal()
+    # A telemetry frame or a scan came, for the tablet view's cockpit.
+    fed = pyqtSignal()
     # The detached tabs or the saved layouts changed (#631): the Overlay
     # tab's list follows.
     layouts_changed = pyqtSignal()
@@ -1607,6 +1638,8 @@ class BlueprintDrawer(QWidget):
         self._handle.drag_dropped.connect(self._on_tab_dropped)
         self._colors = colors
 
+        # The scan decoder's last results, for the tablet view's Mining page.
+        self.scans: deque[Scan] = deque(maxlen=2)
         self._minerals: dict[str, MineralInfo] = {}
         self._crafting = CraftingIndex()
         self._mineral_by_material: dict[str, MineralInfo] = {}
@@ -1727,16 +1760,42 @@ class BlueprintDrawer(QWidget):
         # Controls (4.1.0) shows the same feed, and sends the game a press.
         self._controls = ControlsSection()
         self._controls.control_pressed.connect(self.control_pressed)
+        self._controls.changed.connect(self.controls_changed)
         self._controls.used.connect(self.controls_used)
+        self._game_controls = self._tablet_controls = False
         self._fed_sections = (self._ship, self._controls, self._player, self._info)
         for section in (self._ship, self._player, self._info):
             section.readings_changed.connect(self.readings_changed)
+            section.picker_closed.connect(self._on_picker_closed)
+        self._picking: Optional[CockpitPage] = None     # whose gear has its list open
+        # The cockpit's pages say what those four do, in a layout of their own.
+        self._doing = Doing()
+        self.doing = ""                         # what the player does, for Auto switch
+        self._following = AppSettings.get_sco_follow_me()
+        self._came = False              # it opened the page it is on by itself
+        # What the player did apart from a fight as that began, or as they picked a tab.
+        self._known = ""
+        self._feeding = False                   # a telemetry frame is being handed round
+        self._in_ship = ""                      # the kind of ship last sat in
+        self._hidden_readings = frozenset()     # with the gears, as last told
+        # Counts what changed for good on those pages (_draw_afresh), for a tablet. From the
+        # clock on, or one that is still open would take the last run's for this one's.
+        self.drawn_afresh = round(datetime.now().timestamp() * 1000)
+        self._cockpit = {name: CockpitPage(name) for name in PAGES}
+        for page in self._cockpit.values():
+            page.shown.connect(self.draw_cockpit)
+            page.pressed.connect(partial(self._on_page_pressed, page))
+            page.used.connect(self.controls_used)
+            page.asked.connect(partial(self._on_page_asked, page))
+            page.note_closed.connect(self._controls.close_note)
+        self._controls.changed.connect(self.draw_cockpit)
 
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)
-        self._section_pages = dict(zip(
-            SECTION_ICONS,
-            (mineral_page, crafting_page, finder_page, self._commodity, *self._fed_sections)))
+        self._section_pages = {
+            "minerals": mineral_page, "crafting": crafting_page, "finder": finder_page,
+            "commodity": self._commodity, "ship": self._ship, CONTROLS_TAB: self._controls,
+            "player": self._player, **self._cockpit, "info": self._info}
         # Layouts (#631): the saved layouts of the detached tabs, always the
         # last tab. Imported here because sco_detach imports this module.
         from src.gui.sco_detach import LayoutsPage, layouts_icon
@@ -1768,7 +1827,7 @@ class BlueprintDrawer(QWidget):
         # The section the hotkey opens: the one used last.
         self._last_section: Optional[str] = None
         # The sections switched on (set_sections).
-        self._shown: list[str] = list(SECTION_ICONS)
+        self._shown: list[str] = [name for name in SECTION_ICONS if name not in PAGES]
         self._show_layouts = True
         self._show_tabs()                       # Layouts after the sections
 
@@ -1850,6 +1909,8 @@ class BlueprintDrawer(QWidget):
         self._commodity.retranslate_ui()
         for section in self._fed_sections:
             section.retranslate_ui()
+        self._draw_afresh()
+        self.draw_cockpit()
         self._layouts_page.retranslate_ui()
         self.refresh_layouts()
         for window in self._detached.values():
@@ -1860,12 +1921,116 @@ class BlueprintDrawer(QWidget):
         return self._colors
 
     def tablet_pages(self) -> dict:
-        """The sections switched on, by name, for the tablet view (#654):
-        detached ones too, since a tablet shows the same page. Not Controls,
-        which sends the game something: anyone on the network can open that
-        page, and the player said yes to this PC alone."""
+        """The sections switched on that the tablet view (#654) shows as they
+        stand, by name: detached ones too, since a tablet shows the same page.
+        Not those the cockpit is there for (``cockpit_pages``)."""
         return {name: self._section_pages[name] for name in self._shown
-                if name != CONTROLS_TAB}
+                if name not in COCKPIT_FOR + PAGES}
+
+    def cockpit_pages(self) -> list[str]:
+        """The cockpit's pages (``sco_cockpit.PAGES``) a tablet has: the drawer's
+        own with Enable tablet tabs on overlay on, else those about the ship with the
+        Ship tab, and On foot with the Player tab."""
+        return ([name for name in PAGES if name in self._shown]
+                or [name for name in PAGES if ("player" if name == FOOT else "ship")
+                    in self._shown])
+
+    def set_controls_allowed(self, on: bool, on_tablet: bool) -> None:
+        """Enable game controls on the Overlay tab, and the one for the tablet
+        view, which is nothing without the first. Off, a page of the cockpit
+        shows how the ship stands and has no control."""
+        before = self._game_controls, self._tablet_controls
+        self._game_controls, self._tablet_controls = on, on and on_tablet
+        if before != (self._game_controls, self._tablet_controls):
+            self._draw_afresh()
+        self.draw_cockpit()
+        self.fed.emit()
+
+    def tablet_may_press(self) -> bool:
+        """Whether a tablet may use the game controls."""
+        return self._tablet_controls
+
+    # -- the cockpit's pages in the drawer (4.1.0) --------------------------------
+
+    def _draw_afresh(self) -> None:
+        """Another language or ship, readings picked with the gear, or the controls on or
+        off: how each page is drawn to fit is found again (``CockpitPage.afresh``)."""
+        self.drawn_afresh += 1
+        for page in self._cockpit.values():
+            page.afresh()
+
+    def draw_cockpit(self) -> None:
+        """Fill the pages that show, in the drawer or in windows of their own."""
+        showing = [page for page in self._cockpit.values() if page.isVisible()]
+        if not showing or self._feeding:
+            return
+        cockpit = Cockpit(self, self._game_controls, _picture_file)
+        for page in showing:
+            tools = [{"act": READINGS, "name": "", "icon": "readings",
+                      "tip": tr("sco.readings_choose")}]
+            if page.name not in self._detached:         # a window shows the one page
+                tools.insert(0, {"act": FOLLOW, "name": tr("sco.cockpit_follow"), "quiet": True,
+                                 "on": self._following, "tip": tr("sco.cockpit_follow_tip")})
+            page.show_page(cockpit, tools)
+
+    def _on_page_pressed(self, page: CockpitPage, control: str, choice: str) -> None:
+        asks = self._controls.needs(control, choice)
+        self._controls.press(control, choice)
+        # One pressed again has no page: it is left, and Auto switch goes by the ship.
+        if control == "operator" and choice in PAGE_OF_MODE and not asks and self._following:
+            self._chosen()                      # also where it is on that page already
+            self._follow_to(PAGE_OF_MODE[choice])
+
+    def _on_page_asked(self, page: CockpitPage, act: str) -> None:
+        """One of a page's own keys: Auto switch, or the gear."""
+        if act == READINGS:
+            section = self._player if page.name == FOOT else self._ship
+            section.open_picker(page.corner_of(READINGS), page)
+            self._picking = page
+            return
+        self._following = not self._following
+        AppSettings.set_sco_follow_me(self._following)
+        if self._follow_to(page_for(self.doing)):
+            self._came = True
+        self.draw_cockpit()
+
+    def _on_picker_closed(self) -> None:
+        """The list of a page's gear is gone, also by a click beside it."""
+        page, self._picking = self._picking, None
+        if page is not None:
+            page.let_go()
+
+    @property
+    def doing_apart(self) -> str:
+        """What the player does apart from a fight (``Doing.apart``)."""
+        return self._doing.apart
+
+    def _chosen(self) -> None:
+        """The player chose the page it is on. What they do up to now is nothing new."""
+        self._came, self._known = False, self.doing_apart
+
+    @property
+    def _open_on(self) -> Optional[str]:
+        """The tab the drawer is open on, or was when it closed."""
+        return self._current if self._expanded else self._last_section
+
+    def _follow_to(self, name: str) -> bool:
+        """Auto switch: the page *name* in place of the one the drawer is open on.
+        Closed, it opens on that page the next time. A tab that is no page of the
+        cockpit stays. Returns whether it went there."""
+        if (not self._following or self._open_on not in PAGES or self._open_on == name
+                or name not in self._handle.sections):
+            return False
+        if self._expanded:
+            self.open_section(name)
+        else:
+            self._last_section = name           # for the next time it opens
+        return True
+
+    @property
+    def decodes_scans(self) -> bool:
+        """Whether the scan decoder is switched on."""
+        return self._decoder_check.isChecked()
 
     def apply_colors(self, colors: OverlayColors) -> None:
         """Restyle the tab and panel, e.g. after the app theme changes."""
@@ -1876,7 +2041,7 @@ class BlueprintDrawer(QWidget):
         self._handle.update()
         self._summary.set_colors(colors)
         self._panel.setStyleSheet(drawer_panel_style(colors, self._alpha))
-        for section in self._fed_sections:
+        for section in (*self._fed_sections, *self._cockpit.values()):
             section.apply_colors(colors)
 
     def set_panel_alpha(self, alpha: int) -> None:
@@ -2351,13 +2516,15 @@ class BlueprintDrawer(QWidget):
 
     def arrange(self, mode: str, screen_key: str) -> None:
         """Tile or stack (Single column) the detached windows on the screen
-        saved as *screen_key* ("" the game's), and save."""
+        saved as *screen_key* ("" the game's), and save. One whose tab is
+        switched off keeps its place, for when it is back."""
         from src.gui.sco_detach import arranged_state
-        names = self.detached_names()
+        names = [name for name in self.detached_names() if name in self._shown]
         if not names:
             return
         self.set_detached_state(arranged_state(
-            names, mode, screen_key, self._screen, drawer_edge(self._position)))
+            names, mode, screen_key, self._screen, drawer_edge(self._position),
+            self.detached_state()))
         self._save_detached()
 
     def layouts(self) -> list:
@@ -2563,22 +2730,59 @@ class BlueprintDrawer(QWidget):
         return self._controls
 
     def set_hidden_readings(self, hidden) -> None:
-        """The readings hidden on the Ship, Player and Info tabs."""
+        """The readings hidden on the Ship, Player and Info tabs, and on the
+        cockpit's pages."""
+        before, self._hidden_readings = self._hidden_readings, frozenset(hidden)
         for section in (self._ship, self._player, self._info):
             section.set_hidden_readings(hidden)
+        if self._hidden_readings != before:
+            self._draw_afresh()
+        self.draw_cockpit()
 
     def set_telemetry(self, status: str, snapshot) -> None:
         """The game telemetry reader's status and its latest state (#636),
         for the Ship, Controls, Player and Info tabs, and the player's
         location for the Item Finder's Nearest sort (#652)."""
-        for section in self._fed_sections:
-            section.status = status
-            section.set_state(snapshot)
-        player = getattr(snapshot, "player", None)
+        self._feeding = True                    # the pages are drawn once all of them have it
+        try:
+            for section in self._fed_sections:
+                section.status = status
+                section.set_state(snapshot)
+        finally:
+            self._feeding = False
+        ship, player = getattr(snapshot, "ship", None), getattr(snapshot, "player", None)
+        if ship is not None and ship.class_name != self._in_ship:
+            self._in_ship = ship.class_name
+            self._draw_afresh()
         location = tuple(getattr(player, "location", None) or ())
         if location != self._finder_location:
             self._finder_location = location
             self._on_finder_here_changed()
+        doing = self._doing.now(ship, player)
+        if doing and doing != self.doing:           # the same rules as Follow in taps.js
+            fought, self.doing, before = self.doing == FIGHT, doing, self._open_on
+            if doing == FIGHT:
+                self._known = self.doing_apart
+            # A fight that is over takes it back only from where it went by itself.
+            stays = fought and doing == self._known and not self._came
+            if not stays and self._follow_to(page_for(doing)):
+                self._came = True
+                self._cockpit[page_for(doing)].takes_over(self._cockpit[before])
+        self.draw_cockpit()
+        self.fed.emit()
+
+    def note_scan(self, value: int, matches: list[SignatureMatch], watched: bool) -> None:
+        """The scan decoder read *value*: kept if it stands for something,
+        with where that is found when it can be one mineral alone."""
+        if not matches or (self.scans and self.scans[-1].value == value):
+            return
+        kinds = {match.kind for match in matches}
+        places = next((info.locations for name, info in self._minerals.items()
+                       if kinds == {ore_key(name)}), ())
+        self.scans.append(Scan(value, tuple(format_matches(matches).splitlines()), watched,
+                               tuple(places)))
+        self.draw_cockpit()
+        self.fed.emit()
 
     def set_tagged_names(self, tagged: dict) -> None:
         """Each item's live name with its Tag Builder tag, ``{bare name:
@@ -2637,6 +2841,8 @@ class BlueprintDrawer(QWidget):
         if self._expanded and self._current == name:
             self.close_drawer()
             return
+        if name != self._open_on:
+            self._chosen()
         self._current = self._last_section = name
         self._sections.setCurrentWidget(self._section_pages[name])
         self._set_expanded(True)
@@ -3853,26 +4059,27 @@ class ScoOverlay(QObject):
                         FOCUS_CHECK_MS, window, now)
 
     def _on_control_pressed(self, control: str, choice: str) -> None:
-        """A press on the Controls tab is made in flight, so the game gets
+        """A press on a game control is made in flight, so the game gets
         the focus back that the click took from it as soon as the mouse
         button is let go, with the drawer still open, and the press goes out
-        with it. One that took no focus from the game goes at once. The tab
-        shows either one as it is pressed."""
-        if not self._owe_the_focus():
+        with it. One that took no focus from the game, such as a tablet's,
+        goes at once. The tab shows either one as it is pressed."""
+        if self.drawer.controls.by_tablet or not self._owe_the_focus():
             self._send_press(control, choice)
             return
         self._held_presses.append((control, choice))
         self.drawer.controls.hold_back(control)
 
     def _on_controls_used(self) -> None:
-        """A click on the Controls tab gives the game its focus back whether
-        it sends anything or not: nothing there takes the keyboard."""
+        """A click on the Controls tab, or on a page of the cockpit, gives the
+        game its focus back whether it sends anything or not: nothing there takes
+        the keyboard."""
         if not self._held_timer.isActive():
             self._owe_the_focus()
 
     def _owe_the_focus(self) -> bool:
-        """Where a click on the Controls tab took the focus from the game,
-        give it back once the mouse button is let go. False where it did not."""
+        """Where a click on a game control took the focus from the game, give it
+        back once the mouse button is let go. False where it did not."""
         window = next((window for window in self.drawer.windows() if window.isActiveWindow()), None)
         game = self._game_behind(window)
         if not game:
@@ -4021,6 +4228,8 @@ class ScoOverlay(QObject):
         self._shown_matches = matches
         watched = self._is_watched(matches)
         result.show_text(format_matches(matches), anchor, watched)
+        if fresh:
+            self.drawer.note_scan(value, matches, watched)
         if watched and fresh:
             result.flash()
             if self._sound_alert:
