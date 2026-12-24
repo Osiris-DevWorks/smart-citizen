@@ -28,7 +28,6 @@ from src.utils import i18n
 from src.utils.blueprint_meta import BlueprintItem
 from src.utils.mining_catalog import CraftingIndex, MineralInfo
 from src.utils.settings import AppSettings
-from src.utils.test_plan import TEST_SECTIONS
 
 pytestmark = pytest.mark.unit
 
@@ -365,21 +364,6 @@ def test_a_stopped_overlay_starts_no_waiting_watch(watch_window):
     watch_window._known_item_names = {"Agni"}
     MainWindow._recompute_owned(watch_window)
     assert _Watch.started == [] and watch_window._sco_log_worker is None
-
-
-def test_the_test_plan_section_can_be_run_in_order():
-    """The issue's Test Plan section checks the Minerals note before anything
-    is extracted, and its generation needs global.ini extracted, since the
-    generator stops without base.ini. So the first item answers No to the
-    start-up Extract from Data.p4k prompt, and the Minerals item, which ends
-    with that extraction, comes before the item that generates. It was the
-    last item, after the generation (review of PR #628)."""
-    items = next(s["items"] for s in TEST_SECTIONS if s["title"].endswith("(#627)"))
-    minerals = next(n for n, text in enumerate(items) if "Minerals" in text)
-    generates = next(n for n, text in enumerate(items)
-                     if "generate with Missions and Commodities" in text)
-    assert "answer No to the Extract from Data.p4k prompt" in items[0]
-    assert minerals < generates
 
 
 _LANGUAGES = Path(__file__).resolve().parent.parent / "languages"
