@@ -1,16 +1,18 @@
-"""Which overlay settings a settings backup carries (#658).
+"""Which overlay settings a settings backup's settings.json carries (#658).
 
-Export Settings carries every setting but a short list of this PC's own
-(AppSettings.PROFILE_EXCLUDE_KEYS), and Smart Sync shares what Export carries
-less its own list. Seven overlay settings are on that list on purpose: the Read
+It carries every setting but a short list of this PC's own
+(AppSettings.PROFILE_EXCLUDE_KEYS), and Smart Sync shares what it carries
+less its own list. Some overlay settings are on that list on purpose: the Read
 game telemetry switch (turning it on writes three lines into the game's
 user.cfg, #636), the telemetry passphrase pasted on the Overlay tab (a key to
 this PC's game, #636), and the detached tabs, the saved tab layouts and the
 Arrange screen and mode (window places in this PC's screen coordinates,
 #631), and the Tablet view switch (it opens a port on this PC, #654).
-#658 found them missing from a backup. They stay on each PC (the
-user's choice), and Help's Export / Import Settings section names them in
-every language, which it did not.
+#658 found them missing from a backup, and Help's Export / Import Settings
+section has named them in every language since. #747 has them in a file of
+their own in the zip, all but the passphrase, and Import Settings asks before
+it brings one back (tests/test_one_pc_backup.py). What this file holds to is
+that none comes back without being asked for.
 
 A new overlay setting travels in a backup by itself. One added to the list
 makes the first test fail until it is added to THIS_PCS_OWN here, and to the
@@ -31,7 +33,7 @@ pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
 REPO = Path(__file__).resolve().parent.parent
 
-# The overlay settings that stay on each PC.
+# The overlay settings no import brings back unasked.
 THIS_PCS_OWN = {
     AppSettings.SCO_READ_TELEMETRY,
     AppSettings.SCO_TELEMETRY_PASSPHRASE,

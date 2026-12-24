@@ -3604,6 +3604,38 @@
       "ht": "",
       "at": "Yedek, Smart Citizen v{version} ile {when} tarihinde oluşturuldu.\n\n{n_settings} ayar ve şu kanallar için metin geçersiz kılmaları içeriyor: {channels}.\n\nİçe aktarma bunları mevcut ayarlarınızın üzerine katmanlar ve listelenen kanallar için user.ini dosyasını değiştirir (önce mevcut user.ini dosyalarınızın anlık görüntüsü alınır; bu nedenle user.ini dosyasını geri yükle ile geri alınabilir). Devam edilsin mi?"
     },
+    "import_orders": {
+      "ht": "",
+      "at": "Kayıtlı üretim siparişleri: {count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "Bu ayarlar tek bir bilgisayara aittir. Burada geri getirilecekleri işaretleyin:"
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "Oyun telemetrisi ve oyun kontrolleri"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "Star Citizen'ın user.cfg dosyasına üç satır ekler."
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "Ağınızdaki cihazlar katmanın sekmelerini açabilir."
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "Ağınızdaki cihazlar katmanın sekmelerini açabilir ve oyun kontrollerini kullanabilir."
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "Pencere düzeni ve tarama alanı"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "Ayrılmış sekmeler, kayıtlı düzenler, tarama alanı ve Metin Düzenleyici sütunları. Kaydedildikleri ekranlara uygundur."
+    },
     "import_failed_title": {
       "ht": "",
       "at": "İçe Aktarma Başarısız"
@@ -4812,7 +4844,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Kullanmak için bir düzene tıklayın. Düzenler yalnızca bu bilgisayarda tutulur."
+      "at": "Kullanmak için bir düzene tıklayın. Düzenler, siz dışa aktarmadıkça bu bilgisayarda kalır."
     },
     "commodity_all_routes": {
       "ht": "",
@@ -6506,7 +6538,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Ayrı bir pencere yapmak için bir sekmeyi çekmeceden dışarı sürükleyin, çekmeceye döndürmek için geri sürükleyin ya da X'e tıklayın. Pencereler oyunun üzerinde veya başka bir ekranda durabilir. Pencerelerinizin yerini düzen olarak kaydedin, sonra düzenleri burada ya da çekmecenin Düzenler sekmesinde değiştirin. Düzenler yalnızca bu bilgisayarda kaydedilir."
+      "at": "Ayrı bir pencere yapmak için bir sekmeyi çekmeceden dışarı sürükleyin, çekmeceye döndürmek için geri sürükleyin ya da X'e tıklayın. Pencereler oyunun üzerinde veya başka bir ekranda durabilir. Pencerelerinizin yerini düzen olarak kaydedin, sonra düzenleri burada ya da çekmecenin Düzenler sekmesinde değiştirin. Düzenler, siz dışa aktarmadıkça bu bilgisayarda kalır."
     },
     "layouts_empty": {
       "ht": "",

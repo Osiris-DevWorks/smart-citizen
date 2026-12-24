@@ -6,8 +6,8 @@ drawer keeps it in settings (``AppSettings.get_/set_sco_detached_tabs``) so a
 restart puts the windows back. A *layout* is a named copy of that state
 (``AppSettings.get_/set_sco_tab_layouts``), switched to in one click from the
 drawer's Layouts tab or the Overlay tab. Both are this PC's own: the rects
-are in this PC's screen coordinates, so neither travels in a settings backup
-or in Smart Sync.
+are in this PC's screen coordinates, so Smart Sync never shares them and a
+settings backup brings them back only when asked (#747).
 
 Rects are ``(x, y, width, height)`` in Qt's logical desktop coordinates.
 ``tile_rects`` and ``column_rects`` are the two arrangements, worked out on a
@@ -31,6 +31,9 @@ ARRANGE_MODES = (ARRANGE_TILE, ARRANGE_COLUMN)
 ARRANGEMENTS = ARRANGE_MODES + (ARRANGE_FREE,)
 # A layout's name: what the player typed, trimmed, at most this long.
 LAYOUT_NAME_MAX = 40
+# Past any desktop there is. Qt raises on a number that is far larger, and a
+# saved one would then stop every start (a backup is a file from anywhere).
+LARGEST_PX = 100_000
 
 
 @dataclass
@@ -86,14 +89,15 @@ class TabLayout:
 
 
 def _rect(value) -> Optional[Rect]:
-    """Four whole numbers with a positive width and height, else None."""
+    """Four whole numbers with a positive width and height, none past
+    ``LARGEST_PX``, else None."""
     if not isinstance(value, (list, tuple)) or len(value) != 4:
         return None
     try:
         x, y, w, h = (int(v) for v in value)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):      # a backup's "Infinity" is a number too
         return None
-    if w <= 0 or h <= 0:
+    if w <= 0 or h <= 0 or max(abs(x), abs(y), w, h) > LARGEST_PX:
         return None
     return (x, y, w, h)
 

@@ -3816,6 +3816,38 @@
       "ht": "",
       "at": "Backup erstellt mit Smart Citizen v{version} am {when}.\n\nEs enthält {n_settings} Einstellungen und Text-Overrides für: {channels}.\n\nDas Importieren legt diese über deine aktuellen Einstellungen und ersetzt die user.ini für die aufgeführten Kanäle (deine aktuellen user.ini-Dateien werden zuerst als Snapshot gesichert, daher ist dies über „user.ini wiederherstellen“ rückgängig zu machen). Fortfahren?"
     },
+    "import_orders": {
+      "ht": "",
+      "at": "Gespeicherte Herstellungsaufträge: {count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "Diese Einstellungen gehören zu einem PC. Hake an, was hier wiederhergestellt werden soll:"
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "Spieltelemetrie und Spielsteuerung"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "Fügt drei Zeilen in die user.cfg von Star Citizen ein."
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "Geräte in deinem Netzwerk können die Tabs des Overlays öffnen."
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "Geräte in deinem Netzwerk können die Tabs des Overlays öffnen und die Spielsteuerung nutzen."
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "Fensterlayout und Scanbereich"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "Abgedockte Tabs, gespeicherte Layouts, der Scanbereich und die Spalten des String-Editors. Sie passen zu den Bildschirmen, auf denen sie gespeichert wurden."
+    },
     "import_confirm_title": {
       "ht": "",
       "at": "Diese Einstellungen importieren?"
@@ -4812,7 +4844,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Klick auf ein Layout, um es zu nutzen. Layouts bleiben auf diesem PC."
+      "at": "Klick auf ein Layout, um es zu nutzen. Layouts bleiben auf diesem PC, außer du exportierst sie."
     },
     "commodity_all_routes": {
       "ht": "",
@@ -6506,7 +6538,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Zieh einen Tab aus der Schublade, um ein eigenes Fenster daraus zu machen, zieh es zurück oder klick auf das X, um es wieder in die Schublade zu legen. Fenster können über dem Spiel oder auf einem anderen Bildschirm stehen. Speichere, wo deine Fenster sind, als Layout und wechsle Layouts dann hier oder im Tab Layouts der Schublade. Layouts werden nur auf diesem PC gespeichert."
+      "at": "Zieh einen Tab aus der Schublade, um ein eigenes Fenster daraus zu machen, zieh es zurück oder klick auf das X, um es wieder in die Schublade zu legen. Fenster können über dem Spiel oder auf einem anderen Bildschirm stehen. Speichere, wo deine Fenster sind, als Layout und wechsle Layouts dann hier oder im Tab Layouts der Schublade. Layouts bleiben auf diesem PC, außer du exportierst sie."
     },
     "layouts_empty": {
       "ht": "",

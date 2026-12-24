@@ -543,6 +543,16 @@ TEST_SECTIONS: list[dict] = [
             "Open More > About: under the bundled tools it says the overlay's ship pictures come from Starjump Fleetviewer, and the link opens hangar.link/fleet/canvas. Switch to German: About has it too.",
         ],
     },
+    {
+        "title": "Export and Import Settings: what belongs to one PC (#747)",
+        "items": [
+            "Turn on game telemetry, game controls and the tablet view, undock a tab, save a layout, set a scan area and save a crafting order. Then use Export Settings.",
+            "Unzip a fresh portable and use Import Settings: the box lists three groups, all ticked, and the number of saved crafting orders. Choose Yes, then Restart Now.",
+            "After the restart the three switches are on, the undocked tab, the layout and the scan area are back, and the crafting order is listed on Craft.",
+            "On another fresh portable, import the same file with every group unticked: telemetry, game controls and the tablet view stay off, and no tab is undocked.",
+            "Import a backup made with 4.0.1: the box looks as it always did, with nothing to tick.",
+        ],
+    },
 ]
 
 
