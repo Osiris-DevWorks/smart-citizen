@@ -10,9 +10,11 @@ html, body { margin: 0; background: var(--bg); color: var(--text);
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   -webkit-text-size-adjust: 100%; }
 body { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#bar { position: sticky; top: 0; z-index: 5; background: var(--bg);
+/* The tabs and the line that Smart Citizen is gone stay in view, however far
+   the page is scrolled. */
+#top { position: sticky; top: 0; z-index: 5; background: var(--bg); }
+#bar { display: flex; align-items: center;
   border-bottom: 1px solid var(--edge); padding-top: env(safe-area-inset-top); }
-#bar { display: flex; align-items: center; }
 #tabs { flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto;
   scrollbar-width: none; -webkit-overflow-scrolling: touch; }
 #tabs::-webkit-scrollbar { display: none; }
@@ -27,6 +29,7 @@ body { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(saf
 .zoom { margin-right: 6px; font-size: 26px; font-weight: 700; }
 #lost { padding: 10px 14px; background: #E85F4F; color: #fff; font-weight: 600; }
 #page { padding: 12px 14px 40px; }
+#page.old { opacity: 0.45; }     /* what it last knew, not what is */
 .empty { color: var(--secondary); padding: 30px 0; text-align: center; }
 
 /* The combined Ship + Player + Info view: side by side in landscape,
