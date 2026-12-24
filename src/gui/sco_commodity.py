@@ -62,6 +62,8 @@ from src.utils import uex_commodities as uc
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
 from src.utils.uex_shops import UEX_SITE
+from src.gui.combo_box import NarrowComboBox
+from src.gui.wrap_layout import WrapLayout
 
 # How long the commodity filter waits after a key before it filters.
 FILTER_DELAY_MS = 250
@@ -268,9 +270,10 @@ class CommoditySection(QWidget):
         hold_row = QHBoxLayout()
         for btn in self._hold_buttons.values():
             hold_row.addWidget(btn, 1)
-        filter_row = QHBoxLayout()
+        # The third goes under the first two in a language they do not fit in.
+        filter_row = WrapLayout(gap=None, line_gap=None)
         for combo in (self._system, self._place, self._stock):
-            filter_row.addWidget(combo, 1)
+            filter_row.addWidget(combo)
         sort_row = QHBoxLayout()
         self._sort_label = QLabel()
         self._sort_label.setProperty("role", "secondary")
@@ -345,7 +348,8 @@ class CommoditySection(QWidget):
         return btn
 
     def _combo(self, slot) -> QComboBox:
-        combo = QComboBox()
+        combo = NarrowComboBox()
+        combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         combo.activated.connect(lambda _i: slot())
         _no_focus(combo, combo.view())
         return combo

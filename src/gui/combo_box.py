@@ -5,8 +5,8 @@ lets the mouse wheel scroll the page instead of changing an unfocused combo's
 selection, and ``reposition_combo_popup_below_if_it_fits`` keeps the option
 list below the box where it fits.
 """
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QComboBox
+from PyQt6.QtCore import QPoint, QRect, QSize, Qt
+from PyQt6.QtWidgets import QComboBox, QStyle, QStyleOptionComboBox
 
 
 def reposition_combo_popup_below_if_it_fits(combo, popup) -> None:
@@ -64,3 +64,23 @@ class NoScrollComboBox(WheelOnlyWithFocus, QComboBox):
     def showPopup(self):  # noqa: N802 (Qt override)
         super().showPopup()
         reposition_combo_popup_below_if_it_fits(self, self.view().window())
+
+
+class NarrowComboBox(QComboBox):
+    """A drop-down that can get as narrow as its longest choice. Qt's own stops
+    a few pixels before that, which would have the overlay's Commodity tab put
+    its three on two lines in languages where they fit on one."""
+
+    # What the style keeps free on each side of the text, in the room it has for it.
+    TEXT_MARGIN = 1
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        option = QStyleOptionComboBox()
+        self.initStyleOption(option)
+        option.rect = QRect(QPoint(), super().minimumSizeHint())
+        room = self.style().subControlRect(
+            QStyle.ComplexControl.CC_ComboBox, option,
+            QStyle.SubControl.SC_ComboBoxEditField, self).width() - 2 * self.TEXT_MARGIN
+        longest = max((self.fontMetrics().horizontalAdvance(self.itemText(i))
+                       for i in range(self.count())), default=0)
+        return option.rect.size() + QSize(longest - room, 0)
