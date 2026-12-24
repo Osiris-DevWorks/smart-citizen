@@ -16,6 +16,7 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
+from PyQt6 import sip
 from PyQt6.QtCore import QEvent, QObject, QPoint, QPointF, QRect, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QImage, QMouseEvent, QPainter
 from PyQt6.QtTest import QTest
@@ -609,8 +610,29 @@ def picker(qapp, english_ui, monkeypatch):
         return screen.crop(rect)
 
     yield build
+    # Deleted at once, not just dropped. A dropped one waited for Python's
+    # collector, and what its test had left queued for it, its focus among it,
+    # reached it in the next test. PyQt6 looks up a widget's Python object
+    # there and then waits for the GIL. When the collector freed that object
+    # meanwhile, on the thread that reads, the run ended with an access
+    # violation in test_auto_detect. The app deletes a closed one too
+    # (MainWindow._on_scan_area_closed), but deleteLater waits for an event
+    # loop, and none runs here.
     for p in made:
         p.cancel()
+        for window in (p._label, p):
+            if not sip.isdeleted(window):
+                sip.delete(window)
+
+
+@pytest.fixture
+def gone_afterwards():
+    """The windows a test notes here have to be deleted by the time its other
+    fixtures have ended. Ask for this one first, so that it ends last."""
+    windows = []
+    yield windows
+    left = [window for window in windows if not sip.isdeleted(window)]
+    assert windows and not left
 
 
 def _settled(p):
@@ -750,6 +772,13 @@ def test_closing_its_window_cancels(picker):
     p.close()                                                         # Alt+F4
     p.cancel()
     assert p.heard == ["closed"]
+
+
+def test_a_picker_is_gone_before_the_next_test(gone_afterwards, picker):
+    """Nothing of it is left to Python's collector (see the ``picker``
+    fixture, whose own end is what this checks)."""
+    p = picker(FakeScreen())
+    gone_afterwards.extend((p, p._label))
 
 
 @pytest.mark.parametrize("what", ["gone", "changed"])
