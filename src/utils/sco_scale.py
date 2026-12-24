@@ -28,8 +28,9 @@ from typing import Callable, NamedTuple, Sequence
 # large as in the drawer (``sco_detach.DETACHED_DEFAULT_SIZE``).
 BASE_WIDTH, BASE_HEIGHT = 340, 520
 # The smallest and largest a tab is drawn, against the drawer. It is drawn
-# smaller than in the drawer only in a window smaller than the base one.
-SMALLEST_SCALE, LARGEST_SCALE = 0.8, 4.0
+# smaller than in the drawer only in a window smaller than the base one. The largest
+# is what fills an 8K screen: with 4 most tabs stopped growing on a 4K one.
+SMALLEST_SCALE, LARGEST_SCALE = 0.8, 12.0
 # Scales go by steps, so that dragging a window's corner does not style every
 # widget again for each pixel.
 SCALE_STEP = 0.05

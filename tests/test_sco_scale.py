@@ -132,7 +132,7 @@ def test_a_scale_goes_down_to_a_whole_step_within_its_limits():
     assert stepped(1.049) == 1.0 and stepped(1.05) == 1.05 and stepped(1.0999) == 1.05
     assert stepped(0.1) == SMALLEST_SCALE and stepped(99) == LARGEST_SCALE
     assert stepped(0.9, least=1.0) == 1.0
-    for steps in range(16, 80):                         # none is lost to rounding
+    for steps in range(16, round(LARGEST_SCALE / SCALE_STEP)):      # none is lost to rounding
         assert stepped(steps * SCALE_STEP) == round(steps * SCALE_STEP, 2)
 
 
@@ -204,6 +204,7 @@ def test_the_page_works_a_tab_out_as_the_app_does(fit):
         assert best["scroll"] == (tall * best["zoom"] > height + 0.01
                                   or size["column"] + size["across"] > width)
     assert fit("splitBlocks", [], 3, 14) == [[]]
+    assert fit.engine.evaluate("Fit.LARGEST").toNumber() == LARGEST_SCALE
 
 
 def test_the_page_cuts_a_long_list_without_trying_every_way_either(fit):
@@ -804,6 +805,18 @@ def test_every_tab_grows_with_its_window(drawer, name):
     window.resize(BASE_WIDTH, BASE_HEIGHT)
     _pump()
     assert window.scale == small[0]
+
+
+@pytest.mark.parametrize("name", ["ship", "minerals"])
+def test_a_tab_is_twice_as_large_on_a_4k_screen_as_on_a_full_hd_one(drawer, name):
+    """It stopped growing at four times its size in the drawer."""
+    drawer.set_scale_with_window(True)
+    _live(drawer, SHIP)                 # with little on it: the tests' font is a wide one
+    window = _undock(drawer, name, 1920, 1080)
+    full_hd = window.scale
+    window.resize(3840, 2160)
+    _pump()
+    assert window.scale == pytest.approx(2 * full_hd, rel=0.05)
 
 
 @pytest.mark.parametrize("name", TELEMETRY)

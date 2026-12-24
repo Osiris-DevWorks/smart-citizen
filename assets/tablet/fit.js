@@ -5,7 +5,7 @@
 // window on the PC, and a test holds the two together.
 "use strict";
 var Fit = (() => {
-  const LARGEST = 4;
+  const LARGEST = 12;
   const MOST_COLUMNS = 4;
   // A tablet's own screen, where a list is drawn at its usual size.
   const TABLET = 1280 * 800;

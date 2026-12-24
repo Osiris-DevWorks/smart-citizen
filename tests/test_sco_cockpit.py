@@ -1919,7 +1919,8 @@ class TestTheShape:
         (390, 844, 1.0, False, False, True),                # phones scroll
         (844, 390, 1.0, True, False, False),
         (320, 568, 1.0, False, False, True),
-        (20000, 15000, 4.0, True, True, False),
+        (7680, 4320, 4320 / 820, True, True, False),        # an 8K one
+        (20000, 15000, 12.0, True, True, False),
     ])
     def test_a_screen(self, engine, width, height, zoom, side, lying, narrow):
         shape = js(engine, f"Fit.shape({width}, {height})")
@@ -1933,7 +1934,7 @@ class TestTheShape:
         (COCKPIT_SHORT, COCKPIT_LONG, 1.0, False, False),
         (2560, 1440, 2.35, True, False), (1900, 1000, 1.6, True, False),
         (COCKPIT_NARROW - 1, 900, 1.0, False, True), (COCKPIT_LYING, 400, 1.0, True, False),
-        (100, 100, 1.0, False, True), (99999, 99999, 4.0, False, False),
+        (100, 100, 1.0, False, True), (99999, 99999, 12.0, False, False),
     ])
     def test_a_window(self, width, height, scale, lying, narrow):
         assert cockpit_scale(width, height) == scale
