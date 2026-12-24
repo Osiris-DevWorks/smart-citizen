@@ -132,6 +132,8 @@ class WhatsNewDialog(QDialog):
                 f"QFrame#whatsNewBannerLine {{ background: {title_color}; border: none; }}"
             )
             head_column.addWidget(line)
+            # The same 1 px gap as between the banner and the band's line.
+            head_column.addSpacing(1)
             self.banner = BannerPicture(picture, head)
             head_column.addWidget(self.banner)
         layout.addWidget(head)
