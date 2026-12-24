@@ -4470,6 +4470,18 @@
       "ht": "",
       "at": "Nächste"
     },
+    "result_place": {
+      "ht": "",
+      "at": "Ergebnis zeigen"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "Zeigt das entschlüsselte Ergebnis unter der Scan-Zahl in deinem HUD."
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "Zeigt das entschlüsselte Ergebnis hier im Mineralien-Tab."
+    },
     "finder_no_location": {
       "ht": "",
       "at": "Lege auf dem Tab „Rohstoffe“ „Ich bin bei“ fest oder schalte „Spieltelemetrie aktivieren“ ein, um nach Entfernung zu sortieren."
@@ -5567,6 +5579,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "Liest Scan-Signaturen und zeigt Art und Anzahl der Vorkommen unter der Zahl."
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "Liest Scan-Signaturen und zeigt Art und Anzahl der Vorkommen im Mineralien-Tab."
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "Im HUD"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "Im Tab"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "Wo das entschlüsselte Ergebnis erscheint: unter der Scan-Zahl in deinem HUD oder im Mineralien-Tab des Overlays, praktisch, wenn dieser Tab auf einem anderen Monitor liegt."
     },
     "set_scan_area": {
       "ht": "",

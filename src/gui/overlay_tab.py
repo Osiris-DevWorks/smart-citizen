@@ -469,8 +469,10 @@ class OverlayTab(QWidget):
         for name, about in self._abouts.items():
             about.setText(tr(f"overlay.{name}_about"))
             about.setToolTip(tr(f"overlay.{name}_hint"))
+        self._show_decoder_about()
         for combo, prefix in ((self._start_when, "start"), (self._size_combo, "size"),
-                              (self._sound_combo, "sound")):
+                              (self._sound_combo, "sound"),
+                              (self._result_place_combo, "result_place")):
             for i in range(combo.count()):
                 combo.setItemText(i, tr(f"overlay.{prefix}_{combo.itemData(i)}"))
         for combo in self._places.values():
@@ -506,6 +508,7 @@ class OverlayTab(QWidget):
                 (self._start_when, "start_when_hint"), (self._start_when_label, "start_when_hint"),
                 (self._set_area_btn, "set_scan_area_hint"),
                 (self._reset_area_btn, "reset_scan_area_hint"),
+                (self._result_place_combo, "result_place_hint"),
                 (self._sound_preview, "sound_preview_hint"),
                 (self._transparency_label, "transparency_hint"),
                 (self._transparency_slider, "transparency_hint"),
@@ -793,18 +796,43 @@ class OverlayTab(QWidget):
         grid.setRowMinimumHeight(row, ROW_HEIGHT)
 
     def _area_controls(self) -> QWidget:
-        """The end of the scan decoder's row: Set scan area, and Reset."""
+        """The end of the scan decoder's row: where its result shows (On HUD
+        or In Tab, #746), Set scan area, and Reset."""
         self._set_area_btn, self._reset_area_btn = QPushButton(), QPushButton()
         controls = QWidget()
         row = QHBoxLayout(controls)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(6)
+        self._result_place_combo = self._picker(
+            AppSettings.SCO_RESULT_PLACES, AppSettings.get_sco_result_place(),
+            self._on_result_place_picked)
+        row.addWidget(self._result_place_combo)
         for button, asks in ((self._set_area_btn, self.scan_area_requested),
                              (self._reset_area_btn, self.scan_area_reset_requested)):
             button.setStyleSheet(f"font-weight: bold; padding: 3px {BUTTON_GAP}px;")
             button.clicked.connect(asks)
             row.addWidget(button)
         return controls
+
+    def _on_result_place_picked(self, place: str) -> None:
+        self._show_decoder_about()
+        self._save_pick(AppSettings.set_sco_result_place, place)
+
+    def set_result_place(self, place: str) -> None:
+        """Mirror the drawer's On HUD / In Tab pick (already saved) without
+        emitting ``options_changed``."""
+        combo = self._result_place_combo
+        combo.blockSignals(True)
+        combo.setCurrentIndex(max(0, combo.findData(place)))
+        combo.blockSignals(False)
+        self._show_decoder_about()
+        self.refresh_picture()
+
+    def _show_decoder_about(self) -> None:
+        """The scan decoder's line says where its result shows."""
+        tab = self._result_place_combo.currentData() == AppSettings.SCO_RESULT_PLACE_TAB
+        self._abouts[AppSettings.SCO_SCAN_DECODER].setText(
+            tr("overlay.scan_decoder_about_tab" if tab else "overlay.scan_decoder_about"))
 
     def _tab_controls(self, name: str) -> QWidget:
         """The end of a drawer tab's row: whether it sits in the drawer or in a
@@ -1056,7 +1084,8 @@ class OverlayTab(QWidget):
             position=AppSettings.get_sco_drawer_position(),
             opacity=self._transparency_slider.opacity(), size=self._size_combo.currentData(),
             area=area, tabs=in_drawer, decoder=decoder_on,
-            drawer=self._is_on(AppSettings.SCO_DRAWER), theme=self._theme_combo.currentData())
+            drawer=self._is_on(AppSettings.SCO_DRAWER), theme=self._theme_combo.currentData(),
+            on_hud=self._result_place_combo.currentData() != AppSettings.SCO_RESULT_PLACE_TAB)
 
     def set_sample_left(self, seconds: int) -> None:
         """The seconds the preview has left, as each one goes by, and 0 once it
@@ -1194,7 +1223,8 @@ class OverlayTab(QWidget):
             for control in (combo, self._gears.get(switch)):
                 if control is not None:
                     control.setEnabled(drawer_on and self._is_on(switch))
-        for widget in (self._set_area_btn, self._size_label, self._size_combo,
+        for widget in (self._set_area_btn, self._result_place_combo,
+                       self._size_label, self._size_combo,
                        self._watching_label, self._watching, self._watch_btn):
             widget.setEnabled(decoder_on)
         # The sound picker hangs under the "Play sound" switch.

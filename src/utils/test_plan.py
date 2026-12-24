@@ -28,6 +28,18 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "#746: scan result On HUD or In Tab",
+        "items": [
+            "On the Overlay tab, the Mining scan decoder row has a picker set to On HUD. Scan a rock: the result shows under the number, as before.",
+            "Set it to In Tab: the row's line says the result shows in the Minerals tab. Open the drawer's Minerals tab: Show result has In Tab picked.",
+            "Scan a rock with In Tab: the result shows in a line under Show result in the Minerals tab, and nothing shows under the number on the HUD.",
+            "Detach the Minerals tab onto another monitor and scan: the result shows there, and the drawer does not open by itself.",
+            "Tick a mineral to watch and scan it with In Tab: the line glows and flashes as the HUD label does, and the alert sound plays once.",
+            "Click On HUD in the Minerals tab: the Overlay tab's picker follows. Turn the scan decoder off: both pickers grey out.",
+            "Pick In Tab and press Preview Overlay: the sample result shows in the Minerals tab line, not under the number.",
+        ],
+    },
+    {
         "title": "4.1.0: What's New title bar and support bar",
         "items": [
             "Open More > What's New: the title and an X sit above the notes, and only the notes scroll.",

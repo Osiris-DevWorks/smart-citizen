@@ -9623,6 +9623,7 @@ class MainWindow(QMainWindow):
             self._sco_overlay = ScoOverlay(self)
             self._sco_overlay.owned_toggled.connect(self._on_sco_owned_toggled)
             self._sco_overlay.scan_decoder_toggled.connect(self._on_sco_scan_decoder_toggled)
+            self._sco_overlay.result_place_picked.connect(self._on_sco_result_place_picked)
             self._sco_overlay.watched_changed.connect(self._on_sco_watched_ticked)
             self._sco_overlay.decoder_failed.connect(self._on_sco_decoder_failed)
             self._sco_overlay.hotkey_problem.connect(self._on_sco_hotkey_problem)
@@ -9843,6 +9844,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
         self._sco_overlay.set_scan_area(AppSettings.get_sco_scan_area())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
+        self._sco_overlay.set_result_place(AppSettings.get_sco_result_place())
         self._sco_overlay.set_theme(AppSettings.get_sco_theme(),
                                     AppSettings.get_sco_theme_follow_ship(),
                                     AppSettings.get_sco_theme_not_in_ship())
@@ -10265,6 +10267,12 @@ class MainWindow(QMainWindow):
         AppSettings.set_sco_option(AppSettings.SCO_SCAN_DECODER, on)
         self.overlay_tab.set_option(AppSettings.SCO_SCAN_DECODER, on)
         self._apply_sco_options()
+
+    def _on_sco_result_place_picked(self, place: str):
+        """The drawer's On HUD / In Tab pick (#746): same setting as the
+        Overlay tab's, which the overlay has already taken."""
+        AppSettings.set_sco_result_place(place)
+        self.overlay_tab.set_result_place(place)
 
     # -- game telemetry (#636) -------------------------------------------------
 

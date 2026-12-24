@@ -4470,6 +4470,18 @@
       "ht": "",
       "at": "Más cercano"
     },
+    "result_place": {
+      "ht": "",
+      "at": "Mostrar resultado"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "Muestra el resultado descifrado bajo el número del escaneo en tu HUD."
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "Muestra el resultado descifrado aquí, en la pestaña Minerales."
+    },
     "finder_no_location": {
       "ht": "",
       "at": "Indica «Estoy en» en la pestaña Mercancías, o marca «Activar la telemetría del juego», para ordenar por distancia."
@@ -5567,6 +5579,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "Lee las firmas de escaneo y muestra el tipo y la cantidad de depósitos bajo el número."
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "Lee las firmas de escaneo y muestra el tipo y la cantidad de depósitos en la pestaña Minerales."
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "En el HUD"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "En la pestaña"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "Dónde aparece el resultado descifrado: bajo el número del escaneo en tu HUD, o en la pestaña Minerales del overlay, útil cuando esa pestaña está en otro monitor."
     },
     "set_scan_area": {
       "ht": "",

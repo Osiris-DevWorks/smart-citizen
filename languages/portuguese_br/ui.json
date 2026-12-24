@@ -4470,6 +4470,18 @@
       "ht": "",
       "at": "Mais perto"
     },
+    "result_place": {
+      "ht": "",
+      "at": "Mostrar resultado"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "Mostra o resultado decodificado abaixo do número do escaneamento no seu HUD."
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "Mostra o resultado decodificado aqui, na aba Minerais."
+    },
     "finder_no_location": {
       "ht": "",
       "at": "Defina \"Estou em\" na aba Mercadorias, ou marque \"Ativar telemetria do jogo\", para ordenar por distância."
@@ -5567,6 +5579,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "Lê assinaturas de escaneamento e mostra o tipo e a quantidade de depósitos abaixo do número."
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "Lê as assinaturas de escaneamento e mostra o tipo e a quantidade de depósitos na aba Minerais."
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "No HUD"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "Na aba"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "Onde o resultado decodificado aparece: abaixo do número do escaneamento no seu HUD, ou na aba Minerais do overlay, útil quando essa aba fica em outro monitor."
     },
     "set_scan_area": {
       "ht": "",

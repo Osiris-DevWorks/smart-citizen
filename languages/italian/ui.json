@@ -4470,6 +4470,18 @@
       "ht": "",
       "at": "Più vicino"
     },
+    "result_place": {
+      "ht": "",
+      "at": "Mostra risultato"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "Mostra il risultato decodificato sotto il numero della scansione sul tuo HUD."
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "Mostra il risultato decodificato qui, nella scheda Minerali."
+    },
     "finder_no_location": {
       "ht": "",
       "at": "Imposta «Sono a» nella scheda Merci, oppure attiva «Attiva la telemetria del gioco», per ordinare per distanza."
@@ -5567,6 +5579,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "Legge le firme di scansione e mostra tipo e numero di depositi sotto il numero."
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "Legge le firme di scansione e mostra il tipo e il numero di giacimenti nella scheda Minerali."
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "Sull'HUD"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "Nella scheda"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "Dove appare il risultato decodificato: sotto il numero della scansione sul tuo HUD, oppure nella scheda Minerali dell'overlay, comodo quando quella scheda è su un altro monitor."
     },
     "set_scan_area": {
       "ht": "",

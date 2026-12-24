@@ -4470,6 +4470,18 @@
       "ht": "",
       "at": "가까운 순"
     },
+    "result_place": {
+      "ht": "",
+      "at": "결과 표시"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "해독된 결과를 HUD의 스캔 숫자 아래에 표시합니다."
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "해독된 결과를 여기, 광물 탭에 표시합니다."
+    },
     "finder_no_location": {
       "ht": "",
       "at": "거리순으로 정렬하려면 상품 탭에서 '현재 위치'를 설정하거나 '게임 텔레메트리 사용'을 켜세요."
@@ -5567,6 +5579,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "스캔 신호를 읽어 숫자 아래에 매장지의 종류와 개수를 표시합니다."
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "스캔 신호를 읽고 매장지의 종류와 개수를 광물 탭에 표시합니다."
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "HUD에"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "탭에"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "해독된 결과가 표시되는 위치: HUD의 스캔 숫자 아래 또는 오버레이의 광물 탭. 그 탭을 다른 모니터에 두었을 때 편리합니다."
     },
     "set_scan_area": {
       "ht": "",

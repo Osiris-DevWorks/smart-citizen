@@ -4470,6 +4470,18 @@
       "ht": "",
       "at": "En yakın"
     },
+    "result_place": {
+      "ht": "",
+      "at": "Sonucu göster"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "Çözülen sonucu HUD'unuzdaki tarama sayısının altında gösterir."
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "Çözülen sonucu burada, Mineraller sekmesinde gösterir."
+    },
     "finder_no_location": {
       "ht": "",
       "at": "Mesafeye göre sıralamak için Emtia sekmesinde \"Bulunduğum yer\" alanını doldurun ya da \"Oyun telemetrisini etkinleştir\" seçeneğini açın."
@@ -5567,6 +5579,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "Tarama imzalarını okur ve sayının altında yatak türünü ve adedini gösterir."
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "Tarama imzalarını okur ve yatak türünü ve sayısını Mineraller sekmesinde gösterir."
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "HUD'da"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "Sekmede"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "Çözülen sonucun nerede görüneceği: HUD'unuzdaki tarama sayısının altında ya da overlay'in Mineraller sekmesinde; bu sekme başka bir monitördeyse kullanışlıdır."
     },
     "set_scan_area": {
       "ht": "",

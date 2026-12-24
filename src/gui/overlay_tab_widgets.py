@@ -152,6 +152,7 @@ class ScreenPicture(QWidget):
         self._open_tab = ""
         self._logos: dict = {}
         self._decoder = self._drawer = True
+        self._on_hud = True
         self._picture, self._scaled = QPixmap(get_resource_path(GAME_SCREEN)), QPixmap()
         # The drawer's own tab bar, which only lends its painting.
         self._bar = SectionTabBar(self)
@@ -169,10 +170,12 @@ class ScreenPicture(QWidget):
 
     def show_settings(self, *, position: str, opacity: int, size: str, area: ScanArea,
                       tabs: Iterable[str], decoder: bool, drawer: bool,
-                      theme: str = sco_themes.THEME_DEFAULT) -> None:
+                      theme: str = sco_themes.THEME_DEFAULT, on_hud: bool = True) -> None:
         """Draw it as the overlay is set now. *tabs* are the drawer's tabs,
-        *theme* the overlay theme picked (#715)."""
+        *theme* the overlay theme picked (#715), *on_hud* whether the
+        decoder's result shows under the number (In Tab, #746, it does not)."""
         self._position, self._opacity, self._size = position, opacity, size
+        self._on_hud = on_hud
         self._theme = theme
         self._area, self._tabs = area, tuple(tabs)
         self._open_tab = self._tab_shown()
@@ -320,6 +323,8 @@ class ScreenPicture(QWidget):
         tall = p.fontMetrics().height()
         number = QRectF(box.center().x() - 60, box.center().y() - tall - 3, 120, tall)
         p.drawText(number, Qt.AlignmentFlag.AlignCenter, f"{SAMPLE_SIGNATURE:,}")
+        if not self._on_hud:
+            return
         p.setFont(self._font(10.5 * LABEL_SIZE_SCALE[self._size], bold=True))
         text = format_matches(decode_signature(SAMPLE_SIGNATURE))
         metrics = p.fontMetrics()

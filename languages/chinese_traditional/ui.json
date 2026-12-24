@@ -4470,6 +4470,18 @@
       "ht": "",
       "at": "最近"
     },
+    "result_place": {
+      "ht": "",
+      "at": "顯示結果"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "在 HUD 上掃描數值的下方顯示解碼結果。"
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "在這裡，即礦物分頁中顯示解碼結果。"
+    },
     "finder_no_location": {
       "ht": "",
       "at": "要依距離排序，請在商品分頁設定「我在」，或開啟「啟用遊戲遙測」。"
@@ -5567,6 +5579,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "讀取掃描訊號，並在數字下方顯示礦藏類型和數量。"
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "讀取掃描訊號，並在礦物分頁中顯示礦床類型與數量。"
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "在 HUD 上"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "在分頁中"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "解碼結果的顯示位置：HUD 上掃描數值的下方，或浮層的礦物分頁，適合把該分頁放在另一台螢幕上時使用。"
     },
     "set_scan_area": {
       "ht": "",
