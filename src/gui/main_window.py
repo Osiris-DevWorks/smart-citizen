@@ -5426,7 +5426,12 @@ class MainWindow(QMainWindow):
         box.setText(tr("onedrive.warning_body", data_dir=data_dir, local=local))
         move_btn = box.addButton(tr("onedrive.move_btn"), QMessageBox.ButtonRole.AcceptRole)
         box.addButton(tr("onedrive.keep_here_btn"), QMessageBox.ButtonRole.RejectRole)
-        dont_warn = QCheckBox(tr("onedrive.dont_warn_again"))
+        # Made with the box as its parent, so it lives as long as the box.
+        # Qt's box keeps only a plain pointer to it, and PyQt6's setCheckBox
+        # leaves it with Python, which deleted it as this method returned. The
+        # box stays on as the window's hidden child, and a theme change then
+        # laid it out again from freed memory (#718).
+        dont_warn = QCheckBox(tr("onedrive.dont_warn_again"), box)
         box.setCheckBox(dont_warn)
         box.exec()
 
