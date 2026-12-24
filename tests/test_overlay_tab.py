@@ -294,7 +294,8 @@ def test_alerts_and_text_size_hang_under_the_scan_decoder(qapp, json_backend, tm
     assert tab._hotkey_edit.isEnabled()                       # the drawer's, not the decoder's
     assert AppSettings.get_sco_option("alert_glow") is True   # kept, just greyed out
     tab._checks["drawer"].setChecked(False)
-    assert not tab._hotkey_edit.isEnabled() and not tab._picture.isEnabled()
+    assert not tab._hotkey_edit.isEnabled()
+    assert tab._picture.isEnabled() and not tab._picture._drawer     # it still opens larger
 
 
 def test_scan_text_size_picker(qapp, json_backend, tmp_path):
@@ -683,25 +684,3 @@ def test_channel_switch_restarts_the_live_watch(monkeypatch):
     main_window.MainWindow._on_channel_changed(me, "PTU")
     me._stop_sco_log_watcher.assert_called_once_with()
     me._apply_sco_options.assert_called_once_with()
-
-
-def test_the_result_place_picker_saves_and_mirrors(qapp, json_backend, tmp_path):
-    """On HUD / In Tab (#746): saved from the tab, mirrored from the drawer,
-    and the scan decoder's line says where its result shows."""
-    from src.utils import i18n
-    i18n.set_language("english")
-    tab = OverlayTab()
-    combo = tab._result_place_combo
-    about = tab._abouts[AppSettings.SCO_SCAN_DECODER]
-    assert combo.currentData() == "hud" and "below the number" in about.text()
-    assert [combo.itemText(i) for i in range(combo.count())] == ["On HUD", "In Tab"]
-    changed = []
-    tab.options_changed.connect(lambda: changed.append(True))
-    combo.setCurrentIndex(combo.findData("tab"))
-    assert AppSettings.get_sco_result_place() == "tab" and changed
-    assert "Minerals tab" in about.text()
-    changed.clear()
-    tab.set_result_place("hud")
-    assert combo.currentData() == "hud" and not changed and "below the number" in about.text()
-    tab.set_option(AppSettings.SCO_SCAN_DECODER, False)
-    assert not combo.isEnabled()

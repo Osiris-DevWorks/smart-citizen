@@ -271,6 +271,37 @@ def test_the_ends_of_the_rows_line_up(tab, language):
         assert len(set(ends)) == 1 and (ends[0][1] - ends[0][0] > wide) is wider, ends
 
 
+@pytest.mark.parametrize("language", LANGUAGES)
+def test_show_result_is_under_the_decoder_and_lines_up(tab, language):
+    """#746: its list ends where the others do. It is as wide as they are, or wider for a
+    longer choice of its own, which makes none of the others wider."""
+    i18n.set_language(language)
+    tab.retranslate_ui()
+    name, picks, places = tab._result_place_label, tab._result_place_combo, tab._places
+    assert name.toolTip() == picks.toolTip() != "" and picks.count() == 3
+    for width in (1900, 1300):
+        tab.resize(width, 900)
+        tab.show()
+        assert _at_rest(tab)
+        spans = [QRect(w.mapTo(tab, QPoint()), w.size()) for w in (
+            tab._reset_area_btn, picks, places[PREFIX + "minerals"])]
+        tops = [span.center().y() for span in spans]
+        beside = name.mapTo(tab, name.rect().center()).y()
+        assert tops == sorted(tops) and abs(beside - tops[1]) <= 1
+        assert len({span.right() for span in spans}) == 1
+        assert spans[0].width() == spans[2].width() <= spans[1].width()
+        assert spans[1].width() == max(spans[0].width(), picks.sizeHint().width())
+
+
+def test_a_long_choice_of_show_result_makes_no_other_list_wider(tab):
+    others, picks = (tab._reset_area_btn, *tab._places.values()), tab._result_place_combo
+    before = [other.minimumWidth() for other in others]
+    picks.setItemText(1, "A much longer name for the Minerals tab")
+    tab._line_up()
+    assert [other.minimumWidth() for other in others] == before
+    assert picks.minimumWidth() == picks.sizeHint().width() > max(before)
+
+
 def test_the_two_scan_area_buttons_are_one_size(tab, monkeypatch):
     """Side by side on the decoder's row, in a language with longer words too."""
     def spans():
@@ -636,12 +667,13 @@ def _pixels(picture):
 
 def test_the_picture_is_a_real_game_screen(picture):
     """The user's own screenshot in place of a painted scene: shipped with the
-    other assets, the shape of the picture, sharp at twice its size and small."""
+    other assets, as large as a 1080p screen, for the picture opened larger, and
+    no larger a file than it needs."""
     path = Path(get_resource_path(GAME_SCREEN))
-    assert path.parent.name == "assets" and path.stat().st_size < 200_000
+    assert path.parent.name == "assets" and path.stat().st_size < 300_000
     real = QImage(str(path))
-    assert (real.width(), real.height()) == (1280, 720)
-    assert real.width() >= 2 * ScreenPicture.LARGEST
+    assert (real.width(), real.height()) == (
+        ScreenPicture.SCREEN_WIDTH, ScreenPicture.SCREEN_HEIGHT) == (1920, 1080)
     picture.show_settings(position="middle_right", opacity=70, size="medium", area=DEFAULT_AREA,
                           tabs=(), decoder=False, drawer=False)
     _image, pixel = _pixels(picture)
@@ -779,8 +811,8 @@ def test_the_picture_opens_on_the_first_tab_there_is(picture, monkeypatch):
         said.clear()
         picture._real_drawer("right", 1080)
         assert picture._bar.current == name
-        title = "overlay.scan_decoder" if name == "minerals" else f"sco.section_{name}"
-        assert [key for key in said if key.startswith(("sco.section_", "overlay.scan"))] == [title]
+        # Minerals is drawn here, another one waits for a real drawer to paint it.
+        assert ("overlay.scan_decoder" in said) == (name == "minerals") != picture.wants_real()
 
 
 def test_the_tab_bar_it_borrows_never_shows(picture):
@@ -818,9 +850,10 @@ def test_a_spot_lights_up_under_the_pointer(picture, monkeypatch):
 
     over(picture._spot("top_left") + QPointF(12, 9))                  # beside it counts
     assert picture._over == "top_left" and said == ["Top left"]
-    assert picture.cursor().shape() == Qt.CursorShape.PointingHandCursor
     over(QPointF(picture.rect().center()))
-    assert picture._over is None and picture.cursor().shape() == Qt.CursorShape.ArrowCursor
+    assert picture._over is None
+    # A click does something all over it.
+    assert picture.cursor().shape() == Qt.CursorShape.PointingHandCursor
 
 
 def test_every_icon_draws(qapp):

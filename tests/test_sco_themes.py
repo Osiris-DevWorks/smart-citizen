@@ -17,7 +17,9 @@ from src.gui import sco_overlay as so
 from src.gui.sco_overlay import (
     DEFAULT_OVERLAY_COLORS, BlueprintDrawer, OverlayColors, ScanLabelWindow, ScoOverlay,
 )
-from src.gui.sco_telemetry import STATUS_LIVE, InfoSection, ShipSection, group_leaves
+from src.gui.sco_telemetry import (
+    STATUS_LIVE, InfoSection, MakerHeader, ShipSection, group_leaves,
+)
 from src.utils import sco_themes
 from src.utils.sc_telemetry import GameInfo, PlayerState, ShipState, TelemetrySnapshot
 from src.utils.settings import AppSettings
@@ -233,26 +235,40 @@ class TestShipHeader:
 
 
 class TestPreviewPicture:
-    def _picture(self, theme, tabs=("minerals", "ship")):
+    def _picture(self, theme, tabs=("minerals", "ship"), telemetry=True):
         from src.gui.overlay_tab_widgets import ScreenPicture
-        from src.utils.sco_scan_area import DEFAULT_AREA
 
         picture = ScreenPicture()
+        self._show(picture, theme, tabs, telemetry)
+        return picture
+
+    @staticmethod
+    def _show(picture, theme, tabs, telemetry=True):
+        from src.utils.sco_scan_area import DEFAULT_AREA
+
         picture.show_settings(position="middle_right", opacity=70,
                               size=AppSettings.SCO_LABEL_SIZE_DEFAULT,
                               area=DEFAULT_AREA, tabs=tabs, decoder=True, drawer=True,
-                              theme=theme)
-        return picture
+                              theme=theme, telemetry=telemetry)
 
     def test_a_maker_theme_opens_the_ship_tab(self, qapp):
         assert self._picture("drake")._open_tab == "ship"
         assert self._picture("odw")._open_tab == "minerals"
         assert self._picture("drake", tabs=("minerals",))._open_tab == "minerals"
+        # That tab has no logo without the game's telemetry.
+        assert self._picture("drake", telemetry=False)._open_tab == "minerals"
 
-    def test_it_draws_the_logo(self, qapp):
+    def test_its_ship_tab_has_the_makers_logo(self, qapp):
+        """The real tab, once a real drawer paints it (``sco_preview``)."""
+        from src.gui.sco_preview import PictureDrawer
+
         picture = self._picture("argo")
-        assert not picture.grab().isNull()
-        assert not picture._logos["assets/sco_logos/argo.png"].isNull()
+        assert picture.wants_real() and picture._panel.isNull()
+        picture.real = PictureDrawer()
+        self._show(picture, "argo", ("minerals", "ship"))
+        assert not picture.wants_real() and not picture._panel.isNull()
+        header = picture.real.ship.findChild(MakerHeader)
+        assert header.isVisibleTo(picture.real.ship) and picture.real.colors.maker_id == "argo"
 
 
 # -- the overlay's rule -------------------------------------------------------

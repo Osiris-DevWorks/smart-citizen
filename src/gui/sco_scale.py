@@ -35,8 +35,8 @@ from PyQt6.QtWidgets import (
 )
 
 from src.utils.sco_scale import (
-    MOST_COLUMNS, SCALE_STEP, best_columns, columns_across, columns_for, least_scale, run_height,
-    scaled_px, split_blocks, window_scale,
+    BASE_WIDTH, MOST_COLUMNS, SCALE_STEP, best_columns, columns_across, columns_for, least_scale,
+    run_height, scaled_px, split_blocks, window_scale,
 )
 
 # The gap between two blocks under each other, and between two columns.
@@ -734,10 +734,22 @@ class PageFit(QObject):
         for columns in self._page.findChildren(TreeColumns):
             row = columns.row_height() if columns.usual_rows else 0
             if row > 0:
-                return _Taken([row] * columns.usual_rows, 0, round(LIST_WIDTH * scale), LIST_GAP,
-                              width - columns.width(),
+                across, column = width - columns.width(), round(LIST_WIDTH * scale)
+                # What is over it, where that fits in the drawer, fits here too:
+                # in a tall window it was drawn so large that the scan decoder's
+                # name was cut off in some languages.
+                over = self._least_over(columns)
+                if over <= round(BASE_WIDTH * scale) - across:
+                    column = max(column, over)
+                return _Taken([row] * columns.usual_rows, 0, column, LIST_GAP, across,
                               height - columns.tree.viewport().height())
         return None
+
+    def _least_over(self, columns: TreeColumns) -> int:
+        """How wide the rows of the page beside its list have to be."""
+        rows = self._page.layout()
+        return max((rows.itemAt(i).minimumSize().width() for i in range(rows.count())
+                    if rows.itemAt(i).widget() is not columns), default=0)
 
     def _best(self, taken: _Taken) -> tuple[int, float, bool]:
         """The columns and the scale that suit the page as it is now, and whether
