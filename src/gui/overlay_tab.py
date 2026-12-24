@@ -33,7 +33,7 @@ from src.gui.overlay_tab_widgets import (
 from src.gui.sco_detach import screen_label
 from src.gui.sco_overlay import LAYOUTS_TAB, SAMPLE_SECONDS, SECTION_ICONS
 from src.gui.sco_telemetry import (
-    STATUS_LIVE, STATUS_MESSAGES, STATUS_NO_FEED, STATUS_OFF, STATUS_PASSPHRASE, STATUS_UNREADABLE,
+    STATUS_LIVE, STATUS_MESSAGES, STATUS_NO_FEED, STATUS_OFF, STATUS_REFUSED, STATUS_UNREADABLE,
 )
 from src.gui.tab_pieces import BUTTON_GAP, RowButton, RowPicker
 from src.gui.theme import (
@@ -1360,7 +1360,7 @@ class OverlayTab(QWidget):
         """Show the reader's status (one of ``sco_telemetry.STATUSES``) and the
         user.cfg files the switch could not change. A passphrase the game
         refused unfolds the box to paste one."""
-        if status == STATUS_PASSPHRASE != self._telemetry_status:
+        if status == STATUS_REFUSED != self._telemetry_status:
             self._telemetry_box.set_open(True)
         self._telemetry_status = status
         self._telemetry_cfg_failed = [str(path) for path in cfg_failed]
@@ -1376,7 +1376,7 @@ class OverlayTab(QWidget):
             summary = now
         self._telemetry_box.set_summary(summary)
         text = tr("overlay.telemetry_status", status=now)
-        if self._telemetry_status in (STATUS_NO_FEED, STATUS_UNREADABLE, STATUS_PASSPHRASE):
+        if self._telemetry_status in (STATUS_NO_FEED, STATUS_UNREADABLE, STATUS_REFUSED):
             text += "\n" + tr(STATUS_MESSAGES[self._telemetry_status])
         if self._telemetry_status == STATUS_LIVE and self._passphrase_source:
             if self._passphrase_source == PASTED_SOURCE:
@@ -1388,7 +1388,7 @@ class OverlayTab(QWidget):
             failed = "\n".join(self._telemetry_cfg_failed)
             text += "\n" + tr("overlay.telemetry_cfg_failed", files=failed)
         self._telemetry_status_label.setText(text)
-        self._passphrase_row.setVisible(self._telemetry_status == STATUS_PASSPHRASE
+        self._passphrase_row.setVisible(self._telemetry_status == STATUS_REFUSED
                                         or bool(self._passphrase_edit.text()))
 
     # -- saved layouts (#631) ------------------------------------------------
