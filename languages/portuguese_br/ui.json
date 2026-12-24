@@ -1070,11 +1070,11 @@
     },
     "smart_sync_desc": {
       "ht": "",
-      "at": "Mantenha seus projetos obtidos, edições de textos e configurações iguais em todo PC em que você joga. Escolha uma pasta que seu app de nuvem já sincroniza, como uma no Google Drive, OneDrive ou Dropbox, e depois escolha a mesma pasta nos seus outros PCs. Um PC que você adicionar recebe as configurações e edições que os outros já compartilham. Antes que uma sincronização mude algo, o Smart Citizen salva um backup que você pode recuperar com Importar configurações. Caminhos de pastas, o local do jogo e o layout da janela ficam em cada PC, e cada PC gera seu próprio global.ini."
+      "at": "Sincronize seus projetos obtidos, edições e configurações entre seus PCs. Escolha uma pasta que seu app de nuvem já sincroniza, como uma no Google Drive, OneDrive ou Dropbox, e depois escolha a mesma pasta nos seus outros PCs. Um PC que você adicionar recebe as configurações e edições que os outros já compartilham. Antes que uma sincronização mude algo, o Smart Citizen salva um backup que você pode recuperar com Importar configurações. Caminhos de pastas, o local do jogo e o layout da janela ficam em cada PC, e cada PC gera seu próprio global.ini."
     },
     "smart_sync_about": {
       "ht": "",
-      "at": "Mantenha seus projetos obtidos, edições de textos e configurações iguais em todo PC em que você joga."
+      "at": "Sincronize seus projetos obtidos, edições e configurações entre seus PCs."
     },
     "smart_sync_placeholder": {
       "ht": "",

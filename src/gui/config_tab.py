@@ -375,6 +375,9 @@ class ConfigTab(QWidget):
         self._smart_sync_off_btn = self._button(self._turn_smart_sync_off)
         box.add_row("sync", None, self.smart_sync_input,
                     self._smart_sync_browse_btn, self._smart_sync_off_btn)
+        # What it is for, always, and under it how the last sync went.
+        self._smart_sync_about_label = row_about()
+        box.add_line(self._smart_sync_about_label)
         self._smart_sync_status_label = row_about()
         box.add_line(self._smart_sync_status_label)
         # What the label says, kept so a language switch can say it again.
@@ -1077,8 +1080,8 @@ class ConfigTab(QWidget):
         elif AppSettings.get_smart_sync_folder():
             text = tr("config.smart_sync_status_waiting")
         else:
-            # Off, so it also says what turning it on is for.
-            text = f"{tr('config.smart_sync_status_off')} {tr('config.smart_sync_about')}"
+            text = tr("config.smart_sync_status_off")
+        self._smart_sync_about_label.setText(tr("config.smart_sync_about"))
         self._smart_sync_status_label.setText(text)
         self._smart_sync_off_btn.setEnabled(bool(AppSettings.get_smart_sync_folder()))
 

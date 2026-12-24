@@ -1070,11 +1070,11 @@
     },
     "smart_sync_desc": {
       "ht": "",
-      "at": "Gardez vos plans possédés, vos modifications de textes et vos paramètres identiques sur chaque PC où vous jouez. Choisissez un dossier que votre application cloud synchronise déjà, par exemple dans Google Drive, OneDrive ou Dropbox, puis choisissez le même dossier sur vos autres PC. Un PC que vous ajoutez reprend les paramètres et modifications que les autres partagent déjà. Avant qu'une synchronisation ne change quoi que ce soit, Smart Citizen enregistre une sauvegarde que vous pouvez restaurer avec Importer les paramètres. Les chemins de dossiers, l'emplacement du jeu et la disposition de la fenêtre restent sur chaque PC, et chaque PC génère son propre global.ini."
+      "at": "Synchronisez vos plans possédés, modifications et paramètres entre vos PC. Choisissez un dossier que votre application cloud synchronise déjà, par exemple dans Google Drive, OneDrive ou Dropbox, puis choisissez le même dossier sur vos autres PC. Un PC que vous ajoutez reprend les paramètres et modifications que les autres partagent déjà. Avant qu'une synchronisation ne change quoi que ce soit, Smart Citizen enregistre une sauvegarde que vous pouvez restaurer avec Importer les paramètres. Les chemins de dossiers, l'emplacement du jeu et la disposition de la fenêtre restent sur chaque PC, et chaque PC génère son propre global.ini."
     },
     "smart_sync_about": {
       "ht": "",
-      "at": "Gardez vos plans possédés, vos modifications de textes et vos paramètres identiques sur chaque PC où vous jouez."
+      "at": "Synchronisez vos plans possédés, modifications et paramètres entre vos PC."
     },
     "smart_sync_placeholder": {
       "ht": "",
