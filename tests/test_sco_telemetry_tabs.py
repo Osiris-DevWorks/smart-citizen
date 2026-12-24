@@ -6,7 +6,7 @@ import time
 from unittest.mock import MagicMock
 
 import pytest
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QThread
 from PyQt6.QtWidgets import QLabel, QWidget
 
 from src.gui import sco_telemetry as gt
@@ -506,6 +506,35 @@ class TestWindowWiring:
         win._hangar_tried_at -= exec_hangar.RETRY_S + 1
         mw._refresh_sco_hangar(win)
         assert len(started) == 2                            # fresh: no read
+
+    def test_a_reader_told_to_stop_is_held_until_it_has_ended(self, qapp):
+        """Once its run() had returned only its own connections did, in a circle: a pass
+        of Python's collector before Qt had wound the thread up ended the app."""
+        class Reader(QThread):
+            def __init__(self):
+                super().__init__()
+                self.told, self.may_end = threading.Event(), threading.Event()
+
+            def run(self):
+                self.may_end.wait(20)
+
+            def stop(self):
+                self.told.set()
+
+        win, mw = self._window()
+        win._ending_readers = set()
+        reader = Reader()
+        reader.finished.connect(lambda w=reader: mw._on_telemetry_reader_done(win, w))
+        win._telemetry_worker = reader
+        reader.start()
+        try:
+            mw._stop_telemetry_reader(win)
+            assert reader.told.is_set() and reader.isRunning()
+            assert win._telemetry_worker is None and win._ending_readers == {reader}
+        finally:                    # let go while it runs, it would end this run too
+            reader.may_end.set()
+            assert reader.wait(5000)
+        assert pump_until(lambda: not win._ending_readers)
 
     def test_closing_stops_the_reader(self):
         win, mw = self._window()
