@@ -3,12 +3,13 @@
 The caller renders the notes to HTML (``MainWindow.markdown_to_html``, which
 supplies palette colours), as for ``UpdateDialog``.
 
-The title and its X sit in a band above the notes, with the release's banner
+The title and a Close button sit in a band above the notes, with the release's banner
 under them when the notes open with one, and a gold band below the notes asks
 for a donation; only the notes scroll (4.1.0).
 """
 
 import math
+import unicodedata
 from pathlib import Path
 from typing import Optional
 
@@ -21,7 +22,6 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QTextBrowser,
-    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -38,6 +38,19 @@ _SUPPORT_TEXT_ON_DARK = "#E6D3A8"
 _SUPPORT_TEXT_ON_LIGHT = "#6E5828"
 _BUTTON_HOVER = "#C9AD72"
 _BUTTON_TEXT = "#14110A"
+
+
+def _signature_html(signature: str) -> str:
+    """The sign-off in italics, but not the emojis it ends with."""
+    words = signature.rstrip()
+    while words and (unicodedata.category(words[-1]) in ("So", "Sk", "Mn", "Cf")
+                     or words[-1] in "\u200d\ufe0f"):
+        words = words[:-1]
+    emojis = signature.rstrip()[len(words):]
+    words = words.rstrip()
+    return ('<span style="font-weight: normal; font-style: italic;">'
+            f"{_escape(words)}</span>"
+            + (f'<span style="font-weight: normal;"> {_escape(emojis)}</span>' if emojis else ""))
 
 
 class BannerPicture(QWidget):
@@ -126,7 +139,7 @@ class WhatsNewDialog(QDialog):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        # Title band: heading, the installed line, and the X.
+        # Title band: heading, the installed line, and Close.
         head = QFrame(self)
         head.setObjectName("whatsNewHead")
         head.setStyleSheet(
@@ -153,18 +166,11 @@ class WhatsNewDialog(QDialog):
         headline.setStyleSheet("background: transparent;")
         words.addWidget(headline)
         head_row.addLayout(words, 1)
-        self.close_button = QToolButton(head)
-        self.close_button.setText("\u2715")
-        self.close_button.setToolTip(tr("dialogs.whats_new_close"))
-        self.close_button.setAccessibleName(tr("dialogs.whats_new_close"))
-        self.close_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.close_button.setStyleSheet(
-            "QToolButton { color: #9AA4B2; font-size: 18px; border: none;"
-            " background: transparent; padding: 2px 6px; }"
-            f" QToolButton:hover {{ color: {title_color}; }}"
-        )
+        # The old Close button, right of the heading.
+        self.close_button = QPushButton(tr("dialogs.whats_new_close"), head)
+        self.close_button.setDefault(True)
         self.close_button.clicked.connect(self.accept)
-        head_row.addWidget(self.close_button, 0, Qt.AlignmentFlag.AlignTop)
+        head_row.addWidget(self.close_button, 0, Qt.AlignmentFlag.AlignVCenter)
         # The release's banner, edge to edge between two lines like the band's.
         self.banner = None
         picture = QPixmap(str(banner)) if banner else QPixmap()
@@ -198,8 +204,7 @@ class WhatsNewDialog(QDialog):
         text_color = _SUPPORT_TEXT_ON_DARK if dark else _SUPPORT_TEXT_ON_LIGHT
         self.support_text = QLabel(
             f"{_escape(tr('dialogs.whats_new_support_body'))}<br>"
-            '<span style="font-weight: normal; font-style: italic;">'
-            f"{_escape(tr('dialogs.whats_new_support_signature'))}</span>"
+            f"{_signature_html(tr('dialogs.whats_new_support_signature'))}"
         )
         self.support_text.setTextFormat(Qt.TextFormat.RichText)
         self.support_text.setWordWrap(True)

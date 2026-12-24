@@ -1011,7 +1011,7 @@ class TestWrappingCheckBox:
         box.resize(400, height)
         box.show()
         tick, text = box._drawn()
-        assert tick.x() == inset and text.x() == inset + INSET
+        assert tick.x() == inset + WrappingCheckBox.BOX_LEFT and text.x() == inset + INSET
         assert abs(text.center().y() - height // 2) <= 1 and abs(
             tick.center().y() - height // 2) <= 1
         assert tick.right() < text.left()
