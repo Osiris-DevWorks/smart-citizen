@@ -4830,6 +4830,10 @@
       "ht": "",
       "at": "Nave"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "Controles"
+    },
     "section_player": {
       "ht": "",
       "at": "Jugador"
@@ -4837,6 +4841,270 @@
     "section_info": {
       "ht": "",
       "at": "Info"
+    },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "Modo maestro"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "Faros"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "Modo de operador"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "Todo"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "Arriba"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "Abajo"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "El juego lo ha rechazado. Vuelve a intentarlo en un momento."
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "El juego no acepta controles. Activa \"Game Telemetry Actions\" en las Opciones del juego -> COMMS, FOIP, VR & HEAD TRACKING."
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "Izquierda"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "Derecha"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "Alternar"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "Restablecer"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "Módulo {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "Fractura / Extracción"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "Enfoque"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "Todos los cabezales"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "Fracturar"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "Desintegrar"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "Siguiente modificador"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "En foco"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "Estructural"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "Gimbal"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "Separación de haces"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "Eje de los haces"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "Limpiar visor"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "Casco"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "Linterna"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "Inventario"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "Mapa estelar"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "Gestos"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "Tienes que estar en modo {master}."
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "De acuerdo"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "Enfado"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "Descansen"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "Firmes"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "Bla, bla"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "Aburrimiento"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "Reverencia"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "Eructar"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "Animar"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "Gallina"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "Aplaudir"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "Ven"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "Llorar"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "Bailar"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "En desacuerdo"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "Fracaso"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "Músculos"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "Coquetear"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "Asombro"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "Regodeo"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "Saludar"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "Reír"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "Confirmar despegue"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "Señalar"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "Grosero"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "Saludo militar"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "Sentarse"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "Dormir"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "Oler"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "Provocar"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "Amenazar"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "Esperar"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "Agitar la mano"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "Silbar"
     },
     "telemetry_off": {
       "ht": "",
@@ -5348,7 +5616,7 @@
     },
     "telemetry_operator_salvage": {
       "ht": "",
-      "at": "Rescate"
+      "at": "Recuperación"
     },
     "telemetry_gpu": {
       "ht": "",
@@ -5498,11 +5766,11 @@
   "overlay": {
     "desc": {
       "ht": "",
-      "at": "La superposición son unas pocas ventanas normales que se muestran sobre Star Citizen. Lee tu pantalla, Game.log y el modo de ventana guardado del juego. Solo lee los datos oficiales de telemetría si están activados. Pregunta a Windows en qué pantalla está el juego, qué ventana está delante y si se ve el puntero del ratón. Si defines un atajo para el cajón, también comprueba si esas teclas y Ctrl, Alt, Mayús y Win están pulsadas. Nunca toca el proceso del juego."
+      "at": "La superposición son unas pocas ventanas normales que se muestran sobre Star Citizen. Lee tu pantalla, Game.log y el modo de ventana guardado del juego. Solo lee los datos oficiales de telemetría si están activados. Si activas los controles del juego, también envía al juego los que usas, a través de la telemetría oficial. Pregunta a Windows en qué pantalla está el juego, qué ventana está delante y si se ve el puntero del ratón. Si defines un atajo para el cajón, también comprueba si esas teclas y Ctrl, Alt, Mayús y Win están pulsadas. Nunca toca el proceso del juego."
     },
     "safety": {
       "ht": "",
-      "at": "La superposición solo lee tu pantalla, Game.log y la telemetría oficial. Nunca interactúa directamente con el juego fuera de la telemetría oficial."
+      "at": "La superposición solo lee tu pantalla, Game.log y la telemetría oficial, a menos que actives los controles del juego. Nunca interactúa directamente con el juego fuera de la telemetría oficial."
     },
     "safety_more": {
       "ht": "",
@@ -5968,6 +6236,10 @@
       "ht": "",
       "at": "Ir al ajuste Telemetría del juego."
     },
+    "needs_controls": {
+      "ht": "",
+      "at": "Requiere los controles del juego"
+    },
     "picture_hint": {
       "ht": "",
       "at": "Selecciona la posición del cajón haciendo clic en uno de los círculos"
@@ -6068,6 +6340,14 @@
       "ht": "",
       "at": "Actívala para que Smart Citizen pueda mostrar la telemetría de la nave y del jugador, para más telemetría activa también \"Game Telemetry Debug Info\" en las Opciones del juego -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen lee la frase de acceso de tu perfil del juego. También añade tres líneas al user.cfg del juego para activar la telemetría, al desactivarla se quitan. Reinicia Star Citizen después de cambiarlo. Al activar la telemetría también se activan las pestañas Nave, Jugador e Info."
     },
+    "game_controls": {
+      "ht": "",
+      "at": "Activar los controles del juego"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "Actívalos para usar los controles de la nave, de minería, de recuperación y en primera persona desde la superposición. Activa también \"Game Telemetry Actions\" en las Opciones del juego -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen solo envía un control cuando lo usas. Al activar los controles del juego también se activa la pestaña Controles."
+    },
     "telemetry_status": {
       "ht": "",
       "at": "Telemetría: {status}"
@@ -6087,6 +6367,18 @@
     "drawer_ship_hint": {
       "ht": "",
       "at": "Muestra la velocidad, los escudos, el casco, el combustible, las luces de aviso y la energía de tu nave. Requiere telemetría del juego."
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "Controles"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "Nave, minería, recuperación y primera persona"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "Usa los controles de la nave, de minería, de recuperación y en primera persona. Requiere los controles del juego."
     },
     "drawer_player": {
       "ht": "",

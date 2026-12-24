@@ -75,7 +75,8 @@ MODULE_TABS = {
 }
 MIXED_MODULES = ("src.gui.main_window", "src.gui.workers")
 MESSAGE_TABS = {
-    "overlay": ("SCO", "Game telemetry", "UEX ", "Executive Hangar", "Live blueprint log poll"),
+    "overlay": ("SCO", "Game telemetry", "Game controls", "UEX ", "Executive Hangar",
+                "Live blueprint log poll"),
     "enhancements": ("Enhancement",),
     "blueprint_tracker": ("BP ", "[BP Complete]", "Blueprint log scan", "Owned ",
                           "Starter blueprints"),

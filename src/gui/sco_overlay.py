@@ -79,6 +79,7 @@ from PyQt6.QtWidgets import (
 from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, running_game_screen
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_order import OrderSection
+from src.gui.sco_controls import ControlsSection, controls_icon
 from src.gui.sco_commodity import NO_DISTANCE, CommoditySection
 from src.gui.sco_commodity import _gm as _gm_text
 from src.gui.sco_scale import DrawerTree, ListColumns, TreeColumns, scale_of
@@ -223,6 +224,10 @@ WM_MOUSELEAVE = 0x02A3
 # in game, and the game never gets a button's release without its press.
 HAND_BACK_CHECK_MS = 15
 HAND_BACK_WAIT_MS = 5000
+# How often to look whether the mouse button is let go again after a press on
+# the Controls tab that took the focus from the game: then the game gets it back,
+# and the press goes out.
+CONTROL_RELEASE_MS = 5
 # A click that takes focus from Star Citizen while the game holds the mouse
 # makes the game put the pointer in the middle of the screen 5 to 11 ms
 # later, with the button still down (#642, measured in game: 16 presses of
@@ -276,6 +281,8 @@ LEFT, RIGHT, TOP, BOTTOM = "left", "right", "top", "bottom"
 # The drawer's last tab, the saved layouts of its detached tabs (#631,
 # ``sco_detach.LayoutsPage``). Not in SECTION_ICONS: it has no switch.
 LAYOUTS_TAB = "layouts"
+# The Controls tab (4.1.0): the one that sends the game something.
+CONTROLS_TAB = "controls"
 # Missions listed in a blueprint's tooltip before "...and N more".
 TOOLTIP_MAX_MISSIONS = 12
 # How much of the game shows through the drawer: 0 = invisible, 255 = solid.
@@ -717,6 +724,16 @@ class ScanLabelWindow(QWidget):
         super().showEvent(event)
 
 
+def switched_on() -> dict[str, bool]:
+    """The Overlay tab's switches, by their names, as the overlay goes by them."""
+    options = {name: AppSettings.get_sco_option(name) for name in AppSettings.SCO_OPTION_SETTING}
+    # There is no Controls tab without Enable game controls, whatever its own switch
+    # says (a settings backup carries that one).
+    options[AppSettings.SCO_DRAWER_SECTION_PREFIX + CONTROLS_TAB] &= (
+        AppSettings.get_sco_game_controls())
+    return options
+
+
 def drawer_edge(position: str) -> str:
     """The screen edge a drawer position docks to: its side, or the top or
     bottom edge for the two centre positions."""
@@ -1149,6 +1166,8 @@ SECTION_ICONS = {
     "commodity": _commodity_icon,
     # The game telemetry tabs (#636), icons in sco_telemetry.
     "ship": ship_icon,
+    # A few of the ship's controls (4.1.0), while Enable game controls is on.
+    CONTROLS_TAB: controls_icon,
     "player": player_icon,
     "info": info_icon,
 }
@@ -1545,6 +1564,11 @@ class BlueprintDrawer(QWidget):
     # A Ship, Player or Info gear changed which readings show: the whole
     # hidden set (AppSettings.SCO_HIDDEN_READINGS).
     readings_changed = pyqtSignal(object)
+    # The player pressed a control on the Controls tab: which one, and the
+    # choice (game_controls.ACTIONS).
+    control_pressed = pyqtSignal(str, str)
+    # The player clicked on it, whether that sends anything or not.
+    controls_used = pyqtSignal()
     # The detached tabs or the saved layouts changed (#631): the Overlay
     # tab's list follows.
     layouts_changed = pyqtSignal()
@@ -1700,6 +1724,11 @@ class BlueprintDrawer(QWidget):
         self._player = PlayerSection()
         self._info = InfoSection()
         self._info.hangar_sync_wanted.connect(self.hangar_sync_wanted)
+        # Controls (4.1.0) shows the same feed, and sends the game a press.
+        self._controls = ControlsSection()
+        self._controls.control_pressed.connect(self.control_pressed)
+        self._controls.used.connect(self.controls_used)
+        self._fed_sections = (self._ship, self._controls, self._player, self._info)
         for section in (self._ship, self._player, self._info):
             section.readings_changed.connect(self.readings_changed)
 
@@ -1707,8 +1736,7 @@ class BlueprintDrawer(QWidget):
         self._sections = QStackedWidget(self._panel)
         self._section_pages = dict(zip(
             SECTION_ICONS,
-            (mineral_page, crafting_page, finder_page, self._commodity,
-             self._ship, self._player, self._info)))
+            (mineral_page, crafting_page, finder_page, self._commodity, *self._fed_sections)))
         # Layouts (#631): the saved layouts of the detached tabs, always the
         # last tab. Imported here because sco_detach imports this module.
         from src.gui.sco_detach import LayoutsPage, layouts_icon
@@ -1820,7 +1848,7 @@ class BlueprintDrawer(QWidget):
         self._order.retranslate_ui()
         self._render_finder()
         self._commodity.retranslate_ui()
-        for section in (self._ship, self._player, self._info):
+        for section in self._fed_sections:
             section.retranslate_ui()
         self._layouts_page.retranslate_ui()
         self.refresh_layouts()
@@ -1833,8 +1861,11 @@ class BlueprintDrawer(QWidget):
 
     def tablet_pages(self) -> dict:
         """The sections switched on, by name, for the tablet view (#654):
-        detached ones too, since a tablet shows the same page."""
-        return {name: self._section_pages[name] for name in self._shown}
+        detached ones too, since a tablet shows the same page. Not Controls,
+        which sends the game something: anyone on the network can open that
+        page, and the player said yes to this PC alone."""
+        return {name: self._section_pages[name] for name in self._shown
+                if name != CONTROLS_TAB}
 
     def apply_colors(self, colors: OverlayColors) -> None:
         """Restyle the tab and panel, e.g. after the app theme changes."""
@@ -1845,7 +1876,7 @@ class BlueprintDrawer(QWidget):
         self._handle.update()
         self._summary.set_colors(colors)
         self._panel.setStyleSheet(drawer_panel_style(colors, self._alpha))
-        for section in (self._ship, self._player, self._info):
+        for section in self._fed_sections:
             section.apply_colors(colors)
 
     def set_panel_alpha(self, alpha: int) -> None:
@@ -2187,6 +2218,10 @@ class BlueprintDrawer(QWidget):
     def is_detached(self, name: str) -> bool:
         return name in self._detached
 
+    def windows(self) -> list:
+        """The overlay's windows with tabs in them: itself, and the detached ones."""
+        return [self, *self._detached.values()]
+
     def detach_section(self, name: str, rect: QRect) -> bool:
         """Move section *name* out of the drawer into a window of its own at
         *rect* (global; moved onto a screen when it is on none). False for a
@@ -2523,6 +2558,10 @@ class BlueprintDrawer(QWidget):
     def info(self) -> InfoSection:
         return self._info
 
+    @property
+    def controls(self) -> ControlsSection:
+        return self._controls
+
     def set_hidden_readings(self, hidden) -> None:
         """The readings hidden on the Ship, Player and Info tabs."""
         for section in (self._ship, self._player, self._info):
@@ -2530,9 +2569,9 @@ class BlueprintDrawer(QWidget):
 
     def set_telemetry(self, status: str, snapshot) -> None:
         """The game telemetry reader's status and its latest state (#636),
-        for the Ship, Player and Info tabs, and the player's location for the
-        Item Finder's Nearest sort (#652)."""
-        for section in (self._ship, self._player, self._info):
+        for the Ship, Controls, Player and Info tabs, and the player's
+        location for the Item Finder's Nearest sort (#652)."""
+        for section in self._fed_sections:
             section.status = status
             section.set_state(snapshot)
         player = getattr(snapshot, "player", None)
@@ -2723,6 +2762,9 @@ class BlueprintDrawer(QWidget):
         self._layout.setAlignment(
             self._handle,
             Qt.AlignmentFlag.AlignVCenter if sideways else Qt.AlignmentFlag.AlignHCenter)
+        # Many tabs along the top or the bottom are wider than the panel.
+        self._layout.setAlignment(
+            self._panel, Qt.AlignmentFlag(0) if sideways else Qt.AlignmentFlag.AlignHCenter)
         self._dock()
 
     def set_game_running(self, running: bool) -> None:
@@ -2802,12 +2844,16 @@ class BlueprintDrawer(QWidget):
         edge = drawer_edge(self._position)
         vertical, _, horizontal = self._position.partition("_")
         handle = self._handle.size()
+        # Open, it is never shorter than its tabs, which can be many.
         if edge in (LEFT, RIGHT):
             width = handle.width() + (DRAWER_PANEL_WIDTH if self._expanded else 0)
-            height = (int(screen.height() * DRAWER_SIDE_LENGTH) if self._expanded
-                      else handle.height())
+            height = handle.height()
+            if self._expanded:
+                height = max(height, int(screen.height() * DRAWER_SIDE_LENGTH))
         else:
-            width = DRAWER_PANEL_WIDTH if self._expanded else handle.width()
+            width = handle.width()
+            if self._expanded:
+                width = max(width, DRAWER_PANEL_WIDTH)
             height = handle.height() + (
                 int(screen.height() * DRAWER_TOP_BOTTOM_LENGTH) if self._expanded else 0)
         x = {LEFT: screen.x(), RIGHT: screen.right() - width + 1}.get(
@@ -3282,6 +3328,9 @@ class ScoOverlay(QObject):
     # The seconds the sample (show_sample) has left, as each one goes by, and 0
     # once it is gone.
     sample_left = pyqtSignal(int)
+    # A press on the Controls tab, for the game (``BlueprintDrawer``'s, once
+    # the game has the focus back).
+    control_pressed = pyqtSignal(str, str)
 
     def __init__(self, parent=None, sample_dir: Optional[Path] = None):
         super().__init__(parent)
@@ -3300,6 +3349,17 @@ class ScoOverlay(QObject):
         self.drawer.watched_changed.connect(self._on_watched_changed)
         self.drawer.expanded_changed.connect(self._on_drawer_expanded)
         self.drawer.taking_focus.connect(self._remember_focus)
+        self.drawer.control_pressed.connect(self._on_control_pressed)
+        self.drawer.controls_used.connect(self._on_controls_used)
+        # Presses on the Controls tab waiting for the mouse button to be let
+        # go, with the window that took the focus and the one to give it back.
+        self._held_presses: list[tuple[str, str]] = []
+        self._focus_owed: tuple = (None, 0)
+        self._held_for = 0
+        self._held_timer = QTimer(self)
+        self._held_timer.setSingleShot(True)
+        self._held_timer.setInterval(CONTROL_RELEASE_MS)
+        self._held_timer.timeout.connect(self._let_the_presses_go)
         self._hotkey = GlobalHotkey(self)
         self._hotkey.activated.connect(self.toggle_drawer)
         self._hotkey_sequence = ""
@@ -3614,6 +3674,9 @@ class ScoOverlay(QObject):
         self._read_token += 1
         self._focus_before_drawer = 0
         self._cancel_hand_back()
+        self._held_timer.stop()
+        self._held_presses.clear()              # never with a press made later
+        self._focus_owed = (None, 0)
         self._hide_results()
         self.drawer.hide()
         self.drawer.set_detached_visible(False)
@@ -3788,6 +3851,67 @@ class ScoOverlay(QObject):
         if now and now != window:
             logger.info("SCO: %s ms after focus went back to window %s, window %s is in front",
                         FOCUS_CHECK_MS, window, now)
+
+    def _on_control_pressed(self, control: str, choice: str) -> None:
+        """A press on the Controls tab is made in flight, so the game gets
+        the focus back that the click took from it as soon as the mouse
+        button is let go, with the drawer still open, and the press goes out
+        with it. One that took no focus from the game goes at once. The tab
+        shows either one as it is pressed."""
+        if not self._owe_the_focus():
+            self._send_press(control, choice)
+            return
+        self._held_presses.append((control, choice))
+        self.drawer.controls.hold_back(control)
+
+    def _on_controls_used(self) -> None:
+        """A click on the Controls tab gives the game its focus back whether
+        it sends anything or not: nothing there takes the keyboard."""
+        if not self._held_timer.isActive():
+            self._owe_the_focus()
+
+    def _owe_the_focus(self) -> bool:
+        """Where a click on the Controls tab took the focus from the game,
+        give it back once the mouse button is let go. False where it did not."""
+        window = next((window for window in self.drawer.windows() if window.isActiveWindow()), None)
+        game = self._game_behind(window)
+        if not game:
+            return False
+        self._focus_owed, self._held_for = (window, game), 0
+        self._held_timer.start()
+        return True
+
+    def _game_behind(self, window) -> int:
+        """The game's window, when *window* took the focus from it: itself, or
+        by way of another window of the overlay (a tab dragged out of the
+        drawer). 0 when the focus came from another program."""
+        been = []
+        while window is not None and window not in been:
+            been.append(window)
+            left = (self._focus_before_drawer if window is self.drawer
+                    else getattr(window, "taken_from", 0))
+            if is_game_window(left):
+                return left
+            window = QWidget.find(left) if left else None
+        return 0
+
+    def _let_the_presses_go(self) -> None:
+        """The mouse button is up, or held for too long to wait for."""
+        if _mouse_button_held() and self._held_for < HAND_BACK_WAIT_MS:
+            self._held_for += CONTROL_RELEASE_MS
+            self._held_timer.start()
+            return
+        (window, game), self._focus_owed = self._focus_owed, (None, 0)
+        presses, self._held_presses = self._held_presses, []
+        # The tab's own window can have gone back into the drawer meanwhile.
+        if window is not None and not sip.isdeleted(window) and window.isActiveWindow():
+            give_focus_back(game)
+        for press in presses:
+            self._send_press(*press)
+
+    def _send_press(self, control: str, choice: str) -> None:
+        self.drawer.controls.went_out(control)
+        self.control_pressed.emit(control, choice)
 
     def _cancel_hand_back(self) -> None:
         """Drop a hand-back still waiting."""

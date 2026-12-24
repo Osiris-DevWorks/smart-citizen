@@ -31,8 +31,8 @@ from src.gui.overlay_tab import OverlayTab
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE, DETACHED_MIN_SIZE
 from src.gui.sco_order import TICK_HEIGHT, StepSlider
 from src.gui.sco_overlay import (
-    ALERT_TEXT_SCALE, CRAFTING_CRAFT, CRAFTING_MODES, SECTION_ICONS, BlueprintDrawer,
-    OverlayColors, ScoOverlay,
+    ALERT_TEXT_SCALE, CONTROLS_TAB, CRAFTING_CRAFT, CRAFTING_MODES, SECTION_ICONS,
+    BlueprintDrawer, OverlayColors, ScoOverlay,
 )
 from src.gui.sco_tablet import Snapshot, TabletView, page_files
 from src.utils import uex_commodities as uc
@@ -1248,7 +1248,7 @@ def _without_ids(node):
     return [_without_ids(part) for part in node] if isinstance(node, list) else node
 
 
-@pytest.mark.parametrize("name", SECTION_ICONS)
+@pytest.mark.parametrize("name", [name for name in SECTION_ICONS if name != CONTROLS_TAB])
 def test_a_tablet_reads_a_tab_the_same_however_a_window_shows_it(drawer, name):
     page = drawer.tablet_pages()[name]
     before = _without_ids(Snapshot(drawer.colors).page_node(page))

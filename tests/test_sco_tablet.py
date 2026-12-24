@@ -21,7 +21,7 @@ from PyQt6.QtWidgets import QApplication, QLabel, QLineEdit, QVBoxLayout, QWidge
 from src.gui import sco_telemetry as gt
 from src.gui import sco_tablet
 from src.gui.sco_overlay import (
-    CRAFTING_CRAFT, CRAFTING_SEARCH, SECTION_ICONS, BlueprintDrawer, OverlayColors,
+    CONTROLS_TAB, CRAFTING_CRAFT, CRAFTING_SEARCH, SECTION_ICONS, BlueprintDrawer, OverlayColors,
 )
 from src.gui.sco_tablet import COMBINED_TAB, Snapshot, TabletView, apply_action
 from src.utils.blueprint_meta import BlueprintItem
@@ -69,7 +69,8 @@ def _tree_items(tree):
 def test_every_section_switched_on_reads_while_the_drawer_is_closed(drawer):
     assert not drawer.isVisible()
     pages = drawer.tablet_pages()
-    assert list(pages) == list(SECTION_ICONS)
+    # Controls (4.1.0) sends the game something, and anyone on the network can open this.
+    assert list(pages) == [name for name in SECTION_ICONS if name != CONTROLS_TAB]
     for name, page in pages.items():
         node = Snapshot(drawer.colors).page_node(page)
         assert node is not None, name
@@ -255,7 +256,7 @@ def test_the_meta_names_each_tab_and_the_combined_one(drawer):
     view = TabletView(drawer)
     meta = view.meta(drawer.tablet_pages())
     names = [tab["name"] for tab in meta["tabs"]]
-    assert names == [*SECTION_ICONS, COMBINED_TAB]
+    assert names == [*(n for n in SECTION_ICONS if n != CONTROLS_TAB), COMBINED_TAB]
     combined = meta["tabs"][-1]
     assert combined["parts"] == ["ship", "player", "info"]
     assert combined["label"] == " + ".join(tr(f"sco.section_{n}") for n in combined["parts"])

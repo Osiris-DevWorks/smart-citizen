@@ -31,7 +31,7 @@ from src.gui.overlay_tab_widgets import (
     icon_pixmap, on_light, watch_name,
 )
 from src.gui.sco_detach import screen_label
-from src.gui.sco_overlay import LAYOUTS_TAB, SAMPLE_SECONDS, SECTION_ICONS
+from src.gui.sco_overlay import CONTROLS_TAB, LAYOUTS_TAB, SAMPLE_SECONDS, SECTION_ICONS
 from src.gui.sco_telemetry import (
     STATUS_LIVE, STATUS_MESSAGES, STATUS_NO_FEED, STATUS_OFF, STATUS_REFUSED, STATUS_UNREADABLE,
 )
@@ -59,8 +59,10 @@ SOUND_ALERT = ALERT_PREFIX + "sound"
 # window that picks what each shows (4.0.0).
 READINGS_TABS = ("ship", "player", "info")
 TELEMETRY_SWITCHES = tuple(DRAWER_SECTION_PREFIX + name for name in READINGS_TABS)
-# The two with nothing to show without telemetry: Info has its clock and timer.
-NEED_TELEMETRY = TELEMETRY_SWITCHES[:2]
+# The Controls tab's (4.1.0), which Enable game controls turns on.
+CONTROLS_SWITCH = DRAWER_SECTION_PREFIX + CONTROLS_TAB
+# The tabs with nothing to show without telemetry: Info has its clock and timer.
+NEED_TELEMETRY = (*TELEMETRY_SWITCHES[:2], CONTROLS_SWITCH)
 LAYOUTS_SWITCH = DRAWER_SECTION_PREFIX + LAYOUTS_TAB
 # Show Tag Builder tags puts the tags on Crafting's item names, so it sits in
 # under Crafting's row and greys out with it.
@@ -71,7 +73,8 @@ SHOWS_ICONS = {AppSettings.SCO_SCAN_DECODER: "scan", AppSettings.SCO_DRAWER: "dr
                AppSettings.SCO_LIVE_BLUEPRINT_WATCH: "owned"}
 # How far the drawer's tabs sit in under its own row.
 TAB_INSET = 22
-ROW_ICON, ROW_HEIGHT = 18, 30
+# Two more and the page is too tall for a 1080p screen.
+ROW_ICON, ROW_HEIGHT = 18, 28
 # The line about a row: the least it may be squeezed to, and the most that one
 # may ask for before the picture beside it is made smaller. The scan decoder's
 # may wrap more, since its two buttons would take that room from the picture.
@@ -511,8 +514,8 @@ class OverlayTab(QWidget):
             combo.setItemText(1, tr("overlay.place_window"))
             combo.setToolTip(tr("overlay.place_hint"))
         for link in self._telemetry_links.values():
-            link.setText(tr("overlay.needs_telemetry"))
             link.setToolTip(tr("overlay.needs_telemetry_hint"))
+        self._sync_telemetry_links()
         for gear in self._gears.values():
             gear.setToolTip(tr("overlay.choose_readings"))
             gear.setAccessibleName(tr("overlay.choose_readings"))
@@ -528,6 +531,8 @@ class OverlayTab(QWidget):
                 (self._hotkey_label, "drawer_hotkey"), (self._hotkey_clear, "drawer_hotkey_clear"),
                 (self._read_telemetry, "read_telemetry"),
                 (self._read_telemetry_hint, "read_telemetry_hint"),
+                (self._game_controls, "game_controls"),
+                (self._game_controls_hint, "game_controls_hint"),
                 (self._passphrase_paste, "passphrase_paste"),
                 (self._passphrase_hint, "passphrase_hint"),
                 (self._layouts_hint, "layouts_hint"), (self._layout_use, "layout_use"),
@@ -1137,6 +1142,7 @@ class OverlayTab(QWidget):
         in_drawer = [
             name for name in (*SECTION_ICONS, LAYOUTS_TAB)
             if self._is_on(DRAWER_SECTION_PREFIX + name)
+            and (name != CONTROLS_TAB or self._game_controls.isChecked())
             and not (name in SECTION_ICONS
                      and self._places[DRAWER_SECTION_PREFIX + name].currentData())]
         self._picture.show_settings(
@@ -1304,13 +1310,20 @@ class OverlayTab(QWidget):
         self._show_status()
 
     def _sync_telemetry_links(self) -> None:
-        """Ship and Player have nothing to show without telemetry, so while it
-        is off their rows say so in place of where the tab sits."""
-        needed = not self._read_telemetry.isChecked()
+        """Ship and Player have nothing to show without telemetry, and Controls
+        nothing without Enable game controls either, so while what a tab needs
+        is off its row says so in place of where the tab sits."""
+        reading, sending = self._read_telemetry.isChecked(), self._game_controls.isChecked()
+        self._game_controls.setEnabled(reading)
         for switch, link in self._telemetry_links.items():
+            controls_off = switch == CONTROLS_SWITCH and not sending
+            link.setText(tr("overlay.needs_controls" if controls_off
+                            else "overlay.needs_telemetry"))
+            needed = controls_off or not reading
             link.setVisible(needed)
-            for control in (self._places[switch], self._gears[switch]):
-                control.setVisible(not needed)
+            for control in (self._places[switch], self._gears.get(switch)):
+                if control is not None:
+                    control.setVisible(not needed)
 
     def _shade(self, pair: tuple) -> str:
         """The one of a (bright, dark) pair of colors that shows on this theme."""
@@ -1335,7 +1348,8 @@ class OverlayTab(QWidget):
 
     def _build_telemetry_box(self) -> FoldBox:
         """Game telemetry, folded: the Enable game telemetry switch (off by
-        default, this PC's own), its hint and the reader's status."""
+        default, this PC's own), its hint and the reader's status, and under
+        them Enable game controls (4.1.0, off by default too)."""
         box = FoldBox()
         self._read_telemetry = QCheckBox()
         self._read_telemetry.setChecked(AppSettings.get_sco_read_telemetry())
@@ -1350,15 +1364,25 @@ class OverlayTab(QWidget):
         self._telemetry_status_label.setWordWrap(True)
         box.rows.addWidget(self._telemetry_status_label)
         self._build_passphrase_row(box.rows)
+        self._game_controls = QCheckBox()
+        self._game_controls.setChecked(AppSettings.get_sco_game_controls())
+        self._game_controls.toggled.connect(self._on_game_controls_toggled)
+        box.rows.addWidget(self._game_controls)
+        self._game_controls_hint = _secondary(11)
+        self._game_controls_hint.setStyleSheet(
+            f"font-size: 11px; margin-left: {CHECK_TEXT_INDENT}px;")
+        box.rows.addWidget(self._game_controls_hint)
         self._telemetry_status = "off" if not self._read_telemetry.isChecked() else "waiting"
         self._telemetry_cfg_failed: list = []
         self._passphrase_source = ""
         return box
 
     def show_telemetry(self) -> None:
-        """Requires game telemetry: unfold the switch that turns it on."""
+        """Requires game telemetry, or Requires game controls: unfold the
+        switch that turns it on."""
         self._telemetry_box.set_open(True)
-        self._read_telemetry.setFocus()
+        (self._game_controls if self._read_telemetry.isChecked()
+         else self._read_telemetry).setFocus()
         self._scroll_to(self._telemetry_box)
 
     def _build_passphrase_row(self, box: QVBoxLayout) -> None:
@@ -1415,6 +1439,16 @@ class OverlayTab(QWidget):
         self._sync_telemetry_links()
         self._show_telemetry_status()
         self.read_telemetry_toggled.emit(on)
+
+    def _on_game_controls_toggled(self, on: bool) -> None:
+        """Enable game controls: its tab comes with it, as the telemetry tabs
+        come with Enable game telemetry, and can still be turned off."""
+        AppSettings.set_sco_game_controls(on)
+        if on:
+            self._checks[CONTROLS_SWITCH].setChecked(True)
+        self._sync_telemetry_links()
+        self.refresh_picture()
+        self.options_changed.emit()
 
     def set_telemetry_status(self, status: str, cfg_failed=()) -> None:
         """Show the reader's status (one of ``sco_telemetry.STATUSES``) and the
