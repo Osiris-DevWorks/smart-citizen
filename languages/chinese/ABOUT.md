@@ -64,6 +64,10 @@
 
 - [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k) —— `unp4k.exe` 和 `unforge.exe`，用于解包 `Data.p4k` 并将 DataForge 转换为 XML。这是我们基于原始 [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k) 项目的分支，带有并行提取及其他性能改进。
 
+叠加层的舰船图片来自：
+
+- [**Starjump Fleetviewer**](https://hangar.link/fleet/canvas) —— 叠加层“舰船”标签页在护盾显示中绘制的舰船渲染图，由 Starjump 团队惠允提供。
+
 非英语游戏字符串来自社区翻译：
 
 - [**Dymerz/StarCitizen-Localization**](https://github.com/Dymerz/StarCitizen-Localization) —— 由社区维护的 `global.ini` 翻译，为法语、巴西葡萄牙语、意大利语和土耳其语选项提供支持。真正的翻译工作是他们完成的，我们只是负责交付。

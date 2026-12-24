@@ -464,6 +464,7 @@ TEST_SECTIONS: list[dict] = [
             "Make the drawer narrow: the ring gets smaller and the side percents still fit.",
             "Open the Ship tab on a tablet: the shield arcs use the same colours as the overlay.",
             "Open More > Legal: Bundled Third-Party Software lists Ship top views with the Starjump Fleetviewer credit. Switch to Spanish: the Legal page has it too.",
+            "Open More > About: under the bundled tools it says the overlay's ship pictures come from Starjump Fleetviewer, and the link opens hangar.link/fleet/canvas. Switch to German: About has it too.",
         ],
     },
 ]
