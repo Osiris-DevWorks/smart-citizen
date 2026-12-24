@@ -314,7 +314,7 @@ class PlayerState:
     vitals: tuple = ()                          # (VITAL_BARS name, level)
     body_temperature: Optional[float] = None
     heart_rate: Optional[float] = None
-    gravity: Optional[float] = None
+    gravity: Optional[float] = None             # G as sent (1.0 is Earth's), not m/s²
     breathable: Optional[bool] = None
     outside_temperature: Optional[float] = None
     radiation: Optional[float] = None

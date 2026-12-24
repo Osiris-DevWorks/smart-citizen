@@ -33,7 +33,7 @@ def _ship_frame(speed=212.0, landed=False):
 
 def _player_frame(wallet=125000):
     vitals = enc_bytes(1, enc_float(1, 80.0) + enc_float(2, 100.0)) \
-        + enc_bytes(5, enc_float(1, 36.6)) + enc_float(7, 72.0) + enc_float(8, 9.81)
+        + enc_bytes(5, enc_float(1, 36.6)) + enc_float(7, 72.0) + enc_float(8, 1.0)
     state = enc_int(1, 3) + enc_int(2, 1) + enc_str(3, "pilot_seat") + enc_int(4, wallet)
     outside = enc_float(1, -40.0) + enc_float(2, 0.1) + enc_int(3, 0)
     return enc_bytes(6, enc_bytes(1, vitals) + enc_bytes(2, state) + enc_bytes(3, outside))
@@ -77,6 +77,7 @@ class TestDecodeFrame:
         assert dict(player.vitals)["oxygen"] is None                     # not sent
         assert player.body_temperature == pytest.approx(36.6)
         assert player.heart_rate == pytest.approx(72.0)
+        assert player.gravity == pytest.approx(1.0)                      # the game sends G
         assert player.breathable is False and player.outside_temperature == pytest.approx(-40.0)
         assert game.state == "in_game" and game.fps == pytest.approx(60.0)
         assert game.ping_ms == pytest.approx(35.0) and game.server_fps == pytest.approx(30.0)
