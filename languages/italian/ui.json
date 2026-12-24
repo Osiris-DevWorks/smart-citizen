@@ -6176,6 +6176,14 @@
       "ht": "",
       "at": "Tema dell'overlay"
     },
+    "scale_with_window": {
+      "ht": "",
+      "at": "Adatta le schede staccate alla finestra"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "Le schede staccate e la vista tablet si ingrandiscono fino a riempire la loro finestra. Il cassetto agganciato resta com'è."
+    },
     "tablet_group": {
       "ht": "",
       "at": "Vista tablet"

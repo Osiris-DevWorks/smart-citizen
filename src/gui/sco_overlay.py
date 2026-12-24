@@ -72,7 +72,6 @@ from PyQt6.QtGui import (
 from PyQt6.QtWidgets import (
     QWIDGETSIZE_MAX, QApplication, QBoxLayout, QButtonGroup, QCheckBox, QComboBox, QFrame,
     QGraphicsDropShadowEffect, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QListWidget,
     QListWidgetItem, QPushButton, QStackedWidget, QStyledItemDelegate, QStyleOptionViewItem,
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
@@ -82,6 +81,7 @@ from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_ba
 from src.gui.sco_order import OrderSection
 from src.gui.sco_commodity import NO_DISTANCE, CommoditySection
 from src.gui.sco_commodity import _gm as _gm_text
+from src.gui.sco_scale import DrawerTree, ListColumns, TreeColumns, scale_of
 from src.gui.sco_telemetry import (
     InfoSection, PlayerSection, ShipSection, info_icon, player_icon, ship_icon,
 )
@@ -108,6 +108,7 @@ from src.utils.sco_layouts import (
     ARRANGE_FREE, DetachedTabs, TabLayout, dump_detached, dump_layouts, find_layout,
     layout_name, parse_layouts, with_layout,
 )
+from src.utils.sco_scale import scaled_css
 from src.utils.sco_scan_area import DEFAULT_AREA, SCAN_REGION, ScanArea
 from src.utils.settings import AppSettings
 from src.utils.uex_shops import (
@@ -681,11 +682,15 @@ class ScanLabelWindow(QWidget):
         if self._flash_on:
             # The flash swaps the colours and keeps every size, so nothing moves.
             text, background = c.background, _rgba(ALERT_COLOR, 235)
-        self._label.setStyleSheet(
+        self._label.setStyleSheet(scaled_css(
             f"QLabel {{ color: {text}; background: {background};"
             f" border: {2 if self.glowing else 1}px solid {border}; border-radius: 4px;"
-            f" padding: 2px 8px; font-weight: bold; font-size: {self._font_points():.1f}pt; }}"
-        )
+            f" padding: 2px 8px; font-weight: bold; font-size: {self._font_points():.1f}pt; }}",
+            scale_of(self)))
+
+    def set_scale(self, _scale: float) -> None:
+        """The Minerals tab's line, in a tab drawn at another size (``sco_scale``)."""
+        self._restyle()
 
     def _place(self) -> None:
         """Size to the text and centre under the anchor again."""
@@ -1446,6 +1451,22 @@ class DrawerSearch(QLineEdit):
         super().keyPressEvent(event)
 
 
+class AccentLine(QLabel):
+    """A line in the theme's accent and heading font."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._css = ""
+
+    def set_colors(self, colors: OverlayColors) -> None:
+        self._css = f"color: {colors.accent}; {colors.heading_css()}"
+        self.set_scale(scale_of(self))
+
+    def set_scale(self, scale: float) -> None:
+        """Its look on a page drawn *scale* times as large (``sco_scale``)."""
+        self.setStyleSheet(scaled_css(self._css, scale))
+
+
 class WrappingRowDelegate(QStyledItemDelegate):
     """Rows as tall as their wrapped text. A tree with word wrap paints the
     text wrapped but sizes each row for one line, cutting the rest off, so
@@ -1577,7 +1598,7 @@ class BlueprintDrawer(QWidget):
         # Blueprint Tracker edits. Its search box is fed from Crafting's box,
         # so it stays hidden.
         bp_page = QWidget()
-        self._summary = QLabel(bp_page)
+        self._summary = AccentLine(bp_page)
         self._search = DrawerSearch(bp_page)
         self._search.textChanged.connect(self._render)
         self._owned_only = QCheckBox(bp_page)
@@ -1615,7 +1636,7 @@ class BlueprintDrawer(QWidget):
             self._filter_labels[name] = label
             self._filter_combos[name] = combo
         self._filters_box.hide()
-        self._list = QListWidget(bp_page)
+        self._list = ListColumns(bp_page)
         self._list.itemChanged.connect(self._on_item_changed)
         bp_layout = QVBoxLayout(bp_page)
         bp_layout.setContentsMargins(0, 4, 0, 0)
@@ -1633,8 +1654,9 @@ class BlueprintDrawer(QWidget):
         self._bp_note = self._add_note(self._list)
 
         # Minerals: mineral -> star system -> location.
-        self._mineral_search, self._mineral_tree, mineral_page = self._search_page(
-            self._render_minerals)
+        self._mineral_search, self._mineral_columns, mineral_page = self._search_page(
+            self._render_minerals, self._new_mineral_tree)
+        self._mineral_tree = self._mineral_columns.tree
         self._watched: set[str] = set()
         self._decoder_check = QCheckBox(mineral_page)
         self._decoder_check.setChecked(True)
@@ -1648,14 +1670,7 @@ class BlueprintDrawer(QWidget):
         top_row.addWidget(self._clear_watched_btn)
         mineral_page.layout().insertLayout(0, top_row)
         self._build_result_place(mineral_page)
-        # Column 1 holds each ore's watch checkbox, against the right edge.
-        self._mineral_tree.setColumnCount(2)
-        header = self._mineral_tree.header()
-        header.setStretchLastSection(False)
-        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
-        header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
-        self._mineral_tree.itemChanged.connect(self._on_mineral_watch_changed)
-        self._mineral_note = self._add_note(self._mineral_tree)
+        self._mineral_note = self._add_note(self._mineral_columns)
         # Crafting: one search box over two sub-tabs (4.0.0). Search: a
         # mineral lists what it goes into, an item what it needs. Craft: a
         # crafting order and everything it needs, the box adding items to it.
@@ -1664,14 +1679,9 @@ class BlueprintDrawer(QWidget):
         # Item Finder (4.0.0): the shops that sell an item, from UEX.
         self._shops: Optional[ShopData] = None
         self._shops_error = ""
-        self._finder_search, self._finder_tree, finder_page = self._search_page(
-            self._render_finder)
-        # Shop and place names run long: wrap them inside the panel's width
-        # rather than cut them off.
-        self._finder_tree.setWordWrap(True)
-        self._finder_tree.setTextElideMode(Qt.TextElideMode.ElideNone)
-        self._finder_tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self._finder_tree.setItemDelegate(WrappingRowDelegate(self._finder_tree))
+        self._finder_search, self._finder_columns, finder_page = self._search_page(
+            self._render_finder, self._new_finder_tree)
+        self._finder_tree = self._finder_columns.tree
         self._finder_source = QLabel(finder_page)
         self._finder_source.setProperty("role", "secondary")
         self._finder_source.setWordWrap(True)
@@ -1716,6 +1726,9 @@ class BlueprintDrawer(QWidget):
         # screen, whether they show (the overlay running with the drawer
         # showing, set_detached_visible) and the ghost a dragged tab shows.
         self._detached: dict = {}
+        # Scale tabs with window size when undocked, for those windows and the
+        # tablet view.
+        self.scale_with_window = False
         self._arrangement = ARRANGE_FREE
         self._arrange_screen = ""
         self._detached_visible = False
@@ -1830,7 +1843,7 @@ class BlueprintDrawer(QWidget):
             window.apply_colors(colors)
         self._handle.colors = colors
         self._handle.update()
-        self._summary.setStyleSheet(f"color: {colors.accent}; {colors.heading_css()}")
+        self._summary.set_colors(colors)
         self._panel.setStyleSheet(drawer_panel_style(colors, self._alpha))
         for section in (self._ship, self._player, self._info):
             section.apply_colors(colors)
@@ -1897,12 +1910,12 @@ class BlueprintDrawer(QWidget):
             self._crafting_tabs[mode] = button
 
         search_page = QWidget()
-        self._crafting_tree = QTreeWidget(search_page)
-        self._crafting_tree.setHeaderHidden(True)
+        self._crafting_columns = TreeColumns(self._new_tree, search_page)
+        self._crafting_tree = self._crafting_columns.tree
         search_layout = QVBoxLayout(search_page)
         search_layout.setContentsMargins(0, 0, 0, 0)
-        search_layout.addWidget(self._crafting_tree)
-        self._crafting_note = self._add_note(self._crafting_tree)
+        search_layout.addWidget(self._crafting_columns)
+        self._crafting_note = self._add_note(self._crafting_columns)
         bp_page.layout().setContentsMargins(0, 0, 0, 0)
         # Craft: the order. The section's own search box is fed from this
         # page's box, so it stays hidden.
@@ -1989,7 +2002,6 @@ class BlueprintDrawer(QWidget):
         assert isinstance(layout, QVBoxLayout)
         layout.insertWidget(1, row_widget)
         layout.insertWidget(2, self._finder_here_line)
-        self._finder_tree.itemExpanded.connect(self._ask_finder_distances)
 
     @property
     def finder_sort(self) -> str:
@@ -2061,17 +2073,48 @@ class BlueprintDrawer(QWidget):
                       place=here.label)
         self._finder_here_line.setText(text)
 
-    def _search_page(self, render) -> tuple[QLineEdit, QTreeWidget, QWidget]:
+    def _search_page(self, render, make_tree) -> tuple[QLineEdit, TreeColumns, QWidget]:
         page = QWidget()
         search = DrawerSearch(page)
         search.textChanged.connect(render)
-        tree = QTreeWidget(page)
-        tree.setHeaderHidden(True)
+        columns = TreeColumns(make_tree, page)
         layout = QVBoxLayout(page)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.addWidget(search)
-        layout.addWidget(tree)
-        return search, tree, page
+        layout.addWidget(columns)
+        return search, columns, page
+
+    # A section's tree, one for each column a wide window of its own has room
+    # for (``TreeColumns``), so every signal is connected here.
+
+    @staticmethod
+    def _new_tree() -> QTreeWidget:
+        tree = DrawerTree()
+        tree.setHeaderHidden(True)
+        tree.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
+        return tree
+
+    def _new_mineral_tree(self) -> QTreeWidget:
+        """Column 1 holds each ore's watch checkbox, against the right edge."""
+        tree = self._new_tree()
+        tree.setColumnCount(2)
+        header = tree.header()
+        header.setStretchLastSection(False)
+        header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
+        header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
+        tree.itemChanged.connect(self._on_mineral_watch_changed)
+        return tree
+
+    def _new_finder_tree(self) -> QTreeWidget:
+        """Shop and place names run long: they wrap inside the column's width
+        rather than being cut off."""
+        tree = self._new_tree()
+        tree.setWordWrap(True)
+        tree.setTextElideMode(Qt.TextElideMode.ElideNone)
+        tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        tree.setItemDelegate(WrappingRowDelegate(tree))
+        tree.itemExpanded.connect(self._ask_finder_distances)
+        return tree
 
     def set_sections(self, shown) -> None:
         """Show only the sections (``SECTION_ICONS`` names) in *shown*."""
@@ -2156,6 +2199,7 @@ class BlueprintDrawer(QWidget):
         page = self._section_pages[name]
         self._sections.removeWidget(page)
         window = DetachedSectionWindow(name, page, self._colors, self._alpha)
+        window.set_scaling(self.scale_with_window)
         window.set_game_running(self._game_running)
         window.put_back.connect(self._on_put_back)
         window.dropped.connect(self._on_window_dropped)
@@ -2315,6 +2359,14 @@ class BlueprintDrawer(QWidget):
         self.refresh_layouts()
         self.layouts_changed.emit()
 
+    def set_scale_with_window(self, on: bool) -> None:
+        """Scale tabs with window size when undocked: a tab in a window of its
+        own grows with that window, and on a tablet with its screen
+        (``TabletView.meta``). The drawer itself stays as it is."""
+        self.scale_with_window = on
+        for window in self._detached.values():
+            window.set_scaling(on)
+
     def set_detached_visible(self, visible: bool) -> None:
         """Show the detached windows (the overlay runs with the drawer
         showing) or hide them."""
@@ -2432,6 +2484,8 @@ class BlueprintDrawer(QWidget):
 
     def set_catalog(self, minerals: dict[str, MineralInfo], crafting: CraftingIndex) -> None:
         """Mining Compendium minerals and the crafting index for the searches."""
+        # Salvage ends the list. With no compendium there is only a note.
+        self._mineral_columns.usual_rows = len(minerals) + 1 if minerals else 0
         self._minerals = dict(minerals)
         self._crafting = crafting
         # Material key -> compendium mineral, linked the same way the mineral
@@ -2842,6 +2896,7 @@ class BlueprintDrawer(QWidget):
             item.setToolTip(self._tooltip(item_meta))
             self._list.addItem(item)
         self._list.blockSignals(False)
+        self._list.settle()
         self._summary.setText(tr(
             "sco.drawer_summary",
             owned=len(self._owned & set(self._meta)), total=len(self._meta),
@@ -2866,15 +2921,17 @@ class BlueprintDrawer(QWidget):
 
     def _render_minerals(self) -> None:
         self._clear_watched_btn.setEnabled(bool(self._watched))
+        self._mineral_columns.clear()
         self._mineral_tree.blockSignals(True)
         try:
             self._fill_mineral_tree()
         finally:
             self._mineral_tree.blockSignals(False)
+        # A search opens what it finds, the whole list is closed.
+        self._mineral_columns.spread(by_rows=bool(self._mineral_search.text().strip()))
 
     def _fill_mineral_tree(self) -> None:
         needle = self._mineral_search.text().strip().lower()
-        self._mineral_tree.clear()
         self._show_note(self._mineral_note, "sco.minerals_none", not self._minerals)
         for name in sorted(self._minerals, key=str.lower):
             info = self._minerals[name]
@@ -2920,7 +2977,7 @@ class BlueprintDrawer(QWidget):
     def _render_crafting(self) -> None:
         needle = self._crafting_texts[CRAFTING_SEARCH].strip().lower()
         tree = self._crafting_tree
-        tree.clear()
+        self._crafting_columns.clear()
         self._show_note(self._crafting_note, "sco.crafting_none", not self._crafting.materials)
         if not self._crafting.materials:
             return
@@ -2957,9 +3014,11 @@ class BlueprintDrawer(QWidget):
                 node.addChild(child)
             tree.addTopLevelItem(node)
             node.setExpanded(True)
+        self._crafting_columns.spread(by_rows=True)
 
     def _render_finder(self) -> None:
         tree = self._finder_tree
+        self._finder_columns.gather()
         # Items left open stay open when the list is drawn again (a distance
         # came in, or the player moved).
         tops = [tree.topLevelItem(i) for i in range(tree.topLevelItemCount())]
@@ -3021,6 +3080,7 @@ class BlueprintDrawer(QWidget):
         if total > len(matches):
             tree.addTopLevelItem(QTreeWidgetItem([tr("sco.finder_more",
                                                      shown=len(matches), total=total)]))
+        self._finder_columns.spread()
 
     def _add_shops(self, parent: QTreeWidgetItem, locations, here: Optional[Here],
                    ship: bool = False) -> None:
@@ -3334,6 +3394,10 @@ class ScoOverlay(QObject):
         """The Overlay tab's Overlay theme, Follow my ship and Not in a ship."""
         self._theme, self._follow_ship, self._not_in_ship = theme, follow_ship, not_in_ship
         self._apply_theme_if_changed()
+
+    def set_scale_with_window(self, on: bool) -> None:
+        """The Overlay tab's Scale tabs with window size when undocked."""
+        self.drawer.set_scale_with_window(on)
 
     def set_vehicle(self, class_name: str) -> None:
         """The class name of the ship the player sits in, from the game

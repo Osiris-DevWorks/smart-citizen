@@ -5940,6 +5940,14 @@
       "ht": "Overlay theme",
       "at": ""
     },
+    "scale_with_window": {
+      "ht": "Scale tabs with window size when undocked",
+      "at": ""
+    },
+    "scale_with_window_hint": {
+      "ht": "Undocked tabs and the tablet view grow to fill their window. The docked drawer stays as it is.",
+      "at": ""
+    },
     "tablet_group": {
       "ht": "Tablet view",
       "at": ""

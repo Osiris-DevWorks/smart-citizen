@@ -48,9 +48,10 @@ from PyQt6.QtCore import (
 from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
 from PyQt6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QToolButton,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
+from src.gui.sco_scale import Blocks, DrawerTree, draw_at, font_css, keep_sizes, scale_of
 from src.utils import exec_hangar
 from src.utils.exec_hangar import HangarTiming, countdown_text, hangar_state
 from src.utils.i18n import current_language, tr
@@ -59,6 +60,7 @@ from src.utils.sc_telemetry import (
     LIGHT_MAJOR, LIGHT_MINOR, LIGHT_NOMINAL, LIGHT_OFF, POWER_SYSTEMS, VITAL_BARS,
     TelemetrySnapshot,
 )
+from src.utils.sco_scale import scaled_css, window_scale
 from src.utils.ship_top_views import top_view_path
 
 # The reader's state, as MainWindow hands it on: the Overlay tab's switch is
@@ -377,8 +379,7 @@ class LevelBar(QWidget):
         super().__init__(parent)
         self.level: Optional[float] = None
         self._colors = _FALLBACK_COLORS
-        self.setFixedHeight(self.HEIGHT)
-        self.setMinimumWidth(self.SHORTEST)
+        keep_sizes(self, height=self.HEIGHT, min_width=self.SHORTEST)
 
     def set_level(self, level: Optional[float]) -> None:
         self.level = None if level is None else min(max(float(level), 0.0), 1.0)
@@ -430,8 +431,9 @@ class ShieldRose(QWidget):
         self._colors = _FALLBACK_COLORS
         self.class_name = ""
         self.top_view = QPixmap()
-        self.setFixedHeight(self.SIZE + 2 * self.PAD)
-        self.setMinimumWidth(self.SMALLEST + 2 * self.LABEL_WIDTH)
+        self._scale = 1.0
+        keep_sizes(self, height=self.SIZE + 2 * self.PAD,
+                   min_width=self.SMALLEST + 2 * self.LABEL_WIDTH)
 
     def set_faces(self, faces) -> None:
         self.faces = tuple(min(max(float(face), 0.0), 1.0) for face in faces)
@@ -439,6 +441,11 @@ class ShieldRose(QWidget):
 
     def set_colors(self, colors) -> None:
         self._colors = colors
+        self.update()
+
+    def set_scale(self, scale: float) -> None:
+        """Draw everything *scale* times as large (``sco_scale``)."""
+        self._scale = scale
         self.update()
 
     def set_ship(self, class_name: str) -> None:
@@ -467,14 +474,18 @@ class ShieldRose(QWidget):
         return tuple(90 - index * 360 / count for index in range(count))
 
     def _diameter(self) -> float:
-        return max(self.SMALLEST, min(self.SIZE, self.width() - 2 * self.LABEL_WIDTH))
+        """The ring's own, at the drawer's size."""
+        return max(self.SMALLEST, min(self.SIZE,
+                                      self.width() / self._scale - 2 * self.LABEL_WIDTH))
 
     def paintEvent(self, _event):  # noqa: N802 (Qt's name)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setRenderHint(QPainter.RenderHint.SmoothPixmapTransform)
+        # Drawn at the drawer's size, on a painter that makes it larger.
+        painter.scale(self._scale, self._scale)
         size = self._diameter()
-        centre = QPointF(self.width() / 2, self.height() / 2)
+        centre = QPointF(self.width() / self._scale / 2, self.height() / self._scale / 2)
         radius = (size - 2 * self.PEN) / 2
         ring = QRectF(centre.x() - radius, centre.y() - radius, 2 * radius, 2 * radius)
         track = QColor(self._colors.text)
@@ -503,7 +514,7 @@ class ShieldRose(QWidget):
             painter.setPen(QPen(QColor(self._colors.text), 2))
             painter.drawPolygon(hull)
         font = QFont(self.font())
-        font.setPointSizeF(font.pointSizeF() * 0.85)
+        font.setPointSizeF(font.pointSizeF() / self._scale * 0.85)
         painter.setFont(font)
         out = radius + self.PEN / 2 + 4
         for angle, face in zip(self._centres(), self.faces):
@@ -611,15 +622,21 @@ class MakerHeader(QWidget):
             self.logo.setPixmap(self._logo_pixmap(colors.logo))
         return True
 
+    def set_scale(self, _scale: float) -> None:
+        """The logo again, for the size its page is drawn at (``sco_scale``)."""
+        if self.logo_file:
+            self.logo.setPixmap(self._logo_pixmap(self.logo_file))
+
     def _logo_pixmap(self, logo: str) -> QPixmap:
-        """The logo within MAKER_LOGO_WIDTH by MAKER_LOGO_HEIGHT, sharp on
-        this screen."""
+        """The logo within MAKER_LOGO_WIDTH by MAKER_LOGO_HEIGHT, times the
+        page's scale, sharp on this screen."""
         pixmap = QPixmap(str(get_resource_path(logo)))
         if pixmap.isNull():
             return pixmap
         ratio = self.devicePixelRatioF()
+        times = ratio * scale_of(self)
         width, height = fit_logo(pixmap.width(), pixmap.height(),
-                                 MAKER_LOGO_WIDTH * ratio, MAKER_LOGO_HEIGHT * ratio)
+                                 MAKER_LOGO_WIDTH * times, MAKER_LOGO_HEIGHT * times)
         pixmap = pixmap.scaled(round(width), round(height),
                                Qt.AspectRatioMode.KeepAspectRatio,
                                Qt.TransformationMode.SmoothTransformation)
@@ -670,34 +687,33 @@ class _TelemetrySection(QWidget):
         self._scroll.setFrameShape(QFrame.Shape.NoFrame)
         self._scroll.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._scroll.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
-        self._body = QWidget()
-        self.body_layout = QVBoxLayout(self._body)
-        self.body_layout.setContentsMargins(0, 0, 4, 0)
-        self.body_layout.setSpacing(8)
+        # The readings, in the blocks a wide window lays out side by side.
+        self._body = Blocks()
         self._scroll.setWidget(self._body)
         outer.addWidget(self._scroll, 1)
         self._bars: list[LevelBar] = []
         self._roses: list[ShieldRose] = []
 
-    def heading(self, layout=None) -> QLabel:
+    def block(self) -> QVBoxLayout:
+        """A new block under the last one: the layout its readings go in. It
+        shows while any of them does."""
+        return self._body.add_block()
+
+    def group(self) -> tuple[QWidget, QVBoxLayout]:
+        """A block that shows only while it has something, which ``fill``
+        says: its box and the layout to fill."""
+        layout = self._body.add_block(spacing=4, boxed=True)
+        return layout.parentWidget(), layout
+
+    @staticmethod
+    def heading(layout) -> QLabel:
         label = _PlainLabel()
         label.setObjectName(HEADING_NAME)
         label.setWordWrap(True)
-        (self.body_layout if layout is None else layout).addWidget(label)
+        layout.addWidget(label)
         return label
 
-    @staticmethod
-    def group(parent_layout) -> tuple[QWidget, QVBoxLayout]:
-        """A box of rows that shows only while it has something, added to
-        *parent_layout*."""
-        box = QWidget()
-        layout = QVBoxLayout(box)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(4)
-        parent_layout.addWidget(box)
-        return box, layout
-
-    def bar_grid(self, names, caption_key: Callable[[str], str], layout=None):
+    def bar_grid(self, names, caption_key: Callable[[str], str], layout):
         """One row a level: its label, the bar, its figure."""
         grid = QGridLayout()
         grid.setHorizontalSpacing(8)
@@ -707,13 +723,13 @@ class _TelemetrySection(QWidget):
         for row, name in enumerate(names):
             caption, bar, figure = _secondary(), LevelBar(), _PlainLabel(DASH)
             figure.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
-            figure.setMinimumWidth(40)
+            keep_sizes(figure, min_width=40)
             grid.addWidget(caption, row, 0)
             grid.addWidget(bar, row, 1)
             grid.addWidget(figure, row, 2)
             captions[name], bars[name], figures[name] = caption, bar, figure
             self._bars.append(bar)
-        (self.body_layout if layout is None else layout).addLayout(grid)
+        layout.addLayout(grid)
         return captions, bars, figures, caption_key
 
     # -- what MainWindow calls ---------------------------------------------
@@ -726,9 +742,13 @@ class _TelemetrySection(QWidget):
         self.snapshot = snapshot
         self.refresh()
 
+    def set_scale(self, scale: float) -> None:
+        """The readouts' look for a tab drawn *scale* times as large."""
+        self.setStyleSheet(scaled_css(section_style(self._colors), scale))
+
     def apply_colors(self, colors) -> None:
         self._colors = colors
-        self.setStyleSheet(section_style(colors))
+        self.set_scale(scale_of(self))
         for widget in self._bars + self._roses:
             widget.set_colors(colors)
         if self._popup is not None:
@@ -783,6 +803,7 @@ class _TelemetrySection(QWidget):
             shown = self.picked(group, row[0] if row else "")
             for widget in widgets:
                 widget.setVisible(shown)
+        self._body.sync_shown()
 
     def open_picker(self) -> None:
         """The gear: this tab's readings to tick, under the gear."""
@@ -792,6 +813,11 @@ class _TelemetrySection(QWidget):
             self._popup.tree.changed.connect(self._on_picked)
         self._popup.tree.set_hidden(self._hidden)
         self._popup.retranslate_ui()
+        # As large as the tab, but no taller than its window, down to the size
+        # it has in the drawer.
+        window = self.window()
+        draw_at(self._popup, max(1.0, min(
+            scale_of(self), window_scale(window.width(), window.height()))))
         self._popup.adjustSize()
         corner = self._gear.mapToGlobal(self._gear.rect().bottomRight())
         self._popup.move(corner.x() - self._popup.width(), corner.y() + 2)
@@ -839,8 +865,9 @@ class ShipSection(_TelemetrySection):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        head = self.block()
         self._maker = MakerHeader()
-        self.body_layout.addWidget(self._maker)
+        head.addWidget(self._maker)
         top = QHBoxLayout()
         self._name = _PlainLabel()
         self._name.setObjectName(TITLE_NAME)
@@ -850,7 +877,7 @@ class ShipSection(_TelemetrySection):
         self._mode.setProperty("tag", "mode")
         self._mode.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top.addWidget(self._mode, 0, Qt.AlignmentFlag.AlignTop)
-        self.body_layout.addLayout(top)
+        head.addLayout(top)
 
         flight = QHBoxLayout()
         speed_box = QVBoxLayout()
@@ -874,32 +901,34 @@ class ShipSection(_TelemetrySection):
         shields_box.addWidget(self._shields_caption)
         shields_box.addStretch()
         flight.addLayout(shields_box)
-        self.body_layout.addLayout(flight)
+        head.addLayout(flight)
         self._rose = ShieldRose()
         self._roses.append(self._rose)
-        self.body_layout.addWidget(self._rose)
+        head.addWidget(self._rose)
         self.register("header", "name", self._name)
         self.register("speed", "speed", self._speed)
         self.register("speed", "", self._speed_caption)
         self.register("shields", "total", self._shields, self._shields_caption)
 
-        self._levels = self.bar_grid(LEVEL_BARS, lambda name: f"sco.telemetry_level_{name}")
+        self._levels = self.bar_grid(LEVEL_BARS, lambda name: f"sco.telemetry_level_{name}",
+                                     self.block())
         self.register_rows("levels", *self._levels[:3])
 
-        self._lights_box, lights = self.group(self.body_layout)
+        self._lights_box, lights = self.group()
         self._lights_heading = self.heading(lights)
         self._lights_grid = QGridLayout()
         self._lights_grid.setSpacing(4)
         lights.addLayout(self._lights_grid)
         self._lights: dict[str, QLabel] = {}
 
-        self._state_heading = self.heading()
+        state = self.block()
+        self._state_heading = self.heading(state)
         self._state = _PlainLabel(DASH)
         self._state.setWordWrap(True)
-        self.body_layout.addWidget(self._state)
+        state.addWidget(self._state)
         self.register("state", "", self._state_heading, self._state)
 
-        self._quantum_box, quantum = self.group(self.body_layout)
+        self._quantum_box, quantum = self.group()
         self._quantum_heading = self.heading(quantum)
         self._quantum = _Readouts(self.QUANTUM_ROWS, lambda name: f"sco.telemetry_quantum_{name}")
         quantum.addLayout(self._quantum.layout)
@@ -908,7 +937,8 @@ class ShipSection(_TelemetrySection):
         self.register_rows("quantum", self._quantum.captions, self._quantum.values,
                            *self._quantum_bars[:3])
 
-        self._power_heading = self.heading()
+        power = self.block()
+        self._power_heading = self.heading(power)
         self._power_grid = QGridLayout()
         self._power_grid.setHorizontalSpacing(10)
         self._power_grid.setVerticalSpacing(2)
@@ -920,14 +950,14 @@ class ShipSection(_TelemetrySection):
             self._power_grid.addWidget(value, row, column * 2 + 1)
             self._power[name] = (caption, value)
             self.register("power", name, caption, value)
-        self.body_layout.addLayout(self._power_grid)
+        power.addLayout(self._power_grid)
         self.register("power", "", self._power_heading)
-        self.body_layout.addStretch()
         self.refresh()
 
     def apply_colors(self, colors) -> None:
         super().apply_colors(colors)
         self._maker.set_colors(colors)
+        self._body.sync_shown()                 # it can be all that shows there
 
     def message_text(self) -> str:
         message = super().message_text()
@@ -1092,8 +1122,9 @@ class PlayerSection(_TelemetrySection):
 
     def __init__(self, parent=None):
         super().__init__(parent)
+        head = self.block()
         self._maker = MakerHeader()
-        self.body_layout.addWidget(self._maker)
+        head.addWidget(self._maker)
         top = QHBoxLayout()
         self._name = _PlainLabel()
         self._name.setObjectName(TITLE_NAME)
@@ -1103,15 +1134,15 @@ class PlayerSection(_TelemetrySection):
         self._mode.setProperty("tag", "mode")
         self._mode.setAlignment(Qt.AlignmentFlag.AlignCenter)
         top.addWidget(self._mode, 0, Qt.AlignmentFlag.AlignTop)
-        self.body_layout.addLayout(top)
+        head.addLayout(top)
         self._wallet = _PlainLabel(DASH)
         self._wallet.setObjectName(BIG_NAME)
-        self.body_layout.addWidget(self._wallet)
+        head.addWidget(self._wallet)
         self._wallet_caption = _secondary()
-        self.body_layout.addWidget(self._wallet_caption)
+        head.addWidget(self._wallet_caption)
         self._where = _Readouts(self.WHERE_ROWS, lambda name: f"sco.telemetry_{name}")
-        self.body_layout.addLayout(self._where.layout)
-        self._contract_box, contract = self.group(self.body_layout)
+        head.addLayout(self._where.layout)
+        self._contract_box, contract = self.group()
         self._contract_heading = self.heading(contract)
         self._contract_title = _PlainLabel()
         self._contract_title.setWordWrap(True)
@@ -1119,15 +1150,18 @@ class PlayerSection(_TelemetrySection):
         self._contract = _Readouts(self.CONTRACT_ROWS,
                                    lambda name: f"sco.telemetry_contract_{name}")
         contract.addLayout(self._contract.layout)
-        self._vitals_heading = self.heading()
-        self._vitals = self.bar_grid(VITAL_BARS, lambda name: f"sco.telemetry_vital_{name}")
-        self._body_heading = self.heading()
+        vitals = self.block()
+        self._vitals_heading = self.heading(vitals)
+        self._vitals = self.bar_grid(VITAL_BARS, lambda name: f"sco.telemetry_vital_{name}",
+                                     vitals)
+        body = self.block()
+        self._body_heading = self.heading(body)
         self._body_rows = _Readouts(self.BODY_ROWS, lambda name: f"sco.telemetry_{name}")
-        self.body_layout.addLayout(self._body_rows.layout)
-        self._outside_heading = self.heading()
+        body.addLayout(self._body_rows.layout)
+        outside = self.block()
+        self._outside_heading = self.heading(outside)
         self._outside = _Readouts(self.OUTSIDE_ROWS, lambda name: f"sco.telemetry_{name}")
-        self.body_layout.addLayout(self._outside.layout)
-        self.body_layout.addStretch()
+        outside.addLayout(self._outside.layout)
         self.register("wallet", "", self._wallet, self._wallet_caption)
         for group, rows in (("where", self._where), ("body", self._body_rows),
                             ("outside", self._outside)):
@@ -1239,21 +1273,23 @@ class InfoSection(_TelemetrySection):
         super().__init__(parent)
         self._hangar_timing: HangarTiming = exec_hangar.BUILTIN
         self._hangar_asked_at = 0.0
-        self._build_clock()
-        self._build_hangar()
-        self._game_heading = self.heading()
+        self._build_clock(self.block())
+        self._build_hangar(self.block())
+        game = self.block()
+        self._game_heading = self.heading(game)
         self._game_message = _secondary()
         self._game_message.setWordWrap(True)
-        self.body_layout.addWidget(self._game_message)
+        game.addWidget(self._game_message)
         self._game = _Readouts(self.GAME_ROWS, lambda name: f"sco.telemetry_{name}")
-        self.body_layout.addLayout(self._game.layout)
-        self._app_heading = self.heading()
+        game.addLayout(self._game.layout)
+        app = self.block()
+        self._app_heading = self.heading(app)
         self._app = _Readouts(self.APP_ROWS, lambda name: f"sco.telemetry_{name}")
-        self.body_layout.addLayout(self._app.layout)
-        self._age_heading = self.heading()
+        app.addLayout(self._app.layout)
+        ages = self.block()
+        self._age_heading = self.heading(ages)
         self._ages = _Readouts(self.AGE_ROWS, lambda name: f"sco.telemetry_{name}")
-        self.body_layout.addLayout(self._ages.layout)
-        self.body_layout.addStretch()
+        ages.addLayout(self._ages.layout)
         self._channel = ""
         self._language = ""
         self._applied: Optional[bool] = None
@@ -1273,9 +1309,9 @@ class InfoSection(_TelemetrySection):
         self.register("hangar", "", self._hangar_state, *self._hangar_lights)
         self.refresh()
 
-    def _build_clock(self) -> None:
+    def _build_clock(self, block: QVBoxLayout) -> None:
         """This PC's time big, then two cities in each region."""
-        self._clock_heading = self.heading()
+        self._clock_heading = self.heading(block)
         local = QHBoxLayout()
         self._local_time = _PlainLabel(DASH)
         self._local_time.setObjectName(BIG_NAME)
@@ -1290,7 +1326,7 @@ class InfoSection(_TelemetrySection):
             label.setAlignment(Qt.AlignmentFlag.AlignRight)
             local_side.addWidget(label)
         local.addLayout(local_side)
-        self.body_layout.addLayout(local)
+        block.addLayout(local)
         self.register("clock", "", self._clock_heading)
         self.register("clock", "local", self._local_time, self._local_caption,
                       self._local_detail)
@@ -1318,11 +1354,11 @@ class InfoSection(_TelemetrySection):
                 self._cities[city] = (name, detail, clock)
                 self.register("clock", region, name, detail, clock)
                 row += 1
-        self.body_layout.addLayout(grid)
+        block.addLayout(grid)
 
-    def _build_hangar(self) -> None:
+    def _build_hangar(self, block: QVBoxLayout) -> None:
         """Open or Closed with the five lights, then when it changes."""
-        self._hangar_heading = self.heading()
+        self._hangar_heading = self.heading(block)
         top = QHBoxLayout()
         self._hangar_state = _PlainLabel(DASH)
         self._hangar_state.setObjectName(TITLE_NAME)
@@ -1331,14 +1367,14 @@ class InfoSection(_TelemetrySection):
         self._hangar_lights: list[QLabel] = []
         for _ in range(exec_hangar.LIGHT_COUNT):
             light = _PlainLabel()
-            light.setFixedSize(12, 12)
+            keep_sizes(light, width=12, height=12)
             light.setProperty("hangar", exec_hangar.LIGHT_EMPTY)
             top.addWidget(light)
             self._hangar_lights.append(light)
-        self.body_layout.addLayout(top)
+        block.addLayout(top)
         self._hangar = _Readouts(self.HANGAR_ROWS, lambda name: "")
         self._hangar.values["countdown"].setObjectName(COUNTDOWN_NAME)
-        self.body_layout.addLayout(self._hangar.layout)
+        block.addLayout(self._hangar.layout)
 
     def set_hangar_timing(self, timing: HangarTiming) -> None:
         """The values the hangar timer counts from (exec_hangar.load_timing)."""
@@ -1600,7 +1636,7 @@ def reading_label(key: str) -> str:
     return key.rsplit("_", 1)[-1].capitalize() if text == key else text
 
 
-class ReadingsTree(QTreeWidget):
+class ReadingsTree(DrawerTree):
     """One tab's readings to tick: a box a group, opened for its readings.
     A group's box ticks or clears them all, and shows half-ticked while only
     some show. ``changed`` carries the whole hidden set (other tabs' ids kept)."""
@@ -1678,14 +1714,15 @@ class ReadingsPopup(QFrame):
     def __init__(self, tab: str, parent=None):
         super().__init__(parent, Qt.WindowType.Popup)
         self.tab = tab
+        self._css = ""
         self.setObjectName("scoReadingsPopup")
-        self.setFixedWidth(260)
+        keep_sizes(self, width=260)
         layout = QVBoxLayout(self)
         self._title = _PlainLabel()
         self._title.setObjectName(HEADING_NAME)
         layout.addWidget(self._title)
         self.tree = ReadingsTree(tab)
-        self.tree.setMinimumHeight(320)
+        keep_sizes(self.tree, min_height=320)
         layout.addWidget(self.tree)
         row = QHBoxLayout()
         self._show_all = QPushButton()
@@ -1703,7 +1740,7 @@ class ReadingsPopup(QFrame):
 
     def apply_colors(self, colors) -> None:
         accent, text, back = colors.accent, colors.text, colors.background
-        self.setStyleSheet(f"""
+        self._css = f"""
             QFrame#scoReadingsPopup {{ background: {back}; border: 1px solid {accent};
                                        border-radius: 4px; }}
             QLabel#{HEADING_NAME} {{ color: {accent}; {heading_css(colors)} }}
@@ -1714,4 +1751,9 @@ class ReadingsPopup(QFrame):
             QTreeWidget::indicator:indeterminate {{ background: {colors.secondary}; }}
             QPushButton {{ color: {accent}; background: transparent;
                            border: 1px solid {accent}; border-radius: 3px; padding: 3px 8px; }}
-        """)
+        """
+        self.set_scale(scale_of(self))
+
+    def set_scale(self, scale: float) -> None:
+        """Its look beside a tab drawn *scale* times as large (``sco_scale``)."""
+        self.setStyleSheet(font_css(scale) + scaled_css(self._css, scale))

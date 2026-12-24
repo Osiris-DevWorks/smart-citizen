@@ -71,8 +71,8 @@ def _notes(drawer):
     """Each section's note, the list or tree under it, and the note's key."""
     return {
         "blueprints": (drawer._bp_note, drawer._list, "sco.blueprints_no_data"),
-        "minerals": (drawer._mineral_note, drawer._mineral_tree, "sco.minerals_none"),
-        "crafting": (drawer._crafting_note, drawer._crafting_tree, "sco.crafting_none"),
+        "minerals": (drawer._mineral_note, drawer._mineral_columns, "sco.minerals_none"),
+        "crafting": (drawer._crafting_note, drawer._crafting_columns, "sco.crafting_none"),
     }
 
 

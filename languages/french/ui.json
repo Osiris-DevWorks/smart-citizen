@@ -6176,6 +6176,14 @@
       "ht": "",
       "at": "Thème de la superposition"
     },
+    "scale_with_window": {
+      "ht": "",
+      "at": "Adapter les onglets détachés à la fenêtre"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "Les onglets détachés et la vue tablette s'agrandissent pour remplir leur fenêtre. Le tiroir ancré reste tel quel."
+    },
     "tablet_group": {
       "ht": "",
       "at": "Vue tablette"

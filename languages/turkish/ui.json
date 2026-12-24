@@ -6176,6 +6176,14 @@
       "ht": "",
       "at": "Katman teması"
     },
+    "scale_with_window": {
+      "ht": "",
+      "at": "Ayrılmış sekmeleri pencereye sığdır"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "Ayrılmış sekmeler ve tablet görünümü pencerelerini dolduracak kadar büyür. Yerleşik çekmece olduğu gibi kalır."
+    },
     "tablet_group": {
       "ht": "",
       "at": "Tablet görünümü"

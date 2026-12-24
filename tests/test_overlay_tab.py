@@ -645,8 +645,10 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
         set_alert_sound=lambda s: got.setdefault("sound", s),
         set_drawer_hotkey=lambda h: got.setdefault("hotkey", h),
         set_theme=lambda *theme: got.setdefault("theme", theme),
+        set_scale_with_window=lambda on: got.setdefault("scale", on),
         is_running=lambda: False)
     AppSettings.set_sco_panel_opacity(45)
+    AppSettings.set_sco_scale_with_window(True)
     AppSettings.set_sco_theme("drake")                           # #715
     AppSettings.set_sco_theme_follow_ship(True)
     AppSettings.set_sco_hidden_readings({"ship.power"})
@@ -658,6 +660,7 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
     assert got["place"] == "tab"                                 # #746
     assert got["readings"] == {"ship.power"}                     # Select readings
     assert got["theme"] == ("drake", True, "overlay")
+    assert got["scale"] is True
     assert set(got["options"]) == set(AppSettings.SCO_OPTION_SETTING)
 
 

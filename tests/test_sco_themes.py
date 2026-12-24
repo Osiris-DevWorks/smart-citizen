@@ -17,7 +17,7 @@ from src.gui import sco_overlay as so
 from src.gui.sco_overlay import (
     DEFAULT_OVERLAY_COLORS, BlueprintDrawer, OverlayColors, ScanLabelWindow, ScoOverlay,
 )
-from src.gui.sco_telemetry import STATUS_LIVE, InfoSection, ShipSection
+from src.gui.sco_telemetry import STATUS_LIVE, InfoSection, ShipSection, group_leaves
 from src.utils import sco_themes
 from src.utils.sc_telemetry import GameInfo, PlayerState, ShipState, TelemetrySnapshot
 from src.utils.settings import AppSettings
@@ -194,8 +194,23 @@ class TestShipHeader:
         assert ship._maker.isVisibleTo(ship)
         assert ship._maker.name.text() == "MISC"
         assert not ship._maker.logo.pixmap().isNull()
-        layout = ship.body_layout
+        layout = ship._body.blocks[0].layout()
         assert layout.itemAt(0).widget() is ship._maker      # on top
+
+    def test_it_shows_with_the_theme_when_nothing_else_does_there(self, qapp):
+        """With every reading over the bars hidden its block is hidden too,
+        and stayed so until the game's next frame."""
+        ship = ShipSection()
+        ship.set_hidden_readings({leaf for group in ("header", "speed", "shields")
+                                  for leaf in group_leaves("ship", group)})
+        ship.set_status(STATUS_LIVE)
+        ship.set_state(_snapshot())
+        block = ship._body.blocks[0]
+        assert block.isHidden()
+        ship.apply_colors(OverlayColors.for_theme("misc"))
+        assert ship._maker.isVisibleTo(ship) and not block.isHidden()
+        ship.apply_colors(OverlayColors.for_theme("scle"))
+        assert block.isHidden()
 
     def test_info_has_no_maker_header(self, qapp):
         info = InfoSection()

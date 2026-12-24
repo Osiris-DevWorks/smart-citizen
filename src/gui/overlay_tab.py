@@ -524,6 +524,7 @@ class OverlayTab(QWidget):
                 (self._size_label, "label_size"), (self._transparency_label, "transparency"),
                 (self._theme_label, "theme"), (self._follow_ship, "theme_follow_ship"),
                 (self._not_in_ship_label, "theme_not_in_ship"),
+                (self._scale_with_window, "scale_with_window"),
                 (self._hotkey_label, "drawer_hotkey"), (self._hotkey_clear, "drawer_hotkey_clear"),
                 (self._read_telemetry, "read_telemetry"),
                 (self._read_telemetry_hint, "read_telemetry_hint"),
@@ -550,7 +551,8 @@ class OverlayTab(QWidget):
                 (self._theme_label, "theme_hint"), (self._theme_combo, "theme_hint"),
                 (self._follow_ship, "theme_follow_ship_hint"),
                 (self._not_in_ship_label, "theme_not_in_ship_hint"),
-                (self._not_in_ship_combo, "theme_not_in_ship_hint")):
+                (self._not_in_ship_combo, "theme_not_in_ship_hint"),
+                (self._scale_with_window, "scale_with_window_hint")):
             widget.setToolTip(tr(f"overlay.{key}"))
         self._hotkey_edit.setPlaceholderText(tr("overlay.hotkey_placeholder"))
         self._passphrase_edit.setPlaceholderText(tr("overlay.passphrase_placeholder"))
@@ -1078,7 +1080,8 @@ class OverlayTab(QWidget):
 
     def _build_theme_rows(self, settings: QGridLayout, row: int) -> None:
         """The overlay theme (#715): its own pick, Follow my ship, and the
-        theme when not in a ship, as rows *row* and *row* + 1 of *settings*."""
+        theme when not in a ship, as rows *row* and *row* + 1 of *settings*.
+        Scale tabs with window size when undocked sits under Follow my ship."""
         self._theme_label = QLabel()
         self._theme_combo = self._picker(
             sco_themes.THEME_CHOICES, AppSettings.get_sco_theme(),
@@ -1091,11 +1094,19 @@ class OverlayTab(QWidget):
         self._not_in_ship_combo = self._picker(
             sco_themes.NOT_IN_SHIP_CHOICES, AppSettings.get_sco_theme_not_in_ship(),
             lambda theme: self._save_pick(AppSettings.set_sco_theme_not_in_ship, theme))
-        _add_setting(settings, row + 1, self._not_in_ship_label, self._not_in_ship_combo)
+        self._scale_with_window = QCheckBox()
+        self._scale_with_window.setChecked(AppSettings.get_sco_scale_with_window())
+        self._scale_with_window.toggled.connect(self._on_scale_with_window_toggled)
+        _add_setting(settings, row + 1, self._not_in_ship_label, self._not_in_ship_combo,
+                     self._scale_with_window)
 
     def _on_follow_ship_toggled(self, on: bool) -> None:
         AppSettings.set_sco_theme_follow_ship(on)
         self._sync_enabled()
+        self.options_changed.emit()
+
+    def _on_scale_with_window_toggled(self, on: bool) -> None:
+        AppSettings.set_sco_scale_with_window(on)
         self.options_changed.emit()
 
     def _name_themes(self) -> None:

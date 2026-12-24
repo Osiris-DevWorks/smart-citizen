@@ -9873,6 +9873,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.set_theme(AppSettings.get_sco_theme(),
                                     AppSettings.get_sco_theme_follow_ship(),
                                     AppSettings.get_sco_theme_not_in_ship())
+        self._sco_overlay.set_scale_with_window(AppSettings.get_sco_scale_with_window())
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
         self._apply_sco_panel_opacity(AppSettings.get_sco_panel_opacity())
