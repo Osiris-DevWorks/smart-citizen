@@ -8,6 +8,7 @@ offline and shows exactly what shipped.
 import re
 from html import escape
 from pathlib import Path
+from typing import Optional
 
 from src.utils.resource_path import get_resource_path
 from src.utils.version import base_version
@@ -55,6 +56,20 @@ def local_images(notes: str) -> str:
     return _NOTES_IMAGE.sub(_local, notes)
 
 
+def split_banner(notes: str) -> "tuple[Optional[Path], str]":
+    """The bundled copy of the picture *notes* open with (the release's
+    banner) and the notes without it, or ``None`` and *notes* unchanged
+    when they open with no bundled picture."""
+    first, _, rest = notes.lstrip().partition("\n")
+    match = _NOTES_IMAGE.fullmatch(first.strip())
+    if not match:
+        return None, notes
+    path = Path(get_resource_path(match.group(2)))
+    if not path.is_file():
+        return None, notes
+    return path, rest.lstrip()
+
+
 def release_notes_path(version: str) -> Path:
     """Where the notes for *version* live, in the bundle or the repo.
 
@@ -68,7 +83,8 @@ def bundled_release_notes(version: str) -> str:
 
     What comes before that heading (the title, the download links and the
     note on getting past Windows' installer checks) is for someone who has
-    not installed yet, so it is left out. Notes with no ``## `` heading are
+    not installed yet, so it is left out, except a picture just above that
+    heading (a banner), which is kept. Notes with no ``## `` heading are
     returned whole. Returns ``""`` when no notes are bundled or they cannot
     be read.
     """
@@ -79,5 +95,10 @@ def bundled_release_notes(version: str) -> str:
     lines = text.splitlines()
     for i, line in enumerate(lines):
         if line.startswith("## "):
-            return "\n".join(lines[i:]).strip()
+            start = i
+            # A picture just above that heading (a banner) is kept.
+            above = [j for j in range(i) if lines[j].strip()]
+            if above and lines[above[-1]].lstrip().startswith("!["):
+                start = above[-1]
+            return "\n".join(lines[start:]).strip()
     return text.strip()

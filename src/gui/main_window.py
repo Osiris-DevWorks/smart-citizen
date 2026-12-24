@@ -98,7 +98,7 @@ from src.utils.karolinger import (
 )
 from src.utils.perf import timed
 from src.utils import window_placement
-from src.utils.release_notes import bundled_release_notes, local_images
+from src.utils.release_notes import bundled_release_notes, local_images, split_banner
 from src.utils.resource_path import get_resource_path
 from src.utils.owned_items import tags_fingerprint
 from src.utils.pak_extractor import base_ini_is_fresh, linked_cache_folder_error, windows_reason
@@ -5399,8 +5399,10 @@ class MainWindow(QMainWindow):
         notes = bundled_release_notes(current)
         if not notes:
             return False
+        banner, notes = split_banner(notes)
         WhatsNewDialog(self, version=current,
-                       notes_html=self.markdown_to_html(local_images(notes))).exec()
+                       notes_html=self.markdown_to_html(local_images(notes)),
+                       banner=banner).exec()
         return True
 
     def _maybe_auto_scan_blueprints(self) -> None:

@@ -3,12 +3,16 @@
 The caller renders the notes to HTML (``MainWindow.markdown_to_html``, which
 supplies palette colours), as for ``UpdateDialog``.
 
-The title and its X sit in a band above the notes, and a gold band below them
-asks for a donation; only the notes scroll (4.1.0).
+The title and its X sit in a band above the notes, with the release's banner
+under them when the notes open with one, and a gold band below the notes asks
+for a donation; only the notes scroll (4.1.0).
 """
 
+from pathlib import Path
+from typing import Optional
+
 from PyQt6.QtCore import Qt, QUrl
-from PyQt6.QtGui import QDesktopServices, QPalette
+from PyQt6.QtGui import QDesktopServices, QPalette, QPixmap
 from PyQt6.QtWidgets import (
     QDialog,
     QFrame,
@@ -35,8 +39,35 @@ _BUTTON_HOVER = "#C9AD72"
 _BUTTON_TEXT = "#14110A"
 
 
+class BannerPicture(QLabel):
+    """The release's banner, as wide as the band, its shape kept."""
+
+    def __init__(self, pixmap: QPixmap, parent=None):
+        super().__init__(parent)
+        self._pixmap = pixmap
+        self.setMinimumWidth(1)
+        self.setStyleSheet("background: transparent;")
+
+    def hasHeightForWidth(self) -> bool:
+        return True
+
+    def heightForWidth(self, width: int) -> int:
+        return max(1, round(width * self._pixmap.height() / self._pixmap.width()))
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        ratio = self.devicePixelRatioF()
+        shown = self._pixmap.scaledToWidth(
+            max(1, round(self.width() * ratio)),
+            Qt.TransformationMode.SmoothTransformation,
+        )
+        shown.setDevicePixelRatio(ratio)
+        self.setPixmap(shown)
+
+
 class WhatsNewDialog(QDialog):
-    def __init__(self, parent, version: str, notes_html: str):
+    def __init__(self, parent, version: str, notes_html: str,
+                 banner: Optional[Path] = None):
         super().__init__(parent)
         self.setWindowTitle(tr("dialogs.whats_new_title"))
         self.setModal(True)
@@ -58,8 +89,12 @@ class WhatsNewDialog(QDialog):
             f"QFrame#whatsNewHead {{ background: {band}; border: none;"
             f" border-bottom: 1px solid {title_color}; }}"
         )
-        head_row = QHBoxLayout(head)
+        head_column = QVBoxLayout(head)
+        head_column.setContentsMargins(0, 0, 0, 1)
+        head_column.setSpacing(0)
+        head_row = QHBoxLayout()
         head_row.setContentsMargins(16, 12, 12, 12)
+        head_column.addLayout(head_row)
         words = QVBoxLayout()
         words.setSpacing(2)
         self.heading = QLabel(tr("dialogs.whats_new_heading", version=version))
@@ -86,6 +121,12 @@ class WhatsNewDialog(QDialog):
         )
         self.close_button.clicked.connect(self.accept)
         head_row.addWidget(self.close_button, 0, Qt.AlignmentFlag.AlignTop)
+        # The release's banner, edge to edge, above the band's line.
+        self.banner = None
+        picture = QPixmap(str(banner)) if banner else QPixmap()
+        if not picture.isNull():
+            self.banner = BannerPicture(picture, head)
+            head_column.addWidget(self.banner)
         layout.addWidget(head)
 
         # The notes, the only part that scrolls.

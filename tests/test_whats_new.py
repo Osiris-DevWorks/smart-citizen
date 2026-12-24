@@ -1,5 +1,6 @@
 """The What's New dialog: shown once per version, from the bundled notes."""
 
+from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
@@ -47,6 +48,16 @@ class TestBundledReleaseNotes:
         assert "Download" not in text and "Windows blocks" not in text
         assert text.endswith("- Something fixed.")
 
+    def test_a_banner_above_the_first_section_is_kept(self, notes_dir):
+        (notes_dir / "9.9.9-RELEASE-NOTES.md").write_text(
+            "# Title\n\n**Download:** here.\n\n![Banner](https://x/b.png)\n\n"
+            "## Highlights\n\n- One.\n",
+            encoding="utf-8",
+        )
+        text = bundled_release_notes("9.9.9")
+        assert text.startswith("![Banner](https://x/b.png)\n\n## Highlights")
+        assert "Download" not in text
+
     def test_notes_without_a_section_are_kept_whole(self, notes_dir):
         (notes_dir / "9.9.9-RELEASE-NOTES.md").write_text(
             "﻿Just a line.\n", encoding="utf-8"
@@ -76,7 +87,7 @@ class TestShownOncePerVersion:
         calls = Calls()
 
         class FakeDialog:
-            def __init__(self, parent, version, notes_html):
+            def __init__(self, parent, version, notes_html, banner=None):
                 calls.append((version, notes_html))
 
             def exec(self):
@@ -147,6 +158,41 @@ def test_dialog_builds(qapp):
     dlg.deleteLater()
 
 
+def test_the_banner_spans_the_dialog_above_the_line(qapp):
+    from src.gui.whats_new_dialog import WhatsNewDialog
+    from src.utils.resource_path import get_resource_path
+
+    banner = Path(get_resource_path("assets/screenshots/4.1.0/holiday-banner.png"))
+    dlg = WhatsNewDialog(None, version="9.9.9", notes_html="<p>hi</p>", banner=banner)
+    dlg.resize(560, 600)
+    dlg.show()
+    qapp.processEvents()
+    assert dlg.banner is not None
+    assert dlg.banner.width() == dlg.width()
+    assert dlg.banner.height() == round(dlg.width() / 3)
+    dlg.deleteLater()
+
+
+def test_no_banner_without_a_picture(qapp):
+    from src.gui.whats_new_dialog import WhatsNewDialog
+
+    dlg = WhatsNewDialog(None, version="9.9.9", notes_html="<p>hi</p>")
+    assert dlg.banner is None
+    dlg.deleteLater()
+
+
+def test_split_banner_takes_the_opening_picture(notes_dir):
+    picture = notes_dir.parent / "assets" / "b.png"
+    picture.parent.mkdir()
+    picture.write_bytes(b"x")
+    notes = f"![Banner]({release_notes.NOTES_IMAGE_BASE}assets/b.png)\n\n## Highlights\n"
+    banner, rest = release_notes.split_banner(notes)
+    assert banner == picture and rest == "## Highlights\n"
+    assert release_notes.split_banner("## Highlights\n") == (None, "## Highlights\n")
+    missing = f"![Banner]({release_notes.NOTES_IMAGE_BASE}assets/gone.png)\n\n## H\n"
+    assert release_notes.split_banner(missing) == (None, missing)
+
+
 def test_the_x_closes_the_dialog(qapp):
     from src.gui.whats_new_dialog import WhatsNewDialog
 
@@ -198,7 +244,7 @@ def test_more_menu_reopens_whats_new(tmp_profile, notes_dir, monkeypatch):
     shown = []
 
     class FakeDialog:
-        def __init__(self, parent, version, notes_html):
+        def __init__(self, parent, version, notes_html, banner=None):
             shown.append(version)
 
         def exec(self):
