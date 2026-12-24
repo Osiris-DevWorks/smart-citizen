@@ -982,6 +982,9 @@ class MainWindow(QMainWindow):
         # closeEvent neither nags about unapplied edits nor autosaves the
         # in-memory user.ini over the files the import just wrote.
         self._suppress_user_ini_autosave = False
+        # Set by an Import Settings that brought the String Editor's columns
+        # back, so that the close does not save this window's over them.
+        self._keep_saved_widths = False
 
         # #157: item names (normalized) that appear in any POTENTIAL BLUEPRINTS
         # list — the rows eligible for the Owned star. Recomputed on each load.
@@ -4210,8 +4213,12 @@ class MainWindow(QMainWindow):
 
         The zip is a few KB — preferences and string overrides only, never
         the regenerable cache. Works identically in registry and portable
-        builds (AppSettings.export_all_values is backend-agnostic).
+        builds (AppSettings.export_all_values is backend-agnostic). What
+        belongs to one PC goes in a file of its own, for Import Settings to
+        ask about, and the overlay's saved crafting orders go along (#747).
         """
+        from src.utils import one_pc_settings
+        from src.utils.crafting_order import export_saved_orders
         from src.utils.settings_profile import (
             SOURCE_MODE_PORTABLE,
             SOURCE_MODE_REGISTRY,
@@ -4238,6 +4245,9 @@ class MainWindow(QMainWindow):
         # And pending category ticks (#532), saved and reloaded once there is
         # a backup to write them to: a cancelled export leaves them pending.
         self.enhancements_tab.apply_pending_category_changes()
+        # And the String Editor's columns as they stand, which are otherwise
+        # saved as the window closes.
+        self._save_string_widths()
         settings_values = AppSettings.export_all_values()
         overrides = AppSettings.export_channel_overrides()
 
@@ -4246,6 +4256,8 @@ class MainWindow(QMainWindow):
                 path,
                 settings=settings_values,
                 overrides=overrides,
+                one_pc=one_pc_settings.collect(),
+                orders=export_saved_orders(AppSettings.get_sco_orders_dir()),
                 app_version=get_version(),
                 source_mode=SOURCE_MODE_PORTABLE if IS_PORTABLE else SOURCE_MODE_REGISTRY,
             )
@@ -4286,9 +4298,15 @@ class MainWindow(QMainWindow):
 
         Restart Later keeps this window, so its table takes the user.ini the
         import wrote for its channel. An import that switched channel (every
-        backup carries one) offers only Restart Now (#531).
+        backup carries one) offers only Restart Now (#531), and so does one
+        that brought back what belongs to one PC (#747): this window still
+        shows those switches as they were, and its drawer and String Editor
+        would save their own places over the ones that came back.
         """
+        from src.utils import one_pc_settings
+        from src.utils.crafting_order import import_saved_orders, usable_orders
         from src.utils.settings_profile import InvalidProfileError, read_profile_zip
+        from src.utils.user_cfg import set_telemetry_in_installed_channels
         from src.utils.user_ini_manager import backup_user_ini, write_user_ini_text
 
         if self._closing_would_wait():
@@ -4316,16 +4334,14 @@ class MainWindow(QMainWindow):
         made_with = profile.app_version or "?"
         when = profile.exported_at.replace("T", " ") if profile.exported_at else "?"
         channels = ", ".join(sorted(profile.overrides)) or tr("settings_backup.no_channels")
-        reply = QMessageBox.question(
-            self,
-            tr("settings_backup.import_confirm_title"),
+        one_pc = one_pc_settings.checked(profile.one_pc)
+        orders = usable_orders(profile.orders)
+        picked = self._confirm_import(
             tr("settings_backup.import_confirm_body",
                version=made_with, when=when,
                n_settings=len(profile.settings), channels=channels),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if reply != QMessageBox.StandardButton.Yes:
+            one_pc, len(orders))
+        if picked is None:
             return
 
         # This window's channel and its user.ini, which the import can switch
@@ -4375,6 +4391,13 @@ class MainWindow(QMainWindow):
             f"Import Settings: {applied} settings applied, "
             f"{len(profile.overrides)} channel override(s) from {path}"
         )
+        # This session's columns first, as the close would save them: only the
+        # ones the backup has take their place.
+        self._save_string_widths()
+        brought_back = one_pc_settings.bring_back(one_pc, picked)
+        if orders:
+            saved = import_saved_orders(AppSettings.get_sco_orders_dir(), orders)
+            logger.info(f"Import Settings: {len(saved)} of {len(orders)} saved orders added")
 
         # Resync widgets that cache settings at construction. Without this the
         # Tag Builder pages still hold the pre-import config, and the next
@@ -4389,6 +4412,12 @@ class MainWindow(QMainWindow):
         # otherwise this clears it and falls back to auto-detection.
         outcome = AppSettings.reconcile_imported_install_path()
         resolved_root = AppSettings.get_sc_install_root()
+        if one_pc_settings.TELEMETRY in brought_back:
+            # As its switch does, once it is known where the game is. The
+            # overlay's start puts back what could not be written here.
+            set_telemetry_in_installed_channels(True)
+        if one_pc_settings.LAYOUT in brought_back:
+            self._keep_saved_widths = True
 
         # Next launch prompts to regenerate + apply enhancements against the
         # imported settings (fresh cache, imported tag configs and overrides).
@@ -4410,6 +4439,7 @@ class MainWindow(QMainWindow):
         # the new channel's user.ini, over the import or that channel's own
         # overrides (#531), so only a restart is offered then.
         channel_switched = AppSettings.get_active_channel() != window_channel
+        must_restart = channel_switched or bool(brought_back)
 
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Information)
@@ -4418,14 +4448,14 @@ class MainWindow(QMainWindow):
         restart_btn = box.addButton(
             tr("settings_backup.restart_now_btn"), QMessageBox.ButtonRole.AcceptRole
         )
-        if not channel_switched:
+        if not must_restart:
             box.addButton(
                 tr("settings_backup.restart_later_btn"), QMessageBox.ButtonRole.RejectRole
             )
         box.setDefaultButton(restart_btn)
         box.exec()
 
-        if channel_switched or box.clickedButton() is restart_btn:
+        if must_restart or box.clickedButton() is restart_btn:
             self._relaunch_app()
             return
 
@@ -4436,6 +4466,23 @@ class MainWindow(QMainWindow):
         if imported is not None:
             self._take_replaced_user_ini(imported)
             self._show_loading_progress(tr("import_flow.reload_status"))
+
+    def _confirm_import(self, body: str, one_pc: dict, orders: int) -> "list[str] | None":
+        """Ask whether to import a backup, and which groups of what belongs to
+        one PC to bring back (#747). None for no import. A backup with neither
+        those nor saved orders gets the box it always had."""
+        if one_pc or orders:
+            from src.gui.import_settings_dialog import ImportSettingsDialog
+            dialog = ImportSettingsDialog(body, one_pc, orders, self)
+            return dialog.picked() if dialog.exec() else None
+        reply = QMessageBox.question(
+            self,
+            tr("settings_backup.import_confirm_title"),
+            body,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        return [] if reply == QMessageBox.StandardButton.Yes else None
 
     def _relaunch_app(self) -> None:
         """Restart Smart Citizen: spawn a detached copy, then close this one.
@@ -5092,10 +5139,19 @@ class MainWindow(QMainWindow):
         """The user has dragged the line between the strings and the editor."""
         self._user_string_split = self._string_split.sizes()
 
-    def _save_string_editor_widths(self) -> None:
+    def _save_string_widths(self) -> None:
         """Keep what the user has dragged on the String Editor tab for the next
-        start, beside the table's columns. Only that: what they never touched
-        goes on fitting itself to the window."""
+        start. Only that: what they never touched goes on fitting itself to the
+        window. Writing it all the same would freeze whatever this session's
+        window width happened to produce, so a user who never touched a column
+        would stop getting a layout fitted to their current screen."""
+        if self._keep_saved_widths:
+            return
+        if getattr(self, "_user_resized_columns", False) and hasattr(self, "filter_header"):
+            AppSettings.set_string_column_widths(
+                [self.filter_header.sectionSize(i)
+                 for i in range(self.filter_header.count())]
+            )
         if self._user_string_split:
             AppSettings.set_string_editor_split(self._user_string_split)
         if self.string_list.name_width():
@@ -8175,16 +8231,7 @@ class MainWindow(QMainWindow):
             AppSettings.set_window_screen(
                 window_placement.encode_record(window_placement.screen_record(screen)))
 
-        # Column widths only once the user has actually changed them. Writing
-        # them unconditionally would freeze whatever this session's window
-        # width happened to produce, so a user who never touched a column
-        # would stop getting a layout fitted to their current screen.
-        if getattr(self, "_user_resized_columns", False) and hasattr(self, "filter_header"):
-            AppSettings.set_string_column_widths(
-                [self.filter_header.sectionSize(i)
-                 for i in range(self.filter_header.count())]
-            )
-        self._save_string_editor_widths()
+        self._save_string_widths()
 
         # Last, once the window's state is saved: this hides the window while
         # a stopped extraction removes its working folder (#471).

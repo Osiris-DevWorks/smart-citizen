@@ -12,6 +12,7 @@ import winreg
 
 from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
 from src.utils import sco_themes
+from src.utils.sco_layouts import LARGEST_PX
 from src.utils.sco_scan_area import ScanArea, dump_area, parse_area
 from src.utils.install_scanner import (
     GAME_DATA_FILE,
@@ -880,8 +881,9 @@ class AppSettings:
     # by default. On, it adds three lines to the user.cfg of each installed
     # channel (user_cfg.set_telemetry_in_installed_channels) and the overlay
     # reads the feed while it runs. It changes files in this PC's game
-    # folder, so it is this PC's own, in PROFILE_EXCLUDE_KEYS: a backup or
-    # Smart Sync never turns it on elsewhere.
+    # folder, so it is this PC's own, in PROFILE_EXCLUDE_KEYS: Smart Sync
+    # never turns it on elsewhere, and a backup only when the player says so
+    # (one_pc_settings.py).
     SCO_READ_TELEMETRY = "sco/read_telemetry"
     # Enable tablet tabs on overlay (4.1.0): the drawer has the tablet view's
     # cockpit pages (src/gui/sco_cockpit.py) in place of its Ship, Controls and
@@ -896,12 +898,12 @@ class AppSettings:
     SCO_TELEMETRY_PASSPHRASE = "sco/telemetry_passphrase"
     # Show the overlay drawer's tabs on a tablet or phone on the same network
     # (#654): the Overlay tab's switch, off by default. It opens a port on
-    # this PC, so it is this PC's own, in PROFILE_EXCLUDE_KEYS.
+    # this PC, so it is this PC's own, as SCO_READ_TELEMETRY is.
     SCO_TABLET_VIEW = "sco/tablet_view"
     # Enable game controls (4.1.0): the drawer's Controls tab, whose presses go
     # to the game (src/utils/game_controls.py). Off by default, and this PC's
-    # own, in PROFILE_EXCLUDE_KEYS: a backup or Smart Sync never lets another
-    # PC send its game anything.
+    # own, in PROFILE_EXCLUDE_KEYS: Smart Sync never lets another PC send its
+    # game anything, and a backup only when the player says so.
     SCO_GAME_CONTROLS = "sco/game_controls"
     # Enable game controls on the tablet view: on its pages too, for anyone on
     # the network. Off by default and this PC's own as well, and nothing without
@@ -990,8 +992,8 @@ class AppSettings:
     # own and where (JSON, sco_layouts.DetachedTabs), the named layouts saved
     # from that (JSON list, sco_layouts.TabLayout), and the screen ("" for the
     # game's) and arrangement the Arrange buttons use. Rects and screen names
-    # are this PC's, so all four are in PROFILE_EXCLUDE_KEYS: neither a
-    # backup nor Smart Sync takes them to another PC.
+    # are this PC's, so all four are in PROFILE_EXCLUDE_KEYS: Smart Sync never
+    # takes them to another PC, and a backup only when the player says so.
     SCO_DETACHED_TABS = "sco/detached_tabs"
     SCO_TAB_LAYOUTS = "sco/tab_layouts"
     SCO_ARRANGE_SCREEN = "sco/arrange_screen"
@@ -1030,6 +1032,9 @@ class AppSettings:
     # values. The same filter runs on export AND import — defense in depth
     # against hand-edited or older backup files.
     #
+    # Some of them come back all the same, in a file of their own in the zip
+    # and only once the player has said so (src/utils/one_pc_settings.py, #747).
+    #
     # NOT excluded (deliberately): sc_install_root / game_install_path. The
     # Star Citizen folder is the single most tedious thing to re-pick, and
     # for the common restore (same PC, fresh portable unzip) it's already
@@ -1059,8 +1064,7 @@ class AppSettings:
         # Column widths are machine-local for the same reason window geometry
         # is: they are measured against one screen. Exported and adopted
         # verbatim, a wide-monitor layout arrives on a laptop with columns
-        # running off the edge, and HELP.md promises an export carries no
-        # machine-specific layout.
+        # running off the edge. So an import asks first (one_pc_settings.py).
         "string_column_widths",
         "string_editor_split",
         "string_editor_name_width",
@@ -2123,7 +2127,9 @@ class AppSettings:
         nothing.
         """
         from datetime import datetime
+        from src.utils import one_pc_settings
         from src.utils.build_mode import IS_PORTABLE
+        from src.utils.crafting_order import export_saved_orders
         from src.utils.settings_profile import (
             SOURCE_MODE_PORTABLE, SOURCE_MODE_REGISTRY, write_profile_zip,
         )
@@ -2136,6 +2142,8 @@ class AppSettings:
             path,
             settings=AppSettings.export_all_values(),
             overrides=AppSettings.export_channel_overrides(),
+            one_pc=one_pc_settings.collect(),
+            orders=export_saved_orders(AppSettings.get_sco_orders_dir()),
             app_version=get_version(),
             source_mode=SOURCE_MODE_PORTABLE if IS_PORTABLE else SOURCE_MODE_REGISTRY,
         )
@@ -3175,15 +3183,20 @@ class AppSettings:
         Any non-int or malformed value degrades to [] rather than raising —
         a corrupt setting must never stop the table from being built.
         """
-        import json
-        raw = AppSettings.settings().value(key, "", type=str)
+        return AppSettings.parse_sizes(AppSettings.settings().value(key, "", type=str))
+
+    @staticmethod
+    def parse_sizes(raw: str) -> list[int]:
+        """The sizes in the text :meth:`_set_sizes` saves, [] for anything
+        else, a size no screen has included. Never raises."""
         if not raw:
             return []
         try:
             sizes = json.loads(raw)
-            return [int(size) for size in sizes] if isinstance(sizes, list) else []
-        except (ValueError, TypeError):
+            sizes = [int(size) for size in sizes] if isinstance(sizes, list) else []
+        except (ValueError, TypeError, OverflowError):
             return []
+        return sizes if all(0 <= size <= LARGEST_PX for size in sizes) else []
 
     @staticmethod
     def _set_sizes(key: str, sizes) -> None:

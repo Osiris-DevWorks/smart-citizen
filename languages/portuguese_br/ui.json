@@ -3824,6 +3824,38 @@
       "ht": "",
       "at": "Backup feito com Smart Citizen v{version} em {when}.\n\nContém {n_settings} configurações e substituições de texto para: {channels}.\n\nImportar sobrepõe isso às suas configurações atuais e substitui o user.ini dos canais listados (seus arquivos user.ini atuais são salvos primeiro, então isso é reversível via Restaurar user.ini). Continuar?"
     },
+    "import_orders": {
+      "ht": "",
+      "at": "Pedidos de fabricação salvos: {count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "Estas configurações pertencem a um só PC. Marque as que devem voltar neste:"
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "Telemetria e controles do jogo"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "Adiciona três linhas ao user.cfg do Star Citizen."
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "Dispositivos na sua rede podem abrir as abas da sobreposição."
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "Dispositivos na sua rede podem abrir as abas da sobreposição e usar os controles do jogo."
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "Layout das janelas e área de escaneamento"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "Abas destacadas, layouts salvos, a área de escaneamento e as colunas do Editor de Strings. Combinam com as telas em que foram salvos."
+    },
     "import_done_title": {
       "ht": "",
       "at": "Configurações Importadas"
@@ -4800,7 +4832,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Clique em um layout para usá-lo. Os layouts ficam só neste PC."
+      "at": "Clique em um layout para usá-lo. Os layouts ficam neste PC, a menos que você os exporte."
     },
     "commodity_all_routes": {
       "ht": "",
@@ -6506,7 +6538,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Arraste uma aba para fora da gaveta para transformá-la em uma janela separada, arraste-a de volta ou clique no X para devolvê-la à gaveta. As janelas podem ficar sobre o jogo ou em outra tela. Salve onde suas janelas estão como um layout e troque de layout aqui ou na aba Layouts da gaveta. Os layouts são salvos só neste PC."
+      "at": "Arraste uma aba para fora da gaveta para transformá-la em uma janela separada, arraste-a de volta ou clique no X para devolvê-la à gaveta. As janelas podem ficar sobre o jogo ou em outra tela. Salve onde suas janelas estão como um layout e troque de layout aqui ou na aba Layouts da gaveta. Os layouts ficam neste PC, a menos que você os exporte."
     },
     "layouts_empty": {
       "ht": "",

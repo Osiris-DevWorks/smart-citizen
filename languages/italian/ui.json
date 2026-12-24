@@ -3816,6 +3816,38 @@
       "ht": "",
       "at": "Backup creato con Smart Citizen v{version} il {when}.\n\nContiene {n_settings} impostazioni e sostituzioni di stringhe per: {channels}.\n\nL'importazione sovrappone questi dati alle tue impostazioni attuali e sostituisce lo user.ini per i canali elencati (i tuoi file user.ini attuali vengono prima salvati come snapshot, quindi l'operazione è reversibile tramite Ripristina user.ini). Continuare?"
     },
+    "import_orders": {
+      "ht": "",
+      "at": "Ordini di fabbricazione salvati: {count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "Queste impostazioni appartengono a un solo PC. Spunta quelle da ripristinare qui:"
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "Telemetria e comandi di gioco"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "Aggiunge tre righe allo user.cfg di Star Citizen."
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "I dispositivi sulla tua rete possono aprire le schede dell'overlay."
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "I dispositivi sulla tua rete possono aprire le schede dell'overlay e usare i comandi di gioco."
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "Layout delle finestre e area di scansione"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "Schede staccate, layout salvati, area di scansione e colonne dell'Editor Stringhe. Sono adatti agli schermi su cui sono stati salvati."
+    },
     "import_confirm_title": {
       "ht": "",
       "at": "Importare queste impostazioni?"
@@ -4800,7 +4832,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Fai clic su un layout per usarlo. I layout restano su questo PC."
+      "at": "Fai clic su un layout per usarlo. I layout restano su questo PC, a meno che tu non li esporti."
     },
     "commodity_all_routes": {
       "ht": "",
@@ -6506,7 +6538,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Trascina una scheda fuori dal cassetto per farne una finestra separata, riportala o fai clic sulla X per rimetterla nel cassetto. Le finestre possono stare sopra il gioco o su un altro schermo. Salva la posizione delle finestre come layout, poi cambia layout qui o nella scheda Layout del cassetto. I layout sono salvati solo su questo PC."
+      "at": "Trascina una scheda fuori dal cassetto per farne una finestra separata, riportala o fai clic sulla X per rimetterla nel cassetto. Le finestre possono stare sopra il gioco o su un altro schermo. Salva la posizione delle finestre come layout, poi cambia layout qui o nella scheda Layout del cassetto. I layout restano su questo PC, a meno che tu non li esporti."
     },
     "layouts_empty": {
       "ht": "",

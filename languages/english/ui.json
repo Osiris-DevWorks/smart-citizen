@@ -3604,6 +3604,38 @@
       "ht": "Backup made with Smart Citizen v{version} on {when}.\n\nIt contains {n_settings} settings and string overrides for: {channels}.\n\nImporting layers these over your current settings and replaces user.ini for the listed channels (your current user.ini files are snapshotted first, so this is reversible via Restore user.ini). Continue?",
       "at": ""
     },
+    "import_orders": {
+      "ht": "Saved crafting orders: {count}",
+      "at": ""
+    },
+    "import_one_pc": {
+      "ht": "These settings belong to one PC. Tick the ones to bring back here:",
+      "at": ""
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "Game telemetry and game controls",
+      "at": ""
+    },
+    "one_pc_telemetry_about": {
+      "ht": "Adds three lines to Star Citizen's user.cfg.",
+      "at": ""
+    },
+    "one_pc_tablet_about": {
+      "ht": "Devices on your network can open the overlay's tabs.",
+      "at": ""
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "Devices on your network can open the overlay's tabs and use the game controls.",
+      "at": ""
+    },
+    "one_pc_layout": {
+      "ht": "Window layout and scan area",
+      "at": ""
+    },
+    "one_pc_layout_about": {
+      "ht": "Undocked tabs, saved layouts, the scan area and String Editor columns. They suit the screens they were saved on.",
+      "at": ""
+    },
     "import_failed_title": {
       "ht": "Import Failed",
       "at": ""
@@ -4563,7 +4595,7 @@
       "at": ""
     },
     "layouts_hint": {
-      "ht": "Click a layout to use it. Layouts are kept on this PC only.",
+      "ht": "Click a layout to use it. Layouts stay on this PC unless you export them.",
       "at": ""
     },
     "commodity_all_routes": {
@@ -6269,7 +6301,7 @@
       "at": ""
     },
     "layouts_hint": {
-      "ht": "Drag a tab off the drawer to make it a separate window, drag it back or click the X to return it to the drawer. Windows can sit over the game or on another screen. Save where your windows are as a layout, then switch layouts here or on the drawer's Layouts tab. Layouts are only saved on this PC.",
+      "ht": "Drag a tab off the drawer to make it a separate window, drag it back or click the X to return it to the drawer. Windows can sit over the game or on another screen. Save where your windows are as a layout, then switch layouts here or on the drawer's Layouts tab. Layouts stay on this PC unless you export them.",
       "at": ""
     },
     "layouts_empty": {
