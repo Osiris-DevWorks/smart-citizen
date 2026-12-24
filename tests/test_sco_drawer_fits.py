@@ -7,12 +7,13 @@ the shields' percent, SCM, the levels' numbers and two of the warning lights.
 from __future__ import annotations
 
 import os
+import re
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QPoint, QRect
-from PyQt6.QtGui import QFont, QFontDatabase
+from PyQt6.QtCore import QPoint, QRect, QTextBoundaryFinder
+from PyQt6.QtGui import QFont, QFontDatabase, QFontMetricsF
 from PyQt6.QtWidgets import QApplication, QComboBox, QScrollArea, QWidget
 
 from src.gui import theme
@@ -269,6 +270,75 @@ def test_a_list_is_as_narrow_as_its_longest_choice(windows_font):
     assert text(least.width()) == text(least.width() + 40)
     assert text(least.width() - 1) != text(least.width() + 40)
     assert NarrowComboBox().minimumSizeHint().isValid()     # with no choices yet
+
+
+class TestThePowerSystemsOnAPhone:
+    """The tablet page cut their longest names short there in Russian, Italian and
+    Japanese. It has no browser here, so what its style sheet counts on is measured."""
+
+    # What is round them on the page, at least: a value may stand in it.
+    PADDING = 10
+
+    @staticmethod
+    def number(file: str, *rule: str) -> float:
+        """The number (#) that *rule* has in one of the page's files."""
+        rule = r"\s*".join(map(re.escape, rule)).replace(r"\#", r"([\d.]+)")
+        found = re.search(rule, Path("assets/tablet", file).read_text(encoding="utf-8"))
+        assert found, f"{file} has no {rule}"
+        return float(found[1])
+
+    @staticmethod
+    def grids(drawer) -> list[dict]:
+        found, look_in = [], [Snapshot().page_node(drawer._section_pages["ship"])]
+        while look_in:
+            node = look_in.pop()
+            found += [node] if node["t"] == "grid" else []
+            look_in += node.get("kids", []) + [cell["n"] for cell in node.get("cells", [])]
+        return found
+
+    def longest(self, drawer) -> list[float]:
+        """The widest word in each column of the power systems, on the page."""
+        scale = self.number("tablet.js", "const SCALE = #;")
+        columns = [0.0] * 4
+        for cell in next(g for g in self.grids(drawer) if len(g["stretch"]) == 4)["cells"]:
+            font = QFont("Segoe UI")
+            font.setPixelSize(100)
+            text, breaks, start = cell["n"]["text"], [], 0
+            finder = QTextBoundaryFinder(QTextBoundaryFinder.BoundaryType.Line, text)
+            while finder.toNextBoundary() >= 0:
+                breaks.append(finder.position())
+            for end in breaks:
+                wide = QFontMetricsF(font).horizontalAdvance(text[start:end].strip())
+                columns[cell["c"]] = max(columns[cell["c"]], wide * cell["n"]["px"] * scale / 100)
+                start = end
+        return columns
+
+    def test_the_page_tells_them_by_their_four_columns(self, made):
+        page = Path("assets/tablet/tablet.js").read_text(encoding="utf-8")
+        assert 'class: "grid", style: `grid-template-columns: ${columns}` }' in page
+        four = [g for g in self.grids(made("russian")) if len(g["stretch"]) == 4]
+        assert [g["stretch"] for g in four] == [[0] * 4]        # each "auto" there
+        assert len(four[0]["cells"]) == 2 * len(POWER_SYSTEMS)
+        assert not [g for g in self.grids(made("spanish")) if len(g["stretch"]) == 4]
+
+    @pytest.mark.parametrize("language", [
+        name for name in LANGUAGES if name not in ("spanish", "french", "portuguese_br")])
+    def test_their_longest_words_fit(self, made, language):
+        drawer = made(language)
+        on = self.longest(drawer)
+        send(drawer, powered=False)
+        columns = [max(pair) for pair in zip(on, self.longest(drawer))]
+        assert min(columns) > 0
+        # A name goes on to the next line, and no word of it is broken from *room* on.
+        them = '.grid[style$=": auto auto auto auto"]'
+        gap = self.number("tablet.css", f"{them} > .label.nowrap {{ white-space: pre-wrap; }}",
+                          "@container blocks (max-width: 346px) {",
+                          f"{them} {{ column-gap: #px; }}")
+        room = self.number("tablet.css",
+                           "@container blocks (min-width: #px) and (max-width: 699px) {",
+                           f"{them} > .label.nowrap {{",
+                           "overflow-wrap: normal; min-width: min-content; }")
+        assert sum(columns) + 3 * gap <= room + self.PADDING
 
 
 def test_a_tablet_still_gets_each_as_a_row(made):
