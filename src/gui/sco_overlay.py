@@ -140,6 +140,9 @@ MAX_SAMPLES_KEPT = 1000
 SAMPLE_PADDING = 12
 # Hide a reading this long after the number was last seen.
 LABEL_HOLD_MS = 1500
+# Space around the Minerals tab's result line (In Tab, #746) for
+# its glow, in px.
+RESULT_LINE_GLOW_ROOM = 4
 # Gap between the readout's baseline and the label, in screen px. Keeps the
 # label clear of the digits while the readout bobs with head movement.
 LABEL_GAP = 10
@@ -527,14 +530,22 @@ class ScanLabelWindow(QWidget):
     A decode with a watched mineral or salvage sets off the alerts switched
     on (``set_alerts``): the glow, a bright text colour and bigger text last
     while it shows, and ``flash()`` blinks it when it is first read.
+
+    With a *parent* it is no window but the Minerals tab's result line
+    (#746, In Tab): the same text, look and alerts, laid out by the tab, so
+    it never moves to an anchor.
     """
 
-    def __init__(self):
-        super().__init__(None, _OVERLAY_FLAGS
-                         | Qt.WindowType.WindowTransparentForInput
-                         | Qt.WindowType.WindowDoesNotAcceptFocus)
-        self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
-        self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+    def __init__(self, parent: Optional[QWidget] = None):
+        if parent is None:
+            super().__init__(None, _OVERLAY_FLAGS
+                             | Qt.WindowType.WindowTransparentForInput
+                             | Qt.WindowType.WindowDoesNotAcceptFocus)
+            self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
+            self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
+        else:
+            super().__init__(parent)
+        self._in_tab = parent is not None
         self._label = QLabel(self)
         self._label.setAlignment(Qt.AlignmentFlag.AlignCenter)
         self._colors = DEFAULT_OVERLAY_COLORS
@@ -561,7 +572,11 @@ class ScanLabelWindow(QWidget):
         self._pulse.valueChanged.connect(self._on_pulse)
         self._restyle()
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(GLOW_MARGIN, GLOW_TOP_MARGIN, GLOW_MARGIN, GLOW_MARGIN)
+        if self._in_tab:
+            # Room for the glow inside the tab's own margins.
+            layout.setContentsMargins(*(RESULT_LINE_GLOW_ROOM,) * 4)
+        else:
+            layout.setContentsMargins(GLOW_MARGIN, GLOW_TOP_MARGIN, GLOW_MARGIN, GLOW_MARGIN)
         layout.addWidget(self._label)
         self._hide_timer = QTimer(self)
         self._hide_timer.setSingleShot(True)
@@ -674,7 +689,7 @@ class ScanLabelWindow(QWidget):
 
     def _place(self) -> None:
         """Size to the text and centre under the anchor again."""
-        if self._anchor is None:
+        if self._anchor is None or self._in_tab:
             return
         self.adjustSize()
         self.move(self._anchor.x() - self.width() // 2, self._anchor.y() - GLOW_TOP_MARGIN)
@@ -1487,6 +1502,9 @@ class BlueprintDrawer(QWidget):
     owned_toggled = pyqtSignal(str, bool)
     # The Minerals section's scan decoder switch (the Overlay tab's too).
     scan_decoder_toggled = pyqtSignal(bool)
+    # Its On HUD / In Tab pick (AppSettings.SCO_RESULT_PLACES, #746), the
+    # Overlay tab's too.
+    result_place_picked = pyqtSignal(str)
     # The ores (and salvage) ticked in the Minerals section, after every change.
     watched_changed = pyqtSignal(object)
     # The panel opened (True) or closed (False).
@@ -1629,6 +1647,7 @@ class BlueprintDrawer(QWidget):
         top_row.addStretch()
         top_row.addWidget(self._clear_watched_btn)
         mineral_page.layout().insertLayout(0, top_row)
+        self._build_result_place(mineral_page)
         # Column 1 holds each ore's watch checkbox, against the right edge.
         self._mineral_tree.setColumnCount(2)
         header = self._mineral_tree.header()
@@ -1777,6 +1796,10 @@ class BlueprintDrawer(QWidget):
             button.setText(tr(f"sco.finder_sort_{sort}"))
         self._decoder_check.setText(tr("overlay.scan_decoder"))
         self._decoder_check.setToolTip(tr("overlay.scan_decoder_hint"))
+        self._result_place_label.setText(tr("sco.result_place"))
+        for place, button in self._result_place_buttons.items():
+            button.setText(tr(f"overlay.result_place_{place}"))
+            button.setToolTip(tr(f"sco.result_place_{place}_tip"))
         self._clear_watched_btn.setText(tr("sco.clear_watched"))
         self._render()
         self._render_minerals()
@@ -2312,6 +2335,67 @@ class BlueprintDrawer(QWidget):
         self._decoder_check.blockSignals(True)
         self._decoder_check.setChecked(on)
         self._decoder_check.blockSignals(False)
+        self._sync_result_place()
+
+    def _build_result_place(self, page: QWidget) -> None:
+        """Under the scan decoder switch: where its result shows, On HUD
+        (under the signature) or In Tab (#746), and the line that shows it
+        In Tab, hidden until there is a result."""
+        self._result_place = AppSettings.SCO_RESULT_PLACE_DEFAULT
+        row_widget = QWidget(page)
+        row = QHBoxLayout(row_widget)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        self._result_place_label = QLabel(row_widget)
+        self._result_place_label.setProperty("role", "secondary")
+        row.addWidget(self._result_place_label)
+        row.addSpacing(5)
+        group = QButtonGroup(row_widget)
+        self._result_place_buttons: dict[str, QPushButton] = {}
+        places = AppSettings.SCO_RESULT_PLACES
+        for place in places:
+            button = QPushButton(row_widget)
+            button.setObjectName("scoSubTab")
+            button.setProperty("edge", "first" if place == places[0] else "last")
+            button.setCheckable(True)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+            button.clicked.connect(lambda _checked, p=place: self._pick_result_place(p))
+            group.addButton(button)
+            row.addWidget(button, 1)
+            self._result_place_buttons[place] = button
+        self.scan_result = ScanLabelWindow(page)
+        self.scan_result.hide()
+        layout = page.layout()
+        assert isinstance(layout, QVBoxLayout)
+        layout.insertWidget(1, row_widget)
+        layout.insertWidget(2, self.scan_result)
+        self._sync_result_place()
+
+    @property
+    def result_place(self) -> str:
+        return self._result_place
+
+    def set_result_place(self, place: str) -> None:
+        """Mirror the On HUD / In Tab pick without asking for a change."""
+        if place in AppSettings.SCO_RESULT_PLACES:
+            self._result_place = place
+        if self._result_place != AppSettings.SCO_RESULT_PLACE_TAB:
+            self.scan_result.hide()
+        self._sync_result_place()
+
+    def _pick_result_place(self, place: str) -> None:
+        if place == self._result_place:
+            return
+        self.set_result_place(place)
+        self.result_place_picked.emit(place)
+
+    def _sync_result_place(self) -> None:
+        """The buttons as the pick stands, greyed out with the decoder off."""
+        on = self._decoder_check.isChecked()
+        for place, button in self._result_place_buttons.items():
+            button.setChecked(place == self._result_place)
+            button.setEnabled(on)
 
     def set_watched(self, ores) -> None:
         """Tick these ores (``ORE_SIGNATURES`` keys) and salvage without asking
@@ -3127,6 +3211,8 @@ class ScoOverlay(QObject):
     owned_toggled = pyqtSignal(str, bool)
     scan_decoder_toggled = pyqtSignal(bool)
     watched_changed = pyqtSignal(object)
+    # The drawer's On HUD / In Tab pick (#746), for MainWindow to save.
+    result_place_picked = pyqtSignal(str)
     # The reader raised and the capture stopped; a restart (stop + start)
     # tries again. MainWindow tells the player, who would see nothing else.
     decoder_failed = pyqtSignal()
@@ -3150,6 +3236,7 @@ class ScoOverlay(QObject):
         self._shown_theme = ""
         self.drawer.owned_toggled.connect(self.owned_toggled)
         self.drawer.scan_decoder_toggled.connect(self.scan_decoder_toggled)
+        self.drawer.result_place_picked.connect(self._on_result_place_picked)
         self.drawer.watched_changed.connect(self._on_watched_changed)
         self.drawer.expanded_changed.connect(self._on_drawer_expanded)
         self.drawer.taking_focus.connect(self._remember_focus)
@@ -3227,7 +3314,8 @@ class ScoOverlay(QObject):
         self._show_label = on(AppSettings.SCO_SCAN_DECODER)
         self.drawer.set_scan_decoder(self._show_label)
         alerts = {name for name in ALERTS if on(AppSettings.SCO_ALERT_PREFIX + name)}
-        self.label.set_alerts(alerts)
+        for label in self._labels():
+            label.set_alerts(alerts)
         self._sound_alert = "sound" in alerts
         self._show_drawer = on(AppSettings.SCO_DRAWER)
         self.drawer.set_sections(
@@ -3237,7 +3325,7 @@ class ScoOverlay(QObject):
         self.drawer.set_show_tags(on(AppSettings.SCO_ITEM_TAGS))
         if self._running or self.showing_sample():
             self._sync_windows()
-        if self.showing_sample() and not self.label.isVisible():
+        if self.showing_sample() and self._result().isHidden():
             self._show_sample_label()           # the scan decoder is back on
 
     # -- the overlay theme (#715) ---------------------------------------------
@@ -3266,7 +3354,8 @@ class ScoOverlay(QObject):
         self._shown_theme = self.theme_shown()
         colors = OverlayColors.for_theme(self._shown_theme)
         self.drawer.apply_colors(colors)
-        self.label.set_colors(colors)
+        for label in self._labels():
+            label.set_colors(colors)
 
     def _apply_theme_if_changed(self) -> None:
         if self.theme_shown() != self._shown_theme:
@@ -3274,7 +3363,8 @@ class ScoOverlay(QObject):
 
     def set_label_size(self, size: str) -> None:
         """The signature label's text size (``AppSettings.SCO_LABEL_SIZES``)."""
-        self.label.set_text_size(size)
+        for label in self._labels():
+            label.set_text_size(size)
 
     def set_alert_sound(self, sound: str) -> None:
         """The sound the "sound" alert plays (``AppSettings.SCO_ALERT_SOUNDS``)."""
@@ -3295,12 +3385,47 @@ class ScoOverlay(QObject):
         the label's alerts."""
         self._watched = set(ores)
         self.drawer.set_watched(self._watched)
-        self.label.set_watched(self._is_watched(self._shown_matches))
+        self._result().set_watched(self._is_watched(self._shown_matches))
 
     def _on_watched_changed(self, ores: set) -> None:
         self._watched = set(ores)
-        self.label.set_watched(self._is_watched(self._shown_matches))
+        self._result().set_watched(self._is_watched(self._shown_matches))
         self.watched_changed.emit(set(ores))
+
+    def set_result_place(self, place: str) -> None:
+        """Where a decode shows (``AppSettings.SCO_RESULT_PLACES``, #746): On
+        HUD, the label under the signature, or In Tab, the line under the
+        Minerals tab's scan decoder switch. What shows moves along."""
+        if place not in AppSettings.SCO_RESULT_PLACES or place == self.result_place():
+            return
+        self.drawer.set_result_place(place)
+        self._move_result()
+
+    def _on_result_place_picked(self, place: str) -> None:
+        """The drawer's own pick, which it has already taken."""
+        self._move_result()
+        self.result_place_picked.emit(place)
+
+    def _move_result(self) -> None:
+        self._drop_reading()
+        if self.showing_sample():
+            self._show_sample_label()
+
+    def result_place(self) -> str:
+        return self.drawer.result_place
+
+    def _result(self) -> ScanLabelWindow:
+        """What shows a decode now: the HUD label or the tab's line."""
+        if self.result_place() == AppSettings.SCO_RESULT_PLACE_TAB:
+            return self.drawer.scan_result
+        return self.label
+
+    def _labels(self) -> tuple[ScanLabelWindow, ScanLabelWindow]:
+        return self.label, self.drawer.scan_result
+
+    def _hide_results(self) -> None:
+        for label in self._labels():
+            label.hide()
 
     def _is_watched(self, matches: list[SignatureMatch]) -> bool:
         return any(m.kind in self._watched for m in matches)
@@ -3327,7 +3452,7 @@ class ScoOverlay(QObject):
     def _drop_reading(self) -> None:
         """What was read no longer counts: the label goes, and so do a first
         sighting and a read still under way."""
-        self.label.hide()
+        self._hide_results()
         self._candidate, self._candidate_count = None, 0
         self._read_token += 1
 
@@ -3366,8 +3491,8 @@ class ScoOverlay(QObject):
         self._sample_timer.start()
         self._sync_windows()
         self._show_sample_label()
-        if self.label.isVisible():
-            self.label.flash()
+        if not self._result().isHidden():
+            self._result().flash()
             if self._sound_alert:
                 play_alert_sound(self._alert_sound)
         if self.drawer.isVisible() and not self.drawer.is_open():
@@ -3381,7 +3506,7 @@ class ScoOverlay(QObject):
             return
         screen = self._screen.geometry()
         digits = DIGIT_HEIGHT_AT_1600 * self._area.digits * screen.height() / 1600
-        self.label.show_text(
+        self._result().show_text(
             format_matches(decode_signature(SAMPLE_SIGNATURE)),
             scan_region_rect(screen, self._area).center()
             + QPoint(0, round(digits / 2) + LABEL_GAP),
@@ -3400,7 +3525,7 @@ class ScoOverlay(QObject):
             return
         self._sample_seconds = 0
         self._sample_timer.stop()
-        self.label.hide()
+        self._hide_results()
         if self._sample_opened and self.drawer.is_open():
             self.drawer.close_drawer()
         self._sample_opened = False
@@ -3425,7 +3550,7 @@ class ScoOverlay(QObject):
         self._read_token += 1
         self._focus_before_drawer = 0
         self._cancel_hand_back()
-        self.label.hide()
+        self._hide_results()
         self.drawer.hide()
         self.drawer.set_detached_visible(False)
         self._sync_hotkey()
@@ -3476,7 +3601,7 @@ class ScoOverlay(QObject):
             self.drawer.hide()
         self.drawer.set_detached_visible(self.drawer.isVisible())
         if not self._show_label or self._paused:
-            self.label.hide()
+            self._hide_results()
         self._sync_timer()
         self._sync_hotkey()
 
@@ -3651,7 +3776,7 @@ class ScoOverlay(QObject):
             return
         if failed:
             self._timer.stop()
-            self.label.hide()
+            self._hide_results()
             self.decoder_failed.emit()
             return
         self._handle_found(found, image, region)
@@ -3684,7 +3809,8 @@ class ScoOverlay(QObject):
     def _on_reading(self, value: int, anchor: QPoint) -> None:
         """Show *value*'s decode, once it has held for READINGS_TO_CHANGE captures."""
         # A value that was not showing: a watched one flashes and chimes.
-        fresh = value != self._shown_value or not self.label.isVisible()
+        result = self._result()
+        fresh = value != self._shown_value or result.isHidden()
         if fresh:
             if value == self._candidate:
                 self._candidate_count += 1
@@ -3706,9 +3832,9 @@ class ScoOverlay(QObject):
         self._last_value = self._shown_value = value
         self._shown_matches = matches
         watched = self._is_watched(matches)
-        self.label.show_text(format_matches(matches), anchor, watched)
+        result.show_text(format_matches(matches), anchor, watched)
         if watched and fresh:
-            self.label.flash()
+            result.flash()
             if self._sound_alert:
                 play_alert_sound(self._alert_sound)
 

@@ -202,6 +202,10 @@
       "ht": "Open the tester Test Plan: a checklist of what changed in this release, with progress tracking and a report you can submit.",
       "at": ""
     },
+    "whats_new_tooltip": {
+      "ht": "See what changed in this version of Smart Citizen.",
+      "at": ""
+    },
     "switch_to_simple_tooltip": {
       "ht": "Switch to the simplified one-button view.",
       "at": ""
@@ -2562,6 +2566,22 @@
       "ht": "Close",
       "at": ""
     },
+    "whats_new_heading": {
+      "ht": "What's New in Smart Citizen {version}",
+      "at": ""
+    },
+    "whats_new_support_body": {
+      "ht": "Smart Citizen will always be free. Donations cover code signing, updates after every patch, and other running costs.",
+      "at": ""
+    },
+    "whats_new_support_signature": {
+      "ht": "— Osiris & the ODW team 🫡❤️",
+      "at": ""
+    },
+    "whats_new_support_button": {
+      "ht": "Support Smart Citizen",
+      "at": ""
+    },
     "nothing_to_reset_title": {
       "ht": "Nothing to Reset",
       "at": ""
@@ -4214,6 +4234,18 @@
       "ht": "Nearest",
       "at": ""
     },
+    "result_place": {
+      "ht": "Show result",
+      "at": ""
+    },
+    "result_place_hud_tip": {
+      "ht": "Show the decoded result under the scan number on your HUD.",
+      "at": ""
+    },
+    "result_place_tab_tip": {
+      "ht": "Show the decoded result here, in the Minerals tab.",
+      "at": ""
+    },
     "finder_no_location": {
       "ht": "Set I'm at on the Commodity tab, or turn on Enable game telemetry, to sort by distance.",
       "at": ""
@@ -5310,6 +5342,22 @@
     },
     "scan_decoder_about": {
       "ht": "Reads scan signatures and shows the deposit type and count below the number.",
+      "at": ""
+    },
+    "scan_decoder_about_tab": {
+      "ht": "Reads scan signatures and shows the deposit type and count in the Minerals tab.",
+      "at": ""
+    },
+    "result_place_hud": {
+      "ht": "On HUD",
+      "at": ""
+    },
+    "result_place_tab": {
+      "ht": "In Tab",
+      "at": ""
+    },
+    "result_place_hint": {
+      "ht": "Where the decoded result shows: under the scan number on your HUD, or in the overlay's Minerals tab, handy when that tab sits on another monitor.",
       "at": ""
     },
     "set_scan_area": {
