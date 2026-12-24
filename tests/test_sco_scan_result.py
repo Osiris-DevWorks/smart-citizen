@@ -369,7 +369,7 @@ class TestTheOverlayTab:
 
     def test_the_drawer_has_no_pick_of_its_own(self, overlay):
         """It is on the Overlay tab alone (the user, 2026-12-24)."""
-        page = overlay.drawer._section_pages[MINERALS]
+        page = overlay.drawer._minerals_pages[so.MINERALS_SCAN]      # where the result shows
         texts = [button.text() for button in page.findChildren(QPushButton)]
         overlay.set_result_place("both")
         assert texts == ["Clear all"]
