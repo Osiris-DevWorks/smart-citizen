@@ -33,7 +33,7 @@ from src.gui.overlay_tab_widgets import (
 from src.gui.sco_detach import screen_label
 from src.gui.sco_overlay import CONTROLS_TAB, LAYOUTS_TAB, SAMPLE_SECONDS, SECTION_ICONS
 from src.gui.sco_telemetry import (
-    STATUS_LIVE, STATUS_MESSAGES, STATUS_NO_FEED, STATUS_OFF, STATUS_PASSPHRASE, STATUS_UNREADABLE,
+    STATUS_LIVE, STATUS_MESSAGES, STATUS_NO_FEED, STATUS_OFF, STATUS_REFUSED, STATUS_UNREADABLE,
 )
 from src.gui.tab_pieces import BUTTON_GAP, RowButton, RowPicker
 from src.gui.theme import (
@@ -73,7 +73,8 @@ SHOWS_ICONS = {AppSettings.SCO_SCAN_DECODER: "scan", AppSettings.SCO_DRAWER: "dr
                AppSettings.SCO_LIVE_BLUEPRINT_WATCH: "owned"}
 # How far the drawer's tabs sit in under its own row.
 TAB_INSET = 22
-ROW_ICON, ROW_HEIGHT = 18, 30
+# Two more and the page is too tall for a 1080p screen.
+ROW_ICON, ROW_HEIGHT = 18, 28
 # The line about a row: the least it may be squeezed to, and the most that one
 # may ask for before the picture beside it is made smaller. The scan decoder's
 # may wrap more, since its two buttons would take that room from the picture.
@@ -502,8 +503,10 @@ class OverlayTab(QWidget):
         for name, about in self._abouts.items():
             about.setText(tr(f"overlay.{name}_about"))
             about.setToolTip(tr(f"overlay.{name}_hint"))
+        self._show_decoder_about()
         for combo, prefix in ((self._start_when, "start"), (self._size_combo, "size"),
-                              (self._sound_combo, "sound")):
+                              (self._sound_combo, "sound"),
+                              (self._result_place_combo, "result_place")):
             for i in range(combo.count()):
                 combo.setItemText(i, tr(f"overlay.{prefix}_{combo.itemData(i)}"))
         for combo in self._places.values():
@@ -538,10 +541,13 @@ class OverlayTab(QWidget):
                 (self._put_back_btn, "put_all_back"), (self._arrange_on_label, "arrange_on"),
                 (self._arrange_as_label, "arrange_as"), (self._safety_full, "desc")):
             widget.setText(tr(f"overlay.{key}"))
+        self._result_place_label.setText(tr("sco.result_place"))
+        self._result_place_label.setToolTip(tr("overlay.result_place_hint"))
         for widget, key in (
                 (self._start_when, "start_when_hint"), (self._start_when_label, "start_when_hint"),
                 (self._set_area_btn, "set_scan_area_hint"),
                 (self._reset_area_btn, "reset_scan_area_hint"),
+                (self._result_place_combo, "result_place_hint"),
                 (self._sound_preview, "sound_preview_hint"),
                 (self._transparency_label, "transparency_hint"),
                 (self._transparency_slider, "transparency_hint"),
@@ -620,7 +626,8 @@ class OverlayTab(QWidget):
     def _line_up(self) -> None:
         """The two scan area buttons and the lists under them are one width,
         what the widest of them needs, so that their edges line up."""
-        ends = self._set_area_btn, self._reset_area_btn, *self._places.values()
+        ends = (self._set_area_btn, self._reset_area_btn, self._result_place_combo,
+                *self._places.values())
         width = max(control.sizeHint().width() for control in ends)
         for control in ends:
             control.setMinimumWidth(width)
@@ -795,6 +802,7 @@ class OverlayTab(QWidget):
         grid.setColumnStretch(1, 1)
         self._add_row(grid, AppSettings.SCO_SCAN_DECODER, self._area_controls(),
                       about_width=DECODER_ABOUT_WIDTH)
+        self._add_result_place_row(grid)
         self._add_row(grid, AppSettings.SCO_DRAWER)
         for name in (*SECTION_ICONS, LAYOUTS_TAB):
             self._add_row(grid, DRAWER_SECTION_PREFIX + name,
@@ -844,7 +852,7 @@ class OverlayTab(QWidget):
         grid.setRowMinimumHeight(row, ROW_HEIGHT)
 
     def _area_controls(self) -> QWidget:
-        """The end of the scan decoder's row: Set scan area, and Reset."""
+        """The end of the scan decoder's row: Set scan area and Reset."""
         self._set_area_btn, self._reset_area_btn = QPushButton(), QPushButton()
         controls = QWidget()
         row = QHBoxLayout(controls)
@@ -856,6 +864,45 @@ class OverlayTab(QWidget):
             button.clicked.connect(asks)
             row.addWidget(button)
         return controls
+
+    def _add_result_place_row(self, grid: QGridLayout) -> None:
+        """Under the scan decoder's row, inset as a tab's row is: where its
+        result shows (On HUD or In Tab, #746), in a list under Reset. On the
+        decoder's own row it made the page too wide for a small window."""
+        row = grid.rowCount()
+        self._result_place_label = QLabel()
+        cell = QHBoxLayout()
+        cell.setContentsMargins(TAB_INSET, 0, 0, 0)
+        cell.addWidget(self._result_place_label)
+        grid.addLayout(cell, row, 0)
+        self._result_place_combo = self._picker(
+            AppSettings.SCO_RESULT_PLACES, AppSettings.get_sco_result_place(),
+            self._on_result_place_picked)
+        line = QHBoxLayout()
+        line.addStretch(1)
+        line.addWidget(self._result_place_combo)
+        grid.addLayout(line, row, 1)
+        grid.setRowMinimumHeight(row, ROW_HEIGHT)
+
+    def _on_result_place_picked(self, place: str) -> None:
+        self._show_decoder_about()
+        self._save_pick(AppSettings.set_sco_result_place, place)
+
+    def set_result_place(self, place: str) -> None:
+        """Mirror the drawer's On HUD / In Tab pick (already saved) without
+        emitting ``options_changed``."""
+        combo = self._result_place_combo
+        combo.blockSignals(True)
+        combo.setCurrentIndex(max(0, combo.findData(place)))
+        combo.blockSignals(False)
+        self._show_decoder_about()
+        self.refresh_picture()
+
+    def _show_decoder_about(self) -> None:
+        """The scan decoder's line says where its result shows."""
+        tab = self._result_place_combo.currentData() == AppSettings.SCO_RESULT_PLACE_TAB
+        self._abouts[AppSettings.SCO_SCAN_DECODER].setText(
+            tr("overlay.scan_decoder_about_tab" if tab else "overlay.scan_decoder_about"))
 
     def _tab_controls(self, name: str) -> QWidget:
         """The end of a drawer tab's row: whether it sits in the drawer or in a
@@ -1102,7 +1149,8 @@ class OverlayTab(QWidget):
             position=AppSettings.get_sco_drawer_position(),
             opacity=self._transparency_slider.opacity(), size=self._size_combo.currentData(),
             area=area, tabs=in_drawer, decoder=decoder_on,
-            drawer=self._is_on(AppSettings.SCO_DRAWER), theme=self._theme_combo.currentData())
+            drawer=self._is_on(AppSettings.SCO_DRAWER), theme=self._theme_combo.currentData(),
+            on_hud=self._result_place_combo.currentData() != AppSettings.SCO_RESULT_PLACE_TAB)
 
     def set_sample_left(self, seconds: int) -> None:
         """The seconds the preview has left, as each one goes by, and 0 once it
@@ -1240,7 +1288,8 @@ class OverlayTab(QWidget):
             for control in (combo, self._gears.get(switch)):
                 if control is not None:
                     control.setEnabled(drawer_on and self._is_on(switch))
-        for widget in (self._set_area_btn, self._size_label, self._size_combo,
+        for widget in (self._set_area_btn, self._result_place_label, self._result_place_combo,
+                       self._size_label, self._size_combo,
                        self._watching_label, self._watching, self._watch_btn):
             widget.setEnabled(decoder_on)
         # The sound picker hangs under the "Play sound" switch.
@@ -1405,7 +1454,7 @@ class OverlayTab(QWidget):
         """Show the reader's status (one of ``sco_telemetry.STATUSES``) and the
         user.cfg files the switch could not change. A passphrase the game
         refused unfolds the box to paste one."""
-        if status == STATUS_PASSPHRASE != self._telemetry_status:
+        if status == STATUS_REFUSED != self._telemetry_status:
             self._telemetry_box.set_open(True)
         self._telemetry_status = status
         self._telemetry_cfg_failed = [str(path) for path in cfg_failed]
@@ -1421,7 +1470,7 @@ class OverlayTab(QWidget):
             summary = now
         self._telemetry_box.set_summary(summary)
         text = tr("overlay.telemetry_status", status=now)
-        if self._telemetry_status in (STATUS_NO_FEED, STATUS_UNREADABLE, STATUS_PASSPHRASE):
+        if self._telemetry_status in (STATUS_NO_FEED, STATUS_UNREADABLE, STATUS_REFUSED):
             text += "\n" + tr(STATUS_MESSAGES[self._telemetry_status])
         if self._telemetry_status == STATUS_LIVE and self._passphrase_source:
             if self._passphrase_source == PASTED_SOURCE:
@@ -1433,7 +1482,7 @@ class OverlayTab(QWidget):
             failed = "\n".join(self._telemetry_cfg_failed)
             text += "\n" + tr("overlay.telemetry_cfg_failed", files=failed)
         self._telemetry_status_label.setText(text)
-        self._passphrase_row.setVisible(self._telemetry_status == STATUS_PASSPHRASE
+        self._passphrase_row.setVisible(self._telemetry_status == STATUS_REFUSED
                                         or bool(self._passphrase_edit.text()))
 
     # -- saved layouts (#631) ------------------------------------------------

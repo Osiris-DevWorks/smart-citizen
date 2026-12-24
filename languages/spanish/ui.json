@@ -202,6 +202,10 @@
       "ht": "",
       "at": "Abrir el Plan de pruebas del tester: una lista de verificación de los cambios en esta versión, con seguimiento del progreso y un informe que puedes enviar."
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "Mira qué ha cambiado en esta versión de Smart Citizen."
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "Cambiar a la vista simplificada de un solo botón."
@@ -2562,6 +2566,22 @@
       "ht": "",
       "at": "Cerrar"
     },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Novedades de Smart Citizen {version}"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen siempre será gratis. Las donaciones cubren la firma de código, las actualizaciones tras cada parche y otros gastos."
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris y el equipo de ODW 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "Apoyar a Smart Citizen"
+    },
     "nothing_to_reset_title": {
       "ht": "Nada que restablecer",
       "at": ""
@@ -4450,6 +4470,18 @@
       "ht": "",
       "at": "Más cercano"
     },
+    "result_place": {
+      "ht": "",
+      "at": "Mostrar resultado"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "Muestra el resultado descifrado bajo el número del escaneo en tu HUD."
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "Muestra el resultado descifrado aquí, en la pestaña Minerales."
+    },
     "finder_no_location": {
       "ht": "",
       "at": "Indica «Estoy en» en la pestaña Mercancías, o marca «Activar la telemetría del juego», para ordenar por distancia."
@@ -5815,6 +5847,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "Lee las firmas de escaneo y muestra el tipo y la cantidad de depósitos bajo el número."
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "Lee las firmas de escaneo y muestra el tipo y la cantidad de depósitos en la pestaña Minerales."
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "En el HUD"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "En la pestaña"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "Dónde aparece el resultado descifrado: bajo el número del escaneo en tu HUD, o en la pestaña Minerales del overlay, útil cuando esa pestaña está en otro monitor."
     },
     "set_scan_area": {
       "ht": "",

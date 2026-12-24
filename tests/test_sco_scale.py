@@ -31,8 +31,8 @@ from src.gui.overlay_tab import OverlayTab
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE, DETACHED_MIN_SIZE
 from src.gui.sco_order import TICK_HEIGHT, StepSlider
 from src.gui.sco_overlay import (
-    CONTROLS_TAB, CRAFTING_CRAFT, CRAFTING_MODES, SECTION_ICONS, BlueprintDrawer, OverlayColors,
-    ScoOverlay,
+    ALERT_TEXT_SCALE, CONTROLS_TAB, CRAFTING_CRAFT, CRAFTING_MODES, SECTION_ICONS,
+    BlueprintDrawer, OverlayColors, ScoOverlay,
 )
 from src.gui.sco_tablet import Snapshot, TabletView, page_files
 from src.utils import uex_commodities as uc
@@ -790,6 +790,12 @@ def _pump(times=6):
         QApplication.processEvents()
 
 
+# How far apart the list of minerals may be drawn at one size of its window, by the way
+# that got there. A row of the tests' font is as tall at four scales in a row, so two of
+# them can fit two steps apart. In Windows' font it is one step at most.
+LIST_APART = 2.5 * SCALE_STEP
+
+
 def _undock(drawer, name, width=BASE_WIDTH, height=BASE_HEIGHT):
     drawer.detach_section(name, QRect(0, 0, BASE_WIDTH, BASE_HEIGHT))
     window = drawer._detached[name]
@@ -836,7 +842,28 @@ def test_every_tab_grows_with_its_window(drawer, name):
     assert texts and all(widget.font().pointSizeF() > 1.3 * small[1] for widget in texts)
     window.resize(BASE_WIDTH, BASE_HEIGHT)
     _pump()
-    assert window.scale == small[0]
+    assert abs(window.scale - small[0]) < (LIST_APART if name == "minerals" else 0.001)
+
+
+def test_a_scan_result_in_the_minerals_tab_grows_with_it(drawer):
+    """Its line (#746) has a style sheet of its own, so nothing else made it larger."""
+    line = drawer.scan_result
+    line.show_text("2 × Tungsten", QPoint(), hold_ms=60_000)
+
+    def text() -> float:
+        return line._label.font().pointSizeF()
+
+    small = text()
+    drawer.set_scale_with_window(True)
+    window = _undock(drawer, "minerals", 1900, 1060)
+    assert window.scale > 1.4 and text() == pytest.approx(small * window.scale, rel=0.01)
+    line.set_alerts({"bigger", "color"})                # its look changes while it shows
+    line.set_watched(True)
+    assert text() == pytest.approx(small * ALERT_TEXT_SCALE * window.scale, rel=0.01)
+    line.set_watched(False)
+    drawer.attach_section("minerals")
+    _pump()
+    assert text() == small
 
 
 @pytest.mark.parametrize("name", ["ship", "minerals"])
@@ -888,7 +915,8 @@ def test_a_tab_is_as_large_whichever_way_its_window_got_there(drawer, name, monk
         window.resize(*size)
         _pump()
         assert looks[0] <= 4, size
-        assert abs(seen.setdefault(size, window.scale) - window.scale) < 1.5 * SCALE_STEP, size
+        apart = LIST_APART if name == "minerals" else 1.5 * SCALE_STEP
+        assert abs(seen.setdefault(size, window.scale) - window.scale) < apart, size
         bars = [tree.verticalScrollBar() for tree in window.page.findChildren(ss.DrawerTree)
                 if tree.isVisible()] or [window.page._scroll.verticalScrollBar()]
         # It scrolls only where it is no larger than in the drawer.

@@ -28,7 +28,7 @@ def _profile(channel_dir, value):
     path.parent.mkdir(parents=True)
     path.write_text('<Attributes Version="1">\n'
                     ' <Attr name="GameTelemetryEnabled" value="1"/>\n'
-                    f' <Attr name="{st.PASSPHRASE_ATTRIBUTE}" value="{value}"/>\n'
+                    f' <Attr name="{st.TELEMETRY_ATTRIBUTE}" value="{value}"/>\n'
                     '</Attributes>\n', encoding="utf-8")
 
 
@@ -135,6 +135,8 @@ class TestReaderPassphrase:
         assert worker.wait(5000)
         assert statuses.count("passphrase") == 1
         assert not [r for r in caplog.records if "secret-1" in r.getMessage()]
+        # Nor anything about it at all (Osiris, 4.1.0).
+        assert not [r for r in caplog.records if "passphrase" in r.getMessage().lower()]
 
     def test_none_found_still_connects_for_4_10(self, qapp):
         answers = {None: [FakeStream([_frame()], block=True)]}
@@ -274,7 +276,7 @@ class TestTabs:
 
     def test_the_refused_passphrase_says_what_to_do(self, sections):
         for section in sections[:2]:
-            section.set_status(gt.STATUS_PASSPHRASE)
+            section.set_status(gt.STATUS_REFUSED)
             assert section.message == tr("sco.telemetry_passphrase")
 
 
@@ -318,7 +320,7 @@ class TestOverlayTab:
         from src.gui.overlay_tab import OverlayTab
         tab = OverlayTab()
         assert tab._passphrase_row.isHidden()
-        tab.set_telemetry_status(gt.STATUS_PASSPHRASE)
+        tab.set_telemetry_status(gt.STATUS_REFUSED)
         assert not tab._passphrase_row.isHidden()
         assert tr("sco.telemetry_passphrase") in tab._telemetry_status_label.text()
         changed = []

@@ -202,6 +202,10 @@
       "ht": "",
       "at": "Ouvrir le plan de test du testeur : une liste de contrôle des changements de cette version, avec suivi de la progression et un rapport à soumettre."
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "Voir ce qui a changé dans cette version de Smart Citizen."
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "Passer à la vue simplifiée à un seul bouton."
@@ -2562,6 +2566,22 @@
       "ht": "",
       "at": "Fermer"
     },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Nouveautés de Smart Citizen {version}"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen restera toujours gratuit. Les dons couvrent la signature du code, les mises à jour après chaque patch et les autres frais de fonctionnement."
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris & l'équipe ODW 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "Soutenir Smart Citizen"
+    },
     "nothing_to_reset_title": {
       "ht": "Rien à réinitialiser",
       "at": "Rien à réinitialiser"
@@ -4450,6 +4470,18 @@
       "ht": "",
       "at": "Plus proche"
     },
+    "result_place": {
+      "ht": "",
+      "at": "Afficher le résultat"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "Affiche le résultat décodé sous le nombre du scan sur votre HUD."
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "Affiche le résultat décodé ici, dans l'onglet Minéraux."
+    },
     "finder_no_location": {
       "ht": "",
       "at": "Indiquez « Je suis à » dans l'onglet Marchandises, ou activez « Activer la télémétrie du jeu », pour trier par distance."
@@ -5815,6 +5847,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "Lit les signatures de scan et affiche le type et le nombre de gisements sous le nombre."
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "Lit les signatures de scan et affiche le type et le nombre de gisements dans l'onglet Minéraux."
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "Sur le HUD"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "Dans l'onglet"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "Où s'affiche le résultat décodé : sous le nombre du scan sur votre HUD, ou dans l'onglet Minéraux de l'overlay, pratique quand cet onglet est sur un autre écran."
     },
     "set_scan_area": {
       "ht": "",

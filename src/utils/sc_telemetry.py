@@ -61,7 +61,7 @@ USER_CFG_LINES = (
 )
 
 # The setting in a channel's profile that holds the telemetry passphrase.
-PASSPHRASE_ATTRIBUTE = "GameTelemetryPassphrase"
+TELEMETRY_ATTRIBUTE = "GameTelemetryPassphrase"
 # The gRPC metadata the passphrase goes in.
 PASSPHRASE_HEADER = "authorization"
 # Where a passphrase came from, when it is not a channel's profile.
@@ -601,7 +601,7 @@ def read_profile_passphrase(channel_dir) -> Optional[str]:
     """The telemetry passphrase the game saved in a channel's profile, or
     None when there is none (telemetry never turned on there) or the file
     cannot be read."""
-    return read_profile_attribute(channel_dir, PASSPHRASE_ATTRIBUTE)
+    return read_profile_attribute(channel_dir, TELEMETRY_ATTRIBUTE)
 
 
 def profile_passphrases(install_root, first_channel: str = "") -> list[tuple[str, str]]:
