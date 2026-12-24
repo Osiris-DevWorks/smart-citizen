@@ -266,7 +266,7 @@ def test_each_rows_line_has_the_room_its_own_row_leaves(tab):
     tab.show()
     QApplication.processEvents()
     minerals = PREFIX + "minerals"
-    ends = {"scan_decoder": tab._result_place_combo, minerals: tab._places[minerals],
+    ends = {"scan_decoder": tab._set_area_btn, minerals: tab._places[minerals],
             "drawer": None, PREFIX + LAYOUTS_TAB: None}
     widths = {name: tab._abouts[name].width() for name in ends}
     assert widths["drawer"] == widths[PREFIX + LAYOUTS_TAB] > widths[minerals]

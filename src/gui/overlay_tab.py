@@ -504,6 +504,8 @@ class OverlayTab(QWidget):
                 (self._put_back_btn, "put_all_back"), (self._arrange_on_label, "arrange_on"),
                 (self._arrange_as_label, "arrange_as"), (self._safety_full, "desc")):
             widget.setText(tr(f"overlay.{key}"))
+        self._result_place_label.setText(tr("sco.result_place"))
+        self._result_place_label.setToolTip(tr("overlay.result_place_hint"))
         for widget, key in (
                 (self._start_when, "start_when_hint"), (self._start_when_label, "start_when_hint"),
                 (self._set_area_btn, "set_scan_area_hint"),
@@ -586,7 +588,8 @@ class OverlayTab(QWidget):
     def _line_up(self) -> None:
         """The two scan area buttons and the lists under them are one width,
         what the widest of them needs, so that their edges line up."""
-        ends = self._set_area_btn, self._reset_area_btn, *self._places.values()
+        ends = (self._set_area_btn, self._reset_area_btn, self._result_place_combo,
+                *self._places.values())
         width = max(control.sizeHint().width() for control in ends)
         for control in ends:
             control.setMinimumWidth(width)
@@ -761,6 +764,7 @@ class OverlayTab(QWidget):
         grid.setColumnStretch(1, 1)
         self._add_row(grid, AppSettings.SCO_SCAN_DECODER, self._area_controls(),
                       about_width=DECODER_ABOUT_WIDTH)
+        self._add_result_place_row(grid)
         self._add_row(grid, AppSettings.SCO_DRAWER)
         for name in (*SECTION_ICONS, LAYOUTS_TAB):
             self._add_row(grid, DRAWER_SECTION_PREFIX + name,
@@ -796,23 +800,37 @@ class OverlayTab(QWidget):
         grid.setRowMinimumHeight(row, ROW_HEIGHT)
 
     def _area_controls(self) -> QWidget:
-        """The end of the scan decoder's row: where its result shows (On HUD
-        or In Tab, #746), Set scan area, and Reset."""
+        """The end of the scan decoder's row: Set scan area and Reset."""
         self._set_area_btn, self._reset_area_btn = QPushButton(), QPushButton()
         controls = QWidget()
         row = QHBoxLayout(controls)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(6)
-        self._result_place_combo = self._picker(
-            AppSettings.SCO_RESULT_PLACES, AppSettings.get_sco_result_place(),
-            self._on_result_place_picked)
-        row.addWidget(self._result_place_combo)
         for button, asks in ((self._set_area_btn, self.scan_area_requested),
                              (self._reset_area_btn, self.scan_area_reset_requested)):
             button.setStyleSheet(f"font-weight: bold; padding: 3px {BUTTON_GAP}px;")
             button.clicked.connect(asks)
             row.addWidget(button)
         return controls
+
+    def _add_result_place_row(self, grid: QGridLayout) -> None:
+        """Under the scan decoder's row, inset as a tab's row is: where its
+        result shows (On HUD or In Tab, #746), in a list under Reset. On the
+        decoder's own row it made the page too wide for a small window."""
+        row = grid.rowCount()
+        self._result_place_label = QLabel()
+        cell = QHBoxLayout()
+        cell.setContentsMargins(TAB_INSET, 0, 0, 0)
+        cell.addWidget(self._result_place_label)
+        grid.addLayout(cell, row, 0)
+        self._result_place_combo = self._picker(
+            AppSettings.SCO_RESULT_PLACES, AppSettings.get_sco_result_place(),
+            self._on_result_place_picked)
+        line = QHBoxLayout()
+        line.addStretch(1)
+        line.addWidget(self._result_place_combo)
+        grid.addLayout(line, row, 1)
+        grid.setRowMinimumHeight(row, ROW_HEIGHT)
 
     def _on_result_place_picked(self, place: str) -> None:
         self._show_decoder_about()
@@ -1223,7 +1241,7 @@ class OverlayTab(QWidget):
             for control in (combo, self._gears.get(switch)):
                 if control is not None:
                     control.setEnabled(drawer_on and self._is_on(switch))
-        for widget in (self._set_area_btn, self._result_place_combo,
+        for widget in (self._set_area_btn, self._result_place_label, self._result_place_combo,
                        self._size_label, self._size_combo,
                        self._watching_label, self._watching, self._watch_btn):
             widget.setEnabled(decoder_on)
