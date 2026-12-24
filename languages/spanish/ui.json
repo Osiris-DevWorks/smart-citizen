@@ -5601,6 +5601,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "Alejar"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "Equipamiento"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · Desde Battlestations"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "Tu equipamiento"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "Equipamiento de serie · Desde Battlestations"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "Guarda un equipamiento en Battlestations para ver el tuyo"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "Cañones"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "Misiles"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "Escudo"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "Casco"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds} balas"
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} PV"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "de {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "PV del escudo"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "Velocidad máxima"
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "Nombre del equipamiento"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "Armas"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "fijación {range}"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} PV"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "Alcance"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "Salva máx."
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "Regen."
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "Blindaje"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "{regen}/s"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} alfa"
     }
   },
   "overlay": {

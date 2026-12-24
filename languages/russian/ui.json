@@ -5365,6 +5365,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "Уменьшить"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "Оснащение"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · Из Battlestations"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "Ваше оснащение"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "Стандартное оснащение · Из Battlestations"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "Сохраните оснащение в Battlestations, чтобы увидеть своё"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "Орудия"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "Ракеты"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "Щит"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "Корпус"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds} патр."
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} ОП"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "из {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "ОП щита"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "Макс. скорость"
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "Название оснащения"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "Оружие"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "захват {range}"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} ОП"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "Дальность"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "Макс. залп"
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "Реген."
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "Броня"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "{regen}/с"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} альфа"
     }
   },
   "overlay": {

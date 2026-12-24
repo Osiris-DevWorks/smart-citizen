@@ -5365,6 +5365,110 @@
     "tablet_zoom_out": {
       "ht": "Zoom out",
       "at": ""
+    },
+    "loadout_heading": {
+      "ht": "Loadout",
+      "at": ""
+    },
+    "loadout_saved": {
+      "ht": "{name} · From Battlestations",
+      "at": ""
+    },
+    "loadout_unnamed": {
+      "ht": "Your loadout",
+      "at": ""
+    },
+    "loadout_stock": {
+      "ht": "Stock fit · From Battlestations",
+      "at": ""
+    },
+    "loadout_hint": {
+      "ht": "Save a loadout in Battlestations to see yours",
+      "at": ""
+    },
+    "loadout_guns": {
+      "ht": "Guns",
+      "at": ""
+    },
+    "loadout_missiles": {
+      "ht": "Missiles",
+      "at": ""
+    },
+    "loadout_shield": {
+      "ht": "Shield",
+      "at": ""
+    },
+    "loadout_hull": {
+      "ht": "Hull",
+      "at": ""
+    },
+    "loadout_weapon": {
+      "ht": "{count}× {size}{name}",
+      "at": ""
+    },
+    "loadout_ammo": {
+      "ht": "{rounds} rds",
+      "at": ""
+    },
+    "telemetry_shield_hp": {
+      "ht": "{now} / {most} HP",
+      "at": ""
+    },
+    "telemetry_top_speed": {
+      "ht": "of {speed} {mode}",
+      "at": ""
+    },
+    "readings_shield_hp": {
+      "ht": "Shield HP",
+      "at": ""
+    },
+    "readings_top_speed": {
+      "ht": "Top speed",
+      "at": ""
+    },
+    "readings_loadout_source": {
+      "ht": "Loadout name",
+      "at": ""
+    },
+    "readings_loadout_weapons": {
+      "ht": "Weapons",
+      "at": ""
+    },
+    "loadout_lock": {
+      "ht": "{range} lock",
+      "at": ""
+    },
+    "loadout_hp": {
+      "ht": "{hp} HP",
+      "at": ""
+    },
+    "loadout_dps": {
+      "ht": "DPS",
+      "at": ""
+    },
+    "loadout_range": {
+      "ht": "Range",
+      "at": ""
+    },
+    "loadout_salvo": {
+      "ht": "Max salvo",
+      "at": ""
+    },
+    "loadout_regen": {
+      "ht": "Regen",
+      "at": ""
+    },
+    "loadout_armor": {
+      "ht": "Armor",
+      "at": ""
+    },
+    "loadout_regen_value": {
+      "ht": "{regen}/s",
+      "at": ""
+    },
+    "loadout_alpha": {
+      "ht": "{alpha} alpha",
+      "at": ""
     }
   },
   "overlay": {

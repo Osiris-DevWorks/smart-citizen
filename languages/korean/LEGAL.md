@@ -47,7 +47,7 @@ Smart Citizen은 **로컬 데스크톱 애플리케이션**입니다. 편집 내
 
 ### 네트워크로 전송되는 것
 
-Smart Citizen은 다음 일곱 가지 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
+Smart Citizen은 다음 여덟 가지 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
 
 - **업데이트 확인** — 설치된 버전을 최신 GitHub 릴리스와 비교하기 위해 약 6시간마다 `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest`로 작은 인증 없는 요청을 보냅니다. 릴리스 메타데이터(태그 이름, 릴리스 URL)만 반환되며, Smart Citizen 상태는 전송되지 않습니다.
 - **언어 다운로드** — 영어가 아닌 언어로 전환하면, Smart Citizen이 구성된 URL에서 해당 언어의 커뮤니티 번역 `global.ini`를 다운로드합니다(기본값은 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 저장소). 다운로드는 로컬에 캐시되며, 컴퓨터에서 아무것도 전송되지 않습니다.
@@ -56,6 +56,7 @@ Smart Citizen은 다음 일곱 가지 상황에서만 외부로 나가는 네트
 - **SCO 상품 탭 가격** — 오버레이가 상품 섹션을 켠 채로 실행되는 동안 Smart Citizen은 [UEX](https://uexcorp.space) API(`api.uexcorp.uk`)에서 상품 가격, 거래 터미널, 함선 적재 크기를 최대 한 시간에 한 번 또는 새로 고침을 누를 때 내려받습니다. 현재 위치를 설정하거나 가까운 순으로 정렬하면 거래 터미널 쌍 사이의 거리도 UEX에 요청하며(쌍마다 작은 요청 하나) 30일 동안 보관합니다. 요청에는 앱 이름과 버전, 터미널 번호만 담기며 잔액, 함선, 위치는 PC에 남습니다. 모든 것은 로컬에 캐시됩니다. 멈추려면 오버레이 탭에서 상품 섹션을 끄세요.
 - **SCO 이그제큐티브 격납고 타이머** — 오버레이가 정보 섹션을 켠 채로 실행되는 동안 Smart Citizen은 격납고 타이머 설정을 [exec.xyxyll.com](https://exec.xyxyll.com)(Xyxyll의 이그제큐티브 격납고 타이머, MIT 라이선스)에서 최대 6시간에 한 번 읽습니다. 앱 이름과 버전만 담은 단순한 요청 한 번이며, 컴퓨터의 정보는 전송되지 않습니다. 설정은 로컬에 캐시되며, 위의 세계 시계는 PC의 시계만 사용합니다. 중지하려면 오버레이 탭에서 정보 섹션을 끄세요.
 - **Battlestations 계정 연결** — 오버레이 탭에서 **계정 연결**을 클릭한 경우에만. 브라우저에서 Battlestations(`battlestations.osiris-devworks.com`, Osiris DevWorks 제작)가 열리고, Discord로 로그인한 뒤 허용을 누릅니다. Smart Citizen은 Discord 로그인 정보를 보지 않습니다. 그 뒤 Windows 계정으로 암호화된 연결 키를 보관하며, 이 키는 설정 백업이나 Smart Sync에 포함되지 않습니다. 연결된 동안 리졸버는 표시 중인 채굴선에 저장한 로드아웃을 세션마다 함선당 한 번 `api-battlestations.osiris-devworks.com`에 요청합니다. 요청에는 키와 함선 이름만 담깁니다. 오버레이 탭의 **연결 해제** 또는 웹사이트의 연결된 앱에서 키를 삭제할 수 있습니다.
+- **함선 탭 로드아웃** — 오버레이가 실행 중이고 함선 탭과 게임 텔레메트리가 켜져 있을 때만. 세션마다 어떤 함선을 처음 조종할 때 Smart Citizen이 `api-battlestations.osiris-devworks.com`에 그 함선의 로드아웃을 요청합니다. 연결되어 있으면 저장한 로드아웃, 아니면 기본 장비입니다. 요청에는 함선 이름만, 연결되어 있으면 연결 키도 담깁니다. 멈추려면 함선 탭을 끄세요.
 
 ### Smart Citizen 오버레이
 

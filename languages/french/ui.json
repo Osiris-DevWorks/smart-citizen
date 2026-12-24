@@ -5601,6 +5601,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "Zoom arrière"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "Équipement"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · Depuis Battlestations"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "Votre équipement"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "Équipement d'origine · Depuis Battlestations"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "Enregistrez un équipement dans Battlestations pour voir le vôtre"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "Canons"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "Missiles"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "Bouclier"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "Coque"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds} cartouches"
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} PV"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "sur {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "PV du bouclier"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "Vitesse max."
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "Nom de l'équipement"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "Armes"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "verrouillage {range}"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} PV"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "Portée"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "Salve max."
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "Régén."
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "Blindage"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "{regen}/s"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} alpha"
     }
   },
   "overlay": {

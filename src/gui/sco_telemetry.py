@@ -39,6 +39,7 @@ from __future__ import annotations
 
 import math
 import time
+from html import escape as html_escape
 from types import SimpleNamespace
 from typing import Callable, Optional
 
@@ -52,6 +53,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.utils import exec_hangar
+from src.utils.battlestations import MISSILE, gun_range
 from src.utils.exec_hangar import HangarTiming, countdown_text, hangar_state
 from src.utils.i18n import current_language, tr
 from src.utils.resource_path import get_resource_path
@@ -838,6 +840,11 @@ class ShipSection(_TelemetrySection):
     QUANTUM_ROWS = ("arrives", "distance")
     QUANTUM_BARS = ("spool", "calibration")
     QUANTUM_UNDER_WAY = ("aligning", "traveling", "cooldown")
+    # The Loadout group (5.0.0): the loadout Battlestations has for the hull.
+    LOADOUT_ROWS = ("guns", "missiles", "shield", "hull")
+    # Each row's two readouts, laid out in two columns as Power is.
+    LOADOUT_CELLS = {"guns": ("dps", "range"), "missiles": ("missiles", "salvo"),
+                     "shield": ("shield", "regen"), "hull": ("hull", "armor")}
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -924,12 +931,60 @@ class ShipSection(_TelemetrySection):
             self.register("power", name, caption, value)
         self.body_layout.addLayout(self._power_grid)
         self.register("power", "", self._power_heading)
+
+        self._loadout = None
+        self._link_color = ""
+        self._loadout_box, loadout = self.group(self.body_layout)
+        self._loadout_heading = self.heading(loadout)
+        self._loadout_source = _secondary()
+        self._loadout_source.setWordWrap(True)
+        loadout.addWidget(self._loadout_source)
+        # Fixed words with a link, never a name from Battlestations: those go
+        # in plain labels.
+        self._loadout_hint = QLabel()
+        self._loadout_hint.setObjectName(LOADOUT_HINT_NAME)
+        self._loadout_hint.setTextFormat(Qt.TextFormat.RichText)
+        self._loadout_hint.setOpenExternalLinks(True)
+        self._loadout_hint.setWordWrap(True)
+        self._loadout_hint.setProperty("role", "secondary")
+        loadout.addWidget(self._loadout_hint)
+        self._loadout_grid = QGridLayout()
+        self._loadout_grid.setHorizontalSpacing(10)
+        self._loadout_grid.setVerticalSpacing(2)
+        self._loadout_cells: dict[str, tuple[QLabel, QLabel]] = {}
+        for row, name in enumerate(self.LOADOUT_ROWS):
+            for column, cell in enumerate(self.LOADOUT_CELLS[name]):
+                caption, value = _secondary(), _PlainLabel(DASH)
+                self._loadout_grid.addWidget(caption, row, column * 2)
+                self._loadout_grid.addWidget(value, row, column * 2 + 1)
+                self._loadout_cells[cell] = (caption, value)
+        loadout.addLayout(self._loadout_grid)
+        loadout.addSpacing(6)
+        self._weapons_caption = _secondary()
+        loadout.addWidget(self._weapons_caption)
+        self._weapons_grid = QGridLayout()
+        self._weapons_grid.setHorizontalSpacing(10)
+        self._weapons_grid.setVerticalSpacing(2)
+        self._weapons_grid.setColumnStretch(0, 1)
+        loadout.addLayout(self._weapons_grid)
+        self._weapon_labels: list[QLabel] = []
+
         self.body_layout.addStretch()
+        self.refresh()
+
+    def set_loadout(self, loadout) -> None:
+        """The loadout Battlestations has for the hull the player is in
+        (``battlestations.ShipLoadout``), or None to show none."""
+        if loadout == self._loadout:
+            return
+        self._loadout = loadout
         self.refresh()
 
     def apply_colors(self, colors) -> None:
         super().apply_colors(colors)
         self._maker.set_colors(colors)
+        self._link_color = colors.accent
+        self.refresh()
 
     def message_text(self) -> str:
         message = super().message_text()
@@ -958,10 +1013,13 @@ class ShipSection(_TelemetrySection):
             speed_caption = tr("sco.readings_speed")
         else:
             speed_caption = DASH
+        top = self._top_speed_text(ship)
+        if top:
+            speed_caption = top if speed_caption == DASH else f"{speed_caption}\n{top}"
         self._speed.setText(speed)
         self._speed_caption.setText(speed_caption)
         self._shields.setText(percent(ship.shields))
-        self._shields_caption.setText(tr("sco.telemetry_shields"))
+        self._shields_caption.setText(self._shield_caption(ship))
         self._rose.set_faces(ship.shield_faces)
         self._rose.set_ship(ship.class_name)
         self._rose.setVisible(bool(ship.shield_faces) and self.picked("shields", "faces"))
@@ -971,6 +1029,7 @@ class ShipSection(_TelemetrySection):
             captions[name].setText(tr(caption_key(name)))
             bars[name].set_level(level)
             figures[name].setText(percent(level))
+        self._fill_loadout()
         self._lights_heading.setText(tr("sco.telemetry_lights"))
         self._fill_lights(ship.lights)
         self._state_heading.setText(tr("sco.telemetry_ship_state"))
@@ -1038,6 +1097,110 @@ class ShipSection(_TelemetrySection):
         if ship.quantum_destination and ship.quantum_state != "cooldown":
             text += f" → {ship.quantum_destination}"
         return text
+
+    def _top_speed_text(self, ship) -> str:
+        """``of 226 SCM``: the loadout's top speed in the mode flown (NAV in
+        NAV mode, else SCM), or "" without one."""
+        loadout = self._loadout
+        if loadout is None or not self.picked("speed", "top"):
+            return ""
+        nav = (ship.master_mode or "").casefold() == "nav"
+        top = loadout.nav if nav else loadout.scm
+        if top is None:
+            return ""
+        return tr("sco.telemetry_top_speed", speed=number(top), mode="NAV" if nav else "SCM")
+
+    def _shield_caption(self, ship) -> str:
+        """``Shields`` over ``4,320 / 6,000 HP`` with the loadout's shield
+        pool, else ``Shields``."""
+        name = tr("sco.telemetry_shields")
+        loadout = self._loadout
+        if loadout is None or loadout.shield_hp is None or ship.shields is None \
+                or not self.picked("shields", "hp"):
+            return name
+        pool = tr("sco.telemetry_shield_hp", now=number(loadout.shield_hp * ship.shields),
+                  most=number(loadout.shield_hp))
+        return f"{name}\n{pool}"
+
+    def _fill_loadout(self) -> None:
+        """The Loadout group: the saved loadout's name or Stock fit, the
+        totals and one line per weapon. Hidden without an answer."""
+        loadout = self._loadout
+        shown = loadout is not None and self.picked("loadout")
+        self._loadout_box.setVisible(shown)
+        if not shown:
+            return
+        self._loadout_heading.setText(tr("sco.loadout_heading"))
+        if loadout.saved:
+            source = tr("sco.loadout_saved", name=loadout.name or tr("sco.loadout_unnamed"))
+        else:
+            source = tr("sco.loadout_stock")
+        self._loadout_source.setText(source)
+        self._loadout_source.setVisible(self.picked("loadout", "source"))
+        hint = not loadout.saved and self.picked("loadout", "source")
+        self._loadout_hint.setVisible(hint)
+        if hint:
+            self._loadout_hint.setText(
+                f'<a href="{html_escape(loadout.build_url())}" '
+                f'style="color: {self._link_color or "inherit"};">'
+                f'{html_escape(tr("sco.loadout_hint"))}</a>')
+        reach = gun_range(loadout)
+        values = {
+            "dps": number(loadout.gun_dps) if loadout.guns else "",
+            "range": distance_text(reach) if reach else "",
+            "missiles": str(loadout.missiles) if loadout.missiles else "",
+            "salvo": number(loadout.missile_salvo) if loadout.missiles else "",
+            "shield": tr("sco.loadout_hp", hp=number(loadout.shield_hp))
+            if loadout.shield_hp is not None else "",
+            "regen": tr("sco.loadout_regen_value", regen=number(loadout.shield_regen))
+            if loadout.shield_hp is not None and loadout.shield_regen is not None else "",
+            "hull": tr("sco.loadout_hp", hp=number(loadout.hull_hp))
+            if loadout.hull_hp is not None else "",
+            "armor": number(loadout.armor_hp) if loadout.armor_hp is not None else "",
+        }
+        for name in self.LOADOUT_ROWS:
+            picked = self.picked("loadout", name)
+            for cell in self.LOADOUT_CELLS[name]:
+                caption, value = self._loadout_cells[cell]
+                caption.setText(tr(f"sco.loadout_{cell}"))
+                value.setText(values[cell])
+                cell_shown = picked and bool(values[cell])
+                caption.setVisible(cell_shown)
+                value.setVisible(cell_shown)
+        weapons = loadout.weapons if self.picked("loadout", "weapons") else ()
+        self._weapons_caption.setVisible(bool(weapons))
+        self._weapons_caption.setText(tr("sco.readings_loadout_weapons"))
+        self._fill_weapons(weapons)
+
+    def _fill_weapons(self, weapons) -> None:
+        """One line a weapon: ``2× S3 CF-337 Panther Repeater`` and its range
+        (a missile's lock range), its alpha and magazine in the tooltip; the
+        labels made again only when the count changes."""
+        needed = len(weapons) * 2
+        while len(self._weapon_labels) < needed:
+            name, reach = _secondary(), _PlainLabel()
+            name.setWordWrap(True)
+            reach.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignTop)
+            row = len(self._weapon_labels) // 2
+            self._weapons_grid.addWidget(name, row, 0)
+            self._weapons_grid.addWidget(reach, row, 1)
+            self._weapon_labels.extend((name, reach))
+        for index, label in enumerate(self._weapon_labels):
+            label.setVisible(index < needed)
+        for row, weapon in enumerate(weapons):
+            name, reach = self._weapon_labels[row * 2: row * 2 + 2]
+            size = f"S{weapon.size} " if weapon.size else ""
+            name.setText(tr("sco.loadout_weapon", count=weapon.count, size=size,
+                            name=weapon.name))
+            text = distance_text(weapon.range) if weapon.range else ""
+            if text and weapon.kind == MISSILE:
+                text = tr("sco.loadout_lock", range=text)
+            reach.setText(text)
+            tip = tr("sco.loadout_alpha", alpha=number(weapon.alpha))
+            if weapon.ammo:
+                tip = f"{tip} · {tr('sco.loadout_ammo', rounds=number(weapon.ammo))}"
+            name.setToolTip(tip)
+            reach.setToolTip(tip)
 
     def _fill_quantum(self, ship) -> None:
         """The quantum group, while a jump is spooling, under way or cooling
@@ -1513,6 +1676,11 @@ class InfoSection(_TelemetrySection):
 
 # -- which readings each tab shows (4.0.0) ------------------------------------
 
+# The one rich-text label on the telemetry tabs: fixed words and a link built
+# here, never text from the game or Battlestations.
+LOADOUT_HINT_NAME = "loadout_hint"
+
+
 def _rows(names, key: Callable[[str], str]) -> tuple:
     return tuple((name, key(name)) for name in names)
 
@@ -1526,9 +1694,11 @@ READINGS = {
     "ship": (
         ("header", "sco.readings_name_mode", _NAME_MODE),
         ("speed", "sco.readings_speed", (("speed", "sco.readings_speed"),
-                                         ("g_force", "sco.readings_g_force"))),
+                                         ("g_force", "sco.readings_g_force"),
+                                         ("top", "sco.readings_top_speed"))),
         ("shields", "sco.telemetry_shields", (("total", "sco.readings_shield_total"),
-                                              ("faces", "sco.readings_shield_faces"))),
+                                              ("faces", "sco.readings_shield_faces"),
+                                              ("hp", "sco.readings_shield_hp"))),
         ("levels", "sco.readings_levels",
          _rows(LEVEL_BARS, lambda name: f"sco.telemetry_level_{name}")),
         ("lights", "sco.telemetry_lights", ()),
@@ -1539,6 +1709,10 @@ READINGS = {
                lambda name: f"sco.telemetry_quantum_{name}")),
         ("power", "sco.telemetry_power",
          _rows(POWER_SYSTEMS, lambda name: f"sco.telemetry_power_{name}")),
+        ("loadout", "sco.loadout_heading",
+         (("source", "sco.readings_loadout_source"),)
+         + _rows(ShipSection.LOADOUT_ROWS, lambda name: f"sco.loadout_{name}")
+         + (("weapons", "sco.readings_loadout_weapons"),)),
     ),
     "player": (
         ("header", "sco.readings_name_mode", _NAME_MODE),

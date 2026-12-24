@@ -5601,6 +5601,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "Riduci"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "Equipaggiamento"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · Da Battlestations"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "Il tuo equipaggiamento"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "Equipaggiamento di serie · Da Battlestations"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "Salva un equipaggiamento in Battlestations per vedere il tuo"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "Cannoni"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "Missili"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "Scudo"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "Scafo"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds} colpi"
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} PS"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "su {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "PS dello scudo"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "Velocità massima"
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "Nome dell'equipaggiamento"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "Armi"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "aggancio {range}"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} PS"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "Portata"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "Salva max"
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "Rigen."
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "Corazza"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "{regen}/s"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} alfa"
     }
   },
   "overlay": {

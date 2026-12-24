@@ -310,6 +310,125 @@ def crafted_bonus(head: dict) -> float:
     return crafted / stock if crafted and stock else 1.0
 
 
+# -- the Ship tab's Loadout group (5.0.0) ----------------------------------
+
+GUN = "gun"
+MISSILE = "missile"
+
+
+@dataclass(frozen=True)
+class WeaponLine:
+    """Weapons of one name on the loadout: how many, their size and kind
+    (:data:`GUN` or :data:`MISSILE`), one's alpha, its magazine and its
+    range in metres (a gun's reach, a missile's lock range)."""
+    count: int
+    size: Optional[int]
+    kind: str
+    name: str
+    alpha: Optional[float]
+    ammo: Optional[int]
+    range: Optional[float] = None
+
+
+@dataclass(frozen=True)
+class ShipLoadout:
+    """What the Ship tab shows from Battlestations' answer for a hull: the
+    player's saved loadout (``saved``, with its name) or the stock fit.
+    Each figure is None where the answer has none."""
+    saved: bool
+    name: str
+    slug: str
+    guns: int
+    gun_dps: Optional[float]
+    gun_alpha: Optional[float]
+    missiles: int
+    missile_salvo: Optional[float]
+    shield_hp: Optional[float]
+    shield_regen: Optional[float]
+    hull_hp: Optional[float]
+    armor_hp: Optional[float]
+    scm: Optional[float]
+    nav: Optional[float]
+    weapons: tuple = ()
+
+    def build_url(self) -> str:
+        """Battlestations' Crucible on this hull, to save a loadout there."""
+        if not self.slug:
+            return WEB_URL
+        return f"{WEB_URL}/crucible/ship/{urllib.parse.quote(self.slug, safe='')}"
+
+
+def _figure(value) -> Optional[float]:
+    return float(value) if isinstance(value, (int, float)) and not isinstance(value, bool) \
+        and value >= 0 else None
+
+
+def _count(value) -> int:
+    return int(value) if isinstance(value, (int, float)) and value > 0 else 0
+
+
+def _part(block, key) -> Optional[float]:
+    return _figure(block.get(key)) if isinstance(block, dict) else None
+
+
+def _weapon_lines(weapons) -> tuple:
+    """The loadout's weapons, one line per kind, size and name, guns first,
+    then the biggest; the readout lists one entry per weapon."""
+    counts: dict = {}
+    facts: dict = {}
+    for weapon in weapons if isinstance(weapons, list) else []:
+        if not isinstance(weapon, dict) or not weapon.get("name"):
+            continue
+        kind = MISSILE if weapon.get("kind") == MISSILE else GUN
+        size = weapon.get("size") if isinstance(weapon.get("size"), int) else None
+        key = (kind, size, str(weapon["name"]))
+        counts[key] = counts.get(key, 0) + 1
+        facts.setdefault(key, (_figure(weapon.get("alpha")), _count(weapon.get("ammo")) or None,
+                               _figure(weapon.get("range")) or None))
+    lines = [WeaponLine(count, size, kind, name, *facts[kind, size, name])
+             for (kind, size, name), count in counts.items()]
+    lines.sort(key=lambda line: (line.kind != GUN, -(line.size or 0), line.name))
+    return tuple(lines)
+
+
+def ship_loadout(answer: Optional[dict]) -> Optional[ShipLoadout]:
+    """The Ship tab's loadout in *answer* (:func:`ship_readout`), or None
+    when it carries no readout."""
+    if not isinstance(answer, dict):
+        return None
+    readout = _readout_of(answer)
+    if "guns" not in readout and "weapons" not in readout:
+        return None
+    guns, ordnance = readout.get("guns"), readout.get("ordnance")
+    shield, armor = readout.get("shield"), readout.get("armor")
+    speeds = readout.get("performance")
+    saved = is_saved_loadout(answer)
+    return ShipLoadout(
+        saved=saved,
+        name=str(answer.get("loadout_name") or "") if saved else "",
+        slug=str(answer.get("slug") or ""),
+        guns=_count(guns.get("count")) if isinstance(guns, dict) else 0,
+        gun_dps=_part(guns, "dps"),
+        gun_alpha=_part(guns, "alpha"),
+        missiles=_count(ordnance.get("count")) if isinstance(ordnance, dict) else 0,
+        missile_salvo=_part(ordnance, "max_salvo"),
+        shield_hp=_part(shield, "hp") or None,
+        shield_regen=_part(shield, "regen"),
+        hull_hp=_part(armor, "hull_hp"),
+        armor_hp=_part(armor, "armor_hp"),
+        scm=_part(speeds, "scm") or None,
+        nav=_part(speeds, "nav") or None,
+        weapons=_weapon_lines(readout.get("weapons")),
+    )
+
+
+def gun_range(loadout: ShipLoadout) -> Optional[float]:
+    """The shortest gun range on *loadout*, in metres: inside it every gun
+    reaches. None when no gun carries a range (an older readout)."""
+    ranges = [line.range for line in loadout.weapons if line.kind == GUN and line.range]
+    return min(ranges) if ranges else None
+
+
 # -- keeping the token -----------------------------------------------------
 
 _PROTECTED = "dpapi:"

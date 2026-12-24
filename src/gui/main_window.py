@@ -2,6 +2,7 @@
 import logging
 import os
 import sys
+import time
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -254,6 +255,9 @@ _MENU_PAD = "\u00a0"
 # only list the scan can draw from: _channels_to_scan builds the queue from it
 # and _start_next_blueprint_scan refuses anything that is not in it.
 _SCANNED_CHANNELS = (AppSettings.CHANNEL_LIVE, AppSettings.CHANNEL_HOTFIX)
+
+# How long a failed Battlestations ask waits before it is asked again (5.0.0).
+BS_RETRY_S = 60.0
 
 # What MainWindow._stop_workers_for_close logs for a worker still running
 # past its bound, by the attribute that holds it. The extractions' text is the
@@ -1284,6 +1288,7 @@ class MainWindow(QMainWindow):
         self._bs_loadout_worker = None
         self._bs_unlink_worker = None
         self._bs_answers: dict = {}
+        self._bs_failed: dict = {}      # hull -> when its last ask failed
         self._bs_pending = ""
         # The Info tab's Executive Hangar timer: the timing read from
         # exec.xyxyll.com (None: not loaded yet, the tab counts from the
@@ -10269,15 +10274,19 @@ class MainWindow(QMainWindow):
         self._reap_worker(self._bs_unlink_worker)
         self._bs_unlink_worker = None
 
-    def _want_battlestations_loadout(self, hull: str):
-        """The Resolver shows *hull*: ask Battlestations once a session for
-        the mining loadout the player saved for it, while linked."""
+    def _want_battlestations_loadout(self, hull: str, for_ship_tab: bool = False):
+        """Ask Battlestations once a session for *hull*'s readout: the
+        loadout the player saved for it while linked, else its stock fit.
+        The Resolver asks only while linked; the Ship tab (5.0.0) asks for
+        the hull flown either way, as stock needs no account."""
         from src.utils.mining_break import ship_for
-        if not hull or ship_for(hull) is None or hull in self._bs_answers \
-                or self._close_committed:
+        if not hull or hull in self._bs_answers or self._close_committed:
+            return
+        # Telemetry asks five times a second: after a failure, wait a minute.
+        if time.monotonic() - self._bs_failed.get(hull, -BS_RETRY_S) < BS_RETRY_S:
             return
         secret = AppSettings.get_battlestations_token()
-        if not secret:
+        if not for_ship_tab and (not secret or ship_for(hull) is None):
             return
         if self._bs_loadout_worker is not None:
             self._bs_pending = hull
@@ -10293,7 +10302,9 @@ class MainWindow(QMainWindow):
         if state == "unlinked":
             self._unlink_battlestations(failure="unlinked")
             return
-        if state == "ok":              # a failure is asked again next time
+        if state == "failed":
+            self._bs_failed[hull] = time.monotonic()
+        if state == "ok":              # a failure is asked again a minute later
             self._bs_answers[hull] = answer
             self._show_battlestations_loadouts()
         pending, self._bs_pending = self._bs_pending, ""
@@ -10301,14 +10312,31 @@ class MainWindow(QMainWindow):
             self._want_battlestations_loadout(pending)
 
     def _show_battlestations_loadouts(self):
-        """Hand the Resolver each saved loadout, fitted to the parts it has."""
+        """Hand the Resolver each saved loadout, fitted to the parts it has
+        (while linked), and the Ship tab the readout of the hull flown."""
         from src.utils.battlestations import mining_loadout
         drawer = self._sco_drawer()
         if drawer is None:
             return
-        section = drawer.break_section
-        for hull, answer in self._bs_answers.items():
-            section.set_battlestations_loadout(hull, mining_loadout(answer, section.parts()))
+        if AppSettings.get_battlestations_token():
+            section = drawer.break_section
+            for hull, answer in self._bs_answers.items():
+                section.set_battlestations_loadout(hull, mining_loadout(answer, section.parts()))
+        self._show_ship_loadout(drawer)
+
+    def _show_ship_loadout(self, drawer):
+        """The Ship tab's Loadout group: Battlestations' readout of the hull
+        flown, asked for the first time it is flown, while the tab is on."""
+        from src.utils.battlestations import ship_loadout
+        snapshot = self._telemetry_snapshot
+        ship = snapshot.ship if snapshot is not None else None
+        hull = (ship.class_name or "") if ship is not None \
+            and self._telemetry_status == STATUS_LIVE else ""
+        if hull and self._sco_overlay is not None and self._sco_overlay.is_running() \
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER) \
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "ship"):
+            self._want_battlestations_loadout(hull, for_ship_tab=True)
+        drawer.ship.set_loadout(ship_loadout(self._bs_answers.get(hull)) if hull else None)
 
     def _want_sco_distances(self, pairs):
         """The Commodity tab, or the Item Finder's Nearest sort (#652), needs
@@ -10547,6 +10575,7 @@ class MainWindow(QMainWindow):
             # Follow my ship (#715): the maker of the ship sat in, while live.
             live = status == STATUS_LIVE and ship is not None
             self._sco_overlay.set_vehicle(ship.class_name if live else "")
+        self._show_ship_loadout(drawer)
         player = snapshot.player if snapshot is not None else None
         here = self._telemetry_terminal(player.location if player is not None else ())
         commodity = (here,

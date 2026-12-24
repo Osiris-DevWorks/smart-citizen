@@ -5601,6 +5601,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "Uzaklaştır"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "Donanım"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · Battlestations'tan"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "Donanımın"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "Fabrika donanımı · Battlestations'tan"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "Kendininkini görmek için Battlestations'ta bir donanım kaydet"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "Silahlar"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "Füzeler"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "Kalkan"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "Gövde"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds} mermi"
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} CP"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "/ {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "Kalkan CP"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "En yüksek hız"
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "Donanım adı"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "Silah listesi"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "{range} kilit"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} CP"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "Menzil"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "En fazla salvo"
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "Yenilenme"
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "Zırh"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "{regen}/sn"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} alfa"
     }
   },
   "overlay": {

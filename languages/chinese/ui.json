@@ -5601,6 +5601,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "缩小"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "配装"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · 来自 Battlestations"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "你的配装"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "出厂配置 · 来自 Battlestations"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "在 Battlestations 保存配装即可看到你的配装"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "机炮"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "导弹"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "护盾"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "船体"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds} 发"
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} HP"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "/ {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "护盾 HP"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "最高速度"
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "配装名称"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "武器列表"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "锁定 {range}"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} HP"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "射程"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "最大齐射"
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "回复"
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "装甲"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "{regen}/秒"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} 单发"
     }
   },
   "overlay": {

@@ -5601,6 +5601,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "축소"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "로드아웃"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · Battlestations에서"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "내 로드아웃"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "기본 장비 · Battlestations에서"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "Battlestations에 로드아웃을 저장하면 내 것이 보입니다"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "기총"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "미사일"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "실드"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "선체"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds}발"
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} HP"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "/ {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "실드 HP"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "최고 속도"
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "로드아웃 이름"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "무기 목록"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "록온 {range}"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} HP"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "사거리"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "최대 일제사격"
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "재생"
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "장갑"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "초당 {regen}"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} 알파"
     }
   },
   "overlay": {

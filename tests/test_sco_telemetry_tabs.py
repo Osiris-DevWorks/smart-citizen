@@ -193,6 +193,8 @@ class TestSections:
         assert ship._name.text() == "Aegis <b>Gladius</b>"
         for section in sections:
             for label in section.findChildren(QLabel):
+                if label.objectName() == gt.LOADOUT_HINT_NAME:
+                    continue                # fixed words and a link (5.0.0)
                 assert label.textFormat() == Qt.TextFormat.PlainText, label
 
     def test_the_icons_are_drawn(self):

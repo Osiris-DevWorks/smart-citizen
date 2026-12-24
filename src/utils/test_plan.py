@@ -499,6 +499,21 @@ TEST_SECTIONS: list[dict] = [
             "Link again, then remove the link on the website and open the Resolver on another ship: the app says the link was removed.",
         ],
     },
+    {
+        "title": "5.0.0: Battlestations loadout on the Ship tab",
+        "items": [
+            "Unlinked, with the Ship tab and telemetry on, sit in a ship: a Loadout group under Power says Stock fit.",
+            "It shows DPS, Range, Missiles, Max salvo, Shield, Regen, Hull and Armor, then each weapon with its range.",
+            "Click Save a loadout in Battlestations to see yours: Battlestations opens the Crucible on that ship.",
+            "Link your account and save a loadout for that ship: the next time you sit in it, the group shows your loadout's name and its numbers.",
+            "Missiles show their lock range (for example 25.0 km lock). Range next to DPS is your shortest gun range.",
+            "Hover a weapon: its alpha (and ammo for ballistics) shows in a tooltip.",
+            "Shields reads its HP under the percent (for example 4,625 / 6,336 HP), and the speed caption adds of 226 SCM, or the NAV top speed in NAV mode.",
+            "Gear on the Ship tab: untick Loadout, then single rows of it, then Shield HP and Top speed. Each disappears and comes back when ticked.",
+            "Fly a ship Battlestations doesn't know: no Loadout group, nothing else changes.",
+            "Switch to another language: the Loadout group's words change with it.",
+        ],
+    },
 ]
 
 
