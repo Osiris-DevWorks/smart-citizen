@@ -246,6 +246,13 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "4.1.0: new DataForge tools (#726)",
+        "items": [
+            "On Star Citizen 5.0, Extract DataForge from P4K and then Generate Enhancements: the Log tab has no Trimmed ftl_careerboard.xml line.",
+            "The same run finishes faster than on 4.0.1, and the mission texts are the same as before.",
+        ],
+    },
+    {
         "title": "4.1.0: Undocked tabs scale with their window",
         "items": [
             "On the Overlay tab set Ship to Undocked and tick Scale tabs with window size when undocked. Drag its window larger: text, bars and shield ring grow with it.",
