@@ -2562,6 +2562,10 @@
       "ht": "",
       "at": "Smart Citizen v{version} yüklendi. Değişenler şunlar."
     },
+    "whats_new_close": {
+      "ht": "",
+      "at": "Kapat"
+    },
     "whats_new_heading": {
       "ht": "",
       "at": "Smart Citizen {version} sürümündeki yenilikler"

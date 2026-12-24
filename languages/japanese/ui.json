@@ -2562,6 +2562,10 @@
       "ht": "",
       "at": "Smart Citizen v{version} がインストールされました。変更内容は次のとおりです。"
     },
+    "whats_new_close": {
+      "ht": "",
+      "at": "閉じる"
+    },
     "whats_new_heading": {
       "ht": "",
       "at": "Smart Citizen {version} の新機能"

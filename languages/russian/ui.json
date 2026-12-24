@@ -2562,6 +2562,10 @@
       "ht": "",
       "at": "Smart Citizen v{version} установлен. Вот что изменилось."
     },
+    "whats_new_close": {
+      "ht": "",
+      "at": "Закрыть"
+    },
     "whats_new_heading": {
       "ht": "",
       "at": "Что нового в Smart Citizen {version}"

@@ -3,7 +3,7 @@
 The caller renders the notes to HTML (``MainWindow.markdown_to_html``, which
 supplies palette colours), as for ``UpdateDialog``.
 
-The title sits in a band above the notes (the window frame's own X closes it), with the release's banner
+The title and a Close button sit in a band above the notes, with the release's banner
 under them when the notes open with one, and a gold band below the notes asks
 for a donation; only the notes scroll (4.1.0).
 """
@@ -125,7 +125,7 @@ class WhatsNewDialog(QDialog):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        # Title band: heading and the installed line.
+        # Title band: heading, the installed line, and Close.
         head = QFrame(self)
         head.setObjectName("whatsNewHead")
         head.setStyleSheet(
@@ -152,6 +152,11 @@ class WhatsNewDialog(QDialog):
         headline.setStyleSheet("background: transparent;")
         words.addWidget(headline)
         head_row.addLayout(words, 1)
+        # The old Close button, right of the heading.
+        self.close_button = QPushButton(tr("dialogs.whats_new_close"), head)
+        self.close_button.setDefault(True)
+        self.close_button.clicked.connect(self.accept)
+        head_row.addWidget(self.close_button, 0, Qt.AlignmentFlag.AlignVCenter)
         # The release's banner, edge to edge between two lines like the band's.
         self.banner = None
         picture = QPixmap(str(banner)) if banner else QPixmap()

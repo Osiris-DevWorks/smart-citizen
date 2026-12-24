@@ -41,7 +41,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "4.1.0: What's New title bar and support bar",
         "items": [
-            "Open More > What's New: the title sits above the notes, only the notes scroll, and the only X is the window's own, which closes it.",
+            "Open More > What's New: the title and a Close button sit above the notes, only the notes scroll, and Close shuts it.",
             "Open More > What's New: the holiday banner spans the window under the title, with the same cyan line and gap above and below it.",
             "Click the X, then open it again and press Esc: both close it.",
             "The gold bar under the notes is signed by Osiris & the ODW team, and Support Smart Citizen opens the PayPal page.",
