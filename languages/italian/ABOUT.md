@@ -64,6 +64,10 @@ Smart Citizen include anche strumenti di terze parti a monte:
 
 - [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k) — `unp4k.exe` e `unforge.exe`, usati per decomprimere `Data.p4k` e convertire DataForge in XML. Questo è il nostro fork del progetto originale [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k), con estrazione parallela e altri miglioramenti alle prestazioni.
 
+Le immagini delle navi dell'overlay provengono da:
+
+- [**Starjump Fleetviewer**](https://hangar.link/fleet/canvas) — i render delle navi che la scheda Nave dell'overlay disegna dentro l'indicatore degli scudi, condivisi con noi dal team di Starjump.
+
 I testi di gioco in lingue diverse dall'inglese sono traduzioni della community:
 
 - [**Dymerz/StarCitizen-Localization**](https://github.com/Dymerz/StarCitizen-Localization) — le traduzioni di `global.ini` mantenute dalla community che alimentano le opzioni di lingua francese, portoghese brasiliana, italiana e turca. I loro traduttori fanno il vero lavoro qui; noi ci limitiamo a distribuirlo.

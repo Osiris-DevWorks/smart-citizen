@@ -64,6 +64,10 @@ Smart Citizen ayrıca şu kaynaklardan gelen üst akış araçlarını da paketl
 
 - [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k) — `Data.p4k` dosyasını açmak ve DataForge'u XML'e dönüştürmek için kullanılan `unp4k.exe` ve `unforge.exe`. Bu, özgün [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k) projesinin paralel çıkarma ve diğer performans iyileştirmeleri içeren çatalımızdır.
 
+Katmanın gemi görselleri şuradan gelir:
+
+- [**Starjump Fleetviewer**](https://hangar.link/fleet/canvas) — katmanın Gemi sekmesinin kalkan göstergesinin içine çizdiği gemi görselleri; Starjump ekibi bizimle paylaştı.
+
 İngilizce dışındaki oyun metinleri topluluk çevirileridir:
 
 - [**Dymerz/StarCitizen-Localization**](https://github.com/Dymerz/StarCitizen-Localization) — Fransızca, Brezilya Portekizcesi, İtalyanca ve Türkçe dil seçeneklerine güç veren, topluluk tarafından sürdürülen `global.ini` çevirileri. Asıl işi onların çevirmenleri yapıyor; biz yalnızca size ulaştırıyoruz.
