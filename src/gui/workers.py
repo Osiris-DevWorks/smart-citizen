@@ -467,6 +467,30 @@ class UexShopDataWorker(QThread):
         self.finished.emit(data, error)
 
 
+class FeedbackSendWorker(QThread):
+    """Post the Send Feedback dialog's report to the feedback channel's
+    Discord webhook (``src/utils/feedback.py``). Always emits ``finished``
+    once, with "" when Discord took it or the error text when it did not."""
+
+    finished = pyqtSignal(str)
+
+    def __init__(self, feedback, url: str):
+        super().__init__()
+        self._feedback = feedback
+        self._url = url
+
+    def run(self):
+        from src.utils.feedback import send
+        from src.utils.version import get_version
+        try:
+            send(self._feedback, self._url, f"SmartCitizen/{get_version()}")
+            error = ""
+        except Exception as e:  # a failed send is told in the dialog
+            logger.warning(f"Feedback could not be sent: {e}")
+            error = str(e)
+        self.finished.emit(error)
+
+
 class ExecHangarTimingWorker(QThread):
     """Read the Executive Hangar timer's values (``src/utils/exec_hangar.py``)
     for the SCO Info tab: the cached copy when it is under six hours old,

@@ -1361,6 +1361,7 @@ class MainWindow(QMainWindow):
         self.simple_page.switch_to_advanced_requested.connect(
             lambda: self._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
         )
+        self.simple_page.feedback_requested.connect(self.show_feedback)
         # Start/Stop Overlay on the Simple page drives the toolbar's Overlay
         # button, as the Overlay tab's does, so it goes through
         # _toggle_sco_overlay too.
@@ -1605,6 +1606,14 @@ class MainWindow(QMainWindow):
         self.tutorial_btn.setToolTip(tr("toolbar.tutorial_tooltip"))
         self.tutorial_btn.clicked.connect(self._start_tutorial)
         button_layout.addWidget(self.tutorial_btn)
+
+        # Send Feedback (4.1.0): a bug report or an idea, straight to the
+        # team's Discord with no account (src/gui/feedback_dialog.py).
+        self.feedback_btn = QPushButton(tr("toolbar.feedback_btn"))
+        self.feedback_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
+        self.feedback_btn.setToolTip(tr("toolbar.feedback_btn_tooltip"))
+        self.feedback_btn.clicked.connect(self.show_feedback)
+        button_layout.addWidget(self.feedback_btn)
 
         # Smart Citizen Overlay (SCO): toggles the over-the-game windows and
         # the live Game.log blueprint watcher.
@@ -4007,6 +4016,7 @@ class MainWindow(QMainWindow):
         self.more_btn.setStyleSheet(f"background-color: {get_button_color('clear')}; color: {text}; {base}")
         self.help_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         self.tutorial_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
+        self.feedback_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         if hasattr(self, "overlay_tab"):
             self.overlay_tab.refresh_styles()
@@ -5392,6 +5402,18 @@ class MainWindow(QMainWindow):
             return
         AppSettings.set_whats_new_seen_version(current)
 
+    def show_feedback(self) -> None:
+        """The toolbar's and the Simple page's Feedback: a bug report or an
+        idea, sent to the team's Discord (src/gui/feedback_dialog.py)."""
+        from src.gui.feedback_dialog import FeedbackDialog
+        from src.utils.feedback import app_details
+        details = app_details(
+            get_version(), IS_PORTABLE, AppSettings.get_selected_language(),
+            AppSettings.get_active_channel(),
+            "Simple" if AppSettings.get_ui_mode() == AppSettings.UI_MODE_SIMPLE
+            else "Advanced")
+        FeedbackDialog(self, details, self.log_tab.log_text).exec()
+
     def show_whats_new(self) -> bool:
         """Show this version's release notes (More > What's New, and once
         after an install or update). False when no notes are bundled."""
@@ -5870,6 +5892,8 @@ class MainWindow(QMainWindow):
         self.help_btn.setToolTip(tr("toolbar.help_tooltip"))
         self.tutorial_btn.setText(tr("toolbar.tutorial_btn"))
         self.tutorial_btn.setToolTip(tr("toolbar.tutorial_tooltip"))
+        self.feedback_btn.setText(tr("toolbar.feedback_btn"))
+        self.feedback_btn.setToolTip(tr("toolbar.feedback_btn_tooltip"))
         self._sync_sco_btn_text()
         self.sco_btn.setToolTip(tr("toolbar.sco_tooltip"))
         self.more_btn.setText(tr("toolbar.more_btn"))

@@ -608,6 +608,9 @@ class AppSettings:
     # The app version whose What's New dialog was last shown, so it shows
     # once after an install or an update. Empty means never shown.
     WHATS_NEW_SEEN_VERSION = "whats_new_seen_version"
+    # When this PC last sent Send Feedback (4.1.0), JSON epoch seconds, for
+    # feedback.py's limit. This PC's own, never in a backup or Smart Sync.
+    FEEDBACK_SENT_AT = "feedback/sent_at"
 
     # Settings keys - Window
     # Minimize to the system tray instead of the taskbar (Config tab,
@@ -1078,6 +1081,7 @@ class AppSettings:
         SMART_SYNC_MACHINE_ID,
         SMART_SYNC_LEDGER,
         SMART_SYNC_LAST_WRITTEN,
+        FEEDBACK_SENT_AT,
     })
 
     # Keys that have a default but are deliberately NOT materialised into a
@@ -2844,6 +2848,21 @@ class AppSettings:
     def set_whats_new_seen_version(version: str) -> None:
         """Record that the What's New dialog was shown for *version*."""
         AppSettings.settings().setValue(AppSettings.WHATS_NEW_SEEN_VERSION, version)
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_feedback_sent_at() -> list:
+        """When Send Feedback last sent from this PC (epoch seconds)."""
+        raw = AppSettings.settings().value(AppSettings.FEEDBACK_SENT_AT, "")
+        try:
+            times = json.loads(raw) if raw else []
+        except (TypeError, ValueError):
+            return []
+        return [t for t in times if isinstance(t, (int, float))] if isinstance(times, list) else []
+
+    @staticmethod
+    def set_feedback_sent_at(times: list) -> None:
+        AppSettings.settings().setValue(AppSettings.FEEDBACK_SENT_AT, json.dumps(list(times)))
         AppSettings.settings().sync()
 
     @staticmethod

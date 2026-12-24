@@ -31,6 +31,8 @@ class SimpleModeWidget(QWidget):
     # The Overlay button drives the toolbar's Overlay button, as the Overlay
     # tab's does, so all three go through MainWindow._toggle_sco_overlay.
     overlay_toggled = pyqtSignal(bool)
+    # Send Feedback, the same dialog as the toolbar's Feedback button.
+    feedback_requested = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -100,6 +102,16 @@ class SimpleModeWidget(QWidget):
         self.hint_label.setWordWrap(True)
         self.hint_label.setProperty("role", "secondary")
         layout.addWidget(self.hint_label)
+
+        # A small link under the hint, so a Simple player can tell us too.
+        self.feedback_btn = QPushButton(tr("simple_mode.feedback_btn"))
+        self.feedback_btn.setFlat(True)
+        self.feedback_btn.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.feedback_btn.setToolTip(tr("toolbar.feedback_btn_tooltip"))
+        self.feedback_btn.setStyleSheet(
+            "QPushButton { text-decoration: underline; border: none; padding: 4px; }")
+        self.feedback_btn.clicked.connect(self.feedback_requested)
+        layout.addWidget(self.feedback_btn, 0, Qt.AlignmentFlag.AlignHCenter)
 
         layout.addStretch(2)
 
@@ -189,5 +201,7 @@ class SimpleModeWidget(QWidget):
         self.advanced_btn.setToolTip(tr("simple_mode.switch_to_advanced_tip"))
         self.generate_apply_btn.setText(tr("simple_mode.generate_apply_btn"))
         self.hint_label.setText(tr("simple_mode.defaults_hint"))
+        self.feedback_btn.setText(tr("simple_mode.feedback_btn"))
+        self.feedback_btn.setToolTip(tr("toolbar.feedback_btn_tooltip"))
         self._sync_overlay_text()
         self._refresh_apply_button()  # re-picks the right tooltip variant too

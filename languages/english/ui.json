@@ -73,6 +73,10 @@
     "apply_enhancements_confirm_body": {
       "ht": "This will generate the latest enhancements with your current settings and apply them to your game's global.ini. A timestamped backup is made first.\n\nThe first run can take a few minutes while DataForge is extracted. Continue?",
       "at": ""
+    },
+    "feedback_btn": {
+      "ht": "Send Feedback",
+      "at": ""
     }
   },
   "tabs": {
@@ -276,6 +280,14 @@
     },
     "export_csv_tooltip": {
       "ht": "Save the rows the table shows to a CSV file",
+      "at": ""
+    },
+    "feedback_btn": {
+      "ht": "Feedback",
+      "at": ""
+    },
+    "feedback_btn_tooltip": {
+      "ht": "Send a bug report or an idea to the Smart Citizen team. No account needed.",
       "at": ""
     }
   },
@@ -504,10 +516,6 @@
     },
     "preview_placeholder": {
       "ht": "Select a row to preview its rendered text.",
-      "at": ""
-    },
-    "preview_empty": {
-      "ht": "(empty)",
       "at": ""
     },
     "context_underline": {
@@ -6624,6 +6632,104 @@
     },
     "game_running_body": {
       "ht": "Star Citizen is running. Close the game first: it keeps the shader cache open, so deleting now would leave it half removed.",
+      "at": ""
+    }
+  },
+  "feedback": {
+    "title": {
+      "ht": "Send Feedback",
+      "at": ""
+    },
+    "intro": {
+      "ht": "Found a bug or have an idea? Tell us here. It goes straight to the Smart Citizen team on Discord, no account needed.",
+      "at": ""
+    },
+    "kind_bug": {
+      "ht": "Bug report",
+      "at": ""
+    },
+    "kind_idea": {
+      "ht": "Idea",
+      "at": ""
+    },
+    "summary_label": {
+      "ht": "Summary",
+      "at": ""
+    },
+    "summary_placeholder": {
+      "ht": "One line about it",
+      "at": ""
+    },
+    "details_label": {
+      "ht": "Details",
+      "at": ""
+    },
+    "details_placeholder_bug": {
+      "ht": "What did you do, what happened, and what did you expect?",
+      "at": ""
+    },
+    "details_placeholder_idea": {
+      "ht": "What would you like Smart Citizen to do?",
+      "at": ""
+    },
+    "contact_label": {
+      "ht": "Discord name (optional, if you'd like a reply)",
+      "at": ""
+    },
+    "contact_placeholder": {
+      "ht": "Your Discord name",
+      "at": ""
+    },
+    "contact_field": {
+      "ht": "Contact",
+      "at": ""
+    },
+    "include_details": {
+      "ht": "Include app details (version, Windows, language, channel)",
+      "at": ""
+    },
+    "attach_log": {
+      "ht": "Attach my log",
+      "at": ""
+    },
+    "attach_log_tip": {
+      "ht": "Sends what Smart Citizen logged since it started, as on the Log tab. It helps us find a bug.",
+      "at": ""
+    },
+    "cancel_btn": {
+      "ht": "Cancel",
+      "at": ""
+    },
+    "send_btn": {
+      "ht": "Send",
+      "at": ""
+    },
+    "sending": {
+      "ht": "Sending…",
+      "at": ""
+    },
+    "sent_title": {
+      "ht": "Thanks!",
+      "at": ""
+    },
+    "sent_body": {
+      "ht": "Your feedback reached the Smart Citizen team.",
+      "at": ""
+    },
+    "failed_body": {
+      "ht": "Your feedback could not be sent:\n{error}\n\nWould you like to post it in our Discord feedback channel instead?",
+      "at": ""
+    },
+    "no_webhook_body": {
+      "ht": "This copy of Smart Citizen can't send feedback by itself. Open our Discord feedback channel instead?",
+      "at": ""
+    },
+    "wait_seconds": {
+      "ht": "You just sent feedback. Please wait {seconds} seconds before sending more.",
+      "at": ""
+    },
+    "wait_day": {
+      "ht": "You've sent the most feedback allowed for a day. You can send more in {hours} h {minutes} min, or post in our Discord channel.",
       "at": ""
     }
   }

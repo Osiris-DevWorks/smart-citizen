@@ -559,6 +559,10 @@ class LogTab(QWidget):
 
     # ── Handing the log on ────────────────────────────────────────────────────
 
+    def log_text(self) -> str:
+        """Everything the tab holds, as Copy Log copies it (Send Feedback)."""
+        return self._log_text()
+
     def _log_text(self) -> str:
         return "\n".join(entry_text(entry) for entry, _item in self._rows if self._listed(entry))
 

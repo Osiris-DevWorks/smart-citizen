@@ -82,11 +82,13 @@ print(f"{'='*60}\n")
 # portable build and getting silently switched to portable mode.
 build_info_path = os.path.join(root_dir, 'src', 'utils', '_build_info.py')
 
-def _write_build_info(is_portable: bool) -> None:
+def _write_build_info(is_portable: bool, feedback_webhook: str = "") -> None:
     """Generate src/utils/_build_info.py with the build-time flags.
 
     Module is git-ignored — never commit. Read by build_mode.py via
-    a try/except ImportError fallback.
+    a try/except ImportError fallback, and by feedback.py for the Send
+    Feedback webhook (FEEDBACK_WEBHOOK_URL, a repository secret the
+    release and preview workflows hand the build; never in the source).
     """
     content = (
         '"""Build-time flags written by scripts/build/build_exe.py.\n'
@@ -94,6 +96,7 @@ def _write_build_info(is_portable: bool) -> None:
         'DO NOT COMMIT. DO NOT EDIT BY HAND. Git-ignored — regenerated on every build.\n'
         '"""\n'
         f'IS_PORTABLE: bool = {is_portable!r}\n'
+        f'FEEDBACK_WEBHOOK: str = {feedback_webhook!r}\n'
     )
     with open(build_info_path, 'w', encoding='utf-8') as f:
         f.write(content)
@@ -287,9 +290,12 @@ try:
     # Write the build-time flag module BEFORE PyInstaller scans imports
     # (PyInstaller bundles whatever's on disk at run-time, so the file
     # must exist before its module-graph walk starts).
-    if portable_mode:
-        _write_build_info(is_portable=True)
-        print(f"  Wrote {os.path.relpath(build_info_path, root_dir)} with IS_PORTABLE = True")
+    feedback_webhook = os.environ.get("FEEDBACK_WEBHOOK_URL", "").strip()
+    if portable_mode or feedback_webhook:
+        _write_build_info(is_portable=portable_mode, feedback_webhook=feedback_webhook)
+        print(f"  Wrote {os.path.relpath(build_info_path, root_dir)} with "
+              f"IS_PORTABLE = {portable_mode}, feedback webhook "
+              f"{'set' if feedback_webhook else 'not set'}")
         print()
 
     PyInstaller.__main__.run(onedir_args)
@@ -329,6 +335,6 @@ except Exception as e:
     sys.exit(1)
 finally:
     # Always remove the generated _build_info.py — keeps the source
-    # tree in default (registry) mode for any subsequent dev runs.
-    if portable_mode:
-        _cleanup_build_info()
+    # tree in default (registry) mode for any subsequent dev runs, and the
+    # feedback webhook out of it.
+    _cleanup_build_info()
