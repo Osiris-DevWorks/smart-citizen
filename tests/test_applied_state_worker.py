@@ -125,6 +125,9 @@ class _NoTickPending:
     def has_pending_category_changes(self):
         return False
 
+    def has_pending_unticks(self):
+        return False
+
     def set_apply_due(self, due):
         pass
 
@@ -135,6 +138,7 @@ class _RealWindow:
     _launch_applied_state_check = MainWindow._launch_applied_state_check
     _on_applied_state_ready = MainWindow._on_applied_state_ready
     _apply_applied_state_verdict = MainWindow._apply_applied_state_verdict
+    _ticks_light_apply = MainWindow._ticks_light_apply
     _settle_applied_state_check = MainWindow._settle_applied_state_check
     _mark_apply_dirty = MainWindow._mark_apply_dirty
     _mark_applied = MainWindow._mark_applied

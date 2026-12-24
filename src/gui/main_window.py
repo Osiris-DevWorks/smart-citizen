@@ -3002,11 +3002,13 @@ class MainWindow(QMainWindow):
         """Apply to Game just wrote the loaded state: the button goes clean,
         and anything an in-flight already-applied check is working from is
         now stale. A category tick still pending stays to be written: a
-        running job (#483) kept Apply from saving it (#532)."""
+        running job (#483) kept Apply from saving it (#532). A tick on alone
+        leaves the button to Generate (_ticks_light_apply), while closing
+        still offers Apply Now."""
         self._invalidate_applied_check()
         self._keep_tags_in_game()
         pending = self.enhancements_tab.has_pending_category_changes()
-        self._set_apply_btn_dirty(pending)
+        self._set_apply_btn_dirty(self._ticks_light_apply())
         self._session_has_unapplied_edit = pending
 
     def _apply_merge_inputs(self) -> _ApplyMergeInputs:
@@ -3115,29 +3117,47 @@ class MainWindow(QMainWindow):
         if already_applied:
             self._keep_tags_in_game()
         # The check merges the saved category set, so it cannot see a tick
-        # still pending on the Enhancements tab, which Apply saves and
-        # writes (#532).
-        if already_applied and self.enhancements_tab.has_pending_category_changes():
+        # still pending on the Enhancements tab. Apply saves and writes an
+        # untick (#532), also beside a tick on, while a tick on alone is
+        # Generate's (_ticks_light_apply). Either way closing still offers
+        # Apply Now.
+        if already_applied and self._ticks_light_apply():
             already_applied = False
         self._set_apply_btn_dirty(not already_applied)
-        if already_applied:
+        if already_applied and not self.enhancements_tab.has_pending_category_changes():
             self._session_has_unapplied_edit = False
+
+    def _ticks_light_apply(self) -> bool:
+        """Whether a category tick pending on the Enhancements tab is Apply
+        Enhancements' to settle: an untick, whose files Apply sets aside, also
+        beside a category ticked on. A tick on alone is Generate's, as the
+        tab's card says, since the files Apply would put back may be missing
+        or from an older run. Apply lit beside it put them in the game and
+        left the card asking for Generate (found in testing), and Apply left
+        green beside an untick called a game file current that still held the
+        unticked category's text (found in review)."""
+        return self.enhancements_tab.has_pending_unticks()
 
     def _on_category_ticks_changed(self, pending: bool) -> None:
         """A category tick changed on the Enhancements tab (#532). Apply
-        Enhancements saves pending ticks first, so a pending one is a change
-        it would write: the button goes red, and closing offers Apply Now
-        unless a revert of the game file has cleared that reminder since.
-        Closing without Generate or Apply Enhancements drops a pending tick,
-        so the next start shows the saved set. Ticks put back to the saved
-        set leave nothing new, so the background check settles the button
-        again. As after a blueprint scan, not while closing (the check is a
-        thread closeEvent would no longer wait for), and not while nothing
-        is loaded or a load is running, which checks after its own reload."""
-        if pending:
+        Enhancements saves pending ticks first, so a pending untick is a
+        change it would write: the button goes red, and closing offers Apply
+        Now unless a revert of the game file has cleared that reminder since.
+        A category ticked on, with no untick beside it, is Generate's next
+        step on the tab's card (_ticks_light_apply), so it leaves the button
+        to the background check, while closing still offers Apply Now. Closing
+        without Generate or Apply Enhancements drops a pending tick, so the
+        next start shows the saved set. Ticks put back to the saved set leave
+        nothing new, so the check settles the button again. As after a
+        blueprint scan, not while closing (the check is a thread closeEvent
+        would no longer wait for), and not while nothing is loaded or a load
+        is running, which checks after its own reload."""
+        if pending and self._ticks_light_apply():
             self._mark_apply_dirty()
-        else:
-            self._maybe_refresh_apply_dirty()
+            return
+        if pending and self._initial_load_done:
+            self._session_has_unapplied_edit = True
+        self._maybe_refresh_apply_dirty()
 
     def _on_include_new_changed(self) -> None:
         """Include discovered items was ticked or unticked on the Config tab.

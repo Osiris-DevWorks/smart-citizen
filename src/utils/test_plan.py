@@ -173,6 +173,7 @@ TEST_SECTIONS: list[dict] = [
         "items": [
             "Open the Enhancements tab: the categories are in two columns, and Missions, Mission Titles, Tag Builder and Favorites are closed under them. Each line shows how that section is set.",
             "Untick Journal, then open Missions and untick Cooldown: the card at the top turns amber and names both, with a dot beside each one.",
+            "Untick a category and click Apply Enhancements, then tick it again: the card names only that category and offers Generate, and Apply Enhancements stays green.",
             "With Apply to game when done ticked, click Generate Enhancements: when it finishes the card is green, and the changes are in the game without clicking Apply Enhancements.",
             "Untick Apply to game when done, change a setting and generate: the button now says Apply Enhancements. Click it: the card turns green.",
             "Open Mission Titles and change Route arrow: the Preview changes with it. Close the section: its line shows the new title.",
@@ -435,7 +436,7 @@ TEST_SECTIONS: list[dict] = [
         "items": [
             "Open Enhancements > Tag Builder > Commodities: Max craft-usage codes sits under Craft-usage separator, set to 4.",
             "Tick Used To Craft. Pick 2: the preview shows two codes then +4. Pick All: six codes show, no +.",
-            "Pick 2, Save Tag Changes, Generate and Apply. In game, tractor a resource crate: the name ends in [..|..|+N] and [AVG ...Q] shows.",
+            "Pick 2, Generate and Apply. In game, tractor a resource crate: the name ends in [..|..|+N] and [AVG ...Q] shows.",
             "Restart the app: Commodities still shows 2.",
         ],
     },
