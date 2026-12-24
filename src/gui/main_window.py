@@ -1599,13 +1599,11 @@ class MainWindow(QMainWindow):
         self.help_btn.setCheckable(True)
         self.help_btn.setToolTip(tr("toolbar.help_tooltip"))
         self.help_btn.clicked.connect(self.show_help)
-        button_layout.addWidget(self.help_btn)
 
         self.tutorial_btn = QPushButton(tr("toolbar.tutorial_btn"))
         self.tutorial_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
         self.tutorial_btn.setToolTip(tr("toolbar.tutorial_tooltip"))
         self.tutorial_btn.clicked.connect(self._start_tutorial)
-        button_layout.addWidget(self.tutorial_btn)
 
         # Send Feedback (4.1.0): a bug report or an idea, straight to the
         # team's Discord with no account (src/gui/feedback_dialog.py).
@@ -1613,7 +1611,6 @@ class MainWindow(QMainWindow):
         self.feedback_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
         self.feedback_btn.setToolTip(tr("toolbar.feedback_btn_tooltip"))
         self.feedback_btn.clicked.connect(self.show_feedback)
-        button_layout.addWidget(self.feedback_btn)
 
         # Smart Citizen Overlay (SCO): toggles the over-the-game windows and
         # the live Game.log blueprint watcher.
@@ -1700,6 +1697,12 @@ class MainWindow(QMainWindow):
         button_layout.addWidget(self.more_btn)
 
         button_layout.addStretch()
+
+        # Help, Tutorial and Feedback sit apart at the right end, away from
+        # the buttons that do things (Apply, the overlay, More).
+        button_layout.addWidget(self.help_btn)
+        button_layout.addWidget(self.tutorial_btn)
+        button_layout.addWidget(self.feedback_btn)
 
         layout.addLayout(button_layout)
 
