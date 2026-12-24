@@ -2269,7 +2269,7 @@ class TestTheOverlaysPage:
             encoding="utf-8"))[1]) == LEAST_NAME
 
     @pytest.mark.parametrize("language", LANGUAGES)
-    def test_what_the_drive_does_stays_on_one_line(self, qapp, language):
+    def test_what_the_drive_does_stays_on_one_line(self, qapp, english_ui, language):
         """In what the place leaves it: "Em viagem" took two, over the row under it."""
         i18n.set_language(language)
         look = pages.Look(OverlayColors.for_theme("scle"))

@@ -238,10 +238,14 @@ def new_window_rect(already: int, screen: Optional[QScreen], drawer_edge: str) -
     (None: the primary screen): near the top across from the drawer, clear of
     the middle of the screen, a step on from each of the *already* there."""
     screen = screen or QGuiApplication.primaryScreen()
-    size = DETACHED_DEFAULT_SIZE
     if screen is None:
-        return QRect(QPoint(0, 0), size)
-    area = screen.availableGeometry()
+        return QRect(QPoint(0, 0), DETACHED_DEFAULT_SIZE)
+    return across_from_drawer(screen.availableGeometry(), drawer_edge, already)
+
+
+def across_from_drawer(area: QRect, drawer_edge: str, already: int = 0) -> QRect:
+    """``new_window_rect`` on a screen with this work *area*."""
+    size = DETACHED_DEFAULT_SIZE
     in_by = NEW_WINDOW_STEP * (1 + already % NEW_WINDOW_STEPS)
     x = (area.right() + 1 - size.width() - in_by if drawer_edge == "left"
          else area.x() + in_by)

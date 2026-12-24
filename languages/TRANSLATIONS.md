@@ -79,6 +79,8 @@ them against the new source.
 
 ## Backfill log
 
+- **4.1.0 cycle (2026-12-24, Claude Opus 5.6, where a scan's result shows, #746):** 1 new key (`overlay.result_place_both`), new texts for `overlay.result_place_tab` and `result_place_hint`, `sco.result_place` moved to `overlay.result_place`, its two tips taken out, and four sentences in `HELP.md`'s scan decoder bullet, in all 11 languages (`at`, with `ht` empty). Each names the Minerals tab as its own `sco.section_minerals` does. Not read by a native speaker.
+- **4.1.0 cycle (2026-12-24, Claude Opus 5.6, the Preview picture opens larger):** 1 new key (`overlay.picture_enlarge`), a second sentence for `overlay.picture_hint`, the same one, and one in `HELP.md`'s overlay drawer bullet, in all 11 languages (`at`, with `ht` empty).
 - **4.1.0 cycle (2026-12-23, Claude Opus 5.6, game controls):** 76 new keys
   in `ui.json` (`sco.section_controls`, `sco.controls_*` and `sco.emote_*`,
   the drawer's Controls tab and the 34 emotes on it, and

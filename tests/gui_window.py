@@ -105,6 +105,14 @@ def seed_strings(user_text: str, base_text: str = STOCK_STRINGS):
     return user_ini
 
 
+def not_retired() -> list:
+    """The windows built here that still take what is logged, which
+    ``retire_main_window`` ends."""
+    handlers = logging.getLogger().handlers
+    return [window for window in _LIVE_WINDOWS
+            if getattr(window, "_error_dialog_handler", None) in handlers]
+
+
 def retire_main_window(window) -> None:
     """Detach the root-logger handlers, wait for the already-applied check, drop
     a save of edits that is still to come and hide the window. Never destroys it.

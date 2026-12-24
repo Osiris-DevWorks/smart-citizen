@@ -4470,18 +4470,6 @@
       "ht": "",
       "at": "Mais perto"
     },
-    "result_place": {
-      "ht": "",
-      "at": "Mostrar resultado"
-    },
-    "result_place_hud_tip": {
-      "ht": "",
-      "at": "Mostra o resultado decodificado abaixo do número do escaneamento no seu HUD."
-    },
-    "result_place_tab_tip": {
-      "ht": "",
-      "at": "Mostra o resultado decodificado aqui, na aba Minerais."
-    },
     "finder_no_location": {
       "ht": "",
       "at": "Defina \"Estou em\" na aba Mercadorias, ou marque \"Ativar telemetria do jogo\", para ordenar por distância."
@@ -6066,7 +6054,7 @@
     },
     "scan_decoder": {
       "ht": "",
-      "at": "Decodificador de escaneamento de mineração"
+      "at": "Decodificador de mineração"
     },
     "scan_decoder_about": {
       "ht": "",
@@ -6076,17 +6064,25 @@
       "ht": "",
       "at": "Lê as assinaturas de escaneamento e mostra o tipo e a quantidade de depósitos na aba Minerais."
     },
+    "result_place": {
+      "ht": "",
+      "at": "Mostrar resultado"
+    },
     "result_place_hud": {
       "ht": "",
       "at": "No HUD"
     },
     "result_place_tab": {
       "ht": "",
-      "at": "Na aba"
+      "at": "Aba Minerais"
+    },
+    "result_place_both": {
+      "ht": "",
+      "at": "Ambos"
     },
     "result_place_hint": {
       "ht": "",
-      "at": "Onde o resultado decodificado aparece: abaixo do número do escaneamento no seu HUD, ou na aba Minerais do overlay, útil quando essa aba fica em outro monitor."
+      "at": "Escolha onde o resultado do escaneamento aparece. Destaque a aba Minerais para lê-lo em outra tela."
     },
     "set_scan_area": {
       "ht": "",
@@ -6478,7 +6474,11 @@
     },
     "picture_hint": {
       "ht": "",
-      "at": "Selecione a posição da gaveta clicando em um dos círculos"
+      "at": "Selecione a posição da gaveta clicando em um dos círculos. Clique na imagem para ampliá-la."
+    },
+    "picture_enlarge": {
+      "ht": "",
+      "at": "Clique na imagem para ampliá-la."
     },
     "drawer_layouts_hint": {
       "ht": "",

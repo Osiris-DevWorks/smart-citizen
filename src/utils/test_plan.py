@@ -28,15 +28,15 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
-        "title": "#746: scan result On HUD or In Tab",
+        "title": "4.1.0: Scan result on the Minerals tab (#746)",
         "items": [
-            "On the Overlay tab, the Mining scan decoder row has a picker set to On HUD. Scan a rock: the result shows under the number, as before.",
-            "Set it to In Tab: the row's line says the result shows in the Minerals tab. Open the drawer's Minerals tab: Show result has In Tab picked.",
-            "Scan a rock with In Tab: the result shows in a line under Show result in the Minerals tab, and nothing shows under the number on the HUD.",
-            "Detach the Minerals tab onto another monitor and scan: the result shows there, and the drawer does not open by itself.",
-            "Tick a mineral to watch and scan it with In Tab: the line glows and flashes as the HUD label does, and the alert sound plays once.",
-            "Click On HUD in the Minerals tab: the Overlay tab's picker follows. Turn the scan decoder off: both pickers grey out.",
-            "Pick In Tab and press Preview Overlay: the sample result shows in the Minerals tab line, not under the number.",
+            "On the Overlay tab set Show result to Minerals tab and scan a rock: nothing shows below the scan number, and the drawer's Minerals tab shows the deposit and the number.",
+            "Undock the Minerals tab and scan a rock: a box there shows the result in large text.",
+            "Tick a mineral as a target and scan it: on the Minerals tab it flashes and turns green.",
+            "Set Show result to Both: the result shows in game and on the Minerals tab. Set it to On HUD: the tab has no scan line.",
+            "With Minerals tab picked, the Preview picture shows the result on that tab. Press Preview Overlay with the drawer open on Crafting: it goes to Minerals with the result, then back.",
+            "With Minerals tab picked, untick Minerals: the result shows in game again, and Show result is greyed out.",
+            "Click the Preview picture, beside the circles: it opens larger, with the drawer and the scan result at the size they have in game. A click beside the circles, or off the picture, closes it.",
         ],
     },
     {

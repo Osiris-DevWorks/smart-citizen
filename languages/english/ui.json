@@ -4234,18 +4234,6 @@
       "ht": "Nearest",
       "at": ""
     },
-    "result_place": {
-      "ht": "Show result",
-      "at": ""
-    },
-    "result_place_hud_tip": {
-      "ht": "Show the decoded result under the scan number on your HUD.",
-      "at": ""
-    },
-    "result_place_tab_tip": {
-      "ht": "Show the decoded result here, in the Minerals tab.",
-      "at": ""
-    },
     "finder_no_location": {
       "ht": "Set I'm at on the Commodity tab, or turn on Enable game telemetry, to sort by distance.",
       "at": ""
@@ -5840,16 +5828,24 @@
       "ht": "Reads scan signatures and shows the deposit type and count in the Minerals tab.",
       "at": ""
     },
+    "result_place": {
+      "ht": "Show result",
+      "at": ""
+    },
     "result_place_hud": {
       "ht": "On HUD",
       "at": ""
     },
     "result_place_tab": {
-      "ht": "In Tab",
+      "ht": "Minerals tab",
+      "at": ""
+    },
+    "result_place_both": {
+      "ht": "Both",
       "at": ""
     },
     "result_place_hint": {
-      "ht": "Where the decoded result shows: under the scan number on your HUD, or in the overlay's Minerals tab, handy when that tab sits on another monitor.",
+      "ht": "Select where the scan result is displayed. Undock the Minerals tab to read it on another monitor.",
       "at": ""
     },
     "set_scan_area": {
@@ -6241,7 +6237,11 @@
       "at": ""
     },
     "picture_hint": {
-      "ht": "Select drawer position by clicking one of the circles",
+      "ht": "Select drawer position by clicking one of the circles. Click the picture to enlarge it.",
+      "at": ""
+    },
+    "picture_enlarge": {
+      "ht": "Click the picture to enlarge it.",
       "at": ""
     },
     "drawer_layouts_hint": {

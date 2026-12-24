@@ -1228,6 +1228,7 @@ class MainWindow(QMainWindow):
         # Enable game telemetry (#636): the user.cfg lines and the reader.
         self.overlay_tab.read_telemetry_toggled.connect(self._on_read_telemetry_toggled)
         self.overlay_tab.readings_changed.connect(self._set_sco_hidden_readings)
+        self.overlay_tab.fill_wanted.connect(self._fill_picture_drawer)
         self.overlay_tab.telemetry_passphrase_changed.connect(self._restart_telemetry_reader)
         # Tablet view (#654): the drawer's tabs served to this network.
         self.overlay_tab.tablet_view_toggled.connect(lambda _on: self._sync_tablet_view())
@@ -9255,6 +9256,8 @@ class MainWindow(QMainWindow):
             sco.drawer.set_tagged_names(self._item_tagged_names)
             sco.drawer.set_items(self._blueprint_meta, owned)
             self._refresh_sco_catalog()
+        if hasattr(self, "overlay_tab"):
+            self.overlay_tab.refill_picture()
         # Called after every reload (category/tag/enhancements apply, channel
         # and language switches, import, restore) and every Owned-set change
         # — in every case Apply to Game's output could now differ.
@@ -9649,7 +9652,6 @@ class MainWindow(QMainWindow):
             self._sco_overlay = ScoOverlay(self)
             self._sco_overlay.owned_toggled.connect(self._on_sco_owned_toggled)
             self._sco_overlay.scan_decoder_toggled.connect(self._on_sco_scan_decoder_toggled)
-            self._sco_overlay.result_place_picked.connect(self._on_sco_result_place_picked)
             self._sco_overlay.watched_changed.connect(self._on_sco_watched_ticked)
             self._sco_overlay.decoder_failed.connect(self._on_sco_decoder_failed)
             self._sco_overlay.hotkey_problem.connect(self._on_sco_hotkey_problem)
@@ -9671,6 +9673,19 @@ class MainWindow(QMainWindow):
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
+
+    def _fill_picture_drawer(self, drawer):
+        """What the Preview picture's drawer lists: all that the overlay's own does, with
+        the prices that one has fetched so far. It gets no crafting index, with which it
+        would load the player's crafting order, and save it."""
+        from src.utils.mining_catalog import CraftingIndex, read_compendium
+        drawer.set_tagged_names(self._item_tagged_names)
+        drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
+        drawer.set_catalog(read_compendium(
+            AppSettings.get_base_ini_leaf(AppSettings.DEFAULT_LANGUAGE)), CraftingIndex())
+        drawer.set_shop_data(self._uex_shops, self._uex_shops_error)
+        drawer.commodity.set_data(self._uex_commodities, self._uex_commodities_error)
+        self._push_sco_info(drawer)
 
     def _refresh_sco_catalog(self):
         """Feed the drawer's Minerals and Crafting searches.
@@ -10299,12 +10314,6 @@ class MainWindow(QMainWindow):
         self.overlay_tab.set_option(AppSettings.SCO_SCAN_DECODER, on)
         self._apply_sco_options()
 
-    def _on_sco_result_place_picked(self, place: str):
-        """The drawer's On HUD / In Tab pick (#746): same setting as the
-        Overlay tab's, which the overlay has already taken."""
-        AppSettings.set_sco_result_place(place)
-        self.overlay_tab.set_result_place(place)
-
     # -- game telemetry (#636) -------------------------------------------------
 
     def _on_read_telemetry_toggled(self, on: bool):
@@ -10489,11 +10498,12 @@ class MainWindow(QMainWindow):
         self._telemetry_terminal_cache = (key, label)
         return label
 
-    def _push_sco_info(self):
+    def _push_sco_info(self, drawer=None):
         """Smart Citizen's own state for the drawer's Info tab: the channel,
         the language, whether the game has the strings applied, and when the
-        UEX data was fetched and the enhancements generated."""
-        drawer = self._sco_drawer()
+        UEX data was fetched and the enhancements generated. *drawer* is the
+        overlay's own unless given."""
+        drawer = drawer or self._sco_drawer()
         if drawer is None:
             return
         loaded = bool(getattr(self, "entries", None))
