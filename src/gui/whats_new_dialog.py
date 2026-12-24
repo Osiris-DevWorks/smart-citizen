@@ -121,10 +121,17 @@ class WhatsNewDialog(QDialog):
         )
         self.close_button.clicked.connect(self.accept)
         head_row.addWidget(self.close_button, 0, Qt.AlignmentFlag.AlignTop)
-        # The release's banner, edge to edge, above the band's line.
+        # The release's banner, edge to edge between two lines like the band's.
         self.banner = None
         picture = QPixmap(str(banner)) if banner else QPixmap()
         if not picture.isNull():
+            line = QFrame(head)
+            line.setObjectName("whatsNewBannerLine")
+            line.setFixedHeight(1)
+            line.setStyleSheet(
+                f"QFrame#whatsNewBannerLine {{ background: {title_color}; border: none; }}"
+            )
+            head_column.addWidget(line)
             self.banner = BannerPicture(picture, head)
             head_column.addWidget(self.banner)
         layout.addWidget(head)
