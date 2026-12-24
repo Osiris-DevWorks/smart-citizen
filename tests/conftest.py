@@ -250,6 +250,21 @@ def qapp_still_in_place(request):
     _check_qapp(f"after {module} ran")
 
 
+@pytest.fixture(scope="module", autouse=True)
+def main_windows_retired():
+    """Fail the module that builds a real MainWindow and does not retire it
+    (tests/gui_window.py), and retire it here. Such a window goes on reacting
+    in the modules after: an error one of their tests logs on purpose opens
+    its error box, and the event loop that box runs ended the whole run in a
+    test that had nothing to do with it, with no word on why."""
+    yield
+    gui_window = sys.modules.get("tests.gui_window")
+    left = gui_window.not_retired() if gui_window is not None else []
+    for window in left:
+        gui_window.retire_main_window(window)
+    assert not left, f"{len(left)} main window(s) built and never retired (retire_main_window)"
+
+
 @pytest.fixture
 def temp_dir():
     """Provide a temporary directory that's cleaned up after test"""

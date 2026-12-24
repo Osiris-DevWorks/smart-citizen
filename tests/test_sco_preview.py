@@ -30,7 +30,7 @@ from src.utils.mining_catalog import CraftingIndex, MineralInfo
 from src.utils.mining_signatures import ORE_SIGNATURES, decode_signature
 from src.utils.sco_scan_area import DEFAULT_AREA
 from src.utils.settings import AppSettings
-from tests.gui_window import build_main_window
+from tests.gui_window import build_main_window, retire_main_window
 
 pytestmark = pytest.mark.unit
 
@@ -512,8 +512,12 @@ class TestOnTheRealWindow:
     def window(self, qapp, tmp_path, monkeypatch):
         win = build_main_window(tmp_path, monkeypatch, "advanced")
         win.overlay_tab.show()
-        yield win
-        win.close()
+        try:
+            yield win
+        finally:
+            if win.overlay_tab._big_picture is not None:
+                win.overlay_tab._big_picture.close()
+            retire_main_window(win)
 
     def test_it_lists_the_players_own(self, window, monkeypatch):
         """Their blueprints and the minerals of their base.ini, with no overlay started,
