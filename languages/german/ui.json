@@ -2562,10 +2562,6 @@
       "ht": "",
       "at": "Smart Citizen v{version} ist installiert. Das hat sich geändert."
     },
-    "whats_new_close": {
-      "ht": "",
-      "at": "Schließen"
-    },
     "whats_new_heading": {
       "ht": "",
       "at": "Neu in Smart Citizen {version}"

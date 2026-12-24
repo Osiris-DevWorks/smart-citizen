@@ -2562,10 +2562,6 @@
       "ht": "",
       "at": "Smart Citizen v{version} 已安装。以下是更新内容。"
     },
-    "whats_new_close": {
-      "ht": "",
-      "at": "关闭"
-    },
     "whats_new_heading": {
       "ht": "",
       "at": "Smart Citizen {version} 新功能"

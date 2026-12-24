@@ -193,13 +193,18 @@ def test_split_banner_takes_the_opening_picture(notes_dir):
     assert release_notes.split_banner(missing) == (None, missing)
 
 
-def test_the_x_closes_the_dialog(qapp):
+def test_only_the_window_frame_has_a_close_button(qapp):
+    """The window frame's X closes it, and so does Esc: no second X inside."""
+    from PyQt6.QtCore import Qt
+    from PyQt6.QtTest import QTest
+    from PyQt6.QtWidgets import QToolButton
     from src.gui.whats_new_dialog import WhatsNewDialog
 
     dlg = WhatsNewDialog(None, version="9.9.9", notes_html="<p>hi</p>")
+    assert not dlg.findChildren(QToolButton)
     dlg.show()
-    dlg.close_button.click()
-    assert not dlg.isVisible() and dlg.result() == dlg.DialogCode.Accepted
+    QTest.keyClick(dlg, Qt.Key.Key_Escape)
+    assert not dlg.isVisible()
     dlg.deleteLater()
 
 

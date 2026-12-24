@@ -2562,10 +2562,6 @@
       "ht": "",
       "at": "Smart Citizen v{version}이(가) 설치되었습니다. 변경 사항은 다음과 같습니다."
     },
-    "whats_new_close": {
-      "ht": "",
-      "at": "닫기"
-    },
     "whats_new_heading": {
       "ht": "",
       "at": "Smart Citizen {version}의 새로운 기능"

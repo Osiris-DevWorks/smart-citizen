@@ -2562,10 +2562,6 @@
       "ht": "",
       "at": "Smart Citizen v{version} est installé. Voici ce qui a changé."
     },
-    "whats_new_close": {
-      "ht": "",
-      "at": "Fermer"
-    },
     "whats_new_heading": {
       "ht": "",
       "at": "Nouveautés de Smart Citizen {version}"

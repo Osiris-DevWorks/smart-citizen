@@ -3,7 +3,7 @@
 The caller renders the notes to HTML (``MainWindow.markdown_to_html``, which
 supplies palette colours), as for ``UpdateDialog``.
 
-The title and its X sit in a band above the notes, with the release's banner
+The title sits in a band above the notes (the window frame's own X closes it), with the release's banner
 under them when the notes open with one, and a gold band below the notes asks
 for a donation; only the notes scroll (4.1.0).
 """
@@ -21,7 +21,6 @@ from PyQt6.QtWidgets import (
     QLabel,
     QPushButton,
     QTextBrowser,
-    QToolButton,
     QVBoxLayout,
     QWidget,
 )
@@ -126,7 +125,7 @@ class WhatsNewDialog(QDialog):
         layout.setContentsMargins(0, 0, 0, 0)
         layout.setSpacing(0)
 
-        # Title band: heading, the installed line, and the X.
+        # Title band: heading and the installed line.
         head = QFrame(self)
         head.setObjectName("whatsNewHead")
         head.setStyleSheet(
@@ -153,18 +152,6 @@ class WhatsNewDialog(QDialog):
         headline.setStyleSheet("background: transparent;")
         words.addWidget(headline)
         head_row.addLayout(words, 1)
-        self.close_button = QToolButton(head)
-        self.close_button.setText("\u2715")
-        self.close_button.setToolTip(tr("dialogs.whats_new_close"))
-        self.close_button.setAccessibleName(tr("dialogs.whats_new_close"))
-        self.close_button.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.close_button.setStyleSheet(
-            "QToolButton { color: #9AA4B2; font-size: 18px; border: none;"
-            " background: transparent; padding: 2px 6px; }"
-            f" QToolButton:hover {{ color: {title_color}; }}"
-        )
-        self.close_button.clicked.connect(self.accept)
-        head_row.addWidget(self.close_button, 0, Qt.AlignmentFlag.AlignTop)
         # The release's banner, edge to edge between two lines like the band's.
         self.banner = None
         picture = QPixmap(str(banner)) if banner else QPixmap()
