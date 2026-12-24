@@ -641,13 +641,15 @@ def test_the_channel_line_warns_about_one_that_is_not_installed(make_tab, profil
     assert tab._channel_hint_label.styleSheet() == plain
 
 
-def test_smart_sync_says_what_it_is_for_only_while_it_is_off(make_tab, profile):
+def test_smart_sync_always_says_what_it_is_for(make_tab, profile):
+    """On a line of its own over how the last sync went (the user, 2026-12-24)."""
     tab = make_tab()
-    assert tab._smart_sync_status_label.text() == (
-        "Smart Sync is off. Keep your Owned blueprints, string edits and settings the same on "
-        "every PC you play on.")
+    about = "Sync your Owned blueprints, edits and settings across your PCs."
+    assert tab._smart_sync_about_label.text() == about
+    assert tab._smart_sync_status_label.text() == "Smart Sync is off."
     AppSettings.set_smart_sync_folder(str(profile))
     tab.set_smart_sync_status("ok", time="18:02", count=1)
+    assert tab._smart_sync_about_label.text() == about
     assert tab._smart_sync_status_label.text() == (
         "Last synced at 18:02. Other PCs in this folder: 1.")
 

@@ -1098,11 +1098,11 @@
     },
     "smart_sync_desc": {
       "ht": "",
-      "at": "Sahip olduğun planları, metin düzenlemelerini ve ayarlarını oynadığın her bilgisayarda aynı tut. Bulut uygulamanın zaten eşitlediği bir klasör seç, örneğin Google Drive, OneDrive veya Dropbox içinde, sonra diğer bilgisayarlarında da aynı klasörü seç. Eklediğin bir bilgisayar, diğerlerinin zaten paylaştığı ayarları ve düzenlemeleri alır. Bir eşitleme bir şeyi değiştirmeden önce Smart Citizen, Ayarları İçe Aktar ile geri getirebileceğin bir yedek kaydeder. Klasör yolları, oyunun konumu ve pencere düzeni her bilgisayarda kalır ve her bilgisayar kendi global.ini dosyasını oluşturur."
+      "at": "Sahip olduğun planları, düzenlemeleri ve ayarları bilgisayarların arasında eşitle. Bulut uygulamanın zaten eşitlediği bir klasör seç, örneğin Google Drive, OneDrive veya Dropbox içinde, sonra diğer bilgisayarlarında da aynı klasörü seç. Eklediğin bir bilgisayar, diğerlerinin zaten paylaştığı ayarları ve düzenlemeleri alır. Bir eşitleme bir şeyi değiştirmeden önce Smart Citizen, Ayarları İçe Aktar ile geri getirebileceğin bir yedek kaydeder. Klasör yolları, oyunun konumu ve pencere düzeni her bilgisayarda kalır ve her bilgisayar kendi global.ini dosyasını oluşturur."
     },
     "smart_sync_about": {
       "ht": "",
-      "at": "Sahip olduğun planları, metin düzenlemelerini ve ayarlarını oynadığın her bilgisayarda aynı tut."
+      "at": "Sahip olduğun planları, düzenlemeleri ve ayarları bilgisayarların arasında eşitle."
     },
     "smart_sync_placeholder": {
       "ht": "",

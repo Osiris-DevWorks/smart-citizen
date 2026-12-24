@@ -1070,11 +1070,11 @@
     },
     "smart_sync_desc": {
       "ht": "",
-      "at": "Mantén tus planos obtenidos, tus cambios de textos y tus ajustes iguales en cada PC donde juegas. Elige una carpeta que tu aplicación en la nube ya sincronice, por ejemplo en Google Drive, OneDrive o Dropbox, y luego elige la misma carpeta en tus otros PC. Un PC que añadas toma los ajustes y cambios que los demás ya comparten. Antes de que una sincronización cambie algo, Smart Citizen guarda una copia de seguridad que puedes recuperar con Importar ajustes. Las rutas de carpetas, la ubicación del juego y la disposición de la ventana se quedan en cada PC, y cada PC genera su propio global.ini."
+      "at": "Sincroniza tus planos obtenidos, cambios y ajustes entre tus PC. Elige una carpeta que tu aplicación en la nube ya sincronice, por ejemplo en Google Drive, OneDrive o Dropbox, y luego elige la misma carpeta en tus otros PC. Un PC que añadas toma los ajustes y cambios que los demás ya comparten. Antes de que una sincronización cambie algo, Smart Citizen guarda una copia de seguridad que puedes recuperar con Importar ajustes. Las rutas de carpetas, la ubicación del juego y la disposición de la ventana se quedan en cada PC, y cada PC genera su propio global.ini."
     },
     "smart_sync_about": {
       "ht": "",
-      "at": "Mantén tus planos obtenidos, tus cambios de textos y tus ajustes iguales en cada PC donde juegas."
+      "at": "Sincroniza tus planos obtenidos, cambios y ajustes entre tus PC."
     },
     "smart_sync_placeholder": {
       "ht": "",
