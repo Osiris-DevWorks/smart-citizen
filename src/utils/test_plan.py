@@ -28,6 +28,28 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "#746: scan result On HUD or In Tab",
+        "items": [
+            "On the Overlay tab, the Mining scan decoder row has a picker set to On HUD. Scan a rock: the result shows under the number, as before.",
+            "Set it to In Tab: the row's line says the result shows in the Minerals tab. Open the drawer's Minerals tab: Show result has In Tab picked.",
+            "Scan a rock with In Tab: the result shows in a line under Show result in the Minerals tab, and nothing shows under the number on the HUD.",
+            "Detach the Minerals tab onto another monitor and scan: the result shows there, and the drawer does not open by itself.",
+            "Tick a mineral to watch and scan it with In Tab: the line glows and flashes as the HUD label does, and the alert sound plays once.",
+            "Click On HUD in the Minerals tab: the Overlay tab's picker follows. Turn the scan decoder off: both pickers grey out.",
+            "Pick In Tab and press Preview Overlay: the sample result shows in the Minerals tab line, not under the number.",
+        ],
+    },
+    {
+        "title": "4.1.0: What's New title bar and support bar",
+        "items": [
+            "Open More > What's New: the title and an X sit above the notes, and only the notes scroll.",
+            "Click the X, then open it again and press Esc: both close it.",
+            "The gold bar under the notes is signed by Osiris & the ODW team, and Support Smart Citizen opens the PayPal page.",
+            "Switch the language to another one and open What's New: the title, the support text and the button are in that language.",
+            "Switch to the Light theme and open What's New: the support text can still be read.",
+        ],
+    },
+    {
         "title": "4.1.0: Localization Enhancements folds away",
         "items": [
             "Open the Enhancements tab: Localization Enhancements is an expand box like Missions below it, and it starts open.",
@@ -474,6 +496,7 @@ TEST_SECTIONS: list[dict] = [
             "Open the Ship tab on a tablet: the shield arcs use the same colours as the overlay.",
             "On a tablet, in a ship with four shields such as an RSI Galaxy: on Ship and on Ship + Player + Info, all four percents are clear of the ring.",
             "Open More > Legal: Bundled Third-Party Software lists Ship top views with the Starjump Fleetviewer credit. Switch to Spanish: the Legal page has it too.",
+            "Open More > About: under the bundled tools it says the overlay's ship pictures come from Starjump Fleetviewer, and the link opens hangar.link/fleet/canvas. Switch to German: About has it too.",
         ],
     },
 ]

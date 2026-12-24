@@ -752,7 +752,7 @@ def everything(tab):
     QTest.qWait(60)                           # Qt takes 20 ms to size a drop-down again
     found = [w for kind in (QPushButton, QComboBox) for w in tab.findChildren(kind)
              if w.isVisible()]
-    assert len(found) == 14 + 18 and not set(found) & set(tab._telemetry_links.values())
+    assert len(found) == 15 + 18 and not set(found) & set(tab._telemetry_links.values())
     return found
 
 
@@ -827,7 +827,7 @@ def test_nothing_is_cut_in_any_language(tab, language):
     area = tab.findChild(QScrollArea)
     combos = tab.findChildren(QComboBox)
     buttons = [b for b in tab.findChildren(QPushButton) if b.text()]
-    assert len(combos) == 14 and len(buttons) > 14
+    assert len(combos) == 15 and len(buttons) > 15
     for width in (2600, 1900, 300, 0):
         if width == 0:                        # what it needs, as it stacks at 300
             width = area.widget().minimumSizeHint().width() + 20
