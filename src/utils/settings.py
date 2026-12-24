@@ -900,6 +900,10 @@ class AppSettings:
     SAFE_CITIZEN_ALERT_PREFIX = "safe_citizen/alert/"
     SAFE_CITIZEN_SHIELD_STAGES = "safe_citizen/shield_stages"
     SAFE_CITIZEN_HULL_STAGES = "safe_citizen/hull_stages"
+    # The box Safe Citizen reads the interdiction warning in, as text, "" for
+    # the usual place (interdiction_warning.DEFAULT_WARNING_AREA). Like the
+    # scan area it follows this PC's screen, so it is in PROFILE_EXCLUDE_KEYS.
+    SAFE_CITIZEN_WARNING_AREA = "safe_citizen/warning_area"
     # Where the SCO drawer sits: "<top|middle|bottom>_<left|center|right>",
     # every combination but the screen centre.
     SCO_DRAWER_POSITION = "sco/drawer_position"
@@ -1054,6 +1058,7 @@ class AppSettings:
         SCO_ARRANGE_SCREEN,
         SCO_ARRANGE_MODE,
         SCO_SCAN_AREA,
+        SAFE_CITIZEN_WARNING_AREA,
         BATTLESTATIONS_TOKEN,
         BATTLESTATIONS_NAME,
         # Column widths are machine-local for the same reason window geometry
@@ -2827,6 +2832,21 @@ class AppSettings:
         from src.utils import safe_citizen as sc
         AppSettings._set_int_choice(f"{AppSettings.SAFE_CITIZEN_ALERT_PREFIX}{alert}/level",
                                     percent, sc.LEVEL_CHOICES, sc.LEVEL_DEFAULT[alert])
+
+    @staticmethod
+    def get_safe_citizen_warning_area() -> ScanArea:
+        """Where Safe Citizen reads the interdiction warning, the usual place
+        until the player sets one."""
+        from src.utils.interdiction_warning import DEFAULT_WARNING_AREA
+        text = AppSettings.settings().value(AppSettings.SAFE_CITIZEN_WARNING_AREA, "", type=str)
+        return parse_area(str(text or ""), DEFAULT_WARNING_AREA)
+
+    @staticmethod
+    def set_safe_citizen_warning_area(area: ScanArea) -> None:
+        from src.utils.interdiction_warning import DEFAULT_WARNING_AREA
+        AppSettings.settings().setValue(AppSettings.SAFE_CITIZEN_WARNING_AREA,
+                                        dump_area(area, DEFAULT_WARNING_AREA))
+        AppSettings.settings().sync()
 
     @staticmethod
     def _get_stages(key: str, allowed: tuple, default: tuple) -> frozenset:

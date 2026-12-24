@@ -1,7 +1,8 @@
 """The main window's Safe Citizen tab (5.0.0): its settings and how it stands.
 
 A card on top (on or off, and why it waits), then three boxes: Interdiction
-escape (watch for the warning, the steps on tablets, the keys on this screen,
+escape (watch for the warning and its Set area box, the steps on tablets, the
+keys on this screen,
 the combat advisor and its time), Voice (which voice, and a Test that plays
 the interdiction alert), and Alerts (each one's switch, repeat, a "low"
 alert's level and the shield and hull stages). Every change is saved here at
@@ -54,10 +55,12 @@ class SafeCitizenTab(QWidget):
     changed = pyqtSignal()
     test_alert_requested = pyqtSignal()
     voice_test_requested = pyqtSignal()
+    warning_area_requested = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._status = STATUS_OFF
+        self._reader_missing = False
         self._names: dict[str, QLabel] = {}
         self._abouts: dict[str, QLabel] = {}
         self._ticks: dict[str, RowTick] = {}
@@ -138,6 +141,10 @@ class SafeCitizenTab(QWidget):
                 AppSettings.get_safe_citizen_switch(key),
                 lambda on, k=key: self._save_switch(k, on))
             controls = [tick]
+            if name == "watch":
+                self.warning_area = RowButton(70)
+                self.warning_area.clicked.connect(self.warning_area_requested)
+                controls.insert(0, self.warning_area)
             if name == "advisor":
                 self.advisor_time = self._picker(
                     sc.ADVISOR_CHOICES, "seconds", AppSettings.get_safe_citizen_advisor_seconds(),
@@ -210,6 +217,10 @@ class SafeCitizenTab(QWidget):
         for (alert, stage), check in self._stage_ticks.items():
             check.setText(tr("safe_citizen.stage_down") if stage == "down"
                           else tr("safe_citizen.stage_percent", percent=stage))
+        if self._reader_missing:
+            self._abouts["watch"].setText(tr("safe_citizen.reader_missing"))
+        self.warning_area.setText(tr("safe_citizen.warning_area"))
+        self.warning_area.setToolTip(tr("safe_citizen.warning_area_hint"))
         self.voice_test.setText(tr("safe_citizen.voice_test"))
         self.voice_test.setToolTip(tr("safe_citizen.voice_test_hint"))
         self.test_btn.setText(tr("safe_citizen.test_alert"))
@@ -239,6 +250,13 @@ class SafeCitizenTab(QWidget):
         self._show_status()
 
     # -- how it stands -----------------------------------------------------
+
+    def set_reader_missing(self, missing: bool) -> None:
+        """Windows has no text reader for the player's languages: the watch
+        row says so in place of what it does."""
+        self._reader_missing = missing
+        self._abouts["watch"].setText(tr("safe_citizen.reader_missing" if missing
+                                         else "safe_citizen.watch_about"))
 
     def set_status(self, status: str) -> None:
         """One of the ``STATUS_*`` values, from ``SafeCitizen``."""
@@ -304,6 +322,7 @@ class SafeCitizenTab(QWidget):
     def _sync_enabled(self) -> None:
         """A row's pickers only while its switch is on."""
         self.advisor_time.setEnabled(self._ticks["advisor"].isChecked())
+        self.warning_area.setEnabled(self._ticks["watch"].isChecked())
         self.voice_test.setEnabled(self.voice.currentData() != sc.VOICE_NONE)
         for alert in sc.ALERT_IDS:
             on = self._ticks[f"alert_{alert}"].isChecked()

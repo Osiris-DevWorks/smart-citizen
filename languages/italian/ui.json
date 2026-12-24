@@ -6578,7 +6578,7 @@
     },
     "status_on": {
       "ht": "",
-      "at": "Sorveglia un'interdizione mentre sei in quantum. La telemetria del gioco è attiva."
+      "at": "Controlla lo schermo per un avviso di interdizione. La telemetria del gioco è attiva."
     },
     "status_off": {
       "ht": "",
@@ -6630,7 +6630,43 @@
     },
     "watch_about": {
       "ht": "",
-      "at": "Legge l'avviso di interdizione dal tuo schermo durante il viaggio quantico"
+      "at": "Legge l'avviso di interdizione sullo schermo mentre voli"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "Imposta area"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "Scegli dove appare sullo schermo l'avviso di interdizione"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "Trascina il riquadro sull'avviso di interdizione"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "L'avviso appare in arancione in alto al centro della visuale, appena sopra la barra READY. Trascina il riquadro su quel punto. Lascia un po' di margine intorno, perché si sposta quando giri la testa."
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "Area dell'avviso"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "Ancora nessun testo arancione"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "Legge: {text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "Avviso di interdizione trovato"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "Serve il lettore di testo di Windows. Aggiungi una lingua con il riconoscimento del testo nelle Impostazioni di Windows"
     },
     "tablet_steps": {
       "ht": "",

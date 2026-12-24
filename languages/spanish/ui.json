@@ -6578,7 +6578,7 @@
     },
     "status_on": {
       "ht": "",
-      "at": "Vigilando una interdicción mientras estás en cuántico. La telemetría del juego está activa."
+      "at": "Vigilando tu pantalla por si aparece un aviso de interdicción. La telemetría del juego está activada."
     },
     "status_off": {
       "ht": "",
@@ -6630,7 +6630,43 @@
     },
     "watch_about": {
       "ht": "",
-      "at": "Lee el aviso de interdicción en tu pantalla durante el viaje cuántico"
+      "at": "Lee el aviso de interdicción en tu pantalla mientras vuelas"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "Definir zona"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "Elige dónde aparece en tu pantalla el aviso de interdicción"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "Arrastra el recuadro sobre el aviso de interdicción"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "El aviso aparece en naranja arriba en el centro de tu vista, justo encima de la barra READY. Arrastra el recuadro sobre ese punto. Deja algo de margen alrededor, ya que se mueve al girar la cabeza."
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "Zona del aviso"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "Aún no se ve texto naranja"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "Lee: {text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "Aviso de interdicción encontrado"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "Necesita el lector de texto de Windows. Añade un idioma con reconocimiento de texto en la Configuración de Windows"
     },
     "tablet_steps": {
       "ht": "",

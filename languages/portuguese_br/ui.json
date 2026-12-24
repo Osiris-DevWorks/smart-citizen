@@ -6578,7 +6578,7 @@
     },
     "status_on": {
       "ht": "",
-      "at": "Vigiando uma interdição enquanto você está em quantum. A telemetria do jogo está ligada."
+      "at": "Vigiando sua tela em busca de um aviso de interdição. A telemetria do jogo está ativada."
     },
     "status_off": {
       "ht": "",
@@ -6630,7 +6630,43 @@
     },
     "watch_about": {
       "ht": "",
-      "at": "Lê o aviso de interdição na sua tela durante a viagem quântica"
+      "at": "Lê o aviso de interdição na sua tela enquanto você voa"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "Definir área"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "Escolha onde o aviso de interdição aparece na sua tela"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "Arraste a caixa sobre o aviso de interdição"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "O aviso aparece em laranja no alto, no centro da sua visão, logo acima da barra READY. Arraste a caixa sobre esse ponto. Deixe uma folga em volta, pois ele se move quando você vira a cabeça."
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "Área do aviso"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "Nenhum texto laranja visto ainda"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "Lido: {text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "Aviso de interdição encontrado"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "Precisa do leitor de texto do Windows. Adicione um idioma com reconhecimento de texto nas Configurações do Windows"
     },
     "tablet_steps": {
       "ht": "",

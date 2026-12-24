@@ -8128,6 +8128,8 @@ class MainWindow(QMainWindow):
             self._game_watch.set_watching(False)
         if self._scan_area_picker is not None:
             self._scan_area_picker.cancel()
+        if getattr(self, "_warning_area_picker", None) is not None:
+            self._warning_area_picker.cancel()
         self._stop_sco_overlay()
         if self._sco_overlay is not None:
             self._sco_overlay.wait_for_reader(2000)
@@ -9847,6 +9849,42 @@ class MainWindow(QMainWindow):
         self.safe_citizen_tab.changed.connect(self._on_safe_citizen_changed)
         self.safe_citizen_tab.test_alert_requested.connect(self._safe_citizen.test_alert)
         self.safe_citizen_tab.voice_test_requested.connect(self._safe_citizen.voice_test)
+        self.safe_citizen_tab.warning_area_requested.connect(self._set_warning_area)
+        self._safe_citizen.reader_checked.connect(
+            lambda ok: self.safe_citizen_tab.set_reader_missing(not ok))
+        self._warning_area_picker = None
+
+    def _set_warning_area(self):
+        """The Safe Citizen tab's Set area: the box over the screen Star
+        Citizen is on, round the interdiction warning (as Set scan area)."""
+        if self._warning_area_picker is not None:
+            self._warning_area_picker.begin()
+            return
+        from src.gui.game_screen import game_screen, running_game_screen
+        from src.gui.interdiction_watch import WarningAreaPicker
+        screen = game_screen()
+        if screen is None:
+            return
+        self._warning_area_picker = WarningAreaPicker(
+            screen, AppSettings.get_safe_citizen_warning_area(), self._safe_citizen.ocr,
+            self._safe_citizen.warnings)
+        self._warning_area_picker.saved.connect(self._save_warning_area)
+        self._warning_area_picker.closed.connect(self._on_warning_area_closed)
+        if running_game_screen() == self.screen():
+            self.lower()
+        self._warning_area_picker.begin()
+
+    @staticmethod
+    def _save_warning_area(area):
+        logger.info("Safe Citizen: warning area set to %s", area)
+        AppSettings.set_safe_citizen_warning_area(area)
+
+    def _on_warning_area_closed(self):
+        self._warning_area_picker.deleteLater()
+        self._warning_area_picker = None
+        if not self._close_committed:
+            self.raise_()
+            self.activateWindow()
 
     def _on_safe_citizen_changed(self):
         self._safe_citizen.reload_settings()

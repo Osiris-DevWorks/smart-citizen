@@ -6341,7 +6341,7 @@
       "at": ""
     },
     "status_on": {
-      "ht": "Watching for an interdiction while you are in quantum. Game telemetry is on.",
+      "ht": "Watching your screen for an interdiction warning. Game telemetry is on.",
       "at": ""
     },
     "status_off": {
@@ -6393,7 +6393,43 @@
       "at": ""
     },
     "watch_about": {
-      "ht": "Reads the interdiction warning off your screen during quantum travel",
+      "ht": "Reads the interdiction warning off your screen while you fly",
+      "at": ""
+    },
+    "warning_area": {
+      "ht": "Set area",
+      "at": ""
+    },
+    "warning_area_hint": {
+      "ht": "Choose where on your screen the interdiction warning shows",
+      "at": ""
+    },
+    "warning_area_title": {
+      "ht": "Drag the box over the interdiction warning",
+      "at": ""
+    },
+    "warning_area_help": {
+      "ht": "The warning shows in orange at the top centre of your view, just above the READY bar. Drag the box over that spot. Leave some room around it, as it moves when you turn your head.",
+      "at": ""
+    },
+    "warning_area_name": {
+      "ht": "Warning area",
+      "at": ""
+    },
+    "warning_area_nothing": {
+      "ht": "No orange text seen yet",
+      "at": ""
+    },
+    "warning_area_reads": {
+      "ht": "Reads: {text}",
+      "at": ""
+    },
+    "warning_area_found": {
+      "ht": "Interdiction warning found",
+      "at": ""
+    },
+    "reader_missing": {
+      "ht": "Needs Windows' text reader. Add a language with text recognition in Windows Settings",
       "at": ""
     },
     "tablet_steps": {

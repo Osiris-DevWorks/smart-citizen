@@ -148,10 +148,13 @@ class SafeCitizen(QObject):
     status_changed = pyqtSignal(str)
     # A tablet's action came back (from the action thread).
     _action_done = pyqtSignal(str, object)
+    # Whether Windows' text reader could start, once it has been tried.
+    reader_checked = pyqtSignal(bool)
 
     def __init__(self, passphrases: Callable[[], list], channel_dir: Callable[[], Optional[Path]],
                  screen: Callable = lambda: None, colors: Callable = lambda: None,
-                 player: Optional[VoicePlayer] = None, parent=None):
+                 player: Optional[VoicePlayer] = None, game_screen: Optional[Callable] = None,
+                 parent=None):
         super().__init__(parent)
         self._passphrases = passphrases
         self._channel_dir = channel_dir
@@ -174,6 +177,16 @@ class SafeCitizen(QObject):
         self._timer = QTimer(self)
         self._timer.setInterval(TICK_MS)
         self._timer.timeout.connect(self._tick)
+        self._warning_texts: dict = {}
+        from src.gui.interdiction_watch import WarningWatch
+        from src.utils.windows_ocr import OcrReader
+        if game_screen is None:
+            from src.gui.game_screen import running_game_screen as game_screen
+        self.ocr = OcrReader()
+        self.warning_watch = WarningWatch(self.ocr, self.warnings, game_screen,
+                                          AppSettings.get_safe_citizen_warning_area, parent=self)
+        self.warning_watch.seen.connect(self.interdiction_seen)
+        self.warning_watch.reader_checked.connect(self.reader_checked)
         self.reload_settings()
 
     # -- settings --------------------------------------------------------------
@@ -195,6 +208,30 @@ class SafeCitizen(QObject):
             self.escape.stop()
         self._keys = {}
         self._show()
+        self._sync_watch()
+
+    def warnings(self) -> list:
+        """The warning texts to look for, in English and in the language the
+        game shows (its base.ini, read once a file). Called on the text
+        reader's thread."""
+        from src.utils.interdiction_warning import warning_texts
+        try:
+            path = AppSettings.get_global_source_base_ini()
+        except OSError:
+            path = None
+        key = str(path) if path is not None else ""
+        if key not in self._warning_texts:
+            self._warning_texts[key] = warning_texts([path] if path is not None else [])
+        return self._warning_texts[key]
+
+    def _sync_watch(self) -> None:
+        """Read the warning box while Safe Citizen is on with Watch for
+        interdiction, unless telemetry says the player is on foot. It goes on
+        reading during an escape, which ``interdiction_seen`` ignores, so a
+        warning still up when the escape ends is not a new one."""
+        on_foot = self._live and (self._snapshot is None or self._snapshot.ship is None)
+        self.warning_watch.set_active(
+            self.on and self.switch(AppSettings.SAFE_CITIZEN_WATCH) and not on_foot)
 
     # -- the telemetry ---------------------------------------------------------
 
@@ -211,12 +248,14 @@ class SafeCitizen(QObject):
         ship = self._snapshot.ship if self._snapshot is not None else None
         self.escape.take(ship, now)
         self._show()
+        self._sync_watch()
 
     # -- the escape ------------------------------------------------------------
 
     def interdiction_seen(self) -> None:
-        """The overlay saw the interdiction warning on the game's screen."""
-        if self.on and self.switch(AppSettings.SAFE_CITIZEN_WATCH):
+        """The warning box showed the interdiction warning
+        (``interdiction_watch.WarningWatch``)."""
+        if self.on and self.switch(AppSettings.SAFE_CITIZEN_WATCH) and not self.escape.active:
             self._start(test=False)
 
     def test_alert(self) -> None:
@@ -237,6 +276,7 @@ class SafeCitizen(QObject):
         self._interdiction_due = time.monotonic()
         self._keys = {}
         self._show()
+        self._sync_watch()
 
     def tablet_action(self, path: str) -> None:
         """A tap on a tablet's pop-up: ``step:<step>``. Only the step on now
@@ -305,6 +345,7 @@ class SafeCitizen(QObject):
             self.escape.take(self._snapshot.ship if self._snapshot is not None else None, now)
         self._speak_interdiction(now)
         self._show()
+        self._sync_watch()
 
     def _step_keys(self) -> dict:
         if not self._keys:
@@ -386,6 +427,8 @@ class SafeCitizen(QObject):
 
     def shut_down(self) -> None:
         self._timer.stop()
+        self.warning_watch.shut_down()
+        self.ocr.shut_down()
         self.player.stop()
         if self._alert is not None:
             self._alert.hide()

@@ -6578,7 +6578,7 @@
     },
     "status_on": {
       "ht": "",
-      "at": "Achtet im Quantumflug auf einen Abfangversuch. Spieltelemetrie ist an."
+      "at": "Beobachtet deinen Bildschirm auf eine Interdiktionswarnung. Die Spieltelemetrie ist an."
     },
     "status_off": {
       "ht": "",
@@ -6630,7 +6630,43 @@
     },
     "watch_about": {
       "ht": "",
-      "at": "Liest die Abfangwarnung im Quantumflug von deinem Bildschirm"
+      "at": "Liest die Interdiktionswarnung von deinem Bildschirm, während du fliegst"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "Bereich festlegen"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "Lege fest, wo auf deinem Bildschirm die Interdiktionswarnung erscheint"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "Zieh den Rahmen über die Interdiktionswarnung"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "Die Warnung erscheint orange oben in der Mitte deiner Sicht, direkt über dem READY-Balken. Zieh den Rahmen über diese Stelle. Lass etwas Platz drumherum, da sie sich bewegt, wenn du den Kopf drehst."
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "Warnbereich"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "Noch kein oranger Text gesehen"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "Liest: {text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "Interdiktionswarnung gefunden"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "Braucht die Texterkennung von Windows. Füge in den Windows-Einstellungen eine Sprache mit Texterkennung hinzu"
     },
     "tablet_steps": {
       "ht": "",

@@ -43,6 +43,18 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Safe Citizen reads the interdiction warning",
+        "items": [
+            "On the Safe Citizen tab, the Watch for interdiction row has a Set area button. Untick Watch: the button greys out.",
+            "Press Set area: a box shows over the game's screen, top centre. Drag it, resize it by an edge, press Save, then Set area again: the box is where you left it.",
+            "In the Set area box, over orange HUD text the line says Reads: and the text. Press Reset to default: the box goes back. Esc closes it with nothing saved.",
+            "Get interdicted (a Mantis snare or a Quantum Snare mission): within a second or two of WARNING: QUANTUM INTERDICTION ALERT the escape alert and voice start.",
+            "While the warning stays up after the steps and the advisor, the escape does not start again. Leave the snare, get interdicted again later: it starts again.",
+            "Walk around on foot with telemetry on: nothing is read and the escape never starts. Fly in quantum with no snare: no false alert.",
+            "With the game in French (Config tab language), get interdicted: the French warning starts the escape too.",
+        ],
+    },
+    {
         "title": "#746: scan result On HUD or In Tab",
         "items": [
             "On the Overlay tab, the Mining scan decoder row has a picker set to On HUD. Scan a rock: the result shows under the number, as before.",

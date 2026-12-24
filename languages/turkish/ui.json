@@ -6578,7 +6578,7 @@
     },
     "status_on": {
       "ht": "",
-      "at": "Kuantum yolculuğundayken engellemeyi izliyor. Oyun telemetrisi açık."
+      "at": "Ekranınız bir engelleme uyarısı için izleniyor. Oyun telemetrisi açık."
     },
     "status_off": {
       "ht": "",
@@ -6630,7 +6630,43 @@
     },
     "watch_about": {
       "ht": "",
-      "at": "Kuantum yolculuğunda engelleme uyarısını ekranınızdan okur"
+      "at": "Uçarken engelleme uyarısını ekranınızdan okur"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "Alanı ayarla"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "Engelleme uyarısının ekranınızda nerede göründüğünü seçin"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "Kutuyu engelleme uyarısının üzerine sürükleyin"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "Uyarı, görüşünüzün üst ortasında, READY çubuğunun hemen üstünde turuncu olarak görünür. Kutuyu o noktanın üzerine sürükleyin. Başınızı çevirdiğinizde kaydığı için çevresinde biraz boşluk bırakın."
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "Uyarı alanı"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "Henüz turuncu metin görülmedi"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "Okunan: {text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "Engelleme uyarısı bulundu"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "Windows'un metin okuyucusu gerekiyor. Windows Ayarları'ndan metin tanıma içeren bir dil ekleyin"
     },
     "tablet_steps": {
       "ht": "",

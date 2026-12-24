@@ -6578,7 +6578,7 @@
     },
     "status_on": {
       "ht": "",
-      "at": "量子航行时监视拦截。游戏遥测已开启。"
+      "at": "正在监视屏幕上的拦截警告。游戏遥测已开启。"
     },
     "status_off": {
       "ht": "",
@@ -6630,7 +6630,43 @@
     },
     "watch_about": {
       "ht": "",
-      "at": "量子航行时从屏幕读取拦截警告"
+      "at": "飞行时从屏幕上读取拦截警告"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "设置区域"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "选择拦截警告在屏幕上出现的位置"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "把框拖到拦截警告上"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "警告以橙色显示在视野上方正中，就在 READY 条上方。把框拖到那里。周围留一点空间，因为转头时它会移动。"
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "警告区域"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "还没有看到橙色文字"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "读到：{text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "已发现拦截警告"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "需要 Windows 的文字识别。请在 Windows 设置中添加支持文字识别的语言"
     },
     "tablet_steps": {
       "ht": "",

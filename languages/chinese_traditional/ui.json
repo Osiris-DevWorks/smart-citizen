@@ -6578,7 +6578,7 @@
     },
     "status_on": {
       "ht": "",
-      "at": "量子航行時監視攔截。遊戲遙測已開啟。"
+      "at": "正在監看螢幕上的攔截警告。遊戲遙測已開啟。"
     },
     "status_off": {
       "ht": "",
@@ -6630,7 +6630,43 @@
     },
     "watch_about": {
       "ht": "",
-      "at": "量子航行時從螢幕讀取攔截警告"
+      "at": "飛行時從螢幕上讀取攔截警告"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "設定區域"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "選擇攔截警告在螢幕上出現的位置"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "把框拖到攔截警告上"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "警告以橘色顯示在視野上方正中，就在 READY 條上方。把框拖到那裡。周圍留一點空間，因為轉頭時它會移動。"
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "警告區域"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "還沒有看到橘色文字"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "讀到：{text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "已發現攔截警告"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "需要 Windows 的文字辨識。請在 Windows 設定中新增支援文字辨識的語言"
     },
     "tablet_steps": {
       "ht": "",

@@ -6578,7 +6578,7 @@
     },
     "status_on": {
       "ht": "",
-      "at": "Surveille une interdiction pendant le voyage quantique. La télémétrie du jeu est active."
+      "at": "Surveille votre écran pour un avertissement d'interdiction. La télémétrie du jeu est activée."
     },
     "status_off": {
       "ht": "",
@@ -6630,7 +6630,43 @@
     },
     "watch_about": {
       "ht": "",
-      "at": "Lit l'avertissement d'interdiction sur votre écran pendant le voyage quantique"
+      "at": "Lit l'avertissement d'interdiction sur votre écran pendant le vol"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "Définir la zone"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "Choisissez où l'avertissement d'interdiction s'affiche sur votre écran"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "Faites glisser le cadre sur l'avertissement d'interdiction"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "L'avertissement s'affiche en orange en haut au centre de votre vue, juste au-dessus de la barre READY. Faites glisser le cadre sur cet endroit. Laissez un peu de marge autour, car il bouge quand vous tournez la tête."
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "Zone d'avertissement"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "Aucun texte orange vu pour l'instant"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "Lu : {text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "Avertissement d'interdiction trouvé"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "Nécessite le lecteur de texte de Windows. Ajoutez une langue avec la reconnaissance de texte dans les Paramètres Windows"
     },
     "tablet_steps": {
       "ht": "",

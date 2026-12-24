@@ -4,14 +4,15 @@ import os
 import re
 import sys
 
-# #644: the telemetry reader imports grpc only inside its worker thread, so it
-# is a hidden import below, and when grpcio is not installed PyInstaller only
-# warns and builds an app without the reader. Stop instead, as build_exe.py
+# #644: the telemetry reader imports grpc only inside its worker thread (and
+# Safe Citizen's text reader winrt inside its own), so they are hidden imports
+# below, and when one is not installed PyInstaller only warns and builds an
+# app without that reader. Stop instead, as build_exe.py
 # does (scripts/build/build_checks.py).
 sys.path.insert(0, os.path.join(SPECPATH, 'scripts', 'build'))
 from build_checks import missing_packages  # noqa: E402
 
-_missing = missing_packages(['grpc'])
+_missing = missing_packages(['grpc', 'winrt.windows.media.ocr'])
 if _missing:
     _name, _error = _missing[0]
     raise SystemExit(
@@ -62,6 +63,11 @@ a = Analysis(
         # #636: the game telemetry reader imports grpc lazily, inside the
         # worker thread, so PyInstaller's import graph never meets it.
         'grpc',
+        # 5.0.0: Safe Citizen's text reader (src/utils/windows_ocr.py) imports
+        # the winrt packages only on its own thread.
+        'winrt.runtime', 'winrt.windows.foundation', 'winrt.windows.globalization',
+        'winrt.windows.graphics.imaging', 'winrt.windows.media.ocr',
+        'winrt.windows.storage.streams',
     ],
     hookspath=[],
     hooksconfig={},
