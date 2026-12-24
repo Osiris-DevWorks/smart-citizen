@@ -57,6 +57,7 @@ from src.utils.resource_path import get_resource_path
 from src.utils.sco_themes import FONTS_DIR, LOGOS_DIR, MAKERS_BY_ID
 from src.utils.ship_top_views import SHIP_TOPS_DIR
 from src.utils.tablet_server import IMAGE_PATH, PAGE_FILES, TabletServer
+from src.gui.wrap_layout import WrapLayout
 
 logger = logging.getLogger(__name__)
 
@@ -278,7 +279,7 @@ class Snapshot:
                 return None
             stretch = [layout.columnStretch(c) for c in range(layout.columnCount())]
             return {"t": "grid", "cells": cells, "stretch": stretch}
-        row = (isinstance(layout, QBoxLayout)
+        row = (isinstance(layout, WrapLayout) or isinstance(layout, QBoxLayout)
                and layout.direction() in (QBoxLayout.Direction.LeftToRight,
                                           QBoxLayout.Direction.RightToLeft))
         kids, panes = [], None

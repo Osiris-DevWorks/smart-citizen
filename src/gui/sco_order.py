@@ -59,6 +59,7 @@ from src.utils.ore_qualities import QUALITY_TABLE_SOURCE, tier_of
 from src.utils.owned_items import normalize_item_name
 from src.utils.sco_scale import scaled_px
 from src.utils.settings import AppSettings
+from src.gui.wrap_layout import WrapLayout
 
 # How many search results show at once, and how tall that list may get.
 SEARCH_LIMIT = 30
@@ -441,10 +442,9 @@ class OrderSection(QWidget):
         self._summary_body = QWidget()
         summary_layout = QVBoxLayout(self._summary_body)
         summary_layout.setContentsMargins(0, 0, 0, 0)
-        buttons = QHBoxLayout()
+        buttons = WrapLayout(gap=None, line_gap=None)
         for btn in (self._volume_btn, self._copy_btn, self._watch_btn):
             buttons.addWidget(btn)
-        buttons.addStretch()
         summary_layout.addLayout(buttons)
         summary_layout.addWidget(self._summary_tree)
         # With nothing on the order, a wrapped line says so in the tree's

@@ -97,6 +97,19 @@ body.side { grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
 .row { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .grow { flex: 1 1 0; min-width: 0; }
 .grid { display: grid; gap: 6px 12px; align-items: center; min-width: 0; }
+/* The power systems, two side by side: the one grid with four columns. On a phone with no
+   room for a name, it goes on to the next line instead of losing its end. From 324 px on no
+   word is broken: the longest ones of every language fit then, with a narrower gap on less
+   than a phone 375 px wide has for them. Not from 700 px on, where the shield ring stands
+   beside them in landscape and leaves them less than the tab has. */
+.grid[style$=": auto auto auto auto"] > .label.nowrap { white-space: pre-wrap; }
+@container blocks (max-width: 346px) {
+  .grid[style$=": auto auto auto auto"] { column-gap: 5px; }
+}
+@container blocks (min-width: 324px) and (max-width: 699px) {
+  .grid[style$=": auto auto auto auto"] > .label.nowrap {
+    overflow-wrap: normal; min-width: min-content; }
+}
 .card { border: 1px solid var(--edge); border-radius: 10px; padding: 10px; }
 .label { white-space: pre-line; overflow-wrap: anywhere; min-width: 0; }
 .label.nowrap { white-space: pre; overflow: hidden; text-overflow: ellipsis; }

@@ -38,6 +38,7 @@ icons and sections: colours come in through ``apply_colors``.
 from __future__ import annotations
 
 import math
+import re
 import time
 from types import SimpleNamespace
 from typing import Callable, Optional
@@ -45,7 +46,9 @@ from typing import Callable, Optional
 from PyQt6.QtCore import (
     QDateTime, QLocale, QPoint, QPointF, QRectF, Qt, QTimer, QTimeZone, pyqtSignal,
 )
-from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPen, QPixmap, QPolygonF
+from PyQt6.QtGui import (
+    QColor, QFont, QFontMetrics, QGuiApplication, QPainter, QPainterPath, QPen, QPixmap, QPolygonF,
+)
 from PyQt6.QtWidgets import (
     QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QToolButton,
     QTreeWidgetItem, QVBoxLayout, QWidget,
@@ -62,6 +65,15 @@ from src.utils.sc_telemetry import (
 )
 from src.utils.sco_scale import scaled_css, window_scale
 from src.utils.ship_top_views import top_view_path
+
+# What a row of the Ship tab has in the drawer, beside its scroll bar, and the
+# gap between two columns of its power systems.
+DRAWER_ROOM = 302
+POWER_GAP = 8
+# A player's name longer than this gets places to break (``breakable``), and so
+# does a part of one, at a character that takes no room.
+NAME_PART_LENGTH = 12
+ZERO_WIDTH_SPACE = "\u200b"
 
 # The reader's state, as MainWindow hands it on: the Overlay tab's switch is
 # off, the reader waits for the game, frames are coming in, or grpcio could
@@ -549,6 +561,31 @@ class _PlainLabel(QLabel):
         self.setTextFormat(Qt.TextFormat.PlainText)
 
 
+def power_across() -> int:
+    """How many power systems the Ship tab puts side by side: two, or one in a
+    language whose words need more for two than the drawer has. In Spanish,
+    French and Portuguese they took the tab's whole right side out of it.
+    Measured in the app's own font, so a window that is wider, or drawn larger,
+    shows them as the drawer does."""
+    width = QFontMetrics(QGuiApplication.font()).horizontalAdvance
+    names = [width(tr(f"sco.telemetry_power_{name}")) for name in POWER_SYSTEMS]
+    states = max(width(tr("sco.telemetry_on")), width(tr("sco.telemetry_off_state")))
+    needs = max(names[::2]) + max(names[1::2]) + 2 * states + 3 * POWER_GAP
+    return 2 if needs <= DRAWER_ROOM else 1
+
+
+def breakable(name: str) -> str:
+    """A player's *name* with places to go on to the next line (zero-width
+    spaces): after its underscores and dashes, and anywhere in a longer part.
+    It is one word, and a long one took the tab's right side out of the
+    drawer."""
+    if len(name) <= NAME_PART_LENGTH:
+        return name
+    parts = re.split(r"(?<=[_-])", name)
+    return ZERO_WIDTH_SPACE.join(
+        ZERO_WIDTH_SPACE.join(part) if len(part) > NAME_PART_LENGTH else part for part in parts)
+
+
 def _secondary(text: str = "") -> QLabel:
     label = _PlainLabel(text)
     label.setProperty("role", "secondary")
@@ -944,14 +981,11 @@ class ShipSection(_TelemetrySection):
         power = self.block()
         self._power_heading = self.heading(power)
         self._power_grid = QGridLayout()
-        self._power_grid.setHorizontalSpacing(10)
-        self._power_grid.setVerticalSpacing(2)
+        self._power_grid.setHorizontalSpacing(POWER_GAP)
         self._power: dict[str, tuple[QLabel, QLabel]] = {}
-        for index, name in enumerate(POWER_SYSTEMS):
+        self._power_across = 0
+        for name in POWER_SYSTEMS:
             caption, value = _secondary(), _PlainLabel(DASH)
-            row, column = divmod(index, 2)
-            self._power_grid.addWidget(caption, row, column * 2)
-            self._power_grid.addWidget(value, row, column * 2 + 1)
             self._power[name] = (caption, value)
             self.register("power", name, caption, value)
         power.addLayout(self._power_grid)
@@ -1020,6 +1054,25 @@ class ShipSection(_TelemetrySection):
             if value.property("power") != state:
                 value.setProperty("power", state)
                 _repolish(value)
+
+    def refresh(self) -> None:
+        self._place_power(power_across())
+        super().refresh()
+
+    def _place_power(self, across: int) -> None:
+        """*across* of the power systems on each row. One to a row reads as the
+        other readouts do, its word at the right edge."""
+        if across == self._power_across:
+            return
+        self._power_across = across
+        side = Qt.AlignmentFlag.AlignRight if across == 1 else Qt.AlignmentFlag.AlignLeft
+        self._power_grid.setVerticalSpacing(3 if across == 1 else 2)
+        for index, (caption, value) in enumerate(self._power.values()):
+            row, column = divmod(index, across)
+            value.setAlignment(side | Qt.AlignmentFlag.AlignVCenter)
+            for part, label in enumerate((caption, value)):
+                self._power_grid.removeWidget(label)
+                self._power_grid.addWidget(label, row, column * 2 + part)
 
     @classmethod
     def state_text(cls, ship, shown=None) -> str:
@@ -1176,7 +1229,7 @@ class PlayerSection(_TelemetrySection):
         # Only called once message_text() found the player.
         assert self.snapshot is not None and self.snapshot.player is not None
         player = self.snapshot.player
-        self._name.setText(player.name)
+        self._name.setText(breakable(player.name))
         self._name.setVisible(bool(player.name) and self.picked("header", "name"))
         mode = player.operator_mode
         self._mode.setText(tr(f"sco.telemetry_operator_{mode}").upper() if mode else "")
