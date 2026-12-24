@@ -64,6 +64,10 @@ Smart Citizen также включает инструментарий из:
 
 - [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k) — `unp4k.exe` и `unforge.exe`, используемые для распаковки `Data.p4k` и конвертации DataForge в XML. Это наш форк оригинального проекта [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k) с параллельным извлечением и другими улучшениями производительности.
 
+Изображения кораблей в оверлее предоставлены:
+
+- [**Starjump Fleetviewer**](https://hangar.link/fleet/canvas) — рендеры кораблей, которые вкладка «Корабль» оверлея рисует внутри индикатора щитов; ими с нами поделилась команда Starjump.
+
 Строки игры на неанглийских языках — это переводы сообщества:
 
 - [**Dymerz/StarCitizen-Localization**](https://github.com/Dymerz/StarCitizen-Localization) — переводы `global.ini`, поддерживаемые сообществом, которые обеспечивают опции французского, бразильского португальского, итальянского и турецкого языков. Их переводчики делают настоящую работу; мы просто доставляем её.

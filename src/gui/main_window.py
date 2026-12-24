@@ -87,7 +87,7 @@ from src.parser.ini_parser import count_enhancement_categories as _count_enhance
 from src.parser.ini_parser import UnreadUserIni
 from src.gui.update_dialog import UpdateDialog
 from src.gui.subreddit_link import SubredditLink
-from src.gui.whats_new_dialog import WhatsNewDialog
+from src.gui.whats_new_dialog import WhatsNewDialog, open_donation_page
 from src.utils.app_updater import AppUpdateCheckWorker, AppUpdateDownloadWorker
 from src.utils.applied_file_validator import validate_applied_file as _validate_applied_file_impl
 from src.utils.build_mode import IS_PORTABLE
@@ -1683,6 +1683,14 @@ class MainWindow(QMainWindow):
         )
         self._action_switch_to_simple.setToolTip(tr("toolbar.switch_to_simple_tooltip"))
         more_menu.addSeparator()
+        # This version's What's New, at any time (4.1.0). Greyed out in a
+        # build with no notes bundled.
+        self._action_whats_new = more_menu.addAction(
+            tr("dialogs.whats_new_title"), self.show_whats_new
+        )
+        self._action_whats_new.setToolTip(tr("toolbar.whats_new_tooltip"))
+        self._action_whats_new.setEnabled(
+            bool(bundled_release_notes(get_base_version())))
         # Tabs before 4.0.1: read once in a while, so they left the tab bar.
         self._document_actions = {
             name: more_menu.addAction(
@@ -1920,8 +1928,7 @@ class MainWindow(QMainWindow):
 
     def open_paypal_donation(self, event):
         """Open PayPal donation link in browser."""
-        paypal_url = "https://www.paypal.com/ncp/payment/YAWXHMGZH8T76"
-        QDesktopServices.openUrl(QUrl(paypal_url))
+        open_donation_page()
 
     # ── App self-update ─────────────────────────────────────────────────────
 
@@ -5326,12 +5333,20 @@ class MainWindow(QMainWindow):
         current = get_base_version()
         if AppSettings.get_whats_new_seen_version() == current:
             return
+        if not self.show_whats_new():
+            return
+        AppSettings.set_whats_new_seen_version(current)
+
+    def show_whats_new(self) -> bool:
+        """Show this version's release notes (More > What's New, and once
+        after an install or update). False when no notes are bundled."""
+        current = get_base_version()
         notes = bundled_release_notes(current)
         if not notes:
-            return
+            return False
         WhatsNewDialog(self, version=current,
                        notes_html=self.markdown_to_html(local_images(notes))).exec()
-        AppSettings.set_whats_new_seen_version(current)
+        return True
 
     def _maybe_auto_scan_blueprints(self) -> None:
         """Run "Scan Logs for Owned Blueprints" on startup if opted in (#386).
@@ -5819,6 +5834,8 @@ class MainWindow(QMainWindow):
         self._action_reset_proportions.setToolTip(
             tr("toolbar.reset_window_proportions_tooltip")
         )
+        self._action_whats_new.setText(tr("dialogs.whats_new_title"))
+        self._action_whats_new.setToolTip(tr("toolbar.whats_new_tooltip"))
         for name, action in self._document_actions.items():
             action.setText(tr(f"tabs.{name}"))
 
@@ -9639,6 +9656,7 @@ class MainWindow(QMainWindow):
             self._sco_overlay = ScoOverlay(self)
             self._sco_overlay.owned_toggled.connect(self._on_sco_owned_toggled)
             self._sco_overlay.scan_decoder_toggled.connect(self._on_sco_scan_decoder_toggled)
+            self._sco_overlay.result_place_picked.connect(self._on_sco_result_place_picked)
             self._sco_overlay.watched_changed.connect(self._on_sco_watched_ticked)
             self._sco_overlay.decoder_failed.connect(self._on_sco_decoder_failed)
             self._sco_overlay.hotkey_problem.connect(self._on_sco_hotkey_problem)
@@ -9914,6 +9932,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
         self._sco_overlay.set_scan_area(AppSettings.get_sco_scan_area())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
+        self._sco_overlay.set_result_place(AppSettings.get_sco_result_place())
         self._sco_overlay.set_theme(AppSettings.get_sco_theme(),
                                     AppSettings.get_sco_theme_follow_ship(),
                                     AppSettings.get_sco_theme_not_in_ship())
@@ -10455,6 +10474,12 @@ class MainWindow(QMainWindow):
         AppSettings.set_sco_option(AppSettings.SCO_SCAN_DECODER, on)
         self.overlay_tab.set_option(AppSettings.SCO_SCAN_DECODER, on)
         self._apply_sco_options()
+
+    def _on_sco_result_place_picked(self, place: str):
+        """The drawer's On HUD / In Tab pick (#746): same setting as the
+        Overlay tab's, which the overlay has already taken."""
+        AppSettings.set_sco_result_place(place)
+        self.overlay_tab.set_result_place(place)
 
     # -- game telemetry (#636) -------------------------------------------------
 

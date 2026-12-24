@@ -64,6 +64,10 @@ Smart Citizen also bundles upstream tooling from:
 
 - [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k) — `unp4k.exe` and `unforge.exe`, used to unpack `Data.p4k` and convert DataForge to XML. This is our fork of the original [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k) with parallel extraction and other performance improvements.
 
+The overlay's ship pictures come from:
+
+- [**Starjump Fleetviewer**](https://hangar.link/fleet/canvas) — the ship renders the overlay's Ship tab draws inside its shield display, shared with us by the Starjump team.
+
 The non-English game strings are community translations:
 
 - [**Dymerz/StarCitizen-Localization**](https://github.com/Dymerz/StarCitizen-Localization) — the community-maintained `global.ini` translations that power the French, Brazilian Portuguese, Italian, and Turkish language options. Their translators do the real work here; we just deliver it.

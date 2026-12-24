@@ -76,9 +76,9 @@ STATUS_NO_READER = "no_reader"
 STATUS_NO_FEED = "no_feed"
 STATUS_UNREADABLE = "unreadable"
 # Star Citizen 5.0 refused every telemetry passphrase there was.
-STATUS_PASSPHRASE = "passphrase"
+STATUS_REFUSED = "passphrase"
 STATUSES = (STATUS_OFF, STATUS_WAITING, STATUS_LIVE, STATUS_NO_READER,
-            STATUS_NO_FEED, STATUS_UNREADABLE, STATUS_PASSPHRASE)
+            STATUS_NO_FEED, STATUS_UNREADABLE, STATUS_REFUSED)
 # The statuses that say why there is nothing, by the message they show.
 STATUS_MESSAGES = {
     STATUS_OFF: "sco.telemetry_off",
@@ -86,7 +86,7 @@ STATUS_MESSAGES = {
     STATUS_WAITING: "sco.telemetry_waiting_game",
     STATUS_NO_FEED: "sco.telemetry_no_feed",
     STATUS_UNREADABLE: "sco.telemetry_unreadable",
-    STATUS_PASSPHRASE: "sco.telemetry_passphrase",
+    STATUS_REFUSED: "sco.telemetry_passphrase",
 }
 
 

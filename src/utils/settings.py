@@ -916,6 +916,14 @@ class AppSettings:
     SCO_LABEL_SIZE = "sco/label_size"
     SCO_LABEL_SIZES = ("small", "medium", "large", "extra_large")
     SCO_LABEL_SIZE_DEFAULT = "medium"
+    # Where the scan decoder's result shows (#746): "hud", the label under
+    # the signature, or "tab", a line under the Minerals tab's scan decoder
+    # switch, for a player who keeps that tab on another monitor.
+    SCO_RESULT_PLACE = "sco/result_place"
+    SCO_RESULT_PLACE_HUD = "hud"
+    SCO_RESULT_PLACE_TAB = "tab"
+    SCO_RESULT_PLACES = (SCO_RESULT_PLACE_HUD, SCO_RESULT_PLACE_TAB)
+    SCO_RESULT_PLACE_DEFAULT = SCO_RESULT_PLACE_HUD
     # The overlay's own theme (#715): one of sco_themes.THEME_CHOICES, Same
     # as app by default; Follow my ship (the maker of the ship the player
     # sits in, from the game telemetry); and the theme when not in a ship
@@ -2384,6 +2392,17 @@ class AppSettings:
     def set_sco_label_size(size: str) -> None:
         AppSettings._set_choice(AppSettings.SCO_LABEL_SIZE, size, AppSettings.SCO_LABEL_SIZES,
                                 AppSettings.SCO_LABEL_SIZE_DEFAULT)
+
+    @staticmethod
+    def get_sco_result_place() -> str:
+        """Where the scan decoder's result shows (one of ``SCO_RESULT_PLACES``)."""
+        return AppSettings._get_choice(AppSettings.SCO_RESULT_PLACE, AppSettings.SCO_RESULT_PLACES,
+                                       AppSettings.SCO_RESULT_PLACE_DEFAULT)
+
+    @staticmethod
+    def set_sco_result_place(place: str) -> None:
+        AppSettings._set_choice(AppSettings.SCO_RESULT_PLACE, place, AppSettings.SCO_RESULT_PLACES,
+                                AppSettings.SCO_RESULT_PLACE_DEFAULT)
 
     @staticmethod
     def get_sco_theme() -> str:
@@ -5285,6 +5304,7 @@ class AppSettings:
             AppSettings.SCO_DRAWER_POSITION: AppSettings.SCO_DRAWER_POSITION_DEFAULT,
             AppSettings.SCO_DRAWER_HOTKEY: "",
             AppSettings.SCO_LABEL_SIZE: AppSettings.SCO_LABEL_SIZE_DEFAULT,
+            AppSettings.SCO_RESULT_PLACE: AppSettings.SCO_RESULT_PLACE_DEFAULT,
             AppSettings.SCO_THEME: sco_themes.THEME_DEFAULT,
             AppSettings.SCO_THEME_FOLLOW_SHIP: False,
             AppSettings.SCO_THEME_NOT_IN_SHIP: sco_themes.NOT_IN_SHIP_DEFAULT,

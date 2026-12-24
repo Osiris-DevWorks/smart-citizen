@@ -206,6 +206,10 @@
       "ht": "",
       "at": "テスター向けのテストプランを開きます。このリリースでの変更点のチェックリストで、進捗の追跡と提出可能なレポートが含まれます。"
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "このバージョンの Smart Citizen で変わった点を見る。"
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "簡略化されたワンボタンビューに切り替えます。"
@@ -2562,6 +2566,22 @@
       "ht": "",
       "at": "閉じる"
     },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Smart Citizen {version} の新機能"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen はこれからもずっと無料です。寄付はコード署名、パッチごとのアップデート、その他の運営費用に使われます。"
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris と ODW チーム 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "Smart Citizen を支援する"
+    },
     "nothing_to_reset_title": {
       "ht": "",
       "at": "リセットするものがありません"
@@ -4590,6 +4610,18 @@
       "ht": "",
       "at": "最寄り"
     },
+    "result_place": {
+      "ht": "",
+      "at": "結果の表示"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "デコード結果をHUDのスキャン数値の下に表示します。"
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "デコード結果をここ、鉱物タブに表示します。"
+    },
     "finder_no_location": {
       "ht": "",
       "at": "距離で並べ替えるには、商品タブで「現在地」を設定するか、「ゲームテレメトリーを有効にする」をオンにしてください。"
@@ -5791,6 +5823,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "スキャンのシグネチャーを読み取り、数字の下に鉱床の種類と数を表示します。"
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "スキャンシグネチャを読み取り、鉱床の種類と数を鉱物タブに表示します。"
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "HUD上"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "タブ内"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "デコード結果の表示場所：HUDのスキャン数値の下、またはオーバーレイの鉱物タブ。そのタブを別のモニターに置いている場合に便利です。"
     },
     "set_scan_area": {
       "ht": "",

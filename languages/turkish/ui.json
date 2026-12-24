@@ -206,6 +206,10 @@
       "ht": "",
       "at": "Test edici Test Planı'nı açar: bu sürümde nelerin değiştiğini gösteren, ilerleme takibi ve gönderebileceğiniz bir rapor içeren bir kontrol listesi."
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "Smart Citizen'in bu sürümünde nelerin değiştiğini gör."
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "Tek düğmeli basitleştirilmiş görünüme geçer."
@@ -2562,6 +2566,22 @@
       "ht": "",
       "at": "Kapat"
     },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Smart Citizen {version} sürümündeki yenilikler"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen her zaman ücretsiz kalacak. Bağışlar kod imzalamayı, her yamadan sonraki güncellemeleri ve diğer işletme giderlerini karşılıyor."
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris ve ODW ekibi 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "Smart Citizen'i destekle"
+    },
     "nothing_to_reset_title": {
       "ht": "",
       "at": "Sıfırlanacak Bir Şey Yok"
@@ -4590,6 +4610,18 @@
       "ht": "",
       "at": "En yakın"
     },
+    "result_place": {
+      "ht": "",
+      "at": "Sonucu göster"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "Çözülen sonucu HUD'unuzdaki tarama sayısının altında gösterir."
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "Çözülen sonucu burada, Mineraller sekmesinde gösterir."
+    },
     "finder_no_location": {
       "ht": "",
       "at": "Mesafeye göre sıralamak için Emtia sekmesinde \"Bulunduğum yer\" alanını doldurun ya da \"Oyun telemetrisini etkinleştir\" seçeneğini açın."
@@ -5791,6 +5823,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "Tarama imzalarını okur ve sayının altında yatak türünü ve adedini gösterir."
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "Tarama imzalarını okur ve yatak türünü ve sayısını Mineraller sekmesinde gösterir."
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "HUD'da"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "Sekmede"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "Çözülen sonucun nerede görüneceği: HUD'unuzdaki tarama sayısının altında ya da overlay'in Mineraller sekmesinde; bu sekme başka bir monitördeyse kullanışlıdır."
     },
     "set_scan_area": {
       "ht": "",
