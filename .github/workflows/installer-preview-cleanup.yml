@@ -41,9 +41,15 @@ jobs:
         # removed). Treated as success and logged so we don't red-X the
         # workflow on benign races.
         shell: bash
+        # The branch name comes in through env, never pasted into the
+        # script: a PR's branch name is the author's text and could hold
+        # shell commands.
+        env:
+          HEAD_REF: ${{ github.event.pull_request.head.ref }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
-          BRANCH="${{ github.event.pull_request.head.ref }}"
+          BRANCH="$HEAD_REF"
           REPO="${{ github.repository }}"
           # Both tester-build preview workflows upload PR-scoped artifacts;
           # clean up after both. Keep this list in sync with any new
@@ -90,5 +96,3 @@ jobs:
 
           echo ""
           echo "Done. Deleted: ${deleted}, skipped: ${skipped} (PR #${PR_NUM} merged from ${BRANCH})."
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}

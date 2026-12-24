@@ -62,6 +62,10 @@ jobs:
     # subject to trust (repo:Osiris-DevWorks/smart-citizen:environment:release)
     # whichever of the three triggers started the run.
     environment: release
+    # Only the owner's own pushes, tags and dispatches on this repo sign.
+    # A collaborator's tag or dispatch, or a copy of this file in a fork,
+    # never reaches the signing certificate (Dec 2026, #736-#738).
+    if: github.repository == 'Osiris-DevWorks/smart-citizen' && github.triggering_actor == 'Osiris-DevWorks'
     permissions:
       # Required for: softprops/action-gh-release (create release + upload
       # assets) AND `git push origin <tag>` (auto-tag the merge commit on
