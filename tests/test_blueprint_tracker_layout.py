@@ -32,6 +32,7 @@ from src.utils.blueprint_meta import FACET_ATTRS, BlueprintItem, build_blueprint
 from src.utils.i18n import tr
 from src.utils.json_settings import JsonSettings
 from src.utils.settings import AppSettings
+from tests.event_loop import pump_until_still
 
 pytestmark = [pytest.mark.unit]
 
@@ -723,12 +724,8 @@ class TestItFits:
                             lambda self: arranged.append(self) or arrange(self))
         for width in (_least(tab, qapp), 1500, 2600):
             tab.resize(width, 780)
-            for _ in range(10):                          # a few rounds to settle
-                qapp.processEvents()
-            arranged.clear()
-            for _ in range(10):
-                qapp.processEvents()
-            assert arranged.count(tab) == 0, width
+            # Laid out again each round, the count would never stand still.
+            assert pump_until_still(lambda: arranged.count(tab)), width
 
     def test_moving_a_blueprint_never_shifts_the_tick_boxes(self, make_tab, qapp):
         """The line about the tags changes with each move, and is longer while

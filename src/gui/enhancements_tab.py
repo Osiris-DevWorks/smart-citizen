@@ -278,6 +278,11 @@ class EnhancementsTab(_Texts, QWidget):
         # disk is not current or something outside this tab changed, and the
         # tags are not those the set was generated with.
         self._enhancements_dirty = False
+        # The categories a saved tick turned on since the last run, whose files
+        # may be missing or set aside from an older one: while the set is due
+        # for them alone, the card names those still ticked and no other
+        # (_set_due).
+        self._restored_categories: set = set()
         self._tag_dirty = False
         self._prefix_dirty = False
         # What the set was generated with, which names what changed since. A set
@@ -340,7 +345,7 @@ class EnhancementsTab(_Texts, QWidget):
         self._forge_state = self._read_forge_state()
         # Start with something to do when there's nothing generated yet or the
         # DataForge cache is stale.
-        self._enhancements_dirty = self._compute_initial_enhancements_dirty()
+        self._set_enhancements_dirty(self._compute_initial_enhancements_dirty())
         # #363: derive the starting state rather than asserting clean. This
         # was an unconditional "clean", which made launch the one moment the
         # freshness check never ran — it was wired only to the channel switch —
@@ -530,7 +535,7 @@ class EnhancementsTab(_Texts, QWidget):
     def _needs_generating(self) -> bool:
         """True while a generation would change something. A category that was
         only unticked needs none: Apply Enhancements sets its files aside."""
-        return bool(self._enhancements_dirty or self._tag_dirty or self._newly_ticked()
+        return bool(self._set_due() or self._tag_dirty or self._newly_ticked()
                     or self._changed_settings())
 
     def _needs_applying(self) -> bool:
@@ -548,10 +553,46 @@ class EnhancementsTab(_Texts, QWidget):
         categories = {key for key, cb in boxes.items()
                       if cb.isChecked() != AppSettings.get_enhancement_category_enabled(key)}
         if self._enhancements_dirty:
-            # The ones with a file missing, or the whole set when it is there
-            # but not current (cut off, or from before the last extraction).
-            categories |= {key for key in ticked if self._files_missing(key)} or ticked
+            if self._restored_categories:
+                # The ones a saved tick turned on, while still ticked, and any
+                # with a file missing. One unticked again waits for Apply
+                # Enhancements alone, as any untick does: the card named the
+                # whole set and asked for Generate beside a red Apply.
+                categories |= {key for key in ticked if key in self._restored_categories
+                               or self._files_missing(key)}
+            else:
+                # The ones with a file missing, or the whole set when it is
+                # there but not current (cut off, or from before the last
+                # extraction).
+                categories |= {key for key in ticked if self._files_missing(key)} or ticked
         return categories
+
+    def _set_due(self) -> bool:
+        """Whether the set waits for a run (_enhancements_dirty). While it does
+        for categories a saved tick turned on alone (_restored_categories),
+        only one still ticked on screen counts: one unticked again waits for
+        Apply Enhancements, which sets its files aside, and then nothing is
+        due (_forget_restored_turned_off)."""
+        if not self._enhancements_dirty:
+            return False
+        return not self._restored_categories or any(
+            self._enhancements_checkboxes[key].isChecked() for key in self._restored_categories)
+
+    def _set_enhancements_dirty(self, dirty: bool) -> None:
+        """The whole set is due, or none of it: no category stands apart any
+        more as one a saved tick turned on (_restored_categories)."""
+        self._enhancements_dirty = dirty
+        self._restored_categories = set()
+
+    def _forget_restored_turned_off(self) -> None:
+        """Drop a category turned off again from _restored_categories. With
+        none left the set is the last run's again, so nothing is due for it."""
+        if not self._restored_categories:
+            return
+        self._restored_categories = {key for key in self._restored_categories
+                                     if AppSettings.get_enhancement_category_enabled(key)}
+        if not self._restored_categories:
+            self._enhancements_dirty = False
 
     def _waiting(self) -> list:
         """What waits for the bar's button, by its name on this page: the
@@ -685,7 +726,7 @@ class EnhancementsTab(_Texts, QWidget):
         the freshness check above looks at, so without this a stale cached
         enhancement entry for that item could sit indefinitely with the
         button never lighting up to prompt a re-run."""
-        self._enhancements_dirty = True
+        self._set_enhancements_dirty(True)
         self._show_bar()
 
     def mark_enhancements_clean(self) -> None:
@@ -700,7 +741,7 @@ class EnhancementsTab(_Texts, QWidget):
         the settings as they are saved now. A category ticked and not saved
         yet keeps the button lit until generation saves it when it starts
         (#532)."""
-        self._enhancements_dirty = False
+        self._set_enhancements_dirty(False)
         self._generated_with = AppSettings.generation_settings()
         self._show_bar()
 
@@ -723,8 +764,8 @@ class EnhancementsTab(_Texts, QWidget):
         (set_operation_idle). A category turned on and not saved keeps the
         button lit by itself (#532)."""
         self._generated_with = self._read_generated_with()
-        self._enhancements_dirty = self._compute_initial_enhancements_dirty(
-            self._saved_category_keys())
+        self._set_enhancements_dirty(self._compute_initial_enhancements_dirty(
+            self._saved_category_keys()))
         self._show_bar()
 
     def _live_tag_config_fingerprint(self) -> str:
@@ -812,7 +853,7 @@ class EnhancementsTab(_Texts, QWidget):
         change, Clear Cache or a category saved elsewhere. A set that is not
         all there any more is a reason to generate."""
         if self._compute_initial_enhancements_dirty(self._saved_category_keys()):
-            self._enhancements_dirty = True
+            self._set_enhancements_dirty(True)
         self.refresh_forge_status()
 
     def refresh_forge_status(self):
@@ -820,7 +861,7 @@ class EnhancementsTab(_Texts, QWidget):
         (the game was patched, or Clear Cache) is a reason to generate."""
         state = self._read_forge_state()
         if state != FORGE_FRESH and self._forge_state == FORGE_FRESH:
-            self._enhancements_dirty = True
+            self._set_enhancements_dirty(True)
         self._forge_state = state
         self._show_bar()
 
@@ -867,7 +908,7 @@ class EnhancementsTab(_Texts, QWidget):
         self._operation_message = self._operation_title = self._progress_text = ""
         self._generated_with = AppSettings.get_generated_with() or self._generated_with
         if not success or self._compute_initial_enhancements_dirty(self._saved_category_keys()):
-            self._enhancements_dirty = True
+            self._set_enhancements_dirty(True)
         self._show_bar()
 
     def _on_generate_enhancements_clicked(self):
@@ -995,6 +1036,15 @@ class EnhancementsTab(_Texts, QWidget):
             for key, cb in self._enhancements_checkboxes.items()
         )
 
+    def has_pending_unticks(self) -> bool:
+        """True when a category saved as on is unticked on screen. Apply
+        Enhancements sets its files aside, so MainWindow lights Apply for it,
+        also beside a category ticked on, whose next step is Generate."""
+        return any(
+            not cb.isChecked() and AppSettings.get_enhancement_category_enabled(key)
+            for key, cb in self._enhancements_checkboxes.items()
+        )
+
     def pending_unticked_file_keys(self) -> set[str]:
         """The enhancement file keys of every category saved as enabled but
         unticked on screen and not saved yet (#532)."""
@@ -1045,8 +1095,13 @@ class EnhancementsTab(_Texts, QWidget):
         turned on, since its files may be missing or set aside from an older
         run; the files of one turned off are just set aside (#532). A
         generation that saves the ticks builds them, and its launch leaves
-        Generate clean."""
-        if self._newly_ticked():
+        Generate clean. While the set is due for those alone, the card names
+        them: it named every ticked category, so Apply Enhancements, which saves
+        a tick, put Gear on the card beside Ship Items (found in testing)."""
+        newly = self._newly_ticked()
+        if newly:
+            if not self._enhancements_dirty or self._restored_categories:
+                self._restored_categories |= set(newly)
             self._enhancements_dirty = True
         for key, cb in self._enhancements_checkboxes.items():
             now_enabled = cb.isChecked()
@@ -1086,6 +1141,7 @@ class EnhancementsTab(_Texts, QWidget):
                     except OSError as e:
                         logger.warning(f"Failed to restore {filename}: {e}")
 
+        self._forget_restored_turned_off()
         self.refresh_enhancements_status()
 
     @staticmethod
@@ -1106,9 +1162,10 @@ class EnhancementsTab(_Texts, QWidget):
             cb.blockSignals(True)
             cb.setChecked(AppSettings.get_enhancement_category_enabled(key))
             cb.blockSignals(False)
+        self._forget_restored_turned_off()
         # One just saved as on may have no files yet.
         if self._compute_initial_enhancements_dirty(self._saved_category_keys()):
-            self._enhancements_dirty = True
+            self._set_enhancements_dirty(True)
         self._sync_switches()
         self._show_bar()
 

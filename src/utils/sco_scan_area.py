@@ -153,7 +153,7 @@ def parse_area(text: str, default: ScanArea = DEFAULT_AREA) -> ScanArea:
     try:
         values = json.loads(text) if text else None
         x, y, width, height, digits = (float(v) for v in values)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, OverflowError):
         return default
     if not all(math.isfinite(v) for v in (x, y, width, height)) or width <= 0 or height <= 0:
         return default

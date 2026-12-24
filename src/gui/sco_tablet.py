@@ -1,10 +1,17 @@
-"""The overlay drawer's tabs on a tablet (#654).
+"""The overlay drawer on a tablet (#654): its cockpit pages and its tabs.
 
 ``TabletView`` runs ``src/utils/tablet_server.py``'s server while the overlay
-runs with the Overlay tab's Tablet view on. Twice a second it reads each
-drawer tab a tablet shows (``BlueprintDrawer.tablet_pages``) as it stands,
-widget by widget (``widget_node``), and hands that to the server as JSON; the
-page (``assets/tablet/``) draws it at the tablet's own size, in portrait or
+runs with the Overlay tab's Tablet view on, and serves two kinds of page:
+
+* The cockpit (4.1.0, ``sco_cockpit``): a page for each thing the player does,
+  in place of the drawer's Ship, Player and Controls tabs. It is handed on with
+  every telemetry frame.
+* The drawer's other tabs (``BlueprintDrawer.tablet_pages``), read as they
+  stand.
+
+Twice a second it reads each of those that a tablet shows, widget by widget
+(``widget_node``), and hands that to the server as JSON; the page
+(``assets/tablet/``) draws it at the tablet's own size, in portrait or
 landscape. A tap or typing on the tablet comes back as an action that is done
 to the same widget on the GUI thread (``apply_action``), as a click or typing
 in the drawer would be, so the tablet works like the drawer: it searches,
@@ -13,7 +20,10 @@ so a search typed on the tablet shows in the drawer too.
 
 Reading the widgets, not the data under them, keeps one copy of every
 search, sort, translation and reading pick: the tablet shows what the drawer
-shows. It reads only Smart Citizen's own windows and sends the game nothing.
+shows. It reads only Smart Citizen's own windows, and it sends the game
+nothing of its own: a tap on a game control is a press on the drawer's own
+Controls tab, and does nothing unless the player has Enable game controls on
+the tablet view on.
 """
 
 from __future__ import annotations
@@ -21,12 +31,13 @@ from __future__ import annotations
 import logging
 import re
 import weakref
+from functools import lru_cache
 from pathlib import Path
 from typing import Optional
 
 from PyQt6 import sip
 from PyQt6.QtCore import QObject, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QPalette, QTextDocument
+from PyQt6.QtGui import QColor, QPalette, QTextDocument
 from PyQt6.QtWidgets import (
     QAbstractButton, QAbstractSlider, QBoxLayout, QCheckBox, QComboBox,
     QGridLayout, QLabel, QLayout, QLineEdit, QListWidget, QListWidgetItem, QScrollArea,
@@ -34,30 +45,33 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS
-from src.gui.sco_telemetry import (
-    CAUTION_COLOR, GEAR_NAME, NOMINAL_COLOR, WARNING_COLOR, LevelBar, MakerHeader, ShieldRose,
-    STATE_PARTS_PROPERTY, shield_color,
-)
+from src.gui.sco_cockpit import FOOT, Cockpit
+from src.gui.sco_icons import ICONS, svg_path
+from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS, SECTION_ICONS
+from src.gui.sco_scale import Blocks, Panes, TreeColumns, scale_of
+from src.gui.sco_telemetry import GEAR_NAME, NOMINAL_COLOR, WARNING_COLOR, day_locale
 from src.utils.exec_hangar import LIGHT_GREEN, LIGHT_RED
+from src.utils.game_controls import ACTIONS, OFF
 from src.utils.i18n import tr
 from src.utils.resource_path import get_resource_path
-from src.utils.sc_telemetry import LIGHT_MAJOR, LIGHT_MINOR, LIGHT_NOMINAL, LIGHT_OFF
 from src.utils.sco_themes import FONTS_DIR, LOGOS_DIR, MAKERS_BY_ID
-from src.utils.ship_top_views import SHIP_TOPS_DIR, top_view_path
+from src.utils.ship_top_views import SHIP_TOPS_DIR
 from src.utils.tablet_server import IMAGE_PATH, PAGE_FILES, TabletServer
+from src.gui.wrap_layout import WrapLayout
 
 logger = logging.getLogger(__name__)
 
 # How often the tabs a tablet shows are read again.
 PUBLISH_MS = 500
+# How soon after a change the cockpit is handed on: long enough for those of
+# one press, or of one telemetry frame, to go together.
+COCKPIT_SOON_MS = 15
+# What a device asks for beside the page it shows, on any page of the cockpit.
+COCKPIT_TAB = "cockpit"
 # The page's files, by the path they are served at.
 PAGE_FOLDER = "assets/tablet"
 PAGE_SOURCES = {path: path.lstrip("/") for path in PAGE_FILES if path != "/"}
 PAGE_SOURCES["/"] = "index.html"
-# The combined view of the three telemetry tabs, a tab of the page's own.
-COMBINED_TAB = "combined"
-COMBINED_PARTS = ("ship", "player", "info")
 # The longest text a tablet may type into a box.
 MAX_TEXT = 200
 # Item check states as the page has them.
@@ -104,6 +118,13 @@ def tablet_image(name: str) -> Optional[tuple[bytes, str]]:
     return path.read_bytes(), kind
 
 
+@lru_cache(maxsize=1)
+def page_icons() -> dict:
+    """The page's icons, as the paths of SVG pictures by their names: the
+    cockpit's, and the drawer's own for its tabs."""
+    return {**{name: svg_path(make()) for name, make in SECTION_ICONS.items()}, **ICONS}
+
+
 def heading_font(colors) -> Optional[dict]:
     """A maker theme's heading font as the page loads it, None otherwise."""
     maker = MAKERS_BY_ID.get(getattr(colors, "maker_id", ""))
@@ -111,6 +132,23 @@ def heading_font(colors) -> Optional[dict]:
         return None
     return {"family": maker.font_family, "url": image_url("fonts", maker.font_file),
             "weight": maker.weight, "italic": maker.italic, "scale": maker.heading_scale}
+
+
+def tab_color(colors) -> str:
+    """The open tab's name on the page. It stands on some of the accent color (``--lit`` in
+    tablet.js) and has that color itself, or the text's in a theme where nobody could read
+    it."""
+    accent, background = (QColor(color).getRgbF()[:3]
+                          for color in (colors.accent, colors.background))
+
+    def light(color) -> float:
+        red, green, blue = (part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4
+                            for part in color)
+        return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+    on = light([one * 0.3 + other * 0.7 for one, other in zip(accent, background)])
+    low, high = sorted((light(accent), on))
+    return colors.accent if (high + 0.05) / (low + 0.05) > 3.5 else colors.text
 
 
 def plain_text(label: QLabel) -> str:
@@ -129,27 +167,17 @@ def _font_px(widget: QWidget) -> float:
     font = widget.font()
     if font.pixelSize() > 0:
         return float(font.pixelSize())
-    return round(font.pointSizeF() * 96 / 72, 1)
+    return font.pointSizeF() * 96 / 72
 
 
 def label_look(label: QLabel, colors) -> dict:
-    """How ``section_style`` draws a label marked by a property, as the page
-    draws it: a warning light or the mode as a pill, a hangar light as a
+    """How ``section_style`` draws a hangar light, as the page draws it: a
     round dot. Empty for a plain label."""
     hangar = label.property("hangar")
-    if hangar:
-        fill = {LIGHT_GREEN: NOMINAL_COLOR, LIGHT_RED: WARNING_COLOR}.get(str(hangar))
-        return {"dot": {"fill": fill, "edge": fill or colors.secondary}}
-    light = label.property("light")
-    if light:
-        edges = {LIGHT_OFF: colors.secondary, LIGHT_NOMINAL: NOMINAL_COLOR,
-                 LIGHT_MINOR: CAUTION_COLOR, LIGHT_MAJOR: WARNING_COLOR}
-        edge = edges.get(str(light), colors.secondary)
-        filled = str(light) in (LIGHT_MINOR, LIGHT_MAJOR)
-        return {"pill": {"edge": edge, "fill": edge if filled else None}}
-    if label.property("tag"):
-        return {"pill": {"edge": colors.accent, "fill": None}}
-    return {}
+    if not hangar:
+        return {}
+    fill = {LIGHT_GREEN: NOMINAL_COLOR, LIGHT_RED: WARNING_COLOR}.get(str(hangar))
+    return {"dot": {"fill": fill, "edge": fill or colors.secondary}}
 
 
 class Snapshot:
@@ -159,6 +187,7 @@ class Snapshot:
     def __init__(self, colors=None):
         self.targets: dict[str, object] = {}
         self._colors = colors or DEFAULT_OVERLAY_COLORS
+        self._scale = 1.0
 
     def name(self, thing, owner: Optional[QWidget] = None) -> str:
         """The id a node gives *thing*: a widget, or an item of *owner*."""
@@ -180,6 +209,9 @@ class Snapshot:
         page.ensurePolished()
         if page.layout() is None:
             return None
+        # A tab drawn larger in a window of its own (sco_scale) reads as it is
+        # in the drawer: the tablet has a size of its own.
+        self._scale = scale_of(page)
         return self.layout_node(page.layout())
 
     def widget_node(self, widget: QWidget) -> Optional[dict]:
@@ -187,25 +219,6 @@ class Snapshot:
         if widget is None or sip.isdeleted(widget) or widget.isHidden():
             return None
         widget.ensurePolished()
-        if isinstance(widget, LevelBar):
-            level = widget.level
-            return {"t": "bar", "level": level, "color": widget.fill_color()}
-        if isinstance(widget, ShieldRose):
-            colors = widget._colors
-            node = {"t": "rose", "arcs": [
-                [start, span, face, shield_color(face, colors)]
-                for (start, span), face in zip(widget.arcs(), widget.faces)],
-                "color": colors.text}
-            top = top_view_path(widget.class_name)
-            if top is not None:
-                node["top"] = image_url("ship_tops", top)
-            return node
-        if isinstance(widget, MakerHeader):
-            node = {"t": "maker", "name": widget.name.text(),
-                    "color": widget.name.palette().color(QPalette.ColorRole.WindowText).name()}
-            if widget.logo_file:
-                node["logo"] = image_url("sco_logos", widget.logo_file)
-            return node
         if isinstance(widget, QLabel):
             return self._label(widget)
         if isinstance(widget, QCheckBox):
@@ -233,6 +246,10 @@ class Snapshot:
                     "min": widget.minimum(), "max": widget.maximum(),
                     "step": max(1, widget.singleStep()), "enabled": widget.isEnabled(),
                     "spin": True}
+        if isinstance(widget, Blocks):
+            return self._blocks(widget)
+        if isinstance(widget, TreeColumns):
+            return self._tree(*widget.trees)
         if isinstance(widget, QTreeWidget):
             return self._tree(widget)
         if isinstance(widget, QListWidget):
@@ -262,12 +279,20 @@ class Snapshot:
                 return None
             stretch = [layout.columnStretch(c) for c in range(layout.columnCount())]
             return {"t": "grid", "cells": cells, "stretch": stretch}
-        row = (isinstance(layout, QBoxLayout)
+        row = (isinstance(layout, WrapLayout) or isinstance(layout, QBoxLayout)
                and layout.direction() in (QBoxLayout.Direction.LeftToRight,
                                           QBoxLayout.Direction.RightToLeft))
-        kids = []
+        kids, panes = [], None
         for i in range(layout.count()):
             item = layout.itemAt(i)
+            if isinstance(item.widget(), Panes):
+                # One under the other, with where each starts and the last
+                # ends: the page puts them beside each other for itself.
+                panes = [len(kids)]
+                for pane in (item.widget().side, item.widget().main):
+                    kids.extend(self._pane_kids(pane))
+                    panes.append(len(kids))
+                continue
             if row and item.spacerItem() is not None:
                 policy = item.spacerItem().sizePolicy().horizontalPolicy()
                 if (policy.value & QSizePolicy.PolicyFlag.ExpandFlag.value
@@ -282,7 +307,32 @@ class Snapshot:
             return None
         if len(kids) == 1:
             return kids[0]
-        return {"t": "row" if row else "col", "kids": kids}
+        node = {"t": "row" if row else "col", "kids": kids}
+        if panes is not None:
+            node["panes"] = panes
+        return node
+
+    def _pane_kids(self, pane: QWidget) -> list[dict]:
+        """What is in one of a tab's panes: a tree, or a column of its own."""
+        node = self.widget_node(pane)
+        if node is None:
+            return []
+        plain = pane.layout() is not None and not isinstance(pane, (QTreeWidget, TreeColumns))
+        return node["kids"] if plain and node["t"] == "col" else [node]
+
+    def _blocks(self, blocks: Blocks) -> Optional[dict]:
+        """A telemetry tab's blocks, one under another, with where each starts
+        and which one it is: the page lays them out for its own screen, whatever
+        a window here shows. A box that comes and goes stays one node."""
+        kids, starts = [], []
+        for number, block in enumerate(blocks.blocks):
+            node = self.widget_node(block)
+            if node is None:
+                continue
+            starts.append([len(kids), number])
+            kids.extend(node["kids"] if node["t"] == "col" and block not in blocks.boxed
+                        else [node])
+        return {"t": "col", "kids": kids, "blocks": starts} if kids else None
 
     def _item_node(self, item) -> Optional[dict]:
         if item.widget() is not None:
@@ -292,17 +342,13 @@ class Snapshot:
         return None
 
     def _label(self, label: QLabel) -> Optional[dict]:
-        parts = label.property(STATE_PARTS_PROPERTY)
-        if parts:                       # the ship's state: icons on a tablet
-            return {"t": "states", "items": [
-                {"icon": icon, "text": text, "count": count} for icon, text, count in parts]}
         text = plain_text(label)
         hangar = label.property("hangar")
         if not text.strip() and not hangar:
             return None
         node = {"t": "label", "text": text,
                 "color": label.palette().color(QPalette.ColorRole.WindowText).name(),
-                "px": _font_px(label), "bold": label.font().bold(),
+                "px": round(_font_px(label) / self._scale, 1), "bold": label.font().bold(),
                 "wrap": label.wordWrap()}
         look = label_look(label, self._colors)
         if look:
@@ -352,13 +398,15 @@ class Snapshot:
             node["kids"] = kids
         return node
 
-    def _tree(self, tree: QTreeWidget) -> dict:
+    def _tree(self, *trees: QTreeWidget) -> dict:
+        """A tree, or one whose rows run on in more columns (``TreeColumns``)."""
+        tree = trees[0]
         columns = tree.columnCount()
         header = tree.headerItem()
         heads = ([header.text(c) for c in range(columns)]
                  if not tree.isHeaderHidden() and header is not None else [])
-        items = [self._tree_item(tree, tree.topLevelItem(i), columns)
-                 for i in range(tree.topLevelItemCount())]
+        items = [self._tree_item(part, part.topLevelItem(i), columns)
+                 for part in trees for i in range(part.topLevelItemCount())]
         hidden = [c for c in range(columns) if tree.isColumnHidden(c)]
         return {"t": "tree", "id": self.name(tree), "heads": heads, "hidden": hidden,
                 "items": [item for item in items if item is not None]}
@@ -458,8 +506,10 @@ class TabletView(QObject):
     drawer's tabs. Built by MainWindow, which starts and stops it with the
     overlay."""
 
-    # An action from the server's thread, done on the GUI thread.
+    # An action from the server's thread, done on the GUI thread, and a tab
+    # a device opened.
     _action_arrived = pyqtSignal(object)
+    _tab_opened = pyqtSignal()
     # How many devices are watching, when that changes.
     watching_changed = pyqtSignal(int)
 
@@ -468,11 +518,21 @@ class TabletView(QObject):
         self._drawer = weakref.ref(drawer)
         self._targets: dict[str, dict] = {}
         self._server = TabletServer(page_files(), self._action_arrived.emit,
-                                    images=tablet_image)
+                                    images=tablet_image, on_opened=self._tab_opened.emit)
         self._action_arrived.connect(self._take_action, Qt.ConnectionType.QueuedConnection)
         self._timer = QTimer(self)
         self._timer.setInterval(PUBLISH_MS)
         self._timer.timeout.connect(self.publish)
+        self._tab_opened.connect(self.publish, Qt.ConnectionType.QueuedConnection)
+        # The cockpit does not wait for that: it shows a telemetry frame, and
+        # what a press did, as soon as the drawer does.
+        self._soon = QTimer(self)
+        self._soon.setSingleShot(True)
+        self._soon.setInterval(COCKPIT_SOON_MS)
+        self._soon.timeout.connect(self._publish_cockpit)
+        drawer.fed.connect(self._cockpit_changed)
+        drawer.controls_changed.connect(self._cockpit_changed)
+        self._cockpit_pages: list[str] = []     # while a device shows one of them
         self._watching = 0
         self._shown_tabs: set[str] = set()
         self._safe_citizen = None
@@ -499,10 +559,12 @@ class TabletView(QObject):
 
     def stop(self) -> None:
         self._timer.stop()
+        self._soon.stop()
         self._server.stop()
         self._targets.clear()
         self._watching = 0
         self._shown_tabs = set()
+        self._cockpit_pages = []
 
     def address(self) -> str:
         return self._server.address()
@@ -510,26 +572,31 @@ class TabletView(QObject):
     def watching(self) -> int:
         return self._server.watching() if self.running else 0
 
-    def meta(self, pages: dict) -> dict:
+    def meta(self) -> dict:
+        """What the page shows around the tabs: their names, those of the
+        cockpit first, their icons, the colours and the texts."""
         drawer = self._drawer()
         colors = drawer.colors
-        tabs = [{"name": name, "label": tr(f"sco.section_{name}")} for name in pages]
-        parts = [name for name in COMBINED_PARTS if name in pages]
-        if len(parts) > 1:
-            tabs.append({"name": COMBINED_TAB,
-                         "label": " + ".join(tr(f"sco.section_{name}") for name in parts),
-                         "parts": parts})
         safe = self._safe_citizen.tablet_meta() if self._safe_citizen is not None else None
-        return {"tabs": tabs,
+        return {"tabs": [{"name": name, "label": tr(f"sco.section_{name}"), "cockpit": cockpit}
+                         for cockpit, names in ((True, drawer.cockpit_pages()),
+                                                (False, drawer.tablet_pages())) for name in names],
                 "safe": safe,
+                "icons": page_icons(),
                 "colors": {"background": colors.background, "text": colors.text,
-                           "accent": colors.accent, "secondary": colors.secondary},
+                           "accent": colors.accent, "secondary": colors.secondary,
+                           "tab": tab_color(colors)},
                 "font": heading_font(colors),
+                # Scale tabs with window size when undocked: so does the page.
+                "scale": drawer.scale_with_window,
+                "language": day_locale().bcp47Name(),       # what it hyphenates by
                 "texts": {"title": "Smart Citizen", "lost": tr("sco.tablet_lost"),
                           "none": tr("sco.tablet_no_tabs"),
                           "fullscreen": tr("sco.tablet_fullscreen"),
                           "zoom_in": tr("sco.tablet_zoom_in"),
-                          "zoom_out": tr("sco.tablet_zoom_out")}}
+                          "zoom_out": tr("sco.tablet_zoom_out"),
+                          "follow": tr("sco.cockpit_follow"),
+                          "follow_tip": tr("sco.cockpit_follow_tip")}}
 
     def publish(self) -> None:
         """Read the tabs a tablet shows and hand them to the server."""
@@ -540,14 +607,23 @@ class TabletView(QObject):
         if watching != self._watching:
             self._watching = watching
             self.watching_changed.emit(watching)
-        pages = drawer.tablet_pages()
-        self._server.set_meta(self.meta(pages))
-        wanted = self._server.wanted_tabs() & set(pages)
+        tabs = drawer.tablet_pages()
+        self._server.set_meta(self.meta())
+        asked = self._server.wanted_tabs()
+        wanted = asked & set(tabs)
+        # All the pages of the cockpit while a device shows one, so that the next
+        # one it goes to is there already.
+        self._cockpit_pages = drawer.cockpit_pages() if COCKPIT_TAB in asked else []
+        pages = {COCKPIT_TAB, *self._cockpit_pages} if self._cockpit_pages else set()
+        self._server.keep(wanted | pages)
+        for gone in set(self._targets) - wanted:
+            del self._targets[gone]
         for name in wanted - self._shown_tabs:
-            opened(pages[name])
+            opened(tabs[name])
         self._shown_tabs = wanted
+        self._publish_cockpit()
         for name in wanted:
-            page = pages[name]
+            page = tabs[name]
             if hasattr(page, "tick") and not page.isVisible():
                 page.tick()                     # the clock runs while it shows
             snapshot = Snapshot(drawer.colors)
@@ -555,12 +631,60 @@ class TabletView(QObject):
             self._targets[name] = snapshot.targets
             self._server.publish(name, node)
 
+    def _cockpit_changed(self) -> None:
+        if self._cockpit_pages and self.running and not self._soon.isActive():
+            self._soon.start()
+
+    def _publish_cockpit(self) -> None:
+        drawer = self._drawer()
+        if drawer is None or not self.running or not self._cockpit_pages:
+            return
+        cockpit = Cockpit(drawer, drawer.tablet_may_press(), image_url)
+        for name in self._cockpit_pages:
+            self._server.publish(name, cockpit.page(name))
+        # After them, or a page asked for in between would find its size for the ones before.
+        self._server.publish(COCKPIT_TAB, {
+            "doing": drawer.doing, "apart": drawer.doing_apart, "note": cockpit.note,
+            "afresh": drawer.drawn_afresh,
+            "ship": cockpit.strip("flight"), FOOT: cockpit.strip(FOOT)})
+
     def _take_action(self, action: dict) -> None:
-        tab = action.get("tab")
+        drawer, tab = self._drawer(), action.get("tab")
+        if drawer is None:
+            return
         if tab == SAFE_CITIZEN_TAB:
             if self._safe_citizen is not None:
                 self._safe_citizen.tablet_action(action.get("path", ""))
             self.publish()
             return
-        if apply_action(self._targets.get(tab, {}), action):
+        if tab == COCKPIT_TAB:
+            if not self._server.late(action):   # this PC can be the one that was busy
+                self._take_press(drawer, action)
+        # Asked again here, not only when the page was drawn: a page left open
+        # still names the widgets of a tab a tablet may no longer have.
+        elif tab in drawer.tablet_pages() and apply_action(self._targets.get(tab, {}), action):
             self.publish()
+
+    @staticmethod
+    def _take_press(drawer, action: dict) -> None:
+        """A tap on a game control, ``gear:down``. It goes to the game, so
+        whether a tablet may is asked with each one. One that takes back what is lit
+        says what that was, ``operator:off:mining``. Or one on the line that says what
+        stopped the last, which closes it."""
+        if not drawer.tablet_may_press():
+            return
+        if action["kind"] == "close":
+            drawer.controls.close_note()
+            return
+        control, _, choice = action["path"].partition(":")
+        choice, _, lit = choice.partition(":")
+        known = choice in ACTIONS.get(control, {}) or (control, choice) == ("operator", OFF)
+        if action["kind"] != "press" or not known:
+            return
+        if lit and drawer.controls.showing(control) != lit:
+            return                              # the ship went on to another by itself
+        drawer.controls.by_tablet = True        # it took no focus from the game
+        try:
+            drawer.controls.press(control, choice)
+        finally:
+            drawer.controls.by_tablet = False

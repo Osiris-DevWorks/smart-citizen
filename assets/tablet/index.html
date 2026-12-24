@@ -13,17 +13,26 @@
 <link rel="apple-touch-icon" href="/icon-192.png">
 <title>Smart Citizen</title>
 <link rel="stylesheet" href="/tablet.css">
+<link rel="stylesheet" href="/cockpit.css">
 </head>
 <body>
-<header id="bar">
-  <nav id="tabs" role="tablist"></nav>
-  <button id="zoomout" class="zoom" type="button">−</button>
-  <button id="zoomin" class="zoom" type="button">+</button>
-  <button id="full" type="button" hidden></button>
+<nav id="rail" role="tablist"></nav>
+<header id="strip">
+  <div id="about"></div>
+  <div id="tools">
+    <button id="follow" type="button" hidden></button>
+    <button id="zoomout" class="zoom" type="button">−</button>
+    <button id="zoomin" class="zoom" type="button">+</button>
+    <button id="full" type="button" hidden></button>
+  </div>
 </header>
 <div id="lost" hidden></div>
-<main id="page"></main>
+<main id="room"><div id="page"></div></main>
+<div id="say" role="status" hidden></div>
 <div id="safe" hidden></div>
+<script src="/fit.js"></script>
+<script src="/cockpit.js"></script>
+<script src="/taps.js"></script>
 <script src="/tablet.js"></script>
 </body>
 </html>

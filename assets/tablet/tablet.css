@@ -1,57 +1,123 @@
-/* The overlay drawer's tabs on a tablet (#654). The colors come from the
-   drawer's theme (tablet.js sets the variables). */
+/* The overlay drawer on a tablet (#654): the tabs and the strip round every page,
+   and the drawer's tabs as they stand. cockpit.css has the cockpit's pages. The
+   colors come from the drawer's theme (tablet.js sets the variables, and the
+   classes on the body that say how the page stands on this screen). */
 :root {
   --bg: #0d1826; --text: #d8e8f0; --accent: #4fd7e8; --secondary: #6fb5d0;
-  --edge: rgba(111, 181, 208, 0.35);
-  --scale: 1.35;
+  --edge: rgba(111, 181, 208, 0.35); --soft: rgba(111, 181, 208, 0.07);
+  --track: rgba(111, 181, 208, 0.22);
+  --ok: #5cff8a; --warn: #e8b84f; --bad: #e85f4f; --shield: #64b5f6; --on-lit: #111;
+  --zoom: 1; color-scheme: dark;
 }
+:root.light { --ok: #00591f; --warn: #7a4a00; --bad: #a01510; --shield: #1257a0; --on-lit: #fff;
+  color-scheme: light; }
 * { box-sizing: border-box; }
-html, body { margin: 0; background: var(--bg); color: var(--text);
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;
   font-family: "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
   -webkit-text-size-adjust: 100%; }
-body { padding: 0 env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
-#bar { position: sticky; top: 0; z-index: 5; background: var(--bg);
-  border-bottom: 1px solid var(--edge); padding-top: env(safe-area-inset-top); }
-#bar { display: flex; align-items: center; }
-#tabs { flex: 1 1 auto; min-width: 0; display: flex; gap: 6px; padding: 8px 10px; overflow-x: auto;
-  scrollbar-width: none; -webkit-overflow-scrolling: touch; }
-#tabs::-webkit-scrollbar { display: none; }
-#tabs button { flex: 0 0 auto; min-height: 44px; padding: 0 16px; border-radius: 8px;
-  border: 1px solid var(--accent); background: transparent; color: var(--accent);
-  font-size: 16px; font-weight: 600; white-space: nowrap; }
-#tabs button[aria-selected="true"] { background: var(--accent); color: var(--bg); }
-#full, .zoom { flex: 0 0 auto; width: 44px; height: 44px; margin-right: 10px; border-radius: 8px;
-  border: 1px solid var(--edge); background: transparent; color: var(--accent);
-  font-size: 22px; line-height: 1; }
-#full[hidden] { display: none; }
-.zoom { margin-right: 6px; font-size: 26px; font-weight: 700; }
-#lost { padding: 10px 14px; background: #E85F4F; color: #fff; font-weight: 600; }
-#page { padding: 12px 14px 40px; }
-.empty { color: var(--secondary); padding: 30px 0; text-align: center; }
+/* The tabs at the bottom, or at the side of a screen lying down. Only #room scrolls. */
+body { height: 100vh; height: 100dvh; display: grid; overscroll-behavior: none;
+  grid-template: auto minmax(0, 1fr) auto / minmax(0, 1fr);
+  grid-template-areas: "strip" "room" "rail";
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom)
+    env(safe-area-inset-left); }
+body.side { grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
+  grid-template-areas: "rail strip" "rail room"; }
+#rail, #strip { zoom: var(--zoom); -webkit-user-select: none; user-select: none; }
+#rail button, #strip button { cursor: pointer; touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent; }
 
-/* The combined Ship + Player + Info view: side by side in landscape,
-   one under another in portrait. */
-.combined { display: grid; gap: 14px; grid-template-columns: repeat(var(--parts), minmax(0, 1fr)); }
-.combined > section { border: 1px solid var(--edge); border-radius: 10px; padding: 10px; min-width: 0; }
-.combined > section > h2 { margin: 0 0 8px; font-size: 15px; color: var(--accent); }
-@media (orientation: portrait), (max-width: 760px) {
-  .combined { grid-template-columns: minmax(0, 1fr); }
-}
+/* The tabs: a picture over its name. The open one is lit from the edge of its page.
+   None has a box, or it would look like a control that is on. */
+#rail { grid-area: rail; display: flex; padding: 0 6px; overflow: auto hidden; scrollbar-width: none;
+  overscroll-behavior: contain; border-top: 1px solid var(--edge); }
+#rail::-webkit-scrollbar { display: none; }
+#rail button { position: relative; flex: 1 0 auto; width: min-content; min-width: 62px; height: 62px;
+  padding: 2px 4px; border: 0; background: none; color: var(--secondary); display: grid;
+  place-content: center; justify-items: center; gap: 2px;
+  font: var(--heading-style, normal) 400 calc(12.5px * var(--heading-scale, 1))/1.1
+    var(--heading-font, "Segoe UI"), "Segoe UI", system-ui, sans-serif; }
+#rail button > .icon { width: 28px; height: 28px; }
+/* A tab is never narrower than its longest word, in any theme's font. */
+#rail button > span { text-align: center; }
+#rail button[aria-selected="true"] { color: var(--tab); font-weight: 700;
+  background: linear-gradient(to bottom, var(--lit), transparent 85%); }
+#rail button[aria-selected="true"] > .icon { color: var(--accent); }
+#rail button[aria-selected="true"]::before { content: ""; position: absolute; inset: 0 14% auto; height: 4px;
+  border-radius: 0 0 4px 4px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+#rail hr { flex: 0 0 14px; border: 0; margin: 0; }
+.side #rail { width: max-content; min-width: 104px; flex-direction: column; padding: 8px 0; overflow: hidden auto;
+  border-top: 0; border-right: 1px solid var(--edge); }
+.phone.side #rail { min-width: 92px; }
+.side #rail button { flex: 1 0 54px; width: auto; min-width: min-content; height: auto; max-height: 88px;
+  padding: 7px 8px; }
+.side #rail button[aria-selected="true"] { background: linear-gradient(to left, var(--lit), transparent 92%); }
+.side #rail button[aria-selected="true"]::before { inset: 10% 0 10% auto; width: 4px; height: auto;
+  border-radius: 4px 0 0 4px; }
+
+/* Over the page: the ship and its modes, and the page's own buttons. */
+#strip { grid-area: strip; display: flex; align-items: flex-start; gap: 8px 10px; padding: 10px 12px 0; }
+#about { flex: 1 1 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
+#about > .title { flex: 0 1 auto; max-width: 230px; display: flex; align-items: center; gap: 10px; min-height: 44px; }
+/* It has its room before it is there: cockpit.js says how large its file is. */
+.title img { height: 36px; width: auto; max-width: 56px; object-fit: contain; }
+:root.light .title .white { filter: brightness(0); opacity: 0.85; }        /* or nothing of it would show */
+.title b { font: var(--heading-style, normal) var(--heading-weight, 700) calc(16px * var(--heading-scale, 1))/1.1
+  var(--heading-font, "Segoe UI"), "Segoe UI", system-ui, sans-serif; overflow-wrap: anywhere; }
+.title b { min-width: 0; }
+.title small { display: block; font: 400 13px/1.3 "Segoe UI", system-ui, sans-serif; color: var(--secondary);
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+#tools { display: flex; gap: 8px; margin-left: auto; }
+#tools button { min-height: 44px; min-width: 44px; padding: 0 8px; border: 1px solid var(--edge); border-radius: 10px;
+  background: transparent; color: var(--text); font: 600 15px/1.1 "Segoe UI", system-ui, sans-serif; }
+#tools button[hidden] { display: none; }
+#tools .zoom, #tools #full { color: var(--accent); font-size: 24px; line-height: 1; }
+#follow { max-width: 120px; }
+#follow[aria-pressed="true"] { border-color: var(--accent); color: var(--accent); background: var(--track); }
+#room { grid-area: room; min-width: 0; min-height: 0; overflow: hidden auto; overscroll-behavior: contain;
+  display: grid; grid-template: minmax(min-content, 1fr) / minmax(0, 1fr); -webkit-overflow-scrolling: touch; }
+#page { padding: 12px 14px 40px; min-width: 0; }
+/* What it last knew, not what is. */
+.old #room, .old #about { opacity: 0.45; }
+/* Smart Citizen is gone. Over the page's top: a line that took room would move every key
+   under a finger as it came and went. */
+#lost { grid-area: room; align-self: start; z-index: 9; margin-top: 10px; padding: 10px 14px; background: #E85F4F;
+  color: #fff; font-weight: 600; pointer-events: none; }
+#lost[hidden], #say[hidden] { display: none; }
+/* What stopped a press, over the page's end: in the way of no finger that is on its way as it
+   comes. A tap closes it once it is .solid (Note in taps.js). */
+#say { grid-area: room; place-self: end center; z-index: 9; max-width: min(90%, 640px); margin: 0 12px 14px;
+  padding: 12px 20px; border: 1px solid var(--warn); border-radius: 10px; background: var(--bg); color: var(--warn);
+  font-weight: 600; pointer-events: none; zoom: var(--zoom); }
+#say.solid { pointer-events: auto; cursor: pointer; touch-action: none; }
+#say.gone { opacity: 0; }
+.empty { color: var(--secondary); padding: 30px 12px; text-align: center; }
 
 .col { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
 .row { display: flex; flex-direction: row; flex-wrap: wrap; align-items: center; gap: 8px; min-width: 0; }
 .grow { flex: 1 1 0; min-width: 0; }
 .grid { display: grid; gap: 6px 12px; align-items: center; min-width: 0; }
+/* The power systems, two side by side: the one grid with four columns. On a phone with no
+   room for a name, it goes on to the next line instead of losing its end. From 324 px on no
+   word is broken: the longest ones of every language fit then, with a narrower gap on less
+   than a phone 375 px wide has for them. Not from 700 px on, where the shield ring stands
+   beside them in landscape and leaves them less than the tab has. */
+.grid[style$=": auto auto auto auto"] > .label.nowrap { white-space: pre-wrap; }
+@container blocks (max-width: 346px) {
+  .grid[style$=": auto auto auto auto"] { column-gap: 5px; }
+}
+@container blocks (min-width: 324px) and (max-width: 699px) {
+  .grid[style$=": auto auto auto auto"] > .label.nowrap {
+    overflow-wrap: normal; min-width: min-content; }
+}
 .card { border: 1px solid var(--edge); border-radius: 10px; padding: 10px; }
 .label { white-space: pre-line; overflow-wrap: anywhere; min-width: 0; }
 .label.nowrap { white-space: pre; overflow: hidden; text-overflow: ellipsis; }
 .label.right { text-align: right; }
-.pill { display: inline-block; border: 1px solid; border-radius: 5px; padding: 2px 8px;
-  font-weight: 700; font-size: 12px; }
 .dot { display: inline-block; width: 18px; height: 18px; border-radius: 50%; border: 1px solid; }
 
 button.act, select, input[type=search], input[type=text] {
-  min-height: 44px; font-size: 16px; border-radius: 8px; color: var(--text);
+  min-height: 44px; font-family: inherit; font-size: 16px; border-radius: 8px; color: var(--text);
   border: 1px solid var(--edge); background: rgba(255, 255, 255, 0.04); padding: 0 12px; }
 input[type=search], input[type=text] { width: 100%; }
 input::placeholder { color: var(--secondary); opacity: 0.8; }
@@ -69,48 +135,15 @@ input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); 
 .slider { display: flex; align-items: center; gap: 10px; }
 .slider output { min-width: 3.5em; text-align: right; color: var(--secondary); }
 
-.bar { height: 10px; border-radius: 5px; background: rgba(255, 255, 255, 0.08);
-  overflow: hidden; min-width: 80px; flex: 1 1 120px; }
-.bar > div { height: 100%; border-radius: 5px; }
-/* The shield ring: as large as the screen allows, the ship's top view
-   inside it (inset to fit within the ring) and each face's percent outside. */
-.rosebox { position: relative; width: min(72vw, 52vh, 420px); aspect-ratio: 1;
-  flex: 0 0 auto; margin: 4px auto; }
-.rosebox svg.rose { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
-.rosebox img.top { position: absolute; inset: 29%; width: 42%; height: 42%; object-fit: contain; }
-.combined .rosebox { width: min(100%, 260px); }
-
-/* The Ship, Player and Info tabs in blocks (tablet.js drawTab): one under
-   another in portrait; in landscape the blocks sit two side by side, and the
-   block on top (the ship's name, speed and bars) puts the shield ring on
-   the left with the rest beside it. The combined view's narrow columns stay
-   one block under another. */
+/* Info in blocks (tablet.js drawTab): one under another upright, and lying down two
+   side by side under the first one. */
 .blockbox { container: blocks / inline-size; }
 .blocks { display: grid; grid-template-columns: minmax(0, 1fr); gap: 14px; }
 .block { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
-@media (orientation: landscape) {
-  @container blocks (min-width: 700px) {
-    .blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
-    .block.hero { grid-column: 1 / -1; }
-    .block.hero:has(.rosebox) { display: grid; grid-template-columns: auto minmax(0, 1fr);
-      column-gap: 28px; align-items: start; align-content: start; }
-    .block.hero:has(.rosebox) > * { grid-column: 2; }
-    .block.hero:has(.rosebox) > .maker { grid-column: 1; grid-row: 1; justify-content: center; }
-    .block.hero:has(.rosebox) > .rosebox { grid-column: 1; grid-row: 2 / span 40;
-      width: min(40vw, 56vh, 420px); margin: 0; }
-  }
+@container blocks (min-width: 700px) {
+  .side .blocks { grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; }
+  .side .block.first { grid-column: 1 / -1; }
 }
-/* The ship's state as icons, a count beside decoys and noise. */
-.states { display: flex; flex-wrap: wrap; gap: 10px; }
-.state { display: inline-flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 12px;
-  border: 1px solid var(--edge); border-radius: 10px; color: var(--text); }
-.state svg { width: 26px; height: 26px; fill: none; stroke: currentColor; stroke-width: 1.8;
-  stroke-linecap: round; stroke-linejoin: round; }
-.state b { font-size: 18px; }
-.state.off { color: var(--secondary); opacity: 0.6; }
-.maker { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.maker img { height: 40px; max-width: 120px; object-fit: contain; }
-.maker span { font-size: 20px; font-weight: 700; letter-spacing: 0.04em; overflow-wrap: anywhere; }
 
 /* Trees and lists: a row a tap, wide enough for a finger. */
 .tree { border: 1px solid var(--edge); border-radius: 8px; overflow: hidden; }
@@ -129,13 +162,26 @@ input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); 
 .tree .empty-tree { padding: 12px; color: var(--secondary); }
 
 /* A maker theme's heading font (tablet.js sets the variables). */
-#tabs button, .combined > section > h2, .maker span, .label.heading {
-  font-family: var(--heading-font, inherit), "Segoe UI", system-ui, sans-serif; }
-#tabs button, .maker span, .label.heading {
+.label.heading { font-family: var(--heading-font, inherit), "Segoe UI", system-ui, sans-serif;
   font-weight: var(--heading-weight, 700); font-style: var(--heading-style, normal); }
-/* A narrow font reads small at the same size (the theme's heading scale). */
-#tabs button { font-size: calc(16px * var(--heading-scale, 1)); }
-.combined > section > h2 { font-size: calc(15px * var(--heading-scale, 1)); }
+
+/* Scale tabs with window size when undocked (tablet.js, fit.js): the page fills
+   the screen, whatever its shape, and the tabs grow with it. */
+.fit #room { scrollbar-gutter: stable; }
+.fit #page { padding: 12px 14px; }
+/* A line's own height is rounded at each size, so what fits would not quite. */
+.fit #page, #measure { line-height: 1.33; }
+#measure { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none;
+  height: 0; overflow: hidden; }
+.fitcols { display: flex; align-items: flex-start; gap: 28px; }
+.fitcol { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; gap: 14px; }
+.panes { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 28px; align-items: start;
+  min-width: 0; }
+.panes.over { grid-template-columns: minmax(0, 1fr); gap: 8px; }
+.listcols { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); gap: 16px;
+  align-items: start; }
+.listcols.across { display: block; }
+.listcols.across > .tree { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); }
 
 /* Pinch to zoom (tablet.js): the size, shown while the fingers move. */
 #zoomtip { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 20;

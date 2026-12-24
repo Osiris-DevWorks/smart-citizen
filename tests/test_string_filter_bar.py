@@ -4,7 +4,7 @@ from collections import Counter
 
 import pytest
 from PyQt6.QtCore import QRect
-from PyQt6.QtWidgets import QLabel, QWidget
+from PyQt6.QtWidgets import QLabel, QSizePolicy, QVBoxLayout, QWidget
 
 from src.gui.string_filter_bar import StringFilterBar
 from src.gui.wrap_layout import WrapLayout
@@ -71,6 +71,58 @@ def test_each_stands_in_the_middle_of_its_line(qapp):
         block.show()
     layout.setGeometry(QRect(0, 0, 100, 30))
     assert (low.y(), high.y()) == (10, 0)
+
+
+class _Growing(QLabel):
+    """One that expands, from *width* on."""
+
+    def __init__(self, width):
+        super().__init__()
+        self.setMinimumWidth(width)
+        self.setFixedHeight(20)
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
+
+
+def _placed(layout, blocks, width):
+    for block in blocks:
+        layout.addWidget(block)
+        block.show()
+    layout.setGeometry(QRect(0, 0, width, 100))
+    return [(b.x(), b.y(), b.width()) for b in blocks]
+
+
+@pytest.mark.parametrize("widths, width, expected", [
+    # As wide as each other, to the last pixel.
+    ((40, 40, 40), 320, [(0, 0, 100), (110, 0, 100), (220, 0, 100)]),
+    ((40, 40, 40), 322, [(0, 0, 100), (110, 0, 101), (221, 0, 101)]),
+    # One that needs more than its share leaves the others less.
+    ((40, 160, 40), 320, [(0, 0, 70), (80, 0, 160), (250, 0, 70)]),
+    # By what each needs, all on one line, or else the last alone on the next.
+    ((100, 100, 100), 320, [(0, 0, 100), (110, 0, 100), (220, 0, 100)]),
+    ((100, 100, 100), 319, [(0, 0, 154), (164, 0, 155), (0, 25, 319)]),
+])
+def test_what_expands_shares_its_line(qapp, widths, width, expected):
+    page = QWidget()
+    layout = WrapLayout(page, gap=10, line_gap=5)
+    assert _placed(layout, [_Growing(w) for w in widths], width) == expected
+    assert layout.heightForWidth(width) == expected[-1][1] + 20
+
+
+def test_one_that_expands_leaves_the_others_as_they_are(qapp):
+    page = QWidget()
+    layout = WrapLayout(page, gap=10, line_gap=5)
+    assert _placed(layout, [_Block(60), _Growing(30), _Block(50)], 300) == [
+        (0, 0, 60), (70, 0, 170), (250, 0, 50)]
+
+
+def test_its_gaps_can_be_those_of_the_layout_it_is_in(qapp):
+    page = QWidget()
+    column = QVBoxLayout(page)
+    column.setSpacing(13)
+    layout = WrapLayout(gap=None, line_gap=None)
+    column.addLayout(layout)
+    assert _placed(layout, [_Block(100), _Block(100), _Block(100)], 220) == [
+        (0, 0, 100), (113, 0, 100), (0, 33, 100)]
 
 
 # -- the filters -----------------------------------------------------------------------

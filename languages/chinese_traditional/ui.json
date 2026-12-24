@@ -3816,6 +3816,38 @@
       "ht": "",
       "at": "此備份由 Smart Citizen v{version} 於 {when} 建立。\n\n包含 {n_settings} 項設定及以下頻道的字串覆蓋：{channels}。\n\n匯入將把這些內容疊加到你當前的設定上，並替換所列頻道的 user.ini（系統會先為你當前的 user.ini 檔案建立快照，因此可透過“恢復 user.ini”撤銷）。是否繼續？"
     },
+    "import_orders": {
+      "ht": "",
+      "at": "已儲存的製造訂單：{count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "這些設定只屬於一台電腦。勾選要在這台電腦上還原的項目："
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "遊戲遙測和遊戲控制"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "會在《星際公民》的 user.cfg 中加入三行。"
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "你網路中的裝置可以開啟疊加層的分頁。"
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "你網路中的裝置可以開啟疊加層的分頁並使用遊戲控制。"
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "視窗版面配置和掃描區域"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "已分離的分頁、已儲存的版面配置、掃描區域和字串編輯器的欄寬。它們適合儲存時所用的螢幕。"
+    },
     "import_confirm_title": {
       "ht": "",
       "at": "匯入這些設定？"
@@ -4610,18 +4642,6 @@
       "ht": "",
       "at": "最近"
     },
-    "result_place": {
-      "ht": "",
-      "at": "顯示結果"
-    },
-    "result_place_hud_tip": {
-      "ht": "",
-      "at": "在 HUD 上掃描數值的下方顯示解碼結果。"
-    },
-    "result_place_tab_tip": {
-      "ht": "",
-      "at": "在這裡，即礦物分頁中顯示解碼結果。"
-    },
     "finder_no_location": {
       "ht": "",
       "at": "要依距離排序，請在商品分頁設定「我在」，或開啟「啟用遊戲遙測」。"
@@ -4952,7 +4972,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "點擊版面配置即可使用。版面配置只保存在這台電腦上。"
+      "at": "點擊版面配置即可使用。除非你將其匯出，否則版面配置只留在這台電腦上。"
     },
     "commodity_all_routes": {
       "ht": "",
@@ -4970,6 +4990,10 @@
       "ht": "",
       "at": "艦船"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "控制"
+    },
     "section_player": {
       "ht": "",
       "at": "玩家"
@@ -4977,6 +5001,494 @@
     "section_info": {
       "ht": "",
       "at": "資訊"
+    },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "主控模式"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "頭燈"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "操作員模式"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "全部"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "收起"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "放下"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "遊戲拒絕了此操作。請稍後再試。"
+    },
+    "controls_landed": {
+      "ht": "",
+      "at": "著陸時無法使用。"
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "遊戲未接受控制。請在遊戲的選項 -> COMMS, FOIP, VR & HEAD TRACKING 中啟用「Game Telemetry Actions」。"
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "左"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "右"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "切換"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "重設"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "模組 {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "破碎 / 提取"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "選擇"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "所有打撈頭"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "碎裂"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "分解"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "下一個改裝件"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "目前選擇"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "結構"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "萬向節"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "光束間距"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "光束軸向"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "擦拭面罩"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "頭盔"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "手電筒"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "庫存"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "星圖"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "表情動作"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "需要處於 {master} 模式。"
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "同意"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "生氣"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "稍息"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "立正"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "廢話"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "無聊"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "鞠躬"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "打嗝"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "歡呼"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "膽小鬼"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "鼓掌"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "過來"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "哭泣"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "跳舞"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "反對"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "失敗"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "秀肌肉"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "調情"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "驚訝"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "得意"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "問候"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "大笑"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "確認起飛"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "指向"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "粗魯"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "敬禮"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "坐下"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "睡覺"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "聞"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "嘲諷"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "威脅"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "等待"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "揮手"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "吹口哨"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "飛行"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "採礦"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "打撈"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "步行"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "高度"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "離地高度"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "垂直速度"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "就緒"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready}/{count} 就緒"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "群組：{name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "閒置"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "對準中"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "航行中"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "冷卻中"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "上次掃描"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "訊號 {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "訊號 {value}，你的目標礦物之一"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "分布地點"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "再上一次"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "尚未掃描"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "請求著陸"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "對接"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "雷達脈衝"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "呼叫"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "變形"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "艙門開啟"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(已禁用，CIG 的錯誤)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "掛點鎖"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "限速器"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "限速"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "降低"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "提高"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "啟動量子航行"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "掃描"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "收窄"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "加寬"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "光束"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "開火設定"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "鎖定萬向節"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "交錯射擊"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "精準線"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "PIP 淡出"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "滯後 PIP"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "獨立 PIP"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "飛行輔助"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "重力補償"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "近距輔助"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "解耦模式"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "定速巡航"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "夜視"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "自動切換"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "切換到與你目前活動相符的分頁"
     },
     "telemetry_off": {
       "ht": "",
@@ -5742,11 +6254,11 @@
   "overlay": {
     "desc": {
       "ht": "",
-      "at": "疊加層是顯示在 Star Citizen 之上的幾個普通視窗。它讀取你的螢幕、Game.log 和遊戲儲存的視窗模式。只有在啟用後才讀取官方遙測資料。它向 Windows 查詢遊戲在哪個螢幕上、哪個視窗在最前面以及滑鼠指標是否顯示。如果你設定了抽屜快速鍵，它還會檢查這些按鍵以及 Ctrl、Alt、Shift 和 Win 是否被按下。它從不接觸遊戲程序。"
+      "at": "疊加層是顯示在 Star Citizen 之上的幾個普通視窗。它讀取你的螢幕、Game.log 和遊戲儲存的視窗模式。只有在啟用後才讀取官方遙測資料。如果你啟用遊戲控制，它還會透過官方遙測把你使用的控制傳送給遊戲。它向 Windows 查詢遊戲在哪個螢幕上、哪個視窗在最前面以及滑鼠指標是否顯示。如果你設定了抽屜快速鍵，它還會檢查這些按鍵以及 Ctrl、Alt、Shift 和 Win 是否被按下。它從不接觸遊戲程序。"
     },
     "safety": {
       "ht": "",
-      "at": "疊加層只讀取你的螢幕、Game.log 和官方遙測。除官方遙測外，它從不直接與遊戲互動。"
+      "at": "除非你啟用遊戲控制，否則疊加層只讀取你的螢幕、Game.log 和官方遙測。除官方遙測外，它從不直接與遊戲互動。"
     },
     "safety_more": {
       "ht": "",
@@ -5828,17 +6340,25 @@
       "ht": "",
       "at": "讀取掃描訊號，並在礦物分頁中顯示礦床類型與數量。"
     },
+    "result_place": {
+      "ht": "",
+      "at": "顯示結果"
+    },
     "result_place_hud": {
       "ht": "",
       "at": "在 HUD 上"
     },
     "result_place_tab": {
       "ht": "",
-      "at": "在分頁中"
+      "at": "礦物分頁"
+    },
+    "result_place_both": {
+      "ht": "",
+      "at": "兩處都顯示"
     },
     "result_place_hint": {
       "ht": "",
-      "at": "解碼結果的顯示位置：HUD 上掃描數值的下方，或浮層的礦物分頁，適合把該分頁放在另一台螢幕上時使用。"
+      "at": "選擇在哪裡顯示掃描結果。分離礦物分頁後，可以在另一個螢幕上查看。"
     },
     "set_scan_area": {
       "ht": "",
@@ -6212,9 +6732,29 @@
       "ht": "",
       "at": "前往遊戲遙測設定。"
     },
+    "needs_controls": {
+      "ht": "",
+      "at": "需要遊戲控制"
+    },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "在疊加層啟用平板分頁"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "啟用後，疊加層會使用平板檢視的分頁，取代「艦船」、「控制」和「玩家」。"
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "已由新分頁取代"
+    },
     "picture_hint": {
       "ht": "",
-      "at": "點選其中一個圓圈選擇抽屜位置"
+      "at": "點選其中一個圓圈選擇抽屜位置。點選圖片可放大檢視。"
+    },
+    "picture_enlarge": {
+      "ht": "",
+      "at": "點選圖片可放大檢視。"
     },
     "drawer_layouts_hint": {
       "ht": "",
@@ -6294,7 +6834,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "把分頁拖出抽屜即可成為獨立視窗，拖回或點選 X 可放回抽屜。視窗可以放在遊戲上方或另一個螢幕上。將視窗的位置儲存為版面配置，然後在這裡或抽屜的「版面配置」分頁中切換。版面配置只儲存在這台電腦上。"
+      "at": "把分頁拖出抽屜即可成為獨立視窗，拖回或點選 X 可放回抽屜。視窗可以放在遊戲上方或另一個螢幕上。將視窗的位置儲存為版面配置，然後在這裡或抽屜的「版面配置」分頁中切換。除非你將其匯出，否則版面配置只留在這台電腦上。"
     },
     "layouts_empty": {
       "ht": "",
@@ -6364,6 +6904,14 @@
       "ht": "",
       "at": "啟用後，Smart Citizen 可以顯示艦船和玩家遙測，如需更多遙測資料，還請在遊戲的選項 -> COMMS, FOIP, VR & HEAD TRACKING 中啟用「Game Telemetry Debug Info」。Smart Citizen 會從你的遊戲設定檔中讀取通關密語。它也會在遊戲的 user.cfg 中加入三行以啟用遙測，關閉時會刪除它們。變更設定後請重新啟動 Star Citizen。開啟遙測也會啟用艦船、玩家和資訊分頁。"
     },
+    "game_controls": {
+      "ht": "",
+      "at": "啟用遊戲控制"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "啟用後，可以從疊加層使用艦船、採礦、打撈和第一人稱控制。還請在遊戲的選項 -> COMMS, FOIP, VR & HEAD TRACKING 中啟用「Game Telemetry Actions」。Smart Citizen 只在你使用某項控制時才傳送它。開啟遊戲控制也會啟用控制分頁。"
+    },
     "telemetry_status": {
       "ht": "",
       "at": "遙測：{status}"
@@ -6383,6 +6931,34 @@
     "drawer_ship_hint": {
       "ht": "",
       "at": "顯示艦船的速度、護盾、船體、燃料、警告燈和電力。需要遊戲遙測。"
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "控制"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "艦船、採礦、打撈和第一人稱控制"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "使用艦船、採礦、打撈和第一人稱控制。需要遊戲控制。"
+    },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "速度、高度、航向、護盾、船體、燃料、武器、警告燈和量子引擎，以及起落架、艙門、對接、電源、飛行輔助和開火設定。"
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "掃描解碼器的上次結果、採礦雷射的控制和掃描。"
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "打撈工具的控制、護盾和電源。"
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "生命徵象、追蹤的合約、第一人稱控制和表情動作。"
     },
     "drawer_player": {
       "ht": "",
@@ -6472,21 +7048,37 @@
       "ht": "",
       "at": "疊加層主題"
     },
+    "scale_with_window": {
+      "ht": "",
+      "at": "分頁分離後隨視窗大小縮放"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "分離出的分頁和平板檢視會放大以填滿視窗。停駐的抽屜保持不變。"
+    },
     "tablet_group": {
       "ht": "",
       "at": "平板檢視"
     },
     "tablet_view": {
       "ht": "",
-      "at": "在平板或手機上顯示疊加層分頁"
+      "at": "在平板、手機或另一台電腦上顯示疊加層分頁"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "疊加層執行時，同一 Wi-Fi 下的平板或手機可以在瀏覽器中開啟抽屜的分頁。"
+      "at": "疊加層執行時，同一網路下的平板、手機或另一台電腦可以在瀏覽器中開啟抽屜的分頁。"
     },
     "tablet_about": {
       "ht": "",
-      "at": "在同一 Wi-Fi 下的平板或手機上掃描 QR 碼，或輸入網址。此網路上的任何人都可以開啟，並像在抽屜中一樣使用分頁。它從不與遊戲通訊。第一次使用時，Windows 可能會詢問是否允許 Smart Citizen 存取私人網路。"
+      "at": "在同一網路下的平板、手機或另一台電腦上掃描 QR 碼，或輸入網址。此網路上的任何人都可以開啟，並像在抽屜中一樣使用分頁。除非你為平板檢視啟用遊戲控制，否則它無法使用遊戲控制。第一次使用時，Windows 可能會詢問是否允許 Smart Citizen 存取私人網路。"
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "在平板檢視中啟用遊戲控制"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "啟用後，可以在平板、手機或另一台電腦上透過觸控或滑鼠使用遊戲控制。屆時此網路上的任何人也都能使用。需要「遊戲遙測」區段中的「啟用遊戲控制」。"
     },
     "tablet_copy": {
       "ht": "",

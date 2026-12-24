@@ -71,11 +71,13 @@ MODULE_TABS = {
         "src.utils.json_settings", "src.utils.user_cfg", "src.utils.updater",
         "src.utils.app_updater", "src.utils.pak_extractor", "src.utils.dataforge_",
         "src.utils.dcb_", "src.utils.smart_sync", "src.utils.install_scanner",
+        "src.utils.settings_profile", "src.utils.one_pc_settings",
         "src.utils.shader_cache", "src.utils.ui_scale"),
 }
 MIXED_MODULES = ("src.gui.main_window", "src.gui.workers")
 MESSAGE_TABS = {
-    "overlay": ("SCO", "Game telemetry", "UEX ", "Executive Hangar", "Live blueprint log poll"),
+    "overlay": ("SCO", "Game telemetry", "Game controls", "UEX ", "Executive Hangar",
+                "Live blueprint log poll"),
     "enhancements": ("Enhancement",),
     "blueprint_tracker": ("BP ", "[BP Complete]", "Blueprint log scan", "Owned ",
                           "Starter blueprints"),

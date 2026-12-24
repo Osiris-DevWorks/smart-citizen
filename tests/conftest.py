@@ -116,6 +116,25 @@ def english_ui():
     i18n._current_lang, i18n._strings = saved_lang, saved_strings
 
 
+@pytest.fixture(autouse=True)
+def no_overlay_window_left_behind():
+    """Delete the overlay windows a test made when it ends. The drawer and its
+    windows are in reference cycles, so one that a test only drops waits for
+    Python's collector, and Qt goes on handing it what was queued for it in
+    the tests after. When the collector then ran inside one of its Python
+    methods that Qt had called (a row's sizeHint), it freed the drawer in the
+    middle of that drawer's own event, and the run ended with an access
+    violation in a test that had nothing to do with it. The app keeps its one
+    drawer until it closes."""
+    from tests.overlay_windows import delete_overlay_windows, overlay_windows
+
+    kept = {id(window): window for window in overlay_windows()}     # a wider fixture's own
+    yield
+    left = [window for window in overlay_windows() if id(window) not in kept]
+    if left:
+        delete_overlay_windows(left)
+
+
 @pytest.fixture
 def tmp_profile(tmp_path, monkeypatch):
     """A Smart Citizen profile entirely under tmp_path, for a test that runs
@@ -229,6 +248,21 @@ def qapp_still_in_place(request):
     _check_qapp(f"when {module} started")
     yield
     _check_qapp(f"after {module} ran")
+
+
+@pytest.fixture(scope="module", autouse=True)
+def main_windows_retired():
+    """Fail the module that builds a real MainWindow and does not retire it
+    (tests/gui_window.py), and retire it here. Such a window goes on reacting
+    in the modules after: an error one of their tests logs on purpose opens
+    its error box, and the event loop that box runs ended the whole run in a
+    test that had nothing to do with it, with no word on why."""
+    yield
+    gui_window = sys.modules.get("tests.gui_window")
+    left = gui_window.not_retired() if gui_window is not None else []
+    for window in left:
+        gui_window.retire_main_window(window)
+    assert not left, f"{len(left)} main window(s) built and never retired (retire_main_window)"
 
 
 @pytest.fixture

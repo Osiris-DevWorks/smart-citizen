@@ -3824,6 +3824,38 @@
       "ht": "",
       "at": "Sauvegarde créée avec Smart Citizen v{version} le {when}.\n\nElle contient {n_settings} paramètres et modifications de texte pour : {channels}.\n\nL'importation superpose ces données à vos paramètres actuels et remplace user.ini pour les canaux listés (vos fichiers user.ini actuels sont d'abord sauvegardés, donc c'est réversible via Restaurer user.ini). Continuer ?"
     },
+    "import_orders": {
+      "ht": "",
+      "at": "Commandes de fabrication enregistrées : {count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "Ces paramètres sont propres à un PC. Cochez ceux à rétablir ici :"
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "Télémétrie et commandes du jeu"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "Ajoute trois lignes au user.cfg de Star Citizen."
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "Les appareils de votre réseau peuvent ouvrir les onglets de la superposition."
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "Les appareils de votre réseau peuvent ouvrir les onglets de la superposition et utiliser les commandes du jeu."
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "Disposition des fenêtres et zone de scan"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "Onglets détachés, dispositions enregistrées, zone de scan et colonnes de l'Éditeur de textes. Tout cela convient aux écrans sur lesquels ils ont été enregistrés."
+    },
     "import_done_title": {
       "ht": "",
       "at": "Paramètres importés"
@@ -4610,18 +4642,6 @@
       "ht": "",
       "at": "Plus proche"
     },
-    "result_place": {
-      "ht": "",
-      "at": "Afficher le résultat"
-    },
-    "result_place_hud_tip": {
-      "ht": "",
-      "at": "Affiche le résultat décodé sous le nombre du scan sur votre HUD."
-    },
-    "result_place_tab_tip": {
-      "ht": "",
-      "at": "Affiche le résultat décodé ici, dans l'onglet Minéraux."
-    },
     "finder_no_location": {
       "ht": "",
       "at": "Indiquez « Je suis à » dans l'onglet Marchandises, ou activez « Activer la télémétrie du jeu », pour trier par distance."
@@ -4952,7 +4972,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Cliquez sur une disposition pour l'utiliser. Elles restent sur ce PC."
+      "at": "Cliquez sur une disposition pour l'utiliser. Elles restent sur ce PC, sauf si vous les exportez."
     },
     "commodity_all_routes": {
       "ht": "",
@@ -4970,6 +4990,10 @@
       "ht": "",
       "at": "Vaisseau"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "Commandes"
+    },
     "section_player": {
       "ht": "",
       "at": "Joueur"
@@ -4977,6 +5001,494 @@
     "section_info": {
       "ht": "",
       "at": "Infos"
+    },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "Mode principal"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "Phares"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "Mode opérateur"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "Tout"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "Rentré"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "Sorti"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "Le jeu a refusé. Réessayez dans un instant."
+    },
+    "controls_landed": {
+      "ht": "",
+      "at": "Cela ne fonctionne pas quand le vaisseau est posé."
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "Le jeu n'accepte pas de commandes. Activez « Game Telemetry Actions » dans les Options du jeu -> COMMS, FOIP, VR & HEAD TRACKING."
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "Gauche"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "Droite"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "Basculer"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "Réinitialiser"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "Module {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "Fracture / Extraction"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "Sélection"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "Toutes les têtes"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "Fracture"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "Désintégration"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "Modificateur suivant"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "Sélection"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "Structurel"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "Cardan"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "Écart des rayons"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "Axe des rayons"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "Essuyer la visière"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "Casque"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "Lampe torche"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "Inventaire"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "Carte stellaire"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "Emotes"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "Vous devez être en mode {master}."
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "D'accord"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "En colère"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "Repos"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "Garde-à-vous"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "Blabla"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "Ennui"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "Révérence"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "Roter"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "Acclamer"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "Poule mouillée"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "Applaudir"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "Viens"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "Pleurer"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "Danser"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "Pas d'accord"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "Échec"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "Muscles"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "Flirter"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "Stupeur"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "Jubiler"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "Saluer"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "Rire"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "Confirmer l'envol"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "Pointer"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "Grossier"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "Salut militaire"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "S'asseoir"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "Dormir"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "Renifler"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "Narguer"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "Menacer"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "Attendre"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "Faire signe"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "Siffler"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "Vol"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "Minage"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "Récupération"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "À pied"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "Altitude"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "Au-dessus du sol"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "Vitesse verticale"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "Prête"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready} sur {count} prêtes"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "Groupe : {name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "En attente"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "Alignement"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "En voyage"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "Refroidissement"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "Dernier scan"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "Signature {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "Signature {value}, l'un de vos minéraux cibles"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "Où le trouver"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "Juste avant"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "Rien de scanné pour l'instant"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "Demander l'atterrissage"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "S'amarrer"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "Appeler"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "Transformer"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "Portes ouvertes"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(désactivé, bug de CIG)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "Verrous du matériel"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "Limiteur de vitesse"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "Limiteur"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "Réduire"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "Augmenter"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "Saut quantique"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "Scanner"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "Plus étroit"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "Plus large"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "Rayons"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "Réglages de tir"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "Verrouiller les cardans"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "Tir échelonné"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "Lignes de précision"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "PIP en fondu"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "PIP de retard"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "PIP par arme"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "Aides au vol"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "Compensation de gravité"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "Aide de proximité"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "Mode découplé"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "Régulateur de vitesse"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "Vision nocturne"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "Bascule auto"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "Passe à l'onglet qui correspond à ce que vous faites"
     },
     "telemetry_off": {
       "ht": "",
@@ -5742,11 +6254,11 @@
   "overlay": {
     "desc": {
       "ht": "",
-      "at": "La superposition se compose de quelques simples fenêtres affichées par-dessus Star Citizen. Elle lit votre écran, Game.log et le mode de fenêtre enregistré du jeu. Elle ne lit les données officielles de télémétrie que si elles sont activées. Elle demande à Windows sur quel écran se trouve le jeu, quelle fenêtre est au premier plan et si le pointeur de la souris est affiché. Si vous définissez un raccourci pour le tiroir, elle vérifie aussi si ses touches ainsi que Ctrl, Alt, Maj et Win sont enfoncées. Elle ne touche jamais au processus du jeu."
+      "at": "La superposition se compose de quelques simples fenêtres affichées par-dessus Star Citizen. Elle lit votre écran, Game.log et le mode de fenêtre enregistré du jeu. Elle ne lit les données officielles de télémétrie que si elles sont activées. Si vous activez les commandes du jeu, elle envoie aussi au jeu celles que vous utilisez, par la télémétrie officielle. Elle demande à Windows sur quel écran se trouve le jeu, quelle fenêtre est au premier plan et si le pointeur de la souris est affiché. Si vous définissez un raccourci pour le tiroir, elle vérifie aussi si ses touches ainsi que Ctrl, Alt, Maj et Win sont enfoncées. Elle ne touche jamais au processus du jeu."
     },
     "safety": {
       "ht": "",
-      "at": "La superposition ne lit que votre écran, Game.log et la télémétrie officielle. Elle n'interagit jamais directement avec le jeu en dehors de la télémétrie officielle."
+      "at": "La superposition ne lit que votre écran, Game.log et la télémétrie officielle, sauf si vous activez les commandes du jeu. Elle n'interagit jamais directement avec le jeu en dehors de la télémétrie officielle."
     },
     "safety_more": {
       "ht": "",
@@ -5828,17 +6340,25 @@
       "ht": "",
       "at": "Lit les signatures de scan et affiche le type et le nombre de gisements dans l'onglet Minéraux."
     },
+    "result_place": {
+      "ht": "",
+      "at": "Afficher le résultat"
+    },
     "result_place_hud": {
       "ht": "",
       "at": "Sur le HUD"
     },
     "result_place_tab": {
       "ht": "",
-      "at": "Dans l'onglet"
+      "at": "Onglet Minéraux"
+    },
+    "result_place_both": {
+      "ht": "",
+      "at": "Les deux"
     },
     "result_place_hint": {
       "ht": "",
-      "at": "Où s'affiche le résultat décodé : sous le nombre du scan sur votre HUD, ou dans l'onglet Minéraux de l'overlay, pratique quand cet onglet est sur un autre écran."
+      "at": "Choisissez où le résultat du scan s'affiche. Détachez l'onglet Minéraux pour le lire sur un autre écran."
     },
     "set_scan_area": {
       "ht": "",
@@ -6212,9 +6732,29 @@
       "ht": "",
       "at": "Aller au réglage Télémétrie du jeu."
     },
+    "needs_controls": {
+      "ht": "",
+      "at": "Nécessite les commandes du jeu"
+    },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "Activer les onglets tablette dans la superposition"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "Activez ceci pour utiliser les onglets de la vue tablette dans la superposition, à la place de Vaisseau, Commandes et Joueur."
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "Remplacé par les nouveaux onglets"
+    },
     "picture_hint": {
       "ht": "",
-      "at": "Sélectionnez la position du tiroir en cliquant sur l'un des cercles"
+      "at": "Sélectionnez la position du tiroir en cliquant sur l'un des cercles. Cliquez sur l'image pour l'agrandir."
+    },
+    "picture_enlarge": {
+      "ht": "",
+      "at": "Cliquez sur l'image pour l'agrandir."
     },
     "drawer_layouts_hint": {
       "ht": "",
@@ -6294,7 +6834,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Faites glisser un onglet hors du tiroir pour en faire une fenêtre séparée, ramenez-la ou cliquez sur le X pour la remettre dans le tiroir. Les fenêtres peuvent être au-dessus du jeu ou sur un autre écran. Enregistrez l'emplacement de vos fenêtres comme disposition, puis changez de disposition ici ou dans l'onglet Dispositions du tiroir. Les dispositions ne sont enregistrées que sur ce PC."
+      "at": "Faites glisser un onglet hors du tiroir pour en faire une fenêtre séparée, ramenez-la ou cliquez sur le X pour la remettre dans le tiroir. Les fenêtres peuvent être au-dessus du jeu ou sur un autre écran. Enregistrez l'emplacement de vos fenêtres comme disposition, puis changez de disposition ici ou dans l'onglet Dispositions du tiroir. Les dispositions restent sur ce PC, sauf si vous les exportez."
     },
     "layouts_empty": {
       "ht": "",
@@ -6364,6 +6904,14 @@
       "ht": "",
       "at": "Activez ceci pour que Smart Citizen affiche la télémétrie du vaisseau et du joueur, pour plus de télémétrie activez aussi « Game Telemetry Debug Info » dans les Options du jeu -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen lit la phrase secrète dans votre profil de jeu. Il ajoute aussi trois lignes au user.cfg du jeu pour activer la télémétrie, la désactiver les retire. Redémarrez Star Citizen après tout changement. Activer la télémétrie active aussi les onglets Vaisseau, Joueur et Infos."
     },
+    "game_controls": {
+      "ht": "",
+      "at": "Activer les commandes du jeu"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "Activez ceci pour utiliser les commandes du vaisseau, du minage, de la récupération et à la première personne depuis la superposition. Activez aussi « Game Telemetry Actions » dans les Options du jeu -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen n'envoie une commande que lorsque vous l'utilisez. Activer les commandes du jeu active aussi l'onglet Commandes."
+    },
     "telemetry_status": {
       "ht": "",
       "at": "Télémétrie : {status}"
@@ -6383,6 +6931,34 @@
     "drawer_ship_hint": {
       "ht": "",
       "at": "Affiche la vitesse, les boucliers, la coque, le carburant, les voyants et l'énergie de votre vaisseau. Nécessite la télémétrie du jeu."
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "Commandes"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "Vaisseau, minage, récupération et première personne"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "Utilisez les commandes du vaisseau, du minage, de la récupération et à la première personne. Nécessite les commandes du jeu."
+    },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "Vitesse, altitude, cap, boucliers, coque, carburant, armes, voyants d'alerte et propulseur quantique, avec le train d'atterrissage, les portes, l'amarrage, l'énergie, les aides au vol et les réglages de tir."
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "Le dernier résultat du décodeur de scan, les commandes du laser de minage et le scan."
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "Les commandes des outils de récupération, les boucliers et l'énergie."
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "Constantes vitales, votre contrat suivi, commandes à la première personne et emotes."
     },
     "drawer_player": {
       "ht": "",
@@ -6472,21 +7048,37 @@
       "ht": "",
       "at": "Thème de la superposition"
     },
+    "scale_with_window": {
+      "ht": "",
+      "at": "Adapter les onglets détachés à la fenêtre"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "Les onglets détachés et la vue tablette s'agrandissent pour remplir leur fenêtre. Le tiroir ancré reste tel quel."
+    },
     "tablet_group": {
       "ht": "",
       "at": "Vue tablette"
     },
     "tablet_view": {
       "ht": "",
-      "at": "Afficher les onglets de la superposition sur une tablette ou un téléphone"
+      "at": "Afficher les onglets de la superposition sur une tablette, un téléphone ou un autre PC"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "Pendant que la superposition tourne, une tablette ou un téléphone sur le même Wi-Fi peut ouvrir les onglets du tiroir dans son navigateur."
+      "at": "Pendant que la superposition tourne, une tablette, un téléphone ou un autre PC sur le même réseau peut ouvrir les onglets du tiroir dans son navigateur."
     },
     "tablet_about": {
       "ht": "",
-      "at": "Scannez le code, ou tapez l'adresse, sur une tablette ou un téléphone sur le même Wi-Fi. Tout le monde sur ce réseau peut l'ouvrir et utiliser les onglets comme dans le tiroir. Rien n'est envoyé au jeu. La première fois, Windows peut demander d'autoriser Smart Citizen sur les réseaux privés."
+      "at": "Scannez le code, ou tapez l'adresse, sur une tablette, un téléphone ou un autre PC sur le même réseau. Tout le monde sur ce réseau peut l'ouvrir et utiliser les onglets comme dans le tiroir. Les commandes du jeu n'y sont utilisables que si vous les activez pour la vue tablette. La première fois, Windows peut demander d'autoriser Smart Citizen sur les réseaux privés."
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "Activer les commandes du jeu dans la vue tablette"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "Activez ceci pour utiliser les commandes du jeu depuis une tablette, un téléphone ou un autre PC, au toucher ou à la souris. Tout le monde sur ce réseau peut alors aussi les utiliser. Nécessite « Activer les commandes du jeu » dans la section Télémétrie du jeu."
     },
     "tablet_copy": {
       "ht": "",

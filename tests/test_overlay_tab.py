@@ -6,7 +6,8 @@ picture, the folded sections) are in ``test_overlay_tab_layout.py``.
 import pytest
 from PyQt6.QtCore import Qt
 
-from src.gui.overlay_tab import TELEMETRY_SWITCHES, OverlayTab
+from src.gui.overlay_tab import PAGE_SWITCHES, TELEMETRY_SWITCHES, OverlayTab
+from src.gui.sco_cockpit import PAGES
 from src.utils.json_settings import JsonSettings
 from src.utils.settings import AppSettings
 
@@ -15,9 +16,12 @@ pytestmark = pytest.mark.unit
 
 # The drawer tabs new in 4.0.0 start off; 3.0.1's stay on.
 NEW_IN_4_0_0 = ("finder", "commodity", "ship", "player", "info")
+# So does Controls (4.1.0), until Enable game controls turns it on.
+OFF_BY_DEFAULT = NEW_IN_4_0_0 + ("controls",)
 FROM_3_0_1 = ("minerals", "crafting")
-# Layouts (#631) was always shown before its switch (#646), so it starts on.
-ON_BY_DEFAULT = FROM_3_0_1 + ("layouts",)
+# Layouts (#631) was always shown before its switch (#646), so it starts on. So do
+# the cockpit's pages (4.1.0), which show with Enable tablet tabs on overlay on.
+ON_BY_DEFAULT = FROM_3_0_1 + ("layouts",) + PAGES
 
 
 @pytest.fixture
@@ -30,9 +34,9 @@ def json_backend(tmp_path):
 
 def test_options_default_on_but_three_alerts_and_the_new_tabs(json_backend):
     # #523's alerts: the glow (the one there was) and the flash start on.
-    # The drawer tabs new in 4.0.0 start off.
+    # The drawer tabs new since 4.0.0 start off.
     off = {"alert_color", "alert_bigger", "alert_sound"} | {
-        AppSettings.SCO_DRAWER_SECTION_PREFIX + name for name in NEW_IN_4_0_0}
+        AppSettings.SCO_DRAWER_SECTION_PREFIX + name for name in OFF_BY_DEFAULT}
     for name in AppSettings.SCO_OPTION_SETTING:
         assert AppSettings.get_sco_option(name) is (name not in off), name
 
@@ -73,7 +77,7 @@ def test_the_wheel_scrolls_the_tab_over_every_drop_down(qapp, json_backend, tmp_
 
     from src.gui.combo_box import NoScrollComboBox
     combos = OverlayTab().findChildren(QComboBox)
-    assert len(combos) == 15 and all(isinstance(c, NoScrollComboBox) for c in combos)
+    assert len(combos) == 20 and all(isinstance(c, NoScrollComboBox) for c in combos)
 
 
 def test_option_defaults_reach_settings_backups(json_backend):
@@ -294,7 +298,8 @@ def test_alerts_and_text_size_hang_under_the_scan_decoder(qapp, json_backend, tm
     assert tab._hotkey_edit.isEnabled()                       # the drawer's, not the decoder's
     assert AppSettings.get_sco_option("alert_glow") is True   # kept, just greyed out
     tab._checks["drawer"].setChecked(False)
-    assert not tab._hotkey_edit.isEnabled() and not tab._picture.isEnabled()
+    assert not tab._hotkey_edit.isEnabled()
+    assert tab._picture.isEnabled() and not tab._picture._drawer     # it still opens larger
 
 
 def test_scan_text_size_picker(qapp, json_backend, tmp_path):
@@ -509,16 +514,19 @@ def test_every_option_sits_in_its_titled_box(qapp, json_backend, tmp_path):
     assert [box.title() for box in boxes.values()] == [
         "Overlay features", "Target minerals", "Preview", "Game telemetry", "Saved layouts"]
     for name, check in tab._checks.items():
-        home = ("alerts" if name.startswith("alert_")
-                else "looks" if name == AppSettings.SCO_ITEM_TAGS else "shows")
+        home = ("alerts" if name.startswith("alert_") else
+                "telemetry" if name in PAGE_SWITCHES else "shows")
         assert boxes[home].isAncestorOf(check), name
+        if name in tab._places:
+            assert boxes[home].isAncestorOf(tab._places[name]), name
     for home, widgets in {
-            "shows": (tab._set_area_btn, *tab._places.values(), *tab._gears.values()),
+            "shows": (tab._set_area_btn, *tab._gears.values()),
             "alerts": (tab._watching, tab._watch_btn, tab._sound_combo, tab._sound_preview),
             "looks": (tab._picture, tab._size_combo, tab._transparency_slider, tab._hotkey_edit,
                       tab._sample_btn),
             "telemetry": (tab._read_telemetry, tab._read_telemetry_hint,
-                          tab._telemetry_status_label, tab._passphrase_row),
+                          tab._telemetry_status_label, tab._passphrase_row, tab._advanced,
+                          tab._game_controls),
             "layouts": (tab._layout_list, tab._arrange_btn, tab._put_back_btn)}.items():
         for widget in widgets:
             assert boxes[home].isAncestorOf(widget)
@@ -583,11 +591,11 @@ def test_only_the_tabs_from_3_0_1_are_on_by_default(qapp, json_backend, tmp_path
     for name in ON_BY_DEFAULT:
         assert AppSettings.get_sco_option(prefix + name), name
         assert tab._checks[prefix + name].isChecked(), name
-    for name in NEW_IN_4_0_0:
+    for name in OFF_BY_DEFAULT:
         assert not AppSettings.get_sco_option(prefix + name), name
         assert not tab._checks[prefix + name].isChecked(), name
     switches = {n[len(prefix):] for n in AppSettings.SCO_OPTION_SETTING if n.startswith(prefix)}
-    assert switches == set(ON_BY_DEFAULT + NEW_IN_4_0_0)
+    assert switches == set(ON_BY_DEFAULT + OFF_BY_DEFAULT)
 
 
 def test_a_new_tab_turned_on_stays_on(qapp, json_backend, tmp_path):
@@ -643,15 +651,18 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
     overlay = SimpleNamespace(
         set_options=lambda options: got.setdefault("options", options),
         drawer=SimpleNamespace(set_position=lambda p: got.setdefault("position", p),
-                               set_hidden_readings=lambda h: got.setdefault("readings", h)),
+                               set_hidden_readings=lambda h: got.setdefault("readings", h),
+                               set_controls_allowed=lambda *on: got.setdefault("controls", on)),
         set_label_size=lambda s: got.setdefault("size", s),
         set_result_place=lambda p: got.setdefault("place", p),
         set_scan_area=lambda a: got.setdefault("area", a),
         set_alert_sound=lambda s: got.setdefault("sound", s),
         set_drawer_hotkey=lambda h: got.setdefault("hotkey", h),
         set_theme=lambda *theme: got.setdefault("theme", theme),
+        set_scale_with_window=lambda on: got.setdefault("scale", on),
         is_running=lambda: False)
     AppSettings.set_sco_panel_opacity(45)
+    AppSettings.set_sco_scale_with_window(True)
     AppSettings.set_sco_theme("drake")                           # #715
     AppSettings.set_sco_theme_follow_ship(True)
     AppSettings.set_sco_hidden_readings({"ship.power"})
@@ -663,6 +674,7 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
     assert got["place"] == "tab"                                 # #746
     assert got["readings"] == {"ship.power"}                     # Select readings
     assert got["theme"] == ("drake", True, "overlay")
+    assert got["scale"] is True
     assert set(got["options"]) == set(AppSettings.SCO_OPTION_SETTING)
 
 
@@ -698,25 +710,3 @@ def test_the_battlestations_box_links_waits_and_unlinks(qapp, json_backend, engl
     button.click()
     assert asked == ["link", "cancel", "unlink"]
     tab.deleteLater()
-
-
-def test_the_result_place_picker_saves_and_mirrors(qapp, json_backend, tmp_path):
-    """On HUD / In Tab (#746): saved from the tab, mirrored from the drawer,
-    and the scan decoder's line says where its result shows."""
-    from src.utils import i18n
-    i18n.set_language("english")
-    tab = OverlayTab()
-    combo = tab._result_place_combo
-    about = tab._abouts[AppSettings.SCO_SCAN_DECODER]
-    assert combo.currentData() == "hud" and "below the number" in about.text()
-    assert [combo.itemText(i) for i in range(combo.count())] == ["On HUD", "In Tab"]
-    changed = []
-    tab.options_changed.connect(lambda: changed.append(True))
-    combo.setCurrentIndex(combo.findData("tab"))
-    assert AppSettings.get_sco_result_place() == "tab" and changed
-    assert "Minerals tab" in about.text()
-    changed.clear()
-    tab.set_result_place("hud")
-    assert combo.currentData() == "hud" and not changed and "below the number" in about.text()
-    tab.set_option(AppSettings.SCO_SCAN_DECODER, False)
-    assert not combo.isEnabled()

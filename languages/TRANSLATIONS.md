@@ -79,6 +79,29 @@ them against the new source.
 
 ## Backfill log
 
+- **4.1.0 cycle (2026-12-24, Claude Opus 5.6, where a scan's result shows, #746):** 1 new key (`overlay.result_place_both`), new texts for `overlay.result_place_tab` and `result_place_hint`, `sco.result_place` moved to `overlay.result_place`, its two tips taken out, and four sentences in `HELP.md`'s scan decoder bullet, in all 11 languages (`at`, with `ht` empty). Each names the Minerals tab as its own `sco.section_minerals` does. Not read by a native speaker.
+- **4.1.0 cycle (2026-12-24, Claude Opus 5.6, the Preview picture opens larger):** 1 new key (`overlay.picture_enlarge`), a second sentence for `overlay.picture_hint`, the same one, and one in `HELP.md`'s overlay drawer bullet, in all 11 languages (`at`, with `ht` empty).
+- **4.1.0 cycle (2026-12-23, Claude Opus 5.6, game controls):** 76 new keys
+  in `ui.json` (`sco.section_controls`, `sco.controls_*` and `sco.emote_*`,
+  the drawer's Controls tab and the 34 emotes on it, and
+  `overlay.game_controls*`, `overlay.needs_controls`,
+  `overlay.drawer_controls*` and `overlay.tablet_controls*`, its two
+  switches and its row), AI `at` in all 11 other languages. English
+  changed in five more: `overlay.safety` and `overlay.desc` (the overlay
+  only reads, unless game controls are on) and `overlay.tablet_view`,
+  `overlay.tablet_view_hint` and `overlay.tablet_about` (another PC beside a
+  tablet and a phone). None of the five had an `ht`, so their `at` was
+  rewritten and nothing needs human re-review. SCM, NAV, mobiGlas and the
+  game's own option names stay English. The names of the mining and salvage
+  controls and the emotes were checked against the community translations in
+  `sources.json` in a second pass, so that a button says what the game says
+  (Korean's is not public, and no native speaker has read any of it).
+  Spanish's `sco.telemetry_operator_salvage` was "Rescate", a rescue, and is
+  "Recuperación" as elsewhere in that file. In the documents: LEGAL's lines
+  on what is sent to the game with one new paragraph, HELP's Overlay Tab
+  section with two new bullets, and a sentence each in ABOUT and FAQ, in all
+  11 languages, AI-written, each naming the switches as its `ui.json` does
+  (`tests/test_game_controls.py` checks that). Not back-translated.
 - **4.0.1 cycle (2026-12-21, Claude Opus 5.5, #658):** Help's Export /
   Import Settings section now names the overlay settings a settings backup
   leaves out on purpose, in one sentence after its list of what is left
@@ -1317,3 +1340,23 @@ The tour's steps 9 to 12 (`tutorial.edit`, `tutorial.filter_row` with its title,
 The tab keeps its old texts. Three are new in `ui.json`, all under `enhancements`: `apply_when_done` (the tick box beside **Generate Enhancements**), `mt_reset_tooltip` (Mission Titles has a Reset of its own, so what the Tag Builder's tooltip said of it moved here) and `preview_hint` (what is bright in a preview and what is dimmed). Two descriptions told the user to press Apply and Save Tag Changes, buttons the tab no longer has, so they are new texts under new names, `categories_desc` and `tags_desc`. The human texts of `enhancements_desc` and `tag_builder_desc` in French, Portuguese and Spanish went with those buttons, and the sentences of theirs that still hold are in the new `at`. `reset_tag_tooltip` no longer names that button or speaks of the Mission Titles, and `favorite_prefix_tooltip` calls the button beside it Apply, as it is labelled. Eight texts nothing shows any more are gone from all 12 files: `title`, `desc`, `apply_tag_changes_btn`, `apply_categories_tooltip`, `tag_enabled_tooltip`, `tag_disabled_tooltip`, `tag_preview` and `mt_preview_route_on`, the first three with human texts in the same three languages.
 
 In every `HELP.md` the tab's section starts with a bullet on its card and one on its four sections, the Tag Builder's bullet ends with **Generate Enhancements** alone, and section 7 says what the card's colors mean (amber in English, orange in the other languages). Every `FAQ.md` names both buttons that can change the game's file. All of it was AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty), was not back-translated and is open for review.
+
+## Scale tabs with window size when undocked (4.1.0)
+
+The Overlay tab's new tick box has a text and a tooltip (`overlay.scale_with_window` and `overlay.scale_with_window_hint`), and every `HELP.md` a line on it after the overlay theme's. They name the docked drawer, the undocked tabs and the tablet view as each language's Overlay tab and Help already do. French, Italian, Portuguese, Russian, Spanish and Turkish fit the tabs to the window instead of scaling them with its size, which is shorter: Russian's and Turkish's longer texts made the Preview box wider. All of it was AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty), was not back-translated and is open for review.
+
+## Import Settings asks about what belongs to one PC (4.1.0)
+
+Eight new texts in `ui.json`, all under `settings_backup`: `import_orders`, `import_one_pc` and `one_pc_*`, the tick boxes on the question Import Settings asks. They call the telemetry, the game controls, the tablet view, the undocked tabs, the saved layouts and the scan area what each language's Overlay tab calls them. Game controls is a thing there and no command, so it is the noun of `overlay.game_controls` without its "Enable". The last sentences of `overlay.layouts_hint` and `sco.layouts_hint` changed with them, since a backup now holds the layouts. Neither had an `ht`, so their `at` was rewritten and nothing needs human re-review. In every `HELP.md` the Export / Import Settings section says what an import asks about, and the Overlay Tab section's line on layouts changed the same way. All of it was AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty), was not back-translated and is open for review.
+
+## The flight tabs, on the tablet and the overlay (4.1.0)
+
+The tablet view's first four tabs (Flight, Mining, Salvage and On foot) and the overlay's own copy of them brought 62 keys to `ui.json`: `sco.section_*` for the names of the tabs, `sco.cockpit_*` for what is on them, `overlay.advanced_telemetry*` and `overlay.advanced_on` for the switch on the Overlay tab, and `overlay.drawer_*_hint` for the tooltips of the tabs there. They word every reading and control that the Ship, Player and Controls tabs have as those do, so only what is new has a key of its own. SCM, NAV, VTOL, ESP and G-Safe stay as the game has them, and PIP too.
+
+What is easy to get wrong: `cockpit_single` is one PIP for each weapon (the game's own option is "Use Individual PIPs"), `cockpit_ports` locks the ship's fitted parts so that nobody takes them off, `cockpit_idle` is a quantum drive that is on and waits, `cockpit_ready` is a gun's, and `cockpit_wings` is for a ship that changes its shape. `cockpit_follow` (**Auto switch**) changes the tab by itself: Italian, Portuguese and Spanish call it an automatic tab, because an automatic change is a car's gearbox there. A key is narrow and its name takes two lines at most, so a short word is worth more than an exact one.
+
+Three older texts were put right with it: `sco.telemetry_doors_unlocked` said in Russian and Korean that the doors are open, and `sco.readings_state_doors` had a word of its own for them in Italian.
+
+In the documents: `HELP.md`'s Overlay Tab section (a new bullet on the switch, and the tablet view's rewritten), three lines of `LEGAL.md` and one of `ABOUT.md`, each naming the switches as its `ui.json` does. Where a sentence there was rewritten, an old wrong word in it was put right too. The tablet view's last sentence names two of the tablet's own settings, **Auto-Lock** as Apple's iPad guide has it in each language and **Screen timeout** as Android's own source does.
+
+All of it was AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and read through a second time, language by language. It was not back-translated, no native speaker has read it, and it is open for review.

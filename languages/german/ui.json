@@ -3816,6 +3816,38 @@
       "ht": "",
       "at": "Backup erstellt mit Smart Citizen v{version} am {when}.\n\nEs enthält {n_settings} Einstellungen und Text-Overrides für: {channels}.\n\nDas Importieren legt diese über deine aktuellen Einstellungen und ersetzt die user.ini für die aufgeführten Kanäle (deine aktuellen user.ini-Dateien werden zuerst als Snapshot gesichert, daher ist dies über „user.ini wiederherstellen“ rückgängig zu machen). Fortfahren?"
     },
+    "import_orders": {
+      "ht": "",
+      "at": "Gespeicherte Herstellungsaufträge: {count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "Diese Einstellungen gehören zu einem PC. Hake an, was hier wiederhergestellt werden soll:"
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "Spieltelemetrie und Spielsteuerung"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "Fügt drei Zeilen in die user.cfg von Star Citizen ein."
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "Geräte in deinem Netzwerk können die Tabs des Overlays öffnen."
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "Geräte in deinem Netzwerk können die Tabs des Overlays öffnen und die Spielsteuerung nutzen."
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "Fensterlayout und Scanbereich"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "Abgedockte Tabs, gespeicherte Layouts, der Scanbereich und die Spalten des String-Editors. Sie passen zu den Bildschirmen, auf denen sie gespeichert wurden."
+    },
     "import_confirm_title": {
       "ht": "",
       "at": "Diese Einstellungen importieren?"
@@ -4610,18 +4642,6 @@
       "ht": "",
       "at": "Nächste"
     },
-    "result_place": {
-      "ht": "",
-      "at": "Ergebnis zeigen"
-    },
-    "result_place_hud_tip": {
-      "ht": "",
-      "at": "Zeigt das entschlüsselte Ergebnis unter der Scan-Zahl in deinem HUD."
-    },
-    "result_place_tab_tip": {
-      "ht": "",
-      "at": "Zeigt das entschlüsselte Ergebnis hier im Mineralien-Tab."
-    },
     "finder_no_location": {
       "ht": "",
       "at": "Lege auf dem Tab „Rohstoffe“ „Ich bin bei“ fest oder schalte „Spieltelemetrie aktivieren“ ein, um nach Entfernung zu sortieren."
@@ -4952,7 +4972,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Klick auf ein Layout, um es zu nutzen. Layouts bleiben auf diesem PC."
+      "at": "Klick auf ein Layout, um es zu nutzen. Layouts bleiben auf diesem PC, außer du exportierst sie."
     },
     "commodity_all_routes": {
       "ht": "",
@@ -4970,6 +4990,10 @@
       "ht": "",
       "at": "Schiff"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "Steuerung"
+    },
     "section_player": {
       "ht": "",
       "at": "Spieler"
@@ -4977,6 +5001,494 @@
     "section_info": {
       "ht": "",
       "at": "Info"
+    },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "Mastermodus"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "Scheinwerfer"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "Betriebsmodus"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "Alles"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "Einfahren"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "Ausfahren"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "Das Spiel hat das abgelehnt. Versuche es gleich noch einmal."
+    },
+    "controls_landed": {
+      "ht": "",
+      "at": "Das geht nicht, solange das Schiff gelandet ist."
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "Das Spiel nimmt keine Befehle an. Aktiviere „Game Telemetry Actions“ in den Optionen des Spiels -> COMMS, FOIP, VR & HEAD TRACKING."
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "Links"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "Rechts"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "Umschalten"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "Reset"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "Modul {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "Aufbrechen / Extraktion"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "Fokus"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "Alle Köpfe"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "Zerbrechen"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "Auflösen"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "Nächster Modifikator"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "Im Fokus"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "Struktur"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "Gimbal"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "Strahlabstand"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "Strahlachse"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "Visier putzen"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "Helm"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "Taschenlampe"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "Inventar"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "Sternenkarte"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "Emotes"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "Du musst im {master}-Modus sein."
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "Zustimmen"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "Wütend"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "Rührt euch"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "Stillgestanden"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "Bla bla"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "Gelangweilt"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "Verbeugen"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "Rülpsen"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "Jubeln"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "Feigling"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "Klatschen"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "Herkommen"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "Weinen"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "Tanzen"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "Ablehnen"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "Versagen"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "Muskeln zeigen"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "Flirten"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "Staunen"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "Prahlen"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "Grüßen"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "Lachen"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "Start bestätigen"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "Zeigen"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "Unhöflich"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "Salutieren"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "Hinsetzen"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "Schlafen"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "Riechen"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "Verspotten"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "Drohen"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "Warten"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "Winken"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "Pfeifen"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "Flug"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "Bergbau"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "Bergung"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "Zu Fuß"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "Höhe"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "Über Grund"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "Steigrate"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "Bereit"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready} von {count} bereit"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "Gruppe: {name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "Leerlauf"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "Ausrichten"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "Unterwegs"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "Abkühlung"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "Letzter Scan"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "Signatur {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "Signatur {value}, eines deiner Zielmineralien"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "Fundorte"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "Davor"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "Noch nichts gescannt"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "Landung anfragen"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "Andocken"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "Funkruf"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "Transformieren"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "Türen offen"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(deaktiviert, CIG-Bug)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "Port-Sperren"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "Tempobegrenzer"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "Begrenzer"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "Senken"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "Erhöhen"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "Quantensprung starten"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "Scannen"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "Schmaler"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "Breiter"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "Strahlen"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "Feuereinstellungen"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "Gimbals sperren"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "Versetztes Feuer"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "Präzisionslinien"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "Verblassende PIPs"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "Lag-PIPs"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "PIP je Waffe"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "Flughilfen"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "Schwerkraftausgleich"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "Näherungshilfe"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "Entkoppelt"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "Tempomat"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "Nachtsicht"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "Auto-Wechsel"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "Wechselt zu dem Tab, der zu dem passt, was du gerade tust"
     },
     "telemetry_off": {
       "ht": "",
@@ -5742,11 +6254,11 @@
   "overlay": {
     "desc": {
       "ht": "",
-      "at": "Das Overlay besteht aus ein paar einfachen Fenstern über Star Citizen. Es liest deinen Bildschirm, Game.log und den gespeicherten Fenstermodus des Spiels. Die offiziellen Telemetriedaten liest es nur, wenn sie aktiviert sind. Es fragt bei Windows ab, auf welchem Bildschirm das Spiel ist, welches Fenster vorne ist und ob der Mauszeiger sichtbar ist. Wenn du ein Tastenkürzel für die Schublade festlegst, prüft es auch, ob diese Tasten sowie Strg, Alt, Umschalt und Win gedrückt sind. Den Prozess des Spiels rührt es nie an."
+      "at": "Das Overlay besteht aus ein paar einfachen Fenstern über Star Citizen. Es liest deinen Bildschirm, Game.log und den gespeicherten Fenstermodus des Spiels. Die offiziellen Telemetriedaten liest es nur, wenn sie aktiviert sind. Wenn du die Spielsteuerung aktivierst, sendet es dem Spiel über die offizielle Telemetrie auch, was du bedienst. Es fragt bei Windows ab, auf welchem Bildschirm das Spiel ist, welches Fenster vorne ist und ob der Mauszeiger sichtbar ist. Wenn du ein Tastenkürzel für die Schublade festlegst, prüft es auch, ob diese Tasten sowie Strg, Alt, Umschalt und Win gedrückt sind. Den Prozess des Spiels rührt es nie an."
     },
     "safety": {
       "ht": "",
-      "at": "Das Overlay liest nur deinen Bildschirm, Game.log und die offizielle Telemetrie. Außerhalb der offiziellen Telemetrie greift es nie direkt auf das Spiel zu."
+      "at": "Das Overlay liest nur deinen Bildschirm, Game.log und die offizielle Telemetrie, außer du aktivierst die Spielsteuerung. Außerhalb der offiziellen Telemetrie greift es nie direkt auf das Spiel zu."
     },
     "safety_more": {
       "ht": "",
@@ -5828,17 +6340,25 @@
       "ht": "",
       "at": "Liest Scan-Signaturen und zeigt Art und Anzahl der Vorkommen im Mineralien-Tab."
     },
+    "result_place": {
+      "ht": "",
+      "at": "Ergebnis zeigen"
+    },
     "result_place_hud": {
       "ht": "",
       "at": "Im HUD"
     },
     "result_place_tab": {
       "ht": "",
-      "at": "Im Tab"
+      "at": "Tab „Mineralien“"
+    },
+    "result_place_both": {
+      "ht": "",
+      "at": "Beides"
     },
     "result_place_hint": {
       "ht": "",
-      "at": "Wo das entschlüsselte Ergebnis erscheint: unter der Scan-Zahl in deinem HUD oder im Mineralien-Tab des Overlays, praktisch, wenn dieser Tab auf einem anderen Monitor liegt."
+      "at": "Wähle, wo das Scan-Ergebnis angezeigt wird. Dock den Tab „Mineralien“ ab, um es auf einem anderen Bildschirm zu lesen."
     },
     "set_scan_area": {
       "ht": "",
@@ -6212,9 +6732,29 @@
       "ht": "",
       "at": "Zur Einstellung Spieltelemetrie gehen."
     },
+    "needs_controls": {
+      "ht": "",
+      "at": "Benötigt Spielsteuerung"
+    },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "Tablet-Tabs im Overlay aktivieren"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "Aktiviere das, um die Tabs der Tablet-Ansicht im Overlay zu nutzen, anstelle von Schiff, Steuerung und Spieler."
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "Durch die neuen Tabs ersetzt"
+    },
     "picture_hint": {
       "ht": "",
-      "at": "Wähle die Position der Schublade, indem du auf einen der Kreise klickst"
+      "at": "Wähle die Position der Schublade, indem du auf einen der Kreise klickst. Klicke auf das Bild, um es zu vergrößern."
+    },
+    "picture_enlarge": {
+      "ht": "",
+      "at": "Klicke auf das Bild, um es zu vergrößern."
     },
     "drawer_layouts_hint": {
       "ht": "",
@@ -6294,7 +6834,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Zieh einen Tab aus der Schublade, um ein eigenes Fenster daraus zu machen, zieh es zurück oder klick auf das X, um es wieder in die Schublade zu legen. Fenster können über dem Spiel oder auf einem anderen Bildschirm stehen. Speichere, wo deine Fenster sind, als Layout und wechsle Layouts dann hier oder im Tab Layouts der Schublade. Layouts werden nur auf diesem PC gespeichert."
+      "at": "Zieh einen Tab aus der Schublade, um ein eigenes Fenster daraus zu machen, zieh es zurück oder klick auf das X, um es wieder in die Schublade zu legen. Fenster können über dem Spiel oder auf einem anderen Bildschirm stehen. Speichere, wo deine Fenster sind, als Layout und wechsle Layouts dann hier oder im Tab Layouts der Schublade. Layouts bleiben auf diesem PC, außer du exportierst sie."
     },
     "layouts_empty": {
       "ht": "",
@@ -6364,6 +6904,14 @@
       "ht": "",
       "at": "Aktiviere das, damit Smart Citizen Schiffs- und Spielertelemetrie anzeigen kann, für mehr Telemetrie aktiviere auch „Game Telemetry Debug Info“ in den Optionen des Spiels -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen liest die Passphrase aus deinem Spielprofil. Es fügt außerdem drei Zeilen in die user.cfg des Spiels ein, um die Telemetrie zu aktivieren, beim Ausschalten werden sie entfernt. Starte Star Citizen nach einer Änderung neu. Beim Einschalten der Telemetrie werden auch die Tabs Schiff, Spieler und Info aktiviert."
     },
+    "game_controls": {
+      "ht": "",
+      "at": "Spielsteuerung aktivieren"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "Aktiviere das, um Schiffs-, Bergbau-, Bergungs- und First-Person-Steuerung über das Overlay zu nutzen. Aktiviere auch „Game Telemetry Actions“ in den Optionen des Spiels -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen sendet nur etwas, wenn du es bedienst. Beim Einschalten der Spielsteuerung wird auch der Tab Steuerung aktiviert."
+    },
     "telemetry_status": {
       "ht": "",
       "at": "Telemetrie: {status}"
@@ -6383,6 +6931,34 @@
     "drawer_ship_hint": {
       "ht": "",
       "at": "Zeigt Geschwindigkeit, Schilde, Hülle, Treibstoff, Warnleuchten und Energie deines Schiffs. Benötigt Spieltelemetrie."
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "Steuerung"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "Schiffs-, Bergbau-, Bergungs- und First-Person-Steuerung"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "Nutze Schiffs-, Bergbau-, Bergungs- und First-Person-Steuerung. Benötigt Spielsteuerung."
+    },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "Geschwindigkeit, Höhe, Kurs, Schilde, Hülle, Treibstoff, Waffen, Warnleuchten und der Quantenantrieb, dazu Fahrwerk, Türen, Andocken, Energie, Flughilfen und Feuereinstellungen."
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "Das letzte Ergebnis des Scan-Decoders, die Steuerung des Bergbaulasers und das Scannen."
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "Die Steuerung der Bergungswerkzeuge, Schilde und Energie."
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "Vitalwerte, dein verfolgter Auftrag, First-Person-Steuerung und Emotes."
     },
     "drawer_player": {
       "ht": "",
@@ -6472,21 +7048,37 @@
       "ht": "",
       "at": "Overlay-Design"
     },
+    "scale_with_window": {
+      "ht": "",
+      "at": "Abgedockte Tabs mit dem Fenster skalieren"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "Abgedockte Tabs und die Tablet-Ansicht wachsen, bis sie ihr Fenster füllen. Die angedockte Schublade bleibt, wie sie ist."
+    },
     "tablet_group": {
       "ht": "",
       "at": "Tablet-Ansicht"
     },
     "tablet_view": {
       "ht": "",
-      "at": "Die Overlay-Tabs auf einem Tablet oder Handy zeigen"
+      "at": "Die Overlay-Tabs auf einem Tablet, Handy oder anderen PC zeigen"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "Solange das Overlay läuft, kann ein Tablet oder Handy im selben WLAN die Tabs der Schublade im Browser öffnen."
+      "at": "Solange das Overlay läuft, kann ein Tablet, Handy oder anderer PC im selben Netzwerk die Tabs der Schublade im Browser öffnen."
     },
     "tablet_about": {
       "ht": "",
-      "at": "Scanne den Code oder tippe die Adresse auf einem Tablet oder Handy im selben WLAN ein. Jeder in diesem Netzwerk kann sie öffnen und die Tabs wie in der Schublade nutzen. Mit dem Spiel spricht sie nie. Beim ersten Mal fragt Windows eventuell, ob Smart Citizen in privaten Netzwerken erlaubt ist."
+      "at": "Scanne den Code oder tippe die Adresse auf einem Tablet, Handy oder anderen PC im selben Netzwerk ein. Jeder in diesem Netzwerk kann sie öffnen und die Tabs wie in der Schublade nutzen. Die Spielsteuerung kann sie nur nutzen, wenn du sie für die Tablet-Ansicht aktivierst. Beim ersten Mal fragt Windows eventuell, ob Smart Citizen in privaten Netzwerken erlaubt ist."
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "Spielsteuerung in der Tablet-Ansicht aktivieren"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "Aktiviere das, um die Spielsteuerung auf einem Tablet, Handy oder anderen PC per Berührung oder Maus zu nutzen. Jeder in diesem Netzwerk kann sie dann auch nutzen. Benötigt „Spielsteuerung aktivieren“ im Abschnitt Spieltelemetrie."
     },
     "tablet_copy": {
       "ht": "",

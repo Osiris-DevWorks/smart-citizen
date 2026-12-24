@@ -3604,6 +3604,38 @@
       "ht": "",
       "at": "Yedek, Smart Citizen v{version} ile {when} tarihinde oluşturuldu.\n\n{n_settings} ayar ve şu kanallar için metin geçersiz kılmaları içeriyor: {channels}.\n\nİçe aktarma bunları mevcut ayarlarınızın üzerine katmanlar ve listelenen kanallar için user.ini dosyasını değiştirir (önce mevcut user.ini dosyalarınızın anlık görüntüsü alınır; bu nedenle user.ini dosyasını geri yükle ile geri alınabilir). Devam edilsin mi?"
     },
+    "import_orders": {
+      "ht": "",
+      "at": "Kayıtlı üretim siparişleri: {count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "Bu ayarlar tek bir bilgisayara aittir. Burada geri getirilecekleri işaretleyin:"
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "Oyun telemetrisi ve oyun kontrolleri"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "Star Citizen'ın user.cfg dosyasına üç satır ekler."
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "Ağınızdaki cihazlar katmanın sekmelerini açabilir."
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "Ağınızdaki cihazlar katmanın sekmelerini açabilir ve oyun kontrollerini kullanabilir."
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "Pencere düzeni ve tarama alanı"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "Ayrılmış sekmeler, kayıtlı düzenler, tarama alanı ve Metin Düzenleyici sütunları. Kaydedildikleri ekranlara uygundur."
+    },
     "import_failed_title": {
       "ht": "",
       "at": "İçe Aktarma Başarısız"
@@ -4610,18 +4642,6 @@
       "ht": "",
       "at": "En yakın"
     },
-    "result_place": {
-      "ht": "",
-      "at": "Sonucu göster"
-    },
-    "result_place_hud_tip": {
-      "ht": "",
-      "at": "Çözülen sonucu HUD'unuzdaki tarama sayısının altında gösterir."
-    },
-    "result_place_tab_tip": {
-      "ht": "",
-      "at": "Çözülen sonucu burada, Mineraller sekmesinde gösterir."
-    },
     "finder_no_location": {
       "ht": "",
       "at": "Mesafeye göre sıralamak için Emtia sekmesinde \"Bulunduğum yer\" alanını doldurun ya da \"Oyun telemetrisini etkinleştir\" seçeneğini açın."
@@ -4952,7 +4972,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Kullanmak için bir düzene tıklayın. Düzenler yalnızca bu bilgisayarda tutulur."
+      "at": "Kullanmak için bir düzene tıklayın. Düzenler, siz dışa aktarmadıkça bu bilgisayarda kalır."
     },
     "commodity_all_routes": {
       "ht": "",
@@ -4970,6 +4990,10 @@
       "ht": "",
       "at": "Gemi"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "Kontroller"
+    },
     "section_player": {
       "ht": "",
       "at": "Oyuncu"
@@ -4977,6 +5001,494 @@
     "section_info": {
       "ht": "",
       "at": "Bilgi"
+    },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "Ana mod"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "Farlar"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "Operatör modu"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "Tümü"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "Kapalı"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "Açık"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "Oyun bunu reddetti. Biraz sonra yeniden deneyin."
+    },
+    "controls_landed": {
+      "ht": "",
+      "at": "Gemi inmişken bu çalışmaz."
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "Oyun kontrolleri kabul etmiyor. Oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Actions\" ayarını etkinleştirin."
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "Sol"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "Sağ"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "Değiştir"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "Sıfırla"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "Modül {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "Kırma / Çıkarma"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "Odak"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "Tüm başlıklar"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "Kırma"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "Parçalama"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "Sonraki değiştirici"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "Odaktaki"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "Yapısal"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "Gimbal"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "Işın aralığı"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "Işın ekseni"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "Vizörü sil"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "Kask"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "El feneri"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "Envanter"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "Yıldız haritası"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "İfadeler"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "{master} modunda olmanız gerekir."
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "Onayla"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "Kızgın"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "Rahat"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "Hazır ol"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "Falan filan"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "Sıkılmış"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "Eğil"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "Geğir"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "Tezahürat"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "Korkak"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "Alkışla"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "Gel"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "Ağla"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "Dans et"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "Reddet"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "Başarısızlık"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "Kas göster"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "Flört et"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "Şaşır"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "Böbürlen"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "Selamla"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "Gül"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "Kalkışı onayla"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "İşaret et"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "Kaba"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "Selam dur"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "Otur"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "Uyu"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "Kokla"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "Alay et"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "Tehdit et"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "Bekle"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "El salla"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "Islık çal"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "Uçuş"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "Madencilik"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "Kurtarma"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "Yaya"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "İrtifa"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "Yerden yükseklik"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "Dikey hız"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "Hazır"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready}/{count} hazır"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "Grup: {name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "Boşta"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "Hizalanıyor"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "Yolda"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "Soğuyor"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "Son tarama"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "İmza {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "İmza {value}, hedef minerallerinizden biri"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "Nerede bulunur"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "Ondan önce"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "Henüz tarama yok"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "İniş izni iste"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "Kenetlen"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "Çağrı yap"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "Dönüştür"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "Kapılar açık"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(devre dışı, CIG hatası)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "Yuva kilitleri"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "Hız sınırlayıcı"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "Sınırlayıcı"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "Azalt"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "Artır"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "Kuantumu başlat"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "Tara"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "Daralt"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "Genişlet"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "Işınlar"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "Ateş ayarları"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "Gimballeri kilitle"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "Kademeli ateş"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "Hassasiyet çizgileri"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "Solan PIP'ler"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "Gecikmeli PIP'ler"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "Ayrı PIP'ler"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "Uçuş yardımları"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "Yerçekimi telafisi"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "Yakınlık yardımı"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "Ayrık mod"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "Hız sabitleyici"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "Gece görüşü"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "Otomatik geçiş"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "Yaptığınız işe uyan sekmeye geçer"
     },
     "telemetry_off": {
       "ht": "",
@@ -5742,11 +6254,11 @@
   "overlay": {
     "desc": {
       "ht": "",
-      "at": "Katman, Star Citizen'ın üzerinde gösterilen birkaç sade penceredir. Ekranınızı, Game.log dosyasını ve oyunun kayıtlı pencere modunu okur. Resmi telemetri verisini yalnızca etkinleştirildiğinde okur. Windows'a oyunun hangi ekranda olduğunu, hangi pencerenin önde olduğunu ve fare imlecinin görünüp görünmediğini sorar. Çekmece kısayolu ayarlarsanız bu tuşların ve Ctrl, Alt, Shift ve Win tuşlarının basılı olup olmadığını da denetler. Oyunun işlemine asla dokunmaz."
+      "at": "Katman, Star Citizen'ın üzerinde gösterilen birkaç sade penceredir. Ekranınızı, Game.log dosyasını ve oyunun kayıtlı pencere modunu okur. Resmi telemetri verisini yalnızca etkinleştirildiğinde okur. Oyun kontrollerini etkinleştirirseniz kullandıklarınızı resmi telemetri üzerinden oyuna da gönderir. Windows'a oyunun hangi ekranda olduğunu, hangi pencerenin önde olduğunu ve fare imlecinin görünüp görünmediğini sorar. Çekmece kısayolu ayarlarsanız bu tuşların ve Ctrl, Alt, Shift ve Win tuşlarının basılı olup olmadığını da denetler. Oyunun işlemine asla dokunmaz."
     },
     "safety": {
       "ht": "",
-      "at": "Katman yalnızca ekranınızı, Game.log dosyasını ve resmi telemetriyi okur. Resmi telemetri dışında oyunla asla doğrudan etkileşime girmez."
+      "at": "Oyun kontrollerini etkinleştirmediğiniz sürece katman yalnızca ekranınızı, Game.log dosyasını ve resmi telemetriyi okur. Resmi telemetri dışında oyunla asla doğrudan etkileşime girmez."
     },
     "safety_more": {
       "ht": "",
@@ -5828,17 +6340,25 @@
       "ht": "",
       "at": "Tarama imzalarını okur ve yatak türünü ve sayısını Mineraller sekmesinde gösterir."
     },
+    "result_place": {
+      "ht": "",
+      "at": "Sonucu göster"
+    },
     "result_place_hud": {
       "ht": "",
       "at": "HUD'da"
     },
     "result_place_tab": {
       "ht": "",
-      "at": "Sekmede"
+      "at": "Mineraller sekmesi"
+    },
+    "result_place_both": {
+      "ht": "",
+      "at": "İkisi de"
     },
     "result_place_hint": {
       "ht": "",
-      "at": "Çözülen sonucun nerede görüneceği: HUD'unuzdaki tarama sayısının altında ya da overlay'in Mineraller sekmesinde; bu sekme başka bir monitördeyse kullanışlıdır."
+      "at": "Tarama sonucunun nerede gösterileceğini seçin. Başka bir ekranda okumak için Mineraller sekmesini ayırın."
     },
     "set_scan_area": {
       "ht": "",
@@ -6212,9 +6732,29 @@
       "ht": "",
       "at": "Oyun telemetrisi ayarına git."
     },
+    "needs_controls": {
+      "ht": "",
+      "at": "Oyun kontrolleri gerektirir"
+    },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "Tablet sekmelerini katmanda etkinleştir"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "Gemi, Kontroller ve Oyuncu yerine tablet görünümünün sekmelerini katmanda kullanmak için etkinleştirin."
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "Yerini yeni sekmeler aldı"
+    },
     "picture_hint": {
       "ht": "",
-      "at": "Dairelerden birine tıklayarak çekmecenin konumunu seçin"
+      "at": "Dairelerden birine tıklayarak çekmecenin konumunu seçin. Büyütmek için resme tıklayın."
+    },
+    "picture_enlarge": {
+      "ht": "",
+      "at": "Büyütmek için resme tıklayın."
     },
     "drawer_layouts_hint": {
       "ht": "",
@@ -6294,7 +6834,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Ayrı bir pencere yapmak için bir sekmeyi çekmeceden dışarı sürükleyin, çekmeceye döndürmek için geri sürükleyin ya da X'e tıklayın. Pencereler oyunun üzerinde veya başka bir ekranda durabilir. Pencerelerinizin yerini düzen olarak kaydedin, sonra düzenleri burada ya da çekmecenin Düzenler sekmesinde değiştirin. Düzenler yalnızca bu bilgisayarda kaydedilir."
+      "at": "Ayrı bir pencere yapmak için bir sekmeyi çekmeceden dışarı sürükleyin, çekmeceye döndürmek için geri sürükleyin ya da X'e tıklayın. Pencereler oyunun üzerinde veya başka bir ekranda durabilir. Pencerelerinizin yerini düzen olarak kaydedin, sonra düzenleri burada ya da çekmecenin Düzenler sekmesinde değiştirin. Düzenler, siz dışa aktarmadıkça bu bilgisayarda kalır."
     },
     "layouts_empty": {
       "ht": "",
@@ -6364,6 +6904,14 @@
       "ht": "",
       "at": "Smart Citizen'ın gemi ve oyuncu telemetrisini gösterebilmesi için etkinleştirin, daha fazla telemetri için oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Debug Info\" ayarını da etkinleştirin. Smart Citizen parolayı oyun profilinizden okur. Telemetriyi etkinleştirmek için oyunun user.cfg dosyasına üç satır da ekler, kapatınca bunlar kaldırılır. Ayarları değiştirdikten sonra Star Citizen'ı yeniden başlatın. Telemetriyi açmak Gemi, Oyuncu ve Bilgi sekmelerini de etkinleştirir."
     },
+    "game_controls": {
+      "ht": "",
+      "at": "Oyun kontrollerini etkinleştir"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "Gemi, madencilik, kurtarma ve birinci şahıs kontrollerini katmandan kullanmak için etkinleştirin. Oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Actions\" ayarını da etkinleştirin. Smart Citizen bir kontrolü yalnızca siz kullandığınızda gönderir. Oyun kontrollerini açmak Kontroller sekmesini de etkinleştirir."
+    },
     "telemetry_status": {
       "ht": "",
       "at": "Telemetri: {status}"
@@ -6383,6 +6931,34 @@
     "drawer_ship_hint": {
       "ht": "",
       "at": "Geminizin hızını, kalkanlarını, gövdesini, yakıtını, uyarı ışıklarını ve gücünü gösterir. Oyun telemetrisi gerektirir."
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "Kontroller"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "Gemi, madencilik, kurtarma ve birinci şahıs kontrolleri"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "Gemi, madencilik, kurtarma ve birinci şahıs kontrollerini kullanın. Oyun kontrolleri gerektirir."
+    },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "Hız, irtifa, yön, kalkanlar, gövde, yakıt, silahlar, uyarı ışıkları ve kuantum sürücü ile iniş takımı, kapılar, kenetlenme, güç, uçuş yardımları ve ateş ayarları."
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "Tarama çözücüsünün son sonucu, maden lazerinin kontrolleri ve tarama."
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "Kurtarma araçlarının kontrolleri, kalkanlar ve güç."
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "Yaşam değerleri, takip ettiğiniz sözleşme, birinci şahıs kontrolleri ve ifadeler."
     },
     "drawer_player": {
       "ht": "",
@@ -6472,21 +7048,37 @@
       "ht": "",
       "at": "Katman teması"
     },
+    "scale_with_window": {
+      "ht": "",
+      "at": "Ayrılmış sekmeleri pencereye sığdır"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "Ayrılmış sekmeler ve tablet görünümü pencerelerini dolduracak kadar büyür. Yerleşik çekmece olduğu gibi kalır."
+    },
     "tablet_group": {
       "ht": "",
       "at": "Tablet görünümü"
     },
     "tablet_view": {
       "ht": "",
-      "at": "Katman sekmelerini tablette veya telefonda göster"
+      "at": "Katman sekmelerini tablette, telefonda veya başka bir bilgisayarda göster"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "Katman çalışırken aynı Wi-Fi'deki bir tablet veya telefon çekmecenin sekmelerini tarayıcısında açabilir."
+      "at": "Katman çalışırken aynı ağdaki bir tablet, telefon veya başka bir bilgisayar çekmecenin sekmelerini tarayıcısında açabilir."
     },
     "tablet_about": {
       "ht": "",
-      "at": "Aynı Wi-Fi'deki bir tablette veya telefonda kodu okutun ya da adresi yazın. Bu ağdaki herkes açıp sekmeleri çekmecedeki gibi kullanabilir. Oyunla hiç konuşmaz. İlk seferde Windows, Smart Citizen'a özel ağlarda izin vermenizi isteyebilir."
+      "at": "Aynı ağdaki bir tablette, telefonda veya başka bir bilgisayarda kodu okutun ya da adresi yazın. Bu ağdaki herkes açıp sekmeleri çekmecedeki gibi kullanabilir. Tablet görünümü için etkinleştirmediğiniz sürece oyun kontrollerini kullanamaz. İlk seferde Windows, Smart Citizen'a özel ağlarda izin vermenizi isteyebilir."
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "Tablet görünümünde oyun kontrollerini etkinleştir"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "Oyun kontrollerini bir tabletten, telefondan veya başka bir bilgisayardan dokunarak ya da fareyle kullanmak için etkinleştirin. O zaman bu ağdaki herkes de onları kullanabilir. Oyun telemetrisi bölümündeki \"Oyun kontrollerini etkinleştir\" ayarını gerektirir."
     },
     "tablet_copy": {
       "ht": "",

@@ -99,7 +99,7 @@ from src.utils.karolinger import (
 )
 from src.utils.perf import timed
 from src.utils import window_placement
-from src.utils.release_notes import bundled_release_notes, local_images
+from src.utils.release_notes import bundled_release_notes, local_images, split_banner
 from src.utils.resource_path import get_resource_path
 from src.utils.owned_items import tags_fingerprint
 from src.utils.pak_extractor import base_ini_is_fresh, linked_cache_folder_error, windows_reason
@@ -986,6 +986,9 @@ class MainWindow(QMainWindow):
         # closeEvent neither nags about unapplied edits nor autosaves the
         # in-memory user.ini over the files the import just wrote.
         self._suppress_user_ini_autosave = False
+        # Set by an Import Settings that brought the String Editor's columns
+        # back, so that the close does not save this window's over them.
+        self._keep_saved_widths = False
 
         # #157: item names (normalized) that appear in any POTENTIAL BLUEPRINTS
         # list — the rows eligible for the Owned star. Recomputed on each load.
@@ -1232,6 +1235,7 @@ class MainWindow(QMainWindow):
         # Enable game telemetry (#636): the user.cfg lines and the reader.
         self.overlay_tab.read_telemetry_toggled.connect(self._on_read_telemetry_toggled)
         self.overlay_tab.readings_changed.connect(self._set_sco_hidden_readings)
+        self.overlay_tab.fill_wanted.connect(self._fill_picture_drawer)
         self.overlay_tab.telemetry_passphrase_changed.connect(self._restart_telemetry_reader)
         # Tablet view (#654): the drawer's tabs served to this network.
         self.overlay_tab.tablet_view_toggled.connect(lambda _on: self._sync_tablet_view())
@@ -1260,6 +1264,7 @@ class MainWindow(QMainWindow):
         # while the overlay runs with the Overlay tab's Enable game telemetry
         # switch on, feeding the drawer's Ship, Player and Info tabs.
         self._telemetry_worker = None
+        self._ending_readers: set = set()       # told to stop, and still running
         self._telemetry_status = "off"
         self._telemetry_snapshot = None
         self._telemetry_cfg_failed: list = []
@@ -3021,11 +3026,13 @@ class MainWindow(QMainWindow):
         """Apply to Game just wrote the loaded state: the button goes clean,
         and anything an in-flight already-applied check is working from is
         now stale. A category tick still pending stays to be written: a
-        running job (#483) kept Apply from saving it (#532)."""
+        running job (#483) kept Apply from saving it (#532). A tick on alone
+        leaves the button to Generate (_ticks_light_apply), while closing
+        still offers Apply Now."""
         self._invalidate_applied_check()
         self._keep_tags_in_game()
         pending = self.enhancements_tab.has_pending_category_changes()
-        self._set_apply_btn_dirty(pending)
+        self._set_apply_btn_dirty(self._ticks_light_apply())
         self._session_has_unapplied_edit = pending
 
     def _apply_merge_inputs(self) -> _ApplyMergeInputs:
@@ -3134,29 +3141,47 @@ class MainWindow(QMainWindow):
         if already_applied:
             self._keep_tags_in_game()
         # The check merges the saved category set, so it cannot see a tick
-        # still pending on the Enhancements tab, which Apply saves and
-        # writes (#532).
-        if already_applied and self.enhancements_tab.has_pending_category_changes():
+        # still pending on the Enhancements tab. Apply saves and writes an
+        # untick (#532), also beside a tick on, while a tick on alone is
+        # Generate's (_ticks_light_apply). Either way closing still offers
+        # Apply Now.
+        if already_applied and self._ticks_light_apply():
             already_applied = False
         self._set_apply_btn_dirty(not already_applied)
-        if already_applied:
+        if already_applied and not self.enhancements_tab.has_pending_category_changes():
             self._session_has_unapplied_edit = False
+
+    def _ticks_light_apply(self) -> bool:
+        """Whether a category tick pending on the Enhancements tab is Apply
+        Enhancements' to settle: an untick, whose files Apply sets aside, also
+        beside a category ticked on. A tick on alone is Generate's, as the
+        tab's card says, since the files Apply would put back may be missing
+        or from an older run. Apply lit beside it put them in the game and
+        left the card asking for Generate (found in testing), and Apply left
+        green beside an untick called a game file current that still held the
+        unticked category's text (found in review)."""
+        return self.enhancements_tab.has_pending_unticks()
 
     def _on_category_ticks_changed(self, pending: bool) -> None:
         """A category tick changed on the Enhancements tab (#532). Apply
-        Enhancements saves pending ticks first, so a pending one is a change
-        it would write: the button goes red, and closing offers Apply Now
-        unless a revert of the game file has cleared that reminder since.
-        Closing without Generate or Apply Enhancements drops a pending tick,
-        so the next start shows the saved set. Ticks put back to the saved
-        set leave nothing new, so the background check settles the button
-        again. As after a blueprint scan, not while closing (the check is a
-        thread closeEvent would no longer wait for), and not while nothing
-        is loaded or a load is running, which checks after its own reload."""
-        if pending:
+        Enhancements saves pending ticks first, so a pending untick is a
+        change it would write: the button goes red, and closing offers Apply
+        Now unless a revert of the game file has cleared that reminder since.
+        A category ticked on, with no untick beside it, is Generate's next
+        step on the tab's card (_ticks_light_apply), so it leaves the button
+        to the background check, while closing still offers Apply Now. Closing
+        without Generate or Apply Enhancements drops a pending tick, so the
+        next start shows the saved set. Ticks put back to the saved set leave
+        nothing new, so the check settles the button again. As after a
+        blueprint scan, not while closing (the check is a thread closeEvent
+        would no longer wait for), and not while nothing is loaded or a load
+        is running, which checks after its own reload."""
+        if pending and self._ticks_light_apply():
             self._mark_apply_dirty()
-        else:
-            self._maybe_refresh_apply_dirty()
+            return
+        if pending and self._initial_load_done:
+            self._session_has_unapplied_edit = True
+        self._maybe_refresh_apply_dirty()
 
     def _on_include_new_changed(self) -> None:
         """Include discovered items was ticked or unticked on the Config tab.
@@ -4209,8 +4234,12 @@ class MainWindow(QMainWindow):
 
         The zip is a few KB — preferences and string overrides only, never
         the regenerable cache. Works identically in registry and portable
-        builds (AppSettings.export_all_values is backend-agnostic).
+        builds (AppSettings.export_all_values is backend-agnostic). What
+        belongs to one PC goes in a file of its own, for Import Settings to
+        ask about, and the overlay's saved crafting orders go along (#747).
         """
+        from src.utils import one_pc_settings
+        from src.utils.crafting_order import export_saved_orders
         from src.utils.settings_profile import (
             SOURCE_MODE_PORTABLE,
             SOURCE_MODE_REGISTRY,
@@ -4237,6 +4266,9 @@ class MainWindow(QMainWindow):
         # And pending category ticks (#532), saved and reloaded once there is
         # a backup to write them to: a cancelled export leaves them pending.
         self.enhancements_tab.apply_pending_category_changes()
+        # And the String Editor's columns as they stand, which are otherwise
+        # saved as the window closes.
+        self._save_string_widths()
         settings_values = AppSettings.export_all_values()
         overrides = AppSettings.export_channel_overrides()
 
@@ -4245,6 +4277,8 @@ class MainWindow(QMainWindow):
                 path,
                 settings=settings_values,
                 overrides=overrides,
+                one_pc=one_pc_settings.collect(),
+                orders=export_saved_orders(AppSettings.get_sco_orders_dir()),
                 app_version=get_version(),
                 source_mode=SOURCE_MODE_PORTABLE if IS_PORTABLE else SOURCE_MODE_REGISTRY,
             )
@@ -4285,9 +4319,15 @@ class MainWindow(QMainWindow):
 
         Restart Later keeps this window, so its table takes the user.ini the
         import wrote for its channel. An import that switched channel (every
-        backup carries one) offers only Restart Now (#531).
+        backup carries one) offers only Restart Now (#531), and so does one
+        that brought back what belongs to one PC (#747): this window still
+        shows those switches as they were, and its drawer and String Editor
+        would save their own places over the ones that came back.
         """
+        from src.utils import one_pc_settings
+        from src.utils.crafting_order import import_saved_orders, usable_orders
         from src.utils.settings_profile import InvalidProfileError, read_profile_zip
+        from src.utils.user_cfg import set_telemetry_in_installed_channels
         from src.utils.user_ini_manager import backup_user_ini, write_user_ini_text
 
         if self._closing_would_wait():
@@ -4315,16 +4355,14 @@ class MainWindow(QMainWindow):
         made_with = profile.app_version or "?"
         when = profile.exported_at.replace("T", " ") if profile.exported_at else "?"
         channels = ", ".join(sorted(profile.overrides)) or tr("settings_backup.no_channels")
-        reply = QMessageBox.question(
-            self,
-            tr("settings_backup.import_confirm_title"),
+        one_pc = one_pc_settings.checked(profile.one_pc)
+        orders = usable_orders(profile.orders)
+        picked = self._confirm_import(
             tr("settings_backup.import_confirm_body",
                version=made_with, when=when,
                n_settings=len(profile.settings), channels=channels),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if reply != QMessageBox.StandardButton.Yes:
+            one_pc, len(orders))
+        if picked is None:
             return
 
         # This window's channel and its user.ini, which the import can switch
@@ -4374,6 +4412,13 @@ class MainWindow(QMainWindow):
             f"Import Settings: {applied} settings applied, "
             f"{len(profile.overrides)} channel override(s) from {path}"
         )
+        # This session's columns first, as the close would save them: only the
+        # ones the backup has take their place.
+        self._save_string_widths()
+        brought_back = one_pc_settings.bring_back(one_pc, picked)
+        if orders:
+            saved = import_saved_orders(AppSettings.get_sco_orders_dir(), orders)
+            logger.info(f"Import Settings: {len(saved)} of {len(orders)} saved orders added")
 
         # Resync widgets that cache settings at construction. Without this the
         # Tag Builder pages still hold the pre-import config, and the next
@@ -4388,6 +4433,12 @@ class MainWindow(QMainWindow):
         # otherwise this clears it and falls back to auto-detection.
         outcome = AppSettings.reconcile_imported_install_path()
         resolved_root = AppSettings.get_sc_install_root()
+        if one_pc_settings.TELEMETRY in brought_back:
+            # As its switch does, once it is known where the game is. The
+            # overlay's start puts back what could not be written here.
+            set_telemetry_in_installed_channels(True)
+        if one_pc_settings.LAYOUT in brought_back:
+            self._keep_saved_widths = True
 
         # Next launch prompts to regenerate + apply enhancements against the
         # imported settings (fresh cache, imported tag configs and overrides).
@@ -4409,6 +4460,7 @@ class MainWindow(QMainWindow):
         # the new channel's user.ini, over the import or that channel's own
         # overrides (#531), so only a restart is offered then.
         channel_switched = AppSettings.get_active_channel() != window_channel
+        must_restart = channel_switched or bool(brought_back)
 
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Information)
@@ -4417,14 +4469,14 @@ class MainWindow(QMainWindow):
         restart_btn = box.addButton(
             tr("settings_backup.restart_now_btn"), QMessageBox.ButtonRole.AcceptRole
         )
-        if not channel_switched:
+        if not must_restart:
             box.addButton(
                 tr("settings_backup.restart_later_btn"), QMessageBox.ButtonRole.RejectRole
             )
         box.setDefaultButton(restart_btn)
         box.exec()
 
-        if channel_switched or box.clickedButton() is restart_btn:
+        if must_restart or box.clickedButton() is restart_btn:
             self._relaunch_app()
             return
 
@@ -4435,6 +4487,23 @@ class MainWindow(QMainWindow):
         if imported is not None:
             self._take_replaced_user_ini(imported)
             self._show_loading_progress(tr("import_flow.reload_status"))
+
+    def _confirm_import(self, body: str, one_pc: dict, orders: int) -> "list[str] | None":
+        """Ask whether to import a backup, and which groups of what belongs to
+        one PC to bring back (#747). None for no import. A backup with neither
+        those nor saved orders gets the box it always had."""
+        if one_pc or orders:
+            from src.gui.import_settings_dialog import ImportSettingsDialog
+            dialog = ImportSettingsDialog(body, one_pc, orders, self)
+            return dialog.picked() if dialog.exec() else None
+        reply = QMessageBox.question(
+            self,
+            tr("settings_backup.import_confirm_title"),
+            body,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        return [] if reply == QMessageBox.StandardButton.Yes else None
 
     def _relaunch_app(self) -> None:
         """Restart Smart Citizen: spawn a detached copy, then close this one.
@@ -5091,10 +5160,19 @@ class MainWindow(QMainWindow):
         """The user has dragged the line between the strings and the editor."""
         self._user_string_split = self._string_split.sizes()
 
-    def _save_string_editor_widths(self) -> None:
+    def _save_string_widths(self) -> None:
         """Keep what the user has dragged on the String Editor tab for the next
-        start, beside the table's columns. Only that: what they never touched
-        goes on fitting itself to the window."""
+        start. Only that: what they never touched goes on fitting itself to the
+        window. Writing it all the same would freeze whatever this session's
+        window width happened to produce, so a user who never touched a column
+        would stop getting a layout fitted to their current screen."""
+        if self._keep_saved_widths:
+            return
+        if getattr(self, "_user_resized_columns", False) and hasattr(self, "filter_header"):
+            AppSettings.set_string_column_widths(
+                [self.filter_header.sectionSize(i)
+                 for i in range(self.filter_header.count())]
+            )
         if self._user_string_split:
             AppSettings.set_string_editor_split(self._user_string_split)
         if self.string_list.name_width():
@@ -5344,8 +5422,10 @@ class MainWindow(QMainWindow):
         notes = bundled_release_notes(current)
         if not notes:
             return False
+        banner, notes = split_banner(notes)
         WhatsNewDialog(self, version=current,
-                       notes_html=self.markdown_to_html(local_images(notes))).exec()
+                       notes_html=self.markdown_to_html(local_images(notes)),
+                       banner=banner).exec()
         return True
 
     def _maybe_auto_scan_blueprints(self) -> None:
@@ -5449,7 +5529,12 @@ class MainWindow(QMainWindow):
         box.setText(tr("onedrive.warning_body", data_dir=data_dir, local=local))
         move_btn = box.addButton(tr("onedrive.move_btn"), QMessageBox.ButtonRole.AcceptRole)
         box.addButton(tr("onedrive.keep_here_btn"), QMessageBox.ButtonRole.RejectRole)
-        dont_warn = QCheckBox(tr("onedrive.dont_warn_again"))
+        # Made with the box as its parent, so it lives as long as the box.
+        # Qt's box keeps only a plain pointer to it, and PyQt6's setCheckBox
+        # leaves it with Python, which deleted it as this method returned. The
+        # box stays on as the window's hidden child, and a theme change then
+        # laid it out again from freed memory (#718).
+        dont_warn = QCheckBox(tr("onedrive.dont_warn_again"), box)
         box.setCheckBox(dont_warn)
         box.exec()
 
@@ -8183,16 +8268,7 @@ class MainWindow(QMainWindow):
             AppSettings.set_window_screen(
                 window_placement.encode_record(window_placement.screen_record(screen)))
 
-        # Column widths only once the user has actually changed them. Writing
-        # them unconditionally would freeze whatever this session's window
-        # width happened to produce, so a user who never touched a column
-        # would stop getting a layout fitted to their current screen.
-        if getattr(self, "_user_resized_columns", False) and hasattr(self, "filter_header"):
-            AppSettings.set_string_column_widths(
-                [self.filter_header.sectionSize(i)
-                 for i in range(self.filter_header.count())]
-            )
-        self._save_string_editor_widths()
+        self._save_string_widths()
 
         # Last, once the window's state is saved: this hides the window while
         # a stopped extraction removes its working folder (#471).
@@ -9264,6 +9340,8 @@ class MainWindow(QMainWindow):
             sco.drawer.set_tagged_names(self._item_tagged_names)
             sco.drawer.set_items(self._blueprint_meta, owned)
             self._refresh_sco_catalog()
+        if hasattr(self, "overlay_tab"):
+            self.overlay_tab.refill_picture()
         # Called after every reload (category/tag/enhancements apply, channel
         # and language switches, import, restore) and every Owned-set change
         # — in every case Apply to Game's output could now differ.
@@ -9658,7 +9736,6 @@ class MainWindow(QMainWindow):
             self._sco_overlay = ScoOverlay(self)
             self._sco_overlay.owned_toggled.connect(self._on_sco_owned_toggled)
             self._sco_overlay.scan_decoder_toggled.connect(self._on_sco_scan_decoder_toggled)
-            self._sco_overlay.result_place_picked.connect(self._on_sco_result_place_picked)
             self._sco_overlay.watched_changed.connect(self._on_sco_watched_ticked)
             self._sco_overlay.decoder_failed.connect(self._on_sco_decoder_failed)
             self._sco_overlay.hotkey_problem.connect(self._on_sco_hotkey_problem)
@@ -9670,6 +9747,7 @@ class MainWindow(QMainWindow):
             drawer.hangar_sync_wanted.connect(self._refresh_sco_hangar)
             drawer.readings_changed.connect(self._set_sco_hidden_readings)
             drawer.break_section.ship_shown.connect(self._want_battlestations_loadout)
+            self._sco_overlay.control_pressed.connect(self._press_game_control)
             # The tabs left detached last time come back out where they were
             # (#631), shown once the overlay starts.
             drawer.set_detached_state(self._saved_sco_detached_tabs())
@@ -9680,6 +9758,19 @@ class MainWindow(QMainWindow):
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
+
+    def _fill_picture_drawer(self, drawer):
+        """What the Preview picture's drawer lists: all that the overlay's own does, with
+        the prices that one has fetched so far. It gets no crafting index, with which it
+        would load the player's crafting order, and save it."""
+        from src.utils.mining_catalog import CraftingIndex, read_compendium
+        drawer.set_tagged_names(self._item_tagged_names)
+        drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
+        drawer.set_catalog(read_compendium(
+            AppSettings.get_base_ini_leaf(AppSettings.DEFAULT_LANGUAGE)), CraftingIndex())
+        drawer.set_shop_data(self._uex_shops, self._uex_shops_error)
+        drawer.commodity.set_data(self._uex_commodities, self._uex_commodities_error)
+        self._push_sco_info(drawer)
 
     def _refresh_sco_catalog(self):
         """Feed the drawer's Minerals and Crafting searches.
@@ -9781,13 +9872,14 @@ class MainWindow(QMainWindow):
             drawer.arrange(mode, screen_key)
         else:
             from src.gui.sco_detach import arranged_state
-            from src.gui.sco_overlay import SECTION_ICONS, drawer_edge
-            state = self._saved_sco_detached_tabs()
-            names = [name for name in SECTION_ICONS if name in state.tabs]
+            from src.gui.sco_overlay import SECTION_ICONS, drawer_edge, switched_on
+            state, on = self._saved_sco_detached_tabs(), switched_on()
+            names = [name for name in SECTION_ICONS if name in state.tabs
+                     and on[AppSettings.SCO_DRAWER_SECTION_PREFIX + name]]
             if names:
                 self._save_sco_detached_tabs(arranged_state(
                     names, mode, screen_key, None,
-                    drawer_edge(AppSettings.get_sco_drawer_position())))
+                    drawer_edge(AppSettings.get_sco_drawer_position()), state))
         self.overlay_tab.refresh_layouts()
 
     def _put_sco_tabs_back(self):
@@ -9964,9 +10056,11 @@ class MainWindow(QMainWindow):
         """Push the Overlay tab's switches to a running overlay."""
         if self._sco_overlay is None:
             return
+        from src.gui.sco_overlay import switched_on
         self._sco_decoder_stopped = False   # this sets a stopped one going again
-        self._sco_overlay.set_options(
-            {name: AppSettings.get_sco_option(name) for name in AppSettings.SCO_OPTION_SETTING})
+        self._sco_overlay.set_options(switched_on())
+        self._sco_overlay.drawer.set_controls_allowed(
+            AppSettings.get_sco_game_controls(), AppSettings.get_sco_tablet_controls())
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
         self._sco_overlay.set_scan_area(AppSettings.get_sco_scan_area())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
@@ -9974,6 +10068,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.set_theme(AppSettings.get_sco_theme(),
                                     AppSettings.get_sco_theme_follow_ship(),
                                     AppSettings.get_sco_theme_not_in_ship())
+        self._sco_overlay.set_scale_with_window(AppSettings.get_sco_scale_with_window())
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
         self._apply_sco_panel_opacity(AppSettings.get_sco_panel_opacity())
@@ -10513,12 +10608,6 @@ class MainWindow(QMainWindow):
         self.overlay_tab.set_option(AppSettings.SCO_SCAN_DECODER, on)
         self._apply_sco_options()
 
-    def _on_sco_result_place_picked(self, place: str):
-        """The drawer's On HUD / In Tab pick (#746): same setting as the
-        Overlay tab's, which the overlay has already taken."""
-        AppSettings.set_sco_result_place(place)
-        self.overlay_tab.set_result_place(place)
-
     # -- game telemetry (#636) -------------------------------------------------
 
     def _on_read_telemetry_toggled(self, on: bool):
@@ -10527,6 +10616,9 @@ class MainWindow(QMainWindow):
         or stop the reader."""
         from src.utils.user_cfg import set_telemetry_in_installed_channels
         self._telemetry_cfg_failed = set_telemetry_in_installed_channels(on)
+        # Without it Enable tablet tabs on overlay brings nothing: the drawer is back to
+        # Ship, Controls and Player.
+        self._apply_sco_options()
         self._sync_telemetry_reader()
 
     def _telemetry_wanted(self) -> bool:
@@ -10551,13 +10643,17 @@ class MainWindow(QMainWindow):
                 # them back. A file that already has them is not written.
                 self._telemetry_cfg_failed = set_telemetry_in_installed_channels(True)
                 from src.gui.workers import GameTelemetryWorker
-                worker = GameTelemetryWorker(passphrases=self._telemetry_passphrases)
+                worker = GameTelemetryWorker(passphrases=self._telemetry_passphrases,
+                                             actions_off=self._game_actions_off,
+                                             allowed=AppSettings.get_sco_game_controls)
                 worker.passphrase_source.connect(
                     lambda source, w=worker: self._on_telemetry_passphrase_source(w, source))
                 worker.status_changed.connect(
                     lambda status, w=worker: self._on_telemetry_status(w, status))
                 worker.state_changed.connect(
                     lambda snapshot, w=worker: self._on_telemetry_state(w, snapshot))
+                worker.control_answered.connect(
+                    lambda *answer, w=worker: self._on_game_control_answered(w, *answer))
                 worker.finished.connect(lambda w=worker: self._on_telemetry_reader_done(w))
                 self._telemetry_worker = worker
                 self._telemetry_status = "waiting"
@@ -10597,6 +10693,11 @@ class MainWindow(QMainWindow):
         if worker is None:
             return
         self._telemetry_worker = None
+        # Held until its thread has ended (_on_telemetry_reader_done). Once its run()
+        # has returned only its own connections would, in a circle that Python's
+        # collector breaks, and Qt ends the app when that happens before it has wound
+        # the thread up.
+        self._ending_readers.add(worker)
         worker.stop()
         if wait:
             worker.wait(5000)
@@ -10613,11 +10714,44 @@ class MainWindow(QMainWindow):
         self._telemetry_snapshot = snapshot
         self._show_telemetry()
 
+    # -- game controls (4.1.0) -------------------------------------------------
+
+    def _press_game_control(self, control: str, choice: str):
+        """A press on the drawer's Controls tab, made there or on a tablet:
+        the one place that has anything sent to the game. It asks for Enable
+        game controls itself, not only the tab for whether it shows."""
+        worker = self._telemetry_worker
+        if worker is None or not AppSettings.get_sco_game_controls():
+            self._on_game_control_answered(worker, control, choice, False, False)
+            return
+        worker.press_control(control, choice)
+
+    def _on_game_control_answered(self, worker, control: str, choice: str, took: bool,
+                                  off: bool):
+        drawer = self._sco_drawer()
+        if worker is self._telemetry_worker and drawer is not None:
+            drawer.controls.answered(control, choice, took, off)
+
+    @staticmethod
+    def _game_actions_off(source: str) -> bool:
+        """Whether Star Citizen's own Game Telemetry Actions option is off,
+        asked by the reader (on a thread of its own) for a press it is not
+        sure the game took: as the profile of the channel whose passphrase
+        the game took has it, or the open channel's for a pasted one."""
+        from src.utils.game_controls import actions_off
+        from src.utils.sc_telemetry import PASTED_SOURCE
+        root = AppSettings.get_sc_install_root()
+        if not root:
+            return False
+        channel = source if source not in ("", PASTED_SOURCE) else AppSettings.get_active_channel()
+        return actions_off(Path(root) / channel)
+
     def _on_telemetry_reader_done(self, worker):
         """A reader ended: reaped here, on the GUI thread. One that ended on
         its own (no grpcio) keeps its status for the tabs."""
         worker.wait()
         worker.deleteLater()
+        self._ending_readers.discard(worker)
         if worker is self._telemetry_worker:
             self._telemetry_worker = None
 
@@ -10665,11 +10799,12 @@ class MainWindow(QMainWindow):
         self._telemetry_terminal_cache = (key, label)
         return label
 
-    def _push_sco_info(self):
+    def _push_sco_info(self, drawer=None):
         """Smart Citizen's own state for the drawer's Info tab: the channel,
         the language, whether the game has the strings applied, and when the
-        UEX data was fetched and the enhancements generated."""
-        drawer = self._sco_drawer()
+        UEX data was fetched and the enhancements generated. *drawer* is the
+        overlay's own unless given."""
+        drawer = drawer or self._sco_drawer()
         if drawer is None:
             return
         loaded = bool(getattr(self, "entries", None))

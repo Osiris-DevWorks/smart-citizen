@@ -3816,6 +3816,38 @@
       "ht": "",
       "at": "此备份由 Smart Citizen v{version} 于 {when} 创建。\n\n包含 {n_settings} 项设置及以下频道的字符串覆盖：{channels}。\n\n导入将把这些内容叠加到你当前的设置上，并替换所列频道的 user.ini（系统会先为你当前的 user.ini 文件创建快照，因此可通过“恢复 user.ini”撤销）。是否继续？"
     },
+    "import_orders": {
+      "ht": "",
+      "at": "已保存的制造订单：{count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "这些设置只属于一台电脑。勾选要在这台电脑上恢复的项目："
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "游戏遥测和游戏控制"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "会在《星际公民》的 user.cfg 中添加三行。"
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "你网络中的设备可以打开叠加层的标签页。"
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "你网络中的设备可以打开叠加层的标签页并使用游戏控制。"
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "窗口布局和扫描区域"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "已分离的标签页、已保存的布局、扫描区域和字符串编辑器的列宽。它们适合保存时所用的屏幕。"
+    },
     "import_confirm_title": {
       "ht": "",
       "at": "导入这些设置？"
@@ -4610,18 +4642,6 @@
       "ht": "",
       "at": "最近"
     },
-    "result_place": {
-      "ht": "",
-      "at": "显示结果"
-    },
-    "result_place_hud_tip": {
-      "ht": "",
-      "at": "在 HUD 上扫描数值的下方显示解码结果。"
-    },
-    "result_place_tab_tip": {
-      "ht": "",
-      "at": "在这里，即矿物标签页中显示解码结果。"
-    },
     "finder_no_location": {
       "ht": "",
       "at": "要按距离排序，请在商品标签页设置“我在”，或打开“启用游戏遥测”。"
@@ -4952,7 +4972,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "点击布局即可使用。布局只保存在这台电脑上。"
+      "at": "点击布局即可使用。除非你将其导出，否则布局只留在这台电脑上。"
     },
     "commodity_all_routes": {
       "ht": "",
@@ -4970,6 +4990,10 @@
       "ht": "",
       "at": "舰船"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "控制"
+    },
     "section_player": {
       "ht": "",
       "at": "玩家"
@@ -4977,6 +5001,494 @@
     "section_info": {
       "ht": "",
       "at": "信息"
+    },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "主控模式"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "前照灯"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "操作模式"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "全部"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "收起"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "放下"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "游戏拒绝了此操作。请稍后再试。"
+    },
+    "controls_landed": {
+      "ht": "",
+      "at": "着陆时无法使用。"
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "游戏未接受控制。请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Actions”。"
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "左"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "右"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "切换"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "重置"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "模组 {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "破碎 / 提取"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "选择"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "所有打捞头"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "碎裂"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "分解"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "下一个改装件"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "当前选择"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "结构"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "万向节"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "光束间距"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "光束轴向"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "擦拭面罩"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "头盔"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "手电筒"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "库存"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "星图"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "表情动作"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "需要处于 {master} 模式。"
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "同意"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "生气"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "稍息"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "立正"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "废话"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "无聊"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "鞠躬"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "打嗝"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "欢呼"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "胆小鬼"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "鼓掌"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "过来"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "哭泣"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "跳舞"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "反对"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "失败"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "秀肌肉"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "调情"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "惊讶"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "得意"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "问候"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "大笑"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "确认起飞"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "指向"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "粗鲁"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "敬礼"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "坐下"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "睡觉"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "闻"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "嘲讽"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "威胁"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "等待"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "挥手"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "吹口哨"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "飞行"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "采矿"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "打捞"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "步行"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "高度"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "离地高度"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "垂直速度"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "就绪"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready}/{count} 就绪"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "分组：{name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "空闲"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "对准中"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "航行中"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "冷却中"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "上次扫描"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "信号 {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "信号 {value}，你的目标矿物之一"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "分布地点"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "再上一次"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "尚未扫描"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "请求着陆"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "对接"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "雷达脉冲"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "呼叫"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "变形"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "舱门开启"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(已禁用，CIG 的漏洞)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "挂点锁"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "限速器"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "限速"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "降低"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "提高"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "启动量子航行"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "扫描"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "收窄"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "加宽"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "光束"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "开火设置"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "锁定万向节"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "交错射击"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "精准线"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "PIP 淡出"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "滞后 PIP"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "独立 PIP"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "飞行辅助"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "重力补偿"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "近距辅助"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "解耦模式"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "定速巡航"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "夜视"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "自动切换"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "切换到与你当前活动相符的标签页"
     },
     "telemetry_off": {
       "ht": "",
@@ -5742,11 +6254,11 @@
   "overlay": {
     "desc": {
       "ht": "",
-      "at": "叠加层是显示在 Star Citizen 之上的几个普通窗口。它读取你的屏幕、Game.log 和游戏保存的窗口模式。只有在启用后才读取官方遥测数据。它向 Windows 查询游戏在哪个屏幕上、哪个窗口在最前面以及鼠标指针是否显示。如果你设置了抽屉热键，它还会检查这些按键以及 Ctrl、Alt、Shift 和 Win 是否被按下。它从不接触游戏进程。"
+      "at": "叠加层是显示在 Star Citizen 之上的几个普通窗口。它读取你的屏幕、Game.log 和游戏保存的窗口模式。只有在启用后才读取官方遥测数据。如果你启用游戏控制，它还会通过官方遥测把你使用的控制发送给游戏。它向 Windows 查询游戏在哪个屏幕上、哪个窗口在最前面以及鼠标指针是否显示。如果你设置了抽屉热键，它还会检查这些按键以及 Ctrl、Alt、Shift 和 Win 是否被按下。它从不接触游戏进程。"
     },
     "safety": {
       "ht": "",
-      "at": "叠加层只读取你的屏幕、Game.log 和官方遥测。除官方遥测外，它从不直接与游戏交互。"
+      "at": "除非你启用游戏控制，否则叠加层只读取你的屏幕、Game.log 和官方遥测。除官方遥测外，它从不直接与游戏交互。"
     },
     "safety_more": {
       "ht": "",
@@ -5828,17 +6340,25 @@
       "ht": "",
       "at": "读取扫描信号，并在矿物标签页中显示矿床类型和数量。"
     },
+    "result_place": {
+      "ht": "",
+      "at": "显示结果"
+    },
     "result_place_hud": {
       "ht": "",
       "at": "在 HUD 上"
     },
     "result_place_tab": {
       "ht": "",
-      "at": "在标签页中"
+      "at": "矿物标签页"
+    },
+    "result_place_both": {
+      "ht": "",
+      "at": "两处都显示"
     },
     "result_place_hint": {
       "ht": "",
-      "at": "解码结果的显示位置：HUD 上扫描数值的下方，或悬浮层的矿物标签页，适合把该标签页放在另一台显示器上时使用。"
+      "at": "选择在哪里显示扫描结果。分离矿物标签页后，可以在另一个屏幕上查看。"
     },
     "set_scan_area": {
       "ht": "",
@@ -6212,9 +6732,29 @@
       "ht": "",
       "at": "前往游戏遥测设置。"
     },
+    "needs_controls": {
+      "ht": "",
+      "at": "需要游戏控制"
+    },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "在叠加层启用平板标签页"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "启用后，叠加层会使用平板视图的标签页，取代“舰船”、“控制”和“玩家”。"
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "已由新标签页取代"
+    },
     "picture_hint": {
       "ht": "",
-      "at": "点击其中一个圆圈选择抽屉位置"
+      "at": "点击其中一个圆圈选择抽屉位置。点击图片可放大查看。"
+    },
+    "picture_enlarge": {
+      "ht": "",
+      "at": "点击图片可放大查看。"
     },
     "drawer_layouts_hint": {
       "ht": "",
@@ -6294,7 +6834,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "把标签页拖出抽屉即可成为独立窗口，拖回或点击 X 可放回抽屉。窗口可以放在游戏上方或另一个屏幕上。将窗口的位置保存为布局，然后在这里或抽屉的“布局”标签页中切换。布局只保存在这台电脑上。"
+      "at": "把标签页拖出抽屉即可成为独立窗口，拖回或点击 X 可放回抽屉。窗口可以放在游戏上方或另一个屏幕上。将窗口的位置保存为布局，然后在这里或抽屉的“布局”标签页中切换。除非你将其导出，否则布局只留在这台电脑上。"
     },
     "layouts_empty": {
       "ht": "",
@@ -6364,6 +6904,14 @@
       "ht": "",
       "at": "启用后，Smart Citizen 可以显示舰船和玩家遥测，如需更多遥测数据，还请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Debug Info”。Smart Citizen 会从你的游戏配置文件中读取口令。它还会在游戏的 user.cfg 中添加三行以启用遥测，关闭时会删除它们。更改设置后请重启 Star Citizen。打开遥测也会启用舰船、玩家和信息标签页。"
     },
+    "game_controls": {
+      "ht": "",
+      "at": "启用游戏控制"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "启用后，可以从叠加层使用舰船、采矿、打捞和第一人称控制。还请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Actions”。Smart Citizen 只在你使用某项控制时才发送它。打开游戏控制也会启用控制标签页。"
+    },
     "telemetry_status": {
       "ht": "",
       "at": "遥测：{status}"
@@ -6383,6 +6931,34 @@
     "drawer_ship_hint": {
       "ht": "",
       "at": "显示舰船的速度、护盾、船体、燃料、警告灯和电力。需要游戏遥测。"
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "控制"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "舰船、采矿、打捞和第一人称控制"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "使用舰船、采矿、打捞和第一人称控制。需要游戏控制。"
+    },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "速度、高度、航向、护盾、船体、燃料、武器、警告灯和量子引擎，以及起落架、舱门、对接、电源、飞行辅助和开火设置。"
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "扫描解码器的上次结果、采矿激光的控制和扫描。"
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "打捞工具的控制、护盾和电源。"
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "生命体征、追踪的合约、第一人称控制和表情动作。"
     },
     "drawer_player": {
       "ht": "",
@@ -6472,21 +7048,37 @@
       "ht": "",
       "at": "叠加层主题"
     },
+    "scale_with_window": {
+      "ht": "",
+      "at": "标签页分离后随窗口大小缩放"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "分离出的标签页和平板视图会放大以填满窗口。停靠的抽屉保持不变。"
+    },
     "tablet_group": {
       "ht": "",
       "at": "平板视图"
     },
     "tablet_view": {
       "ht": "",
-      "at": "在平板或手机上显示叠加层标签页"
+      "at": "在平板、手机或另一台电脑上显示叠加层标签页"
     },
     "tablet_view_hint": {
       "ht": "",
-      "at": "叠加层运行时，同一 Wi-Fi 下的平板或手机可以在浏览器中打开抽屉的标签页。"
+      "at": "叠加层运行时，同一网络下的平板、手机或另一台电脑可以在浏览器中打开抽屉的标签页。"
     },
     "tablet_about": {
       "ht": "",
-      "at": "在同一 Wi-Fi 下的平板或手机上扫描二维码，或输入地址。此网络上的任何人都可以打开它，并像在抽屉中一样使用标签页。它从不与游戏通信。首次使用时，Windows 可能会询问是否允许 Smart Citizen 访问专用网络。"
+      "at": "在同一网络下的平板、手机或另一台电脑上扫描二维码，或输入地址。此网络上的任何人都可以打开它，并像在抽屉中一样使用标签页。除非你为平板视图启用游戏控制，否则它无法使用游戏控制。首次使用时，Windows 可能会询问是否允许 Smart Citizen 访问专用网络。"
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "在平板视图中启用游戏控制"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "启用后，可以在平板、手机或另一台电脑上通过触摸或鼠标使用游戏控制。届时此网络上的任何人也都能使用它们。需要“游戏遥测”部分中的“启用游戏控制”。"
     },
     "tablet_copy": {
       "ht": "",

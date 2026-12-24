@@ -1,18 +1,34 @@
 """A row of widgets that goes on to the next line where the width runs out."""
 from __future__ import annotations
 
+from typing import Optional
+
 from PyQt6.QtCore import QPoint, QRect, QSize, Qt
 from PyQt6.QtWidgets import QLayout
 
 
+def _grows(item) -> bool:
+    return bool(item.expandingDirections() & Qt.Orientation.Horizontal)
+
+
+def _least_width(item) -> int:
+    return (item.minimumSize() if _grows(item) else item.sizeHint()).width()
+
+
 class WrapLayout(QLayout):
     """Widgets side by side in one line, or in as many as it takes, so that a
-    narrow window hides none of them. Each stands in the middle of its line."""
+    narrow window hides none of them. Each stands in the middle of its line.
+    Those that expand share what their line has left, as wide as each other
+    where their texts let them."""
 
-    def __init__(self, parent=None, gap: int = 8, line_gap: int = 6):
+    def __init__(self, parent=None, gap: Optional[int] = 8, line_gap: Optional[int] = 6):
+        """*gap* None is that of the layout it is in, *line_gap* None the same
+        as *gap*."""
         super().__init__(parent)
         self._items: list = []
-        self._gap, self._line_gap = gap, line_gap
+        self._line_gap = line_gap
+        if gap is not None:
+            self.setSpacing(gap)
         self.setContentsMargins(0, 0, 0, 0)
 
     # -- what QLayout asks for -----------------------------------------------
@@ -45,7 +61,7 @@ class WrapLayout(QLayout):
     def sizeHint(self):  # noqa: N802 (Qt's name)
         """All of them on one line."""
         sizes = [item.sizeHint() for item in self._items if not item.isEmpty()]
-        return QSize(sum(s.width() for s in sizes) + self._gap * max(len(sizes) - 1, 0),
+        return QSize(sum(s.width() for s in sizes) + self.spacing() * max(len(sizes) - 1, 0),
                      max((s.height() for s in sizes), default=0))
 
     def minimumSize(self):  # noqa: N802 (Qt's name)
@@ -58,26 +74,47 @@ class WrapLayout(QLayout):
 
     # -- the lines -----------------------------------------------------------
 
-    def _place(self, rect: QRect, move: bool) -> int:
-        """Lay the widgets out from *rect*'s top left, as wide as it is, and
-        return the height that takes."""
-        lines, width = [[]], 0
+    def _lines(self, room: int) -> list[list]:
+        """What goes on each line, *room* wide."""
+        lines, taken = [[]], 0
         for item in self._items:
             if item.isEmpty():
                 continue
-            size = item.sizeHint()
-            if lines[-1] and width + self._gap + size.width() > rect.width():
+            width = _least_width(item)
+            if lines[-1] and taken + width > room:
                 lines.append([])
-                width = 0
-            width += size.width() + (self._gap if lines[-1] else 0)
-            lines[-1].append((item, size))
+                taken = 0
+            taken += width + self.spacing()
+            lines[-1].append(item)
+        return lines
+
+    def _widths(self, line: list, room: int) -> list[int]:
+        """How wide each on *line* gets."""
+        widths = [_least_width(item) for item in line]
+        growing = [i for i, item in enumerate(line) if _grows(item)]
+        room -= self.spacing() * (len(line) - 1) + sum(
+            width for i, width in enumerate(widths) if i not in growing)
+        # The one that needs the most first: more than its share leaves the
+        # others less.
+        growing.sort(key=lambda i: widths[i], reverse=True)
+        for done, i in enumerate(growing):
+            widths[i] = max(widths[i], room // (len(growing) - done))
+            room -= widths[i]
+        return widths
+
+    def _place(self, rect: QRect, move: bool) -> int:
+        """Lay the widgets out from *rect*'s top left, as wide as it is, and
+        return the height that takes."""
+        gap = self.spacing()
+        line_gap = gap if self._line_gap is None else self._line_gap
         y = rect.y()
-        for line in lines:
-            height = max((size.height() for _item, size in line), default=0)
+        for line in self._lines(rect.width()):
+            height = max((item.sizeHint().height() for item in line), default=0)
             x = rect.x()
-            for item, size in line:
+            for item, width in zip(line, self._widths(line, rect.width())):
+                size = QSize(width, item.sizeHint().height())
                 if move:
                     item.setGeometry(QRect(QPoint(x, y + (height - size.height()) // 2), size))
-                x += size.width() + self._gap
-            y += height + self._line_gap
-        return y - self._line_gap - rect.y()
+                x += width + gap
+            y += height + line_gap
+        return y - line_gap - rect.y()

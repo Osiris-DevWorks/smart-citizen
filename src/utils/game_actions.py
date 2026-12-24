@@ -4,9 +4,9 @@ Star Citizen 5.0's telemetry service also takes a call that does one of the
 game's own actions, ``TriggerGameAction``, when the player has turned on Game
 Telemetry Actions in the game. The SDK's licence allows "documented commands
 that the player deliberately initiates" and never an action triggered by
-telemetry, so this module is the only place Smart Citizen names the call, it
-sends only the actions in ``ALLOWED_ACTIONS``, and only ``send_action`` sends
-one: a tablet's Exit Quantum or Power Off button, one press one action
+telemetry, so this module and ``game_controls`` (the Controls tab, 4.1.0)
+are the only places Smart Citizen names the call. This one sends only the
+actions in ``ALLOWED_ACTIONS``, and only ``send_action`` sends one: a tablet's Exit Quantum or Power Off button, one press one action
 (``MainWindow._on_safe_step_pressed``). Nothing here runs on a timer or on
 what the telemetry says, and nothing is a key press: the game does the action
 itself, with no input sent to Windows. ``tests/test_sc_telemetry.py`` fails

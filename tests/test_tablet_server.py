@@ -3,12 +3,16 @@
 A real server on a free port of 127.0.0.1, asked as a tablet's browser asks
 it: the page's files, the tabs as JSON only when they changed, an action
 handed on, and what it refuses (another site's page, a name in place of an
-address, a body too big, a public client).
+address, a body too big, a public client). A page still open when the server
+stops is told so, also when the program is closing.
 """
 
 import http.client
 import json
+import subprocess
+import sys
 import threading
+from pathlib import Path
 
 import pytest
 
@@ -16,6 +20,10 @@ from src.utils import tablet_server as ts
 from src.utils.tablet_server import TabletServer
 
 FILES = {path: f"file {path}".encode() for path in ts.PAGE_FILES}
+ROOT = Path(__file__).resolve().parent.parent
+# The interpreter itself: a venv's python.exe is a launcher, and killing it
+# would leave its child behind.
+PYTHON = getattr(sys, "_base_executable", None) or sys.executable
 
 
 class Clock:
@@ -75,6 +83,29 @@ def test_the_tabs_come_only_when_something_changed(served):
     assert status == 200 and json.loads(body)["tabs"]["ship"]["text"] == "Arrow"
 
 
+def test_what_is_round_the_tabs_comes_once_and_when_it_changes(served):
+    """A page asks for its readings many times a second, and has the rest."""
+    server, _, _ = served
+
+    def state(version):
+        return json.loads(ask(server, "GET", f"/state?v={version}&tabs=ship")[2])
+
+    server.set_meta({"theme": "scle"})
+    server.publish("ship", 1)
+    first = state(0)
+    assert first["meta"] == {"theme": "scle"}
+    server.publish("ship", 2)
+    second = state(first["version"])
+    assert second["meta"] is None and second["tabs"] == {"ship": 2}
+    server.set_meta({"theme": "drake"})
+    server.publish("ship", 3)
+    third = state(second["version"])
+    assert third["meta"] == {"theme": "drake"} and third["tabs"] == {"ship": 3}
+    # A page that comes back, or one ahead of this server, gets all of it.
+    for version in (0, third["version"] + 5):
+        assert state(version)["meta"] == {"theme": "drake"}
+
+
 def test_only_the_tabs_asked_for_are_sent(served):
     server, _, _ = served
     server.publish("ship", 1)
@@ -93,6 +124,43 @@ def test_a_tab_is_wanted_and_a_device_watching_for_a_while(served):
     assert server.wanted_tabs() == set() and server.watching() == 0
 
 
+def test_only_the_tabs_a_device_shows_are_kept(served):
+    """One nobody showed for a while, or that a device may no longer have,
+    would come back with what was on it then."""
+    server, _, _ = served
+    for tab in ("ship", "controls"):
+        server.publish(tab, tab)
+    version = json.loads(ask(server, "GET", "/state?v=0&tabs=ship,controls")[2])["version"]
+    server.keep({"ship"})
+    body = json.loads(ask(server, "GET", "/state?v=0&tabs=ship,controls")[2])
+    assert body["tabs"] == {"ship": "ship"} and body["version"] == version
+    assert server.publish("controls", "controls")           # the same, but new to the page
+    server.stop()
+    server.start(0, host="127.0.0.1")
+    assert json.loads(ask(server, "GET", "/state?v=0&tabs=ship,controls")[2])["tabs"] == {}
+
+
+def test_a_tab_a_device_opens_is_asked_for_at_once():
+    """And once: a page that goes on asking for one it cannot have costs
+    nothing."""
+    opened, clock = [], Clock()
+    server = TabletServer(FILES, print, clock=clock, on_opened=lambda: opened.append(clock.now))
+    for _ in range(5):
+        server.state("tablet", ["ship"], 0)
+        clock.now += 0.1
+    assert opened == [100.0]
+    server.publish("ship", {})
+    clock.now += ts.WATCHING_S * 2
+    server.state("tablet", ["ship"], 0)                     # there is one of it still
+    assert len(opened) == 1
+    server.keep(set())
+    server.state("tablet", ["ship"], 0)                     # shown just now, so it comes anyway
+    assert len(opened) == 1
+    clock.now += ts.WATCHING_S
+    server.state("tablet", ["ship"], 0)
+    assert len(opened) == 2
+
+
 def test_an_action_is_handed_on(served):
     server, actions, _ = served
     action = {"tab": "crafting", "path": "123", "kind": "text", "value": "agni"}
@@ -101,6 +169,28 @@ def test_an_action_is_handed_on(served):
                         "Content-Type": "application/json"})
     assert status == 204
     assert actions == [action]
+
+
+@pytest.mark.parametrize("age, taken", [(0.1, True), (ts.LATE_S - 0.1, True), (-5.0, True),
+                                        (-10.0 ** 300, True), (None, True),
+                                        (ts.LATE_S + 0.1, False), (60.0, False)])
+def test_a_press_made_too_long_ago_is_not_taken(served, age, taken):
+    """A tablet whose Wi-Fi was gone sends it once that is back, minutes later. It
+    says when it was made, by the clock that every answer brings."""
+    server, actions, clock = served
+    connection = http.client.HTTPConnection("127.0.0.1", server.port, timeout=5)
+    connection.request("GET", "/state?v=0&tabs=flight")
+    answer = connection.getresponse()
+    answer.read()
+    connection.close()
+    now = int(answer.getheader("X-Now"))
+    assert now == clock.now * 1000
+    action = {"tab": "cockpit", "path": "gear:down", "kind": "press"}
+    if age is not None:
+        action["at"] = int(now - age * 1000)
+    status, _, _ = ask(server, "POST", "/action", json.dumps(action))
+    # Not 408: a browser sends one again at that, on each connection it has open.
+    assert (status, actions) == ((204, [action]) if taken else (409, []))
 
 
 @pytest.mark.parametrize("body", [b"not json", b"[1, 2]", b'{"tab": 1, "path": "x", "kind": "y"}',
@@ -191,6 +281,79 @@ def test_stop_frees_the_port_and_start_twice_is_one_server():
         assert again.start(port, host="127.0.0.1", tries=1) == port
     finally:
         again.stop()
+
+
+class OpenPage:
+    """A page a tablet has open: it asks on the one connection it made."""
+
+    def __init__(self, port):
+        self._host = f"127.0.0.1:{port}"
+        self._connection = http.client.HTTPConnection("127.0.0.1", port, timeout=5)
+        self._connection.connect()
+        self._connection.auto_open = 0           # a closed one is an error, not a new one
+
+    def ask(self, method="GET", path="/state?v=0&tabs=ship", body=None):
+        self._connection.request(method, path, body=body, headers={"Host": self._host})
+        answer = self._connection.getresponse()
+        return answer.status, answer.getheader("Cache-Control"), answer.read()
+
+
+def test_an_open_page_hears_that_the_view_stopped_and_when_it_is_back(served):
+    """``stop`` closes the port, not the connections already open. Their
+    threads went on answering that nothing had changed, so a page that was
+    open never knew that the overlay had stopped."""
+    server, actions, _ = served
+    server.publish("ship", {"n": 1})
+    port = server.port
+    page = OpenPage(port)
+    assert page.ask()[0] == 200
+    server.stop()
+    for path in ("/state?v=0&tabs=ship", "/", "/img/sco_logos/aegis.png"):
+        assert page.ask(path=path) == (503, "no-store", b"")
+    tap = json.dumps({"tab": "ship", "path": "1", "kind": "click"})
+    assert page.ask("POST", "/action", tap)[0] == 503
+    assert actions == [] and server.watching() == 0
+    server.start(port, host="127.0.0.1", tries=1)
+    assert page.ask()[0] == 200
+
+
+CLOSING_PROGRAM = """
+import sys
+from src.utils import tablet_server as ts
+ts.GOODBYE_S = 3.0
+server = ts.TabletServer(dict.fromkeys(ts.PAGE_FILES, b""), print)
+print(server.start(0, host="127.0.0.1"), flush=True)
+sys.stdin.readline()
+server.stop()
+print("stopped", flush=True)
+"""
+
+
+def test_a_closing_program_stays_until_an_open_page_has_heard():
+    """Python ends as soon as only daemon threads are left, and the server's
+    are. A page's next ask would then get no answer at all."""
+    program = subprocess.Popen([PYTHON, "-c", CLOSING_PROGRAM], cwd=ROOT, text=True,
+                               stdin=subprocess.PIPE, stdout=subprocess.PIPE)
+    try:
+        page = OpenPage(int(program.stdout.readline()))
+        assert page.ask()[0] == 204
+        program.stdin.write("\n")
+        program.stdin.flush()
+        assert program.stdout.readline().strip() == "stopped"
+        assert page.ask()[0] == 503
+        assert program.wait(30) == 0             # and it does end, by itself
+    finally:
+        program.kill()
+        program.communicate()
+
+
+def test_with_no_page_open_a_closing_program_waits_for_nothing(served):
+    server, _, clock = served
+    ask(server, "GET", "/state?v=0&tabs=ship")
+    clock.now += ts.WATCHING_S + 1               # that page was closed a while ago
+    before = set(threading.enumerate())
+    server.stop()
+    assert set(threading.enumerate()) <= before
 
 
 def test_many_devices_at_once(served):

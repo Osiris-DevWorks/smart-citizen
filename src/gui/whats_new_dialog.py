@@ -3,12 +3,17 @@
 The caller renders the notes to HTML (``MainWindow.markdown_to_html``, which
 supplies palette colours), as for ``UpdateDialog``.
 
-The title and its X sit in a band above the notes, and a gold band below them
-asks for a donation; only the notes scroll (4.1.0).
+The title and its X sit in a band above the notes, with the release's banner
+under them when the notes open with one, and a gold band below the notes asks
+for a donation; only the notes scroll (4.1.0).
 """
 
-from PyQt6.QtCore import Qt, QUrl
-from PyQt6.QtGui import QDesktopServices, QPalette
+import math
+from pathlib import Path
+from typing import Optional
+
+from PyQt6.QtCore import QSize, Qt, QUrl
+from PyQt6.QtGui import QColor, QDesktopServices, QPainter, QPalette, QPixmap
 from PyQt6.QtWidgets import (
     QDialog,
     QFrame,
@@ -35,8 +40,78 @@ _BUTTON_HOVER = "#C9AD72"
 _BUTTON_TEXT = "#14110A"
 
 
+class BannerPicture(QWidget):
+    """The release's banner, as wide as the dialog, its shape kept, between
+    two lines in *line_color*, each one gap from it.
+
+    The lines and gaps are drawn in the screen's own pixels, as many as one
+    point takes there, so they come out the same size above and below at
+    any display scaling (Qt rounds a 1 px border and a 1 px gap differently
+    at 125 % and 150 %)."""
+
+    def __init__(self, pixmap: QPixmap, line_color: str, back_color: str,
+                 parent=None):
+        super().__init__(parent)
+        self._pixmap = pixmap
+        self._line = QColor(line_color)
+        self._back = QColor(back_color)
+        self._shown: Optional[QPixmap] = None
+        self.setMinimumWidth(1)
+        policy = self.sizePolicy()
+        policy.setHeightForWidth(True)
+        self.setSizePolicy(policy)
+
+    def _edge(self, ratio: float) -> int:
+        """One line's (and one gap's) height in screen pixels."""
+        return max(1, round(ratio))
+
+    def hasHeightForWidth(self) -> bool:
+        return True
+
+    def heightForWidth(self, width: int) -> int:
+        ratio = self.devicePixelRatioF()
+        device_width = max(1, round(width * ratio))
+        picture = round(device_width * self._pixmap.height() / self._pixmap.width())
+        return math.ceil((picture + 4 * self._edge(ratio)) / ratio)
+
+    def sizeHint(self) -> QSize:
+        width = max(1, self.width())
+        return QSize(width, self.heightForWidth(width))
+
+    def resizeEvent(self, event) -> None:
+        super().resizeEvent(event)
+        self._shown = None
+        self.updateGeometry()
+
+    def _render(self) -> QPixmap:
+        ratio = self.devicePixelRatioF()
+        edge = self._edge(ratio)
+        width = max(1, round(self.width() * ratio))
+        picture = self._pixmap.scaledToWidth(
+            width, Qt.TransformationMode.SmoothTransformation
+        )
+        shown = QPixmap(width, picture.height() + 4 * edge)
+        shown.fill(self._back)
+        painter = QPainter(shown)
+        painter.fillRect(0, 0, width, edge, self._line)
+        painter.drawPixmap(0, 2 * edge, picture)
+        painter.fillRect(0, shown.height() - edge, width, edge, self._line)
+        painter.end()
+        shown.setDevicePixelRatio(ratio)
+        return shown
+
+    def paintEvent(self, event) -> None:
+        if self._shown is None:
+            self._shown = self._render()
+        painter = QPainter(self)
+        painter.fillRect(self.rect(), self._back)
+        painter.drawPixmap(0, 0, self._shown)
+        painter.end()
+
+
 class WhatsNewDialog(QDialog):
-    def __init__(self, parent, version: str, notes_html: str):
+    def __init__(self, parent, version: str, notes_html: str,
+                 banner: Optional[Path] = None):
         super().__init__(parent)
         self.setWindowTitle(tr("dialogs.whats_new_title"))
         self.setModal(True)
@@ -58,8 +133,12 @@ class WhatsNewDialog(QDialog):
             f"QFrame#whatsNewHead {{ background: {band}; border: none;"
             f" border-bottom: 1px solid {title_color}; }}"
         )
-        head_row = QHBoxLayout(head)
+        head_column = QVBoxLayout(head)
+        head_column.setContentsMargins(0, 0, 0, 0)
+        head_column.setSpacing(0)
+        head_row = QHBoxLayout()
         head_row.setContentsMargins(16, 12, 12, 12)
+        head_column.addLayout(head_row)
         words = QVBoxLayout()
         words.setSpacing(2)
         self.heading = QLabel(tr("dialogs.whats_new_heading", version=version))
@@ -86,6 +165,15 @@ class WhatsNewDialog(QDialog):
         )
         self.close_button.clicked.connect(self.accept)
         head_row.addWidget(self.close_button, 0, Qt.AlignmentFlag.AlignTop)
+        # The release's banner, edge to edge between two lines like the band's.
+        self.banner = None
+        picture = QPixmap(str(banner)) if banner else QPixmap()
+        if not picture.isNull():
+            head.setStyleSheet(
+                f"QFrame#whatsNewHead {{ background: {band}; border: none; }}"
+            )
+            self.banner = BannerPicture(picture, title_color, band, head)
+            head_column.addWidget(self.banner)
         layout.addWidget(head)
 
         # The notes, the only part that scrolls.

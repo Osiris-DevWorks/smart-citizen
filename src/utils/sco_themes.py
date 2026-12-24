@@ -63,6 +63,7 @@ class MakerTheme:
     weight: int = 400            # the heading weight (CSS numbers)
     italic: bool = False
     heading_scale: float = 1.0   # a narrow font reads small at the same size
+    white_logo: bool = True      # made for a dark background: nothing of it shows on a light one
 
     @property
     def logo_file(self) -> str:
@@ -73,9 +74,11 @@ MAKER_THEMES: tuple[MakerTheme, ...] = (
     MakerTheme("aegis", "Aegis Dynamics", "Aegis", ("AEGS",),
                "#141416", "#ECECEC", "#E0262A", "#B07C7D", "Russo One", "RussoOne-Regular.ttf"),
     MakerTheme("anvil", "Anvil Aerospace", "Anvil", ("ANVL",),
-               "#14161A", "#E8E4D8", "#B8A57A", "#8F8A78", "Orbitron", "Orbitron.ttf", weight=800),
+               "#14161A", "#E8E4D8", "#B8A57A", "#8F8A78", "Orbitron", "Orbitron.ttf", weight=800,
+               white_logo=False),
     MakerTheme("aopoa", "AOPOA", "AOPOA", ("XIAN", "XNAA"),
-               "#0F1A12", "#E4F4E2", "#8FD14F", "#7FA77A", "Orbitron", "Orbitron.ttf", weight=600),
+               "#0F1A12", "#E4F4E2", "#8FD14F", "#7FA77A", "Orbitron", "Orbitron.ttf", weight=600,
+               white_logo=False),
     MakerTheme("argo", "Argo Astronautics", "Argo", ("ARGO",),
                "#1A130F", "#F4E8DE", "#FF8753", "#B88C70", "Rajdhani", "Rajdhani-Bold.ttf",
                weight=700),
@@ -87,7 +90,8 @@ MAKER_THEMES: tuple[MakerTheme, ...] = (
                "#1A1210", "#EFE6D8", "#E8403A", "#C9A24A", "Teko", "Teko.ttf", weight=600,
                heading_scale=1.4),
     MakerTheme("esperia", "Esperia", "Esperia", ("ESPR",),
-               "#1A1020", "#F0E6F4", "#C98ADB", "#9A7AA6", "Cinzel", "Cinzel.ttf", weight=700),
+               "#1A1020", "#F0E6F4", "#C98ADB", "#9A7AA6", "Cinzel", "Cinzel.ttf", weight=700,
+               white_logo=False),
     MakerTheme("kruger", "Kruger Intergalactic", "Kruger", ("KRIG",),
                "#1C1016", "#F4E6EC", "#FF6A9C", "#B07A90", "Audiowide", "Audiowide-Regular.ttf"),
     MakerTheme("misc", "MISC", "MISC", ("MISC",),

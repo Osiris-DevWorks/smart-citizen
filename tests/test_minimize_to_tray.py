@@ -39,6 +39,7 @@ from src.gui.tray import WAKE_MESSAGE, TrayController
 from src.utils import i18n
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
+from tests.end_process import end_process
 from tests.event_loop import pump_until
 from tests.gui_window import build_main_window, retire_main_window
 
@@ -640,12 +641,12 @@ def _second_start(spec_file: str) -> None:
     class WouldOpen:
         def __init__(self, *args, **kwargs):
             print(_OPENED, flush=True)
-            os._exit(0)
+            end_process()
 
     app_main.MainWindow = WouldOpen
     app_main.main()
     print(_ENDED, flush=True)
-    os._exit(0)
+    end_process()
 
 
 def _run_second_start(tmp_path: Path, name: str) -> str:

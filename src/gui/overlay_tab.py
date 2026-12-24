@@ -27,11 +27,15 @@ from PyQt6.QtWidgets import (
 
 from src.gui.global_hotkey import HOTKEY_UNSUPPORTED, hotkey_text, windows_hotkey
 from src.gui.overlay_tab_widgets import (
-    BUTTON_WIDTH, FoldBox, ScreenPicture, TabletViewBox, WatchedMineralsDialog, edge_color,
-    icon_pixmap, on_light, watch_name,
+    BUTTON_WIDTH, CHECK_TEXT_INDENT, BigPicture, FoldBox, ScreenPicture, TabletViewBox,
+    WatchedMineralsDialog, edge_color, icon_pixmap, on_light, watch_name,
 )
 from src.gui.sco_detach import screen_label
-from src.gui.sco_overlay import LAYOUTS_TAB, SAMPLE_SECONDS, SECTION_ICONS
+from src.gui.sco_cockpit import PAGES
+from src.gui.sco_preview import PictureDrawer
+from src.gui.sco_overlay import (
+    ALERTS, COCKPIT_FOR, CONTROLS_TAB, LAYOUTS_TAB, MINERALS, SAMPLE_SECONDS, SECTION_ICONS,
+)
 from src.gui.sco_telemetry import (
     STATUS_LIVE, STATUS_MESSAGES, STATUS_NO_FEED, STATUS_OFF, STATUS_REFUSED, STATUS_UNREADABLE,
 )
@@ -59,16 +63,33 @@ SOUND_ALERT = ALERT_PREFIX + "sound"
 # window that picks what each shows (4.0.0).
 READINGS_TABS = ("ship", "player", "info")
 TELEMETRY_SWITCHES = tuple(DRAWER_SECTION_PREFIX + name for name in READINGS_TABS)
-# The two with nothing to show without telemetry: Info has its clock and timer.
-NEED_TELEMETRY = TELEMETRY_SWITCHES[:2]
+# The Controls tab's (4.1.0), which Enable game controls turns on.
+CONTROLS_SWITCH = DRAWER_SECTION_PREFIX + CONTROLS_TAB
+# The tabs with nothing to show without telemetry: Info has its clock and timer.
+NEED_TELEMETRY = (*TELEMETRY_SWITCHES[:2], CONTROLS_SWITCH)
+# The cockpit's pages (4.1.0), which Enable tablet tabs on overlay has in place of
+# those of COCKPIT_FOR: under it in two halves, beside each other with a gap or, in
+# a narrow box, one under the other.
+PAGE_SWITCHES = tuple(DRAWER_SECTION_PREFIX + name for name in PAGES)
+PAGE_ROWS = 2
+PAGE_GAP = 24
+PAGE_ROW_GAP = 2
 LAYOUTS_SWITCH = DRAWER_SECTION_PREFIX + LAYOUTS_TAB
+# Show Tag Builder tags puts the tags on Crafting's item names, so it sits in
+# under Crafting's row and greys out with it.
+CRAFTING_SWITCH = DRAWER_SECTION_PREFIX + "crafting"
+# The tab that can show a scan's result (#746), and the alert that only the
+# text in game has.
+MINERALS_SWITCH = DRAWER_SECTION_PREFIX + MINERALS
+BIGGER_ALERT = ALERT_PREFIX + "bigger"
 # The rows of "Overlay features" that are no drawer tab, and their icons
 # (``overlay_tab_widgets.ROW_ICONS`` names; a drawer tab's is its own name).
 SHOWS_ICONS = {AppSettings.SCO_SCAN_DECODER: "scan", AppSettings.SCO_DRAWER: "drawer",
                AppSettings.SCO_LIVE_BLUEPRINT_WATCH: "owned"}
 # How far the drawer's tabs sit in under its own row.
 TAB_INSET = 22
-ROW_ICON, ROW_HEIGHT = 18, 30
+# Two more and the page is too tall for a 1080p screen.
+ROW_ICON, ROW_HEIGHT = 18, 28
 # The line about a row: the least it may be squeezed to, and the most that one
 # may ask for before the picture beside it is made smaller. The scan decoder's
 # may wrap more, since its two buttons would take that room from the picture.
@@ -88,13 +109,33 @@ WARNING_COLOR = ("#ff9800", "#9c4a00")
 WATCHED_NAMES, WATCHED_WIDTH = 6, 420
 # The hotkey box's width: room for a long combination such as Ctrl+Alt+Shift+F12.
 HOTKEY_EDIT_WIDTH = 196
-# A checkbox's indicator plus its gap: a switch's hint lines up with the
-# checkbox text above it, not its box.
-CHECK_TEXT_INDENT = 22
 # The saved layouts list's height: about five rows, then it scrolls.
 LAYOUT_LIST_HEIGHT = 110
 # The Transparency slider's width (#634).
 TRANSPARENCY_SLIDER_WIDTH = 130
+# The gap before what sits beside a Preview setting's control (Transparency,
+# Follow my ship, Clear), on top of the layout's own spacing.
+BESIDE_GAP = 16
+
+
+def _add_setting(grid: QGridLayout, row: int, label: QLabel, control: QWidget,
+                 *beside: QWidget, end: Optional[QWidget] = None) -> None:
+    """One of the Preview's settings on *row* of *grid*: its name in the first
+    column, its control in the second, which makes every control there as wide
+    as the widest, and *beside* after a gap in the third. So the names, the
+    controls and what sits beside them each start at one place. *end* goes
+    at the row's right end."""
+    grid.addWidget(label, row, 0)
+    grid.addWidget(control, row, 1)
+    if beside or end is not None:
+        line = QHBoxLayout()
+        line.addSpacing(BESIDE_GAP)
+        for widget in beside:
+            line.addWidget(widget)
+        line.addStretch()
+        if end is not None:
+            line.addWidget(end)
+        grid.addLayout(line, row, 2)
 
 
 def hotkey_problem_text(problem: str) -> str:
@@ -139,6 +180,11 @@ class HotkeyEdit(QLineEdit):
 
     recorded = pyqtSignal(str)
     refused = pyqtSignal()
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        # Room for a long combination, not a line edit's stock width, which
+        # depends on the font and made it wider than the drop-downs above it.
+        return QSize(HOTKEY_EDIT_WIDTH, super().sizeHint().height())
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -388,11 +434,19 @@ class OverlayTab(QWidget):
     battlestations_link_requested = pyqtSignal()
     battlestations_cancel_requested = pyqtSignal()
     battlestations_unlink_requested = pyqtSignal()
+    # The Preview picture's own drawer (``sco_preview``), for MainWindow to fill with
+    # what the player's lists.
+    fill_wanted = pyqtSignal(object)
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self._readings_dialog: Optional[ReadingsDialog] = None
         self._watched_dialog: Optional[WatchedMineralsDialog] = None
+        self._big_picture: Optional[BigPicture] = None
+        # The real drawer that paints the one on the picture, once something needs
+        # it, and whether it lists what the player's own does now.
+        self._picture_drawer: Optional[PictureDrawer] = None
+        self._picture_filled = False
         self._checks: dict[str, QCheckBox] = {}
         self._abouts: dict[str, QLabel] = {}
         self._gears: dict[str, QToolButton] = {}
@@ -432,12 +486,13 @@ class OverlayTab(QWidget):
 
         # Game telemetry and Tablet view (#654: the drawer's tabs on a tablet on
         # this network) side by side, so the page still fits a 1080p screen.
-        folds = QHBoxLayout()
+        folds = self._folds = QHBoxLayout()
         folds.setSpacing(COLUMN_GAP)
         self._telemetry_box = self._build_telemetry_box()
         folds.addWidget(self._telemetry_box, 1, Qt.AlignmentFlag.AlignTop)
         self.tablet_box = TabletViewBox()
         self.tablet_box.toggled.connect(self.tablet_view_toggled)
+        self.tablet_box.controls_toggled.connect(lambda _on: self.options_changed.emit())
         folds.addWidget(self.tablet_box, 1, Qt.AlignmentFlag.AlignTop)
         self._page.addLayout(folds)
         # Saved layouts and Battlestations side by side, as the two above.
@@ -478,7 +533,8 @@ class OverlayTab(QWidget):
         self._show_battlestations()
         self.tablet_box.retranslate_ui()
         for name, check in self._checks.items():
-            check.setText(tr(f"overlay.{name}"))
+            page = name.removeprefix(DRAWER_SECTION_PREFIX) if name in PAGE_SWITCHES else ""
+            check.setText(tr(f"sco.section_{page}" if page else f"overlay.{name}"))
             check.setToolTip(tr(f"overlay.{name}_hint"))
         for name, about in self._abouts.items():
             about.setText(tr(f"overlay.{name}_about"))
@@ -494,22 +550,28 @@ class OverlayTab(QWidget):
             combo.setItemText(1, tr("overlay.place_window"))
             combo.setToolTip(tr("overlay.place_hint"))
         for link in self._telemetry_links.values():
-            link.setText(tr("overlay.needs_telemetry"))
             link.setToolTip(tr("overlay.needs_telemetry_hint"))
+        self._sync_telemetry_links()
         for gear in self._gears.values():
             gear.setToolTip(tr("overlay.choose_readings"))
             gear.setAccessibleName(tr("overlay.choose_readings"))
         for widget, key in (
                 (self._start_when_label, "start_when"), (self._set_area_btn, "set_scan_area"),
                 (self._reset_area_btn, "reset_scan_area"),
+                (self._result_place_label, "result_place"),
                 (self._watching_label, "watching"), (self._watch_btn, "watch_choose"),
-                (self._sound_preview, "sound_preview"), (self._picture_hint, "picture_hint"),
+                (self._sound_preview, "sound_preview"),
                 (self._size_label, "label_size"), (self._transparency_label, "transparency"),
                 (self._theme_label, "theme"), (self._follow_ship, "theme_follow_ship"),
                 (self._not_in_ship_label, "theme_not_in_ship"),
+                (self._scale_with_window, "scale_with_window"),
                 (self._hotkey_label, "drawer_hotkey"), (self._hotkey_clear, "drawer_hotkey_clear"),
                 (self._read_telemetry, "read_telemetry"),
                 (self._read_telemetry_hint, "read_telemetry_hint"),
+                (self._advanced, "advanced_telemetry"),
+                (self._advanced_hint, "advanced_telemetry_hint"),
+                (self._game_controls, "game_controls"),
+                (self._game_controls_hint, "game_controls_hint"),
                 (self._passphrase_paste, "passphrase_paste"),
                 (self._passphrase_hint, "passphrase_hint"),
                 (self._layouts_hint, "layouts_hint"), (self._layout_use, "layout_use"),
@@ -518,12 +580,11 @@ class OverlayTab(QWidget):
                 (self._put_back_btn, "put_all_back"), (self._arrange_on_label, "arrange_on"),
                 (self._arrange_as_label, "arrange_as"), (self._safety_full, "desc")):
             widget.setText(tr(f"overlay.{key}"))
-        self._result_place_label.setText(tr("sco.result_place"))
-        self._result_place_label.setToolTip(tr("overlay.result_place_hint"))
         for widget, key in (
                 (self._start_when, "start_when_hint"), (self._start_when_label, "start_when_hint"),
                 (self._set_area_btn, "set_scan_area_hint"),
                 (self._reset_area_btn, "reset_scan_area_hint"),
+                (self._result_place_label, "result_place_hint"),
                 (self._result_place_combo, "result_place_hint"),
                 (self._sound_preview, "sound_preview_hint"),
                 (self._transparency_label, "transparency_hint"),
@@ -533,7 +594,8 @@ class OverlayTab(QWidget):
                 (self._theme_label, "theme_hint"), (self._theme_combo, "theme_hint"),
                 (self._follow_ship, "theme_follow_ship_hint"),
                 (self._not_in_ship_label, "theme_not_in_ship_hint"),
-                (self._not_in_ship_combo, "theme_not_in_ship_hint")):
+                (self._not_in_ship_combo, "theme_not_in_ship_hint"),
+                (self._scale_with_window, "scale_with_window_hint")):
             widget.setToolTip(tr(f"overlay.{key}"))
         self._hotkey_edit.setPlaceholderText(tr("overlay.hotkey_placeholder"))
         self._passphrase_edit.setPlaceholderText(tr("overlay.passphrase_placeholder"))
@@ -542,13 +604,15 @@ class OverlayTab(QWidget):
                 i, tr(f"sco.arrange_{self._arrange_mode_combo.itemData(i)}"))
         self._name_themes()
         self._picture.retranslate_ui()
+        if self._picture_drawer is not None:
+            self._picture_drawer.retranslate_ui()
         self._show_transparency(self._transparency_slider.value())
         self._fit_sample_btn()
         self._show_hotkey_problem()
         self._show_safety()
         self._show_watched()
         self._show_telemetry_status()
-        for dialog in (self._readings_dialog, self._watched_dialog):
+        for dialog in (self._readings_dialog, self._watched_dialog, self._big_picture):
             if dialog is not None:
                 dialog.retranslate_ui()
         self._fill_arrange_screens()          # the game's screen is a translated name
@@ -566,7 +630,7 @@ class OverlayTab(QWidget):
             f"padding: 8px 18px;")
         greyed, edge = self._greyed().name(), edge_color(self.palette())
         # A dimmed label has one color on or off; these grey out with their row.
-        for label in (self._picture_hint, *self._abouts.values()):
+        for label in self._abouts.values():
             label.setStyleSheet("QLabel { font-size: 12px; }"
                                 f" QLabel:disabled {{ color: {greyed}; }}")
         # It says to click it, so it has to look like a box.
@@ -585,7 +649,7 @@ class OverlayTab(QWidget):
         self._show_safety()
         self._sync_icons()
         self._show_status()
-        self._picture.update()
+        self.refresh_picture()
 
     # -- the shape of the page -----------------------------------------------
 
@@ -602,12 +666,14 @@ class OverlayTab(QWidget):
 
     def _line_up(self) -> None:
         """The two scan area buttons and the lists under them are one width,
-        what the widest of them needs, so that their edges line up."""
-        ends = (self._set_area_btn, self._reset_area_btn, self._result_place_combo,
-                *self._places.values())
+        what the widest of them needs, so that their edges line up. Show
+        result's is wider where its own choices need it."""
+        ends = self._set_area_btn, self._reset_area_btn, *self._places.values()
         width = max(control.sizeHint().width() for control in ends)
         for control in ends:
             control.setMinimumWidth(width)
+        places = self._result_place_combo
+        places.setMinimumWidth(max(width, places.sizeHint().width()))
 
     def _arrange(self) -> None:
         """Both columns side by side while the picture keeps its smallest size
@@ -618,7 +684,8 @@ class OverlayTab(QWidget):
         # Each box works out what it needs now, and the page after them. Left
         # to itself Qt can ask the page first, which then stayed as wide as its
         # boxes had been, with a scroll bar under it.
-        for box in (self._shows_box, self._alerts_box, self._switches, self._looks_box):
+        for box in (self._shows_box, self._alerts_box, self._switches, self._looks_box,
+                    self._advanced_tabs, self._telemetry_box, self.tablet_box):
             box.layout().activate()
         self._page.activate()
         side, under = QBoxLayout.Direction.LeftToRight, QBoxLayout.Direction.TopToBottom
@@ -651,6 +718,33 @@ class OverlayTab(QWidget):
             left = room - COLUMN_GAP - around - max(least, self._picture.width())
         one_line = sum(halves) + max(self._alert_lines.spacing(), 0) + around
         self._alert_lines.setDirection(side if one_line <= left else under)
+        self._arrange_folds(room)
+
+    def _arrange_folds(self, room: int) -> None:
+        """Game telemetry and Tablet view side by side while there is room, and
+        the two halves of the advanced tabs too. Where there is not, those give
+        way first. Only from sizes that neither changes, or the page would go
+        from one to the other and back without end."""
+        side, under = QBoxLayout.Direction.LeftToRight, QBoxLayout.Direction.TopToBottom
+        box, tabs = self._telemetry_box, self._page_halves
+        items = [box.rows.itemAt(i) for i in range(box.rows.count())]
+        others = max(item.minimumSize().width() for item in items
+                     if item.widget() is not self._advanced_tabs) if box.is_open() else 0
+        both = one = 0
+        if not self._advanced_tabs.isHidden():
+            halves = [tabs.itemAt(i).minimumSize().width() for i in range(tabs.count())]
+            both = CHECK_TEXT_INDENT + sum(halves) + PAGE_GAP
+            one = CHECK_TEXT_INDENT + max(halves)
+        around = sum(margins.left() + margins.right() for margins in (
+            box.contentsMargins(), box.layout().contentsMargins(), box.rows.contentsMargins()))
+        beside = room - COLUMN_GAP - self.tablet_box.minimumSizeHint().width()
+        boxes = side if max(others, one) + around <= beside else under
+        left = beside if boxes == side else room
+        halves = side if max(others, both) + around <= left else under
+        self._folds.setDirection(boxes)
+        if tabs.direction() != halves:
+            tabs.setDirection(halves)
+            tabs.setSpacing(PAGE_GAP if halves == side else PAGE_ROW_GAP)
 
     def _scroll_to(self, widget: QWidget) -> None:
         """Bring *widget* into view, once the page has made room for it."""
@@ -663,6 +757,9 @@ class OverlayTab(QWidget):
     def showEvent(self, event):  # noqa: N802 (Qt's name)
         # Monitors come and go: the screen list is read each time the tab shows.
         super().showEvent(event)
+        if self._picture_drawer is not None and not self._picture_filled:
+            self.refresh_picture()
+        self._want_picture_drawer()
         self._fill_arrange_screens()
         self._status_timer.start()
         self.status_wanted.emit()
@@ -782,9 +879,13 @@ class OverlayTab(QWidget):
         self._add_result_place_row(grid)
         self._add_row(grid, AppSettings.SCO_DRAWER)
         for name in (*SECTION_ICONS, LAYOUTS_TAB):
+            if name in PAGES:
+                continue                        # under Enable tablet tabs on overlay
             self._add_row(grid, DRAWER_SECTION_PREFIX + name,
                           self._tab_controls(name) if name != LAYOUTS_TAB else None,
                           inset=TAB_INSET)
+            if DRAWER_SECTION_PREFIX + name == CRAFTING_SWITCH:
+                self._add_tab_option(grid, AppSettings.SCO_ITEM_TAGS)
         self._add_row(grid, AppSettings.SCO_LIVE_BLUEPRINT_WATCH)
         grid.setRowStretch(grid.rowCount(), 1)
         return box
@@ -814,6 +915,18 @@ class OverlayTab(QWidget):
         grid.addLayout(line, row, 1)
         grid.setRowMinimumHeight(row, ROW_HEIGHT)
 
+    def _add_tab_option(self, grid: QGridLayout, name: str) -> None:
+        """A switch for how the drawer tab above it shows, in under that tab's
+        row: no icon and no line of its own, since its tooltip says it all.
+        It spans both columns, so a long name never widens the first."""
+        row = grid.rowCount()
+        cell = QHBoxLayout()
+        cell.setContentsMargins(2 * TAB_INSET, 0, 0, 0)
+        cell.addWidget(self._new_switch(name))
+        cell.addStretch()
+        grid.addLayout(cell, row, 0, 1, 2)
+        grid.setRowMinimumHeight(row, ROW_HEIGHT)
+
     def _area_controls(self) -> QWidget:
         """The end of the scan decoder's row: Set scan area and Reset."""
         self._set_area_btn, self._reset_area_btn = QPushButton(), QPushButton()
@@ -830,8 +943,9 @@ class OverlayTab(QWidget):
 
     def _add_result_place_row(self, grid: QGridLayout) -> None:
         """Under the scan decoder's row, inset as a tab's row is: where its
-        result shows (On HUD or In Tab, #746), in a list under Reset. On the
-        decoder's own row it made the page too wide for a small window."""
+        result shows (in game, on the Minerals tab or both, #746), in a list
+        under Reset. On the decoder's own row it made the page too wide for a
+        small window."""
         row = grid.rowCount()
         self._result_place_label = QLabel()
         cell = QHBoxLayout()
@@ -848,24 +962,26 @@ class OverlayTab(QWidget):
         grid.setRowMinimumHeight(row, ROW_HEIGHT)
 
     def _on_result_place_picked(self, place: str) -> None:
-        self._show_decoder_about()
-        self._save_pick(AppSettings.set_sco_result_place, place)
+        AppSettings.set_sco_result_place(place)
+        self._sync_enabled()
+        self.options_changed.emit()
 
-    def set_result_place(self, place: str) -> None:
-        """Mirror the drawer's On HUD / In Tab pick (already saved) without
-        emitting ``options_changed``."""
-        combo = self._result_place_combo
-        combo.blockSignals(True)
-        combo.setCurrentIndex(max(0, combo.findData(place)))
-        combo.blockSignals(False)
-        self._show_decoder_about()
-        self.refresh_picture()
+    def _shows_in_tab(self) -> bool:
+        """Whether a scan's result shows on the Minerals tab, if there is one."""
+        return (self._result_place_combo.currentData() != AppSettings.SCO_RESULT_PLACE_HUD
+                and self._is_on(AppSettings.SCO_DRAWER) and self._is_on(MINERALS_SWITCH))
+
+    def _shows_on_hud(self) -> bool:
+        """Whether it shows below the number: with no Minerals tab to show it on
+        it does, whatever is picked."""
+        return (self._result_place_combo.currentData() != AppSettings.SCO_RESULT_PLACE_TAB
+                or not self._shows_in_tab())
 
     def _show_decoder_about(self) -> None:
         """The scan decoder's line says where its result shows."""
-        tab = self._result_place_combo.currentData() == AppSettings.SCO_RESULT_PLACE_TAB
-        self._abouts[AppSettings.SCO_SCAN_DECODER].setText(
-            tr("overlay.scan_decoder_about_tab" if tab else "overlay.scan_decoder_about"))
+        self._abouts[AppSettings.SCO_SCAN_DECODER].setText(tr(
+            "overlay.scan_decoder_about" if self._shows_on_hud()
+            else "overlay.scan_decoder_about_tab"))
 
     def _tab_controls(self, name: str) -> QWidget:
         """The end of a drawer tab's row: whether it sits in the drawer or in a
@@ -921,6 +1037,7 @@ class OverlayTab(QWidget):
         """A gear in the drawer changed them: an open Select readings follows."""
         if self._readings_dialog is not None:
             self._readings_dialog.set_hidden(hidden)
+        self.refresh_picture()
 
     # -- when a watched mineral is scanned -----------------------------------
 
@@ -989,12 +1106,14 @@ class OverlayTab(QWidget):
         AppSettings.set_sco_watched_minerals(watched)
         self._watched = set(watched)
         self._show_watched()
+        self.refresh_picture()
         self.watched_changed.emit(set(watched))
 
     def set_watched(self, watched) -> None:
         """Ticked in the drawer: show them here too."""
         self._watched = set(watched)
         self._show_watched()
+        self.refresh_picture()
         if self._watched_dialog is not None:
             self._watched_dialog.set_watched(self._watched)
 
@@ -1013,74 +1132,68 @@ class OverlayTab(QWidget):
         self._picture_hint = _secondary()
         rows.addWidget(self._picture_hint)
         self._picture = ScreenPicture()
-        self._picture.position_picked.connect(
-            lambda position: self._save_pick(AppSettings.set_sco_drawer_position, position))
+        self._picture.position_picked.connect(self._on_position_picked)
+        self._picture.clicked.connect(self._open_big_picture)
         rows.addWidget(self._picture)
-        line = QHBoxLayout()
+        # Scan text size, the theme rows and the hotkey: their names in one
+        # column and their controls in the next, so that they line up.
+        settings = QGridLayout()
+        settings.setColumnStretch(2, 1)
         self._size_label = QLabel()
-        line.addWidget(self._size_label)
         self._size_combo = self._picker(
             AppSettings.SCO_LABEL_SIZES, AppSettings.get_sco_label_size(),
             lambda size: self._save_pick(AppSettings.set_sco_label_size, size))
-        line.addWidget(self._size_combo)
-        line.addSpacing(16)
         self._transparency_label = QLabel()
-        line.addWidget(self._transparency_label)
         self._transparency_slider = TransparencySlider()
         self._transparency_slider.setFixedWidth(TRANSPARENCY_SLIDER_WIDTH)
         self._transparency_slider.set_opacity(AppSettings.get_sco_panel_opacity())
         self._transparency_slider.valueChanged.connect(self._on_transparency_moved)
         self._transparency_slider.sliderReleased.connect(self._save_opacity)
-        line.addWidget(self._transparency_slider)
         self._transparency_value = QLabel()
-        line.addWidget(self._transparency_value)
-        line.addStretch()
-        rows.addLayout(line)
-        self._build_theme_rows(rows)
-        rows.addLayout(self._hotkey_row())
-        rows.addWidget(self._hotkey_problem)
-        line = QHBoxLayout()
-        line.addWidget(self._new_switch(AppSettings.SCO_ITEM_TAGS))
-        line.addStretch()
+        _add_setting(settings, 0, self._size_label, self._size_combo, self._transparency_label,
+                     self._transparency_slider, self._transparency_value)
+        self._build_theme_rows(settings, 1)
+        # Preview Overlay ends the hotkey's row, so the box has no line under
+        # its settings for one button.
         self._sample_btn = QPushButton()
         self._sample_btn.setStyleSheet(f"font-weight: bold; padding: 5px {BUTTON_GAP}px;")
         self._sample_btn.clicked.connect(self.sample_requested)
         self._sample_left = 0
-        line.addWidget(self._sample_btn)
-        rows.addLayout(line)
+        self._build_hotkey_row(settings, 3, end=self._sample_btn)
+        rows.addLayout(settings)
+        rows.addWidget(self._hotkey_problem)
         rows.addStretch()
         return box
 
-    def _build_theme_rows(self, rows: QVBoxLayout) -> None:
+    def _build_theme_rows(self, settings: QGridLayout, row: int) -> None:
         """The overlay theme (#715): its own pick, Follow my ship, and the
-        theme when not in a ship."""
-        line = QHBoxLayout()
+        theme when not in a ship, as rows *row* and *row* + 1 of *settings*.
+        Scale tabs with window size when undocked sits under Follow my ship."""
         self._theme_label = QLabel()
-        line.addWidget(self._theme_label)
         self._theme_combo = self._picker(
             sco_themes.THEME_CHOICES, AppSettings.get_sco_theme(),
             lambda theme: self._save_pick(AppSettings.set_sco_theme, theme))
-        line.addWidget(self._theme_combo)
-        line.addSpacing(16)
         self._follow_ship = QCheckBox()
         self._follow_ship.setChecked(AppSettings.get_sco_theme_follow_ship())
         self._follow_ship.toggled.connect(self._on_follow_ship_toggled)
-        line.addWidget(self._follow_ship)
-        line.addStretch()
-        rows.addLayout(line)
-        line = QHBoxLayout()
+        _add_setting(settings, row, self._theme_label, self._theme_combo, self._follow_ship)
         self._not_in_ship_label = QLabel()
-        line.addWidget(self._not_in_ship_label)
         self._not_in_ship_combo = self._picker(
             sco_themes.NOT_IN_SHIP_CHOICES, AppSettings.get_sco_theme_not_in_ship(),
             lambda theme: self._save_pick(AppSettings.set_sco_theme_not_in_ship, theme))
-        line.addWidget(self._not_in_ship_combo)
-        line.addStretch()
-        rows.addLayout(line)
+        self._scale_with_window = QCheckBox()
+        self._scale_with_window.setChecked(AppSettings.get_sco_scale_with_window())
+        self._scale_with_window.toggled.connect(self._on_scale_with_window_toggled)
+        _add_setting(settings, row + 1, self._not_in_ship_label, self._not_in_ship_combo,
+                     self._scale_with_window)
 
     def _on_follow_ship_toggled(self, on: bool) -> None:
         AppSettings.set_sco_theme_follow_ship(on)
         self._sync_enabled()
+        self.options_changed.emit()
+
+    def _on_scale_with_window_toggled(self, on: bool) -> None:
+        AppSettings.set_sco_scale_with_window(on)
         self.options_changed.emit()
 
     def _name_themes(self) -> None:
@@ -1101,6 +1214,37 @@ class OverlayTab(QWidget):
                     text = sco_themes.theme_name(theme)
                 combo.setItemText(i, text)
 
+    def _on_position_picked(self, position: str) -> None:
+        self._save_pick(AppSettings.set_sco_drawer_position, position)
+
+    def _open_big_picture(self) -> None:
+        """A click on the picture: the same, larger, in a window of its own."""
+        if self._big_picture is None:
+            self._big_picture = BigPicture(self)
+            self._big_picture.picture.position_picked.connect(self._on_position_picked)
+        self._build_picture_drawer()
+        self._big_picture.open_on(self.screen())
+        self.refresh_picture()
+
+    def _want_picture_drawer(self) -> None:
+        """The picture shows the drawer as it comes without a real one. For
+        anything else it gets one, once the page has shown: that takes a third
+        of a second to build."""
+        if self.isVisible() and self._picture.wants_real():
+            QTimer.singleShot(0, self._build_picture_drawer)
+
+    def _build_picture_drawer(self) -> None:
+        if self._picture_drawer is None:
+            self._picture_drawer = PictureDrawer()
+            self.refresh_picture()
+
+    def refill_picture(self) -> None:
+        """What the drawer lists has changed (MainWindow says so, after a load
+        and with the Owned set): asked for again once a picture shows."""
+        self._picture_filled = False
+        if self.isVisible() or self._big_picture is not None and self._big_picture.isVisible():
+            self.refresh_picture()
+
     def refresh_picture(self) -> None:
         """Draw the picture as the overlay is set now, and light Reset scan
         area while there is something to reset (MainWindow calls this after the
@@ -1108,17 +1252,34 @@ class OverlayTab(QWidget):
         area = AppSettings.get_sco_scan_area()
         decoder_on = self._is_on(AppSettings.SCO_SCAN_DECODER)
         self._reset_area_btn.setEnabled(decoder_on and area != DEFAULT_AREA)
+        advanced = self._is_advanced()
         in_drawer = [
             name for name in (*SECTION_ICONS, LAYOUTS_TAB)
             if self._is_on(DRAWER_SECTION_PREFIX + name)
+            and (name != CONTROLS_TAB or self._game_controls.isChecked())
+            and name not in (COCKPIT_FOR if advanced else PAGES)
             and not (name in SECTION_ICONS
                      and self._places[DRAWER_SECTION_PREFIX + name].currentData())]
-        self._picture.show_settings(
-            position=AppSettings.get_sco_drawer_position(),
-            opacity=self._transparency_slider.opacity(), size=self._size_combo.currentData(),
-            area=area, tabs=in_drawer, decoder=decoder_on,
-            drawer=self._is_on(AppSettings.SCO_DRAWER), theme=self._theme_combo.currentData(),
-            on_hud=self._result_place_combo.currentData() != AppSettings.SCO_RESULT_PLACE_TAB)
+        pictures = [self._picture]
+        if self._big_picture is not None and self._big_picture.isVisible():
+            pictures.append(self._big_picture.picture)
+        drawer = self._picture_drawer
+        if drawer is not None and not self._picture_filled:
+            self._picture_filled = True
+            self.fill_wanted.emit(drawer)
+        for picture in pictures:
+            picture.real = drawer
+            picture.show_settings(
+                position=AppSettings.get_sco_drawer_position(),
+                opacity=self._transparency_slider.opacity(), size=self._size_combo.currentData(),
+                area=area, tabs=in_drawer, decoder=decoder_on,
+                drawer=self._is_on(AppSettings.SCO_DRAWER), theme=self._theme_combo.currentData(),
+                on_hud=self._shows_on_hud(), in_tab=decoder_on and self._shows_in_tab(),
+                watched=self._watched,
+                alerts=[name for name in ALERTS if self._is_on(ALERT_PREFIX + name)],
+                telemetry=self._read_telemetry.isChecked(),
+                controls=self._game_controls.isChecked())
+        self._want_picture_drawer()
 
     def set_sample_left(self, seconds: int) -> None:
         """The seconds the preview has left, as each one goes by, and 0 once it
@@ -1160,13 +1321,17 @@ class OverlayTab(QWidget):
     def _save_opacity(self) -> None:
         AppSettings.set_sco_panel_opacity(self._transparency_slider.opacity())
 
-    def _hotkey_row(self) -> QHBoxLayout:
+    def _build_hotkey_row(self, settings: QGridLayout, row: int,
+                          end: Optional[QWidget] = None) -> None:
         """The keys that open the drawer (one combination: a key with Ctrl, Alt
-        or Win, and Shift if wanted, or an F key or Pause alone), and, when they
-        cannot be used, why."""
+        or Win, and Shift if wanted, or an F key or Pause alone), as row *row*
+        of *settings* with *end* at its right end, and, when they cannot be
+        used, why (put under it by the caller)."""
         self._hotkey_label = QLabel()
         self._hotkey_edit = HotkeyEdit()
-        self._hotkey_edit.setFixedWidth(HOTKEY_EDIT_WIDTH)
+        # Never narrower than its size hint, and as wide as the drop-downs
+        # above it where they are wider.
+        self._hotkey_edit.setMinimumWidth(HOTKEY_EDIT_WIDTH)
         self._hotkey_edit.set_sequence(AppSettings.get_sco_drawer_hotkey())
         self._hotkey_edit.recorded.connect(self._on_hotkey_recorded)
         self._hotkey_edit.refused.connect(lambda: self.set_hotkey_problem(HOTKEY_UNSUPPORTED))
@@ -1176,12 +1341,8 @@ class OverlayTab(QWidget):
         # The box takes every key as the hotkey, so this is how it is emptied.
         self._hotkey_clear = RowButton(BUTTON_WIDTH)
         self._hotkey_clear.clicked.connect(self._hotkey_edit.clear_hotkey)
-        row = QHBoxLayout()
-        row.addWidget(self._hotkey_label)
-        row.addWidget(self._hotkey_edit)
-        row.addWidget(self._hotkey_clear)
-        row.addStretch()
-        return row
+        _add_setting(settings, row, self._hotkey_label, self._hotkey_edit, self._hotkey_clear,
+                     end=end)
 
     def _on_hotkey_recorded(self, sequence: str) -> None:
         AppSettings.set_sco_drawer_hotkey(sequence)
@@ -1246,26 +1407,39 @@ class OverlayTab(QWidget):
         and show the rest of the tab as the switches stand."""
         decoder_on = self._is_on(AppSettings.SCO_SCAN_DECODER)
         drawer_on = self._is_on(AppSettings.SCO_DRAWER)
+        # The tabs that the cockpit's pages take the place of now.
+        away = ({DRAWER_SECTION_PREFIX + name for name in COCKPIT_FOR}
+                if self._is_advanced() else set())
         for name, check in self._checks.items():
             for prefix, on in ((DRAWER_SECTION_PREFIX, drawer_on), (ALERT_PREFIX, decoder_on)):
                 if name.startswith(prefix):
-                    check.setEnabled(on)
+                    check.setEnabled(on and name not in away)
         for name, about in self._abouts.items():
-            about.setEnabled(drawer_on or not name.startswith(DRAWER_SECTION_PREFIX))
+            about.setEnabled(name not in away
+                             and (drawer_on or not name.startswith(DRAWER_SECTION_PREFIX)))
         for switch, combo in self._places.items():
-            for control in (combo, self._gears.get(switch)):
-                if control is not None:
-                    control.setEnabled(drawer_on and self._is_on(switch))
-        for widget in (self._set_area_btn, self._result_place_label, self._result_place_combo,
-                       self._size_label, self._size_combo,
-                       self._watching_label, self._watching, self._watch_btn):
+            combo.setEnabled(drawer_on and self._is_on(switch))
+        for switch, gear in self._gears.items():
+            # What one of those hides is hidden on the pages too, whether or not
+            # its own tab was on.
+            gear.setEnabled(drawer_on and (self._is_on(switch) or switch in away))
+        for widget in (self._set_area_btn, self._watching_label, self._watching, self._watch_btn):
             widget.setEnabled(decoder_on)
+        for widget in (self._result_place_label, self._result_place_combo):
+            widget.setEnabled(decoder_on and drawer_on and self._is_on(MINERALS_SWITCH))
+        for widget in (self._size_label, self._size_combo, self._checks[BIGGER_ALERT]):
+            widget.setEnabled(decoder_on and self._shows_on_hud())
+        self._show_decoder_about()
         # The sound picker hangs under the "Play sound" switch.
         for widget in (self._sound_combo, self._sound_preview):
             widget.setEnabled(decoder_on and self._is_on(SOUND_ALERT))
-        for widget in (self._checks[AppSettings.SCO_ITEM_TAGS], self._picture,
-                       self._picture_hint, self._hotkey_label, self._hotkey_edit):
+        for widget in (self._hotkey_label, self._hotkey_edit):
             widget.setEnabled(drawer_on)
+        # Without the drawer the picture has no circles, and still opens larger.
+        self._picture_hint.setText(tr(
+            "overlay.picture_hint" if drawer_on else "overlay.picture_enlarge"))
+        self._checks[AppSettings.SCO_ITEM_TAGS].setEnabled(
+            drawer_on and self._is_on(CRAFTING_SWITCH))
         following = self._follow_ship.isChecked()
         for widget in (self._not_in_ship_label, self._not_in_ship_combo):
             widget.setEnabled(following)
@@ -1276,14 +1450,30 @@ class OverlayTab(QWidget):
         self.refresh_picture()
         self._show_status()
 
+    def _is_advanced(self) -> bool:
+        """Whether the drawer has the cockpit's pages now."""
+        return self._read_telemetry.isChecked() and self._advanced.isChecked()
+
     def _sync_telemetry_links(self) -> None:
-        """Ship and Player have nothing to show without telemetry, so while it
-        is off their rows say so in place of where the tab sits."""
-        needed = not self._read_telemetry.isChecked()
+        """Ship and Player have nothing to show without telemetry, and Controls
+        nothing without Enable game controls either, so while what a tab needs
+        is off its row says so in place of where the tab sits. So it does while
+        the cockpit's pages are there instead of it."""
+        reading, sending = self._read_telemetry.isChecked(), self._game_controls.isChecked()
+        advanced = self._is_advanced()
+        for switch in (self._advanced, self._game_controls):
+            switch.setEnabled(reading)
+        self._advanced_tabs.setVisible(advanced)
+        self.tablet_box.set_controls_allowed(reading and sending)
         for switch, link in self._telemetry_links.items():
-            link.setVisible(needed)
-            for control in (self._places[switch], self._gears[switch]):
-                control.setVisible(not needed)
+            why = ("advanced_on" if advanced
+                   else "needs_controls" if switch == CONTROLS_SWITCH and not sending
+                   else "" if reading else "needs_telemetry")
+            link.setText(tr(f"overlay.{why}") if why else "")
+            link.setVisible(bool(why))
+            self._places[switch].setVisible(not why)
+            if switch in self._gears:           # what is hidden is on neither
+                self._gears[switch].setVisible(not why or advanced)
 
     def _shade(self, pair: tuple) -> str:
         """The one of a (bright, dark) pair of colors that shows on this theme."""
@@ -1295,7 +1485,7 @@ class OverlayTab(QWidget):
     def _sync_icons(self) -> None:
         """Each row's icon, in the theme's accent while it is on."""
         accent, greyed = QColor(get_title_color()), self._greyed()
-        for name in self._abouts:
+        for name in (*self._abouts, *PAGE_SWITCHES):
             check = self._checks[name]
             lit = check.isChecked() and check.isEnabled()
             icon = SHOWS_ICONS.get(name, name.removeprefix(DRAWER_SECTION_PREFIX))
@@ -1308,7 +1498,9 @@ class OverlayTab(QWidget):
 
     def _build_telemetry_box(self) -> FoldBox:
         """Game telemetry, folded: the Enable game telemetry switch (off by
-        default, this PC's own), its hint and the reader's status."""
+        default, this PC's own), its hint and the reader's status, and under
+        them Enable game controls and Enable tablet tabs on overlay with its tabs
+        (4.1.0, both off by default too)."""
         box = FoldBox()
         self._read_telemetry = QCheckBox()
         self._read_telemetry.setChecked(AppSettings.get_sco_read_telemetry())
@@ -1323,15 +1515,57 @@ class OverlayTab(QWidget):
         self._telemetry_status_label.setWordWrap(True)
         box.rows.addWidget(self._telemetry_status_label)
         self._build_passphrase_row(box.rows)
+        self._game_controls = QCheckBox()
+        self._game_controls.setChecked(AppSettings.get_sco_game_controls())
+        self._game_controls.toggled.connect(self._on_game_controls_toggled)
+        box.rows.addWidget(self._game_controls)
+        self._game_controls_hint = _secondary(11)
+        self._game_controls_hint.setStyleSheet(
+            f"font-size: 11px; margin-left: {CHECK_TEXT_INDENT}px;")
+        box.rows.addWidget(self._game_controls_hint)
+        self._build_advanced(box.rows)
         self._telemetry_status = "off" if not self._read_telemetry.isChecked() else "waiting"
         self._telemetry_cfg_failed: list = []
         self._passphrase_source = ""
         return box
 
+    def _build_advanced(self, box: QVBoxLayout) -> None:
+        """Enable tablet tabs on overlay, and while it is on a switch for each of
+        the tabs that brings, with where it sits."""
+        self._advanced = QCheckBox()
+        self._advanced.setChecked(AppSettings.get_sco_advanced_telemetry())
+        self._advanced.toggled.connect(self._on_advanced_toggled)
+        box.addWidget(self._advanced)
+        self._advanced_hint = _secondary(11)
+        self._advanced_hint.setStyleSheet(f"font-size: 11px; margin-left: {CHECK_TEXT_INDENT}px;")
+        box.addWidget(self._advanced_hint)
+        self._advanced_tabs = QWidget()
+        halves = self._page_halves = QHBoxLayout(self._advanced_tabs)
+        halves.setContentsMargins(CHECK_TEXT_INDENT, 0, 0, 0)
+        halves.setSpacing(PAGE_GAP)
+        for first in range(0, len(PAGES), PAGE_ROWS):
+            half = QGridLayout()
+            # Its own both ways: a layout with none takes that of the one it is in.
+            half.setHorizontalSpacing(PAGE_GAP // 2)
+            half.setVerticalSpacing(PAGE_ROW_GAP)
+            half.setColumnStretch(1, 1)
+            for row, page in enumerate(PAGES[first:first + PAGE_ROWS]):
+                check = self._new_switch(DRAWER_SECTION_PREFIX + page)
+                check.setIconSize(QSize(ROW_ICON, ROW_ICON))
+                half.addWidget(check, row, 0)
+                half.addWidget(self._tab_controls(page), row, 1)
+                half.setRowMinimumHeight(row, ROW_HEIGHT)
+            # One with fewer rows keeps them beside the other's.
+            half.setRowStretch(PAGE_ROWS, 1)
+            halves.addLayout(half, 1)
+        box.addWidget(self._advanced_tabs)
+
     def show_telemetry(self) -> None:
-        """Requires game telemetry: unfold the switch that turns it on."""
+        """Requires game telemetry, Replaced by the new tabs, or Requires game
+        controls: unfold the switch that is about."""
         self._telemetry_box.set_open(True)
-        self._read_telemetry.setFocus()
+        (self._read_telemetry if not self._read_telemetry.isChecked()
+         else self._advanced if self._is_advanced() else self._game_controls).setFocus()
         self._scroll_to(self._telemetry_box)
 
     def _build_passphrase_row(self, box: QVBoxLayout) -> None:
@@ -1385,9 +1619,24 @@ class OverlayTab(QWidget):
         if on:
             for name in TELEMETRY_SWITCHES:
                 self._checks[name].setChecked(True)
-        self._sync_telemetry_links()
+        self._sync_enabled()
         self._show_telemetry_status()
         self.read_telemetry_toggled.emit(on)
+
+    def _on_advanced_toggled(self, on: bool) -> None:
+        AppSettings.set_sco_advanced_telemetry(on)
+        self._sync_enabled()
+        self.options_changed.emit()
+
+    def _on_game_controls_toggled(self, on: bool) -> None:
+        """Enable game controls: its tab comes with it, as the telemetry tabs
+        come with Enable game telemetry, and can still be turned off."""
+        AppSettings.set_sco_game_controls(on)
+        if on:
+            self._checks[CONTROLS_SWITCH].setChecked(True)
+        self._sync_telemetry_links()
+        self.refresh_picture()
+        self.options_changed.emit()
 
     def set_telemetry_status(self, status: str, cfg_failed=()) -> None:
         """Show the reader's status (one of ``sco_telemetry.STATUSES``) and the

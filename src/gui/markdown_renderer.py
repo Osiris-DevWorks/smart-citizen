@@ -88,6 +88,10 @@ def _convert_markdown_inline(text: str) -> str:
     return text
 
 
+# A paragraph that is one picture and nothing else.
+_PICTURE_ALONE = re.compile(r"\s*<img [^>]*>\s*")
+
+
 def markdown_to_html(
     markdown_text: str,
     text_color: str = "#000000",
@@ -218,7 +222,13 @@ def markdown_to_html(
             if in_list:
                 html += f"</{list_type}>"
                 in_list = False
-            html += f"<p>{_convert_markdown_inline(line)}</p>"
+            inline = _convert_markdown_inline(line)
+            if _PICTURE_ALONE.fullmatch(inline):
+                # The body's line-height multiplies a picture's line too,
+                # leaving a gap under it as tall as the picture.
+                html += f'<p style="line-height: 100%;">{inline}</p>'
+            else:
+                html += f"<p>{inline}</p>"
             prev_blank = False
 
     if in_list:

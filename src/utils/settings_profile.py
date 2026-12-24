@@ -12,6 +12,9 @@ it solves: portable updates land in a fresh versioned folder with an empty
   SmartCitizen-Settings-Backup-{version}-{YYYYMMDD}.zip
   ├── manifest.json          # schema + app version + when + source mode + channels
   ├── settings.json          # every backend key/value, machine-specific keys stripped
+  ├── one-pc.json            # what belongs to one PC, by group (one_pc_settings.py)
+  ├── orders/                # the overlay's saved crafting orders
+  │   └── <name>.json
   └── overrides/
       ├── LIVE/user.ini       # the user's own string overrides, per channel
       └── PTU/user.ini
@@ -19,11 +22,18 @@ it solves: portable updates land in a fresh versioned folder with an empty
   Excluded on purpose:
     - the DataForge / base.ini **cache** (tens of MB, regenerates from the game)
     - **backups/** (historical safety-nets, not part of the current settings)
-    - machine-specific settings (SC install path, data-dir / cache overrides,
-      window geometry) — those must re-detect or stay local on the target PC.
+    - machine-specific settings (data-dir / cache overrides, window geometry)
+      — those stay local on the target PC.
       The exclusion of *settings* keys is the caller's job (it hands us an
       already-filtered dict via ``AppSettings.export_all_values``); this module
       only ever writes what it's given.
+
+  The game telemetry and tablet switches, the undocked tabs and the like
+  belong to one PC too, but a backup is mostly restored on that same PC, so
+  they travel in ``one-pc.json`` and Import Settings asks before it takes them
+  (#747). They are apart from ``settings.json`` because a version from before
+  that writes any setting it does not know: it reads past a file it does not
+  know, so ``SCHEMA_VERSION`` stays.
 
 This module owns the zip I/O and is deliberately **Qt-free and
 settings-free** (takes plain dicts + strings, returns plain data), so the
@@ -50,7 +60,10 @@ SCHEMA_VERSION = 1
 
 MANIFEST_NAME = "manifest.json"
 SETTINGS_NAME = "settings.json"
+ONE_PC_NAME = "one-pc.json"
 OVERRIDES_DIR = "overrides"
+ORDERS_DIR = "orders"
+ORDER_SUFFIX = ".json"
 
 SOURCE_MODE_PORTABLE = "portable"
 SOURCE_MODE_REGISTRY = "registry"
@@ -72,10 +85,14 @@ class ProfileContents:
     ``settings`` is the raw key/value dict (the caller decides which keys to
     actually apply — see ``AppSettings.import_values``). ``overrides`` maps a
     channel name (e.g. ``"LIVE"``) to that channel's ``user.ini`` text.
+    ``one_pc`` and ``orders`` are as raw: ``one_pc_settings.checked`` and
+    ``crafting_order.usable_orders`` say what of them can be used.
     """
 
     settings: dict[str, Any] = field(default_factory=dict)
     overrides: dict[str, str] = field(default_factory=dict)
+    one_pc: dict[str, Any] = field(default_factory=dict)
+    orders: dict[str, str] = field(default_factory=dict)
     schema_version: int = SCHEMA_VERSION
     app_version: str = ""
     exported_at: str = ""
@@ -107,6 +124,8 @@ def write_profile_zip(
     overrides: dict[str, str],
     app_version: str,
     source_mode: str,
+    one_pc: Optional[dict[str, Any]] = None,
+    orders: Optional[dict[str, str]] = None,
     now: Optional[datetime] = None,
 ) -> int:
     """Write a settings backup zip. Returns the number of entries written.
@@ -122,6 +141,9 @@ def write_profile_zip(
         source_mode: ``"portable"`` or ``"registry"`` — informational; import
             works regardless of which mode produced the zip (the settings keys
             are identical across modes).
+        one_pc: What belongs to one PC (``one_pc_settings.collect``). No file
+            for none.
+        orders: ``{name: text}`` of the saved crafting orders.
         now: Injectable timestamp for deterministic tests.
 
     Raises:
@@ -152,6 +174,13 @@ def write_profile_zip(
             json.dumps(settings, indent=2, sort_keys=True, ensure_ascii=False),
         )
         entries += 1
+        if one_pc:
+            zf.writestr(ONE_PC_NAME, json.dumps(
+                one_pc, indent=2, sort_keys=True, ensure_ascii=False))
+            entries += 1
+        for name, text in sorted((orders or {}).items()):
+            zf.writestr(f"{ORDERS_DIR}/{name}{ORDER_SUFFIX}", text)
+            entries += 1
         for channel, text in sorted(overrides.items()):
             # Forward slash inside the zip regardless of host OS (zip spec).
             zf.writestr(f"{OVERRIDES_DIR}/{channel}/user.ini", text)
@@ -162,6 +191,20 @@ def write_profile_zip(
         output_zip_path, entries, len(settings), len(overrides),
     )
     return entries
+
+
+def _read_settings(zf: zipfile.ZipFile, names: set[str], name: str) -> dict[str, Any]:
+    """The JSON object in the zip's file *name*: tolerate absence (empty) but
+    not corruption."""
+    if name not in names:
+        return {}
+    try:
+        loaded = json.loads(zf.read(name).decode("utf-8"))
+    except (ValueError, UnicodeDecodeError) as e:
+        raise InvalidProfileError(f"Backup settings are unreadable: {e}") from e
+    if not isinstance(loaded, dict):
+        raise InvalidProfileError(f"Backup {name} is not a JSON object.")
+    return loaded
 
 
 def read_profile_zip(zip_path) -> ProfileContents:
@@ -202,19 +245,19 @@ def read_profile_zip(zip_path) -> ProfileContents:
                 f"Update Smart Citizen, then import again."
             )
 
-        # settings.json — tolerate absence (empty settings) but not corruption.
-        settings: dict[str, Any] = {}
-        if SETTINGS_NAME in names:
-            try:
-                loaded = json.loads(zf.read(SETTINGS_NAME).decode("utf-8"))
-            except (ValueError, UnicodeDecodeError) as e:
-                raise InvalidProfileError(f"Backup settings are unreadable: {e}") from e
-            if isinstance(loaded, dict):
-                settings = loaded
-            else:
-                raise InvalidProfileError(
-                    "Backup settings.json is not a JSON object."
-                )
+        settings = _read_settings(zf, names, SETTINGS_NAME)
+        one_pc = _read_settings(zf, names, ONE_PC_NAME)
+
+        # orders/{name}.json — the name is checked where an order is saved
+        # (crafting_order.usable_orders), as only that knows what one may be.
+        orders: dict[str, str] = {}
+        for name in names:
+            if name.startswith(f"{ORDERS_DIR}/") and name.endswith(ORDER_SUFFIX):
+                order = name[len(ORDERS_DIR) + 1:-len(ORDER_SUFFIX)]
+                try:
+                    orders[order] = zf.read(name).decode("utf-8")
+                except (UnicodeDecodeError, OSError) as e:
+                    logger.warning("Skipping unreadable saved order %s: %s", name, e)
 
         # overrides/{channel}/user.ini — read each channel's text.
         overrides: dict[str, str] = {}
@@ -249,6 +292,8 @@ def read_profile_zip(zip_path) -> ProfileContents:
     return ProfileContents(
         settings=settings,
         overrides=overrides,
+        one_pc=one_pc,
+        orders=orders,
         schema_version=schema,
         app_version=str(manifest.get("app_version") or ""),
         exported_at=str(manifest.get("exported_at") or ""),
