@@ -193,6 +193,9 @@ class ScreenPicture(QWidget):
             button.setCheckable(True)
             button.setChecked(mode == MINERALS_MODES[0])
             row.addWidget(button, 1)
+        # The gap the drawer's page leaves under them is its layout's spacing,
+        # which is the style's.
+        self._sub_tab_gap = QVBoxLayout(QWidget(self._frame))
         self._watched = self._alerts = frozenset()
         self._over: Optional[str] = None
         self._pressed = False
@@ -555,7 +558,9 @@ class ScreenPicture(QWidget):
         switch, a scan's result where that shows there, the search and the
         minerals with their boxes, all where that tab has them."""
         right = DRAWER_PANEL_WIDTH - 10
-        shift = self._draw_sub_tabs(p, colors, QPoint(10, 14), right - 10) + 5
+        # Under them, as far as the drawer's own layout puts its Scan page.
+        shift = (self._draw_sub_tabs(p, colors, QPoint(10, 14), right - 10)
+                 + self._sub_tab_gap.spacing())
         p.save()
         p.translate(0, shift)
         self._draw_scan_page(p, colors, bottom - shift)
