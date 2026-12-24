@@ -584,7 +584,7 @@ class GameTelemetryWorker(QThread):
     * ``STATUS_UNREADABLE``: the game answers, but with frames none of which
       this version can read for ``UNREADABLE_AFTER_S``, or without the one
       call it reads (gRPC's UNIMPLEMENTED): the game's telemetry changed.
-    * ``STATUS_PASSPHRASE``: the game refused every passphrase there was
+    * ``STATUS_REFUSED``: the game refused every passphrase there was
       (gRPC's UNAUTHENTICATED or PERMISSION_DENIED; none at all counts too).
     * ``STATUS_NO_READER``: grpcio could not be loaded; the worker then ends.
 
@@ -810,9 +810,10 @@ class GameTelemetryWorker(QThread):
         if self._passphrases is not None:
             try:
                 found = [(str(source), phrase) for source, phrase in self._passphrases() if phrase]
-            except Exception as e:
-                logger.warning("Game telemetry: could not read the passphrase "
-                               f"({type(e).__name__})")
+            except Exception:
+                # Nothing about the passphrase is logged, not even a failure
+                # to read it: the status line says what the player needs.
+                pass
         found.sort(key=lambda pair: pair[1] != self._accepted)
         return found or [("", None)]
 
@@ -838,7 +839,7 @@ class GameTelemetryWorker(QThread):
 
     def run(self):
         from src.gui.sco_telemetry import (
-            STATUS_LIVE, STATUS_NO_FEED, STATUS_NO_READER, STATUS_PASSPHRASE, STATUS_UNREADABLE,
+            STATUS_LIVE, STATUS_NO_FEED, STATUS_NO_READER, STATUS_REFUSED, STATUS_UNREADABLE,
             STATUS_WAITING,
         )
         from src.utils.game_controls import shown_readings
@@ -906,8 +907,7 @@ class GameTelemetryWorker(QThread):
                         to_try = []
                         self._accepted = passphrase
                         self._source = source
-                        how = f", passphrase from {source}" if source else ""
-                        logger.info(f"Game telemetry: reading the feed at {self._address}{how}")
+                        logger.info(f"Game telemetry: reading the feed at {self._address}")
                         self.passphrase_source.emit(source)
                         self._say(STATUS_LIVE)
                     # What the Controls tab shows goes out with its frame, so
@@ -930,11 +930,9 @@ class GameTelemetryWorker(QThread):
                         if passphrase == self._accepted:
                             self._accepted = None
                         if not to_try:
-                            # Every passphrase there was is refused.
-                            if self._status != STATUS_PASSPHRASE:
-                                logger.warning("Game telemetry: Star Citizen refused the "
-                                               "telemetry passphrase")
-                            self._say(STATUS_PASSPHRASE)
+                            # Every passphrase there was is refused. The
+                            # status says so; the log says nothing of it.
+                            self._say(STATUS_REFUSED)
                     elif code == "UNIMPLEMENTED":
                         # Something answers, but without the call read here.
                         if self._status != STATUS_UNREADABLE:

@@ -202,6 +202,10 @@
       "ht": "",
       "at": "開啟測試者的測試計劃：本次版本更新內容的檢查清單，帶進度跟蹤，並可提交報告。"
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "查看此版本 Smart Citizen 的更新內容。"
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "切換到簡化的單按鈕檢視。"
@@ -2562,6 +2566,22 @@
       "ht": "",
       "at": "關閉"
     },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Smart Citizen {version} 新功能"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen 將永遠免費。捐贈用於程式碼簽章、每次修補後的更新以及其他營運費用。"
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris 與 ODW 團隊 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "支持 Smart Citizen"
+    },
     "nothing_to_reset_title": {
       "ht": "",
       "at": "沒有可重置的內容"
@@ -4450,6 +4470,18 @@
       "ht": "",
       "at": "最近"
     },
+    "result_place": {
+      "ht": "",
+      "at": "顯示結果"
+    },
+    "result_place_hud_tip": {
+      "ht": "",
+      "at": "在 HUD 上掃描數值的下方顯示解碼結果。"
+    },
+    "result_place_tab_tip": {
+      "ht": "",
+      "at": "在這裡，即礦物分頁中顯示解碼結果。"
+    },
     "finder_no_location": {
       "ht": "",
       "at": "要依距離排序，請在商品分頁設定「我在」，或開啟「啟用遊戲遙測」。"
@@ -6039,6 +6071,22 @@
     "scan_decoder_about": {
       "ht": "",
       "at": "讀取掃描訊號，並在數字下方顯示礦藏類型和數量。"
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "讀取掃描訊號，並在礦物分頁中顯示礦床類型與數量。"
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "在 HUD 上"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "在分頁中"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "解碼結果的顯示位置：HUD 上掃描數值的下方，或浮層的礦物分頁，適合把該分頁放在另一台螢幕上時使用。"
     },
     "set_scan_area": {
       "ht": "",

@@ -2968,3 +2968,80 @@ def test_nearest_falls_back_to_the_commodity_tabs_im_at(qapp, finder_cheapest, m
     # The shop in the same city is Here even with a trade terminal as the start.
     assert drawer._finder_tree.topLevelItem(0).child(0).text(0) == (
         "CenterMass, Area 18: 4,757 aUEC · Here")
+
+
+# -- where the decoded result shows: On HUD or In Tab (#746) -------------------
+
+def test_in_tab_shows_the_result_in_the_minerals_tab_not_on_the_hud(qapp):
+    overlay = _running_overlay()
+    line = overlay.drawer.scan_result
+    try:
+        assert overlay.result_place() == "hud" and line.isHidden()
+        overlay.set_result_place("tab")
+        _shown(overlay, 10200)                                  # 3 × Lindinium, watched
+        assert overlay.label.isHidden() and not line.isHidden()
+        assert line._label.text() == format_matches(decode_signature(10200))
+        # The same alerts as on the HUD, on the tab's line.
+        assert line.glowing and line._flash_timer.isActive()
+        # It stays a line in the tab: no window, and never moved to the anchor.
+        assert not line.isWindow() and line.parentWidget() is not None
+        overlay.set_result_place("hud")                         # what shows moves along
+        assert line.isHidden()
+        _shown(overlay, 7200)
+        assert not overlay.label.isHidden() and line.isHidden()
+    finally:
+        overlay.stop()
+    assert line.isHidden() and overlay.label.isHidden()
+
+
+def test_in_tab_a_repeat_does_not_flash_again_while_the_drawer_is_shut(qapp):
+    """The line counts as showing while the drawer is shut, so each capture
+    of the same reading is no fresh one: no flash or sound every tick."""
+    overlay = _running_overlay()
+    overlay.set_result_place("tab")
+    line = overlay.drawer.scan_result
+    try:
+        assert not overlay.drawer.is_open()
+        _shown(overlay, 10200)
+        line._stop_flash()
+        from PyQt6.QtCore import QPoint
+        overlay._on_reading(10200, QPoint(500, 300))
+        assert not line._flash_timer.isActive()
+    finally:
+        overlay.stop()
+
+
+def test_the_drawer_pick_and_the_overlay_tab_pick_stay_in_step(qapp):
+    drawer = BlueprintDrawer()
+    picked = []
+    drawer.result_place_picked.connect(picked.append)
+    buttons = drawer._result_place_buttons
+    assert buttons["hud"].isChecked() and not buttons["tab"].isChecked()
+    buttons["tab"].click()
+    assert picked == ["tab"] and drawer.result_place == "tab" and buttons["tab"].isChecked()
+    drawer.set_result_place("hud")                              # mirrored: no echo
+    assert picked == ["tab"] and buttons["hud"].isChecked()
+    drawer.set_scan_decoder(False)                              # greyed out with the decoder
+    assert not any(b.isEnabled() for b in buttons.values())
+    drawer.set_scan_decoder(True)
+    assert all(b.isEnabled() for b in buttons.values())
+
+
+def test_the_overlay_passes_on_the_drawers_pick(qapp):
+    overlay = ScoOverlay()
+    picked = []
+    overlay.result_place_picked.connect(picked.append)
+    overlay.drawer._result_place_buttons["tab"].click()
+    assert picked == ["tab"] and overlay.result_place() == "tab"
+
+
+def test_the_sample_shows_where_the_pick_puts_results(qapp):
+    overlay = ScoOverlay()
+    overlay.set_reader(None)
+    overlay.set_result_place("tab")
+    try:
+        overlay.show_sample()
+        assert overlay.label.isHidden() and not overlay.drawer.scan_result.isHidden()
+    finally:
+        overlay.hide_sample()
+    assert overlay.drawer.scan_result.isHidden()

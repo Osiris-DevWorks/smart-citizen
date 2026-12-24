@@ -86,6 +86,7 @@ class TestShownOncePerVersion:
         calls.version = "9.9.9"
         monkeypatch.setattr(version, "get_version", lambda: calls.version)
         stub = SimpleNamespace(markdown_to_html=lambda md: f"<html>{md}</html>")
+        stub.show_whats_new = lambda: MainWindow.show_whats_new(stub)
         calls.run = lambda: MainWindow._maybe_show_whats_new(stub)
         return calls
 
@@ -142,7 +143,77 @@ def test_dialog_builds(qapp):
 
     dlg = WhatsNewDialog(None, version="9.9.9", notes_html="<p>hi</p>")
     assert dlg.windowTitle() == "What's New"
+    assert dlg.heading.text() == "What's New in Smart Citizen 9.9.9"
     dlg.deleteLater()
+
+
+def test_the_x_closes_the_dialog(qapp):
+    from src.gui.whats_new_dialog import WhatsNewDialog
+
+    dlg = WhatsNewDialog(None, version="9.9.9", notes_html="<p>hi</p>")
+    dlg.show()
+    dlg.close_button.click()
+    assert not dlg.isVisible() and dlg.result() == dlg.DialogCode.Accepted
+    dlg.deleteLater()
+
+
+def test_support_button_opens_the_donation_page(qapp, monkeypatch):
+    from src.gui import whats_new_dialog
+
+    opened = []
+    monkeypatch.setattr(whats_new_dialog.QDesktopServices, "openUrl",
+                        lambda url: opened.append(url.toString()))
+    dlg = whats_new_dialog.WhatsNewDialog(None, version="9.9.9", notes_html="")
+    assert dlg.support_button.text() == "Support Smart Citizen"
+    assert "running costs" in dlg.support_text.text()
+    assert "Osiris &amp; the ODW team" in dlg.support_text.text()
+    dlg.support_button.click()
+    assert opened == [whats_new_dialog.DONATION_URL]
+    dlg.deleteLater()
+
+
+def test_support_text_is_escaped(qapp, monkeypatch):
+    """A translation with < or & cannot break the label's rich text."""
+    from src.gui import whats_new_dialog
+
+    monkeypatch.setattr(whats_new_dialog, "tr", lambda key, **kw: "<b>&")
+    dlg = whats_new_dialog.WhatsNewDialog(None, version="9.9.9", notes_html="")
+    assert "<b>&" not in dlg.support_text.text()
+    assert "&lt;b&gt;&amp;" in dlg.support_text.text()
+    dlg.deleteLater()
+
+
+def test_footer_and_dialog_share_one_donation_link():
+    from pathlib import Path
+    from src.gui.whats_new_dialog import DONATION_URL
+
+    root = Path(__file__).resolve().parent.parent
+    for path in (root / "src").rglob("*.py"):
+        if path.name != "whats_new_dialog.py":
+            assert DONATION_URL not in path.read_text(encoding="utf-8"), path
+
+
+def test_more_menu_reopens_whats_new(tmp_profile, notes_dir, monkeypatch):
+    """More > What's New shows the notes again and records nothing."""
+    shown = []
+
+    class FakeDialog:
+        def __init__(self, parent, version, notes_html):
+            shown.append(version)
+
+        def exec(self):
+            return 0
+
+    monkeypatch.setattr(main_window, "WhatsNewDialog", FakeDialog)
+    monkeypatch.setattr(version, "get_version", lambda: "9.9.9")
+    (notes_dir / "9.9.9-RELEASE-NOTES.md").write_text(NOTES, encoding="utf-8")
+    stub = SimpleNamespace(markdown_to_html=lambda md: md)
+    AppSettings.set_whats_new_seen_version("9.9.9")
+    assert MainWindow.show_whats_new(stub) is True
+    assert MainWindow.show_whats_new(stub) is True
+    assert shown == ["9.9.9", "9.9.9"]
+    (notes_dir / "9.9.9-RELEASE-NOTES.md").unlink()
+    assert MainWindow.show_whats_new(stub) is False
 
 
 def test_pictures_point_at_their_bundled_copies_or_are_left_out(tmp_path, monkeypatch):

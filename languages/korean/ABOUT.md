@@ -64,6 +64,10 @@ Smart Citizen은 다음의 업스트림 도구도 함께 번들로 제공합니�
 
 - [**Osiris-DevWorks/odw-fast-unp4k**](https://github.com/Osiris-DevWorks/odw-fast-unp4k) — `Data.p4k`를 압축 해제하고 DataForge를 XML로 변환하는 데 사용되는 `unp4k.exe`와 `unforge.exe`입니다. 병렬 추출 및 기타 성능 개선을 더한, 원본 [**dolkensp/unp4k**](https://github.com/dolkensp/unp4k)의 포크입니다.
 
+오버레이의 함선 이미지는 다음에서 제공됩니다:
+
+- [**Starjump Fleetviewer**](https://hangar.link/fleet/canvas) — 오버레이의 함선 탭이 실드 표시 안에 그리는 함선 렌더로, Starjump 팀이 호의로 제공해 주었습니다.
+
 영어가 아닌 게임 텍스트는 커뮤니티 번역입니다:
 
 - [**Dymerz/StarCitizen-Localization**](https://github.com/Dymerz/StarCitizen-Localization) — 프랑스어, 브라질 포르투갈어, 이탈리아어, 터키어 언어 옵션을 지원하는 커뮤니티 유지 관리 `global.ini` 번역입니다. 실제 작업은 그들의 번역가들이 하며, 저희는 그저 전달할 뿐입니다.

@@ -77,7 +77,7 @@ def test_the_wheel_scrolls_the_tab_over_every_drop_down(qapp, json_backend, tmp_
 
     from src.gui.combo_box import NoScrollComboBox
     combos = OverlayTab().findChildren(QComboBox)
-    assert len(combos) == 19 and all(isinstance(c, NoScrollComboBox) for c in combos)
+    assert len(combos) == 20 and all(isinstance(c, NoScrollComboBox) for c in combos)
 
 
 def test_option_defaults_reach_settings_backups(json_backend):
@@ -640,6 +640,7 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
     from src.gui.main_window import MainWindow
 
     AppSettings.set_sco_label_size("large")
+    AppSettings.set_sco_result_place("tab")                      # #746
     AppSettings.set_sco_drawer_hotkey("Ctrl+Shift+O")
     got = {}
     overlay = SimpleNamespace(
@@ -648,6 +649,7 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
                                set_hidden_readings=lambda h: got.setdefault("readings", h),
                                set_controls_allowed=lambda *on: got.setdefault("controls", on)),
         set_label_size=lambda s: got.setdefault("size", s),
+        set_result_place=lambda p: got.setdefault("place", p),
         set_scan_area=lambda a: got.setdefault("area", a),
         set_alert_sound=lambda s: got.setdefault("sound", s),
         set_drawer_hotkey=lambda h: got.setdefault("hotkey", h),
@@ -664,6 +666,7 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
         _apply_sco_panel_opacity=lambda p: got.setdefault("opacity", p)))
     assert (got["size"], got["hotkey"], got["sound"]) == ("large", "Ctrl+Shift+O", "default")
     assert got["opacity"] == 45                                  # #634
+    assert got["place"] == "tab"                                 # #746
     assert got["readings"] == {"ship.power"}                     # Select readings
     assert got["theme"] == ("drake", True, "overlay")
     assert got["scale"] is True
@@ -680,3 +683,25 @@ def test_channel_switch_restarts_the_live_watch(monkeypatch):
     main_window.MainWindow._on_channel_changed(me, "PTU")
     me._stop_sco_log_watcher.assert_called_once_with()
     me._apply_sco_options.assert_called_once_with()
+
+
+def test_the_result_place_picker_saves_and_mirrors(qapp, json_backend, tmp_path):
+    """On HUD / In Tab (#746): saved from the tab, mirrored from the drawer,
+    and the scan decoder's line says where its result shows."""
+    from src.utils import i18n
+    i18n.set_language("english")
+    tab = OverlayTab()
+    combo = tab._result_place_combo
+    about = tab._abouts[AppSettings.SCO_SCAN_DECODER]
+    assert combo.currentData() == "hud" and "below the number" in about.text()
+    assert [combo.itemText(i) for i in range(combo.count())] == ["On HUD", "In Tab"]
+    changed = []
+    tab.options_changed.connect(lambda: changed.append(True))
+    combo.setCurrentIndex(combo.findData("tab"))
+    assert AppSettings.get_sco_result_place() == "tab" and changed
+    assert "Minerals tab" in about.text()
+    changed.clear()
+    tab.set_result_place("hud")
+    assert combo.currentData() == "hud" and not changed and "below the number" in about.text()
+    tab.set_option(AppSettings.SCO_SCAN_DECODER, False)
+    assert not combo.isEnabled()

@@ -55,7 +55,7 @@ from src.utils.game_profile import PROFILE_ATTRIBUTES
 from src.utils.i18n import tr
 from src.utils.json_settings import JsonSettings
 from src.utils.sc_telemetry import (
-    PASSPHRASE_ATTRIBUTE, PASTED_SOURCE, POWER_SYSTEMS, Message, PlayerState, ShipState,
+    PASTED_SOURCE, POWER_SYSTEMS, TELEMETRY_ATTRIBUTE, Message, PlayerState, ShipState,
     TelemetrySnapshot, enc_int, enc_str, wire_fields,
 )
 from src.utils.settings import AppSettings
@@ -440,10 +440,10 @@ class TestTheGamesOwnOption:
     while that is off is written nowhere, so its profile says."""
 
     @pytest.mark.parametrize("values, off", [
-        ({ACTIONS_OPTION: "1", PASSPHRASE_ATTRIBUTE: "a phrase"}, False),
-        ({ACTIONS_OPTION: "0", PASSPHRASE_ATTRIBUTE: "a phrase"}, True),
+        ({ACTIONS_OPTION: "1", TELEMETRY_ATTRIBUTE: "a phrase"}, False),
+        ({ACTIONS_OPTION: "0", TELEMETRY_ATTRIBUTE: "a phrase"}, True),
         # An option nobody changed is left out, and this one starts off.
-        ({PASSPHRASE_ATTRIBUTE: "a phrase"}, True),
+        ({TELEMETRY_ATTRIBUTE: "a phrase"}, True),
         # Telemetry was never on here: nothing to go by.
         ({"Other": "1"}, False),
     ])
@@ -456,8 +456,8 @@ class TestTheGamesOwnOption:
 
     def test_the_channel_whose_passphrase_the_game_took(self, settings, tmp_profile):
         install = tmp_profile / "StarCitizen"
-        _profile(install / "LIVE", **{PASSPHRASE_ATTRIBUTE: "one", ACTIONS_OPTION: "1"})
-        _profile(install / "PTU", **{PASSPHRASE_ATTRIBUTE: "two"})
+        _profile(install / "LIVE", **{TELEMETRY_ATTRIBUTE: "one", ACTIONS_OPTION: "1"})
+        _profile(install / "PTU", **{TELEMETRY_ATTRIBUTE: "two"})
         assert not MainWindow._game_actions_off("LIVE")
         assert MainWindow._game_actions_off("PTU")
         # A pasted one, or none: the open channel's.
