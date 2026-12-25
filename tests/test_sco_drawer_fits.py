@@ -29,6 +29,7 @@ from src.utils.sc_telemetry import (
     TelemetrySnapshot,
 )
 from tests.test_sco_order import ARMOR, RIFLE, _index
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = pytest.mark.unit
 
@@ -117,7 +118,7 @@ def too_wide(drawer, name: str) -> list:
 
 
 @pytest.mark.parametrize("look", THEMES)
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_every_tab_fits(made, language, look):
     drawer = made(language, look)
     found = []

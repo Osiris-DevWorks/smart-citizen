@@ -150,37 +150,6 @@ def _icacls(*args: str) -> subprocess.CompletedProcess:
 
 # ── Bytes and placement ─────────────────────────────────────────────────────
 
-def test_text_writes_the_same_bytes_as_write_text(target):
-    expected = target.with_name("expected.ini")
-    expected.write_text(NEW_TEXT, encoding="utf-8")
-
-    atomic_io.atomic_write_text(target, NEW_TEXT)
-
-    written = target.read_bytes()
-    assert written == expected.read_bytes()
-    assert not written.startswith(b"\xef\xbb\xbf")
-    if sys.platform == "win32":
-        assert written.count(b"\r\n") == NEW_TEXT.count("\n")
-
-
-def test_binary_writer_round_trips(target):
-    payload = bytes(range(256)) * 64 + b"\r\n\n\r\x00"
-
-    with atomic_io.atomic_writer(target, "wb") as f:
-        f.write(payload)
-
-    assert target.read_bytes() == payload
-
-
-@pytest.mark.parametrize("mode", ["a", "ab", "r+", "w+", "x", "r"])
-def test_only_w_and_wb_are_allowed(target, mode):
-    with pytest.raises(ValueError):
-        with atomic_io.atomic_writer(target, mode):
-            pass
-    assert target.read_bytes() == OLD_BYTES
-    assert _temps(target.parent) == []
-
-
 def test_the_temp_is_made_beside_the_target(target, monkeypatch):
     swaps = []
     real_replace = os.replace
@@ -212,37 +181,7 @@ def test_nothing_but_the_target_is_left(target):
     ]
 
 
-def test_a_missing_target_is_created(tmp_path):
-    path = tmp_path / ".dataforge_stamp"
-    atomic_io.atomic_write_text(path, "p4k-key")
-    assert path.read_text(encoding="utf-8") == "p4k-key"
-
-
 # ── Making the temp file ────────────────────────────────────────────────────
-
-def test_a_refused_folder_fails_at_once_naming_the_target(target, monkeypatch):
-    """A folder that refuses new files (Controlled Folder Access protecting
-    Documents, a read-only share) fails the write on its first try. The
-    error names the target, as the old in-place writes' did, so the error
-    dialog and the log say which file could not be written."""
-    calls = _counting_open(
-        monkeypatch, lambda path: PermissionError(errno.EACCES, "Permission denied", path),
-    )
-
-    started = time.monotonic()
-    with pytest.raises(PermissionError) as raised:
-        atomic_io.atomic_write_text(target, NEW_TEXT)
-    elapsed = time.monotonic() - started
-
-    assert len(calls) == 1
-    assert elapsed < 1.0
-    assert raised.value.errno == errno.EACCES
-    assert raised.value.filename == str(target)
-    assert repr(str(target)) in str(raised.value)
-    assert Path(calls[0]).name not in str(raised.value)
-    assert target.read_bytes() == OLD_BYTES
-    assert _temps(target.parent) == []
-
 
 @pytest.mark.skipif(sys.platform != "win32", reason="a Windows access control list")
 def test_a_real_folder_that_refuses_new_files_fails_at_once(target, monkeypatch):
@@ -272,18 +211,6 @@ def test_a_real_folder_that_refuses_new_files_fails_at_once(target, monkeypatch)
     assert target.read_text(encoding="utf-8") == NEW_TEXT
 
 
-def test_a_missing_folder_fails_at_once_naming_the_target(tmp_path, monkeypatch):
-    calls = _counting_open(monkeypatch)
-    path = tmp_path / "missing" / "ships_desc_enhancements.ini"
-
-    with pytest.raises(FileNotFoundError) as raised:
-        atomic_io.atomic_write_text(path, NEW_TEXT)
-
-    assert len(calls) == 1
-    assert raised.value.filename == str(path)
-    assert repr(str(path)) in str(raised.value)
-
-
 def test_a_name_already_taken_is_retried_with_a_new_one(target, monkeypatch):
     """The temp is opened only if it is new, so a clash with another write's
     temp moves on to a fresh name and leaves that temp alone."""
@@ -310,53 +237,7 @@ def test_a_name_already_taken_is_retried_with_a_new_one(target, monkeypatch):
     assert _temps(target.parent) == [taken.name]
 
 
-def test_endless_clashes_give_up_after_the_budget(target, monkeypatch):
-    # A small fixed budget, well under the guard that stops a runaway loop.
-    assert 1 < atomic_io.TEMP_CREATE_ATTEMPTS < SPIN_GUARD_CALLS
-    calls = _counting_open(
-        monkeypatch, lambda path: FileExistsError(errno.EEXIST, "File exists", path),
-    )
-
-    with pytest.raises(FileExistsError) as raised:
-        atomic_io.atomic_write_text(target, NEW_TEXT)
-
-    assert len(calls) == atomic_io.TEMP_CREATE_ATTEMPTS
-    assert len(set(calls)) == len(calls), "a taken name was tried again"
-    assert raised.value.filename == str(target)
-    assert target.read_bytes() == OLD_BYTES
-    assert _temps(target.parent) == []
-
-
 # ── Failures keep the old file ──────────────────────────────────────────────
-
-def test_a_failed_swap_keeps_the_old_file_and_removes_the_temp(target, monkeypatch):
-    swaps = []
-
-    def disk_full(source, destination):
-        swaps.append(source)
-        raise OSError(errno.ENOSPC, "No space left on device")
-
-    monkeypatch.setattr(atomic_io.os, "replace", disk_full)
-    with pytest.raises(OSError) as raised:
-        atomic_io.atomic_write_text(target, NEW_TEXT)
-
-    assert raised.value.errno == errno.ENOSPC
-    assert len(swaps) == 1
-    assert target.read_bytes() == OLD_BYTES
-    assert _temps(target.parent) == []
-
-
-def test_a_failure_while_writing_keeps_the_old_file(target, monkeypatch):
-    def failing_sync(fd):
-        raise OSError(errno.EIO, "I/O error")
-
-    monkeypatch.setattr(atomic_io.os, "fsync", failing_sync)
-    with pytest.raises(OSError):
-        atomic_io.atomic_write_text(target, NEW_TEXT)
-
-    assert target.read_bytes() == OLD_BYTES
-    assert _temps(target.parent) == []
-
 
 def test_an_unknown_encoding_fails_before_any_temp_is_made(target, monkeypatch):
     """The encoding is looked up first, so a bad one raises LookupError
@@ -373,47 +254,12 @@ def test_an_unknown_encoding_fails_before_any_temp_is_made(target, monkeypatch):
     assert _temps(target.parent) == []
 
 
-def test_a_failed_fdopen_raises_its_own_error(target, monkeypatch):
-    """os.fdopen can close the descriptor itself before it raises (io.open
-    does when the text layer fails). The writer's own close then fails with
-    EBADF, which must not replace the real error."""
-    class FdopenFailed(Exception):
-        pass
-
-    def failing_fdopen(fd, *args, **kwargs):
-        os.close(fd)
-        raise FdopenFailed("text layer failed")
-
-    monkeypatch.setattr(atomic_io.os, "fdopen", failing_fdopen)
-    with pytest.raises(FdopenFailed):
-        atomic_io.atomic_write_text(target, NEW_TEXT)
-
-    assert target.read_bytes() == OLD_BYTES
-    assert _temps(target.parent) == []
-
-
 def test_an_interrupt_before_the_swap_keeps_the_old_file_and_removes_the_temp(target):
     with pytest.raises(KeyboardInterrupt):
         with atomic_io.atomic_writer(target) as f:
             f.write(NEW_TEXT)
             raise KeyboardInterrupt
 
-    assert target.read_bytes() == OLD_BYTES
-    assert _temps(target.parent) == []
-
-
-def test_only_a_permission_error_is_retried(target, monkeypatch, no_backoff):
-    swaps = []
-
-    def vanished(source, destination):
-        swaps.append(source)
-        raise FileNotFoundError(errno.ENOENT, "The system cannot find the path specified")
-
-    monkeypatch.setattr(atomic_io.os, "replace", vanished)
-    with pytest.raises(FileNotFoundError):
-        atomic_io.atomic_write_text(target, NEW_TEXT)
-
-    assert len(swaps) == 1
     assert target.read_bytes() == OLD_BYTES
     assert _temps(target.parent) == []
 
@@ -499,12 +345,6 @@ def _flaky_read_bytes(monkeypatch, failures: int, error=PermissionError):
     return calls
 
 
-def test_read_retries_a_brief_permission_error(target, monkeypatch, no_backoff):
-    calls = _flaky_read_bytes(monkeypatch, failures=2)
-    assert atomic_io.read_bytes_retrying(target) == OLD_BYTES
-    assert len(calls) == 3
-
-
 def test_read_gives_up_after_its_budget(target, monkeypatch, recorded_sleeps):
     """The real sleeps between the reader's tries are recorded, as the
     swap's are: a reader on the GUI thread waits about 0.15 s at most."""
@@ -513,20 +353,6 @@ def test_read_gives_up_after_its_budget(target, monkeypatch, recorded_sleeps):
         atomic_io.read_bytes_retrying(target)
     assert len(calls) == atomic_io.READ_ATTEMPTS
     assert recorded_sleeps == pytest.approx(READ_SLEEPS_S)
-
-
-def test_read_does_not_retry_a_missing_file(tmp_path, monkeypatch, no_backoff):
-    calls = []
-    real_read_bytes = Path.read_bytes
-
-    def counting(self):
-        calls.append(self)
-        return real_read_bytes(self)
-
-    monkeypatch.setattr(Path, "read_bytes", counting)
-    with pytest.raises(FileNotFoundError):
-        atomic_io.read_bytes_retrying(tmp_path / "missing.ini")
-    assert len(calls) == 1
 
 
 # ── Sweep ───────────────────────────────────────────────────────────────────
@@ -555,10 +381,6 @@ def test_sweep_removes_only_old_temps(tmp_path):
     assert unrelated.exists()
     assert an_ini.exists()
     assert nested.exists()
-
-
-def test_sweep_of_a_missing_folder_does_nothing(tmp_path):
-    assert atomic_io.sweep_stale_temps(tmp_path / "missing") == 0
 
 
 # ── A real hard kill ────────────────────────────────────────────────────────

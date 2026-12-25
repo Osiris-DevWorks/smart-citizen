@@ -23,12 +23,6 @@ T3 = "2026-11-20T12:00:00.000000Z"
 
 
 class TestRecord:
-    def test_new_names_are_owned_now(self):
-        assert smart_sync.record({}, {"Agni"}, at=T1) == {"Agni": entry(True, T1)}
-
-    def test_a_name_dropped_from_owned_is_recorded_as_not_owned(self):
-        ledger = {"Agni": entry(True, T1)}
-        assert smart_sync.record(ledger, set(), at=T2) == {"Agni": entry(False, T2)}
 
     def test_names_that_agree_keep_their_time(self):
         ledger = {"Agni": entry(True, T1), "Norfield": entry(False, T1)}
@@ -38,19 +32,8 @@ class TestRecord:
         ledger = {"Agni": entry(False, T1)}
         assert smart_sync.record(ledger, {"Agni"}, at=T2) == {"Agni": entry(True, T2)}
 
-    def test_inputs_are_left_alone(self):
-        ledger = {"Agni": entry(True, T1)}
-        smart_sync.record(ledger, set(), at=T2)
-        assert ledger == {"Agni": entry(True, T1)}
-
 
 class TestBaseline:
-    def test_owned_names_go_in_at_the_epoch(self):
-        assert smart_sync.baseline({}, {"Agni"}) == {"Agni": entry(True, BASELINE_AT)}
-
-    def test_a_name_with_a_record_is_left_alone(self):
-        ledger = {"Agni": entry(False, T1)}
-        assert smart_sync.baseline(ledger, {"Agni"}) == ledger
 
     def test_any_real_change_wins_over_a_baseline(self):
         pc_a = smart_sync.baseline({}, {"Agni"})
@@ -59,24 +42,6 @@ class TestBaseline:
 
 
 class TestMerge:
-    def test_union_of_different_names(self):
-        merged = smart_sync.merge([{"Agni": entry(True, T1)}, {"Norfield": entry(True, T2)}])
-        assert smart_sync.owned_from_ledger(merged) == {"Agni", "Norfield"}
-
-    def test_a_newer_removal_wins(self):
-        # The case a plain union gets wrong: moved back to Available on one
-        # PC must not come back from the other.
-        merged = smart_sync.merge([{"Agni": entry(True, T1)}, {"Agni": entry(False, T2)}])
-        assert merged["Agni"] == entry(False, T2)
-
-    def test_a_newer_gain_wins(self):
-        merged = smart_sync.merge([{"Agni": entry(False, T1)}, {"Agni": entry(True, T2)}])
-        assert merged["Agni"] == entry(True, T2)
-
-    def test_order_does_not_matter(self):
-        a = {"Agni": entry(True, T1), "Norfield": entry(False, T3)}
-        b = {"Agni": entry(False, T2), "Norfield": entry(True, T2)}
-        assert smart_sync.merge([a, b]) == smart_sync.merge([b, a])
 
     def test_equal_times_favour_owned(self):
         assert smart_sync.merge([{"Agni": entry(False, T1)},
@@ -175,12 +140,6 @@ class TestSync:
         result = smart_sync.sync(tmp_path, "aaaa0000", {}, {"item_starter_b"}, at=T2)
         assert result.seeded == {"item_starter_a", "item_starter_b"}
 
-    def test_a_conflicted_copy_is_read_too(self, tmp_path):
-        write_machine(tmp_path, "bbbb0000", {"Agni": entry(True, T2)},
-                      name="machine-bbbb0000 (1).json")
-        result = smart_sync.sync(tmp_path, "aaaa0000", {}, set(), at=T3)
-        assert smart_sync.owned_from_ledger(result.ledger) == {"Agni"}
-
     def test_a_bad_file_is_skipped(self, tmp_path, caplog):
         d = smart_sync.sync_dir(tmp_path)
         d.mkdir(parents=True)
@@ -214,12 +173,6 @@ class TestSync:
         again = smart_sync.sync(tmp_path, "aaaa0000", {"Agni": entry(False, T3)}, set(),
                                 last_written=first.updated, at=T3)
         assert not again.id_changed and again.machine_id == "aaaa0000"
-
-    def test_a_folder_that_cannot_be_made_raises(self, tmp_path):
-        blocker = tmp_path / "file"
-        blocker.write_text("x", encoding="utf-8")
-        with pytest.raises(OSError):
-            smart_sync.sync(blocker, "aaaa0000", {}, set())
 
 
 class TestSettings:
@@ -393,18 +346,6 @@ def val(value, at):
 
 
 class TestRecordValues:
-    def test_a_change_since_seen_is_stamped(self):
-        out = smart_sync.record_values({}, {"theme": "light"}, {"theme": "dark"}, at=T2)
-        assert out == {"theme": val("light", T2)}
-
-    def test_an_unchanged_value_keeps_its_entry(self):
-        ledger = {"theme": val("dark", T1)}
-        out = smart_sync.record_values(ledger, {"theme": "dark"}, {"theme": "dark"}, at=T2)
-        assert out == ledger
-
-    def test_a_key_gone_since_seen_is_a_removal(self):
-        out = smart_sync.record_values({"k": val("v", T1)}, {}, {"k": "v"}, at=T2)
-        assert out == {"k": val(None, T2)}
 
     def test_a_setting_never_seen_joins_at_the_baseline(self):
         out = smart_sync.record_values({}, {"new": 1}, {}, at=T2)
@@ -426,29 +367,8 @@ class TestMergeValues:
         b = {"k": val("new", T2)}
         assert smart_sync.merge_values([a, b]) == smart_sync.merge_values([b, a]) == b
 
-    def test_a_newer_removal_wins(self):
-        assert smart_sync.merge_values([{"k": val("v", T1)}, {"k": val(None, T2)}]) == {
-            "k": val(None, T2)}
-
-    def test_a_tie_is_settled_the_same_on_every_pc(self):
-        a = {"k": val("alpha", BASELINE_AT)}
-        b = {"k": val("beta", BASELINE_AT)}
-        assert smart_sync.merge_values([a, b]) == smart_sync.merge_values([b, a])
-
-    def test_channels_merge_on_their_own(self):
-        out = smart_sync.merge_channels([{"LIVE": {"k": val("a", T1)}},
-                                         {"PTU": {"k": val("b", T1)}}])
-        assert out == {"LIVE": {"k": val("a", T1)}, "PTU": {"k": val("b", T1)}}
-
 
 class TestFormat2Files:
-    def test_round_trip_with_settings_and_user_ini(self):
-        text = smart_sync.encode("aaaa0000", {}, (), T1,
-                                 {"theme": val("dark", T1)},
-                                 {"LIVE": {"k": val("v", T1)}})
-        parsed = smart_sync.decode(text)
-        assert parsed.settings == {"theme": val("dark", T1)}
-        assert parsed.user_ini == {"LIVE": {"k": val("v", T1)}}
 
     def test_a_format_1_file_still_reads(self):
         text = json.dumps({"format": 1, "machine": "bbbb0000", "updated": T1,

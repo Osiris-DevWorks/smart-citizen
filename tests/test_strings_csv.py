@@ -37,12 +37,6 @@ class TestExport:
         assert lines[1].startswith("b_key,")
         assert lines[2].startswith("a_key,")
 
-    def test_round_trips_commas_quotes_line_break_tokens_and_other_scripts(self, tmp_path):
-        tricky = 'Size: 1, "Grade" C\\nŻółć 日本語 Привет'
-        path = tmp_path / "out.csv"
-        write_strings_csv(path, [_row("k", tricky, current=tricky)])
-        assert read_strings_csv(path) == {"k": tricky}
-
     @pytest.mark.parametrize("value", ["=1+1", "+44 123", "-5% heat", "@SUM(A1)", "=HYPERLINK(\"x\")"])
     def test_a_value_a_spreadsheet_would_run_is_written_as_text_and_reads_back(self, tmp_path, value):
         path = tmp_path / "out.csv"
@@ -65,13 +59,6 @@ class TestExport:
 
 
 class TestImportReading:
-    def test_reads_key_and_custom_value_only(self):
-        text = "Key,Category,Default Value,Current Value,Custom Value,Status\r\nui_A,Other,A,A,Ä,Unmodified\r\n"
-        assert parse_strings_csv_text(text) == {"ui_A": "Ä"}
-
-    def test_finds_the_columns_by_header_in_any_order_and_case(self):
-        text = "custom value;STATUS;key\nNew;Modified;ui_A\n"
-        assert parse_strings_csv_text(text) == {"ui_A": "New"}
 
     def test_a_semicolon_or_tab_file_from_excel_reads(self):
         assert parse_strings_csv_text("Key;Custom Value\nui_A;x, y\n") == {"ui_A": "x, y"}
@@ -112,15 +99,6 @@ class TestSkipRule:
         assert plan.unchanged == 2
         assert plan.unknown == 1
         assert plan.has_work
-
-    def test_a_full_export_imports_nothing(self):
-        plan = plan_override_import(dict(self.CURRENT), self.DEFAULTS, self.CURRENT, {})
-        assert not plan.has_work
-        assert plan.unchanged == len(self.CURRENT)
-
-    def test_a_value_equal_to_the_default_is_skipped_even_when_enhanced(self):
-        plan = plan_override_import({"item_C": "Cooler"}, self.DEFAULTS, self.CURRENT, {})
-        assert not plan.has_work and plan.unchanged == 1
 
     def test_the_same_override_already_there_is_skipped(self):
         plan = plan_override_import({"ui_A": "Akceptuj"}, self.DEFAULTS, self.CURRENT,

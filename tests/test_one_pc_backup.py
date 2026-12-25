@@ -39,6 +39,7 @@ from src.utils.sco_scan_area import DEFAULT_AREA, ScanArea, dump_area
 from src.utils.settings import AppSettings
 from tests.event_loop import pump_until
 from tests.gui_window import build_main_window, retire_main_window, seed_strings
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
@@ -419,7 +420,7 @@ def test_enter_and_esc_import_nothing(ask, qapp):
         assert dialog.result() == QDialog.DialogCode.Rejected and dialog.isHidden()
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_every_text_has_its_room(language, ask, qapp):
     """In every language nothing is cut off, no tick moves Yes and No, and the
     question itself comes last."""

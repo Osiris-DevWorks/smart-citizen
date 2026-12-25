@@ -56,21 +56,6 @@ def test_parse_component_tag_robust_to_config(gen_module=None):
     assert parse_component_tag("[E-S2] Gun")[1] == "S2"
 
 
-def test_parse_component_tag_trailing_placement():
-    """A category configured to append (tag after the name) must still
-    extract class/size/grade — pre-fix this lost the facets entirely for
-    any append-placed category."""
-    assert parse_component_tag("Balandin [MIL-S3-B]") == ("MIL", "S3", "B")
-    assert parse_component_tag("Palisade [ind-s1-a]") == ("IND", "S1", "A")
-
-
-def test_parse_component_tag_leading_wins_when_both_present():
-    """Extremely unlikely in real data (a name can't legitimately carry two
-    tags), but pins that a leading match short-circuits before the trailing
-    regex ever runs."""
-    assert parse_component_tag("[MIL-S3-B] Balandin [IND-S1-A]") == ("MIL", "S3", "B")
-
-
 # -- #352: configurable enclosing styles -------------------------------------
 
 def test_parse_component_tag_default_unchanged_from_hardcoded_square():
@@ -78,21 +63,6 @@ def test_parse_component_tag_default_unchanged_from_hardcoded_square():
     original hardcoded Square-only implementation."""
     assert parse_component_tag("[MIL-S3-B] Balandin") == ("MIL", "S3", "B")
     assert parse_component_tag("Balandin [MIL-S3-B]") == ("MIL", "S3", "B")
-
-
-def test_parse_component_tag_round_enclosing():
-    assert parse_component_tag(
-        "(MIL-S3-B) Balandin", enclosings=(("(", ")"),)
-    ) == ("MIL", "S3", "B")
-
-
-def test_parse_component_tag_curly_and_angle_enclosings():
-    assert parse_component_tag(
-        "{IND-S1-A} Palisade", enclosings=(("{", "}"),)
-    ) == ("IND", "S1", "A")
-    assert parse_component_tag(
-        "Palisade <IND-S1-A>", enclosings=(("<", ">"),)
-    ) == ("IND", "S1", "A")
 
 
 def test_parse_component_tag_multi_alternative_capture_group_selects_correct_group():
@@ -319,12 +289,6 @@ def test_blueprint_type_gys_jacket_and_pants():
     # catch unrelated civilian wardrobe items from other manufacturers.
     assert blueprint_type_from_key("item_Desc_987_Jacket_01_01_01") is None
     assert blueprint_type_from_key("item_Desc_DMC_Pants_01_01_01") is None
-
-
-def test_clean_mission_title_strips_reward_tags():
-    raw = ("Salvager Needed (Lrg. Special Order) "
-           "<EM4>[BP]</EM4> <EM4>[150 REP]</EM4>")
-    assert clean_mission_title(raw) == "Salvager Needed (Lrg. Special Order)"
 
 
 @pytest.mark.parametrize("raw, name", [

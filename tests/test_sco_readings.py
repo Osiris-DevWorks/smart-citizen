@@ -23,11 +23,10 @@ from src.utils.sc_telemetry import (
     ContractInfo, GameInfo, PlayerState, ShipState, TelemetrySnapshot,
 )
 from src.utils.settings import AppSettings
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = [pytest.mark.unit]
 
-LANGUAGES = sorted(path.parent.name for path in (
-    Path(__file__).parent.parent / "languages").glob("*/ui.json"))
 
 SHIP = ShipState(name="Cutlass Black", manufacturer="Drake", master_mode="nav", speed=212.0,
                  g_force=1.5, shields=0.9, shield_faces=(0.9, 0.8, 1.0, 0.7), hull=0.8,
@@ -310,7 +309,7 @@ class TestOverlayTab:
         dialog.close()
         tab.deleteLater()
 
-    @pytest.mark.parametrize("language", LANGUAGES)
+    @pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
     def test_the_three_names_show_whole(self, qapp, english_ui, language):
         """The window is as wide as they need, also when the language changes
         while it is open: arrows would cover the last one."""

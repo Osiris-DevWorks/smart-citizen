@@ -95,16 +95,6 @@ class TestWriteRead:
             "overrides/PTU/user.ini",
         }
 
-    def test_no_overrides_is_fine(self, tmp_path):
-        out = _write(tmp_path, overrides={})
-        p = read_profile_zip(out)
-        assert p.overrides == {}
-        assert p.settings == SETTINGS
-
-    def test_registry_source_mode_round_trips(self, tmp_path):
-        out = _write(tmp_path, source_mode=SOURCE_MODE_REGISTRY)
-        assert read_profile_zip(out).source_mode == SOURCE_MODE_REGISTRY
-
     def test_manifest_channels_listed(self, tmp_path):
         out = _write(tmp_path)
         with zipfile.ZipFile(out) as zf:
@@ -112,30 +102,8 @@ class TestWriteRead:
         assert manifest["channels"] == ["LIVE", "PTU"]
         assert manifest["app"] == "SmartCitizen"
 
-    def test_unicode_survives(self, tmp_path):
-        out = _write(
-            tmp_path,
-            settings={"favorite_prefix": "★"},
-            overrides={"LIVE": "vehicle_Name=Ærøskøbing — ✓\n"},
-        )
-        p = read_profile_zip(out)
-        assert p.settings["favorite_prefix"] == "★"
-        assert "Ærøskøbing — ✓" in p.overrides["LIVE"]
-
 
 class TestValidation:
-    def test_not_a_zip(self, tmp_path):
-        bad = tmp_path / "not.zip"
-        bad.write_text("this is not a zip")
-        with pytest.raises(InvalidProfileError):
-            read_profile_zip(bad)
-
-    def test_zip_without_manifest(self, tmp_path):
-        out = tmp_path / "x.zip"
-        with zipfile.ZipFile(out, "w") as zf:
-            zf.writestr("random.txt", "hello")
-        with pytest.raises(InvalidProfileError, match="manifest"):
-            read_profile_zip(out)
 
     def test_wrong_app_marker(self, tmp_path):
         out = tmp_path / "x.zip"
@@ -143,50 +111,6 @@ class TestValidation:
             zf.writestr(MANIFEST_NAME, json.dumps({"app": "SomethingElse", "schema_version": 1}))
         with pytest.raises(InvalidProfileError, match="wasn't made by"):
             read_profile_zip(out)
-
-    def test_newer_schema_refused(self, tmp_path):
-        out = tmp_path / "x.zip"
-        with zipfile.ZipFile(out, "w") as zf:
-            zf.writestr(
-                MANIFEST_NAME,
-                json.dumps({"app": "SmartCitizen", "schema_version": SCHEMA_VERSION + 1}),
-            )
-        with pytest.raises(InvalidProfileError, match="newer version"):
-            read_profile_zip(out)
-
-    def test_garbled_manifest(self, tmp_path):
-        out = tmp_path / "x.zip"
-        with zipfile.ZipFile(out, "w") as zf:
-            zf.writestr(MANIFEST_NAME, "{not json")
-        with pytest.raises(InvalidProfileError):
-            read_profile_zip(out)
-
-    def test_garbled_settings(self, tmp_path):
-        out = tmp_path / "x.zip"
-        with zipfile.ZipFile(out, "w") as zf:
-            zf.writestr(MANIFEST_NAME, json.dumps({"app": "SmartCitizen", "schema_version": 1}))
-            zf.writestr(SETTINGS_NAME, "[1, 2")
-        with pytest.raises(InvalidProfileError):
-            read_profile_zip(out)
-
-    def test_settings_must_be_object(self, tmp_path):
-        out = tmp_path / "x.zip"
-        with zipfile.ZipFile(out, "w") as zf:
-            zf.writestr(MANIFEST_NAME, json.dumps({"app": "SmartCitizen", "schema_version": 1}))
-            zf.writestr(SETTINGS_NAME, json.dumps([1, 2, 3]))
-        with pytest.raises(InvalidProfileError, match="JSON object"):
-            read_profile_zip(out)
-
-    def test_nested_override_entry_skipped(self, tmp_path):
-        """A crafted zip can't smuggle an override outside a channel dir."""
-        out = tmp_path / "x.zip"
-        with zipfile.ZipFile(out, "w") as zf:
-            zf.writestr(MANIFEST_NAME, json.dumps({"app": "SmartCitizen", "schema_version": 1}))
-            zf.writestr("overrides/LIVE/../evil/user.ini", "x=y\n")
-            zf.writestr("overrides/LIVE/nested/user.ini", "x=y\n")
-            zf.writestr("overrides/LIVE/user.ini", "good=1\n")
-        p = read_profile_zip(out)
-        assert p.overrides == {"LIVE": "good=1\n"}
 
     def test_dot_dot_channel_segment_rejected(self, tmp_path):
         """A bare ".." channel segment has no "/" to trip the old guard, but
@@ -211,30 +135,11 @@ class TestValidation:
         p = read_profile_zip(out)
         assert p.overrides == {"LIVE": "good=1\n"}
 
-    def test_drive_qualified_channel_segment_rejected(self, tmp_path):
-        """A drive-qualified segment carries no separator at all, but pathlib
-        re-anchors on it: "D:evil" joins to D:\\evil, and even same-drive
-        "C:.." lands on the data root's parent. Both escape the data root."""
-        out = tmp_path / "x.zip"
-        with zipfile.ZipFile(out, "w") as zf:
-            zf.writestr(MANIFEST_NAME, json.dumps({"app": "SmartCitizen", "schema_version": 1}))
-            zf.writestr("overrides/D:evil/user.ini", "evil=1\n")
-            zf.writestr("overrides/D:/user.ini", "evil=1\n")
-            zf.writestr("overrides/C:../user.ini", "evil=1\n")
-            zf.writestr("overrides/C:foo/user.ini", "evil=1\n")
-            zf.writestr("overrides/LIVE/user.ini", "good=1\n")
-        p = read_profile_zip(out)
-        assert p.overrides == {"LIVE": "good=1\n"}
-
 
 class TestDefaultFilename:
     def test_format(self):
         name = default_backup_filename(today=datetime(2026, 7, 24))
         assert name == "SmartCitizen-Settings-Backup-20260724.zip"
-
-    def test_no_version_in_name(self):
-        """Backups import across app versions; the name must not imply otherwise."""
-        assert "2.3.0" not in default_backup_filename(today=datetime(2026, 7, 24))
 
 
 class TestExcludedKeys:

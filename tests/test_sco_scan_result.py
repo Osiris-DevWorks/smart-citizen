@@ -3,8 +3,6 @@
 
 from __future__ import annotations
 
-from pathlib import Path
-
 import pytest
 from PyQt6.QtCore import QPoint, QRect, QRectF
 from PyQt6.QtGui import QColor, QImage
@@ -25,6 +23,7 @@ from src.utils.mining_signatures import ORE_SIGNATURES
 from src.utils.sco_scan_area import DEFAULT_AREA
 from src.utils.settings import AppSettings
 from tests.test_sco_preview import windows_font  # noqa: F401
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = pytest.mark.unit
 
@@ -296,8 +295,7 @@ def test_in_a_window_that_scales_the_list_still_shows_whole(overlay):
     assert scales[3] >= scales[2] >= scales[1] > 1
 
 
-@pytest.mark.parametrize("language", sorted(
-    path.parent.name for path in Path("languages").glob("*/ui.json")))
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_the_decoders_name_shows_whole_beside_clear_all(
         overlay, windows_font, language):  # noqa: F811
     """Its end was cut off in Portuguese and Russian, and in a tall window that

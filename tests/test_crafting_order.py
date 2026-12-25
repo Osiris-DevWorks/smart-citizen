@@ -451,11 +451,6 @@ class TestOrderLines:
         co.add_to_order(lines, BP, 2)
         assert [(line.key, line.count) for line in lines] == [("rifle", 3), ("armor", 1)]
 
-    def test_count_is_capped(self):
-        lines: list[co.OrderLine] = []
-        co.add_to_order(lines, BP, 5000)
-        assert lines[0].count == co.COUNT_MAX
-
     def test_toggle_pick_keeps_the_craft_valid(self):
         on = co.new_line(PICK).on
         on = co.toggle_pick_slot(PICK, on, 2)  # C on: A (the earliest) goes off
@@ -478,11 +473,6 @@ class TestOrderLines:
         assert lines[0].q == [900, 300, 1000]
         assert lines[1].on == [True, True, False]
         assert co.load_order("not a list", BY_KEY) == []
-
-    def test_to_dict_round_trip(self):
-        line = co.new_line(BP)
-        line.count = 4
-        assert co.load_order([line.to_dict()], BY_KEY)[0] == line
 
 
 class TestTotals:

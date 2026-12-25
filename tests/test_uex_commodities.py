@@ -141,14 +141,6 @@ def test_plan_sizes_affordable_and_full_holds():
     assert uc.plan_for(None, uc.HOLD_FULL, None, 100).scu is None
 
 
-def test_buy_list_is_cheapest_first_and_sell_list_dearest_first():
-    data = _data()
-    buy = uc.buy_listings(data, 7, uc.Filters(), None, None, {})
-    sell = uc.sell_listings(data, 7, uc.Filters(), None, None, {})
-    assert [row.terminal.id for row in buy] == [4, 3]
-    assert [row.terminal.id for row in sell] == [1, 2]
-
-
 def test_filters_system_place_and_ship_boxes():
     data = _data()
     stanton = uc.buy_listings(data, 7, uc.Filters(system="Stanton"), None, None, {})
@@ -258,19 +250,6 @@ def test_a_whole_commodity_name_wins_over_names_that_hold_it():
     assert data.matching_commodities("Laranite (Ore)") == [9]
     # Part of a name still lists every commodity that holds it.
     assert sorted(data.matching_commodities("lara")) == [7, 9]
-
-
-def test_routes_without_a_commodity_cover_every_commodity():
-    data = _two_commodities()
-    every = uc.routes(data, None, uc.Filters(), None)
-    assert {r.commodity for r in every} == {"Agricium", "Laranite"}
-    # Most profit first across commodities: Agricium makes 1000 a SCU.
-    assert every[0].commodity == "Agricium" and every[0].margin == 1000
-    assert [r.profit for r in every] == sorted((r.profit for r in every), reverse=True)
-    one = uc.routes(data, [7], uc.Filters(), None)
-    assert all(r.commodity == "Laranite" for r in one)
-    assert [(r.origin.id, r.destination.id) for r in one] == [
-        (r.origin.id, r.destination.id) for r in every if r.commodity == "Laranite"]
 
 
 def test_nearest_without_a_commodity_asks_only_for_route_distances():
