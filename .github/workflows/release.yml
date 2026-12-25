@@ -26,6 +26,13 @@ name: Release
 #      never offers one. No VirusTotal scan or Discord post. The final
 #      release is still the merge to main, built from plain X.Y.Z.
 #
+# Skipping the tests: a dispatch has a "skip_tests" tick box. A push to
+# main or a tag push can't take inputs, so it skips them when the pushed
+# commit's message holds "[skip tests]" (the release PR's CI has already
+# run the suite on that code). Only the test step is skipped: build,
+# signing, the signature check, attestation, VirusTotal and Discord run
+# as usual, and so do the environment and triggering_actor guards below.
+#
 # Builds BOTH the standard installer AND the portable zip, attaches both
 # to the GitHub Release. The existing release-notify.yml workflow fires
 # on `release: published` and posts the Discord notification — no change
@@ -49,6 +56,11 @@ on:
         default: false
       release_candidate:
         description: "Release candidate: sign the chosen release branch, number it X.Y.Z-rcN, tag it and publish a GitHub pre-release for testers"
+        required: false
+        type: boolean
+        default: false
+      skip_tests:
+        description: "Skip tests: build, sign and publish without running the test suite (CI already ran it on the release PR)"
         required: false
         type: boolean
         default: false
@@ -237,12 +249,36 @@ jobs:
         if: steps.gate.outputs.skip == 'false'
         run: pip install -r requirements-dev.txt
 
+      - name: Decide whether to run tests
+        if: steps.gate.outputs.skip == 'false'
+        id: tests
+        shell: pwsh
+        env:
+          # Passed through env, never pasted into the script: a commit
+          # message is text anyone with push access wrote.
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          $skip = $false
+          if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.skip_tests }}" -eq "true") {
+            Write-Host "Tests skipped: the skip_tests box was ticked on this run."
+            $skip = $true
+          } elseif ("${{ github.event_name }}" -eq "push" -and "$env:COMMIT_MESSAGE".Contains("[skip tests]")) {
+            Write-Host "Tests skipped: the pushed commit's message holds [skip tests]."
+            $skip = $true
+          } else {
+            Write-Host "Running tests."
+          }
+          "skip=$($skip.ToString().ToLower())" | Out-File -Append $env:GITHUB_OUTPUT
+
       - name: Run tests
         # See ci.yml for the same `python -m pytest` rationale (CWD on
         # sys.path independent of pytest.ini pythonpath resolution).
-        if: steps.gate.outputs.skip == 'false'
+        # -n auto (pytest-xdist, in requirements-dev.txt) spreads the
+        # suite over every core the runner has.
+        if: steps.gate.outputs.skip == 'false' && steps.tests.outputs.skip != 'true'
         run: |
           python -m pytest tests/ `
+            -n auto `
             --deselect tests/test_pak_extraction.py::TestDataForgeCache `
             -q
 

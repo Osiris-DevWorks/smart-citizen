@@ -70,8 +70,11 @@ jobs:
         # the skipped TestStringEntry in test_core.py (constructor calls
         # predate the StringEntry signature expansion), which self-skips via a
         # marker. Everything else MUST pass.
+        #
+        # -n auto (pytest-xdist) spreads the suite over every core the
+        # runner has, as release.yml does.
         run: |
-          python -m pytest tests/ -q
+          python -m pytest tests/ -n auto -q
 
       - name: Build PyInstaller onedir
         # Verifies the build script runs to completion on a clean
