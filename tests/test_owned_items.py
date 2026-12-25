@@ -361,6 +361,7 @@ class TestApply:
 # ── AppSettings owned-set persistence + model rendering ──────────────────────
 
 from PyQt6.QtCore import QSettings, Qt  # noqa: E402
+from src.utils import owned_items  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
 
 
@@ -534,3 +535,29 @@ class TestModelOwnedColumn:
         # The header arrow flips it: descending puts owned at the bottom.
         m.sort(COL_OWNED, Qt.SortOrder.DescendingOrder)
         assert m.entry_index_for_row(1) == 0
+
+
+# -- edges mutation testing found unpinned -------------------------------------
+
+class TestRenameAcrossLanguages:
+    NAMES = {"k_s38": "S-38 Pistol", "k_a": "Arrow", "k_b": "Bow"}
+    SPANISH = {"Pistola S-38": {"k_s38"}, "Arco": {"k_a", "k_b"}}
+
+    def _rename(self, owned):
+        return owned_items.rename_across_languages(
+            set(owned), set(self.NAMES.values()), [self.SPANISH], self.NAMES)
+
+    def test_a_name_from_another_language_takes_the_loaded_one(self):
+        assert self._rename({"Pistola S-38"}) == ({"S-38 Pistol"}, {"Pistola S-38": "S-38 Pistol"})
+
+    def test_a_loaded_name_stays(self):
+        assert self._rename({"S-38 Pistol"}) == ({"S-38 Pistol"}, {})
+
+    def test_a_name_two_items_share_stays(self):
+        assert self._rename({"Arco"}) == ({"Arco"}, {})
+
+
+def test_a_short_label_another_language_names_an_item_with_is_kept():
+    kept, dropped = owned_items.drop_short_labels(
+        {"Antium", "Morozov", "Agni"}, {"Antium", "Morozov"}, [{"Morozov": {"k_m"}}])
+    assert kept == {"Agni", "Morozov"} and dropped == {"Antium"}

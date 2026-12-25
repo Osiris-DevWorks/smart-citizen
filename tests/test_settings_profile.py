@@ -135,6 +135,20 @@ class TestValidation:
         p = read_profile_zip(out)
         assert p.overrides == {"LIVE": "good=1\n"}
 
+    def test_only_the_files_it_writes_are_read_back(self, tmp_path):
+        out = tmp_path / "x.zip"
+        with zipfile.ZipFile(out, "w") as zf:
+            zf.writestr(MANIFEST_NAME, json.dumps({"app": "SmartCitizen", "schema_version": 1}))
+            zf.writestr("overrides/LIVE/user.ini", "good=1\n")
+            zf.writestr("overrides/PTU/notes.txt", "no=1\n")
+            zf.writestr("elsewhere/PTU/user.ini", "no=1\n")
+            zf.writestr("orders/Mine.json", "[]")
+            zf.writestr("orders/Mine.txt", "no")
+            zf.writestr("elsewhere/Other.json", "no")
+        p = read_profile_zip(out)
+        assert p.overrides == {"LIVE": "good=1\n"}
+        assert p.orders == {"Mine": "[]"}
+
 
 class TestDefaultFilename:
     def test_format(self):

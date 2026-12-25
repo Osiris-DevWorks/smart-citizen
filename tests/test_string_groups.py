@@ -212,3 +212,8 @@ def test_with_no_search_favorites_lead_their_category():
 def test_a_category_added_later_still_sorts():
     assert _best("", ("New", "", "Something New", "n"), ("Other", "", "Other", "o"),
                  ) == ["Other", "New"]
+
+
+def test_a_description_borrows_no_title_from_outside_the_missions():
+    rows = _rows(_entries("run_title_001:Gear", "run_desc_03:Missions"))
+    assert all("title" not in row for row in rows)

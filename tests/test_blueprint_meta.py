@@ -22,6 +22,7 @@ from src.utils.blueprint_meta import (  # noqa: E402
     component_type_from_key,
     expand_class_full_word,
     has_mission_list,
+    other_language_files,
     parse_component_tag,
     size_from_key,
     strip_size_prefix,
@@ -751,3 +752,20 @@ class TestBulletNameMismatches:
         meta = build_blueprint_metadata([_Entry("M_Desc_001", desc, "Missions")])
         assert "Totally Unknown Widget" in meta
         assert meta["Totally Unknown Widget"].type == "Other"
+
+
+def test_other_language_files_take_one_copy_per_other_language(tmp_path):
+    """#569: the loaded language is left out, and of two copies of a language
+    the active channel's wins, whichever comes first."""
+    paths = {}
+    for channel, language in (("LIVE", "english"), ("LIVE", "german"), ("PTU", "german"),
+                              ("LIVE", "french")):
+        path = tmp_path / channel / language / "base.ini"
+        path.parent.mkdir(parents=True)
+        path.write_text("", encoding="utf-8")
+        paths[channel, language] = path
+    files = [(channel, language, path) for (channel, language), path in paths.items()]
+    chosen = other_language_files(files, paths["LIVE", "english"], "PTU")
+    assert chosen == [paths["PTU", "german"], paths["LIVE", "french"]]
+    assert other_language_files(files, paths["LIVE", "english"], "LIVE") == [
+        paths["LIVE", "german"], paths["LIVE", "french"]]

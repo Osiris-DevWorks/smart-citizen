@@ -327,3 +327,74 @@ def test_best_prices_lists_each_commodity_once_a_to_z():
     assert buy[1][1] == uc.buy_listings(data, 7, by_price, None)[0]
     assert sell[1][1] == uc.sell_listings(data, 7, by_price, None)[0]
     assert uc.best_prices(data, [9], filters, None, buying=True)[0][0] == "Agricium"
+
+
+# --- edges mutation testing found unpinned ----------------------------------
+
+def _edge_data(buy, sell, *, stock=1000, demand=1000, boxes="1,2,4,8,16,32"):
+    prices = [_price(7, 3, buy, 0, stock=stock, boxes=boxes),
+              _price(7, 1, 0, sell, demand=demand, boxes=boxes)]
+    return uc.build_commodity_data(prices, TERMINALS, VEHICLES, NOW)
+
+
+def test_no_route_where_selling_pays_what_buying_cost():
+    assert uc.routes(_edge_data(2500, 2500), [7], uc.Filters(), None, uc.HOLD_FULL,
+                     None, None, {}) == []
+    assert len(uc.routes(_edge_data(2500, 2501), [7], uc.Filters(), None, uc.HOLD_FULL,
+                         None, None, {})) == 1
+
+
+def test_a_route_with_stock_and_demand_for_exactly_the_hold_is_kept():
+    ship = uc.Ship("Cutlass", 46, 16)
+    hold = uc.Filters(stock=uc.STOCK_HOLD)
+    exact = _edge_data(100, 200, stock=46, demand=46)
+    assert [r.scu for r in uc.routes(exact, [7], hold, ship, uc.HOLD_FULL, None, None, {})] == [46]
+    short = _edge_data(100, 200, stock=45, demand=46)
+    assert uc.routes(short, [7], hold, ship, uc.HOLD_FULL, None, None, {}) == []
+
+
+def test_a_place_with_stock_for_exactly_the_hold_is_listed():
+    ship = uc.Ship("Cutlass", 46, 16)
+    hold = uc.Filters(stock=uc.STOCK_HOLD)
+    assert len(uc.buy_listings(_edge_data(100, 200, stock=46), 7, hold, ship, None, {})) == 1
+    assert uc.buy_listings(_edge_data(100, 200, stock=45), 7, hold, ship, None, {}) == []
+
+
+def test_a_cache_exactly_max_age_old_is_fetched_again(tmp_path):
+    path = tmp_path / uc.COMMODITY_CACHE_FILE
+    opener = _opener({uc.TERMINALS_URL: _ok(TERMINALS), uc.PRICES_URL: _ok(PRICES),
+                      uc.VEHICLES_URL: _ok(VEHICLES)})
+    uc.load_commodity_data(path, opener, now=NOW)
+    asked = len(opener.calls)
+    uc.load_commodity_data(path, opener, now=NOW)
+    assert len(opener.calls) == asked
+    uc.load_commodity_data(path, opener, now=NOW + uc.MAX_AGE_S)
+    assert len(opener.calls) > asked
+
+
+def test_a_free_commodity_fills_the_affordable_hold():
+    ship = uc.Ship("Cutlass", 46, 16)
+    assert uc.plan_for(ship, uc.HOLD_AFFORDABLE, 1000, 0).scu == 46
+    assert uc.plan_for(ship, uc.HOLD_AFFORDABLE, 10, 1).scu == 10
+
+
+def test_a_box_as_big_as_the_ships_largest_fits():
+    data = _edge_data(100, 200, boxes="16,32")
+    assert uc.fits_ship(data.prices[7][0], 16)
+    assert not uc.fits_ship(data.prices[7][0], 8)
+
+
+def test_the_price_sort_ignores_distances_even_with_a_place():
+    data = _data()
+    distances = {uc.pair(1, 3): 4.0, uc.pair(1, 4): 900.0}
+    rows = uc.buy_listings(data, 7, uc.Filters(sort=uc.SORT_PRICE), None, 1, distances)
+    assert [row.terminal.id for row in rows] == [4, 3]
+
+
+def test_a_distance_keeps_the_time_it_was_first_fetched(tmp_path):
+    path = tmp_path / uc.DISTANCE_CACHE_FILE
+    opener = _opener(lambda url: _ok({"distance": 5}))
+    uc.update_distances(path, opener, {(1, 2)}, now=NOW)
+    uc.update_distances(path, opener, {(1, 3)}, now=NOW + 100)
+    later = uc.read_distances(path, NOW + uc.DISTANCE_MAX_AGE_S + 50)
+    assert later == {(1, 3): 5.0}
