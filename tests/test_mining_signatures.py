@@ -15,7 +15,24 @@ from src.utils.mining_signatures import (
 )
 
 
+# The community reference the table is curated from (see the module), written
+# out again so a slip in one number fails here and not in a player's scan.
+REFERENCE = {
+    "quantainium": (3170, 2), "stileron": (3185, 2), "savrillium": (3200, 2),
+    "ouratite": (3370, 3), "riccite": (3385, 3), "lindinium": (3400, 3),
+    "beryl": (3540, 4), "taranite": (3555, 4), "borase": (3570, 4), "gold": (3585, 4),
+    "bexalite": (3600, 4), "laranite": (3825, 5), "aslarite": (3840, 5),
+    "titanium": (3855, 5), "tungsten": (3870, 5), "agricium": (3885, 5),
+    "torite": (3900, 5), "hephaestanite": (4180, 6), "tin": (4195, 6),
+    "quartz": (4210, 6), "corundum": (4225, 6), "copper": (4240, 6),
+    "silicon": (4255, 6), "iron": (4270, 6), "aluminium": (4285, 6), "ice": (4300, 6),
+}
+
+
 class TestTable:
+    def test_the_table_is_the_community_reference(self):
+        assert ORE_SIGNATURES == REFERENCE
+
     def test_generator_view_matches_ore_bases(self):
         assert MINEABLE_RS_VALUES == {o: b for o, (b, _) in ORE_SIGNATURES.items()}
 

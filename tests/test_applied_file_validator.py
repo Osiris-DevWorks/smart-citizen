@@ -150,3 +150,18 @@ class TestBomCheck:
         fail-open posture as the other exception guards in this module."""
         missing = tmp_path / "does_not_exist.ini"
         assert validate_applied_file(missing, tmp_path) == ""
+
+
+def test_missing_and_extra_keys_are_two_blocks(tmp_path):
+    written = tmp_path / "written.ini"
+    written.write_text("key1=a\nextra=b\n", encoding="utf-8-sig")
+    result = validate_applied_file(written, tmp_path, stock_keys={"key1", "key2"})
+    assert result.startswith("1 key(s) from base.ini")
+    assert "  key2\n\n1 unexpected key(s)" in result
+
+
+def test_extra_keys_alone_start_the_message(tmp_path):
+    written = tmp_path / "written.ini"
+    written.write_text("key1=a\nextra=b\n", encoding="utf-8-sig")
+    result = validate_applied_file(written, tmp_path, stock_keys={"key1"})
+    assert result.startswith("1 unexpected key(s)")

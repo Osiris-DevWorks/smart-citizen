@@ -190,3 +190,106 @@ def test_no_bindings_file_gives_the_defaults():
     from src.utils import sc_keybinds
     keys = sc_keybinds.step_keys(None)
     assert {step: text for step, (text, _default) in keys.items()} == sc_keybinds.DEFAULT_KEYS
+
+
+# -- edges mutation testing found unpinned --------------------------------------
+
+def test_a_level_is_ready_again_only_past_its_margin():
+    level = sc._Level()
+    assert level.crossed(0.25, 0.25)                    # on the level fires
+    assert not level.crossed(0.25 + sc.REARM_MARGIN, 0.25)
+    assert not level.crossed(0.2, 0.25)                 # still under: not again
+    level.crossed(0.25 + sc.REARM_MARGIN + 0.01, 0.25)
+    assert level.crossed(0.25, 0.25)
+
+
+def test_a_level_back_inside_its_margin_stays_spent():
+    level = sc._Level()
+    level.crossed(0.25, 0.25)
+    level.crossed(0.25 + sc.REARM_MARGIN / 2, 0.25)
+    assert not level.crossed(0.25, 0.25)
+
+
+def test_a_drop_of_exactly_the_smallest_hit_is_a_hit():
+    watch = sc.AlertWatch()
+    assert watch._hit(sc.HULL, sc.HIT_MIN_DROP, 0.0, 0)
+    assert not sc.AlertWatch()._hit(sc.HULL, sc.HIT_MIN_DROP / 2, 0.0, 0)
+    assert not sc.AlertWatch()._hit(sc.HULL, 0.5, 0.9, 0)      # a repair is no hit
+
+
+def test_a_hit_soon_after_another_is_not_new():
+    watch = sc.AlertWatch()
+    assert watch._hit(sc.HULL, 1.0, 0.9, 6)
+    assert not watch._hit(sc.HULL, 0.9, 0.8, 7)
+
+
+def test_a_repeated_hit_is_said_again_once_its_repeat_has_passed():
+    watch = sc.AlertWatch(sc.with_alert(sc.AlertSettings(), sc.HULL, repeat=5))
+    assert watch._hit(sc.HULL, 1.0, 0.9, 100)
+    assert not watch._hit(sc.HULL, 0.9, 0.8, 102)
+    assert watch._hit(sc.HULL, 0.8, 0.7, 105)
+
+
+@pytest.mark.parametrize("fields, line", [
+    ({"hydrogen_fuel": 0.2}, "hydrogen_low"),
+    ({"quantum_fuel": 0.2}, "quantum_fuel_low"),
+])
+def test_fuel_on_its_level_is_low_and_on_by_default(fields, line):
+    assert line in lines(sc.AlertWatch().take(snap(ship(**fields)), 0))
+    above = {name: 0.21 for name in fields}
+    assert line not in lines(sc.AlertWatch().take(snap(ship(**above)), 0))
+
+
+def test_health_on_its_level_is_low():
+    player = PlayerState(vitals=(("health", 0.3),))
+    assert "health_low" in lines(sc.AlertWatch().take(snap(ship(), player), 0))
+
+
+def test_quantum_stopped_just_as_it_arrives_is_no_interruption():
+    watch = sc.AlertWatch()
+    watch.take(snap(ship(quantum_state="traveling", quantum_eta_s=sc.QUANTUM_EARLY_S)), 0)
+    assert "quantum_pulled" not in lines(watch.take(snap(ship(quantum_state="cooldown")), 1))
+
+
+def test_the_escape_waits_its_whole_time():
+    steps = sc.EscapeSteps()
+    steps.start(100, ship(quantum_state="traveling"))
+    steps.take(ship(quantum_state="traveling"), 100 + sc.ESCAPE_GIVE_UP_S)
+    assert steps.active
+
+
+@pytest.mark.parametrize("was, now, said", [
+    (True, False, True), (None, False, False), (False, False, False), (True, True, False),
+])
+def test_unbreathable_air_is_said_when_it_starts(was, now, said):
+    watch = sc.AlertWatch()
+    watch.take(snap(ship(), PlayerState(breathable=was)), 0)
+    after = lines(watch.take(snap(ship(), PlayerState(breathable=now)), 1))
+    assert ("air_unbreathable" in after) is said
+
+
+def test_another_ship_starts_its_hits_again():
+    watch = sc.AlertWatch()
+    watch.take(snap(ship(hull=1.0)), 0)
+    assert "ship_damaged" in lines(watch.take(snap(ship(hull=0.9)), 0.5))
+    other = {"class_name": "DRAK_Cutlass_Black"}
+    watch.take(snap(ship(hull=1.0, **other)), 1)
+    assert "ship_damaged" in lines(watch.take(snap(ship(hull=0.9, **other)), 2))
+
+
+def test_settings_that_keep_an_alert_on_keep_its_line_held():
+    watch = sc.AlertWatch()
+    locked = ship(lights=(("MISL", LIGHT_MINOR),))
+    assert lines(watch.take(snap(locked), 0)) == ["missile"]
+    watch.set_settings(sc.AlertSettings())
+    assert lines(watch.take(snap(locked), 0.5)) == []
+
+
+def test_the_alerts_defaults():
+    """What a new player gets: each alert on or off, and its repeat."""
+    assert sc.ALERTS == (
+        (sc.INTERDICTION, True, 5), (sc.MISSILE, True, 3), (sc.SHIELDS, True, 0),
+        (sc.HULL, True, 0), (sc.FAULTS, True, 0), (sc.QUANTUM_INTERRUPTED, True, 0),
+        (sc.COUNTERMEASURES, True, 0), (sc.FUEL, True, 30), (sc.BOOST, False, 0),
+        (sc.OXYGEN, True, 10), (sc.HEALTH, True, 10),
+    )

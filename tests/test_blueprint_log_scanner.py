@@ -212,6 +212,11 @@ class TestFindLogFiles:
         names = [p.name for p in find_log_files(tmp_path, since=since)]
         assert names == ["after.log"]
 
+    def test_a_log_last_written_at_the_watermark_is_read(self, tmp_path):
+        since = _dt("2026-04-01T00:00:00Z")
+        self._touch(tmp_path / "Game.log", since)
+        assert [p.name for p in find_log_files(tmp_path, since=since)] == ["Game.log"]
+
 
 class TestScanChannel:
     def test_scan_channel_end_to_end(self, tmp_path):

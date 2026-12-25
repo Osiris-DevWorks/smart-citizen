@@ -657,3 +657,10 @@ class TestTheTableTakesSyncedEdits:
         assert b.custom_value == "mine"
         me._model.notify_entry_changed.assert_called_once_with(0)
         me._mark_apply_dirty.assert_called_once()
+
+
+def test_values_of_one_time_settle_the_same_way_in_any_order():
+    """Two PCs' baselines carry one time: every PC must end on one value."""
+    a = {"key": {smart_sync.VALUE: "apple", AT: T1}}
+    b = {"key": {smart_sync.VALUE: "pear", AT: T1}}
+    assert smart_sync.merge_values([a, b]) == smart_sync.merge_values([b, a]) == b
