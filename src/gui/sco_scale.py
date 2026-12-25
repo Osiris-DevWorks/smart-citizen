@@ -777,9 +777,13 @@ class PageFit(QObject):
         # too little of the next. One step over what was worked out is worth a
         # look, or a window came back from a large size at another scale than
         # it started at (Minerals on Windows, 5.0.0).
+        # Only where it is as wide as that, though: what is over the list, the
+        # scan decoder's name, holds it back in some languages.
         top = worked_out
         up = round(worked_out + SCALE_STEP, 2)
-        if self._blocks is None and up <= LARGEST_SCALE and up not in self._drawn:
+        wide = (columns * taken.column + (columns - 1) * taken.between + taken.across)
+        if (self._blocks is None and up <= LARGEST_SCALE and up not in self._drawn
+                and wide / self.scale * up <= width):
             top = up
         # The one it is drawn at now is never left for a smaller one while it
         # fits. One it was not drawn at yet is worth a look up to *top*, and
