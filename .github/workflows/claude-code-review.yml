@@ -2,58 +2,99 @@ name: Claude Code Review
 
 on:
   pull_request:
-    types: [opened, synchronize, ready_for_review, reopened]
-    # Review runs once per release (Osiris DevWorks pipeline): only on PRs
-    # into production, i.e. the release PR and hotfix PRs. Contributor PRs
-    # into release/* get CI only.
-    branches: [main, master]
-    # Optional: Only run on specific file changes
-    # paths:
-    #   - "src/**/*.ts"
-    #   - "src/**/*.tsx"
-    #   - "src/**/*.js"
-    #   - "src/**/*.jsx"
+    # A review when a PR opens or leaves draft, and again whenever the
+    # claude-review label is added (the job takes it off again, so adding it
+    # once more re-runs it). Never on every push: Stealrull pushes often, and
+    # the pipeline keeps Actions runs low.
+    types: [opened, ready_for_review, labeled]
+    branches: [main, master, "release/**"]
+
+concurrency:
+  group: claude-review-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
 
 jobs:
   claude-review:
-    # Repository secrets are withheld from `pull_request` runs that
-    # originate in a fork, so `claude_code_oauth_token` below resolves to
-    # an empty string and the run fails on auth rather than on the code.
-    # Skip those cleanly instead of reporting a red X on every external
-    # PR. Branches pushed to this repo still run, which is the normal
-    # flow -- every regular contributor here has write access.
+    # Same-repo branches only (the owner and collaborators such as
+    # Stealrull). A fork's PR gets CI only: this job holds the Claude token
+    # and runs the PR's code (its tests), and fork code must never see a
+    # secret. Never switch this to pull_request_target (Dec 2026: a stranger
+    # tried to get our signing certificate through fork PRs).
     if: >
       github.event.pull_request.head.repo.full_name == github.repository &&
-      github.event.pull_request.user.type != 'Bot'
-
-    # Optional: Filter by PR author
-    # if: |
-    #   github.event.pull_request.user.login == 'external-contributor' ||
-    #   github.event.pull_request.user.login == 'new-developer' ||
-    #   github.event.pull_request.author_association == 'FIRST_TIME_CONTRIBUTOR'
+      github.event.pull_request.user.type != 'Bot' &&
+      github.event.pull_request.draft == false &&
+      (github.event.action != 'labeled' || github.event.label.name == 'claude-review')
 
     runs-on: ubuntu-latest
+    timeout-minutes: 45
     permissions:
       contents: read
-      pull-requests: read
+      pull-requests: write
       issues: read
       id-token: write
+      actions: read
 
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
         with:
-          fetch-depth: 1
+          # The base branch too, for the diff, the mutation lines and a
+          # failing test's run on the base.
+          fetch-depth: 0
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            requirements.txt
+            requirements-dev.txt
+
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -q
+          sudo apt-get install -yq libegl1 libgl1 libxkbcommon0 libdbus-1-3 libfontconfig1
+          pip install -r requirements-dev.txt
+          # winreg and WindowsError stand-ins, so the tests import on Linux.
+          echo "PYTHONPATH=$(python scripts/mutation/mutate.py --write-stubs "$RUNNER_TEMP/stubs")" >> "$GITHUB_ENV"
+          echo "QT_QPA_PLATFORM=offscreen" >> "$GITHUB_ENV"
+
+      - name: Read the review prompt from the base branch
+        # From the base, not the PR, so a PR cannot rewrite its own review.
+        id: prompt
+        env:
+          BASE: ${{ github.event.pull_request.base.ref }}
+        run: |
+          # A base that has no prompt yet (main, until the release that
+          # brings it ships) takes the PR's own copy.
+          git show "origin/$BASE:.claude/commands/auto_review.md" > "$RUNNER_TEMP/prompt.md" 2>/dev/null \
+            || cp .claude/commands/auto_review.md "$RUNNER_TEMP/prompt.md"
+          {
+            echo "text<<PROMPT_END"
+            # Drop the front matter (the slash command's description).
+            awk 'NR==1 && /^---$/ {fm=1; next} fm && /^---$/ {fm=0; next} !fm' "$RUNNER_TEMP/prompt.md"
+            echo "PROMPT_END"
+          } >> "$GITHUB_OUTPUT"
 
       - name: Run Claude Code Review
-        id: claude-review
         uses: anthropics/claude-code-action@v1
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
-          plugin_marketplaces: 'https://github.com/anthropics/claude-code.git'
-          plugins: 'code-review@claude-code-plugins'
-          prompt: '/code-review:code-review --comment ${{ github.repository }}/pull/${{ github.event.pull_request.number }}'
-          claude_args: '--allowedTools "mcp__github_inline_comment__create_inline_comment"'
-          # See https://github.com/anthropics/claude-code-action/blob/main/docs/usage.md
-          # or https://code.claude.com/docs/en/cli-reference for available options
+          prompt: |
+            REPO: ${{ github.repository }}
+            PR NUMBER: ${{ github.event.pull_request.number }}
+            BASE BRANCH: ${{ github.event.pull_request.base.ref }}
 
+            ${{ steps.prompt.outputs.text }}
+          claude_args: >-
+            --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git worktree:*),Bash(grep:*),Bash(python -m pytest:*),Bash(python -m flake8:*),Bash(python -m black --check:*),Bash(python scripts/mutation/mutate.py:*)"
+
+      - name: Take the claude-review label off
+        # So adding it again starts another review.
+        if: always() && github.event.action == 'labeled'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+        run: gh pr edit "$PR" --repo "${{ github.repository }}" --remove-label claude-review
