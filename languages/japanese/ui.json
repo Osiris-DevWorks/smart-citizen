@@ -1798,6 +1798,14 @@
       "ht": "",
       "at": "すべて"
     },
+    "crate_preview_label": {
+      "ht": "",
+      "at": "クレート上："
+    },
+    "crate_quality_hidden": {
+      "ht": "",
+      "at": "このタグの組み合わせはゲーム内のクレートには長すぎるため、平均品質（AVG）が隠れます。"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "輸送任務"

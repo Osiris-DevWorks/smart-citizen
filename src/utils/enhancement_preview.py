@@ -1,6 +1,7 @@
 """The Enhancements tab's one line previews (4.0.1): a tagged item, a hauling
 mission's title and a starred ship as the game would show them with the settings
-on screen, so that nothing has to be generated to see what a setting does.
+on screen, so that nothing has to be generated to see what a setting does. And a
+crate's label (5.0.0), which the game cuts off where a tag is too long for it.
 
 Their text is in the game's markup, ``<EM3>`` underlined and ``<EM4>`` blue, with
 one tag more: ``<DIM>`` around what is the game's own.
@@ -11,6 +12,7 @@ from __future__ import annotations
 
 import re
 from difflib import SequenceMatcher
+from typing import NamedTuple
 
 from src.utils.tag_builder import (
     SIZE_ABBREV_BY_WORD, USAGE_INPUT_SEP, TagConfig, abbreviate_title, apply_mission_title,
@@ -62,9 +64,10 @@ def plain(text: str) -> str:
     return MARKUP.sub("", text)
 
 
-def tag_of(kind: str, config: TagConfig) -> str:
-    """The tag *config* gives the *kind*'s sample, "" for none."""
-    values = dict(TAG_VALUES[kind])
+def tag_of(kind: str, config: TagConfig, leave_out: "tuple[str, ...]" = ()) -> str:
+    """The tag *config* gives the *kind*'s sample, "" for none. *leave_out* are
+    the elements the sample has nothing for."""
+    values = {part: value for part, value in TAG_VALUES[kind].items() if part not in leave_out}
     if "usage" in values:                       # capped as the generator caps it
         values["usage"] = USAGE_INPUT_SEP.join(cap_usage_codes(
             values["usage"].split(USAGE_INPUT_SEP), config.usage_max_codes))
@@ -77,6 +80,62 @@ def tagged_name(kind: str, config: TagConfig) -> str:
     if tag and kind == "commodities":
         tag = f"<EM4>{tag}</EM4>"               # as the generator writes it
     return join_tag(dim(TAG_NAMES[kind]), tag, config.placement)
+
+
+# -- a crate's label (#661) --------------------------------------------------------------
+
+# What a tractor beam says of a crate, all in capitals: how much of what is in it
+# is the metal, the metal's name with its tag, and the average quality.
+CRATE_SHARE, CRATE_QUALITY = "100.0%", "[AVG 880Q]"
+
+# The game cuts that line off at one width and says nothing of it, so a long tag
+# takes the quality with it. Nothing in the game's files gives the width. It and
+# the characters' were measured in three screenshots of 5.0.0 (25 Dec 2026, one
+# PC), in hundredths of a capital letter's: tests/test_crate_label.py holds them to
+# where each of the three was cut. What the other brackets and separators take was
+# in none of them. It is an estimate, from the fonts closest to those measured,
+# and so are W and the plus. Any other character counts as a whole letter.
+CRATE_ROOM = 2760                       # behind the share and its space
+_LETTER = 100
+_WIDTHS = {" ": 75, "[": 47, "]": 47, "|": 52, "I": 45, "1": 90, "M": 120, ".": 50,
+           "(": 50, ")": 50, "{": 55, "}": 55, "<": 85, ">": 85, "-": 60, "_": 80, "/": 65,
+           "W": 120, "+": 88}
+
+
+class CrateLabel(NamedTuple):
+    markup: str             # the metal dimmed, its tag blue
+    quality_shows: bool     # all of it
+
+
+def cut_as_on_a_crate(*pieces: "tuple[str, str]") -> CrateLabel:
+    """What a crate's label shows of *pieces*, each a markup tag ("" for none) and
+    its text, and of the quality after them."""
+    left, shown = CRATE_ROOM, [f"<DIM>{CRATE_SHARE} </DIM>"]
+    for number, (mark, text) in enumerate((*pieces, ("", CRATE_QUALITY))):
+        text = (" " if number else "") + text.upper()
+        fits = 0
+        for character in text:
+            left -= _WIDTHS.get(character, _LETTER)
+            if left < 0:
+                break
+            fits += 1
+        if fits:
+            shown.append(f"<{mark}>{text[:fits]}</{mark}>" if mark else text[:fits])
+        if fits < len(text):
+            return CrateLabel("".join(shown), False)
+    return CrateLabel("".join(shown), True)
+
+
+def crate_label(config: TagConfig) -> CrateLabel:
+    """The commodity sample's crate, with the tag *config* gives its name. Without
+    Collection: none of the metals in the crates that have a quality is an item
+    of a Collection mission."""
+    name = ("DIM", TAG_NAMES["commodities"])
+    tag = tag_of("commodities", config, leave_out=("collection",))
+    if not tag:
+        return cut_as_on_a_crate(name)
+    pieces = (name, ("EM4", tag))
+    return cut_as_on_a_crate(*(pieces if config.placement == "append" else reversed(pieces)))
 
 
 def starred_ship(prefix: str) -> str:

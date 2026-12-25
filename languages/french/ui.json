@@ -1810,6 +1810,14 @@
       "ht": "",
       "at": "Tous"
     },
+    "crate_preview_label": {
+      "ht": "",
+      "at": "Sur une caisse :"
+    },
+    "crate_quality_hidden": {
+      "ht": "",
+      "at": "Cette combinaison de balises est trop longue pour les caisses en jeu : la qualité moyenne (AVG) sera masquée."
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "Missions de transport"

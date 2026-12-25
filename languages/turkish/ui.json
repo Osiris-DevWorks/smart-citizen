@@ -1810,6 +1810,14 @@
       "ht": "",
       "at": "Tümü"
     },
+    "crate_preview_label": {
+      "ht": "",
+      "at": "Bir kasada:"
+    },
+    "crate_quality_hidden": {
+      "ht": "",
+      "at": "Bu etiket kombinasyonu oyundaki kasalar için çok uzun, ortalama kalite (AVG) gizlenecek."
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "Nakliye Görevleri"

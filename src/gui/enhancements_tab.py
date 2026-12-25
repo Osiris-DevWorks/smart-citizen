@@ -18,8 +18,9 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.enhancements_widgets import (
-    GAP, ICONS, INSET, STATS, Beside, Dot, GameLine, JoinedButtons, Meter, Rows, Section,
-    ShortenedLabel, TitledBox, WideButton, Words, WrappingCheckBox, lay_out_now, renew_sizes,
+    GAP, ICONS, INSET, STATS, Beside, Caution, CrateLine, Dot, GameLine, JoinedButtons, Meter,
+    Rows, Section, ShortenedLabel, TitledBox, WideButton, Words, WrappingCheckBox, lay_out_now,
+    renew_sizes,
 )
 from src.gui.tab_pieces import (
     BUSY, BUTTON_GAP, GOOD, IDLE, WAITING, RowPicker, StatusCard, path_pixmap, style_card_button,
@@ -28,8 +29,8 @@ from src.gui.tab_pieces import (
 from src.gui.tag_mapping_dialog import TagMappingDialog
 from src.gui.theme import get_title_color, host_in_scroll_area, needs_apply_style
 from src.utils.enhancement_preview import (
-    FAVORITES, HAUL_REP, HAUL_TRACK, dim, haul_title, starred_ship, stock_haul_title, tag_of,
-    tagged_name,
+    FAVORITES, HAUL_REP, HAUL_TRACK, crate_label, dim, haul_title, starred_ship,
+    stock_haul_title, tag_of, tagged_name,
 )
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
@@ -1803,6 +1804,15 @@ class _TagBuilderPage(_TagPage):
             choices.add(self._label(key), combo, keep_small=True)
         label, self.preview = self._preview_line()
         choices.add(label, self.preview, keep_small=True)
+        self.crate = self.crate_warning = None
+        if category == "commodities":
+            # The same name on a crate, where the game cuts it off at a fixed
+            # width: a long tag takes the average quality behind it with it.
+            self.crate, self.crate_warning = CrateLine(), Caution(NOTE_WIDTH)
+            choices.add(self._label("enhancements.crate_preview_label"), self.crate,
+                        keep_small=True)
+            self._put(self.crate_warning.warn, "enhancements.crate_quality_hidden")
+            choices.add(QLabel(), self.crate_warning)
         column = QVBoxLayout(self)
         column.setContentsMargins(0, 0, 0, 0)
         column.addLayout(Beside(elements, choices, gap=TAG_GAP, share=0))
@@ -1815,6 +1825,10 @@ class _TagBuilderPage(_TagPage):
         if not tag_of(self.category, self.config):
             name += "   " + dim(_aside("enhancements.tag_preview_no_tag"))
         self.preview.show_line(name)
+        if self.crate is not None:
+            label = crate_label(self.config)
+            self.crate.show_line(label.markup)
+            self.crate_warning.setVisible(not label.quality_shows)
 
     # ── Row population + reorder ─────────────────────────────────────────
 
