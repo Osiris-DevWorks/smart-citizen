@@ -746,8 +746,10 @@ class PageFit(QObject):
         return None
 
     def _least_over(self, columns: TreeColumns) -> int:
-        """How wide the rows of the page beside its list have to be."""
-        rows = self._page.layout()
+        """How wide the rows beside its list have to be: those of the page it is
+        on, which is a sub-tab's on Minerals (5.0.0), not the tab's whole page."""
+        holder = columns.parentWidget()
+        rows = holder.layout() if holder is not None and holder.layout() else self._page.layout()
         return max((rows.itemAt(i).minimumSize().width() for i in range(rows.count())
                     if rows.itemAt(i).widget() is not columns), default=0)
 
