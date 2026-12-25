@@ -370,32 +370,3 @@ def test_apply_workaround_appends_content():
     assert entries["P2M1_desc"].endswith("||SEP||Power usage flavor text. POTENTIAL BLUEPRINTS\\n- C\\n- D")
     # Source key is unchanged
     assert entries["P2M4_desc"] == "Power usage flavor text. POTENTIAL BLUEPRINTS\\n- C\\n- D"
-
-
-def test_apply_workaround_is_idempotent():
-    entries = {"a": "alpha", "b": "beta"}
-    ws = [LocstringWorkaround(target="a", append_from="b", separator="|")]
-
-    first = apply_locstring_workarounds(entries, ws)
-    second = apply_locstring_workarounds(entries, ws)
-
-    assert first == 1
-    assert second == 0  # second run sees target already ends with "|beta"
-    assert entries["a"] == "alpha|beta"
-
-
-def test_apply_workaround_skips_when_keys_absent():
-    # Neither target nor source present — no-op; meant for a different dict.
-    entries = {"unrelated": "x"}
-    ws = [LocstringWorkaround(target="a", append_from="b")]
-
-    assert apply_locstring_workarounds(entries, ws) == 0
-    assert entries == {"unrelated": "x"}
-
-
-def test_apply_workaround_skips_when_source_missing():
-    entries = {"a": "alpha"}  # target present, source missing
-    ws = [LocstringWorkaround(target="a", append_from="b")]
-
-    assert apply_locstring_workarounds(entries, ws) == 0
-    assert entries["a"] == "alpha"

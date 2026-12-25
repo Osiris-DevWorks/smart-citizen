@@ -9,7 +9,6 @@ import pytest
 from src.utils.mining_signatures import (
     MINEABLE_RS_VALUES,
     ORE_SIGNATURES,
-    OTHER_SIGNATURES,
     SignatureMatch,
     decode_signature,
     parse_signature_text,
@@ -48,13 +47,6 @@ class TestDecode:
     def test_single_reading(self, value, expected):
         assert decode_signature(value) == expected
 
-    def test_round_numbers_return_every_reading(self):
-        assert decode_signature(12000) == [
-            SignatureMatch("roc", 3),
-            SignatureMatch("fps", 4),
-            SignatureMatch("salvage", 6),
-        ]
-
     @pytest.mark.parametrize("value, expected", [
         (33000, [SignatureMatch("fps", 11)]),
         (40000, [SignatureMatch("roc", 10), SignatureMatch("salvage", 20)]),
@@ -72,11 +64,6 @@ class TestDecode:
     @pytest.mark.parametrize("value", [0, -3600, 1234, 3171])
     def test_no_match(self, value):
         assert decode_signature(value) == []
-
-    def test_every_table_entry_decodes_at_every_count(self):
-        for kind, (base, max_count) in {**ORE_SIGNATURES, **OTHER_SIGNATURES}.items():
-            for n in range(1, max_count + 1):
-                assert SignatureMatch(kind, n) in decode_signature(base * n)
 
 
 class TestParseText:

@@ -264,6 +264,14 @@ A test that builds a real `MainWindow` (`build_main_window`) retires it as it en
 
 The overlay windows a test makes are deleted as it ends (`sip.delete`, the function-scoped autouse `no_overlay_window_left_behind` fixture in `tests/conftest.py` with `tests/overlay_windows.py`; a wider fixture's own are left to it). An overlay that still runs then, because its test failed before its `stop()`, is stopped first: its timers went on calling the deleted drawer, which ended the whole run in the next test with nothing said of the one that failed. The drawer and its windows are in reference cycles, so one that was only dropped waited for Python's collector while Qt went on handing it what was queued for it in the tests after. When the collector then ran inside one of its Python methods that Qt had called, a row's `sizeHint` in the middle of a tree's own timer event, it freed the drawer and the tree with it, and the run ended with an access violation in a test that had nothing to do with it (one test of `test_sco_overlay.py`, every time, once 4.1.0's scaling had moved the collector's passes). Forcing a pass at that moment ended the release's own code the same way, 3 of 3. The app keeps its one drawer until it closes.
 
+## Languages in the layout tests
+
+A test that checks a page's layout in a language (nothing cut off, the rows line up, a switch leaves it as a start would) runs in `LAYOUT_LANGUAGES` from `tests/layout_languages.py`, not in every language: English (the source text), French (the longest texts) and Japanese (CJK). Every language builds real widgets, so the full list made those files the slowest in the suite. `test_layout_languages.py` fails when another language's `ui.json` grows longer than French's, so the longest stays in the list. A test of what a language's text says (there, translated, the same shape as the others) builds no window and still reads every language.
+
+## Overlapping unit tests
+
+In 5.0.0 the unit tests of 23 Qt-free modules were mutation tested against their own file (`tests/test_<module>.py`): each module changed one small way at a time (a comparison, a number, a text, a pattern), with the file's tests run on each change. A test was taken out when every change it caught, another test in its file caught too, unless it also ran code of another module or was skipped on Linux, and every test class kept its strongest test. The file as a whole still catches every change it caught before. So a new test there should catch something the file's tests do not, and the scenarios this page describes for those files are covered, not each by a test of its own.
+
 ## GUI testing
 
 Manual. Run app, load base file, edit a value, apply to game, restart to verify persistence. Watch the Log Tab for load/merge/apply errors.
