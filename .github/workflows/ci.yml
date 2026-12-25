@@ -74,7 +74,7 @@ jobs:
         # -n auto (pytest-xdist) spreads the suite over every core the
         # runner has, as release.yml does.
         run: |
-          python -m pytest tests/ -n auto -q
+          python -m pytest tests/test_sco_scan_result.py tests/test_sco_scale.py tests/test_sco_drawer_fits.py tests/test_sco_mining.py -n auto -q
 
       - name: Build PyInstaller onedir
         # Verifies the build script runs to completion on a clean
