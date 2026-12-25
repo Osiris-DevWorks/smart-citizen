@@ -3938,14 +3938,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "Minerale ROC"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "Minerale FPS"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "Recupero"
@@ -4114,6 +4106,14 @@
       "ht": "",
       "at": "Avvisa quando questo minerale viene scansionato"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "Avvisa quando viene scansionato un deposito per ROC/GEO"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "Avvisa quando viene scansionato un deposito estraibile a mano"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "Avvisa quando viene scansionato materiale di recupero"
@@ -4133,6 +4133,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "Crea"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "Estraibile con nave"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "Estraibile con ROC/GEO"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "Estraibile a mano"
     },
     "minerals_none": {
       "ht": "",

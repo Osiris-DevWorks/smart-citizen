@@ -28,13 +28,14 @@ from PyQt6.QtWidgets import (
 from src.gui.global_hotkey import HOTKEY_UNSUPPORTED, hotkey_text, windows_hotkey
 from src.gui.overlay_tab_widgets import (
     BUTTON_WIDTH, CHECK_TEXT_INDENT, BigPicture, FoldBox, ScreenPicture, TabletViewBox,
-    WatchedMineralsDialog, edge_color, icon_pixmap, on_light, watch_name,
+    WatchedMineralsDialog, edge_color, icon_pixmap, on_light,
 )
 from src.gui.sco_detach import screen_label
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_preview import PictureDrawer
 from src.gui.sco_overlay import (
     ALERTS, COCKPIT_FOR, CONTROLS_TAB, LAYOUTS_TAB, MINERALS, SAMPLE_SECONDS, SECTION_ICONS,
+    kind_name,
 )
 from src.gui.sco_telemetry import (
     STATUS_LIVE, STATUS_MESSAGES, STATUS_NO_FEED, STATUS_OFF, STATUS_REFUSED, STATUS_UNREADABLE,
@@ -1091,7 +1092,7 @@ class OverlayTab(QWidget):
         return box
 
     def _show_watched(self) -> None:
-        names = sorted((watch_name(kind) for kind in self._watched), key=str.casefold)
+        names = sorted((kind_name(kind) for kind in self._watched), key=str.casefold)
         text = ", ".join(names[:WATCHED_NAMES]) or tr("overlay.watching_none")
         if len(names) > WATCHED_NAMES:
             text = tr("overlay.watching_more", names=text, count=len(names) - WATCHED_NAMES)

@@ -3938,14 +3938,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "Minerai ROC"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "Minerai FPS"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "Récupération"
@@ -4114,6 +4106,14 @@
       "ht": "",
       "at": "Alerte quand ce minéral est scanné"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "Alerte quand un gisement ROC/GEO est scanné"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "Alerte quand un gisement minable à la main est scanné"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "Alerte quand de la récupération est scannée"
@@ -4133,6 +4133,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "Fabriquer"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "Minable en vaisseau"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "Minable en ROC/GEO"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "Minable à la main"
     },
     "minerals_none": {
       "ht": "",

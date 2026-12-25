@@ -164,6 +164,20 @@ var Fit = (() => {
     return Math.max(1, Math.min(most, Math.ceil(rows / Math.max(room, 1))));
   }
 
+  // A list's rows in that many columns, read down each in turn. A heading at the
+  // foot of one goes with the rows it is for, where the next has room for it.
+  function dealRows(rows, columns) {
+    const each = Math.ceil(rows.length / columns);
+    const parts = [...Array(columns).keys()].map((i) => rows.slice(i * each, (i + 1) * each));
+    parts.forEach((part, i) => {
+      const last = part[part.length - 1], after = parts[i + 1];
+      if (part.length > 1 && after && after.length < each && last.folds && last.open) {
+        after.unshift(part.pop());
+      }
+    });
+    return parts;
+  }
+
   return { pixels, LARGEST, KEY, LAMP, LEAST_NAME, shape, keysAcross, nameSize, runHeight, splitBlocks, bestColumns,
-    listZoom, listColumns };
+    listZoom, listColumns, dealRows };
 })();

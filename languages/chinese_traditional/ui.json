@@ -3938,14 +3938,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC 礦物"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "手採礦物"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "打撈"
@@ -4114,6 +4106,14 @@
       "ht": "",
       "at": "掃描到此礦物時發出提醒"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "掃描到 ROC/GEO 礦床時發出提醒"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "掃描到手採礦床時發出提醒"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "掃描到打撈物時發出提醒"
@@ -4133,6 +4133,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "製作"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "艦船礦物"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "ROC/GEO 礦物"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "手採礦物"
     },
     "minerals_none": {
       "ht": "",

@@ -3938,14 +3938,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC 矿物"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "手采矿物"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "打捞"
@@ -4114,6 +4106,14 @@
       "ht": "",
       "at": "扫描到此矿物时发出提醒"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "扫描到 ROC/GEO 矿床时发出提醒"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "扫描到手采矿床时发出提醒"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "扫描到打捞物时发出提醒"
@@ -4133,6 +4133,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "制作"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "舰船矿物"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "ROC/GEO 矿物"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "手采矿物"
     },
     "minerals_none": {
       "ht": "",

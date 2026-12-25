@@ -594,6 +594,8 @@ def test_choosing_the_minerals(tab):
     item.setCheckState(Qt.CheckState.Checked)
     assert heard == [{"gold", SALVAGE}] == [AppSettings.get_sco_watched_minerals()]
     assert tab._watching.text() == "Gold, Salvage"
+    tab.set_watched({"fps", "gold"})                                  # a group by its heading
+    assert tab._watching.text() == "Gold, Hand Mineable"
     tab.set_watched({"beryl"})                                        # ticked in the drawer
     assert dialog.watched() == {"beryl"} and len(heard) == 1
     tab._watch_btn.click()
@@ -602,9 +604,15 @@ def test_choosing_the_minerals(tab):
 
 
 def test_the_list_of_minerals(qapp):
-    """Every mineral the scanner can name, and salvage."""
+    """Every mineral the scanner can name, ROC/GEO and hand ones each as a group
+    (#682), and salvage."""
     dialog = WatchedMineralsDialog({"gold", "a mineral that went"})
-    assert len(dialog._items()) == len(ORE_SIGNATURES) + 1
+    assert len(dialog._items()) == len(ORE_SIGNATURES) + 3
+    assert [item.text() for item in dialog._items()][-4:] == [
+        "Tungsten", "ROC/GEO Mineable", "Hand Mineable", "Salvage"]
+    dialog.set_watched({"fps", "gold"})
+    assert dialog.watched() == {"fps", "gold"}
+    dialog.set_watched({"gold"})
     assert dialog.watched() == {"gold"}
     heard = []
     dialog.changed.connect(heard.append)

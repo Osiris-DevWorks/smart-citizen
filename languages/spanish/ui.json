@@ -3938,14 +3938,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "Mineral ROC"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "Mineral FPS"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "Recuperación"
@@ -4114,6 +4106,14 @@
       "ht": "",
       "at": "Avisar cuando se escanee este mineral"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "Avisar cuando se escanee un depósito para ROC/GEO"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "Avisar cuando se escanee un depósito minable a mano"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "Avisar cuando se escanee recuperación"
@@ -4133,6 +4133,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "Fabricar"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "Minable con nave"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "Minable con ROC/GEO"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "Minable a mano"
     },
     "minerals_none": {
       "ht": "",

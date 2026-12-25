@@ -2551,9 +2551,9 @@ class AppSettings:
 
     @staticmethod
     def get_sco_watched_minerals() -> set:
-        """Ores and salvage whose decoded scan sets off the SCO label's alerts
-        (lowercase ``ORE_SIGNATURES`` keys and "salvage"). JSON, like
-        ``get_owned_items``."""
+        """What sets off the SCO label's alerts when a scan finds it: ores
+        (lowercase ``ORE_SIGNATURES`` keys), "roc" and "fps" for every ROC/GEO
+        and hand mineral, and "salvage". JSON, like ``get_owned_items``."""
         import json
         raw = AppSettings.settings().value(AppSettings.SCO_WATCHED_MINERALS, "", type=str)
         try:
