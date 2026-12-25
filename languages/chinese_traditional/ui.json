@@ -6648,6 +6648,14 @@
       "ht": "",
       "at": "右下"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "疊加層螢幕"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "疊加層停駐的螢幕，「遊戲所在螢幕」會跟隨 Star Citizen。"
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "抽屜快速鍵"

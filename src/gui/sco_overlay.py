@@ -1979,8 +1979,13 @@ class BlueprintDrawer(QWidget):
         self._layout.setSpacing(0)
         self._layout.addWidget(self._handle)
         self._layout.addWidget(self._panel)
-        # The screen it docks to: the game's (ScoOverlay.set_screen), or the
-        # primary screen while none is set.
+        # The game's screen (set_screen, from ScoOverlay), where a detached
+        # window floats, and the one picked on the Overlay tab to dock to
+        # (set_own_screen, "" the game's).
+        self._game_screen: Optional[QScreen] = None
+        self._own_screen = ""
+        # The screen it docks to: the picked one while it is connected, else
+        # the game's, or the primary screen while that is None.
         self._screen: Optional[QScreen] = None
         # The screen it last docked to, whose changes it follows: a new scale,
         # resolution or work area docks it again (#583, _follow_screen).
@@ -2530,7 +2535,8 @@ class BlueprintDrawer(QWidget):
         return self._position
 
     def docked_screen(self) -> QScreen:
-        """The screen it docks on: the game's, or the primary screen."""
+        """The screen it docks on: the one picked on the Overlay tab, else the
+        game's, or the primary screen."""
         return self._screen or QGuiApplication.primaryScreen()
 
     # -- detached tabs (#631) ----------------------------------------------
@@ -2639,13 +2645,15 @@ class BlueprintDrawer(QWidget):
 
     def _place_window(self, window, rect: QRect) -> None:
         window.place(rect)
-        window.set_floating(self._on_docked_screen(window.geometry()))
+        window.set_floating(self._on_game_screen(window.geometry()))
 
-    def _on_docked_screen(self, rect: QRect) -> bool:
+    def _on_game_screen(self, rect: QRect) -> bool:
         """Whether *rect* lies on the screen the overlay works on (the
-        game's), where a detached window floats over the game."""
+        game's), where a detached window floats over the game, wherever the
+        drawer docks."""
         screen = QGuiApplication.screenAt(rect.center())
-        return screen is None or screen is self.docked_screen()
+        return screen is None or screen is (
+            self._game_screen or QGuiApplication.primaryScreen())
 
     def _on_put_back(self, name: str) -> None:
         if self.attach_section(name):
@@ -2660,7 +2668,7 @@ class BlueprintDrawer(QWidget):
         if self.over_drawer(pointer):
             self._on_put_back(name)
             return
-        window.set_floating(self._on_docked_screen(window.geometry()))
+        window.set_floating(self._on_game_screen(window.geometry()))
         self._arrangement = ARRANGE_FREE
         self._save_detached()
 
@@ -2713,8 +2721,8 @@ class BlueprintDrawer(QWidget):
         if not names:
             return
         self.set_detached_state(arranged_state(
-            names, mode, screen_key, self._screen, drawer_edge(self._position),
-            self.detached_state()))
+            names, mode, screen_key, self._game_screen, drawer_edge(self._position),
+            self.detached_state(), self._screen))
         self._save_detached()
 
     def layouts(self) -> list:
@@ -2768,7 +2776,7 @@ class BlueprintDrawer(QWidget):
     def _sync_detached_windows(self) -> None:
         for name, window in self._detached.items():
             if self._detached_visible and name in self._shown:
-                window.set_floating(self._on_docked_screen(window.geometry()))
+                window.set_floating(self._on_game_screen(window.geometry()))
                 if not window.isVisible():
                     window.show()
             else:
@@ -3110,8 +3118,32 @@ class BlueprintDrawer(QWidget):
             window.set_game_running(running)
 
     def set_screen(self, screen: Optional[QScreen]) -> None:
-        """Dock to *screen* (None: the primary screen), moving there at once."""
-        self._screen = screen
+        """Star Citizen is on *screen* (None: the primary screen). The drawer
+        docks there at once, unless another screen is picked for it."""
+        self._game_screen = screen
+        self._settle_on_screen()
+
+    def set_own_screen(self, monitor: str) -> None:
+        """Dock to the screen saved as *monitor* (the Overlay tab's Overlay
+        screen, ``sco_detach.monitor_text``, #680), or with "" to the game's.
+        The scan decoder and the windows that float over the game stay with
+        the game's screen."""
+        if monitor != self._own_screen:
+            self._own_screen = monitor
+            self._settle_on_screen()
+
+    def check_screen(self) -> None:
+        """Move off a picked screen that has gone, to the game's, and back once
+        it is there again."""
+        if self._wanted_screen() is not self._screen:
+            self._settle_on_screen()
+
+    def _wanted_screen(self) -> Optional[QScreen]:
+        from src.gui.sco_detach import picked_screen
+        return picked_screen(self._own_screen, self._game_screen)
+
+    def _settle_on_screen(self) -> None:
+        self._screen = self._wanted_screen()
         self._size_fixes = 0
         self._dock()
         # A detached window floats over the game only on the game's screen.
@@ -3754,8 +3786,9 @@ class ScoOverlay(QObject):
         self._on_hud, self._in_tab, self._minerals_on = True, False, True
         self._shown_until = 0.0
         self._show_drawer = True
-        # The screen the drawer docks to and the capture reads: Star
-        # Citizen's, or the primary screen when the game is not found.
+        # The screen the capture reads and the drawer docks to, unless another
+        # is picked for it: Star Citizen's, or the primary screen when the game
+        # is not found.
         self._screen: Optional[QScreen] = None
         self._screen_timer = QTimer(self)
         self._screen_timer.setInterval(GAME_SCREEN_CHECK_MS)
@@ -4048,13 +4081,16 @@ class ScoOverlay(QObject):
     def _follow_game_screen(self) -> None:
         """Move to the screen Star Citizen is on, if that changed: the drawer
         docks there and the next capture reads it. A label still showing
-        belongs to the old screen, so it goes, with any pending reading."""
+        belongs to the old screen, so it goes, with any pending reading. A
+        screen picked for the drawer is looked for too, since it can be
+        plugged in at any time."""
         running = running_game_screen()
         # With the game closed the overlay keeps to the primary screen, and a
         # detached tab there may fill it (nothing to cover).
         self.drawer.set_game_running(running is not None)
         screen = running or QGuiApplication.primaryScreen()
         if screen is self._screen:
+            self.drawer.check_screen()
             return
         if self._screen is not None:
             logger.info("SCO: following the game to screen %s",
@@ -4066,6 +4102,7 @@ class ScoOverlay(QObject):
     def _on_screen_removed(self, screen: QScreen) -> None:
         # Never keep a screen Qt is about to delete.
         if screen is not self._screen:
+            self.drawer.check_screen()          # it can be the drawer's own
             return
         self._screen = None
         self.drawer.set_screen(None)

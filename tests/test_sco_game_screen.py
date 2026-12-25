@@ -3,7 +3,8 @@
 ``game_screen.py`` finds the game window by class and title and its monitor by
 handle, through a fake user32 here; a monitor is matched to a ``QScreen`` by
 name, then by native rectangle. ``ScoOverlay`` docks the drawer to that screen,
-captures it with screen-local coordinates and follows it when it changes.
+captures it with screen-local coordinates and follows it when it changes. A
+screen picked for the drawer (#680) moves the drawer alone.
 Offscreen Qt (``QT_QPA_PLATFORM=offscreen``), fake screens.
 """
 from __future__ import annotations
@@ -12,10 +13,11 @@ import ctypes
 
 import pytest
 from PyQt6 import sip
-from PyQt6.QtCore import QObject, QRect, QSize, pyqtSignal
+from PyQt6.QtCore import QObject, QPoint, QRect, QSize, pyqtSignal
 from PyQt6.QtGui import QGuiApplication, QImage
 
 from src.gui import game_screen as gs
+from src.gui import sco_detach as sd
 from src.gui import sco_overlay as so
 from src.gui.game_screen import (
     GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, GameMonitor, find_game_monitor, game_screen,
@@ -34,8 +36,9 @@ class FakeScreen(QObject):
     geometryChanged = pyqtSignal(QRect)
     availableGeometryChanged = pyqtSignal(QRect)
 
-    def __init__(self, name, x, y, w, h, ratio=1.0):
+    def __init__(self, name, x, y, w, h, ratio=1.0, serial=""):
         super().__init__()
+        self._serial = serial
         self._name, self._geometry, self._ratio = name, QRect(x, y, w, h), ratio
         # The work area: the whole screen until a test moves a taskbar in.
         self._available = QRect(x, y, w, h)
@@ -43,6 +46,15 @@ class FakeScreen(QObject):
 
     def name(self):
         return self._name
+
+    def manufacturer(self):
+        return "Maker"
+
+    def model(self):
+        return self._name.partition(" (")[0]
+
+    def serialNumber(self):  # noqa: N802 (Qt's name)
+        return self._serial
 
     def geometry(self):
         return QRect(self._geometry)
@@ -643,3 +655,177 @@ def test_a_screen_qt_has_deleted_is_let_go_quietly(qapp, screens, monkeypatch):
         assert _followers(screens["left"]) == 1
     finally:
         sip.delete(drawer)
+
+
+# --- #680: a screen picked for the drawer ----------------------------------------
+
+@pytest.fixture
+def desk(docked, screens, monkeypatch, tmp_profile):
+    """``docked`` (the game on the right screen) with a desk of connected
+    screens, which a test unplugs and plugs in: *left* and *right* here."""
+    connected = [screens["left"], screens["right"]]
+    monkeypatch.setattr(sd, "_screens", lambda: list(connected))
+    monkeypatch.setattr(QGuiApplication, "screenAt", staticmethod(lambda point: next(
+        (s for s in connected if s.geometry().contains(point)), None)))
+    screens["connected"] = connected
+    return docked
+
+
+def _on(screen, overlay) -> bool:
+    return screen.geometry().contains(overlay.drawer.geometry())
+
+
+def _unplug(overlay, screens, name):
+    screens["connected"].remove(screens[name])
+    overlay._on_screen_removed(screens[name])
+
+
+@pytest.mark.parametrize("position", AppSettings.SCO_DRAWER_POSITIONS)
+def test_a_picked_screen_takes_the_drawer_alone(desk, screens, position):
+    """At once, to the same edge. The game's screen is still the one read."""
+    desk.drawer.set_position(position)
+    desk.drawer.set_own_screen(sd.monitor_text(screens["left"]))
+    left = screens["left"]
+    assert desk.drawer.geometry() == _docked_from_scratch(left, position, False)
+    assert _followers(left) == 1 and _followers(screens["right"]) == 0
+    assert desk.screen() is screens["right"]
+    desk.set_reader(lambda image: None)
+    desk._capture_once()
+    desk.wait_for_reader(5000)
+    assert screens["right"].grabs and not left.grabs
+
+
+def test_the_game_changing_screens_leaves_the_drawer_on_its_own(desk, screens):
+    desk.drawer.set_own_screen(sd.monitor_text(screens["right"]))
+    screens["game"] = screens["left"]
+    desk._follow_game_screen()
+    assert desk.screen() is screens["left"] and _on(screens["right"], desk)
+    desk.drawer.set_own_screen("")                      # back to the game's
+    assert _on(screens["left"], desk)
+    screens["game"] = screens["right"]
+    desk._follow_game_screen()
+    assert _on(screens["right"], desk)
+
+
+def test_an_unplugged_screen_sends_the_drawer_to_the_games_and_back(desk, screens):
+    """Off it before Qt deletes it, and back at the next look for the game."""
+    desk.drawer.set_own_screen(sd.monitor_text(screens["left"]))
+    token = desk._read_token
+    _unplug(desk, screens, "left")
+    assert _on(screens["right"], desk) and desk.drawer.docked_screen() is screens["right"]
+    assert _followers(screens["left"]) == 0
+    desk._follow_game_screen()
+    assert _on(screens["right"], desk)
+    screens["connected"].append(screens["left"])
+    desk._follow_game_screen()
+    assert _on(screens["left"], desk)
+    # The game never moved, so nothing it was read for is dropped.
+    assert desk._read_token == token
+
+
+def test_the_games_screen_going_leaves_the_drawer_on_its_own(desk, screens):
+    desk.drawer.set_own_screen(sd.monitor_text(screens["left"]))
+    screens["game"] = screens["left"]
+    _unplug(desk, screens, "right")
+    assert desk.screen() is screens["left"] and _on(screens["left"], desk)
+    assert _followers(screens["right"]) == 0
+
+
+def test_the_one_screen_of_both_going_moves_both(desk, screens):
+    desk.drawer.set_own_screen(sd.monitor_text(screens["right"]))
+    screens["game"] = screens["left"]
+    _unplug(desk, screens, "right")
+    assert desk.screen() is screens["left"] and _on(screens["left"], desk)
+    assert _followers(screens["right"]) == 0
+
+
+def test_a_screen_that_is_not_there_is_the_games(desk, screens):
+    for text in (sd.monitor_text(FakeScreen("gone", 0, 0, 1920, 1080)), "gone", "{}", "[1]",
+                 "[" * 200_000):
+        desk.drawer.set_own_screen(text)
+        assert _on(screens["right"], desk), text
+
+
+def test_a_look_at_the_screens_docks_nothing_again(desk, screens, monkeypatch):
+    """Each second, so it costs nothing while the desk is as it was."""
+    desk.drawer.set_own_screen(sd.monitor_text(screens["left"]))
+    docks = []
+    monkeypatch.setattr(desk.drawer, "_dock", lambda: docks.append(1))
+    desk._follow_game_screen()
+    desk.drawer.set_own_screen(sd.monitor_text(screens["left"]))
+    assert docks == []
+
+
+def test_a_window_floats_over_the_game_not_beside_the_drawer(desk, screens):
+    """On the game's screen it floats, and on any other it is an ordinary
+    window, wherever the drawer is, also once the game moves."""
+    size = QSize(300, 300)
+    desk.drawer.detach_section("minerals", QRect(QPoint(100, 100), size))
+    desk.drawer.detach_section("finder", QRect(QPoint(2100, 100), size))
+    for key in ("", "left", "right"):
+        desk.drawer.set_own_screen(key and sd.monitor_text(screens[key]))
+        floating = {name: window.floating for name, window in desk.drawer._detached.items()}
+        assert floating == {"minerals": False, "finder": True}, key
+    screens["game"] = screens["left"]                   # the game moves under the other one
+    desk._follow_game_screen()
+    assert desk.drawer._detached["minerals"].floating
+    assert not desk.drawer._detached["finder"].floating
+
+
+def test_an_undocked_tab_opens_on_the_drawers_screen(desk, screens):
+    desk.drawer.set_own_screen(sd.monitor_text(screens["left"]))
+    desk.drawer.set_own_window("minerals", True)
+    window = desk.drawer._detached["minerals"]
+    assert screens["left"].geometry().contains(window.geometry()) and not window.floating
+
+
+@pytest.mark.parametrize("own, arrange_on, side", [
+    ("", "", "left"), ("left", "L", "left"), ("left", "", "right"), ("", "L", "right"),
+])
+def test_a_column_goes_clear_of_the_drawer(desk, screens, own, arrange_on, side):
+    """The drawer docks on the right: the column takes the left edge of the
+    screen the drawer is on, and the right edge of any other."""
+    desk.drawer.set_own_screen(own and sd.monitor_text(screens[own]))
+    desk.drawer.detach_section("minerals", QRect(100, 100, 300, 300))
+    desk.drawer.arrange("column", arrange_on)
+    area = screens["left" if arrange_on else "right"].availableGeometry()
+    x, _y, width, _h = desk.drawer.detached_state().tabs["minerals"]
+    assert (x == area.left() + sd.ARRANGE_GAP if side == "left"
+            else x + width == area.right() + 1 - sd.ARRANGE_GAP)
+
+
+def test_the_preview_shows_on_the_drawers_screen(qapp, screens, monkeypatch, tmp_profile):
+    """Preview Overlay, with the overlay not started."""
+    monkeypatch.setattr(so, "native_work_area", lambda screen: None)
+    monkeypatch.setattr(sd, "_screens", lambda: [screens["left"], screens["right"]])
+    overlay = ScoOverlay()
+    overlay.drawer.set_own_screen(sd.monitor_text(screens["left"]))
+    overlay.show_sample()
+    try:
+        assert overlay.showing_sample() and _on(screens["left"], overlay)
+        assert overlay.screen() is screens["right"]
+    finally:
+        overlay.hide_sample()
+        overlay.wait_for_reader()
+
+
+def test_the_picked_one_of_two_alike_keeps_the_drawer(desk, screens):
+    """Qt numbers two monitors of one model by which are on. Picked as "(2)",
+    the monitor is plain "T" at a start with its twin off, and the twin can be
+    the "(2)" once it is on too."""
+    twin = FakeScreen("T (1)", -1920, 0, 1920, 1080, serial="A")
+    picked = FakeScreen("T (2)", -3840, 0, 1920, 1080, serial="B")
+    screens["connected"] += [twin, picked]
+    desk.drawer.set_own_screen(sd.monitor_text(picked))
+    assert _on(picked, desk)
+    screens["connected"].remove(twin)
+    picked._name = "T"
+    desk._follow_game_screen()
+    assert _on(picked, desk)
+    twin._name = "T (2)"
+    screens["connected"].insert(0, twin)
+    desk._follow_game_screen()
+    assert _on(picked, desk)
+    screens["connected"].remove(picked)                 # and never the twin's instead
+    desk._on_screen_removed(picked)
+    assert _on(screens["right"], desk)

@@ -233,7 +233,7 @@ def test_on_the_game_screen_it_floats_in_the_drawers_look(drawer):
 
 def _off_the_game_screen(drawer, monkeypatch, name):
     """Section *name* detached and shown on a screen the game is not on."""
-    monkeypatch.setattr(drawer, "_on_docked_screen", lambda _rect: False)
+    monkeypatch.setattr(drawer, "_on_game_screen", lambda _rect: False)
     drawer.detach_section(name, QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
     drawer.set_detached_visible(True)
     window = drawer._detached[name]

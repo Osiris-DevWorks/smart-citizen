@@ -6648,6 +6648,14 @@
       "ht": "",
       "at": "In basso a destra"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Schermo dell'overlay"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "Lo schermo a cui è agganciato l'overlay, Schermo del gioco segue Star Citizen."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Scorciatoia del cassetto"

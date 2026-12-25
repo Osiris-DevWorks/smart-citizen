@@ -148,3 +148,58 @@ class TestMainWindowRestore:
 
     def test_geometry_saved_before_the_monitor_was_recorded_is_used_as_it_is(self, restore):
         assert restore([FakeScreen("DELL U3223QE", 0)], None) == restore.blob
+
+
+class TestFindMonitor:
+    """The monitor picked for the overlay's drawer (#680)."""
+
+    def desk(self, *screens):
+        return [FakeScreen(name, x, 0, 1920, 1080, serial, model="T")
+                for name, serial, x in screens]
+
+    def test_a_serial_number_is_enough(self):
+        """Whatever Qt numbers it and wherever it stands now."""
+        [b] = self.desk(("T (2)", "B", 1920))
+        saved = wp.monitor_record(b)
+        assert wp.find_monitor(saved, self.desk(("T", "B", 0))) == 0
+        assert wp.find_monitor(saved, self.desk(("T (2)", "A", 1920), ("T (1)", "B", 0))) == 1
+        assert wp.find_monitor(saved, self.desk(("T (2)", "A", 1920))) is None
+
+    @pytest.mark.parametrize("serial", ["", "0"])
+    def test_two_that_cannot_be_told_apart_go_by_place_then_name(self, serial):
+        """No serial number, or one the maker gives them all."""
+        [b] = self.desk(("T (2)", serial, 1920))
+        saved = wp.monitor_record(b)
+        assert wp.find_monitor(saved, self.desk(("T", serial, 1920))) == 0
+        assert wp.find_monitor(saved, self.desk(("T (2)", serial, 0), ("T (1)", serial, 1920))) == 1
+        assert wp.find_monitor(saved, self.desk(("T (1)", serial, 0), ("T (2)", serial, 500))) == 1
+        neither = self.desk(("T (1)", serial, 0), ("T (3)", serial, 500))
+        assert wp.find_monitor(saved, neither) is None
+
+    def test_one_with_no_number_is_not_taken_for_its_twin_elsewhere(self):
+        [b] = self.desk(("T (2)", "", 1920))
+        assert wp.find_monitor(wp.monitor_record(b), self.desk(("T (1)", "", 0))) is None
+
+    def test_the_serial_number_itself_is_not_kept(self):
+        """A settings backup carries the record, and players share those."""
+        [a, b, none] = self.desk(("T", "CC3H525300123", 0), ("T", "CC3H525300124", 0), ("T", "", 0))
+        text = wp.encode_record(wp.monitor_record(a))
+        assert "CC3H" not in text and "300123" not in text
+        marks = [wp.monitor_record(screen)["serial"] for screen in (a, b, none)]
+        assert len(marks[0]) == 4 and len(set(marks)) == 3 and marks[2] == ""
+
+    def test_another_model_at_its_place_is_not_it(self):
+        [one] = self.desk(("T", "", 0))
+        other = FakeScreen("U", 0, 0, 1920, 1080, model="U")
+        assert wp.find_monitor(wp.monitor_record(one), [other]) is None
+
+    def test_a_record_that_says_nothing_finds_nothing(self):
+        nested = []
+        for _ in range(5000):
+            nested = [nested]
+        for saved in ({}, {"serial": 5}, {"geometry": 3, "name": None}, {"name": nested}):
+            assert wp.find_monitor(saved, self.desk(("T", "A", 0))) is None
+
+    def test_a_text_json_cannot_take_is_no_record(self):
+        """It raises RecursionError on this one, which no start survived."""
+        assert wp.decode_record("[" * 200_000) is None

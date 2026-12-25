@@ -47,6 +47,7 @@ from src.gui.sco_overlay import (
     close_tooltips, drawer_panel_style, is_game_window, left_press_coming, set_click_through,
 )
 from src.gui.sco_scale import PageFit, font_css
+from src.utils import window_placement
 from src.utils.i18n import tr
 from src.utils.sco_layouts import (
     ARRANGE_COLUMN, ARRANGE_MODES, ARRANGE_TILE, LAYOUT_NAME_MAX, DetachedTabs, TabLayout,
@@ -58,7 +59,8 @@ logger = logging.getLogger(__name__)
 
 # The screen choices (the Overlay tab's Arrange screen, a layout's screen):
 # the game's screen, saved as "", then each connected screen by the name Qt
-# gives it. A long name is cut in its middle on a button or in a list.
+# gives it. A long name is cut in its middle on a button or in a list. Overlay
+# screen (#680) offers the same, but saves which monitor it is (monitor_text).
 GAME_SCREEN = ""
 SCREEN_LABEL_LENGTH = 20
 _DEVICE_PREFIX = "\\\\.\\"
@@ -105,6 +107,24 @@ def chosen_screen(key: str, game: Optional[QScreen]) -> Optional[QScreen]:
     as *key* while it is connected, else *game*, the screen Star Citizen is
     on (``running_game_screen``). None stands for the primary screen."""
     return screen_for_key(key) or game
+
+
+def monitor_text(screen: QScreen) -> str:
+    """*screen* as Overlay screen saves it: by what the monitor is, since the
+    names of two monitors of one model change with which of them are on."""
+    return window_placement.encode_record(window_placement.monitor_record(screen))
+
+
+def picked_screen(text: str, game: Optional[QScreen]) -> Optional[QScreen]:
+    """The screen the drawer docks to: the one saved as *text* (``monitor_text``)
+    while it is connected, else *game*. ``GAME_SCREEN`` or a text that says no
+    monitor is *game* too, and None stands for the primary screen."""
+    saved = window_placement.decode_record(text)
+    if saved is None:
+        return game
+    screens = _screens()
+    index = window_placement.find_monitor(saved, screens)
+    return game if index is None else screens[index]
 
 
 def screen_name(key: str) -> str:
@@ -216,16 +236,18 @@ def column_side(drawer_edge: str, same_screen: bool) -> str:
 
 
 def arranged_state(names: list[str], mode: str, screen_key: str, game: Optional[QScreen],
-                   drawer_edge: str, before: Optional[DetachedTabs] = None) -> DetachedTabs:
+                   drawer_edge: str, before: Optional[DetachedTabs] = None,
+                   drawer_screen: Optional[QScreen] = None) -> DetachedTabs:
     """The detached state with the windows *names* arranged as *mode* on the
     screen saved as *screen_key* (``GAME_SCREEN``: *game*, the screen the
-    overlay works on, None for the primary screen). Any other window is where
-    it was *before*. Empty with no screen."""
+    overlay works on, None for the primary screen), clear of the drawer, which
+    docks to *drawer_edge* of *drawer_screen* (None: *game*). Any other window
+    is where it was *before*. Empty with no screen."""
     game = game or QGuiApplication.primaryScreen()
     screen = chosen_screen(screen_key, game)
     if screen is None or not names:
         return DetachedTabs(arrangement=mode, screen=screen_key)
-    side = column_side(drawer_edge, screen is game)
+    side = column_side(drawer_edge, screen is (drawer_screen or game))
     rects = arrange_rects(screen.availableGeometry(), mode, len(names), side)
     before = before or DetachedTabs()
     tabs = {**before.tabs, **{name: (r.x(), r.y(), r.width(), r.height())

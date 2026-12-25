@@ -6648,6 +6648,14 @@
       "ht": "",
       "at": "오른쪽 아래"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "오버레이 화면"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "오버레이가 고정되는 화면입니다. '게임 화면'은 Star Citizen을 따라갑니다."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "서랍 단축키"

@@ -6648,6 +6648,14 @@
       "ht": "",
       "at": "En bas à droite"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Écran de la superposition"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "L'écran où la superposition est ancrée, Écran du jeu suit Star Citizen."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Raccourci du tiroir"
