@@ -74,8 +74,8 @@ from PyQt6.QtGui import (
 from PyQt6.QtWidgets import (
     QWIDGETSIZE_MAX, QApplication, QBoxLayout, QButtonGroup, QCheckBox, QComboBox, QFrame,
     QGraphicsDropShadowEffect, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QListWidgetItem, QPushButton, QStackedWidget, QStyledItemDelegate, QStyleOptionViewItem,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QListWidgetItem, QPushButton, QSizePolicy, QStackedWidget, QStyledItemDelegate,
+    QStyleOptionViewItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, running_game_screen
@@ -2270,7 +2270,14 @@ class BlueprintDrawer(QWidget):
 
     def set_minerals_mode(self, mode: str) -> None:
         self._minerals_mode = mode
+        # Only the sub-tab showing has a say in how large the stack is: the
+        # Resolver's controls made the Scan list's window scale with the
+        # window's path there, not its size (5.0.0).
+        for name, sub_page in self._minerals_pages.items():
+            shown = QSizePolicy.Policy.Preferred if name == mode else QSizePolicy.Policy.Ignored
+            sub_page.setSizePolicy(shown, shown)
         self._minerals_stack.setCurrentWidget(self._minerals_pages[mode])
+        self._minerals_stack.updateGeometry()
         for name, button in self._minerals_tabs.items():
             button.setChecked(name == mode)
 
