@@ -40,18 +40,43 @@ _TWO_DIGITS = re.compile(r"\d{2}")
 ORDER_NONE = ""
 
 
-def get_order(custom_value: str, favorite_prefix: str) -> str:
-    """Return the two-digit sort-order prefix on *custom_value*, or "".
+def split_ship_name(custom_value: str, favorite_prefix: str) -> tuple:
+    """``(whether it is a favorite, its two-digit order or "", the name)`` of a
+    ship's *custom_value*.
 
     Skips a leading favorite prefix first, then reads a ``NN-`` order token.
     The separator is required, so a ship whose name starts with digits (300i,
-    890 Jump) reports no order.
+    890 Jump) has no order, and its digits stay in its name.
     """
-    body = custom_value
-    if favorite_prefix and body.startswith(favorite_prefix):
-        body = body[len(favorite_prefix):]
-    m = _ORDER_RE.match(body)
-    return m.group(1) if m else ORDER_NONE
+    favorite = bool(favorite_prefix) and custom_value.startswith(favorite_prefix)
+    name = custom_value[len(favorite_prefix):] if favorite else custom_value
+    m = _ORDER_RE.match(name)
+    if m is None:
+        return favorite, ORDER_NONE, name
+    return favorite, m.group(1), name[m.end():]
+
+
+def _join_ship_name(
+    favorite: bool, order: str, name: str, original_value: str, favorite_prefix: str,
+) -> str:
+    """The custom value of a ship with that star, number and name: the stock
+    name when it has none of its own, and "" when nothing distinguishes the
+    result from the stock value, so the row's status returns to Unmodified.
+    Mirrors ``toggle_favorite``'s collapse rule.
+
+    The favorite prefix (when present) stays first; the order number and its
+    ``-`` separator sit between it and the name, so we never produce
+    ``01*Avenger``.
+    """
+    result = (f"{favorite_prefix if favorite else ''}"
+              f"{order + SEPARATOR if order else ''}{name or original_value}")
+    return "" if result == original_value else result
+
+
+def get_order(custom_value: str, favorite_prefix: str) -> str:
+    """Return the two-digit sort-order prefix on *custom_value*, or "" (see
+    ``split_ship_name``)."""
+    return split_ship_name(custom_value, favorite_prefix)[1]
 
 
 def set_order(
@@ -60,40 +85,25 @@ def set_order(
     favorite_prefix: str,
     order: str,
 ) -> str:
-    """Return *custom_value* with its sort-order set to *order* ("" clears it).
-
-    The favorite prefix (when present) stays first; the order number and its
-    ``-`` separator sit between it and the rest of the name, so we never produce
-    ``01*Avenger`` or strip digits from a numeric ship name. Mirrors
-    ``toggle_favorite``'s collapse rule: if the result is just the unmodified
-    original name with no prefixes, return "" so the entry's status falls back
-    to Unmodified.
-    """
-    # Split off a leading favorite prefix so the order lands behind it.
-    has_fav = bool(favorite_prefix) and custom_value.startswith(favorite_prefix)
-    body = custom_value[len(favorite_prefix):] if has_fav else custom_value
-
-    # Strip an existing "NN-" order token from the front of the body. A bare
-    # numeric name (no separator) doesn't match, so its digits are preserved.
-    m = _ORDER_RE.match(body)
-    if m:
-        body = body[m.end():]
-
-    # Anchor the prefixes to the user's custom name, or the stock value when
-    # there's nothing custom left to carry them.
-    base = body if body else original_value
-
-    order = order or ""
+    """Return *custom_value* with its sort-order set to *order* ("" clears it)."""
+    favorite, _order, name = split_ship_name(custom_value, favorite_prefix)
+    order = order or ORDER_NONE
     if order and not _TWO_DIGITS.fullmatch(order):
         # Normalize any stray input to a zero-padded two-digit string.
         order = f"{int(order):02d}"
+    return _join_ship_name(favorite, order, name, original_value, favorite_prefix)
 
-    fav = favorite_prefix if has_fav else ""
-    if order:
-        result = f"{fav}{order}{SEPARATOR}{base}"
-    else:
-        result = f"{fav}{base}"
 
-    # Collapse to empty when nothing distinguishes the result from the stock
-    # value, so the row's status returns to Unmodified.
-    return "" if result == original_value else result
+def set_ship_name(
+    custom_value: str,
+    original_value: str,
+    favorite_prefix: str,
+    name: str,
+) -> str:
+    """Return *custom_value* with *name* for its name ("" for the stock one),
+    its star and its number kept. A star or a number in front of *name*, the
+    way the game has them, is the ship's and not part of the name."""
+    favorite, order, _name = split_ship_name(custom_value, favorite_prefix)
+    typed_favorite, typed_order, name = split_ship_name(name, favorite_prefix)
+    return _join_ship_name(favorite or typed_favorite, typed_order or order, name,
+                           original_value, favorite_prefix)

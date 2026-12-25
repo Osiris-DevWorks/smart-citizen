@@ -20,6 +20,7 @@ line's count, so each item has one set of slot qualities.
 from __future__ import annotations
 
 import json
+import logging
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -28,6 +29,8 @@ from typing import Callable, Iterable, Optional
 from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
 from src.utils.i18n import tr
 from src.utils.ore_qualities import ALWAYS_STEPS, quality_tiers
+
+logger = logging.getLogger(__name__)
 
 QUALITY_MIN = 0
 QUALITY_MAX = 1000
@@ -519,8 +522,61 @@ def read_saved_order(folder: Path, name: str) -> list[dict]:
     if path is None:
         return []
     try:
-        data = json.loads(read_bytes_retrying(path).decode("utf-8"))
+        text = read_bytes_retrying(path).decode("utf-8")
     except (OSError, ValueError):
         return []
+    return _saved_lines(text) or []
+
+
+def _saved_lines(text: str) -> Optional[list[dict]]:
+    """The lines in a saved order's *text*, None when it is no saved order."""
+    try:
+        data = json.loads(text)
+    except ValueError:
+        return None
     lines = data.get("lines") if isinstance(data, dict) else None
-    return lines if isinstance(lines, list) else []
+    return lines if isinstance(lines, list) else None
+
+
+def export_saved_orders(folder: Path) -> dict[str, str]:
+    """``{name: text}`` of every saved order, for Export Settings (#747). A
+    file that is no order, or that cannot be read, is left out."""
+    orders = {}
+    for name in list_saved_orders(folder):
+        try:
+            orders[name] = read_bytes_retrying(
+                Path(folder) / f"{name}{SAVED_ORDER_SUFFIX}").decode("utf-8")
+        except (OSError, ValueError) as e:
+            logger.warning("Export Settings: could not read the saved order %r: %s", name, e)
+    return usable_orders(orders)
+
+
+def usable_orders(orders: dict[str, str]) -> dict[str, str]:
+    """*orders* without what is no saved order, or has a name no order can be
+    saved under. A backup is a file from anywhere, and a name in it is where
+    the order is written."""
+    return {name: text for name, text in orders.items()
+            if name and saved_order_name(name) == name and _saved_lines(text) is not None}
+
+
+def import_saved_orders(folder: Path, orders: dict[str, str]) -> list[str]:
+    """Save a backup's *orders* (as :func:`usable_orders` gives them) and say
+    which. One of the same name that is already there stays as it is, and one
+    that cannot be written (its path can be too long where user.ini's is not) is
+    logged at WARNING and left out: the rest of an import does not hang on it."""
+    saved = []
+    for name, text in orders.items():
+        path = saved_order_path(folder, name)
+        if path is None:
+            continue
+        try:
+            if path.exists():
+                logger.info("Import Settings: kept the saved order %r that was here", name)
+                continue
+            path.parent.mkdir(parents=True, exist_ok=True)
+            atomic_write_text(path, text.replace("\r\n", "\n"))   # it writes the \r itself
+        except OSError as e:
+            logger.warning("Import Settings: could not save the order %r: %s", name, e)
+            continue
+        saved.append(name)
+    return saved

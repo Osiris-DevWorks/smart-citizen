@@ -142,7 +142,7 @@ def _enabled_files() -> list[str]:
 
 def _write_set(language: str) -> None:
     """The language's base.ini and every enabled INI, as a generation left
-    them."""
+    them, with the tags it used: tags that are behind light Generate too."""
     base = AppSettings.get_base_ini_path(language)
     base.parent.mkdir(parents=True, exist_ok=True)
     base.write_text("k=v\n", encoding="utf-8")
@@ -153,6 +153,8 @@ def _write_set(language: str) -> None:
     if AppSettings.ENHANCEMENT_FILE_MISSIONS in _enabled_files():
         # A generation writes the [BP Complete] mission record with Missions.
         (enh_dir / MISSION_BLUEPRINT_DESCS_FILE).write_text("{}", encoding="utf-8")
+    AppSettings.set_tag_config_stamp(
+        AppSettings.get_current_tag_config_fingerprint(), language)
 
 
 def _stamp(language: str, state: str) -> None:
@@ -542,9 +544,10 @@ def generator(monkeypatch):
     sys.modules.pop(_MODULE_NAME, None)
 
 
-def _run_worker(language=None):
-    worker = EnhancementsGeneratorWorker(tag_configs={}, annotate_mission_descs=True,
-                                         language=language)
+def _run_worker(language=None, tag_configs=None, generated_with=None):
+    worker = EnhancementsGeneratorWorker(tag_configs=tag_configs or {},
+                                         annotate_mission_descs=True, language=language,
+                                         generated_with=generated_with)
     finished, errors = [], []
     worker.finished.connect(finished.append, Qt.ConnectionType.DirectConnection)
     worker.error.connect(errors.append, Qt.ConnectionType.DirectConnection)
@@ -649,10 +652,35 @@ class TestTheWorkerStamps:
         }
         assert _stamp_files(new_dir) == {}
 
+    @pytest.mark.parametrize("language", ["english", "german"])
+    def test_it_records_what_the_run_was_handed(self, disk, generator, language):
+        """By their settings keys (4.0.1), so that the Enhancements tab can name
+        what changed since: as they were when the run started, not as they are
+        saved when it ends, beside the set, and only once there is one."""
+        _write_set(language)
+        handed = AppSettings.generation_settings()
+        generator.during_main = lambda: AppSettings.set_stats_prepend(True)
+
+        finished, _errors = _run_worker(language, generated_with=handed)
+
+        assert finished == [True]
+        assert AppSettings.get_generated_with(language) == handed
+        assert AppSettings.generation_settings() != handed
+        other = "german" if language == "english" else "english"
+        assert AppSettings.get_generated_with(other) == {}
+
+        def fail():
+            raise RuntimeError("disk full while writing")
+
+        generator.during_main = fail
+        finished, _errors = _run_worker(language, generated_with={"another": "run"})
+        assert finished == [False]
+        assert AppSettings.get_generated_with(language) == handed, "that run made no set"
+
     def test_the_dataforge_stamp_is_written_last(self, disk, generator, monkeypatch):
         """It certifies the whole set, so nothing may follow it."""
         order = []
-        for name in ("set_tag_config_stamp", "set_enhancements_stamp",
+        for name in ("set_generated_with", "set_tag_config_stamp", "set_enhancements_stamp",
                      "invalidate_enhancements_stamp"):
             real = getattr(AppSettings, name)
 
@@ -663,9 +691,9 @@ class TestTheWorkerStamps:
             monkeypatch.setattr(AppSettings, name, staticmethod(spy))
         generator.during_main = lambda: order.append("main")
 
-        _run_worker()
+        _run_worker(generated_with=AppSettings.generation_settings())
 
-        assert order == ["invalidate_enhancements_stamp", "main",
+        assert order == ["invalidate_enhancements_stamp", "main", "set_generated_with",
                          "set_tag_config_stamp", "set_enhancements_stamp"]
 
     def test_old_temp_files_are_swept_at_the_start(self, disk, generator):
@@ -985,14 +1013,14 @@ def test_a_run_whose_stamp_was_not_written_keeps_generate_lit(
         monkeypatch.setattr("src.utils.settings.atomic_write_text", held)
     tab.mark_enhancements_clean()    # what launching the run does (#292)
 
-    finished, errors = _run_worker()
+    finished, errors = _run_worker(tag_configs=AppSettings.get_all_tag_configs())
 
     assert (finished, errors) == ([True], [])
     assert AppSettings.enhancements_built_from_current_dataforge() is stamp_written
     me = MagicMock()
     me.enhancements_tab = tab
     me._close_committed = False
-    me._simple_run_active = False
+    me._simple_run_active = me._tab_run_active = False
     me._enhancements_progress_dialog = None
     me._after_unfinished_generation = None
     MainWindow._on_enhancements_generation_finished(me, True, me._enhancements_worker)
@@ -1024,15 +1052,15 @@ def test_a_successful_run_keeps_a_change_made_while_it_ran(disk, changed_mid_run
     assert tab._enhancements_dirty is changed_mid_run
 
 
-def test_a_tick_not_yet_saved_does_not_keep_generate_lit_after_a_run(disk):
+def test_a_tick_not_yet_saved_lights_generate_by_itself_after_a_run(disk):
     """A run generates the saved categories, not the ticked ones. Every
     launch saves pending ticks first (#532), so a tick is left unsaved at
     a launch only when the run is handed its own categories (the
     ``categories`` parameter, which no caller passes today), and its file is
-    never written. The finished run's re-read judges the saved set, so that
-    tick does not leave Generate lit after the run, while the category Apply
-    button stays lit for it. The control shows the live ticks would have
-    called it dirty."""
+    never written. The finished run's re-read judges the saved set, so
+    Generate is lit for that tick alone, and goes grey with the tick put back.
+    The control shows the live ticks would have called the set itself
+    dirty."""
     from src.gui.enhancements_tab import EnhancementsTab
 
     key = next(iter(AppSettings.ENHANCEMENT_CATEGORY_FILES))
@@ -1051,9 +1079,10 @@ def test_a_tick_not_yet_saved_does_not_keep_generate_lit_after_a_run(disk):
 
     tab.set_operation_idle(True)
 
-    assert tab._generate_enhancements_btn.isEnabled() is False
     assert tab._enhancements_dirty is False
-    assert tab._apply_categories_btn.isEnabled() is True
+    assert tab._generate_enhancements_btn.isEnabled() is True
+    tab._enhancements_checkboxes[key].setChecked(False)
+    assert tab._generate_enhancements_btn.isEnabled() is False
 
 
 def test_startup_and_the_language_switch_agree(disk):
@@ -1180,7 +1209,7 @@ def _regenerating_self(monkeypatch, **attrs):
     me._close_committed = False
     me._enhancements_worker = None
     me._forge_progress_dialog = None
-    me._simple_run_active = False
+    me._simple_run_active = me._tab_run_active = False
     me._error_dialog_showing = False
     me._after_error_dialog = None
     me._after_unfinished_generation = None
@@ -1243,7 +1272,7 @@ class TestTheSwitchRegeneration:
 
         assert AppSettings.get_enhancement_category_enabled(key) is False
         assert not set(AppSettings.ENHANCEMENT_CATEGORY_FILES[key]) & made[0].kwargs["categories"]
-        assert tab._apply_categories_btn.isEnabled() is False
+        assert tab.has_pending_category_changes() is False
         _finish(me, False, made[0])
         me._show_loading_progress.assert_called_once_with(tr("dialogs.merging_sources"))
         me.perform_merge_and_reload.assert_not_called()

@@ -11,6 +11,7 @@ from src.gui.sco_telemetry import InfoSection, PlayerSection, ShipSection
 from src.utils import sc_telemetry as st
 from src.utils.i18n import tr
 from src.utils.json_settings import JsonSettings
+from src.utils.game_profile import PROFILE_ATTRIBUTES
 from src.utils.sc_telemetry import (
     ContractInfo, GameInfo, PlayerState, ShipState, TelemetrySnapshot, TelemetryState,
     decode_frame, enc_bytes, enc_double, enc_float, enc_int, enc_str,
@@ -23,11 +24,11 @@ pytestmark = pytest.mark.unit
 
 
 def _profile(channel_dir, value):
-    path = channel_dir / st.PROFILE_ATTRIBUTES
+    path = channel_dir / PROFILE_ATTRIBUTES
     path.parent.mkdir(parents=True)
     path.write_text('<Attributes Version="1">\n'
                     ' <Attr name="GameTelemetryEnabled" value="1"/>\n'
-                    f' <Attr name="{st.PASSPHRASE_ATTRIBUTE}" value="{value}"/>\n'
+                    f' <Attr name="{st.TELEMETRY_ATTRIBUTE}" value="{value}"/>\n'
                     '</Attributes>\n', encoding="utf-8")
 
 
@@ -48,7 +49,7 @@ class TestPassphrase:
 
     def test_none_without_a_profile_or_the_attribute(self, tmp_path):
         assert st.read_profile_passphrase(tmp_path) is None
-        path = tmp_path / st.PROFILE_ATTRIBUTES
+        path = tmp_path / PROFILE_ATTRIBUTES
         path.parent.mkdir(parents=True)
         path.write_text('<Attributes><Attr name="Other" value="x"/></Attributes>')
         assert st.read_profile_passphrase(tmp_path) is None
@@ -134,6 +135,8 @@ class TestReaderPassphrase:
         assert worker.wait(5000)
         assert statuses.count("passphrase") == 1
         assert not [r for r in caplog.records if "secret-1" in r.getMessage()]
+        # Nor anything about it at all (Osiris, 4.1.0).
+        assert not [r for r in caplog.records if "passphrase" in r.getMessage().lower()]
 
     def test_none_found_still_connects_for_4_10(self, qapp):
         answers = {None: [FakeStream([_frame()], block=True)]}
@@ -273,7 +276,7 @@ class TestTabs:
 
     def test_the_refused_passphrase_says_what_to_do(self, sections):
         for section in sections[:2]:
-            section.set_status(gt.STATUS_PASSPHRASE)
+            section.set_status(gt.STATUS_REFUSED)
             assert section.message == tr("sco.telemetry_passphrase")
 
 
@@ -317,7 +320,7 @@ class TestOverlayTab:
         from src.gui.overlay_tab import OverlayTab
         tab = OverlayTab()
         assert tab._passphrase_row.isHidden()
-        tab.set_telemetry_status(gt.STATUS_PASSPHRASE)
+        tab.set_telemetry_status(gt.STATUS_REFUSED)
         assert not tab._passphrase_row.isHidden()
         assert tr("sco.telemetry_passphrase") in tab._telemetry_status_label.text()
         changed = []
@@ -343,6 +346,7 @@ class TestOverlayTab:
 
 
 def test_reader_never_names_the_action_call():
-    """SCO stays read-only (EAC): the new code adds no call but the stream."""
+    """The feed's own module stays read-only (EAC): it adds no call but the
+    stream (``test_game_controls.py`` for the one module that does)."""
     import inspect
     assert "TriggerGameAction" not in inspect.getsource(st)

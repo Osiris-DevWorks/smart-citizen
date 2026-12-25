@@ -64,7 +64,7 @@
     },
     "set_game_folder_body": {
       "ht": "",
-      "at": "Smart Citizen deve sapere dove è installato Star Citizen prima di poter applicare le modifiche.\n\nPassaggio alla modalità Avanzata per impostare la cartella di gioco nella scheda Configurazione."
+      "at": "Smart Citizen deve sapere dove è installato Star Citizen prima di poter applicare le modifiche.\n\nPassaggio alla modalità Avanzata per impostare la cartella di gioco nella scheda Config."
     },
     "apply_enhancements_confirm_title": {
       "ht": "",
@@ -146,10 +146,6 @@
       "ht": "",
       "at": "Apri Cartella Localizzazione"
     },
-    "editor_btn": {
-      "ht": "",
-      "at": "Editor"
-    },
     "help_btn": {
       "ht": "",
       "at": "Aiuto"
@@ -190,10 +186,6 @@
       "ht": "",
       "at": "Reimposta le proporzioni della finestra"
     },
-    "editor_tooltip": {
-      "ht": "",
-      "at": "Attiva/disattiva l'Editor Stringhe laterale, un'area più ampia per modificare il valore personalizzato della riga selezionata"
-    },
     "help_tooltip": {
       "ht": "",
       "at": "Attiva/disattiva il pannello laterale di Aiuto"
@@ -210,13 +202,17 @@
       "ht": "",
       "at": "Apri il Piano di Test per i tester: un elenco di controllo di ciò che è cambiato in questa versione, con monitoraggio dei progressi e un report da inviare."
     },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "Scopri cosa è cambiato in questa versione di Smart Citizen."
+    },
     "switch_to_simple_tooltip": {
       "ht": "",
       "at": "Passa alla vista semplificata a un solo pulsante."
     },
     "reset_window_proportions_tooltip": {
       "ht": "",
-      "at": "Ripristina le dimensioni della finestra, il layout dei pannelli e la larghezza delle colonne dell'editor di stringhe ai valori predefiniti."
+      "at": "Ripristina le dimensioni della finestra, il layout dei pannelli e la larghezza delle colonne dell'Editor Stringhe ai valori predefiniti."
     },
     "more_tooltip": {
       "ht": "",
@@ -262,10 +258,6 @@
       "ht": "",
       "at": "Dona tramite PayPal"
     },
-    "sco_btn": {
-      "ht": "",
-      "at": "Overlay"
-    },
     "sco_tooltip": {
       "ht": "",
       "at": "Avvia o ferma l'Overlay di Smart Citizen (SCO): decodifica delle firme minerarie e un cassetto dei blueprint sopra il gioco. Richiede la modalità finestra senza bordi."
@@ -295,6 +287,22 @@
     "status_label": {
       "ht": "",
       "at": "Stato:"
+    },
+    "search_placeholder": {
+      "ht": "",
+      "at": "Cerca testo o chiave"
+    },
+    "search_in": {
+      "ht": "",
+      "at": "Cerca in"
+    },
+    "view_list": {
+      "ht": "",
+      "at": "Elenco"
+    },
+    "view_table": {
+      "ht": "",
+      "at": "Tabella Completa"
     },
     "status_all": {
       "ht": "",
@@ -348,10 +356,6 @@
       "ht": "",
       "at": "Altro"
     },
-    "hide_unmodified": {
-      "ht": "",
-      "at": "Nascondi Non Modificati"
-    },
     "ship_vehicle_names_only": {
       "ht": "",
       "at": "Solo Nomi di Navi e Veicoli"
@@ -392,10 +396,6 @@
       "ht": "",
       "at": "Filtra per stato. Modificato = hai impostato un Valore Personalizzato; Migliorato = generato dalla pipeline di miglioramenti di Smart Citizen (statistiche delle navi, ricompense delle missioni, ecc.); Non modificato = solo testo predefinito; Nuovo = la chiave esiste solo in enhancements/user.ini, non nel file base."
     },
-    "hide_unmodified_tooltip": {
-      "ht": "",
-      "at": "Mostra solo le righe in cui hai impostato un Valore Personalizzato. Equivale all'opzione Modificato del filtro Stato, ma attivabile separatamente."
-    },
     "favorites_only_tooltip": {
       "ht": "",
       "at": "Mostra solo le righe contrassegnate come preferite. Ai preferiti viene anteposto un prefisso configurabile in modo che compaiano in cima all'elenco di gioco."
@@ -414,7 +414,7 @@
     },
     "clear_filters_tooltip": {
       "ht": "",
-      "at": "Reimposta tutti i filtri (categoria, stato, ricerca, caselle per colonna, checkbox) in modo da mostrare l'intera tabella."
+      "at": "Reimposta tutti i filtri (categoria, stato, ricerca, caselle per colonna, checkbox) in modo da mostrare ogni stringa."
     },
     "copy_filtered_tooltip": {
       "ht": "",
@@ -457,6 +457,46 @@
     "col_owned": {
       "ht": "",
       "at": "Posseduto"
+    },
+    "col_name": {
+      "ht": "",
+      "at": "Nome"
+    },
+    "col_description": {
+      "ht": "",
+      "at": "Descrizione"
+    },
+    "part_short": {
+      "ht": "",
+      "at": "Nome breve"
+    },
+    "sort_label": {
+      "ht": "",
+      "at": "Ordina:"
+    },
+    "sort_best": {
+      "ht": "",
+      "at": "Pertinenza"
+    },
+    "sort_name": {
+      "ht": "",
+      "at": "Dalla A alla Z"
+    },
+    "pop_out": {
+      "ht": "",
+      "at": "Sgancia"
+    },
+    "undo": {
+      "ht": "",
+      "at": "Annulla"
+    },
+    "preview_label": {
+      "ht": "",
+      "at": "Anteprima"
+    },
+    "preview_empty": {
+      "ht": "",
+      "at": "(vuoto)"
     },
     "no_data": {
       "ht": "",
@@ -592,14 +632,6 @@
     }
   },
   "config": {
-    "title": {
-      "ht": "",
-      "at": "Configurazione"
-    },
-    "instructions": {
-      "ht": "",
-      "at": "Configura il percorso di installazione di Star Citizen, estrai la localizzazione di base da Data.p4k e importa file INI esterni per personalizzare le tue stringhe."
-    },
     "tools_group": {
       "ht": "",
       "at": "Strumenti"
@@ -671,6 +703,10 @@
     "font_size_tooltip": {
       "ht": "",
       "at": "Ingrandisce o riduce il testo dell'app. I controlli si adattano così nulla viene tagliato. Ha effetto dopo il riavvio."
+    },
+    "font_size_about": {
+      "ht": "",
+      "at": "Ha effetto dopo il riavvio."
     },
     "font_size_restart_title": {
       "ht": "",
@@ -746,7 +782,7 @@
     },
     "data_desc": {
       "ht": "",
-      "at": "Cartella per user.ini, cache delle sorgenti, INI degli enhancement e backup. Spostala fuori dalla cartella Documenti sincronizzata con OneDrive se la pulizia della cache fallisce. La cache XML di DataForge ha un proprio percorso qui sotto — è di circa 1,2 GB, quindi il percorso predefinito la tiene automaticamente fuori da OneDrive."
+      "at": "Cartella per user.ini, cache delle sorgenti, INI dei miglioramenti e backup. Spostala fuori dalla cartella Documenti sincronizzata con OneDrive se la pulizia della cache fallisce. La cache XML di DataForge ha un proprio percorso qui sotto — è di circa 1,2 GB, quindi il percorso predefinito la tiene automaticamente fuori da OneDrive."
     },
     "app_data_label": {
       "ht": "",
@@ -771,6 +807,10 @@
     "p4k_status_found_with_base": {
       "ht": "",
       "at": "Data.p4k trovato  |  ultimo aggiornamento di base.ini: {date}"
+    },
+    "p4k_status_newer": {
+      "ht": "",
+      "at": "Data.p4k è più recente del tuo base.ini in cache."
     },
     "p4k_status_found_no_base": {
       "ht": "",
@@ -888,23 +928,47 @@
       "ht": "",
       "at": "Se selezionato, gli elementi individuati dall'XML di DataForge (stato \"Nuovo\") con testo non vuoto verranno inclusi nel global.ini applicato."
     },
+    "include_new_about": {
+      "ht": "",
+      "at": "Se selezionato, gli elementi contrassegnati come \"Nuovo\" vengono aggiunti a global.ini."
+    },
     "import_ini_tooltip": {
       "ht": "",
       "at": "Unisci un file .ini esterno alle tue sostituzioni. Una finestra di risoluzione dei conflitti ti permette di decidere per ogni chiave: mantenere quella attuale, usare quella importata, aggiungere in coda, aggiungere in testa oppure fornire un valore personalizzato."
+    },
+    "import_ini_about": {
+      "ht": "",
+      "at": "Unisci un file .ini esterno alle tue sostituzioni."
     },
     "reset_user_ini_tooltip": {
       "ht": "",
       "at": "Elimina tutte le sostituzioni di stringhe personalizzate per il canale attivo. Viene salvato un backup con data e ora accanto all'originale, così puoi ripristinarlo."
     },
+    "reset_user_ini_about": {
+      "ht": "",
+      "at": "Elimina tutte le sostituzioni di stringhe personalizzate per il canale attivo."
+    },
     "restore_user_ini_tooltip": {
       "ht": "",
       "at": "Ripristina le tue sostituzioni di stringhe personalizzate da uno snapshot automatico. Smart Citizen conserva gli ultimi stati di user.ini, così puoi annullare una modifica errata o recuperare il file dopo che è stato svuotato."
     },
+    "restore_user_ini_about": {
+      "ht": "",
+      "at": "Ripristina le tue sostituzioni di stringhe personalizzate da uno snapshot automatico."
+    },
     "preview_apply_tooltip": {
       "ht": "",
-      "at": "Riepilogo di prova di ciò che Applica Enhancement scriverebbe — conteggio delle chiavi per sorgente (con gli Enhancement suddivisi per categoria) e un totale per stato Modificato / Migliorato / Invariato / Nuovo. Non viene scritto nulla nel gioco finché non clicchi su Applica Enhancement."
+      "at": "Riepilogo di prova di ciò che Applica Miglioramenti scriverebbe — conteggio delle chiavi per sorgente (con i Miglioramenti suddivisi per categoria) e un totale per stato Modificato / Migliorato / Invariato / Nuovo. Non viene scritto nulla nel gioco finché non clicchi su Applica Miglioramenti."
+    },
+    "preview_apply_about": {
+      "ht": "",
+      "at": "Non viene scritto nulla nel gioco finché non clicchi su Applica Miglioramenti."
     },
     "check_updates_tooltip": {
+      "ht": "",
+      "at": "Controlla su GitHub se è disponibile una versione più recente di Smart Citizen."
+    },
+    "check_updates_about": {
       "ht": "",
       "at": "Controlla su GitHub se è disponibile una versione più recente di Smart Citizen."
     },
@@ -912,9 +976,17 @@
       "ht": "",
       "at": "Cambia il tema dell'app. Ha effetto immediato sulla finestra principale, sulla barra degli strumenti, sulle schede e sul pannello Guida."
     },
+    "theme_about": {
+      "ht": "",
+      "at": "Cambia il tema dell'app."
+    },
     "disable_tutorial_tooltip": {
       "ht": "",
       "at": "Se selezionato, il tour guidato non si avvierà automaticamente con una nuova versione. Il pulsante Tutorial nella barra degli strumenti continua a funzionare."
+    },
+    "disable_tutorial_about": {
+      "ht": "",
+      "at": "Se selezionato, il tour guidato non si avvierà automaticamente con una nuova versione."
     },
     "minimize_to_tray_cb": {
       "ht": "",
@@ -923,6 +995,10 @@
     "minimize_to_tray_tooltip": {
       "ht": "",
       "at": "Se selezionato, ridurre a icona Smart Citizen lo nasconde nell'area di notifica (le icone accanto all'orologio) invece che nella barra delle applicazioni. Fai clic sulla sua icona per riportarlo indietro. Finché è lì, avviare di nuovo Smart Citizen riporta quella finestra invece di aprirne una seconda copia."
+    },
+    "minimize_to_tray_about": {
+      "ht": "",
+      "at": "Se selezionato, ridurre a icona Smart Citizen lo nasconde nell'area di notifica (le icone accanto all'orologio) invece che nella barra delle applicazioni."
     },
     "minimize_to_tray_unavailable_tooltip": {
       "ht": "",
@@ -940,6 +1016,10 @@
       "ht": "",
       "at": "Canale di Star Citizen da cui leggere Data.p4k e in cui scrivere global.ini. I canali senza Data.p4k nella cartella di installazione sono disabilitati. Cambiando canale, le stringhe vengono ricaricate immediatamente in base ai dati del nuovo canale."
     },
+    "channel_about": {
+      "ht": "",
+      "at": "Canale di Star Citizen da cui leggere Data.p4k e in cui scrivere global.ini."
+    },
     "channel_not_installed_tooltip": {
       "ht": "",
       "at": "{channel} non è installato — nessun Data.p4k in {path}"
@@ -948,6 +1028,10 @@
       "ht": "",
       "at": "Lingua da applicare al gioco. Le chiavi mancanti nella traduzione ricadono automaticamente sull'inglese."
     },
+    "language_about": {
+      "ht": "",
+      "at": "Lingua da applicare al gioco."
+    },
     "map_language_tooltip": {
       "ht": "",
       "at": "Imposta un URL o un percorso di file locale per il file global.ini di ogni lingua. Quando passi a quella lingua, Smart Citizen lo usa come testo di base al posto dell'estrazione inglese da Data.p4k."
@@ -955,6 +1039,10 @@
     "data_dir_tooltip": {
       "ht": "",
       "at": "Cartella principale dei dati dell'app di Smart Citizen. Ogni canale ha una propria sottocartella all'interno di questa directory. Lascia vuoto o clicca su Reimposta per usare Documenti\\Smart Citizen."
+    },
+    "data_dir_portable_tooltip": {
+      "ht": "",
+      "at": "La versione portable conserva i suoi dati accanto al programma."
     },
     "browse_data_tooltip": {
       "ht": "",
@@ -982,7 +1070,11 @@
     },
     "smart_sync_desc": {
       "ht": "",
-      "at": "Mantieni i tuoi progetti posseduti, le modifiche ai testi e le impostazioni uguali su ogni PC su cui giochi. Scegli una cartella che la tua app cloud sincronizza già, ad esempio in Google Drive, OneDrive o Dropbox, poi scegli la stessa cartella sugli altri PC. Un PC che aggiungi prende le impostazioni e le modifiche che gli altri condividono già. Prima che una sincronizzazione cambi qualcosa, Smart Citizen salva un backup che puoi ripristinare con Importa impostazioni. I percorsi delle cartelle, la posizione del gioco e la disposizione della finestra restano su ogni PC, e ogni PC crea il proprio global.ini."
+      "at": "Sincronizza progetti posseduti, modifiche e impostazioni tra i tuoi PC. Scegli una cartella che la tua app cloud sincronizza già, ad esempio in Google Drive, OneDrive o Dropbox, poi scegli la stessa cartella sugli altri PC. Un PC che aggiungi prende le impostazioni e le modifiche che gli altri condividono già. Prima che una sincronizzazione cambi qualcosa, Smart Citizen salva un backup che puoi ripristinare con Importa impostazioni. I percorsi delle cartelle, la posizione del gioco e la disposizione della finestra restano su ogni PC, e ogni PC crea il proprio global.ini."
+    },
+    "smart_sync_about": {
+      "ht": "",
+      "at": "Sincronizza progetti posseduti, modifiche e impostazioni tra i tuoi PC."
     },
     "smart_sync_placeholder": {
       "ht": "",
@@ -1022,7 +1114,7 @@
     },
     "extract_tooltip": {
       "ht": "",
-      "at": "Estrai la localizzazione originale (base.ini) insieme agli XML delle entità DataForge dal tuo Data.p4k installato. Eseguilo dopo ogni patch di Star Citizen — le stringhe si ricaricano automaticamente nella tabella al termine dell'estrazione."
+      "at": "Estrai la localizzazione originale (base.ini) dal tuo Data.p4k installato. Eseguilo dopo ogni patch di Star Citizen — le stringhe si ricaricano automaticamente nella tabella al termine dell'estrazione."
     },
     "include_new_cb": {
       "ht": "",
@@ -1079,6 +1171,10 @@
     "export_settings_tooltip": {
       "ht": "",
       "at": "Salva le tue preferenze, la cartella di Star Citizen e le sostituzioni di stringhe personalizzate in un piccolo file zip di backup (pochi KB). Conservalo ovunque — cloud, chiavetta USB — e importalo in seguito, su qualsiasi versione di Smart Citizen, per ripristinare le tue impostazioni."
+    },
+    "export_settings_about": {
+      "ht": "",
+      "at": "Salva le tue preferenze, la cartella di Star Citizen e le sostituzioni di stringhe personalizzate in un piccolo file zip di backup (pochi KB)."
     },
     "import_settings_btn": {
       "ht": "",
@@ -1282,21 +1378,13 @@
     }
   },
   "enhancements": {
-    "title": {
-      "ht": "",
-      "at": "Miglioramenti"
-    },
-    "desc": {
-      "ht": "",
-      "at": "Funzionalità opzionali che estendono i dati di localizzazione di base: interruttori per categoria per il generatore di miglioramenti, un prefisso per i preferiti nella lista navi di gioco, e un Generatore di Tag che personalizza i tag tra parentesi sui nomi di componenti, missili, armi navali, merci e armature."
-    },
     "enhancements_group": {
       "ht": "",
       "at": "Miglioramenti di Localizzazione"
     },
-    "enhancements_desc": {
+    "categories_desc": {
       "ht": "",
-      "at": "Seleziona quali categorie di miglioramenti includere. Clicca su Applica per salvare le modifiche. I miglioramenti vengono generati dal tuo Data.p4k installato."
+      "at": "Seleziona quali categorie di miglioramenti includere. I miglioramenti vengono generati dal tuo Data.p4k installato."
     },
     "cat_desc_ships": {
       "ht": "",
@@ -1334,6 +1422,10 @@
       "ht": "",
       "at": "Genera Miglioramenti"
     },
+    "apply_when_done": {
+      "ht": "",
+      "at": "Applica al gioco al termine"
+    },
     "favorites_group": {
       "ht": "",
       "at": "Preferiti"
@@ -1350,21 +1442,21 @@
       "ht": "",
       "at": "Generatore di Tag"
     },
-    "tag_builder_desc": {
+    "tags_desc": {
       "ht": "",
-      "at": "Personalizza i tag tra parentesi sui nomi di componenti, missili, armi navali, merci e armature, oltre al percorso nei titoli delle missioni di trasporto. Le modifiche hanno effetto dopo aver cliccato su Salva Modifiche Tag e rieseguito Genera Miglioramenti."
+      "at": "Personalizza i tag tra parentesi sui nomi di componenti, missili, armi navali, merci e armature. Le modifiche hanno effetto dopo aver rieseguito Genera Miglioramenti."
     },
     "preview_label": {
       "ht": "",
       "at": "Anteprima:"
     },
+    "preview_hint": {
+      "ht": "",
+      "at": "Il testo chiaro è ciò che aggiunge Smart Citizen. Il testo attenuato è quello del gioco."
+    },
     "annotate_mission_descs_cb": {
       "ht": "",
       "at": "Annota componenti e armature nelle descrizioni delle missioni"
-    },
-    "apply_tag_changes_btn": {
-      "ht": "",
-      "at": "Salva Modifiche Tag"
     },
     "reset_defaults_btn": {
       "ht": "",
@@ -1464,7 +1556,7 @@
     },
     "bp_scan_no_path": {
       "ht": "",
-      "at": "Non è configurato alcun percorso di installazione di Star Citizen, quindi non ci sono log da scansionare. Imposta prima la cartella di gioco nella scheda Configurazione."
+      "at": "Non è configurato alcun percorso di installazione di Star Citizen, quindi non ci sono log da scansionare. Imposta prima la cartella di gioco nella scheda Config."
     },
     "bp_scan_no_live_hotfix": {
       "ht": "",
@@ -1490,10 +1582,6 @@
       "ht": "",
       "at": "Rinomina le varianti navi exec-hangar (PYX) e Wikelo (WIK) aggiungendo un suffisso che le distingue dalla versione standard dello store pledge (es. \"Anvil F8C Lightning PYX\"). Ha effetto al prossimo Genera Miglioramenti."
     },
-    "apply_categories_tooltip": {
-      "ht": "",
-      "at": "Salva la selezione delle categorie. Le categorie deselezionate verranno disattivate."
-    },
     "generate_enabled_tooltip": {
       "ht": "",
       "at": "Genera i file di localizzazione migliorati dal Data.p4k del tuo gioco.\nI dati DataForge verranno estratti automaticamente se non già in cache\n(la prima esecuzione richiede alcuni minuti; le successive sono rapide)."
@@ -1504,7 +1592,7 @@
     },
     "favorite_prefix_tooltip": {
       "ht": "",
-      "at": "Carattere aggiunto davanti ai nomi delle navi preferite in modo che compaiano in cima alla lista navi in gioco. Clicca su Applica Prefisso dopo la modifica per aggiornare tutti i preferiti esistenti."
+      "at": "Carattere aggiunto davanti ai nomi delle navi preferite in modo che compaiano in cima alla lista navi in gioco. Clicca su Applica dopo la modifica per aggiornare tutti i preferiti esistenti."
     },
     "rep_xp_label_tooltip": {
       "ht": "",
@@ -1528,15 +1616,7 @@
     },
     "reset_tag_tooltip": {
       "ht": "",
-      "at": "Ripristina il pattern, la mappatura e l'ordinamento predefiniti in ogni scheda del Generatore di Tag (disattiva di nuovo anche i tag opzionali di merci e armature). Le configurazioni dei tag non vengono salvate né rigenerate finché non clicchi su Salva Modifiche Tag o Genera Miglioramenti, ma i Tag Generali della scheda Mission Titles si salvano appena cambiano, quindi il ripristino li riporta subito ai valori predefiniti."
-    },
-    "tag_enabled_tooltip": {
-      "ht": "",
-      "at": "Salva le configurazioni tag di tutte le schede del Generatore di Tag e riesegui il generatore di miglioramenti. I nuovi tag appariranno in gioco dopo il prossimo Applica Miglioramenti."
-    },
-    "tag_disabled_tooltip": {
-      "ht": "",
-      "at": "Già salvato — nessuna modifica al Generatore di Tag dall'ultimo salvataggio."
+      "at": "Ripristina il pattern, la mappatura e l'ordinamento predefiniti in ogni scheda del Generatore di Tag (disattiva di nuovo anche i tag opzionali di merci e armature). Le configurazioni dei tag non vengono salvate né rigenerate finché non clicchi su Genera Miglioramenti."
     },
     "generating_enhancements_tooltip": {
       "ht": "",
@@ -1802,17 +1882,13 @@
       "ht": "",
       "at": "Mostra Tag Firma di Risorsa (RS)"
     },
+    "mt_reset_tooltip": {
+      "ht": "",
+      "at": "Ripristina i valori predefiniti di Mission Titles. I Tag Generali si salvano appena cambiano, quindi il ripristino li riporta subito ai valori predefiniti."
+    },
     "mt_preview_route_off": {
       "ht": "",
       "at": "Anteprima:  {display} [50 REP]  (percorso disattivato)"
-    },
-    "mt_preview_route_on": {
-      "ht": "",
-      "at": "Anteprima:  {display} [50 REP]"
-    },
-    "tag_preview": {
-      "ht": "",
-      "at": "Anteprima:  {content}"
     },
     "tag_preview_no_tag": {
       "ht": "",
@@ -1875,6 +1951,42 @@
     "auto_scan_popup_tooltip": {
       "ht": "",
       "at": "Quando la scansione automatica all'avvio trova nuovi blueprint, mostra lo stesso popup di riepilogo del pulsante Analizza i log, invece di un semplice messaggio nella barra di stato. Si applica solo quando una scansione trova effettivamente qualcosa di nuovo."
+    },
+    "last_scan": {
+      "ht": "",
+      "at": "Ultima scansione: {when}, nuovi: {count}."
+    },
+    "tags_in_game": {
+      "ht": "",
+      "at": "I tuoi tag [Owned] sono nel gioco."
+    },
+    "tags_not_in_game": {
+      "ht": "",
+      "at": "I tuoi tag [Owned] non sono ancora nel gioco. Clicca su {button}."
+    },
+    "counted_heading": {
+      "ht": "",
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "Tipo"
+    },
+    "size": {
+      "ht": "",
+      "at": "dimensione {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "grado {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "Posseduti  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  Disponibili"
     },
     "apply_owned_tag_btn": {
       "ht": "",
@@ -2002,9 +2114,53 @@
     }
   },
   "log": {
-    "min_level_label": {
+    "status_ok": {
       "ht": "",
-      "at": "Livello minimo:"
+      "at": "Nessun problema"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "Errori: {errors}, Avvisi: {warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "Copia log"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "Copia il log come testo, per Discord"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "Tutti"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "Avvisi"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "Errori"
+    },
+    "search": {
+      "ht": "",
+      "at": "Cerca nel log"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "Dettagli tecnici"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "Mostra quale parte del codice ha scritto ogni riga"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "Apri cartella dei log"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "Apre la cartella con i tuoi log esportati e i rapporti di arresto anomalo"
     },
     "auto_scroll_check": {
       "ht": "",
@@ -2026,21 +2182,13 @@
       "ht": "",
       "at": "Esportazione non riuscita"
     },
-    "lines_label": {
-      "ht": "",
-      "at": "{count} righe"
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "Gravità minima da visualizzare. Le voci al di sotto del livello selezionato vengono nascoste (DEBUG < INFO < WARNING < ERROR)."
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "Scorre automaticamente fino alla voce di log più recente non appena arriva. Disattiva per bloccare la visualizzazione mentre esamini le righe precedenti."
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "Cancella il buffer di log a schermo. Il file di log della sessione su disco non viene modificato."
+      "at": "Cancella il buffer di log a schermo."
     },
     "export_tooltip": {
       "ht": "",
@@ -2150,7 +2298,7 @@
   "tag_mapping_dialog": {
     "hint": {
       "ht": "",
-      "at": "Modifica come ogni valore grezzo viene visualizzato nelle lunghezze Breve / Media / Lunga. Il menu a tendina dello stile dell'elemento nel Tag Builder determina quale lunghezza viene usata."
+      "at": "Modifica come ogni valore grezzo viene visualizzato nelle lunghezze Breve / Media / Lunga. Il menu a tendina dello stile dell'elemento nel Generatore di Tag determina quale lunghezza viene usata."
     },
     "reset_btn": {
       "ht": "",
@@ -2196,7 +2344,7 @@
     },
     "no_game_path": {
       "ht": "",
-      "at": "Configura il percorso di installazione del gioco nella scheda Configurazione"
+      "at": "Configura il percorso di installazione del gioco nella scheda Config"
     },
     "missing_sources_title": {
       "ht": "",
@@ -2418,6 +2566,22 @@
       "ht": "",
       "at": "Chiudi"
     },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Novità di Smart Citizen {version}"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen sarà sempre gratuito. Le donazioni coprono la firma del codice, gli aggiornamenti dopo ogni patch e le altre spese di gestione."
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris e il team ODW 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "Sostieni Smart Citizen"
+    },
     "nothing_to_reset_title": {
       "ht": "",
       "at": "Niente da ripristinare"
@@ -2448,7 +2612,7 @@
     },
     "no_sources_body": {
       "ht": "",
-      "at": "Nessuna fonte configurata. Configura le fonti dati nella scheda Configurazione."
+      "at": "Nessuna fonte configurata. Configura le fonti dati nella scheda Config."
     },
     "merge_failed": {
       "ht": "",
@@ -2588,7 +2752,7 @@
     },
     "reset_proportions_body": {
       "ht": "",
-      "at": "Reimpostare le dimensioni della finestra, il layout dei pannelli e la larghezza delle colonne dell'editor di stringhe ai valori predefiniti?\n\nLe dimensioni salvate andranno perse. Le impostazioni e i dati di localizzazione non vengono modificati."
+      "at": "Reimpostare le dimensioni della finestra, il layout dei pannelli e la larghezza delle colonne dell'Editor Stringhe ai valori predefiniti?\n\nLe dimensioni salvate andranno perse. Le impostazioni e i dati di localizzazione non vengono modificati."
     },
     "export_csv_title": {
       "ht": "",
@@ -2700,7 +2864,7 @@
   "status_bar": {
     "no_strings_loaded": {
       "ht": "",
-      "at": "Nessuna stringa caricata: estrai prima da Data.p4k nella scheda Configurazione"
+      "at": "Nessuna stringa caricata: estrai prima da Data.p4k nella scheda Config"
     },
     "update_checking": {
       "ht": "",
@@ -3060,7 +3224,7 @@
     },
     "path_required_body": {
       "ht": "",
-      "at": "Nessun percorso di installazione di Star Citizen configurato e nessun dato di localizzazione in cache trovato.\n\nImposta il percorso di installazione di Star Citizen nella scheda Configurazione, quindi clicca su Estrai per caricare le stringhe di localizzazione del tuo gioco."
+      "at": "Nessun percorso di installazione di Star Citizen configurato e nessun dato di localizzazione in cache trovato.\n\nImposta il percorso di installazione di Star Citizen nella scheda Config, quindi clicca su Estrai per caricare le stringhe di localizzazione del tuo gioco."
     },
     "p4k_prompt_title": {
       "ht": "",
@@ -3465,7 +3629,7 @@
     "blueprint_tracker": {
       "title": {
         "ht": "",
-        "at": "7. Blueprint Tracker"
+        "at": "7. Tracker Blueprint"
       },
       "description": {
         "ht": "",
@@ -3479,7 +3643,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Avvia l'overlay qui o con il pulsante Overlay della barra degli strumenti. Sopra il gioco decodifica le firme delle scansioni minerarie, segna come posseduti i blueprint che ottieni e apre un cassetto per cercare blueprint, minerali e fabbricazione, trovare negozi e rotte commerciali e, con la telemetria del gioco attiva, mostrare la tua nave e il tuo giocatore. Avvia il gioco in modalità finestra senza bordi."
+        "at": "Avvia l'overlay qui o con il pulsante Avvia overlay della barra degli strumenti. Sopra il gioco decodifica le firme delle scansioni minerarie, segna come posseduti i blueprint che ottieni e apre un cassetto per cercare blueprint, minerali e fabbricazione, trovare negozi e rotte commerciali e, con la telemetria del gioco attiva, mostrare la tua nave e il tuo giocatore. Avvia il gioco in modalità finestra senza bordi."
       }
     },
     "edit": {
@@ -3489,17 +3653,17 @@
       },
       "description": {
         "ht": "",
-        "at": "Ogni riga è un record di localizzazione. Fai doppio clic su una cella nella colonna Valore Personalizzato per modificarla — le modifiche vengono salvate automaticamente. La colonna ★ contrassegna le navi come preferite in modo che vengano ordinate in cima all'ASOP."
+        "at": "Ogni riga è una nave, un oggetto o una missione, con il suo nome e la sua descrizione. Fai clic su una riga e modificane il testo nell'editor accanto. Le modifiche vengono salvate automaticamente. La colonna ★ contrassegna le navi come preferite in modo che vengano ordinate in cima all'ASOP."
       }
     },
     "filter_row": {
       "title": {
         "ht": "",
-        "at": "10. Filtra per colonna"
+        "at": "10. Cerca e filtra"
       },
       "description": {
         "ht": "",
-        "at": "La riga di caselle di ricerca sotto le intestazioni delle colonne filtra la tabella man mano che digiti. Ogni casella si applica alla propria colonna (Chiave, Valore Predefinito, Valore Attuale, Valore Personalizzato); i filtri tra colonne diverse si combinano con l'operatore AND. Fai clic sulla × all'interno di una casella per svuotarla."
+        "at": "La casella di ricerca filtra le stringhe man mano che digiti, in base al testo o alla chiave. \"Cerca in\" sceglie dove cercare (Chiave, Valore predefinito, Valore attuale, Valore personalizzato). Categoria e Stato restringono ancora, ciascuno con il numero di righe che contiene. \"Tabella Completa\" mostra una stringa per riga, con una casella di ricerca sotto ogni intestazione di colonna."
       }
     },
     "editor": {
@@ -3509,7 +3673,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Per le stringhe più lunghe fai clic su Editor per aprire un'area di modifica agganciata lateralmente con più spazio. Il pannello segue la riga selezionata; fai clic destro sul testo selezionato per l'enfasi Sottolineato / Evidenziato. Trascina la barra del titolo per sganciarlo in una finestra libera."
+        "at": "Il pannello segue la riga selezionata. Scegli Nome o Descrizione, poi cambia il testo sotto Valore personalizzato; fai clic destro sul testo selezionato per l'enfasi Sottolineato / Evidenziato. \"Annulla\" e \"Ripristina Originale\" riportano indietro le tue modifiche. Fai clic su Sgancia per spostare il pannello in una finestra libera."
       }
     },
     "preview": {
@@ -3519,7 +3683,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Ogni volta che selezioni una riga, questo pannello a destra mostra il testo renderizzato del suo valore attuale."
+        "at": "Ogni volta che selezioni una riga, questo pannello sotto il testo mostra come si legge nel gioco e segue ciò che digiti. Il nome di una nave mostra il suo posto nella lista navi in gioco."
       }
     },
     "apply": {
@@ -3535,7 +3699,7 @@
     "cfg_appearance": {
       "title": {
         "ht": "",
-        "at": "14. Configurazione: Aspetto"
+        "at": "14. Config: Aspetto"
       },
       "description": {
         "ht": "",
@@ -3545,7 +3709,7 @@
     "cfg_sc_install": {
       "title": {
         "ht": "",
-        "at": "15. Configurazione: Installazione di Star Citizen"
+        "at": "15. Config: Installazione di Star Citizen"
       },
       "description": {
         "ht": "",
@@ -3555,7 +3719,7 @@
     "cfg_data_folder": {
       "title": {
         "ht": "",
-        "at": "16. Configurazione: Dati di Smart Citizen"
+        "at": "16. Config: Dati di Smart Citizen"
       },
       "description": {
         "ht": "",
@@ -3565,17 +3729,17 @@
     "cfg_p4k_extraction": {
       "title": {
         "ht": "",
-        "at": "17. Configurazione: Localizzazione di Base"
+        "at": "17. Config: Localizzazione di Base"
       },
       "description": {
         "ht": "",
-        "at": "Il pulsante Estrai da Data.p4k si trova qui. Questa è l'unica fonte per le stringhe di base e i dati dei miglioramenti — rieseguilo dopo le patch di gioco per aggiornarli."
+        "at": "Il pulsante Estrai da Data.p4k si trova qui. Questa è l'unica fonte per le stringhe di base — rieseguilo dopo le patch di gioco per aggiornarle."
       }
     },
     "cfg_tools": {
       "title": {
         "ht": "",
-        "at": "18. Configurazione: Strumenti"
+        "at": "18. Config: Strumenti"
       },
       "description": {
         "ht": "",
@@ -3585,7 +3749,7 @@
     "cfg_backup": {
       "title": {
         "ht": "",
-        "at": "19. Configurazione: Backup Impostazioni"
+        "at": "19. Config: Backup Impostazioni"
       },
       "description": {
         "ht": "",
@@ -3595,7 +3759,7 @@
     "cfg_sc_tools": {
       "title": {
         "ht": "",
-        "at": "20. Configurazione: Strumenti di Star Citizen"
+        "at": "20. Config: Strumenti di Star Citizen"
       },
       "description": {
         "ht": "",
@@ -3652,6 +3816,38 @@
       "ht": "",
       "at": "Backup creato con Smart Citizen v{version} il {when}.\n\nContiene {n_settings} impostazioni e sostituzioni di stringhe per: {channels}.\n\nL'importazione sovrappone questi dati alle tue impostazioni attuali e sostituisce lo user.ini per i canali elencati (i tuoi file user.ini attuali vengono prima salvati come snapshot, quindi l'operazione è reversibile tramite Ripristina user.ini). Continuare?"
     },
+    "import_orders": {
+      "ht": "",
+      "at": "Ordini di fabbricazione salvati: {count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "Queste impostazioni appartengono a un solo PC. Spunta quelle da ripristinare qui:"
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "Telemetria e comandi di gioco"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "Aggiunge tre righe allo user.cfg di Star Citizen."
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "I dispositivi sulla tua rete possono aprire le schede dell'overlay."
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "I dispositivi sulla tua rete possono aprire le schede dell'overlay e usare i comandi di gioco."
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "Layout delle finestre e area di scansione"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "Schede staccate, layout salvati, area di scansione e colonne dell'Editor Stringhe. Sono adatti agli schermi su cui sono stati salvati."
+    },
     "import_confirm_title": {
       "ht": "",
       "at": "Importare queste impostazioni?"
@@ -3666,7 +3862,7 @@
     },
     "import_done_body_no_install": {
       "ht": "",
-      "at": "Importate {applied} impostazioni e sostituzioni di stringhe per: {channels}.\n\nNessuna installazione di Star Citizen trovata su questo PC — impostala nella scheda Configurazione dopo il riavvio.\n\nSmart Citizen deve riavviarsi per caricare le impostazioni importate."
+      "at": "Importate {applied} impostazioni e sostituzioni di stringhe per: {channels}.\n\nNessuna installazione di Star Citizen trovata su questo PC — impostala nella scheda Config dopo il riavvio.\n\nSmart Citizen deve riavviarsi per caricare le impostazioni importate."
     },
     "import_done_body_restored": {
       "ht": "",
@@ -3714,7 +3910,7 @@
     },
     "post_import_no_install_body": {
       "ht": "",
-      "at": "Le tue impostazioni importate sono state caricate, ma non è ancora configurata alcuna installazione di Star Citizen. Imposta la cartella di installazione nella scheda Configurazione, poi usa Applica Miglioramenti per inserire le tue personalizzazioni nel gioco."
+      "at": "Le tue impostazioni importate sono state caricate, ma non è ancora configurata alcuna installazione di Star Citizen. Imposta la cartella di installazione nella scheda Config, poi usa Applica Miglioramenti per inserire le tue personalizzazioni nel gioco."
     },
     "post_import_no_install_title": {
       "ht": "",
@@ -3800,7 +3996,59 @@
     },
     "decoder_stopped": {
       "ht": "",
-      "at": "Il decodificatore di scansioni minerarie si è fermato dopo un errore. Riavvia l'overlay per riprovare; i dettagli sono nella scheda Log."
+      "at": "Il decodificatore delle scansioni minerarie si è fermato per un errore. Riavvia l'overlay per riprovare, vedi la scheda Log per i dettagli."
+    },
+    "scan_area_name": {
+      "ht": "",
+      "at": "Area di scansione"
+    },
+    "scan_area_title": {
+      "ht": "",
+      "at": "Trascina il riquadro sul numero della scansione"
+    },
+    "scan_area_help": {
+      "ht": "",
+      "at": "Scansiona una roccia per far apparire il numero, poi trascina il riquadro sopra. Trascina un bordo per ridimensionarlo.\nLascia un po' di spazio attorno al numero, perché si muove quando giri la testa."
+    },
+    "scan_area_keys": {
+      "ht": "",
+      "at": "Frecce per spostare, Invio per salvare, Esc per annullare"
+    },
+    "scan_area_find": {
+      "ht": "",
+      "at": "Rileva automaticamente"
+    },
+    "scan_area_reset": {
+      "ht": "",
+      "at": "Ripristina predefinito"
+    },
+    "scan_area_cancel": {
+      "ht": "",
+      "at": "Annulla"
+    },
+    "scan_area_save": {
+      "ht": "",
+      "at": "Salva"
+    },
+    "scan_area_nothing": {
+      "ht": "",
+      "at": "Nessun numero trovato finora"
+    },
+    "scan_area_reads": {
+      "ht": "",
+      "at": "Trovato {number}: {result}"
+    },
+    "scan_area_unknown": {
+      "ht": "",
+      "at": "Trovato {number}, non corrisponde a nessun minerale"
+    },
+    "scan_area_finding": {
+      "ht": "",
+      "at": "Ricerca del numero…"
+    },
+    "scan_area_not_found": {
+      "ht": "",
+      "at": "Nessun numero di scansione trovato su questo schermo"
     },
     "telemetry_screen_game": {
       "ht": "",
@@ -4246,6 +4494,38 @@
       "ht": "",
       "at": "Noleggio, 1 giorno: {price}"
     },
+    "finder_sort_cheapest": {
+      "ht": "",
+      "at": "Più economico"
+    },
+    "finder_sort_nearest": {
+      "ht": "",
+      "at": "Più vicino"
+    },
+    "finder_no_location": {
+      "ht": "",
+      "at": "Imposta «Sono a» nella scheda Merci, oppure attiva «Attiva la telemetria del gioco», per ordinare per distanza."
+    },
+    "finder_from_game": {
+      "ht": "",
+      "at": "Da {place}, dal gioco"
+    },
+    "finder_from_here": {
+      "ht": "",
+      "at": "Da {place}, da «Sono a»"
+    },
+    "finder_here": {
+      "ht": "",
+      "at": "Qui"
+    },
+    "finder_distance": {
+      "ht": "",
+      "at": "{gm} Gm"
+    },
+    "finder_location_distance": {
+      "ht": "",
+      "at": "{shop}, {place}: {price} aUEC · {distance}"
+    },
     "section_finder": {
       "ht": "",
       "at": "Ricerca oggetti"
@@ -4552,7 +4832,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Fai clic su un layout per usarlo. I layout restano su questo PC."
+      "at": "Fai clic su un layout per usarlo. I layout restano su questo PC, a meno che tu non li esporti."
     },
     "commodity_all_routes": {
       "ht": "",
@@ -4570,6 +4850,10 @@
       "ht": "",
       "at": "Nave"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "Comandi"
+    },
     "section_player": {
       "ht": "",
       "at": "Giocatore"
@@ -4578,9 +4862,497 @@
       "ht": "",
       "at": "Info"
     },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "Modalità master"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "Fari"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "Modalità operatore"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "Tutto"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "Retratto"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "Estratto"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "Il gioco ha rifiutato. Riprova tra un momento."
+    },
+    "controls_landed": {
+      "ht": "",
+      "at": "Non funziona quando la nave è atterrata."
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "Il gioco non accetta comandi. Attiva \"Game Telemetry Actions\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING."
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "Sinistra"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "Destra"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "Cambia"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "Reimposta"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "Modulo {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "Frattura / Estrazione"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "Selezione"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "Tutte le teste"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "Frattura"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "Disintegra"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "Modificatore successivo"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "Selezione"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "Strutturale"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "Gimbal"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "Spaziatura raggi"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "Asse dei raggi"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "Pulisci visiera"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "Casco"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "Torcia"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "Inventario"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "Mappa stellare"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "Emote"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "Devi essere in modalità {master}."
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "D'accordo"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "Arrabbiato"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "Riposo"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "Attenti"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "Bla bla"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "Annoiato"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "Inchino"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "Rutto"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "Esulta"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "Fifone"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "Applauso"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "Vieni"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "Piangi"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "Balla"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "Disaccordo"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "Fallimento"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "Muscoli"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "Flirta"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "Stupore"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "Gongola"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "Saluta"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "Ridi"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "Conferma lancio"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "Indica"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "Maleducato"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "Saluto militare"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "Siediti"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "Dormi"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "Annusa"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "Provoca"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "Minaccia"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "Aspetta"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "Agita la mano"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "Fischia"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "Volo"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "Estrazione"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "Recupero"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "A piedi"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "Altitudine"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "Dal suolo"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "Velocità verticale"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "Pronta"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready} di {count} pronte"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "Gruppo: {name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "In attesa"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "Allineamento"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "In viaggio"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "Raffreddamento"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "Ultima scansione"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "Firma {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "Firma {value}, uno dei tuoi minerali bersaglio"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "Dove si trova"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "Prima di questa"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "Ancora nessuna scansione"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "Richiedi atterraggio"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "Attracca"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "Ping"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "Chiama"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "Trasforma"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "Porte aperte"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(disabilitato, bug di CIG)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "Blocco pezzi"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "Limitatore di velocità"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "Limitatore"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "Riduci"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "Aumenta"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "Avvia salto quantico"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "Scansiona"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "Più stretto"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "Più largo"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "Raggi"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "Impostazioni di fuoco"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "Blocca i gimbal"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "Fuoco scaglionato"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "Linee di precisione"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "PIP in dissolvenza"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "PIP in ritardo"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "PIP per arma"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "Assistenze di volo"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "Compensazione gravità"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "Assistenza di prossimità"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "Disaccoppiato"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "Controllo di crociera"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "Visione notturna"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "Scheda automatica"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "Passa alla scheda adatta a ciò che stai facendo"
+    },
     "telemetry_off": {
       "ht": "",
-      "at": "La telemetria del gioco è disattivata. Attiva «Leggi la telemetria del gioco» nella scheda Overlay, poi riavvia Star Citizen."
+      "at": "La telemetria del gioco è disattivata. Attiva la telemetria del gioco nella scheda Overlay, poi riavvia Star Citizen."
     },
     "telemetry_no_reader": {
       "ht": "",
@@ -4588,7 +5360,7 @@
     },
     "telemetry_waiting_game": {
       "ht": "",
-      "at": "In attesa del gioco. Avvia Star Citizen ed entra in gioco. Se non compare nulla, riavvia Star Citizen una volta con la telemetria attiva."
+      "at": "In attesa del gioco. Avvia Star Citizen ed entra in gioco. Se non appare nulla, riavvia Star Citizen una volta con la telemetria del gioco attiva."
     },
     "telemetry_no_ship": {
       "ht": "",
@@ -4598,17 +5370,13 @@
       "ht": "",
       "at": "In attesa dei dati del tuo personaggio dal gioco."
     },
-    "telemetry_needs_5_0": {
-      "ht": "",
-      "at": "Questa versione di Star Citizen non invia ancora FPS, ping e shard. Serve Star Citizen 5.0."
-    },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizen è in esecuzione ma non invia telemetria. In Star Citizen 5.0, attiva Game Telemetry nelle Opzioni del gioco, FOIP. Se hai attivato Leggi la telemetria del gioco mentre il gioco era aperto, riavvia Star Citizen. Altrimenti questa versione del gioco potrebbe non offrire ancora la telemetria."
+      "at": "Star Citizen è in esecuzione ma non invia telemetria. In Star Citizen 5.0 attiva \"Game Telemetry\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING. Se hai attivato la telemetria mentre il gioco era in esecuzione, riavvia Star Citizen. Altrimenti questa versione del gioco potrebbe non supportare ancora la telemetria."
     },
     "telemetry_unreadable": {
       "ht": "",
-      "at": "Star Citizen invia una telemetria che questa versione di Smart Citizen non sa leggere. La telemetria del gioco è cambiata. Controlla se c'è un aggiornamento di Smart Citizen."
+      "at": "La telemetria del gioco è cambiata e questa versione di Smart Citizen non riesce a leggerla. Controlla se c'è un aggiornamento di Smart Citizen.\nSe il problema continua, segnalacelo su Discord."
     },
     "telemetry_g_force": {
       "ht": "",
@@ -4856,7 +5624,7 @@
     },
     "telemetry_status_live": {
       "ht": "",
-      "at": "In lettura"
+      "at": "Connessa"
     },
     "telemetry_status_no_reader": {
       "ht": "",
@@ -5108,7 +5876,7 @@
     },
     "telemetry_debug_tip": {
       "ht": "",
-      "at": "Niente FPS o ping? Attiva Debug Info di Game Telemetry nelle Opzioni di Star Citizen, FOIP."
+      "at": "Niente FPS o ping? Attiva \"Game Telemetry Debug Info\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING."
     },
     "commodity_sort_route": {
       "ht": "",
@@ -5132,11 +5900,11 @@
     },
     "readings_choose": {
       "ht": "",
-      "at": "Scegli i dati"
+      "at": "Seleziona i dati"
     },
     "readings_title": {
       "ht": "",
-      "at": "{tab}: scegli i dati"
+      "at": "{tab}: seleziona i dati"
     },
     "readings_show_all": {
       "ht": "",
@@ -5144,7 +5912,7 @@
     },
     "readings_all_hidden": {
       "ht": "",
-      "at": "Tutti i dati di questa scheda sono nascosti. Fai clic sull'ingranaggio per scegliere quali mostrare."
+      "at": "Tutti i dati di questa scheda sono nascosti. Fai clic sull'ingranaggio per selezionare quali mostrare."
     },
     "readings_name_mode": {
       "ht": "",
@@ -5192,7 +5960,7 @@
     },
     "readings_state_doors": {
       "ht": "",
-      "at": "Portelli"
+      "at": "Porte"
     },
     "readings_state_decoys": {
       "ht": "",
@@ -5217,16 +5985,40 @@
     "readings_hangar_then": {
       "ht": "",
       "at": "Cambio successivo"
+    },
+    "tablet_lost": {
+      "ht": "",
+      "at": "Smart Citizen non è raggiungibile. L'overlay è ancora attivo? Nuovo tentativo..."
+    },
+    "tablet_no_tabs": {
+      "ht": "",
+      "at": "Nessuna scheda del cassetto è attiva. Attivane alcune nella scheda Overlay di Smart Citizen."
+    },
+    "tablet_fullscreen": {
+      "ht": "",
+      "at": "Schermo intero"
+    },
+    "tablet_zoom_in": {
+      "ht": "",
+      "at": "Ingrandisci"
+    },
+    "tablet_zoom_out": {
+      "ht": "",
+      "at": "Riduci"
     }
   },
   "overlay": {
-    "title": {
-      "ht": "",
-      "at": "Overlay di Smart Citizen"
-    },
     "desc": {
       "ht": "",
-      "at": "Finestre disegnate sopra Star Citizen: il decodificatore delle scansioni minerarie e il cassetto dei blueprint. Avvia il gioco in modalità finestra senza bordi. L'overlay legge solo lo schermo e Game.log, chiede a Windows quale finestra è in primo piano e se il puntatore è visibile e, se imposti una scorciatoia per il cassetto, se il suo tasto e i tasti Ctrl, Alt, Maiusc e Win sono premuti; non tocca mai il processo del gioco."
+      "at": "L'overlay è fatto di poche semplici finestre mostrate sopra Star Citizen. Legge lo schermo, Game.log e la modalità finestra salvata del gioco. Legge i dati ufficiali di telemetria solo se attivati. Se attivi i comandi di gioco, invia al gioco anche quelli che usi, tramite la telemetria ufficiale. Chiede a Windows su quale schermo si trova il gioco, quale finestra è in primo piano e se il puntatore del mouse è visibile. Se imposti una scorciatoia per il cassetto, controlla anche se i suoi tasti e Ctrl, Alt, Maiusc e Win sono premuti. Non tocca mai il processo del gioco."
+    },
+    "safety": {
+      "ht": "",
+      "at": "L'overlay legge solo lo schermo, Game.log e la telemetria ufficiale, a meno che tu non attivi i comandi di gioco. Non interagisce mai direttamente con il gioco al di fuori della telemetria ufficiale."
+    },
+    "safety_more": {
+      "ht": "",
+      "at": "Altre info"
     },
     "start_btn": {
       "ht": "",
@@ -5236,17 +6028,57 @@
       "ht": "",
       "at": "Ferma overlay"
     },
-    "scan_group": {
+    "start_when": {
       "ht": "",
-      "at": "Decodificatore scansioni"
+      "at": "Avvio automatico"
     },
-    "drawer_group": {
+    "start_manual": {
       "ht": "",
-      "at": "Cassetto"
+      "at": "Disattivato"
     },
-    "blueprint_watch_group": {
+    "start_app": {
       "ht": "",
-      "at": "Blueprint da Game.log"
+      "at": "Con Smart Citizen"
+    },
+    "start_game": {
+      "ht": "",
+      "at": "Con Star Citizen"
+    },
+    "start_when_hint": {
+      "ht": "",
+      "at": "Smart Citizen deve essere in esecuzione. Con Star Citizen, l'overlay si avvia con il gioco e si chiude quando esci dal gioco."
+    },
+    "status_off": {
+      "ht": "",
+      "at": "L'overlay è spento"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "L'overlay è attivo"
+    },
+    "status_on_screen": {
+      "ht": "",
+      "at": "L'overlay è attivo su {screen}"
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "L'overlay è acceso, in attesa di Star Citizen"
+    },
+    "status_not_borderless": {
+      "ht": "",
+      "at": "Star Citizen non è impostato su Senza bordi (Borderless). Se non vedi l'overlay in gioco, imposta la modalità finestra su Senza bordi (Borderless) nelle impostazioni grafiche del gioco."
+    },
+    "shows_group": {
+      "ht": "",
+      "at": "Funzioni dell'overlay"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "Minerali bersaglio"
+    },
+    "looks_group": {
+      "ht": "",
+      "at": "Anteprima"
     },
     "telemetry_group": {
       "ht": "",
@@ -5256,13 +6088,89 @@
       "ht": "",
       "at": "Decodificatore scansioni minerarie"
     },
+    "scan_decoder_about": {
+      "ht": "",
+      "at": "Legge le firme di scansione e mostra tipo e numero di depositi sotto il numero."
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "Legge le firme di scansione e mostra il tipo e il numero di giacimenti nella scheda Minerali."
+    },
+    "result_place": {
+      "ht": "",
+      "at": "Mostra risultato"
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "Sull'HUD"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "Scheda Minerali"
+    },
+    "result_place_both": {
+      "ht": "",
+      "at": "Entrambi"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "Scegli dove mostrare il risultato della scansione. Stacca la scheda Minerali per leggerlo su un altro schermo."
+    },
+    "set_scan_area": {
+      "ht": "",
+      "at": "Imposta area…"
+    },
+    "set_scan_area_hint": {
+      "ht": "",
+      "at": "Apre un riquadro sullo schermo. Trascinalo sul numero della scansione in gioco e il decodificatore leggerà e mostrerà lì. Usalo se la dimensione dello schermo, la nave o il campo visivo mettono il numero altrove."
+    },
+    "reset_scan_area": {
+      "ht": "",
+      "at": "Reimposta area"
+    },
+    "reset_scan_area_hint": {
+      "ht": "",
+      "at": "Riporta l'area di scansione alla posizione predefinita."
+    },
+    "watching": {
+      "ht": "",
+      "at": "Minerali bersaglio:"
+    },
+    "watching_none": {
+      "ht": "",
+      "at": "Nessuno selezionato"
+    },
+    "watching_more": {
+      "ht": "",
+      "at": "{names} e {count} in più"
+    },
+    "watch_choose": {
+      "ht": "",
+      "at": "Seleziona…"
+    },
+    "watch_title": {
+      "ht": "",
+      "at": "Minerali bersaglio"
+    },
+    "watch_hint": {
+      "ht": "",
+      "at": "Riceverai un avviso quando ne scansioni uno."
+    },
+    "watch_search": {
+      "ht": "",
+      "at": "Cerca"
+    },
+    "watch_clear": {
+      "ht": "",
+      "at": "Cancella tutto"
+    },
     "scan_decoder_hint": {
       "ht": "",
       "at": "Legge la firma di scansione sotto il radar e mostra sotto il tipo e il numero di giacimenti."
     },
     "label_size": {
       "ht": "",
-      "at": "Dimensione del testo della scansione:"
+      "at": "Dimensione del testo della scansione"
     },
     "size_small": {
       "ht": "",
@@ -5280,17 +6188,13 @@
       "ht": "",
       "at": "Molto grande"
     },
-    "alerts_title": {
-      "ht": "",
-      "at": "Quando viene scansionato un minerale osservato o materiale di recupero:"
-    },
     "alert_glow": {
       "ht": "",
       "at": "Bagliore"
     },
     "alert_glow_hint": {
       "ht": "",
-      "at": "Un bagliore pulsante attorno all'etichetta finché è visibile."
+      "at": "Aggiunge un alone pulsante attorno al testo della scansione."
     },
     "alert_flash": {
       "ht": "",
@@ -5298,7 +6202,7 @@
     },
     "alert_flash_hint": {
       "ht": "",
-      "at": "L'etichetta lampeggia tre volte quando il bersaglio viene letto per la prima volta."
+      "at": "Fa lampeggiare il testo della scansione tre volte quando scansioni per la prima volta un minerale bersaglio."
     },
     "alert_color": {
       "ht": "",
@@ -5306,7 +6210,7 @@
     },
     "alert_color_hint": {
       "ht": "",
-      "at": "Il testo dell'etichetta diventa verde brillante."
+      "at": "Colora il testo della scansione di verde brillante."
     },
     "alert_bigger": {
       "ht": "",
@@ -5314,7 +6218,7 @@
     },
     "alert_bigger_hint": {
       "ht": "",
-      "at": "Il testo dell'etichetta diventa una volta e mezza più grande."
+      "at": "Ingrandisce il testo della scansione del 50%."
     },
     "alert_sound": {
       "ht": "",
@@ -5322,11 +6226,7 @@
     },
     "alert_sound_hint": {
       "ht": "",
-      "at": "Il suono scelto quando il bersaglio viene letto per la prima volta."
-    },
-    "alert_sound_choice": {
-      "ht": "",
-      "at": "Suono di avviso:"
+      "at": "Riproduce il suono selezionato quando scansioni per la prima volta un minerale bersaglio."
     },
     "sound_default": {
       "ht": "",
@@ -5394,63 +6294,79 @@
     },
     "sound_preview": {
       "ht": "",
-      "at": "Ascolta"
+      "at": "Prova"
     },
     "sound_preview_hint": {
       "ht": "",
-      "at": "Riproduce il suono scelto. I suoni di Windows seguono la combinazione di suoni di Windows: uno impostato su (Nessuno) resta muto."
+      "at": "Riproduce il suono selezionato. I suoni di Windows seguono la combinazione suoni di Windows, quindi quelli impostati su (Nessuno) restano muti."
     },
     "live_blueprint_watch": {
       "ht": "",
       "at": "Segna i nuovi blueprint come posseduti"
     },
+    "live_blueprint_watch_about": {
+      "ht": "",
+      "at": "Si aggiorna da solo mentre l'overlay è attivo"
+    },
     "live_blueprint_watch_hint": {
       "ht": "",
-      "at": "Mentre l'overlay è attivo, i blueprint ricevuti in gioco vengono letti da Game.log e segnati come posseduti."
+      "at": "Legge i nuovi blueprint da Game.log mentre l'overlay è attivo e li segna come posseduti."
     },
     "drawer": {
       "ht": "",
       "at": "Cassetto dell'overlay"
     },
+    "drawer_about": {
+      "ht": "",
+      "at": "Un cassetto agganciato al bordo dello schermo. Disattivalo per nasconderlo con le sue sezioni."
+    },
     "drawer_hint": {
       "ht": "",
-      "at": "Un cassetto agganciato al bordo dello schermo, nella posizione scelta qui sotto. Disattivalo per nasconderlo con le sue sezioni."
+      "at": "Un cassetto sul bordo dello schermo, seleziona la sua posizione nell'anteprima. Disattivalo per nascondere il cassetto e tutte le sue schede."
     },
     "drawer_minerals": {
       "ht": "",
       "at": "Minerali"
     },
+    "drawer_minerals_about": {
+      "ht": "",
+      "at": "Luoghi dei minerali e minerali bersaglio"
+    },
     "drawer_minerals_hint": {
       "ht": "",
-      "at": "Scrivi un minerale per vedere dove si trova, per sistema stellare, o un luogo per vederne i minerali."
+      "at": "Cerca un minerale per vedere dove si trova, o un luogo per vedere i suoi minerali."
     },
     "drawer_crafting": {
       "ht": "",
       "at": "Fabbricazione"
     },
+    "drawer_crafting_about": {
+      "ht": "",
+      "at": "Blueprint posseduti, materiali degli oggetti e ordini di fabbricazione"
+    },
     "drawer_crafting_hint": {
       "ht": "",
-      "at": "Blueprint, Cerca e Crea: spunta i blueprint che possiedi, vedi cosa serve a un oggetto e prepara un ordine di fabbricazione. Richiede un'estrazione DataForge."
+      "at": "Spunta i blueprint che possiedi, cerca cosa serve per un oggetto e prepara un ordine di fabbricazione. Richiede l'estrazione di DataForge."
     },
     "drawer_finder": {
       "ht": "",
       "at": "Cerca oggetti"
     },
+    "drawer_finder_about": {
+      "ht": "",
+      "at": "Negozi e prezzi di oggetti e navi"
+    },
     "drawer_finder_hint": {
       "ht": "",
-      "at": "Digita un oggetto per vedere quali negozi lo vendono, dove si trovano e il prezzo. I dati dei negozi arrivano da UEX via Internet e sono segnalati dai giocatori."
+      "at": "Cerca un oggetto o una nave per vedere quali negozi lo vendono e a che prezzo. I dati dei negozi arrivano da UEX tramite Internet e sono segnalati dai giocatori."
     },
-    "drawer_position": {
+    "transparency": {
       "ht": "",
-      "at": "Posizione del cassetto:"
+      "at": "Trasparenza"
     },
-    "panel_opacity": {
+    "transparency_hint": {
       "ht": "",
-      "at": "Opacità dei pannelli:"
-    },
-    "panel_opacity_hint": {
-      "ht": "",
-      "at": "Quanto appaiono pieni il cassetto e le sue schede staccate sopra il gioco. Il testo resta nitido con qualsiasi valore."
+      "at": "Quanto sono trasparenti il cassetto e le sue finestre separate sopra il gioco. Il testo resta nitido con qualsiasi impostazione."
     },
     "panel_opacity_value": {
       "ht": "",
@@ -5490,7 +6406,31 @@
     },
     "drawer_hotkey": {
       "ht": "",
-      "at": "Scorciatoia del cassetto:"
+      "at": "Scorciatoia del cassetto"
+    },
+    "hotkey_placeholder": {
+      "ht": "",
+      "at": "Fai clic per impostare una scorciatoia"
+    },
+    "show_sample": {
+      "ht": "",
+      "at": "Anteprima overlay"
+    },
+    "hide_sample": {
+      "ht": "",
+      "at": "Nascondi anteprima ({seconds} s)"
+    },
+    "show_sample_hint": {
+      "ht": "",
+      "at": "Mostra il risultato della scansione e il cassetto sullo schermo per 10 secondi, come in gioco. Star Citizen non deve essere in esecuzione."
+    },
+    "telemetry_summary_off": {
+      "ht": "",
+      "at": "Disattivata. Attivala per mostrare la telemetria della nave e del giocatore."
+    },
+    "telemetry_summary_on": {
+      "ht": "",
+      "at": "Attiva. Si aggiorna mentre l'overlay è attivo."
     },
     "drawer_hotkey_clear": {
       "ht": "",
@@ -5498,59 +6438,119 @@
     },
     "drawer_hotkey_hint": {
       "ht": "",
-      "at": "Apre e chiude il cassetto dal gioco, sull'ultima sezione usata. In gioco tieni comunque premuto F per usare il mouse al suo interno. Fai clic nella casella, poi premi i tasti insieme, per esempio Alt+8. Star Citizen riceve comunque questi tasti, quindi scegli una combinazione che non usi in gioco."
+      "at": "Apre e chiude il cassetto in gioco. Fai clic sulla casella e premi i tasti insieme, per esempio Alt+8. Anche Star Citizen riceve questi tasti, quindi scegline alcuni che non usi in gioco. Devi comunque tenere premuto F per usare il mouse."
     },
     "hotkey_taken": {
       "ht": "",
-      "at": "Windows ha rifiutato questa scorciatoia. Forse un altro programma la usa già; scegline un'altra."
+      "at": "Questa scorciatoia non è disponibile, forse la usa un altro programma. Provane un'altra."
     },
     "hotkey_unsupported": {
       "ht": "",
-      "at": "Questa non può essere una scorciatoia. Tieni premuto Ctrl, Alt o Win con una lettera, un numero, un simbolo, Spazio, Tab o un tasto di navigazione (frecce, Home, Fine, Pag su/giù, Ins, Canc), e anche Maiusc se vuoi. Un tasto F o Pausa funziona anche da solo."
+      "at": "Questa non può essere una scorciatoia. Usa Ctrl, Alt o Win con una lettera, un numero, un simbolo, Spazio, Tab o un tasto di navigazione, Maiusc è facoltativo. Un tasto F o Pausa funziona anche da solo."
     },
     "drawer_commodity": {
       "ht": "",
       "at": "Merci"
     },
+    "drawer_commodity_about": {
+      "ht": "",
+      "at": "Dove comprare e vendere merci, e le migliori rotte commerciali"
+    },
     "drawer_commodity_hint": {
       "ht": "",
-      "at": "Digita una merce per vedere dove comprarla e venderla e le migliori rotte commerciali. I prezzi arrivano da UEX via Internet e sono segnalati dai giocatori."
+      "at": "Cerca una merce per vedere dove comprarla e venderla e le migliori rotte commerciali. I prezzi arrivano da UEX tramite Internet e sono segnalati dai giocatori."
     },
     "drawer_layouts": {
       "ht": "",
       "at": "Layout"
     },
+    "drawer_layouts_about": {
+      "ht": "",
+      "at": "Passa da un layout salvato all'altro"
+    },
+    "place_drawer": {
+      "ht": "",
+      "at": "Agganciata"
+    },
+    "place_window": {
+      "ht": "",
+      "at": "Staccata"
+    },
+    "place_hint": {
+      "ht": "",
+      "at": "Una finestra separata può stare ovunque, anche su un altro schermo. Trascinala per il titolo, fai clic sulla X per rimetterla nel cassetto."
+    },
+    "needs_telemetry": {
+      "ht": "",
+      "at": "Richiede la telemetria del gioco"
+    },
+    "needs_telemetry_hint": {
+      "ht": "",
+      "at": "Vai all'impostazione Telemetria del gioco."
+    },
+    "needs_controls": {
+      "ht": "",
+      "at": "Richiede i comandi di gioco"
+    },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "Attiva le schede tablet nell'overlay"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "Attivale per usare nell'overlay le schede della vista tablet, al posto di Nave, Comandi e Giocatore."
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "Sostituita dalle nuove schede"
+    },
+    "picture_hint": {
+      "ht": "",
+      "at": "Seleziona la posizione del cassetto facendo clic su uno dei cerchi. Fai clic sull'immagine per ingrandirla."
+    },
+    "picture_enlarge": {
+      "ht": "",
+      "at": "Fai clic sull'immagine per ingrandirla."
+    },
     "drawer_layouts_hint": {
       "ht": "",
-      "at": "La scheda dove salvi e usi le disposizioni delle schede staccate."
+      "at": "Salva e carica i layout per le schede in finestre separate."
     },
     "item_tags": {
       "ht": "",
-      "at": "Mostra i tag del Tag Builder"
+      "at": "Mostra i tag del Generatore di Tag"
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "Mostra i nomi degli oggetti in Fabbricazione come li mostra il gioco, con i loro tag del Tag Builder. Le ricerche trovano anche il testo dei tag."
+      "at": "Mostra i nomi degli oggetti in Fabbricazione con i loro tag del Generatore di Tag, come in gioco. Puoi anche cercare per tag."
     },
     "layouts_group": {
       "ht": "",
-      "at": "Layout delle schede staccate"
+      "at": "Layout salvati"
+    },
+    "layouts_summary_none": {
+      "ht": "",
+      "at": "Nessuno salvato"
+    },
+    "layouts_summary": {
+      "ht": "",
+      "at": "Salvati: {count}"
     },
     "layouts_hint": {
       "ht": "",
-      "at": "Tieni premuta una scheda del cassetto e trascinala fuori per darle una finestra propria. Trascina il titolo della finestra sul cassetto, o premi la sua X, per rimetterla. Sullo schermo del gioco la finestra resta sopra il gioco; su un altro schermo è una finestra normale. Salva la posizione delle finestre come layout, poi cambia layout qui o nella scheda Layout del cassetto. I layout restano su questo PC."
+      "at": "Trascina una scheda fuori dal cassetto per farne una finestra separata, riportala o fai clic sulla X per rimetterla nel cassetto. Le finestre possono stare sopra il gioco o su un altro schermo. Salva la posizione delle finestre come layout, poi cambia layout qui o nella scheda Layout del cassetto. I layout restano su questo PC, a meno che tu non li esporti."
     },
     "layouts_empty": {
       "ht": "",
-      "at": "Nessun layout salvato."
+      "at": "Nessun layout salvato"
     },
     "layout_use": {
       "ht": "",
-      "at": "Usa"
+      "at": "Carica"
     },
     "layout_save_as": {
       "ht": "",
-      "at": "Salva attuale come…"
+      "at": "Salva layout attuale…"
     },
     "layout_rename": {
       "ht": "",
@@ -5586,7 +6586,7 @@
     },
     "arrange_on": {
       "ht": "",
-      "at": "Disponi su"
+      "at": "Disponi le schede su"
     },
     "arrange_as": {
       "ht": "",
@@ -5594,19 +6594,27 @@
     },
     "arrange_now": {
       "ht": "",
-      "at": "Disponi ora"
+      "at": "Disponi"
     },
     "put_all_back": {
       "ht": "",
-      "at": "Rimetti tutte le schede"
+      "at": "Reimposta schede"
     },
     "read_telemetry": {
       "ht": "",
-      "at": "Leggi la telemetria del gioco"
+      "at": "Attiva la telemetria del gioco"
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Disattivato di default. In Star Citizen 5.0, attiva anche Game Telemetry nelle Opzioni del gioco, FOIP (Actions può restare disattivato). Smart Citizen legge la passphrase dal tuo profilo di gioco. Aggiunge anche tre righe al user.cfg del gioco, e disattivarlo le rimuove. Riavvia Star Citizen dopo averlo cambiato. Smart Citizen legge soltanto i dati e non invia mai nulla al gioco. Attivarlo attiva anche le schede Nave, Giocatore e Info."
+      "at": "Attivala per permettere a Smart Citizen di mostrare la telemetria della nave e del giocatore, per altra telemetria attiva anche \"Game Telemetry Debug Info\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen legge la passphrase dal tuo profilo di gioco. Aggiunge anche tre righe allo user.cfg del gioco per attivare la telemetria, disattivandola vengono rimosse. Riavvia Star Citizen dopo ogni modifica. Attivare la telemetria attiva anche le schede Nave, Giocatore e Info."
+    },
+    "game_controls": {
+      "ht": "",
+      "at": "Attiva i comandi di gioco"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "Attivali per usare i comandi della nave, di estrazione, di recupero e in prima persona dall'overlay. Attiva anche \"Game Telemetry Actions\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen invia un comando solo quando lo usi. Attivare i comandi di gioco attiva anche la scheda Comandi."
     },
     "telemetry_status": {
       "ht": "",
@@ -5618,27 +6626,67 @@
     },
     "drawer_ship": {
       "ht": "",
-      "at": "Nave"
+      "at": "Telemetria della nave"
+    },
+    "drawer_ship_about": {
+      "ht": "",
+      "at": "Scudi, scafo, carburante e velocità"
     },
     "drawer_ship_hint": {
       "ht": "",
-      "at": "La tua nave dalla telemetria: velocità, scudi, scafo, carburante, spie e energia. Richiede «Leggi la telemetria del gioco»."
+      "at": "Mostra velocità, scudi, scafo, carburante, spie e potenza della tua nave. Richiede la telemetria del gioco."
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "Comandi"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "Nave, estrazione, recupero e prima persona"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "Usa i comandi della nave, di estrazione, di recupero e in prima persona. Richiede i comandi di gioco."
+    },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "Velocità, altitudine, rotta, scudi, scafo, carburante, armi, spie di avviso e motore quantico, con carrello, porte, attracco, energia, assistenze di volo e impostazioni di fuoco."
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "L'ultimo risultato del decodificatore di scansioni, i comandi del laser da estrazione e la scansione."
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "I comandi degli strumenti di recupero, gli scudi e l'energia."
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "Parametri vitali, il contratto seguito, comandi in prima persona ed emote."
     },
     "drawer_player": {
       "ht": "",
-      "at": "Giocatore"
+      "at": "Telemetria del giocatore"
+    },
+    "drawer_player_about": {
+      "ht": "",
+      "at": "Portafoglio, posizione e parametri vitali"
     },
     "drawer_player_hint": {
       "ht": "",
-      "at": "Tu dalla telemetria: portafoglio, posizione, parametri vitali e ambiente. Richiede «Leggi la telemetria del gioco»."
+      "at": "Mostra portafoglio, posizione, parametri vitali e ambiente circostante. Richiede la telemetria del gioco."
     },
     "drawer_info": {
       "ht": "",
       "at": "Info"
     },
+    "drawer_info_about": {
+      "ht": "",
+      "at": "Orologio mondiale, timer degli hangar esecutivi, FPS e ping"
+    },
     "drawer_info_hint": {
       "ht": "",
-      "at": "Come gira il gioco (FPS, ping, server), canale, lingua e stato di applicazione di Smart Citizen, e l'età dei suoi dati."
+      "at": "Mostra FPS, ping e server, canale, lingua e stato di applicazione di Smart Citizen, e quanto sono vecchi i suoi dati."
     },
     "passphrase_placeholder": {
       "ht": "",
@@ -5650,7 +6698,7 @@
     },
     "passphrase_hint": {
       "ht": "",
-      "at": "Star Citizen ha rifiutato la passphrase del suo profilo. Nel gioco apri Opzioni, FOIP, copia la Passphrase e incollala qui."
+      "at": "Star Citizen non ha accettato la passphrase del tuo profilo di gioco. Copia la Passphrase dalle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING e incollala qui."
     },
     "passphrase_from_profile": {
       "ht": "",
@@ -5658,23 +6706,107 @@
     },
     "passphrase_pasted": {
       "ht": "",
-      "at": "Passphrase: quella incollata qui"
+      "at": "Passphrase"
     },
     "choose_readings": {
       "ht": "",
-      "at": "Scegli i dati…"
-    },
-    "choose_readings_hint": {
-      "ht": "",
-      "at": "Scegli quali dati mostrano le schede Nave, Giocatore e Info. L'ingranaggio su ogni scheda fa lo stesso."
+      "at": "Seleziona i dati…"
     },
     "choose_readings_title": {
       "ht": "",
-      "at": "Scegli i dati"
+      "at": "Seleziona i dati"
     },
     "choose_readings_close": {
       "ht": "",
       "at": "Chiudi"
+    },
+    "theme": {
+      "ht": "",
+      "at": "Tema dell'overlay"
+    },
+    "theme_hint": {
+      "ht": "",
+      "at": "I colori e il carattere dei titoli dell'overlay. Come l'app usa il tema dell'app. Il tema di un costruttore aggiunge il suo logo alla scheda Info."
+    },
+    "theme_same_as_app": {
+      "ht": "",
+      "at": "Come l'app"
+    },
+    "theme_follow_ship": {
+      "ht": "",
+      "at": "Segui la mia nave"
+    },
+    "theme_follow_ship_hint": {
+      "ht": "",
+      "at": "Usa il costruttore della nave in cui sei seduto. Richiede la telemetria del gioco. A piedi, o senza telemetria, l'overlay usa il tema Fuori dalla nave."
+    },
+    "theme_not_in_ship": {
+      "ht": "",
+      "at": "Fuori dalla nave"
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "",
+      "at": "Il tema che Segui la mia nave usa a piedi, senza telemetria o in una nave il cui costruttore non ha un tema."
+    },
+    "theme_use_overlay_theme": {
+      "ht": "",
+      "at": "Tema dell'overlay"
+    },
+    "scale_with_window": {
+      "ht": "",
+      "at": "Adatta le schede staccate alla finestra"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "Le schede staccate e la vista tablet si ingrandiscono fino a riempire la loro finestra. Il cassetto agganciato resta com'è."
+    },
+    "tablet_group": {
+      "ht": "",
+      "at": "Vista tablet"
+    },
+    "tablet_view": {
+      "ht": "",
+      "at": "Mostra le schede dell'overlay su un tablet, un telefono o un altro PC"
+    },
+    "tablet_view_hint": {
+      "ht": "",
+      "at": "Mentre l'overlay è attivo, un tablet, un telefono o un altro PC sulla stessa rete può aprire le schede del cassetto nel browser."
+    },
+    "tablet_about": {
+      "ht": "",
+      "at": "Scansiona il codice, o scrivi l'indirizzo, su un tablet, un telefono o un altro PC sulla stessa rete. Chiunque su questa rete può aprirlo e usare le schede come nel cassetto. Non può usare i comandi di gioco a meno che tu non li attivi per la vista tablet. La prima volta Windows potrebbe chiedere di consentire Smart Citizen sulle reti private."
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "Attiva i comandi di gioco nella vista tablet"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "Attivalo per usare i comandi di gioco da un tablet, un telefono o un altro PC, con il tocco o il mouse. Chiunque su questa rete potrà usarli. Richiede \"Attiva i comandi di gioco\" nella sezione Telemetria del gioco."
+    },
+    "tablet_copy": {
+      "ht": "",
+      "at": "Copia indirizzo"
+    },
+    "tablet_qr_hint": {
+      "ht": "",
+      "at": "Inquadra questo codice con la fotocamera di un tablet o telefono per aprire le schede."
+    },
+    "tablet_watching": {
+      "ht": "",
+      "at": "Dispositivi collegati: {count}"
+    },
+    "tablet_summary_off": {
+      "ht": "",
+      "at": "Disattivata"
+    },
+    "tablet_failed": {
+      "ht": "",
+      "at": "Impossibile avviare la pagina tablet: {error}"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "Attiva. La pagina tablet parte con l'overlay."
     }
   },
   "shader_cache": {

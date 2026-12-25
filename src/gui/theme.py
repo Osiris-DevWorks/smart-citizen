@@ -48,6 +48,22 @@ def load_application_fonts() -> None:
         return
     families = QFontDatabase.applicationFontFamilies(font_id)
     logger.info(f"Registered brand font families: {families}")
+    load_maker_fonts()
+
+
+def load_maker_fonts() -> None:
+    """Register the overlay's maker theme fonts (#715, all SIL Open Font
+    License, with their licences beside them)."""
+    from src.utils.sco_themes import FONTS_DIR, font_files
+    folder = _assets_fonts_dir().parent.parent / FONTS_DIR
+    loaded = []
+    for name in font_files():
+        font_id = QFontDatabase.addApplicationFont(str(folder / name))
+        if font_id < 0:
+            logger.warning(f"Failed to register the overlay theme font {folder / name}")
+        else:
+            loaded += QFontDatabase.applicationFontFamilies(font_id)
+    logger.info(f"Registered overlay theme fonts: {sorted(set(loaded))}")
 
 THEME_LIGHT = "light"
 THEME_DARK = "dark"
@@ -71,7 +87,7 @@ _SECONDARY_TEXT_COLORS = {
 # dark uses Material 300 so buttons read softer against the dark background.
 # "needs_apply" is the attention-red used by the dirty-tracking system
 # (Apply Enhancements' background when a change is pending; the text color
-# on Generate Enhancements / Save Tag Changes / Apply Owned Tags when they
+# on Apply Owned Tags and the Favorites' Apply when they
 # light up) — kept in this per-theme palette rather than a hardcoded hex so
 # it stays visually consistent with each theme's own saturation/warmth.
 _BUTTON_COLORS = {
@@ -130,8 +146,8 @@ def dimmed_color(color: str) -> str:
     return f"rgba({c.red()}, {c.green()}, {c.blue()}, {DISABLED_ALPHA})"
 
 
-def host_in_scroll_area(tab: QWidget, content: QWidget) -> None:
-    """Fill *tab* with a frameless scroll area showing *content*.
+def host_in_scroll_area(tab: QWidget, content: QWidget) -> QScrollArea:
+    """Fill *tab* with a frameless scroll area showing *content*, and return it.
 
     The Config, Enhancements, Blueprint Tracker and Overlay tabs build into a
     content widget and host it this way, so each scrolls instead of squeezing
@@ -152,6 +168,7 @@ def host_in_scroll_area(tab: QWidget, content: QWidget) -> None:
     outer = QVBoxLayout(tab)
     outer.setContentsMargins(0, 0, 0, 0)
     outer.addWidget(scroll)
+    return scroll
 
 
 def needs_apply_style() -> str:
@@ -159,15 +176,34 @@ def needs_apply_style() -> str:
     needs_apply red, dimmed while the button is disabled (#483).
 
     A running job locks some of these buttons while their change is still
-    pending (Generate Enhancements, Save Tag Changes, the Config tab's
-    Extract), and a stylesheet colour outlives setEnabled(False), so a
-    locked button looked ready to click. Dimmed, it still says a change is
-    waiting without looking clickable, and its tooltip or the Config tab's
-    lock label says why.
+    pending, and a stylesheet colour outlives setEnabled(False), so a locked
+    button looked ready to click. Dimmed, it still says a change is waiting
+    without looking clickable. The buttons on the Config and Enhancements
+    tabs' cards are filled instead, and dim the same way
+    (tab_pieces.style_card_button).
     """
     red = get_button_color("needs_apply")
     return (f"QPushButton {{ color: {red}; }} "
             f"QPushButton:disabled {{ color: {dimmed_color(red)}; }}")
+
+
+def blend(back: QColor, over: QColor, share: float) -> str:
+    """The color that *share* of the way from *back* to *over* is."""
+    return QColor(*(round(b + (o - b) * share) for b, o in zip(
+        back.getRgb()[:3], over.getRgb()[:3]))).name()
+
+
+def edge_color(palette: QPalette) -> str:
+    """The color of a frame that can be seen on every theme: a quarter of the
+    way from the window's background to its text."""
+    return blend(palette.color(QPalette.ColorRole.Window),
+                 palette.color(QPalette.ColorRole.WindowText), .25)
+
+
+def is_light(palette: QPalette) -> bool:
+    """Whether the theme's background is light, where a bright color has to be
+    a darker one to be seen."""
+    return palette.color(QPalette.ColorRole.Window).lightness() > 128
 
 
 def get_button_text_color() -> str:
@@ -239,6 +275,28 @@ def get_progress_chunk_color() -> str:
                                       _PROGRESS_CHUNK_COLORS[DEFAULT_THEME])
 
 
+def progress_bar_style() -> str:
+    """The stylesheet of a progress bar that has something counted: a two-tone
+    fill in the theme's color. Clear it (``""``) for the moving busy bar, whose
+    animation any stylesheet on the fill stops."""
+    chunk = QColor(get_progress_chunk_color())
+    return (
+        "QProgressBar {"
+        f" background-color: {get_progress_groove_color()};"
+        " border: 1px solid rgba(0,0,0,0.25);"
+        " border-radius: 3px;"
+        " text-align: center;"
+        "}"
+        "QProgressBar::chunk {"
+        " background: qlineargradient("
+        "  x1:0, y1:0, x2:0, y2:1,"
+        f"  stop:0 {chunk.lighter(135).name()},"
+        f"  stop:0.5 {chunk.name()},"
+        f"  stop:1 {chunk.darker(125).name()}"
+        " );"
+        " border-radius: 2px;"
+        "}"
+    )
 
 
 def _light_palette() -> QPalette:

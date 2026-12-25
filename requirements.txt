@@ -3,3 +3,4 @@ lxml>=6.1.1
 pyinstaller>=6.3.0
 pyperclip>=1.8.2
 grpcio>=1.60
+segno>=1.6

@@ -89,8 +89,11 @@ def test_an_edit_is_saved_a_moment_after_it(window):
 
 
 def _dock(window, key, text):
-    window.table.setCurrentIndex(window._model.index(_row(window, key), COL_KEY))
-    window.editor_dock_text.setPlainText(text)
+    """Type *text* in the editor beside the list, with *key*'s row picked."""
+    idx = next(i for i, e in enumerate(window.entries) if e.key == key)
+    row = window._list_model.row_of_entry(idx)
+    window.string_list.setCurrentIndex(window._list_model.index(row, 0))
+    window.string_editor.text.setPlainText(text)
 
 
 @pytest.mark.parametrize("how, key, saved", [
@@ -117,6 +120,7 @@ def test_each_way_of_editing_is_saved(window, how, key, saved):
 
 def test_a_change_no_row_shows_is_saved_too(window):
     """Smart Sync can change any string, whatever the filters show."""
+    window._on_string_view_picked(AppSettings.STRING_VIEW_TABLE)
     window.filter_header._filters[COL_KEY].setText("gladius")
     window.apply_filters()
     assert _row(window, SHIELD) is None

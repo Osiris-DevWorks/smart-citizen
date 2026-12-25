@@ -12,9 +12,10 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from PyQt6.QtCore import Qt  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QSlider  # noqa: E402
+from PyQt6.QtWidgets import QApplication, QBoxLayout, QSlider  # noqa: E402
 
 from src.gui.sco_order import OrderSection  # noqa: E402
+from src.gui.sco_scale import Panes  # noqa: E402
 from src.utils import crafting_order as co  # noqa: E402
 from src.utils.i18n import tr  # noqa: E402
 from src.utils.mining_catalog import CraftingIndex  # noqa: E402
@@ -94,9 +95,14 @@ def test_search_and_add_one_line_per_item(section):
 
 
 def test_summary_is_above_the_lines(section):
-    layout = section._summary_toggle.parentWidget().layout()
-    order = [layout.indexOf(w) for w in (section._summary_toggle, section.search)]
-    assert order[0] < order[1]
+    """In the drawer: beside them only in a wide window of its own."""
+    [panes] = section.findChildren(Panes)
+    assert panes.side.isAncestorOf(section._summary_toggle)
+    assert panes.main.isAncestorOf(section.search)
+    assert not panes.beside
+    layout = panes.layout()
+    assert layout.direction() == QBoxLayout.Direction.TopToBottom
+    assert [layout.itemAt(i).widget() for i in range(layout.count())] == [panes.side, panes.main]
 
 
 def test_summary_totals_and_bands(section):

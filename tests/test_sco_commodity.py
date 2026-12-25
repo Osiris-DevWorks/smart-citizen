@@ -8,9 +8,10 @@ import sys
 from pathlib import Path
 
 import pytest
+from PyQt6.QtWidgets import QApplication
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from src.gui.sco_commodity import CommoditySection  # noqa: E402
+from src.gui.sco_commodity import LIST_LEAST_HEIGHT, CommoditySection  # noqa: E402
 from src.utils import uex_commodities as uc  # noqa: E402
 from src.utils.i18n import tr  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
@@ -51,6 +52,24 @@ def test_the_not_available_line_shows_until_telemetry_gives_a_value(section):
     assert section._tags["wallet"].isVisible() and not section._tags["here"].isVisible()
     section.set_telemetry()
     assert section._no_telemetry.isVisible()
+
+
+def test_in_a_short_panel_the_list_gives_way_before_the_boxes(section):
+    """On a 720 line screen with the drawer at top centre: the boxes over the
+    list were squeezed to half a line while it kept its own height."""
+    boxes = [section._commodity, *(picker.search for picker in (section._here, section._ship)),
+             section._wallet]
+    section.resize(324, 700)
+    section.show()
+    whole, short = [box.height() for box in boxes], 0
+    for height in range(700, 200, -4):
+        section.resize(324, height)
+        QApplication.processEvents()
+        if section.tree.height() > LIST_LEAST_HEIGHT:
+            assert [box.height() for box in boxes] == whole, height
+        else:
+            short += 1
+    assert short and section.tree.height() == LIST_LEAST_HEIGHT
 
 
 def test_no_commodity_shows_every_commoditys_best_routes(section):

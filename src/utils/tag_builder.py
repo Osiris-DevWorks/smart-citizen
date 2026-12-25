@@ -746,16 +746,16 @@ def tag_config_fingerprint(
     Two calls with equivalent config always return the same string, so a
     channel's generated enhancement INIs can be stamped with the config they
     were built from and a later channel switch can tell whether the current
-    Tag Builder config still matches (#292/#296 sibling: the Save Tag Changes
-    button used to light unconditionally after a switch because nothing
-    recorded which config a channel's INIs were generated with). Mirrors the
+    Tag Builder config still matches (#292/#296 sibling: the button for it
+    used to light unconditionally after a switch because nothing recorded
+    which config a channel's INIs were generated with). Mirrors the
     hashing shape of test_plan.plan_hash(): canonical JSON (sorted keys,
     ASCII-escaped) → sha256 → first 12 hex chars.
 
-    Covers exactly what the "Save Tag Changes" button tracks in-session and
-    what _persist_tag_builder_state() writes: the per-category TagConfigs
-    (TagConfig.to_json() is itself canonical — sorted keys, frozensets sorted)
-    plus the annotate-mission-descriptions toggle. Deliberately excludes
+    Covers exactly what the Enhancements tab shows of the tags, saved or not:
+    the per-category TagConfigs (TagConfig.to_json() is itself canonical —
+    sorted keys, frozensets sorted) plus the annotate-mission-descriptions
+    toggle. Deliberately excludes
     generation *scope/target* inputs (which categories are enabled, the
     selected language) since those pick what/where to generate, not the tag
     content this button governs — folding them in would light the button for

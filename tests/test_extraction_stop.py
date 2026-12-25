@@ -606,6 +606,8 @@ def _window(**attrs):
     # would read as a generation running.
     me._enhancements_worker = None
     me._enhancements_progress_dialog = None
+    # Nor did the Enhancements tab's Generate start a run, which would apply.
+    me._tab_run_active = False
     # No category tick pending: a launch that saved one marks Apply dirty and
     # reloads after a failure, and a MagicMock's answer would read as saved.
     me.enhancements_tab.apply_pending_category_changes.return_value = False
@@ -1055,7 +1057,10 @@ class TestGenerationSlots:
         # _detach_progress_dialog can disconnect.
         dialog = me._enhancements_progress_dialog
         assert dialog.setLabelText in worker.progress.slots
-        assert worker.progress_pct.slots == [dialog.set_progress]
+        # The Enhancements tab's bar follows the run as well.
+        assert me.enhancements_tab.show_progress_text in worker.progress.slots
+        assert worker.progress_pct.slots == [
+            me.enhancements_tab.show_progress, dialog.set_progress]
 
 
 # ── the working folder deleted after the run (#522) ─────────────────────────
@@ -3304,7 +3309,7 @@ class TestExtractionWiring:
         me._confirm_stop_generation.assert_called_once_with(made.return_value)
 
     def test_a_new_generation_dialog_asks_too(self, monkeypatch):
-        """A generation started on its own (Generate, Save Tag Changes) gets
+        """A generation started on its own (Generate) gets
         a dialog of its own, with the same question."""
         monkeypatch.setattr(main_window, "AppSettings", MagicMock())
         made = MagicMock()

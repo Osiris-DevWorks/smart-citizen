@@ -6,7 +6,7 @@ import time
 from unittest.mock import MagicMock
 
 import pytest
-from PyQt6.QtCore import Qt
+from PyQt6.QtCore import Qt, QThread
 from PyQt6.QtWidgets import QLabel, QWidget
 
 from src.gui import sco_telemetry as gt
@@ -67,6 +67,16 @@ class TestSections:
         assert player._where.values["zone"].text() == tr("sco.telemetry_armistice")
         assert player._outside.values["temperature"].text() == gt.DASH       # not sent
 
+    def test_gravity_shows_as_the_game_sends_it(self, sections):
+        # The game sends G (1.0 is Earth's). Taken for m/s² and divided by
+        # 9.8, a station's 1 G read as 0.10 G.
+        player = sections[1]
+        player.set_status(gt.STATUS_LIVE)
+        for sent, shown in ((1.0, "1.00 G"), (0.357, "0.36 G"), (0.0, "0.00 G"),
+                            (None, gt.DASH)):
+            player.set_state(TelemetrySnapshot(player=PlayerState(gravity=sent)))
+            assert player._body_rows.values["gravity"].text() == shown
+
     def test_a_ship_with_nothing_sent_shows_dashes(self, sections):
         ship = sections[0]
         ship.set_status(gt.STATUS_LIVE)
@@ -91,18 +101,15 @@ class TestSections:
         info.set_app_state("LIVE", "german", None)
         assert info._app.values["applied"].text() == gt.DASH
 
-    def test_info_says_fps_ping_and_shard_need_5_0(self, sections):
-        """Star Citizen 4.10's feed sends no game section (#645, #648)."""
+    def test_info_shows_dashes_until_the_game_section_comes(self, sections):
         info = sections[2]
         info.set_status(gt.STATUS_LIVE)
         info.set_state(TelemetrySnapshot(SHIP, PLAYER, None))
-        assert info._game_message.text() == tr("sco.telemetry_needs_5_0")
-        assert not info._game_message.isHidden()
         assert info._game.values["fps"].text() == gt.DASH
-        info.set_state(TelemetrySnapshot(SHIP, PLAYER, GAME))
         assert info._game_message.isHidden()
-        assert not gt.game_info_missing(gt.STATUS_LIVE, None)      # no frame yet
-        assert not gt.game_info_missing(gt.STATUS_WAITING, TelemetrySnapshot())
+        info.set_state(TelemetrySnapshot(SHIP, PLAYER, GAME))
+        assert info._game.values["fps"].text() != gt.DASH
+        assert info._game_message.isHidden()
 
     def test_info_shows_the_world_clock(self, sections):
         """The world clock, as on the Righteous Kill site: two cities a
@@ -423,15 +430,12 @@ class TestWindowWiring:
         drawer.set_telemetry.assert_called_with("live", win._telemetry_snapshot)
         drawer.commodity.set_telemetry.assert_called_once_with(
             here=None, ship="Gladius", wallet=125000)
-        win.overlay_tab.set_telemetry_status.assert_called_with("live", [], False)
+        win.overlay_tab.set_telemetry_status.assert_called_with("live", [])
         mw._show_telemetry(win)                             # unchanged: no second render
         drawer.commodity.set_telemetry.assert_called_once()
         win._telemetry_snapshot = None
         mw._show_telemetry(win)
         drawer.commodity.set_telemetry.assert_called_with(here=None, ship=None, wallet=None)
-        win._telemetry_snapshot = TelemetrySnapshot(SHIP, PLAYER, None)     # 4.10
-        mw._show_telemetry(win)
-        win.overlay_tab.set_telemetry_status.assert_called_with("live", [], True)
 
     def test_the_switch_changes_user_cfg_and_the_reader(self, monkeypatch):
         win, mw = self._window()
@@ -502,6 +506,35 @@ class TestWindowWiring:
         win._hangar_tried_at -= exec_hangar.RETRY_S + 1
         mw._refresh_sco_hangar(win)
         assert len(started) == 2                            # fresh: no read
+
+    def test_a_reader_told_to_stop_is_held_until_it_has_ended(self, qapp):
+        """Once its run() had returned only its own connections did, in a circle: a pass
+        of Python's collector before Qt had wound the thread up ended the app."""
+        class Reader(QThread):
+            def __init__(self):
+                super().__init__()
+                self.told, self.may_end = threading.Event(), threading.Event()
+
+            def run(self):
+                self.may_end.wait(20)
+
+            def stop(self):
+                self.told.set()
+
+        win, mw = self._window()
+        win._ending_readers = set()
+        reader = Reader()
+        reader.finished.connect(lambda w=reader: mw._on_telemetry_reader_done(win, w))
+        win._telemetry_worker = reader
+        reader.start()
+        try:
+            mw._stop_telemetry_reader(win)
+            assert reader.told.is_set() and reader.isRunning()
+            assert win._telemetry_worker is None and win._ending_readers == {reader}
+        finally:                    # let go while it runs, it would end this run too
+            reader.may_end.set()
+            assert reader.wait(5000)
+        assert pump_until(lambda: not win._ending_readers)
 
     def test_closing_stops_the_reader(self):
         win, mw = self._window()

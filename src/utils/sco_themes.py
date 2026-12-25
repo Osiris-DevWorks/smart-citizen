@@ -1,0 +1,154 @@
+"""The overlay's themes (4.1.0, #715): Qt-free.
+
+The overlay (SCO) has a theme of its own, picked on the Overlay tab. Besides
+"Same as app" (``SAME_AS_APP``, the default: the app's own theme, as before)
+and the app's four themes by name (``APP_THEMES``, the ids ``theme.py`` uses),
+there is one theme for each ship maker in ``MAKER_THEMES``, in the style of
+Battlestations' manufacturer themes: the panel tint, text, accent and dim
+colours, the font for headings and text tabs, and the logo the Info tab shows.
+
+**Follow my ship** turns the theme over to the ship the player sits in, from
+the game telemetry's vehicle class name: its prefix names the maker
+(``MISC_Prospector`` is MISC, ``maker_for_vehicle``). On foot, without
+telemetry, or in a ship whose maker has no theme, the **Not in a ship** theme
+is used (``NOT_IN_SHIP_OVERLAY``: the overlay theme picked above it, or any
+theme by id). ``resolve_theme`` is the one rule.
+
+Every font here is under the SIL Open Font License, so the installer may
+carry it (``assets/fonts/makers/``, with each licence). They are free fonts
+picked to look like each maker's own lettering, which is not free to share.
+"""
+
+from __future__ import annotations
+
+from dataclasses import dataclass
+from typing import Optional
+
+# The overlay theme follows the app's theme, as before 4.1.0.
+SAME_AS_APP = "app"
+# The Not in a ship choice that means "the overlay theme picked above".
+NOT_IN_SHIP_OVERLAY = "overlay"
+
+# The app's own themes by name (``theme.py``'s ids, in its order).
+APP_THEMES = ("scle", "odw", "dark", "light")
+# The app themes' overlay colours (``theme.py``'s window, text, title and
+# tagline colours): background, text, accent, secondary.
+APP_THEME_COLORS = {
+    "scle": ("#0d1826", "#d8e8f0", "#4FD7E8", "#6FB5D0"),
+    "odw": ("#1A1F2E", "#F0E6CF", "#C9A961", "#A08C5A"),
+    "dark": ("#1e1e1e", "#e8e8e8", "#64B5F6", "#A0A0A0"),
+    "light": ("#c8c8c8", "#191919", "#1565C0", "#555555"),
+}
+# What each app theme is called in the overlay's lists (a brand, not a word).
+APP_THEME_NAMES = {"scle": "SCLE", "odw": "ODW", "dark": "Dark", "light": "Light"}
+
+# Where the maker fonts and logos live, under the app's resources.
+FONTS_DIR = "assets/fonts/makers"
+LOGOS_DIR = "assets/sco_logos"
+
+
+@dataclass(frozen=True)
+class MakerTheme:
+    """One ship maker's overlay theme."""
+    id: str
+    name: str                    # its full name, shown on the Info tab
+    short: str                   # its name in the lists
+    prefixes: tuple              # the vehicle class name prefixes it is for
+    background: str
+    text: str
+    accent: str
+    secondary: str
+    font_family: str             # the heading font, as Qt names it
+    font_file: str               # under FONTS_DIR
+    weight: int = 400            # the heading weight (CSS numbers)
+    italic: bool = False
+    heading_scale: float = 1.0   # a narrow font reads small at the same size
+    white_logo: bool = True      # made for a dark background: nothing of it shows on a light one
+
+    @property
+    def logo_file(self) -> str:
+        return f"{self.id}.png"
+
+
+MAKER_THEMES: tuple[MakerTheme, ...] = (
+    MakerTheme("aegis", "Aegis Dynamics", "Aegis", ("AEGS",),
+               "#141416", "#ECECEC", "#E0262A", "#B07C7D", "Russo One", "RussoOne-Regular.ttf"),
+    MakerTheme("anvil", "Anvil Aerospace", "Anvil", ("ANVL",),
+               "#14161A", "#E8E4D8", "#B8A57A", "#8F8A78", "Orbitron", "Orbitron.ttf", weight=800,
+               white_logo=False),
+    MakerTheme("aopoa", "AOPOA", "AOPOA", ("XIAN", "XNAA"),
+               "#0F1A12", "#E4F4E2", "#8FD14F", "#7FA77A", "Orbitron", "Orbitron.ttf", weight=600,
+               white_logo=False),
+    MakerTheme("argo", "Argo Astronautics", "Argo", ("ARGO",),
+               "#1A130F", "#F4E8DE", "#FF8753", "#B88C70", "Rajdhani", "Rajdhani-Bold.ttf",
+               weight=700),
+    MakerTheme("consolidated", "Consolidated Outland", "Consolidated", ("CNOU",),
+               "#121619", "#F5F5F0", "#F2F2E6", "#9BA3A8", "Krona One", "KronaOne-Regular.ttf"),
+    MakerTheme("crusader", "Crusader Industries", "Crusader", ("CRUS",),
+               "#0E1A2E", "#E3ECF8", "#6E9EE0", "#7C93B8", "Oswald", "Oswald.ttf", weight=600),
+    MakerTheme("drake", "Drake Interplanetary", "Drake", ("DRAK",),
+               "#1A1210", "#EFE6D8", "#E8403A", "#C9A24A", "Teko", "Teko.ttf", weight=600,
+               heading_scale=1.4),
+    MakerTheme("esperia", "Esperia", "Esperia", ("ESPR",),
+               "#1A1020", "#F0E6F4", "#C98ADB", "#9A7AA6", "Cinzel", "Cinzel.ttf", weight=700,
+               white_logo=False),
+    MakerTheme("kruger", "Kruger Intergalactic", "Kruger", ("KRIG",),
+               "#1C1016", "#F4E6EC", "#FF6A9C", "#B07A90", "Audiowide", "Audiowide-Regular.ttf"),
+    MakerTheme("misc", "MISC", "MISC", ("MISC",),
+               "#151B1F", "#E6EEF1", "#A9C2CE", "#7E949E", "Exo 2", "Exo2-Italic.ttf", weight=800,
+               italic=True),
+    MakerTheme("origin", "Origin Jumpworks", "Origin", ("ORIG",),
+               "#16171A", "#F2F1EF", "#E5E4E2", "#9A9A9F", "Jura", "Jura.ttf", weight=600),
+    MakerTheme("rsi", "Roberts Space Industries", "RSI", ("RSI",),
+               "#0B1A26", "#DDF3FA", "#00D4FF", "#6FB5D0", "Michroma", "Michroma-Regular.ttf"),
+    MakerTheme("tumbril", "Tumbril Land Systems", "Tumbril", ("TMBL",),
+               "#1B1610", "#F0E7DA", "#C8873F", "#A08766", "Krona One", "KronaOne-Regular.ttf"),
+)
+
+MAKERS_BY_ID = {maker.id: maker for maker in MAKER_THEMES}
+_MAKERS_BY_PREFIX = {prefix: maker for maker in MAKER_THEMES for prefix in maker.prefixes}
+
+# Every overlay theme choice, in the Overlay tab's order.
+THEME_CHOICES = (SAME_AS_APP, *APP_THEMES, *(maker.id for maker in MAKER_THEMES))
+THEME_DEFAULT = SAME_AS_APP
+# Every Not in a ship choice.
+NOT_IN_SHIP_CHOICES = (NOT_IN_SHIP_OVERLAY, *THEME_CHOICES)
+NOT_IN_SHIP_DEFAULT = NOT_IN_SHIP_OVERLAY
+
+
+def font_files() -> tuple[str, ...]:
+    """Each maker font file once, for loading at start."""
+    return tuple(dict.fromkeys(maker.font_file for maker in MAKER_THEMES))
+
+
+def maker_for_vehicle(class_name: str) -> Optional[MakerTheme]:
+    """The maker theme for a vehicle class name from the telemetry
+    (``MISC_Prospector``), or None for none or a maker with no theme."""
+    prefix = (class_name or "").strip().split("_", 1)[0].upper()
+    return _MAKERS_BY_PREFIX.get(prefix)
+
+
+def resolve_theme(choice: str, follow_ship: bool, not_in_ship: str,
+                  vehicle_class: str = "") -> str:
+    """The theme the overlay shows: an id of ``THEME_CHOICES``.
+
+    *choice* is the overlay theme picked, *follow_ship* the Follow my ship
+    switch, *not_in_ship* the Not in a ship pick and *vehicle_class* the
+    class name of the ship the player sits in ("" for none)."""
+    if choice not in THEME_CHOICES:
+        choice = THEME_DEFAULT
+    if not follow_ship:
+        return choice
+    maker = maker_for_vehicle(vehicle_class)
+    if maker is not None:
+        return maker.id
+    if not_in_ship in THEME_CHOICES:
+        return not_in_ship
+    return choice
+
+
+def theme_name(theme_id: str) -> str:
+    """A theme's name in the lists (Same as app has a translated one)."""
+    if theme_id in MAKERS_BY_ID:
+        return MAKERS_BY_ID[theme_id].short
+    return APP_THEME_NAMES.get(theme_id, theme_id)

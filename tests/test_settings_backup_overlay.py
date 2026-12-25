@@ -1,15 +1,18 @@
-"""Which overlay settings a settings backup carries (#658).
+"""Which overlay settings a settings backup's settings.json carries (#658).
 
-Export Settings carries every setting but a short list of this PC's own
-(AppSettings.PROFILE_EXCLUDE_KEYS), and Smart Sync shares what Export carries
-less its own list. Six overlay settings are on that list on purpose: the Read
+It carries every setting but a short list of this PC's own
+(AppSettings.PROFILE_EXCLUDE_KEYS), and Smart Sync shares what it carries
+less its own list. Some overlay settings are on that list on purpose: the Read
 game telemetry switch (turning it on writes three lines into the game's
 user.cfg, #636), the telemetry passphrase pasted on the Overlay tab (a key to
 this PC's game, #636), and the detached tabs, the saved tab layouts and the
 Arrange screen and mode (window places in this PC's screen coordinates,
-#631). #658 found them missing from a backup. They stay on each PC (the
-user's choice), and Help's Export / Import Settings section names them in
-every language, which it did not.
+#631), and the Tablet view switch (it opens a port on this PC, #654).
+#658 found them missing from a backup, and Help's Export / Import Settings
+section has named them in every language since. #747 has them in a file of
+their own in the zip, all but the passphrase, and Import Settings asks before
+it brings one back (tests/test_one_pc_backup.py). What this file holds to is
+that none comes back without being asked for.
 
 A new overlay setting travels in a backup by itself. One added to the list
 makes the first test fail until it is added to THIS_PCS_OWN here, and to the
@@ -30,14 +33,18 @@ pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
 REPO = Path(__file__).resolve().parent.parent
 
-# The overlay settings that stay on each PC.
+# The overlay settings no import brings back unasked.
 THIS_PCS_OWN = {
     AppSettings.SCO_READ_TELEMETRY,
     AppSettings.SCO_TELEMETRY_PASSPHRASE,
+    AppSettings.SCO_TABLET_VIEW,
+    AppSettings.SCO_GAME_CONTROLS,
+    AppSettings.SCO_TABLET_CONTROLS,
     AppSettings.SCO_DETACHED_TABS,
     AppSettings.SCO_TAB_LAYOUTS,
     AppSettings.SCO_ARRANGE_SCREEN,
     AppSettings.SCO_ARRANGE_MODE,
+    AppSettings.SCO_SCAN_AREA,
 }
 
 
@@ -53,7 +60,7 @@ def _overlay_keys() -> set[str]:
 def test_a_backup_carries_every_overlay_setting_but_this_pcs_own(tmp_path, monkeypatch):
     """Every overlay setting stored with a value of its own, then the real
     export, the zip, and the real import into an empty profile: all of them
-    come back but the six, which the empty profile does not have."""
+    come back but this PC's own, which the empty profile does not have."""
     monkeypatch.setattr(AppSettings, "_backend", JsonSettings(tmp_path / "before.json"))
     keys = _overlay_keys()
     assert THIS_PCS_OWN <= keys
@@ -103,8 +110,9 @@ def test_every_help_names_them_in_its_export_import_section():
     files = _help_files()
     assert len(files) == 12
     for language, help_file in files.items():
-        label = _ui_text(language, "overlay.read_telemetry")
-        assert f"**{label}**" in _export_import_section(help_file), language
+        for switch in ("overlay.read_telemetry", "overlay.tablet_view"):
+            label = _ui_text(language, switch)
+            assert f"**{label}**" in _export_import_section(help_file), (language, switch)
     english = _export_import_section(files["english"])
     for words in ("telemetry passphrase", "detached tab windows", "saved layouts"):
         assert words in english

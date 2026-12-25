@@ -434,7 +434,7 @@ class TestTagConfigDefaults:
 
     def test_fingerprint_counts_armor_only_while_its_tag_is_on(self):
         """An Armor tag that is off shapes no output, so it must not change
-        the Save Tag Changes fingerprint, or every pre-#492 stamp would read
+        the tag config fingerprint, or every pre-#492 stamp would read
         stale after upgrading."""
         from src.utils.tag_builder import tag_config_fingerprint
         cfgs = {cat: default_config(cat) for cat in CATEGORIES}
@@ -509,10 +509,11 @@ class TestArmorPage:
         return _TagBuilderPage("armor", default_config("armor"))
 
     def test_tab_label_and_preview_samples_exist(self):
-        from src.gui.enhancements_tab import _CATEGORY_LABELS, _PREVIEW_NAMES, _PREVIEW_VALUES
+        from src.gui.enhancements_tab import _CATEGORY_LABELS
+        from src.utils.enhancement_preview import TAG_NAMES, TAG_VALUES
         assert _CATEGORY_LABELS["armor"] == "Armor"
-        assert _PREVIEW_VALUES["armor"] == {"weight": "Heavy"}
-        assert _PREVIEW_NAMES["armor"]
+        assert TAG_VALUES["armor"] == {"weight": "Heavy"}
+        assert TAG_NAMES["armor"]
         # Every category the Tag Builder builds a tab for has a label.
         assert set(CATEGORIES) <= set(_CATEGORY_LABELS)
 
@@ -524,13 +525,13 @@ class TestArmorPage:
         try:
             AppSettings.set_user_data_dir(tmp_path / "data")
             tab = EnhancementsTab()
-            tabs = tab._tag_builder_tabs
-            labels = [tabs.tabText(i) for i in range(tabs.count())]
+            kinds = tab._kind_buttons
+            labels = [kinds.text(kind) for kind in kinds.choices()]
             tab.deleteLater()
         finally:
             AppSettings._backend = saved
-        assert labels == ["Components", "Missiles", "Ship Weapons", "Commodities",
-                          "Mission Titles", "Armor"]
+        # The Mission Titles have a section of their own (4.0.1).
+        assert labels == ["Components", "Missiles", "Ship Weapons", "Commodities", "Armor"]
 
     def test_standard_controls(self, page):
         assert [r.spec.kind for r in page._rows] == ["weight"]
@@ -555,24 +556,27 @@ class TestArmorPage:
         assert "none" in [other.enc_combo.itemData(i) for i in range(other.enc_combo.count())]
 
     def test_mapping_tooltip_is_the_weight_one(self, page):
+        from src.gui.tab_pieces import wrapped_tip
         from src.utils.i18n import tr
         row = page._rows[0]
         assert row._mapping_tooltip_key("weight") == "enhancements.tag_mapping_tooltip_weight"
-        assert row.edit_btn.toolTip() == tr("enhancements.tag_mapping_tooltip_weight")
+        assert row.edit_btn.toolTip() == wrapped_tip(
+            tr("enhancements.tag_mapping_tooltip_weight"))
         assert "weight class" in tr("enhancements.tag_mapping_tooltip_weight")
 
     def test_ticking_weight_previews_the_tag_and_marks_dirty(self, page):
+        from src.utils.enhancement_preview import plain
         fired = []
         page.config_changed.connect(lambda: fired.append(True))
-        assert "[H]" not in page.preview_label.text()
+        assert "[H]" not in plain(page.preview.markup())
         page._rows[0].enable_cb.setChecked(True)
         assert fired
-        assert "[H] ADP-mk4 Core" in page.preview_label.text()
+        assert plain(page.preview.markup()) == "[H] ADP-mk4 Core"
         page.placement_combo.setCurrentIndex(page.placement_combo.findData("append"))
-        assert "ADP-mk4 Core [H]" in page.preview_label.text()
+        assert plain(page.preview.markup()) == "ADP-mk4 Core [H]"
 
     def test_reset_turns_it_back_off(self, page):
         page._rows[0].enable_cb.setChecked(True)
-        page._reset_to_defaults()
+        page.reset_to_defaults()
         assert page.config.elements[0].enabled is False
         assert page._rows[0].enable_cb.isChecked() is False

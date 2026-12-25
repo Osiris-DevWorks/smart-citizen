@@ -119,10 +119,17 @@ from tests.event_loop import pump_until  # noqa: E402
 
 class _NoTickPending:
     """The Enhancements tab with no category tick waiting to be saved, which
-    a verdict checks before it turns Apply green (#532)."""
+    a verdict checks before it turns Apply green (#532). Its bar is
+    test_enhancements_tab_bar.py's."""
 
     def has_pending_category_changes(self):
         return False
+
+    def has_pending_unticks(self):
+        return False
+
+    def set_apply_due(self, due):
+        pass
 
 
 class _RealWindow:
@@ -131,9 +138,13 @@ class _RealWindow:
     _launch_applied_state_check = MainWindow._launch_applied_state_check
     _on_applied_state_ready = MainWindow._on_applied_state_ready
     _apply_applied_state_verdict = MainWindow._apply_applied_state_verdict
+    _ticks_light_apply = MainWindow._ticks_light_apply
     _settle_applied_state_check = MainWindow._settle_applied_state_check
     _mark_apply_dirty = MainWindow._mark_apply_dirty
     _mark_applied = MainWindow._mark_applied
+    _show_apply_state_on_tab = MainWindow._show_apply_state_on_tab
+    entries = ("loaded",)
+    _apply_dirty = True
 
     def __init__(self):
         self._applied_state_worker = None
@@ -151,6 +162,9 @@ class _RealWindow:
     def _set_apply_btn_dirty(self, dirty):
         self.dirty_calls.append(dirty)
         self.dirty_threads.append(threading.current_thread())
+
+    def _keep_tags_in_game(self):
+        """The Blueprint Tracker's line, in test_owned_tags_in_game.py."""
 
 
 @pytest.fixture

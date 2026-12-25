@@ -21,6 +21,7 @@ sequence, not a real newline.
 """
 from __future__ import annotations
 
+import hashlib
 import re
 import unicodedata
 from functools import lru_cache
@@ -865,6 +866,13 @@ _BP_COMPLETE_STRIP_RE = re.compile(r"\s*<EM4>\[BP Complete\]</EM4>")
 # The generator's blueprint title tag, which the complete tag replaces.
 BP_TITLE_TAG = "<EM4>[BP]</EM4>"
 _BP_TITLE_TAG_RE = re.compile(r"<EM4>\[BP\??\]</EM4>")
+
+
+def tags_fingerprint(names: Iterable[str]) -> str:
+    """*names*, the blueprints whose [Owned] tag shows in a mission's list, as
+    one short text: the same names give the same one in any order. Kept with
+    the game file they were written to (``AppSettings.set_tags_in_game``)."""
+    return hashlib.sha256("\n".join(sorted(names)).encode("utf-8")).hexdigest()
 
 
 def complete_mission_titles(

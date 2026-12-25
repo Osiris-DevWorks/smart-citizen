@@ -597,6 +597,8 @@ class _Window:
     _rename_imported_names = MainWindow._rename_imported_names
     _owned_names_from_log = MainWindow._owned_names_from_log
 
+    _mission_bp_descs = {}
+
     def _read_mission_bp_descs(self):
         """The [BP Complete] record is not what these tests are about."""
 
@@ -633,10 +635,7 @@ class _Window:
     def _restore_pending_user_edits(self, entries, pending, global_values):
         return 0
 
-    def update_category_combo(self):
-        pass
-
-    def apply_filters(self):
+    def _show_loaded_strings(self):
         pass
 
     def _invalidate_section_size_hints(self):

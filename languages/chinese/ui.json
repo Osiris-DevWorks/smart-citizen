@@ -146,10 +146,6 @@
       "ht": "",
       "at": "打开本地化目录"
     },
-    "editor_btn": {
-      "ht": "",
-      "at": "编辑器"
-    },
     "help_btn": {
       "ht": "",
       "at": "帮助"
@@ -190,10 +186,6 @@
       "ht": "",
       "at": "重置窗口比例"
     },
-    "editor_tooltip": {
-      "ht": "",
-      "at": "切换侧边停靠的字符串编辑器，用更大的编辑区域编辑所选行的自定义值"
-    },
     "help_tooltip": {
       "ht": "",
       "at": "切换帮助侧边面板"
@@ -209,6 +201,10 @@
     "test_plan_tooltip": {
       "ht": "",
       "at": "打开测试者的测试计划：本次版本更新内容的检查清单，带进度跟踪，并可提交报告。"
+    },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "查看此版本 Smart Citizen 的更新内容。"
     },
     "switch_to_simple_tooltip": {
       "ht": "",
@@ -262,10 +258,6 @@
       "ht": "",
       "at": "通过 PayPal 捐赠"
     },
-    "sco_btn": {
-      "ht": "",
-      "at": "叠加层"
-    },
     "sco_tooltip": {
       "ht": "",
       "at": "启动或停止 Smart Citizen 叠加层 (SCO)：在游戏画面上解码采矿信号并显示蓝图抽屉。需要无边框窗口模式。"
@@ -295,6 +287,22 @@
     "status_label": {
       "ht": "",
       "at": "状态："
+    },
+    "search_placeholder": {
+      "ht": "",
+      "at": "搜索文本或键名"
+    },
+    "search_in": {
+      "ht": "",
+      "at": "搜索范围"
+    },
+    "view_list": {
+      "ht": "",
+      "at": "列表"
+    },
+    "view_table": {
+      "ht": "",
+      "at": "完整表格"
     },
     "status_all": {
       "ht": "",
@@ -348,10 +356,6 @@
       "ht": "",
       "at": "其他"
     },
-    "hide_unmodified": {
-      "ht": "",
-      "at": "隐藏未修改项"
-    },
     "ship_vehicle_names_only": {
       "ht": "",
       "at": "仅显示飞船与载具名称"
@@ -392,10 +396,6 @@
       "ht": "",
       "at": "按状态筛选。已修改 = 你设置了自定义值；已增强 = 由智慧公民的增强流程生成（飞船数据、任务奖励等）；未修改 = 仅默认文本；新增 = 该键仅存在于增强内容/user.ini 中，不在基础文件里。"
     },
-    "hide_unmodified_tooltip": {
-      "ht": "",
-      "at": "仅显示你设置了自定义值的行。与状态筛选中的“已修改”选项相同，但可单独开关。"
-    },
     "favorites_only_tooltip": {
       "ht": "",
       "at": "仅显示你标记为收藏的行。收藏项会加上可自定义的前缀，使其排在游戏内列表的最前面。"
@@ -414,7 +414,7 @@
     },
     "clear_filters_tooltip": {
       "ht": "",
-      "at": "重置所有筛选条件（分类、状态、搜索、逐列筛选框、复选框），显示完整表格。"
+      "at": "重置所有筛选条件（分类、状态、搜索、逐列筛选框、复选框），显示所有字符串。"
     },
     "copy_filtered_tooltip": {
       "ht": "",
@@ -457,6 +457,46 @@
     "col_owned": {
       "ht": "",
       "at": "已拥有"
+    },
+    "col_name": {
+      "ht": "",
+      "at": "名称"
+    },
+    "col_description": {
+      "ht": "",
+      "at": "描述"
+    },
+    "part_short": {
+      "ht": "",
+      "at": "简称"
+    },
+    "sort_label": {
+      "ht": "",
+      "at": "排序："
+    },
+    "sort_best": {
+      "ht": "",
+      "at": "最佳匹配"
+    },
+    "sort_name": {
+      "ht": "",
+      "at": "按名称"
+    },
+    "pop_out": {
+      "ht": "",
+      "at": "独立窗口"
+    },
+    "undo": {
+      "ht": "",
+      "at": "撤销"
+    },
+    "preview_label": {
+      "ht": "",
+      "at": "预览"
+    },
+    "preview_empty": {
+      "ht": "",
+      "at": "（空）"
     },
     "no_data": {
       "ht": "",
@@ -592,14 +632,6 @@
     }
   },
   "config": {
-    "title": {
-      "ht": "",
-      "at": "配置"
-    },
-    "instructions": {
-      "ht": "",
-      "at": "配置你的《星际公民》安装路径，从 Data.p4k 提取基础本地化数据，并导入外部 INI 文件以自定义你的字符串。"
-    },
     "tools_group": {
       "ht": "",
       "at": "工具"
@@ -671,6 +703,10 @@
     "font_size_tooltip": {
       "ht": "",
       "at": "放大或缩小应用中的文字。控件会随之缩放，避免文字被截断。重启后生效。"
+    },
+    "font_size_about": {
+      "ht": "",
+      "at": "重启后生效。"
     },
     "font_size_restart_title": {
       "ht": "",
@@ -771,6 +807,10 @@
     "p4k_status_found_with_base": {
       "ht": "",
       "at": "已找到 Data.p4k  |  base.ini 上次更新：{date}"
+    },
+    "p4k_status_newer": {
+      "ht": "",
+      "at": "Data.p4k 比你缓存的 base.ini 更新。"
     },
     "p4k_status_found_no_base": {
       "ht": "",
@@ -888,23 +928,47 @@
       "ht": "",
       "at": "勾选后，从 DataForge XML 中发现的、且文本非空的项目（状态为“新增”）将被包含到应用的 global.ini 中。"
     },
+    "include_new_about": {
+      "ht": "",
+      "at": "勾选后，标记为“新增”的项目会添加到 global.ini 中。"
+    },
     "import_ini_tooltip": {
       "ht": "",
       "at": "将外部 .ini 合并到你的覆盖项中。冲突解决对话框可让你逐键决定：保留当前值、使用导入值、追加、前置，或提供自定义值。"
+    },
+    "import_ini_about": {
+      "ht": "",
+      "at": "将外部 .ini 合并到你的覆盖项中。"
     },
     "reset_user_ini_tooltip": {
       "ht": "",
       "at": "删除当前频道的所有自定义字符串覆盖。会在原文件旁保存带时间戳的备份，方便恢复。"
     },
+    "reset_user_ini_about": {
+      "ht": "",
+      "at": "删除当前频道的所有自定义字符串覆盖。"
+    },
     "restore_user_ini_tooltip": {
       "ht": "",
       "at": "从自动快照恢复你的自定义字符串覆盖。智慧公民会保留 user.ini 最近的几个状态，方便你回滚错误编辑或在文件被清空后恢复。"
+    },
+    "restore_user_ini_about": {
+      "ht": "",
+      "at": "从自动快照恢复你的自定义字符串覆盖。"
     },
     "preview_apply_tooltip": {
       "ht": "",
       "at": "预演“应用增强内容”将写入的内容——按来源统计键数（增强内容按分类细分），以及已修改/已增强/未修改/新增的状态统计。在你点击“应用增强内容”之前，不会向游戏写入任何内容。"
     },
+    "preview_apply_about": {
+      "ht": "",
+      "at": "在你点击“应用增强内容”之前，不会向游戏写入任何内容。"
+    },
     "check_updates_tooltip": {
+      "ht": "",
+      "at": "在 GitHub 上检查是否有更新的智慧公民版本。"
+    },
+    "check_updates_about": {
       "ht": "",
       "at": "在 GitHub 上检查是否有更新的智慧公民版本。"
     },
@@ -912,9 +976,17 @@
       "ht": "",
       "at": "切换应用主题。会立即在主窗口、工具栏、标签页和帮助面板中生效。"
     },
+    "theme_about": {
+      "ht": "",
+      "at": "切换应用主题。"
+    },
     "disable_tutorial_tooltip": {
       "ht": "",
       "at": "勾选后，引导教程将不会在新版本中自动启动。工具栏中的教程按钮仍然可用。"
+    },
+    "disable_tutorial_about": {
+      "ht": "",
+      "at": "勾选后，引导教程将不会在新版本中自动启动。"
     },
     "minimize_to_tray_cb": {
       "ht": "",
@@ -923,6 +995,10 @@
     "minimize_to_tray_tooltip": {
       "ht": "",
       "at": "勾选后，最小化 Smart Citizen 时会将其隐藏到系统托盘（时钟旁的图标）而不是任务栏。点击其托盘图标即可恢复。在托盘中时，再次启动 Smart Citizen 会恢复该窗口，而不是打开第二个副本。"
+    },
+    "minimize_to_tray_about": {
+      "ht": "",
+      "at": "勾选后，最小化 Smart Citizen 时会将其隐藏到系统托盘（时钟旁的图标）而不是任务栏。"
     },
     "minimize_to_tray_unavailable_tooltip": {
       "ht": "",
@@ -940,6 +1016,10 @@
       "ht": "",
       "at": "读取 Data.p4k 及写入 global.ini 所用的《星际公民》频道。安装根目录下没有 Data.p4k 的频道会被禁用。切换频道会立即针对新频道的数据重新加载字符串。"
     },
+    "channel_about": {
+      "ht": "",
+      "at": "读取 Data.p4k 及写入 global.ini 所用的《星际公民》频道。"
+    },
     "channel_not_installed_tooltip": {
       "ht": "",
       "at": "{channel} 未安装——在 {path} 未找到 Data.p4k"
@@ -948,6 +1028,10 @@
       "ht": "",
       "at": "应用到游戏的语言。翻译中缺失的键会自动回退到英文。"
     },
+    "language_about": {
+      "ht": "",
+      "at": "应用到游戏的语言。"
+    },
     "map_language_tooltip": {
       "ht": "",
       "at": "为每种语言的 global.ini 设置一个下载地址或本地文件路径。切换到该语言时，智慧公民会将其用作基础字符串，而不是使用英文 Data.p4k 提取结果。"
@@ -955,6 +1039,10 @@
     "data_dir_tooltip": {
       "ht": "",
       "at": "智慧公民的应用数据根目录。每个频道在此目录下都有自己的子文件夹。留空或点击重置以使用 文档\\Smart Citizen。"
+    },
+    "data_dir_portable_tooltip": {
+      "ht": "",
+      "at": "便携版会把数据保存在程序旁边。"
     },
     "browse_data_tooltip": {
       "ht": "",
@@ -982,7 +1070,11 @@
     },
     "smart_sync_desc": {
       "ht": "",
-      "at": "让你拥有的蓝图、文本修改和设置在你玩游戏的每台电脑上保持一致。选择一个云应用已在同步的文件夹，例如 Google Drive、OneDrive 或 Dropbox 中的文件夹，然后在其他电脑上选择同一个文件夹。新加入的电脑会采用其他电脑已共享的设置和修改。同步改动任何内容之前，Smart Citizen 都会保存一份备份，你可以用“导入设置”恢复。文件夹路径、游戏位置和窗口布局保留在各自的电脑上，每台电脑生成自己的 global.ini。"
+      "at": "在你的所有电脑间同步拥有的蓝图、修改和设置。选择一个云应用已在同步的文件夹，例如 Google Drive、OneDrive 或 Dropbox 中的文件夹，然后在其他电脑上选择同一个文件夹。新加入的电脑会采用其他电脑已共享的设置和修改。同步改动任何内容之前，Smart Citizen 都会保存一份备份，你可以用“导入设置”恢复。文件夹路径、游戏位置和窗口布局保留在各自的电脑上，每台电脑生成自己的 global.ini。"
+    },
+    "smart_sync_about": {
+      "ht": "",
+      "at": "在你的所有电脑间同步拥有的蓝图、修改和设置。"
     },
     "smart_sync_placeholder": {
       "ht": "",
@@ -1022,7 +1114,7 @@
     },
     "extract_tooltip": {
       "ht": "",
-      "at": "从你已安装的 Data.p4k 中解包官方本地化内容（base.ini）以及 DataForge 实体 XML。每次《星际公民》更新后运行——提取完成后字符串会自动重新加载到表格中。"
+      "at": "从你已安装的 Data.p4k 中解包官方本地化内容（base.ini）。每次《星际公民》更新后运行——提取完成后字符串会自动重新加载到表格中。"
     },
     "include_new_cb": {
       "ht": "",
@@ -1079,6 +1171,10 @@
     "export_settings_tooltip": {
       "ht": "",
       "at": "将你的偏好设置、《星际公民》目录和自定义字符串覆盖保存为一个小型备份压缩包（几 KB 大小）。可保存在任何地方——云盘、U 盘——之后在任意 Smart Citizen 版本上导入以恢复你的设置。"
+    },
+    "export_settings_about": {
+      "ht": "",
+      "at": "将你的偏好设置、《星际公民》目录和自定义字符串覆盖保存为一个小型备份压缩包（几 KB 大小）。"
     },
     "import_settings_btn": {
       "ht": "",
@@ -1282,21 +1378,13 @@
     }
   },
   "enhancements": {
-    "title": {
-      "ht": "",
-      "at": "增强内容"
-    },
-    "desc": {
-      "ht": "",
-      "at": "扩展基础本地化数据的可选功能：增强内容生成器的分类开关、游戏内飞船列表的收藏前缀，以及用于自定义组件、导弹、飞船武器、商品和护甲括号名称标签的标签生成器。"
-    },
     "enhancements_group": {
       "ht": "",
       "at": "本地化增强内容"
     },
-    "enhancements_desc": {
+    "categories_desc": {
       "ht": "",
-      "at": "选择要包含的增强内容分类。点击“应用”保存更改。增强内容根据你已安装的 Data.p4k 生成。"
+      "at": "选择要包含的增强内容分类。增强内容根据你已安装的 Data.p4k 生成。"
     },
     "cat_desc_ships": {
       "ht": "",
@@ -1334,6 +1422,10 @@
       "ht": "",
       "at": "生成增强内容"
     },
+    "apply_when_done": {
+      "ht": "",
+      "at": "完成后应用到游戏"
+    },
     "favorites_group": {
       "ht": "",
       "at": "收藏"
@@ -1350,21 +1442,21 @@
       "ht": "",
       "at": "标签生成器"
     },
-    "tag_builder_desc": {
+    "tags_desc": {
       "ht": "",
-      "at": "自定义组件、导弹、飞船武器、商品和护甲上括号内的名称标签，以及货运任务标题中的路线。更改需在点击“保存标签更改”并重新运行“生成增强内容”后生效。"
+      "at": "自定义组件、导弹、飞船武器、商品和护甲上括号内的名称标签。更改需在重新运行“生成增强内容”后生效。"
     },
     "preview_label": {
       "ht": "",
       "at": "预览："
     },
+    "preview_hint": {
+      "ht": "",
+      "at": "亮色文字是 Smart Citizen 添加的内容。暗色文字是游戏原有的文字。"
+    },
     "annotate_mission_descs_cb": {
       "ht": "",
       "at": "在任务描述中为组件和护甲添加注释"
-    },
-    "apply_tag_changes_btn": {
-      "ht": "",
-      "at": "保存标签更改"
     },
     "reset_defaults_btn": {
       "ht": "",
@@ -1490,10 +1582,6 @@
       "ht": "",
       "at": "为高管机库（PYX）和 Wikelo（WIK）飞船变体重命名，加上后缀以区别于标准认购版本（例如“Anvil F8C Lightning PYX”）。将在下次“生成增强内容”时生效。"
     },
-    "apply_categories_tooltip": {
-      "ht": "",
-      "at": "保存分类选择。未勾选的分类将被禁用。"
-    },
     "generate_enabled_tooltip": {
       "ht": "",
       "at": "根据你游戏的 Data.p4k 生成增强本地化文件。\n如果 DataForge 数据尚未缓存，将自动提取\n（首次运行需几分钟；之后运行会很快）。"
@@ -1504,7 +1592,7 @@
     },
     "favorite_prefix_tooltip": {
       "ht": "",
-      "at": "添加到收藏飞船名称前的字符，使其排在游戏内飞船列表的最前面。更改后点击“应用前缀”以更新所有现有收藏。"
+      "at": "添加到收藏飞船名称前的字符，使其排在游戏内飞船列表的最前面。更改后点击“应用”以更新所有现有收藏。"
     },
     "rep_xp_label_tooltip": {
       "ht": "",
@@ -1528,15 +1616,7 @@
     },
     "reset_tag_tooltip": {
       "ht": "",
-      "at": "恢复标签生成器每个选项卡的默认格式、映射和顺序（也会把可选的商品和护甲标签重新关闭）。在你点击“保存标签更改”或“生成增强内容”之前不会保存标签配置或重新生成，但 Mission Titles 选项卡的通用标签一改动就会保存，所以重置会立即把它们恢复为默认值。"
-    },
-    "tag_enabled_tooltip": {
-      "ht": "",
-      "at": "保存标签生成器所有选项卡的标签配置，并重新运行增强内容生成器。新标签会在下次“应用增强内容”后出现在游戏中。"
-    },
-    "tag_disabled_tooltip": {
-      "ht": "",
-      "at": "已保存——自上次保存以来标签生成器没有更改。"
+      "at": "恢复标签生成器每个选项卡的默认格式、映射和顺序（也会把可选的商品和护甲标签重新关闭）。在你点击“生成增强内容”之前不会保存标签配置或重新生成。"
     },
     "generating_enhancements_tooltip": {
       "ht": "",
@@ -1616,7 +1696,7 @@
     },
     "ships_per_type_tooltip": {
       "ht": "",
-      "at": "任务详情的舰船类型中，每种类型最多列出多少艘舰船。超出的类型列出最大和最小的舰船，中间注明其余的数量。下次生成增强时生效。"
+      "at": "任务详情的舰船类型中，每种类型最多列出多少艘舰船。超出的类型列出最大和最小的舰船，中间注明其余的数量。将在下次“生成增强内容”时生效。"
     },
     "mission_field_reputation": {
       "ht": "",
@@ -1802,17 +1882,13 @@
       "ht": "",
       "at": "显示资源信号（RS）标签"
     },
+    "mt_reset_tooltip": {
+      "ht": "",
+      "at": "恢复 Mission Titles 的默认值。通用标签一改动就会保存，所以重置会立即把它们恢复为默认值。"
+    },
     "mt_preview_route_off": {
       "ht": "",
       "at": "预览：  {display} [50 REP]  （路线已关闭）"
-    },
-    "mt_preview_route_on": {
-      "ht": "",
-      "at": "预览：  {display} [50 REP]"
-    },
-    "tag_preview": {
-      "ht": "",
-      "at": "预览：  {content}"
     },
     "tag_preview_no_tag": {
       "ht": "",
@@ -1875,6 +1951,42 @@
     "auto_scan_popup_tooltip": {
       "ht": "",
       "at": "当启动时的自动扫描发现新蓝图时，显示与手动扫描日志按钮相同的摘要弹窗，而不仅仅是状态栏消息。仅在扫描确实发现新内容时适用。"
+    },
+    "last_scan": {
+      "ht": "",
+      "at": "上次扫描：{when}，新增 {count} 个。"
+    },
+    "tags_in_game": {
+      "ht": "",
+      "at": "你的 [Owned] 标签已在游戏中。"
+    },
+    "tags_not_in_game": {
+      "ht": "",
+      "at": "你的 [Owned] 标签还不在游戏中。请点击“{button}”。"
+    },
+    "counted_heading": {
+      "ht": "",
+      "at": "{heading}：{count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "类型"
+    },
+    "size": {
+      "ht": "",
+      "at": "尺寸 {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "品级 {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "已拥有  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  可用"
     },
     "apply_owned_tag_btn": {
       "ht": "",
@@ -2002,9 +2114,53 @@
     }
   },
   "log": {
-    "min_level_label": {
+    "status_ok": {
       "ht": "",
-      "at": "最低级别："
+      "at": "没有问题"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "错误：{errors}，警告：{warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "复制日志"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "将日志复制为文本，用于 Discord"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "全部"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "警告"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "错误"
+    },
+    "search": {
+      "ht": "",
+      "at": "搜索日志"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "技术细节"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "显示每一行由代码的哪个部分写入"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "打开日志文件夹"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "打开存放已导出日志和崩溃报告的文件夹"
     },
     "auto_scroll_check": {
       "ht": "",
@@ -2026,21 +2182,13 @@
       "ht": "",
       "at": "导出失败"
     },
-    "lines_label": {
-      "ht": "",
-      "at": "{count} 行"
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "显示的最低严重级别。低于所选级别的条目将被隐藏（DEBUG < INFO < WARNING < ERROR）。"
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "新日志到达时自动滚动到最新条目。关闭后可在查看旧日志时固定视图。"
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "清除屏幕上的日志缓冲区。磁盘上的会话日志文件不受影响。"
+      "at": "清除屏幕上的日志缓冲区。"
     },
     "export_tooltip": {
       "ht": "",
@@ -2417,6 +2565,22 @@
     "whats_new_close": {
       "ht": "",
       "at": "关闭"
+    },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Smart Citizen {version} 新功能"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen 将永远免费。捐赠用于代码签名、每次补丁后的更新以及其他运营费用。"
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris 与 ODW 团队 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "支持 Smart Citizen"
     },
     "nothing_to_reset_title": {
       "ht": "",
@@ -3216,7 +3380,7 @@
     },
     "dataforge_timeout": {
       "ht": "",
-      "at": "游戏数据库转换超过 30 分钟已被中止。\n\n找到的数据库：{dcb}（{size} MB），位于：\n{path}\n\n正常安装的转换用时远少于一分钟。这通常表示 Smart Citizen 读取了错误的星际公民文件夹。驱动器上残留的旧安装看起来有效，但包含过时的游戏文件。\n\n请打开 RSI Launcher 查看其显示的安装位置。如果与上面的路径不同，请在 Smart Citizen 的 Config 标签页中更正。如果路径相同，请改为在启动器中运行 Verify Files。"
+      "at": "游戏数据库转换超过 30 分钟已被中止。\n\n找到的数据库：{dcb}（{size} MB），位于：\n{path}\n\n正常安装的转换用时远少于一分钟。这通常表示 Smart Citizen 读取了错误的星际公民文件夹。驱动器上残留的旧安装看起来有效，但包含过时的游戏文件。\n\n请打开 RSI Launcher 查看其显示的安装位置。如果与上面的路径不同，请在 Smart Citizen 的配置标签页中更正。如果路径相同，请改为在启动器中运行 Verify Files。"
     },
     "no_space_dataforge": {
       "ht": "",
@@ -3479,7 +3643,7 @@
       },
       "description": {
         "ht": "",
-        "at": "在这里或用工具栏的“叠加层”按钮启动叠加层。它在游戏上方解码采矿扫描信号，把你获得的蓝图标记为已拥有，并打开一个抽屉来搜索蓝图、矿物和制造，查找商店和贸易路线，开启游戏遥测后还能显示你的舰船和玩家。请以无边框窗口模式运行游戏。"
+        "at": "在这里或用工具栏的“启动叠加层”按钮启动叠加层。它在游戏上方解码采矿扫描信号，把你获得的蓝图标记为已拥有，并打开一个抽屉来搜索蓝图、矿物和制造，查找商店和贸易路线，开启游戏遥测后还能显示你的舰船和玩家。请以无边框窗口模式运行游戏。"
       }
     },
     "edit": {
@@ -3489,17 +3653,17 @@
       },
       "description": {
         "ht": "",
-        "at": "每一行都是一条本地化记录。双击“自定义值”列中的单元格进行编辑——你的更改会自动保存。★ 列将飞船标记为收藏，使其排在 ASOP 的最前面。"
+        "at": "每一行是一艘飞船、一件物品或一个任务，带有名称和描述。点击其中一行，在旁边的编辑器中编辑它的文本。你的更改会自动保存。★ 列将飞船标记为收藏，使其排在 ASOP 的最前面。"
       }
     },
     "filter_row": {
       "title": {
         "ht": "",
-        "at": "10. 按列筛选"
+        "at": "10. 搜索与筛选"
       },
       "description": {
         "ht": "",
-        "at": "列标题下方的搜索框行会在你输入时筛选表格。每个框仅作用于其所属的列（键名、默认值、当前值、自定义值）；跨列的筛选条件以“与”组合。点击框内的 × 可清空它。"
+        "at": "搜索框会在你输入时按文本或键名筛选字符串。“搜索范围”选择在哪里查找（键名、默认值、当前值、自定义值）。“分类”和“状态”可进一步缩小范围，并各自显示包含多少行。“完整表格”每行显示一个字符串，每个列标题下方都有一个搜索框。"
       }
     },
     "editor": {
@@ -3509,7 +3673,7 @@
       },
       "description": {
         "ht": "",
-        "at": "对于较长的字符串，点击“编辑器”打开一个空间更大的侧边停靠编辑区域。该面板会跟随你选择的行；右键点击所选文本可添加下划线/高亮强调。拖动标题栏可将其取消停靠为自由浮动窗口。"
+        "at": "该面板会跟随你选择的行。选择“名称”或“描述”，然后修改“自定义值”下方的文本；右键点击所选文本可添加下划线/高亮强调。“撤销”和“重置为原始值”可撤回你的更改。点击“独立窗口”可将面板移到自由浮动窗口。"
       }
     },
     "preview": {
@@ -3519,7 +3683,7 @@
       },
       "description": {
         "ht": "",
-        "at": "每当你选择一行，右侧的这个面板会显示其当前值渲染后的文本。"
+        "at": "每当你选择一行，文本下方的这个面板会显示它在游戏中的样子，并随你的输入更新。飞船的名称会显示它在游戏内飞船列表中的位置。"
       }
     },
     "apply": {
@@ -3569,7 +3733,7 @@
       },
       "description": {
         "ht": "",
-        "at": "“从 Data.p4k 提取”按钮就在此处。这是基础字符串和增强内容数据的唯一来源——在游戏更新后重新运行以刷新数据。"
+        "at": "“从 Data.p4k 提取”按钮就在此处。这是基础字符串的唯一来源——在游戏更新后重新运行以刷新数据。"
       }
     },
     "cfg_tools": {
@@ -3651,6 +3815,38 @@
     "import_confirm_body": {
       "ht": "",
       "at": "此备份由 Smart Citizen v{version} 于 {when} 创建。\n\n包含 {n_settings} 项设置及以下频道的字符串覆盖：{channels}。\n\n导入将把这些内容叠加到你当前的设置上，并替换所列频道的 user.ini（系统会先为你当前的 user.ini 文件创建快照，因此可通过“恢复 user.ini”撤销）。是否继续？"
+    },
+    "import_orders": {
+      "ht": "",
+      "at": "已保存的制造订单：{count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "这些设置只属于一台电脑。勾选要在这台电脑上恢复的项目："
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "游戏遥测和游戏控制"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "会在《星际公民》的 user.cfg 中添加三行。"
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "你网络中的设备可以打开叠加层的标签页。"
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "你网络中的设备可以打开叠加层的标签页并使用游戏控制。"
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "窗口布局和扫描区域"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "已分离的标签页、已保存的布局、扫描区域和字符串编辑器的列宽。它们适合保存时所用的屏幕。"
     },
     "import_confirm_title": {
       "ht": "",
@@ -3800,7 +3996,59 @@
     },
     "decoder_stopped": {
       "ht": "",
-      "at": "采矿扫描解码器因错误已停止。重新启动叠加层即可重试；详情见“日志”标签页。"
+      "at": "采矿扫描解码器因错误已停止。请重新启动叠加层再试，详情请查看日志标签页。"
+    },
+    "scan_area_name": {
+      "ht": "",
+      "at": "扫描区域"
+    },
+    "scan_area_title": {
+      "ht": "",
+      "at": "将方框拖到扫描数字上"
+    },
+    "scan_area_help": {
+      "ht": "",
+      "at": "扫描一块岩石，让数字显示出来，然后把方框拖到数字上。拖动边缘可调整大小。\n请在数字周围留一些空间，因为转动头部时它会移动。"
+    },
+    "scan_area_keys": {
+      "ht": "",
+      "at": "方向键移动，Enter 保存，Esc 取消"
+    },
+    "scan_area_find": {
+      "ht": "",
+      "at": "自动检测"
+    },
+    "scan_area_reset": {
+      "ht": "",
+      "at": "恢复默认"
+    },
+    "scan_area_cancel": {
+      "ht": "",
+      "at": "取消"
+    },
+    "scan_area_save": {
+      "ht": "",
+      "at": "保存"
+    },
+    "scan_area_nothing": {
+      "ht": "",
+      "at": "尚未找到数字"
+    },
+    "scan_area_reads": {
+      "ht": "",
+      "at": "找到 {number}：{result}"
+    },
+    "scan_area_unknown": {
+      "ht": "",
+      "at": "找到 {number}，没有匹配的矿物"
+    },
+    "scan_area_finding": {
+      "ht": "",
+      "at": "正在查找数字…"
+    },
+    "scan_area_not_found": {
+      "ht": "",
+      "at": "在此屏幕上找不到扫描数字"
     },
     "telemetry_screen_game": {
       "ht": "",
@@ -4246,6 +4494,38 @@
       "ht": "",
       "at": "租用，1 天：{price}"
     },
+    "finder_sort_cheapest": {
+      "ht": "",
+      "at": "最便宜"
+    },
+    "finder_sort_nearest": {
+      "ht": "",
+      "at": "最近"
+    },
+    "finder_no_location": {
+      "ht": "",
+      "at": "要按距离排序，请在商品标签页设置“我在”，或打开“启用游戏遥测”。"
+    },
+    "finder_from_game": {
+      "ht": "",
+      "at": "从 {place}（来自游戏）"
+    },
+    "finder_from_here": {
+      "ht": "",
+      "at": "从 {place}（来自“我在”）"
+    },
+    "finder_here": {
+      "ht": "",
+      "at": "此处"
+    },
+    "finder_distance": {
+      "ht": "",
+      "at": "{gm} Gm"
+    },
+    "finder_location_distance": {
+      "ht": "",
+      "at": "{shop}，{place}：{price} aUEC · {distance}"
+    },
     "section_finder": {
       "ht": "",
       "at": "物品搜索"
@@ -4552,7 +4832,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "点击布局即可使用。布局只保存在这台电脑上。"
+      "at": "点击布局即可使用。除非你将其导出，否则布局只留在这台电脑上。"
     },
     "commodity_all_routes": {
       "ht": "",
@@ -4570,6 +4850,10 @@
       "ht": "",
       "at": "舰船"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "控制"
+    },
     "section_player": {
       "ht": "",
       "at": "玩家"
@@ -4578,9 +4862,497 @@
       "ht": "",
       "at": "信息"
     },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "主控模式"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "前照灯"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "操作模式"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "全部"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "收起"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "放下"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "游戏拒绝了此操作。请稍后再试。"
+    },
+    "controls_landed": {
+      "ht": "",
+      "at": "着陆时无法使用。"
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "游戏未接受控制。请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Actions”。"
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "左"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "右"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "切换"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "重置"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "模组 {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "破碎 / 提取"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "选择"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "所有打捞头"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "碎裂"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "分解"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "下一个改装件"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "当前选择"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "结构"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "万向节"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "光束间距"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "光束轴向"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "擦拭面罩"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "头盔"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "手电筒"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "库存"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "星图"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "表情动作"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "需要处于 {master} 模式。"
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "同意"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "生气"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "稍息"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "立正"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "废话"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "无聊"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "鞠躬"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "打嗝"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "欢呼"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "胆小鬼"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "鼓掌"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "过来"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "哭泣"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "跳舞"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "反对"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "失败"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "秀肌肉"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "调情"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "惊讶"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "得意"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "问候"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "大笑"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "确认起飞"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "指向"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "粗鲁"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "敬礼"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "坐下"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "睡觉"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "闻"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "嘲讽"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "威胁"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "等待"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "挥手"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "吹口哨"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "飞行"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "采矿"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "打捞"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "步行"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "高度"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "离地高度"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "垂直速度"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "就绪"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{ready}/{count} 就绪"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "分组：{name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "空闲"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "对准中"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "航行中"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "冷却中"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "上次扫描"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "信号 {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "信号 {value}，你的目标矿物之一"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "分布地点"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "再上一次"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "尚未扫描"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "请求着陆"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "对接"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "雷达脉冲"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "呼叫"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "变形"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "舱门开启"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(已禁用，CIG 的漏洞)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "挂点锁"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "限速器"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "限速"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "降低"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "提高"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "启动量子航行"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "扫描"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "收窄"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "加宽"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "光束"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "开火设置"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "锁定万向节"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "交错射击"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "精准线"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "PIP 淡出"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "滞后 PIP"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "独立 PIP"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "飞行辅助"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "重力补偿"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "近距辅助"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "解耦模式"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "定速巡航"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "夜视"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "自动切换"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "切换到与你当前活动相符的标签页"
+    },
     "telemetry_off": {
       "ht": "",
-      "at": "游戏遥测已关闭。请在“覆盖层”选项卡中开启“读取游戏遥测”，然后重启 Star Citizen。"
+      "at": "游戏遥测已关闭。请在叠加层标签页中启用游戏遥测，然后重启 Star Citizen。"
     },
     "telemetry_no_reader": {
       "ht": "",
@@ -4588,7 +5360,7 @@
     },
     "telemetry_waiting_game": {
       "ht": "",
-      "at": "正在等待游戏。请启动 Star Citizen 并进入游戏。如果没有显示，请在开启遥测后重启一次 Star Citizen。"
+      "at": "正在等待游戏。请启动 Star Citizen 并进入游戏。如果什么都没有显示，请在启用游戏遥测的情况下重启一次 Star Citizen。"
     },
     "telemetry_no_ship": {
       "ht": "",
@@ -4598,17 +5370,13 @@
       "ht": "",
       "at": "正在等待游戏发送角色数据。"
     },
-    "telemetry_needs_5_0": {
-      "ht": "",
-      "at": "当前版本的星际公民尚未发送 FPS、延迟或分片信息。这些需要星际公民 5.0。"
-    },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizen 正在运行,但没有发送遥测。在 Star Citizen 5.0 中,请在游戏的选项 FOIP 中打开 Game Telemetry。如果你是在游戏运行时打开了读取游戏遥测,请重启 Star Citizen。否则这个版本的游戏可能还没有提供遥测。"
+      "at": "Star Citizen 正在运行，但没有发送遥测数据。在 Star Citizen 5.0 中，请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry”。如果你是在游戏运行时启用遥测的，请重启 Star Citizen。否则，此版本的游戏可能尚不支持遥测。"
     },
     "telemetry_unreadable": {
       "ht": "",
-      "at": "星际公民发送的遥测数据此版本的 Smart Citizen 无法读取。游戏的遥测已更改。请检查 Smart Citizen 是否有更新。"
+      "at": "游戏的遥测已更改，此版本的 Smart Citizen 无法读取。请检查 Smart Citizen 更新。\n如果问题持续存在，请通过 Discord 向我们反馈。"
     },
     "telemetry_g_force": {
       "ht": "",
@@ -4856,7 +5624,7 @@
     },
     "telemetry_status_live": {
       "ht": "",
-      "at": "读取中"
+      "at": "已连接"
     },
     "telemetry_status_no_reader": {
       "ht": "",
@@ -4884,7 +5652,7 @@
     },
     "telemetry_enhancements": {
       "ht": "",
-      "at": "增强"
+      "at": "增强内容"
     },
     "telemetry_age_now": {
       "ht": "",
@@ -5108,7 +5876,7 @@
     },
     "telemetry_debug_tip": {
       "ht": "",
-      "at": "没有 FPS 或延迟?请在 Star Citizen 的选项 FOIP 中打开 Game Telemetry 的 Debug Info。"
+      "at": "没有 FPS 或延迟？请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Debug Info”。"
     },
     "commodity_sort_route": {
       "ht": "",
@@ -5144,7 +5912,7 @@
     },
     "readings_all_hidden": {
       "ht": "",
-      "at": "此标签页的所有项都已隐藏。点击齿轮选择要显示的项。"
+      "at": "此标签页的所有显示项都已隐藏。点击齿轮选择要显示的项目。"
     },
     "readings_name_mode": {
       "ht": "",
@@ -5217,16 +5985,40 @@
     "readings_hangar_then": {
       "ht": "",
       "at": "再下次切换"
+    },
+    "tablet_lost": {
+      "ht": "",
+      "at": "无法连接 Smart Citizen。叠加层还在运行吗？正在重试..."
+    },
+    "tablet_no_tabs": {
+      "ht": "",
+      "at": "没有开启任何抽屉标签页。请在 Smart Citizen 的叠加层标签页中开启。"
+    },
+    "tablet_fullscreen": {
+      "ht": "",
+      "at": "全屏"
+    },
+    "tablet_zoom_in": {
+      "ht": "",
+      "at": "放大"
+    },
+    "tablet_zoom_out": {
+      "ht": "",
+      "at": "缩小"
     }
   },
   "overlay": {
-    "title": {
-      "ht": "",
-      "at": "Smart Citizen 叠加层"
-    },
     "desc": {
       "ht": "",
-      "at": "显示在 Star Citizen 之上的窗口：采矿扫描解码器和蓝图抽屉。请以无边框窗口模式运行游戏。叠加层只读取屏幕和 Game.log，询问 Windows 哪个窗口在最前面以及指针是否显示，并在你设置了抽屉热键时还询问它的按键以及 Ctrl、Alt、Shift、Win 键是否被按下，从不接触游戏进程。"
+      "at": "叠加层是显示在 Star Citizen 之上的几个普通窗口。它读取你的屏幕、Game.log 和游戏保存的窗口模式。只有在启用后才读取官方遥测数据。如果你启用游戏控制，它还会通过官方遥测把你使用的控制发送给游戏。它向 Windows 查询游戏在哪个屏幕上、哪个窗口在最前面以及鼠标指针是否显示。如果你设置了抽屉热键，它还会检查这些按键以及 Ctrl、Alt、Shift 和 Win 是否被按下。它从不接触游戏进程。"
+    },
+    "safety": {
+      "ht": "",
+      "at": "除非你启用游戏控制，否则叠加层只读取你的屏幕、Game.log 和官方遥测。除官方遥测外，它从不直接与游戏交互。"
+    },
+    "safety_more": {
+      "ht": "",
+      "at": "更多信息"
     },
     "start_btn": {
       "ht": "",
@@ -5236,17 +6028,57 @@
       "ht": "",
       "at": "停止叠加层"
     },
-    "scan_group": {
+    "start_when": {
       "ht": "",
-      "at": "扫描解码器"
+      "at": "自动启动"
     },
-    "drawer_group": {
+    "start_manual": {
       "ht": "",
-      "at": "抽屉"
+      "at": "关闭"
     },
-    "blueprint_watch_group": {
+    "start_app": {
       "ht": "",
-      "at": "来自 Game.log 的蓝图"
+      "at": "随 Smart Citizen 启动"
+    },
+    "start_game": {
+      "ht": "",
+      "at": "随 Star Citizen 启动"
+    },
+    "start_when_hint": {
+      "ht": "",
+      "at": "Smart Citizen 需要处于运行状态。随 Star Citizen 启动时，叠加层会与游戏一起启动，并在你退出游戏时关闭。"
+    },
+    "status_off": {
+      "ht": "",
+      "at": "叠加层已关闭"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "叠加层正在运行"
+    },
+    "status_on_screen": {
+      "ht": "",
+      "at": "叠加层正在 {screen} 上运行"
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "叠加层已开启，正在等待 Star Citizen"
+    },
+    "status_not_borderless": {
+      "ht": "",
+      "at": "Star Citizen 未设置为无边框（Borderless）。如果在游戏中看不到叠加层，请在游戏的图形设置中将窗口模式改为无边框（Borderless）。"
+    },
+    "shows_group": {
+      "ht": "",
+      "at": "叠加层功能"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "目标矿物"
+    },
+    "looks_group": {
+      "ht": "",
+      "at": "预览"
     },
     "telemetry_group": {
       "ht": "",
@@ -5256,13 +6088,89 @@
       "ht": "",
       "at": "采矿扫描解码器"
     },
+    "scan_decoder_about": {
+      "ht": "",
+      "at": "读取扫描信号，并在数字下方显示矿藏类型和数量。"
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "读取扫描信号，并在矿物标签页中显示矿床类型和数量。"
+    },
+    "result_place": {
+      "ht": "",
+      "at": "显示结果"
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "在 HUD 上"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "矿物标签页"
+    },
+    "result_place_both": {
+      "ht": "",
+      "at": "两处都显示"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "选择在哪里显示扫描结果。分离矿物标签页后，可以在另一个屏幕上查看。"
+    },
+    "set_scan_area": {
+      "ht": "",
+      "at": "设置扫描区域…"
+    },
+    "set_scan_area_hint": {
+      "ht": "",
+      "at": "在屏幕上打开一个方框。在游戏中把它拖到扫描数字上，解码器就会在那里读取并显示。如果屏幕尺寸、舰船或视野让数字出现在别处，请使用此功能。"
+    },
+    "reset_scan_area": {
+      "ht": "",
+      "at": "重置扫描区域"
+    },
+    "reset_scan_area_hint": {
+      "ht": "",
+      "at": "将扫描区域重置到默认位置。"
+    },
+    "watching": {
+      "ht": "",
+      "at": "目标矿物："
+    },
+    "watching_none": {
+      "ht": "",
+      "at": "未选择"
+    },
+    "watching_more": {
+      "ht": "",
+      "at": "{names} 等，另有 {count} 种"
+    },
+    "watch_choose": {
+      "ht": "",
+      "at": "选择…"
+    },
+    "watch_title": {
+      "ht": "",
+      "at": "目标矿物"
+    },
+    "watch_hint": {
+      "ht": "",
+      "at": "扫描到其中任何一种时，你会收到提醒。"
+    },
+    "watch_search": {
+      "ht": "",
+      "at": "搜索"
+    },
+    "watch_clear": {
+      "ht": "",
+      "at": "全部清除"
+    },
     "scan_decoder_hint": {
       "ht": "",
       "at": "读取雷达下方的扫描信号，并在其下方显示矿藏类型和数量。"
     },
     "label_size": {
       "ht": "",
-      "at": "扫描文字大小："
+      "at": "扫描文字大小"
     },
     "size_small": {
       "ht": "",
@@ -5280,17 +6188,13 @@
       "ht": "",
       "at": "特大"
     },
-    "alerts_title": {
-      "ht": "",
-      "at": "扫描到关注的矿物或打捞物时："
-    },
     "alert_glow": {
       "ht": "",
       "at": "发光"
     },
     "alert_glow_hint": {
       "ht": "",
-      "at": "标签显示时周围有脉动的光晕。"
+      "at": "在扫描文字周围添加脉动光晕。"
     },
     "alert_flash": {
       "ht": "",
@@ -5298,7 +6202,7 @@
     },
     "alert_flash_hint": {
       "ht": "",
-      "at": "首次读到目标时标签闪烁三次。"
+      "at": "首次扫描到目标矿物时，扫描文字闪烁三次。"
     },
     "alert_color": {
       "ht": "",
@@ -5306,7 +6210,7 @@
     },
     "alert_color_hint": {
       "ht": "",
-      "at": "标签文字变为亮绿色。"
+      "at": "将扫描文字变为亮绿色。"
     },
     "alert_bigger": {
       "ht": "",
@@ -5314,7 +6218,7 @@
     },
     "alert_bigger_hint": {
       "ht": "",
-      "at": "标签文字放大到 1.5 倍。"
+      "at": "将扫描文字放大 50%。"
     },
     "alert_sound": {
       "ht": "",
@@ -5322,11 +6226,7 @@
     },
     "alert_sound_hint": {
       "ht": "",
-      "at": "首次读到目标时播放所选的声音。"
-    },
-    "alert_sound_choice": {
-      "ht": "",
-      "at": "提醒声音："
+      "at": "首次扫描到目标矿物时播放所选声音。"
     },
     "sound_default": {
       "ht": "",
@@ -5394,63 +6294,79 @@
     },
     "sound_preview": {
       "ht": "",
-      "at": "试听"
+      "at": "测试"
     },
     "sound_preview_hint": {
       "ht": "",
-      "at": "播放所选的声音。Windows 声音跟随你的 Windows 声音方案，在那里设为（无）的声音不会响。"
+      "at": "播放所选声音。Windows 声音使用你的 Windows 声音方案，因此在那里设为（无）的声音不会响。"
     },
     "live_blueprint_watch": {
       "ht": "",
       "at": "将新蓝图标记为已拥有"
     },
+    "live_blueprint_watch_about": {
+      "ht": "",
+      "at": "叠加层运行时自动更新"
+    },
     "live_blueprint_watch_hint": {
       "ht": "",
-      "at": "叠加层运行时，从 Game.log 读取你在游戏中获得的蓝图并标记为已拥有。"
+      "at": "叠加层运行时从 Game.log 读取新蓝图，并标记为已拥有。"
     },
     "drawer": {
       "ht": "",
       "at": "叠加层抽屉"
     },
+    "drawer_about": {
+      "ht": "",
+      "at": "停靠在屏幕边缘的抽屉。关闭后会隐藏抽屉及其分区。"
+    },
     "drawer_hint": {
       "ht": "",
-      "at": "停靠在屏幕边缘的抽屉，位置由下方选择。关闭后将隐藏抽屉及其各个分区。"
+      "at": "位于屏幕边缘的抽屉，在预览中选择它的位置。关闭后会隐藏抽屉及其所有标签页。"
     },
     "drawer_minerals": {
       "ht": "",
       "at": "矿物"
     },
+    "drawer_minerals_about": {
+      "ht": "",
+      "at": "矿物位置和目标矿物"
+    },
     "drawer_minerals_hint": {
       "ht": "",
-      "at": "输入矿物名称可按星系查看其产地，输入地点可查看该处的矿物。"
+      "at": "搜索矿物可查看在哪里找到它，搜索地点可查看那里的矿物。"
     },
     "drawer_crafting": {
       "ht": "",
       "at": "制造"
     },
+    "drawer_crafting_about": {
+      "ht": "",
+      "at": "已拥有的蓝图、物品材料和制造订单"
+    },
     "drawer_crafting_hint": {
       "ht": "",
-      "at": "蓝图、搜索和制作：勾选你拥有的蓝图，查看物品所需材料，并创建制作订单。需要先提取 DataForge。"
+      "at": "勾选你拥有的蓝图，搜索物品所需的材料，并创建制造订单。需要先提取 DataForge。"
     },
     "drawer_finder": {
       "ht": "",
       "at": "物品查找"
     },
+    "drawer_finder_about": {
+      "ht": "",
+      "at": "物品和舰船的商店与价格"
+    },
     "drawer_finder_hint": {
       "ht": "",
-      "at": "输入物品名称，查看哪些商店出售、商店位置和价格。商店数据通过互联网来自 UEX，由玩家上报。"
+      "at": "搜索物品或舰船，查看哪些商店出售以及价格。商店数据通过互联网来自 UEX，由玩家上报。"
     },
-    "drawer_position": {
+    "transparency": {
       "ht": "",
-      "at": "抽屉位置："
+      "at": "透明度"
     },
-    "panel_opacity": {
+    "transparency_hint": {
       "ht": "",
-      "at": "面板不透明度："
-    },
-    "panel_opacity_hint": {
-      "ht": "",
-      "at": "抽屉及其分离的标签页在游戏上方的不透明程度。任何设置下文字都保持清晰。"
+      "at": "抽屉及其独立窗口在游戏上方的透明程度。任何设置下文字都保持清晰。"
     },
     "panel_opacity_value": {
       "ht": "",
@@ -5490,7 +6406,31 @@
     },
     "drawer_hotkey": {
       "ht": "",
-      "at": "抽屉热键："
+      "at": "抽屉热键"
+    },
+    "hotkey_placeholder": {
+      "ht": "",
+      "at": "点击设置热键"
+    },
+    "show_sample": {
+      "ht": "",
+      "at": "预览叠加层"
+    },
+    "hide_sample": {
+      "ht": "",
+      "at": "隐藏预览（{seconds} 秒）"
+    },
+    "show_sample_hint": {
+      "ht": "",
+      "at": "在屏幕上显示扫描结果和抽屉 10 秒，与游戏中相同。无需运行 Star Citizen。"
+    },
+    "telemetry_summary_off": {
+      "ht": "",
+      "at": "已关闭。启用后可显示舰船和玩家遥测。"
+    },
+    "telemetry_summary_on": {
+      "ht": "",
+      "at": "已开启。叠加层运行时更新。"
     },
     "drawer_hotkey_clear": {
       "ht": "",
@@ -5498,59 +6438,119 @@
     },
     "drawer_hotkey_hint": {
       "ht": "",
-      "at": "在游戏中打开或关闭抽屉，并停在上次使用的分区。在游戏中仍需按住 F 才能用鼠标操作它。点击此框，然后同时按下组合键，例如 Alt+8。Star Citizen 仍会收到这些按键，所以请选一个游戏中不用的组合键。"
+      "at": "在游戏中打开和关闭抽屉。点击此框，然后同时按下组合键，例如 Alt+8。Star Citizen 也会收到这些按键，所以请选择游戏中不用的组合。使用鼠标时仍需按住 F。"
     },
     "hotkey_taken": {
       "ht": "",
-      "at": "Windows 拒绝了这个热键。可能已有其他程序在使用它，请换一个。"
+      "at": "此热键不可用，可能正被其他程序使用。请换一个试试。"
     },
     "hotkey_unsupported": {
       "ht": "",
-      "at": "这个不能用作热键。请按住 Ctrl、Alt 或 Win，再加一个字母、数字、符号、空格、Tab 或导航键（方向键、Home、End、Page Up/Down、Insert、Delete），也可以再加 Shift。F 键或 Pause 也可以单独使用。"
+      "at": "这个不能用作热键。请将 Ctrl、Alt 或 Win 与字母、数字、符号、空格、Tab 或导航键一起使用，Shift 可选。F 键或 Pause 也可以单独使用。"
     },
     "drawer_commodity": {
       "ht": "",
       "at": "商品"
     },
+    "drawer_commodity_about": {
+      "ht": "",
+      "at": "货物买卖地点和最佳贸易路线"
+    },
     "drawer_commodity_hint": {
       "ht": "",
-      "at": "输入商品以查看在哪里买卖以及最佳贸易路线。价格通过互联网来自 UEX,由玩家报告。"
+      "at": "搜索商品，查看在哪里买卖以及最佳贸易路线。价格通过互联网来自 UEX，由玩家上报。"
     },
     "drawer_layouts": {
       "ht": "",
       "at": "布局"
     },
+    "drawer_layouts_about": {
+      "ht": "",
+      "at": "在已保存的布局之间切换"
+    },
+    "place_drawer": {
+      "ht": "",
+      "at": "已停靠"
+    },
+    "place_window": {
+      "ht": "",
+      "at": "已分离"
+    },
+    "place_hint": {
+      "ht": "",
+      "at": "独立窗口可以放在任何位置，甚至另一个屏幕上。拖动标题来移动它，点击 X 可放回抽屉。"
+    },
+    "needs_telemetry": {
+      "ht": "",
+      "at": "需要游戏遥测"
+    },
+    "needs_telemetry_hint": {
+      "ht": "",
+      "at": "前往游戏遥测设置。"
+    },
+    "needs_controls": {
+      "ht": "",
+      "at": "需要游戏控制"
+    },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "在叠加层启用平板标签页"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "启用后，叠加层会使用平板视图的标签页，取代“舰船”、“控制”和“玩家”。"
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "已由新标签页取代"
+    },
+    "picture_hint": {
+      "ht": "",
+      "at": "点击其中一个圆圈选择抽屉位置。点击图片可放大查看。"
+    },
+    "picture_enlarge": {
+      "ht": "",
+      "at": "点击图片可放大查看。"
+    },
     "drawer_layouts_hint": {
       "ht": "",
-      "at": "保存和使用分离标签页布局的标签页。"
+      "at": "保存和加载独立窗口中标签页的布局。"
     },
     "item_tags": {
       "ht": "",
-      "at": "显示 Tag Builder 标签"
+      "at": "显示标签生成器的标签"
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "在制造中按游戏中的样子显示物品名称，并带上 Tag Builder 标签。搜索也会匹配标签文字。"
+      "at": "在制造中显示带有标签生成器标签的物品名称，与游戏中相同。你也可以按标签搜索。"
     },
     "layouts_group": {
       "ht": "",
-      "at": "已分离标签的布局"
+      "at": "已保存的布局"
+    },
+    "layouts_summary_none": {
+      "ht": "",
+      "at": "未保存"
+    },
+    "layouts_summary": {
+      "ht": "",
+      "at": "已保存 {count} 个"
     },
     "layouts_hint": {
       "ht": "",
-      "at": "按住抽屉的标签并拖出抽屉，它就会有自己的窗口。把窗口标题拖回抽屉，或点它的 X，就能放回去。在游戏所在的屏幕上，窗口浮在游戏上方；在其他屏幕上是普通窗口。把窗口的位置保存为布局，然后在这里或抽屉的“布局”标签中切换。布局只保存在这台电脑上。"
+      "at": "把标签页拖出抽屉即可成为独立窗口，拖回或点击 X 可放回抽屉。窗口可以放在游戏上方或另一个屏幕上。将窗口的位置保存为布局，然后在这里或抽屉的“布局”标签页中切换。除非你将其导出，否则布局只留在这台电脑上。"
     },
     "layouts_empty": {
       "ht": "",
-      "at": "还没有保存的布局。"
+      "at": "没有已保存的布局"
     },
     "layout_use": {
       "ht": "",
-      "at": "使用"
+      "at": "加载"
     },
     "layout_save_as": {
       "ht": "",
-      "at": "将当前保存为…"
+      "at": "保存当前布局…"
     },
     "layout_rename": {
       "ht": "",
@@ -5586,7 +6586,7 @@
     },
     "arrange_on": {
       "ht": "",
-      "at": "排列在"
+      "at": "标签页排列在"
     },
     "arrange_as": {
       "ht": "",
@@ -5594,19 +6594,27 @@
     },
     "arrange_now": {
       "ht": "",
-      "at": "立即排列"
+      "at": "排列"
     },
     "put_all_back": {
       "ht": "",
-      "at": "把所有标签放回"
+      "at": "重置标签页"
     },
     "read_telemetry": {
       "ht": "",
-      "at": "读取游戏遥测"
+      "at": "启用游戏遥测"
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "默认关闭。在 Star Citizen 5.0 中,还需在游戏的选项 FOIP 中打开 Game Telemetry(Actions 可以保持关闭)。Smart Citizen 会从你的游戏档案中读取口令。它还会在游戏的 user.cfg 中添加三行,关闭时会删除它们。更改后请重启 Star Citizen。Smart Citizen 只读取数据,从不向游戏发送任何内容。打开它也会打开飞船、玩家和信息标签页。"
+      "at": "启用后，Smart Citizen 可以显示舰船和玩家遥测，如需更多遥测数据，还请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Debug Info”。Smart Citizen 会从你的游戏配置文件中读取口令。它还会在游戏的 user.cfg 中添加三行以启用遥测，关闭时会删除它们。更改设置后请重启 Star Citizen。打开遥测也会启用舰船、玩家和信息标签页。"
+    },
+    "game_controls": {
+      "ht": "",
+      "at": "启用游戏控制"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "启用后，可以从叠加层使用舰船、采矿、打捞和第一人称控制。还请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Actions”。Smart Citizen 只在你使用某项控制时才发送它。打开游戏控制也会启用控制标签页。"
     },
     "telemetry_status": {
       "ht": "",
@@ -5618,27 +6626,67 @@
     },
     "drawer_ship": {
       "ht": "",
-      "at": "舰船"
+      "at": "舰船遥测"
+    },
+    "drawer_ship_about": {
+      "ht": "",
+      "at": "护盾、船体、燃料和速度"
     },
     "drawer_ship_hint": {
       "ht": "",
-      "at": "来自遥测的舰船信息：速度、护盾、船体、燃料、警告灯和电源。需要开启“读取游戏遥测”。"
+      "at": "显示舰船的速度、护盾、船体、燃料、警告灯和电力。需要游戏遥测。"
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "控制"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "舰船、采矿、打捞和第一人称控制"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "使用舰船、采矿、打捞和第一人称控制。需要游戏控制。"
+    },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "速度、高度、航向、护盾、船体、燃料、武器、警告灯和量子引擎，以及起落架、舱门、对接、电源、飞行辅助和开火设置。"
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "扫描解码器的上次结果、采矿激光的控制和扫描。"
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "打捞工具的控制、护盾和电源。"
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "生命体征、追踪的合约、第一人称控制和表情动作。"
     },
     "drawer_player": {
       "ht": "",
-      "at": "玩家"
+      "at": "玩家遥测"
+    },
+    "drawer_player_about": {
+      "ht": "",
+      "at": "你的钱包、位置和生命体征"
     },
     "drawer_player_hint": {
       "ht": "",
-      "at": "来自遥测的你：钱包、位置、生命体征和周边环境。需要开启“读取游戏遥测”。"
+      "at": "显示你的钱包、位置、生命体征和周围环境。需要游戏遥测。"
     },
     "drawer_info": {
       "ht": "",
       "at": "信息"
     },
+    "drawer_info_about": {
+      "ht": "",
+      "at": "世界时钟、行政机库计时器、FPS 和延迟"
+    },
     "drawer_info_hint": {
       "ht": "",
-      "at": "游戏运行情况（FPS、延迟、服务器）、Smart Citizen 的频道、语言和应用状态，以及数据时效。"
+      "at": "显示 FPS、延迟和服务器，Smart Citizen 的频道、语言和应用状态，以及数据的新旧程度。"
     },
     "passphrase_placeholder": {
       "ht": "",
@@ -5650,7 +6698,7 @@
     },
     "passphrase_hint": {
       "ht": "",
-      "at": "Star Citizen 拒绝了其档案中的口令。请在游戏中打开选项 FOIP,复制 Passphrase 并粘贴到这里。"
+      "at": "Star Citizen 未接受你游戏配置文件中的口令。请从游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中复制口令（Passphrase）并粘贴到这里。"
     },
     "passphrase_from_profile": {
       "ht": "",
@@ -5658,15 +6706,11 @@
     },
     "passphrase_pasted": {
       "ht": "",
-      "at": "口令:粘贴在这里的口令"
+      "at": "口令"
     },
     "choose_readings": {
       "ht": "",
       "at": "选择显示项…"
-    },
-    "choose_readings_hint": {
-      "ht": "",
-      "at": "选择舰船、玩家和信息标签页显示哪些项。每个标签页上的齿轮也能做到。"
     },
     "choose_readings_title": {
       "ht": "",
@@ -5675,6 +6719,94 @@
     "choose_readings_close": {
       "ht": "",
       "at": "关闭"
+    },
+    "theme": {
+      "ht": "",
+      "at": "叠加层主题"
+    },
+    "theme_hint": {
+      "ht": "",
+      "at": "叠加层的颜色和标题字体。“与应用相同”使用应用的主题。制造商主题会在信息标签页显示其标志。"
+    },
+    "theme_same_as_app": {
+      "ht": "",
+      "at": "与应用相同"
+    },
+    "theme_follow_ship": {
+      "ht": "",
+      "at": "跟随我的飞船"
+    },
+    "theme_follow_ship_hint": {
+      "ht": "",
+      "at": "使用你所乘坐飞船的制造商。需要游戏遥测。步行或没有遥测时，叠加层使用“不在飞船中”主题。"
+    },
+    "theme_not_in_ship": {
+      "ht": "",
+      "at": "不在飞船中"
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "",
+      "at": "“跟随我的飞船”在步行、没有遥测或所乘飞船的制造商没有主题时使用的主题。"
+    },
+    "theme_use_overlay_theme": {
+      "ht": "",
+      "at": "叠加层主题"
+    },
+    "scale_with_window": {
+      "ht": "",
+      "at": "标签页分离后随窗口大小缩放"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "分离出的标签页和平板视图会放大以填满窗口。停靠的抽屉保持不变。"
+    },
+    "tablet_group": {
+      "ht": "",
+      "at": "平板视图"
+    },
+    "tablet_view": {
+      "ht": "",
+      "at": "在平板、手机或另一台电脑上显示叠加层标签页"
+    },
+    "tablet_view_hint": {
+      "ht": "",
+      "at": "叠加层运行时，同一网络下的平板、手机或另一台电脑可以在浏览器中打开抽屉的标签页。"
+    },
+    "tablet_about": {
+      "ht": "",
+      "at": "在同一网络下的平板、手机或另一台电脑上扫描二维码，或输入地址。此网络上的任何人都可以打开它，并像在抽屉中一样使用标签页。除非你为平板视图启用游戏控制，否则它无法使用游戏控制。首次使用时，Windows 可能会询问是否允许 Smart Citizen 访问专用网络。"
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "在平板视图中启用游戏控制"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "启用后，可以在平板、手机或另一台电脑上通过触摸或鼠标使用游戏控制。届时此网络上的任何人也都能使用它们。需要“游戏遥测”部分中的“启用游戏控制”。"
+    },
+    "tablet_copy": {
+      "ht": "",
+      "at": "复制地址"
+    },
+    "tablet_qr_hint": {
+      "ht": "",
+      "at": "用平板或手机的相机对准此二维码即可打开标签页。"
+    },
+    "tablet_watching": {
+      "ht": "",
+      "at": "已连接设备：{count}"
+    },
+    "tablet_summary_off": {
+      "ht": "",
+      "at": "关闭"
+    },
+    "tablet_failed": {
+      "ht": "",
+      "at": "无法启动平板页面：{error}"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "已开启。平板页面随叠加层一起启动。"
     }
   },
   "shader_cache": {

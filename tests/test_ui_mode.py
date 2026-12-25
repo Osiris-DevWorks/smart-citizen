@@ -21,6 +21,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -205,6 +206,9 @@ def test_main_window_forwards_apply_state_to_the_simple_button(qapp):
             if with_page:
                 self.simple_page = SimpleModeWidget()
 
+        def _show_tags_in_game(self):
+            """The Blueprint Tracker's line, in test_owned_tags_in_game.py."""
+
     stub = _Stub()
     stub._set_apply_btn_dirty(False)
     # Recorded too: a theme, language or mode switch re-applies it from here.
@@ -273,6 +277,9 @@ class _StubWindow:
 
         self.simple_page = QWidget()
         self.toolbar_container = QWidget()
+        self._document_docks = {name: QWidget() for name in MainWindow._DOCUMENTS}
+        self.editor_dock = QWidget()
+        self._hide_tab_docks = lambda: MainWindow._hide_tab_docks(self)
         self._content_widget = QWidget()
         content_layout = QVBoxLayout(self._content_widget)
         content_layout.addWidget(self.tabs, 1)
@@ -336,9 +343,9 @@ def test_hidden_page_contributes_no_height(qapp, isolated_settings):
 #     the whole application sideways to find them.
 #
 # The floor was also redundant: the only widget it protected was the filter
-# row, which already contains its own overflow via SingleRowScrollArea, and
-# the floor was defeating that wrapper. Each tab now contains its own
-# overflow, which is what keeps every tab's bars in the same pixel row.
+# row, which goes on to more lines in a narrow window (wrap_layout.py). Each
+# tab now contains its own overflow, which is what keeps every tab's bars in
+# the same pixel row.
 
 def test_apply_ui_mode_never_pins_a_tab_page_width(qapp, isolated_settings):
     """A minimumWidth on a QStackedWidget page propagates into the window's
@@ -366,6 +373,13 @@ class _ResetStub:
         self._default_window_state = b"DOCKSTATE"
         self._user_resized_columns = True
         self._geometry_restored = True
+        self._user_string_split = [400, 900]
+        self._STRING_SPLIT = MainWindow._STRING_SPLIT
+        self._string_split = SimpleNamespace(
+            setSizes=lambda sizes: self.calls.append(("split", sizes)))
+        self._place_editor_panel = lambda: self.calls.append("editor")
+        self.string_list = SimpleNamespace(
+            set_name_width=lambda width: self.calls.append(("names", width)))
 
     def restoreState(self, state):
         self.calls.append(("restoreState", state))
@@ -401,13 +415,19 @@ def _run_reset(stub, monkeypatch, confirm=True):
 def test_reset_restores_defaults(qapp, isolated_settings, monkeypatch):
     AppSettings.set_ui_mode(AppSettings.UI_MODE_ADVANCED)
     AppSettings.set_string_column_widths([10, 20, 30])
+    AppSettings.set_string_editor_split([400, 900])
     stub = _ResetStub()
 
     _run_reset(stub, monkeypatch)
 
     assert AppSettings.get_string_column_widths() == []
+    assert AppSettings.get_string_editor_split() == stub._user_string_split == []
     assert ("restoreState", b"DOCKSTATE") in stub.calls
     assert "columns" in stub.calls
+    assert ("split", MainWindow._STRING_SPLIT) in stub.calls
+    assert ("names", 0) in stub.calls
+    # The editor goes back in its tab once the docks are as they were built.
+    assert stub.calls.index("editor") > stub.calls.index(("restoreState", b"DOCKSTATE"))
     assert ("size", AppSettings.UI_MODE_ADVANCED) in stub.calls
 
 
@@ -734,6 +754,14 @@ class _CentralWidgetStub:
         return _StyleStub()
 
 
+class _WindowLayoutStub:
+    """Stand-in for self.layout() -- brought up to date before the sizes
+    above are read (tests/test_tab_order.py checks that it matters)."""
+
+    def activate(self):
+        return True
+
+
 class _ScreenStub:
     """Stand-in for self.screen() -- only availableGeometry() is queried,
     for _default_advanced_windowed_size's first-run default."""
@@ -784,6 +812,9 @@ class _SizeStub:
 
     def centralWidget(self):
         return self._central
+
+    def layout(self):
+        return _WindowLayoutStub()
 
     def width(self):
         # Window (100, 80) vs central widget (96, 64) -> chrome (4, 16).
@@ -884,114 +915,3 @@ def test_default_advanced_windowed_size_is_85pct_of_screen(qapp, isolated_settin
     s = _SizeStub()
     # 85% of the stubbed screen's (2000, 1000) available geometry.
     assert MainWindow._default_advanced_windowed_size(s) == QSize(1700, 850)
-
-
-# ── SingleRowScrollArea ─────────────────────────────────────────────────────
-#
-# The String Editor's filter row is wrapped in one of these so its ~1300px
-# natural width can't propagate up through the outer QScrollArea (see
-# setup_ui) and force the whole window wider than a narrow screen. A plain
-# QScrollArea reports a generic 576x384 sizeHint with an Expanding vertical
-# policy, which made the row render 358px tall for a 44px row (a large
-# empty background with the controls floating in it) and let the layout
-# squeeze it below its natural width, clipping the trailing buttons. These
-# lock the hint/policy contract that fixes both.
-
-def _row_scroll(qapp, row_hint=QSize(1327, 44), row_min=QSize(1327, 44),
-                matched_height=0):
-    from PyQt6.QtWidgets import QWidget
-    from src.gui.main_window import SingleRowScrollArea
-
-    class _Row(QWidget):
-        def sizeHint(self):
-            return row_hint
-
-        def minimumSizeHint(self):
-            return row_min
-
-    sa = SingleRowScrollArea(matched_height=matched_height)
-    sa.setWidget(_Row())
-    return sa
-
-
-def test_row_scroll_height_tracks_the_row_not_the_viewport(qapp):
-    """The bug: 358px tall for a 44px row. Height must follow the row's own
-    hint (plus the reserved scrollbar strip), never the available space."""
-    sa = _row_scroll(qapp)
-    hbar = sa.horizontalScrollBar().sizeHint().height()
-    assert sa.sizeHint().height() == 44 + hbar
-    assert sa.minimumSizeHint().height() == 44 + hbar
-
-
-def test_row_scroll_vertical_policy_is_fixed(qapp):
-    """Qt's default Expanding vertical policy is what let the row grow into
-    all the spare space; Fixed makes the layout honour sizeHint exactly."""
-    from PyQt6.QtWidgets import QSizePolicy
-
-    sa = _row_scroll(qapp)
-    assert sa.sizePolicy().verticalPolicy() == QSizePolicy.Policy.Fixed
-
-
-def test_row_scroll_prefers_the_rows_natural_width(qapp):
-    """So a layout with room to spare hands over the full width and the
-    trailing buttons stay reachable without scrolling."""
-    sa = _row_scroll(qapp)
-    assert sa.sizeHint().width() == 1327
-
-
-def test_row_scroll_minimum_width_is_zero(qapp):
-    """The entire reason the wrapper exists: the row's natural width must
-    not become a floor on the window's own minimum width, or the
-    free-resize experiment's narrow-window support regresses."""
-    sa = _row_scroll(qapp)
-    assert sa.minimumSizeHint().width() == 0
-
-
-def test_row_scroll_matched_height_floors_the_box(qapp):
-    """The filter row is padded out to the preview pane's height so the two
-    boxes line up instead of the row sitting a few px short."""
-    sa = _row_scroll(qapp, matched_height=60)
-    assert sa.sizeHint().height() == 60
-    assert sa.minimumSizeHint().height() == 60
-
-
-def test_row_scroll_matched_height_never_clips_a_taller_row(qapp):
-    """It's a floor, not a fixed size: a row whose natural height exceeds
-    the match (bigger font, higher DPI) must still get the height it needs
-    rather than being cut off."""
-    sa = _row_scroll(qapp, row_hint=QSize(1327, 90), matched_height=60)
-    hbar = sa.horizontalScrollBar().sizeHint().height()
-    assert sa.sizeHint().height() == 90 + hbar
-
-
-def test_row_scroll_pins_the_wrapped_row_height(qapp):
-    """setWidgetResizable(True) otherwise makes the row track the viewport,
-    so the ~12px the viewport loses when the horizontal scrollbar appears
-    shifted the row's centred controls ~6px out of alignment with the
-    preview pane, right as the window crossed that width. Pinned to the
-    full box height (not the row's own 44) so the row's layout centres the
-    controls in the box."""
-    sa = _row_scroll(qapp, matched_height=60)
-    row = sa.widget()
-    assert row.minimumHeight() == row.maximumHeight() == 60
-    assert sa.sizeHint().height() == 60
-
-
-def test_row_scroll_anchors_content_to_the_top(qapp):
-    """Top anchoring is the other half of that fix: centring inside a
-    viewport that changes height would move the controls even with the row
-    itself pinned."""
-    from PyQt6.QtCore import Qt
-
-    sa = _row_scroll(qapp)
-    assert sa.alignment() & Qt.AlignmentFlag.AlignTop
-
-
-def test_row_scroll_without_a_widget_falls_back_to_qt_defaults(qapp):
-    """setWidget() happens after construction, so both hint paths are
-    reachable with widget() still None."""
-    from src.gui.main_window import SingleRowScrollArea
-
-    sa = SingleRowScrollArea()
-    assert sa.sizeHint().isValid()
-    assert sa.minimumSizeHint().isValid()

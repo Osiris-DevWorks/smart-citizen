@@ -8,44 +8,52 @@ from pathlib import Path
 from typing import Optional
 
 from PyQt6.QtCore import (
-    Qt, QTimer, pyqtSlot, QModelIndex, QPropertyAnimation, QEasingCurve, QSize, QEvent,
-    QFileSystemWatcher, QPoint, QRect,
+    Qt, QTimer, pyqtSlot, QModelIndex, QPoint, QPropertyAnimation, QEasingCurve, QRect, QSize,
+    QEvent, QFileSystemWatcher,
 )
 from PyQt6.QtWidgets import (
     QApplication, QMainWindow, QWidget, QVBoxLayout, QHBoxLayout, QGridLayout, QLabel,
-    QPushButton, QComboBox, QCheckBox,
+    QPushButton,
     QFileDialog, QMessageBox, QTabWidget,
     QHeaderView, QFrame,
     QAbstractItemView, QMenu, QProgressDialog, QTextBrowser,
-    QTableView, QStackedLayout, QGraphicsOpacityEffect,
-    QDockWidget, QPlainTextEdit, QInputDialog, QScrollArea, QStyle,
+    QTableView, QStackedLayout, QStackedWidget, QSplitter, QGraphicsOpacityEffect,
+    QDockWidget, QInputDialog, QScrollArea, QStyle,
     QSizePolicy,
 )
-from PyQt6.QtGui import QFont, QCursor, QPixmap, QIcon, QPalette, QScreen
+from PyQt6.QtGui import QColor, QFont, QCursor, QPixmap, QIcon, QPalette, QScreen
 from PyQt6.QtCore import QUrl
 from PyQt6.QtGui import QDesktopServices
 
 from src.gui.blueprint_tracker_tab import BlueprintTrackerTab, _relabel_details_button
 from src.gui.coach_mark import CoachMarkStep, TutorialTour
+from src.gui.combo_box import NoScrollComboBox
 from src.gui.config_tab import ConfigTab
 from src.gui.error_dialog import ErrorDialogHandler, _ErrorDialogEmitter
 from src.gui.enhancements_tab import EnhancementsTab
 from src.gui.filter_header import FilterHeaderView
 from src.gui.log_tab import LogTab
-from src.gui.overlay_tab import OverlayTab, hotkey_problem_text
-from src.gui.sco_telemetry import game_info_missing
+from src.gui.overlay_tab import OverlayStatus, OverlayTab, hotkey_problem_text
+from src.gui.sco_telemetry import STATUS_LIVE
 from src.gui.simple_mode_widget import SimpleModeWidget
 from src.gui.tray import TrayController
 from src.gui.markdown_renderer import markdown_to_html as _md_to_html
+from src.gui.string_editor_panel import StringEditorPanel, StringView
+from src.gui.string_filter_bar import StringFilterBar
+from src.gui.string_list import (
+    LIST_DESCRIPTION, LIST_NAME, LIST_ORDER, LIST_STAR, SORT_BEST, SORT_KEY, SORT_NAME,
+    StringListModel, StringListView, entry_text,
+)
+from src.gui.string_preview import preview_html, ship_list_html
 from src.gui.string_table_model import (
     StringTableModel, COL_CATEGORY, COL_KEY, COL_DEFAULT, COL_CURRENT,
     COL_STAR, COL_ORDER, COL_CUSTOM, COL_STATUS, COL_OWNED,
-    STATUS_FILTER_KEYS, STATUS_LABEL_KEYS, category_label, status_filter_label,
-    status_label, widest_text,
+    category_label, status_label, widest_text,
 )
+from src.gui.wrap_layout import WrapLayout
 from src.gui.theme import (
-    BRAND_FONT_FAMILY, get_button_color, get_button_text_color,
-    get_tagline_color, get_title_color,
+    BRAND_FONT_FAMILY, blend, get_button_color, get_button_text_color,
+    get_tagline_color, get_title_color, is_light,
 )
 from src.gui.workers import (
     AnimatedProgressDialog,
@@ -67,7 +75,7 @@ from src.gui.workers import (
 )
 from src.merger.ini_merger import merge_sources_by_hierarchy
 from src.models.string_model import (
-    CATEGORY_MISSIONS, StringEntry, is_favoritable_ship,
+    CATEGORY_MISSIONS, CATEGORY_SHIPS, StringEntry, is_favoritable_ship,
 )
 from src.parser.ini_parser import (
     load_source_files, load_sources_from_settings, parse_ini_file, parse_ini_text,
@@ -78,11 +86,11 @@ from src.parser.ini_parser import count_enhancement_categories as _count_enhance
 from src.parser.ini_parser import UnreadUserIni
 from src.gui.update_dialog import UpdateDialog
 from src.gui.subreddit_link import SubredditLink
-from src.gui.whats_new_dialog import WhatsNewDialog
+from src.gui.whats_new_dialog import WhatsNewDialog, open_donation_page
 from src.utils.app_updater import AppUpdateCheckWorker, AppUpdateDownloadWorker
 from src.utils.applied_file_validator import validate_applied_file as _validate_applied_file_impl
 from src.utils.build_mode import IS_PORTABLE
-from src.utils.entry_filter import filter_entry_indices as _filter_entry_indices_impl
+from src.utils.entry_filter import ALL_CATEGORIES, STATUSES, Matches, filter_strings
 from src.utils.install_scanner import channel_dirs
 from src.utils.karolinger import (
     KAROLINGER_GUIDES_URL,
@@ -90,8 +98,9 @@ from src.utils.karolinger import (
 )
 from src.utils.perf import timed
 from src.utils import window_placement
-from src.utils.release_notes import bundled_release_notes, local_images
+from src.utils.release_notes import bundled_release_notes, local_images, split_banner
 from src.utils.resource_path import get_resource_path
+from src.utils.owned_items import tags_fingerprint
 from src.utils.pak_extractor import base_ini_is_fresh, linked_cache_folder_error, windows_reason
 from src.utils.read_only import clear_read_only
 from src.utils.settings import (
@@ -102,30 +111,16 @@ from src.utils.settings import (
     cache_folder_failure,
 )
 from src.utils.i18n import tr
+from src.utils.ship_sort_prefix import set_order, set_ship_name, split_ship_name
+from src.utils.string_groups import (
+    LINE_BREAK as _LOC_LINE_BREAK, PART_DESCRIPTION, PART_NAME, group_strings, search_words,
+)
 from src.utils.version import get_base_version, get_version
 from src.utils.win_paths import win_plain_path
 
 logger = logging.getLogger(__name__)
 
-# The loc-string line break: a backslash and an n, two characters that
-# global.ini holds as they are and the game draws as a new line.
-_LOC_LINE_BREAK = "\\n"
-
-
-# Preview-pane token translation — turns the raw loc-string format the game
-# reads into styled HTML that mirrors the in-game feel. Patterns:
-#   \n              → line break
-#   <EM3>X</EM3>    → block-level heading (section dividers)
-#   <EM4>X</EM4>    → inline emphasis (stats / tag values)
-#   ~mission(Foo)   → greyed placeholder [Foo] (game substitutes at runtime)
-# Escape first, then substitute against the escaped tags so raw text
-# containing < or & can't break rendering.
-import html as _html_mod
 import re as _re_mod
-
-_EM3_RE = _re_mod.compile(r"&lt;EM3&gt;(.*?)&lt;/EM3&gt;", _re_mod.DOTALL)
-_EM4_RE = _re_mod.compile(r"&lt;EM4&gt;(.*?)&lt;/EM4&gt;", _re_mod.DOTALL)
-_MISSION_TOKEN_RE = _re_mod.compile(r"~mission\(([^|)]+)(?:\|[^)]*)?\)")
 
 # Trailing "[Edited with Smart Citizen vX.Y.Z]" tag (with the literal-\n
 # leading separators the loc-string format uses for line breaks). Stripped
@@ -316,7 +311,7 @@ def _drop_none_entries(entries: list) -> list:
     """Strip stray ``None`` items out of a freshly loaded entries list (#389).
 
     Runs once where entries are first received, so every consumer
-    (``_restore_pending_user_edits``, ``update_category_combo``, the table
+    (``_restore_pending_user_edits``, ``_string_categories``, the table
     model) sees a clean list. It can't undo the native heap corruption behind
     #389, only stop a corrupted list from also crashing the UI thread.
 
@@ -419,6 +414,18 @@ def _blueprint_notification_files(channel: str, channel_dir) -> tuple:
         _data_folder_warning = message
     files.append(AppSettings.get_applied_global_ini(channel_dir, language))
     return tuple(files)
+
+
+def _sco_cache_file(name: str, holds: str) -> Path | None:
+    """Where the overlay keeps its file *name* (*holds*, for the log) in the
+    active channel's cache folder, or None where Windows refuses that folder:
+    the overlay can start before anything was ever written to the data folder
+    (#627). What needs it goes without, and is tried again later."""
+    try:
+        return AppSettings.get_cache_dir() / name
+    except OSError as e:
+        logger.warning(f"SCO: no cache folder for {holds}: {e}")
+        return None
 
 
 def _normalized_folder(path) -> str:
@@ -803,141 +810,10 @@ def _journal_stamp_for_entry(entry) -> str | None:
     return f"[Edited with Smart Citizen v{get_version()}]"
 
 
-def _render_preview_html(key: str, raw: str, stamp: str | None = None) -> str:
-    """Render *raw* loc-string value as styled HTML for the preview pane.
-
-    If *stamp* is provided, append it to the raw value with two literal
-    line breaks first, so the preview shows the same trailing version
-    stamp that will be written to the game's global.ini at apply-time.
-    Purely cosmetic on this side — the stamp is never persisted into
-    user.ini or the entry, just rendered here to give users a faithful
-    in-app preview of what the in-game text will look like.
-    """
-    # Append the stamp on the raw side, before HTML rendering, so the
-    # standard `\n` → `<br>` transform handles the spacing in lockstep.
-    if stamp:
-        raw = (raw or "") + _LOC_LINE_BREAK * 2 + stamp
-    if not raw:
-        # A string with no text says so in the app's language.
-        body = f"<em style='color:#888;'>{_html_mod.escape(tr('strings_tab.preview_empty'))}</em>"
-    else:
-        escaped = _html_mod.escape(raw)
-        # Literal backslash-n in the INI → actual line break. Handle the
-        # escape sequence as two characters, not a Python newline — the
-        # parser reads lines verbatim.
-        escaped = escaped.replace(_LOC_LINE_BREAK, "<br>")
-        escaped = _EM3_RE.sub(
-            r'<span style="text-decoration:underline;">\1</span>',
-            escaped,
-        )
-        escaped = _EM4_RE.sub(
-            r'<span style="font-weight:bold;color:#4a9eff;">\1</span>',
-            escaped,
-        )
-        escaped = _MISSION_TOKEN_RE.sub(
-            r'<span style="color:#888;font-style:italic;">[\1]</span>',
-            escaped,
-        )
-        body = escaped
-
-    return (
-        '<div style="font-family:Segoe UI,sans-serif;font-size:10pt;line-height:1.45;">'
-        f'<div style="color:#888;font-size:8pt;margin-bottom:8px;'
-        f'font-family:Consolas,monospace;">{_html_mod.escape(key)}</div>'
-        "<br>"
-        f"{body}"
-        "</div>"
-    )
-
-
-
-# Height of the String Editor's preview pane, and therefore of the filter
-# row sitting beside it — the two are deliberately the same so their boxes
-# line up. See the setMaximumHeight call in setup_ui for why 60.
-PREVIEW_PANE_HEIGHT = 60
-
 # Pixels the String Editor's table scrolls horizontally per wheel notch /
 # arrow-button click. See the setSingleStep call in create_strings_tab for
 # why Qt's own value (derived from column widths) is too coarse.
 HORIZONTAL_SCROLL_STEP = 24
-
-
-class SingleRowScrollArea(QScrollArea):
-    """Horizontal-only scroll container sized to the single row it wraps.
-
-    A plain QScrollArea is the wrong shape for this job: it reports a
-    generic 576x384 sizeHint regardless of content and defaults to an
-    Expanding vertical policy, so wrapping the String Editor's filter row
-    in one made it 358px tall for a 44px row (measured) — a large empty
-    background with the controls floating in the middle — and stole that
-    height from the table below. It also left the layout free to squeeze
-    the row below its natural width, clipping the trailing buttons behind
-    a scrollbar even on a wide screen.
-
-    This reports the wrapped row's own hints instead:
-
-    * height — the row's natural height (plus a reserved strip for the
-      horizontal scrollbar), floored at ``matched_height`` so the box can
-      be lined up with a neighbour of a known height. Fixed vertical
-      policy makes the layout honour it exactly.
-    * width  — the row's natural width as the *preferred* size, so a
-      layout with room to spare gives the row everything it needs.
-    * minimum width — near zero, which is the whole point of the wrapper:
-      the row's ~1300px natural width would otherwise propagate up
-      through the outer QScrollArea (see setup_ui) and force the whole
-      window wider than a narrow screen. Shrinking scrolls this row
-      internally instead, the same way the table already contains its own
-      column overflow.
-
-    The wrapped row is pinned to the *box* height and anchored to the top
-    of the viewport. Pinning is what keeps the controls still: with
-    ``setWidgetResizable(True)`` alone the row tracks the viewport, and the
-    viewport loses ~12px the moment the horizontal scrollbar appears, so
-    the row's vertically centred controls jumped ~6px and fell out of
-    alignment with the preview pane exactly as the window crossed that
-    width. Pinning to the box height (rather than the row's own natural
-    height) also means the row's own layout centres the controls in the
-    full box, which is what lines them up with the pane beside them.
-    """
-
-    def __init__(self, parent=None, matched_height: int = 0):
-        super().__init__(parent)
-        self._matched_height = matched_height
-        self._natural_row_height = 0
-        self.setWidgetResizable(True)
-        self.setFrameShape(QFrame.Shape.NoFrame)
-        self.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
-        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAsNeeded)
-        self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Fixed)
-        self.setAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignTop)
-
-    def setWidget(self, row) -> None:
-        # Cache the natural height BEFORE pinning: setFixedHeight rewrites
-        # the row's own sizeHint, so reading it afterwards would feed the
-        # pinned height back into _box_height and inflate the box on every
-        # call.
-        self._natural_row_height = row.sizeHint().height()
-        row.setFixedHeight(self._box_height())
-        super().setWidget(row)
-
-    def _box_height(self) -> int:
-        bar = self.horizontalScrollBar().sizeHint().height()
-        return max(self._natural_row_height + bar, self._matched_height)
-
-    def sizeHint(self) -> QSize:
-        row = self.widget()
-        if row is None:
-            return super().sizeHint()
-        return QSize(row.sizeHint().width(), self._box_height())
-
-    def minimumSizeHint(self) -> QSize:
-        row = self.widget()
-        if row is None:
-            return super().minimumSizeHint()
-        # Width deliberately 0: see the class docstring — the wrapper
-        # exists precisely so this row can't dictate the window's minimum
-        # width. Height still tracks the row so it's never clipped.
-        return QSize(0, self._box_height())
 
 
 # The answers _ask_stop_or_background gives.
@@ -1033,7 +909,7 @@ class MainWindow(QMainWindow):
         self._enhancements_progress_dialog: Optional[AnimatedProgressDialog] = None
 
         # Apply-to-game dirty tracking (same grey-until-changed pattern as
-        # Generate Enhancements / Save Tag Changes / Apply Owned Tags).
+        # Generate Enhancements / Apply Owned Tags).
         # Starts True (clickable) as the pre-load default -- nothing is
         # loaded yet to compare against. After every load,
         # _refresh_apply_dirty_after_reload (#387) starts a background check
@@ -1089,16 +965,26 @@ class MainWindow(QMainWindow):
         # is exiting, which would bring back the orphaned unforge.exe this
         # flag exists to prevent.
         self._close_committed = False
+        # A tab asked for before the window is first shown, which showEvent
+        # then opens: the error box can open (and offer Show Log) while the
+        # window is still being built. See _open_tab.
+        self._tab_to_open: Optional[int] = None
 
         # #180: when True, the Simple-mode one-button flow is running and the
         # enhancements-generation-finished slot should continue into
         # apply_to_game. Cleared on completion or any failure.
         self._simple_run_active = False
+        # The same for a run the Enhancements tab's Generate started (4.0.1),
+        # which goes on while that tab's "Apply to game when done" is ticked.
+        self._tab_run_active = False
 
         # Import Settings: True while closing for the post-import restart, so
         # closeEvent neither nags about unapplied edits nor autosaves the
         # in-memory user.ini over the files the import just wrote.
         self._suppress_user_ini_autosave = False
+        # Set by an Import Settings that brought the String Editor's columns
+        # back, so that the close does not save this window's over them.
+        self._keep_saved_widths = False
 
         # #157: item names (normalized) that appear in any POTENTIAL BLUEPRINTS
         # list — the rows eligible for the Owned star. Recomputed on each load.
@@ -1136,6 +1022,9 @@ class MainWindow(QMainWindow):
         # MISSION_BLUEPRINT_DESCS_FILE), read again only once the file
         # changes (_mission_bp_descs_key: its path and stat).
         self._bp_names_by_desc: dict = {}
+        # Every blueprint some loaded mission lists, so the ones an [Owned]
+        # tag shows on in the game (4.0.1, _owned_and_listed).
+        self._bp_listed_names: frozenset = frozenset()
         # Each loaded item's live name, its Tag Builder tag included, by its
         # bare name, for the SCO drawer's Show Tag Builder tags (4.0.0).
         self._item_tagged_names: dict = {}
@@ -1279,8 +1168,9 @@ class MainWindow(QMainWindow):
         self.toolbar_container.setLayout(toolbar_layout)
         main_layout.addWidget(self.toolbar_container)
 
+        # Each tab is built here, and added to the tab bar in one block below.
         self.tabs = QTabWidget()
-        self._strings_tab_index = self.tabs.addTab(self.create_strings_tab(), tr("tabs.string_editor"))
+        strings_tab = self.create_strings_tab()
 
         # Config tab
         self.config_tab = ConfigTab()
@@ -1299,19 +1189,18 @@ class MainWindow(QMainWindow):
         self.config_tab.export_settings_requested.connect(self._handle_export_settings)
         self.config_tab.import_settings_requested.connect(self._handle_import_settings)
         self.config_tab.smart_sync_folder_changed.connect(self._on_smart_sync_folder_changed)
-        self._config_tab_index = self.tabs.addTab(self.config_tab, tr("tabs.config"))
 
         # Enhancements tab
         self.enhancements_tab = EnhancementsTab()
         self.enhancements_tab.merge_requested.connect(self.perform_merge_and_reload)
-        self.enhancements_tab.enhancements_pipeline_requested.connect(self._run_enhancements_pipeline)
+        self.enhancements_tab.enhancements_pipeline_requested.connect(self._run_generate_from_tab)
+        self.enhancements_tab.apply_requested.connect(self.apply_to_game)
         self.enhancements_tab.favorite_prefix_changed.connect(self._on_favorite_prefix_changed)
         self.enhancements_tab.category_ticks_changed.connect(self._on_category_ticks_changed)
         self.enhancements_tab.bp_complete_tag_changed.connect(self._recompute_owned)
         self.config_tab.preview_starting.connect(
             self.enhancements_tab.apply_pending_category_changes
         )
-        self._enhancements_tab_index = self.tabs.addTab(self.enhancements_tab, tr("tabs.enhancements"))
 
         # Blueprint Tracker tab (#222: split out of the Enhancements tab)
         self.blueprint_tracker_tab = BlueprintTrackerTab()
@@ -1319,11 +1208,9 @@ class MainWindow(QMainWindow):
         # language, as the load does with the Owned set.
         self.blueprint_tracker_tab.set_name_renamer(self._rename_imported_names)
         self.blueprint_tracker_tab.owned_items_changed.connect(self._recompute_owned)
-        self.blueprint_tracker_tab.scan_logs_requested.connect(self._run_blueprint_log_scan)
         self.blueprint_tracker_tab.apply_owned_requested.connect(self._on_apply_owned_tags_clicked)
-        self._blueprint_tracker_tab_index = self.tabs.addTab(
-            self.blueprint_tracker_tab, tr("tabs.blueprint_tracker")
-        )
+        self.blueprint_tracker_tab.scan_logs_requested.connect(self._run_blueprint_log_scan)
+        self.blueprint_tracker_tab.generate_requested.connect(self._generate_blueprint_list)
         self._bp_log_scan_worker = None
         self._bp_log_scan_progress = None
         self._init_smart_sync()
@@ -1334,27 +1221,45 @@ class MainWindow(QMainWindow):
         self.overlay_tab.overlay_toggled.connect(lambda on: self.sco_btn.setChecked(on))
         self.overlay_tab.options_changed.connect(self._apply_sco_options)
         self.overlay_tab.panel_opacity_changed.connect(self._apply_sco_panel_opacity)
-        # Read game telemetry (#636): the user.cfg lines and the reader.
+        self.overlay_tab.status_wanted.connect(self._show_sco_status)
+        self.overlay_tab.start_mode_changed.connect(self._sync_game_watch)
+        self.overlay_tab.scan_area_requested.connect(self._set_sco_scan_area)
+        self.overlay_tab.scan_area_reset_requested.connect(self._reset_sco_scan_area)
+        self.overlay_tab.sample_requested.connect(self._toggle_sco_sample)
+        self.overlay_tab.own_window_requested.connect(self._set_sco_own_window)
+        self.overlay_tab.watched_changed.connect(self._on_sco_watched_picked)
+        # Enable game telemetry (#636): the user.cfg lines and the reader.
         self.overlay_tab.read_telemetry_toggled.connect(self._on_read_telemetry_toggled)
         self.overlay_tab.readings_changed.connect(self._set_sco_hidden_readings)
+        self.overlay_tab.fill_wanted.connect(self._fill_picture_drawer)
         self.overlay_tab.telemetry_passphrase_changed.connect(self._restart_telemetry_reader)
+        # Tablet view (#654): the drawer's tabs served to this network.
+        self.overlay_tab.tablet_view_toggled.connect(lambda _on: self._sync_tablet_view())
+        self._tablet_view = None
         # The drawer's detached tabs and their saved layouts (#631).
         self.overlay_tab.layout_use_requested.connect(self._use_sco_layout)
         self.overlay_tab.layout_save_requested.connect(self._save_sco_layout)
         self.overlay_tab.layout_arrange_requested.connect(self._arrange_sco_tabs)
         self.overlay_tab.layouts_put_back_requested.connect(self._put_sco_tabs_back)
         self.overlay_tab.layouts_edited.connect(self._on_sco_layouts_edited)
-        self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
+        self._sco_decoder_stopped = False   # the reader gave up (decoder_failed)
+        self._scan_area_picker = None       # open while the scan area is set
+        # Auto start: With Star Citizen (4.0.1), and whether that is what started
+        # the overlay now running.
+        self._game_watch = None
+        self._sco_started_by_game = False
+        self._borderless_read = (None, None)
         # Set while the live watch waits for the first load of strings (#627).
         self._sco_log_waits_for_strings = False
         self._sco_log_worker = None
         # The game telemetry reader (#636, workers.GameTelemetryWorker): runs
-        # while the overlay runs with the Overlay tab's Read game telemetry
+        # while the overlay runs with the Overlay tab's Enable game telemetry
         # switch on, feeding the drawer's Ship, Player and Info tabs.
         self._telemetry_worker = None
+        self._ending_readers: set = set()       # told to stop, and still running
         self._telemetry_status = "off"
         self._telemetry_snapshot = None
         self._telemetry_cfg_failed: list = []
@@ -1392,6 +1297,9 @@ class MainWindow(QMainWindow):
         self._bp_scan_channel = None
         self._bp_scan_new_names = set()
         self._bp_scan_force_rescan = False
+        # Whether this run read any channel's logs (4.0.1): one that failed on
+        # all of them was no scan, so the tab keeps the last one's time.
+        self._bp_scan_read = False
         # #386: True for a run kicked off by the startup auto-scan rather
         # than a manual button click -- read only in _finish_blueprint_scan_
         # queue to swap the completion popups for a status bar message, so a
@@ -1410,11 +1318,20 @@ class MainWindow(QMainWindow):
         self._asks_after_the_job: list = []
 
         self.log_tab = LogTab()
-        self._log_tab_index = self.tabs.addTab(self.log_tab, tr("tabs.log"))
 
-        self._about_tab_index = self.tabs.addTab(self.create_about_tab(), tr("tabs.about"))
-        self._faq_tab_index = self.tabs.addTab(self.create_faq_tab(), tr("tabs.faq"))
-        self._legal_tab_index = self.tabs.addTab(self.create_legal_tab(), tr("tabs.legal"))
+        # The tab bar, left to right. Advanced opens on the first tab (see
+        # _apply_ui_mode), so the Overlay tab comes first. About, FAQ and Legal
+        # are not tabs: the More menu opens each as a side panel (show_document).
+        self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
+        self._enhancements_tab_index = self.tabs.addTab(
+            self.enhancements_tab, tr("tabs.enhancements")
+        )
+        self._blueprint_tracker_tab_index = self.tabs.addTab(
+            self.blueprint_tracker_tab, tr("tabs.blueprint_tracker")
+        )
+        self._strings_tab_index = self.tabs.addTab(strings_tab, tr("tabs.string_editor"))
+        self._config_tab_index = self.tabs.addTab(self.config_tab, tr("tabs.config"))
+        self._log_tab_index = self.tabs.addTab(self.log_tab, tr("tabs.log"))
 
         # Error-dialog handler: surfaces ERROR/CRITICAL log records as a
         # modal QMessageBox so users see failures without having to open
@@ -1466,10 +1383,17 @@ class MainWindow(QMainWindow):
         self._ensure_help_dock()
         self.help_dock.hide()
 
-        # Editor side-panel — same eager-create rationale as the help dock:
-        # restoreState only remembers docks that exist with a stable
-        # objectName at restore time. Hidden by default so first-launch
-        # users aren't surprised.
+        # About, FAQ and Legal — same eager-create rationale as the help dock.
+        self._document_docks: dict[str, QDockWidget] = {}
+        self.about_browser, self.faq_browser, self.legal_browser = (
+            self._add_document_panel(name) for name in self._DOCUMENTS)
+        self._render_about_html()
+        self._render_faq_html()
+        self._render_legal_html()
+
+        # The String Editor's popped-out editor — same eager-create rationale
+        # as the help dock: restoreState only remembers docks that exist with
+        # a stable objectName at restore time. Hidden: it opens in its tab.
         self._ensure_editor_dock()
         self.editor_dock.hide()
 
@@ -1493,19 +1417,24 @@ class MainWindow(QMainWindow):
         """Switch between the Simple and Advanced views and persist the choice (#180).
 
         Simple shows the one-button page and hides the advanced toolbar +
-        preview; Advanced restores the full tabbed UI. Safe to call before or
-        after the window is shown.
+        preview; Advanced restores the full tabbed UI, on its first tab (a
+        jump to another picks it after this, see _open_tab). Safe to call
+        before or after the window is shown.
         """
         if mode not in (AppSettings.UI_MODE_SIMPLE, AppSettings.UI_MODE_ADVANCED):
             mode = AppSettings.UI_MODE_SIMPLE
 
         simple = mode == AppSettings.UI_MODE_SIMPLE
+        if not simple:
+            self.tabs.setCurrentIndex(0)
         # Plain visibility, which is the whole mechanism: the hidden page's
         # layout item is empty, so it contributes nothing to the window's
         # size hint and the visible one takes the stretch and centres itself.
         self.simple_page.setVisible(simple)
         self.tabs.setVisible(not simple)
         self.toolbar_container.setVisible(not simple)
+        if simple:
+            self._hide_tab_docks()
         AppSettings.set_ui_mode(mode)
         # Resize to suit the new view on a live switch. At startup the window
         # isn't shown yet (isVisible() is False) — showEvent applies the
@@ -1513,6 +1442,27 @@ class MainWindow(QMainWindow):
         # exercise the swap without the sizing helper.
         if self.isVisible():
             self._size_window_for_mode(mode)
+
+    def _hide_tab_docks(self) -> None:
+        """Close the side panels that go with the tabs. About, FAQ and Legal, as
+        their own tabs did: the More menu that opens and closes them is hidden
+        with the tabs. And the String Editor's editor, whose rows are in one."""
+        for dock in (*self._document_docks.values(), self.editor_dock):
+            dock.hide()
+
+    def _open_tab(self, index: int) -> None:
+        """Show a tab, whatever hides it: the taskbar, the tray (Minimize to
+        Tray) or Simple mode, whose page stands in for the tabs."""
+        if self._close_committed:
+            return  # a window that is closing stays closed
+        if not getattr(self, "_initial_size_applied", False):
+            self._tab_to_open = index  # not on screen yet: showEvent opens it
+            return
+        if self.isMinimized() or not self.isVisible():
+            self._tray.restore()
+        if self.tabs.isHidden():
+            self._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
+        self.tabs.setCurrentIndex(index)
 
     def _size_window_for_mode(self, mode: str) -> None:
         """Size the window to suit the active view (#180 follow-up).
@@ -1616,6 +1566,10 @@ class MainWindow(QMainWindow):
         deliberately generous margin against that, at the cost of a few
         pixels of window size nobody will notice.
         """
+        # A side panel hidden just now (Legal, say, see _apply_ui_mode) has not
+        # given its room back to the central widget yet, and would be taken
+        # for chrome.
+        self.layout().activate()
         central = self.centralWidget()
         chrome_w = self.width() - central.width()
         chrome_h = self.height() - central.height()
@@ -1639,16 +1593,6 @@ class MainWindow(QMainWindow):
         button_layout.addWidget(self.apply_btn)
         self._set_apply_btn_dirty(self._apply_dirty)
 
-        # Editor: toggles the side-docked String Editor for editing long
-        # values comfortably. Shares the 'open' info-action role so it pairs
-        # visually with Help/Tutorial as a panel-toggle.
-        self.editor_btn = QPushButton(tr("toolbar.editor_btn"))
-        self.editor_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
-        self.editor_btn.setCheckable(True)
-        self.editor_btn.setToolTip(tr("toolbar.editor_tooltip"))
-        self.editor_btn.clicked.connect(self.show_editor_dock)
-        button_layout.addWidget(self.editor_btn)
-
         self.help_btn = QPushButton(tr("toolbar.help_btn"))
         self.help_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
         self.help_btn.setCheckable(True)
@@ -1664,7 +1608,7 @@ class MainWindow(QMainWindow):
 
         # Smart Citizen Overlay (SCO): toggles the over-the-game windows and
         # the live Game.log blueprint watcher.
-        self.sco_btn = QPushButton(tr("toolbar.sco_btn"))
+        self.sco_btn = QPushButton(tr("overlay.start_btn"))
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
         self.sco_btn.setCheckable(True)
         self.sco_btn.setToolTip(tr("toolbar.sco_tooltip"))
@@ -1724,6 +1668,21 @@ class MainWindow(QMainWindow):
             lambda: self._apply_ui_mode(AppSettings.UI_MODE_SIMPLE),
         )
         self._action_switch_to_simple.setToolTip(tr("toolbar.switch_to_simple_tooltip"))
+        more_menu.addSeparator()
+        # This version's What's New, at any time (4.1.0). Greyed out in a
+        # build with no notes bundled.
+        self._action_whats_new = more_menu.addAction(
+            tr("dialogs.whats_new_title"), self.show_whats_new
+        )
+        self._action_whats_new.setToolTip(tr("toolbar.whats_new_tooltip"))
+        self._action_whats_new.setEnabled(
+            bool(bundled_release_notes(get_base_version())))
+        # Tabs before 4.0.1: read once in a while, so they left the tab bar.
+        self._document_actions = {
+            name: more_menu.addAction(
+                tr(f"tabs.{name}"), lambda _checked=False, n=name: self.show_document(n))
+            for name in self._DOCUMENTS
+        }
 
         self.more_btn = QPushButton(tr("toolbar.more_btn"))
         self.more_btn.setStyleSheet(f"background-color: {get_button_color('clear')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
@@ -1736,96 +1695,6 @@ class MainWindow(QMainWindow):
         layout.addLayout(button_layout)
 
         return layout
-
-    def create_string_filter_row(self) -> QHBoxLayout:
-        """Create the String Editor's filter row (category/status/search
-        toggles). Lives on the strings tab itself (not the shared toolbar)
-        so it's only visible while that tab is active."""
-        filter_layout = QHBoxLayout()
-
-        self._category_label = QLabel(tr("filters.category_label"))
-        filter_layout.addWidget(self._category_label)
-        self.category_combo = QComboBox()
-        self.category_combo.setMinimumWidth(200)
-        self.category_combo.setToolTip(tr("filters.category_tooltip"))
-        self.category_combo.currentTextChanged.connect(self.apply_filters)
-        filter_layout.addWidget(self.category_combo)
-
-        self._status_label = QLabel(tr("filters.status_label"))
-        filter_layout.addWidget(self._status_label)
-        self.status_combo = QComboBox()
-        # userData stores the English internal value used by the filter engine;
-        # display text is translated so the label localizes without breaking comparisons.
-        self.status_combo.addItem(tr("filters.status_all"), userData="All")
-        for _internal in STATUS_FILTER_KEYS:
-            self.status_combo.addItem(status_filter_label(_internal), userData=_internal)
-        self.status_combo.setMaximumWidth(120)
-        self.status_combo.setToolTip(tr("filters.status_tooltip"))
-        self.status_combo.currentTextChanged.connect(self.apply_filters)
-        filter_layout.addWidget(self.status_combo)
-
-        self.hide_unmodified_check = QCheckBox(tr("filters.hide_unmodified"))
-        self.hide_unmodified_check.setToolTip(tr("filters.hide_unmodified_tooltip"))
-        self.hide_unmodified_check.stateChanged.connect(self.apply_filters)
-        filter_layout.addWidget(self.hide_unmodified_check)
-
-        # #329: narrows the table to ONLY ship/vehicle name rows -- the exact
-        # set the favorite prefix + ASOP sort-order mechanism reads. Ship
-        # descriptions share the "Ships" category but have no equivalent
-        # in-game behavior, and every other category is irrelevant when
-        # you're picking ASOP favorites, so both are hidden. Placed before
-        # Favorites Only per the report, since the two are meant to be used
-        # together.
-        #
-        # The label reads "Ship/Vehicle Names Only", NOT "Ship & Vehicle ...":
-        # Qt reads "&" in a widget label as a mnemonic marker, so the
-        # ampersand is swallowed and the following letter renders underlined
-        # ("Ship Vehicle Names Only" with a stray accelerator). Escaping it
-        # as "&&" would work but reads badly in the i18n files, so the slash
-        # form is used instead. Same applies to any translation of this key.
-        self.ship_vehicle_names_only_check = QCheckBox(tr("filters.ship_vehicle_names_only"))
-        self.ship_vehicle_names_only_check.setToolTip(tr("filters.ship_vehicle_names_only_tooltip"))
-        self.ship_vehicle_names_only_check.stateChanged.connect(self.apply_filters)
-        filter_layout.addWidget(self.ship_vehicle_names_only_check)
-
-        self.favorites_only_check = QCheckBox(tr("filters.favorites_only"))
-        self.favorites_only_check.setToolTip(tr("filters.favorites_only_tooltip"))
-        self.favorites_only_check.stateChanged.connect(self.apply_filters)
-        filter_layout.addWidget(self.favorites_only_check)
-
-        # #156: isolate blueprint missions. BP Titles keeps title rows tagged
-        # [BP]/[BP?]; BP Descriptions keeps bodies with a POTENTIAL BLUEPRINTS
-        # section. Checking both shows either.
-        self.bp_titles_check = QCheckBox(tr("filters.bp_titles_only"))
-        self.bp_titles_check.setToolTip(tr("filters.bp_titles_only_tooltip"))
-        self.bp_titles_check.stateChanged.connect(self.apply_filters)
-        filter_layout.addWidget(self.bp_titles_check)
-
-        self.bp_descs_check = QCheckBox(tr("filters.bp_descs_only"))
-        self.bp_descs_check.setToolTip(tr("filters.bp_descs_only_tooltip"))
-        self.bp_descs_check.stateChanged.connect(self.apply_filters)
-        filter_layout.addWidget(self.bp_descs_check)
-
-        self.grouped_sort_btn = QPushButton(tr("filters.group_sort_btn"))
-        self.grouped_sort_btn.setToolTip(tr("filters.group_sort_tooltip"))
-        self.grouped_sort_btn.setMaximumWidth(100)
-        self.grouped_sort_btn.clicked.connect(self._on_grouped_sort)
-        filter_layout.addWidget(self.grouped_sort_btn)
-
-        self.clear_filters_btn = QPushButton(tr("filters.clear_filters_btn"))
-        self.clear_filters_btn.setMaximumWidth(100)
-        self.clear_filters_btn.setToolTip(tr("filters.clear_filters_tooltip"))
-        self.clear_filters_btn.clicked.connect(self.clear_filters)
-        filter_layout.addWidget(self.clear_filters_btn)
-
-        self.copy_filtered_btn = QPushButton(tr("filters.copy_filtered_btn"))
-        self.copy_filtered_btn.setMaximumWidth(100)
-        self.copy_filtered_btn.setToolTip(tr("filters.copy_filtered_tooltip"))
-        self.copy_filtered_btn.clicked.connect(self.copy_filtered_to_clipboard)
-        filter_layout.addWidget(self.copy_filtered_btn)
-
-        filter_layout.addStretch()
-        return filter_layout
 
     def create_footer(self) -> QGridLayout:
         """Create the footer: Osiris DevWorks and Discord on the left, the
@@ -2045,8 +1914,7 @@ class MainWindow(QMainWindow):
 
     def open_paypal_donation(self, event):
         """Open PayPal donation link in browser."""
-        paypal_url = "https://www.paypal.com/ncp/payment/YAWXHMGZH8T76"
-        QDesktopServices.openUrl(QUrl(paypal_url))
+        open_donation_page()
 
     # ── App self-update ─────────────────────────────────────────────────────
 
@@ -2292,7 +2160,31 @@ class MainWindow(QMainWindow):
             QDesktopServices.openUrl(QUrl(self._latest_release_url))
 
     def create_strings_tab(self) -> QWidget:
-        """Create strings table tab."""
+        """Create the String Editor tab: the filters across the top, then the
+        strings with the editor beside them. The strings show as a list, a
+        ship, an item or a mission on each row, or as the full table, a string
+        on each (4.0.1)."""
+        # The string in the editor, as an index into self.entries and as the
+        # key that finds it again after a reload, and which of a row's strings
+        # was last picked there.
+        self._editing: Optional[int] = None
+        self._editing_key = ""
+        self._picked_part = PART_NAME
+        self._typing = False            # the change being made comes from the editor's text box
+        self._picking = False           # a row is being picked by us, not by the user
+        self._row_menu: Optional[QMenu] = None      # the right-click menu while it is open
+        self._ship_names: list = []     # the entries that are the name of a ship
+        self._shown_strings = 0         # how many strings the filters let through
+        # Runs out once the user stops making edits: they are saved then, and
+        # counted on the filters.
+        self._edits_timer = QTimer(self)
+        self._edits_timer.setSingleShot(True)
+        self._edits_timer.setInterval(self._EDITS_PAUSE_MS)
+        self._edits_timer.timeout.connect(self._on_edits_pause)
+        self._edits_backed_up = False   # user.ini as it was before them is among the snapshots
+        self._edited_states: dict = {}  # the state each edited string was counted with
+        self._counts_are_old = False
+
         widget = QWidget()
         layout = QVBoxLayout(widget)
         # Zero margins so the table's own scrollbars land flush against the
@@ -2302,91 +2194,29 @@ class MainWindow(QMainWindow):
         # tab's bars and make them look misplaced next to the others. The
         # inset is re-applied per-row below so only the table goes flush.
         layout.setContentsMargins(0, 0, 0, 0)
+        # The other tabs' background, which the scroll area each sits in gives
+        # them (theme.host_in_scroll_area).
+        widget.setAutoFillBackground(True)
 
-        # Rendered-preview pane: shows the currently-selected row's effective
-        # value (custom override if present, else the merged baseline) with
-        # the game's EM3/EM4/~mission(...) tokens translated into styled HTML
-        # so mission and journal blocks read like in-game text instead of
-        # wall-of-tag. Lives here (not the shared toolbar) so it's only
-        # visible while the String Editor tab is active.
-        self.preview_pane = QTextBrowser()
-        self.preview_pane.setReadOnly(True)
-        self.preview_pane.setOpenExternalLinks(False)
-        self.preview_pane.setPlaceholderText(tr("strings_tab.preview_placeholder"))
-        # 220, not the original 420 (#349). A minimum here is a floor on the
-        # whole central widget, and QMainWindow refuses to grow a dock past
-        # the point where the central widget would breach it — so every extra
-        # pixel demanded here is a pixel the Help and Test Plan docks can
-        # never occupy. At 420 the filter+preview row's minimum came to
-        # ~1026px, leaving a 1280-wide window only ~254px of dock: too narrow
-        # to read Help in. 220 still shows a comfortable phrase of the
-        # rendered preview and hands ~180px back to the docks at every window
-        # size; the pane keeps its own scrollbar for anything longer.
-        self.preview_pane.setMinimumWidth(220)
-        # Capped so the row doesn't inflate when there's slack vertical space
-        # to redistribute (the post-1.3.0 Config / Enhancements gap bug —
-        # QTextBrowser's default Expanding vertical sizePolicy let the pane
-        # grow to its old 200px ceiling). The Preferred sizePolicy prevents
-        # the greedy expansion; the cap is a belt-and-braces upper bound and
-        # answers "how many lines of preview do I want at most." 60 fits
-        # ~2–3 lines of rendered HTML; anything longer (mission journals,
-        # multi-line descriptions) overflows into the built-in scrollbar
-        # rather than growing the pane.
-        self.preview_pane.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Preferred)
-        self.preview_pane.setMaximumHeight(PREVIEW_PANE_HEIGHT)
-
-        # Filter row: category/status/search toggles. Lives here (not the
-        # shared toolbar) so it's only visible while this tab is active.
-        filter_row_widget = QWidget()
-        filter_row_widget.setLayout(self.create_string_filter_row())
-        # Experiment: this row's ~10 unwrapped controls (label/combo/5
-        # checkboxes/3 buttons) sum to a natural minimum width well past
-        # 1300px -- never a problem before (showMaximized() ignores
-        # minimum-size floors), but now that the whole window is wrapped in
-        # a QScrollArea (see setup_ui) that width was propagating all the
-        # way up and forcing either an outer scrollbar or a squeeze on any
-        # narrower screen. Giving the row its own horizontal-only scroll
-        # area contains the overflow right here, the same way the table
-        # already contains its own column overflow, instead of it leaking
-        # into the rest of the window. See SingleRowScrollArea for why a
-        # plain QScrollArea can't be used as-is.
-        # matched_height: the row's own content only needs ~56px, but the
-        # preview pane beside it is 60 — pad the box out to match so the
-        # two line up instead of the row sitting 4px short.
-        filter_row_scroll = SingleRowScrollArea(matched_height=PREVIEW_PANE_HEIGHT)
-        filter_row_scroll.setWidget(filter_row_widget)
-
-        filter_and_preview_row = QHBoxLayout()
-        filter_and_preview_row.setSpacing(12)
-        # Re-apply the page inset this row alone: the page itself is now
-        # zero-margin (so the table can go flush to the tab edges), but the
-        # filter row and preview pane should stay visually inset exactly as
-        # before. No bottom margin -- the layout spacing already separates
-        # this row from the table.
-        filter_and_preview_row.setContentsMargins(9, 9, 9, 0)
-        # No stretch on the filter row (unlike the preview pane): a stretch
-        # factor makes QHBoxLayout split the width by ratio and ignore
-        # sizeHint entirely, which squeezed the row below its natural width
-        # and clipped the trailing buttons. At stretch 0 it takes exactly
-        # the width it needs and the preview pane absorbs the rest --
-        # matching the pre-wrapper behaviour, where the row's own minimum
-        # width served as that floor. Extra width would be wasted on this
-        # row anyway: create_string_filter_row ends in addStretch(), so
-        # anything past its natural width is empty space.
-        filter_and_preview_row.addWidget(filter_row_scroll)
-        filter_and_preview_row.addWidget(self.preview_pane, 1)
-        layout.addLayout(filter_and_preview_row)
+        self.string_filters = StringFilterBar()
+        self.string_filters.changed.connect(self.apply_filters)
+        self.string_filters.clear_requested.connect(self.clear_filters)
+        self.string_filters.view_picked.connect(self._on_string_view_picked)
+        self.string_filters.group_sort_requested.connect(self._on_grouped_sort)
+        # The page itself is zero-margin (so the table can go flush to the tab
+        # edges), so the filters get their inset here.
+        filters = QVBoxLayout()
+        filters.setContentsMargins(9, 9, 9, 0)
+        filters.addWidget(self.string_filters)
+        layout.addLayout(filters)
 
         # Model
         self._model = StringTableModel(self)
-        # Single chokepoint for instant cross-pane sync: every code path that
-        # mutates an entry (inline edit, favorite toggle, editor-dock edit,
-        # reset-to-original, …) ends up emitting dataChanged on the model.
-        # Subscribing here means the preview pane and the editor dock both
-        # track those edits live without each mutator having to know which
-        # other surfaces to nudge.
-        self._model.dataChanged.connect(self._on_model_data_changed)
-        # Every change to a string, on a row or not, is saved after a pause.
+        # Single chokepoint for instant sync: every code path that mutates an
+        # entry (inline edit, favorite toggle, the editor, reset-to-original,
+        # …) ends up emitting entry_changed on the model. Subscribing here
+        # means the list and the editor both track those edits live without
+        # each mutator having to know which other surfaces to nudge.
         self._model.entry_changed.connect(self._on_entry_changed)
 
         # Table view
@@ -2416,6 +2246,9 @@ class MainWindow(QMainWindow):
         # Table settings
         self.table.setAlternatingRowColors(True)
         self.table.setSortingEnabled(True)
+        # After the sort itself, which setSortingEnabled connected.
+        self.filter_header.sortIndicatorChanged.connect(
+            lambda _column, _order: self._pick_editing_row())
         # Smooth horizontal scrolling. Qt's default ScrollPerItem moves a whole
         # column per step, which with wide value columns is a huge jump --
         # measured 300px per step, the scrollbar offering only 7 positions
@@ -2434,7 +2267,8 @@ class MainWindow(QMainWindow):
         self.table.horizontalScrollBar().setSingleStep(HORIZONTAL_SCROLL_STEP)
         self.table.setSelectionBehavior(QAbstractItemView.SelectionBehavior.SelectRows)
         self.table.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        self.table.customContextMenuRequested.connect(self.show_context_menu)
+        self.table.customContextMenuRequested.connect(
+            lambda position: self.show_context_menu(self.table, position))
 
         # Hide row numbers
         self.table.verticalHeader().setVisible(False)
@@ -2470,30 +2304,136 @@ class MainWindow(QMainWindow):
         # Double-click: copy Current Value → Custom Value and open for edit
         self.table.doubleClicked.connect(self._on_cell_double_clicked)
 
-        # Status label sits ABOVE the table, not below it. Anything below the
-        # view stops that view's horizontal scrollbar reaching the tab's
-        # bottom edge, which is what put this tab's bar on a different line
-        # from every other tab's. Word-wrapped so a long "Showing N of M"
-        # (or a long translation of it) can't become a width floor on the
-        # page the way the old fixed-width label could.
-        self.table_status_label = QLabel(tr("strings_tab.no_data"))
-        self.table_status_label.setWordWrap(True)
-        self.table_status_label.setContentsMargins(9, 2, 9, 2)
-        layout.addWidget(self.table_status_label)
-
         # No frame: the three scroll-area tabs are already NoFrame, and the
         # 1px border is the last thing that would offset this tab's bars
         # from theirs.
         self.table.setFrameShape(QFrame.Shape.NoFrame)
-        layout.addWidget(self.table)
-
         # Hook selection after the model is attached so selectionModel() exists.
-        # Drives the top-right preview pane created in setup_ui().
-        self.table.selectionModel().currentRowChanged.connect(
-            self._on_preview_row_changed
-        )
+        self.table.selectionModel().currentRowChanged.connect(self._on_table_row_changed)
 
+        # The two views in the order of AppSettings.STRING_VIEWS. Each has the
+        # same strings, filters and editor.
+        self._string_views = QStackedWidget()
+        self._string_views.addWidget(self._create_string_list())
+        self._string_views.addWidget(self.table)
+        rows = QWidget()
+        rows_layout = QVBoxLayout(rows)
+        rows_layout.setContentsMargins(0, 0, 0, 0)
+        rows_layout.addLayout(self._create_string_line())
+        rows_layout.addWidget(self._string_views, 1)
+
+        self.string_editor = StringEditorPanel()
+        self.string_editor.text_edited.connect(self._on_editor_text)
+        self.string_editor.reset_requested.connect(self._reset_in_editor)
+        self.string_editor.part_picked.connect(self._on_editor_part_picked)
+        self.string_editor.favorite_toggled.connect(lambda: self.toggle_favorite(self._editing))
+        self.string_editor.order_picked.connect(self._on_editor_order_picked)
+        self.string_editor.copy_key_requested.connect(lambda: self.copy_key(self._editing))
+        self.string_editor.pop_out_requested.connect(self.pop_out_editor)
+        # Where it stands in the tab. While it is popped out this is hidden,
+        # and the strings have the width.
+        self._editor_place = QWidget()
+        place = QVBoxLayout(self._editor_place)
+        place.setContentsMargins(0, 0, 9, 9)
+        place.addWidget(self.string_editor)
+
+        self._string_split = QSplitter(Qt.Orientation.Horizontal)
+        self._string_split.setChildrenCollapsible(False)
+        self._string_split.setHandleWidth(10)
+        self._string_split.addWidget(rows)
+        self._string_split.addWidget(self._editor_place)
+        for i, share in enumerate(self._STRING_SPLIT):
+            self._string_split.setStretchFactor(i, share // 10)
+        self._user_string_split: list = AppSettings.get_string_editor_split()
+        self._string_split.setSizes(self._user_string_split or self._STRING_SPLIT)
+        self._string_split.splitterMoved.connect(self._on_string_split_moved)
+        layout.addWidget(self._string_split, 1)
+        self._inset_strings(beside_editor=True)
+
+        self._show_string_view(AppSettings.get_string_view())
+        self._show_loaded_strings()
         return widget
+
+    # How the strings and the editor share the tab until the user drags the
+    # line between them, in pixels that Qt scales to the width there is. Less
+    # than the two need at the least would count for nothing.
+    _STRING_SPLIT = [650, 350]
+
+    def _inset_strings(self, beside_editor: bool) -> None:
+        """The margins of the list and of the line above it. On the right there
+        are none beside the editor: the gap to that is the one to drag."""
+        right = 0 if beside_editor else 9
+        self._list_box.setContentsMargins(9, 0, right, 9)
+        self._string_line.setContentsMargins(9, 2, right, 2)
+
+    def _create_string_list(self) -> QWidget:
+        """The list, with the page's inset around it. It has no horizontal bar
+        that would have to stand on the tab's own edge, as the table's does."""
+        self._list_model = StringListModel(self)
+        self.string_list = StringListView(self._list_model)
+        self.string_list.set_name_width(AppSettings.get_string_name_width())
+        self.string_list.selectionModel().currentRowChanged.connect(self._on_list_row_changed)
+        self.string_list.pressed.connect(self._on_list_cell_pressed)
+        self.string_list.clicked.connect(self._on_list_cell_clicked)
+        # Enter, or a double-click.
+        self.string_list.activated.connect(self._on_list_cell_activated)
+        self.string_list.customContextMenuRequested.connect(
+            lambda position: self.show_context_menu(self.string_list, position))
+        self.string_list.horizontalHeader().sortIndicatorChanged.connect(
+            self._on_list_heading_picked)
+        page = QWidget()
+        self._list_box = QVBoxLayout(page)
+        self._list_box.addWidget(self.string_list)
+        return page
+
+    def _create_string_line(self) -> QHBoxLayout:
+        """The line above the strings: how many show, the list's order (the
+        table's headings are its own) and Copy Filtered."""
+        # ABOVE the table, not below it. Anything below the view stops that
+        # view's horizontal scrollbar reaching the tab's bottom edge, which is
+        # what put this tab's bar on a different line from every other tab's.
+        # Word-wrapped so a long "Showing N of M" (or a long translation of
+        # it) can't become a width floor on the page the way the old
+        # fixed-width label could.
+        self.table_status_label = QLabel()
+        self.table_status_label.setWordWrap(True)
+        self._sort_label = QLabel()
+        self.string_sort = NoScrollComboBox()
+        # As wide as its longest word in any language, not in the first it showed.
+        self.string_sort.setSizeAdjustPolicy(
+            NoScrollComboBox.SizeAdjustPolicy.AdjustToContents)
+        for how in self._SORT_LABELS:
+            self.string_sort.addItem("", userData=how)
+        self.string_sort.activated.connect(self._on_string_sort_picked)
+        self._sort_box = QWidget()
+        sort = QHBoxLayout(self._sort_box)
+        sort.setContentsMargins(0, 0, 0, 0)
+        sort.addWidget(self._sort_label)
+        sort.addWidget(self.string_sort)
+        self.copy_filtered_btn = QPushButton()
+        self.copy_filtered_btn.clicked.connect(self.copy_filtered_to_clipboard)
+        # These go on two lines for the same reason.
+        right = QWidget()
+        wrap = WrapLayout(right)
+        for part in (self._sort_box, self.copy_filtered_btn):
+            wrap.addWidget(part)
+        self._string_line = line = QHBoxLayout()
+        line.addWidget(self.table_status_label, 1)
+        line.addWidget(right)
+        self._retranslate_string_line()
+        return line
+
+    _SORT_LABELS = {SORT_BEST: "strings_tab.sort_best", SORT_NAME: "strings_tab.sort_name",
+                    SORT_KEY: "strings_tab.col_key"}
+
+    def _retranslate_string_line(self) -> None:
+        """The texts of the line above the strings."""
+        self._sort_label.setText(tr("strings_tab.sort_label"))
+        for i, key in enumerate(self._SORT_LABELS.values()):
+            self.string_sort.setItemText(i, tr(key))
+        self._name_picked_heading()
+        self.copy_filtered_btn.setText(tr("filters.copy_filtered_btn"))
+        self.copy_filtered_btn.setToolTip(tr("filters.copy_filtered_tooltip"))
 
     # The pre-Interactive sizing modes. Kept as data because
     # _apply_default_column_layout replays them to recompute the default
@@ -2580,9 +2520,9 @@ class MainWindow(QMainWindow):
     def _reset_window_proportions(self) -> None:
         """Put every persisted size back to how a fresh install looks.
 
-        Covers the three things this app remembers about layout: the window's
-        own geometry, the dock/toolbar arrangement, and the String Editor's
-        column widths. Deliberately does not touch anything else -- game
+        Covers what this app remembers about layout: the window's own
+        geometry, the dock/toolbar arrangement, and the String Editor's column
+        widths and editor. Deliberately does not touch anything else -- game
         paths, language, owned blueprints and localization data are all left
         alone, and the confirmation text says so.
         """
@@ -2607,6 +2547,11 @@ class MainWindow(QMainWindow):
         # be recomputed again, and keeps it tracking the window afterwards.
         self._user_resized_columns = False
         self._apply_default_column_layout()
+        # The editor back in its tab, at its own width.
+        self._place_editor_panel()
+        self._user_string_split = []
+        self._string_split.setSizes(self._STRING_SPLIT)
+        self.string_list.set_name_width(0)
 
         # Window: with the saved geometry gone, fall back to the mode-driven
         # default (Advanced maximizes, Simple shrinks to fit). Clearing the
@@ -2679,7 +2624,7 @@ class MainWindow(QMainWindow):
         # about 70 ms with 90,000 strings.
         for column, words in (
                 (COL_CATEGORY, {category_label(c) for c in {e.category for e in self.entries}}),
-                (COL_STATUS, {status_label(status) for status in STATUS_LABEL_KEYS})):
+                (COL_STATUS, {status_label(status) for status in STATUSES})):
             hints[column] = max(hints[column], widest_text(self.table, words))
         self._section_hint_cache = hints
         return list(hints)
@@ -2715,25 +2660,42 @@ class MainWindow(QMainWindow):
             self._apply_default_column_layout()
         return super().eventFilter(obj, event)
 
-    def create_about_tab(self) -> QWidget:
-        """Create about tab."""
-        widget = QWidget()
-        layout = QVBoxLayout(widget)
-        # A QTextBrowser is already a QAbstractScrollArea filling the tab, so
-        # it must never be wrapped in a QScrollArea (that double-nests the
-        # bars). Zeroing the margins is what puts its own bar at the tab
-        # edge, in line with every other tab.
-        layout.setContentsMargins(0, 0, 0, 0)
+    # The documents the More menu opens as side panels, in its order. Each is
+    # called by its ``tabs.<name>`` text, since all three were tabs until 4.0.1.
+    _DOCUMENTS = ("about", "faq", "legal")
 
-        self.about_browser = QTextBrowser()
-        self.about_browser.setFrameShape(QFrame.Shape.NoFrame)
-        self.about_browser.setOpenExternalLinks(True)
-        self._render_about_html()
-        layout.addWidget(self.about_browser)
-        return widget
+    def _add_document_panel(self, name: str) -> QTextBrowser:
+        """Build the closed side panel of one of _DOCUMENTS and return the
+        browser in it, which its _render_*_html fills."""
+        dock = self._new_side_dock(tr(f"tabs.{name}"), f"{name}Dock")
+        browser = QTextBrowser(dock)
+        browser.setOpenExternalLinks(True)
+        dock.setWidget(browser)
+        self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
+        dock.hide()
+        self._document_docks[name] = dock
+        return browser
+
+    def show_document(self, name: str) -> None:
+        """Toggle one of _DOCUMENTS (the toolbar's More menu). They take turns
+        in one place, as their tabs did, so one that opens docked closes the
+        one that is, and takes over its height beside any other panel. One
+        pulled out into a window of its own is left out of that."""
+        dock = self._document_docks[name]
+        column, heights = [], []
+        if not dock.isVisible() and not dock.isFloating():
+            for other in self._document_docks.values():
+                if other.isVisible() and not other.isFloating():
+                    if self.dockWidgetArea(other) == self.dockWidgetArea(dock):
+                        heights = [d.height() for d in self._docks_beside(other)]
+                        column = [dock if d is other else d for d in self._docks_beside(other)]
+                    other.hide()
+        self._toggle_text_dock(dock)
+        if column:
+            self.resizeDocks(column, heights, Qt.Orientation.Vertical)
 
     def _render_about_html(self):
-        """(Re)render the About tab HTML using the current palette. Also
+        """(Re)render the About panel's HTML using the current palette. Also
         force the browser's palette to match so its chrome (viewport bg,
         scrollbars) tracks the theme — widget-local palette can otherwise
         lag behind QApplication.setPalette."""
@@ -2816,9 +2778,8 @@ class MainWindow(QMainWindow):
             box.addButton(tr("dialogs.dismiss_btn"), QMessageBox.ButtonRole.AcceptRole)
             box.exec()
             if box.clickedButton() is show_log_btn:
-                log_idx = self.tabs.indexOf(self.log_tab)
-                if log_idx >= 0:
-                    self.tabs.setCurrentIndex(log_idx)
+                self._open_tab(self._log_tab_index)
+                self.log_tab.show_error(message)
         finally:
             self._error_dialog_showing = False
             self._last_error_dialog_time = time.monotonic()
@@ -2829,26 +2790,10 @@ class MainWindow(QMainWindow):
             if follow_up is not None and not self._close_committed:
                 follow_up()
 
-    def create_faq_tab(self) -> QWidget:
-        """Create the FAQ tab (#152). Content lives in docs/FAQ.md (bundled
-        into the frozen build via SmartCitizen.spec and build_exe.py) and
-        renders through the same markdown_to_html pipeline as About/Legal so
-        theme swaps recolor it consistently."""
-        widget = QWidget()
-        layout = QVBoxLayout(widget)
-        # See create_about_tab: the browser is its own scroll area, so zero
-        # margins (not a wrapper) are what align its bar with the other tabs.
-        layout.setContentsMargins(0, 0, 0, 0)
-        self.faq_browser = QTextBrowser()
-        self.faq_browser.setFrameShape(QFrame.Shape.NoFrame)
-        self.faq_browser.setOpenExternalLinks(True)
-        self._render_faq_html()
-        layout.addWidget(self.faq_browser)
-        return widget
-
     def _render_faq_html(self):
-        """(Re)render the FAQ tab HTML. Mirrors _render_legal_html (sans badge);
-        force the browser palette to track the theme for live theme swaps."""
+        """(Re)render the FAQ panel's HTML (#152). Mirrors _render_legal_html
+        (sans badge); force the browser palette to track the theme for live
+        theme swaps."""
         from PyQt6.QtWidgets import QApplication
         self.faq_browser.setPalette(QApplication.palette())
         try:
@@ -2863,27 +2808,8 @@ class MainWindow(QMainWindow):
                 f"<p style='color: gray;'>{str(e)}</p>"
             )
 
-    def create_legal_tab(self) -> QWidget:
-        """Create the Legal tab — CIG community-content compliance, license
-        notices, privacy/data disclosure, and AI-use statement. Content lives
-        in docs/LEGAL.md (bundled into the frozen build via
-        SmartCitizen.spec) and renders through the same markdown_to_html
-        pipeline as About and Help so theme swaps recolor it consistently.
-        """
-        widget = QWidget()
-        layout = QVBoxLayout(widget)
-        # See create_about_tab: the browser is its own scroll area, so zero
-        # margins (not a wrapper) are what align its bar with the other tabs.
-        layout.setContentsMargins(0, 0, 0, 0)
-        self.legal_browser = QTextBrowser()
-        self.legal_browser.setFrameShape(QFrame.Shape.NoFrame)
-        self.legal_browser.setOpenExternalLinks(True)
-        self._render_legal_html()
-        layout.addWidget(self.legal_browser)
-        return widget
-
     def _render_legal_html(self):
-        """(Re)render the Legal tab HTML. Mirrors _render_about_html — force
+        """(Re)render the Legal panel's HTML. Mirrors _render_about_html — force
         the browser palette to track the current theme so the viewport
         background and scrollbar chrome update on live theme swap.
 
@@ -2952,6 +2878,17 @@ class MainWindow(QMainWindow):
         else:
             logger.debug(f"Cache file not found: {cache_file}. Default values will be empty until sources are downloaded.")
 
+    def _show_apply_state_on_tab(self) -> None:
+        """The Enhancements tab's bar offers Apply Enhancements while this
+        button is red, but says nothing of it while nothing is loaded or the
+        check after a load is still finding out: the red is then only the safe
+        default, which the bar would name as a change."""
+        check = self._applied_state_worker
+        finding_out = not self.entries or (
+            check is not None and (self._applied_check_rerun_pending
+                                   or check.token == self._applied_check_token))
+        self.enhancements_tab.set_apply_due(None if finding_out else self._apply_dirty)
+
     def _set_apply_btn_dirty(self, dirty: bool) -> None:
         """Single chokepoint for the Apply button's enabled state, tooltip and
         color (and the Simple-mode page's own Apply button) so they can't
@@ -2972,18 +2909,76 @@ class MainWindow(QMainWindow):
             f"font-weight: bold; padding: 6px; }}"
             f"QPushButton:disabled {{ background-color: {color}; color: {text}; }}"
         )
+        # Not there yet either at the first call (below): its bar says nothing
+        # of it until it is told.
+        if hasattr(self, "enhancements_tab"):
+            self._show_apply_state_on_tab()
         # simple_page doesn't exist yet when create_toolbar() makes the first
         # call, and it starts dirty too, so skipping that call loses nothing.
         if hasattr(self, "simple_page"):
             self.simple_page.set_apply_dirty(dirty)
+            self._show_tags_in_game()
         if getattr(self, "_sco_overlay", None) is not None:
             self._push_sco_info()
+
+    # -- the [Owned] tags and the game's file (4.0.1) -------------------------
+    #
+    # The Blueprint Tracker's card says whether the [Owned] tags are in the
+    # game. A change of the Owned set is in the table at once, but reaches the
+    # game only with Apply Enhancements, and the Apply button is red for any
+    # other change too. So what the game's file holds is kept whenever the
+    # file is known to match what is loaded, and compared with what is owned.
+    # Of any other file it says nothing: an older version applied it, or
+    # another tool wrote it, and the tags may or may not be there.
+
+    def _owned_and_listed(self) -> frozenset:
+        """The owned blueprints a loaded mission lists, the ones whose tag
+        shows in the game. A starter no mission gives has no tag anywhere."""
+        return self._bp_listed_names & AppSettings.get_owned_items()
+
+    @staticmethod
+    def _game_file_now() -> list:
+        """``[path, size, mtime_ns]`` of the active channel's game file, or
+        ``[]`` when it is not there."""
+        try:
+            path = AppSettings.get_global_ini_path()
+            st = os.stat(path)
+        except (OSError, TypeError, ValueError):
+            return []
+        return [str(path), st.st_size, st.st_mtime_ns]
+
+    def _keep_tags_in_game(self) -> None:
+        """The game's file holds exactly what is loaded: keep its tags."""
+        file_now = self._game_file_now()
+        if file_now:
+            AppSettings.set_tags_in_game(
+                AppSettings.get_active_channel(),
+                file_now + [tags_fingerprint(self._owned_and_listed())])
+
+    def _tags_in_game(self) -> "bool | None":
+        """Whether the game's file holds the [Owned] tags of the Owned set as it
+        is now. None with nothing to say: no strings loaded, no tag to show, or
+        a file nobody has matched with what is loaded."""
+        if not self.entries:
+            return None
+        tagged, file_now = self._owned_and_listed(), self._game_file_now()
+        if not file_now:
+            return False if tagged else None
+        *kept_file, kept_tags = AppSettings.get_tags_in_game(
+            AppSettings.get_active_channel()) or [None]
+        if kept_file != file_now:
+            return None
+        same = kept_tags == tags_fingerprint(tagged)
+        return None if same and not tagged else same
+
+    def _show_tags_in_game(self) -> None:
+        self.blueprint_tracker_tab.set_tags_in_game(self._tags_in_game())
 
     def _mark_apply_dirty(self, *_args):
         """Something that Apply to Game would pick up changed — light the
         button back up. Wired to: any table edit (via the model's
-        dataChanged chokepoint), every entries reload (covers Apply Category
-        Changes / Generate Enhancements / Save Tag Changes / language+channel
+        entry_changed chokepoint), every entries reload (covers Generate
+        Enhancements / language+channel
         switches / import / restore, which all funnel through a reload), and
         the Owned-tag re-weave (which doesn't reload but does change what
         Apply would write)."""
@@ -3012,10 +3007,13 @@ class MainWindow(QMainWindow):
         """Apply to Game just wrote the loaded state: the button goes clean,
         and anything an in-flight already-applied check is working from is
         now stale. A category tick still pending stays to be written: a
-        running job (#483) kept Apply from saving it (#532)."""
+        running job (#483) kept Apply from saving it (#532). A tick on alone
+        leaves the button to Generate (_ticks_light_apply), while closing
+        still offers Apply Now."""
         self._invalidate_applied_check()
+        self._keep_tags_in_game()
         pending = self.enhancements_tab.has_pending_category_changes()
-        self._set_apply_btn_dirty(pending)
+        self._set_apply_btn_dirty(self._ticks_light_apply())
         self._session_has_unapplied_edit = pending
 
     def _apply_merge_inputs(self) -> _ApplyMergeInputs:
@@ -3065,6 +3063,18 @@ class MainWindow(QMainWindow):
             return
         self._launch_applied_state_check()
 
+    def _maybe_refresh_apply_dirty(self) -> None:
+        """Hand Apply's verdict to the background check after a change that
+        needs no reload but can leave Apply red over a game file that already
+        matches: a log scan that added blueprints, a Smart Sync, category ticks
+        put back and Apply Owned Tags. Not while closing (the check is a thread
+        closeEvent would no longer wait for), and not while nothing is loaded
+        or a load is running: that load runs its own check after its own
+        re-weave."""
+        if (not self._close_committed and self.entries
+                and self._loader_worker is None):
+            self._refresh_apply_dirty_after_reload()
+
     def _invalidate_applied_check(self) -> None:
         """Make any in-flight already-applied result untrustworthy. An edit,
         Apply's write, a successful apply, the game file changing outside
@@ -3092,6 +3102,7 @@ class MainWindow(QMainWindow):
         worker.finished.connect(lambda ok, w=worker: self._on_applied_state_ready(w, ok))
         self._applied_state_worker = worker
         worker.start()
+        self._show_apply_state_on_tab()
 
     def _on_applied_state_ready(self, worker, already_applied: bool) -> None:
         worker.quit()
@@ -3108,31 +3119,50 @@ class MainWindow(QMainWindow):
         self._apply_applied_state_verdict(already_applied)
 
     def _apply_applied_state_verdict(self, already_applied: bool) -> None:
+        if already_applied:
+            self._keep_tags_in_game()
         # The check merges the saved category set, so it cannot see a tick
-        # still pending on the Enhancements tab, which Apply saves and
-        # writes (#532).
-        if already_applied and self.enhancements_tab.has_pending_category_changes():
+        # still pending on the Enhancements tab. Apply saves and writes an
+        # untick (#532), also beside a tick on, while a tick on alone is
+        # Generate's (_ticks_light_apply). Either way closing still offers
+        # Apply Now.
+        if already_applied and self._ticks_light_apply():
             already_applied = False
         self._set_apply_btn_dirty(not already_applied)
-        if already_applied:
+        if already_applied and not self.enhancements_tab.has_pending_category_changes():
             self._session_has_unapplied_edit = False
+
+    def _ticks_light_apply(self) -> bool:
+        """Whether a category tick pending on the Enhancements tab is Apply
+        Enhancements' to settle: an untick, whose files Apply sets aside, also
+        beside a category ticked on. A tick on alone is Generate's, as the
+        tab's card says, since the files Apply would put back may be missing
+        or from an older run. Apply lit beside it put them in the game and
+        left the card asking for Generate (found in testing), and Apply left
+        green beside an untick called a game file current that still held the
+        unticked category's text (found in review)."""
+        return self.enhancements_tab.has_pending_unticks()
 
     def _on_category_ticks_changed(self, pending: bool) -> None:
         """A category tick changed on the Enhancements tab (#532). Apply
-        Enhancements saves pending ticks first, so a pending one is a change
-        it would write: the button goes red, and closing offers Apply Now
-        unless a revert of the game file has cleared that reminder since.
-        Closing without Generate or Apply Enhancements drops a pending tick,
-        so the next start shows the saved set. Ticks put back to the saved
-        set leave nothing new, so the background check settles the button
-        again. As after a blueprint scan, not while closing (the check is a
-        thread closeEvent would no longer wait for), and not while nothing
-        is loaded or a load is running, which checks after its own reload."""
-        if pending:
+        Enhancements saves pending ticks first, so a pending untick is a
+        change it would write: the button goes red, and closing offers Apply
+        Now unless a revert of the game file has cleared that reminder since.
+        A category ticked on, with no untick beside it, is Generate's next
+        step on the tab's card (_ticks_light_apply), so it leaves the button
+        to the background check, while closing still offers Apply Now. Closing
+        without Generate or Apply Enhancements drops a pending tick, so the
+        next start shows the saved set. Ticks put back to the saved set leave
+        nothing new, so the check settles the button again. As after a
+        blueprint scan, not while closing (the check is a thread closeEvent
+        would no longer wait for), and not while nothing is loaded or a load
+        is running, which checks after its own reload."""
+        if pending and self._ticks_light_apply():
             self._mark_apply_dirty()
-        elif (not self._close_committed and self.entries
-              and self._loader_worker is None):
-            self._refresh_apply_dirty_after_reload()
+            return
+        if pending and self._initial_load_done:
+            self._session_has_unapplied_edit = True
+        self._maybe_refresh_apply_dirty()
 
     def _on_include_new_changed(self) -> None:
         """Include discovered items was ticked or unticked on the Config tab.
@@ -3215,7 +3245,7 @@ class MainWindow(QMainWindow):
         self._schedule_smart_sync()
 
         # Category ticks not yet saved count (#532): saved and the table
-        # reloaded, as the category Apply button does, so the merge below and
+        # reloaded, so the merge below and
         # the table both use them. The reload is synchronous and reads the
         # user.ini just saved from the table.
         self.enhancements_tab.apply_pending_category_changes()
@@ -3612,11 +3642,11 @@ class MainWindow(QMainWindow):
                 return
 
         self.config_tab._refresh_p4k_status()
-        # The category dots and the DataForge label must not stay green over
-        # what was just deleted.
+        # The Enhancements tab must not stay green over what was just deleted.
         self.enhancements_tab.refresh_enhancements_status()
         self.entries = []
         self._model.set_data_source([], {}, AppSettings.get_favorite_prefix())
+        self._show_loaded_strings()
 
         msg = tr("dialogs.cache_cleared_body", count=deleted)
         if failed:
@@ -3908,18 +3938,12 @@ class MainWindow(QMainWindow):
                     logger.info(f"Restored {restored} in-memory user edits not yet persisted to user.ini")
                 self.entries = entries
                 self.default_values = dict(sources_dict.get("global", {}))
-                self.update_category_combo()
                 self._model.set_data_source(
                     self.entries,
                     self.default_values,
                     AppSettings.get_favorite_prefix(),
                 )
-                self.apply_filters()
-                # The Category column fits the categories loaded, so it is
-                # fitted again, as after an async load. No-op once the user
-                # has taken the columns over.
-                self._invalidate_section_size_hints()
-                QTimer.singleShot(0, self._apply_default_column_layout)
+                self._show_loaded_strings()
                 # #569, before the rebuild's rename
                 self._language_name_tables = language_tables.result()
                 self._rebuild_blueprint_metadata()  # #157 follow-up: filter data
@@ -3952,7 +3976,7 @@ class MainWindow(QMainWindow):
         )
 
     def _render_document_browsers(self):
-        """Re-render the About, FAQ and Legal tabs and the Help panel.
+        """Re-render the Help, About, FAQ and Legal panels.
 
         Each bakes the palette's colors into its HTML and reads its
         per-language doc (get_localized_doc_path), but is otherwise rendered
@@ -3972,7 +3996,7 @@ class MainWindow(QMainWindow):
 
     def refresh_action_buttons(self):
         """Re-apply theme-dependent stylesheets on the toolbar action buttons
-        and re-render the About, FAQ and Legal tabs and the Help panel (whose
+        and re-render the Help, About, FAQ and Legal panels (whose
         palette-derived colors are baked in at render time). Called after a
         live theme swap.
         """
@@ -3981,16 +4005,25 @@ class MainWindow(QMainWindow):
         text = get_button_text_color()
         self._set_apply_btn_dirty(self._apply_dirty)  # re-picks green/red for the new theme
         self.more_btn.setStyleSheet(f"background-color: {get_button_color('clear')}; color: {text}; {base}")
-        self.editor_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         self.help_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         self.tutorial_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         if hasattr(self, "overlay_tab"):
             self.overlay_tab.refresh_styles()
+        if hasattr(self, "log_tab"):
+            self.log_tab.refresh_styles()
+        if hasattr(self, "blueprint_tracker_tab"):
+            self.blueprint_tracker_tab.refresh_styles()
+        if hasattr(self, "config_tab"):
+            self.config_tab.refresh_styles()
         if hasattr(self, "simple_page"):
             self.simple_page.refresh_styles()
+        if hasattr(self, "enhancements_tab"):
+            self.enhancements_tab.refresh_styles()
         self._render_document_browsers()
-        self._apply_editor_dock_canvas_tint()
+        self.string_filters.refresh_styles()
+        self.string_editor.refresh_styles()
+        self._show_editing()
 
     def _handle_reset_user_ini(self):
         """Confirm + delete the active channel's user.ini, preserving a backup.
@@ -4180,8 +4213,12 @@ class MainWindow(QMainWindow):
 
         The zip is a few KB — preferences and string overrides only, never
         the regenerable cache. Works identically in registry and portable
-        builds (AppSettings.export_all_values is backend-agnostic).
+        builds (AppSettings.export_all_values is backend-agnostic). What
+        belongs to one PC goes in a file of its own, for Import Settings to
+        ask about, and the overlay's saved crafting orders go along (#747).
         """
+        from src.utils import one_pc_settings
+        from src.utils.crafting_order import export_saved_orders
         from src.utils.settings_profile import (
             SOURCE_MODE_PORTABLE,
             SOURCE_MODE_REGISTRY,
@@ -4191,7 +4228,7 @@ class MainWindow(QMainWindow):
 
         # Flush on-screen Tag Builder edits first — same "what you see is
         # what you save" rule Generate Enhancements follows (#215). Tag
-        # configs only reach settings via Save Tag Changes / Generate, so
+        # configs only reach settings via Generate Enhancements, so
         # without this a user who tweaked tags and went straight to Export
         # would back up their *previous* config.
         self.enhancements_tab.flush_pending_tag_edits()
@@ -4205,10 +4242,12 @@ class MainWindow(QMainWindow):
         if not path:
             return
 
-        # And pending category ticks (#532), saved and reloaded as the
-        # category Apply button does, once there is a backup to write them
-        # to: a cancelled export leaves them pending.
+        # And pending category ticks (#532), saved and reloaded once there is
+        # a backup to write them to: a cancelled export leaves them pending.
         self.enhancements_tab.apply_pending_category_changes()
+        # And the String Editor's columns as they stand, which are otherwise
+        # saved as the window closes.
+        self._save_string_widths()
         settings_values = AppSettings.export_all_values()
         overrides = AppSettings.export_channel_overrides()
 
@@ -4217,6 +4256,8 @@ class MainWindow(QMainWindow):
                 path,
                 settings=settings_values,
                 overrides=overrides,
+                one_pc=one_pc_settings.collect(),
+                orders=export_saved_orders(AppSettings.get_sco_orders_dir()),
                 app_version=get_version(),
                 source_mode=SOURCE_MODE_PORTABLE if IS_PORTABLE else SOURCE_MODE_REGISTRY,
             )
@@ -4257,9 +4298,15 @@ class MainWindow(QMainWindow):
 
         Restart Later keeps this window, so its table takes the user.ini the
         import wrote for its channel. An import that switched channel (every
-        backup carries one) offers only Restart Now (#531).
+        backup carries one) offers only Restart Now (#531), and so does one
+        that brought back what belongs to one PC (#747): this window still
+        shows those switches as they were, and its drawer and String Editor
+        would save their own places over the ones that came back.
         """
+        from src.utils import one_pc_settings
+        from src.utils.crafting_order import import_saved_orders, usable_orders
         from src.utils.settings_profile import InvalidProfileError, read_profile_zip
+        from src.utils.user_cfg import set_telemetry_in_installed_channels
         from src.utils.user_ini_manager import backup_user_ini, write_user_ini_text
 
         if self._closing_would_wait():
@@ -4287,16 +4334,14 @@ class MainWindow(QMainWindow):
         made_with = profile.app_version or "?"
         when = profile.exported_at.replace("T", " ") if profile.exported_at else "?"
         channels = ", ".join(sorted(profile.overrides)) or tr("settings_backup.no_channels")
-        reply = QMessageBox.question(
-            self,
-            tr("settings_backup.import_confirm_title"),
+        one_pc = one_pc_settings.checked(profile.one_pc)
+        orders = usable_orders(profile.orders)
+        picked = self._confirm_import(
             tr("settings_backup.import_confirm_body",
                version=made_with, when=when,
                n_settings=len(profile.settings), channels=channels),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if reply != QMessageBox.StandardButton.Yes:
+            one_pc, len(orders))
+        if picked is None:
             return
 
         # This window's channel and its user.ini, which the import can switch
@@ -4346,10 +4391,17 @@ class MainWindow(QMainWindow):
             f"Import Settings: {applied} settings applied, "
             f"{len(profile.overrides)} channel override(s) from {path}"
         )
+        # This session's columns first, as the close would save them: only the
+        # ones the backup has take their place.
+        self._save_string_widths()
+        brought_back = one_pc_settings.bring_back(one_pc, picked)
+        if orders:
+            saved = import_saved_orders(AppSettings.get_sco_orders_dir(), orders)
+            logger.info(f"Import Settings: {len(saved)} of {len(orders)} saved orders added")
 
         # Resync widgets that cache settings at construction. Without this the
         # Tag Builder pages still hold the pre-import config, and the next
-        # Save Tag Changes / Generate Enhancements / Export Settings would
+        # Generate Enhancements / Export Settings would
         # write that stale state back over what we just imported — which is
         # exactly how imported tag configs were getting lost.
         self.enhancements_tab.reload_tag_builder_from_settings()
@@ -4360,6 +4412,12 @@ class MainWindow(QMainWindow):
         # otherwise this clears it and falls back to auto-detection.
         outcome = AppSettings.reconcile_imported_install_path()
         resolved_root = AppSettings.get_sc_install_root()
+        if one_pc_settings.TELEMETRY in brought_back:
+            # As its switch does, once it is known where the game is. The
+            # overlay's start puts back what could not be written here.
+            set_telemetry_in_installed_channels(True)
+        if one_pc_settings.LAYOUT in brought_back:
+            self._keep_saved_widths = True
 
         # Next launch prompts to regenerate + apply enhancements against the
         # imported settings (fresh cache, imported tag configs and overrides).
@@ -4381,6 +4439,7 @@ class MainWindow(QMainWindow):
         # the new channel's user.ini, over the import or that channel's own
         # overrides (#531), so only a restart is offered then.
         channel_switched = AppSettings.get_active_channel() != window_channel
+        must_restart = channel_switched or bool(brought_back)
 
         box = QMessageBox(self)
         box.setIcon(QMessageBox.Icon.Information)
@@ -4389,14 +4448,14 @@ class MainWindow(QMainWindow):
         restart_btn = box.addButton(
             tr("settings_backup.restart_now_btn"), QMessageBox.ButtonRole.AcceptRole
         )
-        if not channel_switched:
+        if not must_restart:
             box.addButton(
                 tr("settings_backup.restart_later_btn"), QMessageBox.ButtonRole.RejectRole
             )
         box.setDefaultButton(restart_btn)
         box.exec()
 
-        if channel_switched or box.clickedButton() is restart_btn:
+        if must_restart or box.clickedButton() is restart_btn:
             self._relaunch_app()
             return
 
@@ -4407,6 +4466,23 @@ class MainWindow(QMainWindow):
         if imported is not None:
             self._take_replaced_user_ini(imported)
             self._show_loading_progress(tr("import_flow.reload_status"))
+
+    def _confirm_import(self, body: str, one_pc: dict, orders: int) -> "list[str] | None":
+        """Ask whether to import a backup, and which groups of what belongs to
+        one PC to bring back (#747). None for no import. A backup with neither
+        those nor saved orders gets the box it always had."""
+        if one_pc or orders:
+            from src.gui.import_settings_dialog import ImportSettingsDialog
+            dialog = ImportSettingsDialog(body, one_pc, orders, self)
+            return dialog.picked() if dialog.exec() else None
+        reply = QMessageBox.question(
+            self,
+            tr("settings_backup.import_confirm_title"),
+            body,
+            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+            QMessageBox.StandardButton.No,
+        )
+        return [] if reply == QMessageBox.StandardButton.Yes else None
 
     def _relaunch_app(self) -> None:
         """Restart Smart Citizen: spawn a detached copy, then close this one.
@@ -4497,7 +4573,7 @@ class MainWindow(QMainWindow):
                 tr("settings_backup.post_import_no_install_title"),
                 tr("settings_backup.post_import_no_install_body"),
             )
-            self.tabs.setCurrentIndex(self._config_tab_index)
+            self._open_tab(self._config_tab_index)
             return
 
         # Recorded before the box opens (#657): its event loop delivers the
@@ -4720,8 +4796,8 @@ class MainWindow(QMainWindow):
         from src.utils.strings_csv import CsvRow, default_csv_filename, write_strings_csv
 
         rows = []
-        for row in range(self._model.rowCount()):
-            entry = self.entries[self._model.entry_index_for_row(row)]
+        for entry_idx in self._shown_entry_indices():
+            entry = self.entries[entry_idx]
             rows.append(CsvRow(
                 key=entry.key,
                 category=entry.category,
@@ -4859,14 +4935,12 @@ class MainWindow(QMainWindow):
             )
             logger.error(f"Error restoring backup: {e}")
 
-    @pyqtSlot()
-    def _ensure_help_dock(self) -> QDockWidget:
-        """Create the side-docked Help panel on first use and return it."""
-        if getattr(self, "help_dock", None) is not None:
-            return self.help_dock
-
-        dock = QDockWidget(tr("toolbar.help_btn"), self)
-        dock.setObjectName("helpDock")
+    def _new_side_dock(self, title: str, object_name: str) -> QDockWidget:
+        """A panel for either side of the window that the user can close, move
+        and float, not docked yet. saveState keeps its place under
+        ``object_name``, so never rename one."""
+        dock = QDockWidget(title, self)
+        dock.setObjectName(object_name)
         dock.setAllowedAreas(
             Qt.DockWidgetArea.RightDockWidgetArea
             | Qt.DockWidgetArea.LeftDockWidgetArea
@@ -4876,6 +4950,15 @@ class MainWindow(QMainWindow):
             | QDockWidget.DockWidgetFeature.DockWidgetMovable
             | QDockWidget.DockWidgetFeature.DockWidgetFloatable
         )
+        return dock
+
+    @pyqtSlot()
+    def _ensure_help_dock(self) -> QDockWidget:
+        """Create the side-docked Help panel on first use and return it."""
+        if getattr(self, "help_dock", None) is not None:
+            return self.help_dock
+
+        dock = self._new_side_dock(tr("toolbar.help_btn"), "helpDock")
 
         self.help_browser = QTextBrowser(dock)
         self.help_browser.setOpenExternalLinks(True)
@@ -4923,15 +5006,40 @@ class MainWindow(QMainWindow):
             # Cosmetic only — never let a sizing hiccup block the panel.
             logger.debug("Could not widen dock %s", dock.objectName(), exc_info=True)
 
-    def show_help(self):
-        """Toggle the Help side-panel."""
-        dock = self._ensure_help_dock()
+    # The same for height: Qt opens a dock that joins others on its side at
+    # about 167px, a few lines of text. A taller one was sized deliberately.
+    _READABLE_DOCK_HEIGHT = 200
+
+    def _share_height_for_reading(self, dock: QDockWidget) -> None:
+        """Give the docks on *dock*'s side an equal height when it opens beside
+        them too short to read. Heights the user dragged come back with it, so
+        those are left alone."""
+        if dock.isFloating() or dock.height() >= self._READABLE_DOCK_HEIGHT:
+            return
+        column = self._docks_beside(dock)
+        if len(column) > 1:
+            self.resizeDocks(column, [self.height() // len(column)] * len(column),
+                             Qt.Orientation.Vertical)
+
+    def _docks_beside(self, dock: QDockWidget) -> list:
+        """The docks that show on *dock*'s side of the window, itself too."""
+        area = self.dockWidgetArea(dock)
+        return [d for d in self.findChildren(QDockWidget) if d.isVisible()
+                and not d.isFloating() and self.dockWidgetArea(d) == area]
+
+    def _toggle_text_dock(self, dock: QDockWidget) -> None:
+        """Close a text panel that is open, or open it at a readable width."""
         if dock.isVisible():
             dock.hide()
         else:
             dock.show()
             dock.raise_()
             self._widen_dock_for_reading(dock)
+            self._share_height_for_reading(dock)
+
+    def show_help(self):
+        """Toggle the Help side-panel."""
+        self._toggle_text_dock(self._ensure_help_dock())
 
     def _render_help_html(self):
         """(Re)render the Help panel's HTML using the current palette.
@@ -4955,7 +5063,7 @@ class MainWindow(QMainWindow):
             logger.error(f"Error loading HELP.md: {e}", exc_info=True)
             self.help_browser.setHtml(
                 "<h1>Help</h1><p>Help content could not be loaded. "
-                "See the About tab or the project README for usage details.</p>"
+                "See More > About or the project README for usage details.</p>"
             )
 
     # ── Side-docked Test Plan (#144) ─────────────────────────────────────────
@@ -4967,17 +5075,7 @@ class MainWindow(QMainWindow):
 
         from src.gui.test_plan_panel import TestPlanPanel
 
-        dock = QDockWidget(tr("toolbar.menu_test_plan"), self)
-        dock.setObjectName("testPlanDock")
-        dock.setAllowedAreas(
-            Qt.DockWidgetArea.RightDockWidgetArea
-            | Qt.DockWidgetArea.LeftDockWidgetArea
-        )
-        dock.setFeatures(
-            QDockWidget.DockWidgetFeature.DockWidgetClosable
-            | QDockWidget.DockWidgetFeature.DockWidgetMovable
-            | QDockWidget.DockWidgetFeature.DockWidgetFloatable
-        )
+        dock = self._new_side_dock(tr("toolbar.menu_test_plan"), "testPlanDock")
         self.test_plan_panel = TestPlanPanel(dock)
         dock.setWidget(self.test_plan_panel)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
@@ -4986,242 +5084,78 @@ class MainWindow(QMainWindow):
 
     def show_test_plan(self):
         """Toggle the Test Plan side-panel."""
-        dock = self._ensure_test_plan_dock()
-        if dock.isVisible():
-            dock.hide()
-        else:
-            dock.show()
-            dock.raise_()
-            self._widen_dock_for_reading(dock)
+        self._toggle_text_dock(self._ensure_test_plan_dock())
 
-    # ── Side-docked String Editor ────────────────────────────────────────────
+    # ── The String Editor's editor, popped out ───────────────────────────────
 
     def _ensure_editor_dock(self) -> QDockWidget:
-        """Create the side-docked String Editor on first use and return it.
+        """Create the panel the editor pops out to on first use and return it.
 
-        Provides a multi-line editing canvas for the currently-selected
-        row's custom value — useful for long mission descriptions and
-        journal entries that don't fit comfortably in a single-line table
-        cell. Lives as a QDockWidget so users can drag it to either side,
-        undock it into a free-floating window, resize freely, or close it
-        via the title-bar X. State persists across sessions through
-        saveState/restoreState, which keys docks by objectName.
-
-        The loc-string format stores line breaks as the literal two-char
-        sequence ``\\n``; the dock displays them as real newlines for
-        readability and converts both directions on load/save so values
-        round-trip cleanly with the inline cell editor.
+        A QDockWidget, so users can keep it in a window of its own, drag it to
+        either side of this one, resize it freely, or close it via the
+        title-bar X, which puts the editor back in its tab. State persists
+        across sessions through saveState/restoreState, which keys docks by
+        objectName.
         """
         if getattr(self, "editor_dock", None) is not None:
             return self.editor_dock
-
-        dock = QDockWidget(tr("strings_tab.editor_dock_title"), self)
-        dock.setObjectName("editorDock")
-        dock.setAllowedAreas(
-            Qt.DockWidgetArea.RightDockWidgetArea
-            | Qt.DockWidgetArea.LeftDockWidgetArea
-        )
-        dock.setFeatures(
-            QDockWidget.DockWidgetFeature.DockWidgetClosable
-            | QDockWidget.DockWidgetFeature.DockWidgetMovable
-            | QDockWidget.DockWidgetFeature.DockWidgetFloatable
-        )
-
-        container = QWidget(dock)
-        vlayout = QVBoxLayout(container)
-        vlayout.setContentsMargins(8, 8, 8, 8)
-        vlayout.setSpacing(6)
-
-        self.editor_dock_key_label = QLabel(tr("strings_tab.no_row_selected"))
-        self.editor_dock_key_label.setProperty("role", "secondary")
-        key_font = QFont("Consolas")
-        key_font.setPointSize(9)
-        self.editor_dock_key_label.setFont(key_font)
-        self.editor_dock_key_label.setWordWrap(True)
-        vlayout.addWidget(self.editor_dock_key_label)
-
-        btn_row = QHBoxLayout()
-        btn_row.setSpacing(4)
-        self._editor_underline_btn = QPushButton(tr("strings_tab.editor_underline_btn"))
-        self._editor_underline_btn.setToolTip(tr("strings_tab.editor_underline_tooltip"))
-        self._editor_underline_btn.clicked.connect(lambda: self._editor_dock_wrap("EM3"))
-        btn_row.addWidget(self._editor_underline_btn)
-        self._editor_highlight_btn = QPushButton(tr("strings_tab.editor_highlight_btn"))
-        self._editor_highlight_btn.setToolTip(tr("strings_tab.editor_highlight_tooltip"))
-        self._editor_highlight_btn.clicked.connect(lambda: self._editor_dock_wrap("EM4"))
-        btn_row.addWidget(self._editor_highlight_btn)
-        btn_row.addStretch()
-        vlayout.addLayout(btn_row)
-
-        self.editor_dock_text = QPlainTextEdit()
-        self.editor_dock_text.setPlaceholderText(tr("strings_tab.editor_placeholder"))
-        self.editor_dock_text.setEnabled(False)
-        self.editor_dock_text.textChanged.connect(self._on_editor_dock_text_changed)
-        self.editor_dock_text.setContextMenuPolicy(Qt.ContextMenuPolicy.CustomContextMenu)
-        self.editor_dock_text.customContextMenuRequested.connect(self._show_editor_dock_menu)
-        vlayout.addWidget(self.editor_dock_text, stretch=1)
-        # Tint the canvas with the lighter of the table's two row colors so
-        # the editing surface stands apart from the dock's frame/border —
-        # especially important when the dock is undocked into its own window.
-        self._apply_editor_dock_canvas_tint()
-
-        self.editor_dock_status_label = QLabel("")
-        self.editor_dock_status_label.setProperty("role", "secondary")
-        vlayout.addWidget(self.editor_dock_status_label)
-
-        dock.setWidget(container)
+        dock = self._new_side_dock(tr("strings_tab.editor_dock_title"), "editorDock")
+        holder = QWidget(dock)
+        QVBoxLayout(holder).setContentsMargins(0, 0, 0, 0)
+        dock.setWidget(holder)
         self.addDockWidget(Qt.DockWidgetArea.RightDockWidgetArea, dock)
         self.editor_dock = dock
-        self._editor_dock_entry_idx: Optional[int] = None
-        # Set during programmatic load so textChanged doesn't echo back
-        # into the model and re-flag the row as Modified.
-        self._editor_dock_loading = False
-
-        dock.visibilityChanged.connect(self._on_editor_dock_visibility_changed)
+        # Once Qt is done with showing or hiding it.
+        dock.visibilityChanged.connect(
+            lambda _visible: QTimer.singleShot(0, self._place_editor_panel))
         return dock
 
-    def _apply_editor_dock_canvas_tint(self):
-        """Tint the editor canvas with the lighter of Base/AlternateBase.
+    def _place_editor_panel(self) -> None:
+        """Put the one editor there is where it belongs: in its own panel while
+        that is open, otherwise in the tab. Open is not the same as on screen,
+        which a minimized window's panels are not."""
+        popped_out = not self.editor_dock.isHidden()
+        holder = self.editor_dock.widget() if popped_out else self._editor_place
+        if self.string_editor.parentWidget() is holder:
+            return
+        holder.layout().addWidget(self.string_editor)
+        self.string_editor.set_popped_out(popped_out)
+        self.string_editor.show()
+        self._editor_place.setVisible(not popped_out)
+        self._inset_strings(beside_editor=not popped_out)
 
-        The two roles drive the table's alternating row stripes; whichever is
-        lighter visually reads as the 'foreground' band. Using it for the
-        editing surface keeps the canvas distinct from the dock's frame
-        and gives the pop-out window a clear inner/outer separation.
-        Light theme has Base lighter than AlternateBase; the dark and
-        branded themes invert that — so pick by lightness rather than
-        hard-coding either role.
-        """
-        if not getattr(self, "editor_dock_text", None):
-            return
-        from PyQt6.QtWidgets import QApplication
-        app_pal = QApplication.palette()
-        base = app_pal.color(QPalette.ColorRole.Base)
-        alt = app_pal.color(QPalette.ColorRole.AlternateBase)
-        canvas = base if base.lightness() >= alt.lightness() else alt
-        # QPlainTextEdit paints its viewport via the style; the most
-        # reliable way to recolor the canvas without disturbing scrollbars
-        # or selection rendering is a scoped stylesheet on the widget.
-        self.editor_dock_text.setStyleSheet(
-            f"QPlainTextEdit {{ background-color: {canvas.name()}; }}"
-        )
+    def pop_out_editor(self) -> None:
+        """Give the editor a window of its own, where it stands now or where
+        that window last was."""
+        dock = self.editor_dock
+        if not dock.isFloating():
+            place = QRect(self.string_editor.mapToGlobal(QPoint(0, 0)), self.string_editor.size())
+            dock.setFloating(True)
+            dock.setGeometry(place)
+        dock.show()
+        self._place_editor_panel()
 
-    def _on_editor_dock_visibility_changed(self, visible: bool):
-        """Keep the toolbar Editor button's checked state in sync with the dock."""
-        if hasattr(self, "editor_btn"):
-            was_blocked = self.editor_btn.blockSignals(True)
-            try:
-                self.editor_btn.setChecked(visible)
-            finally:
-                self.editor_btn.blockSignals(was_blocked)
-        # Sync content if the dock was just shown — restoreState may have
-        # opened it before any selection-change event fires.
-        if visible and getattr(self, "table", None) and self.table.selectionModel():
-            idx = self.table.selectionModel().currentIndex()
-            if idx.isValid():
-                self._load_editor_dock_from_row(idx.row())
+    def _on_string_split_moved(self, _position: int, _index: int) -> None:
+        """The user has dragged the line between the strings and the editor."""
+        self._user_string_split = self._string_split.sizes()
 
-    def show_editor_dock(self):
-        """Toggle the String Editor side-panel."""
-        dock = self._ensure_editor_dock()
-        if dock.isVisible():
-            dock.hide()
-        else:
-            dock.show()
-            dock.raise_()
-            self.editor_dock_text.setFocus()
-
-    def _clear_editor_dock(self):
-        """Reset the editor dock to its 'no row selected' state."""
-        if not getattr(self, "editor_dock", None):
+    def _save_string_widths(self) -> None:
+        """Keep what the user has dragged on the String Editor tab for the next
+        start. Only that: what they never touched goes on fitting itself to the
+        window. Writing it all the same would freeze whatever this session's
+        window width happened to produce, so a user who never touched a column
+        would stop getting a layout fitted to their current screen."""
+        if self._keep_saved_widths:
             return
-        self._editor_dock_entry_idx = None
-        self._editor_dock_loading = True
-        try:
-            self.editor_dock_text.setPlainText("")
-            self.editor_dock_text.setEnabled(False)
-        finally:
-            self._editor_dock_loading = False
-        self.editor_dock_key_label.setText(tr("strings_tab.no_row_selected"))
-        self.editor_dock_status_label.setText("")
-
-    def _load_editor_dock_from_row(self, row: int) -> None:
-        """Populate the editor dock from the given table row (visual row)."""
-        if not getattr(self, "editor_dock", None):
-            return
-        if not self.entries:
-            self._clear_editor_dock()
-            return
-        try:
-            entry_idx = self._entry_index_for_row(row)
-            entry = self.entries[entry_idx]
-        except (IndexError, AttributeError):
-            self._clear_editor_dock()
-            return
-        self._editor_dock_entry_idx = entry_idx
-        self.editor_dock_key_label.setText(entry.key)
-        # Show real newlines while editing, even though the loc-string
-        # format stores them as the literal two-char escape "\n".
-        raw = entry.custom_value if entry.custom_value else entry.original_value
-        visual = (raw or "").replace(_LOC_LINE_BREAK, "\n")
-        self._editor_dock_loading = True
-        try:
-            self.editor_dock_text.setPlainText(visual)
-            self.editor_dock_text.setEnabled(True)
-        finally:
-            self._editor_dock_loading = False
-        self.editor_dock_status_label.setText(status_label(entry.status))
-
-    def _on_editor_dock_text_changed(self):
-        """Push edits in the dock back to the entry, mirroring inline-edit semantics."""
-        if self._editor_dock_loading:
-            return
-        if self._editor_dock_entry_idx is None:
-            return
-        if self._editor_dock_entry_idx >= len(self.entries):
-            return
-        entry = self.entries[self._editor_dock_entry_idx]
-        # QTextCursor uses U+2029 as paragraph separator in some APIs; the
-        # plain-text path here returns "\n" so a direct conversion is safe.
-        visual = self.editor_dock_text.toPlainText()
-        new_value = visual.replace("\n", _LOC_LINE_BREAK)
-        if new_value == entry.custom_value:
-            return
-        entry.custom_value = new_value
-        if new_value:
-            entry.status = "Modified" if new_value != entry.original_value else "Unmodified"
-        else:
-            # Emptied, the override is cleared: the row reads as a load would
-            # show it (#531), as an emptied cell does.
-            entry.status = status_without_override(entry, self.default_values)
-        self._model.notify_entry_changed(self._editor_dock_entry_idx)
-        self.editor_dock_status_label.setText(status_label(entry.status))
-
-    def _show_editor_dock_menu(self, pos):
-        """Right-click menu: standard edit actions plus EM3/EM4 wrap."""
-        menu = self.editor_dock_text.createStandardContextMenu()
-        menu.addSeparator()
-        cursor = self.editor_dock_text.textCursor()
-        has_sel = cursor.hasSelection()
-        em3 = menu.addAction(tr("strings_tab.context_underline"))
-        em3.setEnabled(has_sel)
-        em3.triggered.connect(lambda: self._editor_dock_wrap("EM3"))
-        em4 = menu.addAction(tr("strings_tab.context_highlight"))
-        em4.setEnabled(has_sel)
-        em4.triggered.connect(lambda: self._editor_dock_wrap("EM4"))
-        menu.exec(self.editor_dock_text.mapToGlobal(pos))
-
-    def _editor_dock_wrap(self, tag: str):
-        """Wrap the current selection in <tag>...</tag>."""
-        if not getattr(self, "editor_dock", None):
-            return
-        cursor = self.editor_dock_text.textCursor()
-        if not cursor.hasSelection():
-            return
-        # QTextCursor.selectedText() returns U+2029 for paragraph breaks;
-        # normalize back to newlines so wrapping multi-line selections
-        # preserves their structure.
-        sel = cursor.selectedText().replace(" ", "\n")
-        cursor.insertText(f"<{tag}>{sel}</{tag}>")
+        if getattr(self, "_user_resized_columns", False) and hasattr(self, "filter_header"):
+            AppSettings.set_string_column_widths(
+                [self.filter_header.sectionSize(i)
+                 for i in range(self.filter_header.count())]
+            )
+        if self._user_string_split:
+            AppSettings.set_string_editor_split(self._user_string_split)
+        if self.string_list.name_width():
+            AppSettings.set_string_name_width(self.string_list.name_width())
 
     # ── Guided tour (coach-marks) ─────────────────────────────────────────────
 
@@ -5245,27 +5179,44 @@ class MainWindow(QMainWindow):
                     self.tabs.setCurrentIndex(tab_index)
             return _action
 
-        strings_tab = getattr(self, "_strings_tab_index", 0)
-        config_tab = getattr(self, "_config_tab_index", 1)
-        enh_tab = getattr(self, "_enhancements_tab_index", 2)
-        bp_tab = getattr(self, "_blueprint_tracker_tab_index", 3)
-        overlay_tab = getattr(self, "_overlay_tab_index", 4)
+        def _open_section(name: str):
+            """The Enhancements tab with one part of its settings in view."""
+            def _action():
+                _switch_to(enh_tab)()
+                self.enhancements_tab.show_section(getattr(self.enhancements_tab, name))
+            return _action
+
+        overlay_tab = getattr(self, "_overlay_tab_index", 0)
+        enh_tab = getattr(self, "_enhancements_tab_index", 1)
+        bp_tab = getattr(self, "_blueprint_tracker_tab_index", 2)
+        config_tab = getattr(self, "_config_tab_index", 3)
+        strings_tab = getattr(self, "_strings_tab_index", 4)
+
+        def _string_list():
+            _switch_to(strings_tab)()
+            self._show_list_for_tour()
+
+        def _in_this_window(widget):
+            """*widget*, or nothing while it is in a window of its own, where
+            the tour does not draw."""
+            return widget if widget.window() is self else None
 
         return {
             "welcome":               {"target": lambda: None,                                                  "pre_action": None},
-            "extract":               {"target": lambda: self.config_tab._extract_btn,                          "pre_action": _switch_to(config_tab)},
-            "edit":                  {"target": lambda: self.table,                                            "pre_action": _switch_to(strings_tab)},
-            "filter_row":            {"target": lambda: self.filter_header,                                    "pre_action": _switch_to(strings_tab)},
-            "editor":                {"target": lambda: self.editor_btn,                                       "pre_action": _switch_to(strings_tab)},
-            "preview":               {"target": lambda: self.preview_pane,                                     "pre_action": _switch_to(strings_tab)},
+            "extract":               {"target": lambda: self.config_tab.extract_step_target(),                 "pre_action": _switch_to(config_tab)},
+            "edit":                  {"target": lambda: self._string_views,                                    "pre_action": _string_list},
+            "filter_row":            {"target": lambda: self.string_filters,                                   "pre_action": _string_list},
+            "editor":                {"target": lambda: _in_this_window(self.string_editor),                   "pre_action": _string_list},
+            "preview":               {"target": lambda: _in_this_window(self.string_editor.preview),           "pre_action": _string_list},
             "apply":                 {"target": lambda: self.apply_btn,                                        "pre_action": None},
-            "enhancements":          {"target": lambda: self.enhancements_tab._generate_enhancements_btn,      "pre_action": _switch_to(enh_tab)},
+            # The whole bar, whose button is not always Generate Enhancements
+            "enhancements":          {"target": lambda: self.enhancements_tab._bar,                            "pre_action": _switch_to(enh_tab)},
             # Enhancements tab section deep-dive
-            "enh_categories":        {"target": lambda: self.enhancements_tab._enhancements_group,             "pre_action": _switch_to(enh_tab)},
-            "enh_favorites":         {"target": lambda: self.enhancements_tab._favorites_group,                "pre_action": _switch_to(enh_tab)},
-            "enh_mission_labels":    {"target": lambda: self.enhancements_tab.mission_labels_group,            "pre_action": _switch_to(enh_tab)},
-            "enh_tag_builder":       {"target": lambda: self.enhancements_tab._tag_builder_group,              "pre_action": _switch_to(enh_tab)},
-            "blueprint_tracker":     {"target": lambda: self.blueprint_tracker_tab._blueprints_available_list, "pre_action": _switch_to(bp_tab)},
+            "enh_categories":        {"target": lambda: self.enhancements_tab._enhancements_group,             "pre_action": _open_section("_enhancements_group")},
+            "enh_favorites":         {"target": lambda: self.enhancements_tab._favorites_group,                "pre_action": _open_section("_favorites_group")},
+            "enh_mission_labels":    {"target": lambda: self.enhancements_tab.mission_labels_group,            "pre_action": _open_section("mission_labels_group")},
+            "enh_tag_builder":       {"target": lambda: self.enhancements_tab._tag_builder_group,              "pre_action": _open_section("_tag_builder_group")},
+            "blueprint_tracker":     {"target": lambda: self.blueprint_tracker_tab.tour_target(),              "pre_action": _switch_to(bp_tab)},
             "overlay":               {"target": lambda: self.overlay_tab._start_btn,                           "pre_action": _switch_to(overlay_tab)},
             # Config tab section deep-dive
             "cfg_appearance":        {"target": lambda: self.config_tab._appearance_group,                     "pre_action": _switch_to(config_tab)},
@@ -5371,6 +5322,8 @@ class MainWindow(QMainWindow):
         """
         AppSettings.set_tutorial_completed_version(get_base_version())
         self._tutorial_tour = None
+        if self._string_view != AppSettings.get_string_view():
+            self._change_string_view(AppSettings.get_string_view())     # see _show_list_for_tour
         # Now that the user is past (or has skipped) the tour, fire the
         # deferred startup tasks. Their modal prompts would otherwise pop
         # over the coach-mark overlay and break first-run.
@@ -5419,6 +5372,7 @@ class MainWindow(QMainWindow):
         self._maybe_warn_onedrive_data_dir()
         self._maybe_prompt_post_import_apply()
         self._maybe_auto_scan_blueprints()
+        self._start_sco_by_itself()
         self._check_language_translation_at_startup()
 
     def _maybe_show_whats_new(self) -> None:
@@ -5434,12 +5388,22 @@ class MainWindow(QMainWindow):
         current = get_base_version()
         if AppSettings.get_whats_new_seen_version() == current:
             return
+        if not self.show_whats_new():
+            return
+        AppSettings.set_whats_new_seen_version(current)
+
+    def show_whats_new(self) -> bool:
+        """Show this version's release notes (More > What's New, and once
+        after an install or update). False when no notes are bundled."""
+        current = get_base_version()
         notes = bundled_release_notes(current)
         if not notes:
-            return
+            return False
+        banner, notes = split_banner(notes)
         WhatsNewDialog(self, version=current,
-                       notes_html=self.markdown_to_html(local_images(notes))).exec()
-        AppSettings.set_whats_new_seen_version(current)
+                       notes_html=self.markdown_to_html(local_images(notes)),
+                       banner=banner).exec()
+        return True
 
     def _maybe_auto_scan_blueprints(self) -> None:
         """Run "Scan Logs for Owned Blueprints" on startup if opted in (#386).
@@ -5542,7 +5506,12 @@ class MainWindow(QMainWindow):
         box.setText(tr("onedrive.warning_body", data_dir=data_dir, local=local))
         move_btn = box.addButton(tr("onedrive.move_btn"), QMessageBox.ButtonRole.AcceptRole)
         box.addButton(tr("onedrive.keep_here_btn"), QMessageBox.ButtonRole.RejectRole)
-        dont_warn = QCheckBox(tr("onedrive.dont_warn_again"))
+        # Made with the box as its parent, so it lives as long as the box.
+        # Qt's box keeps only a plain pointer to it, and PyQt6's setCheckBox
+        # leaves it with Python, which deleted it as this method returned. The
+        # box stays on as the window's hidden child, and a theme change then
+        # laid it out again from freed memory (#718).
+        dont_warn = QCheckBox(tr("onedrive.dont_warn_again"), box)
         box.setCheckBox(dont_warn)
         box.exec()
 
@@ -5610,6 +5579,8 @@ class MainWindow(QMainWindow):
             # persisting geometry would have no visible effect.
             if not getattr(self, "_geometry_restored", False):
                 self._size_window_for_mode(AppSettings.get_ui_mode())
+            if self._tab_to_open is not None:
+                self._open_tab(self._tab_to_open)
         self._maybe_start_first_run_tutorial()
 
     def _default_advanced_windowed_size(self) -> QSize:
@@ -5617,7 +5588,7 @@ class MainWindow(QMainWindow):
         a generous fraction of the screen, which then becomes what
         restore-down returns to (see _size_window_for_mode). Advanced's
         content (the full table, many columns) needs real room to be
-        usable, unlike Simple's minimal two-button page -- so unlike
+        usable, unlike Simple's minimal three-button page -- so unlike
         Simple's shrink-to-minimumSizeHint default, this is sized off the
         screen instead of the content's bare minimum."""
         available = self._target_screen().availableGeometry()
@@ -5803,12 +5774,7 @@ class MainWindow(QMainWindow):
         self._refresh_channel_indicator()
         self.config_tab._refresh_p4k_status()
         if hasattr(self, "enhancements_tab"):
-            # Use the full refresh — it updates the per-category status
-            # dots (which file by file reflect whether each enhancement INI
-            # exists in this channel's cache) and then calls
-            # refresh_forge_status() internally for the DataForge cache
-            # label. Calling only refresh_forge_status() would leave the
-            # per-category dots showing the prior channel's state.
+            # How this channel's DataForge cache stands.
             self.enhancements_tab.refresh_enhancements_status()
             # #273: the Generate Enhancements button's enabled state
             # (_enhancements_dirty) is normally only nudged by discrete UI
@@ -5819,7 +5785,7 @@ class MainWindow(QMainWindow):
             # (re)generation, the button stayed disabled and clicks did
             # nothing until the user happened to retoggle some checkbox.
             self.enhancements_tab.refresh_enhancements_dirty_state()
-            # Save Tag Changes freshness check. Tag configs are global but the
+            # And for its tags. Tag configs are global but the
             # generated INIs are per-channel; generation now stamps each
             # channel with a fingerprint of the tag config it was built from
             # (.tag_config_stamp), so this does a real check — light the button
@@ -5890,26 +5856,21 @@ class MainWindow(QMainWindow):
         self._tray.retranslate_ui()
 
         # Tab bar
-        self.tabs.setTabText(self._strings_tab_index, tr("tabs.string_editor"))
-        self.tabs.setTabText(self._config_tab_index, tr("tabs.config"))
+        self.tabs.setTabText(self._overlay_tab_index, tr("tabs.overlay"))
         self.tabs.setTabText(self._enhancements_tab_index, tr("tabs.enhancements"))
         self.tabs.setTabText(self._blueprint_tracker_tab_index, tr("tabs.blueprint_tracker"))
-        self.tabs.setTabText(self._overlay_tab_index, tr("tabs.overlay"))
+        self.tabs.setTabText(self._config_tab_index, tr("tabs.config"))
+        self.tabs.setTabText(self._strings_tab_index, tr("tabs.string_editor"))
         self.tabs.setTabText(self._log_tab_index, tr("tabs.log"))
-        self.tabs.setTabText(self._about_tab_index, tr("tabs.about"))
-        self.tabs.setTabText(self._faq_tab_index, tr("tabs.faq"))
-        self.tabs.setTabText(self._legal_tab_index, tr("tabs.legal"))
 
         # Toolbar buttons
         self.apply_btn.setText(tr("toolbar.apply_btn"))
         self._set_apply_btn_dirty(self._apply_dirty)
-        self.editor_btn.setText(tr("toolbar.editor_btn"))
-        self.editor_btn.setToolTip(tr("toolbar.editor_tooltip"))
         self.help_btn.setText(tr("toolbar.help_btn"))
         self.help_btn.setToolTip(tr("toolbar.help_tooltip"))
         self.tutorial_btn.setText(tr("toolbar.tutorial_btn"))
         self.tutorial_btn.setToolTip(tr("toolbar.tutorial_tooltip"))
-        self.sco_btn.setText(tr("toolbar.sco_btn"))
+        self._sync_sco_btn_text()
         self.sco_btn.setToolTip(tr("toolbar.sco_tooltip"))
         self.more_btn.setText(tr("toolbar.more_btn"))
         self.more_btn.setToolTip(tr("toolbar.more_tooltip"))
@@ -5934,6 +5895,10 @@ class MainWindow(QMainWindow):
         self._action_reset_proportions.setToolTip(
             tr("toolbar.reset_window_proportions_tooltip")
         )
+        self._action_whats_new.setText(tr("dialogs.whats_new_title"))
+        self._action_whats_new.setToolTip(tr("toolbar.whats_new_tooltip"))
+        for name, action in self._document_actions.items():
+            action.setText(tr(f"tabs.{name}"))
 
         # Footer
         self.osiris_button.setToolTip(tr("toolbar.osiris_github_tooltip"))
@@ -5947,39 +5912,9 @@ class MainWindow(QMainWindow):
         # Column header labels changed length, so their content hints did too.
         self._invalidate_section_size_hints()
 
-        # Filter row
-        self._category_label.setText(tr("filters.category_label"))
-        self.category_combo.setToolTip(tr("filters.category_tooltip"))
-        self._status_label.setText(tr("filters.status_label"))
-        self.status_combo.setToolTip(tr("filters.status_tooltip"))
-        self.hide_unmodified_check.setText(tr("filters.hide_unmodified"))
-        self.hide_unmodified_check.setToolTip(tr("filters.hide_unmodified_tooltip"))
-        self.ship_vehicle_names_only_check.setText(tr("filters.ship_vehicle_names_only"))
-        self.ship_vehicle_names_only_check.setToolTip(tr("filters.ship_vehicle_names_only_tooltip"))
-        self.favorites_only_check.setText(tr("filters.favorites_only"))
-        self.favorites_only_check.setToolTip(tr("filters.favorites_only_tooltip"))
-        self.bp_titles_check.setText(tr("filters.bp_titles_only"))
-        self.bp_titles_check.setToolTip(tr("filters.bp_titles_only_tooltip"))
-        self.bp_descs_check.setText(tr("filters.bp_descs_only"))
-        self.bp_descs_check.setToolTip(tr("filters.bp_descs_only_tooltip"))
-        self.grouped_sort_btn.setText(tr("filters.group_sort_btn"))
-        self.grouped_sort_btn.setToolTip(tr("filters.group_sort_tooltip"))
-        self.clear_filters_btn.setText(tr("filters.clear_filters_btn"))
-        self.clear_filters_btn.setToolTip(tr("filters.clear_filters_tooltip"))
-        self.copy_filtered_btn.setText(tr("filters.copy_filtered_btn"))
-        self.copy_filtered_btn.setToolTip(tr("filters.copy_filtered_tooltip"))
-
-        # Status combo display text (userData internal values are preserved)
-        self.status_combo.blockSignals(True)
-        try:
-            self._retranslate_filter_combo(self.status_combo, status_filter_label)
-        finally:
-            self.status_combo.blockSignals(False)
-        self.category_combo.blockSignals(True)
-        try:
-            self._retranslate_filter_combo(self.category_combo, category_label)
-        finally:
-            self.category_combo.blockSignals(False)
+        # The String Editor's filters and the line above its strings
+        self.string_filters.retranslate_ui()
+        self._retranslate_string_line()
 
         # Table column headers and filter placeholder text
         new_column_names = [
@@ -5996,36 +5931,12 @@ class MainWindow(QMainWindow):
         self.filter_header.update_column_names(new_column_names)
         self._model.retranslate()
 
-        # Preview pane placeholder, and the preview of the row picked, made
-        # before the switch: a string with no text says so in the app's language.
-        self.preview_pane.setPlaceholderText(tr("strings_tab.preview_placeholder"))
-        current = self.table.selectionModel().currentIndex()
-        if self.entries and current.isValid():
-            try:
-                self._show_preview(self.entries[self._entry_index_for_row(current.row())])
-            except (IndexError, AttributeError):
-                pass
-
-        # Status label (only update if no data is loaded — otherwise it shows row count)
-        if not self.entries:
-            self.table_status_label.setText(tr("strings_tab.no_data"))
-
-        # Side-docked String Editor (built lazily on first use — skip if never opened)
-        if getattr(self, "editor_dock", None) is not None:
-            self.editor_dock.setWindowTitle(tr("strings_tab.editor_dock_title"))
-            self._editor_underline_btn.setText(tr("strings_tab.editor_underline_btn"))
-            self._editor_underline_btn.setToolTip(tr("strings_tab.editor_underline_tooltip"))
-            self._editor_highlight_btn.setText(tr("strings_tab.editor_highlight_btn"))
-            self._editor_highlight_btn.setToolTip(tr("strings_tab.editor_highlight_tooltip"))
-            self.editor_dock_text.setPlaceholderText(tr("strings_tab.editor_placeholder"))
-            # Only reset the key label if it's still showing the empty-state
-            # text — a real row's key is the current content otherwise, and
-            # that shouldn't be clobbered by a language switch.
-            if self._editor_dock_entry_idx is None:
-                self.editor_dock_key_label.setText(tr("strings_tab.no_row_selected"))
-            elif 0 <= self._editor_dock_entry_idx < len(self.entries):
-                self.editor_dock_status_label.setText(
-                    status_label(self.entries[self._editor_dock_entry_idx].status))
+        self._list_model.retranslate()
+        self.string_list.fit_columns(self._string_categories())
+        self._show_string_count()
+        self.string_editor.retranslate_ui()
+        self._show_editing()        # its preview was made before the switch
+        self.editor_dock.setWindowTitle(tr("strings_tab.editor_dock_title"))
 
         # Side-docked Test Plan (built lazily on first use — skip if never opened)
         if getattr(self, "test_plan_dock", None) is not None:
@@ -6049,17 +5960,19 @@ class MainWindow(QMainWindow):
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.retranslate_ui()
 
-        # About / FAQ / Legal tab bodies and the Help panel — loaded from a
-        # per-language doc file (get_localized_doc_path) but only rendered at
-        # creation time and on theme swap (refresh_action_buttons), never on a
-        # language switch. Without this, switching language mid-session
-        # left them showing whatever language was active at startup until
-        # the app was restarted (#314 for the three tabs, #540 for the Help
-        # panel, which was missed when the tabs were fixed). The panel's
-        # title is set only when it is built, so it is set again here.
+        # The Help, About, FAQ and Legal panels — loaded from a per-language
+        # doc file (get_localized_doc_path) but only rendered at creation time
+        # and on theme swap (refresh_action_buttons), never on a language
+        # switch. Without this, switching language mid-session left them
+        # showing whatever language was active at startup until the app was
+        # restarted (#314 for About, FAQ and Legal, #540 for the Help panel,
+        # which was missed when those were fixed). A panel's title is set only
+        # when it is built, so each is set again here.
         self._render_document_browsers()
         if getattr(self, "help_dock", None) is not None:
             self.help_dock.setWindowTitle(tr("toolbar.help_btn"))
+        for name, dock in self._document_docks.items():
+            dock.setWindowTitle(tr(f"tabs.{name}"))
 
         # Status-bar version indicator + Config-tab update status hold the
         # last update-check result; re-render them in the new language
@@ -6347,7 +6260,11 @@ class MainWindow(QMainWindow):
         self._sync_canonical_source_paths(f"for data folder {data_dir}")
         self.config_tab._refresh_p4k_status()
         if hasattr(self, "enhancements_tab"):
+            # As for a channel switch: the new folder has a set of its own,
+            # with what it was generated with.
             self.enhancements_tab.refresh_enhancements_status()
+            self.enhancements_tab.refresh_enhancements_dirty_state()
+            self.enhancements_tab.refresh_tag_builder_dirty_state()
 
         self._enhancements_prompt_answer = None
 
@@ -6577,9 +6494,7 @@ class MainWindow(QMainWindow):
                 tr("extract.path_required_body"),
             )
             # Switch to Config tab so the user lands in the right place.
-            config_idx = self.tabs.indexOf(self.config_tab)
-            if config_idx >= 0:
-                self.tabs.setCurrentIndex(config_idx)
+            self._open_tab(self._config_tab_index)
             return
 
         # Prompt user to extract from p4k if base.ini is missing or outdated.
@@ -7032,7 +6947,6 @@ class MainWindow(QMainWindow):
             # silently blank table and no indication of why.
             logger.warning("Load completed with 0 entries — source files may be missing; try extracting from Data.p4k")
             self.statusBar().showMessage(tr("status_bar.no_strings_loaded"))
-        self.update_category_combo()
 
         # Push data into the model — the view renders only visible rows, so this is instant
         self._model.set_data_source(
@@ -7041,7 +6955,7 @@ class MainWindow(QMainWindow):
             AppSettings.get_favorite_prefix(),
             sort_keys=model_sort_keys,
         )
-        self.apply_filters()
+        self._show_loaded_strings()
         if language_tables is not None:
             # Before the rebuild, whose Owned-set repair renames through them.
             self._language_name_tables = language_tables
@@ -7054,12 +6968,6 @@ class MainWindow(QMainWindow):
             # red while the background check below re-confirms it.
             self._reload_follows_clean_apply = False
             self._set_apply_btn_dirty(False)
-
-        # Re-fit the default layout now that there are real rows to measure —
-        # the ResizeToContents columns can only size themselves once the model
-        # has data. No-op once the user has taken the columns over.
-        self._invalidate_section_size_hints()
-        QTimer.singleShot(0, self._apply_default_column_layout)
 
         # Update status bar with entry counts and per-source status
         self._update_status_bar()
@@ -7109,8 +7017,7 @@ class MainWindow(QMainWindow):
                 self, tr("simple_mode.set_game_folder_title"),
                 tr("simple_mode.set_game_folder_body"),
             )
-            self._apply_ui_mode(AppSettings.UI_MODE_ADVANCED)
-            self.tabs.setCurrentIndex(self._config_tab_index)
+            self._open_tab(self._config_tab_index)
             return
 
         reply = QMessageBox.question(
@@ -7126,23 +7033,34 @@ class MainWindow(QMainWindow):
         self._refresh_job_lock()
         self._run_enhancements_pipeline()
 
+    def _generate_blueprint_list(self) -> None:
+        """Generate Enhancements on the Blueprint Tracker, shown while it has no
+        list (4.0.1): the Enhancements tab's own, with what the list is made
+        of ticked there, the missions and their Blueprints line. Without
+        either the run would end on the same empty tab."""
+        tab = self.enhancements_tab
+        for box in (tab._enhancements_checkboxes["missions"],
+                    tab._mission_field_checkboxes["blueprints"]):
+            box.setChecked(True)
+        tab._on_generate_enhancements_clicked()
+
     def _run_enhancements_pipeline(self):
         """Entry point for every Generate Enhancements trigger — manual
-        click, Tag Builder apply, the simple-mode run button, and the
+        click, the simple-mode run button, and the
         automated freshness check — so it's the single place those clear the
         button's dirty flag (#292). Only the click handler used to clear it,
         which left the button stuck red after a successful *automated* run
         since that path calls straight in here. A language switch's own
         regeneration skips this pipeline and clears it itself
         (_reload_with_language_enhancements). Extract DataForge if
-        needed, then generate enhancements."""
+        needed, then generate enhancements. Returns whether a run started."""
         if self._job_running():
-            # One job at a time (#483). Save Tag Changes is locked and Generate
+            # One job at a time (#483). Generate is
             # greyed out during a DataForge run or a generation; this says why
             # if a click still arrives (Generate while a global.ini extraction
             # is stopping).
             self.statusBar().showMessage(tr("extract.locked_while_job_runs"))
-            return
+            return False
 
         self.enhancements_tab.mark_enhancements_clean()
 
@@ -7153,9 +7071,17 @@ class MainWindow(QMainWindow):
         p4k_path  = AppSettings.get_p4k_path()
 
         if dataforge_cache_is_fresh(p4k_path, forge_dir):
-            self._run_enhancements_generation()
-        else:
-            self._run_dataforge_extraction()
+            return self._run_enhancements_generation()
+        return self._run_dataforge_extraction()
+
+    def _run_generate_from_tab(self) -> None:
+        """The Enhancements tab's Generate, which goes on to apply to the game
+        once the run is done, as the Simple page's button does, while the
+        tab's box for that is ticked (asked then, as it can change during the
+        run). Only for a run this starts: one already going keeps its own
+        end."""
+        if self._run_enhancements_pipeline():
+            self._tab_run_active = True
 
     def _run_enhancements_generation(self, categories: set[str] | None = None,
                                      language: str | None = None,
@@ -7196,11 +7122,11 @@ class MainWindow(QMainWindow):
 
         # Use enabled categories from settings if none specified, after
         # saving the ticks on screen that differ from them (#532). A
-        # successful run reloads the table, so this skips the category
-        # Apply's own reload, and a failed one reloads it here unless its
-        # caller already does (a language switch's if_unfinished). Saved,
-        # the set no longer matches the game, and an already-applied check
-        # that read the old set must not turn Apply green during the run.
+        # successful run reloads the table, so this does not, and a failed
+        # one reloads it here unless its caller already does (a language
+        # switch's if_unfinished). Saved, the set no longer matches the game,
+        # and an already-applied check that read the old set must not turn
+        # Apply green during the run.
         if categories is None:
             if self.enhancements_tab.apply_pending_category_changes(reload=False):
                 self._mark_apply_dirty()
@@ -7232,13 +7158,16 @@ class MainWindow(QMainWindow):
             stats_prepend=AppSettings.get_stats_prepend(),
             standardize_earnable_ship_names=AppSettings.get_standardize_earnable_ship_names(),
             rs_ore_name_annotations=AppSettings.get_rs_ore_name_annotations(),
+            generated_with=AppSettings.generation_settings(),
             language=language,
         )
         self._enhancements_worker = worker
         self._refresh_job_lock()
         # Every run sets it, so one left by an earlier run never carries over.
         self._after_unfinished_generation = if_unfinished
-        self.enhancements_tab.set_operation_running(tr("enhancements.generating_enhancements_tooltip"))
+        self.enhancements_tab.set_operation_running(
+            tr("enhancements.generating_enhancements_tooltip"),
+            tr("progress.generating_enhancements_title"))
         self.statusBar().showMessage(tr("status_bar.generating_enhancements_background"))
 
         enhancements_label = tr("progress.enhancements_label")
@@ -7280,8 +7209,11 @@ class MainWindow(QMainWindow):
                 lambda w=worker: self._confirm_stop_generation(w))
 
         # The progress connections stay bound methods, which
-        # _detach_progress_dialog can disconnect.
+        # _detach_progress_dialog can disconnect. The tab's bar keeps its own
+        # when the dialog goes to the background (#483).
         worker.progress.connect(self.statusBar().showMessage)
+        worker.progress.connect(self.enhancements_tab.show_progress_text)
+        worker.progress_pct.connect(self.enhancements_tab.show_progress)
         if self._enhancements_progress_dialog is not None:
             worker.progress.connect(self._enhancements_progress_dialog.setLabelText)
             worker.progress_pct.connect(self._enhancements_progress_dialog.set_progress)
@@ -7301,8 +7233,9 @@ class MainWindow(QMainWindow):
         the Simple page leave its busy state. Idempotent — safe to call when no
         Simple run is in progress (both are already idle). The page stays
         busy while a job still runs (#483): a Stop answered after the run had
-        finished ends the Simple run while generation carries on."""
-        self._simple_run_active = False
+        finished ends the Simple run while generation carries on. A run the
+        Enhancements tab started ends the same way."""
+        self._simple_run_active = self._tab_run_active = False
         self._refresh_job_lock()
 
     def _end_dataforge_run(self):
@@ -7357,21 +7290,19 @@ class MainWindow(QMainWindow):
         # that could not be written keeps Generate lit (set_operation_idle).
         self.enhancements_tab.set_operation_idle(success)
         self.enhancements_tab.refresh_enhancements_status()
-        # #363: and the same for Save Tag Changes, which set_operation_idle
-        # doesn't cover. Both _apply_tag_builder and the Generate click
-        # handler clear that button the moment they *launch* a run, so a run
-        # that then fails left it grey over INIs the tag config never reached
-        # — the stamp is only written on success, so re-deriving from it here
-        # lights the button back up for a retry. On success the stamp matches
-        # what just generated and this leaves it grey, exactly as before.
+        # #363: and the same for the tags, which set_operation_idle doesn't
+        # cover. Their stamp is only written on success, so after a failed run
+        # they are still behind, and after a good one they match it.
         self.enhancements_tab.refresh_tag_builder_dirty_state()
 
         if success:
-            # #180: Simple-mode one-button flow continues into apply here.
+            # #180: Simple-mode one-button flow continues into apply here, and
+            # so does a run the Enhancements tab started, while its box says so.
             # apply_to_game is synchronous and re-loads sources from disk, so
             # the just-written enhancement INIs are picked up; the table reload
             # below keeps the (hidden) Advanced view consistent afterward.
-            if self._simple_run_active:
+            if self._simple_run_active or (
+                    self._tab_run_active and AppSettings.get_apply_when_done()):
                 self._end_simple_run()
                 self.statusBar().showMessage(tr("status_bar.enhancements_generated_applying"))
                 applied = self.apply_to_game()
@@ -7471,7 +7402,9 @@ class MainWindow(QMainWindow):
             cache_base=AppSettings.get_dataforge_cache_base())
         self._forge_worker = worker
         self._refresh_job_lock()
-        self.enhancements_tab.set_operation_running(tr("enhancements.extracting_dataforge_tooltip"))
+        self.enhancements_tab.set_operation_running(
+            tr("enhancements.extracting_dataforge_tooltip"),
+            tr("extract.dataforge_extraction_title"))
         self.statusBar().showMessage(tr("extract.dataforge_extracting_background"))
 
         self._forge_progress_dialog = AnimatedProgressDialog(
@@ -7487,6 +7420,8 @@ class MainWindow(QMainWindow):
         )
 
         worker.progress.connect(self.statusBar().showMessage)
+        worker.progress.connect(self.enhancements_tab.show_progress_text)
+        worker.progress_pct.connect(self.enhancements_tab.show_progress)
         worker.progress.connect(self._forge_progress_dialog.setLabelText)
         worker.progress_pct.connect(self._forge_progress_dialog.set_progress)
         # Bound to this worker, as _launch_applied_state_check does, so a
@@ -7541,7 +7476,7 @@ class MainWindow(QMainWindow):
         # Nothing may be applied after a stop, but the Simple page stays busy
         # until the stop has finished (the finished slot ends the run), so its
         # button never looks ready while a click would be turned away.
-        self._simple_run_active = False
+        self._simple_run_active = self._tab_run_active = False
         self._dismiss_progress_dialog(worker, dialog)
         logger.info("DataForge extraction: stop requested from the progress dialog")
         worker.requestInterruption()
@@ -7583,10 +7518,10 @@ class MainWindow(QMainWindow):
     def _stop_generation_from_dialog(self, worker, dialog) -> None:
         """Stop enhancement generation from its progress dialog (#483). It
         ends at its next job boundary, never during its writes, and the
-        finished slot says it stopped. A Simple-mode run applies nothing after
-        a stop, while the job lock keeps its page busy until the stop has
-        finished. The dialog goes for good, as for the DataForge Stop."""
-        self._simple_run_active = False
+        finished slot says it stopped. Nothing is applied after a stop, while
+        the job lock keeps the Simple page busy until the stop has finished.
+        The dialog goes for good, as for the DataForge Stop."""
+        self._simple_run_active = self._tab_run_active = False
         self._dismiss_progress_dialog(worker, dialog)
         logger.info("Enhancement generation: stop requested from the progress dialog")
         worker.requestInterruption()
@@ -8040,6 +7975,7 @@ class MainWindow(QMainWindow):
         reason = tr("extract.locked_while_job_runs") if running else ""
         self.config_tab.set_data_locations_locked(running, reason)
         self.enhancements_tab.set_changes_locked(running, reason)
+        self.blueprint_tracker_tab.set_generate_locked(reason)
         self.simple_page.set_busy(self._simple_run_active or running, reason)
 
     def _request_stops_for_close(self) -> None:
@@ -8173,7 +8109,7 @@ class MainWindow(QMainWindow):
 
         # Warn if something changed this session that Apply Enhancements
         # hasn't picked up yet (the button is still showing red) — e.g. the
-        # user clicked Apply Tag Changes but never followed up with Apply
+        # user generated enhancements but never followed up with Apply
         # Enhancements. Gated on _session_has_unapplied_edit rather than
         # _apply_dirty directly since the latter also starts True at launch
         # (see its comment) — that boot-time uncertainty shouldn't nag a user
@@ -8247,6 +8183,11 @@ class MainWindow(QMainWindow):
         # Smart Citizen Overlay: close its windows and the live log watcher,
         # and let a capture still with the reader finish (a read takes well
         # under a second) so its pool thread is gone before the overlay is.
+        # Nothing may start it again from here.
+        if self._game_watch is not None:
+            self._game_watch.set_watching(False)
+        if self._scan_area_picker is not None:
+            self._scan_area_picker.cancel()
         self._stop_sco_overlay()
         if self._sco_overlay is not None:
             self._sco_overlay.wait_for_reader(2000)
@@ -8292,82 +8233,359 @@ class MainWindow(QMainWindow):
             AppSettings.set_window_screen(
                 window_placement.encode_record(window_placement.screen_record(screen)))
 
-        # Column widths only once the user has actually changed them. Writing
-        # them unconditionally would freeze whatever this session's window
-        # width happened to produce, so a user who never touched a column
-        # would stop getting a layout fitted to their current screen.
-        if getattr(self, "_user_resized_columns", False) and hasattr(self, "filter_header"):
-            AppSettings.set_string_column_widths(
-                [self.filter_header.sectionSize(i)
-                 for i in range(self.filter_header.count())]
-            )
+        self._save_string_widths()
 
         # Last, once the window's state is saved: this hides the window while
         # a stopped extraction removes its working folder (#471).
         self._stop_workers_for_close()
         event.accept()
 
-    @timed
-    def _filtered_entry_indices(self) -> list[int]:
-        """Return indices into self.entries for entries passing the current filters.
+    # -- The String Editor: its strings, its filters and its editor ----------
 
-        Reads UI state and delegates the actual filter loop to
-        src.utils.entry_filter — kept Qt-aware here so the table can stay
-        unaware of the extracted module's signature.
-        """
-        return _filter_entry_indices_impl(
+    def _string_categories(self) -> set:
+        """The categories the filters offer: the standard ones, even if no
+        entries exist for them yet, plus any others found in the entries."""
+        return {CATEGORY_SHIPS, "Ship Items", CATEGORY_MISSIONS, "Commodities", "Other",
+                *(e.category for e in self.entries)}
+
+    @timed
+    def _show_loaded_strings(self) -> None:
+        """Show the strings just loaded, in self.entries and the table's model,
+        with the filters as they are. What was in the editor stays there, found
+        again by its key. An open menu goes: its row may be another string's
+        now."""
+        if self._row_menu is not None:
+            self._row_menu.close()
+        self._read_mission_bp_descs()       # which title a description goes under
+        self._list_model.set_source(
             self.entries,
-            self.default_values,
-            self.filter_header.get_filter_texts(),
-            self.category_combo.currentData() or self.category_combo.currentText(),
-            self.status_combo.currentData() or "All",
-            self.hide_unmodified_check.isChecked(),
-            self.favorites_only_check.isChecked(),
-            AppSettings.get_favorite_prefix(),
-            bp_titles_only=self.bp_titles_check.isChecked(),
-            bp_descs_only=self.bp_descs_check.isChecked(),
-            ship_vehicle_names_only=self.ship_vehicle_names_only_check.isChecked(),
-            bp_header=self._bp_header(),
+            group_strings(self.entries, self._model.sort_keys, self._mission_bp_descs),
+            AppSettings.get_favorite_prefix())
+        self._ship_names = [i for i, e in enumerate(self.entries) if is_favoritable_ship(e)]
+        self._edits_backed_up = False
+        self._edited_states = {}
+        self._show_in_editor(next(
+            (i for i, e in enumerate(self.entries) if e.key == self._editing_key), None))
+        categories = self._string_categories()
+        self.string_filters.set_categories(categories)
+        self.string_list.fit_columns(categories)
+        self.apply_filters()
+        self._pick_editing_row(in_view=True)
+        # Re-fit the table's default layout now that there are real strings to
+        # measure. No-op once the user has taken the columns over.
+        self._invalidate_section_size_hints()
+        QTimer.singleShot(0, self._apply_default_column_layout)
+
+    def _filter_strings(self, filters) -> Matches:
+        """The rows of the view that shows that pass *filters*."""
+        in_list = self._string_view == AppSettings.STRING_VIEW_LIST
+        return filter_strings(
+            self.entries, self.default_values, filters, AppSettings.get_favorite_prefix(),
+            self._bp_header(), self._list_model.groups if in_list else None)
+
+    @pyqtSlot()
+    @timed
+    def apply_filters(self):
+        """Show the strings that pass the filters in the view that shows, and
+        on each filter how many rows it holds."""
+        filters = self.string_filters.filters(self.filter_header.get_filter_texts())
+        found = self._filter_strings(filters)
+        if self._string_view == AppSettings.STRING_VIEW_LIST:
+            self._list_model.set_rows(found.shown, search_words(filters.text))
+            everything = filters.category == ALL_CATEGORIES
+            self.string_list.show_columns(
+                ships=(everything or filters.category == CATEGORY_SHIPS)
+                and found.categories[CATEGORY_SHIPS] > 0,
+                category=everything)
+        else:
+            self._model.set_filtered_indices(found.shown)
+        self.string_filters.set_counts(found if self.entries else None)
+        self._counts_are_old = False
+        self._shown_strings = found.strings
+        self._show_string_count()
+        if self._editing_row() is None:
+            self._show_in_editor(None)      # its row is gone, and so is it
+        self._pick_editing_row()
+
+    def _show_woven_texts(self) -> None:
+        """Texts were changed in place (the [Owned] and [BP Complete] tags): show
+        them in the list and the editor too. The table's model has been reset
+        for it, which lost the row that was picked there."""
+        self._list_model.notify_texts_changed()
+        self._show_editing()
+        if self._string_view == AppSettings.STRING_VIEW_TABLE:
+            self._pick_editing_row(in_view=True)
+
+    def _show_string_count(self) -> None:
+        self.table_status_label.setText(
+            tr("strings_tab.showing_count", shown=self._shown_strings, total=len(self.entries))
+            if self.entries else tr("strings_tab.no_data"))
+
+    def _shown_entry_indices(self) -> list:
+        """Every string on the rows that show, in their order, as indices into
+        self.entries. Copy Filtered and Export CSV take these."""
+        if self._string_view == AppSettings.STRING_VIEW_LIST:
+            return self._list_model.shown_entries()
+        return [self._entry_index_for_row(row) for row in range(self._model.rowCount())]
+
+    def _on_string_view_picked(self, view: str) -> None:
+        AppSettings.set_string_view(view)
+        self._change_string_view(view)
+
+    def _change_string_view(self, view: str) -> None:
+        """Show *view* in place of the other, with the same string picked."""
+        self._show_string_view(view)
+        self.apply_filters()
+        self._pick_editing_row(in_view=True)
+
+    def _show_list_for_tour(self) -> None:
+        """Show what the tour's steps on this tab are about: the list, with a
+        row picked that has a name and a description. The user's own view comes
+        back when the tour ends."""
+        if self._string_view != AppSettings.STRING_VIEW_LIST:
+            self._change_string_view(AppSettings.STRING_VIEW_LIST)
+        if self._editing is None:
+            row = next((row for row in range(self._list_model.rowCount())
+                        if len(self._list_model.group_at(row).parts()) > 1), 0)
+            self.string_list.setCurrentIndex(self._list_model.index(row, LIST_NAME))
+
+    def _show_string_view(self, view: str) -> None:
+        """Show the list or the full table, with the filters it has. The list's
+        order shows with the list."""
+        self._string_view = view
+        self.string_filters.set_view(view)
+        self._string_views.setCurrentIndex(AppSettings.STRING_VIEWS.index(view))
+        self._sort_box.setVisible(view == AppSettings.STRING_VIEW_LIST)
+
+    def _on_string_sort_picked(self, _index: int) -> None:
+        """An order picked above the list takes the place of a heading's."""
+        self.string_sort.setMinimumContentsLength(0)
+        self.string_list.horizontalHeader().setSortIndicator(-1, Qt.SortOrder.AscendingOrder)
+        self._list_model.sort_by(self.string_sort.currentData())
+        self._pick_editing_row()
+
+    def _on_list_heading_picked(self, column: int, order: Qt.SortOrder) -> None:
+        """A heading's order takes the place of the one picked above the list,
+        whose box then names the heading."""
+        if column < 0:
+            return      # _on_string_sort_picked's own
+        self._list_model.sort(column, order)
+        self._name_picked_heading()
+        self._pick_editing_row()
+
+    def _name_picked_heading(self) -> None:
+        column = self.string_list.horizontalHeader().sortIndicatorSection()
+        if 0 <= column < self._list_model.columnCount():
+            heading = self._list_model.headerData(column, Qt.Orientation.Horizontal)
+            self.string_sort.setPlaceholderText(heading)
+            self.string_sort.setCurrentIndex(-1)
+            # The box does not count this one for its width.
+            width = self.string_sort.fontMetrics().horizontalAdvance
+            self.string_sort.setMinimumContentsLength(1 + width(heading) // width("X"))
+
+    # -- which row is picked, and what that puts in the editor --
+
+    def _string_rows_view(self) -> QTableView:
+        """The view that shows."""
+        return (self.string_list if self._string_view == AppSettings.STRING_VIEW_LIST
+                else self.table)
+
+    def _editing_row(self) -> Optional[int]:
+        """The row of the string in the editor in the view that shows."""
+        if self._editing is None:
+            return None
+        if self._string_view == AppSettings.STRING_VIEW_LIST:
+            return self._list_model.row_of_entry(self._editing)
+        return self._model.source_row_for_entry_index(self._editing)
+
+    def _pick_editing_row(self, in_view: bool = False) -> None:
+        """Pick the row of the string in the editor, now that the rows are in
+        another order or others show. They start at the top, where a search
+        has its best matches, or where that row is *in_view*."""
+        view, row = self._string_rows_view(), self._editing_row()
+        column = LIST_NAME if view is self.string_list else COL_KEY
+        self._picking = True
+        try:
+            if row is None:
+                view.clearSelection()
+                view.setCurrentIndex(QModelIndex())
+            else:
+                view.setCurrentIndex(view.model().index(row, column))
+        finally:
+            self._picking = False
+        if in_view and row is not None:
+            view.scrollTo(view.currentIndex())
+        else:
+            view.scrollToTop()
+
+    def _on_table_row_changed(self, current: QModelIndex, _previous: QModelIndex) -> None:
+        """Another row of the table is picked: its string goes in the editor."""
+        if not self._picking:
+            self._show_in_editor(
+                self._entry_index_for_row(current.row()) if current.isValid() else None)
+
+    def _on_list_row_changed(self, current: QModelIndex, _previous: QModelIndex) -> None:
+        """Another row of the list is picked: of its strings, the part last
+        picked goes in the editor, or the description when the words searched
+        for are only found in that."""
+        if self._picking:
+            return
+        group = self._list_model.group_at(current.row()) if current.isValid() else None
+        if group is None:
+            self._show_in_editor(None)
+            return
+        part = (PART_DESCRIPTION if self._list_model.found_in_description(group)
+                else self._picked_part)
+        self._show_in_editor(dict(group.parts()).get(part, group.main()))
+
+    def _on_list_cell_pressed(self, index: QModelIndex) -> None:
+        """A press on a row's name or its description is on that string."""
+        if index.column() in (LIST_NAME, LIST_DESCRIPTION):
+            self._on_editor_part_picked(self._list_model.part_for_cell(index))
+
+    def _show_in_editor(self, entry_idx: Optional[int]) -> None:
+        """Put a string in the editor, or nothing."""
+        self._editing = entry_idx
+        self._editing_key = "" if entry_idx is None else self.entries[entry_idx].key
+        self._show_editing()
+
+    def _show_editing(self) -> None:
+        """Show the string in the editor as it is now."""
+        view = None if self._editing is None else self._string_view_of(self._editing)
+        if self._typing:
+            self.string_editor.update_string(view)
+        else:
+            self.string_editor.show_string(view)
+
+    def _string_view_of(self, entry_idx: int) -> StringView:
+        """What the editor shows of a string."""
+        entry, prefix = self.entries[entry_idx], AppSettings.get_favorite_prefix()
+        group = self._list_model.group_of_entry(entry_idx)
+        favorite, order, _name = split_ship_name(entry.custom_value, prefix)
+        ship = is_favoritable_ship(entry)
+        return StringView(
+            title=self._list_model.name_of_entry(entry_idx),
+            category=entry.category,
+            key=entry.key,
+            text=entry_text(entry, prefix),
+            default=self.default_values.get(entry.key, ""),
+            status=entry.status,
+            edited=bool(entry.custom_value),
+            part=next(part for part, i in group.parts() if i == entry_idx),
+            parts=tuple(part for part, _i in group.parts()),
+            favorite=favorite if ship else None,
+            order=order if ship else "",
+            preview=self._preview_of(entry_idx, group),
         )
 
-    @timed
-    def update_category_combo(self):
-        """Update category combo with unique categories from entries.
+    def _preview_of(self, entry_idx: int, group) -> str:
+        """How a string reads in game: a ship's name in the ship list, a
+        description under its title, anything else as it is."""
+        def shown(e):
+            return e.custom_value or e.original_value
 
-        Always includes standard categories (Ships, Ship Items, Missions, Other)
-        plus any custom categories found in the entries.
-        """
-        # Get unique categories from entries
-        entry_categories = set(e.category for e in self.entries)
+        entry = self.entries[entry_idx]
+        if is_favoritable_ship(entry):
+            return self._ship_list_preview(entry_idx)
+        title_idx, title = group.name if group.name is not None else group.title, ""
+        if not (title_idx is None or group.description is None or entry_idx == group.short):
+            entry, title = self.entries[group.description], shown(self.entries[title_idx])
+        return preview_html(shown(entry), title, _journal_stamp_for_entry(entry),
+                            light=is_light(self.palette()))
 
-        # Always include standard categories, even if no entries exist for them yet
-        standard_categories = {"Ships", "Ship Items", CATEGORY_MISSIONS, "Commodities", "Other"}
-        categories = sorted(standard_categories | entry_categories,
-                            key=lambda c: category_label(c).lower())
+    def _ship_list_preview(self, entry_idx: int) -> str:
+        """The top of the in-game ship list, which goes by name: the ships with
+        a star or a number, and this one among them."""
+        prefix, names = AppSettings.get_favorite_prefix(), []
+        for i in self._ship_names:
+            entry = self.entries[i]
+            favorite, order, _name = split_ship_name(entry.custom_value, prefix)
+            if favorite or order or i == entry_idx:
+                names.append(((entry.custom_value or entry.original_value), i))
+        names.sort(key=lambda name: name[0].lower())
+        palette = self.palette()
+        back = palette.color(QPalette.ColorRole.AlternateBase)
+        accent = QColor(get_title_color())
+        return ship_list_html([name for name, _i in names],
+                              next(at for at, (_name, i) in enumerate(names) if i == entry_idx),
+                              accent.name(), back.name(), blend(back, accent, .25))
 
-        self.category_combo.blockSignals(True)
-        self.category_combo.clear()
-        self.category_combo.addItem(tr("filters.status_all"), userData="All")
-        for category in categories:
-            self.category_combo.addItem(category_label(category), userData=category)
-        self.category_combo.blockSignals(False)
+    # -- a change to a string --
 
-    @staticmethod
-    def _retranslate_filter_combo(combo: QComboBox, label) -> None:
-        """Set each item's text again from its English userData."""
-        for i in range(combo.count()):
-            internal = combo.itemData(i)
-            combo.setItemText(
-                i, tr("filters.status_all") if internal == "All" else label(internal))
+    def _set_custom_value(self, entry_idx: int, value: str) -> None:
+        """Make *value* the user's own text for a string, "" for none."""
+        entry = self.entries[entry_idx]
+        if value == entry.custom_value:
+            return
+        entry.custom_value = value
+        # Without one, the row reads as a load would show it (#531).
+        entry.status = "Modified" if value else status_without_override(entry, self.default_values)
+        # Notify the model — the views, the editor and the rest follow.
+        self._model.notify_entry_changed(entry_idx)
 
-    def _on_entry_changed(self, _entry_idx: int) -> None:
-        """A string was changed, wherever: a cell, a star, the editor dock, or
-        another PC's edit that Smart Sync brought. It is saved after a pause."""
+    def _on_entry_changed(self, entry_idx: int) -> None:
+        """What follows every change to a string, wherever it was made: a cell,
+        a star, the editor, or another PC's edit that Smart Sync brought."""
+        self._list_model.notify_entry_changed(entry_idx)
+        self._show_editing()
+        self._mark_apply_dirty()
+        # More typing in the same string leaves it in the same filters.
+        entry = self.entries[entry_idx]
+        state = entry.status, entry.custom_value.startswith(AppSettings.get_favorite_prefix())
+        if self._edited_states.get(entry_idx) != state:
+            self._edited_states[entry_idx] = state
+            self._counts_are_old = True
         self._edits_timer.start()
+
+    def _on_editor_text(self, text: str) -> None:
+        """The editor's text box now holds *text*. The text that is there
+        without one of the user's own is none of their own, and a ship keeps
+        its star and its number, which the box leaves out."""
+        entry = self.entries[self._editing]
+        if is_favoritable_ship(entry):
+            value = set_ship_name(entry.custom_value, entry.original_value,
+                                  AppSettings.get_favorite_prefix(), text)
+        else:
+            value = "" if text == entry.original_value else text
+        self._typing = True
+        try:
+            self._set_custom_value(self._editing, value)
+        finally:
+            self._typing = False
+
+    def _reset_in_editor(self) -> None:
+        """Reset to Original in the editor: the text first, through its box, so
+        Undo there brings it back, then whatever else there is."""
+        self.string_editor.replace_text(self.entries[self._editing].original_value)
+        self.reset_to_original(self._editing)
+
+    def _on_editor_part_picked(self, part: str) -> None:
+        """Another of the row's strings goes in the editor: its name, its short
+        name or its description."""
+        self._picked_part = part
+        group = self._list_model.group_of_entry(self._editing)
+        self._show_in_editor(dict(group.parts())[part])
+        if self._string_view == AppSettings.STRING_VIEW_TABLE:
+            self._pick_editing_row(in_view=True)        # a row of its own
+
+    def _on_editor_order_picked(self, order: str) -> None:
+        entry = self.entries[self._editing]
+        self._set_custom_value(self._editing, set_order(
+            entry.custom_value, entry.original_value, AppSettings.get_favorite_prefix(), order))
 
     # How long after the last edit the user is taken to have stopped: a pause
     # in the typing, not every key.
     _EDITS_PAUSE_MS = 1500
+
+    def _on_edits_pause(self) -> None:
+        """The filters' counts follow the edits, and so does user.ini. The rows
+        stay as they are until a filter is changed: an edit must not take its
+        own row away."""
+        if self._counts_are_old and not self._close_committed:
+            self._counts_are_old = False
+            self.string_filters.set_counts(self._filter_strings(
+                self.string_filters.filters(self.filter_header.get_filter_texts())))
+        self._save_edits()
 
     def _save_edits(self) -> None:
         """Write the edits to user.ini once the user has stopped making them, so
@@ -8419,123 +8637,18 @@ class MainWindow(QMainWindow):
         """Map a visual table row to an index into self.entries."""
         return self._model.entry_index_for_row(row)
 
-    def _on_model_data_changed(self, top_left, bottom_right, _roles=None) -> None:
-        """Keep the preview pane and editor dock in sync with model edits.
-
-        Fires for every entry mutation routed through StringTableModel —
-        inline cell edits, favorite-toggle, editor-dock typing, reset-to-
-        original. Refreshes the preview if the changed range covers the
-        currently-selected row, and refreshes the dock if it covers the
-        entry the dock is currently tracking. Idempotent on both sides:
-        when the change *originated* from the dock or the preview, the
-        new value already matches what's on screen, so the refresh is a
-        cheap no-op.
-        """
-        if not self.entries or not top_left.isValid():
-            return
-
-        self._mark_apply_dirty()
-
-        # Preview: refresh if the selected row falls inside the changed range.
-        sel_model = self.table.selectionModel() if hasattr(self, "table") else None
-        if sel_model is not None:
-            sel = sel_model.currentIndex()
-            if sel.isValid() and top_left.row() <= sel.row() <= bottom_right.row():
-                try:
-                    self._show_preview(self.entries[self._entry_index_for_row(sel.row())])
-                except (IndexError, AttributeError):
-                    pass
-
-        # Editor dock: refresh if the dock is tracking an entry whose row
-        # falls inside the changed range. The dock's row is derived from
-        # its entry index via the model's reverse lookup; if the entry
-        # isn't currently visible in the filtered view there's no row to
-        # check against, so fall back to a direct entry-index match.
-        if (
-            getattr(self, "editor_dock", None) is not None
-            and self._editor_dock_entry_idx is not None
-            and self._editor_dock_entry_idx < len(self.entries)
-        ):
-            dock_row = self._model.source_row_for_entry_index(self._editor_dock_entry_idx)
-            if dock_row is None or top_left.row() <= dock_row <= bottom_right.row():
-                entry = self.entries[self._editor_dock_entry_idx]
-                raw = entry.custom_value if entry.custom_value else entry.original_value
-                visual = (raw or "").replace(_LOC_LINE_BREAK, "\n")
-                if visual != self.editor_dock_text.toPlainText():
-                    self._editor_dock_loading = True
-                    try:
-                        self.editor_dock_text.setPlainText(visual)
-                    finally:
-                        self._editor_dock_loading = False
-                self.editor_dock_status_label.setText(status_label(entry.status))
-
-    def _on_preview_row_changed(self, current: QModelIndex, _previous: QModelIndex) -> None:
-        """Refresh the preview pane and editor dock when the selected row changes."""
-        if not current.isValid() or not self.entries:
-            self.preview_pane.clear()
-            self._clear_editor_dock()
-            return
-        try:
-            entry = self.entries[self._entry_index_for_row(current.row())]
-        except (IndexError, AttributeError):
-            self.preview_pane.clear()
-            self._clear_editor_dock()
-            return
-        self._show_preview(entry)
-        self._load_editor_dock_from_row(current.row())
-
-    def _show_preview(self, entry) -> None:
-        """Show *entry* in the preview pane as the game shows it: the user's
-        own text, or the current one."""
-        raw = entry.custom_value or entry.original_value or ""
-        self.preview_pane.setHtml(
-            _render_preview_html(entry.key, raw, stamp=_journal_stamp_for_entry(entry))
-        )
-
-    @pyqtSlot()
-    def apply_filters(self):
-        """Apply filters by updating the model's filtered index list."""
-        if not self.entries:
-            return
-        indices = self._filtered_entry_indices()
-        self._model.set_filtered_indices(indices)
-        self.table_status_label.setText(tr("strings_tab.showing_count", shown=len(indices), total=len(self.entries)))
-
     @pyqtSlot()
     def _on_grouped_sort(self):
         """Apply grouped sort by Key column."""
         self._model.set_grouped_sort(True)
-        self._model.sort(1, Qt.SortOrder.AscendingOrder)
+        self._model.sort(COL_KEY, Qt.SortOrder.AscendingOrder)
+        self._pick_editing_row()
 
     @pyqtSlot()
     def clear_filters(self):
         """Clear all filters."""
-        self.category_combo.blockSignals(True)
-        self.status_combo.blockSignals(True)
-        self.hide_unmodified_check.blockSignals(True)
-        self.ship_vehicle_names_only_check.blockSignals(True)
-        self.favorites_only_check.blockSignals(True)
-        self.bp_titles_check.blockSignals(True)
-        self.bp_descs_check.blockSignals(True)
-
         self.filter_header.clear_all()
-        self.category_combo.setCurrentIndex(0)
-        self.status_combo.setCurrentIndex(0)
-        self.hide_unmodified_check.setChecked(False)
-        self.ship_vehicle_names_only_check.setChecked(False)
-        self.favorites_only_check.setChecked(False)
-        self.bp_titles_check.setChecked(False)
-        self.bp_descs_check.setChecked(False)
-
-        self.category_combo.blockSignals(False)
-        self.status_combo.blockSignals(False)
-        self.hide_unmodified_check.blockSignals(False)
-        self.ship_vehicle_names_only_check.blockSignals(False)
-        self.favorites_only_check.blockSignals(False)
-        self.bp_titles_check.blockSignals(False)
-        self.bp_descs_check.blockSignals(False)
-
-        self.apply_filters()
+        self.string_filters.clear()
 
     @pyqtSlot()
     def copy_filtered_to_clipboard(self):
@@ -8543,14 +8656,8 @@ class MainWindow(QMainWindow):
         lines = []
         lines.append("Key\tOriginal Value\tCurrent Value\tCustom Value\tStatus")
 
-        for proxy_row in range(self._model.rowCount()):
-            entry_idx = self._entry_index_for_row(proxy_row)
-            if entry_idx >= len(self.entries):
-                continue
-
+        for entry_idx in self._shown_entry_indices():
             entry = self.entries[entry_idx]
-            # Original Value is the stock text, the table's Default Value. It
-            # used to be the Current Value text again.
             lines.append("\t".join((
                 entry.key, self.default_values.get(entry.key, ""), entry.original_value,
                 entry.custom_value, entry.status)))
@@ -8567,68 +8674,85 @@ class MainWindow(QMainWindow):
         except Exception as e:
             QMessageBox.warning(self, tr("dialogs.copy_error_title"), tr("dialogs.copy_error_body", error=e))
 
-    def show_context_menu(self, position):
-        """Show right-click context menu."""
-        proxy_index = self.table.indexAt(position)
-        if not proxy_index.isValid():
+    def show_context_menu(self, view: QTableView, position):
+        """Show right-click context menu on a row of the list or the table."""
+        index = view.indexAt(position)
+        if not index.isValid():
             return
+        if view is self.string_list:
+            entry_idx = self._list_model.entry_for_cell(index)
+            name_idx = self._list_model.group_at(index.row()).main()
+            text = self._list_model.whole_text(index)
 
-        proxy_row = proxy_index.row()
-        entry_idx = self._entry_index_for_row(proxy_row)
-        if entry_idx >= len(self.entries):
-            return
+            def edit():
+                self.edit_string(entry_idx)
+        else:
+            entry_idx = name_idx = self._entry_index_for_row(index.row())
+            text = index.data(Qt.ItemDataRole.DisplayRole)
 
-        entry = self.entries[entry_idx]
+            def edit():
+                self.edit_cell(index.row())
+
+        # What a row can be a favorite by is its name.
+        entry = self.entries[name_idx]
         prefix = AppSettings.get_favorite_prefix()
         is_favorite = entry.custom_value.startswith(prefix)
 
         menu = QMenu(self)
-        menu.addAction(tr("strings_tab.context_copy_cell"), lambda: self.copy_cell(proxy_index))
-        menu.addAction(tr("strings_tab.context_copy_key"), lambda: self.copy_key(proxy_row))
+        menu.addAction(tr("strings_tab.context_copy_cell"), lambda: self.copy_cell(text))
+        menu.addAction(tr("strings_tab.context_copy_key"), lambda: self.copy_key(entry_idx))
         menu.addSeparator()
-        menu.addAction(tr("strings_tab.context_edit"), lambda: self.edit_cell(proxy_row))
-        menu.addAction(tr("strings_tab.context_reset_to_original"), lambda: self.reset_to_original(proxy_row))
+        menu.addAction(tr("strings_tab.context_edit"), edit)
+        menu.addAction(tr("strings_tab.context_reset_to_original"), lambda: self.reset_to_original(entry_idx))
         menu.addSeparator()
         menu.addAction(tr("strings_tab.context_copy_all_filtered"), lambda: self.copy_filtered_to_clipboard())
 
         if is_favoritable_ship(entry):
             menu.addSeparator()
             if is_favorite:
-                menu.addAction(tr("strings_tab.context_remove_favorite"), lambda: self.toggle_favorite(proxy_row))
+                menu.addAction(tr("strings_tab.context_remove_favorite"), lambda: self.toggle_favorite(name_idx))
             else:
-                menu.addAction(tr("strings_tab.context_add_favorite"), lambda: self.toggle_favorite(proxy_row))
+                menu.addAction(tr("strings_tab.context_add_favorite"), lambda: self.toggle_favorite(name_idx))
         elif prefix and is_favorite:
             # Pre-#329 builds let any Ships row be favorited, so a stranded
             # prefix can sit on a row that is no longer favoritable (still
             # applied to the game text). Keep a removal path for those rows;
             # adding stays name-row only.
             menu.addSeparator()
-            menu.addAction(tr("strings_tab.context_remove_favorite"), lambda: self.toggle_favorite(proxy_row))
+            menu.addAction(tr("strings_tab.context_remove_favorite"), lambda: self.toggle_favorite(name_idx))
 
-        menu.exec(self.table.mapToGlobal(position))
+        # indexAt's position, and the signal's, is in the view's viewport,
+        # which starts below the headings.
+        self._row_menu = menu
+        menu.exec(view.viewport().mapToGlobal(position))
+        self._row_menu = None
 
-    def edit_cell(self, proxy_row: int):
+    def edit_cell(self, row: int):
         """Edit custom value cell."""
-        self.table.edit(self._model.index(proxy_row, COL_CUSTOM))
+        self.table.edit(self._model.index(row, COL_CUSTOM))
 
     def _finish_open_cell(self) -> None:
-        """Take what is in a cell of the table that is still open, as a click
+        """Take what is in a cell of the full table that is still open, as a click
         anywhere else does."""
         if self.table.state() == QAbstractItemView.State.EditingState:
             self.table.setFocus()
 
-    def reset_to_original(self, proxy_row: int):
-        """Reset custom value to original."""
-        entry_idx = self._entry_index_for_row(proxy_row)
-        if entry_idx < len(self.entries):
-            entry = self.entries[entry_idx]
-            entry.custom_value = ""
-            entry.status = status_without_override(entry, self.default_values)
-            self._model.notify_entry_changed(entry_idx)
+    def edit_string(self, entry_idx: int):
+        """Go on to the editor with a string."""
+        self._show_in_editor(entry_idx)
+        self._focus_in_editor(self.string_editor.text)
 
-    def copy_cell(self, proxy_index: QModelIndex):
-        """Copy the clicked cell's text to clipboard."""
-        text = proxy_index.data(Qt.ItemDataRole.DisplayRole)
+    def _focus_in_editor(self, box: QWidget) -> None:
+        """Put the keyboard in one of the editor's boxes, wherever it is."""
+        self.string_editor.window().activateWindow()
+        box.setFocus()
+
+    def reset_to_original(self, entry_idx: int):
+        """Reset custom value to original."""
+        self._set_custom_value(entry_idx, "")
+
+    def copy_cell(self, text: str):
+        """Copy a cell's text to clipboard."""
         if text:
             import pyperclip
             try:
@@ -8636,16 +8760,45 @@ class MainWindow(QMainWindow):
             except Exception:
                 pass
 
-    def copy_key(self, proxy_row: int):
+    def copy_key(self, entry_idx: int):
         """Copy key to clipboard."""
-        entry_idx = self._entry_index_for_row(proxy_row)
-        if entry_idx < len(self.entries):
-            import pyperclip
-            try:
-                pyperclip.copy(self.entries[entry_idx].key)
-                self.statusBar().showMessage(tr("strings_tab.copied_key", loc_key=self.entries[entry_idx].key))
-            except ImportError:
-                self.statusBar().showMessage(tr("strings_tab.pyperclip_missing"))
+        if entry_idx >= len(self.entries):
+            return
+        import pyperclip
+        key = self.entries[entry_idx].key
+        try:
+            pyperclip.copy(key)
+            self.statusBar().showMessage(tr("strings_tab.copied_key", loc_key=key))
+        except ImportError:
+            self.statusBar().showMessage(tr("strings_tab.pyperclip_missing"))
+
+    @pyqtSlot(QModelIndex)
+    def _on_list_cell_clicked(self, index: QModelIndex):
+        """A click on a ship's star makes it a favorite, or no longer one. One
+        on its number goes on to the editor's box for that."""
+        if index.column() == LIST_STAR:
+            self.toggle_favorite(self._list_model.group_at(index.row()).main())
+        elif index.column() == LIST_ORDER:
+            self._edit_ship_number(index)
+
+    @pyqtSlot(QModelIndex)
+    def _on_list_cell_activated(self, index: QModelIndex):
+        """A double-click on a row, or Enter, goes on to the editor with the
+        string that is there."""
+        if index.column() == LIST_STAR or self._editing is None:
+            return
+        if index.column() != LIST_ORDER or not self._edit_ship_number(index):
+            self.edit_string(self._editing)
+
+    def _edit_ship_number(self, index: QModelIndex) -> bool:
+        """Go on to the editor's box for the number of the ship on a row.
+        Nothing else has one, and this is then False."""
+        if not is_favoritable_ship(self.entries[self._list_model.group_at(index.row()).main()]):
+            return False
+        self._on_editor_part_picked(PART_NAME)
+        self._focus_in_editor(self.string_editor.order_box)
+        self.string_editor.order_box.selectAll()
+        return True
 
     @pyqtSlot(QModelIndex)
     def _on_cell_clicked(self, proxy_index: QModelIndex):
@@ -8654,13 +8807,10 @@ class MainWindow(QMainWindow):
         The Owned column (COL_OWNED) is a read-only indicator: ownership is now
         managed by the Blueprint Tracker tab, not by clicking the star here.
         """
-        col = proxy_index.column()
-        if col == COL_STAR:
+        if proxy_index.column() == COL_STAR:
             entry_idx = self._entry_index_for_row(proxy_index.row())
-            if entry_idx < len(self.entries):
-                entry = self.entries[entry_idx]
-                if is_favoritable_ship(entry):
-                    self.toggle_favorite(proxy_index.row())
+            if is_favoritable_ship(self.entries[entry_idx]):
+                self.toggle_favorite(entry_idx)
 
     @pyqtSlot(QModelIndex)
     def _on_cell_double_clicked(self, proxy_index: QModelIndex):
@@ -8714,13 +8864,17 @@ class MainWindow(QMainWindow):
         bp_header = self._bp_header()
         self._bp_names_by_desc = {}
         self._item_tagged_names = {}
+        # First: the record also names the missions of a blueprint whose
+        # mission the keys alone do not give away.
+        self._read_mission_bp_descs()
         self._blueprint_meta = build_blueprint_metadata(
             self.entries, enclosings=enclosings,
             default_values=self.default_values, bp_header=bp_header,
             names_by_desc=self._bp_names_by_desc,
             tagged_names=self._item_tagged_names,
+            title_descs=self._mission_bp_descs,
         )
-        self._read_mission_bp_descs()
+        self._bp_listed_names = frozenset().union(*self._bp_names_by_desc.values())
         self._bp_item_names = set(self._blueprint_meta)
         # Deliberately broader than _bp_item_names -- every real item name
         # this install knows about, not just ones currently offered as a
@@ -9141,6 +9295,7 @@ class MainWindow(QMainWindow):
             if new_val != e.original_value:
                 e.original_value = new_val
         self._model.set_owned_state(self._bp_item_names, owned, enclosings=enclosings)
+        self._show_woven_texts()
         # Feed the blueprint metadata to the Blueprint Tracker tab (it can't
         # see the loaded strings the data is derived from).
         if hasattr(self, "blueprint_tracker_tab"):
@@ -9150,6 +9305,8 @@ class MainWindow(QMainWindow):
             sco.drawer.set_tagged_names(self._item_tagged_names)
             sco.drawer.set_items(self._blueprint_meta, owned)
             self._refresh_sco_catalog()
+        if hasattr(self, "overlay_tab"):
+            self.overlay_tab.refill_picture()
         # Called after every reload (category/tag/enhancements apply, channel
         # and language switches, import, restore) and every Owned-set change
         # — in every case Apply to Game's output could now differ.
@@ -9346,9 +9503,7 @@ class MainWindow(QMainWindow):
         # As after a log scan: let the background check say whether the game
         # file needs another Apply, rather than leaving it red for a change
         # (a starter blueprint) that no mission list shows.
-        if (not self._close_committed and self.entries
-                and self._loader_worker is None):
-            self._refresh_apply_dirty_after_reload()
+        self._maybe_refresh_apply_dirty()
 
     def _take_synced_edits(self, result, ledger) -> bool:
         """Back up, then write the string edits other PCs made, and note the
@@ -9532,31 +9687,54 @@ class MainWindow(QMainWindow):
         if not checked:
             self._stop_sco_overlay()
             return
+        self._ready_sco_overlay()
+        self._sco_overlay.start()
+        self._apply_sco_options()
+        self._mirror_sco_running(True)
+        self._sync_tablet_view()
+
+    def _ready_sco_overlay(self):
+        """Build the overlay on its first use and hand it what it shows, for a
+        start and for the Overlay tab's sample."""
         if self._sco_overlay is None:
             from src.gui.sco_overlay import ScoOverlay
             self._sco_overlay = ScoOverlay(self)
             self._sco_overlay.owned_toggled.connect(self._on_sco_owned_toggled)
             self._sco_overlay.scan_decoder_toggled.connect(self._on_sco_scan_decoder_toggled)
-            self._sco_overlay.watched_changed.connect(AppSettings.set_sco_watched_minerals)
-            self._sco_overlay.decoder_failed.connect(
-                lambda: self.statusBar().showMessage(tr("sco.decoder_stopped")))
+            self._sco_overlay.watched_changed.connect(self._on_sco_watched_ticked)
+            self._sco_overlay.decoder_failed.connect(self._on_sco_decoder_failed)
             self._sco_overlay.hotkey_problem.connect(self._on_sco_hotkey_problem)
+            self._sco_overlay.sample_left.connect(self.overlay_tab.set_sample_left)
             drawer = self._sco_overlay.drawer
             drawer.commodity_refresh_requested.connect(self._refresh_sco_commodities)
             drawer.commodity_distances_wanted.connect(self._want_sco_distances)
+            drawer.finder_distances_wanted.connect(self._want_sco_distances)
             drawer.hangar_sync_wanted.connect(self._refresh_sco_hangar)
             drawer.readings_changed.connect(self._set_sco_hidden_readings)
+            self._sco_overlay.control_pressed.connect(self._press_game_control)
             # The tabs left detached last time come back out where they were
             # (#631), shown once the overlay starts.
             drawer.set_detached_state(self._saved_sco_detached_tabs())
             drawer.layouts_changed.connect(self.overlay_tab.refresh_layouts)
+            # Built while the scan area is being set: it waits for that too.
+            self._sco_overlay.set_paused(self._scan_area_picker is not None)
         self._sco_overlay.drawer.set_tagged_names(self._item_tagged_names)
         self._sco_overlay.drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
         self._sco_overlay.set_watched_minerals(AppSettings.get_sco_watched_minerals())
         self._refresh_sco_catalog()
-        self._sco_overlay.start()
-        self._apply_sco_options()
-        self._mirror_sco_running(True)
+
+    def _fill_picture_drawer(self, drawer):
+        """What the Preview picture's drawer lists: all that the overlay's own does, with
+        the prices that one has fetched so far. It gets no crafting index, with which it
+        would load the player's crafting order, and save it."""
+        from src.utils.mining_catalog import CraftingIndex, read_compendium
+        drawer.set_tagged_names(self._item_tagged_names)
+        drawer.set_items(self._blueprint_meta, AppSettings.get_owned_items())
+        drawer.set_catalog(read_compendium(
+            AppSettings.get_base_ini_leaf(AppSettings.DEFAULT_LANGUAGE)), CraftingIndex())
+        drawer.set_shop_data(self._uex_shops, self._uex_shops_error)
+        drawer.commodity.set_data(self._uex_commodities, self._uex_commodities_error)
+        self._push_sco_info(drawer)
 
     def _refresh_sco_catalog(self):
         """Feed the drawer's Minerals and Crafting searches.
@@ -9648,13 +9826,14 @@ class MainWindow(QMainWindow):
             drawer.arrange(mode, screen_key)
         else:
             from src.gui.sco_detach import arranged_state
-            from src.gui.sco_overlay import SECTION_ICONS, drawer_edge
-            state = self._saved_sco_detached_tabs()
-            names = [name for name in SECTION_ICONS if name in state.tabs]
+            from src.gui.sco_overlay import SECTION_ICONS, drawer_edge, switched_on
+            state, on = self._saved_sco_detached_tabs(), switched_on()
+            names = [name for name in SECTION_ICONS if name in state.tabs
+                     and on[AppSettings.SCO_DRAWER_SECTION_PREFIX + name]]
             if names:
                 self._save_sco_detached_tabs(arranged_state(
                     names, mode, screen_key, None,
-                    drawer_edge(AppSettings.get_sco_drawer_position())))
+                    drawer_edge(AppSettings.get_sco_drawer_position()), state))
         self.overlay_tab.refresh_layouts()
 
     def _put_sco_tabs_back(self):
@@ -9666,21 +9845,76 @@ class MainWindow(QMainWindow):
             self._save_sco_detached_tabs(DetachedTabs())
         self.overlay_tab.refresh_layouts()
 
+    def _set_sco_own_window(self, name: str, own: bool):
+        """The Overlay tab's Docked / Undocked, for the drawer tab *name*."""
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            drawer.set_own_window(name, own)
+        else:
+            from src.gui.game_screen import game_screen
+            from src.gui.sco_detach import new_window_rect
+            from src.gui.sco_overlay import drawer_edge
+            from src.utils.sco_layouts import ARRANGE_FREE
+            state = self._saved_sco_detached_tabs()
+            if own and name not in state.tabs:
+                rect = new_window_rect(len(state.tabs), game_screen(),
+                                       drawer_edge(AppSettings.get_sco_drawer_position()))
+                state.tabs[name] = rect.getRect()
+            elif not own:
+                state.tabs.pop(name, None)
+            state.arrangement = ARRANGE_FREE
+            self._save_sco_detached_tabs(state)
+        self.overlay_tab.refresh_layouts()
+
     def _on_sco_layouts_edited(self):
         drawer = self._sco_drawer()
         if drawer is not None:
             drawer.refresh_layouts()
 
     def _stop_sco_overlay(self):
+        self._sco_started_by_game = False
         self._stop_sco_log_watcher()
         if self._sco_overlay is not None:
             self._sco_overlay.stop()
         self._sync_telemetry_reader()
+        self._sync_tablet_view()
         self._mirror_sco_running(False)
 
+    def _sync_tablet_view(self):
+        """Serve the drawer's tabs to a tablet (#654) only while the overlay
+        runs with the Overlay tab's Tablet view on, and show on that tab
+        where."""
+        overlay = getattr(self, "_sco_overlay", None)
+        wanted = (overlay is not None and overlay.is_running()
+                  and AppSettings.get_sco_tablet_view())
+        view = getattr(self, "_tablet_view", None)
+        box = self.overlay_tab.tablet_box
+        if not wanted:
+            if view is not None and view.running:
+                view.stop()
+            box.set_serving()
+            return
+        if view is None:
+            from src.gui.sco_tablet import TabletView
+            view = self._tablet_view = TabletView(overlay.drawer, self)
+            view.watching_changed.connect(
+                lambda count: self.overlay_tab.tablet_box.set_serving(view.address(), count))
+        if view.running:
+            return
+        try:
+            address = view.start()
+        except OSError as error:
+            logger.warning(f"Tablet view: could not start: {error}")
+            box.set_serving(error=str(error))
+            return
+        logger.info(f"Tablet view: serving the drawer's tabs at {address}")
+        box.set_serving(address, view.watching())
+
     def _mirror_sco_running(self, running: bool):
-        """Show the overlay's state on the Overlay tab's and the Simple page's
-        start buttons (the toolbar's is the one that toggled)."""
+        """Show the overlay's state on the Overlay tab, the Simple page's start
+        button and the words of the toolbar's (which is the one that toggled)."""
+        if hasattr(self, "sco_btn"):
+            self._sync_sco_btn_text()
         overlay_tab = getattr(self, "overlay_tab", None)  # closeEvent may run first
         if overlay_tab is not None:
             overlay_tab.set_running(running)
@@ -9688,14 +9922,27 @@ class MainWindow(QMainWindow):
         if simple_page is not None:
             simple_page.set_overlay_running(running)
 
+    def _sync_sco_btn_text(self):
+        self.sco_btn.setText(tr("overlay.stop_btn" if self.sco_btn.isChecked()
+                                else "overlay.start_btn"))
+
     def _apply_sco_options(self):
         """Push the Overlay tab's switches to a running overlay."""
         if self._sco_overlay is None:
             return
-        self._sco_overlay.set_options(
-            {name: AppSettings.get_sco_option(name) for name in AppSettings.SCO_OPTION_SETTING})
+        from src.gui.sco_overlay import switched_on
+        self._sco_decoder_stopped = False   # this sets a stopped one going again
+        self._sco_overlay.set_options(switched_on())
+        self._sco_overlay.drawer.set_controls_allowed(
+            AppSettings.get_sco_game_controls(), AppSettings.get_sco_tablet_controls())
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
+        self._sco_overlay.set_scan_area(AppSettings.get_sco_scan_area())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
+        self._sco_overlay.set_result_place(AppSettings.get_sco_result_place())
+        self._sco_overlay.set_theme(AppSettings.get_sco_theme(),
+                                    AppSettings.get_sco_theme_follow_ship(),
+                                    AppSettings.get_sco_theme_not_in_ship())
+        self._sco_overlay.set_scale_with_window(AppSettings.get_sco_scale_with_window())
         self._sco_overlay.set_alert_sound(AppSettings.get_sco_alert_sound())
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
         self._apply_sco_panel_opacity(AppSettings.get_sco_panel_opacity())
@@ -9713,9 +9960,148 @@ class MainWindow(QMainWindow):
         else:
             self._stop_sco_log_watcher()
 
+    # -- starting by itself (4.0.1) --------------------------------------------
+
+    def _start_sco_by_itself(self):
+        """At startup, the Overlay tab's Auto start: With Smart Citizen starts
+        the overlay now, and With Star Citizen begins to watch for the game.
+        Neither once the app is closing: a startup box shown before this can
+        still be open when the tray menu's Quit closes the window."""
+        if self._close_committed:
+            return
+        if AppSettings.get_sco_start_mode() == AppSettings.SCO_START_WITH_APP:
+            self.sco_btn.setChecked(True)
+        self._sync_game_watch()
+
+    def _sync_game_watch(self):
+        """Watch for Star Citizen while Auto start is on With Star Citizen. A
+        game already running counts as starting."""
+        wanted = (AppSettings.get_sco_start_mode() == AppSettings.SCO_START_WITH_GAME
+                  and not self._close_committed)
+        if self._game_watch is None:
+            if not wanted:
+                return
+            from src.gui.sco_autostart import GameWatch
+            self._game_watch = GameWatch(parent=self)
+            self._game_watch.started.connect(self._on_star_citizen_started)
+            self._game_watch.closed.connect(self._on_star_citizen_closed)
+        self._game_watch.set_watching(wanted)
+
+    def _on_star_citizen_started(self):
+        if not self.sco_btn.isChecked():
+            logger.info("SCO: Star Citizen started, so the overlay does")
+            self.sco_btn.setChecked(True)
+            self._sco_started_by_game = True
+
+    def _on_star_citizen_closed(self):
+        """Stop the overlay the game started. One the player started, or
+        stopped and started again, is theirs."""
+        if self._sco_started_by_game:
+            logger.info("SCO: Star Citizen closed, so the overlay stops")
+            self.sco_btn.setChecked(False)
+
+    # -- how the game stands, for the Overlay tab's card (4.0.1) ---------------
+
+    def _show_sco_status(self):
+        """Tell the Overlay tab which screen Star Citizen is on and whether its
+        window mode lets the overlay show. Asked every few seconds while the
+        tab shows, so it does nothing slow."""
+        from src.gui.game_screen import running_game_screen
+        screen = running_game_screen()
+        self.overlay_tab.set_status(OverlayStatus(
+            screen.name() if screen is not None else None, self._game_is_borderless(),
+            self._sco_decoder_stopped))
+
+    def _game_is_borderless(self) -> Optional[bool]:
+        """The window mode the active channel's game saved, read again only
+        when the game has written its profile since. None when not known."""
+        from src.utils.game_profile import PROFILE_ATTRIBUTES, is_borderless
+        folder = AppSettings.get_saved_channel_install_path()
+        try:
+            key = (folder, (Path(folder) / PROFILE_ATTRIBUTES).stat().st_mtime_ns)
+        except OSError:
+            return None
+        if self._borderless_read[0] != key:
+            self._borderless_read = (key, is_borderless(folder))
+        return self._borderless_read[1]
+
+    def _on_sco_decoder_failed(self):
+        self._sco_decoder_stopped = True
+        self.statusBar().showMessage(tr("sco.decoder_stopped"))
+        self._show_sco_status()
+
+    # -- the scan area and the sample (4.0.1) ----------------------------------
+
+    def _set_sco_scan_area(self):
+        """Set scan area: open the box over the screen Star Citizen is on. The
+        overlay's own windows go meanwhile, and so does this one when it
+        covers the game."""
+        if self._scan_area_picker is not None:
+            self._scan_area_picker.begin()
+            return
+        from src.gui.game_screen import game_screen, running_game_screen
+        from src.gui.sco_scan_area import ScanAreaPicker
+        screen = game_screen()
+        if screen is None:
+            return
+        if self._sco_overlay is not None:
+            self._sco_overlay.set_paused(True)
+        self._scan_area_picker = ScanAreaPicker(
+            screen, AppSettings.get_sco_scan_area(), AppSettings.get_sco_label_size())
+        self._scan_area_picker.saved.connect(self._save_sco_scan_area)
+        self._scan_area_picker.closed.connect(self._on_scan_area_closed)
+        if running_game_screen() == self.screen():
+            self.lower()
+        self._scan_area_picker.begin()
+
+    def _save_sco_scan_area(self, area):
+        logger.info("SCO: scan area set to %s", area)
+        AppSettings.set_sco_scan_area(area)
+        if self._sco_overlay is not None:
+            self._sco_overlay.set_scan_area(area)
+        self.overlay_tab.refresh_picture()
+
+    def _reset_sco_scan_area(self):
+        """Reset scan area: back to the usual spot at once, and the box with it
+        if that is open on another screen."""
+        from src.utils.sco_scan_area import DEFAULT_AREA
+        if self._scan_area_picker is not None:
+            self._scan_area_picker.reset()
+        self._save_sco_scan_area(DEFAULT_AREA)
+
+    def _on_scan_area_closed(self):
+        self._scan_area_picker.deleteLater()
+        self._scan_area_picker = None
+        if self._sco_overlay is not None:
+            self._sco_overlay.set_paused(False)
+        if not self._close_committed:
+            self.raise_()
+            self.activateWindow()
+
+    def _toggle_sco_sample(self):
+        """Preview Overlay: what the overlay looks like as it is set now,
+        whether or not it or the game runs. Pressed again, it goes."""
+        overlay = self._sco_overlay
+        if overlay is not None and overlay.showing_sample():
+            overlay.hide_sample()
+            return
+        self._ready_sco_overlay()
+        self._apply_sco_options()
+        self._sco_overlay.show_sample()
+
+    # -- the minerals to watch, on the Overlay tab and in the drawer -----------
+
+    def _on_sco_watched_picked(self, ores):
+        if self._sco_overlay is not None:
+            self._sco_overlay.set_watched_minerals(ores)
+
+    def _on_sco_watched_ticked(self, ores):
+        AppSettings.set_sco_watched_minerals(ores)
+        self.overlay_tab.set_watched(ores)
+
     def _set_sco_hidden_readings(self, hidden):
         """A gear on the Ship, Player or Info tab, or the Overlay tab's
-        Choose readings, changed which readings show: save it, and the other
+        Select readings, changed which readings show: save it, and the other
         one follows."""
         AppSettings.set_sco_hidden_readings(hidden)
         self.overlay_tab.set_hidden_readings(hidden)
@@ -9723,7 +10109,7 @@ class MainWindow(QMainWindow):
             self._sco_overlay.drawer.set_hidden_readings(hidden)
 
     def _apply_sco_panel_opacity(self, percent: int):
-        """The Overlay tab's Panel opacity (#634), live while its slider
+        """The Overlay tab's Transparency (#634), live while its slider
         moves: the drawer with its detached tabs."""
         from src.gui.sco_overlay import panel_alpha
         alpha = panel_alpha(percent)
@@ -9752,14 +10138,8 @@ class MainWindow(QMainWindow):
         if tried is not None and time.monotonic() - tried < UEX_RETRY_S:
             return
         self._uex_shops_tried_at = time.monotonic()
-        try:
-            cache_file = AppSettings.get_cache_dir() / SHOP_CACHE_FILE
-        except OSError as e:
-            # The overlay can start before anything was ever written to the
-            # data folder (#627), whose cache folder Windows may refuse. Then
-            # there is no shop list: the finder keeps saying it is loading,
-            # and this is tried again after UEX_RETRY_S, as offline.
-            logger.warning(f"SCO Item Finder: no cache folder for the shop list: {e}")
+        cache_file = _sco_cache_file(SHOP_CACHE_FILE, "the shop list")
+        if cache_file is None:
             return
         from src.gui.workers import UexShopDataWorker
         self._uex_shop_worker = UexShopDataWorker(cache_file)
@@ -9790,11 +10170,14 @@ class MainWindow(QMainWindow):
         section = self._sco_overlay.drawer.commodity
         if section.data is not self._uex_commodities:
             section.set_data(self._uex_commodities, self._uex_commodities_error)
+        if not self._sco_overlay.is_running():
+            return      # the tab shows in Preview Overlay too, which fetches nothing
         if self._uex_commodity_worker is not None or self._close_committed:
             return
         if not (AppSettings.get_sco_option(AppSettings.SCO_DRAWER) and AppSettings.get_sco_option(
                 AppSettings.SCO_DRAWER_SECTION_PREFIX + "commodity")):
             return
+        self._want_sco_distances(())            # those a preview asked for
         if not force:
             data = self._uex_commodities
             if data is not None and 0 <= time.time() - data.fetched_at < MAX_AGE_S:
@@ -9803,9 +10186,11 @@ class MainWindow(QMainWindow):
             if tried is not None and time.monotonic() - tried < UEX_RETRY_S:
                 return
         self._uex_commodities_tried_at = time.monotonic()
+        cache_file = _sco_cache_file(COMMODITY_CACHE_FILE, "the prices")
+        if cache_file is None:
+            return
         from src.gui.workers import UexCommodityDataWorker
-        self._uex_commodity_worker = UexCommodityDataWorker(
-            AppSettings.get_cache_dir() / COMMODITY_CACHE_FILE, force=force)
+        self._uex_commodity_worker = UexCommodityDataWorker(cache_file, force=force)
         self._uex_commodity_worker.finished.connect(self._on_uex_commodities_loaded)
         self._uex_commodity_worker.start()
 
@@ -9832,6 +10217,8 @@ class MainWindow(QMainWindow):
             return
         if self._hangar_timing is not None:
             self._sco_overlay.drawer.info.set_hangar_timing(self._hangar_timing)
+        if not self._sco_overlay.is_running():
+            return                      # as the prices: not for Preview Overlay
         if self._hangar_worker is not None or self._close_committed:
             return
         if not (AppSettings.get_sco_option(AppSettings.SCO_DRAWER) and AppSettings.get_sco_option(
@@ -9845,14 +10232,9 @@ class MainWindow(QMainWindow):
         if tried is not None and time.monotonic() - tried < RETRY_S:
             return
         self._hangar_tried_at = time.monotonic()
-        try:
-            cache_file = AppSettings.get_cache_dir() / HANGAR_CACHE_FILE
-        except OSError as e:
-            # As the Item Finder's (#627): no cache, the site alone.
-            logger.warning(f"SCO Executive Hangar timer: no cache folder: {e}")
-            cache_file = None
         from src.gui.workers import ExecHangarTimingWorker
-        self._hangar_worker = ExecHangarTimingWorker(cache_file)
+        self._hangar_worker = ExecHangarTimingWorker(       # with no cache, the site alone
+            _sco_cache_file(HANGAR_CACHE_FILE, "the hangar timer"))
         self._hangar_worker.finished.connect(self._on_hangar_timing_loaded)
         self._hangar_worker.start()
 
@@ -9864,17 +10246,23 @@ class MainWindow(QMainWindow):
             self._sco_overlay.drawer.info.set_hangar_timing(timing)
 
     def _want_sco_distances(self, pairs):
-        """The Commodity tab needs these terminal distances: ask UEX for them
-        on one worker, queueing what comes in while it runs."""
+        """The Commodity tab, or the Item Finder's Nearest sort (#652), needs
+        these terminal distances: ask UEX for them
+        on one worker, queueing what comes in while it runs. What comes in
+        while the overlay does not run (Preview Overlay shows the tab too)
+        waits for its start (``_refresh_sco_commodities``)."""
         self._uex_distances_wanted |= set(pairs)
         if self._uex_distance_worker is not None or self._close_committed \
-                or not self._uex_distances_wanted:
+                or not self._uex_distances_wanted \
+                or self._sco_overlay is None or not self._sco_overlay.is_running():
             return
         from src.gui.workers import UexDistanceWorker
         from src.utils.uex_commodities import DISTANCE_CACHE_FILE
+        cache_file = _sco_cache_file(DISTANCE_CACHE_FILE, "the distances")
+        if cache_file is None:
+            return                      # they wait for the next ask
         pairs, self._uex_distances_wanted = self._uex_distances_wanted, set()
-        self._uex_distance_worker = UexDistanceWorker(
-            AppSettings.get_cache_dir() / DISTANCE_CACHE_FILE, pairs)
+        self._uex_distance_worker = UexDistanceWorker(cache_file, pairs)
         self._uex_distance_worker.finished.connect(self._on_uex_distances_loaded)
         self._uex_distance_worker.start()
 
@@ -9882,15 +10270,18 @@ class MainWindow(QMainWindow):
         self._reap_worker(self._uex_distance_worker)
         self._uex_distance_worker = None
         if self._sco_overlay is not None:
-            section = self._sco_overlay.drawer.commodity
+            drawer = self._sco_overlay.drawer
+            section = drawer.commodity
             missing = {p for p in pairs if p not in known}
             if missing and not error:
                 # Left for the next batch: a later render asks again. After
-                # a failure they wait for the tab's Refresh, so an offline
-                # PC is not asked in a loop.
+                # a failure they wait for the tab's Refresh (the finder's:
+                # the next start), so an offline PC is not asked in a loop.
                 section.distances_failed(missing)
+                drawer.finder_distances_failed(missing)
             if known:
                 section.set_distances(known)
+                drawer.set_finder_distances(known)
         if not error:
             self._want_sco_distances(())
 
@@ -9975,11 +10366,14 @@ class MainWindow(QMainWindow):
     # -- game telemetry (#636) -------------------------------------------------
 
     def _on_read_telemetry_toggled(self, on: bool):
-        """The Overlay tab's Read game telemetry switch (already saved): add
+        """The Overlay tab's Enable game telemetry switch (already saved): add
         or take out the user.cfg lines in every installed channel, then start
         or stop the reader."""
         from src.utils.user_cfg import set_telemetry_in_installed_channels
         self._telemetry_cfg_failed = set_telemetry_in_installed_channels(on)
+        # Without it Enable tablet tabs on overlay brings nothing: the drawer is back to
+        # Ship, Controls and Player.
+        self._apply_sco_options()
         self._sync_telemetry_reader()
 
     def _telemetry_wanted(self) -> bool:
@@ -10001,13 +10395,17 @@ class MainWindow(QMainWindow):
                 # them back. A file that already has them is not written.
                 self._telemetry_cfg_failed = set_telemetry_in_installed_channels(True)
                 from src.gui.workers import GameTelemetryWorker
-                worker = GameTelemetryWorker(passphrases=self._telemetry_passphrases)
+                worker = GameTelemetryWorker(passphrases=self._telemetry_passphrases,
+                                             actions_off=self._game_actions_off,
+                                             allowed=AppSettings.get_sco_game_controls)
                 worker.passphrase_source.connect(
                     lambda source, w=worker: self._on_telemetry_passphrase_source(w, source))
                 worker.status_changed.connect(
                     lambda status, w=worker: self._on_telemetry_status(w, status))
                 worker.state_changed.connect(
                     lambda snapshot, w=worker: self._on_telemetry_state(w, snapshot))
+                worker.control_answered.connect(
+                    lambda *answer, w=worker: self._on_game_control_answered(w, *answer))
                 worker.finished.connect(lambda w=worker: self._on_telemetry_reader_done(w))
                 self._telemetry_worker = worker
                 self._telemetry_status = "waiting"
@@ -10047,6 +10445,11 @@ class MainWindow(QMainWindow):
         if worker is None:
             return
         self._telemetry_worker = None
+        # Held until its thread has ended (_on_telemetry_reader_done). Once its run()
+        # has returned only its own connections would, in a circle that Python's
+        # collector breaks, and Qt ends the app when that happens before it has wound
+        # the thread up.
+        self._ending_readers.add(worker)
         worker.stop()
         if wait:
             worker.wait(5000)
@@ -10063,11 +10466,44 @@ class MainWindow(QMainWindow):
         self._telemetry_snapshot = snapshot
         self._show_telemetry()
 
+    # -- game controls (4.1.0) -------------------------------------------------
+
+    def _press_game_control(self, control: str, choice: str):
+        """A press on the drawer's Controls tab, made there or on a tablet:
+        the one place that has anything sent to the game. It asks for Enable
+        game controls itself, not only the tab for whether it shows."""
+        worker = self._telemetry_worker
+        if worker is None or not AppSettings.get_sco_game_controls():
+            self._on_game_control_answered(worker, control, choice, False, False)
+            return
+        worker.press_control(control, choice)
+
+    def _on_game_control_answered(self, worker, control: str, choice: str, took: bool,
+                                  off: bool):
+        drawer = self._sco_drawer()
+        if worker is self._telemetry_worker and drawer is not None:
+            drawer.controls.answered(control, choice, took, off)
+
+    @staticmethod
+    def _game_actions_off(source: str) -> bool:
+        """Whether Star Citizen's own Game Telemetry Actions option is off,
+        asked by the reader (on a thread of its own) for a press it is not
+        sure the game took: as the profile of the channel whose passphrase
+        the game took has it, or the open channel's for a pasted one."""
+        from src.utils.game_controls import actions_off
+        from src.utils.sc_telemetry import PASTED_SOURCE
+        root = AppSettings.get_sc_install_root()
+        if not root:
+            return False
+        channel = source if source not in ("", PASTED_SOURCE) else AppSettings.get_active_channel()
+        return actions_off(Path(root) / channel)
+
     def _on_telemetry_reader_done(self, worker):
         """A reader ended: reaped here, on the GUI thread. One that ended on
         its own (no grpcio) keeps its status for the tabs."""
         worker.wait()
         worker.deleteLater()
+        self._ending_readers.discard(worker)
         if worker is self._telemetry_worker:
             self._telemetry_worker = None
 
@@ -10075,13 +10511,16 @@ class MainWindow(QMainWindow):
         """Hand the reader's status and state to the drawer's tabs, the
         Commodity tab's Ship and Wallet, and the Overlay tab's status line."""
         status, snapshot = self._telemetry_status, self._telemetry_snapshot
-        self.overlay_tab.set_telemetry_status(status, self._telemetry_cfg_failed,
-                                              game_info_missing(status, snapshot))
+        self.overlay_tab.set_telemetry_status(status, self._telemetry_cfg_failed)
         drawer = self._sco_drawer()
         if drawer is None:
             return
         drawer.set_telemetry(status, snapshot)
         ship = snapshot.ship if snapshot is not None else None
+        if self._sco_overlay is not None:
+            # Follow my ship (#715): the maker of the ship sat in, while live.
+            live = status == STATUS_LIVE and ship is not None
+            self._sco_overlay.set_vehicle(ship.class_name if live else "")
         player = snapshot.player if snapshot is not None else None
         here = self._telemetry_terminal(player.location if player is not None else ())
         commodity = (here,
@@ -10108,11 +10547,12 @@ class MainWindow(QMainWindow):
         self._telemetry_terminal_cache = (key, label)
         return label
 
-    def _push_sco_info(self):
+    def _push_sco_info(self, drawer=None):
         """Smart Citizen's own state for the drawer's Info tab: the channel,
         the language, whether the game has the strings applied, and when the
-        UEX data was fetched and the enhancements generated."""
-        drawer = self._sco_drawer()
+        UEX data was fetched and the enhancements generated. *drawer* is the
+        overlay's own unless given."""
+        drawer = drawer or self._sco_drawer()
         if drawer is None:
             return
         loaded = bool(getattr(self, "entries", None))
@@ -10141,8 +10581,12 @@ class MainWindow(QMainWindow):
     def _on_apply_owned_tags_clicked(self):
         """Manual "Apply Owned Tags" button: force a re-weave on demand
         instead of relying on it happening as a side effect of moving an
-        item between the Available/Owned lists or a log scan."""
+        item between the Available/Owned lists or a log scan. Apply
+        Enhancements leaves the button lit, so a click often comes right
+        after it: the re-weave marks Apply dirty, and only the background
+        check can say the game file already holds every tag."""
         self._recompute_owned()
+        self._maybe_refresh_apply_dirty()
         self.statusBar().showMessage(tr("blueprint_tracker.owned_tags_refreshed"))
 
     def _run_blueprint_log_scan(self):
@@ -10354,6 +10798,7 @@ class MainWindow(QMainWindow):
         self._bp_scan_channel = None
 
         if result is not None:
+            self._bp_scan_read = True
             scanned = self._owned_names_from_log(result.names)
 
             owned = AppSettings.get_owned_items()
@@ -10415,6 +10860,11 @@ class MainWindow(QMainWindow):
         # (every channel), whether it found anything new or errored, so it
         # doesn't silently keep forcing a full rescan on every future click.
         self.blueprint_tracker_tab.reset_force_rescan_checkbox()
+        if self._bp_scan_read:
+            from datetime import datetime
+            AppSettings.set_blueprint_last_scan(datetime.now(), len(new_names))
+            self.blueprint_tracker_tab.refresh_last_scan()
+        self._bp_scan_read = False
 
         if not new_names:
             if not silent:
@@ -10433,12 +10883,7 @@ class MainWindow(QMainWindow):
         # are in no mission's list. Let the background check decide, as a
         # reload does, so the first scan after updating doesn't leave Apply
         # red and the close prompt armed over a file that would not change.
-        # Not while closing (the check is a thread closeEvent would no longer
-        # wait for), and not while nothing is loaded or a load is running:
-        # that load runs its own check after its own re-weave.
-        if (not self._close_committed and self.entries
-                and self._loader_worker is None):
-            self._refresh_apply_dirty_after_reload()
+        self._maybe_refresh_apply_dirty()
         # _recompute_owned() just did the exact re-weave Apply Owned Tags
         # performs, so mark the button clean rather than dirty (#296) —
         # otherwise it stayed red immediately after the summary below told
@@ -10478,7 +10923,7 @@ class MainWindow(QMainWindow):
         )
         box.exec()
 
-    def toggle_favorite(self, proxy_row: int):
+    def toggle_favorite(self, entry_idx: int):
         """Add or remove the sort prefix from a ship's custom value.
 
         Adding is restricted to ship/vehicle NAME rows (#329): favoriting a
@@ -10488,10 +10933,8 @@ class MainWindow(QMainWindow):
         stranded prefixes still apply to the game text; without this they
         would have no removal affordance at all (#330 follow-up).
         """
-        entry_idx = self._entry_index_for_row(proxy_row)
         if entry_idx >= len(self.entries):
             return
-
         entry = self.entries[entry_idx]
         prefix = AppSettings.get_favorite_prefix()
         stranded = bool(prefix) and entry.custom_value.startswith(prefix)
@@ -10499,17 +10942,12 @@ class MainWindow(QMainWindow):
             return
 
         if entry.custom_value.startswith(prefix):
-            new_value = entry.custom_value[len(prefix):]
-            entry.custom_value = new_value if new_value != entry.original_value else ""
+            value = entry.custom_value[len(prefix):]
+            if value == entry.original_value:
+                value = ""
         else:
-            base = entry.custom_value if entry.custom_value else entry.original_value
-            entry.custom_value = prefix + base
-
-        entry.status = ("Modified" if entry.custom_value
-                        else status_without_override(entry, self.default_values))
-
-        # Notify the model — view updates automatically
-        self._model.notify_entry_changed(entry_idx)
+            value = prefix + (entry.custom_value or entry.original_value)
+        self._set_custom_value(entry_idx, value)
 
     def restore_window_state(self):
         """Restore the dock / toolbar layout and the saved window geometry.
@@ -10532,6 +10970,11 @@ class MainWindow(QMainWindow):
         state = AppSettings.get_window_state()
         if state:
             self.restoreState(state)
+            if self.tabs.isHidden():
+                # Simple mode picked since that layout was saved (in Setup, or
+                # by an imported setting): see _apply_ui_mode.
+                self._hide_tab_docks()
+            self._place_editor_panel()
 
         self._geometry_restored = False
         geometry = self._geometry_for_current_screens(AppSettings.get_window_geometry())

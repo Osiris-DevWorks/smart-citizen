@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import sys
 from pathlib import Path
+from unittest.mock import MagicMock
 
 import pytest
 from PyQt6.QtCore import QEvent, QPoint, QPointF, QRect, Qt
@@ -15,14 +16,21 @@ from PyQt6.QtGui import QGuiApplication, QMouseEvent
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.gui import sco_detach as sd  # noqa: E402
+from src.gui.main_window import MainWindow  # noqa: E402
+from src.gui.sco_cockpit import PAGES  # noqa: E402
 from src.gui.sco_overlay import (  # noqa: E402
     DRAWER_ALPHA, LAYOUTS_TAB, SECTION_ICONS, BlueprintDrawer, ScoOverlay, _rgba,
 )
 from src.utils.i18n import tr  # noqa: E402
-from src.utils.sco_layouts import parse_detached, parse_layouts  # noqa: E402
+from src.utils.sco_layouts import DetachedTabs, parse_detached, parse_layouts  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
 
 pytestmark = [pytest.mark.unit]
+
+
+# The tabs a new drawer has: the cockpit's pages come with Enable advanced game
+# telemetry (4.1.0, test_sco_cockpit.py).
+TABS = [name for name in SECTION_ICONS if name not in PAGES]
 
 
 @pytest.fixture
@@ -95,7 +103,7 @@ def test_the_layouts_switch_hides_its_tab(drawer):
 
 
 def test_layouts_is_the_last_tab(drawer):
-    assert drawer._handle.sections == [*SECTION_ICONS, LAYOUTS_TAB]
+    assert drawer._handle.sections == [*TABS, LAYOUTS_TAB]
     assert LAYOUTS_TAB not in SECTION_ICONS
     assert drawer._handle.draggable == set(SECTION_ICONS)
     drawer.open_section(LAYOUTS_TAB)
@@ -125,7 +133,7 @@ def test_dragging_a_tab_off_the_drawer_gives_it_a_window(drawer):
 def test_a_tab_let_go_over_the_drawer_stays(drawer):
     _drag_tab(drawer, "crafting", drawer.frameGeometry().center())
     assert not drawer.is_detached("crafting")
-    assert drawer._handle.sections == [*SECTION_ICONS, LAYOUTS_TAB]
+    assert drawer._handle.sections == [*TABS, LAYOUTS_TAB]
 
 
 def test_a_click_still_opens_and_layouts_cannot_be_dragged(drawer):
@@ -147,7 +155,7 @@ def test_the_window_x_and_a_drop_on_the_drawer_put_it_back(drawer):
     page = window.page
     window._close.click()
     assert not drawer.is_detached("finder")
-    assert drawer._handle.sections == [*SECTION_ICONS, LAYOUTS_TAB]  # its old place
+    assert drawer._handle.sections == [*TABS, LAYOUTS_TAB]           # its old place
     drawer.open_section("finder")
     assert drawer._sections.currentWidget() is page
     assert _saved().tabs == {}
@@ -383,6 +391,49 @@ def test_tile_and_single_column_arrange_the_windows(drawer):
     assert len(lefts) == 1
     # The drawer docks middle right: the column goes down the left edge.
     assert lefts == {area.left() + sd.ARRANGE_GAP}
+
+
+def test_arranging_leaves_no_room_for_a_tab_that_is_switched_off(drawer):
+    """Its window does not show. It keeps its place, for when the tab is back."""
+    for name, x in (("minerals", 20), ("finder", 60), ("commodity", 100)):
+        drawer.detach_section(name, QRect(x, 20, 300, 300))
+    drawer.set_sections(["minerals", "crafting", "commodity"])
+    drawer.arrange("tile", "")
+    two = sd.arranged_state(["minerals", "commodity"], "tile", "", None, "right").tabs
+    state = drawer.detached_state()
+    assert {name: state.tabs[name] for name in two} == two
+    assert state.tabs["finder"] == (60, 20, 300, 300)
+    assert parse_detached(AppSettings.get_sco_detached_tabs()).tabs == state.tabs
+    drawer.set_sections(["crafting"])
+    drawer.arrange("column", "")                    # none of them shows
+    assert drawer.detached_state().tabs == state.tabs
+
+
+def test_arranging_leaves_a_full_screen_window_that_is_switched_off(drawer):
+    drawer.set_game_running(False)
+    for name, x in (("minerals", 20), ("finder", 60)):
+        drawer.detach_section(name, QRect(x, 20, 300, 300))
+        drawer._detached[name].set_full_screen(True)
+    drawer.set_sections(["minerals", "crafting"])
+    drawer.arrange("tile", "")
+    assert drawer.detached_state().full == {"finder"}
+
+
+def test_arranging_before_the_overlay_was_built_does_the_same(qapp, monkeypatch, tmp_profile):
+    AppSettings.set_sco_option("drawer_minerals", True)
+    AppSettings.set_sco_option("drawer_finder", False)
+    AppSettings.set_sco_option("drawer_commodity", True)
+    saved = []
+    window = MagicMock()
+    window._sco_drawer.return_value = None
+    places = (("minerals", 20), ("finder", 60), ("commodity", 100))
+    window._saved_sco_detached_tabs.return_value = DetachedTabs(
+        {name: (x, 20, 300, 300) for name, x in places})
+    window._save_sco_detached_tabs.side_effect = saved.append
+    MainWindow._arrange_sco_tabs(window, "tile", "")
+    [state] = saved
+    two = sd.arranged_state(["minerals", "commodity"], "tile", "", None, "right").tabs
+    assert state.tabs == {**two, "finder": (60, 20, 300, 300)}
 
 
 def test_arrange_buttons_need_a_detached_tab(drawer):

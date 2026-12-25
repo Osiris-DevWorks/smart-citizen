@@ -21,23 +21,23 @@ A Windows desktop app for customizing Star Citizen's localization strings. Layer
 - **Simple & Advanced Mode**: A three-button Simple screen (one applies enhancements with your saved settings, one starts or stops the Overlay, the last switches to Advanced), or the full Advanced UI (table, filters, Enhancements, Config) for hand-editing. Pick your default at install; switch anytime in-app.
 - **Multi-Source Merge System**: Sources (stock base, language overlay, enhancements, user) merge in a drag-and-drop priority order, with user overrides always applied last so your edits never get overwritten.
 - **Sourced from Data.p4k**: All stock localization and DataForge entity data is extracted directly from your installed game — no community mirrors, no version drift, no network required after install.
-- **Inline Editing & Live Preview**: Double-click any cell in the *Custom Value* column to edit. A preview pane next to the toolbar renders the selected string with the game's loc-tokens (line breaks, EM3/EM4 emphasis, mission placeholders) translated to styled HTML so you see roughly how it will appear in-game.
+- **Inline Editing & Live Preview**: Click a ship, an item or a mission to edit its text in the editor beside the list. A preview pane under it renders the selected string with the game's loc-tokens (line breaks, EM3/EM4 emphasis, mission placeholders) translated to styled HTML so you see roughly how it will appear in-game.
 - **Persistent Edits**: Your customizations are saved to `user.ini` per channel and automatically re-applied across game updates.
 - **Auto-Generated Enhancements**: Stat overlays for ships, ship components, ship weapons, FPS weapons, missions (with `[BP]`/`[BP?]` blueprint reward tags + structured detail blocks), journal entries, commodity crafting cross-references, and medical consumable effects — all togglable per category in the Enhancements tab. Stat blocks can sit above or below the description. Mission XP names the reputation track it feeds, Battaglia scan/mine titles carry `[RS ####]` resource-signature tags, and the Mining Compendium journal lists each ore's base RS.
 - **Tag Builder & Mission Titles**: Customize the bracketed name tags on components, missiles, ship weapons, commodities, and armor, and lead hauling mission titles with their route (e.g. `Area18 > Lorville`) — configurable placement, arrow, separator, and location detail, plus optional stock-title shortening, with a live preview.
 - **Blueprint Tracker**: A dedicated tab for marking the crafting blueprints you already own. Shuttle items between Available and Owned, narrow the list with search and Mission / Type / Class / Size / Grade filters, and owned items get a blue `[Owned]` tag in mission blueprint lists. Once you own every blueprint a mission lists, its title gets a `[BP Complete]` tag (**BP Completed** under General Tags, on by default; it appears after your next **Generate Enhancements**). **Scan Logs for Owned Blueprints** reads your Star Citizen log files to populate ownership automatically, importing only what's new since the last scan. It always reads LIVE, plus HOTFIX when installed (they share one account progression), and never the PTU, EPTU or TECH-PREVIEW test servers; a **Rescan all logs** checkbox forces a full re-read when something looks off. **Auto-scan logs on startup** (off by default) runs the same scan every time the app starts. **Export / Import Owned Blueprints** moves your owned list between PCs (JSON or CSV; imports only ever add, and scmdb.net exports work too).
-- **Smart Citizen Overlay**: Optional windows over the game (borderless windowed). A mining scan decoder reads the scan signature under your radar and shows the deposit behind it (e.g. `3 × Lindinium`), with an alert for minerals or salvage you watch. A drawer, with its own hotkey, searches your blueprints, where minerals are found, and which items a mineral crafts into. It also plans crafting orders, finds where to buy or rent items and ships, and finds trade routes with prices from UEX, and its tabs can be dragged out into windows of their own. With **Read game telemetry** on, its Ship, Player and Info tabs show what the game itself reports. It only captures the screen, reads `Game.log`, asks Windows which window is in front and whether the mouse pointer shows and, if you set a drawer hotkey, whether its key and the Ctrl, Alt, Shift and Win keys are down. With telemetry on, it also reads the game's own telemetry feed on your PC. Nothing touches the game's memory or sends input.
+- **Smart Citizen Overlay**: Optional windows over the game (borderless windowed). A mining scan decoder reads the scan signature under your radar and shows the deposit behind it (e.g. `3 × Lindinium`), with an alert for minerals or salvage you watch. A drawer, with its own hotkey, searches your blueprints, where minerals are found, and which items a mineral crafts into. It also plans crafting orders, finds where to buy or rent items and ships, and finds trade routes with prices from UEX, and its tabs can be dragged out into windows of their own. It can start with the game, and you can set where on your screen it looks for the scan number. With **Enable game telemetry** on, its Ship, Player and Info tabs show what the game itself reports, and **Tablet view** has tabs for flying, combat, mining and more on a tablet, phone or another PC. It only captures the screen, reads `Game.log` and the game's saved window mode, asks Windows which screen the game is on, which window is in front and whether the mouse pointer shows and, if you set a drawer hotkey, whether its key and the Ctrl, Alt, Shift and Win keys are down. With telemetry on, it also reads the game's own telemetry feed on your PC. Nothing touches the game's memory. It sends the game nothing unless you turn on **Enable game controls**, which lets you use ship, mining, salvage and first person controls through that same feed.
 - **Declarative CIG Data-Bug Patches**: A patch system applies fixes to known DataForge bugs at extraction time so the in-game text reads correctly without waiting on CIG.
-- **Search & Filter**: Free-text search, category filter (Ships, Ship Items, Missions, Gear, Commodities, Journal, Other), modified/unmodified status, per-column filter rows under every header, and a **Ship/Vehicle Names Only** toggle that narrows the table to the ship name rows favoriting applies to.
+- **Search & Filter**: Free-text search, category filter (Ships, Ship Items, Missions, Gear, Commodities, Journal, Other), modified/unmodified status, per-column filter rows under every header of the Full Table, and a **Ship/Vehicle Names Only** toggle that narrows the table to the ship name rows favoriting applies to.
 - **Ship Favorites**: Star a ship to prepend a configurable prefix (default `*`) so your favorites sort to the top of the in-game ASOP terminal.
 - **Flexible Window & Columns**: Resize the window freely — every tab scrolls its own content instead of squeezing or clipping controls. Drag the dividers between String Editor column headers to any width, or double-click a divider to fit that column to its content; your widths and window layout are remembered between launches. **More → Reset Window Proportions** puts everything back to defaults without touching your settings, edits, or localization data.
 - **Apply Enhancements**: Writes the merged result to your `global.ini`, takes a timestamped backup first, and validates the output against the stock key set — auto-rolls back on any mismatch.
 - **Backup & Restore**: Up to 5 automatic backups per channel, oldest auto-pruned. One-click restore from any of them.
-- **Settings Backup**: Export your preferences, tag configurations, and every channel's string overrides to one small zip; import it on a new PC (or a fresh portable unzip) and Smart Citizen restores everything but what belongs to one PC (folders, window layout, the overlay's telemetry switch and detached tabs), snapshotting your current files first so the import is reversible.
+- **Settings Backup**: Export your preferences, tag configurations, and every channel's string overrides to one small zip; import it on a new PC (or a fresh portable unzip) and Smart Citizen restores everything but your folders and window position, asking first about what belongs to one PC (the overlay's telemetry, tablet view and game controls switches, and its detached tabs and layouts), and snapshotting your current files first so the import is reversible.
 - **Clear Localization**: Revert your game to vanilla text without losing your saved overrides.
 - **Guided Tutorial**: A coach-mark tour walks new users through the workflow on first launch of each version. Replayable any time from the Tutorial button.
-- **In-App FAQ**: A FAQ tab answers the common questions (what files get touched, ban risk, the Windows unrecognized-app warning, undoing changes) without leaving the app.
-- **In-App Log Viewer**: Real-time application log with level filter, auto-scroll, and an Export button for bug reports.
+- **In-App FAQ**: **More → FAQ** answers the common questions (what files get touched, ban risk, the Windows unrecognized-app warning, undoing changes) without leaving the app.
+- **In-App Log Viewer**: Real-time application log with search, warning and error filters, auto-scroll, and Copy and Export buttons for bug reports.
 - **Auto-Updater**: Smart Citizen checks GitHub Releases at every launch. When a new version is out, review the release notes in-app and click **Update Now**: the installer downloads, Windows asks for permission, and the app reopens updated. Portable builds link to the release page instead.
 - **Themes**: Four built-in themes — SCLE (default deep-navy mobiGlas), Light, Dark, and ODW (Osiris DevWorks signature).
 
@@ -94,18 +94,18 @@ See **[docs/CONTRIBUTOR_GUIDE.md](docs/CONTRIBUTOR_GUIDE.md)** for local setup (
 
 ### First Run
 1. The app creates `<data folder>\<channel>\` for user data — cache, backups, `user.ini`. The default data folder is `Documents\Smart Citizen`, and it can be changed in the Config tab.
-2. Open the Config tab and click **Extract from Data.p4k** to unpack stock localization plus DataForge entity data from your installed game. When extraction finishes, sources merge by hierarchy and the strings load into the table automatically.
+2. Open the Config tab and click **Extract from Data.p4k** to unpack stock localization from your installed game. When extraction finishes, sources merge by hierarchy and the strings load into the table automatically.
 3. The guided tutorial auto-runs the first time you launch a new version, walking you through the rest.
 
 ### Standard Workflow
 1. **Find & Edit**:
-   - Use the **Search** box to find strings, the **Category** filter to narrow by domain (Ships, Ship Items, Missions, Gear, Commodities, Journal, Other), and per-column filter boxes for fine-grained narrowing.
-   - Double-click the **Custom Value** column to edit. The preview pane shows the rendered result.
+   - On the String Editor tab, use the **Search** box to find strings, the **Category** filter to narrow by domain (Ships, Ship Items, Missions, Gear, Commodities, Journal, Other), and the Full Table's per-column filter boxes for fine-grained narrowing.
+   - Click a row to edit its text in the editor beside the list. The preview pane shows the rendered result.
 2. **Apply Changes**: Click **Apply Enhancements**. Your edits are persisted to `user.ini`, the merged file is written to your game's `global.ini`, and a timestamped backup is created automatically.
 3. **Restore** (if needed): Click **Restore Backup** to revert to a previous version.
 
 ### After Star Citizen Updates
-1. Re-run **Extract from Data.p4k** in the Config tab to pull fresh stock strings and DataForge entity data from the patched game. The table reloads automatically and your customizations re-apply on top.
+1. Re-run **Extract from Data.p4k** in the Config tab to pull fresh stock strings from the patched game. The table reloads automatically and your customizations re-apply on top.
 2. Click **Apply Enhancements** to push the updated merge into the new build.
 
 ## Configuration
@@ -126,7 +126,7 @@ The Config tab lets you set:
 - **Reset / Restore user.ini**: wipe your edits for the channel (with an auto-backup), or roll them back to an earlier rotating snapshot
 - **Clear Shader Cache** (Star Citizen Tools): clean a build's shader cache in `%LOCALAPPDATA%\Star Citizen` (graphics settings kept), or remove the whole build folder
 
-The Enhancements tab lets you toggle each enhancement category (ship stats, weapon stats, mission tags, etc.), configure the ship favorite prefix, customize the **Tag Builder** for components, missiles, ship weapons, commodities, and armor (plus **Mission Titles** route tags), mark owned crafting blueprints, and adjust **Mission Labels** (section headers, XP label, emphasis tag).
+The Enhancements tab lets you toggle each enhancement category (ship stats, weapon stats, mission tags, etc.), configure the ship favorite prefix, customize the **Tag Builder** for components, missiles, ship weapons, commodities, and armor (plus **Mission Titles** route tags), and adjust **Mission Labels** (section headers, XP label, emphasis tag).
 
 ### Data Storage
 
@@ -266,7 +266,7 @@ Smart Citizen is licensed under the **Apache License, Version 2.0** — see [LIC
 All bug reports, feature requests, and prioritization happen in the dedicated `#smart-citizen` channel on the Osiris DevWorks Discord. Reactions and polls drive what lands next.
 
 - **[Discord Server Invite](https://discord.gg/BNzRegKZ7k)** — join the server first, then jump into the [Smart Citizen feedback channel](https://discord.com/channels/1438175448420057323/1472394204347895890).
-- When reporting a bug, attach the log (Log tab → **Export**) and mention the SC version you're on.
+- When reporting a bug, attach the log (Log tab → **Copy Log** or **Export**) and mention the SC version you're on.
 
 ### Video Guides
 

@@ -11,6 +11,9 @@ from PyQt6.QtCore import QSettings
 import winreg
 
 from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
+from src.utils import sco_themes
+from src.utils.sco_layouts import LARGEST_PX
+from src.utils.sco_scan_area import ScanArea, dump_area, parse_area
 from src.utils.install_scanner import (
     GAME_DATA_FILE,
     SC_CHANNELS,
@@ -705,6 +708,15 @@ class AppSettings:
     # which is what keeps every fresh install opening at the same computed
     # default layout. See get_string_column_widths.
     STRING_COLUMN_WIDTHS = "string_column_widths"
+    # The String Editor's two views (4.0.1): the list, a ship, an item or a
+    # mission on each row, and the full table, a string on each.
+    STRING_VIEW = "string_editor_view"
+    STRING_VIEW_LIST, STRING_VIEW_TABLE = "list", "table"
+    STRING_VIEWS = (STRING_VIEW_LIST, STRING_VIEW_TABLE)
+    # How the tab is shared between them and the editor beside them, and how
+    # wide the list's names are. Both written once the user has dragged them.
+    STRING_EDITOR_SPLIT = "string_editor_split"
+    STRING_NAME_WIDTH = "string_editor_name_width"
     # Explicit override for the user-data directory. When set, takes
     # precedence over the Documents\Smart Citizen\ default. Users who have
     # Documents redirected to OneDrive can point this at a local path to
@@ -751,6 +763,9 @@ class AppSettings:
     # for the full history (shipped bundled with the breakdown, then pulled
     # for being too broad, now split into its own toggle).
     RS_ORE_NAME_ANNOTATIONS = "enhancements/rs_ore_name_annotations"
+    # Whether the Enhancements tab's Generate goes on to apply to the game
+    # once it is done (4.0.1). On by default.
+    APPLY_WHEN_DONE = "enhancements/apply_when_done"
     OWNED_ITEMS = "owned_items"      # #157: blueprint items the user owns (JSON list of names)
     # #222: newest "Received Blueprint" log event a BP Scan has already
     # consumed, so a re-scan only imports genuinely new blueprints. Per-channel
@@ -779,6 +794,14 @@ class AppSettings:
     # the popup anyway. Only affects the "found something new" case; a
     # quiet run (nothing new) never pops anything either way.
     BLUEPRINT_AUTO_SCAN_SHOW_POPUP = "blueprints/auto_scan_show_popup"
+    # 4.0.1, both for the card on the Blueprint Tracker tab and both this PC's
+    # own (PROFILE_EXCLUDE_KEYS). When a scan last read the logs and how many
+    # blueprints it added (JSON: [local ISO time, count]).
+    BLUEPRINT_LAST_SCAN = "blueprints/last_scan"
+    # Which [Owned] tags each channel's game file was last known to hold (JSON:
+    # {channel: [path, size, mtime_ns, owned_items.tags_fingerprint]}). It
+    # speaks only for a file that is still exactly that one.
+    BLUEPRINT_TAGS_IN_GAME = "blueprints/tags_in_game"
     # #416: which of the starter blueprints every player owns
     # (blueprint_meta.DEFAULT_OWNED_BLUEPRINTS) have been added to the Owned
     # set, by loc key, and whether a log scan finished before the strings had
@@ -821,7 +844,7 @@ class AppSettings:
     # are off too, so a player turns on the ones they want; 3.0.1's tabs
     # stay on (Minerals, and Crafting, which now holds Blueprints and the
     # crafting order as sub-tabs). 3.0.1 never saved the new tabs' keys, so an upgrade
-    # gets them off as well. Turning on Read game telemetry turns on Ship,
+    # gets them off as well. Turning on Enable game telemetry turns on Ship,
     # Player and Info with it (OverlayTab).
     SCO_OPTION_SETTING = {
         SCO_SCAN_DECODER:         ("sco/scan_decoder", True),
@@ -839,7 +862,17 @@ class AppSettings:
         # starts on, as it was always shown before it had one (#646).
         SCO_DRAWER_SECTION_PREFIX + "layouts":    ("sco/drawer_layouts", True),
         SCO_DRAWER_SECTION_PREFIX + "ship":       ("sco/drawer_ship", False),
+        # The Controls tab (4.1.0) also needs SCO_GAME_CONTROLS, which turns
+        # this one on with it.
+        SCO_DRAWER_SECTION_PREFIX + "controls":   ("sco/drawer_controls", False),
         SCO_DRAWER_SECTION_PREFIX + "player":     ("sco/drawer_player", False),
+        # The cockpit's pages (4.1.0, sco_cockpit.PAGES), in place of the three
+        # above while SCO_ADVANCED_TELEMETRY is on. All of them until the player
+        # switches one off.
+        SCO_DRAWER_SECTION_PREFIX + "flight":     ("sco/drawer_flight", True),
+        SCO_DRAWER_SECTION_PREFIX + "mining":     ("sco/drawer_mining", True),
+        SCO_DRAWER_SECTION_PREFIX + "salvage":    ("sco/drawer_salvage", True),
+        SCO_DRAWER_SECTION_PREFIX + "foot":       ("sco/drawer_foot", True),
         SCO_DRAWER_SECTION_PREFIX + "info":       ("sco/drawer_info", False),
         SCO_ITEM_TAGS:            ("sco/item_tags", True),
         SCO_LIVE_BLUEPRINT_WATCH: ("sco/live_blueprint_watch", True),
@@ -848,13 +881,34 @@ class AppSettings:
     # by default. On, it adds three lines to the user.cfg of each installed
     # channel (user_cfg.set_telemetry_in_installed_channels) and the overlay
     # reads the feed while it runs. It changes files in this PC's game
-    # folder, so it is this PC's own, in PROFILE_EXCLUDE_KEYS: a backup or
-    # Smart Sync never turns it on elsewhere.
+    # folder, so it is this PC's own, in PROFILE_EXCLUDE_KEYS: Smart Sync
+    # never turns it on elsewhere, and a backup only when the player says so
+    # (one_pc_settings.py).
     SCO_READ_TELEMETRY = "sco/read_telemetry"
+    # Enable tablet tabs on overlay (4.1.0): the drawer has the tablet view's
+    # cockpit pages (src/gui/sco_cockpit.py) in place of its Ship, Controls and
+    # Player tabs. Off by default, and nothing without SCO_READ_TELEMETRY.
+    SCO_ADVANCED_TELEMETRY = "sco/advanced_telemetry"
+    # Auto switch on those pages: the drawer goes to the one that fits what the
+    # player does. On by default. A tablet keeps its own.
+    SCO_FOLLOW_ME = "sco/follow_me"
     # The telemetry passphrase the player pasted on the Overlay tab, for when
     # Star Citizen 5.0 refuses the one in its profile. A key to this PC's
     # game, so never exported or synced.
     SCO_TELEMETRY_PASSPHRASE = "sco/telemetry_passphrase"
+    # Show the overlay drawer's tabs on a tablet or phone on the same network
+    # (#654): the Overlay tab's switch, off by default. It opens a port on
+    # this PC, so it is this PC's own, as SCO_READ_TELEMETRY is.
+    SCO_TABLET_VIEW = "sco/tablet_view"
+    # Enable game controls (4.1.0): the drawer's Controls tab, whose presses go
+    # to the game (src/utils/game_controls.py). Off by default, and this PC's
+    # own, in PROFILE_EXCLUDE_KEYS: Smart Sync never lets another PC send its
+    # game anything, and a backup only when the player says so.
+    SCO_GAME_CONTROLS = "sco/game_controls"
+    # Enable game controls on the tablet view: on its pages too, for anyone on
+    # the network. Off by default and this PC's own as well, and nothing without
+    # SCO_GAME_CONTROLS.
+    SCO_TABLET_CONTROLS = "sco/tablet_controls"
     # Where the SCO drawer sits: "<top|middle|bottom>_<left|center|right>",
     # every combination but the screen centre.
     SCO_DRAWER_POSITION = "sco/drawer_position"
@@ -871,6 +925,24 @@ class AppSettings:
     SCO_LABEL_SIZE = "sco/label_size"
     SCO_LABEL_SIZES = ("small", "medium", "large", "extra_large")
     SCO_LABEL_SIZE_DEFAULT = "medium"
+    # Where the scan decoder's result shows (#746): "hud", the label under
+    # the signature, "tab", the drawer's Minerals tab, for a player who keeps
+    # that one on another monitor, or "both".
+    SCO_RESULT_PLACE = "sco/result_place"
+    SCO_RESULT_PLACE_HUD = "hud"
+    SCO_RESULT_PLACE_TAB = "tab"
+    SCO_RESULT_PLACES = (SCO_RESULT_PLACE_HUD, SCO_RESULT_PLACE_TAB, "both")
+    SCO_RESULT_PLACE_DEFAULT = SCO_RESULT_PLACE_HUD
+    # The overlay's own theme (#715): one of sco_themes.THEME_CHOICES, Same
+    # as app by default; Follow my ship (the maker of the ship the player
+    # sits in, from the game telemetry); and the theme when not in a ship
+    # (sco_themes.NOT_IN_SHIP_CHOICES, the overlay theme by default).
+    SCO_THEME = "sco/theme"
+    SCO_THEME_FOLLOW_SHIP = "sco/theme_follow_ship"
+    SCO_THEME_NOT_IN_SHIP = "sco/theme_not_in_ship"
+    # Scale tabs with window size when undocked (4.1.0): a drawer tab in a window
+    # of its own, or on a tablet, grows to fill it (src/gui/sco_scale.py).
+    SCO_SCALE_WITH_WINDOW = "sco/scale_with_window"
     # How solid the overlay panels' background is, in percent (#634): the
     # drawer and its detached tabs on the game's screen. Text, icons and outlines stay solid. 70 is close to the fixed
     # look before the slider (sco_overlay.DRAWER_ALPHA, 184 of 255).
@@ -879,7 +951,7 @@ class AppSettings:
     SCO_PANEL_OPACITY_MAX = 100
     SCO_PANEL_OPACITY_STEP = 5
     SCO_PANEL_OPACITY_DEFAULT = 70
-    # What the "Play a sound" alert plays: Smart Citizen's own chime
+    # What the "Play sound" alert plays: Smart Citizen's own chime
     # ("default"), a voice shipped in assets/sounds (sco_overlay.VOICE_ALERT_SOUNDS)
     # or a Windows sound (sco_overlay.WINDOWS_ALERT_SOUNDS).
     SCO_ALERT_SOUND = "sco/alert_sound_choice"
@@ -902,6 +974,11 @@ class AppSettings:
     SCO_ORDER_VOLUME = "sco/order_volume"
     SCO_ORDER_VOLUMES = ("cscu", "scu")
     SCO_ORDER_VOLUME_DEFAULT = "cscu"
+    # How the Item Finder orders an item's shops (#652): "cheapest" (by
+    # system, cheapest first) or "nearest" (by distance from the player).
+    SCO_FINDER_SORT = "sco/finder_sort"
+    SCO_FINDER_SORTS = ("cheapest", "nearest")
+    SCO_FINDER_SORT_DEFAULT = "cheapest"
     # The Order tab's "Owned only" search filter (off: every blueprint).
     SCO_ORDER_OWNED_ONLY = "sco/order_owned_only"
     # The Order tab's quality sliders stop at each ore's tier qualities (on)
@@ -915,14 +992,25 @@ class AppSettings:
     # own and where (JSON, sco_layouts.DetachedTabs), the named layouts saved
     # from that (JSON list, sco_layouts.TabLayout), and the screen ("" for the
     # game's) and arrangement the Arrange buttons use. Rects and screen names
-    # are this PC's, so all four are in PROFILE_EXCLUDE_KEYS: neither a
-    # backup nor Smart Sync takes them to another PC.
+    # are this PC's, so all four are in PROFILE_EXCLUDE_KEYS: Smart Sync never
+    # takes them to another PC, and a backup only when the player says so.
     SCO_DETACHED_TABS = "sco/detached_tabs"
     SCO_TAB_LAYOUTS = "sco/tab_layouts"
     SCO_ARRANGE_SCREEN = "sco/arrange_screen"
     SCO_ARRANGE_MODE = "sco/arrange_mode"
     SCO_ARRANGE_MODES = ("tile", "column")
     SCO_ARRANGE_MODE_DEFAULT = "tile"
+    # The box the player put round the scan number (4.0.1, sco_scan_area), as
+    # text, "" for the usual place. It follows this PC's screen and the field
+    # of view its game is set to, so it is in PROFILE_EXCLUDE_KEYS too.
+    SCO_SCAN_AREA = "sco/scan_area"
+    # What starts the overlay (4.0.1): the player, Smart Citizen opening, or
+    # Star Citizen starting (which also stops it when the game closes).
+    SCO_START_MODE = "sco/start_mode"
+    SCO_START_MANUAL = "manual"
+    SCO_START_WITH_APP = "app"
+    SCO_START_WITH_GAME = "game"
+    SCO_START_MODES = (SCO_START_MANUAL, SCO_START_WITH_APP, SCO_START_WITH_GAME)
     # The readings hidden on the drawer's Ship, Player and Info tabs (4.0.0):
     # sco_telemetry.reading_id()s, comma-separated. Empty shows everything,
     # so a reading added later shows until the player hides it.
@@ -944,6 +1032,9 @@ class AppSettings:
     # values. The same filter runs on export AND import — defense in depth
     # against hand-edited or older backup files.
     #
+    # Some of them come back all the same, in a file of their own in the zip
+    # and only once the player has said so (src/utils/one_pc_settings.py, #747).
+    #
     # NOT excluded (deliberately): sc_install_root / game_install_path. The
     # Star Citizen folder is the single most tedious thing to re-pick, and
     # for the common restore (same PC, fresh portable unzip) it's already
@@ -961,20 +1052,27 @@ class AppSettings:
         "window_state",
         "window_screen",
         SCO_READ_TELEMETRY,
+        SCO_TABLET_VIEW,
+        SCO_GAME_CONTROLS,
+        SCO_TABLET_CONTROLS,
         SCO_TELEMETRY_PASSPHRASE,
         SCO_DETACHED_TABS,
         SCO_TAB_LAYOUTS,
         SCO_ARRANGE_SCREEN,
         SCO_ARRANGE_MODE,
+        SCO_SCAN_AREA,
         # Column widths are machine-local for the same reason window geometry
         # is: they are measured against one screen. Exported and adopted
         # verbatim, a wide-monitor layout arrives on a laptop with columns
-        # running off the edge, and HELP.md promises an export carries no
-        # machine-specific layout.
+        # running off the edge. So an import asks first (one_pc_settings.py).
         "string_column_widths",
+        "string_editor_split",
+        "string_editor_name_width",
         "base_global_path",
         "vehicles_path",
         "last_overrides_path",
+        BLUEPRINT_LAST_SCAN,
+        BLUEPRINT_TAGS_IN_GAME,
         POST_IMPORT_APPLY_PENDING,
         SMART_SYNC_FOLDER,
         SMART_SYNC_MACHINE_ID,
@@ -1566,6 +1664,11 @@ class AppSettings:
         s.sync()
 
     @staticmethod
+    def tag_config_key(category: str) -> str:
+        """The settings key of *category*'s Tag Builder config."""
+        return f"tag_builder/{category}/config"
+
+    @staticmethod
     def get_tag_config(category: str):
         """Return the user's TagConfig for *category*, or the default if absent/bad.
 
@@ -1577,7 +1680,7 @@ class AppSettings:
         # at module load time would create a circular import for callers that
         # do `from src.utils.settings import AppSettings` very early.
         from src.utils.tag_builder import TagConfig, default_config
-        raw = AppSettings.settings().value(f"tag_builder/{category}/config", "", type=str)
+        raw = AppSettings.settings().value(AppSettings.tag_config_key(category), "", type=str)
         if not raw:
             return default_config(category)
         try:
@@ -1608,7 +1711,7 @@ class AppSettings:
                 if cfg.separator == "none":
                     cfg.separator = "pipe"
                     AppSettings.settings().setValue(
-                        f"tag_builder/{category}/config", cfg.to_json()
+                        AppSettings.tag_config_key(category), cfg.to_json()
                     )
                 AppSettings.settings().setValue(marker, True)
                 AppSettings.settings().sync()
@@ -1689,7 +1792,7 @@ class AppSettings:
     def set_tag_config(category: str, config) -> None:
         """Persist *config* (a TagConfig) for *category* as a JSON blob."""
         AppSettings.settings().setValue(
-            f"tag_builder/{category}/config", config.to_json()
+            AppSettings.tag_config_key(category), config.to_json()
         )
 
     @staticmethod
@@ -1770,6 +1873,16 @@ class AppSettings:
             AppSettings.RS_ORE_NAME_ANNOTATIONS, bool(enabled)
         )
         AppSettings.settings().sync()
+
+    @staticmethod
+    def get_apply_when_done() -> bool:
+        """Whether the Enhancements tab's Generate applies to the game once it
+        is done (default True)."""
+        return bool(AppSettings.settings().value(AppSettings.APPLY_WHEN_DONE, True, type=bool))
+
+    @staticmethod
+    def set_apply_when_done(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.APPLY_WHEN_DONE, bool(enabled))
 
     @staticmethod
     def get_owned_items() -> set:
@@ -2014,7 +2127,9 @@ class AppSettings:
         nothing.
         """
         from datetime import datetime
+        from src.utils import one_pc_settings
         from src.utils.build_mode import IS_PORTABLE
+        from src.utils.crafting_order import export_saved_orders
         from src.utils.settings_profile import (
             SOURCE_MODE_PORTABLE, SOURCE_MODE_REGISTRY, write_profile_zip,
         )
@@ -2027,6 +2142,8 @@ class AppSettings:
             path,
             settings=AppSettings.export_all_values(),
             overrides=AppSettings.export_channel_overrides(),
+            one_pc=one_pc_settings.collect(),
+            orders=export_saved_orders(AppSettings.get_sco_orders_dir()),
             app_version=get_version(),
             source_mode=SOURCE_MODE_PORTABLE if IS_PORTABLE else SOURCE_MODE_REGISTRY,
         )
@@ -2178,6 +2295,48 @@ class AppSettings:
         AppSettings.settings().sync()
 
     @staticmethod
+    def get_blueprint_last_scan():
+        """``(when, added)`` of the last scan that read the logs: its local time
+        and how many blueprints it added (4.0.1). None before the first."""
+        try:
+            when, added = json.loads(AppSettings.settings().value(
+                AppSettings.BLUEPRINT_LAST_SCAN, "", type=str))
+            return datetime.datetime.fromisoformat(when), int(added)
+        except (TypeError, ValueError):
+            return None
+
+    @staticmethod
+    def set_blueprint_last_scan(when, added: int) -> None:
+        """Keep when the logs were last scanned, and what that added (4.0.1)."""
+        AppSettings.settings().setValue(
+            AppSettings.BLUEPRINT_LAST_SCAN, json.dumps([when.isoformat(), added]))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def _tags_in_game() -> dict:
+        try:
+            kept = json.loads(AppSettings.settings().value(
+                AppSettings.BLUEPRINT_TAGS_IN_GAME, "", type=str))
+        except (TypeError, ValueError):
+            return {}
+        return kept if isinstance(kept, dict) else {}
+
+    @staticmethod
+    def get_tags_in_game(channel: str) -> list:
+        """``[path, size, mtime_ns, fingerprint]`` as ``set_tags_in_game`` last
+        kept it for *channel*, or ``[]`` (4.0.1)."""
+        kept = AppSettings._tags_in_game().get(channel)
+        return kept if isinstance(kept, list) else []
+
+    @staticmethod
+    def set_tags_in_game(channel: str, record: list) -> None:
+        """Keep which [Owned] tags *channel*'s game file holds (4.0.1)."""
+        AppSettings.settings().setValue(
+            AppSettings.BLUEPRINT_TAGS_IN_GAME,
+            json.dumps({**AppSettings._tags_in_game(), channel: record}))
+        AppSettings.settings().sync()
+
+    @staticmethod
     def get_auto_scan_blueprints_enabled() -> bool:
         """Whether Smart Citizen runs "Scan Logs for Owned Blueprints"
         automatically on every launch (#386). Default False -- opt-in."""
@@ -2240,6 +2399,61 @@ class AppSettings:
                                 AppSettings.SCO_LABEL_SIZE_DEFAULT)
 
     @staticmethod
+    def get_sco_result_place() -> str:
+        """Where the scan decoder's result shows (one of ``SCO_RESULT_PLACES``)."""
+        return AppSettings._get_choice(AppSettings.SCO_RESULT_PLACE, AppSettings.SCO_RESULT_PLACES,
+                                       AppSettings.SCO_RESULT_PLACE_DEFAULT)
+
+    @staticmethod
+    def set_sco_result_place(place: str) -> None:
+        AppSettings._set_choice(AppSettings.SCO_RESULT_PLACE, place, AppSettings.SCO_RESULT_PLACES,
+                                AppSettings.SCO_RESULT_PLACE_DEFAULT)
+
+    @staticmethod
+    def get_sco_theme() -> str:
+        """The overlay theme picked on the Overlay tab (#715)."""
+        return AppSettings._get_choice(AppSettings.SCO_THEME, sco_themes.THEME_CHOICES,
+                                       sco_themes.THEME_DEFAULT)
+
+    @staticmethod
+    def set_sco_theme(theme: str) -> None:
+        AppSettings._set_choice(AppSettings.SCO_THEME, theme, sco_themes.THEME_CHOICES,
+                                sco_themes.THEME_DEFAULT)
+
+    @staticmethod
+    def get_sco_theme_follow_ship() -> bool:
+        """Follow my ship (#715): the overlay takes the theme of the ship's maker."""
+        return AppSettings.settings().value(AppSettings.SCO_THEME_FOLLOW_SHIP, False, type=bool)
+
+    @staticmethod
+    def set_sco_theme_follow_ship(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_THEME_FOLLOW_SHIP, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_theme_not_in_ship() -> str:
+        """Follow my ship's theme when not in a ship (#715)."""
+        return AppSettings._get_choice(AppSettings.SCO_THEME_NOT_IN_SHIP,
+                                       sco_themes.NOT_IN_SHIP_CHOICES,
+                                       sco_themes.NOT_IN_SHIP_DEFAULT)
+
+    @staticmethod
+    def set_sco_theme_not_in_ship(theme: str) -> None:
+        AppSettings._set_choice(AppSettings.SCO_THEME_NOT_IN_SHIP, theme,
+                                sco_themes.NOT_IN_SHIP_CHOICES, sco_themes.NOT_IN_SHIP_DEFAULT)
+
+    @staticmethod
+    def get_sco_scale_with_window() -> bool:
+        """Scale tabs with window size when undocked: those tabs and the tablet
+        view grow to fill their window."""
+        return AppSettings.settings().value(AppSettings.SCO_SCALE_WITH_WINDOW, False, type=bool)
+
+    @staticmethod
+    def set_sco_scale_with_window(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_SCALE_WITH_WINDOW, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
     def clamp_sco_panel_opacity(value) -> int:
         """*value* as a panel opacity: a whole percent on a
         ``SCO_PANEL_OPACITY_STEP`` step within the slider's range; anything
@@ -2269,7 +2483,7 @@ class AppSettings:
 
     @staticmethod
     def get_sco_alert_sound() -> str:
-        """What the SCO "Play a sound" alert plays (one of ``SCO_ALERT_SOUNDS``)."""
+        """What the SCO "Play sound" alert plays (one of ``SCO_ALERT_SOUNDS``)."""
         return AppSettings._get_choice(AppSettings.SCO_ALERT_SOUND, AppSettings.SCO_ALERT_SOUNDS,
                                        AppSettings.SCO_ALERT_SOUND_DEFAULT)
 
@@ -2355,6 +2569,29 @@ class AppSettings:
         AppSettings.settings().sync()
 
     @staticmethod
+    def get_sco_scan_area() -> ScanArea:
+        """Where the overlay's scan decoder looks, the usual place until the
+        player sets one."""
+        return parse_area(str(AppSettings.settings().value(AppSettings.SCO_SCAN_AREA, "", type=str)
+                              or ""))
+
+    @staticmethod
+    def set_sco_scan_area(area: ScanArea) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_SCAN_AREA, dump_area(area))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_start_mode() -> str:
+        """What starts the overlay (one of ``SCO_START_MODES``)."""
+        return AppSettings._get_choice(AppSettings.SCO_START_MODE, AppSettings.SCO_START_MODES,
+                                       AppSettings.SCO_START_MANUAL)
+
+    @staticmethod
+    def set_sco_start_mode(mode: str) -> None:
+        AppSettings._set_choice(AppSettings.SCO_START_MODE, mode, AppSettings.SCO_START_MODES,
+                                AppSettings.SCO_START_MANUAL)
+
+    @staticmethod
     def get_sco_hidden_readings() -> frozenset:
         """The readings hidden on the Ship, Player and Info tabs
         (``sco_telemetry.reading_id``s); empty when all show."""
@@ -2381,7 +2618,7 @@ class AppSettings:
 
     @staticmethod
     def get_sco_arrange_mode() -> str:
-        """How the Overlay tab's Arrange now places the detached tabs."""
+        """How the Overlay tab's Arrange places the detached tabs."""
         return AppSettings._get_choice(AppSettings.SCO_ARRANGE_MODE,
                                        AppSettings.SCO_ARRANGE_MODES,
                                        AppSettings.SCO_ARRANGE_MODE_DEFAULT)
@@ -2403,6 +2640,18 @@ class AppSettings:
         AppSettings._set_choice(AppSettings.SCO_ORDER_VOLUME, volume,
                                 AppSettings.SCO_ORDER_VOLUMES,
                                 AppSettings.SCO_ORDER_VOLUME_DEFAULT)
+
+    @staticmethod
+    def get_sco_finder_sort() -> str:
+        return AppSettings._get_choice(AppSettings.SCO_FINDER_SORT,
+                                       AppSettings.SCO_FINDER_SORTS,
+                                       AppSettings.SCO_FINDER_SORT_DEFAULT)
+
+    @staticmethod
+    def set_sco_finder_sort(sort: str) -> None:
+        AppSettings._set_choice(AppSettings.SCO_FINDER_SORT, sort,
+                                AppSettings.SCO_FINDER_SORTS,
+                                AppSettings.SCO_FINDER_SORT_DEFAULT)
 
     @staticmethod
     def get_sco_order_owned_only() -> bool:
@@ -2443,6 +2692,63 @@ class AppSettings:
     @staticmethod
     def set_sco_read_telemetry(enabled: bool) -> None:
         AppSettings.settings().setValue(AppSettings.SCO_READ_TELEMETRY, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_tablet_view() -> bool:
+        """Whether the overlay serves its drawer's tabs to a tablet on this
+        network while it runs (off until the player turns it on, #654)."""
+        return AppSettings.settings().value(AppSettings.SCO_TABLET_VIEW, False, type=bool)
+
+    @staticmethod
+    def set_sco_tablet_view(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_TABLET_VIEW, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_advanced_telemetry() -> bool:
+        """Whether the drawer has the cockpit's pages in place of Ship, Controls
+        and Player (off until the player turns it on, 4.1.0). Only while the
+        telemetry feed is read."""
+        return AppSettings.settings().value(AppSettings.SCO_ADVANCED_TELEMETRY, False, type=bool)
+
+    @staticmethod
+    def set_sco_advanced_telemetry(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_ADVANCED_TELEMETRY, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_follow_me() -> bool:
+        """Whether the drawer goes to the cockpit page that fits what the player
+        does (on by default, 4.1.0)."""
+        return AppSettings.settings().value(AppSettings.SCO_FOLLOW_ME, True, type=bool)
+
+    @staticmethod
+    def set_sco_follow_me(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_FOLLOW_ME, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_game_controls() -> bool:
+        """Whether a press on one of the drawer's game controls goes to the game
+        (off until the player turns it on, 4.1.0). It works through the
+        telemetry feed, so only while that is read."""
+        return AppSettings.settings().value(AppSettings.SCO_GAME_CONTROLS, False, type=bool)
+
+    @staticmethod
+    def set_sco_game_controls(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_GAME_CONTROLS, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_tablet_controls() -> bool:
+        """Whether the tablet view has the game controls too (off until the
+        player turns it on, 4.1.0), which also takes the switch for those."""
+        return AppSettings.settings().value(AppSettings.SCO_TABLET_CONTROLS, False, type=bool)
+
+    @staticmethod
+    def set_sco_tablet_controls(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_TABLET_CONTROLS, bool(enabled))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -2802,7 +3108,7 @@ class AppSettings:
     @staticmethod
     def reset_window_layout() -> None:
         """Forget every persisted size: window geometry, dock/toolbar layout,
-        and String Editor column widths.
+        String Editor column widths and the width of its editor.
 
         Backs the "Reset Window Proportions" action. Removing the keys rather
         than writing defaults into them is deliberate — absence is what the
@@ -2815,55 +3121,99 @@ class AppSettings:
         for key in (AppSettings.WINDOW_GEOMETRY,
                     AppSettings.WINDOW_SCREEN,
                     AppSettings.WINDOW_STATE,
-                    AppSettings.STRING_COLUMN_WIDTHS):
+                    AppSettings.STRING_COLUMN_WIDTHS,
+                    AppSettings.STRING_EDITOR_SPLIT,
+                    AppSettings.STRING_NAME_WIDTH):
             settings.remove(key)
         settings.sync()
+
+    @staticmethod
+    def get_string_view() -> str:
+        """Which of the String Editor's ``STRING_VIEWS`` shows."""
+        return AppSettings._get_choice(AppSettings.STRING_VIEW, AppSettings.STRING_VIEWS,
+                                       AppSettings.STRING_VIEW_LIST)
+
+    @staticmethod
+    def set_string_view(view: str) -> None:
+        AppSettings._set_choice(AppSettings.STRING_VIEW, view, AppSettings.STRING_VIEWS,
+                                AppSettings.STRING_VIEW_LIST)
 
     @staticmethod
     def get_string_column_widths() -> list[int]:
         """Return saved String Editor column widths, or [] if never set.
 
-        Stored as a JSON list string for the same reason as get_owned_items:
-        a raw Python list round-trips through the registry as a QStringList.
-
         An empty list means the user has never resized a column, and the
         table computes its default layout from the current window and data
         instead. That is what makes every fresh install open identically
         while still letting a user's own widths stick once they set them.
-        Any non-int or malformed value degrades to [] rather than raising —
-        a corrupt setting must never stop the table from being built.
         """
-        import json
-        raw = AppSettings.settings().value(
-            AppSettings.STRING_COLUMN_WIDTHS, "", type=str
-        )
-        if not raw:
-            return []
-        try:
-            widths = json.loads(raw)
-            return [int(w) for w in widths] if isinstance(widths, list) else []
-        except (ValueError, TypeError):
-            return []
+        return AppSettings._get_sizes(AppSettings.STRING_COLUMN_WIDTHS)
 
     @staticmethod
     def set_string_column_widths(widths) -> None:
-        """Persist String Editor column widths (list of pixel ints).
+        """Persist String Editor column widths (list of pixel ints)."""
+        AppSettings._set_sizes(AppSettings.STRING_COLUMN_WIDTHS, widths)
+
+    @staticmethod
+    def get_string_editor_split() -> list[int]:
+        """How wide the String Editor's rows and its editor are beside each
+        other, or [] while the user has not dragged the line between them."""
+        return AppSettings._get_sizes(AppSettings.STRING_EDITOR_SPLIT)
+
+    @staticmethod
+    def set_string_editor_split(sizes) -> None:
+        AppSettings._set_sizes(AppSettings.STRING_EDITOR_SPLIT, sizes)
+
+    @staticmethod
+    def get_string_name_width() -> int:
+        """How wide the names are in the String Editor's list, 0 while the user
+        has not dragged them."""
+        return next(iter(AppSettings._get_sizes(AppSettings.STRING_NAME_WIDTH)), 0)
+
+    @staticmethod
+    def set_string_name_width(width: int) -> None:
+        AppSettings._set_sizes(AppSettings.STRING_NAME_WIDTH, [width])
+
+    @staticmethod
+    def _get_sizes(key: str) -> list[int]:
+        """A saved list of pixel sizes, [] if never set.
+
+        Stored as a JSON list string for the same reason as get_owned_items:
+        a raw Python list round-trips through the registry as a QStringList.
+        Any non-int or malformed value degrades to [] rather than raising —
+        a corrupt setting must never stop the table from being built.
+        """
+        return AppSettings.parse_sizes(AppSettings.settings().value(key, "", type=str))
+
+    @staticmethod
+    def parse_sizes(raw: str) -> list[int]:
+        """The sizes in the text :meth:`_set_sizes` saves, [] for anything
+        else, a size no screen has included. Never raises."""
+        if not raw:
+            return []
+        try:
+            sizes = json.loads(raw)
+            sizes = [int(size) for size in sizes] if isinstance(sizes, list) else []
+        except (ValueError, TypeError, OverflowError):
+            return []
+        return sizes if all(0 <= size <= LARGEST_PX for size in sizes) else []
+
+    @staticmethod
+    def _set_sizes(key: str, sizes) -> None:
+        """Save a list of pixel sizes.
 
         Defensive for the same reason the getter is, and more so: this runs
         from closeEvent, so an unhandled coercion error here would surface
         while the window is shutting down. A layout that can't be stored is
-        dropped, which just means the table recomputes its default next
-        launch.
+        dropped, which just means its default is computed again next launch.
         """
         import json
         try:
-            cleaned = [int(w) for w in widths]
+            cleaned = [int(size) for size in sizes]
         except (TypeError, ValueError):
-            logger.warning("Discarding unstorable column widths: %r", widths)
+            logger.warning("Discarding unstorable sizes for %s: %r", key, sizes)
             return
-        AppSettings.settings().setValue(
-            AppSettings.STRING_COLUMN_WIDTHS, json.dumps(cleaned)
-        )
+        AppSettings.settings().setValue(key, json.dumps(cleaned))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -3609,9 +3959,23 @@ class AppSettings:
                     f"USER_DATA_DIR override {override!r} not usable ({e}); "
                     f"falling back to Documents default"
                 )
-        data_dir = AppSettings._resolve_docs_base() / "Smart Citizen"
+        data_dir = AppSettings.get_default_user_data_dir()
         data_dir.mkdir(parents=True, exist_ok=True)
         return data_dir
+
+    @staticmethod
+    def get_default_user_data_dir() -> Path:
+        """Return the data folder used when no override is set, whether or
+        not one is set now, without making it: the one beside a portable's
+        program, else ``Smart Citizen`` in Documents (step 2 and 3 of
+        :meth:`get_user_data_dir`). The Config tab greys out a Reset that
+        would lead to the folder already chosen, as it does for the cache
+        with :meth:`get_default_dataforge_cache_base`.
+        """
+        from src.utils import build_mode
+        if build_mode.IS_PORTABLE:
+            return AppSettings._portable_data_dir()
+        return AppSettings._resolve_docs_base() / "Smart Citizen"
 
     @staticmethod
     def _portable_data_dir() -> Path:
@@ -3851,6 +4215,15 @@ class AppSettings:
         if not root:
             return ""
         return str(Path(root) / AppSettings.get_active_channel())
+
+    @staticmethod
+    def get_saved_channel_install_path() -> str:
+        """The active channel's folder under the saved install root, or ""
+        when none is saved. Unlike :meth:`get_channel_install_path` it checks
+        nothing and never looks for the game on the drives, so something that
+        asks every few seconds can use it."""
+        root = AppSettings.settings().value(AppSettings.SC_INSTALL_ROOT, "")
+        return str(Path(root) / AppSettings.get_active_channel()) if root else ""
 
     @staticmethod
     def get_channel_data_dir() -> Path:
@@ -4146,14 +4519,14 @@ class AppSettings:
         The set in *folder* is in progress from here on, so a run cut off or
         failed before it writes its stamp reads as out of date, and the next
         start offers to generate it again. The tag-config stamp is left alone:
-        the Save Tag Changes button already lights when the live config
-        differs from it. Like the setters, an OSError is only logged."""
+        the Enhancements tab already sees when the live config differs from
+        it. Like the setters, an OSError is only logged."""
         AppSettings._write_stamp(folder, AppSettings.ENHANCEMENTS_STAMP_NAME, "")
 
     # Marker file stamped into a language's enhancement dir recording which
     # Tag Builder config its enhancements were generated against. Sibling of
     # ENHANCEMENTS_STAMP_NAME: that one tracks the DataForge *build*, this one
-    # tracks the *tag config*, so the Save Tag Changes button can do a real
+    # tracks the *tag config*, so the Enhancements tab can do a real
     # per-channel freshness check on switch instead of always lighting up.
     TAG_CONFIG_STAMP_NAME = ".tag_config_stamp"
 
@@ -4191,6 +4564,59 @@ class AppSettings:
             AppSettings.get_all_tag_configs(),
             AppSettings.get_tag_annotate_mission_descs(),
         )
+
+    # What a set was generated with, beside its two stamps: every setting that
+    # shapes its text, by its settings key, so the Enhancements tab can name
+    # the ones changed since, after a restart too. JSON. A set generated
+    # before 4.0.1 has none.
+    GENERATED_WITH_NAME = ".generated_with"
+
+    @staticmethod
+    def generation_settings() -> dict:
+        """Every setting that shapes the text a generation writes, by its
+        settings key, as saved now. Not the categories, which decide which
+        files are written, nor the [BP Complete] title tag, which is woven in
+        on load."""
+        return {
+            AppSettings.STATS_PREPEND: AppSettings.get_stats_prepend(),
+            AppSettings.STANDARDIZE_EARNABLE_SHIP_NAMES:
+                AppSettings.get_standardize_earnable_ship_names(),
+            AppSettings.RS_ORE_NAME_ANNOTATIONS: AppSettings.get_rs_ore_name_annotations(),
+            AppSettings.TAG_ANNOTATE_MISSION_DESCS: AppSettings.get_tag_annotate_mission_descs(),
+            AppSettings.SHIPS_PER_TYPE: AppSettings.get_ships_per_type(),
+            AppSettings.REP_XP_LABEL: AppSettings.get_rep_xp_label(),
+            AppSettings.MISSION_HEADER_EM_TAG: AppSettings.get_mission_header_em_tag(),
+            **{AppSettings._MISSION_HEADER_SETTING[name]: text
+               for name, text in AppSettings.get_mission_headers().items()},
+            **{AppSettings._MISSION_FIELD_SETTING[field]: on
+               for field, on in AppSettings.get_mission_detail_fields().items()},
+            **{AppSettings._MISSION_TITLE_TAG_SETTING[tag]: on
+               for tag, on in AppSettings.get_mission_title_tags().items()
+               if tag != AppSettings.MISSION_TITLE_TAG_BP_COMPLETE},
+            **{AppSettings.tag_config_key(category): config.to_json()
+               for category, config in AppSettings.get_all_tag_configs().items()},
+        }
+
+    @staticmethod
+    def get_generated_with(language: "str | None" = None) -> dict:
+        """The :meth:`generation_settings` *language*'s enhancements were
+        generated with, or {} when nothing says."""
+        record = AppSettings.get_enhancements_dir(language) / AppSettings.GENERATED_WITH_NAME
+        try:
+            settings = json.loads(read_bytes_retrying(record).decode("utf-8"))
+        except (OSError, ValueError):
+            return {}
+        return settings if isinstance(settings, dict) else {}
+
+    @staticmethod
+    def set_generated_with(settings: dict, language: "str | None" = None, *,
+                           folder: "Path | None" = None) -> None:
+        """Record what a run was handed, *folder* as for
+        :meth:`set_enhancements_stamp`."""
+        if folder is None:
+            folder = AppSettings.get_enhancements_dir(language)
+        AppSettings._write_stamp(folder, AppSettings.GENERATED_WITH_NAME,
+                                 json.dumps(settings, ensure_ascii=False, sort_keys=True))
 
     @staticmethod
     def get_language_source_override(language: str) -> str:
@@ -4733,6 +5159,7 @@ class AppSettings:
         defaults: dict = {
             AppSettings.THEME: DEFAULT_THEME,
             AppSettings.UI_MODE: AppSettings.UI_MODE_SIMPLE,
+            AppSettings.STRING_VIEW: AppSettings.STRING_VIEW_LIST,
             AppSettings.FONT_SIZE: AppSettings.FONT_SIZE_MEDIUM,
             AppSettings.ACTIVE_CHANNEL: AppSettings.DEFAULT_CHANNEL,
             AppSettings.SELECTED_LANGUAGE: AppSettings.DEFAULT_LANGUAGE,
@@ -4746,6 +5173,7 @@ class AppSettings:
             AppSettings.AUTO_WRITE_ENABLED: False,
             AppSettings.STANDARDIZE_EARNABLE_SHIP_NAMES: False,
             AppSettings.RS_ORE_NAME_ANNOTATIONS: True,
+            AppSettings.APPLY_WHEN_DONE: True,
             AppSettings.ONEDRIVE_WARNING_DISMISSED: False,
             AppSettings.TUTORIAL_DISABLED: False,
             AppSettings.MINIMIZE_TO_TRAY: False,
@@ -4756,14 +5184,23 @@ class AppSettings:
             AppSettings.SCO_DRAWER_POSITION: AppSettings.SCO_DRAWER_POSITION_DEFAULT,
             AppSettings.SCO_DRAWER_HOTKEY: "",
             AppSettings.SCO_LABEL_SIZE: AppSettings.SCO_LABEL_SIZE_DEFAULT,
+            AppSettings.SCO_RESULT_PLACE: AppSettings.SCO_RESULT_PLACE_DEFAULT,
+            AppSettings.SCO_THEME: sco_themes.THEME_DEFAULT,
+            AppSettings.SCO_THEME_FOLLOW_SHIP: False,
+            AppSettings.SCO_THEME_NOT_IN_SHIP: sco_themes.NOT_IN_SHIP_DEFAULT,
+            AppSettings.SCO_SCALE_WITH_WINDOW: False,
+            AppSettings.SCO_ADVANCED_TELEMETRY: False,
+            AppSettings.SCO_FOLLOW_ME: True,
             AppSettings.SCO_PANEL_OPACITY: AppSettings.SCO_PANEL_OPACITY_DEFAULT,
             AppSettings.SHIPS_PER_TYPE: AppSettings.SHIPS_PER_TYPE_DEFAULT,
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,
             AppSettings.SCO_WATCHED_MINERALS: "[]",
             AppSettings.SCO_ORDER_VOLUME: AppSettings.SCO_ORDER_VOLUME_DEFAULT,
+            AppSettings.SCO_FINDER_SORT: AppSettings.SCO_FINDER_SORT_DEFAULT,
             AppSettings.SCO_ORDER_OWNED_ONLY: False,
             AppSettings.SCO_ORDER_QUALITY_STEPS: True,
             AppSettings.SCO_HIDDEN_READINGS: "",
+            AppSettings.SCO_START_MODE: AppSettings.SCO_START_MANUAL,
         }
         # Composed from the same maps the getters read, so these can't drift.
         defaults.update({
@@ -4788,7 +5225,7 @@ class AppSettings:
         # it is what lets an import reset a customised Tag Builder back to
         # stock rather than leaving the customisation in place.
         defaults.update({
-            f"tag_builder/{cat}/config": "" for cat in DEFAULT_TAG_CONFIGS
+            AppSettings.tag_config_key(cat): "" for cat in DEFAULT_TAG_CONFIGS
         })
         return defaults
 

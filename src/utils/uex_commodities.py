@@ -37,7 +37,7 @@ from pathlib import Path
 from typing import Iterable, Optional
 
 from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
-from src.utils.uex_shops import UEX_API, Opener, _fetch_list
+from src.utils.uex_shops import UEX_API, Opener, _fetch_list, pair, place_key
 
 logger = logging.getLogger(__name__)
 
@@ -89,11 +89,6 @@ SORT_BY_DISTANCE = (SORT_NEAREST, SORT_ROUTE)
 VIEW_ROUTES = "routes"
 VIEW_PRICES = "prices"
 VIEW_MODES = (VIEW_ROUTES, VIEW_PRICES)
-
-
-def _place_key(name: str) -> str:
-    """A place's name by its letters and digits, case folded."""
-    return "".join(ch for ch in (name or "").casefold() if ch.isalnum())
 
 
 @dataclass(frozen=True)
@@ -176,11 +171,11 @@ class CommodityData:
         its trade terminal (TDD) first, then the lowest id. None when no
         name matches."""
         for place in reversed(tuple(places or ())):
-            key = _place_key(place)
+            key = place_key(place)
             if not key:
                 continue
             found = [terminal for terminal in self.terminals.values()
-                     if key in (_place_key(terminal.place), _place_key(terminal.name))]
+                     if key in (place_key(terminal.place), place_key(terminal.name))]
             if found:
                 return min(found, key=lambda t: ("tdd" not in t.name.casefold(), t.id))
         return None
@@ -359,11 +354,6 @@ def load_commodity_data(cache_path: Path, opener: Opener, *, force: bool = False
 
 
 # --- distances --------------------------------------------------------------
-
-def pair(a: int, b: int) -> tuple[int, int]:
-    """A distance's key: the two terminal ids, smaller first (A to B is B to A)."""
-    return (a, b) if a <= b else (b, a)
-
 
 def read_distances(path: Path,
                    now: Optional[float] = None) -> dict[tuple[int, int], Optional[float]]:

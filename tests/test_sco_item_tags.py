@@ -205,3 +205,9 @@ def test_the_overlay_tab_switch_saves_and_greys_out_with_the_drawer(qapp):
     assert not check.isEnabled()
     tab._checks[AppSettings.SCO_DRAWER].setChecked(True)
     assert check.isEnabled()
+    # The tags are on Crafting's item names, so it greys out with Crafting too.
+    crafting = tab._checks[AppSettings.SCO_DRAWER_SECTION_PREFIX + "crafting"]
+    crafting.setChecked(False)
+    assert not check.isEnabled()
+    crafting.setChecked(True)
+    assert check.isEnabled()

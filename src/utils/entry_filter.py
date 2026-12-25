@@ -1,82 +1,225 @@
-"""Filter StringEntry lists by user-selected criteria.
+"""Which strings the String Editor shows, and how many each filter holds.
 
-Extracted from MainWindow._filtered_entry_indices so this logic can be
-tested independently of Qt.
+Extracted from MainWindow so this logic can be tested independently of Qt. The
+list and the full table (4.0.1) share it: a row of the list is a
+``string_groups.StringGroup``, a row of the table one string.
 """
 
 import logging
+from collections import Counter
+from dataclasses import dataclass, field
+from typing import Optional
 
-from src.gui.string_table_model import NUM_COLUMNS, category_label, status_label
+from src.gui.string_table_model import (
+    NUM_COLUMNS, STATUS_FILTER_KEYS, category_label, status_label,
+)
 from src.models.string_model import (
     CATEGORY_MISSIONS, StringEntry, is_favoritable_ship,
 )
 from src.utils.owned_items import has_bp_section
 from src.utils.ship_sort_prefix import get_order
+from src.utils.string_groups import lowered, search_words
 
 logger = logging.getLogger(__name__)
 
+ALL_CATEGORIES = "All"
+STATUSES = tuple(STATUS_FILTER_KEYS)
+# A row of several strings has the state that says the most.
+_STATUS_RANK = {"Modified": 0, "New": 1, "Enhanced": 2, "Unmodified": 3}
 
-def lowered(text: str) -> str:
-    """*text* in small letters, as a search compares it and a column sorts it.
-    The Turkish İ, I, ı and i all count as i. Python makes the small form of
-    İ two characters, an i and a dot above it, which hid it from a search for
-    i and sorted it after every other i word. It makes I a dotted i, while
-    the Turkish small form of I is the dotless ı, which kept the two apart."""
-    return text.replace("İ", "i").lower().replace("ı", "i")
+# What a search looks in: the texts of the table's four text columns.
+SEARCH_KEY, SEARCH_DEFAULT, SEARCH_CURRENT, SEARCH_CUSTOM = "key", "default", "current", "custom"
+SEARCH_FIELDS = (SEARCH_KEY, SEARCH_DEFAULT, SEARCH_CURRENT, SEARCH_CUSTOM)
 
 
-def filter_entry_indices(
+@dataclass(frozen=True)
+class StringFilters:
+    """What the String Editor's filters are set to.
+
+    Attributes:
+        text: The search box. A row holds every word of it, in any order, in
+            the texts *fields* names.
+        fields: Which of ``SEARCH_FIELDS`` are searched.
+        category: The one category to show, or ``ALL_CATEGORIES``.
+        statuses: The states to show.
+        favorites_only: Only favourited ship/vehicle NAME rows -- i.e. a row
+            must satisfy is_favoritable_ship AND carry the favorite prefix on
+            its custom_value. The ship-row half was added in #329: previously
+            any row whose custom_value merely started with the prefix passed,
+            so a non-Ships row a user had happened to start with "*" showed up
+            as a "favourite" it could never actually have been (the star
+            column never rendered for it, and neither the star click nor the
+            context menu would toggle it).
+        bp_titles_only: Mission titles carrying the [BP] / [BP?] blueprint tag
+            (#156).
+        bp_descs_only: Mission descriptions with a POTENTIAL BLUEPRINTS section
+            (#156). With both set a row passes if it matches EITHER (blueprint
+            titles OR bodies).
+        ship_vehicle_names_only: The full table's own. ONLY ship/vehicle name
+            rows (vehicle_Name*, Wikelo *_VehicleName) -- every other row is
+            hidden, including ship description rows and every non-Ships
+            category (#329). Narrows the table to exactly the rows the
+            favorite / ASOP sort-order mechanism reads.
+        columns: The full table's own, the text in each column's box in column
+            order. Empty strings mean "no filter for this column".
+    """
+    text: str = ""
+    fields: frozenset = frozenset(SEARCH_FIELDS)
+    category: str = ALL_CATEGORIES
+    statuses: frozenset = frozenset(STATUSES)
+    favorites_only: bool = False
+    bp_titles_only: bool = False
+    bp_descs_only: bool = False
+    ship_vehicle_names_only: bool = False
+    columns: tuple = ()
+
+
+@dataclass
+class Matches:
+    """The rows to show, as indices, with how many strings are on them, and for
+    each filter how many rows there would be with it, every other filter left
+    as it is."""
+    shown: list = field(default_factory=list)
+    strings: int = 0
+    categories: Counter = field(default_factory=Counter)
+    statuses: Counter = field(default_factory=Counter)
+    favorites: int = 0
+    bp_titles: int = 0
+    bp_descs: int = 0
+
+
+# The filters a row can fail and still count for the others of its kind.
+_CATEGORY, _STATUS, _FAVORITES, _BLUEPRINTS = "category", "status", "favorites", "blueprints"
+
+
+def filter_strings(
     entries: list[StringEntry],
     default_values: dict[str, str],
-    column_filters: list[str],
-    category_filter: str,
-    status_filter: str,
-    hide_unmodified: bool,
-    favorites_only: bool,
+    filters: StringFilters,
     favorite_prefix: str,
-    bp_titles_only: bool = False,
-    bp_descs_only: bool = False,
-    ship_vehicle_names_only: bool = False,
     bp_header: "str | None" = None,
-) -> list[int]:
-    """Return indices of entries that pass all active filters.
+    groups: Optional[list] = None,
+) -> Matches:
+    """Return the rows that pass all of *filters*, in order.
 
     Args:
         entries: The full list of StringEntry objects.
         default_values: Mapping of key → stock base.ini value (for the
-            Default Value column filter).
-        column_filters: Per-column filter texts in column order.
-            Empty strings mean "no filter for this column".
-        category_filter: Category name to filter by, or "All".
-        status_filter: Status name to filter by, or "All".
-        hide_unmodified: When True, entries with status "Unmodified" are hidden.
-        favorites_only: When True, only favourited ship/vehicle NAME rows are
-            shown -- i.e. a row must satisfy is_favoritable_ship AND carry
-            favorite_prefix on its custom_value. The ship-row half was added
-            in #329: previously any row whose custom_value merely started
-            with the prefix passed, so a non-Ships row a user had happened
-            to start with "*" showed up as a "favourite" it could never
-            actually have been (the star column never rendered for it, and
-            neither the star click nor the context menu would toggle it).
+            Default Value text).
+        filters: What the filters are set to.
         favorite_prefix: The prefix that marks a row as a favourite.
-        bp_titles_only: When True, keep mission-title rows carrying the
-            [BP] / [BP?] blueprint tag (#156).
-        bp_descs_only: When True, keep mission-description rows containing the
-            POTENTIAL BLUEPRINTS section (#156). When both bp_* flags are set
-            the row passes if it matches EITHER (blueprint titles OR bodies).
         bp_header: The user's actual configured "blueprints" mission header
             (#353), e.g. AppSettings.get_mission_headers()["blueprints"].
             Without it, a renamed header is never recognized here either.
-        ship_vehicle_names_only: When True, show ONLY ship/vehicle name rows
-            (vehicle_Name*, Wikelo *_VehicleName) -- every other row is
-            hidden, including ship description rows and every non-Ships
-            category (#329). Narrows the table to exactly the rows the
-            favorite / ASOP sort-order mechanism reads.
-
-    Returns:
-        Ordered list of integer indices into *entries* for rows that should
-        be visible.
+        groups: The list's rows. Without it every string is a row, as in the
+            full table.
     """
+    words = search_words(filters.text)
+    column_tests = _column_tests(filters.columns, default_values, favorite_prefix)
+    blueprints = filters.bp_titles_only or filters.bp_descs_only
+    found = Matches()
+    for row, (category, strings) in enumerate(_rows(entries, groups)):
+        failed = None       # one filter may fail and the row still counts for the rest of its kind
+        if filters.category not in (ALL_CATEGORIES, category):
+            failed = _CATEGORY
+        status = row_status(strings)
+        if status not in filters.statuses:
+            if failed:
+                continue
+            failed = _STATUS
+        favorite = any(e.custom_value.startswith(favorite_prefix) and is_favoritable_ship(e)
+                       for e in strings)
+        if filters.favorites_only and not favorite:
+            if failed:
+                continue
+            failed = _FAVORITES
+        is_bp_title = is_bp_desc = False
+        if category == CATEGORY_MISSIONS:
+            is_bp_title, is_bp_desc = _blueprint_mission(strings, bp_header)
+        if blueprints and not (filters.bp_titles_only and is_bp_title
+                               or filters.bp_descs_only and is_bp_desc):
+            if failed:
+                continue
+            failed = _BLUEPRINTS
+        if filters.ship_vehicle_names_only and not any(map(is_favoritable_ship, strings)):
+            continue
+        if column_tests and not all(text in value(e) for value, text in column_tests
+                                    for e in strings):
+            continue
+        if words and not _has_words(strings, words, filters.fields, default_values):
+            continue
+        if failed is None:
+            found.shown.append(row)
+            found.strings += len(strings)
+        if failed in (None, _CATEGORY):
+            found.categories[category] += 1
+        if failed in (None, _STATUS):
+            found.statuses[status] += 1
+        if favorite and failed in (None, _FAVORITES):
+            found.favorites += 1
+        if failed in (None, _BLUEPRINTS):
+            found.bp_titles += is_bp_title
+            found.bp_descs += is_bp_desc
+    return found
+
+
+def row_status(strings) -> str:
+    """The state a row of *strings* shows: the one that says the most."""
+    if len(strings) == 1:
+        return strings[0].status
+    return min((e.status for e in strings), key=lambda s: _STATUS_RANK.get(s, 9))
+
+
+def _rows(entries, groups):
+    """``(category, its strings)`` for each row."""
+    if groups is None:
+        return ((entry.category, (entry,)) for entry in entries)
+    return ((group.category, [entries[idx] for idx in group.indices()]) for group in groups)
+
+
+def _has_words(strings, words, fields, default_values) -> bool:
+    """Every one of *words* somewhere in the *fields* of *strings*."""
+    texts = []
+    for entry in strings:
+        if SEARCH_KEY in fields:
+            texts.append(entry.key)
+        if SEARCH_CURRENT in fields:
+            texts.append(entry.original_value)
+        if SEARCH_DEFAULT in fields:
+            default = default_values.get(entry.key, "")
+            # The same text on most rows: look in it once.
+            if SEARCH_CURRENT not in fields or default != entry.original_value:
+                texts.append(default)
+        if SEARCH_CUSTOM in fields and entry.custom_value:
+            texts.append(entry.custom_value)
+    text = lowered("\n".join(texts))
+    return all(word in text for word in words)
+
+
+def _blueprint_mission(strings, bp_header) -> tuple:
+    """Whether a mission's strings have a blueprint title and a blueprint
+    description (#156). [BP]/[BP?] tags live on title rows; the POTENTIAL
+    BLUEPRINTS header lives on description rows. The effective value (user
+    override if any, else the merged baseline that carries the enhancement) is
+    what's shown, so test that.
+
+    #354: both halves are gated to Missions entries, here and in the caller.
+    The desc gate is the reported bug -- a commodity's independently-renameable
+    "Blueprint Data" header can collide with the blueprints header, so
+    has_bp_section matched a crafting-material summary and fabricated unownable
+    items (see blueprint_meta.py's matching gate). The title gate is the same
+    reasoning applied to the same question: "[BP" only means "blueprint
+    mission" on a mission title, and leaving one half ungated invites the next
+    reader to assume the asymmetry was load-bearing when it was an oversight.
+    """
+    values = [e.custom_value or e.original_value for e in strings
+              if e.category == CATEGORY_MISSIONS]
+    return any("[BP" in v for v in values), any(has_bp_section(v, bp_header) for v in values)
+
+
+def _column_tests(column_filters, default_values, favorite_prefix) -> list:
+    """``(the column's text of an entry, the text to find in it)`` for each
+    column box with something in it."""
     # Validate column indices once. Stale filters (e.g. after a column layout
     # change) would cause IndexError inside the per-entry loop below; drop
     # them here and log once instead.
@@ -121,59 +264,4 @@ def filter_entry_indices(
         # covered by the dedicated BP filters (#156).
         lambda e: "",
     )
-    active_filter_fns = [(_col_getters[i], t) for i, t in valid_col_filters]
-
-    result: list[int] = []
-    for idx, entry in enumerate(entries):
-        if hide_unmodified and entry.status == "Unmodified":
-            continue
-        if category_filter != "All" and entry.category != category_filter:
-            continue
-        if status_filter != "All" and entry.status != status_filter:
-            continue
-        if ship_vehicle_names_only and not is_favoritable_ship(entry):
-            continue
-        if favorites_only and not (
-            is_favoritable_ship(entry)
-            and entry.custom_value.startswith(favorite_prefix)
-        ):
-            continue
-        # #156: blueprint-mission isolation. [BP]/[BP?] tags live on title
-        # rows; the POTENTIAL BLUEPRINTS header lives on description rows. The
-        # effective value (user override if any, else the merged baseline that
-        # carries the enhancement) is what's shown, so test that.
-        if bp_titles_only or bp_descs_only:
-            val = entry.custom_value or entry.original_value
-            # #354: both halves are gated to Missions entries. The desc gate is
-            # the reported bug -- a commodity's independently-renameable
-            # "Blueprint Data" header can collide with the blueprints header,
-            # so has_bp_section matched a crafting-material summary and
-            # fabricated unownable items (see blueprint_meta.py's matching
-            # gate). The title gate is the same reasoning applied to the same
-            # question: "[BP" only means "blueprint mission" on a mission
-            # title, and leaving one half ungated invites the next reader to
-            # assume the asymmetry was load-bearing when it was an oversight.
-            #
-            # entry.category is read directly, not via getattr, because this
-            # parameter is typed list[StringEntry] and category is a required
-            # field. blueprint_meta guards the same read because its own
-            # contract is duck-typed ("any iterable of objects exposing
-            # key/original_value/category"), so the two differ on purpose.
-            is_mission = entry.category == CATEGORY_MISSIONS
-            is_bp_title = bp_titles_only and is_mission and "[BP" in val
-            is_bp_desc = (
-                bp_descs_only and is_mission and has_bp_section(val, bp_header)
-            )
-            if not (is_bp_title or is_bp_desc):
-                continue
-        if active_filter_fns:
-            skip = False
-            for get_val, filter_text in active_filter_fns:
-                if filter_text not in get_val(entry):
-                    skip = True
-                    break
-            if skip:
-                continue
-        result.append(idx)
-
-    return result
+    return [(_col_getters[i], t) for i, t in valid_col_filters]

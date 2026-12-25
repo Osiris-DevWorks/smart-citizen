@@ -52,31 +52,31 @@
     {
       "id": "overlay",
       "title": "8. Smart Citizen Overlay",
-      "description": "Start the overlay here or with the toolbar's Overlay button. Over the game it decodes mining scan signatures, marks blueprints you earn as owned, and opens a drawer to search blueprints, minerals and crafting, find shops and trade routes, and, with game telemetry on, show your ship and player. Run the game in borderless windowed mode.",
+      "description": "Start the overlay here or with the toolbar's Start Overlay button. Over the game it decodes mining scan signatures, marks blueprints you earn as owned, and opens a drawer to search blueprints, minerals and crafting, find shops and trade routes, and, with game telemetry on, show your ship and player. Run the game in borderless windowed mode.",
       "preferred_side": "below"
     },
     {
       "id": "edit",
       "title": "9. Edit strings",
-      "description": "Each row is one localization record. Double-click a cell in the Custom Value column to edit — your changes are autosaved. The ★ column marks ships as favorites so they sort to the top of the ASOP.",
+      "description": "Each row is a ship, an item or a mission, with its name and description. Click one and edit its text in the editor beside it. Your changes are autosaved. The ★ column marks ships as favorites so they sort to the top of the ASOP.",
       "preferred_side": "auto"
     },
     {
       "id": "filter_row",
-      "title": "10. Filter by column",
-      "description": "The row of search boxes under the column headers filters the table as you type. Each box scopes to its own column (Key, Default Value, Current Value, Custom Value); filters across columns combine with AND. Click the × inside a box to clear it.",
+      "title": "10. Search and filter",
+      "description": "The search box filters the strings as you type, by their text or their key. Search In picks where it looks (Key, Default Value, Current Value, Custom Value). Category and Status narrow it further, each with how many it holds. Full Table shows one string on each row, with a search box under each column header.",
       "preferred_side": "below"
     },
     {
       "id": "editor",
       "title": "11. Editor pane",
-      "description": "For longer strings click Editor to open a side-docked editing canvas with more room. The pane follows the row you select; right-click selected text for Underline / Highlight emphasis. Drag the title bar to undock it into a free-floating window.",
+      "description": "The pane follows the row you select. Pick Name or Description, then change the text under Custom Value; right-click selected text for Underline / Highlight emphasis. Undo and Reset to Original take your changes back. Click Pop Out to move the pane into a free-floating window.",
       "preferred_side": "below"
     },
     {
       "id": "preview",
       "title": "12. Preview pane",
-      "description": "Whenever you select a row, this pane on the right shows the rendered text of its current value.",
+      "description": "Whenever you select a row, this pane under the text shows how it reads in the game, and it follows what you type. A ship's name shows its place in the in-game ship list.",
       "preferred_side": "below"
     },
     {
@@ -106,7 +106,7 @@
     {
       "id": "cfg_p4k_extraction",
       "title": "17. Config: Base Localization",
-      "description": "The Extract from Data.p4k button lives here. This is the sole source for base strings and enhancement data — re-run it after game patches to refresh.",
+      "description": "The Extract from Data.p4k button lives here. This is the sole source for base strings — re-run it after game patches to refresh.",
       "preferred_side": "right"
     },
     {

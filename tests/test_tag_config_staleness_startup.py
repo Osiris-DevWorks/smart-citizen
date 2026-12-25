@@ -17,6 +17,9 @@ signals exist, and only two of them were consulted at launch:
       INIs were generated from
 
 That third one is where the annotate toggle lives.
+(4.0.1: Save Tag Changes is gone, and stale tags light Generate Enhancements,
+the one button on the tab's bar. ``_tag_dirty`` still says that they are.)
+
 ``refresh_tag_builder_dirty_state()`` implements it correctly — light Save Tag
 Changes when the recorded stamp is missing or differs from the live config —
 but ``setup_ui`` ended with an unconditional ``_set_tag_btn_dirty(False)``, so
@@ -255,18 +258,22 @@ def test_english_output_does_not_vouch_for_another_language(
     assert tab._compute_initial_enhancements_dirty() is True
 
 
-def test_status_dots_and_generate_button_agree_on_a_non_english_language(
-        qapp, isolated_settings):
-    """The category dots sit directly beside the Generate Enhancements button,
-    so they have to answer the same question about the same directory.
+def test_the_bars_names_and_its_button_agree_on_a_non_english_language(
+        qapp, isolated_settings, monkeypatch):
+    """The bar names the categories whose files are missing beside the Generate
+    Enhancements button, so the two have to answer the same question about the
+    same directory.
 
-    Making only the button language-aware left the two contradicting each
-    other outright: with English enhancements generated and German selected,
-    every dot rendered green ("all present", read from the channel root where
-    English lives) while the button was simultaneously lit ("work to do",
-    correctly reading the empty per-language dir). Consistently wrong at least
-    agreed; half-fixed did not.
+    Before 4.0.1 a dot beside each category did. Making only the button
+    language-aware left the two contradicting each other outright: with
+    English enhancements generated and German selected, every dot rendered
+    green ("all present", read from the channel root where English lives)
+    while the button was simultaneously lit ("work to do", correctly reading
+    the empty per-language dir).
     """
+    from src.gui.enhancements_tab import FORGE_FRESH, EnhancementsTab
+    monkeypatch.setattr(EnhancementsTab, "_read_forge_state", lambda self: FORGE_FRESH)
+    everything = ", ".join(AppSettings.ENHANCEMENT_LABELS.values())
     _seed_generated_output()                     # English, at the channel root
     AppSettings.set_selected_language("german")   # ...which has nothing generated
 
@@ -274,20 +281,20 @@ def test_status_dots_and_generate_button_agree_on_a_non_english_language(
     tab.refresh_enhancements_status()
     tab.refresh_enhancements_dirty_state()
 
-    green = sum(
-        "#4caf50" in dot.styleSheet()
-        for dot in tab._enhancements_status_labels.values()
-    )
-    assert green == 0, (
-        "dots report English's files while the button reports German's; "
-        "they must read the same directory"
+    assert all(tab._files_missing(key) for key in AppSettings.ENHANCEMENT_LABELS)
+    assert tab._bar_line.text() == everything, (
+        "the bar must report the directory its button reads, not English's"
     )
     assert tab._generate_enhancements_btn.isEnabled() is True
+
+    # The control: English's own files are there, so none of them is missing.
+    AppSettings.set_selected_language("english")
+    assert not any(tab._files_missing(key) for key in AppSettings.ENHANCEMENT_LABELS)
 
 
 def test_category_toggle_renames_the_selected_language_not_english(
         qapp, isolated_settings):
-    """_apply_category_changes MUTATES files, so reading the channel root did
+    """Saving the ticks MUTATES files, so reading the channel root did
     more than answer the wrong question.
 
     A user on German unticking a category renamed the ENGLISH INIs to
@@ -306,7 +313,7 @@ def test_category_toggle_renames_the_selected_language_not_english(
     key = next(k for k, cb in tab._enhancements_checkboxes.items() if cb.isChecked())
     filenames = tab._files_for_category(key)
     tab._enhancements_checkboxes[key].setChecked(False)
-    tab._apply_category_changes()
+    tab.apply_pending_category_changes()
 
     for fn in filenames:
         assert (german_dir / (fn + ".disabled")).exists(), f"{fn} not disabled for german"
@@ -331,7 +338,7 @@ def test_category_toggle_survives_a_stale_disabled_file(qapp, isolated_settings)
         (enh_dir / (fn + ".disabled")).write_text("; stale\n", encoding="utf-8")
 
     tab._enhancements_checkboxes[key].setChecked(False)
-    tab._apply_category_changes()
+    tab.apply_pending_category_changes()
 
     for fn in filenames:
         assert not (enh_dir / fn).exists(), f"{fn} should have been disabled"
@@ -397,7 +404,7 @@ def test_startup_state_agrees_with_the_freshness_check(qapp, isolated_settings):
 def test_cycling_the_checkbox_never_changed_the_config(qapp, isolated_settings):
     """Documents why the reporter's workaround appeared to re-register the
     setting: it didn't. An off/on cycle lands on the identical config, so the
-    button lighting up afterwards was purely ``_mark_tag_dirty`` firing on the
+    button lighting up afterwards was purely the old ``_mark_tag_dirty`` firing on the
     toggle — a blind "user touched something" flag. The startup check now
     reaches the same conclusion without needing to be poked."""
     _seed_generated_output()
@@ -414,8 +421,8 @@ def test_cycling_the_checkbox_never_changed_the_config(qapp, isolated_settings):
 
 # ── Re-deriving after a generation run ──────────────────────────────────────
 #
-# _apply_tag_builder and the Generate click handler both clear the button the
-# moment they *launch* a run, before the worker has done anything. The stamp
+# Save Tag Changes and the Generate click handler both cleared the button the
+# moment they *launched* a run, before the worker had done anything. The stamp
 # is only written on success, so a failed run used to leave the button grey
 # over INIs the tag config never reached. MainWindow's finished handler now
 # re-derives it, the same way set_operation_idle already does for the Generate
@@ -451,7 +458,7 @@ class _StubWindow:
         self._enhancements_worker = _StubWorker()
         # No language switch is waiting on these runs.
         self._after_unfinished_generation = None
-        self._simple_run_active = False
+        self._simple_run_active = self._tab_run_active = False
         self._close_committed = False
 
     def statusBar(self):
@@ -480,7 +487,7 @@ def test_failed_generation_relights_the_optimistically_cleared_button(
     tab = _new_tab()
     assert tab._tag_dirty is True
 
-    tab._set_tag_btn_dirty(False)        # what launching a run does
+    tab._set_tags_dirty(False)           # what launching a run did
     _finish_generation(tab, success=False)
 
     assert tab._tag_dirty is True, (

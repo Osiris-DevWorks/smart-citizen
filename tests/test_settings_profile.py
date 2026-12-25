@@ -515,7 +515,7 @@ class TestFullRoundTrip:
 class TestExportFlushesTagBuilder:
     """Export must back up the Tag Builder state the user is *looking at*.
 
-    Tag configs only reach settings via Save Tag Changes / Generate
+    Tag configs only reach settings via Generate
     Enhancements (`_persist_tag_builder_state`), so exporting without
     flushing would snapshot the previous config — the same trap #215 fixed
     for Generate. Category ticks pending on the Enhancements tab are saved
@@ -560,6 +560,9 @@ class TestExportFlushesTagBuilder:
             def statusBar(self):
                 return FakeStatusBar()
 
+            def _save_string_widths(self):
+                calls.append("widths")
+
         class Box:
             @staticmethod
             def information(*a, **k):
@@ -587,9 +590,10 @@ class TestExportFlushesTagBuilder:
         the flushed Tag Builder config and the saved pending category tick."""
         calls, written = self._export(tmp_path, monkeypatch, picked=True)
 
-        assert calls == ["flushed", "picked", "categories", "written", "done"], (
-            "export must save Tag Builder edits, and pending category ticks once "
-            "a file is picked, before it reads the values it writes")
+        assert calls == ["flushed", "picked", "categories", "widths", "written", "done"], (
+            "export must save Tag Builder edits, and pending category ticks and the "
+            "String Editor's columns once a file is picked, before it reads the "
+            "values it writes")
         assert written.get(
             "enhancements/categories/commodities/enabled") in (False, "false"), (
             "the saved pending category tick must be in the written values")

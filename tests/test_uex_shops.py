@@ -274,3 +274,55 @@ def test_the_opener_sends_the_app_name_and_unpacks_gzip(monkeypatch):
     body = default_opener("SmartCitizen/4.0.0")(PRICES_URL)
     assert json.loads(body) == {"status": "ok", "data": []}
     assert seen == {"agent": "SmartCitizen/4.0.0", "timeout": uex_shops.REQUEST_TIMEOUT_S}
+
+
+# --- the Nearest sort (#652) ------------------------------------------------
+
+def _nearest_data():
+    terminals = [
+        _terminal(94, "Casaba Outlet - Area 18", city="Area 18"),
+        _terminal(113, "Cubby Blast - Area 18", city="Area 18"),
+        _terminal(96, "Casaba Outlet - CRU-L4", station="CRU-L4 Shallow Fields Station",
+                  planet=None),
+        _terminal(278, "Casaba Outlet - Seraphim", station="Seraphim Station", planet="Crusader"),
+        _terminal(316, "Casaba Outlet - Pyro Gateway", station="Pyro Gateway", planet=None),
+    ]
+    prices = [{"id_item": 5, "id_terminal": t, "item_name": "P8-SC SMG", "price_buy": p}
+              for t, p in ((94, 1210), (113, 1240), (96, 1180), (278, 1250), (316, 1300))]
+    return build_shop_data(prices, terminals, NOW)
+
+
+def test_each_shop_carries_its_terminal_id():
+    (match,), _ = _nearest_data().search("p8")
+    assert {loc.terminal for loc in match.locations} == {94, 113, 96, 278, 316}
+
+
+def test_here_is_the_deepest_place_in_the_games_location_that_has_a_shop():
+    data = _nearest_data()
+    here = data.here_at(("Stanton", "ArcCorp", "Area18"))   # the game writes Area18
+    assert here == uex_shops.Here(94, "Area 18 (ArcCorp)", "Area 18", "Stanton", True)
+    assert data.here_at(("Stanton", "Yela")) is None
+    assert data.here_at(()) is None
+
+
+def test_nearest_first_puts_your_place_first_then_by_gm_then_the_unknown():
+    data = _nearest_data()
+    (match,), _ = data.search("p8")
+    here = data.here_at(("Stanton", "ArcCorp", "Area 18"))
+    distances = {uex_shops.pair(94, 96): 26.0, uex_shops.pair(94, 278): 42.0,
+                 uex_shops.pair(94, 316): None}
+    rows = [(loc.terminal, gm) for loc, gm in uex_shops.nearest_first(
+        match.locations, here, distances)]
+    assert rows == [(94, 0.0), (113, 0.0), (96, 26.0), (278, 42.0),
+                    (316, uex_shops.UNKNOWN)]
+    # Only shops away from your place and not known yet are asked for.
+    assert uex_shops.wanted_pairs(match.locations, here, {}) == {
+        (94, 96), (94, 278), (94, 316)}
+    assert uex_shops.wanted_pairs(match.locations, here, distances) == set()
+    # A distance not asked yet sorts after every known one.
+    pending = dict(distances)
+    del pending[uex_shops.pair(94, 278)]
+    rows = [(loc.terminal, gm) for loc, gm in uex_shops.nearest_first(
+        match.locations, here, pending)]
+    # (with no distance either way, cheapest first).
+    assert rows[-2:] == [(278, uex_shops.PENDING), (316, uex_shops.UNKNOWN)]

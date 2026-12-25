@@ -52,21 +52,26 @@ from PyQt6.QtWidgets import (
     QListWidget,
     QPushButton,
     QSizePolicy,
-    QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
+from src.gui.sco_scale import DrawerTree, Panes, keep_sizes
 from src.utils import uex_commodities as uc
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
 from src.utils.uex_shops import UEX_SITE
+from src.gui.combo_box import NarrowComboBox
+from src.gui.wrap_layout import WrapLayout
 
 # How long the commodity filter waits after a key before it filters.
 FILTER_DELAY_MS = 250
 # How tall a picker's list of matches may get.
 PICKER_LIST_HEIGHT = 120
+# In a short panel the list gives its room up first, down to its header: by
+# itself it would keep more, and the boxes over it would pay for that.
+LIST_LEAST_HEIGHT = 23
 # The mark after a place in another star system than where you are.
 OTHER_SYSTEM_MARK = "⤳"
 # Shown for a distance not known (yet).
@@ -134,7 +139,7 @@ class DrawerPicker(QWidget):
         self.search.textChanged.connect(self._on_text)
         self.search.returnPressed.connect(self._pick_first)
         self.matches = QListWidget(self)
-        self.matches.setMaximumHeight(PICKER_LIST_HEIGHT)
+        keep_sizes(self.matches, max_height=PICKER_LIST_HEIGHT)
         self.matches.itemClicked.connect(lambda item: self.pick(item.text()))
         self.matches.hide()
         _no_focus(self.matches)
@@ -157,7 +162,7 @@ class DrawerPicker(QWidget):
         self.picked.emit(text)
 
     def _pick_first(self) -> None:
-        if self.matches.isVisible() and self.matches.count():
+        if not self.matches.isHidden() and self.matches.count():
             self.pick(self.matches.item(0).text())
 
     def _on_text(self, text: str) -> None:
@@ -179,10 +184,13 @@ class CommoditySection(QWidget):
     """The drawer's Commodity page. ``refresh_requested(force)`` asks
     MainWindow for the price data (force: the Refresh button, else only
     when it is missing or over an hour old); ``distances_wanted`` carries
-    the terminal pairs whose distance the lists need."""
+    the terminal pairs whose distance the lists need; ``here_changed`` says
+    where the player is may have changed (the Item Finder's Nearest sort
+    reads it too, #652)."""
 
     refresh_requested = pyqtSignal(bool)
     distances_wanted = pyqtSignal(object)
+    here_changed = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -265,9 +273,10 @@ class CommoditySection(QWidget):
         hold_row = QHBoxLayout()
         for btn in self._hold_buttons.values():
             hold_row.addWidget(btn, 1)
-        filter_row = QHBoxLayout()
+        # The third goes under the first two in a language they do not fit in.
+        filter_row = WrapLayout(gap=None, line_gap=None)
         for combo in (self._system, self._place, self._stock):
-            filter_row.addWidget(combo, 1)
+            filter_row.addWidget(combo)
         sort_row = QHBoxLayout()
         self._sort_label = QLabel()
         self._sort_label.setProperty("role", "secondary")
@@ -275,7 +284,7 @@ class CommoditySection(QWidget):
         for btn in self._sort_buttons.values():
             sort_row.addWidget(btn, 1)
 
-        self.tree = QTreeWidget()
+        self.tree = DrawerTree()
         self.tree.setColumnCount(len(COLUMN_KEYS))
         self.tree.setWordWrap(True)
         self.tree.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
@@ -285,6 +294,7 @@ class CommoditySection(QWidget):
         header.setSectionResizeMode(COL_PRICE, QHeaderView.ResizeMode.ResizeToContents)
         for column in (COL_TRIP, COL_ROUTE):
             header.setSectionResizeMode(column, QHeaderView.ResizeMode.ResizeToContents)
+        keep_sizes(self.tree, min_height=LIST_LEAST_HEIGHT)
         _no_focus(self.tree)
 
         self._note = QLabel()
@@ -301,18 +311,25 @@ class CommoditySection(QWidget):
         footer.addWidget(self._source, 1)
         footer.addWidget(self._refresh, 0, Qt.AlignmentFlag.AlignBottom)
 
+        # Everything that says what the list shows, over it or, in a wide
+        # window of its own, beside it.
+        controls = QWidget()
+        rows = QVBoxLayout(controls)
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(5)
+        rows.addWidget(self._commodity)
+        rows.addLayout(view_row)
+        rows.addWidget(self._no_telemetry)
+        rows.addLayout(form)
+        rows.addLayout(hold_row)
+        rows.addLayout(filter_row)
+        rows.addLayout(sort_row)
+        rows.addWidget(self._note)
+
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.setSpacing(5)
-        layout.addWidget(self._commodity)
-        layout.addLayout(view_row)
-        layout.addWidget(self._no_telemetry)
-        layout.addLayout(form)
-        layout.addLayout(hold_row)
-        layout.addLayout(filter_row)
-        layout.addLayout(sort_row)
-        layout.addWidget(self._note)
-        layout.addWidget(self.tree, 1)
+        layout.addWidget(Panes(controls, self.tree, gap=5), 1)
         layout.addLayout(footer)
 
         self._commodity.blockSignals(True)
@@ -342,7 +359,8 @@ class CommoditySection(QWidget):
         return btn
 
     def _combo(self, slot) -> QComboBox:
-        combo = QComboBox()
+        combo = NarrowComboBox()
+        combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         combo.activated.connect(lambda _i: slot())
         _no_focus(combo, combo.view())
         return combo
@@ -374,6 +392,8 @@ class CommoditySection(QWidget):
         self.state[key] = value
         AppSettings.set_sco_commodity(self.state)
         self.render()
+        if key == "here":
+            self.here_changed.emit()
 
     def _on_wallet(self, text: str) -> None:
         try:
@@ -385,6 +405,10 @@ class CommoditySection(QWidget):
     def here(self) -> Optional[uc.Terminal]:
         label = self._telemetry["here"] or self.state["here"]
         return self.data.terminal_by_label(str(label)) if self.data and label else None
+
+    def here_from_game(self) -> bool:
+        """Where the player is comes from the game's telemetry, not I'm at."""
+        return self._telemetry["here"] is not None
 
     def ship(self) -> Optional[uc.Ship]:
         name = self._telemetry["ship"] or self.state["ship"]
@@ -417,6 +441,7 @@ class CommoditySection(QWidget):
             tag.setVisible(self._telemetry[key] is not None)
         self._no_telemetry.setVisible(not self.has_telemetry())
         self.render()
+        self.here_changed.emit()
 
     def has_telemetry(self) -> bool:
         return any(value is not None for value in self._telemetry.values())
@@ -430,6 +455,7 @@ class CommoditySection(QWidget):
         self._error = error
         self._fill_systems()
         self.render()
+        self.here_changed.emit()
 
     def set_distances(self, distances: dict) -> None:
         """Every distance known so far (``uex_commodities.update_distances``)."""
@@ -443,6 +469,10 @@ class CommoditySection(QWidget):
 
     def showEvent(self, event):  # noqa: N802 (Qt's name)
         super().showEvent(event)
+        self.refresh_requested.emit(False)
+
+    def tablet_opened(self) -> None:
+        """A tablet opened this tab (#654): ask for prices as a show does."""
         self.refresh_requested.emit(False)
 
     # --- texts --------------------------------------------------------------

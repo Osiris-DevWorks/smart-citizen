@@ -34,10 +34,12 @@ from src.gui import main_window as main_window_module
 from src.gui import tray
 from src.gui.config_tab import ConfigTab
 from src.gui.main_window import MainWindow
+from src.gui.tab_pieces import wrapped_tip
 from src.gui.tray import WAKE_MESSAGE, TrayController
 from src.utils import i18n
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
+from tests.end_process import end_process
 from tests.event_loop import pump_until
 from tests.gui_window import build_main_window, retire_main_window
 
@@ -181,7 +183,7 @@ class TestTheConfigTab:
         tab.minimize_to_tray_changed.connect(changes.append)
         assert box.isChecked() and box.isEnabled()
         assert box.text() == "Minimize to Tray"
-        assert box.toolTip() == tr("config.minimize_to_tray_tooltip")
+        assert box.toolTip() == wrapped_tip(tr("config.minimize_to_tray_tooltip"))
 
         box.setChecked(False)
         assert changes == [False]
@@ -195,7 +197,7 @@ class TestTheConfigTab:
             self, qapp, tmp_profile, monkeypatch, english_ui):
         box = self._tab(monkeypatch, False).minimize_to_tray_cb
         assert not box.isEnabled()
-        assert box.toolTip() == (
+        assert box.toolTip() == wrapped_tip(
             "No system tray was found, so Smart Citizen minimizes to the taskbar.")
 
     def test_a_tray_that_appears_later_makes_the_box_usable(
@@ -210,7 +212,7 @@ class TestTheConfigTab:
         tab.show()
         try:
             assert box.isEnabled()
-            assert box.toolTip() == tr("config.minimize_to_tray_tooltip")
+            assert box.toolTip() == wrapped_tip(tr("config.minimize_to_tray_tooltip"))
         finally:
             tab.hide()
 
@@ -228,7 +230,7 @@ class TestTheConfigTab:
         tooltip = ("minimize_to_tray_tooltip" if available
                    else "minimize_to_tray_unavailable_tooltip")
         assert shown == (_ui_text("german", "config", "minimize_to_tray_cb"),
-                         _ui_text("german", "config", tooltip))
+                         wrapped_tip(_ui_text("german", "config", tooltip)))
 
 
 class TestMinimizing:
@@ -639,12 +641,12 @@ def _second_start(spec_file: str) -> None:
     class WouldOpen:
         def __init__(self, *args, **kwargs):
             print(_OPENED, flush=True)
-            os._exit(0)
+            end_process()
 
     app_main.MainWindow = WouldOpen
     app_main.main()
     print(_ENDED, flush=True)
-    os._exit(0)
+    end_process()
 
 
 def _run_second_start(tmp_path: Path, name: str) -> str:

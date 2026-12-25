@@ -1,6 +1,6 @@
 """The Ships per type dropdown on the Enhancements tab (4.0.0).
 
-Beside the Hostiles box, it sets how many ships each type lists under a
+On the Hostiles box's line, it sets how many ships each type lists under a
 mission's Ship types: 4, 8 (the default), 16, 32, 64, 128 or All. A bigger
 type lists (n - 2) / 2 ships at each end and counts the rest. These lock the
 setting, the dropdown's place, wording and greying, and that the window hands
@@ -60,17 +60,24 @@ class TestDropdown:
 
     def test_its_label_and_it_sit_right_after_the_hostiles_box(self, qapp, json_backend):
         tab = self._tab()
+        tab.resize(1600, 900)
+        tab.show()
+        tab.show_section(tab._ships_per_type_combo)
+        qapp.processEvents()
+
+        def place(widget):
+            left = widget.mapTo(tab, widget.rect().topLeft())
+            return left.x(), left.y() + widget.height() // 2, left.x() + widget.width()
+
         box = tab._mission_field_checkboxes["spawns"]
-        layout = box.parentWidget().layout()
-        row = next(
-            layout.itemAt(i).layout()
-            for i in range(layout.count())
-            if layout.itemAt(i).layout() is not None
-            and layout.itemAt(i).layout().indexOf(box) >= 0
-        )
-        assert row.indexOf(tab._ships_per_type_label) == row.indexOf(box) + 1
-        assert row.indexOf(tab._ships_per_type_combo) == row.indexOf(box) + 2
+        line = [place(widget) for widget in (
+            box, tab._ships_per_type_label, tab._ships_per_type_combo)]
+        assert max(y for _x, y, _end in line) - min(y for _x, y, _end in line) <= 2
+        # With room for a dot between them.
+        for (_x, _y, end), (start, _y2, _end) in zip(line, line[1:]):
+            assert 0 < start - end < 40
         assert tab._ships_per_type_label.text() == "Ships per type"
+        tab.close()
 
     def test_its_choices_and_default(self, qapp, json_backend):
         combo = self._tab()._ships_per_type_combo
@@ -83,9 +90,13 @@ class TestDropdown:
     def test_a_choice_saves_and_lights_generate(self, qapp, json_backend):
         tab = self._tab()
         tab.mark_enhancements_clean()
+        assert tab._generate_enhancements_btn.isEnabled() is False
         tab._ships_per_type_combo.setCurrentIndex(CHOICES.index("all"))
         assert AppSettings.get_ships_per_type() == "all"
-        assert tab._enhancements_dirty is True
+        assert tab._generate_enhancements_btn.isEnabled() is True
+        # And back again leaves nothing to generate.
+        tab._ships_per_type_combo.setCurrentIndex(CHOICES.index("8"))
+        assert tab._generate_enhancements_btn.isEnabled() is False
 
     def test_the_saved_choice_is_shown(self, qapp, json_backend):
         AppSettings.set_ships_per_type("32")

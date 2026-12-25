@@ -7,7 +7,7 @@ Windows refused it (a folder whose permissions deny new folders, Controlled
 folder access) or its drive was gone, they raised. Building the tab runs both,
 and the tab is built with the main window, so Smart Citizen could not open;
 later in a session the same checks broke a language switch halfway and kept
-the Enhancements tab's Apply from asking for its reload. They now read
+a category tick being saved from asking for its reload. They now read
 ``get_dataforge_cache_leaf()``, which creates nothing, and a cache folder that
 is not there reads as not extracted through the stamp checks they already had.
 
@@ -57,7 +57,7 @@ def _new_tab():
 
 
 def _reads_not_extracted(tab) -> None:
-    assert tab._forge_status_label.text() == tr("enhancements.forge_status_not_extracted")
+    assert tab._bar_title.text() == tr("enhancements.forge_status_not_extracted")
     assert tab._generate_enhancements_btn.isEnabled(), "Generate must be lit to extract"
 
 
@@ -78,14 +78,14 @@ class TestStatusChecksWithUnusableCache:
         Tag Builder below it used to stay in the old language."""
         with _unusable_cache("refused override", tmp_profile):
             tab = _new_tab()
-            english_title = tab._tag_builder_group_box.title()
+            english_title = tab._tag_builder_group.title()
             i18n.set_language("german")
             tab.retranslate_ui()
-            assert tab._tag_builder_group_box.title() == tr("enhancements.tag_builder_group")
-            assert tab._tag_builder_group_box.title() != english_title
-            assert tab._forge_status_label.text() == tr("enhancements.forge_status_not_extracted")
+            assert tab._tag_builder_group.title() == tr("enhancements.tag_builder_group")
+            assert tab._tag_builder_group.title() != english_title
+            assert tab._bar_title.text() == tr("enhancements.forge_status_not_extracted")
 
-    def test_applying_the_categories_asks_for_one_reload(
+    def test_saving_the_categories_asks_for_one_reload(
         self, tmp_profile, qapp, english_ui, slot_errors
     ):
         with _unusable_cache("refused override", tmp_profile):
@@ -94,8 +94,8 @@ class TestStatusChecksWithUnusableCache:
             tab.merge_requested.connect(lambda: reloads.append(1))
             checkbox = next(iter(tab._enhancements_checkboxes.values()))
             checkbox.setChecked(not checkbox.isChecked())
-            assert tab._apply_categories_btn.isEnabled()
-            tab._apply_categories_btn.click()
+            assert tab.has_pending_category_changes()
+            assert tab.apply_pending_category_changes() is True
             assert slot_errors == []
             assert reloads == [1]
 
@@ -104,6 +104,7 @@ class TestStatusChecksWithUnusableCache:
     ):
         """A cache that is already there needs no new folder, so a folder
         above it that refuses new ones changes nothing."""
+        from src.gui.enhancements_tab import FORGE_FRESH
         from src.utils.pak_extractor import (
             DATAFORGE_LIBS_SUBPATH, DATAFORGE_TAGS_FILE, P4K_MTIME_STAMP, P4K_SIZE_STAMP,
             write_dataforge_keep_stamp,
@@ -122,4 +123,4 @@ class TestStatusChecksWithUnusableCache:
         AppSettings.set_cache_dir(base)
         with new_folders_denied(base, base / "LIVE", base / "LIVE" / "cache", leaf):
             tab = _new_tab()
-            assert tab._forge_status_label.text() == tr("enhancements.forge_status_up_to_date")
+            assert tab._forge_state == FORGE_FRESH

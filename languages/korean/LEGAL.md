@@ -8,7 +8,7 @@ Smart Citizen은 Star Citizen을 위한 **비공식 커뮤니티 도구**입니�
 
 **Star Citizen®**, **Roberts Space Industries®**, **Cloud Imperium®**는 Cloud Imperium Rights LLC와 Cloud Imperium Rights Ltd.의 등록 상표입니다. `Data.p4k`의 내용, 함선 및 부품 모델, 아이템 이름, 임무 텍스트, 설정 자료를 포함한 모든 Star Citizen 게임 데이터는 Cloud Imperium Rights LLC의 지적 재산입니다.
 
-Smart Citizen은 어떠한 CIG 또는 RSI 콘텐츠도 재배포하지 않습니다. 이 앱은 로컬 컴퓨터에 있는 **본인의 라이선스가 있는 Star Citizen 설치본**에서 파일을 읽고, 사용자가 사용자 지정한 텍스트를 동일한 설치본에 다시 씁니다. CIG 소유 콘텐츠는 Smart Citizen을 통해 컴퓨터 밖으로 나가지 않습니다.
+오버레이가 보여 주는 함선 이미지와 제조사 로고(*번들로 포함된 타사 소프트웨어* 참조)를 제외하면, Smart Citizen은 어떠한 CIG 또는 RSI 콘텐츠도 재배포하지 않습니다. 이 앱은 로컬 컴퓨터에 있는 **본인의 라이선스가 있는 Star Citizen 설치본**에서 파일을 읽고, 사용자가 사용자 지정한 텍스트를 동일한 설치본에 다시 씁니다. CIG 소유 콘텐츠는 Smart Citizen을 통해 컴퓨터 밖으로 나가지 않습니다.
 
 ## Smart Citizen 라이선스
 
@@ -23,7 +23,10 @@ Smart Citizen은 설치 프로그램 안에 다음 타사 소프트웨어를 포
 - **unp4k / unforge** — `assets/unp4k/`에 `unp4k.exe`와 `unforge.exe`로 포함되어 있습니다. Osiris DevWorks는 병렬 추출 및 성능 개선이 더해진, 원본 [dolkensp/unp4k](https://github.com/dolkensp/unp4k) 프로젝트의 자체 포크([odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k))를 제공합니다. `Data.p4k`를 압축 해제하고 DataForge 엔터티 파일을 XML로 변환하는 데 사용됩니다. **MIT 라이선스**에 따라 라이선스가 부여됩니다.
 - **PyQt6** — Riverbank Computing의 UI 프레임워크입니다. 비상업적 배포에는 **GNU General Public License v3(GPL-3.0)**에 따라 사용되며, Riverbank로부터 상업용 라이선스도 제공됩니다. Smart Citizen은 무료 오픈 소스 커뮤니티 도구이며 GPL-3.0 조건에 해당합니다.
 - **lxml** — lxml.de의 XML 파싱 라이브러리입니다. **BSD-3-Clause 라이선스**에 따라 사용됩니다.
-- **grpcio** — gRPC Authors의 gRPC 라이브러리입니다. **Apache License 2.0**에 따라, 켰을 때 게임 자체의 텔레메트리를 읽는 데만 사용됩니다.
+- **grpcio** — gRPC Authors의 gRPC 라이브러리입니다. **Apache License 2.0**에 따라, 켰을 때 게임 자체의 텔레메트리에만 사용됩니다.
+- **오버레이 테마 글꼴**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One, Teko. 함선 제조사 테마용으로 `assets/fonts/makers/`에 포함되어 있습니다. 모두 **SIL Open Font License 1.1**이며 라이선스 전문이 옆에 있습니다. 이 테마들이 보여 주는 제조사 이름과 로고는 Cloud Imperium Rights LLC의 Star Citizen 상표이며 팬 콘텐츠로 사용됩니다.
+- **segno** — Lars Heuer의 QR 코드 라이브러리입니다. **BSD 3-Clause 라이선스**에 따라, 오버레이 탭의 태블릿 보기 QR 코드를 그리는 데만 사용됩니다.
+- **함선 상면도**: 오버레이의 함선 탭이 실드 표시 안에 그리는, 위에서 본 각 함선의 이미지로, `assets/ship_tops/`에 번들되어 있습니다. 함선 렌더는 [Starjump Fleetviewer](https://hangar.link/fleet/canvas)의 호의로 Osiris DevWorks의 Battlestations를 통해 제공됩니다. 함선 자체는 Cloud Imperium Rights LLC의 Star Citizen 콘텐츠이며, 여기서는 팬 콘텐츠로 사용됩니다.
 
 Python 표준 라이브러리와 PyInstaller가 번들로 포함하는 기타 런타임 종속성은 자체 라이선스를 가지고 있습니다. [docs.python.org/3/license.html](https://docs.python.org/3/license.html)의 Python Software Foundation 라이선스를 참조하세요.
 
@@ -39,7 +42,7 @@ Smart Citizen은 **로컬 데스크톱 애플리케이션**입니다. 편집 내
 - **사용자 편집 내용 + 백업** — 기본적으로 `Documents\Smart Citizen\{채널}\`(설정 탭에서 사용자 지정 가능; 휴대용 버전은 대신 `<실행 파일 디렉터리>\data\`를 사용).
 - **DataForge XML 캐시** — `%LOCALAPPDATA%\Smart Citizen\{채널}\cache\dataforge\`.
 - **충돌 덤프 + 수동 로그 내보내기** — `Documents\Smart Citizen\logs\`(또는 휴대용 버전에서 동일한 위치). 앱이 충돌하거나 로그 탭에서 *내보내기*를 클릭할 때만 작성됩니다.
-- **Smart Sync** — 켰을 때만. Smart Citizen은 보유한 설계도, 문자열 편집, 설정을 Config 탭에서 고른 폴더에 쓰고, 다른 PC의 파일을 그 폴더에서 읽습니다. 그 폴더가 클라우드 폴더(OneDrive, Dropbox, Google Drive)라면 파일은 그 서비스가 복사하며, Smart Citizen 자체는 아무것도 보내지 않습니다.
+- **Smart Sync** — 켰을 때만. Smart Citizen은 보유한 설계도, 문자열 편집, 설정을 설정 탭에서 고른 폴더에 쓰고, 다른 PC의 파일을 그 폴더에서 읽습니다. 그 폴더가 클라우드 폴더(OneDrive, Dropbox, Google Drive)라면 파일은 그 서비스가 복사하며, Smart Citizen 자체는 아무것도 보내지 않습니다.
 
 ### 네트워크로 전송되는 것
 
@@ -56,14 +59,19 @@ Smart Citizen은 다음 여섯 가지 상황에서만 외부로 나가는 네트
 
 오버레이는 직접 시작하기 전까지 꺼져 있습니다. 실행 중에 읽는 모든 것은 컴퓨터에 남습니다.
 
-- **화면** — 채굴 스캐너 표시 주변의 작은 영역을 캡처해 신호 숫자를 읽습니다. 캡처는 메모리에서만 읽고 저장하지 않습니다.
+- **화면** — 채굴 스캐너 표시 주변의 작은 영역을 캡처해 신호 숫자를 읽습니다. "스캔 영역 설정" 창의 **자동 감지**는 화면 전체에서 숫자를 찾습니다. 캡처는 메모리에서만 읽고 저장하지 않습니다.
 - **Game.log** — 받은 설계도를 찾기 위해 Star Citizen의 로그를 읽습니다.
-- **Windows** — 어떤 창이 맨 앞에 있는지와 마우스 포인터가 보이는지를 Windows에 물어, 조준하는 동안 서랍이 클릭을 게임으로 통과시키게 합니다.
+- **Windows** — 어떤 창이 맨 앞에 있는지와 마우스 포인터가 보이는지를 Windows에 물어, 조준하는 동안 서랍이 클릭을 게임으로 통과시키게 합니다. 게임이 어느 화면에 있는지도 묻습니다. 오버레이 탭도 열어 두는 동안 이를 묻고, Star Citizen과 함께로 설정된 **자동 시작**도 게임이 시작되고 종료되는 때를 알기 위해 묻습니다.
+- **창 모드** — 오버레이 탭은 게임이 테두리 없음(Borderless)으로 설정되어 있지 않으면 알려 주기 위해 게임 프로필에 저장된 창 모드를 읽습니다.
 - **서랍 단축키** — 설정한 경우에만. Star Citizen이 맨 앞에 있을 때 단축키의 키가 눌려 있는지 Windows에 묻고, 눌려 있을 때만 Ctrl, Alt, Shift, Win 키를 묻습니다. 다른 키는 묻지 않으며 입력한 내용을 받지 않습니다.
 
-게임 메모리를 읽거나, 게임에 후킹 또는 인젝션하거나, 게임에 입력을 보내는 일은 절대 없습니다.
+게임 메모리를 읽거나, 게임에 후킹 또는 인젝션하는 일은 절대 없습니다. **게임 조작 사용**을 켜지 않는 한 게임에 아무것도 보내지 않습니다(아래 참고).
 
-오버레이 탭의 **게임 텔레메트리 읽기**는 직접 켜기 전까지 꺼져 있습니다. 켜져 있는 동안 Smart Citizen은 설치된 각 채널의 Star Citizen `user.cfg`에 세 줄을 추가하고(끄면 다시 뺍니다), 오버레이가 실행되는 동안 서랍의 함선, 플레이어, 정보 탭을 채우기 위해 게임 자체가 이 PC에서 제공하는 텔레메트리 피드(127.0.0.1, 포트 2942)를 읽습니다. 그 피드를 읽기만 하며, 게임에 명령이나 입력을 보내지 않고, 읽은 내용은 컴퓨터 밖으로 나가지 않습니다. Star Citizen 5.0에서는 연결할 때마다 게임 프로필에서 피드의 암호 문구도 읽어 이 PC의 게임에만 보냅니다. 오버레이 탭에 붙여 넣은 암호 문구는 이 PC의 Smart Citizen 설정에 보관되며, 내보내거나 동기화하지 않습니다.
+오버레이 탭의 **게임 텔레메트리 사용**은 직접 켜기 전까지 꺼져 있습니다. 켜져 있는 동안 Smart Citizen은 설치된 각 채널의 Star Citizen `user.cfg`에 세 줄을 추가하고(끄면 다시 뺍니다), 오버레이가 실행되는 동안 서랍의 함선, 플레이어, 정보 탭과 태블릿 보기의 탭을 채우기 위해 게임 자체가 이 PC에서 제공하는 텔레메트리 피드(127.0.0.1, 포트 2942)를 읽습니다. 이 설정만으로는 그 피드를 읽기만 하며 게임에 명령을 보내지 않습니다. **태블릿 보기**가 사용자의 네트워크에 보여 주는 내용을 제외하면, 읽은 내용은 컴퓨터 밖으로 나가지 않습니다. Star Citizen 5.0에서는 연결할 때마다 게임 프로필에서 피드의 암호 문구도 읽어 이 PC의 게임에만 보냅니다. 오버레이 탭에 붙여 넣은 암호 문구는 이 PC의 Smart Citizen 설정에 보관되며, 내보내거나 동기화하지 않습니다.
+
+오버레이 탭의 **게임 조작 사용**은 직접 켜기 전까지 꺼져 있으며, 게임 자체의 옵션에서 **Game Telemetry Actions**도 켜야 합니다. 켜져 있는 동안 랜딩 기어, 문, 전원, 비행 보조, 사격 설정, 착륙 요청, 도킹, 퀀텀 이동 시작 등 함선, 채광, 인양, 1인칭 조작을 오버레이에서 할 수 있습니다. Smart Citizen은 사용자가 조작할 때만 보내고 스스로 보내는 일은 없으며, 게임이 이 PC에서 제공하는 피드로만 보냅니다. 키 입력이나 마우스 입력을 보내지 않으며, 무기 발사, 비상 탈출, 자폭은 할 수 없습니다.
+
+오버레이 탭의 **태블릿 보기**는 켜기 전까지 꺼져 있습니다. 켜져 있고 오버레이가 실행되는 동안 Smart Citizen은 서랍 탭을 이 PC에서(포트 8765 또는 다음 빈 포트) 웹 페이지로 로컬 네트워크의 태블릿, 휴대폰, 다른 PC에만 제공합니다. 이 네트워크의 누구나 페이지를 열어 서랍이 보여 주는 내용(게임 텔레메트리가 켜져 있으면 지갑과 위치도)을 보고 서랍처럼 사용할 수 있습니다. 인터넷으로는 아무것도 나가지 않습니다. **태블릿 보기에서 게임 조작 사용**도 켜지 않는 한 페이지에서 게임 조작을 사용할 수 없으며, 이 설정은 켜기 전까지 꺼져 있습니다. 켜져 있는 동안에는 그 네트워크의 누구나 사용할 수 있습니다.
 
 ### Smart Citizen이 **하지 않는** 것
 

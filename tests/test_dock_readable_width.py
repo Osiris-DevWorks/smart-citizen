@@ -9,7 +9,8 @@ has never sized opens at a sliver.
 
 `_widen_dock_for_reading` is driven on a real QMainWindow (offscreen) rather
 than a stub, because the behaviour under test IS Qt's dock layout arithmetic.
-No settings are touched.
+The String Editor's own minimum is checked on the app's real window, with its
+settings in a temporary folder (tests/gui_window.py).
 """
 from __future__ import annotations
 
@@ -29,6 +30,8 @@ from PyQt6.QtWidgets import (  # noqa: E402
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.gui.main_window import MainWindow  # noqa: E402
+from src.utils.settings import AppSettings  # noqa: E402
+from tests.gui_window import build_main_window, retire_main_window  # noqa: E402
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
@@ -93,25 +96,23 @@ def test_never_forces_the_window_wider(qapp):
     win.close()
 
 
-def test_preview_pane_minimum_leaves_room_for_a_readable_dock(qapp):
-    """The regression that caused #349. The preview pane's minimum width is
-    a floor on the central widget, so it directly bounds every side dock. At
-    the old 420 a 1280-wide window had ~254px of dock left; assert the
-    current value keeps a readable dock reachable at that window size.
+def test_the_string_editor_leaves_room_for_a_readable_dock(qapp, tmp_path, monkeypatch):
+    """The regression that caused #349. A tab's minimum width is a floor on the
+    central widget, so it directly bounds every side dock. The String Editor's
+    preview pane and filter row once left a 1280-wide window ~254px of dock.
     """
-    import inspect
-
-    from src.gui import main_window as mw
-
-    src = inspect.getsource(mw.MainWindow.create_strings_tab)
-    assert "self.preview_pane.setMinimumWidth(220)" in src, (
-        "preview pane minimum changed; re-check the dock width budget in #349"
-    )
-
-    # The rest of the filter row (combos + capped buttons) measured ~606px;
-    # the assertion below is on the pane's own contribution, which is the
-    # part #349 moved.
-    narrow_window = 1280
-    other_row_widgets = 606
-    dock_budget = narrow_window - (other_row_widgets + 220)
-    assert dock_budget >= MainWindow._READABLE_DOCK_WIDTH
+    window = build_main_window(tmp_path, monkeypatch, AppSettings.UI_MODE_ADVANCED)
+    try:
+        window.tabs.setCurrentIndex(window._strings_tab_index)
+        window.show()
+        window.showNormal()     # Advanced opens maximized
+        window.resize(1280, 800)
+        for view in AppSettings.STRING_VIEWS:
+            window._on_string_view_picked(view)
+            window.show_help()
+            qapp.processEvents()
+            assert window.width() == 1280
+            assert window.help_dock.width() >= MainWindow._READABLE_DOCK_WIDTH
+            window.help_dock.hide()
+    finally:
+        retire_main_window(window)

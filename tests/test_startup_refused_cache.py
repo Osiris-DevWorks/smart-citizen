@@ -36,6 +36,7 @@ import pytest
 from src.utils.i18n import tr
 from src.utils.json_settings import JsonSettings
 from src.utils.settings import AppSettings
+from tests.end_process import end_process
 from tests.unusable_folder import missing_drive_folder, new_folders_denied
 
 pytestmark = [
@@ -103,7 +104,7 @@ def _start_smart_citizen(spec_file: str) -> None:
         def exec(self):
             for window in self.topLevelWidgets():
                 if isinstance(window, MainWindow) and window.isVisible():
-                    status = window.enhancements_tab._forge_status_label.text()
+                    status = window.enhancements_tab._bar_title.text()
                     print(f"{_SHOWN}{status}", flush=True)
             return 0
 
@@ -113,8 +114,7 @@ def _start_smart_citizen(spec_file: str) -> None:
     except SystemExit as stop:
         # main() ends in sys.exit(app.exec()). Leave without the interpreter
         # tearing the window and the app down, which is not under test.
-        sys.stdout.flush()
-        os._exit(stop.code or 0)
+        end_process(stop.code or 0)
 
 
 def _launch(tmp_path, monkeypatch, *, cache_dir=None, channel="LIVE", portable=False):
@@ -201,3 +201,27 @@ class TestAppOpensWithUnusableCacheFolder:
             run, logs = _launch(tmp_path, monkeypatch, portable=True)
         _opened_and_reads_not_extracted(run, logs)
         assert list(base.iterdir()) == []
+
+
+def test_the_child_ends_while_another_thread_of_it_holds_a_lock():
+    """Windows' own lock on its list of DLLs, which os._exit waits for: with that the
+    child stood still here every time."""
+    child = """
+import ctypes, threading, time
+from tests.end_process import end_process
+
+held, ntdll = threading.Event(), ctypes.WinDLL("ntdll")
+
+def hold():
+    ntdll.LdrLockLoaderLock(0, None, ctypes.byref(ctypes.c_void_p()))
+    held.set()
+    time.sleep(60)
+
+threading.Thread(target=hold, daemon=True).start()
+held.wait()
+print("its last words")
+end_process(3)
+"""
+    run = subprocess.run([sys.executable, "-c", child], cwd=REPO, capture_output=True,
+                         text=True, timeout=30)
+    assert (run.returncode, run.stdout) == (3, "its last words\n"), run.stderr

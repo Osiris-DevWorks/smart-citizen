@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d1826">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Smart Citizen">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/icon-192.png">
+<link rel="apple-touch-icon" href="/icon-192.png">
+<title>Smart Citizen</title>
+<link rel="stylesheet" href="/tablet.css">
+<link rel="stylesheet" href="/cockpit.css">
+</head>
+<body>
+<nav id="rail" role="tablist"></nav>
+<header id="strip">
+  <div id="about"></div>
+  <div id="tools">
+    <button id="follow" type="button" hidden></button>
+    <button id="zoomout" class="zoom" type="button">−</button>
+    <button id="zoomin" class="zoom" type="button">+</button>
+    <button id="full" type="button" hidden></button>
+  </div>
+</header>
+<div id="lost" hidden></div>
+<main id="room"><div id="page"></div></main>
+<div id="say" role="status" hidden></div>
+<script src="/fit.js"></script>
+<script src="/cockpit.js"></script>
+<script src="/taps.js"></script>
+<script src="/tablet.js"></script>
+</body>
+</html>

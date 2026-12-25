@@ -389,13 +389,13 @@ class TestCommodityLabelElement:
         assert render_tag(cfg, {"label": "Crafting"}) == "(CF)"
 
 
-# ── Config fingerprint (Save Tag Changes per-channel freshness, #292/#296 sibling) ──
+# ── Config fingerprint (the tags' per-channel freshness, #292/#296 sibling) ──
 
 class TestTagConfigFingerprint:
     """tag_config_fingerprint must be a stable, sensitive digest: identical
     config -> identical hash regardless of dict order, and any tag-affecting
     change -> a different hash. This is what lets a channel's INIs be stamped
-    with the config they were built from so the Save Tag Changes button can do
+    with the config they were built from so the Enhancements tab can do
     a real freshness check on channel switch instead of always lighting up."""
 
     def _all(self):

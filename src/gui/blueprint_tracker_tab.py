@@ -1,33 +1,45 @@
 """Blueprint Tracker tab (#157; split into its own tab in 2.2.x, #222).
 
-A search-filtered shuttle of every item that appears in a mission's
-POTENTIAL BLUEPRINTS reward on the left, the items the user owns on the
-right, and arrow buttons to move multi-selected items between them. Owned
-items get an ``[Owned]`` tag wherever they show up in a mission's potential
-blueprint rewards. Originally a section at the bottom of the Enhancements
-tab; moved to its own tab (still hosting most of its i18n strings under the
-``enhancements.blueprints_*`` namespace — unchanged on purpose, since only
-the tab housing it changed, not the strings' meaning).
+Two lists side by side: the blueprints in missions' POTENTIAL BLUEPRINTS
+rewards that the player does not own, and the ones they do, with arrow
+buttons to move picked rows between them. Owned items get an ``[Owned]`` tag
+wherever they show up in a mission's potential blueprint rewards. Over the
+lists are a card (how far along the player is, the last log scan, whether
+the tags are in the game, Apply Owned Tags and the scan itself) and one row
+of filters; a first start shows what to do first instead (4.0.1). Originally
+a section at
+the bottom of the Enhancements tab; moved to its own tab (still hosting most
+of its i18n strings under the ``enhancements.blueprints_*`` namespace —
+unchanged on purpose, since only the tab housing it changed, not the
+strings' meaning).
 
 The available universe is fed in by MainWindow via ``set_blueprint_items``
 (it is computed from the loaded mission strings, which this tab can't see).
 """
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QDateTime, QEvent, QLocale, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QIcon
 from PyQt6.QtWidgets import (
-    QAbstractItemView, QCheckBox, QFileDialog, QGridLayout,
-    QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-    QMessageBox, QPushButton, QSizePolicy, QVBoxLayout, QWidget,
+    QApplication, QBoxLayout, QComboBox, QFileDialog, QGroupBox, QHBoxLayout, QLabel,
+    QLineEdit, QMessageBox, QPushButton, QStyle, QVBoxLayout, QWidget,
 )
 
-from src.gui.combo_box import (
-    NoScrollComboBox, reposition_combo_popup_below_if_it_fits,
+from src.gui.blueprint_tracker_widgets import (
+    BlueprintList, BlueprintRow, ProgressCard, ProgressRing, SeenCheckBox, StartStep, WideButton,
+    search_icon,
+)
+from src.gui.combo_box import reposition_combo_popup_below_if_it_fits
+from src.gui.tab_pieces import (
+    WARNING_COLOR, RowPicker, edge_color, shade, style_card_button, style_field, wrapped_tip,
 )
 from src.gui.theme import get_button_color, host_in_scroll_area
 from src.utils.blueprint_meta import (
     FACET_ATTRS,
     FACET_LABEL_KEYS,
+    MISSION_LABEL_KEY,
+    BlueprintItem,
     facet_sort_key,
     filter_choices,
+    has_mission_list,
     mission_display_name,
     passes_filters,
 )
@@ -35,8 +47,10 @@ from src.utils.i18n import tr
 from src.utils.settings import AppSettings
 
 
-class _NoWheelComboBox(NoScrollComboBox):
-    """A combo box that never responds to mouse wheel scroll, focused or not.
+class _NoWheelComboBox(RowPicker):
+    """A combo box that never responds to mouse wheel scroll, focused or not,
+    with the gap before its text every drop-down has (``RowPicker``, itself a
+    NoScrollComboBox).
 
     NoScrollComboBox (#197) only ignores the wheel while unfocused, so a
     focused wheel scroll still changes its value — intentional there, but
@@ -82,15 +96,19 @@ class _NoWheelComboBox(NoScrollComboBox):
         if row_height <= 0:
             row_height = view.fontMetrics().height() + 6
         capped_height = row_height * self._MAX_VISIBLE_ITEMS + 2 * view.frameWidth() + 4
-        if popup.height() <= capped_height:
-            return
-        popup.setFixedHeight(int(capped_height))
-        # NoScrollComboBox's own "does it fit below" check (inside the
-        # super().showPopup() call above) ran against the OLD, uncapped
-        # height -- a 100+ row list rarely fits below, so it likely left
-        # the popup flipped above the combo instead. Re-run the same check
-        # now that the popup is a fraction of that size.
-        reposition_combo_popup_below_if_it_fits(self, popup)
+        if popup.height() > capped_height:
+            popup.setFixedHeight(int(capped_height))
+            # NoScrollComboBox's own "does it fit below" check (inside the
+            # super().showPopup() call above) ran against the OLD, uncapped
+            # height -- a 100+ row list rarely fits below, so it likely left
+            # the popup flipped above the combo instead. Re-run the same check
+            # now that the popup is a fraction of that size.
+            reposition_combo_popup_below_if_it_fits(self, popup)
+        # Qt makes the list as wide as its longest row and moves it left where
+        # the screen ends, which the line above takes back. The filters share
+        # one row now (4.0.1), so a mission's name can reach that far.
+        area = self.screen().availableGeometry()
+        popup.move(max(area.left(), min(popup.x(), area.right() + 1 - popup.width())), popup.y())
 
 
 def _relabel_details_button(box: QMessageBox, shown_label: str, hidden_label: str) -> None:
@@ -165,6 +183,16 @@ def _relabel_details_button(box: QMessageBox, shown_label: str, hidden_label: st
             box.adjustSize()
 
 
+def _with_text_color(sheet: str, color: str) -> str:
+    """A button's style sheet with its text in *color*. The card's plain style
+    can be a list of declarations or a QPushButton rule, and Qt ignores a
+    declaration added after a rule, so the color goes in a rule of its own,
+    with a list of declarations made a rule first."""
+    if "{" not in sheet:
+        sheet = f"QPushButton {{ {sheet} }}"
+    return f"{sheet} QPushButton {{ color: {color}; }}"
+
+
 class BlueprintTrackerTab(QWidget):
     """Track owned blueprints against mission POTENTIAL BLUEPRINTS rewards."""
 
@@ -182,10 +210,20 @@ class BlueprintTrackerTab(QWidget):
     # Owned set is reflected on demand, without needing to move an item
     # between the two lists first.
     apply_owned_requested = pyqtSignal()
+    # The user clicked Generate Enhancements, shown here while there is no
+    # blueprint list (4.0.1). MainWindow runs it as the Enhancements tab's own.
+    generate_requested = pyqtSignal()
+
+    # The widest the first start's steps get, and each filter's share of the
+    # room its row has left.
+    _STEPS_WIDTH = 980
+    # The least width of the card's two buttons, Apply Owned Tags and the scan.
+    _CARD_BUTTON_WIDTH = 270
+    _FILTER_SHARES = {"type": 2, "mission": 4, "cls": 2, "size": 1, "grade": 1}
 
     def __init__(self):
         super().__init__()
-        # name -> BlueprintItem (or None for a bare name), set by MainWindow.
+        # name -> BlueprintItem, set by MainWindow.
         # Owned state itself lives in AppSettings (single source of truth).
         self._blueprint_meta: dict = {}
         # #372: every real item name this install knows about, wider than
@@ -194,64 +232,104 @@ class BlueprintTrackerTab(QWidget):
         # #569: renames imported names saved in another language, see
         # set_name_renamer. None leaves them as they are.
         self._rename_names = None
+        # Whether the game has the [Owned] tags of the Owned set as it is now.
+        # None: nothing to say, see set_tags_in_game.
+        self._tags_in_game = None
+        # Why Generate Enhancements is greyed out (#483), "" when it is not.
+        self._generate_lock_reason = ""
         # Gates the Apply Owned Tags button, same pattern as the
         # Enhancements tab's Generate Enhancements / Save Tag Changes:
         # disabled until the Owned set changes since the last apply.
         self._owned_dirty = False
         self.setup_ui()
 
+    # ── Building ──────────────────────────────────────────────────────────────
+
     def setup_ui(self):
-        content = QWidget()
-        layout = QVBoxLayout(content)
-        layout.setContentsMargins(16, 16, 16, 16)
-        layout.setSpacing(12)
+        """The first start's page over the card, the filters, the lists and
+        the row under them: ``_render_blueprint_lists`` shows what is needed."""
+        self._content = QWidget()
+        self._page = QVBoxLayout(self._content)
+        self._page.setContentsMargins(16, 12, 16, 10)
+        self._page.setSpacing(10)
+        self._build_first_start()
 
-        self._title_label = QLabel(tr("blueprint_tracker.title"))
+        self._lists_page = QWidget()
+        rows = QVBoxLayout(self._lists_page)
+        rows.setContentsMargins(0, 0, 0, 0)
+        rows.setSpacing(10)
+        rows.addWidget(self._build_card())
+        rows.addLayout(self._build_filters())
+        rows.addLayout(self._build_lists(), 1)
+        rows.addLayout(self._build_bottom_row())
+        self._page.addWidget(self._lists_page, 1)
+        self._page.addStretch()
+
+        self._scan_buttons = (self._scan_logs_btn, self._scan_step.button)
+        self._import_buttons = (self._import_owned_btn, self._import_step.button)
+        for button in self._scan_buttons:
+            button.clicked.connect(self.scan_logs_requested.emit)
+        for button in self._import_buttons:
+            button.clicked.connect(self._import_owned_blueprints)
+
+        self.retranslate_ui()
+        self.refresh_styles()
+        self._content.installEventFilter(self)
+        host_in_scroll_area(self, self._content)
+
+    def _build_first_start(self) -> None:
+        """What the tab is for and what to do first, from the texts the tab
+        always had. Generate Enhancements also shows over the lists while
+        there are owned blueprints but no list to find them in."""
+        self._title_label = QLabel()
         self._title_label.setStyleSheet("font-weight: bold; font-size: 14px;")
-        layout.addWidget(self._title_label)
+        self._page.addWidget(self._title_label)
 
-        self._blueprints_desc_label = QLabel(tr("enhancements.blueprints_desc"))
+        self._blueprints_desc_label = QLabel()
         self._blueprints_desc_label.setProperty("role", "secondary")
         self._blueprints_desc_label.setStyleSheet("font-size: 11px;")
         self._blueprints_desc_label.setWordWrap(True)
-        layout.addWidget(self._blueprints_desc_label)
+        self._blueprints_desc_label.setContentsMargins(0, 0, 0, 14)
+        self._page.addWidget(self._blueprints_desc_label)
 
-        # A 4-column grid rather than two independent rows so the bottom
-        # row's Export/Import buttons align exactly under Apply Owned Tags
-        # (equal column stretch on all 4 columns means Export == Import ==
-        # half of Apply Owned Tags each, and together they exactly span its
-        # width) -- a plain QHBoxLayout can't guarantee that column
-        # alignment across two separate rows the way a shared grid does.
-        #
-        # Row 0: Scan Logs (cols 0-1) | Apply Owned Tags (cols 2-3) -- always
-        # visible regardless of the empty-state gate below, since scanning
-        # logs doesn't need mission data loaded, it reads the player's own
-        # earned-blueprint history straight from Star Citizen's log files.
-        # Row 1: scan-behavior checkboxes (cols 0-1: whether to ignore the
-        # watermark #308, whether to run the scan automatically on startup
-        # #386, and whether that auto-scan pops the normal summary dialog or
-        # just a status bar message -- all three only affecting "Scan Logs for
-        # Owned Blueprints") | Export/Import the Owned set
-        # (#234, cols 2-3) -- secondary actions, smaller than the primary
-        # scan/apply buttons above them, sharing the row since neither
-        # checkbox nor export/import needs mission data loaded.
-        top_grid = QGridLayout()
-        for col in range(4):
-            top_grid.setColumnStretch(col, 1)
+        self._generate_step = StartStep("1", lit=True)
+        self._generate_step.button.clicked.connect(self.generate_requested.emit)
+        self._scan_step, self._import_step = StartStep("2"), StartStep("")
+        self._steps = QWidget()
+        self._steps.setMaximumWidth(self._STEPS_WIDTH)
+        steps = QVBoxLayout(self._steps)
+        steps.setContentsMargins(0, 0, 0, 0)
+        steps.setSpacing(14)
+        for step in (self._generate_step, self._scan_step, self._import_step):
+            steps.addWidget(step)
+        middle = QHBoxLayout()
+        middle.addStretch(1)
+        middle.addWidget(self._steps, 100)
+        middle.addStretch(1)
+        self._page.addLayout(middle)
 
-        self._scan_logs_btn = QPushButton(tr("blueprint_tracker.scan_logs_btn"))
-        self._scan_logs_btn.setToolTip(tr("blueprint_tracker.scan_logs_tooltip"))
-        self._scan_logs_btn.clicked.connect(self.scan_logs_requested.emit)
-        self._scan_logs_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        top_grid.addWidget(self._scan_logs_btn, 0, 0, 1, 2)
+    def _build_card(self) -> ProgressCard:
+        """How far along the player is, when the logs were last scanned and
+        whether the tags are in the game, with the scan and its tick boxes."""
+        self._card = ProgressCard()
+        self._summary_label = QLabel()
+        self._summary_label.setStyleSheet("font-weight: bold; font-size: 16px;")
+        self._last_scan_label, self._tags_label = QLabel(), QLabel()
+        self._card.words.addStretch()
+        self._card.words.addWidget(self._summary_label)
+        for label in (self._last_scan_label, self._tags_label):
+            label.setProperty("role", "secondary")
+            label.setStyleSheet("font-size: 12px;")
+            label.setWordWrap(True)
+            label.setMinimumWidth(150)
+            self._card.words.addWidget(label)
+        self._card.words.addStretch()
 
-        self._apply_owned_btn = QPushButton(tr("blueprint_tracker.apply_owned_tag_btn"))
+        self._scan_logs_btn = WideButton(self._CARD_BUTTON_WIDTH)
+        # Beside the scan and as wide as it, as the two were before 4.0.1. Lit
+        # red while the Owned set has changed since the last apply.
+        self._apply_owned_btn = WideButton(self._CARD_BUTTON_WIDTH)
         self._apply_owned_btn.clicked.connect(self._on_apply_owned_clicked)
-        self._apply_owned_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        top_grid.addWidget(self._apply_owned_btn, 0, 2, 1, 2)
-        self._set_owned_btn_dirty(False)
-
-        checkboxes_row = QHBoxLayout()
 
         # #308: force a full rescan back to the scanner's epoch floor,
         # ignoring the saved watermark -- for the rare case a user's owned
@@ -261,13 +339,7 @@ class BlueprintTrackerTab(QWidget):
         # keep forcing a full rescan (and the extra time that takes) on
         # every future click. Deliberately not persisted to AppSettings --
         # this isn't a standing preference.
-        self._force_rescan_checkbox = QCheckBox(
-            tr("blueprint_tracker.force_rescan_checkbox")
-        )
-        self._force_rescan_checkbox.setToolTip(
-            tr("blueprint_tracker.force_rescan_tooltip")
-        )
-        checkboxes_row.addWidget(self._force_rescan_checkbox)
+        self._force_rescan_checkbox = SeenCheckBox()
 
         # #386: run "Scan Logs for Owned Blueprints" automatically on every
         # launch instead of only on a manual click. Off by default -- opt-in,
@@ -275,19 +347,13 @@ class BlueprintTrackerTab(QWidget):
         # MainWindow's own scan pipeline (channel queue, watermark, #268
         # multi-channel coverage) unchanged; only the result feedback differs
         # (status bar, not a popup, so it doesn't interrupt every launch).
-        self._auto_scan_startup_checkbox = QCheckBox(
-            tr("blueprint_tracker.auto_scan_startup_checkbox")
-        )
-        self._auto_scan_startup_checkbox.setToolTip(
-            tr("blueprint_tracker.auto_scan_startup_tooltip")
-        )
+        self._auto_scan_startup_checkbox = SeenCheckBox()
         self._auto_scan_startup_checkbox.setChecked(
             AppSettings.get_auto_scan_blueprints_enabled()
         )
         self._auto_scan_startup_checkbox.toggled.connect(
             self._on_auto_scan_startup_toggled
         )
-        checkboxes_row.addWidget(self._auto_scan_startup_checkbox)
 
         # #386 follow-up: opt back INTO the manual scan's own popup for the
         # auto-scan too, for anyone who wants the interruption. Off by
@@ -296,12 +362,7 @@ class BlueprintTrackerTab(QWidget):
         # doesn't surprise everyone who didn't ask for a popup. Only affects
         # the "found new blueprints" case; a quiet run still never pops
         # anything, checkbox or not.
-        self._auto_scan_popup_checkbox = QCheckBox(
-            tr("blueprint_tracker.auto_scan_popup_checkbox")
-        )
-        self._auto_scan_popup_checkbox.setToolTip(
-            tr("blueprint_tracker.auto_scan_popup_tooltip")
-        )
+        self._auto_scan_popup_checkbox = SeenCheckBox()
         self._auto_scan_popup_checkbox.setChecked(
             AppSettings.get_auto_scan_show_popup_enabled()
         )
@@ -314,215 +375,286 @@ class BlueprintTrackerTab(QWidget):
         self._auto_scan_popup_checkbox.setEnabled(
             self._auto_scan_startup_checkbox.isChecked()
         )
-        checkboxes_row.addWidget(self._auto_scan_popup_checkbox)
-        checkboxes_row.addStretch()
-        top_grid.addLayout(checkboxes_row, 1, 0, 1, 2)
 
-        self._export_owned_btn = QPushButton(tr("blueprint_tracker.export_owned_btn"))
-        self._export_owned_btn.setToolTip(tr("blueprint_tracker.export_owned_tooltip"))
-        self._export_owned_btn.clicked.connect(self._export_owned_blueprints)
-        top_grid.addWidget(self._export_owned_btn, 1, 2)
+        # Right under the button all three are about: a tooltip says so.
+        self._scan_ticks = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self._scan_ticks.addStretch()
+        self._tick_boxes = (self._force_rescan_checkbox, self._auto_scan_startup_checkbox,
+                            self._auto_scan_popup_checkbox)
+        for box in self._tick_boxes:
+            self._scan_ticks.addWidget(box)
+        # Apply Owned Tags on the scan's left, so the tick boxes stay right
+        # under the button all three are about. _arrange puts it over the
+        # scan where there is no room for the two side by side.
+        self._card_buttons = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self._card_buttons.setSpacing(8)
+        self._card_buttons.addStretch()
+        for button in (self._apply_owned_btn, self._scan_logs_btn):
+            # At their own width on the right, under each other too.
+            self._card_buttons.addWidget(button, 0, Qt.AlignmentFlag.AlignRight)
+        scan = QVBoxLayout()
+        scan.setSpacing(5)
+        scan.addLayout(self._card_buttons)
+        scan.addLayout(self._scan_ticks)
+        self._card.buttons.addLayout(scan)
+        return self._card
 
-        self._import_owned_btn = QPushButton(tr("blueprint_tracker.import_owned_btn"))
-        self._import_owned_btn.setToolTip(tr("blueprint_tracker.import_owned_tooltip"))
-        self._import_owned_btn.clicked.connect(self._import_owned_blueprints)
-        top_grid.addWidget(self._import_owned_btn, 1, 3)
+    def _build_filters(self) -> QBoxLayout:
+        """Every filter in one row, in two halves: ``_arrange`` puts the second
+        under the first where there is no room for both. Each drop-down's first
+        row is "Any" (data None), the rest come from the loaded metadata."""
+        self._blueprints_search = QLineEdit()
+        self._blueprints_search.setMinimumWidth(220)    # its hint in Russian, the longest
+        self._blueprints_search.setClearButtonEnabled(True)
+        self._blueprints_search.textChanged.connect(self._refilter_blueprint_lists)
+        self._search_icon = self._blueprints_search.addAction(
+            QIcon(), QLineEdit.ActionPosition.LeadingPosition)
 
-        layout.addLayout(top_grid)
+        self._blueprints_mission_combo = self._build_picker()
+        # A mission's name can take 350 px, so this one is not as wide as its
+        # longest row, as the others are. The open list shows it in full.
+        self._blueprints_mission_combo.setSizeAdjustPolicy(
+            QComboBox.SizeAdjustPolicy.AdjustToMinimumContentsLengthWithIcon)
+        self._blueprints_mission_combo.setMinimumContentsLength(14)
+        self._blueprints_facet_combos = {attr: self._build_picker() for attr in FACET_ATTRS}
+        self._filter_labels = {}                # label -> the key of its text
+        self._filters = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self._filter_halves = []
+        for names in (("type", "mission"), ("cls", "size", "grade")):
+            half = QWidget()
+            row = QHBoxLayout(half)
+            row.setContentsMargins(0, 0, 0, 0)
+            row.setSpacing(8)
+            if not self._filter_halves:
+                row.addWidget(self._blueprints_search, 4)
+            for name in names:
+                label = QLabel()
+                label.setProperty("role", "secondary")
+                self._filter_labels[label] = FACET_LABEL_KEYS.get(name, MISSION_LABEL_KEY)
+                combo = self._blueprints_facet_combos.get(name, self._blueprints_mission_combo)
+                label.setBuddy(combo)           # its name for a screen reader
+                row.addWidget(label)
+                row.addWidget(combo, self._FILTER_SHARES[name])
+            self._filters.addWidget(half, sum(row.stretch(i) for i in range(row.count())))
+            self._filter_halves.append(half)
+        return self._filters
 
-        # Shown instead of the lists when no blueprint items exist yet (mission
-        # enhancements not generated) — the same precondition the stars had.
-        self._blueprints_empty_note = QLabel(tr("enhancements.blueprints_empty_note"))
-        self._blueprints_empty_note.setProperty("role", "secondary")
-        self._blueprints_empty_note.setStyleSheet("font-size: 11px; font-style: italic;")
-        self._blueprints_empty_note.setWordWrap(True)
-        layout.addWidget(self._blueprints_empty_note)
+    def _build_picker(self) -> _NoWheelComboBox:
+        combo = _NoWheelComboBox()
+        combo.currentIndexChanged.connect(self._refilter_blueprint_lists)
+        return combo
 
+    def _build_lists(self) -> QHBoxLayout:
+        row = QHBoxLayout()
+        row.setSpacing(12)
+        self._available_box, self._blueprints_available_list = self._build_list(
+            self._own_selected_blueprints)
+        row.addWidget(self._available_box, 1)
+
+        arrows = QVBoxLayout()
+        arrows.setSpacing(12)
+        arrows.addStretch()
+        self._blueprints_add_btn, self._blueprints_remove_btn = WideButton(112), WideButton(112)
+        self._blueprints_add_btn.clicked.connect(self._own_selected_blueprints)
+        self._blueprints_remove_btn.clicked.connect(self._unown_selected_blueprints)
+        for button in (self._blueprints_add_btn, self._blueprints_remove_btn):
+            button.setMinimumHeight(34)
+            arrows.addWidget(button)
+        arrows.addStretch()
+        row.addLayout(arrows)
+
+        self._owned_box, self._blueprints_owned_list = self._build_list(
+            self._unown_selected_blueprints)
+        row.addWidget(self._owned_box, 1)
+        return row
+
+    def _build_list(self, move) -> "tuple[QGroupBox, BlueprintList]":
+        """A titled list whose rows *move* to the other one on a double click."""
+        box, lst = QGroupBox(), BlueprintList()
+        inside = QVBoxLayout(box)
+        inside.setContentsMargins(10, 8, 10, 8)
+        inside.addWidget(lst)
+        lst.itemDoubleClicked.connect(lambda *_: move())
+        lst.itemSelectionChanged.connect(self._refresh_arrows)
+        return box, lst
+
+    def _build_bottom_row(self) -> QHBoxLayout:
         # Display-only toggle (#221): show each item's Tag Builder tag inline
         # instead of the bare name. Matching/filtering/Owned tracking always
         # use the bare name regardless — see BlueprintItem.tagged_name.
-        self._blueprints_show_tags = QCheckBox(
-            tr("enhancements.blueprints_show_tags_checkbox")
-        )
+        self._blueprints_show_tags = SeenCheckBox()
         self._blueprints_show_tags.setChecked(AppSettings.get_blueprint_show_tags())
         self._blueprints_show_tags.toggled.connect(self._on_blueprints_show_tags_toggled)
-        layout.addWidget(self._blueprints_show_tags)
+        self._export_owned_btn, self._import_owned_btn = QPushButton(), QPushButton()
+        self._export_owned_btn.clicked.connect(self._export_owned_blueprints)
+        row = QHBoxLayout()
+        row.setSpacing(12)
+        row.addWidget(self._blueprints_show_tags)
+        row.addStretch()
+        for button in (self._export_owned_btn, self._import_owned_btn):
+            button.setStyleSheet("padding: 4px 16px;")
+            row.addWidget(button)
+        return row
 
-        mission_row = QHBoxLayout()
-        self._blueprints_mission_label = QLabel(tr("enhancements.blueprints_mission_label"))
-        self._blueprints_mission_label.setProperty("role", "secondary")
-        mission_row.addWidget(self._blueprints_mission_label)
-        self._blueprints_mission_combo = _NoWheelComboBox()
-        self._blueprints_mission_combo.addItem(tr("enhancements.blueprints_facet_any"), None)
-        self._blueprints_mission_combo.currentIndexChanged.connect(
-            self._refilter_blueprint_lists
-        )
-        mission_row.addWidget(self._blueprints_mission_combo, 1)
-        layout.addLayout(mission_row)
+    # ── Fitting the window ────────────────────────────────────────────────────
 
-        # Component-attribute facets. Each combo's first row is "Any" (data
-        # None); the rest are enumerated from the loaded metadata. Attributes
-        # exist only for ship components, so the coverage note sets expectations.
-        facet_row = QHBoxLayout()
-        self._blueprints_facet_combos = {}
-        self._blueprints_facet_labels = {}
-        for attr in FACET_ATTRS:
-            label_key = FACET_LABEL_KEYS[attr]
-            lbl = QLabel(tr(label_key))
-            lbl.setProperty("role", "secondary")
-            combo = _NoWheelComboBox()
-            combo.addItem(tr("enhancements.blueprints_facet_any"), None)
-            combo.currentIndexChanged.connect(self._refilter_blueprint_lists)
-            self._blueprints_facet_combos[attr] = combo
-            self._blueprints_facet_labels[label_key] = lbl
-            facet_row.addWidget(lbl)
-            facet_row.addWidget(combo, 1)
-        layout.addLayout(facet_row)
-        self._align_mission_and_type_label_widths()
+    def resizeEvent(self, event):  # noqa: N802 (Qt's name)
+        super().resizeEvent(event)
+        self._arrange()
 
-        # #388 follow-up: the note explaining Type/Class/Size/Grade sits
-        # directly under the facet row it describes, still above the
-        # keyword search box below -- explanatory text about the dropdown
-        # filters reads better right next to them than after the unrelated
-        # search box.
-        self._blueprints_filter_note = QLabel(tr("enhancements.blueprints_filter_note"))
-        self._blueprints_filter_note.setProperty("role", "secondary")
-        self._blueprints_filter_note.setStyleSheet("font-size: 10px;")
-        self._blueprints_filter_note.setWordWrap(True)
-        layout.addWidget(self._blueprints_filter_note)
+    def eventFilter(self, watched, event):  # noqa: N802 (Qt's name)
+        # What a part needs is known only once it has shown with its own font,
+        # after the first resize, and changes with its text.
+        if watched is self._content and event.type() == QEvent.Type.LayoutRequest:
+            self._arrange()
+        return super().eventFilter(watched, event)
 
-        # #388: keyword search sits beneath the dropdown/checkbox filters
-        # above (mission + facet combos, show-tags toggle), matching the
-        # String Editor's own filter row (create_string_filter_row's
-        # category/status/checkbox controls, all above the table's
-        # per-column keyword search boxes) -- was above them here instead.
-        self._blueprints_search = QLineEdit()
-        self._blueprints_search.setPlaceholderText(
-            tr("enhancements.blueprints_search_placeholder")
-        )
-        self._blueprints_search.setClearButtonEnabled(True)
-        self._blueprints_search.textChanged.connect(self._refilter_blueprint_lists)
-        layout.addWidget(self._blueprints_search)
+    def _arrange(self) -> None:
+        """The filters in one row, Apply Owned Tags beside the scan and the
+        scan's tick boxes beside each other, while there is room for what they
+        need. Else the second half of the filters goes under the first, Apply
+        Owned Tags over the scan and the tick boxes under each other."""
+        margins, inside = self._page.contentsMargins(), self._card.layout().contentsMargins()
+        # As if the scroll bar showed, so that it coming or going changes
+        # nothing here (which could make it come and go without end).
+        room = (self.width() - margins.left() - margins.right()
+                - self.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent))
+        # Beside the tick boxes are the ring and the words, each on one line:
+        # the longer of the two about the tags too, so that moving a blueprint
+        # never shifts the boxes.
+        words = max(label.fontMetrics().horizontalAdvance(text) for label, text in (
+            (self._summary_label, self._summary_label.text()),
+            (self._last_scan_label, self._last_scan_label.text()),
+            *((self._tags_label, self._tags_text(there)) for there in (True, False))))
+        beside = (inside.left() + inside.right() + ProgressRing.SIZE + words
+                  + 2 * self._card.layout().spacing())
+        for row, gap, taken, parts in (
+                (self._filters, 8, 0, [h.minimumSizeHint() for h in self._filter_halves]),
+                (self._card_buttons, 8, beside, [button.sizeHint() for button in (
+                    self._apply_owned_btn, self._scan_logs_btn)]),
+                (self._scan_ticks, 14, beside, [box.sizeHint() for box in self._tick_boxes])):
+            fits = taken + sum(part.width() for part in parts) + gap * (len(parts) - 1) <= room
+            row.setDirection(QBoxLayout.Direction.LeftToRight if fits
+                             else QBoxLayout.Direction.TopToBottom)
+            spacing = gap if fits else 4
+            # Only a change: Qt lays the page out again after every setSpacing,
+            # which brings it back here, without end.
+            if row.spacing() != spacing:
+                row.setSpacing(spacing)
 
-        lists_row = QHBoxLayout()
+    def refresh_styles(self) -> None:
+        """Re-apply the theme's colors (MainWindow calls this after a live
+        theme swap, with its toolbar buttons)."""
+        self._card.refresh_styles()
+        for step in (self._generate_step, self._scan_step, self._import_step):
+            step.refresh_styles()
+        style_card_button(self._scan_logs_btn, lit=True)
+        self._set_owned_btn_dirty(self._owned_dirty)  # the theme's own red
+        self._pair_card_buttons()
+        style_field(self._blueprints_search)
+        self._search_icon.setIcon(search_icon(edge_color(QApplication.palette(), .6)))
+        self._show_tags_line()
 
-        avail_col = QVBoxLayout()
-        self._blueprints_available_label = QLabel(
-            tr("enhancements.blueprints_available_label")
-        )
-        avail_col.addWidget(self._blueprints_available_label)
-        self._blueprints_available_list = QListWidget()
-        self._blueprints_available_list.setSelectionMode(
-            QAbstractItemView.SelectionMode.ExtendedSelection
-        )
-        self._blueprints_available_list.itemDoubleClicked.connect(
-            lambda _it: self._own_selected_blueprints()
-        )
-        avail_col.addWidget(self._blueprints_available_list)
-        lists_row.addLayout(avail_col, 1)
+    def _pair_card_buttons(self) -> None:
+        """Apply Owned Tags and the scan as wide as each other, as the old page
+        had them: each as wide as the longer of the two texts needs, and never
+        less than _CARD_BUTTON_WIDTH. Again after each change of text or style."""
+        pair = (self._apply_owned_btn, self._scan_logs_btn)
+        width = max(self._CARD_BUTTON_WIDTH, *(button.text_width() for button in pair))
+        for button in pair:
+            button.set_least(width)
 
-        arrows = QVBoxLayout()
-        arrows.addStretch()
-        self._blueprints_add_btn = QPushButton("→")  # →
-        self._blueprints_add_btn.setToolTip(tr("enhancements.blueprints_add_tooltip"))
-        self._blueprints_add_btn.clicked.connect(self._own_selected_blueprints)
-        arrows.addWidget(self._blueprints_add_btn)
-        self._blueprints_remove_btn = QPushButton("←")  # ←
-        self._blueprints_remove_btn.setToolTip(tr("enhancements.blueprints_remove_tooltip"))
-        self._blueprints_remove_btn.clicked.connect(self._unown_selected_blueprints)
-        arrows.addWidget(self._blueprints_remove_btn)
-        arrows.addStretch()
-        lists_row.addLayout(arrows)
-
-        owned_col = QVBoxLayout()
-        self._blueprints_owned_label = QLabel(
-            tr("enhancements.blueprints_owned_label")
-        )
-        owned_col.addWidget(self._blueprints_owned_label)
-        self._blueprints_owned_list = QListWidget()
-        self._blueprints_owned_list.setSelectionMode(
-            QAbstractItemView.SelectionMode.ExtendedSelection
-        )
-        self._blueprints_owned_list.itemDoubleClicked.connect(
-            lambda _it: self._unown_selected_blueprints()
-        )
-        owned_col.addWidget(self._blueprints_owned_list)
-        lists_row.addLayout(owned_col, 1)
-
-        layout.addLayout(lists_row, 1)
-        layout.addStretch()
-
-        self._render_blueprint_lists()
-
-        host_in_scroll_area(self, content)
-
-    def _align_mission_and_type_label_widths(self) -> None:
-        """#388 follow-up: "Mission:" and "Type:" render at different
-        natural widths, so their combos started at different x positions
-        even though the two rows are meant to read as one column of
-        filters. Pad the shorter label out to match the wider one's
-        sizeHint so both combos line up -- computed from actual rendered
-        text (not a hard-coded pixel value) so it stays correct across
-        every language's translation, and re-run from retranslate_ui after
-        a language switch changes both labels' text.
-        """
-        mission_label = self._blueprints_mission_label
-        type_label = self._blueprints_facet_labels["enhancements.blueprints_facet_type"]
-        width = max(mission_label.sizeHint().width(), type_label.sizeHint().width())
-        mission_label.setMinimumWidth(width)
-        type_label.setMinimumWidth(width)
+    # ── Texts ─────────────────────────────────────────────────────────────────
 
     def retranslate_ui(self) -> None:
-        """Re-apply tr() to every text-bearing widget after a language switch."""
+        """Set every text on the tab: as it is built, and again after a
+        language switch."""
         self._title_label.setText(tr("blueprint_tracker.title"))
         self._blueprints_desc_label.setText(tr("enhancements.blueprints_desc"))
-        self._scan_logs_btn.setText(tr("blueprint_tracker.scan_logs_btn"))
-        # #386 review: re-derive from the button's own enabled state rather
-        # than a second tracked flag, same as _set_owned_btn_dirty does for
-        # _owned_dirty -- correct even if a scan happens to be running when
-        # the language switches.
+        self._generate_step.about.setText(tr("enhancements.blueprints_empty_note"))
+        self._generate_step.button.setText(tr("enhancements.generate_btn"))
+        # Its second line says which channels a scan reads.
+        self._scan_step.about.setText(tr("blueprint_tracker.scan_logs_tooltip").split("\n")[0])
+        self._import_step.about.setText(tr("blueprint_tracker.import_owned_tooltip"))
+        for button in self._scan_buttons:
+            button.setText(tr("blueprint_tracker.scan_logs_btn"))
+        for widgets, text, tip in (
+                (self._import_buttons, "blueprint_tracker.import_owned_btn",
+                 "blueprint_tracker.import_owned_tooltip"),
+                ([self._export_owned_btn], "blueprint_tracker.export_owned_btn",
+                 "blueprint_tracker.export_owned_tooltip"),
+                ([self._force_rescan_checkbox], "blueprint_tracker.force_rescan_checkbox",
+                 "blueprint_tracker.force_rescan_tooltip"),
+                ([self._auto_scan_startup_checkbox], "blueprint_tracker.auto_scan_startup_checkbox",
+                 "blueprint_tracker.auto_scan_startup_tooltip"),
+                ([self._auto_scan_popup_checkbox], "blueprint_tracker.auto_scan_popup_checkbox",
+                 "blueprint_tracker.auto_scan_popup_tooltip"),
+                ([self._blueprints_add_btn], "blueprint_tracker.to_owned_btn",
+                 "enhancements.blueprints_add_tooltip"),
+                ([self._blueprints_remove_btn], "blueprint_tracker.to_available_btn",
+                 "enhancements.blueprints_remove_tooltip")):
+            for widget in widgets:
+                widget.setText(tr(text))
+                widget.setToolTip(wrapped_tip(tr(tip)))
+        # #386 review: the scan button's tooltip follows its own enabled state
+        # rather than a second tracked flag -- correct even if a scan happens
+        # to be running when the language switches.
         self.set_scan_logs_enabled(self._scan_logs_btn.isEnabled())
-        self._export_owned_btn.setText(tr("blueprint_tracker.export_owned_btn"))
-        self._export_owned_btn.setToolTip(tr("blueprint_tracker.export_owned_tooltip"))
-        self._import_owned_btn.setText(tr("blueprint_tracker.import_owned_btn"))
-        self._import_owned_btn.setToolTip(tr("blueprint_tracker.import_owned_tooltip"))
-        self._force_rescan_checkbox.setText(
-            tr("blueprint_tracker.force_rescan_checkbox")
-        )
-        self._force_rescan_checkbox.setToolTip(
-            tr("blueprint_tracker.force_rescan_tooltip")
-        )
-        self._auto_scan_startup_checkbox.setText(
-            tr("blueprint_tracker.auto_scan_startup_checkbox")
-        )
-        self._auto_scan_startup_checkbox.setToolTip(
-            tr("blueprint_tracker.auto_scan_startup_tooltip")
-        )
-        self._auto_scan_popup_checkbox.setText(
-            tr("blueprint_tracker.auto_scan_popup_checkbox")
-        )
-        self._auto_scan_popup_checkbox.setToolTip(
-            tr("blueprint_tracker.auto_scan_popup_tooltip")
-        )
         self._apply_owned_btn.setText(tr("blueprint_tracker.apply_owned_tag_btn"))
         self._set_owned_btn_dirty(self._owned_dirty)  # re-applies the right tooltip
-        self._blueprints_empty_note.setText(tr("enhancements.blueprints_empty_note"))
-        self._blueprints_search.setPlaceholderText(tr("enhancements.blueprints_search_placeholder"))
+        self._pair_card_buttons()
+        self.set_generate_locked(self._generate_lock_reason)
         self._blueprints_show_tags.setText(tr("enhancements.blueprints_show_tags_checkbox"))
-        self._blueprints_mission_label.setText(tr("enhancements.blueprints_mission_label"))
-        self._blueprints_filter_note.setText(tr("enhancements.blueprints_filter_note"))
-        self._blueprints_available_label.setText(tr("enhancements.blueprints_available_label"))
-        self._blueprints_owned_label.setText(tr("enhancements.blueprints_owned_label"))
-        self._blueprints_add_btn.setToolTip(tr("enhancements.blueprints_add_tooltip"))
-        self._blueprints_remove_btn.setToolTip(tr("enhancements.blueprints_remove_tooltip"))
-        for label_key, lbl in self._blueprints_facet_labels.items():
-            lbl.setText(tr(label_key))
-        # Each filter's first row, "Any" (data None), is otherwise written
-        # only when the combo is built and when a load refills it.
-        for combo in (self._blueprints_mission_combo,
-                      *self._blueprints_facet_combos.values()):
-            combo.setItemText(0, tr("enhancements.blueprints_facet_any"))
-        self._align_mission_and_type_label_widths()
+        self._blueprints_search.setPlaceholderText(tr("enhancements.blueprints_search_placeholder"))
+        self._blueprints_search.setAccessibleName(self._blueprints_search.placeholderText())
+
+        # What Type, Class, Size and Grade are for, where the pointer asks.
+        note = wrapped_tip(tr("enhancements.blueprints_filter_note"))
+        for label, key in self._filter_labels.items():
+            label.setText(tr(key))
+            label.setToolTip(note if key != MISSION_LABEL_KEY else "")
+        for combo in self._blueprints_facet_combos.values():
+            combo.setToolTip(note)
+        # "Any" and the starters' mission are the app's own words, and a load
+        # after the switch that brings the same list leaves the filters alone.
+        self._populate_filter_combos()
+
+        headings = [tr("enhancements.blueprints_group"), tr("blueprint_tracker.type_heading"),
+                    tr("filters.category_missions")]
+        for lst in (self._blueprints_available_list, self._blueprints_owned_list):
+            lst.setHeaderLabels(headings)
+        self.refresh_last_scan()
+        self._show_tags_line()
+        self._render_blueprint_lists(anew=True)
+
+    def refresh_last_scan(self) -> None:
+        """Say when the logs were last scanned and how many blueprints that
+        added, in Windows' own short date and time. Nothing before the first."""
+        when, added = AppSettings.get_blueprint_last_scan() or (None, 0)
+        self._last_scan_label.setVisible(when is not None)
+        self._last_scan_label.setText("" if when is None else tr(
+            "blueprint_tracker.last_scan", count=added,
+            when=QLocale.system().toString(QDateTime(when), QLocale.FormatType.ShortFormat)))
+
+    def set_tags_in_game(self, there: "bool | None") -> None:
+        """Say whether the [Owned] tags of the Owned set as it is now are in
+        the game (MainWindow knows). None says nothing."""
+        self._tags_in_game = there
+        self._show_tags_line()
+
+    @staticmethod
+    def _tags_text(there: bool) -> str:
+        return (tr("blueprint_tracker.tags_in_game") if there else
+                tr("blueprint_tracker.tags_not_in_game", button=tr("toolbar.apply_btn")))
+
+    def _show_tags_line(self) -> None:
+        self._tags_label.setVisible(self._tags_in_game is not None)
+        self._tags_label.setText(self._tags_text(self._tags_in_game is True))
+        color = "" if self._tags_in_game else (
+            f" color: {shade(WARNING_COLOR, QApplication.palette())};")
+        self._tags_label.setStyleSheet(f"font-size: 12px;{color}")
+
+    # ── The lists ─────────────────────────────────────────────────────────────
 
     @staticmethod
     def _available_blueprints(all_names, owned) -> list:
@@ -536,16 +668,14 @@ class BlueprintTrackerTab(QWidget):
     def set_blueprint_items(self, meta) -> None:
         """Receive the blueprint-item metadata from MainWindow.
 
-        *meta* is ``{name: BlueprintItem}`` (a bare name set/list is tolerated
-        too — items then carry no filter attributes). Called after every load
-        and every owned-set change, so the lists track the loaded strings.
+        *meta* is ``{name: BlueprintItem}``. Called after every load and every
+        owned-set change, so the lists track the loaded strings.
         """
-        if isinstance(meta, dict):
+        changed = meta != self._blueprint_meta
+        if changed:
             self._blueprint_meta = dict(meta)
-        else:
-            self._blueprint_meta = {n: None for n in (meta or ())}
-        self._populate_filter_combos()
-        self._render_blueprint_lists()
+            self._populate_filter_combos()
+        self._render_blueprint_lists(anew=changed)
 
     def set_known_item_names(self, names) -> None:
         """Receive the wider "every real item this install knows about" set
@@ -595,76 +725,107 @@ class BlueprintTrackerTab(QWidget):
         combo.setCurrentIndex(idx if idx >= 0 else 0)
         combo.blockSignals(False)
 
-    def _make_blueprint_item(self, name: str) -> QListWidgetItem:
-        """A list row whose display text is the name (or, with the "show
-        tags" toggle on, the item's tagged item_Name value), canonical name
-        in UserRole (so filters/moves never depend on display text), and a
-        tooltip summarizing the item's mission(s) and component attributes."""
-        meta = self._blueprint_meta.get(name)
-        display = name
-        if AppSettings.get_blueprint_show_tags() and meta is not None and meta.tagged_name:
-            display = meta.tagged_name
-        item = QListWidgetItem(display)
-        item.setData(Qt.ItemDataRole.UserRole, name)
-        if meta is not None:
-            bits = []
-            attrs = " ".join(p for p in (meta.type, meta.cls, meta.size, meta.grade) if p)
-            if attrs:
-                bits.append(attrs)
-            if meta.missions:
-                # One mission per line (#347). Comma-joined, a popular item
-                # (the R97 Shotgun sits in ~37 mission bodies) rendered as a
-                # single unreadable run of text; a player scanning for which
-                # contract drops an item had to parse it word by word.
-                #
-                # The label comes from the translation with an empty
-                # placeholder and is rstripped: every language's string is
-                # "<Label>: {missions}", so this yields the label alone and
-                # the list starts on the next line, without needing a second
-                # translatable string for the header.
-                label = tr("enhancements.blueprints_tooltip_missions",
-                           missions="").rstrip()
-                listed = "\n".join(f"  • {mission_display_name(m)}"
-                                   for m in sorted(meta.missions))
-                bits.append(f"{label}\n{listed}")
-            if bits:
-                item.setToolTip("\n".join(bits))
-        return item
+    def _make_blueprint_item(self, name: str) -> BlueprintRow:
+        """A list row: the name (or, with the "show tags" toggle on, the
+        item's tagged item_Name value), what it is, and how many missions give
+        it, or which one when there is only one. Its hover text holds all of
+        them. The canonical name is the row's own (so filters/moves never
+        depend on display text)."""
+        meta = self._blueprint_meta.get(name) or BlueprintItem(name)
+        shown = meta.tagged_name if AppSettings.get_blueprint_show_tags() else ""
+        kind = ", ".join(filter(None, (
+            meta.type, meta.cls,
+            meta.size and tr("blueprint_tracker.size", size=meta.size),
+            meta.grade and tr("blueprint_tracker.grade", grade=meta.grade))))
+        missions = [mission_display_name(m) for m in sorted(meta.missions)]
+        only = missions[0] if len(missions) == 1 else ""
 
-    def _render_blueprint_lists(self) -> None:
-        """Repopulate both lists from the metadata + the persisted owned set,
-        preserving the filters and not re-entering the move handlers."""
+        order = name.lower()
+        # What says nothing comes last, after "Other", and a size sorts as a
+        # number.
+        keys = (order,
+                (not meta.type, meta.type == "Other", meta.type or "", meta.cls or "",
+                 (meta.size or "").zfill(3), meta.grade or "", order),
+                (len(missions), only.lower(), order))
+
+        bits = []
+        attrs = " ".join(p for p in (meta.type, meta.cls, meta.size, meta.grade) if p)
+        if attrs:
+            bits.append(attrs)
+        if missions:
+            # One mission per line (#347). Comma-joined, a popular item
+            # (the R97 Shotgun sits in ~37 mission bodies) rendered as a
+            # single unreadable run of text; a player scanning for which
+            # contract drops an item had to parse it word by word.
+            #
+            # The label comes from the translation with an empty
+            # placeholder and is rstripped: every language's string is
+            # "<Label>: {missions}", so this yields the label alone and
+            # the list starts on the next line, without needing a second
+            # translatable string for the header.
+            label = tr("enhancements.blueprints_tooltip_missions",
+                       missions="").rstrip()
+            bits.append("\n".join([label, *(f"  • {m}" for m in missions)]))
+        return BlueprintRow(
+            name, [shown or name, kind, only or str(len(missions) or "")], keys, "\n".join(bits))
+
+    def _render_blueprint_lists(self, anew: bool = False) -> None:
+        """Show the metadata + the persisted owned set: only the rows that
+        changed lists move, unless *anew* (the rows themselves would read
+        differently). A tab with neither shows the first start instead."""
         owned = AppSettings.get_owned_items()
-        available = self._available_blueprints(self._blueprint_meta, owned)
-        owned_sorted = sorted(owned, key=str.lower)
-
         for lst, names in (
-            (self._blueprints_available_list, available),
-            (self._blueprints_owned_list, owned_sorted),
+            (self._blueprints_available_list, set(self._available_blueprints(
+                self._blueprint_meta, owned))),
+            (self._blueprints_owned_list, set(owned)),
         ):
-            lst.blockSignals(True)
-            lst.clear()
-            for name in names:
-                lst.addItem(self._make_blueprint_item(name))
-            lst.blockSignals(False)
+            lst.show_names(names, self._make_blueprint_item, self._blueprint_item_visible, anew)
+        self._show_counts()
 
-        self._refilter_blueprint_lists()
+        # Without the missions' lists there is no telling how many there are
+        # to own.
+        known = has_mission_list(self._blueprint_meta)
+        total = len(owned | self._blueprint_meta.keys())
+        self._card.ring.setVisible(known)
+        self._card.ring.set_progress(len(owned), total)
+        self._summary_label.setText(
+            tr("sco.drawer_summary", owned=len(owned), total=total) if known
+            else self._counted("enhancements.blueprints_owned_label", len(owned)))
 
-        # Empty state: no metadata and nothing owned -> guide the user to
-        # generate mission enhancements first; hide the (useless) controls.
-        has_content = bool(self._blueprint_meta) or bool(owned)
-        self._blueprints_empty_note.setVisible(not has_content)
-        for w in (
-            self._blueprints_search, self._blueprints_show_tags,
-            self._blueprints_mission_label, self._blueprints_mission_combo,
-            self._blueprints_filter_note,
-            self._blueprints_available_list, self._blueprints_owned_list,
-            self._blueprints_add_btn, self._blueprints_remove_btn,
-            self._blueprints_available_label, self._blueprints_owned_label,
-            *self._blueprints_facet_combos.values(),
-            *self._blueprints_facet_labels.values(),
+        first_start = not known and not owned
+        for part in (self._title_label, self._blueprints_desc_label, self._scan_step,
+                     self._import_step, self._generate_step.number):
+            part.setVisible(first_start)
+        self._steps.setVisible(not known)
+        self._lists_page.setVisible(not first_start)
+
+    def tour_target(self) -> QWidget:
+        """What the guided tour points at here: the list to pick from, or what
+        to do first while there is none."""
+        return self._steps if self._lists_page.isHidden() else self._blueprints_available_list
+
+    @staticmethod
+    def _counted(key: str, count: int) -> str:
+        """A list's heading with how many it holds."""
+        return tr("blueprint_tracker.counted_heading", heading=tr(key), count=count)
+
+    def _show_counts(self) -> None:
+        """The headings with how many rows show, and the arrows to match."""
+        for box, lst, key in (
+            (self._available_box, self._blueprints_available_list,
+             "enhancements.blueprints_available_label"),
+            (self._owned_box, self._blueprints_owned_list,
+             "enhancements.blueprints_owned_label"),
         ):
-            w.setVisible(has_content)
+            box.setTitle(self._counted(key, len(lst.shown())))
+        self._refresh_arrows()
+
+    def _refresh_arrows(self) -> None:
+        """An arrow is lit while there is something picked for it to move."""
+        self._blueprints_add_btn.setEnabled(
+            bool(self._blueprints_available_list.picked_names()))
+        self._blueprints_remove_btn.setEnabled(
+            bool(self._blueprints_owned_list.picked_names()))
 
     def _blueprint_item_visible(self, name: str) -> bool:
         """True if *name* passes the keyword, mission, and facet filters.
@@ -695,32 +856,13 @@ class BlueprintTrackerTab(QWidget):
         list-specific about "does this item match the current filters".
         """
         for lst in (self._blueprints_available_list, self._blueprints_owned_list):
-            for i in range(lst.count()):
-                item = lst.item(i)
-                name = item.data(Qt.ItemDataRole.UserRole)
-                item.setHidden(not self._blueprint_item_visible(name))
-
-    def _selected_names(self, lst) -> list:
-        """Names of the selected rows that are actually visible (#374 review).
-
-        Hiding a QListWidgetItem does not deselect it, and both lists allow
-        ExtendedSelection, so a selection made before filtering can survive a
-        search/dropdown change with some of its rows now hidden. Reading
-        selectedItems() unfiltered here meant Remove could silently un-own
-        items the user could no longer see -- the same class of silent
-        ownership loss #372 was filed over, just reached through a filter
-        instead of a foreign log name. Filtering at the point of use (rather
-        than clearing the selection when the filter changes) keeps "what you
-        can see is what you act on" true without discarding a selection the
-        user may want back once they clear the filter.
-        """
-        return [it.data(Qt.ItemDataRole.UserRole)
-                for it in lst.selectedItems() if not it.isHidden()]
+            lst.filter(self._blueprint_item_visible)
+        self._show_counts()
 
     def _on_blueprints_show_tags_toggled(self, checked: bool) -> None:
         """Persist the show-tags display toggle and re-render (#221)."""
         AppSettings.set_blueprint_show_tags(checked)
-        self._render_blueprint_lists()
+        self._render_blueprint_lists(anew=True)
 
     def _on_auto_scan_startup_toggled(self, checked: bool) -> None:
         """Persist the auto-scan checkbox and keep the popup checkbox's
@@ -732,25 +874,26 @@ class BlueprintTrackerTab(QWidget):
 
     def _own_selected_blueprints(self) -> None:
         """Move every selected available item into the owned set (one write)."""
-        names = self._selected_names(self._blueprints_available_list)
-        if not names:
-            return
-        owned = AppSettings.get_owned_items()
-        owned.update(names)
-        AppSettings.set_owned_items(owned)
-        self._render_blueprint_lists()
-        self.owned_items_changed.emit()
-        self.mark_owned_dirty()
+        self._move(self._blueprints_available_list, self._blueprints_owned_list, set.update)
 
     def _unown_selected_blueprints(self) -> None:
         """Move every selected owned item back to available (one write)."""
-        names = self._selected_names(self._blueprints_owned_list)
+        self._move(self._blueprints_owned_list, self._blueprints_available_list,
+                   set.difference_update)
+
+    def _move(self, source: BlueprintList, target: BlueprintList, change) -> None:
+        """Move what is picked in *source*, *change* being what that does to
+        the owned set. The rows come up picked in *target*, so they are easy
+        to find there and one click away from coming back."""
+        names = source.picked_names()
         if not names:
             return
         owned = AppSettings.get_owned_items()
-        owned.difference_update(names)
+        change(owned, names)
         AppSettings.set_owned_items(owned)
         self._render_blueprint_lists()
+        target.pick(names)
+        source.setFocus()               # the arrow that had it is greyed out now
         self.owned_items_changed.emit()
         self.mark_owned_dirty()
 
@@ -870,8 +1013,12 @@ class BlueprintTrackerTab(QWidget):
         renamed: dict = {}
         if self._rename_names is not None:
             imported_names, renamed = self._rename_names(imported_names)
+        # Before the missions' lists are there (a first start, 4.0.1) every item
+        # the game has will do: hardly a name in the file could match.
         matched, unmatched = match_import_names(
-            imported_names, set(self._blueprint_meta),
+            imported_names,
+            set(self._blueprint_meta) if has_mission_list(self._blueprint_meta)
+            else self._known_item_names,
             catalogue=self._known_item_names, enclosings=enclosings,
         )
         if renamed:
@@ -940,10 +1087,10 @@ class BlueprintTrackerTab(QWidget):
     # Mirrors the Enhancements tab's Generate Enhancements / Save Tag Changes
     # pattern: the button greys out once its own click clears the dirty flag,
     # and lights back up the moment the Owned set changes again — from the
-    # arrow buttons above, or a channel switch (MainWindow calls
-    # mark_owned_dirty() there since the reload bypasses this tab's own move
-    # methods, and the owned set's items may not all be visible bullets in
-    # the new channel's data yet).
+    # arrow buttons (or a double-click) between the lists, or a channel switch
+    # (MainWindow calls mark_owned_dirty() there since the reload bypasses
+    # this tab's own move method, and the owned set's items may not all be
+    # visible bullets in the new channel's data yet).
     #
     # A log scan is *not* one of these cases (#296): MainWindow's scan-finish
     # handler already calls _recompute_owned() itself — the same re-weave
@@ -951,31 +1098,37 @@ class BlueprintTrackerTab(QWidget):
     # mark_owned_clean() instead of mark_owned_dirty(). Re-dirtying after
     # work that just happened left the button red right after the scan
     # summary had told the user its tags were applied.
+    #
+    # Gone in 4.0.1's first redesign of the tab (#668), back by the user's
+    # choice: it sits in the card beside the scan and works as it did before.
 
     def _set_owned_btn_dirty(self, dirty: bool) -> None:
         """Single chokepoint for the button's enabled state, tooltip, and
         text color so none of the three can drift apart."""
         self._owned_dirty = dirty
         self._apply_owned_btn.setEnabled(dirty)
-        self._apply_owned_btn.setToolTip(
+        self._apply_owned_btn.setToolTip(wrapped_tip(
             tr("blueprint_tracker.apply_owned_tag_tooltip") if dirty
-            else tr("blueprint_tracker.apply_owned_tag_tooltip_disabled")
-        )
-        self._apply_owned_btn.setStyleSheet(
-            f"color: {get_button_color('needs_apply')};" if dirty else ""
-        )
+            else tr("blueprint_tracker.apply_owned_tag_tooltip_disabled")))
+        # The card's plain button, its text in the theme's needs-apply red
+        # while there is something to apply. Greyed out otherwise, so the red
+        # never shows on a button that cannot be clicked.
+        style_card_button(self._apply_owned_btn, lit=False)
+        if dirty:
+            self._apply_owned_btn.setStyleSheet(_with_text_color(
+                self._apply_owned_btn.styleSheet(), get_button_color("needs_apply")))
 
     def mark_owned_dirty(self) -> None:
         """Public: light the Apply Owned Tags button back up. Called from
-        this tab's own arrow-button moves, and by MainWindow after a channel
-        switch."""
+        this tab's own moves between the lists, and by MainWindow after a
+        channel switch."""
         self._set_owned_btn_dirty(True)
 
     def mark_owned_clean(self) -> None:
         """Public: grey the Apply Owned Tags button out. Called by
         MainWindow after a log scan's own _recompute_owned() call has
         already done the re-weave the button would otherwise prompt for
-        (#296)."""
+        (#296), and by this tab after an import that added names."""
         self._set_owned_btn_dirty(False)
 
     def _on_apply_owned_clicked(self) -> None:
@@ -1003,8 +1156,18 @@ class BlueprintTrackerTab(QWidget):
         disabled button, nothing telling the user a scan was already
         running. The disabled tooltip makes that visible instead of silent.
         """
-        self._scan_logs_btn.setEnabled(enabled)
-        self._scan_logs_btn.setToolTip(
+        tip = wrapped_tip(
             tr("blueprint_tracker.scan_logs_tooltip") if enabled
             else tr("blueprint_tracker.scan_logs_already_running_tooltip")
         )
+        for button in self._scan_buttons:
+            button.setEnabled(enabled)
+            button.setToolTip(tip)
+
+    def set_generate_locked(self, reason: str) -> None:
+        """Grey Generate Enhancements out while a job it would run beside is
+        running (#483), with the *reason* as its tooltip. "" lights it."""
+        self._generate_lock_reason = reason
+        self._generate_step.button.setEnabled(not reason)
+        self._generate_step.button.setToolTip(
+            wrapped_tip(reason or tr("enhancements.generate_enabled_tooltip")))

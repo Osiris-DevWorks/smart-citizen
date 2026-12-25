@@ -22,7 +22,7 @@ from src.gui.string_table_model import (
     StringTableModel,
 )
 from src.models.string_model import StringEntry
-from src.utils.entry_filter import filter_entry_indices, lowered
+from src.utils.entry_filter import StringFilters, filter_strings, lowered
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
@@ -36,8 +36,12 @@ def _e(key, original_value="", custom_value=""):
 def _shown(entries, column, text, defaults=None):
     filters = [""] * NUM_COLUMNS
     filters[column] = text
-    return filter_entry_indices(entries, defaults or {}, filters, "All", "All",
-                                False, False, "★")
+    return _found(entries, filters, defaults)
+
+
+def _found(entries, columns, defaults=None):
+    """The rows the full table's column boxes *columns* let through."""
+    return filter_strings(entries, defaults or {}, StringFilters(columns=tuple(columns)), "★").shown
 
 
 @pytest.mark.parametrize("column, field", [
@@ -72,7 +76,7 @@ def test_a_capital_i_typed_in_a_box_finds_both(header):
     texts = header.get_filter_texts()
     assert texts[COL_CURRENT] == "iniş"
     entries = [_e("a", original_value="İniş Takımı"), _e("b", original_value="iniş")]
-    assert filter_entry_indices(entries, {}, texts, "All", "All", False, False, "★") == [0, 1]
+    assert _found(entries, texts) == [0, 1]
 
 
 def test_every_box_lowers_it_alike(header):
@@ -104,7 +108,7 @@ def test_a_dotless_i_typed_in_a_box_finds_both(header, typed):
     header._filters[COL_CURRENT].setText(typed)
     texts = header.get_filter_texts()
     entries = [_e("a", original_value="IŞIK"), _e("b", original_value="ışık")]
-    assert filter_entry_indices(entries, {}, texts, "All", "All", False, False, "★") == [0, 1]
+    assert _found(entries, texts) == [0, 1]
 
 
 _ENGLISH = ["Item Name", "ITEM", "Inspect it", "Lights", "Ship", "Mining Laser"]

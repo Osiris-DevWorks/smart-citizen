@@ -25,7 +25,7 @@ If `origin/main` is not the right baseline (e.g. on a `release/X.Y.Z` integratio
 | Area | Coverage requirement |
 |---|---|
 | `src/utils/`, `src/parser/`, `src/merger/`, `src/models/` | **Required.** New public functions, new classes, changed branching logic need new or updated tests in `tests/`. |
-| Pure-Python helpers extracted from GUI: `validate_applied_file`, `filter_entry_indices`, `markdown_to_html` | **Required** — these were specifically extracted so they could be tested without Qt. |
+| Pure-Python helpers extracted from GUI: `validate_applied_file`, `filter_strings`, `markdown_to_html` | **Required** — these were specifically extracted so they could be tested without Qt. |
 | `src/gui/workers.py` (`QThread` workers) | **Exempt.** Needs `pytest-qt` (not a dev dep). Manual smoke testing is the documented path. Flag for human attention. |
 | `src/gui/*.py` (widget layout, signal connections, MainWindow wiring) | **Exempt.** Manual GUI testing only. Surface for review. |
 | `scripts/` | **Exempt.** Manual CLI exercise. Surface for review. |

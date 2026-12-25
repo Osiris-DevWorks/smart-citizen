@@ -44,19 +44,22 @@ from PyQt6.QtWidgets import (
     QSlider,
     QStyle,
     QStyleOptionSlider,
-    QToolButton,
-    QTreeWidget,
     QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
+from src.gui.sco_scale import (
+    ArrowButton, DrawerTree, Panes, keep_sizes, scale_of, scale_widgets,
+)
 from src.utils import crafting_order as co
 from src.utils.i18n import tr
 from src.utils.mining_catalog import CraftingIndex, MineralInfo, is_unknown_material, ore_key
 from src.utils.ore_qualities import QUALITY_TABLE_SOURCE, tier_of
 from src.utils.owned_items import normalize_item_name
+from src.utils.sco_scale import scaled_px
 from src.utils.settings import AppSettings
+from src.gui.wrap_layout import WrapLayout
 
 # How many search results show at once, and how tall that list may get.
 SEARCH_LIMIT = 30
@@ -112,11 +115,17 @@ class StepSlider(QSlider):
     def __init__(self, parent=None):
         super().__init__(Qt.Orientation.Horizontal, parent)
         self._steps: tuple[int, ...] = ()
+        self._tick = TICK_HEIGHT
 
     def set_steps(self, steps) -> None:
         self._steps = tuple(steps)
-        self.setMinimumHeight(self.sizeHint().height() + (TICK_HEIGHT if self._steps else 0))
+        self.setMinimumHeight(self.sizeHint().height() + (self._tick if self._steps else 0))
         self.update()
+
+    def set_scale(self, scale: float) -> None:
+        """Ticks as tall as the page they are on is drawn (``sco_scale``)."""
+        self._tick = scaled_px(TICK_HEIGHT, scale)
+        self.set_steps(self._steps)
 
     def steps(self) -> tuple[int, ...]:
         return self._steps
@@ -147,7 +156,7 @@ class StepSlider(QSlider):
                     + handle.width() // 2
                     + QStyle.sliderPositionFromValue(self.minimum(), self.maximum(), value, span)
                 )
-                painter.drawLine(x, bottom - TICK_HEIGHT + 1, x, bottom)
+                painter.drawLine(x, bottom - self._tick + 1, x, bottom)
             painter.end()
         except Exception as exc:  # a Qt override: an exception here ends the app
             logger.warning(f"Could not draw the quality ticks: {exc}")
@@ -170,21 +179,19 @@ class OrderLineCard(QFrame):
         self.line = line
         self.bp = bp
 
-        self._toggle = QToolButton()
-        self._toggle.setArrowType(Qt.ArrowType.DownArrow if expanded else Qt.ArrowType.RightArrow)
-        self._toggle.setAutoRaise(True)
+        self._toggle = ArrowButton(expanded)
         self._toggle.clicked.connect(self._on_toggle)
         self._name = _wrapped()
         self._name.setToolTip(bp.get("c", ""))
         self._owned = _wrapped(secondary=True)
         self._count = QLabel()
         self._count.setAlignment(Qt.AlignmentFlag.AlignCenter)
-        self._count.setMinimumWidth(26)
+        keep_sizes(self._count, min_width=26)
         minus = _button("−", tr("sco.order_less"), lambda: self._step(-1))
         plus = _button("+", tr("sco.order_more"), lambda: self._step(1))
         remove = _button("✕", tr("sco.order_remove"), lambda: self.removed.emit(self.line.key))
         for btn in (minus, plus, remove):
-            btn.setFixedWidth(24)
+            keep_sizes(btn, width=24)
         _no_focus(self._toggle)
 
         names = QVBoxLayout()
@@ -250,7 +257,7 @@ class OrderLineCard(QFrame):
         slider.setPageStep(100)
         _no_focus(slider)
         quality = QLabel()
-        quality.setMinimumWidth(48)
+        keep_sizes(quality, min_width=48)
         slider.valueChanged.connect(lambda v, i=index: self._on_quality(i, v))
         slider.sliderReleased.connect(self.changed)
         q_row = QHBoxLayout()
@@ -293,7 +300,7 @@ class OrderLineCard(QFrame):
     def _on_toggle(self) -> None:
         show = self._body.isHidden()
         self._body.setVisible(show)
-        self._toggle.setArrowType(Qt.ArrowType.DownArrow if show else Qt.ArrowType.RightArrow)
+        self._toggle.set_open(show)
         self.expanded_changed.emit(self.line.key, show)
 
     def _step(self, delta: int) -> None:
@@ -407,9 +414,7 @@ class OrderSection(QWidget):
         self.stepped = AppSettings.get_sco_order_quality_steps()
 
         # Summary: title + toggle, buttons, the materials tree.
-        self._summary_toggle = QToolButton()
-        self._summary_toggle.setArrowType(Qt.ArrowType.DownArrow)
-        self._summary_toggle.setAutoRaise(True)
+        self._summary_toggle = ArrowButton(True)
         self._summary_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
         self._summary_toggle.clicked.connect(self._on_summary_toggle)
         _no_focus(self._summary_toggle)
@@ -427,7 +432,7 @@ class OrderSection(QWidget):
         self._new_timer = QTimer(self)
         self._new_timer.setSingleShot(True)
         self._new_timer.timeout.connect(self._disarm_new)
-        self._summary_tree = QTreeWidget()
+        self._summary_tree = DrawerTree()
         self._summary_tree.setHeaderHidden(True)
         self._summary_tree.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self._summary_tree.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -437,10 +442,9 @@ class OrderSection(QWidget):
         self._summary_body = QWidget()
         summary_layout = QVBoxLayout(self._summary_body)
         summary_layout.setContentsMargins(0, 0, 0, 0)
-        buttons = QHBoxLayout()
+        buttons = WrapLayout(gap=None, line_gap=None)
         for btn in (self._volume_btn, self._copy_btn, self._watch_btn):
             buttons.addWidget(btn)
-        buttons.addStretch()
         summary_layout.addLayout(buttons)
         summary_layout.addWidget(self._summary_tree)
         # With nothing on the order, a wrapped line says so in the tree's
@@ -499,7 +503,7 @@ class OrderSection(QWidget):
         self._quality_steps.toggled.connect(self._on_quality_steps_toggled)
         _no_focus(self._quality_steps)
         self._results = QListWidget()
-        self._results.setMaximumHeight(SEARCH_LIST_HEIGHT)
+        keep_sizes(self._results, max_height=SEARCH_LIST_HEIGHT)
         self._results.itemClicked.connect(self._on_result_clicked)
         self._results.hide()
         _no_focus(self._results)
@@ -511,14 +515,19 @@ class OrderSection(QWidget):
         content = QWidget()
         content_layout = QVBoxLayout(content)
         content_layout.setContentsMargins(0, 0, 4, 0)
-        content_layout.addWidget(self._summary_toggle)
-        content_layout.addWidget(self._summary_body)
-        content_layout.addWidget(self._status)
-        content_layout.addWidget(self.search)
-        content_layout.addWidget(self._owned_only)
-        content_layout.addWidget(self._quality_steps)
-        content_layout.addWidget(self._results)
-        content_layout.addLayout(self._lines_box)
+        # The order's summary and saved orders, over its items or, in a wide
+        # window of its own, beside them.
+        summary, items = QWidget(), QWidget()
+        for pane, widgets in (
+                (summary, (self._summary_toggle, self._summary_body, self._status)),
+                (items, (self.search, self._owned_only, self._quality_steps, self._results))):
+            rows = QVBoxLayout(pane)
+            rows.setContentsMargins(0, 0, 0, 0)
+            for widget in widgets:
+                rows.addWidget(widget)
+        rows.addLayout(self._lines_box)
+        rows.addStretch()
+        content_layout.addWidget(Panes(summary, items, gap=content_layout.spacing()))
         content_layout.addStretch()
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -671,6 +680,7 @@ class OrderSection(QWidget):
             card.removed.connect(self.remove)
             card.expanded_changed.connect(self._on_card_expanded)
             self._lines_box.addWidget(card)
+            scale_widgets(card, scale_of(self))
             self._cards.append(card)
         self.refresh_summary()
 
@@ -753,12 +763,14 @@ class OrderSection(QWidget):
         height = max(tree.sizeHintForRow(0), tree.fontMetrics().height() + 4, 16)
         tree.setFixedHeight(max(1, rows) * height + 2 * tree.frameWidth() + 6)
 
+    def set_scale(self, _scale: float) -> None:
+        """The page is drawn at another size (``sco_scale``)."""
+        self._fit_summary()
+
     def _on_summary_toggle(self) -> None:
         show = self._summary_body.isHidden()
         self._summary_body.setVisible(show)
-        self._summary_toggle.setArrowType(
-            Qt.ArrowType.DownArrow if show else Qt.ArrowType.RightArrow
-        )
+        self._summary_toggle.set_open(show)
 
     def _toggle_volume(self) -> None:
         self.volume = co.VOLUME_SCU if self.volume == co.VOLUME_CSCU else co.VOLUME_CSCU
@@ -824,6 +836,13 @@ class OrderSection(QWidget):
         try:
             self.refresh_saved_orders()
         except Exception as exc:  # a Qt override: an exception here ends the app
+            logger.warning(f"Could not list the saved crafting orders: {exc}")
+
+    def tablet_opened(self) -> None:
+        """A tablet opened this tab (#654): list the saved orders as a show does."""
+        try:
+            self.refresh_saved_orders()
+        except Exception as exc:  # noqa: BLE001 - as showEvent
             logger.warning(f"Could not list the saved crafting orders: {exc}")
 
     def refresh_saved_orders(self, select: str = "") -> None:

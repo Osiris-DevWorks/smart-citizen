@@ -146,10 +146,6 @@
       "ht": "",
       "at": "현지화 폴더 열기"
     },
-    "editor_btn": {
-      "ht": "",
-      "at": "편집기"
-    },
     "help_btn": {
       "ht": "",
       "at": "도움말"
@@ -190,10 +186,6 @@
       "ht": "",
       "at": "창 비율 재설정"
     },
-    "editor_tooltip": {
-      "ht": "",
-      "at": "선택한 행의 사용자 지정 값을 편집할 수 있는 더 넓은 화면인, 옆에 고정되는 텍스트 편집기를 켜거나 끕니다"
-    },
     "help_tooltip": {
       "ht": "",
       "at": "도움말 옆 패널을 켜거나 끕니다"
@@ -209,6 +201,10 @@
     "test_plan_tooltip": {
       "ht": "",
       "at": "테스터용 테스트 계획을 엽니다. 이번 릴리스에서 변경된 사항의 체크리스트로, 진행 상황 추적과 제출 가능한 보고서를 포함합니다."
+    },
+    "whats_new_tooltip": {
+      "ht": "",
+      "at": "이번 Smart Citizen 버전에서 바뀐 점을 봅니다."
     },
     "switch_to_simple_tooltip": {
       "ht": "",
@@ -262,10 +258,6 @@
       "ht": "",
       "at": "PayPal로 후원하기"
     },
-    "sco_btn": {
-      "ht": "",
-      "at": "오버레이"
-    },
     "sco_tooltip": {
       "ht": "",
       "at": "Smart Citizen 오버레이(SCO)를 시작하거나 중지합니다. 게임 화면 위에 채굴 신호 해독과 설계도 서랍을 표시합니다. 테두리 없는 창 모드가 필요합니다."
@@ -295,6 +287,22 @@
     "status_label": {
       "ht": "",
       "at": "상태:"
+    },
+    "search_placeholder": {
+      "ht": "",
+      "at": "텍스트 또는 키 검색"
+    },
+    "search_in": {
+      "ht": "",
+      "at": "검색 대상"
+    },
+    "view_list": {
+      "ht": "",
+      "at": "목록"
+    },
+    "view_table": {
+      "ht": "",
+      "at": "전체 테이블"
     },
     "status_all": {
       "ht": "",
@@ -348,10 +356,6 @@
       "ht": "",
       "at": "기타"
     },
-    "hide_unmodified": {
-      "ht": "",
-      "at": "수정되지 않은 항목 숨기기"
-    },
     "ship_vehicle_names_only": {
       "ht": "",
       "at": "함선/차량 이름만"
@@ -392,10 +396,6 @@
       "ht": "",
       "at": "상태별로 필터링합니다. 수정됨 = 사용자 지정 값을 설정함; 강화됨 = Smart Citizen의 강화 파이프라인으로 생성됨(함선 통계, 임무 보상 등); 수정되지 않음 = 기본 텍스트만; 신규 = 기본 파일이 아닌 강화/user.ini에만 존재하는 키."
     },
-    "hide_unmodified_tooltip": {
-      "ht": "",
-      "at": "사용자 지정 값을 설정한 행만 표시합니다. 상태 필터의 수정됨 옵션과 같지만 독립적으로 켜고 끌 수 있습니다."
-    },
     "favorites_only_tooltip": {
       "ht": "",
       "at": "즐겨찾기로 표시한 행만 표시합니다. 즐겨찾기는 게임 내 목록 맨 위에 정렬되도록 이름 앞에 설정 가능한 접두사가 붙습니다."
@@ -414,7 +414,7 @@
     },
     "clear_filters_tooltip": {
       "ht": "",
-      "at": "모든 필터(카테고리, 상태, 검색, 열별 상자, 체크박스)를 초기화하여 전체 테이블을 표시합니다."
+      "at": "모든 필터(카테고리, 상태, 검색, 열별 상자, 체크박스)를 초기화하여 모든 텍스트를 표시합니다."
     },
     "copy_filtered_tooltip": {
       "ht": "",
@@ -457,6 +457,46 @@
     "col_owned": {
       "ht": "",
       "at": "보유 중"
+    },
+    "col_name": {
+      "ht": "",
+      "at": "이름"
+    },
+    "col_description": {
+      "ht": "",
+      "at": "설명"
+    },
+    "part_short": {
+      "ht": "",
+      "at": "짧은 이름"
+    },
+    "sort_label": {
+      "ht": "",
+      "at": "정렬:"
+    },
+    "sort_best": {
+      "ht": "",
+      "at": "관련도순"
+    },
+    "sort_name": {
+      "ht": "",
+      "at": "이름순"
+    },
+    "pop_out": {
+      "ht": "",
+      "at": "창으로 분리"
+    },
+    "undo": {
+      "ht": "",
+      "at": "실행 취소"
+    },
+    "preview_label": {
+      "ht": "",
+      "at": "미리보기"
+    },
+    "preview_empty": {
+      "ht": "",
+      "at": "(비어 있음)"
     },
     "no_data": {
       "ht": "",
@@ -592,14 +632,6 @@
     }
   },
   "config": {
-    "title": {
-      "ht": "",
-      "at": "설정"
-    },
-    "instructions": {
-      "ht": "",
-      "at": "Star Citizen 설치 경로를 설정하고, Data.p4k에서 기본 현지화를 추출하고, 외부 INI 파일을 가져와 텍스트를 사용자 지정하세요."
-    },
     "tools_group": {
       "ht": "",
       "at": "도구"
@@ -639,6 +671,10 @@
     "export_settings_tooltip": {
       "ht": "",
       "at": "환경설정, Star Citizen 폴더, 사용자 지정 텍스트 재정의를 작은 백업 zip 파일(몇 KB)로 저장합니다. 클라우드 드라이브나 USB 드라이브 등 어디에나 보관했다가, 나중에 어떤 Smart Citizen 버전에서든 가져와 설정을 복원하세요."
+    },
+    "export_settings_about": {
+      "ht": "",
+      "at": "환경설정, Star Citizen 폴더, 사용자 지정 텍스트 재정의를 작은 백업 zip 파일(몇 KB)로 저장합니다."
     },
     "import_settings_btn": {
       "ht": "",
@@ -696,6 +732,10 @@
       "ht": "",
       "at": "앱의 글자를 크게 또는 작게 합니다. 잘리는 부분이 없도록 컨트롤도 함께 커지고 작아집니다. 다시 시작하면 적용됩니다."
     },
+    "font_size_about": {
+      "ht": "",
+      "at": "다시 시작하면 적용됩니다."
+    },
     "font_size_restart_title": {
       "ht": "",
       "at": "글꼴 크기 변경을 위해 다시 시작"
@@ -750,7 +790,7 @@
     },
     "map_language_overwrite_warning": {
       "ht": "",
-      "at": "{languages}은(는) 여기에 매핑할 수 없습니다: 이 경로는 Smart Citizen이 이 언어의 병합된 출력을 기록하는 위치입니다. 다시 적용하면 그 출력이 소스로 다시 유입되어 모든 개선 사항이 두 배로 늘어납니다. 먼저 커뮤니티 파일을 다른 폴더에 복사한 다음, 그 복사본을 매핑하세요."
+      "at": "{languages}은(는) 여기에 매핑할 수 없습니다: 이 경로는 Smart Citizen이 이 언어의 병합된 출력을 기록하는 위치입니다. 다시 적용하면 그 출력이 소스로 다시 유입되어 모든 강화가 두 배로 늘어납니다. 먼저 커뮤니티 파일을 다른 폴더에 복사한 다음, 그 복사본을 매핑하세요."
     },
     "base_localization_label": {
       "ht": "",
@@ -795,6 +835,10 @@
     "p4k_status_found_with_base": {
       "ht": "",
       "at": "Data.p4k 찾음  |  base.ini 마지막 업데이트: {date}"
+    },
+    "p4k_status_newer": {
+      "ht": "",
+      "at": "Data.p4k가 캐시된 base.ini보다 최신입니다."
     },
     "p4k_status_found_no_base": {
       "ht": "",
@@ -912,23 +956,47 @@
       "ht": "",
       "at": "선택하면, DataForge XML에서 발견된('신규' 상태의) 텍스트가 비어 있지 않은 항목이 적용된 global.ini에 포함됩니다."
     },
+    "include_new_about": {
+      "ht": "",
+      "at": "선택하면, '신규'로 표시된 항목이 global.ini에 추가됩니다."
+    },
     "import_ini_tooltip": {
       "ht": "",
       "at": "외부 .ini를 재정의 항목에 병합합니다. 충돌 해결 대화 상자에서 키별로 결정할 수 있습니다: 현재 유지, 가져온 값 사용, 뒤에 추가, 앞에 추가, 또는 사용자 지정 값 제공."
+    },
+    "import_ini_about": {
+      "ht": "",
+      "at": "외부 .ini를 재정의 항목에 병합합니다."
     },
     "reset_user_ini_tooltip": {
       "ht": "",
       "at": "활성 채널의 모든 사용자 지정 텍스트 재정의를 삭제합니다. 복원할 수 있도록 원본 옆에 타임스탬프가 찍힌 백업이 저장됩니다."
     },
+    "reset_user_ini_about": {
+      "ht": "",
+      "at": "활성 채널의 모든 사용자 지정 텍스트 재정의를 삭제합니다."
+    },
     "restore_user_ini_tooltip": {
       "ht": "",
       "at": "자동 스냅샷에서 사용자 지정 텍스트 재정의를 복원합니다. Smart Citizen은 user.ini의 최근 몇 가지 상태를 유지하므로, 잘못된 편집을 되돌리거나 파일이 비워진 후 복구할 수 있습니다."
+    },
+    "restore_user_ini_about": {
+      "ht": "",
+      "at": "자동 스냅샷에서 사용자 지정 텍스트 재정의를 복원합니다."
     },
     "preview_apply_tooltip": {
       "ht": "",
       "at": "강화 적용이 무엇을 기록할지에 대한 시험 요약입니다. 소스별 키 개수(강화는 카테고리별로 분류됨)와 수정됨 / 강화됨 / 수정되지 않음 / 신규 상태 집계를 보여줍니다. 강화 적용을 클릭하기 전까지는 게임에 아무것도 기록되지 않습니다."
     },
+    "preview_apply_about": {
+      "ht": "",
+      "at": "강화 적용을 클릭하기 전까지는 게임에 아무것도 기록되지 않습니다."
+    },
     "check_updates_tooltip": {
+      "ht": "",
+      "at": "더 새로운 Smart Citizen 릴리스가 있는지 GitHub를 확인합니다."
+    },
+    "check_updates_about": {
       "ht": "",
       "at": "더 새로운 Smart Citizen 릴리스가 있는지 GitHub를 확인합니다."
     },
@@ -936,9 +1004,17 @@
       "ht": "",
       "at": "앱 테마를 전환합니다. 메인 창, 도구 모음, 탭, 도움말 패널 전체에 즉시 적용됩니다."
     },
+    "theme_about": {
+      "ht": "",
+      "at": "앱 테마를 전환합니다."
+    },
     "disable_tutorial_tooltip": {
       "ht": "",
       "at": "선택하면, 새 버전에서 가이드 투어가 자동으로 실행되지 않습니다. 도구 모음의 튜토리얼 버튼은 계속 작동합니다."
+    },
+    "disable_tutorial_about": {
+      "ht": "",
+      "at": "선택하면, 새 버전에서 가이드 투어가 자동으로 실행되지 않습니다."
     },
     "minimize_to_tray_cb": {
       "ht": "",
@@ -947,6 +1023,10 @@
     "minimize_to_tray_tooltip": {
       "ht": "",
       "at": "선택하면, Smart Citizen을 최소화할 때 작업 표시줄 대신 시스템 트레이(시계 옆 아이콘)에 숨깁니다. 트레이 아이콘을 클릭하면 다시 나타납니다. 트레이에 있는 동안 Smart Citizen을 다시 실행하면 두 번째 사본을 여는 대신 그 창이 다시 나타납니다."
+    },
+    "minimize_to_tray_about": {
+      "ht": "",
+      "at": "선택하면, Smart Citizen을 최소화할 때 작업 표시줄 대신 시스템 트레이(시계 옆 아이콘)에 숨깁니다."
     },
     "minimize_to_tray_unavailable_tooltip": {
       "ht": "",
@@ -964,6 +1044,10 @@
       "ht": "",
       "at": "Data.p4k를 읽고 global.ini를 쓸 Star Citizen 채널입니다. 설치 루트에 Data.p4k가 없는 채널은 비활성화됩니다. 채널을 전환하면 새 채널의 데이터로 텍스트가 즉시 다시 로드됩니다."
     },
+    "channel_about": {
+      "ht": "",
+      "at": "Data.p4k를 읽고 global.ini를 쓸 Star Citizen 채널입니다."
+    },
     "channel_not_installed_tooltip": {
       "ht": "",
       "at": "{channel}이(가) 설치되지 않음: {path}에 Data.p4k가 없음"
@@ -972,6 +1056,10 @@
       "ht": "",
       "at": "게임에 적용할 언어입니다. 번역에서 누락된 키는 자동으로 영어로 대체됩니다."
     },
+    "language_about": {
+      "ht": "",
+      "at": "게임에 적용할 언어입니다."
+    },
     "map_language_tooltip": {
       "ht": "",
       "at": "각 언어의 global.ini에 대한 URL이나 로컬 파일 경로를 설정하세요. 해당 언어로 전환하면 Smart Citizen이 이를 영어 Data.p4k 추출 대신 기본 텍스트로 사용합니다."
@@ -979,6 +1067,10 @@
     "data_dir_tooltip": {
       "ht": "",
       "at": "Smart Citizen의 앱 데이터 루트입니다. 각 채널은 이 디렉터리 안에 자체 하위 폴더를 갖습니다. Documents\\Smart Citizen을 사용하려면 비워 두거나 재설정을 클릭하세요."
+    },
+    "data_dir_portable_tooltip": {
+      "ht": "",
+      "at": "휴대용 버전은 데이터를 프로그램 옆에 저장합니다."
     },
     "browse_data_tooltip": {
       "ht": "",
@@ -1006,7 +1098,11 @@
     },
     "smart_sync_desc": {
       "ht": "",
-      "at": "보유한 청사진, 문자열 편집, 설정을 플레이하는 모든 PC에서 똑같이 유지합니다. Google Drive, OneDrive, Dropbox처럼 클라우드 앱이 이미 동기화하는 폴더를 고른 다음, 다른 PC에서도 같은 폴더를 고르세요. 새로 추가한 PC는 다른 PC들이 이미 공유하는 설정과 편집을 받습니다. 동기화가 무언가를 바꾸기 전에 Smart Citizen은 설정 가져오기로 되돌릴 수 있는 백업을 저장합니다. 폴더 경로, 게임 위치, 창 배치는 각 PC에 그대로 남고, global.ini는 각 PC가 직접 만듭니다."
+      "at": "보유한 청사진, 편집, 설정을 내 PC 간에 동기화합니다. Google Drive, OneDrive, Dropbox처럼 클라우드 앱이 이미 동기화하는 폴더를 고른 다음, 다른 PC에서도 같은 폴더를 고르세요. 새로 추가한 PC는 다른 PC들이 이미 공유하는 설정과 편집을 받습니다. 동기화가 무언가를 바꾸기 전에 Smart Citizen은 설정 가져오기로 되돌릴 수 있는 백업을 저장합니다. 폴더 경로, 게임 위치, 창 배치는 각 PC에 그대로 남고, global.ini는 각 PC가 직접 만듭니다."
+    },
+    "smart_sync_about": {
+      "ht": "",
+      "at": "보유한 청사진, 편집, 설정을 내 PC 간에 동기화합니다."
     },
     "smart_sync_placeholder": {
       "ht": "",
@@ -1046,7 +1142,7 @@
     },
     "extract_tooltip": {
       "ht": "",
-      "at": "설치된 Data.p4k에서 기본 현지화(base.ini)와 DataForge 엔터티 XML을 추출합니다. Star Citizen 패치가 있을 때마다 실행하세요. 추출이 완료되면 텍스트가 테이블에 자동으로 다시 로드됩니다."
+      "at": "설치된 Data.p4k에서 기본 현지화(base.ini)를 추출합니다. Star Citizen 패치가 있을 때마다 실행하세요. 추출이 완료되면 텍스트가 테이블에 자동으로 다시 로드됩니다."
     },
     "include_new_cb": {
       "ht": "",
@@ -1282,21 +1378,13 @@
     }
   },
   "enhancements": {
-    "title": {
-      "ht": "",
-      "at": "강화"
-    },
-    "desc": {
-      "ht": "",
-      "at": "기본 현지화 데이터를 확장하는 선택적 기능입니다: 강화 생성기의 카테고리 선택, 게임 내 함선 목록을 위한 즐겨찾기 접두사, 부품/미사일/함선 무기/상품/방어구의 괄호 이름 태그를 사용자 지정하는 태그 빌더."
-    },
     "enhancements_group": {
       "ht": "",
       "at": "현지화 강화"
     },
-    "enhancements_desc": {
+    "categories_desc": {
       "ht": "",
-      "at": "포함할 강화 카테고리를 선택하세요. 변경 사항을 저장하려면 적용을 클릭하세요. 강화는 설치된 Data.p4k에서 생성됩니다."
+      "at": "포함할 강화 카테고리를 선택하세요. 강화는 설치된 Data.p4k에서 생성됩니다."
     },
     "cat_desc_ships": {
       "ht": "",
@@ -1334,6 +1422,10 @@
       "ht": "",
       "at": "강화 생성"
     },
+    "apply_when_done": {
+      "ht": "",
+      "at": "완료되면 게임에 적용"
+    },
     "favorites_group": {
       "ht": "",
       "at": "즐겨찾기"
@@ -1350,21 +1442,21 @@
       "ht": "",
       "at": "태그 빌더"
     },
-    "tag_builder_desc": {
+    "tags_desc": {
       "ht": "",
-      "at": "부품, 미사일, 함선 무기, 상품, 방어구의 괄호 이름 태그와 화물 운송 임무 제목의 경로를 사용자 지정합니다. 태그 변경 저장을 클릭하고 강화 생성을 다시 실행해야 변경 사항이 적용됩니다."
+      "at": "부품, 미사일, 함선 무기, 상품, 방어구의 괄호 이름 태그를 사용자 지정합니다. 강화 생성을 다시 실행해야 변경 사항이 적용됩니다."
     },
     "preview_label": {
       "ht": "",
       "at": "미리보기:"
     },
+    "preview_hint": {
+      "ht": "",
+      "at": "밝은 글자는 Smart Citizen이 추가한 내용입니다. 흐린 글자는 게임의 원래 텍스트입니다."
+    },
     "annotate_mission_descs_cb": {
       "ht": "",
       "at": "임무 설명에서 부품과 방어구 주석 표시"
-    },
-    "apply_tag_changes_btn": {
-      "ht": "",
-      "at": "태그 변경 저장"
     },
     "reset_defaults_btn": {
       "ht": "",
@@ -1380,7 +1472,7 @@
     },
     "blueprints_desc": {
       "ht": "",
-      "at": "이미 보유한 설계도를 표시하세요. 보유한 항목은 임무의 잠재적 설계도 보상에 나타날 때마다 [보유 중] 태그를 얻어, 무엇을 노려볼 가치가 있는지 한눈에 알 수 있습니다. 왼쪽에서 항목을 선택하고 화살표를 사용해 보유 목록으로 옮기세요."
+      "at": "이미 보유한 설계도를 표시하세요. 보유한 항목은 임무의 잠재적 설계도 보상에 나타날 때마다 [Owned] 태그를 얻어, 무엇을 노려볼 가치가 있는지 한눈에 알 수 있습니다. 왼쪽에서 항목을 선택하고 화살표를 사용해 보유 목록으로 옮기세요."
     },
     "blueprints_empty_note": {
       "ht": "",
@@ -1494,10 +1586,6 @@
       "ht": "",
       "at": "채굴 가능한 각 광석의 기본 자원 신호를 표시 이름에 추가합니다(예: \"Aluminium (RS 4285)\"). 이렇게 하면 임무 추적기를 포함해 게임이 해당 이름을 표시하는 모든 곳에 나타납니다. 임무 세부 정보 필드 아래의 자원 신호와는 독립적입니다. 다음번 강화 생성부터 적용됩니다."
     },
-    "apply_categories_tooltip": {
-      "ht": "",
-      "at": "카테고리 선택을 저장합니다. 선택 해제된 카테고리는 비활성화됩니다."
-    },
     "generate_enabled_tooltip": {
       "ht": "",
       "at": "게임의 Data.p4k에서 강화된 현지화 파일을 생성합니다.\nDataForge 데이터가 아직 캐시되지 않았다면 자동으로 추출됩니다\n(첫 실행은 몇 분 정도 걸리며, 이후 실행은 빠릅니다)."
@@ -1508,7 +1596,7 @@
     },
     "favorite_prefix_tooltip": {
       "ht": "",
-      "at": "게임 내 함선 목록 맨 위에 정렬되도록 즐겨찾기한 함선 이름 앞에 붙는 문자입니다. 변경 후 기존 즐겨찾기를 모두 업데이트하려면 접두사 적용을 클릭하세요."
+      "at": "게임 내 함선 목록 맨 위에 정렬되도록 즐겨찾기한 함선 이름 앞에 붙는 문자입니다. 변경 후 기존 즐겨찾기를 모두 업데이트하려면 적용을 클릭하세요."
     },
     "rep_xp_label_tooltip": {
       "ht": "",
@@ -1532,15 +1620,7 @@
     },
     "reset_tag_tooltip": {
       "ht": "",
-      "at": "태그 빌더의 모든 탭에서 기본 패턴, 매핑, 순서를 복원합니다(선택 사항인 상품 및 방어구 태그도 다시 꺼집니다). 태그 구성은 태그 변경 저장 또는 강화 생성을 클릭하기 전까지 저장되거나 다시 생성되지 않지만, Mission Titles 탭의 일반 태그는 바뀌는 즉시 저장되므로 재설정하면 바로 기본값으로 돌아갑니다."
-    },
-    "tag_enabled_tooltip": {
-      "ht": "",
-      "at": "태그 빌더의 모든 탭 태그 구성을 저장하고 강화 생성기를 다시 실행합니다. 새 태그는 다음번 강화 적용 후 게임에 나타납니다."
-    },
-    "tag_disabled_tooltip": {
-      "ht": "",
-      "at": "이미 저장됨: 마지막 저장 이후 태그 빌더 변경 사항이 없습니다."
+      "at": "태그 빌더의 모든 탭에서 기본 패턴, 매핑, 순서를 복원합니다(선택 사항인 상품 및 방어구 태그도 다시 꺼집니다). 태그 구성은 강화 생성을 클릭하기 전까지 저장되거나 다시 생성되지 않습니다."
     },
     "generating_enhancements_tooltip": {
       "ht": "",
@@ -1814,17 +1894,13 @@
       "ht": "",
       "at": "자원 신호(RS) 태그 표시"
     },
+    "mt_reset_tooltip": {
+      "ht": "",
+      "at": "Mission Titles의 기본값을 복원합니다. 일반 태그는 바뀌는 즉시 저장되므로 재설정하면 바로 기본값으로 돌아갑니다."
+    },
     "mt_preview_route_off": {
       "ht": "",
       "at": "미리보기:  {display} [50 REP]  (경로 꺼짐)"
-    },
-    "mt_preview_route_on": {
-      "ht": "",
-      "at": "미리보기:  {display} [50 REP]"
-    },
-    "tag_preview": {
-      "ht": "",
-      "at": "미리보기:  {content}"
     },
     "tag_preview_no_tag": {
       "ht": "",
@@ -1852,13 +1928,49 @@
       "ht": "",
       "at": "일반적으로 스캔은 마지막 스캔 이후의 이벤트만 읽어 빠르게 유지됩니다. 보유 목록이 잘못된 것 같고 모든 로그를 처음부터 다시 읽고 싶다면 이 옵션을 선택하세요. 다음 스캔 후 자동으로 선택이 해제됩니다."
     },
+    "last_scan": {
+      "ht": "",
+      "at": "마지막 스캔: {when}, 새 설계도 {count}개."
+    },
+    "tags_in_game": {
+      "ht": "",
+      "at": "[Owned] 태그가 게임에 적용되어 있습니다."
+    },
+    "tags_not_in_game": {
+      "ht": "",
+      "at": "[Owned] 태그가 아직 게임에 적용되지 않았습니다. {button} 버튼을 클릭하세요."
+    },
+    "counted_heading": {
+      "ht": "",
+      "at": "{heading}: {count}"
+    },
+    "type_heading": {
+      "ht": "",
+      "at": "유형"
+    },
+    "size": {
+      "ht": "",
+      "at": "크기 {size}"
+    },
+    "grade": {
+      "ht": "",
+      "at": "품급 {grade}"
+    },
+    "to_owned_btn": {
+      "ht": "",
+      "at": "보유 중  →"
+    },
+    "to_available_btn": {
+      "ht": "",
+      "at": "←  사용 가능"
+    },
     "apply_owned_tag_btn": {
       "ht": "",
       "at": "보유 태그 적용"
     },
     "apply_owned_tag_tooltip": {
       "ht": "",
-      "at": "텍스트 테이블의 설계도 이름에 있는 [보유 중] 태그를 현재 보유 목록과 일치하도록 새로 고칩니다."
+      "at": "텍스트 테이블의 설계도 이름에 있는 [Owned] 태그를 현재 보유 목록과 일치하도록 새로 고칩니다."
     },
     "apply_owned_tag_tooltip_disabled": {
       "ht": "",
@@ -1866,7 +1978,7 @@
     },
     "owned_tags_refreshed": {
       "ht": "",
-      "at": "[보유 중] 태그가 현재 보유 목록과 일치하도록 새로 고쳐졌습니다."
+      "at": "[Owned] 태그가 현재 보유 목록과 일치하도록 새로 고쳐졌습니다."
     },
     "export_owned_btn": {
       "ht": "",
@@ -1950,11 +2062,11 @@
     },
     "owned_added_singular": {
       "ht": "",
-      "at": "보유 목록에 설계도 1개가 추가되었습니다. 임무의 설계도 보상에 나타날 때마다 [보유 중] 태그가 표시됩니다."
+      "at": "보유 목록에 설계도 1개가 추가되었습니다. 임무의 설계도 보상에 나타날 때마다 [Owned] 태그가 표시됩니다."
     },
     "owned_added_plural": {
       "ht": "",
-      "at": "보유 목록에 설계도 {count}개가 추가되었습니다. 임무의 설계도 보상에 나타날 때마다 [보유 중] 태그가 표시됩니다."
+      "at": "보유 목록에 설계도 {count}개가 추가되었습니다. 임무의 설계도 보상에 나타날 때마다 [Owned] 태그가 표시됩니다."
     },
     "import_skipped_note": {
       "ht": "",
@@ -2002,9 +2114,53 @@
     }
   },
   "log": {
-    "min_level_label": {
+    "status_ok": {
       "ht": "",
-      "at": "최소 레벨:"
+      "at": "문제 없음"
+    },
+    "status_problems": {
+      "ht": "",
+      "at": "오류: {errors}, 경고: {warnings}"
+    },
+    "copy_btn": {
+      "ht": "",
+      "at": "로그 복사"
+    },
+    "copy_tooltip": {
+      "ht": "",
+      "at": "로그를 디스코드용 텍스트로 복사합니다"
+    },
+    "show_all": {
+      "ht": "",
+      "at": "전체"
+    },
+    "show_warnings": {
+      "ht": "",
+      "at": "경고"
+    },
+    "show_errors": {
+      "ht": "",
+      "at": "오류"
+    },
+    "search": {
+      "ht": "",
+      "at": "로그 검색"
+    },
+    "technical_check": {
+      "ht": "",
+      "at": "기술 세부 정보"
+    },
+    "technical_tooltip": {
+      "ht": "",
+      "at": "각 줄을 코드의 어느 부분에서 기록했는지 표시합니다"
+    },
+    "open_folder_btn": {
+      "ht": "",
+      "at": "로그 폴더 열기"
+    },
+    "open_folder_tooltip": {
+      "ht": "",
+      "at": "내보낸 로그와 충돌 보고서가 있는 폴더를 엽니다"
     },
     "auto_scroll_check": {
       "ht": "",
@@ -2026,21 +2182,13 @@
       "ht": "",
       "at": "내보내기 실패"
     },
-    "lines_label": {
-      "ht": "",
-      "at": "{count}줄"
-    },
-    "min_level_tooltip": {
-      "ht": "",
-      "at": "표시할 최소 심각도입니다. 선택한 레벨 미만의 항목은 숨겨집니다(DEBUG < INFO < WARNING < ERROR)."
-    },
     "auto_scroll_tooltip": {
       "ht": "",
       "at": "새 로그 항목이 도착하면 자동으로 최신 항목으로 스크롤합니다. 이전 줄을 살펴보는 동안 화면을 고정하려면 끄세요."
     },
     "clear_tooltip": {
       "ht": "",
-      "at": "화면상의 로그 버퍼를 지웁니다. 디스크의 세션 로그 파일에는 영향을 주지 않습니다."
+      "at": "화면상의 로그 버퍼를 지웁니다."
     },
     "export_tooltip": {
       "ht": "",
@@ -2417,6 +2565,22 @@
     "whats_new_close": {
       "ht": "",
       "at": "닫기"
+    },
+    "whats_new_heading": {
+      "ht": "",
+      "at": "Smart Citizen {version}의 새로운 기능"
+    },
+    "whats_new_support_body": {
+      "ht": "",
+      "at": "Smart Citizen은 앞으로도 항상 무료입니다. 후원금은 코드 서명, 패치마다의 업데이트, 기타 운영 비용에 쓰입니다."
+    },
+    "whats_new_support_signature": {
+      "ht": "",
+      "at": "— Osiris와 ODW 팀 🫡❤️"
+    },
+    "whats_new_support_button": {
+      "ht": "",
+      "at": "Smart Citizen 후원하기"
     },
     "nothing_to_reset_title": {
       "ht": "",
@@ -3440,6 +3604,38 @@
       "ht": "",
       "at": "{when}에 Smart Citizen v{version}으로 만들어진 백업입니다.\n\n{n_settings}개 설정과 다음 채널에 대한 텍스트 재정의가 포함되어 있습니다: {channels}.\n\n가져오면 현재 설정 위에 이 내용이 겹쳐지고, 나열된 채널의 user.ini가 교체됩니다(현재 user.ini 파일의 스냅샷이 먼저 저장되므로, user.ini 복원을 통해 되돌릴 수 있습니다). 계속할까요?"
     },
+    "import_orders": {
+      "ht": "",
+      "at": "저장된 제작 주문: {count}"
+    },
+    "import_one_pc": {
+      "ht": "",
+      "at": "이 설정은 PC 한 대에만 해당합니다. 여기로 되돌릴 항목을 선택하세요:"
+    },
+    "one_pc_telemetry_controls": {
+      "ht": "",
+      "at": "게임 텔레메트리와 게임 조작"
+    },
+    "one_pc_telemetry_about": {
+      "ht": "",
+      "at": "Star Citizen의 user.cfg에 세 줄을 추가합니다."
+    },
+    "one_pc_tablet_about": {
+      "ht": "",
+      "at": "같은 네트워크의 기기에서 오버레이 탭을 열 수 있습니다."
+    },
+    "one_pc_tablet_controls_about": {
+      "ht": "",
+      "at": "같은 네트워크의 기기에서 오버레이 탭을 열고 게임 조작을 사용할 수 있습니다."
+    },
+    "one_pc_layout": {
+      "ht": "",
+      "at": "창 레이아웃과 스캔 영역"
+    },
+    "one_pc_layout_about": {
+      "ht": "",
+      "at": "분리한 탭, 저장된 레이아웃, 스캔 영역, 텍스트 편집기의 열 너비입니다. 저장할 때 쓰던 화면에 맞춰져 있습니다."
+    },
     "import_failed_title": {
       "ht": "",
       "at": "가져오기 실패"
@@ -3583,7 +3779,7 @@
       },
       "description": {
         "ht": "",
-        "at": "보유한 설계도를 표시하세요. 왼쪽 목록을 이름이나 임무로 검색하거나, 부품 유형, 등급, 크기, 품급으로 좁힌 다음, 화살표로 항목을 보유 목록으로 옮기세요. 보유한 설계도는 임무의 잠재적 보상에 나타날 때마다 [보유 중] 태그를 얻어, 무엇을 노려볼 가치가 있는지 한눈에 알 수 있습니다."
+        "at": "보유한 설계도를 표시하세요. 왼쪽 목록을 이름이나 임무로 검색하거나, 부품 유형, 등급, 크기, 품급으로 좁힌 다음, 화살표로 항목을 보유 목록으로 옮기세요. 보유한 설계도는 임무의 잠재적 보상에 나타날 때마다 [Owned] 태그를 얻어, 무엇을 노려볼 가치가 있는지 한눈에 알 수 있습니다."
       }
     },
     "overlay": {
@@ -3593,7 +3789,7 @@
       },
       "description": {
         "ht": "",
-        "at": "여기서 또는 도구 모음의 오버레이 버튼으로 오버레이를 시작하세요. 게임 위에서 채굴 스캔 신호를 해독하고, 획득한 설계도를 보유로 표시하며, 서랍에서 설계도·광물·제작 검색, 상점과 무역 경로 찾기, 게임 텔레메트리를 켜면 함선과 플레이어 표시까지 할 수 있습니다. 게임은 테두리 없는 창 모드로 실행하세요."
+        "at": "여기서 또는 도구 모음의 오버레이 시작 버튼으로 오버레이를 시작하세요. 게임 위에서 채굴 스캔 신호를 해독하고, 획득한 설계도를 보유로 표시하며, 서랍에서 설계도·광물·제작 검색, 상점과 무역 경로 찾기, 게임 텔레메트리를 켜면 함선과 플레이어 표시까지 할 수 있습니다. 게임은 테두리 없는 창 모드로 실행하세요."
       }
     },
     "edit": {
@@ -3603,17 +3799,17 @@
       },
       "description": {
         "ht": "",
-        "at": "각 행은 하나의 현지화 레코드입니다. 사용자 지정 값 열의 셀을 더블클릭해 편집하세요. 변경 사항은 자동 저장됩니다. ★ 열은 ASOP 맨 위에 정렬되도록 함선을 즐겨찾기로 표시합니다."
+        "at": "각 행은 이름과 설명이 있는 함선, 아이템 또는 임무입니다. 행을 클릭하고 옆에 있는 편집기에서 텍스트를 편집하세요. 변경 사항은 자동 저장됩니다. ★ 열은 ASOP 맨 위에 정렬되도록 함선을 즐겨찾기로 표시합니다."
       }
     },
     "filter_row": {
       "title": {
         "ht": "",
-        "at": "10. 열별 필터링"
+        "at": "10. 검색 및 필터링"
       },
       "description": {
         "ht": "",
-        "at": "열 제목 아래의 검색 상자 행은 입력하는 대로 테이블을 필터링합니다. 각 상자는 자체 열(키, 기본값, 현재 값, 사용자 지정 값)에 적용되며, 열 간 필터는 AND 조건으로 결합됩니다. 상자 안의 ×를 클릭하면 지워집니다."
+        "at": "검색 상자는 입력하는 대로 내용이나 키로 텍스트를 필터링합니다. \"검색 대상\"에서 검색할 곳(키, 기본값, 현재 값, 사용자 지정 값)을 고릅니다. 카테고리와 상태로 더 좁힐 수 있으며, 각각 해당하는 행의 수가 표시됩니다. \"전체 테이블\"은 한 행에 텍스트 하나를 표시하고, 각 열 제목 아래에 검색 상자가 있습니다."
       }
     },
     "editor": {
@@ -3623,7 +3819,7 @@
       },
       "description": {
         "ht": "",
-        "at": "더 긴 텍스트는 편집기를 클릭해 더 넓은 공간을 가진 옆에 고정되는 편집 화면을 여세요. 이 패널은 선택한 행을 따라가며, 선택한 텍스트를 우클릭하면 밑줄/강조를 적용할 수 있습니다. 제목 표시줄을 드래그하면 자유롭게 떠 있는 창으로 분리됩니다."
+        "at": "이 패널은 선택한 행을 따라갑니다. 이름 또는 설명을 고른 다음 사용자 지정 값 아래의 텍스트를 바꾸세요. 선택한 텍스트를 우클릭하면 밑줄/강조를 적용할 수 있습니다. \"실행 취소\"와 \"원본으로 재설정\"으로 변경 사항을 되돌릴 수 있습니다. \"창으로 분리\"를 클릭하면 패널이 자유롭게 떠 있는 창으로 옮겨집니다."
       }
     },
     "preview": {
@@ -3633,7 +3829,7 @@
       },
       "description": {
         "ht": "",
-        "at": "행을 선택할 때마다 오른쪽의 이 패널이 현재 값의 렌더링된 텍스트를 표시합니다."
+        "at": "행을 선택할 때마다 텍스트 아래의 이 패널이 게임에서 어떻게 보이는지 표시하고, 입력하는 내용을 따라갑니다. 함선 이름은 게임 내 함선 목록에서의 위치를 보여 줍니다."
       }
     },
     "apply": {
@@ -3683,7 +3879,7 @@
       },
       "description": {
         "ht": "",
-        "at": "Data.p4k에서 추출 버튼이 여기에 있습니다. 이는 기본 텍스트와 강화 데이터의 유일한 소스입니다. 게임 패치 후 다시 실행하여 새로 고치세요."
+        "at": "Data.p4k에서 추출 버튼이 여기에 있습니다. 이는 기본 텍스트의 유일한 소스입니다. 게임 패치 후 다시 실행하여 새로 고치세요."
       }
     },
     "cfg_tools": {
@@ -3788,7 +3984,7 @@
     },
     "blueprints_no_data": {
       "ht": "",
-      "at": "아직 설계도 데이터가 없습니다. DataForge를 추출한 다음 Missions와 그 설계도 항목을 체크하고 향상 기능을 생성하세요."
+      "at": "아직 설계도 데이터가 없습니다. DataForge를 추출한 다음 Missions와 그 설계도 항목을 체크하고 강화를 생성하세요."
     },
     "drawer_more_missions": {
       "ht": "",
@@ -3800,7 +3996,59 @@
     },
     "decoder_stopped": {
       "ht": "",
-      "at": "채굴 스캔 해독기가 오류로 중지되었습니다. 다시 시도하려면 오버레이를 다시 시작하세요. 자세한 내용은 로그 탭에 있습니다."
+      "at": "채굴 스캔 해독기가 오류로 중지되었습니다. 오버레이를 다시 시작해 시도해 보세요. 자세한 내용은 로그 탭을 확인하세요."
+    },
+    "scan_area_name": {
+      "ht": "",
+      "at": "스캔 영역"
+    },
+    "scan_area_title": {
+      "ht": "",
+      "at": "상자를 스캔 숫자 위로 끌어다 놓으세요"
+    },
+    "scan_area_help": {
+      "ht": "",
+      "at": "바위를 스캔해 숫자가 나타나면 상자를 그 위로 끌어다 놓으세요. 가장자리를 끌면 크기가 바뀝니다.\n고개를 돌리면 숫자가 움직이므로 주변에 여유를 조금 두세요."
+    },
+    "scan_area_keys": {
+      "ht": "",
+      "at": "화살표 키로 이동, Enter로 저장, Esc로 취소"
+    },
+    "scan_area_find": {
+      "ht": "",
+      "at": "자동 감지"
+    },
+    "scan_area_reset": {
+      "ht": "",
+      "at": "기본값으로 재설정"
+    },
+    "scan_area_cancel": {
+      "ht": "",
+      "at": "취소"
+    },
+    "scan_area_save": {
+      "ht": "",
+      "at": "저장"
+    },
+    "scan_area_nothing": {
+      "ht": "",
+      "at": "아직 숫자를 찾지 못했습니다"
+    },
+    "scan_area_reads": {
+      "ht": "",
+      "at": "{number} 찾음: {result}"
+    },
+    "scan_area_unknown": {
+      "ht": "",
+      "at": "{number} 찾음, 일치하는 광물이 없습니다"
+    },
+    "scan_area_finding": {
+      "ht": "",
+      "at": "숫자를 찾는 중…"
+    },
+    "scan_area_not_found": {
+      "ht": "",
+      "at": "이 화면에서 스캔 숫자를 찾지 못했습니다"
     },
     "telemetry_screen_game": {
       "ht": "",
@@ -3892,7 +4140,7 @@
     },
     "crafting_none": {
       "ht": "",
-      "at": "아직 제작 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 향상 기능을 생성하세요."
+      "at": "아직 제작 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 강화를 생성하세요."
     },
     "system_other": {
       "ht": "",
@@ -3948,7 +4196,7 @@
     },
     "order_no_data": {
       "ht": "",
-      "at": "아직 주문 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 향상 기능을 생성하세요."
+      "at": "아직 주문 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 강화를 생성하세요."
     },
     "order_material_total": {
       "ht": "",
@@ -4245,6 +4493,38 @@
     "finder_rent_line": {
       "ht": "",
       "at": "대여, 1일: {price}"
+    },
+    "finder_sort_cheapest": {
+      "ht": "",
+      "at": "최저가"
+    },
+    "finder_sort_nearest": {
+      "ht": "",
+      "at": "가까운 순"
+    },
+    "finder_no_location": {
+      "ht": "",
+      "at": "거리순으로 정렬하려면 상품 탭에서 '현재 위치'를 설정하거나 '게임 텔레메트리 사용'을 켜세요."
+    },
+    "finder_from_game": {
+      "ht": "",
+      "at": "{place}에서 (게임 기준)"
+    },
+    "finder_from_here": {
+      "ht": "",
+      "at": "{place}에서 (현재 위치 기준)"
+    },
+    "finder_here": {
+      "ht": "",
+      "at": "여기"
+    },
+    "finder_distance": {
+      "ht": "",
+      "at": "{gm} Gm"
+    },
+    "finder_location_distance": {
+      "ht": "",
+      "at": "{shop}, {place}: {price} aUEC · {distance}"
     },
     "section_finder": {
       "ht": "",
@@ -4552,7 +4832,7 @@
     },
     "layouts_hint": {
       "ht": "",
-      "at": "레이아웃을 클릭하면 사용됩니다. 레이아웃은 이 PC에만 저장됩니다."
+      "at": "레이아웃을 클릭하면 사용됩니다. 레이아웃은 내보내지 않는 한 이 PC에만 남습니다."
     },
     "commodity_all_routes": {
       "ht": "",
@@ -4570,6 +4850,10 @@
       "ht": "",
       "at": "함선"
     },
+    "section_controls": {
+      "ht": "",
+      "at": "조작"
+    },
     "section_player": {
       "ht": "",
       "at": "플레이어"
@@ -4578,9 +4862,497 @@
       "ht": "",
       "at": "정보"
     },
+    "controls_master_mode": {
+      "ht": "",
+      "at": "마스터 모드"
+    },
+    "controls_headlights": {
+      "ht": "",
+      "at": "전조등"
+    },
+    "controls_operator_mode": {
+      "ht": "",
+      "at": "오퍼레이터 모드"
+    },
+    "controls_all_power": {
+      "ht": "",
+      "at": "전체"
+    },
+    "controls_up": {
+      "ht": "",
+      "at": "접힘"
+    },
+    "controls_down": {
+      "ht": "",
+      "at": "펼침"
+    },
+    "controls_refused": {
+      "ht": "",
+      "at": "게임이 거부했습니다. 잠시 후 다시 시도하세요."
+    },
+    "controls_landed": {
+      "ht": "",
+      "at": "착륙해 있는 동안에는 작동하지 않습니다."
+    },
+    "controls_actions_off": {
+      "ht": "",
+      "at": "게임이 조작을 받지 않고 있습니다. 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Actions\"를 켜세요."
+    },
+    "controls_left": {
+      "ht": "",
+      "at": "왼쪽"
+    },
+    "controls_right": {
+      "ht": "",
+      "at": "오른쪽"
+    },
+    "controls_switch": {
+      "ht": "",
+      "at": "전환"
+    },
+    "controls_reset": {
+      "ht": "",
+      "at": "재설정"
+    },
+    "controls_module": {
+      "ht": "",
+      "at": "모듈 {number}"
+    },
+    "controls_mining_modes": {
+      "ht": "",
+      "at": "파쇄 / 추출"
+    },
+    "controls_salvage_focus": {
+      "ht": "",
+      "at": "포커스"
+    },
+    "controls_salvage_all": {
+      "ht": "",
+      "at": "모든 헤드"
+    },
+    "controls_salvage_fracture": {
+      "ht": "",
+      "at": "파쇄"
+    },
+    "controls_salvage_disintegrate": {
+      "ht": "",
+      "at": "분해"
+    },
+    "controls_salvage_modifier": {
+      "ht": "",
+      "at": "다음 모디파이어"
+    },
+    "controls_salvage_focused": {
+      "ht": "",
+      "at": "포커스 중"
+    },
+    "controls_salvage_structural": {
+      "ht": "",
+      "at": "구조물"
+    },
+    "controls_salvage_gimbal": {
+      "ht": "",
+      "at": "짐벌"
+    },
+    "controls_salvage_spacing": {
+      "ht": "",
+      "at": "빔 간격"
+    },
+    "controls_salvage_axis": {
+      "ht": "",
+      "at": "빔 축"
+    },
+    "controls_foot_visor": {
+      "ht": "",
+      "at": "바이저 닦기"
+    },
+    "controls_foot_helmet": {
+      "ht": "",
+      "at": "헬멧"
+    },
+    "controls_foot_flashlight": {
+      "ht": "",
+      "at": "손전등"
+    },
+    "controls_foot_inventory": {
+      "ht": "",
+      "at": "인벤토리"
+    },
+    "controls_foot_mobiglas": {
+      "ht": "",
+      "at": "mobiGlas"
+    },
+    "controls_foot_starmap": {
+      "ht": "",
+      "at": "스타맵"
+    },
+    "controls_emotes": {
+      "ht": "",
+      "at": "감정 표현"
+    },
+    "controls_needs_mode": {
+      "ht": "",
+      "at": "{master} 모드여야 합니다."
+    },
+    "emote_agree": {
+      "ht": "",
+      "at": "동의"
+    },
+    "emote_angry": {
+      "ht": "",
+      "at": "화남"
+    },
+    "emote_atease": {
+      "ht": "",
+      "at": "쉬어"
+    },
+    "emote_attention": {
+      "ht": "",
+      "at": "차렷"
+    },
+    "emote_blah": {
+      "ht": "",
+      "at": "어쩌고"
+    },
+    "emote_bored": {
+      "ht": "",
+      "at": "지루함"
+    },
+    "emote_bow": {
+      "ht": "",
+      "at": "절하기"
+    },
+    "emote_burp": {
+      "ht": "",
+      "at": "트림"
+    },
+    "emote_cheer": {
+      "ht": "",
+      "at": "환호"
+    },
+    "emote_chicken": {
+      "ht": "",
+      "at": "겁쟁이"
+    },
+    "emote_clap": {
+      "ht": "",
+      "at": "박수"
+    },
+    "emote_come": {
+      "ht": "",
+      "at": "이리 와"
+    },
+    "emote_cry": {
+      "ht": "",
+      "at": "울기"
+    },
+    "emote_dance": {
+      "ht": "",
+      "at": "춤"
+    },
+    "emote_disagree": {
+      "ht": "",
+      "at": "반대"
+    },
+    "emote_failure": {
+      "ht": "",
+      "at": "실패"
+    },
+    "emote_flex": {
+      "ht": "",
+      "at": "근육 자랑"
+    },
+    "emote_flirt": {
+      "ht": "",
+      "at": "유혹"
+    },
+    "emote_gasp": {
+      "ht": "",
+      "at": "헉"
+    },
+    "emote_gloat": {
+      "ht": "",
+      "at": "으스대기"
+    },
+    "emote_greet": {
+      "ht": "",
+      "at": "인사"
+    },
+    "emote_laugh": {
+      "ht": "",
+      "at": "웃음"
+    },
+    "emote_launch": {
+      "ht": "",
+      "at": "이륙 확인"
+    },
+    "emote_point": {
+      "ht": "",
+      "at": "가리키기"
+    },
+    "emote_rude": {
+      "ht": "",
+      "at": "무례"
+    },
+    "emote_salute": {
+      "ht": "",
+      "at": "경례"
+    },
+    "emote_sit": {
+      "ht": "",
+      "at": "앉기"
+    },
+    "emote_sleep": {
+      "ht": "",
+      "at": "잠자기"
+    },
+    "emote_smell": {
+      "ht": "",
+      "at": "냄새"
+    },
+    "emote_taunt": {
+      "ht": "",
+      "at": "도발"
+    },
+    "emote_threaten": {
+      "ht": "",
+      "at": "위협"
+    },
+    "emote_wait": {
+      "ht": "",
+      "at": "기다려"
+    },
+    "emote_wave": {
+      "ht": "",
+      "at": "손 흔들기"
+    },
+    "emote_whistle": {
+      "ht": "",
+      "at": "휘파람"
+    },
+    "section_flight": {
+      "ht": "",
+      "at": "비행"
+    },
+    "section_mining": {
+      "ht": "",
+      "at": "채광"
+    },
+    "section_salvage": {
+      "ht": "",
+      "at": "인양"
+    },
+    "section_foot": {
+      "ht": "",
+      "at": "도보"
+    },
+    "cockpit_altitude": {
+      "ht": "",
+      "at": "고도"
+    },
+    "cockpit_ground": {
+      "ht": "",
+      "at": "대지 고도"
+    },
+    "cockpit_vertical": {
+      "ht": "",
+      "at": "수직 속도"
+    },
+    "cockpit_ready": {
+      "ht": "",
+      "at": "준비됨"
+    },
+    "cockpit_guns_ready": {
+      "ht": "",
+      "at": "{count}개 중 {ready}개 준비됨"
+    },
+    "cockpit_gun_group": {
+      "ht": "",
+      "at": "그룹: {name}"
+    },
+    "cockpit_idle": {
+      "ht": "",
+      "at": "대기 중"
+    },
+    "cockpit_aligning": {
+      "ht": "",
+      "at": "정렬 중"
+    },
+    "cockpit_traveling": {
+      "ht": "",
+      "at": "이동 중"
+    },
+    "cockpit_cooldown": {
+      "ht": "",
+      "at": "냉각 중"
+    },
+    "cockpit_last_scan": {
+      "ht": "",
+      "at": "마지막 스캔"
+    },
+    "cockpit_signature": {
+      "ht": "",
+      "at": "신호 {value}"
+    },
+    "cockpit_signature_target": {
+      "ht": "",
+      "at": "신호 {value}, 대상 광물 중 하나"
+    },
+    "cockpit_found": {
+      "ht": "",
+      "at": "발견 장소"
+    },
+    "cockpit_before": {
+      "ht": "",
+      "at": "그 전"
+    },
+    "cockpit_no_scan": {
+      "ht": "",
+      "at": "아직 스캔한 것이 없음"
+    },
+    "cockpit_request_landing": {
+      "ht": "",
+      "at": "착륙 요청"
+    },
+    "cockpit_dock": {
+      "ht": "",
+      "at": "도킹"
+    },
+    "cockpit_ping": {
+      "ht": "",
+      "at": "핑"
+    },
+    "cockpit_hail": {
+      "ht": "",
+      "at": "호출"
+    },
+    "cockpit_vtol": {
+      "ht": "",
+      "at": "VTOL"
+    },
+    "cockpit_wings": {
+      "ht": "",
+      "at": "변형"
+    },
+    "cockpit_doors_open": {
+      "ht": "",
+      "at": "문 개방"
+    },
+    "cockpit_cig_bug": {
+      "ht": "",
+      "at": "(비활성화됨, CIG 버그)"
+    },
+    "cockpit_ports": {
+      "ht": "",
+      "at": "포트 잠금"
+    },
+    "cockpit_speed_limiter": {
+      "ht": "",
+      "at": "속도 제한기"
+    },
+    "cockpit_limiter": {
+      "ht": "",
+      "at": "제한기"
+    },
+    "cockpit_lower": {
+      "ht": "",
+      "at": "낮추기"
+    },
+    "cockpit_higher": {
+      "ht": "",
+      "at": "높이기"
+    },
+    "cockpit_engage": {
+      "ht": "",
+      "at": "퀀텀 이동 시작"
+    },
+    "cockpit_scan": {
+      "ht": "",
+      "at": "스캔"
+    },
+    "cockpit_narrower": {
+      "ht": "",
+      "at": "좁게"
+    },
+    "cockpit_wider": {
+      "ht": "",
+      "at": "넓게"
+    },
+    "cockpit_beams": {
+      "ht": "",
+      "at": "빔"
+    },
+    "cockpit_fire": {
+      "ht": "",
+      "at": "사격 설정"
+    },
+    "cockpit_gimbals": {
+      "ht": "",
+      "at": "짐벌 고정"
+    },
+    "cockpit_staggered": {
+      "ht": "",
+      "at": "순차 사격"
+    },
+    "cockpit_precision": {
+      "ht": "",
+      "at": "정밀선"
+    },
+    "cockpit_fade": {
+      "ht": "",
+      "at": "PIP 페이드"
+    },
+    "cockpit_lag": {
+      "ht": "",
+      "at": "지연 PIP"
+    },
+    "cockpit_single": {
+      "ht": "",
+      "at": "개별 PIP"
+    },
+    "cockpit_assists": {
+      "ht": "",
+      "at": "비행 보조"
+    },
+    "cockpit_gsafe": {
+      "ht": "",
+      "at": "G-Safe"
+    },
+    "cockpit_esp": {
+      "ht": "",
+      "at": "ESP"
+    },
+    "cockpit_gravity": {
+      "ht": "",
+      "at": "중력 보정"
+    },
+    "cockpit_proximity": {
+      "ht": "",
+      "at": "근접 보조"
+    },
+    "cockpit_decoupled": {
+      "ht": "",
+      "at": "디커플 모드"
+    },
+    "cockpit_cruise": {
+      "ht": "",
+      "at": "크루즈 컨트롤"
+    },
+    "cockpit_night": {
+      "ht": "",
+      "at": "야간 투시"
+    },
+    "cockpit_follow": {
+      "ht": "",
+      "at": "자동 전환"
+    },
+    "cockpit_follow_tip": {
+      "ht": "",
+      "at": "지금 하는 일에 맞는 탭으로 전환합니다"
+    },
     "telemetry_off": {
       "ht": "",
-      "at": "게임 텔레메트리가 꺼져 있습니다. 오버레이 탭에서 '게임 텔레메트리 읽기'를 켠 다음 Star Citizen을 다시 시작하세요."
+      "at": "게임 텔레메트리가 꺼져 있습니다. 오버레이 탭에서 게임 텔레메트리를 사용하도록 설정한 다음 Star Citizen을 다시 시작하세요."
     },
     "telemetry_no_reader": {
       "ht": "",
@@ -4588,7 +5360,7 @@
     },
     "telemetry_waiting_game": {
       "ht": "",
-      "at": "게임을 기다리는 중입니다. Star Citizen을 실행하고 게임에 들어가세요. 아무것도 나오지 않으면 텔레메트리를 켠 상태로 Star Citizen을 한 번 다시 시작하세요."
+      "at": "게임을 기다리는 중입니다. Star Citizen을 시작하고 게임에 접속하세요. 아무것도 나타나지 않으면 게임 텔레메트리를 켠 상태로 Star Citizen을 한 번 다시 시작하세요."
     },
     "telemetry_no_ship": {
       "ht": "",
@@ -4598,17 +5370,13 @@
       "ht": "",
       "at": "게임에서 캐릭터 데이터를 기다리는 중입니다."
     },
-    "telemetry_needs_5_0": {
-      "ht": "",
-      "at": "이 버전의 Star Citizen은 아직 FPS, 핑, 샤드를 보내지 않습니다. Star Citizen 5.0이 필요합니다."
-    },
     "telemetry_no_feed": {
       "ht": "",
-      "at": "Star Citizen이 실행 중이지만 텔레메트리를 보내지 않습니다. Star Citizen 5.0에서는 게임 옵션의 FOIP에서 Game Telemetry를 켜세요. 게임 실행 중에 게임 텔레메트리 읽기를 켰다면 Star Citizen을 다시 시작하세요. 그렇지 않다면 이 버전의 게임은 아직 텔레메트리를 제공하지 않을 수 있습니다."
+      "at": "Star Citizen이 실행 중이지만 텔레메트리를 보내지 않습니다. Star Citizen 5.0에서는 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry\"를 켜세요. 게임 실행 중에 텔레메트리를 켰다면 Star Citizen을 다시 시작하세요. 그렇지 않으면 이 버전의 게임이 아직 텔레메트리를 지원하지 않을 수 있습니다."
     },
     "telemetry_unreadable": {
       "ht": "",
-      "at": "Star Citizen이 이 버전의 Smart Citizen이 읽을 수 없는 텔레메트리를 보내고 있습니다. 게임의 텔레메트리가 바뀌었습니다. Smart Citizen 업데이트를 확인하세요."
+      "at": "게임의 텔레메트리가 바뀌어 이 버전의 Smart Citizen에서는 읽을 수 없습니다. Smart Citizen 업데이트를 확인하세요.\n문제가 계속되면 Discord로 알려 주세요."
     },
     "telemetry_g_force": {
       "ht": "",
@@ -4700,7 +5468,7 @@
     },
     "telemetry_doors_unlocked": {
       "ht": "",
-      "at": "문 열림"
+      "at": "문 잠금 해제"
     },
     "telemetry_decoys": {
       "ht": "",
@@ -4856,7 +5624,7 @@
     },
     "telemetry_status_live": {
       "ht": "",
-      "at": "읽는 중"
+      "at": "연결됨"
     },
     "telemetry_status_no_reader": {
       "ht": "",
@@ -4884,7 +5652,7 @@
     },
     "telemetry_enhancements": {
       "ht": "",
-      "at": "향상"
+      "at": "강화"
     },
     "telemetry_age_now": {
       "ht": "",
@@ -5108,7 +5876,7 @@
     },
     "telemetry_debug_tip": {
       "ht": "",
-      "at": "FPS나 핑이 안 보이나요? Star Citizen 옵션의 FOIP에서 Game Telemetry의 Debug Info를 켜세요."
+      "at": "FPS나 핑이 보이지 않나요? 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Debug Info\"를 켜세요."
     },
     "commodity_sort_route": {
       "ht": "",
@@ -5144,7 +5912,7 @@
     },
     "readings_all_hidden": {
       "ht": "",
-      "at": "이 탭의 모든 항목이 숨겨져 있습니다. 톱니바퀴를 눌러 표시할 항목을 고르세요."
+      "at": "이 탭의 모든 표시 항목이 숨겨져 있습니다. 톱니바퀴를 클릭해 표시할 항목을 선택하세요."
     },
     "readings_name_mode": {
       "ht": "",
@@ -5217,16 +5985,40 @@
     "readings_hangar_then": {
       "ht": "",
       "at": "그다음 전환"
+    },
+    "tablet_lost": {
+      "ht": "",
+      "at": "Smart Citizen에 연결할 수 없습니다. 오버레이가 아직 실행 중인가요? 다시 시도하는 중..."
+    },
+    "tablet_no_tabs": {
+      "ht": "",
+      "at": "켜진 서랍 탭이 없습니다. Smart Citizen의 오버레이 탭에서 켜세요."
+    },
+    "tablet_fullscreen": {
+      "ht": "",
+      "at": "전체 화면"
+    },
+    "tablet_zoom_in": {
+      "ht": "",
+      "at": "확대"
+    },
+    "tablet_zoom_out": {
+      "ht": "",
+      "at": "축소"
     }
   },
   "overlay": {
-    "title": {
-      "ht": "",
-      "at": "Smart Citizen 오버레이"
-    },
     "desc": {
       "ht": "",
-      "at": "Star Citizen 위에 표시되는 창입니다. 채굴 스캔 해독기와 설계도 서랍이 있습니다. 게임은 테두리 없는 창 모드로 실행하세요. 오버레이는 화면과 Game.log만 읽고, 어떤 창이 맨 앞에 있는지와 포인터가 보이는지를 Windows에 묻고, 서랍 단축키를 설정하면 그 키와 Ctrl, Alt, Shift, Win 키가 눌려 있는지도 묻습니다. 게임 프로세스에는 절대 손대지 않습니다."
+      "at": "오버레이는 Star Citizen 위에 표시되는 몇 개의 단순한 창입니다. 화면, Game.log, 게임에 저장된 창 모드를 읽습니다. 공식 텔레메트리 데이터는 사용하도록 설정했을 때만 읽습니다. 게임 조작을 사용하도록 설정하면, 사용한 조작을 공식 텔레메트리를 통해 게임에 보냅니다. 게임이 어느 화면에 있는지, 어떤 창이 맨 앞에 있는지, 마우스 포인터가 보이는지 Windows에 확인합니다. 서랍 단축키를 설정하면 그 키와 Ctrl, Alt, Shift, Win 키가 눌려 있는지도 확인합니다. 게임 프로세스는 절대 건드리지 않습니다."
+    },
+    "safety": {
+      "ht": "",
+      "at": "게임 조작을 사용하도록 설정하지 않는 한, 오버레이는 화면, Game.log, 공식 텔레메트리만 읽습니다. 공식 텔레메트리 외에는 게임과 직접 상호작용하지 않습니다."
+    },
+    "safety_more": {
+      "ht": "",
+      "at": "자세히"
     },
     "start_btn": {
       "ht": "",
@@ -5236,17 +6028,57 @@
       "ht": "",
       "at": "오버레이 중지"
     },
-    "scan_group": {
+    "start_when": {
       "ht": "",
-      "at": "스캔 해독기"
+      "at": "자동 시작"
     },
-    "drawer_group": {
+    "start_manual": {
       "ht": "",
-      "at": "서랍"
+      "at": "끄기"
     },
-    "blueprint_watch_group": {
+    "start_app": {
       "ht": "",
-      "at": "Game.log의 설계도"
+      "at": "Smart Citizen과 함께"
+    },
+    "start_game": {
+      "ht": "",
+      "at": "Star Citizen과 함께"
+    },
+    "start_when_hint": {
+      "ht": "",
+      "at": "Smart Citizen이 실행 중이어야 합니다. Star Citizen과 함께를 선택하면 오버레이가 게임과 함께 시작되고 게임을 종료하면 닫힙니다."
+    },
+    "status_off": {
+      "ht": "",
+      "at": "오버레이가 꺼져 있습니다"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "오버레이가 실행 중입니다"
+    },
+    "status_on_screen": {
+      "ht": "",
+      "at": "오버레이가 {screen}에서 실행 중입니다"
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "오버레이가 켜져 있으며 Star Citizen을 기다리는 중입니다"
+    },
+    "status_not_borderless": {
+      "ht": "",
+      "at": "Star Citizen이 테두리 없음(Borderless)으로 설정되어 있지 않습니다. 게임에서 오버레이가 보이지 않으면 게임의 그래픽 설정에서 창 모드를 테두리 없음(Borderless)으로 바꾸세요."
+    },
+    "shows_group": {
+      "ht": "",
+      "at": "오버레이 기능"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "대상 광물"
+    },
+    "looks_group": {
+      "ht": "",
+      "at": "미리 보기"
     },
     "telemetry_group": {
       "ht": "",
@@ -5256,13 +6088,89 @@
       "ht": "",
       "at": "채굴 스캔 해독기"
     },
+    "scan_decoder_about": {
+      "ht": "",
+      "at": "스캔 신호를 읽어 숫자 아래에 매장지의 종류와 개수를 표시합니다."
+    },
+    "scan_decoder_about_tab": {
+      "ht": "",
+      "at": "스캔 신호를 읽고 매장지의 종류와 개수를 광물 탭에 표시합니다."
+    },
+    "result_place": {
+      "ht": "",
+      "at": "결과 표시"
+    },
+    "result_place_hud": {
+      "ht": "",
+      "at": "HUD에"
+    },
+    "result_place_tab": {
+      "ht": "",
+      "at": "광물 탭"
+    },
+    "result_place_both": {
+      "ht": "",
+      "at": "둘 다"
+    },
+    "result_place_hint": {
+      "ht": "",
+      "at": "스캔 결과를 어디에 표시할지 선택합니다. 광물 탭을 분리하면 다른 화면에서 읽을 수 있습니다."
+    },
+    "set_scan_area": {
+      "ht": "",
+      "at": "스캔 영역 설정…"
+    },
+    "set_scan_area_hint": {
+      "ht": "",
+      "at": "화면에 상자를 엽니다. 게임에서 스캔 숫자 위로 끌어다 놓으면 해독기가 그곳을 읽고 그곳에 표시합니다. 화면 크기, 함선, 시야각 때문에 숫자가 다른 곳에 나타날 때 사용하세요."
+    },
+    "reset_scan_area": {
+      "ht": "",
+      "at": "스캔 영역 재설정"
+    },
+    "reset_scan_area_hint": {
+      "ht": "",
+      "at": "스캔 영역을 기본 위치로 되돌립니다."
+    },
+    "watching": {
+      "ht": "",
+      "at": "대상 광물:"
+    },
+    "watching_none": {
+      "ht": "",
+      "at": "선택 안 함"
+    },
+    "watching_more": {
+      "ht": "",
+      "at": "{names} 외 {count}개"
+    },
+    "watch_choose": {
+      "ht": "",
+      "at": "선택…"
+    },
+    "watch_title": {
+      "ht": "",
+      "at": "대상 광물"
+    },
+    "watch_hint": {
+      "ht": "",
+      "at": "이 중 하나를 스캔하면 알림을 받습니다."
+    },
+    "watch_search": {
+      "ht": "",
+      "at": "검색"
+    },
+    "watch_clear": {
+      "ht": "",
+      "at": "모두 지우기"
+    },
     "scan_decoder_hint": {
       "ht": "",
       "at": "레이더 아래의 스캔 신호를 읽고 그 아래에 매장지 종류와 개수를 표시합니다."
     },
     "label_size": {
       "ht": "",
-      "at": "스캔 글자 크기:"
+      "at": "스캔 글자 크기"
     },
     "size_small": {
       "ht": "",
@@ -5280,17 +6188,13 @@
       "ht": "",
       "at": "아주 크게"
     },
-    "alerts_title": {
-      "ht": "",
-      "at": "관심 광물이나 인양물이 스캔되면:"
-    },
     "alert_glow": {
       "ht": "",
       "at": "빛나기"
     },
     "alert_glow_hint": {
       "ht": "",
-      "at": "라벨이 보이는 동안 주위가 맥박치듯 빛납니다."
+      "at": "스캔 글자 주위에 깜박이는 빛을 더합니다."
     },
     "alert_flash": {
       "ht": "",
@@ -5298,7 +6202,7 @@
     },
     "alert_flash_hint": {
       "ht": "",
-      "at": "대상을 처음 읽으면 라벨이 세 번 깜박입니다."
+      "at": "대상 광물을 처음 스캔하면 스캔 글자가 세 번 깜박입니다."
     },
     "alert_color": {
       "ht": "",
@@ -5306,7 +6210,7 @@
     },
     "alert_color_hint": {
       "ht": "",
-      "at": "라벨 글자가 밝은 초록색이 됩니다."
+      "at": "스캔 글자를 밝은 녹색으로 바꿉니다."
     },
     "alert_bigger": {
       "ht": "",
@@ -5314,7 +6218,7 @@
     },
     "alert_bigger_hint": {
       "ht": "",
-      "at": "라벨 글자가 1.5배 커집니다."
+      "at": "스캔 글자를 50% 크게 합니다."
     },
     "alert_sound": {
       "ht": "",
@@ -5322,11 +6226,7 @@
     },
     "alert_sound_hint": {
       "ht": "",
-      "at": "대상을 처음 읽으면 선택한 소리가 울립니다."
-    },
-    "alert_sound_choice": {
-      "ht": "",
-      "at": "알림 소리:"
+      "at": "대상 광물을 처음 스캔하면 선택한 소리를 재생합니다."
     },
     "sound_default": {
       "ht": "",
@@ -5394,63 +6294,79 @@
     },
     "sound_preview": {
       "ht": "",
-      "at": "미리 듣기"
+      "at": "테스트"
     },
     "sound_preview_hint": {
       "ht": "",
-      "at": "선택한 소리를 재생합니다. Windows 소리는 Windows 소리 구성표를 따르므로 그곳에서 (없음)으로 설정된 소리는 울리지 않습니다."
+      "at": "선택한 소리를 재생합니다. Windows 소리는 Windows 소리 구성표를 따르므로 그곳에서 (없음)으로 설정된 소리는 나지 않습니다."
     },
     "live_blueprint_watch": {
       "ht": "",
       "at": "새 설계도를 보유로 표시"
     },
+    "live_blueprint_watch_about": {
+      "ht": "",
+      "at": "오버레이가 실행되는 동안 자동으로 업데이트됩니다"
+    },
     "live_blueprint_watch_hint": {
       "ht": "",
-      "at": "오버레이가 실행되는 동안 게임에서 받은 설계도를 Game.log에서 읽어 보유로 표시합니다."
+      "at": "오버레이가 실행되는 동안 Game.log에서 새 설계도를 읽어 보유로 표시합니다."
     },
     "drawer": {
       "ht": "",
       "at": "오버레이 서랍"
     },
+    "drawer_about": {
+      "ht": "",
+      "at": "화면 가장자리에 고정된 서랍입니다. 끄면 서랍과 그 항목이 숨겨집니다."
+    },
     "drawer_hint": {
       "ht": "",
-      "at": "화면 가장자리에 붙는 서랍이며, 위치는 아래에서 고릅니다. 끄면 서랍과 모든 섹션이 숨겨집니다."
+      "at": "화면 가장자리에 있는 서랍입니다. 위치는 미리 보기에서 선택하세요. 끄면 서랍과 모든 탭이 숨겨집니다."
     },
     "drawer_minerals": {
       "ht": "",
       "at": "광물"
     },
+    "drawer_minerals_about": {
+      "ht": "",
+      "at": "광물 위치와 대상 광물"
+    },
     "drawer_minerals_hint": {
       "ht": "",
-      "at": "광물 이름을 입력하면 산지를 성계별로, 장소를 입력하면 그곳의 광물을 보여 줍니다."
+      "at": "광물을 검색하면 어디서 나는지, 장소를 검색하면 그곳의 광물을 볼 수 있습니다."
     },
     "drawer_crafting": {
       "ht": "",
       "at": "제작"
     },
+    "drawer_crafting_about": {
+      "ht": "",
+      "at": "보유한 설계도, 아이템 재료, 제작 주문"
+    },
     "drawer_crafting_hint": {
       "ht": "",
-      "at": "설계도, 검색, 제작하기: 보유한 설계도를 체크하고, 아이템에 필요한 재료를 찾아보고, 제작 주문을 만듭니다. DataForge 추출이 필요합니다."
+      "at": "보유한 설계도를 체크하고, 아이템에 필요한 것을 검색하고, 제작 주문을 만드세요. DataForge 추출이 필요합니다."
     },
     "drawer_finder": {
       "ht": "",
       "at": "아이템 찾기"
     },
+    "drawer_finder_about": {
+      "ht": "",
+      "at": "아이템과 함선의 상점과 가격"
+    },
     "drawer_finder_hint": {
       "ht": "",
-      "at": "아이템을 입력하면 어떤 상점이 팔고, 어디에 있으며, 가격이 얼마인지 볼 수 있습니다. 상점 데이터는 인터넷을 통해 UEX에서 가져오며 플레이어가 제보한 것입니다."
+      "at": "아이템이나 함선을 검색하면 판매하는 상점과 가격을 볼 수 있습니다. 상점 데이터는 인터넷을 통해 UEX에서 가져오며 플레이어가 제보한 것입니다."
     },
-    "drawer_position": {
+    "transparency": {
       "ht": "",
-      "at": "서랍 위치:"
+      "at": "투명도"
     },
-    "panel_opacity": {
+    "transparency_hint": {
       "ht": "",
-      "at": "패널 불투명도:"
-    },
-    "panel_opacity_hint": {
-      "ht": "",
-      "at": "게임 위에 표시되는 서랍과 분리된 탭의 불투명한 정도입니다. 어떤 값에서도 글자는 선명하게 유지됩니다."
+      "at": "게임 위에서 서랍과 별도 창이 얼마나 투명한지 정합니다. 글자는 어떤 설정에서도 선명합니다."
     },
     "panel_opacity_value": {
       "ht": "",
@@ -5490,7 +6406,31 @@
     },
     "drawer_hotkey": {
       "ht": "",
-      "at": "서랍 단축키:"
+      "at": "서랍 단축키"
+    },
+    "hotkey_placeholder": {
+      "ht": "",
+      "at": "클릭해서 단축키 설정"
+    },
+    "show_sample": {
+      "ht": "",
+      "at": "오버레이 미리 보기"
+    },
+    "hide_sample": {
+      "ht": "",
+      "at": "미리 보기 숨기기({seconds}초)"
+    },
+    "show_sample_hint": {
+      "ht": "",
+      "at": "스캔 결과와 서랍을 게임에서와 똑같이 10초 동안 화면에 표시합니다. Star Citizen을 실행할 필요는 없습니다."
+    },
+    "telemetry_summary_off": {
+      "ht": "",
+      "at": "꺼짐. 켜면 함선과 플레이어 텔레메트리가 표시됩니다."
+    },
+    "telemetry_summary_on": {
+      "ht": "",
+      "at": "켜짐. 오버레이가 실행되는 동안 업데이트됩니다."
     },
     "drawer_hotkey_clear": {
       "ht": "",
@@ -5498,59 +6438,119 @@
     },
     "drawer_hotkey_hint": {
       "ht": "",
-      "at": "게임 중에 서랍을 마지막으로 쓴 섹션으로 열고 닫습니다. 게임 중에 마우스로 쓰려면 지금처럼 F를 누르고 있으세요. 칸을 클릭한 다음 Alt+8처럼 키를 함께 누르세요. Star Citizen도 이 키를 그대로 받으므로 게임에서 쓰지 않는 조합을 고르세요."
+      "at": "게임에서 서랍을 열고 닫습니다. 상자를 클릭한 다음 Alt+8처럼 키를 함께 누르세요. Star Citizen도 이 키를 받으므로 게임에서 쓰지 않는 키를 고르세요. 마우스를 쓰려면 여전히 F를 누르고 있어야 합니다."
     },
     "hotkey_taken": {
       "ht": "",
-      "at": "Windows가 이 단축키를 거부했습니다. 다른 프로그램이 이미 쓰고 있을 수 있으니 다른 키를 고르세요."
+      "at": "이 단축키는 사용할 수 없습니다. 다른 프로그램이 쓰고 있을 수 있습니다. 다른 키를 시도해 보세요."
     },
     "hotkey_unsupported": {
       "ht": "",
-      "at": "이것은 단축키로 쓸 수 없습니다. Ctrl, Alt 또는 Win을 누른 채 영문자, 숫자, 기호, Space, Tab 또는 이동 키(화살표, Home, End, Page Up/Down, Insert, Delete)를 누르세요. Shift를 더해도 됩니다. F 키나 Pause는 단독으로도 쓸 수 있습니다."
+      "at": "이것은 단축키로 쓸 수 없습니다. Ctrl, Alt 또는 Win을 영문자, 숫자, 기호, Space, Tab 또는 이동 키와 함께 쓰세요. Shift는 선택 사항입니다. F 키나 Pause는 단독으로도 쓸 수 있습니다."
     },
     "drawer_commodity": {
       "ht": "",
       "at": "상품"
     },
+    "drawer_commodity_about": {
+      "ht": "",
+      "at": "화물을 사고팔 수 있는 곳과 최고의 무역 경로"
+    },
     "drawer_commodity_hint": {
       "ht": "",
-      "at": "상품을 입력하면 사고팔 곳과 최고의 무역 경로가 표시됩니다. 가격은 인터넷을 통해 UEX에서 가져오며 플레이어가 보고한 것입니다."
+      "at": "상품을 검색하면 사고팔 수 있는 곳과 최고의 무역 경로를 볼 수 있습니다. 가격은 인터넷을 통해 UEX에서 가져오며 플레이어가 제보한 것입니다."
     },
     "drawer_layouts": {
       "ht": "",
       "at": "레이아웃"
     },
+    "drawer_layouts_about": {
+      "ht": "",
+      "at": "저장한 레이아웃 사이를 전환합니다"
+    },
+    "place_drawer": {
+      "ht": "",
+      "at": "고정됨"
+    },
+    "place_window": {
+      "ht": "",
+      "at": "분리됨"
+    },
+    "place_hint": {
+      "ht": "",
+      "at": "별도 창은 다른 화면을 포함해 어디에나 둘 수 있습니다. 제목을 끌어 옮기고, X를 클릭하면 서랍으로 되돌아갑니다."
+    },
+    "needs_telemetry": {
+      "ht": "",
+      "at": "게임 텔레메트리 필요"
+    },
+    "needs_telemetry_hint": {
+      "ht": "",
+      "at": "게임 텔레메트리 설정으로 이동합니다."
+    },
+    "needs_controls": {
+      "ht": "",
+      "at": "게임 조작 필요"
+    },
+    "advanced_telemetry": {
+      "ht": "",
+      "at": "오버레이에서 태블릿 탭 사용"
+    },
+    "advanced_telemetry_hint": {
+      "ht": "",
+      "at": "사용하도록 설정하면 함선, 조작, 플레이어 대신 태블릿 보기의 탭을 오버레이에서 사용할 수 있습니다."
+    },
+    "advanced_on": {
+      "ht": "",
+      "at": "새 탭으로 대체됨"
+    },
+    "picture_hint": {
+      "ht": "",
+      "at": "원 중 하나를 클릭해 서랍 위치를 선택하세요. 그림을 클릭하면 크게 볼 수 있습니다."
+    },
+    "picture_enlarge": {
+      "ht": "",
+      "at": "그림을 클릭하면 크게 볼 수 있습니다."
+    },
     "drawer_layouts_hint": {
       "ht": "",
-      "at": "분리된 탭의 레이아웃을 저장하고 사용하는 탭입니다."
+      "at": "별도 창에 있는 탭의 레이아웃을 저장하고 불러옵니다."
     },
     "item_tags": {
       "ht": "",
-      "at": "Tag Builder 태그 표시"
+      "at": "태그 빌더 태그 표시"
     },
     "item_tags_hint": {
       "ht": "",
-      "at": "제작에서 아이템 이름을 게임에 표시되는 대로 Tag Builder 태그와 함께 보여 줍니다. 검색에서도 태그 텍스트를 찾습니다."
+      "at": "제작의 아이템 이름을 게임에서와 똑같이 태그 빌더 태그와 함께 표시합니다. 태그로도 검색할 수 있습니다."
     },
     "layouts_group": {
       "ht": "",
-      "at": "분리된 탭 레이아웃"
+      "at": "저장된 레이아웃"
+    },
+    "layouts_summary_none": {
+      "ht": "",
+      "at": "저장된 항목 없음"
+    },
+    "layouts_summary": {
+      "ht": "",
+      "at": "{count}개 저장됨"
     },
     "layouts_hint": {
       "ht": "",
-      "at": "서랍의 탭을 누른 채 서랍 밖으로 끌어내면 자체 창이 생깁니다. 창 제목을 서랍으로 다시 끌어오거나 X를 누르면 되돌아갑니다. 게임 화면에서는 창이 게임 위에 떠 있고, 다른 화면에서는 일반 창입니다. 창 위치를 레이아웃으로 저장한 다음 여기나 서랍의 레이아웃 탭에서 전환하세요. 레이아웃은 이 PC에 저장됩니다."
+      "at": "탭을 서랍 밖으로 끌어내면 별도 창이 되고, 다시 끌어오거나 X를 클릭하면 서랍으로 되돌아갑니다. 창은 게임 위나 다른 화면에 둘 수 있습니다. 창 위치를 레이아웃으로 저장한 다음 여기나 서랍의 레이아웃 탭에서 전환하세요. 레이아웃은 내보내지 않는 한 이 PC에만 남습니다."
     },
     "layouts_empty": {
       "ht": "",
-      "at": "저장된 레이아웃이 아직 없습니다."
+      "at": "저장된 레이아웃 없음"
     },
     "layout_use": {
       "ht": "",
-      "at": "사용"
+      "at": "불러오기"
     },
     "layout_save_as": {
       "ht": "",
-      "at": "현재 상태 저장…"
+      "at": "현재 레이아웃 저장…"
     },
     "layout_rename": {
       "ht": "",
@@ -5586,7 +6586,7 @@
     },
     "arrange_on": {
       "ht": "",
-      "at": "정렬할 화면"
+      "at": "탭을 정렬할 화면"
     },
     "arrange_as": {
       "ht": "",
@@ -5594,19 +6594,27 @@
     },
     "arrange_now": {
       "ht": "",
-      "at": "지금 정렬"
+      "at": "정렬"
     },
     "put_all_back": {
       "ht": "",
-      "at": "모든 탭 되돌리기"
+      "at": "탭 재설정"
     },
     "read_telemetry": {
       "ht": "",
-      "at": "게임 텔레메트리 읽기"
+      "at": "게임 텔레메트리 사용"
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "기본값은 꺼짐입니다. Star Citizen 5.0에서는 게임 옵션의 FOIP에서 Game Telemetry도 켜세요(Actions는 꺼 둬도 됩니다). Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 게임의 user.cfg에 세 줄을 추가하고, 끄면 그 줄을 지웁니다. 변경한 뒤에는 Star Citizen을 다시 시작하세요. Smart Citizen은 데이터를 읽기만 하고 게임에 아무것도 보내지 않습니다. 켜면 함선, 플레이어, 정보 탭도 켜집니다."
+      "at": "사용하도록 설정하면 Smart Citizen이 함선과 플레이어 텔레메트리를 표시할 수 있습니다. 더 많은 텔레메트리를 보려면 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Debug Info\"도 켜세요. Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 텔레메트리를 켜기 위해 게임의 user.cfg에 세 줄을 추가하며, 끄면 제거합니다. 설정을 바꾼 뒤에는 Star Citizen을 다시 시작하세요. 텔레메트리를 켜면 함선, 플레이어, 정보 탭도 켜집니다."
+    },
+    "game_controls": {
+      "ht": "",
+      "at": "게임 조작 사용"
+    },
+    "game_controls_hint": {
+      "ht": "",
+      "at": "사용하도록 설정하면 함선, 채광, 인양, 1인칭 조작을 오버레이에서 할 수 있습니다. 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Actions\"도 켜세요. Smart Citizen은 사용자가 조작할 때만 전송합니다. 게임 조작을 켜면 조작 탭도 켜집니다."
     },
     "telemetry_status": {
       "ht": "",
@@ -5618,27 +6626,67 @@
     },
     "drawer_ship": {
       "ht": "",
-      "at": "함선"
+      "at": "함선 텔레메트리"
+    },
+    "drawer_ship_about": {
+      "ht": "",
+      "at": "실드, 선체, 연료, 속도"
     },
     "drawer_ship_hint": {
       "ht": "",
-      "at": "텔레메트리로 보는 함선: 속도, 보호막, 선체, 연료, 경고등, 전원. '게임 텔레메트리 읽기'가 필요합니다."
+      "at": "함선의 속도, 실드, 선체, 연료, 경고등, 전력을 표시합니다. 게임 텔레메트리가 필요합니다."
+    },
+    "drawer_controls": {
+      "ht": "",
+      "at": "조작"
+    },
+    "drawer_controls_about": {
+      "ht": "",
+      "at": "함선, 채광, 인양, 1인칭 조작"
+    },
+    "drawer_controls_hint": {
+      "ht": "",
+      "at": "함선, 채광, 인양, 1인칭 조작을 사용합니다. 게임 조작이 필요합니다."
+    },
+    "drawer_flight_hint": {
+      "ht": "",
+      "at": "속도, 고도, 방향, 실드, 선체, 연료, 무기, 경고등, 퀀텀 드라이브와 랜딩 기어, 문, 도킹, 전원, 비행 보조, 사격 설정."
+    },
+    "drawer_mining_hint": {
+      "ht": "",
+      "at": "스캔 해독기의 마지막 결과, 채광 레이저 조작, 스캔."
+    },
+    "drawer_salvage_hint": {
+      "ht": "",
+      "at": "인양 도구 조작, 실드, 전원."
+    },
+    "drawer_foot_hint": {
+      "ht": "",
+      "at": "생체 신호, 추적 중인 계약, 1인칭 조작, 감정 표현."
     },
     "drawer_player": {
       "ht": "",
-      "at": "플레이어"
+      "at": "플레이어 텔레메트리"
+    },
+    "drawer_player_about": {
+      "ht": "",
+      "at": "지갑, 위치, 생체 신호"
     },
     "drawer_player_hint": {
       "ht": "",
-      "at": "텔레메트리로 보는 나: 지갑, 위치, 생체 신호, 주변 환경. '게임 텔레메트리 읽기'가 필요합니다."
+      "at": "지갑, 위치, 생체 신호, 주변 환경을 표시합니다. 게임 텔레메트리가 필요합니다."
     },
     "drawer_info": {
       "ht": "",
       "at": "정보"
     },
+    "drawer_info_about": {
+      "ht": "",
+      "at": "세계 시계, 이그제큐티브 격납고 타이머, FPS와 핑"
+    },
     "drawer_info_hint": {
       "ht": "",
-      "at": "게임 상태(FPS, 핑, 서버), Smart Citizen의 채널, 언어, 적용 상태, 데이터 경과 시간."
+      "at": "FPS, 핑, 서버, Smart Citizen의 채널, 언어, 적용 상태, 데이터가 얼마나 오래되었는지 표시합니다."
     },
     "passphrase_placeholder": {
       "ht": "",
@@ -5650,7 +6698,7 @@
     },
     "passphrase_hint": {
       "ht": "",
-      "at": "Star Citizen이 프로필의 암호 문구를 거부했습니다. 게임에서 옵션, FOIP를 열고 Passphrase를 복사해 여기에 붙여넣으세요."
+      "at": "Star Citizen이 게임 프로필의 암호 문구를 받아들이지 않았습니다. 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 암호 문구(Passphrase)를 복사해 여기에 붙여넣으세요."
     },
     "passphrase_from_profile": {
       "ht": "",
@@ -5658,15 +6706,11 @@
     },
     "passphrase_pasted": {
       "ht": "",
-      "at": "암호 문구: 여기에 붙여넣은 것"
+      "at": "암호 문구"
     },
     "choose_readings": {
       "ht": "",
       "at": "표시 항목 선택…"
-    },
-    "choose_readings_hint": {
-      "ht": "",
-      "at": "함선, 플레이어, 정보 탭에 표시할 항목을 고릅니다. 각 탭의 톱니바퀴도 같은 일을 합니다."
     },
     "choose_readings_title": {
       "ht": "",
@@ -5675,6 +6719,94 @@
     "choose_readings_close": {
       "ht": "",
       "at": "닫기"
+    },
+    "theme": {
+      "ht": "",
+      "at": "오버레이 테마"
+    },
+    "theme_hint": {
+      "ht": "",
+      "at": "오버레이의 색상과 제목 글꼴. '앱과 같게'는 앱의 테마를 사용합니다. 제조사 테마는 정보 탭에 로고를 추가합니다."
+    },
+    "theme_same_as_app": {
+      "ht": "",
+      "at": "앱과 같게"
+    },
+    "theme_follow_ship": {
+      "ht": "",
+      "at": "내 함선 따라가기"
+    },
+    "theme_follow_ship_hint": {
+      "ht": "",
+      "at": "앉아 있는 함선의 제조사를 사용합니다. 게임 텔레메트리가 필요합니다. 도보 중이거나 텔레메트리가 없으면 '함선 밖' 테마를 사용합니다."
+    },
+    "theme_not_in_ship": {
+      "ht": "",
+      "at": "함선 밖"
+    },
+    "theme_not_in_ship_hint": {
+      "ht": "",
+      "at": "'내 함선 따라가기'가 도보 중, 텔레메트리가 없을 때, 테마가 없는 제조사의 함선에서 사용하는 테마."
+    },
+    "theme_use_overlay_theme": {
+      "ht": "",
+      "at": "오버레이 테마"
+    },
+    "scale_with_window": {
+      "ht": "",
+      "at": "분리한 탭을 창 크기에 맞춰 확대"
+    },
+    "scale_with_window_hint": {
+      "ht": "",
+      "at": "분리한 탭과 태블릿 보기가 창을 채우도록 커집니다. 고정된 서랍은 그대로입니다."
+    },
+    "tablet_group": {
+      "ht": "",
+      "at": "태블릿 보기"
+    },
+    "tablet_view": {
+      "ht": "",
+      "at": "오버레이 탭을 태블릿, 휴대폰, 다른 PC에 표시"
+    },
+    "tablet_view_hint": {
+      "ht": "",
+      "at": "오버레이가 실행되는 동안 같은 네트워크의 태블릿, 휴대폰, 다른 PC 브라우저에서 서랍 탭을 열 수 있습니다."
+    },
+    "tablet_about": {
+      "ht": "",
+      "at": "같은 네트워크의 태블릿, 휴대폰, 다른 PC에서 코드를 스캔하거나 주소를 입력하세요. 이 네트워크의 누구나 열어서 서랍처럼 탭을 사용할 수 있습니다. 태블릿 보기에서 게임 조작을 사용하도록 설정하지 않으면 게임 조작은 사용할 수 없습니다. 처음에는 Windows가 개인 네트워크에서 Smart Citizen을 허용할지 물을 수 있습니다."
+    },
+    "tablet_controls": {
+      "ht": "",
+      "at": "태블릿 보기에서 게임 조작 사용"
+    },
+    "tablet_controls_hint": {
+      "ht": "",
+      "at": "사용하도록 설정하면 태블릿, 휴대폰, 다른 PC에서 터치나 마우스로 게임 조작을 사용할 수 있습니다. 그러면 이 네트워크의 누구나 사용할 수 있습니다. 게임 텔레메트리 섹션의 \"게임 조작 사용\"이 필요합니다."
+    },
+    "tablet_copy": {
+      "ht": "",
+      "at": "주소 복사"
+    },
+    "tablet_qr_hint": {
+      "ht": "",
+      "at": "태블릿이나 휴대폰 카메라를 이 코드에 비추면 탭이 열립니다."
+    },
+    "tablet_watching": {
+      "ht": "",
+      "at": "연결된 기기: {count}"
+    },
+    "tablet_summary_off": {
+      "ht": "",
+      "at": "꺼짐"
+    },
+    "tablet_failed": {
+      "ht": "",
+      "at": "태블릿 페이지를 시작할 수 없습니다: {error}"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "켜짐. 태블릿 페이지는 오버레이와 함께 시작됩니다."
     }
   },
   "shader_cache": {

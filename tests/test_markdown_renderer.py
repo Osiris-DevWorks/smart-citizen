@@ -130,3 +130,10 @@ class TestMarkdownImages:
     def test_a_link_beside_an_image_still_links(self):
         html = markdown_to_html("![pic](a.png) and [site](https://example.com)")
         assert '<img src="a.png"' in html and '<a href="https://example.com">site</a>' in html
+
+
+def test_a_picture_alone_keeps_single_line_height():
+    """A paragraph holding only a picture leaves no picture-tall gap under it."""
+    html = markdown_to_html('<img src="file:///a.png" alt="a" width="480">\n\nText')
+    assert '<p style="line-height: 100%;"><img' in html
+    assert "<p>Text</p>" in html

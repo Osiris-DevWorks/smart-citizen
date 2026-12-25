@@ -8,7 +8,7 @@ Smart Citizen ist ein **inoffizielles Community-Werkzeug** für Star Citizen. Es
 
 **Star Citizen®**, **Roberts Space Industries®** und **Cloud Imperium®** sind eingetragene Marken der Cloud Imperium Rights LLC und der Cloud Imperium Rights Ltd. Alle Star-Citizen-Spieldaten, einschließlich des Inhalts von `Data.p4k`, Schiffs- und Komponentenmodelle, Gegenstandsnamen, Missionstext und Hintergrundgeschichte, sind geistiges Eigentum der Cloud Imperium Rights LLC.
 
-Smart Citizen verbreitet keine Inhalte von CIG oder RSI weiter. Die App liest Dateien aus **deiner eigenen lizenzierten Star-Citizen-Installation** auf deinem lokalen Rechner und schreibt benutzerdefinierte Strings zurück in dieselbe Installation. Kein CIG-eigener Inhalt verlässt deinen Computer über Smart Citizen.
+Abgesehen von den Schiffsbildern und Herstellerlogos, die das Overlay zeigt (siehe *Gebündelte Drittanbieter-Software*), verbreitet Smart Citizen keine Inhalte von CIG oder RSI weiter. Die App liest Dateien aus **deiner eigenen lizenzierten Star-Citizen-Installation** auf deinem lokalen Rechner und schreibt benutzerdefinierte Strings zurück in dieselbe Installation. Kein CIG-eigener Inhalt verlässt deinen Computer über Smart Citizen.
 
 ## Smart-Citizen-Lizenz
 
@@ -23,7 +23,10 @@ Smart Citizen liefert die folgende Drittanbieter-Software in seinem Installation
 - **unp4k / unforge** — Mitgeliefert unter `assets/unp4k/` als `unp4k.exe` und `unforge.exe`. Osiris DevWorks liefert einen eigenen Fork ([odw-fast-unp4k](https://github.com/Osiris-DevWorks/odw-fast-unp4k)) des ursprünglichen Projekts [dolkensp/unp4k](https://github.com/dolkensp/unp4k) mit paralleler Extraktion und Leistungsverbesserungen. Wird verwendet, um `Data.p4k` zu entpacken und DataForge-Entitätsdateien in XML zu konvertieren. Lizenziert unter der **MIT-Lizenz**.
 - **PyQt6** — Oberflächen-Framework von Riverbank Computing. Verwendet unter der **GNU General Public License v3 (GPL-3.0)** für nicht-kommerzielle Verbreitung; eine kommerzielle Lizenzierung ist ebenfalls von Riverbank erhältlich. Smart Citizen ist ein kostenloses, quelloffenes Community-Werkzeug und erfüllt die Bedingungen der GPL-3.0.
 - **lxml** — XML-Parsing-Bibliothek von lxml.de. Verwendet unter der **BSD-3-Clause-Lizenz**.
-- **grpcio** — gRPC-Bibliothek der gRPC Authors. Verwendet unter der **Apache License 2.0**, nur um den eigenen Telemetrie-Feed des Spiels zu lesen, wenn du ihn einschaltest.
+- **grpcio** — gRPC-Bibliothek der gRPC Authors. Verwendet unter der **Apache License 2.0**, nur für den eigenen Telemetrie-Feed des Spiels, wenn du ihn einschaltest.
+- **Schriften der Overlay-Designs**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One und Teko, enthalten in `assets/fonts/makers/` für die Designs der Schiffshersteller. Jede steht unter der **SIL Open Font License 1.1**, mit ihrem Lizenztext daneben. Die Namen und Logos der Hersteller in diesen Designs sind Star-Citizen-Marken von Cloud Imperium Rights LLC und werden hier als Fan-Inhalt genutzt.
+- **segno** — QR-Code-Bibliothek von Lars Heuer. Verwendet unter der **BSD-3-Clause-Lizenz**, nur um den QR-Code der Tablet-Ansicht im Overlay-Tab zu zeichnen.
+- **Schiffsansichten von oben**: die Bilder jedes Schiffs von oben, die der Schiff-Tab des Overlays in seiner Schildanzeige zeichnet, mitgeliefert unter `assets/ship_tops/`. Schiffsrenders mit freundlicher Genehmigung von [Starjump Fleetviewer](https://hangar.link/fleet/canvas), über Battlestations von Osiris DevWorks. Die Schiffe sind Star-Citizen-Inhalte der Cloud Imperium Rights LLC, hier als Fan-Inhalte verwendet.
 
 Die Python-Standardbibliothek und andere von PyInstaller mitgelieferte Laufzeitabhängigkeiten unterliegen ihren eigenen Lizenzen; siehe die Python Software Foundation License unter [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
 
@@ -39,7 +42,7 @@ Alles. Deine Lokalisierungsbearbeitungen, Sicherungen, Anwendungseinstellungen u
 - **Benutzerbearbeitungen + Sicherungen** — standardmäßig `Dokumente\Smart Citizen\{Kanal}\` (konfigurierbar im Konfiguration-Tab; der portable Build verwendet stattdessen `<exe-Verzeichnis>\data\`).
 - **DataForge-XML-Cache** — `%LOCALAPPDATA%\Smart Citizen\{Kanal}\cache\dataforge\`.
 - **Absturzprotokolle + manuelle Protokollexporte** — `Dokumente\Smart Citizen\logs\` (oder das portable Äquivalent), nur geschrieben, wenn die App abstürzt oder du im Protokoll-Tab auf *Exportieren* klickst.
-- **Smart Sync** — nur, wenn du es einschaltest. Smart Citizen schreibt deine besessenen Blaupausen, Textänderungen und Einstellungen in den Ordner, den du im Config-Tab wählst, und liest dort die Dateien deiner anderen PCs. Ist dieser Ordner ein Cloud-Ordner (OneDrive, Dropbox, Google Drive), kopiert dieser Dienst die Dateien; Smart Citizen selbst sendet nichts.
+- **Smart Sync** — nur, wenn du es einschaltest. Smart Citizen schreibt deine besessenen Blaupausen, Textänderungen und Einstellungen in den Ordner, den du im Konfiguration-Tab wählst, und liest dort die Dateien deiner anderen PCs. Ist dieser Ordner ein Cloud-Ordner (OneDrive, Dropbox, Google Drive), kopiert dieser Dienst die Dateien; Smart Citizen selbst sendet nichts.
 
 ### Was über das Netzwerk läuft
 
@@ -56,14 +59,19 @@ Smart Citizen stellt ausgehende Netzwerkanfragen nur in sechs Fällen:
 
 Das Overlay ist aus, bis du es startest. Während es läuft, bleibt alles, was es liest, auf deinem Computer:
 
-- **Bildschirm** — es nimmt einen kleinen Bereich um die Anzeige des Bergbau-Scanners auf, um die Signalzahl zu lesen. Die Aufnahmen werden im Speicher gelesen und nicht gespeichert.
+- **Bildschirm** — es nimmt einen kleinen Bereich um die Anzeige des Bergbau-Scanners auf, um die Signalzahl zu lesen. **Automatisch erkennen** im Fenster „Bereich festlegen“ sucht die Zahl auf dem ganzen Bildschirm. Die Aufnahmen werden im Speicher gelesen und nicht gespeichert.
 - **Game.log** — es liest das Log von Star Citizen, um Baupläne zu finden, die du erhältst.
-- **Windows** — es fragt Windows, welches Fenster im Vordergrund ist und ob der Mauszeiger sichtbar ist, damit die Schublade deine Klicks beim Zielen zum Spiel durchlässt.
+- **Windows** — es fragt Windows, welches Fenster im Vordergrund ist und ob der Mauszeiger sichtbar ist, damit die Schublade deine Klicks beim Zielen zum Spiel durchlässt. Es fragt auch, auf welchem Bildschirm das Spiel ist. Das fragt auch der Overlay-Tab, solange du ihn geöffnet hast, und **Autostart** mit Star Citizen, um zu sehen, wann das Spiel startet und beendet wird.
+- **Fenstermodus** — der Overlay-Tab liest den in deinem Spielprofil gespeicherten Fenstermodus, um dich zu warnen, wenn das Spiel nicht auf Randlos (Borderless) eingestellt ist.
 - **Tastenkürzel der Schublade** — nur wenn du eins festlegst. Während Star Citizen im Vordergrund ist, fragt es Windows, ob die Taste des Kürzels gedrückt ist, und die Tasten Strg, Alt, Umschalt und Win nur dann, wenn sie es ist. Es fragt nach keiner anderen Taste und empfängt nie, was du tippst.
 
-Es liest nie den Speicher des Spiels, hängt sich nie ins Spiel ein und schleust nichts ein, und es sendet nie Eingaben an das Spiel.
+Es liest nie den Speicher des Spiels, hängt sich nie ins Spiel ein und schleust nichts ein. Es sendet dem Spiel nichts, solange du nicht **Spielsteuerung aktivieren** einschaltest (siehe unten).
 
-**Spieltelemetrie lesen** im Overlay-Tab ist aus, bis du es einschaltest. Solange es an ist, fügt Smart Citizen der `user.cfg` von Star Citizen in jedem installierten Kanal drei Zeilen hinzu (Ausschalten nimmt sie wieder heraus), und während das Overlay läuft, liest es den Telemetrie-Feed, den das Spiel selbst auf diesem PC anbietet (127.0.0.1, Port 2942), um die Tabs Schiff, Spieler und Info der Schublade zu füllen. Es liest diesen Feed nur: Es sendet dem Spiel nie einen Befehl oder eine Eingabe, und nichts davon verlässt deinen Computer. In Star Citizen 5.0 liest es bei jeder Verbindung auch die Passphrase des Feeds aus deinem Spielprofil und schickt sie nur an das Spiel auf diesem PC. Eine im Overlay-Tab eingefügte Passphrase bleibt in den Einstellungen von Smart Citizen auf diesem PC und wird nie exportiert oder synchronisiert.
+**Spieltelemetrie aktivieren** im Overlay-Tab ist aus, bis du es einschaltest. Solange es an ist, fügt Smart Citizen der `user.cfg` von Star Citizen in jedem installierten Kanal drei Zeilen hinzu (Ausschalten nimmt sie wieder heraus), und während das Overlay läuft, liest es den Telemetrie-Feed, den das Spiel selbst auf diesem PC anbietet (127.0.0.1, Port 2942), um die Tabs Schiff, Spieler und Info der Schublade und die Tabs der Tablet-Ansicht zu füllen. Für sich allein liest es diesen Feed nur und sendet dem Spiel nie einen Befehl. Nichts, was es liest, verlässt deinen Computer, außer dem, was die **Tablet-Ansicht** in deinem eigenen Netzwerk zeigt. In Star Citizen 5.0 liest es bei jeder Verbindung auch die Passphrase des Feeds aus deinem Spielprofil und schickt sie nur an das Spiel auf diesem PC. Eine im Overlay-Tab eingefügte Passphrase bleibt in den Einstellungen von Smart Citizen auf diesem PC und wird nie exportiert oder synchronisiert.
+
+**Spielsteuerung aktivieren** im Overlay-Tab ist aus, bis du es einschaltest, und braucht außerdem **Game Telemetry Actions**, das du in den Optionen des Spiels selbst einschaltest. Solange es an ist, kannst du Schiffs-, Bergbau-, Bergungs- und First-Person-Steuerung über das Overlay nutzen, etwa Fahrwerk, Türen, Energie, Flughilfen, Feuereinstellungen, Landeanfragen, Andocken und den Start eines Quantensprungs. Smart Citizen sendet nur dann etwas, wenn du ein Bedienelement benutzt, nie von selbst, und nur über den Feed, den das Spiel auf diesem PC anbietet. Es sendet keine Tastendrücke und keine Mauseingaben, und es kann weder Waffen abfeuern noch den Schleudersitz oder die Selbstzerstörung auslösen.
+
+**Tablet-Ansicht** im Overlay-Tab ist aus, bis du sie einschaltest. Solange sie an ist und das Overlay läuft, stellt Smart Citizen die Tabs der Schublade als Webseite von diesem PC bereit (Port 8765 oder der nächste freie), nur für Tablets, Handys und andere PCs in deinem lokalen Netzwerk. Jeder in diesem Netzwerk kann die Seite öffnen, sehen, was die Schublade zeigt (bei eingeschalteter Spieltelemetrie auch dein Guthaben und deinen Ort), und sie wie die Schublade nutzen. Nichts geht ins Internet. Die Seite kann die Spielsteuerung nicht benutzen, solange du nicht auch **Spielsteuerung in der Tablet-Ansicht aktivieren** einschaltest, das aus ist, bis du es einschaltest. Solange es an ist, kann jeder in diesem Netzwerk sie benutzen.
 
 ### Was Smart Citizen **nicht** tut
 

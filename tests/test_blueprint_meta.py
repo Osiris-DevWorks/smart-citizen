@@ -21,6 +21,7 @@ from src.utils.blueprint_meta import (  # noqa: E402
     clean_mission_title,
     component_type_from_key,
     expand_class_full_word,
+    has_mission_list,
     parse_component_tag,
     size_from_key,
     strip_size_prefix,
@@ -324,6 +325,66 @@ def test_clean_mission_title_strips_reward_tags():
     raw = ("Salvager Needed (Lrg. Special Order) "
            "<EM4>[BP]</EM4> <EM4>[150 REP]</EM4>")
     assert clean_mission_title(raw) == "Salvager Needed (Lrg. Special Order)"
+
+
+@pytest.mark.parametrize("raw, name", [
+    # A code the game fills in reads as "…" inside a title.
+    ("Defend ~mission(Location) From Mercs", "Defend \u2026 From Mercs"),
+    ("~mission(TargetName) Wanted <EM4>[BP]</EM4>", "\u2026 Wanted"),
+    # A haul's route at the end is nothing but code, so it goes.
+    ("Small Cargo Haul - ~mission(Location|Address) > ~mission(Destination|Address)",
+     "Small Cargo Haul"),
+    ("Cargo Haul | to ~mission(Destination) <EM4>[BP]</EM4> <EM4>[150 REP]</EM4>", "Cargo Haul"),
+    ("Deliver \u2013 ~mission(Destination1), ~mission(Destination2)", "Deliver"),
+    # A title that is one contractor's code alone is named by its words.
+    ("~mission(Contractor|BlackBoxRecoverTitleEasy)", "Black Box Recover Easy"),
+    ("~mission(Contractor|DestroyProbeTitle) <EM4>[BP]</EM4>", "Destroy Probe"),
+    ("~mission(Contractor|RecoverItemTitle)", "Recover Item"),
+    # A dash or a "to" that belongs to the name stays.
+    ("Welcome to Pyro - Part 2", "Welcome to Pyro - Part 2"),
+    ("Crew Wanted\\nand a second line ~mission(Location)", "Crew Wanted"),
+    ("", ""),
+])
+def test_clean_mission_title_shows_no_game_code(raw, name):
+    assert clean_mission_title(raw) == name
+
+
+def test_the_generators_record_names_the_missions_the_keys_do_not():
+    """A title with several descriptions is keyed unlike them, so pairing the
+    keys named no mission: 132 of game 5.0's 785 blueprints had none."""
+    entries = [
+        _Entry("Covalex_HaulCargo_AToB_title", "Cargo Haul <EM4>[BP]</EM4>", "Missions"),
+        _Entry("Covalex_HaulCargo_AToB_desc_02",
+               "x\\n<EM4>POTENTIAL BLUEPRINTS</EM4>\\n- Balandin", "Missions"),
+        _Entry("M_Other_Title_001", "Other Job", "Missions"),
+        _Entry("M_Other_Desc_001",
+               "y\\n<EM4>POTENTIAL BLUEPRINTS</EM4>\\n- Balandin", "Missions"),
+    ]
+    record = {"Covalex_HaulCargo_AToB_title": ("Covalex_HaulCargo_AToB_desc_01",
+                                               "Covalex_HaulCargo_AToB_desc_02"),
+              "Not_Loaded_title": ("Covalex_HaulCargo_AToB_desc_02",)}
+    without = build_blueprint_metadata(entries)
+    assert without["Balandin"].missions == frozenset({"Other Job"})
+    with_it = build_blueprint_metadata(entries, title_descs=record)
+    assert with_it["Balandin"].missions == frozenset({"Other Job", "Cargo Haul"})
+
+
+def test_the_declared_blueprints_are_no_mission_list():
+    """They are there from the first load on, so a list that is not empty says
+    nothing about whether a generation has made the missions' ones."""
+    strings = [_Entry("item_Namebehr_rifle_ballistic_01", "P4-AR Rifle"),
+               _Entry("M_Job_Title_001", "Job", "Missions"),
+               _Entry("M_Job_Desc_001", "Go there.", "Missions")]
+    for entries in ([], strings):
+        meta = build_blueprint_metadata(entries)
+        assert len(meta) == len(MANUAL_BLUEPRINT_ITEMS) + len(DEFAULT_OWNED_BLUEPRINTS)
+        assert not has_mission_list(meta)
+    assert not has_mission_list({})
+    # One mission's list is enough, also one whose title nobody found.
+    for key in ("M_Job_Desc_001", "Unpaired_Desc"):
+        listed = _Entry(key, "x\\n<EM4>POTENTIAL BLUEPRINTS</EM4>\\n- P4-AR Rifle\\n- Balandin",
+                        "Missions")
+        assert has_mission_list(build_blueprint_metadata([*strings[:2], listed]))
 
 
 def _sample_entries():
