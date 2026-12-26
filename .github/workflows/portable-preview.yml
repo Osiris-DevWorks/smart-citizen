@@ -51,9 +51,18 @@ jobs:
     # Label gate. workflow_dispatch bypasses the label check entirely.
     # For pull_request, require the literal `build-portable` label present
     # on the PR.
+    # A release PR the owner's own action started (release/* of this repo
+    # into main) skips it: installer-preview.yml's signed build holds the
+    # signed portable zip. Keep this test the same as its `route` job's.
     if: >
+      !(github.event_name == 'pull_request' &&
+        github.repository == 'Osiris-DevWorks/smart-citizen' &&
+        github.triggering_actor == 'Osiris-DevWorks' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.base.ref == 'main' &&
+        startsWith(github.event.pull_request.head.ref, 'release/')) && (
       github.event_name == 'workflow_dispatch' ||
-      contains(github.event.pull_request.labels.*.name, 'build-portable')
+      contains(github.event.pull_request.labels.*.name, 'build-portable'))
     name: Build portable
     runs-on: windows-latest
     timeout-minutes: 30
