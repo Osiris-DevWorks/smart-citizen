@@ -170,6 +170,7 @@ def test_the_banner_spans_the_dialog_above_the_line(qapp):
     assert dlg.banner is not None
     assert dlg.banner.width() == dlg.width()
     assert dlg.banner.height() == round(dlg.width() / 3) + 4
+    dlg.close()     # deleteLater alone left it open, a modal box over the tests after it
     dlg.deleteLater()
 
 

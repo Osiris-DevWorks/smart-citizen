@@ -132,6 +132,7 @@ def _start_extraction() -> None:
     me._close_committed = False
     me._forge_worker = None
     me._job_running.return_value = False
+    me._extract_base_ini_first.return_value = False     # base.ini is there
     assert MainWindow._run_dataforge_extraction(me) is False
 
 
