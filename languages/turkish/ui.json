@@ -6648,6 +6648,14 @@
       "ht": "",
       "at": "Sağ alt"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Katman ekranı"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "Katmanın yerleştiği ekran, Oyunun ekranı Star Citizen'ı takip eder."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Çekmece kısayolu"

@@ -6648,6 +6648,14 @@
       "ht": "",
       "at": "Unten rechts"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Overlay-Bildschirm"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "Der Bildschirm, an dem das Overlay andockt, Bildschirm des Spiels folgt Star Citizen."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Tastenkürzel der Schublade"

@@ -18,7 +18,7 @@ import logging
 from typing import NamedTuple, Optional
 
 from PyQt6.QtCore import QEvent, QKeyCombination, QSize, Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QColor, QIcon, QKeySequence, QPalette
+from PyQt6.QtGui import QColor, QGuiApplication, QIcon, QKeySequence, QPalette
 from PyQt6.QtWidgets import (
     QApplication, QBoxLayout, QCheckBox, QDialog, QFrame, QGridLayout, QGroupBox, QHBoxLayout,
     QInputDialog, QLabel, QLineEdit, QListWidget, QListWidgetItem, QMessageBox, QPushButton,
@@ -458,6 +458,10 @@ class OverlayTab(QWidget):
         self._status_timer.setInterval(STATUS_EVERY_MS)
         self._status_timer.timeout.connect(self.status_wanted)
         self.setup_ui()
+        # A monitor plugged in or out while the tab shows changes its lists.
+        app = QGuiApplication.instance()
+        app.screenAdded.connect(self._fill_screens)
+        app.screenRemoved.connect(self._fill_screens)
 
     def setup_ui(self):
         content = self._content = QWidget()
@@ -565,6 +569,7 @@ class OverlayTab(QWidget):
                 (self._theme_label, "theme"), (self._follow_ship, "theme_follow_ship"),
                 (self._not_in_ship_label, "theme_not_in_ship"),
                 (self._scale_with_window, "scale_with_window"),
+                (self._screen_label, "drawer_screen"),
                 (self._hotkey_label, "drawer_hotkey"), (self._hotkey_clear, "drawer_hotkey_clear"),
                 (self._read_telemetry, "read_telemetry"),
                 (self._read_telemetry_hint, "read_telemetry_hint"),
@@ -595,7 +600,9 @@ class OverlayTab(QWidget):
                 (self._follow_ship, "theme_follow_ship_hint"),
                 (self._not_in_ship_label, "theme_not_in_ship_hint"),
                 (self._not_in_ship_combo, "theme_not_in_ship_hint"),
-                (self._scale_with_window, "scale_with_window_hint")):
+                (self._scale_with_window, "scale_with_window_hint"),
+                (self._screen_label, "drawer_screen_hint"),
+                (self._screen_combo, "drawer_screen_hint")):
             widget.setToolTip(tr(f"overlay.{key}"))
         self._hotkey_edit.setPlaceholderText(tr("overlay.hotkey_placeholder"))
         self._passphrase_edit.setPlaceholderText(tr("overlay.passphrase_placeholder"))
@@ -615,7 +622,7 @@ class OverlayTab(QWidget):
         for dialog in (self._readings_dialog, self._watched_dialog, self._big_picture):
             if dialog is not None:
                 dialog.retranslate_ui()
-        self._fill_arrange_screens()          # the game's screen is a translated name
+        self._fill_screens()                  # the game's screen is a translated name
         self.refresh_layouts()
         self._sync_start_text()
         self._sync_enabled()
@@ -755,12 +762,12 @@ class OverlayTab(QWidget):
         self.findChild(QScrollArea).ensureWidgetVisible(self._in_view)
 
     def showEvent(self, event):  # noqa: N802 (Qt's name)
-        # Monitors come and go: the screen list is read each time the tab shows.
+        # Monitors come and go: the screen lists are read each time the tab shows.
         super().showEvent(event)
         if self._picture_drawer is not None and not self._picture_filled:
             self.refresh_picture()
         self._want_picture_drawer()
-        self._fill_arrange_screens()
+        self._fill_screens()
         self._status_timer.start()
         self.status_wanted.emit()
 
@@ -1153,13 +1160,20 @@ class OverlayTab(QWidget):
         _add_setting(settings, 0, self._size_label, self._size_combo, self._transparency_label,
                      self._transparency_slider, self._transparency_value)
         self._build_theme_rows(settings, 1)
+        # The screen the drawer docks to (#680). Which edge of it is the
+        # picture's circles.
+        self._screen_label = QLabel()
+        self._screen_combo = RowPicker()
+        self._screen_combo.currentIndexChanged.connect(self._on_screen_picked)
+        self._screen_combo.activated.connect(self._on_screen_picked)
+        _add_setting(settings, 3, self._screen_label, self._screen_combo)
         # Preview Overlay ends the hotkey's row, so the box has no line under
         # its settings for one button.
         self._sample_btn = QPushButton()
         self._sample_btn.setStyleSheet(f"font-weight: bold; padding: 5px {BUTTON_GAP}px;")
         self._sample_btn.clicked.connect(self.sample_requested)
         self._sample_left = 0
-        self._build_hotkey_row(settings, 3, end=self._sample_btn)
+        self._build_hotkey_row(settings, 4, end=self._sample_btn)
         rows.addLayout(settings)
         rows.addWidget(self._hotkey_problem)
         rows.addStretch()
@@ -1433,7 +1447,8 @@ class OverlayTab(QWidget):
         # The sound picker hangs under the "Play sound" switch.
         for widget in (self._sound_combo, self._sound_preview):
             widget.setEnabled(decoder_on and self._is_on(SOUND_ALERT))
-        for widget in (self._hotkey_label, self._hotkey_edit):
+        for widget in (self._screen_label, self._screen_combo, self._hotkey_label,
+                       self._hotkey_edit):
             widget.setEnabled(drawer_on)
         # Without the drawer the picture has no circles, and still opens larger.
         self._picture_hint.setText(tr(
@@ -1771,7 +1786,7 @@ class OverlayTab(QWidget):
         row = QHBoxLayout()
         self._arrange_on_label, self._arrange_as_label = QLabel(), QLabel()
         self._arrange_screen_combo = RowPicker()
-        self._arrange_screen_combo.currentIndexChanged.connect(self._on_arrange_screen_picked)
+        self._arrange_screen_combo.activated.connect(self._on_arrange_screen_picked)
         self._arrange_mode_combo = RowPicker()
         for mode in AppSettings.SCO_ARRANGE_MODES:
             self._arrange_mode_combo.addItem("", mode)
@@ -1795,20 +1810,38 @@ class OverlayTab(QWidget):
         box.addLayout(row)
         return fold
 
-    def _fill_arrange_screens(self) -> None:
-        """The screens Arrange can use: the game's first, then each connected
-        one, by the name Qt gives it."""
-        from src.gui.sco_detach import resolved_screen_key, screen_keys
-        combo = self._arrange_screen_combo
-        saved = resolved_screen_key(AppSettings.get_sco_arrange_screen())
-        combo.blockSignals(True)
-        combo.clear()
-        for key in screen_keys():
-            combo.addItem(screen_label(key), key)
-        combo.setCurrentIndex(max(combo.findData(saved), 0))
-        combo.blockSignals(False)
+    def _fill_screens(self) -> None:
+        """The screens the drawer can dock to and Arrange can use: the game's
+        first, then each connected one, by the name Qt gives it. A saved one
+        that is not connected stays saved, and reads as the game's meanwhile,
+        which is where the drawer is then."""
+        from src.gui import sco_detach
+        own = sco_detach.picked_screen(AppSettings.get_sco_drawer_screen(), None)
+        monitors = [("", "", own is None)] + [
+            (screen.name(), sco_detach.monitor_text(screen), screen is own)
+            for screen in sco_detach._screens()]
+        arrange = sco_detach.resolved_screen_key(AppSettings.get_sco_arrange_screen())
+        names = [(key, key, key == arrange) for key in sco_detach.screen_keys()]
+        for combo, choices in ((self._screen_combo, monitors),
+                               (self._arrange_screen_combo, names)):
+            combo.blockSignals(True)
+            combo.clear()
+            for name, value, picked in choices:
+                combo.addItem(screen_label(name), value)
+                if picked:
+                    combo.setCurrentIndex(combo.count() - 1)
+            combo.blockSignals(False)
+
+    def _on_screen_picked(self, index: int) -> None:
+        """Save the drawer's screen, if it is another one. A saved monitor that is
+        gone reads as the game's screen, so picking that one changes nothing in
+        the list, but it is how to let go of the monitor (``activated``)."""
+        monitor = self._screen_combo.itemData(index)
+        if monitor != AppSettings.get_sco_drawer_screen():
+            self._save_pick(AppSettings.set_sco_drawer_screen, monitor)
 
     def _on_arrange_screen_picked(self, index: int) -> None:
+        """Save Arrange's, on ``activated`` for the same reason."""
         AppSettings.set_sco_arrange_screen(self._arrange_screen_combo.itemData(index) or "")
 
     def refresh_layouts(self) -> None:

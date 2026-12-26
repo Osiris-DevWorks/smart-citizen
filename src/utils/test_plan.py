@@ -54,6 +54,16 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Overlay screen (#680)",
+        "items": [
+            "With two or more monitors, start the overlay and set Overlay screen to another monitor: the drawer moves there at once, to the position picked in the Preview.",
+            "With the drawer on another monitor, scan a rock: the result still shows below the scan number in game.",
+            "Close Smart Citizen, open it and start the overlay: the drawer is on the monitor you selected.",
+            "Unplug that monitor or turn it off in Windows: the drawer moves to the game's screen. Connect it again: the drawer goes back.",
+            "Set Overlay screen to Game's screen: the drawer goes back to the screen Star Citizen is on.",
+        ],
+    },
+    {
         "title": "4.1.0: Scan result on the Minerals tab (#746)",
         "items": [
             "On the Overlay tab set Show result to Minerals tab and scan a rock: nothing shows below the scan number, and the drawer's Minerals tab shows the deposit and the number.",

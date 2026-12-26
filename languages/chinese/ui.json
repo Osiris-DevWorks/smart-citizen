@@ -6648,6 +6648,14 @@
       "ht": "",
       "at": "右下"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "叠加层屏幕"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "叠加层停靠的屏幕，“游戏所在屏幕”会跟随 Star Citizen。"
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "抽屉热键"

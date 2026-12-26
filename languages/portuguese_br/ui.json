@@ -6648,6 +6648,14 @@
       "ht": "",
       "at": "Inferior direita"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Tela do overlay"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "A tela em que o overlay fica encaixado, Tela do jogo acompanha o Star Citizen."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Atalho da gaveta"

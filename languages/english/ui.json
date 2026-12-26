@@ -6412,6 +6412,14 @@
       "ht": "Bottom right",
       "at": ""
     },
+    "drawer_screen": {
+      "ht": "Overlay screen",
+      "at": ""
+    },
+    "drawer_screen_hint": {
+      "ht": "The screen the overlay docks on, Game's screen follows Star Citizen.",
+      "at": ""
+    },
     "drawer_hotkey": {
       "ht": "Drawer hotkey",
       "at": ""

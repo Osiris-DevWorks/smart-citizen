@@ -6648,6 +6648,14 @@
       "ht": "",
       "at": "Abajo a la derecha"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Pantalla del overlay"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "La pantalla en la que se acopla el overlay, Pantalla del juego sigue a Star Citizen."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Atajo del cajón"

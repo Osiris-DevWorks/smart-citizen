@@ -6648,6 +6648,14 @@
       "ht": "",
       "at": "右下"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "オーバーレイの画面"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "オーバーレイをドッキングする画面です。「ゲームの画面」はStar Citizenに追従します。"
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "ドロワーのホットキー"
