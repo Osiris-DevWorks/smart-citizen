@@ -873,6 +873,8 @@ class TestLoadPathsQueueTheReportLast:
         me._loader_worker = None
         me._reload_follows_clean_apply = False
         me._check_enhancements_after_loading = True
+        me._after_base_ini = None     # no run waits for these strings
+        me._apply_question_open = False
         MainWindow._on_loading_finished(me, [], {}, [])
 
         names = [call[0] for call in me.mock_calls]

@@ -945,6 +945,8 @@ class TestTheWindowsLoadWiring:
         win._snapshot_pending_user_edits.return_value = {}
         win._restore_pending_user_edits.return_value = 0
         win._check_enhancements_after_loading = False
+        win._after_base_ini = None     # no run waits for these strings
+        win._apply_question_open = False
         win._initial_load_done = True
         win._language_name_tables = {"kept": ((1, 1), {})}
         seen = []

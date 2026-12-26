@@ -154,7 +154,8 @@ def _finish_extraction() -> MagicMock:
     """The real success slot of a global.ini extraction, on a stub window."""
     worker = MagicMock()
     me = MagicMock(_p4k_worker=worker, _p4k_progress=None,
-                   _after_unfinished_p4k_extraction=None, _close_committed=False)
+                   _after_unfinished_p4k_extraction=None, _after_base_ini=None,
+                   _close_committed=False)
     MainWindow._on_p4k_extract_finished(me, True, worker)
     return me
 

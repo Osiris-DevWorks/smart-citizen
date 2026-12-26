@@ -66,6 +66,8 @@ def _window(tab):
     me._forge_progress_dialog = None
     me._simple_run_active = me._tab_run_active = False
     me._p4k_worker = None
+    me._after_base_ini = None       # no run waits for a global.ini extraction
+    me._apply_question_open = False
     # The real one-job-at-a-time test (#483), reading the workers above: a
     # MagicMock's truthy default would read as a job running.
     me._WORKERS_STOPPED_ON_CLOSE = MainWindow._WORKERS_STOPPED_ON_CLOSE
