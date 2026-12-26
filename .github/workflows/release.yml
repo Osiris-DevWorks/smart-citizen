@@ -64,6 +64,8 @@ on:
         required: false
         type: boolean
         default: false
+  # Signed tester builds on release PRs (installer-preview.yml calls this).
+  workflow_call:
 
 jobs:
   build-and-release:
@@ -77,7 +79,15 @@ jobs:
     # Only the owner's own pushes, tags and dispatches on this repo sign.
     # A collaborator's tag or dispatch, or a copy of this file in a fork,
     # never reaches the signing certificate (Dec 2026, #736-#738).
-    if: github.repository == 'Osiris-DevWorks/smart-citizen' && github.triggering_actor == 'Osiris-DevWorks'
+    # A pull_request run (path 4) signs only a release/* -> main PR whose
+    # branch lives in this repo, never a fork's or any other PR.
+    if: >
+      github.repository == 'Osiris-DevWorks/smart-citizen' &&
+      github.triggering_actor == 'Osiris-DevWorks' &&
+      (github.event_name != 'pull_request' || (
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.base.ref == 'main' &&
+        startsWith(github.event.pull_request.head.ref, 'release/')))
     permissions:
       # Required for: softprops/action-gh-release (create release + upload
       # assets) AND `git push origin <tag>` (auto-tag the merge commit on
@@ -156,7 +166,7 @@ jobs:
             Set-Content -Path VERSION.TXT -Value $version_raw -NoNewline -Encoding ascii
             $tag = "v$version_raw"
             $trigger = "rc"
-          } elseif ($eventName -eq "workflow_dispatch" -and "${{ inputs.test_build }}" -eq "true") {
+          } elseif ($eventName -eq "pull_request" -or ($eventName -eq "workflow_dispatch" -and "${{ inputs.test_build }}" -eq "true")) {
             if ($env:SIGN -ne 'true') {
               Write-Error "Test build asked for, but the AZURE_SIGNING_ACCOUNT repository variable is not set."
               exit 1
