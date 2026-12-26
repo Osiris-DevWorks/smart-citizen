@@ -4552,8 +4552,9 @@ class AppSettings:
         channel's cache has it, otherwise the English one (#502).
 
         A language whose file has not been fetched for this channel or data
-        folder yet reads English until a language switch or Map Language
-        File fetches it. Startup, a channel switch, a data-folder change and
+        folder yet reads English until a language switch, Map Language File,
+        a start, a switch to that channel or folder or a generation fetches
+        it (#757). Startup, a channel switch, a data-folder change and
         a successful global.ini extraction all point the source here; all
         but startup used to point every language at the English base.ini,
         so the table, and the next Apply, turned English.

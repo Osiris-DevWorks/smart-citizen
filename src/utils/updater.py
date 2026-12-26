@@ -102,7 +102,7 @@ def download_file_if_changed(url: str, output_path: str | Path) -> bool:
         if e.code == 304:
             logger.info(f"{output_path.name} is up to date (304 Not Modified)")
             return False
-        logger.error(f"HTTP {e.code} downloading {url}: {e}")
+        logger.warning(f"HTTP {e.code} downloading {url}: {e}")
         raise
 
 

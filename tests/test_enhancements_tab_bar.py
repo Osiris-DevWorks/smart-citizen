@@ -556,6 +556,7 @@ class TestApplyWhenDone:
         me._job_running.return_value = False
         me._extract_base_ini_first.return_value = False     # base.ini is there
         me._load_strings_first.return_value = False         # and loaded
+        me._language_file_missing.return_value = False      # the language's is there too
         result = MainWindow._run_enhancements_pipeline(me)
         ran, not_ran = me._run_enhancements_generation, me._run_dataforge_extraction
         if not fresh:

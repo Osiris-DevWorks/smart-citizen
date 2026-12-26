@@ -23,6 +23,7 @@ let go, so a test can have startup reach its question meanwhile.
 from __future__ import annotations
 
 import threading
+from pathlib import Path
 
 import pytest
 from PyQt6.QtWidgets import QDialog, QLabel, QMessageBox
@@ -911,3 +912,341 @@ class TestTheOtherStarts:
         assert _wait_until_idle(window)
         assert game.ran == [DATAFORGE]
         assert any(f"{what} not found" in text for text in game.told)
+
+
+GERMAN = "german"
+GERMAN_STOCK = "k_one=Eins\nk_two=Zwei\n"
+FAILED = "dialogs.language_download_failed"
+
+
+class _Downloads:
+    """The stand-in for the fetch of a language's file."""
+
+    def __init__(self):
+        self.asked: list[Path] = []
+        self.let_go = threading.Event()
+        self.let_go.set()
+        self.fail_with: Exception | None = None
+
+    def fetch(self, _source, dest):
+        self.asked.append(Path(dest))
+        assert self.let_go.wait(30)
+        if self.fail_with is not None:
+            raise self.fail_with
+        _write_german(Path(dest))
+        return True
+
+
+def _write_german(path, text=GERMAN_STOCK) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+
+
+def _german(channel=None):
+    return AppSettings.get_base_ini_leaf(GERMAN, channel)
+
+
+def _shown(window) -> list:
+    return [entry.original_value for entry in window.entries]
+
+
+@pytest.fixture
+def downloads(window, monkeypatch):
+    """German is selected, and the channel has only the English strings."""
+    downloads = _Downloads()
+    monkeypatch.setattr("src.utils.updater.fetch_language_base", downloads.fetch)
+    seed_strings("", base_text=STOCK)
+    pak_extractor._write_base_ini_stamp(_base_ini(), 3)
+    AppSettings.set_selected_language(GERMAN)
+    _load(window)
+    yield downloads
+    downloads.let_go.set()
+    assert pump_until(lambda: window._lang_check_worker is None
+                      and window._lang_dl_worker is None, seconds=30)
+
+
+class TestARunWithoutTheLanguagesFile:
+    """With another language selected generation reads that language's own
+    base.ini, a download, and failed with "base.ini not found" after the whole
+    DataForge extraction where the channel had none (#757)."""
+
+    def _assert_it_ended(self, window, game, *told):
+        assert _wait_until_idle(window)
+        assert game.told == list(told)
+        assert game.written == ""
+        assert window._after_base_ini is None and window._language_progress is None
+        assert _page_is_free(window)
+        assert window.enhancements_tab._generate_enhancements_btn.isEnabled()
+
+    def test_it_is_fetched_first_and_applied(self, window, game, downloads, monkeypatch):
+        locked = []
+        real = window._show_loading_progress
+        monkeypatch.setattr(window, "_show_loading_progress", lambda *args: (
+            real(*args), locked.append(not window.config_tab.channel_combo.isEnabled())))
+        _apply(window)
+        assert _wait_until_idle(window)
+        assert locked == [True, False]      # its own strings, and the reload that ends it
+        assert game.told == [] and game.asked == [tr(APPLY)]
+        assert downloads.asked == [_german()]
+        assert game.ran == [DATAFORGE]
+        assert "k_one=Eins" in game.written
+        assert _shown(window) == ["Eins", "Zwei"]
+        assert AppSettings.enhancements_built_from_current_dataforge(GERMAN)
+        assert _page_is_free(window)
+
+    def test_one_that_is_there_is_not_fetched_again(self, window, game, downloads):
+        _write_german(_german())
+        _apply(window)
+        assert _wait_until_idle(window)
+        assert downloads.asked == [] and game.ran == [DATAFORGE]
+
+    def test_on_a_first_start_global_ini_comes_first(self, window, game, downloads):
+        """Neither file is there. The tags are made from the English one."""
+        _lose_base_ini(window)
+        _apply(window)
+        assert _wait_until_idle(window)
+        assert game.told == [] and downloads.asked == [_german()]
+        assert game.ran == [GLOBAL_INI, DATAFORGE]
+        assert "k_one=Eins" in game.written
+
+    def test_a_download_that_fails_ends_it_at_once(self, window, game, downloads):
+        """In one box, before the DataForge extraction and not minutes after it."""
+        downloads.fail_with = OSError("no network")
+        _apply(window)
+        self._assert_it_ended(window, game, tr(FAILED, language=GERMAN))
+        assert game.ran == [] and game.asked == [tr(APPLY)]
+        assert window.statusBar().currentMessage() == tr(
+            "status_bar.enhancement_generation_failed")
+
+        downloads.fail_with = None
+        _apply(window)
+        assert _wait_until_idle(window)
+        assert "k_one=Eins" in game.written
+
+    def test_the_table_has_it_when_the_run_fails_after_it(self, window, game, downloads,
+                                                          monkeypatch):
+        def locked(*_args, **_how):
+            raise pak_extractor.P4kLockedError("Data.p4k is in use")
+
+        monkeypatch.setattr(pak_extractor, "extract_dataforge", locked)
+        _apply(window)
+        assert _wait_until_idle(window)
+        assert "Data.p4k is in use" in game.told[0] and game.written == ""
+        assert _shown(window) == ["Eins", "Zwei"]
+
+    def test_no_source_for_the_language(self, window, game, downloads, monkeypatch):
+        """Korean until its file is mapped."""
+        monkeypatch.setattr(AppSettings, "get_language_base_url", staticmethod(lambda _lang: ""))
+        no_source = tr("dialogs.language_no_url", language=GERMAN)
+        _apply(window)
+        self._assert_it_ended(window, game, no_source)
+        window.enhancements_tab._on_generate_enhancements_clicked()
+        self._assert_it_ended(window, game, no_source, no_source)
+        assert downloads.asked == [] and game.ran == []
+        assert window._tab_run_active is False
+
+    def test_an_error_nobody_expected(self, window, game, downloads, monkeypatch, slot_errors):
+        def broken(*_args):
+            raise RuntimeError("out of the blue")
+
+        monkeypatch.setattr(AppSettings, "sync_global_source_path", staticmethod(broken))
+        _apply(window)
+        self._assert_it_ended(window, game)
+        assert [str(error) for error in slot_errors] == ["out of the blue"]
+        slot_errors.clear()
+        assert window.config_tab.channel_combo.isEnabled()
+
+    def test_nothing_is_fetched_while_the_window_closes(self, window, downloads):
+        window._close_committed = True
+        try:
+            assert window._fetch_language_first(window._run_enhancements_pipeline) is False
+        finally:
+            window._close_committed = False
+        assert downloads.asked == [] and window._language_progress is None
+
+    def test_esc_ends_the_run_and_the_table_still_gets_the_file(self, window, game, downloads):
+        downloads.let_go.clear()
+        _apply(window)
+        assert pump_until(lambda: downloads.asked)
+        assert not window.config_tab.channel_combo.isEnabled()
+        window._language_progress.reject()
+        self._assert_it_ended(window, game)
+        assert window.config_tab.channel_combo.isEnabled()
+        assert window.statusBar().currentMessage() == tr(
+            "status_bar.enhancement_generation_stopped")
+        downloads.let_go.set()
+        assert pump_until(lambda: _shown(window) == ["Eins", "Zwei"])
+        assert _wait_until_idle(window)
+        assert game.ran == [] and game.written == ""
+
+    def test_startups_check_is_fetching_it_already(self, window, game, downloads):
+        """And a load that ends meanwhile does not send the run on without it."""
+        downloads.let_go.clear()
+        window._check_language_translation_at_startup()
+        _apply(window)
+        window._on_loading_finished([], {}, [])
+        assert game.ran == []
+        downloads.let_go.set()
+        assert _wait_until_idle(window)
+        assert downloads.asked == [_german()] and game.told == []
+        assert "k_one=Eins" in game.written
+
+    def test_the_dataforge_extraction_by_itself(self, window, game, downloads):
+        """It ends in a generation. The new cache is kept whatever comes of it."""
+        downloads.fail_with = OSError("no network")
+        downloads.let_go.clear()
+        window._on_cache_dir_changed("anywhere")
+        assert pump_until(lambda: window._language_progress is not None)
+        assert window._forge_progress_dialog is None        # one dialog at a time
+        downloads.let_go.set()
+        self._assert_it_ended(window, game, tr(FAILED, language=GERMAN))
+        assert game.ran == [DATAFORGE]
+
+        downloads.fail_with = None
+        window._on_cache_dir_changed("anywhere")
+        assert _wait_until_idle(window)
+        assert AppSettings.enhancements_built_from_current_dataforge(GERMAN)
+
+
+class TestASwitchToAChannelWithoutTheLanguagesFile:
+    """The table turned English there until the next start (#757)."""
+
+    @pytest.fixture(autouse=True)
+    def on_live(self, window, game, downloads):
+        """LIVE has the German file. PTU is installed and has nothing yet."""
+        _write_german(_german(), "k_one=LIVE eins\n")
+        AppSettings.sync_global_source_path("for the test")
+        _load(window)
+        ptu = game.channel_dir.parent / "PTU"
+        ptu.mkdir()
+        (ptu / "Data.p4k").write_bytes(b"p4k")
+
+    def _switch(self, window, channel="PTU"):
+        AppSettings.set_active_channel(channel)
+        window._on_channel_changed(channel)
+
+    def test_it_is_fetched_and_shown(self, window, game, downloads):
+        self._switch(window)
+        assert _wait_until_idle(window)
+        assert downloads.asked == [_german("PTU")] and game.told == []
+        assert _shown(window) == ["Eins", "Zwei"]
+        # As for a channel that had it: the extraction, then the enhancements.
+        assert game.asked == [tr(EXTRACT), tr(CATEGORIES)]
+        self._switch(window, "LIVE")
+        assert _wait_until_idle(window)
+        assert len(downloads.asked) == 1 and _shown(window) == ["LIVE eins"]
+
+    def test_the_channel_is_locked_meanwhile(self, window, game, downloads):
+        """And let go of with nothing to extract after it."""
+        ptu_base = AppSettings.get_base_ini_leaf(AppSettings.DEFAULT_LANGUAGE, "PTU")
+        ptu_base.parent.mkdir(parents=True)
+        ptu_base.write_text(STOCK, encoding="utf-8")
+        pak_extractor._write_base_ini_stamp(ptu_base, 3)
+        downloads.let_go.clear()
+        self._switch(window)
+        assert game.asked == [] and not window.config_tab.channel_combo.isEnabled()
+        downloads.let_go.set()
+        assert _wait_until_idle(window)
+        assert game.asked == [] and window.config_tab.channel_combo.isEnabled()
+
+    def test_an_error_meanwhile_does_not_keep_the_file_from_the_table(
+        self, window, game, downloads
+    ):
+        """One in another load ends what waits (_ends_its_run_on_an_error)."""
+        downloads.let_go.clear()
+        self._switch(window)
+        window._after_base_ini = None
+        downloads.let_go.set()
+        assert pump_until(lambda: _shown(window) == ["Eins", "Zwei"])
+
+    def test_closed_while_it_says_that_the_download_failed(self, window, game, downloads,
+                                                           monkeypatch):
+        """The tray menu's Quit. Nothing is asked after it."""
+        monkeypatch.setattr(window, "_warn_about_language",
+                            lambda *_args: setattr(window, "_close_committed", True))
+        downloads.fail_with = OSError("no network")
+        self._switch(window)
+        assert pump_until(lambda: window._close_committed)
+        window._close_committed = False
+        assert game.asked == [] and game.ran == []
+
+    def test_a_download_that_fails_shows_english(self, window, game, downloads):
+        downloads.fail_with = OSError("no network")
+        self._switch(window)
+        assert _wait_until_idle(window)
+        assert game.told == [tr(FAILED, language=GERMAN)]
+        assert game.asked == [tr(EXTRACT)]
+        assert _shown(window) == ["Stock one", "Stock two"]
+
+    def test_no_source_shows_english_and_says_nothing(self, window, game, downloads, monkeypatch):
+        monkeypatch.setattr(AppSettings, "get_language_base_url", staticmethod(lambda _lang: ""))
+        self._switch(window)
+        assert _wait_until_idle(window)
+        assert game.told == [] and downloads.asked == []
+        assert _shown(window) == ["Stock one", "Stock two"]
+
+    def test_esc_goes_on_in_english_until_it_is_there(self, window, game, downloads):
+        downloads.let_go.clear()
+        self._switch(window)
+        assert pump_until(lambda: downloads.asked)
+        window._language_progress.reject()
+        assert pump_until(lambda: _shown(window) == ["Stock one", "Stock two"])
+        assert _wait_until_idle(window)
+        downloads.let_go.set()
+        assert pump_until(lambda: _shown(window) == ["Eins", "Zwei"])
+        assert _wait_until_idle(window)
+        assert game.told == []
+
+    @pytest.mark.parametrize("ptu_has_it", [True, False])
+    def test_the_check_for_the_channel_before_is_not_taken_for_this_one(
+        self, window, game, downloads, ptu_has_it
+    ):
+        """LIVE's own check still runs. It put LIVE's strings on PTU."""
+        if ptu_has_it:
+            _write_german(_german("PTU"), "k_one=PTU eins\n")
+        AppSettings.set_enhancements_stamp("a build", GERMAN)
+        live = AppSettings.get_enhancements_dir(GERMAN)
+        downloads.let_go.clear()
+        window._check_language_translation_at_startup()
+        self._switch(window)
+        downloads.let_go.set()
+        assert pump_until(lambda: window._lang_check_worker is None)
+        assert _wait_until_idle(window)
+        assert downloads.asked == [_german("LIVE")] + [_german("PTU")] * (not ptu_has_it)
+        assert _shown(window) == (["PTU eins"] if ptu_has_it else ["Eins", "Zwei"])
+        assert AppSettings.get_source_path(AppSettings.SOURCE_GLOBAL) == str(_german("PTU"))
+        # LIVE's set was made from the file this one replaced.
+        assert (live / AppSettings.ENHANCEMENTS_STAMP_NAME).read_text().strip() == ""
+
+    def test_a_new_data_folder(self, window, game, downloads, tmp_path):
+        AppSettings.set_user_data_dir(tmp_path / "another folder")
+        window._on_data_dir_changed("another folder")
+        assert _wait_until_idle(window)
+        assert downloads.asked == [_german()] and game.told == []
+        assert _shown(window) == ["Eins", "Zwei"]
+
+
+class TestWhileTheLanguagesFileIsFetched:
+    def test_a_language_switch_is_one_job(self, window, game, downloads):
+        """With its dialog closed, Generate fetched the same file beside it, and
+        a channel switch got the strings of the channel before."""
+        downloads.let_go.clear()
+        window._apply_language_base_source(GERMAN)
+        assert window._job_running() and not window.config_tab.channel_combo.isEnabled()
+        downloads.let_go.set()
+        assert _wait_until_idle(window)
+        assert window.config_tab.channel_combo.isEnabled()
+        assert _shown(window) == ["Eins", "Zwei"]
+
+    @pytest.mark.parametrize("has_it", [True, False])
+    def test_startups_check_that_fails(self, window, game, downloads, caplog, has_it):
+        """It says so only where English takes the language's place, and once."""
+        if has_it:
+            _write_german(_german())
+        downloads.fail_with = OSError("no network")
+        window._check_language_translation_at_startup()
+        assert pump_until(lambda: window._lang_check_worker is None)
+        pump_until(lambda: game.told, seconds=1)
+        assert game.told == [tr(FAILED, language=GERMAN)] * (not has_it)
+        assert [r.levelname for r in caplog.records if "no network" in r.getMessage()] == [
+            "WARNING"]

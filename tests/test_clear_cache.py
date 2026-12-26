@@ -80,6 +80,7 @@ def clear(tmp_profile, monkeypatch, qapp):
         box.question.side_effect = answer
         me = MagicMock(_p4k_worker=None, _forge_worker=None, _enhancements_worker=None,
                        _startup_sync_worker=object(), _after_base_ini=None,
+                       _lang_dl_worker=None,
                        _WORKERS_STOPPED_ON_CLOSE=MainWindow._WORKERS_STOPPED_ON_CLOSE)
         me._job_running = lambda: MainWindow._job_running(me)
         for name, value in attrs.items():

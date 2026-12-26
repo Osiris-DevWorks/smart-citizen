@@ -941,6 +941,11 @@ class MainWindow(QMainWindow):
         self._lang_dl_worker: Optional[LanguageBaseDownloadWorker] = None
         # The startup check for a newer community translation (#579)
         self._lang_check_worker: Optional[LanguageBaseDownloadWorker] = None
+        # The dialog of what waits for that check's file, None while nothing
+        # does, and whether it is a run, which cannot go on without the file
+        # (see _fetch_language_first).
+        self._language_progress: Optional[AnimatedProgressDialog] = None
+        self._language_needed = False
 
         # P4K extraction worker and progress dialog
         self._p4k_worker: Optional[P4kExtractWorker] = None
@@ -5916,20 +5921,24 @@ class MainWindow(QMainWindow):
         # Each channel deserves its own "which enhancements?" prompt.
         self._enhancements_prompt_answer = None
 
-        # If the new channel has never been extracted, base.ini won't exist
-        # and perform_merge_and_reload() would fail silently with an empty
-        # result. Run the same freshness prompt the startup path uses —
-        # prompts "Extract from Data.p4k now?" when base.ini is missing or
-        # stale. Returns True if extraction was started, in which case the
-        # finished handler will trigger the reload itself (don't double-run).
-        if self._check_p4k_freshness(
-            if_unfinished=lambda c=channel: self._reload_after_channel_switch(c)
-        ):
-            self.statusBar().showMessage(
-                tr("status_bar.channel_switched_extracting", channel=channel)
-            )
+        self._fetch_language_then(lambda: self._extract_or_reload(
+            lambda: self._reload_after_channel_switch(channel),
+            tr("status_bar.channel_switched_extracting", channel=channel)))
+
+    def _extract_or_reload(self, reload, extracting: str) -> None:
+        """What a channel switch and a data-folder change go on with once the
+        selected language's file is seen to (#757).
+
+        If the channel has never been extracted, base.ini won't exist and
+        perform_merge_and_reload() would fail silently with an empty result.
+        So this runs the freshness prompt the startup path uses, "Extract
+        from Data.p4k now?" when base.ini is missing or stale. An extraction
+        that started reloads by itself when it finishes, with *extracting*
+        in the status bar meanwhile. Otherwise *reload* does."""
+        if self._check_p4k_freshness(if_unfinished=reload):
+            self.statusBar().showMessage(extracting)
             return
-        self._reload_after_channel_switch(channel)
+        reload()
 
     def _reload_after_channel_switch(self, channel: str) -> None:
         """The rest of a channel switch, once no global.ini extraction is
@@ -6157,17 +6166,130 @@ class MainWindow(QMainWindow):
 
         # Have a source — fetch it (download if a URL, copy if a local path)
         # on a worker, then repoint.
-        is_url = source.startswith(("http://", "https://"))
-        dialog = AnimatedProgressDialog(
-            tr("dialogs.language_downloading" if is_url else "dialogs.language_copying",
-               language=language),
-            parent=self, title=tr("dialogs.app_title"),
-        )
+        dialog = self._language_fetch_dialog(language, source)
         self._lang_dl_worker = LanguageBaseDownloadWorker(source, dest)
+        self._refresh_job_lock()
         self._lang_dl_worker.finished.connect(
             lambda ok, lang=language, d=dest, dlg=dialog: self._on_language_base_ready(lang, d, dlg, ok)
         )
         self._lang_dl_worker.start()
+
+    def _language_fetch_dialog(self, language: str, source: str) -> AnimatedProgressDialog:
+        is_url = source.startswith(("http://", "https://"))
+        return AnimatedProgressDialog(
+            tr("dialogs.language_downloading" if is_url else "dialogs.language_copying",
+               language=language),
+            parent=self, title=tr("dialogs.app_title"),
+        )
+
+    def _language_file_missing(self) -> bool:
+        """Whether the selected language has no base.ini of its own yet for
+        the channel and the data folder in use. English's comes from
+        Data.p4k, which _base_ini_to_extract looks after."""
+        language = AppSettings.get_selected_language()
+        return (language != AppSettings.DEFAULT_LANGUAGE
+                and not AppSettings.get_base_ini_leaf(language).exists())
+
+    def _fetch_language_then(self, go_on) -> None:
+        """Call *go_on*, once the selected language's file is fetched where
+        there is none (#757). Without it the table turned English on a channel
+        the language was never downloaded for, until the next start."""
+        if not (self._language_file_missing()
+                and self._fetch_language_first(go_on, needed=False)):
+            go_on()
+
+    def _fetch_language_first(self, go_on, needed: bool = True) -> bool:
+        """Fetch the selected language's base.ini, which is missing here
+        (_language_file_missing), and call *go_on* after it (#757). A language
+        switch fetches it for the channel in use alone, and a start for the
+        one it starts on.
+
+        *needed* is for a run. Generation reads that file, so without it the
+        run ends here, in one box, and not in "base.ini not found" after the
+        whole DataForge extraction. With it the strings load before *go_on*,
+        as after _extract_base_ini_first. A channel switch and a data-folder
+        change go on either way, in English where the file cannot be had.
+
+        The waiting is a job (_after_base_ini), and the fetch is startup's
+        check, which may be running already. Returns True if it waits."""
+        if self._close_committed:
+            return False
+        language = AppSettings.get_selected_language()
+        source = AppSettings.get_language_base_url(language)
+        if not source:
+            if needed:
+                self._end_run_without_language("status_bar.enhancement_generation_failed")
+                self._warn_about_language("dialogs.language_no_url", language)
+            return False
+        if self._lang_check_worker is None:
+            self._start_language_check(language, source)
+        self._after_base_ini, self._language_needed = go_on, needed
+        self._language_progress = self._language_fetch_dialog(language, source)
+        self._language_progress.set_close_guard(self._stop_waiting_for_language)
+        self._refresh_job_lock()
+        return True
+
+    def _end_language_wait(self):
+        """Close its dialog and let go of the lock. Returns what waited, or
+        None when an error has ended that run meanwhile."""
+        self._language_progress.close()
+        self._language_progress = None
+        go_on, self._after_base_ini = self._after_base_ini, None
+        self._refresh_job_lock()
+        return go_on
+
+    def _stop_waiting_for_language(self) -> bool:
+        """Esc or the title-bar X on the dialog of _fetch_language_first. A run
+        ends, and a switch goes on in English. The download itself cannot be
+        stopped, so it goes on as startup's check does, and the table gets the
+        file once it is there. Always lets the dialog close."""
+        go_on = self._end_language_wait()
+        if self._language_needed:
+            self._end_run_without_language("status_bar.enhancement_generation_stopped")
+        elif go_on is not None:
+            # It has questions of its own, so not until this dialog has gone.
+            QTimer.singleShot(0, go_on)
+        return True
+
+    def _end_run_without_language(self, status: str) -> None:
+        """End a run that needs the language's file, with Generate lit for
+        another try and *status* in the status bar."""
+        self._end_dataforge_run()
+        self.enhancements_tab.set_operation_idle(success=False)
+        self.statusBar().showMessage(tr(status))
+
+    def _warn_about_language(self, key: str, language: str) -> None:
+        QMessageBox.warning(self, tr("dialogs.app_title"), tr(key, language=language))
+
+    def _go_on_after_language(self, language: str, go_on) -> None:
+        """The fetch that *go_on* waited for is over."""
+        if self._language_file_missing():
+            if self._language_needed:
+                self._end_run_without_language("status_bar.enhancement_generation_failed")
+            self._warn_about_language("dialogs.language_download_failed", language)
+            if not self._language_needed and not self._close_committed:
+                go_on()
+            return
+        AppSettings.sync_global_source_path(f"for {language}")
+        if self._language_needed:
+            self._after_base_ini = go_on
+            self._refresh_job_lock()
+            self._show_loading_progress(tr("dialogs.merging_sources"))
+        else:
+            go_on()
+
+    def _start_language_check(self, language: str, source: str) -> None:
+        """Fetch *language*'s base.ini in the background, for the channel in
+        use. _on_language_translation_checked takes it from there."""
+        dest = AppSettings.get_base_ini_leaf(language)
+        worker = LanguageBaseDownloadWorker(source, dest)
+        worker.finished.connect(
+            lambda ok, w=worker, lang=language, d=dest:
+            self._on_language_translation_checked(w, lang, d, ok)
+        )
+        self._lang_check_worker = worker
+        logger.info(f"Checking for a newer {language!r} translation")
+        worker.start()
 
     def _check_language_translation_at_startup(self) -> None:
         """Fetch the selected language's community translation again, once a
@@ -6188,16 +6310,9 @@ class MainWindow(QMainWindow):
         source = AppSettings.get_language_base_url(language)
         if not source.startswith(("http://", "https://")):
             return
-        dest = AppSettings.get_base_ini_path(language)
-        worker = LanguageBaseDownloadWorker(source, dest)
-        worker.finished.connect(
-            lambda ok, w=worker, lang=language, d=dest:
-            self._on_language_translation_checked(w, lang, d, ok)
-        )
-        self._lang_check_worker = worker
-        logger.info(f"Checking for a newer {language!r} translation")
-        worker.start()
+        self._start_language_check(language, source)
 
+    @_ends_its_run_on_an_error
     def _on_language_translation_checked(self, worker, language: str, dest, ok: bool) -> None:
         """A new translation makes the language's enhancements out of date
         (their descriptions are its text), so its stamp is emptied and the
@@ -6205,23 +6320,57 @@ class MainWindow(QMainWindow):
         switch does: it generates them again first when there is a DataForge
         cache. Put off while a load, a job, a Simple run or a modal box is
         going (_ask_after_the_job), and dropped when the language changed
-        meanwhile, since that switch fetched its own."""
+        meanwhile, since that switch fetched its own. So is one for a channel
+        or a data folder the user has left (#757): it put that channel's
+        strings on the new one. Its set is out of date all the same.
+
+        What waits for the file (_fetch_language_first) goes on from here, and
+        has it fetched for the channel in use after a check for another one. A
+        file that is missing and could not be had is told about, since English
+        takes its place."""
         if worker is not self._lang_check_worker:
             return
         worker.quit()
         worker.wait()
         self._lang_check_worker = None
-        if not ok or not worker.changed or self._close_committed:
+        if self._close_committed:
             return
-        if not Path(dest).exists() or AppSettings.get_selected_language() != language:
+
+        def in_use() -> bool:
+            return (AppSettings.get_selected_language() == language
+                    and AppSettings.get_base_ini_leaf(language) == Path(dest))
+
+        changed = ok and worker.changed and Path(dest).exists()
+        if changed and AppSettings.get_selected_language() == language:
+            AppSettings.invalidate_enhancements_stamp(Path(dest).parent)
+
+        if self._language_progress is not None:
+            if self._language_file_missing() and not in_use():
+                selected = AppSettings.get_selected_language()
+                self._start_language_check(selected, AppSettings.get_language_base_url(selected))
+                return
+            go_on = self._end_language_wait()
+            if go_on is not None:
+                self._go_on_after_language(AppSettings.get_selected_language(), go_on)
+                return
+
+        if not ok:
+            def say_so():
+                if in_use() and self._language_file_missing():
+                    self._warn_about_language("dialogs.language_download_failed", language)
+
+            if in_use() and self._language_file_missing():
+                self._ask_after_the_job(say_so)
+                QTimer.singleShot(0, self._flush_asks_after_the_job)
+            return
+        if not changed or not in_use():
             return
         logger.info(f"A newer {language!r} translation was downloaded; reloading with it")
-        AppSettings.invalidate_enhancements_stamp(AppSettings.get_enhancements_dir(language))
         if hasattr(self, "enhancements_tab"):
             self.enhancements_tab.refresh_enhancements_dirty_state()
 
         def reload_with_it():
-            if self._close_committed or AppSettings.get_selected_language() != language:
+            if self._close_committed or not in_use():
                 return
             if self._loader_worker is not None or self._job_running() or self._simple_run_active:
                 self._ask_after_the_job(reload_with_it)
@@ -6242,6 +6391,7 @@ class MainWindow(QMainWindow):
             self._lang_dl_worker.quit()
             self._lang_dl_worker.wait()
             self._lang_dl_worker = None
+            self._refresh_job_lock()
 
         if dest.exists():
             # Fetched fresh, or a usable cached copy is already present.
@@ -6255,10 +6405,7 @@ class MainWindow(QMainWindow):
                 AppSettings.SOURCE_GLOBAL,
                 str(AppSettings.get_base_ini_path(AppSettings.DEFAULT_LANGUAGE)),
             )
-            QMessageBox.warning(
-                self, tr("dialogs.app_title"),
-                tr("dialogs.language_download_failed", language=language),
-            )
+            self._warn_about_language("dialogs.language_download_failed", language)
             self._show_loading_progress(tr("dialogs.merging_sources"))
 
     def _language_enhancements_fresh(self, language: str) -> bool:
@@ -6365,14 +6512,9 @@ class MainWindow(QMainWindow):
 
         self._enhancements_prompt_answer = None
 
-        if self._check_p4k_freshness(
-            if_unfinished=lambda d=data_dir: self._reload_after_data_dir_change(d)
-        ):
-            self.statusBar().showMessage(
-                tr("status_bar.data_folder_changed_extracting", data_dir=data_dir)
-            )
-            return
-        self._reload_after_data_dir_change(data_dir)
+        self._fetch_language_then(lambda: self._extract_or_reload(
+            lambda: self._reload_after_data_dir_change(data_dir),
+            tr("status_bar.data_folder_changed_extracting", data_dir=data_dir)))
 
     def _reload_after_data_dir_change(self, data_dir: str) -> None:
         """The rest of a data-folder change, once no global.ini extraction is
@@ -7080,7 +7222,7 @@ class MainWindow(QMainWindow):
         # This avoids concurrent I/O contention between file loader and enhancements generator
         check = self._check_enhancements_after_loading
         self._check_enhancements_after_loading = False
-        if self._after_base_ini is not None and self._p4k_worker is None:
+        if self._after_base_ini is not None and not self._waits_for_a_file():
             # The run that waited for these strings goes on, and generates
             # what the check would ask about. Unlocked first: its generation
             # saves the category ticks, which the lock keeps from being saved.
@@ -7107,13 +7249,18 @@ class MainWindow(QMainWindow):
         self._queue_deferred_starter_report()  # #416: last but one, see its docstring
         self._queue_asks_after_the_job()  # #483: last too, the same reason
 
+    def _waits_for_a_file(self) -> bool:
+        """Whether _after_base_ini waits for global.ini or the language's file.
+        A load that ends meanwhile is not the one it goes on after."""
+        return self._p4k_worker is not None or self._language_progress is not None
+
     @pyqtSlot(str)
     def _on_loading_error(self, error_msg: str):
         """Handle file loading error."""
         self._reload_follows_clean_apply = False  # the reload it was waiting for failed
         self._loading_progress.close()
         self._loading_progress = None
-        if self._after_base_ini is not None and self._p4k_worker is None:
+        if self._after_base_ini is not None and not self._waits_for_a_file():
             # A run waited for these strings: with none there is nothing to
             # apply, so it ends here.
             self._after_base_ini = None
@@ -7187,8 +7334,9 @@ class MainWindow(QMainWindow):
         since that path calls straight in here. A language switch's own
         regeneration skips this pipeline and clears it itself
         (_reload_with_language_enhancements). Extract global.ini when there
-        is no base.ini yet or an outdated one, load the strings when there
-        are none, extract DataForge if needed, then generate enhancements.
+        is no base.ini yet or an outdated one, fetch the selected language's
+        file when there is none, load the strings when there are none,
+        extract DataForge if needed, then generate enhancements.
         Returns whether a run started."""
         if self._job_running():
             # One job at a time (#483). Generate is
@@ -7198,8 +7346,11 @@ class MainWindow(QMainWindow):
             self.statusBar().showMessage(tr("extract.locked_while_job_runs"))
             return False
 
-        if (self._extract_base_ini_first(self._run_enhancements_pipeline)
-                or self._load_strings_first(self._run_enhancements_pipeline)):
+        if self._extract_base_ini_first(self._run_enhancements_pipeline):
+            return True
+        if self._language_file_missing():
+            return self._fetch_language_first(self._run_enhancements_pipeline)
+        if self._load_strings_first(self._run_enhancements_pipeline):
             return True
 
         self.enhancements_tab.mark_enhancements_clean()
@@ -7444,6 +7595,9 @@ class MainWindow(QMainWindow):
         settings changed): end any Simple run and close the progress dialog,
         which generation would otherwise have taken over."""
         self._end_simple_run()
+        self._close_forge_dialog()
+
+    def _close_forge_dialog(self) -> None:
         if getattr(self, "_forge_progress_dialog", None) is not None:
             self._forge_progress_dialog.close()
             self._forge_progress_dialog = None
@@ -7882,6 +8036,15 @@ class MainWindow(QMainWindow):
             # is the only thing the user sees. A run sent to the background
             # has no dialog, and its generation runs without one (#483).
             self.statusBar().showMessage(tr("extract.dataforge_extracted_generating"))
+            if self._language_file_missing():
+                # The pipeline looks for it before the extraction, but a new
+                # cache folder and the question about an outdated one start
+                # this without it (#757). The cache is kept either way.
+                self._close_forge_dialog()
+                background = worker.in_background
+                self._fetch_language_first(
+                    lambda: self._run_enhancements_generation(background=background))
+                return
             self._run_enhancements_generation(background=worker.in_background)
         else:
             # #180: extraction failed (or was stopped), so the Simple-mode
@@ -8163,8 +8326,10 @@ class MainWindow(QMainWindow):
         DataForge extraction, or enhancement generation (#483). One job runs
         at a time, and each depends on the channel, the language and the data
         and cache folders it started with. So does a run that waits for its
-        strings to load (_after_base_ini)."""
-        return self._after_base_ini is not None or any(
+        strings to load (_after_base_ini), and a language switch that fetches
+        its file: Generate would fetch it a second time beside it, and a
+        channel switch get the strings of the channel before (#757)."""
+        return self._after_base_ini is not None or self._lang_dl_worker is not None or any(
             getattr(self, worker_attr, None) is not None
             for worker_attr, _dialog_attr in self._WORKERS_STOPPED_ON_CLOSE)
 
