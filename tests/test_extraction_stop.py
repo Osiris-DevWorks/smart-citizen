@@ -612,6 +612,16 @@ def _window(**attrs):
     # reloads after a failure, and a MagicMock's answer would read as saved.
     me.enhancements_tab.apply_pending_category_changes.return_value = False
     me._after_unfinished_p4k_extraction = None
+    # base.ini is there: no run has to have global.ini extracted first.
+    me._after_base_ini = None
+    me._extract_base_ini_first.return_value = False
+    me._load_strings_first.return_value = False     # and they are loaded
+    me._language_file_missing.return_value = False  # the selected language's too
+    me._lang_dl_worker = me._language_progress = None   # and nothing fetches it
+    me._close_forge_dialog = lambda: MainWindow._close_forge_dialog(me)
+    me._fetch_language_then = lambda go_on: go_on()     # the language's file is there
+    me._extract_or_reload = lambda *args: MainWindow._extract_or_reload(me, *args)
+    me._after_apply_question = None
     me._p4k_error_box_open = False
     me._p4k_follow_up_after_error = None
     me._WORKERS_STOPPED_ON_CLOSE = MainWindow._WORKERS_STOPPED_ON_CLOSE
@@ -1785,6 +1795,7 @@ class TestLeftoversAreSweptAtStartup:
     def test_the_startup_gate_sweeps_before_anything_can_start_an_extraction(self):
         me = MagicMock()
         me._startup_gate_pending = True
+        me._apply_question_open = False     # no Apply question is being read
         me._close_committed = False
         order = []
         me._sweep_stale_working_folders_at_startup.side_effect = lambda: order.append("sweep")
@@ -2526,13 +2537,23 @@ class TestCallersCarryOnAfterAnUnfinishedExtraction:
         assert MainWindow._check_p4k_freshness(me, if_unfinished=carry_on) is True
         assert me._after_unfinished_p4k_extraction is carry_on
 
-    def test_yes_while_one_is_running_carries_on_at_once(self, stale):
+    def test_a_yes_whose_start_is_refused_carries_on_at_once(self, stale):
         stale.question.return_value = stale.StandardButton.Yes
         me = _window()
         me._run_p4k_extraction.return_value = False
         carry_on = MagicMock()
         assert MainWindow._check_p4k_freshness(me, if_unfinished=carry_on) is False
         assert me._after_unfinished_p4k_extraction is None
+
+    def test_one_that_runs_already_is_not_asked_about(self, stale):
+        """Apply Enhancements, Generate or Extract got ahead of startup. Its
+        end does what this one's would have done."""
+        me = _window(_p4k_worker=object())
+        carry_on = MagicMock()
+        assert MainWindow._check_p4k_freshness(me, if_unfinished=carry_on) is True
+        stale.question.assert_not_called()
+        me._run_p4k_extraction.assert_not_called()
+        assert me._after_unfinished_p4k_extraction is carry_on
 
     def test_no_records_nothing(self, stale):
         stale.question.return_value = stale.StandardButton.No
@@ -2558,6 +2579,8 @@ class TestCallersCarryOnAfterAnUnfinishedExtraction:
         MainWindow._on_channel_changed(me, "PTU")
         carry_on = me._check_p4k_freshness.call_args.kwargs["if_unfinished"]
         assert me._reload_after_channel_switch.called is not started
+        said = [call.args[0] for call in me.statusBar.return_value.showMessage.call_args_list]
+        assert (tr("status_bar.channel_switched_extracting", channel="PTU") in said) is started
         me._reload_after_channel_switch.reset_mock()
         carry_on()
         me._reload_after_channel_switch.assert_called_once_with("PTU")
@@ -2570,6 +2593,9 @@ class TestCallersCarryOnAfterAnUnfinishedExtraction:
         MainWindow._on_data_dir_changed(me, "E:/SC data")
         carry_on = me._check_p4k_freshness.call_args.kwargs["if_unfinished"]
         assert me._reload_after_data_dir_change.called is not started
+        said = [call.args[0] for call in me.statusBar.return_value.showMessage.call_args_list]
+        extracting = tr("status_bar.data_folder_changed_extracting", data_dir="E:/SC data")
+        assert (extracting in said) is started
         me._reload_after_data_dir_change.reset_mock()
         carry_on()
         me._reload_after_data_dir_change.assert_called_once_with("E:/SC data")

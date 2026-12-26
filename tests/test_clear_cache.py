@@ -79,7 +79,10 @@ def clear(tmp_profile, monkeypatch, qapp):
 
         box.question.side_effect = answer
         me = MagicMock(_p4k_worker=None, _forge_worker=None, _enhancements_worker=None,
-                       _startup_sync_worker=object())
+                       _startup_sync_worker=object(), _after_base_ini=None,
+                       _lang_dl_worker=None,
+                       _WORKERS_STOPPED_ON_CLOSE=MainWindow._WORKERS_STOPPED_ON_CLOSE)
+        me._job_running = lambda: MainWindow._job_running(me)
         for name, value in attrs.items():
             setattr(me, name, value)
         MainWindow.clear_cache(me)
@@ -278,9 +281,11 @@ class TestADriveThatIsNotThere:
 
 
 class TestWhileSomethingRuns:
-    @pytest.mark.parametrize("worker", ["_p4k_worker", "_forge_worker", "_enhancements_worker"])
+    @pytest.mark.parametrize("worker", ["_p4k_worker", "_forge_worker", "_enhancements_worker",
+                                        "_after_base_ini"])
     def test_nothing_is_cleared_and_the_status_bar_says_why(self, clear, worker):
-        """An extraction or a generation writes into these folders."""
+        """An extraction or a generation writes into these folders, and a run
+        that waits for its strings is about to."""
         files = _cached_files()
         leaf = _dataforge_cache(AppSettings.get_dataforge_cache_leaf())
 

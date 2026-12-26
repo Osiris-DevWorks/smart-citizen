@@ -433,7 +433,9 @@ class LanguageBaseDownloadWorker(QThread):
                 logger.info(f"Language base.ini ready: {self._dest} (copied from local file)")
             self.finished.emit(True)
         except Exception as e:
-            logger.exception(f"Language base.ini fetch failed: {e}")
+            # Not at ERROR, which opens a box of its own (#757): the window
+            # says it where the language's file is missing.
+            logger.warning(f"Language base.ini fetch failed: {e}", exc_info=True)
             self.error.emit(str(e))
             # finished(False): a fetch failure isn't fatal — the caller
             # falls back to any cached copy, or to English.

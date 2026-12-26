@@ -545,6 +545,16 @@ def _stub(**attrs):
     me._p4k_progress = None
     me._simple_run_active = me._tab_run_active = False
     me._after_unfinished_generation = None
+    # base.ini is there: no run has to have global.ini extracted first.
+    me._after_base_ini = None
+    me._extract_base_ini_first.return_value = False
+    me._load_strings_first.return_value = False     # and they are loaded
+    me._language_file_missing.return_value = False  # the selected language's too
+    me._lang_dl_worker = me._language_progress = None   # and nothing fetches it
+    me._close_forge_dialog = lambda: MainWindow._close_forge_dialog(me)
+    me._after_apply_question = None
+    me._apply_question_open = False
+    me._update_download_worker = None     # no update is being fetched
     me._WORKERS_STOPPED_ON_CLOSE = MainWindow._WORKERS_STOPPED_ON_CLOSE
     me._working_folder_deleters = []
     me._job_running = lambda: MainWindow._job_running(me)

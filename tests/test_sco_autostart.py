@@ -190,7 +190,8 @@ def test_nothing_starts_it_once_the_app_has_closed(window):
 
 
 def test_the_startup_asks_for_it_once_the_update_check_is_over():
-    me = MagicMock(_startup_gate_pending=True, _close_committed=False)
+    me = MagicMock(_startup_gate_pending=True, _close_committed=False,
+                   _apply_question_open=False)
     MainWindow._continue_startup_after_update_gate(me)
     me._start_sco_by_itself.assert_called_once_with()
     MainWindow._continue_startup_after_update_gate(me)

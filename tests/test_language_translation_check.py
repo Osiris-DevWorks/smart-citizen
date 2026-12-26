@@ -61,8 +61,7 @@ def env(monkeypatch, tmp_path):
     monkeypatch.setattr(mw, "LanguageBaseDownloadWorker", FakeWorker)
     monkeypatch.setattr(S, "get_selected_language", staticmethod(lambda: state["language"]))
     monkeypatch.setattr(S, "get_language_base_url", staticmethod(lambda lang: state["url"]))
-    monkeypatch.setattr(S, "get_base_ini_path", staticmethod(lambda lang=None: dest))
-    monkeypatch.setattr(S, "get_enhancements_dir", staticmethod(lambda lang=None: dest.parent))
+    monkeypatch.setattr(S, "get_base_ini_leaf", staticmethod(lambda lang=None: dest))
     monkeypatch.setattr(S, "invalidate_enhancements_stamp",
                         staticmethod(lambda folder: state["invalidated"].append(folder)))
     monkeypatch.setattr(S, "set_source_path",
@@ -76,6 +75,9 @@ def env(monkeypatch, tmp_path):
     win._loader_worker = None
     win._simple_run_active = False
     win._job_running.return_value = False
+    win._language_progress = None       # nothing waits for the file
+    win._language_file_missing.return_value = False
+    win._start_language_check = lambda *a: MainWindow._start_language_check(win, *a)
     asks = []
     win._ask_after_the_job.side_effect = asks.append
     win._on_language_translation_checked = (

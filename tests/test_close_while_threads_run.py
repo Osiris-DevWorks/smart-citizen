@@ -147,6 +147,7 @@ class TestAnAnswerDuringTheClose:
         me._close_committed = closing
         me._force_update_dialog = True
         me._startup_gate_pending = True
+        me._apply_question_open = False     # no Apply question is being read
 
         getattr(MainWindow, slot)(me, *self.ANSWERS[slot])
 

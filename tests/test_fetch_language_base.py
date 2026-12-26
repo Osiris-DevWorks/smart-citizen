@@ -5,6 +5,7 @@ covered without pytest-qt (see tests/CLAUDE.md: QThread workers have no
 automated tests for that reason alone).
 """
 from pathlib import Path
+from urllib.error import HTTPError
 
 import pytest
 
@@ -43,6 +44,16 @@ class TestUrlSource:
 
         with pytest.raises(RuntimeError, match="network down"):
             updater.fetch_language_base("https://example.test/global.ini", tmp_path / "base.ini")
+
+    def test_a_refused_download_opens_no_error_box(self, tmp_path, monkeypatch, caplog):
+        """An ERROR record opens one, and the window tells the user itself (#757)."""
+        def refuse(req, timeout):
+            raise HTTPError(req.full_url, 404, "Not Found", None, None)
+
+        monkeypatch.setattr(updater, "urlopen", refuse)
+        with pytest.raises(HTTPError):
+            updater.fetch_language_base("https://example.test/global.ini", tmp_path / "base.ini")
+        assert [r.levelname for r in caplog.records] == ["WARNING"]
 
 
 class TestLocalPathSource:

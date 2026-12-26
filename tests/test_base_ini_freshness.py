@@ -341,6 +341,9 @@ def _window() -> MagicMock:
     me._close_committed = False
     me._p4k_worker = None
     me._after_unfinished_p4k_extraction = None
+    me._after_base_ini = None       # no run waits for a global.ini extraction
+    me._fetch_language_then = lambda go_on: go_on()     # the language's file is there
+    me._extract_or_reload = lambda *args: MainWindow._extract_or_reload(me, *args)
     me._startup_sync_worker = None
     me._startup_progress = None
     me._run_p4k_extraction.return_value = True
