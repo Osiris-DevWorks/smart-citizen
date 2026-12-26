@@ -252,10 +252,10 @@ WM_LBUTTONDOWN = 0x0201
 # The Minerals section's one row that is not a mineral (#523): the
 # OTHER_SIGNATURES key it watches.
 SALVAGE = "salvage"
-# Kinds that only lie on a planet or moon's surface. A reading that also
-# fits salvage, the one that can be in space, lists salvage first and marks
-# these as surface only (#523).
-SURFACE_ONLY = ("roc", "fps")
+# Kinds that only lie on a planet or moon's surface: what a ROC or GEO and a
+# hand tool mine. A reading that also fits salvage, the one that can be in
+# space, lists salvage first and marks these as surface only (#523).
+SURFACE_ONLY = tuple(GROUP_KINDS.values())
 
 # One section tab: thickness off the edge, length along it, and the share
 # of its length each tapered end takes. Neighbouring tabs overlap by the
