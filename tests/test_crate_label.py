@@ -145,6 +145,16 @@ class TestTheSettings:
         assert {"(", "<", "-", "_", "/", "|"} <= marks
         assert marks - {""} <= set(made._WIDTHS)
 
+    @pytest.mark.parametrize("mark, fit", [
+        (" ", 36), ("[", 58), ("]", 58), ("(", 55), (")", 55), ("{", 50), ("}", 50), ("<", 32),
+        (">", 32), ("|", 53), ("-", 46), ("_", 34), ("/", 42), (".", 55), ("+", 31), ("1", 30),
+        ("I", 61), ("M", 23), ("W", 23), ("A", 27)])
+    def test_how_many_of_one_the_line_holds(self, mark, fit):
+        """Most of the marks are in no screenshot, and a tag has too few of one
+        to show that its width is off."""
+        shown = plain(cut_as_on_a_crate(("DIM", mark * 99)).markup)
+        assert shown == "100.0% " + mark * fit
+
     def test_a_tag_before_the_name_takes_as_much(self):
         for on, whole in ((("label",), True), (("label", "usage"), False)):
             for placement in ("append", "prepend"):
