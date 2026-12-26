@@ -1134,6 +1134,14 @@ def _screen(name, serial, area=QRect(0, 0, 1600, 900)):
         serialNumber=lambda: serial, geometry=lambda: area, availableGeometry=lambda: area)
 
 
+def _pick(combo, row) -> None:
+    """Pick a row in the open list, the one that shows already too."""
+    combo.showPopup()
+    view = combo.view()
+    view.setCurrentIndex(view.model().index(row, 0))
+    QTest.keyClick(view, Qt.Key.Key_Return)
+
+
 def _choices(combo) -> list[tuple[str, str]]:
     return [(combo.itemText(i), combo.itemData(i)) for i in range(combo.count())]
 
@@ -1175,6 +1183,40 @@ def test_a_picked_screen_that_is_gone_stays_picked(qapp, connected):
     qapp.screenAdded.emit(screen)
     assert tab._screen_combo.currentData() == picked
     assert told == []
+
+
+def test_a_picked_screen_that_is_gone_can_be_let_go(qapp, connected):
+    """The list reads Game's screen by then, so that is no change in it. Picked
+    in the list it counts all the same, and once."""
+    AppSettings.set_sco_drawer_screen(monitor_text(connected.pop()))
+    tab = OverlayTab()
+    told = []
+    tab.options_changed.connect(lambda: told.append(AppSettings.get_sco_drawer_screen()))
+    tab.show()
+    try:
+        _pick(tab._screen_combo, 0)
+        assert told == [""]
+        _pick(tab._screen_combo, 0)                         # nothing left to let go
+        assert told == [""]
+        _pick(tab._screen_combo, 1)
+        assert told == ["", monitor_text(connected[0])]
+    finally:
+        tab.hide()
+
+
+def test_the_arrange_screen_that_is_gone_can_be_let_go_too(qapp, connected):
+    AppSettings.set_sco_arrange_screen(connected.pop().name())
+    tab = OverlayTab()
+    combo = tab._arrange_screen_combo
+    assert combo.currentData() == "" != AppSettings.get_sco_arrange_screen()
+    tab.show()
+    try:
+        _pick(combo, 0)
+        assert AppSettings.get_sco_arrange_screen() == ""
+        _pick(combo, 1)
+        assert AppSettings.get_sco_arrange_screen() == connected[0].name()
+    finally:
+        tab.hide()
 
 
 def test_the_overlay_screen_goes_with_the_drawer(tab):
