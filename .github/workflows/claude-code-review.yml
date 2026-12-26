@@ -9,8 +9,11 @@ on:
     types: [opened, ready_for_review, labeled]
     branches: [main, master, "release/**"]
 
+# One review at a time per PR. Any other label gets a group of its own, so a
+# PR opened with labels (one labeled event each) or a label added mid-review
+# does not cancel the real run (seen on #761).
 concurrency:
-  group: claude-review-${{ github.event.pull_request.number }}
+  group: claude-review-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' && github.event.label.name != 'claude-review' && github.run_id || 'review' }}
   cancel-in-progress: true
 
 jobs:
