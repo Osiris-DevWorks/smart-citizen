@@ -35,8 +35,8 @@ from PyQt6.QtWidgets import (
 )
 
 from src.utils.sco_scale import (
-    BASE_WIDTH, MOST_COLUMNS, SCALE_STEP, best_columns, columns_across, columns_for, least_scale,
-    run_height, scaled_px, split_blocks, window_scale,
+    BASE_WIDTH, LARGEST_SCALE, MOST_COLUMNS, SCALE_STEP, best_columns, columns_across,
+    columns_for, least_scale, run_height, scaled_px, split_blocks, window_scale,
 )
 
 # The gap between two blocks under each other, and between two columns.
@@ -746,8 +746,10 @@ class PageFit(QObject):
         return None
 
     def _least_over(self, columns: TreeColumns) -> int:
-        """How wide the rows of the page beside its list have to be."""
-        rows = self._page.layout()
+        """How wide the rows beside its list have to be: those of the page it is
+        on, which is a sub-tab's on Minerals (5.0.0), not the tab's whole page."""
+        holder = columns.parentWidget()
+        rows = holder.layout() if holder is not None and holder.layout() else self._page.layout()
         return max((rows.itemAt(i).minimumSize().width() for i in range(rows.count())
                     if rows.itemAt(i).widget() is not columns), default=0)
 
@@ -770,15 +772,28 @@ class PageFit(QObject):
                 (taken.across / self.scale, taken.down / self.scale))
 
         columns, worked_out = work_out(width)
+        # A list's rows are whole pixels, and its font grows by whole points,
+        # so they can stay as tall for a step or two: what one scale took says
+        # too little of the next. One step over what was worked out is worth a
+        # look, or a window came back from a large size at another scale than
+        # it started at (Minerals on Windows, 5.0.0).
+        # Only where it is as wide as that, though: what is over the list, the
+        # scan decoder's name, holds it back in some languages.
+        top = worked_out
+        up = round(worked_out + SCALE_STEP, 2)
+        wide = (columns * taken.column + (columns - 1) * taken.between + taken.across)
+        if (self._blocks is None and up <= LARGEST_SCALE and up not in self._drawn
+                and wide / self.scale * up <= width):
+            top = up
         # The one it is drawn at now is never left for a smaller one while it
-        # fits. One it was not drawn at yet is worth a look up to what was
-        # worked out, and not above.
-        scale = max(worked_out, self.scale)
+        # fits. One it was not drawn at yet is worth a look up to *top*, and
+        # not above.
+        scale = max(top, self.scale)
         while scale >= least:
             if scale in self._drawn:
                 fitting = self._fitting(scale, columns, width, height)
             else:
-                fitting = columns if scale <= worked_out else 0
+                fitting = columns if scale <= top else 0
             if fitting:
                 return fitting, scale, False
             scale = round(scale - SCALE_STEP, 2)

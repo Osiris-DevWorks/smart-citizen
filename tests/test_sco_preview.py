@@ -502,8 +502,10 @@ class TestThePicture:
             picture.show_settings(position="middle_right", opacity=100, size="medium",
                                   area=DEFAULT_AREA, tabs=(MINERALS, "crafting"), decoder=True,
                                   drawer=True, theme="scle", watched=watched)
-            box = on_the_game(picture._real_drawer("right", 1080)).pixelColor(
-                22 + 311, 70 + row * 16 + 8)
+            shown = on_the_game(picture._real_drawer("right", 1080))
+            # Under the Scan and Resolver sub-tabs (5.0.0).
+            under = picture._sub_tabs.height() + picture._sub_tab_gap.spacing()
+            box = shown.pixelColor(22 + 311, 70 + under + row * 16 + 8)
             assert (box == QColor(accent)) == bool(watched)
 
 

@@ -2,6 +2,7 @@
 import logging
 import os
 import sys
+import time
 import unicodedata
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -254,6 +255,9 @@ _MENU_PAD = "\u00a0"
 # only list the scan can draw from: _channels_to_scan builds the queue from it
 # and _start_next_blueprint_scan refuses anything that is not in it.
 _SCANNED_CHANNELS = (AppSettings.CHANNEL_LIVE, AppSettings.CHANNEL_HOTFIX)
+
+# How long a failed Battlestations ask waits before it is asked again (5.0.0).
+BS_RETRY_S = 60.0
 
 # What MainWindow._stop_workers_for_close logs for a worker still running
 # past its bound, by the attribute that holds it. The extractions' text is the
@@ -1242,6 +1246,7 @@ class MainWindow(QMainWindow):
         self.overlay_tab.layout_arrange_requested.connect(self._arrange_sco_tabs)
         self.overlay_tab.layouts_put_back_requested.connect(self._put_sco_tabs_back)
         self.overlay_tab.layouts_edited.connect(self._on_sco_layouts_edited)
+        self._build_safe_citizen()
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
@@ -1278,6 +1283,18 @@ class MainWindow(QMainWindow):
         self._uex_commodities_tried_at = None
         self._uex_distance_worker = None
         self._uex_distances_wanted: set = set()
+        # The Battlestations account link (5.0.0): the link, loadout and
+        # unlink workers (one of each at a time), Battlestations' answer for
+        # each hull asked about this session, and the hull waiting its turn.
+        self.overlay_tab.battlestations_link_requested.connect(self._link_battlestations)
+        self.overlay_tab.battlestations_cancel_requested.connect(self._cancel_battlestations_link)
+        self.overlay_tab.battlestations_unlink_requested.connect(self._unlink_battlestations)
+        self._bs_link_worker = None
+        self._bs_loadout_worker = None
+        self._bs_unlink_worker = None
+        self._bs_answers: dict = {}
+        self._bs_failed: dict = {}      # hull -> when its last ask failed
+        self._bs_pending = ""
         # The Info tab's Executive Hangar timer: the timing read from
         # exec.xyxyll.com (None: not loaded yet, the tab counts from the
         # built-in values), one worker at a time.
@@ -1323,6 +1340,8 @@ class MainWindow(QMainWindow):
         # _apply_ui_mode), so the Overlay tab comes first. About, FAQ and Legal
         # are not tabs: the More menu opens each as a side panel (show_document).
         self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
+        self._safe_citizen_tab_index = self.tabs.addTab(
+            self.safe_citizen_tab, tr("tabs.safe_citizen"))
         self._enhancements_tab_index = self.tabs.addTab(
             self.enhancements_tab, tr("tabs.enhancements")
         )
@@ -4010,6 +4029,8 @@ class MainWindow(QMainWindow):
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         if hasattr(self, "overlay_tab"):
             self.overlay_tab.refresh_styles()
+        if hasattr(self, "safe_citizen_tab"):
+            self.safe_citizen_tab.refresh_styles()
         if hasattr(self, "log_tab"):
             self.log_tab.refresh_styles()
         if hasattr(self, "blueprint_tracker_tab"):
@@ -5374,6 +5395,8 @@ class MainWindow(QMainWindow):
         self._maybe_auto_scan_blueprints()
         self._start_sco_by_itself()
         self._check_language_translation_at_startup()
+        # Safe Citizen (5.0.0) listens to the game telemetry without the overlay.
+        self._sync_telemetry_reader()
 
     def _maybe_show_whats_new(self) -> None:
         """Show this version's release notes once, after an install or update.
@@ -5857,6 +5880,7 @@ class MainWindow(QMainWindow):
 
         # Tab bar
         self.tabs.setTabText(self._overlay_tab_index, tr("tabs.overlay"))
+        self.tabs.setTabText(self._safe_citizen_tab_index, tr("tabs.safe_citizen"))
         self.tabs.setTabText(self._enhancements_tab_index, tr("tabs.enhancements"))
         self.tabs.setTabText(self._blueprint_tracker_tab_index, tr("tabs.blueprint_tracker"))
         self.tabs.setTabText(self._config_tab_index, tr("tabs.config"))
@@ -5957,6 +5981,7 @@ class MainWindow(QMainWindow):
         self.enhancements_tab.retranslate_ui()
         self.blueprint_tracker_tab.retranslate_ui()
         self.overlay_tab.retranslate_ui()
+        self.safe_citizen_tab.retranslate_ui()
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.retranslate_ui()
 
@@ -8188,11 +8213,15 @@ class MainWindow(QMainWindow):
             self._game_watch.set_watching(False)
         if self._scan_area_picker is not None:
             self._scan_area_picker.cancel()
+        if getattr(self, "_warning_area_picker", None) is not None:
+            self._warning_area_picker.cancel()
         self._stop_sco_overlay()
         if self._sco_overlay is not None:
             self._sco_overlay.wait_for_reader(2000)
         # The telemetry reader ends within a moment of its call's cancel.
         self._stop_telemetry_reader(wait=True)
+        if getattr(self, "_safe_citizen", None) is not None:
+            self._safe_citizen.shut_down()
         # A shop data fetch ends within its request timeouts; a QThread
         # dropped while it runs would abort the exit.
         if self._uex_shop_worker is not None:
@@ -8201,6 +8230,12 @@ class MainWindow(QMainWindow):
             self._uex_commodity_worker.wait()
         if self._hangar_worker is not None:
             self._hangar_worker.wait()
+        if self._bs_link_worker is not None:
+            self._bs_link_worker.cancel()
+            self._bs_link_worker.wait()
+        for worker in (self._bs_loadout_worker, self._bs_unlink_worker):
+            if worker is not None:
+                worker.wait()
         if self._uex_distance_worker is not None:
             self._uex_distance_worker.requestInterruption()
             self._uex_distance_worker.wait()
@@ -9711,6 +9746,7 @@ class MainWindow(QMainWindow):
             drawer.finder_distances_wanted.connect(self._want_sco_distances)
             drawer.hangar_sync_wanted.connect(self._refresh_sco_hangar)
             drawer.readings_changed.connect(self._set_sco_hidden_readings)
+            drawer.break_section.ship_shown.connect(self._want_battlestations_loadout)
             self._sco_overlay.control_pressed.connect(self._press_game_control)
             # The tabs left detached last time come back out where they were
             # (#631), shown once the overlay starts.
@@ -9752,6 +9788,7 @@ class MainWindow(QMainWindow):
         read must neither make the cache folders nor raise where Windows
         refuses them. A missing file reads as empty.
         """
+        from src.utils.mining_break import read_mining_parts
         from src.utils.mining_catalog import (
             CRAFTING_INDEX_FILE, load_crafting_index, read_compendium,
         )
@@ -9766,7 +9803,10 @@ class MainWindow(QMainWindow):
             except OSError:
                 return (str(path), None)
 
-        key = (stamp(base_ini), stamp(index))
+        # The Resolver sub-tab's mining parts (5.0.0): their numbers from the
+        # English descriptions, their names from the selected language's.
+        names_ini = AppSettings.get_base_ini_leaf()
+        key = (stamp(base_ini), stamp(index), stamp(names_ini))
         if key == self._sco_catalog_key:
             return
         self._sco_catalog_key = key
@@ -9774,6 +9814,12 @@ class MainWindow(QMainWindow):
         logger.info(f"SCO drawer: {len(minerals)} minerals from {base_ini}, "
                     f"{len(crafting.materials)} crafting materials from {index}")
         self._sco_overlay.drawer.set_catalog(minerals, crafting)
+        parts = read_mining_parts(base_ini, names_ini)
+        logger.info(f"SCO drawer: {len(parts.lasers)} mining lasers, "
+                    f"{len(parts.modules)} modules, {len(parts.gadgets)} gadgets")
+        self._sco_overlay.drawer.set_mining_parts(parts)
+        self._show_battlestations_loadouts()
+        self._want_battlestations_loadout(self._sco_overlay.drawer.break_section.shown_hull())
 
     # -- the drawer's detached tabs and their layouts (#631) ------------------
     # With the overlay built, its drawer does the work and saves; before the
@@ -9880,6 +9926,83 @@ class MainWindow(QMainWindow):
         self._sync_tablet_view()
         self._mirror_sco_running(False)
 
+    # -- Safe Citizen (5.0.0) ---------------------------------------------------
+
+    def _build_safe_citizen(self):
+        """The Safe Citizen tab and what it runs: the voice alerts and the
+        interdiction escape (``src/gui/safe_citizen.py``)."""
+        from src.gui.safe_citizen import SafeCitizen
+        from src.gui.safe_citizen_tab import SafeCitizenTab
+        self.safe_citizen_tab = SafeCitizenTab()
+        self._safe_citizen = SafeCitizen(
+            passphrases=self._telemetry_passphrases, channel_dir=self._safe_citizen_channel_dir,
+            screen=self._safe_citizen_screen, colors=self._safe_citizen_colors, parent=self)
+        self._safe_citizen.status_changed.connect(self.safe_citizen_tab.set_status)
+        self.safe_citizen_tab.changed.connect(self._on_safe_citizen_changed)
+        self.safe_citizen_tab.test_alert_requested.connect(self._safe_citizen.test_alert)
+        self.safe_citizen_tab.voice_test_requested.connect(self._safe_citizen.voice_test)
+        self.safe_citizen_tab.warning_area_requested.connect(self._set_warning_area)
+        self._safe_citizen.reader_checked.connect(
+            lambda ok: self.safe_citizen_tab.set_reader_missing(not ok))
+        self._warning_area_picker = None
+
+    def _set_warning_area(self):
+        """The Safe Citizen tab's Set area: the box over the screen Star
+        Citizen is on, round the interdiction warning (as Set scan area)."""
+        if self._warning_area_picker is not None:
+            self._warning_area_picker.begin()
+            return
+        from src.gui.game_screen import game_screen, running_game_screen
+        from src.gui.interdiction_watch import WarningAreaPicker
+        screen = game_screen()
+        if screen is None:
+            return
+        self._warning_area_picker = WarningAreaPicker(
+            screen, AppSettings.get_safe_citizen_warning_area(), self._safe_citizen.ocr,
+            self._safe_citizen.warnings)
+        self._warning_area_picker.saved.connect(self._save_warning_area)
+        self._warning_area_picker.closed.connect(self._on_warning_area_closed)
+        if running_game_screen() == self.screen():
+            self.lower()
+        self._warning_area_picker.begin()
+
+    @staticmethod
+    def _save_warning_area(area):
+        logger.info("Safe Citizen: warning area set to %s", area)
+        AppSettings.set_safe_citizen_warning_area(area)
+
+    def _on_warning_area_closed(self):
+        self._warning_area_picker.deleteLater()
+        self._warning_area_picker = None
+        if not self._close_committed:
+            self.raise_()
+            self.activateWindow()
+
+    def _on_safe_citizen_changed(self):
+        self._safe_citizen.reload_settings()
+        self._sync_telemetry_reader()
+
+    @staticmethod
+    def _safe_citizen_channel_dir():
+        """The active channel's install folder, where the game keeps the
+        player's key bindings; None while no game folder is set."""
+        root = AppSettings.get_sc_install_root()
+        return Path(root) / AppSettings.get_active_channel() if root else None
+
+    @staticmethod
+    def _safe_citizen_screen():
+        from src.gui.game_screen import game_screen
+        return game_screen()
+
+    def _safe_citizen_colors(self):
+        """The overlay's colours as it shows them now, or its theme's while
+        it is not running."""
+        overlay = getattr(self, "_sco_overlay", None)
+        if overlay is not None:
+            return overlay.drawer.colors
+        from src.gui.sco_overlay import OverlayColors
+        return OverlayColors.for_theme(AppSettings.get_sco_theme())
+
     def _sync_tablet_view(self):
         """Serve the drawer's tabs to a tablet (#654) only while the overlay
         runs with the Overlay tab's Tablet view on, and show on that tab
@@ -9897,6 +10020,9 @@ class MainWindow(QMainWindow):
         if view is None:
             from src.gui.sco_tablet import TabletView
             view = self._tablet_view = TabletView(overlay.drawer, self)
+            safe = getattr(self, "_safe_citizen", None)
+            if safe is not None:
+                safe.set_tablet_view(view)
             view.watching_changed.connect(
                 lambda count: self.overlay_tab.tablet_box.set_serving(view.address(), count))
         if view.running:
@@ -10245,6 +10371,125 @@ class MainWindow(QMainWindow):
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.info.set_hangar_timing(timing)
 
+    # -- the Battlestations account link (5.0.0) -------------------------------
+
+    def _link_battlestations(self):
+        """Link account: the browser opens Battlestations, and the worker
+        waits for it to come back with the code."""
+        if self._bs_link_worker is not None or self._close_committed:
+            return
+        from src.gui.workers import BattlestationsLinkWorker
+        self._bs_link_worker = BattlestationsLinkWorker()
+        self._bs_link_worker.url_ready.connect(
+            lambda url: QDesktopServices.openUrl(QUrl(url)))
+        self._bs_link_worker.finished.connect(self._on_battlestations_linked)
+        self.overlay_tab.set_battlestations(self.overlay_tab.BS_WAITING)
+        self._bs_link_worker.start()
+
+    def _cancel_battlestations_link(self):
+        if self._bs_link_worker is not None:
+            self._bs_link_worker.cancel()
+
+    def _on_battlestations_linked(self, secret: str, name: str, failure: str):
+        self._reap_worker(self._bs_link_worker)
+        self._bs_link_worker = None
+        tab = self.overlay_tab
+        if not secret:
+            tab.set_battlestations(tab.BS_UNLINKED,
+                                   failure="" if failure == "cancelled" else failure)
+            return
+        AppSettings.set_battlestations_link(secret, name)
+        tab.set_battlestations(tab.BS_LINKED, name)
+        self._bs_answers = {}
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            self._want_battlestations_loadout(drawer.break_section.shown_hull())
+
+    def _unlink_battlestations(self, failure: str = ""):
+        """Unlink: forget the token here at once, and tell Battlestations."""
+        secret = AppSettings.get_battlestations_token()
+        AppSettings.set_battlestations_link("")
+        self._bs_answers = {}
+        self._bs_pending = ""
+        self.overlay_tab.set_battlestations(self.overlay_tab.BS_UNLINKED, failure=failure)
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            drawer.break_section.clear_battlestations()
+        if secret and not failure and self._bs_unlink_worker is None \
+                and not self._close_committed:
+            from src.gui.workers import BattlestationsUnlinkWorker
+            self._bs_unlink_worker = BattlestationsUnlinkWorker(secret)
+            self._bs_unlink_worker.finished.connect(self._on_battlestations_unlinked)
+            self._bs_unlink_worker.start()
+
+    def _on_battlestations_unlinked(self):
+        self._reap_worker(self._bs_unlink_worker)
+        self._bs_unlink_worker = None
+
+    def _want_battlestations_loadout(self, hull: str, for_ship_tab: bool = False):
+        """Ask Battlestations once a session for *hull*'s readout: the
+        loadout the player saved for it while linked, else its stock fit.
+        The Resolver asks only while linked; the Ship tab (5.0.0) asks for
+        the hull flown either way, as stock needs no account."""
+        from src.utils.mining_break import ship_for
+        if not hull or hull in self._bs_answers or self._close_committed:
+            return
+        # Telemetry asks five times a second: after a failure, wait a minute.
+        if time.monotonic() - self._bs_failed.get(hull, -BS_RETRY_S) < BS_RETRY_S:
+            return
+        secret = AppSettings.get_battlestations_token()
+        if not for_ship_tab and (not secret or ship_for(hull) is None):
+            return
+        if self._bs_loadout_worker is not None:
+            self._bs_pending = hull
+            return
+        from src.gui.workers import BattlestationsLoadoutWorker
+        self._bs_loadout_worker = BattlestationsLoadoutWorker(hull, secret)
+        self._bs_loadout_worker.finished.connect(self._on_battlestations_loadout)
+        self._bs_loadout_worker.start()
+
+    def _on_battlestations_loadout(self, hull: str, answer, state: str):
+        self._reap_worker(self._bs_loadout_worker)
+        self._bs_loadout_worker = None
+        if state == "unlinked":
+            self._unlink_battlestations(failure="unlinked")
+            return
+        if state == "failed":
+            self._bs_failed[hull] = time.monotonic()
+        if state == "ok":              # a failure is asked again a minute later
+            self._bs_answers[hull] = answer
+            self._show_battlestations_loadouts()
+        pending, self._bs_pending = self._bs_pending, ""
+        if pending and pending != hull:
+            self._want_battlestations_loadout(pending)
+
+    def _show_battlestations_loadouts(self):
+        """Hand the Resolver each saved loadout, fitted to the parts it has
+        (while linked), and the Ship tab the readout of the hull flown."""
+        from src.utils.battlestations import mining_loadout
+        drawer = self._sco_drawer()
+        if drawer is None:
+            return
+        if AppSettings.get_battlestations_token():
+            section = drawer.break_section
+            for hull, answer in self._bs_answers.items():
+                section.set_battlestations_loadout(hull, mining_loadout(answer, section.parts()))
+        self._show_ship_loadout(drawer)
+
+    def _show_ship_loadout(self, drawer):
+        """The Ship tab's Loadout group: Battlestations' readout of the hull
+        flown, asked for the first time it is flown, while the tab is on."""
+        from src.utils.battlestations import ship_loadout
+        snapshot = self._telemetry_snapshot
+        ship = snapshot.ship if snapshot is not None else None
+        hull = (ship.class_name or "") if ship is not None \
+            and self._telemetry_status == STATUS_LIVE else ""
+        if hull and self._sco_overlay is not None and self._sco_overlay.is_running() \
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER) \
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "ship"):
+            self._want_battlestations_loadout(hull, for_ship_tab=True)
+        drawer.ship.set_loadout(ship_loadout(self._bs_answers.get(hull)) if hull else None)
+
     def _want_sco_distances(self, pairs):
         """The Commodity tab, or the Item Finder's Nearest sort (#652), needs
         these terminal distances: ask UEX for them
@@ -10377,9 +10622,12 @@ class MainWindow(QMainWindow):
         self._sync_telemetry_reader()
 
     def _telemetry_wanted(self) -> bool:
+        """While the overlay runs, or Safe Citizen is on, with the Overlay
+        tab's Enable game telemetry switch on."""
         overlay = getattr(self, "_sco_overlay", None)   # closeEvent may run first
-        return (overlay is not None and overlay.is_running()
-                and AppSettings.get_sco_read_telemetry()
+        running = overlay is not None and overlay.is_running()
+        safe = AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON)
+        return ((running or safe) and AppSettings.get_sco_read_telemetry()
                 and not self._close_committed)
 
     def _sync_telemetry_reader(self):
@@ -10512,6 +10760,9 @@ class MainWindow(QMainWindow):
         Commodity tab's Ship and Wallet, and the Overlay tab's status line."""
         status, snapshot = self._telemetry_status, self._telemetry_snapshot
         self.overlay_tab.set_telemetry_status(status, self._telemetry_cfg_failed)
+        safe = getattr(self, "_safe_citizen", None)
+        if safe is not None:
+            safe.set_telemetry(status, snapshot)
         drawer = self._sco_drawer()
         if drawer is None:
             return
@@ -10521,6 +10772,7 @@ class MainWindow(QMainWindow):
             # Follow my ship (#715): the maker of the ship sat in, while live.
             live = status == STATUS_LIVE and ship is not None
             self._sco_overlay.set_vehicle(ship.class_name if live else "")
+        self._show_ship_loadout(drawer)
         player = snapshot.player if snapshot is not None else None
         here = self._telemetry_terminal(player.location if player is not None else ())
         commodity = (here,

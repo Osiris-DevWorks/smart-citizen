@@ -188,7 +188,10 @@
   // -- the tabs and the theme -----------------------------------------------
 
   function takeMeta(next) {
-    if (!next) return;           // the same as last time
+    if (!next) return;
+    drawSafe(next.safe || null);
+    next = Object.assign({}, next);
+    delete next.safe;
     const text = JSON.stringify(next);
     if (text === metaText) return;
     metaText = text;
@@ -208,6 +211,64 @@
       button.setAttribute("aria-label", text);
     }
     drawTabs();
+  }
+
+  // -- Safe Citizen's pop-up (5.0.0) ----------------------------------------
+  // Over every tab while an interdiction escape runs: the steps in order, the
+  // one on now glowing. Exit Quantum and Power Off are buttons, one tap one
+  // game action; the noise step is the player's own key. Then the combat
+  // advisor with its countdown. Smart Citizen sends nothing by itself.
+  const safe = document.getElementById("safe");
+  let safeText = "";
+
+  function safeEl(tag, cls, text) {
+    const node = document.createElement(tag);
+    if (cls) node.className = cls;
+    if (text !== undefined) node.textContent = text;
+    return node;
+  }
+
+  function drawSafe(next) {
+    const text = JSON.stringify(next);
+    if (text === safeText) return;
+    safeText = text;
+    safe.hidden = !next;
+    safe.replaceChildren();
+    if (!next) return;
+    const panel = safeEl("div", next.advisor ? "safePanel adv" : "safePanel");
+    panel.setAttribute("role", "alertdialog");
+    if (next.advisor) {
+      const adv = next.advisor;
+      panel.append(safeEl("h3", "", adv.title));
+      const list = safeEl("ol");
+      for (const line of adv.lines) list.append(safeEl("li", "", line));
+      panel.append(list);
+      const bar = safeEl("div", "safeTimer");
+      const fill = safeEl("div");
+      fill.style.width = `${Math.max(0, Math.min(100, (adv.left / Math.max(1, adv.total)) * 100))}%`;
+      bar.append(fill);
+      panel.append(bar, safeEl("div", "safeLeft", adv.closes));
+    } else {
+      panel.append(safeEl("h3", "", next.title));
+      panel.append(safeEl("p", "safeMsg", next.message));
+      const steps = safeEl("div", "safeSteps");
+      for (const step of next.steps) {
+        const live = step.state === "now" && step.button;
+        const node = safeEl(live ? "button" : "div",
+          `safeStep ${step.state === "now" ? (step.button ? "now" : "wait") : step.state}`);
+        if (live) {
+          node.type = "button";
+          node.disabled = next.sending;
+          node.addEventListener("click", () => send(next.tab, `step:${step.id}`, "press"));
+        }
+        node.append(safeEl("span", "", (step.state === "done" ? "✓ " : "") + step.label),
+          safeEl("small", "", step.tip));
+        steps.append(node);
+      }
+      panel.append(steps);
+      if (next.note) panel.append(safeEl("p", "safeNote", next.note));
+    }
+    safe.append(panel);
   }
 
   // The theme's colors, and fainter ones made of them. What is on, low or wrong is

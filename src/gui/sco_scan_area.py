@@ -144,6 +144,13 @@ class ScanAreaPicker(QWidget):
     closed = pyqtSignal()
     _looked = pyqtSignal(int, object)
 
+    # What a subclass for another box changes (Safe Citizen's warning area,
+    # ``src/gui/interdiction_watch.py``): its texts' keys (``<TEXT>_title``,
+    # ``_help``, ``_name``), whether it has Auto detect, and its usual place.
+    TEXT = "sco.scan_area"
+    CAN_FIND = True
+    DEFAULT = DEFAULT_AREA
+
     def __init__(self, screen: QScreen, area: ScanArea, label_size: str = "",
                  grab: Optional[Callable[[QRect], QImage]] = None, parent=None):
         super().__init__(parent, Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint
@@ -183,7 +190,7 @@ class ScanAreaPicker(QWidget):
 
     def begin(self) -> None:
         """Show it in front with the keyboard, and start reading the box."""
-        self.setWindowTitle(tr("sco.scan_area_title"))
+        self.setWindowTitle(tr(f"{self.TEXT}_title"))
         self.show()
         self.raise_()
         self.activateWindow()
@@ -257,10 +264,14 @@ class ScanAreaPicker(QWidget):
         mask_window(image, region, self._label)
         self._capture = (image, region)
         self._busy, self._stop = True, threading.Event()
-        look = (partial(find_number, image, self._stop.is_set) if self._finding
-                else partial(read_any_size, image, self.height() * image.height() / rect.height(),
-                             self._area.digits, self._stop.is_set))
-        self._pool.start(_LookTask(look, self._looked, self._token))
+        self._pool.start(_LookTask(self._make_look(image, rect), self._looked, self._token))
+
+    def _make_look(self, image: QImage, rect: QRect) -> Callable[[], object]:
+        """What reads *image*, taken of *rect*, on the reader's thread."""
+        if self._finding:
+            return partial(find_number, image, self._stop.is_set)
+        return partial(read_any_size, image, self.height() * image.height() / rect.height(),
+                       self._area.digits, self._stop.is_set)
 
     def _on_looked(self, token: int, reading: Optional[Reading]) -> None:
         self._busy = False
@@ -339,7 +350,7 @@ class ScanAreaPicker(QWidget):
 
     def reset(self) -> None:
         """Back to the usual spot."""
-        self._set_area(DEFAULT_AREA)
+        self._set_area(self.DEFAULT)
 
     def _edges_at(self, at: QPointF) -> Optional[frozenset]:
         """The edges a press at *at* takes hold of: none of them in the middle
@@ -419,10 +430,10 @@ class ScanAreaPicker(QWidget):
         rows = QVBoxLayout(self._panel)
         rows.setContentsMargins(22, 16, 22, 16)
         rows.setSpacing(8)
-        title = QLabel(tr("sco.scan_area_title"))
+        title = QLabel(tr(f"{self.TEXT}_title"))
         title.setStyleSheet("font-size: 17px; font-weight: bold;")
         rows.addWidget(title)
-        words = QLabel(tr("sco.scan_area_help"))
+        words = QLabel(tr(f"{self.TEXT}_help"))
         words.setWordWrap(True)
         rows.addWidget(words)
         line = QHBoxLayout()
@@ -430,6 +441,8 @@ class ScanAreaPicker(QWidget):
         self._buttons = {}
         for name, press in (("find", self.find), ("reset", self.reset), (None, None),
                             ("cancel", self.cancel), ("save", self.save)):
+            if name == "find" and not self.CAN_FIND:
+                continue
             if name is None:
                 keys = QLabel(tr("sco.scan_area_keys"))
                 keys.setStyleSheet(f"font-size: 12px; color: {COLORS.secondary};")
@@ -505,7 +518,7 @@ class ScanAreaPicker(QWidget):
         text, good = self._said()
         metrics = p.fontMetrics()
         line = QRectF(0, 0, metrics.horizontalAdvance(text) + 36, 32)
-        name = tr("sco.scan_area_name")
+        name = tr(f"{self.TEXT}_name")
         tag = QRectF(0, 0, metrics.horizontalAdvance(name) + 22, 24)
         # Below the box and above it, or the other side where there is no room.
         gap = HANDLE + 8

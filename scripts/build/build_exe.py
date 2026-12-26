@@ -223,6 +223,10 @@ common_args = [
     # #636: the game telemetry reader imports grpc lazily inside its worker
     # thread; collect it whole so its native module and certificates come too.
     '--collect-all=grpc',
+    # 5.0.0: Safe Citizen reads the interdiction warning with Windows' own
+    # text reader through the winrt packages, imported only on the reader's
+    # thread; collect them whole so their native modules come too.
+    '--collect-all=winrt',
     # scripts/generate_enhancements_ini.py is loaded dynamically via
     # importlib at runtime (see EnhancementsGeneratorWorker), so
     # PyInstaller's static import graph can't see its dependencies.

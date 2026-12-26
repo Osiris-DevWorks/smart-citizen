@@ -74,8 +74,8 @@ from PyQt6.QtGui import (
 from PyQt6.QtWidgets import (
     QWIDGETSIZE_MAX, QApplication, QBoxLayout, QButtonGroup, QCheckBox, QComboBox, QFrame,
     QGraphicsDropShadowEffect, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QListWidgetItem, QPushButton, QStackedWidget, QStyledItemDelegate, QStyleOptionViewItem,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QListWidgetItem, QPushButton, QSizePolicy, QStackedWidget, QStyledItemDelegate,
+    QStyleOptionViewItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, running_game_screen
@@ -512,11 +512,8 @@ def alert_chime_wav() -> bytes:
     return buffer.getvalue()
 
 
-def play_alert_sound(sound: str = AppSettings.SCO_ALERT_SOUND_DEFAULT) -> bool:
-    """Start the alert sound (an ``AppSettings.SCO_ALERT_SOUNDS`` name: a
-    Windows sound by alias, a recorded voice from its file, and the chime for
-    "default" or an unknown name) and return at once (Windows only)."""
-    global _chime, _play_sound
+def _load_play_sound() -> bool:
+    global _play_sound
     if sys.platform != "win32":
         return False
     if _play_sound is None:
@@ -524,12 +521,34 @@ def play_alert_sound(sound: str = AppSettings.SCO_ALERT_SOUND_DEFAULT) -> bool:
         function.argtypes = [ctypes.c_void_p, wintypes.HMODULE, wintypes.DWORD]
         function.restype = wintypes.BOOL
         _play_sound = function
+    return True
+
+
+def _play_named(name: str, kind: int) -> bool:
+    text = _wide_texts.setdefault(name, ctypes.c_wchar_p(name))
+    pointer = ctypes.cast(text, ctypes.c_void_p)
+    return bool(_play_sound(pointer, None, kind | SND_ASYNC | SND_NODEFAULT))
+
+
+def play_sound_file(path: str) -> bool:
+    """Start the WAV file at *path* and return at once (Windows only). One
+    sound plays at a time: this one stops any sound before it."""
+    if not _load_play_sound():
+        return False
+    return _play_named(path, SND_FILENAME)
+
+
+def play_alert_sound(sound: str = AppSettings.SCO_ALERT_SOUND_DEFAULT) -> bool:
+    """Start the alert sound (an ``AppSettings.SCO_ALERT_SOUNDS`` name: a
+    Windows sound by alias, a recorded voice from its file, and the chime for
+    "default" or an unknown name) and return at once (Windows only)."""
+    global _chime
+    if not _load_play_sound():
+        return False
     for name, kind in ((WINDOWS_ALERT_SOUNDS.get(sound), SND_ALIAS),
                        (voice_sound_path(sound), SND_FILENAME)):
         if name is not None:
-            text = _wide_texts.setdefault(name, ctypes.c_wchar_p(name))
-            pointer = ctypes.cast(text, ctypes.c_void_p)
-            return bool(_play_sound(pointer, None, kind | SND_ASYNC | SND_NODEFAULT))
+            return _play_named(name, kind)
     if _chime is None:
         _chime = alert_chime_wav()
     pointer = ctypes.cast(ctypes.c_char_p(_chime), ctypes.c_void_p)
@@ -1280,6 +1299,11 @@ CRAFTING_BLUEPRINTS = "blueprints"
 CRAFTING_SEARCH = "search"
 CRAFTING_CRAFT = "craft"
 CRAFTING_MODES = (CRAFTING_BLUEPRINTS, CRAFTING_SEARCH, CRAFTING_CRAFT)
+# The Minerals section's sub-tabs (5.0.0): Scan, the minerals and the scan
+# decoder, and Resolver, whether the ship's lasers break the rock.
+MINERALS_SCAN = "scan"
+MINERALS_BREAK = "break"
+MINERALS_MODES = (MINERALS_SCAN, MINERALS_BREAK)
 # What the one search box says on each sub-tab.
 CRAFTING_PLACEHOLDERS = {
     CRAFTING_BLUEPRINTS: "sco.drawer_search_placeholder",
@@ -1833,6 +1857,9 @@ class BlueprintDrawer(QWidget):
         mineral_page.layout().insertWidget(1, self.last_scan)
         self.last_scan.resized.connect(self._mineral_columns.refilled)
         self._mineral_note = self._add_note(self._mineral_columns)
+        # Minerals has two sub-tabs (5.0.0): Scan is the page above, Resolver
+        # the breakability check (sco_mining.py).
+        minerals_page = self._build_minerals_page(mineral_page)
         # Crafting: one search box over two sub-tabs (4.0.0). Search: a
         # mineral lists what it goes into, an item what it needs. Craft: a
         # crafting order and everything it needs, the box adding items to it.
@@ -1898,7 +1925,7 @@ class BlueprintDrawer(QWidget):
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)
         self._section_pages = {
-            MINERALS: mineral_page, "crafting": crafting_page, "finder": finder_page,
+            MINERALS: minerals_page, "crafting": crafting_page, "finder": finder_page,
             "commodity": self._commodity, "ship": self._ship, CONTROLS_TAB: self._controls,
             "player": self._player, **self._cockpit, "info": self._info}
         # Layouts (#631): the saved layouts of the detached tabs, always the
@@ -2002,6 +2029,9 @@ class BlueprintDrawer(QWidget):
         self._decoder_check.setText(tr("overlay.scan_decoder"))
         self._decoder_check.setToolTip(tr("overlay.scan_decoder_hint"))
         self._clear_watched_btn.setText(tr("sco.clear_watched"))
+        for mode, button in self._minerals_tabs.items():
+            button.setText(tr(f"sco.minerals_tab_{mode}"))
+        self._break.retranslate_ui()
         self.last_scan.redraw()
         self._render()
         self._render_minerals()
@@ -2185,6 +2215,77 @@ class BlueprintDrawer(QWidget):
         note.setText(tr(key) if shown else "")
         note.setHidden(not shown)
 
+    def _sub_tab_row(self, parent: QWidget, modes, pick) -> tuple:
+        """A row of sub-tab buttons, one per mode in *modes*, *pick(mode)* on
+        a click: the row and ``{mode: button}``."""
+        row_widget = QWidget(parent)
+        row = QHBoxLayout(row_widget)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        group = QButtonGroup(row_widget)
+        buttons: dict[str, QPushButton] = {}
+        for mode in modes:
+            button = QPushButton(row_widget)
+            button.setObjectName("scoSubTab")
+            # Rounds the row's two ends (drawer_panel_style).
+            button.setProperty("edge", "first" if mode == modes[0]
+                               else "last" if mode == modes[-1] else "mid")
+            button.setCheckable(True)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.clicked.connect(lambda _checked, m=mode: pick(m))
+            group.addButton(button)
+            row.addWidget(button, 1)
+            buttons[mode] = button
+        return row_widget, buttons
+
+    def _build_minerals_page(self, scan_page: QWidget) -> QWidget:
+        """The Minerals section: the Scan and Resolver sub-tabs over their pages.
+        Crafting's one switch shows all its sub-tabs, and Minerals' does too."""
+        from src.gui.sco_mining import BreakSection
+        page = QWidget()
+        self._minerals_tab_row, self._minerals_tabs = self._sub_tab_row(
+            page, MINERALS_MODES, self.set_minerals_mode)
+        self._break = BreakSection()
+        self._minerals_pages = {MINERALS_SCAN: scan_page, MINERALS_BREAK: self._break}
+        self._minerals_stack = QStackedWidget(page)
+        for mode in MINERALS_MODES:
+            self._minerals_stack.addWidget(self._minerals_pages[mode])
+        scan_page.layout().setContentsMargins(0, 0, 0, 0)
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 4, 0, 0)
+        layout.addWidget(self._minerals_tab_row)
+        layout.addWidget(self._minerals_stack)
+        self._minerals_mode = MINERALS_SCAN
+        self.set_minerals_mode(MINERALS_SCAN)
+        return page
+
+    @property
+    def minerals_mode(self) -> str:
+        """The Minerals sub-tab showing, one of ``MINERALS_MODES``."""
+        return self._minerals_mode
+
+    @property
+    def break_section(self):
+        return self._break
+
+    def set_minerals_mode(self, mode: str) -> None:
+        self._minerals_mode = mode
+        # Only the sub-tab showing has a say in how large the stack is: the
+        # Resolver's controls made the Scan list's window scale with the
+        # window's path there, not its size (5.0.0).
+        for name, sub_page in self._minerals_pages.items():
+            shown = QSizePolicy.Policy.Preferred if name == mode else QSizePolicy.Policy.Ignored
+            sub_page.setSizePolicy(shown, shown)
+        self._minerals_stack.setCurrentWidget(self._minerals_pages[mode])
+        self._minerals_stack.updateGeometry()
+        for name, button in self._minerals_tabs.items():
+            button.setChecked(name == mode)
+
+    def set_mining_parts(self, parts) -> None:
+        """The mining lasers, modules and gadgets the Resolver sub-tab picks
+        from (``mining_break.read_mining_parts``)."""
+        self._break.set_parts(parts)
+
     def _build_crafting_page(self, bp_page: QWidget) -> QWidget:
         """The Crafting section: its search box, the Blueprints, Search and
         Craft sub-tabs under it, then the sub-tab's page. Each sub-tab keeps
@@ -2194,24 +2295,8 @@ class BlueprintDrawer(QWidget):
         self._crafting_search.textChanged.connect(self._on_crafting_text)
         self._crafting_texts = {mode: "" for mode in CRAFTING_MODES}
         self._crafting_mode = CRAFTING_MODES[0]
-        self._crafting_tab_row = QWidget(page)
-        row = QHBoxLayout(self._crafting_tab_row)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.setSpacing(0)
-        group = QButtonGroup(self._crafting_tab_row)
-        self._crafting_tabs: dict[str, QPushButton] = {}
-        for mode in CRAFTING_MODES:
-            button = QPushButton(self._crafting_tab_row)
-            button.setObjectName("scoSubTab")
-            # Rounds the row's two ends (drawer_panel_style).
-            button.setProperty("edge", "first" if mode == CRAFTING_MODES[0]
-                               else "last" if mode == CRAFTING_MODES[-1] else "mid")
-            button.setCheckable(True)
-            button.setCursor(Qt.CursorShape.PointingHandCursor)
-            button.clicked.connect(lambda _checked, m=mode: self.set_crafting_mode(m))
-            group.addButton(button)
-            row.addWidget(button, 1)
-            self._crafting_tabs[mode] = button
+        self._crafting_tab_row, self._crafting_tabs = self._sub_tab_row(
+            page, CRAFTING_MODES, self.set_crafting_mode)
 
         search_page = QWidget()
         self._crafting_columns = TreeColumns(self._new_tree, search_page)
@@ -2802,6 +2887,7 @@ class BlueprintDrawer(QWidget):
         finally:
             self._feeding = False
         ship, player = getattr(snapshot, "ship", None), getattr(snapshot, "player", None)
+        self._break.set_vehicle(getattr(ship, "class_name", "") or "")
         if ship is not None and ship.class_name != self._in_ship:
             self._in_ship = ship.class_name
             self._draw_afresh()

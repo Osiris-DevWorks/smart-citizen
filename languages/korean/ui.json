@@ -6,7 +6,7 @@
     },
     "tagline": {
       "ht": "",
-      "at": "스타 시티즌을 위한 더 스마트한 텍스트"
+      "at": "스타 시티즌을 위한 더 스마트한 게임플레이"
     }
   },
   "window": {
@@ -123,6 +123,10 @@
     "overlay": {
       "ht": "",
       "at": "오버레이"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
     }
   },
   "toolbar": {
@@ -505,10 +509,6 @@
     "preview_placeholder": {
       "ht": "",
       "at": "렌더링된 텍스트를 미리 보려면 행을 선택하세요."
-    },
-    "preview_empty": {
-      "ht": "",
-      "at": "(비어 있음)"
     },
     "context_underline": {
       "ht": "",
@@ -4138,6 +4138,146 @@
       "ht": "",
       "at": "아직 광물 데이터가 없습니다. 설정 탭에서 \"Data.p4k에서 추출\"을 클릭하세요(고급 모드)."
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "스캔"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "리졸버"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "암석"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "질량 (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "저항 (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "불안정성"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "가젯"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "없음"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name} (저항 {change})"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "변경"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "완료"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "함선"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "레이저"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "헤드 {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "모듈 {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "비어 있음"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name} (액티브)"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "{ship} 장비"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "기본 장비"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "내 장비"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "게임에서"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "액티브 모듈을 켜진 것으로 계산"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "액티브 모듈은 게임에서 켜 둔 동안에만 출력을 더합니다. 켜진 것으로 계산하려면 체크하세요."
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "기본으로 되돌리기"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "스캔한 암석의 질량과 저항을 입력하세요."
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "파쇄 가능"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "파쇄 가능: 헤드 {total}개 중 {n}개 발사"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "파쇄 불가"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "필요 {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "보유 {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "이 레이저로는 저항이 너무 높습니다. 저항을 낮추는 가젯을 써 보세요."
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "헤드를 더 쓰거나, 더 강한 레이저, 출력 모듈 또는 가젯을 써 보세요."
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "아직 채굴 부품 데이터가 없습니다. 설정 탭에서 \"Data.p4k에서 추출\"을 클릭하세요(고급 모드)."
+    },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "내 Battlestations 로드아웃"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "Battlestations 로드아웃 사용"
+    },
     "crafting_none": {
       "ht": "",
       "at": "아직 제작 데이터가 없습니다. DataForge를 추출한 다음 Commodities 또는 Journal을 체크하고 강화를 생성하세요."
@@ -6005,6 +6145,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "축소"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "로드아웃"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · Battlestations에서"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "내 로드아웃"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "기본 장비 · Battlestations에서"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "Battlestations에 로드아웃을 저장하면 내 것이 보입니다"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "기총"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "미사일"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "실드"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "선체"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds}발"
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} HP"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "/ {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "실드 HP"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "최고 속도"
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "로드아웃 이름"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "무기 목록"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "록온 {range}"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} HP"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "사거리"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "최대 일제사격"
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "재생"
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "장갑"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "초당 {regen}"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} 알파"
     }
   },
   "overlay": {
@@ -6528,6 +6772,58 @@
       "ht": "",
       "at": "저장된 레이아웃"
     },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "Battlestations 계정을 연결하면 리졸버가 함선에 저장한 채굴 레이저와 모듈을 사용합니다."
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "연결 안 됨"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "{name}(으)로 연결됨"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "브라우저에서 허용을 누르기를 기다리는 중입니다."
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "계정 연결"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "연결 해제"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "취소"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "Battlestations에서 취소를 눌러 아무것도 연결되지 않았습니다."
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations가 5분 안에 응답하지 않았습니다. 다시 시도하세요."
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "연결 코드가 만료되었습니다. 다시 시도하세요."
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "Battlestations에 연결할 수 없습니다. 연결 상태를 확인하고 다시 시도하세요."
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "이 연결은 Battlestations에서 삭제되었습니다. 저장한 로드아웃을 쓰려면 다시 연결하세요."
+    },
     "layouts_summary_none": {
       "ht": "",
       "at": "저장된 항목 없음"
@@ -6861,6 +7157,412 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen이 실행 중입니다. 먼저 게임을 종료하세요. 게임이 셰이더 캐시를 열어 두고 있어 지금 삭제하면 일부만 지워집니다."
+    }
+  },
+  "safe_citizen": {
+    "title_on": {
+      "ht": "",
+      "at": "Safe Citizen 켜짐"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Safe Citizen 꺼짐"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "화면에서 차단 경고를 지켜보는 중입니다. 게임 텔레메트리가 켜져 있습니다."
+    },
+    "status_off": {
+      "ht": "",
+      "at": "음성 경고와 차단 탈출을 쓰려면 켜세요."
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "게임 텔레메트리를 기다리는 중입니다. 오버레이 탭에서 게임 텔레메트리 사용을 켠 다음 Star Citizen을 시작하세요."
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "Star Citizen을 기다리는 중입니다."
+    },
+    "status_active": {
+      "ht": "",
+      "at": "차단 탈출 진행 중입니다."
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "켜기"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "끄기"
+    },
+    "test_alert": {
+      "ht": "",
+      "at": "경고 테스트"
+    },
+    "test_alert_hint": {
+      "ht": "",
+      "at": "이 화면과 태블릿에 연습용 차단을 표시합니다. 게임에는 아무것도 보내지 않습니다."
+    },
+    "escape_group": {
+      "ht": "",
+      "at": "차단 탈출"
+    },
+    "voice_group": {
+      "ht": "",
+      "at": "음성"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "경고"
+    },
+    "watch": {
+      "ht": "",
+      "at": "차단 감시"
+    },
+    "watch_about": {
+      "ht": "",
+      "at": "비행 중 화면의 차단 경고를 읽습니다"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "영역 설정"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "화면에서 차단 경고가 표시되는 위치를 고릅니다"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "상자를 차단 경고 위로 끌어다 놓으세요"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "경고는 시야 위쪽 가운데, READY 막대 바로 위에 주황색으로 표시됩니다. 상자를 그 위치로 끌어다 놓으세요. 고개를 돌리면 움직이므로 주변에 여유를 두세요."
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "경고 영역"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "아직 주황색 글자가 보이지 않습니다"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "읽음: {text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "차단 경고를 찾았습니다"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "Windows 문자 인식이 필요합니다. Windows 설정에서 문자 인식을 지원하는 언어를 추가하세요"
+    },
+    "tablet_steps": {
+      "ht": "",
+      "at": "태블릿에 단계 표시"
+    },
+    "tablet_steps_about": {
+      "ht": "",
+      "at": "퀀텀 이탈, 노이즈, 전원 끄기 순서로 각각 한 번 탭"
+    },
+    "screen_keys": {
+      "ht": "",
+      "at": "이 화면에 키 표시"
+    },
+    "screen_keys_about": {
+      "ht": "",
+      "at": "각 단계에서 누를 내 키를 보여줍니다"
+    },
+    "advisor": {
+      "ht": "",
+      "at": "전투 조언"
+    },
+    "advisor_about": {
+      "ht": "",
+      "at": "단계가 끝난 뒤 차단선과 싸우는 요령"
+    },
+    "voice": {
+      "ht": "",
+      "at": "음성"
+    },
+    "voice_about": {
+      "ht": "",
+      "at": "각 경고를 소리 내어 읽습니다"
+    },
+    "voice_uk_female": {
+      "ht": "",
+      "at": "UK 여성"
+    },
+    "voice_uk_male": {
+      "ht": "",
+      "at": "UK 남성"
+    },
+    "voice_us_female": {
+      "ht": "",
+      "at": "US 여성"
+    },
+    "voice_us_male": {
+      "ht": "",
+      "at": "US 남성"
+    },
+    "voice_none": {
+      "ht": "",
+      "at": "음성 없음"
+    },
+    "voice_test": {
+      "ht": "",
+      "at": "테스트"
+    },
+    "voice_test_hint": {
+      "ht": "",
+      "at": "이 음성으로 차단 경고를 한 번 재생합니다."
+    },
+    "alert_interdiction": {
+      "ht": "",
+      "at": "차단"
+    },
+    "alert_interdiction_about": {
+      "ht": "",
+      "at": "차단, 지금 행동하세요. 단계가 끝날 때까지 반복합니다"
+    },
+    "alert_missile": {
+      "ht": "",
+      "at": "미사일 접근"
+    },
+    "alert_missile_about": {
+      "ht": "",
+      "at": "미사일이 고정했거나 다가오고 있습니다"
+    },
+    "alert_shields": {
+      "ht": "",
+      "at": "실드 피격"
+    },
+    "alert_shields_about": {
+      "ht": "",
+      "at": "공격받을 때, 그리고 다음 단계에서"
+    },
+    "alert_hull": {
+      "ht": "",
+      "at": "선체 손상"
+    },
+    "alert_hull_about": {
+      "ht": "",
+      "at": "손상될 때, 그리고 다음 단계에서"
+    },
+    "alert_faults": {
+      "ht": "",
+      "at": "시스템 고장"
+    },
+    "alert_faults_about": {
+      "ht": "",
+      "at": "전력, 무기, 추진기, 실드, 냉각, 퀀텀 또는 레이더"
+    },
+    "alert_quantum_interrupted": {
+      "ht": "",
+      "at": "퀀텀 이동 중단"
+    },
+    "alert_quantum_interrupted_about": {
+      "ht": "",
+      "at": "도착하기 전에 퀀텀 이동이 끝났습니다"
+    },
+    "alert_countermeasures": {
+      "ht": "",
+      "at": "대응책 부족"
+    },
+    "alert_countermeasures_about": {
+      "ht": "",
+      "at": "노이즈나 디코이가 적거나 없습니다"
+    },
+    "alert_fuel": {
+      "ht": "",
+      "at": "연료 부족"
+    },
+    "alert_fuel_about": {
+      "ht": "",
+      "at": "수소 또는 퀀텀 연료가 적습니다"
+    },
+    "alert_boost": {
+      "ht": "",
+      "at": "부스트 위험"
+    },
+    "alert_boost_about": {
+      "ht": "",
+      "at": "부스트 잔량이 위험합니다"
+    },
+    "alert_oxygen": {
+      "ht": "",
+      "at": "산소와 공기"
+    },
+    "alert_oxygen_about": {
+      "ht": "",
+      "at": "산소가 적거나 주변 공기를 숨쉴 수 없습니다"
+    },
+    "alert_health": {
+      "ht": "",
+      "at": "체력 낮음"
+    },
+    "alert_health_about": {
+      "ht": "",
+      "at": "체력이 크게 떨어졌거나 쓰러졌습니다"
+    },
+    "stage_percent": {
+      "ht": "",
+      "at": "{percent}%"
+    },
+    "stage_down": {
+      "ht": "",
+      "at": "소진"
+    },
+    "repeat_once": {
+      "ht": "",
+      "at": "한 번"
+    },
+    "repeat_every": {
+      "ht": "",
+      "at": "{seconds}초마다"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds}초"
+    },
+    "footer": {
+      "ht": "",
+      "at": "게임 텔레메트리가 필요합니다(오버레이 탭). 태블릿 버튼은 게임에서 Game Telemetry Actions도 켜야 합니다. Smart Citizen은 절대 대신 키를 누르지 않습니다."
+    },
+    "alert_title": {
+      "ht": "",
+      "at": "차단!"
+    },
+    "alert_test_title": {
+      "ht": "",
+      "at": "{title} (테스트)"
+    },
+    "step_quantum": {
+      "ht": "",
+      "at": "퀀텀 이탈"
+    },
+    "step_noise": {
+      "ht": "",
+      "at": "노이즈 발사"
+    },
+    "step_power": {
+      "ht": "",
+      "at": "전원 끄기"
+    },
+    "hint_quantum": {
+      "ht": "",
+      "at": "지금 퀀텀에서 이탈하세요."
+    },
+    "hint_noise": {
+      "ht": "",
+      "at": "지금 노이즈를 발사하세요."
+    },
+    "hint_power": {
+      "ht": "",
+      "at": "지금 모든 전원을 끄세요."
+    },
+    "hint_done": {
+      "ht": "",
+      "at": "완료. 함선이 어두워졌습니다."
+    },
+    "advisor_title": {
+      "ht": "",
+      "at": "전투 조언"
+    },
+    "advisor_1": {
+      "ht": "",
+      "at": "전원을 켜세요."
+    },
+    "advisor_2": {
+      "ht": "",
+      "at": "차단선을 표적으로 잡으세요."
+    },
+    "advisor_3": {
+      "ht": "",
+      "at": "플레어를 8번 쓸 때까지 미사일을 한 발씩 쏘세요."
+    },
+    "advisor_4": {
+      "ht": "",
+      "at": "그다음 미사일로 격추하세요."
+    },
+    "advisor_closes": {
+      "ht": "",
+      "at": "{seconds}초 후 닫힘"
+    },
+    "tablet_tap": {
+      "ht": "",
+      "at": "탭하여 보내기"
+    },
+    "tablet_press_key": {
+      "ht": "",
+      "at": "노이즈 키({key})를 누르세요"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "대기 중"
+    },
+    "tablet_done": {
+      "ht": "",
+      "at": "완료"
+    },
+    "tablet_step_quantum": {
+      "ht": "",
+      "at": "1단계: 퀀텀 이탈을 탭하세요."
+    },
+    "tablet_step_noise": {
+      "ht": "",
+      "at": "2단계: 노이즈 키({key})를 누르세요. 노이즈 수가 줄면 다음으로 넘어갑니다."
+    },
+    "tablet_step_power": {
+      "ht": "",
+      "at": "3단계: 전원 끄기를 탭하세요."
+    },
+    "tablet_sending": {
+      "ht": "",
+      "at": "보내는 중..."
+    },
+    "tablet_sent": {
+      "ht": "",
+      "at": "보냈습니다. 게임이 실행했습니다."
+    },
+    "tablet_test_sent": {
+      "ht": "",
+      "at": "테스트: 게임에 아무것도 보내지 않았습니다."
+    },
+    "action_unknown_action": {
+      "ht": "",
+      "at": "게임이 이 동작을 모릅니다."
+    },
+    "action_map_inactive": {
+      "ht": "",
+      "at": "지금은 게임이 함선 조작을 받지 않습니다."
+    },
+    "action_rate_limited": {
+      "ht": "",
+      "at": "너무 빠릅니다. 잠시 후 다시 탭하세요."
+    },
+    "action_hold_not_allowed": {
+      "ht": "",
+      "at": "게임이 이 동작을 거부했습니다."
+    },
+    "action_filtered": {
+      "ht": "",
+      "at": "게임이 이 동작을 막았습니다. 게임 설정에서 Game Telemetry Actions를 켜세요."
+    },
+    "action_no_game": {
+      "ht": "",
+      "at": "Star Citizen이 응답하지 않았습니다."
+    },
+    "action_refused": {
+      "ht": "",
+      "at": "게임이 텔레메트리 암호를 거부했습니다."
+    },
+    "action_failed": {
+      "ht": "",
+      "at": "게임이 실행하지 못했습니다."
     }
   }
 }

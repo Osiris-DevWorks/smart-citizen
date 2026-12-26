@@ -6,7 +6,7 @@
     },
     "tagline": {
       "ht": "",
-      "at": "为星际公民打造更智能的字符串"
+      "at": "为星际公民打造更智能的玩法"
     }
   },
   "window": {
@@ -123,6 +123,10 @@
     "overlay": {
       "ht": "",
       "at": "叠加层"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
     }
   },
   "toolbar": {
@@ -505,10 +509,6 @@
     "preview_placeholder": {
       "ht": "",
       "at": "选择一行以预览其渲染后的文本。"
-    },
-    "preview_empty": {
-      "ht": "",
-      "at": "（空）"
     },
     "context_underline": {
       "ht": "",
@@ -4138,6 +4138,146 @@
       "ht": "",
       "at": "还没有矿物数据。请在配置标签页点击“从 Data.p4k 提取”（高级模式）。"
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "扫描"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "破碎解算"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "岩石"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "质量 (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "抗性 (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "不稳定性"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "小工具"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "无"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name}（抗性 {change}）"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "更改"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "完成"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "舰船"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "激光"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "采矿头 {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "模块 {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "空"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name}（主动）"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "{ship} 配置"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "出厂配置"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "你的配置"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "来自游戏"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "将主动模块计为开启"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "主动模块只有在游戏中开启时才会增加功率。勾选后按开启计算。"
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "恢复出厂"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "输入扫描到的岩石质量和抗性。"
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "可以破碎"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "可以破碎：使用 {total} 个采矿头中的 {n} 个"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "无法破碎"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "需要 {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "拥有 {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "对这些激光来说抗性太高。试试降低抗性的小工具。"
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "试试更多采矿头、更强的激光、功率模块或小工具。"
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "还没有采矿部件数据。请在配置标签页点击“从 Data.p4k 提取”（高级模式）。"
+    },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "你的 Battlestations 配置"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "使用 Battlestations 配置"
+    },
     "crafting_none": {
       "ht": "",
       "at": "还没有制造数据。提取 DataForge，然后勾选 Commodities 或 Journal 生成增强内容。"
@@ -6005,6 +6145,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "缩小"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "配装"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · 来自 Battlestations"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "你的配装"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "出厂配置 · 来自 Battlestations"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "在 Battlestations 保存配装即可看到你的配装"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "机炮"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "导弹"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "护盾"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "船体"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds} 发"
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} HP"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "/ {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "护盾 HP"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "最高速度"
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "配装名称"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "武器列表"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "锁定 {range}"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} HP"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "射程"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "最大齐射"
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "回复"
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "装甲"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "{regen}/秒"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} 单发"
     }
   },
   "overlay": {
@@ -6528,6 +6772,58 @@
       "ht": "",
       "at": "已保存的布局"
     },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "关联你的 Battlestations 账户，破碎解算即可使用你为飞船保存的采矿激光和模块。"
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "未关联"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "已关联为 {name}"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "正在等待你在浏览器中点击“允许”。"
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "关联账户"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "取消关联"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "取消"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "你在 Battlestations 上点击了取消，因此没有关联。"
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations 在 5 分钟内没有响应。请重试。"
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "关联码已过期。请重试。"
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "无法连接 Battlestations。请检查网络后重试。"
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "此关联已在 Battlestations 上移除。请重新关联以使用已保存的配置。"
+    },
     "layouts_summary_none": {
       "ht": "",
       "at": "未保存"
@@ -6861,6 +7157,412 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen 正在运行。请先关闭游戏：游戏会占用着色器缓存，现在删除只会删掉一部分。"
+    }
+  },
+  "safe_citizen": {
+    "title_on": {
+      "ht": "",
+      "at": "Safe Citizen 已开启"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Safe Citizen 已关闭"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "正在监视屏幕上的拦截警告。游戏遥测已开启。"
+    },
+    "status_off": {
+      "ht": "",
+      "at": "开启后可使用语音警报和拦截逃脱。"
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "正在等待游戏遥测。在 叠加层标签页开启游戏遥测，然后启动 Star Citizen。"
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "正在等待 Star Citizen。"
+    },
+    "status_active": {
+      "ht": "",
+      "at": "拦截逃脱进行中。"
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "开启"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "关闭"
+    },
+    "test_alert": {
+      "ht": "",
+      "at": "测试警报"
+    },
+    "test_alert_hint": {
+      "ht": "",
+      "at": "在此屏幕和平板上演示一次拦截。不会向游戏发送任何内容。"
+    },
+    "escape_group": {
+      "ht": "",
+      "at": "拦截逃脱"
+    },
+    "voice_group": {
+      "ht": "",
+      "at": "语音"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "警报"
+    },
+    "watch": {
+      "ht": "",
+      "at": "监视拦截"
+    },
+    "watch_about": {
+      "ht": "",
+      "at": "飞行时从屏幕上读取拦截警告"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "设置区域"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "选择拦截警告在屏幕上出现的位置"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "把框拖到拦截警告上"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "警告以橙色显示在视野上方正中，就在 READY 条上方。把框拖到那里。周围留一点空间，因为转头时它会移动。"
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "警告区域"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "还没有看到橙色文字"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "读到：{text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "已发现拦截警告"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "需要 Windows 的文字识别。请在 Windows 设置中添加支持文字识别的语言"
+    },
+    "tablet_steps": {
+      "ht": "",
+      "at": "平板上的步骤"
+    },
+    "tablet_steps_about": {
+      "ht": "",
+      "at": "退出量子，然后干扰弹，然后关闭电源，每步点一下"
+    },
+    "screen_keys": {
+      "ht": "",
+      "at": "此屏幕上的按键"
+    },
+    "screen_keys_about": {
+      "ht": "",
+      "at": "显示每一步要按的你自己的按键"
+    },
+    "advisor": {
+      "ht": "",
+      "at": "战斗顾问"
+    },
+    "advisor_about": {
+      "ht": "",
+      "at": "完成步骤后对抗拦截者的提示"
+    },
+    "voice": {
+      "ht": "",
+      "at": "语音"
+    },
+    "voice_about": {
+      "ht": "",
+      "at": "大声读出每个警报"
+    },
+    "voice_uk_female": {
+      "ht": "",
+      "at": "英国女声"
+    },
+    "voice_uk_male": {
+      "ht": "",
+      "at": "英国男声"
+    },
+    "voice_us_female": {
+      "ht": "",
+      "at": "美国女声"
+    },
+    "voice_us_male": {
+      "ht": "",
+      "at": "美国男声"
+    },
+    "voice_none": {
+      "ht": "",
+      "at": "无语音"
+    },
+    "voice_test": {
+      "ht": "",
+      "at": "测试"
+    },
+    "voice_test_hint": {
+      "ht": "",
+      "at": "用此语音播放一次拦截警报。"
+    },
+    "alert_interdiction": {
+      "ht": "",
+      "at": "拦截"
+    },
+    "alert_interdiction_about": {
+      "ht": "",
+      "at": "拦截，立即行动。重复直到完成步骤"
+    },
+    "alert_missile": {
+      "ht": "",
+      "at": "导弹来袭"
+    },
+    "alert_missile_about": {
+      "ht": "",
+      "at": "导弹已锁定或正在来袭"
+    },
+    "alert_shields": {
+      "ht": "",
+      "at": "护盾受击"
+    },
+    "alert_shields_about": {
+      "ht": "",
+      "at": "受到攻击时，以及在"
+    },
+    "alert_hull": {
+      "ht": "",
+      "at": "船体受损"
+    },
+    "alert_hull_about": {
+      "ht": "",
+      "at": "受损时，以及在"
+    },
+    "alert_faults": {
+      "ht": "",
+      "at": "系统故障"
+    },
+    "alert_faults_about": {
+      "ht": "",
+      "at": "电源、武器、推进器、护盾、冷却、量子或雷达"
+    },
+    "alert_quantum_interrupted": {
+      "ht": "",
+      "at": "量子航行中断"
+    },
+    "alert_quantum_interrupted_about": {
+      "ht": "",
+      "at": "量子航行在到达前结束"
+    },
+    "alert_countermeasures": {
+      "ht": "",
+      "at": "反制措施不足"
+    },
+    "alert_countermeasures_about": {
+      "ht": "",
+      "at": "干扰弹或诱饵不足或用尽"
+    },
+    "alert_fuel": {
+      "ht": "",
+      "at": "燃料不足"
+    },
+    "alert_fuel_about": {
+      "ht": "",
+      "at": "氢燃料或量子燃料不足"
+    },
+    "alert_boost": {
+      "ht": "",
+      "at": "推进危急"
+    },
+    "alert_boost_about": {
+      "ht": "",
+      "at": "推进储备危急"
+    },
+    "alert_oxygen": {
+      "ht": "",
+      "at": "氧气与空气"
+    },
+    "alert_oxygen_about": {
+      "ht": "",
+      "at": "氧气不足，或周围空气无法呼吸"
+    },
+    "alert_health": {
+      "ht": "",
+      "at": "生命值低"
+    },
+    "alert_health_about": {
+      "ht": "",
+      "at": "生命值大幅下降，或你已倒地"
+    },
+    "stage_percent": {
+      "ht": "",
+      "at": "{percent}%"
+    },
+    "stage_down": {
+      "ht": "",
+      "at": "耗尽"
+    },
+    "repeat_once": {
+      "ht": "",
+      "at": "一次"
+    },
+    "repeat_every": {
+      "ht": "",
+      "at": "每 {seconds} 秒"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds} 秒"
+    },
+    "footer": {
+      "ht": "",
+      "at": "需要游戏遥测（叠加层标签页）。平板按钮还需要在游戏中开启 Game Telemetry Actions。Smart Citizen 绝不会替你按键。"
+    },
+    "alert_title": {
+      "ht": "",
+      "at": "拦截！"
+    },
+    "alert_test_title": {
+      "ht": "",
+      "at": "{title}（测试）"
+    },
+    "step_quantum": {
+      "ht": "",
+      "at": "退出量子"
+    },
+    "step_noise": {
+      "ht": "",
+      "at": "发射干扰弹"
+    },
+    "step_power": {
+      "ht": "",
+      "at": "关闭电源"
+    },
+    "hint_quantum": {
+      "ht": "",
+      "at": "立即退出量子。"
+    },
+    "hint_noise": {
+      "ht": "",
+      "at": "立即发射干扰弹。"
+    },
+    "hint_power": {
+      "ht": "",
+      "at": "立即关闭所有电源。"
+    },
+    "hint_done": {
+      "ht": "",
+      "at": "完成。你的飞船已熄灯。"
+    },
+    "advisor_title": {
+      "ht": "",
+      "at": "战斗顾问"
+    },
+    "advisor_1": {
+      "ht": "",
+      "at": "打开电源。"
+    },
+    "advisor_2": {
+      "ht": "",
+      "at": "锁定拦截舰。"
+    },
+    "advisor_3": {
+      "ht": "",
+      "at": "逐枚发射导弹，直到它放出 8 次热焰弹。"
+    },
+    "advisor_4": {
+      "ht": "",
+      "at": "然后发射导弹将其击毁。"
+    },
+    "advisor_closes": {
+      "ht": "",
+      "at": "{seconds} 秒后关闭"
+    },
+    "tablet_tap": {
+      "ht": "",
+      "at": "点击发送"
+    },
+    "tablet_press_key": {
+      "ht": "",
+      "at": "按下你的干扰弹键（{key}）"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "等待中"
+    },
+    "tablet_done": {
+      "ht": "",
+      "at": "完成"
+    },
+    "tablet_step_quantum": {
+      "ht": "",
+      "at": "第 1 步：点击退出量子。"
+    },
+    "tablet_step_noise": {
+      "ht": "",
+      "at": "第 2 步：按下你的干扰弹键（{key}）。干扰弹数量减少后进入下一步。"
+    },
+    "tablet_step_power": {
+      "ht": "",
+      "at": "第 3 步：点击关闭电源。"
+    },
+    "tablet_sending": {
+      "ht": "",
+      "at": "正在发送..."
+    },
+    "tablet_sent": {
+      "ht": "",
+      "at": "已发送。游戏已执行。"
+    },
+    "tablet_test_sent": {
+      "ht": "",
+      "at": "测试：未向游戏发送任何内容。"
+    },
+    "action_unknown_action": {
+      "ht": "",
+      "at": "游戏不认识此操作。"
+    },
+    "action_map_inactive": {
+      "ht": "",
+      "at": "游戏现在不接受飞船操控。"
+    },
+    "action_rate_limited": {
+      "ht": "",
+      "at": "太快了。稍后再点一次。"
+    },
+    "action_hold_not_allowed": {
+      "ht": "",
+      "at": "游戏拒绝了此操作。"
+    },
+    "action_filtered": {
+      "ht": "",
+      "at": "游戏阻止了此操作。请在游戏设置中开启 Game Telemetry Actions。"
+    },
+    "action_no_game": {
+      "ht": "",
+      "at": "Star Citizen 没有回应。"
+    },
+    "action_refused": {
+      "ht": "",
+      "at": "游戏拒绝了遥测密码。"
+    },
+    "action_failed": {
+      "ht": "",
+      "at": "游戏无法执行。"
     }
   }
 }

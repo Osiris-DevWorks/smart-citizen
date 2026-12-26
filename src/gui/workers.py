@@ -492,6 +492,89 @@ class ExecHangarTimingWorker(QThread):
         self.finished.emit(timing, error)
 
 
+class BattlestationsLinkWorker(QThread):
+    """Link this PC to the player's Battlestations account (5.0.0,
+    ``src/utils/battlestations.py``): listen on 127.0.0.1, hand the page to
+    open in the browser to the window (``url_ready``), wait for the browser
+    to come back with the code, and trade it for the app token. ``cancel()``
+    stops the wait. Always emits ``finished`` once: (token, name, "") or
+    ("", "", the reason, one of ``battlestations.LinkError``'s)."""
+
+    url_ready = pyqtSignal(str)
+    finished = pyqtSignal(str, str, str)
+
+    def __init__(self):
+        super().__init__()
+        self._stop = threading.Event()
+
+    def cancel(self) -> None:
+        self._stop.set()
+
+    def run(self):
+        from src.utils import battlestations as bs
+        try:
+            link = bs.new_link()
+            listener = bs.LinkListener(link)
+            self.url_ready.emit(bs.link_url(listener.port, link))
+            code = listener.wait(stop=self._stop)
+            secret, name = bs.redeem_code(code, link.verifier)
+        except bs.LinkError as e:
+            logger.warning(f"Battlestations link not made: {e.reason}")
+            self.finished.emit("", "", e.reason)
+            return
+        except Exception as e:  # never let linking take the app down
+            logger.warning(f"Battlestations link failed: {type(e).__name__}")
+            self.finished.emit("", "", "network")
+            return
+        logger.info("Battlestations account linked")
+        self.finished.emit(secret, name, "")
+
+
+class BattlestationsLoadoutWorker(QThread):
+    """Read the mining loadout the player saved in Battlestations for one
+    hull (5.0.0). Emits ``finished`` once: (vehicle id, the answer as a dict
+    or None, state), the state "ok", "unlinked" (a 401: the link is dead) or
+    "failed" (not reached)."""
+
+    finished = pyqtSignal(str, object, str)
+
+    def __init__(self, vehicle_id: str, secret: str):
+        super().__init__()
+        self._vehicle_id = vehicle_id
+        self._secret = secret
+
+    def run(self):
+        from src.utils import battlestations as bs
+        try:
+            answer = bs.ship_readout(self._vehicle_id, self._secret)
+        except bs.Unlinked:
+            logger.info("Battlestations refused the link: it was unlinked")
+            self.finished.emit(self._vehicle_id, None, "unlinked")
+            return
+        except Exception as e:  # OSError, HTTPError and anything else
+            logger.warning(f"Battlestations loadout for {self._vehicle_id} not read: "
+                           f"{type(e).__name__}")
+            self.finished.emit(self._vehicle_id, None, "failed")
+            return
+        self.finished.emit(self._vehicle_id, answer, "ok")
+
+
+class BattlestationsUnlinkWorker(QThread):
+    """Ask Battlestations to forget this PC's token (Unlink, 5.0.0). The app
+    forgets it first either way; this only tidies the account's Linked Apps."""
+
+    def __init__(self, secret: str):
+        super().__init__()
+        self._secret = secret
+
+    def run(self):
+        from src.utils import battlestations as bs
+        try:
+            bs.unlink(self._secret)
+        except Exception as e:
+            logger.warning(f"Battlestations unlink not sent: {type(e).__name__}")
+
+
 class UexCommodityDataWorker(QThread):
     """Load the SCO Commodity tab's prices (``src/utils/uex_commodities.py``,
     #630): the cached copy when it is under an hour old (unless *force*, the

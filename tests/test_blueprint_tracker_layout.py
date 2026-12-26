@@ -33,6 +33,7 @@ from src.utils.i18n import tr
 from src.utils.json_settings import JsonSettings
 from src.utils.settings import AppSettings
 from tests.event_loop import pump_until_still
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = [pytest.mark.unit]
 
@@ -743,7 +744,7 @@ class TestItFits:
             seen |= states
         assert len(seen) == 2
 
-    @pytest.mark.parametrize("language", LANGUAGES)
+    @pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
     def test_no_language_runs_off_the_side(self, make_tab, qapp, monkeypatch, language):
         # The one fixed width on the page, for letters twice as wide as usual.
         monkeypatch.setattr(BlueprintTrackerTab, "_STEPS_WIDTH",
@@ -840,7 +841,7 @@ def _texts(tab) -> "list[tuple]":
 
 
 class TestLanguages:
-    @pytest.mark.parametrize("language", [name for name in LANGUAGES if name != "english"])
+    @pytest.mark.parametrize("language", [name for name in LAYOUT_LANGUAGES if name != "english"])
     def test_a_switch_shows_what_a_start_in_it_shows(self, make_tab, profile, language):
         """With a list loaded: tests/test_language_switch_text.py compares the
         whole window with nothing loaded. The starters in it have a mission label
@@ -858,7 +859,7 @@ class TestLanguages:
         started.set_tags_in_game(False)
         assert _texts(switched) == _texts(started) != english
 
-    @pytest.mark.parametrize("language", LANGUAGES)
+    @pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
     def test_every_tip_is_in_long_lines(self, make_tab, language):
         """A tip left as it is would be one line across the screen, or a small
         box of short ones."""

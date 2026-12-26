@@ -27,6 +27,33 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "5.0.0: Safe Citizen",
+        "items": [
+            "Open the new Safe Citizen tab (after Overlay): it shows a card, Escape, Voice and Alerts boxes. Turn Safe Citizen on with the card's button.",
+            "Press Voice Test: UK Female (the default) says the beep and \"Interdiction. Act now.\" once. Pick each other voice and test it.",
+            "Press the card's Test alert: a red glowing alert shows top centre with Exit Quantum, Noise and Power Off and your keys; each step ticks green in turn.",
+            "After the steps the combat advisor shows its 4 lines with a countdown bar and closes after 30 s. Set 15 s, test again: it closes after 15 s.",
+            "Turn Tablet view on and start the overlay, open it on a tablet, press Test alert: the tablet pops up the steps with Exit Quantum and Power Off buttons.",
+            "Change a key in game (Exit Quantum to Left Alt+B), restart Smart Citizen, press Test alert: the PC alert shows Left Alt + B.",
+            "Enable game telemetry, fly in quantum and press the tablet's Exit Quantum: the ship drops out, then fire noise: the step moves on. Power Off turns the ship off.",
+            "In a fight with Shields and Hull on: a hit is called once, then each ticked stage. A quadrant-shield ship names the face (fore, aft, port, starboard).",
+            "Get a missile lock with the Missile alert on Every 3 s: the call repeats with 3 s of quiet between, and stops when the lock ends.",
+            "Pick No voice: Voice Test is greyed out and no alert speaks, but Test alert still shows the pop-ups.",
+        ],
+    },
+    {
+        "title": "5.0.0: Safe Citizen reads the interdiction warning",
+        "items": [
+            "On the Safe Citizen tab, the Watch for interdiction row has a Set area button. Untick Watch: the button greys out.",
+            "Press Set area: a box shows over the game's screen, top centre. Drag it, resize it by an edge, press Save, then Set area again: the box is where you left it.",
+            "In the Set area box, over orange HUD text the line says Reads: and the text. Press Reset to default: the box goes back. Esc closes it with nothing saved.",
+            "Get interdicted (a Mantis snare or a Quantum Snare mission): within a second or two of WARNING: QUANTUM INTERDICTION ALERT the escape alert and voice start.",
+            "While the warning stays up after the steps and the advisor, the escape does not start again. Leave the snare, get interdicted again later: it starts again.",
+            "Walk around on foot with telemetry on: nothing is read and the escape never starts. Fly in quantum with no snare: no false alert.",
+            "With the game in French (Config tab language), get interdicted: the French warning starts the escape too.",
+        ],
+    },
+    {
         "title": "4.1.0: Scan result on the Minerals tab (#746)",
         "items": [
             "On the Overlay tab set Show result to Minerals tab and scan a rock: nothing shows below the scan number, and the drawer's Minerals tab shows the deposit and the number.",
@@ -294,6 +321,49 @@ TEST_SECTIONS: list[dict] = [
             "On a tablet, in a ship with four shields such as an RSI Galaxy: on Flight, all four percents are clear of the ring.",
             "Open More > Legal: Bundled Third-Party Software lists Ship top views with the Starjump Fleetviewer credit. Switch to Spanish: the Legal page has it too.",
             "Open More > About: under the bundled tools it says the overlay's ship pictures come from Starjump Fleetviewer, and the link opens hangar.link/fleet/canvas. Switch to German: About has it too.",
+        ],
+    },
+    {
+        "title": "5.0.0: Mining Resolver sub-tab",
+        "items": [
+            "Open the overlay drawer's Minerals tab: it has two sub-tabs, Scan and Resolver. Scan is the old mineral list and works as before.",
+            "Open Resolver with nothing typed: it asks for the rock's mass and resistance. Only the three rock boxes take typing; hold F in game and nothing types into them.",
+            "In a Prospector, type a scanned rock's mass and resistance: it says Breaks or Can't break, the bar shows Need and Have, and the head icon pulses green if needed, red if not.",
+            "Try a rock you know you can't break with the stock Arbor: it says Can't break with a hint. Pick Sabir under Gadget: the power needed drops.",
+            "With game telemetry on, sit in a MOLE: the ship turns to Argo MOLE by itself with three heads. On a small rock only one head pulses green and it says fire 1 of 3 heads.",
+            "Click Change and pick other lasers and modules: the verdict updates and the ship line says Your loadout. Restart the app: your loadout and the rock are still there.",
+            "Put an active module (Surge, Brandt...) on a head and untick Count active modules as on: the power goes down. Reset to stock puts the ship's own lasers back.",
+            "Compare a few rocks against another mining calculator you trust: the verdict should agree.",
+            "Switch to German: the Resolver tab's texts are German, and part names follow the game's German names where the German file has them.",
+        ],
+    },
+    {
+        "title": "5.0.0: Battlestations link for the Resolver",
+        "items": [
+            "Overlay tab: open the Battlestations box. It says Not linked, with a Link account button.",
+            "Click Link account: Battlestations opens in your browser. Sign in with Discord and press Allow. The tab says you can close it, and the app says Linked as your name.",
+            "Try again and press Cancel on Battlestations: the app says nothing was linked. Click Link account, then the app's Cancel: it stops waiting.",
+            "Save a mining laser and module for your Prospector in Battlestations. In the Resolver, the ship line shows them with Your Battlestations loadout.",
+            "Click Change and pick another laser: it says Your loadout. Use Battlestations loadout puts the saved one back.",
+            "Mark that laser Crafted in Battlestations with its slot qualities. Back in the Resolver, its power under the head icon is higher than the stock laser's, by the same share Battlestations shows.",
+            "Restart the app: it is still linked. Export Settings: the zip holds no battlestations entries.",
+            "Unlink in the app: it says Not linked and Linked Apps on the website no longer lists Smart Citizen. The Resolver goes back to stock.",
+            "Link again, then remove the link on the website and open the Resolver on another ship: the app says the link was removed.",
+        ],
+    },
+    {
+        "title": "5.0.0: Battlestations loadout on the Ship tab",
+        "items": [
+            "Unlinked, with the Ship tab and telemetry on, sit in a ship: a Loadout group under Power says Stock fit.",
+            "It shows DPS, Range, Missiles, Max salvo, Shield, Regen, Hull and Armor, then each weapon with its range.",
+            "Click Save a loadout in Battlestations to see yours: Battlestations opens the Crucible on that ship.",
+            "Link your account and save a loadout for that ship: the next time you sit in it, the group shows your loadout's name and its numbers.",
+            "Missiles show their lock range (for example 25.0 km lock). Range next to DPS is your shortest gun range.",
+            "Hover a weapon: its alpha (and ammo for ballistics) shows in a tooltip.",
+            "Shields reads its HP under the percent (for example 4,625 / 6,336 HP), and the speed caption adds of 226 SCM, or the NAV top speed in NAV mode.",
+            "Gear on the Ship tab: untick Loadout, then single rows of it, then Shield HP and Top speed. Each disappears and comes back when ticked.",
+            "Fly a ship Battlestations doesn't know: no Loadout group, nothing else changes.",
+            "Switch to another language: the Loadout group's words change with it.",
         ],
     },
     {

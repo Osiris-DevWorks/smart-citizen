@@ -56,6 +56,7 @@ from src.utils.tablet_server import LATE_S
 from tests.event_loop import pump_until
 from tests.fake_game import FakeGame
 from tests.test_game_controls import Reading
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = pytest.mark.unit
 
@@ -649,9 +650,13 @@ class TestThePages:
                 stays.add(one)
         drawer.set_hidden_readings(set())
         assert everything() == full
-        not_there = {"player.header.name", "player.where.seat", *(     # on none of the pages
-            f"ship.power.{name}" for name in ("powerplants", "coolers", "life_support",
-                                              "gravity_generators", "sensors", "shield_emitters"))}
+        power = ("powerplants", "coolers", "life_support", "gravity_generators", "sensors",
+                 "shield_emitters")
+        # On none of the pages: the Battlestations loadout is on the Ship tab alone.
+        loadout = ("source", "hull", "weapons", "guns", "missiles", "shield")
+        not_there = {"player.header.name", "player.where.seat", "ship.shields.hp",
+                     "ship.speed.top", *(f"ship.power.{name}" for name in power),
+                     *(f"ship.loadout.{name}" for name in loadout)}
         buttons = {".".join(reading) for reading in sco_cockpit.READ_AS.values()}
         assert stays == (not_there | buttons if presses else not_there)
 
@@ -1096,9 +1101,10 @@ class TestTheTabletsPage:
         order = [html.index(f'src="/{name}.js"') for name in ("fit", "cockpit", "tablet")]
         assert order == sorted(order)
         assert set(re.findall(r'(?:src|href)="(/[^"]+)"', html)) <= set(sco_tablet.page_files())
-        # Nothing on a page moves or fades, but for the heading.
+        # Nothing on a page moves or fades, but for the heading. Safe Citizen's
+        # pop-up, over the page, pulses on purpose.
         moving = [rule for rule in re.findall(r"[^{}]+\{[^{}]*\}", style)
-                  if "animation" in rule or "transition" in rule]
+                  if ("animation" in rule or "transition" in rule) and ".safe" not in rule]
         assert len(moving) == 2 and all(".tape > .ticks" in rule for rule in moving)
 
     def test_no_line_over_the_page_moves_its_keys(self):
@@ -2268,7 +2274,7 @@ class TestTheOverlaysPage:
         assert float(re.search(r"const LEAST_NAME = (\d+);", (TABLET / "fit.js").read_text(
             encoding="utf-8"))[1]) == LEAST_NAME
 
-    @pytest.mark.parametrize("language", LANGUAGES)
+    @pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
     def test_what_the_drive_does_stays_on_one_line(self, qapp, english_ui, language):
         """In what the place leaves it: "Em viagem" took two, over the row under it."""
         i18n.set_language(language)

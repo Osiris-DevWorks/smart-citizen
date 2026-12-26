@@ -6,7 +6,7 @@
     },
     "tagline": {
       "ht": "",
-      "at": "SMARTER STRINGS FOR STAR CITIZEN"
+      "at": "STAR CITIZENをもっとスマートに"
     }
   },
   "window": {
@@ -123,6 +123,10 @@
     "overlay": {
       "ht": "",
       "at": "オーバーレイ"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
     }
   },
   "toolbar": {
@@ -505,10 +509,6 @@
     "preview_placeholder": {
       "ht": "",
       "at": "行を選択すると、レンダリングされたテキストをプレビューできます。"
-    },
-    "preview_empty": {
-      "ht": "",
-      "at": "（空）"
     },
     "context_underline": {
       "ht": "",
@@ -4138,6 +4138,146 @@
       "ht": "",
       "at": "鉱物データがまだありません。「設定」タブの「Data.p4k から抽出」をクリックしてください（詳細モード）。"
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "スキャン"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "リゾルバー"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "岩石"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "質量 (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "抵抗 (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "不安定性"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "ガジェット"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "なし"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name}（抵抗 {change}）"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "変更"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "完了"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "艦船"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "レーザー"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "ヘッド {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "モジュール {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "空き"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name}（アクティブ）"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "{ship} の装備"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "標準装備"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "あなたの装備"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "ゲームから"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "アクティブモジュールをオンとして数える"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "アクティブモジュールはゲーム内でオンにしている間だけ出力を加えます。オンとして数えるにはチェックしてください。"
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "標準に戻す"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "スキャンした岩石の質量と抵抗を入力してください。"
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "破砕できます"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "破砕できます：{total} 基中 {n} 基のヘッドを使用"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "破砕できません"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "必要 {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "出力 {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "このレーザーには抵抗が高すぎます。抵抗を下げるガジェットを試してください。"
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "ヘッドを増やす、より強いレーザー、出力モジュール、またはガジェットを試してください。"
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "採掘パーツのデータがまだありません。「設定」タブの「Data.p4k から抽出」をクリックしてください（詳細モード）。"
+    },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "Battlestations のロードアウト"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "Battlestations のロードアウトを使う"
+    },
     "crafting_none": {
       "ht": "",
       "at": "クラフトデータがまだありません。DataForge を抽出し、Commodities または Journal にチェックを入れて拡張を生成してください。"
@@ -6005,6 +6145,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "縮小"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "ロードアウト"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · Battlestations から"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "あなたのロードアウト"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "標準装備 · Battlestations から"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "Battlestations にロードアウトを保存すると表示されます"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "機銃"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "ミサイル"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "シールド"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "船体"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds} 発"
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} HP"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "/ {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "シールド HP"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "最高速度"
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "ロードアウト名"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "武器一覧"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "ロック {range}"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} HP"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "射程"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "最大斉射"
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "回復"
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "装甲"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "{regen}/秒"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} アルファ"
     }
   },
   "overlay": {
@@ -6528,6 +6772,58 @@
       "ht": "",
       "at": "保存したレイアウト"
     },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "Battlestations アカウントを連携すると、リゾルバーが船に保存した採掘レーザーとモジュールを使います。"
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "未連携"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "{name} として連携中"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "ブラウザーで「許可」を押すのを待っています。"
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "アカウントを連携"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "連携を解除"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "キャンセル"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "Battlestations でキャンセルが押されたため、連携されませんでした。"
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations から 5 分以内に応答がありませんでした。もう一度お試しください。"
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "連携コードの期限が切れました。もう一度お試しください。"
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "Battlestations に接続できません。接続を確認して、もう一度お試しください。"
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "この連携は Battlestations で削除されました。保存したロードアウトを使うには、もう一度連携してください。"
+    },
     "layouts_summary_none": {
       "ht": "",
       "at": "保存なし"
@@ -6861,6 +7157,412 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen が実行中です。先にゲームを終了してください。ゲームがシェーダーキャッシュを開いているため、今削除すると中途半端に残ります。"
+    }
+  },
+  "safe_citizen": {
+    "title_on": {
+      "ht": "",
+      "at": "Safe Citizen はオンです"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Safe Citizen はオフです"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "インターディクション警告が出ないか画面を見ています。ゲームのテレメトリーはオンです。"
+    },
+    "status_off": {
+      "ht": "",
+      "at": "音声アラートとインターディクション脱出を使うにはオンにしてください。"
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "ゲームテレメトリーを待っています。オーバーレイ タブでゲームテレメトリーを有効にしてから、Star Citizen を起動してください。"
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "Star Citizen を待っています。"
+    },
+    "status_active": {
+      "ht": "",
+      "at": "インターディクション脱出を実行中です。"
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "オンにする"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "オフにする"
+    },
+    "test_alert": {
+      "ht": "",
+      "at": "アラートをテスト"
+    },
+    "test_alert_hint": {
+      "ht": "",
+      "at": "この画面とタブレットで模擬インターディクションを表示します。ゲームには何も送りません。"
+    },
+    "escape_group": {
+      "ht": "",
+      "at": "インターディクション脱出"
+    },
+    "voice_group": {
+      "ht": "",
+      "at": "音声"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "アラート"
+    },
+    "watch": {
+      "ht": "",
+      "at": "インターディクションを監視"
+    },
+    "watch_about": {
+      "ht": "",
+      "at": "飛行中、画面のインターディクション警告を読み取ります"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "範囲を設定"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "画面のどこにインターディクション警告が出るかを選びます"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "枠をインターディクション警告の上にドラッグしてください"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "警告は視界の上部中央、READYバーのすぐ上にオレンジ色で表示されます。枠をその位置にドラッグしてください。頭を動かすとずれるので、周りに少し余裕を持たせてください。"
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "警告の範囲"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "まだオレンジ色の文字は見えません"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "読み取り: {text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "インターディクション警告を検出"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "Windowsの文字認識が必要です。Windowsの設定で文字認識に対応した言語を追加してください"
+    },
+    "tablet_steps": {
+      "ht": "",
+      "at": "タブレットに手順"
+    },
+    "tablet_steps_about": {
+      "ht": "",
+      "at": "量子離脱、ノイズ、電源オフの順に、それぞれ 1 タップ"
+    },
+    "screen_keys": {
+      "ht": "",
+      "at": "この画面にキー表示"
+    },
+    "screen_keys_about": {
+      "ht": "",
+      "at": "各手順で押す自分のキーを表示します"
+    },
+    "advisor": {
+      "ht": "",
+      "at": "戦闘アドバイザー"
+    },
+    "advisor_about": {
+      "ht": "",
+      "at": "手順のあと、インターディクターとの戦い方のヒント"
+    },
+    "voice": {
+      "ht": "",
+      "at": "音声"
+    },
+    "voice_about": {
+      "ht": "",
+      "at": "各アラートを読み上げます"
+    },
+    "voice_uk_female": {
+      "ht": "",
+      "at": "UK 女性"
+    },
+    "voice_uk_male": {
+      "ht": "",
+      "at": "UK 男性"
+    },
+    "voice_us_female": {
+      "ht": "",
+      "at": "US 女性"
+    },
+    "voice_us_male": {
+      "ht": "",
+      "at": "US 男性"
+    },
+    "voice_none": {
+      "ht": "",
+      "at": "音声なし"
+    },
+    "voice_test": {
+      "ht": "",
+      "at": "テスト"
+    },
+    "voice_test_hint": {
+      "ht": "",
+      "at": "この音声でインターディクションアラートを 1 回再生します。"
+    },
+    "alert_interdiction": {
+      "ht": "",
+      "at": "インターディクション"
+    },
+    "alert_interdiction_about": {
+      "ht": "",
+      "at": "インターディクション、今すぐ行動。手順が終わるまで繰り返します"
+    },
+    "alert_missile": {
+      "ht": "",
+      "at": "ミサイル接近"
+    },
+    "alert_missile_about": {
+      "ht": "",
+      "at": "ミサイルにロックされたか、接近中です"
+    },
+    "alert_shields": {
+      "ht": "",
+      "at": "シールド被弾"
+    },
+    "alert_shields_about": {
+      "ht": "",
+      "at": "被弾時と、次の段階で"
+    },
+    "alert_hull": {
+      "ht": "",
+      "at": "船体損傷"
+    },
+    "alert_hull_about": {
+      "ht": "",
+      "at": "損傷時と、次の段階で"
+    },
+    "alert_faults": {
+      "ht": "",
+      "at": "システム障害"
+    },
+    "alert_faults_about": {
+      "ht": "",
+      "at": "電源、武器、スラスター、シールド、冷却、量子、レーダー"
+    },
+    "alert_quantum_interrupted": {
+      "ht": "",
+      "at": "量子航行中断"
+    },
+    "alert_quantum_interrupted_about": {
+      "ht": "",
+      "at": "到着前に量子航行が終わりました"
+    },
+    "alert_countermeasures": {
+      "ht": "",
+      "at": "カウンターメジャー残少"
+    },
+    "alert_countermeasures_about": {
+      "ht": "",
+      "at": "ノイズかデコイが少ないか空です"
+    },
+    "alert_fuel": {
+      "ht": "",
+      "at": "燃料残少"
+    },
+    "alert_fuel_about": {
+      "ht": "",
+      "at": "水素燃料か量子燃料が少ないです"
+    },
+    "alert_boost": {
+      "ht": "",
+      "at": "ブースト危険"
+    },
+    "alert_boost_about": {
+      "ht": "",
+      "at": "ブーストの残量が危険です"
+    },
+    "alert_oxygen": {
+      "ht": "",
+      "at": "酸素と空気"
+    },
+    "alert_oxygen_about": {
+      "ht": "",
+      "at": "酸素が少ないか、周りの空気が呼吸できません"
+    },
+    "alert_health": {
+      "ht": "",
+      "at": "体力低下"
+    },
+    "alert_health_about": {
+      "ht": "",
+      "at": "体力が大きく下がったか、ダウンしました"
+    },
+    "stage_percent": {
+      "ht": "",
+      "at": "{percent}%"
+    },
+    "stage_down": {
+      "ht": "",
+      "at": "消失"
+    },
+    "repeat_once": {
+      "ht": "",
+      "at": "1 回"
+    },
+    "repeat_every": {
+      "ht": "",
+      "at": "{seconds} 秒ごと"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds} 秒"
+    },
+    "footer": {
+      "ht": "",
+      "at": "ゲームテレメトリーが必要です(オーバーレイ タブ)。タブレットのボタンにはゲーム内で Game Telemetry Actions をオンにする必要もあります。Smart Citizen があなたの代わりにキーを押すことはありません。"
+    },
+    "alert_title": {
+      "ht": "",
+      "at": "インターディクション!"
+    },
+    "alert_test_title": {
+      "ht": "",
+      "at": "{title}(テスト)"
+    },
+    "step_quantum": {
+      "ht": "",
+      "at": "量子離脱"
+    },
+    "step_noise": {
+      "ht": "",
+      "at": "ノイズ発射"
+    },
+    "step_power": {
+      "ht": "",
+      "at": "電源オフ"
+    },
+    "hint_quantum": {
+      "ht": "",
+      "at": "今すぐ量子から離脱。"
+    },
+    "hint_noise": {
+      "ht": "",
+      "at": "今すぐノイズを発射。"
+    },
+    "hint_power": {
+      "ht": "",
+      "at": "今すぐ全電源をオフ。"
+    },
+    "hint_done": {
+      "ht": "",
+      "at": "完了。船は暗転しました。"
+    },
+    "advisor_title": {
+      "ht": "",
+      "at": "戦闘アドバイザー"
+    },
+    "advisor_1": {
+      "ht": "",
+      "at": "電源を入れる。"
+    },
+    "advisor_2": {
+      "ht": "",
+      "at": "インターディクション艦をターゲットする。"
+    },
+    "advisor_3": {
+      "ht": "",
+      "at": "フレアを 8 回出すまで、ミサイルを 1 発ずつ撃つ。"
+    },
+    "advisor_4": {
+      "ht": "",
+      "at": "その後、ミサイルで撃破する。"
+    },
+    "advisor_closes": {
+      "ht": "",
+      "at": "{seconds} 秒後に閉じます"
+    },
+    "tablet_tap": {
+      "ht": "",
+      "at": "タップで送信"
+    },
+    "tablet_press_key": {
+      "ht": "",
+      "at": "ノイズのキー({key})を押す"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "待機中"
+    },
+    "tablet_done": {
+      "ht": "",
+      "at": "完了"
+    },
+    "tablet_step_quantum": {
+      "ht": "",
+      "at": "手順 1: 量子離脱をタップ。"
+    },
+    "tablet_step_noise": {
+      "ht": "",
+      "at": "手順 2: ノイズのキー({key})を押す。ノイズの数が減ると次へ進みます。"
+    },
+    "tablet_step_power": {
+      "ht": "",
+      "at": "手順 3: 電源オフをタップ。"
+    },
+    "tablet_sending": {
+      "ht": "",
+      "at": "送信中..."
+    },
+    "tablet_sent": {
+      "ht": "",
+      "at": "送信しました。ゲームが実行しました。"
+    },
+    "tablet_test_sent": {
+      "ht": "",
+      "at": "テスト: ゲームには何も送っていません。"
+    },
+    "action_unknown_action": {
+      "ht": "",
+      "at": "ゲームはこの操作を知りません。"
+    },
+    "action_map_inactive": {
+      "ht": "",
+      "at": "今ゲームは船の操作を受け付けていません。"
+    },
+    "action_rate_limited": {
+      "ht": "",
+      "at": "速すぎます。少し待ってもう一度タップしてください。"
+    },
+    "action_hold_not_allowed": {
+      "ht": "",
+      "at": "ゲームがこの操作を拒否しました。"
+    },
+    "action_filtered": {
+      "ht": "",
+      "at": "ゲームがこの操作をブロックしました。ゲームの設定で Game Telemetry Actions をオンにしてください。"
+    },
+    "action_no_game": {
+      "ht": "",
+      "at": "Star Citizen から応答がありません。"
+    },
+    "action_refused": {
+      "ht": "",
+      "at": "ゲームがテレメトリーのパスフレーズを拒否しました。"
+    },
+    "action_failed": {
+      "ht": "",
+      "at": "ゲームは実行できませんでした。"
     }
   }
 }

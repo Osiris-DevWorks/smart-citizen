@@ -372,30 +372,25 @@ def test_apply_workaround_appends_content():
     assert entries["P2M4_desc"] == "Power usage flavor text. POTENTIAL BLUEPRINTS\\n- C\\n- D"
 
 
-def test_apply_workaround_is_idempotent():
-    entries = {"a": "alpha", "b": "beta"}
-    ws = [LocstringWorkaround(target="a", append_from="b", separator="|")]
-
-    first = apply_locstring_workarounds(entries, ws)
-    second = apply_locstring_workarounds(entries, ws)
-
-    assert first == 1
-    assert second == 0  # second run sees target already ends with "|beta"
-    assert entries["a"] == "alpha|beta"
+def test_a_patch_with_no_edits_is_an_error(tmp_path: Path):
+    records = _records_root(tmp_path)
+    _write_target(records, "contracts/hockrowagency.xml", _CONTRACT_XML)
+    patches = tmp_path / "patches"
+    _write_patch(patches, "empty.patch.json", {"target": "contracts/hockrowagency.xml",
+                                               "edits": []})
+    report = apply_patches(patches, tmp_path / "dataforge")
+    assert any("missing target or edits" in e for e in report.errors)
 
 
-def test_apply_workaround_skips_when_keys_absent():
-    # Neither target nor source present — no-op; meant for a different dict.
-    entries = {"unrelated": "x"}
-    ws = [LocstringWorkaround(target="a", append_from="b")]
-
-    assert apply_locstring_workarounds(entries, ws) == 0
-    assert entries == {"unrelated": "x"}
-
-
-def test_apply_workaround_skips_when_source_missing():
-    entries = {"a": "alpha"}  # target present, source missing
-    ws = [LocstringWorkaround(target="a", append_from="b")]
-
-    assert apply_locstring_workarounds(entries, ws) == 0
-    assert entries["a"] == "alpha"
+@pytest.mark.parametrize("left_out", ["xpath", "attribute", "set"])
+def test_an_edit_missing_a_field_changes_nothing(tmp_path: Path, left_out):
+    records = _records_root(tmp_path)
+    target = _write_target(records, "contracts/hockrowagency.xml", _CONTRACT_XML)
+    before = target.read_bytes()
+    patches = tmp_path / "patches"
+    edit = {k: v for k, v in _P2M4_EDIT.items() if k != left_out}
+    _write_patch(patches, "hockrow.patch.json", {"target": "contracts/hockrowagency.xml",
+                                                 "edits": [edit]})
+    report = apply_patches(patches, tmp_path / "dataforge")
+    assert (report.edits_no_match, report.edits_applied) == (1, 0)
+    assert target.read_bytes() == before

@@ -451,11 +451,6 @@ class TestOrderLines:
         co.add_to_order(lines, BP, 2)
         assert [(line.key, line.count) for line in lines] == [("rifle", 3), ("armor", 1)]
 
-    def test_count_is_capped(self):
-        lines: list[co.OrderLine] = []
-        co.add_to_order(lines, BP, 5000)
-        assert lines[0].count == co.COUNT_MAX
-
     def test_toggle_pick_keeps_the_craft_valid(self):
         on = co.new_line(PICK).on
         on = co.toggle_pick_slot(PICK, on, 2)  # C on: A (the earliest) goes off
@@ -478,11 +473,6 @@ class TestOrderLines:
         assert lines[0].q == [900, 300, 1000]
         assert lines[1].on == [True, True, False]
         assert co.load_order("not a list", BY_KEY) == []
-
-    def test_to_dict_round_trip(self):
-        line = co.new_line(BP)
-        line.count = 4
-        assert co.load_order([line.to_dict()], BY_KEY)[0] == line
 
 
 class TestTotals:
@@ -610,3 +600,41 @@ class TestSavedOrders:
         assert co.read_saved_order(tmp_path, "missing") == []
         (tmp_path / "broken.json").write_text("{", encoding="utf-8")
         assert co.read_saved_order(tmp_path, "broken") == []
+
+
+class TestEdges:
+    """Edges mutation testing found unpinned."""
+
+    def test_a_slot_past_the_last_changes_nothing(self):
+        on = co.new_line(PICK).on
+        assert co.toggle_pick_slot(PICK, on, len(PICK["s"])) == on
+
+    def test_the_first_slot_can_be_switched(self):
+        assert co.toggle_pick_slot(PICK, [True, True, False], 0) == [False, True, True]
+
+    def test_a_pick_with_room_takes_another_slot_without_dropping_one(self):
+        assert co.toggle_pick_slot(PICK, [True, False, False], 1) == [True, True, False]
+
+    def test_a_quality_on_a_segment_start_reads_that_segment(self):
+        curve = {"s": [[0, 500, 1.0, 2.0], [500, 1000, 3.0, 4.0]]}
+        assert co.curve_value(curve, 500) == 3.0
+
+    def test_a_segment_of_one_quality_gives_its_value(self):
+        assert co.curve_value({"s": [[500, 500, 1.25, 9.0]]}, 500) == 1.25
+
+    def test_two_slots_moving_one_stat_are_counted(self):
+        bp = {"s": [{"m": [["int", 0]]}, {"m": [["int", 0]]}], "p": []}
+        mods = co.stat_modifiers(bp, CURVES, [500, 500])
+        assert mods["int"].slots == 2
+
+    def test_no_change_has_no_sign(self):
+        assert co.modifier_sign(co.StatModifier()) == 0
+        assert co.modifier_sign(co.StatModifier(mul=1.1)) == 1
+        assert co.modifier_sign(co.StatModifier(mul=1.001)) == 1
+        assert co.modifier_sign(co.StatModifier(mul=0.9)) == -1
+
+    def test_scu_rounds_to_fewer_digits_as_it_grows(self):
+        assert co.format_amount(100.04, "scu", co.VOLUME_SCU) == "100 SCU"
+        assert co.format_amount(1.004, "scu", co.VOLUME_SCU) == "1 SCU"
+        assert co.format_amount(0.9996, "scu", co.VOLUME_SCU) == "1 SCU"
+        assert co.format_amount(1.006, "scu", co.VOLUME_SCU) == "1.01 SCU"

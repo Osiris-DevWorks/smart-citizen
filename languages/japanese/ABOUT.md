@@ -1,6 +1,6 @@
 # Smart Citizen
 
-*Smarter Strings for Star Citizen*
+*Star Citizenをもっとスマートに*
 
 ## このプロジェクトについて
 

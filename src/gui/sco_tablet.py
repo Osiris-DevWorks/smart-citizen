@@ -497,6 +497,10 @@ def opened(page: QWidget) -> None:
             part.tablet_opened()
 
 
+# The tab name a tap on Safe Citizen's pop-up is sent with.
+SAFE_CITIZEN_TAB = "safe_citizen"
+
+
 class TabletView(QObject):
     """The tablet view while it runs: the server and the reading of the
     drawer's tabs. Built by MainWindow, which starts and stops it with the
@@ -531,6 +535,12 @@ class TabletView(QObject):
         self._cockpit_pages: list[str] = []     # while a device shows one of them
         self._watching = 0
         self._shown_tabs: set[str] = set()
+        self._safe_citizen = None
+
+    def set_safe_citizen(self, controller) -> None:
+        """Safe Citizen (``src/gui/safe_citizen.py``): its pop-up goes in the
+        meta as ``safe``, and a tap on its tab ``SAFE_CITIZEN_TAB`` goes to it."""
+        self._safe_citizen = controller
 
     @property
     def running(self) -> bool:
@@ -567,9 +577,11 @@ class TabletView(QObject):
         cockpit first, their icons, the colours and the texts."""
         drawer = self._drawer()
         colors = drawer.colors
+        safe = self._safe_citizen.tablet_meta() if self._safe_citizen is not None else None
         return {"tabs": [{"name": name, "label": tr(f"sco.section_{name}"), "cockpit": cockpit}
                          for cockpit, names in ((True, drawer.cockpit_pages()),
                                                 (False, drawer.tablet_pages())) for name in names],
+                "safe": safe,
                 "icons": page_icons(),
                 "colors": {"background": colors.background, "text": colors.text,
                            "accent": colors.accent, "secondary": colors.secondary,
@@ -639,6 +651,11 @@ class TabletView(QObject):
     def _take_action(self, action: dict) -> None:
         drawer, tab = self._drawer(), action.get("tab")
         if drawer is None:
+            return
+        if tab == SAFE_CITIZEN_TAB:
+            if self._safe_citizen is not None:
+                self._safe_citizen.tablet_action(action.get("path", ""))
+            self.publish()
             return
         if tab == COCKPIT_TAB:
             if not self._server.late(action):   # this PC can be the one that was busy

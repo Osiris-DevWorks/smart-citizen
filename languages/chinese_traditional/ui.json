@@ -6,7 +6,7 @@
     },
     "tagline": {
       "ht": "",
-      "at": "為星際公民打造更智慧的字串"
+      "at": "為星際公民打造更智慧的玩法"
     }
   },
   "window": {
@@ -123,6 +123,10 @@
     "overlay": {
       "ht": "",
       "at": "疊加層"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
     }
   },
   "toolbar": {
@@ -505,10 +509,6 @@
     "preview_placeholder": {
       "ht": "",
       "at": "選擇一行以預覽其渲染後的文字。"
-    },
-    "preview_empty": {
-      "ht": "",
-      "at": "（空）"
     },
     "context_underline": {
       "ht": "",
@@ -4138,6 +4138,146 @@
       "ht": "",
       "at": "還沒有礦物資料。請在配置標籤頁點選“從 Data.p4k 提取”（高階模式）。"
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "掃描"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "破碎解算"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "岩石"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "質量 (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "抗性 (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "不穩定性"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "小工具"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "無"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name}（抗性 {change}）"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "更改"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "完成"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "艦船"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "雷射"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "採礦頭 {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "模組 {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "空"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name}（主動）"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "{ship} 配置"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "出廠配置"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "你的配置"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "來自遊戲"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "將主動模組計為開啟"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "主動模組只有在遊戲中開啟時才會增加功率。勾選後按開啟計算。"
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "恢復出廠"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "輸入掃描到的岩石質量和抗性。"
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "可以破碎"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "可以破碎：使用 {total} 個採礦頭中的 {n} 個"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "無法破碎"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "需要 {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "擁有 {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "對這些雷射來說抗性太高。試試降低抗性的小工具。"
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "試試更多採礦頭、更強的雷射、功率模組或小工具。"
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "還沒有採礦部件資料。請在配置標籤頁點選“從 Data.p4k 提取”（高階模式）。"
+    },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "你的 Battlestations 配置"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "使用 Battlestations 配置"
+    },
     "crafting_none": {
       "ht": "",
       "at": "還沒有製造資料。提取 DataForge，然後勾選 Commodities 或 Journal 生成增強內容。"
@@ -6005,6 +6145,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "縮小"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "配裝"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · 來自 Battlestations"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "你的配裝"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "出廠配置 · 來自 Battlestations"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "在 Battlestations 儲存配裝即可看到你的配裝"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "機砲"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "飛彈"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "護盾"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "船體"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds} 發"
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} HP"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "/ {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "護盾 HP"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "最高速度"
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "配裝名稱"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "武器列表"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "鎖定 {range}"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} HP"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "射程"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "最大齊射"
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "回復"
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "裝甲"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "{regen}/秒"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} 單發"
     }
   },
   "overlay": {
@@ -6528,6 +6772,58 @@
       "ht": "",
       "at": "已儲存的版面配置"
     },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "連結你的 Battlestations 帳號，破碎解算即可使用你為飛船儲存的採礦雷射和模組。"
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "未連結"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "已連結為 {name}"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "正在等待你在瀏覽器中點擊「允許」。"
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "連結帳號"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "取消連結"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "取消"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "你在 Battlestations 上點擊了取消，因此沒有連結。"
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations 在 5 分鐘內沒有回應。請重試。"
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "連結碼已過期。請重試。"
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "無法連線到 Battlestations。請檢查網路後重試。"
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "此連結已在 Battlestations 上移除。請重新連結以使用已儲存的配置。"
+    },
     "layouts_summary_none": {
       "ht": "",
       "at": "未儲存"
@@ -6861,6 +7157,412 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen 正在執行。請先關閉遊戲：遊戲會占用著色器快取，現在刪除只會刪掉一部分。"
+    }
+  },
+  "safe_citizen": {
+    "title_on": {
+      "ht": "",
+      "at": "Safe Citizen 已開啟"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Safe Citizen 已關閉"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "正在監看螢幕上的攔截警告。遊戲遙測已開啟。"
+    },
+    "status_off": {
+      "ht": "",
+      "at": "開啟後可使用語音警報和攔截逃脫。"
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "正在等待遊戲遙測。在 疊加層分頁開啟遊戲遙測，然後啟動 Star Citizen。"
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "正在等待 Star Citizen。"
+    },
+    "status_active": {
+      "ht": "",
+      "at": "攔截逃脫進行中。"
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "開啟"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "關閉"
+    },
+    "test_alert": {
+      "ht": "",
+      "at": "測試警報"
+    },
+    "test_alert_hint": {
+      "ht": "",
+      "at": "在此螢幕和平板上演示一次攔截。不會向遊戲傳送任何內容。"
+    },
+    "escape_group": {
+      "ht": "",
+      "at": "攔截逃脫"
+    },
+    "voice_group": {
+      "ht": "",
+      "at": "語音"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "警報"
+    },
+    "watch": {
+      "ht": "",
+      "at": "監視攔截"
+    },
+    "watch_about": {
+      "ht": "",
+      "at": "飛行時從螢幕上讀取攔截警告"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "設定區域"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "選擇攔截警告在螢幕上出現的位置"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "把框拖到攔截警告上"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "警告以橘色顯示在視野上方正中，就在 READY 條上方。把框拖到那裡。周圍留一點空間，因為轉頭時它會移動。"
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "警告區域"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "還沒有看到橘色文字"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "讀到：{text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "已發現攔截警告"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "需要 Windows 的文字辨識。請在 Windows 設定中新增支援文字辨識的語言"
+    },
+    "tablet_steps": {
+      "ht": "",
+      "at": "平板上的步驟"
+    },
+    "tablet_steps_about": {
+      "ht": "",
+      "at": "退出量子，然後干擾彈，然後關閉電源，每步點一下"
+    },
+    "screen_keys": {
+      "ht": "",
+      "at": "此螢幕上的按鍵"
+    },
+    "screen_keys_about": {
+      "ht": "",
+      "at": "顯示每一步要按的你自己的按鍵"
+    },
+    "advisor": {
+      "ht": "",
+      "at": "戰鬥顧問"
+    },
+    "advisor_about": {
+      "ht": "",
+      "at": "完成步驟後對抗攔截者的提示"
+    },
+    "voice": {
+      "ht": "",
+      "at": "語音"
+    },
+    "voice_about": {
+      "ht": "",
+      "at": "大聲讀出每個警報"
+    },
+    "voice_uk_female": {
+      "ht": "",
+      "at": "英國女聲"
+    },
+    "voice_uk_male": {
+      "ht": "",
+      "at": "英國男聲"
+    },
+    "voice_us_female": {
+      "ht": "",
+      "at": "美國女聲"
+    },
+    "voice_us_male": {
+      "ht": "",
+      "at": "美國男聲"
+    },
+    "voice_none": {
+      "ht": "",
+      "at": "無語音"
+    },
+    "voice_test": {
+      "ht": "",
+      "at": "測試"
+    },
+    "voice_test_hint": {
+      "ht": "",
+      "at": "用此語音播放一次攔截警報。"
+    },
+    "alert_interdiction": {
+      "ht": "",
+      "at": "攔截"
+    },
+    "alert_interdiction_about": {
+      "ht": "",
+      "at": "攔截，立即行動。重複直到完成步驟"
+    },
+    "alert_missile": {
+      "ht": "",
+      "at": "飛彈來襲"
+    },
+    "alert_missile_about": {
+      "ht": "",
+      "at": "飛彈已鎖定或正在來襲"
+    },
+    "alert_shields": {
+      "ht": "",
+      "at": "護盾受擊"
+    },
+    "alert_shields_about": {
+      "ht": "",
+      "at": "受到攻擊時，以及在"
+    },
+    "alert_hull": {
+      "ht": "",
+      "at": "船體受損"
+    },
+    "alert_hull_about": {
+      "ht": "",
+      "at": "受損時，以及在"
+    },
+    "alert_faults": {
+      "ht": "",
+      "at": "系統故障"
+    },
+    "alert_faults_about": {
+      "ht": "",
+      "at": "電源、武器、推進器、護盾、冷卻、量子或雷達"
+    },
+    "alert_quantum_interrupted": {
+      "ht": "",
+      "at": "量子航行中斷"
+    },
+    "alert_quantum_interrupted_about": {
+      "ht": "",
+      "at": "量子航行在抵達前結束"
+    },
+    "alert_countermeasures": {
+      "ht": "",
+      "at": "反制措施不足"
+    },
+    "alert_countermeasures_about": {
+      "ht": "",
+      "at": "干擾彈或誘餌不足或用盡"
+    },
+    "alert_fuel": {
+      "ht": "",
+      "at": "燃料不足"
+    },
+    "alert_fuel_about": {
+      "ht": "",
+      "at": "氫燃料或量子燃料不足"
+    },
+    "alert_boost": {
+      "ht": "",
+      "at": "推進危急"
+    },
+    "alert_boost_about": {
+      "ht": "",
+      "at": "推進儲備危急"
+    },
+    "alert_oxygen": {
+      "ht": "",
+      "at": "氧氣與空氣"
+    },
+    "alert_oxygen_about": {
+      "ht": "",
+      "at": "氧氣不足，或周圍空氣無法呼吸"
+    },
+    "alert_health": {
+      "ht": "",
+      "at": "生命值低"
+    },
+    "alert_health_about": {
+      "ht": "",
+      "at": "生命值大幅下降，或你已倒地"
+    },
+    "stage_percent": {
+      "ht": "",
+      "at": "{percent}%"
+    },
+    "stage_down": {
+      "ht": "",
+      "at": "耗盡"
+    },
+    "repeat_once": {
+      "ht": "",
+      "at": "一次"
+    },
+    "repeat_every": {
+      "ht": "",
+      "at": "每 {seconds} 秒"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds} 秒"
+    },
+    "footer": {
+      "ht": "",
+      "at": "需要遊戲遙測（疊加層分頁）。平板按鈕還需要在遊戲中開啟 Game Telemetry Actions。Smart Citizen 絕不會替你按鍵。"
+    },
+    "alert_title": {
+      "ht": "",
+      "at": "攔截！"
+    },
+    "alert_test_title": {
+      "ht": "",
+      "at": "{title}（測試）"
+    },
+    "step_quantum": {
+      "ht": "",
+      "at": "退出量子"
+    },
+    "step_noise": {
+      "ht": "",
+      "at": "發射干擾彈"
+    },
+    "step_power": {
+      "ht": "",
+      "at": "關閉電源"
+    },
+    "hint_quantum": {
+      "ht": "",
+      "at": "立即退出量子。"
+    },
+    "hint_noise": {
+      "ht": "",
+      "at": "立即發射干擾彈。"
+    },
+    "hint_power": {
+      "ht": "",
+      "at": "立即關閉所有電源。"
+    },
+    "hint_done": {
+      "ht": "",
+      "at": "完成。你的飛船已熄燈。"
+    },
+    "advisor_title": {
+      "ht": "",
+      "at": "戰鬥顧問"
+    },
+    "advisor_1": {
+      "ht": "",
+      "at": "打開電源。"
+    },
+    "advisor_2": {
+      "ht": "",
+      "at": "鎖定攔截艦。"
+    },
+    "advisor_3": {
+      "ht": "",
+      "at": "逐枚發射飛彈，直到它放出 8 次熱焰彈。"
+    },
+    "advisor_4": {
+      "ht": "",
+      "at": "然後發射飛彈將其擊毀。"
+    },
+    "advisor_closes": {
+      "ht": "",
+      "at": "{seconds} 秒後關閉"
+    },
+    "tablet_tap": {
+      "ht": "",
+      "at": "點擊傳送"
+    },
+    "tablet_press_key": {
+      "ht": "",
+      "at": "按下你的干擾彈鍵（{key}）"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "等待中"
+    },
+    "tablet_done": {
+      "ht": "",
+      "at": "完成"
+    },
+    "tablet_step_quantum": {
+      "ht": "",
+      "at": "第 1 步：點擊退出量子。"
+    },
+    "tablet_step_noise": {
+      "ht": "",
+      "at": "第 2 步：按下你的干擾彈鍵（{key}）。干擾彈數量減少後進入下一步。"
+    },
+    "tablet_step_power": {
+      "ht": "",
+      "at": "第 3 步：點擊關閉電源。"
+    },
+    "tablet_sending": {
+      "ht": "",
+      "at": "正在傳送..."
+    },
+    "tablet_sent": {
+      "ht": "",
+      "at": "已傳送。遊戲已執行。"
+    },
+    "tablet_test_sent": {
+      "ht": "",
+      "at": "測試：未向遊戲傳送任何內容。"
+    },
+    "action_unknown_action": {
+      "ht": "",
+      "at": "遊戲不認識此操作。"
+    },
+    "action_map_inactive": {
+      "ht": "",
+      "at": "遊戲現在不接受飛船操控。"
+    },
+    "action_rate_limited": {
+      "ht": "",
+      "at": "太快了。稍後再點一次。"
+    },
+    "action_hold_not_allowed": {
+      "ht": "",
+      "at": "遊戲拒絕了此操作。"
+    },
+    "action_filtered": {
+      "ht": "",
+      "at": "遊戲阻擋了此操作。請在遊戲設定中開啟 Game Telemetry Actions。"
+    },
+    "action_no_game": {
+      "ht": "",
+      "at": "Star Citizen 沒有回應。"
+    },
+    "action_refused": {
+      "ht": "",
+      "at": "遊戲拒絕了遙測密碼。"
+    },
+    "action_failed": {
+      "ht": "",
+      "at": "遊戲無法執行。"
     }
   }
 }

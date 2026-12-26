@@ -6,7 +6,7 @@
     },
     "tagline": {
       "ht": "",
-      "at": "SMARTERE STRINGS FÜR STAR CITIZEN"
+      "at": "SMARTERES GAMEPLAY FÜR STAR CITIZEN"
     }
   },
   "window": {
@@ -123,6 +123,10 @@
     "overlay": {
       "ht": "",
       "at": "Overlay"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
     }
   },
   "toolbar": {
@@ -505,10 +509,6 @@
     "preview_placeholder": {
       "ht": "",
       "at": "Wähle eine Zeile aus, um ihren gerenderten Text als Vorschau zu sehen."
-    },
-    "preview_empty": {
-      "ht": "",
-      "at": "(leer)"
     },
     "context_underline": {
       "ht": "",
@@ -4138,6 +4138,146 @@
       "ht": "",
       "at": "Noch keine Mineraldaten. Klicke im Konfiguration-Tab auf „Aus Data.p4k extrahieren“ (erweiterte Ansicht)."
     },
+    "minerals_tab_scan": {
+      "ht": "",
+      "at": "Scan"
+    },
+    "minerals_tab_break": {
+      "ht": "",
+      "at": "Resolver"
+    },
+    "break_rock": {
+      "ht": "",
+      "at": "Gestein"
+    },
+    "break_mass": {
+      "ht": "",
+      "at": "Masse (kg)"
+    },
+    "break_resistance": {
+      "ht": "",
+      "at": "Widerstand (%)"
+    },
+    "break_instability": {
+      "ht": "",
+      "at": "Instabilität"
+    },
+    "break_gadget": {
+      "ht": "",
+      "at": "Gadget"
+    },
+    "break_no_gadget": {
+      "ht": "",
+      "at": "Keins"
+    },
+    "break_gadget_resistance": {
+      "ht": "",
+      "at": "{name} (Widerstand {change})"
+    },
+    "break_change": {
+      "ht": "",
+      "at": "Ändern"
+    },
+    "break_done": {
+      "ht": "",
+      "at": "Fertig"
+    },
+    "break_ship": {
+      "ht": "",
+      "at": "Schiff"
+    },
+    "break_head": {
+      "ht": "",
+      "at": "Laser"
+    },
+    "break_head_n": {
+      "ht": "",
+      "at": "Kopf {n}"
+    },
+    "break_module_n": {
+      "ht": "",
+      "at": "Modul {n}"
+    },
+    "break_no_module": {
+      "ht": "",
+      "at": "Leer"
+    },
+    "break_active_module": {
+      "ht": "",
+      "at": "{name} (aktiv)"
+    },
+    "break_loadout_title": {
+      "ht": "",
+      "at": "Ausrüstung der {ship}"
+    },
+    "break_stock_loadout": {
+      "ht": "",
+      "at": "Standardausrüstung"
+    },
+    "break_own_loadout": {
+      "ht": "",
+      "at": "Deine Ausrüstung"
+    },
+    "break_from_telemetry": {
+      "ht": "",
+      "at": "aus dem Spiel"
+    },
+    "break_active_on": {
+      "ht": "",
+      "at": "Aktive Module als eingeschaltet zählen"
+    },
+    "break_active_on_hint": {
+      "ht": "",
+      "at": "Aktive Module geben ihre Leistung nur dazu, während du sie im Spiel einschaltest. Hake das an, um sie als eingeschaltet zu zählen."
+    },
+    "break_use_stock": {
+      "ht": "",
+      "at": "Auf Standard zurücksetzen"
+    },
+    "break_type_rock": {
+      "ht": "",
+      "at": "Gib Masse und Widerstand des Gesteins aus deinem Scan ein."
+    },
+    "break_breaks": {
+      "ht": "",
+      "at": "Bricht"
+    },
+    "break_breaks_heads": {
+      "ht": "",
+      "at": "Bricht: {n} von {total} Köpfen feuern"
+    },
+    "break_cannot": {
+      "ht": "",
+      "at": "Bricht nicht"
+    },
+    "break_need": {
+      "ht": "",
+      "at": "Benötigt {power}"
+    },
+    "break_have": {
+      "ht": "",
+      "at": "Vorhanden {power}"
+    },
+    "break_too_resistant": {
+      "ht": "",
+      "at": "Zu widerstandsfähig für diese Laser. Versuch ein Gadget, das den Widerstand senkt."
+    },
+    "break_cannot_hint": {
+      "ht": "",
+      "at": "Versuch mehr Köpfe, einen stärkeren Laser, Leistungsmodule oder ein Gadget."
+    },
+    "break_no_parts": {
+      "ht": "",
+      "at": "Noch keine Bergbauteile. Klicke im Konfiguration-Tab auf „Aus Data.p4k extrahieren“ (erweiterte Ansicht)."
+    },
+    "break_battlestations_loadout": {
+      "ht": "",
+      "at": "Deine Battlestations-Ausrüstung"
+    },
+    "break_use_battlestations": {
+      "ht": "",
+      "at": "Battlestations-Ausrüstung verwenden"
+    },
     "crafting_none": {
       "ht": "",
       "at": "Noch keine Herstellungsdaten. Extrahiere DataForge und erzeuge dann die Erweiterungen mit aktiviertem Commodities oder Journal."
@@ -6005,6 +6145,110 @@
     "tablet_zoom_out": {
       "ht": "",
       "at": "Verkleinern"
+    },
+    "loadout_heading": {
+      "ht": "",
+      "at": "Ausrüstung"
+    },
+    "loadout_saved": {
+      "ht": "",
+      "at": "{name} · Aus Battlestations"
+    },
+    "loadout_unnamed": {
+      "ht": "",
+      "at": "Deine Ausrüstung"
+    },
+    "loadout_stock": {
+      "ht": "",
+      "at": "Serienausstattung · Aus Battlestations"
+    },
+    "loadout_hint": {
+      "ht": "",
+      "at": "Speichere eine Ausrüstung in Battlestations, um deine zu sehen"
+    },
+    "loadout_guns": {
+      "ht": "",
+      "at": "Waffen"
+    },
+    "loadout_missiles": {
+      "ht": "",
+      "at": "Raketen"
+    },
+    "loadout_shield": {
+      "ht": "",
+      "at": "Schild"
+    },
+    "loadout_hull": {
+      "ht": "",
+      "at": "Rumpf"
+    },
+    "loadout_weapon": {
+      "ht": "",
+      "at": "{count}× {size}{name}"
+    },
+    "loadout_ammo": {
+      "ht": "",
+      "at": "{rounds} Schuss"
+    },
+    "telemetry_shield_hp": {
+      "ht": "",
+      "at": "{now} / {most} HP"
+    },
+    "telemetry_top_speed": {
+      "ht": "",
+      "at": "von {speed} {mode}"
+    },
+    "readings_shield_hp": {
+      "ht": "",
+      "at": "Schild-HP"
+    },
+    "readings_top_speed": {
+      "ht": "",
+      "at": "Höchstgeschwindigkeit"
+    },
+    "readings_loadout_source": {
+      "ht": "",
+      "at": "Name der Ausrüstung"
+    },
+    "readings_loadout_weapons": {
+      "ht": "",
+      "at": "Waffenliste"
+    },
+    "loadout_lock": {
+      "ht": "",
+      "at": "{range} Zielerfassung"
+    },
+    "loadout_hp": {
+      "ht": "",
+      "at": "{hp} HP"
+    },
+    "loadout_dps": {
+      "ht": "",
+      "at": "DPS"
+    },
+    "loadout_range": {
+      "ht": "",
+      "at": "Reichweite"
+    },
+    "loadout_salvo": {
+      "ht": "",
+      "at": "Max. Salve"
+    },
+    "loadout_regen": {
+      "ht": "",
+      "at": "Regeneration"
+    },
+    "loadout_armor": {
+      "ht": "",
+      "at": "Panzerung"
+    },
+    "loadout_regen_value": {
+      "ht": "",
+      "at": "{regen}/s"
+    },
+    "loadout_alpha": {
+      "ht": "",
+      "at": "{alpha} Alpha"
     }
   },
   "overlay": {
@@ -6528,6 +6772,58 @@
       "ht": "",
       "at": "Gespeicherte Layouts"
     },
+    "battlestations_group": {
+      "ht": "",
+      "at": "Battlestations"
+    },
+    "battlestations_hint": {
+      "ht": "",
+      "at": "Verknüpfe dein Battlestations-Konto, damit der Resolver die Bergbaulaser und Module nutzt, die du für dein Schiff gespeichert hast."
+    },
+    "battlestations_not_linked": {
+      "ht": "",
+      "at": "Nicht verknüpft"
+    },
+    "battlestations_linked": {
+      "ht": "",
+      "at": "Verknüpft als {name}"
+    },
+    "battlestations_waiting": {
+      "ht": "",
+      "at": "Warte darauf, dass du im Browser auf Erlauben klickst."
+    },
+    "battlestations_link": {
+      "ht": "",
+      "at": "Konto verknüpfen"
+    },
+    "battlestations_unlink": {
+      "ht": "",
+      "at": "Trennen"
+    },
+    "battlestations_cancel": {
+      "ht": "",
+      "at": "Abbrechen"
+    },
+    "battlestations_failed_denied": {
+      "ht": "",
+      "at": "Du hast auf Battlestations Abbrechen gedrückt, daher wurde nichts verknüpft."
+    },
+    "battlestations_failed_timeout": {
+      "ht": "",
+      "at": "Battlestations hat nicht innerhalb von 5 Minuten geantwortet. Versuch es noch einmal."
+    },
+    "battlestations_failed_expired": {
+      "ht": "",
+      "at": "Der Verknüpfungscode ist abgelaufen. Versuch es noch einmal."
+    },
+    "battlestations_failed_network": {
+      "ht": "",
+      "at": "Battlestations ist nicht erreichbar. Prüf deine Verbindung und versuch es noch einmal."
+    },
+    "battlestations_failed_unlinked": {
+      "ht": "",
+      "at": "Diese Verknüpfung wurde auf Battlestations entfernt. Verknüpfe erneut, um deine gespeicherten Ausrüstungen zu nutzen."
+    },
     "layouts_summary_none": {
       "ht": "",
       "at": "Keine gespeichert"
@@ -6861,6 +7157,412 @@
     "game_running_body": {
       "ht": "",
       "at": "Star Citizen läuft. Schließe zuerst das Spiel: Es hält den Shader-Cache geöffnet, ein Löschen jetzt würde ihn nur halb entfernen."
+    }
+  },
+  "safe_citizen": {
+    "title_on": {
+      "ht": "",
+      "at": "Safe Citizen ist an"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Safe Citizen ist aus"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "Beobachtet deinen Bildschirm auf eine Interdiktionswarnung. Die Spieltelemetrie ist an."
+    },
+    "status_off": {
+      "ht": "",
+      "at": "Schalte es ein für Sprachwarnungen und die Abfang-Flucht."
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "Warte auf Spieltelemetrie. Schalte auf dem Overlay-Tab Spieltelemetrie aktivieren ein und starte dann Star Citizen."
+    },
+    "status_waiting": {
+      "ht": "",
+      "at": "Warte auf Star Citizen."
+    },
+    "status_active": {
+      "ht": "",
+      "at": "Abfang-Flucht läuft."
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "Einschalten"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "Ausschalten"
+    },
+    "test_alert": {
+      "ht": "",
+      "at": "Testalarm"
+    },
+    "test_alert_hint": {
+      "ht": "",
+      "at": "Spielt einen Übungs-Abfang auf diesem Bildschirm und deinen Tablets ab. An das Spiel wird nichts gesendet."
+    },
+    "escape_group": {
+      "ht": "",
+      "at": "Abfang-Flucht"
+    },
+    "voice_group": {
+      "ht": "",
+      "at": "Stimme"
+    },
+    "alerts_group": {
+      "ht": "",
+      "at": "Warnungen"
+    },
+    "watch": {
+      "ht": "",
+      "at": "Auf Abfang achten"
+    },
+    "watch_about": {
+      "ht": "",
+      "at": "Liest die Interdiktionswarnung von deinem Bildschirm, während du fliegst"
+    },
+    "warning_area": {
+      "ht": "",
+      "at": "Bereich festlegen"
+    },
+    "warning_area_hint": {
+      "ht": "",
+      "at": "Lege fest, wo auf deinem Bildschirm die Interdiktionswarnung erscheint"
+    },
+    "warning_area_title": {
+      "ht": "",
+      "at": "Zieh den Rahmen über die Interdiktionswarnung"
+    },
+    "warning_area_help": {
+      "ht": "",
+      "at": "Die Warnung erscheint orange oben in der Mitte deiner Sicht, direkt über dem READY-Balken. Zieh den Rahmen über diese Stelle. Lass etwas Platz drumherum, da sie sich bewegt, wenn du den Kopf drehst."
+    },
+    "warning_area_name": {
+      "ht": "",
+      "at": "Warnbereich"
+    },
+    "warning_area_nothing": {
+      "ht": "",
+      "at": "Noch kein oranger Text gesehen"
+    },
+    "warning_area_reads": {
+      "ht": "",
+      "at": "Liest: {text}"
+    },
+    "warning_area_found": {
+      "ht": "",
+      "at": "Interdiktionswarnung gefunden"
+    },
+    "reader_missing": {
+      "ht": "",
+      "at": "Braucht die Texterkennung von Windows. Füge in den Windows-Einstellungen eine Sprache mit Texterkennung hinzu"
+    },
+    "tablet_steps": {
+      "ht": "",
+      "at": "Schritte auf Tablets"
+    },
+    "tablet_steps_about": {
+      "ht": "",
+      "at": "Quantum verlassen, dann Störsignal, dann Energie aus, je ein Tippen"
+    },
+    "screen_keys": {
+      "ht": "",
+      "at": "Tasten auf diesem Bildschirm"
+    },
+    "screen_keys_about": {
+      "ht": "",
+      "at": "Zeigt, welche deiner eigenen Tasten du für jeden Schritt drückst"
+    },
+    "advisor": {
+      "ht": "",
+      "at": "Kampfberater"
+    },
+    "advisor_about": {
+      "ht": "",
+      "at": "Tipps zum Kampf gegen den Abfänger nach den Schritten"
+    },
+    "voice": {
+      "ht": "",
+      "at": "Stimme"
+    },
+    "voice_about": {
+      "ht": "",
+      "at": "Spricht jede Warnung laut aus"
+    },
+    "voice_uk_female": {
+      "ht": "",
+      "at": "UK weiblich"
+    },
+    "voice_uk_male": {
+      "ht": "",
+      "at": "UK männlich"
+    },
+    "voice_us_female": {
+      "ht": "",
+      "at": "US weiblich"
+    },
+    "voice_us_male": {
+      "ht": "",
+      "at": "US männlich"
+    },
+    "voice_none": {
+      "ht": "",
+      "at": "Keine Stimme"
+    },
+    "voice_test": {
+      "ht": "",
+      "at": "Test"
+    },
+    "voice_test_hint": {
+      "ht": "",
+      "at": "Spielt die Abfangwarnung einmal in dieser Stimme ab."
+    },
+    "alert_interdiction": {
+      "ht": "",
+      "at": "Abfang"
+    },
+    "alert_interdiction_about": {
+      "ht": "",
+      "at": "Abfang, jetzt handeln. Wiederholt sich, bis die Schritte erledigt sind"
+    },
+    "alert_missile": {
+      "ht": "",
+      "at": "Rakete im Anflug"
+    },
+    "alert_missile_about": {
+      "ht": "",
+      "at": "Eine Rakete hat dich erfasst oder ist im Anflug"
+    },
+    "alert_shields": {
+      "ht": "",
+      "at": "Schilde getroffen"
+    },
+    "alert_shields_about": {
+      "ht": "",
+      "at": "Unter Beschuss, und bei"
+    },
+    "alert_hull": {
+      "ht": "",
+      "at": "Rumpf beschädigt"
+    },
+    "alert_hull_about": {
+      "ht": "",
+      "at": "Bei Schaden, und bei"
+    },
+    "alert_faults": {
+      "ht": "",
+      "at": "Systemfehler"
+    },
+    "alert_faults_about": {
+      "ht": "",
+      "at": "Energie, Waffen, Triebwerke, Schilde, Kühlung, Quantum oder Radar"
+    },
+    "alert_quantum_interrupted": {
+      "ht": "",
+      "at": "Quantumflug unterbrochen"
+    },
+    "alert_quantum_interrupted_about": {
+      "ht": "",
+      "at": "Der Quantumflug endete vor der Ankunft"
+    },
+    "alert_countermeasures": {
+      "ht": "",
+      "at": "Gegenmaßnahmen niedrig"
+    },
+    "alert_countermeasures_about": {
+      "ht": "",
+      "at": "Störsignale oder Täuschkörper niedrig oder leer"
+    },
+    "alert_fuel": {
+      "ht": "",
+      "at": "Treibstoff niedrig"
+    },
+    "alert_fuel_about": {
+      "ht": "",
+      "at": "Wasserstoff oder Quantumtreibstoff niedrig"
+    },
+    "alert_boost": {
+      "ht": "",
+      "at": "Boost kritisch"
+    },
+    "alert_boost_about": {
+      "ht": "",
+      "at": "Boost-Reserven kritisch"
+    },
+    "alert_oxygen": {
+      "ht": "",
+      "at": "Sauerstoff und Luft"
+    },
+    "alert_oxygen_about": {
+      "ht": "",
+      "at": "Sauerstoff niedrig, oder die Luft um dich ist nicht atembar"
+    },
+    "alert_health": {
+      "ht": "",
+      "at": "Gesundheit niedrig"
+    },
+    "alert_health_about": {
+      "ht": "",
+      "at": "Deine Gesundheit fällt tief, oder du bist kampfunfähig"
+    },
+    "stage_percent": {
+      "ht": "",
+      "at": "{percent} %"
+    },
+    "stage_down": {
+      "ht": "",
+      "at": "Weg"
+    },
+    "repeat_once": {
+      "ht": "",
+      "at": "Einmal"
+    },
+    "repeat_every": {
+      "ht": "",
+      "at": "Alle {seconds} s"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds} s"
+    },
+    "footer": {
+      "ht": "",
+      "at": "Braucht Spieltelemetrie (Overlay-Tab). Die Tablet-Tasten brauchen außerdem Game Telemetry Actions im Spiel. Smart Citizen drückt nie eine Taste für dich."
+    },
+    "alert_title": {
+      "ht": "",
+      "at": "Abfang!"
+    },
+    "alert_test_title": {
+      "ht": "",
+      "at": "{title} (Test)"
+    },
+    "step_quantum": {
+      "ht": "",
+      "at": "Quantum verlassen"
+    },
+    "step_noise": {
+      "ht": "",
+      "at": "Störsignal starten"
+    },
+    "step_power": {
+      "ht": "",
+      "at": "Energie aus"
+    },
+    "hint_quantum": {
+      "ht": "",
+      "at": "Jetzt aus dem Quantum fallen."
+    },
+    "hint_noise": {
+      "ht": "",
+      "at": "Jetzt Störsignal auslösen."
+    },
+    "hint_power": {
+      "ht": "",
+      "at": "Jetzt alle Energie abschalten."
+    },
+    "hint_done": {
+      "ht": "",
+      "at": "Fertig. Dein Schiff ist dunkel."
+    },
+    "advisor_title": {
+      "ht": "",
+      "at": "Kampfberater"
+    },
+    "advisor_1": {
+      "ht": "",
+      "at": "Energie an."
+    },
+    "advisor_2": {
+      "ht": "",
+      "at": "Ziele auf das Abfangschiff."
+    },
+    "advisor_3": {
+      "ht": "",
+      "at": "Feuere Raketen einzeln, bis es 8-mal Flares ausgestoßen hat."
+    },
+    "advisor_4": {
+      "ht": "",
+      "at": "Feuere dann Raketen, um es zu zerstören."
+    },
+    "advisor_closes": {
+      "ht": "",
+      "at": "Schließt in {seconds} s"
+    },
+    "tablet_tap": {
+      "ht": "",
+      "at": "Tippen zum Senden"
+    },
+    "tablet_press_key": {
+      "ht": "",
+      "at": "Drück deine Störsignal-Taste ({key})"
+    },
+    "tablet_waiting": {
+      "ht": "",
+      "at": "Wartet"
+    },
+    "tablet_done": {
+      "ht": "",
+      "at": "Erledigt"
+    },
+    "tablet_step_quantum": {
+      "ht": "",
+      "at": "Schritt 1: Tippe Quantum verlassen."
+    },
+    "tablet_step_noise": {
+      "ht": "",
+      "at": "Schritt 2: Drück deine Störsignal-Taste ({key}). Es geht weiter, wenn deine Störsignale weniger werden."
+    },
+    "tablet_step_power": {
+      "ht": "",
+      "at": "Schritt 3: Tippe Energie aus."
+    },
+    "tablet_sending": {
+      "ht": "",
+      "at": "Wird gesendet..."
+    },
+    "tablet_sent": {
+      "ht": "",
+      "at": "Gesendet. Das Spiel hat es getan."
+    },
+    "tablet_test_sent": {
+      "ht": "",
+      "at": "Test: An das Spiel wurde nichts gesendet."
+    },
+    "action_unknown_action": {
+      "ht": "",
+      "at": "Das Spiel kennt diese Aktion nicht."
+    },
+    "action_map_inactive": {
+      "ht": "",
+      "at": "Das Spiel nimmt gerade keine Schiffssteuerung an."
+    },
+    "action_rate_limited": {
+      "ht": "",
+      "at": "Zu schnell. Tippe gleich noch einmal."
+    },
+    "action_hold_not_allowed": {
+      "ht": "",
+      "at": "Das Spiel hat diese Aktion abgelehnt."
+    },
+    "action_filtered": {
+      "ht": "",
+      "at": "Das Spiel hat diese Aktion blockiert. Schalte Game Telemetry Actions in den Spieleinstellungen ein."
+    },
+    "action_no_game": {
+      "ht": "",
+      "at": "Star Citizen hat nicht geantwortet."
+    },
+    "action_refused": {
+      "ht": "",
+      "at": "Das Spiel hat das Telemetrie-Passwort abgelehnt."
+    },
+    "action_failed": {
+      "ht": "",
+      "at": "Das Spiel konnte es nicht tun."
     }
   }
 }

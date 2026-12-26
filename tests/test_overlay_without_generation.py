@@ -222,13 +222,19 @@ def test_the_catalog_read_makes_no_folder(language):
     from src.gui.main_window import MainWindow
 
     AppSettings.set_selected_language(language)
-    fed = []
+    fed, parts = [], []
     drawer = SimpleNamespace(
-        set_catalog=lambda minerals, crafting: fed.append((minerals, crafting)))
-    window = SimpleNamespace(_sco_catalog_key=None, _sco_overlay=SimpleNamespace(drawer=drawer))
+        set_catalog=lambda minerals, crafting: fed.append((minerals, crafting)),
+        set_mining_parts=parts.append, break_section=SimpleNamespace(shown_hull=lambda: ""))
+    window = SimpleNamespace(_sco_catalog_key=None, _sco_overlay=SimpleNamespace(drawer=drawer),
+                             _show_battlestations_loadouts=lambda: None,
+                             _want_battlestations_loadout=lambda hull: None)
     MainWindow._refresh_sco_catalog(window)
     [(minerals, crafting)] = fed
     assert minerals == {} and not crafting.materials and not crafting.blueprints
+    # The Resolver's mining parts (5.0.0) read as none.
+    [mining] = parts
+    assert not mining
     assert not (AppSettings.get_user_data_dir() / "LIVE").exists()
 
 
