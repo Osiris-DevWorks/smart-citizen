@@ -9871,7 +9871,7 @@ class MainWindow(QMainWindow):
         if drawer is not None:
             drawer.arrange(mode, screen_key)
         else:
-            from src.gui.sco_detach import arranged_state
+            from src.gui.sco_detach import arranged_state, picked_screen
             from src.gui.sco_overlay import SECTION_ICONS, drawer_edge, switched_on
             state, on = self._saved_sco_detached_tabs(), switched_on()
             names = [name for name in SECTION_ICONS if name in state.tabs
@@ -9879,7 +9879,8 @@ class MainWindow(QMainWindow):
             if names:
                 self._save_sco_detached_tabs(arranged_state(
                     names, mode, screen_key, None,
-                    drawer_edge(AppSettings.get_sco_drawer_position()), state))
+                    drawer_edge(AppSettings.get_sco_drawer_position()), state,
+                    picked_screen(AppSettings.get_sco_drawer_screen(), None)))
         self.overlay_tab.refresh_layouts()
 
     def _put_sco_tabs_back(self):
@@ -9898,12 +9899,13 @@ class MainWindow(QMainWindow):
             drawer.set_own_window(name, own)
         else:
             from src.gui.game_screen import game_screen
-            from src.gui.sco_detach import new_window_rect
+            from src.gui.sco_detach import new_window_rect, picked_screen
             from src.gui.sco_overlay import drawer_edge
             from src.utils.sco_layouts import ARRANGE_FREE
             state = self._saved_sco_detached_tabs()
             if own and name not in state.tabs:
-                rect = new_window_rect(len(state.tabs), game_screen(),
+                screen = picked_screen(AppSettings.get_sco_drawer_screen(), game_screen())
+                rect = new_window_rect(len(state.tabs), screen,
                                        drawer_edge(AppSettings.get_sco_drawer_position()))
                 state.tabs[name] = rect.getRect()
             elif not own:
@@ -10062,6 +10064,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.drawer.set_controls_allowed(
             AppSettings.get_sco_game_controls(), AppSettings.get_sco_tablet_controls())
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
+        self._sco_overlay.drawer.set_own_screen(AppSettings.get_sco_drawer_screen())
         self._sco_overlay.set_scan_area(AppSettings.get_sco_scan_area())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
         self._sco_overlay.set_result_place(AppSettings.get_sco_result_place())

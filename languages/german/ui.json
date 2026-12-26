@@ -3938,14 +3938,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC-Mineral"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "FPS-Mineral"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "Bergung"
@@ -4114,6 +4106,14 @@
       "ht": "",
       "at": "Alarm, wenn dieses Mineral gescannt wird"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "Alarm, wenn ein ROC/GEO-Vorkommen gescannt wird"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "Alarm, wenn ein von Hand abbaubares Vorkommen gescannt wird"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "Alarm, wenn Bergungsgut gescannt wird"
@@ -4133,6 +4133,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "Herstellen"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "Mit Schiff abbaubar"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "Mit ROC/GEO abbaubar"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "Von Hand abbaubar"
     },
     "minerals_none": {
       "ht": "",
@@ -6647,6 +6659,14 @@
     "position_bottom_right": {
       "ht": "",
       "at": "Unten rechts"
+    },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Overlay-Bildschirm"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "Der Bildschirm, an dem das Overlay andockt, Bildschirm des Spiels folgt Star Citizen."
     },
     "drawer_hotkey": {
       "ht": "",

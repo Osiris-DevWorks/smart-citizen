@@ -14,11 +14,17 @@ desktop, and on the next start the saved geometry is pointed at that
 monitor's index today. A monitor that is gone means the saved geometry is
 not used, and the window opens as on a first run, on the primary screen.
 
+The overlay's drawer keeps the monitor picked for it the same way
+(``monitor_record``, ``find_monitor``, #680), but strictly: with that monitor
+gone it goes to the game's screen, never to another at the same place.
+
 Qt-free apart from the duck-typed screen objects, so the matching and the
 byte patch are testable without a display.
 """
 
+import hashlib
 import json
+import re
 import struct
 from typing import Optional, Sequence
 
@@ -52,7 +58,7 @@ def decode_record(text) -> Optional[dict]:
         return None
     try:
         record = json.loads(text)
-    except (TypeError, ValueError):
+    except (TypeError, ValueError, RecursionError):
         return None
     return record if isinstance(record, dict) else None
 
@@ -76,6 +82,44 @@ def pick_screen(saved: dict, screens: Sequence) -> Optional[int]:
                 if records[i]["geometry"] == place]
     if at_place:
         return at_place[0]
+    return None
+
+
+def _kind(record: dict) -> tuple:
+    """What monitors of one model have in common. Qt puts "(1)" and "(2)"
+    behind the name of two that are alike, by which of them are connected and
+    in which order Windows lists them, so the number says nothing here."""
+    name = record.get("name")
+    return (record.get("manufacturer"), record.get("model"),
+            re.sub(r" \(\d+\)$", "", name) if isinstance(name, str) else None)
+
+
+def monitor_record(screen) -> dict:
+    """``screen_record`` for ``find_monitor``, which a settings backup carries,
+    and players share those. So it has no serial number, only a mark made of it:
+    enough to tell two monitors apart, and so short that a great many numbers
+    have the same one."""
+    record = screen_record(screen)
+    serial = record["serial"]
+    record["serial"] = hashlib.sha256(serial.encode("utf-8")).hexdigest()[:4] if serial else ""
+    return record
+
+
+def find_monitor(saved: dict, screens: Sequence) -> Optional[int]:
+    """The index in *screens* of the very monitor *saved* (``monitor_record``)
+    describes, or None while it is not connected. By its serial number. One
+    without, or with one that another here has too (some makers give all of a
+    model the same), goes by its place on the desktop, then by its whole name."""
+    records = [monitor_record(screen) for screen in screens]
+    alike = [i for i, record in enumerate(records) if _kind(record) == _kind(saved)]
+    if saved.get("serial"):
+        alike = [i for i in alike if records[i]["serial"] == saved["serial"]]
+        if len(alike) == 1:
+            return alike[0]
+    for key in ("geometry", "name"):
+        for i in alike:
+            if records[i][key] == saved.get(key):
+                return i
     return None
 
 

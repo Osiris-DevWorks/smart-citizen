@@ -48,7 +48,9 @@ from PyQt6.QtWidgets import (
 from src.gui.sco_cockpit import FOOT, Cockpit
 from src.gui.sco_icons import ICONS, svg_path
 from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS, SECTION_ICONS
-from src.gui.sco_scale import Blocks, Panes, TreeColumns, scale_of
+from src.gui.sco_scale import (
+    Blocks, HeadedTree, Panes, TreeColumns, heading_open, is_heading, scale_of,
+)
 from src.gui.sco_telemetry import GEAR_NAME, NOMINAL_COLOR, WARNING_COLOR, day_locale
 from src.utils.exec_hangar import LIGHT_GREEN, LIGHT_RED
 from src.utils.game_controls import ACTIONS, OFF
@@ -380,6 +382,10 @@ class Snapshot:
                 "open": item.isExpanded()}
         if item.isSelected():
             node["picked"] = True
+        if is_heading(item):
+            node["heading"] = True
+            if heading_open(item) is not None:
+                node["folds"], node["open"] = True, heading_open(item)
         checks, check_ids = {}, {}
         for column in range(columns):
             if item.data(column, Qt.ItemDataRole.CheckStateRole) is not None:
@@ -401,7 +407,8 @@ class Snapshot:
     def _tree(self, *trees: QTreeWidget) -> dict:
         """A tree, or one whose rows run on in more columns (``TreeColumns``)."""
         tree = trees[0]
-        columns = tree.columnCount()
+        headed = isinstance(tree, HeadedTree)
+        columns = tree.columnCount() - headed           # its last one is a margin
         header = tree.headerItem()
         heads = ([header.text(c) for c in range(columns)]
                  if not tree.isHeaderHidden() and header is not None else [])
@@ -409,7 +416,7 @@ class Snapshot:
                  for part in trees for i in range(part.topLevelItemCount())]
         hidden = [c for c in range(columns) if tree.isColumnHidden(c)]
         return {"t": "tree", "id": self.name(tree), "heads": heads, "hidden": hidden,
-                "items": [item for item in items if item is not None]}
+                "headed": headed, "items": [item for item in items if item is not None]}
 
     def _list(self, view: QListWidget) -> dict:
         items = []

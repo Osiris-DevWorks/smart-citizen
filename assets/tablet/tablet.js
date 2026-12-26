@@ -993,13 +993,13 @@
       if (columns > 1) {
         // Down each column in turn, so what a row opens moves only its own
         // column, or across for a long list, which only scrolls.
-        const each = Math.ceil(node.items.length / columns);
-        const parts = node.flat ? [node.items]
-          : [...Array(columns).keys()].map((i) => node.items.slice(i * each, (i + 1) * each));
+        const parts = node.flat ? [node.items] : Fit.dealRows(node.items, columns);
         return el("div", { class: node.flat ? "listcols across" : "listcols", style: `--cols: ${columns}` },
           ...parts.map((items) => DRAW.tree({ ...node, items, part: true }, tab)));
       }
-      const tree = el("div", { class: "tree" });
+      let names = "tree";
+      if (node.headed) names += " headed";
+      const tree = el("div", { class: names });
       if (heads.some((head) => head)) {
         tree.append(el("div", { class: "heads" },
           el("span", { class: "twist none" }),
@@ -1009,11 +1009,16 @@
         for (const item of items) {
           const kids = item.kids || [];
           const open = opened.has(item.id) ? opened.get(item.id) : item.open;
-          const line = el("div", { class: item.picked ? "item picked" : "item",
+          let names = "item";
+          if (item.picked) names += " picked";
+          if (item.heading) names += " heading";
+          const line = el("div", { class: names,
             "data-row": item.id, "data-tab": tab, "data-open": open ? "1" : "0",
             "data-kids": kids.length ? "1" : "0" });
-          line.append(el("button", { class: kids.length ? "twist" : "twist none", type: "button",
-            "data-toggle": item.id, "data-open": open ? "1" : "0" }, open ? "▾" : "▸"));
+          // A heading folds rows of the drawer's own list, so a tap on it goes there.
+          line.append(el("button", { class: kids.length || item.folds ? "twist" : "twist none",
+            type: "button", ...(item.folds ? {} : { "data-toggle": item.id }),
+            "data-open": open ? "1" : "0" }, open ? "▾" : "▸"));
           item.text.forEach((text, column) => {
             if (node.hidden.includes(column)) return;
             let style = "";

@@ -3938,14 +3938,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "Minério ROC"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "Minério FPS"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "Salvamento"
@@ -4114,6 +4106,14 @@
       "ht": "",
       "at": "Alerta quando este mineral for escaneado"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "Alerta quando um depósito para ROC/GEO for escaneado"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "Alerta quando um depósito minerável à mão for escaneado"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "Alerta quando salvamento for escaneado"
@@ -4133,6 +4133,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "Fabricar"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "Minerável com nave"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "Minerável com ROC/GEO"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "Minerável à mão"
     },
     "minerals_none": {
       "ht": "",
@@ -6647,6 +6659,14 @@
     "position_bottom_right": {
       "ht": "",
       "at": "Inferior direita"
+    },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Tela do overlay"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "A tela em que o overlay fica encaixado, Tela do jogo acompanha o Star Citizen."
     },
     "drawer_hotkey": {
       "ht": "",

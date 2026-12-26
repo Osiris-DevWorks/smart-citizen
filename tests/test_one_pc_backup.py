@@ -56,6 +56,7 @@ EVERYTHING = {
     AppSettings.SCO_TAB_LAYOUTS: dump_layouts([TabLayout("Mining", OUT)]),
     AppSettings.SCO_ARRANGE_SCREEN: r"\\.\DISPLAY2",
     AppSettings.SCO_ARRANGE_MODE: "column",
+    AppSettings.SCO_DRAWER_SCREEN: '{"name": "LG", "serial": "7"}',
     AppSettings.SCO_SCAN_AREA: dump_area(AREA),
     AppSettings.STRING_COLUMN_WIDTHS: "[10, 20, 30]",
     AppSettings.STRING_EDITOR_SPLIT: "[700, 300]",
@@ -153,6 +154,7 @@ def test_a_group_with_nothing_in_it_is_left_out(profile, tmp_path):
         AppSettings.SCO_DETACHED_TABS: dump_detached(DetachedTabs()),
         AppSettings.SCO_TAB_LAYOUTS: "[]", AppSettings.SCO_SCAN_AREA: "",
         AppSettings.SCO_ARRANGE_MODE: "column", AppSettings.SCO_ARRANGE_SCREEN: "x",
+        AppSettings.SCO_DRAWER_SCREEN: "x",
     })
     contents = _through_a_zip(tmp_path)
     assert contents.one_pc == {}
@@ -184,6 +186,13 @@ BAD = [
 @pytest.mark.parametrize("raw", BAD, ids=lambda raw: repr(raw)[:60])
 def test_what_is_no_group_is_dropped(raw, profile):
     assert one_pc_settings.checked(raw) == {}
+
+
+@pytest.mark.parametrize("text", ["x", "[1]", "[" * 200_000], ids=["word", "list", "nested"])
+def test_a_drawer_screen_that_is_no_monitor_is_left_out(text, profile):
+    """The Overlay tab reads it as the window is built, so at every start."""
+    raw = {LAYOUT: {AppSettings.STRING_NAME_WIDTH: "[200]", AppSettings.SCO_DRAWER_SCREEN: text}}
+    assert one_pc_settings.checked(raw) == {LAYOUT: {AppSettings.STRING_NAME_WIDTH: "[200]"}}
 
 
 def test_one_window_no_screen_has_does_not_take_the_others_along(profile):

@@ -27,6 +27,17 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "5.0.0: Minerals grouped by what mines them (#682)",
+        "items": [
+            "Open the overlay drawer's Minerals tab: the list has three blue headings, Ship Mineable, ROC/GEO Mineable and Hand Mineable, and ends with Salvage in blue.",
+            "Caranite is under both ROC/GEO Mineable and Hand Mineable. Ship minerals, those two headings and Salvage have a tick box, the single gems don't.",
+            "Click Ship Mineable: its minerals fold away. Click it again: they come back, and one you had open is still open.",
+            "Fold Ship Mineable, then search Daymar: each group shows what was found. Clear the search: Ship Mineable is still folded.",
+            "Undock Minerals and make its window wide: the groups run over several columns and still fold. On the tablet, a tap on a heading folds it too.",
+            "Tick Hand Mineable: the group doesn't fold, and Target minerals on the Overlay tab names it too. Scan a hand mineable deposit: the scan alerts you.",
+        ],
+    },
+    {
         "title": "5.0.0: Safe Citizen",
         "items": [
             "Open the new Safe Citizen tab (after Overlay): it shows a card, Escape, Voice and Alerts boxes. Turn Safe Citizen on with the card's button.",
@@ -51,6 +62,16 @@ TEST_SECTIONS: list[dict] = [
             "While the warning stays up after the steps and the advisor, the escape does not start again. Leave the snare, get interdicted again later: it starts again.",
             "Walk around on foot with telemetry on: nothing is read and the escape never starts. Fly in quantum with no snare: no false alert.",
             "With the game in French (Config tab language), get interdicted: the French warning starts the escape too.",
+        ],
+    },
+    {
+        "title": "5.0.0: Overlay screen (#680)",
+        "items": [
+            "With two or more monitors, start the overlay and set Overlay screen to another monitor: the drawer moves there at once, to the position picked in the Preview.",
+            "With the drawer on another monitor, scan a rock: the result still shows below the scan number in game.",
+            "Close Smart Citizen, open it and start the overlay: the drawer is on the monitor you selected.",
+            "Unplug that monitor or turn it off in Windows: the drawer moves to the game's screen. Connect it again: the drawer goes back.",
+            "Set Overlay screen to Game's screen: the drawer goes back to the screen Star Citizen is on.",
         ],
     },
     {
@@ -326,7 +347,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "5.0.0: Mining Resolver sub-tab",
         "items": [
-            "Open the overlay drawer's Minerals tab: it has two sub-tabs, Scan and Resolver. Scan is the old mineral list and works as before.",
+            "Open the overlay drawer's Minerals tab: it has two sub-tabs, Scan and Resolver. Scan has the mineral list.",
             "Open Resolver with nothing typed: it asks for the rock's mass and resistance. Only the three rock boxes take typing; hold F in game and nothing types into them.",
             "In a Prospector, type a scanned rock's mass and resistance: it says Breaks or Can't break, the bar shows Need and Have, and the head icon pulses green if needed, red if not.",
             "Try a rock you know you can't break with the stock Arbor: it says Can't break with a hint. Pick Sabir under Gadget: the power needed drops.",

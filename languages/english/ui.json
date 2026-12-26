@@ -3702,14 +3702,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "ROC Mineable",
-      "at": ""
-    },
-    "kind_fps": {
-      "ht": "FPS Mineable",
-      "at": ""
-    },
     "kind_salvage": {
       "ht": "Salvage",
       "at": ""
@@ -3878,6 +3870,14 @@
       "ht": "Alert when this mineral is scanned",
       "at": ""
     },
+    "watch_roc_tooltip": {
+      "ht": "Alert when a ROC/GEO deposit is scanned",
+      "at": ""
+    },
+    "watch_hand_tooltip": {
+      "ht": "Alert when a hand mineable deposit is scanned",
+      "at": ""
+    },
     "watch_salvage_tooltip": {
       "ht": "Alert when salvage is scanned",
       "at": ""
@@ -3896,6 +3896,18 @@
     },
     "crafting_tab_craft": {
       "ht": "Craft",
+      "at": ""
+    },
+    "minerals_ship": {
+      "ht": "Ship Mineable",
+      "at": ""
+    },
+    "minerals_roc": {
+      "ht": "ROC/GEO Mineable",
+      "at": ""
+    },
+    "minerals_hand": {
+      "ht": "Hand Mineable",
       "at": ""
     },
     "minerals_none": {
@@ -6410,6 +6422,14 @@
     },
     "position_bottom_right": {
       "ht": "Bottom right",
+      "at": ""
+    },
+    "drawer_screen": {
+      "ht": "Overlay screen",
+      "at": ""
+    },
+    "drawer_screen_hint": {
+      "ht": "The screen the overlay docks on, Game's screen follows Star Citizen.",
       "at": ""
     },
     "drawer_hotkey": {

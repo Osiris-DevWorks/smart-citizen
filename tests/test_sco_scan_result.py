@@ -119,7 +119,7 @@ def test_a_number_that_can_be_several_things_has_a_line_for_each(overlay):
     overlay.set_result_place("tab")
     scan(overlay, SALVAGE)
     assert said(overlay) == {"note": "12,000", "result": (
-        "6 × Salvage\n3 × ROC Mineable (surface only)\n4 × FPS Mineable (surface only)")}
+        "6 × Salvage\n3 × ROC/GEO Mineable (surface only)\n4 × Hand Mineable (surface only)")}
 
 
 def test_one_nobody_knows_is_not_taken_for_the_last(overlay):

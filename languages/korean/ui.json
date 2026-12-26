@@ -3938,14 +3938,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC 채굴 광물"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "FPS 채굴 광물"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "인양"
@@ -4114,6 +4106,14 @@
       "ht": "",
       "at": "이 광물이 스캔되면 알림"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "ROC/GEO로 채굴하는 광상이 스캔되면 알림"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "손으로 채굴하는 광상이 스캔되면 알림"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "인양물이 스캔되면 알림"
@@ -4133,6 +4133,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "제작하기"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "함선 채굴 광물"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "ROC/GEO 채굴 광물"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "수동 채굴 광물"
     },
     "minerals_none": {
       "ht": "",
@@ -6647,6 +6659,14 @@
     "position_bottom_right": {
       "ht": "",
       "at": "오른쪽 아래"
+    },
+    "drawer_screen": {
+      "ht": "",
+      "at": "오버레이 화면"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "오버레이가 고정되는 화면입니다. '게임 화면'은 Star Citizen을 따라갑니다."
     },
     "drawer_hotkey": {
       "ht": "",

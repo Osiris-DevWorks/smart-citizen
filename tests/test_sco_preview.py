@@ -15,7 +15,7 @@ from PyQt6.QtWidgets import QApplication, QLabel, QScrollArea
 
 from src.gui import sco_preview
 from src.gui.overlay_tab import OverlayTab
-from src.gui.overlay_tab_widgets import BigPicture, ScreenPicture, watch_name
+from src.gui.overlay_tab_widgets import BigPicture, ScreenPicture
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     ALERT_COLOR, LAYOUTS_TAB, MINERALS, SAMPLE_SIGNATURE, SECTION_ICONS, BlueprintDrawer,
@@ -26,7 +26,7 @@ from src.gui.sco_telemetry import STATUS_LIVE
 from src.models.string_model import StringEntry
 from src.utils import i18n
 from src.utils.blueprint_meta import BlueprintItem
-from src.utils.mining_catalog import CraftingIndex, MineralInfo
+from src.utils.mining_catalog import GEMS, CraftingIndex, MineralInfo
 from src.utils.mining_signatures import ORE_SIGNATURES, decode_signature
 from src.utils.sco_scan_area import DEFAULT_AREA
 from src.utils.settings import AppSettings
@@ -60,10 +60,11 @@ def windows_font(qapp):
 
 
 def fill(drawer) -> None:
-    """What a drawer lists, by the names the scanner knows."""
+    """What a drawer lists, the ores by the names the scanner knows."""
     drawer.set_items(BLUEPRINTS, {"Coda Pistol"})
-    drawer.set_catalog({watch_name(ore): MineralInfo(watch_name(ore), "Common", ("Yela",))
-                        for ore in ORE_SIGNATURES}, CraftingIndex())
+    names = {ore.title() for ore in ORE_SIGNATURES}.union(*GEMS.values())
+    drawer.set_catalog({name: MineralInfo(name, "Common", ("Yela",)) for name in names},
+                       CraftingIndex())
 
 
 @pytest.fixture
@@ -479,8 +480,12 @@ class TestThePicture:
         assert picture._small(real).width() == round(340 * ratio)
 
     @pytest.mark.parametrize("in_tab", [False, True])
-    def test_minerals_drawn_by_hand_looks_like_the_real_one(self, windows_font, in_tab):
+    def test_minerals_drawn_by_hand_looks_like_the_real_one(self, windows_font, monkeypatch,
+                                                            in_tab):
         """Until there is a real drawer to paint it. Only the arrows are told apart."""
+        # With a scan's result over it the list is a row too long for a 1080p screen.
+        screen = 1200 if in_tab else 1080
+        monkeypatch.setattr(PictureDrawer, "SCREEN", QSize(1920, screen))
         picture = ScreenPicture(largest=ScreenPicture.SCREEN_WIDTH)
         picture.set_width(ScreenPicture.SCREEN_WIDTH)
         images = []
@@ -492,12 +497,19 @@ class TestThePicture:
                                   area=DEFAULT_AREA, tabs=(MINERALS, "crafting"), decoder=True,
                                   drawer=True, theme="scle", on_hud=not in_tab, in_tab=in_tab,
                                   watched={"gold"}, alerts=("glow",))
-            images.append(on_the_game(picture._real_drawer("right", 1080)))
+            images.append(on_the_game(picture._real_drawer("right", screen)))
+        assert picture.real._mineral_tree.verticalScrollBar().maximum() == 0
         far = told_apart(*images)
         assert far < images[0].sizeInBytes() / 200
+        # The boxes are on the same rows, and the same but for their corners.
+        top = 70 + picture._sub_tabs.height() + picture._sub_tab_gap.spacing()
+        for y in range(top + 22 * in_tab, images[0].height() - 4):
+            line = QRect(22 + 300, y, 30, 1)
+            assert told_apart(*(image.copy(line) for image in images)) <= 2 * 3, y
         # The tick at Gold is drawn too: the box at the end of its row, past the tabs.
         picture.real = None
-        row, accent = sorted(ORE_SIGNATURES).index("gold"), OverlayColors.for_theme("scle").accent
+        accent = OverlayColors.for_theme("scle").accent
+        row = 1 + sorted(ORE_SIGNATURES).index("gold")          # under its heading
         for watched in ((), ("gold",)):
             picture.show_settings(position="middle_right", opacity=100, size="medium",
                                   area=DEFAULT_AREA, tabs=(MINERALS, "crafting"), decoder=True,

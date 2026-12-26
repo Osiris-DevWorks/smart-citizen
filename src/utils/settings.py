@@ -1034,6 +1034,10 @@ class AppSettings:
     SCO_ARRANGE_MODE = "sco/arrange_mode"
     SCO_ARRANGE_MODES = ("tile", "column")
     SCO_ARRANGE_MODE_DEFAULT = "tile"
+    # The screen the drawer docks to (5.0.0, #680), as
+    # window_placement.monitor_record in JSON, "" for the game's. A monitor is
+    # this PC's too, so it is in PROFILE_EXCLUDE_KEYS.
+    SCO_DRAWER_SCREEN = "sco/drawer_screen"
     # The box the player put round the scan number (4.0.1, sco_scan_area), as
     # text, "" for the usual place. It follows this PC's screen and the field
     # of view its game is set to, so it is in PROFILE_EXCLUDE_KEYS too.
@@ -1094,6 +1098,7 @@ class AppSettings:
         SCO_TAB_LAYOUTS,
         SCO_ARRANGE_SCREEN,
         SCO_ARRANGE_MODE,
+        SCO_DRAWER_SCREEN,
         SCO_SCAN_AREA,
         SAFE_CITIZEN_WARNING_AREA,
         BATTLESTATIONS_TOKEN,
@@ -2418,6 +2423,18 @@ class AppSettings:
                                 AppSettings.SCO_DRAWER_POSITION_DEFAULT)
 
     @staticmethod
+    def get_sco_drawer_screen() -> str:
+        """The screen the SCO drawer docks to (``sco_detach.monitor_text``),
+        or "" (as it starts) for the screen the game is on. Kept while that
+        screen is not connected, so the drawer goes back to it."""
+        return str(AppSettings.settings().value(AppSettings.SCO_DRAWER_SCREEN, "") or "")
+
+    @staticmethod
+    def set_sco_drawer_screen(monitor: str) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_DRAWER_SCREEN, monitor or "")
+        AppSettings.settings().sync()
+
+    @staticmethod
     def get_sco_drawer_hotkey() -> str:
         """The SCO drawer's hotkey as QKeySequence portable text, "" for none."""
         return str(AppSettings.settings().value(AppSettings.SCO_DRAWER_HOTKEY, "") or "")
@@ -2534,9 +2551,9 @@ class AppSettings:
 
     @staticmethod
     def get_sco_watched_minerals() -> set:
-        """Ores and salvage whose decoded scan sets off the SCO label's alerts
-        (lowercase ``ORE_SIGNATURES`` keys and "salvage"). JSON, like
-        ``get_owned_items``."""
+        """What sets off the SCO label's alerts when a scan finds it: ores
+        (lowercase ``ORE_SIGNATURES`` keys), "roc" and "fps" for every ROC/GEO
+        and hand mineral, and "salvage". JSON, like ``get_owned_items``."""
         import json
         raw = AppSettings.settings().value(AppSettings.SCO_WATCHED_MINERALS, "", type=str)
         try:

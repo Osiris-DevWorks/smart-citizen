@@ -476,12 +476,12 @@ class TestThePages:
         assert [part["name"] for part in walk(page) if part.get("t") == "figure"] == []
         read = [(part["text"], part["look"]) for part in walk(page) if part.get("t") == "words"]
         assert read[:4] == [
-            ("6 × Salvage", "mid"), ("3 × ROC Mineable (surface only)", "mid"),
-            ("4 × FPS Mineable (surface only)", "mid"), ("Signature 12,000", "hint")]
+            ("6 × Salvage", "mid"), ("3 × ROC/GEO Mineable (surface only)", "mid"),
+            ("4 × Hand Mineable (surface only)", "mid"), ("Signature 12,000", "hint")]
         drawer.note_scan(3170, decode_signature(3170), False)
         page = cockpit(drawer).page("mining")
         assert part(page, name="Before that")["text"] == (
-            "6 × Salvage, 3 × ROC Mineable (surface only), 4 × FPS Mineable (surface only)")
+            "6 × Salvage, 3 × ROC/GEO Mineable (surface only), 4 × Hand Mineable (surface only)")
 
     def test_a_frame_that_one_tab_has_and_the_other_not_yet(self, drawer):
         """The drawer's tabs get each one in turn. A page goes by its own tab's."""

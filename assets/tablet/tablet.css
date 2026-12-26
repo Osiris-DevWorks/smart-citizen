@@ -153,6 +153,8 @@ input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); 
 .tree .item { min-height: 46px; border-top: 1px solid rgba(111, 181, 208, 0.12); }
 .tree .item:first-of-type { border-top: 0; }
 .tree .item.picked { background: rgba(79, 215, 232, 0.15); }
+/* Under headings, which are rows like them, the others are a step further in. */
+.tree.headed .item:not(.heading) { padding-left: 32px; }
 .tree .cell { flex: 1 1 0; min-width: 0; overflow-wrap: anywhere; padding: 8px 0; }
 .tree .cell + .cell { flex: 0 0 auto; max-width: 45%; text-align: right; color: var(--secondary); }
 .tree .twist { flex: 0 0 28px; height: 46px; border: 0; background: none; color: var(--accent);
