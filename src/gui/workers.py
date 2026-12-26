@@ -351,7 +351,8 @@ class AppliedStateWorker(QThread):
 class StartupSyncWorker(QThread):
     """Worker thread that syncs all enabled remote sources on startup.
 
-    Uses conditional GET (If-Modified-Since) so only changed files are downloaded.
+    Uses a conditional GET (download_file_if_changed), so a source counts as
+    updated only when its file changed.
     Emits source_starting before each download, source_synced after, source_error on
     failure. Always emits finished so loading proceeds even when sources fail.
     """
@@ -404,6 +405,11 @@ class LanguageBaseDownloadWorker(QThread):
     language whose base.ini we already cached doesn't re-download the ~10 MB
     file. A local path is just copied — there's no network round trip to
     save a conditional request on.
+
+    A file that changed makes the enhancements beside it out of date, since
+    they hold the old text, so their ``.dataforge_stamp`` is emptied. That is
+    done here because the window may never act on the change (it is closing,
+    or on another language by then), and the next check finds none.
     """
 
     finished = pyqtSignal(bool)  # True = a base.ini is present and usable
@@ -413,9 +419,8 @@ class LanguageBaseDownloadWorker(QThread):
         super().__init__()
         self._source = source
         self._dest = dest_path
-        # True once a fetch wrote a new base.ini (a URL that changed, or a
-        # local copy), False for an unchanged URL or a failure (#579: the
-        # startup check reloads only after a change).
+        # True once a fetch wrote a new base.ini, False for an unchanged one
+        # or a failure (#579: the startup check reloads only after a change).
         self.changed = False
 
     def run(self):
@@ -424,13 +429,11 @@ class LanguageBaseDownloadWorker(QThread):
         try:
             changed = fetch_language_base(self._source, self._dest)
             self.changed = bool(changed)
-            if is_url:
-                logger.info(
-                    f"Language base.ini ready: {self._dest} "
-                    f"({'downloaded' if changed else 'unchanged, used cache'})"
-                )
-            else:
-                logger.info(f"Language base.ini ready: {self._dest} (copied from local file)")
+            if changed:
+                AppSettings.invalidate_enhancements_stamp(Path(self._dest).parent)
+            how = "downloaded" if is_url else "copied from local file"
+            logger.info(f"Language base.ini ready: {self._dest} "
+                        f"({how if changed else 'unchanged, used cache'})")
             self.finished.emit(True)
         except Exception as e:
             logger.exception(f"Language base.ini fetch failed: {e}")
@@ -1406,6 +1409,14 @@ class EnhancementsGeneratorWorker(QThread):
         # slot that waits for the thread first would always see False.
         self.stopped = False
 
+    @staticmethod
+    def _file_signature(path: Path) -> "tuple[int, int] | None":
+        try:
+            stat = path.stat()
+        except OSError:
+            return None
+        return stat.st_mtime_ns, stat.st_size
+
     def _stopped_before(self, where: str) -> bool:
         """End the run quietly if a stop was requested before *where*.
 
@@ -1523,6 +1534,7 @@ class EnhancementsGeneratorWorker(QThread):
             # same-build regenerate (Generate, Tag Builder, a label change)
             # cut off before writing still reads as stale.
             AppSettings.invalidate_enhancements_stamp(enh_dir)
+            made_from = self._file_signature(base_ini)
 
             # should_cancel: main() stops between jobs, never during its
             # writes. A stop that lands during them is ignored, and the run
@@ -1559,8 +1571,13 @@ class EnhancementsGeneratorWorker(QThread):
             # And which DataForge build, so the startup check, the Generate
             # button and a later language switch can tell fresh from stale
             # (#30, Approach 1). This one is the certificate that the set is
-            # whole, so it is written last.
-            AppSettings.set_enhancements_stamp(build_key, self.language, folder=enh_dir)
+            # whole, so it is written last. Left empty when the startup check
+            # (#579) replaced base.ini meanwhile: the set holds the old text.
+            if self._file_signature(base_ini) == made_from:
+                AppSettings.set_enhancements_stamp(build_key, self.language, folder=enh_dir)
+            else:
+                logger.info(f"{base_ini} changed while its enhancements were generated, "
+                            "so they stay out of date")
 
             self.finished.emit(True)
         except Exception as e:

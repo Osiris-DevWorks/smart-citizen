@@ -3,56 +3,28 @@
 Some source hosts (ini.42kit.com, the Chinese base.ini source) reject
 urllib's default "Python-urllib/x.y" agent with a 403, so every request
 must carry the SmartCitizen UA. Locks the header on both request shapes:
-the fresh download and the If-Modified-Since conditional re-check.
+the fresh download and the conditional re-check.
 """
-import io
-
 import pytest
 
 from src.utils import updater
 from src.utils.version import get_version
+from tests.web_host import GITHUB, WebHost
 
 pytestmark = pytest.mark.unit
 
 
-class _Response(io.BytesIO):
-    """Minimal urlopen context-manager stand-in."""
-
-    def __enter__(self):
-        return self
-
-    def __exit__(self, *exc):
-        self.close()
-
-
-def _capture_urlopen(captured):
-    def fake_urlopen(req, timeout=None):
-        captured.append(req)
-        return _Response(b"key=value\n")
-
-    return fake_urlopen
-
-
-def test_fresh_download_sends_smartcitizen_user_agent(tmp_path, monkeypatch):
-    captured = []
-    monkeypatch.setattr(updater, "urlopen", _capture_urlopen(captured))
+def test_both_requests_send_the_smartcitizen_user_agent(tmp_path, monkeypatch):
+    host = WebHost(GITHUB)
+    host.put("https://example.test/global.ini", b"key=value\n")
+    monkeypatch.setattr(updater, "urlopen", host.urlopen)
     target = tmp_path / "base.ini"
 
     assert updater.download_file_if_changed("https://example.test/global.ini", target)
-
-    (req,) = captured
-    assert req.get_header("User-agent") == f"SmartCitizen/{get_version()}"
-    assert target.read_bytes() == b"key=value\n"
-
-
-def test_conditional_recheck_keeps_user_agent(tmp_path, monkeypatch):
-    captured = []
-    monkeypatch.setattr(updater, "urlopen", _capture_urlopen(captured))
-    target = tmp_path / "base.ini"
-    target.write_bytes(b"old\n")
-
     updater.download_file_if_changed("https://example.test/global.ini", target)
 
-    (req,) = captured
-    assert req.get_header("User-agent") == f"SmartCitizen/{get_version()}"
-    assert req.get_header("If-modified-since") is not None
+    fresh, recheck = host.requests
+    assert fresh.get_header("User-agent") == f"SmartCitizen/{get_version()}"
+    assert target.read_bytes() == b"key=value\n"
+    assert recheck.get_header("User-agent") == f"SmartCitizen/{get_version()}"
+    assert recheck.get_header("If-none-match") is not None
