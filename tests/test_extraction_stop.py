@@ -616,6 +616,11 @@ def _window(**attrs):
     me._after_base_ini = None
     me._extract_base_ini_first.return_value = False
     me._load_strings_first.return_value = False     # and they are loaded
+    me._language_file_missing.return_value = False  # the selected language's too
+    me._lang_dl_worker = me._language_progress = None   # and nothing fetches it
+    me._close_forge_dialog = lambda: MainWindow._close_forge_dialog(me)
+    me._fetch_language_then = lambda go_on: go_on()     # the language's file is there
+    me._extract_or_reload = lambda *args: MainWindow._extract_or_reload(me, *args)
     me._after_apply_question = None
     me._p4k_error_box_open = False
     me._p4k_follow_up_after_error = None
@@ -2574,6 +2579,8 @@ class TestCallersCarryOnAfterAnUnfinishedExtraction:
         MainWindow._on_channel_changed(me, "PTU")
         carry_on = me._check_p4k_freshness.call_args.kwargs["if_unfinished"]
         assert me._reload_after_channel_switch.called is not started
+        said = [call.args[0] for call in me.statusBar.return_value.showMessage.call_args_list]
+        assert (tr("status_bar.channel_switched_extracting", channel="PTU") in said) is started
         me._reload_after_channel_switch.reset_mock()
         carry_on()
         me._reload_after_channel_switch.assert_called_once_with("PTU")
@@ -2586,6 +2593,9 @@ class TestCallersCarryOnAfterAnUnfinishedExtraction:
         MainWindow._on_data_dir_changed(me, "E:/SC data")
         carry_on = me._check_p4k_freshness.call_args.kwargs["if_unfinished"]
         assert me._reload_after_data_dir_change.called is not started
+        said = [call.args[0] for call in me.statusBar.return_value.showMessage.call_args_list]
+        extracting = tr("status_bar.data_folder_changed_extracting", data_dir="E:/SC data")
+        assert (extracting in said) is started
         me._reload_after_data_dir_change.reset_mock()
         carry_on()
         me._reload_after_data_dir_change.assert_called_once_with("E:/SC data")

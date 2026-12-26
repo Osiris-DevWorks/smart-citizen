@@ -67,6 +67,10 @@ def _window(tab):
     me._simple_run_active = me._tab_run_active = False
     me._p4k_worker = None
     me._after_base_ini = None       # no run waits for a global.ini extraction
+    me._lang_dl_worker = None       # nor for the language's file
+    me._language_file_missing.return_value = False      # which is there
+    me._fetch_language_then = lambda go_on: go_on()     # the language's file is there
+    me._extract_or_reload = lambda *args: MainWindow._extract_or_reload(me, *args)
     me._apply_question_open = False
     # The real one-job-at-a-time test (#483), reading the workers above: a
     # MagicMock's truthy default would read as a job running.

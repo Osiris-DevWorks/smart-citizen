@@ -184,6 +184,7 @@ def _window(answer=None, **attrs):
     me._enhancements_worker = None
     me._forge_worker = None
     me._after_base_ini = None
+    me._lang_dl_worker = None
     me._WORKERS_STOPPED_ON_CLOSE = MainWindow._WORKERS_STOPPED_ON_CLOSE
     me._job_running = lambda: MainWindow._job_running(me)
     me._enhancements_prompt_answer = None
