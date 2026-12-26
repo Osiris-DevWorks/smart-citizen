@@ -398,6 +398,7 @@ class TestClearCacheReportsALink:
         make_junction(link, target)
         me = MagicMock(_p4k_worker=None, _forge_worker=None, _enhancements_worker=None)
         me._startup_sync_worker = object()   # no sync started
+        me._job_running.return_value = False
 
         MainWindow.clear_cache(me)
 

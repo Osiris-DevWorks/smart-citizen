@@ -879,6 +879,8 @@ def _loading_self(clean_reload: bool):
     me._snapshot_pending_user_edits.return_value = {}
     me._restore_pending_user_edits.return_value = 0
     me._check_enhancements_after_loading = False
+    me._after_base_ini = None     # no run waits for these strings
+    me._apply_question_open = False
     me._reload_follows_clean_apply = clean_reload
     return me
 
