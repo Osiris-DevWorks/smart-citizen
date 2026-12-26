@@ -1810,6 +1810,14 @@
       "ht": "",
       "at": "Todos"
     },
+    "crate_preview_label": {
+      "ht": "",
+      "at": "En una caja:"
+    },
+    "crate_quality_hidden": {
+      "ht": "",
+      "at": "Esta combinación de etiquetas es demasiado larga para las cajas en el juego y la calidad media (AVG) quedará oculta."
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "Misiones de transporte"

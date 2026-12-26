@@ -1798,6 +1798,14 @@
       "ht": "",
       "at": "Alle"
     },
+    "crate_preview_label": {
+      "ht": "",
+      "at": "Auf einer Kiste:"
+    },
+    "crate_quality_hidden": {
+      "ht": "",
+      "at": "Diese Tag-Kombination ist für Kisten im Spiel zu lang, die Durchschnittsqualität (AVG) wird verdeckt."
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "Frachtmissionen"

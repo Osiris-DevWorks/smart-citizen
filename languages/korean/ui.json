@@ -1810,6 +1810,14 @@
       "ht": "",
       "at": "전체"
     },
+    "crate_preview_label": {
+      "ht": "",
+      "at": "상자 표시:"
+    },
+    "crate_quality_hidden": {
+      "ht": "",
+      "at": "이 태그 조합은 게임 내 상자에 표시하기에 너무 길어 평균 품질(AVG)이 가려집니다."
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "운송 임무"

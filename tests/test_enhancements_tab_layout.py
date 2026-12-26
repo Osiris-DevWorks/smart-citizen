@@ -24,7 +24,7 @@ from src.gui.enhancements_tab import (
     _parted,
 )
 from src.gui.enhancements_widgets import (
-    INSET, STATS, Beside, Dot, GameLine, JoinedButtons, TitledBox, WideButton, Words,
+    INSET, STATS, Beside, CrateLine, Dot, GameLine, JoinedButtons, TitledBox, WideButton, Words,
     WrappingCheckBox, lay_out_now, shortened,
 )
 from src.gui.tab_pieces import wrapped_tip
@@ -534,6 +534,9 @@ def cut_off(tab, least: int = 10) -> list:
         if part.hasHeightForWidth():
             longest = part.minimumSizeHint().width() if isinstance(part, QLabel) else 0
             fits = height >= part.heightForWidth(width) and width >= longest
+        elif isinstance(part, CrateLine):       # its text has the colors in it too
+            words = QFontMetrics(part.font()).horizontalAdvance(plain(part.markup()))
+            fits = height >= part.fontMetrics().height() and width >= words + 20
         else:
             metrics = part.fontMetrics()
             fits = (height >= metrics.height()
@@ -827,7 +830,8 @@ class TestTheTips:
             tab.retranslate_ui()
             labels = [label for label in tab.findChildren(QLabel)
                       if label.text() == i18n.tr("enhancements.preview_label")]
-            lines = tab.findChildren(GameLine)
+            # A crate's label has colors of its own, which say something else.
+            lines = [line for line in tab.findChildren(GameLine) if not isinstance(line, CrateLine)]
             assert len(labels) == len(lines) == len(KINDS) + 1       # one for the titles
             assert {part.toolTip() for part in (*labels, *lines)} == {
                 wrapped_tip(i18n.tr("enhancements.preview_hint"))}, language
@@ -1226,9 +1230,12 @@ class TestInTheWindow:
                     tab._star.pixmap().toImage(), titles.styleSheet(), titles._says.text(),
                     titles.findChild(Dot).styleSheet(), greyed.styleSheet(),
                     tab._kind_buttons._buttons["components"].styleSheet(),
-                    tab._header_inputs["details"].styleSheet(), tab._bar.styleSheet()))
+                    tab._header_inputs["details"].styleSheet(), tab._bar.styleSheet(),
+                    tab._tag_builder_pages["commodities"].crate_warning.styleSheet()))
                 # The game's own colors stay.
                 assert tab._titles_page.preview.styleSheet() == GameLine().styleSheet()
+                assert (tab._tag_builder_pages["commodities"].crate.styleSheet()
+                        == CrateLine().styleSheet() != GameLine().styleSheet())
         finally:
             monkeypatch.undo()
             tab.setPalette(QApplication.palette())

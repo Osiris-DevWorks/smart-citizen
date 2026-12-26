@@ -367,6 +367,13 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Tag Builder: crate label and quality warning (#661)",
+        "items": [
+            "Open Enhancements > Tag Builder > Commodities: On a crate shows the label a tractor beam gives a crate, ending in [AVG 880Q].",
+            "Tick Label and Used To Craft: the crate label is cut off and an orange warning shows. Set Used To Craft to Short and Max craft-usage codes to 1: both are fine again.",
+        ],
+    },
+    {
         "title": "4.1.0: Export and Import Settings: what belongs to one PC (#747)",
         "items": [
             "Turn on game telemetry, game controls and the tablet view, undock a tab, save a layout, set a scan area and save a crafting order. Then use Export Settings.",

@@ -1798,6 +1798,14 @@
       "ht": "",
       "at": "全部"
     },
+    "crate_preview_label": {
+      "ht": "",
+      "at": "在货箱上："
+    },
+    "crate_quality_hidden": {
+      "ht": "",
+      "at": "此标签组合在游戏中的货箱上过长，平均品质（AVG）将被隐藏。"
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "运输任务"
