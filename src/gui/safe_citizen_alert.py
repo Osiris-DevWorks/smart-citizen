@@ -1,5 +1,7 @@
 """Safe Citizen's alert on the PC's screen (5.0.0): the interdiction steps
-with the player's own keys, then the combat advisor with its countdown.
+with the player's own keys, then the combat advisor with its countdown. With
+no escape up, it reminds the player to put their helmet on, with their helmet
+key, while their oxygen is low or the air cannot be breathed.
 
 A window that shows only: no buttons, it takes no click or focus, and every
 click goes through it to the game (``WindowTransparentForInput``). It sits at
@@ -10,6 +12,7 @@ to press now stay red in every theme, as the overlay's other alert colours do.
 from __future__ import annotations
 
 import math
+from typing import Optional
 
 from PyQt6.QtCore import QElapsedTimer, QPointF, QRectF, Qt, QTimer
 from PyQt6.QtGui import QColor, QFont, QFontMetricsF, QPainter, QPainterPath, QPen
@@ -37,6 +40,11 @@ def step_label(step: str) -> str:
     return tr(f"safe_citizen.step_{step}")
 
 
+def helmet_closes(need: Optional[str], level: int) -> str:
+    """When the helmet reminder closes, in words."""
+    return tr(f"safe_citizen.helmet_closes_{need}", level=level)
+
+
 def advisor_lines() -> list[str]:
     return [tr(f"safe_citizen.advisor_{n}") for n in range(1, 5)]
 
@@ -56,6 +64,11 @@ class SafeCitizenAlert(QWidget):
         self.keys: dict[str, tuple[str, bool]] = {}
         self.show_keys = True
         self.advisor_s = sc.ADVISOR_DEFAULT
+        # The helmet reminder: why it is up (an ``sc.HELMET_*``, None: not up),
+        # the key and the Oxygen alert's level in percent.
+        self.helmet: Optional[str] = None
+        self.helmet_key = ""
+        self.helmet_level = sc.LEVEL_DEFAULT[sc.OXYGEN]
         self._colors = None
         self._clock = QElapsedTimer()
         self._clock.start()
@@ -75,9 +88,21 @@ class SafeCitizenAlert(QWidget):
         self.keys, self.show_keys = dict(keys), show
         self.update()
 
+    def set_helmet(self, need: Optional[str], key: str = "", level: int = 0) -> None:
+        """The helmet reminder (``sc.helmet_need``'s answer, None: not up), the
+        helmet key ("" for none shown) and the Oxygen alert's level. Shown
+        by the next ``show_view``, behind an escape."""
+        self.helmet, self.helmet_key = need, key
+        self.helmet_level = level or sc.LEVEL_DEFAULT[sc.OXYGEN]
+
+    @property
+    def helmet_up(self) -> bool:
+        """Whether the helmet reminder is what shows."""
+        return self.helmet is not None and not self.view.active
+
     def show_view(self, view: sc.EscapeView, screen=None) -> None:
         self.view = view
-        if not view.active:
+        if not view.active and self.helmet is None:
             self._timer.stop()
             self.hide()
             return
@@ -119,6 +144,8 @@ class SafeCitizenAlert(QWidget):
     def _panel_height(self, width: int) -> int:
         heading, base, small = self._fonts()
         lh, lb, ls = (QFontMetricsF(f).height() for f in (heading, base, small))
+        if self.helmet_up:
+            return int(PAD + lh + 8 + lb + 6 + 8 + ls + PAD)
         if self.view.advisor_left is not None:
             body = sum(self._wrapped_height(text, base, width - 2 * PAD - 24)
                        for text in advisor_lines()) + 8 * 4
@@ -141,7 +168,7 @@ class SafeCitizenAlert(QWidget):
         text = QColor(colors.text if colors else "#e8f1f7")
         secondary = QColor(colors.secondary if colors else "#8fa9bb")
         accent = QColor(colors.accent if colors else "#4fd7e8")
-        advising = self.view.advisor_left is not None
+        advising = self.view.advisor_left is not None and not self.helmet_up
         edge = accent if advising else QColor(ALERT_RED)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
@@ -162,13 +189,16 @@ class SafeCitizenAlert(QWidget):
         x, y, width = panel.left() + PAD, panel.top() + PAD, panel.width() - 2 * PAD
         painter.setFont(heading)
         painter.setPen(edge)
-        title = tr("safe_citizen.advisor_title" if advising else "safe_citizen.alert_title")
-        if self.view.test:
+        title = tr(f"safe_citizen.helmet_title_{self.helmet}" if self.helmet_up
+                   else "safe_citizen.advisor_title" if advising else "safe_citizen.alert_title")
+        if self.view.test and not self.helmet_up:
             title = tr("safe_citizen.alert_test_title", title=title)
         lh = QFontMetricsF(heading).height()
         painter.drawText(QRectF(x, y, width, lh), int(Qt.AlignmentFlag.AlignLeft), title)
         y += lh + 8
-        if advising:
+        if self.helmet_up:
+            self._paint_helmet(painter, x, y, width, base, small, text, secondary)
+        elif advising:
             self._paint_advisor(painter, x, y, width, base, small, text, secondary, accent)
         else:
             self._paint_steps(painter, x, y, width, base, small, text, secondary)
@@ -196,6 +226,20 @@ class SafeCitizenAlert(QWidget):
         painter.setPen(secondary)
         painter.drawText(QRectF(x, y - 2, width, QFontMetricsF(small).height() + 4),
                          int(Qt.AlignmentFlag.AlignLeft), hint)
+
+    def _paint_helmet(self, painter, x, y, width, base, small, text, secondary) -> None:
+        lb = QFontMetricsF(base).height()
+        painter.setFont(base)
+        painter.setPen(text)
+        row = QRectF(x, y, width, lb + 6)
+        painter.drawText(row, int(Qt.AlignmentFlag.AlignVCenter), tr("safe_citizen.helmet_put_on"))
+        if self.show_keys and self.helmet_key:
+            self._paint_key(painter, row, self.helmet_key, QColor(ALERT_RED), True)
+        painter.setFont(small)
+        painter.setPen(secondary)
+        closes = helmet_closes(self.helmet, self.helmet_level)
+        painter.drawText(QRectF(x, y + lb + 14, width, QFontMetricsF(small).height() + 4),
+                         int(Qt.AlignmentFlag.AlignLeft), closes)
 
     def _paint_key(self, painter, row: QRectF, key: str, color: QColor, ring: bool) -> None:
         metrics = QFontMetricsF(painter.font())
@@ -242,4 +286,4 @@ class SafeCitizenAlert(QWidget):
                          tr("safe_citizen.advisor_closes", seconds=left))
 
 
-__all__ = ["SafeCitizenAlert", "ALERT_RED", "advisor_lines", "step_label"]
+__all__ = ["SafeCitizenAlert", "ALERT_RED", "advisor_lines", "helmet_closes", "step_label"]

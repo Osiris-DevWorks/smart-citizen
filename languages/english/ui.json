@@ -7244,6 +7244,30 @@
       "ht": "Done. Your ship is dark.",
       "at": ""
     },
+    "helmet_title_oxygen": {
+      "ht": "Oxygen low",
+      "at": ""
+    },
+    "helmet_title_air": {
+      "ht": "Air not breathable",
+      "at": ""
+    },
+    "helmet_put_on": {
+      "ht": "Put your helmet on",
+      "at": ""
+    },
+    "helmet_closes_oxygen": {
+      "ht": "Closes when your oxygen is back above {level}%.",
+      "at": ""
+    },
+    "helmet_closes_air": {
+      "ht": "Closes when the air is breathable.",
+      "at": ""
+    },
+    "helmet_action": {
+      "ht": "Equip Helmet (Toggle)",
+      "at": ""
+    },
     "advisor_title": {
       "ht": "Combat advisor",
       "at": ""

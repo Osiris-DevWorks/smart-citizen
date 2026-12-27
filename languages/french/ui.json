@@ -7480,6 +7480,30 @@
       "ht": "",
       "at": "Terminé. Votre vaisseau est éteint."
     },
+    "helmet_title_oxygen": {
+      "ht": "",
+      "at": "Oxygène faible"
+    },
+    "helmet_title_air": {
+      "ht": "",
+      "at": "Air irrespirable"
+    },
+    "helmet_put_on": {
+      "ht": "",
+      "at": "Mettez votre casque"
+    },
+    "helmet_closes_oxygen": {
+      "ht": "",
+      "at": "Se ferme quand votre oxygène repasse au-dessus de {level} %."
+    },
+    "helmet_closes_air": {
+      "ht": "",
+      "at": "Se ferme quand l'air est respirable."
+    },
+    "helmet_action": {
+      "ht": "",
+      "at": "Équiper le casque (bascule)"
+    },
     "advisor_title": {
       "ht": "",
       "at": "Conseiller de combat"

@@ -399,6 +399,29 @@ class AlertWatch:
             self._say(OXYGEN, "air_unbreathable", out)
 
 
+# -- the helmet reminder ------------------------------------------------------
+
+# Why the helmet reminder is up: the air round the player cannot be breathed,
+# or their oxygen is at the Oxygen alert's level. The game does not say
+# whether the helmet is on, so it goes by these alone.
+HELMET_AIR = "air"
+HELMET_OXYGEN = "oxygen"
+
+
+def helmet_need(player: Optional[PlayerState], settings: AlertSettings) -> Optional[str]:
+    """Why the helmet reminder shows now (``HELMET_AIR`` first, then
+    ``HELMET_OXYGEN``), or None: no player, the Oxygen and air alert off, or
+    nothing wrong. It shows while the condition holds and closes with it."""
+    if player is None or not settings.is_on(OXYGEN):
+        return None
+    if player.breathable is False:
+        return HELMET_AIR
+    oxygen = dict(player.vitals).get("oxygen")
+    if oxygen is not None and oxygen <= settings.level(OXYGEN):
+        return HELMET_OXYGEN
+    return None
+
+
 # -- the interdiction escape --------------------------------------------------
 
 STEP_QUANTUM = "quantum"

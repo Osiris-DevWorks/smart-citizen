@@ -7480,6 +7480,30 @@
       "ht": "",
       "at": "Tamam. Geminiz karanlıkta."
     },
+    "helmet_title_oxygen": {
+      "ht": "",
+      "at": "Oksijen düşük"
+    },
+    "helmet_title_air": {
+      "ht": "",
+      "at": "Hava solunamaz"
+    },
+    "helmet_put_on": {
+      "ht": "",
+      "at": "Kaskını tak"
+    },
+    "helmet_closes_oxygen": {
+      "ht": "",
+      "at": "Oksijenin %{level} üzerine çıkınca kapanır."
+    },
+    "helmet_closes_air": {
+      "ht": "",
+      "at": "Hava solunabilir olunca kapanır."
+    },
+    "helmet_action": {
+      "ht": "",
+      "at": "Kask Tak (Aç/Kapat)"
+    },
     "advisor_title": {
       "ht": "",
       "at": "Savaş danışmanı"

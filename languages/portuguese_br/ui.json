@@ -7480,6 +7480,30 @@
       "ht": "",
       "at": "Pronto. Sua nave está apagada."
     },
+    "helmet_title_oxygen": {
+      "ht": "",
+      "at": "Oxigênio baixo"
+    },
+    "helmet_title_air": {
+      "ht": "",
+      "at": "Ar não respirável"
+    },
+    "helmet_put_on": {
+      "ht": "",
+      "at": "Coloque o capacete"
+    },
+    "helmet_closes_oxygen": {
+      "ht": "",
+      "at": "Fecha quando seu oxigênio voltar acima de {level}%."
+    },
+    "helmet_closes_air": {
+      "ht": "",
+      "at": "Fecha quando o ar for respirável."
+    },
+    "helmet_action": {
+      "ht": "",
+      "at": "Equipar capacete (alternar)"
+    },
     "advisor_title": {
       "ht": "",
       "at": "Conselheiro de combate"

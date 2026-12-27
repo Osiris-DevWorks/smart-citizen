@@ -54,6 +54,17 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Safe Citizen shows your helmet key",
+        "items": [
+            "With Safe Citizen and telemetry on, step out of your ship into space: a red Air not breathable pop-up shows at the top with Put your helmet on and Left Alt + H.",
+            "Get back into air you can breathe: the pop-up closes by itself. Let your oxygen fall to the Oxygen level: an Oxygen low pop-up shows, and closes once it is back above.",
+            "Bind Equip Helmet (Toggle) to another key in the game, restart Smart Citizen: the pop-up shows your key.",
+            "With Tablet view on, the tablet shows the same pop-up with the key and no button to press. Untick Steps on tablets: the tablet shows nothing.",
+            "Untick Keys on this screen: the PC pop-up shows without the key. Turn off the Oxygen and air alert: no helmet pop-up anywhere.",
+            "Press Test alert while the helmet pop-up is up: the escape shows instead, and the helmet pop-up comes back after it.",
+        ],
+    },
+    {
         "title": "4.1.0: Scan result on the Minerals tab (#746)",
         "items": [
             "On the Overlay tab set Show result to Minerals tab and scan a rock: nothing shows below the scan number, and the drawer's Minerals tab shows the deposit and the number.",

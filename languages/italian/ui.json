@@ -7480,6 +7480,30 @@
       "ht": "",
       "at": "Fatto. La tua nave è al buio."
     },
+    "helmet_title_oxygen": {
+      "ht": "",
+      "at": "Ossigeno basso"
+    },
+    "helmet_title_air": {
+      "ht": "",
+      "at": "Aria non respirabile"
+    },
+    "helmet_put_on": {
+      "ht": "",
+      "at": "Indossa il casco"
+    },
+    "helmet_closes_oxygen": {
+      "ht": "",
+      "at": "Si chiude quando l'ossigeno torna sopra il {level}%."
+    },
+    "helmet_closes_air": {
+      "ht": "",
+      "at": "Si chiude quando l'aria è respirabile."
+    },
+    "helmet_action": {
+      "ht": "",
+      "at": "Equipaggia casco (attiva/disattiva)"
+    },
     "advisor_title": {
       "ht": "",
       "at": "Consigliere di combattimento"

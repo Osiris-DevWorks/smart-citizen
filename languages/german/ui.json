@@ -7480,6 +7480,30 @@
       "ht": "",
       "at": "Fertig. Dein Schiff ist dunkel."
     },
+    "helmet_title_oxygen": {
+      "ht": "",
+      "at": "Sauerstoff niedrig"
+    },
+    "helmet_title_air": {
+      "ht": "",
+      "at": "Luft nicht atembar"
+    },
+    "helmet_put_on": {
+      "ht": "",
+      "at": "Setz deinen Helm auf"
+    },
+    "helmet_closes_oxygen": {
+      "ht": "",
+      "at": "Schließt, sobald dein Sauerstoff wieder über {level} % liegt."
+    },
+    "helmet_closes_air": {
+      "ht": "",
+      "at": "Schließt, sobald die Luft atembar ist."
+    },
+    "helmet_action": {
+      "ht": "",
+      "at": "Helm ausrüsten (umschalten)"
+    },
     "advisor_title": {
       "ht": "",
       "at": "Kampfberater"

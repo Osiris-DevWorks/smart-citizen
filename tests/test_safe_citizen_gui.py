@@ -124,3 +124,31 @@ def test_the_tab_saves_what_it_shows(on):
     assert "75" in AppSettings.get_safe_citizen_shield_stages()
     assert len(changes) == 5
     tab.deleteLater()
+
+
+def test_the_helmet_pop_up_shows_the_key_until_the_air_is_breathable(safe):
+    from src.gui.sco_telemetry import STATUS_LIVE
+    from src.utils.sc_telemetry import PlayerState
+    safe.set_telemetry(STATUS_LIVE, TelemetrySnapshot(player=PlayerState(breathable=False)))
+    helmet = safe.tablet_meta()["helmet"]
+    assert helmet["key"] == "Left Alt + H" and "steps" not in safe.tablet_meta()
+    # An escape goes first; the helmet waits behind it.
+    safe.test_alert()
+    assert "helmet" not in safe.tablet_meta()
+    safe.escape.stop()
+    safe.set_telemetry(STATUS_LIVE, TelemetrySnapshot(player=PlayerState(breathable=True)))
+    assert safe.tablet_meta() is None
+
+
+def test_the_pc_pop_up_draws_the_helmet_reminder(qapp):
+    from src.gui.safe_citizen_alert import SafeCitizenAlert, helmet_closes
+    alert = SafeCitizenAlert()
+    alert.set_helmet(sc.HELMET_OXYGEN, "Left Alt + H", 25)
+    alert.show_view(sc.EscapeView())
+    assert alert.isVisible() and alert.helmet_up
+    assert "25" in helmet_closes(sc.HELMET_OXYGEN, 25)
+    alert.grab()                          # paints without raising
+    alert.set_helmet(None)
+    alert.show_view(sc.EscapeView())
+    assert not alert.isVisible()
+    alert.deleteLater()

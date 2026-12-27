@@ -293,3 +293,38 @@ def test_the_alerts_defaults():
         (sc.COUNTERMEASURES, True, 0), (sc.FUEL, True, 30), (sc.BOOST, False, 0),
         (sc.OXYGEN, True, 10), (sc.HEALTH, True, 10),
     )
+
+
+# -- the helmet reminder ---------------------------------------------------------
+
+def test_the_helmet_reminder_follows_the_air_and_the_oxygen():
+    settings = sc.AlertSettings()
+    assert sc.helmet_need(None, settings) is None
+    assert sc.helmet_need(PlayerState(breathable=True, vitals=(("oxygen", 0.9),)),
+                          settings) is None
+    assert sc.helmet_need(PlayerState(breathable=True, vitals=(("oxygen", 0.25),)),
+                          settings) == sc.HELMET_OXYGEN
+    # Air that cannot be breathed comes first, whatever the oxygen.
+    assert sc.helmet_need(PlayerState(breathable=False, vitals=(("oxygen", 0.1),)),
+                          settings) == sc.HELMET_AIR
+    assert sc.helmet_need(PlayerState(breathable=None), settings) is None
+
+
+def test_the_helmet_reminder_is_off_with_the_oxygen_alert():
+    settings = sc.with_alert(sc.AlertSettings(), sc.OXYGEN, on=False)
+    assert sc.helmet_need(PlayerState(breathable=False), settings) is None
+
+
+def test_the_helmet_key_comes_from_the_players_bindings(tmp_path):
+    from src.utils import sc_keybinds
+    assert sc_keybinds.helmet_key(None) == (sc_keybinds.DEFAULT_HELMET_KEY, True)
+    assert sc_keybinds.DEFAULT_HELMET_KEY == "Left Alt + H"
+    path = tmp_path / sc_keybinds.ACTIONMAPS
+    path.parent.mkdir(parents=True)
+    path.write_text(
+        '<ActionMaps><actionmap name="player">'
+        '<action name="toggle_helmet_light"><rebind input="kb1_l"/></action>'
+        '<action name="player_equip_helmet"><rebind input="kb1_lctrl+h"/></action>'
+        '</actionmap></ActionMaps>', encoding="utf-8")
+    # An action for the helmet's light is not the helmet.
+    assert sc_keybinds.helmet_key(tmp_path) == ("Left Ctrl + H", False)
