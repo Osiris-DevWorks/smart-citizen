@@ -1032,6 +1032,57 @@ def render_tag(config: TagConfig, values: dict[str, str]) -> str:
     return f"{open_c}{body}{close_c}"
 
 
+# What each element of a tag on an item's name can read as, for is_name_tag:
+# every style and length the Tag Builder offers, the generator's compact damage
+# labels, and the two class codes ExoAE's ScCompLangPack spells its own way.
+_NAME_TAG_WORDS: dict[str, re.Pattern] = {
+    kind: re.compile("|".join(sorted(words)), re.IGNORECASE)
+    for kind, words in {
+        "size": (r"(?:Size |S)?\d{1,2}",),
+        "grade": (r"(?:Grade )?[A-D]",),
+        **{kind: {re.escape(word) for word in (
+            *(variant for variants in DEFAULT_KIND_MAPPINGS[kind].values() for variant in variants),
+            *extra)}
+           for kind, extra in (("class", ("STL", "COM")), ("type", ()), ("ordinance", ()),
+                               ("damage", DAMAGE_LABEL_TO_MAPPING_KEY), ("weight", ()))},
+    }.items()
+}
+# The categories that tag the name of an item a blueprint can make.
+_NAME_TAG_CATEGORIES = ("components", "missiles", "ship_weapons", "armor")
+_NAME_TAG_SEPARATORS = "".join(sep for _key, _label, sep in SEPARATORS)
+
+
+def is_name_tag(text: str, bracketed: bool) -> bool:
+    """Whether *text* reads as a whole tag of an item's name, its brackets
+    taken off: elements of one category, each at most once and in any order,
+    as render_tag joins them ("IND-S3-B", "Industrial B", "E.S2", "H").
+
+    A tag that had no brackets needs more to it, since a name can end in a
+    word like one ("Omnisky III", "Mk 2", "Radar Dish"): a size or a grade and
+    another element, with a separator between them, or a size and two others
+    ("I1B")."""
+
+    def is_enough(found: frozenset, parted: bool) -> bool:
+        return (bracketed or ("size" in found and len(found) > 2)
+                or (parted and bool(found & {"size", "grade"})))
+
+    def reads(rest: str, kinds: frozenset, found: frozenset, parted: bool) -> bool:
+        if not rest:
+            return is_enough(found, parted)
+        for kind in kinds - found:
+            for end in range(len(rest), 0, -1):
+                if not _NAME_TAG_WORDS[kind].fullmatch(rest, 0, end):
+                    continue
+                gap = end + 1 < len(rest) and rest[end] in _NAME_TAG_SEPARATORS
+                if reads(rest[end + gap:], kinds, found | {kind}, parted or gap):
+                    return True
+        return False
+
+    return bool(text) and any(
+        reads(text, frozenset(CATEGORY_ELEMENT_KINDS[category]), frozenset(), False)
+        for category in _NAME_TAG_CATEGORIES)
+
+
 def join_tag(name: str, tag: str, placement: str) -> str:
     """Join a rendered *tag* to an item *name* with a single space, honoring
     *placement*: only the exact value ``"append"`` puts the tag after the

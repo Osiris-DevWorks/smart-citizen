@@ -99,6 +99,7 @@ from src.utils.blueprint_meta import (
     MISSION_LABEL_KEY,
     filter_choices,
     mission_display_name,
+    owned_progress,
     passes_filters,
 )
 from src.utils import sco_themes
@@ -3208,10 +3209,8 @@ class BlueprintDrawer(QWidget):
             self._list.addItem(item)
         self._list.blockSignals(False)
         self._list.settle()
-        self._summary.setText(tr(
-            "sco.drawer_summary",
-            owned=len(self._owned & set(self._meta)), total=len(self._meta),
-        ))
+        owned, total = owned_progress(self._owned, self._meta)
+        self._summary.setText(tr("sco.drawer_summary", owned=owned, total=total))
         self._show_note(self._bp_note, "sco.blueprints_no_data", not self._meta)
         # Nothing to filter until there are blueprints.
         self._filters_btn.setVisible(bool(self._meta))

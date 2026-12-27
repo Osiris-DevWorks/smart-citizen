@@ -1972,6 +1972,58 @@
       "ht": "",
       "at": "Tus etiquetas [Owned] aún no están en el juego. Haz clic en {button}."
     },
+    "not_counted": {
+      "ht": "",
+      "at": "Sin contar: {count}."
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "Sin contar: {count}, nombres no reconocidos: {unknown}."
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "Mostrarlos"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "Blueprints adquiridos que no se cuentan"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "Ahora no se consiguen en ninguna misión"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "Ninguna misión da estos blueprints en esta versión del juego. Sigues teniéndolos."
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "Nombres no reconocidos"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "Ningún objeto del juego tiene estos nombres. Suelen venir de registros escritos mientras se usaba otro idioma u otro archivo de textos, como StarStrings, o de un objeto al que CIG cambió el nombre. Si sabes de qué blueprint se trata, márcalo tú como adquirido y quita el nombre aquí."
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "Quitar de adquiridos"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "Nombres de tus registros que no coinciden con ningún objeto del juego: {count}. Están en tu lista de adquiridos, pero no se cuentan. Haz clic en Mostrarlos, arriba en la pestaña Rastreador de blueprints."
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "Mostrar nombres"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "Ocultar nombres"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "Análisis automático: {count} nombres de tus registros no coinciden con ningún objeto del juego, mira la pestaña Rastreador de blueprints"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}: {count}"

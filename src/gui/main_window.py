@@ -9296,7 +9296,8 @@ class MainWindow(QMainWindow):
         # blueprint stays, since the user can mark that owned.
         self._short_label_names = short_labels - self._bp_item_names
         if hasattr(self, "blueprint_tracker_tab"):
-            self.blueprint_tracker_tab.set_known_item_names(self._known_item_names)
+            self.blueprint_tracker_tab.set_known_item_names(
+                self._known_item_names, self._can_tell_unknown_names())
         self._repair_foreign_owned_names()
         # #416: a scan that finished before any strings had loaded left the
         # starter blueprints pending. Strings are loaded now, so name them.
@@ -9553,6 +9554,31 @@ class MainWindow(QMainWindow):
                 "Owned-set repair failed (#372, #569, #570); leaving owned set untouched"
             )
 
+    def _can_tell_unknown_names(self) -> bool:
+        """Whether an owned name that is no loaded item's is one no item has:
+        not on a test channel, whose items are not the ones the logs are about
+        (#446), nor while another language's file went unread (#569), whose
+        name it may be."""
+        return (AppSettings.get_active_channel() in _SCANNED_CHANNELS
+                and self._language_tables_complete())
+
+    def _is_unknown_name(self, name: str) -> bool:
+        """Whether no item has the owned *name*, as far as can be told."""
+        return (bool(self._known_item_names) and name not in self._known_item_names
+                and self._can_tell_unknown_names())
+
+    def _other_item_names(self) -> list:
+        """Every other name an item may have been logged under, each mapped to
+        its loc keys, for ``owned_items.rename_across_languages``: the other
+        languages' (``_other_language_item_keys``), the ones the game has
+        changed since (``blueprint_meta.RENAMED_ITEMS``) and the player's own
+        from the String Editor."""
+        from src.utils.blueprint_meta import custom_item_keys, former_item_keys
+        from src.utils.owned_items import enclosings_from_tag_configs
+        enclosings = enclosings_from_tag_configs(AppSettings.get_all_tag_configs())
+        return [*self._other_language_item_keys(), former_item_keys(),
+                custom_item_keys(self.entries, enclosings)]
+
     def _other_language_item_keys(self) -> list:
         """The other languages' item names, each mapped to its loc keys
         (``blueprint_meta.item_keys_by_name``), which
@@ -9580,8 +9606,10 @@ class MainWindow(QMainWindow):
         return all(stamp is not None for stamp, _table in self._language_name_tables.values())
 
     def _rename_from_other_languages(self, names, what: str) -> "tuple[set, dict]":
-        """*names* with each one renamed through its loc key to the name the
-        Blueprint Tracker lists for its item, or else to its name in the
+        """*names*, each one an item had in another language, before the game
+        changed it or in the player's own edits (``_other_item_names``),
+        renamed through its loc key to the name the Blueprint Tracker lists
+        for its item, or else to its name in the
         loaded strings (#569, #638, ``owned_items.rename_across_languages``):
         mission rewards keep their English names on every language, so the
         tracker's name wins. Each rename is logged at INFO under *what*.
@@ -9591,7 +9619,7 @@ class MainWindow(QMainWindow):
         from src.utils.owned_items import rename_across_languages
 
         result, renamed = rename_across_languages(
-            set(names), self._known_item_names, self._other_language_item_keys(),
+            set(names), self._known_item_names, self._other_item_names(),
             self._item_names_by_key, getattr(self, "_bp_item_names", ()),
         )
         for nm, new in renamed.items():
@@ -11268,7 +11296,8 @@ class MainWindow(QMainWindow):
         self.blueprint_tracker_tab.reset_force_rescan_checkbox()
         if self._bp_scan_read:
             from datetime import datetime
-            AppSettings.set_blueprint_last_scan(datetime.now(), len(new_names))
+            AppSettings.set_blueprint_last_scan(
+                datetime.now(), sum(not self._is_unknown_name(nm) for nm in new_names))
             self.blueprint_tracker_tab.refresh_last_scan()
         self._bp_scan_read = False
 
@@ -11301,31 +11330,43 @@ class MainWindow(QMainWindow):
         """Tell the user which blueprints were just added to the Owned set:
         the summary box, or for a *silent* run (the startup auto-scan) a
         status bar message. Shared by the scan finish and a load that
-        finishes a deferred starter-blueprint seed (#416)."""
+        finishes a deferred starter-blueprint seed (#416).
+
+        A name that no item has is not reported as a blueprint added, since it
+        gets no tag and is not counted, but apart, with what it means."""
+        unknown = [nm for nm in new_names if self._is_unknown_name(nm)]
+        new_names = [nm for nm in new_names if nm not in unknown]
         # #386 follow-up: an opt-in escape hatch back to the normal popup,
         # for anyone who wants the interruption on a launch that finds
         # something new. A quiet run (the not-new_names branch of
         # _finish_blueprint_scan_queue) never gets here, so it ignores this
         # setting entirely.
         if silent and not AppSettings.get_auto_scan_show_popup_enabled():
-            self.statusBar().showMessage(
-                tr("blueprint_tracker.auto_scan_status_added", count=len(new_names))
-            )
+            self.statusBar().showMessage("  ".join(
+                tr(key, count=len(names)) for key, names in (
+                    ("blueprint_tracker.auto_scan_status_added", new_names),
+                    ("blueprint_tracker.auto_scan_status_unknown", unknown)) if names))
             return
 
-        summary = (
-            tr("blueprint_tracker.owned_added_singular") if len(new_names) == 1
-            else tr("blueprint_tracker.owned_added_plural", count=len(new_names))
-        )
+        parts, details = [], []
+        if new_names:
+            parts.append(tr("blueprint_tracker.owned_added_singular") if len(new_names) == 1
+                         else tr("blueprint_tracker.owned_added_plural", count=len(new_names)))
+            details.append("\n".join(new_names))
+        if unknown:
+            parts.append(tr("blueprint_tracker.scan_unknown", count=len(unknown)))
+            details.append("\n".join([f"{tr('blueprint_tracker.unknown_heading')}:", *unknown]))
         box = QMessageBox(self)
-        box.setIcon(QMessageBox.Icon.Information)
+        box.setIcon(QMessageBox.Icon.Warning if unknown else QMessageBox.Icon.Information)
         box.setWindowTitle(tr("enhancements.bp_scan_title"))
-        box.setText(summary)
-        box.setDetailedText("\n".join(new_names))
+        box.setText("\n\n".join(parts))
+        box.setDetailedText("\n\n".join(details))
+        # "Added Blueprints" is not what the names below are with some unknown.
+        kind = "names" if unknown else "added"
         _relabel_details_button(
             box,
-            tr("blueprint_tracker.show_added_btn"),
-            tr("blueprint_tracker.hide_added_btn"),
+            tr(f"blueprint_tracker.show_{kind}_btn"),
+            tr(f"blueprint_tracker.hide_{kind}_btn"),
         )
         box.exec()
 

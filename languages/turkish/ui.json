@@ -1972,6 +1972,58 @@
       "ht": "",
       "at": "[Owned] etiketleriniz henüz oyunda değil. {button} düğmesine basın."
     },
+    "not_counted": {
+      "ht": "",
+      "at": "Sayılmayan: {count}."
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "Sayılmayan: {count}, tanınmayan ad: {unknown}."
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "Göster"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "Sahip olunan ama sayılmayan planlar"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "Şu anda hiçbir görevden kazanılamıyor"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "Oyunun bu sürümünde bu planları veren bir görev yok. Bu planlar hâlâ sizin."
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "Tanınmayan adlar"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "Oyunda bu adlara sahip bir eşya yok. Genellikle başka bir dil veya StarStrings gibi bir metin dosyası kullanılırken yazılan günlüklerden ya da CIG'in adını değiştirdiği bir eşyadan gelirler. Hangi plan olduğunu biliyorsanız onu elle sahip olunan olarak işaretleyin ve adı buradan kaldırın."
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "Sahip olunanlardan kaldır"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "Günlüklerinizde oyundaki hiçbir eşyayla eşleşmeyen ad sayısı: {count}. Sahip Olunan listenizdeler ama sayılmıyorlar. Plan Takipçisi sekmesinin üstündeki Göster bağlantısına tıklayın."
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "Adları Göster"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "Adları Gizle"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "Otomatik tarama: günlüklerinizdeki {count} ad oyundaki hiçbir eşyayla eşleşmiyor, Plan Takipçisi sekmesine bakın"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}: {count}"

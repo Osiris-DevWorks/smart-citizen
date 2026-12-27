@@ -394,7 +394,7 @@ class _FakeTrackerTab:
     def set_scan_logs_enabled(self, enabled):
         pass
 
-    def set_known_item_names(self, names):
+    def set_known_item_names(self, names, can_tell_unknown):
         self.known_item_names = names
 
 
@@ -446,7 +446,11 @@ class _Stub:
     _seed_default_owned_blueprints = MainWindow._seed_default_owned_blueprints
     _rebuild_blueprint_metadata = MainWindow._rebuild_blueprint_metadata
     _repair_foreign_owned_names = MainWindow._repair_foreign_owned_names
+    _other_item_names = MainWindow._other_item_names
     _rename_from_other_languages = MainWindow._rename_from_other_languages
+    _can_tell_unknown_names = MainWindow._can_tell_unknown_names
+    _is_unknown_name = MainWindow._is_unknown_name
+    _known_item_names = frozenset()     # until a load
     _report_blueprints_added = MainWindow._report_blueprints_added
     _queue_deferred_starter_report = MainWindow._queue_deferred_starter_report
     _flush_deferred_starter_report = MainWindow._flush_deferred_starter_report

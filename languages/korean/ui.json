@@ -1948,6 +1948,58 @@
       "ht": "",
       "at": "[Owned] 태그가 아직 게임에 적용되지 않았습니다. {button} 버튼을 클릭하세요."
     },
+    "not_counted": {
+      "ht": "",
+      "at": "집계 제외: {count}개."
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "집계 제외: {count}개, 인식되지 않은 이름: {unknown}개."
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "보기"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "집계에서 제외된 보유 설계도"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "현재 어떤 임무로도 얻을 수 없음"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "이 버전의 게임에는 이 설계도를 주는 임무가 없습니다. 설계도는 계속 보유하고 있습니다."
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "인식되지 않은 이름"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "게임에 이 이름을 가진 아이템이 없습니다. 보통 다른 언어나 StarStrings 같은 텍스트 파일을 사용할 때 기록된 로그에서 오거나, CIG가 아이템 이름을 바꾼 경우입니다. 어떤 설계도인지 안다면 직접 보유로 표시하고 여기에서 이름을 제거하세요."
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "보유 목록에서 제거"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "로그에서 게임의 어떤 아이템과도 일치하지 않는 이름: {count}개. 보유 목록에는 있지만 집계되지 않습니다. 설계도 추적기 탭 위쪽의 '보기'를 클릭하세요."
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "이름 표시"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "이름 숨기기"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "자동 스캔: 로그의 이름 {count}개가 게임의 어떤 아이템과도 일치하지 않습니다. 설계도 추적기 탭을 확인하세요"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}: {count}"
