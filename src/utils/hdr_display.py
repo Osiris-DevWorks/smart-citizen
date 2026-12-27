@@ -69,7 +69,7 @@ class _PathInfo(ctypes.Structure):
 
 class _ModeInfo(ctypes.Structure):
     # Only its size matters here: Windows fills an array of them.
-    _fields_ = [("raw", ctypes.c_byte * 64)]
+    _fields_ = [("bytes", ctypes.c_byte * 64)]
 
 
 class _Header(ctypes.Structure):
