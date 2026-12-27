@@ -79,6 +79,7 @@ from src.utils.owned_items import (
     has_bp_section,
     normalize_item_name,
     strip_via_stock_diff,
+    written_text,
 )
 from src.utils.tag_builder import DEFAULT_COMPONENT_CLASS_MAPPING
 
@@ -827,6 +828,23 @@ def _item_names(pairs, enclosings, default_values):
                 yield key, bool(_SHORT_LABEL_KEY_RE.search(key)), nm
 
 
+def item_names_written(
+    strings: "dict[str, str]",
+    default_values: "dict[str, str]",
+    enclosings: "Sequence[tuple[str, str]] | None" = None,
+) -> "dict[str, str]":
+    """How each item's name is written in *strings* (loc key to text), tag
+    included, and the bare name, each with the name, as
+    ``build_blueprint_metadata`` gives a load's (``written_names``): for Apply,
+    whose strings can be newer than the last load's."""
+    texts: "dict[str, str]" = {}
+    names: "dict[str, str]" = {}
+    for key, _label, nm in _item_names(strings.items(), enclosings, default_values):
+        texts[written_text(strings[key])] = nm
+        names[nm] = nm
+    return {**texts, **names}
+
+
 def item_name_sets(
     entries,
     enclosings: "Sequence[tuple[str, str]] | None" = None,
@@ -876,6 +894,23 @@ def former_item_keys() -> "dict[str, tuple[str, ...]]":
     ``owned_items.rename_across_languages`` traces an old name as it traces
     another language's."""
     return {name: (key.lower(),) for name, key in RENAMED_ITEMS.items()}
+
+
+_OWN_BRACKETS_RE = re.compile(r"(?P<cut>.+?) ?\([^()]*\)")
+
+
+def misread_item_keys(names_by_key: "dict[str, str]", listed) -> "dict[str, tuple[str, ...]]":
+    """The *listed* blueprints with brackets at the end of their name, by the
+    name without them, as ``item_keys_by_name`` gives a language's: with Round
+    set in the Tag Builder, "A03 Sniper Rifle Magazine (15 cap)" was read and
+    saved in Owned without its "(15 cap)". A name several items leave that way
+    is left as it is by ``owned_items.rename_across_languages``."""
+    keys: "dict[str, set[str]]" = {}
+    for key, nm in names_by_key.items():
+        own = _OWN_BRACKETS_RE.fullmatch(nm) if nm in listed else None
+        if own:
+            keys.setdefault(own["cut"], set()).add(key)
+    return {nm: tuple(sorted(ks)) for nm, ks in keys.items()}
 
 
 def custom_item_keys(
@@ -1082,6 +1117,7 @@ def build_blueprint_metadata(
     names_by_desc: "dict | None" = None,
     tagged_names: "dict | None" = None,
     title_descs: "dict[str, tuple[str, ...]] | None" = None,
+    written_names: "dict | None" = None,
 ) -> dict:
     """Scan loaded strings once and return ``{name: BlueprintItem}``.
 
@@ -1132,6 +1168,11 @@ def build_blueprint_metadata(
     every item, so the SCO drawer can show any item it lists as the game
     shows it, blueprint or not.
 
+    ``written_names``, when given, is filled with how each loaded item's name
+    is written, tag included, and the bare name, each with the name:
+    ``owned_items.normalize_item_name``'s ``written``. The bullets below are
+    read with it, since the generator writes them as it writes the items.
+
     ``title_descs``, when given, is the generator's record of which
     descriptions belong to each mission title (``read_mission_blueprint_
     descs``). The key pairing alone names no mission for a description whose
@@ -1152,6 +1193,7 @@ def build_blueprint_metadata(
     recorded: dict = {}         # desc key -> the names the record gives its missions
     bp_descs: list = []         # (desc key, pair_key | None, value)
     keyslug_to_name: dict = {}  # _key_slug(key) -> normalized display name
+    written: dict = {}          # an item's name as it is written -> the name
     default_loaded: dict = {}   # #416: declared starter key -> (entry key, value)
 
     for e in entries:
@@ -1170,6 +1212,7 @@ def build_blueprint_metadata(
             nm = normalize_item_name(val, enclosings, stock)
             if nm:
                 keyslug_to_name[_key_slug(key)] = nm
+                written[written_text(val)] = nm
                 # Prefer the longest value when multiple distinct keys
                 # normalize to the same display name — e.g. two ship weapons
                 # with different manufacturer codes/sizes that happen to
@@ -1221,6 +1264,11 @@ def build_blueprint_metadata(
             pair = _title_pair_key(dm.group("base"), dm.group("num")) if dm else None
             bp_descs.append((key, pair, val))
 
+    # A bare name is its own item, also where another's writing reads the same.
+    written.update((nm, nm) for nm in name_to_value)
+    if written_names is not None:
+        written_names.update(written)
+
     # Pass 2: gather each blueprint item's missions, then attach type + attrs.
     # A bullet name that doesn't match any real item directly is checked
     # against the known one-off aliases, then against the key-slug fallback
@@ -1232,7 +1280,7 @@ def build_blueprint_metadata(
     for desc_key, pair, val in bp_descs:
         missions = {titles.get(pair) if pair else None, *recorded.get(desc_key, ())} - {None, ""}
         desc_names: set = set()
-        for raw_nm in extract_bp_item_names(val, enclosings, bp_header):
+        for raw_nm in extract_bp_item_names(val, enclosings, bp_header, written):
             if raw_nm in name_to_value:
                 nm = raw_nm
             elif raw_nm in _BULLET_NAME_ALIASES:
@@ -1271,7 +1319,7 @@ def build_blueprint_metadata(
     # item still shows up rather than being silently dropped. Never
     # overwrites an item a mission already supplied.
     for raw_name, manual_type in MANUAL_BLUEPRINT_ITEMS:
-        nm = normalize_item_name(raw_name, enclosings)
+        nm = normalize_item_name(raw_name, enclosings, written=written)
         if not nm or nm in result:
             continue
         key = name_to_key.get(nm)

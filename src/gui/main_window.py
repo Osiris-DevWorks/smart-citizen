@@ -665,10 +665,14 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     # applied game file (apply re-loads sources from disk, where the
     # live owned overlay isn't baked in). Idempotent.
     if inputs.owned:
+        from src.utils.blueprint_meta import item_names_written
         from src.utils.owned_items import apply_owned_to_value
+        # From these strings too, for the reason above.
+        _written = item_names_written(merged_dict, stock_dict, inputs.enclosings)
         for _k, _v in list(merged_dict.items()):
             _nv = apply_owned_to_value(
                 _v, inputs.owned, enclosings=inputs.enclosings, bp_header=inputs.bp_header,
+                written=_written,
             )
             if _nv != _v:
                 merged_dict[_k] = _nv
@@ -1034,6 +1038,8 @@ class MainWindow(QMainWindow):
         # #157: item names (normalized) that appear in any POTENTIAL BLUEPRINTS
         # list — the rows eligible for the Owned star. Recomputed on each load.
         self._bp_item_names: set[str] = set()
+        # How each loaded item's name is written, tag included, with the name.
+        self._item_names_written: dict[str, str] = {}
         # #372: every real item/vehicle name this install currently knows
         # about, not just ones eligible for the Owned star above — see
         # blueprint_meta.known_item_names' docstring. What foreign-editor
@@ -9266,6 +9272,7 @@ class MainWindow(QMainWindow):
         bp_header = self._bp_header()
         self._bp_names_by_desc = {}
         self._item_tagged_names = {}
+        self._item_names_written = {}
         # First: the record also names the missions of a blueprint whose
         # mission the keys alone do not give away.
         self._read_mission_bp_descs()
@@ -9275,6 +9282,7 @@ class MainWindow(QMainWindow):
             names_by_desc=self._bp_names_by_desc,
             tagged_names=self._item_tagged_names,
             title_descs=self._mission_bp_descs,
+            written_names=self._item_names_written,
         )
         self._bp_listed_names = frozenset().union(*self._bp_names_by_desc.values())
         self._bp_item_names = set(self._blueprint_meta)
@@ -9297,7 +9305,8 @@ class MainWindow(QMainWindow):
         self._short_label_names = short_labels - self._bp_item_names
         if hasattr(self, "blueprint_tracker_tab"):
             self.blueprint_tracker_tab.set_known_item_names(
-                self._known_item_names, self._can_tell_unknown_names())
+                self._known_item_names, self._can_tell_unknown_names(),
+                self._item_names_written)
         self._repair_foreign_owned_names()
         # #416: a scan that finished before any strings had loaded left the
         # starter blueprints pending. Strings are loaded now, so name them.
@@ -9571,12 +9580,15 @@ class MainWindow(QMainWindow):
         """Every other name an item may have been logged under, each mapped to
         its loc keys, for ``owned_items.rename_across_languages``: the other
         languages' (``_other_language_item_keys``), the ones the game has
-        changed since (``blueprint_meta.RENAMED_ITEMS``) and the player's own
-        from the String Editor."""
-        from src.utils.blueprint_meta import custom_item_keys, former_item_keys
+        changed since (``blueprint_meta.RENAMED_ITEMS``), the ones Round
+        brackets were cut off and the player's own from the String Editor."""
+        from src.utils.blueprint_meta import (
+            custom_item_keys, former_item_keys, misread_item_keys,
+        )
         from src.utils.owned_items import enclosings_from_tag_configs
         enclosings = enclosings_from_tag_configs(AppSettings.get_all_tag_configs())
         return [*self._other_language_item_keys(), former_item_keys(),
+                misread_item_keys(self._item_names_by_key, getattr(self, "_bp_item_names", ())),
                 custom_item_keys(self.entries, enclosings)]
 
     def _other_language_item_keys(self) -> list:
@@ -9713,7 +9725,9 @@ class MainWindow(QMainWindow):
         complete = self._bp_complete_titles(owned)
         under = self._bp_tags_under_complete
         for e in self.entries:
-            new_val = apply_owned_to_value(e.original_value, owned, enclosings=enclosings, bp_header=bp_header)
+            new_val = apply_owned_to_value(
+                e.original_value, owned, enclosings=enclosings, bp_header=bp_header,
+                written=self._item_names_written)
             # [BP Complete] in place of the [BP] / [BP?] tag on the title of a
             # mission whose every blueprint is owned, and that tag back once
             # one is not (or the switch is off). The value is edited in place,
@@ -11160,7 +11174,22 @@ class MainWindow(QMainWindow):
 
         # Normalize raw log names to the shared owned-set identity; drop blanks.
         enclosings = enclosings_from_tag_configs(AppSettings.get_all_tag_configs())
-        scanned = {normalize_item_name(n, enclosings=enclosings) for n in raw_names}
+        catalogue = self._known_item_names or set()
+        recovers = bool(catalogue) and AppSettings.get_active_channel() in _SCANNED_CHANNELS
+
+        def name_of(raw: str) -> str:
+            """What *raw* names. The style that is set now is only a guess at a
+            log's, so it is taken off a name that the recovery below cannot
+            place as it is: with no brackets set, "C-788 Cannon (Physical-S4)"
+            would lose its "C-788"."""
+            plain = normalize_item_name(raw, written=self._item_names_written)
+            if recovers and (plain in catalogue
+                             or resolve_against_catalogue(plain, catalogue) is not None):
+                return plain
+            return normalize_item_name(
+                raw, enclosings=enclosings, written=self._item_names_written)
+
+        scanned = {name_of(n) for n in raw_names}
         scanned.discard("")
 
         # #569: a log holds each name as the game showed it, in the language
@@ -11197,8 +11226,7 @@ class MainWindow(QMainWindow):
         # selected, a LIVE log name missing from the test build's list could
         # resolve to a shorter real item and mark the wrong blueprint owned,
         # so recovery is skipped and the name is kept as logged.
-        catalogue = self._known_item_names or set()
-        if catalogue and AppSettings.get_active_channel() in _SCANNED_CHANNELS:
+        if recovers:
             recovered = set()
             for nm in sorted(scanned - catalogue):
                 real = resolve_against_catalogue(nm, catalogue)

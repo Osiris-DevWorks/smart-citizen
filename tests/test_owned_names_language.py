@@ -610,6 +610,7 @@ class _Window:
         self._deferred_starter_report = []
         self._known_item_names = set()
         self._item_names_by_key = {}
+        self._item_names_written = {}
         self._language_name_tables = {}
         self._model = MagicMock()
 

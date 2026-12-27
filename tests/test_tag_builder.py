@@ -497,7 +497,8 @@ class TestIsNameTag:
                 assert is_name_tag(tag[1:-1], bracketed=True), tag
 
     @pytest.mark.parametrize("text", [
-        "Industrial B", "IND-1B", "I1B", "E S2", "Grade A/Size 3", "mil-s1-a"])
+        "Industrial B", "IND-1B", "I1B", "E S2", "Grade A/Size 3", "mil-s1-a",
+        "Fuel Nozzle", "FNoz", "fn"])
     def test_without_brackets(self, text):
         assert is_name_tag(text, bracketed=False)
 

@@ -394,7 +394,7 @@ class _FakeTrackerTab:
     def set_scan_logs_enabled(self, enabled):
         pass
 
-    def set_known_item_names(self, names, can_tell_unknown):
+    def set_known_item_names(self, names, can_tell_unknown, written):
         self.known_item_names = names
 
 
