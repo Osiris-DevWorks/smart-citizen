@@ -57,6 +57,7 @@ TEST_SECTIONS: list[dict] = [
         "title": "5.0.0: Safe Citizen shows your helmet key",
         "items": [
             "With Safe Citizen and telemetry on, step out of your ship into space: a red Air not breathable pop-up shows at the top with Put your helmet on and Left Alt + H.",
+            "Stay out in space: the Air not breathable pop-up closes by itself after 10 seconds, and comes back only after you have been in breathable air again.",
             "Get back into air you can breathe: the pop-up closes by itself. Let your oxygen fall to the Oxygen level: an Oxygen low pop-up shows, and closes once it is back above.",
             "Bind Equip Helmet (Toggle) to another key in the game, restart Smart Citizen: the pop-up shows your key.",
             "With Tablet view on, the tablet shows the same pop-up with the key and no button to press. Untick Steps on tablets: the tablet shows nothing.",

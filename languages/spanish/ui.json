@@ -7498,7 +7498,7 @@
     },
     "helmet_closes_air": {
       "ht": "",
-      "at": "Se cierra cuando el aire sea respirable."
+      "at": "Se cierra tras {seconds} segundos, o cuando el aire sea respirable."
     },
     "helmet_action": {
       "ht": "",

@@ -310,6 +310,20 @@ def test_the_helmet_reminder_follows_the_air_and_the_oxygen():
     assert sc.helmet_need(PlayerState(breathable=None), settings) is None
 
 
+def test_the_air_reminder_closes_by_itself_in_space():
+    settings, reminder = sc.AlertSettings(), sc.HelmetReminder()
+    space = PlayerState(breathable=False, vitals=(("oxygen", 0.9),))
+    assert reminder.need(space, settings, 100.0) == sc.HELMET_AIR
+    assert reminder.need(space, settings, 100.0 + sc.HELMET_AIR_SHOW_S - 0.1) == sc.HELMET_AIR
+    assert reminder.need(space, settings, 100.0 + sc.HELMET_AIR_SHOW_S) is None
+    # Oxygen running low still shows while the air stays bad.
+    low = PlayerState(breathable=False, vitals=(("oxygen", 0.1),))
+    assert reminder.need(low, settings, 200.0) == sc.HELMET_OXYGEN
+    # Breathable air again, then out: it shows again.
+    assert reminder.need(PlayerState(breathable=True), settings, 300.0) is None
+    assert reminder.need(space, settings, 301.0) == sc.HELMET_AIR
+
+
 def test_the_helmet_reminder_is_off_with_the_oxygen_alert():
     settings = sc.with_alert(sc.AlertSettings(), sc.OXYGEN, on=False)
     assert sc.helmet_need(PlayerState(breathable=False), settings) is None

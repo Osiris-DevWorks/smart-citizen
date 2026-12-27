@@ -176,6 +176,7 @@ class SafeCitizen(QObject):
         self._interdiction_due: Optional[float] = None
         self._keys: dict = {}
         self._helmet_key: Optional[tuple] = None
+        self._helmet = sc.HelmetReminder()
         self._action_done.connect(self._on_action_done)
         self._timer = QTimer(self)
         self._timer.setInterval(TICK_MS)
@@ -374,7 +375,7 @@ class SafeCitizen(QObject):
         """Why the helmet reminder is up now (an ``sc.HELMET_*``), or None."""
         if not self.on or self._snapshot is None:
             return None
-        return sc.helmet_need(self._snapshot.player, self.watch.settings)
+        return self._helmet.need(self._snapshot.player, self.watch.settings, time.monotonic())
 
     def _helmet_level(self) -> int:
         return int(round(self.watch.settings.level(sc.OXYGEN) * 100))

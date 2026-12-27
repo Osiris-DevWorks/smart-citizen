@@ -7498,7 +7498,7 @@
     },
     "helmet_closes_air": {
       "ht": "",
-      "at": "공기를 호흡할 수 있게 되면 닫힙니다."
+      "at": "{seconds}초 뒤 또는 공기를 마실 수 있게 되면 닫힙니다."
     },
     "helmet_action": {
       "ht": "",

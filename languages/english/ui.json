@@ -7261,7 +7261,7 @@
       "at": ""
     },
     "helmet_closes_air": {
-      "ht": "Closes when the air is breathable.",
+      "ht": "Closes in {seconds} seconds, or when the air is breathable.",
       "at": ""
     },
     "helmet_action": {

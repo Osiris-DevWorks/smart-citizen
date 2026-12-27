@@ -42,7 +42,9 @@ def step_label(step: str) -> str:
 
 def helmet_closes(need: Optional[str], level: int) -> str:
     """When the helmet reminder closes, in words."""
-    return tr(f"safe_citizen.helmet_closes_{need}", level=level)
+    from src.utils.safe_citizen import HELMET_AIR_SHOW_S
+    return tr(f"safe_citizen.helmet_closes_{need}", level=level,
+              seconds=int(HELMET_AIR_SHOW_S))
 
 
 def advisor_lines() -> list[str]:

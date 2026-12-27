@@ -7498,7 +7498,7 @@
     },
     "helmet_closes_air": {
       "ht": "",
-      "at": "空气可以呼吸时关闭。"
+      "at": "{seconds} 秒后或空气可以呼吸时关闭。"
     },
     "helmet_action": {
       "ht": "",

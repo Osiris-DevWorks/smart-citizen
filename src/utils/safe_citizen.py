@@ -416,10 +416,39 @@ def helmet_need(player: Optional[PlayerState], settings: AlertSettings) -> Optio
         return None
     if player.breathable is False:
         return HELMET_AIR
+    return HELMET_OXYGEN if _oxygen_low(player, settings) else None
+
+
+def _oxygen_low(player: PlayerState, settings: AlertSettings) -> bool:
     oxygen = dict(player.vitals).get("oxygen")
-    if oxygen is not None and oxygen <= settings.level(OXYGEN):
-        return HELMET_OXYGEN
-    return None
+    return oxygen is not None and oxygen <= settings.level(OXYGEN)
+
+
+# How long the Air not breathable reminder stays up. Out in space the air is
+# never breathable, so it would stay up the whole walk; it closes after this
+# and comes back only once the air was breathable again. Oxygen low still
+# shows while the air is bad.
+HELMET_AIR_SHOW_S = 10.0
+
+
+class HelmetReminder:
+    """``helmet_need`` with the Air not breathable reminder closing by itself
+    after ``HELMET_AIR_SHOW_S``."""
+
+    def __init__(self):
+        self._air_since: Optional[float] = None
+
+    def need(self, player: Optional[PlayerState], settings: AlertSettings,
+             now: float) -> Optional[str]:
+        need = helmet_need(player, settings)
+        if need != HELMET_AIR:
+            self._air_since = None
+            return need
+        if self._air_since is None:
+            self._air_since = now
+        if now - self._air_since < HELMET_AIR_SHOW_S:
+            return HELMET_AIR
+        return HELMET_OXYGEN if _oxygen_low(player, settings) else None
 
 
 # -- the interdiction escape --------------------------------------------------
