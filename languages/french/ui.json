@@ -6360,6 +6360,18 @@
       "ht": "",
       "at": "Choisissez où le résultat du scan s'affiche. Détachez l'onglet Minéraux pour le lire sur un autre écran."
     },
+    "hdr_on": {
+      "ht": "",
+      "at": "Le HDR est activé sur l'écran du jeu. Les scans sont lus en HDR."
+    },
+    "hdr_failed": {
+      "ht": "",
+      "at": "Le HDR est activé, mais la capture HDR a échoué sur ce PC. Les scans peuvent être lus moins fiablement."
+    },
+    "hdr_hint": {
+      "ht": "",
+      "at": "Le HDR de Windows est activé sur l'écran où tourne Star Citizen. Le décodeur de scan minier, Safe Citizen et « Définir la zone » lisent cet écran en HDR, pour que le texte clair du HUD ne soit pas délavé. Si la capture HDR échoue, ils utilisent la capture standard."
+    },
     "set_scan_area": {
       "ht": "",
       "at": "Définir la zone…"

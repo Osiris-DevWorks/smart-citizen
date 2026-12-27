@@ -6360,6 +6360,18 @@
       "ht": "",
       "at": "Tarama sonucunun nerede gösterileceğini seçin. Başka bir ekranda okumak için Mineraller sekmesini ayırın."
     },
+    "hdr_on": {
+      "ht": "",
+      "at": "Oyun ekranında HDR açık. Taramalar HDR olarak okunuyor."
+    },
+    "hdr_failed": {
+      "ht": "",
+      "at": "HDR açık, ancak bu bilgisayarda HDR yakalama başarısız oldu. Taramalar daha az güvenilir okunabilir."
+    },
+    "hdr_hint": {
+      "ht": "",
+      "at": "Star Citizen'ın açık olduğu ekranda Windows HDR açık. Maden tarama çözücüsü, Safe Citizen ve Tarama alanını ayarla bu ekranı HDR olarak okur, böylece parlak HUD yazıları soluk görünmez. HDR yakalama başarısız olursa standart yakalamayı kullanırlar."
+    },
     "set_scan_area": {
       "ht": "",
       "at": "Tarama alanını ayarla…"

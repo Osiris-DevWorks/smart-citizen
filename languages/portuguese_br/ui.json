@@ -6360,6 +6360,18 @@
       "ht": "",
       "at": "Escolha onde o resultado do escaneamento aparece. Destaque a aba Minerais para lê-lo em outra tela."
     },
+    "hdr_on": {
+      "ht": "",
+      "at": "O HDR está ativado na tela do jogo. Os escaneamentos são lidos em HDR."
+    },
+    "hdr_failed": {
+      "ht": "",
+      "at": "O HDR está ativado, mas a captura HDR falhou neste PC. Os escaneamentos podem ser lidos com menos precisão."
+    },
+    "hdr_hint": {
+      "ht": "",
+      "at": "O HDR do Windows está ativado na tela em que o Star Citizen está. O decodificador de mineração, o Safe Citizen e Definir área leem essa tela em HDR, para que o texto claro do HUD não fique desbotado. Se a captura HDR falhar, eles usam a captura padrão."
+    },
     "set_scan_area": {
       "ht": "",
       "at": "Definir área…"

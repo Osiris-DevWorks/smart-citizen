@@ -39,7 +39,7 @@ from src.gui.sco_overlay import (
 from src.gui.sco_telemetry import (
     STATUS_LIVE, STATUS_MESSAGES, STATUS_NO_FEED, STATUS_OFF, STATUS_REFUSED, STATUS_UNREADABLE,
 )
-from src.gui.tab_pieces import BUTTON_GAP, RowButton, RowPicker
+from src.gui.tab_pieces import BUTTON_GAP, RowButton, RowPicker, wrapped_tip
 from src.gui.theme import (
     get_button_color, get_button_text_color, get_title_color, host_in_scroll_area,
 )
@@ -104,6 +104,9 @@ STATUS_EVERY_MS = 2000
 DOT_SIZE = 16
 DOT_ON, DOT_WAITING, DOT_OFF = ("#5CFF8A", "#2e8b50"), ("#ffb74d", "#b86200"), ("#5c7186",) * 2
 WARNING_COLOR = ("#ff9800", "#9c4a00")
+# OverlayStatus.hdr: screen_grab.HdrStatus's values, kept here as text so the
+# tab needs no Windows code.
+HDR_ON, HDR_FAILED = "hdr", "failed"
 # How many watched minerals are named before the rest are counted, and how wide
 # their line may get before it wraps.
 WATCHED_NAMES, WATCHED_WIDTH = 6, 420
@@ -372,6 +375,7 @@ class OverlayStatus(NamedTuple):
     screen: Optional[str] = None        # the screen it is on, None while it is not running
     borderless: Optional[bool] = None   # its saved window mode, None when not known
     decoder_stopped: bool = False       # the scan decoder gave up after an error
+    hdr: str = "off"                    # screen_grab.HdrStatus value of the game's screen (#770)
 
 
 def _secondary(px: int = 12) -> QLabel:
@@ -617,6 +621,7 @@ class OverlayTab(QWidget):
                 dialog.retranslate_ui()
         self._fill_arrange_screens()          # the game's screen is a translated name
         self.refresh_layouts()
+        self._show_hdr()
         self._sync_start_text()
         self._sync_enabled()
         self._arrange()
@@ -642,6 +647,7 @@ class OverlayTab(QWidget):
             fold.refresh_styles()
         warning = self._shade(WARNING_COLOR)
         self._status_warning.setStyleSheet(f"font-size: 12px; color: {warning};")
+        self._show_hdr()
         self._hotkey_problem.setStyleSheet(f"font-size: 11px; color: {warning};")
         for link in self._telemetry_links.values():
             link.setStyleSheet(f"color: {warning}; border: none; padding: 3px 2px;"
@@ -824,6 +830,25 @@ class OverlayTab(QWidget):
         if status != self._status:
             self._status = status
             self._show_status()
+            self._show_hdr()
+
+    def _show_hdr(self) -> None:
+        """The HDR line beside Show result: hidden without HDR, a plain line
+        while the readers read in HDR, the warning colour when they cannot."""
+        hdr = self._status.hdr
+        self._hdr_line.setVisible(hdr in (HDR_ON, HDR_FAILED))
+        if hdr not in (HDR_ON, HDR_FAILED):
+            return
+        failed = hdr == HDR_FAILED
+        self._hdr_line.setText(tr("overlay.hdr_failed" if failed else "overlay.hdr_on"))
+        self._hdr_line.setToolTip(wrapped_tip(tr("overlay.hdr_hint")))
+        # The secondary role's colour, or the warning's on a failure.
+        self._hdr_line.setProperty("role", "" if failed else "secondary")
+        self._hdr_line.setStyleSheet(
+            f"font-size: 12px; color: {self._shade(WARNING_COLOR)};" if failed
+            else "font-size: 12px;")
+        self._hdr_line.style().unpolish(self._hdr_line)
+        self._hdr_line.style().polish(self._hdr_line)
 
     def _show_status(self) -> None:
         status, running = self._status, self._start_btn.isChecked()
@@ -956,6 +981,12 @@ class OverlayTab(QWidget):
             AppSettings.SCO_RESULT_PLACES, AppSettings.get_sco_result_place(),
             self._on_result_place_picked)
         line = QHBoxLayout()
+        # Whether the screen readers read the game's screen in HDR (#770):
+        # only while it has HDR on, in the warning colour when they cannot.
+        self._hdr_line = _secondary()
+        self._hdr_line.setWordWrap(False)
+        self._hdr_line.hide()
+        line.addWidget(self._hdr_line)
         line.addStretch(1)
         line.addWidget(self._result_place_combo)
         grid.addLayout(line, row, 1)

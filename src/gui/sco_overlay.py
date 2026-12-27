@@ -78,6 +78,7 @@ from PyQt6.QtWidgets import (
     QStyleOptionViewItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
+from src.gui import screen_grab
 from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, running_game_screen
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_order import OrderSection
@@ -4305,11 +4306,12 @@ class ScoOverlay(QObject):
             return  # no screen at all for a moment: nothing to capture
         geometry = screen.geometry()
         region = scan_region_rect(geometry, self._area)
-        # With window 0, grabWindow's x and y count from the screen's own
-        # top-left; the region is in desktop coordinates.
-        image = screen.grabWindow(
-            0, region.x() - geometry.x(), region.y() - geometry.y(),
-            region.width(), region.height()).toImage()
+        # As with grabWindow, x and y count from the screen's own top-left;
+        # the region is in desktop coordinates. In HDR where the screen has
+        # it on (#770).
+        image = screen_grab.grab(
+            screen, region.x() - geometry.x(), region.y() - geometry.y(),
+            region.width(), region.height())
         self._mask_own_label(image, region)
         reader = self._reader
         if reader is hud_signature_reader and region.height():

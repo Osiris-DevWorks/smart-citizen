@@ -6360,6 +6360,18 @@
       "ht": "",
       "at": "Wähle, wo das Scan-Ergebnis angezeigt wird. Dock den Tab „Mineralien“ ab, um es auf einem anderen Bildschirm zu lesen."
     },
+    "hdr_on": {
+      "ht": "",
+      "at": "HDR ist für den Spielbildschirm an. Scans werden in HDR gelesen."
+    },
+    "hdr_failed": {
+      "ht": "",
+      "at": "HDR ist an, aber die HDR-Aufnahme ist auf diesem PC fehlgeschlagen. Scans werden eventuell weniger zuverlässig gelesen."
+    },
+    "hdr_hint": {
+      "ht": "",
+      "at": "Windows-HDR ist für den Bildschirm an, auf dem Star Citizen läuft. Der Bergbau-Scan-Decoder, Safe Citizen und „Bereich festlegen“ lesen diesen Bildschirm in HDR, damit helle HUD-Texte nicht ausbleichen. Schlägt die HDR-Aufnahme fehl, nutzen sie die normale Aufnahme."
+    },
     "set_scan_area": {
       "ht": "",
       "at": "Bereich festlegen…"

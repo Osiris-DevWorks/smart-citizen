@@ -367,6 +367,18 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Scans read in HDR (#770)",
+        "items": [
+            "With Windows HDR off, open the Overlay tab: there is no HDR line beside Show result.",
+            "Turn HDR on for the game's monitor (Settings > Display > Use HDR): within a few seconds the line says HDR is on for the game screen.",
+            "With HDR on, scan rocks over snow or a bright planet: the result under the scanner matches the number you see.",
+            "With HDR on, Set scan area: the picture in the box is not washed out and Auto detect finds the scanner number.",
+            "With HDR on, get interdicted with Safe Citizen on: it spots the warning as it does without HDR.",
+            "With two monitors, HDR on one only: move the game between them and the line comes and goes with it.",
+            "The Log tab says Screen readers on <monitor>: HDR capture when a scan starts on the HDR monitor.",
+        ],
+    },
+    {
         "title": "4.1.0: Export and Import Settings: what belongs to one PC (#747)",
         "items": [
             "Turn on game telemetry, game controls and the tablet view, undock a tab, save a layout, set a scan area and save a crafting order. Then use Export Settings.",
