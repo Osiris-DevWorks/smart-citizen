@@ -1050,6 +1050,10 @@ _NAME_TAG_WORDS: dict[str, re.Pattern] = {
 # The categories that tag the name of an item a blueprint can make.
 _NAME_TAG_CATEGORIES = ("components", "missiles", "ship_weapons", "armor")
 _NAME_TAG_SEPARATORS = "".join(sep for _key, _label, sep in SEPARATORS)
+# The tags that are a type and nothing else, in each length: a fuel nozzle has
+# no size, class or grade (the generator's _BARE_TYPE_NAMES, #266).
+_TYPE_ONLY_TAGS = frozenset(
+    word.casefold() for word in DEFAULT_COMPONENT_TYPE_MAPPING["Fuel Nozzle"])
 
 
 def is_name_tag(text: str, bracketed: bool) -> bool:
@@ -1060,7 +1064,8 @@ def is_name_tag(text: str, bracketed: bool) -> bool:
     A tag that had no brackets needs more to it, since a name can end in a
     word like one ("Omnisky III", "Mk 2", "Radar Dish"): a size or a grade and
     another element, with a separator between them, or a size and two others
-    ("I1B")."""
+    ("I1B"). Or it is a fuel nozzle's, whose tag is its type alone: none of
+    game 5.0's names ends in one."""
 
     def is_enough(found: frozenset, parted: bool) -> bool:
         return (bracketed or ("size" in found and len(found) > 2)
@@ -1078,6 +1083,8 @@ def is_name_tag(text: str, bracketed: bool) -> bool:
                     return True
         return False
 
+    if not bracketed and text.casefold() in _TYPE_ONLY_TAGS:
+        return True
     return bool(text) and any(
         reads(text, frozenset(CATEGORY_ELEMENT_KINDS[category]), frozenset(), False)
         for category in _NAME_TAG_CATEGORIES)

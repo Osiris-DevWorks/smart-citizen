@@ -231,6 +231,8 @@ class BlueprintTrackerTab(QWidget):
         # #372: every real item name this install knows about, wider than
         # _blueprint_meta's keys -- see set_known_item_names.
         self._known_item_names: set = set()
+        # How each item's name is written now, tag included, with the name.
+        self._item_names_written: dict = {}
         # Whether a name that is not among them is one no item has.
         self._can_tell_unknown = False
         # #569: renames imported names saved in another language, see
@@ -737,7 +739,7 @@ class BlueprintTrackerTab(QWidget):
             self._populate_filter_combos()
         self._render_blueprint_lists(anew=changed)
 
-    def set_known_item_names(self, names, can_tell_unknown: bool = True) -> None:
+    def set_known_item_names(self, names, can_tell_unknown: bool = True, written=None) -> None:
         """Receive the wider "every real item this install knows about" set
         (#372) -- see ``blueprint_meta.known_item_names``. Deliberately not
         the same as ``self._blueprint_meta``'s keys: that's scoped to items
@@ -749,8 +751,10 @@ class BlueprintTrackerTab(QWidget):
 
         *can_tell_unknown*: whether an owned name that is not among them is one
         no item has (``MainWindow._can_tell_unknown_names``), which the card
-        then says.
+        then says. *written*: how each name is written now, for an imported
+        list (``owned_items.normalize_item_name``).
         """
+        self._item_names_written = dict(written or {})
         self._known_item_names = set(names or ())
         self._can_tell_unknown = can_tell_unknown
 
@@ -1064,7 +1068,8 @@ class BlueprintTrackerTab(QWidget):
 
         enclosings = enclosings_from_tag_configs(AppSettings.get_all_tag_configs())
         try:
-            imported_names = parse_import_names(path, enclosings=enclosings)
+            imported_names = parse_import_names(
+                path, enclosings=enclosings, written=self._item_names_written)
         except InvalidImportFileError as e:
             QMessageBox.critical(
                 self,
@@ -1090,6 +1095,7 @@ class BlueprintTrackerTab(QWidget):
             set(self._blueprint_meta) if has_mission_list(self._blueprint_meta)
             else self._known_item_names,
             catalogue=self._known_item_names, enclosings=enclosings,
+            written=self._item_names_written,
         )
         if renamed:
             # The skipped list names what the file holds: a renamed name that

@@ -424,6 +424,7 @@ class _RunStub(_NextStub):
         self.entries = []
         self._known_item_names = set()
         self._item_names_by_key = {}
+        self._item_names_written = {}
         self._bp_scan_new_names = set()
 
     def _reap_worker(self, worker):
