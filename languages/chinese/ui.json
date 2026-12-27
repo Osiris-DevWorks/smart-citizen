@@ -6249,6 +6249,150 @@
     "loadout_alpha": {
       "ht": "",
       "at": "{alpha} 单发"
+    },
+    "section_watch": {
+      "ht": "",
+      "at": "Citizen's Watch"
+    },
+    "watch_tab_map": {
+      "ht": "",
+      "at": "地图"
+    },
+    "watch_tab_list": {
+      "ht": "",
+      "at": "列表"
+    },
+    "watch_range_30": {
+      "ht": "",
+      "at": "最近 30 分钟"
+    },
+    "watch_range_60": {
+      "ht": "",
+      "at": "最近 1 小时"
+    },
+    "watch_range_180": {
+      "ht": "",
+      "at": "最近 3 小时"
+    },
+    "watch_range_1440": {
+      "ht": "",
+      "at": "最近 24 小时"
+    },
+    "watch_players_only": {
+      "ht": "",
+      "at": "仅玩家"
+    },
+    "watch_players_only_tip": {
+      "ht": "",
+      "at": "只显示其他玩家的攻击，不显示 NPC 的。"
+    },
+    "watch_back": {
+      "ht": "",
+      "at": "返回"
+    },
+    "watch_legend": {
+      "ht": "",
+      "at": "绿：平静。黄：低。橙：中。红：高。"
+    },
+    "watch_col_place": {
+      "ht": "",
+      "at": "地点"
+    },
+    "watch_col_level": {
+      "ht": "",
+      "at": "等级"
+    },
+    "watch_col_score": {
+      "ht": "",
+      "at": "危险度"
+    },
+    "watch_level_quiet": {
+      "ht": "",
+      "at": "平静"
+    },
+    "watch_level_low": {
+      "ht": "",
+      "at": "低"
+    },
+    "watch_level_medium": {
+      "ht": "",
+      "at": "中"
+    },
+    "watch_level_high": {
+      "ht": "",
+      "at": "高"
+    },
+    "watch_place_line": {
+      "ht": "",
+      "at": "{place}：{level}，危险度 {score}"
+    },
+    "watch_attacks": {
+      "ht": "",
+      "at": "{n} 次攻击，最近一次在 {ago} 前"
+    },
+    "watch_no_attacks": {
+      "ht": "",
+      "at": "这段时间没有攻击"
+    },
+    "watch_ships": {
+      "ht": "",
+      "at": "被击中的飞船：{ships}"
+    },
+    "watch_unconfirmed": {
+      "ht": "",
+      "at": "未确认：大多数报告来自同一个网络。"
+    },
+    "watch_minutes": {
+      "ht": "",
+      "at": "{n} 分钟"
+    },
+    "watch_hours": {
+      "ht": "",
+      "at": "{n} 小时"
+    },
+    "watch_shard": {
+      "ht": "",
+      "at": "你的分片：{shard}。其他分片已隐藏。"
+    },
+    "watch_no_shard": {
+      "ht": "",
+      "at": "还不知道你的分片。进入服务器时会从 Game.log 读取。"
+    },
+    "watch_paused": {
+      "ht": "",
+      "at": "Citizen's Watch 暂时已暂停。"
+    },
+    "watch_unavailable": {
+      "ht": "",
+      "at": "现在无法连接 Citizen's Watch。"
+    },
+    "watch_loading": {
+      "ht": "",
+      "at": "正在加载地图..."
+    },
+    "watch_updated": {
+      "ht": "",
+      "at": "{ago} 前更新。"
+    },
+    "watch_no_reports": {
+      "ht": "",
+      "at": "你的分片上没有报告"
+    },
+    "watch_you_are_here": {
+      "ht": "",
+      "at": "{place}（你）"
+    },
+    "watch_alert_quantum": {
+      "ht": "",
+      "at": "前方危险：{place}"
+    },
+    "watch_alert_here": {
+      "ht": "",
+      "at": "此处危险：{place}"
+    },
+    "watch_alert_line": {
+      "ht": "",
+      "at": "{level}，危险度 {score}"
     }
   },
   "overlay": {
@@ -7115,6 +7259,102 @@
     "tablet_waiting": {
       "ht": "",
       "at": "已开启。平板页面随叠加层一起启动。"
+    },
+    "drawer_watch": {
+      "ht": "",
+      "at": "显示 Citizen's Watch 标签页"
+    },
+    "drawer_watch_about": {
+      "ht": "",
+      "at": "你所在分片上玩家遭到攻击的地方"
+    },
+    "drawer_watch_hint": {
+      "ht": "",
+      "at": "一张地图和一个列表，列出你所在分片上 Smart Citizen 玩家最近被玩家或 NPC 攻击的地点。数据通过互联网来自 Citizen's Watch 服务器。"
+    },
+    "watch_group": {
+      "ht": "",
+      "at": "Citizen's Watch"
+    },
+    "watch_share": {
+      "ht": "",
+      "at": "分享被击中和死亡报告（匿名）"
+    },
+    "watch_share_hint": {
+      "ht": "",
+      "at": "需要游戏遥测。发送你在哪里遭到攻击、攻击者是玩家还是 NPC，以及你的飞船类型。绝不发送你的名字、攻击者的名字、你的钱或你的合同。"
+    },
+    "watch_alert_quantum": {
+      "ht": "",
+      "at": "量子跃迁前往以下等级的地点时提醒"
+    },
+    "watch_alert_here": {
+      "ht": "",
+      "at": "我所在地点达到以下等级时提醒"
+    },
+    "watch_alert_high": {
+      "ht": "",
+      "at": "高"
+    },
+    "watch_alert_medium": {
+      "ht": "",
+      "at": "中或更高"
+    },
+    "watch_alert_low": {
+      "ht": "",
+      "at": "低或更高"
+    },
+    "watch_alert_off": {
+      "ht": "",
+      "at": "关闭"
+    },
+    "watch_severity": {
+      "ht": "",
+      "at": "严重度"
+    },
+    "watch_severity_auto": {
+      "ht": "",
+      "at": "自动"
+    },
+    "watch_severity_default": {
+      "ht": "",
+      "at": "默认"
+    },
+    "watch_severity_custom": {
+      "ht": "",
+      "at": "自定义"
+    },
+    "watch_severity_hint": {
+      "ht": "",
+      "at": "自动：由 Smart Citizen 根据真实报告调整。默认：固定的标准值。自定义：在下方自行设置。"
+    },
+    "watch_fade": {
+      "ht": "",
+      "at": "每分钟衰减"
+    },
+    "watch_medium_at": {
+      "ht": "",
+      "at": "中等起点"
+    },
+    "watch_high_at": {
+      "ht": "",
+      "at": "高等起点"
+    },
+    "watch_quiet_after": {
+      "ht": "",
+      "at": "多久后算平静（分钟）"
+    },
+    "watch_sent": {
+      "ht": "",
+      "at": "本次会话已发送报告：{n}"
+    },
+    "watch_summary_on": {
+      "ht": "",
+      "at": "分享已开启，已发送 {n}"
+    },
+    "watch_summary_off": {
+      "ht": "",
+      "at": "分享已关闭"
     }
   },
   "shader_cache": {
@@ -7599,6 +7839,22 @@
     "action_failed": {
       "ht": "",
       "at": "游戏无法执行。"
+    },
+    "evade_button": {
+      "ht": "",
+      "at": "躲避拦截"
+    },
+    "evade_tip": {
+      "ht": "",
+      "at": "退出量子，{seconds} 秒后关闭电源。在此期间请发射干扰弹（{key}）。"
+    },
+    "evade_sending_quantum": {
+      "ht": "",
+      "at": "正在退出量子…"
+    },
+    "evade_sending_power": {
+      "ht": "",
+      "at": "现在发射干扰弹（{key}）。马上关闭电源…"
     }
   }
 }

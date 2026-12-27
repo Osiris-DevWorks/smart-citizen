@@ -30,11 +30,13 @@ from src.gui.overlay_tab_widgets import (
     BUTTON_WIDTH, CHECK_TEXT_INDENT, BigPicture, FoldBox, ScreenPicture, TabletViewBox,
     WatchedMineralsDialog, edge_color, icon_pixmap, on_light, watch_name,
 )
+from src.gui.citizens_watch_box import WatchSettings
 from src.gui.sco_detach import screen_label
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_preview import PictureDrawer
 from src.gui.sco_overlay import (
     ALERTS, COCKPIT_FOR, CONTROLS_TAB, LAYOUTS_TAB, MINERALS, SAMPLE_SECONDS, SECTION_ICONS,
+    WATCH_TAB,
 )
 from src.gui.sco_telemetry import (
     STATUS_LIVE, STATUS_MESSAGES, STATUS_NO_FEED, STATUS_OFF, STATUS_REFUSED, STATUS_UNREADABLE,
@@ -441,6 +443,8 @@ class OverlayTab(QWidget):
     # The Preview picture's own drawer (``sco_preview``), for MainWindow to fill with
     # what the player's lists.
     fill_wanted = pyqtSignal(object)
+    # Citizen's Watch's settings changed (sharing, alerts, severity).
+    watch_changed = pyqtSignal()
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -506,6 +510,9 @@ class OverlayTab(QWidget):
         folds.addWidget(self._layouts_box, 1, Qt.AlignmentFlag.AlignTop)
         self._battlestations_box = self._build_battlestations_box()
         folds.addWidget(self._battlestations_box, 1, Qt.AlignmentFlag.AlignTop)
+        # Citizen's Watch (own branch), beside them.
+        self._watch_box = self._build_watch_box()
+        folds.addWidget(self._watch_box, 1, Qt.AlignmentFlag.AlignTop)
         self._page.addLayout(folds)
         self._page.addStretch()
 
@@ -531,10 +538,13 @@ class OverlayTab(QWidget):
         for box, key in ((self._shows_box, "shows_group"), (self._alerts_box, "alerts_group"),
                          (self._looks_box, "looks_group"), (self._telemetry_box, "telemetry_group"),
                          (self._layouts_box, "layouts_group"),
-                         (self._battlestations_box, "battlestations_group")):
+                         (self._battlestations_box, "battlestations_group"),
+                         (self._watch_box, "watch_group")):
             box.setTitle(tr(f"overlay.{key}"))
         self._battlestations_hint.setText(tr("overlay.battlestations_hint"))
         self._show_battlestations()
+        self.watch_settings.retranslate_ui()
+        self._watch_box.set_summary(self.watch_settings.summary())
         self.tablet_box.retranslate_ui()
         for name, check in self._checks.items():
             page = name.removeprefix(DRAWER_SECTION_PREFIX) if name in PAGE_SWITCHES else ""
@@ -643,7 +653,7 @@ class OverlayTab(QWidget):
             f"QLineEdit {{ border: 1px solid {edge}; border-radius: 3px; padding: 3px 6px; }}"
             f" QLineEdit:focus {{ border-color: {get_title_color()}; }}")
         for fold in (self._telemetry_box, self.tablet_box, self._layouts_box,
-                     self._battlestations_box):
+                     self._battlestations_box, self._watch_box):
             fold.refresh_styles()
         warning = self._shade(WARNING_COLOR)
         self._status_warning.setStyleSheet(f"font-size: 12px; color: {warning};")
@@ -904,8 +914,10 @@ class OverlayTab(QWidget):
         self._add_result_place_row(grid)
         self._add_row(grid, AppSettings.SCO_DRAWER)
         for name in (*SECTION_ICONS, LAYOUTS_TAB):
-            if name in PAGES:
-                continue                        # under Enable tablet tabs on overlay
+            # The pages are under Enable tablet tabs on overlay, and Citizen's
+            # Watch is in its own box.
+            if name in PAGES or name == WATCH_TAB:
+                continue
             self._add_row(grid, DRAWER_SECTION_PREFIX + name,
                           self._tab_controls(name) if name != LAYOUTS_TAB else None,
                           inset=TAB_INSET)
@@ -1289,7 +1301,7 @@ class OverlayTab(QWidget):
             if self._is_on(DRAWER_SECTION_PREFIX + name)
             and (name != CONTROLS_TAB or self._game_controls.isChecked())
             and name not in (COCKPIT_FOR if advanced else PAGES)
-            and not (name in SECTION_ICONS
+            and not (name in SECTION_ICONS and DRAWER_SECTION_PREFIX + name in self._places
                      and self._places[DRAWER_SECTION_PREFIX + name].currentData())]
         pictures = [self._picture]
         if self._big_picture is not None and self._big_picture.isVisible():
@@ -1771,6 +1783,29 @@ class OverlayTab(QWidget):
             self.battlestations_cancel_requested.emit()
         else:
             self.battlestations_link_requested.emit()
+
+    # -- Citizen's Watch (own branch) ------------------------------------------
+
+    def _build_watch_box(self) -> FoldBox:
+        """The Citizen's Watch tab's switch and place, then its settings."""
+        box = FoldBox()
+        line = QHBoxLayout()
+        check = self._new_switch(DRAWER_SECTION_PREFIX + WATCH_TAB)
+        _bold(check)
+        line.addWidget(check, 1)
+        line.addWidget(self._tab_controls(WATCH_TAB))
+        box.rows.addLayout(line)
+        self.watch_settings = WatchSettings()
+        self.watch_settings.changed.connect(self.watch_changed)
+        self.watch_settings.changed.connect(
+            lambda: self._watch_box.set_summary(self.watch_settings.summary()))
+        box.rows.addWidget(self.watch_settings)
+        return box
+
+    def set_watch_sent(self, count: int) -> None:
+        """How many reports this session sent (MainWindow)."""
+        self.watch_settings.set_sent(count)
+        self._watch_box.set_summary(self.watch_settings.summary())
 
     # -- saved layouts (#631) ------------------------------------------------
 

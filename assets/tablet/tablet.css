@@ -209,6 +209,7 @@ input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); 
 .safeStep.now { border-color: #FF5C5C; background: #FF5C5C; color: #fff; cursor: pointer;
   animation: safeRing 1.1s ease-out infinite; }
 .safeStep.now:disabled { opacity: 0.6; }
+.safeEvade { width: 100%; min-height: 96px; margin-bottom: 12px; font-size: 22px; }
 .safeStep.wait { border-color: #FF5C5C; color: #FF5C5C; animation: safeRing 1.1s ease-out infinite; }
 .safeStep.done { border-color: #5CFF8A; color: #5CFF8A; }
 .safePanel .safeKey { min-height: 96px; }

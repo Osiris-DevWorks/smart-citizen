@@ -17,7 +17,8 @@ pytestmark = pytest.mark.unit
 # The drawer tabs new in 4.0.0 start off; 3.0.1's stay on.
 NEW_IN_4_0_0 = ("finder", "commodity", "ship", "player", "info")
 # So does Controls (4.1.0), until Enable game controls turns it on.
-OFF_BY_DEFAULT = NEW_IN_4_0_0 + ("controls",)
+# Citizen's Watch (own branch) starts off too, as every new tab.
+OFF_BY_DEFAULT = NEW_IN_4_0_0 + ("controls", "watch")
 FROM_3_0_1 = ("minerals", "crafting")
 # Layouts (#631) was always shown before its switch (#646), so it starts on. So do
 # the cockpit's pages (4.1.0), which show with Enable tablet tabs on overlay on.
@@ -77,7 +78,7 @@ def test_the_wheel_scrolls_the_tab_over_every_drop_down(qapp, json_backend, tmp_
 
     from src.gui.combo_box import NoScrollComboBox
     combos = OverlayTab().findChildren(QComboBox)
-    assert len(combos) == 20 and all(isinstance(c, NoScrollComboBox) for c in combos)
+    assert len(combos) == 24 and all(isinstance(c, NoScrollComboBox) for c in combos)
 
 
 def test_option_defaults_reach_settings_backups(json_backend):
@@ -510,12 +511,15 @@ def test_every_option_sits_in_its_titled_box(qapp, json_backend, tmp_path):
     two folded sections."""
     tab = OverlayTab()
     boxes = {"shows": tab._shows_box, "alerts": tab._alerts_box, "looks": tab._looks_box,
-             "telemetry": tab._telemetry_box, "layouts": tab._layouts_box}
+             "telemetry": tab._telemetry_box, "layouts": tab._layouts_box,
+             "watch": tab._watch_box}
     assert [box.title() for box in boxes.values()] == [
-        "Overlay features", "Target minerals", "Preview", "Game telemetry", "Saved layouts"]
+        "Overlay features", "Target minerals", "Preview", "Game telemetry", "Saved layouts",
+        "Citizen's Watch"]
     for name, check in tab._checks.items():
         home = ("alerts" if name.startswith("alert_") else
-                "telemetry" if name in PAGE_SWITCHES else "shows")
+                "telemetry" if name in PAGE_SWITCHES else
+                "watch" if name == "drawer_watch" else "shows")
         assert boxes[home].isAncestorOf(check), name
         if name in tab._places:
             assert boxes[home].isAncestorOf(tab._places[name]), name

@@ -6,9 +6,11 @@ Telemetry Actions in the game. The SDK's licence allows "documented commands
 that the player deliberately initiates" and never an action triggered by
 telemetry, so this module and ``game_controls`` (the Controls tab, 4.1.0)
 are the only places Smart Citizen names the call. This one sends only the
-actions in ``ALLOWED_ACTIONS``, and only ``send_action`` sends one: a tablet's Exit Quantum or Power Off button, one press one action
-(``MainWindow._on_safe_step_pressed``). Nothing here runs on a timer or on
-what the telemetry says, and nothing is a key press: the game does the action
+actions in ``ALLOWED_ACTIONS``, and only ``send_action`` sends one: a
+tablet's Exit Quantum or Power Off button, one press one action. On the
+Citizen's Watch branch only, the tablets' Evade Interdiction button sends
+both from one tap, ``EVADE_GAP_S`` apart (``safe_citizen._EvadeTask``).
+Nothing here runs on what the telemetry says, and nothing is a key press: the game does the action
 itself, with no input sent to Windows. ``tests/test_sc_telemetry.py`` fails
 on any other module that names the call, or on another action here.
 """

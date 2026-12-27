@@ -137,9 +137,11 @@ def test_what_starts_it(tab):
 # -- what shows in game ---------------------------------------------------------------
 
 def test_a_row_for_everything_that_shows(tab):
-    # The cockpit's pages have theirs under Enable tablet tabs on overlay.
+    # The cockpit's pages have theirs under Enable tablet tabs on overlay, and
+    # Citizen's Watch in its own box.
     rows = ["scan_decoder", "drawer", *(PREFIX + name for name in (*SECTION_ICONS, LAYOUTS_TAB)
-                                        if name not in PAGES), "live_blueprint_watch"]
+                                        if name not in (*PAGES, "watch")),
+            "live_blueprint_watch"]
     assert list(tab._abouts) == rows
     for name in rows:
         check, about = tab._checks[name], tab._abouts[name]
@@ -1058,7 +1060,7 @@ def test_nothing_is_cut_in_any_language(tab, language):
     area = tab.findChild(QScrollArea)
     combos = tab.findChildren(QComboBox)
     buttons = [b for b in tab.findChildren(QPushButton) if b.text()]
-    assert len(combos) == 20 and len(buttons) > 15
+    assert len(combos) == 24 and len(buttons) > 15
     for width in (2600, 1900, 300, 0):
         if width == 0:                        # what it needs, as it stacks at 300
             width = area.widget().minimumSizeHint().width() + 20

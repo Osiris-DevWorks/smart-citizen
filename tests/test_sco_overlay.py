@@ -797,7 +797,7 @@ def test_sections_follow_the_options(qapp):
     overlay.set_options({f"drawer_{name}": name not in ("minerals", *PAGES)
                          for name in SECTION_ICONS})
     assert overlay.drawer._handle.sections == [
-        "crafting", "finder", "commodity", "ship", "controls", "player", "info",
+        "crafting", "finder", "commodity", "watch", "ship", "controls", "player", "info",
         "layouts"]
     # Switching off the open section closes the drawer.
     assert not overlay.drawer._panel.isVisibleTo(overlay.drawer)

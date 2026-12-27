@@ -258,6 +258,15 @@
     } else {
       panel.append(safeEl("h3", "", next.title));
       panel.append(safeEl("p", "safeMsg", next.message));
+      if (next.evade) {
+        // One tap: Exit Quantum, a pause for the player's noise key, Power Off.
+        const evade = safeEl("button", "safeStep now safeEvade");
+        evade.type = "button";
+        evade.disabled = next.sending;
+        evade.addEventListener("click", () => send(next.tab, next.evade.path, "press"));
+        evade.append(safeEl("span", "", next.evade.label), safeEl("small", "", next.evade.tip));
+        panel.append(evade);
+      }
       const steps = safeEl("div", "safeSteps");
       for (const step of next.steps) {
         const live = step.state === "now" && step.button;

@@ -4395,7 +4395,8 @@ class TestATablet:
         """Its tabs in the drawer's words, and the drawer's own tabs after them."""
         meta = tablet.view.meta()
         names = [tab["name"] for tab in meta["tabs"]]
-        assert names == [*PAGES, "minerals", "crafting", "finder", "commodity", "info"]
+        assert names == [*PAGES, "minerals", "crafting", "finder", "commodity", "watch",
+                         "info"]
         assert [tab["label"] for tab in meta["tabs"]][:5] == [
             "Flight", "Mining", "Salvage", "On foot", "Minerals"]
         assert meta["texts"]["follow"] == "Auto switch"

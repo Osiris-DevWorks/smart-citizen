@@ -858,6 +858,8 @@ class AppSettings:
         SCO_DRAWER_SECTION_PREFIX + "crafting":   ("sco/drawer_crafting", True),
         SCO_DRAWER_SECTION_PREFIX + "finder":     ("sco/drawer_finder", False),
         SCO_DRAWER_SECTION_PREFIX + "commodity":  ("sco/drawer_commodity", False),
+        # Citizen's Watch (own branch): off, as every new tab.
+        SCO_DRAWER_SECTION_PREFIX + "watch":      ("sco/drawer_watch", False),
         # The Layouts tab (#631) is no section and never detaches; its switch
         # starts on, as it was always shown before it had one (#646).
         SCO_DRAWER_SECTION_PREFIX + "layouts":    ("sco/drawer_layouts", True),
@@ -1012,6 +1014,16 @@ class AppSettings:
     # searched, where the player is, their ship and wallet, the hold switch,
     # the filters and the sort. User data, like the order.
     SCO_COMMODITY = "sco/commodity"
+    # Citizen's Watch (crowdsourced danger map, own branch), one JSON object:
+    # sharing reports, the severity mode and its Custom values, the two
+    # alerts, the time range and Players only (CITIZENS_WATCH_DEFAULTS).
+    CITIZENS_WATCH = "sco/citizens_watch"
+    CITIZENS_WATCH_DEFAULTS = {
+        "share": False, "severity": "auto",
+        "custom": {"fade": 0.1, "medium_at": 2.0, "high_at": 4.0, "quiet_after_min": 30.0},
+        "alert_quantum": "high", "alert_here": "medium", "range_min": 60,
+        "players_only": False, "sub_tab": "map",
+    }
     # The SCO Minerals > Resolver sub-tab's choices (5.0.0), one JSON object: the
     # rock typed in, the gadget, the ship picked, whether active modules count
     # as on, and each ship's own loadout. User data, like the order.
@@ -1143,6 +1155,7 @@ class AppSettings:
         "owned_items",
         SCO_ORDER,
         SCO_COMMODITY,
+        CITIZENS_WATCH,
         SCO_MINING,
         DEFAULT_BLUEPRINTS_SEED,
         "tutorial_completed_version",
@@ -2585,6 +2598,39 @@ class AppSettings:
         import json
         AppSettings.settings().setValue(AppSettings.SCO_COMMODITY, json.dumps(dict(state)))
         AppSettings.settings().sync()
+
+    @staticmethod
+    def get_citizens_watch() -> dict:
+        """Citizen's Watch's choices, each one its default when unset or
+        unreadable (CITIZENS_WATCH_DEFAULTS)."""
+        import copy
+        import json
+        out = copy.deepcopy(AppSettings.CITIZENS_WATCH_DEFAULTS)
+        raw = AppSettings.settings().value(AppSettings.CITIZENS_WATCH, "", type=str)
+        try:
+            state = json.loads(raw) if raw else {}
+        except (ValueError, TypeError):
+            state = {}
+        if isinstance(state, dict):
+            for key, default in out.items():
+                value = state.get(key)
+                if isinstance(default, dict) and isinstance(value, dict):
+                    for name in default:
+                        if isinstance(value.get(name), (int, float)):
+                            default[name] = float(value[name])
+                elif value is not None and isinstance(value, type(default)):
+                    out[key] = value
+        return out
+
+    @staticmethod
+    def set_citizens_watch(**changes) -> dict:
+        """Change some of Citizen's Watch's choices; returns them all."""
+        import json
+        state = AppSettings.get_citizens_watch()
+        state.update({k: v for k, v in changes.items() if k in state})
+        AppSettings.settings().setValue(AppSettings.CITIZENS_WATCH, json.dumps(state))
+        AppSettings.settings().sync()
+        return state
 
     @staticmethod
     def get_sco_mining() -> dict:

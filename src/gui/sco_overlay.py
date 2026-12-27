@@ -88,6 +88,7 @@ from src.gui.sco_cockpit import (
 from src.gui.sco_cockpit_page import FOLLOW, READINGS, CockpitPage
 from src.gui.sco_controls import ControlsSection, controls_icon
 from src.gui.sco_commodity import NO_DISTANCE, CommoditySection
+from src.gui.sco_watch import WatchSection, watch_icon
 from src.gui.sco_commodity import _gm as _gm_text
 from src.gui.sco_icons import icon_path
 from src.gui.sco_scale import DrawerTree, ListColumns, TreeColumns, scale_of
@@ -288,6 +289,11 @@ LEFT, RIGHT, TOP, BOTTOM = "left", "right", "top", "bottom"
 LAYOUTS_TAB = "layouts"
 # The tab that can show a scan's result (#746).
 MINERALS = "minerals"
+# Citizen's Watch (own branch, sco_watch), and where on the game's screen
+# its warnings show (a share of the height from the top) and for how long.
+WATCH_TAB = "watch"
+WATCH_ALERT_AT = 0.16
+WATCH_ALERT_MS = 8000
 # The Controls tab (4.1.0): the one that sends the game something.
 CONTROLS_TAB = "controls"
 # The tabs that the cockpit's pages are there for: on a tablet, and with Enable
@@ -1318,6 +1324,8 @@ SECTION_ICONS = {
     "crafting": _crafting_icon,
     "finder": _finder_icon,
     "commodity": _commodity_icon,
+    # Citizen's Watch (own branch): where players on this shard were attacked.
+    WATCH_TAB: watch_icon,
     # The game telemetry tabs (#636), icons in sco_telemetry.
     "ship": ship_icon,
     # A few of the ship's controls (4.1.0), while Enable game controls is on.
@@ -1710,6 +1718,8 @@ class BlueprintDrawer(QWidget):
     # The Commodity section asks for prices (True: the player's Refresh) and
     # for distances between UEX terminals (a set of pairs).
     commodity_refresh_requested = pyqtSignal(bool)
+    # Citizen's Watch wants its map (shown, or a tablet opened it).
+    watch_refresh_requested = pyqtSignal()
     commodity_distances_wanted = pyqtSignal(object)
     # The terminal pairs the Item Finder's Nearest sort needs (#652).
     finder_distances_wanted = pyqtSignal(object)
@@ -1884,6 +1894,10 @@ class BlueprintDrawer(QWidget):
         self._commodity.distances_wanted.connect(self.commodity_distances_wanted)
         self._commodity.here_changed.connect(self._on_finder_here_changed)
 
+        # Citizen's Watch (own branch): the danger map MainWindow fetches.
+        self._watch = WatchSection()
+        self._watch.refresh_requested.connect(self.watch_refresh_requested)
+
         # Ship, Player and Info (#636): the game's telemetry feed, which
         # MainWindow hands them (ship, player, info).
         self._ship = ShipSection()
@@ -1927,7 +1941,8 @@ class BlueprintDrawer(QWidget):
         self._sections = QStackedWidget(self._panel)
         self._section_pages = {
             MINERALS: minerals_page, "crafting": crafting_page, "finder": finder_page,
-            "commodity": self._commodity, "ship": self._ship, CONTROLS_TAB: self._controls,
+            "commodity": self._commodity, WATCH_TAB: self._watch, "ship": self._ship,
+            CONTROLS_TAB: self._controls,
             "player": self._player, **self._cockpit, "info": self._info}
         # Layouts (#631): the saved layouts of the detached tabs, always the
         # last tab. Imported here because sco_detach imports this module.
@@ -2040,6 +2055,7 @@ class BlueprintDrawer(QWidget):
         self._order.retranslate_ui()
         self._render_finder()
         self._commodity.retranslate_ui()
+        self._watch.retranslate_ui()
         for section in self._fed_sections:
             section.retranslate_ui()
         self._draw_afresh()
@@ -2849,6 +2865,10 @@ class BlueprintDrawer(QWidget):
     @property
     def commodity(self) -> "CommoditySection":
         return self._commodity
+
+    @property
+    def watch(self) -> "WatchSection":
+        return self._watch
 
     @property
     def ship(self) -> ShipSection:
@@ -3935,6 +3955,20 @@ class ScoOverlay(QObject):
 
     def is_running(self) -> bool:
         return self._running
+
+    def show_watch_alert(self, text: str) -> None:
+        """A Citizen's Watch warning (own branch): on the signature label, near
+        the top of the game's screen, with the alerts the player chose for a
+        target (glow, flash, colour, bigger text, sound). A scan that comes in
+        meanwhile takes the label back."""
+        if not self._running:
+            return
+        screen = (self._screen or QGuiApplication.primaryScreen()).geometry()
+        anchor = QPoint(screen.center().x(), screen.top() + round(screen.height() * WATCH_ALERT_AT))
+        self.label.show_text(text, anchor, watched=True, hold_ms=WATCH_ALERT_MS)
+        self.label.flash()
+        if self._sound_alert:
+            play_alert_sound(self._alert_sound)
 
     # -- a sample of it (4.0.1) ------------------------------------------------
 

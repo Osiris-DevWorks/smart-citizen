@@ -6013,6 +6013,150 @@
     "loadout_alpha": {
       "ht": "",
       "at": "{alpha} альфа"
+    },
+    "section_watch": {
+      "ht": "",
+      "at": "Citizen's Watch"
+    },
+    "watch_tab_map": {
+      "ht": "",
+      "at": "Карта"
+    },
+    "watch_tab_list": {
+      "ht": "",
+      "at": "Список"
+    },
+    "watch_range_30": {
+      "ht": "",
+      "at": "Последние 30 минут"
+    },
+    "watch_range_60": {
+      "ht": "",
+      "at": "Последний час"
+    },
+    "watch_range_180": {
+      "ht": "",
+      "at": "Последние 3 часа"
+    },
+    "watch_range_1440": {
+      "ht": "",
+      "at": "Последние 24 часа"
+    },
+    "watch_players_only": {
+      "ht": "",
+      "at": "Только игроки"
+    },
+    "watch_players_only_tip": {
+      "ht": "",
+      "at": "Показывать только атаки других игроков, без NPC."
+    },
+    "watch_back": {
+      "ht": "",
+      "at": "Назад"
+    },
+    "watch_legend": {
+      "ht": "",
+      "at": "Зелёный: спокойно. Жёлтый: низкая. Оранжевый: средняя. Красный: высокая."
+    },
+    "watch_col_place": {
+      "ht": "",
+      "at": "Место"
+    },
+    "watch_col_level": {
+      "ht": "",
+      "at": "Уровень"
+    },
+    "watch_col_score": {
+      "ht": "",
+      "at": "Опасность"
+    },
+    "watch_level_quiet": {
+      "ht": "",
+      "at": "Спокойно"
+    },
+    "watch_level_low": {
+      "ht": "",
+      "at": "Низкая"
+    },
+    "watch_level_medium": {
+      "ht": "",
+      "at": "Средняя"
+    },
+    "watch_level_high": {
+      "ht": "",
+      "at": "Высокая"
+    },
+    "watch_place_line": {
+      "ht": "",
+      "at": "{place}: {level}, опасность {score}"
+    },
+    "watch_attacks": {
+      "ht": "",
+      "at": "Атак: {n}, последняя {ago} назад"
+    },
+    "watch_no_attacks": {
+      "ht": "",
+      "at": "Нет атак за это время"
+    },
+    "watch_ships": {
+      "ht": "",
+      "at": "Подбитые корабли: {ships}"
+    },
+    "watch_unconfirmed": {
+      "ht": "",
+      "at": "Не подтверждено: большинство сообщений пришло из одной сети."
+    },
+    "watch_minutes": {
+      "ht": "",
+      "at": "{n} мин"
+    },
+    "watch_hours": {
+      "ht": "",
+      "at": "{n} ч"
+    },
+    "watch_shard": {
+      "ht": "",
+      "at": "Ваш шард: {shard}. Другие шарды скрыты."
+    },
+    "watch_no_shard": {
+      "ht": "",
+      "at": "Ваш шард пока неизвестен. Он читается из Game.log, когда вы заходите на сервер."
+    },
+    "watch_paused": {
+      "ht": "",
+      "at": "Citizen's Watch сейчас на паузе."
+    },
+    "watch_unavailable": {
+      "ht": "",
+      "at": "Citizen's Watch сейчас недоступен."
+    },
+    "watch_loading": {
+      "ht": "",
+      "at": "Загрузка карты..."
+    },
+    "watch_updated": {
+      "ht": "",
+      "at": "Обновлено {ago} назад."
+    },
+    "watch_no_reports": {
+      "ht": "",
+      "at": "На вашем шарде нет сообщений"
+    },
+    "watch_you_are_here": {
+      "ht": "",
+      "at": "{place} (вы)"
+    },
+    "watch_alert_quantum": {
+      "ht": "",
+      "at": "Опасность впереди: {place}"
+    },
+    "watch_alert_here": {
+      "ht": "",
+      "at": "Опасность здесь: {place}"
+    },
+    "watch_alert_line": {
+      "ht": "",
+      "at": "{level}, опасность {score}"
     }
   },
   "overlay": {
@@ -6879,6 +7023,102 @@
     "tablet_waiting": {
       "ht": "",
       "at": "Включено. Страница для планшета запустится вместе с оверлеем."
+    },
+    "drawer_watch": {
+      "ht": "",
+      "at": "Показывать вкладку Citizen's Watch"
+    },
+    "drawer_watch_about": {
+      "ht": "",
+      "at": "Где атаковали игроков на вашем шарде"
+    },
+    "drawer_watch_hint": {
+      "ht": "",
+      "at": "Карта и список мест, где игроков Smart Citizen на вашем шарде недавно атаковали игроки или NPC. Данные приходят с сервера Citizen's Watch через интернет."
+    },
+    "watch_group": {
+      "ht": "",
+      "at": "Citizen's Watch"
+    },
+    "watch_share": {
+      "ht": "",
+      "at": "Делиться сообщениями о попаданиях и смертях (анонимно)"
+    },
+    "watch_share_hint": {
+      "ht": "",
+      "at": "Нужна телеметрия игры. Отправляет, где вас атаковали, был ли нападавший игроком или NPC, и тип вашего корабля. Никогда не отправляет ваше имя, имя нападавшего, ваши деньги или контракт."
+    },
+    "watch_alert_quantum": {
+      "ht": "",
+      "at": "Предупреждать при квантовом прыжке к месту с уровнем"
+    },
+    "watch_alert_here": {
+      "ht": "",
+      "at": "Предупреждать, когда моё место достигнет"
+    },
+    "watch_alert_high": {
+      "ht": "",
+      "at": "Высокая"
+    },
+    "watch_alert_medium": {
+      "ht": "",
+      "at": "Средняя и выше"
+    },
+    "watch_alert_low": {
+      "ht": "",
+      "at": "Низкая и выше"
+    },
+    "watch_alert_off": {
+      "ht": "",
+      "at": "Выкл."
+    },
+    "watch_severity": {
+      "ht": "",
+      "at": "Строгость"
+    },
+    "watch_severity_auto": {
+      "ht": "",
+      "at": "Авто"
+    },
+    "watch_severity_default": {
+      "ht": "",
+      "at": "По умолчанию"
+    },
+    "watch_severity_custom": {
+      "ht": "",
+      "at": "Своя"
+    },
+    "watch_severity_hint": {
+      "ht": "",
+      "at": "Авто: настраивается Smart Citizen по реальным сообщениям. По умолчанию: фиксированные стандартные значения. Своя: задайте свои значения ниже."
+    },
+    "watch_fade": {
+      "ht": "",
+      "at": "Спад в минуту"
+    },
+    "watch_medium_at": {
+      "ht": "",
+      "at": "Средняя от"
+    },
+    "watch_high_at": {
+      "ht": "",
+      "at": "Высокая от"
+    },
+    "watch_quiet_after": {
+      "ht": "",
+      "at": "Спокойно через (минуты)"
+    },
+    "watch_sent": {
+      "ht": "",
+      "at": "Сообщений отправлено за сеанс: {n}"
+    },
+    "watch_summary_on": {
+      "ht": "",
+      "at": "Обмен включён, отправлено {n}"
+    },
+    "watch_summary_off": {
+      "ht": "",
+      "at": "Обмен выключен"
     }
   },
   "tutorial": {
@@ -7599,6 +7839,22 @@
     "action_failed": {
       "ht": "",
       "at": "Игра не смогла это сделать."
+    },
+    "evade_button": {
+      "ht": "",
+      "at": "Уйти от перехвата"
+    },
+    "evade_tip": {
+      "ht": "",
+      "at": "Выходит из кванта, затем через {seconds} с отключает питание. Между ними выпустите помехи ({key})."
+    },
+    "evade_sending_quantum": {
+      "ht": "",
+      "at": "Выход из кванта…"
+    },
+    "evade_sending_power": {
+      "ht": "",
+      "at": "Выпустите помехи сейчас ({key}). Питание скоро отключится…"
     }
   }
 }

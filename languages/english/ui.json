@@ -6013,6 +6013,150 @@
     "loadout_alpha": {
       "ht": "{alpha} alpha",
       "at": ""
+    },
+    "section_watch": {
+      "ht": "Citizen's Watch",
+      "at": ""
+    },
+    "watch_tab_map": {
+      "ht": "Map",
+      "at": ""
+    },
+    "watch_tab_list": {
+      "ht": "List",
+      "at": ""
+    },
+    "watch_range_30": {
+      "ht": "Last 30 minutes",
+      "at": ""
+    },
+    "watch_range_60": {
+      "ht": "Last hour",
+      "at": ""
+    },
+    "watch_range_180": {
+      "ht": "Last 3 hours",
+      "at": ""
+    },
+    "watch_range_1440": {
+      "ht": "Last 24 hours",
+      "at": ""
+    },
+    "watch_players_only": {
+      "ht": "Players only",
+      "at": ""
+    },
+    "watch_players_only_tip": {
+      "ht": "Show only attacks by other players, not by NPCs.",
+      "at": ""
+    },
+    "watch_back": {
+      "ht": "Back",
+      "at": ""
+    },
+    "watch_legend": {
+      "ht": "Green: quiet. Yellow: low. Orange: medium. Red: high.",
+      "at": ""
+    },
+    "watch_col_place": {
+      "ht": "Place",
+      "at": ""
+    },
+    "watch_col_level": {
+      "ht": "Level",
+      "at": ""
+    },
+    "watch_col_score": {
+      "ht": "Danger",
+      "at": ""
+    },
+    "watch_level_quiet": {
+      "ht": "Quiet",
+      "at": ""
+    },
+    "watch_level_low": {
+      "ht": "Low",
+      "at": ""
+    },
+    "watch_level_medium": {
+      "ht": "Medium",
+      "at": ""
+    },
+    "watch_level_high": {
+      "ht": "High",
+      "at": ""
+    },
+    "watch_place_line": {
+      "ht": "{place}: {level}, danger {score}",
+      "at": ""
+    },
+    "watch_attacks": {
+      "ht": "{n} attacks, last {ago} ago",
+      "at": ""
+    },
+    "watch_no_attacks": {
+      "ht": "No attacks in this time",
+      "at": ""
+    },
+    "watch_ships": {
+      "ht": "Ships hit: {ships}",
+      "at": ""
+    },
+    "watch_unconfirmed": {
+      "ht": "Unconfirmed: most reports come from one network.",
+      "at": ""
+    },
+    "watch_minutes": {
+      "ht": "{n} min",
+      "at": ""
+    },
+    "watch_hours": {
+      "ht": "{n} h",
+      "at": ""
+    },
+    "watch_shard": {
+      "ht": "Your shard: {shard}. Other shards are hidden.",
+      "at": ""
+    },
+    "watch_no_shard": {
+      "ht": "Your shard isn't known yet. It's read from Game.log when you join a server.",
+      "at": ""
+    },
+    "watch_paused": {
+      "ht": "Citizen's Watch is paused for now.",
+      "at": ""
+    },
+    "watch_unavailable": {
+      "ht": "Citizen's Watch can't be reached right now.",
+      "at": ""
+    },
+    "watch_loading": {
+      "ht": "Loading the map...",
+      "at": ""
+    },
+    "watch_updated": {
+      "ht": "Updated {ago} ago.",
+      "at": ""
+    },
+    "watch_no_reports": {
+      "ht": "No reports on your shard",
+      "at": ""
+    },
+    "watch_you_are_here": {
+      "ht": "{place} (you)",
+      "at": ""
+    },
+    "watch_alert_quantum": {
+      "ht": "Danger ahead: {place}",
+      "at": ""
+    },
+    "watch_alert_here": {
+      "ht": "Danger here: {place}",
+      "at": ""
+    },
+    "watch_alert_line": {
+      "ht": "{level}, danger {score}",
+      "at": ""
     }
   },
   "overlay": {
@@ -6879,6 +7023,102 @@
     "tablet_waiting": {
       "ht": "On. The tablet page starts with the overlay.",
       "at": ""
+    },
+    "drawer_watch": {
+      "ht": "Show the Citizen's Watch tab",
+      "at": ""
+    },
+    "drawer_watch_about": {
+      "ht": "Where players on your shard were attacked",
+      "at": ""
+    },
+    "drawer_watch_hint": {
+      "ht": "A map and list of places where Smart Citizen players on your shard were attacked lately, by players or NPCs. Data comes from the Citizen's Watch server over the internet.",
+      "at": ""
+    },
+    "watch_group": {
+      "ht": "Citizen's Watch",
+      "at": ""
+    },
+    "watch_share": {
+      "ht": "Share hit and death reports (anonymous)",
+      "at": ""
+    },
+    "watch_share_hint": {
+      "ht": "Needs game telemetry. Sends where you were attacked, whether the attacker was a player or an NPC, and your ship type. It never sends your name, the attacker's name, your wallet or your contract.",
+      "at": ""
+    },
+    "watch_alert_quantum": {
+      "ht": "Alert when I quantum toward a place at",
+      "at": ""
+    },
+    "watch_alert_here": {
+      "ht": "Alert when the place I'm in reaches",
+      "at": ""
+    },
+    "watch_alert_high": {
+      "ht": "High",
+      "at": ""
+    },
+    "watch_alert_medium": {
+      "ht": "Medium or higher",
+      "at": ""
+    },
+    "watch_alert_low": {
+      "ht": "Low or higher",
+      "at": ""
+    },
+    "watch_alert_off": {
+      "ht": "Off",
+      "at": ""
+    },
+    "watch_severity": {
+      "ht": "Severity",
+      "at": ""
+    },
+    "watch_severity_auto": {
+      "ht": "Auto",
+      "at": ""
+    },
+    "watch_severity_default": {
+      "ht": "Default",
+      "at": ""
+    },
+    "watch_severity_custom": {
+      "ht": "Custom",
+      "at": ""
+    },
+    "watch_severity_hint": {
+      "ht": "Auto: tuned by Smart Citizen from real reports. Default: fixed standard values. Custom: set your own below.",
+      "at": ""
+    },
+    "watch_fade": {
+      "ht": "Fade a minute",
+      "at": ""
+    },
+    "watch_medium_at": {
+      "ht": "Medium at",
+      "at": ""
+    },
+    "watch_high_at": {
+      "ht": "High at",
+      "at": ""
+    },
+    "watch_quiet_after": {
+      "ht": "Quiet after (minutes)",
+      "at": ""
+    },
+    "watch_sent": {
+      "ht": "Reports sent this session: {n}",
+      "at": ""
+    },
+    "watch_summary_on": {
+      "ht": "Sharing on, {n} sent",
+      "at": ""
+    },
+    "watch_summary_off": {
+      "ht": "Sharing off",
+      "at": ""
     }
   },
   "shader_cache": {
@@ -7362,6 +7602,22 @@
     },
     "action_failed": {
       "ht": "The game could not do it.",
+      "at": ""
+    },
+    "evade_button": {
+      "ht": "Evade Interdiction",
+      "at": ""
+    },
+    "evade_tip": {
+      "ht": "Exits quantum, then powers off {seconds} seconds later. Press your noise key ({key}) in between.",
+      "at": ""
+    },
+    "evade_sending_quantum": {
+      "ht": "Exiting quantum…",
+      "at": ""
+    },
+    "evade_sending_power": {
+      "ht": "Press your noise key ({key}) now. Powering off in a moment…",
       "at": ""
     }
   }

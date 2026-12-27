@@ -30,7 +30,7 @@ from src.utils.tablet_server import GOODBYE_S
 from tests.event_loop import pump_until
 
 # The drawer's tabs that a tablet has as they stand.
-TABS = ["minerals", "crafting", "finder", "commodity", "info"]
+TABS = ["minerals", "crafting", "finder", "commodity", "watch", "info"]
 
 
 def _meta():

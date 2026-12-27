@@ -6249,6 +6249,150 @@
     "loadout_alpha": {
       "ht": "",
       "at": "{alpha} alfa"
+    },
+    "section_watch": {
+      "ht": "",
+      "at": "Citizen's Watch"
+    },
+    "watch_tab_map": {
+      "ht": "",
+      "at": "Harita"
+    },
+    "watch_tab_list": {
+      "ht": "",
+      "at": "Liste"
+    },
+    "watch_range_30": {
+      "ht": "",
+      "at": "Son 30 dakika"
+    },
+    "watch_range_60": {
+      "ht": "",
+      "at": "Son 1 saat"
+    },
+    "watch_range_180": {
+      "ht": "",
+      "at": "Son 3 saat"
+    },
+    "watch_range_1440": {
+      "ht": "",
+      "at": "Son 24 saat"
+    },
+    "watch_players_only": {
+      "ht": "",
+      "at": "Yalnızca oyuncular"
+    },
+    "watch_players_only_tip": {
+      "ht": "",
+      "at": "Yalnızca diğer oyuncuların saldırılarını göster, NPC'lerinkini değil."
+    },
+    "watch_back": {
+      "ht": "",
+      "at": "Geri"
+    },
+    "watch_legend": {
+      "ht": "",
+      "at": "Yeşil: sakin. Sarı: düşük. Turuncu: orta. Kırmızı: yüksek."
+    },
+    "watch_col_place": {
+      "ht": "",
+      "at": "Yer"
+    },
+    "watch_col_level": {
+      "ht": "",
+      "at": "Seviye"
+    },
+    "watch_col_score": {
+      "ht": "",
+      "at": "Tehlike"
+    },
+    "watch_level_quiet": {
+      "ht": "",
+      "at": "Sakin"
+    },
+    "watch_level_low": {
+      "ht": "",
+      "at": "Düşük"
+    },
+    "watch_level_medium": {
+      "ht": "",
+      "at": "Orta"
+    },
+    "watch_level_high": {
+      "ht": "",
+      "at": "Yüksek"
+    },
+    "watch_place_line": {
+      "ht": "",
+      "at": "{place}: {level}, tehlike {score}"
+    },
+    "watch_attacks": {
+      "ht": "",
+      "at": "{n} saldırı, sonuncusu {ago} önce"
+    },
+    "watch_no_attacks": {
+      "ht": "",
+      "at": "Bu sürede saldırı yok"
+    },
+    "watch_ships": {
+      "ht": "",
+      "at": "Vurulan gemiler: {ships}"
+    },
+    "watch_unconfirmed": {
+      "ht": "",
+      "at": "Doğrulanmadı: raporların çoğu tek bir ağdan geliyor."
+    },
+    "watch_minutes": {
+      "ht": "",
+      "at": "{n} dk"
+    },
+    "watch_hours": {
+      "ht": "",
+      "at": "{n} sa"
+    },
+    "watch_shard": {
+      "ht": "",
+      "at": "Shard'ın: {shard}. Diğer shard'lar gizli."
+    },
+    "watch_no_shard": {
+      "ht": "",
+      "at": "Shard'ın henüz bilinmiyor. Bir sunucuya girdiğinde Game.log'dan okunur."
+    },
+    "watch_paused": {
+      "ht": "",
+      "at": "Citizen's Watch şu an duraklatıldı."
+    },
+    "watch_unavailable": {
+      "ht": "",
+      "at": "Citizen's Watch'a şu an ulaşılamıyor."
+    },
+    "watch_loading": {
+      "ht": "",
+      "at": "Harita yükleniyor..."
+    },
+    "watch_updated": {
+      "ht": "",
+      "at": "{ago} önce güncellendi."
+    },
+    "watch_no_reports": {
+      "ht": "",
+      "at": "Shard'ında rapor yok"
+    },
+    "watch_you_are_here": {
+      "ht": "",
+      "at": "{place} (sen)"
+    },
+    "watch_alert_quantum": {
+      "ht": "",
+      "at": "Önünde tehlike: {place}"
+    },
+    "watch_alert_here": {
+      "ht": "",
+      "at": "Burada tehlike: {place}"
+    },
+    "watch_alert_line": {
+      "ht": "",
+      "at": "{level}, tehlike {score}"
     }
   },
   "overlay": {
@@ -7115,6 +7259,102 @@
     "tablet_waiting": {
       "ht": "",
       "at": "Açık. Tablet sayfası katmanla birlikte başlar."
+    },
+    "drawer_watch": {
+      "ht": "",
+      "at": "Citizen's Watch sekmesini göster"
+    },
+    "drawer_watch_about": {
+      "ht": "",
+      "at": "Shard'ındaki oyuncuların saldırıya uğradığı yerler"
+    },
+    "drawer_watch_hint": {
+      "ht": "",
+      "at": "Shard'ındaki Smart Citizen oyuncularının son zamanlarda oyuncular veya NPC'ler tarafından saldırıya uğradığı yerlerin haritası ve listesi. Veriler internet üzerinden Citizen's Watch sunucusundan gelir."
+    },
+    "watch_group": {
+      "ht": "",
+      "at": "Citizen's Watch"
+    },
+    "watch_share": {
+      "ht": "",
+      "at": "İsabet ve ölüm raporlarını paylaş (anonim)"
+    },
+    "watch_share_hint": {
+      "ht": "",
+      "at": "Oyun telemetrisi gerekir. Nerede saldırıya uğradığını, saldırganın oyuncu mu NPC mi olduğunu ve gemi türünü gönderir. Adını, saldırganın adını, paranı veya görevini asla göndermez."
+    },
+    "watch_alert_quantum": {
+      "ht": "",
+      "at": "Şu seviyedeki bir yere kuantum atlarken uyar"
+    },
+    "watch_alert_here": {
+      "ht": "",
+      "at": "Bulunduğum yer şu seviyeye ulaşınca uyar"
+    },
+    "watch_alert_high": {
+      "ht": "",
+      "at": "Yüksek"
+    },
+    "watch_alert_medium": {
+      "ht": "",
+      "at": "Orta veya üstü"
+    },
+    "watch_alert_low": {
+      "ht": "",
+      "at": "Düşük veya üstü"
+    },
+    "watch_alert_off": {
+      "ht": "",
+      "at": "Kapalı"
+    },
+    "watch_severity": {
+      "ht": "",
+      "at": "Şiddet"
+    },
+    "watch_severity_auto": {
+      "ht": "",
+      "at": "Otomatik"
+    },
+    "watch_severity_default": {
+      "ht": "",
+      "at": "Varsayılan"
+    },
+    "watch_severity_custom": {
+      "ht": "",
+      "at": "Özel"
+    },
+    "watch_severity_hint": {
+      "ht": "",
+      "at": "Otomatik: Smart Citizen gerçek raporlardan ayarlar. Varsayılan: sabit standart değerler. Özel: aşağıda kendin ayarla."
+    },
+    "watch_fade": {
+      "ht": "",
+      "at": "Dakika başı düşüş"
+    },
+    "watch_medium_at": {
+      "ht": "",
+      "at": "Orta eşiği"
+    },
+    "watch_high_at": {
+      "ht": "",
+      "at": "Yüksek eşiği"
+    },
+    "watch_quiet_after": {
+      "ht": "",
+      "at": "Sakin sayılma (dakika)"
+    },
+    "watch_sent": {
+      "ht": "",
+      "at": "Bu oturumda gönderilen raporlar: {n}"
+    },
+    "watch_summary_on": {
+      "ht": "",
+      "at": "Paylaşım açık, {n} gönderildi"
+    },
+    "watch_summary_off": {
+      "ht": "",
+      "at": "Paylaşım kapalı"
     }
   },
   "shader_cache": {
@@ -7599,6 +7839,22 @@
     "action_failed": {
       "ht": "",
       "at": "Oyun bunu yapamadı."
+    },
+    "evade_button": {
+      "ht": "",
+      "at": "Engellemeden kaç"
+    },
+    "evade_tip": {
+      "ht": "",
+      "at": "Kuantumdan çıkar, {seconds} saniye sonra gücü kapatır. Arada gürültü at ({key})."
+    },
+    "evade_sending_quantum": {
+      "ht": "",
+      "at": "Kuantumdan çıkılıyor…"
+    },
+    "evade_sending_power": {
+      "ht": "",
+      "at": "Şimdi gürültü at ({key}). Güç birazdan kapanacak…"
     }
   }
 }

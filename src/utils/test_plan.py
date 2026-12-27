@@ -65,6 +65,29 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "Citizen's Watch (own branch): the conflict map",
+        "items": [
+            "Point the app at a test server (see its README), tick Show the Citizen's Watch tab and start the overlay: the drawer has an eye tab with Map and List.",
+            "Join a server: the tab names your shard within a few seconds. Before that it says your shard isn't known yet. If it never shows, send Osiris your Game.log (the 5.0 Join PU line may differ).",
+            "With telemetry and Share on, die to a player outside armistice: within 10 seconds the place turns yellow (Low) and the Overlay tab counts 1 report sent.",
+            "Crash into a rock, or die by suicide: nothing is sent. Get shot by an NPC: the report counts half.",
+            "Click a planet on the Map: it zooms to its moons and stations, and Back returns. The List shows the same places with their level and danger score, worst first.",
+            "Pick Last 30 minutes and Players only: older reports and NPC attacks leave the map and list.",
+            "Quantum toward a place at High: an alert shows Danger ahead with its level and score, once per trip. Set the alert to Off: none shows.",
+            "Set Severity to Custom: four boxes show, and changing High at changes the levels shown at once.",
+            "Untick Share: no report goes out, and the map still loads. Stop the overlay: nothing more is fetched or sent.",
+            "Turn the test server off: the tab says Citizen's Watch can't be reached, and the app keeps working.",
+        ],
+    },
+    {
+        "title": "Citizen's Watch (own branch): Evade Interdiction",
+        "items": [
+            "With Safe Citizen and Tablet view on, press Test alert: the tablet shows a big Evade Interdiction button above the steps. Tap it: nothing is sent and the steps finish.",
+            "With Game Telemetry Actions on, get interdicted and tap Evade Interdiction once: you drop out of quantum, the tablet asks for noise, and 3 seconds later the ship powers off.",
+            "Turn Game Telemetry Actions off in the game and tap it: the tablet says the game refused, and Power Off is not sent.",
+        ],
+    },
+    {
         "title": "4.1.0: Scan result on the Minerals tab (#746)",
         "items": [
             "On the Overlay tab set Show result to Minerals tab and scan a rock: nothing shows below the scan number, and the drawer's Minerals tab shows the deposit and the number.",

@@ -6249,6 +6249,150 @@
     "loadout_alpha": {
       "ht": "",
       "at": "{alpha} Alpha"
+    },
+    "section_watch": {
+      "ht": "",
+      "at": "Citizen's Watch"
+    },
+    "watch_tab_map": {
+      "ht": "",
+      "at": "Karte"
+    },
+    "watch_tab_list": {
+      "ht": "",
+      "at": "Liste"
+    },
+    "watch_range_30": {
+      "ht": "",
+      "at": "Letzte 30 Minuten"
+    },
+    "watch_range_60": {
+      "ht": "",
+      "at": "Letzte Stunde"
+    },
+    "watch_range_180": {
+      "ht": "",
+      "at": "Letzte 3 Stunden"
+    },
+    "watch_range_1440": {
+      "ht": "",
+      "at": "Letzte 24 Stunden"
+    },
+    "watch_players_only": {
+      "ht": "",
+      "at": "Nur Spieler"
+    },
+    "watch_players_only_tip": {
+      "ht": "",
+      "at": "Zeige nur Angriffe anderer Spieler, nicht von NPCs."
+    },
+    "watch_back": {
+      "ht": "",
+      "at": "Zurück"
+    },
+    "watch_legend": {
+      "ht": "",
+      "at": "Grün: ruhig. Gelb: niedrig. Orange: mittel. Rot: hoch."
+    },
+    "watch_col_place": {
+      "ht": "",
+      "at": "Ort"
+    },
+    "watch_col_level": {
+      "ht": "",
+      "at": "Stufe"
+    },
+    "watch_col_score": {
+      "ht": "",
+      "at": "Gefahr"
+    },
+    "watch_level_quiet": {
+      "ht": "",
+      "at": "Ruhig"
+    },
+    "watch_level_low": {
+      "ht": "",
+      "at": "Niedrig"
+    },
+    "watch_level_medium": {
+      "ht": "",
+      "at": "Mittel"
+    },
+    "watch_level_high": {
+      "ht": "",
+      "at": "Hoch"
+    },
+    "watch_place_line": {
+      "ht": "",
+      "at": "{place}: {level}, Gefahr {score}"
+    },
+    "watch_attacks": {
+      "ht": "",
+      "at": "{n} Angriffe, zuletzt vor {ago}"
+    },
+    "watch_no_attacks": {
+      "ht": "",
+      "at": "Keine Angriffe in dieser Zeit"
+    },
+    "watch_ships": {
+      "ht": "",
+      "at": "Getroffene Schiffe: {ships}"
+    },
+    "watch_unconfirmed": {
+      "ht": "",
+      "at": "Unbestätigt: Die meisten Meldungen kommen aus einem Netzwerk."
+    },
+    "watch_minutes": {
+      "ht": "",
+      "at": "{n} Min."
+    },
+    "watch_hours": {
+      "ht": "",
+      "at": "{n} Std."
+    },
+    "watch_shard": {
+      "ht": "",
+      "at": "Dein Shard: {shard}. Andere Shards sind ausgeblendet."
+    },
+    "watch_no_shard": {
+      "ht": "",
+      "at": "Dein Shard ist noch nicht bekannt. Er wird beim Betreten eines Servers aus Game.log gelesen."
+    },
+    "watch_paused": {
+      "ht": "",
+      "at": "Citizen's Watch ist gerade pausiert."
+    },
+    "watch_unavailable": {
+      "ht": "",
+      "at": "Citizen's Watch ist gerade nicht erreichbar."
+    },
+    "watch_loading": {
+      "ht": "",
+      "at": "Karte wird geladen..."
+    },
+    "watch_updated": {
+      "ht": "",
+      "at": "Aktualisiert vor {ago}."
+    },
+    "watch_no_reports": {
+      "ht": "",
+      "at": "Keine Meldungen auf deinem Shard"
+    },
+    "watch_you_are_here": {
+      "ht": "",
+      "at": "{place} (du)"
+    },
+    "watch_alert_quantum": {
+      "ht": "",
+      "at": "Gefahr voraus: {place}"
+    },
+    "watch_alert_here": {
+      "ht": "",
+      "at": "Gefahr hier: {place}"
+    },
+    "watch_alert_line": {
+      "ht": "",
+      "at": "{level}, Gefahr {score}"
     }
   },
   "overlay": {
@@ -7115,6 +7259,102 @@
     "tablet_waiting": {
       "ht": "",
       "at": "An. Die Tablet-Seite startet mit dem Overlay."
+    },
+    "drawer_watch": {
+      "ht": "",
+      "at": "Tab Citizen's Watch anzeigen"
+    },
+    "drawer_watch_about": {
+      "ht": "",
+      "at": "Wo Spieler auf deinem Shard angegriffen wurden"
+    },
+    "drawer_watch_hint": {
+      "ht": "",
+      "at": "Eine Karte und Liste der Orte, an denen Smart-Citizen-Spieler auf deinem Shard zuletzt angegriffen wurden, von Spielern oder NPCs. Die Daten kommen über das Internet vom Citizen's-Watch-Server."
+    },
+    "watch_group": {
+      "ht": "",
+      "at": "Citizen's Watch"
+    },
+    "watch_share": {
+      "ht": "",
+      "at": "Treffer- und Todesmeldungen teilen (anonym)"
+    },
+    "watch_share_hint": {
+      "ht": "",
+      "at": "Braucht Spiel-Telemetrie. Sendet, wo du angegriffen wurdest, ob der Angreifer ein Spieler oder ein NPC war, und deinen Schiffstyp. Nie deinen Namen, den Namen des Angreifers, dein Guthaben oder deinen Auftrag."
+    },
+    "watch_alert_quantum": {
+      "ht": "",
+      "at": "Warnen, wenn ich per Quantensprung zu einem Ort fliege mit"
+    },
+    "watch_alert_here": {
+      "ht": "",
+      "at": "Warnen, wenn mein Ort erreicht"
+    },
+    "watch_alert_high": {
+      "ht": "",
+      "at": "Hoch"
+    },
+    "watch_alert_medium": {
+      "ht": "",
+      "at": "Mittel oder höher"
+    },
+    "watch_alert_low": {
+      "ht": "",
+      "at": "Niedrig oder höher"
+    },
+    "watch_alert_off": {
+      "ht": "",
+      "at": "Aus"
+    },
+    "watch_severity": {
+      "ht": "",
+      "at": "Schweregrad"
+    },
+    "watch_severity_auto": {
+      "ht": "",
+      "at": "Auto"
+    },
+    "watch_severity_default": {
+      "ht": "",
+      "at": "Standard"
+    },
+    "watch_severity_custom": {
+      "ht": "",
+      "at": "Eigene"
+    },
+    "watch_severity_hint": {
+      "ht": "",
+      "at": "Auto: von Smart Citizen aus echten Meldungen abgestimmt. Standard: feste Standardwerte. Eigene: unten selbst einstellen."
+    },
+    "watch_fade": {
+      "ht": "",
+      "at": "Abbau pro Minute"
+    },
+    "watch_medium_at": {
+      "ht": "",
+      "at": "Mittel ab"
+    },
+    "watch_high_at": {
+      "ht": "",
+      "at": "Hoch ab"
+    },
+    "watch_quiet_after": {
+      "ht": "",
+      "at": "Ruhig nach (Minuten)"
+    },
+    "watch_sent": {
+      "ht": "",
+      "at": "In dieser Sitzung gesendete Meldungen: {n}"
+    },
+    "watch_summary_on": {
+      "ht": "",
+      "at": "Teilen an, {n} gesendet"
+    },
+    "watch_summary_off": {
+      "ht": "",
+      "at": "Teilen aus"
     }
   },
   "shader_cache": {
@@ -7599,6 +7839,22 @@
     "action_failed": {
       "ht": "",
       "at": "Das Spiel konnte es nicht tun."
+    },
+    "evade_button": {
+      "ht": "",
+      "at": "Abfang entkommen"
+    },
+    "evade_tip": {
+      "ht": "",
+      "at": "Verlässt Quantum und schaltet {seconds} Sekunden später die Energie aus. Starte dazwischen dein Störsignal ({key})."
+    },
+    "evade_sending_quantum": {
+      "ht": "",
+      "at": "Quantum wird verlassen…"
+    },
+    "evade_sending_power": {
+      "ht": "",
+      "at": "Starte jetzt dein Störsignal ({key}). Gleich geht die Energie aus…"
     }
   }
 }

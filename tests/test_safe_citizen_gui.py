@@ -91,6 +91,41 @@ def test_a_tap_sends_its_one_action_and_moves_on_when_the_game_says_ok(safe, mon
     assert sent == ["v_toggle_qdrive_engagement"]
 
 
+def test_evade_sends_exit_quantum_then_power_off_from_one_tap(safe, monkeypatch):
+    """Citizen's Watch branch: one tap, both actions, the gap between them."""
+    sent = []
+    monkeypatch.setattr(sc, "EVADE_GAP_S", 0.05)
+    monkeypatch.setattr("src.utils.game_actions.send_action",
+                        lambda action, _pass: sent.append(action) or ActionResult(STATUS_OK, ""))
+    safe.escape.start(time.monotonic(), ShipState(quantum_state="traveling"))
+    assert safe.tablet_meta()["evade"]["path"] == "evade"
+    safe.tablet_action("evade")
+    safe.tablet_action("evade")            # a second tap while it runs
+    assert pump_until(lambda: safe.escape.current is None)
+    assert sent == ["v_toggle_qdrive_engagement", "v_power_set_off"]
+    assert "evade" not in (safe.tablet_meta() or {})
+
+
+def test_evade_stops_when_the_game_refuses(safe, monkeypatch):
+    sent = []
+    refused = ActionResult("map_inactive", "")
+    monkeypatch.setattr("src.utils.game_actions.send_action",
+                        lambda action, _pass: sent.append(action) or refused)
+    safe.escape.start(time.monotonic(), ShipState(quantum_state="traveling"))
+    safe.tablet_action("evade")
+    assert pump_until(lambda: sent and not safe._sending)
+    assert sent == ["v_toggle_qdrive_engagement"]
+    assert safe.escape.current == sc.STEP_QUANTUM
+
+
+def test_evade_in_a_test_sends_nothing(safe, monkeypatch):
+    sent = []
+    monkeypatch.setattr("src.utils.game_actions.send_action", lambda *a: sent.append(a))
+    safe.test_alert()
+    safe.tablet_action("evade")
+    assert safe.escape.current is None and sent == []
+
+
 def test_telemetry_alone_never_sends_an_action(safe, monkeypatch):
     from src.gui.sco_telemetry import STATUS_LIVE
     sent = []

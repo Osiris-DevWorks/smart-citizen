@@ -141,6 +141,31 @@ class _ActionTask(QRunnable):
         self._done(result)
 
 
+class _EvadeTask(QRunnable):
+    """Evade Interdiction off the GUI thread: each of *steps*' actions in
+    turn, ``EVADE_GAP_S`` apart, stopping at the first the game refuses.
+    *done(step, result)* after each. Only a tablet tap starts one."""
+
+    def __init__(self, steps: list, passphrase: Optional[str], done: Callable,
+                 sleep: Callable = time.sleep):
+        super().__init__()
+        self._steps, self._passphrase, self._done = list(steps), passphrase, done
+        self._gap_s, self._sleep = sc.EVADE_GAP_S, sleep
+
+    def run(self) -> None:
+        from src.utils.game_actions import ActionResult, STATUS_NO_GAME, send_action
+        for index, step in enumerate(self._steps):
+            if index:
+                self._sleep(self._gap_s)
+            try:
+                result = send_action(sc.STEP_ACTIONS[step], self._passphrase)
+            except Exception as error:  # noqa: BLE001 (any failure is shown, not raised)
+                result = ActionResult(STATUS_NO_GAME, str(error))
+            self._done(step, result)
+            if not result.ok:
+                return
+
+
 class SafeCitizen(QObject):
     """Safe Citizen while the app runs. MainWindow hands it the telemetry
     (``set_telemetry``), the settings when they change (``reload_settings``)
@@ -150,6 +175,7 @@ class SafeCitizen(QObject):
     status_changed = pyqtSignal(str)
     # A tablet's action came back (from the action thread).
     _action_done = pyqtSignal(str, object)
+    _evade_done = pyqtSignal(str, object, bool)     # step, result, the last one
     # Whether Windows' text reader could start, once it has been tried.
     reader_checked = pyqtSignal(bool)
 
@@ -177,6 +203,7 @@ class SafeCitizen(QObject):
         self._keys: dict = {}
         self._helmet_key: Optional[tuple] = None
         self._action_done.connect(self._on_action_done)
+        self._evade_done.connect(self._on_evade_done)
         self._timer = QTimer(self)
         self._timer.setInterval(TICK_MS)
         self._timer.timeout.connect(self._tick)
@@ -285,6 +312,9 @@ class SafeCitizen(QObject):
     def tablet_action(self, path: str) -> None:
         """A tap on a tablet's pop-up: ``step:<step>``. Only the step on now
         sends its action, once."""
+        if path == EVADE_PATH:
+            self._evade()
+            return
         step = path.partition(":")[2] if path.startswith("step:") else ""
         if step not in sc.STEP_ACTIONS or step != self.escape.current or self._sending:
             return
@@ -301,6 +331,44 @@ class SafeCitizen(QObject):
         QThreadPool.globalInstance().start(_ActionTask(
             sc.STEP_ACTIONS[step], passphrase,
             lambda result, s=step: self._action_done.emit(s, result)))
+        self._show()
+
+    def _evade(self) -> None:
+        """The tablets' Evade Interdiction (Citizen's Watch branch): Exit
+        Quantum, then Power Off ``EVADE_GAP_S`` later."""
+        steps = self.escape.to_evade()
+        if not steps or self._sending:
+            return
+        if self.escape.test:
+            for step in steps:
+                self.escape.evaded(step, time.monotonic())
+            self._note = tr("safe_citizen.tablet_test_sent")
+            self._show()
+            return
+        passphrases = self._passphrases() or []
+        passphrase = passphrases[0][1] if passphrases else None
+        self._sending = steps[0]
+        self._note = tr(f"safe_citizen.evade_sending_{steps[0]}")
+        logger.info("Safe Citizen: a tablet asked to evade (%s)", ", ".join(steps))
+        last = steps[-1]
+        QThreadPool.globalInstance().start(_EvadeTask(
+            steps, passphrase,
+            lambda step, result: self._evade_done.emit(step, result, step == last)))
+        self._show()
+
+    def _on_evade_done(self, step: str, result, last: bool) -> None:
+        if result.ok:
+            self.escape.evaded(step, time.monotonic())
+            later = [s for s in self.escape.to_evade() if s != step]
+            self._sending = None if last or not later else later[0]
+            self._note = (tr("safe_citizen.tablet_sent") if self._sending is None
+                          else tr(f"safe_citizen.evade_sending_{self._sending}",
+                                  key=self._step_keys().get(sc.STEP_NOISE, ("", False))[0]))
+        else:
+            self._sending = None
+            logger.info(f"Safe Citizen: the game answered {result.status} ({result.message})")
+            self._note = tr(f"safe_citizen.action_{result.status}"
+                            if result.status in ACTION_TEXTS else "safe_citizen.action_failed")
         self._show()
 
     def _on_action_done(self, step: str, result) -> None:
@@ -445,6 +513,10 @@ class SafeCitizen(QObject):
                 if view.current else tr("safe_citizen.hint_done"),
                 "note": self._note, "sending": bool(self._sending), "test": view.test,
                 "tab": SAFE_TAB}
+        if self.escape.to_evade():
+            meta["evade"] = {"path": EVADE_PATH, "label": tr("safe_citizen.evade_button"),
+                             "tip": tr("safe_citizen.evade_tip", seconds=int(sc.EVADE_GAP_S),
+                                       key=keys.get(sc.STEP_NOISE, ("", False))[0])}
         if view.advisor_left is not None:
             meta["advisor"] = {"title": tr("safe_citizen.advisor_title"),
                                "lines": [tr(f"safe_citizen.advisor_{n}") for n in range(1, 5)],
@@ -481,3 +553,5 @@ class SafeCitizen(QObject):
 ACTION_TEXTS = ("unknown_action", "map_inactive", "rate_limited", "hold_not_allowed",
                 "filtered", "no_game", "refused")
 SAFE_TAB = "safe_citizen"
+# The tablets' Evade Interdiction button (Citizen's Watch branch).
+EVADE_PATH = "evade"

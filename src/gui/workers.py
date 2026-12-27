@@ -492,6 +492,108 @@ class ExecHangarTimingWorker(QThread):
         self.finished.emit(timing, error)
 
 
+class CitizensWatchWorker(QThread):
+    """Citizen's Watch (own branch), off the GUI thread: reads Game.log's new
+    lines, turns them and the telemetry handed in (``take``) into reports
+    (``citizens_watch.ReportWatch``), sends them while sharing is on, and
+    fetches the shard's map every ``POLL_S`` while the tab wants it. Its
+    signals: ``map_loaded(DangerMap or None, error)``, ``sent(count)`` and
+    ``shard(text)``. ``stop()`` ends it within a second."""
+
+    map_loaded = pyqtSignal(object, str)
+    sent = pyqtSignal(int)
+    shard = pyqtSignal(str)
+
+    def __init__(self, log_path, server: str):
+        super().__init__()
+        import queue
+        self._log_path = log_path
+        self._server = server
+        self._snapshots: "queue.Queue" = queue.Queue(maxsize=50)
+        self._stop = threading.Event()
+        self._share = False
+        self._want_map = False
+        self._map_now = threading.Event()
+
+    def take(self, snapshot) -> None:
+        """A telemetry snapshot (GUI thread); the oldest go when it falls behind."""
+        import queue
+        try:
+            self._snapshots.put_nowait(snapshot)
+        except queue.Full:
+            try:
+                self._snapshots.get_nowait()
+                self._snapshots.put_nowait(snapshot)
+            except (queue.Empty, queue.Full):
+                pass
+
+    def set_wanted(self, share: bool, want_map: bool) -> None:
+        self._share, self._want_map = bool(share), bool(want_map)
+
+    def map_now(self) -> None:
+        self._map_now.set()
+
+    def stop(self) -> None:
+        self._stop.set()
+
+    def run(self):
+        import queue
+
+        from src.utils import citizens_watch as cw
+        from src.utils import game_log_events as gl
+        from src.utils.version import get_version
+        client = cw.Client(self._server, cw.default_opener(f"SmartCitizen/{get_version()}"))
+        watch = cw.ReportWatch()
+        lines = gl.LogLines(self._log_path) if self._log_path else None
+        shard, last_map = "", 0.0
+        snapshot, me = None, ""
+        while not self._stop.is_set():
+            try:
+                new = lines.poll() if lines is not None else []
+                if lines is not None and lines.shard and not watch.shard:
+                    watch.shard = lines.shard
+                taken = []
+                try:
+                    while True:
+                        taken.append(self._snapshots.get_nowait())
+                except queue.Empty:
+                    pass
+                for item in taken:
+                    if item is not None and item.player is not None and item.player.name:
+                        me = item.player.name
+                events = gl.parse_lines(new, me)
+                reports = []
+                if taken:
+                    # The log's lines with the newest snapshot, the place it says.
+                    for index, item in enumerate(taken):
+                        last = index == len(taken) - 1
+                        reports += watch.take(item, events if last else ())
+                    snapshot = taken[-1]
+                elif events:
+                    reports += watch.take(snapshot, events)
+                for report in reports if self._share else []:
+                    try:
+                        client.send(report, self._stop.is_set)
+                        self.sent.emit(client.sent)
+                    except cw.ServerError as error:
+                        logger.info("Citizen's Watch: a report was not sent (%s)", error)
+                if watch.shard != shard:
+                    shard = watch.shard
+                    self.shard.emit(shard)
+                due = time.monotonic() - last_map >= cw.POLL_S or self._map_now.is_set()
+                if self._want_map and shard and due:
+                    self._map_now.clear()
+                    last_map = time.monotonic()
+                    try:
+                        self.map_loaded.emit(client.map_for(shard), "")
+                    except cw.ServerError as error:
+                        logger.info("Citizen's Watch: no map (%s)", error)
+                        self.map_loaded.emit(None, str(error))
+            except Exception as e:  # never let it take the app down
+                logger.exception(f"Citizen's Watch failed: {e}")
+            self._stop.wait(1.0)
+
+
 class BattlestationsLinkWorker(QThread):
     """Link this PC to the player's Battlestations account (5.0.0,
     ``src/utils/battlestations.py``): listen on 127.0.0.1, hand the page to

@@ -431,6 +431,10 @@ STEPS = (STEP_QUANTUM, STEP_NOISE, STEP_POWER)
 # The game action a tablet's button sends for a step (``game_actions``); the
 # noise step has none, the player presses their own key.
 STEP_ACTIONS = {STEP_QUANTUM: "v_toggle_qdrive_engagement", STEP_POWER: "v_power_set_off"}
+# Citizen's Watch branch only: the tablets' one Evade Interdiction button
+# sends Exit Quantum, waits this long for the player's own noise key, then
+# sends Power Off. One tap starts it; nothing the telemetry says does.
+EVADE_GAP_S = 3.0
 
 # How long the steps wait for the player before they go away by themselves.
 ESCAPE_GIVE_UP_S = 180.0
@@ -505,6 +509,23 @@ class EscapeSteps:
             return False
         self._finish(step, now)
         return True
+
+    def evaded(self, step: str, now: float) -> bool:
+        """Evade Interdiction sent *step*'s action: done whatever step is
+        on now. Power Off ends the noise step too, which the player was
+        asked to do in between."""
+        if not self._active or step not in STEP_ACTIONS or step in self._done:
+            return False
+        if step == STEP_POWER and STEP_NOISE not in self._done:
+            self._done.append(STEP_NOISE)
+        self._finish(step, now)
+        return True
+
+    def to_evade(self) -> list[str]:
+        """The steps Evade Interdiction still has to send, in order."""
+        if not self._active or self.current is None:
+            return []
+        return [step for step in STEPS if step in STEP_ACTIONS and step not in self._done]
 
     def _finish(self, step: str, now: float) -> None:
         if step not in self._done:

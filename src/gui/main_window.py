@@ -1264,6 +1264,12 @@ class MainWindow(QMainWindow):
         # while the overlay runs with the Overlay tab's Enable game telemetry
         # switch on, feeding the drawer's Ship, Player and Info tabs.
         self._telemetry_worker = None
+        # Citizen's Watch (own branch, workers.CitizensWatchWorker): runs while
+        # the overlay runs with its tab or its sharing on.
+        self._watch_worker = None
+        self._watch_map = None
+        self._watch_shard = ""
+        self._watch_alerts = None
         self._ending_readers: set = set()       # told to stop, and still running
         self._telemetry_status = "off"
         self._telemetry_snapshot = None
@@ -1287,6 +1293,7 @@ class MainWindow(QMainWindow):
         # unlink workers (one of each at a time), Battlestations' answer for
         # each hull asked about this session, and the hull waiting its turn.
         self.overlay_tab.battlestations_link_requested.connect(self._link_battlestations)
+        self.overlay_tab.watch_changed.connect(self._sync_citizens_watch)
         self.overlay_tab.battlestations_cancel_requested.connect(self._cancel_battlestations_link)
         self.overlay_tab.battlestations_unlink_requested.connect(self._unlink_battlestations)
         self._bs_link_worker = None
@@ -8220,6 +8227,7 @@ class MainWindow(QMainWindow):
             self._sco_overlay.wait_for_reader(2000)
         # The telemetry reader ends within a moment of its call's cancel.
         self._stop_telemetry_reader(wait=True)
+        self._stop_citizens_watch(wait=True)
         if getattr(self, "_safe_citizen", None) is not None:
             self._safe_citizen.shut_down()
         # A shop data fetch ends within its request timeouts; a QThread
@@ -9742,6 +9750,7 @@ class MainWindow(QMainWindow):
             self._sco_overlay.sample_left.connect(self.overlay_tab.set_sample_left)
             drawer = self._sco_overlay.drawer
             drawer.commodity_refresh_requested.connect(self._refresh_sco_commodities)
+            drawer.watch_refresh_requested.connect(self._want_watch_map)
             drawer.commodity_distances_wanted.connect(self._want_sco_distances)
             drawer.finder_distances_wanted.connect(self._want_sco_distances)
             drawer.hangar_sync_wanted.connect(self._refresh_sco_hangar)
@@ -9923,6 +9932,7 @@ class MainWindow(QMainWindow):
         if self._sco_overlay is not None:
             self._sco_overlay.stop()
         self._sync_telemetry_reader()
+        self._sync_citizens_watch()
         self._sync_tablet_view()
         self._mirror_sco_running(False)
 
@@ -10076,6 +10086,7 @@ class MainWindow(QMainWindow):
         if not self._sco_overlay.is_running():
             return
         self._sync_telemetry_reader()
+        self._sync_citizens_watch()
         self._push_sco_info()
         self._refresh_sco_shops()
         self._refresh_sco_commodities()
@@ -10772,6 +10783,7 @@ class MainWindow(QMainWindow):
         if drawer is None:
             return
         drawer.set_telemetry(status, snapshot)
+        self._feed_citizens_watch(drawer, snapshot)
         ship = snapshot.ship if snapshot is not None else None
         if self._sco_overlay is not None:
             # Follow my ship (#715): the maker of the ship sat in, while live.
@@ -10789,6 +10801,107 @@ class MainWindow(QMainWindow):
             self._telemetry_commodity = commodity
             drawer.commodity.set_telemetry(here=commodity[0], ship=commodity[1],
                                            wallet=commodity[2])
+
+    # -- Citizen's Watch (own branch) --------------------------------------------
+
+    def _citizens_watch_wanted(self) -> tuple[bool, bool]:
+        """(share reports, want the map): sharing needs the telemetry switch,
+        the map the tab; both only while the overlay runs."""
+        overlay = getattr(self, "_sco_overlay", None)
+        if overlay is None or not overlay.is_running() or self._close_committed:
+            return False, False
+        state = AppSettings.get_citizens_watch()
+        share = bool(state["share"]) and AppSettings.get_sco_read_telemetry()
+        want_map = (AppSettings.get_sco_option(AppSettings.SCO_DRAWER)
+                    and AppSettings.get_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "watch"))
+        return share, bool(want_map)
+
+    def _sync_citizens_watch(self):
+        """Start or stop Citizen's Watch's worker, and hand the tab its severity."""
+        from src.utils import citizens_watch as cw
+        from src.utils import danger_score as ds
+        drawer = self._sco_drawer()
+        state = AppSettings.get_citizens_watch()
+        if drawer is not None:
+            custom = ds.Severity(**state["custom"])
+            drawer.watch.set_severity(cw.severity_for(state["severity"], self._watch_map, custom))
+        share, want_map = self._citizens_watch_wanted()
+        if not (share or want_map):
+            self._stop_citizens_watch()
+            return
+        if self._watch_worker is None:
+            from src.gui.workers import CitizensWatchWorker
+            channel = AppSettings.get_channel_install_path()
+            log_path = Path(channel) / "Game.log" if channel else None
+            worker = CitizensWatchWorker(log_path, cw.server_url())
+            worker.map_loaded.connect(self._on_watch_map)
+            worker.sent.connect(self.overlay_tab.set_watch_sent)
+            worker.shard.connect(self._on_watch_shard)
+            self._watch_alerts = cw.AlertWatch()
+            self._watch_worker = worker
+            worker.set_wanted(share, want_map)
+            worker.start()
+        else:
+            self._watch_worker.set_wanted(share, want_map)
+
+    def _stop_citizens_watch(self, wait: bool = False):
+        worker = getattr(self, "_watch_worker", None)
+        if worker is None:
+            return
+        self._watch_worker = None
+        worker.stop()
+        if wait:
+            worker.wait(3000)
+        else:
+            self._ending_readers.add(worker)
+            worker.finished.connect(lambda w=worker: self._ending_readers.discard(w))
+
+    def _want_watch_map(self):
+        if self._watch_worker is not None:
+            self._watch_worker.map_now()
+
+    def _on_watch_shard(self, shard: str):
+        self._watch_shard = shard
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            snapshot = self._telemetry_snapshot
+            player = snapshot.player if snapshot is not None else None
+            drawer.watch.set_here(player.location if player is not None else (), shard)
+
+    def _on_watch_map(self, danger, error: str):
+        if danger is not None:
+            self._watch_map = danger
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            drawer.watch.set_map(self._watch_map if danger is not None else None, error)
+            self._sync_citizens_watch()
+
+    def _feed_citizens_watch(self, drawer, snapshot):
+        """Each telemetry frame: to the worker, the tab's place, and the alerts."""
+        if self._watch_worker is None or snapshot is None:
+            return
+        self._watch_worker.take(snapshot)
+        player = snapshot.player
+        drawer.watch.set_here(player.location if player is not None else (), self._watch_shard)
+        if self._watch_alerts is None or self._watch_map is None:
+            return
+        import time
+
+        from src.utils import citizens_watch as cw
+        state = AppSettings.get_citizens_watch()
+        severity = drawer.watch.severity()
+        now = time.time()
+        for kind, place, level in self._watch_alerts.take(
+                snapshot, self._watch_map, severity, state["alert_quantum"],
+                state["alert_here"], now):
+            node = (self._watch_map.find_named(place) if kind == "quantum"
+                    else self._watch_map.find(cw.clean_place(player.location)))
+            score = cw.node_score(self._watch_map, node, severity, now)
+            text = "\n".join((tr(f"sco.watch_alert_{kind}", place=place),
+                              tr("sco.watch_alert_line", level=tr(f"sco.watch_level_{level}"),
+                                 score=f"{score:.1f}")))
+            logger.info("Citizen's Watch: %s alert, %s", kind, level)
+            self._sco_overlay.show_watch_alert(text)
 
     def _telemetry_terminal(self, location) -> Optional[str]:
         """The Commodity tab's I'm at from the game's location: the UEX
