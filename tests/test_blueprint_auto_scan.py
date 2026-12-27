@@ -218,6 +218,9 @@ class _FinishStub:
     # scan's own names. tests/test_default_owned_blueprints.py covers seeding.
     _seed_default_owned_blueprints = MainWindow._seed_default_owned_blueprints
     _report_blueprints_added = MainWindow._report_blueprints_added
+    # No strings are loaded, so no name can be told to be no item's.
+    _is_unknown_name = MainWindow._is_unknown_name
+    _known_item_names = frozenset()
 
     def __init__(self, silent, new_names, read=True):
         self._bp_scan_silent = silent

@@ -1964,6 +1964,58 @@
       "ht": "",
       "at": "I tuoi tag [Owned] non sono ancora nel gioco. Clicca su {button}."
     },
+    "not_counted": {
+      "ht": "",
+      "at": "Non contati: {count}."
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "Non contati: {count}, nomi non riconosciuti: {unknown}."
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "Mostrali"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "Blueprint posseduti non contati"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "Al momento non ottenibili da nessuna missione"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "Nessuna missione dà questi blueprint in questa versione del gioco. Li possiedi ancora."
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "Nomi non riconosciuti"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "Nessun oggetto del gioco ha questi nomi. Di solito vengono da log scritti mentre era in uso un'altra lingua o un altro file di testo, come StarStrings, oppure da un oggetto rinominato da CIG. Se sai di quale blueprint si tratta, segnalo tu come posseduto e rimuovi il nome qui."
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "Rimuovi dai posseduti"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "Nomi nei tuoi log che non corrispondono a nessun oggetto del gioco: {count}. Sono nella tua lista Posseduti ma non vengono contati. Fai clic su Mostrali in alto nella scheda Tracker blueprint."
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "Mostra i nomi"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "Nascondi i nomi"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "Scansione automatica: {count} nomi nei tuoi log non corrispondono a nessun oggetto del gioco, vedi la scheda Tracker blueprint"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}: {count}"

@@ -1940,6 +1940,58 @@
       "ht": "",
       "at": "你的 [Owned] 標籤還不在遊戲中。請點選“{button}”。"
     },
+    "not_counted": {
+      "ht": "",
+      "at": "未計入：{count} 個。"
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "未計入：{count} 個，無法辨識的名稱：{unknown} 個。"
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "查看"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "未計入的已擁有藍圖"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "目前無法透過任何任務獲得"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "此版本的遊戲中沒有任務會給予這些藍圖。你仍然擁有它們。"
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "無法辨識的名稱"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "遊戲中沒有物品使用這些名稱。它們通常來自使用其他語言或文字檔（例如 StarStrings）時寫入的日誌，或者 CIG 更改了物品名稱。如果你知道是哪個藍圖，請手動將其標記為已擁有，並在此處移除該名稱。"
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "從已擁有中移除"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "日誌中與遊戲內任何物品都不相符的名稱：{count} 個。它們在你的已擁有列表中，但未計入。請點擊藍圖追蹤器分頁頂部的「查看」。"
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "顯示名稱"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "隱藏名稱"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "自動掃描：日誌中有 {count} 個名稱與遊戲內任何物品都不相符，請查看藍圖追蹤器分頁"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}：{count}"

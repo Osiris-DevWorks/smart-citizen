@@ -538,6 +538,48 @@ def normalize_item_name(
 _FOREIGN_TAG_BOUNDARY = frozenset(" ]/-_)}>.:")
 
 
+# A tag in brackets after a name. Square ones are off it already
+# (normalize_item_name), whatever style is picked now.
+_TAG_AFTER_RE = re.compile(r"(?P<name>.+?) ?(?:\(([^()]+)\)|\{([^{}]+)\}|<([^<>]+)>)")
+# A tag before a name in quotes: ExoAE's second pack writes IND-1B "Colossus".
+_QUOTED_NAME_RE = re.compile(r'(?P<tag>[^"]+) "(?P<name>.+)"')
+
+
+def _name_beside_tag(n: str, catalogue: "Collection[str]") -> "str | None":
+    """The real item in *n* when the rest of it is an item tag that hides it
+    from ``resolve_against_catalogue``'s suffix: one after the name, or before
+    a name in quotes (#766).
+
+    Smart Citizen writes such names itself, with a tag placed after the name,
+    and a log keeps the style of its day: once another is picked, only Square
+    brackets came off. ExoAE's ScCompLangPack writes "Colossus Industrial B".
+    The rest has to read as a whole tag (``tag_builder.is_name_tag``), so
+    "ADP Arms (Modified)" is never taken for "ADP Arms".
+    """
+    from src.utils.tag_builder import is_name_tag
+
+    def real(name: str) -> "str | None":
+        name = BULLET_NAME_ALIASES.get(name.strip(), name.strip())
+        return name if name in catalogue else None
+
+    after = _TAG_AFTER_RE.fullmatch(n)
+    if after and is_name_tag(after[after.lastindex], bracketed=True):
+        found = real(after["name"])
+        if found:
+            return found
+    quoted = _QUOTED_NAME_RE.fullmatch(n)
+    if quoted and is_name_tag(quoted["tag"], bracketed=False):
+        found = real(quoted["name"])
+        if found:
+            return found
+    words = n.split(" ")
+    for count in reversed(range(len(words))):       # the longest name first, as for a suffix
+        found = real(" ".join(words[:count]))
+        if found and is_name_tag(" ".join(words[count:]), bracketed=False):
+            return found
+    return None
+
+
 def resolve_against_catalogue(
     name: str, catalogue: "set[str]"
 ) -> "str | None":
@@ -564,7 +606,10 @@ def resolve_against_catalogue(
 
     Suffix rather than prefix because these tools prepend their tag and leave
     the real name at the end -- StarStrings does, and so does Smart Citizen's
-    own default placement.
+    own default placement. A tag after the name is the exception, and there
+    what follows the name must be one (#766, ``_name_beside_tag``): with a
+    prefix alone, every "Monolith Backpack Shadowflux" would be a "Monolith
+    Backpack". It is asked first, being the stricter of the two.
 
     Returns None when nothing in *catalogue* is a matching suffix. The longest
     match wins when more than one catalogue entry qualifies, so
@@ -585,6 +630,9 @@ def resolve_against_catalogue(
     n = normalize_item_name(name)
     if not n:
         return None
+    beside = _name_beside_tag(n, catalogue)
+    if beside is not None:
+        return beside
     best: "str | None" = None
     best_len = -1
     for known in catalogue:

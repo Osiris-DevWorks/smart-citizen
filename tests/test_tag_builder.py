@@ -17,13 +17,17 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.utils.tag_builder import (  # noqa: E402
     CATEGORIES,
+    CATEGORY_ELEMENT_KINDS,
     DEFAULT_TAG_CONFIGS,
     ENCLOSINGS,
     NO_NONE_ENCLOSING_CATEGORIES,
+    SEPARATORS,
+    STYLES_BY_KIND,
     ElementSpec,
     TagConfig,
     default_config,
     enclosings_for,
+    is_name_tag,
     join_tag,
     render_tag,
     tag_config_fingerprint,
@@ -377,3 +381,43 @@ class TestEnclosingsFor:
         for category in CATEGORIES:
             if category not in NO_NONE_ENCLOSING_CATEGORIES:
                 assert enclosings_for(category) == ENCLOSINGS
+
+
+# ── Telling a tag from the rest of a name (#766) ─────────────────────────────
+
+class TestIsNameTag:
+
+    @pytest.mark.parametrize("category, values", [
+        ("components", {"class": "Industrial", "size": "3", "grade": "B", "type": "Quantum Drive"}),
+        ("missiles", {"ordinance": "Electromagnetic", "size": "2"}),
+        ("ship_weapons", {"damage": "Distortion", "size": "10"}),
+        ("armor", {"weight": "Super Heavy"}),
+    ])
+    @pytest.mark.parametrize("separator", [key for key, *_ in SEPARATORS])
+    def test_every_tag_render_tag_makes_reads_as_one(self, category, values, separator):
+        """Every separator with every style, all of a kind's shorts, then its
+        longer ones, the elements turned round too."""
+        styles = {kind: STYLES_BY_KIND[kind] for kind in CATEGORY_ELEMENT_KINDS[category]}
+        for i in range(3):
+            elements = [ElementSpec(kind, True, offered[i % len(offered)][0])
+                        for kind, offered in styles.items()]
+            for order in (elements, elements[::-1]):
+                config = TagConfig(elements=order, separator=separator, enclosing="round",
+                                   class_mapping=DEFAULT_TAG_CONFIGS[category].class_mapping)
+                tag = render_tag(config, values)
+                assert is_name_tag(tag[1:-1], bracketed=True), tag
+
+    @pytest.mark.parametrize("text", [
+        "Industrial B", "IND-1B", "I1B", "E S2", "Grade A/Size 3", "mil-s1-a"])
+    def test_without_brackets(self, text):
+        assert is_name_tag(text, bracketed=False)
+
+    @pytest.mark.parametrize("text", [
+        "", "B", "S3", "III", "Mk 2", "Dish", "I Mining Laser", "IND-", "-S3", "Military Military",
+        "Industrial Energy B"])
+    def test_a_word_a_name_can_end_in_is_none(self, text):
+        assert not is_name_tag(text, bracketed=False)
+
+    @pytest.mark.parametrize("text", ["", "Modified", "20 cap", "Piernas", "B-", "S123"])
+    def test_brackets_alone_make_no_tag(self, text):
+        assert not is_name_tag(text, bracketed=True)

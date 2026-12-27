@@ -1964,6 +1964,58 @@
       "ht": "",
       "at": "你的 [Owned] 标签还不在游戏中。请点击“{button}”。"
     },
+    "not_counted": {
+      "ht": "",
+      "at": "未计入：{count} 个。"
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "未计入：{count} 个，无法识别的名称：{unknown} 个。"
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "查看"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "未计入的已拥有蓝图"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "目前无法通过任何任务获得"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "此版本的游戏中没有任务会给予这些蓝图。你仍然拥有它们。"
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "无法识别的名称"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "游戏中没有物品使用这些名称。它们通常来自使用其他语言或文本文件（例如 StarStrings）时写入的日志，或者 CIG 更改了物品名称。如果你知道是哪个蓝图，请手动将其标记为已拥有，并在此处移除该名称。"
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "从已拥有中移除"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "日志中与游戏内任何物品都不匹配的名称：{count} 个。它们在你的已拥有列表中，但未计入。请点击蓝图追踪器标签页顶部的“查看”。"
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "显示名称"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "隐藏名称"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "自动扫描：日志中有 {count} 个名称与游戏内任何物品都不匹配，请查看蓝图追踪器标签页"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}：{count}"

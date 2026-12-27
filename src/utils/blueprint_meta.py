@@ -232,6 +232,36 @@ def has_mission_list(meta: dict) -> bool:
     return any(not item.missions or item.missions - declared for item in meta.values())
 
 
+def owned_progress(owned, listed) -> "tuple[int, int]":
+    """How many of the *listed* blueprints (``build_blueprint_metadata``'s
+    names) are in *owned*, and how many are listed. The one count behind
+    "Owned 368 of 785" on the Blueprint Tracker's card and in the overlay:
+    each had a sum of its own, and the card's counted what is in Owned and on
+    no list too, so the two said different numbers (#766)."""
+    listed = set(listed)
+    return len(listed.intersection(owned)), len(listed)
+
+
+def unlisted_owned(owned, listed, known) -> "tuple[set[str], set[str]]":
+    """What is in *owned* and not among the *listed* blueprints, so
+    ``owned_progress`` leaves it out, as ``(no_mission, unknown)``:
+
+    * *no_mission*: real items (in *known*, ``known_item_names``) that no
+      mission gives in the loaded strings. A patch takes some out of every
+      mission's rewards, and the player keeps theirs.
+    * *unknown*: names that no item has. Star Citizen logs a blueprint by the
+      name it showed, so an old log can hold another language's or another
+      text file's, or the name an item had before the game changed it, and
+      neither #372's recovery nor #569's rename could tell which item it is.
+
+    With nothing in *known* no name can be told from an unknown one, so none
+    is called that.
+    """
+    extra = set(owned).difference(listed)
+    unknown = extra.difference(known) if known else set()
+    return extra - unknown, unknown
+
+
 def mission_display_name(mission: str) -> str:
     """*mission* as the UI shows it. DEFAULT_OWNED_MISSION_LABEL stays English
     in the metadata (it is the filter's value) and shows in the selected
@@ -825,6 +855,42 @@ def item_name_sets(
             real.add(nm)
             by_key[key.lower()] = nm
     return real, labels - real, by_key
+
+
+# Items whose English name the game has changed, by the name they had: the loc
+# key stayed. A log keeps the name a blueprint had when it was received, so the
+# old one stayed in Owned, on no list, while the item under its new name showed
+# as not owned. Add one here when a patch renames an item missions give.
+RENAMED_ITEMS: "dict[str, str]" = {
+    "BlackFire Racing Flight Suit": "item_Name_mrai_flightsuit_01_07_12",
+    "BlackFire Racing Helmet": "item_Name_mrai_flightsuit_helmet_01_07_12",
+    "BlueFlame Racing Flight Suit": "item_Name_mrai_flightsuit_01_07_18",
+    "BlueFlame Racing Helmet": "item_Name_mrai_flightsuit_helmet_01_07_18",
+    "WhiteHot Racing Flight Suit": "item_Name_mrai_flightsuit_01_07_02",
+    "WhiteHot Racing Helmet": "item_Name_mrai_flightsuit_helmet_01_07_02",
+}
+
+
+def former_item_keys() -> "dict[str, tuple[str, ...]]":
+    """``RENAMED_ITEMS`` as ``item_keys_by_name`` gives a language's names, so
+    ``owned_items.rename_across_languages`` traces an old name as it traces
+    another language's."""
+    return {name: (key.lower(),) for name, key in RENAMED_ITEMS.items()}
+
+
+def custom_item_keys(
+    entries,
+    enclosings: "Sequence[tuple[str, str]] | None" = None,
+) -> "dict[str, tuple[str, ...]]":
+    """The names the player gave items in the String Editor, as
+    ``item_keys_by_name`` gives a language's: the game logs a blueprint by the
+    name it shows, the player's own once that is applied."""
+    keys: "dict[str, set[str]]" = {}
+    pairs = ((e.key, e.custom_value) for e in entries if e.custom_value)
+    for key, label, nm in _item_names(pairs, enclosings, {}):
+        if not label:
+            keys.setdefault(nm, set()).add(key.lower())
+    return {nm: tuple(sorted(ks)) for nm, ks in keys.items()}
 
 
 def item_keys_by_name(values: "dict[str, str]") -> "dict[str, tuple[str, ...]]":

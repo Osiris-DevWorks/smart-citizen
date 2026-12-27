@@ -324,6 +324,15 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: The same owned count everywhere",
+        "items": [
+            "Compare Owned on the Blueprint Tracker's card with Crafting > Blueprints in the overlay: both show the same two numbers.",
+            "If the card says Not counted, click Show them: a box lists blueprints not currently earnable via any mission, and names not recognized.",
+            "Pick a name under Names not recognized and click Remove from Owned: it leaves the box and the Owned list. Blueprints you did not pick stay.",
+            "With logs from when StarStrings or another language was used, tick Rescan all logs and scan: names that match no item are listed apart from the blueprints added.",
+        ],
+    },
+    {
         "title": "5.0.0: Mining Resolver sub-tab",
         "items": [
             "Open the overlay drawer's Minerals tab: it has two sub-tabs, Scan and Resolver. Scan is the old mineral list and works as before.",

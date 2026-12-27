@@ -1936,6 +1936,58 @@
       "ht": "",
       "at": "Deine [Owned]-Tags sind noch nicht im Spiel. Klicke auf „{button}“."
     },
+    "not_counted": {
+      "ht": "",
+      "at": "Nicht gezählt: {count}."
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "Nicht gezählt: {count}, Namen nicht erkannt: {unknown}."
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "Anzeigen"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "Besessene Baupläne, die nicht gezählt werden"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "Derzeit durch keine Mission erhältlich"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "In dieser Spielversion gibt es diese Baupläne in keiner Mission. Du besitzt sie weiterhin."
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "Nicht erkannte Namen"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "Kein Gegenstand im Spiel hat diese Namen. Meist stammen sie aus Logs, die entstanden sind, während eine andere Sprache oder Textdatei wie StarStrings verwendet wurde, oder CIG hat einen Gegenstand umbenannt. Wenn du weißt, welcher Bauplan gemeint ist, markiere ihn selbst als besessen und entferne den Namen hier."
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "Aus dem Besitz entfernen"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "Namen in deinen Logs, die zu keinem Gegenstand im Spiel passen: {count}. Sie stehen in deiner Liste eigener Baupläne, werden aber nicht gezählt. Klicke oben im Tab Bauplan-Tracker auf „Anzeigen“."
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "Namen anzeigen"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "Namen ausblenden"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "Auto-Scan: {count} Namen in deinen Logs passen zu keinem Gegenstand im Spiel, siehe Tab Bauplan-Tracker"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}: {count}"

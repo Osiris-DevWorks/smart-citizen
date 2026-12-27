@@ -421,6 +421,7 @@ class _RunStub(_NextStub):
 
     def __init__(self, queue):
         super().__init__(queue)
+        self.entries = []
         self._known_item_names = set()
         self._item_names_by_key = {}
         self._bp_scan_new_names = set()
@@ -432,6 +433,8 @@ class _RunStub(_NextStub):
         """No other language cached (#569's rename is tested in
         test_owned_names_language.py)."""
         return iter(())
+
+    _other_item_names = MainWindow._other_item_names
 
     def _rename_from_other_languages(self, names, what):
         return MainWindow._rename_from_other_languages(self, names, what)

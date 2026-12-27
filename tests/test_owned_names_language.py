@@ -593,6 +593,8 @@ class _Window:
     _repair_foreign_owned_names = MainWindow._repair_foreign_owned_names
     _other_language_item_keys = MainWindow._other_language_item_keys
     _language_tables_complete = MainWindow._language_tables_complete
+    _can_tell_unknown_names = MainWindow._can_tell_unknown_names
+    _other_item_names = MainWindow._other_item_names
     _rename_from_other_languages = MainWindow._rename_from_other_languages
     _rename_imported_names = MainWindow._rename_imported_names
     _owned_names_from_log = MainWindow._owned_names_from_log

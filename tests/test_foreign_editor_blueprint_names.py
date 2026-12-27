@@ -77,6 +77,45 @@ def test_works_for_formats_no_tool_uses_yet():
         assert resolve_against_catalogue(decorated, cat) == "Colossus"
 
 
+@pytest.mark.parametrize("scanned, expected", [
+    # ExoAE's ScCompLangPack, from its global.ini of December 2026 (#766).
+    ("Colossus Industrial B", "Colossus"),
+    ("VK-00 Military A", "VK-00"),
+    ("7SA 'Concord' Civilian A", "7SA 'Concord'"),
+    ("Mirage Stealth A", "Mirage"),
+    # Its second version.
+    ('IND-1B "Colossus"', "Colossus"),
+    ('STL-1A "Mirage"', "Mirage"),
+    ("CIV-1A \"7SA 'Concord'\"", "7SA 'Concord'"),
+    # Smart Citizen's own, its tag after the name in another style than now.
+    ("Colossus (IND-S1-B)", "Colossus"),
+    ("Colossus {I.1.B.QD}", "Colossus"),
+    ("Mirage <Stealth Size 1 Grade A>", "Mirage"),
+    ("Colossus IND-S1-B", "Colossus"),
+    ("Mirage (SHLD)", "Mirage"),
+    ("Hofstede (Mining Laser-S0)", "S00 Hofstede"),         # BULLET_NAME_ALIASES
+])
+def test_a_tag_after_the_name(scanned, expected):
+    """The name is not at the end there, so what follows it has to be a tag."""
+    catalogue = {"Colossus", "VK-00", "7SA 'Concord'", "Mirage", "S00 Hofstede"}
+    assert resolve_against_catalogue(scanned, catalogue) == expected
+
+
+@pytest.mark.parametrize("scanned", [
+    "ADP Arms (Modified)", "ADP Arms Dark Red", "ADP Arms (20 cap)", 'ADP Arms "Woodland"',
+    'Woodland "ADP Arms"', 'H "ADP Arms"', "ADP Arms III", "ADP Arms B", "ADP Arms Dish",
+    "ADP Arms ()",
+])
+def test_what_follows_a_name_and_is_no_tag_makes_it_another_item(scanned):
+    """One that is gone from the game must not become the item it is a variant of."""
+    assert resolve_against_catalogue(scanned, {"ADP Arms"}) is None
+
+
+def test_the_longest_name_before_a_tag_wins():
+    catalogue = {"Frost-Star", "Frost-Star SL"}
+    assert resolve_against_catalogue("Frost-Star SL Civilian C", catalogue) == "Frost-Star SL"
+
+
 def test_leaves_an_already_correct_name_alone():
     assert resolve_against_catalogue("Colossus", _REPORTER_CATALOGUE) == "Colossus"
 
