@@ -7016,6 +7016,14 @@
       "ht": "",
       "at": "Senha"
     },
+    "passphrase_show": {
+      "ht": "",
+      "at": "Mostrar"
+    },
+    "passphrase_hide": {
+      "ht": "",
+      "at": "Ocultar"
+    },
     "choose_readings": {
       "ht": "",
       "at": "Selecionar dados…"

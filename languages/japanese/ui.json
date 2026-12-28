@@ -7016,6 +7016,14 @@
       "ht": "",
       "at": "パスフレーズ"
     },
+    "passphrase_show": {
+      "ht": "",
+      "at": "表示"
+    },
+    "passphrase_hide": {
+      "ht": "",
+      "at": "非表示"
+    },
     "choose_readings": {
       "ht": "",
       "at": "表示項目を選択…"

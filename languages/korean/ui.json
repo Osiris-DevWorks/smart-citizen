@@ -7016,6 +7016,14 @@
       "ht": "",
       "at": "암호 문구"
     },
+    "passphrase_show": {
+      "ht": "",
+      "at": "표시"
+    },
+    "passphrase_hide": {
+      "ht": "",
+      "at": "숨기기"
+    },
     "choose_readings": {
       "ht": "",
       "at": "표시 항목 선택…"

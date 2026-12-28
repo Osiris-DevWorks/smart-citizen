@@ -6780,6 +6780,14 @@
       "ht": "Passphrase",
       "at": ""
     },
+    "passphrase_show": {
+      "ht": "Show",
+      "at": ""
+    },
+    "passphrase_hide": {
+      "ht": "Hide",
+      "at": ""
+    },
     "choose_readings": {
       "ht": "Select readings…",
       "at": ""

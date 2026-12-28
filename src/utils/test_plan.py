@@ -350,6 +350,14 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Telemetry passphrase",
+        "items": [
+            "With Game Telemetry on in the game's options and the game closed, tick Enable game telemetry on the Overlay tab: it says the passphrase was found in your game profile, over dots.",
+            "Click Show: it is the same passphrase as in the game's options, and the button says Hide. Go to another tab and back: it is dots again.",
+            "Untick Enable game telemetry: the passphrase goes away. Tick it: it comes back at once.",
+        ],
+    },
+    {
         "title": "5.0.0: Battlestations link for the Resolver",
         "items": [
             "Overlay tab: open the Battlestations box. It says Not linked, with a Link account button.",

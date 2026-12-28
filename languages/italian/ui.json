@@ -7016,6 +7016,14 @@
       "ht": "",
       "at": "Passphrase"
     },
+    "passphrase_show": {
+      "ht": "",
+      "at": "Mostra"
+    },
+    "passphrase_hide": {
+      "ht": "",
+      "at": "Nascondi"
+    },
     "choose_readings": {
       "ht": "",
       "at": "Seleziona i dati…"

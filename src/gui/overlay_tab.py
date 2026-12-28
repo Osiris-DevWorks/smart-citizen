@@ -27,6 +27,7 @@ from PyQt6.QtWidgets import (
 
 from src.gui.global_hotkey import HOTKEY_UNSUPPORTED, hotkey_text, windows_hotkey
 from src.gui.overlay_tab_widgets import (
+    FoundPassphrase,
     BUTTON_WIDTH, CHECK_TEXT_INDENT, BigPicture, FoldBox, ScreenPicture, TabletViewBox,
     WatchedMineralsDialog, edge_color, icon_pixmap, on_light, watch_name,
 )
@@ -603,6 +604,7 @@ class OverlayTab(QWidget):
             widget.setToolTip(tr(f"overlay.{key}"))
         self._hotkey_edit.setPlaceholderText(tr("overlay.hotkey_placeholder"))
         self._passphrase_edit.setPlaceholderText(tr("overlay.passphrase_placeholder"))
+        self._found_passphrase.retranslate_ui()
         for i in range(self._arrange_mode_combo.count()):
             self._arrange_mode_combo.setItemText(
                 i, tr(f"sco.arrange_{self._arrange_mode_combo.itemData(i)}"))
@@ -1545,6 +1547,9 @@ class OverlayTab(QWidget):
         self._telemetry_status_label.setStyleSheet(f"margin-left: {CHECK_TEXT_INDENT}px;")
         self._telemetry_status_label.setWordWrap(True)
         box.rows.addWidget(self._telemetry_status_label)
+        self._found_passphrase = FoundPassphrase()
+        self._found_passphrase.hide()
+        box.rows.addWidget(self._found_passphrase)
         self._build_passphrase_row(box.rows)
         self._game_controls = QCheckBox()
         self._game_controls.setChecked(AppSettings.get_sco_game_controls())
@@ -1558,6 +1563,7 @@ class OverlayTab(QWidget):
         self._telemetry_status = "off" if not self._read_telemetry.isChecked() else "waiting"
         self._telemetry_cfg_failed: list = []
         self._passphrase_source = ""
+        self._passphrases_found: list = []
         return box
 
     def _build_advanced(self, box: QVBoxLayout) -> None:
@@ -1642,6 +1648,25 @@ class OverlayTab(QWidget):
         self._passphrase_source = source or ""
         self._show_telemetry_status()
 
+    def set_found_passphrases(self, found: list) -> None:
+        """The ``(channel, passphrase)`` pairs in the game's profiles, the open
+        channel's first, so that the player sees one was found before the game
+        runs."""
+        if found != self._passphrases_found:
+            self._passphrases_found = list(found)
+            self._show_telemetry_status()
+
+    def _passphrase_to_show(self) -> tuple[str, str]:
+        """Where the passphrase to show came from, and the passphrase: the one
+        the game took once the feed is live, and until then the first one found.
+        None of them once the game has refused them all."""
+        if self._telemetry_status == STATUS_LIVE and self._passphrase_source:
+            return self._passphrase_source, dict(self._passphrases_found).get(
+                self._passphrase_source, "")
+        if self._telemetry_status == STATUS_REFUSED or not self._passphrases_found:
+            return "", ""
+        return self._passphrases_found[0]
+
     def _on_read_telemetry_toggled(self, on: bool) -> None:
         AppSettings.set_sco_read_telemetry(on)
         # The Ship, Player and Info tabs show only telemetry and are off by
@@ -1691,16 +1716,17 @@ class OverlayTab(QWidget):
         text = tr("overlay.telemetry_status", status=now)
         if self._telemetry_status in (STATUS_NO_FEED, STATUS_UNREADABLE, STATUS_REFUSED):
             text += "\n" + tr(STATUS_MESSAGES[self._telemetry_status])
-        if self._telemetry_status == STATUS_LIVE and self._passphrase_source:
-            if self._passphrase_source == PASTED_SOURCE:
-                text += "\n" + tr("overlay.passphrase_pasted")
-            else:
-                text += "\n" + tr("overlay.passphrase_from_profile",
-                                  channel=self._passphrase_source)
         if self._telemetry_cfg_failed:
             failed = "\n".join(self._telemetry_cfg_failed)
             text += "\n" + tr("overlay.telemetry_cfg_failed", files=failed)
+        # Last, right over the passphrase itself.
+        source, passphrase = self._passphrase_to_show()
+        if source == PASTED_SOURCE:
+            text += "\n" + tr("overlay.passphrase_pasted")
+        elif source:
+            text += "\n" + tr("overlay.passphrase_from_profile", channel=source)
         self._telemetry_status_label.setText(text)
+        self._found_passphrase.set_passphrase(passphrase)
         self._passphrase_row.setVisible(self._telemetry_status == STATUS_REFUSED
                                         or bool(self._passphrase_edit.text()))
 

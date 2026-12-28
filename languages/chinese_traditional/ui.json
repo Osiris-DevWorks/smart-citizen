@@ -7016,6 +7016,14 @@
       "ht": "",
       "at": "通關密語"
     },
+    "passphrase_show": {
+      "ht": "",
+      "at": "顯示"
+    },
+    "passphrase_hide": {
+      "ht": "",
+      "at": "隱藏"
+    },
     "choose_readings": {
       "ht": "",
       "at": "選擇顯示項目…"

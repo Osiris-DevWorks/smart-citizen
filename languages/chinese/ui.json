@@ -7016,6 +7016,14 @@
       "ht": "",
       "at": "口令"
     },
+    "passphrase_show": {
+      "ht": "",
+      "at": "显示"
+    },
+    "passphrase_hide": {
+      "ht": "",
+      "at": "隐藏"
+    },
     "choose_readings": {
       "ht": "",
       "at": "选择显示项…"

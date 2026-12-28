@@ -1226,6 +1226,7 @@ class MainWindow(QMainWindow):
         self.overlay_tab.options_changed.connect(self._apply_sco_options)
         self.overlay_tab.panel_opacity_changed.connect(self._apply_sco_panel_opacity)
         self.overlay_tab.status_wanted.connect(self._show_sco_status)
+        self.overlay_tab.status_wanted.connect(self._show_found_passphrases)
         self.overlay_tab.start_mode_changed.connect(self._sync_game_watch)
         self.overlay_tab.scan_area_requested.connect(self._set_sco_scan_area)
         self.overlay_tab.scan_area_reset_requested.connect(self._reset_sco_scan_area)
@@ -1234,6 +1235,7 @@ class MainWindow(QMainWindow):
         self.overlay_tab.watched_changed.connect(self._on_sco_watched_picked)
         # Enable game telemetry (#636): the user.cfg lines and the reader.
         self.overlay_tab.read_telemetry_toggled.connect(self._on_read_telemetry_toggled)
+        self.overlay_tab.read_telemetry_toggled.connect(self._show_found_passphrases)
         self.overlay_tab.readings_changed.connect(self._set_sco_hidden_readings)
         self.overlay_tab.fill_wanted.connect(self._fill_picture_drawer)
         self.overlay_tab.telemetry_passphrase_changed.connect(self._restart_telemetry_reader)
@@ -1257,6 +1259,7 @@ class MainWindow(QMainWindow):
         self._game_watch = None
         self._sco_started_by_game = False
         self._borderless_read = (None, None)
+        self._passphrases_read = (None, [])
         # Set while the live watch waits for the first load of strings (#627).
         self._sco_log_waits_for_strings = False
         self._sco_log_worker = None
@@ -10155,6 +10158,42 @@ class MainWindow(QMainWindow):
         if self._borderless_read[0] != key:
             self._borderless_read = (key, is_borderless(folder))
         return self._borderless_read[1]
+
+    def _show_found_passphrases(self, *_):
+        """Tell the Overlay tab which telemetry passphrases the game's profiles
+        hold, so that it says one was found before the game runs. Asked with the
+        rest of the tab's status, and at each click on Enable game telemetry.
+        Nothing is read, or kept, while that is off."""
+        if AppSettings.get_sco_read_telemetry():
+            found = self._found_passphrases()
+        else:
+            found, self._passphrases_read = [], (None, [])
+        self.overlay_tab.set_found_passphrases(found)
+
+    def _found_passphrases(self) -> list:
+        """``(channel, passphrase)`` for each channel of the saved install, the
+        open one's first, read again only when a game has written its profile
+        since. A passphrase two channels share is there for both, since the feed
+        can be either's. The usual getter of the install folder is not asked:
+        with none saved it searches every drive."""
+        from src.utils.game_profile import PROFILE_ATTRIBUTES
+        from src.utils.install_scanner import channel_dirs
+        from src.utils.sc_telemetry import read_profile_passphrase
+        saved = AppSettings.get_saved_channel_install_path()
+        if not saved:
+            return []
+        folders, written = channel_dirs(Path(saved).parent), []
+        folders.sort(key=lambda folder: folder.name != Path(saved).name)
+        for folder in folders:
+            try:
+                written.append((folder.name, (folder / PROFILE_ATTRIBUTES).stat().st_mtime_ns))
+            except OSError:
+                continue
+        key = (saved, written)
+        if self._passphrases_read[0] != key:
+            found = [(folder.name, read_profile_passphrase(folder)) for folder in folders]
+            self._passphrases_read = (key, [pair for pair in found if pair[1]])
+        return self._passphrases_read[1]
 
     def _on_sco_decoder_failed(self):
         self._sco_decoder_stopped = True

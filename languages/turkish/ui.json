@@ -7016,6 +7016,14 @@
       "ht": "",
       "at": "Parola"
     },
+    "passphrase_show": {
+      "ht": "",
+      "at": "Göster"
+    },
+    "passphrase_hide": {
+      "ht": "",
+      "at": "Gizle"
+    },
     "choose_readings": {
       "ht": "",
       "at": "Göstergeleri seç…"

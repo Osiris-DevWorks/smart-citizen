@@ -7016,6 +7016,14 @@
       "ht": "",
       "at": "Phrase secrète"
     },
+    "passphrase_show": {
+      "ht": "",
+      "at": "Afficher"
+    },
+    "passphrase_hide": {
+      "ht": "",
+      "at": "Masquer"
+    },
     "choose_readings": {
       "ht": "",
       "at": "Sélectionner les infos…"

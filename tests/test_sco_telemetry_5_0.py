@@ -2,6 +2,7 @@
 for, the fields 5.0 adds (operator mode, tracked contract, quantum travel,
 debug figures) and where they show (Ship, Player, Info and Commodity tabs,
 Overlay tab)."""
+import os
 from unittest.mock import MagicMock
 
 import pytest
@@ -25,7 +26,7 @@ pytestmark = pytest.mark.unit
 
 def _profile(channel_dir, value):
     path = channel_dir / PROFILE_ATTRIBUTES
-    path.parent.mkdir(parents=True)
+    path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text('<Attributes Version="1">\n'
                     ' <Attr name="GameTelemetryEnabled" value="1"/>\n'
                     f' <Attr name="{st.TELEMETRY_ATTRIBUTE}" value="{value}"/>\n'
@@ -343,6 +344,91 @@ class TestOverlayTab:
             tab._telemetry_status_label.text())
         tab.set_passphrase_source(st.PASTED_SOURCE)
         assert tr("overlay.passphrase_pasted") in tab._telemetry_status_label.text()
+
+    def test_shows_the_passphrase_found_and_then_the_one_the_game_took(self, qapp, json_backend):
+        from src.gui.overlay_tab import OverlayTab
+        tab = OverlayTab()
+        found, says = tab._found_passphrase, tab._telemetry_status_label
+        assert found.isHidden()
+        tab.set_telemetry_status(gt.STATUS_WAITING)
+        tab.set_found_passphrases([("LIVE", "one"), ("PTU", "two")])
+        assert not found.isHidden() and found.edit.text() == "one"
+        assert says.text().endswith(tr("overlay.passphrase_from_profile", channel="LIVE"))
+        tab.set_passphrase_source("PTU")
+        assert found.edit.text() == "one"                           # not live yet
+        tab.set_telemetry_status(gt.STATUS_LIVE)
+        assert found.edit.text() == "two"
+        assert says.text().endswith(tr("overlay.passphrase_from_profile", channel="PTU"))
+        tab.set_passphrase_source(st.PASTED_SOURCE)
+        assert found.isHidden()                                     # the paste box has it
+        tab.set_telemetry_status(gt.STATUS_REFUSED)
+        assert found.isHidden() and "game profile" not in says.text()
+        tab.set_telemetry_status(gt.STATUS_WAITING)
+        assert not found.isHidden()
+        tab.set_found_passphrases([])
+        assert found.isHidden() and "game profile" not in says.text()
+
+    def test_the_passphrase_is_dots_until_show_and_again_out_of_sight(self, qapp, json_backend):
+        from src.gui.overlay_tab import OverlayTab
+        tab = OverlayTab()
+        found = tab._found_passphrase
+        tab.set_found_passphrases([("LIVE", "one")])
+        tab._telemetry_box.set_open(True)
+        tab.show()
+        width = found.button.width()
+        for leave, come_back in ((tab.hide, tab.show),
+                                 (lambda: tab._telemetry_box.set_open(False),
+                                  lambda: tab._telemetry_box.set_open(True)),
+                                 (found.button.click, lambda: None)):
+            assert found.edit.displayText() != "one" and found.button.text() == "Show"
+            found.button.click()
+            assert found.edit.displayText() == "one" and found.button.text() == "Hide"
+            assert found.button.width() == width
+            leave()
+            come_back()
+        assert found.edit.displayText() != "one" and found.edit.isReadOnly()
+        tab.hide()
+
+
+def test_main_window_finds_the_passphrase_with_the_game_closed(
+        qapp, tmp_path, monkeypatch, english_ui):
+    """Ticking Enable game telemetry shows it at once. A profile is read again
+    only once the game has written it, and nothing is kept with the switch off."""
+    from tests.gui_window import build_main_window, retire_main_window
+    for channel, value in (("LIVE", "one"), ("PTU", "two")):
+        _profile(tmp_path / "sc" / channel, value)
+    window = build_main_window(tmp_path, monkeypatch, "advanced")
+    try:
+        tab, nothing = window.overlay_tab, (None, [])
+        tab.status_wanted.emit()
+        assert tab._found_passphrase.isHidden() and window._passphrases_read == nothing
+        tab._read_telemetry.setChecked(True)
+        assert tab._found_passphrase.edit.text() == "one"
+        read = window._passphrases_read
+        tab.status_wanted.emit()
+        assert window._passphrases_read is read
+        path = tmp_path / "sc" / "LIVE" / PROFILE_ATTRIBUTES
+        path.write_text(path.read_text(encoding="utf-8").replace("one", "new"), encoding="utf-8")
+        os.utime(path, ns=(1, path.stat().st_mtime_ns + 10**9))
+        tab.status_wanted.emit()
+        assert tab._found_passphrase.edit.text() == "new"
+        (tmp_path / "sc" / "EPTU").mkdir()
+        AppSettings.set_active_channel("EPTU")                      # has none of its own
+        tab.status_wanted.emit()
+        assert tab._found_passphrase.edit.text() == "new"
+        AppSettings.set_active_channel("PTU")
+        tab.status_wanted.emit()
+        assert tab._found_passphrase.edit.text() == "two"
+        # Both channels hold one now (a copied USER folder), and the feed is the other's.
+        _profile(tmp_path / "sc" / "LIVE", "two")
+        tab.set_passphrase_source("LIVE")
+        tab.set_telemetry_status(gt.STATUS_LIVE)
+        tab.status_wanted.emit()
+        assert tab._found_passphrase.edit.text() == "two"
+        tab._read_telemetry.setChecked(False)
+        assert tab._found_passphrase.edit.text() == "" and window._passphrases_read == nothing
+    finally:
+        retire_main_window(window)
 
 
 def test_reader_never_names_the_action_call():
