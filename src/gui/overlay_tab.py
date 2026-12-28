@@ -25,9 +25,9 @@ from PyQt6.QtWidgets import (
     QScrollArea, QSlider, QStyle, QTabWidget, QToolButton, QVBoxLayout, QWidget,
 )
 
+from src.gui.found_passphrase import FoundPassphrase
 from src.gui.global_hotkey import HOTKEY_UNSUPPORTED, hotkey_text, windows_hotkey
 from src.gui.overlay_tab_widgets import (
-    FoundPassphrase,
     BUTTON_WIDTH, CHECK_TEXT_INDENT, BigPicture, FoldBox, ScreenPicture, TabletViewBox,
     WatchedMineralsDialog, edge_color, icon_pixmap, on_light, watch_name,
 )

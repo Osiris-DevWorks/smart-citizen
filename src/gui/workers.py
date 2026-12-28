@@ -643,6 +643,27 @@ class _Press(NamedTuple):
     due: tuple = ()     # or that itself, which is over once the ship has followed
 
 
+class FoundPassphrasesWorker(QThread):
+    """Read the telemetry passphrases in the game's profiles for the Overlay tab
+    (``sc_telemetry.found_passphrases``, #775): the install can be on a slow or
+    a network drive. Always emits ``finished`` once."""
+
+    finished = pyqtSignal(object)       # what found_passphrases gave
+
+    def __init__(self, install_root, first_channel: str, read: tuple):
+        super().__init__()
+        self._asked = (install_root, first_channel, read)
+
+    def run(self):
+        from src.utils.sc_telemetry import found_passphrases
+        try:
+            read = found_passphrases(*self._asked)
+        except Exception as e:  # never let it take the app down
+            logger.warning(f"The game's profiles could not be read ({type(e).__name__})")
+            read = (None, [])
+        self.finished.emit(read)
+
+
 class GameTelemetryWorker(QThread):
     """Read Star Citizen's telemetry feed for the SCO drawer's Ship, Player
     and Info tabs (#636), while the overlay runs with the Overlay tab's Enable

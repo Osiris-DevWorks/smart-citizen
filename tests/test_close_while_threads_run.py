@@ -44,7 +44,8 @@ _CLOSING = "CLOSING THE WINDOW DURING: "
 _HELD_S = 600
 _CHILD_TIMEOUT_S = 120
 
-# Each thread that had a parent in the window: how it starts, and where it is held.
+# Each thread that had a parent in the window, and the read of the game's profiles
+# (#775): how it starts, and where it is held.
 _THREADS = {
     "check": (lambda w: w._start_post_tutorial_tasks(),
               lambda w: w._update_check_worker),
@@ -56,6 +57,8 @@ _THREADS = {
              lambda w: w.config_tab._dupe_worker),
     "post": (lambda w: w._ensure_test_plan_dock().widget()._submit(),
              lambda w: w.test_plan_panel._submit_worker),
+    "profiles": (lambda w: w.overlay_tab._read_telemetry.setChecked(True),
+                 lambda w: w._passphrases_worker),
 }
 
 
@@ -67,7 +70,7 @@ def _close_during(folder: str, *names: str) -> None:
     from PyQt6.QtCore import QTimer
     from PyQt6.QtWidgets import QApplication
 
-    from src.utils import install_scanner
+    from src.utils import install_scanner, sc_telemetry
     from src.utils.settings import AppSettings
     from tests.gui_window import build_main_window
 
@@ -79,6 +82,7 @@ def _close_during(folder: str, *names: str) -> None:
 
     urllib.request.urlopen = hold   # no request leaves this process
     install_scanner.scan_installs = hold
+    sc_telemetry.found_passphrases = hold
     AppSettings.get_test_webhook_url = staticmethod(lambda: "https://example.invalid/hook")
 
     app = QApplication([])
@@ -115,7 +119,7 @@ def _run(tmp_path, *names: str) -> subprocess.CompletedProcess:
 
 @pytest.mark.integration
 class TestTheProcessExits:
-    @pytest.mark.parametrize("names", [("check",), ("download", "scan", "post")],
+    @pytest.mark.parametrize("names", [("check",), ("download", "scan", "post", "profiles")],
                              ids=" ".join)
     def test_a_close_meanwhile_exits_with_0_and_does_not_wait(self, tmp_path, names):
         run = _run(tmp_path, *names)

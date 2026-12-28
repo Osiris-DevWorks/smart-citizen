@@ -46,7 +46,7 @@ from dataclasses import dataclass, field, replace
 from pathlib import Path
 from typing import Iterator, Optional, overload
 
-from src.utils.game_profile import read_profile_attribute
+from src.utils.game_profile import PROFILE_ATTRIBUTES, read_profile_attribute
 
 
 # Where the game serves the feed, and the one call read from it.
@@ -751,18 +751,34 @@ def profile_passphrases(install_root, first_channel: str = "") -> list[tuple[str
     """``(channel, passphrase)`` for each channel installed under the Star
     Citizen folder whose profile has one, *first_channel* first. Each
     passphrase is listed once."""
+    found: list[tuple[str, str]] = []
+    for source, phrase in found_passphrases(install_root, first_channel)[1]:
+        if all(phrase != known for _source, known in found):
+            found.append((source, phrase))
+    return found
+
+
+def found_passphrases(install_root, first_channel: str = "", read: tuple = (None, [])) -> tuple:
+    """What the Overlay tab shows before the game runs: a stamp, and the pairs
+    ``profile_passphrases`` picks from. A passphrase two channels share is there
+    for both, since the feed can be either's. *read* is the last answer, handed
+    back as it is while no game has written its profile since."""
     from src.utils.install_scanner import channel_dirs
 
     if not install_root:
-        return []
+        return None, []
     dirs = channel_dirs(Path(install_root))
     dirs.sort(key=lambda folder: folder.name.casefold() != first_channel.casefold())
-    found: list[tuple[str, str]] = []
+    stamp = []
     for folder in dirs:
-        phrase = read_profile_passphrase(folder)
-        if phrase and all(phrase != known for _source, known in found):
-            found.append((folder.name, phrase))
-    return found
+        try:
+            stamp.append((str(folder), (folder / PROFILE_ATTRIBUTES).stat().st_mtime_ns))
+        except OSError:
+            continue                    # its game never ran
+    if stamp == read[0]:
+        return read
+    pairs = [(folder.name, read_profile_passphrase(folder)) for folder in dirs]
+    return stamp, [(channel, phrase) for channel, phrase in pairs if phrase]
 
 
 def passphrase_metadata(passphrase: Optional[str]) -> Optional[tuple]:

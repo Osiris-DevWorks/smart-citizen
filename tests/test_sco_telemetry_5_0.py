@@ -3,6 +3,7 @@ for, the fields 5.0 adds (operator mode, tracked contract, quantum travel,
 debug figures) and where they show (Ship, Player, Info and Commodity tabs,
 Overlay tab)."""
 import os
+import threading
 from unittest.mock import MagicMock
 
 import pytest
@@ -60,6 +61,27 @@ class TestPassphrase:
             _profile(tmp_path / channel, phrase)
         assert st.profile_passphrases(tmp_path, "PTU") == [("PTU", "two"), ("LIVE", "one")]
         assert st.profile_passphrases("", "LIVE") == []
+
+    def test_found_ones_are_read_again_only_when_a_game_wrote_its_profile(self, tmp_path):
+        for channel, value in (("LIVE", "one"), ("PTU", "two"), ("HOTFIX", "one"), ("EPTU", "")):
+            _profile(tmp_path / channel, value)
+        (tmp_path / "TECH-PREVIEW").mkdir()                         # its game never ran
+        read = st.found_passphrases(tmp_path, "HOTFIX")
+        # A shared one is there for both channels: the feed can be either's.
+        assert read[1] == [("HOTFIX", "one"), ("LIVE", "one"), ("PTU", "two")]
+        assert st.found_passphrases(tmp_path, "HOTFIX", read) is read
+        assert st.found_passphrases(tmp_path, "ptu", read)[1][0] == ("PTU", "two")
+        no_profile = st.found_passphrases(tmp_path, "TECH-PREVIEW")
+        path = tmp_path / "LIVE" / PROFILE_ATTRIBUTES
+        written = path.stat().st_mtime_ns
+        path.write_text(path.read_text(encoding="utf-8").replace("one", "new"), encoding="utf-8")
+        os.utime(path, ns=(1, written))
+        assert st.found_passphrases(tmp_path, "HOTFIX", read) is read
+        os.utime(path, ns=(1, written + 10**9))
+        assert st.found_passphrases(tmp_path, "HOTFIX", read)[1][1] == ("LIVE", "new")
+        assert st.found_passphrases(tmp_path, "TECH-PREVIEW", no_profile)[1][0] == ("LIVE", "new")
+        assert st.found_passphrases(tmp_path / "gone", "LIVE", read)[1] == []
+        assert st.found_passphrases("", "LIVE", read) == (None, [])
 
     def test_sent_as_a_bearer_header(self):
         assert st.passphrase_metadata("abc") == (("authorization", "Bearer abc"),)
@@ -387,48 +409,89 @@ class TestOverlayTab:
             leave()
             come_back()
         assert found.edit.displayText() != "one" and found.edit.isReadOnly()
+        found.button.click()
+        tab.set_found_passphrases([("LIVE", "one"), ("PTU", "two")])
+        assert found.edit.displayText() == "one"                    # the same one stays shown
+        tab.set_found_passphrases([("LIVE", "new")])
+        assert found.edit.text() == "new" and found.edit.displayText() != "new"
+        assert found.button.text() == "Show"
         tab.hide()
 
 
 def test_main_window_finds_the_passphrase_with_the_game_closed(
         qapp, tmp_path, monkeypatch, english_ui):
-    """Ticking Enable game telemetry shows it at once. A profile is read again
-    only once the game has written it, and nothing is kept with the switch off."""
+    """Ticking Enable game telemetry shows it, read on a thread. Nothing is kept,
+    or shown by a read still under way, once the switch is off."""
     from tests.gui_window import build_main_window, retire_main_window
     for channel, value in (("LIVE", "one"), ("PTU", "two")):
         _profile(tmp_path / "sc" / channel, value)
     window = build_main_window(tmp_path, monkeypatch, "advanced")
     try:
         tab, nothing = window.overlay_tab, (None, [])
-        tab.status_wanted.emit()
-        assert tab._found_passphrase.isHidden() and window._passphrases_read == nothing
+
+        def look():
+            tab.status_wanted.emit()
+            assert pump_until(lambda: window._passphrases_worker is None)
+            return tab._found_passphrase.edit.text()
+
+        assert look() == "" and window._passphrases_read == nothing
         tab._read_telemetry.setChecked(True)
-        assert tab._found_passphrase.edit.text() == "one"
+        assert window._passphrases_worker is not None               # at the click, off this thread
+        assert look() == "one"
         read = window._passphrases_read
-        tab.status_wanted.emit()
-        assert window._passphrases_read is read
-        path = tmp_path / "sc" / "LIVE" / PROFILE_ATTRIBUTES
-        path.write_text(path.read_text(encoding="utf-8").replace("one", "new"), encoding="utf-8")
-        os.utime(path, ns=(1, path.stat().st_mtime_ns + 10**9))
-        tab.status_wanted.emit()
-        assert tab._found_passphrase.edit.text() == "new"
-        (tmp_path / "sc" / "EPTU").mkdir()
-        AppSettings.set_active_channel("EPTU")                      # has none of its own
-        tab.status_wanted.emit()
-        assert tab._found_passphrase.edit.text() == "new"
+        assert look() == "one" and window._passphrases_read is read
         AppSettings.set_active_channel("PTU")
+        assert look() == "two"
         tab.status_wanted.emit()
-        assert tab._found_passphrase.edit.text() == "two"
-        # Both channels hold one now (a copied USER folder), and the feed is the other's.
-        _profile(tmp_path / "sc" / "LIVE", "two")
-        tab.set_passphrase_source("LIVE")
-        tab.set_telemetry_status(gt.STATUS_LIVE)
-        tab.status_wanted.emit()
-        assert tab._found_passphrase.edit.text() == "two"
-        tab._read_telemetry.setChecked(False)
-        assert tab._found_passphrase.edit.text() == "" and window._passphrases_read == nothing
+        tab._read_telemetry.setChecked(False)                       # while one is being read
+        assert look() == "" and window._passphrases_read == nothing
     finally:
         retire_main_window(window)
+
+
+def test_a_slow_install_folder_holds_nothing_up(qapp, tmp_path, monkeypatch, english_ui):
+    """One read at a time, never on the window's own thread, and an answer that
+    comes as the app closes is dropped."""
+    from tests.gui_window import build_main_window, retire_main_window
+    window = build_main_window(tmp_path, monkeypatch, "advanced")
+    let_go, threads = threading.Event(), []
+
+    def slow(root, first, read):
+        threads.append(threading.current_thread())
+        let_go.wait(10)
+        return "stamp", [("LIVE", "one")]
+
+    monkeypatch.setattr(st, "found_passphrases", slow)
+    try:
+        AppSettings.set_sco_read_telemetry(True)
+        for _ in range(3):
+            window._show_found_passphrases()
+        assert pump_until(lambda: threads)
+        window._close_committed = True
+        let_go.set()
+        assert pump_until(lambda: window._passphrases_worker is None)
+        assert len(threads) == 1 and threads[0] is not threading.main_thread()
+        assert window.overlay_tab._found_passphrase.edit.text() == ""
+        window._show_found_passphrases()
+        assert window._passphrases_worker is None                   # none starts while closing
+    finally:
+        let_go.set()
+        window._close_committed = False
+        retire_main_window(window)
+
+
+def test_a_read_that_fails_finds_nothing_and_logs_no_passphrase(monkeypatch, caplog):
+    from src.gui.workers import FoundPassphrasesWorker
+
+    def fails(*_asked):
+        raise ValueError("secret")
+
+    monkeypatch.setattr(st, "found_passphrases", fails)
+    worker, answers = FoundPassphrasesWorker("root", "LIVE", (None, [])), []
+    worker.finished.connect(answers.append)
+    worker.run()
+    assert answers == [(None, [])]
+    assert "ValueError" in caplog.text and "secret" not in caplog.text
 
 
 def test_reader_never_names_the_action_call():

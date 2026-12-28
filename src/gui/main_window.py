@@ -1260,6 +1260,7 @@ class MainWindow(QMainWindow):
         self._sco_started_by_game = False
         self._borderless_read = (None, None)
         self._passphrases_read = (None, [])
+        self._passphrases_worker = None
         # Set while the live watch waits for the first load of strings (#627).
         self._sco_log_waits_for_strings = False
         self._sco_log_worker = None
@@ -10161,39 +10162,30 @@ class MainWindow(QMainWindow):
 
     def _show_found_passphrases(self, *_):
         """Tell the Overlay tab which telemetry passphrases the game's profiles
-        hold, so that it says one was found before the game runs. Asked with the
-        rest of the tab's status, and at each click on Enable game telemetry.
-        Nothing is read, or kept, while that is off."""
-        if AppSettings.get_sco_read_telemetry():
-            found = self._found_passphrases()
-        else:
-            found, self._passphrases_read = [], (None, [])
-        self.overlay_tab.set_found_passphrases(found)
-
-    def _found_passphrases(self) -> list:
-        """``(channel, passphrase)`` for each channel of the saved install, the
-        open one's first, read again only when a game has written its profile
-        since. A passphrase two channels share is there for both, since the feed
-        can be either's. The usual getter of the install folder is not asked:
-        with none saved it searches every drive."""
-        from src.utils.game_profile import PROFILE_ATTRIBUTES
-        from src.utils.install_scanner import channel_dirs
-        from src.utils.sc_telemetry import read_profile_passphrase
+        hold, so that it says one was found before the game runs (#775). Asked
+        with the rest of the tab's status, and at each click on Enable game
+        telemetry. They are read on a thread, one read at a time, and nothing is
+        read, or kept, while that switch is off. The usual getter of the install
+        folder is not asked: with none saved it searches every drive."""
+        if not AppSettings.get_sco_read_telemetry():
+            self._passphrases_read = (None, [])
+            self.overlay_tab.set_found_passphrases([])
+            return
+        if self._passphrases_worker is not None or self._close_committed:
+            return
+        from src.gui.workers import FoundPassphrasesWorker
         saved = AppSettings.get_saved_channel_install_path()
-        if not saved:
-            return []
-        folders, written = channel_dirs(Path(saved).parent), []
-        folders.sort(key=lambda folder: folder.name != Path(saved).name)
-        for folder in folders:
-            try:
-                written.append((folder.name, (folder / PROFILE_ATTRIBUTES).stat().st_mtime_ns))
-            except OSError:
-                continue
-        key = (saved, written)
-        if self._passphrases_read[0] != key:
-            found = [(folder.name, read_profile_passphrase(folder)) for folder in folders]
-            self._passphrases_read = (key, [pair for pair in found if pair[1]])
-        return self._passphrases_read[1]
+        self._passphrases_worker = FoundPassphrasesWorker(
+            str(Path(saved).parent) if saved else "", Path(saved).name, self._passphrases_read)
+        self._passphrases_worker.finished.connect(self._on_passphrases_read)
+        self._passphrases_worker.start()
+
+    def _on_passphrases_read(self, read: tuple):
+        self._reap_worker(self._passphrases_worker)
+        self._passphrases_worker = None
+        if AppSettings.get_sco_read_telemetry() and not self._close_committed:
+            self._passphrases_read = read
+            self.overlay_tab.set_found_passphrases(read[1])
 
     def _on_sco_decoder_failed(self):
         self._sco_decoder_stopped = True
