@@ -296,13 +296,17 @@ class TestThePage:
         page.apply_config(tags("label", "usage"))
         i18n.set_language("french")
         tab.retranslate_ui()
-        for width, lines in ((3000, 1), (640, 2)):
+        warning = page.crate_warning
+        text = warning.text()
+        # Four times over it wraps in any font: a test before may have left a real one, in
+        # which the text by itself has room on one line.
+        for width, times in ((3000, 1), (640, 4)):
             tab.resize(width, 1500)
+            warning.setText(" ".join([text] * times))
             settle(qapp)
-            warning = page.crate_warning
             assert warning.height() >= warning.heightForWidth(warning.width()), width
             took = warning.heightForWidth(warning.width()) // warning.fontMetrics().height()
-            assert took == 1 if lines == 1 else took >= lines, width
+            assert (took == 1) == (times == 1), width
 
     def test_the_page_is_as_high_as_it_needs(self, tab):
         """The other kinds share the room, so it is the Commodities page's."""
