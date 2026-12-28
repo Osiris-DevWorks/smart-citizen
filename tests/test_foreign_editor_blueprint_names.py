@@ -104,7 +104,7 @@ def test_a_tag_after_the_name(scanned, expected):
 @pytest.mark.parametrize("scanned", [
     "ADP Arms (Modified)", "ADP Arms Dark Red", "ADP Arms (20 cap)", 'ADP Arms "Woodland"',
     'Woodland "ADP Arms"', 'H "ADP Arms"', "ADP Arms III", "ADP Arms B", "ADP Arms Dish",
-    "ADP Arms ()",
+    "ADP Arms ()", "ADP Arms Size",
 ])
 def test_what_follows_a_name_and_is_no_tag_makes_it_another_item(scanned):
     """One that is gone from the game must not become the item it is a variant of."""

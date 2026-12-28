@@ -349,6 +349,10 @@ def _key_slug(key: str) -> str:
 # owned-tag matching folds through the same table (#346); this module
 # keeps using it for the resolution chain in build_blueprint_metadata.
 _BULLET_NAME_ALIASES = BULLET_NAME_ALIASES
+# And the other way round: an item's name -> the shorter ones.
+_SHORTER_NAMES: "dict[str, list[str]]" = {}
+for _short, _name in BULLET_NAME_ALIASES.items():
+    _SHORTER_NAMES.setdefault(_name, []).append(_short)
 
 # Prefixes CIG strips off a blueprint XML's filename before the descriptive
 # part. Shared with generate_enhancements_ini.py's _name_from_blueprint_filename
@@ -818,14 +822,30 @@ def _item_names(pairs, enclosings, default_values):
     """``(key, is_short_label, name)`` for every item or vehicle name in
     *pairs* (loc key, value), normalized as the Owned set and the Blueprint
     Tracker normalize them, with each key's ``default_values`` value as its
-    stock value. A name that normalizes to nothing is left out."""
+    stock value. A name that normalizes to nothing is left out.
+
+    A second key of an item can have a stock value that tells no tag: the game
+    has "6SA" and "6SA 'Arbiter'", and both are written as the second. Such a
+    one comes last, read as the item that is written the same: with no brackets
+    set, "Shield/Civilian/Size 1/Grade B 6SA 'Arbiter'" was an item of its own."""
+    untold = []
+    written: "dict[str, str]" = {}
     for key, val in pairs:
         kl = key.lower()
         if (kl.startswith("item_name") or kl.startswith("vehicle_name")
                 or kl.startswith(_EXTRA_NAME_KEY_PREFIXES)):
-            nm = normalize_item_name(val, enclosings, default_values.get(key) or None)
+            stock = default_values.get(key)
+            if not stock or strip_via_stock_diff(written_text(val), stock) is None:
+                untold.append((key, val))
+                continue
+            nm = normalize_item_name(val, enclosings, stock)
             if nm:
+                written[written_text(val)] = nm
                 yield key, bool(_SHORT_LABEL_KEY_RE.search(key)), nm
+    for key, val in untold:
+        nm = normalize_item_name(val, enclosings, written=written)
+        if nm:
+            yield key, bool(_SHORT_LABEL_KEY_RE.search(key)), nm
 
 
 def item_names_written(
@@ -836,12 +856,17 @@ def item_names_written(
     """How each item's name is written in *strings* (loc key to text), tag
     included, and the bare name, each with the name, as
     ``build_blueprint_metadata`` gives a load's (``written_names``): for Apply,
-    whose strings can be newer than the last load's."""
+    whose strings can be newer than the last load's. An item a mission calls by
+    a shorter name (BULLET_NAME_ALIASES) is in it as the mission writes it too:
+    "S0 Helix" is "Mining Laser-S0 Helix" there."""
     texts: "dict[str, str]" = {}
     names: "dict[str, str]" = {}
     for key, _label, nm in _item_names(strings.items(), enclosings, default_values):
-        texts[written_text(strings[key])] = nm
+        text = written_text(strings[key])
+        texts[text] = max(texts.get(text, ""), nm, key=len)
         names[nm] = nm
+        for short in _SHORTER_NAMES.get(nm, ()):
+            texts[text.replace(nm, short)] = nm
     return {**texts, **names}
 
 
@@ -1193,7 +1218,11 @@ def build_blueprint_metadata(
     recorded: dict = {}         # desc key -> the names the record gives its missions
     bp_descs: list = []         # (desc key, pair_key | None, value)
     keyslug_to_name: dict = {}  # _key_slug(key) -> normalized display name
-    written: dict = {}          # an item's name as it is written -> the name
+    entries = list(entries)
+    # An item's name as it is written -> the name.
+    written = item_names_written(
+        {getattr(e, "key", "") or "": getattr(e, "original_value", "") or "" for e in entries},
+        default_values, enclosings)
     default_loaded: dict = {}   # #416: declared starter key -> (entry key, value)
 
     for e in entries:
@@ -1209,10 +1238,9 @@ def build_blueprint_metadata(
         if (kl.startswith("item_name") or kl.startswith("vehicle_name")
                 or kl.startswith(_EXTRA_NAME_KEY_PREFIXES)):
             stock = default_values.get(key) or None
-            nm = normalize_item_name(val, enclosings, stock)
+            nm = normalize_item_name(val, enclosings, stock, written)
             if nm:
                 keyslug_to_name[_key_slug(key)] = nm
-                written[written_text(val)] = nm
                 # Prefer the longest value when multiple distinct keys
                 # normalize to the same display name — e.g. two ship weapons
                 # with different manufacturer codes/sizes that happen to
@@ -1264,8 +1292,6 @@ def build_blueprint_metadata(
             pair = _title_pair_key(dm.group("base"), dm.group("num")) if dm else None
             bp_descs.append((key, pair, val))
 
-    # A bare name is its own item, also where another's writing reads the same.
-    written.update((nm, nm) for nm in name_to_value)
     if written_names is not None:
         written_names.update(written)
 

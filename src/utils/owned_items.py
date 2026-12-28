@@ -502,10 +502,9 @@ def normalize_item_name(
     ``written`` is how every loaded item's name is written now, each with the
     name itself (``build_blueprint_metadata``'s ``written_names``). A mission's
     bullet, a line of the log and an exported list say a name as the item does,
-    so a text in there is that item, whatever it looks like, and so is one of
-    those names beside a tag (``_name_beside_tag``): a mission can call an item
-    by a shorter name (BULLET_NAME_ALIASES). What follows is a guess, for a
-    text that is no loaded item's: the English names on a translated load.
+    so a text in there is that item, whatever it looks like, unless ``stock``
+    said which already. What follows is a guess, for a text that is no loaded
+    item's: the English names on a translated load.
 
     A name has one tag, before it or after it. What Round, Curly or Angle
     brackets hold at its end is only taken off when it reads as a tag
@@ -530,11 +529,6 @@ def normalize_item_name(
     """
     if not name:
         return ""
-    if written:
-        text = written_text(name)
-        known = written.get(text) or _name_beside_tag(text, written)
-        if known:
-            return known
     s = unicodedata.normalize("NFKC", name)
     s = _OWNED_STRIP_RE.sub("", s)
     if stock:
@@ -543,6 +537,10 @@ def normalize_item_name(
             stock_s = unicodedata.normalize("NFKC", stock).strip()
             stock_s = _WS_RE.sub(" ", stock_s).strip()
             return BULLET_NAME_ALIASES.get(stock_s, stock_s)
+    if written:
+        known = written.get(written_text(name))
+        if known:
+            return known
     resolved = tuple(enclosings) if enclosings is not None else _DEFAULT_ENCLOSINGS
     leading_re, trailing_re = _build_tag_patterns(resolved)
     if leading_re is not None:
@@ -590,7 +588,7 @@ _QUOTED_NAME_RE = re.compile(r'(?P<tag>[^"]+) "(?P<name>.+)"')
 def _name_beside_tag(n: str, catalogue: "Collection[str]") -> "str | None":
     """The real item in *n* when the rest of it is an item tag that hides it
     from ``resolve_against_catalogue``'s suffix: one after the name, or before
-    a name in quotes (#766), or before the shorter name a mission uses.
+    a name in quotes (#766).
 
     Smart Citizen writes such names itself, with a tag placed after the name,
     and a log keeps the style of its day: once another is picked, only Square
@@ -616,12 +614,10 @@ def _name_beside_tag(n: str, catalogue: "Collection[str]") -> "str | None":
             return found
     words = n.split(" ")
     for count in reversed(range(len(words))):       # the longest name first, as for a suffix
-        found = real(" ".join(words[:count]))
-        if found and is_name_tag(" ".join(words[count:]), bracketed=False):
-            return found
-        # Before it a tag needs a separator: "C8R Pisces Flight Blade" has none.
-        found, tag = real(" ".join(words[-count:])), " ".join(words[:-count])
-        if found and not tag.isalnum() and is_name_tag(tag, bracketed=False):
+        found, tag = real(" ".join(words[:count])), " ".join(words[count:])
+        # 4.1.0 saved "HeatSink Cooler/S/Size 2/C" without its "2/C".
+        tag += " 1" * tag.endswith("Size")
+        if found and is_name_tag(tag, bracketed=False):
             return found
     return None
 
