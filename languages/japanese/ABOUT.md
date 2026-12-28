@@ -173,6 +173,6 @@ Smart Citizen は完全無料です。価値を感じていただけたら：
 
 ## ライセンスと法的情報
 
-Smart Citizen は、**Apache License, Version 2.0** の下でライセンスされています。
+Smart Citizen はプロプライエタリソフトウェアです。Copyright © 2026 Osiris DevWorks, LLC. All rights reserved.
 
 完全なライセンス概要、同梱されるサードパーティソフトウェアの帰属表示（unp4k / PyQt6 / lxml）、Cloud Imperium の「Made by the Community」に関する表示、プライバシーとデータ取り扱いの開示、AI 利用に関する声明については、**その他 → 法的情報** を参照してください。

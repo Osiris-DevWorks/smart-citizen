@@ -175,6 +175,6 @@ Construit avec **PyQt6** et inspiré du travail de localisation de la communaut�
 
 ## Licence et mentions légales
 
-Smart Citizen est sous licence **Apache, version 2.0**.
+Smart Citizen est un logiciel propriétaire. Copyright © 2026 Osiris DevWorks, LLC. Tous droits réservés.
 
 Consultez **Plus → Juridique** pour le résumé complet de la licence, les attributions des logiciels tiers embarqués (unp4k / PyQt6 / lxml), les mentions « Made by the Community » de Cloud Imperium, la déclaration de confidentialité et de gestion des données, et la déclaration d'usage de l'IA.

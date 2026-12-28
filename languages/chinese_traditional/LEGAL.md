@@ -12,9 +12,9 @@
 
 ## 智慧公民許可證
 
-智慧公民是採用 **Apache 許可證 2.0 版** 授權的開源軟體。你可以在 [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0) 獲取許可證副本。完整的許可證文字隨附於可執行檔案旁的 `LICENSE` 檔案中，原始碼可在 [GitHub 倉庫](https://github.com/Osiris-DevWorks/smart-citizen) 獲取。
+智慧公民是專有軟體。版權所有 © 2026 Osiris DevWorks, LLC。保留所有權利。你可以將官方發佈版本與你自己的 Star Citizen 一起使用，但未經 Osiris DevWorks 書面許可，不得複製、修改、分享或出售本軟體或其原始碼，也不得以其為基礎製作其他軟體。原始碼公開在 [GitHub 倉庫](https://github.com/Osiris-DevWorks/smart-citizen) 上，供你了解其運作方式；查看原始碼並不授予你任何重用許可。完整條款隨附於可執行檔案旁的 `LICENSE` 檔案中。4.1.0 及更早的版本以 Apache 許可證 2.0 版發佈，這些版本仍保留該許可證。
 
-除非適用法律要求或經書面同意，根據本許可證分發的軟體是按“**原樣**”提供的，不附帶任何明示或暗示的保證或條件。有關許可證下許可權和限制的具體規定，請參閱許可證原文。
+除非適用法律另有要求，智慧公民按“**原樣**”提供，不附帶任何明示或暗示的保證或條件。
 
 ## 捆綁的第三方軟體
 

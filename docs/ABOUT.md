@@ -173,6 +173,6 @@ Built with **PyQt6** and inspired by the Star Citizen community's localization w
 
 ## License & Legal
 
-Smart Citizen is licensed under the **Apache License, Version 2.0**.
+Smart Citizen is proprietary software. Copyright © 2026 Osiris DevWorks, LLC. All rights reserved.
 
 See **More → Legal** for the full license summary, bundled third-party software attributions (unp4k / PyQt6 / lxml), Cloud Imperium "Made by the Community" acknowledgements, privacy & data-handling disclosure, and AI-use statement.
