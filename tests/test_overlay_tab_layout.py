@@ -1090,8 +1090,8 @@ def test_the_previews_settings_line_up(tab, language):
     """Scan text size, Overlay theme, Not in a ship, Overlay screen and Drawer
     hotkey under the picture: their names start at one place, their controls at another,
     all as wide as the widest of them and no wider, and Transparency, Follow
-    my ship and Clear beside them at a third. Each started right after its
-    own name, so no two lined up (the user's screenshot, 2026-12-22)."""
+    my ship and the overlay's size beside them at a third. Each started right after
+    its own name, so no two lined up (the user's screenshot, 2026-12-22)."""
     i18n.set_language(language)
     tab.retranslate_ui()
     tab.resize(2600, 900)
@@ -1105,7 +1105,7 @@ def test_the_previews_settings_line_up(tab, language):
              tab._hotkey_label]
     combos = [tab._size_combo, tab._theme_combo, tab._not_in_ship_combo, tab._screen_combo]
     controls = [*combos, tab._hotkey_edit]
-    beside = [tab._transparency_label, tab._follow_ship, tab._hotkey_clear]
+    beside = [tab._transparency_label, tab._follow_ship, tab._height_label, tab._width_label]
     assert len({left(name) for name in names}) == 1
     assert len({left(control) for control in controls}) == 1
     widest = max(HOTKEY_EDIT_WIDTH, *(combo.sizeHint().width() for combo in combos))
@@ -1113,16 +1113,21 @@ def test_the_previews_settings_line_up(tab, language):
     assert len({left(widget) for widget in beside}) == 1
     assert left(controls[0]) >= left(names[0]) + max(n.sizeHint().width() for n in names)
     assert left(beside[0]) >= left(controls[0]) + widest + BESIDE_GAP
-    # Preview Overlay ends the hotkey's row, at the right where the Transparency
-    # row ends, rather than on a line of its own under it (the user, r1).
 
     def middle(widget):
         return widget.mapTo(tab, QPoint(0, widget.height() // 2)).y()
 
-    sample, value = tab._sample_btn, tab._transparency_value
-    assert abs(middle(sample) - middle(tab._hotkey_edit)) <= 2
-    assert left(sample) > left(tab._hotkey_clear) + tab._hotkey_clear.width()
-    assert left(sample) + sample.width() >= left(value) + value.width()
+    # Five rows with no gap (the user's screenshot, 2026-12-29): the sliders are beside the
+    # last two, and Preview Overlay is over the picture, at its right end.
+    sizes = tab.size_controls
+    assert abs(middle(sizes.height) - middle(tab._screen_combo)) <= 4
+    assert abs(middle(sizes.width) - middle(tab._hotkey_edit)) <= 4
+    steps = [middle(low) - middle(high) for high, low in zip(controls, controls[1:])]
+    assert max(steps) - min(steps) <= 2
+    sample = tab._sample_btn
+    assert abs(middle(sample) - middle(tab._picture_hint)) <= 2
+    assert sample.mapTo(tab, QPoint(0, sample.height())).y() < tab._picture.mapTo(tab, QPoint()).y()
+    assert left(sample) + sample.width() == left(sizes.reset) + sizes.reset.width()
 
 
 # -- the screen the drawer docks to (#680) ---------------------------------------------------
@@ -1226,10 +1231,13 @@ def test_the_columns_stack_where_both_do_not_fit(tab):
     area = tab.findChild(QScrollArea)
     # The tests' font is so wide that the rows under the picture would keep it
     # from ever getting smaller: Transparency's, the one that scales undocked
-    # tabs, and the hotkey's, which ends in Preview Overlay.
+    # tabs, and Overlay height's and width's, which end in Reset. So would
+    # Preview Overlay beside what the picture says.
     tab._transparency_slider.setFixedWidth(10)
     tab._scale_with_window.setFixedWidth(10)
     tab._sample_btn.setFixedWidth(10)
+    for part in (tab._height_label, tab._width_label, tab.size_controls.reset):
+        part.setFixedWidth(10)
     tab.show()
 
     def at(width):

@@ -16,8 +16,8 @@ from PyQt6.QtGui import QPixmap, QRegion
 from PyQt6.QtWidgets import QWidget
 
 from src.gui.sco_overlay import (
-    DRAWER_PANEL_WIDTH, DRAWER_SIDE_LENGTH, DRAWER_TOP_BOTTOM_LENGTH, LAYOUTS_TAB, LEFT, MINERALS,
-    RIGHT, SAMPLE_SIGNATURE, SETTINGS_TAB, BlueprintDrawer, OverlayColors, drawer_edge,
+    LAYOUTS_TAB, LEFT, MINERALS, RIGHT, SAMPLE_SIGNATURE, SETTINGS_TAB, BlueprintDrawer,
+    DrawerSize, OverlayColors, drawer_edge,
 )
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE
 from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF
@@ -66,26 +66,28 @@ class PictureDrawer(BlueprintDrawer):
 
     def _dock(self) -> None:
         """Its size on a 1080p screen. It has no place on any."""
-        tabs, panel = self._handle.size(), DRAWER_PANEL_WIDTH
-        if drawer_edge(self._position) in (LEFT, RIGHT):
-            size = QSize(tabs.width() + panel,
-                         max(tabs.height(), int(self.SCREEN.height() * DRAWER_SIDE_LENGTH)))
+        tabs, edge = self._handle.size(), drawer_edge(self._position)
+        panel = self._open_size.panel(edge, self.SCREEN, tabs)
+        self._panel.setFixedWidth(panel.width())
+        if edge in (LEFT, RIGHT):
+            size = QSize(tabs.width() + panel.width(), panel.height())
         else:
-            size = QSize(max(tabs.width(), panel), tabs.height()
-                         + int(self.SCREEN.height() * DRAWER_TOP_BOTTOM_LENGTH))
+            size = QSize(max(tabs.width(), panel.width()), tabs.height() + panel.height())
         self.setFixedSize(size)
 
     def _save_detached(self) -> None:
         """Its undocked window is no window of the player's, whose places are saved here."""
 
-    def set_up(self, *, tabs: Iterable[str], position: str, colors: OverlayColors,
-               decoder: bool, in_tab: bool, undocked: bool, watched: Iterable[str],
-               alerts: Iterable[str], telemetry: bool, controls: bool) -> None:
+    def set_up(self, *, tabs: Iterable[str], position: str, size: DrawerSize,
+               colors: OverlayColors, decoder: bool, in_tab: bool, undocked: bool,
+               watched: Iterable[str], alerts: Iterable[str], telemetry: bool,
+               controls: bool) -> None:
         """As the Overlay tab is set now: its *tabs*, the look, a scan's result on the
         Minerals tab (*in_tab*), which is in a window of its own (*undocked*) or not, and
         whether the game's *telemetry* and its *controls* are switched on."""
         if colors != self.colors:
             self.apply_colors(colors)
+        self.set_open_size(size)
         self.set_position(position)
         self.set_scan_decoder(decoder)
         self.set_show_tags(AppSettings.get_sco_option(AppSettings.SCO_ITEM_TAGS))

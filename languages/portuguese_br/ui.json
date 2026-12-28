@@ -6684,6 +6684,30 @@
       "ht": "",
       "at": "A tela em que o overlay fica encaixado, Tela do jogo acompanha o Star Citizen."
     },
+    "drawer_height": {
+      "ht": "",
+      "at": "Altura do overlay"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "Quanto da altura da tela o overlay encaixado ocupa."
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "Largura do overlay"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "A largura do overlay encaixado."
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "Volta a altura e a largura do overlay para o tamanho padrão."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Atalho da gaveta"

@@ -408,7 +408,7 @@ def test_hotkey_box_takes_combinations_and_refuses_others(qapp, json_backend, tm
     assert AppSettings.get_sco_drawer_hotkey() == "Ctrl+Shift+1" and len(changed) == 2
     assert edit.text() == "Ctrl+Shift+1" and not tab._hotkey_problem.isHidden()
     assert tab._hotkey_problem.text().startswith("This can't be used as a hotkey.")
-    tab._hotkey_clear.click()                                  # the Clear button
+    edit.clear_action.trigger()                                # the X in the box
     assert AppSettings.get_sco_drawer_hotkey() == "" and len(changed) == 3
     assert edit.text() == "" and tab._hotkey_problem.isHidden()
     assert OverlayTab()._hotkey_edit.sequence() == ""
@@ -416,32 +416,37 @@ def test_hotkey_box_takes_combinations_and_refuses_others(qapp, json_backend, tm
     assert OverlayTab()._hotkey_edit.text() == "F9"
 
 
-def test_the_clear_button_sits_beside_the_box_and_only_when_there_is_a_hotkey(
-        qapp, json_backend, tmp_path):
-    """#523: every key pressed in the box is taken as the hotkey, so a Clear
-    button to its right is how a hotkey is removed. It is lit only with a
-    hotkey saved and the drawer on."""
+def test_an_x_in_the_box_or_backspace_removes_the_hotkey(qapp, json_backend, tmp_path):
+    """#523: every key pressed in the box is taken as the hotkey, so an X at its
+    end is how a hotkey is removed, there only while one is saved. Tab does not
+    get to it, so Backspace alone, which is no hotkey, does the same."""
+    from PyQt6.QtCore import Qt as QtCoreQt
+    from PyQt6.QtTest import QTest
+    from PyQt6.QtWidgets import QToolButton
+
     tab = OverlayTab()
-    edit, clear = tab._hotkey_edit, tab._hotkey_clear
-    assert clear.text() == "Clear" and not edit.isClearButtonEnabled()
-    assert not clear.isEnabled()                                # nothing to clear
-    _press(edit, Qt.Key.Key_O, CTRL | ALT, 0x4F)
-    assert clear.isEnabled()
-    tab.resize(900, 900)
+    edit = tab._hotkey_edit
+    button = edit.findChild(QToolButton)
     tab.show()
-    qapp.processEvents()
-    box, button = edit.geometry(), clear.geometry()
-    assert edit.parent() is clear.parent() and button.left() >= box.right()
-    assert abs(button.center().y() - box.center().y()) <= 2     # on the same line
-    tab.hide()
+    assert button.isHidden() and edit.clear_action.toolTip() == "Clear"
+    for remove in (lambda: QTest.mouseClick(button, QtCoreQt.MouseButton.LeftButton),
+                   lambda: _press(edit, Qt.Key.Key_Backspace, virtual_key=0x08)):
+        _press(edit, Qt.Key.Key_O, CTRL | ALT, 0x4F)
+        assert AppSettings.get_sco_drawer_hotkey() == "Ctrl+Alt+O" and button.isVisible()
+        qapp.processEvents()
+        assert edit.rect().contains(button.geometry())
+        remove()
+        assert AppSettings.get_sco_drawer_hotkey() == edit.text() == "" and button.isHidden()
+    # Backspace with nothing to remove is no mistake, and with Ctrl it is a key like any.
+    _press(edit, Qt.Key.Key_Backspace, virtual_key=0x08)
+    assert tab._hotkey_problem.isHidden()
+    _press(edit, Qt.Key.Key_F9, virtual_key=0x78)
+    _press(edit, Qt.Key.Key_Backspace, CTRL, 0x08)
+    assert edit.sequence() == "F9" and not tab._hotkey_problem.isHidden()
     tab._checks["drawer"].setChecked(False)
-    assert not clear.isEnabled()                                # greyed with the drawer
-    tab._checks["drawer"].setChecked(True)
-    clear.click()
-    assert AppSettings.get_sco_drawer_hotkey() == "" and not clear.isEnabled()
-    assert OverlayTab()._hotkey_clear.isEnabled() is False
-    AppSettings.set_sco_drawer_hotkey("F9")
-    assert OverlayTab()._hotkey_clear.isEnabled()   # a saved one
+    assert not button.isEnabled()                               # greyed with the drawer
+    tab.hide()
+    assert OverlayTab()._hotkey_edit.clear_action.isVisible()   # a saved one
 
 
 def test_hotkey_box_shows_held_modifiers_and_takes_every_key(qapp, json_backend, tmp_path):
@@ -653,6 +658,7 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
         set_options=lambda options: got.setdefault("options", options),
         drawer=SimpleNamespace(refresh_settings_page=lambda: None,
                                set_position=lambda p: got.setdefault("position", p),
+                               set_open_size=lambda size: got.setdefault("open", size),
                                set_own_screen=lambda key: got.setdefault("screen", key),
                                set_hidden_readings=lambda h: got.setdefault("readings", h),
                                set_controls_allowed=lambda *on: got.setdefault("controls", on)),
@@ -669,9 +675,12 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
     AppSettings.set_sco_theme("drake")                           # #715
     AppSettings.set_sco_theme_follow_ship(True)
     AppSettings.set_sco_hidden_readings({"ship.power"})
-    MainWindow._apply_sco_options(SimpleNamespace(
-        _sco_overlay=overlay,
-        _apply_sco_panel_opacity=lambda p: got.setdefault("opacity", p)))
+    AppSettings.set_sco_drawer_width(500)
+    me = SimpleNamespace(_sco_overlay=overlay,
+                         _apply_sco_panel_opacity=lambda p: got.setdefault("opacity", p))
+    me._apply_sco_drawer_size = lambda size: MainWindow._apply_sco_drawer_size(me, size)
+    MainWindow._apply_sco_options(me)
+    assert got["open"].width == 500                              # Overlay width
     assert (got["size"], got["hotkey"], got["sound"]) == ("large", "Ctrl+Shift+O", "default")
     assert got["opacity"] == 45                                  # #634
     assert got["place"] == "tab"                                 # #746

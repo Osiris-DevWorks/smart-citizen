@@ -19,7 +19,7 @@ from src.gui.overlay_tab_widgets import BigPicture, ScreenPicture
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     ALERT_COLOR, LAYOUTS_TAB, MINERALS, SAMPLE_SIGNATURE, SECTION_ICONS, BlueprintDrawer,
-    OverlayColors, panel_alpha,
+    DrawerSize, OverlayColors, panel_alpha,
 )
 from src.gui.sco_preview import FLIGHT, PictureDrawer
 from src.gui.sco_telemetry import STATUS_LIVE
@@ -80,9 +80,10 @@ def lent(qapp, monkeypatch):
 
 def set_up(drawer, *tabs, **changed) -> None:
     drawer.set_up(**{**dict(
-        tabs=tabs, position="middle_right", colors=OverlayColors.for_theme("scle"), decoder=True,
-        in_tab=True, undocked=False, watched=(), alerts=("glow",), telemetry=True,
-        controls=True), **changed})
+        tabs=tabs, position="middle_right", size=DrawerSize(),
+        colors=OverlayColors.for_theme("scle"), decoder=True, in_tab=True,
+        undocked=False, watched=(), alerts=("glow",), telemetry=True, controls=True),
+        **changed})
 
 
 def on_the_game(*painted) -> QImage:

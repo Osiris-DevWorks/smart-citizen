@@ -26,7 +26,7 @@ from src.gui.enhancements_widgets import WrappingCheckBox
 from src.gui.overlay_tab import (
     ALERT_PREFIX, BIGGER_ALERT, CONTROLS_SWITCH, CRAFTING_SWITCH, DRAWER_SECTION_PREFIX,
     LAYOUTS_SWITCH, MINERALS_SWITCH, SHOWS_ICONS, SOUND_ALERT, TELEMETRY_SWITCHES, WARNING_COLOR,
-    TransparencySlider, overlay_theme_name,
+    DrawerSizeControls, SettingSlider, TransparencySlider, overlay_theme_name,
 )
 from src.gui.overlay_tab_widgets import icon_pixmap
 from src.gui.sco_cockpit import PAGES
@@ -256,21 +256,37 @@ class SettingsPage(QWidget):
         self.transparency.valueChanged.connect(self._on_transparency_moved)
         self.transparency.sliderReleased.connect(self._save_opacity)
         self._percent = QLabel()
-        slider = QWidget()
-        slider.setFixedWidth(CONTROL_WIDTH)
-        line = QHBoxLayout(slider)
-        line.setContentsMargins(0, 0, 0, 0)
-        line.addWidget(self.transparency, 1)
-        line.addWidget(self._percent)
-        group.add_line(self._label("transparency"), slider)
+        group.add_line(self._label("transparency"), self._beside(self.transparency, self._percent))
         group.add_line(*self._pick(
             "drawer_position", AppSettings.SCO_DRAWER_POSITIONS,
             AppSettings.set_sco_drawer_position, lambda spot: tr(f"overlay.position_{spot}")))
+        # How large the drawer opens. It takes the size once a slider is let go:
+        # at the left edge a wider drawer would take the slider out from under
+        # the pointer.
+        controls = self.size_controls = DrawerSizeControls(QPushButton(), self)
+        group.add_line(self._label("drawer_height"),
+                       self._beside(controls.height, controls.height_value))
+        group.add_line(self._label("drawer_width"),
+                       self._beside(controls.width, controls.width_value))
+        controls.reset.setFixedWidth(CONTROL_WIDTH)
+        group.add_line(QWidget(), controls.reset)
+        controls.saved.connect(self.changed)
         group.add_line(*self._pick("label_size", AppSettings.SCO_LABEL_SIZES,
                                    AppSettings.set_sco_label_size,
                                    lambda size: tr(f"overlay.size_{size}")))
         group.add_line(self._tick("scale_with_window", AppSettings.set_sco_scale_with_window))
         return group
+
+    @staticmethod
+    def _beside(slider: SettingSlider, value: QLabel) -> QWidget:
+        """A slider with what it stands at, as wide together as a list."""
+        both = QWidget()
+        both.setFixedWidth(CONTROL_WIDTH)
+        line = QHBoxLayout(both)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.addWidget(slider, 1)
+        line.addWidget(value)
+        return both
 
     def _safe_citizen(self) -> SettingsGroup:
         group = SettingsGroup("tabs.safe_citizen", False)
@@ -362,6 +378,7 @@ class SettingsPage(QWidget):
             self._set(self.transparency, self.transparency.set_opacity,
                       AppSettings.get_sco_panel_opacity())
         self._show_percent()
+        self.size_controls.show_saved()
         self._set(self.safe_citizen_on, self.safe_citizen_on.setChecked,
                   AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON))
         for alert, tick in self.alerts.items():
@@ -476,6 +493,7 @@ class SettingsPage(QWidget):
         self.reset_area_btn.setText(tr("overlay.reset_scan_area"))
         self.reset_area_btn.setToolTip(tr("overlay.reset_scan_area_hint"))
         self._show_percent()
+        self.size_controls.retranslate_ui()
         self._sync_enabled()
 
     def apply_colors(self, colors: OverlayColors) -> None:

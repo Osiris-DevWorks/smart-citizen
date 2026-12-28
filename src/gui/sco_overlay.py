@@ -106,7 +106,7 @@ from src.utils.blueprint_meta import (
     passes_filters,
 )
 from src.utils import sco_themes
-from src.utils.i18n import tr
+from src.utils.i18n import current_language, tr
 from src.utils.win_user32 import private_user32
 from src.utils.mining_catalog import (
     GROUP_KINDS, SYSTEM_ORDER, CraftingIndex, MineralInfo, locations_by_system,
@@ -278,12 +278,11 @@ DRAWER_HANDLE_SELECTED_PEN = 1.8
 DRAWER_HANDLE_HIT_SLACK = DRAWER_HANDLE_SELECTED_PEN / 2 + math.sqrt(2)
 # Room a wrapping row keeps for the item view's own text margins and icon gap.
 WRAP_TEXT_MARGIN = 8
-DRAWER_PANEL_WIDTH = 340
-# Share of the screen an open drawer takes along its edge: the full side
-# for a left/right drawer, less for a top/bottom one, which sits over the
-# middle of the view.
-DRAWER_SIDE_LENGTH = 0.7
-DRAWER_TOP_BOTTOM_LENGTH = 0.5
+# The panel's width as the drawer comes (``DrawerSize`` has the player's own).
+DRAWER_PANEL_WIDTH = AppSettings.SCO_DRAWER_WIDTH_DEFAULT
+# As short as an open drawer's panel gets, whatever share of a small screen that
+# is: what its tallest page, Commodity, needs, or its parts lie over each other.
+DRAWER_LEAST_HEIGHT = 380
 # Screen edge each drawer position docks to (see AppSettings.SCO_DRAWER_POSITIONS).
 LEFT, RIGHT, TOP, BOTTOM = "left", "right", "top", "bottom"
 # The drawer's last tab, the saved layouts of its detached tabs (#631,
@@ -903,6 +902,45 @@ def drawer_edge(position: str) -> str:
     if horizontal == "center":
         return BOTTOM if vertical == "bottom" else TOP
     return LEFT if horizontal == "left" else RIGHT
+
+
+def least_panel_width() -> int:
+    """As narrow as the docked drawer's panel gets: what the texts of the app's
+    language need."""
+    return AppSettings.SCO_DRAWER_LEAST_WIDTHS.get(current_language(), DRAWER_PANEL_WIDTH)
+
+
+@dataclass(frozen=True)
+class DrawerSize:
+    """How large the docked drawer opens (5.0.0, the Overlay tab's Overlay
+    height and Overlay width): its panel's width, and its height in percent of
+    the screen's, at a *side* and at the top or bottom *center*, where it lies
+    over the middle of the view."""
+    width: int = DRAWER_PANEL_WIDTH
+    side: int = AppSettings.SCO_DRAWER_HEIGHT_DEFAULT
+    center: int = AppSettings.SCO_DRAWER_HEIGHT_CENTER_DEFAULT
+
+    @classmethod
+    def saved(cls) -> DrawerSize:
+        """As the player set it. One narrower than the app's language needs is
+        kept for the languages that have room, and is as narrow as it can be."""
+        return cls(max(AppSettings.get_sco_drawer_width(), least_panel_width()),
+                   AppSettings.get_sco_drawer_height("middle_right"),
+                   AppSettings.get_sco_drawer_height("top_center"))
+
+    def panel(self, edge: str, screen: QSize, tabs: QSize) -> QSize:
+        """The panel's size with *tabs* beside it on *edge* of a *screen* with
+        that much room: never past the screen, never too short for a page and,
+        at a side, never shorter than the tabs, which can be many."""
+        at_side = edge in (LEFT, RIGHT)
+        percent = self.side if at_side else self.center
+        height = max(screen.height() * percent // 100,
+                     min(DRAWER_LEAST_HEIGHT, screen.height()))
+        if at_side:
+            return QSize(min(self.width, screen.width() - tabs.width()),
+                         max(height, tabs.height()))
+        return QSize(min(self.width, screen.width()),
+                     min(height, screen.height() - tabs.height()))
 
 
 def qt_round(value: float) -> int:
@@ -2019,6 +2057,8 @@ class BlueprintDrawer(QWidget):
         # did not set has asked for (resizeEvent).
         self._docked_size: Optional[QSize] = None
         self._size_fixes = 0
+        # How large it opens (set_open_size).
+        self._open_size = DrawerSize()
         app = QGuiApplication.instance()
         if app is not None:
             app.primaryScreenChanged.connect(self._on_primary_screen_changed)
@@ -3194,6 +3234,13 @@ class BlueprintDrawer(QWidget):
             self._panel, Qt.AlignmentFlag(0) if sideways else Qt.AlignmentFlag.AlignHCenter)
         self._dock()
 
+    def set_open_size(self, size: DrawerSize) -> None:
+        """Open as large as *size* says. Docked, only the settings change that:
+        nothing of the drawer can be dragged to another size."""
+        if size != self._open_size:
+            self._open_size = size
+            self._dock()
+
     def set_game_running(self, running: bool) -> None:
         """Whether Star Citizen runs, for the detached windows' Full screen."""
         self._game_running = running
@@ -3295,18 +3342,14 @@ class BlueprintDrawer(QWidget):
         edge = drawer_edge(self._position)
         vertical, _, horizontal = self._position.partition("_")
         handle = self._handle.size()
-        # Open, it is never shorter than its tabs, which can be many.
-        if edge in (LEFT, RIGHT):
-            width = handle.width() + (DRAWER_PANEL_WIDTH if self._expanded else 0)
-            height = handle.height()
-            if self._expanded:
-                height = max(height, int(screen.height() * DRAWER_SIDE_LENGTH))
-        else:
-            width = handle.width()
-            if self._expanded:
-                width = max(width, DRAWER_PANEL_WIDTH)
-            height = handle.height() + (
-                int(screen.height() * DRAWER_TOP_BOTTOM_LENGTH) if self._expanded else 0)
+        width, height = handle.width(), handle.height()
+        if self._expanded:
+            panel = self._open_size.panel(edge, screen.size(), handle)
+            self._panel.setFixedWidth(panel.width())
+            if edge in (LEFT, RIGHT):
+                width, height = width + panel.width(), panel.height()
+            else:
+                width, height = max(width, panel.width()), height + panel.height()
         x = {LEFT: screen.x(), RIGHT: screen.right() - width + 1}.get(
             edge, screen.x() + (screen.width() - width) // 2)
         if vertical == "top":

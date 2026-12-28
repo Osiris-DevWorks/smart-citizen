@@ -6684,6 +6684,30 @@
       "ht": "",
       "at": "Katmanın yerleştiği ekran, Oyunun ekranı Star Citizen'ı takip eder."
     },
+    "drawer_height": {
+      "ht": "",
+      "at": "Katman yüksekliği"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "Yerleşik katmanın ekran yüksekliğinin ne kadarını kapladığı."
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "Katman genişliği"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "Yerleşik katmanın ne kadar geniş olduğu."
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "Katman yüksekliğini ve genişliğini varsayılan boyuta sıfırlar."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Çekmece kısayolu"

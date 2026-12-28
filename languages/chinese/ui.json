@@ -6684,6 +6684,30 @@
       "ht": "",
       "at": "叠加层停靠的屏幕，“游戏所在屏幕”会跟随 Star Citizen。"
     },
+    "drawer_height": {
+      "ht": "",
+      "at": "叠加层高度"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "停靠的叠加层占屏幕高度的多少。"
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "叠加层宽度"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "停靠的叠加层有多宽。"
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "将叠加层的高度和宽度重置为默认大小。"
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "抽屉热键"

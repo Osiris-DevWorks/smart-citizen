@@ -977,6 +977,24 @@ class AppSettings:
     SCO_PANEL_OPACITY_MAX = 100
     SCO_PANEL_OPACITY_STEP = 5
     SCO_PANEL_OPACITY_DEFAULT = 70
+    # How large the docked drawer opens (5.0.0): its height in percent of the
+    # screen's, and its panel's width in px before Windows' scaling. One at the
+    # top or bottom center lies over the middle of the view, so it keeps a height
+    # of its own.
+    SCO_DRAWER_HEIGHT = "sco/drawer_height"
+    SCO_DRAWER_HEIGHT_CENTER = "sco/drawer_height_center"
+    SCO_DRAWER_HEIGHT_MIN, SCO_DRAWER_HEIGHT_MAX, SCO_DRAWER_HEIGHT_STEP = 25, 100, 5
+    SCO_DRAWER_HEIGHT_DEFAULT, SCO_DRAWER_HEIGHT_CENTER_DEFAULT = 70, 50
+    SCO_DRAWER_WIDTH = "sco/drawer_width"
+    SCO_DRAWER_WIDTH_MIN, SCO_DRAWER_WIDTH_MAX, SCO_DRAWER_WIDTH_STEP = 280, 680, 20
+    SCO_DRAWER_WIDTH_DEFAULT = 340
+    # The least width each UI language's texts fit in, on every tab and in every
+    # theme (tests/test_sco_drawer_size.py). One that is not here needs the width
+    # the drawer comes with, which every language has to fit.
+    SCO_DRAWER_LEAST_WIDTHS = {
+        "english": 280, "chinese": 280, "chinese_traditional": 280, "korean": 280,
+        "french": 300, "german": 300, "portuguese_br": 300, "turkish": 300, "russian": 320,
+    }
     # What the "Play sound" alert plays: Smart Citizen's own chime
     # ("default"), a voice shipped in assets/sounds (sco_overlay.VOICE_ALERT_SOUNDS)
     # or a Windows sound (sco_overlay.WINDOWS_ALERT_SOUNDS).
@@ -2517,16 +2535,75 @@ class AppSettings:
         """*value* as a panel opacity: a whole percent on a
         ``SCO_PANEL_OPACITY_STEP`` step within the slider's range; anything
         that is not a number reads as the default."""
+        return AppSettings._on_a_step(
+            value, AppSettings.SCO_PANEL_OPACITY_MIN, AppSettings.SCO_PANEL_OPACITY_MAX,
+            AppSettings.SCO_PANEL_OPACITY_STEP, AppSettings.SCO_PANEL_OPACITY_DEFAULT)
+
+    @staticmethod
+    def _on_a_step(value, lowest: int, highest: int, step: int, default: int) -> int:
+        """*value* on the nearest *step* from *lowest* to *highest*, as a slider
+        has it; anything that is not a number reads as *default*."""
         try:
-            value = float(value)
-        except (TypeError, ValueError):
-            return AppSettings.SCO_PANEL_OPACITY_DEFAULT
-        if value != value:  # NaN
-            return AppSettings.SCO_PANEL_OPACITY_DEFAULT
-        step = AppSettings.SCO_PANEL_OPACITY_STEP
-        value = int(round(value / step)) * step
-        return max(AppSettings.SCO_PANEL_OPACITY_MIN,
-                   min(AppSettings.SCO_PANEL_OPACITY_MAX, value))
+            steps = round((float(value) - lowest) / step)
+        except (TypeError, ValueError, OverflowError):      # NaN and infinity too
+            return default
+        return max(lowest, min(highest, lowest + steps * step))
+
+    @staticmethod
+    def is_sco_drawer_centered(position: str) -> bool:
+        """Whether a drawer docked at *position* (``SCO_DRAWER_POSITIONS``) is at
+        the top or bottom center, where it has a height of its own."""
+        return position.endswith("_center")
+
+    @staticmethod
+    def _sco_drawer_height_setting(position: str) -> tuple[str, int]:
+        """Where the height of a drawer docked at *position* is kept, and what
+        it is until the player sets one."""
+        if AppSettings.is_sco_drawer_centered(position):
+            return (AppSettings.SCO_DRAWER_HEIGHT_CENTER,
+                    AppSettings.SCO_DRAWER_HEIGHT_CENTER_DEFAULT)
+        return AppSettings.SCO_DRAWER_HEIGHT, AppSettings.SCO_DRAWER_HEIGHT_DEFAULT
+
+    @staticmethod
+    def get_sco_drawer_height_default(position: str) -> int:
+        """How tall the SCO drawer opens at *position* until the player sets it."""
+        return AppSettings._sco_drawer_height_setting(position)[1]
+
+    @staticmethod
+    def get_sco_drawer_height(position: str) -> int:
+        """How tall the SCO drawer opens at *position* (``SCO_DRAWER_POSITIONS``),
+        in percent of the screen's height."""
+        key, default = AppSettings._sco_drawer_height_setting(position)
+        return AppSettings._on_a_step(
+            AppSettings.settings().value(key, default), AppSettings.SCO_DRAWER_HEIGHT_MIN,
+            AppSettings.SCO_DRAWER_HEIGHT_MAX, AppSettings.SCO_DRAWER_HEIGHT_STEP, default)
+
+    @staticmethod
+    def set_sco_drawer_height(position: str, percent) -> None:
+        key, default = AppSettings._sco_drawer_height_setting(position)
+        AppSettings.settings().setValue(key, AppSettings._on_a_step(
+            percent, AppSettings.SCO_DRAWER_HEIGHT_MIN, AppSettings.SCO_DRAWER_HEIGHT_MAX,
+            AppSettings.SCO_DRAWER_HEIGHT_STEP, default))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def _sco_drawer_width_kept(width) -> int:
+        return AppSettings._on_a_step(
+            width, AppSettings.SCO_DRAWER_WIDTH_MIN, AppSettings.SCO_DRAWER_WIDTH_MAX,
+            AppSettings.SCO_DRAWER_WIDTH_STEP, AppSettings.SCO_DRAWER_WIDTH_DEFAULT)
+
+    @staticmethod
+    def get_sco_drawer_width() -> int:
+        """How wide the player set the SCO drawer's panel, in px before Windows'
+        scaling. ``sco_overlay.DrawerSize.saved`` is what the language allows."""
+        return AppSettings._sco_drawer_width_kept(AppSettings.settings().value(
+            AppSettings.SCO_DRAWER_WIDTH, AppSettings.SCO_DRAWER_WIDTH_DEFAULT))
+
+    @staticmethod
+    def set_sco_drawer_width(width) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_DRAWER_WIDTH,
+                                        AppSettings._sco_drawer_width_kept(width))
+        AppSettings.settings().sync()
 
     @staticmethod
     def get_sco_panel_opacity() -> int:
@@ -5453,6 +5530,9 @@ class AppSettings:
             AppSettings.SCO_ADVANCED_TELEMETRY: False,
             AppSettings.SCO_FOLLOW_ME: True,
             AppSettings.SCO_PANEL_OPACITY: AppSettings.SCO_PANEL_OPACITY_DEFAULT,
+            AppSettings.SCO_DRAWER_HEIGHT: AppSettings.SCO_DRAWER_HEIGHT_DEFAULT,
+            AppSettings.SCO_DRAWER_HEIGHT_CENTER: AppSettings.SCO_DRAWER_HEIGHT_CENTER_DEFAULT,
+            AppSettings.SCO_DRAWER_WIDTH: AppSettings.SCO_DRAWER_WIDTH_DEFAULT,
             AppSettings.SHIPS_PER_TYPE: AppSettings.SHIPS_PER_TYPE_DEFAULT,
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,
             AppSettings.SCO_WATCHED_MINERALS: "[]",

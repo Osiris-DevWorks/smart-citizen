@@ -6684,6 +6684,30 @@
       "ht": "",
       "at": "L'écran où la superposition est ancrée, Écran du jeu suit Star Citizen."
     },
+    "drawer_height": {
+      "ht": "",
+      "at": "Hauteur de la superposition"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "La part de la hauteur de l'écran qu'occupe la superposition ancrée."
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "Largeur de la superposition"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "La largeur de la superposition ancrée."
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "Remet la hauteur et la largeur de la superposition à leur taille par défaut."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Raccourci du tiroir"

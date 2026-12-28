@@ -27,11 +27,10 @@ from PyQt6.QtWidgets import (
 from src.gui.sco_detach import across_from_drawer, layouts_icon
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
-    ALERT_COLOR, ALERT_TEXT_SCALE, DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, DRAWER_SIDE_LENGTH,
-    DRAWER_TOP_BOTTOM_LENGTH, LABEL_SIZE_SCALE, LAST_TABS, LAYOUTS_TAB, LEFT, MINERALS,
-    MINERALS_MODES, RIGHT, SALVAGE, SAMPLE_SIGNATURE, SECTION_ICONS, SETTINGS_TAB, TOP, LastScan,
-    OverlayColors, SectionTabBar, drawer_edge, drawer_panel_style, format_matches, kind_name,
-    panel_alpha,
+    ALERT_COLOR, ALERT_TEXT_SCALE, DEFAULT_OVERLAY_COLORS, LABEL_SIZE_SCALE, LAST_TABS, LAYOUTS_TAB,
+    LEFT, MINERALS, MINERALS_MODES, RIGHT, SALVAGE, SAMPLE_SIGNATURE, SECTION_ICONS, SETTINGS_TAB,
+    TOP, DrawerSize, LastScan, OverlayColors, SectionTabBar, drawer_edge, drawer_panel_style,
+    format_matches, kind_name, panel_alpha,
 )
 from src.gui.sco_preview import PictureDrawer
 from src.gui.tab_pieces import RowButton
@@ -102,9 +101,18 @@ def gear_icon() -> QPainterPath:
     return path
 
 
+def clear_icon() -> QPainterPath:
+    """An X, at the end of a box that it empties."""
+    path = QPainterPath()
+    for start, end in (((6, 6), (18, 18)), ((18, 6), (6, 18))):
+        path.moveTo(*start)
+        path.lineTo(*end)
+    return path
+
+
 ROW_ICONS = {**SECTION_ICONS, LAYOUTS_TAB: layouts_icon, SETTINGS_TAB: gear_icon,
              "scan": scan_icon, "drawer": drawer_icon,
-             "owned": owned_icon, "gear": gear_icon}
+             "owned": owned_icon, "gear": gear_icon, "clear": clear_icon}
 
 
 def edge_color(palette: QPalette) -> str:
@@ -164,7 +172,7 @@ class ScreenPicture(QWidget):
         self._largest = largest
         self._position = AppSettings.SCO_DRAWER_POSITION_DEFAULT
         self._opacity = AppSettings.SCO_PANEL_OPACITY_DEFAULT
-        self._size = AppSettings.SCO_LABEL_SIZE_DEFAULT
+        self._size, self._drawer_size = AppSettings.SCO_LABEL_SIZE_DEFAULT, DrawerSize()
         self._theme, self._telemetry = sco_themes.THEME_DEFAULT, True
         self._area: ScanArea = DEFAULT_AREA
         self._tabs: tuple = ()
@@ -219,7 +227,7 @@ class ScreenPicture(QWidget):
                       theme: str = sco_themes.THEME_DEFAULT, on_hud: bool = True,
                       in_tab: bool = False, watched: Iterable[str] = (),
                       alerts: Iterable[str] = (), telemetry: bool = True,
-                      controls: bool = False) -> None:
+                      controls: bool = False, drawer_size: DrawerSize = DrawerSize()) -> None:
         """Draw it as the overlay is set now. *tabs* are the drawer's tabs,
         *theme* the overlay theme picked (#715), and a scan's result shows
         *on_hud*, *in_tab* (the Minerals tab) or both (#746). The minerals
@@ -233,6 +241,7 @@ class ScreenPicture(QWidget):
         elif theme != self._theme:
             self._logo_first = True
         self._position, self._opacity, self._size = position, opacity, size
+        self._drawer_size = drawer_size
         self._theme, self._telemetry = theme, telemetry
         self._area, self._tabs = area, tuple(tabs)
         self._decoder, self._drawer = decoder, drawer and bool(self._tabs)
@@ -247,7 +256,8 @@ class ScreenPicture(QWidget):
         if self.real is not None:
             undocked = in_tab and MINERALS not in self._tabs
             self.real.set_up(
-                tabs=self._tabs, position=position, colors=OverlayColors.for_theme(theme),
+                tabs=self._tabs, position=position, size=drawer_size,
+                colors=OverlayColors.for_theme(theme),
                 decoder=decoder, in_tab=in_tab, undocked=undocked, watched=self._watched,
                 alerts=self._alerts, telemetry=telemetry, controls=controls)
             if self._drawer and self._open_tab:
@@ -505,8 +515,8 @@ class ScreenPicture(QWidget):
         tabs.setDevicePixelRatio(sharp)
         if not self._open_tab:
             return tabs
-        panel = QRect(0, 0, DRAWER_PANEL_WIDTH, int(screen_height * (
-            DRAWER_SIDE_LENGTH if edge in (LEFT, RIGHT) else DRAWER_TOP_BOTTOM_LENGTH)))
+        panel = QRect(QPoint(), self._drawer_size.panel(
+            edge, QSize(self.SCREEN_WIDTH, round(screen_height)), bar.size()))
         if not self._panel.isNull():
             panel.setSize(self._panel.deviceIndependentSize().toSize())
         at = QRect(QPoint(), tabs.deviceIndependentSize().toSize())
@@ -527,7 +537,7 @@ class ScreenPicture(QWidget):
         p.drawPixmap(at.topLeft(), tabs)
         self._draw_panel(p, colors, panel)
         if self._panel.isNull() and self._open_tab == MINERALS:
-            self._draw_minerals(p, colors, panel.height() - 10)
+            self._draw_minerals(p, colors, panel.size() - QSize(10, 10))
         p.end()
         return drawer
 
@@ -557,18 +567,18 @@ class ScreenPicture(QWidget):
         p.setPen(QPen(QColor(colors.secondary), 1))
         p.drawRoundedRect(box.adjusted(.5, .5, -.5, -.5), 3, 3)
 
-    def _draw_minerals(self, p: QPainter, colors: OverlayColors, bottom: int) -> None:
-        """The Minerals tab, which the drawer opens on as it comes, down to
-        *bottom*: its Scan and Resolver sub-tabs, then the scan decoder's
-        switch, a scan's result where that shows there, the search and the
-        minerals with their boxes, all where that tab has them."""
-        right = DRAWER_PANEL_WIDTH - 10
+    def _draw_minerals(self, p: QPainter, colors: OverlayColors, room: QSize) -> None:
+        """The Minerals tab, which the drawer opens on as it comes, as far
+        across and down as *room*: its Scan and Resolver sub-tabs, then the scan
+        decoder's switch, a scan's result where that shows there, the search and
+        the minerals with their boxes, all where that tab has them."""
+        right, bottom = room.width(), room.height()
         # Under them, as far as the drawer's own layout puts its Scan page.
         shift = (self._draw_sub_tabs(p, colors, QPoint(10, 14), right - 10)
                  + self._sub_tab_gap.spacing())
         p.save()
         p.translate(0, shift)
-        self._draw_scan_page(p, colors, bottom - shift)
+        self._draw_scan_page(p, colors, right, bottom - shift)
         p.restore()
 
     def _draw_sub_tabs(self, p: QPainter, colors: OverlayColors, at: QPoint, width: int) -> int:
@@ -584,9 +594,10 @@ class ScreenPicture(QWidget):
         p.drawPixmap(at, painted)
         return shown.height()
 
-    def _draw_scan_page(self, p: QPainter, colors: OverlayColors, bottom: int) -> None:
+    def _draw_scan_page(self, p: QPainter, colors: OverlayColors, right: int,
+                        bottom: int) -> None:
         """The Scan sub-tab's page, from the top of the space under the sub-tabs."""
-        right, top = DRAWER_PANEL_WIDTH - 10, 40
+        top = 40
         text, grey = QColor(colors.text), QColor(colors.text)
         grey.setAlpha(130)
         middle = Qt.AlignmentFlag.AlignVCenter

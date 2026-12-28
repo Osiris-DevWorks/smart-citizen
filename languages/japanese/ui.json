@@ -6684,6 +6684,30 @@
       "ht": "",
       "at": "オーバーレイをドッキングする画面です。「ゲームの画面」はStar Citizenに追従します。"
     },
+    "drawer_height": {
+      "ht": "",
+      "at": "オーバーレイの高さ"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "ドッキング中のオーバーレイが、画面の高さのどれだけを占めるかです。"
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "オーバーレイの幅"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "ドッキング中のオーバーレイの幅です。"
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "オーバーレイの高さと幅を既定のサイズに戻します。"
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "ドロワーのホットキー"

@@ -2931,9 +2931,9 @@ class TestTheDrawer:
         assert advanced._current == "flight" and made == [1]
 
     @pytest.fixture
-    def tall(self, monkeypatch):
+    def tall(self, advanced):
         """Nothing of a page is scrolled away."""
-        monkeypatch.setattr(sco_overlay, "DRAWER_SIDE_LENGTH", 3.0)
+        advanced.set_open_size(sco_overlay.DrawerSize(side=300))
 
     @pytest.fixture
     def presses(self, advanced):

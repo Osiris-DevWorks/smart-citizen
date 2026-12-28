@@ -1226,6 +1226,7 @@ class MainWindow(QMainWindow):
         self.overlay_tab.overlay_toggled.connect(lambda on: self.sco_btn.setChecked(on))
         self.overlay_tab.options_changed.connect(self._apply_sco_options)
         self.overlay_tab.panel_opacity_changed.connect(self._apply_sco_panel_opacity)
+        self.overlay_tab.drawer_size_changed.connect(self._apply_sco_drawer_size)
         self.overlay_tab.status_wanted.connect(self._show_sco_status)
         self.overlay_tab.start_mode_changed.connect(self._sync_game_watch)
         self.overlay_tab.scan_area_requested.connect(self._set_sco_scan_area)
@@ -5987,7 +5988,9 @@ class MainWindow(QMainWindow):
         self.overlay_tab.retranslate_ui()
         self.safe_citizen_tab.retranslate_ui()
         if self._sco_overlay is not None:
+            from src.gui.sco_overlay import DrawerSize
             self._sco_overlay.drawer.retranslate_ui()
+            self._apply_sco_drawer_size(DrawerSize.saved())     # as narrow as it gets now
 
         # The Help, About, FAQ and Legal panels — loaded from a per-language
         # doc file (get_localized_doc_path) but only rendered at creation time
@@ -10065,11 +10068,12 @@ class MainWindow(QMainWindow):
         """Push the Overlay tab's switches to a running overlay."""
         if self._sco_overlay is None:
             return
-        from src.gui.sco_overlay import switched_on
+        from src.gui.sco_overlay import DrawerSize, switched_on
         self._sco_decoder_stopped = False   # this sets a stopped one going again
         self._sco_overlay.set_options(switched_on())
         self._sco_overlay.drawer.set_controls_allowed(
             AppSettings.get_sco_game_controls(), AppSettings.get_sco_tablet_controls())
+        self._apply_sco_drawer_size(DrawerSize.saved())
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
         self._sco_overlay.drawer.set_own_screen(AppSettings.get_sco_drawer_screen())
         self._sco_overlay.set_scan_area(AppSettings.get_sco_scan_area())
@@ -10305,6 +10309,12 @@ class MainWindow(QMainWindow):
         alpha = panel_alpha(percent)
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.set_panel_alpha(alpha)
+
+    def _apply_sco_drawer_size(self, size):
+        """The Overlay tab's Overlay height and Overlay width, live while one
+        of its sliders moves (a ``sco_overlay.DrawerSize``)."""
+        if self._sco_overlay is not None:
+            self._sco_overlay.drawer.set_open_size(size)
 
     def _refresh_sco_shops(self):
         """Load the Item Finder's shop data when the finder is shown and

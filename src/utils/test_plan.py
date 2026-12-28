@@ -87,6 +87,16 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Overlay height and width",
+        "items": [
+            "Start the overlay and open a tab. Move Overlay height and Overlay width on the Overlay tab: the drawer and the Preview picture follow as you drag.",
+            "Dock the drawer at the top center and set another height, then pick a side again: each keeps its own height.",
+            "Change both in the drawer's Settings tab, under Appearance: the drawer changes when you let go, and the Overlay tab shows it too.",
+            "Close Smart Citizen and open it again: the drawer opens at the size you set.",
+            "Change both sliders and click Reset: the drawer goes back to its default size, and Reset is greyed out.",
+        ],
+    },
+    {
         "title": "4.1.0: Scan result on the Minerals tab (#746)",
         "items": [
             "On the Overlay tab set Show result to Minerals tab and scan a rock: nothing shows below the scan number, and the drawer's Minerals tab shows the deposit and the number.",

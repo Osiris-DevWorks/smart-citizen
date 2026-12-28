@@ -6448,6 +6448,30 @@
       "ht": "The screen the overlay docks on, Game's screen follows Star Citizen.",
       "at": ""
     },
+    "drawer_height": {
+      "ht": "Overlay height",
+      "at": ""
+    },
+    "drawer_height_hint": {
+      "ht": "How much of the screen's height the docked overlay takes.",
+      "at": ""
+    },
+    "drawer_width": {
+      "ht": "Overlay width",
+      "at": ""
+    },
+    "drawer_width_hint": {
+      "ht": "How wide the docked overlay is.",
+      "at": ""
+    },
+    "drawer_width_value": {
+      "ht": "{width} px",
+      "at": ""
+    },
+    "reset_drawer_size_hint": {
+      "ht": "Resets the overlay height and width to the default size.",
+      "at": ""
+    },
     "drawer_hotkey": {
       "ht": "Drawer hotkey",
       "at": ""

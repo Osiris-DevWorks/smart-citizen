@@ -147,6 +147,13 @@ def test_no_setting_of_the_overlay_tab_is_forgotten(page):
         {**page.ticks, **page.switches}[name].setChecked(on)
         tab.refresh_settings()
         assert there.isChecked() is on, name
+    size, there = page.size_controls, tab.size_controls
+    sliders = {size.height: there.height, size.width: there.width,
+               page.transparency: tab._transparency_slider}
+    for slider, there in sliders.items():
+        slider.setValue(slider.maximum())
+        tab.refresh_settings()
+        assert there.value() == slider.maximum()
     left_off = {
         tab._read_telemetry,                                        # the game has to restart
         tab._game_controls, *tab.tablet_box.findChildren(QCheckBox),    # they give access
@@ -155,7 +162,7 @@ def test_no_setting_of_the_overlay_tab_is_forgotten(page):
         tab._start_when,                            # nothing to change once it runs
         *tab._places.values(), tab._arrange_screen_combo, tab._arrange_mode_combo}  # Layouts has it
     here = {*lists.values(), *ticks.values(), *(tab._checks[name] for name in page.switches),
-            tab._transparency_slider}
+            *sliders.values()}
     controls = {made for kind in (QCheckBox, QComboBox, QSlider) for made in tab.findChildren(kind)}
     assert [made.toolTip() or type(made).__name__ for made in controls - here - left_off] == []
 

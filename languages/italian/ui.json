@@ -6684,6 +6684,30 @@
       "ht": "",
       "at": "Lo schermo a cui è agganciato l'overlay, Schermo del gioco segue Star Citizen."
     },
+    "drawer_height": {
+      "ht": "",
+      "at": "Altezza dell'overlay"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "Quanta parte dell'altezza dello schermo occupa l'overlay agganciato."
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "Larghezza dell'overlay"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "Quanto è largo l'overlay agganciato."
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "Riporta l'altezza e la larghezza dell'overlay alla dimensione predefinita."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Scorciatoia del cassetto"

@@ -6684,6 +6684,30 @@
       "ht": "",
       "at": "오버레이가 고정되는 화면입니다. '게임 화면'은 Star Citizen을 따라갑니다."
     },
+    "drawer_height": {
+      "ht": "",
+      "at": "오버레이 높이"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "고정된 오버레이가 화면 높이에서 차지하는 비율입니다."
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "오버레이 너비"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "고정된 오버레이의 너비입니다."
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "오버레이 높이와 너비를 기본 크기로 되돌립니다."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "서랍 단축키"

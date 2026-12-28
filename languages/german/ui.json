@@ -6684,6 +6684,30 @@
       "ht": "",
       "at": "Der Bildschirm, an dem das Overlay andockt, Bildschirm des Spiels folgt Star Citizen."
     },
+    "drawer_height": {
+      "ht": "",
+      "at": "Overlay-Höhe"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "Wie viel der Bildschirmhöhe das angedockte Overlay einnimmt."
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "Overlay-Breite"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "Wie breit das angedockte Overlay ist."
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "Setzt Höhe und Breite des Overlays auf die Standardgröße zurück."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Tastenkürzel der Schublade"
