@@ -399,6 +399,58 @@ class AlertWatch:
             self._say(OXYGEN, "air_unbreathable", out)
 
 
+# -- the helmet reminder ------------------------------------------------------
+
+# Why the helmet reminder is up: the air round the player cannot be breathed,
+# or their oxygen is at the Oxygen alert's level. The game does not say
+# whether the helmet is on, so it goes by these alone.
+HELMET_AIR = "air"
+HELMET_OXYGEN = "oxygen"
+
+
+def helmet_need(player: Optional[PlayerState], settings: AlertSettings) -> Optional[str]:
+    """Why the helmet reminder shows now (``HELMET_AIR`` first, then
+    ``HELMET_OXYGEN``), or None: no player, the Oxygen and air alert off, or
+    nothing wrong. It shows while the condition holds and closes with it."""
+    if player is None or not settings.is_on(OXYGEN):
+        return None
+    if player.breathable is False:
+        return HELMET_AIR
+    return HELMET_OXYGEN if _oxygen_low(player, settings) else None
+
+
+def _oxygen_low(player: PlayerState, settings: AlertSettings) -> bool:
+    oxygen = dict(player.vitals).get("oxygen")
+    return oxygen is not None and oxygen <= settings.level(OXYGEN)
+
+
+# How long the Air not breathable reminder stays up. Out in space the air is
+# never breathable, so it would stay up the whole walk; it closes after this
+# and comes back only once the air was breathable again. Oxygen low still
+# shows while the air is bad.
+HELMET_AIR_SHOW_S = 10.0
+
+
+class HelmetReminder:
+    """``helmet_need`` with the Air not breathable reminder closing by itself
+    after ``HELMET_AIR_SHOW_S``."""
+
+    def __init__(self):
+        self._air_since: Optional[float] = None
+
+    def need(self, player: Optional[PlayerState], settings: AlertSettings,
+             now: float) -> Optional[str]:
+        need = helmet_need(player, settings)
+        if need != HELMET_AIR:
+            self._air_since = None
+            return need
+        if self._air_since is None:
+            self._air_since = now
+        if now - self._air_since < HELMET_AIR_SHOW_S:
+            return HELMET_AIR
+        return HELMET_OXYGEN if _oxygen_low(player, settings) else None
+
+
 # -- the interdiction escape --------------------------------------------------
 
 STEP_QUANTUM = "quantum"

@@ -10136,10 +10136,15 @@ class MainWindow(QMainWindow):
         window mode lets the overlay show. Asked every few seconds while the
         tab shows, so it does nothing slow."""
         from src.gui.game_screen import running_game_screen
+        from PyQt6.QtGui import QGuiApplication
+
+        from src.gui.screen_grab import hdr_status
         screen = running_game_screen()
+        # The screen the readers grab: the game's, else the primary one (#770).
+        grabbed = screen if screen is not None else QGuiApplication.primaryScreen()
         self.overlay_tab.set_status(OverlayStatus(
             screen.name() if screen is not None else None, self._game_is_borderless(),
-            self._sco_decoder_stopped))
+            self._sco_decoder_stopped, hdr_status(grabbed).value))
 
     def _game_is_borderless(self) -> Optional[bool]:
         """The window mode the active channel's game saved, read again only

@@ -1,5 +1,5 @@
-"""The player's own keys for Safe Citizen's escape steps (5.0.0). Qt-free and
-read only.
+"""The player's own keys for Safe Citizen's escape steps and its helmet
+reminder (5.0.0). Qt-free and read only.
 
 Star Citizen keeps the keys a player changed in the channel's
 ``actionmaps.xml``, beside ``attributes.xml`` (``game_profile``): one
@@ -27,6 +27,11 @@ STEP_BINDINGS = {
 }
 # The game's keyboard defaults for them (B is held for quantum).
 DEFAULT_KEYS = {"quantum": "B", "noise": "H", "power": "U"}
+# The helmet's Equip Helmet (Toggle) and its default. Any other action whose
+# name holds "helmet" counts too, but not one for its light or visor.
+HELMET_BINDINGS = ("toggle_helmet", "pc_toggle_helmet", "v_toggle_helmet", "equip_helmet_toggle")
+DEFAULT_HELMET_KEY = "Left Alt + H"
+_NOT_THE_HELMET = ("light", "visor", "lamp")
 
 # Key names as the game writes them, and as a player reads them.
 _KEY_NAMES = {
@@ -93,10 +98,27 @@ def step_keys(channel_dir: Optional[Path]) -> dict[str, tuple[str, bool]]:
     """Each step's key in words and whether it is the game's default
     (``(text, True)``), from *channel_dir*'s actionmaps.xml. A step whose
     actions are bound only off the keyboard shows that binding."""
-    bindings = read_bindings(Path(channel_dir) / ACTIONMAPS) if channel_dir else {}
-    keys: dict[str, tuple[str, bool]] = {}
-    for step, actions in STEP_BINDINGS.items():
-        texts = [key_text(value) for action in actions for value in bindings.get(action, ())]
-        texts = [text for text in texts if text]
-        keys[step] = (texts[0], False) if texts else (DEFAULT_KEYS[step], True)
-    return keys
+    bindings = _bindings(channel_dir)
+    return {step: _first_key(bindings, actions, DEFAULT_KEYS[step])
+            for step, actions in STEP_BINDINGS.items()}
+
+
+def helmet_key(channel_dir: Optional[Path]) -> tuple[str, bool]:
+    """The helmet's key in words and whether it is the game's default, as
+    ``step_keys`` gives a step's."""
+    bindings = _bindings(channel_dir)
+    others = sorted(name for name in bindings if "helmet" in name.lower()
+                    and name not in HELMET_BINDINGS
+                    and not any(word in name.lower() for word in _NOT_THE_HELMET))
+    return _first_key(bindings, HELMET_BINDINGS + tuple(others), DEFAULT_HELMET_KEY)
+
+
+def _bindings(channel_dir: Optional[Path]) -> dict[str, list[str]]:
+    return read_bindings(Path(channel_dir) / ACTIONMAPS) if channel_dir else {}
+
+
+def _first_key(bindings: dict, actions: tuple, default: str) -> tuple[str, bool]:
+    """The first of *actions*' bindings in words, or (*default*, True)."""
+    texts = [key_text(value) for action in actions for value in bindings.get(action, ())]
+    texts = [text for text in texts if text]
+    return (texts[0], False) if texts else (default, True)

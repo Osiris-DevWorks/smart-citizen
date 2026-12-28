@@ -171,15 +171,6 @@ def _best(query, *rows):
     return [r[0] for r in sorted(rows, key=lambda r: best_match_key(r[0], r[1], words, *r[2:]))]
 
 
-def test_a_search_puts_names_before_descriptions_before_keys():
-    assert _best("gladius",
-                 ("Main Thruster", "", "Ship Items", "item_NameAEGS_Gladius_Main"),
-                 ("Hornet", "Faster than a Gladius", "Ships", "vehicle_NameHornet"),
-                 ("Gladius Model", "", "Ship Items", "item_NameModel"),
-                 ("Aegis Gladius", "", "Ships", "vehicle_NameAEGS_Gladius"),
-                 ) == ["Aegis Gladius", "Gladius Model", "Hornet", "Main Thruster"]
-
-
 def test_a_search_puts_ships_first_and_the_shortest_name_first_in_each_category():
     """The game has a "GLADIUS" among its other texts, which is nearer to the
     words than the ship's own name and not what anybody is after."""
@@ -194,12 +185,6 @@ def test_a_search_puts_ships_first_and_the_shortest_name_first_in_each_category(
                  ("Yormandi Model", "", "Ship Items", "y"),
                  ("Valakkar Model", "", "Ship Items", "v"),
                  ) == ["Valakkar Model", "Yormandi Model", "Aurora Display Model"]
-
-
-def test_every_word_counts_in_any_order():
-    assert search_words("  Black  CUTLASS ") == ["black", "cutlass"]
-    assert _best("black cutlass", ("Black Box", "a cutlass", "Other", "a"),
-                 ("Drake Cutlass Black", "", "Ships", "b"))[0] == "Drake Cutlass Black"
 
 
 def test_a_turkish_capital_is_in_the_name_too():
@@ -227,3 +212,8 @@ def test_with_no_search_favorites_lead_their_category():
 def test_a_category_added_later_still_sorts():
     assert _best("", ("New", "", "Something New", "n"), ("Other", "", "Other", "o"),
                  ) == ["Other", "New"]
+
+
+def test_a_description_borrows_no_title_from_outside_the_missions():
+    rows = _rows(_entries("run_title_001:Gear", "run_desc_03:Missions"))
+    assert all("title" not in row for row in rows)

@@ -56,6 +56,7 @@ from src.utils.tablet_server import LATE_S
 from tests.event_loop import pump_until
 from tests.fake_game import FakeGame
 from tests.test_game_controls import Reading
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = pytest.mark.unit
 
@@ -2273,7 +2274,7 @@ class TestTheOverlaysPage:
         assert float(re.search(r"const LEAST_NAME = (\d+);", (TABLET / "fit.js").read_text(
             encoding="utf-8"))[1]) == LEAST_NAME
 
-    @pytest.mark.parametrize("language", LANGUAGES)
+    @pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
     def test_what_the_drive_does_stays_on_one_line(self, qapp, english_ui, language):
         """In what the place leaves it: "Em viagem" took two, over the row under it."""
         i18n.set_language(language)

@@ -5,7 +5,7 @@ import logging
 import pytest
 
 from src.models.string_model import StringEntry
-from src.utils.entry_filter import StringFilters, filter_strings
+from src.utils.entry_filter import StringFilters, filter_strings, row_status
 
 pytestmark = pytest.mark.unit
 
@@ -521,3 +521,11 @@ def test_the_lists_counts_are_rows_not_strings():
     ships = filter_strings(
         entries, {}, StringFilters(category="Ships"), "*", None, _groups(entries))
     assert (len(ships.shown), ships.strings) == (1, 2)
+
+
+@pytest.mark.parametrize("statuses, shown", [
+    (("Modified", "New"), "Modified"), (("New", "Modified"), "Modified"),
+    (("New", "Enhanced"), "New"), (("Enhanced", "New"), "New"),
+])
+def test_the_state_that_says_the_most_wins_in_any_order(statuses, shown):
+    assert row_status([_e(f"k{n}", status=s) for n, s in enumerate(statuses)]) == shown

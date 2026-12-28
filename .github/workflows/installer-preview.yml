@@ -16,6 +16,17 @@ name: Installer Preview
 #      labeled PR rebuild on every commit (synchronize event), so the
 #      artifact tracks the PR head. Remove the label to stop the rebuilds.
 #
+# Signed builds on release PRs: when the PR is a release/* branch of this
+# repo into main and the owner (Osiris-DevWorks) started the run, the
+# `build-installer` or `build-portable` label gets a SIGNED build instead:
+# the `signed-build` job calls release.yml, which builds and signs the
+# installer and the portable zip and uploads both as
+# smartcitizen-signed-test-{SHA}. It runs in the `release` environment,
+# so its approval rule applies, and that environment's branch list must
+# hold `refs/pull/*/merge` (GitHub checks PR runs against that ref).
+# Forks, other PRs and other people's runs keep the unsigned build below
+# and never reach the signing job.
+#
 # Output:
 #   Artifact: smartcitizen-installer-{SHA} (retention 30 days)
 #   Contains: SmartCitizen-{VERSION}-Setup.exe
@@ -41,15 +52,110 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
+  # True only for a release PR the owner's own action started: a branch of
+  # this repo named release/*, into main. Kept as one job output so the
+  # signed and unsigned jobs can never both run, or both skip.
+  route:
+    name: Signed or unsigned
+    # Runs only when there is a build to route, so an unlabeled PR's
+    # pushes start no job at all.
+    if: >
+      github.event_name == 'workflow_dispatch' ||
+      contains(github.event.pull_request.labels.*.name, 'build-installer') ||
+      contains(github.event.pull_request.labels.*.name, 'build-portable')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    outputs:
+      sign: ${{ steps.check.outputs.sign }}
+    steps:
+      - id: check
+        env:
+          SIGN: >-
+            ${{ github.event_name == 'pull_request' &&
+            github.repository == 'Osiris-DevWorks/smart-citizen' &&
+            github.triggering_actor == 'Osiris-DevWorks' &&
+            github.event.pull_request.head.repo.full_name == github.repository &&
+            github.event.pull_request.base.ref == 'main' &&
+            startsWith(github.event.pull_request.head.ref, 'release/') }}
+        run: echo "sign=$SIGN" >> "$GITHUB_OUTPUT"
+
+  signed-build:
+    # Either preview label asks for it: the signed build holds both files.
+    # A label other than those two does not start a new (approval-gated)
+    # build.
+    needs: route
+    if: >
+      needs.route.outputs.sign == 'true' &&
+      (github.event.action != 'labeled' ||
+       github.event.label.name == 'build-installer' ||
+       github.event.label.name == 'build-portable') &&
+      (contains(github.event.pull_request.labels.*.name, 'build-installer') ||
+       contains(github.event.pull_request.labels.*.name, 'build-portable'))
+    name: Signed build
+    uses: ./.github/workflows/release.yml
+    # What release.yml's job asks for; a called job gets no more than this.
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+
+  signed-comment:
+    needs: signed-build
+    name: Post signed download link
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: VERSION.TXT
+          sparse-checkout-cone-mode: false
+
+      - name: Hide prior preview comments
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          gh api "repos/${{ github.repository }}/issues/$PR/comments" --paginate \
+            --jq '.[] | select(.user.login == "github-actions[bot]") | select((.body | contains("Tester installer built for this PR")) or (.body | contains("Signed tester build for this PR"))) | .node_id' |
+          while read -r node_id; do
+            [ -n "$node_id" ] || continue
+            gh api graphql -f query="mutation { minimizeComment(input: { subjectId: \"$node_id\", classifier: OUTDATED }) { minimizedComment { isMinimized } } }" > /dev/null
+            echo "Hid prior comment: $node_id"
+          done
+
+      - name: Comment on PR with download instructions
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          PR: ${{ github.event.pull_request.number }}
+        run: |
+          version=$(tr -d '[:space:]' < VERSION.TXT)
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          gh pr comment "$PR" --body "🔏 **Signed tester build for this PR**
+
+          - Version: \`$version\`
+          - Commit: \`${{ github.sha }}\`
+          - [Download from workflow run]($run_url) → scroll to **Artifacts** → \`smartcitizen-signed-test-${{ github.sha }}\`
+
+          The zip holds both \`SmartCitizen-$version-Setup.exe\` and \`SmartCitizen-Portable-v$version.zip\`, signed by Osiris DevWorks, LLC. Artifact expires in 30 days. Pushing more commits to this PR builds and signs again (after the release environment's approval)."
+
   build-installer:
     # Label gate. workflow_dispatch bypasses the label check entirely.
     # For pull_request, require the literal `build-installer` label
     # present on the PR — adding a different label to a build-installer
     # PR still fires the workflow because contains() sees the existing
     # label, but the build is still relevant so that's fine.
+    # A release PR that gets the signed build above skips this one.
+    needs: route
     if: >
+      needs.route.outputs.sign != 'true' && (
       github.event_name == 'workflow_dispatch' ||
-      contains(github.event.pull_request.labels.*.name, 'build-installer')
+      contains(github.event.pull_request.labels.*.name, 'build-installer'))
     name: Build installer
     runs-on: windows-latest
     timeout-minutes: 30

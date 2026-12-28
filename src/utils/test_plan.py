@@ -65,6 +65,18 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Safe Citizen shows your helmet key",
+        "items": [
+            "With Safe Citizen and telemetry on, step out of your ship into space: a red Air not breathable pop-up shows at the top with Put your helmet on and Left Alt + H.",
+            "Stay out in space: the Air not breathable pop-up closes by itself after 10 seconds, and comes back only after you have been in breathable air again.",
+            "Get back into air you can breathe: the pop-up closes by itself. Let your oxygen fall to the Oxygen level: an Oxygen low pop-up shows, and closes once it is back above.",
+            "Bind Equip Helmet (Toggle) to another key in the game, restart Smart Citizen: the pop-up shows your key.",
+            "With Tablet view on, the tablet shows the same pop-up with the key and no button to press. Untick Steps on tablets: the tablet shows nothing.",
+            "Untick Keys on this screen: the PC pop-up shows without the key. Turn off the Oxygen and air alert: no helmet pop-up anywhere.",
+            "Press Test alert while the helmet pop-up is up: the escape shows instead, and the helmet pop-up comes back after it.",
+        ],
+    },
+    {
         "title": "5.0.0: Overlay screen (#680)",
         "items": [
             "With two or more monitors, start the overlay and set Overlay screen to another monitor: the drawer moves there at once, to the position picked in the Preview.",
@@ -385,6 +397,18 @@ TEST_SECTIONS: list[dict] = [
             "Gear on the Ship tab: untick Loadout, then single rows of it, then Shield HP and Top speed. Each disappears and comes back when ticked.",
             "Fly a ship Battlestations doesn't know: no Loadout group, nothing else changes.",
             "Switch to another language: the Loadout group's words change with it.",
+        ],
+    },
+    {
+        "title": "5.0.0: Scans read in HDR (#770)",
+        "items": [
+            "With Windows HDR off, open the Overlay tab: there is no HDR line beside Show result.",
+            "Turn HDR on for the game's monitor (Settings > Display > Use HDR): within a few seconds the line says HDR is on for the game screen.",
+            "With HDR on, scan rocks over snow or a bright planet: the result under the scanner matches the number you see.",
+            "With HDR on, Set scan area: the picture in the box is not washed out and Auto detect finds the scanner number.",
+            "With HDR on, get interdicted with Safe Citizen on: it spots the warning as it does without HDR.",
+            "With two monitors, HDR on one only: move the game between them and the line comes and goes with it.",
+            "The Log tab says Screen readers on <monitor>: HDR capture when a scan starts on the HDR monitor.",
         ],
     },
     {

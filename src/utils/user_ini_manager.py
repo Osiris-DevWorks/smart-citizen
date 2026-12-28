@@ -7,7 +7,6 @@ from pathlib import Path
 from typing import Callable, Dict, List, Optional
 
 from src.models.string_model import StringEntry
-from src.parser.ini_parser import parse_ini_file
 from src.utils.atomic_io import atomic_write_text, atomic_writer, sweep_stale_temps
 from src.utils.crafting_order import SAVED_ORDERS_FOLDER
 from src.utils.install_scanner import SC_CHANNELS
@@ -504,62 +503,3 @@ def save_user_ini_dict(data: Dict[str, str], user_ini_path: Path) -> int:
     except Exception as e:
         logger.error(f"Failed to save user.ini: {e}")
         raise
-
-
-@timed
-def generate_user_ini_from_diff(
-    reference_path: Path,
-    current_path: Path,
-    user_ini_path: Path
-) -> int:
-    """Diff reference vs current file, write differing keys as user.ini.
-
-    Used on first run to bootstrap user edits from existing game file.
-
-    Args:
-        reference_path: Path to reference base file (base.ini)
-        current_path: Path to current game file (global.ini)
-        user_ini_path: Destination path for user.ini
-
-    Returns:
-        Number of entries written, or 0 if skipped (missing files, etc.)
-    """
-    if not reference_path.exists():
-        logger.debug(f"Reference file not found: {reference_path}")
-        return 0
-
-    if not current_path.exists():
-        logger.debug(f"Current file not found: {current_path}")
-        return 0
-
-    if user_ini_path.exists():
-        logger.debug(f"user.ini already exists: {user_ini_path}")
-        return 0
-
-    try:
-        # strip_values=False so a favourite applied with a space prefix is
-        # captured verbatim in the diff rather than collapsing to equal (#100).
-        reference = parse_ini_file(reference_path, strip_values=False)
-        current = parse_ini_file(current_path, strip_values=False)
-
-        diffs = {}
-        for key, current_value in current.items():
-            reference_value = reference.get(key, "")
-            if current_value != reference_value:
-                diffs[key] = current_value
-
-        if not diffs:
-            logger.info("No differences found between reference and current file")
-            return 0
-
-        user_ini_path.parent.mkdir(parents=True, exist_ok=True)
-        with open(user_ini_path, 'w', encoding='utf-8') as f:
-            for key, value in diffs.items():
-                f.write(f"{key}={value}\n")
-
-        logger.info(f"Bootstrapped {len(diffs)} user edits from diff")
-        return len(diffs)
-
-    except Exception as e:
-        logger.warning(f"Failed to generate user.ini from diff: {e}")
-        return 0

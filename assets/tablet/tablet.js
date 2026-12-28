@@ -237,7 +237,14 @@
     if (!next) return;
     const panel = safeEl("div", next.advisor ? "safePanel adv" : "safePanel");
     panel.setAttribute("role", "alertdialog");
-    if (next.advisor) {
+    if (next.helmet) {
+      // The helmet reminder: the key to press in the game, shown, never sent.
+      const helmet = next.helmet;
+      panel.append(safeEl("h3", "", helmet.title), safeEl("p", "safeMsg", helmet.message));
+      const key = safeEl("div", "safeStep wait safeKey");
+      key.append(safeEl("span", "", helmet.key), safeEl("small", "", helmet.label));
+      panel.append(key, safeEl("p", "safeNote", helmet.closes));
+    } else if (next.advisor) {
       const adv = next.advisor;
       panel.append(safeEl("h3", "", adv.title));
       const list = safeEl("ol");

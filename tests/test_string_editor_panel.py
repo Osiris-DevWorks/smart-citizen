@@ -11,6 +11,7 @@ from PyQt6.QtWidgets import QApplication, QMenu, QScrollArea, QWidget
 
 from src.gui.string_editor_panel import StringEditorPanel, StringView
 from src.utils.i18n import set_language
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = pytest.mark.unit
 
@@ -418,7 +419,7 @@ def test_tab_leaves_the_box(panel):
 # -- size and language -----------------------------------------------------------------
 
 
-@pytest.mark.parametrize("language", ["english", "german", "french", "russian"])
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_it_fits_its_least_width_and_scrolls_only_down(qapp, english_ui, language):
     set_language(language)
     key = "northrock_bounty_fps_UGF_boss_nocivs_desc_001_" * 3
