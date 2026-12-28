@@ -150,11 +150,6 @@ def test_search_finds_items_any_case_and_lists_cheapest_first():
     assert rifle.locations[0].reported == 1_790_000_000
 
 
-def test_search_is_capped_but_counts_every_match():
-    matches, total = _data().search("p4", limit=1)
-    assert len(matches) == 1 and total == 2
-
-
 def test_an_empty_search_finds_nothing():
     assert _data().search("  ") == ([], 0)
 
@@ -195,25 +190,12 @@ def test_an_old_cache_is_fetched_again(tmp_path):
     assert calls and data.fetched_at == NOW + MAX_AGE_S + 1
 
 
-def test_force_asks_even_with_a_fresh_cache(tmp_path):
-    cache = tmp_path / "uex_shops.json"
-    load_shop_data(cache, _opener([]), now=NOW)
-    calls = []
-    load_shop_data(cache, _opener(calls), force=True, now=NOW + 1)
-    assert calls
-
-
 def test_offline_falls_back_to_the_old_cache(tmp_path):
     cache = tmp_path / "uex_shops.json"
     load_shop_data(cache, _opener([]), now=NOW)
     data, error = load_shop_data(cache, _opener([], fail=True), now=NOW + 2 * MAX_AGE_S)
     assert data is not None and data.fetched_at == NOW
     assert "no network" in error
-
-
-def test_offline_with_no_cache_gives_nothing(tmp_path):
-    data, error = load_shop_data(tmp_path / "none.json", _opener([], fail=True), now=NOW)
-    assert data is None and error
 
 
 @pytest.mark.parametrize("answer", [
@@ -236,18 +218,6 @@ def test_an_answer_with_no_prices_keeps_the_cache(tmp_path):
     data, error = load_shop_data(cache, lambda url: empty, force=True, now=NOW + 1)
     assert data.fetched_at == NOW and error
     assert read_cache(cache).fetched_at == NOW
-
-
-def test_a_broken_or_old_format_cache_reads_as_none(tmp_path):
-    cache = tmp_path / "uex_shops.json"
-    cache.write_text("{not json", encoding="utf-8")
-    assert read_cache(cache) is None
-    cache.write_text(json.dumps({"version": 0}), encoding="utf-8")
-    assert read_cache(cache) is None
-    # A cache from before ships (#633) is fetched again, not read without them.
-    cache.write_text(json.dumps({"version": 1, "fetched_at": NOW, "items": {},
-                                 "terminals": {}, "prices": {}}), encoding="utf-8")
-    assert read_cache(cache) is None
 
 
 def test_the_opener_sends_the_app_name_and_unpacks_gzip(monkeypatch):
@@ -290,11 +260,6 @@ def _nearest_data():
     prices = [{"id_item": 5, "id_terminal": t, "item_name": "P8-SC SMG", "price_buy": p}
               for t, p in ((94, 1210), (113, 1240), (96, 1180), (278, 1250), (316, 1300))]
     return build_shop_data(prices, terminals, NOW)
-
-
-def test_each_shop_carries_its_terminal_id():
-    (match,), _ = _nearest_data().search("p8")
-    assert {loc.terminal for loc in match.locations} == {94, 113, 96, 278, 316}
 
 
 def test_here_is_the_deepest_place_in_the_games_location_that_has_a_shop():

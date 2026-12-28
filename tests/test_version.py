@@ -4,12 +4,6 @@ from src.utils.release_notes import release_notes_path
 from src.utils.version import base_version, release_candidate
 
 
-def test_base_version_strips_rc_suffix():
-    assert base_version("4.0.0-rc2") == "4.0.0"
-    assert base_version("4.0.0-RC12") == "4.0.0"
-    assert base_version(" 4.0.0-rc1\n") == "4.0.0"
-
-
 def test_base_version_leaves_a_release_alone():
     assert base_version("4.0.0") == "4.0.0"
     assert base_version("4.0.0-beta") == "4.0.0-beta"

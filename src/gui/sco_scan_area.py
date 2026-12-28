@@ -33,6 +33,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import QFrame, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget
 
+from src.gui import screen_grab
 from src.gui.sco_overlay import (
     DEFAULT_OVERLAY_COLORS, ScanLabelWindow, format_matches, hud_signature_reader, mask_window,
     under_readout,
@@ -242,8 +243,7 @@ class ScanAreaPicker(QWidget):
 
     def _grab_screen(self, rect: QRect) -> QImage:
         """*rect* of the screen, counted from the screen's own top-left."""
-        return self._screen.grabWindow(
-            0, rect.x(), rect.y(), rect.width(), rect.height()).toImage()
+        return screen_grab.grab(self._screen, rect.x(), rect.y(), rect.width(), rect.height())
 
     def _drop_look(self) -> None:
         """Stop the look under way, whose answer no longer counts."""

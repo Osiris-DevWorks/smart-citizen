@@ -4,7 +4,9 @@
 keeps ``safe_citizen.AlertWatch`` (what to say) and ``EscapeSteps`` (where the
 escape is), speaks through ``VoicePlayer``, draws the PC's alert
 (``SafeCitizenAlert``) and hands the tablets their pop-up through the tablet
-view's meta.
+view's meta. With no escape up, the same window and pop-up remind the player
+to put their helmet on, with their helmet key, while the Oxygen and air
+alert's condition holds (``safe_citizen.helmet_need``).
 
 What it never does: press anything. The PC alert has no buttons. A tablet's
 Exit Quantum and Power Off buttons each send their one game action
@@ -173,6 +175,8 @@ class SafeCitizen(QObject):
         self._note = ""
         self._interdiction_due: Optional[float] = None
         self._keys: dict = {}
+        self._helmet_key: Optional[tuple] = None
+        self._helmet = sc.HelmetReminder()
         self._action_done.connect(self._on_action_done)
         self._timer = QTimer(self)
         self._timer.setInterval(TICK_MS)
@@ -207,6 +211,7 @@ class SafeCitizen(QObject):
             self.watch.reset()
             self.escape.stop()
         self._keys = {}
+        self._helmet_key = None
         self._show()
         self._sync_watch()
 
@@ -356,6 +361,25 @@ class SafeCitizen(QObject):
                 self._keys = {}
         return self._keys
 
+    def _helmet_keys(self) -> tuple:
+        """The helmet key in words and whether it is the game's default."""
+        if self._helmet_key is None:
+            from src.utils.sc_keybinds import DEFAULT_HELMET_KEY, helmet_key
+            try:
+                self._helmet_key = helmet_key(self._channel_dir())
+            except OSError:
+                self._helmet_key = (DEFAULT_HELMET_KEY, True)
+        return self._helmet_key
+
+    def helmet_need(self) -> Optional[str]:
+        """Why the helmet reminder is up now (an ``sc.HELMET_*``), or None."""
+        if not self.on or self._snapshot is None:
+            return None
+        return self._helmet.need(self._snapshot.player, self.watch.settings, time.monotonic())
+
+    def _helmet_level(self) -> int:
+        return int(round(self.watch.settings.level(sc.OXYGEN) * 100))
+
     def _show(self) -> None:
         now = time.monotonic()
         view = self.escape.view(now)
@@ -380,8 +404,9 @@ class SafeCitizen(QObject):
         return tab.STATUS_ON if self._live else tab.STATUS_NO_TELEMETRY
 
     def _show_alert(self, view) -> None:
+        helmet = self.helmet_need()
         if self._alert is None:
-            if not view.active:
+            if not view.active and helmet is None:
                 return
             from src.gui.safe_citizen_alert import SafeCitizenAlert
             self._alert = SafeCitizenAlert()
@@ -389,6 +414,8 @@ class SafeCitizen(QObject):
         self._alert.advisor_s = self.escape_advisor_s()
         self._alert.set_keys(self._step_keys() if view.active else {},
                              self.switch(AppSettings.SAFE_CITIZEN_SCREEN_KEYS))
+        self._alert.set_helmet(helmet, self._helmet_keys()[0] if helmet else "",
+                               self._helmet_level())
         self._alert.show_view(view, self._screen())
 
     @staticmethod
@@ -398,8 +425,10 @@ class SafeCitizen(QObject):
     def tablet_meta(self) -> Optional[dict]:
         """The tablets' pop-up, or None while there is none."""
         view = self.escape.view(time.monotonic())
-        if not view.active or not self.switch(AppSettings.SAFE_CITIZEN_TABLET_STEPS):
+        if not self.switch(AppSettings.SAFE_CITIZEN_TABLET_STEPS):
             return None
+        if not view.active:
+            return self._tablet_helmet()
         keys = self._step_keys()
         steps = []
         for step in sc.STEPS:
@@ -424,6 +453,19 @@ class SafeCitizen(QObject):
                                "closes": tr("safe_citizen.advisor_closes",
                                             seconds=view.advisor_left)}
         return meta
+
+    def _tablet_helmet(self) -> Optional[dict]:
+        """The tablets' helmet reminder: the key shown, never pressed (the
+        game has no helmet action to send)."""
+        need = self.helmet_need()
+        if need is None:
+            return None
+        from src.gui.safe_citizen_alert import helmet_closes
+        return {"tab": SAFE_TAB, "helmet": {
+            "title": tr(f"safe_citizen.helmet_title_{need}"),
+            "message": tr("safe_citizen.helmet_put_on"),
+            "key": self._helmet_keys()[0], "label": tr("safe_citizen.helmet_action"),
+            "closes": helmet_closes(need, self._helmet_level())}}
 
     def shut_down(self) -> None:
         self._timer.stop()

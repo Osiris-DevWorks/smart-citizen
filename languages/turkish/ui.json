@@ -6368,6 +6368,18 @@
       "ht": "",
       "at": "Tarama sonucunun nerede gösterileceğini seçin. Başka bir ekranda okumak için Mineraller sekmesini ayırın."
     },
+    "hdr_on": {
+      "ht": "",
+      "at": "Oyun ekranında HDR açık. Taramalar HDR olarak okunuyor."
+    },
+    "hdr_failed": {
+      "ht": "",
+      "at": "HDR açık, ancak bu bilgisayarda HDR yakalama başarısız oldu. Taramalar daha az güvenilir okunabilir."
+    },
+    "hdr_hint": {
+      "ht": "",
+      "at": "Star Citizen'ın açık olduğu ekranda Windows HDR açık. Maden tarama çözücüsü, Safe Citizen ve Tarama alanını ayarla bu ekranı HDR olarak okur, böylece parlak HUD yazıları soluk görünmez. HDR yakalama başarısız olursa standart yakalamayı kullanırlar."
+    },
     "set_scan_area": {
       "ht": "",
       "at": "Tarama alanını ayarla…"
@@ -7475,6 +7487,30 @@
     "hint_done": {
       "ht": "",
       "at": "Tamam. Geminiz karanlıkta."
+    },
+    "helmet_title_oxygen": {
+      "ht": "",
+      "at": "Oksijen düşük"
+    },
+    "helmet_title_air": {
+      "ht": "",
+      "at": "Hava solunamaz"
+    },
+    "helmet_put_on": {
+      "ht": "",
+      "at": "Kaskını tak"
+    },
+    "helmet_closes_oxygen": {
+      "ht": "",
+      "at": "Oksijenin %{level} üzerine çıkınca kapanır."
+    },
+    "helmet_closes_air": {
+      "ht": "",
+      "at": "{seconds} saniye sonra ya da hava solunabilir olunca kapanır."
+    },
+    "helmet_action": {
+      "ht": "",
+      "at": "Kask Tak (Aç/Kapat)"
     },
     "advisor_title": {
       "ht": "",
