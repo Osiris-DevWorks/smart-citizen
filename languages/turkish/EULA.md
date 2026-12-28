@@ -3,6 +3,8 @@ Sürüm 1, 28 Aralık 2026
 
 Bu sözleşme sizinle Osiris DevWorks, LLC arasındadır. Kabul Et'e tıklayarak onu kabul edersiniz. Kabul etmiyorsanız Reddet'e tıklayın: Smart Citizen kapanır ve nasıl kaldıracağınızı gösterir.
 
+Bu sözleşmenin bir çevirisi İngilizce sürümden farklıysa İngilizce sürüm geçerlidir.
+
 ## 1. Lisansınız
 
 Smart Citizen'ı kurmak ve kullanmak ücretsizdir. Kaynak kodu Apache Lisansı 2.0 kapsamındadır. Bu sözleşmedeki hiçbir şey, o lisansın veya herkese açık depo için GitHub Koşulları'nın size verdiği hakları elinizden almaz.

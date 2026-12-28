@@ -3,6 +3,8 @@ Versione 1, 28 dicembre 2026
 
 Questo contratto è tra te e Osiris DevWorks, LLC. Facendo clic su Accetta lo accetti. Se non sei d'accordo, fai clic su Rifiuta: Smart Citizen si chiude e ti mostra come disinstallarlo.
 
+Se una traduzione di questo contratto differisce dalla versione inglese, vale la versione inglese.
+
 ## 1. La tua licenza
 
 Smart Citizen è gratuito da installare e usare. Il suo codice sorgente è sotto la Apache License 2.0. Nulla in questo contratto toglie i diritti che quella licenza, o i Termini di GitHub per il repository pubblico, ti concedono.
