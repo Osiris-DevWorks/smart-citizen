@@ -24,6 +24,7 @@ from src.gui.sco_overlay import (
 from src.gui.sco_tablet import Snapshot
 from src.gui.sco_telemetry import STATUS_LIVE, ShipSection, breakable, power_across
 from src.utils import i18n
+from src.utils.earnings import RUNNING, EarningsSummary, Move, Payout
 from src.utils.sc_telemetry import (
     ANNUNCIATORS, LIGHT_NOMINAL, POWER_SYSTEMS, GameInfo, PlayerState, ShipState,
     TelemetrySnapshot,
@@ -52,6 +53,12 @@ PLAYER = PlayerState(
     outside_temperature=-121.0, radiation=0.0)
 GAME = GameInfo(state="in_game", game_mode="Persistent Universe", fps=192.0, ping_ms=138.0,
                 server_fps=29.0, shard="pub_use1b_5150450_120")
+# As wide as a tile's figures get: from ten million on they are short.
+EARNED = EarningsSummary(
+    state=RUNNING, wallet=1_842_500_000, seconds=86_340.0, earned=9_888_888, spent=988_800_000,
+    per_hour=8_888_888, missions=888, moves=(Move(9_888_888, 0.0, 60.0),), payouts=(
+        Payout(("Direct Cargo Haul to Baijini Point from Port Tressler",) * 3, 9_888_888,
+               1_798_000_000.0, 1_797_990_000.0),))
 
 
 @pytest.fixture(scope="module")
@@ -128,6 +135,10 @@ def test_every_tab_fits(made, language, look):
             found += too_wide(drawer, name)
     send(drawer, powered=False)                             # the other word for each
     found += too_wide(drawer, "ship")
+    drawer.earnings.show_earnings(STATUS_LIVE, replace(EARNED, seconds=9.0, per_hour=None))
+    found += too_wide(drawer, "earnings")
+    tile = drawer.earnings._values["per_hour"]
+    found += [tile.text()] if tile.sizeHint().width() > tile.width() else []
     drawer._order.add(RIFLE, 2)
     drawer._order.add(ARMOR)
     for mode in CRAFTING_MODES:

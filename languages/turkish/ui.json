@@ -4686,6 +4686,74 @@
       "ht": "",
       "at": "Emtia"
     },
+    "section_earnings": {
+      "ht": "",
+      "at": "Kazanç"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "Mevcut aUEC"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "Kazanılan"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "Harcanan"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "Net"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "Saatlik"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "Tamamlanan görevler"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "Oturumu başlat"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "Oturumu durdur"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "Başlamak için Oturumu başlat'a basın."
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "Oyuna dönene kadar duraklatıldı."
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "5 dakika oynadıktan sonra gösterilir."
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} ve {count} görev daha"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "Adsız görev"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "Oyuna girdiğimde başlat"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "Tamamlanan görevleri takip et"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "{n} dk sonra"
+    },
     "commodity_search_placeholder": {
       "ht": "",
       "at": "Emtiaları filtrele..."
@@ -6739,6 +6807,18 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "Nereden alınıp nereye satılacağını ve en iyi ticaret rotalarını görmek için bir emtia arayın. Fiyatlar internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
+    },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "Kazanç"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "Oynarken kazandıklarınız ve harcadıklarınız"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "Mevcut aUEC miktarınızı, bu oturumda kazandıklarınızı ve harcadıklarınızı, saatlik kazancınızı ve tamamladığınız görevleri gösterir. Oyun telemetrisi gerektirir."
     },
     "drawer_layouts": {
       "ht": "",

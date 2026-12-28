@@ -21,7 +21,7 @@ from src.gui.sco_overlay import (
     ALERT_COLOR, LAYOUTS_TAB, MINERALS, SAMPLE_SIGNATURE, SECTION_ICONS, BlueprintDrawer,
     OverlayColors, panel_alpha,
 )
-from src.gui.sco_preview import FLIGHT, PictureDrawer
+from src.gui.sco_preview import EARNED, FLIGHT, PictureDrawer
 from src.gui.sco_telemetry import STATUS_LIVE
 from src.models.string_model import StringEntry
 from src.utils import i18n
@@ -128,6 +128,7 @@ class TestThePaintedDrawer:
         real.last_scan.show_scan(SAMPLE_SIGNATURE, matches, True)
         real.last_scan.show()
         real.set_telemetry(STATUS_LIVE, FLIGHT)
+        real.earnings.show_earnings(STATUS_LIVE, EARNED)
         real.set_sections(LIVING)
         set_up(lent, *LIVING, colors=colors, watched={"quantainium"})
         differ = {}

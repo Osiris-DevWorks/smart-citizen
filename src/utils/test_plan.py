@@ -395,6 +395,20 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Earnings tab in the overlay",
+        "items": [
+            "With game telemetry on, tick Earnings under Overlay drawer on the Overlay tab and start the overlay. The aUEC sign is one of the drawer's tabs.",
+            "In game, open Earnings. Current aUEC matches your wallet in the mobiGlas. Click Start session: the time counts up.",
+            "Buy something and sell something. Spent and Earned go up by the exact amounts, and Net and the graph follow.",
+            "Per hour counts down from \"in 5 min\", then shows a number.",
+            "Complete a mission. It's listed with its pay and when you accepted and completed it.",
+            "Untick Track missions completed. The missions are gone from the tab, and Earned stays the same.",
+            "Go back to the main menu. The time stands still. Go back into the game within 30 minutes: the session goes on.",
+            "Click Stop session and restart Smart Citizen. The figures are still there.",
+            "Tick Start when I log in and log in again. A new session starts by itself.",
+        ],
+    },
+    {
         "title": "5.0.0: Battlestations loadout on the Ship tab",
         "items": [
             "Unlinked, with the Ship tab and telemetry on, sit in a ship: a Loadout group under Power says Stock fit.",

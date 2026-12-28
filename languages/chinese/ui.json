@@ -4686,6 +4686,74 @@
       "ht": "",
       "at": "商品"
     },
+    "section_earnings": {
+      "ht": "",
+      "at": "收益"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "当前 aUEC"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "收入"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "支出"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "净收益"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "每小时"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "已完成任务"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "开始会话"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "结束会话"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "点击“开始会话”即可开始。"
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "已暂停，返回游戏后继续。"
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "游戏 5 分钟后显示。"
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} 等，另有 {count} 个"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "未命名任务"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "登录时开始"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "记录已完成的任务"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "{n} 分钟后"
+    },
     "commodity_search_placeholder": {
       "ht": "",
       "at": "筛选商品..."
@@ -6739,6 +6807,18 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "搜索商品，查看在哪里买卖以及最佳贸易路线。价格通过互联网来自 UEX，由玩家上报。"
+    },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "收益"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "你在游戏中的收入和支出"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "显示你当前的 aUEC、本次会话的收入和支出、每小时收入以及已完成的任务。需要游戏遥测。"
     },
     "drawer_layouts": {
       "ht": "",

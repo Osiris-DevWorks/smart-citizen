@@ -127,7 +127,8 @@ def test_the_registry_gives_the_same(tmp_path, monkeypatch):
 def test_every_setting_left_out_on_purpose_is_named():
     """A setting of the overlay's or the String Editor's that is kept out of
     settings.json comes back through a group, or is named here with a reason."""
-    never = {AppSettings.SCO_TELEMETRY_PASSPHRASE}      # a key to the player's game
+    never = {AppSettings.SCO_TELEMETRY_PASSPHRASE,      # a key to the player's game
+             AppSettings.SCO_EARNINGS_SESSION}          # one evening's, over by then
     assert one_pc_settings.KEYS <= AppSettings.PROFILE_EXCLUDE_KEYS
     kept_out = {key for key in AppSettings.PROFILE_EXCLUDE_KEYS
                 if key.startswith(("sco/", "string_"))}

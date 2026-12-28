@@ -4686,6 +4686,74 @@
       "ht": "",
       "at": "Merci"
     },
+    "section_earnings": {
+      "ht": "",
+      "at": "Guadagni"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "aUEC attuali"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "Guadagnati"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "Spesi"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "Netto"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "All'ora"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "Missioni completate"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "Avvia sessione"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "Ferma sessione"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "Premi Avvia sessione per iniziare."
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "In pausa finché non torni in gioco."
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "Mostrato dopo 5 minuti di gioco."
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} e altre {count}"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "Missione senza nome"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "Avvia quando entro in gioco"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "Registra le missioni completate"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "tra {n} min"
+    },
     "commodity_search_placeholder": {
       "ht": "",
       "at": "Filtra le merci..."
@@ -6739,6 +6807,18 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "Cerca una merce per vedere dove comprarla e venderla e le migliori rotte commerciali. I prezzi arrivano da UEX tramite Internet e sono segnalati dai giocatori."
+    },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "Guadagni"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "Quanto guadagni e spendi mentre giochi"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "Mostra i tuoi aUEC attuali, quanto hai guadagnato e speso in questa sessione, i guadagni all'ora e le missioni completate. Richiede la telemetria del gioco."
     },
     "drawer_layouts": {
       "ht": "",

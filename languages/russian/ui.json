@@ -4450,6 +4450,74 @@
       "ht": "",
       "at": "Товары"
     },
+    "section_earnings": {
+      "ht": "",
+      "at": "Доход"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "Сейчас aUEC"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "Заработано"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "Потрачено"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "Итого"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "В час"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "Выполнено заданий"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "Начать сеанс"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "Завершить сеанс"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "Нажмите «Начать сеанс»."
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "Пауза, пока вы не вернётесь в игру."
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "Появится после 5 минут игры."
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} и ещё {count}"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "Задание без названия"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "Начинать при входе в игру"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "Учитывать выполненные задания"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "через {n} мин"
+    },
     "commodity_search_placeholder": {
       "ht": "",
       "at": "Фильтр товаров..."
@@ -6503,6 +6571,18 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "Найдите товар, чтобы увидеть, где его купить и продать, и лучшие торговые маршруты. Цены приходят с UEX через интернет, их сообщают игроки."
+    },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "Доход"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "Сколько вы зарабатываете и тратите в игре"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "Показывает ваши текущие aUEC, сколько вы заработали и потратили за сеанс, доход в час и выполненные задания. Требуется телеметрия игры."
     },
     "drawer_layouts": {
       "ht": "",

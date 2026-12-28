@@ -31,6 +31,7 @@ from src.gui.overlay_tab_widgets import (
     WatchedMineralsDialog, edge_color, icon_pixmap, on_light,
 )
 from src.gui.sco_detach import screen_label
+from src.gui.sco_earnings import EARNINGS_TAB
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_preview import PictureDrawer
 from src.gui.sco_overlay import (
@@ -68,7 +69,8 @@ TELEMETRY_SWITCHES = tuple(DRAWER_SECTION_PREFIX + name for name in READINGS_TAB
 # The Controls tab's (4.1.0), which Enable game controls turns on.
 CONTROLS_SWITCH = DRAWER_SECTION_PREFIX + CONTROLS_TAB
 # The tabs with nothing to show without telemetry: Info has its clock and timer.
-NEED_TELEMETRY = (*TELEMETRY_SWITCHES[:2], CONTROLS_SWITCH)
+NEED_TELEMETRY = (*TELEMETRY_SWITCHES[:2], CONTROLS_SWITCH,
+                  DRAWER_SECTION_PREFIX + EARNINGS_TAB)
 # The cockpit's pages (4.1.0), which Enable tablet tabs on overlay has in place of
 # those of COCKPIT_FOR: under it in two halves, beside each other with a gap or, in
 # a narrow box, one under the other.
@@ -92,7 +94,7 @@ SHOWS_ICONS = {AppSettings.SCO_SCAN_DECODER: "scan", AppSettings.SCO_DRAWER: "dr
 # How far the drawer's tabs sit in under its own row.
 TAB_INSET = 22
 # One row more and the page is too tall for a 1080p screen.
-ROW_ICON, ROW_HEIGHT = 18, 26
+ROW_ICON, ROW_HEIGHT = 18, 25
 # The line about a row: the least it may be squeezed to, and the most that one
 # may ask for before the picture beside it is made smaller. The scan decoder's
 # may wrap more, since its two buttons would take that room from the picture.
@@ -1573,14 +1575,15 @@ class OverlayTab(QWidget):
         self._advanced_tabs.setVisible(advanced)
         self.tablet_box.set_controls_allowed(reading and sending)
         for switch, link in self._telemetry_links.items():
-            why = ("advanced_on" if advanced
+            away = advanced and switch.removeprefix(DRAWER_SECTION_PREFIX) in COCKPIT_FOR
+            why = ("advanced_on" if away
                    else "needs_controls" if switch == CONTROLS_SWITCH and not sending
                    else "" if reading else "needs_telemetry")
             link.setText(tr(f"overlay.{why}") if why else "")
             link.setVisible(bool(why))
             self._places[switch].setVisible(not why)
             if switch in self._gears:           # what is hidden is on neither
-                self._gears[switch].setVisible(not why or advanced)
+                self._gears[switch].setVisible(not why or away)
 
     def _shade(self, pair: tuple) -> str:
         """The one of a (bright, dark) pair of colors that shows on this theme."""

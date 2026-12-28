@@ -4686,6 +4686,74 @@
       "ht": "",
       "at": "商品"
     },
+    "section_earnings": {
+      "ht": "",
+      "at": "收益"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "目前 aUEC"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "收入"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "支出"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "淨收益"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "每小時"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "已完成任務"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "開始工作階段"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "結束工作階段"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "點擊「開始工作階段」即可開始。"
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "已暫停，返回遊戲後繼續。"
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "遊戲 5 分鐘後顯示。"
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} 等，另有 {count} 個"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "未命名任務"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "登入時開始"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "記錄已完成的任務"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "{n} 分鐘後"
+    },
     "commodity_search_placeholder": {
       "ht": "",
       "at": "篩選商品..."
@@ -6739,6 +6807,18 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "搜尋商品，查看在哪裡買賣以及最佳貿易路線。價格透過網際網路來自 UEX，由玩家回報。"
+    },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "收益"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "你在遊戲中的收入和支出"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "顯示你目前的 aUEC、本次工作階段的收入和支出、每小時收入以及已完成的任務。需要遊戲遙測。"
     },
     "drawer_layouts": {
       "ht": "",

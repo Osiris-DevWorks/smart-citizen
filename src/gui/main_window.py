@@ -1273,6 +1273,9 @@ class MainWindow(QMainWindow):
         self._telemetry_snapshot = None
         self._telemetry_cfg_failed: list = []
         self._telemetry_commodity = (None, None, None)
+        # The drawer's Earnings tab (5.0.0): what the player made this session.
+        from src.gui.sco_earnings import EarningsKeeper
+        self._earnings = EarningsKeeper(self, log_path=self._live_game_log)
         # The Item Finder's shop data load (UEX, 4.0.0), and the data and
         # error it last gave, kept for a drawer built after it finished.
         self._uex_shop_worker = None
@@ -5797,6 +5800,7 @@ class MainWindow(QMainWindow):
         # (or stops, off LIVE and HOTFIX) without closing its windows.
         self._stop_sco_log_watcher()
         self._apply_sco_options()
+        self._earnings.change_channel()
 
         self._refresh_channel_indicator()
         self.config_tab._refresh_p4k_status()
@@ -9753,6 +9757,7 @@ class MainWindow(QMainWindow):
             drawer.break_section.ship_shown.connect(self._want_battlestations_loadout)
             self._sco_overlay.control_pressed.connect(self._press_game_control)
             drawer.settings_page_made.connect(self._connect_sco_settings_page)
+            self._earnings.attach(drawer.earnings)
             # The tabs left detached last time come back out where they were
             # (#631), shown once the overlay starts.
             drawer.set_detached_state(self._saved_sco_detached_tabs())
@@ -9927,6 +9932,7 @@ class MainWindow(QMainWindow):
     def _stop_sco_overlay(self):
         self._sco_started_by_game = False
         self._stop_sco_log_watcher()
+        self._earnings.set_on(False)
         if self._sco_overlay is not None:
             self._sco_overlay.stop()
         self._sync_telemetry_reader()
@@ -10086,6 +10092,9 @@ class MainWindow(QMainWindow):
         self._sco_overlay.drawer.refresh_settings_page()
         if not self._sco_overlay.is_running():
             return
+        self._earnings.set_on(AppSettings.get_sco_option(AppSettings.SCO_DRAWER)
+                              and AppSettings.get_sco_option(
+                                  AppSettings.SCO_DRAWER_SECTION_PREFIX + "earnings"))
         self._sync_telemetry_reader()
         self._push_sco_info()
         self._refresh_sco_shops()
@@ -10601,6 +10610,14 @@ class MainWindow(QMainWindow):
             self._reap_worker(self._sco_log_worker)
             self._sco_log_worker = None
 
+    @staticmethod
+    def _live_game_log() -> Optional[Path]:
+        """The active channel's Game.log, for the Earnings tab: any channel's,
+        since nothing it reads there outlives the session."""
+        from src.utils.blueprint_log_scanner import LIVE_LOG_NAME
+        folder = AppSettings.get_channel_install_path()
+        return Path(folder) / LIVE_LOG_NAME if folder and _is_dir_safe(folder) else None
+
     def _start_sco_log_watcher(self):
         """Watch the active channel's Game.log for blueprints earned mid-session.
 
@@ -10827,6 +10844,7 @@ class MainWindow(QMainWindow):
         safe = getattr(self, "_safe_citizen", None)
         if safe is not None:
             safe.set_telemetry(status, snapshot)
+        self._earnings.set_telemetry(status, snapshot)
         drawer = self._sco_drawer()
         if drawer is None:
             return

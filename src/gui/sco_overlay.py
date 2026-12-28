@@ -89,6 +89,7 @@ from src.gui.sco_cockpit_page import FOLLOW, READINGS, CockpitPage
 from src.gui.sco_controls import ControlsSection, controls_icon
 from src.gui.sco_commodity import NO_DISTANCE, CommoditySection
 from src.gui.sco_commodity import _gm as _gm_text
+from src.gui.sco_earnings import EARNINGS_TAB, EarningsSection, earnings_icon
 from src.gui.sco_icons import icon_path
 from src.gui.sco_scale import (
     DrawerTree, HeadedTree, ListColumns, TreeColumns, heading_open, is_heading, scale_of,
@@ -1331,6 +1332,8 @@ SECTION_ICONS = {
     "crafting": _crafting_icon,
     "finder": _finder_icon,
     "commodity": _commodity_icon,
+    # What the player earned this session (5.0.0), from the telemetry's wallet.
+    EARNINGS_TAB: earnings_icon,
     # The game telemetry tabs (#636), icons in sco_telemetry.
     "ship": ship_icon,
     # A few of the ship's controls (4.1.0), while Enable game controls is on.
@@ -1904,6 +1907,9 @@ class BlueprintDrawer(QWidget):
         self._commodity.distances_wanted.connect(self.commodity_distances_wanted)
         self._commodity.here_changed.connect(self._on_finder_here_changed)
 
+        # Earnings (5.0.0): MainWindow's EarningsKeeper has the figures.
+        self._earnings = EarningsSection()
+
         # Ship, Player and Info (#636): the game's telemetry feed, which
         # MainWindow hands them (ship, player, info).
         self._ship = ShipSection()
@@ -1947,7 +1953,8 @@ class BlueprintDrawer(QWidget):
         self._sections = QStackedWidget(self._panel)
         self._section_pages = {
             MINERALS: minerals_page, "crafting": crafting_page, "finder": finder_page,
-            "commodity": self._commodity, "ship": self._ship, CONTROLS_TAB: self._controls,
+            "commodity": self._commodity, EARNINGS_TAB: self._earnings,
+            "ship": self._ship, CONTROLS_TAB: self._controls,
             "player": self._player, **self._cockpit, "info": self._info}
         # Layouts (#631): the saved layouts of the detached tabs, always the
         # last tab. Imported here because sco_detach imports this module.
@@ -2065,6 +2072,7 @@ class BlueprintDrawer(QWidget):
         self._order.retranslate_ui()
         self._render_finder()
         self._commodity.retranslate_ui()
+        self._earnings.retranslate_ui()
         for section in self._fed_sections:
             section.retranslate_ui()
         self._draw_afresh()
@@ -2213,7 +2221,7 @@ class BlueprintDrawer(QWidget):
                     row.setForeground(0, QColor(colors.accent))
         if self._settings_page is not None:
             self._settings_page.apply_colors(colors)
-        for section in (*self._fed_sections, *self._cockpit.values()):
+        for section in (self._earnings, *self._fed_sections, *self._cockpit.values()):
             section.apply_colors(colors)
 
     def set_panel_alpha(self, alpha: int) -> None:
@@ -2926,6 +2934,10 @@ class BlueprintDrawer(QWidget):
     @property
     def commodity(self) -> "CommoditySection":
         return self._commodity
+
+    @property
+    def earnings(self) -> EarningsSection:
+        return self._earnings
 
     @property
     def ship(self) -> ShipSection:

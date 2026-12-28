@@ -4686,6 +4686,74 @@
       "ht": "",
       "at": "상품"
     },
+    "section_earnings": {
+      "ht": "",
+      "at": "수익"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "현재 aUEC"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "수입"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "지출"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "순수익"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "시간당"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "완료한 임무"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "세션 시작"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "세션 종료"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "세션 시작을 누르면 시작됩니다."
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "게임에 돌아올 때까지 일시 정지됩니다."
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "5분 이상 플레이하면 표시됩니다."
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} 외 {count}개"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "이름 없는 임무"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "접속하면 시작"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "완료한 임무 기록"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "{n}분 후"
+    },
     "commodity_search_placeholder": {
       "ht": "",
       "at": "상품 필터..."
@@ -6739,6 +6807,18 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "상품을 검색하면 사고팔 수 있는 곳과 최고의 무역 경로를 볼 수 있습니다. 가격은 인터넷을 통해 UEX에서 가져오며 플레이어가 제보한 것입니다."
+    },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "수익"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "플레이하는 동안의 수입과 지출"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "현재 aUEC, 이번 세션의 수입과 지출, 시간당 수입, 완료한 임무를 표시합니다. 게임 텔레메트리가 필요합니다."
     },
     "drawer_layouts": {
       "ht": "",

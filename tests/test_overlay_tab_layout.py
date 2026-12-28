@@ -262,7 +262,7 @@ def test_the_ends_of_the_rows_line_up(tab, language):
     for width in (2600, 1300):
         tab.resize(width, 900)
         ends = _ends_of_the_rows(tab)
-        assert len(ends) == 8 and len(set(ends)) == 1, (width, ends)
+        assert len(ends) == 9 and len(set(ends)) == 1, (width, ends)
     # And when a list needs more than the buttons do, and again when not.
     wide = ends[0][1] - ends[0][0]
     for text, wider in (("x" * 40, True), ("x", False)):
@@ -368,10 +368,10 @@ def test_a_tab_in_the_drawer_or_in_its_own_window(tab):
 
 
 def test_ship_and_player_say_they_need_telemetry(tab):
-    ship, player, info, controls = (
-        PREFIX + name for name in ("ship", "player", "info", "controls"))
+    ship, player, info, controls, earnings = (
+        PREFIX + name for name in ("ship", "player", "info", "controls", "earnings"))
     # Info has its clock and timer. Controls has more to need (test_game_controls.py).
-    assert set(tab._telemetry_links) == {ship, player, controls}
+    assert set(tab._telemetry_links) == {ship, player, controls, earnings}
     # Their names say it too, so that people know before they tick one.
     assert [tab._checks[switch].text() for switch in (ship, player, info)] == [
         "Ship Telemetry", "Player Telemetry", "Info"]
@@ -990,7 +990,7 @@ def everything(tab):
     assert _at_rest(tab)
     found = [w for kind in (QPushButton, QComboBox) for w in tab.findChildren(kind)
              if w.isVisible()]
-    assert len(found) == 16 + 19 and not set(found) & set(tab._telemetry_links.values())
+    assert len(found) == 16 + 20 and not set(found) & set(tab._telemetry_links.values())
     return found
 
 
@@ -1068,7 +1068,7 @@ def test_nothing_is_cut_in_any_language(tab, language):
     area = tab.findChild(QScrollArea)
     combos = tab.findChildren(QComboBox)
     buttons = [b for b in tab.findChildren(QPushButton) if b.text()]
-    assert len(combos) == 21 and len(buttons) > 15
+    assert len(combos) == 22 and len(buttons) > 15
     for width in (2600, 1900, 300, 0):
         if width == 0:                        # what it needs, as it stacks at 300
             width = area.widget().minimumSizeHint().width() + 20

@@ -858,6 +858,7 @@ class AppSettings:
         SCO_DRAWER_SECTION_PREFIX + "crafting":   ("sco/drawer_crafting", True),
         SCO_DRAWER_SECTION_PREFIX + "finder":     ("sco/drawer_finder", False),
         SCO_DRAWER_SECTION_PREFIX + "commodity":  ("sco/drawer_commodity", False),
+        SCO_DRAWER_SECTION_PREFIX + "earnings":   ("sco/drawer_earnings", False),
         # The Layouts tab (#631) is no section and never detaches; its switch
         # starts on, as it was always shown before it had one (#646).
         SCO_DRAWER_SECTION_PREFIX + "layouts":    ("sco/drawer_layouts", True),
@@ -1018,6 +1019,13 @@ class AppSettings:
     # rock typed in, the gadget, the ship picked, whether active modules count
     # as on, and each ship's own loadout. User data, like the order.
     SCO_MINING = "sco/mining"
+    # The Earnings tab (5.0.0): start a session at login, off by default, and
+    # count the missions finished, on. The session itself (JSON,
+    # earnings.EarningsTracker.dump) is what this PC saw of one evening's play,
+    # so it is in PROFILE_EXCLUDE_KEYS.
+    SCO_EARNINGS_AUTO_START = "sco/earnings_auto_start"
+    SCO_EARNINGS_MISSIONS = "sco/earnings_missions"
+    SCO_EARNINGS_SESSION = "sco/earnings_session"
     # The Battlestations account link (5.0.0): the app token, encrypted for this
     # Windows account (battlestations.protect), and the player's name there.
     # Both are this PC's own (PROFILE_EXCLUDE_KEYS, SMART_SYNC_LOCAL_KEYS): a
@@ -1103,6 +1111,7 @@ class AppSettings:
         SCO_DRAWER_SCREEN,
         SCO_SCAN_AREA,
         SAFE_CITIZEN_WARNING_AREA,
+        SCO_EARNINGS_SESSION,
         BATTLESTATIONS_TOKEN,
         BATTLESTATIONS_NAME,
         # Column widths are machine-local for the same reason window geometry
@@ -2603,6 +2612,45 @@ class AppSettings:
     def set_sco_commodity(state: dict) -> None:
         import json
         AppSettings.settings().setValue(AppSettings.SCO_COMMODITY, json.dumps(dict(state)))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_earnings_auto_start() -> bool:
+        """Whether the Earnings tab starts a session at login (off by default)."""
+        return AppSettings.settings().value(
+            AppSettings.SCO_EARNINGS_AUTO_START, False, type=bool)
+
+    @staticmethod
+    def set_sco_earnings_auto_start(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_EARNINGS_AUTO_START, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_earnings_missions() -> bool:
+        """Whether the Earnings tab counts the missions finished (on by default)."""
+        return AppSettings.settings().value(AppSettings.SCO_EARNINGS_MISSIONS, True, type=bool)
+
+    @staticmethod
+    def set_sco_earnings_missions(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_EARNINGS_MISSIONS, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_earnings_session() -> dict:
+        """The Earnings tab's last session, {} when none or unreadable."""
+        import json
+        raw = AppSettings.settings().value(AppSettings.SCO_EARNINGS_SESSION, "", type=str)
+        try:
+            state = json.loads(raw) if raw else {}
+        except (ValueError, TypeError):
+            return {}
+        return state if isinstance(state, dict) else {}
+
+    @staticmethod
+    def set_sco_earnings_session(state: dict) -> None:
+        import json
+        AppSettings.settings().setValue(
+            AppSettings.SCO_EARNINGS_SESSION, json.dumps(dict(state)))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -5452,6 +5500,8 @@ class AppSettings:
             AppSettings.SCO_SCALE_WITH_WINDOW: False,
             AppSettings.SCO_ADVANCED_TELEMETRY: False,
             AppSettings.SCO_FOLLOW_ME: True,
+            AppSettings.SCO_EARNINGS_AUTO_START: False,
+            AppSettings.SCO_EARNINGS_MISSIONS: True,
             AppSettings.SCO_PANEL_OPACITY: AppSettings.SCO_PANEL_OPACITY_DEFAULT,
             AppSettings.SHIPS_PER_TYPE: AppSettings.SHIPS_PER_TYPE_DEFAULT,
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,

@@ -59,7 +59,7 @@ TABLET_PAGE = Path(__file__).resolve().parents[1] / "assets" / "tablet"
 TELEMETRY = ("ship", "player", "info")
 # The tabs of labels, lists and buttons, and those of them that a tablet has.
 WIDGET_TABS = [name for name in SECTION_ICONS if name not in PAGES]
-ON_A_TABLET = ("minerals", "crafting", "finder", "commodity", "info")
+ON_A_TABLET = ("minerals", "crafting", "finder", "commodity", "earnings", "info")
 
 
 # -- the sums ----------------------------------------------------------------------

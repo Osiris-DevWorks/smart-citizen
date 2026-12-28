@@ -4686,6 +4686,74 @@
       "ht": "",
       "at": "Rohstoffe"
     },
+    "section_earnings": {
+      "ht": "",
+      "at": "Einnahmen"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "Aktuelle aUEC"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "Verdient"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "Ausgegeben"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "Netto"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "Pro Stunde"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "Abgeschlossene Missionen"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "Sitzung starten"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "Sitzung beenden"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "Klicke auf Sitzung starten, um zu beginnen."
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "Pausiert, bis du wieder im Spiel bist."
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "Wird nach 5 Minuten Spielzeit angezeigt."
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} und {count} weitere"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "Unbenannte Mission"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "Beim Einloggen starten"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "Abgeschlossene Missionen erfassen"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "in {n} Min."
+    },
     "commodity_search_placeholder": {
       "ht": "",
       "at": "Rohstoffe filtern..."
@@ -6739,6 +6807,18 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "Such einen Rohstoff, um zu sehen, wo du ihn kaufen und verkaufen kannst, und die besten Handelsrouten. Die Preise kommen über das Internet von UEX und werden von Spielern gemeldet."
+    },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "Einnahmen"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "Was du beim Spielen verdienst und ausgibst"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "Zeigt deine aktuellen aUEC, was du in dieser Sitzung verdient und ausgegeben hast, deine Einnahmen pro Stunde und deine abgeschlossenen Missionen. Benötigt Spieltelemetrie."
     },
     "drawer_layouts": {
       "ht": "",
