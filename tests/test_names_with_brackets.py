@@ -235,6 +235,13 @@ class TestNoBracketsHoweverTheTagIsWritten:
             assert ["[Owned]" in line for line in lines] == [
                 "Helix" in line for line in lines], (length, order)
 
+    def test_the_class_the_tracker_shows(self, window):
+        """The Tag Builder's setting reaches it: with the type first it was POWER."""
+        window.default_values = self.STOCK
+        window.load_strings(self._strings())
+        item = window._blueprint_meta["JS-400"]
+        assert (item.type, item.cls, item.size, item.grade) == ("Power Plant", "Military", "2", "A")
+
     def test_what_4_1_0_left_in_owned(self, window):
         """#766: the tracker listed the first two so, and a scan of a log from
         another style lost the end of the third's tag."""

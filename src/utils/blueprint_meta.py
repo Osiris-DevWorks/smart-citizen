@@ -81,7 +81,9 @@ from src.utils.owned_items import (
     strip_via_stock_diff,
     written_text,
 )
-from src.utils.tag_builder import DEFAULT_COMPONENT_CLASS_MAPPING
+from src.utils.tag_builder import (
+    DEFAULT_COMPONENT_CLASS_MAPPING, DEFAULT_COMPONENT_TYPE_MAPPING, TagConfig, read_tag,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -96,6 +98,10 @@ for _full, (_short, _med, _long) in DEFAULT_COMPONENT_CLASS_MAPPING.items():
     _CLASS_ABBREV_TO_FULL[_med.upper()] = _long
     _CLASS_ABBREV_TO_FULL[_long.upper()] = _long
 del _full, _short, _med, _long
+# What a tag's type can read as, a word at a time: no class.
+_TYPE_WORDS = frozenset(
+    word for labels in DEFAULT_COMPONENT_TYPE_MAPPING.values()
+    for label in labels for word in label.upper().split())
 
 
 def expand_class_full_word(cls: Optional[str]) -> Optional[str]:
@@ -581,8 +587,14 @@ def parse_component_tag(
     value: str,
     enclosings: "Sequence[tuple[str, str]] | None" = None,
     stock: "str | None" = None,
+    config: "TagConfig | None" = None,
 ):
     """Best-effort ``(class, size, grade)`` from a component tag.
+
+    ``config``, the Tag Builder's components tag when given, reads a tag as it
+    was written (``tag_builder.read_tag``), whatever its order, lengths and
+    separator. The rest of this is for a tag it did not write: one that was
+    generated with another style.
 
     Robust to the Tag Builder's configurable separator / element order / which
     elements are shown, so it handles the default ``[MIL-S3-B]`` and a
@@ -593,9 +605,8 @@ def parse_component_tag(
     matched normalize_item_name's leading/trailing symmetry. The tokens
     inside the tag are split on any non-alphanumeric separator and
     classified: an ``S?<digits>`` token is the size, a lone A-F letter is the
-    grade, and the first multi-letter token is the class (type codes like
-    ``PW`` come after the class in the tag, so they don't win). Missing
-    pieces are ``None``.
+    grade, and the first multi-letter token that is no type's (``PW``) is the
+    class. Missing pieces are ``None``.
 
     ``stock``, when given, is the item's known pre-Tag-Builder value for the
     same loc key (#352) -- see ``owned_items.normalize_item_name``'s
@@ -610,9 +621,9 @@ def parse_component_tag(
     caller that needs the real, currently-configured enclosing resolves it
     via ``owned_items.enclosings_from_tag_configs`` and passes it down.
 
-    Limitation: a single-letter (Short-style) class code can't be told apart from
-    a grade letter, so class may be missed under a Short class style — size still
-    comes from the loc key and grade still resolves.
+    Limitation without ``config``: a single-letter (Short-style) class code can't
+    be told apart from a grade letter, so class may be missed under a Short class
+    style — size still comes from the loc key and grade still resolves.
 
     Limitation: the class token itself is unvalidated against any known class
     list, so a stock component name that happens to end in a bracket that
@@ -663,6 +674,11 @@ def parse_component_tag(
             inner = found[0]
     if inner is None:
         return (None, None, None)
+    # The stock value's diff still has the brackets.
+    made_of = read_tag(config, inner.strip("[](){}<>")) if config else None
+    if made_of:
+        size = made_of.get("size")
+        return (made_of.get("class"), size and f"S{size}", made_of.get("grade"))
     cls = size = grade = None
     for tok in re.split(r"[^A-Za-z0-9]+", inner):
         if not tok:
@@ -672,7 +688,7 @@ def parse_component_tag(
             size = "S" + str(int(sm.group(1)))  # strip zero-padding (S02 -> S2)
         elif len(tok) == 1 and tok.upper() in "ABCDEF" and grade is None:
             grade = tok.upper()
-        elif len(tok) >= 2 and cls is None and not sm:
+        elif len(tok) >= 2 and cls is None and not sm and tok.upper() not in _TYPE_WORDS:
             cls = tok.upper()
     return (cls, size, grade)
 
@@ -1143,6 +1159,7 @@ def build_blueprint_metadata(
     tagged_names: "dict | None" = None,
     title_descs: "dict[str, tuple[str, ...]] | None" = None,
     written_names: "dict | None" = None,
+    component_tag: "TagConfig | None" = None,
 ) -> dict:
     """Scan loaded strings once and return ``{name: BlueprintItem}``.
 
@@ -1192,6 +1209,10 @@ def build_blueprint_metadata(
     Tag Builder tag): the same ``tagged_name`` a ``BlueprintItem`` gets, for
     every item, so the SCO drawer can show any item it lists as the game
     shows it, blueprint or not.
+
+    ``component_tag`` is the Tag Builder's components tag as it is set now,
+    which each component's class, size and grade are read by
+    (:func:`parse_component_tag`'s ``config``).
 
     ``written_names``, when given, is filled with how each loaded item's name
     is written, tag included, and the bare name, each with the name:
@@ -1260,7 +1281,8 @@ def build_blueprint_metadata(
                     # different tag shape (e.g. [E-S2], no grade) that would
                     # pollute the facets.
                     if cat == "Ship Items" and component_type_from_key(key):
-                        cls, tag_size, grade = parse_component_tag(val, enclosings, stock)
+                        cls, tag_size, grade = parse_component_tag(
+                            val, enclosings, stock, component_tag)
                         cls = expand_class_full_word(cls)
                         size = strip_size_prefix(size_from_key(key) or tag_size)
                         if cls or size or grade:

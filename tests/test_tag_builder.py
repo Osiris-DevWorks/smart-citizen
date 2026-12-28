@@ -23,12 +23,15 @@ from src.utils.tag_builder import (  # noqa: E402
     NO_NONE_ENCLOSING_CATEGORIES,
     SEPARATORS,
     STYLES_BY_KIND,
+    SEPARATORS,
+    STYLES_BY_KIND,
     ElementSpec,
     TagConfig,
     default_config,
     enclosings_for,
     is_name_tag,
     join_tag,
+    read_tag,
     render_tag,
     tag_config_fingerprint,
 )
@@ -157,6 +160,42 @@ class TestSeparatorEnclosing:
 
 
 # ── join_tag: shared tag/name join helper (#352) ─────────────────────────────
+
+class TestReadTag:
+    """``render_tag`` the other way round, for the Class, Size and Grade the
+    Blueprint Tracker shows and filters on."""
+
+    SHIELD = {"class": "Civilian", "size": "3", "grade": "C", "type": "Shield Generator"}
+
+    @staticmethod
+    def _config(separator, order, length):
+        config = default_config("components")
+        config.separator = separator
+        config.elements = [
+            ElementSpec(kind, True, STYLES_BY_KIND[kind][:length + 1][-1][0]) for kind in order]
+        return config
+
+    @pytest.mark.parametrize("separator", [key for key, *_ in SEPARATORS])
+    @pytest.mark.parametrize("order", [
+        ("class", "size", "grade", "type"), ("type", "class", "size", "grade"),
+        ("grade", "type", "size", "class")])
+    def test_every_length_reads_back(self, separator, order):
+        for length in range(3):
+            config = self._config(separator, order, length)
+            for values in (self.SHIELD, {"size": "1", "type": "Mining Laser"}):
+                assert read_tag(config, render_tag(config, values)[1:-1]) == values, length
+
+    def test_a_tag_of_another_style_is_none_of_its_own(self):
+        config = self._config("slash", ("type", "class", "size", "grade"), 2)
+        for text in ("CIV-S3-C", "Shield/Civilian/Size 3/Grade C more", "Shield/", "", "Prototype"):
+            assert read_tag(config, text) is None, text
+
+    def test_an_element_that_is_off_is_not_read(self):
+        config = self._config("hyphen", ("class", "size"), 1)
+        config.elements[0].enabled = False
+        assert read_tag(config, "S3") == {"size": "3"}
+        assert read_tag(config, "CIV-S3") is None
+
 
 class TestJoinTag:
 
