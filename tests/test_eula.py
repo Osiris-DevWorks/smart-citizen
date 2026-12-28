@@ -12,7 +12,8 @@ from src.utils.settings import AppSettings
 
 ROOT = Path(__file__).resolve().parent.parent
 LANGUAGES = sorted(
-    p.name for p in (ROOT / "languages").iterdir()
+    p.name
+    for p in (ROOT / "languages").iterdir()
     if p.is_dir() and p.name != "english" and (p / "LEGAL.md").exists()
 )
 
@@ -42,8 +43,11 @@ class FakeDialog:
 def told(monkeypatch):
     """What the Decline box would have said, without showing it."""
     said = []
-    monkeypatch.setattr(QMessageBox, "information",
-                        lambda parent, title, text: said.append((title, text)))
+    monkeypatch.setattr(
+        QMessageBox,
+        "information",
+        lambda parent, title, text: said.append((title, text)),
+    )
     return said
 
 
@@ -71,14 +75,16 @@ class TestAskedOncePerVersion:
         assert dialog.shown == 1
 
     def test_decline_says_how_to_uninstall_and_records_nothing(
-            self, tmp_profile, told, english_ui):
+        self, tmp_profile, told, english_ui
+    ):
         dialog = FakeDialog(QDialog.DialogCode.Rejected)
         assert ensure_eula_accepted(dialog) is False
         assert AppSettings.get_eula_accepted_version() == 0
         assert "Uninstall" in told[0][1]
 
     def test_a_portable_copy_is_told_to_delete_its_folder(
-            self, tmp_profile, told, english_ui, monkeypatch):
+        self, tmp_profile, told, english_ui, monkeypatch
+    ):
         monkeypatch.setattr("src.utils.build_mode.IS_PORTABLE", True)
         ensure_eula_accepted(FakeDialog(QDialog.DialogCode.Rejected))
         assert "folder" in told[0][1]
@@ -112,8 +118,12 @@ class TestTheAgreement:
         assert "**" not in text
 
     def test_both_build_lists_bundle_it(self):
-        assert "docs/EULA.md" in (ROOT / "SmartCitizen.spec").read_text(encoding="utf-8")
-        assert "'EULA.md'" in (ROOT / "scripts/build/build_exe.py").read_text(encoding="utf-8")
+        assert "docs/EULA.md" in (ROOT / "SmartCitizen.spec").read_text(
+            encoding="utf-8"
+        )
+        assert "'EULA.md'" in (ROOT / "scripts/build/build_exe.py").read_text(
+            encoding="utf-8"
+        )
 
     @pytest.mark.parametrize("language", LANGUAGES)
     def test_every_language_has_the_same_sections(self, language):

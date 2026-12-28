@@ -93,9 +93,7 @@ class EulaDialog(QDialog):
 
         foot = QFrame(self)
         foot.setObjectName("eulaFoot")
-        foot.setStyleSheet(
-            f"QFrame#eulaFoot {{ background: {band}; border: none; }}"
-        )
+        foot.setStyleSheet(f"QFrame#eulaFoot {{ background: {band}; border: none; }}")
         row = QHBoxLayout(foot)
         row.setContentsMargins(16, 10, 16, 10)
         self.agree = QCheckBox(tr("eula.agree"), foot)
