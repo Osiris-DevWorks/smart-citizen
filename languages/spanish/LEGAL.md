@@ -14,9 +14,9 @@ Aparte de las imágenes de naves y los logotipos de fabricantes que muestra el o
 
 ## Licencia de Smart Citizen
 
-Smart Citizen es software propietario. Copyright © 2026 Osiris DevWorks, LLC. Todos los derechos reservados. Puedes usar las versiones oficiales con tu propia copia de Star Citizen, pero no puedes copiar, modificar, compartir ni vender el software o su código fuente, ni crear otro software a partir de él, sin permiso por escrito de Osiris DevWorks. El código fuente se publica en el [repositorio de GitHub](https://github.com/Osiris-DevWorks/smart-citizen) para que veas cómo funciona; verlo no te da ninguna licencia para reutilizarlo. Los términos completos se distribuyen en el archivo `LICENSE` junto al ejecutable. Las versiones hasta la 4.1.0 incluida se publicaron bajo la Licencia Apache, versión 2.0, y esas versiones conservan esa licencia.
+Smart Citizen es software de código abierto bajo la **Licencia Apache, versión 2.0**. Puedes obtener una copia de la licencia en [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0). El texto completo de la licencia se distribuye en el archivo `LICENSE` junto al ejecutable, y el código fuente está disponible en el [repositorio de GitHub](https://github.com/Osiris-DevWorks/smart-citizen).
 
-Salvo que lo exija la ley aplicable, Smart Citizen se proporciona **"TAL CUAL", sin garantías ni condiciones de ningún tipo**, expresas o implícitas.
+Salvo que la ley aplicable lo exija o se acuerde por escrito, el software distribuido bajo la licencia se distribuye **«TAL CUAL», sin garantías ni condiciones de ningún tipo**, ni expresas ni implícitas. Consulta la licencia para conocer el texto específico que rige los permisos y limitaciones.
 
 ## Software de terceros incluido
 

@@ -14,9 +14,9 @@ Katmanın gösterdiği gemi resimleri ve üretici logoları dışında (bkz. *Pa
 
 ## Smart Citizen Lisansı
 
-Smart Citizen tescilli bir yazılımdır. Telif hakkı © 2026 Osiris DevWorks, LLC. Tüm hakları saklıdır. Resmi sürümleri kendi Star Citizen kopyanızla kullanabilirsiniz, ancak Osiris DevWorks'ün yazılı izni olmadan yazılımı veya kaynak kodunu kopyalayamaz, değiştiremez, paylaşamaz, satamaz ya da ondan başka bir yazılım üretemezsiniz. Kaynak kodu, nasıl çalıştığını görebilmeniz için [GitHub deposunda](https://github.com/Osiris-DevWorks/smart-citizen) yayımlanır; onu görmek size yeniden kullanma lisansı vermez. Tam koşullar, yürütülebilir dosyanın yanındaki `LICENSE` dosyasında sunulur. 4.1.0 dahil önceki sürümler Apache Lisansı, Sürüm 2.0 kapsamında yayımlandı ve bu sürümler o lisansı korur.
+Smart Citizen, **Apache License, Version 2.0** kapsamında lisanslanmış açık kaynaklı bir yazılımdır. Lisansın bir kopyasını [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0) adresinden edinebilirsiniz. Lisans metninin tamamı, yürütülebilir dosyanın yanındaki `LICENSE` dosyasında sunulur; kaynak kodu ise [GitHub deposunda](https://github.com/Osiris-DevWorks/smart-citizen) mevcuttur.
 
-Yürürlükteki yasaların gerektirdiği durumlar dışında Smart Citizen, açık ya da örtük **hiçbir garanti veya koşul olmaksızın "OLDUĞU GİBİ"** sunulur.
+Yürürlükteki yasaların gerektirdiği veya yazılı olarak kararlaştırıldığı durumlar dışında, Lisans kapsamında dağıtılan yazılım, açık ya da zımni **hiçbir tür garanti veya koşul olmaksızın "OLDUĞU GİBİ" esasıyla** dağıtılır. İzinleri ve sınırlamaları düzenleyen özel hükümler için Lisansa bakınız.
 
 ## Paketle Sunulan Üçüncü Taraf Yazılımlar
 

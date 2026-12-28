@@ -12,9 +12,9 @@ Smart Citizen은 Star Citizen을 위한 **비공식 커뮤니티 도구**입니�
 
 ## Smart Citizen 라이선스
 
-Smart Citizen은 독점 소프트웨어입니다. Copyright © 2026 Osiris DevWorks, LLC. All rights reserved. 공식 릴리스는 본인의 Star Citizen과 함께 사용할 수 있지만, Osiris DevWorks의 서면 허가 없이 소프트웨어나 소스 코드를 복사, 수정, 공유, 판매하거나 이를 바탕으로 다른 소프트웨어를 만들 수 없습니다. 소스 코드는 작동 방식을 볼 수 있도록 [GitHub 저장소](https://github.com/Osiris-DevWorks/smart-citizen)에 공개되어 있지만, 이를 본다고 해서 재사용 라이선스가 주어지지는 않습니다. 전체 약관은 실행 파일 옆의 `LICENSE` 파일에 포함되어 있습니다. 4.1.0 이하 버전은 Apache License, Version 2.0으로 배포되었으며, 해당 버전은 그 라이선스를 유지합니다.
+Smart Citizen은 **Apache License, Version 2.0**에 따라 라이선스가 부여된 오픈 소스 소프트웨어입니다. 라이선스 사본은 [apache.org/licenses/LICENSE-2.0](https://www.apache.org/licenses/LICENSE-2.0)에서 확인할 수 있습니다. 전체 라이선스 텍스트는 실행 파일 옆의 `LICENSE` 파일에 포함되어 있으며, 소스 코드는 [GitHub 저장소](https://github.com/Osiris-DevWorks/smart-citizen)에서 제공됩니다.
 
-관련 법률에서 요구하지 않는 한, Smart Citizen은 명시적이든 묵시적이든 **어떠한 종류의 보증이나 조건 없이 "있는 그대로" 제공됩니다**.
+관련 법률에서 요구하거나 서면으로 합의하지 않는 한, 이 라이선스에 따라 배포되는 소프트웨어는 명시적이든 묵시적이든 **어떠한 종류의 보증이나 조건 없이 "있는 그대로" 제공됩니다**. 권한과 제한 사항에 대한 구체적인 내용은 라이선스를 참조하세요.
 
 ## 번들로 포함된 타사 소프트웨어
 

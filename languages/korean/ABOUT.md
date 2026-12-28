@@ -173,6 +173,6 @@ Smart Citizen은 완전히 무료입니다. 가치 있다고 느끼신다면:
 
 ## 라이선스 및 법적 고지
 
-Smart Citizen은 독점 소프트웨어입니다. Copyright © 2026 Osiris DevWorks, LLC. All rights reserved.
+Smart Citizen은 **Apache License, Version 2.0**에 따라 라이선스가 부여됩니다.
 
 전체 라이선스 요약, 번들로 포함된 타사 소프트웨어 저작권 표시(unp4k / PyQt6 / lxml), Cloud Imperium "Made by the Community" 감사의 말, 개인정보 및 데이터 처리 공개, AI 사용 성명은 **더 보기 → 법적 고지**를 참조하세요.

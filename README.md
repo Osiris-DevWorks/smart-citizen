@@ -3,7 +3,7 @@
 [![Platform: Windows](https://img.shields.io/badge/platform-Windows-0078D6)](https://github.com/Osiris-DevWorks/smart-citizen/releases/latest)
 [![Platform: Linux (Wine)](https://img.shields.io/badge/platform-Linux%20(Wine)-E95420)](docs/LINUX.md)
 [![Latest version](https://img.shields.io/github/v/release/Osiris-DevWorks/smart-citizen?label=version&color=2EA043)](https://github.com/Osiris-DevWorks/smart-citizen/releases)
-[![License](https://img.shields.io/badge/license-all%20rights%20reserved-007EC6)](LICENSE)
+[![License](https://img.shields.io/github/license/Osiris-DevWorks/smart-citizen?color=007EC6)](LICENSE)
 [![VirusTotal scan of the latest installer](https://img.shields.io/badge/VirusTotal-scan%20results-394EFF)](https://osiris-devworks.github.io/smart-citizen/virustotal/)
 
 *Smarter Gameplay for Star Citizen*
@@ -258,9 +258,7 @@ Thanks to those who've supported the project financially — your contributions 
 
 ## License
 
-Copyright © 2026 Osiris DevWorks, LLC. **All rights reserved.** The source code is public so you can see how Smart Citizen works, but you may not copy, change, share or sell it, or build other software from it, without written permission. See [LICENSE](LICENSE) for the full terms and [NOTICE](NOTICE) for bundled third-party software (`unp4k` / `unforge`) and the Star Citizen / CIG trademark notice.
-
-Versions up to and including 4.1.0 were released under the Apache License, Version 2.0, and keep that licence.
+Smart Citizen is licensed under the **Apache License, Version 2.0** — see [LICENSE](LICENSE) for the full text and [NOTICE](NOTICE) for attribution of bundled third-party software (`unp4k` / `unforge`) and the Star Citizen / CIG trademark notice.
 
 ## Support & Community
 

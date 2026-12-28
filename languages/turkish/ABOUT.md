@@ -173,6 +173,6 @@ Smart Citizen tamamen ücretsizdir. Değerli buluyorsanız:
 
 ## Lisans ve Yasal
 
-Smart Citizen tescilli bir yazılımdır. Telif hakkı © 2026 Osiris DevWorks, LLC. Tüm hakları saklıdır.
+Smart Citizen, **Apache Lisansı, Sürüm 2.0** kapsamında lisanslanmıştır.
 
 Tam lisans özeti, paketle gelen üçüncü taraf yazılım atıfları (unp4k / PyQt6 / lxml), Cloud Imperium "Made by the Community" bildirimleri, gizlilik ve veri işleme açıklaması ile yapay zekâ kullanım beyanı için **Daha Fazla → Yasal** seçeneğini seçin.
