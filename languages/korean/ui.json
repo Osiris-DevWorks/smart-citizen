@@ -4584,7 +4584,7 @@
     },
     "finder_source": {
       "ht": "",
-      "at": "상점 데이터: {site}, 플레이어 제보. 업데이트: {updated}."
+      "at": "상점 및 시장 데이터: {site}, 플레이어 제보. 업데이트: {updated}."
     },
     "finder_offline": {
       "ht": "",
@@ -4592,7 +4592,7 @@
     },
     "finder_none": {
       "ht": "",
-      "at": "그 이름으로 판매하거나 대여하는 상점이 알려져 있지 않습니다."
+      "at": "그 이름으로 상점에서 판매하거나 대여하는 것도, 플레이어 시장에 등록된 것도 없습니다."
     },
     "finder_item": {
       "ht": "",
@@ -4665,6 +4665,46 @@
     "finder_location_distance": {
       "ht": "",
       "at": "{shop}, {place}: {price} aUEC · {distance}"
+    },
+    "finder_market_group": {
+      "ht": "",
+      "at": "플레이어 시장 ({listings})"
+    },
+    "finder_listings": {
+      "ht": "",
+      "at": "등록 {count}건"
+    },
+    "finder_listings_one": {
+      "ht": "",
+      "at": "등록 1건"
+    },
+    "finder_listings_none": {
+      "ht": "",
+      "at": "30일 평균"
+    },
+    "finder_market_average": {
+      "ht": "",
+      "at": "평균 {price} aUEC"
+    },
+    "finder_market_only": {
+      "ht": "",
+      "at": "{item} (플레이어 시장)"
+    },
+    "finder_market_tier": {
+      "ht": "",
+      "at": "품질 {tier}: {price} aUEC ({listings})"
+    },
+    "finder_market_tip": {
+      "ht": "",
+      "at": "{item}, 플레이어 시장"
+    },
+    "finder_find_on_uex": {
+      "ht": "",
+      "at": "UEX에서 찾기"
+    },
+    "finder_find_on_uex_tip": {
+      "ht": "",
+      "at": "브라우저에서 UEX 마켓플레이스를 엽니다."
     },
     "section_finder": {
       "ht": "",

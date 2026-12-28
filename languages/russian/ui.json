@@ -4348,7 +4348,7 @@
     },
     "finder_source": {
       "ht": "",
-      "at": "Данные магазинов с {site}, со слов игроков. Обновлено {updated}."
+      "at": "Данные магазинов и рынка с {site}, со слов игроков. Обновлено {updated}."
     },
     "finder_offline": {
       "ht": "",
@@ -4356,7 +4356,7 @@
     },
     "finder_none": {
       "ht": "",
-      "at": "Не известно ни одного магазина, который продаёт или сдаёт в аренду что-либо с таким названием."
+      "at": "Ничего с таким названием не продаётся и не сдаётся в аренду в магазинах и не выставлено на рынке игроков."
     },
     "finder_item": {
       "ht": "",
@@ -4429,6 +4429,46 @@
     "finder_location_distance": {
       "ht": "",
       "at": "{shop}, {place}: {price} aUEC · {distance}"
+    },
+    "finder_market_group": {
+      "ht": "",
+      "at": "Рынок игроков ({listings})"
+    },
+    "finder_listings": {
+      "ht": "",
+      "at": "объявлений: {count}"
+    },
+    "finder_listings_one": {
+      "ht": "",
+      "at": "1 объявление"
+    },
+    "finder_listings_none": {
+      "ht": "",
+      "at": "среднее за 30 дней"
+    },
+    "finder_market_average": {
+      "ht": "",
+      "at": "В среднем {price} aUEC"
+    },
+    "finder_market_only": {
+      "ht": "",
+      "at": "{item} (рынок игроков)"
+    },
+    "finder_market_tier": {
+      "ht": "",
+      "at": "Качество {tier}: {price} aUEC ({listings})"
+    },
+    "finder_market_tip": {
+      "ht": "",
+      "at": "{item}, рынок игроков"
+    },
+    "finder_find_on_uex": {
+      "ht": "",
+      "at": "Найти на UEX"
+    },
+    "finder_find_on_uex_tip": {
+      "ht": "",
+      "at": "Открывает рынок UEX в браузере."
     },
     "section_finder": {
       "ht": "",

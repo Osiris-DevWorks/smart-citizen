@@ -391,6 +391,19 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Player-market prices in Item Search (#765)",
+        "items": [
+            "With the overlay running and Item Search on, search NDB-30: it is listed as NDB-30 Repeater (player market) and opens to a Player market group.",
+            "The group shows an Average and a low to high range in amber, and Find on UEX under them.",
+            "Hover the Player market group: the tooltip lists each quality tier with its price and its listings (or 30-day average).",
+            "Click Find on UEX: your browser opens UEX's marketplace searched for that item.",
+            "Search an item shops also sell (for example a ship gun): its shops come first, then its Player market group. Hovering the item shows the shop price and the market average.",
+            "Switch to the Light theme in the Overlay tab: the market lines stay readable.",
+            "On the tablet view, tap Find on UEX: nothing opens on the PC.",
+            "Switch the app's language: the Player market lines change language with it.",
+        ],
+    },
+    {
         "title": "4.1.0: Export and Import Settings: what belongs to one PC (#747)",
         "items": [
             "Turn on game telemetry, game controls and the tablet view, undock a tab, save a layout, set a scan area and save a crafting order. Then use Export Settings.",

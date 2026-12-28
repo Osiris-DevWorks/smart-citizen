@@ -4584,7 +4584,7 @@
     },
     "finder_source": {
       "ht": "",
-      "at": "ショップデータ: {site}（プレイヤー報告）。更新: {updated}"
+      "at": "ショップと市場のデータ: {site}（プレイヤー報告）。更新: {updated}"
     },
     "finder_offline": {
       "ht": "",
@@ -4592,7 +4592,7 @@
     },
     "finder_none": {
       "ht": "",
-      "at": "その名前のものを販売またはレンタルしている既知のショップはありません。"
+      "at": "その名前のものはショップで販売・レンタルされておらず、プレイヤー市場にも出品されていません。"
     },
     "finder_item": {
       "ht": "",
@@ -4665,6 +4665,46 @@
     "finder_location_distance": {
       "ht": "",
       "at": "{shop}、{place}: {price} aUEC · {distance}"
+    },
+    "finder_market_group": {
+      "ht": "",
+      "at": "プレイヤー市場（{listings}）"
+    },
+    "finder_listings": {
+      "ht": "",
+      "at": "出品 {count} 件"
+    },
+    "finder_listings_one": {
+      "ht": "",
+      "at": "出品 1 件"
+    },
+    "finder_listings_none": {
+      "ht": "",
+      "at": "30日平均"
+    },
+    "finder_market_average": {
+      "ht": "",
+      "at": "平均 {price} aUEC"
+    },
+    "finder_market_only": {
+      "ht": "",
+      "at": "{item}（プレイヤー市場）"
+    },
+    "finder_market_tier": {
+      "ht": "",
+      "at": "品質 {tier}: {price} aUEC（{listings}）"
+    },
+    "finder_market_tip": {
+      "ht": "",
+      "at": "{item}、プレイヤー市場"
+    },
+    "finder_find_on_uex": {
+      "ht": "",
+      "at": "UEXで探す"
+    },
+    "finder_find_on_uex_tip": {
+      "ht": "",
+      "at": "UEXのマーケットプレイスをブラウザで開きます。"
     },
     "section_finder": {
       "ht": "",

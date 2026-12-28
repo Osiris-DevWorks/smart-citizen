@@ -4584,7 +4584,7 @@
     },
     "finder_source": {
       "ht": "",
-      "at": "商店資料來自 {site}，由玩家回報。更新於 {updated}。"
+      "at": "商店與市場資料來自 {site}，由玩家回報。更新於 {updated}。"
     },
     "finder_offline": {
       "ht": "",
@@ -4592,7 +4592,7 @@
     },
     "finder_none": {
       "ht": "",
-      "at": "沒有已知商店出售或出租該名稱的東西。"
+      "at": "沒有商店出售或出租該名稱的東西，玩家市場上也沒有掛單。"
     },
     "finder_item": {
       "ht": "",
@@ -4665,6 +4665,46 @@
     "finder_location_distance": {
       "ht": "",
       "at": "{shop}，{place}：{price} aUEC · {distance}"
+    },
+    "finder_market_group": {
+      "ht": "",
+      "at": "玩家市場（{listings}）"
+    },
+    "finder_listings": {
+      "ht": "",
+      "at": "{count} 筆掛單"
+    },
+    "finder_listings_one": {
+      "ht": "",
+      "at": "1 筆掛單"
+    },
+    "finder_listings_none": {
+      "ht": "",
+      "at": "30 天均價"
+    },
+    "finder_market_average": {
+      "ht": "",
+      "at": "均價 {price} aUEC"
+    },
+    "finder_market_only": {
+      "ht": "",
+      "at": "{item}（玩家市場）"
+    },
+    "finder_market_tier": {
+      "ht": "",
+      "at": "品質 {tier}：{price} aUEC（{listings}）"
+    },
+    "finder_market_tip": {
+      "ht": "",
+      "at": "{item}，玩家市場"
+    },
+    "finder_find_on_uex": {
+      "ht": "",
+      "at": "在 UEX 上查找"
+    },
+    "finder_find_on_uex_tip": {
+      "ht": "",
+      "at": "在瀏覽器中開啟 UEX 市場。"
     },
     "section_finder": {
       "ht": "",
