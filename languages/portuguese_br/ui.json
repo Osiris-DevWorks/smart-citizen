@@ -6862,5 +6862,43 @@
       "ht": "",
       "at": "O Star Citizen está em execução. Feche o jogo primeiro: ele mantém o cache de shaders aberto, então excluir agora o deixaria pela metade."
     }
+  },
+  "eula": {
+    "window_title": {
+      "ht": "",
+      "at": "Smart Citizen"
+    },
+    "heading": {
+      "ht": "",
+      "at": "Contrato de licença de usuário final"
+    },
+    "intro": {
+      "ht": "",
+      "at": "Leia e aceite o contrato para continuar usando o Smart Citizen."
+    },
+    "agree": {
+      "ht": "",
+      "at": "Li e concordo com este contrato"
+    },
+    "accept": {
+      "ht": "",
+      "at": "Aceitar"
+    },
+    "decline": {
+      "ht": "",
+      "at": "Recusar"
+    },
+    "declined_title": {
+      "ht": "",
+      "at": "O Smart Citizen será fechado"
+    },
+    "declined_body": {
+      "ht": "",
+      "at": "Você recusou o contrato, então o Smart Citizen será fechado.\n\nPara removê-lo, abra as Configurações do Windows, vá em Aplicativos, depois Aplicativos instalados, encontre o Smart Citizen e clique em Desinstalar.\n\nSe mudar de ideia, é só abrir o Smart Citizen de novo."
+    },
+    "declined_body_portable": {
+      "ht": "",
+      "at": "Você recusou o contrato, então o Smart Citizen será fechado.\n\nPara remover esta cópia portátil, apague a pasta em que o Smart Citizen está.\n\nSe mudar de ideia, é só abrir o Smart Citizen de novo."
+    }
   }
 }
