@@ -9268,7 +9268,8 @@ class MainWindow(QMainWindow):
         the cached result)."""
         from src.utils.blueprint_meta import build_blueprint_metadata, item_name_sets
         from src.utils.owned_items import enclosings_from_tag_configs
-        enclosings = enclosings_from_tag_configs(AppSettings.get_all_tag_configs())
+        tag_configs = AppSettings.get_all_tag_configs()
+        enclosings = enclosings_from_tag_configs(tag_configs)
         bp_header = self._bp_header()
         self._bp_names_by_desc = {}
         self._item_tagged_names = {}
@@ -9283,6 +9284,7 @@ class MainWindow(QMainWindow):
             tagged_names=self._item_tagged_names,
             title_descs=self._mission_bp_descs,
             written_names=self._item_names_written,
+            component_tag=tag_configs.get("components"),
         )
         self._bp_listed_names = frozenset().union(*self._bp_names_by_desc.values())
         self._bp_item_names = set(self._blueprint_meta)

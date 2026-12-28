@@ -1090,6 +1090,50 @@ def is_name_tag(text: str, bracketed: bool) -> bool:
         for category in _NAME_TAG_CATEGORIES)
 
 
+def read_tag(config: TagConfig, text: str) -> "dict[str, str] | None":
+    """:func:`render_tag` the other way round: the values *text* was made of,
+    a tag of *config* without its brackets, or ``None`` when *config* writes no
+    such tag (a name generated with another style).
+
+    The elements are read in the order *config* has them, since a word alone
+    does not say what it is: "C" is a class and a grade, and with the type
+    first "SH" is no class."""
+    def styled(el: ElementSpec, raw: str) -> str:
+        return _style_value(el.kind, el.style or "", raw, config.class_mapping)
+
+    sep = _SEPARATOR_BY_KEY.get(config.separator, "-")
+    patterns = []
+    for el in config.elements:
+        if not el.enabled:
+            continue
+        if el.kind in ("size", "grade"):
+            words = {r"(\d+)" if el.kind == "size" else r"([A-F])": None}
+        else:
+            words = {re.escape(styled(el, raw)): raw
+                     for raw in DEFAULT_KIND_MAPPINGS.get(el.kind, ())}
+        patterns.append((el, [
+            (re.compile(re.escape(styled(el, "\0")).replace(re.escape("\0"), word)
+                        if raw is None else word), raw)
+            for word, raw in words.items()]))
+
+    def read(at: int, rest: str, found: "dict[str, str]") -> "dict[str, str] | None":
+        if not rest:
+            return found or None
+        for i in range(at, len(patterns)):          # an item can lack an element
+            el, words = patterns[i]
+            start = len(sep) if found else 0
+            if found and not rest.startswith(sep):
+                return None
+            for pattern, raw in words:
+                m = pattern.match(rest, start)
+                values = m and read(i + 1, rest[m.end():], {**found, el.kind: raw or m[1]})
+                if values:
+                    return values
+        return None
+
+    return read(0, text, {})
+
+
 def join_tag(name: str, tag: str, placement: str) -> str:
     """Join a rendered *tag* to an item *name* with a single space, honoring
     *placement*: only the exact value ``"append"`` puts the tag after the
