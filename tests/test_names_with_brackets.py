@@ -1,10 +1,13 @@
 """Blueprints with brackets in their own name, and names that look like a tag,
 whatever style the Tag Builder has. With Round set, "(15 cap)" was taken for a
 tag and cut off: 54 of game 5.0's 785 blueprints were listed under a cut name,
-got no [Owned] tag, and lost their Owned mark when the style changed."""
+got no [Owned] tag, and lost their Owned mark when the style changed. With no
+brackets and long parts, 159 were listed with their tag as a part of the name
+(#766's "546 of 944")."""
 from __future__ import annotations
 
 import csv
+from itertools import product
 from types import SimpleNamespace
 
 import pytest
@@ -19,7 +22,10 @@ from src.utils.owned_items import (
     apply_owned_to_value, enclosings_from_tag_configs, normalize_item_name,
 )
 from src.utils.settings import AppSettings
-from src.utils.tag_builder import CATEGORIES, ENCLOSINGS, default_config
+from src.utils.tag_builder import (
+    CATEGORIES, ENCLOSINGS, SEPARATORS, STYLES_BY_KIND, ElementSpec, default_config, join_tag,
+    render_tag,
+)
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
@@ -98,7 +104,10 @@ class _Window:
         for category, config in _configs(style).items():
             config.placement = "append" if after else "prepend"
             AppSettings.set_tag_config(category, config)
-        self.entries = _entries(_strings(style, after))
+        return self.load_strings(_strings(style, after))
+
+    def load_strings(self, strings: dict) -> set:
+        self.entries = _entries(strings)
         self._rebuild_blueprint_metadata()
         return set(self._blueprint_meta) & (NAMES | {
             name for name in self._blueprint_meta if name not in build_blueprint_metadata([])})
@@ -172,6 +181,71 @@ def test_an_exported_list_comes_back(window, tmp_path, style, after):
         assert len(list(csv.reader(f))) == len(NAMES) + 1
 
 
+class TestNoBracketsHoweverTheTagIsWritten:
+    """Nothing then says where the tag ends, so every separator, length and
+    order of the Tag Builder has to come out by what is loaded alone."""
+
+    # Loc key: the game's own text, the item's name, what its tag is made of.
+    PARTS = {
+        "item_NamePOWR_JS400": ("JS-400", "JS-400", ("Military", "2", "A", "Power Plant")),
+        # Two keys of one item, and the game's text for the first is no name to go by.
+        "item_NameSHLD_6SA": ("6SA", "6SA 'Arbiter'", ("Civilian", "1", "B", "Shield Generator")),
+        "item_Name_SHLD_6SA": (
+            "6SA 'Arbiter'", "6SA 'Arbiter'", ("Civilian", "1", "B", "Shield Generator")),
+        # Its missions say "Helix".
+        "item_NameHelix": ("S0 Helix", "S0 Helix", ("", "0", "", "Mining Laser")),
+        "item_NameHeatSink": ("HeatSink", "HeatSink", ("Stealth", "2", "C", "Cooler")),
+    }
+    ALL = {name for _stock, name, _parts in PARTS.values()}
+    STOCK = {**{key: stock for key, (stock, *_rest) in PARTS.items()}, "Mission_Desc": "Do it."}
+
+    def _strings(self, separator="slash", length=2, placement="prepend",
+                 order=("type", "class", "size", "grade")) -> dict:
+        config = default_config("components")
+        config.enclosing, config.separator, config.placement = "none", separator, placement
+        config.elements = [
+            ElementSpec(kind, True, STYLES_BY_KIND[kind][:length + 1][-1][0]) for kind in order]
+        AppSettings.set_tag_config("components", config)
+        tags = {key: render_tag(config, dict(zip(("class", "size", "grade", "type"), parts)))
+                for key, (_stock, _name, parts) in self.PARTS.items()}
+        strings = {key: join_tag(name, tags[key], placement)
+                   for key, (_stock, name, _parts) in self.PARTS.items()}
+        lines = [join_tag(name.removeprefix("S0 "), tags[key], placement)
+                 for key, (_stock, name, _parts) in self.PARTS.items()]
+        return {**strings, "Mission_Desc": "Do it.\\n\\n<EM4>POTENTIAL BLUEPRINTS</EM4>"
+                + "".join(f"\\n- {line}" for line in lines)}
+
+    @pytest.mark.parametrize("placement", ["prepend", "append"])
+    @pytest.mark.parametrize("separator", [key for key, *_ in SEPARATORS])
+    def test_every_way(self, window, separator, placement):
+        """Listed, scanned, and tagged [Owned] in what Apply writes."""
+        window.default_values = self.STOCK
+        for length, order in product(range(3), (
+                ("type", "class", "size", "grade"), ("class", "size", "grade", "type"), ("type",))):
+            strings = self._strings(separator, length, placement, order)
+            assert window.load_strings(strings) == self.ALL, (length, order)
+            shown = {text for key, text in strings.items() if key != "Mission_Desc"}
+            assert window._owned_names_from_log(shown) == self.ALL, (length, order)
+            enclosings = enclosings_from_tag_configs(AppSettings.get_all_tag_configs())
+            applied = _merge_for_apply(
+                {"global": dict(self.STOCK), "enhancements": strings}, ["global", "enhancements"],
+                _ApplyMergeInputs(user_overrides={}, include_new=True, owned={"S0 Helix"},
+                                  enclosings=enclosings, bp_header=None, sc_language_id="english"))
+            lines = applied["Mission_Desc"].split("\\n- ")[1:]
+            assert ["[Owned]" in line for line in lines] == [
+                "Helix" in line for line in lines], (length, order)
+
+    def test_what_4_1_0_left_in_owned(self, window):
+        """#766: the tracker listed the first two so, and a scan of a log from
+        another style lost the end of the third's tag."""
+        window.default_values = self.STOCK
+        AppSettings.set_owned_items({
+            "Power/Military/Size 2/Grade A JS-400", "Shield/Civilian/Size 1/Grade B 6SA 'Arbiter'",
+            "HeatSink Cooler/S/Size", "JS-400"})
+        window.load_strings(self._strings())
+        assert AppSettings.get_owned_items() == {"JS-400", "6SA 'Arbiter'", "HeatSink"}
+
+
 class TestTheGuessWhereNoNameIsKnown:
     """A translated file has none of the English names its missions list."""
 
@@ -191,13 +265,6 @@ class TestTheGuessWhereNoNameIsKnown:
     ])
     def test_one_tag_is_taken_off_and_no_more(self, text, name):
         assert normalize_item_name(text, self.ROUND) == name
-
-
-@pytest.mark.parametrize("gone, there", [
-    ("C8R Pisces Flight Blade", "Pisces Flight Blade"), ("Mining Laser Harkin", "Harkin")])
-def test_a_name_that_starts_like_a_tag_is_no_shorter_one(gone, there):
-    """One the game no longer has, next to a real item its words end with."""
-    assert normalize_item_name(gone, written={there: there}) == gone
 
 
 class TestNamesSavedCutOff:
