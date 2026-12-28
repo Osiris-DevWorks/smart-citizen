@@ -3,8 +3,11 @@ from __future__ import annotations
 
 import pytest
 from PyQt6.QtCore import Qt
+from PyQt6.QtWidgets import QCheckBox, QComboBox, QSlider
 
-from src.gui.overlay_tab import CONTROLS_SWITCH, DRAWER_SECTION_PREFIX, SETTINGS_SWITCH
+from src.gui.overlay_tab import (
+    CONTROLS_SWITCH, DRAWER_SECTION_PREFIX, SETTINGS_SWITCH, OverlayTab,
+)
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     COCKPIT_FOR, LAYOUTS_TAB, SECTION_ICONS, SETTINGS_TAB, BlueprintDrawer, ScoOverlay,
@@ -121,6 +124,40 @@ def test_transparency_shows_as_it_moves_and_saves_when_let_go(page, heard):
     assert page.transparency.opacity() == 45 and page._percent.text() == "55%"
     page.transparency.setSliderDown(False)                            # sends sliderReleased
     assert AppSettings.get_sco_panel_opacity() == 45 and heard == [45, "changed"]
+
+
+def test_no_setting_of_the_overlay_tab_is_forgotten(page):
+    """A new one there goes on this tab too, or among those left off on purpose. Each one here
+    shows there once it is changed."""
+    tab = OverlayTab()
+    lists = {"result_place": tab._result_place_combo, "sound": tab._sound_combo,
+             "label_size": tab._size_combo, "theme": tab._theme_combo,
+             "theme_not_in_ship": tab._not_in_ship_combo}
+    ticks = {"advanced_telemetry": tab._advanced, "theme_follow_ship": tab._follow_ship,
+             "scale_with_window": tab._scale_with_window}
+    # The position is picked on the picture there, and the voice on the Safe Citizen tab.
+    assert set(page.pickers) == {*lists, "drawer_position", "voice"} and set(page.ticks) == {*ticks}
+    for name, there in lists.items():
+        page.pickers[name].setCurrentIndex(page.pickers[name].count() - 1)
+        tab.refresh_settings()
+        assert there.currentData() == page.pickers[name].currentData(), name
+    for name, there in (*ticks.items(), *((n, tab._checks[n]) for n in page.switches)):
+        on = not there.isChecked()
+        {**page.ticks, **page.switches}[name].setChecked(not on)
+        {**page.ticks, **page.switches}[name].setChecked(on)
+        tab.refresh_settings()
+        assert there.isChecked() is on, name
+    left_off = {
+        tab._read_telemetry,                                        # the game has to restart
+        tab._game_controls, *tab.tablet_box.findChildren(QCheckBox),    # they give access
+        tab._checks[AppSettings.SCO_DRAWER], tab._checks[SETTINGS_SWITCH],  # the tab would go
+        tab._screen_combo,                          # a monitor the player may not reach
+        tab._start_when,                            # nothing to change once it runs
+        *tab._places.values(), tab._arrange_screen_combo, tab._arrange_mode_combo}  # Layouts has it
+    here = {*lists.values(), *ticks.values(), *(tab._checks[name] for name in page.switches),
+            tab._transparency_slider}
+    controls = {made for kind in (QCheckBox, QComboBox, QSlider) for made in tab.findChildren(kind)}
+    assert [made.toolTip() or type(made).__name__ for made in controls - here - left_off] == []
 
 
 def test_safe_citizens_settings_save(page, heard):
