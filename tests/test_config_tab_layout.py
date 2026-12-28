@@ -35,6 +35,7 @@ from src.utils import i18n
 from src.utils.i18n import tr
 from src.utils.json_settings import JsonSettings
 from src.utils.settings import AppSettings
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = [pytest.mark.unit]
 
@@ -206,7 +207,7 @@ def test_a_rows_line_is_a_sentence_of_its_own_tip(language):
         assert texts[key].strip() and texts[key] in whole, key
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_the_discovered_items_have_a_short_line_of_their_own(make_tab, language):
     """Their tip is one long sentence, which took two lines even in a full
     size window, so the user picked a short line for the row ("lets shorten
@@ -326,7 +327,7 @@ def test_a_tip_keeps_its_own_lines_and_says_exactly_its_text(qapp, monkeypatch):
         assert "".join(tip.split()) == "".join(text.split())
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_every_tip_is_as_wide_as_its_text_needs(make_tab, monkeypatch, language):
     _on_a_screen(monkeypatch, 1920)
     i18n.set_language(language)
@@ -728,7 +729,7 @@ def test_no_text_sits_against_the_edge_of_its_button(make_tab):
         assert min(gaps[name] for name in names if name not in DROP_DOWNS) <= 12, (names, gaps)
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 @pytest.mark.parametrize("width", [2400, 900])
 def test_the_buttons_are_two_sizes_and_line_up(make_tab, language, width):
     """The user, with a picture of the first column: "can we make all these
@@ -768,7 +769,7 @@ def _room_for_text(combo) -> int:
     return field.width() - combo._shift() - 2
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_a_drop_downs_longest_choice_fits(make_tab, language):
     i18n.set_language(language)
     tab = make_tab()
@@ -996,7 +997,7 @@ def test_a_text_that_grows_can_take_the_second_columns_room(make_tab, qapp):
         assert tab._columns.direction() == direction
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_no_language_runs_off_the_side(make_tab, qapp, language):
     """The page is never wider than the tab, down to what one column needs, so
     nothing is reached only by scrolling sideways."""

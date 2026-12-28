@@ -6360,6 +6360,18 @@
       "ht": "",
       "at": "選擇在哪裡顯示掃描結果。分離礦物分頁後，可以在另一個螢幕上查看。"
     },
+    "hdr_on": {
+      "ht": "",
+      "at": "遊戲螢幕已開啟 HDR。掃描以 HDR 讀取。"
+    },
+    "hdr_failed": {
+      "ht": "",
+      "at": "HDR 已開啟，但此電腦上的 HDR 擷取失敗。掃描讀取可能較不可靠。"
+    },
+    "hdr_hint": {
+      "ht": "",
+      "at": "Star Citizen 所在的螢幕已開啟 Windows HDR。採礦掃描解碼器、Safe Citizen 和設定掃描區域會以 HDR 讀取該螢幕，讓明亮的 HUD 文字不會泛白。若 HDR 擷取失敗，則改用標準擷取。"
+    },
     "set_scan_area": {
       "ht": "",
       "at": "設定掃描區域…"
@@ -7475,6 +7487,30 @@
     "hint_done": {
       "ht": "",
       "at": "完成。你的飛船已熄燈。"
+    },
+    "helmet_title_oxygen": {
+      "ht": "",
+      "at": "氧氣不足"
+    },
+    "helmet_title_air": {
+      "ht": "",
+      "at": "空氣無法呼吸"
+    },
+    "helmet_put_on": {
+      "ht": "",
+      "at": "戴上頭盔"
+    },
+    "helmet_closes_oxygen": {
+      "ht": "",
+      "at": "氧氣回到 {level}% 以上時關閉。"
+    },
+    "helmet_closes_air": {
+      "ht": "",
+      "at": "{seconds} 秒後或空氣可以呼吸時關閉。"
+    },
+    "helmet_action": {
+      "ht": "",
+      "at": "裝備頭盔（切換）"
     },
     "advisor_title": {
       "ht": "",

@@ -6360,6 +6360,18 @@
       "ht": "",
       "at": "Scegli dove mostrare il risultato della scansione. Stacca la scheda Minerali per leggerlo su un altro schermo."
     },
+    "hdr_on": {
+      "ht": "",
+      "at": "L'HDR è attivo sullo schermo del gioco. Le scansioni vengono lette in HDR."
+    },
+    "hdr_failed": {
+      "ht": "",
+      "at": "L'HDR è attivo, ma la cattura HDR non è riuscita su questo PC. Le scansioni potrebbero essere lette in modo meno affidabile."
+    },
+    "hdr_hint": {
+      "ht": "",
+      "at": "L'HDR di Windows è attivo sullo schermo su cui gira Star Citizen. Il decodificatore scansioni minerarie, Safe Citizen e Imposta area leggono quello schermo in HDR, così il testo chiaro dell'HUD non risulta sbiadito. Se la cattura HDR non riesce, usano la cattura standard."
+    },
     "set_scan_area": {
       "ht": "",
       "at": "Imposta area…"
@@ -7475,6 +7487,30 @@
     "hint_done": {
       "ht": "",
       "at": "Fatto. La tua nave è al buio."
+    },
+    "helmet_title_oxygen": {
+      "ht": "",
+      "at": "Ossigeno basso"
+    },
+    "helmet_title_air": {
+      "ht": "",
+      "at": "Aria non respirabile"
+    },
+    "helmet_put_on": {
+      "ht": "",
+      "at": "Indossa il casco"
+    },
+    "helmet_closes_oxygen": {
+      "ht": "",
+      "at": "Si chiude quando l'ossigeno torna sopra il {level}%."
+    },
+    "helmet_closes_air": {
+      "ht": "",
+      "at": "Si chiude dopo {seconds} secondi, o quando l'aria è respirabile."
+    },
+    "helmet_action": {
+      "ht": "",
+      "at": "Equipaggia casco (attiva/disattiva)"
     },
     "advisor_title": {
       "ht": "",

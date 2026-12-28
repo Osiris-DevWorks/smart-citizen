@@ -37,6 +37,7 @@ from src.utils.sco_scan_area import (
 from src.utils import i18n
 from src.utils.settings import AppSettings
 from tests.event_loop import pump_until
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = pytest.mark.unit
 
@@ -1025,8 +1026,7 @@ def test_the_words_move_out_of_the_boxs_way(picker):
     assert p._panel.y() == low
 
 
-@pytest.mark.parametrize("language", sorted(
-    path.parent.name for path in (Path(__file__).parent.parent / "languages").glob("*/ui.json")))
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_no_words_are_cut_off(picker, language):
     """The line about the keys gets what the four buttons leave, which is too
     little for it in the longer languages: it goes onto two lines there. (The

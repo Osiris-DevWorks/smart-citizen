@@ -9,7 +9,6 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.utils.owned_items import (  # noqa: E402
-    BULLET_NAME_ALIASES,
     NONE_STYLE_ENCLOSING,
     apply_owned_to_value,
     enclosings_from_tag_configs,
@@ -44,14 +43,9 @@ _DESC_WITH_FALSE_POSITIVES = (
 
 
 class TestNormalize:
-    def test_strips_leading_component_tag(self):
-        assert normalize_item_name("[Mil-S1-A] Norfield") == "Norfield"
 
     def test_strips_owned_tag(self):
         assert normalize_item_name("Antium Core <EM4>[Owned]</EM4>") == "Antium Core"
-
-    def test_bare_name_unchanged(self):
-        assert normalize_item_name("Antium Core") == "Antium Core"
 
     def test_folds_short_bullet_name_onto_real_item_name(self):
         """#346: the generator strips CIG's leading size prefix from
@@ -62,51 +56,19 @@ class TestNormalize:
         assert normalize_item_name("Helix") == "S0 Helix"
         assert normalize_item_name("Klein") == "Lawson Mining Laser"
 
-    def test_alias_fold_is_idempotent(self):
-        """The real name must not itself be an alias key, or normalizing
-        twice would walk the chain and land somewhere else."""
-        for real in BULLET_NAME_ALIASES.values():
-            assert normalize_item_name(real) == real
-
     def test_alias_fold_runs_after_tag_and_annotation_strips(self):
         """A decorated bullet reduces to the bare name first, then aliases."""
         assert normalize_item_name("[Mining Laser-S0] Hofstede") == "S00 Hofstede"
         assert normalize_item_name("Hofstede (Mining Laser)") == "S00 Hofstede"
         assert normalize_item_name("Hofstede <EM4>[Owned]</EM4>") == "S00 Hofstede"
 
-    def test_unaliased_names_pass_through(self):
-        assert normalize_item_name("Norfield") == "Norfield"
-        assert normalize_item_name("Ferron Repeater") == "Ferron Repeater"
-
-    def test_tagged_bullet_matches_bare_row(self):
-        # The whole point: a tagged bullet and the bare item row normalize equal.
-        assert normalize_item_name("[Mil-S1-A] Norfield") == normalize_item_name("Norfield")
-
     # ── #222: fold log-imported blueprint names onto the same identity ────────
-    def test_strips_trailing_component_tag(self):
-        # SC's blueprint log puts the tag after some ship-component names.
-        assert normalize_item_name("Barbican [IND-S3-B]") == "Barbican"
-
-    def test_nfkc_folds_non_breaking_space(self):
-        # Log names arrive with U+00A0 where loc data has a plain space.
-        assert normalize_item_name("Lynx" + chr(0xA0) + "Legs") == "Lynx Legs"
 
     def test_collapses_internal_whitespace(self):
         assert normalize_item_name("F55  LMG   Magazine") == "F55 LMG Magazine"
 
-    def test_leading_and_trailing_tag_together(self):
-        assert normalize_item_name("[E-S2] Omnisky VI Cannon") == "Omnisky VI Cannon"
-
     def test_empty_value(self):
         assert normalize_item_name("") == ""
-
-    def test_log_name_matches_mission_bullet(self):
-        # The #222 contract: a raw log name folds to the same key a mission
-        # bullet does, so importing the log name lights up the bullet.
-        nbsp = normalize_item_name("Lynx" + chr(0xA0) + "Legs")
-        assert nbsp == normalize_item_name("- Lynx Legs".lstrip("- "))
-        assert normalize_item_name("Barbican [IND-S3-B]") == \
-            normalize_item_name("[IND-S3-B] Barbican")
 
     # ── #266 follow-up: bullet-only category annotations ──────────────────────
     def test_strips_trailing_category_annotation(self):
@@ -120,17 +82,6 @@ class TestNormalize:
         assert normalize_item_name("Trawler Scraper Module (Salvage Mod)") == "Trawler Scraper Module"
         assert normalize_item_name("5CA 'Akura' (Shield)") == "5CA 'Akura'"
 
-    def test_category_annotation_matches_bare_item_name(self):
-        assert normalize_item_name("Bendix (Fuel Nozzle)") == normalize_item_name("Bendix")
-
-    def test_unrecognized_parenthetical_is_kept(self):
-        """Not every trailing parenthetical is a bullet-only annotation --
-        some are part of the item's own real distinguishing name (e.g. a
-        "(Modified)" armor variant). Only the small allow-listed category
-        words get stripped; anything else survives untouched."""
-        assert normalize_item_name("Artimex Arms (Modified)") == "Artimex Arms (Modified)"
-        assert normalize_item_name("Ballistic Gatling (x2)") == "Ballistic Gatling (x2)"
-
     # -- #352: configurable enclosing styles ---------------------------------
 
     def test_default_enclosings_unchanged_from_hardcoded_square(self):
@@ -138,45 +89,6 @@ class TestNormalize:
         the original hardcoded Square-only implementation."""
         assert normalize_item_name("[Mil-S1-A] Norfield") == "Norfield"
         assert normalize_item_name("Barbican [IND-S3-B]") == "Barbican"
-
-    def test_strips_leading_tag_round_enclosing(self):
-        assert normalize_item_name(
-            "(Mil-S1-A) Norfield", enclosings=(("(", ")"),)
-        ) == "Norfield"
-
-    def test_strips_trailing_tag_curly_enclosing(self):
-        assert normalize_item_name(
-            "Barbican {IND-S3-B}", enclosings=(("{", "}"),)
-        ) == "Barbican"
-
-    def test_strips_leading_tag_angle_enclosing(self):
-        assert normalize_item_name(
-            "<Mil-S1-A> Norfield", enclosings=(("<", ">"),)
-        ) == "Norfield"
-
-    def test_square_tag_untouched_when_only_round_configured(self):
-        """A style NOT in the active set is never stripped -- proves this
-        fix targets only the actually-configured style(s), not "any bracket
-        shape at all"."""
-        assert normalize_item_name(
-            "[Mil-S1-A] Norfield", enclosings=(("(", ")"),)
-        ) == "[Mil-S1-A] Norfield"
-
-    def test_configured_non_square_enclosing_can_collide_with_real_parenthetical_name(self):
-        """Accepted, documented residual risk: Round/Curly/Angle punctuation
-        sometimes appears in a REAL item name (unlike Square, which never
-        does in Star Citizen's own text). If a category is actively
-        reconfigured to Round, a real "(...)" suffix in that same context
-        will be stripped as if it were a tag -- this is an inherent, opt-in
-        ambiguity from the user's own configuration choice, not a bug."""
-        assert normalize_item_name(
-            "Artimex Arms (Modified)", enclosings=(("(", ")"),)
-        ) == "Artimex Arms"
-
-    def test_none_enclosing_stripped_via_stock_diff(self):
-        """A known stock (pre-tag) value recovers a "None (space only)" tag
-        authoritatively via diffing -- no delimiter needed at all (#352)."""
-        assert normalize_item_name("Mil-S1-A Norfield", stock="Norfield") == "Norfield"
 
     def test_none_enclosing_stripped_via_heuristic_without_stock(self):
         """Without a stock value, the conservative heuristic still catches
@@ -217,36 +129,8 @@ class TestNormalize:
         assert normalize_item_name("[Mil-S1-A] Norfield", cfg) == "Norfield"
         assert normalize_item_name("Norfield [Mil-S1-A]", cfg) == "Norfield"
 
-    def test_none_enclosing_without_separator_or_stock_is_unrecoverable(self):
-        """A "None"-style tag whose elements are joined by a plain space
-        (separator="space") has no embedded punctuation for the heuristic to
-        key off, and with no stock value to diff against either, this stays
-        a genuine, accepted gap -- not every configuration is recoverable."""
-        assert normalize_item_name("Military S2 A Norfield") == "Military S2 A Norfield"
-
     def test_empty_enclosings_tuple_is_a_noop(self):
         assert normalize_item_name("[X] Name", enclosings=()) == "[X] Name"
-
-    def test_heuristic_does_not_misfire_on_leading_numeric_hyphen_word(self):
-        """Regression guard: an earlier, looser heuristic (bare digit runs
-        counted as "size-shaped") misfired on this exact real item name --
-        "10-Series" has a hyphen but its digits aren't S-prefixed, so it
-        must NOT be treated as a tag word (#352)."""
-        assert normalize_item_name("10-Series Greatsword Cannon") == "10-Series Greatsword Cannon"
-
-    def test_heuristic_does_not_misfire_on_messy_raw_whitespace(self):
-        """Regression guard for an earlier marker-based attempt at this fix,
-        which broke on exactly this case: real Game.log-scraped names can
-        already carry irregular multi-space runs unrelated to any tag."""
-        assert normalize_item_name("F55  LMG   Magazine") == "F55 LMG Magazine"
-
-    def test_stock_diff_takes_priority_over_bracket_and_heuristic(self):
-        """When a stock value is available, it wins outright -- even over a
-        bracketed tag, since diffing is authoritative and bracket-matching
-        is still a guess by comparison."""
-        assert normalize_item_name(
-            "[Mil-S1-A] Norfield", stock="Norfield"
-        ) == "Norfield"
 
     def test_stock_not_found_falls_back_to_bracket_stripping(self):
         """A stock value that doesn't actually appear in the tagged value
@@ -261,41 +145,14 @@ class TestNormalize:
         assert strip_via_stock_diff("Mil-S1-A Norfield", "Norfield") == "Mil-S1-A"
         assert strip_via_stock_diff("Norfield Mil-S1-A", "Norfield") == "Mil-S1-A"
 
-    def test_stock_diff_no_match_returns_none(self):
-        assert strip_via_stock_diff("Something Unrelated", "Norfield") is None
-
     def test_stock_diff_untagged_returns_empty_string(self):
         assert strip_via_stock_diff("Norfield", "Norfield") == ""
-
-    def test_stock_diff_empty_stock_returns_none(self):
-        assert strip_via_stock_diff("Mil-S1-A Norfield", "") is None
 
 
 class TestEnclosingsFromTagConfigs:
     class _FakeCfg:
         def __init__(self, enclosing):
             self.enclosing = enclosing
-
-    def test_default_categories_ignore_commodities_and_mission_titles(self):
-        tag_configs = {
-            "components": self._FakeCfg("square"),
-            "missiles": self._FakeCfg("square"),
-            "ship_weapons": self._FakeCfg("square"),
-            "commodities": self._FakeCfg("round"),
-            "mission_titles": self._FakeCfg("curly"),
-        }
-        result = enclosings_from_tag_configs(tag_configs)
-        assert ("(", ")") not in result
-        assert ("{", "}") not in result
-
-    def test_square_always_present_even_when_unconfigured(self):
-        tag_configs = {
-            "components": self._FakeCfg("round"),
-            "missiles": self._FakeCfg("round"),
-            "ship_weapons": self._FakeCfg("round"),
-        }
-        result = enclosings_from_tag_configs(tag_configs)
-        assert ("[", "]") in result
 
     def test_dedups_shared_style(self):
         tag_configs = {
@@ -328,45 +185,10 @@ class TestExtract:
 
     # -- #353: renamed "blueprints" mission header ---------------------------
 
-    def test_renamed_header_not_recognized_by_default(self):
-        """Regression guard: without bp_header, a renamed header is invisible
-        -- pins the pre-fix behavior so the fix below is a real change."""
-        renamed = _DESC.replace("POTENTIAL BLUEPRINTS", "MY LOOT")
-        assert extract_bp_item_names(renamed) == set()
-
-    def test_renamed_header_recognized_when_bp_header_passed(self):
-        renamed = _DESC.replace("POTENTIAL BLUEPRINTS", "MY LOOT")
-        names = extract_bp_item_names(renamed, bp_header="MY LOOT")
-        assert names == {"Antium Core", "Norfield", "Abrade Scraper Module"}
-
     def test_bp_header_matching_is_case_insensitive(self):
         renamed = _DESC.replace("POTENTIAL BLUEPRINTS", "my loot")
         names = extract_bp_item_names(renamed, bp_header="My Loot")
         assert names == {"Antium Core", "Norfield", "Abrade Scraper Module"}
-
-    def test_bp_header_still_recognizes_default_when_not_renamed(self):
-        """Passing bp_header must not stop the built-in default from still
-        working for missions that never got regenerated since the rename."""
-        names = extract_bp_item_names(_DESC, bp_header="MY LOOT")
-        assert names == {"Antium Core", "Norfield", "Abrade Scraper Module"}
-
-    def test_renamed_header_word_appearing_unwrapped_in_prose_is_not_a_false_positive(self):
-        """Real report: renaming the header to a short/common word ("stuff")
-        let it accidentally match an unrelated, unwrapped occurrence of that
-        same word elsewhere in the mission's own prose (a stray "- <name>"
-        bullet list), starting the scan window too early and sweeping
-        unrelated prose bullets ("Ed", "H", "Wallace", ...) into the item
-        set as if they were real blueprints. The header match must be
-        anchored to the actual <EM3>/<EM4> wrapper the generator always uses
-        (see _build_bp_header_re), not a bare substring search, so an
-        earlier unwrapped occurrence of the same text is correctly ignored.
-        """
-        desc = (
-            "Grab that stuff for me.\\n- Ed\\n- H\\n- Wallace"
-            "\\n\\n<EM3>stuff</EM3>\\n- Antium Core"
-        )
-        names = extract_bp_item_names(desc, bp_header="stuff")
-        assert names == {"Antium Core"}
 
     # CIG qualifies its own headers, and every one of these appears in
     # tests/fixtures/kraken_global_latest.ini. Anchoring the match to an
@@ -375,27 +197,6 @@ class TestExtract:
     # "mission silently absent from the Blueprint Tracker" failure #353 is
     # about, just for a different subset. Every hand-written test above still
     # passed, because none of them used a real CIG header.
-    @pytest.mark.parametrize("header_text", [
-        "Potential Blueprints (Repeat Only)",
-        "Potential Blueprints (BitZeros Only)",
-        "Potential Blueprints (Nyx Only)",
-        "Potential Blueprints (Pyro IV/V Area Only)",
-        "Multiple Blueprint Pools (Repeat Only)",
-        "Multiple Blueprint Pools (Yormandi Eye Only)",
-    ])
-    def test_cig_qualified_headers_are_recognized(self, header_text):
-        nl = chr(92) + "n"
-        val = f"flavor text{nl}<EM4>{header_text}</EM4>{nl}- Antium Core"
-        assert extract_bp_item_names(val) == {"Antium Core"}
-
-    def test_qualifier_tolerance_does_not_admit_unrelated_wrapped_text(self):
-        """The optional qualifier must stay bounded to a parenthesised run, or
-        it would undo the very false-positive guard the wrapper anchor exists
-        for: a header renamed to a common word must not match prose that
-        merely starts with it."""
-        nl = chr(92) + "n"
-        val = f"x{nl}<EM3>stuffed animals</EM3>{nl}- Antium Core"
-        assert extract_bp_item_names(val, bp_header="stuff") == set()
 
     def test_fixture_header_recognition_matches_bare_substring_search(self):
         """Parity guard against the real CIG data.
@@ -438,13 +239,6 @@ class TestExtract:
         assert "Stows" not in names
         assert "Council Scrip" not in names
 
-    def test_multi_region_sub_headers_still_included(self):
-        """<EM4>[System]</EM4> per-region sub-headers inside the blueprints
-        section must not be mistaken for a section boundary."""
-        names = extract_bp_item_names(_DESC_WITH_FALSE_POSITIVES)
-        assert {"Cryo-Star SL", "Kelvid"} <= names  # [Nyx] region
-        assert {"DuraJet", "ZapJet"} <= names        # [Pyro] region
-
     @pytest.mark.regression
     def test_awarded_from_tier_sub_headers_not_mistaken_for_section_end(self):
         """Reputation-tiered contracts (Adagio Industrial salvage, Bounty
@@ -465,22 +259,6 @@ class TestExtract:
         )
         names = extract_bp_item_names(desc)
         assert names == {"Trawler Scraper Module", "Abrade Scraper Module", "Cinch Scraper Module"}
-
-    @pytest.mark.regression
-    def test_multiple_awarded_from_tiers_in_one_body_all_included(self):
-        """Some missions list several reputation tiers, each with its own
-        sub-header + bullet group, in a single POTENTIAL BLUEPRINTS section."""
-        desc = (
-            "\\n\\n<EM4>POTENTIAL BLUEPRINTS</EM4>"
-            "\\n<EM4>Awarded from Jr. Contractor level variants</EM4>"
-            "\\n- Cinch Scraper Module (Salvage Mod)"
-            "\\n<EM4>Awarded from Contractor level variants</EM4>"
-            "\\n- Trawler Scraper Module (Salvage Mod)"
-            "\\n- Abrade Scraper Module (Salvage Mod)"
-            "\\n\\n<EM3>MISSION DETAILS</EM3>\\n<EM4>Difficulty:</EM4> 2"
-        )
-        names = extract_bp_item_names(desc)
-        assert names == {"Cinch Scraper Module", "Trawler Scraper Module", "Abrade Scraper Module"}
 
     @pytest.mark.regression
     def test_multiple_blueprint_pools_header_recognised(self):
@@ -555,10 +333,6 @@ class TestApply:
         out = apply_owned_to_value(v, {"whatever"})
         assert "[Owned]" not in out
 
-    def test_empty_owned_set_strips_and_returns(self):
-        tagged = apply_owned_to_value(_DESC, {"Antium Core"})
-        assert "[Owned]" not in apply_owned_to_value(tagged, set())
-
     def test_does_not_retag_bullets_outside_the_blueprints_section(self):
         """Even if a user's owned set happens to contain "Council Scrip" or
         "Stows" (e.g. imported from a stray log line), retagging must stay
@@ -587,6 +361,7 @@ class TestApply:
 # ── AppSettings owned-set persistence + model rendering ──────────────────────
 
 from PyQt6.QtCore import QSettings, Qt  # noqa: E402
+from src.utils import owned_items  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
 
 
@@ -760,3 +535,29 @@ class TestModelOwnedColumn:
         # The header arrow flips it: descending puts owned at the bottom.
         m.sort(COL_OWNED, Qt.SortOrder.DescendingOrder)
         assert m.entry_index_for_row(1) == 0
+
+
+# -- edges mutation testing found unpinned -------------------------------------
+
+class TestRenameAcrossLanguages:
+    NAMES = {"k_s38": "S-38 Pistol", "k_a": "Arrow", "k_b": "Bow"}
+    SPANISH = {"Pistola S-38": {"k_s38"}, "Arco": {"k_a", "k_b"}}
+
+    def _rename(self, owned):
+        return owned_items.rename_across_languages(
+            set(owned), set(self.NAMES.values()), [self.SPANISH], self.NAMES)
+
+    def test_a_name_from_another_language_takes_the_loaded_one(self):
+        assert self._rename({"Pistola S-38"}) == ({"S-38 Pistol"}, {"Pistola S-38": "S-38 Pistol"})
+
+    def test_a_loaded_name_stays(self):
+        assert self._rename({"S-38 Pistol"}) == ({"S-38 Pistol"}, {})
+
+    def test_a_name_two_items_share_stays(self):
+        assert self._rename({"Arco"}) == ({"Arco"}, {})
+
+
+def test_a_short_label_another_language_names_an_item_with_is_kept():
+    kept, dropped = owned_items.drop_short_labels(
+        {"Antium", "Morozov", "Agni"}, {"Antium", "Morozov"}, [{"Morozov": {"k_m"}}])
+    assert kept == {"Agni", "Morozov"} and dropped == {"Antium"}

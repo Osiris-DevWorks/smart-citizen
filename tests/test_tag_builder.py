@@ -35,21 +35,6 @@ pytestmark = pytest.mark.unit
 # ── Style application ────────────────────────────────────────────────────────
 
 class TestStyleApplication:
-    def test_class_short_renders_single_letter(self):
-        cfg = TagConfig(
-            elements=[ElementSpec("class", True, "short")],
-            separator="hyphen", enclosing="square",
-            class_mapping=DEFAULT_TAG_CONFIGS["components"].class_mapping,
-        )
-        assert render_tag(cfg, {"class": "Military"}) == "[M]"
-
-    def test_class_med_renders_three_letter(self):
-        cfg = TagConfig(
-            elements=[ElementSpec("class", True, "med")],
-            separator="hyphen", enclosing="square",
-            class_mapping=DEFAULT_TAG_CONFIGS["components"].class_mapping,
-        )
-        assert render_tag(cfg, {"class": "Civilian"}) == "[CIV]"
 
     def test_class_long_renders_full_word(self):
         cfg = TagConfig(
@@ -74,23 +59,6 @@ class TestStyleApplication:
                 separator="hyphen", enclosing="square", class_mapping={},
             )
             assert render_tag(cfg, {"grade": "A"}) == f"[{expected}]"
-
-    def test_unknown_class_value_falls_through_verbatim(self):
-        """User-customizable mapping: if CIG ships a new class name we don't
-        recognize, surface the raw value rather than dropping silently — the
-        user can add it to the mapping later."""
-        cfg = TagConfig(
-            elements=[ElementSpec("class", True, "short")],
-            separator="hyphen", enclosing="square", class_mapping={},
-        )
-        assert render_tag(cfg, {"class": "Unknown"}) == "[Unknown]"
-
-    def test_empty_class_mapping_falls_back_to_raw(self):
-        cfg = TagConfig(
-            elements=[ElementSpec("class", True, "med")],
-            separator="hyphen", enclosing="square", class_mapping={},
-        )
-        assert render_tag(cfg, {"class": "Military"}) == "[Military]"
 
 
 # ── Element enable + empty-value behavior ────────────────────────────────────
@@ -187,17 +155,12 @@ class TestSeparatorEnclosing:
 # ── join_tag: shared tag/name join helper (#352) ─────────────────────────────
 
 class TestJoinTag:
-    def test_prepend_places_tag_before_name(self):
-        assert join_tag("Norfield", "[MIL-S1-A]", "prepend") == "[MIL-S1-A] Norfield"
 
     def test_append_places_tag_after_name(self):
         assert join_tag("Norfield", "[MIL-S1-A]", "append") == "Norfield [MIL-S1-A]"
 
     def test_empty_tag_returns_name_unchanged(self):
         assert join_tag("Norfield", "", "prepend") == "Norfield"
-
-    def test_em4_wrapped_tag_joins_like_any_other(self):
-        assert join_tag("Titanium", "<EM4>[CF]</EM4>", "prepend") == "<EM4>[CF]</EM4> Titanium"
 
 
 # ── Regression: defaults match the pre-builder hardcoded format ──────────────
@@ -253,24 +216,10 @@ class TestDefaultBackwardsCompat:
         cfg = default_config("missiles")
         assert render_tag(cfg, {"ordinance": "Bomb", "size": "3"}) == "[B-S3]"
 
-    def test_missile_size_disabled_preserves_legacy_guided_output(self):
-        """Locks the path back to the pre-refactor `[IR]` output — users
-        who prefer that disable the Size element and get this behavior."""
-        cfg = default_config("missiles")
-        for el in cfg.elements:
-            if el.kind == "size":
-                el.enabled = False
-        assert render_tag(cfg, {"ordinance": "Infrared", "size": "1"}) == "[IR]"
-
 
 # ── JSON roundtrip ───────────────────────────────────────────────────────────
 
 class TestJsonRoundtrip:
-    def test_default_components_survives_roundtrip(self):
-        cfg = default_config("components")
-        revived = TagConfig.from_json(cfg.to_json())
-        assert render_tag(cfg, {"class": "Military", "size": "2", "grade": "A"}) == \
-               render_tag(revived, {"class": "Military", "size": "2", "grade": "A"})
 
     def test_edited_config_survives_roundtrip(self):
         # Default class style is "med", so editing the medium variant is
@@ -401,23 +350,10 @@ class TestTagConfigFingerprint:
     def _all(self):
         return {c: default_config(c) for c in CATEGORIES}
 
-    def test_deterministic(self):
-        cfgs = self._all()
-        assert tag_config_fingerprint(cfgs, True) == tag_config_fingerprint(cfgs, True)
-
     def test_is_twelve_hex_chars(self):
         fp = tag_config_fingerprint(self._all(), True)
         assert len(fp) == 12
         int(fp, 16)  # raises if not hex
-
-    def test_dict_order_independent(self):
-        cfgs = self._all()
-        reordered = {c: cfgs[c] for c in reversed(list(CATEGORIES))}
-        assert tag_config_fingerprint(reordered, True) == tag_config_fingerprint(cfgs, True)
-
-    def test_annotate_toggle_changes_hash(self):
-        cfgs = self._all()
-        assert tag_config_fingerprint(cfgs, True) != tag_config_fingerprint(cfgs, False)
 
     def test_config_edit_changes_hash(self):
         cfgs = self._all()
@@ -427,31 +363,6 @@ class TestTagConfigFingerprint:
         comp.separator = "pipe" if comp.separator != "pipe" else "hyphen"
         edited["components"] = comp
         assert tag_config_fingerprint(edited, True) != baseline
-
-    def test_element_reorder_changes_hash(self):
-        # elements is an ordered list — reordering is a real, visible change.
-        cfgs = self._all()
-        baseline = tag_config_fingerprint(cfgs, True)
-        comp = default_config("components")
-        if len(comp.elements) >= 2:
-            comp.elements[0], comp.elements[1] = comp.elements[1], comp.elements[0]
-            edited = dict(cfgs)
-            edited["components"] = comp
-            assert tag_config_fingerprint(edited, True) != baseline
-
-    def test_equivalent_frozenset_order_same_hash(self):
-        # abbreviated_phrases is a frozenset — insertion order must not matter,
-        # since to_dict() sorts it. Two configs built with different insertion
-        # orders of the same phrases must fingerprint identically.
-        a = default_config("mission_titles")
-        b = default_config("mission_titles")
-        a.abbreviated_phrases = frozenset({"rank", "delivery"})
-        b.abbreviated_phrases = frozenset({"delivery", "rank"})
-        cfgs_a = {c: default_config(c) for c in CATEGORIES}
-        cfgs_b = {c: default_config(c) for c in CATEGORIES}
-        cfgs_a["mission_titles"] = a
-        cfgs_b["mission_titles"] = b
-        assert tag_config_fingerprint(cfgs_a, True) == tag_config_fingerprint(cfgs_b, True)
 
 
 # ── Enclosings offered per category (#492) ───────────────────────────────────

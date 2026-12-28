@@ -26,6 +26,13 @@ name: Release
 #      never offers one. No VirusTotal scan or Discord post. The final
 #      release is still the merge to main, built from plain X.Y.Z.
 #
+# Skipping the tests: a dispatch has a "skip_tests" tick box. A push to
+# main or a tag push can't take inputs, so it skips them when the pushed
+# commit's message holds "[skip tests]" (the release PR's CI has already
+# run the suite on that code). Only the test step is skipped: build,
+# signing, the signature check, attestation, VirusTotal and Discord run
+# as usual, and so do the environment and triggering_actor guards below.
+#
 # Builds BOTH the standard installer AND the portable zip, attaches both
 # to the GitHub Release. The existing release-notify.yml workflow fires
 # on `release: published` and posts the Discord notification — no change
@@ -52,6 +59,13 @@ on:
         required: false
         type: boolean
         default: false
+      skip_tests:
+        description: "Skip tests: build, sign and publish without running the test suite (CI already ran it on the release PR)"
+        required: false
+        type: boolean
+        default: false
+  # Signed tester builds on release PRs (installer-preview.yml calls this).
+  workflow_call:
 
 jobs:
   build-and-release:
@@ -65,7 +79,15 @@ jobs:
     # Only the owner's own pushes, tags and dispatches on this repo sign.
     # A collaborator's tag or dispatch, or a copy of this file in a fork,
     # never reaches the signing certificate (Dec 2026, #736-#738).
-    if: github.repository == 'Osiris-DevWorks/smart-citizen' && github.triggering_actor == 'Osiris-DevWorks'
+    # A pull_request run (path 4) signs only a release/* -> main PR whose
+    # branch lives in this repo, never a fork's or any other PR.
+    if: >
+      github.repository == 'Osiris-DevWorks/smart-citizen' &&
+      github.triggering_actor == 'Osiris-DevWorks' &&
+      (github.event_name != 'pull_request' || (
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.base.ref == 'main' &&
+        startsWith(github.event.pull_request.head.ref, 'release/')))
     permissions:
       # Required for: softprops/action-gh-release (create release + upload
       # assets) AND `git push origin <tag>` (auto-tag the merge commit on
@@ -144,7 +166,7 @@ jobs:
             Set-Content -Path VERSION.TXT -Value $version_raw -NoNewline -Encoding ascii
             $tag = "v$version_raw"
             $trigger = "rc"
-          } elseif ($eventName -eq "workflow_dispatch" -and "${{ inputs.test_build }}" -eq "true") {
+          } elseif ($eventName -eq "pull_request" -or ($eventName -eq "workflow_dispatch" -and "${{ inputs.test_build }}" -eq "true")) {
             if ($env:SIGN -ne 'true') {
               Write-Error "Test build asked for, but the AZURE_SIGNING_ACCOUNT repository variable is not set."
               exit 1
@@ -237,12 +259,36 @@ jobs:
         if: steps.gate.outputs.skip == 'false'
         run: pip install -r requirements-dev.txt
 
+      - name: Decide whether to run tests
+        if: steps.gate.outputs.skip == 'false'
+        id: tests
+        shell: pwsh
+        env:
+          # Passed through env, never pasted into the script: a commit
+          # message is text anyone with push access wrote.
+          COMMIT_MESSAGE: ${{ github.event.head_commit.message }}
+        run: |
+          $skip = $false
+          if ("${{ github.event_name }}" -eq "workflow_dispatch" -and "${{ inputs.skip_tests }}" -eq "true") {
+            Write-Host "Tests skipped: the skip_tests box was ticked on this run."
+            $skip = $true
+          } elseif ("${{ github.event_name }}" -eq "push" -and "$env:COMMIT_MESSAGE".Contains("[skip tests]")) {
+            Write-Host "Tests skipped: the pushed commit's message holds [skip tests]."
+            $skip = $true
+          } else {
+            Write-Host "Running tests."
+          }
+          "skip=$($skip.ToString().ToLower())" | Out-File -Append $env:GITHUB_OUTPUT
+
       - name: Run tests
         # See ci.yml for the same `python -m pytest` rationale (CWD on
         # sys.path independent of pytest.ini pythonpath resolution).
-        if: steps.gate.outputs.skip == 'false'
+        # -n auto (pytest-xdist, in requirements-dev.txt) spreads the
+        # suite over every core the runner has.
+        if: steps.gate.outputs.skip == 'false' && steps.tests.outputs.skip != 'true'
         run: |
           python -m pytest tests/ `
+            -n auto `
             --deselect tests/test_pak_extraction.py::TestDataForgeCache `
             -q
 

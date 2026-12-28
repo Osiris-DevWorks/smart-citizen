@@ -6124,6 +6124,18 @@
       "ht": "Select where the scan result is displayed. Undock the Minerals tab to read it on another monitor.",
       "at": ""
     },
+    "hdr_on": {
+      "ht": "HDR is on for the game screen. Scans are read in HDR.",
+      "at": ""
+    },
+    "hdr_failed": {
+      "ht": "HDR is on, but HDR capture failed on this PC. Scans may read less reliably.",
+      "at": ""
+    },
+    "hdr_hint": {
+      "ht": "Windows HDR is on for the screen Star Citizen is on. The mining scan decoder, Safe Citizen and Set scan area read that screen in HDR, so bright HUD text is not washed out. If HDR capture fails, they use the standard capture instead.",
+      "at": ""
+    },
     "set_scan_area": {
       "ht": "Set scan area…",
       "at": ""
@@ -7238,6 +7250,30 @@
     },
     "hint_done": {
       "ht": "Done. Your ship is dark.",
+      "at": ""
+    },
+    "helmet_title_oxygen": {
+      "ht": "Oxygen low",
+      "at": ""
+    },
+    "helmet_title_air": {
+      "ht": "Air not breathable",
+      "at": ""
+    },
+    "helmet_put_on": {
+      "ht": "Put your helmet on",
+      "at": ""
+    },
+    "helmet_closes_oxygen": {
+      "ht": "Closes when your oxygen is back above {level}%.",
+      "at": ""
+    },
+    "helmet_closes_air": {
+      "ht": "Closes in {seconds} seconds, or when the air is breathable.",
+      "at": ""
+    },
+    "helmet_action": {
+      "ht": "Equip Helmet (Toggle)",
       "at": ""
     },
     "advisor_title": {

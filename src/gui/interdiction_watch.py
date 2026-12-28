@@ -26,6 +26,7 @@ from typing import Callable, NamedTuple, Optional
 from PyQt6.QtCore import QObject, QRect, QTimer, Qt, pyqtSignal
 from PyQt6.QtGui import QImage
 
+from src.gui import screen_grab
 from src.gui.sco_scan_area import ScanAreaPicker
 from src.utils.i18n import tr
 from src.utils.interdiction_warning import DEFAULT_WARNING_AREA, find_warning
@@ -143,7 +144,7 @@ class WarningWatch(QObject):
         x, y, width, height = self._area().rect(size.width(), size.height())
         if width <= 0 or height <= 0:
             return
-        image = screen.grabWindow(0, x, y, width, height).toImage()
+        image = screen_grab.grab(screen, x, y, width, height)
         if image.isNull():
             return
         self._busy = True
