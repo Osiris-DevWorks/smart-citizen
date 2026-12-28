@@ -4922,6 +4922,10 @@
       "ht": "",
       "at": "レイアウト"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "設定"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "離すと切り離し"
@@ -6744,6 +6748,14 @@
       "ht": "",
       "at": "保存したレイアウトを切り替えます"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "設定"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "ゲーム内でオーバーレイの設定を変更します"
+    },
     "place_drawer": {
       "ht": "",
       "at": "ドッキング"
@@ -6791,6 +6803,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "個別ウィンドウのタブのレイアウトを保存したり読み込んだりします。"
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "ゲーム内でオーバーレイの設定を変更し、タブのオンとオフを切り替えます。"
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "ドロワーの位置"
     },
     "item_tags": {
       "ht": "",

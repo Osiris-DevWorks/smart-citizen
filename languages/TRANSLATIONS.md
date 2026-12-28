@@ -1362,3 +1362,7 @@ Three older texts were put right with it: `sco.telemetry_doors_unlocked` said in
 In the documents: `HELP.md`'s Overlay Tab section (a new bullet on the switch, and the tablet view's rewritten), three lines of `LEGAL.md` and one of `ABOUT.md`, each naming the switches as its `ui.json` does. Where a sentence there was rewritten, an old wrong word in it was put right too. The tablet view's last sentence names two of the tablet's own settings, **Auto-Lock** as Apple's iPad guide has it in each language and **Screen timeout** as Android's own source does.
 
 All of it was AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty) and read through a second time, language by language. It was not back-translated, no native speaker has read it, and it is open for review.
+
+## The overlay's Settings tab (5.0.0)
+
+Five new texts in `ui.json`: `sco.section_settings` and `overlay.drawer_settings` (the tab's name, the word each language already uses for Export Settings), `overlay.drawer_settings_about`, `overlay.drawer_settings_hint` and `overlay.drawer_position`. Everything else on the tab is a text the Overlay, Config and Safe Citizen tabs already had. In every `HELP.md` the Overlay Tab section has a bullet on it, naming **Set scan area…** and **Enable game telemetry** as that language's Overlay tab does, and the sentence on the Layouts tab no longer calls it the drawer's last. All of it was AI-translated by **Claude** into the 11 other languages (`at`, with `ht` empty), was not back-translated and is open for review.

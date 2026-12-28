@@ -34,7 +34,8 @@ from src.gui.sco_detach import screen_label
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_preview import PictureDrawer
 from src.gui.sco_overlay import (
-    ALERTS, COCKPIT_FOR, CONTROLS_TAB, LAYOUTS_TAB, MINERALS, SAMPLE_SECONDS, SECTION_ICONS,
+    ALERTS, COCKPIT_FOR, CONTROLS_TAB, LAST_TABS, LAYOUTS_TAB, MINERALS, SAMPLE_SECONDS,
+    SECTION_ICONS, SETTINGS_TAB,
     kind_name,
 )
 from src.gui.sco_telemetry import (
@@ -76,6 +77,7 @@ PAGE_ROWS = 2
 PAGE_GAP = 24
 PAGE_ROW_GAP = 2
 LAYOUTS_SWITCH = DRAWER_SECTION_PREFIX + LAYOUTS_TAB
+SETTINGS_SWITCH = DRAWER_SECTION_PREFIX + SETTINGS_TAB
 # Show Tag Builder tags puts the tags on Crafting's item names, so it sits in
 # under Crafting's row and greys out with it.
 CRAFTING_SWITCH = DRAWER_SECTION_PREFIX + "crafting"
@@ -89,8 +91,8 @@ SHOWS_ICONS = {AppSettings.SCO_SCAN_DECODER: "scan", AppSettings.SCO_DRAWER: "dr
                AppSettings.SCO_LIVE_BLUEPRINT_WATCH: "owned"}
 # How far the drawer's tabs sit in under its own row.
 TAB_INSET = 22
-# Two more and the page is too tall for a 1080p screen.
-ROW_ICON, ROW_HEIGHT = 18, 28
+# One row more and the page is too tall for a 1080p screen.
+ROW_ICON, ROW_HEIGHT = 18, 26
 # The line about a row: the least it may be squeezed to, and the most that one
 # may ask for before the picture beside it is made smaller. The scan decoder's
 # may wrap more, since its two buttons would take that room from the picture.
@@ -100,6 +102,8 @@ DECODER_ABOUT_WIDTH = 90
 COLUMN_GAP = 18
 # How often the tab asks how the game and the overlay stand while it shows.
 STATUS_EVERY_MS = 2000
+# How long after the last change made in the drawer the picture follows it.
+PICTURE_LATER_MS = 1000
 # The card's dot: over the game, waiting for it, and off. The first two, and
 # the warnings, have a darker one for a light theme.
 DOT_SIZE = 16
@@ -145,6 +149,20 @@ def _add_setting(grid: QGridLayout, row: int, label: QLabel, control: QWidget,
 def hotkey_problem_text(problem: str) -> str:
     """The text for a ``global_hotkey`` problem (``HOTKEY_TAKEN``, ``HOTKEY_UNSUPPORTED``)."""
     return tr(f"overlay.hotkey_{problem}")
+
+
+def overlay_theme_name(theme: str) -> str:
+    """An overlay theme's name in a list: the app's themes as the Config tab
+    names them, each maker by its name."""
+    if theme == sco_themes.SAME_AS_APP:
+        return tr("overlay.theme_same_as_app")
+    if theme == sco_themes.NOT_IN_SHIP_OVERLAY:
+        return tr("overlay.theme_use_overlay_theme")
+    if theme == "scle":
+        return tr("config.theme_default")
+    if theme in sco_themes.APP_THEMES:
+        return tr(f"config.theme_{theme}")
+    return sco_themes.theme_name(theme)
 
 
 def _shown(sequence: str) -> str:
@@ -452,6 +470,13 @@ class OverlayTab(QWidget):
         # it, and whether it lists what the player's own does now.
         self._picture_drawer: Optional[PictureDrawer] = None
         self._picture_filled = False
+        # A change made in the drawer (refresh_picture_soon): the picture waits
+        # for the last of them, and for this tab to show.
+        self._picture_late = False
+        self._picture_later = QTimer(self)
+        self._picture_later.setSingleShot(True)
+        self._picture_later.setInterval(PICTURE_LATER_MS)
+        self._picture_later.timeout.connect(self._draw_late_picture)
         self._checks: dict[str, QCheckBox] = {}
         self._abouts: dict[str, QLabel] = {}
         self._gears: dict[str, QToolButton] = {}
@@ -524,7 +549,7 @@ class OverlayTab(QWidget):
         self._page.addWidget(self._safety_full)
 
         for name in (AppSettings.SCO_SCAN_DECODER, AppSettings.SCO_DRAWER, SOUND_ALERT,
-                     LAYOUTS_SWITCH, *self._places):
+                     LAYOUTS_SWITCH, SETTINGS_SWITCH, *self._places):
             self._checks[name].toggled.connect(self._sync_enabled)
 
         host_in_scroll_area(self, content)
@@ -771,7 +796,7 @@ class OverlayTab(QWidget):
     def showEvent(self, event):  # noqa: N802 (Qt's name)
         # Monitors come and go: the screen lists are read each time the tab shows.
         super().showEvent(event)
-        if self._picture_drawer is not None and not self._picture_filled:
+        if self._picture_drawer is not None and (self._picture_late or not self._picture_filled):
             self.refresh_picture()
         self._want_picture_drawer()
         self._fill_screens()
@@ -911,11 +936,11 @@ class OverlayTab(QWidget):
                       about_width=DECODER_ABOUT_WIDTH)
         self._add_result_place_row(grid)
         self._add_row(grid, AppSettings.SCO_DRAWER)
-        for name in (*SECTION_ICONS, LAYOUTS_TAB):
+        for name in (*SECTION_ICONS, *LAST_TABS):
             if name in PAGES:
                 continue                        # under Enable tablet tabs on overlay
             self._add_row(grid, DRAWER_SECTION_PREFIX + name,
-                          self._tab_controls(name) if name != LAYOUTS_TAB else None,
+                          self._tab_controls(name) if name in SECTION_ICONS else None,
                           inset=TAB_INSET)
             if DRAWER_SECTION_PREFIX + name == CRAFTING_SWITCH:
                 self._add_tab_option(grid, AppSettings.SCO_ITEM_TAGS)
@@ -1243,22 +1268,10 @@ class OverlayTab(QWidget):
         self.options_changed.emit()
 
     def _name_themes(self) -> None:
-        """The theme lists' texts: the app's themes as the Config tab names
-        them, each maker by its name."""
+        """The theme lists' texts."""
         for combo in (self._theme_combo, self._not_in_ship_combo):
             for i in range(combo.count()):
-                theme = combo.itemData(i)
-                if theme == sco_themes.SAME_AS_APP:
-                    text = tr("overlay.theme_same_as_app")
-                elif theme == sco_themes.NOT_IN_SHIP_OVERLAY:
-                    text = tr("overlay.theme_use_overlay_theme")
-                elif theme == "scle":
-                    text = tr("config.theme_default")
-                elif theme in sco_themes.APP_THEMES:
-                    text = tr(f"config.theme_{theme}")
-                else:
-                    text = sco_themes.theme_name(theme)
-                combo.setItemText(i, text)
+                combo.setItemText(i, overlay_theme_name(combo.itemData(i)))
 
     def _on_position_picked(self, position: str) -> None:
         self._save_pick(AppSettings.set_sco_drawer_position, position)
@@ -1298,9 +1311,12 @@ class OverlayTab(QWidget):
         area = AppSettings.get_sco_scan_area()
         decoder_on = self._is_on(AppSettings.SCO_SCAN_DECODER)
         self._reset_area_btn.setEnabled(decoder_on and area != DEFAULT_AREA)
+        if self._picture_later.isActive() and self._picture_drawer is not None:
+            return
+        self._picture_late = False
         advanced = self._is_advanced()
         in_drawer = [
-            name for name in (*SECTION_ICONS, LAYOUTS_TAB)
+            name for name in (*SECTION_ICONS, *LAST_TABS)
             if self._is_on(DRAWER_SECTION_PREFIX + name)
             and (name != CONTROLS_TAB or self._game_controls.isChecked())
             and name not in (COCKPIT_FOR if advanced else PAGES)
@@ -1326,6 +1342,23 @@ class OverlayTab(QWidget):
                 telemetry=self._read_telemetry.isChecked(),
                 controls=self._game_controls.isChecked())
         self._want_picture_drawer()
+
+    def refresh_picture_soon(self) -> None:
+        """refresh_picture for a change made in the drawer. A real drawer takes
+        0.3 s to paint the picture, which nobody sees behind the game and which
+        held up the drawer at each tick."""
+        self._picture_later.start()
+        self.refresh_picture()
+
+    def _draw_late_picture(self) -> None:
+        if self._picture_drawer is None:
+            return                              # drawn at once, by hand
+        if not self.isVisible():
+            self._picture_late = True           # as it shows again
+        elif self.window().isMinimized():
+            self._picture_later.start()         # Qt says nothing as it comes back
+        else:
+            self.refresh_picture()
 
     def set_sample_left(self, seconds: int) -> None:
         """The seconds the preview has left, as each one goes by, and 0 once it
@@ -1430,6 +1463,33 @@ class OverlayTab(QWidget):
         check.blockSignals(True)
         check.setChecked(on)
         check.blockSignals(False)
+        self._sync_enabled()
+
+    def refresh_settings(self) -> None:
+        """Show what the drawer's Settings tab changed: every setting it has,
+        as it is saved now, with nothing saved again or announced."""
+        self._picture_later.start()             # as in refresh_picture_soon
+        ticks = [(check, AppSettings.get_sco_option(name)) for name, check in self._checks.items()]
+        ticks += [(self._follow_ship, AppSettings.get_sco_theme_follow_ship()),
+                  (self._scale_with_window, AppSettings.get_sco_scale_with_window()),
+                  (self._advanced, AppSettings.get_sco_advanced_telemetry())]
+        picks = [(self._result_place_combo, AppSettings.get_sco_result_place()),
+                 (self._sound_combo, AppSettings.get_sco_alert_sound()),
+                 (self._size_combo, AppSettings.get_sco_label_size()),
+                 (self._theme_combo, AppSettings.get_sco_theme()),
+                 (self._not_in_ship_combo, AppSettings.get_sco_theme_not_in_ship())]
+        slider = self._transparency_slider
+        controls = [slider, *(widget for widget, _value in ticks + picks)]
+        for widget in controls:
+            widget.blockSignals(True)
+        for check, on in ticks:
+            check.setChecked(on)
+        for combo, choice in picks:
+            combo.setCurrentIndex(combo.findData(choice))
+        slider.set_opacity(AppSettings.get_sco_panel_opacity())
+        for widget in controls:
+            widget.blockSignals(False)
+        self._show_transparency(slider.value())
         self._sync_enabled()
 
     @staticmethod

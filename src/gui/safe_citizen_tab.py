@@ -275,6 +275,20 @@ class SafeCitizenTab(QWidget):
         style_card_button(self.on_btn, not on)
         style_card_button(self.test_btn, False)
 
+    def refresh_settings(self) -> None:
+        """Show what the overlay's Settings tab changed (on or off, the voice
+        and each alert), with nothing saved again or announced."""
+        self.voice.blockSignals(True)
+        self.voice.setCurrentIndex(self.voice.findData(AppSettings.get_safe_citizen_voice()))
+        self.voice.blockSignals(False)
+        for alert in sc.ALERT_IDS:
+            tick = self._ticks[f"alert_{alert}"]
+            tick.blockSignals(True)
+            tick.setChecked(AppSettings.get_safe_citizen_alert_on(alert))
+            tick.blockSignals(False)
+        self._sync_enabled()
+        self._show_status()
+
     # -- saving ------------------------------------------------------------
 
     def _on_turn(self) -> None:

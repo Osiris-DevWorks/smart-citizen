@@ -385,6 +385,16 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Settings tab in the overlay",
+        "items": [
+            "Tick Settings under Overlay drawer on the Overlay tab and start the overlay. A gear is the drawer's last tab.",
+            "In Settings, turn a tab off and on. The drawer and the Overlay tab both follow at once.",
+            "Change the theme, transparency, drawer position and scan text size there. Each applies at once.",
+            "Turn every other tab off. The drawer stays, with only Settings.",
+            "In game, click Set scan area… there, move the box and save. You're back in the game, not in Smart Citizen.",
+        ],
+    },
+    {
         "title": "5.0.0: Battlestations loadout on the Ship tab",
         "items": [
             "Unlinked, with the Ship tab and telemetry on, sit in a ship: a Loadout group under Power says Stock fit.",

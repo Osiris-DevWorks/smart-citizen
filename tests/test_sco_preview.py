@@ -309,6 +309,41 @@ class TestThePicture:
         tab.show()
         assert len(asked) == 4
 
+    def test_a_change_in_the_drawer_paints_it_once_and_only_where_it_shows(self, tab):
+        """The drawer's Settings tab (5.0.0). Each tick there painted it, 0.3 s of the game's
+        overlay standing still, with nobody looking."""
+        tab.show()
+        tab._build_picture_drawer()
+        painted, paint = [], tab._picture.show_settings
+        tab._picture.show_settings = lambda **now: painted.append(now["theme"]) or paint(**now)
+        for look in ("rsi", "drake"):
+            AppSettings.set_sco_theme(look)
+            tab.refresh_settings()
+        assert painted == [] and tab._theme_combo.currentData() == "drake"
+        tab._picture_later.timeout.emit()                   # still running: a change came since
+        assert painted == []
+        tab._picture_later.stop()
+        tab._draw_late_picture()
+        assert painted == ["drake"]
+        tab.hide()
+        AppSettings.set_sco_theme("odw")
+        tab.refresh_settings()
+        tab._picture_later.stop()
+        tab._draw_late_picture()
+        assert painted == ["drake"]                         # nobody sees it
+        tab.show()
+        assert painted == ["drake", "odw"]
+        tab.showMinimized()
+        AppSettings.set_sco_theme("light")
+        tab.refresh_settings()
+        tab._picture_later.stop()
+        tab._draw_late_picture()
+        assert painted == ["drake", "odw"] and tab._picture_later.isActive()     # looks again
+        tab.showNormal()
+        tab._picture_later.stop()
+        tab._draw_late_picture()
+        assert painted == ["drake", "odw", "light"]
+
     def test_a_click_opens_it_larger_and_another_closes_it(self, tab, monkeypatch):
         tab.show()
         self.click(tab._picture)
@@ -329,6 +364,7 @@ class TestThePicture:
     def test_a_click_off_the_larger_one_only_closes_it(self, tab, monkeypatch):
         """What is there is not clicked, or a feature could go off by it."""
         tab.show()
+        self.pump()                                         # the rows go to their places
         self.click(tab._picture)
         large, check = tab._big_picture, tab._checks[AppSettings.SCO_DRAWER]
         window, beside = tab.window().windowHandle(), check.mapTo(tab.window(), QPoint(8, 8))

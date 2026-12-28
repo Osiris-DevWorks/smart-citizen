@@ -4922,6 +4922,10 @@
       "ht": "",
       "at": "레이아웃"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "설정"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "놓으면 분리"
@@ -6744,6 +6748,14 @@
       "ht": "",
       "at": "저장한 레이아웃 사이를 전환합니다"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "설정"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "게임에서 오버레이 설정을 변경합니다"
+    },
     "place_drawer": {
       "ht": "",
       "at": "고정됨"
@@ -6791,6 +6803,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "별도 창에 있는 탭의 레이아웃을 저장하고 불러옵니다."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "게임에서 오버레이 설정을 변경하고 탭을 켜거나 끕니다."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "서랍 위치"
     },
     "item_tags": {
       "ht": "",

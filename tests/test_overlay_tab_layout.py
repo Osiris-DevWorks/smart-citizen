@@ -34,7 +34,8 @@ from src.gui.overlay_tab_widgets import (
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_detach import monitor_text
 from src.gui.sco_overlay import (
-    COCKPIT_FOR, DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, LAYOUTS_TAB, SALVAGE, SECTION_ICONS,
+    COCKPIT_FOR, DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, LAST_TABS, LAYOUTS_TAB, SALVAGE,
+    SECTION_ICONS,
     BlueprintDrawer, OverlayColors, drawer_edge, panel_alpha,
 )
 from src.gui.tab_pieces import RowButton, RowPicker
@@ -139,7 +140,7 @@ def test_what_starts_it(tab):
 
 def test_a_row_for_everything_that_shows(tab):
     # The cockpit's pages have theirs under Enable tablet tabs on overlay.
-    rows = ["scan_decoder", "drawer", *(PREFIX + name for name in (*SECTION_ICONS, LAYOUTS_TAB)
+    rows = ["scan_decoder", "drawer", *(PREFIX + name for name in (*SECTION_ICONS, *LAST_TABS)
                                         if name not in PAGES), "live_blueprint_watch"]
     assert list(tab._abouts) == rows
     for name in rows:

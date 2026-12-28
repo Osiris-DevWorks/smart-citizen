@@ -4922,6 +4922,10 @@
       "ht": "",
       "at": "布局"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "设置"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "松开即可分离"
@@ -6744,6 +6748,14 @@
       "ht": "",
       "at": "在已保存的布局之间切换"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "设置"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "在游戏中更改叠加层设置"
+    },
     "place_drawer": {
       "ht": "",
       "at": "已停靠"
@@ -6791,6 +6803,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "保存和加载独立窗口中标签页的布局。"
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "在游戏中更改叠加层设置，并打开或关闭标签页。"
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "抽屉位置"
     },
     "item_tags": {
       "ht": "",

@@ -19,7 +19,7 @@ from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     DEFAULT_OVERLAY_COLORS, DRAWER_HANDLE_HEIGHT, DRAWER_HANDLE_OVERLAP,
     DRAWER_HANDLE_WIDTH, LABEL_GAP, PASS_THROUGH_IDLE_POLL_MS, PASS_THROUGH_POLL_MS,
-    LAYOUTS_TAB, SAVE_SAMPLES_ENV, SCAN_REGION, SECTION_ICONS, WS_EX_TRANSPARENT, BlueprintDrawer,
+    LAST_TABS, SAVE_SAMPLES_ENV, SCAN_REGION, SECTION_ICONS, WS_EX_TRANSPARENT, BlueprintDrawer,
     OverlayColors, SectionTabBar, drawer_edge, ScoOverlay, device_end, format_matches,
     game_in_front, hud_signature_reader, monitor_at, native_work_area, pointer_hidden,
     qt_round, scan_region_rect, set_click_through, within_device_pixels,
@@ -1823,7 +1823,7 @@ def test_every_drawer_section_has_its_own_switch():
 
     prefix = AppSettings.SCO_DRAWER_SECTION_PREFIX
     switches = {n[len(prefix):] for n in AppSettings.SCO_OPTION_SETTING if n.startswith(prefix)}
-    assert switches == set(SECTION_ICONS) | {LAYOUTS_TAB}            # #646
+    assert switches == set(SECTION_ICONS) | set(LAST_TABS)           # #646
 
 
 def test_every_drawer_section_has_a_tooltip_in_english():

@@ -861,6 +861,8 @@ class AppSettings:
         # The Layouts tab (#631) is no section and never detaches; its switch
         # starts on, as it was always shown before it had one (#646).
         SCO_DRAWER_SECTION_PREFIX + "layouts":    ("sco/drawer_layouts", True),
+        # The Settings tab (5.0.0) is no section either.
+        SCO_DRAWER_SECTION_PREFIX + "settings":   ("sco/drawer_settings", False),
         SCO_DRAWER_SECTION_PREFIX + "ship":       ("sco/drawer_ship", False),
         # The Controls tab (4.1.0) also needs SCO_GAME_CONTROLS, which turns
         # this one on with it.

@@ -4922,6 +4922,10 @@
       "ht": "",
       "at": "版面配置"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "設定"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "放開即可分離"
@@ -6744,6 +6748,14 @@
       "ht": "",
       "at": "在已儲存的版面配置之間切換"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "設定"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "在遊戲中變更疊加層設定"
+    },
     "place_drawer": {
       "ht": "",
       "at": "已停駐"
@@ -6791,6 +6803,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "儲存和載入獨立視窗中分頁的版面配置。"
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "在遊戲中變更疊加層設定，並開啟或關閉分頁。"
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "抽屜位置"
     },
     "item_tags": {
       "ht": "",

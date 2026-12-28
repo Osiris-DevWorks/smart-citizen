@@ -289,6 +289,10 @@ LEFT, RIGHT, TOP, BOTTOM = "left", "right", "top", "bottom"
 # The drawer's last tab, the saved layouts of its detached tabs (#631,
 # ``sco_detach.LayoutsPage``). Not in SECTION_ICONS: it has no switch.
 LAYOUTS_TAB = "layouts"
+# The Settings tab (5.0.0, ``sco_settings.SettingsPage``), the last of all: the
+# overlay's settings in game. No section either, so it never leaves the drawer.
+SETTINGS_TAB = "settings"
+LAST_TABS = (LAYOUTS_TAB, SETTINGS_TAB)
 # The tab that can show a scan's result (#746).
 MINERALS = "minerals"
 # The Controls tab (4.1.0): the one that sends the game something.
@@ -1739,6 +1743,8 @@ class BlueprintDrawer(QWidget):
     # The detached tabs or the saved layouts changed (#631): the Overlay
     # tab's list follows.
     layouts_changed = pyqtSignal()
+    # The Settings tab was switched on for the first time: its page.
+    settings_page_made = pyqtSignal(object)
 
     def __init__(self, colors: OverlayColors = DEFAULT_OVERLAY_COLORS):
         super().__init__(None, _OVERLAY_FLAGS)
@@ -1953,6 +1959,8 @@ class BlueprintDrawer(QWidget):
         self._layouts_page.save_requested.connect(self.save_layout)
         self._section_pages[LAYOUTS_TAB] = self._layouts_page
         self._handle.add_icon(LAYOUTS_TAB, layouts_icon())
+        # The Settings tab's page (SettingsPage), made once it is switched on.
+        self._settings_page = None
         for page in self._section_pages.values():
             self._sections.addWidget(page)
         # The sections dragged off the drawer, each in its window
@@ -1975,7 +1983,7 @@ class BlueprintDrawer(QWidget):
         self._last_section: Optional[str] = None
         # The sections switched on (set_sections).
         self._shown: list[str] = [name for name in SECTION_ICONS if name not in PAGES]
-        self._show_layouts = True
+        self._show_layouts, self._show_settings = True, False
         self._show_tabs()                       # Layouts after the sections
 
         panel_layout = QVBoxLayout(self._panel)
@@ -1985,9 +1993,7 @@ class BlueprintDrawer(QWidget):
         # drawer would hand focus to its first widget that takes it, and F,
         # still held in game, then typed into a search box or jumped a list
         # to the entries starting with F (#523). Clicks work without focus.
-        for widget in self._panel.findChildren(QWidget):
-            if not isinstance(widget, DrawerSearch):
-                widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._keep_the_keyboard_off(self._panel)
 
         self._layout = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
         self._layout.setContentsMargins(0, 0, 0, 0)
@@ -2064,6 +2070,8 @@ class BlueprintDrawer(QWidget):
         self._draw_afresh()
         self.draw_cockpit()
         self._layouts_page.retranslate_ui()
+        if self._settings_page is not None:
+            self._settings_page.retranslate_ui()
         self.refresh_layouts()
         for window in self._detached.values():
             window.retranslate_ui()
@@ -2203,6 +2211,8 @@ class BlueprintDrawer(QWidget):
             for row in map(tree.topLevelItem, range(tree.topLevelItemCount())):
                 if is_heading(row):
                     row.setForeground(0, QColor(colors.accent))
+        if self._settings_page is not None:
+            self._settings_page.apply_colors(colors)
         for section in (*self._fed_sections, *self._cockpit.values()):
             section.apply_colors(colors)
 
@@ -2545,15 +2555,52 @@ class BlueprintDrawer(QWidget):
         if self._current not in self._handle.sections:
             self.close_drawer()
 
+    def set_show_settings(self, on: bool) -> None:
+        """Show the Settings tab after Layouts, or not."""
+        if on and self._settings_page is None:
+            self._make_settings_page()
+        self._show_settings = on
+        self._show_tabs()
+        if self._current not in self._handle.sections:
+            self.close_drawer()
+
+    def _make_settings_page(self) -> None:
+        """Only for those who switch the tab on: with it, each change of the
+        theme or Transparency styles a third more."""
+        # Imported here because both import this module.
+        from src.gui.overlay_tab_widgets import gear_icon
+        from src.gui.sco_settings import SettingsPage
+        page = self._settings_page = self._section_pages[SETTINGS_TAB] = SettingsPage()
+        page.apply_colors(self._colors)
+        self._sections.addWidget(page)
+        self._keep_the_keyboard_off(page)
+        self._handle.add_icon(SETTINGS_TAB, gear_icon())
+        self.settings_page_made.emit(page)
+
+    @staticmethod
+    def _keep_the_keyboard_off(part: QWidget) -> None:
+        """Nothing in *part* but a search box takes the focus."""
+        for widget in part.findChildren(QWidget):
+            if not isinstance(widget, DrawerSearch):
+                widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+
+    def refresh_settings_page(self) -> None:
+        """A setting was changed elsewhere: the Settings tab shows it."""
+        if self._settings_page is not None:
+            self._settings_page.refresh()
+
     def has_sections(self) -> bool:
-        """False when every section is switched off."""
-        return bool(self._shown)
+        """False when every section is switched off. The Settings tab counts
+        as one: the player who switches off the last of the others there still
+        needs it to get them back."""
+        return bool(self._shown) or self._show_settings
 
     def _show_tabs(self) -> None:
         """The tab bar shows the drawer's own sections switched on and not
-        detached, then Layouts."""
+        detached, then Layouts and Settings."""
         own = [name for name in self._shown if name not in self._detached]
-        self._handle.set_sections(own + ([LAYOUTS_TAB] if self._show_layouts else []))
+        last = zip(LAST_TABS, (self._show_layouts, self._show_settings))
+        self._handle.set_sections(own + [name for name, on in last if on])
 
     @property
     def position(self) -> str:
@@ -2891,6 +2938,12 @@ class BlueprintDrawer(QWidget):
     @property
     def info(self) -> InfoSection:
         return self._info
+
+    @property
+    def settings_page(self):
+        """The Settings tab (``sco_settings.SettingsPage``), or None while it
+        was never switched on."""
+        return self._settings_page
 
     @property
     def controls(self) -> ControlsSection:
@@ -3896,6 +3949,7 @@ class ScoOverlay(QObject):
             [name for name in SECTION_ICONS
              if on(AppSettings.SCO_DRAWER_SECTION_PREFIX + name)])
         self.drawer.set_show_layouts(on(AppSettings.SCO_DRAWER_SECTION_PREFIX + LAYOUTS_TAB))
+        self.drawer.set_show_settings(on(AppSettings.SCO_DRAWER_SECTION_PREFIX + SETTINGS_TAB))
         self.drawer.set_show_tags(on(AppSettings.SCO_ITEM_TAGS))
         self._minerals_on = self._show_drawer and on(
             AppSettings.SCO_DRAWER_SECTION_PREFIX + MINERALS)
@@ -4372,6 +4426,13 @@ class ScoOverlay(QObject):
                 return left
             window = QWidget.find(left) if left else None
         return 0
+
+    def window_behind_drawer(self) -> int:
+        """The window the drawer took the focus from: the game's, or the one of
+        whatever the player was in, 0 for none. What opens from the drawer over
+        the game (Set scan area) gives the focus back to it, asked for before
+        ``set_paused``, which has the drawer forget it."""
+        return self._game_behind(self.drawer) or self._focus_before_drawer
 
     def _let_the_presses_go(self) -> None:
         """The mouse button is up, or held for too long to wait for."""

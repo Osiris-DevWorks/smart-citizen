@@ -4922,6 +4922,10 @@
       "ht": "",
       "at": "Dispositions"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "Paramètres"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "Relâcher pour détacher"
@@ -6744,6 +6748,14 @@
       "ht": "",
       "at": "Passez d'une disposition enregistrée à l'autre"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "Paramètres"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "Modifiez les paramètres de la superposition en jeu"
+    },
     "place_drawer": {
       "ht": "",
       "at": "Ancré"
@@ -6791,6 +6803,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "Enregistrez et chargez des dispositions pour les onglets dans des fenêtres séparées."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "Modifiez les paramètres de la superposition et activez ou désactivez des onglets en jeu."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "Position du tiroir"
     },
     "item_tags": {
       "ht": "",

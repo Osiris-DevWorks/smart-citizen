@@ -1,0 +1,261 @@
+"""The drawer's Settings tab (5.0.0): the overlay's settings in game."""
+from __future__ import annotations
+
+import pytest
+from PyQt6.QtCore import Qt
+
+from src.gui.overlay_tab import CONTROLS_SWITCH, DRAWER_SECTION_PREFIX, SETTINGS_SWITCH
+from src.gui.sco_cockpit import PAGES
+from src.gui.sco_overlay import (
+    COCKPIT_FOR, LAYOUTS_TAB, SECTION_ICONS, SETTINGS_TAB, BlueprintDrawer, ScoOverlay,
+)
+from src.gui.sco_settings import SettingsPage
+from src.utils import safe_citizen as sc
+from src.utils.sco_scan_area import DEFAULT_AREA, ScanArea
+from src.utils.settings import AppSettings
+
+pytestmark = pytest.mark.unit
+
+SHIP = DRAWER_SECTION_PREFIX + "ship"
+
+
+@pytest.fixture
+def page(qapp, english_ui, tmp_profile):
+    made = SettingsPage()
+    yield made
+    made.deleteLater()
+
+
+@pytest.fixture
+def heard(page):
+    """What the page announces, in turn."""
+    said = []
+    page.changed.connect(lambda: said.append("changed"))
+    page.safe_citizen_changed.connect(lambda: said.append("safe"))
+    page.opacity_moved.connect(said.append)
+    return said
+
+
+# -- its place in the drawer ------------------------------------------------------------------
+
+def test_it_is_off_by_default_and_the_last_tab(qapp, tmp_profile):
+    assert not AppSettings.get_sco_option(SETTINGS_SWITCH)
+    drawer = BlueprintDrawer()
+    assert SETTINGS_TAB not in drawer._handle.sections
+    # Off, it costs nothing: its page would slow each change of the theme down.
+    assert drawer.settings_page is None
+    drawer.set_show_settings(True)
+    assert drawer.settings_page.voice.focusPolicy() == Qt.FocusPolicy.NoFocus       # as #523
+    assert drawer._handle.sections[-2:] == [LAYOUTS_TAB, SETTINGS_TAB]
+    drawer.open_section(SETTINGS_TAB)
+    assert drawer._sections.currentWidget() is drawer.settings_page
+    drawer.set_show_settings(False)
+    assert SETTINGS_TAB not in drawer._handle.sections and not drawer.is_open()
+
+
+def test_it_never_leaves_the_drawer_nor_reaches_a_tablet(qapp, tmp_profile):
+    """Anyone on the network can open the tablet's page."""
+    drawer = BlueprintDrawer()
+    drawer.set_show_settings(True)
+    assert SETTINGS_TAB not in drawer._handle.draggable
+    assert SETTINGS_TAB not in (*drawer.tablet_pages(), *drawer.cockpit_pages())
+
+
+def test_with_every_other_tab_off_the_drawer_stays(qapp, tmp_profile):
+    """Switched off in game, they can be switched on again there."""
+    overlay = ScoOverlay()
+    off = {DRAWER_SECTION_PREFIX + name: False for name in (*SECTION_ICONS, LAYOUTS_TAB)}
+    overlay.start()
+    try:
+        overlay.set_options({**off, SETTINGS_SWITCH: True})
+        assert overlay.drawer.isVisible() and overlay.drawer._handle.sections == [SETTINGS_TAB]
+        overlay.set_options({**off, SETTINGS_SWITCH: False})
+        assert not overlay.drawer.isVisible()
+    finally:
+        overlay.stop()
+
+
+# -- a change there ---------------------------------------------------------------------------
+
+def test_every_switch_it_has_saves_and_says_so(page, heard):
+    # What would take the tab away is not on it.
+    assert set(AppSettings.SCO_OPTION_SETTING) - set(page.switches) == {
+        AppSettings.SCO_DRAWER, SETTINGS_SWITCH}
+    for name, tick in page.switches.items():
+        before = AppSettings.get_sco_option(name)
+        tick.setChecked(not tick.isChecked())
+        if name != CONTROLS_SWITCH and name.removeprefix(DRAWER_SECTION_PREFIX) not in PAGES:
+            assert AppSettings.get_sco_option(name) is not before, name
+    assert heard == ["changed"] * len(page.switches)
+
+
+@pytest.mark.parametrize("name, choice, saved", [
+    ("result_place", "both", AppSettings.get_sco_result_place),
+    ("sound", "voice_uk_male", AppSettings.get_sco_alert_sound),
+    ("theme", "drake", AppSettings.get_sco_theme),
+    ("theme_not_in_ship", "odw", AppSettings.get_sco_theme_not_in_ship),
+    ("drawer_position", "top_left", AppSettings.get_sco_drawer_position),
+    ("label_size", "large", AppSettings.get_sco_label_size),
+])
+def test_every_list_saves_its_choice(page, heard, name, choice, saved):
+    picker = page.pickers[name]
+    picker.setCurrentIndex(picker.findData(choice))
+    assert saved() == choice and heard == ["changed"]
+
+
+@pytest.mark.parametrize("name, saved", [
+    ("advanced_telemetry", AppSettings.get_sco_advanced_telemetry),
+    ("theme_follow_ship", AppSettings.get_sco_theme_follow_ship),
+    ("scale_with_window", AppSettings.get_sco_scale_with_window),
+])
+def test_every_other_tick_saves(page, heard, name, saved):
+    page.ticks[name].setChecked(True)
+    assert saved() and heard == ["changed"]
+
+
+def test_transparency_shows_as_it_moves_and_saves_when_let_go(page, heard):
+    page.transparency.setSliderDown(True)
+    page.transparency.set_opacity(45)
+    assert heard == [45] and AppSettings.get_sco_panel_opacity() == 70
+    page.refresh()                                                    # must not pull it back
+    assert page.transparency.opacity() == 45 and page._percent.text() == "55%"
+    page.transparency.setSliderDown(False)                            # sends sliderReleased
+    assert AppSettings.get_sco_panel_opacity() == 45 and heard == [45, "changed"]
+
+
+def test_safe_citizens_settings_save(page, heard):
+    page.alerts[sc.FUEL].setChecked(False)
+    page.voice.setCurrentIndex(page.voice.findData("us_male"))
+    page.safe_citizen_on.setChecked(False)
+    assert not AppSettings.get_safe_citizen_alert_on(sc.FUEL)
+    assert AppSettings.get_safe_citizen_voice() == "us_male"
+    assert not AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON)
+    assert heard == ["safe"] * 3
+    assert not page.voice.isEnabled() and not page.alerts[sc.HULL].isEnabled()
+
+
+def test_showing_what_is_saved_announces_nothing(page, heard):
+    """Or a change made on the Overlay tab would come back from here."""
+    for name in ("alert_sound", SETTINGS_SWITCH, DRAWER_SECTION_PREFIX + "finder"):
+        AppSettings.set_sco_option(name, True)
+    AppSettings.set_sco_theme("rsi")
+    AppSettings.set_sco_panel_opacity(35)
+    AppSettings.set_safe_citizen_alert_on(sc.HULL, False)
+    page.refresh()
+    assert heard == [] and page.switches["alert_sound"].isChecked()
+    assert page.pickers["theme"].currentData() == "rsi" and page.transparency.opacity() == 35
+
+
+# -- how things stand -------------------------------------------------------------------------
+
+def test_a_tab_that_needs_telemetry_can_be_turned_off_but_not_on(page):
+    tick, note = page.switches[SHIP], page.notes[SHIP]
+    assert not tick.isEnabled() and note.text() == "Requires game telemetry"
+    assert not page.ticks["advanced_telemetry"].isEnabled()
+    AppSettings.set_sco_option(SHIP, True)
+    page.refresh()
+    assert tick.isEnabled() and tick.isChecked()
+    AppSettings.set_sco_read_telemetry(True)
+    AppSettings.set_sco_option(SHIP, False)
+    page.refresh()
+    assert tick.isEnabled() and note.isHidden()
+    assert page.notes[CONTROLS_SWITCH].text() == "Requires game controls"
+
+
+def test_the_tablet_tabs_take_the_place_of_the_tabs_they_replace(page):
+    def there(names):
+        return {not page.switches[DRAWER_SECTION_PREFIX + name].parentWidget().isHidden()
+                for name in names}
+
+    AppSettings.set_sco_read_telemetry(True)
+    page.refresh()
+    assert there(COCKPIT_FOR) == {True} and there(PAGES) == {False}
+    page.ticks["advanced_telemetry"].setChecked(True)
+    assert there(COCKPIT_FOR) == {False} and there(PAGES) == {True}
+
+
+def test_what_does_nothing_now_is_greyed_out(page):
+    page.switches[AppSettings.SCO_SCAN_DECODER].setChecked(False)
+    for widget in (page.set_area_btn, page.reset_area_btn, page.pickers["result_place"],
+                   page.pickers["label_size"], page.switches["alert_glow"]):
+        assert not widget.isEnabled()
+    page.switches[AppSettings.SCO_SCAN_DECODER].setChecked(True)
+    assert page.set_area_btn.isEnabled() and not page.reset_area_btn.isEnabled()
+    AppSettings.set_sco_scan_area(ScanArea(.1, .1, .2, .1))
+    page.refresh()
+    assert page.reset_area_btn.isEnabled()
+    page.switches[DRAWER_SECTION_PREFIX + "crafting"].setChecked(False)
+    assert not page.switches[AppSettings.SCO_ITEM_TAGS].isEnabled()
+
+
+# -- the main window between it and the other tabs --------------------------------------------
+
+@pytest.fixture
+def window(tmp_path, monkeypatch, english_ui):
+    from tests.gui_window import build_main_window, retire_main_window
+    made = build_main_window(tmp_path, monkeypatch, AppSettings.UI_MODE_ADVANCED)
+    made.overlay_tab._checks[SETTINGS_SWITCH].setChecked(True)
+    made._ready_sco_overlay()
+    made._apply_sco_options()
+    yield made
+    retire_main_window(made)
+
+
+def test_it_and_the_other_tabs_follow_each_other(window):
+    overlay, tab, safe = window._sco_overlay, window.overlay_tab, window.safe_citizen_tab
+    page, finder = overlay.drawer.settings_page, DRAWER_SECTION_PREFIX + "finder"
+    page.switches[finder].setChecked(True)
+    page.pickers["theme"].setCurrentIndex(page.pickers["theme"].findData("rsi"))
+    page.pickers["label_size"].setCurrentIndex(0)
+    page.ticks["scale_with_window"].setChecked(True)
+    page.transparency.set_opacity(50)
+    assert "finder" in overlay.drawer._handle.sections and overlay.theme_shown() == "rsi"
+    assert overlay.drawer.scale_with_window
+    assert tab._checks[finder].isChecked() and tab._theme_combo.currentData() == "rsi"
+    assert tab._size_combo.currentData() == "small" and tab._scale_with_window.isChecked()
+    assert tab._transparency_slider.opacity() == 50
+    page.alerts[sc.HULL].setChecked(False)
+    page.voice.setCurrentIndex(page.voice.findData("us_female"))
+    assert not safe._ticks["alert_hull"].isChecked() and safe.voice.currentData() == "us_female"
+    assert window._safe_citizen.player.voice == "us_female"
+    # And the other way.
+    tab._checks[finder].setChecked(False)
+    assert not page.switches[finder].isChecked()
+    safe._ticks["alert_hull"].setChecked(True)
+    assert page.alerts[sc.HULL].isChecked()
+
+
+def test_the_drawer_follows_transparency_while_it_is_dragged(window):
+    drawer = window._sco_overlay.drawer
+    before, slider = drawer._alpha, drawer.settings_page.transparency
+    slider.setSliderDown(True)
+    slider.set_opacity(20)
+    assert drawer._alpha < before and AppSettings.get_sco_panel_opacity() == 70
+
+
+def test_the_scan_areas_two_buttons(window):
+    page, asked = window._sco_overlay.drawer.settings_page, []
+    window._make_scan_area_picker = lambda: asked.append("the box")      # and none opens
+    page.set_area_btn.click()
+    assert asked == ["the box"]
+    window._save_sco_scan_area(ScanArea(.1, .1, .2, .1))
+    assert page.reset_area_btn.isEnabled()
+    page.reset_area_btn.click()
+    assert AppSettings.get_sco_scan_area() == DEFAULT_AREA and not page.reset_area_btn.isEnabled()
+    # Who gets the focus back: whatever the drawer took it from, a game or not.
+    assert window._sco_overlay.window_behind_drawer() == 0
+    window._sco_overlay._focus_before_drawer = 4242
+    assert window._sco_overlay.window_behind_drawer() == 4242
+
+
+def test_the_overlay_tab_only_shows_what_changed_there(window):
+    """refresh_settings saves nothing and announces nothing, or each change would go round."""
+    tab, said = window.overlay_tab, []
+    tab.options_changed.connect(lambda: said.append("options"))
+    tab.panel_opacity_changed.connect(said.append)
+    AppSettings.set_sco_alert_sound("asterisk")
+    AppSettings.set_sco_panel_opacity(35)
+    AppSettings.set_sco_theme_follow_ship(True)
+    tab.refresh_settings()
+    assert said == [] and tab._sound_combo.currentData() == "asterisk"
+    assert tab._transparency_value.text() == "65%" and tab._not_in_ship_combo.isEnabled()

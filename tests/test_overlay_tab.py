@@ -16,8 +16,8 @@ pytestmark = pytest.mark.unit
 
 # The drawer tabs new in 4.0.0 start off; 3.0.1's stay on.
 NEW_IN_4_0_0 = ("finder", "commodity", "ship", "player", "info")
-# So does Controls (4.1.0), until Enable game controls turns it on.
-OFF_BY_DEFAULT = NEW_IN_4_0_0 + ("controls",)
+# So does Controls (4.1.0), until Enable game controls turns it on, and Settings (5.0.0).
+OFF_BY_DEFAULT = NEW_IN_4_0_0 + ("controls", "settings")
 FROM_3_0_1 = ("minerals", "crafting")
 # Layouts (#631) was always shown before its switch (#646), so it starts on. So do
 # the cockpit's pages (4.1.0), which show with Enable tablet tabs on overlay on.
@@ -651,7 +651,8 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
     got = {}
     overlay = SimpleNamespace(
         set_options=lambda options: got.setdefault("options", options),
-        drawer=SimpleNamespace(set_position=lambda p: got.setdefault("position", p),
+        drawer=SimpleNamespace(refresh_settings_page=lambda: None,
+                               set_position=lambda p: got.setdefault("position", p),
                                set_own_screen=lambda key: got.setdefault("screen", key),
                                set_hidden_readings=lambda h: got.setdefault("readings", h),
                                set_controls_allowed=lambda *on: got.setdefault("controls", on)),

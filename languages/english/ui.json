@@ -4686,6 +4686,10 @@
       "ht": "Layouts",
       "at": ""
     },
+    "section_settings": {
+      "ht": "Settings",
+      "at": ""
+    },
     "drop_to_detach": {
       "ht": "Drop to detach",
       "at": ""
@@ -6508,6 +6512,14 @@
       "ht": "Switch between your saved layouts",
       "at": ""
     },
+    "drawer_settings": {
+      "ht": "Settings",
+      "at": ""
+    },
+    "drawer_settings_about": {
+      "ht": "Change overlay settings in game",
+      "at": ""
+    },
     "place_drawer": {
       "ht": "Docked",
       "at": ""
@@ -6554,6 +6566,14 @@
     },
     "drawer_layouts_hint": {
       "ht": "Save and load layouts for tabs in separate windows.",
+      "at": ""
+    },
+    "drawer_settings_hint": {
+      "ht": "Change overlay settings and turn tabs on or off in game.",
+      "at": ""
+    },
+    "drawer_position": {
+      "ht": "Drawer position",
       "at": ""
     },
     "item_tags": {

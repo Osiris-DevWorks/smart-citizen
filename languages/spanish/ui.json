@@ -4922,6 +4922,10 @@
       "ht": "",
       "at": "Diseños"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "Ajustes"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "Suelta para separar"
@@ -6744,6 +6748,14 @@
       "ht": "",
       "at": "Cambia entre tus diseños guardados"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "Ajustes"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "Cambia los ajustes de la superposición en el juego"
+    },
     "place_drawer": {
       "ht": "",
       "at": "Acoplada"
@@ -6791,6 +6803,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "Guarda y carga diseños para las pestañas en ventanas separadas."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "Cambia los ajustes de la superposición y activa o desactiva pestañas en el juego."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "Posición del cajón"
     },
     "item_tags": {
       "ht": "",

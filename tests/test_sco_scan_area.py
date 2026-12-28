@@ -1081,10 +1081,10 @@ def window(monkeypatch):
         return pickers[-1][0]
 
     monkeypatch.setattr(picker_module, "ScanAreaPicker", make)
-    me = MagicMock(_scan_area_picker=None, _close_committed=False)
+    me = MagicMock(_scan_area_picker=None, _scan_area_from=None, _close_committed=False)
     me.screen.return_value = desktop
-    for name in ("_set_sco_scan_area", "_save_sco_scan_area", "_reset_sco_scan_area",
-                 "_on_scan_area_closed"):
+    for name in ("_set_sco_scan_area", "_set_sco_scan_area_from_drawer", "_make_scan_area_picker",
+                 "_save_sco_scan_area", "_reset_sco_scan_area", "_on_scan_area_closed"):
         setattr(me, name, getattr(MainWindow, name).__get__(me))
     me.game, me.desktop, me.pickers = game, desktop, pickers
     return me
@@ -1111,6 +1111,29 @@ def test_this_window_steps_behind_a_game_it_covers(window, monkeypatch):
     monkeypatch.setattr("src.gui.game_screen.running_game_screen", lambda: None)
     window._set_sco_scan_area()                                       # no game behind it
     window.lower.assert_called_once_with()
+
+
+def test_from_the_drawer_the_game_gets_the_focus_back(window, monkeypatch):
+    """The drawer's Settings tab (5.0.0). The box shows before the drawer goes, or Windows would
+    hand the focus to the game in between, and this window stays where it is."""
+    given, order, overlay = [], [], window._sco_overlay
+    monkeypatch.setattr("src.gui.main_window.give_focus_back", given.append)
+    window.screen.return_value = window.game
+    overlay.window_behind_drawer.side_effect = lambda: order.append("asked") or 77
+    overlay.set_paused.side_effect = lambda on: order.append(("paused", on))
+    made = window._make_scan_area_picker
+    window._make_scan_area_picker = lambda: made() and (
+        setattr(window._scan_area_picker.begin, "side_effect", lambda: order.append("box")) or True)
+    window._set_sco_scan_area_from_drawer()
+    assert order == ["asked", "box", ("paused", True)]
+    window._on_scan_area_closed()
+    assert order[-1] == ("paused", False) and given == [77]
+    for moved in (window.lower, window.raise_, window.activateWindow):
+        moved.assert_not_called()
+    window._set_sco_scan_area()                                       # the Overlay tab's button
+    window._on_scan_area_closed()
+    assert given == [77]
+    window.raise_.assert_called_once_with()
 
 
 def test_saving_reaches_the_settings_the_overlay_and_the_tab(window):

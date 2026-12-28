@@ -28,10 +28,10 @@ from src.gui.sco_detach import across_from_drawer, layouts_icon
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     ALERT_COLOR, ALERT_TEXT_SCALE, DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, DRAWER_SIDE_LENGTH,
-    DRAWER_TOP_BOTTOM_LENGTH, LABEL_SIZE_SCALE, LAYOUTS_TAB, LEFT, MINERALS, MINERALS_MODES,
-    RIGHT, SALVAGE,
-    SAMPLE_SIGNATURE, SECTION_ICONS, TOP, LastScan, OverlayColors, SectionTabBar, drawer_edge,
-    drawer_panel_style, format_matches, kind_name, panel_alpha,
+    DRAWER_TOP_BOTTOM_LENGTH, LABEL_SIZE_SCALE, LAST_TABS, LAYOUTS_TAB, LEFT, MINERALS,
+    MINERALS_MODES, RIGHT, SALVAGE, SAMPLE_SIGNATURE, SECTION_ICONS, SETTINGS_TAB, TOP, LastScan,
+    OverlayColors, SectionTabBar, drawer_edge, drawer_panel_style, format_matches, kind_name,
+    panel_alpha,
 )
 from src.gui.sco_preview import PictureDrawer
 from src.gui.tab_pieces import RowButton
@@ -102,7 +102,8 @@ def gear_icon() -> QPainterPath:
     return path
 
 
-ROW_ICONS = {**SECTION_ICONS, "layouts": layouts_icon, "scan": scan_icon, "drawer": drawer_icon,
+ROW_ICONS = {**SECTION_ICONS, LAYOUTS_TAB: layouts_icon, SETTINGS_TAB: gear_icon,
+             "scan": scan_icon, "drawer": drawer_icon,
              "owned": owned_icon, "gear": gear_icon}
 
 
@@ -177,7 +178,8 @@ class ScreenPicture(QWidget):
         # The drawer's own tab bar, which only lends its painting.
         self._bar = SectionTabBar(self)
         self._bar.hide()
-        self._bar.add_icon(LAYOUTS_TAB, layouts_icon())
+        for name in LAST_TABS:
+            self._bar.add_icon(name, ROW_ICONS[name]())
         # So does what shows a scan's result on the Minerals tab, in a frame with
         # the drawer's look.
         self._frame = QFrame(self)

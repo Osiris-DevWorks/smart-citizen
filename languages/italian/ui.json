@@ -4922,6 +4922,10 @@
       "ht": "",
       "at": "Layout"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "Impostazioni"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "Rilascia per staccare"
@@ -6744,6 +6748,14 @@
       "ht": "",
       "at": "Passa da un layout salvato all'altro"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "Impostazioni"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "Cambia le impostazioni dell'overlay in gioco"
+    },
     "place_drawer": {
       "ht": "",
       "at": "Agganciata"
@@ -6791,6 +6803,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "Salva e carica i layout per le schede in finestre separate."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "Cambia le impostazioni dell'overlay e attiva o disattiva le schede in gioco."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "Posizione del cassetto"
     },
     "item_tags": {
       "ht": "",

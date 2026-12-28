@@ -4922,6 +4922,10 @@
       "ht": "",
       "at": "Düzenler"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "Ayarlar"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "Ayırmak için bırak"
@@ -6744,6 +6748,14 @@
       "ht": "",
       "at": "Kayıtlı düzenleriniz arasında geçiş yapın"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "Ayarlar"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "Katman ayarlarını oyunda değiştirin"
+    },
     "place_drawer": {
       "ht": "",
       "at": "Yerleşik"
@@ -6791,6 +6803,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "Ayrı pencerelerdeki sekmeler için düzenleri kaydedin ve yükleyin."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "Katman ayarlarını oyunda değiştirin, sekmeleri açın veya kapatın."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "Çekmece konumu"
     },
     "item_tags": {
       "ht": "",

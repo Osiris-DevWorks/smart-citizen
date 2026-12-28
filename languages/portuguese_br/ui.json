@@ -4922,6 +4922,10 @@
       "ht": "",
       "at": "Layouts"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "Configurações"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "Solte para destacar"
@@ -6744,6 +6748,14 @@
       "ht": "",
       "at": "Alterne entre seus layouts salvos"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "Configurações"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "Altere as configurações da sobreposição no jogo"
+    },
     "place_drawer": {
       "ht": "",
       "at": "Encaixada"
@@ -6791,6 +6803,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "Salve e carregue layouts para abas em janelas separadas."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "Altere as configurações da sobreposição e ligue ou desligue abas no jogo."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "Posição da gaveta"
     },
     "item_tags": {
       "ht": "",

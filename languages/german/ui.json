@@ -4922,6 +4922,10 @@
       "ht": "",
       "at": "Layouts"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "Einstellungen"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "Loslassen zum Abtrennen"
@@ -6744,6 +6748,14 @@
       "ht": "",
       "at": "Zwischen deinen gespeicherten Layouts wechseln"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "Einstellungen"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "Overlay-Einstellungen im Spiel ändern"
+    },
     "place_drawer": {
       "ht": "",
       "at": "Angedockt"
@@ -6791,6 +6803,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "Layouts für Tabs in eigenen Fenstern speichern und laden."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "Overlay-Einstellungen im Spiel ändern und Tabs ein- oder ausschalten."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "Position der Schublade"
     },
     "item_tags": {
       "ht": "",
