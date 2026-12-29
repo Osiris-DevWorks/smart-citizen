@@ -65,11 +65,11 @@ from typing import Callable, Optional
 from PyQt6 import sip
 from PyQt6.QtCore import (
     QEvent, QObject, QPoint, QPointF, QRect, QRectF, QRunnable, QSize, Qt, QThreadPool,
-    QTimer, QVariantAnimation, pyqtSignal,
+    QTimer, QUrl, QVariantAnimation, pyqtSignal,
 )
 from PyQt6.QtGui import (
-    QColor, QFont, QGuiApplication, QImage, QMouseEvent, QPainter, QPainterPath, QPalette, QPen,
-    QScreen, QTransform,
+    QBrush, QColor, QDesktopServices, QFont, QGuiApplication, QImage, QMouseEvent, QPainter,
+    QPainterPath, QPalette, QPen, QScreen, QTransform,
 )
 from PyQt6.QtWidgets import (
     QWIDGETSIZE_MAX, QApplication, QBoxLayout, QButtonGroup, QCheckBox, QComboBox, QFrame,
@@ -124,7 +124,8 @@ from src.utils.sco_scale import scaled_css, scaled_px
 from src.utils.sco_scan_area import DEFAULT_AREA, SCAN_REGION, ScanArea
 from src.utils.settings import AppSettings
 from src.utils.uex_shops import (
-    PENDING, UEX_SITE, UNKNOWN, Here, ShopData, ShopLocation, nearest_first, wanted_pairs,
+    PENDING, UEX_SITE, UNKNOWN, Here, ItemMatch, ShopData, ShopLocation, market_average,
+    market_listings, market_range, market_url, nearest_first, wanted_pairs,
 )
 
 logger = logging.getLogger(__name__)
@@ -193,6 +194,12 @@ ALERTS = ("glow", "flash", "color", "bigger", "sound")
 # reads on the label's navy whatever the theme (the Light theme's accent, the
 # glow's colour, is a dark blue).
 ALERT_COLOR = "#5CFF8A"
+# The Item Finder's player-market lines (#765): amber, as Battlestations marks
+# parts only players sell, darker on a light theme so it still reads.
+MARKET_COLOR = "#E8B04F"
+MARKET_COLOR_ON_LIGHT = "#8A5A00"
+# A finder row that opens a web page when clicked (Find on UEX) holds it here.
+FINDER_LINK_ROLE = Qt.ItemDataRole.UserRole + 1
 # The flash when a watched target is first read: this many on/off toggles,
 # this far apart (three flashes, as NumberWatcher does), then steady.
 FLASH_TOGGLES = 6
@@ -2205,6 +2212,8 @@ class BlueprintDrawer(QWidget):
                     row.setForeground(0, QColor(colors.accent))
         for section in (*self._fed_sections, *self._cockpit.values()):
             section.apply_colors(colors)
+        if getattr(self, "_finder_tree", None) is not None:
+            self._render_finder()   # the market lines' colours (#765)
 
     def set_panel_alpha(self, alpha: int) -> None:
         """The Overlay tab's Transparency (#634), as an alpha: the panel's
@@ -2527,7 +2536,17 @@ class BlueprintDrawer(QWidget):
         tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         tree.setItemDelegate(WrappingRowDelegate(tree))
         tree.itemExpanded.connect(self._ask_finder_distances)
+        # A mouse click only: a tablet's tap sends itemClicked, and must not
+        # open a browser on the game's PC.
+        tree.clicked.connect(lambda index, t=tree: self._open_finder_link(t.itemFromIndex(index)))
         return tree
+
+    @staticmethod
+    def _open_finder_link(item: Optional[QTreeWidgetItem]) -> None:
+        """Find on UEX (#765): open the item's UEX marketplace search."""
+        url = item.data(0, FINDER_LINK_ROLE) if item is not None else None
+        if url:
+            QDesktopServices.openUrl(QUrl(url))
 
     def set_sections(self, shown) -> None:
         """Show only the sections (``SECTION_ICONS`` names) in *shown*."""
@@ -3540,8 +3559,10 @@ class BlueprintDrawer(QWidget):
             tree.addTopLevelItem(QTreeWidgetItem([tr("sco.finder_none")]))
             return
         for match in matches:
-            node = QTreeWidgetItem([tr("sco.finder_item", item=match.name,
-                                       count=len(match.locations))])
+            # An item only players sell has no shops to count (#765).
+            node = QTreeWidgetItem([
+                tr("sco.finder_item", item=match.name, count=len(match.locations))
+                if match.locations else tr("sco.finder_market_only", item=match.name)])
             if match.ship:
                 # A ship opens to Buy and Rent, each by star system (#633).
                 buys = [loc for loc in match.locations if not loc.rent]
@@ -3558,8 +3579,15 @@ class BlueprintDrawer(QWidget):
                     node.addChild(group)
                 node.setToolTip(0, "\n".join(lines))
             else:
-                node.setToolTip(0, "\n".join((match.name, self._price_range(match.locations))))
-                self._add_shops(node, match.locations, nearest)
+                lines = [match.name]
+                if match.locations:
+                    lines.append(self._price_range(match.locations))
+                    self._add_shops(node, match.locations, nearest)
+                if match.market:
+                    lines.append(tr("sco.finder_market_average",
+                                    price=f"{market_average(match.market):,.0f}"))
+                    self._add_market(node, match)
+                node.setToolTip(0, "\n".join(lines))
             node.setData(0, Qt.ItemDataRole.UserRole, match)
             tree.addTopLevelItem(node)
         for i in range(tree.topLevelItemCount()):
@@ -3609,6 +3637,45 @@ class BlueprintDrawer(QWidget):
                 child.setToolTip(0, self._shop_tooltip(loc, ship))
                 sys_node.addChild(child)
             parent.addChild(sys_node)
+
+    def _add_market(self, parent: QTreeWidgetItem, match: ItemMatch) -> None:
+        """An item's player market (#765): its average across the quality
+        tiers and their range, each tier in the tooltip, then Find on UEX."""
+        tiers = match.market
+        group = QTreeWidgetItem([tr("sco.finder_market_group",
+                                    listings=self._listings_text(market_listings(tiers)))])
+        rows = [group, QTreeWidgetItem([tr("sco.finder_market_average",
+                                           price=f"{market_average(tiers):,.0f}")])]
+        low, high = market_range(tiers)
+        if low != high:
+            rows.append(QTreeWidgetItem([tr("sco.finder_price_range",
+                                            low=f"{low:,.0f}", high=f"{high:,.0f}")]))
+        tip = "\n".join([tr("sco.finder_market_tip", item=match.name)] + [
+            tr("sco.finder_market_tier", tier=t.tier, price=f"{t.price:,.0f}",
+               listings=self._listings_text(t.listings)) for t in tiers])
+        light = QColor(self._colors.background).lightness() > 128
+        brush = QBrush(QColor(MARKET_COLOR_ON_LIGHT if light else MARKET_COLOR))
+        for row in rows:
+            row.setForeground(0, brush)
+            row.setToolTip(0, tip)
+        link = QTreeWidgetItem([tr("sco.finder_find_on_uex")])
+        link.setData(0, FINDER_LINK_ROLE, market_url(match.name))
+        link.setForeground(0, QBrush(QColor(self._colors.accent)))
+        font = link.font(0)
+        font.setUnderline(True)
+        link.setFont(0, font)
+        link.setToolTip(0, tr("sco.finder_find_on_uex_tip"))
+        group.addChildren([*rows[1:], link])
+        parent.addChild(group)
+
+    @staticmethod
+    def _listings_text(count: int) -> str:
+        """How many live listings, or that the price is a 30-day average."""
+        if count <= 0:
+            return tr("sco.finder_listings_none")
+        if count == 1:
+            return tr("sco.finder_listings_one")
+        return tr("sco.finder_listings", count=f"{count:,}")
 
     @staticmethod
     def _price_range(locations) -> str:

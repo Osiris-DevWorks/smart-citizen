@@ -4596,7 +4596,7 @@
     },
     "finder_source": {
       "ht": "",
-      "at": "Shopdaten von {site}, von Spielern gemeldet. Aktualisiert {updated}."
+      "at": "Shop- und Marktdaten von {site}, von Spielern gemeldet. Aktualisiert {updated}."
     },
     "finder_offline": {
       "ht": "",
@@ -4604,7 +4604,7 @@
     },
     "finder_none": {
       "ht": "",
-      "at": "Kein bekannter Shop verkauft oder vermietet etwas mit diesem Namen."
+      "at": "Nichts mit diesem Namen wird in einem Shop verkauft oder vermietet oder auf dem Spielermarkt angeboten."
     },
     "finder_item": {
       "ht": "",
@@ -4677,6 +4677,46 @@
     "finder_location_distance": {
       "ht": "",
       "at": "{shop}, {place}: {price} aUEC · {distance}"
+    },
+    "finder_market_group": {
+      "ht": "",
+      "at": "Spielermarkt ({listings})"
+    },
+    "finder_listings": {
+      "ht": "",
+      "at": "{count} Angebote"
+    },
+    "finder_listings_one": {
+      "ht": "",
+      "at": "1 Angebot"
+    },
+    "finder_listings_none": {
+      "ht": "",
+      "at": "30-Tage-Durchschnitt"
+    },
+    "finder_market_average": {
+      "ht": "",
+      "at": "Durchschnitt {price} aUEC"
+    },
+    "finder_market_only": {
+      "ht": "",
+      "at": "{item} (Spielermarkt)"
+    },
+    "finder_market_tier": {
+      "ht": "",
+      "at": "Qualität {tier}: {price} aUEC ({listings})"
+    },
+    "finder_market_tip": {
+      "ht": "",
+      "at": "{item}, Spielermarkt"
+    },
+    "finder_find_on_uex": {
+      "ht": "",
+      "at": "Auf UEX suchen"
+    },
+    "finder_find_on_uex_tip": {
+      "ht": "",
+      "at": "Öffnet den UEX-Marktplatz in deinem Browser."
     },
     "section_finder": {
       "ht": "",
