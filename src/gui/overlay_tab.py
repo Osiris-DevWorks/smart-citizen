@@ -1391,8 +1391,8 @@ class OverlayTab(QWidget):
         # picture's circles.
         self._screen_label = QLabel()
         self._screen_combo = RowPicker()
-        self._screen_combo.currentIndexChanged.connect(lambda index: self._save_pick(
-            AppSettings.set_sco_drawer_screen, self._screen_combo.itemData(index)))
+        self._screen_combo.currentIndexChanged.connect(self._on_screen_picked)
+        self._screen_combo.activated.connect(self._on_screen_picked)
         _add_setting(settings, 3, self._screen_label, self._screen_combo)
         self._build_size_block(settings, 3)
         self._build_hotkey_row(settings, 4)
@@ -2073,7 +2073,7 @@ class OverlayTab(QWidget):
         row = QHBoxLayout()
         self._arrange_on_label, self._arrange_as_label = QLabel(), QLabel()
         self._arrange_screen_combo = RowPicker()
-        self._arrange_screen_combo.currentIndexChanged.connect(self._on_arrange_screen_picked)
+        self._arrange_screen_combo.activated.connect(self._on_arrange_screen_picked)
         self._arrange_mode_combo = RowPicker()
         for mode in AppSettings.SCO_ARRANGE_MODES:
             self._arrange_mode_combo.addItem("", mode)
@@ -2119,7 +2119,16 @@ class OverlayTab(QWidget):
                     combo.setCurrentIndex(combo.count() - 1)
             combo.blockSignals(False)
 
+    def _on_screen_picked(self, index: int) -> None:
+        """Save the drawer's screen, if it is another one. A saved monitor that is
+        gone reads as the game's screen, so picking that one changes nothing in
+        the list, but it is how to let go of the monitor (``activated``)."""
+        monitor = self._screen_combo.itemData(index)
+        if monitor != AppSettings.get_sco_drawer_screen():
+            self._save_pick(AppSettings.set_sco_drawer_screen, monitor)
+
     def _on_arrange_screen_picked(self, index: int) -> None:
+        """Save Arrange's, on ``activated`` for the same reason."""
         AppSettings.set_sco_arrange_screen(self._arrange_screen_combo.itemData(index) or "")
 
     def refresh_layouts(self) -> None:

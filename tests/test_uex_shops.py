@@ -13,8 +13,10 @@ import pytest
 
 from src.utils import uex_shops
 from src.utils.uex_shops import (
-    MAX_AGE_S, PRICES_URL, SHIP_BUY_TERMINALS_URL, SHIP_BUY_URL, SHIP_RENT_TERMINALS_URL,
-    SHIP_RENT_URL, TERMINALS_URL, build_shop_data, default_opener, load_shop_data, read_cache,
+    MARKET_URL, MAX_AGE_S, PRICES_URL, SHIP_BUY_TERMINALS_URL, SHIP_BUY_URL,
+    SHIP_RENT_TERMINALS_URL, SHIP_RENT_URL, TERMINALS_URL, MarketTier, build_shop_data,
+    default_opener, load_shop_data, market_average, market_listings, market_range, market_url,
+    read_cache,
 )
 
 NOW = 1_800_000_000.0
@@ -83,12 +85,34 @@ SHIP_RENTS = [
 ]
 
 
-def _data():
-    return build_shop_data(PRICES, TERMINALS + SHIP_TERMINALS, NOW, SHIP_BUYS, SHIP_RENTS)
+def _market(item, name, tier, avg, listings, *, operation="sell", currency="UEC", **more):
+    """A row of UEX's marketplace_prices_averages_all, as read on 2026-12-26 (#765)."""
+    return {"id_item": item, "item_name": name, "quality_tier": tier,
+            "operation": operation, "currency": currency, "unit": "unit",
+            "listings_count": listings, "price_avg": str(avg), "price_avg_week": str(avg),
+            "price_avg_month": str(avg), "game_version": "5.0.0", **more}
+
+
+MARKET = [
+    _market(10, 'P4-AR "Warhawk" Rifle', 0, 6000, 2),
+    _market(30, "NDB-30 Repeater", 0, 763200, 20),
+    _market(30, "NDB-30 Repeater", 2, 375000, 6),
+    _market(30, "NDB-30 Repeater", 7, 36000000, 3),
+    _market(30, "NDB-30 Repeater", 1, 485714, 0),
+    _market(30, "NDB-30 Repeater", 2, 999999, 9, operation="buy"),  # a sell row wins
+    _market(31, "Wanted Only", 0, 1000, 1, operation="buy"),        # no sell row: stands in
+    _market(32, "Paid In Wiffle", 0, 5, 1, currency="WIF"),          # not aUEC
+    _market(33, "No Price", 0, 0, 1),
+]
+
+
+def _data(market=MARKET):
+    return build_shop_data(PRICES, TERMINALS + SHIP_TERMINALS, NOW, SHIP_BUYS, SHIP_RENTS,
+                           market)
 
 
 def test_only_live_shops_and_buy_prices_are_kept():
-    data = _data()
+    data = _data(market=())
     assert set(data.items) == {10, 11}
     assert set(data.terminals) == {1, 2, 3, 20, 21, 22}
     assert [t for t, _, _ in data.prices[11]] == [2]
@@ -161,7 +185,7 @@ def _opener(calls, *, fail=False):
             raise OSError("no network")
         rows = {TERMINALS_URL: TERMINALS, SHIP_BUY_TERMINALS_URL: SHIP_TERMINALS[:1],
                 SHIP_RENT_TERMINALS_URL: SHIP_TERMINALS[1:], PRICES_URL: PRICES,
-                SHIP_BUY_URL: SHIP_BUYS, SHIP_RENT_URL: SHIP_RENTS}[url]
+                SHIP_BUY_URL: SHIP_BUYS, SHIP_RENT_URL: SHIP_RENTS, MARKET_URL: MARKET}[url]
         return json.dumps({"status": "ok", "data": rows}).encode()
     return open_url
 
@@ -172,8 +196,9 @@ def test_a_fetch_is_saved_and_a_fresh_cache_is_used_without_asking(tmp_path):
     data, error = load_shop_data(cache, _opener(calls), now=NOW)
     assert error == "" and calls == [TERMINALS_URL, SHIP_BUY_TERMINALS_URL,
                                      SHIP_RENT_TERMINALS_URL, PRICES_URL, SHIP_BUY_URL,
-                                     SHIP_RENT_URL]
+                                     SHIP_RENT_URL, MARKET_URL]
     assert read_cache(cache).prices == data.prices
+    assert read_cache(cache).market == data.market and data.market
     assert read_cache(cache).ship_prices == data.ship_prices
     assert read_cache(cache).search("cutlass") == data.search("cutlass")
     calls.clear()
@@ -291,3 +316,71 @@ def test_nearest_first_puts_your_place_first_then_by_gm_then_the_unknown():
         match.locations, here, pending)]
     # (with no distance either way, cheapest first).
     assert rows[-2:] == [(278, uex_shops.PENDING), (316, uex_shops.UNKNOWN)]
+
+
+# The player market (#765).
+
+def test_market_tiers_keep_aUEC_sell_averages_by_tier():
+    data = _data()
+    assert data.market[30] == [(0, 763200, 20), (1, 485714, 0), (2, 375000, 6),
+                               (7, 36000000, 3)]
+    assert data.market[31] == [(0, 1000, 1)]
+    assert 32 not in data.market and 33 not in data.market
+
+
+def test_items_only_players_sell_are_found_with_no_shops():
+    matches, total = _data().search("ndb")
+    assert total == 1
+    ndb = matches[0]
+    assert ndb.name == "NDB-30 Repeater" and ndb.locations == () and not ndb.ship
+    assert [t.tier for t in ndb.market] == [0, 1, 2, 7]
+
+
+def test_a_shop_item_carries_its_market_tiers_too():
+    rifle = _data().search("warhawk")[0][0]
+    assert rifle.locations and rifle.market == (MarketTier(0, 6000, 2),)
+
+
+def test_ships_have_no_market():
+    assert _data().search("cutlass")[0][0].market == ()
+
+
+def test_the_average_counts_each_tier_once_per_listing_and_at_least_once():
+    tiers = [MarketTier(0, 100, 3), MarketTier(1, 1000, 0)]
+    assert market_average(tiers) == round((100 * 3 + 1000) / 4)
+    assert market_average([]) is None
+    assert market_range(tiers) == (100, 1000) and market_range([]) is None
+    assert market_listings(tiers) == 3
+
+
+def test_the_week_or_month_average_stands_in_for_a_missing_overall_one():
+    row = _market(40, "Only Weekly", 0, 0, 1)
+    row.update(price_avg=None, price_avg_month="0", price_avg_week="250")
+    assert _data([row]).market[40] == [(0, 250, 1)]
+
+
+def test_find_on_uex_searches_the_marketplace_for_the_name():
+    assert market_url('P4-AR "Warhawk" Rifle') == (
+        "https://uexcorp.space/marketplace/home/?search=P4-AR%20%22Warhawk%22%20Rifle&type=item")
+
+
+def test_shops_still_load_when_the_market_cannot(tmp_path):
+    cache = tmp_path / "uex_shops.json"
+    shops = _opener([])
+
+    def no_market(url):
+        if url == MARKET_URL:
+            raise OSError("market down")
+        return shops(url)
+    data, error = load_shop_data(cache, no_market, now=NOW)
+    assert error == "" and data.prices and data.market == {}
+
+
+def test_a_cache_from_before_the_market_is_fetched_again(tmp_path):
+    cache = tmp_path / "uex_shops.json"
+    load_shop_data(cache, _opener([]), now=NOW)
+    raw = json.loads(cache.read_text(encoding="utf-8"))
+    raw["version"] = 2
+    del raw["market"]
+    cache.write_text(json.dumps(raw), encoding="utf-8")
+    assert read_cache(cache) is None
