@@ -67,6 +67,13 @@ def _height(part: Part, width: int) -> int:
     return max(part.sizeHint().height(), part.minimumSize().height())
 
 
+def _least_height(part: QWidget, width: int) -> int:
+    """As low as *part* gets, *width* wide."""
+    if part.hasHeightForWidth():
+        return part.layout().minimumHeightForWidth(width)
+    return max(part.minimumSizeHint().height(), part.minimumHeight())
+
+
 def _span(sizes: Iterable[int], gap: int) -> int:
     """What *sizes* take side by side, or under each other, with *gap* between."""
     sizes = list(sizes)
@@ -379,9 +386,10 @@ class Columns(Plan):
 
     *columns* are pairs: how wide a column is in a page of some width, or None for
     the one that gets the rest, and its parts. One of the *growing* takes the height
-    its column has left, and what comes after ``None`` in a column is at its bottom.
-    Parts in *away* do not show. With too little height the *squeezes* are done, one
-    after the other until it is enough, and then the parts go in *lower* columns."""
+    its column has left, down to the least it can do with. What comes after ``None``
+    in a column is at its bottom, and parts in *away* do not show. With too little
+    height the *squeezes* are done, one after the other until it is enough, and then
+    the parts go in *lower* columns."""
 
     def __init__(self, page: QWidget,
                  columns: Sequence[tuple[Optional[Callable[[int], int]],
@@ -405,10 +413,14 @@ class Columns(Plan):
 
     def _columns_in(self, columns: Sequence, width: int
                     ) -> list[tuple[int, list[tuple[Optional[Part], int]]]]:
-        """How wide each of *columns* is, and its parts with their heights."""
+        """How wide each of *columns* is, and its parts with their least heights."""
+        def tall(part: Optional[Part], width: int) -> int:
+            if part is None:
+                return 0
+            return (_least_height if part in self._growing else _height)(part, width)
         widths = [wide(width) if wide is not None else 0 for wide, _parts in columns]
         rest = width - _span(widths, COLUMN_GAP)
-        return [(wide or rest, [(part, _height(part, wide or rest) if part is not None else 0)
+        return [(wide or rest, [(part, tall(part, wide or rest))
                                 for part in parts if part is None or _shown(part, self._page)])
                 for wide, (_width, parts) in zip(widths, columns)]
 

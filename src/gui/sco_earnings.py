@@ -555,7 +555,9 @@ class EarningsSection(QWidget):
             return max(170, min(230, round(width * 0.2)),
                        *(tick.sizeHint().width() for tick in ticks))
         return Strip(self, Columns(self, [
-            (lambda width: max(230, min(480, round(width * 0.34))),
+            # From ten million on the net can need more than its share.
+            (lambda width: max(230, min(480, round(width * 0.34)),
+                               self._card.minimumSizeHint().width()),
              [self._wallet_line, self._card]),
             (middle, [*self._tiles.values(), None, *ticks, self.button]),
             (None, [self._missions, self.tree])], growing=[self._card, self.tree],

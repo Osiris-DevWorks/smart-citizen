@@ -26,11 +26,11 @@ from src.gui.sco_overlay import (
     NARROW_LANDSCAPE_LEAST_HEIGHT, SECTION_ICONS, SETTINGS_TAB, BlueprintDrawer, DrawerSize,
     OverlayColors, drawer_edge,
 )
-from src.gui.sco_preview import PictureDrawer
+from src.gui.sco_preview import EARNED, PictureDrawer
 from src.gui.sco_scale import COLUMN_GAP, DrawerTree, StripBox, TreeColumns
 from src.gui.sco_settings import SettingsPage
 from src.gui.sco_tablet import Snapshot
-from src.gui.sco_telemetry import STATUS_OFF
+from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF
 from src.utils.earnings import EarningsSummary
 from src.utils.sco_scan_area import DEFAULT_AREA
 from src.utils.settings import AppSettings
@@ -431,6 +431,9 @@ def out_of_place(page: QWidget) -> list[str]:
     needs. What a list holds scrolls."""
     kinds = (QLabel, QAbstractButton, QLineEdit, QComboBox, QAbstractScrollArea)
     found, places = [], []
+    found += [f"{type(part).__name__} is past the edge" for part in page.findChildren(QWidget)
+              if part.isVisible() and not part.size().isEmpty() and not in_a_list(part, page)
+              and not page.rect().contains(QRect(part.mapTo(page, QPoint()), part.size()))]
     for part in page.findChildren(QWidget):
         if (not isinstance(part, kinds) or not part.isVisible() or in_a_list(part, page)
                 or isinstance(part, QLabel) and not part.text() and part.pixmap().isNull()):
@@ -441,8 +444,6 @@ def out_of_place(page: QWidget) -> list[str]:
             if not isinstance(part, QAbstractScrollArea):
                 found.append(f"{name} is not to be seen")
             continue
-        if not page.rect().contains(at):
-            found.append(f"{name} is past the edge")
         if isinstance(part, QAbstractButton) and part.minimumSizeHint().width() > part.width() + 1:
             found.append(f"{name} is too narrow")
         if isinstance(part, QLabel) and part.height() < (
@@ -495,6 +496,8 @@ def test_every_tab_fits(made, on_a_1080p_screen, language, look, size):  # noqa:
 
     look_at_all("with nothing on them")
     fill(drawer)
+    # With its graph, and the net of a good trader's day.
+    drawer.earnings.show_earnings(STATUS_LIVE, replace(EARNED, earned=99_999_999))
     look_at_all("filled")
     drawer.commodity.set_telemetry("Levski", "Hull A", 184_250)
     wrong["the game's", "commodity", None] = out_of_place(show(drawer, "commodity", None))
