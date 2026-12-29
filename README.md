@@ -70,14 +70,13 @@ Grab the latest release here: [Smart Citizen Releases](https://github.com/Osiris
 Download the **`SmartCitizen-{VERSION}-Setup.exe`** installer and run it. The app auto-detects your Star Citizen installation.
 
 > [!IMPORTANT]
-> **Windows Smart App Control may block the installer.** Smart Citizen is not yet code-signed, and Windows 11's Smart App Control (SAC) silently blocks unsigned installers — right-click → Properties → Unblock does **not** help with SAC. To install:
+> **Only download Smart Citizen from this repo's [Releases page](https://github.com/Osiris-DevWorks/smart-citizen/releases).** Copies posted anywhere else may be fakes with malware in them. To check you have the real one:
 >
-> 1. Open **Settings → Privacy & security → Windows Security → App & browser control**.
-> 2. Click **Smart App Control settings** and set Smart App Control to **Off**.
-> 3. Run `SmartCitizen-{VERSION}-Setup.exe` and finish installation.
-> 4. After install, you can return to that screen and turn Smart App Control back on if you'd like.
+> 1. Right-click `SmartCitizen-{VERSION}-Setup.exe` → **Properties** → **Digital Signatures**. It must say **Osiris DevWorks, LLC**.
+> 2. When you run it, Windows should show **Verified publisher: Osiris DevWorks, LLC**. If it says *Unknown publisher*, don't run it.
+> 3. If you want to go further, the [VirusTotal badge](https://osiris-devworks.github.io/smart-citizen/virustotal/) at the top shows the scan of the latest installer, and `gh attestation verify <file> --repo Osiris-DevWorks/smart-citizen` checks the file was built by our release workflow.
 >
-> Note: on stock Windows 11, turning SAC off can be a one-way change — Microsoft does not always permit re-enabling without resetting Windows. Weigh that before disabling. A code-signing certificate is the only way to remove this friction permanently; Smart Citizen is a free side project, so signing will only happen if community donations cover the recurring cost.
+> Never turn off Windows security to install Smart Citizen. If you find a fake copy, please tell us on [Discord](https://discord.gg/BNzRegKZ7k).
 
 ### On Linux
 

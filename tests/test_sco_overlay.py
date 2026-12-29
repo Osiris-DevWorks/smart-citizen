@@ -3105,7 +3105,8 @@ def test_the_finder_says_when_nothing_matches_or_the_list_is_cut(qapp):
     drawer.set_shop_data(_shop_data())
     drawer._finder_search.setText("zzz")
     assert _tree(drawer._finder_tree) == [
-        ["No shop is known to sell or rent anything with that name.", []]]
+        ["Nothing with that name is sold or rented in a shop, or listed on the player market.",
+         []]]
     terminal = {"id": 1, "name": "Shop - Area 18", "city_name": "Area 18",
                 "star_system_name": "Stanton", "is_available_live": 1}
     count = MATCH_LIMIT + 5
@@ -3116,6 +3117,88 @@ def test_the_finder_says_when_nothing_matches_or_the_list_is_cut(qapp):
     rows = _tree(drawer._finder_tree)
     assert len(rows) == MATCH_LIMIT + 1
     assert rows[-1][0] == f"Showing {MATCH_LIMIT} of {count} matches. Type more to narrow it down."
+
+
+def _market_data():
+    """A rifle shops sell that players sell too, and a repeater only players
+    sell, on three quality tiers (#765)."""
+    from src.utils.uex_shops import build_shop_data
+    terminal = {"id": 1, "name": "CenterMass - Area 18", "city_name": "Area 18",
+                "planet_name": "ArcCorp", "star_system_name": "Stanton",
+                "is_available_live": 1}
+    prices = [{"id_item": 10, "id_terminal": 1, "item_name": "P4-AR Rifle",
+               "price_buy": 4757}]
+    market = [{"id_item": item, "item_name": name, "quality_tier": tier,
+               "operation": "sell", "currency": "UEC", "price_avg": str(avg),
+               "listings_count": count}
+              for item, name, tier, avg, count in (
+                  (10, "P4-AR Rifle", 0, 6000, 1),
+                  (30, "NDB-30 Repeater", 0, 100_000, 3),
+                  (30, "NDB-30 Repeater", 2, 400_000, 0),
+                  (30, "NDB-30 Repeater", 7, 1_000_000, 1))]
+    return build_shop_data(prices, [terminal], 1_800_000_000, market=market)
+
+
+def test_an_item_only_players_sell_shows_its_market_average(qapp):
+    """#765: the average weighs each tier by its live listings, at least once."""
+    drawer = BlueprintDrawer()
+    drawer.set_shop_data(_market_data())
+    assert drawer._finder_source.text().startswith("Shop and market data from uexcorp.space")
+    drawer._finder_search.setText("ndb")
+    assert _tree(drawer._finder_tree) == [
+        ["NDB-30 Repeater (player market)", [["Player market (4 listings)", [
+            ["Average 340,000 aUEC", []],
+            ["100,000 to 1,000,000 aUEC", []],
+            ["Find on UEX", []]]]]]]
+    item = drawer._finder_tree.topLevelItem(0)
+    assert item.toolTip(0) == "NDB-30 Repeater\nAverage 340,000 aUEC"
+    group = item.child(0)
+    assert group.toolTip(0) == (
+        "NDB-30 Repeater, player market\n"
+        "Quality 0: 100,000 aUEC (3 listings)\n"
+        "Quality 2: 400,000 aUEC (30-day average)\n"
+        "Quality 7: 1,000,000 aUEC (1 listing)")
+    assert group.foreground(0).color().name().upper() == so.MARKET_COLOR
+
+
+def test_a_shop_item_adds_its_market_after_its_shops(qapp):
+    drawer = BlueprintDrawer()
+    drawer.set_shop_data(_market_data())
+    drawer._finder_search.setText("rifle")
+    assert _tree(drawer._finder_tree) == [
+        ["P4-AR Rifle (1)", [
+            ["Stanton", [["CenterMass, Area 18: 4,757 aUEC", []]]],
+            ["Player market (1 listing)", [["Average 6,000 aUEC", []], ["Find on UEX", []]]]]]]
+    assert drawer._finder_tree.topLevelItem(0).toolTip(0) == (
+        "P4-AR Rifle\n4,757 aUEC\nAverage 6,000 aUEC")
+
+
+def test_find_on_uex_opens_the_marketplace_on_a_click_but_not_a_tablet_tap(
+        qapp, monkeypatch):
+    opened = []
+    monkeypatch.setattr(so.QDesktopServices, "openUrl",
+                        lambda url: opened.append(bytes(url.toEncoded()).decode()))
+    drawer = BlueprintDrawer()
+    drawer.set_shop_data(_market_data())
+    drawer._finder_search.setText("ndb")
+    tree = drawer._finder_tree
+    link = tree.topLevelItem(0).child(0).child(2)
+    tree.itemClicked.emit(link, 0)          # what a tablet's tap sends
+    assert opened == []
+    tree.clicked.emit(tree.indexFromItem(link))
+    assert opened == ["https://uexcorp.space/marketplace/home/?search=NDB-30%20Repeater&type=item"]
+    tree.clicked.emit(tree.indexFromItem(link.parent()))
+    assert len(opened) == 1
+
+
+def test_market_lines_stay_readable_on_a_light_theme(qapp):
+    from src.gui.sco_overlay import MARKET_COLOR_ON_LIGHT
+    drawer = BlueprintDrawer()
+    drawer.set_shop_data(_market_data())
+    drawer._finder_search.setText("ndb")
+    drawer.apply_colors(OverlayColors.for_theme("light"))
+    group = drawer._finder_tree.topLevelItem(0).child(0)
+    assert group.foreground(0).color().name().upper() == MARKET_COLOR_ON_LIGHT
 
 
 def test_an_old_copy_shown_offline_says_so(qapp):

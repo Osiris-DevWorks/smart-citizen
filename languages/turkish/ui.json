@@ -4596,7 +4596,7 @@
     },
     "finder_source": {
       "ht": "",
-      "at": "Mağaza verileri {site} sitesinden, oyuncular tarafından bildirildi. Güncelleme: {updated}."
+      "at": "Mağaza ve pazar verileri {site} sitesinden, oyuncular tarafından bildirildi. Güncelleme: {updated}."
     },
     "finder_offline": {
       "ht": "",
@@ -4604,7 +4604,7 @@
     },
     "finder_none": {
       "ht": "",
-      "at": "Bu adla bir şey satan veya kiralayan bilinen bir dükkan yok."
+      "at": "Bu adla hiçbir şey bir dükkanda satılmıyor, kiralanmıyor veya oyuncu pazarında listelenmiyor."
     },
     "finder_item": {
       "ht": "",
@@ -4677,6 +4677,46 @@
     "finder_location_distance": {
       "ht": "",
       "at": "{shop}, {place}: {price} aUEC · {distance}"
+    },
+    "finder_market_group": {
+      "ht": "",
+      "at": "Oyuncu pazarı ({listings})"
+    },
+    "finder_listings": {
+      "ht": "",
+      "at": "{count} ilan"
+    },
+    "finder_listings_one": {
+      "ht": "",
+      "at": "1 ilan"
+    },
+    "finder_listings_none": {
+      "ht": "",
+      "at": "30 günlük ortalama"
+    },
+    "finder_market_average": {
+      "ht": "",
+      "at": "Ortalama {price} aUEC"
+    },
+    "finder_market_only": {
+      "ht": "",
+      "at": "{item} (oyuncu pazarı)"
+    },
+    "finder_market_tier": {
+      "ht": "",
+      "at": "Kalite {tier}: {price} aUEC ({listings})"
+    },
+    "finder_market_tip": {
+      "ht": "",
+      "at": "{item}, oyuncu pazarı"
+    },
+    "finder_find_on_uex": {
+      "ht": "",
+      "at": "UEX'te bul"
+    },
+    "finder_find_on_uex_tip": {
+      "ht": "",
+      "at": "UEX pazar yerini tarayıcınızda açar."
     },
     "section_finder": {
       "ht": "",
