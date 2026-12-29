@@ -31,9 +31,9 @@ from PyQt6.QtCore import (
 )
 from PyQt6.QtGui import QGuiApplication, QIcon, QPainter, QPalette, QPixmap, QPolygonF
 from PyQt6.QtWidgets import (
-    QWIDGETSIZE_MAX, QBoxLayout, QGridLayout, QHBoxLayout, QHeaderView, QLayout, QListView,
-    QListWidget, QScrollArea, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QToolButton,
-    QTreeView, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QBoxLayout, QButtonGroup, QGridLayout, QHBoxLayout, QHeaderView, QLayout, QListView,
+    QListWidget, QPushButton, QScrollArea, QStyle, QStyleOptionViewItem, QStyledItemDelegate,
+    QToolButton, QTreeView, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWIDGETSIZE_MAX, QWidget,
 )
 
 from src.utils.sco_scale import (
@@ -64,6 +64,30 @@ _SCALE, _BASE, _SIZES = "scoScale", "scoBase", "scoSizes"
 _SETTERS = {"width": "setFixedWidth", "height": "setFixedHeight",
             "min_width": "setMinimumWidth", "min_height": "setMinimumHeight",
             "max_height": "setMaximumHeight"}
+
+
+def sub_tab_row(parent: QWidget, modes, pick) -> tuple:
+    """A row of sub-tab buttons, one per mode in *modes*, *pick(mode)* on a click:
+    the row and ``{mode: button}``."""
+    row_widget = QWidget(parent)
+    row = QHBoxLayout(row_widget)
+    row.setContentsMargins(0, 0, 0, 0)
+    row.setSpacing(0)
+    group = QButtonGroup(row_widget)
+    buttons: dict[str, QPushButton] = {}
+    for mode in modes:
+        button = QPushButton(row_widget)
+        button.setObjectName("scoSubTab")
+        # Rounds the row's two ends (drawer_panel_style).
+        button.setProperty("edge", "first" if mode == modes[0]
+                           else "last" if mode == modes[-1] else "mid")
+        button.setCheckable(True)
+        button.setCursor(Qt.CursorShape.PointingHandCursor)
+        button.clicked.connect(lambda _checked, m=mode: pick(m))
+        group.addButton(button)
+        row.addWidget(button, 1)
+        buttons[mode] = button
+    return row_widget, buttons
 
 
 def scale_of(widget: Optional[QWidget]) -> float:

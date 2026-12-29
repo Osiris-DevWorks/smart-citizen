@@ -1,5 +1,5 @@
 """What a play session earned and spent (``src/utils/earnings.py``): the wallet's
-rises and falls, the missions in Game.log, and which payout is whose."""
+rises and falls, the missions and sales in Game.log, and what each rise was for."""
 from __future__ import annotations
 
 import dataclasses
@@ -8,8 +8,9 @@ import json
 import pytest
 
 from src.utils.earnings import (
-    BREAK_S, ENDED, NONE, PAID_AFTER_S, WAITING, EarningsSummary, EarningsTracker, Mission,
-    MissionLogTail, Move, mission_name, payouts,
+    BREAK_S, CARGO, CLAIM, ENDED, ITEM, MISSION, NONE, OTHER, PAID_AFTER_S, WAITING,
+    EarningsSummary, EarningsTracker, Mission, MissionLogTail, Move, Trade, income, mission_name,
+    payouts, spending,
 )
 from src.utils.sc_telemetry import GameInfo, PlayerState, TelemetrySnapshot
 
@@ -167,6 +168,7 @@ def test_a_restart_of_smart_citizen_goes_on_with_it(tracker):
     tracker.see(seen(1_500), T0 + 1)
     tracker.see(seen(1_400), T0 + 2)
     tracker.add_missions([Mission("a", "Haul", T0 + 1, T0 - 300), Mission("b", "", T0 + 900)])
+    tracker.add_trades([Trade(ITEM, 50, T0 + 59, "item_Name_Ale")])
     tracker.see(seen(1_400), T0 + 3)
     saved = json.dumps(tracker.dump())
     late = EarningsTracker(json.loads(saved))
@@ -177,8 +179,16 @@ def test_a_restart_of_smart_citizen_goes_on_with_it(tracker):
     assert figures(again) == (550, 100, 450)
     assert again.summary() == dataclasses.replace(
         tracker.summary(), wallet=1_450, earned=550, moves=(
-            *tracker.summary().moves, Move(50, T0 + 60, again.summary().seconds)))
-    assert titles(again.summary().payouts) == [(("",), None), (("Haul",), 500)]
+            *tracker.summary().moves, Move(50, T0 + 60, again.summary().seconds)),
+        payouts=again.summary().payouts)
+    assert titles(again.summary().payouts) == [
+        (("",), None), (("item_Name_Ale",), 50), (("Haul",), 500)]
+
+
+def test_a_session_saved_before_there_were_sales_is_read(tracker):
+    saved = tracker.dump()
+    del saved["trades"]
+    assert EarningsTracker(saved).running
 
 
 @pytest.mark.parametrize("saved", [
@@ -187,7 +197,7 @@ def test_a_restart_of_smart_citizen_goes_on_with_it(tracker):
     {"version": 1, "started_at": 1.0, "moves": [], "missions": [], "from_later": 1}])
 def test_a_saved_session_that_cannot_be_read_is_none(saved):
     assert EarningsTracker(saved).summary() == EarningsSummary(
-        NONE, None, 0.0, 0, 0, None, 0, (), ())
+        NONE, None, 0.0, 0, 0, None, 0, (), (), ())
 
 
 # -- the missions --------------------------------------------------------------
@@ -252,6 +262,114 @@ def test_a_payout_between_two_missions_goes_to_the_nearer():
     assert titles(payouts(missions, [Move(5, late - 2)])) == [(("One",), None), (("Two",), 5)]
 
 
+# -- everything that came in ---------------------------------------------------
+
+def lines(found):
+    return [(line.kind, line.titles, line.pay) for line in found]
+
+
+def test_each_rise_of_the_wallet_is_a_line_and_a_fall_is_none():
+    moves = [Move(10, 100.2), Move(-7, 100.3), Move(40, 151.0), Move(60, 160.5), Move(99, 250.0)]
+    sales = [Trade(ITEM, 40, 150.0, "item_Name_Ale"), Trade(CARGO, 60, 158.0)]
+    found = income([Mission("a", "One", 100.0), Mission("b", "Two", 300.0)], moves, sales)
+    assert lines(found) == [
+        (MISSION, ("One",), 10), (ITEM, ("item_Name_Ale",), 40), (CARGO, (), 60),
+        (OTHER, (), 99), (MISSION, ("Two",), None)]
+    assert [line.at for line in found] == [100.0, 151.0, 160.5, 250.0, 300.0]
+    assert [line.paid for line in found[1:]] == [(moves[2],), (moves[3],), (moves[4],), ()]
+
+
+def test_the_price_tells_a_sale_from_a_missions_pay_and_from_another_sale():
+    missions = [Mission("a", "One", 100.0)]
+    sales = [Trade(ITEM, 40, 99.0, "x"), Trade(ITEM, 70, 99.5, "y")]
+    # Both came nearer to the mission's end than its own pay.
+    moves = [Move(70, 100.1), Move(40, 100.2), Move(500, 101.0)]
+    assert lines(income(missions, moves, sales)) == [
+        (MISSION, ("One",), 500), (ITEM, ("y",), 70), (ITEM, ("x",), 40)]
+
+
+def test_at_another_price_it_is_the_sale_just_before_unless_a_mission_paid():
+    mission, sale = Mission("a", "One", 101.0), Trade(ITEM, 40, 100.0, "x")
+    assert lines(income([], [Move(39, 101.0)], [sale])) == [(ITEM, ("x",), 39)]
+    assert lines(income([mission], [Move(39, 101.0)], [sale])) == [(MISSION, ("One",), 39)]
+    # And the mission's pay does not use the sale up.
+    assert lines(income([mission], [Move(500, 101.0), Move(39, 102.0)], [sale])) == [
+        (MISSION, ("One",), 500), (ITEM, ("x",), 39)]
+
+
+@pytest.mark.parametrize("price", [40, 41])
+@pytest.mark.parametrize("after, kind", [
+    (-0.1, OTHER), (0, ITEM), (15, ITEM), (15.1, OTHER)])
+def test_how_long_after_a_sale_its_money_may_come(after, kind, price):
+    sale = Trade(ITEM, price, 100, "x")
+    assert [line.kind for line in income([], [Move(40, 100 + after)], [sale])] == [kind]
+
+
+def test_a_sale_is_paid_once_and_of_many_alike_the_first_is_first():
+    # A pile sold faster than the money comes: none of it is left without a name.
+    sales = [Trade(ITEM, 40, 100.0 + number, f"x{number}") for number in range(20)]
+    moves = [Move(40, 103.5 + number) for number in range(20)]
+    assert lines(income([], moves, sales)) == [(ITEM, (sale.item,), 40) for sale in sales]
+    assert lines(income([], moves[:2], sales[:1])) == [(ITEM, ("x0",), 40), (OTHER, (), 40)]
+
+
+def test_at_another_price_it_is_not_one_the_shop_refused_before():
+    sales = [Trade(ITEM, 70, 100.0, "refused"), Trade(ITEM, 40, 105.0, "sold")]
+    assert lines(income([], [Move(39, 106.0)], sales)) == [(ITEM, ("sold",), 39)]
+
+
+def test_each_fall_of_the_wallet_is_a_line_of_the_spending():
+    moves = [Move(-40, 100.5), Move(-66, 110.0), Move(9, 120.0), Move(-25, 199.3), Move(-7, 300.0)]
+    trades = [Trade(ITEM, -40, 100.0, "x"), Trade(CARGO, -57, 109.0), Trade(CLAIM, 0, 200.0),
+              Trade(ITEM, 7, 299.0, "sold")]
+    found = spending(moves, trades)
+    # The cargo with the fee for loading it, and nothing for what was sold.
+    assert lines(found) == [
+        (ITEM, ("x",), -40), (CARGO, (), -66), (CLAIM, (), -25), (OTHER, (), -7)]
+    assert [line.paid for line in found] == [(move,) for move in moves if move.amount < 0]
+
+
+def test_a_price_tells_a_purchase_from_a_claim_beside_it():
+    trades = [Trade(CLAIM, 0, 101.0), Trade(ITEM, -40, 100.0, "x")]
+    assert lines(spending([Move(-900, 100.4), Move(-40, 101.0)], trades)) == [
+        (CLAIM, (), -900), (ITEM, ("x",), -40)]
+
+
+@pytest.mark.parametrize("away, kind", [
+    (-5.1, OTHER), (-5, CLAIM), (5, CLAIM), (5.1, OTHER)])
+def test_how_far_from_a_claim_its_money_may_go(away, kind):
+    assert [line.kind for line in spending([Move(-9, 100 + away)], [Trade(CLAIM, 0, 100)])] \
+        == [kind]
+
+
+def test_sales_count_once_and_from_the_start_of_the_session(tracker):
+    first = Trade(ITEM, 40, T0, "x")
+    assert tracker.add_trades([Trade(ITEM, 9, T0 - 1, "old"), first])
+    # The same one again, read once the game's list of items was there.
+    assert not tracker.add_trades([first, Trade(ITEM, 40, T0, "item_Name_X")])
+    tracker.see(seen(1_040), T0 + 1)
+    assert titles(tracker.summary().payouts) == [(("x",), 40)]
+    tracker.stop()
+    assert not tracker.add_trades([Trade(ITEM, 1, T0 + 2, "late")])
+
+
+def test_a_sale_the_shop_refused_names_no_money(tracker):
+    asked = Trade(CARGO, 40, T0 + 1)
+    assert tracker.add_trades([asked])
+    assert tracker.add_trades([dataclasses.replace(asked, refused=True)])
+    # Read again from the top of the log, both at once.
+    assert not tracker.add_trades([asked, dataclasses.replace(asked, refused=True)])
+    tracker.see(seen(1_500), T0 + 2)
+    assert lines(tracker.summary().payouts) == [(OTHER, (), 500)]
+
+
+def test_without_the_missions_their_pay_is_income_like_any_other(tracker):
+    tracker.add_missions([Mission("a", "Haul", T0 + 1), Mission("b", "Unpaid", T0 + 900)])
+    tracker.see(seen(1_500), T0 + 1)
+    assert lines(tracker.summary(missions=False).payouts) == [(OTHER, (), 500)]
+    assert tracker.summary().missions == 2
+
+
 # -- Game.log ------------------------------------------------------------------
 
 ID = "77d33f80-2ee3-4c87-9cc5-86cce81fb5d0"
@@ -279,6 +397,80 @@ def log(tmp_path):
             handle.write("".join(lines))
     write.path = path
     return write
+
+
+def sold(name, price, at="03:42:05.300"):
+    return (f"<2026-05-03T{at}Z> [Notice] <CEntityComponentShopUIProvider::SendShopSellRequest> "
+            "Sending SShopSellRequest - playerId[846283303127] shopId[458] "
+            f"shopName[SCShop_Levski_Refinery_Store] kioskId[459] client_price[{price}] "
+            f"itemClassGUID[{ID}] itemName[{name}] quantity[1]  [Team_NAPU][Shops][UI]\n")
+
+
+CARGO_SOLD = (
+    "<2026-05-03T03:42:09.500Z> [Notice] "
+    "<CEntityComponentCommodityUIProvider::SendCommoditySellRequest> Sending "
+    "SShopCommoditySellRequest - playerId[846283303127] shopId[458] shopName[TDD_SCShop-001] "
+    f"kioskId[459] amount[4082.000000] resourceGUID[{ID}] autoLoading[1] quantity[1] "
+    "transactionMode[ResourceContainer] Cargo Box Data:  [boxSize[1] | unitAmount[1]] "
+    "[Team_NAPU][Shops][UI]\n")
+
+
+def bought(name, price):
+    return sold(name, price).replace("Sell", "Buy")
+
+
+def off_the_shelf(name, price):
+    return bought(name, price).replace(
+        "ShopUIProvider::SendShop", "ShoppingProvider::SendStandardItem")
+
+
+CARGO_BOUGHT = CARGO_SOLD.replace("Sell", "Buy").replace(
+    " amount[4082.000000]", " price[57582.000000] shopPricePerCentiSCU[1.999375]")
+CLAIMED = ("<2026-05-03T03:42:11.250Z> [Notice] <RmTokenResponseClaim> Received claim response "
+           f"[{ID}] from server, result: Success [Team_GameServices][Insurance][ASOP]\n")
+
+
+def answer(result, what="Selling", at="03:42:06.100"):
+    return (f"<2026-05-03T{at}Z> [Notice] <CEntityComponentShopUIProvider::RmShopFlowResponse> "
+            "Received ShopFlowResponse - playerId[846283303127] shopId[458] kioskId[459] "
+            f"kioskState[SellRequestProcessing] result[{result}] type[{what}] [Shops][UI]\n")
+
+
+CARGO_REFUSED = (
+    "<2026-05-03T03:42:10.700Z> [Error] "
+    "<CEntityComponentCommodityUIProvider::RmToken_CommodityTransactionResponse> Commodity "
+    "Transaction Response Error - playerId[846283303127] result[CargoRemovalFailed] "
+    "type[Selling] [Team_CoreGameplayFeatures][Shops]\n")
+
+
+def test_the_log_says_what_the_shop_refused(log):
+    log(sold("Old", "1", at="03:41:00.000"),                # never answered
+        bought("Knife", "9"), sold("Ale", "7"), sold("Cut", "8", at="03:42:05.900"), CARGO_SOLD)
+    tail = MissionLogTail(log.path)
+    *_, knife, ale, cut, cargo = tail.poll()
+    log(answer("InvalidItem", "Buying"), answer("InventoryItemFail"), CARGO_REFUSED,
+        answer("Success"), answer("InventoryItemFail"))
+    assert tail.poll() == [dataclasses.replace(one, refused=True) for one in (knife, ale, cargo)]
+    assert (knife.price, cut.item) == (-9, "Cut")
+
+
+def test_a_shelf_answers_for_itself_and_a_rental_for_nothing_bought(log):
+    log(bought("Knife", "9"), off_the_shelf("Water", "3"), answer("InvalidItem", "Renting"),
+        answer("TimedOut", "").replace("ShopUIProvider", "ShoppingProvider"))
+    knife, water, refused = MissionLogTail(log.path).poll()
+    assert (knife.item, refused) == ("Knife", dataclasses.replace(water, refused=True))
+
+
+def test_what_is_sold_bought_and_claimed_comes_with_its_price(log):
+    log(sold("Mining_Focus_MK2", "1088.600000"), CARGO_SOLD, off_the_shelf("Ale", "7.000000"),
+        CARGO_BOUGHT, CLAIMED, CLAIMED.replace("Success", "Failure"), sold("Cut", "x"),
+        note("Contract Accepted:  Haul"), end(), note("Contract Complete: Haul"))
+    *trades, mission = MissionLogTail(log.path).poll()
+    assert trades == [
+        Trade(ITEM, 1089, 1777779725.3, "Mining_Focus_MK2"), Trade(CARGO, 4082, 1777779729.5),
+        Trade(ITEM, -7, 1777779725.3, "Ale"), Trade(CARGO, -57582, 1777779729.5),
+        Trade(CLAIM, 0, 1777779731.25)]
+    assert mission.title == "Haul"
 
 
 def test_a_finished_mission_comes_with_its_name_and_time(log):

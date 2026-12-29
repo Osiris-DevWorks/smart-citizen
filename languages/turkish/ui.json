@@ -4736,11 +4736,11 @@
     },
     "earnings_earned": {
       "ht": "",
-      "at": "Kazanılan"
+      "at": "Gelir"
     },
     "earnings_spent": {
       "ht": "",
-      "at": "Harcanan"
+      "at": "Gider"
     },
     "earnings_net": {
       "ht": "",
@@ -4753,6 +4753,42 @@
     "earnings_missions_done": {
       "ht": "",
       "at": "Tamamlanan görevler"
+    },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "Bilinmeyen gelir"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "Oyun bunun nereden geldiğini söylemiyor, örneğin bir arkadaştan gelen para."
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "Bilinmeyen gider"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "Oyun bunun ne için olduğunu söylemiyor, örneğin onarım veya yakıt ikmali."
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "Satıldı: {item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "Kargo satıldı"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "Satın alındı: {item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "Kargo satın alındı"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "Gemi talebi"
     },
     "earnings_start": {
       "ht": "",

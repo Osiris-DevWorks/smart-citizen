@@ -96,7 +96,7 @@ from src.gui.sco_landscape import (
 )
 from src.gui.sco_scale import (
     DrawerTree, HeadedTree, ListColumns, StripBox, StripGrid, TreeColumns, heading_open,
-    is_heading, scale_of, set_heading,
+    is_heading, scale_of, set_heading, sub_tab_row,
 )
 from src.gui.sco_telemetry import (
     InfoSection, PlayerSection, ShipSection, info_icon, player_icon, ship_icon,
@@ -2379,35 +2379,12 @@ class BlueprintDrawer(QWidget):
         note.setText(tr(key) if shown else "")
         note.setHidden(not shown)
 
-    def _sub_tab_row(self, parent: QWidget, modes, pick) -> tuple:
-        """A row of sub-tab buttons, one per mode in *modes*, *pick(mode)* on
-        a click: the row and ``{mode: button}``."""
-        row_widget = QWidget(parent)
-        row = QHBoxLayout(row_widget)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.setSpacing(0)
-        group = QButtonGroup(row_widget)
-        buttons: dict[str, QPushButton] = {}
-        for mode in modes:
-            button = QPushButton(row_widget)
-            button.setObjectName("scoSubTab")
-            # Rounds the row's two ends (drawer_panel_style).
-            button.setProperty("edge", "first" if mode == modes[0]
-                               else "last" if mode == modes[-1] else "mid")
-            button.setCheckable(True)
-            button.setCursor(Qt.CursorShape.PointingHandCursor)
-            button.clicked.connect(lambda _checked, m=mode: pick(m))
-            group.addButton(button)
-            row.addWidget(button, 1)
-            buttons[mode] = button
-        return row_widget, buttons
-
     def _build_minerals_page(self, scan_page: QWidget) -> QWidget:
         """The Minerals section: the Scan and Resolver sub-tabs over their pages.
         Crafting's one switch shows all its sub-tabs, and Minerals' does too."""
         from src.gui.sco_mining import BreakSection
         page = QWidget()
-        self._minerals_tab_row, self._minerals_tabs = self._sub_tab_row(
+        self._minerals_tab_row, self._minerals_tabs = sub_tab_row(
             page, MINERALS_MODES, self.set_minerals_mode)
         self._break = BreakSection()
         self._minerals_pages = {MINERALS_SCAN: scan_page, MINERALS_BREAK: self._break}
@@ -2460,7 +2437,7 @@ class BlueprintDrawer(QWidget):
         self._crafting_search.textChanged.connect(self._on_crafting_text)
         self._crafting_texts = {mode: "" for mode in CRAFTING_MODES}
         self._crafting_mode = CRAFTING_MODES[0]
-        self._crafting_tab_row, self._crafting_tabs = self._sub_tab_row(
+        self._crafting_tab_row, self._crafting_tabs = sub_tab_row(
             page, CRAFTING_MODES, self.set_crafting_mode)
 
         search_page = QWidget()

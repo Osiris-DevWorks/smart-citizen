@@ -4736,11 +4736,11 @@
     },
     "earnings_earned": {
       "ht": "",
-      "at": "Verdient"
+      "at": "Einkünfte"
     },
     "earnings_spent": {
       "ht": "",
-      "at": "Ausgegeben"
+      "at": "Ausgaben"
     },
     "earnings_net": {
       "ht": "",
@@ -4753,6 +4753,42 @@
     "earnings_missions_done": {
       "ht": "",
       "at": "Abgeschlossene Missionen"
+    },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "Unbekannte Einnahme"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "Das Spiel sagt nicht, woher das kam, zum Beispiel Geld von einem Freund."
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "Unbekannte Ausgabe"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "Das Spiel sagt nicht, wofür das war, zum Beispiel Reparaturen oder Auftanken."
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "Verkauft: {item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "Fracht verkauft"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "Gekauft: {item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "Fracht gekauft"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "Schiff beansprucht"
     },
     "earnings_start": {
       "ht": "",

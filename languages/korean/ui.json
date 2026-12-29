@@ -4754,6 +4754,42 @@
       "ht": "",
       "at": "완료한 임무"
     },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "알 수 없는 수입"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "친구가 보낸 돈처럼, 게임이 출처를 알려 주지 않은 수입입니다."
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "알 수 없는 지출"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "수리나 연료 보급처럼, 게임이 용도를 알려 주지 않은 지출입니다."
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "판매: {item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "화물 판매"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "구매: {item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "화물 구매"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "함선 보험 청구"
+    },
     "earnings_start": {
       "ht": "",
       "at": "세션 시작"

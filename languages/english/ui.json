@@ -4499,11 +4499,11 @@
       "at": ""
     },
     "earnings_earned": {
-      "ht": "Earned",
+      "ht": "Income",
       "at": ""
     },
     "earnings_spent": {
-      "ht": "Spent",
+      "ht": "Expenses",
       "at": ""
     },
     "earnings_net": {
@@ -4516,6 +4516,42 @@
     },
     "earnings_missions_done": {
       "ht": "Missions completed",
+      "at": ""
+    },
+    "earnings_unknown_income": {
+      "ht": "Unknown income",
+      "at": ""
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "The game doesn't say where this came from, such as money from a friend.",
+      "at": ""
+    },
+    "earnings_unknown_expense": {
+      "ht": "Unknown expense",
+      "at": ""
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "The game doesn't say what this was for, such as repairs or refueling.",
+      "at": ""
+    },
+    "earnings_sold": {
+      "ht": "Sold: {item}",
+      "at": ""
+    },
+    "earnings_cargo_sold": {
+      "ht": "Cargo sold",
+      "at": ""
+    },
+    "earnings_bought": {
+      "ht": "Bought: {item}",
+      "at": ""
+    },
+    "earnings_cargo_bought": {
+      "ht": "Cargo bought",
+      "at": ""
+    },
+    "earnings_claim": {
+      "ht": "Ship claim",
       "at": ""
     },
     "earnings_start": {

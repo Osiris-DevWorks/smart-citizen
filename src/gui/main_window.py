@@ -1276,7 +1276,9 @@ class MainWindow(QMainWindow):
         self._telemetry_commodity = (None, None, None)
         # The drawer's Earnings tab (5.0.0): what the player made this session.
         from src.gui.sco_earnings import EarningsKeeper
-        self._earnings = EarningsKeeper(self, log_path=self._live_game_log)
+        self._earnings = EarningsKeeper(
+            self, log_path=self._live_game_log,
+            item_name=lambda key: self.default_values.get(key, ""))
         # The Item Finder's shop data load (UEX, 4.0.0), and the data and
         # error it last gave, kept for a drawer built after it finished.
         self._uex_shop_worker = None

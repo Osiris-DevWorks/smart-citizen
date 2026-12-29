@@ -22,7 +22,7 @@ from src.gui.sco_overlay import (
 )
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE
 from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF
-from src.utils.earnings import RUNNING, EarningsSummary, Move, Payout
+from src.utils.earnings import CARGO, MISSION, RUNNING, EarningsSummary, Move, Payout
 from src.utils.mining_signatures import decode_signature
 from src.utils.sc_telemetry import (
     ANNUNCIATORS, LIGHT_NOMINAL, POWER_SYSTEMS, GameInfo, PlayerState, ShipState,
@@ -54,14 +54,19 @@ FLIGHT = TelemetrySnapshot(
 # And what they made so far, for the Earnings tab.
 _EVENING = datetime(2026, 12, 20, 20, 10).timestamp()
 _PAID = (Move(36_000, 0.0, 1500.0), Move(52_500, 0.0, 3420.0), Move(60_750, 0.0, 4800.0))
+_SOLD, _BOUGHT = Move(18_400, 0.0, 2820.0), Move(-38_400, 0.0, 2500.0)
 EARNED = EarningsSummary(
-    state=RUNNING, wallet=FLIGHT.player.wallet, seconds=5040.0, earned=149_250, spent=38_400,
-    per_hour=106_607, missions=3, moves=(_PAID[0], Move(-38_400, 0.0, 2500.0), *_PAID[1:]),
+    state=RUNNING, wallet=FLIGHT.player.wallet, seconds=5040.0, earned=167_650, spent=38_400,
+    per_hour=119_750, missions=3, moves=(
+        _PAID[0], _BOUGHT, _SOLD, *_PAID[1:]),
+    spending=(Payout((), _BOUGHT.amount, _EVENING + _BOUGHT.played, paid=(_BOUGHT,), kind=CARGO),),
     payouts=tuple(
-        Payout((title,), move.amount, _EVENING + done * 60, _EVENING + taken * 60, (move,))
+        Payout((title,) if taken else (), move.amount, _EVENING + done * 60,
+               _EVENING + taken * 60 if taken else None, (move,), MISSION if taken else CARGO)
         for title, move, taken, done in (
             ("Red Wind Seeking New Couriers", _PAID[2], 58, 80),
             ("Seeking Experienced Combat Pilots", _PAID[1], 34, 57),
+            ("", _SOLD, None, 47),
             ("Entry Lvl. Courier Needed In Nyx", _PAID[0], 4, 25))))
 
 

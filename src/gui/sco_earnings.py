@@ -1,14 +1,15 @@
 """The SCO drawer's Earnings tab (5.0.0): what the player earned and spent this
-play session, how much that is an hour, and the missions they finished.
+play session, how much that is an hour, and what the money came from and went to.
 
 * ``EarningsSection`` is the tab. It shows an ``earnings.EarningsSummary`` and
   says when the player presses Start or Stop session. From the top: the wallet,
   a card with the net, the time played and its ``SessionGraph``, a tile each for
-  what was earned, spent and made an hour, the missions down a
-  ``MissionTimeline``, two ticks and the button.
+  what was earned, spent and made an hour, a box with how many missions were
+  completed, everything earned or everything spent down a ``MoneyTimeline``
+  with a switch over it, two ticks and the button.
 * ``EarningsKeeper`` runs the session for it. ``MainWindow`` hands it each state
   of the telemetry reader (``set_telemetry``) and says when the tab is in use
-  (``set_on``); it follows the game log for finished missions by itself. The
+  (``set_on``); it follows the game log for missions and trades by itself. The
   telemetry recording has no part in it and need not run.
 
 The session is saved with the settings each time money moves and once a minute,
@@ -33,14 +34,17 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.sco_landscape import Columns, Squeeze, Strip
-from src.gui.sco_scale import DrawerTree, FlatBox, Panes, StripBox, keep_sizes, scale_of
+from src.gui.sco_scale import (
+    DrawerTree, FlatBox, Panes, StripBox, keep_sizes, scale_of, sub_tab_row,
+)
 from src.gui.sco_telemetry import (
-    _FALLBACK_COLORS, CAUTION_COLOR, DASH, HEADING_NAME, NOMINAL_COLOR, STATUS_LIVE,
+    _FALLBACK_COLORS, CAUTION_COLOR, DASH, NOMINAL_COLOR, STATUS_LIVE,
     STATUS_MESSAGES, STATUS_OFF, STATUS_WAITING, WARNING_COLOR, _PlainLabel, _repolish,
     _secondary, duration_text, section_style,
 )
 from src.utils.earnings import (
-    ENDED, NONE, RATE_AFTER_S, RUNNING, WAITING, EarningsSummary, EarningsTracker, Payout,
+    CARGO, CLAIM, ENDED, ITEM, MISSION, NONE, RATE_AFTER_S, RUNNING, WAITING, EarningsSummary,
+    EarningsTracker, Mission, Payout, Trade,
 )
 from src.utils.i18n import tr
 from src.utils.sco_scale import scaled_css
@@ -51,6 +55,9 @@ logger = logging.getLogger(__name__)
 EARNINGS_TAB = "earnings"
 # Money in, money out and the rate: each its own color, on its tile and the graph.
 EARNED_COLOR, SPENT_COLOR, RATE_COLOR = NOMINAL_COLOR, WARNING_COLOR, CAUTION_COLOR
+# The net while it is a gain or a loss: as on the tiles, and a darker one that can
+# be read on the Light theme's panel.
+NET_COLORS = {"up": (EARNED_COLOR, "#0A5224"), "down": (SPENT_COLOR, "#8F1510")}
 # Over and under what a tile says: as ever, and in a low drawer (landscape).
 TILE_EDGES, LOW_TILE_EDGES = (5, 5), (2, 3)
 TILES = {"earned": (EARNED_COLOR, "\u25b2"), "spent": (SPENT_COLOR, "\u25bc"),
@@ -58,10 +65,14 @@ TILES = {"earned": (EARNED_COLOR, "\u25b2"), "spent": (SPENT_COLOR, "\u25bc"),
 # From here on a tile has no room for the whole number.
 SHORT_FROM = 10_000_000
 VALUE_HEIGHT = 20
+# The two lists, by the tiles that have their totals.
+LISTS = EARNED_LIST, SPENT_LIST = "earned", "spent"
+# The box of the missions completed, styled with the tiles.
+MISSIONS_BOX = "missions"
 # In a short panel the list gives its room up first, down to one row, then the graph.
 LIST_LEAST_HEIGHT = 23
 GRAPH_HEIGHT, GRAPH_LEAST_HEIGHT = 78, 24
-# The room for a mission's dot, and what is between two missions.
+# The room for a line's dot, and what is between two lines.
 DOT_ROOM, DOT_RADIUS, ROW_GAP = 26, 5, 12
 CARD_NAME, WALLET_NAME, NET_NAME = "scoEarningsCard", "scoEarningsWallet", "scoEarningsNet"
 VALUE_NAME, SMALL_NAME, BUTTON_NAME = (
@@ -92,9 +103,22 @@ def short_money(amount: Optional[int]) -> str:
     return f"{amount / 1_000_000:,.1f}M"
 
 
-def payout_name(payout: Payout) -> str:
-    """The mission, or for a few that were handed in together the first of them
-    and how many more."""
+def payout_name(payout: Payout, item_name: Callable[[str], str] = lambda _key: "") -> str:
+    """What the money came from or went to: the mission, or for a few that were
+    handed in together the first of them and how many more, or what was sold or
+    bought. An item that has no name is income, or spent, like any other."""
+    spent = payout.pay is not None and payout.pay < 0
+    if payout.kind == CLAIM:
+        return tr("sco.earnings_claim")
+    if payout.kind == CARGO:
+        return tr("sco.earnings_cargo_bought" if spent else "sco.earnings_cargo_sold")
+    if payout.kind == ITEM:
+        # A few names of the game end in its sign for a new line.
+        item = " ".join(item_name(payout.titles[0]).replace("\\n", " ").split())
+        if item:
+            return tr("sco.earnings_bought" if spent else "sco.earnings_sold", item=item)
+    if payout.kind != MISSION:
+        return tr("sco.earnings_unknown_expense" if spent else "sco.earnings_unknown_income")
     names = [title or tr("sco.earnings_unnamed") for title in payout.titles]
     if len(names) == 1:
         return names[0]
@@ -102,7 +126,7 @@ def payout_name(payout: Payout) -> str:
 
 
 def payout_times(payout: Payout) -> str:
-    """When it was accepted and completed, on this PC's clock: 20:58 \u2192 21:34."""
+    """When it was accepted and completed or paid, on this PC's clock: 20:58 \u2192 21:34."""
     done, *taken = (datetime.fromtimestamp(at).strftime("%H:%M")
                     for at in (payout.at, payout.taken) if at is not None)
     return f"{taken[0]} \u2192 {done}" if taken else done
@@ -129,7 +153,15 @@ def earnings_style(colors) -> str:
         QFrame[tile="{name}"][waits="true"] {{ border-bottom-color: {_rgba(color, 60)}; }}
         QLabel[mark="{name}"] {{ color: {color}; font-size: 9px; }}"""
                     for name, (color, _mark) in TILES.items())
-    return section_style(colors) + tiles + f"""
+    light = QColor(colors.background).lightness() > 128
+    net = "".join(f"""
+        QLabel#{NET_NAME}[way="{way}"] {{ color: {pair[light]}; }}"""
+                  for way, pair in NET_COLORS.items())
+    return section_style(colors) + tiles + net + f"""
+        QFrame[tile="{MISSIONS_BOX}"] {{
+            background: {_rgba(colors.secondary, 28)}; border: none; border-radius: 5px;
+            border-bottom: 2px solid {colors.accent};
+        }}
         QFrame#{CARD_NAME} {{
             background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
                 stop:0 {_rgba(colors.accent, 60)}, stop:1 {_rgba(colors.accent, 12)});
@@ -142,6 +174,7 @@ def earnings_style(colors) -> str:
             color: {colors.secondary}; font-size: 13px; font-weight: normal;
         }}
         QLabel#{SMALL_NAME} {{ font-size: 11px; }}
+        QPushButton#scoSubTab {{ padding: 3px 4px; }}      /* the two lists, in a narrow column */
         QPushButton#{BUTTON_NAME} {{
             color: {colors.accent}; background: {_rgba(colors.accent, 38)}; font-weight: bold;
             border: 1px solid {colors.accent}; border-radius: 4px; padding: 5px 8px;
@@ -238,8 +271,8 @@ class Tile(QFrame):
 
 class SessionGraph(QWidget):
     """The net over the time played: a step up or down for each time money
-    moved. A green dot is a mission's pay, one for a few that were paid
-    together. What was spent has no mark (the user's choice)."""
+    moved. A green dot is money that came in, one for a few that came together.
+    What was spent has no mark (the user's choice)."""
 
     LINE, DOT, DOTS_APART = 2.0, 4.0, 6.0
 
@@ -289,7 +322,7 @@ class SessionGraph(QWidget):
                 (None, place(whole, total), place(whole, total))]
 
     def dots(self, steps: list, scale: float) -> list:
-        """Where a mission's pay is marked: the last of those close together."""
+        """Where money that came in is marked: the last of those close together."""
         found: list = []
         for move, _start, stop in steps:
             if move in self._paid:
@@ -335,14 +368,14 @@ class SessionGraph(QWidget):
         painter.end()
 
 
-class _MissionDelegate(QStyledItemDelegate):
+class _MoneyDelegate(QStyledItemDelegate):
     def sizeHint(self, _option, index) -> QSize:  # noqa: N802 (Qt's name)
         return QSize(10, self.parent().row_height(index.siblingAtColumn(0).data() or ""))
 
 
-class MissionTimeline(DrawerTree):
-    """The missions down a line, the newest on top: a name, which goes on in a
-    second line where it is long, and under it the pay and the two times. The
+class MoneyTimeline(DrawerTree):
+    """What came in or went down a line, the newest on top: what it was for, which goes
+    on in a second line where it is long, and under it the money and when. The
     texts are in the rows' three columns, which is how a tablet reads them."""
 
     def __init__(self, parent=None):
@@ -356,12 +389,12 @@ class MissionTimeline(DrawerTree):
         self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.setVerticalScrollMode(QTreeWidget.ScrollMode.ScrollPerPixel)
         self.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-        self.setItemDelegate(_MissionDelegate(self))
+        self.setItemDelegate(_MoneyDelegate(self))
         keep_sizes(self, min_height=LIST_LEAST_HEIGHT)
 
     def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
         """No more than its least: it takes the room that is left and scrolls,
-        however many missions there are, and the graph keeps its own."""
+        however many lines there are, and the graph keeps its own."""
         return QSize(super().sizeHint().width(), self.minimumHeight())
 
     def set_colors(self, colors) -> None:
@@ -375,12 +408,18 @@ class MissionTimeline(DrawerTree):
         super().resizeEvent(event)
         self.scheduleDelayedItemsLayout()       # the names wrap to its width
 
-    def show_payouts(self, payouts: tuple) -> None:
+    def show_payouts(self, named: list) -> None:
+        """Each ``Payout`` with its name."""
+        unknown = {tr(f"sco.earnings_unknown_{what}"): tr(f"sco.earnings_unknown_{what}_tip")
+                   for what in ("income", "expense")}
         self.clear()
-        for payout in payouts:
-            row = QTreeWidgetItem([
-                payout_name(payout), money(payout.pay, True), payout_times(payout)])
-            tip = "\n".join(title or tr("sco.earnings_unnamed") for title in payout.titles)
+        for payout, name in named:
+            row = QTreeWidgetItem([name, money(payout.pay, True), payout_times(payout)])
+            tip = name
+            if payout.kind == MISSION:
+                tip = "\n".join(title or tr("sco.earnings_unnamed") for title in payout.titles)
+            elif name in unknown:
+                tip = unknown[name]
             for column in range(3):
                 row.setToolTip(column, tip)
             self.addTopLevelItem(row)
@@ -426,7 +465,7 @@ class MissionTimeline(DrawerTree):
         if pay == DASH:
             painter.setPen(QPen(QColor(EARNED_COLOR), 1.5 * scale))
         else:
-            painter.setBrush(QColor(EARNED_COLOR))
+            painter.setBrush(QColor(SPENT_COLOR if pay.startswith("-") else EARNED_COLOR))
         painter.drawEllipse(dot, radius, radius)
         tall = self._name_box(name).height()
         painter.setPen(QColor(colors.text))
@@ -457,7 +496,9 @@ class EarningsSection(QWidget):
         super().__init__(parent)
         self._status = STATUS_OFF
         self._summary = EarningsSummary()
-        self._shown_payouts: Optional[tuple] = None
+        # An item sold is told by its name's key (``MainWindow`` has the texts).
+        self.item_name: Callable[[str], str] = lambda _key: ""
+        self._shown_payouts: Optional[list] = None
         self._colors = _FALLBACK_COLORS
 
         self._wallet_caption, self._wallet = _secondary(), _PlainLabel(DASH)
@@ -503,15 +544,19 @@ class EarningsSection(QWidget):
         for name in TILES:
             tiles.addWidget(self._tile(name), 1)
 
-        self._missions = QWidget()
-        heading = QHBoxLayout(self._missions)
-        heading.setContentsMargins(0, 4, 0, 0)
-        self._heading, self._count = _PlainLabel(), _PlainLabel()
-        self._heading.setObjectName(HEADING_NAME)
-        self._heading.setWordWrap(True)
+        # Boxed as the tiles are, so that its number is not taken for the list's.
+        self._missions = QFrame()
+        self._missions.setProperty("tile", MISSIONS_BOX)
+        box = QHBoxLayout(self._missions)
+        box.setContentsMargins(8, 4, 8, 4)
+        self._missions_caption, self._count = _secondary(), _PlainLabel()
+        self._missions_caption.setWordWrap(True)
         self._count.setObjectName(VALUE_NAME)
-        heading.addWidget(self._heading, 1)
-        heading.addWidget(self._count)
+        box.addWidget(self._missions_caption, 1)
+        box.addWidget(self._count)
+        self._switch, self._list_buttons = sub_tab_row(self, LISTS, self.show_list)
+        self._list = EARNED_LIST
+        self._list_buttons[EARNED_LIST].setChecked(True)
 
         controls = QWidget()
         rows = StripBox(controls)
@@ -521,8 +566,9 @@ class EarningsSection(QWidget):
         rows.addWidget(card)
         rows.addLayout(tiles)
         rows.addWidget(self._missions)
+        rows.addWidget(self._switch)
 
-        self.tree = MissionTimeline()
+        self.tree = MoneyTimeline()
         self.auto_start, self.track_missions = QCheckBox(), QCheckBox()
         self.auto_start.toggled.connect(
             lambda on: self._save_option(AppSettings.set_sco_earnings_auto_start, on))
@@ -541,14 +587,15 @@ class EarningsSection(QWidget):
         layout.addWidget(self.auto_start)
         layout.addWidget(self.track_missions)
         layout.addWidget(self.button)
-        for widget in (self.button, self.tree, self.auto_start, self.track_missions):
+        for widget in (self.button, self.tree, self.auto_start, self.track_missions,
+                       *self._list_buttons.values()):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)       # #523
         self.refresh_options()
         self.retranslate_ui()
 
     def strip(self) -> Strip:
         """The tab in the drawer's landscape: the session, what it is made of with what
-        starts and ends it, and the missions, beside each other."""
+        starts and ends it, and what came in or went, beside each other."""
         ticks = self.auto_start, self.track_missions
 
         def middle(width: int) -> int:
@@ -560,7 +607,7 @@ class EarningsSection(QWidget):
                                self._card.minimumSizeHint().width()),
              [self._wallet_line, self._card]),
             (middle, [*self._tiles.values(), None, *ticks, self.button]),
-            (None, [self._missions, self.tree])], growing=[self._card, self.tree],
+            (None, [self._missions, self._switch, self.tree])], growing=[self._card, self.tree],
             shells=[self._panes, self._panes.side], squeezes=[
                 Squeeze(self._lay_tiles_low,
                         lambda: len(TILES) * (sum(TILE_EDGES) - sum(LOW_TILE_EDGES))),
@@ -632,6 +679,10 @@ class EarningsSection(QWidget):
         self._message.setVisible(bool(message))
         self._wallet.setText(money(summary.wallet))
         self._net.setText(money(summary.net, True) if begun else DASH)
+        way = "" if not begun or not summary.net else "up" if summary.net > 0 else "down"
+        if way != self._net.property("way"):
+            self._net.setProperty("way", way)
+            _repolish(self._net)
         # No sign before a dash.
         self._wallet_sign.setVisible(summary.wallet is not None)
         self._net_sign.setVisible(begun)
@@ -646,7 +697,7 @@ class EarningsSection(QWidget):
                 whole, tr("sco.earnings_per_hour_tip") if name == "per_hour" else ""))))
         self._show_wait()
         self._draw_button()
-        self._show_missions()
+        self._show_rows()
 
     def _show_wait(self) -> None:
         """Until an hour's earnings can be told, how long that takes yet."""
@@ -691,17 +742,25 @@ class EarningsSection(QWidget):
         self.button.setIcon(QIcon(picture))
         self.button.setIconSize(QSize(size, size))
 
-    def _show_missions(self) -> None:
-        tracked = self.track_missions.isChecked()
-        self._missions.setVisible(tracked)
+    def show_list(self, name: str) -> None:
+        """One of the two ``LISTS``. The tab opens on what was earned."""
+        self._list = name
+        self._list_buttons[name].setChecked(True)
+        self._show_rows()
+        self.tree.scrollToTop()
+
+    def _show_rows(self) -> None:
+        self._missions.setVisible(self.track_missions.isChecked())
         self._count.setText(
             money(self._summary.missions if self._summary.state != NONE else None))
-        payouts = self._summary.payouts if tracked else ()
+        named = [(payout, payout_name(payout, self.item_name))
+                 for payout in (self._summary.payouts if self._list == EARNED_LIST
+                                else self._summary.spending)]
         # Asked five times a second: a list drawn anew each time would never let
         # itself be scrolled.
-        if payouts != self._shown_payouts:
-            self._shown_payouts = payouts
-            self.tree.show_payouts(payouts)
+        if named != self._shown_payouts:
+            self._shown_payouts = named
+            self.tree.show_payouts(named)
 
     # -- what the player does -------------------------------------------------
 
@@ -739,7 +798,9 @@ class EarningsSection(QWidget):
         self._net_caption.setText(tr("sco.earnings_net"))
         for name, caption in self._captions.items():
             caption.setText(tr(f"sco.earnings_{name}"))
-        self._heading.setText(tr("sco.earnings_missions_done"))
+        self._missions_caption.setText(tr("sco.earnings_missions_done"))
+        for name, button in self._list_buttons.items():
+            button.setText(tr(f"sco.earnings_{name}"))
         self.auto_start.setText(tr("sco.earnings_auto_start"))
         self.track_missions.setText(tr("sco.earnings_track_missions"))
         self._shown_payouts = None              # an unnamed one is worded anew
@@ -752,9 +813,11 @@ class EarningsKeeper(QObject):
     SAVE_EVERY_S = 60.0
 
     def __init__(self, parent=None, log_path: Callable[[], Optional[Path]] = lambda: None,
-                 clock: Callable[[], float] = time.time):
+                 clock: Callable[[], float] = time.time,
+                 item_name: Callable[[str], str] = lambda _key: ""):
         super().__init__(parent)
         self._log_path = log_path
+        self._item_name = item_name
         self._clock = clock
         self._section: Optional[EarningsSection] = None
         self._tracker: Optional[EarningsTracker] = None
@@ -767,6 +830,7 @@ class EarningsKeeper(QObject):
     def attach(self, section: EarningsSection) -> None:
         """The overlay's own tab, once there is one."""
         self._section = section
+        section.item_name = self._item_name
         section.start_requested.connect(self.start)
         section.stop_requested.connect(self.stop)
         section.options_changed.connect(self._read_options)
@@ -828,7 +892,9 @@ class EarningsKeeper(QObject):
 
     def _read_options(self) -> None:
         self._auto_start = AppSettings.get_sco_earnings_auto_start()
-        self._missions = AppSettings.get_sco_earnings_missions()
+        tracked, self._missions = self._missions, AppSettings.get_sco_earnings_missions()
+        if self._missions and not tracked:
+            self._stop_worker()         # the next one reads those it left out
         self._sync_worker()
         self._show()
 
@@ -839,13 +905,14 @@ class EarningsKeeper(QObject):
 
     def _show(self) -> None:
         if self._section is not None:
-            self._section.show_earnings(self._status, self.tracker.summary())
+            self._section.show_earnings(
+                self._status, self.tracker.summary(self._missions))
 
-    # -- the missions in Game.log ---------------------------------------------
+    # -- the missions and trades in Game.log ----------------------------------
 
     def _sync_worker(self) -> None:
-        """Follow the log while a session runs that counts the missions."""
-        wanted = self._on and self._missions and self.tracker.running
+        """Follow the log while a session runs."""
+        wanted = self._on and self.tracker.running
         if not wanted:
             self._stop_worker()
         elif self._worker is None:
@@ -853,9 +920,10 @@ class EarningsKeeper(QObject):
             if path is None:
                 return
             from src.gui.workers import MissionLogWorker
-            worker = self._worker = MissionLogWorker(path)
-            worker.missions_finished.connect(
-                lambda missions, w=worker: self._on_missions(w, missions))
+            from src.utils.pak_extractor import DATAFORGE_ITEMS_FILE
+            worker = self._worker = MissionLogWorker(
+                path, AppSettings.get_dataforge_cache_leaf() / DATAFORGE_ITEMS_FILE)
+            worker.log_read.connect(lambda found, w=worker: self._on_log(w, found))
             worker.start()
 
     def _stop_worker(self) -> None:
@@ -865,7 +933,12 @@ class EarningsKeeper(QObject):
             worker.wait()
             worker.deleteLater()
 
-    def _on_missions(self, worker, missions) -> None:
-        if worker is self._worker and self.tracker.add_missions(missions):
+    def _on_log(self, worker, found) -> None:
+        if worker is not self._worker:
+            return
+        traded = self.tracker.add_trades(one for one in found if isinstance(one, Trade))
+        done = self._missions and self.tracker.add_missions(
+            one for one in found if isinstance(one, Mission))
+        if traded or done:
             self._save()
             self._show()

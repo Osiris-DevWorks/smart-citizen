@@ -4754,6 +4754,42 @@
       "ht": "",
       "at": "已完成任务"
     },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "未知收入"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "游戏没有说明来源，例如朋友转给你的钱。"
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "未知支出"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "游戏没有说明用途，例如维修或加油。"
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "已售出：{item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "已售出货物"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "已购买：{item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "已购买货物"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "舰船索赔"
+    },
     "earnings_start": {
       "ht": "",
       "at": "开始会话"

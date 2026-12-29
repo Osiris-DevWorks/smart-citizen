@@ -7,17 +7,22 @@ telemetry recording's:
   going up is money earned, it going down is money spent. The game log had
   each payout for a few weeks (``Awarded 52500 aUEC``) and has none since July
   2026, so the wallet is the one place that tells;
-* the missions finished, in ``Game.log`` (``MissionLogTail``).
+* the missions finished, what is sold and bought in a shop and the ships
+  claimed, in ``Game.log`` (``MissionLogTail``).
 
-``EarningsTracker`` puts them together: it is handed every state of the feed
-and every finished mission, and ``summary()`` says how the session stands. A
-payout is put to the mission it came with by the time alone (``payouts``).
+``EarningsTracker`` puts them together: it is handed every state of the feed,
+every finished mission and every trade, and ``summary()`` says how the session
+stands. Each time the wallet goes up is one line of its ``income``: a sale's by
+its price, a mission's by the time alone (``payouts``), and what neither
+explains, such as money from a friend, is simply income. Each time it goes down
+is one of its ``spending``, the same way.
 """
 from __future__ import annotations
 
 import hashlib
 import re
-from dataclasses import asdict, dataclass, field
+from bisect import bisect_left, bisect_right
+from dataclasses import asdict, dataclass, field, replace
 from typing import Iterable, List, Optional, Sequence
 
 from src.utils.blueprint_log_scanner import LogTail, _parse_ts
@@ -27,6 +32,11 @@ from src.utils.blueprint_meta import clean_mission_title
 # payouts of the logs that still had them: 1.9 s before to 14 s after.
 PAID_BEFORE_S = 3.0
 PAID_AFTER_S = 15.0
+# And how long after the player pressed Sell or Buy. The shop answered the 95
+# sales of those logs within 4 s.
+TRADED_WITHIN_S = 15.0
+# The game writes that a ship was claimed a second after the money went for it.
+CLAIMED_WITHIN_S = 5.0
 # Away from the game for longer than this ends the session. Less is a crash, or
 # a new server, and the session goes on.
 BREAK_S = 30 * 60.0
@@ -47,6 +57,9 @@ WAITING = "waiting"         # it runs, and the player is not in the game
 RUNNING = "running"
 ENDED = "ended"
 
+# What money came or went for (Payout.kind, Trade.kind).
+MISSION, CARGO, ITEM, CLAIM, OTHER = "mission", "cargo", "item", "claim", "other"
+
 STATE_VERSION = 1
 
 
@@ -60,6 +73,17 @@ class Mission:
 
 
 @dataclass(frozen=True)
+class Trade:
+    """An ITEM or CARGO the player sold or bought, as the game asks the shop for
+    it, or a ship they claimed (CLAIM)."""
+    kind: str
+    price: int              # below 0 for one bought, and 0 for a claim: the log has none
+    at: float               # Unix time
+    item: str = ""          # its name's key among the game's texts
+    refused: bool = False   # the shop said no: forget the one of that time
+
+
+@dataclass(frozen=True)
 class Move:
     """The wallet went up, or down for an amount below 0."""
     amount: int
@@ -69,12 +93,14 @@ class Move:
 
 @dataclass(frozen=True)
 class Payout:
-    """One mission, or the few that ended together, and what came of it."""
-    titles: tuple
+    """A line of the income or the spending: one mission, or the few that ended
+    together, and what came of it, or money that came or went for something else."""
+    titles: tuple           # the missions' names, or the ``Trade.item``
     pay: Optional[int]      # None when the wallet did not go up for it
     at: float
     taken: Optional[float] = None       # the first of them accepted
     paid: tuple = ()        # the ``Move``s that were its pay
+    kind: str = MISSION
 
 
 @dataclass(frozen=True)
@@ -86,7 +112,8 @@ class EarningsSummary:
     spent: int = 0
     per_hour: Optional[int] = None
     missions: int = 0
-    payouts: tuple = ()     # the newest first
+    payouts: tuple = ()     # everything that came in, the newest first
+    spending: tuple = ()    # and everything that was spent
     moves: tuple = ()       # every ``Move``, as they came
 
     @property
@@ -135,6 +162,72 @@ def _payout(group: Sequence[Mission], own: Sequence[Move]) -> Payout:
         tuple(own))
 
 
+def _traded(moves: Iterable[Move], trades: Iterable[Trade], priced: bool) -> dict:
+    """Which of the *moves* was for which trade. *priced* are those of its very
+    price, and of many alike the first is paid first. Otherwise it is the last
+    one before the money moved."""
+    left, found = sorted(trades, key=lambda trade: trade.at), {}
+    for move in moves:
+        near = range(bisect_left(left, move.at - TRADED_WITHIN_S, key=lambda trade: trade.at),
+                     bisect_right(left, move.at, key=lambda trade: trade.at))
+        for number in near if priced else reversed(near):
+            if not priced or left[number].price == move.amount:
+                found[move] = left.pop(number)
+                break
+    return found
+
+
+def _claimed(moves: Iterable[Move], claims: Iterable[Trade]) -> dict:
+    """Which of the *moves* was for which claim: the nearest."""
+    left, found = list(moves), {}
+    for claim in claims:
+        move = min(left, key=lambda one: abs(one.at - claim.at), default=None)
+        if move is not None and abs(move.at - claim.at) <= CLAIMED_WITHIN_S:
+            left.remove(move)
+            found[move] = claim
+    return found
+
+
+def _line(move: Move, trade: Optional[Trade]) -> Payout:
+    kind = trade.kind if trade is not None else OTHER
+    return Payout((trade.item,) if kind == ITEM else (), move.amount, move.at,
+                  paid=(move,), kind=kind)
+
+
+def income(missions: Iterable[Mission], moves: Iterable[Move],
+           trades: Iterable[Trade] = ()) -> List[Payout]:
+    """Everything that came in, in its order, and the missions that paid nothing.
+
+    A sale's price says for certain what the money was for, so those come first.
+    The missions take theirs of the rest (``payouts``), and what is left just
+    after a sale was that sale's, at a price the shop had changed by then."""
+    came = [move for move in moves if move.amount > 0]
+    sales = [trade for trade in trades if trade.price > 0]
+    sold = _traded(came, sales, priced=True)
+    found = payouts(missions, (move for move in came if move not in sold))
+    paid = {move for payout in found for move in payout.paid}
+    sold.update(_traded((move for move in came if move not in sold and move not in paid),
+                        set(sales) - set(sold.values()), priced=False))
+    found += [_line(move, sold.get(move)) for move in came if move not in paid]
+    return sorted(found, key=lambda payout: payout.at)
+
+
+def spending(moves: Iterable[Move], trades: Sequence[Trade] = ()) -> List[Payout]:
+    """Everything that was spent, in its order.
+
+    What was bought is known by its price. A claim's is not in the log, so that
+    goes by the time alone, and what is left just after something was bought was
+    for that: cargo costs more than its price with the fee for loading it."""
+    went = [move for move in moves if move.amount < 0]
+    buys = [trade for trade in trades if trade.price < 0]
+    found = _traded(went, buys, priced=True)
+    found.update(_claimed((move for move in went if move not in found),
+                          (trade for trade in trades if trade.kind == CLAIM)))
+    found.update(_traded([move for move in went if move not in found],
+                         set(buys) - set(found.values()), priced=False))
+    return [_line(move, found.get(move)) for move in went]
+
+
 @dataclass
 class _Session:
     started_at: float
@@ -142,6 +235,7 @@ class _Session:
     seconds: float = 0.0
     moves: list = field(default_factory=list)
     missions: list = field(default_factory=list)
+    trades: list = field(default_factory=list)
     account: str = ""                   # whose wallet it is (``_account``)
     servers: str = ""                   # and on which servers (``_servers``)
     wallet: Optional[int] = None        # the last one counted
@@ -255,7 +349,25 @@ class EarningsTracker:
         session.missions += new
         return bool(new)
 
-    def summary(self) -> EarningsSummary:
+    def add_trades(self, trades: Iterable[Trade]) -> bool:
+        """What was sold, bought or claimed, the same way. The game writes one at
+        a time, so the time tells which it has, and which one the shop refused."""
+        if not self.running:
+            return False
+        session = self._session
+        known = {trade.at: trade for trade in session.trades}
+        before = list(known)
+        for trade in trades:
+            if trade.refused:
+                known.pop(trade.at, None)
+            elif trade.at >= session.started_at:
+                known.setdefault(trade.at, trade)
+        session.trades = list(known.values())
+        return list(known) != before
+
+    def summary(self, missions: bool = True) -> EarningsSummary:
+        """How the session stands. Without *missions* their pay is income like
+        any other."""
         session = self._session
         if session is None:
             return EarningsSummary(wallet=self.wallet)
@@ -269,7 +381,9 @@ class EarningsTracker:
             per_hour=(round(earned * 3600 / session.seconds)
                       if session.seconds >= RATE_AFTER_S else None),
             missions=len(session.missions),
-            payouts=tuple(reversed(payouts(session.missions, session.moves))),
+            payouts=tuple(reversed(income(
+                session.missions if missions else (), session.moves, session.trades))),
+            spending=tuple(reversed(spending(session.moves, session.trades))),
             moves=tuple(session.moves),
         )
 
@@ -292,6 +406,9 @@ def _load(state: Optional[dict]) -> Optional[_Session]:
             Mission(str(one["id"]), str(one["title"]), float(one["at"]),
                     None if one["taken"] is None else float(one["taken"]))
             for one in values["missions"]]
+        values["trades"] = [
+            Trade(str(one["kind"]), int(one["price"]), float(one["at"]), str(one["item"]))
+            for one in values.get("trades", ())]
         session = _Session(**values)
         session.started_at, session.seconds = float(session.started_at), float(session.seconds)
         session.wallet = None if session.wallet is None else int(session.wallet)
@@ -301,7 +418,7 @@ def _load(state: Optional[dict]) -> Optional[_Session]:
         return None
 
 
-# -- the missions in Game.log --------------------------------------------------
+# -- the missions and trades in Game.log ---------------------------------------
 
 _END_MARK = b"<EndMission>"
 _NOTIFICATION_MARK = b"<SHUDEvent_OnNotification> Added notification"
@@ -312,6 +429,21 @@ _NOTIFICATION_RE = re.compile(
     r'^<(?P<ts>[^>]+)>.*?Added notification "(?P<text>.*?)(?:: )?" \[\d+\]'
     r'.*?MissionId: \[(?P<id>[^\]]+)\]')
 COMPLETED = "Complete"
+_TRADE_MARK = b"Request> Sending SShop"
+# At a kiosk, off a shelf or a counter (ships too), and cargo. An item's line has
+# its price and its internal name, cargo's the price alone.
+_KIOSK, _SHELF, _FREIGHT = "Shop", "StandardItem", "Commodity"
+_TRADE_RE = re.compile(
+    r"^<(?P<ts>[^>]+)>.*?::Send(?P<way>Shop|StandardItem|Commodity)(?:Sell|(?P<buy>Buy))Request>"
+    r" Sending.*? (?:client_price|amount|price)\[(?P<price>\d+(?:\.\d+)?)\]"
+    r"(?:.*? itemName\[(?P<item>[^\]]*)\])?")
+# The shop's answer to each. A kiosk's says what to, as it rents things out too.
+_ANSWERS = ((b"ShopUIProvider::RmShopFlowResponse>", _KIOSK),
+            (b"ShoppingProvider::RmShopFlowResponse>", _SHELF),
+            (b"RmToken_CommodityTransactionResponse>", _FREIGHT))
+_KIOSK_MARKS, _TAKEN_MARK = (b"type[Selling]", b"type[Buying]"), b"result[Success]"
+_CLAIM_MARK = b"<RmTokenResponseClaim>"
+_CLAIM_RE = re.compile(r"^<(?P<ts>[^>]+)>.*? result: Success\b")
 # How a notification ends the words before a mission's name ("Contract Accepted: ").
 _COLONS = (":", "\uff1a")
 
@@ -348,7 +480,8 @@ def mission_name(took: str, done: str) -> str:
 
 
 class MissionLogTail(LogTail):
-    """The missions finished, as the game writes them to one live log.
+    """The missions finished and what was sold, bought and claimed, as the game
+    writes them to one live log. A ``Trade`` has the item's internal name here.
 
     ``<EndMission>`` says that one is over and how, the same in every language.
     Its name is in the note the game shows a few milliseconds later, under the
@@ -359,11 +492,13 @@ class MissionLogTail(LogTail):
         super().__init__(path)
         self._before: dict = {}         # mission id -> [(note, when)] until it ends
         self._ending: dict = {}         # mission id -> [when it ended, the notes since]
+        # The ``Trade``s no shop has answered yet, but of cargo the last one alone.
+        self._asked: dict = {_KIOSK: [], _SHELF: [], _FREIGHT: []}
 
-    def poll(self) -> List[Mission]:
+    def poll(self) -> list:
+        """The new ``Trade``s and ``Mission``s."""
         before = set(self._ending)
-        super().poll()
-        found = []
+        found = super().poll()
         for mission in list(self._ending):
             at, notes = self._ending[mission]
             told = self._before.get(mission, [])
@@ -379,12 +514,47 @@ class MissionLogTail(LogTail):
         return found
 
     def _events_in(self, complete: bytes) -> list:
+        trades = []
         for line in complete.split(b"\n"):
-            if _END_MARK in line:
+            if _TRADE_MARK in line:
+                trades += self._trade(line.decode("utf-8", errors="replace"))
+            elif b"Response>" in line:
+                trades += self._answered(line)
+            elif _CLAIM_MARK in line:
+                trades += self._claim(line.decode("utf-8", errors="replace"))
+            elif _END_MARK in line:
                 self._end(line.decode("utf-8", errors="replace"))
             elif _NOTIFICATION_MARK in line:
                 self._note(line.decode("utf-8", errors="replace"))
-        return []
+        return trades
+
+    def _trade(self, line: str) -> List[Trade]:
+        found = _TRADE_RE.search(line)
+        when = _parse_ts(found["ts"]) if found else None
+        if when is None:
+            return []
+        way, price, at = found["way"], round(float(found["price"])), when.timestamp()
+        trade = Trade(CARGO if way == _FREIGHT else ITEM, -price if found["buy"] else price, at,
+                      found["item"] or "")
+        waiting = [] if way == _FREIGHT else self._asked[way]
+        self._asked[way] = [
+            *(one for one in waiting if at - one.at <= TRADED_WITHIN_S), trade]
+        return [trade]
+
+    def _answered(self, line: bytes) -> List[Trade]:
+        """The trade the shop refuses, if it does. It answers every item, in their
+        order. Of cargo it says only what it refuses."""
+        way = next((way for mark, way in _ANSWERS if mark in line), None)
+        if way is None or way == _KIOSK and not any(mark in line for mark in _KIOSK_MARKS):
+            return []
+        trade = self._asked[way].pop(0) if self._asked[way] else None
+        return [replace(trade, refused=True)] if trade and _TAKEN_MARK not in line else []
+
+    @staticmethod
+    def _claim(line: str) -> List[Trade]:
+        found = _CLAIM_RE.search(line)
+        when = _parse_ts(found["ts"]) if found else None
+        return [Trade(CLAIM, 0, when.timestamp())] if when is not None else []
 
     def _end(self, line: str) -> None:
         found = _END_RE.search(line)

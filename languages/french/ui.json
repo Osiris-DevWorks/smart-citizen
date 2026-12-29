@@ -4736,11 +4736,11 @@
     },
     "earnings_earned": {
       "ht": "",
-      "at": "Gagné"
+      "at": "Revenus"
     },
     "earnings_spent": {
       "ht": "",
-      "at": "Dépensé"
+      "at": "Dépenses"
     },
     "earnings_net": {
       "ht": "",
@@ -4753,6 +4753,42 @@
     "earnings_missions_done": {
       "ht": "",
       "at": "Missions terminées"
+    },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "Revenu inconnu"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "Le jeu ne dit pas d'où vient cet argent, qui peut par exemple venir d'un ami."
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "Dépense inconnue"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "Le jeu ne dit pas à quoi a servi cet argent, par exemple à des réparations ou à un ravitaillement."
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "Vendu : {item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "Cargaison vendue"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "Acheté : {item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "Cargaison achetée"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "Réclamation de vaisseau"
     },
     "earnings_start": {
       "ht": "",

@@ -4754,6 +4754,42 @@
       "ht": "",
       "at": "已完成任務"
     },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "未知收入"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "遊戲沒有說明來源，例如朋友轉給你的錢。"
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "未知支出"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "遊戲沒有說明用途，例如維修或加油。"
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "已售出：{item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "已售出貨物"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "已購買：{item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "已購買貨物"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "艦船理賠"
+    },
     "earnings_start": {
       "ht": "",
       "at": "開始工作階段"

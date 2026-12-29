@@ -4500,11 +4500,11 @@
     },
     "earnings_earned": {
       "ht": "",
-      "at": "Заработано"
+      "at": "Поступления"
     },
     "earnings_spent": {
       "ht": "",
-      "at": "Потрачено"
+      "at": "Расходы"
     },
     "earnings_net": {
       "ht": "",
@@ -4517,6 +4517,42 @@
     "earnings_missions_done": {
       "ht": "",
       "at": "Выполнено заданий"
+    },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "Неизвестное поступление"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "Игра не сообщает, откуда это, например деньги от друга."
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "Неизвестный расход"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "Игра не сообщает, на что это, например на ремонт или заправку."
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "Продано: {item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "Груз продан"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "Куплено: {item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "Груз куплен"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "Страховка корабля"
     },
     "earnings_start": {
       "ht": "",

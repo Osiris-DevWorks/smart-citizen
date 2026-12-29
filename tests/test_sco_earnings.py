@@ -7,19 +7,22 @@ from datetime import datetime, timezone
 
 import pytest
 from PyQt6.QtCore import QRectF
+from PyQt6.QtGui import QPalette
 from PyQt6.QtWidgets import QApplication
 
 from src.gui.sco_earnings import EarningsKeeper, EarningsSection, short_money
+from src.gui.sco_overlay import OverlayColors
 from src.gui.sco_telemetry import (
     DASH, STATUS_LIVE, STATUS_NO_FEED, STATUS_OFF, STATUS_WAITING,
 )
+from src.utils.dcb_items import dump_items
 from src.utils.earnings import (
-    ENDED, NONE, RUNNING, WAITING, EarningsSummary, Move, Payout,
+    CARGO, CLAIM, ENDED, ITEM, NONE, OTHER, RUNNING, WAITING, EarningsSummary, Move, Payout,
 )
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
 from tests.event_loop import pump_until
-from tests.test_earnings import T0, end, note, seen
+from tests.test_earnings import T0, bought, end, note, seen, sold
 
 EVENING = datetime(2026, 12, 20, 21, 34).timestamp()
 HAULED, SPENT, PAID = Move(96_000, 0, 1000), Move(-20_000, 0, 3000), Move(52_500, 0, 5000)
@@ -130,15 +133,46 @@ def test_the_figures_stay_once_a_session_has_ended(section):
     assert set(values(section).values()) == {DASH}
 
 
-def test_without_the_missions_there_is_only_money(section):
+def test_what_was_not_a_missions_pay_says_what_it_was(section):
+    section.item_name = {"item_Name_Focus": "Focus II Module\\n", "item_Name_None": ""}.get
+    section.show_earnings(STATUS_LIVE, EarningsSummary(state=RUNNING, payouts=(
+        Payout((), 25_000, EVENING, kind=OTHER), Payout((), 18_400, EVENING, kind=CARGO),
+        Payout(("item_Name_Focus",), 1_084, EVENING, kind=ITEM),
+        Payout(("item_Name_None",), 7, EVENING, kind=ITEM))))
+    assert rows(section) == [
+        ("Unknown income", "+25,000", "21:34"), ("Cargo sold", "+18,400", "21:34"),
+        ("Sold: Focus II Module", "+1,084", "21:34"), ("Unknown income", "+7", "21:34")]
+    assert section.tree.topLevelItem(2).toolTip(0) == "Sold: Focus II Module"
+
+
+def test_the_switch_shows_what_was_spent_and_back(section):
+    section.item_name = {"item_Name_Arms": "ADP Arms Dark Red"}.get
+    section.show_earnings(STATUS_LIVE, dataclasses.replace(BUSY, spending=(
+        Payout((), -109_845, EVENING, kind=CLAIM), Payout((), -66_862, EVENING, kind=CARGO),
+        Payout(("item_Name_Arms",), -1_559, EVENING, kind=ITEM),
+        Payout((), -5, EVENING, kind=OTHER))))
+    earned, buttons = rows(section), section._list_buttons
+    assert buttons["earned"].isChecked() and len(earned) == 3
+    buttons["spent"].click()
+    assert rows(section) == [
+        ("Ship claim", "-109,845", "21:34"), ("Cargo bought", "-66,862", "21:34"),
+        ("Bought: ADP Arms Dark Red", "-1,559", "21:34"), ("Unknown expense", "-5", "21:34")]
+    assert not buttons["earned"].isChecked()
+    tips = [section.tree.topLevelItem(row).toolTip(0) for row in (2, 3)]
+    assert tips == ["Bought: ADP Arms Dark Red", tr("sco.earnings_unknown_expense_tip")]
+    buttons["earned"].click()
+    assert rows(section) == earned
+
+
+def test_without_the_missions_their_box_goes_and_the_income_stays(section):
     section.show()
     section.show_earnings(STATUS_LIVE, BUSY)
     section.track_missions.click()
     assert AppSettings.get_sco_earnings_missions() is False
-    assert rows(section) == []
-    assert not section._heading.isVisible() and not section._count.isVisible()
+    assert not section._missions.isVisible()
+    assert section._switch.isVisible() and len(rows(section)) == 3
     section.track_missions.click()
-    assert len(rows(section)) == 3
+    assert section._missions.isVisible()
 
 
 def test_a_list_that_is_the_same_is_left_alone(section):
@@ -178,7 +212,7 @@ def test_the_graph_steps_with_the_wallet(section):
                      (PAID, 500, 41, 0), (None, 504, 0, 0)]
 
 
-def test_a_dot_is_a_missions_pay_and_one_for_a_batch(section):
+def test_a_dot_is_money_that_came_in_and_one_for_a_batch(section):
     batch = tuple(Move(10, 0, 1000 + second) for second in range(3))
     section.show_earnings(STATUS_LIVE, dataclasses.replace(
         BUSY, moves=(SPENT, *batch, PAID, Move(5, 0, 5010)), payouts=(
@@ -218,6 +252,20 @@ def test_the_games_sign_is_before_the_balance_and_the_net_while_there_is_one(sec
         assert abs(place.bottom() - line) <= 1 and abs(place.height() - metrics.capHeight()) <= 1
 
 
+@pytest.mark.parametrize("theme, gain, loss", [
+    ("odw", "#5cff8a", "#e85f4f"), ("light", "#0a5224", "#8f1510")])
+def test_the_net_shows_by_its_color_whether_money_was_made(section, theme, gain, loss):
+    section.apply_colors(OverlayColors.for_theme(theme))
+    plain = section._wallet.palette().color(QPalette.ColorRole.WindowText).name()
+    for earned, spent, color in ((5, 2, gain), (2, 5, loss), (5, 5, plain), (5, 2, gain)):
+        section.show_earnings(STATUS_LIVE, EarningsSummary(
+            state=RUNNING, earned=earned, spent=spent))
+        shown = section._net.palette().color(QPalette.ColorRole.WindowText).name()
+        assert shown == color, (earned, spent)
+    section.show_earnings(STATUS_LIVE, EarningsSummary())
+    assert section._net.property("way") == ""
+
+
 def test_the_graph_shows_once_there_is_a_session(section):
     section.show()
     section.show_earnings(STATUS_LIVE, EarningsSummary(wallet=5))
@@ -231,7 +279,7 @@ def test_a_long_list_scrolls_and_moves_nothing_else(section):
     section.show()
     section.show_earnings(STATUS_LIVE, BUSY)
     QApplication.processEvents()
-    parts = [section.graph, section._heading, section.button]
+    parts = [section.graph, section._switch, section.button]
     before = [part.mapTo(section, part.rect().topLeft()) for part in parts]
     tall = section.graph.height()
     section.show_earnings(STATUS_LIVE, dataclasses.replace(BUSY, missions=60, payouts=tuple(
@@ -246,7 +294,7 @@ def test_a_long_list_scrolls_and_moves_nothing_else(section):
     assert bar.value() == 200
 
 
-def test_in_a_short_panel_the_missions_give_way_first(section):
+def test_in_a_short_panel_the_list_gives_way_first(section):
     section.show_earnings(STATUS_LIVE, BUSY)
     section.resize(324, 700)
     section.show()
@@ -276,7 +324,8 @@ def log(tmp_path):
 @pytest.fixture
 def keeper(section, log, monkeypatch):
     monkeypatch.setattr("src.gui.workers.MissionLogWorker.POLL_MS", 100)
-    made = EarningsKeeper(log_path=lambda: log, clock=Clock())
+    made = EarningsKeeper(log_path=lambda: log, clock=Clock(), item_name=lambda key: {
+        "item_NameFocus": "Focus II Module"}.get(key, ""))
     made.attach(section)
     made.set_on(True)
     yield made
@@ -312,29 +361,52 @@ def test_the_tick_starts_it_at_login(section, keeper):
     assert keeper.tracker.running
 
 
-def test_a_mission_in_the_log_is_shown_with_its_pay(section, keeper, log):
-    """The whole way, with no recording: Game.log, the reader's thread, the tab."""
-    feed(keeper, 1_000)
-    section.button.click()
-    feed(keeper, 1_000)
-    ended = datetime.fromtimestamp(keeper._clock.at, timezone.utc)
-    line = end().replace("2026-05-03T03:42:03.672", ended.strftime("%Y-%m-%dT%H:%M:%S.000"))
+def write(log, keeper, line):
+    """A mission's end or a sale, as it happens now."""
+    now = datetime.fromtimestamp(keeper._clock.at, timezone.utc)
     with open(log, "a", encoding="utf-8") as handle:
-        handle.write(note("Contract Accepted:  Haul") + line + note("Contract Complete: Haul"))
+        handle.write(line.replace(line[1:24], now.strftime("%Y-%m-%dT%H:%M:%S.000")))
+
+
+def test_the_log_says_what_the_money_was_for(section, keeper, log, tmp_path, monkeypatch):
+    """The whole way, with no recording: Game.log, the reader's thread, the tab."""
+    monkeypatch.setattr(AppSettings, "get_dataforge_cache_leaf", lambda: tmp_path)
+    (tmp_path / "item_database.json").write_text(dump_items({
+        "a": '<EntityClassDefinition.Focus_MK2 __ref="1"><Localization Name="@item_NameFocus"/>'
+             "</EntityClassDefinition.Focus_MK2>"}), encoding="utf-8")
+    feed(keeper, 1_000)
+    section.button.click()
+    feed(keeper, 1_000)
+    section.track_missions.click()          # with the missions left out until they are wanted
+    log.write_text(note("Contract Accepted:  Haul"), encoding="utf-8")
+    write(log, keeper, end())
     feed(keeper, 53_500)
-    assert pump_until(lambda: [row[:2] for row in rows(section)] == [("Haul", "+52,500")])
+    feed(keeper, 53_500, after=60)
+    write(log, keeper, sold("focus_mk2", "1084.000000"))
+    feed(keeper, 54_584)
+    told = [("Sold: Focus II Module", "+1,084"), ("Unknown income", "+52,500")]
+    assert pump_until(lambda: [row[:2] for row in rows(section)] == told)
+    assert not AppSettings.get_sco_earnings_session()["missions"]
+    section.track_missions.click()
+    assert pump_until(lambda: [row[:2] for row in rows(section)] == [
+        told[0], ("Haul", "+52,500")])
     assert values(section)["missions"] == "1"
-    assert section.graph.dots(section.graph.steps(AREA), 1.0)
+    assert len(section.graph.dots(section.graph.steps(AREA), 1.0)) == 2
+    write(log, keeper, bought("focus_mk2", "84.000000"))
+    feed(keeper, 54_500)
+    section._list_buttons["spent"].click()
+    assert pump_until(lambda: [row[:2] for row in rows(section)] == [
+        ("Bought: Focus II Module", "-84")])
+    section.item_name = lambda key: {"vehicle_NameANVL_Terrapin": "Anvil Terrapin"}.get(key, "")
+    write(log, keeper, bought("ANVL_Terrapin", "500.000000"))
+    feed(keeper, 54_000)
+    assert pump_until(lambda: rows(section)[0][:2] == ("Bought: Anvil Terrapin", "-500"))
 
 
-def test_the_log_is_read_only_while_missions_are_counted(section, keeper):
+def test_the_log_is_read_only_while_a_session_runs(section, keeper):
     feed(keeper, 1_000)
     assert keeper._worker is None
     section.button.click()
-    assert keeper._worker is not None
-    section.track_missions.click()
-    assert keeper._worker is None
-    section.track_missions.click()
     worker = keeper._worker
     keeper.change_channel()
     assert keeper._worker not in (None, worker)

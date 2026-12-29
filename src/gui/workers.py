@@ -24,6 +24,7 @@ import logging
 import sys
 import threading
 import time
+from dataclasses import replace
 from pathlib import Path
 from typing import Callable, NamedTuple
 
@@ -1262,30 +1263,35 @@ class LiveBlueprintLogWorker(QThread):
 
 
 class MissionLogWorker(QThread):
-    """Watch the live ``Game.log`` for missions the player finishes, while the
-    overlay's Earnings tab counts them (5.0.0).
+    """Watch the live ``Game.log`` for missions the player finishes and what
+    they sell, buy and claim, while a session of the overlay's Earnings tab runs (5.0.0).
 
     Polls ``earnings.MissionLogTail``, read only as the blueprint watch is. Its
     first poll reads the whole log, so that a mission's name is known from when
     the player took it. Stop with ``requestInterruption()`` + ``wait()``.
+
+    The log has an item's internal name. *items_path* is the list with the key
+    of the name players see (``dcb_items``), read with the first item traded.
     """
 
     POLL_MS = 2000
 
-    missions_finished = pyqtSignal(object)      # list[earnings.Mission]
+    log_read = pyqtSignal(object)       # list[earnings.Mission | earnings.Trade]
 
-    def __init__(self, log_path):
+    def __init__(self, log_path, items_path=None):
         super().__init__()
         self._log_path = log_path
+        self._items_path = items_path
+        self._name_keys: dict = {}
 
     def run(self):
         from src.utils.earnings import MissionLogTail
         tail = MissionLogTail(self._log_path)
-        logger.info("SCO: watching Game.log for finished missions")
+        logger.info("SCO: watching Game.log for finished missions and trades")
         failing = False
         while not self.isInterruptionRequested():
             try:
-                missions = tail.poll()
+                found = self._with_name_keys(tail.poll())
                 failing = False
             except Exception:
                 # As the blueprint watch: once at WARNING, which opens no error
@@ -1293,13 +1299,24 @@ class MissionLogWorker(QThread):
                 logger.log(logging.DEBUG if failing else logging.WARNING,
                            "SCO: could not read the missions from Game.log", exc_info=True)
                 failing = True
-                missions = []
-            if missions:
-                self.missions_finished.emit(missions)
+                found = []
+            if found:
+                self.log_read.emit(found)
             for _ in range(self.POLL_MS // 100):
                 if self.isInterruptionRequested():
                     return
                 self.msleep(100)
+
+    def _with_name_keys(self, found: list) -> list:
+        from src.utils.dcb_items import item_name_keys
+        from src.utils.earnings import Trade
+        if self._items_path and not self._name_keys and any(
+                isinstance(one, Trade) and one.item for one in found):
+            self._name_keys = item_name_keys(self._items_path)
+        # What is on no list of items is a ship.
+        return [replace(one, item=self._name_keys.get(
+                    one.item.lower(), f"vehicle_Name{one.item}"))
+                if isinstance(one, Trade) and one.item else one for one in found]
 
 
 class InstallScanWorker(QThread):

@@ -4754,6 +4754,42 @@
       "ht": "",
       "at": "完了したミッション"
     },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "不明な収入"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "フレンドから送られたお金など、出どころをゲームが示していません。"
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "不明な支出"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "修理や燃料補給など、使い道をゲームが示していません。"
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "売却：{item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "貨物を売却"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "購入：{item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "貨物を購入"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "艦船の保険請求"
+    },
     "earnings_start": {
       "ht": "",
       "at": "セッションを開始"
