@@ -608,6 +608,9 @@ class AppSettings:
     # The app version whose What's New dialog was last shown, so it shows
     # once after an install or an update. Empty means never shown.
     WHATS_NEW_SEEN_VERSION = "whats_new_seen_version"
+    # The EULA version this install accepted (src/utils/eula.py). Setup writes
+    # it too, from its licence page, so an install does not ask twice.
+    EULA_ACCEPTED_VERSION = "eula_accepted_version"
 
     # Settings keys - Window
     # Minimize to the system tray instead of the taskbar (Config tab,
@@ -1147,6 +1150,7 @@ class AppSettings:
         DEFAULT_BLUEPRINTS_SEED,
         "tutorial_completed_version",
         WHATS_NEW_SEEN_VERSION,
+        EULA_ACCEPTED_VERSION,
         TRAY_NOTICE_SHOWN,
         "test_plan/checks",
         "test_plan/tester_name",
@@ -2067,6 +2071,7 @@ class AppSettings:
         ONEDRIVE_WARNING_DISMISSED,
         TUTORIAL_COMPLETED_VERSION,
         WHATS_NEW_SEEN_VERSION,
+        EULA_ACCEPTED_VERSION,
         TRAY_NOTICE_SHOWN,
         MERGE_HIERARCHY,
         SCO_TELEMETRY_PASSPHRASE,
@@ -3075,6 +3080,22 @@ class AppSettings:
     def set_tutorial_completed_version(version: str) -> None:
         """Record that the guided tour was completed for *version*."""
         AppSettings.settings().setValue(AppSettings.TUTORIAL_COMPLETED_VERSION, version)
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_eula_accepted_version() -> int:
+        """EULA version this install accepted, or 0 if none. Setup writes it
+        as a string, so any value that is not a whole number reads as 0."""
+        value = AppSettings.settings().value(AppSettings.EULA_ACCEPTED_VERSION, 0)
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return 0
+
+    @staticmethod
+    def set_eula_accepted_version(version: int) -> None:
+        """Record that this install accepted EULA *version*."""
+        AppSettings.settings().setValue(AppSettings.EULA_ACCEPTED_VERSION, int(version))
         AppSettings.settings().sync()
 
     @staticmethod

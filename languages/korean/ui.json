@@ -7640,5 +7640,43 @@
       "ht": "",
       "at": "게임이 실행하지 못했습니다."
     }
+  },
+  "eula": {
+    "window_title": {
+      "ht": "",
+      "at": "Smart Citizen"
+    },
+    "heading": {
+      "ht": "",
+      "at": "최종 사용자 라이선스 계약"
+    },
+    "intro": {
+      "ht": "",
+      "at": "Smart Citizen을 계속 사용하려면 계약을 읽고 동의해 주세요."
+    },
+    "agree": {
+      "ht": "",
+      "at": "이 계약을 읽었으며 동의합니다"
+    },
+    "accept": {
+      "ht": "",
+      "at": "동의"
+    },
+    "decline": {
+      "ht": "",
+      "at": "거부"
+    },
+    "declined_title": {
+      "ht": "",
+      "at": "Smart Citizen이 종료됩니다"
+    },
+    "declined_body": {
+      "ht": "",
+      "at": "계약에 동의하지 않아 Smart Citizen이 종료됩니다.\n\n제거하려면 Windows 설정을 열고 앱, 설치된 앱으로 이동한 다음 Smart Citizen을 찾아 제거를 클릭하세요.\n\n마음이 바뀌면 Smart Citizen을 다시 시작하면 됩니다."
+    },
+    "declined_body_portable": {
+      "ht": "",
+      "at": "계약에 동의하지 않아 Smart Citizen이 종료됩니다.\n\n이 포터블 사본을 제거하려면 Smart Citizen이 있는 폴더를 삭제하세요.\n\n마음이 바뀌면 Smart Citizen을 다시 시작하면 됩니다."
+    }
   }
 }

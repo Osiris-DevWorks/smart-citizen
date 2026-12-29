@@ -2,6 +2,11 @@
 ; and re-run the build — every version-stamped field below is derived from it.
 #define VersionFile FileOpen(AddBackslash(SourcePath) + "VERSION.TXT")
 #define AppVer Trim(FileRead(VersionFile))
+; The licence agreement Setup shows (docs\EULA.md, the app's English copy)
+; and its version, written to the registry when the page is accepted so the
+; app does not ask again. Keep EulaVersion equal to src/utils/eula.py's
+; EULA_VERSION (tests/test_eula.py checks it).
+#define EulaVersion "1"
 #expr FileClose(VersionFile)
 #undef VersionFile
 
@@ -29,6 +34,7 @@ DisableDirPage=no
 AllowUNCPath=no
 PrivilegesRequired=admin
 SetupIconFile=assets\logo.ico
+LicenseFile=docs\EULA.md
 ; Write a per-run install log to %TEMP%\Setup Log YYYY-MM-DD #NNN.txt.
 ; Critical for diagnosing the upgrade-uninstall race (see UnInstallOldVersion):
 ; without this, the WARNING from a WaitForUninstallToFinish timeout goes nowhere
@@ -845,6 +851,15 @@ begin
     Writes are scoped to the NEW (Smart Citizen) registry node — the
     app's migrate_registry_appname() preserves it across rebrand
     migrations. }
+  { 4.1.1: the licence page was accepted, so the app need not ask again. A
+    silent run (the in-app updater) skips that page, so it records nothing
+    and the app asks itself. }
+  if not WizardSilent() then
+  begin
+    RegWriteStringValue(HKCU, SCRegNode, 'eula_accepted_version', '{#EulaVersion}');
+    Log('Saved eula_accepted_version {#EulaVersion} to registry.');
+  end;
+
   DataDir := DataDirPage.Values[0];
   DocsDefault := GetDefaultDocumentsDir();
   if (DataDir = '') or (CompareText(DataDir, DocsDefault) = 0) then
