@@ -109,6 +109,8 @@ def _start_smart_citizen(spec_file: str) -> None:
             return 0
 
     app_main.QApplication = App
+    # The licence agreement would wait for a click this test never makes.
+    app_main.ensure_eula_accepted = lambda: True
     try:
         app_main.main()
     except SystemExit as stop:

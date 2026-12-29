@@ -27,6 +27,17 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "4.1.1: licence agreement pop-up",
+        "items": [
+            "Install 4.1.1 with Setup: a licence page shows the agreement, and Next stays greyed out until you pick I accept.",
+            "After that install, start Smart Citizen: the agreement does not pop up again.",
+            "Update from 4.1.0 with Update Now, or start a portable 4.1.1: the agreement pops up before the main window.",
+            "Accept stays greyed out until you tick the box. Tick it and press Accept: the app opens, and the agreement does not show at the next start.",
+            "Press Decline: a box says how to uninstall (for the portable build, to delete its folder), and the app closes. Start it again: the agreement shows again.",
+            "Switch the language, then show the agreement again (delete eula_accepted_version in the registry): it is in that language.",
+        ],
+    },
+    {
         "title": "4.1.0: Scan result on the Minerals tab (#746)",
         "items": [
             "On the Overlay tab set Show result to Minerals tab and scan a rock: nothing shows below the scan number, and the drawer's Minerals tab shows the deposit and the number.",
