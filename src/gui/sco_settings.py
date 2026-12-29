@@ -25,7 +25,7 @@ from src.gui.combo_box import NarrowComboBox, WheelOnlyWithFocus
 from src.gui.enhancements_widgets import WrappingCheckBox
 from src.gui.overlay_tab import (
     ALERT_PREFIX, BIGGER_ALERT, CONTROLS_SWITCH, CRAFTING_SWITCH, DRAWER_SECTION_PREFIX,
-    LAYOUTS_SWITCH, MINERALS_SWITCH, SHOWS_ICONS, SOUND_ALERT, TELEMETRY_SWITCHES, WARNING_COLOR,
+    LAYOUTS_SWITCH, MINERALS_SWITCH, NEED_TELEMETRY, SHOWS_ICONS, SOUND_ALERT, WARNING_COLOR,
     DrawerSizeControls, SettingSlider, TransparencySlider, overlay_theme_name,
 )
 from src.gui.overlay_tab_widgets import icon_pixmap
@@ -220,7 +220,7 @@ class SettingsPage(QWidget):
         for name in SECTION_ICONS:
             switch = DRAWER_SECTION_PREFIX + name
             tick = self._switch(switch, lambda name=name: tr(f"sco.section_{name}"))
-            if switch in (*TELEMETRY_SWITCHES[:2], CONTROLS_SWITCH):
+            if switch in NEED_TELEMETRY:
                 self.notes[switch] = QLabel()
                 group.add_line(tick, self.notes[switch])
             else:

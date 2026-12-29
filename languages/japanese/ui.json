@@ -4726,6 +4726,74 @@
       "ht": "",
       "at": "商品"
     },
+    "section_earnings": {
+      "ht": "",
+      "at": "収支"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "現在の aUEC"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "収入"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "支出"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "差引"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "1 時間あたり"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "完了したミッション"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "セッションを開始"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "セッションを終了"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "「セッションを開始」を押すと始まります。"
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "ゲームに戻るまで一時停止しています。"
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "5 分プレイすると表示されます。"
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} ほか {count} 件"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "名称不明のミッション"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "ログイン時に開始する"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "完了したミッションを記録する"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "あと {n} 分"
+    },
     "commodity_search_placeholder": {
       "ht": "",
       "at": "商品を絞り込む..."
@@ -6803,6 +6871,18 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "商品を検索すると、売買できる場所と最適な交易ルートが表示されます。価格はインターネット経由でUEXから取得され、プレイヤーが報告したものです。"
+    },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "収支"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "プレイ中の収入と支出"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "現在の aUEC、このセッションの収入と支出、1 時間あたりの収入、完了したミッションを表示します。ゲームテレメトリーが必要です。"
     },
     "drawer_layouts": {
       "ht": "",

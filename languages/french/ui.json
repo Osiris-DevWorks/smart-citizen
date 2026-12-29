@@ -4726,6 +4726,74 @@
       "ht": "",
       "at": "Marchandises"
     },
+    "section_earnings": {
+      "ht": "",
+      "at": "Gains"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "aUEC actuels"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "Gagné"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "Dépensé"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "Net"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "Par heure"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "Missions terminées"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "Démarrer la session"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "Arrêter la session"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "Appuyez sur Démarrer la session pour commencer."
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "En pause jusqu'à votre retour en jeu."
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "Affiché après 5 minutes de jeu."
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} et {count} de plus"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "Mission sans nom"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "Démarrer à ma connexion"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "Suivre les missions terminées"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "dans {n} min"
+    },
     "commodity_search_placeholder": {
       "ht": "",
       "at": "Filtrer les marchandises..."
@@ -6803,6 +6871,18 @@
     "drawer_commodity_hint": {
       "ht": "",
       "at": "Cherchez une marchandise pour voir où l'acheter et la vendre et les meilleures routes commerciales. Les prix viennent d'UEX par Internet et sont signalés par les joueurs."
+    },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "Gains"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "Ce que vous gagnez et dépensez en jouant"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "Affiche vos aUEC actuels, ce que vous avez gagné et dépensé pendant cette session, vos gains par heure et les missions terminées. Nécessite la télémétrie du jeu."
     },
     "drawer_layouts": {
       "ht": "",

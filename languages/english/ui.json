@@ -4490,6 +4490,74 @@
       "ht": "Commodity",
       "at": ""
     },
+    "section_earnings": {
+      "ht": "Earnings",
+      "at": ""
+    },
+    "earnings_wallet": {
+      "ht": "Current aUEC",
+      "at": ""
+    },
+    "earnings_earned": {
+      "ht": "Earned",
+      "at": ""
+    },
+    "earnings_spent": {
+      "ht": "Spent",
+      "at": ""
+    },
+    "earnings_net": {
+      "ht": "Net",
+      "at": ""
+    },
+    "earnings_per_hour": {
+      "ht": "Per hour",
+      "at": ""
+    },
+    "earnings_missions_done": {
+      "ht": "Missions completed",
+      "at": ""
+    },
+    "earnings_start": {
+      "ht": "Start session",
+      "at": ""
+    },
+    "earnings_stop": {
+      "ht": "Stop session",
+      "at": ""
+    },
+    "earnings_press_start": {
+      "ht": "Press Start session to begin.",
+      "at": ""
+    },
+    "earnings_paused": {
+      "ht": "Paused until you are back in the game.",
+      "at": ""
+    },
+    "earnings_per_hour_tip": {
+      "ht": "Shown after 5 minutes of play.",
+      "at": ""
+    },
+    "earnings_and_more": {
+      "ht": "{mission} and {count} more",
+      "at": ""
+    },
+    "earnings_unnamed": {
+      "ht": "Unnamed mission",
+      "at": ""
+    },
+    "earnings_auto_start": {
+      "ht": "Start when I log in",
+      "at": ""
+    },
+    "earnings_track_missions": {
+      "ht": "Track missions completed",
+      "at": ""
+    },
+    "earnings_per_hour_in": {
+      "ht": "in {n} min",
+      "at": ""
+    },
     "commodity_search_placeholder": {
       "ht": "Filter commodities...",
       "at": ""
@@ -6566,6 +6634,18 @@
     },
     "drawer_commodity_hint": {
       "ht": "Search a commodity to see where to buy and sell it and the best trade routes. Prices come from UEX over the internet and are reported by players.",
+      "at": ""
+    },
+    "drawer_earnings": {
+      "ht": "Earnings",
+      "at": ""
+    },
+    "drawer_earnings_about": {
+      "ht": "What you earn and spend while you play",
+      "at": ""
+    },
+    "drawer_earnings_hint": {
+      "ht": "Displays your current aUEC, what you earned and spent this session, your earnings per hour and the missions you completed. Requires game telemetry.",
       "at": ""
     },
     "drawer_layouts": {

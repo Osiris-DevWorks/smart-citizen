@@ -1261,6 +1261,47 @@ class LiveBlueprintLogWorker(QThread):
                 self.msleep(100)
 
 
+class MissionLogWorker(QThread):
+    """Watch the live ``Game.log`` for missions the player finishes, while the
+    overlay's Earnings tab counts them (5.0.0).
+
+    Polls ``earnings.MissionLogTail``, read only as the blueprint watch is. Its
+    first poll reads the whole log, so that a mission's name is known from when
+    the player took it. Stop with ``requestInterruption()`` + ``wait()``.
+    """
+
+    POLL_MS = 2000
+
+    missions_finished = pyqtSignal(object)      # list[earnings.Mission]
+
+    def __init__(self, log_path):
+        super().__init__()
+        self._log_path = log_path
+
+    def run(self):
+        from src.utils.earnings import MissionLogTail
+        tail = MissionLogTail(self._log_path)
+        logger.info("SCO: watching Game.log for finished missions")
+        failing = False
+        while not self.isInterruptionRequested():
+            try:
+                missions = tail.poll()
+                failing = False
+            except Exception:
+                # As the blueprint watch: once at WARNING, which opens no error
+                # box over the game, then quietly.
+                logger.log(logging.DEBUG if failing else logging.WARNING,
+                           "SCO: could not read the missions from Game.log", exc_info=True)
+                failing = True
+                missions = []
+            if missions:
+                self.missions_finished.emit(missions)
+            for _ in range(self.POLL_MS // 100):
+                if self.isInterruptionRequested():
+                    return
+                self.msleep(100)
+
+
 class InstallScanWorker(QThread):
     """Find every Star Citizen install on this machine (2.4).
 

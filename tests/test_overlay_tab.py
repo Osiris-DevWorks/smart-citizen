@@ -17,7 +17,7 @@ pytestmark = pytest.mark.unit
 # The drawer tabs new in 4.0.0 start off; 3.0.1's stay on.
 NEW_IN_4_0_0 = ("finder", "commodity", "ship", "player", "info")
 # So does Controls (4.1.0), until Enable game controls turns it on, and Settings (5.0.0).
-OFF_BY_DEFAULT = NEW_IN_4_0_0 + ("controls", "settings")
+OFF_BY_DEFAULT = NEW_IN_4_0_0 + ("controls", "settings", "earnings")
 FROM_3_0_1 = ("minerals", "crafting")
 # Layouts (#631) was always shown before its switch (#646), so it starts on. So do
 # the cockpit's pages (4.1.0), which show with Enable tablet tabs on overlay on.
@@ -77,7 +77,7 @@ def test_the_wheel_scrolls_the_tab_over_every_drop_down(qapp, json_backend, tmp_
 
     from src.gui.combo_box import NoScrollComboBox
     combos = OverlayTab().findChildren(QComboBox)
-    assert len(combos) == 21 and all(isinstance(c, NoScrollComboBox) for c in combos)
+    assert len(combos) == 22 and all(isinstance(c, NoScrollComboBox) for c in combos)
 
 
 def test_option_defaults_reach_settings_backups(json_backend):

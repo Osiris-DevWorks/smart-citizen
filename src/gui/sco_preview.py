@@ -9,6 +9,7 @@ saves no setting.
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Iterable
 
 from PyQt6.QtCore import QCoreApplication, QEvent, QPoint, QRect, QSize, Qt
@@ -21,6 +22,7 @@ from src.gui.sco_overlay import (
 )
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE
 from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF
+from src.utils.earnings import RUNNING, EarningsSummary, Move, Payout
 from src.utils.mining_signatures import decode_signature
 from src.utils.sc_telemetry import (
     ANNUNCIATORS, LIGHT_NOMINAL, POWER_SYSTEMS, GameInfo, PlayerState, ShipState,
@@ -48,6 +50,19 @@ FLIGHT = TelemetrySnapshot(
         outside_temperature=21.0, radiation=0.0),
     GameInfo(state="in_game", game_mode="Persistent Universe", fps=92.0, frame_ms=10.9,
              ping_ms=38.0, server_fps=29.0))
+
+# And what they made so far, for the Earnings tab.
+_EVENING = datetime(2026, 12, 20, 20, 10).timestamp()
+_PAID = (Move(36_000, 0.0, 1500.0), Move(52_500, 0.0, 3420.0), Move(60_750, 0.0, 4800.0))
+EARNED = EarningsSummary(
+    state=RUNNING, wallet=FLIGHT.player.wallet, seconds=5040.0, earned=149_250, spent=38_400,
+    per_hour=106_607, missions=3, moves=(_PAID[0], Move(-38_400, 0.0, 2500.0), *_PAID[1:]),
+    payouts=tuple(
+        Payout((title,), move.amount, _EVENING + done * 60, _EVENING + taken * 60, (move,))
+        for title, move, taken, done in (
+            ("Red Wind Seeking New Couriers", _PAID[2], 58, 80),
+            ("Seeking Experienced Combat Pilots", _PAID[1], 34, 57),
+            ("Entry Lvl. Courier Needed In Nyx", _PAID[0], 4, 25))))
 
 
 class PictureDrawer(BlueprintDrawer):
@@ -95,6 +110,9 @@ class PictureDrawer(BlueprintDrawer):
         self.set_controls_allowed(controls, False)
         self.set_telemetry(STATUS_LIVE if telemetry else STATUS_OFF,
                            FLIGHT if telemetry else None)
+        self.earnings.refresh_options()
+        self.earnings.show_earnings(*((STATUS_LIVE, EARNED) if telemetry
+                                      else (STATUS_OFF, EarningsSummary())))
         if undocked:
             self.detach_section(MINERALS, QRect(QPoint(), DETACHED_DEFAULT_SIZE))
         else:
