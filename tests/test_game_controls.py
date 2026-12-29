@@ -2438,8 +2438,9 @@ class TestTheDrawer:
     @pytest.mark.parametrize("position", ["middle_right", "middle_left", "top_center",
                                           "bottom_center", "bottom_right"])
     def test_every_tab_shows_wherever_the_drawer_docks(self, qapp, tmp_profile, position):
-        """With this one they are longer than the panel is wide."""
+        """With this one they are longer than an upright panel is wide."""
         drawer = BlueprintDrawer()
+        drawer.set_open_size(sco_overlay.DrawerSize(center_lies=False))
         drawer.set_sections(SECTION_ICONS)
         drawer.set_position(position)
         drawer.show_docked()

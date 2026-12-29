@@ -49,7 +49,7 @@ from src.gui.sco_cockpit import FOOT, Cockpit
 from src.gui.sco_icons import ICONS, svg_path
 from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS, SECTION_ICONS
 from src.gui.sco_scale import (
-    Blocks, HeadedTree, Panes, TreeColumns, heading_open, is_heading, scale_of,
+    Blocks, FlatBox, HeadedTree, Panes, TreeColumns, heading_open, is_heading, scale_of,
 )
 from src.gui.sco_telemetry import GEAR_NAME, NOMINAL_COLOR, WARNING_COLOR, day_locale
 from src.utils.exec_hangar import LIGHT_GREEN, LIGHT_RED
@@ -282,6 +282,7 @@ class Snapshot:
             stretch = [layout.columnStretch(c) for c in range(layout.columnCount())]
             return {"t": "grid", "cells": cells, "stretch": stretch}
         row = (isinstance(layout, WrapLayout) or isinstance(layout, QBoxLayout)
+               and not isinstance(layout, FlatBox)
                and layout.direction() in (QBoxLayout.Direction.LeftToRight,
                                           QBoxLayout.Direction.RightToLeft))
         kids, panes = [], None

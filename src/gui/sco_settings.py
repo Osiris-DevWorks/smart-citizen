@@ -33,7 +33,8 @@ from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     ALERTS, COCKPIT_FOR, DEFAULT_OVERLAY_COLORS, SECTION_ICONS, OverlayColors, switched_on,
 )
-from src.gui.sco_scale import ArrowButton
+from src.gui.sco_landscape import Groups, Halves, Strip
+from src.gui.sco_scale import ArrowButton, StripBox
 from src.gui.wrap_layout import WrapLayout
 from src.utils import safe_citizen as sc
 from src.utils import sco_themes
@@ -129,7 +130,7 @@ class SettingsGroup(QWidget):
         line.addWidget(self.heading, 1)
         column.addLayout(line)
         self._body = QWidget()
-        self.rows = QVBoxLayout(self._body)
+        self.rows = StripBox(self._body)
         self.rows.setContentsMargins(GROUP_INSET, 0, 0, 4)
         self.rows.setSpacing(3)
         column.addWidget(self._body)
@@ -184,7 +185,7 @@ class SettingsPage(QWidget):
         self._texts: dict[SettingTick, Callable[[], str]] = {}
 
         content = QWidget()
-        column = QVBoxLayout(content)
+        column = StripBox(content)
         column.setContentsMargins(0, 0, 4, 0)
         column.setSpacing(5)
         self.groups = (self._features(), self._target_minerals(), self._appearance(),
@@ -202,6 +203,20 @@ class SettingsPage(QWidget):
         page.addWidget(self._area)
         self.retranslate_ui()
         self.refresh()
+
+    def strip(self) -> Strip:
+        """The tab in the drawer's landscape: the groups side by side, the longest
+        of them in two columns itself."""
+        features, minerals, looks, safe_citizen = self.groups
+
+        def shares(width: int):
+            if width >= 1200:
+                return [([features], 2), ([minerals], 1), ([looks], 1), ([safe_citizen], 1)]
+            if width >= 860:
+                return [([features], 2), ([minerals, looks], 1), ([safe_citizen], 1)]
+            return [([features], 2), ([minerals, looks, safe_citizen], 1)]
+        return Strip(self._area.widget(), Groups(shares),
+                     inner=[(features.rows, Halves(features.rows))])
 
     # -- building it ----------------------------------------------------------
 
@@ -260,6 +275,8 @@ class SettingsPage(QWidget):
         group.add_line(*self._pick(
             "drawer_position", AppSettings.SCO_DRAWER_POSITIONS,
             AppSettings.set_sco_drawer_position, lambda spot: tr(f"overlay.position_{spot}")))
+        group.add_line(self._tick("landscape", lambda on: AppSettings.set_sco_landscape(
+            AppSettings.get_sco_drawer_position(), on)))
         # How large the drawer opens. It takes the size once a slider is let go:
         # at the left edge a wider drawer would take the slider out from under
         # the pointer.
@@ -362,7 +379,9 @@ class SettingsPage(QWidget):
         for name, on in (
                 ("advanced_telemetry", telemetry and AppSettings.get_sco_advanced_telemetry()),
                 ("theme_follow_ship", AppSettings.get_sco_theme_follow_ship()),
-                ("scale_with_window", AppSettings.get_sco_scale_with_window())):
+                ("scale_with_window", AppSettings.get_sco_scale_with_window()),
+                ("landscape", AppSettings.get_sco_landscape(
+                    AppSettings.get_sco_drawer_position()))):
             self._set(self.ticks[name], self.ticks[name].setChecked, on)
         for name, choice in (
                 ("result_place", AppSettings.get_sco_result_place()),
@@ -417,6 +436,8 @@ class SettingsPage(QWidget):
         self._enable(decoder and minerals, "result_place")
         self._enable(decoder and on_hud, "label_size")
         self._enable(self.ticks["theme_follow_ship"].isChecked(), "theme_not_in_ship")
+        self.ticks["landscape"].setEnabled(AppSettings.can_sco_drawer_lie(
+            self.pickers["drawer_position"].currentData()))
         self.set_area_btn.setEnabled(decoder)
         self.reset_area_btn.setEnabled(
             decoder and AppSettings.get_sco_scan_area() != DEFAULT_AREA)

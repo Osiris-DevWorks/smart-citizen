@@ -46,7 +46,8 @@ from src.gui.sco_overlay import (
     DrawerSearch, OverlayColors, PressPin, _mouse_button_held, _polyline, _rgba,
     close_tooltips, drawer_panel_style, is_game_window, left_press_coming, set_click_through,
 )
-from src.gui.sco_scale import PageFit, font_css
+from src.gui.sco_landscape import Lines, Room, Strip
+from src.gui.sco_scale import PageFit, StripBox, font_css
 from src.utils import window_placement
 from src.utils.i18n import tr
 from src.utils.sco_layouts import (
@@ -783,7 +784,7 @@ class LayoutsPage(QWidget):
         self._disarm_timer.setInterval(CLEAR_CONFIRM_MS)
         self._disarm_timer.timeout.connect(self._disarm)
 
-        layout = QVBoxLayout(self)
+        layout = StripBox(self)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.addWidget(self._empty)
         layout.addWidget(self._list, 1)
@@ -800,6 +801,13 @@ class LayoutsPage(QWidget):
         for widget in (self._list, self._tile, self._column, self._save):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.retranslate_ui()
+
+    def strip(self) -> Strip:
+        """The tab in the drawer's landscape."""
+        return Strip(self, Lines(
+            self, [[self._arrange_title, self._tile, self._column]], mains=[self._list],
+            tucked=[[Room(self._name, 170, 170), self._save]], over=[self._empty],
+            under=[self._hint]))
 
     def retranslate_ui(self) -> None:
         self._arrange_title.setText(tr("sco.layouts_arrange"))

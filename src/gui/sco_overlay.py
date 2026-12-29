@@ -73,7 +73,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import (
     QWIDGETSIZE_MAX, QApplication, QBoxLayout, QButtonGroup, QCheckBox, QComboBox, QFrame,
-    QGraphicsDropShadowEffect, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
+    QGraphicsDropShadowEffect, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
     QListWidgetItem, QPushButton, QSizePolicy, QStackedWidget, QStyledItemDelegate,
     QStyleOptionViewItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
@@ -91,9 +91,12 @@ from src.gui.sco_commodity import NO_DISTANCE, CommoditySection
 from src.gui.sco_commodity import _gm as _gm_text
 from src.gui.sco_earnings import EARNINGS_TAB, EarningsSection, earnings_icon
 from src.gui.sco_icons import icon_path
+from src.gui.sco_landscape import (
+    SHORT_LIST_WIDTH, Joined, Landscape, Lines, Room, Strip, beside, search_room,
+)
 from src.gui.sco_scale import (
-    DrawerTree, HeadedTree, ListColumns, TreeColumns, heading_open, is_heading, scale_of,
-    set_heading,
+    DrawerTree, HeadedTree, ListColumns, StripBox, StripGrid, TreeColumns, heading_open,
+    is_heading, scale_of, set_heading,
 )
 from src.gui.sco_telemetry import (
     InfoSection, PlayerSection, ShipSection, info_icon, player_icon, ship_icon,
@@ -291,6 +294,10 @@ DRAWER_PANEL_WIDTH = AppSettings.SCO_DRAWER_WIDTH_DEFAULT
 # As short as an open drawer's panel gets, whatever share of a small screen that
 # is: what its tallest page, Commodity, needs, or its parts lie over each other.
 DRAWER_LEAST_HEIGHT = 380
+# The same in landscape. A narrower one needs more: Commodity's controls take a line
+# more there, and their list would go.
+LANDSCAPE_LEAST_HEIGHT, NARROW_LANDSCAPE_LEAST_HEIGHT = 200, 240
+LANDSCAPE_NARROW = 960
 # Screen edge each drawer position docks to (see AppSettings.SCO_DRAWER_POSITIONS).
 LEFT, RIGHT, TOP, BOTTOM = "left", "right", "top", "bottom"
 # The drawer's last tab, the saved layouts of its detached tabs (#631,
@@ -307,6 +314,8 @@ CONTROLS_TAB = "controls"
 # The tabs that the cockpit's pages are there for: on a tablet, and with Enable
 # tablet tabs on overlay on in the drawer too.
 COCKPIT_FOR = ("ship", CONTROLS_TAB, "player")
+# In landscape: how wide a Blueprints filter gets, and Item Search's box.
+FILTER_LEAST, FILTER_MOST, FINDER_MOST = 90, 220, 270
 # Missions listed in a blueprint's tooltip before "...and N more".
 TOOLTIP_MAX_MISSIONS = 12
 # How much of the game shows through the drawer: 0 = invisible, 255 = solid.
@@ -903,11 +912,12 @@ def _picture_file(folder: str, path) -> str:
     return str(path)
 
 
-def drawer_edge(position: str) -> str:
+def drawer_edge(position: str, lies: bool = False) -> str:
     """The screen edge a drawer position docks to: its side, or the top or
-    bottom edge for the two centre positions."""
+    bottom edge for the two centre positions and for a corner where it *lies*
+    in landscape."""
     vertical, _, horizontal = position.partition("_")
-    if horizontal == "center":
+    if horizontal == "center" or lies:
         return BOTTOM if vertical == "bottom" else TOP
     return LEFT if horizontal == "left" else RIGHT
 
@@ -927,6 +937,12 @@ class DrawerSize:
     width: int = DRAWER_PANEL_WIDTH
     side: int = AppSettings.SCO_DRAWER_HEIGHT_DEFAULT
     center: int = AppSettings.SCO_DRAWER_HEIGHT_CENTER_DEFAULT
+    # Whether it opens in landscape (#780) in the corners and at the top and bottom
+    # center, and the width and the height it has then.
+    corner_lies: bool = AppSettings.SCO_LANDSCAPE_DEFAULT
+    center_lies: bool = AppSettings.SCO_LANDSCAPE_CENTER_DEFAULT
+    lying_width: int = AppSettings.SCO_LANDSCAPE_WIDTH_DEFAULT
+    lying_height: int = AppSettings.SCO_LANDSCAPE_HEIGHT_DEFAULT
 
     @classmethod
     def saved(cls) -> DrawerSize:
@@ -934,20 +950,37 @@ class DrawerSize:
         kept for the languages that have room, and is as narrow as it can be."""
         return cls(max(AppSettings.get_sco_drawer_width(), least_panel_width()),
                    AppSettings.get_sco_drawer_height("middle_right"),
-                   AppSettings.get_sco_drawer_height("top_center"))
+                   AppSettings.get_sco_drawer_height("top_center"),
+                   AppSettings.get_sco_landscape("top_left"),
+                   AppSettings.get_sco_landscape("top_center"),
+                   AppSettings.get_sco_landscape_width(), AppSettings.get_sco_landscape_height())
 
-    def panel(self, edge: str, screen: QSize, tabs: QSize) -> QSize:
-        """The panel's size with *tabs* beside it on *edge* of a *screen* with
-        that much room: never past the screen, never too short for a page and,
-        at a side, never shorter than the tabs, which can be many."""
-        at_side = edge in (LEFT, RIGHT)
-        percent = self.side if at_side else self.center
-        height = max(screen.height() * percent // 100,
-                     min(DRAWER_LEAST_HEIGHT, screen.height()))
+    def lies(self, position: str) -> bool:
+        """Whether a drawer docked at *position* opens in landscape."""
+        return AppSettings.can_sco_drawer_lie(position) and (
+            self.center_lies if AppSettings.is_sco_drawer_centered(position)
+            else self.corner_lies)
+
+    def edge(self, position: str) -> str:
+        """The screen edge a drawer docked at *position* has its tabs on."""
+        return drawer_edge(position, self.lies(position))
+
+    def panel(self, position: str, screen: QSize, tabs: QSize) -> QSize:
+        """The panel's size with *tabs* beside it, docked at *position* on a
+        *screen* with that much room: never past the screen, never too short for
+        a page and, at a side, never shorter than the tabs, which can be many."""
+        at_side = self.edge(position) in (LEFT, RIGHT)
+        width, percent, least = (
+            self.width, self.side if at_side else self.center, DRAWER_LEAST_HEIGHT)
+        if self.lies(position):
+            width, percent = self.lying_width, self.lying_height
+            least = (NARROW_LANDSCAPE_LEAST_HEIGHT if min(width, screen.width()) < LANDSCAPE_NARROW
+                     else LANDSCAPE_LEAST_HEIGHT)
+        height = max(screen.height() * percent // 100, min(least, screen.height()))
         if at_side:
-            return QSize(min(self.width, screen.width() - tabs.width()),
+            return QSize(min(width, screen.width() - tabs.width()),
                          max(height, tabs.height()))
-        return QSize(min(self.width, screen.width()),
+        return QSize(min(width, screen.width()),
                      min(height, screen.height() - tabs.height()))
 
 
@@ -1796,6 +1829,8 @@ class BlueprintDrawer(QWidget):
 
     def __init__(self, colors: OverlayColors = DEFAULT_OVERLAY_COLORS):
         super().__init__(None, _OVERLAY_FLAGS)
+        # Its tabs wide and low, where it docks along the top or the bottom (#780).
+        self._landscape = Landscape()
         self.setAttribute(Qt.WidgetAttribute.WA_TranslucentBackground)
         # The game keeps focus while the player hovers, so tooltips must
         # show on an inactive window too.
@@ -1858,7 +1893,7 @@ class BlueprintDrawer(QWidget):
         self._filters_btn.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self._filters_btn.toggled.connect(self._on_filters_toggled)
         self._filters_box = QWidget(bp_page)
-        grid = QGridLayout(self._filters_box)
+        grid = StripGrid(self._filters_box)
         grid.setContentsMargins(0, 0, 0, 0)
         grid.setHorizontalSpacing(6)
         grid.setVerticalSpacing(3)
@@ -1885,7 +1920,7 @@ class BlueprintDrawer(QWidget):
         self._filters_box.hide()
         self._list = ListColumns(bp_page)
         self._list.itemChanged.connect(self._on_item_changed)
-        bp_layout = QVBoxLayout(bp_page)
+        bp_layout = StripBox(bp_page)
         bp_layout.setContentsMargins(0, 4, 0, 0)
         bp_layout.addWidget(self._summary)
         bp_layout.addWidget(self._search)
@@ -2015,6 +2050,7 @@ class BlueprintDrawer(QWidget):
         self._settings_page = None
         for page in self._section_pages.values():
             self._sections.addWidget(page)
+        self._add_strips()
         # The sections dragged off the drawer, each in its window
         # (DetachedSectionWindow), how they were last arranged and on which
         # screen, whether they show (the overlay running with the drawer
@@ -2087,6 +2123,43 @@ class BlueprintDrawer(QWidget):
         self._banner_timer.timeout.connect(self._banner.hide)
         self.apply_colors(colors)
         self.retranslate_ui()
+
+    def _add_strips(self) -> None:
+        """How each tab is laid out in landscape. The cockpit's pages lay
+        themselves out for any size."""
+        pages = self._section_pages
+        self._landscape.add(MINERALS, Strip(pages[MINERALS], Lines(
+            pages[MINERALS],
+            [[Joined(self._minerals_tab_row, self._minerals_tabs.values())],
+             [search_room(self._mineral_search)]],
+            mains=[self._mineral_columns],
+            tucked=[[self._decoder_check], [self._clear_watched_btn]],
+            over=[self.last_scan, self._mineral_note],
+            shells=[self._minerals_stack, *self._minerals_pages.values()],
+            list_width=SHORT_LIST_WIDTH, pages=self._break.landscape()),
+            inner=[self._break.lasers_in_columns()]))
+        filters = Lines(self._filters_box, [
+            [label, Room(self._filter_combos[name], FILTER_LEAST, FILTER_MOST)]
+            for name, label in self._filter_labels.items()], mains=[])
+        self._landscape.add("crafting", Strip(pages["crafting"], Lines(
+            pages["crafting"],
+            [[Joined(self._crafting_tab_row, self._crafting_tabs.values())],
+             [search_room(self._crafting_search)]],
+            mains=[self._list, self._crafting_columns, self._order.scroll],
+            tucked=[[self._summary], [self._owned_only], [self._filters_btn]],
+            over=[self._filters_box, self._bp_note, self._crafting_note],
+            shells=[self._crafting_stack, *self._crafting_pages.values()]),
+            inner=[(self._filters_box.layout(), filters)], turned=beside(self._order)))
+        self._landscape.add("finder", Strip(pages["finder"], Lines(
+            pages["finder"],
+            [[search_room(self._finder_search, FINDER_MOST)],
+             [Joined(self._finder_sort_row, self._finder_sort_buttons.values(),
+                     self._finder_sort_label)],
+             [self._finder_here_line]],
+            mains=[self._finder_columns], under=[self._finder_source])))
+        for name in ("commodity", EARNINGS_TAB, "ship", CONTROLS_TAB, "player", "info",
+                     LAYOUTS_TAB):
+            self._landscape.add(name, pages[name].strip())
 
     def retranslate_ui(self) -> None:
         """Apply tr() to the fixed texts, then redraw the list and trees,
@@ -2342,7 +2415,7 @@ class BlueprintDrawer(QWidget):
         for mode in MINERALS_MODES:
             self._minerals_stack.addWidget(self._minerals_pages[mode])
         scan_page.layout().setContentsMargins(0, 0, 0, 0)
-        layout = QVBoxLayout(page)
+        layout = StripBox(page)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.addWidget(self._minerals_tab_row)
         layout.addWidget(self._minerals_stack)
@@ -2371,6 +2444,7 @@ class BlueprintDrawer(QWidget):
         self._minerals_stack.updateGeometry()
         for name, button in self._minerals_tabs.items():
             button.setChecked(name == mode)
+        self._landscape.refresh(MINERALS)
 
     def set_mining_parts(self, parts) -> None:
         """The mining lasers, modules and gadgets the Resolver sub-tab picks
@@ -2392,7 +2466,7 @@ class BlueprintDrawer(QWidget):
         search_page = QWidget()
         self._crafting_columns = TreeColumns(self._new_tree, search_page)
         self._crafting_tree = self._crafting_columns.tree
-        search_layout = QVBoxLayout(search_page)
+        search_layout = StripBox(search_page)
         search_layout.setContentsMargins(0, 0, 0, 0)
         search_layout.addWidget(self._crafting_columns)
         self._crafting_note = self._add_note(self._crafting_columns)
@@ -2414,7 +2488,7 @@ class BlueprintDrawer(QWidget):
         for mode in CRAFTING_MODES:
             self._crafting_stack.addWidget(self._crafting_pages[mode])
 
-        layout = QVBoxLayout(page)
+        layout = StripBox(page)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.addWidget(self._crafting_search)
         layout.addWidget(self._crafting_tab_row)
@@ -2435,6 +2509,7 @@ class BlueprintDrawer(QWidget):
             button.setChecked(name == mode)
         self._crafting_search.setPlaceholderText(tr(CRAFTING_PLACEHOLDERS[mode]))
         self._crafting_search.setText(self._crafting_texts[mode])
+        self._landscape.refresh("crafting")
 
     def _on_crafting_text(self, text: str) -> None:
         """The Crafting box's text, for the sub-tab showing."""
@@ -2453,7 +2528,7 @@ class BlueprintDrawer(QWidget):
         self._finder_distances: dict = {}
         self._finder_asked: set = set()
         self._finder_here_key: Optional[Here] = None
-        row_widget = QWidget(page)
+        row_widget = self._finder_sort_row = QWidget(page)
         row = QHBoxLayout(row_widget)
         row.setContentsMargins(0, 0, 0, 0)
         row.setSpacing(0)
@@ -2479,7 +2554,7 @@ class BlueprintDrawer(QWidget):
         self._finder_here_line.setProperty("role", "secondary")
         self._finder_here_line.setWordWrap(True)
         layout = page.layout()
-        assert isinstance(layout, QVBoxLayout)
+        assert isinstance(layout, StripBox)
         layout.insertWidget(1, row_widget)
         layout.insertWidget(2, self._finder_here_line)
 
@@ -2558,7 +2633,7 @@ class BlueprintDrawer(QWidget):
         search = DrawerSearch(page)
         search.textChanged.connect(render)
         columns = TreeColumns(make_tree, page)
-        layout = QVBoxLayout(page)
+        layout = StripBox(page)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.addWidget(search)
         layout.addWidget(columns)
@@ -2641,6 +2716,7 @@ class BlueprintDrawer(QWidget):
         page.apply_colors(self._colors)
         self._sections.addWidget(page)
         self._keep_the_keyboard_off(page)
+        self._landscape.add(SETTINGS_TAB, page.strip())
         self._handle.add_icon(SETTINGS_TAB, gear_icon())
         self.settings_page_made.emit(page)
 
@@ -2729,6 +2805,7 @@ class BlueprintDrawer(QWidget):
         if self._current == name:
             self.close_drawer()
         page = self._section_pages[name]
+        self._landscape.release(name)
         self._sections.removeWidget(page)
         if name == MINERALS:
             self.last_scan.set_roomy(True)
@@ -2756,6 +2833,7 @@ class BlueprintDrawer(QWidget):
         if name == MINERALS:
             self.last_scan.set_roomy(False)
         self._sections.addWidget(page)
+        self._landscape.take(name)
         window.deleteLater()
         if not self._detached:
             self._arrangement = ARRANGE_FREE
@@ -3245,7 +3323,7 @@ class BlueprintDrawer(QWidget):
         if position not in AppSettings.SCO_DRAWER_POSITIONS:
             position = AppSettings.SCO_DRAWER_POSITION_DEFAULT
         self._position = position
-        edge = drawer_edge(position)
+        edge = self.edge
         self._handle.set_edge(edge)
         # Open, the panel lies against the screen edge with the handle on
         # its inner side; closed, only the handle shows, on the edge.
@@ -3257,20 +3335,38 @@ class BlueprintDrawer(QWidget):
         }[edge]
         self._layout.setDirection(direction)
         sideways = edge in (LEFT, RIGHT)
+        # Along the top or the bottom both start at the corner it is docked in, so
+        # that a tab stays under the pointer as it opens.
+        along = {"left": Qt.AlignmentFlag.AlignLeft, "right": Qt.AlignmentFlag.AlignRight}.get(
+            position.partition("_")[2], Qt.AlignmentFlag.AlignHCenter)
         self._layout.setAlignment(
-            self._handle,
-            Qt.AlignmentFlag.AlignVCenter if sideways else Qt.AlignmentFlag.AlignHCenter)
+            self._handle, Qt.AlignmentFlag.AlignVCenter if sideways else along)
         # Many tabs along the top or the bottom are wider than the panel.
         self._layout.setAlignment(
-            self._panel, Qt.AlignmentFlag(0) if sideways else Qt.AlignmentFlag.AlignHCenter)
+            self._panel, Qt.AlignmentFlag(0) if sideways else along)
+        self._landscape.set_on(self.lies)
         self._dock()
+
+    @property
+    def lies(self) -> bool:
+        """Whether it opens in landscape where it is docked (#780)."""
+        return self._open_size.lies(self._position)
+
+    @property
+    def edge(self) -> str:
+        """The edge of the screen its tabs are on."""
+        return self._open_size.edge(self._position)
 
     def set_open_size(self, size: DrawerSize) -> None:
         """Open as large as *size* says. Docked, only the settings change that:
         nothing of the drawer can be dragged to another size."""
         if size != self._open_size:
+            turned = size.lies(self._position) != self.lies
             self._open_size = size
-            self._dock()
+            if turned:
+                self.set_position(self._position)
+            else:
+                self._dock()
 
     def set_game_running(self, running: bool) -> None:
         """Whether Star Citizen runs, for the detached windows' Full screen."""
@@ -3370,19 +3466,19 @@ class BlueprintDrawer(QWidget):
             return
         self._follow_screen(display)
         screen = display.availableGeometry()
-        edge = drawer_edge(self._position)
+        edge = self.edge
         vertical, _, horizontal = self._position.partition("_")
         handle = self._handle.size()
         width, height = handle.width(), handle.height()
         if self._expanded:
-            panel = self._open_size.panel(edge, screen.size(), handle)
+            panel = self._open_size.panel(self._position, screen.size(), handle)
             self._panel.setFixedWidth(panel.width())
             if edge in (LEFT, RIGHT):
                 width, height = width + panel.width(), panel.height()
             else:
                 width, height = max(width, panel.width()), height + panel.height()
-        x = {LEFT: screen.x(), RIGHT: screen.right() - width + 1}.get(
-            edge, screen.x() + (screen.width() - width) // 2)
+        x = {"left": screen.x(), "right": screen.right() - width + 1}.get(
+            horizontal, screen.x() + (screen.width() - width) // 2)
         if vertical == "top":
             y = screen.y()
         elif vertical == "bottom":

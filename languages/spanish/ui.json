@@ -6816,6 +6816,14 @@
       "ht": "",
       "at": "Devuelve la altura y el ancho del overlay al tamaño predeterminado."
     },
+    "landscape": {
+      "ht": "",
+      "at": "Horizontal"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "Abre el cajón ancho y bajo en la parte superior o inferior de la pantalla."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Atajo del cajón"

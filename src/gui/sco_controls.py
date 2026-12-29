@@ -48,6 +48,7 @@ from PyQt6.QtWidgets import (
     QGridLayout, QHBoxLayout, QLabel, QLayout, QPushButton, QSizePolicy,
 )
 
+from src.gui.sco_landscape import Readings, Strip
 from src.gui.sco_scale import scale_of
 from src.gui.sco_telemetry import (
     CAUTION_COLOR, _PlainLabel, _secondary, _TelemetrySection, heading_css, section_style,
@@ -377,6 +378,10 @@ class ControlsSection(_TelemetrySection):
         self.retranslate_ui()
 
     # -- building -----------------------------------------------------------
+
+    def strip(self) -> Strip:
+        return Strip(self, Readings(self, self._message, self._gear, self._scroll, self._body,
+                                    under=[self._note]))
 
     def _part(self, blocks: list) -> QLayout:
         """A new block, put in *blocks* too: the layout to fill."""

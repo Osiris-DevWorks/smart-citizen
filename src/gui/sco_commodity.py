@@ -57,7 +57,8 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
-from src.gui.sco_scale import DrawerTree, Panes, keep_sizes
+from src.gui.sco_landscape import Lines, Room, Strip, search_room
+from src.gui.sco_scale import DrawerTree, Panes, StripBox, keep_sizes
 from src.utils import uex_commodities as uc
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
@@ -314,7 +315,7 @@ class CommoditySection(QWidget):
         # Everything that says what the list shows, over it or, in a wide
         # window of its own, beside it.
         controls = QWidget()
-        rows = QVBoxLayout(controls)
+        rows = StripBox(controls)
         rows.setContentsMargins(0, 0, 0, 0)
         rows.setSpacing(5)
         rows.addWidget(self._commodity)
@@ -326,10 +327,11 @@ class CommoditySection(QWidget):
         rows.addLayout(sort_row)
         rows.addWidget(self._note)
 
-        layout = QVBoxLayout(self)
+        layout = StripBox(self)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.setSpacing(5)
-        layout.addWidget(Panes(controls, self.tree, gap=5), 1)
+        self._panes = Panes(controls, self.tree, gap=5)
+        layout.addWidget(self._panes, 1)
         layout.addLayout(footer)
 
         self._commodity.blockSignals(True)
@@ -341,6 +343,33 @@ class CommoditySection(QWidget):
         self._wallet.setText("" if self.state["wallet"] is None else str(self.state["wallet"]))
         self._wallet.blockSignals(False)
         self.retranslate_ui()
+
+    def strip(self) -> Strip:
+        """The tab in the drawer's landscape: all that says what the list shows on
+        two lines over it, or three in a narrow one."""
+        mine = [(self._labels[key], Room(box, least, most), self._tags[key])
+                for key, box, least, most in (("here", self._here, 100, 160),
+                                              ("ship", self._ship, 85, 130),
+                                              ("wallet", self._wallet, 60, 90))]
+        return Strip(self, Lines(
+            self, [[search_room(self._commodity)],
+                   [self._view_label, *self._view_buttons.values()],
+                   [*self._hold_buttons.values()],
+                   [self._sort_label, *self._sort_buttons.values()], [self._no_telemetry],
+                   None, mine,
+                   [self._system, self._place, self._stock]],
+            mains=[self.tree], tucked=[[self._refresh]], under=[self._source, self._note],
+            shells=[self._panes, self._panes.side]), turned=self._wrap_matches)
+
+    def _wrap_matches(self, on: bool) -> None:
+        """A name too long for a box that is only as wide as its line has room for."""
+        for picker in (self._here, self._ship):
+            picker.matches.setWordWrap(on)
+            picker.matches.setResizeMode(QListWidget.ResizeMode.Adjust if on
+                                         else QListWidget.ResizeMode.Fixed)
+            picker.matches.setHorizontalScrollBarPolicy(
+                Qt.ScrollBarPolicy.ScrollBarAlwaysOff if on
+                else Qt.ScrollBarPolicy.ScrollBarAsNeeded)
 
     def _on_refresh(self) -> None:
         # Distances that failed earlier may be asked for again.

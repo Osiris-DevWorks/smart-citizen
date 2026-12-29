@@ -996,6 +996,17 @@ class AppSettings:
         "english": 280, "chinese": 280, "chinese_traditional": 280, "korean": 280,
         "french": 300, "german": 300, "portuguese_br": 300, "turkish": 300, "russian": 320,
     }
+    # Landscape (5.0.0, #780): a drawer docked along the top or the bottom, the
+    # corners included, opens wide and low, each tab laid out for that
+    # (src/gui/sco_landscape.py), at a height and a width of its own. It comes on
+    # at the top and bottom center, and off in the corners.
+    SCO_LANDSCAPE, SCO_LANDSCAPE_DEFAULT = "sco/landscape", False
+    SCO_LANDSCAPE_CENTER, SCO_LANDSCAPE_CENTER_DEFAULT = "sco/landscape_center", True
+    SCO_LANDSCAPE_HEIGHT = "sco/landscape_height"
+    SCO_LANDSCAPE_HEIGHT_MIN, SCO_LANDSCAPE_HEIGHT_DEFAULT = 10, 25
+    SCO_LANDSCAPE_WIDTH = "sco/landscape_width"
+    SCO_LANDSCAPE_WIDTH_MIN, SCO_LANDSCAPE_WIDTH_MAX = 720, 1800
+    SCO_LANDSCAPE_WIDTH_DEFAULT = 960
     # What the "Play sound" alert plays: Smart Citizen's own chime
     # ("default"), a voice shipped in assets/sounds (sco_overlay.VOICE_ALERT_SOUNDS)
     # or a Windows sound (sco_overlay.WINDOWS_ALERT_SOUNDS).
@@ -2612,6 +2623,73 @@ class AppSettings:
     def set_sco_drawer_width(width) -> None:
         AppSettings.settings().setValue(AppSettings.SCO_DRAWER_WIDTH,
                                         AppSettings._sco_drawer_width_kept(width))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def can_sco_drawer_lie(position: str) -> bool:
+        """Whether a drawer docked at *position* (``SCO_DRAWER_POSITIONS``) can
+        open in landscape: anywhere along the top or the bottom, the corners
+        included. In the middle of a side its tabs need more height."""
+        return not position.startswith("middle_")
+
+    @staticmethod
+    def _sco_landscape_setting(position: str) -> tuple[str, bool]:
+        """Where Landscape is kept for a drawer docked at *position*, and whether
+        it is on until the player sets it."""
+        if AppSettings.is_sco_drawer_centered(position):
+            return AppSettings.SCO_LANDSCAPE_CENTER, AppSettings.SCO_LANDSCAPE_CENTER_DEFAULT
+        return AppSettings.SCO_LANDSCAPE, AppSettings.SCO_LANDSCAPE_DEFAULT
+
+    @staticmethod
+    def get_sco_landscape(position: str) -> bool:
+        """Whether the SCO drawer opens wide and low at *position*: the top and
+        bottom center have one answer, the corners another."""
+        key, default = AppSettings._sco_landscape_setting(position)
+        return (AppSettings.can_sco_drawer_lie(position)
+                and AppSettings.settings().value(key, default, type=bool))
+
+    @staticmethod
+    def set_sco_landscape(position: str, enabled: bool) -> None:
+        AppSettings.settings().setValue(
+            AppSettings._sco_landscape_setting(position)[0], bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def _sco_landscape_height_kept(percent) -> int:
+        return AppSettings._on_a_step(
+            percent, AppSettings.SCO_LANDSCAPE_HEIGHT_MIN, AppSettings.SCO_DRAWER_HEIGHT_MAX,
+            AppSettings.SCO_DRAWER_HEIGHT_STEP, AppSettings.SCO_LANDSCAPE_HEIGHT_DEFAULT)
+
+    @staticmethod
+    def get_sco_landscape_height() -> int:
+        """How tall the SCO drawer opens in landscape, in percent of the screen's
+        height."""
+        return AppSettings._sco_landscape_height_kept(AppSettings.settings().value(
+            AppSettings.SCO_LANDSCAPE_HEIGHT, AppSettings.SCO_LANDSCAPE_HEIGHT_DEFAULT))
+
+    @staticmethod
+    def set_sco_landscape_height(percent) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_LANDSCAPE_HEIGHT,
+                                        AppSettings._sco_landscape_height_kept(percent))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def _sco_landscape_width_kept(width) -> int:
+        return AppSettings._on_a_step(
+            width, AppSettings.SCO_LANDSCAPE_WIDTH_MIN, AppSettings.SCO_LANDSCAPE_WIDTH_MAX,
+            AppSettings.SCO_DRAWER_WIDTH_STEP, AppSettings.SCO_LANDSCAPE_WIDTH_DEFAULT)
+
+    @staticmethod
+    def get_sco_landscape_width() -> int:
+        """How wide the SCO drawer opens in landscape, in px before Windows'
+        scaling."""
+        return AppSettings._sco_landscape_width_kept(AppSettings.settings().value(
+            AppSettings.SCO_LANDSCAPE_WIDTH, AppSettings.SCO_LANDSCAPE_WIDTH_DEFAULT))
+
+    @staticmethod
+    def set_sco_landscape_width(width) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_LANDSCAPE_WIDTH,
+                                        AppSettings._sco_landscape_width_kept(width))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -5583,6 +5661,10 @@ class AppSettings:
             AppSettings.SCO_DRAWER_HEIGHT: AppSettings.SCO_DRAWER_HEIGHT_DEFAULT,
             AppSettings.SCO_DRAWER_HEIGHT_CENTER: AppSettings.SCO_DRAWER_HEIGHT_CENTER_DEFAULT,
             AppSettings.SCO_DRAWER_WIDTH: AppSettings.SCO_DRAWER_WIDTH_DEFAULT,
+            AppSettings.SCO_LANDSCAPE: AppSettings.SCO_LANDSCAPE_DEFAULT,
+            AppSettings.SCO_LANDSCAPE_CENTER: AppSettings.SCO_LANDSCAPE_CENTER_DEFAULT,
+            AppSettings.SCO_LANDSCAPE_HEIGHT: AppSettings.SCO_LANDSCAPE_HEIGHT_DEFAULT,
+            AppSettings.SCO_LANDSCAPE_WIDTH: AppSettings.SCO_LANDSCAPE_WIDTH_DEFAULT,
             AppSettings.SHIPS_PER_TYPE: AppSettings.SHIPS_PER_TYPE_DEFAULT,
             AppSettings.SCO_ALERT_SOUND: AppSettings.SCO_ALERT_SOUND_DEFAULT,
             AppSettings.SCO_WATCHED_MINERALS: "[]",

@@ -18,7 +18,7 @@ from PyQt6.QtWidgets import QWidget
 
 from src.gui.sco_overlay import (
     LAYOUTS_TAB, LEFT, MINERALS, RIGHT, SAMPLE_SIGNATURE, SETTINGS_TAB, BlueprintDrawer,
-    DrawerSize, OverlayColors, drawer_edge,
+    DrawerSize, OverlayColors,
 )
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE
 from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF
@@ -81,8 +81,8 @@ class PictureDrawer(BlueprintDrawer):
 
     def _dock(self) -> None:
         """Its size on a 1080p screen. It has no place on any."""
-        tabs, edge = self._handle.size(), drawer_edge(self._position)
-        panel = self._open_size.panel(edge, self.SCREEN, tabs)
+        tabs, edge = self._handle.size(), self.edge
+        panel = self._open_size.panel(self._position, self.SCREEN, tabs)
         self._panel.setFixedWidth(panel.width())
         if edge in (LEFT, RIGHT):
             size = QSize(tabs.width() + panel.width(), panel.height())

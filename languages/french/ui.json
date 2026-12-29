@@ -6816,6 +6816,14 @@
       "ht": "",
       "at": "Remet la hauteur et la largeur de la superposition à leur taille par défaut."
     },
+    "landscape": {
+      "ht": "",
+      "at": "Paysage"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "Ouvre le tiroir en largeur et peu haut, en haut ou en bas de l'écran."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Raccourci du tiroir"

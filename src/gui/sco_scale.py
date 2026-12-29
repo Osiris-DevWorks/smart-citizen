@@ -13,6 +13,8 @@ What a page is made of says how it fills a window:
 * ``TreeColumns``: a tree whose rows run on in more columns.
 * ``ListColumns``: the same for a plain list.
 * ``Panes``: controls over what they are for, or beside it in a wide window.
+* ``StripBox``: a page's own column, which in the drawer's landscape is laid out by a
+  plan (``sco_landscape.py``).
 
 In the drawer, and with the option off, each is one column with nothing beside
 it, and draws what its widgets would by themselves. The tablet view reads them
@@ -21,7 +23,7 @@ the same whatever a window shows (``sco_tablet.py``).
 
 from __future__ import annotations
 
-from typing import Callable, Iterable, NamedTuple, Optional
+from typing import Callable, Iterable, NamedTuple, Optional, Sequence
 
 from PyQt6 import sip
 from PyQt6.QtCore import (
@@ -318,6 +320,88 @@ class ArrowButton(QToolButton):
         self.setIcon(QIcon(pixmap))
 
 
+class Plan:
+    """What a ``StripBox`` asks of whatever lays it out instead (``sco_landscape.py``)."""
+
+    # The widgets inside the page whose own layout stands still meanwhile.
+    shells: Sequence[QWidget] = ()
+
+    def start(self) -> None:
+        """The page is laid out by this plan from now on."""
+
+    def stop(self) -> None:
+        """And no longer: everything it changed is as it was."""
+
+    def place(self, room: QRect) -> None:
+        """Give every part its place in *room*."""
+
+    def height_for(self, _width: int) -> int:
+        """How tall it is this wide. -1: as tall as the room it gets."""
+        return -1
+
+
+# The plan of a widget whose parts are placed by the page around it.
+SHELL = Plan()
+
+
+class _Planned:
+    """A layout that hands its room to its ``plan`` while it has one. It keeps all it
+    holds, in its order, which is what the tablet view reads."""
+
+    plan: Optional[Plan] = None
+
+    def set_plan(self, plan: Optional[Plan]) -> None:
+        self.plan = plan
+        self.invalidate()
+
+    def setGeometry(self, rect: QRect) -> None:  # noqa: N802 (Qt's names from here on)
+        if self.plan is None:
+            super().setGeometry(rect)
+            return
+        QLayout.setGeometry(self, rect)
+        self.plan.place(self.contentsRect())
+
+    def minimumSize(self) -> QSize:  # noqa: N802
+        return super().minimumSize() if self.plan is None else QSize()
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        return super().sizeHint() if self.plan is None else QSize()
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802
+        return (super().hasHeightForWidth() if self.plan is None
+                else self.plan.height_for(BLOCK_WIDTH) >= 0)
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802
+        if self.plan is None:
+            return super().heightForWidth(width)
+        margins = self.contentsMargins()
+        return (self.plan.height_for(width - margins.left() - margins.right())
+                + margins.top() + margins.bottom())
+
+
+class StripBox(_Planned, QBoxLayout):
+    """A page's column, or whatever its plan makes of it."""
+
+    def __init__(self, parent=None):
+        super().__init__(QBoxLayout.Direction.TopToBottom, parent)
+
+
+class FlatBox(QBoxLayout):
+    """A column whose parts go beside each other where a page is low. The tablet view
+    reads it as the column it is all along."""
+
+    def __init__(self, parent=None):
+        super().__init__(QBoxLayout.Direction.TopToBottom, parent)
+
+    def lay_flat(self, flat: bool) -> None:
+        self.setDirection(QBoxLayout.Direction.LeftToRight if flat
+                          else QBoxLayout.Direction.TopToBottom)
+
+
+class StripGrid(_Planned, QGridLayout):
+    """The same for a grid."""
+
+
 class Blocks(QWidget):
     """Groups of readings, each a block of its own: one under another, as in the
     drawer, or in columns side by side, read down each column in turn."""
@@ -418,7 +502,7 @@ class Panes(QWidget):
         self.side, self.main = side, main
         self._gap = gap
         self._look = (False, 1.0)               # beside, and at what scale
-        self._box = QBoxLayout(QBoxLayout.Direction.TopToBottom, self)
+        self._box = StripBox(self)
         self._box.setContentsMargins(0, 0, 0, 0)
         self._box.setSpacing(gap)
         self._box.addWidget(side)
@@ -461,6 +545,8 @@ class TreeColumns(QWidget):
         self._last_row = (0, 1.0)
         self._make_tree = make_tree
         self._most, self._rows, self._by_rows = 1, 0, False
+        # Whether it takes all the columns there is room for, or what its rows need.
+        self._fill = False
         self._row = QHBoxLayout(self)
         self._row.setContentsMargins(0, 0, 0, 0)
         self._row.setSpacing(LIST_GAP)
@@ -473,17 +559,19 @@ class TreeColumns(QWidget):
         """How many columns the rows are in now."""
         return sum(not tree.isHidden() for tree in self.trees)
 
-    def set_most(self, most: int) -> None:
+    def set_most(self, most: int, fill: bool = False) -> None:
         """There is room for *most* columns now: deal the rows out again where
-        that changes how many they take."""
-        self._most = most
-        if self._wanted() != self.columns:
+        that changes how many they take. With *fill* they take all of them, as in
+        the drawer's landscape, where a list is wide and low."""
+        anew = fill and (most, fill) != (self._most, self._fill)
+        self._most, self._fill = most, fill
+        if anew or not fill and self._wanted() != self.columns:
             self.gather()
             self.spread(self._by_rows)
 
     def _wanted(self) -> int:
-        if self._most == 1:
-            return 1
+        if self._most == 1 or self._fill:
+            return self._most
         room = self.tree.viewport().height() // max(self.row_height(), 1)
         return columns_for(self._rows, room, self._most)
 

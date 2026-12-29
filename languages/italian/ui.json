@@ -6816,6 +6816,14 @@
       "ht": "",
       "at": "Riporta l'altezza e la larghezza dell'overlay alla dimensione predefinita."
     },
+    "landscape": {
+      "ht": "",
+      "at": "Orizzontale"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "Apre il cassetto largo e basso nella parte alta o bassa dello schermo."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Scorciatoia del cassetto"

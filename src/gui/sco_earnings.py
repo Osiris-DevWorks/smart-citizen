@@ -32,7 +32,8 @@ from PyQt6.QtWidgets import (
     QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from src.gui.sco_scale import DrawerTree, Panes, keep_sizes, scale_of
+from src.gui.sco_landscape import Columns, Squeeze, Strip
+from src.gui.sco_scale import DrawerTree, FlatBox, Panes, StripBox, keep_sizes, scale_of
 from src.gui.sco_telemetry import (
     _FALLBACK_COLORS, CAUTION_COLOR, DASH, HEADING_NAME, NOMINAL_COLOR, STATUS_LIVE,
     STATUS_MESSAGES, STATUS_OFF, STATUS_WAITING, WARNING_COLOR, _PlainLabel, _repolish,
@@ -50,6 +51,8 @@ logger = logging.getLogger(__name__)
 EARNINGS_TAB = "earnings"
 # Money in, money out and the rate: each its own color, on its tile and the graph.
 EARNED_COLOR, SPENT_COLOR, RATE_COLOR = NOMINAL_COLOR, WARNING_COLOR, CAUTION_COLOR
+# Over and under what a tile says: as ever, and in a low drawer (landscape).
+TILE_EDGES, LOW_TILE_EDGES = (5, 5), (2, 3)
 TILES = {"earned": (EARNED_COLOR, "\u25b2"), "spent": (SPENT_COLOR, "\u25bc"),
          "per_hour": (RATE_COLOR, "")}
 # From here on a tile has no room for the whole number.
@@ -460,14 +463,14 @@ class EarningsSection(QWidget):
         self._wallet_caption, self._wallet = _secondary(), _PlainLabel(DASH)
         self._wallet.setObjectName(WALLET_NAME)
         self._wallet_sign = CreditsIcon(self._wallet)
-        wallet = QHBoxLayout()
+        wallet = self._wallet_line = QHBoxLayout()
         wallet.setSpacing(6)
         wallet.addWidget(self._wallet_caption)
         wallet.addStretch()
         wallet.addWidget(self._wallet_sign)
         wallet.addWidget(self._wallet)
 
-        card = QFrame()
+        card = self._card = QFrame()
         card.setObjectName(CARD_NAME)
         inside = QVBoxLayout(card)
         inside.setContentsMargins(12, 8, 12, 6)
@@ -492,6 +495,7 @@ class EarningsSection(QWidget):
         inside.addLayout(net)
         inside.addWidget(self._message)
         inside.addWidget(self.graph, 1)
+        inside.addStretch()                 # with no graph yet the rest stays at the top
 
         self._captions, self._values, self._tiles = {}, {}, {}
         tiles = QHBoxLayout()
@@ -510,7 +514,7 @@ class EarningsSection(QWidget):
         heading.addWidget(self._count)
 
         controls = QWidget()
-        rows = QVBoxLayout(controls)
+        rows = StripBox(controls)
         rows.setContentsMargins(0, 0, 0, 0)
         rows.setSpacing(8)
         rows.addLayout(wallet)
@@ -529,10 +533,11 @@ class EarningsSection(QWidget):
         self.button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.button.clicked.connect(self._on_pressed)
 
-        layout = QVBoxLayout(self)
+        layout = StripBox(self)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.setSpacing(6)
-        layout.addWidget(Panes(controls, self.tree, gap=6), 1)
+        self._panes = Panes(controls, self.tree, gap=6)
+        layout.addWidget(self._panes, 1)
         layout.addWidget(self.auto_start)
         layout.addWidget(self.track_missions)
         layout.addWidget(self.button)
@@ -541,10 +546,41 @@ class EarningsSection(QWidget):
         self.refresh_options()
         self.retranslate_ui()
 
+    def strip(self) -> Strip:
+        """The tab in the drawer's landscape: the session, what it is made of with what
+        starts and ends it, and the missions, beside each other."""
+        ticks = self.auto_start, self.track_missions
+
+        def middle(width: int) -> int:
+            return max(170, min(230, round(width * 0.2)),
+                       *(tick.sizeHint().width() for tick in ticks))
+        return Strip(self, Columns(self, [
+            (lambda width: max(230, min(480, round(width * 0.34))),
+             [self._wallet_line, self._card]),
+            (middle, [*self._tiles.values(), None, *ticks, self.button]),
+            (None, [self._missions, self.tree])], growing=[self._card, self.tree],
+            shells=[self._panes, self._panes.side], squeezes=[
+                Squeeze(self._lay_tiles_low,
+                        lambda: len(TILES) * (sum(TILE_EDGES) - sum(LOW_TILE_EDGES))),
+                Squeeze(self._lay_tiles_flat, lambda: sum(
+                    caption.sizeHint().height() for caption in self._captions.values()))]))
+
+    def _lay_tiles_flat(self, flat: bool) -> None:
+        """Each tile's figure beside its name, or under it as ever."""
+        for tile in self._tiles.values():
+            tile.layout().lay_flat(flat)
+            tile.layout().setStretch(0, int(flat))
+            tile.layout().setSpacing(4 if flat else 0)
+
+    def _lay_tiles_low(self, low: bool) -> None:
+        top, bottom = LOW_TILE_EDGES if low else TILE_EDGES
+        for tile in self._tiles.values():
+            tile.layout().setContentsMargins(8, top, 6, bottom)
+
     def _tile(self, name: str) -> QFrame:
         tile = self._tiles[name] = Tile(name)
-        inside = QVBoxLayout(tile)
-        inside.setContentsMargins(8, 5, 6, 5)
+        inside = FlatBox(tile)
+        inside.setContentsMargins(8, TILE_EDGES[0], 6, TILE_EDGES[1])
         inside.setSpacing(0)
         caption, value = _secondary(), _PlainLabel(DASH)
         caption.setObjectName(SMALL_NAME)

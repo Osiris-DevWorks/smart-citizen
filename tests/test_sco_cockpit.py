@@ -3508,7 +3508,8 @@ class TestTheDrawer:
     @pytest.mark.parametrize("position", ["middle_right", "middle_left", "top_center",
                                           "bottom_center", "bottom_right"])
     def test_every_tab_shows_wherever_it_docks(self, advanced, position):
-        """Ten of them are longer than the panel is wide."""
+        """Ten of them are longer than an upright panel is wide."""
+        advanced.set_open_size(sco_overlay.DrawerSize(center_lies=False))
         advanced.set_position(position)
         feed(advanced)
         advanced.open_section("flight")

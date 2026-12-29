@@ -133,19 +133,22 @@ BESIDE_GAP = 16
 
 
 def _add_setting(grid: QGridLayout, row: int, label: QLabel, control: QWidget,
-                 *beside: QWidget) -> None:
+                 *beside: QWidget, end: Optional[QWidget] = None) -> None:
     """One of the Preview's settings on *row* of *grid*: its name in the first
     column, its control in the second, which makes every control there as wide
     as the widest, and *beside* after a gap in the third. So the names, the
-    controls and what sits beside them each start at one place."""
+    controls and what sits beside them each start at one place. *end* is at the
+    right end of the row."""
     grid.addWidget(label, row, 0)
     grid.addWidget(control, row, 1)
-    if beside:
+    if beside or end is not None:
         line = QHBoxLayout()
         line.addSpacing(BESIDE_GAP)
         for widget in beside:
             line.addWidget(widget)
         line.addStretch()
+        if end is not None:
+            line.addWidget(end)
         grid.addLayout(line, row, 2)
 
 
@@ -352,10 +355,11 @@ class SizeValue(QLabel):
     as each other and nothing moves as one is dragged."""
 
     def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
-        return QSize(max(map(self.fontMetrics().horizontalAdvance, (
-            tr("overlay.panel_opacity_value", percent=AppSettings.SCO_DRAWER_HEIGHT_MAX),
-            tr("overlay.drawer_width_value", width=AppSettings.SCO_DRAWER_WIDTH_MAX)))),
-            super().sizeHint().height())
+        wide = self.fontMetrics().horizontalAdvance
+        digits = max("0123456789", key=wide) * len(str(AppSettings.SCO_LANDSCAPE_WIDTH_MAX))
+        return QSize(max(
+            wide(tr("overlay.panel_opacity_value", percent=AppSettings.SCO_DRAWER_HEIGHT_MAX)),
+            wide(tr("overlay.drawer_width_value", width=digits))), super().sizeHint().height())
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
         return self.sizeHint()
@@ -396,20 +400,33 @@ class DrawerSizeControls(QObject):
         self.retranslate_ui()
 
     def size(self) -> DrawerSize:
-        """The size the sliders stand at, with the other height as it is saved."""
-        centered = AppSettings.is_sco_drawer_centered(AppSettings.get_sco_drawer_position())
-        return replace(DrawerSize.saved(), width=self.width.value(),
+        """The size the sliders stand at, with the others as they are saved."""
+        saved = DrawerSize.saved()
+        position = AppSettings.get_sco_drawer_position()
+        if saved.lies(position):
+            return replace(saved, lying_width=self.width.value(),
+                           lying_height=self.height.value())
+        centered = AppSettings.is_sco_drawer_centered(position)
+        return replace(saved, width=self.width.value(),
                        **{"center" if centered else "side": self.height.value()})
 
     def show_saved(self) -> None:
-        """Both as they are saved, with nothing announced and no drag disturbed."""
-        for slider, least, value in (
-                (self.height, AppSettings.SCO_DRAWER_HEIGHT_MIN,
-                 AppSettings.get_sco_drawer_height(AppSettings.get_sco_drawer_position())),
-                (self.width, least_panel_width(), DrawerSize.saved().width)):
+        """Both as they are saved, with nothing announced and no drag disturbed. In
+        landscape they are its own, which go from and to other sizes."""
+        saved, position = DrawerSize.saved(), AppSettings.get_sco_drawer_position()
+        if saved.lies(position):
+            height = (AppSettings.SCO_LANDSCAPE_HEIGHT_MIN, AppSettings.SCO_DRAWER_HEIGHT_MAX,
+                      saved.lying_height)
+            width = (AppSettings.SCO_LANDSCAPE_WIDTH_MIN, AppSettings.SCO_LANDSCAPE_WIDTH_MAX,
+                     saved.lying_width)
+        else:
+            height = (AppSettings.SCO_DRAWER_HEIGHT_MIN, AppSettings.SCO_DRAWER_HEIGHT_MAX,
+                      AppSettings.get_sco_drawer_height(position))
+            width = (least_panel_width(), AppSettings.SCO_DRAWER_WIDTH_MAX, saved.width)
+        for slider, (least, most, value) in ((self.height, height), (self.width, width)):
             if not slider.isSliderDown():
                 slider.blockSignals(True)
-                slider.setMinimum(least)
+                slider.setRange(least, most)
                 slider.setValue(value)
                 slider.blockSignals(False)
         self._show()
@@ -436,7 +453,12 @@ class DrawerSizeControls(QObject):
         self.reset.setEnabled(self._enabled and (height, width) != self._defaults())
 
     @staticmethod
-    def _defaults() -> tuple[int, int]:
+    def _lies() -> bool:
+        return DrawerSize.saved().lies(AppSettings.get_sco_drawer_position())
+
+    def _defaults(self) -> tuple[int, int]:
+        if self._lies():
+            return AppSettings.SCO_LANDSCAPE_HEIGHT_DEFAULT, AppSettings.SCO_LANDSCAPE_WIDTH_DEFAULT
         return (AppSettings.get_sco_drawer_height_default(AppSettings.get_sco_drawer_position()),
                 AppSettings.SCO_DRAWER_WIDTH_DEFAULT)
 
@@ -448,18 +470,24 @@ class DrawerSizeControls(QObject):
         """Back to the size the drawer comes with, where it is docked now."""
         if self.reset.hasFocus():               # pressed by a key
             self.height.setFocus()
-        height, width = self._defaults()
-        AppSettings.set_sco_drawer_height(AppSettings.get_sco_drawer_position(), height)
-        AppSettings.set_sco_drawer_width(width)
+        self._keep(*self._defaults())
         self.show_saved()
         self.moved.emit()
         self.saved.emit()
 
-    def _save(self, height: Optional[int] = None, width: Optional[int] = None) -> None:
-        if height is not None:
+    def _keep(self, height: Optional[int] = None, width: Optional[int] = None) -> None:
+        """Save what is given, for the drawer as it stands now."""
+        lies = self._lies()
+        if height is not None and lies:
+            AppSettings.set_sco_landscape_height(height)
+        elif height is not None:
             AppSettings.set_sco_drawer_height(AppSettings.get_sco_drawer_position(), height)
         if width is not None:
-            AppSettings.set_sco_drawer_width(width)
+            (AppSettings.set_sco_landscape_width if lies
+             else AppSettings.set_sco_drawer_width)(width)
+
+    def _save(self, height: Optional[int] = None, width: Optional[int] = None) -> None:
+        self._keep(height, width)
         self.saved.emit()
 
 
@@ -755,6 +783,7 @@ class OverlayTab(QWidget):
                 (self._theme_label, "theme"), (self._follow_ship, "theme_follow_ship"),
                 (self._not_in_ship_label, "theme_not_in_ship"),
                 (self._scale_with_window, "scale_with_window"),
+                (self._landscape, "landscape"),
                 (self._screen_label, "drawer_screen"),
                 (self._height_label, "drawer_height"), (self._width_label, "drawer_width"),
                 (self._hotkey_label, "drawer_hotkey"),
@@ -788,6 +817,7 @@ class OverlayTab(QWidget):
                 (self._not_in_ship_label, "theme_not_in_ship_hint"),
                 (self._not_in_ship_combo, "theme_not_in_ship_hint"),
                 (self._scale_with_window, "scale_with_window_hint"),
+                (self._landscape, "landscape_hint"),
                 (self._screen_label, "drawer_screen_hint"),
                 (self._screen_combo, "drawer_screen_hint"),
                 (self._height_label, "drawer_height_hint"),
@@ -1443,7 +1473,14 @@ class OverlayTab(QWidget):
         self._follow_ship = QCheckBox()
         self._follow_ship.setChecked(AppSettings.get_sco_theme_follow_ship())
         self._follow_ship.toggled.connect(self._on_follow_ship_toggled)
-        _add_setting(settings, row, self._theme_label, self._theme_combo, self._follow_ship)
+        # Landscape (#780) is for the two sliders two rows down: their Reset is
+        # under it.
+        self._landscape = QCheckBox()
+        self._landscape.setChecked(AppSettings.get_sco_landscape(
+            AppSettings.get_sco_drawer_position()))
+        self._landscape.toggled.connect(self._on_landscape_toggled)
+        _add_setting(settings, row, self._theme_label, self._theme_combo, self._follow_ship,
+                     end=self._landscape)
         self._not_in_ship_label = QLabel()
         self._not_in_ship_combo = self._picker(
             sco_themes.NOT_IN_SHIP_CHOICES, AppSettings.get_sco_theme_not_in_ship(),
@@ -1459,6 +1496,12 @@ class OverlayTab(QWidget):
         self._sync_enabled()
         self.options_changed.emit()
 
+    def _on_landscape_toggled(self, on: bool) -> None:
+        AppSettings.set_sco_landscape(AppSettings.get_sco_drawer_position(), on)
+        self.size_controls.show_saved()         # landscape's own, or the upright one's
+        self.refresh_picture()
+        self.options_changed.emit()
+
     def _on_scale_with_window_toggled(self, on: bool) -> None:
         AppSettings.set_sco_scale_with_window(on)
         self.options_changed.emit()
@@ -1472,7 +1515,10 @@ class OverlayTab(QWidget):
     def _on_position_picked(self, position: str) -> None:
         AppSettings.set_sco_drawer_position(position)
         self.size_controls.show_saved()         # the height it has there
-        self.refresh_picture()
+        self._landscape.blockSignals(True)      # the center and the corners have one each
+        self._landscape.setChecked(AppSettings.get_sco_landscape(position))
+        self._landscape.blockSignals(False)
+        self._sync_enabled()                    # and the picture
         self.options_changed.emit()
 
     def _open_big_picture(self) -> None:
@@ -1666,6 +1712,8 @@ class OverlayTab(QWidget):
         ticks = [(check, AppSettings.get_sco_option(name)) for name, check in self._checks.items()]
         ticks += [(self._follow_ship, AppSettings.get_sco_theme_follow_ship()),
                   (self._scale_with_window, AppSettings.get_sco_scale_with_window()),
+                  (self._landscape, AppSettings.get_sco_landscape(
+                      AppSettings.get_sco_drawer_position())),
                   (self._advanced, AppSettings.get_sco_advanced_telemetry())]
         picks = [(self._result_place_combo, AppSettings.get_sco_result_place()),
                  (self._sound_combo, AppSettings.get_sco_alert_sound()),
@@ -1738,6 +1786,8 @@ class OverlayTab(QWidget):
                        self._hotkey_edit, self._height_label, self._width_label):
             widget.setEnabled(drawer_on)
         self.size_controls.set_enabled(drawer_on)
+        self._landscape.setEnabled(drawer_on and AppSettings.can_sco_drawer_lie(
+            AppSettings.get_sco_drawer_position()))
         # Without the drawer the picture has no circles, and still opens larger.
         self._picture_hint.setText(tr(
             "overlay.picture_hint" if drawer_on else "overlay.picture_enlarge"))

@@ -110,6 +110,7 @@ def test_every_list_saves_its_choice(page, heard, name, choice, saved):
     ("advanced_telemetry", AppSettings.get_sco_advanced_telemetry),
     ("theme_follow_ship", AppSettings.get_sco_theme_follow_ship),
     ("scale_with_window", AppSettings.get_sco_scale_with_window),
+    ("landscape", lambda: AppSettings.get_sco_landscape("top_left")),
 ])
 def test_every_other_tick_saves(page, heard, name, saved):
     page.ticks[name].setChecked(True)
@@ -129,12 +130,13 @@ def test_transparency_shows_as_it_moves_and_saves_when_let_go(page, heard):
 def test_no_setting_of_the_overlay_tab_is_forgotten(page):
     """A new one there goes on this tab too, or among those left off on purpose. Each one here
     shows there once it is changed."""
+    AppSettings.set_sco_drawer_position("top_left")             # Landscape is for there
     tab = OverlayTab()
     lists = {"result_place": tab._result_place_combo, "sound": tab._sound_combo,
              "label_size": tab._size_combo, "theme": tab._theme_combo,
              "theme_not_in_ship": tab._not_in_ship_combo}
     ticks = {"advanced_telemetry": tab._advanced, "theme_follow_ship": tab._follow_ship,
-             "scale_with_window": tab._scale_with_window}
+             "scale_with_window": tab._scale_with_window, "landscape": tab._landscape}
     # The position is picked on the picture there, and the voice on the Safe Citizen tab.
     assert set(page.pickers) == {*lists, "drawer_position", "voice"} and set(page.ticks) == {*ticks}
     for name, there in lists.items():
@@ -147,6 +149,7 @@ def test_no_setting_of_the_overlay_tab_is_forgotten(page):
         {**page.ticks, **page.switches}[name].setChecked(on)
         tab.refresh_settings()
         assert there.isChecked() is on, name
+    page.refresh()
     size, there = page.size_controls, tab.size_controls
     sliders = {size.height: there.height, size.width: there.width,
                page.transparency: tab._transparency_slider}

@@ -27,10 +27,10 @@ from PyQt6.QtWidgets import (
 from src.gui.sco_detach import across_from_drawer, layouts_icon
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
-    ALERT_COLOR, ALERT_TEXT_SCALE, DEFAULT_OVERLAY_COLORS, LABEL_SIZE_SCALE, LAST_TABS, LAYOUTS_TAB,
-    LEFT, MINERALS, MINERALS_MODES, RIGHT, SALVAGE, SAMPLE_SIGNATURE, SECTION_ICONS, SETTINGS_TAB,
-    TOP, DrawerSize, LastScan, OverlayColors, SectionTabBar, drawer_edge, drawer_panel_style,
-    format_matches, kind_name, panel_alpha,
+    ALERT_COLOR, ALERT_TEXT_SCALE, BOTTOM, DEFAULT_OVERLAY_COLORS, LABEL_SIZE_SCALE, LAST_TABS,
+    LAYOUTS_TAB, LEFT, MINERALS, MINERALS_MODES, RIGHT, SALVAGE, SAMPLE_SIGNATURE, SECTION_ICONS,
+    SETTINGS_TAB, TOP, DrawerSize, LastScan, OverlayColors, SectionTabBar, drawer_edge,
+    drawer_panel_style, format_matches, kind_name, panel_alpha,
 )
 from src.gui.sco_preview import PictureDrawer
 from src.gui.tab_pieces import RowButton
@@ -269,7 +269,8 @@ class ScreenPicture(QWidget):
     def wants_real(self) -> bool:
         """Whether it shows something that only a real drawer can paint."""
         return self.real is None and (
-            self._drawer and self._open_tab not in ("", MINERALS)
+            self._drawer and (self._open_tab not in ("", MINERALS)
+                              or self._drawer_size.lies(self._position))
             or self._in_tab and MINERALS not in self._tabs)
 
     def _tab_shown(self) -> str:
@@ -454,7 +455,8 @@ class ScreenPicture(QWidget):
     def _draw_drawer(self, p: QPainter, area: QRectF) -> None:
         """The drawer at its spot, as small as a screenshot of it would be."""
         drawer = self._small(self._real_drawer(
-            drawer_edge(self._position), area.height() * self.SCREEN_WIDTH / self.width()))
+            self._drawer_size.edge(self._position),
+            area.height() * self.SCREEN_WIDTH / self.width()))
         size = drawer.deviceIndependentSize()
         across, down = self.SPOTS[self._position]
         p.drawPixmap(QPointF(area.left() + across * (area.width() - size.width()),
@@ -516,11 +518,15 @@ class ScreenPicture(QWidget):
         if not self._open_tab:
             return tabs
         panel = QRect(QPoint(), self._drawer_size.panel(
-            edge, QSize(self.SCREEN_WIDTH, round(screen_height)), bar.size()))
+            self._position, QSize(self.SCREEN_WIDTH, round(screen_height)), bar.size()))
         if not self._panel.isNull():
             panel.setSize(self._panel.deviceIndependentSize().toSize())
         at = QRect(QPoint(), tabs.deviceIndependentSize().toSize())
         at.moveCenter(panel.center())
+        if edge in (TOP, BOTTOM) and self._position.endswith("_left"):
+            at.moveLeft(panel.left())           # in landscape both start at the corner
+        elif edge in (TOP, BOTTOM) and self._position.endswith("_right"):
+            at.moveRight(panel.right())
         if edge == LEFT:
             at.moveLeft(panel.right() + 1)
         elif edge == RIGHT:
@@ -536,7 +542,8 @@ class ScreenPicture(QWidget):
         p.translate(-whole.topLeft())
         p.drawPixmap(at.topLeft(), tabs)
         self._draw_panel(p, colors, panel)
-        if self._panel.isNull() and self._open_tab == MINERALS:
+        if (self._panel.isNull() and self._open_tab == MINERALS
+                and not self._drawer_size.lies(self._position)):
             self._draw_minerals(p, colors, panel.size() - QSize(10, 10))
         p.end()
         return drawer

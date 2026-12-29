@@ -6816,6 +6816,14 @@
       "ht": "",
       "at": "Setzt Höhe und Breite des Overlays auf die Standardgröße zurück."
     },
+    "landscape": {
+      "ht": "",
+      "at": "Querformat"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "Öffnet die Schublade breit und niedrig am oberen oder unteren Bildschirmrand."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Tastenkürzel der Schublade"

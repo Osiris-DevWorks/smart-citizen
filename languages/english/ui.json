@@ -6580,6 +6580,14 @@
       "ht": "Resets the overlay height and width to the default size.",
       "at": ""
     },
+    "landscape": {
+      "ht": "Landscape",
+      "at": ""
+    },
+    "landscape_hint": {
+      "ht": "Opens the drawer wide and low at the top or bottom of the screen.",
+      "at": ""
+    },
     "drawer_hotkey": {
       "ht": "Drawer hotkey",
       "at": ""

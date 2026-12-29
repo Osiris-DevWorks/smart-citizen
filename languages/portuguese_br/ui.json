@@ -6816,6 +6816,14 @@
       "ht": "",
       "at": "Volta a altura e a largura do overlay para o tamanho padrão."
     },
+    "landscape": {
+      "ht": "",
+      "at": "Paisagem"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "Abre a gaveta larga e baixa na parte superior ou inferior da tela."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Atalho da gaveta"

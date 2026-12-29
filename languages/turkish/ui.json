@@ -6816,6 +6816,14 @@
       "ht": "",
       "at": "Katman yüksekliğini ve genişliğini varsayılan boyuta sıfırlar."
     },
+    "landscape": {
+      "ht": "",
+      "at": "Yatay"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "Çekmeceyi ekranın üstünde veya altında geniş ve alçak açar."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Çekmece kısayolu"

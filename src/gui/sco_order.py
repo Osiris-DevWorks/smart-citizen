@@ -50,7 +50,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.sco_scale import (
-    ArrowButton, DrawerTree, Panes, keep_sizes, scale_of, scale_widgets,
+    ArrowButton, DrawerTree, Panes, StripBox, keep_sizes, scale_of, scale_widgets,
 )
 from src.utils import crafting_order as co
 from src.utils.i18n import tr
@@ -537,7 +537,9 @@ class OrderSection(QWidget):
         scroll.viewport().setAutoFillBackground(False)
         content.setAutoFillBackground(False)
         _no_focus(scroll)
-        layout = QVBoxLayout(self)
+        # What the page is without its margins, for the drawer's landscape.
+        self.scroll = scroll
+        layout = StripBox(self)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.addWidget(scroll)
         self.retranslate_ui()
