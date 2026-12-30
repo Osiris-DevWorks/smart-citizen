@@ -4554,6 +4554,18 @@
       "ht": "Track missions completed",
       "at": ""
     },
+    "earnings_net_per_hour": {
+      "ht": "Net per hour",
+      "at": ""
+    },
+    "earnings_net_rate": {
+      "ht": "{amount} per hour",
+      "at": ""
+    },
+    "earnings_estimated": {
+      "ht": "Estimated: Two income amounts arrived at the same time",
+      "at": ""
+    },
     "earnings_per_hour_in": {
       "ht": "in {n} min",
       "at": ""

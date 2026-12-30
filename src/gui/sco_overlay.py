@@ -3396,8 +3396,12 @@ class BlueprintDrawer(QWidget):
             self._settle_on_screen()
 
     def _wanted_screen(self) -> Optional[QScreen]:
-        from src.gui.sco_detach import picked_screen
-        return picked_screen(self._own_screen, self._game_screen)
+        from src.gui.sco_detach import picked_screen, with_twin
+        noted = with_twin(self._own_screen)
+        if noted != self._own_screen:
+            self._own_screen = noted
+            AppSettings.set_sco_drawer_screen(noted)
+        return picked_screen(noted, self._game_screen)
 
     def _settle_on_screen(self) -> None:
         self._screen = self._wanted_screen()

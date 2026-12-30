@@ -143,7 +143,7 @@ def test_at_login_it_starts_by_itself_only_when_asked_to():
 
 
 def test_a_session_that_was_stopped_stays_so_until_the_next_login(tracker):
-    tracker.stop()
+    tracker.stop(T0 + 0.5)
     tracker.see(seen(1_000), T0 + 1, True)
     tracker.see(None, T0 + 2, True)                     # the feed gone for a moment
     tracker.see(seen(1_000), T0 + 61, True)
@@ -151,7 +151,7 @@ def test_a_session_that_was_stopped_stays_so_until_the_next_login(tracker):
     tracker.see(seen(1_000, "front_end"), T0 + 62, True)
     tracker.see(seen(1_000), T0 + 63, True)
     assert tracker.running
-    tracker.stop()
+    tracker.stop(T0 + 63.5)
     tracker.see(seen(1_000), T0 + 63 + 60.5, True)      # and gone for longer
     assert tracker.running
 
@@ -172,6 +172,7 @@ def test_a_restart_of_smart_citizen_goes_on_with_it(tracker):
     late = EarningsTracker(json.loads(saved))
     late.see(seen(9_000), T0 + 3 + 1_801)               # after a long break it ends here too
     assert late.summary() == dataclasses.replace(tracker.summary(), state=ENDED, wallet=9_000)
+    assert late.dump()["ended_at"] == T0 + 3 + BREAK_S  # not when that was found out
     again = EarningsTracker(json.loads(saved))
     again.see(seen(1_450), T0 + 60)
     assert figures(again) == (550, 100, 450)
@@ -197,8 +198,40 @@ def test_missions_count_once_and_from_the_start_of_the_session(tracker):
     assert tracker.add_missions([Mission("old", "Before", T0 - 1), first])
     assert not tracker.add_missions([first])
     assert tracker.summary().missions == 1
-    tracker.stop()
-    assert not tracker.add_missions([Mission("b", "After", T0 + 9)])
+
+
+def test_a_mission_from_before_the_stop_counts_however_late_it_is_read(tracker):
+    tracker.stop(T0 + 8)
+    before, after = Mission("a", "Before", T0 + 8), Mission("b", "After", T0 + 8.1)
+    assert tracker.add_missions([before, after])
+    assert not tracker.add_missions([before, after])
+    assert titles(tracker.summary().payouts) == [(("Before",), None)]
+
+
+def test_missions_finished_while_they_were_not_tracked_stay_out(tracker):
+    """What the log has of them is read again once they are."""
+    done = [Mission(name, name, T0 + at)
+            for name, at in (("Before", 100), ("Off", 200), ("On", 300))]
+    tracker.add_missions(done[:1])
+    assert tracker.track_missions(False, T0 + 150)
+    assert not tracker.add_missions(done)
+    assert tracker.track_missions(True, T0 + 250)
+    assert not tracker.track_missions(True, T0 + 400)       # it was on already
+    after_a_crash = EarningsTracker(json.loads(json.dumps(tracker.dump())))
+    after_a_crash.track_missions(True, T0 + 500)
+    for one in (tracker, after_a_crash):
+        assert one.add_missions(done)
+        assert [payout.titles[0] for payout in one.summary().payouts] == ["On", "Before"]
+
+
+def test_a_session_that_starts_with_them_off_counts_from_the_tick():
+    tracker = EarningsTracker()
+    tracker.track_missions(False, T0)
+    tracker.start(T0)
+    assert not tracker.add_missions([Mission("a", "Off", T0 + 1)])
+    tracker.track_missions(True, T0 + 2)
+    assert tracker.add_missions([Mission("a", "Off", T0 + 1), Mission("b", "On", T0 + 2)])
+    assert tracker.summary().missions == 1
 
 
 def titles(found):
@@ -236,6 +269,43 @@ def test_what_is_sold_right_after_a_mission_is_not_its_pay():
     both = [*missions, Mission("b", "Two", 104.0)]
     assert titles(payouts(both, [*sold, Move(20, 104.2), Move(10, 100.1)])) == [
         (("One",), 10), (("Two",), 20)]
+
+
+def sure(missions, moves):
+    return [(payout.pay, payout.sure) for payout in payouts(missions, moves)]
+
+
+def test_more_money_than_missions_makes_the_pay_an_estimate():
+    """A four-way share of 120,000, and a friend's 10,000: the time alone cannot
+    say which was which."""
+    contract = [Mission("a", "Shared", 100.0)]
+    assert sure(contract, []) == [(None, True)]
+    assert sure(contract, [Move(30_000, 101.0)]) == [(30_000, True)]
+    assert sure(contract, [Move(10_000, 100.2), Move(30_000, 101.0)]) == [(10_000, False)]
+    assert sure(contract, [Move(-10_000, 100.2), Move(30_000, 101.0)]) == [(30_000, True)]
+    both = [*contract, Mission("b", "Shared too", 102.0)]
+    shares = [Move(30_000, 100.3), Move(12_500, 102.4)]
+    assert sure(both, shares) == [(30_000, True), (12_500, True)]
+    assert sure(both, [*shares, Move(5_000, 104.0)]) == [(30_000, False), (12_500, False)]
+
+
+def test_a_share_that_comes_late_is_nobodys_but_is_earned(tracker):
+    tracker.add_missions([Mission("a", "Shared", T0 + 1)])
+    tracker.see(seen(31_000), T0 + 1 + 20)
+    assert (("Shared",), None) in titles(tracker.summary().payouts)
+    assert figures(tracker) == (30_000, 0, 30_000)
+
+
+def test_a_leader_who_hands_out_the_shares_kept_the_rest(tracker):
+    tracker.add_missions([Mission("a", "Shared", T0 + 1)])
+    tracker.see(seen(121_000), T0 + 2)
+    for sent in (1, 2, 3):
+        tracker.see(seen(121_000 - 30_000 * sent), T0 + 2 + sent)
+    play(tracker, T0 + 6, 3_594, 31_000)
+    summary = tracker.summary()
+    assert figures(tracker) == (120_000, 90_000, 30_000)
+    assert (summary.payouts[0].pay, summary.payouts[0].sure) == (120_000, True)
+    assert (summary.per_hour, summary.net_per_hour) == (120_000, 30_000)
 
 
 def test_a_batch_was_accepted_when_the_first_of_it_was():

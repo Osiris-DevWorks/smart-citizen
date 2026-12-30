@@ -113,7 +113,7 @@ def chosen_screen(key: str, game: Optional[QScreen]) -> Optional[QScreen]:
 def monitor_text(screen: QScreen) -> str:
     """*screen* as Overlay screen saves it: by what the monitor is, since the
     names of two monitors of one model change with which of them are on."""
-    return window_placement.encode_record(window_placement.monitor_record(screen))
+    return window_placement.encode_record(window_placement.monitor_record(screen, _screens()))
 
 
 def picked_screen(text: str, game: Optional[QScreen]) -> Optional[QScreen]:
@@ -126,6 +126,14 @@ def picked_screen(text: str, game: Optional[QScreen]) -> Optional[QScreen]:
     screens = _screens()
     index = window_placement.find_monitor(saved, screens)
     return game if index is None else screens[index]
+
+
+def with_twin(text: str) -> str:
+    """*text* (``monitor_text``) as it is to be kept with the monitors here now
+    (``window_placement.with_twin``)."""
+    saved = window_placement.decode_record(text)
+    noted = saved and window_placement.with_twin(saved, _screens())
+    return text if noted is saved else window_placement.encode_record(noted)
 
 
 def screen_name(key: str) -> str:
