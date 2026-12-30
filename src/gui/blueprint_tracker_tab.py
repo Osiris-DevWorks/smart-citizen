@@ -744,10 +744,11 @@ class BlueprintTrackerTab(QWidget):
         (#372) -- see ``blueprint_meta.known_item_names``. Deliberately not
         the same as ``self._blueprint_meta``'s keys: that's scoped to items
         currently eligible for the Owned star, which excludes anything CIG
-        has rotated out of every mission's reward pool this patch. Used only
-        to let Import Owned Blueprints recover a foreign-editor-decorated
-        name (#372); the narrower ``_blueprint_meta`` set still governs what
-        can actually be shown/marked owned.
+        has rotated out of every mission's reward pool this patch. It tells
+        Import Owned Blueprints which names are real items, decorated by a
+        foreign editor or not (#372), and the card which owned names no item
+        has (#766); the narrower ``_blueprint_meta`` set still governs what
+        is listed as available and counted.
 
         *can_tell_unknown*: whether an owned name that is not among them is one
         no item has (``MainWindow._can_tell_unknown_names``), which the card
@@ -1088,12 +1089,11 @@ class BlueprintTrackerTab(QWidget):
         renamed: dict = {}
         if self._rename_names is not None:
             imported_names, renamed = self._rename_names(imported_names)
-        # Before the missions' lists are there (a first start, 4.0.1) every item
-        # the game has will do: hardly a name in the file could match.
+        # Any item the game has will do, as in a scan: one that no mission gives
+        # any more is still the player's, and before the missions' lists are
+        # there (a first start, 4.0.1) hardly a name in the file is on them.
         matched, unmatched = match_import_names(
-            imported_names,
-            set(self._blueprint_meta) if has_mission_list(self._blueprint_meta)
-            else self._known_item_names,
+            imported_names, set(self._blueprint_meta),
             catalogue=self._known_item_names, enclosings=enclosings,
             written=self._item_names_written,
         )
@@ -1136,11 +1136,17 @@ class BlueprintTrackerTab(QWidget):
             # already applied.
             self.mark_owned_clean()
 
-        added_text = (
-            tr("blueprint_tracker.owned_added_singular") if len(new_names) == 1
-            else tr("blueprint_tracker.owned_added_plural", count=len(new_names))
-        )
-        body_parts = [added_text]
+        # Apart from the rest, so that the number is the one the card went up by.
+        not_counted = (new_names.difference(self._blueprint_meta)
+                       if has_mission_list(self._blueprint_meta) else set())
+        added = len(new_names) - len(not_counted)
+        body_parts = []
+        if added or not not_counted:
+            body_parts.append(
+                tr("blueprint_tracker.owned_added_singular") if added == 1
+                else tr("blueprint_tracker.owned_added_plural", count=added))
+        if not_counted:
+            body_parts.append(tr("blueprint_tracker.import_no_mission", count=len(not_counted)))
         if unmatched:
             body_parts.append(tr("blueprint_tracker.import_skipped_note", skipped=len(unmatched)))
 

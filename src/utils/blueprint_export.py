@@ -156,12 +156,10 @@ def match_import_names(
     to recover a foreign-editor-decorated import name (#372) the same way a
     log scan or ``MainWindow._repair_foreign_owned_names`` would, e.g. an
     exported owned set from before upgrading that still reads
-    ``"Ind/1/B Colossus"``. A name only counts as recovered when it resolves
-    into something *known* actually has right now -- if the resolved real
-    name isn't currently Blueprint-Tracker-eligible either (rotated out of
-    every mission's reward pool, say), there is nothing to mark it owned
-    against, so it correctly stays unmatched rather than being force-fit.
-    Omitting ``catalogue`` skips recovery entirely (the original behavior).
+    ``"Ind/1/B Colossus"``. A real item that no mission gives any more is
+    matched as well, by its name there: the player still owns it, and the
+    Blueprint Tracker lists it under Not counted (#766). Omitting
+    ``catalogue`` skips both (the original behavior).
     ``enclosings`` and ``written`` are forwarded to ``normalize_item_name``
     (#352), same default as :func:`parse_import_names`.
     """
@@ -174,9 +172,9 @@ def match_import_names(
     for nm in imported:
         hit = known_by_normalized.get(nm)
         if hit is None and catalogue:
-            real = resolve_against_catalogue(nm, catalogue)
+            real = nm if nm in catalogue else resolve_against_catalogue(nm, catalogue)
             if real is not None:
-                hit = known_by_normalized.get(real)
+                hit = known_by_normalized.get(real, real)
         if hit is not None:
             matched.add(hit)
         else:

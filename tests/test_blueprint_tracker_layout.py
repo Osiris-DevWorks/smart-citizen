@@ -295,11 +295,11 @@ class TestFirstStart:
         tab.set_known_item_names({"Bolide", "Agni", *meta})
         tab._import_step.button.click()
         assert AppSettings.get_owned_items() == {"Bolide"}
-        # With a list, only what is on it, as before.
+        # And with a list, one that is not on it (test_owned_count.py).
         tab.set_blueprint_items({"Agni": META["Agni"]})
         AppSettings.set_owned_items(set())
         tab._import_owned_btn.click()
-        assert AppSettings.get_owned_items() == set()
+        assert AppSettings.get_owned_items() == {"Bolide"}
 
 
 # -- the card -----------------------------------------------------------------

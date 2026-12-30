@@ -2142,7 +2142,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "Keiner der {count} Baupläne in dieser Datei wird derzeit von Smart Citizen erfasst, daher wurde nichts importiert."
+      "at": "Smart Citizen erkennt keinen der {count} Bauplannamen in dieser Datei, daher wurde nichts importiert."
     },
     "import_owned_btn": {
       "ht": "",
@@ -2152,9 +2152,13 @@
       "ht": "",
       "at": "Fügt eigene Baupläne aus einer JSON- oder CSV-Datei (einschließlich eines scmdb.net-Exports) zu deiner aktuellen Liste eigener Baupläne hinzu. Entfernt niemals etwas, das bereits als eigen markiert ist."
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "Derzeit durch keine Mission erhältlich: {count}. Sie stehen in deiner Liste eigener Baupläne, werden aber nicht gezählt. Klicke oben im Tab Bauplan-Tracker auf „Anzeigen“."
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "{skipped} weitere Einträge in der Datei werden derzeit nicht von Smart Citizen erfasst und wurden übersprungen."
+      "at": "Namen in der Datei, die Smart Citizen nicht erkennt: {skipped}. Sie wurden übersprungen."
     },
     "owned_added_plural": {
       "ht": "",

@@ -2142,7 +2142,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "Bu dosyadaki {count} planın hiçbiri şu anda Smart Citizen tarafından takip edilmiyor; bu nedenle hiçbir şey içe aktarılmadı."
+      "at": "Smart Citizen bu dosyadaki {count} plan adının hiçbirini tanımıyor; bu nedenle hiçbir şey içe aktarılmadı."
     },
     "owned_added_singular": {
       "ht": "",
@@ -2152,9 +2152,13 @@
       "ht": "",
       "at": "Sahip Olunan listenize {count} plan eklendi. Bir görevin plan ödüllerinde göründükleri her yerde [Owned] etiketi gösterecekler."
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "Şu anda hiçbir görevden kazanılamayan plan sayısı: {count}. Sahip Olunan listenizdeler ama sayılmıyorlar. Plan Takipçisi sekmesinin üstündeki Göster bağlantısına tıklayın."
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "Dosyadaki diğer {skipped} plan şu anda Smart Citizen tarafından takip edilmiyor ve atlandı."
+      "at": "Dosyada Smart Citizen'ın tanımadığı ad sayısı: {skipped}. Bunlar atlandı."
     },
     "show_skipped_btn": {
       "ht": "",

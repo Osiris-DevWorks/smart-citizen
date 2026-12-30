@@ -2142,7 +2142,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "Ninguno de los {count} blueprints de ese archivo está actualmente rastreado por Smart Citizen, así que no se importó nada."
+      "at": "Smart Citizen no reconoce ninguno de los {count} nombres de blueprints de ese archivo, así que no se importó nada."
     },
     "owned_added_singular": {
       "ht": "",
@@ -2152,9 +2152,13 @@
       "ht": "",
       "at": "{count} blueprints añadidos a tu lista de adquiridos. Mostrarán la etiqueta [Owned] donde sea que aparezcan entre las recompensas de blueprint de una misión."
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "Ahora no se consiguen en ninguna misión: {count}. Están en tu lista de adquiridos, pero no se cuentan. Haz clic en Mostrarlos, arriba en la pestaña Rastreador de blueprints."
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "{skipped} otros del archivo no están actualmente rastreados por Smart Citizen y se omitieron."
+      "at": "Nombres del archivo que Smart Citizen no reconoce: {skipped}. Se omitieron."
     },
     "show_skipped_btn": {
       "ht": "",
