@@ -1761,7 +1761,7 @@ class MainWindow(QMainWindow):
 
         button_layout.addStretch()
 
-        # Video Guide, Tutorial and Help sit apart at the right end, away from
+        # Video, Tutorial and Help sit apart at the right end, away from
         # the buttons that do things (Apply, the overlay, More).
         button_layout.addWidget(self.video_btn)
         button_layout.addWidget(self.tutorial_btn)

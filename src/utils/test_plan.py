@@ -29,9 +29,9 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "4.1.2: Video Guide button",
         "items": [
-            "In Advanced view, Apply, Start Overlay and More are on the left; Video Guide, Tutorial and Help sit together at the right end, all styled alike.",
-            "With the app in English, press Video Guide: YouTube opens Karolinger's English video.",
-            "Switch the language to German: the button reads Video-Anleitung, and pressing it opens the German video.",
+            "In Advanced view, Apply, Start Overlay and More are on the left; Video, Tutorial and Help sit together at the right end, all styled alike.",
+            "With the app in English, press Video: YouTube opens Karolinger's English video.",
+            "Switch the language to German: the button reads Video, and pressing it opens the German video.",
             "Switch to French (or any other language): the button is in that language and opens the English video.",
             "Run the guided tour to its last step: Watch the video guide opens the same video as the button, by language.",
             "Open Help > Guides: the video guide link opens the same video as the button, by language.",
