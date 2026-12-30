@@ -420,6 +420,19 @@ def default_opener(user_agent: str) -> Opener:
     return open_url
 
 
+class LoadStopped(Exception):
+    """Raised in place of the next request once a load was asked to stop."""
+
+
+def stoppable(opener: Opener, should_stop: Callable[[], bool]) -> Opener:
+    """*opener*, raising ``LoadStopped`` once *should_stop* says so."""
+    def open_url(url: str) -> bytes:
+        if should_stop():
+            raise LoadStopped
+        return opener(url)
+    return open_url
+
+
 def _fetch_list(opener: Opener, url: str) -> list:
     answer = json.loads(opener(url).decode("utf-8"))
     if not isinstance(answer, dict) or answer.get("status") != "ok" \
@@ -439,6 +452,8 @@ def fetch_shop_data(opener: Opener, now: Optional[float] = None) -> ShopData:
     ship_rents = _fetch_list(opener, SHIP_RENT_URL)
     try:
         market = _fetch_list(opener, MARKET_URL)
+    except LoadStopped:
+        raise
     except Exception as e:  # the shops are still worth showing without it
         logger.warning(f"UEX player-market prices could not be fetched ({e})")
         market = []
@@ -447,7 +462,9 @@ def fetch_shop_data(opener: Opener, now: Optional[float] = None) -> ShopData:
 
 
 def load_shop_data(cache_path: Path, opener: Opener, *, force: bool = False,
-                   now: Optional[float] = None) -> tuple[Optional[ShopData], str]:
+                   now: Optional[float] = None,
+                   should_stop: Callable[[], bool] = lambda: False,
+                   ) -> tuple[Optional[ShopData], str]:
     """The shop data to show, and why it is that one.
 
     A cache younger than ``MAX_AGE_S`` is used as it is, unless *force*.
@@ -455,13 +472,18 @@ def load_shop_data(cache_path: Path, opener: Opener, *, force: bool = False,
     fails the old cache is used, however old, and the reason is the error.
     Returns ``(data or None, "")`` on success, ``(cache or None, error)`` on
     a failed fetch.
+
+    Once *should_stop* says so (the app closes) no further request is sent
+    and the cache is not written: ``(cache or None, "")``.
     """
     now = time.time() if now is None else now
     cached = read_cache(cache_path)
     if cached is not None and not force and 0 <= now - cached.fetched_at < MAX_AGE_S:
         return cached, ""
     try:
-        data = fetch_shop_data(opener, now)
+        data = fetch_shop_data(stoppable(opener, should_stop), now)
+    except LoadStopped:
+        return cached, ""
     except Exception as e:  # network, HTTP, JSON: all mean "use what we have"
         logger.warning(f"UEX shop data could not be fetched ({e}); "
                        f"{'using the cache from before' if cached else 'no cache to fall back on'}")
@@ -469,6 +491,8 @@ def load_shop_data(cache_path: Path, opener: Opener, *, force: bool = False,
     if data.is_empty():
         logger.warning("UEX sent no shop prices; keeping the cache from before")
         return cached, "UEX sent no shop prices"
+    if should_stop():
+        return cached, ""
     try:
         atomic_write_text(cache_path, _to_json(data))
     except OSError as e:

@@ -7964,6 +7964,13 @@ class MainWindow(QMainWindow):
         ("_enhancements_worker", "_enhancements_progress_dialog"),
     )
 
+    # The workers that ask a website for something the overlay shows, which
+    # closing waits for only a moment (_wait_for_web_workers).
+    _WEB_WORKERS = (
+        "_uex_shop_worker", "_uex_commodity_worker", "_uex_distance_worker",
+        "_hangar_worker", "_bs_link_worker", "_bs_loadout_worker", "_bs_unlink_worker",
+    )
+
     def _job_running(self) -> bool:
         """True while any job closing stops is running: a global.ini or
         DataForge extraction, or enhancement generation (#483). One job runs
@@ -8016,6 +8023,31 @@ class MainWindow(QMainWindow):
                 worker.requestInterruption()
         if self._update_download_worker is not None:
             self._update_download_worker.requestInterruption()
+        for worker_attr in self._WEB_WORKERS:
+            worker = getattr(self, worker_attr)
+            if worker is not None:
+                worker.requestInterruption()
+        if self._bs_link_worker is not None:
+            self._bs_link_worker.cancel()
+
+    def _wait_for_web_workers(self, timeout_ms: int = 2_000) -> None:
+        """Give the workers that ask a website a moment to end, with the
+        window hidden. They are asked to stop already
+        (_request_stops_for_close) and send no further request, so the wait
+        is for a file being saved. One whose site has not answered by then
+        ends with the process, as any worker without a Qt parent does (#662).
+        Waiting for the answers kept the window on the screen for 20 seconds
+        (#801)."""
+        running = [worker for worker in (getattr(self, attr) for attr in self._WEB_WORKERS)
+                   if worker is not None and worker.isRunning()]
+        if not running:
+            return
+        self.hide()
+        deadline = time.monotonic() + timeout_ms / 1000
+        for worker in running:
+            if not worker.wait(max(0, int((deadline - time.monotonic()) * 1000))):
+                logger.info(f"{type(worker).__name__} still waited for its site when "
+                            "Smart Citizen closed")
 
     def _stop_workers_for_close(self, timeout_ms: int = 180_000) -> None:
         """Stop a running global.ini or DataForge extraction (#471), or
@@ -8222,23 +8254,6 @@ class MainWindow(QMainWindow):
         self._stop_telemetry_reader(wait=True)
         if getattr(self, "_safe_citizen", None) is not None:
             self._safe_citizen.shut_down()
-        # A shop data fetch ends within its request timeouts; a QThread
-        # dropped while it runs would abort the exit.
-        if self._uex_shop_worker is not None:
-            self._uex_shop_worker.wait()
-        if self._uex_commodity_worker is not None:
-            self._uex_commodity_worker.wait()
-        if self._hangar_worker is not None:
-            self._hangar_worker.wait()
-        if self._bs_link_worker is not None:
-            self._bs_link_worker.cancel()
-            self._bs_link_worker.wait()
-        for worker in (self._bs_loadout_worker, self._bs_unlink_worker):
-            if worker is not None:
-                worker.wait()
-        if self._uex_distance_worker is not None:
-            self._uex_distance_worker.requestInterruption()
-            self._uex_distance_worker.wait()
 
         # Clean up workers. The close is committed from here: every prompt
         # that could call it off has been answered, so nothing new may start
@@ -8273,6 +8288,7 @@ class MainWindow(QMainWindow):
         # Last, once the window's state is saved: this hides the window while
         # a stopped extraction removes its working folder (#471).
         self._stop_workers_for_close()
+        self._wait_for_web_workers()
         event.accept()
 
     # -- The String Editor: its strings, its filters and its editor ----------
