@@ -201,7 +201,11 @@ class CardBox(StripBox):
         return [item for item in items if item is not None and not item.isEmpty()
                 and item.spacerItem() is None]
 
-    def _rules(self) -> Iterator[tuple[int, int, int]]:
+    def where(self) -> Optional[QRect]:
+        """Its place, None while there is nothing of it to see."""
+        return QRect(self._place) if self.placed and not self.isEmpty() else None
+
+    def rules(self) -> Iterator[tuple[int, int, int]]:
         """Where the lines are: from where, how far down, and how wide."""
         inside, items = self._place.marginsRemoved(self.contentsMargins()), self._shown()
         if self.ruled:
@@ -223,9 +227,9 @@ class CardBox(StripBox):
                     yield inside.x(), (above.bottom() + 1 + under.top()) // 2, inside.width()
 
     def draw(self, painter: QPainter, colors, scale: float) -> None:
-        if not self.placed or self.isEmpty():
+        rect = self.where()
+        if rect is None:
             return
-        rect = self._place
         painter.setPen(Qt.PenStyle.NoPen)
         if self.bare:
             painter.setBrush(Qt.BrushStyle.NoBrush)
@@ -237,7 +241,7 @@ class CardBox(StripBox):
         else:
             painter.setBrush(tint(colors.secondary, CARD_ALPHA))
         painter.drawRoundedRect(QRectF(rect), CARD_RADIUS * scale, CARD_RADIUS * scale)
-        for x, y, width in self._rules():
+        for x, y, width in self.rules():
             painter.fillRect(x, y, width, max(1, round(scale)),
                              tint(colors.secondary, RULE_ALPHA))
 
@@ -264,12 +268,26 @@ def cards_in(layout: Optional[QLayout]) -> Iterator[CardBox]:
 
 
 class CardPage(QWidget):
-    """A page, or a part of one, whose layout has cards in it."""
+    """A page, or a part of one, whose layout has cards in it. The cards are no widgets,
+    so where one has been after its rows went is for the page to draw again."""
+
+    _drawn: Optional[list] = None
+
+    def _cards(self) -> list:
+        """What of the cards there is to see, and where."""
+        return [(card.where(), list(card.rules())) for card in cards_in(self.layout())]
+
+    def event(self, event) -> bool:
+        done = super().event(event)
+        if event.type() == QEvent.Type.LayoutRequest and self._cards() != self._drawn:
+            self.update()
+        return done
 
     def paintEvent(self, _event):  # noqa: N802 (Qt's name)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         colors, scale = colors_of(self), scale_of(self)
+        self._drawn = self._cards()
         for card in cards_in(self.layout()):
             card.draw(painter, colors, scale)
 

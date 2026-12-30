@@ -3,9 +3,12 @@ and what a tablet is told about them."""
 from __future__ import annotations
 
 import pytest
-from PyQt6.QtCore import QPoint, Qt
+from PyQt6.QtCore import QEvent, QPoint, Qt
+from PyQt6.QtGui import QRegion
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QApplication, QGridLayout, QLabel, QListWidget, QListWidgetItem
+from PyQt6.QtWidgets import (
+    QApplication, QGridLayout, QLabel, QListWidget, QListWidgetItem, QVBoxLayout,
+)
 
 from src.gui import sco_cards as cards
 from src.gui.sco_mining import PowerBar
@@ -68,6 +71,45 @@ def test_a_card_has_thin_lines_between_its_rows_but_none_under_its_heading(qapp)
     settle()
     assert len(lines_of(card)) == 2
     card.deleteLater()
+
+
+def test_a_card_that_gets_smaller_or_goes_leaves_nothing_behind(qapp, monkeypatch):
+    """Only the rows that went were drawn again, with the rest of the card still round them."""
+    painted, paint = [], cards.CardPage.paintEvent
+
+    def watched(page, event):
+        painted.append(event.region())
+        paint(page, event)
+    monkeypatch.setattr(cards.CardPage, "paintEvent", watched)
+    page = cards.CardPage()
+    column, card = QVBoxLayout(page), cards.CardBox(ruled=True)
+    column.addLayout(card)
+    column.addStretch(1)
+    rows = [QLabel(f"Row {n}") for n in range(4)]
+    for row in rows:
+        card.addWidget(row)
+    page.resize(200, 300)
+    page.show()
+    QApplication.processEvents()
+    for row in reversed(rows):
+        was = card.where()
+        painted.clear()
+        row.hide()
+        QApplication.processEvents()
+        drawn = QRegion()
+        for region in painted:
+            drawn = drawn.united(region)
+        assert QRegion(was).subtracted(drawn).isEmpty()
+    assert card.where() is None
+    # A new text as wide as the one before moves no card: nothing to draw again.
+    rows[0].show()
+    settle()
+    painted.clear()
+    page.layout().invalidate()
+    QApplication.sendEvent(page, QEvent(QEvent.Type.LayoutRequest))
+    settle()
+    assert not painted
+    page.close()
 
 
 def test_a_tick_is_at_the_end_of_its_row_and_only_there_does_a_click_tick_it(qapp):

@@ -93,6 +93,7 @@ TEST_SECTIONS: list[dict] = [
             "On Craft click the words Owned only: it ticks. On Blueprints click a blueprint's name, then the box at the end of its row: only the box ticks it.",
             "Click the gear at the bottom of Ship, Player and Info: the list opens in the tab. Untick a reading and it goes. Click the gear again: the list closes.",
             "In landscape click the same gear: the list opens in a window of its own, and a click beside it closes it.",
+            "In the Resolver's loadout change the ship from Argo MOLE to MISC Prospector: nothing of the taller card is left behind.",
             "Undock a few tabs and make their windows larger, with Scale tabs with window size when undocked off, then on: the cards fill the window, and with it on they grow.",
             "Pick Light and then a ship maker's theme under Overlay theme: the cards, ticks and buttons take its colors, and all text is easy to read.",
             "Open each tab on a tablet and turn it: its cards are beside each other when it lies down and under each other when it stands, and nothing is cut off.",
