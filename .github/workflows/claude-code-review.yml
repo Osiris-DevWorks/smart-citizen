@@ -34,6 +34,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      statuses: write
       issues: read
       id-token: write
       actions: read
@@ -109,7 +110,12 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
-        run: gh pr edit "$PR" --repo "${{ github.repository }}" --add-label reviewed
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr edit "$PR" --repo "${{ github.repository }}" --add-label reviewed
+          # A label added with this token starts no reviewed-label.yml run,
+          # so post its status here.
+          gh api "repos/${{ github.repository }}/statuses/$SHA" -f state=success -f context="Reviewed label" -f description="Reviewed"
 
       - name: Take the claude-review label off
         # So adding it again starts another review.
