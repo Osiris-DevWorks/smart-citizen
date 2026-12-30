@@ -224,7 +224,9 @@ def _shield() -> QPainterPath:
 
 
 def _tag() -> QPainterPath:
-    return _lines(((3.5, 4), (11.5, 4), (20.5, 13), (13, 20.5), (4, 11.5), (3.5, 4)),
+    # The top edge at 4.5, so that some of its pixels are wholly inked at both
+    # sizes: a row's icon is drawn at 18 px too, where 4 left none solid.
+    return _lines(((3.5, 4.5), (11.5, 4.5), (20.5, 13), (13, 20.5), (4, 11.5), (3.5, 4.5)),
                   ellipses=((8, 8.5, 1.5, 1.5),))
 
 
