@@ -498,12 +498,13 @@ class BreakSection(QWidget):
         self._pick_widgets = []
         row = 1
         loadout = self.loadout()
-        for index, ((size, _stock), head) in enumerate(zip(ship.heads, loadout)):
+        for index, head in enumerate(loadout):
             label = QLabel(tr("sco.break_head_n", n=index + 1) if len(ship.heads) > 1
                            else tr("sco.break_head"))
             laser_box = self._combo(None)
-            for laser in self._parts.lasers_for(size):
+            for laser in mb.lasers_of(ship, index, self._parts):
                 laser_box.addItem(laser_label(laser), laser.key)
+            laser_box.setEnabled(not ship.fixed)
             laser_box.setCurrentIndex(max(laser_box.findData(head["laser"]), 0))
             laser_box.currentIndexChanged.connect(self._on_part_picked)
             self._head_grid.addWidget(label, row, 0)

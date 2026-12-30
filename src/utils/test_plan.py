@@ -346,6 +346,8 @@ TEST_SECTIONS: list[dict] = [
             "Click Change and pick other lasers and modules: the verdict updates and the ship line says Your loadout. Restart the app: your loadout and the rock are still there.",
             "Put an active module (Surge, Brandt...) on a head and untick Count active modules as on: the power goes down. Reset to stock puts the ship's own lasers back.",
             "Compare a few rocks against another mining calculator you trust: the verdict should agree.",
+            "In the Resolver's loadout pick the Gatac Hyun: it has one head with the Arbor MH1. No module in the list is called ATLS GEO or ROC.",
+            "Pick the Drake Golem: its laser is the Pitman and greyed out, and its modules can still be picked.",
             "Switch to German: the Resolver tab's texts are German, and part names follow the game's German names where the German file has them.",
         ],
     },

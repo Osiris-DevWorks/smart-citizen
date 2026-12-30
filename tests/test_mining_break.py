@@ -45,6 +45,13 @@ BASE_INI = "\n".join([
     "item_Mining_Modules_Passive_Clearcut_Name=Clearcut Module",
     "item_Mining_Modules_Passive_Clearcut_Desc=Item Type: Mining Module (Passive)\\n"
     "Resistance: -10%",
+    # Built into a vehicle, and described as a ship's module is.
+    "item_Mining_Modules_VehicleMod_ARGOGeo_Name=ATLS GEO Module",
+    "item_Mining_Modules_VehicleMod_ARGOGeo_Desc=Manufacturer: Argo Astronautics\\n"
+    "Item Type: Mining Module (Passive)\\n\\nThis bespoke mining module ...",
+    "item_Mining_Modules_VehicleMod_ROCds_Name=ROC Module",
+    "item_Mining_Modules_VehicleMod_ROCds_Desc=Manufacturer: Greycat Industrial\\n"
+    "Item Type: Mining Module (Passive)\\n\\nThis bespoke mining module ...",
     "item_Mining_Gadget_Gadget4=Sabir",
     "item_Mining_Gadget_Gadget4_Desc=Manufacturer: Shubin Interstellar\\n"
     "Item Type: Mining Gadget\\n\\n"
@@ -102,6 +109,35 @@ def test_ship_for_takes_variants_and_nothing_else():
     assert mb.ship_for("ARGO_MOLEX") is None
     assert mb.ship_for("AEGS_Gladius") is None
     assert mb.ship_for("") is None
+
+
+def test_the_hyun_mines_and_the_golem_ox_does_not():
+    hyun = mb.ship_for("GAMA_Hyun")
+    assert hyun.name == "Gatac Hyun" and hyun.heads == ((1, mb.STOCK_S1_ARBOR),)
+    assert mb.ship_for("DRAK_Golem_Collector_Indust").class_name == "DRAK_Golem"
+    # The hauler: a tractor beam and no laser.
+    assert mb.ship_for("DRAK_Golem_OX") is None
+    assert mb.ship_for("DRAK_Golem_OX_PU_AI_CIV") is None
+
+
+def test_a_vehicles_own_module_is_no_ship_module(parts):
+    assert parts.modules and not [p.name for p in parts.module_list()
+                                  if "GEO" in p.name or "ROC" in p.name]
+
+
+def test_the_golem_keeps_its_pitman(parts):
+    """Its mount cannot be changed, whatever was picked for it before."""
+    golem, hyun = mb.SHIPS_BY_CLASS["DRAK_Golem"], mb.SHIPS_BY_CLASS["GAMA_Hyun"]
+    assert [laser.key for laser in mb.lasers_of(golem, 0, parts)] == [mb.STOCK_PITMAN]
+    assert {laser.key for laser in mb.lasers_of(hyun, 0, parts)} == {
+        mb.STOCK_PITMAN, mb.STOCK_S1_ARBOR}
+    saved = [{"laser": mb.STOCK_S1_ARBOR, "modules": ["item_Mining_Modules_Passive_Rieger_MK3"],
+              "crafted": 1.2}]
+    assert mb.fit_loadout(golem, saved, parts) == [
+        {"laser": mb.STOCK_PITMAN, "modules": ["item_Mining_Modules_Passive_Rieger_MK3", ""]}]
+    assert mb.fit_loadout(hyun, saved, parts)[0]["laser"] == mb.STOCK_S1_ARBOR
+    picked = [{"laser": mb.STOCK_PITMAN, "modules": []}]            # not the one it comes with
+    assert mb.fit_loadout(hyun, picked, parts)[0]["laser"] == mb.STOCK_PITMAN
 
 
 def test_fit_loadout_keeps_a_right_sized_laser_and_trims_modules(parts):

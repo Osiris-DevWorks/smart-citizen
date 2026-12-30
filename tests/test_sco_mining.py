@@ -132,6 +132,15 @@ def test_a_new_laser_fits_its_module_slots(section):
     assert len(module_boxes) == 2
 
 
+def test_only_the_golems_laser_cannot_be_picked(section):
+    for ship, lasers in (("GAMA_Hyun", 2), ("DRAK_Golem", 1), ("MISC_Prospector", 2)):
+        section._ship_pick.setCurrentIndex(section._ship_pick.findData(ship))
+        assert section.ship().class_name == ship
+        (laser_box, module_boxes), = section._pick_widgets
+        assert laser_box.count() == lasers and laser_box.isEnabled() == (lasers > 1)
+        assert module_boxes and all(box.isEnabled() for box in module_boxes)
+
+
 def test_active_modules_count_only_while_ticked(section):
     _, module_boxes = section._pick_widgets[0]
     module_boxes[0].setCurrentIndex(module_boxes[0].findData("item_Mining_Consumable_Brandt"))
