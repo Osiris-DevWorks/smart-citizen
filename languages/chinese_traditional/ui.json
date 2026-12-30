@@ -4790,6 +4790,18 @@
       "ht": "",
       "at": "記錄已完成的任務"
     },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "每小時淨收益"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "每小時 {amount}"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "估算：兩筆收入同時入帳"
+    },
     "earnings_per_hour_in": {
       "ht": "",
       "at": "{n} 分鐘後"

@@ -56,7 +56,8 @@ _EVENING = datetime(2026, 12, 20, 20, 10).timestamp()
 _PAID = (Move(36_000, 0.0, 1500.0), Move(52_500, 0.0, 3420.0), Move(60_750, 0.0, 4800.0))
 EARNED = EarningsSummary(
     state=RUNNING, wallet=FLIGHT.player.wallet, seconds=5040.0, earned=149_250, spent=38_400,
-    per_hour=106_607, missions=3, moves=(_PAID[0], Move(-38_400, 0.0, 2500.0), *_PAID[1:]),
+    per_hour=106_607, net_per_hour=79_179, missions=3,
+    moves=(_PAID[0], Move(-38_400, 0.0, 2500.0), *_PAID[1:]),
     payouts=tuple(
         Payout((title,), move.amount, _EVENING + done * 60, _EVENING + taken * 60, (move,))
         for title, move, taken, done in (

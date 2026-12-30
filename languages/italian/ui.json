@@ -4790,6 +4790,18 @@
       "ht": "",
       "at": "Registra le missioni completate"
     },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "Netto all'ora"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "{amount} all'ora"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "Stima: due entrate sono arrivate nello stesso momento"
+    },
     "earnings_per_hour_in": {
       "ht": "",
       "at": "tra {n} min"

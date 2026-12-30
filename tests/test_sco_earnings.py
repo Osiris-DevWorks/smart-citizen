@@ -6,8 +6,9 @@ import dataclasses
 from datetime import datetime, timezone
 
 import pytest
-from PyQt6.QtCore import QRectF
-from PyQt6.QtWidgets import QApplication
+from PyQt6.QtCore import QPoint, QRectF, Qt
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QApplication, QWidget
 
 from src.gui.sco_earnings import EarningsKeeper, EarningsSection, short_money
 from src.gui.sco_telemetry import (
@@ -25,7 +26,7 @@ EVENING = datetime(2026, 12, 20, 21, 34).timestamp()
 HAULED, SPENT, PAID = Move(96_000, 0, 1000), Move(-20_000, 0, 3000), Move(52_500, 0, 5000)
 BUSY = EarningsSummary(
     state=RUNNING, wallet=3_412_750, seconds=5040, earned=612_500, spent=148_200,
-    per_hour=437_500, missions=5, moves=(HAULED, SPENT, PAID), payouts=(
+    per_hour=437_500, net_per_hour=331_643, missions=5, moves=(HAULED, SPENT, PAID), payouts=(
         Payout(("Bounty",), 52_500, EVENING, EVENING - 36 * 60, (PAID,)),
         Payout(("Haul", "Haul 2", "Haul 3"), 96_000, EVENING - 60, None, (HAULED,)),
         Payout(("",), None, EVENING - 120)))
@@ -123,6 +124,72 @@ def test_a_session_that_ended_before_that_waits_for_nothing(section):
     assert section._tiles["per_hour"].property("waits") == "false"
 
 
+def test_the_tick_shows_the_net_per_hour_beside_the_net(section):
+    section.resize(900, 700)                # the tests' own letters are wide
+    section.show()
+    section.show_earnings(STATUS_LIVE, BUSY)
+    line = section._net_rate
+    before = section.graph.geometry(), section.tree.geometry()
+    assert not line.isVisible()
+    section.net_per_hour.click()
+    assert AppSettings.get_sco_earnings_net_per_hour() is True
+    assert line.isVisible() and line.text() == "331,643 per hour"
+    QApplication.processEvents()
+    assert (section.graph.geometry(), section.tree.geometry()) == before    # nothing moves
+    section.show_earnings(STATUS_LIVE, dataclasses.replace(BUSY, net_per_hour=-12_640_000))
+    assert line.text() == "-12.6M per hour" and line.toolTip() == "-12,640,000"
+    section.show_earnings(STATUS_LIVE, dataclasses.replace(
+        BUSY, seconds=60.0, per_hour=None, net_per_hour=None))
+    assert not line.isVisible()                             # the tile says when it can be told
+
+
+def test_the_gear_opens_the_settings_over_the_button(section):
+    section.resize(324, 700)
+    section.show()
+    section.show_earnings(STATUS_LIVE, BUSY)
+    switches = section.net_per_hour, section.auto_start, section.track_missions
+    assert not section.options.isVisible() and section.gear.toolTip() == "Settings"
+    room = section.tree.height()
+    section.gear.click()
+    assert pump_until(lambda: section.tree.height() < room)
+    tops = [box.mapTo(section, QPoint(0, 0)).y() for box in switches]
+    assert tops == sorted(tops) and tops[-1] < section.button.y()
+    assert section.gear.height() == section.button.height()
+    # All of the line is the switch, which moves and lights up.
+    box = section.net_per_hour
+    off = box.grab().toImage()
+    QTest.mouseClick(box, Qt.MouseButton.LeftButton, pos=box.rect().center())
+    assert box.isChecked() and AppSettings.get_sco_earnings_net_per_hour() is True
+    assert box.grab().toImage() != off
+    box.click()
+    assert box.grab().toImage() == off
+    QTest.mousePress(box, Qt.MouseButton.LeftButton)        # let go of beside it is no click
+    QTest.mouseRelease(box, Qt.MouseButton.LeftButton, pos=QPoint(-20, 5))
+    assert not box.isChecked()
+    longest = switches[-1]                      # goes on in a second line where it has to
+    line = longest.sizeHint()
+    assert longest.heightForWidth(line.width() - 9) > line.height()
+    section.gear.click()
+    assert pump_until(lambda: section.tree.height() == room)
+
+
+def test_the_net_per_hour_goes_under_the_net_where_there_is_no_room(section):
+    host = QWidget()                        # a window would never get narrower than its texts
+    section.setParent(host)
+    host.show()
+    section.show()
+    section.net_per_hour.setChecked(True)
+    section.show_earnings(STATUS_LIVE, dataclasses.replace(
+        BUSY, earned=9_888_888, spent=0, net_per_hour=8_888_888))
+    net, line = section._net, section._net_rate
+    needs = section._net_line_width() + section._card_edges()
+    for width, under in ((needs + 1, False), (needs - 1, True), (needs + 1, False)):
+        section.resize(width, 700)
+        assert pump_until(lambda: (line.y() >= net.geometry().bottom()) is under), width
+        assert line.width() >= line.sizeHint().width() and net.width() >= net.sizeHint().width()
+    section.setParent(None)
+
+
 def test_the_figures_stay_once_a_session_has_ended(section):
     section.show_earnings(STATUS_WAITING, EarningsSummary(state=ENDED, earned=500, seconds=60))
     assert values(section)["earned"] == "500"
@@ -162,6 +229,22 @@ def test_a_long_name_goes_on_in_a_second_line(section):
     assert pump_until(lambda: height(1) - height(0) >= line - 1)
     section.resize(1000, 700)                   # and in a wide window it is one again
     assert pump_until(lambda: height(1) == height(0))
+
+
+def test_an_estimate_says_so_under_the_pay(section):
+    pays = [Payout(("Haul",), 500, EVENING, sure=sure) for sure in (True, False)]
+    section.resize(324, 700)
+    section.show()
+    section.show_earnings(STATUS_LIVE, dataclasses.replace(BUSY, payouts=tuple(pays)))
+    assert names(section) == ["Haul", "Haul\n" + tr("sco.earnings_estimated")]
+    tree = section.tree
+    plain, noted = (tree.topLevelItem(row) for row in (0, 1))
+    assert noted.toolTip(0) == "Haul"
+    assert pump_until(lambda: tree.visualItemRect(noted).height()
+                      > tree.visualItemRect(plain).height() + tree.fontMetrics().height() * 0.7)
+    whole = tree.viewport().grab().toImage()
+    noted.setText(0, "Haul\n ")                    # the same height with nothing on its line
+    assert tree.viewport().grab().toImage() != whole
 
 
 # -- the graph -------------------------------------------------------------------
@@ -342,6 +425,99 @@ def test_the_log_is_read_only_while_missions_are_counted(section, keeper):
     assert keeper._worker is None
 
 
+def finish(log, name, at):
+    """The game's lines as mission *name* ends, *at* in Unix time."""
+    ended = datetime.fromtimestamp(at, timezone.utc).strftime("%Y-%m-%dT%H:%M:%S.%f")[:-3]
+    mission = f"{len(name):08d}-2ee3-4c87-9cc5-86cce81fb5d0"
+    with open(log, "a", encoding="utf-8") as handle:
+        handle.write(note(f"Contract Accepted:  {name}", mission)
+                     + end(mission=mission).replace("2026-05-03T03:42:03.672", ended)
+                     + note(f"Contract Complete: {name}", mission))
+
+
+def names(section):
+    return [row[0] for row in rows(section)]
+
+
+@pytest.fixture
+def slow_log(monkeypatch, keeper):
+    """The log is looked at as a session starts, and not again by itself."""
+    monkeypatch.setattr("src.gui.workers.MissionLogWorker.POLL_MS", 3_600_000)
+
+
+def begin(section, keeper):
+    feed(keeper, 1_000)
+    section.button.click()
+    feed(keeper, 1_000)
+
+
+def test_stop_counts_what_was_finished_since_the_last_look(section, keeper, log, slow_log):
+    begin(section, keeper)
+    feed(keeper, 53_500)
+    finish(log, "Haul", keeper._clock.at)
+    finish(log, "After the press", keeper._clock.at + 1)
+    section.button.click()
+    assert [row[:2] for row in rows(section)] == [("Haul", "+52,500")]
+    pump_until(lambda: False, seconds=0.3)                  # nothing more comes in
+    assert names(section) == ["Haul"]
+    saved = AppSettings.get_sco_earnings_session()
+    assert [mission["title"] for mission in saved["missions"]] == ["Haul"] and not saved["on"]
+
+
+def test_a_feed_that_goes_silent_ends_it_all_the_same(section, keeper, monkeypatch):
+    monkeypatch.setattr(EarningsKeeper, "BREAK_CHECK_MS", 20)
+    begin(section, keeper)
+    keeper.set_telemetry(STATUS_WAITING, None)              # and no word from here on
+    last = keeper._clock.at
+    keeper._clock.at += 30 * 60
+    assert not pump_until(lambda: not keeper.tracker.running, seconds=0.3)
+    keeper._clock.at += 1
+    assert pump_until(lambda: not keeper.tracker.running)
+    saved = AppSettings.get_sco_earnings_session()
+    assert (saved["on"], saved["ended_at"]) == (False, last + 30 * 60)
+    assert keeper._worker is None and not keeper._break_timer.isActive()
+    assert section.button.text() == tr("sco.earnings_start")
+
+
+def test_a_feed_that_is_back_in_time_goes_on_with_it(section, keeper, monkeypatch):
+    monkeypatch.setattr(EarningsKeeper, "BREAK_CHECK_MS", 20)
+    begin(section, keeper)
+    keeper.set_telemetry(STATUS_WAITING, None)
+    feed(keeper, 1_700, after=30 * 60 - 1)
+    keeper._clock.at += 30 * 60
+    assert not pump_until(lambda: not keeper.tracker.running, seconds=0.3)
+    assert values(section)["earned"] == "700"
+
+
+def test_one_from_long_ago_is_over_before_the_log_is_read(section, keeper, log):
+    begin(section, keeper)
+    keeper.set_on(False)
+    keeper._clock.at += 3 * 3600
+    finish(log, "Tonight", keeper._clock.at)
+    keeper.set_on(True)
+    assert not keeper.tracker.running and keeper._worker is None
+    assert AppSettings.get_sco_earnings_session()["on"] is False
+
+
+def test_missions_finished_while_unticked_are_not_listed_later(section, keeper, log, slow_log):
+    begin(section, keeper)
+    finish(log, "Before", keeper._clock.at)
+    section.track_missions.click()
+    keeper._clock.at += 60
+    finish(log, "Meanwhile", keeper._clock.at)
+    keeper._clock.at += 60
+    section.track_missions.click()
+    finish(log, "Ticked again", keeper._clock.at + 1)
+    again = EarningsKeeper(log_path=lambda: log, clock=keeper._clock)      # after a crash
+    keeper.set_on(False)
+    again.attach(section)
+    again.set_on(True)
+    keeper._clock.at += 2
+    again.set_on(False)
+    assert [mission.title for mission in again.tracker._session.missions] == [
+        "Before", "Ticked again"]
+
+
 def test_another_channels_wallet_is_not_earned(section, keeper):
     feed(keeper, 1_000)
     section.button.click()
@@ -386,4 +562,5 @@ def test_the_session_stays_out_of_a_backup_and_the_ticks_go_along():
     defaults = AppSettings.profile_default_values()
     assert defaults[AppSettings.SCO_EARNINGS_AUTO_START] is False
     assert defaults[AppSettings.SCO_EARNINGS_MISSIONS] is True
+    assert defaults[AppSettings.SCO_EARNINGS_NET_PER_HOUR] is False
     assert AppSettings.SCO_OPTION_SETTING["drawer_earnings"][1] is False

@@ -5,7 +5,7 @@ play session, how much that is an hour, and the missions they finished.
   says when the player presses Start or Stop session. From the top: the wallet,
   a card with the net, the time played and its ``SessionGraph``, a tile each for
   what was earned, spent and made an hour, the missions down a
-  ``MissionTimeline``, two ticks and the button.
+  ``MissionTimeline``, and the button beside a gear that opens three settings.
 * ``EarningsKeeper`` runs the session for it. ``MainWindow`` hands it each state
   of the telemetry reader (``set_telemetry``) and says when the tab is in use
   (``set_on``); it follows the game log for finished missions by itself. The
@@ -23,15 +23,16 @@ from datetime import datetime
 from pathlib import Path
 from typing import Callable, Optional
 
-from PyQt6.QtCore import QObject, QPointF, QRect, QRectF, QSize, Qt, pyqtSignal
+from PyQt6.QtCore import QObject, QPointF, QRect, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
     QColor, QFont, QFontMetrics, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap,
 )
 from PyQt6.QtWidgets import (
-    QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy, QStyledItemDelegate,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QBoxLayout, QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
+    QStyledItemDelegate, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
+from src.gui.sco_icons import icon_path
 from src.gui.sco_scale import DrawerTree, Panes, keep_sizes, scale_of
 from src.gui.sco_telemetry import (
     _FALLBACK_COLORS, CAUTION_COLOR, DASH, HEADING_NAME, NOMINAL_COLOR, STATUS_LIVE,
@@ -52,6 +53,8 @@ EARNINGS_TAB = "earnings"
 EARNED_COLOR, SPENT_COLOR, RATE_COLOR = NOMINAL_COLOR, WARNING_COLOR, CAUTION_COLOR
 TILES = {"earned": (EARNED_COLOR, "\u25b2"), "spent": (SPENT_COLOR, "\u25bc"),
          "per_hour": (RATE_COLOR, "")}
+# A line's note, on a dark drawer and on a light one.
+NOTE_COLORS = CAUTION_COLOR, "#7A4A00"
 # From here on a tile has no room for the whole number.
 SHORT_FROM = 10_000_000
 VALUE_HEIGHT = 20
@@ -61,6 +64,7 @@ GRAPH_HEIGHT, GRAPH_LEAST_HEIGHT = 78, 24
 # The room for a mission's dot, and what is between two missions.
 DOT_ROOM, DOT_RADIUS, ROW_GAP = 26, 5, 12
 CARD_NAME, WALLET_NAME, NET_NAME = "scoEarningsCard", "scoEarningsWallet", "scoEarningsNet"
+GEAR_NAME, OPTIONS_NAME = "scoEarningsGear", "scoEarningsOptions"
 VALUE_NAME, SMALL_NAME, BUTTON_NAME = (
     "scoEarningsValue", "scoEarningsSmall", "scoEarningsButton")
 
@@ -84,7 +88,7 @@ def money(amount: Optional[int], signed: bool = False) -> str:
 
 def short_money(amount: Optional[int]) -> str:
     """For a tile: 12.6M once the whole number has no room there."""
-    if amount is None or amount < SHORT_FROM:
+    if amount is None or abs(amount) < SHORT_FROM:
         return money(amount)
     return f"{amount / 1_000_000:,.1f}M"
 
@@ -116,6 +120,23 @@ def _rgba(color: str, alpha: int) -> str:
     return f"rgba({tint.red()}, {tint.green()}, {tint.blue()}, {alpha})"
 
 
+def _picture(shape: QPainterPath, size: int, color: str, grid: int = 1,
+             line: float = 0.0) -> QPixmap:
+    """*shape*, *grid* units across, *size* pixels large: filled, or drawn with a *line*."""
+    picture = QPixmap(size * 2, size * 2)
+    picture.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(picture)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.scale(size * 2 / grid, size * 2 / grid)
+    if line:
+        painter.strokePath(shape, QPen(QColor(color), line))
+    else:
+        painter.fillPath(shape, QColor(color))
+    painter.end()
+    picture.setDevicePixelRatio(2)
+    return picture
+
+
 def earnings_style(colors) -> str:
     """The tab's own look, on top of the telemetry tabs'."""
     tiles = "".join(f"""
@@ -139,11 +160,18 @@ def earnings_style(colors) -> str:
             color: {colors.secondary}; font-size: 13px; font-weight: normal;
         }}
         QLabel#{SMALL_NAME} {{ font-size: 11px; }}
-        QPushButton#{BUTTON_NAME} {{
+        QFrame#{OPTIONS_NAME} {{
+            background: {_rgba(colors.secondary, 28)}; border: none; border-radius: 5px;
+        }}
+        QPushButton#{BUTTON_NAME}, QPushButton#{GEAR_NAME} {{
             color: {colors.accent}; background: {_rgba(colors.accent, 38)}; font-weight: bold;
             border: 1px solid {colors.accent}; border-radius: 4px; padding: 5px 8px;
         }}
-        QPushButton#{BUTTON_NAME}:hover {{ background: {_rgba(colors.accent, 80)}; }}
+        QPushButton#{GEAR_NAME} {{ padding: 0px; }}
+        QPushButton#{BUTTON_NAME}:hover, QPushButton#{GEAR_NAME}:hover {{
+            background: {_rgba(colors.accent, 80)};
+        }}
+        QPushButton#{GEAR_NAME}:checked {{ background: {colors.accent}; }}
         QPushButton#{BUTTON_NAME}:disabled {{
             color: {colors.secondary}; background: transparent; border-color: {colors.secondary};
         }}
@@ -339,8 +367,9 @@ class _MissionDelegate(QStyledItemDelegate):
 
 class MissionTimeline(DrawerTree):
     """The missions down a line, the newest on top: a name, which goes on in a
-    second line where it is long, and under it the pay and the two times. The
-    texts are in the rows' three columns, which is how a tablet reads them."""
+    second line where it is long, and under it the pay and the two times, and a
+    note where the pay is an estimate. The texts are in the rows' three columns,
+    which is how a tablet reads them: the note is a line of its own in the name's."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -375,15 +404,17 @@ class MissionTimeline(DrawerTree):
     def show_payouts(self, payouts: tuple) -> None:
         self.clear()
         for payout in payouts:
-            row = QTreeWidgetItem([
-                payout_name(payout), money(payout.pay, True), payout_times(payout)])
+            name = payout_name(payout)
+            if not payout.sure:
+                name += "\n" + tr("sco.earnings_estimated")
+            row = QTreeWidgetItem([name, money(payout.pay, True), payout_times(payout)])
             tip = "\n".join(title or tr("sco.earnings_unnamed") for title in payout.titles)
             for column in range(3):
                 row.setToolTip(column, tip)
             self.addTopLevelItem(row)
 
     def _fonts(self) -> tuple:
-        """For a name, the pay and the times."""
+        """For a name, the pay, and the times and a note."""
         def font(size: float, bold: bool = False) -> QFont:
             made = QFont(self.font())
             if made.pixelSize() > 0:
@@ -394,17 +425,22 @@ class MissionTimeline(DrawerTree):
             return made
         return font(1.0), font(1.35, True), font(0.92)
 
-    def _name_box(self, name: str) -> QRect:
+    def _heights(self, text: str) -> tuple:
+        """How tall a row's name, its pay and its note are."""
         width = self.viewport().width() - round(DOT_ROOM * scale_of(self))
-        return QFontMetrics(self._fonts()[0]).boundingRect(
-            QRect(0, 0, max(width, 1), 1 << 20), int(Qt.TextFlag.TextWordWrap), name)
+        name, pay, note = map(QFontMetrics, self._fonts())
+        room = QRect(0, 0, max(width, 1), 1 << 20)
+        (name, tall), (note, low) = (
+            (one, metrics.boundingRect(room, int(Qt.TextFlag.TextWordWrap), one).height())
+            for one, metrics in zip(text.partition("\n")[::2], (name, note)))
+        return tall, pay.height(), low if note else 0
 
-    def row_height(self, name: str) -> int:
-        return (self._name_box(name).height() + QFontMetrics(self._fonts()[1]).height()
-                + round(ROW_GAP * scale_of(self)))
+    def row_height(self, text: str) -> int:
+        return sum(self._heights(text)) + round(ROW_GAP * scale_of(self))
 
     def drawRow(self, painter, option, index):  # noqa: N802 (Qt's name)
-        name, pay, times = (index.siblingAtColumn(column).data() or "" for column in range(3))
+        text, pay, times = (index.siblingAtColumn(column).data() or "" for column in range(3))
+        name, _line, note = text.partition("\n")
         scale, colors, box = scale_of(self), self._colors, option.rect
         fonts = self._fonts()
         left, right = round(DOT_ROOM * scale), self.viewport().width()
@@ -425,19 +461,99 @@ class MissionTimeline(DrawerTree):
         else:
             painter.setBrush(QColor(EARNED_COLOR))
         painter.drawEllipse(dot, radius, radius)
-        tall = self._name_box(name).height()
+        tall, high, low = self._heights(text)
         painter.setPen(QColor(colors.text))
         painter.setFont(fonts[0])
         painter.drawText(QRect(left, box.y(), right - left, tall),
                          int(Qt.TextFlag.TextWordWrap), name)
-        under = QRect(left, box.y() + tall, right - left, QFontMetrics(fonts[1]).height())
+        under = QRect(left, box.y() + tall, right - left, high)
         middle = Qt.AlignmentFlag.AlignVCenter
         painter.setFont(fonts[1])
         painter.drawText(under, int(middle | Qt.AlignmentFlag.AlignLeft), pay)
         painter.setPen(QColor(colors.secondary))
         painter.setFont(fonts[2])
         painter.drawText(under, int(middle | Qt.AlignmentFlag.AlignRight), times)
+        painter.setPen(QColor(NOTE_COLORS[QColor(colors.background).lightness() > 128]))
+        painter.drawText(QRect(left, box.y() + tall + high, right - left, low),
+                         int(Qt.TextFlag.TextWordWrap), note)
         painter.restore()
+
+
+class SwitchBox(QCheckBox):
+    """A tick box drawn as its name, which goes on in a second line where it has
+    to, with an on/off switch at the end. *lined* has a thin line over it, which
+    parts it from the one above."""
+
+    WIDTH, HEIGHT, KNOB = 26, 13, 8
+    GAP, ROOM = 10, 9           # before the switch, and over and under the name
+    NARROWEST = 140
+    _FLAGS = int(Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap)
+
+    def __init__(self, lined: bool):
+        super().__init__()
+        self._lined, self._colors = lined, _FALLBACK_COLORS
+        # A tick box's own never gets higher than a line.
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+
+    def set_colors(self, colors) -> None:
+        self._colors = colors
+        self.update()
+
+    def _switch_room(self) -> int:
+        return math.ceil((self.GAP + self.WIDTH) * scale_of(self))
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt's name)
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt's name)
+        self.ensurePolished()
+        name = self.fontMetrics().boundingRect(
+            QRect(0, 0, max(width - self._switch_room(), 1), 1 << 20), self._FLAGS, self.text())
+        scale = scale_of(self)
+        return max(name.height(), round(self.HEIGHT * scale)) + round(self.ROOM * scale)
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        self.ensurePolished()
+        width = self.fontMetrics().horizontalAdvance(self.text()) + 1 + self._switch_room()
+        return QSize(width, self.heightForWidth(width))
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        hint = self.sizeHint()
+        return QSize(min(hint.width(), round(self.NARROWEST * scale_of(self))), hint.height())
+
+    def hitButton(self, pos) -> bool:  # noqa: N802 (Qt's name)
+        return self.rect().contains(pos)        # all of the line, not the name alone
+
+    def paintEvent(self, _event):  # noqa: N802 (Qt's name)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        scale, colors, on = scale_of(self), self._colors, self.isChecked()
+        if self._lined:
+            painter.fillRect(QRectF(0, 0, self.width(), 1), _tint(colors.secondary, 50))
+        painter.setPen(QColor(colors.text))
+        painter.drawText(QRect(0, 0, self.width() - self._switch_room(), self.height()),
+                         self._FLAGS, self.text())
+        width, height = self.WIDTH * scale, self.HEIGHT * scale
+        switch = QRectF(self.width() - width, (self.height() - height) / 2, width, height
+                        ).adjusted(0.5, 0.5, -0.5, -0.5)
+        painter.setPen(QColor(colors.accent if on else colors.secondary))
+        painter.setBrush(QColor(colors.accent) if on else Qt.BrushStyle.NoBrush)
+        painter.drawRoundedRect(switch, height / 2, height / 2)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(colors.background if on else colors.secondary))
+        painter.drawEllipse(QPointF(
+            switch.right() - height / 2 if on else switch.left() + height / 2,
+            switch.center().y()), self.KNOB * scale / 2, self.KNOB * scale / 2)
+
+
+class NetCard(QFrame):
+    """The box with the net, which says when it has another size."""
+
+    resized = pyqtSignal()
+
+    def resizeEvent(self, event):  # noqa: N802 (Qt's name)
+        super().resizeEvent(event)
+        self.resized.emit()
 
 
 class EarningsSection(QWidget):
@@ -445,10 +561,10 @@ class EarningsSection(QWidget):
 
     start_requested = pyqtSignal()
     stop_requested = pyqtSignal()
-    # One of its two ticks was changed, and saved.
+    # One of its settings was changed, and saved.
     options_changed = pyqtSignal()
 
-    ICON_SIZE = 10
+    ICON_SIZE, GEAR_SIZE = 10, 15
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -467,7 +583,8 @@ class EarningsSection(QWidget):
         wallet.addWidget(self._wallet_sign)
         wallet.addWidget(self._wallet)
 
-        card = QFrame()
+        card = self._card = NetCard()
+        card.resized.connect(self._lay_net_rate)
         card.setObjectName(CARD_NAME)
         inside = QVBoxLayout(card)
         inside.setContentsMargins(12, 8, 12, 6)
@@ -489,7 +606,12 @@ class EarningsSection(QWidget):
         net.addWidget(self._net_sign)
         net.addWidget(self._net)
         net.addStretch()
-        inside.addLayout(net)
+        self._net_rate = _secondary()
+        self._net_line = QBoxLayout(QBoxLayout.Direction.LeftToRight)
+        self._net_line.setSpacing(0)
+        self._net_line.addLayout(net)
+        self._net_line.addWidget(self._net_rate)
+        inside.addLayout(self._net_line)
         inside.addWidget(self._message)
         inside.addWidget(self.graph, 1)
 
@@ -519,24 +641,46 @@ class EarningsSection(QWidget):
         rows.addWidget(self._missions)
 
         self.tree = MissionTimeline()
-        self.auto_start, self.track_missions = QCheckBox(), QCheckBox()
+        # The gear's, the shortest name first (as they are in English).
+        self.options = QFrame()
+        self.options.setObjectName(OPTIONS_NAME)
+        self.options.hide()
+        self._switches = self.net_per_hour, self.auto_start, self.track_missions = [
+            SwitchBox(lined=bool(place)) for place in range(3)]
+        lines = QVBoxLayout(self.options)
+        lines.setContentsMargins(10, 1, 10, 1)
+        lines.setSpacing(0)
+        for switch in self._switches:
+            lines.addWidget(switch)
         self.auto_start.toggled.connect(
             lambda on: self._save_option(AppSettings.set_sco_earnings_auto_start, on))
         self.track_missions.toggled.connect(
             lambda on: self._save_option(AppSettings.set_sco_earnings_missions, on))
+        self.net_per_hour.toggled.connect(
+            lambda on: self._save_option(AppSettings.set_sco_earnings_net_per_hour, on))
         self.button = QPushButton()
         self.button.setObjectName(BUTTON_NAME)
         self.button.setCursor(Qt.CursorShape.PointingHandCursor)
         self.button.clicked.connect(self._on_pressed)
+        self.gear = QPushButton()
+        self.gear.setObjectName(GEAR_NAME)
+        self.gear.setCheckable(True)
+        self.gear.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.gear.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Ignored)
+        keep_sizes(self.gear, width=30)
+        self.gear.toggled.connect(self.options.setVisible)
+        self._button_line = QHBoxLayout()
+        self._button_line.setSpacing(6)
+        self._button_line.addWidget(self.button, 1)
+        self._button_line.addWidget(self.gear)
 
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.setSpacing(6)
         layout.addWidget(Panes(controls, self.tree, gap=6), 1)
-        layout.addWidget(self.auto_start)
-        layout.addWidget(self.track_missions)
-        layout.addWidget(self.button)
-        for widget in (self.button, self.tree, self.auto_start, self.track_missions):
+        layout.addWidget(self.options)
+        layout.addLayout(self._button_line)
+        for widget in (self.button, self.gear, self.tree, *self._switches):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)       # #523
         self.refresh_options()
         self.retranslate_ui()
@@ -600,6 +744,11 @@ class EarningsSection(QWidget):
         self._time.setText(duration_text(summary.seconds) if begun else "")
         self.graph.setVisible(begun)
         self.graph.set_session(summary)
+        kept = summary.net_per_hour if self.net_per_hour.isChecked() else None
+        self._net_rate.setVisible(kept is not None)
+        self._net_rate.setText(tr("sco.earnings_net_rate", amount=short_money(kept)))
+        self._net_rate.setToolTip(money(kept))
+        self._lay_net_rate()
         for name, amount in (("earned", summary.earned), ("spent", summary.spent),
                              ("per_hour", summary.per_hour)):
             self._values[name].setText(short_money(amount if begun else None))
@@ -609,6 +758,23 @@ class EarningsSection(QWidget):
         self._show_wait()
         self._draw_button()
         self._show_missions()
+
+    def _net_line_width(self) -> int:
+        """What the net and its rate take beside each other."""
+        rate = 0 if self._net_rate.isHidden() else self._net_rate.sizeHint().width()
+        return self._net_line.itemAt(0).sizeHint().width() + (rate and rate + 8)
+
+    def _card_edges(self) -> int:
+        """How much of the card's width is its frame and its margins."""
+        inside = self._card.layout().contentsMargins()
+        return (self._card.width() - self._card.contentsRect().width()
+                + inside.left() + inside.right())
+
+    def _lay_net_rate(self) -> None:
+        """Beside the net, or under it where the drawer has no room for both."""
+        fits = self._net_line_width() <= self._card.width() - self._card_edges()
+        self._net_line.setDirection(QBoxLayout.Direction.LeftToRight if fits
+                                    else QBoxLayout.Direction.TopToBottom)
 
     def _show_wait(self) -> None:
         """Until an hour's earnings can be told, how long that takes yet."""
@@ -630,14 +796,7 @@ class EarningsSection(QWidget):
         if look == getattr(self, "_button_look", None):
             return
         self._button_look = look
-        size = round(self.ICON_SIZE * scale_of(self))
-        picture = QPixmap(size * 2, size * 2)
-        picture.fill(Qt.GlobalColor.transparent)
-        painter = QPainter(picture)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(
-            self._colors.accent if self.button.isEnabled() else self._colors.secondary))
+        colors, scale = self._colors, scale_of(self)
         shape = QPainterPath()
         if self._running:
             shape.addRect(0.1, 0.1, 0.8, 0.8)
@@ -646,12 +805,16 @@ class EarningsSection(QWidget):
             shape.lineTo(1.0, 0.5)
             shape.lineTo(0.1, 1.0)
             shape.closeSubpath()
-        painter.scale(size * 2, size * 2)
-        painter.drawPath(shape)
-        painter.end()
-        picture.setDevicePixelRatio(2)
-        self.button.setIcon(QIcon(picture))
+        size = round(self.ICON_SIZE * scale)
+        self.button.setIcon(QIcon(_picture(
+            shape, size, colors.accent if self.button.isEnabled() else colors.secondary)))
         self.button.setIconSize(QSize(size, size))
+        size = round(self.GEAR_SIZE * scale)
+        gear = QIcon(_picture(icon_path("readings"), size, colors.accent, 24, 1.8))
+        gear.addPixmap(_picture(icon_path("readings"), size, colors.background, 24, 1.8),
+                       state=QIcon.State.On)
+        self.gear.setIcon(gear)
+        self.gear.setIconSize(QSize(size, size))
 
     def _show_missions(self) -> None:
         tracked = self.track_missions.isChecked()
@@ -676,9 +839,10 @@ class EarningsSection(QWidget):
         self.options_changed.emit()
 
     def refresh_options(self) -> None:
-        """The ticks as they are saved."""
+        """The settings as they are saved."""
         for tick, on in ((self.auto_start, AppSettings.get_sco_earnings_auto_start()),
-                         (self.track_missions, AppSettings.get_sco_earnings_missions())):
+                         (self.track_missions, AppSettings.get_sco_earnings_missions()),
+                         (self.net_per_hour, AppSettings.get_sco_earnings_net_per_hour())):
             tick.blockSignals(True)
             tick.setChecked(on)
             tick.blockSignals(False)
@@ -694,6 +858,8 @@ class EarningsSection(QWidget):
         self._colors = colors
         self.graph.set_colors(colors)
         self.tree.set_colors(colors)
+        for switch in self._switches:
+            switch.set_colors(colors)
         self.set_scale(scale_of(self))
 
     def retranslate_ui(self) -> None:
@@ -704,6 +870,9 @@ class EarningsSection(QWidget):
         self._heading.setText(tr("sco.earnings_missions_done"))
         self.auto_start.setText(tr("sco.earnings_auto_start"))
         self.track_missions.setText(tr("sco.earnings_track_missions"))
+        self.net_per_hour.setText(tr("sco.earnings_net_per_hour"))
+        self.gear.setToolTip(tr("overlay.drawer_settings"))
+        self.gear.setAccessibleName(tr("overlay.drawer_settings"))
         self._shown_payouts = None              # an unnamed one is worded anew
         self._draw()
 
@@ -712,6 +881,9 @@ class EarningsKeeper(QObject):
     """Runs the session, saves it and shows the tab how it stands."""
 
     SAVE_EVERY_S = 60.0
+    # How often it looks whether the player has been away for too long, which
+    # a feed that has gone silent never says.
+    BREAK_CHECK_MS = 30_000
 
     def __init__(self, parent=None, log_path: Callable[[], Optional[Path]] = lambda: None,
                  clock: Callable[[], float] = time.time):
@@ -725,6 +897,8 @@ class EarningsKeeper(QObject):
         self._saved_at = 0.0
         self._auto_start = self._missions = False
         self._worker = None
+        self._break_timer = QTimer(self)
+        self._break_timer.timeout.connect(self._end_after_a_break)
 
     def attach(self, section: EarningsSection) -> None:
         """The overlay's own tab, once there is one."""
@@ -745,9 +919,10 @@ class EarningsKeeper(QObject):
             return
         self._on = on
         if on:
+            self._end_after_a_break()       # the last one can be from days ago
             self._read_options()
         else:
-            self._sync_worker()
+            self._sync()
             self._save()
 
     def set_telemetry(self, status: str, snapshot) -> None:
@@ -761,7 +936,7 @@ class EarningsKeeper(QObject):
                                  self._auto_start)
         if self.tracker.running != ran:
             logger.info("SCO: earnings session %s", "ended" if ran else "started at login")
-            self._sync_worker()
+            self._sync()
         if moved or self.tracker.running and now - self._saved_at >= self.SAVE_EVERY_S:
             self._save()
         self._show()
@@ -772,26 +947,35 @@ class EarningsKeeper(QObject):
         self._after_a_press()
 
     def stop(self) -> None:
-        self.tracker.stop()
+        self.tracker.stop(self._clock())
         logger.info("SCO: earnings session stopped")
         self._after_a_press()
 
     def change_channel(self) -> None:
         """Another channel, so another wallet and another Game.log."""
+        self._stop_worker()
         self.tracker.another_channel()
         self._save()
-        self._stop_worker()
-        self._sync_worker()
+        self._sync()
 
     def _after_a_press(self) -> None:
-        self._save()
-        self._sync_worker()
+        self._sync()
+        self._save()                # with what the log had yet as its reader went
         self._show()
+
+    def _end_after_a_break(self) -> None:
+        if self.tracker.end_after_a_break(self._clock()):
+            logger.info("SCO: earnings session ended")
+            self._after_a_press()
 
     def _read_options(self) -> None:
         self._auto_start = AppSettings.get_sco_earnings_auto_start()
         self._missions = AppSettings.get_sco_earnings_missions()
-        self._sync_worker()
+        if not self._missions:
+            self._stop_worker()     # what was finished until now still counts
+        if self.tracker.track_missions(self._missions, self._clock()):
+            self._save()
+        self._sync()
         self._show()
 
     def _save(self) -> None:
@@ -805,10 +989,15 @@ class EarningsKeeper(QObject):
 
     # -- the missions in Game.log ---------------------------------------------
 
-    def _sync_worker(self) -> None:
-        """Follow the log while a session runs that counts the missions."""
-        wanted = self._on and self._missions and self.tracker.running
-        if not wanted:
+    def _sync(self) -> None:
+        """While a session runs, see that it ends in time, and follow the log if
+        it counts the missions."""
+        running = self._on and self.tracker.running
+        if not running:
+            self._break_timer.stop()
+        elif not self._break_timer.isActive():
+            self._break_timer.start(self.BREAK_CHECK_MS)
+        if not (running and self._missions):
             self._stop_worker()
         elif self._worker is None:
             path = self._log_path()
@@ -816,18 +1005,19 @@ class EarningsKeeper(QObject):
                 return
             from src.gui.workers import MissionLogWorker
             worker = self._worker = MissionLogWorker(path)
-            worker.missions_finished.connect(
-                lambda missions, w=worker: self._on_missions(w, missions))
+            worker.missions_finished.connect(lambda w=worker: self._on_missions(w))
             worker.start()
 
     def _stop_worker(self) -> None:
+        """Let go of the log, with all that was finished until now."""
         worker, self._worker = self._worker, None
         if worker is not None:
             worker.requestInterruption()
             worker.wait()
+            self.tracker.add_missions(worker.take())
             worker.deleteLater()
 
-    def _on_missions(self, worker, missions) -> None:
-        if worker is self._worker and self.tracker.add_missions(missions):
+    def _on_missions(self, worker) -> None:
+        if worker is self._worker and self.tracker.add_missions(worker.take()):
             self._save()
             self._show()

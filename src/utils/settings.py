@@ -1037,12 +1037,13 @@ class AppSettings:
     # rock typed in, the gadget, the ship picked, whether active modules count
     # as on, and each ship's own loadout. User data, like the order.
     SCO_MINING = "sco/mining"
-    # The Earnings tab (5.0.0): start a session at login, off by default, and
-    # count the missions finished, on. The session itself (JSON,
+    # The Earnings tab (5.0.0): start a session at login, off by default, count
+    # the missions finished, on, and show the net per hour, off. The session itself (JSON,
     # earnings.EarningsTracker.dump) is what this PC saw of one evening's play,
     # so it is in PROFILE_EXCLUDE_KEYS.
     SCO_EARNINGS_AUTO_START = "sco/earnings_auto_start"
     SCO_EARNINGS_MISSIONS = "sco/earnings_missions"
+    SCO_EARNINGS_NET_PER_HOUR = "sco/earnings_net_per_hour"
     SCO_EARNINGS_SESSION = "sco/earnings_session"
     # The Battlestations account link (5.0.0): the app token, encrypted for this
     # Windows account (battlestations.protect), and the player's name there.
@@ -2710,6 +2711,17 @@ class AppSettings:
     @staticmethod
     def set_sco_earnings_missions(enabled: bool) -> None:
         AppSettings.settings().setValue(AppSettings.SCO_EARNINGS_MISSIONS, bool(enabled))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_earnings_net_per_hour() -> bool:
+        """Whether the Earnings tab shows the net per hour too (off by default)."""
+        return AppSettings.settings().value(
+            AppSettings.SCO_EARNINGS_NET_PER_HOUR, False, type=bool)
+
+    @staticmethod
+    def set_sco_earnings_net_per_hour(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_EARNINGS_NET_PER_HOUR, bool(enabled))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -5579,6 +5591,7 @@ class AppSettings:
             AppSettings.SCO_FOLLOW_ME: True,
             AppSettings.SCO_EARNINGS_AUTO_START: False,
             AppSettings.SCO_EARNINGS_MISSIONS: True,
+            AppSettings.SCO_EARNINGS_NET_PER_HOUR: False,
             AppSettings.SCO_PANEL_OPACITY: AppSettings.SCO_PANEL_OPACITY_DEFAULT,
             AppSettings.SCO_DRAWER_HEIGHT: AppSettings.SCO_DRAWER_HEIGHT_DEFAULT,
             AppSettings.SCO_DRAWER_HEIGHT_CENTER: AppSettings.SCO_DRAWER_HEIGHT_CENTER_DEFAULT,

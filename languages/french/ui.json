@@ -4790,6 +4790,18 @@
       "ht": "",
       "at": "Suivre les missions terminées"
     },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "Net par heure"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "{amount} par heure"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "Estimation : deux revenus sont arrivés en même temps"
+    },
     "earnings_per_hour_in": {
       "ht": "",
       "at": "dans {n} min"
