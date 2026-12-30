@@ -57,7 +57,7 @@ _PAID = (Move(36_000, 0.0, 1500.0), Move(52_500, 0.0, 3420.0), Move(60_750, 0.0,
 _SOLD, _BOUGHT = Move(18_400, 0.0, 2820.0), Move(-38_400, 0.0, 2500.0)
 EARNED = EarningsSummary(
     state=RUNNING, wallet=FLIGHT.player.wallet, seconds=5040.0, earned=167_650, spent=38_400,
-    per_hour=119_750, missions=3, moves=(
+    per_hour=119_750, net_per_hour=92_321, missions=3, moves=(
         _PAID[0], _BOUGHT, _SOLD, *_PAID[1:]),
     spending=(Payout((), _BOUGHT.amount, _EVENING + _BOUGHT.played, paid=(_BOUGHT,), kind=CARGO),),
     payouts=tuple(

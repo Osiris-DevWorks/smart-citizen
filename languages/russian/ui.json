@@ -4590,6 +4590,18 @@
       "ht": "",
       "at": "Учитывать выполненные задания"
     },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "Итого в час"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "{amount} в час"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "Оценка: два поступления пришли одновременно"
+    },
     "earnings_per_hour_in": {
       "ht": "",
       "at": "через {n} мин"

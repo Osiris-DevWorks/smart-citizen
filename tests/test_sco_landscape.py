@@ -154,6 +154,35 @@ def test_it_starts_at_its_corner_open_and_closed(drawer, spot):
             assert at.size() == drawer._handle.size()
 
 
+def test_the_settings_of_earnings_take_the_tiles_place(made, on_a_1080p_screen):  # noqa: F811
+    drawer = made("english")
+    drawer.set_open_size(replace(LOW, center_lies=True))
+    drawer.set_position("bottom_center")
+    show(drawer, "earnings", None)
+    earnings = drawer.earnings
+    tiles = [*earnings._tiles.values()]
+    assert all(tile.isVisible() for tile in tiles)
+    earnings.gear.click()
+    assert earnings.options.isVisible() and not any(tile.isVisible() for tile in tiles)
+    drawer.set_position("middle_left")                      # upright there is room for both
+    assert earnings.options.isVisible() and all(tile.isVisible() for tile in tiles)
+    drawer.set_position("bottom_center")
+    earnings.gear.click()
+    assert not earnings.options.isVisible() and all(tile.isVisible() for tile in tiles)
+
+
+def test_start_and_stop_take_the_same_room(made, on_a_1080p_screen):  # noqa: F811
+    drawer = made("french")
+    drawer.set_open_size(replace(SMALL, center_lies=True))
+    drawer.set_position("bottom_center")
+    wide = []
+    for figures in (EarningsSummary(), EARNED):
+        drawer.earnings.show_earnings(STATUS_LIVE, figures)
+        show(drawer, "earnings", None)
+        wide.append((drawer.earnings.button.text(), drawer.earnings.tree.width()))
+    assert wide[0][0] != wide[1][0] and wide[0][1] == wide[1][1]
+
+
 def test_at_a_side_it_is_the_drawer_it_was(drawer):
     for spot in UPRIGHT:
         drawer.set_position(spot)
@@ -499,6 +528,11 @@ def test_every_tab_fits(made, on_a_1080p_screen, language, look, size):  # noqa:
     # With its graph, and the net of a good trader's day.
     drawer.earnings.show_earnings(STATUS_LIVE, replace(EARNED, earned=99_999_999))
     look_at_all("filled")
+    drawer.earnings.net_per_hour.setChecked(True)
+    drawer.earnings.gear.setChecked(True)
+    wrong["with the net per hour and the settings", "earnings", None] = out_of_place(
+        show(drawer, "earnings", None))
+    drawer.earnings.gear.setChecked(False)
     drawer.commodity.set_telemetry("Levski", "Hull A", 184_250)
     wrong["the game's", "commodity", None] = out_of_place(show(drawer, "commodity", None))
     drawer.set_telemetry(STATUS_OFF, None)

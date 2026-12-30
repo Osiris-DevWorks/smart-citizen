@@ -4826,6 +4826,18 @@
       "ht": "",
       "at": "Registrar missões concluídas"
     },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "Líquido por hora"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "{amount} por hora"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "Estimativa: duas receitas chegaram ao mesmo tempo"
+    },
     "earnings_per_hour_in": {
       "ht": "",
       "at": "em {n} min"

@@ -24,6 +24,7 @@ import logging
 import sys
 import threading
 import time
+from collections import deque
 from dataclasses import replace
 from pathlib import Path
 from typing import Callable, NamedTuple
@@ -1268,7 +1269,8 @@ class MissionLogWorker(QThread):
 
     Polls ``earnings.MissionLogTail``, read only as the blueprint watch is. Its
     first poll reads the whole log, so that a mission's name is known from when
-    the player took it. Stop with ``requestInterruption()`` + ``wait()``.
+    the player took it. Stop with ``requestInterruption()`` + ``wait()``: it
+    looks once more as it goes, and ``take()`` has all that it found.
 
     The log has an item's internal name. *items_path* is the list with the key
     of the name players see (``dcb_items``), read with the first item traded.
@@ -1276,36 +1278,48 @@ class MissionLogWorker(QThread):
 
     POLL_MS = 2000
 
-    log_read = pyqtSignal(object)       # list[earnings.Mission | earnings.Trade]
+    log_read = pyqtSignal()             # there is something to take()
 
     def __init__(self, log_path, items_path=None):
         super().__init__()
         self._log_path = log_path
         self._items_path = items_path
         self._name_keys: dict = {}
+        self._found: deque = deque()
+        self._failing = False
+
+    def take(self) -> list:
+        """What nobody has taken yet (``earnings.Mission`` and ``earnings.Trade``)."""
+        return [self._found.popleft() for _ in range(len(self._found))]
 
     def run(self):
         from src.utils.earnings import MissionLogTail
         tail = MissionLogTail(self._log_path)
         logger.info("SCO: watching Game.log for finished missions and trades")
-        failing = False
         while not self.isInterruptionRequested():
-            try:
-                found = self._with_name_keys(tail.poll())
-                failing = False
-            except Exception:
-                # As the blueprint watch: once at WARNING, which opens no error
-                # box over the game, then quietly.
-                logger.log(logging.DEBUG if failing else logging.WARNING,
-                           "SCO: could not read the missions from Game.log", exc_info=True)
-                failing = True
-                found = []
-            if found:
-                self.log_read.emit(found)
+            self._look(tail)
             for _ in range(self.POLL_MS // 100):
                 if self.isInterruptionRequested():
-                    return
+                    break
                 self.msleep(100)
+        # Twice, since a mission with no name yet waits for the next look.
+        self._look(tail)
+        self._look(tail)
+
+    def _look(self, tail) -> None:
+        try:
+            found = self._with_name_keys(tail.poll())
+            self._failing = False
+        except Exception:
+            # As the blueprint watch: once at WARNING, which opens no error
+            # box over the game, then quietly.
+            logger.log(logging.DEBUG if self._failing else logging.WARNING,
+                       "SCO: could not read the missions from Game.log", exc_info=True)
+            self._failing = True
+            return
+        if found:
+            self._found.extend(found)
+            self.log_read.emit()
 
     def _with_name_keys(self, found: list) -> list:
         from src.utils.dcb_items import item_name_keys

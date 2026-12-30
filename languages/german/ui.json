@@ -4826,6 +4826,18 @@
       "ht": "",
       "at": "Abgeschlossene Missionen erfassen"
     },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "Netto pro Stunde"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "{amount} pro Stunde"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "Geschätzt: Zwei Einnahmen kamen gleichzeitig an"
+    },
     "earnings_per_hour_in": {
       "ht": "",
       "at": "in {n} Min."

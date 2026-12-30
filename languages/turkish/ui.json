@@ -4826,6 +4826,18 @@
       "ht": "",
       "at": "Tamamlanan görevleri takip et"
     },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "Saatlik net"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "Saatte {amount}"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "Tahmini: iki gelir aynı anda geldi"
+    },
     "earnings_per_hour_in": {
       "ht": "",
       "at": "{n} dk sonra"

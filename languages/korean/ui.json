@@ -4826,6 +4826,18 @@
       "ht": "",
       "at": "완료한 임무 기록"
     },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "시간당 순수익"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "시간당 {amount}"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "추정: 두 건의 수입이 동시에 들어왔습니다"
+    },
     "earnings_per_hour_in": {
       "ht": "",
       "at": "{n}분 후"
