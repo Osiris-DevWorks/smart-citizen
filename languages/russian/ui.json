@@ -150,6 +150,14 @@
       "ht": "",
       "at": "Справка"
     },
+    "video_btn": {
+      "ht": "",
+      "at": "Видеоруководство"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "Смотреть видеоруководство Karolinger по Smart Citizen на YouTube"
+    },
     "tutorial_btn": {
       "ht": "",
       "at": "Обучение"
@@ -6801,11 +6809,11 @@
       },
       "description": {
         "ht": "",
-        "at": "Логотип Karolinger Guides внизу окна открывает руководства по Smart Citizen на Karolinger Guides. Это всё, что нужно для начала, — удачи, гражданин."
+        "at": "Логотип Karolinger Guides внизу окна открывает руководства по Smart Citizen на Karolinger Guides. Karolinger также снял видео, которое знакомит со Smart Citizen. Это всё, что нужно для начала, — удачи, гражданин."
       },
       "link_text": {
         "ht": "",
-        "at": "Открыть Karolinger Guides"
+        "at": "Смотреть видеоруководство"
       }
     }
   },

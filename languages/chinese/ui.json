@@ -150,6 +150,14 @@
       "ht": "",
       "at": "帮助"
     },
+    "video_btn": {
+      "ht": "",
+      "at": "视频指南"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "在 YouTube 上观看 Karolinger 的智慧公民视频指南"
+    },
     "tutorial_btn": {
       "ht": "",
       "at": "教程"
@@ -3783,11 +3791,11 @@
       },
       "description": {
         "ht": "",
-        "at": "窗口底部的 Karolinger Guides 标志会打开 Karolinger Guides 上的智慧公民指南。到这里，你需要了解的一切就都齐了——祝你好运，公民。"
+        "at": "窗口底部的 Karolinger Guides 标志会打开 Karolinger Guides 上的智慧公民指南。Karolinger 还制作了一段视频，带你一步步了解智慧公民。到这里，你需要了解的一切就都齐了——祝你好运，公民。"
       },
       "link_text": {
         "ht": "",
-        "at": "打开 Karolinger Guides"
+        "at": "观看视频指南"
       }
     }
   },

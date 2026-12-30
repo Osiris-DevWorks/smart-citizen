@@ -94,6 +94,7 @@ from src.utils.entry_filter import ALL_CATEGORIES, STATUSES, Matches, filter_str
 from src.utils.install_scanner import channel_dirs
 from src.utils.karolinger import (
     KAROLINGER_GUIDES_URL,
+    video_url,
     with_guides_url,
 )
 from src.utils.perf import timed
@@ -1593,18 +1594,22 @@ class MainWindow(QMainWindow):
         button_layout.addWidget(self.apply_btn)
         self._set_apply_btn_dirty(self._apply_dirty)
 
+        # Karolinger's video guide (4.1.2), in the app's language.
+        self.video_btn = QPushButton(tr("toolbar.video_btn"))
+        self.video_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
+        self.video_btn.setToolTip(tr("toolbar.video_tooltip"))
+        self.video_btn.clicked.connect(self.open_video_guide)
+
         self.help_btn = QPushButton(tr("toolbar.help_btn"))
         self.help_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
         self.help_btn.setCheckable(True)
         self.help_btn.setToolTip(tr("toolbar.help_tooltip"))
         self.help_btn.clicked.connect(self.show_help)
-        button_layout.addWidget(self.help_btn)
 
         self.tutorial_btn = QPushButton(tr("toolbar.tutorial_btn"))
         self.tutorial_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
         self.tutorial_btn.setToolTip(tr("toolbar.tutorial_tooltip"))
         self.tutorial_btn.clicked.connect(self._start_tutorial)
-        button_layout.addWidget(self.tutorial_btn)
 
         # Smart Citizen Overlay (SCO): toggles the over-the-game windows and
         # the live Game.log blueprint watcher.
@@ -1691,6 +1696,12 @@ class MainWindow(QMainWindow):
         button_layout.addWidget(self.more_btn)
 
         button_layout.addStretch()
+
+        # Video Guide, Tutorial and Help sit apart at the right end, away from
+        # the buttons that do things (Apply, the overlay, More).
+        button_layout.addWidget(self.video_btn)
+        button_layout.addWidget(self.tutorial_btn)
+        button_layout.addWidget(self.help_btn)
 
         layout.addLayout(button_layout)
 
@@ -1902,6 +1913,10 @@ class MainWindow(QMainWindow):
     def open_karolinger_guides(self, event):
         """Open the Smart Citizen guides on Karolinger Guides (#602)."""
         QDesktopServices.openUrl(QUrl(KAROLINGER_GUIDES_URL))
+
+    def open_video_guide(self):
+        """Open Karolinger's video guide in the app's language (4.1.2)."""
+        QDesktopServices.openUrl(QUrl(video_url(AppSettings.get_selected_language())))
 
     def open_osiris_github(self, event):
         """Open the Osiris DevWorks GitHub organization in browser."""
@@ -4005,6 +4020,7 @@ class MainWindow(QMainWindow):
         text = get_button_text_color()
         self._set_apply_btn_dirty(self._apply_dirty)  # re-picks green/red for the new theme
         self.more_btn.setStyleSheet(f"background-color: {get_button_color('clear')}; color: {text}; {base}")
+        self.video_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         self.help_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         self.tutorial_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
@@ -5057,7 +5073,8 @@ class MainWindow(QMainWindow):
         try:
             help_path = AppSettings.get_localized_doc_path("HELP.md")
             with open(help_path, "r", encoding="utf-8") as f:
-                help_markdown = with_guides_url(f.read())
+                help_markdown = with_guides_url(
+                    f.read(), AppSettings.get_selected_language())
             self.help_browser.setHtml(self.markdown_to_html(help_markdown))
         except Exception as e:
             logger.error(f"Error loading HELP.md: {e}", exc_info=True)
@@ -5227,9 +5244,10 @@ class MainWindow(QMainWindow):
             "cfg_backup":            {"target": lambda: self.config_tab._backup_group,                         "pre_action": _switch_to(config_tab)},
             "cfg_sc_tools":          {"target": lambda: self.config_tab._sc_tools_group,                       "pre_action": _switch_to(config_tab)},
             "help":                  {"target": lambda: self.help_btn,                                         "pre_action": _switch_to(strings_tab)},
-            # Karolinger Guides (#602): the footer logo, with a link to the guides site.
+            # Karolinger Guides (#602): the footer logo, with a link to
+            # Karolinger's video guide in the app's language (4.1.2).
             "guides":                {"target": lambda: self.karolinger_label,                                 "pre_action": None,
-                                      "link_url": KAROLINGER_GUIDES_URL},
+                                      "link_url": video_url(AppSettings.get_selected_language())},
         }
 
     def _build_tutorial_steps(self) -> list[CoachMarkStep]:
@@ -5866,6 +5884,8 @@ class MainWindow(QMainWindow):
         # Toolbar buttons
         self.apply_btn.setText(tr("toolbar.apply_btn"))
         self._set_apply_btn_dirty(self._apply_dirty)
+        self.video_btn.setText(tr("toolbar.video_btn"))
+        self.video_btn.setToolTip(tr("toolbar.video_tooltip"))
         self.help_btn.setText(tr("toolbar.help_btn"))
         self.help_btn.setToolTip(tr("toolbar.help_tooltip"))
         self.tutorial_btn.setText(tr("toolbar.tutorial_btn"))

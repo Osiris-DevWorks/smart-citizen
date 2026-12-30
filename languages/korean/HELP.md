@@ -285,7 +285,7 @@ Smart Citizen은 재시작 후에도 창 크기, 텍스트 편집기의 열 너�
 
 ## 가이드
 
-Karolinger Guides와 함께 만든 Smart Citizen 단계별 가이드는 [Smart Citizen 가이드 페이지]({KAROLINGER_GUIDES_URL})에 있습니다. 창 아래쪽의 **Karolinger Guides** 로고도 같은 페이지를 열고, 둘러보기의 마지막 단계도 같은 페이지로 연결됩니다.
+Karolinger Guides와 함께 만든 Smart Citizen 단계별 가이드는 [Smart Citizen 가이드 페이지]({KAROLINGER_GUIDES_URL})에 있습니다. 창 아래쪽의 **Karolinger Guides** 로고도 같은 페이지를 엽니다. Karolinger가 Smart Citizen을 안내하는 [영상 가이드]({KAROLINGER_VIDEO_URL})도 만들었으며, 둘러보기의 마지막 단계에서도 열 수 있습니다.
 
 ## 피드백, 버그 및 기능 투표
 

@@ -150,6 +150,14 @@
       "ht": "Ajuda",
       "at": "Ajuda"
     },
+    "video_btn": {
+      "ht": "",
+      "at": "Guia em vídeo"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "Ver no YouTube o guia em vídeo do Karolinger sobre o Smart Citizen"
+    },
     "tutorial_btn": {
       "ht": "Tutorial",
       "at": "Tutorial"
@@ -3783,11 +3791,11 @@
       },
       "description": {
         "ht": "",
-        "at": "O logo da Karolinger Guides na parte de baixo da janela abre os guias do Smart Citizen na Karolinger Guides. Isso é tudo o que você precisa para começar: boa sorte, cidadão."
+        "at": "O logo da Karolinger Guides na parte de baixo da janela abre os guias do Smart Citizen na Karolinger Guides. O Karolinger também fez um vídeo que mostra o Smart Citizen passo a passo. Isso é tudo o que você precisa para começar: boa sorte, cidadão."
       },
       "link_text": {
         "ht": "",
-        "at": "Abrir a Karolinger Guides"
+        "at": "Ver o guia em vídeo"
       }
     }
   },

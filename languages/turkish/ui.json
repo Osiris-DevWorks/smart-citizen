@@ -150,6 +150,14 @@
       "ht": "",
       "at": "Yardım"
     },
+    "video_btn": {
+      "ht": "",
+      "at": "Video Kılavuz"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "Karolinger'ın Smart Citizen video kılavuzunu YouTube'da izle"
+    },
     "tutorial_btn": {
       "ht": "",
       "at": "Rehberli Tur"
@@ -3929,11 +3937,11 @@
       },
       "description": {
         "ht": "",
-        "at": "Pencerenin altındaki Karolinger Guides logosu, Karolinger Guides'daki Smart Citizen kılavuzlarını açar. Başlamak için gereken her şey bu kadar — bol şans, vatandaş."
+        "at": "Pencerenin altındaki Karolinger Guides logosu, Karolinger Guides'daki Smart Citizen kılavuzlarını açar. Karolinger ayrıca Smart Citizen'ı adım adım anlatan bir video hazırladı. Başlamak için gereken her şey bu kadar — bol şans, vatandaş."
       },
       "link_text": {
         "ht": "",
-        "at": "Karolinger Guides'ı aç"
+        "at": "Video kılavuzu izle"
       }
     }
   },

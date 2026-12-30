@@ -150,6 +150,14 @@
       "ht": "Help",
       "at": ""
     },
+    "video_btn": {
+      "ht": "Video Guide",
+      "at": ""
+    },
+    "video_tooltip": {
+      "ht": "Watch Karolinger's video guide to Smart Citizen on YouTube",
+      "at": ""
+    },
     "tutorial_btn": {
       "ht": "Tutorial",
       "at": ""

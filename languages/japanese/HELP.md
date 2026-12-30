@@ -285,7 +285,7 @@ Smart Citizen は、ウィンドウサイズ、文字列エディターの列幅
 
 ## ガイド
 
-Karolinger Guides と作成した Smart Citizen のステップごとのガイドは [Smart Citizen ガイドページ]({KAROLINGER_GUIDES_URL}) にあります。ウィンドウ下部の **Karolinger Guides** のロゴからも同じページが開き、ガイドツアーの最後のステップからも開けます。
+Karolinger Guides と作成した Smart Citizen のステップごとのガイドは [Smart Citizen ガイドページ]({KAROLINGER_GUIDES_URL}) にあります。ウィンドウ下部の **Karolinger Guides** のロゴからも同じページが開きます。Karolinger は Smart Citizen を案内する[動画ガイド]({KAROLINGER_VIDEO_URL})も作ってくれました。ガイドツアーの最後のステップからも開けます。
 
 ## フィードバック、バグ、機能投票
 

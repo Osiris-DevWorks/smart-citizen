@@ -285,7 +285,7 @@ Smart Citizen запоминает между запусками размер о
 
 ## Руководства
 
-Пошаговые руководства по Smart Citizen, написанные вместе с Karolinger Guides, есть на [странице руководств Smart Citizen]({KAROLINGER_GUIDES_URL}). Логотип **Karolinger Guides** внизу окна открывает ту же страницу, как и последний шаг обзорного тура.
+Пошаговые руководства по Smart Citizen, написанные вместе с Karolinger Guides, есть на [странице руководств Smart Citizen]({KAROLINGER_GUIDES_URL}). Логотип **Karolinger Guides** внизу окна открывает ту же страницу. Karolinger также снял [видеоруководство]({KAROLINGER_VIDEO_URL}), которое знакомит со Smart Citizen; его открывает и последний шаг обзорного тура.
 
 ## Обратная связь, ошибки и голосование за функции
 

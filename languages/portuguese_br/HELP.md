@@ -287,7 +287,7 @@ Algumas anomalias de texto têm origem nos próprios dados do Star Citizen: uma 
 
 ## Guias
 
-Guias passo a passo do Smart Citizen, escritos com a Karolinger Guides, estão na [página de guias do Smart Citizen]({KAROLINGER_GUIDES_URL}). O logo da **Karolinger Guides** na parte de baixo da janela abre a mesma página, assim como o último passo do tour guiado.
+Guias passo a passo do Smart Citizen, escritos com a Karolinger Guides, estão na [página de guias do Smart Citizen]({KAROLINGER_GUIDES_URL}). O logo da **Karolinger Guides** na parte de baixo da janela abre a mesma página. O Karolinger também fez um [guia em vídeo]({KAROLINGER_VIDEO_URL}) que mostra o Smart Citizen passo a passo; o último passo do tour guiado também o abre.
 
 ## Feedback, Bugs e Votação de Recursos
 

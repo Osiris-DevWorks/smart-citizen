@@ -150,6 +150,14 @@
       "ht": "",
       "at": "도움말"
     },
+    "video_btn": {
+      "ht": "",
+      "at": "영상 가이드"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "YouTube에서 Karolinger의 Smart Citizen 영상 가이드 보기"
+    },
     "tutorial_btn": {
       "ht": "",
       "at": "튜토리얼"
@@ -3929,11 +3937,11 @@
       },
       "description": {
         "ht": "",
-        "at": "창 아래쪽의 Karolinger Guides 로고는 Karolinger Guides의 Smart Citizen 가이드를 엽니다. 시작하는 데 필요한 모든 것이 여기 있습니다. 행운을 빕니다, 시민."
+        "at": "창 아래쪽의 Karolinger Guides 로고는 Karolinger Guides의 Smart Citizen 가이드를 엽니다. Karolinger가 Smart Citizen을 안내하는 영상도 만들었습니다. 시작하는 데 필요한 모든 것이 여기 있습니다. 행운을 빕니다, 시민."
       },
       "link_text": {
         "ht": "",
-        "at": "Karolinger Guides 열기"
+        "at": "영상 가이드 보기"
       }
     }
   },

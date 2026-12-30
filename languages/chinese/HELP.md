@@ -285,7 +285,7 @@
 
 ## 指南
 
-与 Karolinger Guides 合作编写的智慧公民分步指南在[智慧公民指南页面]({KAROLINGER_GUIDES_URL})上。窗口底部的 **Karolinger Guides** 标志会打开同一页面，导览的最后一步也一样。
+与 Karolinger Guides 合作编写的智慧公民分步指南在[智慧公民指南页面]({KAROLINGER_GUIDES_URL})上。窗口底部的 **Karolinger Guides** 标志会打开同一页面。Karolinger 还制作了一段[视频指南]({KAROLINGER_VIDEO_URL})，带你一步步了解智慧公民，导览的最后一步也会打开它。
 
 ## 反馈、Bug 与功能投票
 

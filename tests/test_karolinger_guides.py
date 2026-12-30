@@ -1,5 +1,6 @@
-"""Karolinger Guides (#602): the footer logo, the Help panel's guides link and
-the guided tour's last step all use the links in ``src/utils/karolinger.py``."""
+"""Karolinger Guides (#602): the footer logo, the Help panel's links, the
+guided tour's last step and the Video Guide button (4.1.2) all use the links
+in ``src/utils/karolinger.py``."""
 import json
 from pathlib import Path
 from types import SimpleNamespace
@@ -9,6 +10,10 @@ import pytest
 from src.utils.karolinger import (
     GUIDES_URL_TOKEN,
     KAROLINGER_GUIDES_URL,
+    KAROLINGER_VIDEO_URL,
+    KAROLINGER_VIDEO_URLS,
+    VIDEO_URL_TOKEN,
+    video_url,
     with_guides_url,
 )
 
@@ -27,16 +32,49 @@ def test_every_help_links_the_guides_through_the_token(path):
     assert f"]({KAROLINGER_GUIDES_URL})" in rendered
 
 
-def test_the_tour_ends_on_the_guides_step_with_the_guides_link():
+@pytest.mark.parametrize("path", HELP_FILES, ids=lambda p: p.parent.name)
+def test_every_help_links_the_video_in_its_own_language(path):
+    text = path.read_text(encoding="utf-8")
+    assert text.count(f"]({VIDEO_URL_TOKEN})") == 1
+    language = "english" if path.parent.name == "docs" else path.parent.name
+    rendered = with_guides_url(text, language)
+    assert VIDEO_URL_TOKEN not in rendered
+    assert f"]({video_url(language)})" in rendered
+
+
+def test_german_gets_the_german_video_and_every_other_language_the_english_one():
+    german = KAROLINGER_VIDEO_URLS["german"]
+    assert german != KAROLINGER_VIDEO_URL
+    assert video_url("german") == german
+    for language in ("english", "french", "russian", "portuguese_br", "no-such"):
+        assert video_url(language) == KAROLINGER_VIDEO_URL
+    assert set(KAROLINGER_VIDEO_URLS) == {"german"}
+
+
+def test_the_video_guide_button_opens_the_video_in_the_app_language(monkeypatch):
+    from src.gui import main_window
     from src.gui.main_window import MainWindow
 
+    opened = []
+    monkeypatch.setattr(main_window.QDesktopServices, "openUrl", lambda url: opened.append(url.toString()))
+    for language in ("german", "french"):
+        monkeypatch.setattr(main_window.AppSettings, "get_selected_language", staticmethod(lambda: language))
+        MainWindow.open_video_guide(SimpleNamespace())
+    assert opened == [KAROLINGER_VIDEO_URLS["german"], KAROLINGER_VIDEO_URL]
+
+
+def test_the_tour_ends_on_the_guides_step_with_the_video_link(monkeypatch):
+    from src.gui import main_window
+    from src.gui.main_window import MainWindow
+
+    monkeypatch.setattr(main_window.AppSettings, "get_selected_language", staticmethod(lambda: "german"))
     steps = json.loads((ROOT / "assets" / "tutorial.json").read_text(encoding="utf-8"))["steps"]
     assert steps[-1]["id"] == "guides"
     assert steps[-1]["link_text"]
     logo = object()
     wiring = MainWindow._tutorial_step_wiring(SimpleNamespace(karolinger_label=logo))
     assert wiring["guides"]["target"]() is logo
-    assert wiring["guides"]["link_url"] == KAROLINGER_GUIDES_URL
+    assert wiring["guides"]["link_url"] == KAROLINGER_VIDEO_URLS["german"]
 
 
 def test_the_footer_logo_is_scaled_to_the_footer_height(qapp):

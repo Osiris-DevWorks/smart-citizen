@@ -285,7 +285,7 @@ Manche Missionstext-Anomalien stammen aus den eigenen Daten von Star Citizen: ei
 
 ## Anleitungen
 
-Schritt-für-Schritt-Anleitungen für Smart Citizen, geschrieben mit Karolinger Guides, findest du auf der [Smart-Citizen-Anleitungsseite]({KAROLINGER_GUIDES_URL}). Das **Karolinger Guides**-Logo unten im Fenster öffnet dieselbe Seite, ebenso der letzte Schritt der geführten Tour.
+Schritt-für-Schritt-Anleitungen für Smart Citizen, geschrieben mit Karolinger Guides, findest du auf der [Smart-Citizen-Anleitungsseite]({KAROLINGER_GUIDES_URL}). Das **Karolinger Guides**-Logo unten im Fenster öffnet dieselbe Seite. Karolinger hat außerdem eine [Video-Anleitung]({KAROLINGER_VIDEO_URL}) gemacht, die dich durch Smart Citizen führt; der letzte Schritt der geführten Tour öffnet sie auch.
 
 ## Feedback, Fehler & Funktionsabstimmung
 

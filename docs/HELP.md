@@ -285,7 +285,7 @@ Some mission text anomalies originate in Star Citizen's own data — a wrong loc
 
 ## Guides
 
-Step-by-step guides for Smart Citizen, written with Karolinger Guides, are on the [Smart Citizen guides page]({KAROLINGER_GUIDES_URL}). The **Karolinger Guides** logo at the bottom of the window opens the same page, and so does the last step of the guided tour.
+Step-by-step guides for Smart Citizen, written with Karolinger Guides, are on the [Smart Citizen guides page]({KAROLINGER_GUIDES_URL}). The **Karolinger Guides** logo at the bottom of the window opens the same page. Karolinger also made a [video guide]({KAROLINGER_VIDEO_URL}) that walks you through Smart Citizen; the last step of the guided tour opens it too.
 
 ## Feedback, Bugs & Feature Voting
 
