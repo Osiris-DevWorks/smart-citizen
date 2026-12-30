@@ -745,8 +745,8 @@ def test_the_picture_draws_the_drawer_at_its_spot(picture, position):
     _image, pixel = _pixels(picture)
     across, down = ScreenPicture.SPOTS[position]
     w, h = picture.width(), picture.height()
-    # Just in from the edge it docks to, clear of its sub-tabs and search box.
-    x = 4 if across == 0 else w - 5 if across == 1 else w / 2
+    # Just in from the edge it docks to, clear of its cards.
+    x = 2 if across == 0 else w - 3 if across == 1 else w / 2
     y = h * (.5 if down == .5 else .2 if down == 0 else .92) if across != .5 else (
         4 if down == 0 else h - 5)
     window = picture.palette().color(picture.backgroundRole())

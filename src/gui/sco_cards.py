@@ -1,0 +1,755 @@
+"""The look every tab of the overlay's drawer shares: cards.
+
+A tab is made of cards: a faint box round each group of what belongs together, its
+heading in the theme's accent and thin lines between its rows. A tick box is at the
+end of its line, buttons of which one is picked are joined, and the tab's main button
+and its gear are at the bottom.
+
+* ``CardBox`` is a group's card. It is a layout and no widget: what is in it stays the
+  page's own, which is what the landscape plans (``sco_landscape.py``) and the tablet
+  view (``sco_tablet.py``) go by. The page under it draws it (``CardPage``).
+* A list or a tree is a card by itself (``cards_style``), or bare inside another one.
+* ``EndTick`` is a tick box, ``EndTickDelegate`` does the same for a list's rows.
+
+The colors are the theme's, which a drawer or a tab's window sets for all that is in
+it (``sco_scale.set_colors_in``), as it does with how large that is drawn.
+"""
+
+from __future__ import annotations
+
+import math
+from typing import Iterator, Optional, Union
+
+from PyQt6.QtCore import QEvent, QModelIndex, QPointF, QRect, QRectF, QSize, Qt
+from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPalette, QPen
+from PyQt6.QtWidgets import (
+    QAbstractButton, QAbstractItemView, QCheckBox, QComboBox, QGridLayout, QHBoxLayout, QLabel,
+    QLayout, QPushButton, QSizePolicy, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QWidget,
+)
+
+from src.gui.combo_box import NarrowComboBox
+from src.gui.sco_icons import icon_path
+from src.gui.sco_scale import (
+    RULE_ALPHA, DrawerTree, StripBox, colors_of, draw_arrow, keep_sizes, scale_of,
+)
+from src.utils.sco_scale import scaled_px
+
+# How solid a card is, of the theme's secondary color.
+CARD_ALPHA = 28
+# And a main one, of the accent, from its top left to its bottom right.
+MAIN_ALPHAS = 60, 12
+CARD_RADIUS, CARD_GAP = 5, 8
+# Beside what is in a card, and over and under it. In landscape, which has little
+# height, all of them are less.
+CARD_SIDE, CARD_EDGE = 10, 4
+LOW_CARD_EDGES = 8, 3, 8, 3
+# A row of a list, and one in landscape. A line of a card with a control in it.
+ROW, LOW_ROW, LINE = 17, 16, 24
+# A tick box, what is between it and its name, and the room it has in a list.
+TICK, TICK_GAP, TICK_ROOM = 12, 10, 30
+ICON, ICON_STEP = 14, 21
+# The room of the arrow before a heading that opens and closes its card, and where it
+# points in it.
+HEAD_ARROW, HEAD_ARROW_AT = 13, 4
+# Room a wrapping row keeps for the item view's own text margins and icon gap.
+WRAP_TEXT_MARGIN = 8
+# The tab's main button, and its gear, as wide as it is high there, as ever and in
+# landscape. The gear's picture in it.
+MAIN_HEIGHT = 30
+GEAR, LOW_GEAR, GEAR_ICON = MAIN_HEIGHT, 24, 15
+
+# The style sheet's names: the main button, the gear, a card's heading, and a list
+# that lies in a card.
+MAIN_NAME, GEAR_NAME, HEAD_NAME, BARE = "scoMain", "scoGear", "scoCardHeading", "bare"
+# On a widget that a tablet does not get (``sco_tablet.py``), and on a part of a tab
+# that has a place of its own there: with what looks through its list (AT_BAR), beside
+# what the tab is for (AT_SIDE) or with that (AT_MAIN), at its end (AT_FOOT), a card on one
+# line (AT_SLIM) and one as wide as the page (AT_WIDE).
+PC_ONLY, TABLET_PLACE = "scoPcOnly", "scoTabletPlace"
+AT_BAR, AT_SIDE, AT_MAIN = "bar", "side", "main"
+AT_FOOT, AT_SLIM, AT_WIDE = "foot", "slim", "wide"
+# On a line of a card that goes with the one above it: no thin line parts them.
+GOES_ON = "scoGoesOn"
+
+_TIGHT, _RULED = "scoTight", "scoRuled"
+
+
+def tint(color: str, alpha: int) -> QColor:
+    tinted = QColor(color)
+    tinted.setAlpha(alpha)
+    return tinted
+
+
+def rgba(color: str, alpha: int) -> str:
+    """*color* at *alpha* (0-255), for a style sheet."""
+    c = QColor(color)
+    return f"rgba({c.red()}, {c.green()}, {c.blue()}, {alpha})"
+
+
+def cards_style(colors) -> str:
+    """What the cards add to the drawer's style sheet (``drawer_panel_style``)."""
+    heading = getattr(colors, "heading_css", lambda: "font-weight: bold;")()
+    main = f"""color: {colors.accent}; background: {rgba(colors.accent, 38)};
+            border: 1px solid {colors.accent}; border-radius: 4px;"""
+    return f"""
+        QListWidget, QTreeWidget {{
+            background: {rgba(colors.secondary, CARD_ALPHA)};
+            border: none; border-radius: {CARD_RADIUS}px; padding: 4px 6px;
+        }}
+        QListWidget[{BARE}="true"], QTreeWidget[{BARE}="true"] {{
+            background: transparent; border-radius: 0px; padding: 0px;
+        }}
+        QFrame#scoOrderCard {{
+            background: {rgba(colors.secondary, CARD_ALPHA)};
+            border: none; border-radius: {CARD_RADIUS}px;
+        }}
+        QLabel#{HEAD_NAME} {{ color: {colors.accent}; {heading} }}
+        QAbstractButton#{HEAD_NAME} {{ {heading} }}
+        QHeaderView {{ background: transparent; border: none; }}
+        QHeaderView::section {{
+            color: {colors.secondary}; background: transparent; border: none;
+            border-bottom: 1px solid {rgba(colors.secondary, RULE_ALPHA)}; padding: 1px 4px 3px 4px;
+        }}
+        QComboBox {{
+            color: {colors.text}; background: {rgba(colors.background, 120)};
+            border: 1px solid {colors.secondary}; border-radius: 4px; padding: 1px 4px 1px 5px;
+        }}
+        QComboBox:disabled {{
+            color: {rgba(colors.secondary, 150)}; border-color: {rgba(colors.secondary, 110)};
+        }}
+        QComboBox::drop-down {{ border: none; width: 13px; }}
+        QComboBox::down-arrow {{ image: none; border: none; width: 0px; height: 0px; }}
+        QSlider::groove:horizontal {{
+            height: 6px; border-radius: 3px; background: {rgba(colors.secondary, 60)};
+        }}
+        QSlider::sub-page:horizontal {{ background: {colors.accent}; border-radius: 3px; }}
+        QSlider::handle:horizontal {{
+            width: 11px; margin: -3px 0px; border-radius: 5px; background: {colors.accent};
+        }}
+        QSlider::sub-page:horizontal:disabled, QSlider::handle:horizontal:disabled {{
+            background: {colors.secondary};
+        }}
+        QPushButton#{MAIN_NAME}, QPushButton#{GEAR_NAME} {{ {main} font-weight: bold; }}
+        QPushButton#{MAIN_NAME} {{ padding: 5px 8px; }}
+        QPushButton#{MAIN_NAME}[low="true"] {{ padding: 2px 8px; }}
+        QPushButton#{GEAR_NAME} {{ padding: 0px; }}
+        QPushButton#{MAIN_NAME}:hover, QPushButton#{GEAR_NAME}:hover {{
+            background: {rgba(colors.accent, 80)};
+        }}
+        QPushButton#{GEAR_NAME}:checked {{ background: {colors.accent}; }}
+        QPushButton#{MAIN_NAME}:disabled {{
+            color: {colors.secondary}; background: transparent; border-color: {colors.secondary};
+        }}
+        QScrollBar:vertical {{ background: transparent; width: 10px; margin: 0px 0px 0px 4px; }}
+        QScrollBar::handle:vertical {{
+            background: {rgba(colors.accent, 110)}; border-radius: 3px; min-height: 24px;
+        }}
+        QScrollBar::handle:vertical:hover {{ background: {rgba(colors.accent, 200)}; }}
+        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}
+        QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
+    """
+
+
+# -- a card ----------------------------------------------------------------------
+
+
+def place_on_tablet(place: str, *parts: Union[QWidget, QLayout]) -> None:
+    for part in parts:
+        part.setProperty(TABLET_PLACE, place)
+
+
+def set_ruled(layout: QLayout, on: bool = True) -> None:
+    """A grid in a card with a thin line between two of its rows, or without."""
+    layout.setProperty(_RULED, on)
+
+
+def is_ruled(layout: QLayout) -> bool:
+    return bool(layout.property(_RULED))
+
+
+class CardBox(StripBox):
+    """A group's card, one part under another, with *over* and *under* them its edge.
+    *headed*: the first one is its heading, *ruled* has a thin line between any two of
+    the others, and a *main* one stands out: the figure its tab is about. A *bare* one
+    is the lines alone, for a part of a card that is a widget of its own."""
+
+    def __init__(self, headed: bool = False, ruled: bool = False, spacing: int = 0,
+                 over: int = CARD_EDGE, under: int = CARD_EDGE, main: bool = False,
+                 bare: bool = False):
+        super().__init__()
+        self.headed, self.ruled, self.main, self.bare = headed, ruled, main, bare
+        self._edges = (0, 0, 0, 0) if bare else (CARD_SIDE, over, CARD_SIDE, under)
+        # Its place, and whether the page's own layout, or the plan it has, gave it that.
+        # Qt forgets it each time something in here asks for another size.
+        self._place = QRect()
+        self.placed = True
+        self.setContentsMargins(*self._edges)
+        self.setSpacing(spacing)
+
+    def lay_low(self, on: bool) -> None:
+        """Closer round what is in it, in landscape, where it shows only once the plan
+        of its page puts it somewhere."""
+        self.setContentsMargins(*(LOW_CARD_EDGES if on and not self.bare else self._edges))
+        self.placed = not on
+
+    def setGeometry(self, rect: QRect) -> None:  # noqa: N802 (Qt's name)
+        self._place, self.placed = QRect(rect), True
+        super().setGeometry(rect)
+
+    def _shown(self) -> list:
+        items = [self.itemAt(i) for i in range(self.count())]
+        return [item for item in items if item is not None and not item.isEmpty()
+                and item.spacerItem() is None]
+
+    def _rules(self) -> Iterator[tuple[int, int, int]]:
+        """Where the lines are: from where, how far down, and how wide."""
+        inside, items = self._place.marginsRemoved(self.contentsMargins()), self._shown()
+        if self.ruled:
+            for above, under in list(zip(items, items[1:]))[int(self.headed):]:
+                over, spot = above.geometry(), under.geometry()
+                if under.widget() is not None and under.widget().property(GOES_ON):
+                    continue
+                y = (over.bottom() + 1 + spot.top()) // 2
+                if self.plan is None:
+                    yield inside.x(), y, inside.width()
+                elif over.x() == spot.x():      # its plan has more than one column
+                    yield spot.x(), y, spot.width()
+        for item in items:
+            grid = item.layout()
+            if isinstance(grid, QGridLayout) and is_ruled(grid) \
+                    and getattr(grid, "plan", None) is None:
+                rows = _rows_shown(grid)
+                for above, under in zip(rows, rows[1:]):
+                    yield inside.x(), (above.bottom() + 1 + under.top()) // 2, inside.width()
+
+    def draw(self, painter: QPainter, colors, scale: float) -> None:
+        if not self.placed or self.isEmpty():
+            return
+        rect = self._place
+        painter.setPen(Qt.PenStyle.NoPen)
+        if self.bare:
+            painter.setBrush(Qt.BrushStyle.NoBrush)
+        elif self.main:
+            fill = QLinearGradient(QPointF(rect.topLeft()), QPointF(rect.bottomRight()))
+            fill.setColorAt(0, tint(colors.accent, MAIN_ALPHAS[0]))
+            fill.setColorAt(1, tint(colors.accent, MAIN_ALPHAS[1]))
+            painter.setBrush(fill)
+        else:
+            painter.setBrush(tint(colors.secondary, CARD_ALPHA))
+        painter.drawRoundedRect(QRectF(rect), CARD_RADIUS * scale, CARD_RADIUS * scale)
+        for x, y, width in self._rules():
+            painter.fillRect(x, y, width, max(1, round(scale)),
+                             tint(colors.secondary, RULE_ALPHA))
+
+
+def _rows_shown(grid: QGridLayout) -> list[QRect]:
+    """Where the grid's rows are. By what is in them: with a text that wraps, a grid's
+    ``cellRect`` is not where it put them."""
+    rows: dict[int, QRect] = {}
+    for i in range(grid.count()):
+        item = grid.itemAt(i)
+        if item is not None and not item.isEmpty():
+            row = grid.getItemPosition(i)[0]
+            rows[row] = rows.get(row, QRect()).united(item.geometry())
+    return [rows[row] for row in sorted(rows)]
+
+
+def cards_in(layout: Optional[QLayout]) -> Iterator[CardBox]:
+    """The cards of a page, from its own *layout* down."""
+    if isinstance(layout, CardBox):
+        yield layout
+    for i in range(layout.count() if layout is not None else 0):
+        item = layout.itemAt(i)
+        yield from cards_in(item.layout() if item is not None else None)
+
+
+class CardPage(QWidget):
+    """A page, or a part of one, whose layout has cards in it."""
+
+    def paintEvent(self, _event):  # noqa: N802 (Qt's name)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        colors, scale = colors_of(self), scale_of(self)
+        for card in cards_in(self.layout()):
+            card.draw(painter, colors, scale)
+
+
+class Card(CardPage):
+    """A widget that is one card: a group that shows and hides, or moves, as a whole.
+    ``box`` is what it is filled through."""
+
+    def __init__(self, parent: Optional[QWidget] = None, **look):
+        super().__init__(parent)
+        self.box = CardBox(**look)
+        self.setLayout(self.box)
+
+
+def card_heading(parent: Optional[QWidget] = None) -> QLabel:
+    label = QLabel(parent)
+    label.setObjectName(HEAD_NAME)
+    label.setWordWrap(True)
+    return label
+
+
+class FoldHeading(QAbstractButton):
+    """The heading of a card that opens and closes, an arrow before it. It goes on in a
+    second line where it has to. All of its line opens the card."""
+
+    NARROWEST = 120
+    _FLAGS = int(Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap)
+
+    def __init__(self, open_now: bool, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self.is_open = open_now
+        self.setObjectName(HEAD_NAME)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+
+    def set_open(self, open_now: bool) -> None:
+        self.is_open = open_now
+        self.update()
+
+    def setText(self, text: str) -> None:  # noqa: N802 (Qt's name)
+        super().setText(text)
+        self.updateGeometry()
+
+    def _before(self) -> int:
+        return round(HEAD_ARROW * scale_of(self))
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt's name)
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt's name)
+        self.ensurePolished()
+        room = QRect(0, 0, max(width - self._before(), 1), 1 << 20)
+        return self.fontMetrics().boundingRect(room, self._FLAGS, self.text()).height()
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        self.ensurePolished()
+        width = self._before() + self.fontMetrics().horizontalAdvance(self.text()) + 1
+        return QSize(width, self.heightForWidth(width))
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        hint = self.sizeHint()
+        return QSize(min(hint.width(), round(self.NARROWEST * scale_of(self))), hint.height())
+
+    def paintEvent(self, _event):  # noqa: N802 (Qt's name)
+        painter, colors, scale = QPainter(self), colors_of(self), scale_of(self)
+        draw_arrow(painter, HEAD_ARROW_AT * scale, self.fontMetrics().height() / 2, scale,
+                   self.is_open, colors.secondary)
+        painter.setPen(QColor(colors.accent))
+        painter.drawText(self.rect().adjusted(self._before(), 0, 0, 0), self._FLAGS, self.text())
+        painter.end()
+
+
+def main_button(parent: Optional[QWidget] = None) -> QPushButton:
+    """The tab's main button, across its bottom."""
+    button = QPushButton(parent)
+    button.setObjectName(MAIN_NAME)
+    button.setCursor(Qt.CursorShape.PointingHandCursor)
+    button.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
+    keep_sizes(button, min_height=MAIN_HEIGHT)
+    return button
+
+
+class GearButton(QPushButton):
+    """A tab's gear, at the right end of its last line: what it opens shows while it is
+    lit."""
+
+    tablet_icon = "readings"
+
+    def __init__(self, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self.setObjectName(GEAR_NAME)
+        self.setCheckable(True)
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
+        # As high as the button beside it.
+        self.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
+        self.lay_low(False)
+
+    def lay_low(self, on: bool) -> None:
+        side = LOW_GEAR if on else GEAR
+        keep_sizes(self, width=side, min_height=side)
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        return self.minimumSize()
+
+    def paintEvent(self, event):  # noqa: N802 (Qt's name)
+        super().paintEvent(event)
+        painter, colors = QPainter(self), colors_of(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        size = GEAR_ICON * scale_of(self)
+        painter.translate((self.width() - size) / 2, (self.height() - size) / 2)
+        painter.scale(size / 24, size / 24)
+        painter.strokePath(icon_path("readings"), QPen(
+            QColor(colors.background if self.isChecked() else colors.accent), 1.8))
+        painter.end()
+
+
+def foot(*parts: QWidget) -> QHBoxLayout:
+    """A tab's last line, the first part as wide as there is room for."""
+    line = QHBoxLayout()
+    line.setSpacing(6)
+    for number, part in enumerate(parts):
+        line.addWidget(part, int(number == 0))
+    return line
+
+
+def lay_low(page: QWidget, on: bool) -> None:
+    """A page in landscape, or no longer: its cards closer round what is in them, its
+    lists' rows closer together, and its main button and its gear no higher than what
+    they are on a line with."""
+    for part in (page, *page.findChildren(CardPage)):
+        for card in cards_in(part.layout()):
+            card.lay_low(on)
+    for gear in page.findChildren(GearButton):
+        gear.lay_low(on)
+    page.setProperty(_TIGHT, on)
+    for view in page.findChildren(QAbstractItemView):
+        view.scheduleDelayedItemsLayout()
+    for button in page.findChildren(QPushButton, MAIN_NAME):
+        button.setProperty("low", on)
+        keep_sizes(button, min_height=0 if on else MAIN_HEIGHT)
+        button.style().unpolish(button)
+        button.style().polish(button)
+
+
+# -- tick boxes --------------------------------------------------------------------
+
+
+def draw_tick(painter: QPainter, right: float, middle: float, scale: float, colors,
+              state: Qt.CheckState, enabled: bool = True) -> None:
+    """A tick box that ends at *right*, with a check mark in it, or a dash where only
+    some of what it stands for is on."""
+    size, on = TICK * scale, state != Qt.CheckState.Unchecked
+    box = QRectF(right - size, middle - size / 2, size, size)
+    painter.save()
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    if not enabled:
+        painter.setOpacity(0.5)
+    painter.setPen(QColor(colors.accent if on else colors.secondary))
+    painter.setBrush(QColor(colors.accent) if on else Qt.BrushStyle.NoBrush)
+    painter.drawRoundedRect(box.adjusted(0.5, 0.5, -0.5, -0.5), 2 * scale, 2 * scale)
+    if on:
+        painter.setPen(QPen(QColor(colors.background), 1.8 * scale))
+        mark = (((3, 6), (5.2, 8.4), (9, 3.4)) if state == Qt.CheckState.Checked
+                else ((3, 6), (9, 6)))
+        painter.drawPolyline([box.topLeft() + QPointF(x, y) * scale for x, y in mark])
+    painter.restore()
+
+
+class EndTick(QCheckBox):
+    """A tick box with its name first, which goes on in a second line where it has to,
+    and the tick at the end of the line. All of the line ticks it. *inset* moves the
+    name in, and ``set_icon`` puts a picture before it."""
+
+    ROOM = 8                    # over and under the name
+    NARROWEST = 120
+    _FLAGS = int(Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap)
+
+    def __init__(self, parent: Optional[QWidget] = None, inset: int = 0):
+        super().__init__(parent)
+        self._inset, self._icon = inset, None
+        self.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
+        # A tick box's own never gets higher than a line.
+        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
+
+    def set_icon(self, icon: Optional[QPainterPath]) -> None:
+        self._icon = icon
+        self.updateGeometry()
+
+    def _before(self) -> int:
+        """How far in the name starts."""
+        return round((self._inset + (ICON_STEP if self._icon is not None else 0)) * scale_of(self))
+
+    def _after(self) -> int:
+        return math.ceil((TICK_GAP + TICK) * scale_of(self))
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt's name)
+        return True
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt's name)
+        self.ensurePolished()
+        room = max(width - self._before() - self._after(), 1)
+        name = self.fontMetrics().boundingRect(QRect(0, 0, room, 1 << 20), self._FLAGS, self.text())
+        scale = scale_of(self)
+        return max(name.height(), round(TICK * scale)) + round(self.ROOM * scale)
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        self.ensurePolished()
+        width = (self._before() + self.fontMetrics().horizontalAdvance(self.text()) + 1
+                 + self._after())
+        return QSize(width, self.heightForWidth(width))
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        hint = self.sizeHint()
+        return QSize(min(hint.width(), round(self.NARROWEST * scale_of(self))), hint.height())
+
+    def _name_height(self) -> int:
+        """How far down the name and the tick have to themselves."""
+        return self.height()
+
+    def hitButton(self, pos) -> bool:  # noqa: N802 (Qt's name)
+        return self.rect().contains(pos)        # all of the line, not the name alone
+
+    def paintEvent(self, _event):  # noqa: N802 (Qt's name)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        scale, colors, lit = scale_of(self), colors_of(self), self.isEnabled()
+        tall, before = self._name_height(), self._before()
+        middle = tall / 2
+        if self._icon is not None:
+            painter.save()
+            painter.translate(self._inset * scale, middle - ICON * scale / 2)
+            painter.scale(ICON * scale / 24, ICON * scale / 24)
+            painter.strokePath(self._icon, QPen(
+                QColor(colors.accent if lit else colors.secondary), 1.7))
+            painter.restore()
+        painter.setPen(QColor(colors.text if lit else colors.secondary))
+        painter.drawText(QRect(before, 0, self.width() - before - self._after(), tall),
+                         self._FLAGS, self.text())
+        draw_tick(painter, self.width(), middle, scale, colors, self.checkState(), lit)
+
+
+def is_tight(view: Optional[QWidget]) -> bool:
+    """Whether the rows of a list are closer together: those of a page in landscape. By
+    the page, since a list that runs on in columns gets another one as it is laid out."""
+    while view is not None and not view.property(_TIGHT):
+        view = view.parentWidget()
+    return view is not None
+
+
+def row_height(view: QWidget) -> int:
+    """The least a row of a list is tall."""
+    return scaled_px(LOW_ROW if is_tight(view) else ROW, scale_of(view))
+
+
+class RowDelegate(QStyledItemDelegate):
+    """A list's rows, as high as the cards have them, or *tall* where that is more."""
+
+    def __init__(self, parent: Optional[QWidget] = None, tall: int = 0):
+        super().__init__(parent)
+        self._tall = tall
+
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt's name)
+        hint, view = super().sizeHint(option, index), self.parent()
+        least = 0 if is_tight(view) else scaled_px(self._tall, scale_of(view))
+        return QSize(hint.width(), max(hint.height(), least, row_height(view)))
+
+
+class EndTickDelegate(RowDelegate):
+    """The rows of a list with tick boxes, each at the end of its row. A click there
+    ticks it, and one on its name does not."""
+
+    def _has(self, index: QModelIndex):
+        return index.data(Qt.ItemDataRole.CheckStateRole)
+
+    def _room(self) -> int:
+        return scaled_px(TICK_ROOM, scale_of(self.parent()))
+
+    def initStyleOption(self, option, index) -> None:  # noqa: N802 (Qt's name)
+        super().initStyleOption(option, index)
+        if self._has(index) is None:
+            return
+        option.features &= ~QStyleOptionViewItem.ViewItemFeature.HasCheckIndicator
+        if option.text:
+            edge = 2 * (option.widget.style().pixelMetric(
+                QStyle.PixelMetric.PM_FocusFrameHMargin, option, option.widget) + 1
+                if option.widget is not None else 3)
+            option.text = option.fontMetrics.elidedText(
+                option.text, Qt.TextElideMode.ElideRight,
+                max(option.rect.width() - self._room() - edge, 1))
+
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt's name)
+        hint = super().sizeHint(option, index)
+        if self._has(index) is None:
+            return hint
+        return QSize(max(hint.width() if index.data() else 0, 0) + self._room(), hint.height())
+
+    def paint(self, painter, option, index) -> None:
+        super().paint(painter, option, index)
+        state = self._has(index)
+        if state is None:
+            return
+        view, rect = self.parent(), option.rect
+        scale = scale_of(view)
+        draw_tick(painter, rect.right() + 1 - 2 * scale, rect.y() + rect.height() / 2, scale,
+                  colors_of(view), Qt.CheckState(state),
+                  bool(index.flags() & Qt.ItemFlag.ItemIsEnabled) and view.isEnabled())
+
+    def editorEvent(self, event, model, option, index) -> bool:  # noqa: N802 (Qt's name)
+        state, flags = self._has(index), model.flags(index)
+        if (state is None or not flags & Qt.ItemFlag.ItemIsUserCheckable
+                or not flags & Qt.ItemFlag.ItemIsEnabled):
+            return False
+        presses = (QEvent.Type.MouseButtonPress, QEvent.Type.MouseButtonDblClick)
+        if event.type() not in (*presses, QEvent.Type.MouseButtonRelease):
+            return False
+        from_right = option.rect.right() - event.position().x()
+        if event.button() != Qt.MouseButton.LeftButton or not 0 <= from_right <= self._room():
+            return False
+        if event.type() in presses:
+            return True
+        on = Qt.CheckState(state) != Qt.CheckState.Checked
+        return model.setData(index, Qt.CheckState.Checked if on else Qt.CheckState.Unchecked,
+                             Qt.ItemDataRole.CheckStateRole)
+
+
+class WrappingRowDelegate(RowDelegate):
+    """Rows as tall as their wrapped text. A tree with word wrap paints the
+    text wrapped but sizes each row for one line, cutting the rest off, so
+    this works the height out for the width the row has: the view's, less
+    the row's indent and the item's text margins."""
+
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt's name)
+        hint = super().sizeHint(option, index)
+        opt = QStyleOptionViewItem(option)
+        self.initStyleOption(opt, index)
+        depth, parent = 1, index.parent()
+        while parent.isValid():
+            depth, parent = depth + 1, parent.parent()
+        tree = self.parent()
+        width = tree.viewport().width() - tree.indentation() * depth - WRAP_TEXT_MARGIN
+        if width <= 0:
+            return hint
+        line = opt.fontMetrics.height()
+        text = opt.fontMetrics.boundingRect(
+            QRect(0, 0, width, 1 << 20), int(Qt.TextFlag.TextWordWrap), opt.text)
+        return QSize(hint.width(), max(hint.height(), hint.height() - line + text.height()))
+
+
+class _CardRowDelegate(WrappingRowDelegate):
+    """The rows of a ``CardTree``: the first one of each card has the card's edge and
+    the gap to the card before it over itself."""
+
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt's name)
+        hint = super().sizeHint(option, index)
+        return QSize(hint.width(), hint.height() + self.parent().over(index))
+
+    def _row(self, option, index) -> QStyleOptionViewItem:
+        row = QStyleOptionViewItem(option)
+        row.rect.setTop(row.rect.top() + self.parent().over(index))
+        return row
+
+    def paint(self, painter, option, index) -> None:
+        super().paint(painter, self._row(option, index), index)
+
+
+class CardTree(DrawerTree):
+    """A tree with a card for each of its first rows and all that is under it."""
+
+    tablet_look = "cards"
+    # Over the first row of a card and under its last one, as ever and in landscape.
+    EDGES = 4, 2
+
+    def __init__(self, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self.setProperty(BARE, True)
+        self.setWordWrap(True)
+        self.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        self.setItemDelegate(_CardRowDelegate(self))
+
+    def _edge(self) -> int:
+        return scaled_px(self.EDGES[is_tight(self)], scale_of(self))
+
+    def over(self, index: QModelIndex) -> int:
+        """What the row at *index* has over itself."""
+        if index.parent().isValid():
+            return 0
+        return self._edge() * (2 if index.row() else 1) + (
+            scaled_px(CARD_GAP, scale_of(self)) if index.row() else 0)
+
+    def drawBranches(self, painter, rect, index):  # noqa: N802 (Qt's name)
+        super().drawBranches(painter, rect.adjusted(0, self.over(index), 0, 0), index)
+
+    def updateGeometries(self) -> None:  # noqa: N802 (Qt's name)
+        """With room for the last card's lower edge."""
+        super().updateGeometries()
+        bar = self.verticalScrollBar()
+        if bar.maximum():
+            bar.setMaximum(bar.maximum() + self._edge())
+
+    def paintEvent(self, event):  # noqa: N802 (Qt's name)
+        painter = QPainter(self.viewport())
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(tint(colors_of(self).secondary, CARD_ALPHA))
+        edge, radius = self._edge(), CARD_RADIUS * scale_of(self)
+        for i in range(self.topLevelItemCount()):
+            item = self.topLevelItem(i)
+            if item is None or item.isHidden():
+                continue
+            index, last = self.indexFromItem(item), item
+            while last.isExpanded() and last.childCount():
+                last = last.child(last.childCount() - 1)
+            top = self.visualItemRect(item).top() + self.over(index) - edge
+            bottom = self.visualItemRect(last).bottom() + 1 + edge
+            if bottom > 0 and top < self.viewport().height():
+                painter.drawRoundedRect(
+                    QRectF(0, top, self.viewport().width(), bottom - top), radius, radius)
+        painter.end()
+        super().paintEvent(event)
+
+
+class GroupRowDelegate(RowDelegate):
+    """The rows of a tree whose first ones are headings for those under them."""
+
+    def initStyleOption(self, option, index) -> None:  # noqa: N802 (Qt's name)
+        super().initStyleOption(option, index)
+        if not index.parent().isValid() and index.model().hasChildren(index):
+            option.font.setBold(True)
+            for role in (QPalette.ColorRole.Text, QPalette.ColorRole.HighlightedText):
+                option.palette.setColor(role, QColor(colors_of(self.parent()).accent))
+
+
+class CellTickDelegate(EndTickDelegate):
+    """The same in a list that runs on in columns (``ListColumns``): each row takes its
+    whole cell, with a gap to the next, or a tick would read as the next name's."""
+
+    GAP = 18
+
+    def _cell(self, option) -> QStyleOptionViewItem:
+        cell = QStyleOptionViewItem(option)
+        cell.rect.setRight(cell.rect.right() - scaled_px(self.GAP, scale_of(self.parent())))
+        return cell
+
+    def sizeHint(self, _option, _index) -> QSize:  # noqa: N802 (Qt's name)
+        return self.parent().gridSize()
+
+    def paint(self, painter, option, index) -> None:
+        super().paint(painter, self._cell(option), index)
+
+    def editorEvent(self, event, model, option, index) -> bool:  # noqa: N802 (Qt's name)
+        return super().editorEvent(event, model, self._cell(option), index)
+
+
+# -- drop-downs --------------------------------------------------------------------
+
+
+class _Arrowed:
+    """A drop-down's arrow: a style sheet can only draw one from a file."""
+
+    def paintEvent(self, event):  # noqa: N802 (Qt's name)
+        super().paintEvent(event)
+        painter = QPainter(self)
+        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+        scale, colors = scale_of(self), colors_of(self)
+        x, y = self.width() - 9.5 * scale, self.height() / 2 + 0.4 * scale
+        painter.setPen(Qt.PenStyle.NoPen)
+        painter.setBrush(QColor(colors.secondary))
+        if not self.isEnabled():
+            painter.setOpacity(0.5)
+        painter.drawPolygon([QPointF(x - 3.4 * scale, y - 2.2 * scale),
+                             QPointF(x + 3.4 * scale, y - 2.2 * scale),
+                             QPointF(x, y + 2.2 * scale)])
+
+
+class CardCombo(_Arrowed, QComboBox):
+    """A drop-down in the drawer."""
+
+
+class NarrowCardCombo(_Arrowed, NarrowComboBox):
+    """One that gets as narrow as its longest choice."""

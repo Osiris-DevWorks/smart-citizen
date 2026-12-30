@@ -15,26 +15,28 @@ from __future__ import annotations
 
 from typing import Callable, Iterable, Optional
 
-from PyQt6.QtCore import QRect, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QIcon, QPainter
+from PyQt6.QtCore import QEvent, QPoint, QRect, QSize, Qt, pyqtSignal
+from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import (
     QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget,
 )
 
-from src.gui.combo_box import NarrowComboBox, WheelOnlyWithFocus
-from src.gui.enhancements_widgets import WrappingCheckBox
+from src.gui.combo_box import WheelOnlyWithFocus
 from src.gui.overlay_tab import (
     ALERT_PREFIX, BIGGER_ALERT, CONTROLS_SWITCH, CRAFTING_SWITCH, DRAWER_SECTION_PREFIX,
     LAYOUTS_SWITCH, MINERALS_SWITCH, NEED_TELEMETRY, SHOWS_ICONS, SOUND_ALERT, WARNING_COLOR,
-    DrawerSizeControls, SettingSlider, TransparencySlider, overlay_theme_name,
+    DrawerSizeControls, SettingSlider, SizeValue, TransparencySlider, overlay_theme_name,
 )
-from src.gui.overlay_tab_widgets import icon_pixmap
+from src.gui.overlay_tab_widgets import ROW_ICONS
+from src.gui.sco_cards import (
+    CARD_GAP, GOES_ON, ICON_STEP, Card, CardBox, CardPage, EndTick, FoldHeading, NarrowCardCombo,
+)
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
-    ALERTS, COCKPIT_FOR, DEFAULT_OVERLAY_COLORS, SECTION_ICONS, OverlayColors, switched_on,
+    ALERTS, COCKPIT_FOR, SECTION_ICONS, OverlayColors, switched_on,
 )
 from src.gui.sco_landscape import Groups, Halves, Strip
-from src.gui.sco_scale import ArrowButton, StripBox
+from src.gui.sco_scale import StripBox
 from src.gui.wrap_layout import WrapLayout
 from src.utils import safe_citizen as sc
 from src.utils import sco_themes
@@ -42,53 +44,73 @@ from src.utils.i18n import tr
 from src.utils.sco_scan_area import DEFAULT_AREA
 from src.utils.settings import AppSettings
 
-# How far a group's rows sit in under its heading, and what hangs under a row under that row.
-GROUP_INSET, ROW_INSET = 18, 22
-# The lists and the slider: all as wide, unless a longer choice needs more.
-CONTROL_WIDTH = 148
-# The tick box, as the drawer's style sheet draws the others, and a row's icon.
-BOX, ICON = 12, 16
+# The lists and the slider: all as wide, unless a longer choice needs more. What is over and
+# under one on its line.
+CONTROL_WIDTH, LINE_EDGE = 150, 2
 # The line that says what a tab needs.
 NOTE_PX = 11
 
 
-class SettingTick(WrappingCheckBox):
-    """A tick box in the drawer, whose text goes on to the next line where the width runs out,
-    in the overlay's own colors."""
+class SettingTick(EndTick):
+    """One setting to turn on or off. What goes with it (``hold``) is on its line, right
+    before the tick, or under its name where the line has no room for both."""
 
-    # The drawer is narrower than the Enhancements tab, and its rows are closer.
-    NARROWEST, LOWEST, STEP = 120, 22, 20
+    BETWEEN = 8
 
     def __init__(self, inset: int = 0, parent=None):
-        super().__init__("", marks=False, inset=inset, parent=parent)
-        self.colors: OverlayColors = DEFAULT_OVERLAY_COLORS
-        self.icon_name = ""
+        super().__init__(parent, inset)
+        self._held: Optional[QWidget] = None
 
-    def set_colors(self, colors: OverlayColors) -> None:
-        self.colors = colors
-        self.update()
+    def hold(self, part: QWidget) -> None:
+        self._held = part
+        part.setParent(self)
 
-    def paintEvent(self, _event):  # noqa: N802 (Qt's name)
-        box, text = self._drawn()
-        on, lit = self.isChecked(), self.isEnabled()
-        painter = QPainter(self)
-        color = QColor(self.colors.text if lit else self.colors.secondary)
-        accent = QColor(self.colors.accent if lit else self.colors.secondary)
-        square = QRect(box.left(), box.center().y() - BOX // 2 + 2, BOX - 1, BOX - 1)
-        painter.setPen(accent if on else color)
-        painter.setBrush(accent if on else Qt.BrushStyle.NoBrush)
-        painter.drawRect(square)
-        if self.icon_name:
-            icon = icon_pixmap(
-                self.icon_name, QColor(self.colors.accent if on and lit else self.colors.secondary),
-                ICON)
-            painter.drawPixmap(self._inset + self.STEP, square.center().y() - ICON // 2 + 1, icon)
-        painter.setPen(color)
-        painter.drawText(text.adjusted(0, 0, 2, 0), self._FLAGS, self.text())
-        painter.end()
+    def event(self, event) -> bool:
+        if event.type() == QEvent.Type.LayoutRequest:       # another text in it, or none now
+            self.updateGeometry()
+            self._place()
+        return super().event(event)
+
+    def resizeEvent(self, event):  # noqa: N802 (Qt's name)
+        super().resizeEvent(event)
+        self._place()
+
+    def _held_size(self, room: int) -> QSize:
+        if self._held is None or self._held.isHidden():
+            return QSize(0, 0)
+        return self._held.sizeHint().boundedTo(QSize(room, 1 << 20))
+
+    def _beside(self, width: int) -> bool:
+        """Whether a line *width* wide has room for the name and what it holds."""
+        room = width - self._before() - self._after()
+        held = self._held_size(room).width()
+        return not held or room - held >= self.BETWEEN + self.fontMetrics().horizontalAdvance(
+            self.text())
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt's name)
+        name = super().heightForWidth(width)
+        held = self._held_size(max(width - self._before() - self._after(), 1)).height()
+        return max(name, held + 2) if self._beside(width) else name + held + 2
+
+    def _name_height(self) -> int:
+        if self._beside(self.width()):
+            return self.height()
+        return super().heightForWidth(self.width())
+
+    def _place(self) -> None:
+        if self._held is None:
+            return
+        room = self.width() - self._before() - self._after()
+        size = self._held_size(room)
+        if self._beside(self.width()):
+            spot = QPoint(self._before() + room - size.width(),
+                          (self.height() - size.height()) // 2)
+        else:
+            spot = QPoint(self._before(), self.height() - size.height() - 2)
+        self._held.setGeometry(QRect(spot, size))
 
 
-class SettingPicker(WheelOnlyWithFocus, NarrowComboBox):
+class SettingPicker(WheelOnlyWithFocus, NarrowCardCombo):
     """A list on the page. Nothing here ever has the focus, so the wheel over it scrolls the
     page and never changes it."""
 
@@ -99,41 +121,19 @@ class SettingPicker(WheelOnlyWithFocus, NarrowComboBox):
         return self.sizeHint()
 
 
-class GroupHeading(QLabel):
-    """A group's name, which opens and closes it as its arrow does."""
-
-    clicked = pyqtSignal()
-
-    def mouseReleaseEvent(self, event):  # noqa: N802 (Qt's name)
-        if event.button() == Qt.MouseButton.LeftButton and self.rect().contains(event.pos()):
-            self.clicked.emit()
-        super().mouseReleaseEvent(event)
-
-
-class SettingsGroup(QWidget):
+class SettingsGroup(Card):
     """Some of the settings under a heading. Open or closed, it stays so while the app runs."""
 
     def __init__(self, title_key: str, is_open: bool):
-        super().__init__()
+        super().__init__(spacing=2, over=6)
         self.title_key = title_key
-        column = QVBoxLayout(self)
-        column.setContentsMargins(0, 0, 0, 0)
-        column.setSpacing(3)
-        line = QHBoxLayout()
-        line.setSpacing(2)
-        self.arrow = ArrowButton(is_open)
-        self.arrow.clicked.connect(lambda: self.set_open(self._body.isHidden()))
-        line.addWidget(self.arrow)
-        self.heading = GroupHeading()
-        self.heading.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.heading.clicked.connect(self.arrow.click)
-        line.addWidget(self.heading, 1)
-        column.addLayout(line)
-        self._body = QWidget()
-        self.rows = StripBox(self._body)
-        self.rows.setContentsMargins(GROUP_INSET, 0, 0, 4)
-        self.rows.setSpacing(3)
-        column.addWidget(self._body)
+        self.heading = FoldHeading(is_open)
+        self.heading.clicked.connect(lambda: self.set_open(self._body.isHidden()))
+        self.box.addWidget(self.heading)
+        self._body = CardPage()
+        self.rows = CardBox(ruled=True, bare=True)
+        self._body.setLayout(self.rows)
+        self.box.addWidget(self._body)
         self._body.setHidden(not is_open)
 
     def is_open(self) -> bool:
@@ -141,13 +141,17 @@ class SettingsGroup(QWidget):
 
     def set_open(self, is_open: bool) -> None:
         self._body.setHidden(not is_open)
-        self.arrow.set_open(is_open)
+        self.heading.set_open(is_open)
 
-    def add_line(self, first: QWidget, *others: QWidget, inset: int = 0) -> None:
+    def add_line(self, first: QWidget, *others: QWidget, inset: int = 0,
+                 goes_on: bool = False) -> None:
         """A line of the group. *first* takes the room the *others* leave, which go on to the
-        next line where they do not fit beside it. A tick by itself wraps its own text."""
+        next line where they do not fit beside it. A tick by itself wraps its own text.
+        *goes_on*: it is about the line above."""
         line = QWidget()
-        line.setContentsMargins(inset, 0, 0, 0)         # a WrapLayout has none of its own
+        # A WrapLayout has no margins of its own.
+        line.setContentsMargins(inset, LINE_EDGE if others else 0, 0, LINE_EDGE if others else 0)
+        line.setProperty(GOES_ON, goes_on)
         row = WrapLayout(line, gap=6, line_gap=2) if others else QHBoxLayout(line)
         row.setContentsMargins(0, 0, 0, 0)
         if others:
@@ -171,7 +175,6 @@ class SettingsPage(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._colors = DEFAULT_OVERLAY_COLORS
         # The overlay's switches by their names (AppSettings.SCO_OPTION_SETTING), the other
         # ticks and the lists by their own, with what each list's choices are called.
         self.switches: dict[str, SettingTick] = {}
@@ -186,8 +189,8 @@ class SettingsPage(QWidget):
 
         content = QWidget()
         column = StripBox(content)
-        column.setContentsMargins(0, 0, 4, 0)
-        column.setSpacing(5)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(CARD_GAP)
         self.groups = (self._features(), self._target_minerals(), self._appearance(),
                        self._safe_citizen())
         for group in self.groups:
@@ -199,7 +202,7 @@ class SettingsPage(QWidget):
         self._area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._area.setWidget(content)
         page = QVBoxLayout(self)
-        page.setContentsMargins(0, 4, 0, 0)
+        page.setContentsMargins(0, 0, 0, 0)
         page.addWidget(self._area)
         self.retranslate_ui()
         self.refresh()
@@ -226,25 +229,26 @@ class SettingsPage(QWidget):
         group = SettingsGroup("overlay.shows_group", True)
         group.add_line(self._switch(AppSettings.SCO_SCAN_DECODER))
         group.add_line(*self._pick("result_place", AppSettings.SCO_RESULT_PLACES,
-                                   AppSettings.set_sco_result_place), inset=ROW_INSET)
+                                   AppSettings.set_sco_result_place), inset=ICON_STEP)
         self.set_area_btn, self.reset_area_btn = QPushButton(), QPushButton()
         self.set_area_btn.clicked.connect(self.scan_area_requested)
         self.reset_area_btn.clicked.connect(self.scan_area_reset_requested)
         self.reset_area_btn.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
-        group.add_line(self.set_area_btn, self.reset_area_btn, inset=ROW_INSET)
+        group.add_line(self.set_area_btn, self.reset_area_btn, inset=ICON_STEP, goes_on=True)
         for name in SECTION_ICONS:
             switch = DRAWER_SECTION_PREFIX + name
             tick = self._switch(switch, lambda name=name: tr(f"sco.section_{name}"))
             if switch in NEED_TELEMETRY:
                 self.notes[switch] = QLabel()
-                group.add_line(tick, self.notes[switch])
-            else:
-                group.add_line(tick)
+                tick.hold(self.notes[switch])
+            group.add_line(tick)
             if switch == CRAFTING_SWITCH:
-                group.add_line(self._switch(AppSettings.SCO_ITEM_TAGS), inset=ROW_INSET)
+                group.add_line(self._switch(AppSettings.SCO_ITEM_TAGS), inset=ICON_STEP,
+                               goes_on=True)
         group.add_line(self._switch(LAYOUTS_SWITCH, lambda: tr("sco.section_layouts")))
         group.add_line(self._switch(AppSettings.SCO_LIVE_BLUEPRINT_WATCH))
-        group.add_line(self._tick("advanced_telemetry", AppSettings.set_sco_advanced_telemetry))
+        group.add_line(self._tick("advanced_telemetry", AppSettings.set_sco_advanced_telemetry),
+                       inset=ICON_STEP)
         return group
 
     def _target_minerals(self) -> SettingsGroup:
@@ -252,12 +256,11 @@ class SettingsPage(QWidget):
         for name in ALERTS:
             tick = self._switch(ALERT_PREFIX + name)
             if ALERT_PREFIX + name == SOUND_ALERT:
-                group.add_line(tick, self._list(
+                tick.hold(self._list(
                     "sound", AppSettings.SCO_ALERT_SOUNDS,
                     lambda sound: self._save(AppSettings.set_sco_alert_sound, sound),
                     lambda sound: tr(f"overlay.sound_{sound}")))
-            else:
-                group.add_line(tick)
+            group.add_line(tick)
         return group
 
     def _appearance(self) -> SettingsGroup:
@@ -270,7 +273,7 @@ class SettingsPage(QWidget):
         self.transparency = TransparencySlider()
         self.transparency.valueChanged.connect(self._on_transparency_moved)
         self.transparency.sliderReleased.connect(self._save_opacity)
-        self._percent = QLabel()
+        self._percent = SizeValue()
         group.add_line(self._label("transparency"), self._beside(self.transparency, self._percent))
         group.add_line(*self._pick(
             "drawer_position", AppSettings.SCO_DRAWER_POSITIONS,
@@ -302,6 +305,7 @@ class SettingsPage(QWidget):
         line = QHBoxLayout(both)
         line.setContentsMargins(0, 0, 0, 0)
         line.addWidget(slider, 1)
+        value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
         line.addWidget(value)
         return both
 
@@ -332,9 +336,7 @@ class SettingsPage(QWidget):
         section = name.removeprefix(DRAWER_SECTION_PREFIX)
         icon = SHOWS_ICONS.get(name, section if section != name else "")
         if icon:
-            # Its width counts, though paintEvent draws one in the overlay's colors.
-            tick.icon_name = icon
-            tick.setIcon(QIcon(icon_pixmap(icon, QColor(self._colors.accent), ICON)))
+            tick.set_icon(ROW_ICONS[icon]())
         return tick
 
     def _tick(self, name: str, save: Callable[[bool], None]) -> SettingTick:
@@ -499,7 +501,6 @@ class SettingsPage(QWidget):
     def retranslate_ui(self) -> None:
         for group in self.groups:
             group.heading.setText(tr(group.title_key))
-            group.arrow.setAccessibleName(tr(group.title_key))
         for tick, text in self._texts.items():
             tick.setText(text())
             tick.updateGeometry()
@@ -518,12 +519,6 @@ class SettingsPage(QWidget):
         self._sync_enabled()
 
     def apply_colors(self, colors: OverlayColors) -> None:
-        self._colors = colors
-        for tick in self._texts:
-            tick.set_colors(colors)
-        for group in self.groups:
-            group.heading.setStyleSheet(
-                f"QLabel {{ color: {colors.accent}; {colors.heading_css()} }}")
         warning = WARNING_COLOR[QColor(colors.background).lightness() > 127]
         for note in self.notes.values():
             note.setStyleSheet(f"QLabel {{ color: {warning}; font-size: {NOTE_PX}px; }}")

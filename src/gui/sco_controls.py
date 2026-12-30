@@ -48,6 +48,7 @@ from PyQt6.QtWidgets import (
     QGridLayout, QHBoxLayout, QLabel, QLayout, QPushButton, QSizePolicy,
 )
 
+from src.gui.sco_cards import set_ruled
 from src.gui.sco_landscape import Readings, Strip
 from src.gui.sco_scale import scale_of
 from src.gui.sco_telemetry import (
@@ -385,16 +386,16 @@ class ControlsSection(_TelemetrySection):
 
     def _part(self, blocks: list) -> QLayout:
         """A new block, put in *blocks* too: the layout to fill."""
-        box, layout = self.group()
-        layout.setSpacing(8)
+        box, layout = self.group(ruled=False, spacing=TILE_GAP + 2)
         blocks.append(box)
         return layout
 
     def _add_rows(self, layout, controls) -> None:
         """A row a control: its name, and its choices joined."""
         grid = QGridLayout()
-        grid.setHorizontalSpacing(8)
+        grid.setHorizontalSpacing(6)
         grid.setVerticalSpacing(6)
+        set_ruled(grid)
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
         grid.setColumnMinimumWidth(1, CHOICES_WIDTH)

@@ -795,23 +795,17 @@ def test_a_click_on_a_heading_folds_what_is_under_it(grouped):
 
 
 def _click_box(tree, name):
-    """A left click on a row's tick box."""
+    """A left click on a row's tick box, at the end of its row."""
     from PyQt6.QtTest import QTest
-    from PyQt6.QtWidgets import QStyle, QStyleOptionViewItem
 
-    index = tree.indexFromItem(_top_rows(tree)[name], 1)
-    option = QStyleOptionViewItem()
-    option.initFrom(tree)
-    option.rect = tree.visualRect(index)
-    option.features = QStyleOptionViewItem.ViewItemFeature.HasCheckIndicator
-    box = tree.style().subElementRect(
-        QStyle.SubElement.SE_ItemViewItemCheckIndicator, option, tree)
-    QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton, pos=box.center())
+    rect = tree.visualRect(tree.indexFromItem(_top_rows(tree)[name], 1))
+    QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton,
+                     pos=QPoint(rect.right() - 8, rect.center().y()))
 
 
 def test_a_whole_group_can_be_watched_from_its_heading(grouped):
     """#682: a scan never tells one gem from another, so none has a box. The
-    box does not fold the group, nor does a click beside it."""
+    box does not fold the group, nor does a click beside it, which ticks it too."""
     from PyQt6.QtTest import QTest
 
     tree, heard = grouped._mineral_tree, []
@@ -824,8 +818,9 @@ def test_a_whole_group_can_be_watched_from_its_heading(grouped):
     _click_box(tree, "Hand Mineable")
     assert heard == [{"roc"}, {"roc", "fps"}] and _in_sight(tree) == before
     rect = tree.visualRect(tree.indexFromItem(rows["Hand Mineable"], 1))
-    QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton, pos=rect.topRight())
-    assert len(heard) == 2 and _in_sight(tree) == before
+    for ticked in ({"roc"}, {"roc", "fps"}):
+        QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton, pos=rect.topLeft())
+        assert heard[-1] == ticked and _in_sight(tree) == before
     # Folded, its box is still there and stays ticked.
     _click(tree, "Hand Mineable")
     assert "Hadanite" not in _in_sight(tree)
@@ -891,7 +886,7 @@ def _lit(tree, name, left, right):
     image = tree.viewport().grab().toImage()
     rect = tree.visualItemRect(_top_rows(tree)[name])
     lit = [(x, y) for y in range(rect.top(), rect.bottom() + 1) for x in range(left, right)
-           if image.pixelColor(x, y).lightness() > 60]
+           if image.pixelColor(x, y).alpha() > 100]             # not the card itself
     first = min((x for x, _y in lit), default=0), min((y for _x, y in lit), default=0)
     return {(x - first[0], y - first[1]) for x, y in lit}
 

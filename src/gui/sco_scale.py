@@ -23,17 +23,19 @@ the same whatever a window shows (``sco_tablet.py``).
 
 from __future__ import annotations
 
+from types import SimpleNamespace
 from typing import Callable, Iterable, NamedTuple, Optional, Sequence
 
 from PyQt6 import sip
 from PyQt6.QtCore import (
     QCoreApplication, QEvent, QObject, QPointF, QRect, QSize, Qt, QTimer, pyqtSignal,
 )
-from PyQt6.QtGui import QGuiApplication, QIcon, QPainter, QPalette, QPixmap, QPolygonF
+from PyQt6.QtGui import QColor, QGuiApplication, QIcon, QPainter, QPixmap, QPolygonF
 from PyQt6.QtWidgets import (
-    QBoxLayout, QButtonGroup, QGridLayout, QHBoxLayout, QHeaderView, QLayout, QListView,
-    QListWidget, QPushButton, QScrollArea, QStyle, QStyleOptionViewItem, QStyledItemDelegate,
-    QToolButton, QTreeView, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWIDGETSIZE_MAX, QWidget,
+    QAbstractItemView, QBoxLayout, QButtonGroup, QGridLayout, QHBoxLayout, QHeaderView, QLabel,
+    QLayout, QListView, QListWidget, QPushButton, QScrollArea, QStyle, QStyledItemDelegate,
+    QStyleOptionViewItem, QToolButton, QTreeView, QTreeWidget, QTreeWidgetItem, QVBoxLayout,
+    QWIDGETSIZE_MAX, QWidget,
 )
 
 from src.utils.sco_scale import (
@@ -41,11 +43,12 @@ from src.utils.sco_scale import (
     columns_for, least_scale, run_height, scaled_px, split_blocks, window_scale,
 )
 
-# The gap between two blocks under each other, and between two columns.
-BLOCK_GAP, COLUMN_GAP = 8, 24
+# The gap between two blocks under each other, between two columns, and between the
+# two halves of one block.
+BLOCK_GAP, COLUMN_GAP, HALVES_GAP = 8, 8, 24
 # How wide a column of blocks is at the drawer's size: the drawer's own panel
-# without its margins and the room for its scroll bar.
-BLOCK_WIDTH = 316
+# without its margins.
+BLOCK_WIDTH = 318
 # The least a column of a tree or a list takes and the gap to the next, and the
 # controls beside a list, as wide as they are over it in the drawer.
 LIST_WIDTH, LIST_GAP, SIDE_WIDTH = 280, 12, BLOCK_WIDTH
@@ -54,25 +57,36 @@ BESIDE_WIDTH = SIDE_WIDTH + LIST_WIDTH + COLUMN_GAP
 # A tab that got smaller for a group that came up (a quantum jump) grows back
 # only once there has been room for this long, so its size never pumps.
 GROW_BACK_MS = 5000
-# The style draws an arrow this large and this opaque, in this much room, and
-# leaves this gap between a check box and its text, whatever the size of the text.
-ARROW, ARROW_ALPHA, ARROW_ROOM, CHECK_GAP = 8, 160, 16, 6
+# How solid a thin line between two rows is, of the theme's secondary color.
+RULE_ALPHA = 42
+# The arrow of what opens, and the room a button has for one.
+ARROW, ARROW_ROOM = 8, 16
 
 # Properties: how large a window's frame is drawn, what a widget or a layout has
 # at the drawer's size, and the sizes given by ``keep_sizes``.
 _SCALE, _BASE, _SIZES = "scoScale", "scoBase", "scoSizes"
+# And the theme's colors, for what is drawn by hand.
+_COLORS = "scoColors"
+# Until a theme is applied: the drawer's own default.
+FALLBACK_COLORS = SimpleNamespace(
+    background="#0d1826", text="#d8e8f0", accent="#4FD7E8", secondary="#6FB5D0")
 _SETTERS = {"width": "setFixedWidth", "height": "setFixedHeight",
             "min_width": "setMinimumWidth", "min_height": "setMinimumHeight",
             "max_height": "setMaximumHeight"}
 
 
-def sub_tab_row(parent: QWidget, modes, pick) -> tuple:
-    """A row of sub-tab buttons, one per mode in *modes*, *pick(mode)* on a click:
-    the row and ``{mode: button}``."""
+def sub_tab_row(parent: Optional[QWidget], modes, pick, label: Optional[QLabel] = None
+                ) -> tuple:
+    """A row of joined buttons, one per mode in *modes*, *pick(mode)* on a click: the
+    row and ``{mode: button}``. *label* goes before them, for what is picked there."""
     row_widget = QWidget(parent)
     row = QHBoxLayout(row_widget)
     row.setContentsMargins(0, 0, 0, 0)
     row.setSpacing(0)
+    if label is not None:
+        label.setProperty("role", "secondary")
+        row.addWidget(label)
+        row.addSpacing(6)
     group = QButtonGroup(row_widget)
     buttons: dict[str, QPushButton] = {}
     for mode in modes:
@@ -83,11 +97,26 @@ def sub_tab_row(parent: QWidget, modes, pick) -> tuple:
                            else "last" if mode == modes[-1] else "mid")
         button.setCheckable(True)
         button.setCursor(Qt.CursorShape.PointingHandCursor)
+        button.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
         button.clicked.connect(lambda _checked, m=mode: pick(m))
         group.addButton(button)
         row.addWidget(button, 1)
         buttons[mode] = button
     return row_widget, buttons
+
+
+def set_colors_in(root: QWidget, colors) -> None:
+    """The theme's *colors* for everything in *root* that draws itself."""
+    root.setProperty(_COLORS, colors)
+
+
+def colors_of(widget: Optional[QWidget]):
+    while widget is not None:
+        colors = widget.property(_COLORS)
+        if colors is not None:
+            return colors
+        widget = widget.parentWidget()
+    return FALLBACK_COLORS
 
 
 def scale_of(widget: Optional[QWidget]) -> float:
@@ -103,15 +132,13 @@ def scale_of(widget: Optional[QWidget]) -> float:
 def font_css(scale: float) -> str:
     """The app's font for a window drawn *scale* times as large, to start its
     style sheet with: a font set on a window does not reach the widgets a style
-    sheet covers. The rule for items has the text beside a check box start
-    after the box as it is drawn, not as large as the style's own."""
+    sheet covers."""
     if scale == 1:
         return ""
     points = QGuiApplication.font().pointSizeF()
     points = points if points > 0 else 9.0
     return (f"QWidget {{ font-size: {points * scale:.3f}pt; }}\n"
             f"QToolTip {{ font-size: {points:.3f}pt; }}\n"        # a window of its own
-            f"QCheckBox {{ spacing: {scaled_px(CHECK_GAP, scale)}px; }}\n"
             "QListWidget::item, QTreeWidget::item { padding: 0px; }\n")
 
 
@@ -159,6 +186,8 @@ def scale_widgets(root: QWidget, scale: float) -> None:
     _scale_layouts(root.findChildren(QLayout), scale)
     for widget in (root, *root.findChildren(QWidget)):
         _apply_sizes(widget, scale)
+        if isinstance(widget, QAbstractItemView):
+            widget.scheduleDelayedItemsLayout()  # its rows go by the scale, not the font alone
         if isinstance(widget, QTreeView):
             base = widget.property(_BASE)
             if base is None:
@@ -176,7 +205,7 @@ def draw_at(root: QWidget, scale: float) -> None:
     scale_widgets(root, scale)
 
 
-def _lay_out_now(root: QWidget) -> None:
+def lay_out_now(root: QWidget) -> None:
     """Lay out everything in *root* at once, the innermost first, rather than
     when the event loop is back: until then a layout answers with old sizes."""
     kind = QEvent.Type.LayoutRequest.value
@@ -187,37 +216,45 @@ def _lay_out_now(root: QWidget) -> None:
         root.layout().activate()
 
 
-def _draw_arrow(painter: QPainter, x: float, y: float, scale: float, down: bool,
-                palette: QPalette) -> None:
+def draw_arrow(painter: QPainter, x: float, y: float, scale: float, down: bool,
+               color: str) -> None:
     """The arrow of what opens, pointing *down* while it is open, round (*x*,
-    *y*): the style draws its own at one size only."""
+    *y*): the style draws its own at one size and in one color only."""
     long, short = ARROW / 2 * scale, ARROW / 4 * scale
     points = ([(-long, -short), (long, -short), (0, short)] if down
               else [(-short, -long), (short, 0), (-short, long)])
-    color = palette.color(QPalette.ColorRole.Text)
-    color.setAlpha(ARROW_ALPHA)
     painter.save()
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
     painter.setPen(Qt.PenStyle.NoPen)
-    painter.setBrush(color)
+    painter.setBrush(QColor(color))
     painter.drawPolygon(QPolygonF([QPointF(x + dx, y + dy) for dx, dy in points]))
     painter.restore()
 
 
 class DrawerTree(QTreeWidget):
-    """A drawer tree, with its rows' arrows as large as the text beside them."""
+    """A drawer tree, with its rows' arrows as large as the text beside them. *ruled*
+    has a thin line between two rows."""
+
+    def __init__(self, parent=None, ruled: bool = False):
+        super().__init__(parent)
+        self._ruled = ruled
+
+    def drawRow(self, painter, option, index):  # noqa: N802 (Qt's name)
+        super().drawRow(painter, option, index)
+        if self._ruled and (index.row() or index.parent().isValid()):
+            line = QColor(colors_of(self).secondary)
+            line.setAlpha(RULE_ALPHA)
+            painter.fillRect(QRect(option.rect.topLeft(), QSize(
+                self.viewport().width(), max(1, round(scale_of(self))))), line)
 
     def drawBranches(self, painter, rect, index):  # noqa: N802 (Qt's name)
-        scale = scale_of(self)
-        if scale <= 1:
-            super().drawBranches(painter, rect, index)
-        elif self.model().hasChildren(index):
-            self._draw_large_arrow(painter, rect, self.isExpanded(index))
+        if self.model().hasChildren(index):
+            self._draw_row_arrow(painter, rect, self.isExpanded(index))
 
-    def _draw_large_arrow(self, painter: QPainter, rect: QRect, down: bool) -> None:
+    def _draw_row_arrow(self, painter: QPainter, rect: QRect, down: bool) -> None:
         """In the middle of the row's own step in, the last one of *rect*."""
-        _draw_arrow(painter, rect.right() + 1 - self.indentation() / 2,
-                    rect.y() + rect.height() / 2, scale_of(self), down, self.palette())
+        draw_arrow(painter, rect.right() + 1 - self.indentation() / 2,
+                   rect.y() + rect.height() / 2, scale_of(self), down, colors_of(self).secondary)
 
 
 # On a heading, and on one that folds whether the rows after it show.
@@ -257,10 +294,11 @@ class HeadedTree(DrawerTree):
         header.moveSection(self._margin, 0)
         header.setSectionResizeMode(self._margin, QHeaderView.ResizeMode.Fixed)
         header.setMinimumSectionSize(1)                 # a step in is less than Qt's own
-        self.set_scale(1)
+        self.setIndentation(self.indentation())
 
-    def set_scale(self, _scale: float) -> None:
-        self.header().resizeSection(self._margin, self.indentation())
+    def setIndentation(self, step: int) -> None:  # noqa: N802 (Qt's name)
+        super().setIndentation(step)
+        self.header().resizeSection(self._margin, step)
 
     def sizeHintForColumn(self, column: int) -> int:  # noqa: N802 (Qt's name)
         """No narrower than Qt would have a column be, which only the margin is."""
@@ -288,26 +326,16 @@ class HeadedTree(DrawerTree):
         opened = index.data(_HEADING_OPEN)
         if opened is None:
             super().drawBranches(painter, rect, index)
-        elif scale_of(self) > 1:
-            self._draw_large_arrow(painter, rect, opened)
         else:
-            # Qt draws none on a row with nothing under it: this is as it would.
-            arrow = QStyleOptionViewItem()
-            self.initViewItemOption(arrow)
-            arrow.rect = rect
-            arrow.state |= QStyle.StateFlag.State_Item | QStyle.StateFlag.State_Children
-            if opened:
-                arrow.state |= QStyle.StateFlag.State_Open
-            self.style().drawPrimitive(
-                QStyle.PrimitiveElement.PE_IndicatorBranch, arrow, painter, self)
+            self._draw_row_arrow(painter, rect, opened)
 
 
 class ArrowButton(QToolButton):
     """A button that opens and closes something, with an arrow as large as the
     text beside it."""
 
-    # What the larger arrow, a picture, is drawn again for: another theme, or a
-    # screen with another scaling.
+    # What the arrow, a picture, is drawn again for: another theme, or a screen with
+    # another scaling.
     _DRAWN_FOR = (QEvent.Type.StyleChange, QEvent.Type.PaletteChange,
                   QEvent.Type.DevicePixelRatioChange)
 
@@ -323,23 +351,18 @@ class ArrowButton(QToolButton):
 
     def event(self, event):
         done = super().event(event)
-        if event.type() in self._DRAWN_FOR and not self.icon().isNull():
+        if event.type() in self._DRAWN_FOR:
             self.set_scale(scale_of(self))
         return done
 
     def set_scale(self, scale: float) -> None:
-        if scale <= 1:
-            self.setIcon(QIcon())
-            self.setArrowType(Qt.ArrowType.DownArrow if self._open else Qt.ArrowType.RightArrow)
-            return
         side, ratio = scaled_px(ARROW_ROOM, scale), self.devicePixelRatioF()
         pixmap = QPixmap(round(side * ratio), round(side * ratio))
         pixmap.setDevicePixelRatio(ratio)
         pixmap.fill(Qt.GlobalColor.transparent)
         painter = QPainter(pixmap)
-        _draw_arrow(painter, side / 2, side / 2, scale, self._open, self.palette())
+        draw_arrow(painter, side / 2, side / 2, scale, self._open, colors_of(self).secondary)
         painter.end()
-        self.setArrowType(Qt.ArrowType.NoArrow)
         self.setIconSize(QSize(side, side))
         self.setIcon(QIcon(pixmap))
 
@@ -437,7 +460,7 @@ class Blocks(QWidget):
         self.blocks: list[QWidget] = []
         self.boxed: set[QWidget] = set()
         self._row = QHBoxLayout(self)
-        self._row.setContentsMargins(0, 0, 4, 0)     # room for the scroll bar
+        self._row.setContentsMargins(0, 0, 0, 0)
         self._row.setSpacing(COLUMN_GAP)
         self._columns: list[QVBoxLayout] = []
         # The blocks in each column, by their place in ``blocks``.
@@ -452,19 +475,20 @@ class Blocks(QWidget):
         self._columns.append(column)
         return column
 
-    def add_block(self, spacing: int = BLOCK_GAP, boxed: bool = False) -> QVBoxLayout:
-        """A new block under the last one: the layout to fill."""
-        block = QWidget(self)
-        layout = QVBoxLayout(block)
-        layout.setContentsMargins(0, 0, 0, 0)
-        layout.setSpacing(spacing)
+    def add_block(self, block: QWidget, boxed: bool = False) -> None:
+        """*block* under the last one."""
         self._runs[-1].append(len(self.blocks))
         self.blocks.append(block)
         if boxed:
             self.boxed.add(block)
         column = self._columns[len(self._runs) - 1]
         column.insertWidget(column.count() - 1, block)      # before the stretch
-        return layout
+
+    def showEvent(self, event):  # noqa: N802 (Qt's name)
+        """In all of the width there is. The first time it shows Qt can give it another
+        size while it is told of the one before, and then never tells its layout."""
+        super().showEvent(event)
+        self._row.setGeometry(self.rect())
 
     def sync_shown(self) -> None:
         """Hide a block with nothing showing in it, or its gap would stay."""
@@ -694,12 +718,18 @@ class ListColumns(QListWidget):
     """A list that runs on in more columns, read across, where there is room and
     it needs them. ``settle`` works that out again after it was filled."""
 
-    def __init__(self, parent=None):
+    def __init__(self, parent=None, rows: Optional[QStyledItemDelegate] = None,
+                 cells: Optional[QStyledItemDelegate] = None):
+        """*rows* draws its rows in one column, and *cells* in more, each as wide as
+        its cell."""
         super().__init__(parent)
         self._most = 1
         self.columns = 1
         self._settling = False
-        self._plain, self._cells = self.itemDelegate(), _CellDelegate(self)
+        self._plain, self._cells = rows or self.itemDelegate(), cells or _CellDelegate(self)
+        for delegate in (self._plain, self._cells):
+            delegate.setParent(self)
+        self.setItemDelegate(self._plain)
 
     def set_most(self, most: int) -> None:
         self._most = most
@@ -732,8 +762,10 @@ class ListColumns(QListWidget):
             self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff if wide
                                               else Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         # Qt lays wrapped rows out beside the scroll bar whether it shows or
-        # not, and starts a new line for a row that would end right at the edge.
-        width = room.width() - self.verticalScrollBar().sizeHint().width()
+        # not, one as wide as the style's own, and starts a new line for a row
+        # that would end right at the edge.
+        width = room.width() - max(self.verticalScrollBar().sizeHint().width(),
+                                   self.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent))
         cell = QSize((width - 1) // columns, row) if wide else QSize()
         if cell != self.gridSize():
             self.setGridSize(cell)
@@ -888,11 +920,11 @@ class PageFit(QObject):
             self._draw(scale_in(self._window.width(), self._window.height()))
             return
         for _ in range(20):                     # two or three, but never for ever
-            _lay_out_now(self._frame)
+            lay_out_now(self._frame)
             taken = self._measure()
             if taken is None:                   # there is always more of it to show
                 self._draw(window_scale(self._window.width(), self._window.height()))
-                _lay_out_now(self._frame)
+                lay_out_now(self._frame)
                 break
             columns, scale, scrolls = self._best(taken)
             settled = scale == self.scale

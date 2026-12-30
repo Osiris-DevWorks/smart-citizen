@@ -46,24 +46,25 @@ from PyQt6.QtGui import QIntValidator
 from PyQt6.QtWidgets import (
     QComboBox,
     QGridLayout,
-    QHBoxLayout,
     QHeaderView,
     QLabel,
     QListWidget,
-    QPushButton,
     QSizePolicy,
     QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
-from src.gui.sco_landscape import Lines, Room, Strip, search_room
-from src.gui.sco_scale import DrawerTree, Panes, StripBox, keep_sizes
+from src.gui.sco_cards import (
+    AT_BAR, AT_FOOT, CardBox, CardPage, GroupRowDelegate, NarrowCardCombo, foot, main_button,
+    place_on_tablet, set_ruled,
+)
+from src.gui.sco_landscape import Joined, Lines, Room, Strip, search_room
+from src.gui.sco_scale import DrawerTree, Panes, StripBox, keep_sizes, sub_tab_row
 from src.utils import uex_commodities as uc
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
 from src.utils.uex_shops import UEX_SITE
-from src.gui.combo_box import NarrowComboBox
 from src.gui.wrap_layout import WrapLayout
 
 # How long the commodity filter waits after a key before it filters.
@@ -73,6 +74,9 @@ PICKER_LIST_HEIGHT = 120
 # In a short panel the list gives its room up first, down to its header: by
 # itself it would keep more, and the boxes over it would pay for that.
 LIST_LEAST_HEIGHT = 23
+# Between two of its controls, a row of the list, and how far one sits in under its
+# heading.
+PART_GAP, ROW_HEIGHT, GROUP_STEP = 7, 19, 13
 # The mark after a place in another star system than where you are.
 OTHER_SYSTEM_MARK = "⤳"
 # Shown for a distance not known (yet).
@@ -246,46 +250,38 @@ class CommoditySection(QWidget):
             tag.setProperty("role", "secondary")
             tag.hide()
         form = QGridLayout()
-        form.setHorizontalSpacing(6)
-        form.setVerticalSpacing(3)
+        form.setHorizontalSpacing(8)
+        form.setVerticalSpacing(5)
+        form.setContentsMargins(0, 3, 0, 3)
+        set_ruled(form)
         for row, (key, widget) in enumerate((("here", self._here), ("ship", self._ship),
                                              ("wallet", self._wallet))):
-            self._labels[key].setProperty("role", "secondary")
+            # Level with the box, also with a list of matches open under it.
+            for label in (self._labels[key], self._tags[key]):
+                label.setContentsMargins(0, 3, 0, 3)
             form.addWidget(self._labels[key], row, 0, Qt.AlignmentFlag.AlignTop)
             form.addWidget(widget, row, 1)
             form.addWidget(self._tags[key], row, 2, Qt.AlignmentFlag.AlignTop)
         form.setColumnStretch(1, 1)
 
-        self._view_buttons = {mode: self._toggle(lambda _c, m=mode: self._set("view", m))
-                              for mode in uc.VIEW_MODES}
-        self._hold_buttons = {mode: self._toggle(lambda _c, m=mode: self._set("hold", m))
-                              for mode in uc.HOLD_MODES}
-        self._sort_buttons = {mode: self._toggle(lambda _c, m=mode: self._set("sort", m))
-                              for mode in uc.SORT_MODES}
+        self._view_label, self._sort_label = QLabel(), QLabel()
+        self._view_row, self._view_buttons = sub_tab_row(
+            None, uc.VIEW_MODES, lambda mode: self._set("view", mode), self._view_label)
+        self._hold_row, self._hold_buttons = sub_tab_row(
+            None, uc.HOLD_MODES, lambda mode: self._set("hold", mode))
+        self._sort_row, self._sort_buttons = sub_tab_row(
+            None, uc.SORT_MODES, lambda mode: self._set("sort", mode), self._sort_label)
         self._system = self._combo(lambda: self._set("system", self._system.currentData() or ""))
         self._place = self._combo(lambda: self._set("place", self._place.currentData()))
         self._stock = self._combo(lambda: self._set("stock", self._stock.currentData()))
-        view_row = QHBoxLayout()
-        self._view_label = QLabel()
-        self._view_label.setProperty("role", "secondary")
-        view_row.addWidget(self._view_label)
-        for btn in self._view_buttons.values():
-            view_row.addWidget(btn, 1)
-        hold_row = QHBoxLayout()
-        for btn in self._hold_buttons.values():
-            hold_row.addWidget(btn, 1)
         # The third goes under the first two in a language they do not fit in.
         filter_row = WrapLayout(gap=None, line_gap=None)
         for combo in (self._system, self._place, self._stock):
             filter_row.addWidget(combo)
-        sort_row = QHBoxLayout()
-        self._sort_label = QLabel()
-        self._sort_label.setProperty("role", "secondary")
-        sort_row.addWidget(self._sort_label)
-        for btn in self._sort_buttons.values():
-            sort_row.addWidget(btn, 1)
 
-        self.tree = DrawerTree()
+        self.tree = DrawerTree(ruled=True)
+        self.tree.setItemDelegate(GroupRowDelegate(self.tree, ROW_HEIGHT))
+        self.tree.setIndentation(GROUP_STEP)
         self.tree.setColumnCount(len(COLUMN_KEYS))
         self.tree.setWordWrap(True)
         self.tree.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
@@ -304,35 +300,36 @@ class CommoditySection(QWidget):
         self._source = QLabel()
         self._source.setProperty("role", "secondary")
         self._source.setWordWrap(True)
-        self._refresh = QPushButton()
-        self._refresh.setCursor(Qt.CursorShape.PointingHandCursor)
+        self._refresh = main_button()
         self._refresh.clicked.connect(self._on_refresh)
-        _no_focus(self._refresh)
-        footer = QHBoxLayout()
-        footer.addWidget(self._source, 1)
-        footer.addWidget(self._refresh, 0, Qt.AlignmentFlag.AlignBottom)
 
         # Everything that says what the list shows, over it or, in a wide
         # window of its own, beside it.
-        controls = QWidget()
+        controls = CardPage()
         rows = StripBox(controls)
         rows.setContentsMargins(0, 0, 0, 0)
-        rows.setSpacing(5)
+        rows.setSpacing(PART_GAP)
+        rows.addWidget(self._view_row)
         rows.addWidget(self._commodity)
-        rows.addLayout(view_row)
         rows.addWidget(self._no_telemetry)
-        rows.addLayout(form)
-        rows.addLayout(hold_row)
+        mine = CardBox()
+        mine.addLayout(form)
+        rows.addLayout(mine)
+        rows.addWidget(self._hold_row)
         rows.addLayout(filter_row)
-        rows.addLayout(sort_row)
+        rows.addWidget(self._sort_row)
         rows.addWidget(self._note)
 
         layout = StripBox(self)
-        layout.setContentsMargins(0, 4, 0, 0)
-        layout.setSpacing(5)
-        self._panes = Panes(controls, self.tree, gap=5)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(PART_GAP)
+        self._panes = Panes(controls, self.tree, gap=PART_GAP)
         layout.addWidget(self._panes, 1)
-        layout.addLayout(footer)
+        last = foot(self._refresh)
+        layout.addWidget(self._source)
+        layout.addLayout(last)
+        place_on_tablet(AT_BAR, self._view_row, self._commodity)
+        place_on_tablet(AT_FOOT, self._source, last)
 
         self._commodity.blockSignals(True)
         self._commodity.setText(self.state["commodity"])
@@ -353,9 +350,10 @@ class CommoditySection(QWidget):
                                               ("wallet", self._wallet, 60, 90))]
         return Strip(self, Lines(
             self, [[search_room(self._commodity)],
-                   [self._view_label, *self._view_buttons.values()],
-                   [*self._hold_buttons.values()],
-                   [self._sort_label, *self._sort_buttons.values()], [self._no_telemetry],
+                   [Joined(self._view_row, self._view_buttons.values(), self._view_label)],
+                   [Joined(self._hold_row, self._hold_buttons.values())],
+                   [Joined(self._sort_row, self._sort_buttons.values(), self._sort_label)],
+                   [self._no_telemetry],
                    None, mine,
                    [self._system, self._place, self._stock]],
             mains=[self.tree], tucked=[[self._refresh]], under=[self._source, self._note],
@@ -379,17 +377,8 @@ class CommoditySection(QWidget):
 
     # --- building blocks ----------------------------------------------------
 
-    def _toggle(self, slot) -> QPushButton:
-        btn = QPushButton()
-        btn.setObjectName("scoPick")        # filled while it is the one picked
-        btn.setCheckable(True)
-        btn.setCursor(Qt.CursorShape.PointingHandCursor)
-        btn.clicked.connect(slot)
-        _no_focus(btn)
-        return btn
-
     def _combo(self, slot) -> QComboBox:
-        combo = NarrowComboBox()
+        combo = NarrowCardCombo()
         combo.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Fixed)
         combo.activated.connect(lambda _i: slot())
         _no_focus(combo, combo.view())

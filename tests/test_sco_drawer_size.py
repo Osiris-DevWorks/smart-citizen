@@ -65,20 +65,20 @@ def tab(qapp):
     (DrawerSize(), SIDE, QSize(2560, 1392), TABS, QSize(340, 974)),
     (DrawerSize(), "middle_left", QSize(1920, 1032), TABS, QSize(340, 722)),
     (UPRIGHT, CENTER, QSize(1920, 1032), TABS.transposed(), QSize(340, 516)),
-    # At 75% that 4K screen has room for all of the Minerals tab's list.
-    (DrawerSize(440, side=75, center=40), SIDE, QSize(1920, 1032), TABS, QSize(440, 774)),
-    (replace(UPRIGHT, width=440, side=75, center=40), "bottom_center", QSize(1920, 1000),
-     TABS.transposed(), QSize(440, 400)),
+    # At 85% that 4K screen has room for all of the Minerals tab's list.
+    (DrawerSize(440, side=85, center=50), SIDE, QSize(1920, 1032), TABS, QSize(440, 877)),
+    (replace(UPRIGHT, width=440, side=85, center=50), "bottom_center", QSize(1920, 1000),
+     TABS.transposed(), QSize(440, 500)),
     # Never shorter than its tabs, nor past the screen with them beside it.
     (DrawerSize(side=40), SIDE, QSize(1920, 1032), QSize(22, 581), QSize(340, 581)),
     (replace(UPRIGHT, center=100), CENTER, QSize(1920, 1032), TABS.transposed(),
      QSize(340, 1010)),
     (DrawerSize(680), "middle_left", QSize(600, 1000), TABS, QSize(578, 700)),
     # Nor too short for a page, where the screen has that much.
-    (DrawerSize(280, side=30), SIDE, QSize(2560, 1392), TABS, QSize(280, 417)),
-    (DrawerSize(280, side=25), SIDE, QSize(1920, 1032), TABS, QSize(280, 380)),
+    (DrawerSize(280, side=35), SIDE, QSize(2560, 1392), TABS, QSize(280, 487)),
+    (DrawerSize(280, side=25), SIDE, QSize(1920, 1032), TABS, QSize(280, DRAWER_LEAST_HEIGHT)),
     (replace(UPRIGHT, width=280, center=25), CENTER, QSize(1920, 1032), TABS.transposed(),
-     QSize(280, 380)),
+     QSize(280, DRAWER_LEAST_HEIGHT)),
     (DrawerSize(side=25), SIDE, QSize(1920, 300), TABS, QSize(340, 300)),
     (replace(UPRIGHT, center=25), CENTER, QSize(1920, 300), TABS.transposed(), QSize(340, 278)),
     (replace(UPRIGHT, width=680), CENTER, QSize(600, 1000), TABS.transposed(), QSize(600, 500)),
@@ -132,7 +132,8 @@ def test_an_open_drawer_takes_a_new_size_and_keeps_to_its_edge(drawer):
             at = drawer.geometry()
             assert drawer._panel.width() == size.width and screen.contains(at)
             share = size.center if position == CENTER else size.side
-            assert drawer._panel.height() == screen.height() * share // 100
+            assert drawer._panel.height() == max(
+                screen.height() * share // 100, DRAWER_LEAST_HEIGHT)
             # Nothing of it can be dragged to another size.
             assert drawer.minimumSize() == drawer.maximumSize() == at.size()
 

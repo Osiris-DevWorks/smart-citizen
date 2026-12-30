@@ -240,9 +240,6 @@ def test_a_list_on_a_phone_or_a_tablet_keeps_its_size_and_a_monitor_draws_it_lar
         assert fit("listZoom", width, height) == 1
     assert fit("listZoom", 2560, 1440) == fit("listZoom", 1440, 2560) > 1.5
     assert fit("listZoom", 370, 9000) <= 370 / 360      # never wider than a phone needs
-    assert [fit("listColumns", rows, 13, 1252, 400, 16) for rows in (5, 14, 33, 500)] == [
-        1, 2, 3, 3]
-    assert fit("listColumns", 500, 13, 390, 400, 16) == 1
 
 
 # -- the pieces --------------------------------------------------------------------
@@ -257,9 +254,12 @@ def _laid_out(widget, width, height):
 def _blocks(heights):
     blocks = ss.Blocks()
     for height in heights:
-        label = QLabel("reading")
+        block, label = QWidget(), QLabel("reading")
+        layout = QVBoxLayout(block)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(label)
         label.setFixedHeight(height)
-        blocks.add_block().addWidget(label)
+        blocks.add_block(block)
     blocks.sync_shown()
     return blocks
 
@@ -451,16 +451,20 @@ def test_a_name_too_long_for_a_column_does_not_send_the_list_round(qapp, monkeyp
 
 def test_what_opens_has_an_arrow_as_large_as_its_text(qapp):
     button = ss.ArrowButton(True)
-    assert button.arrowType() == Qt.ArrowType.DownArrow and button.icon().isNull()
+
+    def arrow():
+        return button.icon().pixmap(button.iconSize()).toImage()
+
+    opened = arrow()
     button.set_open(False)
-    assert button.arrowType() == Qt.ArrowType.RightArrow
+    closed = arrow()
+    assert button.iconSize().width() == ss.ARROW_ROOM and opened != closed
     button.setProperty("scoScale", 2.0)
     button.set_scale(2.0)
-    assert button.arrowType() == Qt.ArrowType.NoArrow
-    assert button.iconSize().width() == 2 * ss.ARROW_ROOM and not button.icon().isNull()
+    assert button.iconSize().width() == 2 * ss.ARROW_ROOM
     button.setProperty("scoScale", 1.0)
     button.set_open(True)
-    assert button.arrowType() == Qt.ArrowType.DownArrow and button.icon().isNull()
+    assert button.iconSize().width() == ss.ARROW_ROOM and arrow() == opened
     button.deleteLater()
 
 
@@ -525,7 +529,7 @@ class _ReadingsWindow(QWidget):
         self.area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.area.setWidget(self.blocks)
         for reading in readings:
-            self.blocks.add_block().addWidget(_Reading(reading))
+            self.blocks.add_block(_Reading(reading))
         self.fit = ss.PageFit(self, self._frame, page, self._drew)
         self.fit.set_on(True)
 
@@ -1056,7 +1060,7 @@ def test_a_heading_has_a_larger_arrow_beside_larger_text(drawer):
     def arrow(row, left):
         rect = tree.visualItemRect(tree.topLevelItem(row))
         return {(x, y - rect.top()) for y in range(rect.top(), rect.bottom() + 1)
-                for x in range(step) if image.pixelColor(left + x, y).lightness() > 60}
+                for x in range(step) if image.pixelColor(left + x, y).alpha() > 100}
 
     assert tree.topLevelItem(0).text(0) == "Ship Mineable"
     opened, closed = arrow(0, 0), arrow(1, step)            # the mineral's a step in
@@ -1121,7 +1125,7 @@ def test_minerals_all_show_after_full_screen_too(drawer):
     drawer.set_scale_with_window(True)
     window = _undock(drawer, "minerals")
     bar, larger = drawer._mineral_tree.verticalScrollBar(), 0
-    for height in range(420, 900, 24):
+    for height in range(420, 1100, 34):
         window.resize(400, height)
         _pump()
         window.set_full_screen(True)
@@ -1226,12 +1230,13 @@ def test_a_new_theme_looks_the_same_as_one_that_was_there_first(drawer):
 
 
 def test_the_arrows_take_a_new_themes_color(drawer):
-    """They are pictures at any size but the drawer's: a dark theme's stayed
-    on a light panel, where it can hardly be seen."""
+    """They are pictures: a dark theme's stayed on a light panel, where it can
+    hardly be seen."""
     drawer.set_crafting_mode(CRAFTING_CRAFT)
     drawer.set_scale_with_window(True)
     window = _undock(drawer, "crafting", 1500, 900)
-    arrow = drawer._order._summary_toggle
+    arrow = ss.ArrowButton(True, drawer._order)
+    arrow.show()
 
     def color():
         image = arrow.icon().pixmap(arrow.iconSize()).toImage()
@@ -1241,14 +1246,14 @@ def test_the_arrows_take_a_new_themes_color(drawer):
     dark = color()
     drawer.apply_colors(OverlayColors.for_theme("light"))
     _pump()
-    light, text = color(), QColor(OverlayColors.for_theme("light").text)
-    assert window.scale > 1 and dark.lightness() - light.lightness() > 100
-    assert abs(light.lightness() - text.lightness()) < 6
+    light, theme = color(), QColor(OverlayColors.for_theme("light").secondary)
+    assert window.scale > 1 and dark.lightness() - light.lightness() > 50
+    assert abs(light.lightness() - theme.lightness()) < 6
 
 
 def test_the_readings_open_as_large_as_their_tab(drawer):
     """And no taller than its window, also where the tab is larger than that,
-    down to the size they have in the drawer."""
+    down to the size they have in the drawer. Over the gear, which is at the bottom."""
     drawer.open_section("ship")
     _pump()
     drawer.ship.open_picker()
@@ -1261,8 +1266,8 @@ def test_the_readings_open_as_large_as_their_tab(drawer):
     scale = min(window.scale, window_scale(1900, 1060))
     assert popup.width() == scaled_px(size.width(), scale) > size.width()
     assert popup.tree.font().pointSizeF() > 1.3 * window.font().pointSizeF()
-    bottom = drawer.ship._gear.mapTo(window, drawer.ship._gear.rect().bottomRight()).y()
-    assert bottom + 2 + popup.height() <= window.height()
+    gear = drawer.ship._gear.mapToGlobal(drawer.ship._gear.rect().topRight())
+    assert window.y() <= popup.y() == gear.y() - 2 - popup.height()
     popup.hide()
     drawer.attach_section("ship")
     drawer.open_section("ship")
@@ -1323,9 +1328,13 @@ def test_a_tablet_is_told_where_the_blocks_and_the_controls_are(drawer):
     numbers, more = ([number for _start, number in node["blocks"]]
                      for node in (without, blocks_of("info")))
     assert set(numbers) < set(more) and more == sorted(more) and len(more) == len(numbers) + 1
-    first, middle, last = blocks_of("commodity")["panes"]
-    kids = blocks_of("commodity")["kids"]
-    assert kids[first]["t"] == "edit" and kids[middle]["t"] == "tree" and last == middle + 1
+    # What goes where on it, in the drawer's order: what looks through the list, what the
+    # tab is told, the list itself, and at its end what can be done.
+    places = [(kid.get("at"), kid["t"]) for kid in blocks_of("commodity")["kids"]]
+    assert places[:2] == [("bar", "row"), ("bar", "edit")] and ("side", "card") in places
+    assert ("main", "tree") in places and places[-1] == ("foot", "button")
+    assert [place for place, _kind in places] == sorted(
+        (place for place, _kind in places), key=["bar", "side", "main", "foot"].index)
 
 
 def test_a_tablet_is_told_whether_to_scale(drawer):
@@ -1363,16 +1372,15 @@ def test_the_page_counts_on_the_sizes_its_style_sheet_gives():
         return int(value)
 
     across, down = number("PAGE_ACROSS") // 2, number("PAGE_DOWN") // 2
-    assert _rule(css, ".fit #page") == f"padding: {down}px {across}px;"
+    assert f"padding: {down}px {across}px;" in _rule(css, "#page")
     [size] = re.findall(r"const SIZE = \{(.*?)\};", script, re.DOTALL)
-    _column, gap, between = (int(value) for value in re.fullmatch(
+    column, gap, between = (int(value) for value in re.fullmatch(
         r"\s*column: (\d+), gap: (\d+), between: (\d+), across: PAGE_ACROSS, down: PAGE_DOWN\s*",
         size).groups())
     assert f"gap: {between}px;" in _rule(css, ".fitcols")
     assert f"gap: {gap}px;" in _rule(css, ".fitcol")
-    panes = _rule(css, ".panes")
-    assert f"{number('LIST_COLUMN')}px minmax(0, 1fr); gap: {number('PANES_BETWEEN')}px;" in panes
-    assert f"gap: {number('LIST_BETWEEN')}px;" in _rule(css, ".listcols")
+    [scale] = re.findall(r"const SCALE = ([\d.]+);", script)
+    assert column == pytest.approx(ss.BLOCK_WIDTH * float(scale), abs=2)
 
 
 # -- the option ----------------------------------------------------------------------

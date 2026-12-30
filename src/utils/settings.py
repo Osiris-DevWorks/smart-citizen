@@ -997,7 +997,7 @@ class AppSettings:
     # the drawer comes with, which every language has to fit.
     SCO_DRAWER_LEAST_WIDTHS = {
         "english": 280, "chinese": 280, "chinese_traditional": 280, "korean": 280,
-        "french": 300, "german": 300, "portuguese_br": 300, "turkish": 300, "russian": 320,
+        "french": 300, "german": 300, "portuguese_br": 300, "turkish": 320, "russian": 320,
     }
     # Landscape (5.0.0, #780): a drawer docked along the top or the bottom, the
     # corners included, opens wide and low, each tab laid out for that

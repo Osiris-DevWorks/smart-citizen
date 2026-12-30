@@ -27,7 +27,7 @@ from src.gui.sco_overlay import (
     OverlayColors, drawer_edge,
 )
 from src.gui.sco_preview import EARNED, PictureDrawer
-from src.gui.sco_scale import COLUMN_GAP, DrawerTree, StripBox, TreeColumns
+from src.gui.sco_scale import COLUMN_GAP, HALVES_GAP, DrawerTree, StripBox, TreeColumns
 from src.gui.sco_settings import SettingsPage
 from src.gui.sco_tablet import Snapshot
 from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF
@@ -396,9 +396,9 @@ def test_the_settings_groups_and_the_lines_of_the_longest(page):
         rows.addWidget(line)
     halves = Halves(rows)
     lay(page, halves)
-    half = (400 - COLUMN_GAP) // 2
+    half = (400 - HALVES_GAP) // 2
     assert spots(*lines) == [(0, 0, half), (0, 24, half), (0, 48, half),
-                             (half + COLUMN_GAP, 0, half), (half + COLUMN_GAP, 24, half)]
+                             (half + HALVES_GAP, 0, half), (half + HALVES_GAP, 24, half)]
     assert halves.height_for(400) == 68
 
 
@@ -485,7 +485,8 @@ def out_of_place(page: QWidget) -> list[str]:
     gear, area = getattr(page, "_gear", None), getattr(page, "_scroll", None)
     for (part, name, at), (under, other, there) in combinations(places, 2):
         both = at.intersected(there)
-        if min(both.width(), both.height()) > 2 and {part, under} != {gear, area}:
+        if (min(both.width(), both.height()) > 2 and {part, under} != {gear, area}
+                and not part.isAncestorOf(under) and not under.isAncestorOf(part)):
             found.append(f"{name} lies over {other}")
     if gear is not None and gear.isVisible():       # in the area's corner, but on no reading
         found += [f"the gear lies over {label.text()[:30]}" for label in area.findChildren(QLabel)

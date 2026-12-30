@@ -16,7 +16,7 @@ from typing import Iterable, Optional
 import segno
 from PyQt6.QtCore import QElapsedTimer, QPoint, QPointF, QRect, QRectF, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import (
-    QColor, QFont, QPainter, QPainterPath, QPalette, QPen, QPixmap, QPolygonF, QRegion, QTransform,
+    QColor, QFont, QPainter, QPainterPath, QPalette, QPen, QPixmap, QRegion,
 )
 from PyQt6.QtWidgets import (
     QApplication, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QLayout, QLineEdit,
@@ -28,11 +28,16 @@ from src.gui.sco_detach import across_from_drawer, layouts_icon
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     ALERT_COLOR, ALERT_TEXT_SCALE, BOTTOM, DEFAULT_OVERLAY_COLORS, LABEL_SIZE_SCALE, LAST_TABS,
-    LAYOUTS_TAB, LEFT, MINERALS, MINERALS_MODES, RIGHT, SALVAGE, SAMPLE_SIGNATURE, SECTION_ICONS,
-    SETTINGS_TAB, TOP, DrawerSize, LastScan, OverlayColors, SectionTabBar, drawer_edge,
-    drawer_panel_style, format_matches, kind_name, panel_alpha,
+    GROUP_STEP, LAYOUTS_TAB, LEFT, MINERALS, MINERALS_MODES, PANEL_EDGE, RIGHT, SALVAGE,
+    SAMPLE_SIGNATURE, SECTION_ICONS, SETTINGS_TAB, TOP, DrawerSize, LastScan, OverlayColors,
+    SectionTabBar, drawer_edge, drawer_panel_style, format_matches, kind_name, panel_alpha,
+)
+from src.gui.sco_cards import (
+    CARD_ALPHA, CARD_EDGE, CARD_GAP, CARD_RADIUS, CARD_SIDE, LINE, MAIN_HEIGHT, ROW, draw_tick,
+    tint,
 )
 from src.gui.sco_preview import PictureDrawer
+from src.gui.sco_scale import draw_arrow, sub_tab_row
 from src.gui.tab_pieces import RowButton
 from src.gui.theme import get_title_color
 from src.utils import sco_themes
@@ -195,20 +200,8 @@ class ScreenPicture(QWidget):
         self._frame_colors: Optional[OverlayColors] = None
         self._result = LastScan(self._frame)
         # And the Minerals tab's Scan and Resolver sub-tabs, Scan picked.
-        self._sub_tabs = QWidget(self._frame)
-        row = QHBoxLayout(self._sub_tabs)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.setSpacing(0)
-        for mode in MINERALS_MODES:
-            button = QPushButton(self._sub_tabs)
-            button.setObjectName("scoSubTab")
-            button.setProperty("edge", "first" if mode == MINERALS_MODES[0] else "last")
-            button.setCheckable(True)
-            button.setChecked(mode == MINERALS_MODES[0])
-            row.addWidget(button, 1)
-        # The gap the drawer's page leaves under them is its layout's spacing,
-        # which is the style's.
-        self._sub_tab_gap = QVBoxLayout(QWidget(self._frame))
+        self._sub_tabs, buttons = sub_tab_row(self._frame, MINERALS_MODES, lambda _mode: None)
+        buttons[MINERALS_MODES[0]].setChecked(True)
         self._watched = self._alerts = frozenset()
         self._over: Optional[str] = None
         self._pressed = False
@@ -544,7 +537,7 @@ class ScreenPicture(QWidget):
         self._draw_panel(p, colors, panel)
         if (self._panel.isNull() and self._open_tab == MINERALS
                 and not self._drawer_size.lies(self._position)):
-            self._draw_minerals(p, colors, panel.size() - QSize(10, 10))
+            self._draw_minerals(p, colors, panel.size())
         p.end()
         return drawer
 
@@ -575,17 +568,79 @@ class ScreenPicture(QWidget):
         p.drawRoundedRect(box.adjusted(.5, .5, -.5, -.5), 3, 3)
 
     def _draw_minerals(self, p: QPainter, colors: OverlayColors, room: QSize) -> None:
-        """The Minerals tab, which the drawer opens on as it comes, as far
-        across and down as *room*: its Scan and Resolver sub-tabs, then the scan
-        decoder's switch, a scan's result where that shows there, the search and
-        the minerals with their boxes, all where that tab has them."""
-        right, bottom = room.width(), room.height()
-        # Under them, as far as the drawer's own layout puts its Scan page.
-        shift = (self._draw_sub_tabs(p, colors, QPoint(10, 14), right - 10)
-                 + self._sub_tab_gap.spacing())
+        """The Minerals tab, which the drawer opens on as it comes, in a panel as large
+        as *room*: its Scan and Resolver sub-tabs, the search, the scan decoder's
+        switch, a scan's result where that shows there, the minerals with their boxes
+        and Clear all, all where that tab has them."""
+        edge = PANEL_EDGE + 1                               # and its outline
+        left, right = edge, room.width() - edge
+        y = edge + self._draw_sub_tabs(p, colors, QPoint(left, edge), right - left) + CARD_GAP
+        middle = Qt.AlignmentFlag.AlignVCenter
+        text, grey = QColor(colors.text), QColor(colors.secondary)
+        p.setFont(self._real_font(12))
+        self._draw_outline(p, colors, QRectF(left, y, right - left, 24))
+        p.setPen(grey)
+        p.drawText(QRectF(left + 8, y, right - left - 16, 24), middle,
+                   tr("sco.minerals_search_placeholder"))
+        y += 24 + CARD_GAP
+        decoder = QRectF(left, y, right - left, LINE + 2 * CARD_EDGE)
+        self._draw_card(p, colors, decoder)
+        p.setPen(text)
+        p.drawText(decoder.adjusted(CARD_SIDE, 0, 0, 0), middle, tr("overlay.scan_decoder"))
+        self._draw_box(p, colors, right - CARD_SIDE, decoder.center().y(), self._decoder)
+        y += round(decoder.height()) + CARD_GAP
+        if self._in_tab:
+            y += self._draw_result(p, colors, QPoint(left, y), right - left) + CARD_GAP
+        clear = QRectF(left, room.height() - edge - MAIN_HEIGHT, right - left, MAIN_HEIGHT)
+        line = QColor(colors.accent if self._watched else colors.secondary)
+        p.setPen(QPen(line, 1))
+        p.setBrush(tint(colors.accent, 38) if self._watched else Qt.BrushStyle.NoBrush)
+        p.drawRoundedRect(clear.adjusted(.5, .5, -.5, -.5), 4, 4)
+        p.setBrush(Qt.BrushStyle.NoBrush)
+        bold = self._real_font(12)
+        bold.setBold(True)
+        p.setFont(bold)
+        p.drawText(clear, Qt.AlignmentFlag.AlignCenter, tr("overlay.watch_clear"))
+        self._draw_mineral_list(
+            p, colors, QRectF(left, y, right - left, clear.top() - CARD_GAP - y))
+
+    def _draw_mineral_list(self, p: QPainter, colors: OverlayColors, card: QRectF) -> None:
+        self._draw_card(p, colors, card)
+        view = card.adjusted(6, 4, -6, -4)                  # as the list's style sheet has it
+        # Each row's name, what its box is for (if it has one) and whether it is
+        # one of the headings, which Salvage looks like.
+        rows = [(tr(f"sco.minerals_{SHIP}"), "", True)]
+        rows += [(kind_name(ore), ore, False) for ore in sorted(ORE_SIGNATURES)]
+        for tool, gems in GEMS.items():
+            kind = GROUP_KINDS[tool]
+            rows += [(kind_name(kind), kind, True), *((gem, "", False) for gem in gems)]
+        rows.append((kind_name(SALVAGE), SALVAGE, True))
+        whole = int(view.height() // ROW)
+        if whole < len(rows):
+            view.setRight(view.right() - 10)                # a scroll bar beside them
+            p.setPen(Qt.PenStyle.NoPen)
+            p.setBrush(tint(colors.accent, 110))
+            p.drawRoundedRect(QRectF(view.right() + 4, view.top(), 6,
+                                     view.height() * whole / len(rows)), 3, 3)
+            p.setBrush(Qt.BrushStyle.NoBrush)
         p.save()
-        p.translate(0, shift)
-        self._draw_scan_page(p, colors, right, bottom - shift)
+        p.setClipRect(view)
+        bold = self._real_font(12)
+        bold.setBold(True)
+        for i, (name, kind, heading) in enumerate(rows):
+            # A step further in than its heading.
+            step = GROUP_STEP * (1 if heading else 2)
+            row = QRectF(view.left(), view.top() + i * ROW, view.width(), ROW)
+            if row.top() > view.bottom():
+                break
+            p.setFont(bold if heading else self._real_font(12))
+            p.setPen(QColor(colors.accent if heading else colors.text))
+            p.drawText(row.adjusted(step + 3, 0, 0, -1), Qt.AlignmentFlag.AlignVCenter, name)
+            if kind:
+                self._draw_box(p, colors, row.right() - 2, row.center().y(), kind in self._watched)
+            if kind != SALVAGE:                      # the one with nothing to unfold
+                draw_arrow(p, row.left() + step - GROUP_STEP / 2, row.center().y(), 1, heading,
+                           colors.secondary)
         p.restore()
 
     def _draw_sub_tabs(self, p: QPainter, colors: OverlayColors, at: QPoint, width: int) -> int:
@@ -601,63 +656,19 @@ class ScreenPicture(QWidget):
         p.drawPixmap(at, painted)
         return shown.height()
 
-    def _draw_scan_page(self, p: QPainter, colors: OverlayColors, right: int,
-                        bottom: int) -> None:
-        """The Scan sub-tab's page, from the top of the space under the sub-tabs."""
-        top = 40
-        text, grey = QColor(colors.text), QColor(colors.text)
-        grey.setAlpha(130)
-        middle = Qt.AlignmentFlag.AlignVCenter
-        if self._in_tab:
-            top += self._draw_result(p, colors, QPoint(10, top), right - 10) + 6
-        p.setFont(self._real_font(12))
-        clear, button = tr("overlay.watch_clear"), QRectF(10, 14, right - 10, 20)
-        button.setLeft(right - p.fontMetrics().horizontalAdvance(clear) - 18)
-        self._draw_outline(p, colors, button)
-        p.setPen(text if self._watched else QColor(colors.secondary))
-        p.drawText(button, Qt.AlignmentFlag.AlignCenter, clear)
-        self._draw_box(p, colors, 10, 18, self._decoder)
-        p.setPen(text)
-        p.drawText(QRectF(28, 14, button.left() - 34, 20), middle, tr("overlay.scan_decoder"))
-        self._draw_outline(p, colors, QRectF(10, top, right - 10, 24))
-        p.setPen(grey)
-        p.drawText(QRectF(17, top, right - 24, 24), middle, tr("sco.minerals_search_placeholder"))
-        bold = self._real_font(12)
-        bold.setBold(True)
-        # Each row's name, what its box is for (if it has one) and whether it is
-        # one of the headings, which Salvage looks like.
-        rows = [(tr(f"sco.minerals_{SHIP}"), "", True)]
-        rows += [(kind_name(ore), ore, False) for ore in sorted(ORE_SIGNATURES)]
-        for tool, gems in GEMS.items():
-            kind = GROUP_KINDS[tool]
-            rows += [(kind_name(kind), kind, True), *((gem, "", False) for gem in gems)]
-        rows.append((kind_name(SALVAGE), SALVAGE, True))
-        for i, (name, kind, heading) in enumerate(rows):
-            # A step further in than its heading.
-            row = QRectF(33 if heading else 53, top + 30 + i * 16, 240, 16)
-            if row.bottom() > bottom:
-                break
-            p.setFont(bold if heading else self._real_font(12))
-            p.setPen(QColor(colors.accent) if heading else text)
-            p.drawText(row, middle, name)
-            if kind:
-                self._draw_box(p, colors, right - 25, row.top() + 2, kind in self._watched)
-            if kind != SALVAGE:                      # the one with nothing to unfold
-                arrow = QPolygonF([QPointF(-2.5, -4), QPointF(2, 0), QPointF(-2.5, 4)])
-                if heading:                          # its rows show
-                    arrow = QTransform().rotate(90).map(arrow)
-                path = QPainterPath()
-                path.addPolygon(arrow.translated(row.left() - 13.5, row.top() + 8))
-                p.fillPath(path, grey)
+    @staticmethod
+    def _draw_card(p: QPainter, colors: OverlayColors, box: QRectF) -> None:
+        p.setPen(Qt.PenStyle.NoPen)
+        p.setBrush(tint(colors.secondary, CARD_ALPHA))
+        p.drawRoundedRect(box, CARD_RADIUS, CARD_RADIUS)
+        p.setBrush(Qt.BrushStyle.NoBrush)
 
     @staticmethod
-    def _draw_box(p: QPainter, colors: OverlayColors, x: float, y: float, ticked: bool) -> None:
-        """A tick box, filled when it is ticked."""
-        if ticked:
-            p.fillRect(QRectF(x, y, 12, 12), QColor(colors.accent))
-            return
-        p.setPen(QColor(colors.text))
-        p.drawRect(QRectF(x + .5, y + .5, 11, 11))
+    def _draw_box(p: QPainter, colors: OverlayColors, right: float, middle: float,
+                  ticked: bool) -> None:
+        """A tick box."""
+        draw_tick(p, right, middle, 1, colors,
+                  Qt.CheckState.Checked if ticked else Qt.CheckState.Unchecked)
 
     def _style_frame(self, colors: OverlayColors) -> None:
         if colors != self._frame_colors:

@@ -157,13 +157,6 @@ var Fit = (() => {
     return Math.max(1, Math.min(zoom, LARGEST, width / NARROWEST));
   }
 
-  // How many columns of at least *column* a list of *rows* runs on in, with
-  // room for *room* rows in each: no more than it needs.
-  function listColumns(rows, room, width, column, between) {
-    const most = Math.min(MOST_COLUMNS, Math.floor((width + between) / (column + between)));
-    return Math.max(1, Math.min(most, Math.ceil(rows / Math.max(room, 1))));
-  }
-
   // A list's rows in that many columns, read down each in turn. A heading at the
   // foot of one goes with the rows it is for, where the next has room for it.
   function dealRows(rows, columns) {
@@ -179,5 +172,5 @@ var Fit = (() => {
   }
 
   return { pixels, LARGEST, KEY, LAMP, LEAST_NAME, shape, keysAcross, nameSize, runHeight, splitBlocks, bestColumns,
-    listZoom, listColumns, dealRows };
+    listZoom, dealRows };
 })();

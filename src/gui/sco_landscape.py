@@ -27,9 +27,10 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from src.gui.sco_cards import lay_low
 from src.gui.sco_scale import (
-    BLOCK_GAP, COLUMN_GAP, LIST_GAP, LIST_WIDTH, SHELL, Blocks, ListColumns, Panes, Plan,
-    TreeColumns,
+    BLOCK_GAP, COLUMN_GAP, HALVES_GAP, LIST_GAP, LIST_WIDTH, SHELL, Blocks, ListColumns, Panes,
+    Plan, TreeColumns,
 )
 from src.utils.sco_scale import (
     BASE_WIDTH, MOST_COLUMNS, columns_across, run_height, split_blocks,
@@ -48,7 +49,7 @@ READINGS_LEAST, READINGS_MOST = 278, 470
 # A list of short names (Minerals) goes on in columns this wide already.
 SHORT_LIST_WIDTH = 200
 # The room beside a tab that scrolls, for its gear.
-GEAR_ROOM = 46
+GEAR_ROOM = 32
 
 Part = Union[QWidget, QLayout]
 
@@ -601,7 +602,7 @@ class Halves(Plan):
         self._box, self._gap = box, box.spacing()
 
     def _runs(self, width: int) -> tuple[int, list[tuple[list, list[int]]]]:
-        half = (width - COLUMN_GAP) // 2
+        half = (width - HALVES_GAP) // 2
         items = [self._box.itemAt(i).widget() for i in range(self._box.count())]
         items = [item for item in items if not item.isHidden()]
         heights = [_height(item, half) for item in items]
@@ -617,7 +618,7 @@ class Halves(Plan):
         for number, (items, heights) in enumerate(runs):
             y = room.y()
             for item, tall in zip(items, heights):
-                item.setGeometry(room.x() + number * (half + COLUMN_GAP), y, half, tall)
+                item.setGeometry(room.x() + number * (half + HALVES_GAP), y, half, tall)
                 y += tall + self._gap
 
 
@@ -640,6 +641,7 @@ class Strip:
         if on == self.on:
             return
         self.on = on
+        lay_low(self.page, on)
         for box, plan in self._boxes():
             box.set_plan(plan if on else None)
         for _box, plan in (*self._inner, (None, self.plan)):

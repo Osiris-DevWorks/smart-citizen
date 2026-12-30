@@ -19,6 +19,7 @@ from PyQt6.QtCore import QObject
 from PyQt6.QtWidgets import QApplication, QLabel, QLineEdit, QVBoxLayout, QWidget
 
 from src.gui import sco_telemetry as gt
+from src.gui.sco_cards import GEAR_NAME
 from src.gui import sco_tablet
 from src.gui.sco_overlay import (
     CRAFTING_CRAFT, CRAFTING_SEARCH, SECTION_ICONS, BlueprintDrawer, OverlayColors,
@@ -178,8 +179,12 @@ def test_hidden_widgets_passwords_and_the_readings_gear_are_left_out(qapp):
     text = json.dumps(Snapshot().page_node(page))
     assert "Shown" in text and "Hidden" not in text and "hunter2" not in text
     assert "Bold & plain" in text and "<b>" not in text
+    # What the gear opens can be a popup, on the PC.
     ship = gt.ShipSection()
-    assert gt.GEAR_NAME not in json.dumps(Snapshot().page_node(ship))
+    ship._gear.click()
+    assert ship._picks.isVisibleTo(ship)
+    text = json.dumps(Snapshot().page_node(ship))
+    assert GEAR_NAME not in text and ship._picks.title.text() not in text
 
 
 @pytest.mark.parametrize("name", [

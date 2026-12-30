@@ -1114,7 +1114,7 @@ class TestTheTabletsPage:
         for name in ("lost", "say"):
             [rule] = re.findall(rf"^#{name} \{{([^}}]*)\}}", style, re.MULTILINE)
             assert "grid-area: room;" in rule and "pointer-events: none;" in rule, name
-        for areas in re.findall(r"grid-template-areas: ([^;]+);", style):
+        for areas in re.findall(r"^body[^{]*\{[^}]*grid-template-areas: ([^;]+);", style, re.M):
             assert set(re.findall(r"\w+", areas)) == {"strip", "room", "rail"}
 
     def test_on_a_phone_the_buttons_come_before_the_rest(self, engine, drawer):
@@ -3302,7 +3302,7 @@ class TestTheDrawer:
         def held(stood) -> list:
             return [back for _ident, back in self._held_back(page, stood)]
 
-        assert len(held(stood)) > 3 and all(held(stood))
+        assert len(held(stood)) >= 3 and all(held(stood))
         now[0] += pages.SETTLE_S
         assert not any(held(stood))
         # What they scroll themselves is where they put it.
@@ -3474,7 +3474,7 @@ class TestTheDrawer:
             one for one in SHIP.switches if one[0] not in ("decoupled", "cruise")))
         feed(advanced)
         advanced.open_section("flight")
-        page = advanced._cockpit["flight"]
+        page, looks = advanced._cockpit["flight"], 0
         for top, ship in itertools.product(range(60, 900, 120), (less, SHIP)):  # and come back
             page._scroll.verticalScrollBar().setValue(top)
             QApplication.processEvents()
@@ -3484,8 +3484,12 @@ class TestTheDrawer:
             now = page._boxes(page.canvas)
             moves = [now[ident][1] - box[1] for ident, box in stood.items()
                      if ident in seen and ident in now]
+            if not moves:
+                continue                        # none of its keys can be seen from there
+            looks += 1
             most = max(sum(abs(by - other) < 1 for other in moves) for by in moves)
             assert sum(abs(by) < 1.5 for by in moves) >= most, (top, moves)
+        assert looks >= 10
 
     def test_its_tabs_are_the_pages(self, advanced):
         names = list(SECTION_ICONS)

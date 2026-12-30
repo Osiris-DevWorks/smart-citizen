@@ -17,9 +17,10 @@ from PyQt6.QtGui import QGuiApplication, QMouseEvent
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.gui import sco_detach as sd  # noqa: E402
 from src.gui.main_window import MainWindow  # noqa: E402
+from src.gui.sco_cards import rgba  # noqa: E402
 from src.gui.sco_cockpit import PAGES  # noqa: E402
 from src.gui.sco_overlay import (  # noqa: E402
-    DRAWER_ALPHA, LAYOUTS_TAB, SECTION_ICONS, BlueprintDrawer, ScoOverlay, _rgba,
+    DRAWER_ALPHA, LAYOUTS_TAB, SECTION_ICONS, BlueprintDrawer, ScoOverlay,
 )
 from src.utils.i18n import tr  # noqa: E402
 from src.utils.sco_layouts import DetachedTabs, parse_detached, parse_layouts  # noqa: E402
@@ -219,14 +220,14 @@ def test_on_the_game_screen_it_floats_in_the_drawers_look(drawer):
     drawer.set_detached_visible(True)
     assert window.floating
     assert window.windowFlags() & Qt.WindowType.WindowStaysOnTopHint
-    assert _rgba(drawer._colors.background, DRAWER_ALPHA) in window._frame.styleSheet()
+    assert rgba(drawer._colors.background, DRAWER_ALPHA) in window._frame.styleSheet()
     drawer.set_pass_through(True)
     assert window.pass_through
     window.set_floating(False)                          # as on another monitor
     assert not window.pass_through
     assert not window.windowFlags() & Qt.WindowType.WindowStaysOnTopHint
     assert window.isVisible()
-    assert _rgba(drawer._colors.background, sd.SOLID_ALPHA) in window._frame.styleSheet()
+    assert rgba(drawer._colors.background, sd.SOLID_ALPHA) in window._frame.styleSheet()
     window.set_pass_through(True)                       # never off the game's screen
     assert not window.pass_through
 

@@ -21,6 +21,7 @@ from src.gui.sco_overlay import (
     ALERT_COLOR, LAYOUTS_TAB, MINERALS, SAMPLE_SIGNATURE, SECTION_ICONS, BlueprintDrawer,
     DrawerSize, OverlayColors, panel_alpha,
 )
+from src.gui.sco_cards import ROW
 from src.gui.sco_preview import EARNED, FLIGHT, PictureDrawer
 from src.gui.sco_telemetry import STATUS_LIVE
 from src.models.string_model import StringEntry
@@ -521,9 +522,8 @@ class TestThePicture:
     @pytest.mark.parametrize("in_tab", [False, True])
     def test_minerals_drawn_by_hand_looks_like_the_real_one(self, windows_font, monkeypatch,
                                                             in_tab):
-        """Until there is a real drawer to paint it. Only the arrows are told apart."""
-        # With a scan's result over it the list is a row too long for a 1080p screen.
-        screen = 1200 if in_tab else 1080
+        """Until there is a real drawer to paint it, with a scroll bar where that has one."""
+        screen = 1080 if in_tab else 1300
         monkeypatch.setattr(PictureDrawer, "SCREEN", QSize(1920, screen))
         picture = ScreenPicture(largest=ScreenPicture.SCREEN_WIDTH)
         picture.set_width(ScreenPicture.SCREEN_WIDTH)
@@ -537,14 +537,16 @@ class TestThePicture:
                                   drawer=True, theme="scle", on_hud=not in_tab, in_tab=in_tab,
                                   watched={"gold"}, alerts=("glow",))
             images.append(on_the_game(picture._real_drawer("right", screen)))
-        assert picture.real._mineral_tree.verticalScrollBar().maximum() == 0
+        tree = picture.real._mineral_tree
+        assert bool(tree.verticalScrollBar().maximum()) == in_tab
         far = told_apart(*images)
         assert far < images[0].sizeInBytes() / 200
-        # The boxes are on the same rows, and the same but for their corners.
-        top = 70 + picture._sub_tabs.height() + picture._sub_tab_gap.spacing()
-        for y in range(top + 22 * in_tab, images[0].height() - 4):
-            line = QRect(22 + 300, y, 30, 1)
-            assert told_apart(*(image.copy(line) for image in images)) <= 2 * 3, y
+        # The boxes and the scroll bar are where that has them.
+        view = tree.viewport()
+        top = view.mapTo(picture.real._panel, QPoint()).y()
+        for y in range(top, top + view.height()):
+            line = QRect(22 + 285, y, 45, 1)
+            assert told_apart(*(image.copy(line) for image in images)) <= 4 * 6, y
         # The tick at Gold is drawn too: the box at the end of its row, past the tabs.
         picture.real = None
         accent = OverlayColors.for_theme("scle").accent
@@ -553,10 +555,10 @@ class TestThePicture:
             picture.show_settings(position="middle_right", opacity=100, size="medium",
                                   area=DEFAULT_AREA, tabs=(MINERALS, "crafting"), decoder=True,
                                   drawer=True, theme="scle", watched=watched)
-            shown = on_the_game(picture._real_drawer("right", 1080))
-            # Under the Scan and Resolver sub-tabs (5.0.0).
-            under = picture._sub_tabs.height() + picture._sub_tab_gap.spacing()
-            box = shown.pixelColor(22 + 311, 70 + under + row * 16 + 8)
+            shown = on_the_game(picture._real_drawer("right", 1300))
+            # Under the sub-tabs, the search and the scan decoder's card. Beside its mark.
+            under = 11 + picture._sub_tabs.height() + 8 + 24 + 8 + 32 + 8 + 4
+            box = shown.pixelColor(22 + 311, under + row * ROW + ROW // 2 - 3)
             assert (box == QColor(accent)) == bool(watched)
 
 

@@ -35,7 +35,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import (
     QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-    QPushButton, QSizeGrip, QToolTip, QVBoxLayout, QWidget,
+    QPushButton, QSizeGrip, QSizePolicy, QToolTip, QVBoxLayout, QWidget,
 )
 
 from src.gui.global_hotkey import foreground_window, give_focus_back
@@ -43,11 +43,14 @@ from src.gui.sco_order import CLEAR_CONFIRM_MS
 from src.gui.sco_overlay import (
     _OVERLAY_FLAGS, DEFAULT_OVERLAY_COLORS, DRAWER_ALPHA, DRAWER_PANEL_WIDTH,
     HAND_BACK_CHECK_MS, HAND_BACK_WAIT_MS, WM_MOUSEACTIVATE, WM_MOUSELEAVE, WM_MOUSEMOVE,
-    DrawerSearch, OverlayColors, PressPin, _mouse_button_held, _polyline, _rgba,
+    DrawerSearch, OverlayColors, PressPin, _mouse_button_held, _polyline,
     close_tooltips, drawer_panel_style, is_game_window, left_press_coming, set_click_through,
 )
+from src.gui.sco_cards import (
+    CARD_GAP, LINE, CardBox, CardPage, RowDelegate, card_heading, foot, main_button, rgba,
+)
 from src.gui.sco_landscape import Lines, Room, Strip
-from src.gui.sco_scale import PageFit, StripBox, font_css
+from src.gui.sco_scale import PageFit, StripBox, font_css, set_colors_in
 from src.utils import window_placement
 from src.utils.i18n import tr
 from src.utils.sco_layouts import (
@@ -466,11 +469,17 @@ class DetachedSectionWindow(QWidget):
         """The frame's look with everything in it drawn *scale* times as large
         as in the drawer (``PageFit``)."""
         colors = self._colors
+        set_colors_in(self._frame, colors)
         self._frame.setStyleSheet(font_css(scale) + scaled_css(drawer_panel_style(
             colors, self._alpha if self.floating else SOLID_ALPHA), scale))
         self._title.setStyleSheet(scaled_css(
             f"color: {colors.accent}; {colors.heading_css()}", scale))
         self._word_full_screen()
+
+    @property
+    def scaling(self) -> bool:
+        """Whether the tab grows with this window."""
+        return self._fit.on
 
     def set_scaling(self, on: bool) -> None:
         """Scale tabs with window size when undocked: the tab grows with its
@@ -754,7 +763,7 @@ class DetachedSectionWindow(QWidget):
         return page
 
 
-class LayoutsPage(QWidget):
+class LayoutsPage(CardPage):
     """The drawer's Layouts tab (four squares): the saved layouts, one click
     to use one; Tile and Single column for the detached windows; and a name
     box with Save layout. A name already saved asks for a second click
@@ -774,7 +783,7 @@ class LayoutsPage(QWidget):
         self._empty = QLabel(self)
         self._empty.setWordWrap(True)
         self._empty.setProperty("role", "secondary")
-        self._arrange_title = QLabel(self)
+        self._arrange_title = card_heading(self)
         self._tile = QPushButton(self)
         self._tile.clicked.connect(lambda: self.arrange_requested.emit(ARRANGE_TILE))
         self._column = QPushButton(self)
@@ -782,7 +791,7 @@ class LayoutsPage(QWidget):
         self._name = DrawerSearch(self)
         self._name.setMaxLength(LAYOUT_NAME_MAX)
         self._name.textChanged.connect(self._disarm)
-        self._save = QPushButton(self)
+        self._save = main_button(self)
         self._save.clicked.connect(self._on_save)
         self._hint = QLabel(self)
         self._hint.setWordWrap(True)
@@ -793,20 +802,27 @@ class LayoutsPage(QWidget):
         self._disarm_timer.timeout.connect(self._disarm)
 
         layout = StripBox(self)
-        layout.setContentsMargins(0, 4, 0, 0)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(CARD_GAP)
         layout.addWidget(self._empty)
+        # As high as its layouts need, or as there is room for.
+        self._list.setItemDelegate(RowDelegate(self._list, LINE))
+        self._list.setSizeAdjustPolicy(QListWidget.SizeAdjustPolicy.AdjustToContents)
+        self._list.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         layout.addWidget(self._list, 1)
-        layout.addWidget(self._arrange_title)
+        arrange = CardBox(headed=True, spacing=4, over=6, under=8)
+        arrange.addWidget(self._arrange_title)
         buttons = QHBoxLayout()
+        buttons.setSpacing(6)
         buttons.addWidget(self._tile)
         buttons.addWidget(self._column)
-        layout.addLayout(buttons)
-        save_row = QHBoxLayout()
-        save_row.addWidget(self._name, 1)
-        save_row.addWidget(self._save)
-        layout.addLayout(save_row)
+        arrange.addLayout(buttons)
+        layout.addLayout(arrange)
+        layout.addStretch()
         layout.addWidget(self._hint)
-        for widget in (self._list, self._tile, self._column, self._save):
+        layout.addWidget(self._name)
+        layout.addLayout(foot(self._save))
+        for widget in (self._list, self._tile, self._column):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.retranslate_ui()
 
@@ -865,4 +881,4 @@ class LayoutsPage(QWidget):
 def window_background(colors: OverlayColors, floating: bool, alpha: int = DRAWER_ALPHA) -> str:
     """The colour a detached window is filled with (tests read it): *alpha*,
     the drawer's Transparency, on the game's screen, solid elsewhere."""
-    return _rgba(colors.background, alpha if floating else SOLID_ALPHA)
+    return rgba(colors.background, alpha if floating else SOLID_ALPHA)

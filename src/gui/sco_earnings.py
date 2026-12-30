@@ -29,17 +29,20 @@ from PyQt6.QtGui import (
     QColor, QFont, QFontMetrics, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap,
 )
 from PyQt6.QtWidgets import (
-    QBoxLayout, QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
-    QStyledItemDelegate, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QBoxLayout, QFrame, QHBoxLayout, QLabel, QSizePolicy, QStyledItemDelegate, QTreeWidget,
+    QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from src.gui.sco_icons import icon_path
+from src.gui.sco_cards import (
+    AT_FOOT, AT_MAIN, AT_SIDE, BARE, CARD_ALPHA, CARD_GAP, Card, EndTick, GearButton, foot,
+    main_button, place_on_tablet, rgba, tint,
+)
 from src.gui.sco_landscape import Columns, Squeeze, Strip
 from src.gui.sco_scale import (
-    DrawerTree, FlatBox, Panes, StripBox, keep_sizes, scale_of, sub_tab_row,
+    FALLBACK_COLORS, DrawerTree, FlatBox, Panes, StripBox, keep_sizes, scale_of, sub_tab_row,
 )
 from src.gui.sco_telemetry import (
-    _FALLBACK_COLORS, CAUTION_COLOR, DASH, NOMINAL_COLOR, STATUS_LIVE,
+    CAUTION_COLOR, DASH, NOMINAL_COLOR, STATUS_LIVE,
     STATUS_MESSAGES, STATUS_OFF, STATUS_WAITING, WARNING_COLOR, _PlainLabel, _repolish,
     _secondary, duration_text, section_style,
 )
@@ -75,12 +78,12 @@ MISSIONS_BOX = "missions"
 # In a short panel the list gives its room up first, down to one row, then the graph.
 LIST_LEAST_HEIGHT = 23
 GRAPH_HEIGHT, GRAPH_LEAST_HEIGHT = 78, 24
+# About how wide it is on a tablet, by which dots close together are told there.
+TABLET_GRAPH = 500
 # The room for a line's dot, and what is between two lines.
 DOT_ROOM, DOT_RADIUS, ROW_GAP = 26, 5, 12
 CARD_NAME, WALLET_NAME, NET_NAME = "scoEarningsCard", "scoEarningsWallet", "scoEarningsNet"
-GEAR_NAME, OPTIONS_NAME = "scoEarningsGear", "scoEarningsOptions"
-VALUE_NAME, SMALL_NAME, BUTTON_NAME = (
-    "scoEarningsValue", "scoEarningsSmall", "scoEarningsButton")
+VALUE_NAME, SMALL_NAME = "scoEarningsValue", "scoEarningsSmall"
 
 
 def earnings_icon() -> QPainterPath:
@@ -136,29 +139,14 @@ def payout_times(payout: Payout) -> str:
     return f"{taken[0]} \u2192 {done}" if taken else done
 
 
-def _tint(color: str, alpha: int) -> QColor:
-    tint = QColor(color)
-    tint.setAlpha(alpha)
-    return tint
-
-
-def _rgba(color: str, alpha: int) -> str:
-    tint = QColor(color)
-    return f"rgba({tint.red()}, {tint.green()}, {tint.blue()}, {alpha})"
-
-
-def _picture(shape: QPainterPath, size: int, color: str, grid: int = 1,
-             line: float = 0.0) -> QPixmap:
-    """*shape*, *grid* units across, *size* pixels large: filled, or drawn with a *line*."""
+def _picture(shape: QPainterPath, size: int, color: str) -> QPixmap:
+    """*shape*, one unit across, filled and *size* pixels large."""
     picture = QPixmap(size * 2, size * 2)
     picture.fill(Qt.GlobalColor.transparent)
     painter = QPainter(picture)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.scale(size * 2 / grid, size * 2 / grid)
-    if line:
-        painter.strokePath(shape, QPen(QColor(color), line))
-    else:
-        painter.fillPath(shape, QColor(color))
+    painter.scale(size * 2, size * 2)
+    painter.fillPath(shape, QColor(color))
     painter.end()
     picture.setDevicePixelRatio(2)
     return picture
@@ -168,10 +156,10 @@ def earnings_style(colors) -> str:
     """The tab's own look, on top of the telemetry tabs'."""
     tiles = "".join(f"""
         QFrame[tile="{name}"] {{
-            background: {_rgba(colors.secondary, 28)}; border: none; border-radius: 5px;
+            background: {rgba(colors.secondary, CARD_ALPHA)}; border: none; border-radius: 5px;
             border-bottom: 2px solid {color};
         }}
-        QFrame[tile="{name}"][waits="true"] {{ border-bottom-color: {_rgba(color, 60)}; }}
+        QFrame[tile="{name}"][waits="true"] {{ border-bottom-color: {rgba(color, 60)}; }}
         QLabel[mark="{name}"] {{ color: {color}; font-size: 9px; }}"""
                     for name, (color, _mark) in TILES.items())
     light = QColor(colors.background).lightness() > 128
@@ -180,13 +168,13 @@ def earnings_style(colors) -> str:
                   for way, pair in NET_COLORS.items())
     return section_style(colors) + tiles + net + f"""
         QFrame[tile="{MISSIONS_BOX}"] {{
-            background: {_rgba(colors.secondary, 28)}; border: none; border-radius: 5px;
+            background: {rgba(colors.secondary, CARD_ALPHA)}; border: none; border-radius: 5px;
             border-bottom: 2px solid {colors.accent};
         }}
         QFrame#{CARD_NAME} {{
             background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                stop:0 {_rgba(colors.accent, 60)}, stop:1 {_rgba(colors.accent, 12)});
-            border: 1px solid {_rgba(colors.accent, 150)}; border-radius: 8px;
+                stop:0 {rgba(colors.accent, 60)}, stop:1 {rgba(colors.accent, 12)});
+            border: 1px solid {rgba(colors.accent, 150)}; border-radius: 8px;
         }}
         QLabel#{WALLET_NAME} {{ font-size: 18px; font-weight: bold; }}
         QLabel#{NET_NAME} {{ font-size: 32px; font-weight: bold; }}
@@ -196,28 +184,6 @@ def earnings_style(colors) -> str:
         }}
         QLabel#{SMALL_NAME} {{ font-size: 11px; }}
         QPushButton#scoSubTab {{ padding: 3px 4px; }}      /* the two lists, in a narrow column */
-        QFrame#{OPTIONS_NAME} {{
-            background: {_rgba(colors.secondary, 28)}; border: none; border-radius: 5px;
-        }}
-        QPushButton#{BUTTON_NAME}, QPushButton#{GEAR_NAME} {{
-            color: {colors.accent}; background: {_rgba(colors.accent, 38)}; font-weight: bold;
-            border: 1px solid {colors.accent}; border-radius: 4px; padding: 5px 8px;
-        }}
-        QPushButton#{GEAR_NAME} {{ padding: 0px; }}
-        QPushButton#{BUTTON_NAME}:hover, QPushButton#{GEAR_NAME}:hover {{
-            background: {_rgba(colors.accent, 80)};
-        }}
-        QPushButton#{GEAR_NAME}:checked {{ background: {colors.accent}; }}
-        QPushButton#{BUTTON_NAME}:disabled {{
-            color: {colors.secondary}; background: transparent; border-color: {colors.secondary};
-        }}
-        QScrollBar:vertical {{ background: transparent; width: 10px; margin: 0px 0px 0px 4px; }}
-        QScrollBar::handle:vertical {{
-            background: {_rgba(colors.accent, 110)}; border-radius: 3px; min-height: 24px;
-        }}
-        QScrollBar::handle:vertical:hover {{ background: {_rgba(colors.accent, 200)}; }}
-        QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical {{ height: 0px; }}
-        QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical {{ background: transparent; }}
     """
 
 
@@ -241,6 +207,9 @@ class CreditsIcon(QWidget):
 
     def set_scale(self, _scale: float) -> None:
         self.updateGeometry()
+
+    def tablet_node(self) -> dict:
+        return {"t": "sign"}
 
     def digits(self) -> QRectF:
         """Where it is drawn: beside the digits, in its own coordinates."""
@@ -306,7 +275,7 @@ class SessionGraph(QWidget):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._colors = _FALLBACK_COLORS
+        self._colors = FALLBACK_COLORS
         self._moves: tuple = ()
         self._paid: frozenset = frozenset()
         self._seconds = 0.0
@@ -322,6 +291,15 @@ class SessionGraph(QWidget):
     def set_colors(self, colors) -> None:
         self._colors = colors
         self.update()
+
+    def tablet_node(self) -> dict:
+        """The line and its dots in shares of the graph, from its bottom left."""
+        steps = self.steps(QRectF(0, 0, 1, 1))
+        way = [steps[0][1], *(point for _move, *both in steps[1:] for point in both)]
+        dots = self.dots(steps, 1 / TABLET_GRAPH)
+        return {"t": "graph", **{name: [[round(p.x(), 4), round(1 - p.y(), 4)] for p in points]
+                                 for name, points in (("way", way), ("dots", dots),
+                                                      ("now", [steps[-1][2]]))}}
 
     def set_session(self, summary: EarningsSummary) -> None:
         moves = summary.moves
@@ -365,7 +343,7 @@ class SessionGraph(QWidget):
         scale, colors = scale_of(self), self._colors
         edge = (self.DOT + 1.5) * scale
         area = QRectF(self.rect()).adjusted(1, edge, -edge, -edge)
-        painter.setPen(QPen(_tint(colors.secondary, 45), 1))
+        painter.setPen(QPen(tint(colors.secondary, 45), 1))
         for share in (0.0, 0.5, 1.0):
             y = area.bottom() - area.height() * share
             painter.drawLine(QPointF(area.x(), y), QPointF(area.right(), y))
@@ -379,8 +357,8 @@ class SessionGraph(QWidget):
         under.lineTo(area.bottomLeft())
         under.closeSubpath()
         fill = QLinearGradient(area.topLeft(), area.bottomLeft())
-        fill.setColorAt(0, _tint(colors.accent, 95))
-        fill.setColorAt(1, _tint(colors.accent, 5))
+        fill.setColorAt(0, tint(colors.accent, 95))
+        fill.setColorAt(1, tint(colors.accent, 5))
         painter.fillPath(under, fill)
         painter.setBrush(Qt.BrushStyle.NoBrush)
         painter.setPen(QPen(
@@ -407,9 +385,12 @@ class MoneyTimeline(DrawerTree):
     note where a mission's pay is an estimate. The texts are in the rows' three columns,
     which is how a tablet reads them: the note is a line of its own in the name's."""
 
+    tablet_look = "money"
+
     def __init__(self, parent=None):
         super().__init__(parent)
-        self._colors = _FALLBACK_COLORS
+        self._colors = FALLBACK_COLORS
+        self.setProperty(BARE, True)
         self.setColumnCount(3)
         self.setHeaderHidden(True)
         self.setRootIsDecorated(False)
@@ -490,7 +471,7 @@ class MoneyTimeline(DrawerTree):
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         radius = DOT_RADIUS * scale
         dot = QPointF(box.x() + radius + 1, box.y() + QFontMetrics(fonts[0]).height() / 2)
-        painter.setPen(QPen(_tint(colors.secondary, 90), 2 * scale))
+        painter.setPen(QPen(tint(colors.secondary, 90), 2 * scale))
         gap = radius + 3 * scale
         if index.row() > 0:
             painter.drawLine(QPointF(dot.x(), box.top()), QPointF(dot.x(), dot.y() - gap))
@@ -521,71 +502,6 @@ class MoneyTimeline(DrawerTree):
         painter.restore()
 
 
-class EndTick(QCheckBox):
-    """A tick box with its name first, which goes on in a second line where it has
-    to, and the tick at the end of the line. *lined* has a thin line over it, which
-    parts it from the one above."""
-
-    SIZE = 12
-    GAP, ROOM = 10, 9           # before the tick, and over and under the name
-    NARROWEST = 140
-    _FLAGS = int(Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap)
-
-    def __init__(self, lined: bool):
-        super().__init__()
-        self._lined, self._colors = lined, _FALLBACK_COLORS
-        # A tick box's own never gets higher than a line.
-        self.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Preferred)
-
-    def set_colors(self, colors) -> None:
-        self._colors = colors
-        self.update()
-
-    def _tick_room(self) -> int:
-        return math.ceil((self.GAP + self.SIZE) * scale_of(self))
-
-    def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt's name)
-        return True
-
-    def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt's name)
-        self.ensurePolished()
-        name = self.fontMetrics().boundingRect(
-            QRect(0, 0, max(width - self._tick_room(), 1), 1 << 20), self._FLAGS, self.text())
-        scale = scale_of(self)
-        return max(name.height(), round(self.SIZE * scale)) + round(self.ROOM * scale)
-
-    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
-        self.ensurePolished()
-        width = self.fontMetrics().horizontalAdvance(self.text()) + 1 + self._tick_room()
-        return QSize(width, self.heightForWidth(width))
-
-    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
-        hint = self.sizeHint()
-        return QSize(min(hint.width(), round(self.NARROWEST * scale_of(self))), hint.height())
-
-    def hitButton(self, pos) -> bool:  # noqa: N802 (Qt's name)
-        return self.rect().contains(pos)        # all of the line, not the name alone
-
-    def paintEvent(self, _event):  # noqa: N802 (Qt's name)
-        painter = QPainter(self)
-        painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-        scale, colors, on = scale_of(self), self._colors, self.isChecked()
-        if self._lined:
-            painter.fillRect(QRectF(0, 0, self.width(), 1), _tint(colors.secondary, 50))
-        painter.setPen(QColor(colors.text))
-        painter.drawText(QRect(0, 0, self.width() - self._tick_room(), self.height()),
-                         self._FLAGS, self.text())
-        size = self.SIZE * scale
-        box = QRectF(self.width() - size, (self.height() - size) / 2, size, size)
-        painter.setPen(QColor(colors.accent if on else colors.secondary))
-        painter.setBrush(QColor(colors.accent) if on else Qt.BrushStyle.NoBrush)
-        painter.drawRoundedRect(box.adjusted(0.5, 0.5, -0.5, -0.5), 2 * scale, 2 * scale)
-        if on:
-            painter.setPen(QPen(QColor(colors.background), 1.8 * scale))
-            painter.drawPolyline([box.topLeft() + QPointF(x, y) * scale
-                                  for x, y in ((3, 6), (5.2, 8.4), (9, 3.4))])
-
-
 class NetCard(QFrame):
     """The box with the net, which says when it has another size."""
 
@@ -604,7 +520,7 @@ class EarningsSection(QWidget):
     # One of its settings was changed, and saved.
     options_changed = pyqtSignal()
 
-    ICON_SIZE, GEAR_SIZE = 10, 15
+    ICON_SIZE = 10
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -613,7 +529,7 @@ class EarningsSection(QWidget):
         # An item sold is told by its name's key (``MainWindow`` has the texts).
         self.item_name: Callable[[str], str] = lambda _key: ""
         self._shown_payouts: Optional[list] = None
-        self._colors = _FALLBACK_COLORS
+        self._colors = FALLBACK_COLORS
 
         self._wallet_caption, self._wallet = _secondary(), _PlainLabel(DASH)
         self._wallet.setObjectName(WALLET_NAME)
@@ -681,7 +597,7 @@ class EarningsSection(QWidget):
         controls = QWidget()
         rows = StripBox(controls)
         rows.setContentsMargins(0, 0, 0, 0)
-        rows.setSpacing(8)
+        rows.setSpacing(CARD_GAP)
         rows.addLayout(wallet)
         rows.addWidget(card)
         rows.addLayout(tiles)
@@ -690,49 +606,36 @@ class EarningsSection(QWidget):
 
         self.tree = MoneyTimeline()
         # The gear's, the shortest name first (as they are in English).
-        self.options = QFrame()
-        self.options.setObjectName(OPTIONS_NAME)
+        self.options = Card(ruled=True)
         self.options.hide()
         self._lies = False                  # in landscape
         self._ticks = self.net_per_hour, self.auto_start, self.track_missions = [
-            EndTick(lined=bool(place)) for place in range(3)]
-        lines = QVBoxLayout(self.options)
-        lines.setContentsMargins(10, 1, 10, 1)
-        lines.setSpacing(0)
+            EndTick() for _place in range(3)]
         for tick in self._ticks:
-            lines.addWidget(tick)
+            self.options.box.addWidget(tick)
         self.auto_start.toggled.connect(
             lambda on: self._save_option(AppSettings.set_sco_earnings_auto_start, on))
         self.track_missions.toggled.connect(
             lambda on: self._save_option(AppSettings.set_sco_earnings_missions, on))
         self.net_per_hour.toggled.connect(
             lambda on: self._save_option(AppSettings.set_sco_earnings_net_per_hour, on))
-        self.button = QPushButton()
-        self.button.setObjectName(BUTTON_NAME)
-        self.button.setCursor(Qt.CursorShape.PointingHandCursor)
+        self.button = main_button()
         self.button.clicked.connect(self._on_pressed)
-        self.gear = QPushButton()
-        self.gear.setObjectName(GEAR_NAME)
-        self.gear.setCheckable(True)
-        self.gear.setCursor(Qt.CursorShape.PointingHandCursor)
-        self.gear.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Ignored)
-        keep_sizes(self.gear, width=30)
+        self.gear = GearButton()
         self.gear.toggled.connect(self._show_options)
-        self._button_line = QHBoxLayout()
-        self._button_line.setSpacing(6)
-        self._button_line.addWidget(self.button, 1)
-        self._button_line.addWidget(self.gear)
+        self._button_line = foot(self.button, self.gear)
 
         layout = StripBox(self)
-        layout.setContentsMargins(0, 4, 0, 0)
-        layout.setSpacing(6)
-        self._panes = Panes(controls, self.tree, gap=6)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(CARD_GAP)
+        self._panes = Panes(controls, self.tree, gap=CARD_GAP)
         layout.addWidget(self._panes, 1)
         layout.addWidget(self.options)
         layout.addLayout(self._button_line)
-        for widget in (self.button, self.gear, self.tree, *self._ticks,
-                       *self._list_buttons.values()):
-            widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)       # #523
+        place_on_tablet(AT_MAIN, self._missions, self._switch)
+        place_on_tablet(AT_SIDE, self.options)
+        place_on_tablet(AT_FOOT, self._button_line)
+        self.tree.setFocusPolicy(Qt.FocusPolicy.NoFocus)        # #523
         self.refresh_options()
         self.retranslate_ui()
 
@@ -893,6 +796,7 @@ class EarningsSection(QWidget):
     def _draw_button(self) -> None:
         self.button.setText(tr(
             "sco.earnings_stop" if self._running else "sco.earnings_start"))
+        self.button.tablet_icon = "stop" if self._running else "start"
         # Without telemetry there is nothing to count, but a session can still be ended.
         self.button.setEnabled(self._running or self._status != STATUS_OFF)
         look = (self._running, self.button.isEnabled(), self._colors, scale_of(self))
@@ -912,12 +816,6 @@ class EarningsSection(QWidget):
         self.button.setIcon(QIcon(_picture(
             shape, size, colors.accent if self.button.isEnabled() else colors.secondary)))
         self.button.setIconSize(QSize(size, size))
-        size = round(self.GEAR_SIZE * scale)
-        gear = QIcon(_picture(icon_path("readings"), size, colors.accent, 24, 1.8))
-        gear.addPixmap(_picture(icon_path("readings"), size, colors.background, 24, 1.8),
-                       state=QIcon.State.On)
-        self.gear.setIcon(gear)
-        self.gear.setIconSize(QSize(size, size))
 
     def show_list(self, name: str) -> None:
         """One of the two ``LISTS``. The tab opens on what was earned."""
@@ -969,8 +867,6 @@ class EarningsSection(QWidget):
         self._colors = colors
         self.graph.set_colors(colors)
         self.tree.set_colors(colors)
-        for tick in self._ticks:
-            tick.set_colors(colors)
         self.set_scale(scale_of(self))
 
     def retranslate_ui(self) -> None:
