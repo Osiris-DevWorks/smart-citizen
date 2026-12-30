@@ -444,7 +444,9 @@ class UexShopDataWorker(QThread):
     """Load the SCO Item Finder's shop data (``src/utils/uex_shops.py``):
     the cached copy when it is under 12 hours old, otherwise a fresh one
     from UEX, falling back to the cached copy when UEX can't be reached.
-    The cache read and the download both stay off the GUI thread."""
+    The cache read and the download both stay off the GUI thread. Stops
+    between requests, and before the cache is written, on
+    ``requestInterruption``."""
 
     # (ShopData or None, error text: "" when nothing went wrong)
     finished = pyqtSignal(object, str)
@@ -460,7 +462,7 @@ class UexShopDataWorker(QThread):
         try:
             data, error = load_shop_data(
                 self._cache_path, default_opener(f"SmartCitizen/{get_version()}"),
-                force=self._force)
+                force=self._force, should_stop=self.isInterruptionRequested)
         except Exception as e:  # never let the finder take the app down
             logger.exception(f"UEX shop data load failed: {e}")
             data, error = None, str(e)
@@ -496,7 +498,8 @@ class UexCommodityDataWorker(QThread):
     """Load the SCO Commodity tab's prices (``src/utils/uex_commodities.py``,
     #630): the cached copy when it is under an hour old (unless *force*, the
     tab's Refresh), otherwise a fresh one from UEX, falling back to the cached
-    copy when UEX can't be reached. Always emits ``finished`` once."""
+    copy when UEX can't be reached. Stops as ``UexShopDataWorker`` does.
+    Always emits ``finished`` once."""
 
     # (CommodityData or None, error text: "" when nothing went wrong)
     finished = pyqtSignal(object, str)
@@ -513,7 +516,7 @@ class UexCommodityDataWorker(QThread):
         try:
             data, error = load_commodity_data(
                 self._cache_path, default_opener(f"SmartCitizen/{get_version()}"),
-                force=self._force)
+                force=self._force, should_stop=self.isInterruptionRequested)
         except Exception as e:  # never let the tab take the app down
             logger.exception(f"UEX commodity data load failed: {e}")
             data, error = None, str(e)

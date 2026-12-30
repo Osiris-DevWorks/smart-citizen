@@ -11,6 +11,9 @@ way. A thread with no parent, as every other worker is, ends with the process.
 
 ``TestTheProcessExits`` closes a real window in a process of its own, which
 the abort needs (it takes the whole process down), and reads its exit code.
+The workers that ask a website for the overlay are held there too: closing
+waited for their answers with the window on the screen (#801).
+``TestTheWebWorkersAreAskedToStop`` covers how they are asked and waited for.
 ``TestAnAnswerDuringTheClose``: Qt still delivers an answer queued before the
 window closed. ``TestNoWorkerHasAQtParent`` keeps the parent out of every
 worker, a new one included.
@@ -30,8 +33,11 @@ import pytest
 from PyQt6.QtCore import Qt
 
 import src.gui.main_window as main_window
+from src.gui import workers
 from src.gui.main_window import MainWindow
+from src.utils import uex_shops
 from src.utils.app_updater import AppUpdateDownloadWorker
+from src.utils.settings import AppSettings
 
 pytestmark = pytest.mark.regression
 
@@ -59,6 +65,24 @@ _THREADS = {
 }
 
 
+def _web_worker(attr: str, build) -> tuple:
+    def start(window):
+        setattr(window, attr, build(AppSettings.get_user_data_dir() / f"{attr}.json"))
+        getattr(window, attr).start()
+    return start, lambda window: getattr(window, attr)
+
+
+# And each that asks a website for the overlay.
+_WEB_THREADS = {
+    "shops": _web_worker("_uex_shop_worker", workers.UexShopDataWorker),
+    "prices": _web_worker("_uex_commodity_worker", workers.UexCommodityDataWorker),
+    "distances": _web_worker("_uex_distance_worker",
+                             lambda path: workers.UexDistanceWorker(path, {(1, 2)})),
+    "hangar": _web_worker("_hangar_worker", workers.ExecHangarTimingWorker),
+}
+_THREADS.update(_WEB_THREADS)
+
+
 def _close_during(folder: str, *names: str) -> None:
     """Runs in the child process (see ``_run``): the end of ``main()`` on a
     real window, closed once each named thread is inside its blocking call."""
@@ -67,8 +91,7 @@ def _close_during(folder: str, *names: str) -> None:
     from PyQt6.QtCore import QTimer
     from PyQt6.QtWidgets import QApplication
 
-    from src.utils import install_scanner
-    from src.utils.settings import AppSettings
+    from src.utils import exec_hangar, install_scanner
     from tests.gui_window import build_main_window
 
     held = []
@@ -77,7 +100,8 @@ def _close_during(folder: str, *names: str) -> None:
         held.append(args)
         time.sleep(_HELD_S)
 
-    urllib.request.urlopen = hold   # no request leaves this process
+    for module in (urllib.request, uex_shops, exec_hangar):
+        module.urlopen = hold       # no request leaves this process
     install_scanner.scan_installs = hold
     AppSettings.get_test_webhook_url = staticmethod(lambda: "https://example.invalid/hook")
 
@@ -115,8 +139,8 @@ def _run(tmp_path, *names: str) -> subprocess.CompletedProcess:
 
 @pytest.mark.integration
 class TestTheProcessExits:
-    @pytest.mark.parametrize("names", [("check",), ("download", "scan", "post")],
-                             ids=" ".join)
+    @pytest.mark.parametrize(
+        "names", [("check",), ("download", "scan", "post"), tuple(_WEB_THREADS)], ids=" ".join)
     def test_a_close_meanwhile_exits_with_0_and_does_not_wait(self, tmp_path, names):
         run = _run(tmp_path, *names)
         output = run.stdout + run.stderr
@@ -210,6 +234,66 @@ class TestAnUpdatesDownloadIsAskedToStop:
             worker.wait()
         assert list(tmp_path.iterdir()) == []
         assert finished == [] and len(failed) == 1
+
+
+class TestTheWebWorkersAreAskedToStop:
+    def test_closing_asks_every_one_and_does_not_wait_yet(self):
+        me = MagicMock()
+        me._WORKERS_STOPPED_ON_CLOSE = ()
+        me._WEB_WORKERS = MainWindow._WEB_WORKERS
+        me._hangar_worker = None
+        MainWindow._request_stops_for_close(me)
+        for attr in set(MainWindow._WEB_WORKERS) - {"_hangar_worker"}:
+            getattr(me, attr).requestInterruption.assert_called_once_with()
+            getattr(me, attr).wait.assert_not_called()
+
+    def test_they_share_one_short_wait_with_the_window_hidden(self):
+        me = MagicMock()
+        me._WEB_WORKERS = ("late", "none", "ended", "later")
+        me.none = None
+        me.ended.isRunning.return_value = False
+        me.late.wait.side_effect = lambda ms: time.sleep(ms / 1000)   # None: still running
+        MainWindow._wait_for_web_workers(me, 50)
+        order = [name for name, *_ in me.mock_calls if name == "hide" or name.endswith(".wait")]
+        assert order == ["hide", "late.wait", "later.wait"]
+        assert 0 < me.late.wait.call_args.args[0] <= 50
+        me.later.wait.assert_called_once_with(0)
+        me.ended.wait.assert_not_called()
+
+    def test_with_none_running_the_window_is_left_alone(self):
+        me = MagicMock()
+        me._WEB_WORKERS = ("ended",)
+        me.ended.isRunning.return_value = False
+        MainWindow._wait_for_web_workers(me)
+        me.hide.assert_not_called()
+
+    @pytest.mark.parametrize("build", [workers.UexShopDataWorker, workers.UexCommodityDataWorker])
+    def test_a_price_load_asked_to_stop_sends_no_further_request(
+            self, tmp_path, monkeypatch, build):
+        """The real worker on a real thread, asked during its first request."""
+        asked, answer = [], threading.Event()
+        first = threading.Event()
+
+        def opener(url):
+            asked.append(url)
+            first.set()
+            answer.wait(10)
+            return b'{"status": "ok", "data": []}'
+
+        monkeypatch.setattr(uex_shops, "default_opener", lambda user_agent: opener)
+        worker = build(tmp_path / "prices.json")
+        finished = []
+        worker.finished.connect(lambda *result: finished.append(result),
+                                Qt.ConnectionType.DirectConnection)
+        worker.start()
+        try:
+            assert first.wait(10)
+            worker.requestInterruption()
+        finally:
+            answer.set()
+            assert worker.wait(10_000)
+        assert len(asked) == 1 and finished == [(None, "")]
+        assert list(tmp_path.iterdir()) == []
 
 
 # ── The drift guard ──────────────────────────────────────────────────────────

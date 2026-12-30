@@ -326,3 +326,18 @@ def test_nearest_first_puts_your_place_first_then_by_gm_then_the_unknown():
         match.locations, here, pending)]
     # (with no distance either way, cheapest first).
     assert rows[-2:] == [(278, uex_shops.PENDING), (316, uex_shops.UNKNOWN)]
+
+
+@pytest.mark.parametrize("sent", [0, 3, 5])
+def test_asked_to_stop_it_sends_no_further_request_and_keeps_the_cache(tmp_path, caplog, sent):
+    """Before the first request, part way, and after the last."""
+    cache = tmp_path / "uex_shops.json"
+    load_shop_data(cache, _opener([]), now=NOW)
+    before, asked = cache.read_bytes(), []
+    caplog.clear()
+    data, error = load_shop_data(cache, _opener(asked), force=True, now=NOW + 1,
+                                 should_stop=lambda: len(asked) >= sent)
+    assert len(asked) == sent
+    assert (data.fetched_at, error) == (NOW, "")
+    assert cache.read_bytes() == before and list(tmp_path.iterdir()) == [cache]
+    assert caplog.records == []     # nothing failed
