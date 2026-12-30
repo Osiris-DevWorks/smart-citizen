@@ -147,15 +147,15 @@ def test_the_gear_opens_the_settings_over_the_button(section):
     section.resize(324, 700)
     section.show()
     section.show_earnings(STATUS_LIVE, BUSY)
-    switches = section.net_per_hour, section.auto_start, section.track_missions
+    ticks = section.net_per_hour, section.auto_start, section.track_missions
     assert not section.options.isVisible() and section.gear.toolTip() == "Settings"
     room = section.tree.height()
     section.gear.click()
     assert pump_until(lambda: section.tree.height() < room)
-    tops = [box.mapTo(section, QPoint(0, 0)).y() for box in switches]
+    tops = [box.mapTo(section, QPoint(0, 0)).y() for box in ticks]
     assert tops == sorted(tops) and tops[-1] < section.button.y()
     assert section.gear.height() == section.button.height()
-    # All of the line is the switch, which moves and lights up.
+    # All of the line ticks the box at its end.
     box = section.net_per_hour
     off = box.grab().toImage()
     QTest.mouseClick(box, Qt.MouseButton.LeftButton, pos=box.rect().center())
@@ -166,7 +166,7 @@ def test_the_gear_opens_the_settings_over_the_button(section):
     QTest.mousePress(box, Qt.MouseButton.LeftButton)        # let go of beside it is no click
     QTest.mouseRelease(box, Qt.MouseButton.LeftButton, pos=QPoint(-20, 5))
     assert not box.isChecked()
-    longest = switches[-1]                      # goes on in a second line where it has to
+    longest = ticks[-1]                      # goes on in a second line where it has to
     line = longest.sizeHint()
     assert longest.heightForWidth(line.width() - 9) > line.height()
     section.gear.click()
