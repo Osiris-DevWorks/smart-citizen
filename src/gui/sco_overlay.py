@@ -1386,6 +1386,14 @@ def drawer_panel_style(colors: OverlayColors, alpha: int = DRAWER_ALPHA) -> str:
                 background: {colors.accent}; color: {colors.background};
                 border-color: {colors.accent}; {colors.heading_css()}
             }}
+            QPushButton#scoPick:checked, QPushButton#scoPick:checked:hover {{
+                background: {colors.accent}; color: {colors.background};
+                border-color: {colors.accent};      /* bold would be cut: no more room for it */
+            }}
+            QPushButton#scoPick:checked:disabled {{
+                background: {_rgba(colors.secondary, 60)}; color: {colors.secondary};
+                border-color: {colors.secondary};
+            }}
             QCheckBox::indicator, QListWidget::indicator, QTreeWidget::indicator {{
                 width: 10px; height: 10px; border: 1px solid {colors.text};
                 background: transparent;
