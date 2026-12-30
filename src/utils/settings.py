@@ -977,7 +977,7 @@ class AppSettings:
     # drawer and its detached tabs on the game's screen. Text, icons and outlines stay solid. 70 is close to the fixed
     # look before the slider (sco_overlay.DRAWER_ALPHA, 184 of 255).
     SCO_PANEL_OPACITY = "sco/panel_opacity"
-    SCO_PANEL_OPACITY_MIN = 20
+    SCO_PANEL_OPACITY_MIN = 0
     SCO_PANEL_OPACITY_MAX = 100
     SCO_PANEL_OPACITY_STEP = 5
     SCO_PANEL_OPACITY_DEFAULT = 70

@@ -34,7 +34,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.sco_cards import (
-    AT_FOOT, AT_MAIN, AT_SIDE, BARE, CARD_ALPHA, CARD_GAP, Card, EndTick, GearButton, foot,
+    AT_FOOT, AT_MAIN, AT_SIDE, BARE, CARD_ALPHA, CARD_GAP, Card, EndTick, GearButton, faded, foot,
     main_button, place_on_tablet, rgba, tint,
 )
 from src.gui.sco_landscape import Columns, Squeeze, Strip
@@ -154,9 +154,10 @@ def _picture(shape: QPainterPath, size: int, color: str) -> QPixmap:
 
 def earnings_style(colors) -> str:
     """The tab's own look, on top of the telemetry tabs'."""
+    card = rgba(colors.secondary, faded(colors, CARD_ALPHA))
     tiles = "".join(f"""
         QFrame[tile="{name}"] {{
-            background: {rgba(colors.secondary, CARD_ALPHA)}; border: none; border-radius: 5px;
+            background: {card}; border: none; border-radius: 5px;
             border-bottom: 2px solid {color};
         }}
         QFrame[tile="{name}"][waits="true"] {{ border-bottom-color: {rgba(color, 60)}; }}
@@ -168,12 +169,13 @@ def earnings_style(colors) -> str:
                   for way, pair in NET_COLORS.items())
     return section_style(colors) + tiles + net + f"""
         QFrame[tile="{MISSIONS_BOX}"] {{
-            background: {rgba(colors.secondary, CARD_ALPHA)}; border: none; border-radius: 5px;
+            background: {card}; border: none; border-radius: 5px;
             border-bottom: 2px solid {colors.accent};
         }}
         QFrame#{CARD_NAME} {{
             background: qlineargradient(x1:0, y1:0, x2:1, y2:1,
-                stop:0 {rgba(colors.accent, 60)}, stop:1 {rgba(colors.accent, 12)});
+                stop:0 {rgba(colors.accent, faded(colors, 60))},
+                stop:1 {rgba(colors.accent, faded(colors, 12))});
             border: 1px solid {rgba(colors.accent, 150)}; border-radius: 8px;
         }}
         QLabel#{WALLET_NAME} {{ font-size: 18px; font-weight: bold; }}

@@ -431,6 +431,16 @@ class DrawerSizeControls(QObject):
                 slider.blockSignals(False)
         self._show()
 
+    def follow(self, other: "DrawerSizeControls") -> None:
+        """Go to where the other tab's sliders are as they move, with nothing
+        announced or saved, but for one that is held."""
+        for mine, theirs in ((self.height, other.height), (self.width, other.width)):
+            if not mine.isSliderDown():
+                mine.blockSignals(True)
+                mine.setValue(theirs.value())
+                mine.blockSignals(False)
+        self._show()
+
     def set_enabled(self, on: bool) -> None:
         self._enabled = on
         for widget in (self.height, self.height_value, self.width, self.width_value):
@@ -491,6 +501,10 @@ class DrawerSizeControls(QObject):
         self.saved.emit()
 
 
+# How long a drag of Transparency rests before it is saved with the button still down.
+DRAG_RESTS_MS = 400
+
+
 class TransparencySlider(SettingSlider):
     """The Transparency slider (#634), in steps of
     ``AppSettings.SCO_PANEL_OPACITY_STEP``. It says how see-through the drawer
@@ -501,6 +515,18 @@ class TransparencySlider(SettingSlider):
         super().__init__(100 - AppSettings.SCO_PANEL_OPACITY_MAX,
                          100 - AppSettings.SCO_PANEL_OPACITY_MIN,
                          AppSettings.SCO_PANEL_OPACITY_STEP, parent)
+        # A drag that rests is saved as it is, let go or not: the game can take the
+        # mouse, and the button's release with it, and nothing was saved then.
+        self._rests = QTimer(self)
+        self._rests.setSingleShot(True)
+        self._rests.setInterval(DRAG_RESTS_MS)
+        self._rests.timeout.connect(self.settled)
+        self.stepped.connect(self._on_stepped)
+        self.settled.connect(self._rests.stop)
+
+    def _on_stepped(self) -> None:
+        if self.isSliderDown():
+            self._rests.start()
 
     def opacity(self) -> int:
         """How solid the drawer is here, in percent, as the setting keeps it."""
@@ -508,6 +534,16 @@ class TransparencySlider(SettingSlider):
 
     def set_opacity(self, percent: int) -> None:
         self.setValue(100 - percent)
+
+    def follow(self, percent: int) -> bool:
+        """Go to where the other tab's slider is, with nothing announced or
+        saved, unless this one is held. Whether it moved."""
+        if self.isSliderDown() or percent == self.opacity():
+            return False
+        self.blockSignals(True)
+        self.set_opacity(percent)
+        self.blockSignals(False)
+        return True
 
 
 class ReadingsDialog(QDialog):
@@ -1413,8 +1449,8 @@ class OverlayTab(QWidget):
         self._transparency_slider = TransparencySlider()
         self._transparency_slider.setFixedWidth(TRANSPARENCY_SLIDER_WIDTH)
         self._transparency_slider.set_opacity(AppSettings.get_sco_panel_opacity())
-        self._transparency_slider.valueChanged.connect(self._on_transparency_moved)
-        self._transparency_slider.sliderReleased.connect(self._save_opacity)
+        self._transparency_slider.stepped.connect(self._on_transparency_moved)
+        self._transparency_slider.settled.connect(self._save_opacity)
         self._transparency_value = QLabel()
         _add_setting(settings, 0, self._size_label, self._size_combo, self._transparency_label,
                      self._transparency_slider, self._transparency_value)
@@ -1631,16 +1667,25 @@ class OverlayTab(QWidget):
         self._transparency_value.setText(tr("overlay.panel_opacity_value", percent=percent))
 
     def _on_transparency_moved(self, percent: int) -> None:
-        """Show and apply each step at once; save once a drag is let go (a
-        key press, a wheel step or a groove click saves at once)."""
-        opacity = 100 - percent
-        if opacity != AppSettings.clamp_sco_panel_opacity(opacity):
-            return                              # TransparencySlider snaps it next
+        """Show and apply each step at once. It is saved as the slider settles."""
         self._show_transparency(percent)
-        self.refresh_picture()
-        self.panel_opacity_changed.emit(opacity)
-        if not self._transparency_slider.isSliderDown():
-            self._save_opacity()
+        self._fade_pictures()
+        self.panel_opacity_changed.emit(self._transparency_slider.opacity())
+
+    def show_opacity(self, percent: int) -> None:
+        """The slider on the drawer's Settings tab moves: this one goes with it."""
+        if self._transparency_slider.follow(percent):
+            self._show_transparency(self._transparency_slider.value())
+            self._fade_pictures()
+
+    def _fade_pictures(self) -> None:
+        """What the drawer lies on in the picture goes with each step. Its cards wait until
+        the slider rests: a real drawer styles all it has for them."""
+        opacity, pictures = self._transparency_slider.opacity(), [self._picture]
+        if self._big_picture is not None and self._big_picture.isVisible():
+            pictures.append(self._big_picture.picture)
+        if any([picture.show_opacity(opacity) for picture in pictures]):
+            self.refresh_picture_soon()
 
     def _save_opacity(self) -> None:
         AppSettings.set_sco_panel_opacity(self._transparency_slider.opacity())

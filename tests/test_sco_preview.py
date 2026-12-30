@@ -442,6 +442,13 @@ class TestThePicture:
         for percent in (30, 45, 60):
             tab._transparency_slider.set_opacity(percent)
         assert styled == []
+        # Over 80% its cards fade too, which waits until the slider rests.
+        tab._transparency_slider.set_opacity(5)
+        assert styled == [] and tab._picture._opacity == 5
+        tab._picture_later.stop()
+        tab._draw_late_picture()
+        assert styled
+        styled.clear()
         tab._theme_combo.setCurrentIndex(tab._theme_combo.findData("drake"))
         assert styled
 

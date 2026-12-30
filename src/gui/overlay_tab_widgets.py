@@ -11,6 +11,7 @@ on as it comes, which is drawn here: nobody waits for that one at a start.
 from __future__ import annotations
 
 import math
+from dataclasses import replace
 from typing import Iterable, Optional
 
 import segno
@@ -30,11 +31,12 @@ from src.gui.sco_overlay import (
     ALERT_COLOR, ALERT_TEXT_SCALE, BOTTOM, DEFAULT_OVERLAY_COLORS, LABEL_SIZE_SCALE, LAST_TABS,
     GROUP_STEP, LAYOUTS_TAB, LEFT, MINERALS, MINERALS_MODES, PANEL_EDGE, RIGHT, SALVAGE,
     SAMPLE_SIGNATURE, SECTION_ICONS, SETTINGS_TAB, TOP, DrawerSize, LastScan, OverlayColors,
-    SectionTabBar, drawer_edge, drawer_panel_style, format_matches, kind_name, panel_alpha,
+    SectionTabBar, cards_shown, drawer_edge, drawer_panel_style, format_matches, kind_name,
+    panel_alpha,
 )
 from src.gui.sco_cards import (
     CARD_ALPHA, CARD_EDGE, CARD_GAP, CARD_RADIUS, CARD_SIDE, LINE, MAIN_HEIGHT, ROW, draw_tick,
-    tint,
+    faded, tint,
 )
 from src.gui.sco_preview import PictureDrawer
 from src.gui.sco_scale import draw_arrow, sub_tab_row
@@ -250,7 +252,7 @@ class ScreenPicture(QWidget):
             undocked = in_tab and MINERALS not in self._tabs
             self.real.set_up(
                 tabs=self._tabs, position=position, size=drawer_size,
-                colors=OverlayColors.for_theme(theme),
+                colors=self._colors(),
                 decoder=decoder, in_tab=in_tab, undocked=undocked, watched=self._watched,
                 alerts=self._alerts, telemetry=telemetry, controls=controls)
             if self._drawer and self._open_tab:
@@ -258,6 +260,17 @@ class ScreenPicture(QWidget):
             if undocked:
                 self._window = self.real.window_of(MINERALS, self._sharp())
         self.update()
+
+    def show_opacity(self, opacity: int) -> bool:
+        """Transparency alone moved. Gives whether a real drawer has other cards now."""
+        self._opacity = opacity
+        self.update()
+        return self.real is not None and self.real.colors != self._colors()
+
+    def _colors(self) -> OverlayColors:
+        """The overlay's, with as much of the cards as Transparency leaves."""
+        return replace(OverlayColors.for_theme(self._theme),
+                       cards=cards_shown(panel_alpha(self._opacity)))
 
     def wants_real(self) -> bool:
         """Whether it shows something that only a real drawer can paint."""
@@ -497,7 +510,7 @@ class ScreenPicture(QWidget):
     def _real_drawer(self, edge: str, screen_height: float) -> QPixmap:
         """The drawer at its real size, open on its tab or closed. The tabs are
         painted by the drawer's own tab bar, so they look as they do in game."""
-        colors, bar = OverlayColors.for_theme(self._theme), self._bar
+        colors, bar = self._colors(), self._bar
         larger = self.TABS_LARGER if self._is_on_page() else 1
         bar.colors, bar.alpha = colors, panel_alpha(self._opacity)
         bar.set_edge(edge)
@@ -659,7 +672,7 @@ class ScreenPicture(QWidget):
     @staticmethod
     def _draw_card(p: QPainter, colors: OverlayColors, box: QRectF) -> None:
         p.setPen(Qt.PenStyle.NoPen)
-        p.setBrush(tint(colors.secondary, CARD_ALPHA))
+        p.setBrush(tint(colors.secondary, faded(colors, CARD_ALPHA)))
         p.drawRoundedRect(box, CARD_RADIUS, CARD_RADIUS)
         p.setBrush(Qt.BrushStyle.NoBrush)
 

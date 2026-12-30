@@ -271,8 +271,8 @@ class SettingsPage(QWidget):
         group.add_line(*self._pick("theme_not_in_ship", sco_themes.NOT_IN_SHIP_CHOICES,
                                    AppSettings.set_sco_theme_not_in_ship, overlay_theme_name))
         self.transparency = TransparencySlider()
-        self.transparency.valueChanged.connect(self._on_transparency_moved)
-        self.transparency.sliderReleased.connect(self._save_opacity)
+        self.transparency.stepped.connect(self._on_transparency_moved)
+        self.transparency.settled.connect(self._save_opacity)
         self._percent = SizeValue()
         group.add_line(self._label("transparency"), self._beside(self.transparency, self._percent))
         group.add_line(*self._pick(
@@ -471,14 +471,13 @@ class SettingsPage(QWidget):
         self._save(lambda value: AppSettings.set_sco_option(name, value), on)
 
     def _on_transparency_moved(self, _percent: int) -> None:
-        opacity = self.transparency.opacity()
-        if opacity != AppSettings.clamp_sco_panel_opacity(opacity):
-            return                              # TransparencySlider snaps it next
         self._show_percent()
-        self.opacity_moved.emit(opacity)
-        # A click beside the handle moves it with no drag, so nothing is let go.
-        if not self.transparency.isSliderDown():
-            self._save_opacity()
+        self.opacity_moved.emit(self.transparency.opacity())
+
+    def show_opacity(self, percent: int) -> None:
+        """The Overlay tab's slider moves: this one goes with it."""
+        if self.transparency.follow(percent):
+            self._show_percent()
 
     def _save_opacity(self) -> None:
         self._save(AppSettings.set_sco_panel_opacity, self.transparency.opacity())

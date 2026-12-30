@@ -56,7 +56,7 @@ import wave
 from array import array
 from collections import deque
 from ctypes import wintypes
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import datetime
 from functools import partial
 from pathlib import Path
@@ -82,7 +82,7 @@ from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, running_ga
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_cards import (
     AT_BAR, AT_FOOT, AT_SLIM, CARD_GAP, CardBox, CardCombo, CardPage, CardTree, CellTickDelegate,
-    EndTick, EndTickDelegate, cards_style, main_button, place_on_tablet, rgba,
+    EndTick, EndTickDelegate, PanelFrame, cards_style, faded, main_button, place_on_tablet, rgba,
 )
 from src.gui.sco_order import OrderSection
 from src.gui.sco_cockpit import (
@@ -98,8 +98,8 @@ from src.gui.sco_landscape import (
     SHORT_LIST_WIDTH, Joined, Landscape, Lines, Room, Strip, beside, search_room,
 )
 from src.gui.sco_scale import (
-    DrawerTree, HeadedTree, ListColumns, StripBox, StripGrid, TreeColumns, heading_open,
-    is_heading, scale_of, set_colors_in, set_heading, sub_tab_row,
+    DrawerTree, HeadedTree, ListColumns, StripBox, StripGrid, TreeColumns, colors_of,
+    heading_open, is_heading, scale_of, set_colors_in, set_heading, sub_tab_row,
 )
 from src.gui.sco_telemetry import (
     STATUS_LIVE, STATUS_OFF, STATUS_WAITING, InfoSection, PlayerSection, ShipSection, info_icon,
@@ -328,6 +328,10 @@ TOOLTIP_MAX_MISSIONS = 12
 # The drawer and its detached tabs take the Overlay tab's Transparency
 # instead (panel_alpha, #634); the scan label keeps this.
 DRAWER_ALPHA = 184
+# The panel's alpha at which the cards on it begin to go as well (cards_shown), and how
+# long Transparency has to rest for them: the lists' are in the style sheet, which takes a
+# tenth of a second for the whole drawer.
+CARDS_FADE_FROM, CARDS_WAIT_MS = 51, 120
 # The open section's tab is inverted: filled solid with the accent colour,
 # its icon in the background colour, so it reads as the one selected.
 DRAWER_HANDLE_SELECTED_ALPHA = 255
@@ -389,6 +393,8 @@ class OverlayColors:
     maker_id: str = ""
     maker_name: str = ""
     logo: str = ""
+    # How much of the cards' tint Transparency leaves (cards_shown).
+    cards: float = 1.0
 
     @classmethod
     def from_theme(cls) -> "OverlayColors":
@@ -444,8 +450,23 @@ ODW_OVERLAY_COLORS = OverlayColors(*sco_themes.APP_THEME_COLORS["odw"])
 
 def panel_alpha(percent: int) -> int:
     """How solid the panels are (the Overlay tab's Transparency, as its setting
-    keeps it, in percent) as a colour's alpha, 0-255."""
-    return max(0, min(255, round(percent * 255 / 100)))
+    keeps it, in percent) as a colour's alpha, 1-255. Never 0: nobody sees 1, and
+    Windows sends a click on a pixel with none through to the game."""
+    return max(1, min(255, round(percent * 255 / 100)))
+
+
+def page_colors(page: QWidget) -> None:
+    """A tab that styles itself, in the colors of where it is now: in a solid window its
+    cards are solid too."""
+    apply = getattr(page, "apply_colors", None)
+    if apply is not None:
+        apply(colors_of(page))
+
+
+def cards_shown(alpha: int) -> float:
+    """How much of their tint the cards keep on a panel of *alpha* (panel_alpha): all of
+    it up to 80% Transparency, then less with each step, and none at 100%."""
+    return 0.0 if alpha <= 1 else min(1.0, alpha / CARDS_FADE_FROM)
 
 
 def scan_region_rect(screen_rect: QRect, area: ScanArea = DEFAULT_AREA) -> QRect:
@@ -870,7 +891,7 @@ class LastScan(QFrame):
         self._note.setText(f"{shown[0]:,}" if shown else "")
         self._note.setVisible(shown is not None and not self.roomy)
         lit = self._flash_left % 2 == 1         # the colors swapped, every size kept
-        ground = rgba(ALERT_COLOR, 235) if lit else rgba(c.accent, 18)
+        ground = rgba(ALERT_COLOR, 235) if lit else rgba(c.accent, faded(c, 18))
         self.setStyleSheet(scaled_css(
             f"QFrame#scoLastScan {{ background: {ground}; border-radius: 3px;"
             f" border: 1px solid {rgba(c.accent, 110)}; }}", scale)
@@ -1425,16 +1446,15 @@ SECTION_ICONS = {
 }
 
 
-def drawer_panel_style(colors: OverlayColors, alpha: int = DRAWER_ALPHA) -> str:
+def drawer_panel_style(colors: OverlayColors) -> str:
     """The drawer panel's look, for the ``QFrame#scoDrawerPanel`` that holds
-    the sections and everything in it: the theme's window colour at *alpha*
-    under an accent outline. A detached tab's window (#631) wears it too,
-    see-through on the game's screen and solid elsewhere. A maker theme's
+    the sections and everything in it: an accent outline round the fill that
+    ``PanelFrame`` paints. A detached tab's window (#631) wears it too. A maker theme's
     font (#715) is on the text tabs too, not only when checked."""
     tab_font = colors.heading_css() if colors.heading_font else ""
     return cards_style(colors) + f"""
             QFrame#scoDrawerPanel {{
-                background: {rgba(colors.background, alpha)};
+                background: transparent;
                 border: 1px solid {colors.accent};
             }}
             QLabel, QCheckBox {{ color: {colors.text}; background: transparent; }}
@@ -1825,6 +1845,10 @@ class BlueprintDrawer(QWidget):
         self._press_pin = PressPin(self)
         # The panel's fill alpha, the Overlay tab's Transparency (#634).
         self._alpha = DRAWER_ALPHA
+        self._cards_wait = QTimer(self)
+        self._cards_wait.setSingleShot(True)
+        self._cards_wait.setInterval(CARDS_WAIT_MS)
+        self._cards_wait.timeout.connect(lambda: self.apply_colors(self._colors))
 
         self._handle = SectionTabBar(self)
         self._handle.clicked.connect(self.open_section)
@@ -1841,8 +1865,7 @@ class BlueprintDrawer(QWidget):
         self._crafting = CraftingIndex()
         self._mineral_by_material: dict[str, MineralInfo] = {}
 
-        self._panel = QFrame(self)
-        self._panel.setObjectName("scoDrawerPanel")
+        self._panel = PanelFrame(self)
         self._panel.setFixedWidth(DRAWER_PANEL_WIDTH)
         self._banner = QLabel(self._panel)
         self._banner.setWordWrap(True)
@@ -2305,7 +2328,7 @@ class BlueprintDrawer(QWidget):
 
     def apply_colors(self, colors: OverlayColors) -> None:
         """Restyle the tab and panel, e.g. after the app theme changes."""
-        self._colors = colors
+        colors = self._colors = replace(colors, cards=self._cards_on(colors))
         for window in getattr(self, "_detached", {}).values():
             window.apply_colors(colors)
         self._handle.colors = colors
@@ -2313,7 +2336,8 @@ class BlueprintDrawer(QWidget):
         self._summary.set_colors(colors)
         self.last_scan.set_colors(colors)
         set_colors_in(self._panel, colors)
-        self._panel.setStyleSheet(drawer_panel_style(colors, self._alpha))
+        self._panel.setStyleSheet(drawer_panel_style(colors))
+        self._panel.set_fill(colors.background, self._alpha)
         for tree in self._mineral_columns.trees:
             for row in map(tree.topLevelItem, range(tree.topLevelItemCount())):
                 if is_heading(row):
@@ -2321,7 +2345,7 @@ class BlueprintDrawer(QWidget):
         if self._settings_page is not None:
             self._settings_page.apply_colors(colors)
         for section in (self._earnings, *self._fed_sections, *self._cockpit.values()):
-            section.apply_colors(colors)
+            section.apply_colors(colors_of(section))    # solid cards in a solid window
         if getattr(self, "_finder_tree", None) is not None:
             self._render_finder()   # the market lines' colours (#765)
 
@@ -2333,9 +2357,16 @@ class BlueprintDrawer(QWidget):
             return
         self._alpha = alpha
         self._handle.alpha = alpha
-        self.apply_colors(self._colors)
+        self._handle.update()
+        self._panel.set_fill(self._colors.background, alpha)
         for window in self._detached.values():
             window.set_alpha(alpha)
+        if self._cards_on(self._colors) != self._colors.cards:
+            self._cards_wait.start()
+
+    def _cards_on(self, _colors: OverlayColors) -> float:
+        """How much of the cards' tint shows here."""
+        return cards_shown(self._alpha)
 
     @staticmethod
     def _add_note(above: QWidget) -> QLabel:
@@ -2797,6 +2828,7 @@ class BlueprintDrawer(QWidget):
         if name == MINERALS:
             self.last_scan.set_roomy(False)
         self._sections.addWidget(page)
+        page_colors(page)
         self._landscape.take(name)
         window.deleteLater()
         if not self._detached:

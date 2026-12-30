@@ -278,6 +278,16 @@ def test_the_drawer_follows_transparency_while_it_is_dragged(window):
     slider.setSliderDown(True)
     slider.set_opacity(20)
     assert drawer._alpha < before and AppSettings.get_sco_panel_opacity() == 70
+    # The Overlay tab's goes with it, and this one with that.
+    tab = window.overlay_tab
+    assert tab._transparency_slider.value() == 80 and tab._transparency_value.text() == "80%"
+    slider.setSliderDown(False)
+    tab._transparency_slider.setSliderDown(True)
+    tab._transparency_slider.set_opacity(65)
+    assert slider.value() == 35 and drawer.settings_page._percent.text() == "35%"
+    drawer.settings_page.size_controls.width.setSliderDown(True)
+    drawer.settings_page.size_controls.width.setValue(480)
+    assert tab.size_controls.width.value() == 480
 
 
 def test_the_scan_areas_two_buttons(window):

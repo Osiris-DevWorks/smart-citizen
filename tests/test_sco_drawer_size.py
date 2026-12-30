@@ -351,9 +351,11 @@ def test_both_places_and_the_drawer_follow_each_other(tmp_path, monkeypatch):
         page = drawer.settings_page
         tab.size_controls.width.setSliderDown(True)
         tab.size_controls.width.setValue(440)
-        assert drawer._open_size == DrawerSize(440) and page.size_controls.width.value() == 340
+        assert drawer._open_size == DrawerSize(440) and DrawerSize.saved() == DrawerSize()
+        assert page.size_controls.width.value() == 440              # goes with it
+        assert page.size_controls.width_value.text() == "440 px"
         tab.size_controls.width.setSliderDown(False)
-        assert page.size_controls.width.value() == 440
+        assert page.size_controls.width.value() == DrawerSize.saved().width == 440
         page.size_controls.height.setValue(95)
         assert tab.size_controls.height.value() == 95
         assert tab.size_controls.height_value.text() == "95%"

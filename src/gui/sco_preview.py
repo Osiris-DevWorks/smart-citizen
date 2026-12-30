@@ -84,6 +84,10 @@ class PictureDrawer(BlueprintDrawer):
         # style the whole drawer again at each step of Transparency.
         self.set_panel_alpha(0)
 
+    def _cards_on(self, colors: OverlayColors) -> float:
+        """As it is told: its own panel has no ground to go by."""
+        return colors.cards
+
     def _dock(self) -> None:
         """Its size on a 1080p screen. It has no place on any."""
         tabs, edge = self._handle.size(), self.edge

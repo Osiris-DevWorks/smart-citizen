@@ -106,6 +106,14 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Transparency up to 100%",
+        "items": [
+            "Drag Transparency on the overlay's Settings tab: the overlay fades as you drag, and the slider on the app's Overlay tab moves with it.",
+            "Drag Overlay height and Overlay width: both tabs' sliders move together.",
+            "Set Transparency to 100%: the background and the cards are gone and the text stays sharp. A click there does not go through to the game.",
+        ],
+    },
+    {
         "title": "5.0.0: Cards in the overlay",
         "items": [
             "Start the overlay and open every tab: what belongs together is in a card of its own, with thin lines between its rows, and nothing is cut off.",

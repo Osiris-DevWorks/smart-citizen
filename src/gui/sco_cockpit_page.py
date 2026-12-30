@@ -134,7 +134,8 @@ class Look:
         self.accent, self.secondary = QColor(colors.accent), QColor(colors.secondary)
         self.light = self.background.lightnessF() > 0.55
         self.edge, self.soft, self.track = (
-            self.faint(self.secondary, much) for much in (0.35, 0.07, 0.22))
+            self.faint(self.secondary, much)
+            for much in (0.35, 0.07 * getattr(colors, "cards", 1.0), 0.22))
         self.ok, self.warn, self.bad, self.shield = (
             QColor(ON_LIGHT[color] if self.light else color)
             for color in (NOMINAL_COLOR, CAUTION_COLOR, WARNING_COLOR, SHIELD_COLOR))

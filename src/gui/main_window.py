@@ -10117,6 +10117,12 @@ class MainWindow(QMainWindow):
         Safe Citizen tabs', which follow it."""
         page.changed.connect(self._on_sco_settings_changed)
         page.opacity_moved.connect(self._apply_sco_panel_opacity)
+        # A slider goes with the other tab's as that is dragged, not only once it is let go.
+        tab = self.overlay_tab
+        page.opacity_moved.connect(tab.show_opacity)
+        tab.panel_opacity_changed.connect(page.show_opacity)
+        page.size_controls.moved.connect(lambda: tab.size_controls.follow(page.size_controls))
+        tab.size_controls.moved.connect(lambda: page.size_controls.follow(tab.size_controls))
         page.safe_citizen_changed.connect(self._on_sco_safe_citizen_changed)
         page.scan_area_requested.connect(self._set_sco_scan_area_from_drawer)
         page.scan_area_reset_requested.connect(self._reset_sco_scan_area)

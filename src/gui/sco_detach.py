@@ -26,6 +26,7 @@ from __future__ import annotations
 
 import logging
 from ctypes import wintypes
+from dataclasses import replace
 from typing import Optional
 
 from PyQt6 import sip
@@ -34,7 +35,7 @@ from PyQt6.QtGui import (
     QColor, QGuiApplication, QIcon, QPainter, QPainterPath, QPen, QPixmap, QScreen,
 )
 from PyQt6.QtWidgets import (
-    QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
+    QApplication, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
     QPushButton, QSizeGrip, QSizePolicy, QToolTip, QVBoxLayout, QWidget,
 )
 
@@ -43,11 +44,13 @@ from src.gui.sco_order import CLEAR_CONFIRM_MS
 from src.gui.sco_overlay import (
     _OVERLAY_FLAGS, DEFAULT_OVERLAY_COLORS, DRAWER_ALPHA, DRAWER_PANEL_WIDTH,
     HAND_BACK_CHECK_MS, HAND_BACK_WAIT_MS, WM_MOUSEACTIVATE, WM_MOUSELEAVE, WM_MOUSEMOVE,
-    DrawerSearch, OverlayColors, PressPin, _mouse_button_held, _polyline,
-    close_tooltips, drawer_panel_style, is_game_window, left_press_coming, set_click_through,
+    DrawerSearch, OverlayColors, PressPin, _mouse_button_held, _polyline, cards_shown,
+    close_tooltips, drawer_panel_style, is_game_window, left_press_coming, page_colors,
+    set_click_through,
 )
 from src.gui.sco_cards import (
-    CARD_GAP, LINE, CardBox, CardPage, RowDelegate, card_heading, foot, main_button, rgba,
+    CARD_GAP, LINE, CardBox, CardPage, PanelFrame, RowDelegate, card_heading, foot, main_button,
+    rgba,
 )
 from src.gui.sco_landscape import Lines, Room, Strip
 from src.gui.sco_scale import PageFit, StripBox, font_css, set_colors_in
@@ -418,8 +421,7 @@ class DetachedSectionWindow(QWidget):
         self._settle_timer.setInterval(SETTLE_MS)
         self._settle_timer.timeout.connect(self._settled)
 
-        self._frame = QFrame(self)
-        self._frame.setObjectName(PANEL_NAME)
+        self._frame = PanelFrame(self)
         self._hold_to_texts(True)
         # Scale tabs with window size when undocked, off until set_scaling.
         self._fit = PageFit(self, self._frame, page, self._restyle)
@@ -468,10 +470,11 @@ class DetachedSectionWindow(QWidget):
     def _restyle(self, scale: float) -> None:
         """The frame's look with everything in it drawn *scale* times as large
         as in the drawer (``PageFit``)."""
-        colors = self._colors
+        colors = self._colors = replace(
+            self._colors, cards=cards_shown(self._alpha if self.floating else SOLID_ALPHA))
         set_colors_in(self._frame, colors)
-        self._frame.setStyleSheet(font_css(scale) + scaled_css(drawer_panel_style(
-            colors, self._alpha if self.floating else SOLID_ALPHA), scale))
+        self._frame.setStyleSheet(font_css(scale) + scaled_css(drawer_panel_style(colors), scale))
+        self._fill_frame()
         self._title.setStyleSheet(scaled_css(
             f"color: {colors.accent}; {colors.heading_css()}", scale))
         self._word_full_screen()
@@ -515,7 +518,11 @@ class DetachedSectionWindow(QWidget):
         """The fill on the game's screen (the drawer's Transparency, #634).
         Off it the window stays solid."""
         self._alpha = alpha
-        self.apply_colors(self._colors)
+        self._fill_frame()
+
+    def _fill_frame(self) -> None:
+        self._frame.set_fill(self._colors.background,
+                             self._alpha if self.floating else SOLID_ALPHA)
 
     def retranslate_ui(self) -> None:
         title = tr(f"sco.section_{self.name}")
@@ -585,6 +592,7 @@ class DetachedSectionWindow(QWidget):
         self.setWindowFlags(_OVERLAY_FLAGS if floating else _WINDOW_FLAGS)
         self.setGeometry(rect)
         self.apply_colors(self._colors)
+        page_colors(self.page)
         if shown:
             self.show()
 

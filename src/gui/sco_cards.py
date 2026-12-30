@@ -23,7 +23,7 @@ from typing import Iterator, Optional, Union
 from PyQt6.QtCore import QEvent, QModelIndex, QPointF, QRect, QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPalette, QPen
 from PyQt6.QtWidgets import (
-    QAbstractButton, QAbstractItemView, QCheckBox, QGridLayout, QHBoxLayout, QLabel,
+    QAbstractButton, QAbstractItemView, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QLayout, QPushButton, QSizePolicy, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QWidget,
 )
 
@@ -80,6 +80,12 @@ def tint(color: str, alpha: int) -> QColor:
     return tinted
 
 
+def faded(colors, alpha: int) -> int:
+    """*alpha* of what a card is filled with, as much of it as Transparency leaves
+    (``OverlayColors.cards``)."""
+    return round(alpha * getattr(colors, "cards", 1.0))
+
+
 def rgba(color: str, alpha: int) -> str:
     """*color* at *alpha* (0-255), for a style sheet."""
     c = QColor(color)
@@ -93,14 +99,14 @@ def cards_style(colors) -> str:
             border: 1px solid {colors.accent}; border-radius: 4px;"""
     return f"""
         QListWidget, QTreeWidget {{
-            background: {rgba(colors.secondary, CARD_ALPHA)};
+            background: {rgba(colors.secondary, faded(colors, CARD_ALPHA))};
             border: none; border-radius: {CARD_RADIUS}px; padding: 4px 6px;
         }}
         QListWidget[{BARE}="true"], QTreeWidget[{BARE}="true"] {{
             background: transparent; border-radius: 0px; padding: 0px;
         }}
         QFrame#scoOrderCard {{
-            background: {rgba(colors.secondary, CARD_ALPHA)};
+            background: {rgba(colors.secondary, faded(colors, CARD_ALPHA))};
             border: none; border-radius: {CARD_RADIUS}px;
         }}
         QLabel#{HEAD_NAME} {{ color: {colors.accent}; {heading} }}
@@ -240,11 +246,11 @@ class CardBox(StripBox):
             painter.setBrush(Qt.BrushStyle.NoBrush)
         elif self.main:
             fill = QLinearGradient(QPointF(rect.topLeft()), QPointF(rect.bottomRight()))
-            fill.setColorAt(0, tint(colors.accent, MAIN_ALPHAS[0]))
-            fill.setColorAt(1, tint(colors.accent, MAIN_ALPHAS[1]))
+            for end, alpha in enumerate(MAIN_ALPHAS):
+                fill.setColorAt(end, tint(colors.accent, faded(colors, alpha)))
             painter.setBrush(fill)
         else:
-            painter.setBrush(tint(colors.secondary, CARD_ALPHA))
+            painter.setBrush(tint(colors.secondary, faded(colors, CARD_ALPHA)))
         painter.drawRoundedRect(QRectF(rect), CARD_RADIUS * scale, CARD_RADIUS * scale)
         for x, y, width in self.rules():
             painter.fillRect(x, y, width, max(1, round(scale)),
@@ -437,6 +443,30 @@ def lay_low(page: QWidget, on: bool) -> None:
         keep_sizes(button, min_height=0 if on else MAIN_HEIGHT)
         button.style().unpolish(button)
         button.style().polish(button)
+
+
+class PanelFrame(QFrame):
+    """What the drawer and a tab in a window of its own have everything in: the theme's
+    color under it, as see-through as Transparency says. It paints that itself. In the
+    style sheet each step of the slider styled every part in it again, which held up the
+    drawer for seconds."""
+
+    def __init__(self, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self.setObjectName("scoDrawerPanel")
+        self._fill = QColor(Qt.GlobalColor.transparent)
+
+    def set_fill(self, color: str, alpha: int) -> None:
+        fill = tint(color, alpha)
+        if fill != self._fill:
+            self._fill = fill
+            self.update()
+
+    def paintEvent(self, event):  # noqa: N802 (Qt's name)
+        painter = QPainter(self)
+        painter.fillRect(self.contentsRect(), self._fill)       # inside its outline
+        painter.end()
+        super().paintEvent(event)
 
 
 # -- tick boxes --------------------------------------------------------------------
@@ -699,7 +729,8 @@ class CardTree(DrawerTree):
         painter = QPainter(self.viewport())
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(tint(colors_of(self).secondary, CARD_ALPHA))
+        colors = colors_of(self)
+        painter.setBrush(tint(colors.secondary, faded(colors, CARD_ALPHA)))
         edge, radius = self._edge(), CARD_RADIUS * scale_of(self)
         for i in range(self.topLevelItemCount()):
             item = self.topLevelItem(i)
