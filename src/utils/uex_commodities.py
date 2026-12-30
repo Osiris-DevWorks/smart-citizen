@@ -84,6 +84,10 @@ SORT_NEAREST = "nearest"
 SORT_ROUTE = "route"
 SORT_MODES = (SORT_PRICE, SORT_NEAREST, SORT_ROUTE)
 SORT_BY_DISTANCE = (SORT_NEAREST, SORT_ROUTE)
+# The Prices view's own: A to Z by commodity, or by price or distance from you.
+# A price has one place, so it has no profit and no run to sort by.
+SORT_NAME = "name"
+PRICES_SORTS = (SORT_NAME, SORT_PRICE, SORT_NEAREST)
 # What the tab lists: the trade routes, or plain prices (where to buy and
 # sell each commodity, Amr 2026-12-19).
 VIEW_ROUTES = "routes"
@@ -527,10 +531,12 @@ def sell_listings(data: CommodityData, cid: int, filters: Filters, ship: Optiona
 
 
 def best_prices(data: CommodityData, cids: Optional[Iterable[int]], filters: Filters,
-                ship: Optional[Ship], *, buying: bool) -> list[tuple[str, Listing]]:
+                ship: Optional[Ship], here: Optional[int] = None,
+                distances: Optional[dict] = None, *, buying: bool) -> list[tuple[str, Listing]]:
     """Each commodity's cheapest place to buy (or best place to sell), as
-    (name, listing), A to Z by name: the Prices view over many commodities.
-    The filters apply; the sort does not."""
+    (name, listing): the Prices view over many commodities. A to Z by name,
+    or, as ``filters.sort`` has it, the best price first or the nearest to
+    *here* first, a distance not known yet last."""
     by_price = Filters(filters.system, filters.place, filters.stock, SORT_PRICE)
     rows = []
     for cid in (data.prices if cids is None else cids):
@@ -538,6 +544,11 @@ def best_prices(data: CommodityData, cids: Optional[Iterable[int]], filters: Fil
         if best:
             rows.append((data.commodities.get(cid, ""), best[0]))
     rows.sort(key=lambda row: row[0].casefold())
+    if filters.sort == SORT_PRICE:
+        rows.sort(key=lambda row: row[1].value if buying else -row[1].value)
+    elif filters.sort == SORT_NEAREST and here is not None:
+        rows.sort(key=lambda row: _nearest_key(
+            _distance(distances or {}, here, row[1].terminal.id)))
     return rows
 
 

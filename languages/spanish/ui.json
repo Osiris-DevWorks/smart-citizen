@@ -4656,7 +4656,19 @@
     },
     "finder_no_location": {
       "ht": "",
-      "at": "Indica «Estoy en» en la pestaña Mercancías, o marca «Activar la telemetría del juego», para ordenar por distancia."
+      "at": "Para ordenar por distancia, marca «Activar la telemetría del juego» o escribe dónde estás en el campo «Ubicación» de la pestaña Mercancías."
+    },
+    "finder_waiting": {
+      "ht": "",
+      "at": "Esperando al juego. Inicia Star Citizen para ordenar por distancia o escribe dónde estás en el campo «Ubicación» de la pestaña Mercancías."
+    },
+    "finder_no_shops_here": {
+      "ht": "",
+      "at": "No hay tiendas conocidas donde estás. Ve a una ciudad o estación para ordenar por distancia o escribe una en el campo «Ubicación» de la pestaña Mercancías."
+    },
+    "finder_no_telemetry": {
+      "ht": "",
+      "at": "La telemetría del juego está activada, pero no funciona. Mira la pestaña Superposición de Smart Citizen. También puedes escribir dónde estás en el campo «Ubicación» de la pestaña Mercancías."
     },
     "finder_from_game": {
       "ht": "",
@@ -4664,7 +4676,7 @@
     },
     "finder_from_here": {
       "ht": "",
-      "at": "Desde {place}, según «Estoy en»"
+      "at": "Desde {place}, según «Ubicación»"
     },
     "finder_here": {
       "ht": "",
@@ -4852,7 +4864,7 @@
     },
     "commodity_here": {
       "ht": "",
-      "at": "Estoy en"
+      "at": "Ubicación"
     },
     "commodity_here_placeholder": {
       "ht": "",
@@ -4876,11 +4888,11 @@
     },
     "commodity_telemetry": {
       "ht": "",
-      "at": "telemetría"
+      "at": "Autorrellenar"
     },
     "commodity_telemetry_tip": {
       "ht": "",
-      "at": "Rellenado con la telemetría del juego."
+      "at": "Rellenado con la telemetría del juego. Desmárcala, o escribe en el campo, para planificar con tus datos."
     },
     "commodity_hold_affordable": {
       "ht": "",
@@ -4949,6 +4961,14 @@
     "commodity_sort_price": {
       "ht": "",
       "at": "Beneficio"
+    },
+    "commodity_sort_name": {
+      "ht": "",
+      "at": "Nombre"
+    },
+    "commodity_sort_value": {
+      "ht": "",
+      "at": "Precio"
     },
     "commodity_sort_nearest": {
       "ht": "",

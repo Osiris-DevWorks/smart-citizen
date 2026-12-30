@@ -96,6 +96,16 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Plan ahead on the Commodity tab",
+        "items": [
+            "With telemetry on in game, type another place in Location: Auto fill unticks on that line only, and the trips are measured from there.",
+            "Tick Auto fill again: Location is back where you are in game. Untick it: your own place is back.",
+            "Pick Prices, then Name, Price and Trip: the list goes A to Z, by price, and nearest first. There is no Route column.",
+            "Click each Sort button on Routes and on Prices: the headings stay in place, and only the arrow moves. The distances say Gm.",
+            "Open Item Search with telemetry on and Star Citizen closed: the line under the sort says it is waiting for the game.",
+        ],
+    },
+    {
         "title": "5.0.0: Cards in the overlay",
         "items": [
             "Start the overlay and open every tab: what belongs together is in a card of its own, with thin lines between its rows, and nothing is cut off.",
@@ -342,8 +352,8 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "4.1.0: Overlay: nearest shops in Item Search (#652)",
         "items": [
-            "Open Item Search with Enable game telemetry off and I'm at empty: Nearest is greyed, and the line under it says how to set where you are.",
-            "Set I'm at on the Commodity tab to Area 18, back to Item Search: the line says From ... Area 18, from I'm at. Click Nearest.",
+            "Open Item Search with Enable game telemetry off and Location empty: Nearest is greyed, and the line under it says how to set where you are.",
+            "Set Location on the Commodity tab to Area 18, back to Item Search: the line says From ... Area 18, from Location. Click Nearest.",
             "Search P8-SC and open it: one list, nearest first. Area 18 shops say Here, others show Gm a moment later. Restart the app: Nearest is still picked.",
             "With telemetry on in game, land at another city: the line says from the game, and the list reorders around the new place.",
             "Click Cheapest: the list goes back to star systems, cheapest first. Search a ship on Nearest: Buy and Rent each list nearest first.",

@@ -4656,7 +4656,19 @@
     },
     "finder_no_location": {
       "ht": "",
-      "at": "Mesafeye göre sıralamak için Emtia sekmesinde \"Bulunduğum yer\" alanını doldurun ya da \"Oyun telemetrisini etkinleştir\" seçeneğini açın."
+      "at": "Mesafeye göre sıralamak için \"Oyun telemetrisini etkinleştir\" seçeneğini açın ya da Emtia sekmesindeki \"Konum\" alanına nerede olduğunuzu yazın."
+    },
+    "finder_waiting": {
+      "ht": "",
+      "at": "Oyun bekleniyor. Mesafeye göre sıralamak için Star Citizen'ı başlatın ya da Emtia sekmesindeki \"Konum\" alanına nerede olduğunuzu yazın."
+    },
+    "finder_no_shops_here": {
+      "ht": "",
+      "at": "Bulunduğunuz yerde bilinen bir mağaza yok. Mesafeye göre sıralamak için bir şehre veya istasyona gidin ya da Emtia sekmesindeki \"Konum\" alanına birini yazın."
+    },
+    "finder_no_telemetry": {
+      "ht": "",
+      "at": "Oyun telemetrisi açık ama çalışmıyor. Smart Citizen'ın Katman sekmesine bakın. Emtia sekmesindeki \"Konum\" alanına nerede olduğunuzu da yazabilirsiniz."
     },
     "finder_from_game": {
       "ht": "",
@@ -4664,7 +4676,7 @@
     },
     "finder_from_here": {
       "ht": "",
-      "at": "{place} konumundan, \"Bulunduğum yer\" alanından"
+      "at": "{place} konumundan, \"Konum\" alanından"
     },
     "finder_here": {
       "ht": "",
@@ -4852,7 +4864,7 @@
     },
     "commodity_here": {
       "ht": "",
-      "at": "Bulunduğum yer"
+      "at": "Konum"
     },
     "commodity_here_placeholder": {
       "ht": "",
@@ -4876,11 +4888,11 @@
     },
     "commodity_telemetry": {
       "ht": "",
-      "at": "telemetri"
+      "at": "Otomatik"
     },
     "commodity_telemetry_tip": {
       "ht": "",
-      "at": "Oyun telemetrisinden dolduruldu."
+      "at": "Oyun telemetrisinden dolduruldu. Kendi değerlerinizle plan yapmak için işareti kaldırın ya da kutuya yazın."
     },
     "commodity_hold_affordable": {
       "ht": "",
@@ -4949,6 +4961,14 @@
     "commodity_sort_price": {
       "ht": "",
       "at": "Kâr"
+    },
+    "commodity_sort_name": {
+      "ht": "",
+      "at": "Ad"
+    },
+    "commodity_sort_value": {
+      "ht": "",
+      "at": "Fiyat"
     },
     "commodity_sort_nearest": {
       "ht": "",

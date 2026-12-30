@@ -110,11 +110,15 @@ class Room:
 
     def _hint(self) -> int:
         box = self.part if isinstance(self.part, QLineEdit) else self.part.findChild(QLineEdit)
-        if box is None or box.isReadOnly() and box.text():
+        if box is None or box.property(FILLED_IN) and box.text():
             return 0
         letters = box.fontMetrics().horizontalAdvance
         edges = box.sizeHint().width() - 17 * letters("x")      # Qt's own: 17 of these wide
         return edges + letters(box.placeholderText()) + 2
+
+
+# A box with what the game says in it, which needs no room for its hint.
+FILLED_IN = "scoFilledIn"
 
 
 class Joined:
@@ -125,9 +129,10 @@ class Joined:
         self.part, self.buttons, self.before = row, list(buttons), before
 
     def sizes(self, _hints: bool) -> tuple[int, int]:
-        widest = max(button.sizeHint().width() for button in self.buttons)
+        shown = [button for button in self.buttons if not button.isHidden()]
+        widest = max(button.sizeHint().width() for button in shown)
         first = self.before.sizeHint().width() + PART_GAP if self.before is not None else 0
-        whole = first + (widest + JOINED_ROOM) * len(self.buttons)
+        whole = first + (widest + JOINED_ROOM) * len(shown)
         return whole, whole
 
 

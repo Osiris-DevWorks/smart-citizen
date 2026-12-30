@@ -102,7 +102,8 @@ from src.gui.sco_scale import (
     is_heading, scale_of, set_colors_in, set_heading, sub_tab_row,
 )
 from src.gui.sco_telemetry import (
-    InfoSection, PlayerSection, ShipSection, info_icon, player_icon, ship_icon,
+    STATUS_LIVE, STATUS_OFF, STATUS_WAITING, InfoSection, PlayerSection, ShipSection, info_icon,
+    player_icon, ship_icon,
 )
 from src.utils.blueprint_meta import (
     FACET_ATTRS,
@@ -2483,6 +2484,7 @@ class BlueprintDrawer(QWidget):
         """The Item Finder's Cheapest / Nearest switch under its search box,
         and the line saying where Nearest measures from (#652)."""
         self._finder_sort = AppSettings.get_sco_finder_sort()
+        self._finder_telemetry = STATUS_OFF
         self._finder_location: tuple = ()
         self._finder_distances: dict = {}
         self._finder_asked: set = set()
@@ -2515,9 +2517,11 @@ class BlueprintDrawer(QWidget):
 
     def finder_here(self) -> Optional[Here]:
         """Where the Nearest sort measures from: the shop at the game's
-        location when telemetry gives one, else the Commodity tab's I'm at
-        (which telemetry fills when the location is a trade terminal)."""
-        if self._shops is not None and self._finder_location:
+        location when telemetry gives one, else the Commodity tab's Location
+        (which telemetry fills when it is a trade terminal). One the player
+        set there while telemetry gives theirs comes first: they plan ahead."""
+        if (self._shops is not None and self._finder_location
+                and not self._commodity.plans_from_here()):
             here = self._shops.here_at(self._finder_location)
             if here is not None:
                 return here
@@ -2532,6 +2536,8 @@ class BlueprintDrawer(QWidget):
         here = self.finder_here()
         if here != self._finder_here_key:
             self._render_finder()
+        elif here is None:
+            self._render_finder_here(None)      # the reason can be another one now
 
     def set_finder_distances(self, distances: dict) -> None:
         """Every terminal distance known so far (``update_distances``)."""
@@ -2555,6 +2561,19 @@ class BlueprintDrawer(QWidget):
             self._finder_asked |= missing
             self.finder_distances_wanted.emit(missing)
 
+    def _finder_hint(self) -> str:
+        """Why there is no place to measure from, and what gives one, by what
+        game telemetry is doing. It is on in every case but the first."""
+        if self._finder_telemetry == STATUS_OFF:
+            return tr("sco.finder_no_location")
+        if self._finder_telemetry not in (STATUS_WAITING, STATUS_LIVE):
+            return tr("sco.finder_no_telemetry")
+        if self._finder_telemetry == STATUS_WAITING or not self._finder_location:
+            return tr("sco.finder_waiting")
+        if self._shops is None or self._shops.is_empty():
+            return ""           # nothing to look the place up in yet, which the page says
+        return tr("sco.finder_no_shops_here")
+
     def _render_finder_here(self, here: Optional[Here]) -> None:
         nearest = self._finder_sort_buttons["nearest"]
         nearest.setEnabled(here is not None)
@@ -2563,11 +2582,12 @@ class BlueprintDrawer(QWidget):
             button.setChecked(sort == ("nearest" if self._finder_sort == "nearest"
                                        and here is not None else "cheapest"))
         if here is None:
-            text = tr("sco.finder_no_location")
+            text = self._finder_hint()
         else:
             text = tr("sco.finder_from_game" if here.from_game else "sco.finder_from_here",
                       place=here.label)
         self._finder_here_line.setText(text)
+        self._finder_here_line.setVisible(bool(text))
 
     def _search_page(self, render, make_tree) -> tuple[QLineEdit, TreeColumns, QWidget]:
         page = CardPage()
@@ -3069,8 +3089,8 @@ class BlueprintDrawer(QWidget):
             self._in_ship = ship.class_name
             self._draw_afresh()
         location = tuple(getattr(player, "location", None) or ())
-        if location != self._finder_location:
-            self._finder_location = location
+        if (status, location) != (self._finder_telemetry, self._finder_location):
+            self._finder_telemetry, self._finder_location = status, location
             self._on_finder_here_changed()
         doing = self._doing.now(ship, player)
         if doing and doing != self.doing:           # the same rules as Follow in taps.js
@@ -4352,6 +4372,7 @@ class ScoOverlay(QObject):
     def start(self) -> None:
         self._running = True
         self.hide_sample()
+        self.drawer.commodity.follow_telemetry()
         # Pick up a theme change made since the overlay was last shown.
         self.apply_theme()
         self._follow_game_screen()

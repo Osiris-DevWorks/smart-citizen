@@ -92,9 +92,6 @@ def sub_tab_row(parent: Optional[QWidget], modes, pick, label: Optional[QLabel] 
     for mode in modes:
         button = QPushButton(row_widget)
         button.setObjectName("scoSubTab")
-        # Rounds the row's two ends (drawer_panel_style).
-        button.setProperty("edge", "first" if mode == modes[0]
-                           else "last" if mode == modes[-1] else "mid")
         button.setCheckable(True)
         button.setCursor(Qt.CursorShape.PointingHandCursor)
         button.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
@@ -102,7 +99,20 @@ def sub_tab_row(parent: Optional[QWidget], modes, pick, label: Optional[QLabel] 
         group.addButton(button)
         row.addWidget(button, 1)
         buttons[mode] = button
+    show_sub_tabs(buttons, modes)
     return row_widget, buttons
+
+
+def show_sub_tabs(buttons: dict, modes) -> None:
+    """Only the buttons of *modes* in a row of joined ones, its two ends rounded
+    (drawer_panel_style)."""
+    for mode, button in buttons.items():
+        button.setVisible(mode in modes)
+        edge = "first" if mode == modes[0] else "last" if mode == modes[-1] else "mid"
+        if button.property("edge") != edge:
+            button.setProperty("edge", edge)
+            button.style().unpolish(button)
+            button.style().polish(button)
 
 
 def set_colors_in(root: QWidget, colors) -> None:

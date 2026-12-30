@@ -3222,7 +3222,31 @@ def test_nearest_waits_for_a_location(qapp, finder_cheapest):
     nearest = drawer._finder_sort_buttons["nearest"]
     assert not nearest.isEnabled() and nearest.toolTip() == "Set where you are first."
     assert drawer._finder_sort_buttons["cheapest"].isChecked()
-    assert drawer._finder_here_line.text().startswith("Set I'm at on the Commodity tab")
+    assert drawer._finder_here_line.text().startswith("To sort by distance, turn on Enable game")
+
+
+def test_without_a_place_the_line_goes_by_what_telemetry_is_doing(qapp, finder_cheapest):
+    """It told the player to turn game telemetry on, also while it was on and
+    they were not in the game, or were flying where no shop is."""
+    drawer = BlueprintDrawer()
+    line = drawer._finder_here_line
+    space = _snapshot("Stanton", "Deep Space")
+    drawer.set_telemetry("live", space)
+    assert line.isHidden()                      # no shop list to look the place up in yet
+    drawer.set_shop_data(_shop_data())
+    for status, snapshot, start in (
+            ("live", space, "There are no known shops at your location. Go to a city"),
+            ("waiting", None, "Waiting for the game. Launch Star Citizen to sort"),
+            ("live", _snapshot(), "Waiting for the game."),     # in the menu
+            ("no_feed", None, "Game telemetry is on but not working. Check Smart"),
+            ("passphrase", None, "Game telemetry is on but not working."),
+            ("live", _snapshot("Stanton", "ArcCorp", "Area18"), "From Area 18"),
+            ("off", None, "To sort by distance, turn on Enable game telemetry")):
+        drawer.set_telemetry(status, snapshot)
+        assert line.text().startswith(start) and not line.isHidden(), status
+        assert drawer._finder_sort_buttons["nearest"].isEnabled() == start.startswith("From")
+        assert start.startswith("From") or line.text().endswith(
+            "in the Location box on the Commodity tab.")
 
 
 def test_nearest_lists_shops_by_distance_from_where_the_game_says_you_are(
@@ -3265,9 +3289,28 @@ def test_nearest_falls_back_to_the_commodity_tabs_im_at(qapp, finder_cheapest, m
     tdd = Terminal(12, "TDD Area 18", "Area 18", "ArcCorp", "Stanton", False)
     monkeypatch.setattr(drawer._commodity, "here", lambda: tdd)
     drawer._on_finder_here_changed()
-    assert drawer._finder_here_line.text() == "From TDD Area 18 (ArcCorp), from I'm at"
+    assert drawer._finder_here_line.text() == "From TDD Area 18 (ArcCorp), from Location"
     drawer.set_finder_sort("nearest")
     drawer._finder_search.setText("rifle")
     # The shop in the same city is Here even with a trade terminal as the start.
     assert drawer._finder_tree.topLevelItem(0).child(0).text(0) == (
         "CenterMass, Area 18: 4,757 aUEC · Here")
+
+
+def test_nearest_measures_from_a_location_planned_on_the_commodity_tab(qapp, finder_cheapest):
+    from src.utils import uex_commodities as uc
+    from tests.test_uex_commodities import NOW, PRICES, TERMINALS, VEHICLES
+    overlay = ScoOverlay()
+    drawer = overlay.drawer
+    drawer.set_shop_data(_shop_data())
+    drawer.commodity.set_data(uc.build_commodity_data(PRICES, TERMINALS, VEHICLES, NOW))
+    first, second = (drawer.commodity.data.terminals[i].label() for i in (1, 3))
+    drawer.set_telemetry("live", _snapshot("Stanton", "ArcCorp", "Area18"))
+    drawer.commodity.set_telemetry(here=first)
+    line = drawer._finder_here_line
+    assert line.text() == "From Area 18 (ArcCorp), from the game"
+    drawer.commodity._here.pick(second)
+    assert line.text() == f"From {second}, from Location"
+    overlay.start()                                 # a plan is never left on unseen
+    overlay.stop()
+    assert line.text() == "From Area 18 (ArcCorp), from the game"

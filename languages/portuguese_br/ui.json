@@ -4656,7 +4656,19 @@
     },
     "finder_no_location": {
       "ht": "",
-      "at": "Defina \"Estou em\" na aba Mercadorias, ou marque \"Ativar telemetria do jogo\", para ordenar por distância."
+      "at": "Para ordenar por distância, marque \"Ativar telemetria do jogo\" ou digite onde você está no campo \"Local\" da aba Mercadorias."
+    },
+    "finder_waiting": {
+      "ht": "",
+      "at": "Aguardando o jogo. Abra o Star Citizen para ordenar por distância ou digite onde você está no campo \"Local\" da aba Mercadorias."
+    },
+    "finder_no_shops_here": {
+      "ht": "",
+      "at": "Não há lojas conhecidas onde você está. Vá a uma cidade ou estação para ordenar por distância ou digite uma no campo \"Local\" da aba Mercadorias."
+    },
+    "finder_no_telemetry": {
+      "ht": "",
+      "at": "A telemetria do jogo está ligada, mas não funciona. Confira a aba Sobreposição do Smart Citizen. Você também pode digitar onde está no campo \"Local\" da aba Mercadorias."
     },
     "finder_from_game": {
       "ht": "",
@@ -4664,7 +4676,7 @@
     },
     "finder_from_here": {
       "ht": "",
-      "at": "De {place}, por \"Estou em\""
+      "at": "De {place}, por \"Local\""
     },
     "finder_here": {
       "ht": "",
@@ -4852,7 +4864,7 @@
     },
     "commodity_here": {
       "ht": "",
-      "at": "Estou em"
+      "at": "Local"
     },
     "commodity_here_placeholder": {
       "ht": "",
@@ -4876,11 +4888,11 @@
     },
     "commodity_telemetry": {
       "ht": "",
-      "at": "telemetria"
+      "at": "Autopreencher"
     },
     "commodity_telemetry_tip": {
       "ht": "",
-      "at": "Preenchido pela telemetria do jogo."
+      "at": "Preenchido pela telemetria do jogo. Desmarque, ou digite no campo, para planejar com os seus dados."
     },
     "commodity_hold_affordable": {
       "ht": "",
@@ -4949,6 +4961,14 @@
     "commodity_sort_price": {
       "ht": "",
       "at": "Lucro"
+    },
+    "commodity_sort_name": {
+      "ht": "",
+      "at": "Nome"
+    },
+    "commodity_sort_value": {
+      "ht": "",
+      "at": "Preço"
     },
     "commodity_sort_nearest": {
       "ht": "",

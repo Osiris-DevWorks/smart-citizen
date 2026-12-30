@@ -4656,7 +4656,19 @@
     },
     "finder_no_location": {
       "ht": "",
-      "at": "Indiquez « Je suis à » dans l'onglet Marchandises, ou activez « Activer la télémétrie du jeu », pour trier par distance."
+      "at": "Pour trier par distance, activez « Activer la télémétrie du jeu », ou saisissez où vous êtes dans le champ « Lieu » de l'onglet Marchandises."
+    },
+    "finder_waiting": {
+      "ht": "",
+      "at": "En attente du jeu. Lancez Star Citizen pour trier par distance, ou saisissez où vous êtes dans le champ « Lieu » de l'onglet Marchandises."
+    },
+    "finder_no_shops_here": {
+      "ht": "",
+      "at": "Aucun magasin connu à l'endroit où vous êtes. Allez dans une ville ou une station pour trier par distance, ou saisissez-en une dans le champ « Lieu » de l'onglet Marchandises."
+    },
+    "finder_no_telemetry": {
+      "ht": "",
+      "at": "La télémétrie du jeu est activée mais ne fonctionne pas. Consultez l'onglet Superposition de Smart Citizen. Vous pouvez aussi saisir où vous êtes dans le champ « Lieu » de l'onglet Marchandises."
     },
     "finder_from_game": {
       "ht": "",
@@ -4664,7 +4676,7 @@
     },
     "finder_from_here": {
       "ht": "",
-      "at": "Depuis {place}, d'après « Je suis à »"
+      "at": "Depuis {place}, d'après « Lieu »"
     },
     "finder_here": {
       "ht": "",
@@ -4852,7 +4864,7 @@
     },
     "commodity_here": {
       "ht": "",
-      "at": "Je suis à"
+      "at": "Lieu"
     },
     "commodity_here_placeholder": {
       "ht": "",
@@ -4876,11 +4888,11 @@
     },
     "commodity_telemetry": {
       "ht": "",
-      "at": "télémétrie"
+      "at": "Auto-remplir"
     },
     "commodity_telemetry_tip": {
       "ht": "",
-      "at": "Rempli depuis la télémétrie du jeu."
+      "at": "Rempli depuis la télémétrie du jeu. Décochez, ou écrivez dans le champ, pour planifier avec le vôtre."
     },
     "commodity_hold_affordable": {
       "ht": "",
@@ -4949,6 +4961,14 @@
     "commodity_sort_price": {
       "ht": "",
       "at": "Profit"
+    },
+    "commodity_sort_name": {
+      "ht": "",
+      "at": "Nom"
+    },
+    "commodity_sort_value": {
+      "ht": "",
+      "at": "Prix"
     },
     "commodity_sort_nearest": {
       "ht": "",

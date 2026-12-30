@@ -4656,7 +4656,19 @@
     },
     "finder_no_location": {
       "ht": "",
-      "at": "Lege auf dem Tab „Rohstoffe“ „Ich bin bei“ fest oder schalte „Spieltelemetrie aktivieren“ ein, um nach Entfernung zu sortieren."
+      "at": "Um nach Entfernung zu sortieren, schalte „Spieltelemetrie aktivieren“ ein oder gib auf dem Tab „Rohstoffe“ im Feld „Ort“ ein, wo du bist."
+    },
+    "finder_waiting": {
+      "ht": "",
+      "at": "Warten auf das Spiel. Starte Star Citizen, um nach Entfernung zu sortieren, oder gib auf dem Tab „Rohstoffe“ im Feld „Ort“ ein, wo du bist."
+    },
+    "finder_no_shops_here": {
+      "ht": "",
+      "at": "An deinem Standort sind keine Geschäfte bekannt. Geh in eine Stadt oder Station, um nach Entfernung zu sortieren, oder gib auf dem Tab „Rohstoffe“ im Feld „Ort“ eine ein."
+    },
+    "finder_no_telemetry": {
+      "ht": "",
+      "at": "Die Spieltelemetrie ist an, funktioniert aber nicht. Sieh im Tab Overlay von Smart Citizen nach. Du kannst auch auf dem Tab „Rohstoffe“ im Feld „Ort“ eingeben, wo du bist."
     },
     "finder_from_game": {
       "ht": "",
@@ -4664,7 +4676,7 @@
     },
     "finder_from_here": {
       "ht": "",
-      "at": "Ab {place}, aus „Ich bin bei“"
+      "at": "Ab {place}, aus „Ort“"
     },
     "finder_here": {
       "ht": "",
@@ -4852,7 +4864,7 @@
     },
     "commodity_here": {
       "ht": "",
-      "at": "Ich bin bei"
+      "at": "Ort"
     },
     "commodity_here_placeholder": {
       "ht": "",
@@ -4876,11 +4888,11 @@
     },
     "commodity_telemetry": {
       "ht": "",
-      "at": "Telemetrie"
+      "at": "Autofill"
     },
     "commodity_telemetry_tip": {
       "ht": "",
-      "at": "Aus der Spieltelemetrie übernommen."
+      "at": "Aus der Spieltelemetrie übernommen. Nimm das Häkchen weg oder tippe in das Feld, um mit eigenen Angaben zu planen."
     },
     "commodity_hold_affordable": {
       "ht": "",
@@ -4949,6 +4961,14 @@
     "commodity_sort_price": {
       "ht": "",
       "at": "Gewinn"
+    },
+    "commodity_sort_name": {
+      "ht": "",
+      "at": "Name"
+    },
+    "commodity_sort_value": {
+      "ht": "",
+      "at": "Preis"
     },
     "commodity_sort_nearest": {
       "ht": "",

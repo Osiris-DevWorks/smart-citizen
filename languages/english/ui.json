@@ -4419,7 +4419,19 @@
       "at": ""
     },
     "finder_no_location": {
-      "ht": "Set I'm at on the Commodity tab, or turn on Enable game telemetry, to sort by distance.",
+      "ht": "To sort by distance, turn on Enable game telemetry, or type where you are in the Location box on the Commodity tab.",
+      "at": ""
+    },
+    "finder_waiting": {
+      "ht": "Waiting for the game. Launch Star Citizen to sort by distance, or type where you are in the Location box on the Commodity tab.",
+      "at": ""
+    },
+    "finder_no_shops_here": {
+      "ht": "There are no known shops at your location. Go to a city or station to sort by distance, or type one in the Location box on the Commodity tab.",
+      "at": ""
+    },
+    "finder_no_telemetry": {
+      "ht": "Game telemetry is on but not working. Check Smart Citizen's Overlay tab. You can also type where you are in the Location box on the Commodity tab.",
       "at": ""
     },
     "finder_from_game": {
@@ -4427,7 +4439,7 @@
       "at": ""
     },
     "finder_from_here": {
-      "ht": "From {place}, from I'm at",
+      "ht": "From {place}, from Location",
       "at": ""
     },
     "finder_here": {
@@ -4615,7 +4627,7 @@
       "at": ""
     },
     "commodity_here": {
-      "ht": "I'm at",
+      "ht": "Location",
       "at": ""
     },
     "commodity_here_placeholder": {
@@ -4639,11 +4651,11 @@
       "at": ""
     },
     "commodity_telemetry": {
-      "ht": "telemetry",
+      "ht": "Auto fill",
       "at": ""
     },
     "commodity_telemetry_tip": {
-      "ht": "Filled in from the game's telemetry.",
+      "ht": "Filled in from the game's telemetry. Untick it, or type in the box, to plan with your own.",
       "at": ""
     },
     "commodity_hold_affordable": {
@@ -4712,6 +4724,14 @@
     },
     "commodity_sort_price": {
       "ht": "Profit",
+      "at": ""
+    },
+    "commodity_sort_name": {
+      "ht": "Name",
+      "at": ""
+    },
+    "commodity_sort_value": {
+      "ht": "Price",
       "at": ""
     },
     "commodity_sort_nearest": {

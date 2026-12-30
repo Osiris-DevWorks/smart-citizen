@@ -6,11 +6,14 @@ From the top:
 - the commodity filter: a keyword box over every traded commodity (#630,
   Amr). Empty, the routes cover them all; typed, those whose name holds it,
   sorted the same way;
-- **I'm at**, **Ship** and **Wallet**: where the player is (any UEX trade
+- **Location**, **Ship** and **Wallet**: where the player is (any UEX trade
   terminal), their ship (its hold and largest cargo box) and their aUEC.
   The player sets them here. ``set_telemetry`` fills them from the game's
-  telemetry instead, marked "telemetry", once a reader hands values over;
-- **Affordable Hold** / **Full Hold**: a route's profit for the SCU the
+  telemetry instead, once a reader hands values over, each with a ticked
+  Auto fill box. Unticked, or with something else typed, a line is the
+  player's own again, to plan ahead, until it is ticked or the overlay
+  starts anew;
+- **Affordable Hold** / **Full Hold**, for the routes alone: a route's profit for the SCU the
   wallet pays for and the ship carries, or for a full hold;
 - filters (star system, station or ground, stock that fills the hold) and
   the sort: Profit, Trip (from where the player is to the start plus the
@@ -23,9 +26,9 @@ From the top:
   Routes are named by commodity while the filter leaves more than one, and
   Buy at and Sell at show once it leaves exactly one;
 - **Show: Routes / Prices** (Amr 2026-12-19): Prices swaps the routes for
-  each commodity's cheapest buy and best sell, A to Z with the sort greyed
-  (``uex_commodities.best_prices``), or, for one commodity, its whole Buy at
-  and Sell at lists;
+  each commodity's cheapest buy and best sell (``uex_commodities.best_prices``)
+  with sorts of its own, Name, Price and Trip, or, for one commodity, its
+  whole Buy at and Sell at lists by Price or Trip. It has no Route column;
 - where the prices come from, and **Refresh**.
 
 The maths is ``src/utils/uex_commodities.py``. Distances come one pair at a
@@ -37,12 +40,14 @@ everything else is ``NoFocus`` and works by mouse.
 
 from __future__ import annotations
 
+import re
 import time
+from dataclasses import replace
 from datetime import datetime
 from typing import Callable, Optional
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QIntValidator
+from PyQt6.QtCore import QRect, QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QColor, QIntValidator
 from PyQt6.QtWidgets import (
     QComboBox,
     QGridLayout,
@@ -50,17 +55,22 @@ from PyQt6.QtWidgets import (
     QLabel,
     QListWidget,
     QSizePolicy,
+    QStyle,
+    QStyleOptionHeader,
     QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
 from src.gui.sco_cards import (
-    AT_BAR, AT_FOOT, CardBox, CardPage, GroupRowDelegate, NarrowCardCombo, foot, main_button,
-    place_on_tablet, set_ruled,
+    AT_BAR, AT_FOOT, CardBox, CardPage, EndTick, GroupRowDelegate, NarrowCardCombo, foot,
+    main_button, place_on_tablet, set_ruled,
 )
-from src.gui.sco_landscape import Joined, Lines, Room, Strip, search_room
-from src.gui.sco_scale import DrawerTree, Panes, StripBox, keep_sizes, sub_tab_row
+from src.gui.sco_landscape import FILLED_IN, Joined, Lines, Room, Strip, search_room
+from src.gui.sco_scale import (
+    ARROW, DrawerTree, Panes, StripBox, colors_of, draw_arrow, keep_sizes, scale_of,
+    show_sub_tabs, sub_tab_row,
+)
 from src.utils import uex_commodities as uc
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
@@ -85,8 +95,13 @@ NO_DISTANCE = "–"
 COL_PLACE, COL_PRICE, COL_TRIP, COL_ROUTE = 0, 1, 2, 3
 COLUMN_KEYS = ("place", "price", "trip", "route")
 # The column each sort orders by, and the arrow its header gets.
-SORTED_COLUMN = {uc.SORT_PRICE: (COL_PRICE, "▼"), uc.SORT_NEAREST: (COL_TRIP, "▲"),
-                 uc.SORT_ROUTE: (COL_ROUTE, "▲")}
+UP, DOWN = "▲", "▼"
+SORTED_COLUMN = {uc.SORT_NAME: (COL_PLACE, UP), uc.SORT_PRICE: (COL_PRICE, DOWN),
+                 uc.SORT_NEAREST: (COL_TRIP, UP), uc.SORT_ROUTE: (COL_ROUTE, UP)}
+# Between a heading's word and its arrow.
+ARROW_GAP = 3
+# The numbers.
+RIGHT = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
 # The wallet box takes up to this many aUEC.
 WALLET_MAX = 2_000_000_000
 
@@ -100,10 +115,20 @@ def _aUEC(value: float) -> str:  # noqa: N802 (the unit's own spelling)
     return f"{value:,.0f}"
 
 
+def _profit(route: uc.Route) -> str:
+    return "+" + _aUEC(route.profit)
+
+
 def _gm(value: Optional[float]) -> str:
     if value is None:
         return NO_DISTANCE
-    return f"{value:,.0f}" if value >= 10 or value == 0 else f"{value:,.1f}"
+    # UEX sends whole ones, the shortest 1.
+    return f"{value:,.0f}" if value >= 10 or value == int(value) else f"{value:,.1f}"
+
+
+def _far(gm: Optional[float]) -> str:
+    """A distance in the list, with its unit."""
+    return NO_DISTANCE if gm is None else tr("sco.finder_distance", gm=_gm(gm))
 
 
 def report_age(reported: int, now: Optional[float] = None) -> str:
@@ -159,6 +184,7 @@ class DrawerPicker(QWidget):
         self.current = text
         self.search.blockSignals(True)
         self.search.setText(text)
+        self.search.setCursorPosition(0)        # a name too long for it shows its start
         self.search.blockSignals(False)
         self.matches.hide()
 
@@ -185,6 +211,96 @@ class DrawerPicker(QWidget):
         self.matches.setVisible(self.matches.count() > 0)
 
 
+class SortedHeader(QHeaderView):
+    """The list's headings. A column of numbers has room for the longest one any
+    sort shows there, and its word stands over the middle of what most of them
+    take (``set_numbers``): they are at the right, and one long one makes the
+    column wide. The sorted one's arrow, the end of its text, is drawn beside the
+    word and has its room in every column. So nothing moves with the sort."""
+
+    def __init__(self, parent: QWidget):
+        super().__init__(Qt.Orientation.Horizontal, parent)
+        self._numbers: dict[int, list[str]] = {}
+        self.setSectionsMovable(True)                       # as a tree's own
+        self.setDefaultAlignment(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
+
+    def set_numbers(self, column: int, texts: list[str]) -> None:
+        """What the rows say in *column*, the same ones whatever the sort is."""
+        self._numbers[column] = sorted((re.sub(r"\d", "0", text) for text in texts),
+                                       key=self.fontMetrics().horizontalAdvance)
+        self.viewport().update()
+
+    def _text(self, column: int) -> str:
+        return str(self.model().headerData(column, self.orientation()) or "")
+
+    def _word(self, column: int) -> str:
+        return self._text(column).rstrip(f" {UP}{DOWN}")
+
+    def _arrow_room(self) -> int:
+        return round((ARROW_GAP + ARROW) * scale_of(self))
+
+    def _beside(self) -> int:
+        """What a row keeps free at each side of its text."""
+        return self.style().pixelMetric(QStyle.PixelMetric.PM_FocusFrameHMargin, None, self) + 1
+
+    def _word_at(self, column: int) -> QRect:
+        """Where the word of *column* goes."""
+        rect = QRect(self.sectionViewportPosition(column), 0, self.sectionSize(column),
+                     self.height())
+        option = QStyleOptionHeader()
+        self.initStyleOption(option)
+        option.rect = rect
+        option.section = column
+        letters = self.fontMetrics().horizontalAdvance
+        word = QRect(self.style().subElementRect(QStyle.SubElement.SE_HeaderLabel, option, self))
+        word.setWidth(letters(self._word(column)))
+        numbers = self._numbers.get(column)
+        if numbers is None:
+            return word
+        end = rect.right() + 1 - self._beside()
+        middle = end - letters(numbers[len(numbers) // 2]) / 2 if numbers else rect.center().x()
+        # The arrow can be where the next column has nothing before its own word.
+        after = [c for c in sorted(range(self.count()), key=self.visualIndex)
+                 if self.visualIndex(c) > self.visualIndex(column) and not self.isSectionHidden(c)]
+        free = self._word_at(after[0]).left() - ARROW_GAP if after else rect.right() + 1
+        word.moveLeft(round(max(min(middle - word.width() / 2, end - word.width(),
+                                    free - self._arrow_room() - word.width()), rect.left())))
+        return word
+
+    def initStyleOptionForIndex(self, option, column: int) -> None:  # noqa: N802 (Qt's name)
+        super().initStyleOptionForIndex(option, column)
+        option.text = ""                                    # paintSection draws it
+
+    def sectionSizeFromContents(self, column: int) -> QSize:  # noqa: N802 (Qt's name)
+        size, letters = super().sectionSizeFromContents(column), self.fontMetrics().horizontalAdvance
+        word = letters(self._word(column))
+        # A part of a pixel of a row's text counts as one.
+        around = 2 * self._beside() + 1
+        # The arrow's on both sides, for a word that is in the middle.
+        size.setWidth(max(size.width() - letters(self._text(column)) + word,
+                          word + 2 * self._arrow_room(),
+                          *(letters(text) + around for text in self._numbers.get(column, [])[-1:])))
+        return size
+
+    def paintSection(self, painter, rect, column: int) -> None:  # noqa: N802 (Qt's name)
+        super().paintSection(painter, rect, column)
+        # *rect* is another place while the heading is dragged.
+        text, word = self._text(column), self._word_at(column).translated(
+            rect.left() - self.sectionViewportPosition(column), 0)
+        color, scale = colors_of(self).secondary, scale_of(self)
+        painter.save()
+        painter.setPen(QColor(color))
+        painter.drawText(word, Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextDontClip,
+                         self._word(column))
+        if text.endswith((UP, DOWN)):
+            painter.translate(word.right() + 1 + (ARROW_GAP + ARROW / 2) * scale,
+                              word.y() + word.height() / 2)
+            if text.endswith(UP):
+                painter.rotate(180)
+            draw_arrow(painter, 0, 0, scale, True, color)
+        painter.restore()
+
+
 class CommoditySection(QWidget):
     """The drawer's Commodity page. ``refresh_requested(force)`` asks
     MainWindow for the price data (force: the Refresh button, else only
@@ -206,6 +322,8 @@ class CommoditySection(QWidget):
         self._asked: set = set()
         # Values from the game's telemetry, None where it gives none.
         self._telemetry: dict[str, Optional[object]] = {"here": None, "ship": None, "wallet": None}
+        # The lines the player took over from it, for as long as this overlay runs.
+        self._own: set[str] = set()
         state = AppSettings.get_sco_commodity()
         self.state = {
             "commodity": str(state.get("commodity", "")),
@@ -217,6 +335,8 @@ class CommoditySection(QWidget):
             "place": state.get("place") if state.get("place") in uc.PLACE_FILTERS else uc.PLACE_ANY,
             "stock": state.get("stock") if state.get("stock") in uc.STOCK_FILTERS else uc.STOCK_ANY,
             "sort": state.get("sort") if state.get("sort") in uc.SORT_MODES else uc.SORT_PRICE,
+            "prices_sort": (state.get("prices_sort") if state.get("prices_sort") in uc.PRICES_SORTS
+                            else uc.SORT_NAME),
             "view": state.get("view") if state.get("view") in uc.VIEW_MODES else uc.VIEW_ROUTES,
         }
 
@@ -232,9 +352,11 @@ class CommoditySection(QWidget):
         self._filter_timer.timeout.connect(
             lambda: self._set("commodity", self._commodity.text().strip()))
         self._here = DrawerPicker(self._search_terminals)
-        self._here.picked.connect(lambda text: self._set("here", text))
         self._ship = DrawerPicker(self._search_ships)
-        self._ship.picked.connect(lambda text: self._set("ship", text))
+        self._pickers = {"here": self._here, "ship": self._ship}
+        for key, picker in self._pickers.items():
+            picker.picked.connect(lambda text, k=key: self._on_picked(k, text))
+            picker.search.textChanged.connect(lambda _t, k=key: self._take_over(k))
 
         self._wallet = DrawerSearch()
         self._wallet.setValidator(QIntValidator(0, WALLET_MAX, self._wallet))
@@ -245,9 +367,10 @@ class CommoditySection(QWidget):
         self._no_telemetry.setProperty("role", "secondary")
         self._no_telemetry.setWordWrap(True)
         self._labels = {key: QLabel() for key in ("here", "ship", "wallet")}
-        self._tags = {key: QLabel() for key in ("here", "ship", "wallet")}
-        for tag in self._tags.values():
-            tag.setProperty("role", "secondary")
+        self._tags = {key: EndTick() for key in ("here", "ship", "wallet")}
+        for key, tag in self._tags.items():
+            tag.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
+            tag.clicked.connect(lambda on, k=key: self._follow(k, on))
             tag.hide()
         form = QGridLayout()
         form.setHorizontalSpacing(8)
@@ -257,8 +380,7 @@ class CommoditySection(QWidget):
         for row, (key, widget) in enumerate((("here", self._here), ("ship", self._ship),
                                              ("wallet", self._wallet))):
             # Level with the box, also with a list of matches open under it.
-            for label in (self._labels[key], self._tags[key]):
-                label.setContentsMargins(0, 3, 0, 3)
+            self._labels[key].setContentsMargins(0, 3, 0, 3)
             form.addWidget(self._labels[key], row, 0, Qt.AlignmentFlag.AlignTop)
             form.addWidget(widget, row, 1)
             form.addWidget(self._tags[key], row, 2, Qt.AlignmentFlag.AlignTop)
@@ -270,7 +392,9 @@ class CommoditySection(QWidget):
         self._hold_row, self._hold_buttons = sub_tab_row(
             None, uc.HOLD_MODES, lambda mode: self._set("hold", mode))
         self._sort_row, self._sort_buttons = sub_tab_row(
-            None, uc.SORT_MODES, lambda mode: self._set("sort", mode), self._sort_label)
+            None, (uc.SORT_NAME, *uc.SORT_MODES),
+            lambda mode: self._set("prices_sort" if self._prices() else "sort", mode),
+            self._sort_label)
         self._system = self._combo(lambda: self._set("system", self._system.currentData() or ""))
         self._place = self._combo(lambda: self._set("place", self._place.currentData()))
         self._stock = self._combo(lambda: self._set("stock", self._stock.currentData()))
@@ -285,7 +409,10 @@ class CommoditySection(QWidget):
         self.tree.setColumnCount(len(COLUMN_KEYS))
         self.tree.setWordWrap(True)
         self.tree.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Expanding)
-        header = self.tree.header()
+        header = SortedHeader(self.tree)
+        self.tree.setHeader(header)
+        for column in (COL_TRIP, COL_ROUTE):
+            header.set_numbers(column, [_far(100.0)])       # no distance has more digits
         header.setStretchLastSection(False)
         header.setSectionResizeMode(COL_PLACE, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(COL_PRICE, QHeaderView.ResizeMode.ResizeToContents)
@@ -334,11 +461,8 @@ class CommoditySection(QWidget):
         self._commodity.blockSignals(True)
         self._commodity.setText(self.state["commodity"])
         self._commodity.blockSignals(False)
-        self._here.set_current(self.state["here"])
-        self._ship.set_current(self.state["ship"])
-        self._wallet.blockSignals(True)
-        self._wallet.setText("" if self.state["wallet"] is None else str(self.state["wallet"]))
-        self._wallet.blockSignals(False)
+        for key in self._tags:
+            self._show_value(key)
         self.retranslate_ui()
 
     def strip(self) -> Strip:
@@ -414,49 +538,109 @@ class CommoditySection(QWidget):
         if key == "here":
             self.here_changed.emit()
 
+    def _on_picked(self, key: str, text: str) -> None:
+        self._take_over(key)
+        self._set(key, text)
+
     def _on_wallet(self, text: str) -> None:
+        self._take_over("wallet")
         try:
             value = int(text) if text.strip() else None
         except ValueError:
             value = None
         self._set("wallet", value)
 
+    def _given(self, key: str) -> Optional[object]:
+        """What the game's telemetry fills *key* in with: None where it gives
+        nothing, or the player took the line over."""
+        return None if key in self._own else self._telemetry[key]
+
+    def _take_over(self, key: str) -> None:
+        """Something was typed in a line the game fills in: it is the player's
+        from here on, and starts from what the game gave."""
+        given = self._given(key)
+        if given is not None:
+            self.state[key] = given if key == "wallet" else str(given)
+            self._change_hands(key, False)
+
+    def _follow(self, key: str, on: bool) -> None:
+        """The line's Auto fill was clicked. The player's own value comes
+        back as it is unticked, or stays the game's where there was none."""
+        if not on and self.state[key] in ("", None):
+            self._take_over(key)
+        else:
+            self._change_hands(key, on)
+        self._show_value(key)
+
+    def _change_hands(self, key: str, to_game: bool) -> None:
+        (self._own.discard if to_game else self._own.add)(key)
+        self._tags[key].setChecked(to_game)
+        self._mark(key)
+        AppSettings.set_sco_commodity(self.state)
+        self.render()
+        if key == "here":
+            self.here_changed.emit()
+
+    def _show_value(self, key: str) -> None:
+        """What *key* stands at in its box: the game's value or the player's."""
+        given = self._given(key)
+        value = self.state[key] if given is None else given
+        text = "" if value is None else str(value)
+        self._mark(key)
+        if key != "wallet":
+            self._pickers[key].set_current(text)
+            return
+        self._wallet.blockSignals(True)
+        self._wallet.setText(text)
+        self._wallet.blockSignals(False)
+
+    def _mark(self, key: str) -> None:
+        box = self._wallet if key == "wallet" else self._pickers[key].search
+        box.setProperty(FILLED_IN, self._given(key) is not None)
+        box.updateGeometry()
+
+    def follow_telemetry(self) -> None:
+        """The overlay starts: every line is the game's again, so that a plan
+        made another time is never left on unseen."""
+        for key in sorted(self._own):
+            self._follow(key, True)
+
     def here(self) -> Optional[uc.Terminal]:
-        label = self._telemetry["here"] or self.state["here"]
+        label = self._given("here") or self.state["here"]
         return self.data.terminal_by_label(str(label)) if self.data and label else None
 
     def here_from_game(self) -> bool:
-        """Where the player is comes from the game's telemetry, not I'm at."""
-        return self._telemetry["here"] is not None
+        """Where the player is comes from the game's telemetry, not from what
+        they set as their Location."""
+        return self._given("here") is not None
+
+    def plans_from_here(self) -> bool:
+        """The player set a Location of their own while the game gives one."""
+        return "here" in self._own and self.here() is not None
 
     def ship(self) -> Optional[uc.Ship]:
-        name = self._telemetry["ship"] or self.state["ship"]
+        name = self._given("ship") or self.state["ship"]
         return self.data.ship(str(name)) if self.data and name else None
 
     def wallet(self) -> Optional[int]:
-        value = self._telemetry["wallet"]
+        value = self._given("wallet")
         return int(value) if value is not None else self.state["wallet"]
 
     def filters(self) -> uc.Filters:
         return uc.Filters(self.state["system"], self.state["place"], self.state["stock"],
-                          self.state["sort"])
+                          self._picked_sort())
 
     def set_telemetry(self, here: Optional[str] = None, ship: Optional[str] = None,
                       wallet: Optional[int] = None) -> None:
         """Values from the game's telemetry: where the player is (a UEX
         terminal's name), their ship and their aUEC. Each one given replaces
-        the player's own choice, marked "telemetry", and None hands it back."""
+        the player's own choice, with its Auto fill ticked, and None hands it
+        back and takes the box away. A line the player took over is left alone."""
         self._telemetry = {"here": here, "ship": ship, "wallet": wallet}
-        for key, picker in (("here", self._here), ("ship", self._ship)):
-            value = self._telemetry[key]
-            picker.search.setReadOnly(value is not None)
-            picker.set_current(str(value) if value is not None else self.state[key])
-        self._wallet.setReadOnly(wallet is not None)
-        self._wallet.blockSignals(True)
-        shown = wallet if wallet is not None else self.state["wallet"]
-        self._wallet.setText("" if shown is None else str(shown))
-        self._wallet.blockSignals(False)
         for key, tag in self._tags.items():
+            if key not in self._own:
+                self._show_value(key)
+            tag.setChecked(key not in self._own)
             tag.setVisible(self._telemetry[key] is not None)
         self._no_telemetry.setVisible(not self.has_telemetry())
         self.render()
@@ -513,8 +697,6 @@ class CommoditySection(QWidget):
         for mode, btn in self._hold_buttons.items():
             btn.setText(tr(f"sco.commodity_hold_{mode}"))
             btn.setToolTip(tr(f"sco.commodity_hold_{mode}_tip"))
-        for mode, btn in self._sort_buttons.items():
-            btn.setText(tr(f"sco.commodity_sort_{mode}"))
         self._sort_label.setText(tr("sco.commodity_sort"))
         self._fill(self._place, [(tr(f"sco.commodity_place_{p}"), p) for p in uc.PLACE_FILTERS],
                    self.state["place"])
@@ -526,21 +708,27 @@ class CommoditySection(QWidget):
         self._refresh.setToolTip(tr("sco.commodity_refresh_tip"))
         self.render()
 
-    def _all_prices(self) -> bool:
-        """The Prices view over more than one commodity: one row each, A to
-        Z, so the sort does not apply."""
-        if self.state["view"] != uc.VIEW_PRICES or self.data is None:
-            return False
-        return len(self.data.matching_commodities(self.state["commodity"])) > 1
+    def _prices(self) -> bool:
+        return self.state["view"] == uc.VIEW_PRICES
+
+    def _sort_modes(self) -> tuple:
+        """The sorts the view has. One commodity's places have no names to go by."""
+        if not self._prices():
+            return uc.SORT_MODES
+        one = (self.data is not None
+               and len(self.data.matching_commodities(self.state["commodity"])) == 1)
+        return tuple(m for m in uc.PRICES_SORTS if not (one and m == uc.SORT_NAME))
+
+    def _picked_sort(self) -> str:
+        modes, sort = self._sort_modes(), self.state["prices_sort" if self._prices() else "sort"]
+        return sort if sort in modes else modes[0]
 
     def sorted_column(self) -> int:
-        """The column the routes are ordered by: Trip sorts by profit until
-        where you are is set. -1 where the lists run A to Z."""
-        if self._all_prices():
-            return -1
-        sort = self.state["sort"]
+        """The column the list is ordered by: Trip sorts as the view's first
+        sort does until where you are is set."""
+        sort = self._picked_sort()
         if sort == uc.SORT_NEAREST and self.here() is None:
-            sort = uc.SORT_PRICE
+            sort = self._sort_modes()[0]
         return SORTED_COLUMN[sort][0]
 
     def _fill_header(self) -> None:
@@ -558,15 +746,18 @@ class CommoditySection(QWidget):
     def _sync_buttons(self) -> None:
         for mode, btn in self._view_buttons.items():
             btn.setChecked(self.state["view"] == mode)
-        # Greyed where it changes nothing: the A to Z price lists.
-        sortable = not self._all_prices()
-        for btn in self._sort_buttons.values():
-            btn.setEnabled(sortable)
-        self._sort_label.setEnabled(sortable)
         for mode, btn in self._hold_buttons.items():
             btn.setChecked(self.state["hold"] == mode)
+        self._hold_row.setVisible(not self._prices())       # a price is for one SCU
+        picked = self._picked_sort()
         for mode, btn in self._sort_buttons.items():
-            btn.setChecked(self.state["sort"] == mode)
+            btn.setChecked(mode == picked)
+        show_sub_tabs(self._sort_buttons, self._sort_modes())
+        for mode in (uc.SORT_NAME, *uc.SORT_MODES):
+            # A route's price is what it makes.
+            key = "value" if mode == uc.SORT_PRICE and self._prices() else mode
+            self._sort_buttons[mode].setText(tr(f"sco.commodity_sort_{key}"))
+        self.tree.setColumnHidden(COL_ROUTE, self._prices())
         self._sort_buttons[uc.SORT_NEAREST].setToolTip(
             "" if self.here() else tr("sco.commodity_sort_nearest_tip"))
 
@@ -598,6 +789,11 @@ class CommoditySection(QWidget):
         # The routes of every commodity the filter leaves, sorted as picked
         # whatever is typed (#630, Amr). Buy at and Sell at need one commodity.
         trade = uc.routes(data, cids, filters, ship, hold, wallet, here_id, self.distances)
+        by_price = replace(filters, sort=uc.SORT_PRICE)
+        best = (trade if filters.sort == uc.SORT_PRICE
+                else uc.routes(data, cids, by_price, ship, hold, wallet))
+        self.tree.header().set_numbers(
+            COL_PRICE, [_profit(route) for route in best] + self._prices_of(data, one))
         buy = [] if one is None else uc.buy_listings(data, one, filters, ship, here_id,
                                                      self.distances)
         sell = [] if one is None else uc.sell_listings(data, one, filters, ship, here_id,
@@ -624,14 +820,21 @@ class CommoditySection(QWidget):
         self._group(tr("sco.commodity_sell_nearest" if nearest else "sco.commodity_sell"),
                     [self._listing_item(row, here, buying=False) for row in sell])
 
+    def _prices_of(self, data: uc.CommodityData, one: Optional[int]) -> list[str]:
+        """What the Buy at and Sell at of one commodity can show."""
+        return [_aUEC(value) for price in data.prices.get(one, ())
+                for value in (price.buy, price.sell) if value > 0]
+
     def _render_prices(self, data: uc.CommodityData, cids: list[int], one: Optional[int],
                        here: Optional[uc.Terminal], ship: Optional[uc.Ship],
                        filters: uc.Filters) -> None:
         """The Prices view: one commodity's whole Buy at and Sell at lists,
-        or, over many, each one's cheapest buy and best sell, A to Z."""
+        or, over many, each one's cheapest buy and best sell."""
         here_id = here.id if here else None
         self._show_note(tr("sco.commodity_no_here") if here is None else "")
+        numbers = self.tree.header().set_numbers
         if one is not None:
+            numbers(COL_PRICE, self._prices_of(data, one))
             buy = uc.buy_listings(data, one, filters, ship, here_id, self.distances)
             sell = uc.sell_listings(data, one, filters, ship, here_id, self.distances)
             self._ask(uc.wanted_distances(here_id, buy, sell, [])
@@ -643,8 +846,10 @@ class CommoditySection(QWidget):
             self._group(tr("sco.commodity_sell_nearest" if nearest else "sco.commodity_sell"),
                         [self._listing_item(row, here, buying=False) for row in sell])
             return
-        best_buy = uc.best_prices(data, cids, filters, ship, buying=True)
-        best_sell = uc.best_prices(data, cids, filters, ship, buying=False)
+        best_buy, best_sell = (
+            uc.best_prices(data, cids, filters, ship, here_id, self.distances, buying=buying)
+            for buying in (True, False))
+        numbers(COL_PRICE, [_aUEC(row.value) for _name, row in best_buy + best_sell])
         self._ask(uc.wanted_distances(here_id, [r for _n, r in best_buy],
                                       [r for _n, r in best_sell], []))
         for key, rows, buying in (("sco.commodity_buy_all", best_buy, True),
@@ -686,9 +891,8 @@ class CommoditySection(QWidget):
     def _row(self, place: str, price: str, trip: str, route: str,
              tooltip: str) -> QTreeWidgetItem:
         item = QTreeWidgetItem([place, price, trip, route])
-        right = Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter
         for column in (COL_PRICE, COL_TRIP, COL_ROUTE):
-            item.setTextAlignment(column, right)
+            item.setTextAlignment(column, RIGHT)
         for column in range(len(COLUMN_KEYS)):
             item.setToolTip(column, tooltip)
         return item
@@ -705,7 +909,9 @@ class CommoditySection(QWidget):
         place = self._place_text(row.terminal, here)
         if commodity:
             place = tr("sco.commodity_route_named", commodity=commodity, route=place)
-        return self._row(place, _aUEC(row.value), _gm(gm), "", tip)
+        there = here is not None and here.id == row.terminal.id
+        return self._row(place, _aUEC(row.value), tr("sco.finder_here") if there else _far(gm),
+                         "", tip)
 
     def _route_item(self, route: uc.Route, here: Optional[uc.Terminal], *,
                     named: bool = False) -> QTreeWidgetItem:
@@ -723,7 +929,7 @@ class CommoditySection(QWidget):
             tip += "\n" + tr("sco.commodity_route_from_you", gm=_gm(start))
         trip = uc.trip_length(route, here.id, self.distances) if here is not None else None
         run = uc.route_length(route, self.distances)
-        return self._row(place, "+" + _aUEC(route.profit), _gm(trip), _gm(run), tip)
+        return self._row(place, _profit(route), _far(trip), _far(run), tip)
 
     def _ask(self, pairs: set) -> None:
         missing = {p for p in pairs if p not in self.distances and p not in self._asked}

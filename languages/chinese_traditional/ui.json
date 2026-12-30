@@ -4656,7 +4656,19 @@
     },
     "finder_no_location": {
       "ht": "",
-      "at": "要依距離排序，請在商品分頁設定「我在」，或開啟「啟用遊戲遙測」。"
+      "at": "要依距離排序，請開啟「啟用遊戲遙測」，或在商品分頁的「位置」欄位輸入你所在的位置。"
+    },
+    "finder_waiting": {
+      "ht": "",
+      "at": "正在等待遊戲。要依距離排序，請啟動 Star Citizen，或在商品分頁的「位置」欄位輸入你所在的位置。"
+    },
+    "finder_no_shops_here": {
+      "ht": "",
+      "at": "你所在的位置沒有已知的商店。要依距離排序，請前往城市或太空站，或在商品分頁的「位置」欄位輸入一個。"
+    },
+    "finder_no_telemetry": {
+      "ht": "",
+      "at": "遊戲遙測已開啟，但無法正常運作。請查看 Smart Citizen 的疊加層分頁。你也可以在商品分頁的「位置」欄位輸入你所在的位置。"
     },
     "finder_from_game": {
       "ht": "",
@@ -4664,7 +4676,7 @@
     },
     "finder_from_here": {
       "ht": "",
-      "at": "從 {place}（來自「我在」）"
+      "at": "從 {place}（來自「位置」）"
     },
     "finder_here": {
       "ht": "",
@@ -4852,7 +4864,7 @@
     },
     "commodity_here": {
       "ht": "",
-      "at": "我在"
+      "at": "位置"
     },
     "commodity_here_placeholder": {
       "ht": "",
@@ -4876,11 +4888,11 @@
     },
     "commodity_telemetry": {
       "ht": "",
-      "at": "遙測"
+      "at": "自動填入"
     },
     "commodity_telemetry_tip": {
       "ht": "",
-      "at": "由遊戲遙測填入。"
+      "at": "由遊戲遙測填入。取消勾選或在欄位中輸入，即可用自己的數值規劃。"
     },
     "commodity_hold_affordable": {
       "ht": "",
@@ -4949,6 +4961,14 @@
     "commodity_sort_price": {
       "ht": "",
       "at": "利潤"
+    },
+    "commodity_sort_name": {
+      "ht": "",
+      "at": "名稱"
+    },
+    "commodity_sort_value": {
+      "ht": "",
+      "at": "價格"
     },
     "commodity_sort_nearest": {
       "ht": "",

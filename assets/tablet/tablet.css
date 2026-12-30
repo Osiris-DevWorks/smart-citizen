@@ -241,7 +241,7 @@ body:not(.phone) .tab:not(.abreast) .groups.most > .col { display: grid; grid-te
 body:not(.phone) .tab:not(.abreast) .groups.most > .col > .card:last-child:nth-child(odd) { grid-column: 1 / -1; }
 /* Commodity: the numbers under their heads. */
 .table .tree .cell + .cell { flex: 0 0 92px; max-width: none; color: var(--text); }
-.table .tree .cell:nth-last-child(-n+2) { flex-basis: 64px; }
+.table .tree .cell:nth-child(n+4) { flex-basis: 64px; }
 .table .tree > .item > .cell:only-of-type { flex: 1; color: var(--accent); font-weight: 700; }
 .table .heads .cell + .cell { color: var(--secondary); }
 .table .twist { flex-basis: 22px; }
@@ -323,8 +323,8 @@ body:not(.phone) .tab.info:not(.abreast) > .main:has(> .wide) > .card:last-child
 .phone:not(.side) .commodity > .foot { position: static; box-shadow: none; flex-wrap: wrap; }
 .phone:not(.side) .commodity > .foot > .label { flex: 1 0 100%; order: 2; }
 .phone:not(.side) .table .tree .cell + .cell { flex-basis: 68px; font-size: 14px; }
-.phone:not(.side) .table .tree .cell:nth-last-child(-n+2) { flex-basis: 30px; }
-.phone:not(.side) .table .heads .cell:nth-last-child(-n+2) { flex-basis: 34px; font-size: 12px; }
+.phone:not(.side) .table .tree .cell:nth-child(n+4) { flex-basis: 48px; }
+.phone:not(.side) .table .heads .cell:nth-child(n+4) { flex-basis: 48px; font-size: 12px; }
 .phone:not(.side) .table .tree > .item > .cell:only-of-type { flex: 1; font-size: 16px; }
 .phone:not(.side) .table :is(.kids .twist.none, .heads .twist) { display: none; }
 

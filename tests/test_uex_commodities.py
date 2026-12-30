@@ -329,6 +329,27 @@ def test_best_prices_lists_each_commodity_once_a_to_z():
     assert uc.best_prices(data, [9], filters, None, buying=True)[0][0] == "Agricium"
 
 
+def test_best_prices_go_by_price_or_distance_when_asked():
+    data = _two_commodities()
+
+    def names(sort, buying, here=None, distances=None):
+        return [name for name, _row in uc.best_prices(
+            data, None, uc.Filters(sort=sort), None, here, distances, buying=buying)]
+    values = {buying: {name: row.value for name, row in uc.best_prices(
+        data, None, uc.Filters(sort=uc.SORT_NAME), None, buying=buying)} for buying in (True, False)}
+    assert names(uc.SORT_PRICE, True) == sorted(values[True], key=values[True].get)
+    assert names(uc.SORT_PRICE, False) == sorted(values[False], key=values[False].get, reverse=True)
+    place = {name: row.terminal.id for name, row in uc.best_prices(
+        data, None, uc.Filters(), None, buying=True)}
+    away = 99
+    near = {uc.pair(away, place["Laranite"]): 3.0, uc.pair(away, place["Agricium"]): 8.0}
+    assert names(uc.SORT_NEAREST, True, away, near) == ["Laranite", "Agricium"]
+    assert names(uc.SORT_NAME, True, away, near) == ["Agricium", "Laranite"]
+    del near[uc.pair(away, place["Laranite"])]              # not known yet: last
+    assert names(uc.SORT_NEAREST, True, away, near) == ["Agricium", "Laranite"]
+    assert names(uc.SORT_NEAREST, True) == ["Agricium", "Laranite"]
+
+
 # --- edges mutation testing found unpinned ----------------------------------
 
 def _edge_data(buy, sell, *, stock=1000, demand=1000, boxes="1,2,4,8,16,32"):

@@ -18,8 +18,8 @@ from src.gui.overlay_tab import OverlayTab
 from src.gui.overlay_tab_widgets import ScreenPicture
 from src.gui.sco_earnings import EARNINGS_TAB
 from src.gui.sco_landscape import (
-    GEAR_ROOM, LINE_GAP, LIST_GOOD, SHELL, Columns, Groups, Halves, Joined, Lines, Room, Squeeze,
-    Strip,
+    FILLED_IN, GEAR_ROOM, LINE_GAP, LIST_GOOD, SHELL, Columns, Groups, Halves, Joined, Lines,
+    Room, Squeeze, Strip,
 )
 from src.gui.sco_overlay import (
     CRAFTING_MODES, LANDSCAPE_LEAST_HEIGHT, LAST_TABS, MINERALS, MINERALS_MODES,
@@ -283,7 +283,7 @@ def test_a_hint_goes_before_a_line_of_the_list_does(page):
     assert box.x() == 216 and 60 <= box.width() == page.width() - 216 < hint
     box.setText("typed")
     assert Room(box, 60, 60).sizes(hints=True) == (hint, hint)  # typing does not move it
-    box.setReadOnly(True)
+    box.setProperty(FILLED_IN, True)
     assert Room(box, 60, 60).sizes(hints=True) == (60, 60)      # but the game's own value does
 
 

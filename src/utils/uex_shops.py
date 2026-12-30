@@ -106,7 +106,7 @@ class Here:
     label: str       # "Area 18 (ArcCorp)": how the finder names it
     place: str       # "Area 18": a shop here is at the same place
     system: str
-    from_game: bool  # from the game's telemetry, else the Commodity tab's I'm at
+    from_game: bool  # from the game's telemetry, else the Commodity tab's Location
 
     def is_at(self, loc: ShopLocation) -> bool:
         """The shop is at the player's own city, station or outpost."""

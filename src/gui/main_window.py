@@ -10880,7 +10880,7 @@ class MainWindow(QMainWindow):
                                            wallet=commodity[2])
 
     def _telemetry_terminal(self, location) -> Optional[str]:
-        """The Commodity tab's I'm at from the game's location: the UEX
+        """The Commodity tab's Location from the game's: the UEX
         terminal there, or None. Worked out again only when the location or
         the price data changed (frames come five times a second)."""
         data = self._uex_commodities
