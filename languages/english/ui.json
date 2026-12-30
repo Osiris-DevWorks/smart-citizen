@@ -7442,5 +7442,55 @@
       "ht": "You declined the agreement, so Smart Citizen will close.\n\nTo remove this portable copy, delete the folder Smart Citizen is in.\n\nIf you change your mind, just start Smart Citizen again.",
       "at": ""
     }
+  },
+  "features": {
+    "title": {
+      "ht": "Features",
+      "at": ""
+    },
+    "overlay": {
+      "ht": "Overlay",
+      "at": ""
+    },
+    "overlay_about": {
+      "ht": "The in-game drawer: scans, crafting, item finder and ship tabs.",
+      "at": ""
+    },
+    "safe_citizen": {
+      "ht": "Safe Citizen",
+      "at": ""
+    },
+    "safe_citizen_about": {
+      "ht": "Voice alerts and help to escape an interdiction.",
+      "at": ""
+    },
+    "enhancements": {
+      "ht": "Localization Enhancements",
+      "at": ""
+    },
+    "enhancements_about": {
+      "ht": "Extra stats and mission details in the game's text.",
+      "at": ""
+    },
+    "blueprint_tracker": {
+      "ht": "Blueprint Tracker",
+      "at": ""
+    },
+    "blueprint_tracker_about": {
+      "ht": "Tracks the blueprints you own.",
+      "at": ""
+    },
+    "string_editor": {
+      "ht": "String Editor",
+      "at": ""
+    },
+    "string_editor_about": {
+      "ht": "Edit any game text by hand.",
+      "at": ""
+    },
+    "note": {
+      "ht": "Off hides the tab and stops its work. Your data is kept and comes back when you turn it on.",
+      "at": ""
+    }
   }
 }

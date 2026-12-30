@@ -7678,5 +7678,55 @@
       "ht": "",
       "at": "Du hast den Vertrag abgelehnt, daher wird Smart Citizen beendet.\n\nUm diese portable Kopie zu entfernen, lösche den Ordner, in dem Smart Citizen liegt.\n\nWenn du es dir anders überlegst, starte Smart Citizen einfach erneut."
     }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "Funktionen"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "Overlay"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "Die Schublade im Spiel: Scans, Herstellung, Artikelsuche und Schiffs-Tabs."
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "Sprachwarnungen und Hilfe bei einer Interdiction."
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "Lokalisierungs-Erweiterungen"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "Zusätzliche Werte und Missionsdetails im Spieltext."
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "Bauplan-Tracker"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "Verfolgt die Baupläne, die du besitzt."
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "String-Editor"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "Bearbeite jeden Spieltext von Hand."
+    },
+    "note": {
+      "ht": "",
+      "at": "Aus blendet den Tab aus und stoppt seine Arbeit. Deine Daten bleiben erhalten und kommen zurück, wenn du ihn wieder einschaltest."
+    }
   }
 }

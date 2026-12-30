@@ -623,6 +623,11 @@ class _ApplyMergeInputs:
     # the General Tags switch is off. The merge works out which titles are
     # complete from the strings it writes (blueprint_meta.complete_titles_in_strings).
     bp_complete_record: dict = field(default_factory=dict)
+    # The Features switches (5.0.0). Localization Enhancements off leaves the
+    # generated text out of the file, and String Editor off leaves the
+    # player's own edits out until it is back on; user.ini keeps them.
+    game_text: bool = True
+    string_edits: bool = True
 
 
 def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInputs) -> dict:
@@ -637,13 +642,26 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     """
     stock_dict = sources_dict.get(AppSettings.SOURCE_GLOBAL, {})
 
+    # A part switched off writes nothing of its own (the Features switches).
+    # Taken out of sources_dict too, so the counts read from it afterwards
+    # say what was written.
+    left_out = set()
+    if not inputs.game_text:
+        left_out.add(AppSettings.SOURCE_ENHANCEMENTS)
+    if not inputs.string_edits:
+        left_out.add(AppSettings.SOURCE_USER)
+    for name in left_out:
+        sources_dict.pop(name, None)
+    hierarchy = [name for name in hierarchy if name not in left_out]
+    overrides = inputs.user_overrides if inputs.string_edits else {}
+
     # Leave out the New strings (status "New", not in base.ini) that are not
     # written: the discovered items while "Include discovered items" is off.
     # Before the merge, so they reach neither a variant of the same item
     # (sync_key_variants) nor the counts read from sources_dict afterwards.
-    new_keys = strip_unwritten_new_keys(sources_dict, inputs.user_overrides, inputs.include_new)
+    new_keys = strip_unwritten_new_keys(sources_dict, overrides, inputs.include_new)
     user_overrides = {
-        k: v for k, v in inputs.user_overrides.items() if k in stock_dict or k in new_keys
+        k: v for k, v in overrides.items() if k in stock_dict or k in new_keys
     }
 
     # Merge all sources in hierarchy order, with user edits on top
@@ -1431,6 +1449,10 @@ class MainWindow(QMainWindow):
         # #180: apply the saved Simple/Advanced view last, once every widget
         # the toggle touches exists.
         self._apply_ui_mode(AppSettings.get_ui_mode())
+        # The Features switches (5.0.0): what is off has no tab and no work.
+        self.config_tab.feature_toggled.connect(self._on_feature_toggled)
+        self.simple_page.feature_toggled.connect(self._on_feature_toggled)
+        self._apply_features()
 
     def _apply_ui_mode(self, mode: str) -> None:
         """Switch between the Simple and Advanced views and persist the choice (#180).
@@ -1445,7 +1467,7 @@ class MainWindow(QMainWindow):
 
         simple = mode == AppSettings.UI_MODE_SIMPLE
         if not simple:
-            self.tabs.setCurrentIndex(0)
+            self.tabs.setCurrentIndex(self._first_shown_tab())
         # Plain visibility, which is the whole mechanism: the hidden page's
         # layout item is empty, so it contributes nothing to the window's
         # size hint and the visible one takes the stretch and centres itself.
@@ -1461,6 +1483,55 @@ class MainWindow(QMainWindow):
         # exercise the swap without the sizing helper.
         if self.isVisible():
             self._size_window_for_mode(mode)
+
+    def _first_shown_tab(self) -> int:
+        """The leftmost tab the Features switches leave on the tab bar."""
+        for index in range(self.tabs.count()):
+            if self.tabs.isTabVisible(index):
+                return index
+        return self._config_tab_index
+
+    def _feature_tabs(self) -> tuple:
+        """Each Features switch with the tab it hides."""
+        return ((AppSettings.FEATURE_OVERLAY, self._overlay_tab_index),
+                (AppSettings.FEATURE_SAFE_CITIZEN, self._safe_citizen_tab_index),
+                (AppSettings.FEATURE_ENHANCEMENTS, self._enhancements_tab_index),
+                (AppSettings.FEATURE_BLUEPRINT_TRACKER, self._blueprint_tracker_tab_index),
+                (AppSettings.FEATURE_STRING_EDITOR, self._strings_tab_index))
+
+    def _apply_features(self) -> None:
+        """Show only what the Features switches leave on: their tabs, the
+        Overlay's start buttons, and Apply while there is something of the
+        player's to write. What is off stops; nothing it saved is touched."""
+        from src.gui.features_box import apply_shown
+        features = AppSettings.get_features_on()
+        for name, index in self._feature_tabs():
+            self.tabs.setTabVisible(index, features[name])
+        if not self.tabs.isTabVisible(self.tabs.currentIndex()):
+            self.tabs.setCurrentIndex(self._first_shown_tab())
+        self.config_tab.features_box.show_features(features)
+        self.simple_page.show_features(features)
+        overlay = features[AppSettings.FEATURE_OVERLAY]
+        self.sco_btn.setVisible(overlay)
+        if not overlay and self.sco_btn.isChecked():
+            self.sco_btn.setChecked(False)          # stops it
+        if self._game_watch is not None:            # startup begins it
+            self._sync_game_watch()
+        self.apply_btn.setVisible(apply_shown(features))
+        if not features[AppSettings.FEATURE_STRING_EDITOR]:
+            self.editor_dock.hide()
+
+    def _on_feature_toggled(self, name: str, on: bool) -> None:
+        """A Features switch the player changed (already saved)."""
+        logger.info(f"Feature {name} turned {'on' if on else 'off'}")
+        self._apply_features()
+        if name == AppSettings.FEATURE_SAFE_CITIZEN:
+            self._on_safe_citizen_changed()
+        elif name in (AppSettings.FEATURE_ENHANCEMENTS, AppSettings.FEATURE_STRING_EDITOR,
+                      AppSettings.FEATURE_BLUEPRINT_TRACKER):
+            # What Apply writes changed: the game file may be behind now, or
+            # match again.
+            self._maybe_refresh_apply_dirty()
 
     def _hide_tab_docks(self) -> None:
         """Close the side panels that go with the tabs. About, FAQ and Legal, as
@@ -3039,7 +3110,11 @@ class MainWindow(QMainWindow):
         """Capture, on the main thread, what _merge_for_apply reads from the
         window and settings. One pass over the entries; the result is plain
         data, so it can also be handed to a worker thread."""
-        owned = AppSettings.get_owned_items()
+        features = AppSettings.get_features_on()
+        # With the Blueprint Tracker off its [Owned] and [BP Complete] tags
+        # stay out of the file; the Owned set is kept.
+        owned = (AppSettings.get_owned_items()
+                 if features[AppSettings.FEATURE_BLUEPRINT_TRACKER] else set())
         enclosings: tuple = ()
         if owned:
             from src.utils.owned_items import enclosings_from_tag_configs
@@ -3055,6 +3130,8 @@ class MainWindow(QMainWindow):
             bp_header=self._bp_header(),
             sc_language_id=AppSettings.get_sc_language_id(),
             bp_complete_record=self._bp_complete_record(owned),
+            game_text=features[AppSettings.FEATURE_ENHANCEMENTS],
+            string_edits=features[AppSettings.FEATURE_STRING_EDITOR],
         )
 
     def _build_apply_merged_dict(self, sources_dict: dict, hierarchy: list) -> dict:
@@ -5197,7 +5274,10 @@ class MainWindow(QMainWindow):
         def _switch_to(tab_index: int):
             def _action():
                 if hasattr(self, "tabs"):
-                    self.tabs.setCurrentIndex(tab_index)
+                    # A tab a Features switch hides is never shown.
+                    self.tabs.setCurrentIndex(
+                        tab_index if self.tabs.isTabVisible(tab_index)
+                        else self._first_shown_tab())
             return _action
 
         def _open_section(name: str):
@@ -5253,6 +5333,30 @@ class MainWindow(QMainWindow):
                                       "link_url": KAROLINGER_GUIDES_URL},
         }
 
+    # The tour's steps about a part that a Features switch turns off. A step
+    # id that starts with one of the "*" ones counts too.
+    _TOUR_FEATURE_STEPS = {
+        AppSettings.FEATURE_STRING_EDITOR: ("edit", "filter_row", "editor", "preview"),
+        AppSettings.FEATURE_ENHANCEMENTS: ("enhancements", "enh_*"),
+        AppSettings.FEATURE_BLUEPRINT_TRACKER: ("blueprint_tracker",),
+        AppSettings.FEATURE_OVERLAY: ("overlay",),
+    }
+
+    def _tour_step_switched_off(self, step_id: str) -> bool:
+        """Whether the tour leaves *step_id* out: it is about a part that a
+        Features switch turned off, or it is Apply's while that is hidden."""
+        from src.gui.features_box import apply_shown
+        features = AppSettings.get_features_on()
+        if step_id == "apply":
+            return not apply_shown(features)
+        for name, steps in self._TOUR_FEATURE_STEPS.items():
+            if features[name]:
+                continue
+            for step in steps:
+                if step_id == step or (step.endswith("*") and step_id.startswith(step[:-1])):
+                    return True
+        return False
+
     def _build_tutorial_steps(self) -> list[CoachMarkStep]:
         """Assemble the tour by combining ``assets/tutorial.json`` (content)
         with ``_tutorial_step_wiring()`` (targets).
@@ -5281,6 +5385,8 @@ class MainWindow(QMainWindow):
             if not step_id:
                 logger.warning(f"Tutorial step missing 'id'; skipped: {raw!r}")
                 continue
+            if self._tour_step_switched_off(step_id):
+                continue        # about a part the Features switches turned off
             w = wiring.get(step_id)
             if w is None:
                 logger.warning(
@@ -5448,6 +5554,8 @@ class MainWindow(QMainWindow):
         Config (#446).
         """
         if not AppSettings.get_auto_scan_blueprints_enabled():
+            return
+        if not AppSettings.get_feature_on(AppSettings.FEATURE_BLUEPRINT_TRACKER):
             return
         if self._bp_log_scan_worker is not None:
             return  # a scan is already running somehow; don't queue a second
@@ -9722,6 +9830,13 @@ class MainWindow(QMainWindow):
         if not checked:
             self._stop_sco_overlay()
             return
+        if not AppSettings.get_feature_on(AppSettings.FEATURE_OVERLAY):
+            # Switched off on the Features box: nothing starts it.
+            self.sco_btn.blockSignals(True)
+            self.sco_btn.setChecked(False)
+            self.sco_btn.blockSignals(False)
+            self._mirror_sco_running(False)
+            return
         self._ready_sco_overlay()
         self._sco_overlay.start()
         self._apply_sco_options()
@@ -10103,6 +10218,7 @@ class MainWindow(QMainWindow):
         """Watch for Star Citizen while Auto start is on With Star Citizen. A
         game already running counts as starting."""
         wanted = (AppSettings.get_sco_start_mode() == AppSettings.SCO_START_WITH_GAME
+                  and AppSettings.get_feature_on(AppSettings.FEATURE_OVERLAY)
                   and not self._close_committed)
         if self._game_watch is None:
             if not wanted:
@@ -10631,7 +10747,8 @@ class MainWindow(QMainWindow):
         tab's Enable game telemetry switch on."""
         overlay = getattr(self, "_sco_overlay", None)   # closeEvent may run first
         running = overlay is not None and overlay.is_running()
-        safe = AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON)
+        safe = (AppSettings.get_feature_on(AppSettings.FEATURE_SAFE_CITIZEN)
+                and AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON))
         return ((running or safe) and AppSettings.get_sco_read_telemetry()
                 and not self._close_committed)
 

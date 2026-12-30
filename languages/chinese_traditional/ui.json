@@ -7678,5 +7678,55 @@
       "ht": "",
       "at": "你拒絕了本合約，因此智慧公民即將關閉。\n\n如需移除這個可攜版，請刪除智慧公民所在的資料夾。\n\n如果你改變主意，重新啟動智慧公民即可。"
     }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "功能"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "疊加層"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "遊戲內抽屜：掃描、製作、物品搜尋和艦船分頁。"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "語音警報，並協助你擺脫攔截。"
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "在地化增強內容"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "在遊戲文字中加入額外的屬性和任務詳情。"
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "藍圖追蹤器"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "追蹤你擁有的藍圖。"
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "字串編輯器"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "手動編輯任何遊戲文字。"
+    },
+    "note": {
+      "ht": "",
+      "at": "關閉會隱藏分頁並停止其工作。你的資料會保留，重新開啟後即會恢復。"
+    }
   }
 }

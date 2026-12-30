@@ -7678,5 +7678,55 @@
       "ht": "",
       "at": "계약에 동의하지 않아 Smart Citizen이 종료됩니다.\n\n이 포터블 사본을 제거하려면 Smart Citizen이 있는 폴더를 삭제하세요.\n\n마음이 바뀌면 Smart Citizen을 다시 시작하면 됩니다."
     }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "기능"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "오버레이"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "게임 내 서랍: 스캔, 제작, 아이템 찾기, 함선 탭."
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "음성 경고와 차단에서 벗어나는 도움."
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "현지화 강화"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "게임 텍스트에 추가 능력치와 임무 세부 정보를 넣습니다."
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "설계도 추적기"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "보유한 설계도를 추적합니다."
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "텍스트 편집기"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "게임 텍스트를 직접 편집합니다."
+    },
+    "note": {
+      "ht": "",
+      "at": "끄면 탭이 숨겨지고 작업이 멈춥니다. 데이터는 유지되며 다시 켜면 돌아옵니다."
+    }
   }
 }

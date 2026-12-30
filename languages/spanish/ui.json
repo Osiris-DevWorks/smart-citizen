@@ -7678,5 +7678,55 @@
       "ht": "",
       "at": "Has rechazado el contrato, así que Smart Citizen se cerrará.\n\nPara quitar esta copia portátil, borra la carpeta donde está Smart Citizen.\n\nSi cambias de opinión, vuelve a abrir Smart Citizen."
     }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "Funciones"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "Superposición"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "El cajón en el juego: escaneos, fabricación, buscador de objetos y pestañas de la nave."
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "Alertas de voz y ayuda para escapar de una interdicción."
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "Mejoras de localización"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "Estadísticas y detalles de misiones extra en el texto del juego."
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "Rastreador de blueprints"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "Lleva la cuenta de los blueprints que tienes."
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "Editor de textos"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "Edita cualquier texto del juego a mano."
+    },
+    "note": {
+      "ht": "",
+      "at": "Apagado oculta la pestaña y detiene su trabajo. Tus datos se conservan y vuelven cuando la enciendes."
+    }
   }
 }

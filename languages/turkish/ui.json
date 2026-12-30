@@ -7678,5 +7678,55 @@
       "ht": "",
       "at": "Sözleşmeyi reddettiniz, bu yüzden Smart Citizen kapanacak.\n\nBu taşınabilir kopyayı kaldırmak için Smart Citizen'ın bulunduğu klasörü silin.\n\nFikrinizi değiştirirseniz Smart Citizen'ı yeniden başlatmanız yeterli."
     }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "Özellikler"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "Katman"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "Oyun içi çekmece: taramalar, üretim, eşya bulucu ve gemi sekmeleri."
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "Sesli uyarılar ve bir engellemeden kaçmak için yardım."
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "Yerelleştirme Geliştirmeleri"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "Oyun metninde ek istatistikler ve görev ayrıntıları."
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "Plan Takipçisi"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "Sahip olduğun planları takip eder."
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "Metin Düzenleyici"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "Oyundaki herhangi bir metni elle düzenle."
+    },
+    "note": {
+      "ht": "",
+      "at": "Kapalı, sekmeyi gizler ve işini durdurur. Verilerin saklanır ve yeniden açtığında geri gelir."
+    }
   }
 }

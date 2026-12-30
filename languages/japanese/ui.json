@@ -7678,5 +7678,55 @@
       "ht": "",
       "at": "契約に同意されなかったため、Smart Citizen を終了します。\n\nこのポータブル版を削除するには、Smart Citizen が入っているフォルダーを削除してください。\n\n気が変わったら、もう一度 Smart Citizen を起動してください。"
     }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "機能"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "オーバーレイ"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "ゲーム内ドロワー：スキャン、クラフト、アイテム検索、船のタブ。"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "音声アラートと、インターディクションから逃れるためのサポート。"
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "ローカライズ拡張"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "ゲームのテキストに追加のステータスとミッション詳細を表示。"
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "ブループリントトラッカー"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "所有しているブループリントを記録します。"
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "文字列エディター"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "ゲームのテキストを手動で編集します。"
+    },
+    "note": {
+      "ht": "",
+      "at": "オフにするとタブが隠れ、その処理が止まります。データは保持され、オンに戻すと元に戻ります。"
+    }
   }
 }

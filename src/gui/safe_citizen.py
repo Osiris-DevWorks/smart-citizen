@@ -197,7 +197,10 @@ class SafeCitizen(QObject):
 
     @property
     def on(self) -> bool:
-        return AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON)
+        # The Features switch turns the whole of it off, and its own on/off
+        # is kept for when it comes back.
+        return (AppSettings.get_feature_on(AppSettings.FEATURE_SAFE_CITIZEN)
+                and AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON))
 
     @staticmethod
     def switch(key: str) -> bool:

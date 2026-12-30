@@ -7678,5 +7678,55 @@
       "ht": "",
       "at": "Você recusou o contrato, então o Smart Citizen será fechado.\n\nPara remover esta cópia portátil, apague a pasta em que o Smart Citizen está.\n\nSe mudar de ideia, é só abrir o Smart Citizen de novo."
     }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "Recursos"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "Sobreposição"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "A gaveta no jogo: escaneamentos, fabricação, busca de itens e abas da nave."
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "Alertas de voz e ajuda para escapar de uma interdição."
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "Aprimoramentos de localização"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "Estatísticas e detalhes de missão extras no texto do jogo."
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "Rastreador de Blueprints"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "Acompanha os blueprints que você possui."
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "Editor de Strings"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "Edite qualquer texto do jogo à mão."
+    },
+    "note": {
+      "ht": "",
+      "at": "Desligado esconde a aba e para o trabalho dela. Seus dados são mantidos e voltam quando você liga de novo."
+    }
   }
 }

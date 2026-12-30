@@ -7678,5 +7678,55 @@
       "ht": "",
       "at": "Vous avez refusé le contrat, Smart Citizen va donc se fermer.\n\nPour supprimer cette copie portable, supprimez le dossier où se trouve Smart Citizen.\n\nSi vous changez d'avis, relancez simplement Smart Citizen."
     }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "Fonctionnalités"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "Superposition"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "Le tiroir en jeu : scans, fabrication, recherche d'objets et onglets du vaisseau."
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "Alertes vocales et aide pour échapper à une interdiction."
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "Enrichissements de localisation"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "Statistiques et détails de mission en plus dans le texte du jeu."
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "Suivi des plans"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "Suit les plans que vous possédez."
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "Éditeur de textes"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "Modifiez n'importe quel texte du jeu à la main."
+    },
+    "note": {
+      "ht": "",
+      "at": "Désactivé masque l'onglet et arrête son travail. Vos données sont conservées et reviennent quand vous le réactivez."
+    }
   }
 }

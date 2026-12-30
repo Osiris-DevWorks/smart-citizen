@@ -27,6 +27,22 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "5.0.0: Turn features on and off",
+        "items": [
+            "Open Config: a Features box under the card lists Overlay, Safe Citizen, Localization Enhancements, Blueprint Tracker and String Editor, all ticked.",
+            "Untick Blueprint Tracker: its tab goes at once. Tick it again: the tab and your owned blueprints are back as they were.",
+            "Untick Overlay while it runs: it stops, its tab and the Start Overlay buttons go, and Auto start With Smart Citizen or With Star Citizen starts nothing.",
+            "Untick Safe Citizen with it on: no voice alert or interdiction pop-up. Tick it again: it works as before, with its own settings kept.",
+            "Untick String Editor and press Apply Enhancements: the game shows none of your own edits. Tick it again and apply: they are back, and user.ini still has them.",
+            "Untick Localization Enhancements, Generate and apply: the game has no extra stats or mission details, and the Blueprint Tracker and the overlay's crafting lists still fill.",
+            "Untick both Localization Enhancements and String Editor: the Apply Enhancements button goes, on the toolbar and on the Simple page.",
+            "Switch to Simple: the same switches show as ticks under the buttons, set as on Config, and a change there shows on Config.",
+            "Turn some off and restart Smart Citizen: the same ones are still off.",
+            "Turn one off, Export Settings, turn it on, Import Settings: it is off again.",
+            "With some off, start the Tutorial: it skips the steps for what is off.",
+        ],
+    },
+    {
         "title": "5.0.0: Safe Citizen",
         "items": [
             "Open the new Safe Citizen tab (after Overlay): it shows a card, Escape, Voice and Alerts boxes. Turn Safe Citizen on with the card's button.",

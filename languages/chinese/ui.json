@@ -7678,5 +7678,55 @@
       "ht": "",
       "at": "你拒绝了本协议，因此智慧公民即将关闭。\n\n如需删除这个便携版，请删除智慧公民所在的文件夹。\n\n如果你改变主意，重新启动智慧公民即可。"
     }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "功能"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "叠加层"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "游戏内抽屉：扫描、制作、物品查找和舰船标签页。"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "语音警报，并帮助你摆脱拦截。"
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "本地化增强内容"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "在游戏文本中加入额外的属性和任务详情。"
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "蓝图追踪器"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "追踪你拥有的蓝图。"
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "字符串编辑器"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "手动编辑任何游戏文本。"
+    },
+    "note": {
+      "ht": "",
+      "at": "关闭会隐藏标签页并停止其工作。你的数据会保留，重新开启后即会恢复。"
+    }
   }
 }

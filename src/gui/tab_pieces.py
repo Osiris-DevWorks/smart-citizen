@@ -212,11 +212,34 @@ def _drum() -> QPainterPath:
     return path
 
 
+def _screen() -> QPainterPath:
+    """A screen with a panel down its right side: the overlay's drawer."""
+    return _lines(((15, 4.5), (15, 16.5)), ((9, 20.5), (15, 20.5)), ((12, 16.5), (12, 20.5)),
+                  boxes=((3, 4.5, 18, 12, 1.5),))
+
+
+def _shield() -> QPainterPath:
+    return _lines(((12, 3), (19.5, 6), (19.5, 11.5), (12, 21), (4.5, 11.5), (4.5, 6), (12, 3)),
+                  ((8.5, 11.5), (11, 14), (15.5, 9)))
+
+
+def _tag() -> QPainterPath:
+    return _lines(((3.5, 4), (11.5, 4), (20.5, 13), (13, 20.5), (4, 11.5), (3.5, 4)),
+                  ellipses=((8, 8.5, 1.5, 1.5),))
+
+
+def _sheet() -> QPainterPath:
+    """A page of lines: a blueprint list."""
+    return _lines(((8, 8.5), (16, 8.5)), ((8, 12), (16, 12)), ((8, 15.5), (13, 15.5)),
+                  boxes=((4.5, 3, 15, 18, 1.5),))
+
+
 ICONS: "dict[str, Callable[[], QPainterPath]]" = {
     "folder": _folder, "channel": _layers, "language": _globe, "shaders": _spark,
     "import": _into_tray, "backup": _box, "restore": _clock_back, "reset": _bin,
     "preview": _eye, "discovered": _found, "sync": _two_arrows, "theme": _half_shaded,
     "font": _letter, "tray": _taskbar, "tour": _question, "updates": _download, "cache": _drum,
+    "screen": _screen, "shield": _shield, "tag": _tag, "sheet": _sheet,
 }
 
 

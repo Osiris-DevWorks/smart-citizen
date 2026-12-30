@@ -621,6 +621,22 @@ class AppSettings:
     # tour's completed version.
     TRAY_NOTICE_SHOWN = "tray_notice_shown"
 
+    # Settings keys - Features (5.0.0): the parts of the app a player can turn
+    # off, on the Config tab and the Simple page. One key a feature,
+    # "features/<name>", on by default, so a new install and the first update
+    # that has them start with everything on and later updates keep the
+    # player's choices. Off hides the tab and stops its work; nothing is
+    # deleted. They travel with Export Settings and Smart Sync.
+    FEATURE_OVERLAY = "overlay"
+    FEATURE_SAFE_CITIZEN = "safe_citizen"
+    FEATURE_ENHANCEMENTS = "enhancements"
+    FEATURE_BLUEPRINT_TRACKER = "blueprint_tracker"
+    FEATURE_STRING_EDITOR = "string_editor"
+    # In the order the switches are listed, the tabs' order.
+    FEATURES = (FEATURE_OVERLAY, FEATURE_SAFE_CITIZEN, FEATURE_ENHANCEMENTS,
+                FEATURE_BLUEPRINT_TRACKER, FEATURE_STRING_EDITOR)
+    FEATURE_KEY_PREFIX = "features/"
+
     # Settings keys - App self-update check
     # Settings keys - Star Citizen channel selection
     # Star Citizen ships multiple channels (LIVE/PTU/EPTU/HOTFIX/TECH-PREVIEW)
@@ -3131,6 +3147,29 @@ class AppSettings:
         AppSettings.settings().sync()
 
     @staticmethod
+    def feature_key(name: str) -> str:
+        """The settings key of one of ``FEATURES``."""
+        if name not in AppSettings.FEATURES:
+            raise KeyError(name)
+        return AppSettings.FEATURE_KEY_PREFIX + name
+
+    @staticmethod
+    def get_feature_on(name: str) -> bool:
+        """Whether the feature *name* (one of ``FEATURES``) is on. On until
+        the player turns it off."""
+        return AppSettings.settings().value(AppSettings.feature_key(name), True, type=bool)
+
+    @staticmethod
+    def set_feature_on(name: str, on: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.feature_key(name), bool(on))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_features_on() -> dict:
+        """{feature: on} for every one of ``FEATURES``."""
+        return {name: AppSettings.get_feature_on(name) for name in AppSettings.FEATURES}
+
+    @staticmethod
     def get_tray_notice_shown() -> bool:
         """Whether the one-time "still running" notice has been shown, so it
         comes on the first trip to the tray only (src/gui/tray.py)."""
@@ -5440,6 +5479,7 @@ class AppSettings:
             AppSettings.ONEDRIVE_WARNING_DISMISSED: False,
             AppSettings.TUTORIAL_DISABLED: False,
             AppSettings.MINIMIZE_TO_TRAY: False,
+            **{AppSettings.FEATURE_KEY_PREFIX + name: True for name in AppSettings.FEATURES},
             AppSettings.BLUEPRINT_SHOW_TAGS: False,
             AppSettings.BLUEPRINT_AUTO_SCAN_ON_STARTUP: False,
             AppSettings.BLUEPRINT_AUTO_SCAN_SHOW_POPUP: False,

@@ -7678,5 +7678,55 @@
       "ht": "",
       "at": "Hai rifiutato il contratto, quindi Smart Citizen si chiuderà.\n\nPer rimuovere questa copia portatile, elimina la cartella in cui si trova Smart Citizen.\n\nSe cambi idea, avvia di nuovo Smart Citizen."
     }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "Funzioni"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "Overlay"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "Il cassetto in gioco: scansioni, crafting, ricerca oggetti e schede della nave."
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "Avvisi vocali e aiuto per sfuggire a un'interdizione."
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "Miglioramenti di localizzazione"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "Statistiche e dettagli delle missioni in più nel testo del gioco."
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "Tracker Blueprint"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "Tiene traccia dei blueprint che possiedi."
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "Editor Stringhe"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "Modifica a mano qualsiasi testo del gioco."
+    },
+    "note": {
+      "ht": "",
+      "at": "Spento nasconde la scheda e ne ferma il lavoro. I tuoi dati restano e tornano quando la riaccendi."
+    }
   }
 }
