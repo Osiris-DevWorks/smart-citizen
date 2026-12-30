@@ -27,6 +27,7 @@ import sys
 import threading
 import time
 from pathlib import Path
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -247,18 +248,27 @@ class TestTheWebWorkersAreAskedToStop:
             getattr(me, attr).requestInterruption.assert_called_once_with()
             getattr(me, attr).wait.assert_not_called()
 
-    def test_they_share_one_short_wait_with_the_window_hidden(self):
+    def test_they_share_one_short_wait_with_the_window_hidden(self, monkeypatch):
+        """By a clock of the test's own: Windows' moves 15.6 ms at a time for Python 3.11."""
+        clock = [100.0]
+        monkeypatch.setattr(main_window, "time", SimpleNamespace(monotonic=lambda: clock[0]))
+
+        def taking(seconds):
+            def wait(ms):
+                clock[0] += seconds
+                return False
+            return wait
+
         me = MagicMock()
-        me._WEB_WORKERS = ("late", "none", "ended", "later")
+        me._WEB_WORKERS = ("first", "none", "ended", "second", "third")
         me.none = None
         me.ended.isRunning.return_value = False
-        me.late.wait.side_effect = lambda ms: time.sleep(ms / 1000)   # None: still running
-        MainWindow._wait_for_web_workers(me, 50)
-        order = [name for name, *_ in me.mock_calls if name == "hide" or name.endswith(".wait")]
-        assert order == ["hide", "late.wait", "later.wait"]
-        assert 0 < me.late.wait.call_args.args[0] <= 50
-        me.later.wait.assert_called_once_with(0)
-        me.ended.wait.assert_not_called()
+        me.first.wait.side_effect = taking(1.5)
+        me.second.wait.side_effect = taking(0.6)    # past the end
+        MainWindow._wait_for_web_workers(me)
+        calls = [(name, *args) for name, args, _ in me.mock_calls
+                 if name == "hide" or name.endswith(".wait")]
+        assert calls == [("hide",), ("first.wait", 2000), ("second.wait", 500), ("third.wait", 0)]
 
     def test_with_none_running_the_window_is_left_alone(self):
         me = MagicMock()
