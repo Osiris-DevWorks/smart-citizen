@@ -829,3 +829,44 @@ def test_the_picked_one_of_two_alike_keeps_the_drawer(desk, screens):
     screens["connected"].remove(picked)                 # and never the twin's instead
     desk._on_screen_removed(picked)
     assert _on(screens["right"], desk)
+
+
+def test_a_twin_with_the_same_serial_number_never_gets_the_drawer(desk, screens):
+    """Both report "0", as some makers' do: the picked one goes and comes back."""
+    twin = FakeScreen("T (1)", -1920, 0, 1920, 1080, serial="0")
+    picked = FakeScreen("T (2)", -3840, 0, 1920, 1080, serial="0")
+    screens["connected"] += [twin, picked]
+    text = sd.monitor_text(picked)
+    desk.drawer.set_own_screen(text)
+    assert _on(picked, desk)
+    screens["connected"].remove(picked)
+    twin._name = "T"
+    desk._on_screen_removed(picked)
+    assert _on(screens["right"], desk)
+    desk._follow_game_screen()
+    assert _on(screens["right"], desk)
+    twin._name = "T (1)"
+    screens["connected"].append(picked)
+    desk._follow_game_screen()
+    assert _on(picked, desk)
+
+
+def test_a_twin_that_was_off_at_the_pick_never_gets_the_drawer(desk, screens):
+    """It comes on beside the picked one, which is then turned off."""
+    picked = FakeScreen("T", -3840, 0, 1920, 1080, serial="0")
+    twin = FakeScreen("T (1)", -1920, 0, 1920, 1080, serial="0")
+    screens["connected"].append(picked)
+    AppSettings.set_sco_drawer_screen(sd.monitor_text(picked))
+    desk.drawer.set_own_screen(AppSettings.get_sco_drawer_screen())
+    desk._follow_game_screen()
+    assert _on(picked, desk)
+    screens["connected"].append(twin)
+    picked._name = "T (2)"
+    desk._follow_game_screen()
+    assert _on(picked, desk)
+    screens["connected"].remove(picked)
+    twin._name = "T"
+    desk._on_screen_removed(picked)
+    assert _on(screens["right"], desk)
+    # Nor at the next start.
+    assert sd.picked_screen(AppSettings.get_sco_drawer_screen(), None) is None

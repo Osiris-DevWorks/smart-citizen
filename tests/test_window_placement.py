@@ -176,6 +176,45 @@ class TestFindMonitor:
         neither = self.desk(("T (1)", serial, 0), ("T (3)", serial, 500))
         assert wp.find_monitor(saved, neither) is None
 
+    def test_the_twin_left_behind_is_not_the_picked_one(self):
+        """Both report "0". With the picked one off, its twin is the only one
+        with that number, and Qt drops the number behind its name."""
+        both = self.desk(("T (1)", "0", 0), ("T (2)", "0", 1920))
+        saved = wp.decode_record(wp.encode_record(wp.monitor_record(both[1], both)))
+        assert wp.find_monitor(saved, self.desk(("T", "0", 0))) is None
+        assert wp.find_monitor(saved, self.desk(("T", "0", 1920))) == 0
+        assert wp.find_monitor(saved, both) == 1
+
+    @pytest.mark.parametrize("serial", ["0", ""])
+    def test_a_twin_that_was_off_when_it_was_picked_is_noted_beside_it(self, serial):
+        """Alone it said nothing of a twin, and its name has no number."""
+        alone, twin_alone = self.desk(("T", serial, 1920)), self.desk(("T", serial, 0))
+        both = self.desk(("T (1)", serial, 0), ("T (2)", serial, 1920))
+        saved = wp.monitor_record(alone[0], alone)
+        assert wp.find_monitor(saved, twin_alone) == 0
+        noted = wp.with_twin(saved, both)
+        assert noted == wp.monitor_record(both[1], both) and noted["shared"]
+        assert wp.find_monitor(noted, twin_alone) is None
+        assert (wp.find_monitor(noted, alone), wp.find_monitor(noted, both)) == (0, 1)
+
+    def test_with_no_twin_beside_it_the_pick_stays_as_it_is(self):
+        alone = self.desk(("T", "A", 1920))
+        saved = wp.monitor_record(alone[0], alone)
+        other = self.desk(("T (1)", "B", 0), ("T (2)", "A", 1920))
+        for here in (alone, other, self.desk(("T", "B", 0)), []):
+            assert wp.with_twin(saved, here) is saved
+        both = self.desk(("T (1)", "A", 0), ("T (2)", "A", 1920))
+        saved = wp.monitor_record(both[1], both)
+        assert wp.with_twin(saved, self.desk(("T (2)", "A", 0), ("T (3)", "A", 1920))) is saved
+
+    def test_a_number_of_its_own_still_finds_it_anywhere(self):
+        both = self.desk(("T (1)", "A", 0), ("T (2)", "B", 1920))
+        saved = wp.monitor_record(both[1], both)
+        assert wp.find_monitor(saved, self.desk(("T", "B", 0))) == 0
+        other = FakeScreen("U", 0, 0, 1920, 1080, "B", model="U")
+        saved = wp.monitor_record(both[1], [*both, other])
+        assert wp.find_monitor(saved, self.desk(("T", "B", 0))) == 0
+
     def test_one_with_no_number_is_not_taken_for_its_twin_elsewhere(self):
         [b] = self.desk(("T (2)", "", 1920))
         assert wp.find_monitor(wp.monitor_record(b), self.desk(("T (1)", "", 0))) is None
