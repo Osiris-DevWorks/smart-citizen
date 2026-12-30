@@ -7840,5 +7840,43 @@
       "ht": "",
       "at": "Le jeu n'a pas pu le faire."
     }
+  },
+  "eula": {
+    "window_title": {
+      "ht": "",
+      "at": "Smart Citizen"
+    },
+    "heading": {
+      "ht": "",
+      "at": "Contrat de licence utilisateur final"
+    },
+    "intro": {
+      "ht": "",
+      "at": "Veuillez lire et accepter le contrat pour continuer à utiliser Smart Citizen."
+    },
+    "agree": {
+      "ht": "",
+      "at": "J'ai lu ce contrat et je l'accepte"
+    },
+    "accept": {
+      "ht": "",
+      "at": "Accepter"
+    },
+    "decline": {
+      "ht": "",
+      "at": "Refuser"
+    },
+    "declined_title": {
+      "ht": "",
+      "at": "Smart Citizen va se fermer"
+    },
+    "declined_body": {
+      "ht": "",
+      "at": "Vous avez refusé le contrat, Smart Citizen va donc se fermer.\n\nPour le supprimer, ouvrez les Paramètres de Windows, allez dans Applications, puis Applications installées, trouvez Smart Citizen et cliquez sur Désinstaller.\n\nSi vous changez d'avis, relancez simplement Smart Citizen."
+    },
+    "declined_body_portable": {
+      "ht": "",
+      "at": "Vous avez refusé le contrat, Smart Citizen va donc se fermer.\n\nPour supprimer cette copie portable, supprimez le dossier où se trouve Smart Citizen.\n\nSi vous changez d'avis, relancez simplement Smart Citizen."
+    }
   }
 }

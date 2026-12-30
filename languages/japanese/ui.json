@@ -7840,5 +7840,43 @@
       "ht": "",
       "at": "ゲームは実行できませんでした。"
     }
+  },
+  "eula": {
+    "window_title": {
+      "ht": "",
+      "at": "Smart Citizen"
+    },
+    "heading": {
+      "ht": "",
+      "at": "エンドユーザー使用許諾契約"
+    },
+    "intro": {
+      "ht": "",
+      "at": "Smart Citizen を引き続き使用するには、契約を読んで同意してください。"
+    },
+    "agree": {
+      "ht": "",
+      "at": "この契約を読み、同意します"
+    },
+    "accept": {
+      "ht": "",
+      "at": "同意する"
+    },
+    "decline": {
+      "ht": "",
+      "at": "同意しない"
+    },
+    "declined_title": {
+      "ht": "",
+      "at": "Smart Citizen を終了します"
+    },
+    "declined_body": {
+      "ht": "",
+      "at": "契約に同意されなかったため、Smart Citizen を終了します。\n\n削除するには、Windows の設定を開き、アプリ、インストールされているアプリの順に進み、Smart Citizen を見つけて「アンインストール」をクリックしてください。\n\n気が変わったら、もう一度 Smart Citizen を起動してください。"
+    },
+    "declined_body_portable": {
+      "ht": "",
+      "at": "契約に同意されなかったため、Smart Citizen を終了します。\n\nこのポータブル版を削除するには、Smart Citizen が入っているフォルダーを削除してください。\n\n気が変わったら、もう一度 Smart Citizen を起動してください。"
+    }
   }
 }

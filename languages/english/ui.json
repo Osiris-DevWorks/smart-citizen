@@ -7604,5 +7604,43 @@
       "ht": "The game could not do it.",
       "at": ""
     }
+  },
+  "eula": {
+    "window_title": {
+      "ht": "Smart Citizen",
+      "at": ""
+    },
+    "heading": {
+      "ht": "End User Licence Agreement",
+      "at": ""
+    },
+    "intro": {
+      "ht": "Please read and accept the agreement to keep using Smart Citizen.",
+      "at": ""
+    },
+    "agree": {
+      "ht": "I have read and agree to this agreement",
+      "at": ""
+    },
+    "accept": {
+      "ht": "Accept",
+      "at": ""
+    },
+    "decline": {
+      "ht": "Decline",
+      "at": ""
+    },
+    "declined_title": {
+      "ht": "Smart Citizen will close",
+      "at": ""
+    },
+    "declined_body": {
+      "ht": "You declined the agreement, so Smart Citizen will close.\n\nTo remove it, open Windows Settings, go to Apps, then Installed apps, find Smart Citizen and click Uninstall.\n\nIf you change your mind, just start Smart Citizen again.",
+      "at": ""
+    },
+    "declined_body_portable": {
+      "ht": "You declined the agreement, so Smart Citizen will close.\n\nTo remove this portable copy, delete the folder Smart Citizen is in.\n\nIf you change your mind, just start Smart Citizen again.",
+      "at": ""
+    }
   }
 }

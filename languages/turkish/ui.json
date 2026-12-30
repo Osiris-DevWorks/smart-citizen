@@ -7840,5 +7840,43 @@
       "ht": "",
       "at": "Oyun bunu yapamadı."
     }
+  },
+  "eula": {
+    "window_title": {
+      "ht": "",
+      "at": "Smart Citizen"
+    },
+    "heading": {
+      "ht": "",
+      "at": "Son Kullanıcı Lisans Sözleşmesi"
+    },
+    "intro": {
+      "ht": "",
+      "at": "Smart Citizen'ı kullanmaya devam etmek için lütfen sözleşmeyi okuyup kabul edin."
+    },
+    "agree": {
+      "ht": "",
+      "at": "Bu sözleşmeyi okudum ve kabul ediyorum"
+    },
+    "accept": {
+      "ht": "",
+      "at": "Kabul Et"
+    },
+    "decline": {
+      "ht": "",
+      "at": "Reddet"
+    },
+    "declined_title": {
+      "ht": "",
+      "at": "Smart Citizen kapanacak"
+    },
+    "declined_body": {
+      "ht": "",
+      "at": "Sözleşmeyi reddettiniz, bu yüzden Smart Citizen kapanacak.\n\nKaldırmak için Windows Ayarlar'ı açın, Uygulamalar'a, ardından Yüklü uygulamalar'a gidin, Smart Citizen'ı bulun ve Kaldır'a tıklayın.\n\nFikrinizi değiştirirseniz Smart Citizen'ı yeniden başlatmanız yeterli."
+    },
+    "declined_body_portable": {
+      "ht": "",
+      "at": "Sözleşmeyi reddettiniz, bu yüzden Smart Citizen kapanacak.\n\nBu taşınabilir kopyayı kaldırmak için Smart Citizen'ın bulunduğu klasörü silin.\n\nFikrinizi değiştirirseniz Smart Citizen'ı yeniden başlatmanız yeterli."
+    }
   }
 }

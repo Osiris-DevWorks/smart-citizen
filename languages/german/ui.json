@@ -7840,5 +7840,43 @@
       "ht": "",
       "at": "Das Spiel konnte es nicht tun."
     }
+  },
+  "eula": {
+    "window_title": {
+      "ht": "",
+      "at": "Smart Citizen"
+    },
+    "heading": {
+      "ht": "",
+      "at": "Endbenutzer-Lizenzvertrag"
+    },
+    "intro": {
+      "ht": "",
+      "at": "Bitte lies den Vertrag und akzeptiere ihn, um Smart Citizen weiter zu nutzen."
+    },
+    "agree": {
+      "ht": "",
+      "at": "Ich habe diesen Vertrag gelesen und stimme ihm zu"
+    },
+    "accept": {
+      "ht": "",
+      "at": "Akzeptieren"
+    },
+    "decline": {
+      "ht": "",
+      "at": "Ablehnen"
+    },
+    "declined_title": {
+      "ht": "",
+      "at": "Smart Citizen wird beendet"
+    },
+    "declined_body": {
+      "ht": "",
+      "at": "Du hast den Vertrag abgelehnt, daher wird Smart Citizen beendet.\n\nUm es zu entfernen, öffne die Windows-Einstellungen, gehe zu Apps, dann Installierte Apps, suche Smart Citizen und klicke auf Deinstallieren.\n\nWenn du es dir anders überlegst, starte Smart Citizen einfach erneut."
+    },
+    "declined_body_portable": {
+      "ht": "",
+      "at": "Du hast den Vertrag abgelehnt, daher wird Smart Citizen beendet.\n\nUm diese portable Kopie zu entfernen, lösche den Ordner, in dem Smart Citizen liegt.\n\nWenn du es dir anders überlegst, starte Smart Citizen einfach erneut."
+    }
   }
 }
