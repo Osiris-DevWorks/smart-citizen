@@ -44,7 +44,7 @@ from html import escape as html_escape
 from typing import Callable, Optional
 
 from PyQt6.QtCore import (
-    QDateTime, QLocale, QPoint, QPointF, QRectF, Qt, QTimer, QTimeZone, pyqtSignal,
+    QDateTime, QLocale, QPointF, QRectF, Qt, QTimer, QTimeZone, pyqtSignal,
 )
 from PyQt6.QtGui import (
     QColor, QFont, QFontMetrics, QGuiApplication, QPainter, QPainterPath, QPen, QPixmap, QPolygonF,
@@ -66,7 +66,7 @@ from src.gui.sco_scale import (
 from src.utils import exec_hangar
 from src.utils.battlestations import MISSILE, gun_range
 from src.utils.exec_hangar import HangarTiming, countdown_text, hangar_state
-from src.utils.i18n import current_language, tr
+from src.utils.i18n import current_language, language_label, tr
 from src.utils.resource_path import get_resource_path
 from src.utils.sc_telemetry import (
     LIGHT_MAJOR, LIGHT_MINOR, LIGHT_NOMINAL, LIGHT_OFF, POWER_SYSTEMS, VITAL_BARS,
@@ -893,32 +893,30 @@ class _TelemetrySection(QWidget):
         self._gear.setChecked(False)
         self.picker_closed.emit()
 
-    def open_picker(self, corner: Optional[QPoint] = None,
-                    beside: Optional[QWidget] = None) -> None:
-        """This tab's readings to tick, in a list of their own under the gear, or over
-        it where the screen ends. A page of the cockpit shows them for its own gear,
-        whose *corner* on the desktop that is and the widget it is on (*beside*)."""
+    def open_picker(self, gear: Optional[GearButton] = None) -> None:
+        """This tab's readings to tick, in a list of their own under its gear, or over
+        it where the screen ends. A page of the cockpit shows them for its own *gear*."""
+        gear = gear or self._gear
         if self._popup is None:
             self._popup = ReadingsPopup(self.TAB, self._gear)
             self._popup.apply_colors(self._colors)
             self._popup.tree.changed.connect(self._on_picked)
             self._popup.closed.connect(self._on_popup_closed)
+        self._popup.gear = gear
         self._popup.tree.set_hidden(self._hidden)
         self._popup.retranslate_ui()
         # As large as the tab, but no taller than its window, down to the size
         # it has in the drawer.
-        beside = beside or self
-        window = beside.window()
+        window = gear.window()
         draw_at(self._popup, max(1.0, min(
-            scale_of(beside), window_scale(window.width(), window.height()))))
+            scale_of(gear), window_scale(window.width(), window.height()))))
         lay_out_now(self._popup)
         width = self._popup.minimumWidth()
         self._popup.resize(width, self._popup.layout().totalHeightForWidth(width))
-        gear = 0 if corner else self._gear.height()
-        corner = corner or self._gear.mapToGlobal(self._gear.rect().bottomRight())
-        screen, y = beside.screen().availableGeometry(), corner.y() + 2
+        corner = gear.mapToGlobal(gear.rect().bottomRight())
+        screen, y = gear.screen().availableGeometry(), corner.y() + 2
         if y + self._popup.height() > screen.bottom() + 1:
-            y = max(screen.top(), corner.y() - 1 - gear - self._popup.height())
+            y = max(screen.top(), corner.y() - 1 - gear.height() - self._popup.height())
         self._popup.move(corner.x() - self._popup.width(), y)
         self._popup.show()
 
@@ -1709,7 +1707,7 @@ class InfoSection(_TelemetrySection):
             self._game.set(name, text)
         self._app_heading.setText(APP_NAME)
         self._app.set("channel", self._channel)
-        self._app.set("language", self._language)
+        self._app.set("language", language_label(self._language))
         if self._applied is None:
             applied = ""
         else:
@@ -2041,7 +2039,7 @@ class ReadingsPopup(QFrame):
 
     def __init__(self, tab: str, gear: QWidget):
         super().__init__(None, Qt.WindowType.Popup)
-        self._css, self._gear = "", gear
+        self._css, self.gear = "", gear
         self.setObjectName("scoReadingsPopup")
         keep_sizes(self, width=280)
         layout = QVBoxLayout(self)
@@ -2069,8 +2067,8 @@ class ReadingsPopup(QFrame):
     def mousePressEvent(self, event):  # noqa: N802 (Qt's name)
         """A press beside it goes on to what is there, but one on its gear would open it
         again."""
-        on_gear = self._gear.isVisible() and self._gear.rect().contains(
-            self._gear.mapFromGlobal(event.globalPosition().toPoint()))
+        on_gear = self.gear.isVisible() and self.gear.rect().contains(
+            self.gear.mapFromGlobal(event.globalPosition().toPoint()))
         self.setAttribute(Qt.WidgetAttribute.WA_NoMouseReplay, on_gear)
         super().mousePressEvent(event)
 

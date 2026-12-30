@@ -262,6 +262,13 @@ class TestThePages:
                        if node.get("name") == "Shields" and node.get("t") in ("figure", "gauge")]
             assert [(node["t"], node["text"]) for node in shields] == [(how, "85 %")]
 
+    def test_a_landed_ship_says_it_is_on_the_ground(self, drawer):
+        """0 m is shown, and is no height that is missing."""
+        for ship, how in ((SHIP, ("fact", "0 m")), (STATION, ("figure", "0"))):
+            page = cockpit(feed(drawer, replace(ship, landed=True, ground_m=0.0))).page("flight")
+            assert [(node["t"], node["text"]) for node in walk(page)
+                    if node.get("name") == "Above ground"] == [how]
+
     @pytest.mark.parametrize("presses", [False, True])
     def test_a_ship_without_a_speed_limiter_has_no_panel_for_it(self, drawer, presses):
         """Lower and Higher were left there by themselves."""
@@ -2493,7 +2500,7 @@ class TestTheOverlaysPage:
         page._settle()
         assert look_of(page) == before
 
-    @pytest.mark.parametrize("start, by", [((860, 700), (80, 140)), ((900, 800), (-140, -160))],
+    @pytest.mark.parametrize("start, by", [((860, 732), (80, 140)), ((900, 832), (-140, -160))],
                              ids=["larger", "smaller"])
     def test_while_its_window_is_dragged_it_does_not_jump(self, drawer, page_of, start, by):
         """Dragged larger it went back and forth between two looks, several times a second,
@@ -2771,18 +2778,19 @@ class TestTheOverlaysPage:
         assert len(asked) == 1
 
     def test_the_pages_own_keys(self, drawer, page_of):
-        tools = [{"act": pages.FOLLOW, "name": "Auto switch", "on": True, "quiet": True},
-                 {"act": pages.READINGS, "name": "\u2699"}]
+        tools = [{"act": pages.FOLLOW, "name": "Auto switch", "on": True, "quiet": True}]
         feed(drawer)
         page, asked, used = page_of("flight", 316, 620, tools=tools), [], []
         page.asked.connect(asked.append)
         page.used.connect(lambda: used.append(True))
-        for act in (pages.FOLLOW, pages.READINGS):
-            click(page.strip, page.strip.key_named(act).at.center())
+        click(page.strip, key_of(page, "follow:")[1].at.center())
+        page.gear.click()
         assert asked == [pages.FOLLOW, pages.READINGS]
         assert len(used) == 1                       # the list the gear opens keeps the focus
-        corner = page.strip.mapFromGlobal(page.corner_of(pages.READINGS))
-        assert page.strip.rect().adjusted(0, 0, 1, 1).contains(corner)
+        # Under the page at the right, where the other tabs have theirs.
+        assert page.gear.geometry().right() == page.rect().right()
+        assert page.gear.y() >= page._scroll.geometry().bottom()
+        assert page.rect().contains(page.gear.geometry())
 
     def test_what_stopped_a_press_moves_nothing_and_takes_no_click(self, drawer, page_of):
         feed(drawer)
@@ -2803,8 +2811,8 @@ class TestTheOverlaysPage:
         feed(advanced)
         advanced.open_section("flight")
         page = advanced._cockpit["flight"]
-        for ident, tip in (("follow:", tr("sco.cockpit_follow_tip")),
-                           ("readings:", tr("sco.readings_choose")), ("mode:nav", "")):
+        assert page.gear.toolTip() == tr("sco.readings_choose")
+        for ident, tip in (("follow:", tr("sco.cockpit_follow_tip")), ("mode:nav", "")):
             at = key_of(page, ident)[1].at.center().toPoint()
             QApplication.sendEvent(page.strip, QHelpEvent(
                 QEvent.Type.ToolTip, at, page.strip.mapToGlobal(at)))
@@ -3066,7 +3074,7 @@ class TestTheDrawer:
         held = self._held_back(advanced._cockpit["flight"], stood)
         assert held and all(taken for _ident, taken in held)
 
-    def test_nor_before_it_is_even_painted(self, advanced, presses):
+    def test_nor_before_it_is_even_painted(self, tall, advanced, presses):
         feed(advanced, None, replace(WALKING, contract=None))
         advanced.open_section(FOOT)
         QApplication.processEvents()
@@ -3580,7 +3588,8 @@ class TestTheDrawer:
         advanced.set_controls_allowed(False, True)
         assert not advanced.tablet_may_press()
         assert not page.canvas.keys()
-        assert [key.node["act"] for key in page.strip.keys()] == [pages.FOLLOW, pages.READINGS]
+        assert [key.node["act"] for key in page.strip.keys()] == [pages.FOLLOW]
+        assert page.gear.isVisible()
 
     def test_follow_me(self, advanced):
         """The page changes with what the player does, and only when that does."""
@@ -3813,12 +3822,11 @@ class TestTheDrawer:
         feed(advanced)
         advanced.open_section("flight")
         page = advanced._cockpit["flight"]
-        canvas, gear = key_of(page, "readings:")
-        mouse(canvas, QEvent.Type.MouseButtonPress, gear.at.center())
+        page.gear.click()
         assert advanced.ship._popup.isVisible() and used == []
-        assert canvas.held == "readings:"
+        assert page.gear.isChecked()                                # lit while it is open
         advanced.ship._popup.hide()
-        assert used == [1] and canvas.held == ""
+        assert used == [1] and not page.gear.isChecked()
         # The Ship tab's own gear is none of a page's.
         advanced.ship.open_picker()
         advanced.ship._popup.hide()
@@ -3828,19 +3836,20 @@ class TestTheDrawer:
         feed(advanced)
         advanced.open_section("flight")
         page = advanced._cockpit["flight"]
-        click(page.strip, key_of(page, "readings:")[1].at.center())
+        page.gear.click()
         popup = advanced.ship._popup
         assert popup.isVisible() and advanced.player._popup is None
-        # Right under the gear (offscreen puts a window 2 px off).
-        corner = page.corner_of(pages.READINGS)
-        assert 0 <= popup.y() - corner.y() < 6 and abs(popup.x() + popup.width() - corner.x()) < 6
+        # It ends where the gear does, and is over or under it (offscreen puts a window 2 px off).
+        gear = QRect(page.gear.mapToGlobal(QPoint(0, 0)), page.gear.size())
+        assert abs(popup.x() + popup.width() - gear.right()) < 6
+        assert not popup.geometry().adjusted(2, 2, -2, -2).intersects(gear)
         popup.hide()
         advanced.set_hidden_readings({"ship.speed.speed"})
         assert "212" not in texts_of(page.canvas._tree)
         feed(advanced, None, WALKING)
         advanced.open_section(FOOT) if advanced._current != FOOT else None
         page = advanced._cockpit[FOOT]
-        click(page.strip, key_of(page, "readings:")[1].at.center())
+        page.gear.click()
         assert advanced.player._popup.isVisible()
         advanced.player._popup.hide()
 
@@ -3853,8 +3862,8 @@ class TestTheDrawer:
         window, page = advanced._detached["flight"], advanced._cockpit["flight"]
         QApplication.processEvents()
         assert window.scale == 1.0 and page.canvas._shape.narrow
-        assert [key.node["act"] for key in page.strip.keys() if "act" in key.node] == [
-            pages.READINGS]                                 # there is nothing to follow in it
+        assert not any("act" in key.node for key in page.strip.keys())      # nothing to follow
+        assert page.gear.isVisible()
         window.resize(1900, 1060)
         for _ in range(4):
             QApplication.processEvents()
@@ -3894,7 +3903,7 @@ class TestTheDrawer:
             page.name, page.width(), page.height(), presses=advanced._game_controls,
             tools=page.strip._tree["tools"]))
 
-    @pytest.mark.parametrize("size, scrolls", [((960, 830), False), ((900, 600), True)],
+    @pytest.mark.parametrize("size, scrolls", [((960, 862), False), ((900, 632), True)],
                              ids=["smaller", "scrolling"])
     @pytest.mark.parametrize("change", FOR_GOOD)
     def test_with_less_on_it_for_good_a_page_is_drawn_as_a_new_one(
@@ -3914,7 +3923,7 @@ class TestTheDrawer:
         advanced.readings_changed.connect(advanced.set_hidden_readings)     # the main window
         page, count = full((1000, 760)), advanced.drawn_afresh
         before = look_of(page)
-        click(page.strip, key_of(page, "readings:")[1].at.center())
+        page.gear.click()
         for name in ("ship.lights", "ship.levels", "ship.shields.faces"):
             advanced.ship._popup.tree._items[name].setCheckState(0, Qt.CheckState.Unchecked)
         advanced.ship._popup.hide()

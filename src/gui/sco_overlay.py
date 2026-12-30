@@ -2233,11 +2233,9 @@ class BlueprintDrawer(QWidget):
             return
         cockpit = Cockpit(self, self._game_controls, _picture_file)
         for page in showing:
-            tools = [{"act": READINGS, "name": "", "icon": "readings",
-                      "tip": tr("sco.readings_choose")}]
-            if page.name not in self._detached:         # a window shows the one page
-                tools.insert(0, {"act": FOLLOW, "name": tr("sco.cockpit_follow"), "quiet": True,
-                                 "on": self._following, "tip": tr("sco.cockpit_follow_tip")})
+            tools = [{"act": FOLLOW, "name": tr("sco.cockpit_follow"), "quiet": True,
+                      "on": self._following, "tip": tr("sco.cockpit_follow_tip")}
+                     ] if page.name not in self._detached else []       # that shows the one page
             page.show_page(cockpit, tools)
 
     def _on_page_pressed(self, page: CockpitPage, control: str, choice: str) -> None:
@@ -2252,7 +2250,7 @@ class BlueprintDrawer(QWidget):
         """One of a page's own keys: Auto switch, or the gear."""
         if act == READINGS:
             section = self._player if page.name == FOOT else self._ship
-            section.open_picker(page.corner_of(READINGS), page)
+            section.open_picker(page.gear)
             self._picking = page
             return
         self._following = not self._following

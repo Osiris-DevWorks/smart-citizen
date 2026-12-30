@@ -87,6 +87,15 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Small fixes in the overlay",
+        "items": [
+            "Pick the last choice of a drop-down, in the app and in the overlay, and open it again: the list is under its box, and the choice stays marked while the mouse is on another row.",
+            "On Flight, Mining, Salvage and On foot the gear is at the bottom right. Click it: the list of readings opens.",
+            "With telemetry on, fly low and land: Flight shows 0 m above ground once the ship has landed.",
+            "The Info tab shows the language with a capital, for example English.",
+        ],
+    },
+    {
         "title": "5.0.0: Cards in the overlay",
         "items": [
             "Start the overlay and open every tab: what belongs together is in a card of its own, with thin lines between its rows, and nothing is cut off.",

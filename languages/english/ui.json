@@ -3995,7 +3995,7 @@
       "at": ""
     },
     "break_from_telemetry": {
-      "ht": "from the game",
+      "ht": "From the game",
       "at": ""
     },
     "break_active_on": {
@@ -4603,7 +4603,7 @@
       "at": ""
     },
     "earnings_per_hour_in": {
-      "ht": "in {n} min",
+      "ht": "In {n} min",
       "at": ""
     },
     "commodity_search_placeholder": {
@@ -4883,7 +4883,7 @@
       "at": ""
     },
     "arrange_free": {
-      "ht": "as placed",
+      "ht": "As placed",
       "at": ""
     },
     "layouts_arrange": {

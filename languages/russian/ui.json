@@ -3996,7 +3996,7 @@
     },
     "break_from_telemetry": {
       "ht": "",
-      "at": "из игры"
+      "at": "Из игры"
     },
     "break_active_on": {
       "ht": "",
@@ -4604,7 +4604,7 @@
     },
     "earnings_per_hour_in": {
       "ht": "",
-      "at": "через {n} мин"
+      "at": "Через {n} мин"
     },
     "commodity_search_placeholder": {
       "ht": "",
@@ -4884,7 +4884,7 @@
     },
     "arrange_free": {
       "ht": "",
-      "at": "как расставлено"
+      "at": "Как расставлено"
     },
     "layouts_arrange": {
       "ht": "",

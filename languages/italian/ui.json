@@ -4232,7 +4232,7 @@
     },
     "break_from_telemetry": {
       "ht": "",
-      "at": "dal gioco"
+      "at": "Dal gioco"
     },
     "break_active_on": {
       "ht": "",
@@ -4840,7 +4840,7 @@
     },
     "earnings_per_hour_in": {
       "ht": "",
-      "at": "tra {n} min"
+      "at": "Tra {n} min"
     },
     "commodity_search_placeholder": {
       "ht": "",
@@ -5120,7 +5120,7 @@
     },
     "arrange_free": {
       "ht": "",
-      "at": "come posizionate"
+      "at": "Come posizionate"
     },
     "layouts_arrange": {
       "ht": "",

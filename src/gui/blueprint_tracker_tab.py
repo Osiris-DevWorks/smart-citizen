@@ -27,7 +27,6 @@ from src.gui.blueprint_tracker_widgets import (
     BlueprintList, BlueprintRow, ProgressCard, ProgressRing, SeenCheckBox, StartStep, WideButton,
     search_icon,
 )
-from src.gui.combo_box import reposition_combo_popup_below_if_it_fits
 from src.gui.tab_pieces import (
     WARNING_COLOR, RowPicker, edge_color, shade, style_card_button, style_field, wrapped_tip,
 )
@@ -57,58 +56,11 @@ class _NoWheelComboBox(RowPicker):
     wrong for a pure filter dropdown: click Mission/Type/Class/Size/Grade
     once to pick a value, it keeps focus, and later scrolling the page while
     the mouse happens to be over it silently changes the filter instead of
-    scrolling (#224). Always ignoring the wheel avoids that trap; still
-    inherits NoScrollComboBox's popup-placement fix.
+    scrolling (#224). Always ignoring the wheel avoids that trap.
     """
-
-    _MAX_VISIBLE_ITEMS = 12
-
-    def __init__(self, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        # Mission enumerates one entry per unique mission title in the
-        # loaded strings -- easily 100+. setMaxVisibleItems is the
-        # documented Qt knob for this, but confirmed live (#388 follow-up)
-        # it has no effect here on its own -- the popup still rendered
-        # every row uncapped. Kept anyway (harmless, correct intent, some
-        # Qt code paths still consult it for sizeHint); showPopup below
-        # does the actual capping by force.
-        self.setMaxVisibleItems(self._MAX_VISIBLE_ITEMS)
 
     def wheelEvent(self, event):  # noqa: N802 (Qt override)
         event.ignore()
-
-    def showPopup(self):  # noqa: N802 (Qt override)
-        # #388 follow-up: force the popup window's pixel height down to
-        # _MAX_VISIBLE_ITEMS rows, computed from the view's own row height
-        # so it holds regardless of font/theme, and force a real scrollbar
-        # (see the policy line below -- Fusion's combo popup defaults to
-        # tiny scroll-arrow buttons instead, confirmed live).
-        super().showPopup()  # NoScrollComboBox: shows, positions below if it fits
-        view = self.view()
-        popup = view.window()
-        # Fusion's combo popup prefers small top/bottom scroll-arrow
-        # buttons over a real scrollbar once content overflows the
-        # popup -- confirmed live (#388 follow-up), capping the height
-        # above left no visible scrollbar at all. Forcing the policy on
-        # makes Qt render the view's actual scrollbar instead.
-        view.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOn)
-        row_height = view.sizeHintForRow(0) if self.count() else 0
-        if row_height <= 0:
-            row_height = view.fontMetrics().height() + 6
-        capped_height = row_height * self._MAX_VISIBLE_ITEMS + 2 * view.frameWidth() + 4
-        if popup.height() > capped_height:
-            popup.setFixedHeight(int(capped_height))
-            # NoScrollComboBox's own "does it fit below" check (inside the
-            # super().showPopup() call above) ran against the OLD, uncapped
-            # height -- a 100+ row list rarely fits below, so it likely left
-            # the popup flipped above the combo instead. Re-run the same check
-            # now that the popup is a fraction of that size.
-            reposition_combo_popup_below_if_it_fits(self, popup)
-        # Qt makes the list as wide as its longest row and moves it left where
-        # the screen ends, which the line above takes back. The filters share
-        # one row now (4.0.1), so a mission's name can reach that far.
-        area = self.screen().availableGeometry()
-        popup.move(max(area.left(), min(popup.x(), area.right() + 1 - popup.width())), popup.y())
 
 
 def _relabel_details_button(box: QMessageBox, shown_label: str, hidden_label: str) -> None:

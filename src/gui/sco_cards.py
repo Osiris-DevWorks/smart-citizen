@@ -23,11 +23,11 @@ from typing import Iterator, Optional, Union
 from PyQt6.QtCore import QEvent, QModelIndex, QPointF, QRect, QRectF, QSize, Qt
 from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPalette, QPen
 from PyQt6.QtWidgets import (
-    QAbstractButton, QAbstractItemView, QCheckBox, QComboBox, QGridLayout, QHBoxLayout, QLabel,
+    QAbstractButton, QAbstractItemView, QCheckBox, QGridLayout, QHBoxLayout, QLabel,
     QLayout, QPushButton, QSizePolicy, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QWidget,
 )
 
-from src.gui.combo_box import NarrowComboBox
+from src.gui.combo_box import DropDown, NarrowComboBox
 from src.gui.sco_icons import icon_path
 from src.gui.sco_scale import (
     RULE_ALPHA, DrawerTree, StripBox, colors_of, draw_arrow, keep_sizes, scale_of,
@@ -116,6 +116,11 @@ def cards_style(colors) -> str:
         }}
         QComboBox:disabled {{
             color: {rgba(colors.secondary, 150)}; border-color: {rgba(colors.secondary, 110)};
+        }}
+        QComboBox QAbstractItemView {{
+            color: {colors.text}; background: {colors.background}; outline: none;
+            border: 1px solid {colors.secondary};
+            selection-color: {colors.background}; selection-background-color: {colors.accent};
         }}
         QComboBox::drop-down {{ border: none; width: 13px; }}
         QComboBox::down-arrow {{ image: none; border: none; width: 0px; height: 0px; }}
@@ -764,8 +769,11 @@ class _Arrowed:
                              QPointF(x + 3.4 * scale, y - 2.2 * scale),
                              QPointF(x, y + 2.2 * scale)])
 
+    def mark_color(self) -> QColor:
+        return QColor(colors_of(self).accent)
 
-class CardCombo(_Arrowed, QComboBox):
+
+class CardCombo(_Arrowed, DropDown):
     """A drop-down in the drawer."""
 
 

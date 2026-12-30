@@ -4232,7 +4232,7 @@
     },
     "break_from_telemetry": {
       "ht": "",
-      "at": "aus dem Spiel"
+      "at": "Aus dem Spiel"
     },
     "break_active_on": {
       "ht": "",
@@ -4840,7 +4840,7 @@
     },
     "earnings_per_hour_in": {
       "ht": "",
-      "at": "in {n} Min."
+      "at": "In {n} Min."
     },
     "commodity_search_placeholder": {
       "ht": "",
@@ -5120,7 +5120,7 @@
     },
     "arrange_free": {
       "ht": "",
-      "at": "frei platziert"
+      "at": "Frei platziert"
     },
     "layouts_arrange": {
       "ht": "",

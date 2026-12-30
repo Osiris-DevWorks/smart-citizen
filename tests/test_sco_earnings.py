@@ -96,8 +96,8 @@ def test_it_says_what_the_player_has_to_do(section, status, state, says, button,
 
 
 @pytest.mark.parametrize("played, says, share", [
-    (0, "in 5 min", 0.0), (59, "in 5 min", 59 / 300), (60, "in 4 min", 0.2),
-    (241, "in 1 min", 241 / 300), (299.9, "in 1 min", 299.9 / 300)])
+    (0, "In 5 min", 0.0), (59, "In 5 min", 59 / 300), (60, "In 4 min", 0.2),
+    (241, "In 1 min", 241 / 300), (299.9, "In 1 min", 299.9 / 300)])
 @pytest.mark.parametrize("state", [RUNNING, WAITING])
 def test_per_hour_says_how_long_it_takes_yet(section, played, says, share, state):
     section.show_earnings(STATUS_LIVE, EarningsSummary(state=state, seconds=played, earned=9))
