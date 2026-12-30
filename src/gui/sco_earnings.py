@@ -479,13 +479,13 @@ class MissionTimeline(DrawerTree):
         painter.restore()
 
 
-class SwitchBox(QCheckBox):
-    """A tick box drawn as its name, which goes on in a second line where it has
-    to, with an on/off switch at the end. *lined* has a thin line over it, which
+class EndTick(QCheckBox):
+    """A tick box with its name first, which goes on in a second line where it has
+    to, and the tick at the end of the line. *lined* has a thin line over it, which
     parts it from the one above."""
 
-    WIDTH, HEIGHT, KNOB = 26, 13, 8
-    GAP, ROOM = 10, 9           # before the switch, and over and under the name
+    SIZE = 12
+    GAP, ROOM = 10, 9           # before the tick, and over and under the name
     NARROWEST = 140
     _FLAGS = int(Qt.AlignmentFlag.AlignVCenter | Qt.TextFlag.TextWordWrap)
 
@@ -499,8 +499,8 @@ class SwitchBox(QCheckBox):
         self._colors = colors
         self.update()
 
-    def _switch_room(self) -> int:
-        return math.ceil((self.GAP + self.WIDTH) * scale_of(self))
+    def _tick_room(self) -> int:
+        return math.ceil((self.GAP + self.SIZE) * scale_of(self))
 
     def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt's name)
         return True
@@ -508,13 +508,13 @@ class SwitchBox(QCheckBox):
     def heightForWidth(self, width: int) -> int:  # noqa: N802 (Qt's name)
         self.ensurePolished()
         name = self.fontMetrics().boundingRect(
-            QRect(0, 0, max(width - self._switch_room(), 1), 1 << 20), self._FLAGS, self.text())
+            QRect(0, 0, max(width - self._tick_room(), 1), 1 << 20), self._FLAGS, self.text())
         scale = scale_of(self)
-        return max(name.height(), round(self.HEIGHT * scale)) + round(self.ROOM * scale)
+        return max(name.height(), round(self.SIZE * scale)) + round(self.ROOM * scale)
 
     def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
         self.ensurePolished()
-        width = self.fontMetrics().horizontalAdvance(self.text()) + 1 + self._switch_room()
+        width = self.fontMetrics().horizontalAdvance(self.text()) + 1 + self._tick_room()
         return QSize(width, self.heightForWidth(width))
 
     def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
@@ -531,19 +531,17 @@ class SwitchBox(QCheckBox):
         if self._lined:
             painter.fillRect(QRectF(0, 0, self.width(), 1), _tint(colors.secondary, 50))
         painter.setPen(QColor(colors.text))
-        painter.drawText(QRect(0, 0, self.width() - self._switch_room(), self.height()),
+        painter.drawText(QRect(0, 0, self.width() - self._tick_room(), self.height()),
                          self._FLAGS, self.text())
-        width, height = self.WIDTH * scale, self.HEIGHT * scale
-        switch = QRectF(self.width() - width, (self.height() - height) / 2, width, height
-                        ).adjusted(0.5, 0.5, -0.5, -0.5)
+        size = self.SIZE * scale
+        box = QRectF(self.width() - size, (self.height() - size) / 2, size, size)
         painter.setPen(QColor(colors.accent if on else colors.secondary))
         painter.setBrush(QColor(colors.accent) if on else Qt.BrushStyle.NoBrush)
-        painter.drawRoundedRect(switch, height / 2, height / 2)
-        painter.setPen(Qt.PenStyle.NoPen)
-        painter.setBrush(QColor(colors.background if on else colors.secondary))
-        painter.drawEllipse(QPointF(
-            switch.right() - height / 2 if on else switch.left() + height / 2,
-            switch.center().y()), self.KNOB * scale / 2, self.KNOB * scale / 2)
+        painter.drawRoundedRect(box.adjusted(0.5, 0.5, -0.5, -0.5), 2 * scale, 2 * scale)
+        if on:
+            painter.setPen(QPen(QColor(colors.background), 1.8 * scale))
+            painter.drawPolyline([box.topLeft() + QPointF(x, y) * scale
+                                  for x, y in ((3, 6), (5.2, 8.4), (9, 3.4))])
 
 
 class NetCard(QFrame):
@@ -645,13 +643,13 @@ class EarningsSection(QWidget):
         self.options = QFrame()
         self.options.setObjectName(OPTIONS_NAME)
         self.options.hide()
-        self._switches = self.net_per_hour, self.auto_start, self.track_missions = [
-            SwitchBox(lined=bool(place)) for place in range(3)]
+        self._ticks = self.net_per_hour, self.auto_start, self.track_missions = [
+            EndTick(lined=bool(place)) for place in range(3)]
         lines = QVBoxLayout(self.options)
         lines.setContentsMargins(10, 1, 10, 1)
         lines.setSpacing(0)
-        for switch in self._switches:
-            lines.addWidget(switch)
+        for tick in self._ticks:
+            lines.addWidget(tick)
         self.auto_start.toggled.connect(
             lambda on: self._save_option(AppSettings.set_sco_earnings_auto_start, on))
         self.track_missions.toggled.connect(
@@ -680,7 +678,7 @@ class EarningsSection(QWidget):
         layout.addWidget(Panes(controls, self.tree, gap=6), 1)
         layout.addWidget(self.options)
         layout.addLayout(self._button_line)
-        for widget in (self.button, self.gear, self.tree, *self._switches):
+        for widget in (self.button, self.gear, self.tree, *self._ticks):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)       # #523
         self.refresh_options()
         self.retranslate_ui()
@@ -858,8 +856,8 @@ class EarningsSection(QWidget):
         self._colors = colors
         self.graph.set_colors(colors)
         self.tree.set_colors(colors)
-        for switch in self._switches:
-            switch.set_colors(colors)
+        for tick in self._ticks:
+            tick.set_colors(colors)
         self.set_scale(scale_of(self))
 
     def retranslate_ui(self) -> None:
