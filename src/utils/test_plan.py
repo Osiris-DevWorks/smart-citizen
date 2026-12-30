@@ -155,7 +155,7 @@ TEST_SECTIONS: list[dict] = [
             "With Auto switch on, take a hit in mining mode: Flight opens. 20 seconds after the last hit Mining is back.",
             "On foot tap Wipe visor, Flashlight and a few emotes on the On foot tab: your character does each one.",
             "Open the page on a phone, a tablet and a monitor: text and buttons are larger on the larger screen, and nothing is cut off or on top of something else.",
-            "On the Overlay tab tick Enable tablet tabs on overlay: the drawer has Flight to On foot in place of Ship, Controls and Player, whose rows say Replaced by the new tabs.",
+            "On the Overlay tab tick Enable tablet tabs on overlay: the drawer has Flight to On foot in place of Ship, Controls and Player, whose rows say Replaced by tablet view tabs.",
             "Untick a few of its tabs: they go from the drawer and from the tablet. Set one to Undocked and drag its window larger, wide and tall: it is laid out for each shape.",
             "In the drawer click a control, Auto switch and the gear on one of those tabs: each works, and you can fly on right after a click.",
             "Untick Enable game controls: those tabs only show how the ship stands. Tick it again: the buttons are back.",

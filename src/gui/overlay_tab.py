@@ -1592,7 +1592,7 @@ class OverlayTab(QWidget):
         box.addWidget(self._advanced_tabs)
 
     def show_telemetry(self) -> None:
-        """Requires game telemetry, Replaced by the new tabs, or Requires game
+        """Requires game telemetry, Replaced by tablet view tabs, or Requires game
         controls: unfold the switch that is about."""
         self._telemetry_box.set_open(True)
         (self._read_telemetry if not self._read_telemetry.isChecked()
