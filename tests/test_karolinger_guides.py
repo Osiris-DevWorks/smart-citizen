@@ -56,9 +56,11 @@ def test_the_video_guide_button_opens_the_video_in_the_app_language(monkeypatch)
     from src.gui.main_window import MainWindow
 
     opened = []
-    monkeypatch.setattr(main_window.QDesktopServices, "openUrl", lambda url: opened.append(url.toString()))
+    monkeypatch.setattr(main_window.QDesktopServices, "openUrl",
+                        lambda url: opened.append(url.toString()))
     for language in ("german", "french"):
-        monkeypatch.setattr(main_window.AppSettings, "get_selected_language", staticmethod(lambda: language))
+        monkeypatch.setattr(main_window.AppSettings, "get_selected_language",
+                            staticmethod(lambda: language))
         MainWindow.open_video_guide(SimpleNamespace())
     assert opened == [KAROLINGER_VIDEO_URLS["german"], KAROLINGER_VIDEO_URL]
 
@@ -67,7 +69,8 @@ def test_the_tour_ends_on_the_guides_step_with_the_video_link(monkeypatch):
     from src.gui import main_window
     from src.gui.main_window import MainWindow
 
-    monkeypatch.setattr(main_window.AppSettings, "get_selected_language", staticmethod(lambda: "german"))
+    monkeypatch.setattr(main_window.AppSettings, "get_selected_language",
+                        staticmethod(lambda: "german"))
     steps = json.loads((ROOT / "assets" / "tutorial.json").read_text(encoding="utf-8"))["steps"]
     assert steps[-1]["id"] == "guides"
     assert steps[-1]["link_text"]
