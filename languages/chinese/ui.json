@@ -2134,7 +2134,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "该文件中的 {count} 个蓝图目前均未被 Smart Citizen 追踪，因此未导入任何内容。"
+      "at": "Smart Citizen 无法识别该文件中 {count} 个蓝图名称中的任何一个，因此未导入任何内容。"
     },
     "owned_added_singular": {
       "ht": "",
@@ -2144,9 +2144,13 @@
       "ht": "",
       "at": "已将 {count} 个蓝图添加到你的已拥有列表。它们会在任务蓝图奖励中出现的任何位置显示 [Owned] 标签。"
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "目前无法通过任何任务获得的蓝图：{count} 个。它们在你的已拥有列表中，但未计入。请点击蓝图追踪器标签页顶部的“查看”。"
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "文件中另有 {skipped} 个目前未被 Smart Citizen 追踪，已被跳过。"
+      "at": "文件中 Smart Citizen 无法识别的名称：{skipped} 个。已跳过。"
     },
     "show_skipped_btn": {
       "ht": "",

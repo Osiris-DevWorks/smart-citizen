@@ -2133,7 +2133,7 @@
       "at": ""
     },
     "import_nothing_matched_body": {
-      "ht": "None of the {count} blueprints in that file are currently tracked by Smart Citizen, so nothing was imported.",
+      "ht": "Smart Citizen does not recognize any of the {count} blueprint names in that file, so nothing was imported.",
       "at": ""
     },
     "owned_added_singular": {
@@ -2144,8 +2144,12 @@
       "ht": "{count} blueprints added to your Owned list. They'll show an [Owned] tag wherever they appear in a mission's blueprint rewards.",
       "at": ""
     },
+    "import_no_mission": {
+      "ht": "Not currently earnable via any mission: {count}. They are in your Owned list but not counted. Click Show them at the top of the Blueprint Tracker tab.",
+      "at": ""
+    },
     "import_skipped_note": {
-      "ht": "{skipped} others in the file aren't currently tracked by Smart Citizen and were skipped.",
+      "ht": "Names in the file that Smart Citizen does not recognize: {skipped}. They were skipped.",
       "at": ""
     },
     "show_skipped_btn": {

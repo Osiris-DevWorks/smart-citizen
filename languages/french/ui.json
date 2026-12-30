@@ -2134,7 +2134,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "Aucun des {count} plans de ce fichier n'est actuellement suivi par Smart Citizen, donc rien n'a été importé."
+      "at": "Smart Citizen ne reconnaît aucun des {count} noms de plans de ce fichier, donc rien n'a été importé."
     },
     "owned_added_singular": {
       "ht": "",
@@ -2144,9 +2144,13 @@
       "ht": "",
       "at": "{count} plans ajoutés à votre liste de possédés. Ils afficheront l'étiquette [Owned] partout où ils apparaissent dans les récompenses de plans d'une mission."
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "Impossibles à obtenir en mission actuellement : {count}. Ils sont dans votre liste de possédés mais ne sont pas comptés. Cliquez sur « Les afficher » en haut de l'onglet Suivi des plans."
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "{skipped} autres éléments du fichier ne sont pas actuellement suivis par Smart Citizen et ont été ignorés."
+      "at": "Noms du fichier que Smart Citizen ne reconnaît pas : {skipped}. Ils ont été ignorés."
     },
     "show_skipped_btn": {
       "ht": "",

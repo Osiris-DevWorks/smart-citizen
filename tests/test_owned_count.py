@@ -14,6 +14,7 @@ from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QMessageBox
 
+from src.gui import blueprint_tracker_tab as tab_module
 from src.gui import main_window as main_window_module
 from src.gui.blueprint_tracker_tab import BlueprintTrackerTab
 from src.gui.blueprint_tracker_widgets import UnlistedDialog
@@ -22,6 +23,7 @@ from src.gui.sco_overlay import BlueprintDrawer
 from src.gui.tab_pieces import WARNING_COLOR, shade
 from src.models.string_model import StringEntry
 from src.parser.ini_parser import parse_ini_file
+from src.utils.blueprint_export import export_owned_blueprints_json
 from src.utils.blueprint_meta import (
     DEFAULT_OWNED_MISSION_LABEL, RENAMED_ITEMS, BlueprintItem, custom_item_keys, unlisted_owned,
 )
@@ -297,6 +299,54 @@ class TestAScanSaysSo:
         window = _Window()
         window._language_name_tables = {"spanish": (None, {})}
         assert "match no item" not in report("Agni", UNKNOWN, window=window).text
+
+
+class TestAnImportKeepsThem:
+    """A list exported on one PC and imported on another lost the blueprints no
+    mission gives any more: the import skipped them, and only its box ever
+    named them."""
+
+    @pytest.fixture
+    def brought_in(self, tab, tmp_path, monkeypatch):
+        """Import a file with *names* over an Owned list of *owned*, and what
+        the box said, a paragraph each."""
+        monkeypatch.setattr(tab_module, "QMessageBox", _Box)
+        monkeypatch.setattr(tab_module, "_relabel_details_button", lambda *_a: None)
+        file = tmp_path / "owned.json"
+        monkeypatch.setattr(tab_module, "QFileDialog", SimpleNamespace(
+            getOpenFileName=lambda *_a: (str(file), "")))
+
+        def run(*names, owned=(), meta=META):
+            tab.own(*owned, meta=meta)
+            file.write_text(export_owned_blueprints_json(set(names), {}), encoding="utf-8")
+            tab._import_owned_blueprints()
+            return _Box.last.text.split("\n\n")
+        return run
+
+    def test_the_real_ones_are_owned_and_not_counted(self, tab, brought_in):
+        added, kept, skipped = brought_in("Agni", "Bolide", OLD, UNKNOWN)
+        assert AppSettings.get_owned_items() == {"Agni", "Bolide", OLD}
+        assert tab._summary_label.text() == "Owned 2 of 4"
+        assert tab._unlisted_label.text().startswith("Not counted: 1. ")
+        assert added.startswith("2 blueprints added to your Owned list.")
+        assert kept.startswith("Not currently earnable via any mission: 1. They are in")
+        assert skipped == ("Names in the file that Smart Citizen does not recognize: 1. "
+                           "They were skipped.")
+        assert _Box.last.details == UNKNOWN
+
+    def test_only_what_is_new_is_told(self, brought_in):
+        assert [part[:22] for part in brought_in("Agni", OLD, owned=[OLD])] == [
+            "1 blueprint added to y"]
+        assert [part[:22] for part in brought_in("Agni", OLD, owned=["Agni"])] == [
+            "Not currently earnable"]
+        assert [part[:22] for part in brought_in("Agni", OLD, owned=["Agni", OLD])] == [
+            "0 blueprints added to "]
+
+    def test_none_is_told_apart_before_the_missions_have_their_lists(self, brought_in):
+        """The card counts everything owned then."""
+        declared = {"Agni": BlueprintItem("Agni", frozenset({DEFAULT_OWNED_MISSION_LABEL}))}
+        (added,) = brought_in("Agni", "Bolide", OLD, meta=declared)
+        assert added.startswith("3 blueprints added to your Owned list.")
 
 
 class TestAnotherNameOfAnItem:

@@ -2110,7 +2110,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "該檔案中的 {count} 個藍圖目前均未被 Smart Citizen 追蹤，因此未匯入任何內容。"
+      "at": "Smart Citizen 無法辨識該檔案中 {count} 個藍圖名稱中的任何一個，因此未匯入任何內容。"
     },
     "owned_added_singular": {
       "ht": "",
@@ -2120,9 +2120,13 @@
       "ht": "",
       "at": "已將 {count} 個藍圖新增到你的已擁有列表。它們會在任務藍圖獎勵中出現的任何位置顯示 [Owned] 標籤。"
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "目前無法透過任何任務獲得的藍圖：{count} 個。它們在你的已擁有列表中，但未計入。請點擊藍圖追蹤器分頁頂部的「查看」。"
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "檔案中另有 {skipped} 個目前未被 Smart Citizen 追蹤，已被跳過。"
+      "at": "檔案中 Smart Citizen 無法辨識的名稱：{skipped} 個。已跳過。"
     },
     "show_skipped_btn": {
       "ht": "",

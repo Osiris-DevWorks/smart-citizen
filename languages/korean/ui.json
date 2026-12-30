@@ -2110,7 +2110,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "해당 파일의 설계도 {count}개 중 Smart Citizen이 현재 추적하는 것이 없어, 아무것도 가져오지 않았습니다."
+      "at": "Smart Citizen이 해당 파일의 설계도 이름 {count}개를 하나도 인식하지 못해, 아무것도 가져오지 않았습니다."
     },
     "owned_added_singular": {
       "ht": "",
@@ -2120,9 +2120,13 @@
       "ht": "",
       "at": "보유 목록에 설계도 {count}개가 추가되었습니다. 임무의 설계도 보상에 나타날 때마다 [Owned] 태그가 표시됩니다."
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "현재 어떤 임무로도 얻을 수 없는 설계도: {count}개. 보유 목록에는 있지만 집계되지 않습니다. 설계도 추적기 탭 위쪽의 '보기'를 클릭하세요."
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "파일 내 다른 {skipped}개 항목은 Smart Citizen이 현재 추적하지 않아 건너뛰었습니다."
+      "at": "파일에서 Smart Citizen이 인식하지 못하는 이름: {skipped}개. 건너뛰었습니다."
     },
     "show_skipped_btn": {
       "ht": "",

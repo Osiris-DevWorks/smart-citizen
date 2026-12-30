@@ -330,6 +330,7 @@ TEST_SECTIONS: list[dict] = [
             "If the card says Not counted, click Show them: a box lists blueprints not currently earnable via any mission, and names not recognized.",
             "Pick a name under Names not recognized and click Remove from Owned: it leaves the box and the Owned list. Blueprints you did not pick stay.",
             "With logs from when StarStrings or another language was used, tick Rescan all logs and scan: names that match no item are listed apart from the blueprints added.",
+            "Export your Owned list while the card says Not counted, move those blueprints out of Owned, then import the file: they are back under Show them.",
         ],
     },
     {
