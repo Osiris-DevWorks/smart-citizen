@@ -313,7 +313,7 @@ MINERALS = "minerals"
 CONTROLS_TAB = "controls"
 # The tabs that the cockpit's pages are there for: on a tablet, and with Enable
 # tablet tabs on overlay on in the drawer too.
-COCKPIT_FOR = ("ship", CONTROLS_TAB, "player")
+COCKPIT_FOR = ("ship", "player", CONTROLS_TAB)
 # In landscape: how wide a Blueprints filter gets, and Item Search's box.
 FILTER_LEAST, FILTER_MOST, FINDER_MOST = 90, 220, 270
 # Missions listed in a blueprint's tooltip before "...and N more".
@@ -1414,9 +1414,9 @@ SECTION_ICONS = {
     EARNINGS_TAB: earnings_icon,
     # The game telemetry tabs (#636), icons in sco_telemetry.
     "ship": ship_icon,
+    "player": player_icon,
     # A few of the ship's controls (4.1.0), while Enable game controls is on.
     CONTROLS_TAB: controls_icon,
-    "player": player_icon,
     # The cockpit's pages (4.1.0, sco_cockpit), in place of the three above with
     # Enable tablet tabs on overlay on.
     **{name: partial(icon_path, name) for name in PAGES},

@@ -1,6 +1,6 @@
 """The SCO drawer's Controls tab (4.1.0): controls that go to the game.
 
-``ControlsSection`` is a drawer section like Ship, Player and Info, after Ship
+``ControlsSection`` is a drawer section like Ship, Player and Info, after Player
 and detachable like them. It shows only while **Enable game controls** is on,
 and has two faces, by where the feed says the player is:
 

@@ -2430,9 +2430,9 @@ class TestAPress:
 # -- the drawer and the focus ---------------------------------------------------------
 
 class TestTheDrawer:
-    def test_the_tab_sits_after_ship(self):
+    def test_the_tab_sits_after_player(self):
         names = list(SECTION_ICONS)
-        assert names[names.index("ship") + 1] == CONTROLS_TAB
+        assert names[names.index("player") + 1] == CONTROLS_TAB
         assert not SECTION_ICONS[CONTROLS_TAB]().isEmpty()
 
     @pytest.mark.parametrize("position", ["middle_right", "middle_left", "top_center",
