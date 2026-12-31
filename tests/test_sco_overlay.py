@@ -1436,6 +1436,16 @@ def test_the_drawer_takes_its_new_place_and_size_in_one_step(qapp, monkeypatch):
         assert drawer.minimumSize() == drawer.maximumSize() == g.size()
 
 
+def test_only_the_dock_says_how_tall_the_drawer_is(docked_drawer):
+    """Its pages wrap their texts, so its layout has a least height for its width. Qt held the
+    window to that on a small screen, and drew nothing more in it once it was docked at less:
+    moved from the top to the bottom, it still showed its tabs below the panel. Offscreen Qt holds
+    no window to it, so this is about what Qt asks."""
+    docked_drawer.open_section("crafting")
+    assert docked_drawer.layout().hasHeightForWidth()
+    assert docked_drawer.hasHeightForWidth() is False
+
+
 def _deliver(overlay):
     """Wait for the reader's pool thread, then deliver its queued result."""
     from PyQt6.QtCore import QCoreApplication

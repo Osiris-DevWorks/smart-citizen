@@ -3186,6 +3186,16 @@ class BlueprintDrawer(QWidget):
             self._size_fixes += 1
             self._screen_change_timer.start()
 
+    def hasHeightForWidth(self) -> bool:  # noqa: N802 (Qt's name)
+        """No: only ``_dock`` says how tall the drawer is. Qt never makes a
+        window lower than its layout's height for its width, so on a small
+        screen a drawer docked at the top or bottom center got taller than it
+        was docked at. Asked for its own height again, the window kept the one
+        it had, and Qt drew nothing more in it while it waited for that resize:
+        moved to the other edge, the drawer still showed its tabs on the wrong
+        side."""
+        return False
+
     def _on_primary_screen_changed(self, _screen) -> None:
         # Only the fallback docks to the primary screen. While the overlay
         # runs it names a screen, and its own check follows the game. A new
