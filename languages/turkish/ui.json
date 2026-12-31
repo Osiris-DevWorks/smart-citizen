@@ -7372,6 +7372,14 @@
       "ht": "",
       "at": "Engelleme uyarısını bu sesle bir kez çalar."
     },
+    "volume": {
+      "ht": "",
+      "at": "Ses düzeyi"
+    },
+    "volume_about": {
+      "ht": "",
+      "at": "Sesin ne kadar yüksek olduğu, Windows ses düzeyinin üstüne"
+    },
     "alert_interdiction": {
       "ht": "",
       "at": "Engelleme"

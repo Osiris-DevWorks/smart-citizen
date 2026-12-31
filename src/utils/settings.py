@@ -934,6 +934,7 @@ class AppSettings:
     }
     SAFE_CITIZEN_ADVISOR_S = "safe_citizen/advisor_seconds"
     SAFE_CITIZEN_VOICE = "safe_citizen/voice"
+    SAFE_CITIZEN_VOLUME = "safe_citizen/volume"
     # Each alert's own: "safe_citizen/alert/<id>/on", ".../repeat", ".../level".
     SAFE_CITIZEN_ALERT_PREFIX = "safe_citizen/alert/"
     SAFE_CITIZEN_SHIELD_STAGES = "safe_citizen/shield_stages"
@@ -2864,6 +2865,18 @@ class AppSettings:
         from src.utils import safe_citizen as sc
         AppSettings._set_choice(AppSettings.SAFE_CITIZEN_VOICE, voice, sc.VOICE_CHOICES,
                                 sc.VOICE_DEFAULT)
+
+    @staticmethod
+    def get_safe_citizen_volume() -> int:
+        """How loud Safe Citizen's voice is, percent of the recording."""
+        from src.utils import safe_citizen as sc
+        return sc.clamp_volume(AppSettings.settings().value(AppSettings.SAFE_CITIZEN_VOLUME,
+                                                            sc.VOLUME_DEFAULT))
+
+    @staticmethod
+    def set_safe_citizen_volume(percent: int) -> None:
+        from src.utils import safe_citizen as sc
+        AppSettings.settings().setValue(AppSettings.SAFE_CITIZEN_VOLUME, sc.clamp_volume(percent))
 
     @staticmethod
     def get_safe_citizen_alert_on(alert: str) -> bool:
@@ -5524,6 +5537,7 @@ class AppSettings:
         defaults.update(AppSettings.SAFE_CITIZEN_SWITCHES)
         defaults[AppSettings.SAFE_CITIZEN_ADVISOR_S] = sc.ADVISOR_DEFAULT
         defaults[AppSettings.SAFE_CITIZEN_VOICE] = sc.VOICE_DEFAULT
+        defaults[AppSettings.SAFE_CITIZEN_VOLUME] = sc.VOLUME_DEFAULT
         defaults[AppSettings.SAFE_CITIZEN_SHIELD_STAGES] = ",".join(sc.SHIELD_STAGES_DEFAULT)
         defaults[AppSettings.SAFE_CITIZEN_HULL_STAGES] = ",".join(sc.HULL_STAGES_DEFAULT)
         prefix = AppSettings.SAFE_CITIZEN_ALERT_PREFIX

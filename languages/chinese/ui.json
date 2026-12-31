@@ -7372,6 +7372,14 @@
       "ht": "",
       "at": "用此语音播放一次拦截警报。"
     },
+    "volume": {
+      "ht": "",
+      "at": "音量"
+    },
+    "volume_about": {
+      "ht": "",
+      "at": "语音的音量,在 Windows 音量之上"
+    },
     "alert_interdiction": {
       "ht": "",
       "at": "拦截"

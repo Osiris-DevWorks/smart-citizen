@@ -7372,6 +7372,14 @@
       "ht": "",
       "at": "Riproduce una volta l'avviso di interdizione con questa voce."
     },
+    "volume": {
+      "ht": "",
+      "at": "Volume"
+    },
+    "volume_about": {
+      "ht": "",
+      "at": "Il volume della voce, oltre al volume di Windows"
+    },
     "alert_interdiction": {
       "ht": "",
       "at": "Interdizione"

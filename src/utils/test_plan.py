@@ -55,6 +55,8 @@ TEST_SECTIONS: list[dict] = [
             "In a fight with Shields and Hull on: a hit is called once, then each ticked stage. A quadrant-shield ship names the face (fore, aft, port, starboard).",
             "Get a missile lock with the Missile alert on Every 3 s: the call repeats with 3 s of quiet between, and stops when the lock ends.",
             "Pick No voice: Voice Test is greyed out and no alert speaks, but Test alert still shows the pop-ups.",
+            "The Voice box has a Volume row with a slider (100% to start). Drag it to 30% and let go: the Test line plays quieter. Restart: it is still 30%.",
+            "Set Volume to 0%: no alert speaks, but Test alert still shows the pop-ups. Pick No voice: the Volume slider greys out with Test.",
             "With Faults on, switch to NAV mode: no weapons fault is spoken. Switch to SCM: no quantum fault is spoken. Nothing is said while the ship spools, or for 5 s after.",
             "Power the ship off, then on again: no fault is spoken while it powers down or wakes up, nor for 5 s after. A light still lit after that is spoken.",
             "Switch off coolers (or shields, or the whole ship) in the power panel: no fault is spoken for them, and switching shields off says no Shields hit or Shields down.",

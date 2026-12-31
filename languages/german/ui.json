@@ -7372,6 +7372,14 @@
       "ht": "",
       "at": "Spielt die Abfangwarnung einmal in dieser Stimme ab."
     },
+    "volume": {
+      "ht": "",
+      "at": "Lautstärke"
+    },
+    "volume_about": {
+      "ht": "",
+      "at": "Wie laut die Stimme ist, zusätzlich zur Windows-Lautstärke"
+    },
     "alert_interdiction": {
       "ht": "",
       "at": "Abfang"

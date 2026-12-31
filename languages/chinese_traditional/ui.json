@@ -7372,6 +7372,14 @@
       "ht": "",
       "at": "用此語音播放一次攔截警報。"
     },
+    "volume": {
+      "ht": "",
+      "at": "音量"
+    },
+    "volume_about": {
+      "ht": "",
+      "at": "語音的音量,在 Windows 音量之上"
+    },
     "alert_interdiction": {
       "ht": "",
       "at": "攔截"

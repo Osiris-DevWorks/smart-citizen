@@ -7372,6 +7372,14 @@
       "ht": "",
       "at": "이 음성으로 차단 경고를 한 번 재생합니다."
     },
+    "volume": {
+      "ht": "",
+      "at": "음량"
+    },
+    "volume_about": {
+      "ht": "",
+      "at": "Windows 음량에 더해 적용되는 음성의 크기"
+    },
     "alert_interdiction": {
       "ht": "",
       "at": "차단"

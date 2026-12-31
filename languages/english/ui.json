@@ -7136,6 +7136,14 @@
       "ht": "Plays the interdiction alert once in this voice.",
       "at": ""
     },
+    "volume": {
+      "ht": "Volume",
+      "at": ""
+    },
+    "volume_about": {
+      "ht": "How loud the voice is, on top of Windows' own volume",
+      "at": ""
+    },
     "alert_interdiction": {
       "ht": "Interdiction",
       "at": ""

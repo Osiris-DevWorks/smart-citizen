@@ -236,12 +236,20 @@ def _sheet() -> QPainterPath:
                   boxes=((4.5, 3, 15, 18, 1.5),))
 
 
+def _speaker() -> QPainterPath:
+    """A loudspeaker and two sound waves: a volume."""
+    return _lines(((3.5, 9.5), (7.5, 9.5), (12.5, 5), (12.5, 19), (7.5, 14.5), (3.5, 14.5),
+                   (3.5, 9.5)),
+                  ((15.5, 9), (17, 12), (15.5, 15)), ((18, 6.5), (20.5, 12), (18, 17.5)))
+
+
 ICONS: "dict[str, Callable[[], QPainterPath]]" = {
     "folder": _folder, "channel": _layers, "language": _globe, "shaders": _spark,
     "import": _into_tray, "backup": _box, "restore": _clock_back, "reset": _bin,
     "preview": _eye, "discovered": _found, "sync": _two_arrows, "theme": _half_shaded,
     "font": _letter, "tray": _taskbar, "tour": _question, "updates": _download, "cache": _drum,
     "screen": _screen, "shield": _shield, "tag": _tag, "sheet": _sheet,
+    "volume": _speaker,
 }
 
 
