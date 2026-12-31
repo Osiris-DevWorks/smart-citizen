@@ -275,8 +275,7 @@ class SettingsPage(QWidget):
         group.add_line(*self._pick(
             "drawer_position", AppSettings.SCO_DRAWER_POSITIONS,
             AppSettings.set_sco_drawer_position, lambda spot: tr(f"overlay.position_{spot}")))
-        group.add_line(self._tick("landscape", lambda on: AppSettings.set_sco_landscape(
-            AppSettings.get_sco_drawer_position(), on)))
+        group.add_line(self._tick("landscape", AppSettings.set_sco_landscape))
         # How large the drawer opens. It takes the size once a slider is let go:
         # at the left edge a wider drawer would take the slider out from under
         # the pointer.
@@ -380,8 +379,7 @@ class SettingsPage(QWidget):
                 ("advanced_telemetry", telemetry and AppSettings.get_sco_advanced_telemetry()),
                 ("theme_follow_ship", AppSettings.get_sco_theme_follow_ship()),
                 ("scale_with_window", AppSettings.get_sco_scale_with_window()),
-                ("landscape", AppSettings.get_sco_landscape(
-                    AppSettings.get_sco_drawer_position()))):
+                ("landscape", AppSettings.get_sco_landscape())):
             self._set(self.ticks[name], self.ticks[name].setChecked, on)
         for name, choice in (
                 ("result_place", AppSettings.get_sco_result_place()),

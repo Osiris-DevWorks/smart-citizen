@@ -998,10 +998,9 @@ class AppSettings:
     }
     # Landscape (5.0.0, #780): a drawer docked along the top or the bottom, the
     # corners included, opens wide and low, each tab laid out for that
-    # (src/gui/sco_landscape.py), at a height and a width of its own. It comes on
-    # at the top and bottom center, and off in the corners.
+    # (src/gui/sco_landscape.py), at a height and a width of its own. It is off
+    # until the player ticks it.
     SCO_LANDSCAPE, SCO_LANDSCAPE_DEFAULT = "sco/landscape", False
-    SCO_LANDSCAPE_CENTER, SCO_LANDSCAPE_CENTER_DEFAULT = "sco/landscape_center", True
     SCO_LANDSCAPE_HEIGHT = "sco/landscape_height"
     SCO_LANDSCAPE_HEIGHT_MIN, SCO_LANDSCAPE_HEIGHT_DEFAULT = 10, 25
     SCO_LANDSCAPE_WIDTH = "sco/landscape_width"
@@ -2634,25 +2633,15 @@ class AppSettings:
         return not position.startswith("middle_")
 
     @staticmethod
-    def _sco_landscape_setting(position: str) -> tuple[str, bool]:
-        """Where Landscape is kept for a drawer docked at *position*, and whether
-        it is on until the player sets it."""
-        if AppSettings.is_sco_drawer_centered(position):
-            return AppSettings.SCO_LANDSCAPE_CENTER, AppSettings.SCO_LANDSCAPE_CENTER_DEFAULT
-        return AppSettings.SCO_LANDSCAPE, AppSettings.SCO_LANDSCAPE_DEFAULT
+    def get_sco_landscape() -> bool:
+        """Whether the SCO drawer opens wide and low wherever it can
+        (``can_sco_drawer_lie``)."""
+        return AppSettings.settings().value(
+            AppSettings.SCO_LANDSCAPE, AppSettings.SCO_LANDSCAPE_DEFAULT, type=bool)
 
     @staticmethod
-    def get_sco_landscape(position: str) -> bool:
-        """Whether the SCO drawer opens wide and low at *position*: the top and
-        bottom center have one answer, the corners another."""
-        key, default = AppSettings._sco_landscape_setting(position)
-        return (AppSettings.can_sco_drawer_lie(position)
-                and AppSettings.settings().value(key, default, type=bool))
-
-    @staticmethod
-    def set_sco_landscape(position: str, enabled: bool) -> None:
-        AppSettings.settings().setValue(
-            AppSettings._sco_landscape_setting(position)[0], bool(enabled))
+    def set_sco_landscape(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_LANDSCAPE, bool(enabled))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -5675,7 +5664,6 @@ class AppSettings:
             AppSettings.SCO_DRAWER_HEIGHT_CENTER: AppSettings.SCO_DRAWER_HEIGHT_CENTER_DEFAULT,
             AppSettings.SCO_DRAWER_WIDTH: AppSettings.SCO_DRAWER_WIDTH_DEFAULT,
             AppSettings.SCO_LANDSCAPE: AppSettings.SCO_LANDSCAPE_DEFAULT,
-            AppSettings.SCO_LANDSCAPE_CENTER: AppSettings.SCO_LANDSCAPE_CENTER_DEFAULT,
             AppSettings.SCO_LANDSCAPE_HEIGHT: AppSettings.SCO_LANDSCAPE_HEIGHT_DEFAULT,
             AppSettings.SCO_LANDSCAPE_WIDTH: AppSettings.SCO_LANDSCAPE_WIDTH_DEFAULT,
             AppSettings.SHIPS_PER_TYPE: AppSettings.SHIPS_PER_TYPE_DEFAULT,

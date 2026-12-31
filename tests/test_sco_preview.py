@@ -180,12 +180,11 @@ class TestThePaintedDrawer:
 
     def test_it_is_as_large_as_on_a_1080p_screen(self, qapp):
         drawer = PictureDrawer()
-        for position, size in (("middle_right", QSize(340, 756)),
-                               ("top_center", QSize(960, 270))):    # in landscape
+        for position, high in (("middle_right", 756), ("top_center", 540)):
             set_up(drawer, *SECTION_ICONS, position=position)
             for sharp in (1, 2):
                 panel = drawer.panel(MINERALS, sharp)
-                assert panel.deviceIndependentSize().toSize() == size
+                assert panel.deviceIndependentSize().toSize() == QSize(340, high)
                 assert panel.devicePixelRatio() == sharp
         drawer.deleteLater()
 

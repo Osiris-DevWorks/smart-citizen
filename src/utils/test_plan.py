@@ -89,9 +89,9 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "5.0.0: Landscape (#780)",
         "items": [
-            "On the Overlay tab click the top center circle: Landscape is ticked, and the Preview picture and the running drawer open wide and low.",
+            "On the Overlay tab click the top center circle: Landscape is not ticked and the drawer is upright. Tick it: the Preview picture and the running drawer open wide and low.",
             "Open each tab in landscape: everything on it shows and nothing is cut off.",
-            "Click the circle of a corner and tick Landscape: the drawer opens wide and low from that corner and its tabs start there. At middle left and middle right it is upright and Landscape is greyed out.",
+            "Click the circle of a corner: the drawer opens wide and low from that corner and its tabs start there. At middle left and middle right it is upright and Landscape is greyed out.",
             "Move Overlay height and Overlay width with Landscape on, then untick it: the drawer has its old size again. Each keeps its own, and so does Reset.",
             "Tick and untick Landscape in the drawer's Settings tab, under Appearance: the drawer turns at once, and the Overlay tab shows it too.",
             "Drag a tab off the landscape drawer: its window is as before. Put it back: it is wide and low again.",

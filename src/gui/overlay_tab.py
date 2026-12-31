@@ -1476,8 +1476,7 @@ class OverlayTab(QWidget):
         # Landscape (#780) is for the two sliders two rows down: their Reset is
         # under it.
         self._landscape = QCheckBox()
-        self._landscape.setChecked(AppSettings.get_sco_landscape(
-            AppSettings.get_sco_drawer_position()))
+        self._landscape.setChecked(AppSettings.get_sco_landscape())
         self._landscape.toggled.connect(self._on_landscape_toggled)
         _add_setting(settings, row, self._theme_label, self._theme_combo, self._follow_ship,
                      end=self._landscape)
@@ -1497,7 +1496,7 @@ class OverlayTab(QWidget):
         self.options_changed.emit()
 
     def _on_landscape_toggled(self, on: bool) -> None:
-        AppSettings.set_sco_landscape(AppSettings.get_sco_drawer_position(), on)
+        AppSettings.set_sco_landscape(on)
         self.size_controls.show_saved()         # landscape's own, or the upright one's
         self.refresh_picture()
         self.options_changed.emit()
@@ -1515,9 +1514,6 @@ class OverlayTab(QWidget):
     def _on_position_picked(self, position: str) -> None:
         AppSettings.set_sco_drawer_position(position)
         self.size_controls.show_saved()         # the height it has there
-        self._landscape.blockSignals(True)      # the center and the corners have one each
-        self._landscape.setChecked(AppSettings.get_sco_landscape(position))
-        self._landscape.blockSignals(False)
         self._sync_enabled()                    # and the picture
         self.options_changed.emit()
 
@@ -1712,8 +1708,7 @@ class OverlayTab(QWidget):
         ticks = [(check, AppSettings.get_sco_option(name)) for name, check in self._checks.items()]
         ticks += [(self._follow_ship, AppSettings.get_sco_theme_follow_ship()),
                   (self._scale_with_window, AppSettings.get_sco_scale_with_window()),
-                  (self._landscape, AppSettings.get_sco_landscape(
-                      AppSettings.get_sco_drawer_position())),
+                  (self._landscape, AppSettings.get_sco_landscape()),
                   (self._advanced, AppSettings.get_sco_advanced_telemetry())]
         picks = [(self._result_place_combo, AppSettings.get_sco_result_place()),
                  (self._sound_combo, AppSettings.get_sco_alert_sound()),

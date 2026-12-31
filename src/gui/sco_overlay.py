@@ -937,10 +937,9 @@ class DrawerSize:
     width: int = DRAWER_PANEL_WIDTH
     side: int = AppSettings.SCO_DRAWER_HEIGHT_DEFAULT
     center: int = AppSettings.SCO_DRAWER_HEIGHT_CENTER_DEFAULT
-    # Whether it opens in landscape (#780) in the corners and at the top and bottom
-    # center, and the width and the height it has then.
-    corner_lies: bool = AppSettings.SCO_LANDSCAPE_DEFAULT
-    center_lies: bool = AppSettings.SCO_LANDSCAPE_CENTER_DEFAULT
+    # Whether it opens in landscape (#780) along the top and the bottom, and the
+    # width and the height it has then.
+    landscape: bool = AppSettings.SCO_LANDSCAPE_DEFAULT
     lying_width: int = AppSettings.SCO_LANDSCAPE_WIDTH_DEFAULT
     lying_height: int = AppSettings.SCO_LANDSCAPE_HEIGHT_DEFAULT
 
@@ -951,15 +950,12 @@ class DrawerSize:
         return cls(max(AppSettings.get_sco_drawer_width(), least_panel_width()),
                    AppSettings.get_sco_drawer_height("middle_right"),
                    AppSettings.get_sco_drawer_height("top_center"),
-                   AppSettings.get_sco_landscape("top_left"),
-                   AppSettings.get_sco_landscape("top_center"),
+                   AppSettings.get_sco_landscape(),
                    AppSettings.get_sco_landscape_width(), AppSettings.get_sco_landscape_height())
 
     def lies(self, position: str) -> bool:
         """Whether a drawer docked at *position* opens in landscape."""
-        return AppSettings.can_sco_drawer_lie(position) and (
-            self.center_lies if AppSettings.is_sco_drawer_centered(position)
-            else self.corner_lies)
+        return self.landscape and AppSettings.can_sco_drawer_lie(position)
 
     def edge(self, position: str) -> str:
         """The screen edge a drawer docked at *position* has its tabs on."""

@@ -110,7 +110,7 @@ def test_every_list_saves_its_choice(page, heard, name, choice, saved):
     ("advanced_telemetry", AppSettings.get_sco_advanced_telemetry),
     ("theme_follow_ship", AppSettings.get_sco_theme_follow_ship),
     ("scale_with_window", AppSettings.get_sco_scale_with_window),
-    ("landscape", lambda: AppSettings.get_sco_landscape("top_left")),
+    ("landscape", AppSettings.get_sco_landscape),
 ])
 def test_every_other_tick_saves(page, heard, name, saved):
     page.ticks[name].setChecked(True)
