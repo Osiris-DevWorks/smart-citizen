@@ -168,7 +168,7 @@ También puedes comprobarlo manualmente en cualquier momento con **Buscar actual
 Lleva el control de qué blueprints de fabricación ya posees, y míralo reflejado en el juego: los objetos adquiridos reciben una etiqueta azul `[Owned]` en las listas POTENTIAL BLUEPRINTS de las misiones, de modo que un contrato te dice de un vistazo qué te queda por conseguir.
 
 - **¿Primera vez aquí?** Mientras no haya una lista, la pestaña muestra por dónde empezar: genera tus mejoras de misiones y luego escanea tus registros o importa una lista que ya tengas.
-- **El recuadro de arriba** muestra cuántos blueprints posees, cuándo se escanearon tus registros por última vez y si tus etiquetas `[Owned]` están en el juego. Al mover un blueprint, sus etiquetas cambian en Smart Citizen al instante. Haz clic en **Aplicar mejoras** para llevarlas al juego.
+- **El recuadro de arriba** muestra cuántos blueprints posees, cuándo se escanearon tus registros por última vez y si tus etiquetas `[Owned]` están en el juego. Al mover un blueprint, sus etiquetas cambian en Smart Citizen al instante. Haz clic en **Aplicar mejoras** para llevarlas al juego. **Sin contar** aparece cuando tu lista de adquiridos tiene blueprints que ahora no da ninguna misión, o nombres que no tiene ningún objeto del juego, por ejemplo registrados mientras se usaba StarStrings u otro idioma. Haz clic en **Mostrarlos** para verlos y para quitar los no reconocidos.
 - **Dos listas, un transbordo.** Los blueprints disponibles a la izquierda, tu colección a la derecha, cada uno con su tipo y sus misiones. Selecciona elementos y muévelos con los botones de flecha, o haz doble clic en uno. Haz clic en el encabezado de una columna para ordenar por ella. La colección persiste entre sesiones.
 - **Encuentra rápido.** El cuadro de búsqueda y los filtros **Tipo / Misión / Clase / Tamaño / Grado** filtran ambas listas por nombre, según la misión de origen del blueprint y según el tipo de objeto (armadura, munición, arma FPS, arma de nave, etc.). El número en el título de cada lista indica cuántos coinciden.
 - **Pasa el ratón sobre cualquier blueprint** para ver su tipo, clase, tamaño y grado, además de todas las misiones que pueden otorgarlo, listadas una por línea.
@@ -287,7 +287,7 @@ Algunas anomalías de texto tienen su origen en los propios datos de Star Citize
 
 ## Guías
 
-Las guías paso a paso de Smart Citizen, escritas con Karolinger Guides, están en la [página de guías de Smart Citizen]({KAROLINGER_GUIDES_URL}). El logo de **Karolinger Guides** en la parte inferior de la ventana abre la misma página, igual que el último paso del tour guiado.
+Las guías paso a paso de Smart Citizen, escritas con Karolinger Guides, están en la [página de guías de Smart Citizen]({KAROLINGER_GUIDES_URL}). El logo de **Karolinger Guides** en la parte inferior de la ventana abre la misma página. Karolinger también hizo una [guía en vídeo]({KAROLINGER_VIDEO_URL}) que te guía por Smart Citizen; el último paso del tour guiado también la abre.
 
 ## Comentarios, errores y votación de funciones
 

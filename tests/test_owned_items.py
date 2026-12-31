@@ -162,16 +162,13 @@ class TestNormalize:
             "[Mil-S1-A] Norfield", enclosings=(("(", ")"),)
         ) == "[Mil-S1-A] Norfield"
 
-    def test_configured_non_square_enclosing_can_collide_with_real_parenthetical_name(self):
-        """Accepted, documented residual risk: Round/Curly/Angle punctuation
-        sometimes appears in a REAL item name (unlike Square, which never
-        does in Star Citizen's own text). If a category is actively
-        reconfigured to Round, a real "(...)" suffix in that same context
-        will be stripped as if it were a tag -- this is an inherent, opt-in
-        ambiguity from the user's own configuration choice, not a bug."""
-        assert normalize_item_name(
-            "Artimex Arms (Modified)", enclosings=(("(", ")"),)
-        ) == "Artimex Arms"
+    def test_configured_non_square_enclosing_keeps_a_real_parenthetical_name(self):
+        """With Round brackets set, a real "(...)" in an item's own name is
+        not a tag (#768): only a tag-shaped one is stripped."""
+        round_cfg = (("(", ")"),)
+        assert normalize_item_name("Artimex Arms (Modified)", enclosings=round_cfg) \
+            == "Artimex Arms (Modified)"
+        assert normalize_item_name("(MIL-S1-A) Norfield", enclosings=round_cfg) == "Norfield"
 
     def test_none_enclosing_stripped_via_stock_diff(self):
         """A known stock (pre-tag) value recovers a "None (space only)" tag

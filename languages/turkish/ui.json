@@ -150,6 +150,14 @@
       "ht": "",
       "at": "Yardım"
     },
+    "video_btn": {
+      "ht": "",
+      "at": "Video"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "Karolinger'ın Smart Citizen video kılavuzunu YouTube'da izle"
+    },
     "tutorial_btn": {
       "ht": "",
       "at": "Rehberli Tur"
@@ -1964,6 +1972,58 @@
       "ht": "",
       "at": "[Owned] etiketleriniz henüz oyunda değil. {button} düğmesine basın."
     },
+    "not_counted": {
+      "ht": "",
+      "at": "Sayılmayan: {count}."
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "Sayılmayan: {count}, tanınmayan ad: {unknown}."
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "Göster"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "Sahip olunan ama sayılmayan planlar"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "Şu anda hiçbir görevden kazanılamıyor"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "Oyunun bu sürümünde bu planları veren bir görev yok. Bu planlar hâlâ sizin."
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "Tanınmayan adlar"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "Oyunda bu adlara sahip bir eşya yok. Genellikle başka bir dil veya StarStrings gibi bir metin dosyası kullanılırken yazılan günlüklerden ya da CIG'in adını değiştirdiği bir eşyadan gelirler. Hangi plan olduğunu biliyorsanız onu elle sahip olunan olarak işaretleyin ve adı buradan kaldırın."
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "Sahip olunanlardan kaldır"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "Günlüklerinizde oyundaki hiçbir eşyayla eşleşmeyen ad sayısı: {count}. Sahip Olunan listenizdeler ama sayılmıyorlar. Plan Takipçisi sekmesinin üstündeki Göster bağlantısına tıklayın."
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "Adları Göster"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "Adları Gizle"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "Otomatik tarama: günlüklerinizdeki {count} ad oyundaki hiçbir eşyayla eşleşmiyor, Plan Takipçisi sekmesine bakın"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}: {count}"
@@ -2082,7 +2142,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "Bu dosyadaki {count} planın hiçbiri şu anda Smart Citizen tarafından takip edilmiyor; bu nedenle hiçbir şey içe aktarılmadı."
+      "at": "Smart Citizen bu dosyadaki {count} plan adının hiçbirini tanımıyor; bu nedenle hiçbir şey içe aktarılmadı."
     },
     "owned_added_singular": {
       "ht": "",
@@ -2092,9 +2152,13 @@
       "ht": "",
       "at": "Sahip Olunan listenize {count} plan eklendi. Bir görevin plan ödüllerinde göründükleri her yerde [Owned] etiketi gösterecekler."
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "Şu anda hiçbir görevden kazanılamayan plan sayısı: {count}. Sahip Olunan listenizdeler ama sayılmıyorlar. Plan Takipçisi sekmesinin üstündeki Göster bağlantısına tıklayın."
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "Dosyadaki diğer {skipped} plan şu anda Smart Citizen tarafından takip edilmiyor ve atlandı."
+      "at": "Dosyada Smart Citizen'ın tanımadığı ad sayısı: {skipped}. Bunlar atlandı."
     },
     "show_skipped_btn": {
       "ht": "",
@@ -3929,11 +3993,11 @@
       },
       "description": {
         "ht": "",
-        "at": "Pencerenin altındaki Karolinger Guides logosu, Karolinger Guides'daki Smart Citizen kılavuzlarını açar. Başlamak için gereken her şey bu kadar — bol şans, vatandaş."
+        "at": "Pencerenin altındaki Karolinger Guides logosu, Karolinger Guides'daki Smart Citizen kılavuzlarını açar. Karolinger ayrıca Smart Citizen'ı adım adım anlatan bir video hazırladı. Başlamak için gereken her şey bu kadar — bol şans, vatandaş."
       },
       "link_text": {
         "ht": "",
-        "at": "Karolinger Guides'ı aç"
+        "at": "Video kılavuzu izle"
       }
     }
   },

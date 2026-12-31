@@ -150,6 +150,14 @@
       "ht": "",
       "at": "Hilfe"
     },
+    "video_btn": {
+      "ht": "",
+      "at": "Video"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "Karolingers Video-Anleitung zu Smart Citizen auf YouTube ansehen"
+    },
     "tutorial_btn": {
       "ht": "",
       "at": "Tutorial"
@@ -1936,6 +1944,58 @@
       "ht": "",
       "at": "Deine [Owned]-Tags sind noch nicht im Spiel. Klicke auf „{button}“."
     },
+    "not_counted": {
+      "ht": "",
+      "at": "Nicht gezählt: {count}."
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "Nicht gezählt: {count}, Namen nicht erkannt: {unknown}."
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "Anzeigen"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "Besessene Baupläne, die nicht gezählt werden"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "Derzeit durch keine Mission erhältlich"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "In dieser Spielversion gibt es diese Baupläne in keiner Mission. Du besitzt sie weiterhin."
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "Nicht erkannte Namen"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "Kein Gegenstand im Spiel hat diese Namen. Meist stammen sie aus Logs, die entstanden sind, während eine andere Sprache oder Textdatei wie StarStrings verwendet wurde, oder CIG hat einen Gegenstand umbenannt. Wenn du weißt, welcher Bauplan gemeint ist, markiere ihn selbst als besessen und entferne den Namen hier."
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "Aus dem Besitz entfernen"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "Namen in deinen Logs, die zu keinem Gegenstand im Spiel passen: {count}. Sie stehen in deiner Liste eigener Baupläne, werden aber nicht gezählt. Klicke oben im Tab Bauplan-Tracker auf „Anzeigen“."
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "Namen anzeigen"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "Namen ausblenden"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "Auto-Scan: {count} Namen in deinen Logs passen zu keinem Gegenstand im Spiel, siehe Tab Bauplan-Tracker"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}: {count}"
@@ -2082,7 +2142,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "Keiner der {count} Baupläne in dieser Datei wird derzeit von Smart Citizen erfasst, daher wurde nichts importiert."
+      "at": "Smart Citizen erkennt keinen der {count} Bauplannamen in dieser Datei, daher wurde nichts importiert."
     },
     "import_owned_btn": {
       "ht": "",
@@ -2092,9 +2152,13 @@
       "ht": "",
       "at": "Fügt eigene Baupläne aus einer JSON- oder CSV-Datei (einschließlich eines scmdb.net-Exports) zu deiner aktuellen Liste eigener Baupläne hinzu. Entfernt niemals etwas, das bereits als eigen markiert ist."
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "Derzeit durch keine Mission erhältlich: {count}. Sie stehen in deiner Liste eigener Baupläne, werden aber nicht gezählt. Klicke oben im Tab Bauplan-Tracker auf „Anzeigen“."
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "{skipped} weitere Einträge in der Datei werden derzeit nicht von Smart Citizen erfasst und wurden übersprungen."
+      "at": "Namen in der Datei, die Smart Citizen nicht erkennt: {skipped}. Sie wurden übersprungen."
     },
     "owned_added_plural": {
       "ht": "",
@@ -3783,11 +3847,11 @@
       },
       "description": {
         "ht": "",
-        "at": "Das Karolinger-Guides-Logo unten im Fenster öffnet die Smart-Citizen-Anleitungen auf Karolinger Guides. Das war alles, was du für den Einstieg brauchst — viel Erfolg, Citizen."
+        "at": "Das Karolinger-Guides-Logo unten im Fenster öffnet die Smart-Citizen-Anleitungen auf Karolinger Guides. Karolinger hat außerdem ein Video gemacht, das dich durch Smart Citizen führt. Das war alles, was du für den Einstieg brauchst — viel Erfolg, Citizen."
       },
       "link_text": {
         "ht": "",
-        "at": "Karolinger Guides öffnen"
+        "at": "Video-Anleitung ansehen"
       }
     }
   },

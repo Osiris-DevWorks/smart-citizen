@@ -150,6 +150,14 @@
       "ht": "",
       "at": "帮助"
     },
+    "video_btn": {
+      "ht": "",
+      "at": "视频"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "在 YouTube 上观看 Karolinger 的智慧公民视频指南"
+    },
     "tutorial_btn": {
       "ht": "",
       "at": "教程"
@@ -1964,6 +1972,58 @@
       "ht": "",
       "at": "你的 [Owned] 标签还不在游戏中。请点击“{button}”。"
     },
+    "not_counted": {
+      "ht": "",
+      "at": "未计入：{count} 个。"
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "未计入：{count} 个，无法识别的名称：{unknown} 个。"
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "查看"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "未计入的已拥有蓝图"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "目前无法通过任何任务获得"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "此版本的游戏中没有任务会给予这些蓝图。你仍然拥有它们。"
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "无法识别的名称"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "游戏中没有物品使用这些名称。它们通常来自使用其他语言或文本文件（例如 StarStrings）时写入的日志，或者 CIG 更改了物品名称。如果你知道是哪个蓝图，请手动将其标记为已拥有，并在此处移除该名称。"
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "从已拥有中移除"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "日志中与游戏内任何物品都不匹配的名称：{count} 个。它们在你的已拥有列表中，但未计入。请点击蓝图追踪器标签页顶部的“查看”。"
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "显示名称"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "隐藏名称"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "自动扫描：日志中有 {count} 个名称与游戏内任何物品都不匹配，请查看蓝图追踪器标签页"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}：{count}"
@@ -2082,7 +2142,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "该文件中的 {count} 个蓝图目前均未被 Smart Citizen 追踪，因此未导入任何内容。"
+      "at": "Smart Citizen 无法识别该文件中 {count} 个蓝图名称中的任何一个，因此未导入任何内容。"
     },
     "owned_added_singular": {
       "ht": "",
@@ -2092,9 +2152,13 @@
       "ht": "",
       "at": "已将 {count} 个蓝图添加到你的已拥有列表。它们会在任务蓝图奖励中出现的任何位置显示 [Owned] 标签。"
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "目前无法通过任何任务获得的蓝图：{count} 个。它们在你的已拥有列表中，但未计入。请点击蓝图追踪器标签页顶部的“查看”。"
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "文件中另有 {skipped} 个目前未被 Smart Citizen 追踪，已被跳过。"
+      "at": "文件中 Smart Citizen 无法识别的名称：{skipped} 个。已跳过。"
     },
     "show_skipped_btn": {
       "ht": "",
@@ -3783,11 +3847,11 @@
       },
       "description": {
         "ht": "",
-        "at": "窗口底部的 Karolinger Guides 标志会打开 Karolinger Guides 上的智慧公民指南。到这里，你需要了解的一切就都齐了——祝你好运，公民。"
+        "at": "窗口底部的 Karolinger Guides 标志会打开 Karolinger Guides 上的智慧公民指南。Karolinger 还制作了一段视频，带你一步步了解智慧公民。到这里，你需要了解的一切就都齐了——祝你好运，公民。"
       },
       "link_text": {
         "ht": "",
-        "at": "打开 Karolinger Guides"
+        "at": "观看视频指南"
       }
     }
   },

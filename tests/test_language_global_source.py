@@ -154,7 +154,8 @@ def _finish_extraction() -> MagicMock:
     """The real success slot of a global.ini extraction, on a stub window."""
     worker = MagicMock()
     me = MagicMock(_p4k_worker=worker, _p4k_progress=None,
-                   _after_unfinished_p4k_extraction=None, _close_committed=False)
+                   _after_unfinished_p4k_extraction=None, _after_base_ini=None,
+                   _close_committed=False)
     MainWindow._on_p4k_extract_finished(me, True, worker)
     return me
 
@@ -207,6 +208,8 @@ def _switch_channel(channel: str) -> MagicMock:
     me = MagicMock()
     me._sync_canonical_source_paths = MainWindow._sync_canonical_source_paths.__get__(me)
     me._check_p4k_freshness.return_value = False
+    me._fetch_language_then = lambda go_on: go_on()     # the language's file is there
+    me._extract_or_reload = lambda *args: MainWindow._extract_or_reload(me, *args)
     MainWindow._on_channel_changed(me, channel)
     return me
 

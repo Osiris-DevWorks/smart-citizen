@@ -362,6 +362,7 @@ class _Window:
         self._bp_names_by_desc = names or {}
         self._mission_bp_descs_key = None
         self._bp_tags_under_complete = {}
+        self._item_names_written = {}
         self._bp_item_names = set()
         self._blueprint_meta = {}
         self._sco_overlay = None

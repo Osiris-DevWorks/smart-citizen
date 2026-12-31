@@ -166,7 +166,7 @@ You can also check manually anytime with **Check for Updates** on the Config tab
 Track which crafting blueprints you already own, and see it reflected in-game: owned items get a blue `[Owned]` tag in mission POTENTIAL BLUEPRINTS lists, so a contract listing tells you at a glance what you still need to hunt down.
 
 - **First time here?** With no list yet, the tab shows what to do first: generate your mission enhancements, then scan your logs or import a list you already have.
-- **The card at the top** shows how many blueprints you own, when your logs were last scanned, and whether your `[Owned]` tags are in the game. Moving a blueprint changes its tags in Smart Citizen straight away. Press **Apply Enhancements** to put them in the game.
+- **The card at the top** shows how many blueprints you own, when your logs were last scanned, and whether your `[Owned]` tags are in the game. Moving a blueprint changes its tags in Smart Citizen straight away. Press **Apply Enhancements** to put them in the game. **Not counted** shows up when your Owned list has blueprints no mission gives now, or names no item in the game has, such as ones logged while StarStrings or another language was used. Click **Show them** to see which they are, and to remove the ones not recognized.
 - **Two lists, one shuttle.** Available blueprints on the left, your owned set on the right, each with its type and missions. Select items and move them with the arrow buttons, or double-click one. Click a column heading to sort by it. The owned set persists across restarts.
 - **Find things fast.** The search box and the **Type / Mission / Class / Size / Grade** filters narrow both lists, by name, by where a blueprint drops and by what kind of item it is (Armor, Ammo, FPS Weapon, Ship Weapon, and so on). The number in each list's heading is how many match.
 - **Hover any blueprint** to see its type, class, size, and grade, plus every mission that can drop it, listed one per line.
@@ -285,7 +285,7 @@ Some mission text anomalies originate in Star Citizen's own data — a wrong loc
 
 ## Guides
 
-Step-by-step guides for Smart Citizen, written with Karolinger Guides, are on the [Smart Citizen guides page]({KAROLINGER_GUIDES_URL}). The **Karolinger Guides** logo at the bottom of the window opens the same page, and so does the last step of the guided tour.
+Step-by-step guides for Smart Citizen, written with Karolinger Guides, are on the [Smart Citizen guides page]({KAROLINGER_GUIDES_URL}). The **Karolinger Guides** logo at the bottom of the window opens the same page. Karolinger also made a [video guide]({KAROLINGER_VIDEO_URL}) that walks you through Smart Citizen; the last step of the guided tour opens it too.
 
 ## Feedback, Bugs & Feature Voting
 

@@ -166,7 +166,7 @@ Yapılandırma sekmesindeki **Güncellemeleri Denetle** düğmesiyle istediğini
 Hangi üretim planlarına zaten sahip olduğunuzu takip edin ve bunun oyun içine yansıdığını görün: sahip olunan öğeler görevlerin POTENTIAL BLUEPRINTS listelerinde mavi bir `[Owned]` etiketi alır; böylece bir sözleşme listesi hâlâ neyin peşine düşmeniz gerektiğini bir bakışta söyler.
 
 - **İlk kez mi buradasınız?** Henüz bir liste yokken sekme önce ne yapacağınızı gösterir: görev geliştirmelerinizi oluşturun, ardından günlüklerinizi tarayın veya elinizdeki bir listeyi içe aktarın.
-- **Üstteki kutu** kaç plana sahip olduğunuzu, günlüklerinizin en son ne zaman tarandığını ve `[Owned]` etiketlerinizin oyunda olup olmadığını gösterir. Bir planı taşıdığınızda Smart Citizen'daki etiketleri hemen değişir. Bunları oyuna aktarmak için **Geliştirmeleri Uygula** düğmesine basın.
+- **Üstteki kutu** kaç plana sahip olduğunuzu, günlüklerinizin en son ne zaman tarandığını ve `[Owned]` etiketlerinizin oyunda olup olmadığını gösterir. Bir planı taşıdığınızda Smart Citizen'daki etiketleri hemen değişir. Bunları oyuna aktarmak için **Geliştirmeleri Uygula** düğmesine basın. **Sayılmayan**, sahip olunan listenizde şu anda hiçbir görevin vermediği planlar ya da oyundaki hiçbir eşyada olmayan adlar, örneğin StarStrings veya başka bir dil kullanılırken kaydedilmiş adlar varsa görünür. Bunları görmek ve tanınmayanları kaldırmak için **Göster** bağlantısına tıklayın.
 - **İki liste, tek aktarım.** Mevcut planlar solda, sahip olduklarınız sağda; her biri türü ve görevleriyle birlikte. Öğeleri seçin ve ok düğmeleriyle taşıyın ya da birine çift tıklayın. Bir sütun başlığına tıklayarak ona göre sıralayın. Sahip olunan liste yeniden başlatmalar arasında korunur.
 - **Aradığınızı hızla bulun.** Arama kutusu ve **Tür / Görev / Sınıf / Boyut / Derece** filtreleri her iki listeyi ada, bir planın nereden düştüğüne ve ne tür bir öğe olduğuna (Zırh, Mühimmat, FPS Silahı, Gemi Silahı vb.) göre daraltır. Her listenin başlığındaki sayı kaç planın eşleştiğini gösterir.
 - **Herhangi bir planın üzerine gelin** ve türünü, sınıfını, boyutunu ve derecesini, ayrıca onu düşürebilen her görevi satır satır listelenmiş olarak görün.
@@ -285,7 +285,7 @@ Bazı görev metni anormallikleri Star Citizen'ın kendi verilerinden kaynaklan�
 
 ## Kılavuzlar
 
-Karolinger Guides ile yazılan adım adım Smart Citizen kılavuzları [Smart Citizen kılavuzlar sayfasında]({KAROLINGER_GUIDES_URL}). Pencerenin altındaki **Karolinger Guides** logosu aynı sayfayı açar rehberli turun son adımı da öyle.
+Karolinger Guides ile yazılan adım adım Smart Citizen kılavuzları [Smart Citizen kılavuzlar sayfasında]({KAROLINGER_GUIDES_URL}). Pencerenin altındaki **Karolinger Guides** logosu aynı sayfayı açar. Karolinger ayrıca Smart Citizen'ı adım adım anlatan bir [video kılavuz]({KAROLINGER_VIDEO_URL}) hazırladı; rehberli turun son adımı da onu açar.
 
 ## Geri Bildirim, Hatalar ve Özellik Oylaması
 
