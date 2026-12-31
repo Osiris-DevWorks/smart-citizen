@@ -172,6 +172,29 @@ def test_shields_that_drop_on_a_mode_change_are_not_a_hit():
     assert "shields_hit" in lines(watch.take(snap(hit), 20))
 
 
+def test_faults_wait_until_the_ship_settles_after_a_switch():
+    watch = sc.AlertWatch()
+    watch.take(snap(ship(master_mode="scm", master_spooled=True, power=POWER_ON)), 0)
+    # Mode switched: a light that flickers on meanwhile says nothing.
+    flicker = ship(master_mode="nav", master_spooled=True, power=POWER_ON,
+                   lights=(("THR", LIGHT_MINOR),))
+    assert lines(watch.take(snap(flicker), 1)) == []
+    assert lines(watch.take(snap(flicker), 1 + sc.SETTLE_S - 0.1)) == []
+    # Still lit once settled: a real fault.
+    assert lines(watch.take(snap(flicker), 1 + sc.SETTLE_S)) == ["fault_thrusters"]
+
+
+def test_powering_the_ship_on_says_no_fault_while_it_wakes():
+    watch = sc.AlertWatch()
+    off = tuple((name, False) for name, _on in POWER_ON)
+    watch.take(snap(ship(power=off)), 0)
+    waking = ship(power=POWER_ON, lights=(("PWR", LIGHT_MINOR), ("COOL", LIGHT_MAJOR)))
+    assert lines(watch.take(snap(waking), 1)) == []
+    settled = ship(power=POWER_ON)
+    assert lines(watch.take(snap(settled), 3)) == []
+    assert lines(watch.take(snap(settled), 10)) == []
+
+
 def test_quantum_travel_cut_short_is_said_but_an_arrival_is_not():
     watch = sc.AlertWatch()
     watch.take(snap(ship(quantum_state="traveling", quantum_eta_s=40.0)), 0)

@@ -97,8 +97,8 @@ LIGHT_POWER = {"PWR": ("powerplants",), "WPN": ("weapons",), "THR": ("engines",)
 # The lights a master mode switches off: NAV takes the weapons, SCM the
 # quantum drive. While the ship spools from one mode to the other, both.
 MODE_OFF_LIGHTS = {"nav": ("WPN",), "scm": ("QDRV",)}
-# Shields that change this long after a master mode change, or the shields
-# being switched back on, are the ship settling, not a hit.
+# For this long after a switch (a master mode change, a power switch, the ship
+# switched on or off) the faults and shields say nothing: the ship is settling.
 SETTLE_S = 5.0
 
 
@@ -344,25 +344,25 @@ class AlertWatch:
             return True
         return False
 
-    def _shields_quiet(self, before: Optional[ShipState], ship: ShipState,
-                       now: float) -> bool:
-        """Whether the shields say nothing now: switched off, or settling
-        after the master mode changed or they came back on."""
-        if shields_switched_off(ship):
-            self._settle_until = now + SETTLE_S
-            return True
-        if before is not None and (before.master_mode != ship.master_mode
-                                   or before.master_spooled != ship.master_spooled):
-            self._settle_until = now + SETTLE_S
-        if ship.master_spooled is False:
+    def _settling(self, before: Optional[ShipState], ship: ShipState, now: float) -> bool:
+        """Whether the ship is settling after a switch: the master mode
+        changed or still spools, or a power switch (the whole ship's
+        included) changed. The faults and shields say nothing until
+        ``SETTLE_S`` after the last one."""
+        switched = ship.master_spooled is False or ship_powered_off(ship)
+        if before is not None:
+            switched |= (before.master_mode != ship.master_mode
+                         or before.master_spooled != ship.master_spooled
+                         or before.power != ship.power)
+        if switched:
             self._settle_until = now + SETTLE_S
         return now < self._settle_until
 
     def _shield_alerts(self, before: Optional[ShipState], ship: ShipState, now: float,
-                       out: list) -> None:
+                       settling: bool, out: list) -> None:
         # The stages keep count while quiet, so shields that come back on
         # and charge past them say nothing on the way.
-        quiet = self._shields_quiet(before, ship, now)
+        quiet = settling or shields_switched_off(ship)
         names = shield_face_names(len(ship.shield_faces))
         if names:
             levels = dict(zip(names, ship.shield_faces))
@@ -393,8 +393,9 @@ class AlertWatch:
         self._hold(MISSILE, "missile" if lights.get("MISL") in (LIGHT_MINOR, LIGHT_MAJOR)
                    else "", now, out)
         # The system lights: the worst one lit, critical over a fault.
+        settling = self._settling(before, ship, now)
         fault = ""
-        off = switched_off_lights(ship)
+        off = set(FAULT_LIGHTS) if settling else switched_off_lights(ship)
         for light, word in FAULT_LIGHTS.items():
             if light in off:
                 continue
@@ -407,7 +408,7 @@ class AlertWatch:
         self._hold(FAULTS, fault, now, out)
         # Shields and hull: the hit, then each stage ticked. A ship with
         # two or four faces names the face; a bubble speaks for the whole.
-        self._shield_alerts(before, ship, now, out)
+        self._shield_alerts(before, ship, now, settling, out)
         if before is not None and self._hit(HULL, before.hull, ship.hull, now):
             self._say(HULL, "ship_damaged", out)
         for stage in HULL_STAGES:
