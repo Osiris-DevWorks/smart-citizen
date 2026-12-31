@@ -263,7 +263,8 @@ class SafeCitizen(QObject):
     def interdiction_seen(self) -> None:
         """The warning box showed the interdiction warning
         (``interdiction_watch.WarningWatch``)."""
-        if self.on and self.switch(AppSettings.SAFE_CITIZEN_WATCH) and not self.escape.active:
+        if (self.on and self.switch(AppSettings.SAFE_CITIZEN_WATCH) and not self.escape.active
+                and sc.heard_in(INTERDICTION, self._crew_role())):
             self._start(test=False)
 
     def test_alert(self) -> None:
@@ -327,11 +328,17 @@ class SafeCitizen(QObject):
         else:
             self.watch.spoken(alert, ended_at)
 
+    def _crew_role(self):
+        """The player's crew role now, None when the game sends none."""
+        player = self._snapshot.player if self._snapshot is not None else None
+        return player.crew_role if player is not None else None
+
     def _speak_interdiction(self, now: float) -> None:
         """"Interdiction. Act now." until the steps are done."""
         view = self.escape.view(now)
         speaking = (view.active and view.current is not None
-                    and AppSettings.get_safe_citizen_alert_on(INTERDICTION))
+                    and AppSettings.get_safe_citizen_alert_on(INTERDICTION)
+                    and sc.heard_in(INTERDICTION, self._crew_role()))
         if not speaking:
             self._interdiction_due = None
             return

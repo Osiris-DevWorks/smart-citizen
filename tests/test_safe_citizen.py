@@ -195,6 +195,25 @@ def test_powering_the_ship_on_says_no_fault_while_it_wakes():
     assert lines(watch.take(snap(settled), 10)) == []
 
 
+def test_each_alert_speaks_only_in_the_seats_it_matters_to():
+    locked = ship(lights=(("MISL", LIGHT_MINOR), ("COOL", LIGHT_MINOR)), boost_critical=True)
+    heard = {}
+    for role in ("pilot", "gunner", "crew", None):
+        watch = sc.AlertWatch(sc.AlertSettings(on={**sc.ALERT_ON_DEFAULT, sc.BOOST: True}))
+        player = PlayerState(crew_role=role, vitals=(("health", 0.1),))
+        heard[role] = set(lines(watch.take(snap(locked, player), 0)))
+    assert heard["pilot"] == {"missile", "fault_cooling", "boost_critical", "health_low"}
+    assert heard["gunner"] == {"health_low"}
+    assert heard["crew"] == {"fault_cooling", "health_low"}
+    assert heard[None] == heard["pilot"]
+
+
+def test_every_alert_names_its_seats():
+    assert set(sc.ALERT_ROLES) == set(sc.ALERT_IDS)
+    assert not sc.heard_in(sc.INTERDICTION, "gunner")
+    assert sc.heard_in(sc.INTERDICTION, None)
+
+
 def test_quantum_travel_cut_short_is_said_but_an_arrival_is_not():
     watch = sc.AlertWatch()
     watch.take(snap(ship(quantum_state="traveling", quantum_eta_s=40.0)), 0)

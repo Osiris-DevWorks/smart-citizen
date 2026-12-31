@@ -58,6 +58,31 @@ ALERT_IDS = tuple(alert for alert, _on, _repeat in ALERTS)
 ALERT_ON_DEFAULT = {alert: on for alert, on, _repeat in ALERTS}
 ALERT_REPEAT_DEFAULT = {alert: repeat for alert, _on, repeat in ALERTS}
 
+# The seats each alert speaks in (the player's crew role): the pilot flies
+# and escapes, a gunner fights, the crew keeps the ship running. Oxygen and
+# health are the player's own, so every seat hears them. A player whose role
+# the game does not send (on foot, or an older feed) hears every alert.
+PILOT, GUNNER, CREW = "pilot", "gunner", "crew"
+ALERT_ROLES = {
+    INTERDICTION: {PILOT},
+    MISSILE: {PILOT},
+    SHIELDS: {PILOT, GUNNER, CREW},
+    HULL: {PILOT, GUNNER, CREW},
+    FAULTS: {PILOT, CREW},
+    QUANTUM_INTERRUPTED: {PILOT},
+    COUNTERMEASURES: {PILOT},
+    FUEL: {PILOT},
+    BOOST: {PILOT},
+    OXYGEN: {PILOT, GUNNER, CREW},
+    HEALTH: {PILOT, GUNNER, CREW},
+}
+
+
+def heard_in(alert: str, role: Optional[str]) -> bool:
+    """Whether *alert* speaks for a player in *role* (None: any seat)."""
+    return role is None or role in ALERT_ROLES.get(alert, (role,))
+
+
 # The repeat choices, seconds of quiet after a line ends; 0 is once.
 REPEAT_CHOICES = (0, 1, 2, 3, 5, 10, 15, 30)
 
@@ -254,6 +279,7 @@ class AlertWatch:
         self._quantum_eta: Optional[float] = None
         self._settle_until = 0.0                 # shields quiet until then
         self._downs: Optional[int] = None
+        self._role: Optional[str] = None         # the player's crew role now
 
     def set_settings(self, settings: AlertSettings) -> None:
         self.settings = settings
@@ -282,6 +308,7 @@ class AlertWatch:
         player = snapshot.player if snapshot is not None else None
         downs = snapshot.event_count("downed") if snapshot is not None else 0
         downed = self._downs is not None and downs > self._downs
+        self._role = player.crew_role if player is not None else None
         self._downs = downs if snapshot is not None else None
         if ship is None or ship.class_name != self._class_name:
             self._new_ship(ship)
@@ -305,14 +332,17 @@ class AlertWatch:
         self._settle_until = 0.0
         self._ship = None
 
+    def _heard(self, alert: str) -> bool:
+        return self.settings.is_on(alert) and heard_in(alert, self._role)
+
     def _say(self, alert: str, line: str, out: list) -> None:
-        if self.settings.is_on(alert):
+        if self._heard(alert):
             out.append(Callout(alert, line))
 
     def _hold(self, alert: str, line: str, now: float, out: list) -> None:
         """*alert*'s condition is *line* now ("" when it does not hold)."""
         held = self._held.setdefault(alert, _Held())
-        if not self.settings.is_on(alert) or not line:
+        if not self._heard(alert) or not line:
             held.stop()
             return
         if line != held.line:
