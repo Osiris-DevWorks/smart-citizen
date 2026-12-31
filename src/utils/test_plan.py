@@ -59,7 +59,8 @@ TEST_SECTIONS: list[dict] = [
             "Power the ship off, then on again: no fault is spoken while it powers down or wakes up, nor for 5 s after. A light still lit after that is spoken.",
             "Switch off coolers (or shields, or the whole ship) in the power panel: no fault is spoken for them, and switching shields off says no Shields hit or Shields down.",
             "Switch them back on: nothing is said while they charge.",
-            "Sit in a turret as a gunner: you hear shields, hull, oxygen and health, but no missile, fault, fuel, quantum or interdiction call. In an engineering seat (crew) you also hear faults. In the pilot seat you hear every alert.",
+            "Sit in a turret as a gunner: you hear shields, hull, oxygen and health, but no missile, fault, fuel, quantum or interdiction call.",
+            "In an engineering seat (crew) you also hear faults. In the pilot seat you hear every alert.",
         ],
     },
     {
