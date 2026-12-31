@@ -57,7 +57,8 @@ TEST_SECTIONS: list[dict] = [
             "Pick No voice: Voice Test is greyed out and no alert speaks, but Test alert still shows the pop-ups.",
             "With Faults on, switch to NAV mode: no weapons fault is spoken. Switch to SCM: no quantum fault is spoken. Nothing is said while the ship spools, or for 5 s after.",
             "Power the ship off, then on again: no fault is spoken while it powers down or wakes up, nor for 5 s after. A light still lit after that is spoken.",
-            "Switch off coolers (or shields, or the whole ship) in the power panel: no fault is spoken for them, and switching shields off says no Shields hit or Shields down. Switch them back on: nothing is said while they charge.",
+            "Switch off coolers (or shields, or the whole ship) in the power panel: no fault is spoken for them, and switching shields off says no Shields hit or Shields down.",
+            "Switch them back on: nothing is said while they charge.",
         ],
     },
     {
