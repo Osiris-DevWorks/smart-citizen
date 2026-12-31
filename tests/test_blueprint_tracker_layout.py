@@ -296,11 +296,11 @@ class TestFirstStart:
         tab.set_known_item_names({"Bolide", "Agni", *meta})
         tab._import_step.button.click()
         assert AppSettings.get_owned_items() == {"Bolide"}
-        # With a list, only what is on it, as before.
+        # And with a list, one that is not on it (test_owned_count.py).
         tab.set_blueprint_items({"Agni": META["Agni"]})
         AppSettings.set_owned_items(set())
         tab._import_owned_btn.click()
-        assert AppSettings.get_owned_items() == set()
+        assert AppSettings.get_owned_items() == {"Bolide"}
 
 
 # -- the card -----------------------------------------------------------------
@@ -311,10 +311,11 @@ class TestTheCard:
         assert tab._summary_label.text() == f"Owned 2 of {len(META)}"
         assert tab._card.ring.isVisible() and tab._card.ring.percent() == 25
 
-    def test_one_no_mission_offers_any_more_counts_too(self, make_tab):
-        """Owned from an older patch: it is in Owned, so it is one of them all."""
+    def test_one_no_mission_offers_any_more_is_not_counted(self, make_tab):
+        """Owned from an older patch: the total is the same for every player,
+        and the overlay's (test_owned_count.py)."""
         tab = make_tab(owned=["Agni", "From 4.9"])
-        assert tab._summary_label.text() == f"Owned 2 of {len(META) + 1}"
+        assert tab._summary_label.text() == f"Owned 1 of {len(META)}"
 
     @pytest.mark.parametrize("done, total, percent", [
         (0, 785, 0), (1, 785, 1), (125, 785, 16), (784, 785, 99), (785, 785, 100), (0, 0, 0)])

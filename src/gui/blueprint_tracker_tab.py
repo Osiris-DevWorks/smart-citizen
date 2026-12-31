@@ -24,8 +24,8 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.blueprint_tracker_widgets import (
-    BlueprintList, BlueprintRow, ProgressCard, ProgressRing, SeenCheckBox, StartStep, WideButton,
-    search_icon,
+    BlueprintList, BlueprintRow, ProgressCard, ProgressRing, SeenCheckBox, StartStep,
+    UnlistedDialog, WideButton, search_icon,
 )
 from src.gui.combo_box import reposition_combo_popup_below_if_it_fits
 from src.gui.tab_pieces import (
@@ -41,7 +41,9 @@ from src.utils.blueprint_meta import (
     filter_choices,
     has_mission_list,
     mission_display_name,
+    owned_progress,
     passes_filters,
+    unlisted_owned,
 )
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
@@ -229,6 +231,10 @@ class BlueprintTrackerTab(QWidget):
         # #372: every real item name this install knows about, wider than
         # _blueprint_meta's keys -- see set_known_item_names.
         self._known_item_names: set = set()
+        # How each item's name is written now, tag included, with the name.
+        self._item_names_written: dict = {}
+        # Whether a name that is not among them is one no item has.
+        self._can_tell_unknown = False
         # #569: renames imported names saved in another language, see
         # set_name_renamer. None leaves them as they are.
         self._rename_names = None
@@ -314,10 +320,14 @@ class BlueprintTrackerTab(QWidget):
         self._card = ProgressCard()
         self._summary_label = QLabel()
         self._summary_label.setStyleSheet("font-weight: bold; font-size: 16px;")
-        self._last_scan_label, self._tags_label = QLabel(), QLabel()
+        self._last_scan_label, self._tags_label, self._unlisted_label = QLabel(), QLabel(), QLabel()
+        self._unlisted_label.setTextInteractionFlags(
+            Qt.TextInteractionFlag.LinksAccessibleByMouse
+            | Qt.TextInteractionFlag.LinksAccessibleByKeyboard)
+        self._unlisted_label.linkActivated.connect(lambda _link: self._show_unlisted())
         self._card.words.addStretch()
         self._card.words.addWidget(self._summary_label)
-        for label in (self._last_scan_label, self._tags_label):
+        for label in (self._last_scan_label, self._tags_label, self._unlisted_label):
             label.setProperty("role", "secondary")
             label.setStyleSheet("font-size: 12px;")
             label.setWordWrap(True)
@@ -554,6 +564,7 @@ class BlueprintTrackerTab(QWidget):
         style_field(self._blueprints_search)
         self._search_icon.setIcon(search_icon(edge_color(QApplication.palette(), .6)))
         self._show_tags_line()
+        self._show_unlisted_line()
 
     def _pair_card_buttons(self) -> None:
         """Apply Owned Tags and the scan as wide as each other, as the old page
@@ -654,6 +665,57 @@ class BlueprintTrackerTab(QWidget):
             f" color: {shade(WARNING_COLOR, QApplication.palette())};")
         self._tags_label.setStyleSheet(f"font-size: 12px;{color}")
 
+    def _unlisted(self) -> "tuple[set, set]":
+        """What the card does not count (``unlisted_owned``): nothing before
+        the missions' lists are there, when it counts everything owned."""
+        if not has_mission_list(self._blueprint_meta):
+            return set(), set()
+        return unlisted_owned(
+            AppSettings.get_owned_items(), self._blueprint_meta,
+            self._known_item_names if self._can_tell_unknown else ())
+
+    def _show_unlisted_line(self) -> None:
+        """How many owned blueprints the count leaves out, with a link to them.
+        In the warning color while some have a name that no item has."""
+        no_mission, unknown = self._unlisted()
+        self._unlisted_label.setVisible(bool(no_mission or unknown))
+        color = shade(WARNING_COLOR, QApplication.palette()) if unknown else ""
+        self._unlisted_label.setStyleSheet(
+            "font-size: 12px;" + (f" color: {color};" if color else ""))
+        text = tr("blueprint_tracker.not_counted_unknown" if unknown
+                  else "blueprint_tracker.not_counted",
+                  count=len(no_mission) + len(unknown), unknown=len(unknown))
+        link = tr("blueprint_tracker.not_counted_show")
+        self._unlisted_label.setText(f'{text} <a href="#">{link}</a>')
+
+    def _show_unlisted(self) -> None:
+        """The box with the owned blueprints the count leaves out."""
+        dialog = UnlistedDialog(self)
+        dialog.setWindowTitle(tr("blueprint_tracker.not_counted_title"))
+        dialog.no_mission.about.setText(tr("blueprint_tracker.no_mission_about"))
+        dialog.unknown.about.setText(tr("blueprint_tracker.unknown_about"))
+        dialog.remove.setText(tr("blueprint_tracker.unknown_remove_btn"))
+        dialog.close_button.setText(tr("shader_cache.close_btn"))
+
+        def fill() -> None:
+            no_mission, unknown = self._unlisted()
+            for part, key, names in (
+                    (dialog.no_mission, "blueprint_tracker.no_mission_heading", no_mission),
+                    (dialog.unknown, "blueprint_tracker.unknown_heading", unknown)):
+                part.heading.setText(self._counted(key, len(names)))
+            dialog.show_names(no_mission, unknown)
+            if not (no_mission or unknown):
+                dialog.accept()
+
+        def remove(names) -> None:
+            self._change_owned(names, set.difference_update)
+            fill()
+
+        dialog.remove_requested.connect(remove)
+        fill()
+        dialog.exec()
+        dialog.deleteLater()
+
     # ── The lists ─────────────────────────────────────────────────────────────
 
     @staticmethod
@@ -677,17 +739,25 @@ class BlueprintTrackerTab(QWidget):
             self._populate_filter_combos()
         self._render_blueprint_lists(anew=changed)
 
-    def set_known_item_names(self, names) -> None:
+    def set_known_item_names(self, names, can_tell_unknown: bool = True, written=None) -> None:
         """Receive the wider "every real item this install knows about" set
         (#372) -- see ``blueprint_meta.known_item_names``. Deliberately not
         the same as ``self._blueprint_meta``'s keys: that's scoped to items
         currently eligible for the Owned star, which excludes anything CIG
-        has rotated out of every mission's reward pool this patch. Used only
-        to let Import Owned Blueprints recover a foreign-editor-decorated
-        name (#372); the narrower ``_blueprint_meta`` set still governs what
-        can actually be shown/marked owned.
+        has rotated out of every mission's reward pool this patch. It tells
+        Import Owned Blueprints which names are real items, decorated by a
+        foreign editor or not (#372), and the card which owned names no item
+        has (#766); the narrower ``_blueprint_meta`` set still governs what
+        is listed as available and counted.
+
+        *can_tell_unknown*: whether an owned name that is not among them is one
+        no item has (``MainWindow._can_tell_unknown_names``), which the card
+        then says. *written*: how each name is written now, for an imported
+        list (``owned_items.normalize_item_name``).
         """
+        self._item_names_written = dict(written or {})
         self._known_item_names = set(names or ())
+        self._can_tell_unknown = can_tell_unknown
 
     def set_name_renamer(self, renamer) -> None:
         """Receive the callable Import Owned Blueprints renames its names
@@ -785,12 +855,13 @@ class BlueprintTrackerTab(QWidget):
         # Without the missions' lists there is no telling how many there are
         # to own.
         known = has_mission_list(self._blueprint_meta)
-        total = len(owned | self._blueprint_meta.keys())
+        counted, total = owned_progress(owned, self._blueprint_meta)
         self._card.ring.setVisible(known)
-        self._card.ring.set_progress(len(owned), total)
+        self._card.ring.set_progress(counted, total)
         self._summary_label.setText(
-            tr("sco.drawer_summary", owned=len(owned), total=total) if known
+            tr("sco.drawer_summary", owned=counted, total=total) if known
             else self._counted("enhancements.blueprints_owned_label", len(owned)))
+        self._show_unlisted_line()
 
         first_start = not known and not owned
         for part in (self._title_label, self._blueprints_desc_label, self._scan_step,
@@ -888,12 +959,16 @@ class BlueprintTrackerTab(QWidget):
         names = source.picked_names()
         if not names:
             return
+        self._change_owned(names, change)
+        target.pick(names)
+        source.setFocus()               # the arrow that had it is greyed out now
+
+    def _change_owned(self, names, change) -> None:
+        """Save the owned set with *change* done to it, and say so."""
         owned = AppSettings.get_owned_items()
         change(owned, names)
         AppSettings.set_owned_items(owned)
         self._render_blueprint_lists()
-        target.pick(names)
-        source.setFocus()               # the arrow that had it is greyed out now
         self.owned_items_changed.emit()
         self.mark_owned_dirty()
 
@@ -994,7 +1069,8 @@ class BlueprintTrackerTab(QWidget):
 
         enclosings = enclosings_from_tag_configs(AppSettings.get_all_tag_configs())
         try:
-            imported_names = parse_import_names(path, enclosings=enclosings)
+            imported_names = parse_import_names(
+                path, enclosings=enclosings, written=self._item_names_written)
         except InvalidImportFileError as e:
             QMessageBox.critical(
                 self,
@@ -1013,13 +1089,13 @@ class BlueprintTrackerTab(QWidget):
         renamed: dict = {}
         if self._rename_names is not None:
             imported_names, renamed = self._rename_names(imported_names)
-        # Before the missions' lists are there (a first start, 4.0.1) every item
-        # the game has will do: hardly a name in the file could match.
+        # Any item the game has will do, as in a scan: one that no mission gives
+        # any more is still the player's, and before the missions' lists are
+        # there (a first start, 4.0.1) hardly a name in the file is on them.
         matched, unmatched = match_import_names(
-            imported_names,
-            set(self._blueprint_meta) if has_mission_list(self._blueprint_meta)
-            else self._known_item_names,
+            imported_names, set(self._blueprint_meta),
             catalogue=self._known_item_names, enclosings=enclosings,
+            written=self._item_names_written,
         )
         if renamed:
             # The skipped list names what the file holds: a renamed name that
@@ -1060,11 +1136,17 @@ class BlueprintTrackerTab(QWidget):
             # already applied.
             self.mark_owned_clean()
 
-        added_text = (
-            tr("blueprint_tracker.owned_added_singular") if len(new_names) == 1
-            else tr("blueprint_tracker.owned_added_plural", count=len(new_names))
-        )
-        body_parts = [added_text]
+        # Apart from the rest, so that the number is the one the card went up by.
+        not_counted = (new_names.difference(self._blueprint_meta)
+                       if has_mission_list(self._blueprint_meta) else set())
+        added = len(new_names) - len(not_counted)
+        body_parts = []
+        if added or not not_counted:
+            body_parts.append(
+                tr("blueprint_tracker.owned_added_singular") if added == 1
+                else tr("blueprint_tracker.owned_added_plural", count=added))
+        if not_counted:
+            body_parts.append(tr("blueprint_tracker.import_no_mission", count=len(not_counted)))
         if unmatched:
             body_parts.append(tr("blueprint_tracker.import_skipped_note", skipped=len(unmatched)))
 

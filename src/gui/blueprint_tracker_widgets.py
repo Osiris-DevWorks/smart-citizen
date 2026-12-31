@@ -6,11 +6,12 @@ from __future__ import annotations
 
 from typing import Callable, Iterable
 
-from PyQt6.QtCore import QPointF, QRectF, QSignalBlocker, QSize, Qt
+from PyQt6.QtCore import QPointF, QRectF, QSignalBlocker, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QIcon, QPainter, QPalette, QPen, QPixmap
 from PyQt6.QtWidgets import (
-    QAbstractItemView, QApplication, QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton, QStyle,
-    QStyledItemDelegate, QStyleOptionButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QWIDGETSIZE_MAX, QAbstractItemView, QApplication, QCheckBox, QDialog, QFrame, QHBoxLayout,
+    QLabel, QLayout, QListWidget, QPushButton, QSizePolicy, QStyle, QStyledItemDelegate,
+    QStyleOptionButton, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from src.gui.tab_pieces import edge_color, shade, style_card_button
@@ -307,6 +308,107 @@ class BlueprintList(QTreeWidget):
         self.header().resizeSection(self.NAME, room - kind - missions)
         self.header().resizeSection(self.TYPE, kind)
         self._fitting = False
+
+
+# -- what is in Owned and not counted -----------------------------------------
+
+class NameList(QWidget):
+    """A heading, a line about the names under it, and the names."""
+
+    ROW, ROWS = 17, (3, 8)                      # px a row, and how many show
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        column = QVBoxLayout(self)
+        column.setContentsMargins(0, 0, 0, 0)
+        column.setSpacing(4)
+        self.heading, self.about = QLabel(), QLabel()
+        self.heading.setStyleSheet("font-weight: bold;")
+        self.about.setProperty("role", "secondary")
+        for label in (self.heading, self.about):
+            label.setWordWrap(True)
+            # No taller than its lines: room to spare is the list's.
+            policy = label.sizePolicy()
+            policy.setVerticalPolicy(QSizePolicy.Policy.Fixed)
+            label.setSizePolicy(policy)
+            column.addWidget(label)
+        self.names = QListWidget()
+        self.names.setSelectionMode(QAbstractItemView.SelectionMode.ExtendedSelection)
+        column.addWidget(self.names, 1)
+        column.addStretch()                     # what a short list does not take
+
+    def show_names(self, names: Iterable[str]) -> None:
+        """Hold *names*, A to Z. With none, none of this shows."""
+        names = sorted(names, key=str.lower)
+        self.names.clear()
+        self.names.addItems(names)
+        self.names.setStyleSheet(
+            f"QListWidget {{ border: 1px solid {edge_color(QApplication.palette())}; }}")
+        # As tall as its names, and only a long list grows with the box.
+        height = self.ROW * _between(len(names), *self.ROWS) + 8
+        self.names.setMinimumHeight(height)
+        self.names.setMaximumHeight(height if len(names) <= self.ROWS[1] else QWIDGETSIZE_MAX)
+        self.setVisible(bool(names))
+
+    def picked(self) -> "list[str]":
+        return [item.text() for item in self.names.selectedItems()]
+
+
+class UnlistedDialog(QDialog):
+    """The owned blueprints the card does not count: the ones no mission gives
+    and, with a button that takes them out of Owned, the names no item has."""
+
+    remove_requested = pyqtSignal(list)
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setMinimumWidth(520)
+        column = QVBoxLayout(self)
+        column.setSpacing(14)
+        column.setSizeConstraint(QLayout.SizeConstraint.SetNoConstraint)    # _fit does it
+        self.no_mission, self.unknown = NameList(), NameList()
+        self.no_mission.names.setSelectionMode(QAbstractItemView.SelectionMode.NoSelection)
+        for part in (self.no_mission, self.unknown):
+            column.addWidget(part, 1)
+        row = QHBoxLayout()
+        self.remove, self.close_button = QPushButton(), QPushButton()
+        for button in (self.remove, self.close_button):
+            button.setStyleSheet("padding: 4px 16px;")
+        # Enter closes. Nothing is taken out of Owned but by its own button.
+        self.remove.setAutoDefault(False)
+        self.close_button.setDefault(True)
+        self.close_button.clicked.connect(self.accept)
+        self.remove.clicked.connect(lambda: self.remove_requested.emit(self.unknown.picked()))
+        self.unknown.names.itemSelectionChanged.connect(self._refresh_remove)
+        row.addWidget(self.remove)
+        row.addStretch()
+        row.addWidget(self.close_button)
+        column.addLayout(row)
+        # Not on the first list, which would show its first name as if picked.
+        self.close_button.setFocus()
+
+    def showEvent(self, event):  # noqa: N802 (Qt's name)
+        super().showEvent(event)
+        self._fit()                             # each part has its own font only now
+
+    def show_names(self, no_mission: Iterable[str], unknown: Iterable[str]) -> None:
+        self.no_mission.show_names(no_mission)
+        self.unknown.show_names(unknown)
+        self.remove.setVisible(bool(unknown))
+        self._refresh_remove()
+        if self.isVisible():
+            self._fit()
+
+    def _fit(self) -> None:
+        """As tall as what shows needs at this width, and never less: Qt's own
+        least height is for a far narrower box, whose lines wrap more."""
+        self.layout().activate()
+        height = self.layout().totalHeightForWidth(self.width())
+        self.setMinimumHeight(height)
+        self.resize(self.width(), height)
+
+    def _refresh_remove(self) -> None:
+        self.remove.setEnabled(bool(self.unknown.picked()))
 
 
 # -- the first start ----------------------------------------------------------

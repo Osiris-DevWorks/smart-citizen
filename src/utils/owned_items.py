@@ -152,6 +152,8 @@ def strip_none_style_tag_heuristic(s: str) -> str:
     return found[1] if found else s
 
 
+_SIZE_ALONE_RE = re.compile(r"(?:Size |S)?\d+", re.IGNORECASE)
+
 # Collapse any run of whitespace to a single space. Runs after NFKC folds a
 # non-breaking space (U+00A0, seen in log names like "Lynx\xa0Legs") into a
 # plain space, so the same item from a log and from loc data normalize alike.
@@ -439,10 +441,28 @@ def _bp_section_span(value: str, bp_header: "str | None" = None):
     return start, end
 
 
+def written_text(text: str) -> str:
+    """*text* as two writings of a name are compared: Unicode folded, one space
+    for any run of them, and no ``[Owned]`` tag."""
+    return _WS_RE.sub(" ", _OWNED_STRIP_RE.sub("", unicodedata.normalize("NFKC", text))).strip()
+
+
+def _is_tag_after_name(inner: str) -> bool:
+    """Whether what brackets at the end of a name hold is a tag and not the
+    name's own ("(15 cap)", "(Modified)", "(S1)"): a tag of the Tag Builder's,
+    but never a size alone, which no item is tagged with, or one with a word of
+    the player's own that has a size or a grade in it."""
+    from src.utils.tag_builder import is_name_tag
+
+    return (_looks_like_none_style_tag_word(inner)
+            or (is_name_tag(inner, bracketed=True) and not _SIZE_ALONE_RE.fullmatch(inner)))
+
+
 def normalize_item_name(
     name: str,
     enclosings: "Sequence[tuple[str, str]] | None" = None,
     stock: "str | None" = None,
+    written: "Mapping[str, str] | None" = None,
 ) -> str:
     """Reduce a bullet/name to a stable identity for matching.
 
@@ -479,6 +499,18 @@ def normalize_item_name(
     it via ``enclosings_from_tag_configs(AppSettings.get_all_tag_configs())``
     and passes the result down.
 
+    ``written`` is how every loaded item's name is written now, each with the
+    name itself (``build_blueprint_metadata``'s ``written_names``). A mission's
+    bullet, a line of the log and an exported list say a name as the item does,
+    so a text in there is that item, whatever it looks like, unless ``stock``
+    said which already. What follows is a guess, for a text that is no loaded
+    item's: the English names on a translated load.
+
+    A name has one tag, before it or after it. What Round, Curly or Angle
+    brackets hold at its end is only taken off when it reads as a tag
+    (``_is_tag_after_name``): 326 of game 5.0's names end in brackets of their
+    own, and with Round set "A03 Sniper Rifle Magazine (15 cap)" lost them.
+
     When neither ``stock`` nor a bracket match resolves anything, a
     conservative fallback (:func:`_looks_like_none_style_tag_word`) tries to
     strip a "None (space only)"-shaped leading/trailing word -- best-effort,
@@ -505,11 +537,19 @@ def normalize_item_name(
             stock_s = unicodedata.normalize("NFKC", stock).strip()
             stock_s = _WS_RE.sub(" ", stock_s).strip()
             return BULLET_NAME_ALIASES.get(stock_s, stock_s)
+    if written:
+        known = written.get(written_text(name))
+        if known:
+            return known
     resolved = tuple(enclosings) if enclosings is not None else _DEFAULT_ENCLOSINGS
     leading_re, trailing_re = _build_tag_patterns(resolved)
     if leading_re is not None:
-        s = leading_re.sub("", s)
-        s = trailing_re.sub("", s)
+        bare = leading_re.sub("", s)
+        after = trailing_re.search(bare)
+        tag = after.group().strip() if after else ""
+        if tag.startswith("[") or (tag and bare == s and _is_tag_after_name(tag[1:-1])):
+            bare = bare[:after.start()]
+        s = bare
     # The "None (space only)" heuristic runs only when a category is actually
     # configured that way -- enclosings_from_tag_configs reports that style as
     # the delimiter-less ("", "") pair. It used to run unconditionally, which
@@ -538,6 +578,50 @@ def normalize_item_name(
 _FOREIGN_TAG_BOUNDARY = frozenset(" ]/-_)}>.:")
 
 
+# A tag in brackets after a name. Square ones are off it already
+# (normalize_item_name), whatever style is picked now.
+_TAG_AFTER_RE = re.compile(r"(?P<name>.+?) ?(?:\(([^()]+)\)|\{([^{}]+)\}|<([^<>]+)>)")
+# A tag before a name in quotes: ExoAE's second pack writes IND-1B "Colossus".
+_QUOTED_NAME_RE = re.compile(r'(?P<tag>[^"]+) "(?P<name>.+)"')
+
+
+def _name_beside_tag(n: str, catalogue: "Collection[str]") -> "str | None":
+    """The real item in *n* when the rest of it is an item tag that hides it
+    from ``resolve_against_catalogue``'s suffix: one after the name, or before
+    a name in quotes (#766).
+
+    Smart Citizen writes such names itself, with a tag placed after the name,
+    and a log keeps the style of its day: once another is picked, only Square
+    brackets came off. ExoAE's ScCompLangPack writes "Colossus Industrial B".
+    The rest has to read as a whole tag (``tag_builder.is_name_tag``), so
+    "ADP Arms (Modified)" is never taken for "ADP Arms".
+    """
+    from src.utils.tag_builder import is_name_tag
+
+    def real(name: str) -> "str | None":
+        name = BULLET_NAME_ALIASES.get(name.strip(), name.strip())
+        return name if name in catalogue else None
+
+    after = _TAG_AFTER_RE.fullmatch(n)
+    if after and is_name_tag(after[after.lastindex], bracketed=True):
+        found = real(after["name"])
+        if found:
+            return found
+    quoted = _QUOTED_NAME_RE.fullmatch(n)
+    if quoted and is_name_tag(quoted["tag"], bracketed=False):
+        found = real(quoted["name"])
+        if found:
+            return found
+    words = n.split(" ")
+    for count in reversed(range(len(words))):       # the longest name first, as for a suffix
+        found, tag = real(" ".join(words[:count])), " ".join(words[count:])
+        # 4.1.0 saved "HeatSink Cooler/S/Size 2/C" without its "2/C".
+        tag += " 1" * tag.endswith("Size")
+        if found and is_name_tag(tag, bracketed=False):
+            return found
+    return None
+
+
 def resolve_against_catalogue(
     name: str, catalogue: "set[str]"
 ) -> "str | None":
@@ -564,7 +648,10 @@ def resolve_against_catalogue(
 
     Suffix rather than prefix because these tools prepend their tag and leave
     the real name at the end -- StarStrings does, and so does Smart Citizen's
-    own default placement.
+    own default placement. A tag after the name is the exception, and there
+    what follows the name must be one (#766, ``_name_beside_tag``): with a
+    prefix alone, every "Monolith Backpack Shadowflux" would be a "Monolith
+    Backpack". It is asked first, being the stricter of the two.
 
     Returns None when nothing in *catalogue* is a matching suffix. The longest
     match wins when more than one catalogue entry qualifies, so
@@ -585,6 +672,9 @@ def resolve_against_catalogue(
     n = normalize_item_name(name)
     if not n:
         return None
+    beside = _name_beside_tag(n, catalogue)
+    if beside is not None:
+        return beside
     best: "str | None" = None
     best_len = -1
     for known in catalogue:
@@ -791,14 +881,15 @@ def extract_bp_item_names(
     value: str,
     enclosings: "Sequence[tuple[str, str]] | None" = None,
     bp_header: "str | None" = None,
+    written: "Mapping[str, str] | None" = None,
 ) -> set[str]:
     """Return the normalized item names in *value*'s POTENTIAL BLUEPRINTS list.
 
     Empty when the value has no such section. Scoped to just that section's
     span (see :func:`_bp_section_span`) so a stray prose bullet before the
     header or a real bullet in a later section (ITEM REWARDS, ...) isn't
-    picked up as a blueprint item. ``enclosings`` is forwarded to
-    :func:`normalize_item_name` and ``bp_header`` to
+    picked up as a blueprint item. ``enclosings`` and ``written`` are
+    forwarded to :func:`normalize_item_name` and ``bp_header`` to
     :func:`_bp_section_span` -- see their docstrings (#352, #353).
     """
     if not value:
@@ -812,7 +903,7 @@ def extract_bp_item_names(
     # when it was two regex subs, but it now walks up to four bracket
     # alternatives, an lru_cache lookup and (when configured) the space-only
     # heuristic, on every bullet of every mission in a full rescan.
-    names = (normalize_item_name(m.group(1), enclosings)
+    names = (normalize_item_name(m.group(1), enclosings, written=written)
              for m in _BULLET_RE.finditer(value, start, end))
     return {n for n in names if n}
 
@@ -822,6 +913,7 @@ def apply_owned_to_value(
     owned: set[str],
     enclosings: "Sequence[tuple[str, str]] | None" = None,
     bp_header: "str | None" = None,
+    written: "Mapping[str, str] | None" = None,
 ) -> str:
     """Return *value* with ``[Owned]`` on bullets whose item is in *owned*.
 
@@ -831,8 +923,8 @@ def apply_owned_to_value(
     stripping stale owned tags, in case an item was just un-owned). Retagging
     is scoped to just that section's span (see :func:`_bp_section_span`) so a
     stray prose bullet before the header or a bullet in a later section can
-    never be mistaken for a blueprint item. ``enclosings`` is forwarded to
-    :func:`normalize_item_name` and ``bp_header`` to
+    never be mistaken for a blueprint item. ``enclosings`` and ``written`` are
+    forwarded to :func:`normalize_item_name` and ``bp_header`` to
     :func:`_bp_section_span` -- see their docstrings (#352, #353).
     """
     if not value:
@@ -848,7 +940,7 @@ def apply_owned_to_value(
 
     def _retag(m: re.Match) -> str:
         raw = m.group(1)
-        if normalize_item_name(raw, enclosings) in owned:
+        if normalize_item_name(raw, enclosings, written=written) in owned:
             return f"{_NL}- {raw}{_OWNED_TAG}"
         return m.group(0)
 

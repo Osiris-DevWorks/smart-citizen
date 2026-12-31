@@ -154,6 +154,14 @@
       "ht": "Help",
       "at": ""
     },
+    "video_btn": {
+      "ht": "Video",
+      "at": ""
+    },
+    "video_tooltip": {
+      "ht": "Watch Karolinger's video guide to Smart Citizen on YouTube",
+      "at": ""
+    },
     "tutorial_btn": {
       "ht": "Tutorial",
       "at": ""
@@ -1964,6 +1972,58 @@
       "ht": "Your [Owned] tags are not in the game yet. Press {button}.",
       "at": ""
     },
+    "not_counted": {
+      "ht": "Not counted: {count}.",
+      "at": ""
+    },
+    "not_counted_unknown": {
+      "ht": "Not counted: {count}, names not recognized: {unknown}.",
+      "at": ""
+    },
+    "not_counted_show": {
+      "ht": "Show them",
+      "at": ""
+    },
+    "not_counted_title": {
+      "ht": "Owned blueprints that are not counted",
+      "at": ""
+    },
+    "no_mission_heading": {
+      "ht": "Not currently earnable via any mission",
+      "at": ""
+    },
+    "no_mission_about": {
+      "ht": "No mission gives these in this version of the game. You still own those blueprints.",
+      "at": ""
+    },
+    "unknown_heading": {
+      "ht": "Names not recognized",
+      "at": ""
+    },
+    "unknown_about": {
+      "ht": "No item in the game has these names. They usually come from logs written while another language or text file, such as StarStrings, was used, or if CIG renamed an item. If you know which blueprint one is, mark it as owned manually and remove the name here.",
+      "at": ""
+    },
+    "unknown_remove_btn": {
+      "ht": "Remove from Owned",
+      "at": ""
+    },
+    "scan_unknown": {
+      "ht": "Names in your logs that match no item in the game: {count}. They are in your Owned list but not counted. Click Show them at the top of the Blueprint Tracker tab.",
+      "at": ""
+    },
+    "show_names_btn": {
+      "ht": "Show Names",
+      "at": ""
+    },
+    "hide_names_btn": {
+      "ht": "Hide Names",
+      "at": ""
+    },
+    "auto_scan_status_unknown": {
+      "ht": "Auto-scan: {count} name(s) in your logs match no item in the game, see the Blueprint Tracker tab",
+      "at": ""
+    },
     "counted_heading": {
       "ht": "{heading}: {count}",
       "at": ""
@@ -2081,7 +2141,7 @@
       "at": ""
     },
     "import_nothing_matched_body": {
-      "ht": "None of the {count} blueprints in that file are currently tracked by Smart Citizen, so nothing was imported.",
+      "ht": "Smart Citizen does not recognize any of the {count} blueprint names in that file, so nothing was imported.",
       "at": ""
     },
     "owned_added_singular": {
@@ -2092,8 +2152,12 @@
       "ht": "{count} blueprints added to your Owned list. They'll show an [Owned] tag wherever they appear in a mission's blueprint rewards.",
       "at": ""
     },
+    "import_no_mission": {
+      "ht": "Not currently earnable via any mission: {count}. They are in your Owned list but not counted. Click Show them at the top of the Blueprint Tracker tab.",
+      "at": ""
+    },
     "import_skipped_note": {
-      "ht": "{skipped} others in the file aren't currently tracked by Smart Citizen and were skipped.",
+      "ht": "Names in the file that Smart Citizen does not recognize: {skipped}. They were skipped.",
       "at": ""
     },
     "show_skipped_btn": {

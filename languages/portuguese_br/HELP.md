@@ -168,7 +168,7 @@ Você também pode verificar manualmente a qualquer momento com **Verificar por 
 Acompanhe quais blueprints de fabricação você já possui, e veja isso refletido no jogo: itens adquiridos recebem uma tag azul `[Owned]` nas listas POTENTIAL BLUEPRINTS das missões, para um contrato mostrar de relance o que ainda falta caçar.
 
 - **Primeira vez aqui?** Enquanto não houver uma lista, a aba mostra por onde começar: gere seus aprimoramentos de missão e depois escaneie seus logs ou importe uma lista que você já tenha.
-- **O quadro no topo** mostra quantos blueprints você possui, quando seus logs foram escaneados pela última vez e se suas tags `[Owned]` estão no jogo. Ao mover um blueprint, as tags dele mudam na hora no Smart Citizen. Clique em **Aplicar Aprimoramentos** para levá-las ao jogo.
+- **O quadro no topo** mostra quantos blueprints você possui, quando seus logs foram escaneados pela última vez e se suas tags `[Owned]` estão no jogo. Ao mover um blueprint, as tags dele mudam na hora no Smart Citizen. Clique em **Aplicar Aprimoramentos** para levá-las ao jogo. **Não contados** aparece quando sua lista de Adquiridos tem blueprints que nenhuma missão dá no momento, ou nomes que nenhum item do jogo tem, por exemplo registrados enquanto o StarStrings ou outro idioma era usado. Clique em **Mostrar** para vê-los e para remover os não reconhecidos.
 - **Duas listas, um transporte.** Blueprints disponíveis à esquerda, sua coleção à direita, cada um com seu tipo e suas missões. Selecione itens e mova-os com os botões de seta, ou dê um clique duplo em um deles. Clique no título de uma coluna para ordenar por ela. A coleção persiste entre sessões.
 - **Encontre rápido.** A caixa de busca e os filtros **Tipo / Missão / Classe / Tamanho / Grau** filtram as duas listas por nome, pela missão de origem do blueprint e pelo tipo de item (armadura, munição, arma FPS, arma de nave etc.). O número no título de cada lista mostra quantos correspondem.
 - **Passe o mouse sobre qualquer blueprint** para ver seu tipo, classe, tamanho e grau, além de todas as missões que podem concedê-lo, uma por linha.
@@ -289,7 +289,7 @@ Algumas anomalias de texto têm origem nos próprios dados do Star Citizen: uma 
 
 ## Guias
 
-Guias passo a passo do Smart Citizen, escritos com a Karolinger Guides, estão na [página de guias do Smart Citizen]({KAROLINGER_GUIDES_URL}). O logo da **Karolinger Guides** na parte de baixo da janela abre a mesma página, assim como o último passo do tour guiado.
+Guias passo a passo do Smart Citizen, escritos com a Karolinger Guides, estão na [página de guias do Smart Citizen]({KAROLINGER_GUIDES_URL}). O logo da **Karolinger Guides** na parte de baixo da janela abre a mesma página. O Karolinger também fez um [guia em vídeo]({KAROLINGER_VIDEO_URL}) que mostra o Smart Citizen passo a passo; o último passo do tour guiado também o abre.
 
 ## Feedback, Bugs e Votação de Recursos
 

@@ -154,6 +154,14 @@
       "ht": "Aide",
       "at": "Aide"
     },
+    "video_btn": {
+      "ht": "",
+      "at": "Vidéo"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "Voir le guide vidéo de Karolinger sur Smart Citizen sur YouTube"
+    },
     "tutorial_btn": {
       "ht": "Tutoriel",
       "at": "Tutoriel"
@@ -1964,6 +1972,58 @@
       "ht": "",
       "at": "Vos étiquettes [Owned] ne sont pas encore dans le jeu. Cliquez sur « {button} »."
     },
+    "not_counted": {
+      "ht": "",
+      "at": "Non comptés : {count}."
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "Non comptés : {count}, noms non reconnus : {unknown}."
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "Les afficher"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "Plans possédés non comptés"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "Impossibles à obtenir en mission actuellement"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "Aucune mission ne donne ces plans dans cette version du jeu. Vous les possédez toujours."
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "Noms non reconnus"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "Aucun objet du jeu ne porte ces noms. Ils viennent en général de journaux écrits pendant qu'une autre langue ou un autre fichier de textes, comme StarStrings, était utilisé, ou d'un objet renommé par CIG. Si vous savez de quel plan il s'agit, marquez-le vous-même comme possédé et retirez le nom ici."
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "Retirer des possédés"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "Noms de vos journaux qui ne correspondent à aucun objet du jeu : {count}. Ils sont dans votre liste de possédés mais ne sont pas comptés. Cliquez sur « Les afficher » en haut de l'onglet Suivi des plans."
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "Afficher les noms"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "Masquer les noms"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "Analyse automatique : {count} noms de vos journaux ne correspondent à aucun objet du jeu, voir l'onglet Suivi des plans"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading} : {count}"
@@ -2082,7 +2142,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "Aucun des {count} plans de ce fichier n'est actuellement suivi par Smart Citizen, donc rien n'a été importé."
+      "at": "Smart Citizen ne reconnaît aucun des {count} noms de plans de ce fichier, donc rien n'a été importé."
     },
     "owned_added_singular": {
       "ht": "",
@@ -2092,9 +2152,13 @@
       "ht": "",
       "at": "{count} plans ajoutés à votre liste de possédés. Ils afficheront l'étiquette [Owned] partout où ils apparaissent dans les récompenses de plans d'une mission."
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "Impossibles à obtenir en mission actuellement : {count}. Ils sont dans votre liste de possédés mais ne sont pas comptés. Cliquez sur « Les afficher » en haut de l'onglet Suivi des plans."
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "{skipped} autres éléments du fichier ne sont pas actuellement suivis par Smart Citizen et ont été ignorés."
+      "at": "Noms du fichier que Smart Citizen ne reconnaît pas : {skipped}. Ils ont été ignorés."
     },
     "show_skipped_btn": {
       "ht": "",
@@ -3783,11 +3847,11 @@
       },
       "description": {
         "ht": "",
-        "at": "Le logo Karolinger Guides en bas de la fenêtre ouvre les guides Smart Citizen sur Karolinger Guides. Vous avez tout ce qu'il faut pour démarrer : bonne chance, citoyen."
+        "at": "Le logo Karolinger Guides en bas de la fenêtre ouvre les guides Smart Citizen sur Karolinger Guides. Karolinger a aussi fait une vidéo qui vous fait découvrir Smart Citizen. Vous avez tout ce qu'il faut pour démarrer : bonne chance, citoyen."
       },
       "link_text": {
         "ht": "",
-        "at": "Ouvrir Karolinger Guides"
+        "at": "Voir le guide vidéo"
       }
     }
   },

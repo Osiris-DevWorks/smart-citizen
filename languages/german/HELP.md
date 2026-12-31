@@ -166,7 +166,7 @@ Du kannst auch jederzeit manuell mit **Nach Updates suchen** im Konfiguration-Ta
 Verfolge, welche Herstellungs-Baupläne du bereits besitzt, und sieh es im Spiel widergespiegelt: besessene Gegenstände erhalten ein blaues `[Owned]`-Tag in den MÖGLICHE-BAUPLÄNE-Listen von Missionen, sodass dir eine Vertragsauflistung auf einen Blick sagt, was du noch aufspüren musst.
 
 - **Zum ersten Mal hier?** Solange es noch keine Liste gibt, zeigt der Tab, was zuerst zu tun ist: Erstelle deine Missionserweiterungen, dann durchsuche deine Protokolle oder importiere eine Liste, die du schon hast.
-- **Der Kasten oben** zeigt, wie viele Baupläne du besitzt, wann deine Protokolle zuletzt durchsucht wurden und ob deine `[Owned]`-Tags im Spiel sind. Wenn du einen Bauplan verschiebst, ändern sich seine Tags in Smart Citizen sofort. Klicke auf **Erweiterungen anwenden**, um sie ins Spiel zu bringen.
+- **Der Kasten oben** zeigt, wie viele Baupläne du besitzt, wann deine Protokolle zuletzt durchsucht wurden und ob deine `[Owned]`-Tags im Spiel sind. Wenn du einen Bauplan verschiebst, ändern sich seine Tags in Smart Citizen sofort. Klicke auf **Erweiterungen anwenden**, um sie ins Spiel zu bringen. **Nicht gezählt** erscheint, wenn deine Liste eigener Baupläne welche enthält, die es derzeit in keiner Mission gibt, oder Namen, die kein Gegenstand im Spiel hat, etwa solche, die protokolliert wurden, während StarStrings oder eine andere Sprache verwendet wurde. Klicke auf **Anzeigen**, um sie zu sehen und die nicht erkannten zu entfernen.
 - **Zwei Listen, ein Verschiebemechanismus.** Verfügbare Baupläne links, deine besessenen rechts, jeweils mit Typ und Missionen. Wähle Gegenstände aus und verschiebe sie mit den Pfeilknöpfen, oder doppelklicke auf einen. Klicke auf eine Spaltenüberschrift, um danach zu sortieren. Die Besessen-Liste bleibt über Neustarts hinweg erhalten.
 - **Dinge schnell finden.** Das Suchfeld und die Filter **Typ / Mission / Klasse / Größe / Grad** grenzen beide Listen ein: nach dem Namen, danach, wo ein Bauplan fällt, und danach, um welche Art von Gegenstand es sich handelt (Rüstung, Munition, FPS-Waffe, Schiffswaffe usw.). Die Zahl in der Überschrift jeder Liste zeigt, wie viele passen.
 - **Fahre mit der Maus über einen Bauplan**, um Typ, Klasse, Größe und Grad zu sehen, dazu jede Mission, in der er fallen kann, eine pro Zeile.
@@ -287,7 +287,7 @@ Manche Missionstext-Anomalien stammen aus den eigenen Daten von Star Citizen: ei
 
 ## Anleitungen
 
-Schritt-für-Schritt-Anleitungen für Smart Citizen, geschrieben mit Karolinger Guides, findest du auf der [Smart-Citizen-Anleitungsseite]({KAROLINGER_GUIDES_URL}). Das **Karolinger Guides**-Logo unten im Fenster öffnet dieselbe Seite, ebenso der letzte Schritt der geführten Tour.
+Schritt-für-Schritt-Anleitungen für Smart Citizen, geschrieben mit Karolinger Guides, findest du auf der [Smart-Citizen-Anleitungsseite]({KAROLINGER_GUIDES_URL}). Das **Karolinger Guides**-Logo unten im Fenster öffnet dieselbe Seite. Karolinger hat außerdem eine [Video-Anleitung]({KAROLINGER_VIDEO_URL}) gemacht, die dich durch Smart Citizen führt; der letzte Schritt der geführten Tour öffnet sie auch.
 
 ## Feedback, Fehler & Funktionsabstimmung
 

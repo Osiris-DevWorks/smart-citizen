@@ -154,6 +154,14 @@
       "ht": "",
       "at": "ヘルプ"
     },
+    "video_btn": {
+      "ht": "",
+      "at": "動画"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "Karolinger による Smart Citizen の動画ガイドを YouTube で見る"
+    },
     "tutorial_btn": {
       "ht": "",
       "at": "チュートリアル"
@@ -1964,6 +1972,58 @@
       "ht": "",
       "at": "[Owned] タグはまだゲームに反映されていません。「{button}」をクリックしてください。"
     },
+    "not_counted": {
+      "ht": "",
+      "at": "対象外: {count} 件。"
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "対象外: {count} 件、認識できない名前: {unknown} 件。"
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "表示する"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "集計に含まれない所有済みブループリント"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "現在どのミッションでも入手できません"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "このバージョンのゲームでは、これらを入手できるミッションがありません。ブループリントは引き続き所有しています。"
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "認識できない名前"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "この名前のアイテムはゲーム内にありません。多くの場合、別の言語や StarStrings などのテキストファイルを使用していたときのログ、または CIG がアイテム名を変更したことが原因です。どのブループリントか分かる場合は、手動で所有済みにしてから、ここで名前を削除してください。"
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "所有済みから削除"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "ログ内の名前のうち、ゲーム内のどのアイテムとも一致しないもの: {count} 件。所有リストには入っていますが、集計には含まれません。ブループリントトラッカータブの上部にある「表示する」をクリックしてください。"
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "名前を表示"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "名前を非表示"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "自動スキャン: ログ内の {count} 件の名前がゲーム内のどのアイテムとも一致しません。ブループリントトラッカータブを確認してください"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}: {count}"
@@ -2082,7 +2142,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "そのファイル内の {count} 件のブループリントはいずれも、現在 Smart Citizen で追跡されていないため、何もインポートされませんでした。"
+      "at": "Smart Citizen は、そのファイル内の {count} 件のブループリント名をいずれも認識できないため、何もインポートされませんでした。"
     },
     "owned_added_singular": {
       "ht": "",
@@ -2092,9 +2152,13 @@
       "ht": "",
       "at": "{count} 件のブループリントを所有リストに追加しました。ミッションのブループリント報酬に表示される際は [Owned] タグが付きます。"
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "現在どのミッションでも入手できないもの: {count} 件。所有リストには入っていますが、集計には含まれません。ブループリントトラッカータブの上部にある「表示する」をクリックしてください。"
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "ファイル内の他の {skipped} 件は現在 Smart Citizen で追跡されていないため、スキップされました。"
+      "at": "ファイル内の名前のうち、Smart Citizen が認識できないもの: {skipped} 件。スキップされました。"
     },
     "show_skipped_btn": {
       "ht": "",
@@ -3783,11 +3847,11 @@
       },
       "description": {
         "ht": "",
-        "at": "ウィンドウ下部の Karolinger Guides のロゴを押すと、Karolinger Guides の Smart Citizen ガイドが開きます。始めるのに必要なことはこれで全部です — 幸運を、シチズン。"
+        "at": "ウィンドウ下部の Karolinger Guides のロゴを押すと、Karolinger Guides の Smart Citizen ガイドが開きます。Karolinger は Smart Citizen を案内する動画も作ってくれました。始めるのに必要なことはこれで全部です — 幸運を、シチズン。"
       },
       "link_text": {
         "ht": "",
-        "at": "Karolinger Guides を開く"
+        "at": "動画ガイドを見る"
       }
     }
   },
