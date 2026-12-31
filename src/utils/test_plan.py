@@ -388,6 +388,7 @@ TEST_SECTIONS: list[dict] = [
         "title": "5.0.0: Settings tab in the overlay",
         "items": [
             "Tick Settings under Overlay drawer on the Overlay tab and start the overlay. A gear is the drawer's last tab.",
+            "Each tab there has the same name as on the Overlay tab, such as Item Finder and Ship Telemetry.",
             "In Settings, turn a tab off and on. The drawer and the Overlay tab both follow at once.",
             "Change the theme, transparency, drawer position and scan text size there. Each applies at once.",
             "Turn every other tab off. The drawer stays, with only Settings.",

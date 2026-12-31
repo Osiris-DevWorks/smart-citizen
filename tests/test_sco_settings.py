@@ -13,9 +13,11 @@ from src.gui.sco_overlay import (
     COCKPIT_FOR, LAYOUTS_TAB, SECTION_ICONS, SETTINGS_TAB, BlueprintDrawer, ScoOverlay,
 )
 from src.gui.sco_settings import SettingsPage
+from src.utils import i18n
 from src.utils import safe_citizen as sc
 from src.utils.sco_scan_area import DEFAULT_AREA, ScanArea
 from src.utils.settings import AppSettings
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = pytest.mark.unit
 
@@ -90,6 +92,20 @@ def test_every_switch_it_has_saves_and_says_so(page, heard):
         if name != CONTROLS_SWITCH and name.removeprefix(DRAWER_SECTION_PREFIX) not in PAGES:
             assert AppSettings.get_sco_option(name) is not before, name
     assert heard == ["changed"] * len(page.switches)
+
+
+def test_a_switch_has_one_name(page):
+    """The Overlay tab's, in each language."""
+    tab = OverlayTab()
+    for code in LAYOUT_LANGUAGES:
+        i18n.set_language(code)
+        page.retranslate_ui()
+        tab.retranslate_ui()
+        for name, tick in page.switches.items():
+            assert tick.text() == tab._checks[name].text() != "", (code, name)
+        if code == "english":
+            assert page.switches[SHIP].text() == "Ship Telemetry"
+    tab.deleteLater()
 
 
 @pytest.mark.parametrize("name, choice, saved", [
