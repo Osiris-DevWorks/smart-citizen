@@ -89,6 +89,48 @@ QUANTUM_EARLY_S = 3.0
 # The warning lights a fault speaks for, and the word in their lines.
 FAULT_LIGHTS = {"PWR": "power", "WPN": "weapons", "THR": "thrusters", "SHLD": "shields",
                 "COOL": "cooling", "QDRV": "quantum", "RADR": "radar"}
+# The power switches behind each light. A light whose system the pilot has
+# switched off is lit for that, not for a fault, so it says nothing.
+LIGHT_POWER = {"PWR": ("powerplants",), "WPN": ("weapons",), "THR": ("engines",),
+               "SHLD": ("shield_generators", "shield_emitters"), "COOL": ("coolers",),
+               "RADR": ("sensors",)}
+# The lights a master mode switches off: NAV takes the weapons, SCM the
+# quantum drive. While the ship spools from one mode to the other, both.
+MODE_OFF_LIGHTS = {"nav": ("WPN",), "scm": ("QDRV",)}
+# Shields that change this long after a master mode change, or the shields
+# being switched back on, are the ship settling, not a hit.
+SETTLE_S = 5.0
+
+
+def ship_powered_off(ship: ShipState) -> bool:
+    """Whether the whole ship is switched off (the feed sends its power, and
+    nothing has any)."""
+    power = dict(ship.power)
+    return bool(power) and not any(power.values())
+
+
+def switched_off_lights(ship: ShipState) -> set:
+    """The warning lights lit because the pilot switched their system off:
+    by its power switch, by the master mode, or all of them in a ship that
+    is switched off."""
+    if ship_powered_off(ship):
+        return set(FAULT_LIGHTS)
+    power = dict(ship.power)
+    off = {light for light, systems in LIGHT_POWER.items()
+           if any(power.get(system) is False for system in systems)}
+    if ship.master_spooled is False:
+        off.update(light for lights in MODE_OFF_LIGHTS.values() for light in lights)
+    else:
+        off.update(MODE_OFF_LIGHTS.get(ship.master_mode, ()))
+    return off
+
+
+def shields_switched_off(ship: ShipState) -> bool:
+    """Whether the ship's shields are off by the pilot's hand."""
+    power = dict(ship.power)
+    return ship_powered_off(ship) or any(power.get(system) is False
+                                         for system in LIGHT_POWER["SHLD"])
+
 
 # -- the voices ---------------------------------------------------------------
 
@@ -210,6 +252,7 @@ class AlertWatch:
         self._last_hit: dict[str, float] = {}
         self._carried: dict[str, int] = {}       # noise / decoys at seat-in, or more
         self._quantum_eta: Optional[float] = None
+        self._settle_until = 0.0                 # shields quiet until then
         self._downs: Optional[int] = None
 
     def set_settings(self, settings: AlertSettings) -> None:
@@ -259,6 +302,7 @@ class AlertWatch:
         self._last_hit.clear()
         self._carried = {}
         self._quantum_eta = None
+        self._settle_until = 0.0
         self._ship = None
 
     def _say(self, alert: str, line: str, out: list) -> None:
@@ -300,8 +344,25 @@ class AlertWatch:
             return True
         return False
 
+    def _shields_quiet(self, before: Optional[ShipState], ship: ShipState,
+                       now: float) -> bool:
+        """Whether the shields say nothing now: switched off, or settling
+        after the master mode changed or they came back on."""
+        if shields_switched_off(ship):
+            self._settle_until = now + SETTLE_S
+            return True
+        if before is not None and (before.master_mode != ship.master_mode
+                                   or before.master_spooled != ship.master_spooled):
+            self._settle_until = now + SETTLE_S
+        if ship.master_spooled is False:
+            self._settle_until = now + SETTLE_S
+        return now < self._settle_until
+
     def _shield_alerts(self, before: Optional[ShipState], ship: ShipState, now: float,
                        out: list) -> None:
+        # The stages keep count while quiet, so shields that come back on
+        # and charge past them say nothing on the way.
+        quiet = self._shields_quiet(before, ship, now)
         names = shield_face_names(len(ship.shield_faces))
         if names:
             levels = dict(zip(names, ship.shield_faces))
@@ -312,14 +373,15 @@ class AlertWatch:
         # The hit names the face that lost the most.
         drops = {face: was[face] - value for face, value in levels.items()
                  if value is not None and was.get(face) is not None}
-        if drops:
+        if drops and not quiet:
             face = max(drops, key=drops.get)
             if self._hit(SHIELDS, was[face], levels[face], now):
                 self._say(SHIELDS, f"shield_{face}_hit" if face else "shields_hit", out)
         for face, value in levels.items():
             for stage in SHIELD_STAGES:
                 if self._level(f"shields.{face}.{stage}", value, STAGE_LEVELS[stage]) \
-                        and stage in self.settings.shield_stages and before is not None:
+                        and stage in self.settings.shield_stages and before is not None \
+                        and not quiet:
                     self._say(SHIELDS, f"shield_{face}_{stage}" if face else f"shields_{stage}",
                               out)
 
@@ -332,7 +394,10 @@ class AlertWatch:
                    else "", now, out)
         # The system lights: the worst one lit, critical over a fault.
         fault = ""
+        off = switched_off_lights(ship)
         for light, word in FAULT_LIGHTS.items():
+            if light in off:
+                continue
             state = lights.get(light)
             if state == LIGHT_MAJOR:
                 fault = f"critical_{word}"

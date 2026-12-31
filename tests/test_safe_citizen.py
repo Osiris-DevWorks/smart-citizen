@@ -100,6 +100,78 @@ def test_the_worst_fault_light_wins():
     assert lines(watch.take(snap(lit), 0)) == ["critical_shields"]
 
 
+POWER_ON = tuple((name, True) for name in ("powerplants", "engines", "weapons", "coolers",
+                                           "life_support", "gravity_generators", "sensors",
+                                           "shield_generators", "shield_emitters"))
+
+
+def powered(**off):
+    return tuple((name, not off.get(name, False)) for name, _on in POWER_ON)
+
+
+def test_weapons_light_in_nav_mode_is_not_a_fault():
+    watch = sc.AlertWatch()
+    lit = ship(master_mode="nav", master_spooled=True, lights=(("WPN", LIGHT_MINOR),))
+    assert lines(watch.take(snap(lit), 0)) == []
+
+
+def test_weapons_light_in_scm_mode_is_a_fault():
+    watch = sc.AlertWatch()
+    lit = ship(master_mode="scm", master_spooled=True, lights=(("WPN", LIGHT_MINOR),))
+    assert lines(watch.take(snap(lit), 0)) == ["fault_weapons"]
+
+
+def test_quantum_light_in_scm_mode_is_not_a_fault():
+    watch = sc.AlertWatch()
+    lit = ship(master_mode="scm", master_spooled=True, lights=(("QDRV", LIGHT_MAJOR),))
+    assert lines(watch.take(snap(lit), 0)) == []
+
+
+def test_lights_while_the_mode_spools_say_nothing():
+    watch = sc.AlertWatch()
+    lit = ship(master_mode="scm", master_spooled=False,
+               lights=(("WPN", LIGHT_MINOR), ("QDRV", LIGHT_MINOR)))
+    assert lines(watch.take(snap(lit), 0)) == []
+
+
+def test_a_system_switched_off_is_not_a_fault():
+    watch = sc.AlertWatch()
+    lit = ship(power=powered(coolers=True), lights=(("COOL", LIGHT_MINOR),))
+    assert lines(watch.take(snap(lit), 0)) == []
+    # Another light still speaks.
+    lit = ship(power=powered(coolers=True), lights=(("COOL", LIGHT_MINOR), ("THR", LIGHT_MINOR)))
+    assert lines(watch.take(snap(lit), 1)) == ["fault_thrusters"]
+
+
+def test_a_ship_switched_off_has_no_faults():
+    watch = sc.AlertWatch()
+    off = tuple((name, False) for name, _on in POWER_ON)
+    lit = ship(power=off, lights=tuple((light, LIGHT_MAJOR) for light in sc.FAULT_LIGHTS))
+    assert lines(watch.take(snap(lit), 0)) == []
+
+
+def test_shields_switched_off_are_not_a_hit_or_down():
+    watch = sc.AlertWatch(sc.AlertSettings(shield_stages=set(sc.SHIELD_STAGES)))
+    watch.take(snap(ship(shields=1.0, power=POWER_ON)), 0)
+    off = ship(shields=0.0, power=powered(shield_generators=True))
+    assert lines(watch.take(snap(off), 1)) == []
+    # Back on and charging: nothing on the way up, and a real hit later speaks.
+    for second, level in ((2, 0.2), (4, 0.6), (8, 1.0)):
+        assert lines(watch.take(snap(ship(shields=level, power=POWER_ON)), second)) == []
+    assert "shields_hit" in lines(watch.take(snap(ship(shields=0.9, power=POWER_ON)), 9))
+
+
+def test_shields_that_drop_on_a_mode_change_are_not_a_hit():
+    watch = sc.AlertWatch()
+    watch.take(snap(ship(shields=1.0, master_mode="scm", master_spooled=True)), 0)
+    switching = ship(shields=0.6, master_mode="nav", master_spooled=False)
+    assert lines(watch.take(snap(switching), 1)) == []
+    settled = ship(shields=0.5, master_mode="nav", master_spooled=True)
+    assert lines(watch.take(snap(settled), 3)) == []
+    hit = ship(shields=0.3, master_mode="nav", master_spooled=True)
+    assert "shields_hit" in lines(watch.take(snap(hit), 20))
+
+
 def test_quantum_travel_cut_short_is_said_but_an_arrival_is_not():
     watch = sc.AlertWatch()
     watch.take(snap(ship(quantum_state="traveling", quantum_eta_s=40.0)), 0)
