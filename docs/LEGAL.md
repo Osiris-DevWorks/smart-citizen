@@ -8,7 +8,7 @@ Smart Citizen is an **unofficial community tool** for Star Citizen. It is not de
 
 **Star Citizen®**, **Roberts Space Industries®**, and **Cloud Imperium®** are registered trademarks of Cloud Imperium Rights LLC and Cloud Imperium Rights Ltd. All Star Citizen game data, including the contents of `Data.p4k`, ship and component models, item names, mission text, and lore, is the intellectual property of Cloud Imperium Rights LLC.
 
-Apart from the ship pictures and ship maker logos the overlay shows (see *Bundled Third-Party Software*), Smart Citizen does not redistribute any CIG or RSI content. The app reads files from **your own licensed Star Citizen installation** on your local machine and writes user-customized strings back to that same installation. No CIG-owned content leaves your computer through Smart Citizen.
+Apart from the ship pictures, the ship maker logos and the aUEC sign the overlay shows (see *Bundled Third-Party Software*), Smart Citizen does not redistribute any CIG or RSI content. The app reads files from **your own licensed Star Citizen installation** on your local machine and writes user-customized strings back to that same installation. No CIG-owned content leaves your computer through Smart Citizen.
 
 ## Smart Citizen License
 
@@ -28,6 +28,7 @@ Smart Citizen ships the following third-party software inside its installer. The
 - **segno** — QR code library, by Lars Heuer. Used under the **BSD 3-Clause License**, only to draw the Overlay tab's tablet view QR code.
 - **PyAV** and **FFmpeg** (with x264) — video libraries, by the PyAV Project and the FFmpeg and x264 developers. PyAV is used under the **BSD 3-Clause License**, FFmpeg and x264 under the **GNU General Public License v2 or later**, only to write Citizen Guard's screen clips.
 - **Ship top views**: the pictures of each ship from above that the overlay's Ship tab draws inside its shield display, bundled at `assets/ship_tops/`. Ship renders courtesy of [Starjump Fleetviewer](https://hangar.link/fleet/canvas), by way of Osiris DevWorks' Battlestations. The ships themselves are Star Citizen content of Cloud Imperium Rights LLC, used here as fan content.
+- **aUEC sign**: the game's own sign for its credits, shown on the overlay's Earnings tab. It is Star Citizen content of Cloud Imperium Rights LLC, used here as fan content.
 - **Safe Citizen voices**: the spoken alerts bundled at `assets/sounds/safe_citizen/`, made ahead of time with the Kokoro text-to-speech model by hexgrad (UK Female, UK Male and US Female voices), used under the **Apache License 2.0**, and the Supertonic text-to-speech model by Supertone (US Male voice), used under the **OpenRAIL-M License**. Smart Citizen plays the recordings and bundles neither model.
 
 The Python standard library and other runtime dependencies bundled by PyInstaller carry their own licenses; see the Python Software Foundation License at [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
