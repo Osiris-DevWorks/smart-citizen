@@ -957,7 +957,7 @@ def test_a_theme_swap_recolors_the_icons(make_tab, theme):
     theme(THEME_SCLE)
     tab = make_tab()
     pictures = [picture for box in tab._boxes() for picture, _icon in box._icons]
-    assert len(pictures) == 23           # 18, and the Features box's 5 (5.0.0)
+    assert len(pictures) == 24           # 18, and the Features box's 6 (5.0.0)
     for name in (THEME_SCLE, THEME_ODW):
         theme(name)
         tab.refresh_styles()

@@ -9,6 +9,16 @@ from src.utils import incidents
 from src.utils.sc_telemetry import ShipState, TelemetrySnapshot
 from src.utils.settings import AppSettings
 
+
+@pytest.fixture(autouse=True)
+def no_own_actions():
+    """What Smart Citizen sent is kept for the whole process; one test's
+    note must not explain another test's event."""
+    cg._own_actions.clear()
+    yield
+    cg._own_actions.clear()
+
+
 ON = tuple((name, True) for name in ("powerplants", "engines", "weapons"))
 OFF = tuple((name, False) for name in ("powerplants", "engines", "weapons"))
 
