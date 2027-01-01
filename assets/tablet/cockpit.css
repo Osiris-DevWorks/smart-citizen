@@ -126,6 +126,7 @@
 button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .icon { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round; }
+.icon.solid { fill: currentColor; stroke: none; }
 .keys { flex: 1; display: grid; gap: 8px; grid-auto-rows: minmax(58px, 1fr);
   grid-template-columns: repeat(auto-fit, minmax(max(92px, var(--longest) + 20px), 1fr)); }
 .keys > .key { height: 100%; max-height: 132px; align-self: center; display: grid; place-content: center;

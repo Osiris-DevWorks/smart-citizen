@@ -26,6 +26,7 @@ from PyQt6.QtWidgets import (
 
 from src.gui.sco_detach import across_from_drawer, layouts_icon
 from src.gui.sco_cockpit import PAGES
+from src.gui.sco_icons import draw_icon
 from src.gui.sco_overlay import (
     ALERT_COLOR, ALERT_TEXT_SCALE, BOTTOM, DEFAULT_OVERLAY_COLORS, LABEL_SIZE_SCALE, LAST_TABS,
     GROUP_STEP, LAYOUTS_TAB, LEFT, MINERALS, MINERALS_MODES, PANEL_EDGE, RIGHT, SALVAGE,
@@ -143,9 +144,8 @@ def icon_pixmap(name: str, color: QColor, size: int) -> QPixmap:
     p = QPainter(pixmap)
     p.setRenderHint(QPainter.RenderHint.Antialiasing)
     p.scale(size * ratio / ICON_GRID, size * ratio / ICON_GRID)
-    p.setPen(QPen(color, 1.7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
-                  Qt.PenJoinStyle.RoundJoin))
-    p.drawPath(ROW_ICONS[name]())
+    draw_icon(p, ROW_ICONS[name](), QPen(color, 1.7, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap,
+                                         Qt.PenJoinStyle.RoundJoin))
     p.end()
     pixmap.setDevicePixelRatio(ratio)
     return pixmap
