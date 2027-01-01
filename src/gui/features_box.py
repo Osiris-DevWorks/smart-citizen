@@ -19,6 +19,7 @@ from src.utils.settings import AppSettings
 FEATURE_ICONS = {
     AppSettings.FEATURE_OVERLAY: "screen",
     AppSettings.FEATURE_SAFE_CITIZEN: "shield",
+    AppSettings.FEATURE_CITIZEN_GUARD: "preview",
     AppSettings.FEATURE_ENHANCEMENTS: "tag",
     AppSettings.FEATURE_BLUEPRINT_TRACKER: "sheet",
     AppSettings.FEATURE_STRING_EDITOR: "font",
