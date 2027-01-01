@@ -4788,7 +4788,7 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "Búsqueda de objetos"
+      "at": "Buscador de objetos"
     },
     "section_commodity": {
       "ht": "",
@@ -5112,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "Nave"
+      "at": "Telemetría de la nave"
     },
     "section_controls": {
       "ht": "",
@@ -5120,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "Jugador"
+      "at": "Telemetría del jugador"
     },
     "section_info": {
       "ht": "",
@@ -6894,7 +6894,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "Actívalas para usar en la superposición las pestañas de la vista en tableta, en lugar de Nave, Controles y Jugador."
+      "at": "Actívalas para usar en la superposición las pestañas de la vista en tableta, en lugar de Telemetría de la nave, Controles y Telemetría del jugador."
     },
     "advanced_on": {
       "ht": "",
@@ -7062,7 +7062,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Actívala para que Smart Citizen pueda mostrar la telemetría de la nave y del jugador, para más telemetría activa también \"Game Telemetry Debug Info\" en las Opciones del juego -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen lee la frase de acceso de tu perfil del juego. También añade tres líneas al user.cfg del juego para activar la telemetría, al desactivarla se quitan. Reinicia Star Citizen después de cambiarlo. Al activar la telemetría también se activan las pestañas Nave, Jugador e Info."
+      "at": "Actívala para que Smart Citizen pueda mostrar la telemetría de la nave y del jugador, para más telemetría activa también \"Game Telemetry Debug Info\" en las Opciones del juego -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen lee la frase de acceso de tu perfil del juego. También añade tres líneas al user.cfg del juego para activar la telemetría, al desactivarla se quitan. Reinicia Star Citizen después de cambiarlo. Al activar la telemetría también se activan las pestañas Telemetría de la nave, Telemetría del jugador e Info."
     },
     "game_controls": {
       "ht": "",

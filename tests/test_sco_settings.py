@@ -95,7 +95,7 @@ def test_every_switch_it_has_saves_and_says_so(page, heard):
 
 
 def test_a_switch_has_one_name(page):
-    """The Overlay tab's, in each language."""
+    """The Overlay tab's, in each language. The drawer's tab it turns on has it too."""
     tab = OverlayTab()
     for code in LAYOUT_LANGUAGES:
         i18n.set_language(code)
@@ -103,9 +103,18 @@ def test_a_switch_has_one_name(page):
         tab.retranslate_ui()
         for name, tick in page.switches.items():
             assert tick.text() == tab._checks[name].text() != "", (code, name)
+        for name in (*SECTION_ICONS, LAYOUTS_TAB, SETTINGS_TAB):
+            on = tab._checks[DRAWER_SECTION_PREFIX + name].text()
+            assert i18n.tr(f"sco.section_{name}") == on, (code, name)
         if code == "english":
             assert page.switches[SHIP].text() == "Ship Telemetry"
     tab.deleteLater()
+
+
+def test_appearance_is_the_last_section(page):
+    assert [group.title_key for group in page.groups] == [
+        "overlay.shows_group", "overlay.alerts_group", "tabs.safe_citizen",
+        "config.appearance_group"]
 
 
 @pytest.mark.parametrize("name, choice, saved", [

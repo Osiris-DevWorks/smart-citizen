@@ -4788,7 +4788,7 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "Busca de itens"
+      "at": "Localizador de itens"
     },
     "section_commodity": {
       "ht": "",
@@ -5112,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "Nave"
+      "at": "Telemetria da nave"
     },
     "section_controls": {
       "ht": "",
@@ -5120,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "Jogador"
+      "at": "Telemetria do jogador"
     },
     "section_info": {
       "ht": "",
@@ -6894,7 +6894,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "Ative para usar na sobreposição as abas da visão no tablet, no lugar de Nave, Controles e Jogador."
+      "at": "Ative para usar na sobreposição as abas da visão no tablet, no lugar de Telemetria da nave, Controles e Telemetria do jogador."
     },
     "advanced_on": {
       "ht": "",
@@ -7062,7 +7062,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Ative para permitir que o Smart Citizen mostre a telemetria da nave e do jogador, para mais telemetria ative também \"Game Telemetry Debug Info\" nas Opções do jogo -> COMMS, FOIP, VR & HEAD TRACKING. O Smart Citizen lê a senha do seu perfil do jogo. Ele também adiciona três linhas ao user.cfg do jogo para ativar a telemetria, desligar remove essas linhas. Reinicie o Star Citizen depois de mudar. Ligar a telemetria ativa também as abas Nave, Jogador e Info."
+      "at": "Ative para permitir que o Smart Citizen mostre a telemetria da nave e do jogador, para mais telemetria ative também \"Game Telemetry Debug Info\" nas Opções do jogo -> COMMS, FOIP, VR & HEAD TRACKING. O Smart Citizen lê a senha do seu perfil do jogo. Ele também adiciona três linhas ao user.cfg do jogo para ativar a telemetria, desligar remove essas linhas. Reinicie o Star Citizen depois de mudar. Ligar a telemetria ativa também as abas Telemetria da nave, Telemetria do jogador e Info."
     },
     "game_controls": {
       "ht": "",

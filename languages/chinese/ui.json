@@ -4788,7 +4788,7 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "物品搜索"
+      "at": "物品查找"
     },
     "section_commodity": {
       "ht": "",
@@ -5112,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "舰船"
+      "at": "舰船遥测"
     },
     "section_controls": {
       "ht": "",
@@ -5120,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "玩家"
+      "at": "玩家遥测"
     },
     "section_info": {
       "ht": "",
@@ -6894,7 +6894,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "启用后，叠加层会使用平板视图的标签页，取代“舰船”、“控制”和“玩家”。"
+      "at": "启用后，叠加层会使用平板视图的标签页，取代“舰船遥测”、“控制”和“玩家遥测”。"
     },
     "advanced_on": {
       "ht": "",
@@ -7062,7 +7062,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "启用后，Smart Citizen 可以显示舰船和玩家遥测，如需更多遥测数据，还请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Debug Info”。Smart Citizen 会从你的游戏配置文件中读取口令。它还会在游戏的 user.cfg 中添加三行以启用遥测，关闭时会删除它们。更改设置后请重启 Star Citizen。打开遥测也会启用舰船、玩家和信息标签页。"
+      "at": "启用后，Smart Citizen 可以显示舰船和玩家遥测，如需更多遥测数据，还请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Debug Info”。Smart Citizen 会从你的游戏配置文件中读取口令。它还会在游戏的 user.cfg 中添加三行以启用遥测，关闭时会删除它们。更改设置后请重启 Star Citizen。打开遥测也会启用舰船遥测、玩家遥测和信息标签页。"
     },
     "game_controls": {
       "ht": "",

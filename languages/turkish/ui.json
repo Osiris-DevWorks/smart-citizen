@@ -4788,7 +4788,7 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "Eşya Arama"
+      "at": "Eşya Bulucu"
     },
     "section_commodity": {
       "ht": "",
@@ -5112,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "Gemi"
+      "at": "Gemi Telemetrisi"
     },
     "section_controls": {
       "ht": "",
@@ -5120,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "Oyuncu"
+      "at": "Oyuncu Telemetrisi"
     },
     "section_info": {
       "ht": "",
@@ -6894,7 +6894,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "Gemi, Kontroller ve Oyuncu yerine tablet görünümünün sekmelerini katmanda kullanmak için etkinleştirin."
+      "at": "Gemi Telemetrisi, Kontroller ve Oyuncu Telemetrisi yerine tablet görünümünün sekmelerini katmanda kullanmak için etkinleştirin."
     },
     "advanced_on": {
       "ht": "",
@@ -7062,7 +7062,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Smart Citizen'ın gemi ve oyuncu telemetrisini gösterebilmesi için etkinleştirin, daha fazla telemetri için oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Debug Info\" ayarını da etkinleştirin. Smart Citizen parolayı oyun profilinizden okur. Telemetriyi etkinleştirmek için oyunun user.cfg dosyasına üç satır da ekler, kapatınca bunlar kaldırılır. Ayarları değiştirdikten sonra Star Citizen'ı yeniden başlatın. Telemetriyi açmak Gemi, Oyuncu ve Bilgi sekmelerini de etkinleştirir."
+      "at": "Smart Citizen'ın gemi ve oyuncu telemetrisini gösterebilmesi için etkinleştirin, daha fazla telemetri için oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Debug Info\" ayarını da etkinleştirin. Smart Citizen parolayı oyun profilinizden okur. Telemetriyi etkinleştirmek için oyunun user.cfg dosyasına üç satır da ekler, kapatınca bunlar kaldırılır. Ayarları değiştirdikten sonra Star Citizen'ı yeniden başlatın. Telemetriyi açmak Gemi Telemetrisi, Oyuncu Telemetrisi ve Bilgi sekmelerini de etkinleştirir."
     },
     "game_controls": {
       "ht": "",

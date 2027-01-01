@@ -338,8 +338,8 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "4.1.0: Overlay: nearest shops in Item Search (#652)",
         "items": [
-            "Open Item Search with Enable game telemetry off and I'm at empty: Nearest is greyed, and the line under it says how to set where you are.",
-            "Set I'm at on the Commodity tab to Area 18, back to Item Search: the line says From ... Area 18, from I'm at. Click Nearest.",
+            "Open Item Finder with Enable game telemetry off and I'm at empty: Nearest is greyed, and the line under it says how to set where you are.",
+            "Set I'm at on the Commodity tab to Area 18, back to Item Finder: the line says From ... Area 18, from I'm at. Click Nearest.",
             "Search P8-SC and open it: one list, nearest first. Area 18 shops say Here, others show Gm a moment later. Restart the app: Nearest is still picked.",
             "With telemetry on in game, land at another city: the line says from the game, and the list reorders around the new place.",
             "Click Cheapest: the list goes back to star systems, cheapest first. Search a ship on Nearest: Buy and Rent each list nearest first.",
@@ -427,7 +427,8 @@ TEST_SECTIONS: list[dict] = [
         "title": "5.0.0: Settings tab in the overlay",
         "items": [
             "Tick Settings under Overlay drawer on the Overlay tab and start the overlay. A gear is the drawer's last tab.",
-            "Each tab there has the same name as on the Overlay tab, such as Item Finder and Ship Telemetry.",
+            "Each tab there has the same name as on the Overlay tab, such as Item Finder and Ship Telemetry. Point at the drawer's tabs: they say the same.",
+            "Safe Citizen is above Appearance, which is the last section.",
             "In Settings, turn a tab off and on. The drawer and the Overlay tab both follow at once.",
             "Change the theme, transparency, drawer position and scan text size there. Each applies at once.",
             "Turn every other tab off. The drawer stays, with only Settings.",
@@ -464,7 +465,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "5.0.0: Player-market prices in Item Search (#765)",
         "items": [
-            "With the overlay running and Item Search on, search NDB-30: it is listed as NDB-30 Repeater (player market) and opens to a Player market group.",
+            "With the overlay running and Item Finder on, search NDB-30: it is listed as NDB-30 Repeater (player market) and opens to a Player market group.",
             "The group shows an Average and a low to high range in amber, and Find on UEX under them.",
             "Hover the Player market group: the tooltip lists each quality tier with its price and its listings (or 30-day average).",
             "Click Find on UEX: your browser opens UEX's marketplace searched for that item.",

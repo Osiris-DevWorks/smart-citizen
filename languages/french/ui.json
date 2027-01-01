@@ -5112,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "Vaisseau"
+      "at": "Télémétrie du vaisseau"
     },
     "section_controls": {
       "ht": "",
@@ -5120,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "Joueur"
+      "at": "Télémétrie du joueur"
     },
     "section_info": {
       "ht": "",
@@ -6894,7 +6894,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "Activez ceci pour utiliser les onglets de la vue tablette dans la superposition, à la place de Vaisseau, Commandes et Joueur."
+      "at": "Activez ceci pour utiliser les onglets de la vue tablette dans la superposition, à la place de Télémétrie du vaisseau, Commandes et Télémétrie du joueur."
     },
     "advanced_on": {
       "ht": "",
@@ -7062,7 +7062,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Activez ceci pour que Smart Citizen affiche la télémétrie du vaisseau et du joueur, pour plus de télémétrie activez aussi « Game Telemetry Debug Info » dans les Options du jeu -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen lit la phrase secrète dans votre profil de jeu. Il ajoute aussi trois lignes au user.cfg du jeu pour activer la télémétrie, la désactiver les retire. Redémarrez Star Citizen après tout changement. Activer la télémétrie active aussi les onglets Vaisseau, Joueur et Infos."
+      "at": "Activez ceci pour que Smart Citizen affiche la télémétrie du vaisseau et du joueur, pour plus de télémétrie activez aussi « Game Telemetry Debug Info » dans les Options du jeu -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen lit la phrase secrète dans votre profil de jeu. Il ajoute aussi trois lignes au user.cfg du jeu pour activer la télémétrie, la désactiver les retire. Redémarrez Star Citizen après tout changement. Activer la télémétrie active aussi les onglets Télémétrie du vaisseau, Télémétrie du joueur et Infos."
     },
     "game_controls": {
       "ht": "",

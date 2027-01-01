@@ -189,8 +189,8 @@ class SettingsPage(QWidget):
         column = QVBoxLayout(content)
         column.setContentsMargins(0, 0, 4, 0)
         column.setSpacing(5)
-        self.groups = (self._features(), self._target_minerals(), self._appearance(),
-                       self._safe_citizen())
+        self.groups = (self._features(), self._target_minerals(), self._safe_citizen(),
+                       self._appearance())         # always the last
         for group in self.groups:
             column.addWidget(group)
         column.addStretch(1)

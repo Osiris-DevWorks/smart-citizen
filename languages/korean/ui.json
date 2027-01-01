@@ -4788,7 +4788,7 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "아이템 검색"
+      "at": "아이템 찾기"
     },
     "section_commodity": {
       "ht": "",
@@ -5112,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "함선"
+      "at": "함선 텔레메트리"
     },
     "section_controls": {
       "ht": "",
@@ -5120,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "플레이어"
+      "at": "플레이어 텔레메트리"
     },
     "section_info": {
       "ht": "",
@@ -6894,7 +6894,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "사용하도록 설정하면 함선, 조작, 플레이어 대신 태블릿 보기의 탭을 오버레이에서 사용할 수 있습니다."
+      "at": "사용하도록 설정하면 함선 텔레메트리, 조작, 플레이어 텔레메트리 대신 태블릿 보기의 탭을 오버레이에서 사용할 수 있습니다."
     },
     "advanced_on": {
       "ht": "",
@@ -7062,7 +7062,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "사용하도록 설정하면 Smart Citizen이 함선과 플레이어 텔레메트리를 표시할 수 있습니다. 더 많은 텔레메트리를 보려면 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Debug Info\"도 켜세요. Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 텔레메트리를 켜기 위해 게임의 user.cfg에 세 줄을 추가하며, 끄면 제거합니다. 설정을 바꾼 뒤에는 Star Citizen을 다시 시작하세요. 텔레메트리를 켜면 함선, 플레이어, 정보 탭도 켜집니다."
+      "at": "사용하도록 설정하면 Smart Citizen이 함선과 플레이어 텔레메트리를 표시할 수 있습니다. 더 많은 텔레메트리를 보려면 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Debug Info\"도 켜세요. Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 텔레메트리를 켜기 위해 게임의 user.cfg에 세 줄을 추가하며, 끄면 제거합니다. 설정을 바꾼 뒤에는 Star Citizen을 다시 시작하세요. 텔레메트리를 켜면 함선 텔레메트리, 플레이어 텔레메트리, 정보 탭도 켜집니다."
     },
     "game_controls": {
       "ht": "",

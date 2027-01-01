@@ -4788,7 +4788,7 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "Ricerca oggetti"
+      "at": "Cerca oggetti"
     },
     "section_commodity": {
       "ht": "",
@@ -5112,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "Nave"
+      "at": "Telemetria della nave"
     },
     "section_controls": {
       "ht": "",
@@ -5120,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "Giocatore"
+      "at": "Telemetria del giocatore"
     },
     "section_info": {
       "ht": "",
@@ -6894,7 +6894,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "Attivale per usare nell'overlay le schede della vista tablet, al posto di Nave, Comandi e Giocatore."
+      "at": "Attivale per usare nell'overlay le schede della vista tablet, al posto di Telemetria della nave, Comandi e Telemetria del giocatore."
     },
     "advanced_on": {
       "ht": "",
@@ -7062,7 +7062,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Attivala per permettere a Smart Citizen di mostrare la telemetria della nave e del giocatore, per altra telemetria attiva anche \"Game Telemetry Debug Info\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen legge la passphrase dal tuo profilo di gioco. Aggiunge anche tre righe allo user.cfg del gioco per attivare la telemetria, disattivandola vengono rimosse. Riavvia Star Citizen dopo ogni modifica. Attivare la telemetria attiva anche le schede Nave, Giocatore e Info."
+      "at": "Attivala per permettere a Smart Citizen di mostrare la telemetria della nave e del giocatore, per altra telemetria attiva anche \"Game Telemetry Debug Info\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen legge la passphrase dal tuo profilo di gioco. Aggiunge anche tre righe allo user.cfg del gioco per attivare la telemetria, disattivandola vengono rimosse. Riavvia Star Citizen dopo ogni modifica. Attivare la telemetria attiva anche le schede Telemetria della nave, Telemetria del giocatore e Info."
     },
     "game_controls": {
       "ht": "",

@@ -5112,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "艦船"
+      "at": "艦船遙測"
     },
     "section_controls": {
       "ht": "",
@@ -5120,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "玩家"
+      "at": "玩家遙測"
     },
     "section_info": {
       "ht": "",
@@ -6894,7 +6894,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "啟用後，疊加層會使用平板檢視的分頁，取代「艦船」、「控制」和「玩家」。"
+      "at": "啟用後，疊加層會使用平板檢視的分頁，取代「艦船遙測」、「控制」和「玩家遙測」。"
     },
     "advanced_on": {
       "ht": "",
@@ -7062,7 +7062,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "啟用後，Smart Citizen 可以顯示艦船和玩家遙測，如需更多遙測資料，還請在遊戲的選項 -> COMMS, FOIP, VR & HEAD TRACKING 中啟用「Game Telemetry Debug Info」。Smart Citizen 會從你的遊戲設定檔中讀取通關密語。它也會在遊戲的 user.cfg 中加入三行以啟用遙測，關閉時會刪除它們。變更設定後請重新啟動 Star Citizen。開啟遙測也會啟用艦船、玩家和資訊分頁。"
+      "at": "啟用後，Smart Citizen 可以顯示艦船和玩家遙測，如需更多遙測資料，還請在遊戲的選項 -> COMMS, FOIP, VR & HEAD TRACKING 中啟用「Game Telemetry Debug Info」。Smart Citizen 會從你的遊戲設定檔中讀取通關密語。它也會在遊戲的 user.cfg 中加入三行以啟用遙測，關閉時會刪除它們。變更設定後請重新啟動 Star Citizen。開啟遙測也會啟用艦船遙測、玩家遙測和資訊分頁。"
     },
     "game_controls": {
       "ht": "",

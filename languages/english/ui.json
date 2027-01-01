@@ -4551,7 +4551,7 @@
       "at": ""
     },
     "section_finder": {
-      "ht": "Item Search",
+      "ht": "Item Finder",
       "at": ""
     },
     "section_commodity": {
@@ -4875,7 +4875,7 @@
       "at": ""
     },
     "section_ship": {
-      "ht": "Ship",
+      "ht": "Ship Telemetry",
       "at": ""
     },
     "section_controls": {
@@ -4883,7 +4883,7 @@
       "at": ""
     },
     "section_player": {
-      "ht": "Player",
+      "ht": "Player Telemetry",
       "at": ""
     },
     "section_info": {
@@ -6657,7 +6657,7 @@
       "at": ""
     },
     "advanced_telemetry_hint": {
-      "ht": "Enable to use the tablet view's tabs on the overlay, in place of Ship, Controls and Player.",
+      "ht": "Enable to use the tablet view's tabs on the overlay, in place of Ship Telemetry, Controls and Player Telemetry.",
       "at": ""
     },
     "advanced_on": {
@@ -6825,7 +6825,7 @@
       "at": ""
     },
     "read_telemetry_hint": {
-      "ht": "Enable to allow Smart Citizen to display Ship and Player Telemetry, for more Telemetry also enable \"Game Telemetry Debug Info\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen reads the passphrase from your game profile. It also adds three lines to the game's user.cfg to enable telemetry, turning it off removes them. Restart Star Citizen after changing settings. Turning telemetry on enables the Ship, Player and Info tabs.",
+      "ht": "Enable to allow Smart Citizen to display Ship and Player Telemetry, for more Telemetry also enable \"Game Telemetry Debug Info\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen reads the passphrase from your game profile. It also adds three lines to the game's user.cfg to enable telemetry, turning it off removes them. Restart Star Citizen after changing settings. Turning telemetry on enables the Ship Telemetry, Player Telemetry and Info tabs.",
       "at": ""
     },
     "game_controls": {
