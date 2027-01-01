@@ -39,6 +39,7 @@ ADVANCED = AppSettings.UI_MODE_ADVANCED
 TABS = (
     ("tabs.overlay", "_overlay_tab_index", lambda w: w.overlay_tab),
     ("tabs.safe_citizen", "_safe_citizen_tab_index", lambda w: w.safe_citizen_tab),
+    ("tabs.citizen_guard", "_citizen_guard_tab_index", lambda w: w.citizen_guard_tab),
     ("tabs.enhancements", "_enhancements_tab_index", lambda w: w.enhancements_tab),
     ("tabs.blueprint_tracker", "_blueprint_tracker_tab_index",
      lambda w: w.blueprint_tracker_tab),

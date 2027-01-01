@@ -30,7 +30,7 @@ from src.gui.sco_preview import EARNED, PictureDrawer
 from src.gui.sco_scale import COLUMN_GAP, HALVES_GAP, DrawerTree, StripBox, TreeColumns
 from src.gui.sco_settings import SettingsPage
 from src.gui.sco_tablet import Snapshot
-from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF
+from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF, InfoSection
 from src.utils.earnings import EarningsSummary
 from src.utils.sco_scan_area import DEFAULT_AREA
 from src.utils.settings import AppSettings
@@ -45,10 +45,10 @@ LYING = ("top_left", "top_center", "top_right", "bottom_left", "bottom_center", 
 UPRIGHT = ("middle_left", "middle_right")
 SCREEN, TABS = QSize(1920, 1032), QSize(302, 22)
 # As narrow and as low as it gets (a narrow one needs more height), as it comes, and wide.
-SMALL = DrawerSize(corner_lies=True, lying_width=720, lying_height=10)
-LOW = DrawerSize(corner_lies=True, lying_height=10)
-USUAL = DrawerSize(corner_lies=True)
-WIDE = DrawerSize(corner_lies=True, lying_width=1800, lying_height=50)
+USUAL = DrawerSize(landscape=True)
+SMALL = replace(USUAL, lying_width=720, lying_height=10)
+LOW = replace(USUAL, lying_height=10)
+WIDE = replace(USUAL, lying_width=1800, lying_height=50)
 
 
 @pytest.fixture(autouse=True)
@@ -58,25 +58,19 @@ def _own_settings(tmp_profile, english_ui):
 
 # -- the settings and the sums ----------------------------------------------------------------
 
-def test_it_comes_at_the_center_and_not_in_the_corners():
-    """Each keeps what the player says, and it has a size of its own."""
-    def saved() -> list[bool]:
-        return [AppSettings.get_sco_landscape(spot) for spot in (*LYING, *UPRIGHT)]
-
-    assert saved() == [False, True, False] * 2 + [False] * 2
-    assert DrawerSize.saved() == DrawerSize() == DrawerSize(340, 70, 50, False, True, 960, 25)
-    AppSettings.set_sco_landscape("bottom_left", True)
-    assert saved() == [True] * 6 + [False] * 2
-    AppSettings.set_sco_landscape("top_center", False)
-    assert saved() == [True, False, True] * 2 + [False] * 2
+def test_it_is_off_until_the_player_ticks_it():
+    """Wherever the drawer docks. It has a size of its own."""
+    assert not AppSettings.get_sco_landscape()
+    assert DrawerSize.saved() == DrawerSize() == DrawerSize(340, 70, 50, False, 960, 25)
+    AppSettings.set_sco_landscape(True)
+    assert AppSettings.get_sco_landscape()
     AppSettings.set_sco_landscape_width(1111)
     AppSettings.set_sco_landscape_height(38)
-    assert DrawerSize.saved() == DrawerSize(340, 70, 50, True, False, 1120, 40)
+    assert DrawerSize.saved() == DrawerSize(340, 70, 50, True, 1120, 40)
     defaults = AppSettings.profile_default_values()
     assert [defaults[key] for key in (
-        AppSettings.SCO_LANDSCAPE, AppSettings.SCO_LANDSCAPE_CENTER,
-        AppSettings.SCO_LANDSCAPE_WIDTH, AppSettings.SCO_LANDSCAPE_HEIGHT)] == [
-            False, True, 960, 25]
+        AppSettings.SCO_LANDSCAPE, AppSettings.SCO_LANDSCAPE_WIDTH,
+        AppSettings.SCO_LANDSCAPE_HEIGHT)] == [False, 960, 25]
 
 
 @pytest.mark.parametrize("stored, height, width", [
@@ -89,25 +83,23 @@ def test_a_stored_size_reads_as_one_the_sliders_have(stored, height, width):
 
 
 def test_it_lies_along_the_top_and_the_bottom_alone():
-    corners, center = DrawerSize(corner_lies=True, center_lies=False), DrawerSize()
     spots = (*LYING, *UPRIGHT)
-    assert [corners.lies(spot) for spot in spots] == [True, False, True] * 2 + [False] * 2
-    assert [center.lies(spot) for spot in spots] == [False, True, False] * 2 + [False] * 2
-    assert [corners.edge(spot) for spot in spots] == [
-        *["top"] * 3, *["bottom"] * 3, "left", "right"]
-    assert [center.edge(spot) for spot in spots] == [
+    assert [USUAL.lies(spot) for spot in spots] == [True] * 6 + [False] * 2
+    assert [USUAL.edge(spot) for spot in spots] == [*["top"] * 3, *["bottom"] * 3, "left", "right"]
+    # Without it every place has the edge it always had.
+    assert not any(DrawerSize().lies(spot) for spot in spots)
+    assert [DrawerSize().edge(spot) for spot in spots] == [
         "left", "top", "right", "left", "bottom", "right", "left", "right"]
 
 
 @pytest.mark.parametrize("size, screen, panel", [
-    (DrawerSize(corner_lies=True), SCREEN, QSize(960, 258)),
-    (DrawerSize(corner_lies=True, lying_width=1400, lying_height=50), SCREEN, QSize(1400, 516)),
+    (USUAL, SCREEN, QSize(960, 258)),
+    (replace(USUAL, lying_width=1400, lying_height=50), SCREEN, QSize(1400, 516)),
     # Never too low for a page, which is higher in a narrow one, nor past the screen with its tabs.
     (LOW, SCREEN, QSize(960, LANDSCAPE_LEAST_HEIGHT)),
     (SMALL, SCREEN, QSize(720, NARROW_LANDSCAPE_LEAST_HEIGHT)),
     (LOW, QSize(940, 1032), QSize(940, NARROW_LANDSCAPE_LEAST_HEIGHT)),
-    (DrawerSize(corner_lies=True, lying_width=1400, lying_height=100), QSize(1280, 700),
-     QSize(1280, 678)),
+    (replace(USUAL, lying_width=1400, lying_height=100), QSize(1280, 700), QSize(1280, 678)),
 ])
 def test_how_large_the_panel_is(size, screen, panel):
     assert [size.panel(spot, screen, TABS) for spot in LYING] == [panel] * len(LYING)
@@ -156,7 +148,7 @@ def test_it_starts_at_its_corner_open_and_closed(drawer, spot):
 
 def test_the_settings_of_earnings_take_the_tiles_place(made, on_a_1080p_screen):  # noqa: F811
     drawer = made("english")
-    drawer.set_open_size(replace(LOW, center_lies=True))
+    drawer.set_open_size(LOW)
     drawer.set_position("bottom_center")
     show(drawer, "earnings", None)
     earnings = drawer.earnings
@@ -173,7 +165,7 @@ def test_the_settings_of_earnings_take_the_tiles_place(made, on_a_1080p_screen):
 
 def test_start_and_stop_take_the_same_room(made, on_a_1080p_screen):  # noqa: F811
     drawer = made("french")
-    drawer.set_open_size(replace(SMALL, center_lies=True))
+    drawer.set_open_size(SMALL)
     drawer.set_position("bottom_center")
     wide = []
     for figures in (EarningsSummary(), EARNED):
@@ -548,7 +540,7 @@ def test_every_tab_fits(made, on_a_1080p_screen, language, look, size):  # noqa:
 def test_a_loadout_with_three_lasers_fits_as_low_as_it_gets(
         made, mining_parts, on_a_1080p_screen, language, size):  # noqa: F811
     drawer = made(language)
-    drawer.set_open_size(replace(size, center_lies=True))
+    drawer.set_open_size(size)
     drawer.set_position("bottom_center")
     drawer.set_mining_parts(mining_parts)
     page, rock = show(drawer, MINERALS, "break"), drawer.break_section
@@ -646,9 +638,11 @@ def geometry(page: QWidget) -> dict:
 
 
 @pytest.mark.parametrize("size", [SMALL, LOW], ids=["small", "low"])
-def test_upright_again_nothing_has_moved(made, on_a_1080p_screen, size):  # noqa: F811
+def test_upright_again_nothing_has_moved(made, on_a_1080p_screen, size, monkeypatch):  # noqa: F811
     """Each tab as it was before, down to a list's columns, and the tablet view the same page
     all along."""
+    # Info's clocks may reach the next minute between two readings.
+    monkeypatch.setattr(InfoSection, "_fill_clock", lambda *_: None)
     drawer = made("english")
     fill(drawer)
     drawer.set_position("top_left")
@@ -709,10 +703,9 @@ def place(request, qapp):
     widget.deleteLater()
 
 
-def test_the_tick_is_the_one_for_where_it_docks(place):
+def test_one_tick_is_for_every_place_it_can_lie(place):
     said = []
-    place.said.connect(lambda: said.append(
-        AppSettings.get_sco_landscape(AppSettings.get_sco_drawer_position())))
+    place.said.connect(lambda: said.append(AppSettings.get_sco_landscape()))
     assert not place.tick.isEnabled() and not place.tick.isChecked()    # it comes at middle right
     assert place.tick.text() == "Landscape"
 
@@ -725,15 +718,17 @@ def test_the_tick_is_the_one_for_where_it_docks(place):
             found.append(place.tick.isChecked())
         return found
 
-    assert shown() == [False, True, False] * 2
+    assert shown() == [False] * 6
     said.clear()
     place.tick.setChecked(True)                                         # at the bottom right
     assert said == [True] and shown() == [True] * 6
+    # At the middle of a side it stays upright, and greyed out as it was ticked.
+    place.move_to("middle_left")
+    assert not place.tick.isEnabled() and place.tick.isChecked()
+    assert not DrawerSize.saved().lies("middle_left")
     place.move_to("top_center")
     place.tick.setChecked(False)
-    assert shown() == [True, False, True] * 2
-    place.move_to("middle_left")
-    assert not place.tick.isEnabled() and not place.tick.isChecked()
+    assert shown() == [False] * 6
 
 
 def test_the_sliders_and_reset_are_for_the_drawer_as_it_stands(place):
@@ -749,18 +744,19 @@ def test_the_sliders_and_reset_are_for_the_drawer_as_it_stands(place):
     assert shown() == ((10, 100, 25), (720, 1800, 960)) and not controls.reset.isEnabled()
     controls.height.setValue(40)
     controls.width.setValue(1200)
-    assert DrawerSize.saved() == controls.size() == DrawerSize(340, 70, 50, True, True, 1200, 40)
+    assert DrawerSize.saved() == controls.size() == DrawerSize(340, 70, 50, True, 1200, 40)
     place.move_to("middle_left")
     assert shown() == ((25, 100, 70), (280, 680, 340))
     controls.width.setValue(500)
     place.move_to("bottom_center")
     assert shown() == ((10, 100, 40), (720, 1800, 1200))
     controls.reset.click()
-    assert DrawerSize.saved() == DrawerSize(500, 70, 50, True, True, 960, 25)
+    assert DrawerSize.saved() == DrawerSize(500, 70, 50, True, 960, 25)
 
 
 def test_no_size_beside_the_sliders_is_cut_off(windows_font, place):  # noqa: F811
     place.move_to("top_center")
+    place.tick.setChecked(True)
     place.resize(1500, 900)
     place.show()
     controls = place.size_controls
@@ -788,8 +784,7 @@ def test_the_tab_greys_it_out_without_the_drawer(qapp):
 def test_the_picture_shows_it_where_it_docks(qapp, spot):
     picture, real = ScreenPicture(), PictureDrawer()
     picture.show_settings(position=spot, opacity=70, size="medium", area=DEFAULT_AREA,
-                          tabs=(MINERALS,), decoder=True, drawer=True, drawer_size=DrawerSize(
-                              corner_lies=True))
+                          tabs=(MINERALS,), decoder=True, drawer=True, drawer_size=USUAL)
     assert picture.wants_real()                                 # no hand draws that one
     picture.real = real
     drawn = picture._real_drawer(drawer_edge(spot, True), 1080).deviceIndependentSize().toSize()

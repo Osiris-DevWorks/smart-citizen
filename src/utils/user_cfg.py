@@ -190,3 +190,40 @@ def set_telemetry_in_installed_channels(enabled: bool, install_root: str | Path 
         if not set_telemetry_lines(path, enabled):
             failed.append(path)
     return failed
+
+
+def set_cfg_value(user_cfg_path: str | Path, key: str, value: str) -> bool:
+    """Set one console variable in a user.cfg (Citizen Guard's Fix and Turn
+    off, 5.0.0): every line that sets *key*, in any spelling, gives way to one
+    ``key = value`` line at the end; the player's other lines stay. Makes the
+    file when it is missing. True when the file now says so, False (logged at
+    WARNING) when it could not be read or written."""
+    path = Path(user_cfg_path)
+    pattern = _cfg_key_re(key)
+    try:
+        content = path.read_text(encoding="utf-8", errors="replace") if path.exists() else ""
+        kept = [line for line in content.splitlines() if not pattern.match(line)]
+        while kept and not kept[-1].strip():
+            kept.pop()
+        kept.append(f"{key} = {value}")
+        new = "\n".join(kept) + "\n"
+        if new != content:
+            path.write_text(new, encoding="utf-8")
+            logger.info("Set %s = %s in %s", key, value, path)
+        return True
+    except OSError as error:
+        logger.warning("Could not set %s in %s: %s", key, path, error)
+        return False
+
+
+def set_cfg_value_in_installed_channels(key: str, value: str,
+                                        install_root: str | Path | None = None) -> list[Path]:
+    """``set_cfg_value`` in every installed channel's user.cfg; the files it
+    could not change."""
+    from src.utils.install_scanner import channel_dirs
+
+    root = install_root if install_root is not None else AppSettings.get_sc_install_root()
+    if not root:
+        return []
+    return [channel_dir / USER_CFG_FILE for channel_dir in channel_dirs(Path(root))
+            if not set_cfg_value(channel_dir / USER_CFG_FILE, key, value)]

@@ -10,6 +10,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import pyqtSignal, QEvent, QTimer
 
+from src.gui.features_box import FeaturesBox
 from src.gui.tab_pieces import (
     BUSY, GOOD, MISSING, WAITING, WARNING_COLOR, RowBox, RowLabel, RowPicker, RowTick,
     StatusCard, row_about, row_button, row_name, shade, style_card_button, wrapped_tip,
@@ -101,6 +102,8 @@ class ConfigTab(QWidget):
     # setting is saved. Apply would write another file then, so MainWindow
     # lights its button up again: a green one is disabled.
     include_new_changed = pyqtSignal()
+    # A Features switch the player turned on or off (name, on); already saved.
+    feature_toggled = pyqtSignal(str, bool)
 
     def __init__(self):
         super().__init__()
@@ -129,6 +132,11 @@ class ConfigTab(QWidget):
         self._page.setContentsMargins(16, 12, 16, 10)
         self._page.setSpacing(8)
         self._page.addWidget(self._build_card())
+        # Which parts of the app are on (5.0.0): off hides a tab and stops
+        # its work, and keeps its data.
+        self.features_box = FeaturesBox()
+        self.features_box.toggled.connect(self.feature_toggled.emit)
+        self._page.addWidget(self.features_box)
         # Side by side, or under each other where the window is too narrow
         # for both (_arrange).
         self._columns = QBoxLayout(QBoxLayout.Direction.LeftToRight)
@@ -458,7 +466,8 @@ class ConfigTab(QWidget):
                 control.setMinimumSize(width, height)
 
     def _boxes(self) -> tuple:
-        return (self._loc_group, self._tools_group, self._sc_tools_group, self._appearance_group,
+        return (self.features_box, self._loc_group, self._tools_group, self._sc_tools_group,
+                self._appearance_group,
                 self._backup_group, self._smart_sync_group, self._data_group)
 
     def refresh_styles(self) -> None:
@@ -480,6 +489,7 @@ class ConfigTab(QWidget):
                 (self._backup_group, "backup"), (self._smart_sync_group, "smart_sync"),
                 (self._data_group, "data")):
             box.setTitle(tr(f"config.{name}_group"))
+        self.features_box.retranslate_ui()
         for name, label in self._abouts.items():
             label.setText(tr(f"config.{name}_about"))
         for widget, key in (

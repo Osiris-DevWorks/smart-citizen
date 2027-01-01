@@ -68,7 +68,7 @@ def export_owned_blueprints_csv(owned: "set[str]", blueprint_meta: dict) -> str:
 
 
 def parse_import_names(
-    path: "str | Path", enclosings=None
+    path: "str | Path", enclosings=None, written=None
 ) -> "set[str]":
     """Return the normalized item names listed in a JSON or CSV import file.
 
@@ -83,17 +83,18 @@ def parse_import_names(
     ``enclosings`` is forwarded to ``normalize_item_name`` (#352) -- the set
     of (open, close) Tag Builder delimiter pairs to recognize. Defaults to
     Square only when omitted, matching this function's original behavior.
+    ``written`` goes there too: an export names each blueprint as it was shown.
     """
     path = Path(path)
     suffix = path.suffix.lower()
     if suffix == ".json":
-        return _parse_import_names_json(path, enclosings)
+        return _parse_import_names_json(path, enclosings, written)
     if suffix == ".csv":
-        return _parse_import_names_csv(path, enclosings)
+        return _parse_import_names_csv(path, enclosings, written)
     raise InvalidImportFileError(f"Unsupported file type: {suffix or '(none)'}")
 
 
-def _parse_import_names_json(path: Path, enclosings=None) -> "set[str]":
+def _parse_import_names_json(path: Path, enclosings=None, written=None) -> "set[str]":
     try:
         with path.open("r", encoding="utf-8") as f:
             data = json.load(f)
@@ -106,13 +107,13 @@ def _parse_import_names_json(path: Path, enclosings=None) -> "set[str]":
     for entry in blueprints:
         if not isinstance(entry, dict):
             continue
-        nm = normalize_item_name(str(entry.get("name") or ""), enclosings)
+        nm = normalize_item_name(str(entry.get("name") or ""), enclosings, written=written)
         if nm:
             names.add(nm)
     return names
 
 
-def _parse_import_names_csv(path: Path, enclosings=None) -> "set[str]":
+def _parse_import_names_csv(path: Path, enclosings=None, written=None) -> "set[str]":
     try:
         with path.open("r", encoding="utf-8-sig", newline="") as f:
             reader = csv.DictReader(f)
@@ -120,7 +121,7 @@ def _parse_import_names_csv(path: Path, enclosings=None) -> "set[str]":
                 raise InvalidImportFileError('CSV file has no "name" column')
             names: set[str] = set()
             for row in reader:
-                nm = normalize_item_name(row.get("name") or "", enclosings)
+                nm = normalize_item_name(row.get("name") or "", enclosings, written=written)
                 if nm:
                     names.add(nm)
     except (OSError, UnicodeDecodeError) as e:
@@ -129,7 +130,7 @@ def _parse_import_names_csv(path: Path, enclosings=None) -> "set[str]":
 
 
 def match_import_names(
-    imported: "set[str]", known: "set[str]", catalogue=None, enclosings=None
+    imported: "set[str]", known: "set[str]", catalogue=None, enclosings=None, written=None
 ) -> "tuple[set[str], set[str]]":
     """Split *imported* into (matched, unmatched) against *known* item names.
 
@@ -155,26 +156,25 @@ def match_import_names(
     to recover a foreign-editor-decorated import name (#372) the same way a
     log scan or ``MainWindow._repair_foreign_owned_names`` would, e.g. an
     exported owned set from before upgrading that still reads
-    ``"Ind/1/B Colossus"``. A name only counts as recovered when it resolves
-    into something *known* actually has right now -- if the resolved real
-    name isn't currently Blueprint-Tracker-eligible either (rotated out of
-    every mission's reward pool, say), there is nothing to mark it owned
-    against, so it correctly stays unmatched rather than being force-fit.
-    Omitting ``catalogue`` skips recovery entirely (the original behavior).
-    ``enclosings`` is forwarded to ``normalize_item_name`` (#352), same
-    default as :func:`parse_import_names`.
+    ``"Ind/1/B Colossus"``. A real item that no mission gives any more is
+    matched as well, by its name there: the player still owns it, and the
+    Blueprint Tracker lists it under Not counted (#766). Omitting
+    ``catalogue`` skips both (the original behavior).
+    ``enclosings`` and ``written`` are forwarded to ``normalize_item_name``
+    (#352), same default as :func:`parse_import_names`.
     """
     known_by_normalized: dict = {}
     for name in known:
-        known_by_normalized.setdefault(normalize_item_name(name, enclosings), name)
+        known_by_normalized.setdefault(
+            normalize_item_name(name, enclosings, written=written), name)
     matched: set = set()
     unmatched: set = set()
     for nm in imported:
         hit = known_by_normalized.get(nm)
         if hit is None and catalogue:
-            real = resolve_against_catalogue(nm, catalogue)
+            real = nm if nm in catalogue else resolve_against_catalogue(nm, catalogue)
             if real is not None:
-                hit = known_by_normalized.get(real)
+                hit = known_by_normalized.get(real, real)
         if hit is not None:
             matched.add(hit)
         else:

@@ -7,6 +7,8 @@ from __future__ import annotations
 
 import json
 
+import pytest
+
 from src.utils import uex_commodities as uc
 
 NOW = 1_800_000_000.0
@@ -125,6 +127,23 @@ def test_a_failed_fetch_keeps_the_old_cache(tmp_path):
                                          now=NOW + uc.MAX_AGE_S + 1)
     assert data is not None and data.commodities == {7: "Laranite"}
     assert "offline" in error
+
+
+@pytest.mark.parametrize("sent", [0, 3])
+def test_asked_to_stop_it_sends_no_further_request_and_keeps_the_cache(tmp_path, caplog, sent):
+    """Before the first request, and after the last."""
+    path = tmp_path / uc.COMMODITY_CACHE_FILE
+    answers = {uc.TERMINALS_URL: _ok(TERMINALS), uc.PRICES_URL: _ok(PRICES),
+               uc.VEHICLES_URL: _ok(VEHICLES)}
+    uc.load_commodity_data(path, _opener(answers), now=NOW)
+    before, opener = path.read_bytes(), _opener(answers)
+    caplog.clear()
+    data, error = uc.load_commodity_data(path, opener, force=True, now=NOW + 1,
+                                         should_stop=lambda: len(opener.calls) >= sent)
+    assert len(opener.calls) == sent
+    assert (data.fetched_at, error) == (NOW, "")
+    assert path.read_bytes() == before and list(tmp_path.iterdir()) == [path]
+    assert caplog.records == []     # nothing failed
 
 
 def test_no_cache_and_no_network_gives_none(tmp_path):

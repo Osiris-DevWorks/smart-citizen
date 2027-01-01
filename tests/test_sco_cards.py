@@ -149,7 +149,7 @@ def test_the_gear_opens_its_list_in_the_tab_and_beside_it_in_landscape(drawer):
     gear.click()
     assert not gear.isChecked() and not ship._picks.isVisible()
     gear.click()
-    drawer.set_open_size(DrawerSize(center_lies=True))
+    drawer.set_open_size(DrawerSize(landscape=True))
     drawer.set_position("top_center")
     settle()
     assert not gear.isChecked() and not ship._picks.isVisible()

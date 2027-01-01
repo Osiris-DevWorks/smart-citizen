@@ -63,7 +63,9 @@ class VoicePlayer(QObject):
         super().__init__(parent)
         if play is None:
             from src.gui.sco_overlay import play_sound_file
-            play = play_sound_file
+
+            def play(path: str) -> bool:
+                return play_sound_file(path, self.volume)
         self._play = play
         self._queue: list[tuple[str, list[str]]] = []
         self._playing: Optional[str] = None
@@ -71,6 +73,7 @@ class VoicePlayer(QObject):
         self._timer.setSingleShot(True)
         self._timer.timeout.connect(self._ended)
         self.voice = sc.VOICE_DEFAULT
+        self.volume = sc.VOLUME_DEFAULT          # percent, the Volume slider
 
     def clips(self, line: str) -> list[str]:
         """The files to play for *line* in this voice: the beep first for
@@ -197,7 +200,10 @@ class SafeCitizen(QObject):
 
     @property
     def on(self) -> bool:
-        return AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON)
+        # The Features switch turns the whole of it off, and its own on/off
+        # is kept for when it comes back.
+        return (AppSettings.get_feature_on(AppSettings.FEATURE_SAFE_CITIZEN)
+                and AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON))
 
     @staticmethod
     def switch(key: str) -> bool:
@@ -206,6 +212,7 @@ class SafeCitizen(QObject):
     def reload_settings(self) -> None:
         self.watch.set_settings(AppSettings.get_safe_citizen_alerts())
         self.player.voice = AppSettings.get_safe_citizen_voice()
+        self.player.volume = AppSettings.get_safe_citizen_volume()
         if not self.on:
             self.player.stop()
             self.watch.reset()
@@ -260,7 +267,8 @@ class SafeCitizen(QObject):
     def interdiction_seen(self) -> None:
         """The warning box showed the interdiction warning
         (``interdiction_watch.WarningWatch``)."""
-        if self.on and self.switch(AppSettings.SAFE_CITIZEN_WATCH) and not self.escape.active:
+        if (self.on and self.switch(AppSettings.SAFE_CITIZEN_WATCH) and not self.escape.active
+                and sc.heard_in(INTERDICTION, self._crew_role())):
             self._start(test=False)
 
     def test_alert(self) -> None:
@@ -324,11 +332,17 @@ class SafeCitizen(QObject):
         else:
             self.watch.spoken(alert, ended_at)
 
+    def _crew_role(self):
+        """The player's crew role now, None when the game sends none."""
+        player = self._snapshot.player if self._snapshot is not None else None
+        return player.crew_role if player is not None else None
+
     def _speak_interdiction(self, now: float) -> None:
         """"Interdiction. Act now." until the steps are done."""
         view = self.escape.view(now)
         speaking = (view.active and view.current is not None
-                    and AppSettings.get_safe_citizen_alert_on(INTERDICTION))
+                    and AppSettings.get_safe_citizen_alert_on(INTERDICTION)
+                    and sc.heard_in(INTERDICTION, self._crew_role()))
         if not speaking:
             self._interdiction_due = None
             return
