@@ -34,6 +34,7 @@ jobs:
     permissions:
       contents: read
       pull-requests: write
+      statuses: write
       issues: read
       id-token: write
       actions: read
@@ -81,6 +82,13 @@ jobs:
             echo "PROMPT_END"
           } >> "$GITHUB_OUTPUT"
 
+      - name: Read the latest release
+        # For pipeline rule 9's grilled check; the review itself cannot call gh api.
+        id: latest
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: echo "tag=$(gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name)" >> "$GITHUB_OUTPUT"
+
       - name: Run Claude Code Review
         uses: anthropics/claude-code-action@v1
         with:
@@ -89,10 +97,25 @@ jobs:
             REPO: ${{ github.repository }}
             PR NUMBER: ${{ github.event.pull_request.number }}
             BASE BRANCH: ${{ github.event.pull_request.base.ref }}
+            LATEST RELEASE: ${{ steps.latest.outputs.tag }}
 
             ${{ steps.prompt.outputs.text }}
           claude_args: >-
             --allowedTools "Read,Glob,Grep,mcp__github_inline_comment__create_inline_comment,Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh issue view:*),Bash(git diff:*),Bash(git log:*),Bash(git show:*),Bash(git worktree:*),Bash(grep:*),Bash(python -m pytest:*),Bash(python -m flake8:*),Bash(python -m black --check:*),Bash(python scripts/mutation/mutate.py:*)"
+
+      - name: Mark the PR reviewed
+        # Pipeline rule 10: no PR merges without the reviewed label. Only a
+        # review that ran to the end adds it.
+        if: success()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+        run: |
+          gh pr edit "$PR" --repo "${{ github.repository }}" --add-label reviewed
+          # A label added with this token starts no reviewed-label.yml run,
+          # so post its status here.
+          gh api "repos/${{ github.repository }}/statuses/$SHA" -f state=success -f context="Reviewed label" -f description="Reviewed"
 
       - name: Take the claude-review label off
         # So adding it again starts another review.

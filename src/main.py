@@ -28,6 +28,7 @@ if getattr(sys, "frozen", False):
 
 from PyQt6.QtWidgets import QApplication
 
+from src.gui.eula_dialog import ensure_eula_accepted
 from src.gui.main_window import MainWindow
 from src.gui.theme import apply_theme, load_application_fonts
 from src.gui.tray import bring_back_hidden_copy, instance_name
@@ -206,6 +207,10 @@ def main():
     app = QApplication(sys.argv)
     load_application_fonts()
     apply_theme(app, AppSettings.get_theme())
+    # 4.1.1: the licence agreement comes before anything else is shown.
+    if not ensure_eula_accepted():
+        logger.info("EULA declined; closing")
+        sys.exit(0)
     window = MainWindow(installer_data_move=installer_data_move)
     window.show()
 

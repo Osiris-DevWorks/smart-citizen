@@ -637,6 +637,8 @@ def _second_start(spec_file: str) -> None:
 
     # Never the real name, so a real Smart Citizen in this PC's tray stays put.
     app_main.instance_name = lambda: spec["name"]
+    # The licence agreement would wait for a click this test never makes.
+    app_main.ensure_eula_accepted = lambda: True
 
     class WouldOpen:
         def __init__(self, *args, **kwargs):

@@ -127,6 +127,10 @@
     "safe_citizen": {
       "ht": "",
       "at": "Safe Citizen"
+    },
+    "citizen_guard": {
+      "ht": "",
+      "at": "Citizen Guard"
     }
   },
   "toolbar": {
@@ -153,6 +157,14 @@
     "help_btn": {
       "ht": "",
       "at": "Aiuto"
+    },
+    "video_btn": {
+      "ht": "",
+      "at": "Video"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "Guarda su YouTube la video guida di Karolinger su Smart Citizen"
     },
     "tutorial_btn": {
       "ht": "",
@@ -1964,6 +1976,58 @@
       "ht": "",
       "at": "I tuoi tag [Owned] non sono ancora nel gioco. Clicca su {button}."
     },
+    "not_counted": {
+      "ht": "",
+      "at": "Non contati: {count}."
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "Non contati: {count}, nomi non riconosciuti: {unknown}."
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "Mostrali"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "Blueprint posseduti non contati"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "Al momento non ottenibili da nessuna missione"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "Nessuna missione dà questi blueprint in questa versione del gioco. Li possiedi ancora."
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "Nomi non riconosciuti"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "Nessun oggetto del gioco ha questi nomi. Di solito vengono da log scritti mentre era in uso un'altra lingua o un altro file di testo, come StarStrings, oppure da un oggetto rinominato da CIG. Se sai di quale blueprint si tratta, segnalo tu come posseduto e rimuovi il nome qui."
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "Rimuovi dai posseduti"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "Nomi nei tuoi log che non corrispondono a nessun oggetto del gioco: {count}. Sono nella tua lista Posseduti ma non vengono contati. Fai clic su Mostrali in alto nella scheda Tracker blueprint."
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "Mostra i nomi"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "Nascondi i nomi"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "Scansione automatica: {count} nomi nei tuoi log non corrispondono a nessun oggetto del gioco, vedi la scheda Tracker blueprint"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}: {count}"
@@ -2082,7 +2146,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "Nessuno dei {count} blueprint in questo file è attualmente tracciato da Smart Citizen, quindi non è stato importato nulla."
+      "at": "Smart Citizen non riconosce nessuno dei {count} nomi di blueprint in questo file, quindi non è stato importato nulla."
     },
     "owned_added_singular": {
       "ht": "",
@@ -2092,9 +2156,13 @@
       "ht": "",
       "at": "{count} blueprint aggiunti alla tua lista Posseduti. Mostreranno il tag [Owned] ovunque compaiano tra le ricompense blueprint di una missione."
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "Al momento non ottenibili da nessuna missione: {count}. Sono nella tua lista Posseduti ma non vengono contati. Fai clic su Mostrali in alto nella scheda Tracker blueprint."
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "{skipped} altri nel file non sono attualmente tracciati da Smart Citizen e sono stati ignorati."
+      "at": "Nomi nel file che Smart Citizen non riconosce: {skipped}. Sono stati ignorati."
     },
     "show_skipped_btn": {
       "ht": "",
@@ -3783,11 +3851,11 @@
       },
       "description": {
         "ht": "",
-        "at": "Il logo Karolinger Guides in fondo alla finestra apre le guide di Smart Citizen su Karolinger Guides. Questo è tutto ciò che ti serve per iniziare — buona fortuna, cittadino."
+        "at": "Il logo Karolinger Guides in fondo alla finestra apre le guide di Smart Citizen su Karolinger Guides. Karolinger ha anche fatto un video che ti accompagna in Smart Citizen. Questo è tutto ciò che ti serve per iniziare — buona fortuna, cittadino."
       },
       "link_text": {
         "ht": "",
-        "at": "Apri Karolinger Guides"
+        "at": "Guarda la video guida"
       }
     }
   },
@@ -7392,6 +7460,14 @@
       "ht": "",
       "at": "Riproduce una volta l'avviso di interdizione con questa voce."
     },
+    "volume": {
+      "ht": "",
+      "at": "Volume"
+    },
+    "volume_about": {
+      "ht": "",
+      "at": "Il volume della voce, oltre al volume di Windows"
+    },
     "alert_interdiction": {
       "ht": "",
       "at": "Interdizione"
@@ -7659,6 +7735,640 @@
     "action_failed": {
       "ht": "",
       "at": "Il gioco non è riuscito a farlo."
+    }
+  },
+  "citizen_guard": {
+    "title_on": {
+      "ht": "",
+      "at": "Citizen Guard è attivo"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Citizen Guard è disattivato"
+    },
+    "status_off": {
+      "ht": "",
+      "at": "Controlla modifiche e azioni che non hai fatto tu. Attiva qui sotto quello che vuoi."
+    },
+    "status_on": {
+      "ht": "",
+      "at": "Controlla le impostazioni di telemetria del gioco e cosa vi si collega. {count} incidenti salvati."
+    },
+    "status_warning": {
+      "ht": "",
+      "at": "Qualcosa qui sotto va controllato. {count} incidenti salvati."
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "Controlla le tue impostazioni. Il controllo tasti e la morte impossibile richiedono «{switch}» nella scheda {tab}."
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "Attiva"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "Disattiva"
+    },
+    "incidents_button": {
+      "ht": "",
+      "at": "Incidenti ({count})"
+    },
+    "settings_group": {
+      "ht": "",
+      "at": "Impostazioni del gioco e connessioni"
+    },
+    "game_group": {
+      "ht": "",
+      "at": "In gioco"
+    },
+    "evidence_group": {
+      "ht": "",
+      "at": "Prove"
+    },
+    "exposure": {
+      "ht": "",
+      "at": "Controllo esposizione"
+    },
+    "exposure_about": {
+      "ht": "",
+      "at": "Avvisa di impostazioni di telemetria rischiose, e quando qualcos'altro le cambia"
+    },
+    "connections": {
+      "ht": "",
+      "at": "Controllo connessioni"
+    },
+    "connections_about": {
+      "ht": "",
+      "at": "Avvisa quando un programma di cui non ti fidi si collega al gioco"
+    },
+    "key_check": {
+      "ht": "",
+      "at": "Controllo tasti"
+    },
+    "key_check_about": {
+      "ht": "",
+      "at": "Registra un'autodistruzione, un'espulsione o uno spegnimento che non hai premuto"
+    },
+    "impossible_death": {
+      "ht": "",
+      "at": "Morte impossibile"
+    },
+    "impossible_death_about": {
+      "ht": "",
+      "at": "La salva quando muori o perdi la nave in piena salute, senza danni visti"
+    },
+    "save_clip": {
+      "ht": "",
+      "at": "Salva clip"
+    },
+    "save_clip_about": {
+      "ht": "",
+      "at": "Tiene gli ultimi secondi dello schermo, salvati col suo tasto e con ogni incidente"
+    },
+    "incidents": {
+      "ht": "",
+      "at": "Incidenti"
+    },
+    "incidents_about": {
+      "ht": "",
+      "at": "Ciò che è stato trovato, con clip e telemetria, pronto da inviare al supporto CIG"
+    },
+    "folder": {
+      "ht": "",
+      "at": "Cartella incidenti"
+    },
+    "folder_about": {
+      "ht": "",
+      "at": "{folder}. Vengono tenuti i {count} più recenti"
+    },
+    "fix": {
+      "ht": "",
+      "at": "Correggi"
+    },
+    "fix_hint": {
+      "ht": "",
+      "at": "Imposta l'accesso ai servizi locali su Solo locale, così nient'altro nella tua rete raggiunge la telemetria del gioco"
+    },
+    "programs": {
+      "ht": "",
+      "at": "Programmi"
+    },
+    "open": {
+      "ht": "",
+      "at": "Apri"
+    },
+    "open_count": {
+      "ht": "",
+      "at": "Apri ({count})"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds} s"
+    },
+    "hotkey_hint": {
+      "ht": "",
+      "at": "Fai clic, poi premi i tasti che salvano gli ultimi secondi dello schermo come clip"
+    },
+    "footer": {
+      "ht": "",
+      "at": "Segnali da controllare, non prove: bug, lag e i tuoi strumenti possono sembrare uguali. Smart Citizen non invia mai nulla da nessuna parte: scegli tu cosa allegare a un ticket."
+    },
+    "warn_external": {
+      "ht": "",
+      "at": "L'accesso ai servizi locali è su Esterno: qualsiasi cosa nella tua rete può raggiungere la telemetria del gioco. Premi Correggi."
+    },
+    "warn_actions": {
+      "ht": "",
+      "at": "Le azioni di telemetria del gioco sono attive e niente di ciò che usi ne ha bisogno."
+    },
+    "warn_weak": {
+      "ht": "",
+      "at": "La tua passphrase di telemetria è facile da indovinare. Premi Rigenera in Opzioni > Comms, FOIP, VR & Head Tracking nel gioco."
+    },
+    "warn_tamper": {
+      "ht": "",
+      "at": "{setting} è stato attivato in {channel}, non da Smart Citizen."
+    },
+    "turn_off_link": {
+      "ht": "",
+      "at": "Disattiva…"
+    },
+    "it_was_me": {
+      "ht": "",
+      "at": "Sono stato io"
+    },
+    "setting_actions": {
+      "ht": "",
+      "at": "Azioni di telemetria del gioco"
+    },
+    "setting_external": {
+      "ht": "",
+      "at": "Accesso ai servizi locali: Esterno"
+    },
+    "understand_title": {
+      "ht": "",
+      "at": "Prima di attivare Citizen Guard"
+    },
+    "understand_intro": {
+      "ht": "",
+      "at": "Citizen Guard cerca segni che qualcosa che non sei tu abbia usato la telemetria del gioco. Leggi prima questo."
+    },
+    "understand_wrong": {
+      "ht": "",
+      "at": "Può sbagliare"
+    },
+    "understand_wrong_about": {
+      "ht": "",
+      "at": "Bug del gioco, problemi del server, lag e i tuoi strumenti possono sembrare proprio ciò che controlla."
+    },
+    "understand_verdict": {
+      "ht": "",
+      "at": "Non è un verdetto"
+    },
+    "understand_verdict_about": {
+      "ht": "",
+      "at": "Un incidente è qualcosa da controllare, non la prova che qualcuno ti ha attaccato."
+    },
+    "understand_guarantee": {
+      "ht": "",
+      "at": "Nessuna garanzia"
+    },
+    "understand_guarantee_about": {
+      "ht": "",
+      "at": "Non può vedere né fermare tutto. Tieni al sicuro la passphrase e usa solo strumenti di fiducia."
+    },
+    "understand_call": {
+      "ht": "",
+      "at": "Decidi tu"
+    },
+    "understand_call_about": {
+      "ht": "",
+      "at": "Smart Citizen non invia mai nulla da nessuna parte. Decidi tu cosa inviare, se vuoi, al supporto CIG."
+    },
+    "understand_ok": {
+      "ht": "",
+      "at": "Ho capito"
+    },
+    "cancel": {
+      "ht": "",
+      "at": "Annulla"
+    },
+    "close": {
+      "ht": "",
+      "at": "Chiudi"
+    },
+    "fix_title": {
+      "ht": "",
+      "at": "Correggi: Solo locale"
+    },
+    "actions_title": {
+      "ht": "",
+      "at": "Disattiva le azioni di telemetria del gioco"
+    },
+    "change_sets": {
+      "ht": "",
+      "at": "Cambia"
+    },
+    "change_protects": {
+      "ht": "",
+      "at": "Protegge"
+    },
+    "change_keeps": {
+      "ht": "",
+      "at": "Continua a funzionare"
+    },
+    "change_stops": {
+      "ht": "",
+      "at": "Smette"
+    },
+    "change_when": {
+      "ht": "",
+      "at": "Quando"
+    },
+    "change_undo": {
+      "ht": "",
+      "at": "Annulla"
+    },
+    "fix_sets": {
+      "ht": "",
+      "at": "Porta l'accesso ai servizi locali da Esterno a Solo locale (grpc.client.server.external = 0 in user.cfg)."
+    },
+    "fix_protects": {
+      "ht": "",
+      "at": "Nessun altro nella tua rete può leggere la tua telemetria, vedere la passphrase o premere i tuoi comandi."
+    },
+    "fix_keeps": {
+      "ht": "",
+      "at": "Tutto su questo PC: Smart Citizen, StarDeck e altri strumenti su questo computer."
+    },
+    "fix_stops": {
+      "ht": "",
+      "at": "Solo uno strumento su un altro dispositivo, come un secondo PC."
+    },
+    "fix_when": {
+      "ht": "",
+      "at": "Al prossimo avvio del gioco."
+    },
+    "fix_undo": {
+      "ht": "",
+      "at": "Rimettilo su Esterno nelle opzioni del gioco."
+    },
+    "actions_sets": {
+      "ht": "",
+      "at": "Disattiva le azioni di telemetria del gioco (server.game.telemetry.trigger.actions.enabled = 0 in user.cfg)."
+    },
+    "actions_protects": {
+      "ht": "",
+      "at": "Nessun programma può premere i comandi della tua nave tramite la telemetria."
+    },
+    "actions_keeps": {
+      "ht": "",
+      "at": "La lettura della telemetria, i tuoi tasti, HOTAS e le scorciatoie di Stream Deck."
+    },
+    "actions_stops": {
+      "ht": "",
+      "at": "I pulsanti tablet e la scheda Comandi di Smart Citizen, i tasti azione di StarDeck e le azioni di telemetria di Wingman AI."
+    },
+    "actions_when": {
+      "ht": "",
+      "at": "Al prossimo avvio del gioco."
+    },
+    "actions_undo": {
+      "ht": "",
+      "at": "Riattivalo nelle opzioni del gioco."
+    },
+    "keep_on": {
+      "ht": "",
+      "at": "Lascialo attivo"
+    },
+    "keep_on_hint": {
+      "ht": "",
+      "at": "Nessun altro avviso finché qualcosa non cambia"
+    },
+    "turn_off_actions": {
+      "ht": "",
+      "at": "Disattiva"
+    },
+    "not_changed_title": {
+      "ht": "",
+      "at": "Non modificato"
+    },
+    "not_changed_body": {
+      "ht": "",
+      "at": "Windows non ha permesso a Smart Citizen di modificare questi file:\n{files}\nCambia l'impostazione nelle opzioni del gioco."
+    },
+    "programs_title": {
+      "ht": "",
+      "at": "Programmi collegati al gioco"
+    },
+    "programs_about": {
+      "ht": "",
+      "at": "Cosa è collegato ora alla telemetria del gioco e i programmi di cui ti fidi. La fiducia resta solo su questo PC."
+    },
+    "programs_name": {
+      "ht": "",
+      "at": "Programma"
+    },
+    "programs_signed": {
+      "ht": "",
+      "at": "Firmato da"
+    },
+    "programs_state": {
+      "ht": "",
+      "at": "Stato"
+    },
+    "connected_now": {
+      "ht": "",
+      "at": "Collegato ora"
+    },
+    "trusted_by_you": {
+      "ht": "",
+      "at": "Di tua fiducia"
+    },
+    "none_connected": {
+      "ht": "",
+      "at": "Niente collegato"
+    },
+    "none_trusted": {
+      "ht": "",
+      "at": "Ancora niente di fiducia"
+    },
+    "state_known": {
+      "ht": "",
+      "at": "Noto"
+    },
+    "state_trusted": {
+      "ht": "",
+      "at": "Di fiducia"
+    },
+    "state_not_trusted": {
+      "ht": "",
+      "at": "Non di fiducia"
+    },
+    "not_signed": {
+      "ht": "",
+      "at": "Non firmato"
+    },
+    "signed_by": {
+      "ht": "",
+      "at": "Firmato da {signer}"
+    },
+    "network_device": {
+      "ht": "",
+      "at": "Un dispositivo nella tua rete ({address})"
+    },
+    "unknown_file": {
+      "ht": "",
+      "at": "Programma {pid}"
+    },
+    "show_file": {
+      "ht": "",
+      "at": "Mostra file"
+    },
+    "close_program": {
+      "ht": "",
+      "at": "Chiudi programma"
+    },
+    "close_program_ask": {
+      "ht": "",
+      "at": "Chiudere {program}? Ciò che non è salvato andrà perso."
+    },
+    "close_program_refused": {
+      "ht": "",
+      "at": "Windows non ha chiuso {program}."
+    },
+    "trust": {
+      "ht": "",
+      "at": "Fidati"
+    },
+    "trust_hint": {
+      "ht": "",
+      "at": "Fidati di questo programma finché il suo file e il firmatario restano uguali"
+    },
+    "forget": {
+      "ht": "",
+      "at": "Dimentica"
+    },
+    "cut_off": {
+      "ht": "",
+      "at": "Scollega tutte le app…"
+    },
+    "cut_off_body": {
+      "ht": "",
+      "at": "Per scollegare ogni programma dalla telemetria del gioco, premi Rigenera in Opzioni > Comms, FOIP, VR & Head Tracking nel gioco. Gli strumenti che vuoi continuare a usare avranno bisogno della nuova passphrase."
+    },
+    "incidents_title": {
+      "ht": "",
+      "at": "Incidenti"
+    },
+    "incidents_note": {
+      "ht": "",
+      "at": "Ogni incidente è ciò che ha visto Smart Citizen, non la prova di un attacco. Può essere un bug del gioco, un problema del server, lag o un altro strumento su questo PC."
+    },
+    "no_incidents": {
+      "ht": "",
+      "at": "Nessun incidente salvato"
+    },
+    "has_clip": {
+      "ht": "",
+      "at": "Ha una clip"
+    },
+    "play_clip": {
+      "ht": "",
+      "at": "Riproduci clip"
+    },
+    "delete": {
+      "ht": "",
+      "at": "Elimina"
+    },
+    "delete_ask": {
+      "ht": "",
+      "at": "Eliminare l'incidente «{incident}» e i suoi file?"
+    },
+    "show_files": {
+      "ht": "",
+      "at": "Mostra file"
+    },
+    "copy_report": {
+      "ht": "",
+      "at": "Copia rapporto"
+    },
+    "copied": {
+      "ht": "",
+      "at": "Copiato"
+    },
+    "open_support": {
+      "ht": "",
+      "at": "Apri supporto CIG"
+    },
+    "open_support_hint": {
+      "ht": "",
+      "at": "Apre la pagina ticket del supporto RSI. Allega i file che vuoi da Mostra file."
+    },
+    "report_unreadable": {
+      "ht": "",
+      "at": "Impossibile leggere il rapporto."
+    },
+    "alert_unknown_title": {
+      "ht": "",
+      "at": "Programma sconosciuto collegato al gioco"
+    },
+    "alert_unknown_hint": {
+      "ht": "",
+      "at": "Premi Fidati o Chiudi programma nella scheda Citizen Guard. Può anche essere uno strumento appena avviato."
+    },
+    "actions_on": {
+      "ht": "",
+      "at": "Le azioni di telemetria sono attive: può premere i comandi della tua nave"
+    },
+    "actions_off": {
+      "ht": "",
+      "at": "Le azioni di telemetria sono disattivate: può leggere, non premere"
+    },
+    "alert_tamper_title": {
+      "ht": "",
+      "at": "Impostazioni di telemetria cambiate"
+    },
+    "alert_tamper_where": {
+      "ht": "",
+      "at": "{setting} è stato attivato in {where} ({channel}), non da Smart Citizen"
+    },
+    "alert_tamper_hint": {
+      "ht": "",
+      "at": "Salvato in Incidenti. Premi Sono stato io o Correggi nella scheda Citizen Guard."
+    },
+    "alert_power_off_title": {
+      "ht": "",
+      "at": "Spento, non dai tuoi comandi"
+    },
+    "alert_left_seat_title": {
+      "ht": "",
+      "at": "Sedile lasciato in volo, non dai tuoi comandi"
+    },
+    "alert_not_pressed": {
+      "ht": "",
+      "at": "Nessun tasto o pulsante assegnato è stato premuto poco prima"
+    },
+    "alert_died_title": {
+      "ht": "",
+      "at": "Morto in piena salute"
+    },
+    "alert_died_line": {
+      "ht": "",
+      "at": "Nessun danno visto nei secondi prima"
+    },
+    "alert_connected": {
+      "ht": "",
+      "at": "Collegato: {programs}"
+    },
+    "alert_saved": {
+      "ht": "",
+      "at": "Salvato in Incidenti. Può anche essere un bug o lag."
+    },
+    "where_cfg": {
+      "ht": "",
+      "at": "user.cfg"
+    },
+    "where_profile": {
+      "ht": "",
+      "at": "le opzioni del gioco"
+    }
+  },
+  "eula": {
+    "window_title": {
+      "ht": "",
+      "at": "Smart Citizen"
+    },
+    "heading": {
+      "ht": "",
+      "at": "Contratto di licenza con l'utente finale"
+    },
+    "intro": {
+      "ht": "",
+      "at": "Leggi e accetta il contratto per continuare a usare Smart Citizen."
+    },
+    "agree": {
+      "ht": "",
+      "at": "Ho letto e accetto questo contratto"
+    },
+    "accept": {
+      "ht": "",
+      "at": "Accetta"
+    },
+    "decline": {
+      "ht": "",
+      "at": "Rifiuta"
+    },
+    "declined_title": {
+      "ht": "",
+      "at": "Smart Citizen si chiuderà"
+    },
+    "declined_body": {
+      "ht": "",
+      "at": "Hai rifiutato il contratto, quindi Smart Citizen si chiuderà.\n\nPer rimuoverlo, apri Impostazioni di Windows, vai su App, poi App installate, trova Smart Citizen e fai clic su Disinstalla.\n\nSe cambi idea, avvia di nuovo Smart Citizen."
+    },
+    "declined_body_portable": {
+      "ht": "",
+      "at": "Hai rifiutato il contratto, quindi Smart Citizen si chiuderà.\n\nPer rimuovere questa copia portatile, elimina la cartella in cui si trova Smart Citizen.\n\nSe cambi idea, avvia di nuovo Smart Citizen."
+    }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "Funzioni"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "Overlay"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "Il cassetto in gioco: scansioni, crafting, ricerca oggetti e schede della nave."
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "Avvisi vocali e aiuto per sfuggire a un'interdizione."
+    },
+    "citizen_guard": {
+      "ht": "",
+      "at": "Citizen Guard"
+    },
+    "citizen_guard_about": {
+      "ht": "",
+      "at": "Avvisa quando qualcosa che non sei tu usa la telemetria del gioco."
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "Miglioramenti di localizzazione"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "Statistiche e dettagli delle missioni in più nel testo del gioco."
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "Tracker Blueprint"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "Tiene traccia dei blueprint che possiedi."
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "Editor Stringhe"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "Modifica a mano qualsiasi testo del gioco."
+    },
+    "note": {
+      "ht": "",
+      "at": "Spento nasconde la scheda e ne ferma il lavoro. I tuoi dati restano e tornano quando la riaccendi."
     }
   }
 }

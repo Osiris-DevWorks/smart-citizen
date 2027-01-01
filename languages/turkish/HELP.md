@@ -166,7 +166,7 @@ Yapılandırma sekmesindeki **Güncellemeleri Denetle** düğmesiyle istediğini
 Hangi üretim planlarına zaten sahip olduğunuzu takip edin ve bunun oyun içine yansıdığını görün: sahip olunan öğeler görevlerin POTENTIAL BLUEPRINTS listelerinde mavi bir `[Owned]` etiketi alır; böylece bir sözleşme listesi hâlâ neyin peşine düşmeniz gerektiğini bir bakışta söyler.
 
 - **İlk kez mi buradasınız?** Henüz bir liste yokken sekme önce ne yapacağınızı gösterir: görev geliştirmelerinizi oluşturun, ardından günlüklerinizi tarayın veya elinizdeki bir listeyi içe aktarın.
-- **Üstteki kutu** kaç plana sahip olduğunuzu, günlüklerinizin en son ne zaman tarandığını ve `[Owned]` etiketlerinizin oyunda olup olmadığını gösterir. Bir planı taşıdığınızda Smart Citizen'daki etiketleri hemen değişir. Bunları oyuna aktarmak için **Geliştirmeleri Uygula** düğmesine basın.
+- **Üstteki kutu** kaç plana sahip olduğunuzu, günlüklerinizin en son ne zaman tarandığını ve `[Owned]` etiketlerinizin oyunda olup olmadığını gösterir. Bir planı taşıdığınızda Smart Citizen'daki etiketleri hemen değişir. Bunları oyuna aktarmak için **Geliştirmeleri Uygula** düğmesine basın. **Sayılmayan**, sahip olunan listenizde şu anda hiçbir görevin vermediği planlar ya da oyundaki hiçbir eşyada olmayan adlar, örneğin StarStrings veya başka bir dil kullanılırken kaydedilmiş adlar varsa görünür. Bunları görmek ve tanınmayanları kaldırmak için **Göster** bağlantısına tıklayın.
 - **İki liste, tek aktarım.** Mevcut planlar solda, sahip olduklarınız sağda; her biri türü ve görevleriyle birlikte. Öğeleri seçin ve ok düğmeleriyle taşıyın ya da birine çift tıklayın. Bir sütun başlığına tıklayarak ona göre sıralayın. Sahip olunan liste yeniden başlatmalar arasında korunur.
 - **Aradığınızı hızla bulun.** Arama kutusu ve **Tür / Görev / Sınıf / Boyut / Derece** filtreleri her iki listeyi ada, bir planın nereden düştüğüne ve ne tür bir öğe olduğuna (Zırh, Mühimmat, FPS Silahı, Gemi Silahı vb.) göre daraltır. Her listenin başlığındaki sayı kaç planın eşleştiğini gösterir.
 - **Herhangi bir planın üzerine gelin** ve türünü, sınıfını, boyutunu ve derecesini, ayrıca onu düşürebilen her görevi satır satır listelenmiş olarak görün.
@@ -209,8 +209,22 @@ Hangi üretim planlarına zaten sahip olduğunuzu takip edin ve bunun oyun için
 
 Tarama çözücüsü bir hatayla karşılaşırsa durur, Katman sekmesi ve durum çubuğu bunu bildirir. Yeniden denemek için katmanı durdurup yeniden başlatın; ayrıntılar Günlük sekmesindedir. Rehberli turda (**Rehberli Tur** düğmesi) bu sekme için bir adım bulunur.
 
+## Citizen Guard Sekmesi
+
+**Citizen Guard**, oyunun telemetrisini senden başka bir şeyin kullandığına dair işaretler arar. Sen **Aç**'a basana kadar kapalıdır ve ilk seferde ne yapıp ne yapamayacağını okumanı ister. Bulduğu şey bakılacak bir işarettir, kanıt değil: oyun hataları, gecikme ve kendi araçların aynı görünebilir.
+
+- **Açıklık kontrolü**: **Yerel hizmet erişimi** Harici olduğunda (ağındaki her şey telemetriye ulaşır), **Oyun Telemetri Eylemleri** açıkken kullandığın hiçbir şey buna ihtiyaç duymadığında ve parolan kolay tahmin edilebildiğinde uyarır. **Düzelt**, `user.cfg` içinde Yalnızca yerel ayarlar; **Kapat…** eylemleri orada kapatır. Her pencere değişikliğin neyi koruduğunu, neyin çalışmaya devam ettiğini, neyin durduğunu ve nasıl geri alınacağını söyler. Smart Citizen dışında bir şey ikisinden birini açtığında kırmızı bir uyarı da gösterir: **Bendim** veya **Düzelt**'e bas.
+- **Bağlantı izleme**: güvenmediğin bir program oyunun telemetrisine bağlandığında turuncu bir uyarı. **Programlar**, şu an bağlı olanları ve güvendiklerini listeler; **Dosyayı göster**, **Programı kapat**, **Güven**, **Unut** ve oyunda yeni bir parolayı nerede oluşturacağını gösteren **Tüm uygulamaları kes…** ile.
+- **Tuş kontrolü** (**Oyun telemetrisini etkinleştir** gerekir): gemin kapandığında ya da uçuşta koltuğunu bıraktığında, hemen öncesinde atanmış tuşlarından veya joystick düğmelerinden hiçbirine basılmamışsa bir olay kaydeder. Smart Citizen'ın kendi düğmeleri sayılmaz.
+- **İmkânsız ölüm** (**Oyun telemetrisini etkinleştir** gerekir): sağlık, kalkan ve gövde doluyken hasar görülmeden ölürsen, kendini imha tuşuna basmadıysan bir olay kaydeder.
+- **Klip kaydet**: oyun ekranının son 15, 30 veya 60 saniyesini bellekte tutar. Tuşu (başka bir tane seçmezsen **Ctrl+Alt+C**) bunları `incidents\Clips` içine kaydeder ve her olayın kendi klibi olur.
+- **Olaylar**: her biri bir rapor, öncesindeki 30 ve sonrasındaki 10 saniyenin telemetrisi ve klip içeren bir klasördür. Bir talepte göndermek için **Raporu kopyala** ve **CIG desteğini aç**'a bas, dosyaları **Dosyaları göster**'den ekle. En yeni 50 tanesi tutulur.
+
+Smart Citizen hiçbir olayı hiçbir yere göndermez. Oyun belleğini okumaz ve tuş göndermez: tuş kontrolü yalnızca Windows'a atanmış tuşlarının ve düğmelerinin basılı olup olmadığını sorar.
+
 ## Yapılandırma Sekmesi
 
+- **Özellikler** — kullanmadıklarını kapat: Katman, Safe Citizen, Citizen Guard, Yerelleştirme Geliştirmeleri, Plan Takipçisi ve Metin Düzenleyici. Kapalı bir özelliğin sekmesi gizlenir ve işi durur; kaydettiğin hiçbir şey silinmez, açınca hepsi geri gelir. Metin Düzenleyici kapalıyken Uygula, yeniden açılana kadar kendi düzenlemelerini oyuna koymaz. Yerelleştirme Geliştirmeleri kapalıyken Oluştur yine de Plan Takipçisini ve katmanın üretim listelerini doldurur. Basit mod aynı anahtarları düğmelerinin altında gösterir.
 - **Görünüm** — uygulama temasını (aşağıya bakın) ve **Yazı boyutu** ayarını (Küçük, Orta veya Büyük) seçin. Yazı boyutu metni ve çevresindeki denetimleri birlikte ölçekler, böylece hiçbir şey kesilmez. Yeni boyut uygulama başlarken geçerli olduğundan Smart Citizen yeniden başlatmayı önerir. **Sistem Tepsisine Küçült** seçeneğini işaretlerseniz Smart Citizen küçültüldüğünde görev çubuğu yerine sistem tepsisine (saatin yanındaki simgeler) gizlenir, tepsideki simgesine tıklayarak geri getirebilirsiniz. Tepsideyken Smart Citizen'ı yeniden başlatmak, ikinci bir kopya açmak yerine o pencereyi geri getirir. Tepsiye ilk kez gittiğinde, saatin yanında Smart Citizen'ın çalışmaya devam ettiğini bildiren bir bildirim görünür.
 - **Star Citizen Kurulum** — LIVE dizininizin yolu; kurulum sırasında otomatik algılanır, buradan düzenlenebilir. **Kanal** açılır listesi uygulamanın hangi kanalı okuyup yazacağını seçer; **Dil** açılır listesi ise uygulama ve oyun metinlerini değiştirir (yukarıdaki *Dil Değiştirin* bölümüne bakın).
 - **Kurulum Konumunu Doğrula** — Smart Citizen'ın gerçekten oynadığınız Star Citizen kopyasını gösterip göstermediğini denetler. Bilgisayarınızda birden fazla kurulum varsa (taşınmış bir kitaplık klasörü, ikinci bir sürücü, yeniden kurulumdan kalanlar) uygulamanın, RSI Launcher'ın hiç başlatmadığı kuruluma yazıyor olması mümkündür: Uygula başarılı olduğunu bildirir, ancak oyunda hiçbir şey değişmez. Bu düğme bulabildiği her kurulumu bulur ve klasör adlarından tahmin yürütmek yerine başlatıcının kendi günlüğünü okuyarak başlatıcının gerçekte hangisini kullandığını söyler. Bulunan her kurulum kanıtıyla birlikte listelenir ve **Bu kurulumu kullan** tek tıklamayla Smart Citizen'ı o kuruluma yönlendirir. Kurulumunuz alışılmadık bir yerdeyse **Tüm sürücüleri tara** daha yavaş, daha derin bir arama yapar.
@@ -286,7 +300,7 @@ Bazı görev metni anormallikleri Star Citizen'ın kendi verilerinden kaynaklan�
 
 ## Kılavuzlar
 
-Karolinger Guides ile yazılan adım adım Smart Citizen kılavuzları [Smart Citizen kılavuzlar sayfasında]({KAROLINGER_GUIDES_URL}). Pencerenin altındaki **Karolinger Guides** logosu aynı sayfayı açar rehberli turun son adımı da öyle.
+Karolinger Guides ile yazılan adım adım Smart Citizen kılavuzları [Smart Citizen kılavuzlar sayfasında]({KAROLINGER_GUIDES_URL}). Pencerenin altındaki **Karolinger Guides** logosu aynı sayfayı açar. Karolinger ayrıca Smart Citizen'ı adım adım anlatan bir [video kılavuz]({KAROLINGER_VIDEO_URL}) hazırladı; rehberli turun son adımı da onu açar.
 
 ## Geri Bildirim, Hatalar ve Özellik Oylaması
 

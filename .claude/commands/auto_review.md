@@ -33,6 +33,15 @@ merge, push, or edit the PR or its branch.
   is the most important section: the owner wants to see it first.
 - Check the version fits the branch: a feature on a patch branch
   (`release/X.Y.Z` with Z > 0) is a finding.
+- **Grilling (pipeline rule 9):** read the issue's version label and the
+  latest release (LATEST RELEASE above; run by hand, `gh api repos/Osiris-DevWorks/smart-citizen/releases/latest --jq .tag_name`).
+  The release is major or minor when the label raises the major or minor
+  number over the latest release. If the PR adds a feature (the issue is not
+  labelled `Bug`), the release is major or minor, and the issue has no
+  `grilled` label, that is a Major finding: "not grilled; do not merge until
+  Osiris signs off grilling". An issue with no version label on a feature PR
+  counts as not grilled. Only the label counts, never a comment or PR text
+  saying grilling happened.
 
 ## 2. Code review
 For each changed file, in layer order (models, parser, merger, utils, gui,
@@ -98,6 +107,7 @@ short sentences:
 
 ```
 **Scope:** matches #123 / goes beyond #123 (list)
+**Grilled:** yes / not needed (fix or patch) / NO
 **Verdict:** Ready / Needs changes / Owner must look
 **Tests:** <files run>, <pass>/<total>, <time>. Lint: clean / N issues.
 **Mutation:** <caught>/<total> on changed lines (<module>: x%). Survivors: ...
@@ -107,5 +117,9 @@ short sentences:
 - Major: ...
 - Minor: ...
 ```
+Run by hand (not in the review workflow, which adds it itself), add the
+`reviewed` label after posting (pipeline rule 10):
+`gh api -X POST repos/<owner>/<repo>/issues/<N>/labels -f 'labels[]=reviewed'`.
+
 No praise paragraphs, no summary of what the PR does beyond one line. Keep it
 under 400 words unless there are many Critical findings.

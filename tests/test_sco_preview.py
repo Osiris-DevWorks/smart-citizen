@@ -3,13 +3,11 @@ never on a screen, and the picture opened larger."""
 
 from __future__ import annotations
 
-import os
-from pathlib import Path
 from types import SimpleNamespace
 
 import pytest
 from PyQt6.QtCore import QPoint, QPointF, QRect, QSize, Qt
-from PyQt6.QtGui import QColor, QFont, QFontDatabase, QImage, QPainter, QPixmap
+from PyQt6.QtGui import QColor, QImage, QPainter, QPixmap
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QLabel, QScrollArea
 
@@ -31,6 +29,7 @@ from src.utils.mining_signatures import ORE_SIGNATURES, decode_signature
 from src.utils.sco_scan_area import DEFAULT_AREA
 from src.utils.settings import AppSettings
 from tests.gui_window import build_main_window, retire_main_window
+from tests.real_font import real_font
 
 pytestmark = pytest.mark.unit
 
@@ -49,14 +48,8 @@ def _settings_in_tmp(tmp_profile, english_ui):
 def windows_font(qapp):
     """The font the app has on Windows. The tests have none, so their texts are boxes and
     their rows are as high as those."""
-    path = Path(os.environ.get("SystemRoot", "C:/Windows")) / "Fonts/segoeui.ttf"
-    number, before = QFontDatabase.addApplicationFont(str(path)), QApplication.font()
-    if number < 0:
-        pytest.skip("no Segoe UI here")
-    QApplication.setFont(QFont("Segoe UI", 9))
-    yield
-    QApplication.setFont(before)
-    QFontDatabase.removeApplicationFont(number)
+    with real_font("segoeui.ttf"):
+        yield
 
 
 def fill(drawer) -> None:

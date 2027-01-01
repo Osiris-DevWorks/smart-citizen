@@ -118,6 +118,8 @@ Include the full PR URL at the end so the user can click through.
 
 **CHECKPOINT — pause and ask:** *"Post the review now (`gh pr review` with the chosen recommendation), draft inline comments for specific findings before posting, or just print the summary and stop?"* Wait for the user. **Do not post a review or any comments without explicit confirmation.**
 
+Once the review is posted, add the `reviewed` label to the PR (pipeline rule 10): `gh api -X POST repos/Osiris-DevWorks/smart-citizen/issues/<N>/labels -f 'labels[]=reviewed'`.
+
 ## Tone
 
 - Be constructive and educational.

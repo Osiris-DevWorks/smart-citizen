@@ -19,8 +19,10 @@ from PyQt6.QtWidgets import (
     QLabel,
 )
 
+from src.gui.features_box import FeatureTicks, apply_shown
 from src.gui.theme import dimmed_color, get_button_color, get_button_text_color
 from src.utils.i18n import tr
+from src.utils.settings import AppSettings
 
 
 class SimpleModeWidget(QWidget):
@@ -31,6 +33,8 @@ class SimpleModeWidget(QWidget):
     # The Overlay button drives the toolbar's Overlay button, as the Overlay
     # tab's does, so all three go through MainWindow._toggle_sco_overlay.
     overlay_toggled = pyqtSignal(bool)
+    # A Features tick the player changed (name, on); already saved.
+    feature_toggled = pyqtSignal(str, bool)
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -101,6 +105,17 @@ class SimpleModeWidget(QWidget):
         self.hint_label.setProperty("role", "secondary")
         layout.addWidget(self.hint_label)
 
+        # Which parts of the app are on (5.0.0), the same switches as the
+        # Config tab's Features box.
+        self.features = FeatureTicks()
+        self.features.setMaximumWidth(560)
+        self.features.toggled.connect(self.feature_toggled)
+        features_row = QHBoxLayout()
+        features_row.addStretch(1)
+        features_row.addWidget(self.features)
+        features_row.addStretch(1)
+        layout.addLayout(features_row)
+
         layout.addStretch(2)
 
         self._refresh_apply_button()
@@ -116,6 +131,15 @@ class SimpleModeWidget(QWidget):
         )
         self.advanced_btn.setStyleSheet(style)
         self.overlay_btn.setStyleSheet(style)
+
+    def show_features(self, features: dict) -> None:
+        """Show which parts are on, and only the buttons that do something:
+        Start Overlay with the Overlay on, and Apply Enhancements while
+        there is generated text or an edit of the player's to write."""
+        self.features.show_features(features)
+        self.overlay_btn.setVisible(features[AppSettings.FEATURE_OVERLAY])
+        self.generate_apply_btn.setVisible(apply_shown(features))
+        self.hint_label.setVisible(apply_shown(features))  # about that button
 
     def set_overlay_running(self, running: bool) -> None:
         """Mirror the overlay's state without asking for a change."""
@@ -189,5 +213,6 @@ class SimpleModeWidget(QWidget):
         self.advanced_btn.setToolTip(tr("simple_mode.switch_to_advanced_tip"))
         self.generate_apply_btn.setText(tr("simple_mode.generate_apply_btn"))
         self.hint_label.setText(tr("simple_mode.defaults_hint"))
+        self.features.retranslate_ui()
         self._sync_overlay_text()
         self._refresh_apply_button()  # re-picks the right tooltip variant too
