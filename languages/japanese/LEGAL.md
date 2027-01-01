@@ -10,7 +10,7 @@ Smart Citizen は、Star Citizen 向けの**非公式なコミュニティツー
 
 **Star Citizen®**、**Roberts Space Industries®**、**Cloud Imperium®** は、Cloud Imperium Rights LLC および Cloud Imperium Rights Ltd. の登録商標です。`Data.p4k` の内容、艦船やコンポーネントのモデル、アイテム名、ミッションテキスト、ロアを含む、Star Citizen のすべてのゲームデータは、Cloud Imperium Rights LLC の知的財産です。
 
-オーバーレイが表示する船の画像とメーカーのロゴ（*同梱されるサードパーティソフトウェア* を参照）を除き、Smart Citizen は CIG または RSI のコンテンツを一切再配布しません。本アプリは、あなたのローカルマシン上にある**あなた自身のライセンス済み Star Citizen インストール**からファイルを読み取り、ユーザーがカスタマイズした文字列を同じインストールに書き戻します。CIG が所有するコンテンツが Smart Citizen を通じてあなたのコンピューターから外に出ることはありません。
+オーバーレイが表示する船の画像、メーカーのロゴ、aUEC の記号（*同梱されるサードパーティソフトウェア* を参照）を除き、Smart Citizen は CIG または RSI のコンテンツを一切再配布しません。本アプリは、あなたのローカルマシン上にある**あなた自身のライセンス済み Star Citizen インストール**からファイルを読み取り、ユーザーがカスタマイズした文字列を同じインストールに書き戻します。CIG が所有するコンテンツが Smart Citizen を通じてあなたのコンピューターから外に出ることはありません。
 
 ## Smart Citizen のライセンス
 
@@ -30,6 +30,7 @@ Smart Citizen は、以下のサードパーティソフトウェアをインス
 - **segno** — Lars Heuer 製の QR コードライブラリ。**BSD 3-Clause License** の下で、オーバーレイタブのタブレット表示の QR コードを描くためだけに使用されています。
 - **PyAV** と **FFmpeg**（x264 付き） — PyAV プロジェクト、FFmpeg と x264 の開発者による動画ライブラリ。PyAV は **BSD 3-Clause ライセンス**、FFmpeg と x264 は **GNU General Public License v2 以降** で、Citizen Guard の画面クリップを書き出すためだけに使用します。
 - **船の上面図**：オーバーレイの船タブがシールド表示の中に描く、各船を上から見た画像。`assets/ship_tops/` に同梱しています。船のレンダー画像は [Starjump Fleetviewer](https://hangar.link/fleet/canvas) のご厚意により、Osiris DevWorks の Battlestations を通じて提供されています。船そのものは Cloud Imperium Rights LLC の Star Citizen コンテンツであり、ここではファンコンテンツとして使用しています。
+- **aUEC の記号**：ゲーム自身の通貨の記号で、オーバーレイの収支タブに表示されます。Cloud Imperium Rights LLC の Star Citizen コンテンツであり、ここではファンコンテンツとして使用しています。
 - **Safe Citizen の音声**：`assets/sounds/safe_citizen/` に同梱している音声アラート。hexgrad の音声合成モデル Kokoro（UK 女性、UK 男性、US 女性の声、**Apache License 2.0** の下で使用）と、Supertone の音声合成モデル Supertonic（US 男性の声、**OpenRAIL-M License** の下で使用）で事前に作成しました。Smart Citizen は録音を再生するだけで、どちらのモデルも同梱していません。
 
 PyInstaller によって同梱される Python 標準ライブラリおよびその他のランタイム依存関係は、それぞれ独自のライセンスを持ちます。Python Software Foundation ライセンスについては [docs.python.org/3/license.html](https://docs.python.org/3/license.html) を参照してください。
