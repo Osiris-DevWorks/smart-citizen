@@ -13,9 +13,11 @@ from src.gui.sco_overlay import (
     COCKPIT_FOR, LAYOUTS_TAB, SECTION_ICONS, SETTINGS_TAB, BlueprintDrawer, ScoOverlay,
 )
 from src.gui.sco_settings import SettingsPage
+from src.utils import i18n
 from src.utils import safe_citizen as sc
 from src.utils.sco_scan_area import DEFAULT_AREA, ScanArea
 from src.utils.settings import AppSettings
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = pytest.mark.unit
 
@@ -92,6 +94,29 @@ def test_every_switch_it_has_saves_and_says_so(page, heard):
     assert heard == ["changed"] * len(page.switches)
 
 
+def test_a_switch_has_one_name(page):
+    """The Overlay tab's, in each language. The drawer's tab it turns on has it too."""
+    tab = OverlayTab()
+    for code in LAYOUT_LANGUAGES:
+        i18n.set_language(code)
+        page.retranslate_ui()
+        tab.retranslate_ui()
+        for name, tick in page.switches.items():
+            assert tick.text() == tab._checks[name].text() != "", (code, name)
+        for name in (*SECTION_ICONS, LAYOUTS_TAB, SETTINGS_TAB):
+            on = tab._checks[DRAWER_SECTION_PREFIX + name].text()
+            assert i18n.tr(f"sco.section_{name}") == on, (code, name)
+        if code == "english":
+            assert page.switches[SHIP].text() == "Ship Telemetry"
+    tab.deleteLater()
+
+
+def test_appearance_is_the_last_section(page):
+    assert [group.title_key for group in page.groups] == [
+        "overlay.shows_group", "overlay.alerts_group", "tabs.safe_citizen",
+        "config.appearance_group"]
+
+
 @pytest.mark.parametrize("name, choice, saved", [
     ("result_place", "both", AppSettings.get_sco_result_place),
     ("sound", "voice_uk_male", AppSettings.get_sco_alert_sound),
@@ -110,7 +135,7 @@ def test_every_list_saves_its_choice(page, heard, name, choice, saved):
     ("advanced_telemetry", AppSettings.get_sco_advanced_telemetry),
     ("theme_follow_ship", AppSettings.get_sco_theme_follow_ship),
     ("scale_with_window", AppSettings.get_sco_scale_with_window),
-    ("landscape", lambda: AppSettings.get_sco_landscape("top_left")),
+    ("landscape", AppSettings.get_sco_landscape),
 ])
 def test_every_other_tick_saves(page, heard, name, saved):
     page.ticks[name].setChecked(True)

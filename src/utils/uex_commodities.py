@@ -34,10 +34,12 @@ import math
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Iterable, Optional
+from typing import Callable, Iterable, Optional
 
 from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
-from src.utils.uex_shops import UEX_API, Opener, _fetch_list, pair, place_key
+from src.utils.uex_shops import (
+    UEX_API, LoadStopped, Opener, _fetch_list, pair, place_key, stoppable,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -331,16 +333,20 @@ def fetch_commodity_data(opener: Opener, now: Optional[float] = None) -> Commodi
 
 
 def load_commodity_data(cache_path: Path, opener: Opener, *, force: bool = False,
-                        now: Optional[float] = None) -> tuple[Optional[CommodityData], str]:
+                        now: Optional[float] = None,
+                        should_stop: Callable[[], bool] = lambda: False,
+                        ) -> tuple[Optional[CommodityData], str]:
     """The data to show, and why it is that one, by ``uex_shops.load_shop_data``'s
     rule: a cache under ``MAX_AGE_S`` as it is (unless *force*), else UEX,
-    else the old cache with the error."""
+    else the old cache with the error, and *should_stop* as there."""
     now = time.time() if now is None else now
     cached = read_cache(cache_path)
     if cached is not None and not force and 0 <= now - cached.fetched_at < MAX_AGE_S:
         return cached, ""
     try:
-        data = fetch_commodity_data(opener, now)
+        data = fetch_commodity_data(stoppable(opener, should_stop), now)
+    except LoadStopped:
+        return cached, ""
     except Exception as e:  # network, HTTP, JSON: all mean "use what we have"
         logger.warning(f"UEX commodity data could not be fetched ({e}); "
                        f"{'using the cache from before' if cached else 'no cache to fall back on'}")
@@ -348,6 +354,8 @@ def load_commodity_data(cache_path: Path, opener: Opener, *, force: bool = False
     if data.is_empty():
         logger.warning("UEX sent no commodity prices; keeping the cache from before")
         return cached, "UEX sent no commodity prices"
+    if should_stop():
+        return cached, ""
     try:
         atomic_write_text(cache_path, _to_json(data))
     except OSError as e:

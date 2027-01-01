@@ -138,10 +138,11 @@ def _content(tab) -> QWidget:
 
 
 def _texts(language: str) -> dict:
-    """The language's own Config texts, English where it has none."""
-    config = json.loads(
-        (REPO / "languages" / language / "ui.json").read_text(encoding="utf-8"))["config"]
-    return {key: entry["ht"] or entry["at"] for key, entry in config.items()
+    """The language's own Config texts, the Features box's among them, English
+    where it has none."""
+    ui = json.loads((REPO / "languages" / language / "ui.json").read_text(encoding="utf-8"))
+    return {(key if part == "config" else f"{part}.{key}"): entry["ht"] or entry["at"]
+            for part in ("config", "features") for key, entry in ui[part].items()
             if isinstance(entry, dict)}
 
 
@@ -162,8 +163,10 @@ def test_every_control_is_on_the_page_once(make_tab):
             (QPushButton, {*SIGNALS, *CALLS}, 0), (QComboBox, DROP_DOWNS, 0),
             (QCheckBox, TICKS, 0), (QLineEdit, FOLDERS, 0)):
         tab = _LIVE[-1]
+        # The Features box's ticks (5.0.0) are kept by feature name.
+        features = tab.features_box.ticks.values() if kind is QCheckBox else ()
         assert {id(w) for w in content.findChildren(kind)} == {
-            id(getattr(tab, name)) for name in names}, kind.__name__
+            *(id(getattr(tab, name)) for name in names), *map(id, features)}, kind.__name__
 
 
 def test_what_shows_is_all_but_the_way_to_a_missing_game(make_tab):
@@ -199,7 +202,8 @@ def test_a_button_does_what_it_says(profile, qapp, monkeypatch, button, call):
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_a_rows_line_is_a_sentence_of_its_own_tip(language):
     texts = _texts(language)
-    lines = [key for key in texts if key.endswith("_about") and key != "include_new_about"]
+    lines = [key for key in texts if key.endswith("_about") and key != "include_new_about"
+             and not key.startswith("features.")]   # their rows' lines are their tips
     assert len(lines) == 13
     for key in lines:
         name = key.removesuffix("_about")
@@ -272,7 +276,7 @@ def test_extract_claims_only_the_games_text(language):
 def test_the_boxes_keep_their_names(make_tab):
     tab = make_tab()
     assert [box.title() for box in tab._boxes()] == [
-        "Star Citizen", "Tools", "Star Citizen Tools", "Appearance", "Settings Backup",
+        "Features", "Star Citizen", "Tools", "Star Citizen Tools", "Appearance", "Settings Backup",
         "Smart Sync", "Smart Citizen Data"]
     assert tab._p4k_title_label.text() == "Base Localization (P4K Extraction)"
 
@@ -953,7 +957,7 @@ def test_a_theme_swap_recolors_the_icons(make_tab, theme):
     theme(THEME_SCLE)
     tab = make_tab()
     pictures = [picture for box in tab._boxes() for picture, _icon in box._icons]
-    assert len(pictures) == 18
+    assert len(pictures) == 24           # 18, and the Features box's 6 (5.0.0)
     for name in (THEME_SCLE, THEME_ODW):
         theme(name)
         tab.refresh_styles()

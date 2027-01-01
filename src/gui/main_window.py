@@ -1,4 +1,5 @@
 """Main window for Smart Citizen."""
+import functools
 import logging
 import os
 import sys
@@ -96,6 +97,7 @@ from src.utils.entry_filter import ALL_CATEGORIES, STATUSES, Matches, filter_str
 from src.utils.install_scanner import channel_dirs
 from src.utils.karolinger import (
     KAROLINGER_GUIDES_URL,
+    video_url,
     with_guides_url,
 )
 from src.utils.perf import timed
@@ -624,6 +626,11 @@ class _ApplyMergeInputs:
     # the General Tags switch is off. The merge works out which titles are
     # complete from the strings it writes (blueprint_meta.complete_titles_in_strings).
     bp_complete_record: dict = field(default_factory=dict)
+    # The Features switches (5.0.0). Localization Enhancements off leaves the
+    # generated text out of the file, and String Editor off leaves the
+    # player's own edits out until it is back on; user.ini keeps them.
+    game_text: bool = True
+    string_edits: bool = True
 
 
 def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInputs) -> dict:
@@ -638,13 +645,26 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     """
     stock_dict = sources_dict.get(AppSettings.SOURCE_GLOBAL, {})
 
+    # A part switched off writes nothing of its own (the Features switches).
+    # Taken out of sources_dict too, so the counts read from it afterwards
+    # say what was written.
+    left_out = set()
+    if not inputs.game_text:
+        left_out.add(AppSettings.SOURCE_ENHANCEMENTS)
+    if not inputs.string_edits:
+        left_out.add(AppSettings.SOURCE_USER)
+    for name in left_out:
+        sources_dict.pop(name, None)
+    hierarchy = [name for name in hierarchy if name not in left_out]
+    overrides = inputs.user_overrides if inputs.string_edits else {}
+
     # Leave out the New strings (status "New", not in base.ini) that are not
     # written: the discovered items while "Include discovered items" is off.
     # Before the merge, so they reach neither a variant of the same item
     # (sync_key_variants) nor the counts read from sources_dict afterwards.
-    new_keys = strip_unwritten_new_keys(sources_dict, inputs.user_overrides, inputs.include_new)
+    new_keys = strip_unwritten_new_keys(sources_dict, overrides, inputs.include_new)
     user_overrides = {
-        k: v for k, v in inputs.user_overrides.items() if k in stock_dict or k in new_keys
+        k: v for k, v in overrides.items() if k in stock_dict or k in new_keys
     }
 
     # Merge all sources in hierarchy order, with user edits on top
@@ -667,10 +687,14 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     # applied game file (apply re-loads sources from disk, where the
     # live owned overlay isn't baked in). Idempotent.
     if inputs.owned:
+        from src.utils.blueprint_meta import item_names_written
         from src.utils.owned_items import apply_owned_to_value
+        # From these strings too, for the reason above.
+        _written = item_names_written(merged_dict, stock_dict, inputs.enclosings)
         for _k, _v in list(merged_dict.items()):
             _nv = apply_owned_to_value(
                 _v, inputs.owned, enclosings=inputs.enclosings, bp_header=inputs.bp_header,
+                written=_written,
             )
             if _nv != _v:
                 merged_dict[_k] = _nv
@@ -855,6 +879,43 @@ def _ask_stop_or_background(parent, title: str, body: str) -> str:
     return _ANSWER_CANCEL
 
 
+# What _base_ini_to_extract finds.
+_BASE_INI_MISSING, _BASE_INI_OUTDATED = "missing", "outdated"
+
+
+def _base_ini_to_extract() -> "str | None":
+    """Whether global.ini has to be extracted from Data.p4k: _BASE_INI_MISSING
+    or _BASE_INI_OUTDATED, or None when base.ini is up to date or there is
+    nothing to extract it with (unp4k not bundled yet, game path not set)."""
+    p4k_path = AppSettings.get_p4k_path()
+    base_ini = AppSettings.get_cache_dir() / "base.ini"
+    if not AppSettings.get_unp4k_exe_path().exists() or not p4k_path.exists():
+        return None
+    if not base_ini.exists():
+        return _BASE_INI_MISSING
+    # Data.p4k's size says whether the game changed, not its modified
+    # time, which the launcher's file check moves on a game launch (#522,
+    # the rule #209 gave the DataForge cache).
+    return None if base_ini_is_fresh(p4k_path, base_ini) else _BASE_INI_OUTDATED
+
+
+def _ends_its_run_on_an_error(method):
+    """For the steps of a run that no worker is behind: an error nobody expected
+    there still ends the run. Left waiting (_after_base_ini) it counted as a job
+    for good, with the Simple page busy and all it depends on locked until a
+    restart. A job that is running ends the run itself."""
+    @functools.wraps(method)
+    def step(self, *args, **kwargs):
+        try:
+            return method(self, *args, **kwargs)
+        except Exception:
+            self._after_base_ini = None
+            if not self._job_running():
+                self._end_simple_run()
+            raise
+    return step
+
+
 class MainWindow(QMainWindow):
     """Main application window."""
 
@@ -904,6 +965,11 @@ class MainWindow(QMainWindow):
         self._lang_dl_worker: Optional[LanguageBaseDownloadWorker] = None
         # The startup check for a newer community translation (#579)
         self._lang_check_worker: Optional[LanguageBaseDownloadWorker] = None
+        # The dialog of what waits for that check's file, None while nothing
+        # does, and whether it is a run, which cannot go on without the file
+        # (see _fetch_language_first).
+        self._language_progress: Optional[AnimatedProgressDialog] = None
+        self._language_needed = False
 
         # P4K extraction worker and progress dialog
         self._p4k_worker: Optional[P4kExtractWorker] = None
@@ -994,6 +1060,8 @@ class MainWindow(QMainWindow):
         # #157: item names (normalized) that appear in any POTENTIAL BLUEPRINTS
         # list — the rows eligible for the Owned star. Recomputed on each load.
         self._bp_item_names: set[str] = set()
+        # How each loaded item's name is written, tag included, with the name.
+        self._item_names_written: dict[str, str] = {}
         # #372: every real item/vehicle name this install currently knows
         # about, not just ones eligible for the Owned star above — see
         # blueprint_meta.known_item_names' docstring. What foreign-editor
@@ -1050,6 +1118,20 @@ class MainWindow(QMainWindow):
         # declined. It left its reload to the extraction, so the finished
         # slot runs this if the run stops or fails instead (#471).
         self._after_unfinished_p4k_extraction = None
+        # The run that waits for the strings to load, after the global.ini
+        # extraction it needed first when it found no base.ini to read: what
+        # goes on then, or None (see _extract_base_ini_first).
+        self._after_base_ini = None
+        # True while that run goes on, so that it does not wait a second time.
+        self._going_on_after_base_ini = False
+        # The size of the Data.p4k the user said No to extracting global.ini
+        # from. A run then uses the outdated base.ini there is, until the game
+        # is patched again.
+        self._base_ini_kept_for: int | None = None
+        # Simple mode's Apply question is open, and what startup, which has
+        # boxes of its own, goes on with after the answer, or None.
+        self._apply_question_open = False
+        self._after_apply_question = None
         # The same for enhancement generation: what a language switch that
         # left its reload to the regeneration does when the run fails. Set by
         # _run_enhancements_generation for the run it starts.
@@ -1249,6 +1331,7 @@ class MainWindow(QMainWindow):
         self.overlay_tab.layouts_put_back_requested.connect(self._put_sco_tabs_back)
         self.overlay_tab.layouts_edited.connect(self._on_sco_layouts_edited)
         self._build_safe_citizen()
+        self._build_citizen_guard()
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
@@ -1352,6 +1435,8 @@ class MainWindow(QMainWindow):
         self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
         self._safe_citizen_tab_index = self.tabs.addTab(
             self.safe_citizen_tab, tr("tabs.safe_citizen"))
+        self._citizen_guard_tab_index = self.tabs.addTab(
+            self.citizen_guard_tab, tr("tabs.citizen_guard"))
         self._enhancements_tab_index = self.tabs.addTab(
             self.enhancements_tab, tr("tabs.enhancements")
         )
@@ -1441,6 +1526,10 @@ class MainWindow(QMainWindow):
         # #180: apply the saved Simple/Advanced view last, once every widget
         # the toggle touches exists.
         self._apply_ui_mode(AppSettings.get_ui_mode())
+        # The Features switches (5.0.0): what is off has no tab and no work.
+        self.config_tab.feature_toggled.connect(self._on_feature_toggled)
+        self.simple_page.feature_toggled.connect(self._on_feature_toggled)
+        self._apply_features()
 
     def _apply_ui_mode(self, mode: str) -> None:
         """Switch between the Simple and Advanced views and persist the choice (#180).
@@ -1455,7 +1544,7 @@ class MainWindow(QMainWindow):
 
         simple = mode == AppSettings.UI_MODE_SIMPLE
         if not simple:
-            self.tabs.setCurrentIndex(0)
+            self.tabs.setCurrentIndex(self._first_shown_tab())
         # Plain visibility, which is the whole mechanism: the hidden page's
         # layout item is empty, so it contributes nothing to the window's
         # size hint and the visible one takes the stretch and centres itself.
@@ -1471,6 +1560,58 @@ class MainWindow(QMainWindow):
         # exercise the swap without the sizing helper.
         if self.isVisible():
             self._size_window_for_mode(mode)
+
+    def _first_shown_tab(self) -> int:
+        """The leftmost tab the Features switches leave on the tab bar."""
+        for index in range(self.tabs.count()):
+            if self.tabs.isTabVisible(index):
+                return index
+        return self._config_tab_index
+
+    def _feature_tabs(self) -> tuple:
+        """Each Features switch with the tab it hides."""
+        return ((AppSettings.FEATURE_OVERLAY, self._overlay_tab_index),
+                (AppSettings.FEATURE_SAFE_CITIZEN, self._safe_citizen_tab_index),
+                (AppSettings.FEATURE_CITIZEN_GUARD, self._citizen_guard_tab_index),
+                (AppSettings.FEATURE_ENHANCEMENTS, self._enhancements_tab_index),
+                (AppSettings.FEATURE_BLUEPRINT_TRACKER, self._blueprint_tracker_tab_index),
+                (AppSettings.FEATURE_STRING_EDITOR, self._strings_tab_index))
+
+    def _apply_features(self) -> None:
+        """Show only what the Features switches leave on: their tabs, the
+        Overlay's start buttons, and Apply while there is something of the
+        player's to write. What is off stops; nothing it saved is touched."""
+        from src.gui.features_box import apply_shown
+        features = AppSettings.get_features_on()
+        for name, index in self._feature_tabs():
+            self.tabs.setTabVisible(index, features[name])
+        if not self.tabs.isTabVisible(self.tabs.currentIndex()):
+            self.tabs.setCurrentIndex(self._first_shown_tab())
+        self.config_tab.features_box.show_features(features)
+        self.simple_page.show_features(features)
+        overlay = features[AppSettings.FEATURE_OVERLAY]
+        self.sco_btn.setVisible(overlay)
+        if not overlay and self.sco_btn.isChecked():
+            self.sco_btn.setChecked(False)          # stops it
+        if self._game_watch is not None:            # startup begins it
+            self._sync_game_watch()
+        self.apply_btn.setVisible(apply_shown(features))
+        if not features[AppSettings.FEATURE_STRING_EDITOR]:
+            self.editor_dock.hide()
+
+    def _on_feature_toggled(self, name: str, on: bool) -> None:
+        """A Features switch the player changed (already saved)."""
+        logger.info(f"Feature {name} turned {'on' if on else 'off'}")
+        self._apply_features()
+        if name == AppSettings.FEATURE_SAFE_CITIZEN:
+            self._on_safe_citizen_changed()
+        elif name == AppSettings.FEATURE_CITIZEN_GUARD:
+            self._on_citizen_guard_changed()
+        elif name in (AppSettings.FEATURE_ENHANCEMENTS, AppSettings.FEATURE_STRING_EDITOR,
+                      AppSettings.FEATURE_BLUEPRINT_TRACKER):
+            # What Apply writes changed: the game file may be behind now, or
+            # match again.
+            self._maybe_refresh_apply_dirty()
 
     def _hide_tab_docks(self) -> None:
         """Close the side panels that go with the tabs. About, FAQ and Legal, as
@@ -1622,18 +1763,22 @@ class MainWindow(QMainWindow):
         button_layout.addWidget(self.apply_btn)
         self._set_apply_btn_dirty(self._apply_dirty)
 
+        # Karolinger's video guide (4.1.2), in the app's language.
+        self.video_btn = QPushButton(tr("toolbar.video_btn"))
+        self.video_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
+        self.video_btn.setToolTip(tr("toolbar.video_tooltip"))
+        self.video_btn.clicked.connect(self.open_video_guide)
+
         self.help_btn = QPushButton(tr("toolbar.help_btn"))
         self.help_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
         self.help_btn.setCheckable(True)
         self.help_btn.setToolTip(tr("toolbar.help_tooltip"))
         self.help_btn.clicked.connect(self.show_help)
-        button_layout.addWidget(self.help_btn)
 
         self.tutorial_btn = QPushButton(tr("toolbar.tutorial_btn"))
         self.tutorial_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {get_button_text_color()}; font-weight: bold; padding: 6px;")
         self.tutorial_btn.setToolTip(tr("toolbar.tutorial_tooltip"))
         self.tutorial_btn.clicked.connect(self._start_tutorial)
-        button_layout.addWidget(self.tutorial_btn)
 
         # Smart Citizen Overlay (SCO): toggles the over-the-game windows and
         # the live Game.log blueprint watcher.
@@ -1720,6 +1865,12 @@ class MainWindow(QMainWindow):
         button_layout.addWidget(self.more_btn)
 
         button_layout.addStretch()
+
+        # Video, Tutorial and Help sit apart at the right end, away from
+        # the buttons that do things (Apply, the overlay, More).
+        button_layout.addWidget(self.video_btn)
+        button_layout.addWidget(self.tutorial_btn)
+        button_layout.addWidget(self.help_btn)
 
         layout.addLayout(button_layout)
 
@@ -1932,6 +2083,10 @@ class MainWindow(QMainWindow):
         """Open the Smart Citizen guides on Karolinger Guides (#602)."""
         QDesktopServices.openUrl(QUrl(KAROLINGER_GUIDES_URL))
 
+    def open_video_guide(self):
+        """Open Karolinger's video guide in the app's language (4.1.2)."""
+        QDesktopServices.openUrl(QUrl(video_url(AppSettings.get_selected_language())))
+
     def open_osiris_github(self, event):
         """Open the Osiris DevWorks GitHub organization in browser."""
         QDesktopServices.openUrl(QUrl("https://github.com/Osiris-DevWorks"))
@@ -1999,6 +2154,12 @@ class MainWindow(QMainWindow):
         self._app_version_indicator.setToolTip(tr("status_bar.open_release_page_tooltip", version=latest))
         self._refresh_update_indicator_texts()
 
+        if self._apply_question_open:
+            # Not on top of a question the user is reading, as startup's boxes.
+            self._after_apply_question = lambda: self._offer_update_after_apply(
+                latest, url, body, asset_url, asset_size)
+            return
+
         # Auto-update needs an installer asset on the release and a registry
         # build — the portable variant has no installer to run, so it keeps
         # the link-only prompt (#211).
@@ -2029,6 +2190,16 @@ class MainWindow(QMainWindow):
         # Whether declined or sent to the release page, the app keeps
         # running — open the startup gate.
         self._continue_startup_after_update_gate()
+
+    def _offer_update_after_apply(self, *update) -> None:
+        """The update box that waited for the Apply question's answer. After a
+        Yes it waits for the run too, since Update now is refused while a job
+        runs, and startup goes on meanwhile."""
+        if self._job_running():
+            self._ask_after_the_job(lambda: self._on_update_available(*update))
+            self._continue_startup_after_update_gate()
+        else:
+            self._on_update_available(*update)
 
     def _start_update_download(self, latest: str, url: str, asset_url: str,
                                asset_size: int) -> None:
@@ -3049,7 +3220,11 @@ class MainWindow(QMainWindow):
         """Capture, on the main thread, what _merge_for_apply reads from the
         window and settings. One pass over the entries; the result is plain
         data, so it can also be handed to a worker thread."""
-        owned = AppSettings.get_owned_items()
+        features = AppSettings.get_features_on()
+        # With the Blueprint Tracker off its [Owned] and [BP Complete] tags
+        # stay out of the file; the Owned set is kept.
+        owned = (AppSettings.get_owned_items()
+                 if features[AppSettings.FEATURE_BLUEPRINT_TRACKER] else set())
         enclosings: tuple = ()
         if owned:
             from src.utils.owned_items import enclosings_from_tag_configs
@@ -3065,6 +3240,8 @@ class MainWindow(QMainWindow):
             bp_header=self._bp_header(),
             sc_language_id=AppSettings.get_sc_language_id(),
             bp_complete_record=self._bp_complete_record(owned),
+            game_text=features[AppSettings.FEATURE_ENHANCEMENTS],
+            string_edits=features[AppSettings.FEATURE_STRING_EDITOR],
         )
 
     def _build_apply_merged_dict(self, sources_dict: dict, hierarchy: list) -> dict:
@@ -3590,8 +3767,7 @@ class MainWindow(QMainWindow):
             DATAFORGE_LIBS_SUBPATH, P4K_MTIME_STAMP, robust_rmtree,
         )
 
-        if any(worker is not None for worker in
-               (self._p4k_worker, self._forge_worker, self._enhancements_worker)):
+        if self._job_running():
             self.statusBar().showMessage(tr("dialogs.clear_cache_busy"))
             return
 
@@ -4034,6 +4210,7 @@ class MainWindow(QMainWindow):
         text = get_button_text_color()
         self._set_apply_btn_dirty(self._apply_dirty)  # re-picks green/red for the new theme
         self.more_btn.setStyleSheet(f"background-color: {get_button_color('clear')}; color: {text}; {base}")
+        self.video_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         self.help_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         self.tutorial_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
@@ -4041,6 +4218,8 @@ class MainWindow(QMainWindow):
             self.overlay_tab.refresh_styles()
         if hasattr(self, "safe_citizen_tab"):
             self.safe_citizen_tab.refresh_styles()
+        if hasattr(self, "citizen_guard_tab"):
+            self.citizen_guard_tab.refresh_styles()
         if hasattr(self, "log_tab"):
             self.log_tab.refresh_styles()
         if hasattr(self, "blueprint_tracker_tab"):
@@ -5088,7 +5267,8 @@ class MainWindow(QMainWindow):
         try:
             help_path = AppSettings.get_localized_doc_path("HELP.md")
             with open(help_path, "r", encoding="utf-8") as f:
-                help_markdown = with_guides_url(f.read())
+                help_markdown = with_guides_url(
+                    f.read(), AppSettings.get_selected_language())
             self.help_browser.setHtml(self.markdown_to_html(help_markdown))
         except Exception as e:
             logger.error(f"Error loading HELP.md: {e}", exc_info=True)
@@ -5207,7 +5387,10 @@ class MainWindow(QMainWindow):
         def _switch_to(tab_index: int):
             def _action():
                 if hasattr(self, "tabs"):
-                    self.tabs.setCurrentIndex(tab_index)
+                    # A tab a Features switch hides is never shown.
+                    self.tabs.setCurrentIndex(
+                        tab_index if self.tabs.isTabVisible(tab_index)
+                        else self._first_shown_tab())
             return _action
 
         def _open_section(name: str):
@@ -5258,10 +5441,35 @@ class MainWindow(QMainWindow):
             "cfg_backup":            {"target": lambda: self.config_tab._backup_group,                         "pre_action": _switch_to(config_tab)},
             "cfg_sc_tools":          {"target": lambda: self.config_tab._sc_tools_group,                       "pre_action": _switch_to(config_tab)},
             "help":                  {"target": lambda: self.help_btn,                                         "pre_action": _switch_to(strings_tab)},
-            # Karolinger Guides (#602): the footer logo, with a link to the guides site.
+            # Karolinger Guides (#602): the footer logo, with a link to
+            # Karolinger's video guide in the app's language (4.1.2).
             "guides":                {"target": lambda: self.karolinger_label,                                 "pre_action": None,
-                                      "link_url": KAROLINGER_GUIDES_URL},
+                                      "link_url": video_url(AppSettings.get_selected_language())},
         }
+
+    # The tour's steps about a part that a Features switch turns off. A step
+    # id that starts with one of the "*" ones counts too.
+    _TOUR_FEATURE_STEPS = {
+        AppSettings.FEATURE_STRING_EDITOR: ("edit", "filter_row", "editor", "preview"),
+        AppSettings.FEATURE_ENHANCEMENTS: ("enhancements", "enh_*"),
+        AppSettings.FEATURE_BLUEPRINT_TRACKER: ("blueprint_tracker",),
+        AppSettings.FEATURE_OVERLAY: ("overlay",),
+    }
+
+    def _tour_step_switched_off(self, step_id: str) -> bool:
+        """Whether the tour leaves *step_id* out: it is about a part that a
+        Features switch turned off, or it is Apply's while that is hidden."""
+        from src.gui.features_box import apply_shown
+        features = AppSettings.get_features_on()
+        if step_id == "apply":
+            return not apply_shown(features)
+        for name, steps in self._TOUR_FEATURE_STEPS.items():
+            if features[name]:
+                continue
+            for step in steps:
+                if step_id == step or (step.endswith("*") and step_id.startswith(step[:-1])):
+                    return True
+        return False
 
     def _build_tutorial_steps(self) -> list[CoachMarkStep]:
         """Assemble the tour by combining ``assets/tutorial.json`` (content)
@@ -5291,6 +5499,8 @@ class MainWindow(QMainWindow):
             if not step_id:
                 logger.warning(f"Tutorial step missing 'id'; skipped: {raw!r}")
                 continue
+            if self._tour_step_switched_off(step_id):
+                continue        # about a part the Features switches turned off
             w = wiring.get(step_id)
             if w is None:
                 logger.warning(
@@ -5392,6 +5602,11 @@ class MainWindow(QMainWindow):
         """
         if self._close_committed or not getattr(self, "_startup_gate_pending", False):
             return
+        if self._apply_question_open:
+            # Not on top of a question the user is reading. Its Yes extracts
+            # what startup would ask about. _run_simple_apply comes back here.
+            self._after_apply_question = self._continue_startup_after_update_gate
+            return
         self._startup_gate_pending = False
         # First, so a DataForge extraction the startup prompts start waits
         # for it rather than sweeping beside it.
@@ -5458,6 +5673,8 @@ class MainWindow(QMainWindow):
         Config (#446).
         """
         if not AppSettings.get_auto_scan_blueprints_enabled():
+            return
+        if not AppSettings.get_feature_on(AppSettings.FEATURE_BLUEPRINT_TRACKER):
             return
         if self._bp_log_scan_worker is not None:
             return  # a scan is already running somehow; don't queue a second
@@ -5855,20 +6072,24 @@ class MainWindow(QMainWindow):
         # Each channel deserves its own "which enhancements?" prompt.
         self._enhancements_prompt_answer = None
 
-        # If the new channel has never been extracted, base.ini won't exist
-        # and perform_merge_and_reload() would fail silently with an empty
-        # result. Run the same freshness prompt the startup path uses —
-        # prompts "Extract from Data.p4k now?" when base.ini is missing or
-        # stale. Returns True if extraction was started, in which case the
-        # finished handler will trigger the reload itself (don't double-run).
-        if self._check_p4k_freshness(
-            if_unfinished=lambda c=channel: self._reload_after_channel_switch(c)
-        ):
-            self.statusBar().showMessage(
-                tr("status_bar.channel_switched_extracting", channel=channel)
-            )
+        self._fetch_language_then(lambda: self._extract_or_reload(
+            lambda: self._reload_after_channel_switch(channel),
+            tr("status_bar.channel_switched_extracting", channel=channel)))
+
+    def _extract_or_reload(self, reload, extracting: str) -> None:
+        """What a channel switch and a data-folder change go on with once the
+        selected language's file is seen to (#757).
+
+        If the channel has never been extracted, base.ini won't exist and
+        perform_merge_and_reload() would fail silently with an empty result.
+        So this runs the freshness prompt the startup path uses, "Extract
+        from Data.p4k now?" when base.ini is missing or stale. An extraction
+        that started reloads by itself when it finishes, with *extracting*
+        in the status bar meanwhile. Otherwise *reload* does."""
+        if self._check_p4k_freshness(if_unfinished=reload):
+            self.statusBar().showMessage(extracting)
             return
-        self._reload_after_channel_switch(channel)
+        reload()
 
     def _reload_after_channel_switch(self, channel: str) -> None:
         """The rest of a channel switch, once no global.ini extraction is
@@ -5892,6 +6113,7 @@ class MainWindow(QMainWindow):
         # Tab bar
         self.tabs.setTabText(self._overlay_tab_index, tr("tabs.overlay"))
         self.tabs.setTabText(self._safe_citizen_tab_index, tr("tabs.safe_citizen"))
+        self.tabs.setTabText(self._citizen_guard_tab_index, tr("tabs.citizen_guard"))
         self.tabs.setTabText(self._enhancements_tab_index, tr("tabs.enhancements"))
         self.tabs.setTabText(self._blueprint_tracker_tab_index, tr("tabs.blueprint_tracker"))
         self.tabs.setTabText(self._config_tab_index, tr("tabs.config"))
@@ -5901,6 +6123,8 @@ class MainWindow(QMainWindow):
         # Toolbar buttons
         self.apply_btn.setText(tr("toolbar.apply_btn"))
         self._set_apply_btn_dirty(self._apply_dirty)
+        self.video_btn.setText(tr("toolbar.video_btn"))
+        self.video_btn.setToolTip(tr("toolbar.video_tooltip"))
         self.help_btn.setText(tr("toolbar.help_btn"))
         self.help_btn.setToolTip(tr("toolbar.help_tooltip"))
         self.tutorial_btn.setText(tr("toolbar.tutorial_btn"))
@@ -5993,6 +6217,7 @@ class MainWindow(QMainWindow):
         self.blueprint_tracker_tab.retranslate_ui()
         self.overlay_tab.retranslate_ui()
         self.safe_citizen_tab.retranslate_ui()
+        self.citizen_guard_tab.retranslate_ui()
         if self._sco_overlay is not None:
             from src.gui.sco_overlay import DrawerSize
             self._sco_overlay.drawer.retranslate_ui()
@@ -6098,17 +6323,130 @@ class MainWindow(QMainWindow):
 
         # Have a source — fetch it (download if a URL, copy if a local path)
         # on a worker, then repoint.
-        is_url = source.startswith(("http://", "https://"))
-        dialog = AnimatedProgressDialog(
-            tr("dialogs.language_downloading" if is_url else "dialogs.language_copying",
-               language=language),
-            parent=self, title=tr("dialogs.app_title"),
-        )
+        dialog = self._language_fetch_dialog(language, source)
         self._lang_dl_worker = LanguageBaseDownloadWorker(source, dest)
+        self._refresh_job_lock()
         self._lang_dl_worker.finished.connect(
             lambda ok, lang=language, d=dest, dlg=dialog: self._on_language_base_ready(lang, d, dlg, ok)
         )
         self._lang_dl_worker.start()
+
+    def _language_fetch_dialog(self, language: str, source: str) -> AnimatedProgressDialog:
+        is_url = source.startswith(("http://", "https://"))
+        return AnimatedProgressDialog(
+            tr("dialogs.language_downloading" if is_url else "dialogs.language_copying",
+               language=language),
+            parent=self, title=tr("dialogs.app_title"),
+        )
+
+    def _language_file_missing(self) -> bool:
+        """Whether the selected language has no base.ini of its own yet for
+        the channel and the data folder in use. English's comes from
+        Data.p4k, which _base_ini_to_extract looks after."""
+        language = AppSettings.get_selected_language()
+        return (language != AppSettings.DEFAULT_LANGUAGE
+                and not AppSettings.get_base_ini_leaf(language).exists())
+
+    def _fetch_language_then(self, go_on) -> None:
+        """Call *go_on*, once the selected language's file is fetched where
+        there is none (#757). Without it the table turned English on a channel
+        the language was never downloaded for, until the next start."""
+        if not (self._language_file_missing()
+                and self._fetch_language_first(go_on, needed=False)):
+            go_on()
+
+    def _fetch_language_first(self, go_on, needed: bool = True) -> bool:
+        """Fetch the selected language's base.ini, which is missing here
+        (_language_file_missing), and call *go_on* after it (#757). A language
+        switch fetches it for the channel in use alone, and a start for the
+        one it starts on.
+
+        *needed* is for a run. Generation reads that file, so without it the
+        run ends here, in one box, and not in "base.ini not found" after the
+        whole DataForge extraction. With it the strings load before *go_on*,
+        as after _extract_base_ini_first. A channel switch and a data-folder
+        change go on either way, in English where the file cannot be had.
+
+        The waiting is a job (_after_base_ini), and the fetch is startup's
+        check, which may be running already. Returns True if it waits."""
+        if self._close_committed:
+            return False
+        language = AppSettings.get_selected_language()
+        source = AppSettings.get_language_base_url(language)
+        if not source:
+            if needed:
+                self._end_run_without_language("status_bar.enhancement_generation_failed")
+                self._warn_about_language("dialogs.language_no_url", language)
+            return False
+        if self._lang_check_worker is None:
+            self._start_language_check(language, source)
+        self._after_base_ini, self._language_needed = go_on, needed
+        self._language_progress = self._language_fetch_dialog(language, source)
+        self._language_progress.set_close_guard(self._stop_waiting_for_language)
+        self._refresh_job_lock()
+        return True
+
+    def _end_language_wait(self):
+        """Close its dialog and let go of the lock. Returns what waited, or
+        None when an error has ended that run meanwhile."""
+        self._language_progress.close()
+        self._language_progress = None
+        go_on, self._after_base_ini = self._after_base_ini, None
+        self._refresh_job_lock()
+        return go_on
+
+    def _stop_waiting_for_language(self) -> bool:
+        """Esc or the title-bar X on the dialog of _fetch_language_first. A run
+        ends, and a switch goes on in English. The download itself cannot be
+        stopped, so it goes on as startup's check does, and the table gets the
+        file once it is there. Always lets the dialog close."""
+        go_on = self._end_language_wait()
+        if self._language_needed:
+            self._end_run_without_language("status_bar.enhancement_generation_stopped")
+        elif go_on is not None:
+            # It has questions of its own, so not until this dialog has gone.
+            QTimer.singleShot(0, go_on)
+        return True
+
+    def _end_run_without_language(self, status: str) -> None:
+        """End a run that needs the language's file, with Generate lit for
+        another try and *status* in the status bar."""
+        self._end_dataforge_run()
+        self.enhancements_tab.set_operation_idle(success=False)
+        self.statusBar().showMessage(tr(status))
+
+    def _warn_about_language(self, key: str, language: str) -> None:
+        QMessageBox.warning(self, tr("dialogs.app_title"), tr(key, language=language))
+
+    def _go_on_after_language(self, language: str, go_on) -> None:
+        """The fetch that *go_on* waited for is over."""
+        if self._language_file_missing():
+            if self._language_needed:
+                self._end_run_without_language("status_bar.enhancement_generation_failed")
+            self._warn_about_language("dialogs.language_download_failed", language)
+            if not self._language_needed and not self._close_committed:
+                go_on()
+            return
+        AppSettings.sync_global_source_path(f"for {language}")
+        if self._language_needed:
+            self._after_base_ini = go_on
+            self._refresh_job_lock()
+            self._show_loading_progress(tr("dialogs.merging_sources"))
+        else:
+            go_on()
+
+    def _start_language_check(self, language: str, source: str) -> None:
+        """Fetch *language*'s base.ini in the background, for the channel in
+        use. _on_language_translation_checked takes it from there."""
+        dest = AppSettings.get_base_ini_leaf(language)
+        worker = LanguageBaseDownloadWorker(source, dest)
+        worker.finished.connect(
+            lambda ok, w=worker, lang=language, d=dest:
+            self._on_language_translation_checked(w, lang, d, ok)
+        )
+        self._lang_check_worker = worker
+        logger.info(f"Checking for a newer {language!r} translation")
+        worker.start()
 
     def _check_language_translation_at_startup(self) -> None:
         """Fetch the selected language's community translation again, once a
@@ -6129,16 +6467,9 @@ class MainWindow(QMainWindow):
         source = AppSettings.get_language_base_url(language)
         if not source.startswith(("http://", "https://")):
             return
-        dest = AppSettings.get_base_ini_path(language)
-        worker = LanguageBaseDownloadWorker(source, dest)
-        worker.finished.connect(
-            lambda ok, w=worker, lang=language, d=dest:
-            self._on_language_translation_checked(w, lang, d, ok)
-        )
-        self._lang_check_worker = worker
-        logger.info(f"Checking for a newer {language!r} translation")
-        worker.start()
+        self._start_language_check(language, source)
 
+    @_ends_its_run_on_an_error
     def _on_language_translation_checked(self, worker, language: str, dest, ok: bool) -> None:
         """A new translation makes the language's enhancements out of date
         (their descriptions are its text), so its stamp is emptied and the
@@ -6146,23 +6477,57 @@ class MainWindow(QMainWindow):
         switch does: it generates them again first when there is a DataForge
         cache. Put off while a load, a job, a Simple run or a modal box is
         going (_ask_after_the_job), and dropped when the language changed
-        meanwhile, since that switch fetched its own."""
+        meanwhile, since that switch fetched its own. So is one for a channel
+        or a data folder the user has left (#757): it put that channel's
+        strings on the new one. Its set is out of date all the same.
+
+        What waits for the file (_fetch_language_first) goes on from here, and
+        has it fetched for the channel in use after a check for another one. A
+        file that is missing and could not be had is told about, since English
+        takes its place."""
         if worker is not self._lang_check_worker:
             return
         worker.quit()
         worker.wait()
         self._lang_check_worker = None
-        if not ok or not worker.changed or self._close_committed:
+        if self._close_committed:
             return
-        if not Path(dest).exists() or AppSettings.get_selected_language() != language:
+
+        def in_use() -> bool:
+            return (AppSettings.get_selected_language() == language
+                    and AppSettings.get_base_ini_leaf(language) == Path(dest))
+
+        changed = ok and worker.changed and Path(dest).exists()
+        if changed and AppSettings.get_selected_language() == language:
+            AppSettings.invalidate_enhancements_stamp(Path(dest).parent)
+
+        if self._language_progress is not None:
+            if self._language_file_missing() and not in_use():
+                selected = AppSettings.get_selected_language()
+                self._start_language_check(selected, AppSettings.get_language_base_url(selected))
+                return
+            go_on = self._end_language_wait()
+            if go_on is not None:
+                self._go_on_after_language(AppSettings.get_selected_language(), go_on)
+                return
+
+        if not ok:
+            def say_so():
+                if in_use() and self._language_file_missing():
+                    self._warn_about_language("dialogs.language_download_failed", language)
+
+            if in_use() and self._language_file_missing():
+                self._ask_after_the_job(say_so)
+                QTimer.singleShot(0, self._flush_asks_after_the_job)
+            return
+        if not changed or not in_use():
             return
         logger.info(f"A newer {language!r} translation was downloaded; reloading with it")
-        AppSettings.invalidate_enhancements_stamp(AppSettings.get_enhancements_dir(language))
         if hasattr(self, "enhancements_tab"):
             self.enhancements_tab.refresh_enhancements_dirty_state()
 
         def reload_with_it():
-            if self._close_committed or AppSettings.get_selected_language() != language:
+            if self._close_committed or not in_use():
                 return
             if self._loader_worker is not None or self._job_running() or self._simple_run_active:
                 self._ask_after_the_job(reload_with_it)
@@ -6183,6 +6548,7 @@ class MainWindow(QMainWindow):
             self._lang_dl_worker.quit()
             self._lang_dl_worker.wait()
             self._lang_dl_worker = None
+            self._refresh_job_lock()
 
         if dest.exists():
             # Fetched fresh, or a usable cached copy is already present.
@@ -6196,10 +6562,7 @@ class MainWindow(QMainWindow):
                 AppSettings.SOURCE_GLOBAL,
                 str(AppSettings.get_base_ini_path(AppSettings.DEFAULT_LANGUAGE)),
             )
-            QMessageBox.warning(
-                self, tr("dialogs.app_title"),
-                tr("dialogs.language_download_failed", language=language),
-            )
+            self._warn_about_language("dialogs.language_download_failed", language)
             self._show_loading_progress(tr("dialogs.merging_sources"))
 
     def _language_enhancements_fresh(self, language: str) -> bool:
@@ -6306,14 +6669,9 @@ class MainWindow(QMainWindow):
 
         self._enhancements_prompt_answer = None
 
-        if self._check_p4k_freshness(
-            if_unfinished=lambda d=data_dir: self._reload_after_data_dir_change(d)
-        ):
-            self.statusBar().showMessage(
-                tr("status_bar.data_folder_changed_extracting", data_dir=data_dir)
-            )
-            return
-        self._reload_after_data_dir_change(data_dir)
+        self._fetch_language_then(lambda: self._extract_or_reload(
+            lambda: self._reload_after_data_dir_change(data_dir),
+            tr("status_bar.data_folder_changed_extracting", data_dir=data_dir)))
 
     def _reload_after_data_dir_change(self, data_dir: str) -> None:
         """The rest of a data-folder change, once no global.ini extraction is
@@ -6566,6 +6924,9 @@ class MainWindow(QMainWindow):
         # to avoid concurrent I/O contention between file loader and enhancements generator
         self._check_enhancements_after_loading = True
 
+        if self._after_base_ini is not None and self._loader_worker is not None:
+            return  # a run that waits for the strings is loading them already
+
         # Show progress dialog during file loading
         self._show_loading_progress()
 
@@ -6578,26 +6939,24 @@ class MainWindow(QMainWindow):
         so the strings still load (or the new channel's do).
 
         Returns:
-            True if P4K extraction was started (caller should defer file loading).
+            True if P4K extraction was started (caller should defer file loading),
+            or is running already: a click on Apply Enhancements, Generate or
+            Extract can come before startup gets here, and a Yes to the
+            question would be refused then.
             False if no extraction is needed or user declined.
         """
-        unp4k_exe = AppSettings.get_unp4k_exe_path()
-        p4k_path = AppSettings.get_p4k_path()
-        base_ini = AppSettings.get_cache_dir() / 'base.ini'
+        if self._p4k_worker is not None:
+            self._after_unfinished_p4k_extraction = if_unfinished
+            return True
+        if self._after_base_ini is not None:
+            return False  # a run loads its strings: it has just seen to base.ini
 
-        if not unp4k_exe.exists() or not p4k_path.exists():
-            return False  # silently skip — unp4k not bundled yet or game path not set
+        self._base_ini_kept_for = None
+        found = _base_ini_to_extract()
+        if found is None:
+            return False
 
-        base_missing = not base_ini.exists()
-        # Data.p4k's size says whether the game changed, not its modified
-        # time, which the launcher's file check moves on a game launch (#522,
-        # the rule #209 gave the DataForge cache).
-        p4k_changed = (not base_missing) and not base_ini_is_fresh(p4k_path, base_ini)
-
-        if not base_missing and not p4k_changed:
-            return False  # cache is present and up to date
-
-        if base_missing:
+        if found == _BASE_INI_MISSING:
             msg = tr("extract.p4k_prompt_base_missing")
         else:
             msg = tr("extract.p4k_prompt_p4k_newer")
@@ -6611,6 +6970,10 @@ class MainWindow(QMainWindow):
                 return False  # one is already running (#471): carry on as if declined
             self._after_unfinished_p4k_extraction = if_unfinished
             return True
+        try:
+            self._base_ini_kept_for = AppSettings.get_p4k_path().stat().st_size
+        except OSError:
+            pass    # gone meanwhile: nothing to extract from either
         return False
 
     def _maybe_prompt_dataforge_refresh(self) -> None:
@@ -6631,7 +6994,8 @@ class MainWindow(QMainWindow):
 
         Silent no-op when the cache is fresh, when unp4k or Data.p4k is
         missing (no signal to act on), when a DataForge or enhancements
-        worker is already running (don't stack prompts), or when the cache
+        worker is already running (don't stack prompts), when a run waits for
+        base.ini (it extracts an outdated cache itself), or when the cache
         has neither a stamp file nor extracted content yet (that's the "never
         extracted" case — the existing ``_check_enhancements_freshness``
         prompt handles it via a category-selection dialog after the first
@@ -6650,7 +7014,7 @@ class MainWindow(QMainWindow):
         )
 
         if (self._forge_worker is not None or self._enhancements_worker is not None
-                or self._close_committed):
+                or self._after_base_ini is not None or self._close_committed):
             return
         p4k_path = AppSettings.get_p4k_path()
         unp4k_exe = AppSettings.get_unp4k_exe_path()
@@ -6935,6 +7299,7 @@ class MainWindow(QMainWindow):
 
     @pyqtSlot(list, dict, list, object, object)
     @timed
+    @_ends_its_run_on_an_error
     def _on_loading_finished(
         self, entries: list, default_values: dict, sort_keys: list,
         language_tables: "dict | None" = None, unread_user_ini=None,
@@ -7012,8 +7377,25 @@ class MainWindow(QMainWindow):
 
         # If enhancements check was deferred during startup, do it now (after file loading completes)
         # This avoids concurrent I/O contention between file loader and enhancements generator
-        if self._check_enhancements_after_loading:
-            self._check_enhancements_after_loading = False
+        check = self._check_enhancements_after_loading
+        self._check_enhancements_after_loading = False
+        if self._after_base_ini is not None and not self._waits_for_a_file():
+            # The run that waited for these strings goes on, and generates
+            # what the check would ask about. Unlocked first: its generation
+            # saves the category ticks, which the lock keeps from being saved.
+            go_on, self._after_base_ini = self._after_base_ini, None
+            self._refresh_job_lock()
+            self._going_on_after_base_ini = True
+            try:
+                go_on()
+            finally:
+                self._going_on_after_base_ini = False
+        elif check and self._apply_question_open:
+            # Not on top of that question. After a Yes there is a run, and
+            # nothing to ask. Startup, if it waits there, asks this itself.
+            if self._after_apply_question is None:
+                self._after_apply_question = self._check_enhancements_freshness
+        elif check:
             self._check_enhancements_freshness()
 
         self._refresh_apply_dirty_after_reload()
@@ -7024,12 +7406,22 @@ class MainWindow(QMainWindow):
         self._queue_deferred_starter_report()  # #416: last but one, see its docstring
         self._queue_asks_after_the_job()  # #483: last too, the same reason
 
+    def _waits_for_a_file(self) -> bool:
+        """Whether _after_base_ini waits for global.ini or the language's file.
+        A load that ends meanwhile is not the one it goes on after."""
+        return self._p4k_worker is not None or self._language_progress is not None
+
     @pyqtSlot(str)
     def _on_loading_error(self, error_msg: str):
         """Handle file loading error."""
         self._reload_follows_clean_apply = False  # the reload it was waiting for failed
         self._loading_progress.close()
         self._loading_progress = None
+        if self._after_base_ini is not None and not self._waits_for_a_file():
+            # A run waited for these strings: with none there is nothing to
+            # apply, so it ends here.
+            self._after_base_ini = None
+            self._end_simple_run()
         QMessageBox.critical(self, tr("dialogs.error_title"), tr("dialogs.failed_to_load_sources", error=error_msg))
         if self._loader_worker:
             self._loader_worker.quit()
@@ -7058,18 +7450,25 @@ class MainWindow(QMainWindow):
             self._open_tab(self._config_tab_index)
             return
 
-        reply = QMessageBox.question(
-            self, tr("simple_mode.apply_enhancements_confirm_title"),
-            tr("simple_mode.apply_enhancements_confirm_body"),
-            QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
-            QMessageBox.StandardButton.No,
-        )
-        if reply != QMessageBox.StandardButton.Yes:
-            return
-
-        self._simple_run_active = True
-        self._refresh_job_lock()
-        self._run_enhancements_pipeline()
+        self._apply_question_open = True
+        try:
+            reply = QMessageBox.question(
+                self, tr("simple_mode.apply_enhancements_confirm_title"),
+                tr("simple_mode.apply_enhancements_confirm_body"),
+                QMessageBox.StandardButton.Yes | QMessageBox.StandardButton.No,
+                QMessageBox.StandardButton.No,
+            )
+        finally:
+            self._apply_question_open = False
+        try:
+            if reply == QMessageBox.StandardButton.Yes:
+                self._simple_run_active = True
+                self._refresh_job_lock()
+                self._run_enhancements_pipeline()
+        finally:
+            startup, self._after_apply_question = self._after_apply_question, None
+            if startup is not None:
+                startup()
 
     def _generate_blueprint_list(self) -> None:
         """Generate Enhancements on the Blueprint Tracker, shown while it has no
@@ -7082,6 +7481,7 @@ class MainWindow(QMainWindow):
             box.setChecked(True)
         tab._on_generate_enhancements_clicked()
 
+    @_ends_its_run_on_an_error
     def _run_enhancements_pipeline(self):
         """Entry point for every Generate Enhancements trigger — manual
         click, the simple-mode run button, and the
@@ -7090,8 +7490,11 @@ class MainWindow(QMainWindow):
         which left the button stuck red after a successful *automated* run
         since that path calls straight in here. A language switch's own
         regeneration skips this pipeline and clears it itself
-        (_reload_with_language_enhancements). Extract DataForge if
-        needed, then generate enhancements. Returns whether a run started."""
+        (_reload_with_language_enhancements). Extract global.ini when there
+        is no base.ini yet or an outdated one, fetch the selected language's
+        file when there is none, load the strings when there are none,
+        extract DataForge if needed, then generate enhancements.
+        Returns whether a run started."""
         if self._job_running():
             # One job at a time (#483). Generate is
             # greyed out during a DataForge run or a generation; this says why
@@ -7099,6 +7502,13 @@ class MainWindow(QMainWindow):
             # is stopping).
             self.statusBar().showMessage(tr("extract.locked_while_job_runs"))
             return False
+
+        if self._extract_base_ini_first(self._run_enhancements_pipeline):
+            return True
+        if self._language_file_missing():
+            return self._fetch_language_first(self._run_enhancements_pipeline)
+        if self._load_strings_first(self._run_enhancements_pipeline):
+            return True
 
         self.enhancements_tab.mark_enhancements_clean()
 
@@ -7111,6 +7521,67 @@ class MainWindow(QMainWindow):
         if dataforge_cache_is_fresh(p4k_path, forge_dir):
             return self._run_enhancements_generation()
         return self._run_dataforge_extraction()
+
+    def _extract_base_ini_first(self, go_on) -> bool:
+        """Extract global.ini for a run that needs base.ini and finds none, or
+        finds one from before a game patch.
+
+        Generation reads base.ini, and a DataForge extraction ends in one. On
+        a brand new start Apply Enhancements can be clicked before startup has
+        asked to extract it, and a No to that question or Clear Cache leaves
+        none either: the run then went through the whole DataForge extraction
+        only to fail with "base.ini not found". Right after a game patch the
+        same click put the strings from before it into the game. *go_on* is
+        called once the extracted strings have loaded (_on_loading_finished),
+        since Apply has nothing to write without them. An extraction that is
+        stopped or fails ends the run (_on_p4k_extract_finished).
+
+        After a No to startup's question about an outdated base.ini the run
+        uses the one there is, as it always has, until the next patch
+        (_base_ini_kept_for).
+
+        Returns True if the extraction started. With no Data.p4k to extract
+        from, or a data folder that is gone, it does not, and the run goes on
+        and says so as before. Nor does it for a run that goes on after one:
+        a base.ini that still reads as outdated is not extracted twice.
+        """
+        if self._going_on_after_base_ini:
+            return False
+        try:
+            found = _base_ini_to_extract()
+            if found is None:
+                return False
+            if (found == _BASE_INI_OUTDATED
+                    and self._base_ini_kept_for == AppSettings.get_p4k_path().stat().st_size):
+                return False
+        except OSError as e:
+            logger.warning(f"Could not tell whether global.ini has to be extracted: {e}")
+            return False
+        if not self._run_p4k_extraction():
+            return False
+        self._after_base_ini = go_on
+        return True
+
+    def _load_strings_first(self, go_on) -> bool:
+        """Load the strings for a run that starts before startup has, since
+        apply_to_game writes nothing without them. What's New holds startup
+        up for as long as it is read, and the run ended behind it in "Please
+        load a file first". *go_on* is called as after an extraction. Returns
+        True if the run waits for a load: not when there is no base.ini to
+        load, nor twice for a load that brought nothing."""
+        if self.entries or self._going_on_after_base_ini or self._close_committed:
+            return False
+        try:
+            if not AppSettings.get_global_source_base_ini().exists():
+                return False
+        except OSError as e:
+            logger.warning(f"Could not look for the strings to load: {e}")
+            return False
+        self._after_base_ini = go_on
+        self._refresh_job_lock()
+        if self._loader_worker is None:
+            self._show_loading_progress()
+        return True
 
     def _run_generate_from_tab(self) -> None:
         """The Enhancements tab's Generate, which goes on to apply to the game
@@ -7281,6 +7752,9 @@ class MainWindow(QMainWindow):
         settings changed): end any Simple run and close the progress dialog,
         which generation would otherwise have taken over."""
         self._end_simple_run()
+        self._close_forge_dialog()
+
+    def _close_forge_dialog(self) -> None:
         if getattr(self, "_forge_progress_dialog", None) is not None:
             self._forge_progress_dialog.close()
             self._forge_progress_dialog = None
@@ -7387,6 +7861,9 @@ class MainWindow(QMainWindow):
             # _maybe_prompt_dataforge_refresh already knew.
             self.statusBar().showMessage(tr("extract.locked_while_job_runs"))
             return False
+        if self._extract_base_ini_first(self._run_dataforge_extraction):
+            # It ends in a generation, also after a cache folder change.
+            return True
 
         p4k_path    = AppSettings.get_p4k_path()
         unp4k_exe   = AppSettings.get_unp4k_exe_path()
@@ -7716,6 +8193,15 @@ class MainWindow(QMainWindow):
             # is the only thing the user sees. A run sent to the background
             # has no dialog, and its generation runs without one (#483).
             self.statusBar().showMessage(tr("extract.dataforge_extracted_generating"))
+            if self._language_file_missing():
+                # The pipeline looks for it before the extraction, but a new
+                # cache folder and the question about an outdated one start
+                # this without it (#757). The cache is kept either way.
+                self._close_forge_dialog()
+                background = worker.in_background
+                self._fetch_language_first(
+                    lambda: self._run_enhancements_generation(background=background))
+                return
             self._run_enhancements_generation(background=worker.in_background)
         else:
             # #180: extraction failed (or was stopped), so the Simple-mode
@@ -7808,6 +8294,9 @@ class MainWindow(QMainWindow):
                 or worker.isInterruptionRequested()):
             return True   # over or already stopping: just close
         logger.info("global.ini extraction: stop requested from the progress dialog")
+        # A run that waits for it stops too, even when this comes too late to
+        # stop the extraction. The finished slot ends it.
+        self._after_base_ini = None
         if self._p4k_progress is not None:
             # Dismissed for good while the stop winds down: see
             # _detach_progress_dialog. The finished slot closes it.
@@ -7835,6 +8324,7 @@ class MainWindow(QMainWindow):
         if follow_up is not None and not self._close_committed:
             follow_up()
 
+    @_ends_its_run_on_an_error
     def _on_p4k_extract_finished(self, success: bool, worker):
         """Handle P4K extraction completion."""
         worker.quit()
@@ -7846,6 +8336,14 @@ class MainWindow(QMainWindow):
             self._p4k_progress.close()
             self._p4k_progress = None
         self._p4k_worker = None
+        if not success:
+            if self._after_base_ini == self._run_dataforge_extraction:
+                # A new cache folder: say that it is not filled after all.
+                self.statusBar().showMessage(tr("extract.dataforge_extraction_failed"))
+            self._after_base_ini = None
+        if self._after_base_ini is None:
+            # Stopped or failed, a run that waited for it goes no further.
+            self._end_simple_run()
         self._refresh_job_lock()
         if_unfinished = self._after_unfinished_p4k_extraction
         self._after_unfinished_p4k_extraction = None
@@ -7881,13 +8379,16 @@ class MainWindow(QMainWindow):
             # question too, until the next launch (#478). A Yes runs the
             # DataForge extraction beside the reload, as at startup. The
             # Config tab's Extract button starts a run with no follow-up and
-            # asks nothing, as before.
+            # asks nothing, unless startup came meanwhile and left it its own.
             if if_unfinished is not None:
                 self._maybe_prompt_dataforge_refresh()
 
             # Show progress dialog while reloading with extracted data
             self._show_loading_progress(tr("progress.reloading_with_extracted_base"))
         else:
+            # A new cache folder that waited for it is still empty, and the
+            # Enhancements tab last read the old one.
+            self.enhancements_tab.refresh_forge_status()
             if getattr(worker, "stopped", False):
                 # Stopped from its dialog (#471): base.ini is as it was.
                 self.statusBar().showMessage(tr("extract.p4k_stopped"))
@@ -7977,13 +8478,24 @@ class MainWindow(QMainWindow):
         ("_enhancements_worker", "_enhancements_progress_dialog"),
     )
 
+    # The workers that ask a website for something the overlay shows, which
+    # closing waits for only a moment (_wait_for_web_workers).
+    _WEB_WORKERS = (
+        "_uex_shop_worker", "_uex_commodity_worker", "_uex_distance_worker",
+        "_hangar_worker", "_bs_link_worker", "_bs_loadout_worker", "_bs_unlink_worker",
+    )
+
     def _job_running(self) -> bool:
         """True while any job closing stops is running: a global.ini or
         DataForge extraction, or enhancement generation (#483). One job runs
         at a time, and each depends on the channel, the language and the data
-        and cache folders it started with."""
-        return any(getattr(self, worker_attr, None) is not None
-                   for worker_attr, _dialog_attr in self._WORKERS_STOPPED_ON_CLOSE)
+        and cache folders it started with. So does a run that waits for its
+        strings to load (_after_base_ini), and a language switch that fetches
+        its file: Generate would fetch it a second time beside it, and a
+        channel switch get the strings of the channel before (#757)."""
+        return self._after_base_ini is not None or self._lang_dl_worker is not None or any(
+            getattr(self, worker_attr, None) is not None
+            for worker_attr, _dialog_attr in self._WORKERS_STOPPED_ON_CLOSE)
 
     def _closing_would_wait(self) -> bool:
         """True while a job runs (#483) or a finished DataForge run's working
@@ -8029,6 +8541,29 @@ class MainWindow(QMainWindow):
                 worker.requestInterruption()
         if self._update_download_worker is not None:
             self._update_download_worker.requestInterruption()
+        for worker_attr in self._WEB_WORKERS:
+            worker = getattr(self, worker_attr)
+            if worker is not None:
+                worker.requestInterruption()
+
+    def _wait_for_web_workers(self, timeout_ms: int = 2_000) -> None:
+        """Give the workers that ask a website a moment to end, with the
+        window hidden. They are asked to stop already
+        (_request_stops_for_close) and send no further request, so the wait
+        is for a file being saved. One whose site has not answered by then
+        ends with the process, as any worker without a Qt parent does (#662).
+        Waiting for the answers kept the window on the screen for 20 seconds
+        (#801)."""
+        running = [worker for worker in (getattr(self, attr) for attr in self._WEB_WORKERS)
+                   if worker is not None and worker.isRunning()]
+        if not running:
+            return
+        self.hide()
+        deadline = time.monotonic() + timeout_ms / 1000
+        for worker in running:
+            if not worker.wait(max(0, int((deadline - time.monotonic()) * 1000))):
+                logger.info(f"{type(worker).__name__} still waited for its site when "
+                            "Smart Citizen closed")
 
     def _stop_workers_for_close(self, timeout_ms: int = 180_000) -> None:
         """Stop a running global.ini or DataForge extraction (#471), or
@@ -8235,23 +8770,14 @@ class MainWindow(QMainWindow):
         self._stop_telemetry_reader(wait=True)
         if getattr(self, "_safe_citizen", None) is not None:
             self._safe_citizen.shut_down()
-        # A shop data fetch ends within its request timeouts; a QThread
-        # dropped while it runs would abort the exit.
-        if self._uex_shop_worker is not None:
-            self._uex_shop_worker.wait()
-        if self._uex_commodity_worker is not None:
-            self._uex_commodity_worker.wait()
-        if self._hangar_worker is not None:
-            self._hangar_worker.wait()
+        if getattr(self, "_citizen_guard", None) is not None:
+            self._citizen_guard.shut_down()
+            self._guard_alert.close_alert()
+        # The web workers (_WEB_WORKERS) are asked to stop with the rest
+        # below and waited for only a moment (#801). The Battlestations link
+        # worker's wait for the browser ends on its own cancel.
         if self._bs_link_worker is not None:
             self._bs_link_worker.cancel()
-            self._bs_link_worker.wait()
-        for worker in (self._bs_loadout_worker, self._bs_unlink_worker):
-            if worker is not None:
-                worker.wait()
-        if self._uex_distance_worker is not None:
-            self._uex_distance_worker.requestInterruption()
-            self._uex_distance_worker.wait()
 
         # Clean up workers. The close is committed from here: every prompt
         # that could call it off has been answered, so nothing new may start
@@ -8286,6 +8812,7 @@ class MainWindow(QMainWindow):
         # Last, once the window's state is saved: this hides the window while
         # a stopped extraction removes its working folder (#471).
         self._stop_workers_for_close()
+        self._wait_for_web_workers()
         event.accept()
 
     # -- The String Editor: its strings, its filters and its editor ----------
@@ -8908,10 +9435,12 @@ class MainWindow(QMainWindow):
         the cached result)."""
         from src.utils.blueprint_meta import build_blueprint_metadata, item_name_sets
         from src.utils.owned_items import enclosings_from_tag_configs
-        enclosings = enclosings_from_tag_configs(AppSettings.get_all_tag_configs())
+        tag_configs = AppSettings.get_all_tag_configs()
+        enclosings = enclosings_from_tag_configs(tag_configs)
         bp_header = self._bp_header()
         self._bp_names_by_desc = {}
         self._item_tagged_names = {}
+        self._item_names_written = {}
         # First: the record also names the missions of a blueprint whose
         # mission the keys alone do not give away.
         self._read_mission_bp_descs()
@@ -8921,6 +9450,8 @@ class MainWindow(QMainWindow):
             names_by_desc=self._bp_names_by_desc,
             tagged_names=self._item_tagged_names,
             title_descs=self._mission_bp_descs,
+            written_names=self._item_names_written,
+            component_tag=tag_configs.get("components"),
         )
         self._bp_listed_names = frozenset().union(*self._bp_names_by_desc.values())
         self._bp_item_names = set(self._blueprint_meta)
@@ -8942,7 +9473,9 @@ class MainWindow(QMainWindow):
         # blueprint stays, since the user can mark that owned.
         self._short_label_names = short_labels - self._bp_item_names
         if hasattr(self, "blueprint_tracker_tab"):
-            self.blueprint_tracker_tab.set_known_item_names(self._known_item_names)
+            self.blueprint_tracker_tab.set_known_item_names(
+                self._known_item_names, self._can_tell_unknown_names(),
+                self._item_names_written)
         self._repair_foreign_owned_names()
         # #416: a scan that finished before any strings had loaded left the
         # starter blueprints pending. Strings are loaded now, so name them.
@@ -9028,8 +9561,12 @@ class MainWindow(QMainWindow):
             QTimer.singleShot(self._ASK_AFTER_MODAL_RETRY_MS, self._flush_asks_after_the_job)
             return
         asks, self._asks_after_the_job = self._asks_after_the_job, []
-        for ask in asks:
-            ask()
+        while asks and self._update_download_worker is None:
+            asks.pop(0)()
+        # Update now was the answer to one: the app closes for it, and an
+        # answer to the rest would be lost. They wait for the next load, or
+        # the next start.
+        self._asks_after_the_job = asks + self._asks_after_the_job
 
     def _seed_default_owned_blueprints(self) -> set:
         """Add the starter blueprints to the Owned set, once (#416).
@@ -9195,6 +9732,34 @@ class MainWindow(QMainWindow):
                 "Owned-set repair failed (#372, #569, #570); leaving owned set untouched"
             )
 
+    def _can_tell_unknown_names(self) -> bool:
+        """Whether an owned name that is no loaded item's is one no item has:
+        not on a test channel, whose items are not the ones the logs are about
+        (#446), nor while another language's file went unread (#569), whose
+        name it may be."""
+        return (AppSettings.get_active_channel() in _SCANNED_CHANNELS
+                and self._language_tables_complete())
+
+    def _is_unknown_name(self, name: str) -> bool:
+        """Whether no item has the owned *name*, as far as can be told."""
+        return (bool(self._known_item_names) and name not in self._known_item_names
+                and self._can_tell_unknown_names())
+
+    def _other_item_names(self) -> list:
+        """Every other name an item may have been logged under, each mapped to
+        its loc keys, for ``owned_items.rename_across_languages``: the other
+        languages' (``_other_language_item_keys``), the ones the game has
+        changed since (``blueprint_meta.RENAMED_ITEMS``), the ones Round
+        brackets were cut off and the player's own from the String Editor."""
+        from src.utils.blueprint_meta import (
+            custom_item_keys, former_item_keys, misread_item_keys,
+        )
+        from src.utils.owned_items import enclosings_from_tag_configs
+        enclosings = enclosings_from_tag_configs(AppSettings.get_all_tag_configs())
+        return [*self._other_language_item_keys(), former_item_keys(),
+                misread_item_keys(self._item_names_by_key, getattr(self, "_bp_item_names", ())),
+                custom_item_keys(self.entries, enclosings)]
+
     def _other_language_item_keys(self) -> list:
         """The other languages' item names, each mapped to its loc keys
         (``blueprint_meta.item_keys_by_name``), which
@@ -9222,8 +9787,10 @@ class MainWindow(QMainWindow):
         return all(stamp is not None for stamp, _table in self._language_name_tables.values())
 
     def _rename_from_other_languages(self, names, what: str) -> "tuple[set, dict]":
-        """*names* with each one renamed through its loc key to the name the
-        Blueprint Tracker lists for its item, or else to its name in the
+        """*names*, each one an item had in another language, before the game
+        changed it or in the player's own edits (``_other_item_names``),
+        renamed through its loc key to the name the Blueprint Tracker lists
+        for its item, or else to its name in the
         loaded strings (#569, #638, ``owned_items.rename_across_languages``):
         mission rewards keep their English names on every language, so the
         tracker's name wins. Each rename is logged at INFO under *what*.
@@ -9233,7 +9800,7 @@ class MainWindow(QMainWindow):
         from src.utils.owned_items import rename_across_languages
 
         result, renamed = rename_across_languages(
-            set(names), self._known_item_names, self._other_language_item_keys(),
+            set(names), self._known_item_names, self._other_item_names(),
             self._item_names_by_key, getattr(self, "_bp_item_names", ()),
         )
         for nm, new in renamed.items():
@@ -9327,7 +9894,9 @@ class MainWindow(QMainWindow):
         complete = self._bp_complete_titles(owned)
         under = self._bp_tags_under_complete
         for e in self.entries:
-            new_val = apply_owned_to_value(e.original_value, owned, enclosings=enclosings, bp_header=bp_header)
+            new_val = apply_owned_to_value(
+                e.original_value, owned, enclosings=enclosings, bp_header=bp_header,
+                written=self._item_names_written)
             # [BP Complete] in place of the [BP] / [BP?] tag on the title of a
             # mission whose every blueprint is owned, and that tag back once
             # one is not (or the switch is off). The value is edited in place,
@@ -9735,6 +10304,13 @@ class MainWindow(QMainWindow):
         if not checked:
             self._stop_sco_overlay()
             return
+        if not AppSettings.get_feature_on(AppSettings.FEATURE_OVERLAY):
+            # Switched off on the Features box: nothing starts it.
+            self.sco_btn.blockSignals(True)
+            self.sco_btn.setChecked(False)
+            self.sco_btn.blockSignals(False)
+            self._mirror_sco_running(False)
+            return
         self._ready_sco_overlay()
         self._sco_overlay.start()
         self._apply_sco_options()
@@ -9998,9 +10574,48 @@ class MainWindow(QMainWindow):
 
     def _on_safe_citizen_changed(self):
         self._safe_citizen.reload_settings()
+        self._citizen_guard.reload_settings()      # the voice is Safe Citizen's
         self._sync_telemetry_reader()
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.refresh_settings_page()
+
+    # -- Citizen Guard (5.0.0) --------------------------------------------------
+
+    def _build_citizen_guard(self):
+        """The Citizen Guard tab and what it runs (``src/gui/citizen_guard.py``):
+        the watch on the game's telemetry settings and what connects to it,
+        the key check, the impossible death and the evidence it keeps."""
+        from src.gui.citizen_guard import CitizenGuard
+        from src.gui.citizen_guard_tab import CitizenGuardTab
+        from src.gui.citizen_guard_windows import GuardAlert
+        self._citizen_guard = CitizenGuard(actions_in_use=self._smart_citizen_uses_actions,
+                                           parent=self)
+        self._guard_alert = GuardAlert()
+        self._citizen_guard.alert.connect(self._show_guard_alert)
+        self.citizen_guard_tab = CitizenGuardTab(self._citizen_guard)
+        self.citizen_guard_tab.changed.connect(self._on_citizen_guard_changed)
+
+    def _on_citizen_guard_changed(self):
+        self._citizen_guard.reload_settings()
+        self._sync_telemetry_reader()
+
+    @staticmethod
+    def _smart_citizen_uses_actions() -> bool:
+        """Smart Citizen's own buttons need Game Telemetry Actions: the
+        Controls tab, the tablet's controls, or Safe Citizen's tablet steps
+        with the tablet view."""
+        if AppSettings.get_sco_game_controls() or AppSettings.get_sco_tablet_controls():
+            return True
+        return (AppSettings.get_feature_on(AppSettings.FEATURE_SAFE_CITIZEN)
+                and AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON)
+                and AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_TABLET_STEPS)
+                and AppSettings.get_sco_tablet_view())
+
+    def _show_guard_alert(self, look: str, title: str, lines: list):
+        if self._close_committed:
+            return
+        from src.gui.game_screen import game_screen
+        self._guard_alert.show_alert(look, title, lines, game_screen())
 
     @staticmethod
     def _safe_citizen_channel_dir():
@@ -10155,6 +10770,7 @@ class MainWindow(QMainWindow):
         """Watch for Star Citizen while Auto start is on With Star Citizen. A
         game already running counts as starting."""
         wanted = (AppSettings.get_sco_start_mode() == AppSettings.SCO_START_WITH_GAME
+                  and AppSettings.get_feature_on(AppSettings.FEATURE_OVERLAY)
                   and not self._close_committed)
         if self._game_watch is None:
             if not wanted:
@@ -10725,8 +11341,11 @@ class MainWindow(QMainWindow):
         tab's Enable game telemetry switch on."""
         overlay = getattr(self, "_sco_overlay", None)   # closeEvent may run first
         running = overlay is not None and overlay.is_running()
-        safe = AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON)
-        return ((running or safe) and AppSettings.get_sco_read_telemetry()
+        safe = (AppSettings.get_feature_on(AppSettings.FEATURE_SAFE_CITIZEN)
+                and AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON))
+        guard = getattr(self, "_citizen_guard", None)
+        guarding = guard is not None and guard.on and guard.wants_telemetry
+        return ((running or safe or guarding) and AppSettings.get_sco_read_telemetry()
                 and not self._close_committed)
 
     def _sync_telemetry_reader(self):
@@ -10863,6 +11482,9 @@ class MainWindow(QMainWindow):
         if safe is not None:
             safe.set_telemetry(status, snapshot)
         self._earnings.set_telemetry(status, snapshot)
+        guard = getattr(self, "_citizen_guard", None)
+        if guard is not None:
+            guard.set_telemetry(status, snapshot)
         drawer = self._sco_drawer()
         if drawer is None:
             return
@@ -11078,7 +11700,22 @@ class MainWindow(QMainWindow):
 
         # Normalize raw log names to the shared owned-set identity; drop blanks.
         enclosings = enclosings_from_tag_configs(AppSettings.get_all_tag_configs())
-        scanned = {normalize_item_name(n, enclosings=enclosings) for n in raw_names}
+        catalogue = self._known_item_names or set()
+        recovers = bool(catalogue) and AppSettings.get_active_channel() in _SCANNED_CHANNELS
+
+        def name_of(raw: str) -> str:
+            """What *raw* names. The style that is set now is only a guess at a
+            log's, so it is taken off a name that the recovery below cannot
+            place as it is: with no brackets set, "C-788 Cannon (Physical-S4)"
+            would lose its "C-788"."""
+            plain = normalize_item_name(raw, written=self._item_names_written)
+            if recovers and (plain in catalogue
+                             or resolve_against_catalogue(plain, catalogue) is not None):
+                return plain
+            return normalize_item_name(
+                raw, enclosings=enclosings, written=self._item_names_written)
+
+        scanned = {name_of(n) for n in raw_names}
         scanned.discard("")
 
         # #569: a log holds each name as the game showed it, in the language
@@ -11115,8 +11752,7 @@ class MainWindow(QMainWindow):
         # selected, a LIVE log name missing from the test build's list could
         # resolve to a shorter real item and mark the wrong blueprint owned,
         # so recovery is skipped and the name is kept as logged.
-        catalogue = self._known_item_names or set()
-        if catalogue and AppSettings.get_active_channel() in _SCANNED_CHANNELS:
+        if recovers:
             recovered = set()
             for nm in sorted(scanned - catalogue):
                 real = resolve_against_catalogue(nm, catalogue)
@@ -11214,7 +11850,8 @@ class MainWindow(QMainWindow):
         self.blueprint_tracker_tab.reset_force_rescan_checkbox()
         if self._bp_scan_read:
             from datetime import datetime
-            AppSettings.set_blueprint_last_scan(datetime.now(), len(new_names))
+            AppSettings.set_blueprint_last_scan(
+                datetime.now(), sum(not self._is_unknown_name(nm) for nm in new_names))
             self.blueprint_tracker_tab.refresh_last_scan()
         self._bp_scan_read = False
 
@@ -11247,31 +11884,43 @@ class MainWindow(QMainWindow):
         """Tell the user which blueprints were just added to the Owned set:
         the summary box, or for a *silent* run (the startup auto-scan) a
         status bar message. Shared by the scan finish and a load that
-        finishes a deferred starter-blueprint seed (#416)."""
+        finishes a deferred starter-blueprint seed (#416).
+
+        A name that no item has is not reported as a blueprint added, since it
+        gets no tag and is not counted, but apart, with what it means."""
+        unknown = [nm for nm in new_names if self._is_unknown_name(nm)]
+        new_names = [nm for nm in new_names if nm not in unknown]
         # #386 follow-up: an opt-in escape hatch back to the normal popup,
         # for anyone who wants the interruption on a launch that finds
         # something new. A quiet run (the not-new_names branch of
         # _finish_blueprint_scan_queue) never gets here, so it ignores this
         # setting entirely.
         if silent and not AppSettings.get_auto_scan_show_popup_enabled():
-            self.statusBar().showMessage(
-                tr("blueprint_tracker.auto_scan_status_added", count=len(new_names))
-            )
+            self.statusBar().showMessage("  ".join(
+                tr(key, count=len(names)) for key, names in (
+                    ("blueprint_tracker.auto_scan_status_added", new_names),
+                    ("blueprint_tracker.auto_scan_status_unknown", unknown)) if names))
             return
 
-        summary = (
-            tr("blueprint_tracker.owned_added_singular") if len(new_names) == 1
-            else tr("blueprint_tracker.owned_added_plural", count=len(new_names))
-        )
+        parts, details = [], []
+        if new_names:
+            parts.append(tr("blueprint_tracker.owned_added_singular") if len(new_names) == 1
+                         else tr("blueprint_tracker.owned_added_plural", count=len(new_names)))
+            details.append("\n".join(new_names))
+        if unknown:
+            parts.append(tr("blueprint_tracker.scan_unknown", count=len(unknown)))
+            details.append("\n".join([f"{tr('blueprint_tracker.unknown_heading')}:", *unknown]))
         box = QMessageBox(self)
-        box.setIcon(QMessageBox.Icon.Information)
+        box.setIcon(QMessageBox.Icon.Warning if unknown else QMessageBox.Icon.Information)
         box.setWindowTitle(tr("enhancements.bp_scan_title"))
-        box.setText(summary)
-        box.setDetailedText("\n".join(new_names))
+        box.setText("\n\n".join(parts))
+        box.setDetailedText("\n\n".join(details))
+        # "Added Blueprints" is not what the names below are with some unknown.
+        kind = "names" if unknown else "added"
         _relabel_details_button(
             box,
-            tr("blueprint_tracker.show_added_btn"),
-            tr("blueprint_tracker.hide_added_btn"),
+            tr(f"blueprint_tracker.show_{kind}_btn"),
+            tr(f"blueprint_tracker.hide_{kind}_btn"),
         )
         box.exec()
 

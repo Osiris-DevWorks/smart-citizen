@@ -79,8 +79,11 @@ from src.utils.owned_items import (
     has_bp_section,
     normalize_item_name,
     strip_via_stock_diff,
+    written_text,
 )
-from src.utils.tag_builder import DEFAULT_COMPONENT_CLASS_MAPPING
+from src.utils.tag_builder import (
+    DEFAULT_COMPONENT_CLASS_MAPPING, DEFAULT_COMPONENT_TYPE_MAPPING, TagConfig, read_tag,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -95,6 +98,10 @@ for _full, (_short, _med, _long) in DEFAULT_COMPONENT_CLASS_MAPPING.items():
     _CLASS_ABBREV_TO_FULL[_med.upper()] = _long
     _CLASS_ABBREV_TO_FULL[_long.upper()] = _long
 del _full, _short, _med, _long
+# What a tag's type can read as, a word at a time: no class.
+_TYPE_WORDS = frozenset(
+    word for labels in DEFAULT_COMPONENT_TYPE_MAPPING.values()
+    for label in labels for word in label.upper().split())
 
 
 def expand_class_full_word(cls: Optional[str]) -> Optional[str]:
@@ -232,6 +239,36 @@ def has_mission_list(meta: dict) -> bool:
     return any(not item.missions or item.missions - declared for item in meta.values())
 
 
+def owned_progress(owned, listed) -> "tuple[int, int]":
+    """How many of the *listed* blueprints (``build_blueprint_metadata``'s
+    names) are in *owned*, and how many are listed. The one count behind
+    "Owned 368 of 785" on the Blueprint Tracker's card and in the overlay:
+    each had a sum of its own, and the card's counted what is in Owned and on
+    no list too, so the two said different numbers (#766)."""
+    listed = set(listed)
+    return len(listed.intersection(owned)), len(listed)
+
+
+def unlisted_owned(owned, listed, known) -> "tuple[set[str], set[str]]":
+    """What is in *owned* and not among the *listed* blueprints, so
+    ``owned_progress`` leaves it out, as ``(no_mission, unknown)``:
+
+    * *no_mission*: real items (in *known*, ``known_item_names``) that no
+      mission gives in the loaded strings. A patch takes some out of every
+      mission's rewards, and the player keeps theirs.
+    * *unknown*: names that no item has. Star Citizen logs a blueprint by the
+      name it showed, so an old log can hold another language's or another
+      text file's, or the name an item had before the game changed it, and
+      neither #372's recovery nor #569's rename could tell which item it is.
+
+    With nothing in *known* no name can be told from an unknown one, so none
+    is called that.
+    """
+    extra = set(owned).difference(listed)
+    unknown = extra.difference(known) if known else set()
+    return extra - unknown, unknown
+
+
 def mission_display_name(mission: str) -> str:
     """*mission* as the UI shows it. DEFAULT_OWNED_MISSION_LABEL stays English
     in the metadata (it is the filter's value) and shows in the selected
@@ -318,6 +355,10 @@ def _key_slug(key: str) -> str:
 # owned-tag matching folds through the same table (#346); this module
 # keeps using it for the resolution chain in build_blueprint_metadata.
 _BULLET_NAME_ALIASES = BULLET_NAME_ALIASES
+# And the other way round: an item's name -> the shorter ones.
+_SHORTER_NAMES: "dict[str, list[str]]" = {}
+for _short, _name in BULLET_NAME_ALIASES.items():
+    _SHORTER_NAMES.setdefault(_name, []).append(_short)
 
 # Prefixes CIG strips off a blueprint XML's filename before the descriptive
 # part. Shared with generate_enhancements_ini.py's _name_from_blueprint_filename
@@ -546,8 +587,14 @@ def parse_component_tag(
     value: str,
     enclosings: "Sequence[tuple[str, str]] | None" = None,
     stock: "str | None" = None,
+    config: "TagConfig | None" = None,
 ):
     """Best-effort ``(class, size, grade)`` from a component tag.
+
+    ``config``, the Tag Builder's components tag when given, reads a tag as it
+    was written (``tag_builder.read_tag``), whatever its order, lengths and
+    separator. The rest of this is for a tag it did not write: one that was
+    generated with another style.
 
     Robust to the Tag Builder's configurable separator / element order / which
     elements are shown, so it handles the default ``[MIL-S3-B]`` and a
@@ -558,9 +605,8 @@ def parse_component_tag(
     matched normalize_item_name's leading/trailing symmetry. The tokens
     inside the tag are split on any non-alphanumeric separator and
     classified: an ``S?<digits>`` token is the size, a lone A-F letter is the
-    grade, and the first multi-letter token is the class (type codes like
-    ``PW`` come after the class in the tag, so they don't win). Missing
-    pieces are ``None``.
+    grade, and the first multi-letter token that is no type's (``PW``) is the
+    class. Missing pieces are ``None``.
 
     ``stock``, when given, is the item's known pre-Tag-Builder value for the
     same loc key (#352) -- see ``owned_items.normalize_item_name``'s
@@ -575,9 +621,9 @@ def parse_component_tag(
     caller that needs the real, currently-configured enclosing resolves it
     via ``owned_items.enclosings_from_tag_configs`` and passes it down.
 
-    Limitation: a single-letter (Short-style) class code can't be told apart from
-    a grade letter, so class may be missed under a Short class style — size still
-    comes from the loc key and grade still resolves.
+    Limitation without ``config``: a single-letter (Short-style) class code can't
+    be told apart from a grade letter, so class may be missed under a Short class
+    style — size still comes from the loc key and grade still resolves.
 
     Limitation: the class token itself is unvalidated against any known class
     list, so a stock component name that happens to end in a bracket that
@@ -628,6 +674,11 @@ def parse_component_tag(
             inner = found[0]
     if inner is None:
         return (None, None, None)
+    # The stock value's diff still has the brackets.
+    made_of = read_tag(config, inner.strip("[](){}<>")) if config else None
+    if made_of:
+        size = made_of.get("size")
+        return (made_of.get("class"), size and f"S{size}", made_of.get("grade"))
     cls = size = grade = None
     for tok in re.split(r"[^A-Za-z0-9]+", inner):
         if not tok:
@@ -637,7 +688,7 @@ def parse_component_tag(
             size = "S" + str(int(sm.group(1)))  # strip zero-padding (S02 -> S2)
         elif len(tok) == 1 and tok.upper() in "ABCDEF" and grade is None:
             grade = tok.upper()
-        elif len(tok) >= 2 and cls is None and not sm:
+        elif len(tok) >= 2 and cls is None and not sm and tok.upper() not in _TYPE_WORDS:
             cls = tok.upper()
     return (cls, size, grade)
 
@@ -787,14 +838,52 @@ def _item_names(pairs, enclosings, default_values):
     """``(key, is_short_label, name)`` for every item or vehicle name in
     *pairs* (loc key, value), normalized as the Owned set and the Blueprint
     Tracker normalize them, with each key's ``default_values`` value as its
-    stock value. A name that normalizes to nothing is left out."""
+    stock value. A name that normalizes to nothing is left out.
+
+    A second key of an item can have a stock value that tells no tag: the game
+    has "6SA" and "6SA 'Arbiter'", and both are written as the second. Such a
+    one comes last, read as the item that is written the same: with no brackets
+    set, "Shield/Civilian/Size 1/Grade B 6SA 'Arbiter'" was an item of its own."""
+    untold = []
+    written: "dict[str, str]" = {}
     for key, val in pairs:
         kl = key.lower()
         if (kl.startswith("item_name") or kl.startswith("vehicle_name")
                 or kl.startswith(_EXTRA_NAME_KEY_PREFIXES)):
-            nm = normalize_item_name(val, enclosings, default_values.get(key) or None)
+            stock = default_values.get(key)
+            if not stock or strip_via_stock_diff(written_text(val), stock) is None:
+                untold.append((key, val))
+                continue
+            nm = normalize_item_name(val, enclosings, stock)
             if nm:
+                written[written_text(val)] = nm
                 yield key, bool(_SHORT_LABEL_KEY_RE.search(key)), nm
+    for key, val in untold:
+        nm = normalize_item_name(val, enclosings, written=written)
+        if nm:
+            yield key, bool(_SHORT_LABEL_KEY_RE.search(key)), nm
+
+
+def item_names_written(
+    strings: "dict[str, str]",
+    default_values: "dict[str, str]",
+    enclosings: "Sequence[tuple[str, str]] | None" = None,
+) -> "dict[str, str]":
+    """How each item's name is written in *strings* (loc key to text), tag
+    included, and the bare name, each with the name, as
+    ``build_blueprint_metadata`` gives a load's (``written_names``): for Apply,
+    whose strings can be newer than the last load's. An item a mission calls by
+    a shorter name (BULLET_NAME_ALIASES) is in it as the mission writes it too:
+    "S0 Helix" is "Mining Laser-S0 Helix" there."""
+    texts: "dict[str, str]" = {}
+    names: "dict[str, str]" = {}
+    for key, _label, nm in _item_names(strings.items(), enclosings, default_values):
+        text = written_text(strings[key])
+        texts[text] = max(texts.get(text, ""), nm, key=len)
+        names[nm] = nm
+        for short in _SHORTER_NAMES.get(nm, ()):
+            texts[text.replace(nm, short)] = nm
+    return {**texts, **names}
 
 
 def item_name_sets(
@@ -825,6 +914,59 @@ def item_name_sets(
             real.add(nm)
             by_key[key.lower()] = nm
     return real, labels - real, by_key
+
+
+# Items whose English name the game has changed, by the name they had: the loc
+# key stayed. A log keeps the name a blueprint had when it was received, so the
+# old one stayed in Owned, on no list, while the item under its new name showed
+# as not owned. Add one here when a patch renames an item missions give.
+RENAMED_ITEMS: "dict[str, str]" = {
+    "BlackFire Racing Flight Suit": "item_Name_mrai_flightsuit_01_07_12",
+    "BlackFire Racing Helmet": "item_Name_mrai_flightsuit_helmet_01_07_12",
+    "BlueFlame Racing Flight Suit": "item_Name_mrai_flightsuit_01_07_18",
+    "BlueFlame Racing Helmet": "item_Name_mrai_flightsuit_helmet_01_07_18",
+    "WhiteHot Racing Flight Suit": "item_Name_mrai_flightsuit_01_07_02",
+    "WhiteHot Racing Helmet": "item_Name_mrai_flightsuit_helmet_01_07_02",
+}
+
+
+def former_item_keys() -> "dict[str, tuple[str, ...]]":
+    """``RENAMED_ITEMS`` as ``item_keys_by_name`` gives a language's names, so
+    ``owned_items.rename_across_languages`` traces an old name as it traces
+    another language's."""
+    return {name: (key.lower(),) for name, key in RENAMED_ITEMS.items()}
+
+
+_OWN_BRACKETS_RE = re.compile(r"(?P<cut>.+?) ?\([^()]*\)")
+
+
+def misread_item_keys(names_by_key: "dict[str, str]", listed) -> "dict[str, tuple[str, ...]]":
+    """The *listed* blueprints with brackets at the end of their name, by the
+    name without them, as ``item_keys_by_name`` gives a language's: with Round
+    set in the Tag Builder, "A03 Sniper Rifle Magazine (15 cap)" was read and
+    saved in Owned without its "(15 cap)". A name several items leave that way
+    is left as it is by ``owned_items.rename_across_languages``."""
+    keys: "dict[str, set[str]]" = {}
+    for key, nm in names_by_key.items():
+        own = _OWN_BRACKETS_RE.fullmatch(nm) if nm in listed else None
+        if own:
+            keys.setdefault(own["cut"], set()).add(key)
+    return {nm: tuple(sorted(ks)) for nm, ks in keys.items()}
+
+
+def custom_item_keys(
+    entries,
+    enclosings: "Sequence[tuple[str, str]] | None" = None,
+) -> "dict[str, tuple[str, ...]]":
+    """The names the player gave items in the String Editor, as
+    ``item_keys_by_name`` gives a language's: the game logs a blueprint by the
+    name it shows, the player's own once that is applied."""
+    keys: "dict[str, set[str]]" = {}
+    pairs = ((e.key, e.custom_value) for e in entries if e.custom_value)
+    for key, label, nm in _item_names(pairs, enclosings, {}):
+        if not label:
+            keys.setdefault(nm, set()).add(key.lower())
+    return {nm: tuple(sorted(ks)) for nm, ks in keys.items()}
 
 
 def item_keys_by_name(values: "dict[str, str]") -> "dict[str, tuple[str, ...]]":
@@ -1016,6 +1158,8 @@ def build_blueprint_metadata(
     names_by_desc: "dict | None" = None,
     tagged_names: "dict | None" = None,
     title_descs: "dict[str, tuple[str, ...]] | None" = None,
+    written_names: "dict | None" = None,
+    component_tag: "TagConfig | None" = None,
 ) -> dict:
     """Scan loaded strings once and return ``{name: BlueprintItem}``.
 
@@ -1066,6 +1210,15 @@ def build_blueprint_metadata(
     every item, so the SCO drawer can show any item it lists as the game
     shows it, blueprint or not.
 
+    ``component_tag`` is the Tag Builder's components tag as it is set now,
+    which each component's class, size and grade are read by
+    (:func:`parse_component_tag`'s ``config``).
+
+    ``written_names``, when given, is filled with how each loaded item's name
+    is written, tag included, and the bare name, each with the name:
+    ``owned_items.normalize_item_name``'s ``written``. The bullets below are
+    read with it, since the generator writes them as it writes the items.
+
     ``title_descs``, when given, is the generator's record of which
     descriptions belong to each mission title (``read_mission_blueprint_
     descs``). The key pairing alone names no mission for a description whose
@@ -1086,6 +1239,11 @@ def build_blueprint_metadata(
     recorded: dict = {}         # desc key -> the names the record gives its missions
     bp_descs: list = []         # (desc key, pair_key | None, value)
     keyslug_to_name: dict = {}  # _key_slug(key) -> normalized display name
+    entries = list(entries)
+    # An item's name as it is written -> the name.
+    written = item_names_written(
+        {getattr(e, "key", "") or "": getattr(e, "original_value", "") or "" for e in entries},
+        default_values, enclosings)
     default_loaded: dict = {}   # #416: declared starter key -> (entry key, value)
 
     for e in entries:
@@ -1101,7 +1259,7 @@ def build_blueprint_metadata(
         if (kl.startswith("item_name") or kl.startswith("vehicle_name")
                 or kl.startswith(_EXTRA_NAME_KEY_PREFIXES)):
             stock = default_values.get(key) or None
-            nm = normalize_item_name(val, enclosings, stock)
+            nm = normalize_item_name(val, enclosings, stock, written)
             if nm:
                 keyslug_to_name[_key_slug(key)] = nm
                 # Prefer the longest value when multiple distinct keys
@@ -1123,7 +1281,8 @@ def build_blueprint_metadata(
                     # different tag shape (e.g. [E-S2], no grade) that would
                     # pollute the facets.
                     if cat == "Ship Items" and component_type_from_key(key):
-                        cls, tag_size, grade = parse_component_tag(val, enclosings, stock)
+                        cls, tag_size, grade = parse_component_tag(
+                            val, enclosings, stock, component_tag)
                         cls = expand_class_full_word(cls)
                         size = strip_size_prefix(size_from_key(key) or tag_size)
                         if cls or size or grade:
@@ -1155,6 +1314,9 @@ def build_blueprint_metadata(
             pair = _title_pair_key(dm.group("base"), dm.group("num")) if dm else None
             bp_descs.append((key, pair, val))
 
+    if written_names is not None:
+        written_names.update(written)
+
     # Pass 2: gather each blueprint item's missions, then attach type + attrs.
     # A bullet name that doesn't match any real item directly is checked
     # against the known one-off aliases, then against the key-slug fallback
@@ -1166,7 +1328,7 @@ def build_blueprint_metadata(
     for desc_key, pair, val in bp_descs:
         missions = {titles.get(pair) if pair else None, *recorded.get(desc_key, ())} - {None, ""}
         desc_names: set = set()
-        for raw_nm in extract_bp_item_names(val, enclosings, bp_header):
+        for raw_nm in extract_bp_item_names(val, enclosings, bp_header, written):
             if raw_nm in name_to_value:
                 nm = raw_nm
             elif raw_nm in _BULLET_NAME_ALIASES:
@@ -1205,7 +1367,7 @@ def build_blueprint_metadata(
     # item still shows up rather than being silently dropped. Never
     # overwrites an item a mission already supplied.
     for raw_name, manual_type in MANUAL_BLUEPRINT_ITEMS:
-        nm = normalize_item_name(raw_name, enclosings)
+        nm = normalize_item_name(raw_name, enclosings, written=written)
         if not nm or nm in result:
             continue
         key = name_to_key.get(nm)
