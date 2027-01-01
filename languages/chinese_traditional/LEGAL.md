@@ -8,7 +8,7 @@
 
 **Star Citizen®**、**Roberts Space Industries®** 和 **Cloud Imperium®** 是 Cloud Imperium Rights LLC 和 Cloud Imperium Rights Ltd. 的註冊商標。所有《星際公民》遊戲資料，包括 `Data.p4k` 的內容、飛船和元件模型、物品名稱、任務文字及背景設定，均為 Cloud Imperium Rights LLC 的智慧財產權。
 
-除疊加層顯示的艦船圖片和廠商標誌（見*捆綁的第三方軟體*）外，智慧公民不會重新分發任何 CIG 或 RSI 的內容。該應用讀取的是**你本機上自己已授權的《星際公民》安裝檔案**，並將使用者自定義的字串寫回同一安裝目錄。任何 CIG 擁有的內容都不會透過智慧公民離開你的電腦。
+除疊加層顯示的艦船圖片、廠商標誌和 aUEC 符號（見*捆綁的第三方軟體*）外，智慧公民不會重新分發任何 CIG 或 RSI 的內容。該應用讀取的是**你本機上自己已授權的《星際公民》安裝檔案**，並將使用者自定義的字串寫回同一安裝目錄。任何 CIG 擁有的內容都不會透過智慧公民離開你的電腦。
 
 ## 智慧公民許可證
 
@@ -28,6 +28,7 @@
 - **segno** —— QR 碼函式庫，由 Lars Heuer 提供。採用 **BSD 3-Clause 許可證**，僅用於繪製疊加層分頁中平板檢視的 QR 碼。
 - **PyAV** 和 **FFmpeg**（含 x264）— 影片庫，由 PyAV 專案以及 FFmpeg 和 x264 開發者提供。PyAV 依據 **BSD 3-Clause 許可證** 使用，FFmpeg 和 x264 依據 **GNU 通用公共許可證 v2 或更高版本** 使用，僅用於寫入 Citizen Guard 的螢幕片段。
 - **艦船俯視圖**：疊加層「艦船」分頁在護盾顯示中繪製的每艘艦船的俯視圖片，隨附於 `assets/ship_tops/`。艦船渲染圖由 [Starjump Fleetviewer](https://hangar.link/fleet/canvas) 惠允提供，經由 Osiris DevWorks 的 Battlestations。艦船本身是 Cloud Imperium Rights LLC 的《星際公民》內容，在此作為粉絲內容使用。
+- **aUEC 符號**：遊戲本身的貨幣符號，顯示在疊加層的收益分頁上。它是 Cloud Imperium Rights LLC 的《星際公民》內容，在此作為粉絲內容使用。
 - **安全公民語音**：隨附於 `assets/sounds/safe_citizen/` 的語音警報，事先使用 hexgrad 的 Kokoro 語音合成模型（英式女聲、英式男聲和美式女聲，採用 **Apache License 2.0**）以及 Supertone 的 Supertonic 語音合成模型（美式男聲，採用 **OpenRAIL-M 授權**）產生。智慧公民只播放這些錄音，不捆綁任何一個模型。
 
 由 PyInstaller 捆綁的 Python 標準庫及其他執行時依賴項各自擁有自己的許可證；請參閱 Python 軟體基金會許可證 [docs.python.org/3/license.html](https://docs.python.org/3/license.html)。

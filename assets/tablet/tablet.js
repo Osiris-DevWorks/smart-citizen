@@ -202,7 +202,7 @@
     zoom = keptZoom();
     plan = null;
     looks.forget();
-    cockpit.takeIcons(next.icons);
+    cockpit.takeIcons(next.icons, next.solid);
     follow.textContent = next.texts.follow;
     for (const [button, text] of [[follow, next.texts.follow_tip], [full, next.texts.fullscreen],
       [at("zoomin"), next.texts.zoom_in], [at("zoomout"), next.texts.zoom_out]]) {
