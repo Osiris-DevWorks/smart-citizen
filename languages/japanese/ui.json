@@ -127,6 +127,10 @@
     "safe_citizen": {
       "ht": "",
       "at": "Safe Citizen"
+    },
+    "citizen_guard": {
+      "ht": "",
+      "at": "Citizen Guard"
     }
   },
   "toolbar": {
@@ -153,6 +157,14 @@
     "help_btn": {
       "ht": "",
       "at": "ヘルプ"
+    },
+    "video_btn": {
+      "ht": "",
+      "at": "動画"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "Karolinger による Smart Citizen の動画ガイドを YouTube で見る"
     },
     "tutorial_btn": {
       "ht": "",
@@ -1964,6 +1976,58 @@
       "ht": "",
       "at": "[Owned] タグはまだゲームに反映されていません。「{button}」をクリックしてください。"
     },
+    "not_counted": {
+      "ht": "",
+      "at": "対象外: {count} 件。"
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "対象外: {count} 件、認識できない名前: {unknown} 件。"
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "表示する"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "集計に含まれない所有済みブループリント"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "現在どのミッションでも入手できません"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "このバージョンのゲームでは、これらを入手できるミッションがありません。ブループリントは引き続き所有しています。"
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "認識できない名前"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "この名前のアイテムはゲーム内にありません。多くの場合、別の言語や StarStrings などのテキストファイルを使用していたときのログ、または CIG がアイテム名を変更したことが原因です。どのブループリントか分かる場合は、手動で所有済みにしてから、ここで名前を削除してください。"
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "所有済みから削除"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "ログ内の名前のうち、ゲーム内のどのアイテムとも一致しないもの: {count} 件。所有リストには入っていますが、集計には含まれません。ブループリントトラッカータブの上部にある「表示する」をクリックしてください。"
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "名前を表示"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "名前を非表示"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "自動スキャン: ログ内の {count} 件の名前がゲーム内のどのアイテムとも一致しません。ブループリントトラッカータブを確認してください"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}: {count}"
@@ -2082,7 +2146,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "そのファイル内の {count} 件のブループリントはいずれも、現在 Smart Citizen で追跡されていないため、何もインポートされませんでした。"
+      "at": "Smart Citizen は、そのファイル内の {count} 件のブループリント名をいずれも認識できないため、何もインポートされませんでした。"
     },
     "owned_added_singular": {
       "ht": "",
@@ -2092,9 +2156,13 @@
       "ht": "",
       "at": "{count} 件のブループリントを所有リストに追加しました。ミッションのブループリント報酬に表示される際は [Owned] タグが付きます。"
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "現在どのミッションでも入手できないもの: {count} 件。所有リストには入っていますが、集計には含まれません。ブループリントトラッカータブの上部にある「表示する」をクリックしてください。"
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "ファイル内の他の {skipped} 件は現在 Smart Citizen で追跡されていないため、スキップされました。"
+      "at": "ファイル内の名前のうち、Smart Citizen が認識できないもの: {skipped} 件。スキップされました。"
     },
     "show_skipped_btn": {
       "ht": "",
@@ -3783,11 +3851,11 @@
       },
       "description": {
         "ht": "",
-        "at": "ウィンドウ下部の Karolinger Guides のロゴを押すと、Karolinger Guides の Smart Citizen ガイドが開きます。始めるのに必要なことはこれで全部です — 幸運を、シチズン。"
+        "at": "ウィンドウ下部の Karolinger Guides のロゴを押すと、Karolinger Guides の Smart Citizen ガイドが開きます。Karolinger は Smart Citizen を案内する動画も作ってくれました。始めるのに必要なことはこれで全部です — 幸運を、シチズン。"
       },
       "link_text": {
         "ht": "",
-        "at": "Karolinger Guides を開く"
+        "at": "動画ガイドを見る"
       }
     }
   },
@@ -5160,7 +5228,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "艦船"
+      "at": "艦船テレメトリー"
     },
     "section_controls": {
       "ht": "",
@@ -5168,7 +5236,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "プレイヤー"
+      "at": "プレイヤーテレメトリー"
     },
     "section_info": {
       "ht": "",
@@ -6986,7 +7054,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "有効にすると、「艦船」「操作」「プレイヤー」の代わりに、タブレット表示のタブをオーバーレイで使えます。"
+      "at": "有効にすると、「艦船テレメトリー」「操作」「プレイヤーテレメトリー」の代わりに、タブレット表示のタブをオーバーレイで使えます。"
     },
     "advanced_on": {
       "ht": "",
@@ -7154,7 +7222,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "有効にすると、Smart Citizenが艦船とプレイヤーのテレメトリーを表示できるようになります。さらに多くのテレメトリーを表示するには、ゲームのオプション -> COMMS, FOIP, VR & HEAD TRACKINGで「Game Telemetry Debug Info」も有効にしてください。Smart Citizenはゲームのプロファイルからパスフレーズを読み取ります。また、テレメトリーを有効にするためにゲームのuser.cfgに3行を追加し、オフにすると削除します。設定を変えたらStar Citizenを再起動してください。テレメトリーをオンにすると、艦船、プレイヤー、情報のタブも有効になります。"
+      "at": "有効にすると、Smart Citizenが艦船とプレイヤーのテレメトリーを表示できるようになります。さらに多くのテレメトリーを表示するには、ゲームのオプション -> COMMS, FOIP, VR & HEAD TRACKINGで「Game Telemetry Debug Info」も有効にしてください。Smart Citizenはゲームのプロファイルからパスフレーズを読み取ります。また、テレメトリーを有効にするためにゲームのuser.cfgに3行を追加し、オフにすると削除します。設定を変えたらStar Citizenを再起動してください。テレメトリーをオンにすると、艦船テレメトリー、プレイヤーテレメトリー、情報のタブも有効になります。"
     },
     "game_controls": {
       "ht": "",
@@ -7572,6 +7640,14 @@
       "ht": "",
       "at": "この音声でインターディクションアラートを 1 回再生します。"
     },
+    "volume": {
+      "ht": "",
+      "at": "音量"
+    },
+    "volume_about": {
+      "ht": "",
+      "at": "音声の大きさ(Windows の音量に加えて)"
+    },
     "alert_interdiction": {
       "ht": "",
       "at": "インターディクション"
@@ -7839,6 +7915,640 @@
     "action_failed": {
       "ht": "",
       "at": "ゲームは実行できませんでした。"
+    }
+  },
+  "citizen_guard": {
+    "title_on": {
+      "ht": "",
+      "at": "Citizen Guard はオンです"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Citizen Guard はオフです"
+    },
+    "status_off": {
+      "ht": "",
+      "at": "あなた以外による変更や操作を見張ります。下で使うものをオンにしてください。"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "ゲームのテレメトリー設定と接続するものを見張っています。インシデント {count} 件を保存済み。"
+    },
+    "status_warning": {
+      "ht": "",
+      "at": "下に確認が必要なものがあります。インシデント {count} 件を保存済み。"
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "設定を見張っています。キーチェックと不可能な死には、{tab} タブの「{switch}」が必要です。"
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "オンにする"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "オフにする"
+    },
+    "incidents_button": {
+      "ht": "",
+      "at": "インシデント ({count})"
+    },
+    "settings_group": {
+      "ht": "",
+      "at": "ゲーム設定と接続"
+    },
+    "game_group": {
+      "ht": "",
+      "at": "ゲーム内"
+    },
+    "evidence_group": {
+      "ht": "",
+      "at": "証拠"
+    },
+    "exposure": {
+      "ht": "",
+      "at": "露出チェック"
+    },
+    "exposure_about": {
+      "ht": "",
+      "at": "危険なテレメトリー設定と、他の何かがそれを変えたときに警告します"
+    },
+    "connections": {
+      "ht": "",
+      "at": "接続の見張り"
+    },
+    "connections_about": {
+      "ht": "",
+      "at": "信頼していないプログラムがゲームに接続したら知らせます"
+    },
+    "key_check": {
+      "ht": "",
+      "at": "キーチェック"
+    },
+    "key_check_about": {
+      "ht": "",
+      "at": "押していない自爆、脱出、電源オフを記録します"
+    },
+    "impossible_death": {
+      "ht": "",
+      "at": "不可能な死"
+    },
+    "impossible_death_about": {
+      "ht": "",
+      "at": "体力満タンでダメージなしに死亡または艦を失ったときに保存します"
+    },
+    "save_clip": {
+      "ht": "",
+      "at": "クリップを保存"
+    },
+    "save_clip_about": {
+      "ht": "",
+      "at": "画面の直近の数秒を保持し、キーと各インシデントで保存します"
+    },
+    "incidents": {
+      "ht": "",
+      "at": "インシデント"
+    },
+    "incidents_about": {
+      "ht": "",
+      "at": "見つかったものをクリップとテレメトリー付きで、CIG サポートに送れる形で"
+    },
+    "folder": {
+      "ht": "",
+      "at": "インシデントフォルダー"
+    },
+    "folder_about": {
+      "ht": "",
+      "at": "{folder}。新しい {count} 件を保持します"
+    },
+    "fix": {
+      "ht": "",
+      "at": "修正"
+    },
+    "fix_hint": {
+      "ht": "",
+      "at": "ローカルサービスのアクセスを「ローカルのみ」にし、ネットワーク上の他の何もゲームのテレメトリーに届かないようにします"
+    },
+    "programs": {
+      "ht": "",
+      "at": "プログラム"
+    },
+    "open": {
+      "ht": "",
+      "at": "開く"
+    },
+    "open_count": {
+      "ht": "",
+      "at": "開く ({count})"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds} 秒"
+    },
+    "hotkey_hint": {
+      "ht": "",
+      "at": "クリックして、画面の直近の数秒をクリップとして保存するキーを押してください"
+    },
+    "footer": {
+      "ht": "",
+      "at": "調べるための兆候で、証拠ではありません。バグ、ラグ、自分のツールでも同じに見えることがあります。Smart Citizen はどこにも何も送りません。チケットに何を添付するかはあなたが選びます。"
+    },
+    "warn_external": {
+      "ht": "",
+      "at": "ローカルサービスのアクセスが「外部」です。ネットワーク上の何でもゲームのテレメトリーに届きます。「修正」を押してください。"
+    },
+    "warn_actions": {
+      "ht": "",
+      "at": "ゲームテレメトリーアクションがオンですが、使っているものは何も必要としていません。"
+    },
+    "warn_weak": {
+      "ht": "",
+      "at": "テレメトリーのパスフレーズが推測しやすいです。ゲームのオプション > Comms, FOIP, VR & Head Tracking で「再生成」を押してください。"
+    },
+    "warn_tamper": {
+      "ht": "",
+      "at": "{channel} で {setting} がオンになりました。Smart Citizen によるものではありません。"
+    },
+    "turn_off_link": {
+      "ht": "",
+      "at": "オフにする…"
+    },
+    "it_was_me": {
+      "ht": "",
+      "at": "自分です"
+    },
+    "setting_actions": {
+      "ht": "",
+      "at": "ゲームテレメトリーアクション"
+    },
+    "setting_external": {
+      "ht": "",
+      "at": "ローカルサービスのアクセス：外部"
+    },
+    "understand_title": {
+      "ht": "",
+      "at": "Citizen Guard をオンにする前に"
+    },
+    "understand_intro": {
+      "ht": "",
+      "at": "Citizen Guard は、あなた以外の何かがゲームのテレメトリーを使った兆候を探します。まずこちらをお読みください。"
+    },
+    "understand_wrong": {
+      "ht": "",
+      "at": "間違うことがあります"
+    },
+    "understand_wrong_about": {
+      "ht": "",
+      "at": "ゲームのバグ、サーバーの問題、ラグ、自分のツールが、見張っているものとそっくりに見えることがあります。"
+    },
+    "understand_verdict": {
+      "ht": "",
+      "at": "判定ではありません"
+    },
+    "understand_verdict_about": {
+      "ht": "",
+      "at": "インシデントは調べるべきもので、誰かに攻撃された証拠ではありません。"
+    },
+    "understand_guarantee": {
+      "ht": "",
+      "at": "保証はありません"
+    },
+    "understand_guarantee_about": {
+      "ht": "",
+      "at": "すべてを見たり止めたりはできません。パスフレーズを守り、信頼できるツールだけを使ってください。"
+    },
+    "understand_call": {
+      "ht": "",
+      "at": "判断はあなたに"
+    },
+    "understand_call_about": {
+      "ht": "",
+      "at": "Smart Citizen はどこにも何も送りません。CIG サポートに何を送るかはあなたが決めます。"
+    },
+    "understand_ok": {
+      "ht": "",
+      "at": "理解しました"
+    },
+    "cancel": {
+      "ht": "",
+      "at": "キャンセル"
+    },
+    "close": {
+      "ht": "",
+      "at": "閉じる"
+    },
+    "fix_title": {
+      "ht": "",
+      "at": "修正：ローカルのみ"
+    },
+    "actions_title": {
+      "ht": "",
+      "at": "ゲームテレメトリーアクションをオフにする"
+    },
+    "change_sets": {
+      "ht": "",
+      "at": "変更内容"
+    },
+    "change_protects": {
+      "ht": "",
+      "at": "守るもの"
+    },
+    "change_keeps": {
+      "ht": "",
+      "at": "引き続き動くもの"
+    },
+    "change_stops": {
+      "ht": "",
+      "at": "止まるもの"
+    },
+    "change_when": {
+      "ht": "",
+      "at": "いつ"
+    },
+    "change_undo": {
+      "ht": "",
+      "at": "元に戻す"
+    },
+    "fix_sets": {
+      "ht": "",
+      "at": "ローカルサービスのアクセスを「外部」から「ローカルのみ」にします（user.cfg に grpc.client.server.external = 0）。"
+    },
+    "fix_protects": {
+      "ht": "",
+      "at": "ネットワーク上の他の誰も、テレメトリーを読んだり、パスフレーズを見たり、操作を押したりできません。"
+    },
+    "fix_keeps": {
+      "ht": "",
+      "at": "この PC 上のすべて：Smart Citizen、StarDeck、このコンピューターの他のツール。"
+    },
+    "fix_stops": {
+      "ht": "",
+      "at": "2 台目の PC など、別の機器上のツールだけ。"
+    },
+    "fix_when": {
+      "ht": "",
+      "at": "次にゲームを起動したとき。"
+    },
+    "fix_undo": {
+      "ht": "",
+      "at": "ゲームのオプションで「外部」に戻します。"
+    },
+    "actions_sets": {
+      "ht": "",
+      "at": "ゲームテレメトリーアクションをオフにします（user.cfg に server.game.telemetry.trigger.actions.enabled = 0）。"
+    },
+    "actions_protects": {
+      "ht": "",
+      "at": "どのプログラムもテレメトリー経由で艦の操作を押せなくなります。"
+    },
+    "actions_keeps": {
+      "ht": "",
+      "at": "テレメトリーの読み取り、キー、HOTAS、Stream Deck のキー割り当て。"
+    },
+    "actions_stops": {
+      "ht": "",
+      "at": "Smart Citizen のタブレットボタンと操作タブ、StarDeck のアクションキー、Wingman AI のテレメトリーアクション。"
+    },
+    "actions_when": {
+      "ht": "",
+      "at": "次にゲームを起動したとき。"
+    },
+    "actions_undo": {
+      "ht": "",
+      "at": "ゲームのオプションで再びオンにします。"
+    },
+    "keep_on": {
+      "ht": "",
+      "at": "オンのままにする"
+    },
+    "keep_on_hint": {
+      "ht": "",
+      "at": "何かが変わるまでこの警告を出しません"
+    },
+    "turn_off_actions": {
+      "ht": "",
+      "at": "オフにする"
+    },
+    "not_changed_title": {
+      "ht": "",
+      "at": "変更されていません"
+    },
+    "not_changed_body": {
+      "ht": "",
+      "at": "Windows が Smart Citizen にこれらのファイルの変更を許可しませんでした：\n{files}\n代わりにゲームのオプションで設定を変えてください。"
+    },
+    "programs_title": {
+      "ht": "",
+      "at": "ゲームに接続しているプログラム"
+    },
+    "programs_about": {
+      "ht": "",
+      "at": "今ゲームのテレメトリーに接続しているものと、信頼しているプログラム。信頼はこの PC にだけ保存されます。"
+    },
+    "programs_name": {
+      "ht": "",
+      "at": "プログラム"
+    },
+    "programs_signed": {
+      "ht": "",
+      "at": "署名者"
+    },
+    "programs_state": {
+      "ht": "",
+      "at": "状態"
+    },
+    "connected_now": {
+      "ht": "",
+      "at": "現在接続中"
+    },
+    "trusted_by_you": {
+      "ht": "",
+      "at": "信頼済み"
+    },
+    "none_connected": {
+      "ht": "",
+      "at": "接続なし"
+    },
+    "none_trusted": {
+      "ht": "",
+      "at": "まだ信頼したものはありません"
+    },
+    "state_known": {
+      "ht": "",
+      "at": "既知"
+    },
+    "state_trusted": {
+      "ht": "",
+      "at": "信頼済み"
+    },
+    "state_not_trusted": {
+      "ht": "",
+      "at": "未信頼"
+    },
+    "not_signed": {
+      "ht": "",
+      "at": "署名なし"
+    },
+    "signed_by": {
+      "ht": "",
+      "at": "署名者：{signer}"
+    },
+    "network_device": {
+      "ht": "",
+      "at": "ネットワーク上の機器（{address}）"
+    },
+    "unknown_file": {
+      "ht": "",
+      "at": "プログラム {pid}"
+    },
+    "show_file": {
+      "ht": "",
+      "at": "ファイルを表示"
+    },
+    "close_program": {
+      "ht": "",
+      "at": "プログラムを閉じる"
+    },
+    "close_program_ask": {
+      "ht": "",
+      "at": "{program} を閉じますか？保存していない内容は失われます。"
+    },
+    "close_program_refused": {
+      "ht": "",
+      "at": "Windows は {program} を閉じませんでした。"
+    },
+    "trust": {
+      "ht": "",
+      "at": "信頼する"
+    },
+    "trust_hint": {
+      "ht": "",
+      "at": "ファイルと署名者が同じである限り、このプログラムを信頼します"
+    },
+    "forget": {
+      "ht": "",
+      "at": "忘れる"
+    },
+    "cut_off": {
+      "ht": "",
+      "at": "すべてのアプリを切断…"
+    },
+    "cut_off_body": {
+      "ht": "",
+      "at": "すべてのプログラムをゲームのテレメトリーから切断するには、ゲームのオプション > Comms, FOIP, VR & Head Tracking で「再生成」を押してください。使い続けたいツールには新しいパスフレーズが必要になります。"
+    },
+    "incidents_title": {
+      "ht": "",
+      "at": "インシデント"
+    },
+    "incidents_note": {
+      "ht": "",
+      "at": "各インシデントは Smart Citizen が見たもので、攻撃の証拠ではありません。ゲームのバグ、サーバーの問題、ラグ、またはこの PC の別のツールの可能性があります。"
+    },
+    "no_incidents": {
+      "ht": "",
+      "at": "保存されたインシデントはありません"
+    },
+    "has_clip": {
+      "ht": "",
+      "at": "クリップあり"
+    },
+    "play_clip": {
+      "ht": "",
+      "at": "クリップを再生"
+    },
+    "delete": {
+      "ht": "",
+      "at": "削除"
+    },
+    "delete_ask": {
+      "ht": "",
+      "at": "インシデント「{incident}」とそのファイルを削除しますか？"
+    },
+    "show_files": {
+      "ht": "",
+      "at": "ファイルを表示"
+    },
+    "copy_report": {
+      "ht": "",
+      "at": "レポートをコピー"
+    },
+    "copied": {
+      "ht": "",
+      "at": "コピーしました"
+    },
+    "open_support": {
+      "ht": "",
+      "at": "CIG サポートを開く"
+    },
+    "open_support_hint": {
+      "ht": "",
+      "at": "RSI サポートのチケットページを開きます。「ファイルを表示」から必要なファイルを添付してください。"
+    },
+    "report_unreadable": {
+      "ht": "",
+      "at": "レポートを読めませんでした。"
+    },
+    "alert_unknown_title": {
+      "ht": "",
+      "at": "不明なプログラムがゲームに接続しました"
+    },
+    "alert_unknown_hint": {
+      "ht": "",
+      "at": "Citizen Guard タブで「信頼する」か「プログラムを閉じる」を押してください。起動したばかりのツールの可能性もあります。"
+    },
+    "actions_on": {
+      "ht": "",
+      "at": "ゲームテレメトリーアクションがオン：艦の操作を押せます"
+    },
+    "actions_off": {
+      "ht": "",
+      "at": "ゲームテレメトリーアクションがオフ：読めますが押せません"
+    },
+    "alert_tamper_title": {
+      "ht": "",
+      "at": "テレメトリー設定が変更されました"
+    },
+    "alert_tamper_where": {
+      "ht": "",
+      "at": "{where}（{channel}）で {setting} がオンになりました。Smart Citizen によるものではありません"
+    },
+    "alert_tamper_hint": {
+      "ht": "",
+      "at": "インシデントに保存しました。Citizen Guard タブで「自分です」か「修正」を押してください。"
+    },
+    "alert_power_off_title": {
+      "ht": "",
+      "at": "電源オフ、あなたの操作ではありません"
+    },
+    "alert_left_seat_title": {
+      "ht": "",
+      "at": "飛行中に座席を離れました、あなたの操作ではありません"
+    },
+    "alert_not_pressed": {
+      "ht": "",
+      "at": "直前に割り当てたキーやボタンは押されていません"
+    },
+    "alert_died_title": {
+      "ht": "",
+      "at": "体力満タンから死亡"
+    },
+    "alert_died_line": {
+      "ht": "",
+      "at": "直前の数秒にダメージは見られませんでした"
+    },
+    "alert_connected": {
+      "ht": "",
+      "at": "接続中：{programs}"
+    },
+    "alert_saved": {
+      "ht": "",
+      "at": "インシデントに保存しました。バグやラグの可能性もあります。"
+    },
+    "where_cfg": {
+      "ht": "",
+      "at": "user.cfg"
+    },
+    "where_profile": {
+      "ht": "",
+      "at": "ゲームのオプション"
+    }
+  },
+  "eula": {
+    "window_title": {
+      "ht": "",
+      "at": "Smart Citizen"
+    },
+    "heading": {
+      "ht": "",
+      "at": "エンドユーザー使用許諾契約"
+    },
+    "intro": {
+      "ht": "",
+      "at": "Smart Citizen を引き続き使用するには、契約を読んで同意してください。"
+    },
+    "agree": {
+      "ht": "",
+      "at": "この契約を読み、同意します"
+    },
+    "accept": {
+      "ht": "",
+      "at": "同意する"
+    },
+    "decline": {
+      "ht": "",
+      "at": "同意しない"
+    },
+    "declined_title": {
+      "ht": "",
+      "at": "Smart Citizen を終了します"
+    },
+    "declined_body": {
+      "ht": "",
+      "at": "契約に同意されなかったため、Smart Citizen を終了します。\n\n削除するには、Windows の設定を開き、アプリ、インストールされているアプリの順に進み、Smart Citizen を見つけて「アンインストール」をクリックしてください。\n\n気が変わったら、もう一度 Smart Citizen を起動してください。"
+    },
+    "declined_body_portable": {
+      "ht": "",
+      "at": "契約に同意されなかったため、Smart Citizen を終了します。\n\nこのポータブル版を削除するには、Smart Citizen が入っているフォルダーを削除してください。\n\n気が変わったら、もう一度 Smart Citizen を起動してください。"
+    }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "機能"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "オーバーレイ"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "ゲーム内ドロワー：スキャン、クラフト、アイテム検索、船のタブ。"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "音声アラートと、インターディクションから逃れるためのサポート。"
+    },
+    "citizen_guard": {
+      "ht": "",
+      "at": "Citizen Guard"
+    },
+    "citizen_guard_about": {
+      "ht": "",
+      "at": "あなた以外の何かがゲームのテレメトリーを使ったときに警告します。"
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "ローカライズ拡張"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "ゲームのテキストに追加のステータスとミッション詳細を表示。"
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "ブループリントトラッカー"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "所有しているブループリントを記録します。"
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "文字列エディター"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "ゲームのテキストを手動で編集します。"
+    },
+    "note": {
+      "ht": "",
+      "at": "オフにするとタブが隠れ、その処理が止まります。データは保持され、オンに戻すと元に戻ります。"
     }
   }
 }
