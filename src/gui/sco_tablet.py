@@ -46,7 +46,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.sco_cockpit import FOOT, Cockpit
-from src.gui.sco_icons import ICONS, svg_path
+from src.gui.sco_icons import ICONS, SolidPath, svg_path
 from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS, SECTION_ICONS
 from src.gui.sco_scale import (
     Blocks, FlatBox, HeadedTree, Panes, TreeColumns, heading_open, is_heading, scale_of,
@@ -125,6 +125,12 @@ def page_icons() -> dict:
     """The page's icons, as the paths of SVG pictures by their names: the
     cockpit's, and the drawer's own for its tabs."""
     return {**{name: svg_path(make()) for name, make in SECTION_ICONS.items()}, **ICONS}
+
+
+@lru_cache(maxsize=1)
+def solid_icons() -> list[str]:
+    """Which of ``page_icons`` are filled, and not lines."""
+    return [name for name, make in SECTION_ICONS.items() if isinstance(make(), SolidPath)]
 
 
 def heading_font(colors) -> Optional[dict]:
@@ -591,6 +597,7 @@ class TabletView(QObject):
                                                 (False, drawer.tablet_pages())) for name in names],
                 "safe": safe,
                 "icons": page_icons(),
+                "solid": solid_icons(),
                 "colors": {"background": colors.background, "text": colors.text,
                            "accent": colors.accent, "secondary": colors.secondary,
                            "tab": tab_color(colors)},
