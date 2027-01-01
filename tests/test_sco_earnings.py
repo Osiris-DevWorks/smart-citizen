@@ -6,12 +6,15 @@ import dataclasses
 from datetime import datetime, timezone
 
 import pytest
-from PyQt6.QtCore import QPoint, QRectF, Qt
-from PyQt6.QtGui import QPalette
+from PyQt6.QtCore import QPoint, QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QImage, QPainter, QPalette, QPen
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QWidget
 
-from src.gui.sco_earnings import EarningsKeeper, EarningsSection, short_money
+from src.gui.sco_earnings import (
+    RATE_COLOR, EarningsKeeper, EarningsSection, earnings_icon, short_money,
+)
+from src.gui.sco_icons import draw_icon
 from src.gui.sco_overlay import OverlayColors
 from src.gui.sco_telemetry import (
     DASH, STATUS_LIVE, STATUS_NO_FEED, STATUS_OFF, STATUS_WAITING,
@@ -347,6 +350,64 @@ def test_the_net_shows_by_its_color_whether_money_was_made(section, theme, gain,
         assert shown == color, (earned, spent)
     section.show_earnings(STATUS_LIVE, EarningsSummary())
     assert section._net.property("way") == ""
+
+
+def test_the_games_sign_is_even_and_fits_an_icons_grid(qapp):
+    sign, middle = earnings_icon(), QPointF(12, 12)
+    assert abs(sign.boundingRect().height() - 18) < .01
+    # Each point has its mirrored ones, so the four quarters are the same.
+    points = {(round(at.x - 12, 3), round(at.y - 12, 3))
+              for at in map(sign.elementAt, range(sign.elementCount()))}
+    assert len(points) > 60 and all({(-x, y), (x, -y)} <= points for x, y in points)
+    # A ring with an empty middle, and a ray to each corner.
+    assert not sign.contains(middle)
+    for x, y in ((0, -6), (6, 0), (0, 6), (-6, 0),
+                 (6.5, 7.3), (-6.5, 7.3), (6.5, -7.3), (-6.5, -7.3)):
+        assert sign.contains(middle + QPointF(x, y)), (x, y)
+
+
+@pytest.mark.parametrize("off", [0, .2, .37, .5, .81])
+@pytest.mark.parametrize("ratio", [1, 1.25, 1.5, 1.75, 2, 2.5])
+def test_a_small_sign_is_sharp_and_the_same_on_every_side(qapp, ratio, off):
+    """As the drawer's tab draws it on a screen of that scaling, wherever it comes to lie."""
+    size = 60
+    shown = QImage(size, size, QImage.Format.Format_ARGB32)
+    shown.fill(0)
+    painter = QPainter(shown)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    painter.translate(5 + off, 6 + off / 2)
+    painter.scale(14 / 24 * ratio, 14 / 24 * ratio)
+    draw_icon(painter, earnings_icon(), QPen(QColor(RATE_COLOR)))
+    painter.end()
+    rows = [[shown.pixelColor(x, y).alpha() for x in range(size)] for y in range(size)]
+    rows = [row for row in rows if any(row)]
+    columns = [column for column in zip(*rows) if any(column)]
+    for lines in (rows, columns):
+        for line, mirrored in zip(lines, reversed(lines)):
+            assert all(abs(a - b) <= 4 for a, b in zip(line, mirrored))
+        # Through the middle the ring begins with a full pixel: no faint one before it.
+        half = lines[len(lines) // 2]
+        assert next(alpha for alpha in half if alpha) > 250
+    assert not columns[len(columns) // 2][len(rows) // 2]
+
+
+@pytest.mark.parametrize("off", [0, .25, .5, .75])
+def test_the_sign_is_the_same_wherever_it_is_drawn(qapp, off):
+    """Half a pixel off, it must not go up in one place and down in the next: the Preview
+    picture would differ from the drawer."""
+    for tall in range(8, 40):
+        pictures = []
+        for place in (5, 6):
+            shown = QImage(60, 60, QImage.Format.Format_ARGB32)
+            shown.fill(0)
+            painter = QPainter(shown)
+            painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+            painter.translate(place + off, place + off)
+            painter.scale(tall / 18, tall / 18)
+            draw_icon(painter, earnings_icon(), QPen(QColor(RATE_COLOR)))
+            painter.end()
+            pictures.append(shown.copy(place, place, 50, 50))
+        assert pictures[0] == pictures[1], tall
 
 
 def test_the_graph_shows_once_there_is_a_session(section):

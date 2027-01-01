@@ -27,13 +27,14 @@ from typing import Callable, Optional
 from PyQt6.QtCore import QObject, QPointF, QRect, QRectF, QSize, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import (
     QColor, QFont, QFontMetrics, QIcon, QLinearGradient, QPainter, QPainterPath, QPen, QPixmap,
+    QTransform,
 )
 from PyQt6.QtWidgets import (
     QBoxLayout, QCheckBox, QFrame, QHBoxLayout, QLabel, QPushButton, QSizePolicy,
     QStyledItemDelegate, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from src.gui.sco_icons import icon_path
+from src.gui.sco_icons import SolidPath, draw_icon, icon_path, path_of
 from src.gui.sco_landscape import Columns, Squeeze, Strip
 from src.gui.sco_scale import (
     DrawerTree, FlatBox, Panes, StripBox, keep_sizes, scale_of, sub_tab_row,
@@ -83,15 +84,32 @@ VALUE_NAME, SMALL_NAME, BUTTON_NAME = (
     "scoEarningsValue", "scoEarningsSmall", "scoEarningsButton")
 
 
-def earnings_icon() -> QPainterPath:
-    """The game's own sign for its credits (its text ``text_ui_units_credits``,
-    the currency sign): a ring with four rays."""
-    path = QPainterPath()
-    path.addEllipse(QPointF(12, 12), 5.6, 5.6)
-    for x, y in ((1, 1), (-1, 1), (-1, -1), (1, -1)):
-        path.moveTo(12 + 3.96 * x, 12 + 3.96 * y)
-        path.lineTo(12 + 7.78 * x, 12 + 7.78 * y)
-    return path
+# The game's own sign for its credits (icon_common_currency_uec.svg, the shape its texts have
+# before an amount), from its middle out. The game's file has its numbers rounded, and each
+# side a little different by that, which shows on a small icon. Here a point is the mean of
+# its four mirrored ones, which moves none by more than .2 of the file's 40.
+CREDITS_SIGN = (
+    "M2.3-8.7C3.25-8.7 4.1-8.48 4.85-8.05L8.2-11.4L10.3-9.3L7.15-6.15"
+    "C7.55-5.75 7.9-5.38 8.1-5.1C8.75-4.2 9.1-3 9.1-1.8L9.1 1.8C9.1 3 8.75 4.2 8.1 5.1"
+    "C7.9 5.38 7.55 5.75 7.15 6.15L10.3 9.3L8.2 11.4L4.85 8.05C4.1 8.48 3.25 8.7 2.3 8.7"
+    "L-2.3 8.7C-3.25 8.7-4.1 8.48-4.85 8.05L-8.2 11.4L-10.3 9.3L-7.15 6.15"
+    "C-7.55 5.75-7.9 5.38-8.1 5.1C-8.75 4.2-9.1 3-9.1 1.8L-9.1-1.8C-9.1-3-8.75-4.2-8.1-5.1"
+    "C-7.9-5.38-7.55-5.75-7.15-6.15L-10.3-9.3L-8.2-11.4L-4.85-8.05C-4.1-8.48-3.25-8.7-2.3-8.7Z"
+    "M-2.35-5.85C-2.75-5.85-3.05-5.75-3.25-5.65C-4.18-5.15-5.5-3.6-6-2.75"
+    "C-6.15-2.45-6.2-2.15-6.2-1.75L-6.2 1.75C-6.2 2.15-6.15 2.45-6 2.75"
+    "C-5.5 3.6-4.18 5.15-3.25 5.65C-3.05 5.75-2.75 5.85-2.35 5.85L2.35 5.85"
+    "C2.75 5.85 3.05 5.75 3.25 5.65C4.18 5.15 5.5 3.6 6 2.75C6.15 2.45 6.2 2.15 6.2 1.75"
+    "L6.2-1.75C6.2-2.15 6.15-2.45 6-2.75C5.5-3.6 4.18-5.15 3.25-5.65"
+    "C3.05-5.75 2.75-5.85 2.35-5.85Z")
+# Its ring, and how wide the whole of it is there and on an icon's 24 by 24 grid.
+SIGN_RING, SIGN_WIDE, SIGN_ACROSS = QRectF(-9.1, -8.7, 18.2, 17.4), 22.8, 18
+
+
+def earnings_icon() -> SolidPath:
+    """``CREDITS_SIGN`` in the middle of an icon's grid."""
+    place = QTransform().translate(12, 12)
+    place.scale(SIGN_ACROSS / SIGN_WIDE, SIGN_ACROSS / SIGN_WIDE)
+    return SolidPath(place.map(path_of(CREDITS_SIGN)), place.mapRect(SIGN_RING))
 
 
 def money(amount: Optional[int], signed: bool = False) -> str:
@@ -226,8 +244,8 @@ class CreditsIcon(QWidget):
     as tall as the digits of *number* and level with them, whatever its size.
     Drawn, not the font's own sign, which is smaller and another shape."""
 
-    # The part of the icon's grid that it fills, with half its line's width.
-    FROM, ACROSS = 2.8, 18.4
+    # At each side, for what ``draw_icon`` moves and stretches it.
+    ROOM = 1
 
     def __init__(self, number: QLabel, parent=None):
         super().__init__(parent)
@@ -236,7 +254,7 @@ class CreditsIcon(QWidget):
 
     def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
         self._number.ensurePolished()
-        return QSize(self._number.fontMetrics().capHeight() + 1,
+        return QSize(self._number.fontMetrics().capHeight() + 1 + 2 * self.ROOM,
                      self._number.sizeHint().height())
 
     def set_scale(self, _scale: float) -> None:
@@ -247,17 +265,15 @@ class CreditsIcon(QWidget):
         metrics = self._number.fontMetrics()
         tall = metrics.capHeight() + 1.0
         line = (self.height() - metrics.height()) / 2 + metrics.ascent()
-        return QRectF(0, line - tall + 0.5, tall, tall)
+        return QRectF(self.ROOM, line - tall + 0.5, tall, tall)
 
     def paintEvent(self, _event):  # noqa: N802 (Qt's name)
         painter, place = QPainter(self), self.digits()
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         painter.translate(place.topLeft())
-        painter.scale(place.width() / self.ACROSS, place.height() / self.ACROSS)
-        painter.translate(-self.FROM, -self.FROM)
-        painter.setPen(QPen(QColor(RATE_COLOR), 2.6, Qt.PenStyle.SolidLine,
-                            Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
-        painter.drawPath(earnings_icon())
+        painter.scale(place.width() / SIGN_ACROSS, place.height() / SIGN_ACROSS)
+        painter.translate(*[SIGN_ACROSS / 2 - 12] * 2)          # the grid's empty edge is left out
+        draw_icon(painter, earnings_icon(), QPen(QColor(RATE_COLOR)))
         painter.end()
 
 

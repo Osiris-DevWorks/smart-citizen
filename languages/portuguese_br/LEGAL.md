@@ -10,7 +10,7 @@ O Smart Citizen é uma **ferramenta comunitária não oficial** para Star Citize
 
 **Star Citizen®**, **Roberts Space Industries®** e **Cloud Imperium®** são marcas registradas da Cloud Imperium Rights LLC e da Cloud Imperium Rights Ltd. Todos os dados do jogo Star Citizen, incluindo o conteúdo do `Data.p4k`, modelos de naves e componentes, nomes de itens, textos de missão e lore, são propriedade intelectual da Cloud Imperium Rights LLC.
 
-Fora as imagens de naves e os logotipos de fabricantes que o overlay mostra (veja *Software de Terceiros Embarcado*), o Smart Citizen não redistribui nenhum conteúdo da CIG ou da RSI. O app lê arquivos da **sua própria instalação licenciada do Star Citizen** na sua máquina local e grava strings personalizadas pelo usuário de volta nessa mesma instalação. Nenhum conteúdo da CIG sai do seu computador por meio do Smart Citizen.
+Fora as imagens de naves, os logotipos de fabricantes e o símbolo do aUEC que o overlay mostra (veja *Software de Terceiros Embarcado*), o Smart Citizen não redistribui nenhum conteúdo da CIG ou da RSI. O app lê arquivos da **sua própria instalação licenciada do Star Citizen** na sua máquina local e grava strings personalizadas pelo usuário de volta nessa mesma instalação. Nenhum conteúdo da CIG sai do seu computador por meio do Smart Citizen.
 
 ## Licença do Smart Citizen
 
@@ -30,6 +30,7 @@ O Smart Citizen distribui no instalador os softwares de terceiros abaixo. O text
 - **segno**: biblioteca de códigos QR, de Lars Heuer. Usada sob a **Licença BSD 3-Clause**, só para desenhar o código QR da visão no tablet da aba Sobreposição.
 - **PyAV** e **FFmpeg** (com x264) — bibliotecas de vídeo, do projeto PyAV e dos desenvolvedores do FFmpeg e do x264. O PyAV é usado sob a **licença BSD 3-Clause**, o FFmpeg e o x264 sob a **GNU General Public License v2 ou posterior**, só para gravar os clipes de tela do Citizen Guard.
 - **Vistas de cima das naves**: as imagens de cada nave vista de cima que a aba Nave do overlay desenha dentro do indicador de escudos, incluídas em `assets/ship_tops/`. Renders das naves cortesia de [Starjump Fleetviewer](https://hangar.link/fleet/canvas), por meio do Battlestations da Osiris DevWorks. As naves são conteúdo de Star Citizen da Cloud Imperium Rights LLC, usado aqui como conteúdo de fãs.
+- **Símbolo do aUEC**: o símbolo do próprio jogo para sua moeda, mostrado na aba Ganhos do overlay. É conteúdo de Star Citizen da Cloud Imperium Rights LLC, usado aqui como conteúdo de fãs.
 - **Vozes do Safe Citizen**: os alertas falados incluídos em `assets/sounds/safe_citizen/`, criados de antemão com o modelo de texto para fala Kokoro, de hexgrad (vozes Feminina UK, Masculina UK e Feminina US), usado sob a **Licença Apache 2.0**, e o modelo de texto para fala Supertonic, da Supertone (voz Masculina US), usado sob a **Licença OpenRAIL-M**. O Smart Citizen toca as gravações e não embarca nenhum dos dois modelos.
 
 A biblioteca padrão do Python e as demais dependências empacotadas pelo PyInstaller têm suas próprias licenças; veja a licença da Python Software Foundation em [docs.python.org/3/license.html](https://docs.python.org/3/license.html).
