@@ -209,14 +209,14 @@ class SettingsPage(QWidget):
     def strip(self) -> Strip:
         """The tab in the drawer's landscape: the groups side by side, the longest
         of them in two columns itself."""
-        features, minerals, looks, safe_citizen = self.groups
+        features, minerals, safe_citizen, looks = self.groups
 
         def shares(width: int):
             if width >= 1200:
-                return [([features], 2), ([minerals], 1), ([looks], 1), ([safe_citizen], 1)]
+                return [([features], 2), ([minerals], 1), ([safe_citizen], 1), ([looks], 1)]
             if width >= 860:
-                return [([features], 2), ([minerals, looks], 1), ([safe_citizen], 1)]
-            return [([features], 2), ([minerals, looks, safe_citizen], 1)]
+                return [([features], 2), ([minerals, safe_citizen], 1), ([looks], 1)]
+            return [([features], 2), ([minerals, safe_citizen, looks], 1)]
         return Strip(self._area.widget(), Groups(shares),
                      inner=[(features.rows, Halves(features.rows))])
 

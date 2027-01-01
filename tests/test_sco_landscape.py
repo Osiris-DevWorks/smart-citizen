@@ -30,7 +30,7 @@ from src.gui.sco_preview import EARNED, PictureDrawer
 from src.gui.sco_scale import COLUMN_GAP, DrawerTree, StripBox, TreeColumns
 from src.gui.sco_settings import SettingsPage
 from src.gui.sco_tablet import Snapshot
-from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF
+from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF, InfoSection
 from src.utils.earnings import EarningsSummary
 from src.utils.sco_scan_area import DEFAULT_AREA
 from src.utils.settings import AppSettings
@@ -637,9 +637,11 @@ def geometry(page: QWidget) -> dict:
 
 
 @pytest.mark.parametrize("size", [SMALL, LOW], ids=["small", "low"])
-def test_upright_again_nothing_has_moved(made, on_a_1080p_screen, size):  # noqa: F811
+def test_upright_again_nothing_has_moved(made, on_a_1080p_screen, size, monkeypatch):  # noqa: F811
     """Each tab as it was before, down to a list's columns, and the tablet view the same page
     all along."""
+    # Info's clocks may reach the next minute between two readings.
+    monkeypatch.setattr(InfoSection, "_fill_clock", lambda *_: None)
     drawer = made("english")
     fill(drawer)
     drawer.set_position("top_left")
