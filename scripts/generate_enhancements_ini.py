@@ -5619,7 +5619,7 @@ def read_reputation_scopes(scopes_dir: Path) -> ReputationScopes:
     affinity: set[str] = set()
     standing_scope: dict[str, str] = {}
     if scopes_dir.is_dir():
-        for xml_file in sorted(scopes_dir.rglob("*.xml")):
+        for xml_file in open_ahead(sorted(scopes_dir.rglob("*.xml"))):
             try:
                 root = ET.parse(str(xml_file)).getroot()
             except ET.ParseError:
