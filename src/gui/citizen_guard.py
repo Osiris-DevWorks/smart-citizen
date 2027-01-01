@@ -489,7 +489,7 @@ class CitizenGuard(QObject):
         from src.utils.win_connections import close_program, is_game_file
         if seen.known is not None or seen.program.remote or is_game_file(seen.program.path):
             return False
-        done = close_program(seen.program.pid)
+        done = close_program(seen.program.pid, seen.program.path)
         logger.info("Citizen Guard: Close program %s: %s", seen.program.path,
                     "closed" if done else "Windows refused")
         QTimer.singleShot(500, self.look)
