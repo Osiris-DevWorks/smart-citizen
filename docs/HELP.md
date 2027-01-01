@@ -166,7 +166,7 @@ You can also check manually anytime with **Check for Updates** on the Config tab
 Track which crafting blueprints you already own, and see it reflected in-game: owned items get a blue `[Owned]` tag in mission POTENTIAL BLUEPRINTS lists, so a contract listing tells you at a glance what you still need to hunt down.
 
 - **First time here?** With no list yet, the tab shows what to do first: generate your mission enhancements, then scan your logs or import a list you already have.
-- **The card at the top** shows how many blueprints you own, when your logs were last scanned, and whether your `[Owned]` tags are in the game. Moving a blueprint changes its tags in Smart Citizen straight away. Press **Apply Enhancements** to put them in the game.
+- **The card at the top** shows how many blueprints you own, when your logs were last scanned, and whether your `[Owned]` tags are in the game. Moving a blueprint changes its tags in Smart Citizen straight away. Press **Apply Enhancements** to put them in the game. **Not counted** shows up when your Owned list has blueprints no mission gives now, or names no item in the game has, such as ones logged while StarStrings or another language was used. Click **Show them** to see which they are, and to remove the ones not recognized.
 - **Two lists, one shuttle.** Available blueprints on the left, your owned set on the right, each with its type and missions. Select items and move them with the arrow buttons, or double-click one. Click a column heading to sort by it. The owned set persists across restarts.
 - **Find things fast.** The search box and the **Type / Mission / Class / Size / Grade** filters narrow both lists, by name, by where a blueprint drops and by what kind of item it is (Armor, Ammo, FPS Weapon, Ship Weapon, and so on). The number in each list's heading is how many match.
 - **Hover any blueprint** to see its type, class, size, and grade, plus every mission that can drop it, listed one per line.
@@ -210,8 +210,22 @@ The **Smart Citizen Overlay** draws two small windows over Star Citizen: a minin
 
 If the scan decoder hits an error it stops, and the Overlay tab and the status bar say so. Stop and start the overlay to try again; the Log tab has the details. The guided tour (**Tutorial** button) has a step for this tab.
 
+## Citizen Guard Tab
+
+**Citizen Guard** watches for signs that something other than you used the game's telemetry feed. It is off until you press **Turn on**, and the first time it asks you to read what it can and can't do. What it finds is a sign to look into, not proof: game bugs, lag and your own tools can look the same.
+
+- **Exposure check**: warns when **Local Services Access** is External (anything on your network can reach the feed), when Game Telemetry Actions is on and nothing you use needs it, and when your passphrase is easy to guess. **Fix** sets Local Only in `user.cfg`, and **Turn off…** turns Actions off there. Each window says what the change protects, what keeps working, what stops and how to undo it. It also shows a red alert when something other than Smart Citizen turns either one on: press **It was me** or **Fix**.
+- **Connection watch**: an amber alert when a program you haven't trusted connects to the game's telemetry. **Programs** lists what is connected now and what you trust, with **Show file**, **Close program**, **Trust**, **Forget** and **Cut off all apps…**, which shows where to make a new passphrase in the game.
+- **Key check** (needs **Enable game telemetry**): saves an incident when your ship powers off, or you leave your seat in flight, with none of your bound keys or joystick buttons pressed just before. Smart Citizen's own buttons don't count.
+- **Impossible death** (needs **Enable game telemetry**): saves an incident when you die with health, shields and hull full and no damage seen, unless you pressed your self-destruct key.
+- **Save clip**: keeps the last 15, 30 or 60 seconds of the game's screen in memory. Its key (**Ctrl+Alt+C** unless you set another) saves them in `incidents\Clips`, and each incident gets a clip of its own.
+- **Incidents**: each one is a folder with a report, the telemetry of the 30 seconds before and 10 after, and the clip. Press **Copy report** and **Open CIG support** to send it in a ticket, and attach the files from **Show files**. The newest 50 are kept.
+
+Smart Citizen never sends an incident anywhere. It reads no game memory and sends no keys: the key check only asks Windows whether your bound keys and buttons are down.
+
 ## Config Tab
 
+- **Features** — turn off what you don't use: Overlay, Safe Citizen, Citizen Guard, Localization Enhancements, Blueprint Tracker and String Editor. Off hides its tab and stops its work; nothing you saved is deleted, and it all comes back when you turn it on. With String Editor off, Apply leaves your own edits out of the game until it is back on. With Localization Enhancements off, Generate still fills the Blueprint Tracker and the overlay's crafting lists. Simple mode shows the same switches under its buttons.
 - **Appearance** — pick the app theme (see below) and the **Font size** (Small, Medium or Large). Font size scales the text and the controls around it together, so nothing gets cut off; Smart Citizen offers to restart, because the new size takes effect when the app starts. Check **Minimize to Tray** to have minimizing hide Smart Citizen in the system tray (the icons next to the clock) instead of on the taskbar, and click its tray icon to bring it back. While it is in the tray, starting Smart Citizen again brings that window back instead of opening a second copy. The first time it goes to the tray, a notice by the clock says Smart Citizen is still running.
 - **Star Citizen Installation** — path to your LIVE directory; auto-detected at install time, editable here. The **Channel** dropdown picks which channel the app reads and writes, and the **Language** dropdown switches the app and game strings (see *Switch Languages* above).
 - **Verify Install Location** — checks that Smart Citizen is pointed at the copy of Star Citizen you actually play. If you have more than one install on your PC (a moved library folder, a second drive, leftovers from a reinstall) it's possible to have the app writing to the one the RSI Launcher never starts: apply reports success, but nothing changes in game. This button finds every install it can and tells you which one the launcher is really using, reading the launcher's own log rather than guessing from folder names. Each install found is listed with its evidence, and **Use this install** repoints Smart Citizen at it in one click. If your install sits somewhere unusual, **Scan all drives** does a slower, deeper search.
@@ -287,7 +301,7 @@ Some mission text anomalies originate in Star Citizen's own data — a wrong loc
 
 ## Guides
 
-Step-by-step guides for Smart Citizen, written with Karolinger Guides, are on the [Smart Citizen guides page]({KAROLINGER_GUIDES_URL}). The **Karolinger Guides** logo at the bottom of the window opens the same page, and so does the last step of the guided tour.
+Step-by-step guides for Smart Citizen, written with Karolinger Guides, are on the [Smart Citizen guides page]({KAROLINGER_GUIDES_URL}). The **Karolinger Guides** logo at the bottom of the window opens the same page. Karolinger also made a [video guide]({KAROLINGER_VIDEO_URL}) that walks you through Smart Citizen; the last step of the guided tour opens it too.
 
 ## Feedback, Bugs & Feature Voting
 

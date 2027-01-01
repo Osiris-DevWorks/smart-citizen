@@ -58,6 +58,31 @@ ALERT_IDS = tuple(alert for alert, _on, _repeat in ALERTS)
 ALERT_ON_DEFAULT = {alert: on for alert, on, _repeat in ALERTS}
 ALERT_REPEAT_DEFAULT = {alert: repeat for alert, _on, repeat in ALERTS}
 
+# The seats each alert speaks in (the player's crew role): the pilot flies
+# and escapes, a gunner fights, the crew keeps the ship running. Oxygen and
+# health are the player's own, so every seat hears them. A player whose role
+# the game does not send (on foot, or an older feed) hears every alert.
+PILOT, GUNNER, CREW = "pilot", "gunner", "crew"
+ALERT_ROLES = {
+    INTERDICTION: {PILOT},
+    MISSILE: {PILOT},
+    SHIELDS: {PILOT, GUNNER, CREW},
+    HULL: {PILOT, GUNNER, CREW},
+    FAULTS: {PILOT, CREW},
+    QUANTUM_INTERRUPTED: {PILOT},
+    COUNTERMEASURES: {PILOT},
+    FUEL: {PILOT},
+    BOOST: {PILOT},
+    OXYGEN: {PILOT, GUNNER, CREW},
+    HEALTH: {PILOT, GUNNER, CREW},
+}
+
+
+def heard_in(alert: str, role: Optional[str]) -> bool:
+    """Whether *alert* speaks for a player in *role* (None: any seat)."""
+    return role is None or role in ALERT_ROLES.get(alert, (role,))
+
+
 # The repeat choices, seconds of quiet after a line ends; 0 is once.
 REPEAT_CHOICES = (0, 1, 2, 3, 5, 10, 15, 30)
 
@@ -89,6 +114,48 @@ QUANTUM_EARLY_S = 3.0
 # The warning lights a fault speaks for, and the word in their lines.
 FAULT_LIGHTS = {"PWR": "power", "WPN": "weapons", "THR": "thrusters", "SHLD": "shields",
                 "COOL": "cooling", "QDRV": "quantum", "RADR": "radar"}
+# The power switches behind each light. A light whose system the pilot has
+# switched off is lit for that, not for a fault, so it says nothing.
+LIGHT_POWER = {"PWR": ("powerplants",), "WPN": ("weapons",), "THR": ("engines",),
+               "SHLD": ("shield_generators", "shield_emitters"), "COOL": ("coolers",),
+               "RADR": ("sensors",)}
+# The lights a master mode switches off: NAV takes the weapons, SCM the
+# quantum drive. While the ship spools from one mode to the other, both.
+MODE_OFF_LIGHTS = {"nav": ("WPN",), "scm": ("QDRV",)}
+# For this long after a switch (a master mode change, a power switch, the ship
+# switched on or off) the faults and shields say nothing: the ship is settling.
+SETTLE_S = 5.0
+
+
+def ship_powered_off(ship: ShipState) -> bool:
+    """Whether the whole ship is switched off (the feed sends its power, and
+    nothing has any)."""
+    power = dict(ship.power)
+    return bool(power) and not any(power.values())
+
+
+def switched_off_lights(ship: ShipState) -> set:
+    """The warning lights lit because the pilot switched their system off:
+    by its power switch, by the master mode, or all of them in a ship that
+    is switched off."""
+    if ship_powered_off(ship):
+        return set(FAULT_LIGHTS)
+    power = dict(ship.power)
+    off = {light for light, systems in LIGHT_POWER.items()
+           if any(power.get(system) is False for system in systems)}
+    if ship.master_spooled is False:
+        off.update(light for lights in MODE_OFF_LIGHTS.values() for light in lights)
+    else:
+        off.update(MODE_OFF_LIGHTS.get(ship.master_mode, ()))
+    return off
+
+
+def shields_switched_off(ship: ShipState) -> bool:
+    """Whether the ship's shields are off by the pilot's hand."""
+    power = dict(ship.power)
+    return ship_powered_off(ship) or any(power.get(system) is False
+                                         for system in LIGHT_POWER["SHLD"])
+
 
 # -- the voices ---------------------------------------------------------------
 
@@ -98,6 +165,19 @@ VOICE_CHOICES = VOICES + (VOICE_NONE,)
 VOICE_DEFAULT = "uk_female"
 SOUND_DIR = "assets/sounds/safe_citizen"
 BEEP_FILE = "interdiction_beep.wav"
+# The Volume slider: percent of the recording, in steps, 0 is silent.
+VOLUME_DEFAULT = 100
+VOLUME_STEP = 5
+
+
+def clamp_volume(percent) -> int:
+    """*percent* as the Volume slider keeps it: 0 to 100, in ``VOLUME_STEP``s."""
+    try:
+        percent = int(percent)
+    except (TypeError, ValueError):
+        return VOLUME_DEFAULT
+    return max(0, min(100, round(percent / VOLUME_STEP) * VOLUME_STEP))
+
 
 # The shield faces the game sends, in its order (Front, Back, Left, Right),
 # named as a pilot says them. Two faces are fore and aft; one is a bubble,
@@ -123,6 +203,8 @@ LINES = (
     "noise_low", "noise_empty", "decoys_low", "decoys_empty",
     "hydrogen_low", "quantum_fuel_low", "boost_critical",
     "oxygen_low", "air_unbreathable", "health_low", "downed",
+    # Citizen Guard's (src/gui/citizen_guard.py), in the same voices.
+    "guard_unknown_program", "guard_power_off", "guard_settings_changed",
 )
 
 
@@ -210,7 +292,9 @@ class AlertWatch:
         self._last_hit: dict[str, float] = {}
         self._carried: dict[str, int] = {}       # noise / decoys at seat-in, or more
         self._quantum_eta: Optional[float] = None
+        self._settle_until = 0.0                 # shields quiet until then
         self._downs: Optional[int] = None
+        self._role: Optional[str] = None         # the player's crew role now
 
     def set_settings(self, settings: AlertSettings) -> None:
         self.settings = settings
@@ -239,6 +323,7 @@ class AlertWatch:
         player = snapshot.player if snapshot is not None else None
         downs = snapshot.event_count("downed") if snapshot is not None else 0
         downed = self._downs is not None and downs > self._downs
+        self._role = player.crew_role if player is not None else None
         self._downs = downs if snapshot is not None else None
         if ship is None or ship.class_name != self._class_name:
             self._new_ship(ship)
@@ -259,16 +344,20 @@ class AlertWatch:
         self._last_hit.clear()
         self._carried = {}
         self._quantum_eta = None
+        self._settle_until = 0.0
         self._ship = None
 
+    def _heard(self, alert: str) -> bool:
+        return self.settings.is_on(alert) and heard_in(alert, self._role)
+
     def _say(self, alert: str, line: str, out: list) -> None:
-        if self.settings.is_on(alert):
+        if self._heard(alert):
             out.append(Callout(alert, line))
 
     def _hold(self, alert: str, line: str, now: float, out: list) -> None:
         """*alert*'s condition is *line* now ("" when it does not hold)."""
         held = self._held.setdefault(alert, _Held())
-        if not self.settings.is_on(alert) or not line:
+        if not self._heard(alert) or not line:
             held.stop()
             return
         if line != held.line:
@@ -300,8 +389,25 @@ class AlertWatch:
             return True
         return False
 
+    def _settling(self, before: Optional[ShipState], ship: ShipState, now: float) -> bool:
+        """Whether the ship is settling after a switch: the master mode
+        changed or still spools, or a power switch (the whole ship's
+        included) changed. The faults and shields say nothing until
+        ``SETTLE_S`` after the last one."""
+        switched = ship.master_spooled is False or ship_powered_off(ship)
+        if before is not None:
+            switched |= (before.master_mode != ship.master_mode
+                         or before.master_spooled != ship.master_spooled
+                         or before.power != ship.power)
+        if switched:
+            self._settle_until = now + SETTLE_S
+        return now < self._settle_until
+
     def _shield_alerts(self, before: Optional[ShipState], ship: ShipState, now: float,
-                       out: list) -> None:
+                       settling: bool, out: list) -> None:
+        # The stages keep count while quiet, so shields that come back on
+        # and charge past them say nothing on the way.
+        quiet = settling or shields_switched_off(ship)
         names = shield_face_names(len(ship.shield_faces))
         if names:
             levels = dict(zip(names, ship.shield_faces))
@@ -312,14 +418,15 @@ class AlertWatch:
         # The hit names the face that lost the most.
         drops = {face: was[face] - value for face, value in levels.items()
                  if value is not None and was.get(face) is not None}
-        if drops:
+        if drops and not quiet:
             face = max(drops, key=drops.get)
             if self._hit(SHIELDS, was[face], levels[face], now):
                 self._say(SHIELDS, f"shield_{face}_hit" if face else "shields_hit", out)
         for face, value in levels.items():
             for stage in SHIELD_STAGES:
                 if self._level(f"shields.{face}.{stage}", value, STAGE_LEVELS[stage]) \
-                        and stage in self.settings.shield_stages and before is not None:
+                        and stage in self.settings.shield_stages and before is not None \
+                        and not quiet:
                     self._say(SHIELDS, f"shield_{face}_{stage}" if face else f"shields_{stage}",
                               out)
 
@@ -331,8 +438,12 @@ class AlertWatch:
         self._hold(MISSILE, "missile" if lights.get("MISL") in (LIGHT_MINOR, LIGHT_MAJOR)
                    else "", now, out)
         # The system lights: the worst one lit, critical over a fault.
+        settling = self._settling(before, ship, now)
         fault = ""
+        off = set(FAULT_LIGHTS) if settling else switched_off_lights(ship)
         for light, word in FAULT_LIGHTS.items():
+            if light in off:
+                continue
             state = lights.get(light)
             if state == LIGHT_MAJOR:
                 fault = f"critical_{word}"
@@ -342,7 +453,7 @@ class AlertWatch:
         self._hold(FAULTS, fault, now, out)
         # Shields and hull: the hit, then each stage ticked. A ship with
         # two or four faces names the face; a bubble speaks for the whole.
-        self._shield_alerts(before, ship, now, out)
+        self._shield_alerts(before, ship, now, settling, out)
         if before is not None and self._hit(HULL, before.hull, ship.hull, now):
             self._say(HULL, "ship_damaged", out)
         for stage in HULL_STAGES:
