@@ -1,0 +1,41 @@
+name: Reviewed label
+
+# Pipeline rule 10: no PR merges without the reviewed label. This posts the
+# "Reviewed label" commit status that the branch rules require.
+#
+# pull_request_target, so Dependabot's and forks' PRs get a token that can
+# post a status. That is safe only because this job never checks out or runs
+# the PR's code: it reads the PR's labels from the event and nothing else.
+# Keep it that way.
+#
+# A label added by the Claude review workflow (GITHUB_TOKEN) starts no new
+# run, so that workflow posts the same status itself.
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, labeled, unlabeled]
+
+permissions:
+  statuses: write
+
+concurrency:
+  group: reviewed-label-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  reviewed-label:
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    steps:
+      - name: Post the Reviewed label status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HAS_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'reviewed') }}
+          SHA: ${{ github.event.pull_request.head.sha }}
+          REPO: ${{ github.repository }}
+        run: |
+          if [ "$HAS_LABEL" = "true" ]; then
+            state=success; desc="Reviewed"
+          else
+            state=failure; desc="Needs an agent review and the reviewed label (pipeline rule 10)"
+          fi
+          gh api "repos/$REPO/statuses/$SHA" -f state="$state" -f context="Reviewed label" -f description="$desc"

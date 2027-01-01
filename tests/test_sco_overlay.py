@@ -1833,7 +1833,7 @@ def test_every_drawer_section_has_a_tooltip_in_english():
 
     for name in SECTION_ICONS:
         assert tr(f"sco.section_{name}") != f"sco.section_{name}", name
-    assert tr("sco.section_finder") == "Item Search"
+    assert tr("sco.section_finder") == "Item Finder"
 
 
 # -- #523: centring, the selected row, alerts, text size and the hotkey --------

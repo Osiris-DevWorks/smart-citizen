@@ -279,6 +279,9 @@ def press_control(stream, control: str, choice: str, answered: Callable[[Answer]
     (``sc_telemetry.TelemetryStream``). Returns at once; *answered* gets the
     ``Answer`` on one of gRPC's threads."""
     request = control_request(control, choice)
+    # Citizen Guard's key check: a power off from here is Smart Citizen's own.
+    from src.utils.citizen_guard import note_own_action
+    note_own_action(ACTIONS[control][choice])
     call = stream.channel.unary_unary(CONTROL_METHOD).future(
         request, timeout=ANSWER_TIMEOUT_S, metadata=stream.metadata)
     call.add_done_callback(lambda done: answered(read_answer(done, control in STATED)))

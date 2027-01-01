@@ -26,6 +26,7 @@ Smart Citizen은 설치 프로그램 안에 다음 타사 소프트웨어를 포
 - **grpcio** — gRPC Authors의 gRPC 라이브러리입니다. **Apache License 2.0**에 따라, 켰을 때 게임 자체의 텔레메트리에만 사용됩니다.
 - **오버레이 테마 글꼴**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One, Teko. 함선 제조사 테마용으로 `assets/fonts/makers/`에 포함되어 있습니다. 모두 **SIL Open Font License 1.1**이며 라이선스 전문이 옆에 있습니다. 이 테마들이 보여 주는 제조사 이름과 로고는 Cloud Imperium Rights LLC의 Star Citizen 상표이며 팬 콘텐츠로 사용됩니다.
 - **segno** — Lars Heuer의 QR 코드 라이브러리입니다. **BSD 3-Clause 라이선스**에 따라, 오버레이 탭의 태블릿 보기 QR 코드를 그리는 데만 사용됩니다.
+- **PyAV**와 **FFmpeg**(x264 포함) — PyAV 프로젝트와 FFmpeg 및 x264 개발자의 동영상 라이브러리. PyAV는 **BSD 3-Clause 라이선스**, FFmpeg와 x264는 **GNU General Public License v2 이상**으로, Citizen Guard의 화면 클립을 쓰는 데에만 사용합니다.
 - **함선 상면도**: 오버레이의 함선 탭이 실드 표시 안에 그리는, 위에서 본 각 함선의 이미지로, `assets/ship_tops/`에 번들되어 있습니다. 함선 렌더는 [Starjump Fleetviewer](https://hangar.link/fleet/canvas)의 호의로 Osiris DevWorks의 Battlestations를 통해 제공됩니다. 함선 자체는 Cloud Imperium Rights LLC의 Star Citizen 콘텐츠이며, 여기서는 팬 콘텐츠로 사용됩니다.
 - **Safe Citizen 음성**: `assets/sounds/safe_citizen/`에 번들된 음성 경고로, hexgrad의 음성 합성 모델 Kokoro(UK 여성, UK 남성, US 여성 음성, **Apache License 2.0**에 따라 사용)와 Supertone의 음성 합성 모델 Supertonic(US 남성 음성, **OpenRAIL-M 라이선스**에 따라 사용)으로 미리 만들었습니다. Smart Citizen은 녹음을 재생할 뿐 어느 모델도 번들하지 않습니다.
 
@@ -75,6 +76,8 @@ Smart Citizen은 다음 여덟 가지 상황에서만 외부로 나가는 네트
 오버레이 탭의 **수익**은 직접 켜기 전까지 꺼져 있습니다. 세션 중에는 aUEC가 늘거나 줄 때마다 기록하고, **완료한 임무 기록**이 켜져 있으면 완료한 임무도 기록합니다. 마지막 세션만 이 PC의 Smart Citizen 설정에 보관됩니다. 내보내거나 동기화하지 않으며, 새 세션을 시작하면 그 세션으로 대체됩니다.
 
 **Safe Citizen**은 태블릿에서 버튼을 탭할 때만 게임에 무언가를 요청합니다. 양자 이동 종료는 게임의 텔레메트리 피드에 게임 자체의 `v_toggle_qdrive_engagement` 동작을, 전원 끄기는 `v_power_set_off`를 탭 한 번에 한 번씩 요청합니다. 텔레메트리나 화면에 보이는 것 때문에 무언가를 보내는 일은 없으며, 키나 다른 입력도 보내지 않습니다. Safe Citizen이 켜져 있는 동안에는 오버레이가 멈춰 있어도(게임 텔레메트리 사용이 켜져 있으면) 텔레메트리 피드를 읽습니다. 사용자의 키를 보여 주기 위해 게임 프로필에 저장된 키 설정(`actionmaps.xml`)을 읽습니다. 차단을 알아채기 위해 비행 중 화면에 설정한 상자를 약 1초마다 캡처하고, PC에서 Windows 자체 문자 인식으로 읽습니다. 이미지는 저장되거나 어디로도 전송되지 않습니다.
+
+**Citizen Guard**는 켜기 전까지 꺼져 있습니다. 켜져 있는 동안 몇 초마다 게임 텔레메트리 포트(127.0.0.1:2942)에 어떤 프로그램이 연결되어 있는지, 각 프로그램의 파일과 서명자와 함께 Windows에 묻고, 텔레메트리 설정을 위해 `user.cfg`와 게임 프로필을 읽습니다. 키 확인이 켜져 있으면 전원, 사출, 자폭에 설정한 키와 조이스틱 버튼이 눌렸는지만 Windows에 묻고 다른 키는 묻지 않습니다. 클립 저장이 켜져 있으면 게임 화면의 마지막 몇 초를 메모리에 보관합니다. 사건, 클립, 신뢰한 프로그램은 이 PC의 `Documents\Smart Citizen\incidents`와 Smart Citizen 설정에 남으며 어디에도 전송되지 않고, CIG 지원 티켓에 무엇을 첨부할지는 당신이 고릅니다. `user.cfg`는 수정이나 끄기를 누를 때만 바꾸고, 프로그램은 프로그램 닫기를 누를 때만 닫습니다.
 
 오버레이 탭의 **게임 조작 사용**은 직접 켜기 전까지 꺼져 있으며, 게임 자체의 옵션에서 **Game Telemetry Actions**도 켜야 합니다. 켜져 있는 동안 랜딩 기어, 문, 전원, 비행 보조, 사격 설정, 착륙 요청, 도킹, 퀀텀 이동 시작 등 함선, 채광, 인양, 1인칭 조작을 오버레이에서 할 수 있습니다. Smart Citizen은 사용자가 조작할 때만 보내고 스스로 보내는 일은 없으며, 게임이 이 PC에서 제공하는 피드로만 보냅니다. 키 입력이나 마우스 입력을 보내지 않으며, 무기 발사, 비상 탈출, 자폭은 할 수 없습니다.
 
