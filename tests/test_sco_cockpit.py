@@ -31,7 +31,7 @@ from src.gui import sco_cockpit, sco_cockpit_page as pages, sco_overlay, sco_tab
 from src.gui.main_window import MainWindow
 from src.gui.sco_cockpit import FIGHT, FOOT, PAGE_OF_MODE, PAGES, Cockpit, Doing
 from src.gui.sco_controls import REPEAT_S, TOGGLED_S
-from src.gui.sco_icons import ICONS, icon_path, svg_path
+from src.gui.sco_icons import ICONS, SolidPath, icon_path, svg_path
 from src.gui.sco_overlay import (
     COCKPIT_FOR, CONTROLS_TAB, SECTION_ICONS, BlueprintDrawer, OverlayColors, decode_signature,
 )
@@ -812,10 +812,11 @@ def _drawn(size, paint) -> QImage:
     return image
 
 
-def _by_svg(path: str) -> QImage:
+def _by_svg(path: str, solid: bool = False) -> QImage:
+    look = 'fill="white"' if solid else ('fill="none" stroke="white" stroke-width="1.8"'
+                                         ' stroke-linecap="round" stroke-linejoin="round"')
     picture = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="{path}"'
-               ' fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"'
-               ' stroke-linejoin="round"/></svg>')
+               f' {look}/></svg>')
     return _drawn(72, lambda p: QSvgRenderer(QByteArray(picture.encode())).render(p))
 
 
@@ -824,7 +825,10 @@ def _by_qt(path) -> QImage:
         painter.scale(3, 3)
         painter.setPen(QPen(QColor("white"), 1.8, Qt.PenStyle.SolidLine,
                             Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
-        painter.drawPath(path)
+        if isinstance(path, SolidPath):
+            painter.fillPath(path, QColor("white"))
+        else:
+            painter.drawPath(path)
     return _drawn(72, paint)
 
 
@@ -855,8 +859,16 @@ def test_a_tablet_gets_the_drawers_own_icons_for_its_tabs(qapp):
     icons = sco_tablet.page_icons()
     assert set(SECTION_ICONS) | set(ICONS) == set(icons)
     for name in ("minerals", "crafting", "finder", "commodity", "earnings", "info"):
-        assert _far_off(_by_svg(icons[name]), _by_qt(SECTION_ICONS[name]())) < 8
+        solid = name in sco_tablet.solid_icons()
+        assert _far_off(_by_svg(icons[name], solid), _by_qt(SECTION_ICONS[name]())) < 8
         assert icons[name] == svg_path(SECTION_ICONS[name]())
+    assert sco_tablet.solid_icons() == ["earnings"]
+    # The credits sign is the same on every side there too, not rounded out of it.
+    numbers = [float(one) for one in re.findall(r"-?\d*\.?\d+", icons["earnings"])]
+    points = list(zip(numbers[::2], numbers[1::2]))
+    for x, y in points:
+        for mirrored in ((24 - x, y), (x, 24 - y)):
+            assert min(math.dist(mirrored, other) for other in points) < .002
 
 
 # -- the tablet's page -------------------------------------------------------------------------
@@ -905,6 +917,14 @@ def said(node) -> list:
 
 
 class TestTheTabletsPage:
+    def test_a_filled_icon_is_told_from_one_of_lines(self, engine):
+        assert not engine.evaluate('cockpit.takeIcons({a: "M0 0", b: "M0 0"}, ["b"]);').isError()
+        try:
+            assert [js(engine, f"cockpit.icon('{name}')")["attrs"]["class"] for name in "ab"] == [
+                "icon", "icon solid"]
+        finally:
+            engine.evaluate(f"cockpit.takeIcons({json.dumps(ICONS)});")
+
     @pytest.mark.parametrize("scene", SCENES)
     @pytest.mark.parametrize("presses", [True, False])
     def test_it_draws_every_page(self, engine, drawer, scene, presses):
