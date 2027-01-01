@@ -12,7 +12,7 @@ import sys
 sys.path.insert(0, os.path.join(SPECPATH, 'scripts', 'build'))
 from build_checks import missing_packages  # noqa: E402
 
-_missing = missing_packages(['grpc', 'winrt.windows.media.ocr'])
+_missing = missing_packages(['grpc', 'winrt.windows.media.ocr', 'av'])
 if _missing:
     _name, _error = _missing[0]
     raise SystemExit(
@@ -38,6 +38,7 @@ a = Analysis(
         ('docs/ABOUT.md', 'docs'),
         ('docs/HELP.md', 'docs'),
         ('docs/LEGAL.md', 'docs'),
+        ('docs/EULA.md', 'docs'),
         ('docs/FAQ.md', 'docs'),
         ('assets', 'assets'),
         ('patches', 'patches'),
@@ -68,6 +69,8 @@ a = Analysis(
         'winrt.runtime', 'winrt.windows.foundation', 'winrt.windows.globalization',
         'winrt.windows.graphics.imaging', 'winrt.windows.media.ocr',
         'winrt.windows.storage.streams',
+        # 5.0.0: Citizen Guard's clip encoder imports PyAV on a pool thread.
+        'av',
     ],
     hookspath=[],
     hooksconfig={},

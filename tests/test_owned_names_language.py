@@ -593,6 +593,8 @@ class _Window:
     _repair_foreign_owned_names = MainWindow._repair_foreign_owned_names
     _other_language_item_keys = MainWindow._other_language_item_keys
     _language_tables_complete = MainWindow._language_tables_complete
+    _can_tell_unknown_names = MainWindow._can_tell_unknown_names
+    _other_item_names = MainWindow._other_item_names
     _rename_from_other_languages = MainWindow._rename_from_other_languages
     _rename_imported_names = MainWindow._rename_imported_names
     _owned_names_from_log = MainWindow._owned_names_from_log
@@ -608,6 +610,7 @@ class _Window:
         self._deferred_starter_report = []
         self._known_item_names = set()
         self._item_names_by_key = {}
+        self._item_names_written = {}
         self._language_name_tables = {}
         self._model = MagicMock()
 
@@ -945,6 +948,8 @@ class TestTheWindowsLoadWiring:
         win._snapshot_pending_user_edits.return_value = {}
         win._restore_pending_user_edits.return_value = 0
         win._check_enhancements_after_loading = False
+        win._after_base_ini = None     # no run waits for these strings
+        win._apply_question_open = False
         win._initial_load_done = True
         win._language_name_tables = {"kept": ((1, 1), {})}
         seen = []

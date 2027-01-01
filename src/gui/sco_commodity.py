@@ -381,6 +381,7 @@ class CommoditySection(QWidget):
 
     def _toggle(self, slot) -> QPushButton:
         btn = QPushButton()
+        btn.setObjectName("scoPick")        # filled while it is the one picked
         btn.setCheckable(True)
         btn.setCursor(Qt.CursorShape.PointingHandCursor)
         btn.clicked.connect(slot)

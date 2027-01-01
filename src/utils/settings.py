@@ -608,6 +608,9 @@ class AppSettings:
     # The app version whose What's New dialog was last shown, so it shows
     # once after an install or an update. Empty means never shown.
     WHATS_NEW_SEEN_VERSION = "whats_new_seen_version"
+    # The EULA version this install accepted (src/utils/eula.py). Setup writes
+    # it too, from its licence page, so an install does not ask twice.
+    EULA_ACCEPTED_VERSION = "eula_accepted_version"
 
     # Settings keys - Window
     # Minimize to the system tray instead of the taskbar (Config tab,
@@ -617,6 +620,23 @@ class AppSettings:
     # first trip to the tray (src/gui/tray.py). Per-install state, like the
     # tour's completed version.
     TRAY_NOTICE_SHOWN = "tray_notice_shown"
+
+    # Settings keys - Features (5.0.0): the parts of the app a player can turn
+    # off, on the Config tab and the Simple page. One key a feature,
+    # "features/<name>", on by default, so a new install and the first update
+    # that has them start with everything on and later updates keep the
+    # player's choices. Off hides the tab and stops its work; nothing is
+    # deleted. They travel with Export Settings and Smart Sync.
+    FEATURE_OVERLAY = "overlay"
+    FEATURE_SAFE_CITIZEN = "safe_citizen"
+    FEATURE_CITIZEN_GUARD = "citizen_guard"
+    FEATURE_ENHANCEMENTS = "enhancements"
+    FEATURE_BLUEPRINT_TRACKER = "blueprint_tracker"
+    FEATURE_STRING_EDITOR = "string_editor"
+    # In the order the switches are listed, the tabs' order.
+    FEATURES = (FEATURE_OVERLAY, FEATURE_SAFE_CITIZEN, FEATURE_CITIZEN_GUARD, FEATURE_ENHANCEMENTS,
+                FEATURE_BLUEPRINT_TRACKER, FEATURE_STRING_EDITOR)
+    FEATURE_KEY_PREFIX = "features/"
 
     # Settings keys - App self-update check
     # Settings keys - Star Citizen channel selection
@@ -918,6 +938,7 @@ class AppSettings:
     }
     SAFE_CITIZEN_ADVISOR_S = "safe_citizen/advisor_seconds"
     SAFE_CITIZEN_VOICE = "safe_citizen/voice"
+    SAFE_CITIZEN_VOLUME = "safe_citizen/volume"
     # Each alert's own: "safe_citizen/alert/<id>/on", ".../repeat", ".../level".
     SAFE_CITIZEN_ALERT_PREFIX = "safe_citizen/alert/"
     SAFE_CITIZEN_SHIELD_STAGES = "safe_citizen/shield_stages"
@@ -926,6 +947,35 @@ class AppSettings:
     # the usual place (interdiction_warning.DEFAULT_WARNING_AREA). Like the
     # scan area it follows this PC's screen, so it is in PROFILE_EXCLUDE_KEYS.
     SAFE_CITIZEN_WARNING_AREA = "safe_citizen/warning_area"
+    # Citizen Guard (5.0.0): signs that something other than the player uses
+    # the game's telemetry service. Off until the player presses Turn on; each
+    # row's own switch then starts on, so Turn on alone turns them all on.
+    CITIZEN_GUARD_ON = "citizen_guard/on"
+    CITIZEN_GUARD_EXPOSURE = "citizen_guard/exposure"
+    CITIZEN_GUARD_CONNECTIONS = "citizen_guard/connections"
+    CITIZEN_GUARD_KEY_CHECK = "citizen_guard/key_check"
+    CITIZEN_GUARD_IMPOSSIBLE_DEATH = "citizen_guard/impossible_death"
+    CITIZEN_GUARD_SAVE_CLIP = "citizen_guard/save_clip"
+    CITIZEN_GUARD_SWITCHES = {
+        CITIZEN_GUARD_ON: False,
+        CITIZEN_GUARD_EXPOSURE: True,
+        CITIZEN_GUARD_CONNECTIONS: True,
+        CITIZEN_GUARD_KEY_CHECK: True,
+        CITIZEN_GUARD_IMPOSSIBLE_DEATH: True,
+        CITIZEN_GUARD_SAVE_CLIP: True,
+    }
+    CITIZEN_GUARD_CLIP_SECONDS = "citizen_guard/clip_seconds"
+    CITIZEN_GUARD_CLIP_CHOICES = (15, 30, 60)
+    CITIZEN_GUARD_CLIP_DEFAULT = 30
+    CITIZEN_GUARD_CLIP_HOTKEY = "citizen_guard/clip_hotkey"
+    CITIZEN_GUARD_CLIP_HOTKEY_DEFAULT = "Ctrl+Alt+C"
+    # This PC's own, in PROFILE_EXCLUDE_KEYS: the one-time "I understand" box,
+    # the programs the player trusted (paths on this PC), the game settings
+    # last seen (for the tamper watch) and Keep it on for Actions.
+    CITIZEN_GUARD_UNDERSTOOD = "citizen_guard/understood"
+    CITIZEN_GUARD_TRUSTED = "citizen_guard/trusted"
+    CITIZEN_GUARD_SEEN = "citizen_guard/seen_settings"
+    CITIZEN_GUARD_ACTIONS_KEPT = "citizen_guard/actions_kept"
 
     # Enable game controls (4.1.0): the drawer's Controls tab, whose presses go
     # to the game (src/utils/game_controls.py). Off by default, and this PC's
@@ -998,10 +1048,9 @@ class AppSettings:
     }
     # Landscape (5.0.0, #780): a drawer docked along the top or the bottom, the
     # corners included, opens wide and low, each tab laid out for that
-    # (src/gui/sco_landscape.py), at a height and a width of its own. It comes on
-    # at the top and bottom center, and off in the corners.
+    # (src/gui/sco_landscape.py), at a height and a width of its own. It is off
+    # until the player ticks it.
     SCO_LANDSCAPE, SCO_LANDSCAPE_DEFAULT = "sco/landscape", False
-    SCO_LANDSCAPE_CENTER, SCO_LANDSCAPE_CENTER_DEFAULT = "sco/landscape_center", True
     SCO_LANDSCAPE_HEIGHT = "sco/landscape_height"
     SCO_LANDSCAPE_HEIGHT_MIN, SCO_LANDSCAPE_HEIGHT_DEFAULT = 10, 25
     SCO_LANDSCAPE_WIDTH = "sco/landscape_width"
@@ -1142,6 +1191,10 @@ class AppSettings:
         SCO_SCAN_AREA,
         SAFE_CITIZEN_WARNING_AREA,
         SCO_EARNINGS_SESSION,
+        CITIZEN_GUARD_UNDERSTOOD,
+        CITIZEN_GUARD_TRUSTED,
+        CITIZEN_GUARD_SEEN,
+        CITIZEN_GUARD_ACTIONS_KEPT,
         BATTLESTATIONS_TOKEN,
         BATTLESTATIONS_NAME,
         # Column widths are machine-local for the same reason window geometry
@@ -1193,6 +1246,7 @@ class AppSettings:
         DEFAULT_BLUEPRINTS_SEED,
         "tutorial_completed_version",
         WHATS_NEW_SEEN_VERSION,
+        EULA_ACCEPTED_VERSION,
         TRAY_NOTICE_SHOWN,
         "test_plan/checks",
         "test_plan/tester_name",
@@ -2113,6 +2167,7 @@ class AppSettings:
         ONEDRIVE_WARNING_DISMISSED,
         TUTORIAL_COMPLETED_VERSION,
         WHATS_NEW_SEEN_VERSION,
+        EULA_ACCEPTED_VERSION,
         TRAY_NOTICE_SHOWN,
         MERGE_HIERARCHY,
         SCO_TELEMETRY_PASSPHRASE,
@@ -2634,25 +2689,15 @@ class AppSettings:
         return not position.startswith("middle_")
 
     @staticmethod
-    def _sco_landscape_setting(position: str) -> tuple[str, bool]:
-        """Where Landscape is kept for a drawer docked at *position*, and whether
-        it is on until the player sets it."""
-        if AppSettings.is_sco_drawer_centered(position):
-            return AppSettings.SCO_LANDSCAPE_CENTER, AppSettings.SCO_LANDSCAPE_CENTER_DEFAULT
-        return AppSettings.SCO_LANDSCAPE, AppSettings.SCO_LANDSCAPE_DEFAULT
+    def get_sco_landscape() -> bool:
+        """Whether the SCO drawer opens wide and low wherever it can
+        (``can_sco_drawer_lie``)."""
+        return AppSettings.settings().value(
+            AppSettings.SCO_LANDSCAPE, AppSettings.SCO_LANDSCAPE_DEFAULT, type=bool)
 
     @staticmethod
-    def get_sco_landscape(position: str) -> bool:
-        """Whether the SCO drawer opens wide and low at *position*: the top and
-        bottom center have one answer, the corners another."""
-        key, default = AppSettings._sco_landscape_setting(position)
-        return (AppSettings.can_sco_drawer_lie(position)
-                and AppSettings.settings().value(key, default, type=bool))
-
-    @staticmethod
-    def set_sco_landscape(position: str, enabled: bool) -> None:
-        AppSettings.settings().setValue(
-            AppSettings._sco_landscape_setting(position)[0], bool(enabled))
+    def set_sco_landscape(enabled: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.SCO_LANDSCAPE, bool(enabled))
         AppSettings.settings().sync()
 
     @staticmethod
@@ -3024,6 +3069,114 @@ class AppSettings:
         AppSettings.settings().setValue(AppSettings.SCO_TABLET_VIEW, bool(enabled))
         AppSettings.settings().sync()
 
+    # -- Citizen Guard (5.0.0) --------------------------------------------------
+
+    @staticmethod
+    def get_citizen_guard_switch(key: str) -> bool:
+        """One of ``CITIZEN_GUARD_SWITCHES``."""
+        default = AppSettings.CITIZEN_GUARD_SWITCHES[key]
+        return AppSettings.settings().value(key, default, type=bool)
+
+    @staticmethod
+    def set_citizen_guard_switch(key: str, on: bool) -> None:
+        if key not in AppSettings.CITIZEN_GUARD_SWITCHES:
+            raise KeyError(key)
+        AppSettings.settings().setValue(key, bool(on))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def citizen_guard_row_on(key: str) -> bool:
+        """A row runs while Citizen Guard's feature, its Turn on and the
+        row's own switch are all on."""
+        return (AppSettings.get_feature_on(AppSettings.FEATURE_CITIZEN_GUARD)
+                and AppSettings.get_citizen_guard_switch(AppSettings.CITIZEN_GUARD_ON)
+                and AppSettings.get_citizen_guard_switch(key))
+
+    @staticmethod
+    def get_citizen_guard_clip_seconds() -> int:
+        return AppSettings._get_int_choice(AppSettings.CITIZEN_GUARD_CLIP_SECONDS,
+                                           AppSettings.CITIZEN_GUARD_CLIP_CHOICES,
+                                           AppSettings.CITIZEN_GUARD_CLIP_DEFAULT)
+
+    @staticmethod
+    def set_citizen_guard_clip_seconds(seconds: int) -> None:
+        AppSettings._set_int_choice(AppSettings.CITIZEN_GUARD_CLIP_SECONDS, seconds,
+                                    AppSettings.CITIZEN_GUARD_CLIP_CHOICES,
+                                    AppSettings.CITIZEN_GUARD_CLIP_DEFAULT)
+
+    @staticmethod
+    def get_citizen_guard_clip_hotkey() -> str:
+        """The Save clip key, "" for none."""
+        return str(AppSettings.settings().value(
+            AppSettings.CITIZEN_GUARD_CLIP_HOTKEY,
+            AppSettings.CITIZEN_GUARD_CLIP_HOTKEY_DEFAULT) or "")
+
+    @staticmethod
+    def set_citizen_guard_clip_hotkey(sequence: str) -> None:
+        AppSettings.settings().setValue(AppSettings.CITIZEN_GUARD_CLIP_HOTKEY, sequence or "")
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_citizen_guard_understood() -> bool:
+        return AppSettings.settings().value(AppSettings.CITIZEN_GUARD_UNDERSTOOD, False,
+                                            type=bool)
+
+    @staticmethod
+    def set_citizen_guard_understood(on: bool = True) -> None:
+        AppSettings.settings().setValue(AppSettings.CITIZEN_GUARD_UNDERSTOOD, bool(on))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def _get_json(key: str, default):
+        text = AppSettings.settings().value(key, "", type=str)
+        try:
+            value = json.loads(text) if text else default
+        except (TypeError, ValueError):
+            return default
+        return value if isinstance(value, type(default)) else default
+
+    @staticmethod
+    def _set_json(key: str, value) -> None:
+        AppSettings.settings().setValue(key, json.dumps(value, sort_keys=True))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_citizen_guard_trusted() -> list:
+        """The trusted programs, ``citizen_guard.Trusted`` each."""
+        from src.utils.citizen_guard import Trusted
+        return [Trusted(str(item.get("path", "")), str(item.get("signer", "")))
+                for item in AppSettings._get_json(AppSettings.CITIZEN_GUARD_TRUSTED, [])
+                if isinstance(item, dict) and item.get("path")]
+
+    @staticmethod
+    def set_citizen_guard_trusted(trusted) -> None:
+        AppSettings._set_json(AppSettings.CITIZEN_GUARD_TRUSTED,
+                              [{"path": item.path, "signer": item.signer} for item in trusted])
+
+    @staticmethod
+    def get_citizen_guard_seen() -> dict:
+        """The game settings the tamper watch saw last, by channel."""
+        return AppSettings._get_json(AppSettings.CITIZEN_GUARD_SEEN, {})
+
+    @staticmethod
+    def set_citizen_guard_seen(seen: dict) -> None:
+        AppSettings._set_json(AppSettings.CITIZEN_GUARD_SEEN, seen)
+
+    @staticmethod
+    def get_citizen_guard_actions_kept() -> bool:
+        return AppSettings.settings().value(AppSettings.CITIZEN_GUARD_ACTIONS_KEPT, False,
+                                            type=bool)
+
+    @staticmethod
+    def set_citizen_guard_actions_kept(on: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.CITIZEN_GUARD_ACTIONS_KEPT, bool(on))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_incidents_dir() -> Path:
+        """``{user data}\\incidents``, not per channel; made on the first save."""
+        return AppSettings.get_user_data_dir() / "incidents"
+
     # -- Safe Citizen (5.0.0) ---------------------------------------------------
 
     @staticmethod
@@ -3077,6 +3230,18 @@ class AppSettings:
         from src.utils import safe_citizen as sc
         AppSettings._set_choice(AppSettings.SAFE_CITIZEN_VOICE, voice, sc.VOICE_CHOICES,
                                 sc.VOICE_DEFAULT)
+
+    @staticmethod
+    def get_safe_citizen_volume() -> int:
+        """How loud Safe Citizen's voice is, percent of the recording."""
+        from src.utils import safe_citizen as sc
+        return sc.clamp_volume(AppSettings.settings().value(AppSettings.SAFE_CITIZEN_VOLUME,
+                                                            sc.VOLUME_DEFAULT))
+
+    @staticmethod
+    def set_safe_citizen_volume(percent: int) -> None:
+        from src.utils import safe_citizen as sc
+        AppSettings.settings().setValue(AppSettings.SAFE_CITIZEN_VOLUME, sc.clamp_volume(percent))
 
     @staticmethod
     def get_safe_citizen_alert_on(alert: str) -> bool:
@@ -3312,6 +3477,22 @@ class AppSettings:
         AppSettings.settings().sync()
 
     @staticmethod
+    def get_eula_accepted_version() -> int:
+        """EULA version this install accepted, or 0 if none. Setup writes it
+        as a string, so any value that is not a whole number reads as 0."""
+        value = AppSettings.settings().value(AppSettings.EULA_ACCEPTED_VERSION, 0)
+        try:
+            return int(value)
+        except (TypeError, ValueError):
+            return 0
+
+    @staticmethod
+    def set_eula_accepted_version(version: int) -> None:
+        """Record that this install accepted EULA *version*."""
+        AppSettings.settings().setValue(AppSettings.EULA_ACCEPTED_VERSION, int(version))
+        AppSettings.settings().sync()
+
+    @staticmethod
     def get_whats_new_seen_version() -> str:
         """App version whose What's New dialog was last shown, or '' if never."""
         return AppSettings.settings().value(AppSettings.WHATS_NEW_SEEN_VERSION, "")
@@ -3342,6 +3523,29 @@ class AppSettings:
     def set_minimize_to_tray(enabled: bool) -> None:
         AppSettings.settings().setValue(AppSettings.MINIMIZE_TO_TRAY, bool(enabled))
         AppSettings.settings().sync()
+
+    @staticmethod
+    def feature_key(name: str) -> str:
+        """The settings key of one of ``FEATURES``."""
+        if name not in AppSettings.FEATURES:
+            raise KeyError(name)
+        return AppSettings.FEATURE_KEY_PREFIX + name
+
+    @staticmethod
+    def get_feature_on(name: str) -> bool:
+        """Whether the feature *name* (one of ``FEATURES``) is on. On until
+        the player turns it off."""
+        return AppSettings.settings().value(AppSettings.feature_key(name), True, type=bool)
+
+    @staticmethod
+    def set_feature_on(name: str, on: bool) -> None:
+        AppSettings.settings().setValue(AppSettings.feature_key(name), bool(on))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_features_on() -> dict:
+        """{feature: on} for every one of ``FEATURES``."""
+        return {name: AppSettings.get_feature_on(name) for name in AppSettings.FEATURES}
 
     @staticmethod
     def get_tray_notice_shown() -> bool:
@@ -4786,8 +4990,9 @@ class AppSettings:
         channel's cache has it, otherwise the English one (#502).
 
         A language whose file has not been fetched for this channel or data
-        folder yet reads English until a language switch or Map Language
-        File fetches it. Startup, a channel switch, a data-folder change and
+        folder yet reads English until a language switch, Map Language File,
+        a start, a switch to that channel or folder or a generation fetches
+        it (#757). Startup, a channel switch, a data-folder change and
         a successful global.ini extraction all point the source here; all
         but startup used to point every language at the English base.ini,
         so the table, and the next Apply, turned English.
@@ -5653,6 +5858,7 @@ class AppSettings:
             AppSettings.ONEDRIVE_WARNING_DISMISSED: False,
             AppSettings.TUTORIAL_DISABLED: False,
             AppSettings.MINIMIZE_TO_TRAY: False,
+            **{AppSettings.FEATURE_KEY_PREFIX + name: True for name in AppSettings.FEATURES},
             AppSettings.BLUEPRINT_SHOW_TAGS: False,
             AppSettings.BLUEPRINT_AUTO_SCAN_ON_STARTUP: False,
             AppSettings.BLUEPRINT_AUTO_SCAN_SHOW_POPUP: False,
@@ -5675,7 +5881,6 @@ class AppSettings:
             AppSettings.SCO_DRAWER_HEIGHT_CENTER: AppSettings.SCO_DRAWER_HEIGHT_CENTER_DEFAULT,
             AppSettings.SCO_DRAWER_WIDTH: AppSettings.SCO_DRAWER_WIDTH_DEFAULT,
             AppSettings.SCO_LANDSCAPE: AppSettings.SCO_LANDSCAPE_DEFAULT,
-            AppSettings.SCO_LANDSCAPE_CENTER: AppSettings.SCO_LANDSCAPE_CENTER_DEFAULT,
             AppSettings.SCO_LANDSCAPE_HEIGHT: AppSettings.SCO_LANDSCAPE_HEIGHT_DEFAULT,
             AppSettings.SCO_LANDSCAPE_WIDTH: AppSettings.SCO_LANDSCAPE_WIDTH_DEFAULT,
             AppSettings.SHIPS_PER_TYPE: AppSettings.SHIPS_PER_TYPE_DEFAULT,
@@ -5705,8 +5910,13 @@ class AppSettings:
         })
         from src.utils import safe_citizen as sc
         defaults.update(AppSettings.SAFE_CITIZEN_SWITCHES)
+        defaults.update(AppSettings.CITIZEN_GUARD_SWITCHES)
+        defaults[AppSettings.CITIZEN_GUARD_CLIP_SECONDS] = AppSettings.CITIZEN_GUARD_CLIP_DEFAULT
+        defaults[AppSettings.CITIZEN_GUARD_CLIP_HOTKEY] = \
+            AppSettings.CITIZEN_GUARD_CLIP_HOTKEY_DEFAULT
         defaults[AppSettings.SAFE_CITIZEN_ADVISOR_S] = sc.ADVISOR_DEFAULT
         defaults[AppSettings.SAFE_CITIZEN_VOICE] = sc.VOICE_DEFAULT
+        defaults[AppSettings.SAFE_CITIZEN_VOLUME] = sc.VOLUME_DEFAULT
         defaults[AppSettings.SAFE_CITIZEN_SHIELD_STAGES] = ",".join(sc.SHIELD_STAGES_DEFAULT)
         defaults[AppSettings.SAFE_CITIZEN_HULL_STAGES] = ",".join(sc.HULL_STAGES_DEFAULT)
         prefix = AppSettings.SAFE_CITIZEN_ALERT_PREFIX
