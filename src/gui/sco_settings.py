@@ -26,7 +26,7 @@ from src.gui.enhancements_widgets import WrappingCheckBox
 from src.gui.overlay_tab import (
     ALERT_PREFIX, BIGGER_ALERT, CONTROLS_SWITCH, CRAFTING_SWITCH, DRAWER_SECTION_PREFIX,
     LAYOUTS_SWITCH, MINERALS_SWITCH, NEED_TELEMETRY, SHOWS_ICONS, SOUND_ALERT, WARNING_COLOR,
-    DrawerSizeControls, SettingSlider, TransparencySlider, overlay_theme_name,
+    DrawerSizeControls, SettingSlider, TransparencySlider, overlay_theme_name, switch_text,
 )
 from src.gui.overlay_tab_widgets import icon_pixmap
 from src.gui.sco_cockpit import PAGES
@@ -151,7 +151,9 @@ class SettingsGroup(QWidget):
         row = WrapLayout(line, gap=6, line_gap=2) if others else QHBoxLayout(line)
         row.setContentsMargins(0, 0, 0, 0)
         if others:
-            first.setSizePolicy(QSizePolicy.Policy.Expanding, first.sizePolicy().verticalPolicy())
+            # Never narrower than its text: a WrapLayout gives nothing a second line of its own.
+            first.setSizePolicy(QSizePolicy.Policy.MinimumExpanding,
+                                first.sizePolicy().verticalPolicy())
         for widget in (first, *others):
             row.addWidget(widget)
         self.rows.addWidget(line)
@@ -188,8 +190,8 @@ class SettingsPage(QWidget):
         column = StripBox(content)
         column.setContentsMargins(0, 0, 4, 0)
         column.setSpacing(5)
-        self.groups = (self._features(), self._target_minerals(), self._appearance(),
-                       self._safe_citizen())
+        self.groups = (self._features(), self._target_minerals(), self._safe_citizen(),
+                       self._appearance())         # always the last
         for group in self.groups:
             column.addWidget(group)
         column.addStretch(1)
@@ -221,8 +223,7 @@ class SettingsPage(QWidget):
     # -- building it ----------------------------------------------------------
 
     def _features(self) -> SettingsGroup:
-        """The Overlay tab's Overlay features, in its order: the tabs by the names they have in
-        the drawer."""
+        """The Overlay tab's Overlay features, in its order."""
         group = SettingsGroup("overlay.shows_group", True)
         group.add_line(self._switch(AppSettings.SCO_SCAN_DECODER))
         group.add_line(*self._pick("result_place", AppSettings.SCO_RESULT_PLACES,
@@ -234,7 +235,7 @@ class SettingsPage(QWidget):
         group.add_line(self.set_area_btn, self.reset_area_btn, inset=ROW_INSET)
         for name in SECTION_ICONS:
             switch = DRAWER_SECTION_PREFIX + name
-            tick = self._switch(switch, lambda name=name: tr(f"sco.section_{name}"))
+            tick = self._switch(switch)
             if switch in NEED_TELEMETRY:
                 self.notes[switch] = QLabel()
                 group.add_line(tick, self.notes[switch])
@@ -242,7 +243,7 @@ class SettingsPage(QWidget):
                 group.add_line(tick)
             if switch == CRAFTING_SWITCH:
                 group.add_line(self._switch(AppSettings.SCO_ITEM_TAGS), inset=ROW_INSET)
-        group.add_line(self._switch(LAYOUTS_SWITCH, lambda: tr("sco.section_layouts")))
+        group.add_line(self._switch(LAYOUTS_SWITCH))
         group.add_line(self._switch(AppSettings.SCO_LIVE_BLUEPRINT_WATCH))
         group.add_line(self._tick("advanced_telemetry", AppSettings.set_sco_advanced_telemetry))
         return group
@@ -324,10 +325,10 @@ class SettingsPage(QWidget):
         tick.toggled.connect(toggled)
         return tick
 
-    def _switch(self, name: str, text: Optional[Callable[[], str]] = None) -> SettingTick:
-        """One of the overlay's switches, by its text on the Overlay tab or *text*."""
+    def _switch(self, name: str) -> SettingTick:
+        """One of the overlay's switches, by its text on the Overlay tab."""
         tick = self.switches[name] = self._new_tick(
-            text or (lambda: tr(f"overlay.{name}")), lambda on: self._save_switch(name, on))
+            lambda: switch_text(name), lambda on: self._save_switch(name, on))
         section = name.removeprefix(DRAWER_SECTION_PREFIX)
         icon = SHOWS_ICONS.get(name, section if section != name else "")
         if icon:

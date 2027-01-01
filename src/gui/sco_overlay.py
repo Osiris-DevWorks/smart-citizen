@@ -107,6 +107,7 @@ from src.utils.blueprint_meta import (
     MISSION_LABEL_KEY,
     filter_choices,
     mission_display_name,
+    owned_progress,
     passes_filters,
 )
 from src.utils import sco_themes
@@ -127,6 +128,7 @@ from src.utils.sco_layouts import (
 from src.utils.sco_scale import scaled_css, scaled_px
 from src.utils.sco_scan_area import DEFAULT_AREA, SCAN_REGION, ScanArea
 from src.utils.settings import AppSettings
+from src.utils.wav_volume import scaled_wav
 from src.utils.uex_shops import (
     PENDING, UEX_SITE, UNKNOWN, Here, ItemMatch, ShopData, ShopLocation, market_average,
     market_listings, market_range, market_url, nearest_first, wanted_pairs,
@@ -560,12 +562,36 @@ def _play_named(name: str, kind: int) -> bool:
     return bool(_play_sound(pointer, None, kind | SND_ASYNC | SND_NODEFAULT))
 
 
-def play_sound_file(path: str) -> bool:
+# The quieter copies of the WAV files played, by (path, percent). PlaySound
+# reads a sound in memory while it plays, so a copy is kept, not built anew.
+_quieter: dict[tuple[str, int], bytes] = {}
+_QUIETER_KEEP = 64
+
+
+def play_sound_file(path: str, volume: int = 100) -> bool:
     """Start the WAV file at *path* and return at once (Windows only). One
-    sound plays at a time: this one stops any sound before it."""
+    sound plays at a time: this one stops any sound before it. *volume* is
+    percent of the recording; 0 plays nothing."""
     if not _load_play_sound():
         return False
-    return _play_named(path, SND_FILENAME)
+    if volume >= 100:
+        return _play_named(path, SND_FILENAME)
+    if volume <= 0:
+        _play_sound(None, None, 0)                 # stop what plays, as a new sound would
+        return True
+    key = (path, volume)
+    data = _quieter.get(key)
+    if data is None:
+        try:
+            with open(path, "rb") as file:
+                data = scaled_wav(file.read(), volume)
+        except OSError:
+            return False
+        if len(_quieter) >= _QUIETER_KEEP:
+            _quieter.pop(next(iter(_quieter)))
+        _quieter[key] = data
+    pointer = ctypes.cast(ctypes.c_char_p(data), ctypes.c_void_p)
+    return bool(_play_sound(pointer, None, SND_MEMORY | SND_ASYNC | SND_NODEFAULT))
 
 
 def play_alert_sound(sound: str = AppSettings.SCO_ALERT_SOUND_DEFAULT) -> bool:
@@ -1468,6 +1494,14 @@ def drawer_panel_style(colors: OverlayColors, alpha: int = DRAWER_ALPHA) -> str:
             QPushButton#scoSubTab:checked, QPushButton#scoSubTab:checked:hover {{
                 background: {colors.accent}; color: {colors.background};
                 border-color: {colors.accent}; {colors.heading_css()}
+            }}
+            QPushButton#scoPick:checked, QPushButton#scoPick:checked:hover {{
+                background: {colors.accent}; color: {colors.background};
+                border-color: {colors.accent};      /* bold would be cut: no more room for it */
+            }}
+            QPushButton#scoPick:checked:disabled {{
+                background: {_rgba(colors.secondary, 60)}; color: {colors.secondary};
+                border-color: {colors.secondary};
             }}
             QCheckBox::indicator, QListWidget::indicator, QTreeWidget::indicator {{
                 width: 10px; height: 10px; border: 1px solid {colors.text};
@@ -3564,10 +3598,8 @@ class BlueprintDrawer(QWidget):
             self._list.addItem(item)
         self._list.blockSignals(False)
         self._list.settle()
-        self._summary.setText(tr(
-            "sco.drawer_summary",
-            owned=len(self._owned & set(self._meta)), total=len(self._meta),
-        ))
+        owned, total = owned_progress(self._owned, self._meta)
+        self._summary.setText(tr("sco.drawer_summary", owned=owned, total=total))
         self._show_note(self._bp_note, "sco.blueprints_no_data", not self._meta)
         # Nothing to filter until there are blueprints.
         self._filters_btn.setVisible(bool(self._meta))

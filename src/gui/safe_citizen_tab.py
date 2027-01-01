@@ -15,7 +15,7 @@ from typing import Optional
 
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtWidgets import (
-    QBoxLayout, QCheckBox, QHBoxLayout, QLabel, QPushButton, QVBoxLayout, QWidget,
+    QBoxLayout, QCheckBox, QHBoxLayout, QLabel, QPushButton, QSlider, QVBoxLayout, QWidget,
 )
 
 from src.gui.tab_pieces import (
@@ -49,6 +49,38 @@ STATUS_OFF = "off"
 STATUS_NO_TELEMETRY = "no_telemetry"
 STATUS_WAITING = "waiting"
 STATUS_ACTIVE = "active"
+
+
+VOLUME_SLIDER_WIDTH = 130
+
+
+class VolumeSlider(QSlider):
+    """The voice's Volume, 0 to 100 percent in ``safe_citizen.VOLUME_STEP``s.
+    Like ``NoScrollComboBox``, the mouse wheel scrolls the tab unless the
+    slider has the focus."""
+
+    def __init__(self, parent=None):
+        super().__init__(Qt.Orientation.Horizontal, parent)
+        self.setRange(0, 100)
+        self.setSingleStep(sc.VOLUME_STEP)
+        self.setPageStep(sc.VOLUME_STEP * 4)
+        self.setTickInterval(sc.VOLUME_STEP * 4)
+        self.setTickPosition(QSlider.TickPosition.TicksBelow)
+        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
+        self.setFixedWidth(VOLUME_SLIDER_WIDTH)
+        # A drag or a groove click can land between steps: snap it.
+        self.valueChanged.connect(self._snap)
+
+    def _snap(self, value: int) -> None:
+        snapped = sc.clamp_volume(value)
+        if snapped != value:
+            self.setValue(snapped)
+
+    def wheelEvent(self, event):  # noqa: N802 (Qt override)
+        if self.hasFocus():
+            super().wheelEvent(event)
+        else:
+            event.ignore()
 
 
 class SafeCitizenTab(QWidget):
@@ -162,6 +194,16 @@ class SafeCitizenTab(QWidget):
         self.voice_test.clicked.connect(self.voice_test_requested)
         box.add_row("language", self._names["voice"], self._abouts["voice"], self.voice,
                     self.voice_test)
+        self._names["volume"], self._abouts["volume"] = row_name(), row_about()
+        self.volume = VolumeSlider()
+        self.volume.setValue(AppSettings.get_safe_citizen_volume())
+        self.volume_value = QLabel()
+        self.volume_value.setMinimumWidth(40)
+        self.volume.valueChanged.connect(self._on_volume_moved)
+        # Let go of the slider: the Test line plays at the new volume.
+        self.volume.sliderReleased.connect(self._test_volume)
+        box.add_row("volume", self._names["volume"], self._abouts["volume"], self.volume,
+                    self.volume_value)
         return box
 
     def _build_alerts_box(self) -> RowBox:
@@ -221,6 +263,7 @@ class SafeCitizenTab(QWidget):
             self._abouts["watch"].setText(tr("safe_citizen.reader_missing"))
         self.warning_area.setText(tr("safe_citizen.warning_area"))
         self.warning_area.setToolTip(tr("safe_citizen.warning_area_hint"))
+        self.volume_value.setText(tr("safe_citizen.stage_percent", percent=self.volume.value()))
         self.voice_test.setText(tr("safe_citizen.voice_test"))
         self.voice_test.setToolTip(tr("safe_citizen.voice_test_hint"))
         self.test_btn.setText(tr("safe_citizen.test_alert"))
@@ -306,6 +349,17 @@ class SafeCitizenTab(QWidget):
         AppSettings.set_safe_citizen_advisor_seconds(seconds)
         self.changed.emit()
 
+    def _on_volume_moved(self, value: int) -> None:
+        self.volume_value.setText(tr("safe_citizen.stage_percent", percent=value))
+        if value != sc.clamp_volume(value):
+            return                              # VolumeSlider snaps it next
+        AppSettings.set_safe_citizen_volume(value)
+        self.changed.emit()
+
+    def _test_volume(self) -> None:
+        if self.voice_test.isEnabled():
+            self.voice_test_requested.emit()
+
     def _save_voice(self, voice: str) -> None:
         AppSettings.set_safe_citizen_voice(voice)
         self._sync_enabled()
@@ -337,7 +391,9 @@ class SafeCitizenTab(QWidget):
         """A row's pickers only while its switch is on."""
         self.advisor_time.setEnabled(self._ticks["advisor"].isChecked())
         self.warning_area.setEnabled(self._ticks["watch"].isChecked())
-        self.voice_test.setEnabled(self.voice.currentData() != sc.VOICE_NONE)
+        speaks = self.voice.currentData() != sc.VOICE_NONE
+        self.voice_test.setEnabled(speaks)
+        self.volume.setEnabled(speaks)
         for alert in sc.ALERT_IDS:
             on = self._ticks[f"alert_{alert}"].isChecked()
             self._repeats[alert].setEnabled(on)

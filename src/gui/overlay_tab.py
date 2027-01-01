@@ -157,6 +157,13 @@ def hotkey_problem_text(problem: str) -> str:
     return tr(f"overlay.hotkey_{problem}")
 
 
+def switch_text(name: str) -> str:
+    """What one of the overlay's switches is called, here and on the drawer's Settings tab."""
+    if name in PAGE_SWITCHES:
+        return tr(f"sco.section_{name.removeprefix(DRAWER_SECTION_PREFIX)}")
+    return tr(f"overlay.{name}")
+
+
 def overlay_theme_name(theme: str) -> str:
     """An overlay theme's name in a list: the app's themes as the Config tab
     names them, each maker by its name."""
@@ -751,8 +758,7 @@ class OverlayTab(QWidget):
         self._show_battlestations()
         self.tablet_box.retranslate_ui()
         for name, check in self._checks.items():
-            page = name.removeprefix(DRAWER_SECTION_PREFIX) if name in PAGE_SWITCHES else ""
-            check.setText(tr(f"sco.section_{page}" if page else f"overlay.{name}"))
+            check.setText(switch_text(name))
             check.setToolTip(tr(f"overlay.{name}_hint"))
         for name, about in self._abouts.items():
             about.setText(tr(f"overlay.{name}_about"))

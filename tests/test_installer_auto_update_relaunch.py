@@ -106,6 +106,8 @@ def test_whole_installer_compiles(tmp_path):
     (tmp_path / "assets").mkdir()
     shutil.copyfile(ROOT / "assets" / "logo.ico", tmp_path / "assets" / "logo.ico")
     shutil.copyfile(ROOT / "VERSION.TXT", tmp_path / "VERSION.TXT")
+    (tmp_path / "docs").mkdir()
+    shutil.copyfile(ROOT / "docs" / "EULA.md", tmp_path / "docs" / "EULA.md")
     shutil.copyfile(INSTALLER, tmp_path / "installer.iss")
     (tmp_path / "dist" / "SmartCitizen").mkdir(parents=True)
     (tmp_path / "dist" / "SmartCitizen" / "stub.txt").write_text("stub", encoding="utf-8")

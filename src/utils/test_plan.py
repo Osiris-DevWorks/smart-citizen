@@ -27,6 +27,22 @@ import json
 # so a longer item fails that test rather than just wrapping awkwardly.
 TEST_SECTIONS: list[dict] = [
     {
+        "title": "5.0.0: Turn features on and off",
+        "items": [
+            "Open Config: a Features box under the card lists Overlay, Safe Citizen, Localization Enhancements, Blueprint Tracker and String Editor, all ticked.",
+            "Untick Blueprint Tracker: its tab goes at once. Tick it again: the tab and your owned blueprints are back as they were.",
+            "Untick Overlay while it runs: it stops, its tab and the Start Overlay buttons go, and Auto start With Smart Citizen or With Star Citizen starts nothing.",
+            "Untick Safe Citizen with it on: no voice alert or interdiction pop-up. Tick it again: it works as before, with its own settings kept.",
+            "Untick String Editor and press Apply Enhancements: the game shows none of your own edits. Tick it again and apply: they are back, and user.ini still has them.",
+            "Untick Localization Enhancements, Generate and apply: the game has no extra stats or mission details, and the Blueprint Tracker and the overlay's crafting lists still fill.",
+            "Untick both Localization Enhancements and String Editor: the Apply Enhancements button goes, on the toolbar and on the Simple page.",
+            "Switch to Simple: the same switches show as ticks under the buttons, set as on Config, and a change there shows on Config.",
+            "Turn some off and restart Smart Citizen: the same ones are still off.",
+            "Turn one off, Export Settings, turn it on, Import Settings: it is off again.",
+            "With some off, start the Tutorial: it skips the steps for what is off.",
+        ],
+    },
+    {
         "title": "5.0.0: Minerals grouped by what mines them (#682)",
         "items": [
             "Open the overlay drawer's Minerals tab: the list has three blue headings, Ship Mineable, ROC/GEO Mineable and Hand Mineable, and ends with Salvage in blue.",
@@ -50,6 +66,29 @@ TEST_SECTIONS: list[dict] = [
             "In a fight with Shields and Hull on: a hit is called once, then each ticked stage. A quadrant-shield ship names the face (fore, aft, port, starboard).",
             "Get a missile lock with the Missile alert on Every 3 s: the call repeats with 3 s of quiet between, and stops when the lock ends.",
             "Pick No voice: Voice Test is greyed out and no alert speaks, but Test alert still shows the pop-ups.",
+            "The Voice box has a Volume row with a slider (100% to start). Drag it to 30% and let go: the Test line plays quieter. Restart: it is still 30%.",
+            "Set Volume to 0%: no alert speaks, but Test alert still shows the pop-ups. Pick No voice: the Volume slider greys out with Test.",
+            "With Faults on, switch to NAV mode: no weapons fault is spoken. Switch to SCM: no quantum fault is spoken. Nothing is said while the ship spools, or for 5 s after.",
+            "Power the ship off, then on again: no fault is spoken while it powers down or wakes up, nor for 5 s after. A light still lit after that is spoken.",
+            "Switch off coolers (or shields, or the whole ship) in the power panel: no fault is spoken for them, and switching shields off says no Shields hit or Shields down.",
+            "Switch them back on: nothing is said while they charge.",
+            "Sit in a turret as a gunner: you hear shields, hull, oxygen and health, but no missile, fault, fuel, quantum or interdiction call.",
+            "In an engineering seat (crew) you also hear faults. In the pilot seat you hear every alert.",
+        ],
+    },
+    {
+        "title": "5.0.0: Citizen Guard",
+        "items": [
+            "Open the new Citizen Guard tab (after Safe Citizen): it is off. Press Turn on: the I understand box shows its four points; press I understand and it turns on.",
+            "In user.cfg set grpc.client.server.external=1, wait a few seconds: the Exposure check shows a warning. Press Fix: the window says what changes; OK sets it back to 0.",
+            "Turn on Game Telemetry Actions with no tablet or game controls in use: an Actions warning shows. Turn off… explains it; Keep it on silences it until something changes.",
+            "With Citizen Guard on, edit user.cfg to turn Actions on yourself: a red alert and an incident appear. Press It was me on the tab: the warning goes away.",
+            "Connect a program you have not trusted to the telemetry port (any gRPC test tool): an amber alert and the voice line. Programs lists it; Trust it, reconnect: no alert.",
+            "In Programs, Close program on the untrusted tool asks first, then closes it. Smart Citizen, StarDeck, Wingman AI and the game have no Close button.",
+            "With telemetry on, in flight: power off with your own key, and Eject with yours: no incident. Power off from a tablet button: no incident, logged as Smart Citizen's.",
+            "Press Ctrl+Alt+C in game: a clip of the last 30 s saves to incidents\\Clips. Set 15 s, press again: the new clip is about 15 s. Plays in Windows' player.",
+            "Incidents (N) opens the list with the disclaimer on top. Each incident has report.txt, telemetry.json and clip.mp4; Copy report, Play clip and Delete work.",
+            "Turn Citizen Guard off in the Config tab's Features box: its tab hides and nothing watches. Turn it back on: the tab, settings and incidents are still there.",
         ],
     },
     {
@@ -320,8 +359,8 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "4.1.0: Overlay: nearest shops in Item Search (#652)",
         "items": [
-            "Open Item Search with Enable game telemetry off and I'm at empty: Nearest is greyed, and the line under it says how to set where you are.",
-            "Set I'm at on the Commodity tab to Area 18, back to Item Search: the line says From ... Area 18, from I'm at. Click Nearest.",
+            "Open Item Finder with Enable game telemetry off and I'm at empty: Nearest is greyed, and the line under it says how to set where you are.",
+            "Set I'm at on the Commodity tab to Area 18, back to Item Finder: the line says From ... Area 18, from I'm at. Click Nearest.",
             "Search P8-SC and open it: one list, nearest first. Area 18 shops say Here, others show Gm a moment later. Restart the app: Nearest is still picked.",
             "With telemetry on in game, land at another city: the line says from the game, and the list reorders around the new place.",
             "Click Cheapest: the list goes back to star systems, cheapest first. Search a ship on Nearest: Buy and Rent each list nearest first.",
@@ -409,6 +448,8 @@ TEST_SECTIONS: list[dict] = [
         "title": "5.0.0: Settings tab in the overlay",
         "items": [
             "Tick Settings under Overlay drawer on the Overlay tab and start the overlay. A gear is the drawer's last tab.",
+            "Each tab there has the same name as on the Overlay tab, such as Item Finder and Ship Telemetry. Point at the drawer's tabs: they say the same.",
+            "Safe Citizen is above Appearance, which is the last section.",
             "In Settings, turn a tab off and on. The drawer and the Overlay tab both follow at once.",
             "Change the theme, transparency, drawer position and scan text size there. Each applies at once.",
             "Turn every other tab off. The drawer stays, with only Settings.",
@@ -462,7 +503,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "5.0.0: Player-market prices in Item Search (#765)",
         "items": [
-            "With the overlay running and Item Search on, search NDB-30: it is listed as NDB-30 Repeater (player market) and opens to a Player market group.",
+            "With the overlay running and Item Finder on, search NDB-30: it is listed as NDB-30 Repeater (player market) and opens to a Player market group.",
             "The group shows an Average and a low to high range in amber, and Find on UEX under them.",
             "Hover the Player market group: the tooltip lists each quality tier with its price and its listings (or 30-day average).",
             "Click Find on UEX: your browser opens UEX's marketplace searched for that item.",

@@ -10,7 +10,8 @@ import logging
 import sys
 from pathlib import Path
 
-from PyQt6.QtGui import QColor, QFontDatabase, QPalette
+from PyQt6.QtCore import QRectF
+from PyQt6.QtGui import QColor, QFontDatabase, QPalette, QPen
 from PyQt6.QtWidgets import (
     QApplication, QFrame, QProxyStyle, QScrollArea, QStyle, QVBoxLayout, QWidget,
 )
@@ -439,6 +440,11 @@ def _app_stylesheet_for(theme: str) -> str:
 # the *second* tooltip (and any shown within ~2s of the last) pops instantly.
 _TOOLTIP_WAKE_UP_DELAY_MS = 800
 _TOOLTIP_FALL_ASLEEP_DELAY_MS = 0
+# How far from the background to the text a checkbox's edge is (#792). Fusion
+# draws it a shade darker than the background, which on the dark themes, whose
+# fields are the background's own color, leaves an empty box all but unseen.
+CHECK_EDGE_SHARE = .5
+CHECK_EDGE_SHARE_DISABLED = .25
 
 
 class _SmartCitizenProxyStyle(QProxyStyle):
@@ -461,6 +467,31 @@ class _SmartCitizenProxyStyle(QProxyStyle):
         if hint == QStyle.StyleHint.SH_ToolTip_FallAsleepDelay:
             return _TOOLTIP_FALL_ASLEEP_DELAY_MS
         return super().styleHint(hint, option, widget, returnData)
+
+    def drawPrimitive(self, element, option, painter, widget=None):  # noqa: N802 (Qt's name)
+        super().drawPrimitive(element, option, painter, widget)
+        if element == QStyle.PrimitiveElement.PE_IndicatorCheckBox:
+            draw_check_edge(option, painter)
+
+
+def check_edge_color(palette: QPalette, enabled: bool = True) -> str:
+    """The edge of a checkbox: half way from the background to the text, so an
+    empty box shows on every theme (#792), less while it is greyed out."""
+    share = CHECK_EDGE_SHARE if enabled else CHECK_EDGE_SHARE_DISABLED
+    return blend(palette.color(QPalette.ColorRole.Window),
+                 palette.color(QPalette.ColorRole.WindowText), share)
+
+
+def draw_check_edge(option, painter) -> None:
+    """Draw a checkbox's edge over the one Fusion drew."""
+    enabled = bool(option.state & QStyle.StateFlag.State_Enabled)
+    painter.save()
+    pen = QPen(QColor(check_edge_color(option.palette, enabled)))
+    pen.setWidth(1)
+    painter.setPen(pen)
+    painter.setBrush(QColor(0, 0, 0, 0))
+    painter.drawRect(QRectF(option.rect).adjusted(.5, .5, -.5, -.5))
+    painter.restore()
 
 
 def apply_theme(app: QApplication, theme: str) -> None:
