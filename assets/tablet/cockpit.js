@@ -7,11 +7,12 @@
 "use strict";
 var Cockpit = (el, svg) => {
   let icons = {};              // name -> the path of its picture
+  let solid = [];              // the names of those that are filled, and not lines
   let tap = null;              // tap("gear"): the choice tapped a moment ago, while the app does not say so yet
   let turn = null;             // the heading the tape stands at, on past 360 as the ship goes round
 
-  const icon = (name) => (icons[name] ? svg("svg", { class: "icon", viewBox: "0 0 24 24", "aria-hidden": "true" },
-    svg("path", { d: icons[name] })) : null);
+  const icon = (name) => (icons[name] ? svg("svg", { class: solid.includes(name) ? "icon solid" : "icon",
+    viewBox: "0 0 24 24", "aria-hidden": "true" }, svg("path", { d: icons[name] })) : null);
   const draw = (part) => PARTS[part.t](part);
   const drawn = (parts) => parts.map(draw);
 
@@ -172,7 +173,7 @@ var Cockpit = (el, svg) => {
 
   return {
     icon,
-    takeIcons(all) { icons = all; },
+    takeIcons(all, filled = []) { icons = all; solid = filled; },
     // The page, or why there is nothing on it.
     page(tree, tapped) {
       tap = tapped;

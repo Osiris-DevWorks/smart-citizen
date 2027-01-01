@@ -90,7 +90,7 @@ from src.gui.sco_controls import ControlsSection, controls_icon
 from src.gui.sco_commodity import NO_DISTANCE, CommoditySection
 from src.gui.sco_commodity import _gm as _gm_text
 from src.gui.sco_earnings import EARNINGS_TAB, EarningsSection, earnings_icon
-from src.gui.sco_icons import icon_path
+from src.gui.sco_icons import draw_icon, icon_path
 from src.gui.sco_landscape import (
     SHORT_LIST_WIDTH, Joined, Landscape, Lines, Room, Strip, beside, search_room,
 )
@@ -1699,8 +1699,7 @@ class SectionTabBar(QWidget):
         pen = QPen(colour, 2.2)
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
-        p.setPen(pen)
-        p.drawPath(self._icons[name])
+        draw_icon(p, self._icons[name], pen)
         p.restore()
 
 
