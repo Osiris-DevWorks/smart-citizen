@@ -502,6 +502,7 @@ def _successful_extraction() -> MagicMock:
     me = MagicMock()
     me._forge_worker = worker
     me._close_committed = False
+    me._language_file_missing.return_value = False      # so a generation follows
     me._cleanup_pending_old_cache = lambda: MainWindow._cleanup_pending_old_cache(me)
     MainWindow._on_dataforge_extract_finished(me, True, worker)
     return me
@@ -573,6 +574,7 @@ def _finished_run_window(run_dir: Path, marker) -> tuple[MagicMock, MagicMock]:
     me._forge_worker = worker
     me._close_committed = False
     me._working_folder_deleters = []
+    me._language_file_missing.return_value = False      # so a generation follows
     me._cleanup_pending_old_cache = lambda: MainWindow._cleanup_pending_old_cache(me)
     me._delete_working_folder_in_background = (
         lambda folder: MainWindow._delete_working_folder_in_background(me, folder))

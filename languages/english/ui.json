@@ -127,6 +127,10 @@
     "safe_citizen": {
       "ht": "Safe Citizen",
       "at": ""
+    },
+    "citizen_guard": {
+      "ht": "Citizen Guard",
+      "at": ""
     }
   },
   "toolbar": {
@@ -152,6 +156,14 @@
     },
     "help_btn": {
       "ht": "Help",
+      "at": ""
+    },
+    "video_btn": {
+      "ht": "Video",
+      "at": ""
+    },
+    "video_tooltip": {
+      "ht": "Watch Karolinger's video guide to Smart Citizen on YouTube",
       "at": ""
     },
     "tutorial_btn": {
@@ -1964,6 +1976,58 @@
       "ht": "Your [Owned] tags are not in the game yet. Press {button}.",
       "at": ""
     },
+    "not_counted": {
+      "ht": "Not counted: {count}.",
+      "at": ""
+    },
+    "not_counted_unknown": {
+      "ht": "Not counted: {count}, names not recognized: {unknown}.",
+      "at": ""
+    },
+    "not_counted_show": {
+      "ht": "Show them",
+      "at": ""
+    },
+    "not_counted_title": {
+      "ht": "Owned blueprints that are not counted",
+      "at": ""
+    },
+    "no_mission_heading": {
+      "ht": "Not currently earnable via any mission",
+      "at": ""
+    },
+    "no_mission_about": {
+      "ht": "No mission gives these in this version of the game. You still own those blueprints.",
+      "at": ""
+    },
+    "unknown_heading": {
+      "ht": "Names not recognized",
+      "at": ""
+    },
+    "unknown_about": {
+      "ht": "No item in the game has these names. They usually come from logs written while another language or text file, such as StarStrings, was used, or if CIG renamed an item. If you know which blueprint one is, mark it as owned manually and remove the name here.",
+      "at": ""
+    },
+    "unknown_remove_btn": {
+      "ht": "Remove from Owned",
+      "at": ""
+    },
+    "scan_unknown": {
+      "ht": "Names in your logs that match no item in the game: {count}. They are in your Owned list but not counted. Click Show them at the top of the Blueprint Tracker tab.",
+      "at": ""
+    },
+    "show_names_btn": {
+      "ht": "Show Names",
+      "at": ""
+    },
+    "hide_names_btn": {
+      "ht": "Hide Names",
+      "at": ""
+    },
+    "auto_scan_status_unknown": {
+      "ht": "Auto-scan: {count} name(s) in your logs match no item in the game, see the Blueprint Tracker tab",
+      "at": ""
+    },
     "counted_heading": {
       "ht": "{heading}: {count}",
       "at": ""
@@ -2081,7 +2145,7 @@
       "at": ""
     },
     "import_nothing_matched_body": {
-      "ht": "None of the {count} blueprints in that file are currently tracked by Smart Citizen, so nothing was imported.",
+      "ht": "Smart Citizen does not recognize any of the {count} blueprint names in that file, so nothing was imported.",
       "at": ""
     },
     "owned_added_singular": {
@@ -2092,8 +2156,12 @@
       "ht": "{count} blueprints added to your Owned list. They'll show an [Owned] tag wherever they appear in a mission's blueprint rewards.",
       "at": ""
     },
+    "import_no_mission": {
+      "ht": "Not currently earnable via any mission: {count}. They are in your Owned list but not counted. Click Show them at the top of the Blueprint Tracker tab.",
+      "at": ""
+    },
     "import_skipped_note": {
-      "ht": "{skipped} others in the file aren't currently tracked by Smart Citizen and were skipped.",
+      "ht": "Names in the file that Smart Citizen does not recognize: {skipped}. They were skipped.",
       "at": ""
     },
     "show_skipped_btn": {
@@ -4483,7 +4551,7 @@
       "at": ""
     },
     "section_finder": {
-      "ht": "Item Search",
+      "ht": "Item Finder",
       "at": ""
     },
     "section_commodity": {
@@ -4807,7 +4875,7 @@
       "at": ""
     },
     "section_ship": {
-      "ht": "Ship",
+      "ht": "Ship Telemetry",
       "at": ""
     },
     "section_controls": {
@@ -4815,7 +4883,7 @@
       "at": ""
     },
     "section_player": {
-      "ht": "Player",
+      "ht": "Player Telemetry",
       "at": ""
     },
     "section_info": {
@@ -6613,7 +6681,7 @@
       "at": ""
     },
     "advanced_telemetry_hint": {
-      "ht": "Enable to use the tablet view's tabs on the overlay, in place of Ship, Controls and Player.",
+      "ht": "Enable to use the tablet view's tabs on the overlay, in place of Ship Telemetry, Controls and Player Telemetry.",
       "at": ""
     },
     "advanced_on": {
@@ -6781,7 +6849,7 @@
       "at": ""
     },
     "read_telemetry_hint": {
-      "ht": "Enable to allow Smart Citizen to display Ship and Player Telemetry, for more Telemetry also enable \"Game Telemetry Debug Info\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen reads the passphrase from your game profile. It also adds three lines to the game's user.cfg to enable telemetry, turning it off removes them. Restart Star Citizen after changing settings. Turning telemetry on enables the Ship, Player and Info tabs.",
+      "ht": "Enable to allow Smart Citizen to display Ship and Player Telemetry, for more Telemetry also enable \"Game Telemetry Debug Info\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen reads the passphrase from your game profile. It also adds three lines to the game's user.cfg to enable telemetry, turning it off removes them. Restart Star Citizen after changing settings. Turning telemetry on enables the Ship Telemetry, Player Telemetry and Info tabs.",
       "at": ""
     },
     "game_controls": {
@@ -7200,6 +7268,14 @@
       "ht": "Plays the interdiction alert once in this voice.",
       "at": ""
     },
+    "volume": {
+      "ht": "Volume",
+      "at": ""
+    },
+    "volume_about": {
+      "ht": "How loud the voice is, on top of Windows' own volume",
+      "at": ""
+    },
     "alert_interdiction": {
       "ht": "Interdiction",
       "at": ""
@@ -7466,6 +7542,640 @@
     },
     "action_failed": {
       "ht": "The game could not do it.",
+      "at": ""
+    }
+  },
+  "citizen_guard": {
+    "title_on": {
+      "ht": "Citizen Guard is on",
+      "at": ""
+    },
+    "title_off": {
+      "ht": "Citizen Guard is off",
+      "at": ""
+    },
+    "status_off": {
+      "ht": "Watches for changes and actions you didn't make. Turn on what you want below.",
+      "at": ""
+    },
+    "status_on": {
+      "ht": "Watching your game's telemetry settings and what connects to it. {count} incidents saved.",
+      "at": ""
+    },
+    "status_warning": {
+      "ht": "Something below needs a look. {count} incidents saved.",
+      "at": ""
+    },
+    "status_no_telemetry": {
+      "ht": "Watching your settings. The key check and impossible death need {switch} on the {tab} tab.",
+      "at": ""
+    },
+    "turn_on": {
+      "ht": "Turn on",
+      "at": ""
+    },
+    "turn_off": {
+      "ht": "Turn off",
+      "at": ""
+    },
+    "incidents_button": {
+      "ht": "Incidents ({count})",
+      "at": ""
+    },
+    "settings_group": {
+      "ht": "Game settings and connections",
+      "at": ""
+    },
+    "game_group": {
+      "ht": "In the game",
+      "at": ""
+    },
+    "evidence_group": {
+      "ht": "Evidence",
+      "at": ""
+    },
+    "exposure": {
+      "ht": "Exposure check",
+      "at": ""
+    },
+    "exposure_about": {
+      "ht": "Warns about risky telemetry settings, and when something else changes them",
+      "at": ""
+    },
+    "connections": {
+      "ht": "Connection watch",
+      "at": ""
+    },
+    "connections_about": {
+      "ht": "Alerts when a program you haven't trusted connects to the game",
+      "at": ""
+    },
+    "key_check": {
+      "ht": "Key check",
+      "at": ""
+    },
+    "key_check_about": {
+      "ht": "Logs a self-destruct, eject or power off you didn't press",
+      "at": ""
+    },
+    "impossible_death": {
+      "ht": "Impossible death",
+      "at": ""
+    },
+    "impossible_death_about": {
+      "ht": "Saves it when you die or lose your ship from full health, with no damage seen",
+      "at": ""
+    },
+    "save_clip": {
+      "ht": "Save clip",
+      "at": ""
+    },
+    "save_clip_about": {
+      "ht": "Keeps the last seconds of your screen, saved by its key and with each incident",
+      "at": ""
+    },
+    "incidents": {
+      "ht": "Incidents",
+      "at": ""
+    },
+    "incidents_about": {
+      "ht": "What was found, with the clip and telemetry, ready to send to CIG support",
+      "at": ""
+    },
+    "folder": {
+      "ht": "Incidents folder",
+      "at": ""
+    },
+    "folder_about": {
+      "ht": "{folder}. The newest {count} are kept",
+      "at": ""
+    },
+    "fix": {
+      "ht": "Fix",
+      "at": ""
+    },
+    "fix_hint": {
+      "ht": "Set Local Services Access to Local Only, so nothing else on your network can reach the game's telemetry",
+      "at": ""
+    },
+    "programs": {
+      "ht": "Programs",
+      "at": ""
+    },
+    "open": {
+      "ht": "Open",
+      "at": ""
+    },
+    "open_count": {
+      "ht": "Open ({count})",
+      "at": ""
+    },
+    "seconds": {
+      "ht": "{seconds} s",
+      "at": ""
+    },
+    "hotkey_hint": {
+      "ht": "Click, then press the keys that save the last seconds of your screen as a clip",
+      "at": ""
+    },
+    "footer": {
+      "ht": "Signs to look into, not proof: bugs, lag and your own tools can look the same. Smart Citizen never sends anything anywhere: you choose what to attach to a ticket.",
+      "at": ""
+    },
+    "warn_external": {
+      "ht": "Local Services Access is External: anything on your network can reach the game's telemetry. Press Fix.",
+      "at": ""
+    },
+    "warn_actions": {
+      "ht": "Game Telemetry Actions is on, and nothing you use needs it.",
+      "at": ""
+    },
+    "warn_weak": {
+      "ht": "Your telemetry passphrase is easy to guess. Press Regenerate in the game's Options > Comms, FOIP, VR & Head Tracking.",
+      "at": ""
+    },
+    "warn_tamper": {
+      "ht": "{setting} was turned on in {channel}, not by Smart Citizen.",
+      "at": ""
+    },
+    "turn_off_link": {
+      "ht": "Turn off…",
+      "at": ""
+    },
+    "it_was_me": {
+      "ht": "It was me",
+      "at": ""
+    },
+    "setting_actions": {
+      "ht": "Game Telemetry Actions",
+      "at": ""
+    },
+    "setting_external": {
+      "ht": "Local Services Access: External",
+      "at": ""
+    },
+    "understand_title": {
+      "ht": "Before you turn on Citizen Guard",
+      "at": ""
+    },
+    "understand_intro": {
+      "ht": "Citizen Guard looks for signs that something other than you used the game's telemetry. Please read this first.",
+      "at": ""
+    },
+    "understand_wrong": {
+      "ht": "It can be wrong",
+      "at": ""
+    },
+    "understand_wrong_about": {
+      "ht": "Game bugs, server problems, lag and your own tools can look just like what it watches for.",
+      "at": ""
+    },
+    "understand_verdict": {
+      "ht": "It is not a verdict",
+      "at": ""
+    },
+    "understand_verdict_about": {
+      "ht": "An incident is something to look into, not proof that anyone attacked you.",
+      "at": ""
+    },
+    "understand_guarantee": {
+      "ht": "There is no guarantee",
+      "at": ""
+    },
+    "understand_guarantee_about": {
+      "ht": "It cannot see or stop everything. Keep your passphrase safe and only run tools you trust.",
+      "at": ""
+    },
+    "understand_call": {
+      "ht": "It's your call",
+      "at": ""
+    },
+    "understand_call_about": {
+      "ht": "Smart Citizen never sends anything anywhere. You decide what, if anything, to send to CIG support.",
+      "at": ""
+    },
+    "understand_ok": {
+      "ht": "I understand",
+      "at": ""
+    },
+    "cancel": {
+      "ht": "Cancel",
+      "at": ""
+    },
+    "close": {
+      "ht": "Close",
+      "at": ""
+    },
+    "fix_title": {
+      "ht": "Fix: Local Only",
+      "at": ""
+    },
+    "actions_title": {
+      "ht": "Turn off Game Telemetry Actions",
+      "at": ""
+    },
+    "change_sets": {
+      "ht": "Changes",
+      "at": ""
+    },
+    "change_protects": {
+      "ht": "Protects",
+      "at": ""
+    },
+    "change_keeps": {
+      "ht": "Keeps working",
+      "at": ""
+    },
+    "change_stops": {
+      "ht": "Stops",
+      "at": ""
+    },
+    "change_when": {
+      "ht": "When",
+      "at": ""
+    },
+    "change_undo": {
+      "ht": "Undo",
+      "at": ""
+    },
+    "fix_sets": {
+      "ht": "Sets Local Services Access from External to Local Only (grpc.client.server.external = 0 in user.cfg).",
+      "at": ""
+    },
+    "fix_protects": {
+      "ht": "Nobody else on your network can read your telemetry, see your passphrase or press your controls.",
+      "at": ""
+    },
+    "fix_keeps": {
+      "ht": "Everything on this PC: Smart Citizen, StarDeck and other tools on this computer.",
+      "at": ""
+    },
+    "fix_stops": {
+      "ht": "Only a tool on another device, such as a second PC.",
+      "at": ""
+    },
+    "fix_when": {
+      "ht": "The next time the game starts.",
+      "at": ""
+    },
+    "fix_undo": {
+      "ht": "Set it back to External in the game's options.",
+      "at": ""
+    },
+    "actions_sets": {
+      "ht": "Turns off Game Telemetry Actions (server.game.telemetry.trigger.actions.enabled = 0 in user.cfg).",
+      "at": ""
+    },
+    "actions_protects": {
+      "ht": "No program can press your ship's controls through telemetry.",
+      "at": ""
+    },
+    "actions_keeps": {
+      "ht": "Reading telemetry, your keys, HOTAS and Stream Deck key binds.",
+      "at": ""
+    },
+    "actions_stops": {
+      "ht": "Smart Citizen's tablet buttons and Controls tab, StarDeck's action keys and Wingman AI's telemetry actions.",
+      "at": ""
+    },
+    "actions_when": {
+      "ht": "The next time the game starts.",
+      "at": ""
+    },
+    "actions_undo": {
+      "ht": "Turn it back on in the game's options.",
+      "at": ""
+    },
+    "keep_on": {
+      "ht": "Keep it on",
+      "at": ""
+    },
+    "keep_on_hint": {
+      "ht": "No more warning about it until something changes",
+      "at": ""
+    },
+    "turn_off_actions": {
+      "ht": "Turn off",
+      "at": ""
+    },
+    "not_changed_title": {
+      "ht": "Not changed",
+      "at": ""
+    },
+    "not_changed_body": {
+      "ht": "Windows would not let Smart Citizen change these files:\n{files}\nChange the setting in the game's options instead.",
+      "at": ""
+    },
+    "programs_title": {
+      "ht": "Programs connected to the game",
+      "at": ""
+    },
+    "programs_about": {
+      "ht": "What is connected to the game's telemetry now, and the programs you trust. Trust is kept on this PC only.",
+      "at": ""
+    },
+    "programs_name": {
+      "ht": "Program",
+      "at": ""
+    },
+    "programs_signed": {
+      "ht": "Signed by",
+      "at": ""
+    },
+    "programs_state": {
+      "ht": "State",
+      "at": ""
+    },
+    "connected_now": {
+      "ht": "Connected now",
+      "at": ""
+    },
+    "trusted_by_you": {
+      "ht": "Trusted by you",
+      "at": ""
+    },
+    "none_connected": {
+      "ht": "Nothing connected",
+      "at": ""
+    },
+    "none_trusted": {
+      "ht": "Nothing trusted yet",
+      "at": ""
+    },
+    "state_known": {
+      "ht": "Known",
+      "at": ""
+    },
+    "state_trusted": {
+      "ht": "Trusted",
+      "at": ""
+    },
+    "state_not_trusted": {
+      "ht": "Not trusted",
+      "at": ""
+    },
+    "not_signed": {
+      "ht": "Not signed",
+      "at": ""
+    },
+    "signed_by": {
+      "ht": "Signed by {signer}",
+      "at": ""
+    },
+    "network_device": {
+      "ht": "A device on your network ({address})",
+      "at": ""
+    },
+    "unknown_file": {
+      "ht": "Program {pid}",
+      "at": ""
+    },
+    "show_file": {
+      "ht": "Show file",
+      "at": ""
+    },
+    "close_program": {
+      "ht": "Close program",
+      "at": ""
+    },
+    "close_program_ask": {
+      "ht": "Close {program}? Anything unsaved in it is lost.",
+      "at": ""
+    },
+    "close_program_refused": {
+      "ht": "Windows would not close {program}.",
+      "at": ""
+    },
+    "trust": {
+      "ht": "Trust",
+      "at": ""
+    },
+    "trust_hint": {
+      "ht": "Trust this program, as long as its file and signer stay the same",
+      "at": ""
+    },
+    "forget": {
+      "ht": "Forget",
+      "at": ""
+    },
+    "cut_off": {
+      "ht": "Cut off all apps…",
+      "at": ""
+    },
+    "cut_off_body": {
+      "ht": "To cut every program off the game's telemetry, press Regenerate in the game's Options > Comms, FOIP, VR & Head Tracking. Tools you want to keep using then need the new passphrase.",
+      "at": ""
+    },
+    "incidents_title": {
+      "ht": "Incidents",
+      "at": ""
+    },
+    "incidents_note": {
+      "ht": "Each incident is what Smart Citizen saw, not proof of an attack. It may be a game bug, a server problem, lag or another tool on this PC.",
+      "at": ""
+    },
+    "no_incidents": {
+      "ht": "No incidents saved",
+      "at": ""
+    },
+    "has_clip": {
+      "ht": "Has a clip",
+      "at": ""
+    },
+    "play_clip": {
+      "ht": "Play clip",
+      "at": ""
+    },
+    "delete": {
+      "ht": "Delete",
+      "at": ""
+    },
+    "delete_ask": {
+      "ht": "Delete the incident \"{incident}\" and its files?",
+      "at": ""
+    },
+    "show_files": {
+      "ht": "Show files",
+      "at": ""
+    },
+    "copy_report": {
+      "ht": "Copy report",
+      "at": ""
+    },
+    "copied": {
+      "ht": "Copied",
+      "at": ""
+    },
+    "open_support": {
+      "ht": "Open CIG support",
+      "at": ""
+    },
+    "open_support_hint": {
+      "ht": "Opens the RSI support ticket page. Attach the files you want from Show files.",
+      "at": ""
+    },
+    "report_unreadable": {
+      "ht": "The report could not be read.",
+      "at": ""
+    },
+    "alert_unknown_title": {
+      "ht": "Unknown program connected to the game",
+      "at": ""
+    },
+    "alert_unknown_hint": {
+      "ht": "Press Trust or Close program on the Citizen Guard tab. Could also be a tool you just started.",
+      "at": ""
+    },
+    "actions_on": {
+      "ht": "Game Telemetry Actions is on: it can press your ship's controls",
+      "at": ""
+    },
+    "actions_off": {
+      "ht": "Game Telemetry Actions is off: it can read, not press",
+      "at": ""
+    },
+    "alert_tamper_title": {
+      "ht": "Telemetry settings changed",
+      "at": ""
+    },
+    "alert_tamper_where": {
+      "ht": "{setting} was turned on in {where} ({channel}), not by Smart Citizen",
+      "at": ""
+    },
+    "alert_tamper_hint": {
+      "ht": "Saved to Incidents. Press It was me or Fix on the Citizen Guard tab.",
+      "at": ""
+    },
+    "alert_power_off_title": {
+      "ht": "Power off, not from your controls",
+      "at": ""
+    },
+    "alert_left_seat_title": {
+      "ht": "Left your seat in flight, not from your controls",
+      "at": ""
+    },
+    "alert_not_pressed": {
+      "ht": "No bound key or button was pressed just before",
+      "at": ""
+    },
+    "alert_died_title": {
+      "ht": "Died from full health",
+      "at": ""
+    },
+    "alert_died_line": {
+      "ht": "No damage was seen in the seconds before",
+      "at": ""
+    },
+    "alert_connected": {
+      "ht": "Connected: {programs}",
+      "at": ""
+    },
+    "alert_saved": {
+      "ht": "Saved to Incidents. Could also be a bug or lag.",
+      "at": ""
+    },
+    "where_cfg": {
+      "ht": "user.cfg",
+      "at": ""
+    },
+    "where_profile": {
+      "ht": "the game's options",
+      "at": ""
+    }
+  },
+  "eula": {
+    "window_title": {
+      "ht": "Smart Citizen",
+      "at": ""
+    },
+    "heading": {
+      "ht": "End User Licence Agreement",
+      "at": ""
+    },
+    "intro": {
+      "ht": "Please read and accept the agreement to keep using Smart Citizen.",
+      "at": ""
+    },
+    "agree": {
+      "ht": "I have read and agree to this agreement",
+      "at": ""
+    },
+    "accept": {
+      "ht": "Accept",
+      "at": ""
+    },
+    "decline": {
+      "ht": "Decline",
+      "at": ""
+    },
+    "declined_title": {
+      "ht": "Smart Citizen will close",
+      "at": ""
+    },
+    "declined_body": {
+      "ht": "You declined the agreement, so Smart Citizen will close.\n\nTo remove it, open Windows Settings, go to Apps, then Installed apps, find Smart Citizen and click Uninstall.\n\nIf you change your mind, just start Smart Citizen again.",
+      "at": ""
+    },
+    "declined_body_portable": {
+      "ht": "You declined the agreement, so Smart Citizen will close.\n\nTo remove this portable copy, delete the folder Smart Citizen is in.\n\nIf you change your mind, just start Smart Citizen again.",
+      "at": ""
+    }
+  },
+  "features": {
+    "title": {
+      "ht": "Features",
+      "at": ""
+    },
+    "overlay": {
+      "ht": "Overlay",
+      "at": ""
+    },
+    "overlay_about": {
+      "ht": "The in-game drawer: scans, crafting, item finder and ship tabs.",
+      "at": ""
+    },
+    "safe_citizen": {
+      "ht": "Safe Citizen",
+      "at": ""
+    },
+    "safe_citizen_about": {
+      "ht": "Voice alerts and help to escape an interdiction.",
+      "at": ""
+    },
+    "citizen_guard": {
+      "ht": "Citizen Guard",
+      "at": ""
+    },
+    "citizen_guard_about": {
+      "ht": "Warns when something other than you uses your game's telemetry.",
+      "at": ""
+    },
+    "enhancements": {
+      "ht": "Localization Enhancements",
+      "at": ""
+    },
+    "enhancements_about": {
+      "ht": "Extra stats and mission details in the game's text.",
+      "at": ""
+    },
+    "blueprint_tracker": {
+      "ht": "Blueprint Tracker",
+      "at": ""
+    },
+    "blueprint_tracker_about": {
+      "ht": "Tracks the blueprints you own.",
+      "at": ""
+    },
+    "string_editor": {
+      "ht": "String Editor",
+      "at": ""
+    },
+    "string_editor_about": {
+      "ht": "Edit any game text by hand.",
+      "at": ""
+    },
+    "note": {
+      "ht": "Off hides the tab and stops its work. Your data is kept and comes back when you turn it on.",
       "at": ""
     }
   }

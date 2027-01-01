@@ -17,14 +17,21 @@ sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
 from src.utils.tag_builder import (  # noqa: E402
     CATEGORIES,
+    CATEGORY_ELEMENT_KINDS,
     DEFAULT_TAG_CONFIGS,
     ENCLOSINGS,
     NO_NONE_ENCLOSING_CATEGORIES,
+    SEPARATORS,
+    STYLES_BY_KIND,
+    SEPARATORS,
+    STYLES_BY_KIND,
     ElementSpec,
     TagConfig,
     default_config,
     enclosings_for,
+    is_name_tag,
     join_tag,
+    read_tag,
     render_tag,
     tag_config_fingerprint,
 )
@@ -153,6 +160,42 @@ class TestSeparatorEnclosing:
 
 
 # ── join_tag: shared tag/name join helper (#352) ─────────────────────────────
+
+class TestReadTag:
+    """``render_tag`` the other way round, for the Class, Size and Grade the
+    Blueprint Tracker shows and filters on."""
+
+    SHIELD = {"class": "Civilian", "size": "3", "grade": "C", "type": "Shield Generator"}
+
+    @staticmethod
+    def _config(separator, order, length):
+        config = default_config("components")
+        config.separator = separator
+        config.elements = [
+            ElementSpec(kind, True, STYLES_BY_KIND[kind][:length + 1][-1][0]) for kind in order]
+        return config
+
+    @pytest.mark.parametrize("separator", [key for key, *_ in SEPARATORS])
+    @pytest.mark.parametrize("order", [
+        ("class", "size", "grade", "type"), ("type", "class", "size", "grade"),
+        ("grade", "type", "size", "class")])
+    def test_every_length_reads_back(self, separator, order):
+        for length in range(3):
+            config = self._config(separator, order, length)
+            for values in (self.SHIELD, {"size": "1", "type": "Mining Laser"}):
+                assert read_tag(config, render_tag(config, values)[1:-1]) == values, length
+
+    def test_a_tag_of_another_style_is_none_of_its_own(self):
+        config = self._config("slash", ("type", "class", "size", "grade"), 2)
+        for text in ("CIV-S3-C", "Shield/Civilian/Size 3/Grade C more", "Shield/", "", "Prototype"):
+            assert read_tag(config, text) is None, text
+
+    def test_an_element_that_is_off_is_not_read(self):
+        config = self._config("hyphen", ("class", "size"), 1)
+        config.elements[0].enabled = False
+        assert read_tag(config, "S3") == {"size": "3"}
+        assert read_tag(config, "CIV-S3") is None
+
 
 class TestJoinTag:
 
@@ -377,3 +420,44 @@ class TestEnclosingsFor:
         for category in CATEGORIES:
             if category not in NO_NONE_ENCLOSING_CATEGORIES:
                 assert enclosings_for(category) == ENCLOSINGS
+
+
+# ── Telling a tag from the rest of a name (#766) ─────────────────────────────
+
+class TestIsNameTag:
+
+    @pytest.mark.parametrize("category, values", [
+        ("components", {"class": "Industrial", "size": "3", "grade": "B", "type": "Quantum Drive"}),
+        ("missiles", {"ordinance": "Electromagnetic", "size": "2"}),
+        ("ship_weapons", {"damage": "Distortion", "size": "10"}),
+        ("armor", {"weight": "Super Heavy"}),
+    ])
+    @pytest.mark.parametrize("separator", [key for key, *_ in SEPARATORS])
+    def test_every_tag_render_tag_makes_reads_as_one(self, category, values, separator):
+        """Every separator with every style, all of a kind's shorts, then its
+        longer ones, the elements turned round too."""
+        styles = {kind: STYLES_BY_KIND[kind] for kind in CATEGORY_ELEMENT_KINDS[category]}
+        for i in range(3):
+            elements = [ElementSpec(kind, True, offered[i % len(offered)][0])
+                        for kind, offered in styles.items()]
+            for order in (elements, elements[::-1]):
+                config = TagConfig(elements=order, separator=separator, enclosing="round",
+                                   class_mapping=DEFAULT_TAG_CONFIGS[category].class_mapping)
+                tag = render_tag(config, values)
+                assert is_name_tag(tag[1:-1], bracketed=True), tag
+
+    @pytest.mark.parametrize("text", [
+        "Industrial B", "IND-1B", "I1B", "E S2", "Grade A/Size 3", "mil-s1-a",
+        "Fuel Nozzle", "FNoz", "fn"])
+    def test_without_brackets(self, text):
+        assert is_name_tag(text, bracketed=False)
+
+    @pytest.mark.parametrize("text", [
+        "", "B", "S3", "III", "Mk 2", "Dish", "I Mining Laser", "IND-", "-S3", "Military Military",
+        "Industrial Energy B"])
+    def test_a_word_a_name_can_end_in_is_none(self, text):
+        assert not is_name_tag(text, bracketed=False)
+
+    @pytest.mark.parametrize("text", ["", "Modified", "20 cap", "Piernas", "B-", "S123"])
+    def test_brackets_alone_make_no_tag(self, text):
+        assert not is_name_tag(text, bracketed=True)
