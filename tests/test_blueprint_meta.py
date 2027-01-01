@@ -28,8 +28,9 @@ from src.utils.blueprint_meta import (  # noqa: E402
     strip_size_prefix,
 )
 from src.utils.owned_items import (  # noqa: E402
-    NONE_STYLE_ENCLOSING, normalize_item_name,
+    NONE_STYLE_ENCLOSING, enclosings_from_tag_configs, normalize_item_name,
 )
+from src.utils.tag_builder import ElementSpec, default_config  # noqa: E402
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
@@ -55,6 +56,34 @@ def test_parse_component_tag_robust_to_config(gen_module=None):
     # A ship-weapon-style [E-S2] (no grade): class E is a lone letter -> grade,
     # class None. That's fine — the builder only keeps attrs for typed components.
     assert parse_component_tag("[E-S2] Gun")[1] == "S2"
+
+
+@pytest.mark.parametrize("enclosing, shown", [
+    ("square", "[Shield/Civilian/Size 3/Grade C] 5CA 'Akura'"),
+    ("none", "Shield/Civilian/Size 3/Grade C 5CA 'Akura'")])
+def test_the_class_of_a_tag_with_the_type_first(enclosing, shown):
+    """The tracker's Class column and filter said "SHIELD"."""
+    config = default_config("components")
+    config.enclosing, config.separator = enclosing, "slash"
+    config.elements = [
+        ElementSpec("type", True, "long"), ElementSpec("class", True, "long"),
+        ElementSpec("size", True, "size_n"), ElementSpec("grade", True, "grade_letter")]
+    key = "item_NameSHLD_BEHR_5CA"
+    listed = build_blueprint_metadata(
+        [_Entry(key, shown, "Ship Items"),
+         _Entry("M_Desc_01", f"<EM4>POTENTIAL BLUEPRINTS</EM4>\\n- {shown}", "Missions")],
+        enclosings=enclosings_from_tag_configs({"components": config}),
+        default_values={key: "5CA 'Akura'"}, component_tag=config)
+    shield = next(item for item in listed.values() if item.type == "Shield")
+    assert (shield.cls, shield.size, shield.grade) == ("Civilian", "3", "C")
+    assert parse_component_tag(shown, stock="5CA 'Akura'", config=config) == ("Civilian", "S3", "C")
+
+
+def test_a_type_is_never_the_class_of_another_styles_tag():
+    """What was generated before the style was changed."""
+    assert parse_component_tag("[SHLD-CIV-S3-C] 5CA 'Akura'") == ("CIV", "S3", "C")
+    assert parse_component_tag("[COOL-S4-A] Exotherm") == (None, "S4", "A")
+    assert parse_component_tag("[SH-MI-S3-C] FR-86") == ("MI", "S3", "C")   # a player's own word
 
 
 # -- #352: configurable enclosing styles -------------------------------------

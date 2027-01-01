@@ -376,6 +376,21 @@ def test_shops_still_load_when_the_market_cannot(tmp_path):
     assert error == "" and data.prices and data.market == {}
 
 
+@pytest.mark.parametrize("sent", [0, 6, 7])
+def test_asked_to_stop_it_sends_no_further_request_and_keeps_the_cache(tmp_path, caplog, sent):
+    """Before the first request, before the player market's, and after the last."""
+    cache = tmp_path / "uex_shops.json"
+    load_shop_data(cache, _opener([]), now=NOW)
+    before, asked = cache.read_bytes(), []
+    caplog.clear()
+    data, error = load_shop_data(cache, _opener(asked), force=True, now=NOW + 1,
+                                 should_stop=lambda: len(asked) >= sent)
+    assert len(asked) == sent
+    assert (data.fetched_at, error) == (NOW, "")
+    assert cache.read_bytes() == before and list(tmp_path.iterdir()) == [cache]
+    assert caplog.records == []     # nothing failed
+
+
 def test_a_cache_from_before_the_market_is_fetched_again(tmp_path):
     cache = tmp_path / "uex_shops.json"
     load_shop_data(cache, _opener([]), now=NOW)

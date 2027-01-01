@@ -452,6 +452,8 @@ def fetch_shop_data(opener: Opener, now: Optional[float] = None) -> ShopData:
     ship_rents = _fetch_list(opener, SHIP_RENT_URL)
     try:
         market = _fetch_list(opener, MARKET_URL)
+    except LoadStopped:
+        raise
     except Exception as e:  # the shops are still worth showing without it
         logger.warning(f"UEX player-market prices could not be fetched ({e})")
         market = []
