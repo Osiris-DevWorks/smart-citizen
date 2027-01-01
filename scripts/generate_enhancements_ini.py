@@ -577,6 +577,9 @@ def write_ini(path: Path, entries: dict[str, str], contract_texts: bool = False)
 #     re-parses the ~24k scitem XMLs and the pool/blueprint XMLs, and a run
 #     that fell back to its own language has nothing in them to leave for
 #     the next English run. The value shapes changed, so both bump.
+#   reputation v2: reads the faction and guild reward folders too
+#     (REPUTATION_REWARD_FOLDERS). A v1 pickle of the same DataForge build
+#     lacks them, and the missions that use them would keep showing no Rep.
 _LOOKUP_VERSIONS: dict[str, str] = {
     # v13: tags apply regardless of name-resolution tier + loc-derived
     # name_fallback_tags for bare-type items (fuel nozzle [FN] missing
@@ -594,6 +597,7 @@ _LOOKUP_VERSIONS: dict[str, str] = {
     # Each mission location template's tags and strings
     # (build_location_region_facts), for the Regions block.
     "location_regions": "v1",
+    "reputation": "v2",
     "standings": "v3",
     "wearables": "v1",
     "xml_path_index": "v2",
@@ -5569,6 +5573,129 @@ def _variant_label_short(debug_name: str) -> str:
     return debug_name.rsplit("_", 1)[-1]
 
 
+# The folders under reputation/rewards whose records say how much reputation a
+# mission gives. Star Citizen 5.0.0 keeps the amounts of its career board
+# missions in the last two, one for the mission's faction and one for its guild.
+# Each must be in pak_extractor.DATAFORGE_KEEP_SUBPATHS.
+REPUTATION_REWARD_FOLDERS = (
+    "missionrewards_reputation",
+    "factionreprewardvalues",
+    "guildreprewardvalues",
+)
+
+# The reputationScope of every guild's reputation. A mission that gives both
+# lists the guild's first as a rule, so only the scope tells it from the
+# faction's: a few give a guild an amount from the faction folder. The scope
+# records (reputation/scopes, scopeName "Guild") say it when the cache has
+# them; this is the 5.0.0 value, for a cache extracted before they were kept.
+_GUILD_REPUTATION_SCOPE = "2388f501-10f0-4d99-87be-1d949fd62236"
+# The mission giver's affinity scope (scopeName "Affinity"), kept the same way.
+_AFFINITY_REPUTATION_SCOPE = "f340b011-c40c-4229-b9c1-ce6a3eb1df77"
+
+
+class ReputationScopes(NamedTuple):
+    """What the reputation scope records (``reputation/scopes``) tell the
+    contract scan (#822).
+
+    * guild: the scopes named ``Guild``, whose amount is the guild's.
+    * affinity: the scopes named ``Affinity``, the mission giver's own
+      reputation. A contract that gives it beside its faction reputation
+      showed it, listed first, for the faction's (a Citizens for Prosperity
+      repair job showed 100 where it gives 400); a contract that gives only
+      affinity (Klescher's, Miles Eckhart's) shows it.
+    * standing_scope: each standing's scope, from the scopes' standing maps,
+      so a contract's amount is the one in the scope its rank belongs to.
+    """
+    guild: frozenset = frozenset({_GUILD_REPUTATION_SCOPE})
+    affinity: frozenset = frozenset({_AFFINITY_REPUTATION_SCOPE})
+    standing_scope: dict = {}
+
+
+def read_reputation_scopes(scopes_dir: Path) -> ReputationScopes:
+    """Read the scope records under *scopes_dir*. A cache without them (one
+    extracted before 5.0.0's fix kept the folder) gives the defaults: the
+    5.0.0 guild and affinity scopes, and no standing map."""
+    guild: set[str] = set()
+    affinity: set[str] = set()
+    standing_scope: dict[str, str] = {}
+    if scopes_dir.is_dir():
+        for xml_file in sorted(scopes_dir.rglob("*.xml")):
+            try:
+                root = ET.parse(str(xml_file)).getroot()
+            except ET.ParseError:
+                continue
+            ref = root.get("__ref")
+            if not ref:
+                continue
+            name = root.get("scopeName", "")
+            if name == "Guild":
+                guild.add(ref)
+            elif name == "Affinity":
+                affinity.add(ref)
+            for standing in root.findall("./standingMap/standings/Reference"):
+                standing_scope.setdefault(standing.get("value", ""), ref)
+    return ReputationScopes(
+        guild=frozenset(guild) or frozenset({_GUILD_REPUTATION_SCOPE}),
+        affinity=frozenset(affinity) or frozenset({_AFFINITY_REPUTATION_SCOPE}),
+        standing_scope=standing_scope,
+    )
+
+
+def _paid_on_success(result: ET.Element) -> bool:
+    """Whether a contract result is given when the contract succeeds: the
+    first of its ``missionResults`` flags, or always when it has none. A
+    result with every flag off is never given (ten Citizens for Prosperity
+    and Headhunters jobs list affinity that way), and one given only on
+    another outcome is no success reward."""
+    first = result.find("./missionResults/Bool")
+    return first is None or first.get("value") == "1"
+
+
+def _contract_reputation(contract: ET.Element, reputation_lookup: dict[str, int],
+                         scopes: ReputationScopes) -> tuple[int, int, int]:
+    """``(success, failure, guild)`` reputation of one contract.
+
+    Success is what the contract gives on success in its faction scope: the
+    scope its rank (``minStanding``) belongs to when the scope records say
+    it and the contract gives in it, else the first scope it gives in that
+    is neither a guild's nor affinity, and affinity only when it gives
+    nothing else. Every amount it gives there counts, as
+    _extract_mission_xp counts a pu_missions record's primary scope (some
+    contracts give two, 200 and 50). Failure is its first loss outside the
+    guild scopes, affinity's only when it loses nothing else; guild is what
+    it gives on success in a guild scope."""
+    gains: list[tuple[str, int]] = []
+    affinity_gains: list[tuple[str, int]] = []
+    failure = affinity_failure = guild = 0
+    for result in contract.findall(".//ContractResult_LegacyReputation"):
+        amount = result.find("contractResultReputationAmounts")
+        if amount is None:
+            continue
+        value = reputation_lookup.get(amount.get("reward") or "")
+        if not value:
+            continue
+        scope = amount.get("reputationScope") or ""
+        if scope in scopes.guild:
+            if value > 0 and _paid_on_success(result):
+                guild += value
+            continue
+        affinity = scope in scopes.affinity
+        if value < 0:
+            if affinity:
+                affinity_failure = affinity_failure or value
+            else:
+                failure = failure or value
+        elif _paid_on_success(result):
+            (affinity_gains if affinity else gains).append((scope, value))
+    gains = gains or affinity_gains
+    failure = failure or affinity_failure
+    if not gains:
+        return 0, failure, guild
+    own = scopes.standing_scope.get(contract.get("minStanding") or "")
+    primary = own if any(s == own for s, _ in gains) else gains[0][0]
+    return sum(v for s, v in gains if s == primary), failure, guild
+
+
 class ContractVariant(NamedTuple):
     """One mission variant from a contract generator (issue #240 follow-up).
 
@@ -5604,6 +5731,13 @@ class ContractVariant(NamedTuple):
     # The factions its hostile ships ask for (_hostile_factions), empty
     # without the tag tree; _variant_names names a Vanduul variant by it.
     hostile_factions: frozenset = frozenset()
+    # What it gives with the faction's guild, beside success_xp, 0 for none.
+    guild_xp: int = 0
+    # A guild board mission (#822): its handler's missionBoardAvailability is
+    # "Career", or it gives its guild reputation. Where one shares a title or
+    # a description with an older mission, only the board's reputation
+    # counts (_board_reputation_only).
+    board: bool = False
 
 
 def scan_contract_generators(
@@ -5619,8 +5753,13 @@ def scan_contract_generators(
     template_lookup: dict[str, tuple[str, str]] | None = None,
     roots=None,
     template_properties: dict | None = None,
+    reputation_scopes: "ReputationScopes | None" = None,
 ):
     """Scan contract generator XMLs for mission variants with different systems.
+
+    *reputation_scopes* (:func:`read_reputation_scopes`) tells a contract's
+    faction, guild and affinity reputation apart (:func:`_contract_reputation`);
+    without it the guild and affinity scopes are the 5.0.0 ones.
 
     *template_lookup* (:func:`_build_template_lookup` of the sibling
     contracttemplates folder), *template_properties* (its ``properties``)
@@ -5672,6 +5811,7 @@ def scan_contract_generators(
     pool_names = pool_names or {}
     standings_lookup = standings_lookup or {}
     standing_track_lookup = standing_track_lookup or {}
+    reputation_scopes = reputation_scopes or ReputationScopes()
     missions: dict[str, list[ContractVariant]] = {}
     # Per-system, per-pool-identity (label, item list) entries. Keyed by pool
     # identity (a single pool UUID, or a sorted tuple of UUIDs one contract
@@ -5710,11 +5850,16 @@ def scan_contract_generators(
         )
     try:
         for root in roots:
-            # Process both Career and List handler types
-            # Career handlers contain CareerContract children; List handlers contain Contract children
+            # Career handlers contain CareerContract children, and their
+            # one-time intro missions as plain Contract children of
+            # introContracts; List and LinearSeries handlers contain Contract
+            # children (#822: the intros and the LinearSeries chain, Eckhart's
+            # crime family bounties, were never read).
             handler_configs = [
-                (".//ContractGeneratorHandler_Career", ".//CareerContract"),
+                (".//ContractGeneratorHandler_Career",
+                 ".//CareerContract | ./introContracts/Contract"),
                 (".//ContractGeneratorHandler_List", ".//Contract"),
+                (".//ContractGeneratorHandler_LinearSeries", ".//Contract"),
             ]
 
             known_systems = _SYSTEM_TOKENS
@@ -5802,8 +5947,22 @@ def scan_contract_generators(
                         handler_roster = ()
                         handler_factions = frozenset()
                     handler_availability = handler.find("defaultAvailability")
+                    on_board = (
+                        handler_availability is not None
+                        and handler_availability.get("missionBoardAvailability") == "Career"
+                    )
+                    # The handler's own Title and Description, which a
+                    # contract with none of its own shows (#822: the Verified
+                    # Bounties and Adagio's lawful salvage have theirs only here).
+                    handler_params = handler.find("./contractParams")
+                    handler_strings = {}
+                    if handler_params is not None:
+                        for param in ("Title", "Description"):
+                            found = handler_params.find(f".//ContractStringParam[@param='{param}']")
+                            if found is not None:
+                                handler_strings[param] = found.get("value", "").lstrip("@")
 
-                    contracts = handler.findall(contract_xpath)
+                    contracts = handler.xpath(contract_xpath)
 
                     for contract in contracts:
                         try:
@@ -5839,6 +5998,10 @@ def scan_contract_generators(
                             # ever got written for that mission's desc (e.g.
                             # Jorrit Dossier P2M4 "Updated Power Usage Data" in
                             # 4.7.177's output).
+                            if not title_key:
+                                title_key = handler_strings.get("Title", "")
+                            if not desc_key:
+                                desc_key = handler_strings.get("Description", "")
                             if not title_key or not desc_key:
                                 tmpl_uuid = contract.get("template", "")
                                 if tmpl_uuid and tmpl_uuid in template_lookup:
@@ -5962,22 +6125,11 @@ def scan_contract_generators(
                                         if name not in item_names:
                                             item_names.append(name)
 
-                            # Extract XP from ContractResult_LegacyReputation blocks
-                            # First block with positive XP = success, first with negative = failure
-                            legacy_reps = contract.findall(".//ContractResult_LegacyReputation")
-                            success_xp = 0
-                            failure_xp = 0
-
-                            for legacy_rep in legacy_reps:
-                                rep_amount = legacy_rep.find("contractResultReputationAmounts")
-                                if rep_amount is not None:
-                                    reward_uuid = rep_amount.get("reward")
-                                    if reward_uuid and reward_uuid in reputation_lookup:
-                                        val = reputation_lookup[reward_uuid]
-                                        if val > 0 and success_xp == 0:
-                                            success_xp = val
-                                        elif val < 0 and failure_xp == 0:
-                                            failure_xp = val
+                            # Reputation from the ContractResult_LegacyReputation
+                            # blocks: the faction's on success, its first loss,
+                            # and the guild's (_contract_reputation, #822).
+                            success_xp, failure_xp, guild_xp = _contract_reputation(
+                                contract, reputation_lookup, reputation_scopes)
 
                             # Fallback: some contracts (e.g. CleanAir bulk hauls)
                             # use ContractResult_ScenarioProgress with a flat
@@ -6055,6 +6207,8 @@ def scan_contract_generators(
                                 system_name=system_name,
                                 success_xp=success_xp,
                                 failure_xp=failure_xp,
+                                guild_xp=guild_xp,
+                                board=on_board or guild_xp > 0,
                                 desc_key=desc_key,
                                 flags=contract_flags,
                                 spawns=spawns,
@@ -9239,6 +9393,9 @@ class _PuMissionScan(NamedTuple):
     * title_to_descs / cargo_delivery_descs: each title's desc keys, and the
       cargo / delivery haul ones among them (#31, #102).
     * title_xps: each title's positive XP values, in file order.
+    * title_xp_refs: ``(title key, record __ref, XP)`` for each of those, so
+      the titles can count only the records a released ContractLegacy offers
+      (#822, :func:`_offered_broker_entries`).
     * xp_records: ``(title key, XP or None when reading it failed)`` for each
       XML whose title and description are both ``@`` references, for the
       end-of-run "titles skipped" diagnostic.
@@ -9249,6 +9406,7 @@ class _PuMissionScan(NamedTuple):
     cargo_delivery_descs: set[str]
     title_xps: dict[str, list[int]]
     xp_records: list[tuple[str, "int | None"]]
+    title_xp_refs: "tuple | list" = ()
 
 
 def _scan_pu_missions(
@@ -9276,6 +9434,7 @@ def _scan_pu_missions(
     title_to_descs: dict[str, set[str]] = {}
     cargo_delivery_descs: set[str] = set()
     title_xps: dict[str, list[int]] = {}
+    title_xp_refs: list[tuple[str, str, int]] = []
     xp_records: list[tuple[str, "int | None"]] = []
     skipped = discovered = 0
     for xml_file in open_ahead(pu_files):
@@ -9334,6 +9493,7 @@ def _scan_pu_missions(
             cargo_delivery_descs.add(desc_key)
         if xp is not None and xp > 0:
             title_xps.setdefault(title_key, []).append(xp)
+            title_xp_refs.append((title_key, root.get("__ref", ""), xp))
 
     spawn_ambiguous_descs = {k for k, s in desc_host_sigs.items() if len(s) > 1}
     if spawn_ambiguous_descs:
@@ -9358,7 +9518,60 @@ def _scan_pu_missions(
         f"0 no enhancements, {skipped} no loc key"
     )
     return _PuMissionScan(descs, spawn_ambiguous_descs, title_to_descs,
-                          cargo_delivery_descs, title_xps, xp_records)
+                          cargo_delivery_descs, title_xps, xp_records, title_xp_refs)
+
+
+def _board_reputation_only(
+    missions: "dict[str, list[ContractVariant]]",
+) -> "tuple[dict[str, list[ContractVariant]], set[str]]":
+    """Each title's variants, with an older mission's reputation left out
+    where a guild board mission shares its title or description (#822).
+
+    5.0.0 moved missions onto the guild boards and kept the handlers they
+    came from, under the same loc keys: the Verified Bounties' title read
+    500-16,000 Rep from the old Stanton bounties, and the Bounty Hunters
+    Guild certifications' details the old handler's 50. The data tells them
+    apart, so no list of names is needed: a board variant's handler says so
+    in its availability (``missionBoardAvailability="Career"``), or the
+    variant gives its guild reputation (Covalex's Nyx intro shares its texts
+    with an older Pyro one and with an old pu_missions record). Only the
+    reputation goes: an older variant still counts for its blueprints, its
+    ships and the rest (Adagio's older salvage still gives blueprints under
+    the board's titles). Also gives the description keys a board variant
+    writes, whose text is the board's rather than an old record's."""
+    board_titles = {t for t, vs in missions.items() if any(v.board for v in vs)}
+    board_descs = {v.desc_key for vs in missions.values() for v in vs if v.board}
+    kept: dict[str, list[ContractVariant]] = {}
+    for title, variants in missions.items():
+        kept[title] = [
+            v
+            if v.board or (title not in board_titles and v.desc_key not in board_descs)
+            else v._replace(success_xp=0, failure_xp=0, guild_xp=0)
+            for v in variants
+        ]
+    return kept, board_descs
+
+
+def _offered_broker_entries(root) -> set[str]:
+    """The pu_missions records (``MissionBrokerEntry`` ``__ref``) that the
+    released ContractLegacy entries of one contract generator file offer.
+
+    Most pu_missions records are left from the old mission broker: nothing
+    offers them any more, and one whose title a live mission shares gave
+    that title its amount (#822: Vaughn's rehire read 250 Rep, the old
+    record's, where the live job gives 100). A ContractLegacy or handler
+    marked notForRelease offers nothing."""
+    refs: set[str] = set()
+    for handler in root.iter("ContractGeneratorHandler_Legacy"):
+        if handler.get("notForRelease") == "1":
+            continue
+        for legacy in handler.iter("ContractLegacy"):
+            if legacy.get("notForRelease") == "1":
+                continue
+            entry = legacy.get("missionBrokerEntry")
+            if entry:
+                refs.add(entry)
+    return refs
 
 
 def _load_ship_spawns(ctx: dict, tags: "dict | None" = None) -> "ShipSpawnIndex | None":
@@ -9597,6 +9810,10 @@ def _gen_missions(ctx: dict) -> dict[str, str]:
     calc_reward_error: Exception | None = None
     _template_lookup: dict[str, tuple[str, str]] = {}
     _template_properties: dict = {}
+    # The pu_missions records a released ContractLegacy offers, and every
+    # title a contract generator names, released or not (#822).
+    _offered_pu_missions: set[str] = set()
+    _contractgen_titles: set[str] = set()
     if contractgen_dir.exists():
         _template_lookup = _build_template_lookup(
             contractgen_dir.parent / "contracttemplates",
@@ -9623,6 +9840,10 @@ def _gen_missions(ctx: dict) -> dict[str, str]:
                         _calculated_reward_titles_in(root, _calc_reward_titles)
                     except Exception as e:
                         calc_reward_error = e
+                _offered_pu_missions.update(_offered_broker_entries(root))
+                for _param in root.iter("ContractStringParam"):
+                    if _param.get("param") == "Title":
+                        _contractgen_titles.add(_param.get("value", "").lstrip("@"))
                 yield root
         except Exception as e:
             # Listing the files failed part-way, or lxml could not even read
@@ -9651,6 +9872,7 @@ def _gen_missions(ctx: dict) -> dict[str, str]:
                 template_lookup=_template_lookup,
                 template_properties=_template_properties,
                 roots=_roots,
+                reputation_scopes=read_reputation_scopes(records / "reputation" / "scopes"),
             )
         )
     except ContractScanFailed:
@@ -9663,6 +9885,10 @@ def _gen_missions(ctx: dict) -> dict[str, str]:
     logger.info(f"Processed {len(contractgen_missions)} contract generator mission variants")
     if battaglia_error is not None:
         raise battaglia_error
+    contractgen_missions, _board_descs = _board_reputation_only(contractgen_missions)
+    # A description the board writes is the board's, not an old record's.
+    for _desc_key in _board_descs:
+        out.pop(_desc_key, None)
 
     pu_title_to_descs = pu_scan.title_to_descs
     # #102: desc keys belonging to cargo / delivery hauls. These award no
@@ -9885,7 +10111,7 @@ def _gen_missions(ctx: dict) -> dict[str, str]:
             all_variants_have_bp = True
             any_variant_has_bp = False
             variant_bp_chance = 0.0
-            desc_seen_tiers: list[tuple[int, int, str, str]] = []
+            desc_seen_tiers: list[tuple[int, int, str, str, int]] = []
             for v in desc_variants:
                 for f in v.flags:
                     if f not in all_flags:
@@ -9901,7 +10127,7 @@ def _gen_missions(ctx: dict) -> dict[str, str]:
                         bp_variant_names.append(short_name)
                 else:
                     all_variants_have_bp = False
-                tier = (v.success_xp, v.failure_xp, v.rank_name, v.rep_track)
+                tier = (v.success_xp, v.failure_xp, v.rank_name, v.rep_track, v.guild_xp)
                 if tier not in desc_seen_tiers:
                     desc_seen_tiers.append(tier)
 
@@ -9933,21 +10159,38 @@ def _gen_missions(ctx: dict) -> dict[str, str]:
                 if _ace_text:
                     details_lines.append(f"<EM4>{_t('Ace Pilot')}:</EM4> {_ace_text}")
             details_lines.extend(cooldown_lines)
-            nonzero_tiers = [(s, f, rn, rt) for s, f, rn, rt in desc_seen_tiers if s > 0]
+            # A tier shows when it gives the faction or the guild anything,
+            # and the guild's amount sits beside the faction's on its line
+            # (#822), so each rank reads what it gives both.
+            nonzero_tiers = [t for t in desc_seen_tiers if t[0] > 0 or t[4] > 0]
             if _show("reputation"):
+                def _with_guild(line: str, gxp: int) -> str:
+                    if gxp <= 0:
+                        return line
+                    guild = _rep_reward_line(_t("Guild"), f"{gxp:,}", rep_xp_label)
+                    return f"{line} | {guild}" if line else guild
+
+                def _faction_part(sxp: int, rn: str, rt: str) -> str:
+                    return _rep_reward_line(rn, f"{sxp:,}", rep_xp_label, rt) if sxp > 0 else ""
+
                 if len(nonzero_tiers) == 1:
-                    sxp, fxp, rn, rt = nonzero_tiers[0]
-                    details_lines.append(_rep_reward_line(rn, f"{sxp:,}", rep_xp_label, rt))
+                    sxp, fxp, rn, rt, gxp = nonzero_tiers[0]
+                    details_lines.append(_with_guild(_faction_part(sxp, rn, rt), gxp))
                     if fxp < 0:
                         details_lines.append(
                             _rep_reward_line(_t("Failure Penalty"), f"{fxp:,}", rep_xp_label)
                         )
                 elif len(nonzero_tiers) > 1:
-                    for i, (sxp, fxp, rn, rt) in enumerate(sorted(nonzero_tiers, key=lambda t: t[0]), 1):
-                        line = _rep_reward_line(rn if rn else f"{_t('Tier')} {i}", f"{sxp:,}", rep_xp_label, rt)
-                        if fxp < 0:
+                    ordered = sorted(nonzero_tiers, key=lambda t: (t[0], t[4]))
+                    for i, (sxp, fxp, rn, rt, gxp) in enumerate(ordered, 1):
+                        line = (
+                            _rep_reward_line(rn if rn else f"{_t('Tier')} {i}", f"{sxp:,}",
+                                             rep_xp_label, rt)
+                            if sxp > 0 else ""
+                        )
+                        if fxp < 0 and line:
                             line += f" ({_t('Failure')}: {fxp:,})"
-                        details_lines.append(line)
+                        details_lines.append(_with_guild(line, gxp))
 
             sections: list[str] = [base_desc]
             if any_variant_has_bp and has_blueprints and _show("blueprints"):
@@ -10074,6 +10317,16 @@ def _gen_missions(ctx: dict) -> dict[str, str]:
     # XP for titles contractgen couldn't cover, from the pu_missions pass
     # at the top (pu_scan).
     pu_title_xps = pu_scan.title_xps
+    # A title the contract generators name is theirs (#822): a pu_missions
+    # record with that title counts only when a released ContractLegacy
+    # offers it. The rest are left from the old mission broker, and gave
+    # the title their amounts where its contracts give others or none: both
+    # of Vaughn's rehire contracts are not for release, and the old record
+    # tagged their title 250 Rep. A title only pu_missions names keeps them.
+    pu_title_xps = {}
+    for _title, _ref, _xp in pu_scan.title_xp_refs:
+        if _title not in _contractgen_titles or _ref in _offered_pu_missions:
+            pu_title_xps.setdefault(_title, []).append(_xp)
 
     # Optional trailing "(Track)" (issue #161's reputation-track suffix)
     # must not break this already-tagged guard, or the pu_missions-only pass
@@ -10494,12 +10747,12 @@ def main(base_ini_path: Path, forge_dir: Path | None = None,
         )
 
     def _build_reputation():
-        rep_rewards_dir = records / "reputation" / "rewards" / "missionrewards_reputation"
+        rewards_dir = records / "reputation" / "rewards"
         def _builder() -> dict[str, int]:
             out: dict[str, int] = {}
-            if not rep_rewards_dir.exists():
-                return out
-            for xml_file in open_ahead(list(rep_rewards_dir.rglob("*.xml"))):
+            xml_files = [f for folder in REPUTATION_REWARD_FOLDERS
+                         for f in (rewards_dir / folder).rglob("*.xml")]
+            for xml_file in open_ahead(xml_files):
                 try:
                     root = ET.parse(xml_file).getroot()
                     uuid = root.get("__ref")
