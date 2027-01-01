@@ -3,6 +3,7 @@ the reader thread that feeds them (``workers.GameTelemetryWorker``) and the
 main window's wiring."""
 import threading
 import time
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
@@ -460,12 +461,20 @@ class TestWindowWiring:
         safe = {"on": False}
         monkeypatch.setattr(AppSettings, "get_safe_citizen_switch",
                             staticmethod(lambda key: safe["on"]))
+        win._citizen_guard = None
         assert mw._telemetry_wanted(win)
         win._sco_overlay.is_running.return_value = False
         assert not mw._telemetry_wanted(win)
         safe["on"] = True           # Safe Citizen reads it with the overlay stopped (5.0.0)
         assert mw._telemetry_wanted(win)
         safe["on"] = False
+        # Citizen Guard reads it too, with the overlay stopped, while it is
+        # on and a check that needs it is ticked (5.0.0).
+        win._citizen_guard = SimpleNamespace(on=True, wants_telemetry=True)
+        assert mw._telemetry_wanted(win)
+        win._citizen_guard.wants_telemetry = False
+        assert not mw._telemetry_wanted(win)
+        win._citizen_guard = None
         win._sco_overlay.is_running.return_value = True
         win._close_committed = True
         assert not mw._telemetry_wanted(win)

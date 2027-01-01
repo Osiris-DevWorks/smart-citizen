@@ -215,17 +215,20 @@ class TestMergeForApply:
     def test_owned_weave_receives_the_snapshot_arguments(self, monkeypatch):
         seen = []
 
-        def fake(value, owned, enclosings=None, bp_header=None):
-            seen.append((value, owned, enclosings, bp_header))
+        def fake(value, owned, enclosings=None, bp_header=None, written=None):
+            seen.append((value, owned, enclosings, bp_header, written))
             return value + "!"
 
         monkeypatch.setattr("src.utils.owned_items.apply_owned_to_value", fake)
         merged = _merge_for_apply(
-            {"global": {"a": "x"}}, ["global"],
+            {"global": {"item_NameA": "Item"}, "enhancements": {"item_NameA": "[S1] Item"}},
+            ["global", "enhancements"],
             _inputs(owned={"Item"}, enclosings=(("[", "]"),), bp_header="BP"),
         )
-        assert seen == [("x", {"Item"}, (("[", "]"),), "BP")]
-        assert merged["a"] == "x!"
+        # With how each item is written in the strings it writes.
+        written = {"[S1] Item": "Item", "Item": "Item"}
+        assert seen == [("[S1] Item", {"Item"}, (("[", "]"),), "BP", written)]
+        assert merged["item_NameA"] == "[S1] Item!"
 
     def test_frontend_version_chip_is_stamped_only_when_the_key_exists(self):
         with_key = _merge_for_apply(
@@ -879,6 +882,8 @@ def _loading_self(clean_reload: bool):
     me._snapshot_pending_user_edits.return_value = {}
     me._restore_pending_user_edits.return_value = 0
     me._check_enhancements_after_loading = False
+    me._after_base_ini = None     # no run waits for these strings
+    me._apply_question_open = False
     me._reload_follows_clean_apply = clean_reload
     return me
 

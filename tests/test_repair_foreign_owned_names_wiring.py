@@ -43,6 +43,7 @@ class _Stub:
     tests/test_owned_names_language.py."""
 
     def __init__(self, known_item_names, short_label_names=frozenset()):
+        self.entries = []
         self._known_item_names = known_item_names
         self._short_label_names = set(short_label_names)
         self._item_names_by_key = {}
@@ -52,6 +53,10 @@ class _Stub:
 
     def _language_tables_complete(self):
         return True
+
+    def _other_item_names(self):
+        from src.gui.main_window import MainWindow
+        return MainWindow._other_item_names(self)
 
     def _rename_from_other_languages(self, names, what):
         from src.gui.main_window import MainWindow
@@ -227,6 +232,7 @@ def test_a_load_drops_a_saved_label_but_not_a_name_the_tracker_offers(
         )
 
     class _Window:
+        _other_item_names = MainWindow._other_item_names
         _rebuild_blueprint_metadata = MainWindow._rebuild_blueprint_metadata
         _repair_foreign_owned_names = MainWindow._repair_foreign_owned_names
         _rename_from_other_languages = MainWindow._rename_from_other_languages

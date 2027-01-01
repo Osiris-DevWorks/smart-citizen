@@ -229,6 +229,9 @@ common_args = [
     # text reader through the winrt packages, imported only on the reader's
     # thread; collect them whole so their native modules come too.
     '--collect-all=winrt',
+    # 5.0.0: Citizen Guard's Save clip writes its MP4 with PyAV, imported only
+    # on the pool thread that writes a clip; collect it whole for its FFmpeg.
+    '--collect-all=av',
     # scripts/generate_enhancements_ini.py is loaded dynamically via
     # importlib at runtime (see EnhancementsGeneratorWorker), so
     # PyInstaller's static import graph can't see its dependencies.

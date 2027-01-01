@@ -26,6 +26,7 @@ from src.gui.overlay_tab import (
     ALERT_PREFIX, BIGGER_ALERT, CONTROLS_SWITCH, CRAFTING_SWITCH, DRAWER_SECTION_PREFIX,
     LAYOUTS_SWITCH, MINERALS_SWITCH, NEED_TELEMETRY, SHOWS_ICONS, SOUND_ALERT, WARNING_COLOR,
     DrawerSizeControls, SettingSlider, SizeValue, TransparencySlider, overlay_theme_name,
+    switch_text,
 )
 from src.gui.overlay_tab_widgets import ROW_ICONS
 from src.gui.sco_cards import (
@@ -155,7 +156,9 @@ class SettingsGroup(Card):
         row = WrapLayout(line, gap=6, line_gap=2) if others else QHBoxLayout(line)
         row.setContentsMargins(0, 0, 0, 0)
         if others:
-            first.setSizePolicy(QSizePolicy.Policy.Expanding, first.sizePolicy().verticalPolicy())
+            # Never narrower than its text: a WrapLayout gives nothing a second line of its own.
+            first.setSizePolicy(QSizePolicy.Policy.MinimumExpanding,
+                                first.sizePolicy().verticalPolicy())
         for widget in (first, *others):
             row.addWidget(widget)
         self.rows.addWidget(line)
@@ -191,8 +194,8 @@ class SettingsPage(QWidget):
         column = StripBox(content)
         column.setContentsMargins(0, 0, 0, 0)
         column.setSpacing(CARD_GAP)
-        self.groups = (self._features(), self._target_minerals(), self._appearance(),
-                       self._safe_citizen())
+        self.groups = (self._features(), self._target_minerals(), self._safe_citizen(),
+                       self._appearance())         # always the last
         for group in self.groups:
             column.addWidget(group)
         column.addStretch(1)
@@ -210,22 +213,21 @@ class SettingsPage(QWidget):
     def strip(self) -> Strip:
         """The tab in the drawer's landscape: the groups side by side, the longest
         of them in two columns itself."""
-        features, minerals, looks, safe_citizen = self.groups
+        features, minerals, safe_citizen, looks = self.groups
 
         def shares(width: int):
             if width >= 1200:
-                return [([features], 2), ([minerals], 1), ([looks], 1), ([safe_citizen], 1)]
+                return [([features], 2), ([minerals], 1), ([safe_citizen], 1), ([looks], 1)]
             if width >= 860:
-                return [([features], 2), ([minerals, looks], 1), ([safe_citizen], 1)]
-            return [([features], 2), ([minerals, looks, safe_citizen], 1)]
+                return [([features], 2), ([minerals, safe_citizen], 1), ([looks], 1)]
+            return [([features], 2), ([minerals, safe_citizen, looks], 1)]
         return Strip(self._area.widget(), Groups(shares),
                      inner=[(features.rows, Halves(features.rows))])
 
     # -- building it ----------------------------------------------------------
 
     def _features(self) -> SettingsGroup:
-        """The Overlay tab's Overlay features, in its order: the tabs by the names they have in
-        the drawer."""
+        """The Overlay tab's Overlay features, in its order."""
         group = SettingsGroup("overlay.shows_group", True)
         group.add_line(self._switch(AppSettings.SCO_SCAN_DECODER))
         group.add_line(*self._pick("result_place", AppSettings.SCO_RESULT_PLACES,
@@ -237,7 +239,7 @@ class SettingsPage(QWidget):
         group.add_line(self.set_area_btn, self.reset_area_btn, inset=ICON_STEP, goes_on=True)
         for name in SECTION_ICONS:
             switch = DRAWER_SECTION_PREFIX + name
-            tick = self._switch(switch, lambda name=name: tr(f"sco.section_{name}"))
+            tick = self._switch(switch)
             if switch in NEED_TELEMETRY:
                 self.notes[switch] = QLabel()
                 tick.hold(self.notes[switch])
@@ -245,7 +247,7 @@ class SettingsPage(QWidget):
             if switch == CRAFTING_SWITCH:
                 group.add_line(self._switch(AppSettings.SCO_ITEM_TAGS), inset=ICON_STEP,
                                goes_on=True)
-        group.add_line(self._switch(LAYOUTS_SWITCH, lambda: tr("sco.section_layouts")))
+        group.add_line(self._switch(LAYOUTS_SWITCH))
         group.add_line(self._switch(AppSettings.SCO_LIVE_BLUEPRINT_WATCH))
         group.add_line(self._tick("advanced_telemetry", AppSettings.set_sco_advanced_telemetry),
                        inset=ICON_STEP)
@@ -278,8 +280,7 @@ class SettingsPage(QWidget):
         group.add_line(*self._pick(
             "drawer_position", AppSettings.SCO_DRAWER_POSITIONS,
             AppSettings.set_sco_drawer_position, lambda spot: tr(f"overlay.position_{spot}")))
-        group.add_line(self._tick("landscape", lambda on: AppSettings.set_sco_landscape(
-            AppSettings.get_sco_drawer_position(), on)))
+        group.add_line(self._tick("landscape", AppSettings.set_sco_landscape))
         # How large the drawer opens. It takes the size once a slider is let go:
         # at the left edge a wider drawer would take the slider out from under
         # the pointer.
@@ -329,10 +330,10 @@ class SettingsPage(QWidget):
         tick.toggled.connect(toggled)
         return tick
 
-    def _switch(self, name: str, text: Optional[Callable[[], str]] = None) -> SettingTick:
-        """One of the overlay's switches, by its text on the Overlay tab or *text*."""
+    def _switch(self, name: str) -> SettingTick:
+        """One of the overlay's switches, by its text on the Overlay tab."""
         tick = self.switches[name] = self._new_tick(
-            text or (lambda: tr(f"overlay.{name}")), lambda on: self._save_switch(name, on))
+            lambda: switch_text(name), lambda on: self._save_switch(name, on))
         section = name.removeprefix(DRAWER_SECTION_PREFIX)
         icon = SHOWS_ICONS.get(name, section if section != name else "")
         if icon:
@@ -382,8 +383,7 @@ class SettingsPage(QWidget):
                 ("advanced_telemetry", telemetry and AppSettings.get_sco_advanced_telemetry()),
                 ("theme_follow_ship", AppSettings.get_sco_theme_follow_ship()),
                 ("scale_with_window", AppSettings.get_sco_scale_with_window()),
-                ("landscape", AppSettings.get_sco_landscape(
-                    AppSettings.get_sco_drawer_position()))):
+                ("landscape", AppSettings.get_sco_landscape())):
             self._set(self.ticks[name], self.ticks[name].setChecked, on)
         for name, choice in (
                 ("result_place", AppSettings.get_sco_result_place()),
