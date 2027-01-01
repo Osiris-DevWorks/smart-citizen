@@ -1032,6 +1032,108 @@ def render_tag(config: TagConfig, values: dict[str, str]) -> str:
     return f"{open_c}{body}{close_c}"
 
 
+# What each element of a tag on an item's name can read as, for is_name_tag:
+# every style and length the Tag Builder offers, the generator's compact damage
+# labels, and the two class codes ExoAE's ScCompLangPack spells its own way.
+_NAME_TAG_WORDS: dict[str, re.Pattern] = {
+    kind: re.compile("|".join(sorted(words)), re.IGNORECASE)
+    for kind, words in {
+        "size": (r"(?:Size |S)?\d{1,2}",),
+        "grade": (r"(?:Grade )?[A-D]",),
+        **{kind: {re.escape(word) for word in (
+            *(variant for variants in DEFAULT_KIND_MAPPINGS[kind].values() for variant in variants),
+            *extra)}
+           for kind, extra in (("class", ("STL", "COM")), ("type", ()), ("ordinance", ()),
+                               ("damage", DAMAGE_LABEL_TO_MAPPING_KEY), ("weight", ()))},
+    }.items()
+}
+# The categories that tag the name of an item a blueprint can make.
+_NAME_TAG_CATEGORIES = ("components", "missiles", "ship_weapons", "armor")
+_NAME_TAG_SEPARATORS = "".join(sep for _key, _label, sep in SEPARATORS)
+# The tags that are a type and nothing else, in each length: a fuel nozzle has
+# no size, class or grade (the generator's _BARE_TYPE_NAMES, #266).
+_TYPE_ONLY_TAGS = frozenset(
+    word.casefold() for word in DEFAULT_COMPONENT_TYPE_MAPPING["Fuel Nozzle"])
+
+
+def is_name_tag(text: str, bracketed: bool) -> bool:
+    """Whether *text* reads as a whole tag of an item's name, its brackets
+    taken off: elements of one category, each at most once and in any order,
+    as render_tag joins them ("IND-S3-B", "Industrial B", "E.S2", "H").
+
+    A tag that had no brackets needs more to it, since a name can end in a
+    word like one ("Omnisky III", "Mk 2", "Radar Dish"): a size or a grade and
+    another element, with a separator between them, or a size and two others
+    ("I1B"). Or it is a fuel nozzle's, whose tag is its type alone: none of
+    game 5.0's names ends in one."""
+
+    def is_enough(found: frozenset, parted: bool) -> bool:
+        return (bracketed or ("size" in found and len(found) > 2)
+                or (parted and bool(found & {"size", "grade"})))
+
+    def reads(rest: str, kinds: frozenset, found: frozenset, parted: bool) -> bool:
+        if not rest:
+            return is_enough(found, parted)
+        for kind in kinds - found:
+            for end in range(len(rest), 0, -1):
+                if not _NAME_TAG_WORDS[kind].fullmatch(rest, 0, end):
+                    continue
+                gap = end + 1 < len(rest) and rest[end] in _NAME_TAG_SEPARATORS
+                if reads(rest[end + gap:], kinds, found | {kind}, parted or gap):
+                    return True
+        return False
+
+    if not bracketed and text.casefold() in _TYPE_ONLY_TAGS:
+        return True
+    return bool(text) and any(
+        reads(text, frozenset(CATEGORY_ELEMENT_KINDS[category]), frozenset(), False)
+        for category in _NAME_TAG_CATEGORIES)
+
+
+def read_tag(config: TagConfig, text: str) -> "dict[str, str] | None":
+    """:func:`render_tag` the other way round: the values *text* was made of,
+    a tag of *config* without its brackets, or ``None`` when *config* writes no
+    such tag (a name generated with another style).
+
+    The elements are read in the order *config* has them, since a word alone
+    does not say what it is: "C" is a class and a grade, and with the type
+    first "SH" is no class."""
+    def styled(el: ElementSpec, raw: str) -> str:
+        return _style_value(el.kind, el.style or "", raw, config.class_mapping)
+
+    sep = _SEPARATOR_BY_KEY.get(config.separator, "-")
+    patterns = []
+    for el in config.elements:
+        if not el.enabled:
+            continue
+        if el.kind in ("size", "grade"):
+            words = {r"(\d+)" if el.kind == "size" else r"([A-F])": None}
+        else:
+            words = {re.escape(styled(el, raw)): raw
+                     for raw in DEFAULT_KIND_MAPPINGS.get(el.kind, ())}
+        patterns.append((el, [
+            (re.compile(re.escape(styled(el, "\0")).replace(re.escape("\0"), word)
+                        if raw is None else word), raw)
+            for word, raw in words.items()]))
+
+    def read(at: int, rest: str, found: "dict[str, str]") -> "dict[str, str] | None":
+        if not rest:
+            return found or None
+        for i in range(at, len(patterns)):          # an item can lack an element
+            el, words = patterns[i]
+            start = len(sep) if found else 0
+            if found and not rest.startswith(sep):
+                return None
+            for pattern, raw in words:
+                m = pattern.match(rest, start)
+                values = m and read(i + 1, rest[m.end():], {**found, el.kind: raw or m[1]})
+                if values:
+                    return values
+        return None
+
+    return read(0, text, {})
+
+
 def join_tag(name: str, tag: str, placement: str) -> str:
     """Join a rendered *tag* to an item *name* with a single space, honoring
     *placement*: only the exact value ``"append"`` puts the tag after the

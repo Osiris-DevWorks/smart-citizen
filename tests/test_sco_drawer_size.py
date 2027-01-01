@@ -2,7 +2,6 @@
 Overlay tab or on the drawer's Settings tab, never by dragging the drawer."""
 from __future__ import annotations
 
-from dataclasses import replace
 from itertools import combinations
 
 import pytest
@@ -31,8 +30,6 @@ from tests.test_uex_commodities import _data
 pytestmark = pytest.mark.unit
 
 SIDE, CENTER = "middle_right", "top_center"
-# At the center it comes in landscape, which test_sco_landscape.py is about.
-UPRIGHT = DrawerSize(center_lies=False)
 TABS = QSize(22, 171)
 
 
@@ -64,24 +61,23 @@ def tab(qapp):
     # As it always opened: a 1440p screen, then a 4K one at 200%, without their taskbars.
     (DrawerSize(), SIDE, QSize(2560, 1392), TABS, QSize(340, 974)),
     (DrawerSize(), "middle_left", QSize(1920, 1032), TABS, QSize(340, 722)),
-    (UPRIGHT, CENTER, QSize(1920, 1032), TABS.transposed(), QSize(340, 516)),
+    (DrawerSize(), CENTER, QSize(1920, 1032), TABS.transposed(), QSize(340, 516)),
     # At 85% that 4K screen has room for all of the Minerals tab's list.
     (DrawerSize(440, side=85, center=50), SIDE, QSize(1920, 1032), TABS, QSize(440, 877)),
-    (replace(UPRIGHT, width=440, side=85, center=50), "bottom_center", QSize(1920, 1000),
-     TABS.transposed(), QSize(440, 500)),
+    (DrawerSize(440, side=85, center=50), "bottom_center", QSize(1920, 1000), TABS.transposed(),
+     QSize(440, 500)),
     # Never shorter than its tabs, nor past the screen with them beside it.
     (DrawerSize(side=40), SIDE, QSize(1920, 1032), QSize(22, 581), QSize(340, 581)),
-    (replace(UPRIGHT, center=100), CENTER, QSize(1920, 1032), TABS.transposed(),
-     QSize(340, 1010)),
+    (DrawerSize(center=100), CENTER, QSize(1920, 1032), TABS.transposed(), QSize(340, 1010)),
     (DrawerSize(680), "middle_left", QSize(600, 1000), TABS, QSize(578, 700)),
     # Nor too short for a page, where the screen has that much.
     (DrawerSize(280, side=35), SIDE, QSize(2560, 1392), TABS, QSize(280, 487)),
     (DrawerSize(280, side=25), SIDE, QSize(1920, 1032), TABS, QSize(280, DRAWER_LEAST_HEIGHT)),
-    (replace(UPRIGHT, width=280, center=25), CENTER, QSize(1920, 1032), TABS.transposed(),
+    (DrawerSize(280, center=25), CENTER, QSize(1920, 1032), TABS.transposed(),
      QSize(280, DRAWER_LEAST_HEIGHT)),
     (DrawerSize(side=25), SIDE, QSize(1920, 300), TABS, QSize(340, 300)),
-    (replace(UPRIGHT, center=25), CENTER, QSize(1920, 300), TABS.transposed(), QSize(340, 278)),
-    (replace(UPRIGHT, width=680), CENTER, QSize(600, 1000), TABS.transposed(), QSize(600, 500)),
+    (DrawerSize(center=25), CENTER, QSize(1920, 300), TABS.transposed(), QSize(340, 278)),
+    (DrawerSize(680), CENTER, QSize(600, 1000), TABS.transposed(), QSize(600, 500)),
 ])
 def test_how_large_the_panel_is(size, spot, screen, tabs, panel):
     assert size.panel(spot, screen, tabs) == panel
@@ -124,8 +120,7 @@ def test_the_slider_stops_at_each_languages_least_width():
 
 def test_an_open_drawer_takes_a_new_size_and_keeps_to_its_edge(drawer):
     screen = drawer.docked_screen().availableGeometry()
-    for size in (replace(UPRIGHT, width=440, side=100),
-                 replace(UPRIGHT, width=360, side=60, center=80)):
+    for size in (DrawerSize(440, side=100), DrawerSize(360, side=60, center=80)):
         for position in ("middle_right", "bottom_left", "top_center"):
             drawer.set_open_size(size)
             drawer.set_position(position)
@@ -168,14 +163,13 @@ def test_the_overlay_tab_shows_a_drag_as_it_goes_and_saves_it_let_go(tab):
 
 
 def test_the_height_is_the_one_for_where_it_docks(tab):
-    AppSettings.set_sco_landscape(CENTER, False)
     tab.size_controls.height.setValue(90)
     tab._on_position_picked(CENTER)
     assert tab.size_controls.height.value() == 50 and tab.size_controls.height_value.text() == "50%"
     tab.size_controls.height.setValue(65)
     tab._on_position_picked(SIDE)
     assert tab.size_controls.height.value() == 90
-    assert DrawerSize.saved() == replace(UPRIGHT, side=90, center=65)
+    assert DrawerSize.saved() == DrawerSize(side=90, center=65)
 
 
 @pytest.mark.parametrize("make, announced", [(OverlayTab, "options_changed"),
@@ -183,7 +177,6 @@ def test_the_height_is_the_one_for_where_it_docks(tab):
 def test_reset_puts_back_what_shows(qapp, make, announced):
     """Both at once, and lit only while there is something to reset. The height for the other
     places it can dock to is not in view, so it stays."""
-    AppSettings.set_sco_landscape(CENTER, False)
     place, said = make(), []
     getattr(place, announced).connect(lambda: said.append(DrawerSize.saved()))
     controls = place.size_controls
@@ -193,13 +186,13 @@ def test_reset_puts_back_what_shows(qapp, make, announced):
         slider.setValue(value)
         assert controls.reset.isEnabled()
         controls.reset.click()
-        assert said[-1] == replace(UPRIGHT, center=80) and not controls.reset.isEnabled()
+        assert said[-1] == DrawerSize(center=80) and not controls.reset.isEnabled()
         assert (controls.height.value(), controls.width.value()) == (70, 340)
         assert (controls.height_value.text(), controls.width_value.text()) == ("70%", "340 px")
     AppSettings.set_sco_drawer_position(CENTER)
     controls.show_saved()
     controls.reset.click()
-    assert said[-1] == UPRIGHT and controls.height.value() == 50
+    assert said[-1] == DrawerSize() and controls.height.value() == 50
     place.deleteLater()
 
 
@@ -225,8 +218,7 @@ def test_reset_never_leaves_the_keyboard_to_the_hotkey_box(tab, by_key):
 
 def test_the_picture_has_the_drawer_that_large(qapp):
     """The one drawn by hand and the one a real drawer paints."""
-    size = replace(UPRIGHT, width=500, side=90, center=60)
-    picture, real = ScreenPicture(), PictureDrawer()
+    size, picture, real = DrawerSize(500, side=90, center=60), ScreenPicture(), PictureDrawer()
     for position, edge, high in ((SIDE, "right", 972), (CENTER, "top", 648)):
         for picture.real in (None, real):
             picture.show_settings(
@@ -244,7 +236,6 @@ def test_the_picture_has_the_drawer_that_large(qapp):
 
 def test_the_drawers_own_sliders_save_once_they_are_let_go(qapp):
     """At once, a drawer at the left edge would take the slider away from the pointer."""
-    AppSettings.set_sco_landscape(CENTER, False)
     page, said = SettingsPage(), []
     page.changed.connect(lambda: said.append(DrawerSize.saved()))
     page.size_controls.width.setSliderDown(True)
@@ -253,13 +244,12 @@ def test_the_drawers_own_sliders_save_once_they_are_let_go(qapp):
     assert said == [] and page.size_controls.width.value() == 500
     assert page.size_controls.width_value.text() == "500 px"
     page.size_controls.width.setSliderDown(False)
-    size = replace(UPRIGHT, width=500)
-    assert said == [size]
+    assert said == [DrawerSize(500)]
     AppSettings.set_sco_drawer_position(CENTER)
     page.refresh()
-    assert page.size_controls.height.value() == 50 and said == [size]
+    assert page.size_controls.height.value() == 50 and said == [DrawerSize(500)]
     page.size_controls.height.setValue(75)
-    assert said[1:] == [replace(size, center=75)]
+    assert said[1:] == [DrawerSize(500, center=75)]
     page.deleteLater()
 
 

@@ -127,6 +127,10 @@
     "safe_citizen": {
       "ht": "",
       "at": "Safe Citizen"
+    },
+    "citizen_guard": {
+      "ht": "",
+      "at": "Citizen Guard"
     }
   },
   "toolbar": {
@@ -153,6 +157,14 @@
     "help_btn": {
       "ht": "",
       "at": "帮助"
+    },
+    "video_btn": {
+      "ht": "",
+      "at": "视频"
+    },
+    "video_tooltip": {
+      "ht": "",
+      "at": "在 YouTube 上观看 Karolinger 的智慧公民视频指南"
     },
     "tutorial_btn": {
       "ht": "",
@@ -1964,6 +1976,58 @@
       "ht": "",
       "at": "你的 [Owned] 标签还不在游戏中。请点击“{button}”。"
     },
+    "not_counted": {
+      "ht": "",
+      "at": "未计入：{count} 个。"
+    },
+    "not_counted_unknown": {
+      "ht": "",
+      "at": "未计入：{count} 个，无法识别的名称：{unknown} 个。"
+    },
+    "not_counted_show": {
+      "ht": "",
+      "at": "查看"
+    },
+    "not_counted_title": {
+      "ht": "",
+      "at": "未计入的已拥有蓝图"
+    },
+    "no_mission_heading": {
+      "ht": "",
+      "at": "目前无法通过任何任务获得"
+    },
+    "no_mission_about": {
+      "ht": "",
+      "at": "此版本的游戏中没有任务会给予这些蓝图。你仍然拥有它们。"
+    },
+    "unknown_heading": {
+      "ht": "",
+      "at": "无法识别的名称"
+    },
+    "unknown_about": {
+      "ht": "",
+      "at": "游戏中没有物品使用这些名称。它们通常来自使用其他语言或文本文件（例如 StarStrings）时写入的日志，或者 CIG 更改了物品名称。如果你知道是哪个蓝图，请手动将其标记为已拥有，并在此处移除该名称。"
+    },
+    "unknown_remove_btn": {
+      "ht": "",
+      "at": "从已拥有中移除"
+    },
+    "scan_unknown": {
+      "ht": "",
+      "at": "日志中与游戏内任何物品都不匹配的名称：{count} 个。它们在你的已拥有列表中，但未计入。请点击蓝图追踪器标签页顶部的“查看”。"
+    },
+    "show_names_btn": {
+      "ht": "",
+      "at": "显示名称"
+    },
+    "hide_names_btn": {
+      "ht": "",
+      "at": "隐藏名称"
+    },
+    "auto_scan_status_unknown": {
+      "ht": "",
+      "at": "自动扫描：日志中有 {count} 个名称与游戏内任何物品都不匹配，请查看蓝图追踪器标签页"
+    },
     "counted_heading": {
       "ht": "",
       "at": "{heading}：{count}"
@@ -2082,7 +2146,7 @@
     },
     "import_nothing_matched_body": {
       "ht": "",
-      "at": "该文件中的 {count} 个蓝图目前均未被 Smart Citizen 追踪，因此未导入任何内容。"
+      "at": "Smart Citizen 无法识别该文件中 {count} 个蓝图名称中的任何一个，因此未导入任何内容。"
     },
     "owned_added_singular": {
       "ht": "",
@@ -2092,9 +2156,13 @@
       "ht": "",
       "at": "已将 {count} 个蓝图添加到你的已拥有列表。它们会在任务蓝图奖励中出现的任何位置显示 [Owned] 标签。"
     },
+    "import_no_mission": {
+      "ht": "",
+      "at": "目前无法通过任何任务获得的蓝图：{count} 个。它们在你的已拥有列表中，但未计入。请点击蓝图追踪器标签页顶部的“查看”。"
+    },
     "import_skipped_note": {
       "ht": "",
-      "at": "文件中另有 {skipped} 个目前未被 Smart Citizen 追踪，已被跳过。"
+      "at": "文件中 Smart Citizen 无法识别的名称：{skipped} 个。已跳过。"
     },
     "show_skipped_btn": {
       "ht": "",
@@ -3783,11 +3851,11 @@
       },
       "description": {
         "ht": "",
-        "at": "窗口底部的 Karolinger Guides 标志会打开 Karolinger Guides 上的智慧公民指南。到这里，你需要了解的一切就都齐了——祝你好运，公民。"
+        "at": "窗口底部的 Karolinger Guides 标志会打开 Karolinger Guides 上的智慧公民指南。Karolinger 还制作了一段视频，带你一步步了解智慧公民。到这里，你需要了解的一切就都齐了——祝你好运，公民。"
       },
       "link_text": {
         "ht": "",
-        "at": "打开 Karolinger Guides"
+        "at": "观看视频指南"
       }
     }
   },
@@ -4720,7 +4788,7 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "物品搜索"
+      "at": "物品查找"
     },
     "section_commodity": {
       "ht": "",
@@ -5160,7 +5228,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "舰船"
+      "at": "舰船遥测"
     },
     "section_controls": {
       "ht": "",
@@ -5168,7 +5236,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "玩家"
+      "at": "玩家遥测"
     },
     "section_info": {
       "ht": "",
@@ -6986,7 +7054,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "启用后，叠加层会使用平板视图的标签页，取代“舰船”、“控制”和“玩家”。"
+      "at": "启用后，叠加层会使用平板视图的标签页，取代“舰船遥测”、“控制”和“玩家遥测”。"
     },
     "advanced_on": {
       "ht": "",
@@ -7154,7 +7222,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "启用后，Smart Citizen 可以显示舰船和玩家遥测，如需更多遥测数据，还请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Debug Info”。Smart Citizen 会从你的游戏配置文件中读取口令。它还会在游戏的 user.cfg 中添加三行以启用遥测，关闭时会删除它们。更改设置后请重启 Star Citizen。打开遥测也会启用舰船、玩家和信息标签页。"
+      "at": "启用后，Smart Citizen 可以显示舰船和玩家遥测，如需更多遥测数据，还请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Debug Info”。Smart Citizen 会从你的游戏配置文件中读取口令。它还会在游戏的 user.cfg 中添加三行以启用遥测，关闭时会删除它们。更改设置后请重启 Star Citizen。打开遥测也会启用舰船遥测、玩家遥测和信息标签页。"
     },
     "game_controls": {
       "ht": "",
@@ -7572,6 +7640,14 @@
       "ht": "",
       "at": "用此语音播放一次拦截警报。"
     },
+    "volume": {
+      "ht": "",
+      "at": "音量"
+    },
+    "volume_about": {
+      "ht": "",
+      "at": "语音的音量,在 Windows 音量之上"
+    },
     "alert_interdiction": {
       "ht": "",
       "at": "拦截"
@@ -7841,6 +7917,544 @@
       "at": "游戏无法执行。"
     }
   },
+  "citizen_guard": {
+    "title_on": {
+      "ht": "",
+      "at": "Citizen Guard 已开启"
+    },
+    "title_off": {
+      "ht": "",
+      "at": "Citizen Guard 已关闭"
+    },
+    "status_off": {
+      "ht": "",
+      "at": "留意不是你做出的更改和操作。在下面开启你需要的项目。"
+    },
+    "status_on": {
+      "ht": "",
+      "at": "正在留意游戏的遥测设置以及连接它的程序。已保存 {count} 个事件。"
+    },
+    "status_warning": {
+      "ht": "",
+      "at": "下面有需要查看的内容。已保存 {count} 个事件。"
+    },
+    "status_no_telemetry": {
+      "ht": "",
+      "at": "正在留意你的设置。按键检查和不可能的死亡需要在“{tab}”标签页开启“{switch}”。"
+    },
+    "turn_on": {
+      "ht": "",
+      "at": "开启"
+    },
+    "turn_off": {
+      "ht": "",
+      "at": "关闭"
+    },
+    "incidents_button": {
+      "ht": "",
+      "at": "事件 ({count})"
+    },
+    "settings_group": {
+      "ht": "",
+      "at": "游戏设置与连接"
+    },
+    "game_group": {
+      "ht": "",
+      "at": "游戏中"
+    },
+    "evidence_group": {
+      "ht": "",
+      "at": "证据"
+    },
+    "exposure": {
+      "ht": "",
+      "at": "暴露检查"
+    },
+    "exposure_about": {
+      "ht": "",
+      "at": "对有风险的遥测设置发出警告，并在其他程序更改它们时提醒"
+    },
+    "connections": {
+      "ht": "",
+      "at": "连接监视"
+    },
+    "connections_about": {
+      "ht": "",
+      "at": "当你未信任的程序连接到游戏时提醒"
+    },
+    "key_check": {
+      "ht": "",
+      "at": "按键检查"
+    },
+    "key_check_about": {
+      "ht": "",
+      "at": "记录你没有按下的自毁、弹射或断电"
+    },
+    "impossible_death": {
+      "ht": "",
+      "at": "不可能的死亡"
+    },
+    "impossible_death_about": {
+      "ht": "",
+      "at": "在满血且未见伤害时死亡或失去飞船，会保存下来"
+    },
+    "save_clip": {
+      "ht": "",
+      "at": "保存片段"
+    },
+    "save_clip_about": {
+      "ht": "",
+      "at": "保留屏幕最后几秒，按快捷键或随每个事件保存"
+    },
+    "incidents": {
+      "ht": "",
+      "at": "事件"
+    },
+    "incidents_about": {
+      "ht": "",
+      "at": "发现的内容，附片段和遥测，可直接发给 CIG 客服"
+    },
+    "folder": {
+      "ht": "",
+      "at": "事件文件夹"
+    },
+    "folder_about": {
+      "ht": "",
+      "at": "{folder}。保留最新的 {count} 个"
+    },
+    "fix": {
+      "ht": "",
+      "at": "修复"
+    },
+    "fix_hint": {
+      "ht": "",
+      "at": "将本地服务访问设为“仅本地”，使你网络中的其他设备无法访问游戏遥测"
+    },
+    "programs": {
+      "ht": "",
+      "at": "程序"
+    },
+    "open": {
+      "ht": "",
+      "at": "打开"
+    },
+    "open_count": {
+      "ht": "",
+      "at": "打开 ({count})"
+    },
+    "seconds": {
+      "ht": "",
+      "at": "{seconds} 秒"
+    },
+    "hotkey_hint": {
+      "ht": "",
+      "at": "点击后按下用于将屏幕最后几秒保存为片段的按键"
+    },
+    "footer": {
+      "ht": "",
+      "at": "这些是值得查看的迹象，不是证据：漏洞、延迟和你自己的工具看起来可能一样。Smart Citizen 从不向任何地方发送任何内容：附加什么到工单由你决定。"
+    },
+    "warn_external": {
+      "ht": "",
+      "at": "本地服务访问为“外部”：你网络中的任何设备都能访问游戏遥测。请按“修复”。"
+    },
+    "warn_actions": {
+      "ht": "",
+      "at": "游戏遥测操作已开启，而你使用的东西都不需要它。"
+    },
+    "warn_weak": {
+      "ht": "",
+      "at": "你的遥测口令很容易被猜到。请在游戏的 选项 > Comms, FOIP, VR & Head Tracking 中按“重新生成”。"
+    },
+    "warn_tamper": {
+      "ht": "",
+      "at": "{setting} 在 {channel} 中被开启，不是 Smart Citizen 做的。"
+    },
+    "turn_off_link": {
+      "ht": "",
+      "at": "关闭…"
+    },
+    "it_was_me": {
+      "ht": "",
+      "at": "是我做的"
+    },
+    "setting_actions": {
+      "ht": "",
+      "at": "游戏遥测操作"
+    },
+    "setting_external": {
+      "ht": "",
+      "at": "本地服务访问：外部"
+    },
+    "understand_title": {
+      "ht": "",
+      "at": "开启 Citizen Guard 之前"
+    },
+    "understand_intro": {
+      "ht": "",
+      "at": "Citizen Guard 会寻找非你本人使用游戏遥测的迹象。请先阅读以下内容。"
+    },
+    "understand_wrong": {
+      "ht": "",
+      "at": "它可能出错"
+    },
+    "understand_wrong_about": {
+      "ht": "",
+      "at": "游戏漏洞、服务器问题、延迟和你自己的工具，都可能看起来和它监视的情况一样。"
+    },
+    "understand_verdict": {
+      "ht": "",
+      "at": "这不是定论"
+    },
+    "understand_verdict_about": {
+      "ht": "",
+      "at": "事件只是值得查看的线索，不能证明有人攻击了你。"
+    },
+    "understand_guarantee": {
+      "ht": "",
+      "at": "没有保证"
+    },
+    "understand_guarantee_about": {
+      "ht": "",
+      "at": "它无法看到或阻止一切。请保护好口令，只运行你信任的工具。"
+    },
+    "understand_call": {
+      "ht": "",
+      "at": "由你决定"
+    },
+    "understand_call_about": {
+      "ht": "",
+      "at": "Smart Citizen 从不向任何地方发送任何内容。是否以及向 CIG 客服发送什么，由你决定。"
+    },
+    "understand_ok": {
+      "ht": "",
+      "at": "我明白了"
+    },
+    "cancel": {
+      "ht": "",
+      "at": "取消"
+    },
+    "close": {
+      "ht": "",
+      "at": "关闭"
+    },
+    "fix_title": {
+      "ht": "",
+      "at": "修复：仅本地"
+    },
+    "actions_title": {
+      "ht": "",
+      "at": "关闭游戏遥测操作"
+    },
+    "change_sets": {
+      "ht": "",
+      "at": "更改"
+    },
+    "change_protects": {
+      "ht": "",
+      "at": "保护"
+    },
+    "change_keeps": {
+      "ht": "",
+      "at": "继续工作"
+    },
+    "change_stops": {
+      "ht": "",
+      "at": "停止"
+    },
+    "change_when": {
+      "ht": "",
+      "at": "何时"
+    },
+    "change_undo": {
+      "ht": "",
+      "at": "撤销"
+    },
+    "fix_sets": {
+      "ht": "",
+      "at": "将本地服务访问从“外部”改为“仅本地”（user.cfg 中 grpc.client.server.external = 0）。"
+    },
+    "fix_protects": {
+      "ht": "",
+      "at": "你网络中的其他人无法读取你的遥测、看到你的口令或按下你的控制。"
+    },
+    "fix_keeps": {
+      "ht": "",
+      "at": "这台电脑上的一切：Smart Citizen、StarDeck 以及这台电脑上的其他工具。"
+    },
+    "fix_stops": {
+      "ht": "",
+      "at": "只有其他设备上的工具，例如第二台电脑。"
+    },
+    "fix_when": {
+      "ht": "",
+      "at": "下次启动游戏时。"
+    },
+    "fix_undo": {
+      "ht": "",
+      "at": "在游戏选项中改回“外部”。"
+    },
+    "actions_sets": {
+      "ht": "",
+      "at": "关闭游戏遥测操作（user.cfg 中 server.game.telemetry.trigger.actions.enabled = 0）。"
+    },
+    "actions_protects": {
+      "ht": "",
+      "at": "任何程序都无法通过遥测按下你飞船的控制。"
+    },
+    "actions_keeps": {
+      "ht": "",
+      "at": "读取遥测、你的按键、HOTAS 和 Stream Deck 按键绑定。"
+    },
+    "actions_stops": {
+      "ht": "",
+      "at": "Smart Citizen 的平板按钮和控制标签页、StarDeck 的操作键，以及 Wingman AI 的遥测操作。"
+    },
+    "actions_when": {
+      "ht": "",
+      "at": "下次启动游戏时。"
+    },
+    "actions_undo": {
+      "ht": "",
+      "at": "在游戏选项中重新开启。"
+    },
+    "keep_on": {
+      "ht": "",
+      "at": "保持开启"
+    },
+    "keep_on_hint": {
+      "ht": "",
+      "at": "在有变化之前不再提醒"
+    },
+    "turn_off_actions": {
+      "ht": "",
+      "at": "关闭"
+    },
+    "not_changed_title": {
+      "ht": "",
+      "at": "未更改"
+    },
+    "not_changed_body": {
+      "ht": "",
+      "at": "Windows 不允许 Smart Citizen 更改这些文件：\n{files}\n请改为在游戏选项中更改该设置。"
+    },
+    "programs_title": {
+      "ht": "",
+      "at": "连接到游戏的程序"
+    },
+    "programs_about": {
+      "ht": "",
+      "at": "当前连接到游戏遥测的程序，以及你信任的程序。信任只保存在这台电脑上。"
+    },
+    "programs_name": {
+      "ht": "",
+      "at": "程序"
+    },
+    "programs_signed": {
+      "ht": "",
+      "at": "签名者"
+    },
+    "programs_state": {
+      "ht": "",
+      "at": "状态"
+    },
+    "connected_now": {
+      "ht": "",
+      "at": "当前已连接"
+    },
+    "trusted_by_you": {
+      "ht": "",
+      "at": "你信任的"
+    },
+    "none_connected": {
+      "ht": "",
+      "at": "没有连接"
+    },
+    "none_trusted": {
+      "ht": "",
+      "at": "尚未信任任何程序"
+    },
+    "state_known": {
+      "ht": "",
+      "at": "已知"
+    },
+    "state_trusted": {
+      "ht": "",
+      "at": "已信任"
+    },
+    "state_not_trusted": {
+      "ht": "",
+      "at": "未信任"
+    },
+    "not_signed": {
+      "ht": "",
+      "at": "未签名"
+    },
+    "signed_by": {
+      "ht": "",
+      "at": "签名者：{signer}"
+    },
+    "network_device": {
+      "ht": "",
+      "at": "你网络中的设备（{address}）"
+    },
+    "unknown_file": {
+      "ht": "",
+      "at": "程序 {pid}"
+    },
+    "show_file": {
+      "ht": "",
+      "at": "显示文件"
+    },
+    "close_program": {
+      "ht": "",
+      "at": "关闭程序"
+    },
+    "close_program_ask": {
+      "ht": "",
+      "at": "关闭 {program}？其中未保存的内容将丢失。"
+    },
+    "close_program_refused": {
+      "ht": "",
+      "at": "Windows 没有关闭 {program}。"
+    },
+    "trust": {
+      "ht": "",
+      "at": "信任"
+    },
+    "trust_hint": {
+      "ht": "",
+      "at": "只要文件和签名者不变，就信任此程序"
+    },
+    "forget": {
+      "ht": "",
+      "at": "忘记"
+    },
+    "cut_off": {
+      "ht": "",
+      "at": "断开所有应用…"
+    },
+    "cut_off_body": {
+      "ht": "",
+      "at": "要让所有程序与游戏遥测断开，请在游戏的 选项 > Comms, FOIP, VR & Head Tracking 中按“重新生成”。你想继续使用的工具将需要新的口令。"
+    },
+    "incidents_title": {
+      "ht": "",
+      "at": "事件"
+    },
+    "incidents_note": {
+      "ht": "",
+      "at": "每个事件都是 Smart Citizen 看到的情况，不是攻击的证据。可能是游戏漏洞、服务器问题、延迟或这台电脑上的其他工具。"
+    },
+    "no_incidents": {
+      "ht": "",
+      "at": "没有保存的事件"
+    },
+    "has_clip": {
+      "ht": "",
+      "at": "有片段"
+    },
+    "play_clip": {
+      "ht": "",
+      "at": "播放片段"
+    },
+    "delete": {
+      "ht": "",
+      "at": "删除"
+    },
+    "delete_ask": {
+      "ht": "",
+      "at": "删除事件“{incident}”及其文件？"
+    },
+    "show_files": {
+      "ht": "",
+      "at": "显示文件"
+    },
+    "copy_report": {
+      "ht": "",
+      "at": "复制报告"
+    },
+    "copied": {
+      "ht": "",
+      "at": "已复制"
+    },
+    "open_support": {
+      "ht": "",
+      "at": "打开 CIG 客服"
+    },
+    "open_support_hint": {
+      "ht": "",
+      "at": "打开 RSI 客服工单页面。从“显示文件”中附加你需要的文件。"
+    },
+    "report_unreadable": {
+      "ht": "",
+      "at": "无法读取报告。"
+    },
+    "alert_unknown_title": {
+      "ht": "",
+      "at": "未知程序连接到游戏"
+    },
+    "alert_unknown_hint": {
+      "ht": "",
+      "at": "在 Citizen Guard 标签页按“信任”或“关闭程序”。也可能是你刚启动的工具。"
+    },
+    "actions_on": {
+      "ht": "",
+      "at": "游戏遥测操作已开启：它可以按下你飞船的控制"
+    },
+    "actions_off": {
+      "ht": "",
+      "at": "游戏遥测操作已关闭：它只能读取，不能按下"
+    },
+    "alert_tamper_title": {
+      "ht": "",
+      "at": "遥测设置已更改"
+    },
+    "alert_tamper_where": {
+      "ht": "",
+      "at": "{setting} 在 {where}（{channel}）中被开启，不是 Smart Citizen 做的"
+    },
+    "alert_tamper_hint": {
+      "ht": "",
+      "at": "已保存到事件。请在 Citizen Guard 标签页按“是我做的”或“修复”。"
+    },
+    "alert_power_off_title": {
+      "ht": "",
+      "at": "断电，不是来自你的控制"
+    },
+    "alert_left_seat_title": {
+      "ht": "",
+      "at": "飞行中离开座位，不是来自你的控制"
+    },
+    "alert_not_pressed": {
+      "ht": "",
+      "at": "之前没有按下任何已绑定的键或按钮"
+    },
+    "alert_died_title": {
+      "ht": "",
+      "at": "满血时死亡"
+    },
+    "alert_died_line": {
+      "ht": "",
+      "at": "之前几秒没有看到伤害"
+    },
+    "alert_connected": {
+      "ht": "",
+      "at": "已连接：{programs}"
+    },
+    "alert_saved": {
+      "ht": "",
+      "at": "已保存到事件。也可能是漏洞或延迟。"
+    },
+    "where_cfg": {
+      "ht": "",
+      "at": "user.cfg"
+    },
+    "where_profile": {
+      "ht": "",
+      "at": "游戏选项"
+    }
+  },
   "eula": {
     "window_title": {
       "ht": "",
@@ -7877,6 +8491,64 @@
     "declined_body_portable": {
       "ht": "",
       "at": "你拒绝了本协议，因此智慧公民即将关闭。\n\n如需删除这个便携版，请删除智慧公民所在的文件夹。\n\n如果你改变主意，重新启动智慧公民即可。"
+    }
+  },
+  "features": {
+    "title": {
+      "ht": "",
+      "at": "功能"
+    },
+    "overlay": {
+      "ht": "",
+      "at": "叠加层"
+    },
+    "overlay_about": {
+      "ht": "",
+      "at": "游戏内抽屉：扫描、制作、物品查找和舰船标签页。"
+    },
+    "safe_citizen": {
+      "ht": "",
+      "at": "Safe Citizen"
+    },
+    "safe_citizen_about": {
+      "ht": "",
+      "at": "语音警报，并帮助你摆脱拦截。"
+    },
+    "citizen_guard": {
+      "ht": "",
+      "at": "Citizen Guard"
+    },
+    "citizen_guard_about": {
+      "ht": "",
+      "at": "当非你本人使用游戏遥测时发出警告。"
+    },
+    "enhancements": {
+      "ht": "",
+      "at": "本地化增强内容"
+    },
+    "enhancements_about": {
+      "ht": "",
+      "at": "在游戏文本中加入额外的属性和任务详情。"
+    },
+    "blueprint_tracker": {
+      "ht": "",
+      "at": "蓝图追踪器"
+    },
+    "blueprint_tracker_about": {
+      "ht": "",
+      "at": "追踪你拥有的蓝图。"
+    },
+    "string_editor": {
+      "ht": "",
+      "at": "字符串编辑器"
+    },
+    "string_editor_about": {
+      "ht": "",
+      "at": "手动编辑任何游戏文本。"
+    },
+    "note": {
+      "ht": "",
+      "at": "关闭会隐藏标签页并停止其工作。你的数据会保留，重新开启后即会恢复。"
     }
   }
 }

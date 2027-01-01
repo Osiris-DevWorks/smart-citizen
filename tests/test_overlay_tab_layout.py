@@ -36,7 +36,7 @@ from src.gui.sco_detach import monitor_text
 from src.gui.sco_overlay import (
     COCKPIT_FOR, DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, LAST_TABS, LAYOUTS_TAB, SALVAGE,
     SECTION_ICONS,
-    BlueprintDrawer, DrawerSize, OverlayColors, drawer_edge, panel_alpha,
+    BlueprintDrawer, OverlayColors, drawer_edge, panel_alpha,
 )
 from src.gui.tab_pieces import RowButton, RowPicker
 from src.utils import i18n
@@ -52,8 +52,6 @@ from tests.layout_languages import LAYOUT_LANGUAGES
 pytestmark = pytest.mark.unit
 
 PREFIX = AppSettings.SCO_DRAWER_SECTION_PREFIX
-# At the top and bottom center the drawer comes in landscape.
-UPRIGHT = DrawerSize(center_lies=False)
 
 
 @pytest.fixture(autouse=True)
@@ -748,7 +746,7 @@ def test_the_picture_draws_the_drawer_at_its_spot(picture, position):
     # Just in from the edge it docks to, clear of its cards.
     x = 2 if across == 0 else w - 3 if across == 1 else w / 2
     y = h * (.5 if down == .5 else .2 if down == 0 else .92) if across != .5 else (
-        4 if down == 0 else h - 5)
+        2 if down == 0 else h - 3)
     window = picture.palette().color(picture.backgroundRole())
     assert pixel(x, y) == window
     opposite = (w - 5 if across == 0 else 4, h / 2)
@@ -762,9 +760,8 @@ def test_the_pictures_tabs_are_the_real_drawers(picture, monkeypatch, position):
     the same place, only a little larger in the picture."""
     tabs = ("minerals", "finder", LAYOUTS_TAB)
     picture.show_settings(position=position, opacity=40, size="medium", area=DEFAULT_AREA,
-                          tabs=tabs, decoder=True, drawer=True, drawer_size=UPRIGHT)
+                          tabs=tabs, decoder=True, drawer=True)
     real = BlueprintDrawer(OverlayColors.from_theme())
-    real.set_open_size(UPRIGHT)
     real.set_sections(tabs[:2])
     real.set_panel_alpha(panel_alpha(40))
     real.set_position(position)
@@ -803,11 +800,10 @@ def test_the_drawer_on_the_picture_is_as_wide_as_in_game(picture):
 
 
 def test_every_tab_fits_on_the_picture(picture):
-    """All eight are longer than an upright panel is wide, along the top and bottom."""
+    """All eight are longer than the panel is wide, along the top and bottom."""
     for position in ("top_center", "bottom_center"):
         picture.show_settings(position=position, opacity=70, size="medium", area=DEFAULT_AREA,
-                              tabs=(*SECTION_ICONS, LAYOUTS_TAB), decoder=True, drawer=True,
-                              drawer_size=UPRIGHT)
+                              tabs=(*SECTION_ICONS, LAYOUTS_TAB), decoder=True, drawer=True)
         drawn = picture._real_drawer(drawer_edge(position), 1080).toImage()
         tabs = round(picture._bar.width() * ScreenPicture.TABS_LARGER)
         assert drawn.width() == tabs > DRAWER_PANEL_WIDTH
