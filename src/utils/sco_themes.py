@@ -118,6 +118,7 @@ class MakerLogo:
     spoken: str                  # what the game starts the names of its ships with
     prefixes: tuple              # the vehicle class name prefixes it is for
     white: bool = True           # as ``MakerTheme.white_logo``
+    light: str = ""              # a file of its own for a light theme, drawn as it is
 
     @property
     def file(self) -> str:
@@ -132,7 +133,8 @@ MAKER_LOGOS: tuple[MakerLogo, ...] = (
     MakerLogo("gatac", "Gatac", ("GAMA",)),
     MakerLogo("greycat", "Greycat", ("GRIN",), white=False),
     MakerLogo("greys", "Grey's", ("GLSN",)),
-    MakerLogo("mirai", "Mirai", ("MRAI",)),
+    # All in one dark color, the white characters in its red sign would be lost.
+    MakerLogo("mirai", "Mirai", ("MRAI",), light="mirai_light.png"),
     MakerLogo("vanduul", "Vanduul", ("VNCL",)),
 )
 _LOGOS_BY_PREFIX = {prefix: logo for logo in MAKER_LOGOS for prefix in logo.prefixes}

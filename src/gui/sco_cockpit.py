@@ -397,7 +397,8 @@ class Cockpit:
         if logo is None:
             return {"text": text, "small": "", "logo": "", "white": False}
         return {"text": text, "small": "", "white": logo.white,
-                "logo": self._url("sco_logos", logo.file), "size": _logo_size(logo.file)}
+                "logo": self._url("sco_logos", logo.file), "size": _logo_size(logo.file),
+                "light": self._url("sco_logos", logo.light) if logo.light else ""}
 
     def _place(self) -> Optional[dict]:
         if self.player is None or not self._drawer.player.picked("where", "where"):
