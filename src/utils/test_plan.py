@@ -567,6 +567,32 @@ TEST_SECTIONS: list[dict] = [
             "Import a backup made with 4.0.1: the box looks as it always did, with nothing to tick.",
         ],
     },
+    {
+        "title": "5.0.0: Reputation on the new missions (#822)",
+        "items": [
+            "Update from an older version and start: Smart Citizen asks once to extract DataForge again. Let it, generate and apply.",
+            "In game, open a career board mission in Nyx (Covalex, Shubin, Hockrow): its title ends with the faction's reputation, e.g. [400 Rep].",
+            "Open that mission's details: each rank's line has the guild's reputation beside the faction's, e.g. Contractor: 400 Rep | Guild: 200 Rep.",
+            "Open a mission from before 5.0.0: its reputation is as it was, with no Guild on its lines.",
+            "Citizens for Prosperity's Extensive Repairs Needed (Pyro) reads [400 Rep], not 100-400.",
+            "A guild's first mission (e.g. Foxwell's Exciting New Opportunities, Eckhart's Security Contractor Evaluation) shows its reputation in the title.",
+            "Vaughn's Another Chance to Impress has no Rep tag: the game does not offer it, and the 250 came from an old record.",
+            "A Verified Bounty (Bounty Hunters Guild board) reads at most 425 Rep in its title, not 16,000: an older mission that shares its title no longer adds its reputation.",
+            "Open a Bounty Hunters Guild certification and Covalex's first Nyx haul: each detail line has the rank's reputation with the Guild beside it, not Rep: 50.",
+            "Adagio's salvage titles on the guild board still show [BP?]: an older mission under the same title still counts for its blueprints.",
+        ],
+    },
+    {
+        "title": "5.0.0: Quality bars on the Craft tab",
+        "items": [
+            "Overlay > Crafting > Craft: add S71 Rifle, open it and drag Frame's bar slowly from end to end. The knob stays under the mouse, never jumps back, and the bar keeps its length.",
+            "Let go between two marks: the knob settles on the nearest ore quality, and the number beside the bar doesn't change.",
+            "Uncheck Snap to ore qualities and drag: the bar takes any quality and keeps its length.",
+            "Drag Frame to the right end: the three Recoil stats show a minus in green. Drag it to the left end: they show a plus in red.",
+            "Add Agni, open it and drag Containment Matrix to the right end: Quantum Fuel Burn shows a minus in green.",
+            "Pick the Light theme: the green and red numbers on the Craft tab are easy to read.",
+        ],
+    },
 ]
 
 

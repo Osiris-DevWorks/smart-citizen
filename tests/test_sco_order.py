@@ -11,10 +11,14 @@ from pathlib import Path
 import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
-from PyQt6.QtCore import Qt  # noqa: E402
-from PyQt6.QtWidgets import QApplication, QBoxLayout, QSlider  # noqa: E402
+from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt  # noqa: E402
+from PyQt6.QtGui import QMouseEvent, QWheelEvent  # noqa: E402
+from PyQt6.QtWidgets import (  # noqa: E402
+    QApplication, QBoxLayout, QSlider, QStyle, QStyleOptionSlider,
+)
 
 from src.gui.sco_order import OrderSection  # noqa: E402
+from src.gui.sco_overlay import OverlayColors  # noqa: E402
 from src.gui.sco_scale import Panes  # noqa: E402
 from src.utils import crafting_order as co  # noqa: E402
 from src.utils.i18n import tr  # noqa: E402
@@ -164,6 +168,102 @@ def test_slider_sets_quality_and_shows_the_bonus(section):
     assert section.lines()[0].q == [1000, 500]
     assert AppSettings.get_sco_order()[0]["q"] == [1000, 500]
     assert "Integrity" in card._total_bonus.text() and "+10%" in card._total_bonus.text()
+
+
+def _knob(slider):
+    """The middle of *slider*'s knob, on the screen."""
+    option = QStyleOptionSlider()
+    slider.initStyleOption(option)
+    return slider.mapToGlobal(slider.style().subControlRect(
+        QStyle.ComplexControl.CC_Slider, option, QStyle.SubControl.SC_SliderHandle, slider
+    ).center())
+
+
+def _mouse(slider, kind, spot):
+    """The left button pressed, moved or let go at *spot* of the screen."""
+    left, none = Qt.MouseButton.LeftButton, Qt.MouseButton.NoButton
+    QApplication.sendEvent(slider, QMouseEvent(
+        kind, QPointF(slider.mapFromGlobal(spot)), QPointF(spot),
+        none if kind == QEvent.Type.MouseMove else left,
+        none if kind == QEvent.Type.MouseButtonRelease else left,
+        Qt.KeyboardModifier.NoModifier))
+
+
+def _opened_slider(section):
+    """The rifle's card, open and laid out, and its first slider."""
+    section.add(RIFLE)
+    section.resize(340, 700)
+    section.show()
+    card = section._cards[0]
+    card._toggle.click()
+    QApplication.processEvents()
+    return card, card.findChildren(QSlider)[0]
+
+
+def test_a_dragged_slider_follows_the_mouse_and_lands_on_a_tier(section):
+    """It went to and fro between two tiers with every move of the mouse."""
+    _card, slider = _opened_slider(section)
+    start = _knob(slider)
+    _mouse(slider, QEvent.Type.MouseButtonPress, start)
+    knobs, qualities = [], []
+    for right in range(1, 40):
+        _mouse(slider, QEvent.Type.MouseMove, start + QPointF(right, 0).toPoint())
+        QApplication.processEvents()
+        knobs.append(_knob(slider).x() - start.x())
+        qualities.append(section.lines()[0].q[0])
+    assert all(abs(knob - right) <= 1 for right, knob in enumerate(knobs, 1))
+    assert qualities == sorted(qualities) and len(set(qualities)) > 2
+    assert set(qualities) <= set(slider.steps())
+    between = start + QPointF(39, 0).toPoint()
+    _mouse(slider, QEvent.Type.MouseButtonRelease, between)
+    assert slider.value() == section.lines()[0].q[0] == qualities[-1]
+    assert AppSettings.get_sco_order()[0]["q"][0] == qualities[-1]
+
+
+def test_a_slider_keeps_its_length_whatever_the_quality(section):
+    _card, slider = _opened_slider(section)
+    lengths = set()
+    for quality in slider.steps():
+        slider.setValue(quality)
+        QApplication.processEvents()
+        lengths.add(slider.width())
+    assert section.lines()[0].q[0] == 1000 and len(lengths) == 1
+
+
+def test_a_slider_that_goes_while_it_is_held_is_let_go(section):
+    """The drawer's hotkey in the middle of a drag: what was picked is saved."""
+    _card, slider = _opened_slider(section)
+    start = _knob(slider)
+    _mouse(slider, QEvent.Type.MouseButtonPress, start)
+    _mouse(slider, QEvent.Type.MouseMove, start + QPoint(20, 0))
+    picked = section.lines()[0].q[0]
+    assert picked != 500 and AppSettings.get_sco_order()[0]["q"][0] == 500
+    section.hide()
+    assert not slider.isSliderDown() and slider.value() == picked
+    assert AppSettings.get_sco_order()[0]["q"][0] == picked
+
+
+def test_green_and_red_are_darker_on_the_light_theme(section):
+    section.add(RIFLE)
+    card = section._cards[0]
+    slider = card.findChildren(QSlider)[0]
+    for quality, bright, dark in ((1000, "#5CFF8A", "#004d1a"), (0, "#FF7A7A", "#8f0f0a")):
+        slider.setValue(quality)
+        section.apply_colors(OverlayColors.for_theme("light"))
+        assert dark in card._total_bonus.text() and bright not in card._total_bonus.text()
+        section.apply_colors(OverlayColors.for_theme("dark"))
+        assert bright in card._total_bonus.text() and dark not in card._total_bonus.text()
+
+
+def test_the_wheel_over_a_slider_scrolls_the_page(section):
+    section._quality_steps.setChecked(False)
+    _card, slider = _opened_slider(section)
+    spot = QPointF(slider.rect().center())
+    event = QWheelEvent(
+        spot, slider.mapToGlobal(spot), QPoint(), QPoint(0, -120), Qt.MouseButton.NoButton,
+        Qt.KeyboardModifier.NoModifier, Qt.ScrollPhase.NoScrollPhase, False)
+    QApplication.sendEvent(slider, event)
+    assert section.lines()[0].q[0] == 500 and not event.isAccepted()
 
 
 def test_quality_snaps_to_the_material_tiers(section):

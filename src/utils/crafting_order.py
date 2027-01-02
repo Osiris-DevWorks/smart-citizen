@@ -41,6 +41,16 @@ UNIT_SCU = "scu"
 UNIT_PIECES = "unit"
 VOLUME_SCU = "scu"
 VOLUME_CSCU = "cscu"
+# The stats an item is better with less of: a better material lowers them, which
+# is how the game's own curves go. Every other stat is better the higher it is.
+# By name and not by each curve's direction, since a few curves of other stats
+# go down by a slip in the game's data (Damage Mitigation on the Aztalan legs).
+LOWER_IS_BETTER = frozenset({
+    "gpp_quantum_fuelrequirement",
+    "gpp_weapon_recoil_handling",
+    "gpp_weapon_recoil_kick",
+    "gpp_weapon_recoil_smoothness",
+})
 
 
 @dataclass
@@ -320,9 +330,12 @@ def stat_modifiers(
     return out
 
 
-def modifier_sign(mod: StatModifier) -> int:
+def modifier_sign(mod: StatModifier, stat: str = "") -> int:
+    """1 where *mod* makes the item better, -1 where it makes it worse and 0
+    where it changes nothing. Less of *stat* can be better (``LOWER_IS_BETTER``)."""
     value = mod.add if mod.pips else round((mod.mul - 1) * 1000)
-    return (value > 0) - (value < 0)
+    sign = (value > 0) - (value < 0)
+    return -sign if stat in LOWER_IS_BETTER else sign
 
 
 def format_modifier(mod: StatModifier) -> str:

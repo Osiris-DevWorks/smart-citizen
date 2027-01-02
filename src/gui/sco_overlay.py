@@ -2370,6 +2370,8 @@ class BlueprintDrawer(QWidget):
             section.apply_colors(colors_of(section))    # solid cards in a solid window
         if getattr(self, "_finder_tree", None) is not None:
             self._render_finder()   # the market lines' colours (#765)
+        if getattr(self, "_order", None) is not None:
+            self._order.apply_colors(colors)
 
     def set_panel_alpha(self, alpha: int) -> None:
         """The Overlay tab's Transparency (#634), as an alpha: the panel's
