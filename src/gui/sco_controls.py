@@ -1,6 +1,6 @@
 """The SCO drawer's Controls tab (4.1.0): controls that go to the game.
 
-``ControlsSection`` is a drawer section like Ship, Player and Info, after Ship
+``ControlsSection`` is a drawer section like Ship, Player and Info, after Player
 and detachable like them. It shows only while **Enable game controls** is on,
 and has two faces, by where the feed says the player is:
 
@@ -48,6 +48,8 @@ from PyQt6.QtWidgets import (
     QGridLayout, QHBoxLayout, QLabel, QLayout, QPushButton, QSizePolicy,
 )
 
+from src.gui.sco_cards import set_ruled
+from src.gui.sco_landscape import Readings, Strip
 from src.gui.sco_scale import scale_of
 from src.gui.sco_telemetry import (
     CAUTION_COLOR, _PlainLabel, _secondary, _TelemetrySection, heading_css, section_style,
@@ -378,18 +380,22 @@ class ControlsSection(_TelemetrySection):
 
     # -- building -----------------------------------------------------------
 
+    def strip(self) -> Strip:
+        return Strip(self, Readings(self, self._message, self._gear, self._scroll, self._body,
+                                    under=[self._note]))
+
     def _part(self, blocks: list) -> QLayout:
         """A new block, put in *blocks* too: the layout to fill."""
-        box, layout = self.group()
-        layout.setSpacing(8)
+        box, layout = self.group(ruled=False, spacing=TILE_GAP + 2)
         blocks.append(box)
         return layout
 
     def _add_rows(self, layout, controls) -> None:
         """A row a control: its name, and its choices joined."""
         grid = QGridLayout()
-        grid.setHorizontalSpacing(8)
+        grid.setHorizontalSpacing(6)
         grid.setVerticalSpacing(6)
+        set_ruled(grid)
         grid.setColumnStretch(0, 1)
         grid.setColumnStretch(1, 1)
         grid.setColumnMinimumWidth(1, CHOICES_WIDTH)

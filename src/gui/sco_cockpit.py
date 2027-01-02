@@ -144,14 +144,15 @@ def lamps(lit, across: int = 0) -> Optional[dict]:
 
 
 def panel(wide, title: str, parts, half: bool = False, late: bool = False,
-          aside: str = "") -> Optional[dict]:
+          aside: str = "", row=None) -> Optional[dict]:
     """A panel as *wide* as that is of all that its line has (a list for one in the place
     of several, with the gaps between them). Upright it takes a line of its own,
     and two *half* ones share one. In the drawer and on a phone, where all of them are
-    under each other, the *late* ones come after the rest."""
+    under each other, the *late* ones come after the rest. *row* is how wide it is in the
+    one row the drawer has in landscape (``in_a_row``), None for one that goes under it."""
     parts = _some(parts)
     return {"wide": wide, "title": title, "aside": aside, "half": half, "late": late,
-            "kids": parts} if parts else None
+            "row": row, "kids": parts} if parts else None
 
 
 def line(grows: float, *panels, shares: bool = False, first: int = 2) -> Optional[dict]:
@@ -161,6 +162,81 @@ def line(grows: float, *panels, shares: bool = False, first: int = 2) -> Optiona
     too narrow for all of them the *first* ones go over the others (``sco_cockpit_page``)."""
     return {"grows": grows, "shares": shares, "first": first,
             "panels": _some(panels)} if _some(panels) else None
+
+
+# A panel of so many readings has them in two columns in a row. And how wide what a ship
+# fires with is there, the same as the quantum drive in its place.
+TWO_COLUMNS_FROM, GUNS_IN_ROW = 6, 7.4
+# What a small light has round its name, in letters.
+LAMP_LETTERS = 4
+
+
+def _holds(one: Optional[dict], other: dict) -> None:
+    """In that row *one* has what is on *other* under its own: there is room for it, and a
+    panel more would take width from all of them."""
+    if one:
+        one["holds"], other["row"] = other, 0
+
+
+def in_a_row(lines: list) -> list:
+    """A page's *lines* for the drawer in landscape, which is wide and low (5.0.0, #858): all
+    the panels with a place in the ``row`` beside each other, the small lights on one line
+    under them, and under that the controls. Those of a line that gave others to the row go
+    beside each other, and the one that is there by turns is the last of all, so that nothing
+    else moves as it comes and goes."""
+    row, warnings, lights, left, under, last = [], [], [], [], [], []
+    for each in lines:
+        turns = next((one["instead"] for one in each["panels"] if "instead" in one), None)
+        rest = []
+        for one in each["panels"]:
+            if one["row"] is not None:
+                low = _low(one, turns)
+                if low:
+                    row.append(low)
+            elif all(kid["t"] == "lamps" for kid in one["kids"]):
+                # Each light has its name on it, so they need no title. The ship's warning
+                # lights, which alone have a number to a line, stay apart from what is on or off.
+                for kid in one["kids"]:
+                    (warnings if kid["across"] else lights).extend(kid["lamps"])
+            elif "instead" in one:
+                last.append({key: value for key, value in one.items() if key != "instead"})
+            else:
+                rest.append(one)
+        if len(rest) == len(each["panels"]):
+            under.append(each)
+        else:
+            left += rest
+    # As wide as their names ask for: a warning light's has four letters.
+    small = [panel(sum(LAMP_LETTERS + _letters(name) for name, _state in some), "", [lamps(some)])
+             for some in (warnings, lights) if some]
+    return _some([line(1.2, *row, first=0), line(0, *small, first=0), line(0, *left, first=0),
+                  *under, line(0, *last)])
+
+
+def _low(one: dict, turns: Optional[list] = None) -> Optional[dict]:
+    """A panel as it is in that row, where height is what there is least of, with those that
+    have its place by *turns*. None for one that another holds."""
+    if not one["row"]:
+        return None
+    kids, aside = one["kids"], one["aside"]
+    if len(kids) > 1 and kids[-1]["t"] == "words" and one["title"] and not aside:
+        kids, aside = kids[:-1], kids[-1]["text"]           # beside the title
+    if [kid["t"] for kid in kids] == ["rose", "stack"]:
+        kids = [beside(*kids)]
+    elif (len(kids) == 1 and kids[0]["t"] == "stack" and len(kids[0]["kids"]) >= TWO_COLUMNS_FROM
+          and all(kid["t"] == "fact" for kid in kids[0]["kids"])):
+        facts = kids[0]["kids"]
+        half = (len(facts) + 1) // 2
+        kids = [beside(stack(*facts[:half]), stack(*facts[half:]))]
+    if "holds" in one:
+        kids = [*kids, *one["holds"]["kids"]]
+    low = {**one, "wide": one["row"], "kids": kids, "aside": aside}
+    for key in ("holds", "instead"):
+        low.pop(key, None)
+    turns = _some([_low(other) for other in turns or () if other["row"] is not None])
+    if turns:
+        low["instead"] = turns
+    return low
 
 
 def _level(level: Optional[float], judged: bool = True) -> Optional[list]:
@@ -206,12 +282,18 @@ class Cockpit:
 
     def page(self, name: str, turns: bool = False) -> dict:
         """The page *name*: its lines, or what it says instead. With *turns* a panel has with
-        it those that have its place by turns, for who leaves the room that either needs."""
+        it those that have its place by turns, for who leaves the room that either needs, and
+        how it is in the landscape drawer's one row (``in_a_row``). A tablet has neither."""
         self._turns = turns
         says = self._foot_says if name == FOOT else self._ship_says
         if says:
             return {"says": says}
-        return {"lines": _some(getattr(self, f"_{name}")())}
+        lines = _some(getattr(self, f"_{name}")())
+        if not turns:
+            for one in (one for each in lines for one in each["panels"]):
+                for key in ("row", "holds"):
+                    one.pop(key, None)
+        return {"lines": lines}
 
     @property
     def note(self) -> str:
@@ -482,8 +564,9 @@ class Cockpit:
                   tr("sco.cockpit_speed_limiter"), [limits], half=True, late=True)]
         return [
             line(1.2, panel(8, "", [self._instruments(
-                left, [self._heading(), self._shields()], [*right, *self._zone()])]),
-                panel(4, tr("sco.telemetry_power"), [self._power()], half=True, late=True),
+                left, [self._heading(), self._shields()], [*right, *self._zone()])], row=10),
+                panel(4, tr("sco.telemetry_power"), [self._power()], half=True, late=True,
+                      row=3.4 if self._presses else 2),
                 shares=True),
             line(0, panel(12, "", [self._lights()])),
             # What a pilot needs as they land and take off first.
@@ -509,11 +592,16 @@ class Cockpit:
         fire: all in one place, so that what is beside it stays where it is."""
         guns, fire = self._guns(), _breadth(*(tr(f"sco.cockpit_{name}") for name in FIRE))
         place = [fire, guns["wide"] if guns else 40]
-        fight = _some([panel(fire, tr("sco.cockpit_fire"), [self._flips(FIRE)], half=True), guns])
+        # In the landscape drawer its lights go under the guns, and its keys under all.
+        fight = _some([panel(fire, tr("sco.cockpit_fire"), [self._flips(FIRE)], half=True,
+                             row=None if self._presses and guns else GUNS_IN_ROW), guns])
         if len(fight) == 1:
             fight[0]["wide"] = place
+        elif fight and not self._presses:
+            _holds(guns, fight[0])
         drive = _some([panel(place, tr("sco.telemetry_quantum_drive"),
-                             [self._drive(), words(self._decoys())], half=True)])
+                             [self._drive(), words(self._decoys())], half=True,
+                             row=GUNS_IN_ROW)])
         shown, other = ((drive, fight) if self.ship.master_mode == "nav" or not fight
                         else (fight, drive))
         if self._turns and shown:
@@ -538,11 +626,12 @@ class Cockpit:
                      tr("sco.telemetry_power_weapons"), [*rows, words(", ".join(_some([
                          tr("sco.cockpit_gun_group", name=group) if group else "",
                          self._decoys()])))], half=True,
-                     aside=tr("sco.cockpit_guns_ready", count=len(ready), ready=sum(ready)))
+                     aside=tr("sco.cockpit_guns_ready", count=len(ready), ready=sum(ready)),
+                     row=GUNS_IN_ROW)
 
     def _mining(self) -> list:
         return [
-            line(1.2, panel(7, tr("sco.cockpit_last_scan"), [self._scan()]),
+            line(1.2, panel(7, tr("sco.cockpit_last_scan"), [self._scan()], row=6),
                  panel(5, tr("sco.section_mining"), [self._keys(
                      self._once("mining", "modes", choice_name("mining", "modes"), "swap", True),
                      *(self._once("mining_module", choice, choice_name("mining_module", choice),
@@ -551,8 +640,9 @@ class Cockpit:
                 self._ping(), self._once("scan", "scan", tr("sco.cockpit_scan"), "scan"),
                 self._once("scan", "narrower", tr("sco.cockpit_narrower"), "narrower"),
                 self._once("scan", "wider", tr("sco.cockpit_wider"), "wider"))]),
-                panel(3, tr("sco.telemetry_shields"), [self._shields(top=False)], half=True),
-                panel(4, tr("sco.telemetry_power"), [self._power()], half=True))]
+                panel(3, tr("sco.telemetry_shields"), [self._shields(top=False)], half=True,
+                      row=3),
+                panel(4, tr("sco.telemetry_power"), [self._power()], half=True, row=3))]
 
     def _scan(self) -> Optional[dict]:
         """The scan decoder's last result, and the one before it. Nothing while
@@ -580,21 +670,22 @@ class Cockpit:
         return [
             line(1.15, panel(7, tr("sco.controls_salvage_focus"), [each(
                 "salvage_focus", {"all": "heads", "left": "left", "right": "right",
-                                  "fracture": "fracture", "disintegrate": "disintegrate"})]),
+                                  "fracture": "fracture", "disintegrate": "disintegrate"})],
+                 row=4),
                  panel(5, tr("sco.telemetry_shields"), [
                      self._shields(), stack(self._shields_gauge(), self._ship_gauge("hull"))],
-                       half=True)),
+                       half=True, row=5.4)),
             line(1, panel(4, tr("sco.controls_salvage_modifier"), [each(
                 "salvage_modifier", {"focused": "focus", "left": "left", "right": "right",
-                                     "structural": "structural"})], half=True),
+                                     "structural": "structural"})], half=True, row=3.6),
                  panel(4, tr("sco.cockpit_beams"), [stack(
                      self._row(tr("sco.controls_salvage_gimbal"), "salvage_gimbal",
                                "switch", "reset"),
                      self._row(tr("sco.controls_salvage_spacing"), "salvage_spacing",
                                "less", "more"),
                      self._row(tr("sco.controls_salvage_axis"), "salvage_axis", "switch"))],
-                       half=True),
-                 panel(4, tr("sco.telemetry_power"), [self._power()], half=True))]
+                       half=True, row=3),
+                 panel(4, tr("sco.telemetry_power"), [self._power()], half=True, row=3))]
 
     def _foot(self) -> list:
         player, picked = self.player, self._drawer.player.picked
@@ -617,12 +708,12 @@ class Cockpit:
         return [
             line(0 if self._presses else 1, panel(5, tr("sco.telemetry_vitals"), [stack(*(
                 gauge(vital_label(name), _level(level)) for name, level in player.vitals
-                if picked("vitals", name)))], half=True),
+                if picked("vitals", name)))], half=True, row=4),
                 panel(3, tr("sco.telemetry_body"), [stack(
                     *body, self._crime(),
                     None if self._presses else fact(tr("sco.telemetry_wallet"), wallet))],
-                    half=True),
-                panel(4, tr("sco.telemetry_contract"), [self._contract()])),
+                    half=True, row=7),
+                panel(4, tr("sco.telemetry_contract"), [self._contract()], row=5)),
             line(0, panel(12, "", [self._keys(*(
                 self._once("foot", choice, choice_name("foot", choice), choice)
                 for choice in ACTIONS["foot"]))])),

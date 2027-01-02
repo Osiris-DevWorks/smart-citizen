@@ -45,11 +45,16 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from src.gui.sco_cards import (
+    AT_MAIN, AT_SIDE, BARE, PC_ONLY, TABLET_PLACE, CardBox, FoldHeading, is_ruled,
+)
 from src.gui.sco_cockpit import FOOT, Cockpit
-from src.gui.sco_icons import ICONS, svg_path
+from src.gui.sco_icons import ICONS, SolidPath, svg_path
 from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS, SECTION_ICONS
-from src.gui.sco_scale import Blocks, Panes, TreeColumns, scale_of
-from src.gui.sco_telemetry import GEAR_NAME, NOMINAL_COLOR, WARNING_COLOR, day_locale
+from src.gui.sco_scale import (
+    Blocks, FlatBox, HeadedTree, Panes, TreeColumns, heading_open, is_heading, scale_of,
+)
+from src.gui.sco_telemetry import NOMINAL_COLOR, WARNING_COLOR, day_locale
 from src.utils.exec_hangar import LIGHT_GREEN, LIGHT_RED
 from src.utils.game_controls import ACTIONS, OFF
 from src.utils.i18n import tr
@@ -125,6 +130,12 @@ def page_icons() -> dict:
     return {**{name: svg_path(make()) for name, make in SECTION_ICONS.items()}, **ICONS}
 
 
+@lru_cache(maxsize=1)
+def solid_icons() -> list[str]:
+    """Which of ``page_icons`` are filled, and not lines."""
+    return [name for name, make in SECTION_ICONS.items() if isinstance(make(), SolidPath)]
+
+
 def heading_font(colors) -> Optional[dict]:
     """A maker theme's heading font as the page loads it, None otherwise."""
     maker = MAKERS_BY_ID.get(getattr(colors, "maker_id", ""))
@@ -180,6 +191,11 @@ def label_look(label: QLabel, colors) -> dict:
     return {"dot": {"fill": fill, "edge": fill or colors.secondary}}
 
 
+# The frames that are a card of their own look: a line of an order, and Earnings' net.
+NET_CARD = "scoEarningsCard"
+CARD_FRAMES = "scoOrderCard", NET_CARD
+
+
 class Snapshot:
     """One tab read as nodes, with every widget and item a node names by its
     ``id``, so an action can find it again."""
@@ -212,13 +228,35 @@ class Snapshot:
         # A tab drawn larger in a window of its own (sco_scale) reads as it is
         # in the drawer: the tablet has a size of its own.
         self._scale = scale_of(page)
-        return self.layout_node(page.layout())
+        node = self.layout_node(page.layout())
+        if node is None or "blocks" in node:
+            return node
+        return {"t": "col", "kids": self._parts(node)}
+
+    def _parts(self, node: dict, place: str = "") -> list[dict]:
+        """The parts of a tab, in the drawer's order, whatever columns they are in there.
+        Each that has a place of its own on the page says so (``TABLET_PLACE``)."""
+        place = node.get("at", place)
+        if node["t"] == "col":
+            return [part for kid in node["kids"] for part in self._parts(kid, place)]
+        return [{**node, "at": place} if place else node]
 
     def widget_node(self, widget: QWidget) -> Optional[dict]:
         """*widget* as the page draws it, None when it shows nothing."""
-        if widget is None or sip.isdeleted(widget) or widget.isHidden():
+        if (widget is None or sip.isdeleted(widget) or widget.isHidden()
+                or widget.property(PC_ONLY)):
             return None
+        return self._placed(self._widget_node(widget), widget)
+
+    @staticmethod
+    def _placed(node: Optional[dict], part) -> Optional[dict]:
+        place = part.property(TABLET_PLACE)
+        return {**node, "at": place} if node is not None and place else node
+
+    def _widget_node(self, widget: QWidget) -> Optional[dict]:
         widget.ensurePolished()
+        if hasattr(widget, "tablet_node"):              # one that draws itself
+            return widget.tablet_node()
         if isinstance(widget, QLabel):
             return self._label(widget)
         if isinstance(widget, QCheckBox):
@@ -234,7 +272,8 @@ class Snapshot:
         if isinstance(widget, QComboBox):
             return {"t": "combo", "id": self.name(widget), "index": widget.currentIndex(),
                     "items": [widget.itemText(i) for i in range(widget.count())],
-                    "enabled": widget.isEnabled(), "tip": widget.toolTip()}
+                    "hint": widget.placeholderText(), "enabled": widget.isEnabled(),
+                    "tip": widget.toolTip()}
         if isinstance(widget, QScrollBar):
             return None
         if isinstance(widget, QAbstractSlider):
@@ -260,12 +299,22 @@ class Snapshot:
             return self.widget_node(widget.widget())
         if widget.layout() is not None:
             node = self.layout_node(widget.layout())
-            if node is not None and widget.objectName() == "scoOrderCard":
-                node = {"t": "card", "kids": [node]}
+            name, tile = widget.objectName(), widget.property("tile")
+            if node is not None and (name in CARD_FRAMES or tile):
+                return {"t": "card", "kids": node["kids"] if node["t"] == "col" else [node],
+                        "tile": tile or "", "main": name == NET_CARD}
             return node
         return None
 
     def layout_node(self, layout: QLayout) -> Optional[dict]:
+        return self._placed(self._layout_node(layout), layout)
+
+    def _layout_node(self, layout: QLayout) -> Optional[dict]:
+        if isinstance(layout, CardBox) and not layout.bare:
+            kids = [self._item_node(layout.itemAt(i)) for i in range(layout.count())]
+            kids = [kid for kid in kids if kid is not None]
+            return {"t": "card", "kids": kids, "headed": layout.headed, "ruled": layout.ruled,
+                    "main": layout.main} if kids else None
         if isinstance(layout, QStackedLayout):
             return self.widget_node(layout.currentWidget())
         if isinstance(layout, QGridLayout):
@@ -278,20 +327,22 @@ class Snapshot:
             if not cells:
                 return None
             stretch = [layout.columnStretch(c) for c in range(layout.columnCount())]
-            return {"t": "grid", "cells": cells, "stretch": stretch}
+            return {"t": "grid", "cells": cells, "stretch": stretch, "ruled": is_ruled(layout)}
         row = (isinstance(layout, WrapLayout) or isinstance(layout, QBoxLayout)
+               and not isinstance(layout, FlatBox)
                and layout.direction() in (QBoxLayout.Direction.LeftToRight,
                                           QBoxLayout.Direction.RightToLeft))
-        kids, panes = [], None
+        kids = []
         for i in range(layout.count()):
             item = layout.itemAt(i)
             if isinstance(item.widget(), Panes):
-                # One under the other, with where each starts and the last
-                # ends: the page puts them beside each other for itself.
-                panes = [len(kids)]
-                for pane in (item.widget().side, item.widget().main):
-                    kids.extend(self._pane_kids(pane))
-                    panes.append(len(kids))
+                # One under the other, each part with which of them it is in: the page
+                # puts them beside each other for itself.
+                for place, pane in ((AT_SIDE, item.widget().side),
+                                    (AT_MAIN, item.widget().main)):
+                    node = self.widget_node(pane)
+                    for part in self._parts(node) if node is not None else ():
+                        kids.append({"at": place, **part})
                 continue
             if row and item.spacerItem() is not None:
                 policy = item.spacerItem().sizePolicy().horizontalPolicy()
@@ -307,18 +358,7 @@ class Snapshot:
             return None
         if len(kids) == 1:
             return kids[0]
-        node = {"t": "row" if row else "col", "kids": kids}
-        if panes is not None:
-            node["panes"] = panes
-        return node
-
-    def _pane_kids(self, pane: QWidget) -> list[dict]:
-        """What is in one of a tab's panes: a tree, or a column of its own."""
-        node = self.widget_node(pane)
-        if node is None:
-            return []
-        plain = pane.layout() is not None and not isinstance(pane, (QTreeWidget, TreeColumns))
-        return node["kids"] if plain and node["t"] == "col" else [node]
+        return {"t": "row" if row else "col", "kids": kids}
 
     def _blocks(self, blocks: Blocks) -> Optional[dict]:
         """A telemetry tab's blocks, one under another, with where each starts
@@ -360,15 +400,16 @@ class Snapshot:
         return node
 
     def _button(self, button: QAbstractButton) -> Optional[dict]:
-        if button.objectName() == GEAR_NAME:      # its popup would open on the PC
-            return None
         text = button.text() or button.toolTip()
         if not text.strip():
             return None
-        return {"t": "button", "id": self.name(button), "text": text,
+        node = {"t": "button", "id": self.name(button), "text": text,
                 "checkable": button.isCheckable(), "on": button.isChecked(),
                 "enabled": button.isEnabled(), "name": button.objectName(),
-                "tip": button.toolTip()}
+                "tip": button.toolTip(), "icon": getattr(button, "tablet_icon", "")}
+        if isinstance(button, FoldHeading):
+            node["open"] = button.is_open
+        return node
 
     def _item_texts(self, item: QTreeWidgetItem, columns: int) -> list[str]:
         return [item.text(c) for c in range(columns)]
@@ -380,6 +421,10 @@ class Snapshot:
                 "open": item.isExpanded()}
         if item.isSelected():
             node["picked"] = True
+        if is_heading(item):
+            node["heading"] = True
+            if heading_open(item) is not None:
+                node["folds"], node["open"] = True, heading_open(item)
         checks, check_ids = {}, {}
         for column in range(columns):
             if item.data(column, Qt.ItemDataRole.CheckStateRole) is not None:
@@ -401,7 +446,8 @@ class Snapshot:
     def _tree(self, *trees: QTreeWidget) -> dict:
         """A tree, or one whose rows run on in more columns (``TreeColumns``)."""
         tree = trees[0]
-        columns = tree.columnCount()
+        headed = isinstance(tree, HeadedTree)
+        columns = tree.columnCount() - headed           # its last one is a margin
         header = tree.headerItem()
         heads = ([header.text(c) for c in range(columns)]
                  if not tree.isHeaderHidden() and header is not None else [])
@@ -409,7 +455,8 @@ class Snapshot:
                  for part in trees for i in range(part.topLevelItemCount())]
         hidden = [c for c in range(columns) if tree.isColumnHidden(c)]
         return {"t": "tree", "id": self.name(tree), "heads": heads, "hidden": hidden,
-                "items": [item for item in items if item is not None]}
+                "headed": headed, "items": [item for item in items if item is not None],
+                "bare": bool(tree.property(BARE)), "look": getattr(tree, "tablet_look", "")}
 
     def _list(self, view: QListWidget) -> dict:
         items = []
@@ -583,6 +630,7 @@ class TabletView(QObject):
                                                 (False, drawer.tablet_pages())) for name in names],
                 "safe": safe,
                 "icons": page_icons(),
+                "solid": solid_icons(),
                 "colors": {"background": colors.background, "text": colors.text,
                            "accent": colors.accent, "secondary": colors.secondary,
                            "tab": tab_color(colors)},

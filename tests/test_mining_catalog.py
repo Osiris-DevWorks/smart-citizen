@@ -6,9 +6,10 @@ import pytest
 
 from src.utils import atomic_io
 from src.utils.mining_catalog import (
-    CRAFTING_INDEX_FILE, NYX, PYRO, STANTON, CraftingIndex, load_crafting_index,
-    locations_by_system, minerals_at, ore_signature, parse_mining_compendium,
-    read_compendium, star_system, write_crafting_index,
+    CRAFTING_INDEX_FILE, HAND, NYX, PYRO, ROC, SHIP, STANTON, CraftingIndex, MineralInfo,
+    load_crafting_index, locations_by_system, minerals_at, minerals_by_tool, mining_tools,
+    ore_key, ore_signature, parse_mining_compendium, read_compendium, star_system,
+    write_crafting_index,
 )
 
 pytestmark = pytest.mark.unit
@@ -195,3 +196,32 @@ def test_stock_shaped_compendium_without_tier_headings():
     assert set(minerals) == {"Beryl", "Hadanite"}
     assert minerals["Beryl"].locations == ("Aaron Halo", "ARC-L3", "Wala")
     assert all(m.tier == "" for m in minerals.values())
+
+
+def test_every_mineral_of_the_real_compendium_has_its_tools():
+    """#682: a mineral the table lacks is listed over the headings, so this fails
+    when a newer base.ini has one."""
+    minerals = read_compendium(FIXTURE)
+    groups = minerals_by_tool(minerals)
+    names = {tool: [info.name for info in group] for tool, group in groups.items()}
+    ships = names.pop(SHIP)
+    assert names == {
+        ROC: ["Beradon", "Caranite", "Feynmaline", "Glacosite"],
+        HAND: ["Aphorite", "Caranite", "Dolivine", "Hadanite", "Janalite", "Sadaryx"]}
+    assert len(ships) == 26 and ships == sorted(ships) and all(map(ore_key, ships))
+    assert list(groups) == [SHIP, ROC, HAND]
+
+
+def test_a_gem_is_known_whichever_way_it_is_spelled():
+    assert mining_tools("Caranite") == mining_tools("carinite") == (ROC, HAND)
+    assert mining_tools("Beradon") == mining_tools("Beradom") == (ROC,)
+    assert mining_tools("Savrilium") == mining_tools("Gold") == (SHIP,)
+    assert mining_tools("Newfoundite") == ()
+
+
+def test_a_mineral_no_tool_is_known_for_comes_first():
+    minerals = {name: MineralInfo(name, "", ("Yela",)) for name in ("Hadanite", "newer", "Newest")}
+    assert [(tool, [info.name for info in group])
+            for tool, group in minerals_by_tool(minerals).items()] == [
+        ("", ["newer", "Newest"]), (HAND, ["Hadanite"])]
+    assert minerals_by_tool({}) == {}

@@ -43,6 +43,17 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Minerals grouped by what mines them (#682)",
+        "items": [
+            "Open the overlay drawer's Minerals tab: the list has three blue headings, Ship Mineable, ROC/GEO Mineable and Hand Mineable, and ends with Salvage in blue.",
+            "Caranite is under both ROC/GEO Mineable and Hand Mineable. Ship minerals, those two headings and Salvage have a tick box, the single gems don't.",
+            "Click Ship Mineable: its minerals fold away. Click it again: they come back, and one you had open is still open.",
+            "Fold Ship Mineable, then search Daymar: each group shows what was found. Clear the search: Ship Mineable is still folded.",
+            "Undock Minerals and make its window wide: the groups run over several columns and still fold. On the tablet, a tap on a heading folds it too.",
+            "Tick Hand Mineable: the group doesn't fold, and Target minerals on the Overlay tab names it too. Scan a hand mineable deposit: the scan alerts you.",
+        ],
+    },
+    {
         "title": "5.0.0: Safe Citizen",
         "items": [
             "Open the new Safe Citizen tab (after Overlay): it shows a card, Escape, Voice and Alerts boxes. Turn Safe Citizen on with the card's button.",
@@ -87,6 +98,86 @@ TEST_SECTIONS: list[dict] = [
             "With Tablet view on, the tablet shows the same pop-up with the key and no button to press. Untick Steps on tablets: the tablet shows nothing.",
             "Untick Keys on this screen: the PC pop-up shows without the key. Turn off the Oxygen and air alert: no helmet pop-up anywhere.",
             "Press Test alert while the helmet pop-up is up: the escape shows instead, and the helmet pop-up comes back after it.",
+        ],
+    },
+    {
+        "title": "5.0.0: Overlay screen (#680)",
+        "items": [
+            "With two or more monitors, start the overlay and set Overlay screen to another monitor: the drawer moves there at once, to the position picked in the Preview.",
+            "With the drawer on another monitor, scan a rock: the result still shows below the scan number in game.",
+            "Close Smart Citizen, open it and start the overlay: the drawer is on the monitor you selected.",
+            "Unplug that monitor or turn it off in Windows: the drawer moves to the game's screen. Connect it again: the drawer goes back.",
+            "Set Overlay screen to Game's screen: the drawer goes back to the screen Star Citizen is on.",
+        ],
+    },
+    {
+        "title": "5.0.0: Small fixes in the overlay",
+        "items": [
+            "Pick the last choice of a drop-down, in the app and in the overlay, and open it again: the list is under its box, and the choice stays marked while the mouse is on another row.",
+            "On Flight, Mining, Salvage and On foot the gear is at the bottom right. Click it: the list of readings opens.",
+            "With telemetry on, fly low and land: Flight shows 0 m above ground once the ship has landed.",
+            "The Info tab shows the language with a capital, for example English.",
+        ],
+    },
+    {
+        "title": "5.0.0: Plan ahead on the Commodity tab",
+        "items": [
+            "With telemetry on in game, type another place in Location: Auto fill unticks on that line only, and the trips are measured from there.",
+            "Tick Auto fill again: Location is back where you are in game. Untick it: your own place is back.",
+            "Pick Prices, then Name, Price and Trip: the list goes A to Z, by price, and nearest first. There is no Route column.",
+            "Click each Sort button on Routes and on Prices: the headings stay in place, and only the arrow moves. The distances say Gm.",
+            "Open Item Search with telemetry on and Star Citizen closed: the line under the sort says it is waiting for the game.",
+        ],
+    },
+    {
+        "title": "5.0.0: Transparency up to 100%",
+        "items": [
+            "Drag Transparency on the overlay's Settings tab: the overlay fades as you drag, and the slider on the app's Overlay tab moves with it.",
+            "Drag Overlay height and Overlay width: both tabs' sliders move together.",
+            "Set Transparency to 100%: the background and the cards are gone and the text stays sharp. A click there does not go through to the game.",
+        ],
+    },
+    {
+        "title": "5.0.0: Cards in the overlay",
+        "items": [
+            "Start the overlay and open every tab: what belongs together is in a card of its own, with thin lines between its rows, and nothing is cut off.",
+            "On Craft click the words Owned only: it ticks. On Blueprints click a blueprint's name, then the box at the end of its row: only the box ticks it.",
+            "Click the gear at the bottom of Ship, Player and Info: the list opens in the tab. Untick a reading and it goes. Click the gear again: the list closes.",
+            "In landscape click the same gear: the list opens in a window of its own, and a click beside it closes it.",
+            "In the Resolver's loadout change the ship from Argo MOLE to MISC Prospector: nothing of the taller card is left behind.",
+            "Undock a few tabs and make their windows larger, with Scale tabs with window size when undocked off, then on: the cards fill the window, and with it on they grow.",
+            "Pick Light and then a ship maker's theme under Overlay theme: the cards, ticks and buttons take its colors, and all text is easy to read.",
+            "Open each tab on a tablet and turn it: its cards are beside each other when it lies down and under each other when it stands, and nothing is cut off.",
+        ],
+    },
+    {
+        "title": "5.0.0: Landscape (#780)",
+        "items": [
+            "On the Overlay tab click the top center circle: Landscape is not ticked and the drawer is upright. Tick it: the Preview picture and the running drawer open wide and low.",
+            "Open each tab in landscape: everything on it shows and nothing is cut off.",
+            "Click the circle of a corner: the drawer opens wide and low from that corner and its tabs start there. At middle left and middle right it is upright and Landscape is greyed out.",
+            "Move Overlay height and Overlay width with Landscape on, then untick it: the drawer has its old size again. Each keeps its own, and so does Reset.",
+            "Tick and untick Landscape in the drawer's Settings tab, under Appearance: the drawer turns at once, and the Overlay tab shows it too.",
+            "Drag a tab off the landscape drawer: its window is as before. Put it back: it is wide and low again.",
+        ],
+    },
+    {
+        "title": "5.0.0: Flight, Mining, Salvage and On foot in landscape",
+        "items": [
+            "Tick Enable tablet tabs on overlay and Landscape, dock at the top center and open all four: everything on each shows, with no scroll bar.",
+            "On those four the gear is beside Auto switch. Click it: the list of readings opens.",
+            "In a ship with guns switch between SCM and NAV on Flight: weapons and quantum drive change places, and nothing else moves.",
+            "Turn on game controls and open Flight: the readings come first, and the page scrolls to the buttons.",
+        ],
+    },
+    {
+        "title": "5.0.0: Overlay height and width",
+        "items": [
+            "Start the overlay and open a tab. Move Overlay height and Overlay width on the Overlay tab: the drawer and the Preview picture follow as you drag.",
+            "Dock the drawer at the top center and set another height, then pick a side again: each keeps its own height.",
+            "Change both in the drawer's Settings tab, under Appearance: the drawer changes when you let go, and the Overlay tab shows it too.",
+            "Close Smart Citizen and open it again: the drawer opens at the size you set.",
+            "Change both sliders and click Reset: the drawer goes back to its default size, and Reset is greyed out.",
         ],
     },
     {
@@ -302,8 +393,8 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "4.1.0: Overlay: nearest shops in Item Search (#652)",
         "items": [
-            "Open Item Search with Enable game telemetry off and I'm at empty: Nearest is greyed, and the line under it says how to set where you are.",
-            "Set I'm at on the Commodity tab to Area 18, back to Item Search: the line says From ... Area 18, from I'm at. Click Nearest.",
+            "Open Item Finder with Enable game telemetry off and Location empty: Nearest is greyed, and the line under it says how to set where you are.",
+            "Set Location on the Commodity tab to Area 18, back to Item Finder: the line says From ... Area 18, from Location. Click Nearest.",
             "Search P8-SC and open it: one list, nearest first. Area 18 shops say Here, others show Gm a moment later. Restart the app: Nearest is still picked.",
             "With telemetry on in game, land at another city: the line says from the game, and the list reorders around the new place.",
             "Click Cheapest: the list goes back to star systems, cheapest first. Search a ship on Nearest: Buy and Rent each list nearest first.",
@@ -362,7 +453,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "5.0.0: Mining Resolver sub-tab",
         "items": [
-            "Open the overlay drawer's Minerals tab: it has two sub-tabs, Scan and Resolver. Scan is the old mineral list and works as before.",
+            "Open the overlay drawer's Minerals tab: it has two sub-tabs, Scan and Resolver. Scan has the mineral list.",
             "Open Resolver with nothing typed: it asks for the rock's mass and resistance. Only the three rock boxes take typing; hold F in game and nothing types into them.",
             "In a Prospector, type a scanned rock's mass and resistance: it says Breaks or Can't break, the bar shows Need and Have, and the head icon pulses green if needed, red if not.",
             "Try a rock you know you can't break with the stock Arbor: it says Can't break with a hint. Pick Sabir under Gadget: the power needed drops.",
@@ -385,6 +476,39 @@ TEST_SECTIONS: list[dict] = [
             "Restart the app: it is still linked. Export Settings: the zip holds no battlestations entries.",
             "Unlink in the app: it says Not linked and Linked Apps on the website no longer lists Smart Citizen. The Resolver goes back to stock.",
             "Link again, then remove the link on the website and open the Resolver on another ship: the app says the link was removed.",
+        ],
+    },
+    {
+        "title": "5.0.0: Settings tab in the overlay",
+        "items": [
+            "Tick Settings under Overlay drawer on the Overlay tab and start the overlay. A gear is the drawer's last tab.",
+            "Each tab there has the same name as on the Overlay tab, such as Item Finder and Ship Telemetry. Point at the drawer's tabs: they say the same.",
+            "Safe Citizen is above Appearance, which is the last section.",
+            "In Settings, turn a tab off and on. The drawer and the Overlay tab both follow at once.",
+            "Change the theme, transparency, drawer position and scan text size there. Each applies at once.",
+            "Turn every other tab off. The drawer stays, with only Settings.",
+            "In game, click Set scan area… there, move the box and save. You're back in the game, not in Smart Citizen.",
+            "In Settings, open Safe Citizen and move Volume. Let go: the test line plays at that volume, and the Safe Citizen tab shows the same one.",
+            "Turn Safe Citizen off under Features in Config. Its section leaves the overlay's Settings tab. Turn it on again: it is back with the same settings.",
+        ],
+    },
+    {
+        "title": "5.0.0: Earnings tab in the overlay",
+        "items": [
+            "With game telemetry on, tick Earnings under Overlay drawer on the Overlay tab and start the overlay. The aUEC sign is one of the drawer's tabs.",
+            "In game, open Earnings. Current aUEC matches your wallet in the mobiGlas. Click Start session: the time counts up.",
+            "Buy something and sell something. Expenses and Income go up by the exact amounts, and Net and the graph follow. Net is green for a gain and red for a loss.",
+            "Per hour counts down from \"in 5 min\", then shows a number.",
+            "Click the gear and turn on Net per hour. A second number shows beside Net: what you keep per hour after what you spend.",
+            "Complete a mission. It's listed with its pay and when you accepted and completed it.",
+            "Complete a mission and click Stop session straight away. The mission is still listed.",
+            "Sell an item, then some cargo. Income lists both with what you got for them: Sold with the item's name, and Cargo sold.",
+            "Buy an item at a kiosk and one from a stall, then click Expenses. Both are listed by name with what they cost.",
+            "Turn off Track missions completed. The box with their number is gone, their pay is listed as Unknown income, and the total stays the same.",
+            "Turn off Track missions completed, complete a mission, then turn it on again. That mission isn't listed by name.",
+            "Go back to the main menu. The time stands still. Go back into the game within 30 minutes: the session goes on.",
+            "Click Stop session and restart Smart Citizen. The figures are still there.",
+            "Turn on Start when I log in and log in again. A new session starts by itself.",
         ],
     },
     {
@@ -417,7 +541,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "5.0.0: Player-market prices in Item Search (#765)",
         "items": [
-            "With the overlay running and Item Search on, search NDB-30: it is listed as NDB-30 Repeater (player market) and opens to a Player market group.",
+            "With the overlay running and Item Finder on, search NDB-30: it is listed as NDB-30 Repeater (player market) and opens to a Player market group.",
             "The group shows an Average and a low to high range in amber, and Find on UEX under them.",
             "Hover the Player market group: the tooltip lists each quality tier with its price and its listings (or 30-day average).",
             "Click Find on UEX: your browser opens UEX's marketplace searched for that item.",

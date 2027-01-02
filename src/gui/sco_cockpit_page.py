@@ -27,14 +27,17 @@ from PyQt6.QtGui import (
     QTextLayout,
 )
 from PyQt6.QtWidgets import (
-    QApplication, QFrame, QLabel, QScrollArea, QScrollBar, QSizePolicy, QToolTip, QVBoxLayout,
-    QWidget,
+    QApplication, QFrame, QHBoxLayout, QLabel, QScrollArea, QScrollBar, QSizePolicy, QToolTip,
+    QVBoxLayout, QWidget,
 )
 
+from src.gui.sco_cards import PC_ONLY, GearButton
+from src.gui.sco_cockpit import in_a_row
 from src.gui.sco_controls import CLICKS
 from src.gui.sco_icons import icon_path
 from src.gui.sco_scale import scale_of
 from src.gui.sco_telemetry import CAUTION_COLOR, NOMINAL_COLOR, SHIELD_COLOR, WARNING_COLOR
+from src.utils.i18n import tr
 from src.utils.sc_telemetry import LIGHT_MAJOR, LIGHT_MINOR, LIGHT_NOMINAL, LIGHT_OFF
 from src.utils.sco_scale import (
     BIG_LINE, DRAWN_STEP, KEY, LAMP, LEAST_DRAWN, LEAST_NAME, cockpit_scale, cockpit_shape,
@@ -50,8 +53,12 @@ ON_LIGHT = {NOMINAL_COLOR: "#00591f", CAUTION_COLOR: "#7a4a00", WARNING_COLOR: "
 LEFT, MIDDLE, RIGHT = (Qt.AlignmentFlag.AlignLeft, Qt.AlignmentFlag.AlignHCenter,
                        Qt.AlignmentFlag.AlignRight)
 _WRAP = Qt.TextFlag.TextWordWrap
-# A page's own keys: Auto switch, and the gear that picks which readings show.
+# What a page asks for itself: Auto switch, a key on its top line, and the gear under it,
+# which picks the readings that show.
 FOLLOW, READINGS = "follow", "readings"
+# In a row (the drawer in landscape): how large a page's big figures are, and the gap
+# between two readings, in cockpit.css's pixels, and a reading beside its name.
+ROW_BIG, ROW_GAP, ROW_FACT = 42, 4, 17
 # A text whose longest word is wider than its room is drawn smaller, down to this.
 SMALLEST_TEXT = 0.6
 # The size of the small line under a key's name, as in cockpit.css.
@@ -120,10 +127,11 @@ def _icon(name: str) -> QPainterPath:
 class Look:
     """The colours, the fonts and the size a page is drawn in."""
 
-    def __init__(self, colors, scale: float = 1.0, compact: bool = False):
+    def __init__(self, colors, scale: float = 1.0, compact: bool = False, row: bool = False):
         self.unit = scale / TABLET_PX
-        # In the drawer itself a page is for the mouse, and short of height.
-        self.compact = compact
+        # In the drawer itself a page is for the mouse, and short of height. In landscape
+        # it has all of its readings in a *row*, and no height to give away.
+        self.compact, self.row = compact, row
         self._colors = colors
         self.heading_scale = (colors.heading_scale if getattr(colors, "heading_font", "")
                               else 1.0)
@@ -131,7 +139,8 @@ class Look:
         self.accent, self.secondary = QColor(colors.accent), QColor(colors.secondary)
         self.light = self.background.lightnessF() > 0.55
         self.edge, self.soft, self.track = (
-            self.faint(self.secondary, much) for much in (0.35, 0.07, 0.22))
+            self.faint(self.secondary, much)
+            for much in (0.35, 0.07 * getattr(colors, "cards", 1.0), 0.22))
         self.ok, self.warn, self.bad, self.shield = (
             QColor(ON_LIGHT[color] if self.light else color)
             for color in (NOMINAL_COLOR, CAUTION_COLOR, WARNING_COLOR, SHIELD_COLOR))
@@ -349,25 +358,39 @@ class Fact(Part):
 
     GAP = 12
 
+    @property
+    def _bold(self) -> QFont:
+        """The reading's font."""
+        return self.look.font(ROW_FACT if self.look.row else 20, 700)
+
+    def least_width(self) -> float:
+        """As narrow as it goes with nothing cut off: its name as small as names get here."""
+        look = self.look
+        return (max(look.text_width(word, look.font(16)) for word in _words(self.node["name"]))
+                * LEAST_DRAWN + look.text_width(self.node["text"], self._bold) + 2
+                + self.GAP * look.unit)
+
     def _split(self, width: float) -> tuple[float, float]:
         """How wide the name is, and the reading."""
         look, gap = self.look, self.GAP * self.look.unit
         name = look.text_width(self.node["name"], look.font(16))
-        text = look.text_width(self.node["text"], look.font(20, 700)) + 1
+        text = look.text_width(self.node["text"], self._bold) + 1
         if name + gap + text <= width:
             return width - gap - text, text
         # The name wraps before the reading does, but keeps its longest word whole
         # where the reading can wrap for it.
         words = max(look.text_width(word, look.font(16)) for word in _words(self.node["name"]))
-        least = max(look.text_width(word, look.font(20, 700))
+        least = max(look.text_width(word, self._bold)
                     for word in _words(self.node["text"])) + 1
+        if look.row and self.node["text"].lstrip("-")[:1].isdigit():
+            least = text                        # a number and its unit stay together
         text = min(text, width * 0.75, max(least, width - gap - words - 1))
         return width - gap - text, text
 
     def height(self, width):
         look, (name, text) = self.look, self._split(width)
         return max(look.text_height(self.node["name"], look.font(16), name),
-                   look.text_height(self.node["text"], look.font(20, 700), text))
+                   look.text_height(self.node["text"], self._bold, text))
 
     def paint(self, painter, canvas):
         look, at = self.look, self.at
@@ -376,7 +399,7 @@ class Fact(Part):
         look.write(painter, QRectF(at.x(), at.y(), name, at.height()), self.node["name"],
                    look.font(16), look.secondary)
         look.write(painter, QRectF(at.right() - text, at.y(), text, at.height()),
-                   self.node["text"], look.font(20, 700), color, RIGHT)
+                   self.node["text"], self._bold, color, RIGHT)
 
 
 class Gauge(Part):
@@ -436,7 +459,7 @@ class Figure(Part):
         """The figure's font and its unit's, as large as the width allows, how
         wide the unit is with its gap, how tall the figure is (one drawn smaller is
         as tall as before, or its digits would move what is under it) and its lines."""
-        look, text, unit = self.look, self.node["text"], self.node.get("unit", "")
+        look, text, unit = self.look, self.node["text"], self._said(width)[0]
         if not self.breaks:
             text = text.replace(" ", "\u00a0")
         small = look.font(22)
@@ -451,8 +474,19 @@ class Figure(Part):
         tall = look.big_line(big)
         return look.fitted(text, big, room, whole=True, least=0.45), small, beside, tall, [text]
 
+    def _said(self, width: float) -> tuple[str, str]:
+        """Its unit and its name. In a row the name is beside the unit and not under the
+        figure, where the three go on one line."""
+        look, unit, name = self.look, self.node.get("unit", ""), self.node.get("name", "")
+        if look.row and not self.breaks and name:
+            both = f"{unit} {name}".strip()
+            if (look.text_width(self.node["text"], look.big(self.big)) + 8 * look.unit
+                    + look.text_width(both, look.font(22)) <= width):
+                return both, ""
+        return unit, name
+
     def height(self, width):
-        look, name = self.look, self.node.get("name", "")
+        look, name = self.look, self._said(width)[1]
         *_fonts, tall, _lines = self._fonts(width)
         return tall + (self.GAP * look.unit + look.text_height(name, look.font(16), width)
                        if name else 0)
@@ -460,7 +494,7 @@ class Figure(Part):
     def paint(self, painter, canvas):
         look, at = self.look, self.at
         big, small, beside, tall, lines = self._fonts(at.width())
-        unit, name = self.node.get("unit", ""), self.node.get("name", "")
+        unit, name = self._said(at.width())
         room = at.width() - beside
         wide = min(max(look.text_width(line, big) for line in lines) + 1, room)
         left = at.right() - wide - beside if self.side == "right" else at.x()
@@ -548,9 +582,10 @@ class Lamps(Part):
         if self.node.get("across"):
             fitting = int((width + gap) / (LAMP.least * look.unit + gap))
             return max(1, min(self.node["across"], fitting))
-        least = max(110 * look.unit, max(
+        least, room = (0, 14) if look.row else (110, 20)
+        least = max(least * look.unit, max(
             look.text_width(word, look.font(14, 700)) for text, _state in self.node["lamps"]
-            for word in _words(text)) + 20 * look.unit)
+            for word in _words(text)) + room * look.unit)
         return max(1, min(len(self.node["lamps"]), int((width + gap) / (least + gap))))
 
     def natural_width(self) -> float:
@@ -686,8 +721,8 @@ class Rose(Part):
     TEXT = 122, 106                             # a percent's middle, across and down: clear of it
 
     def height(self, width):
-        # No taller than its own shape needs in this width.
-        return min((170 if self.look.compact else 190) * self.look.unit,
+        # No taller than its own shape needs in this width. In a row it takes what is left.
+        return min((110 if self.look.row else 170 if self.look.compact else 190) * self.look.unit,
                    width * self.TALL / self.WIDE)
 
     def paint(self, painter, canvas):
@@ -1005,7 +1040,7 @@ class Stack(_Holder):
             row.several = rows
 
     def _gap(self) -> float:
-        return (8 if self.look.compact else 12) * self.look.unit
+        return (ROW_GAP if self.look.row else 8 if self.look.compact else 12) * self.look.unit
 
     def height(self, width):
         return sum(kid.height(width) for kid in self.kids) + self._gap() * (len(self.kids) - 1)
@@ -1034,7 +1069,7 @@ class Column(Stack):
         super().__init__(look, {"kids": parts}, side)
 
     def _gap(self) -> float:
-        return (8 if self.look.compact else 14) * self.look.unit
+        return (ROW_GAP if self.look.row else 8 if self.look.compact else 14) * self.look.unit
 
     def put(self, at):
         self.at = QRectF(at)
@@ -1099,10 +1134,11 @@ class Beside(_Holder):
     """Two parts beside each other where both have room, else one under the other."""
 
     grows = True
-    GAP, UNDER, LEAST = 24, 12, 240
+    GAP, UNDER, LEAST, LEAST_IN_ROW = 24, 12, 240, 120
 
     def _across(self, width: float) -> bool:
-        return width >= (2 * self.LEAST + self.GAP) * self.look.unit
+        least = self.LEAST_IN_ROW if self.look.row else self.LEAST
+        return width >= (2 * least + self.GAP) * self.look.unit
 
     def __init__(self, look, node, side="left"):
         super().__init__(look, node, side)
@@ -1145,9 +1181,12 @@ class Panel(_Holder):
         super().__init__(look, node, side)
         self.kids = [make(look, kid) for kid in node["kids"]]
         pads = (10, 8, 12, 8) if look.compact else (14, 10, 14, 14)
+        if look.row:                            # the small lights' line has the least
+            small = not node["title"] and all(kid["t"] == "lamps" for kid in node["kids"])
+            pads = (10, 4, 12, 4) if small else (10, 6, 12, 6)
         self.left, self.top, self.right, self.bottom = (pad * look.unit for pad in (
             pads[0], pads[1], pads[0], pads[3]))
-        self.gap = (8 if look.compact else 10) * look.unit
+        self.gap = (ROW_GAP if look.row else 8 if look.compact else 10) * look.unit
         self._figures = [part for part in self.every() if isinstance(part, Figure)]
         # Those that have its place by turns: never drawn, but it leaves the room they need.
         self.instead = [Panel(look, one) for one in node.get("instead", ())]
@@ -1165,6 +1204,13 @@ class Panel(_Holder):
         """As wide as its keys and its guns need."""
         return max((part.least_width() for part in self.every() if isinstance(part, (Key, Gun))),
                    default=0.0) + self.left + self.right
+
+    def facts_width(self) -> float:
+        """As wide as one with a stack of readings and nothing else needs, 0 for another."""
+        kids = self.kids[0].kids if [type(kid) for kid in self.kids] == [Stack] else []
+        if not kids or not all(isinstance(kid, Fact) for kid in kids):
+            return 0.0
+        return max(kid.least_width() for kid in kids) + self.left + self.right
 
     def _title(self, width: float) -> tuple[float, float]:
         """How tall the title is, and how wide what is beside it."""
@@ -1240,7 +1286,7 @@ class Sheet(_Holder):
         super().__init__(look, node)
         self.lying, self.narrow = lying, narrow
         self.gap = (8 if look.compact else 10) * look.unit
-        self._lines = self._made(node["lines"])
+        self._lines = self._made(in_a_row(node["lines"]) if look.row else node["lines"])
         self.kids = [one for line in self._lines for one in line.panels]
         for part in self.every():
             if isinstance(part, Instruments):
@@ -1260,7 +1306,8 @@ class Sheet(_Holder):
 
     def set_width(self, width: float) -> None:
         """The big figures go by how wide the page is."""
-        big = min(max(width / self.look.unit * 0.062 * self.look.heading_scale, 42), 104)
+        big = (ROW_BIG if self.look.row else min(
+            max(width / self.look.unit * 0.062 * self.look.heading_scale, 42), 104))
         for panel in self.kids:
             panel.set_big(big)
 
@@ -1316,8 +1363,16 @@ class Sheet(_Holder):
                   for wide in (one.node["wide"] for one in panels)]
         whole = width - self.gap * (sum(map(len, places)) - 1)
         each = whole / sum(map(sum, places))
-        return [(one, each * sum(place) + self.gap * (len(place) - 1))
-                for one, place in zip(panels, places)]
+        rooms = [each * sum(place) + self.gap * (len(place) - 1) for place in places]
+        # In a narrow row one with nothing but readings, the power, takes what those need from
+        # the others: it has the least, and lost the ends of its words.
+        short = {i: one.facts_width() for i, one in enumerate(panels)
+                 if self.look.row and one.facts_width() > rooms[i]}
+        if short:
+            left = sum(room for i, room in enumerate(rooms) if i not in short)
+            share = 1 - sum(need - rooms[i] for i, need in short.items()) / left
+            rooms = [short.get(i, room * share) for i, room in enumerate(rooms)]
+        return list(zip(panels, rooms))
 
     def _fitting(self, lines: list[Line], width: float) -> list[Line]:
         """A line of several goes on two where one of its panels is too narrow for its longest
@@ -1681,7 +1736,7 @@ class Canvas(QWidget):
             scale = scale_of(self) * self._shape.drawn
             size = (scale / TABLET_PX, self._shape.compact)
             if self._look is None or (self._look.unit, self._look.compact) != size:
-                self._look = Look(self._colors, scale, self._shape.compact)
+                self._look = Look(self._colors, scale, self._shape.compact, self._shape.row)
             self._part = self._make(self._look, self._tree, self._shape)
         self.updateGeometry()
         self._put()
@@ -1727,10 +1782,6 @@ class Canvas(QWidget):
     def keys(self) -> list[Key]:
         return self._part.keys() if self._part is not None else []
 
-    def key_named(self, act: str) -> Optional[Key]:
-        """The page's own key *act*."""
-        return next((key for key in self.keys() if key.node.get("act") == act), None)
-
     def _key_at(self, position: QPointF) -> Optional[Key]:
         return next((key for key in self.keys() if key.at.contains(position)), None)
 
@@ -1754,8 +1805,6 @@ class Canvas(QWidget):
             self.held = key.ident
             self.update()
             self.key_pressed.emit(key.node)
-            if key.node.get("act") == READINGS:
-                return                          # a list opens, and keeps the focus
         self.used.emit()
 
     def mouseMoveEvent(self, event):  # noqa: N802 (Qt's name)
@@ -1887,6 +1936,7 @@ class CockpitPage(QWidget):
         self._found_for = QSize()
         self._gave = 0                          # how tall it was as it was found to scroll
         self._shape = cockpit_shape(1, 1)
+        self._lies = False                      # in the docked drawer's landscape (lie)
         self.strip = Canvas(lambda look, tree, shape: Strip(look, tree, not shape.lying))
         self.canvas = Canvas(lambda look, tree, shape: Sheet(look, tree, shape.lying,
                                                              shape.narrow))
@@ -1908,9 +1958,18 @@ class CockpitPage(QWidget):
         layout = QVBoxLayout(self)
         layout.setContentsMargins(0, 4, 0, 0)
         layout.setSpacing(6)
-        layout.addWidget(self.strip)
-        layout.addWidget(self._message)
+        self._top, self._foot = QHBoxLayout(), QHBoxLayout()
+        self._top.addWidget(self.strip, 1)
+        layout.addLayout(self._top)
+        layout.addWidget(self._message, 1)      # either has all the room, or the gear grew
         layout.addWidget(self._scroll, 1)
+        # Where the other tabs have theirs. What it opens keeps the focus.
+        self.gear = GearButton()
+        self.gear.setProperty(PC_ONLY, True)
+        self.gear.clicked.connect(lambda: self.asked.emit(READINGS))
+        self._foot.addStretch()
+        self._foot.addWidget(self.gear)
+        layout.addLayout(self._foot)
         self.note = Note(self._scroll.verticalScrollBar(), self)
         self.note.closed.connect(self.note_closed)
         self.note.used.connect(self.used)
@@ -1920,10 +1979,21 @@ class CockpitPage(QWidget):
             canvas.another = partial(self._another, canvas)
             canvas.used.connect(self.used)
 
+    def lie(self, on: bool) -> None:
+        """In the docked drawer's landscape, or no longer: all of its readings in one row,
+        and its gear beside the keys of its first line, where it takes no height."""
+        if on == self._lies:
+            return
+        self._lies = on
+        (self._top if on else self._foot).addWidget(self.gear)      # and off the other
+        self._found = False, 1.0                # how the other way up fitted says nothing
+        self._keep_to_it()
+
     # -- what it shows --
 
     def show_page(self, cockpit, tools: list) -> None:
         """Fill it from a ``sco_cockpit.Cockpit``. *tools* are the page's own keys."""
+        self.gear.setToolTip(tr("sco.readings_choose"))
         page = cockpit.page(self.name, turns=True)
         says, silent = page.get("says", ""), bool(self.message)
         bar, before = self._scroll.verticalScrollBar(), self._boxes(self.canvas)
@@ -2064,15 +2134,10 @@ class CockpitPage(QWidget):
         size = self.note.sizeHint()
         wide = min(size.width(), most)
         tall = max(self.note.heightForWidth(wide), size.height())
-        at = QRect((self.width() - wide) // 2, self.height() - tall - 8, wide, tall)
+        under = 0 if self._lies else self.gear.sizeHint().height() + self.layout().spacing()
+        at = QRect((self.width() - wide) // 2, self.height() - under - tall - 8, wide, tall)
         self.note.setGeometry(at.united(self.note.geometry()) if keeps else at)
         self.note.raise_()
-
-    def corner_of(self, act: str) -> QPoint:
-        """Where on the desktop the lower right corner of its own key *act* is."""
-        key = self.strip.key_named(act)
-        at = key.at.bottomRight() if key is not None else QPointF(self.strip.width(), 0)
-        return self.strip.mapToGlobal(at.toPoint())
 
     # -- its place --
 
@@ -2092,7 +2157,10 @@ class CockpitPage(QWidget):
         shape = cockpit_shape(self.width() / scale, self.height() / scale)
         if self._closer:
             shape = shape._replace(compact=True)
+        if self._lies:
+            shape = shape._replace(compact=True, row=True)
         self._shape = shape
+        self.gear.lay_low(shape.compact)
         self.strip.set_shape(shape)
         self.canvas.set_shape(shape._replace(drawn=self._drawn or 1.0))
 
@@ -2140,13 +2208,17 @@ class CockpitPage(QWidget):
                 self._gave = self.canvas.heightForWidth(self.width())
 
     def _too_tall(self) -> bool:
-        """Whether the page takes more than it has under its strip, as worked out here: its
-        layout has that only a moment after a new one. With the scroll bar's part of the
-        width too, or that would stay for what it takes itself."""
-        layout, wide = self.layout(), self.width()
-        around = layout.contentsMargins()
-        height = (self.height() - around.top() - around.bottom() - layout.spacing()
-                  - self.strip.heightForWidth(wide))
+        """Whether the page takes more than it has between its strip and its gear, as worked
+        out here: its layout has that only a moment after a new one. With the scroll bar's
+        part of the width too, or that would stay for what it takes itself."""
+        layout, wide, gear = self.layout(), self.width(), self.gear.sizeHint()
+        around, gap = layout.contentsMargins(), layout.spacing()
+        height = self.height() - around.top() - around.bottom() - gap
+        if self._lies:
+            height -= max(gear.height(), self.strip.heightForWidth(
+                wide - gear.width() - self._top.spacing()))
+        else:
+            height -= self.strip.heightForWidth(wide) + gap + gear.height()
         return self.canvas.too_tall(
             height, wide, wide - self._scroll.verticalScrollBar().sizeHint().width())
 
@@ -2180,5 +2252,5 @@ class CockpitPage(QWidget):
     def let_go(self) -> None:
         """The list its gear opened is closed. It had the mouse, and the click
         beside it that closed it went to nobody."""
-        self.strip.let_go()
+        self.gear.setChecked(False)
         self.used.emit()

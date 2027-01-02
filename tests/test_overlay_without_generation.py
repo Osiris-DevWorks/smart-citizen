@@ -136,7 +136,7 @@ def test_minerals_and_crafting_say_how_to_fill_them_until_they_have_data(qapp, e
     assert _top_rows(drawer._crafting_tree) == []
     drawer.set_catalog(*_catalog())
     assert notes["minerals"][0].isHidden() and notes["crafting"][0].isHidden()
-    assert _top_rows(drawer._mineral_tree) == ["Beryl", "Salvage"]
+    assert _top_rows(drawer._mineral_tree) == ["Ship Mineable", "Beryl", "Salvage"]
     drawer.set_crafting_mode("search")
     drawer._crafting_search.setText("beryl")
     assert _top_rows(drawer._crafting_tree) == ["Used in (by Beryl):"]

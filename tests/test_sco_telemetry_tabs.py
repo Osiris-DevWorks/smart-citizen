@@ -92,14 +92,16 @@ class TestSections:
         info.set_data_ages(now - 30, now - 3 * 3600, None)
         assert info.message == ""                       # always has something
         assert info._app.values["channel"].text() == "LIVE"
+        assert info._app.values["language"].text() == "German"
         assert info._app.values["applied"].text() == tr("sco.telemetry_applied_yes")
         assert info._app.values["reader"].text() == tr("sco.telemetry_status_off")
         assert info._ages.values["uex_prices"].text() == tr("sco.telemetry_age_now")
         assert info._ages.values["uex_shops"].text() == tr("sco.telemetry_age_hours", count=3)
         assert info._ages.values["enhancements"].text() == gt.DASH
         assert info._game.values["fps"].text() == gt.DASH
-        info.set_app_state("LIVE", "german", None)
+        info.set_app_state("LIVE", "chinese_traditional", None)
         assert info._app.values["applied"].text() == gt.DASH
+        assert info._app.values["language"].text() == "Traditional Chinese"
 
     def test_info_shows_dashes_until_the_game_section_comes(self, sections):
         info = sections[2]
