@@ -3766,14 +3766,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "ROC Mineable",
-      "at": ""
-    },
-    "kind_fps": {
-      "ht": "FPS Mineable",
-      "at": ""
-    },
     "kind_salvage": {
       "ht": "Salvage",
       "at": ""
@@ -3942,6 +3934,14 @@
       "ht": "Alert when this mineral is scanned",
       "at": ""
     },
+    "watch_roc_tooltip": {
+      "ht": "Alert when a ROC/GEO deposit is scanned",
+      "at": ""
+    },
+    "watch_hand_tooltip": {
+      "ht": "Alert when a hand mineable deposit is scanned",
+      "at": ""
+    },
     "watch_salvage_tooltip": {
       "ht": "Alert when salvage is scanned",
       "at": ""
@@ -3960,6 +3960,18 @@
     },
     "crafting_tab_craft": {
       "ht": "Craft",
+      "at": ""
+    },
+    "minerals_ship": {
+      "ht": "Ship Mineable",
+      "at": ""
+    },
+    "minerals_roc": {
+      "ht": "ROC/GEO Mineable",
+      "at": ""
+    },
+    "minerals_hand": {
+      "ht": "Hand Mineable",
       "at": ""
     },
     "minerals_none": {
@@ -4535,11 +4547,91 @@
       "at": ""
     },
     "section_finder": {
-      "ht": "Item Search",
+      "ht": "Item Finder",
       "at": ""
     },
     "section_commodity": {
       "ht": "Commodity",
+      "at": ""
+    },
+    "section_earnings": {
+      "ht": "Earnings",
+      "at": ""
+    },
+    "earnings_wallet": {
+      "ht": "Current aUEC",
+      "at": ""
+    },
+    "earnings_earned": {
+      "ht": "Earned",
+      "at": ""
+    },
+    "earnings_spent": {
+      "ht": "Spent",
+      "at": ""
+    },
+    "earnings_net": {
+      "ht": "Net",
+      "at": ""
+    },
+    "earnings_per_hour": {
+      "ht": "Per hour",
+      "at": ""
+    },
+    "earnings_missions_done": {
+      "ht": "Missions completed",
+      "at": ""
+    },
+    "earnings_start": {
+      "ht": "Start session",
+      "at": ""
+    },
+    "earnings_stop": {
+      "ht": "Stop session",
+      "at": ""
+    },
+    "earnings_press_start": {
+      "ht": "Press Start session to begin.",
+      "at": ""
+    },
+    "earnings_paused": {
+      "ht": "Paused until you are back in the game.",
+      "at": ""
+    },
+    "earnings_per_hour_tip": {
+      "ht": "Shown after 5 minutes of play.",
+      "at": ""
+    },
+    "earnings_and_more": {
+      "ht": "{mission} and {count} more",
+      "at": ""
+    },
+    "earnings_unnamed": {
+      "ht": "Unnamed mission",
+      "at": ""
+    },
+    "earnings_auto_start": {
+      "ht": "Start when I log in",
+      "at": ""
+    },
+    "earnings_track_missions": {
+      "ht": "Track missions completed",
+      "at": ""
+    },
+    "earnings_net_per_hour": {
+      "ht": "Net per hour",
+      "at": ""
+    },
+    "earnings_net_rate": {
+      "ht": "{amount} per hour",
+      "at": ""
+    },
+    "earnings_estimated": {
+      "ht": "Estimated: Two income amounts arrived at the same time",
+      "at": ""
+    },
+    "earnings_per_hour_in": {
+      "ht": "in {n} min",
       "at": ""
     },
     "commodity_search_placeholder": {
@@ -4778,6 +4870,10 @@
       "ht": "Layouts",
       "at": ""
     },
+    "section_settings": {
+      "ht": "Settings",
+      "at": ""
+    },
     "drop_to_detach": {
       "ht": "Drop to detach",
       "at": ""
@@ -4855,7 +4951,7 @@
       "at": ""
     },
     "section_ship": {
-      "ht": "Ship",
+      "ht": "Ship Telemetry",
       "at": ""
     },
     "section_controls": {
@@ -4863,7 +4959,7 @@
       "at": ""
     },
     "section_player": {
-      "ht": "Player",
+      "ht": "Player Telemetry",
       "at": ""
     },
     "section_info": {
@@ -6528,6 +6624,46 @@
       "ht": "Bottom right",
       "at": ""
     },
+    "drawer_screen": {
+      "ht": "Overlay screen",
+      "at": ""
+    },
+    "drawer_screen_hint": {
+      "ht": "The screen the overlay docks on, Game's screen follows Star Citizen.",
+      "at": ""
+    },
+    "drawer_height": {
+      "ht": "Overlay height",
+      "at": ""
+    },
+    "drawer_height_hint": {
+      "ht": "How much of the screen's height the docked overlay takes.",
+      "at": ""
+    },
+    "drawer_width": {
+      "ht": "Overlay width",
+      "at": ""
+    },
+    "drawer_width_hint": {
+      "ht": "How wide the docked overlay is.",
+      "at": ""
+    },
+    "drawer_width_value": {
+      "ht": "{width} px",
+      "at": ""
+    },
+    "reset_drawer_size_hint": {
+      "ht": "Resets the overlay height and width to the default size.",
+      "at": ""
+    },
+    "landscape": {
+      "ht": "Landscape",
+      "at": ""
+    },
+    "landscape_hint": {
+      "ht": "Opens the drawer wide and low at the top or bottom of the screen.",
+      "at": ""
+    },
     "drawer_hotkey": {
       "ht": "Drawer hotkey",
       "at": ""
@@ -6584,12 +6720,32 @@
       "ht": "Search a commodity to see where to buy and sell it and the best trade routes. Prices come from UEX over the internet and are reported by players.",
       "at": ""
     },
+    "drawer_earnings": {
+      "ht": "Earnings",
+      "at": ""
+    },
+    "drawer_earnings_about": {
+      "ht": "What you earn and spend while you play",
+      "at": ""
+    },
+    "drawer_earnings_hint": {
+      "ht": "Displays your current aUEC, what you earned and spent this session, your earnings per hour and the missions you completed. Requires game telemetry.",
+      "at": ""
+    },
     "drawer_layouts": {
       "ht": "Layouts",
       "at": ""
     },
     "drawer_layouts_about": {
       "ht": "Switch between your saved layouts",
+      "at": ""
+    },
+    "drawer_settings": {
+      "ht": "Settings",
+      "at": ""
+    },
+    "drawer_settings_about": {
+      "ht": "Change overlay settings in game",
       "at": ""
     },
     "place_drawer": {
@@ -6621,7 +6777,7 @@
       "at": ""
     },
     "advanced_telemetry_hint": {
-      "ht": "Enable to use the tablet view's tabs on the overlay, in place of Ship, Controls and Player.",
+      "ht": "Enable to use the tablet view's tabs on the overlay, in place of Ship Telemetry, Controls and Player Telemetry.",
       "at": ""
     },
     "advanced_on": {
@@ -6638,6 +6794,14 @@
     },
     "drawer_layouts_hint": {
       "ht": "Save and load layouts for tabs in separate windows.",
+      "at": ""
+    },
+    "drawer_settings_hint": {
+      "ht": "Change overlay settings and turn tabs on or off in game.",
+      "at": ""
+    },
+    "drawer_position": {
+      "ht": "Drawer position",
       "at": ""
     },
     "item_tags": {
@@ -6781,7 +6945,7 @@
       "at": ""
     },
     "read_telemetry_hint": {
-      "ht": "Enable to allow Smart Citizen to display Ship and Player Telemetry, for more Telemetry also enable \"Game Telemetry Debug Info\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen reads the passphrase from your game profile. It also adds three lines to the game's user.cfg to enable telemetry, turning it off removes them. Restart Star Citizen after changing settings. Turning telemetry on enables the Ship, Player and Info tabs.",
+      "ht": "Enable to allow Smart Citizen to display Ship and Player Telemetry, for more Telemetry also enable \"Game Telemetry Debug Info\" in the game's Options -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen reads the passphrase from your game profile. It also adds three lines to the game's user.cfg to enable telemetry, turning it off removes them. Restart Star Citizen after changing settings. Turning telemetry on enables the Ship Telemetry, Player Telemetry and Info tabs.",
       "at": ""
     },
     "game_controls": {

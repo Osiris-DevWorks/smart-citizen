@@ -4002,14 +4002,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC 채굴 광물"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "FPS 채굴 광물"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "인양"
@@ -4178,6 +4170,14 @@
       "ht": "",
       "at": "이 광물이 스캔되면 알림"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "ROC/GEO로 채굴하는 광상이 스캔되면 알림"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "손으로 채굴하는 광상이 스캔되면 알림"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "인양물이 스캔되면 알림"
@@ -4197,6 +4197,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "제작하기"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "함선 채굴 광물"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "ROC/GEO 채굴 광물"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "수동 채굴 광물"
     },
     "minerals_none": {
       "ht": "",
@@ -4772,11 +4784,91 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "아이템 검색"
+      "at": "아이템 찾기"
     },
     "section_commodity": {
       "ht": "",
       "at": "상품"
+    },
+    "section_earnings": {
+      "ht": "",
+      "at": "수익"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "현재 aUEC"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "수입"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "지출"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "순수익"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "시간당"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "완료한 임무"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "세션 시작"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "세션 종료"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "세션 시작을 누르면 시작됩니다."
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "게임에 돌아올 때까지 일시 정지됩니다."
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "5분 이상 플레이하면 표시됩니다."
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} 외 {count}개"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "이름 없는 임무"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "접속하면 시작"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "완료한 임무 기록"
+    },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "시간당 순수익"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "시간당 {amount}"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "추정: 두 건의 수입이 동시에 들어왔습니다"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "{n}분 후"
     },
     "commodity_search_placeholder": {
       "ht": "",
@@ -5014,6 +5106,10 @@
       "ht": "",
       "at": "레이아웃"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "설정"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "놓으면 분리"
@@ -5092,7 +5188,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "함선"
+      "at": "함선 텔레메트리"
     },
     "section_controls": {
       "ht": "",
@@ -5100,7 +5196,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "플레이어"
+      "at": "플레이어 텔레메트리"
     },
     "section_info": {
       "ht": "",
@@ -6764,6 +6860,46 @@
       "ht": "",
       "at": "오른쪽 아래"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "오버레이 화면"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "오버레이가 고정되는 화면입니다. '게임 화면'은 Star Citizen을 따라갑니다."
+    },
+    "drawer_height": {
+      "ht": "",
+      "at": "오버레이 높이"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "고정된 오버레이가 화면 높이에서 차지하는 비율입니다."
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "오버레이 너비"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "고정된 오버레이의 너비입니다."
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "오버레이 높이와 너비를 기본 크기로 되돌립니다."
+    },
+    "landscape": {
+      "ht": "",
+      "at": "가로 모드"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "화면 위쪽이나 아래쪽에서 서랍을 넓고 낮게 엽니다."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "서랍 단축키"
@@ -6820,6 +6956,18 @@
       "ht": "",
       "at": "상품을 검색하면 사고팔 수 있는 곳과 최고의 무역 경로를 볼 수 있습니다. 가격은 인터넷을 통해 UEX에서 가져오며 플레이어가 제보한 것입니다."
     },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "수익"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "플레이하는 동안의 수입과 지출"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "현재 aUEC, 이번 세션의 수입과 지출, 시간당 수입, 완료한 임무를 표시합니다. 게임 텔레메트리가 필요합니다."
+    },
     "drawer_layouts": {
       "ht": "",
       "at": "레이아웃"
@@ -6827,6 +6975,14 @@
     "drawer_layouts_about": {
       "ht": "",
       "at": "저장한 레이아웃 사이를 전환합니다"
+    },
+    "drawer_settings": {
+      "ht": "",
+      "at": "설정"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "게임에서 오버레이 설정을 변경합니다"
     },
     "place_drawer": {
       "ht": "",
@@ -6858,7 +7014,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "사용하도록 설정하면 함선, 조작, 플레이어 대신 태블릿 보기의 탭을 오버레이에서 사용할 수 있습니다."
+      "at": "사용하도록 설정하면 함선 텔레메트리, 조작, 플레이어 텔레메트리 대신 태블릿 보기의 탭을 오버레이에서 사용할 수 있습니다."
     },
     "advanced_on": {
       "ht": "",
@@ -6875,6 +7031,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "별도 창에 있는 탭의 레이아웃을 저장하고 불러옵니다."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "게임에서 오버레이 설정을 변경하고 탭을 켜거나 끕니다."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "서랍 위치"
     },
     "item_tags": {
       "ht": "",
@@ -7018,7 +7182,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "사용하도록 설정하면 Smart Citizen이 함선과 플레이어 텔레메트리를 표시할 수 있습니다. 더 많은 텔레메트리를 보려면 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Debug Info\"도 켜세요. Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 텔레메트리를 켜기 위해 게임의 user.cfg에 세 줄을 추가하며, 끄면 제거합니다. 설정을 바꾼 뒤에는 Star Citizen을 다시 시작하세요. 텔레메트리를 켜면 함선, 플레이어, 정보 탭도 켜집니다."
+      "at": "사용하도록 설정하면 Smart Citizen이 함선과 플레이어 텔레메트리를 표시할 수 있습니다. 더 많은 텔레메트리를 보려면 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Debug Info\"도 켜세요. Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 텔레메트리를 켜기 위해 게임의 user.cfg에 세 줄을 추가하며, 끄면 제거합니다. 설정을 바꾼 뒤에는 Star Citizen을 다시 시작하세요. 텔레메트리를 켜면 함선 텔레메트리, 플레이어 텔레메트리, 정보 탭도 켜집니다."
     },
     "game_controls": {
       "ht": "",

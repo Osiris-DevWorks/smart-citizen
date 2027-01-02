@@ -13,6 +13,8 @@ What a page is made of says how it fills a window:
 * ``TreeColumns``: a tree whose rows run on in more columns.
 * ``ListColumns``: the same for a plain list.
 * ``Panes``: controls over what they are for, or beside it in a wide window.
+* ``StripBox``: a page's own column, which in the drawer's landscape is laid out by a
+  plan (``sco_landscape.py``).
 
 In the drawer, and with the option off, each is one column with nothing beside
 it, and draws what its widgets would by themselves. The tablet view reads them
@@ -21,17 +23,17 @@ the same whatever a window shows (``sco_tablet.py``).
 
 from __future__ import annotations
 
-from typing import Callable, Iterable, NamedTuple, Optional
+from typing import Callable, Iterable, NamedTuple, Optional, Sequence
 
 from PyQt6 import sip
 from PyQt6.QtCore import (
-    QCoreApplication, QEvent, QObject, QPointF, QSize, Qt, QTimer, pyqtSignal,
+    QCoreApplication, QEvent, QObject, QPointF, QRect, QSize, Qt, QTimer, pyqtSignal,
 )
 from PyQt6.QtGui import QGuiApplication, QIcon, QPainter, QPalette, QPixmap, QPolygonF
 from PyQt6.QtWidgets import (
-    QWIDGETSIZE_MAX, QBoxLayout, QGridLayout, QHBoxLayout, QLayout, QListView, QListWidget,
-    QScrollArea, QStyledItemDelegate, QStyleOptionViewItem, QToolButton, QTreeView, QTreeWidget,
-    QTreeWidgetItem, QVBoxLayout, QWidget,
+    QWIDGETSIZE_MAX, QBoxLayout, QGridLayout, QHBoxLayout, QHeaderView, QLayout, QListView,
+    QListWidget, QScrollArea, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QToolButton,
+    QTreeView, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from src.utils.sco_scale import (
@@ -186,10 +188,94 @@ class DrawerTree(QTreeWidget):
         if scale <= 1:
             super().drawBranches(painter, rect, index)
         elif self.model().hasChildren(index):
-            # In the middle of the row's own step in, the last one of *rect*.
-            _draw_arrow(painter, rect.right() + 1 - self.indentation() / 2,
-                        rect.y() + rect.height() / 2, scale, self.isExpanded(index),
-                        self.palette())
+            self._draw_large_arrow(painter, rect, self.isExpanded(index))
+
+    def _draw_large_arrow(self, painter: QPainter, rect: QRect, down: bool) -> None:
+        """In the middle of the row's own step in, the last one of *rect*."""
+        _draw_arrow(painter, rect.right() + 1 - self.indentation() / 2,
+                    rect.y() + rect.height() / 2, scale_of(self), down, self.palette())
+
+
+# On a heading, and on one that folds whether the rows after it show.
+_HEADING = Qt.ItemDataRole.UserRole + 100
+_HEADING_OPEN = Qt.ItemDataRole.UserRole + 101
+
+
+def set_heading(row: QTreeWidgetItem, open_now: Optional[bool]) -> None:
+    """Make *row* a heading of a ``HeadedTree``, with an arrow for the rows
+    after it, or one that folds nothing (None). What a click on it does is the
+    list's to say."""
+    row.setData(0, _HEADING, True)
+    row.setData(0, _HEADING_OPEN, open_now)
+
+
+def is_heading(row: QTreeWidgetItem) -> bool:
+    return bool(row.data(0, _HEADING))
+
+
+def heading_open(row: Optional[QTreeWidgetItem]) -> Optional[bool]:
+    """Whether the rows after a heading show. None for a row that folds none."""
+    return row.data(0, _HEADING_OPEN) if row is not None else None
+
+
+class HeadedTree(DrawerTree):
+    """A drawer tree with headings (``set_heading``). They are rows of the list
+    like those they are for, which would else all be in one column of a wide
+    window. An empty column as wide as a step in, before the others and counted
+    after them, moves every row in, and a heading is drawn over it."""
+
+    def __init__(self, columns: int):
+        super().__init__()
+        self._margin = columns
+        self.setColumnCount(columns + 1)
+        self.setTreePosition(0)
+        header = self.header()
+        header.moveSection(self._margin, 0)
+        header.setSectionResizeMode(self._margin, QHeaderView.ResizeMode.Fixed)
+        header.setMinimumSectionSize(1)                 # a step in is less than Qt's own
+        self.set_scale(1)
+
+    def set_scale(self, _scale: float) -> None:
+        self.header().resizeSection(self._margin, self.indentation())
+
+    def sizeHintForColumn(self, column: int) -> int:  # noqa: N802 (Qt's name)
+        """No narrower than Qt would have a column be, which only the margin is."""
+        header = self.header()
+        around = header.style().pixelMetric(QStyle.PixelMetric.PM_HeaderMargin, None, header)
+        return max(super().sizeHintForColumn(column),
+                   header.fontMetrics().maxWidth() + 2 * around)
+
+    def drawRow(self, painter, option, index):  # noqa: N802 (Qt's name)
+        if not index.data(_HEADING):
+            super().drawRow(painter, option, index)
+            return
+        # The name goes out by the step, what is beside it stays where it is.
+        end, step = self.columnViewportPosition(0) + self.columnWidth(0), self.indentation()
+        row = option.rect
+        for left, right, out in ((row.left(), end - step, step), (end, row.right() + 1, 0)):
+            painter.save()
+            painter.setClipRect(QRect(left, row.top(), right - left, row.height()),
+                                Qt.ClipOperation.IntersectClip)
+            painter.translate(-out, 0)
+            super().drawRow(painter, option, index)
+            painter.restore()
+
+    def drawBranches(self, painter, rect, index):  # noqa: N802 (Qt's name)
+        opened = index.data(_HEADING_OPEN)
+        if opened is None:
+            super().drawBranches(painter, rect, index)
+        elif scale_of(self) > 1:
+            self._draw_large_arrow(painter, rect, opened)
+        else:
+            # Qt draws none on a row with nothing under it: this is as it would.
+            arrow = QStyleOptionViewItem()
+            self.initViewItemOption(arrow)
+            arrow.rect = rect
+            arrow.state |= QStyle.StateFlag.State_Item | QStyle.StateFlag.State_Children
+            if opened:
+                arrow.state |= QStyle.StateFlag.State_Open
+            self.style().drawPrimitive(
+                QStyle.PrimitiveElement.PE_IndicatorBranch, arrow, painter, self)
 
 
 class ArrowButton(QToolButton):
@@ -232,6 +318,88 @@ class ArrowButton(QToolButton):
         self.setArrowType(Qt.ArrowType.NoArrow)
         self.setIconSize(QSize(side, side))
         self.setIcon(QIcon(pixmap))
+
+
+class Plan:
+    """What a ``StripBox`` asks of whatever lays it out instead (``sco_landscape.py``)."""
+
+    # The widgets inside the page whose own layout stands still meanwhile.
+    shells: Sequence[QWidget] = ()
+
+    def start(self) -> None:
+        """The page is laid out by this plan from now on."""
+
+    def stop(self) -> None:
+        """And no longer: everything it changed is as it was."""
+
+    def place(self, room: QRect) -> None:
+        """Give every part its place in *room*."""
+
+    def height_for(self, _width: int) -> int:
+        """How tall it is this wide. -1: as tall as the room it gets."""
+        return -1
+
+
+# The plan of a widget whose parts are placed by the page around it.
+SHELL = Plan()
+
+
+class _Planned:
+    """A layout that hands its room to its ``plan`` while it has one. It keeps all it
+    holds, in its order, which is what the tablet view reads."""
+
+    plan: Optional[Plan] = None
+
+    def set_plan(self, plan: Optional[Plan]) -> None:
+        self.plan = plan
+        self.invalidate()
+
+    def setGeometry(self, rect: QRect) -> None:  # noqa: N802 (Qt's names from here on)
+        if self.plan is None:
+            super().setGeometry(rect)
+            return
+        QLayout.setGeometry(self, rect)
+        self.plan.place(self.contentsRect())
+
+    def minimumSize(self) -> QSize:  # noqa: N802
+        return super().minimumSize() if self.plan is None else QSize()
+
+    def sizeHint(self) -> QSize:  # noqa: N802
+        return super().sizeHint() if self.plan is None else QSize()
+
+    def hasHeightForWidth(self) -> bool:  # noqa: N802
+        return (super().hasHeightForWidth() if self.plan is None
+                else self.plan.height_for(BLOCK_WIDTH) >= 0)
+
+    def heightForWidth(self, width: int) -> int:  # noqa: N802
+        if self.plan is None:
+            return super().heightForWidth(width)
+        margins = self.contentsMargins()
+        return (self.plan.height_for(width - margins.left() - margins.right())
+                + margins.top() + margins.bottom())
+
+
+class StripBox(_Planned, QBoxLayout):
+    """A page's column, or whatever its plan makes of it."""
+
+    def __init__(self, parent=None):
+        super().__init__(QBoxLayout.Direction.TopToBottom, parent)
+
+
+class FlatBox(QBoxLayout):
+    """A column whose parts go beside each other where a page is low. The tablet view
+    reads it as the column it is all along."""
+
+    def __init__(self, parent=None):
+        super().__init__(QBoxLayout.Direction.TopToBottom, parent)
+
+    def lay_flat(self, flat: bool) -> None:
+        self.setDirection(QBoxLayout.Direction.LeftToRight if flat
+                          else QBoxLayout.Direction.TopToBottom)
+
+
+class StripGrid(_Planned, QGridLayout):
+    """The same for a grid."""
 
 
 class Blocks(QWidget):
@@ -334,7 +502,7 @@ class Panes(QWidget):
         self.side, self.main = side, main
         self._gap = gap
         self._look = (False, 1.0)               # beside, and at what scale
-        self._box = QBoxLayout(QBoxLayout.Direction.TopToBottom, self)
+        self._box = StripBox(self)
         self._box.setContentsMargins(0, 0, 0, 0)
         self._box.setSpacing(gap)
         self._box.addWidget(side)
@@ -377,6 +545,8 @@ class TreeColumns(QWidget):
         self._last_row = (0, 1.0)
         self._make_tree = make_tree
         self._most, self._rows, self._by_rows = 1, 0, False
+        # Whether it takes all the columns there is room for, or what its rows need.
+        self._fill = False
         self._row = QHBoxLayout(self)
         self._row.setContentsMargins(0, 0, 0, 0)
         self._row.setSpacing(LIST_GAP)
@@ -389,25 +559,30 @@ class TreeColumns(QWidget):
         """How many columns the rows are in now."""
         return sum(not tree.isHidden() for tree in self.trees)
 
-    def set_most(self, most: int) -> None:
+    def set_most(self, most: int, fill: bool = False) -> None:
         """There is room for *most* columns now: deal the rows out again where
-        that changes how many they take."""
-        self._most = most
-        if self._wanted() != self.columns:
+        that changes how many they take. With *fill* they take all of them, as in
+        the drawer's landscape, where a list is wide and low."""
+        anew = fill and (most, fill) != (self._most, self._fill)
+        self._most, self._fill = most, fill
+        if anew or not fill and self._wanted() != self.columns:
             self.gather()
             self.spread(self._by_rows)
 
     def _wanted(self) -> int:
-        if self._most == 1:
-            return 1
+        if self._most == 1 or self._fill:
+            return self._most
         room = self.tree.viewport().height() // max(self.row_height(), 1)
         return columns_for(self._rows, room, self._most)
 
     def row_height(self) -> int:
-        """How tall a row is now, or would be while a search leaves none."""
-        scale = scale_of(self)
-        if self.tree.topLevelItemCount():
-            self._last_row = (self.tree.sizeHintForRow(0), scale)
+        """How tall a row is now, or would be while a search leaves none. In a
+        list that should all show it is the tallest one: a heading has no tick
+        box, which can be taller than the text."""
+        scale, rows = scale_of(self), self.tree.topLevelItemCount()
+        if rows:
+            look_at = range(rows if self.usual_rows else 1)
+            self._last_row = (max(map(self.tree.sizeHintForRow, look_at)), scale)
         height, drawn_at = self._last_row
         return round(height * scale / drawn_at)
 
@@ -427,10 +602,10 @@ class TreeColumns(QWidget):
         rows itself."""
         count = self.tree.topLevelItemCount()
         self._by_rows = by_rows
-        heights = ([_rows_showing(self.tree.topLevelItem(i)) for i in range(count)] if by_rows
-                   else [1] * count)
+        heights = [_rows_showing(self.tree.topLevelItem(i), by_rows) for i in range(count)]
         self._rows = sum(heights)
         runs = split_blocks(heights, self._wanted())
+        self._keep_headings(runs, heights)
         while len(self.trees) < len(runs):
             tree = self._make_tree()
             self.trees.append(tree)
@@ -443,11 +618,22 @@ class TreeColumns(QWidget):
         if self.usual_rows:
             self.refilled.emit()
 
+    def _keep_headings(self, runs: list[list[int]], heights: list[int]) -> None:
+        """Take a heading that ends one of *runs* over to the rows it is for,
+        where the next one has room for it."""
+        most = max((sum(heights[i] for i in run) for run in runs), default=0)
+        for run, after in zip(runs, runs[1:]):
+            if (len(run) > 1 and heading_open(self.tree.topLevelItem(run[-1]))
+                    and sum(heights[i] for i in after) < most):
+                after.insert(0, run.pop())
 
-def _rows_showing(item: Optional[QTreeWidgetItem]) -> int:
-    if item is None:
+
+def _rows_showing(item: Optional[QTreeWidgetItem], opened: bool = True) -> int:
+    """How many rows it takes: none while it is hidden, and what shows under
+    it only with *opened*."""
+    if item is None or item.isHidden():
         return 0
-    kids = item.childCount() if item.isExpanded() else 0
+    kids = item.childCount() if opened and item.isExpanded() else 0
     return 1 + sum(_rows_showing(item.child(i)) for i in range(kids))
 
 
@@ -460,7 +646,8 @@ def _open_rows(item: QTreeWidgetItem) -> Iterable[QTreeWidgetItem]:
 
 def _move_row(source: QTreeWidget, target: QTreeWidget, place: int = 0) -> None:
     """The row at *place* of *source* to the end of *target*, open as it was
-    (a tree forgets what was open in a row that leaves it)."""
+    (a tree forgets what was open in a row that leaves it, but not that the
+    row is hidden)."""
     item = source.topLevelItem(place)
     opened = list(_open_rows(item)) if item is not None else []
     item = source.takeTopLevelItem(place)
