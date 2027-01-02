@@ -10,7 +10,7 @@ from PyQt6.QtWidgets import (
 )
 from PyQt6.QtCore import pyqtSignal, QEvent, QTimer
 
-from src.gui.features_box import FeaturesBox
+from src.gui.features_box import FeaturesBox, written_parts
 from src.gui.tab_pieces import (
     BUSY, GOOD, MISSING, WAITING, WARNING_COLOR, RowBox, RowLabel, RowPicker, RowTick,
     StatusCard, row_about, row_button, row_name, shade, style_card_button, wrapped_tip,
@@ -1599,8 +1599,8 @@ class ConfigTab(QWidget):
         """
         try:
             from src.parser.ini_parser import (
-                count_enhancement_categories, load_source_files, load_sources_from_settings,
-                strip_unwritten_new_keys,
+                count_enhancement_categories, leave_out_switched_off, load_source_files,
+                load_sources_from_settings, strip_unwritten_new_keys,
             )
 
             sources_dict, hierarchy, enhancements_key_categories = load_sources_from_settings()
@@ -1608,6 +1608,12 @@ class ConfigTab(QWidget):
             if not sources_dict:
                 QMessageBox.warning(self, tr("dialogs.warning_title"), tr("config.no_sources_warning"))
                 return
+
+            # A part that a Features switch turned off is not written, so it is
+            # not counted, by the rule Apply itself uses. The player's edits
+            # are all in the user source here.
+            leave_out_switched_off(
+                sources_dict, {}, **written_parts(AppSettings.get_features_on()))
 
             # The map keeps this breakdown in step with the Apply dialog (#399):
             # by key prefix alone, medical consumables would read as Gear.

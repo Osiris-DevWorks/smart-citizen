@@ -270,6 +270,32 @@ def load_source_files(
     return entries
 
 
+def leave_out_switched_off(
+    sources_dict: Dict[str, Dict[str, str]],
+    user_overrides: Dict[str, str],
+    *,
+    game_text: bool,
+    string_edits: bool,
+) -> Dict[str, str]:
+    """Take what a Features switch keeps out of the game's file out of
+    *sources_dict*, in place, and return those of *user_overrides* that are
+    still written.
+
+    The one rule for it, for the merge Apply writes and for Apply Preview.
+    Without *game_text* (Localization Enhancements off) the generated text
+    goes. Without *string_edits* (String Editor off) the player's own edits
+    go, and user.ini keeps them for when it is back on.
+    """
+    from src.utils.settings import AppSettings
+
+    if not game_text:
+        sources_dict.pop(AppSettings.SOURCE_ENHANCEMENTS, None)
+    if string_edits:
+        return user_overrides
+    sources_dict.pop(AppSettings.SOURCE_USER, None)
+    return {}
+
+
 def strip_unwritten_new_keys(
     sources_dict: Dict[str, Dict[str, str]],
     user_overrides: Dict[str, str],
