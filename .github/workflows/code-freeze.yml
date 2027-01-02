@@ -5,10 +5,10 @@ name: Code freeze
 # every open PR into a release/* branch: failure while that branch is frozen,
 # success otherwise. Make "Code freeze" a required check in the release/*
 # ruleset and a frozen branch takes no merges; the owner can still bypass it
-# for a fix he has approved.
+# for an approved fix.
 #
-# Adding or removing the label on the release PR re-posts the status on every
-# open PR into that branch. A PR opened or pushed while the branch is frozen
+# Adding or removing the label on the release PR, or closing or merging it,
+# re-posts the status on every open PR into that branch. A PR opened or pushed while the branch is frozen
 # gets a failing status straight away. Run it by hand (Actions tab) to post the
 # status on every open PR into every release branch, e.g. after the workflow
 # first lands.
@@ -23,7 +23,7 @@ name: Code freeze
 # branch (for PRs into it).
 on:
   pull_request_target:
-    types: [opened, reopened, synchronize, edited, labeled, unlabeled]
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled, closed]
   workflow_dispatch:
 
 permissions:
@@ -102,15 +102,17 @@ jobs:
             exit 0
           fi
 
-          # The freeze label went on or off a release PR: every PR into it.
-          if [[ "$PR_HEAD" == release/* && "$PR_BASE" == "main" && "$PR_HEAD_REPO" == "$REPO" \
-                && ( "$ACTION" == "labeled" || "$ACTION" == "unlabeled" ) && "$LABEL" == "freeze" ]]; then
+          # The freeze label went on or off a release PR, or a release PR was
+          # closed or merged (an open one is what freezes): every PR into it.
+          if [[ "$PR_HEAD" == release/* && "$PR_BASE" == "main" && "$PR_HEAD_REPO" == "$REPO" ]] \
+             && { [[ ( "$ACTION" == "labeled" || "$ACTION" == "unlabeled" ) && "$LABEL" == "freeze" ]] \
+                  || [ "$ACTION" = "closed" ]; }; then
             post_branch "$PR_HEAD"
             exit 0
           fi
 
           # A PR into a release branch: this PR only.
-          if [[ "$PR_BASE" == release/* ]]; then
+          if [[ "$PR_BASE" == release/* && "$ACTION" != "closed" ]]; then
             pr=$(freezing_pr "$PR_BASE")
             post "$PR_SHA" "$PR_BASE" "$pr"
           fi
