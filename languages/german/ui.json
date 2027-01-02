@@ -5282,6 +5282,14 @@
       "ht": "",
       "at": "Diese Notiz entfernen"
     },
+    "notes_timer_tip": {
+      "ht": "",
+      "at": "Timer für diese Notiz hinzufügen"
+    },
+    "notes_started": {
+      "ht": "",
+      "at": "Gestartet am {when}"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "Mastermodus"

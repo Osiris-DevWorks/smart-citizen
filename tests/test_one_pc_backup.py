@@ -592,16 +592,18 @@ def test_a_running_overlay_keeps_the_notes_and_the_order_that_came_back(
     window._ready_sco_overlay()
     drawer = window._sco_overlay.drawer
     drawer._order.set_catalog(_index(), {}, lambda info: "")
+    note = {"text": "from the backup", "started": 5}
     rifle = {"key": "rifle", "count": 2, "q": [700, 300]}   # off the steps of its materials
     _import(window, tmp_path, monkeypatch, **{
-        AppSettings.SCO_NOTES: json.dumps(["from the backup"]),
+        AppSettings.SCO_NOTES: json.dumps([note]),
         AppSettings.SCO_ORDER: json.dumps([rifle]),
         AppSettings.SCO_ORDER_QUALITY_STEPS: False})
     assert window.restarts == []
     drawer.notes.box.setText("new")
     drawer.notes.box.returnPressed.emit()
     drawer._order.add(ARMOR)
-    assert AppSettings.get_sco_notes() == ["new", "from the backup"]
+    new, back = AppSettings.get_sco_notes()
+    assert new["text"] == "new" and back == note
     saved = AppSettings.get_sco_order()
     assert [row["key"] for row in saved] == ["rifle", "armor"]
     assert {key: saved[0][key] for key in rifle} == rifle

@@ -5282,6 +5282,14 @@
       "ht": "",
       "at": "이 메모 제거"
     },
+    "notes_timer_tip": {
+      "ht": "",
+      "at": "이 메모에 타이머 추가"
+    },
+    "notes_started": {
+      "ht": "",
+      "at": "{when}에 시작"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "마스터 모드"

@@ -2,16 +2,20 @@
 of its own."""
 from __future__ import annotations
 
+from types import SimpleNamespace
 from unittest.mock import MagicMock
 
 import pytest
-from PyQt6.QtCore import QRect, Qt
-from PyQt6.QtGui import QColor, QFontMetrics, QImage, QPainter
+from PyQt6.QtCore import QDateTime, QLocale, QRect, Qt
+from PyQt6.QtGui import QColor, QFont, QFontMetrics, QImage, QPainter
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QStyle, QStyleOptionViewItem, QWidget
 
 from src.gui import sco_notes, sco_overlay
-from src.gui.sco_notes import BULLET_ROOM, CROSS, CROSS_SIZE, NOTE, NOTE_LENGTH
+from src.gui.sco_cards import UNDER_ROLE
+from src.gui.sco_notes import (
+    BULLET_ROOM, CLOCK, CLOCK_SIZE, CROSS, CROSS_SIZE, NOTE, NOTE_LENGTH, small, timer_text,
+)
 from src.gui.sco_overlay import BlueprintDrawer, ScoOverlay
 from src.gui.sco_tablet import MAX_TEXT, Snapshot, apply_action
 from src.utils.settings import AppSettings
@@ -21,11 +25,12 @@ pytestmark = pytest.mark.unit
 
 LONG = "32 SCU of Tungsten left at Everus Harbor, sell it at Area 18"
 LINK = "https://example.com/" + "x" * 150
+MINUTE, HOUR, DAY = 60, 3600, 86400
 
 
 @pytest.fixture
 def drawer(qapp, english_ui, tmp_profile):
-    AppSettings.set_sco_notes(["first", LONG, "last"])
+    AppSettings.set_sco_notes(["first", LONG, "last"])      # from before notes had timers
     made = BlueprintDrawer()
     made.set_sections(["minerals", "notes"])
     made.show_docked()
@@ -34,6 +39,14 @@ def drawer(qapp, english_ui, tmp_profile):
     yield made
     made.hide()
     made.deleteLater()
+
+
+@pytest.fixture
+def clock(monkeypatch):
+    """What time it is for the tab. Add to its ``now`` and time goes by."""
+    told = SimpleNamespace(now=1_798_880_400.0)
+    monkeypatch.setattr(sco_notes, "time", SimpleNamespace(time=lambda: told.now))
+    return told
 
 
 def settle() -> None:
@@ -48,8 +61,19 @@ def listed(page) -> list[str]:
     return [f"[{row.text(NOTE)}]" if row.isSelected() else row.text(NOTE) for row in rows]
 
 
+def kept() -> list[str]:
+    """The texts of the saved notes."""
+    return [note["text"] for note in AppSettings.get_sco_notes()]
+
+
+def timers(page) -> list:
+    """What is under each note, None under one with no timer."""
+    return [tree.topLevelItem(i).data(NOTE, UNDER_ROLE) for tree in page.list.trees
+            for i in range(tree.topLevelItemCount())]
+
+
 def click(page, number: int, column: int) -> None:
-    """The mouse on note *number*, or on its X."""
+    """The mouse on note *number*, on its clock or on its X."""
     settle()
     tree = page.list.tree
     spot = tree.visualRect(tree.model().index(number, column)).center()
@@ -71,7 +95,7 @@ def test_enter_puts_a_note_on_top_and_it_is_there_again_the_next_time(drawer):
     enter(page, "   ")                                      # nothing to add
     assert done == ["Refining at CRU-L1"] * 2               # and done with the keyboard too
     again = BlueprintDrawer()
-    assert listed(again.notes) == listed(page) == AppSettings.get_sco_notes()
+    assert listed(again.notes) == listed(page) == kept()
     again.deleteLater()
 
 
@@ -83,7 +107,7 @@ def test_a_note_is_changed_where_it_is(drawer):
     assert page.box.hasFocus()                              # to be typed in at once
     click(page, 2, NOTE)                                    # the other one instead
     enter(page, "last one")
-    assert listed(page) == AppSettings.get_sco_notes() == ["first", LONG, "last one"]
+    assert listed(page) == kept() == ["first", LONG, "last one"]
     assert page.box.text() == "half typed"
 
 
@@ -111,7 +135,7 @@ def test_a_note_stays_as_it_was_without_a_new_text(drawer, leave):
     click(page, 0, NOTE)
     page.box.setText("something else")
     leave(page.box)
-    assert listed(page) == AppSettings.get_sco_notes() == ["first", LONG, "last"]
+    assert listed(page) == kept() == ["first", LONG, "last"]
     assert page.box.text() == "half typed"
     QTest.keyClick(page.box, Qt.Key.Key_Escape)             # nor now
     assert page.box.text() == "half typed"
@@ -150,21 +174,100 @@ def test_its_x_removes_a_note_and_only_that_one(drawer):
     click(page, 0, CROSS)                                   # one above the note in the box
     assert listed(page) == [LONG, "[last]"]
     enter(page, "last one")
-    assert listed(page) == AppSettings.get_sco_notes() == [LONG, "last one"]
+    assert listed(page) == kept() == [LONG, "last one"]
     click(page, 1, NOTE)
     click(page, 1, CROSS)                                   # the note in the box itself
     assert listed(page) == [LONG] and page.box.text() == ""
     click(page, 0, CROSS)
-    assert listed(page) == ["No notes yet."] and AppSettings.get_sco_notes() == []
-    for column in (NOTE, CROSS):                            # that line is no note
+    assert listed(page) == ["No notes yet."] and kept() == []
+    for column in (NOTE, CLOCK, CROSS):                     # that line is no note
         click(page, 0, column)
     assert listed(page) == ["No notes yet."] and page.box.text() == ""
 
 
-@pytest.mark.parametrize("saved", ["{", "7", '{"a": 1}', '[1, null, "kept"]'])
-def test_notes_that_cannot_be_read_are_left_out(tmp_profile, saved):
+def test_its_clock_starts_a_timer_at_0_and_ends_it(drawer, clock):
+    page = drawer.notes
+
+    def height() -> int:
+        settle()
+        return page.list.tree.visualRect(page.list.tree.model().index(1, NOTE)).height()
+
+    low = height()
+    page.box.setText("half typed")
+    clock.now += HOUR                                       # it counts from the click alone
+    started = clock.now
+    click(page, 1, CLOCK)
+    assert timers(page) == [None, "0 s", None] and height() > low   # for that note alone
+    row = page.list.tree.topLevelItem(1)
+    when = QLocale.system().toString(
+        QDateTime.fromSecsSinceEpoch(int(started)), QLocale.FormatType.ShortFormat)
+    assert row.toolTip(CLOCK) == f"Started on {when}"
+    assert page.box.text() == "half typed" and listed(page) == ["first", LONG, "last"]
+    clock.now += 12
+    page._seconds.timeout.emit()
+    assert timers(page) == [None, "12 s", None]
+    click(page, 1, NOTE)
+    enter(page, "changed")                                  # which leaves it alone
+    assert AppSettings.get_sco_notes()[1] == {"text": "changed", "started": started}
+    enter(page, "new")                                      # with none, over the other one
+    clock.now += DAY + 3 * HOUR
+    again = BlueprintDrawer()                               # the app was closed meanwhile
+    assert timers(again.notes) == [None, None, "1 d 3 h", None]
+    again.deleteLater()
+    click(page, 2, CLOCK)
+    assert timers(page) == [None] * 4 and AppSettings.get_sco_notes()[2] == {"text": "changed"}
+    assert page.list.tree.topLevelItem(2).toolTip(CLOCK) == "Add a timer for this note"
+    click(page, 2, CLOCK)
+    assert timers(page)[2] == "0 s"                         # and not where it was
+
+
+def test_a_click_on_a_clock_leaves_the_note_in_the_box(drawer):
+    page = drawer.notes
+    click(page, 0, NOTE)
+    page.box.setText("something else")
+    for number in (0, 1):
+        click(page, number, CLOCK)
+        assert listed(page) == ["[first]", LONG, "last"]
+        assert page.box.text() == "something else" and page.box.hasFocus()
+    enter(page, "changed")
+    assert [note["text"] for note in AppSettings.get_sco_notes() if "started" in note] == [
+        "changed", LONG]
+
+
+@pytest.mark.parametrize("seconds,says", [
+    (-HOUR, "0 s"), (0.9, "0 s"), (59.9, "59 s"), (MINUTE, "1 min 00 s"),
+    (14 * MINUTE + 5, "14 min 05 s"), (HOUR - 1, "59 min 59 s"), (HOUR, "1 h 00 min"),
+    (DAY - 1, "23 h 59 min"), (DAY, "1 d 0 h"), (12 * DAY + 6 * HOUR, "12 d 6 h"),
+])
+def test_a_timer_at_every_age(seconds, says):
+    assert timer_text(seconds) == says
+
+
+def test_a_timer_is_smaller_than_its_note(qapp):
+    points, pixels = QFont("Segoe UI", 20), QFont("Segoe UI")
+    pixels.setPixelSize(20)
+    assert small(points).pointSizeF() == pytest.approx(18.4) and small(pixels).pixelSize() == 18
+
+
+def test_the_timers_are_drawn_again_only_while_the_tab_shows(drawer):
+    assert drawer.notes._seconds.isActive()
+    drawer.open_section("minerals")
+    settle()
+    assert not drawer.notes._seconds.isActive()             # a tablet asks for them itself
+
+
+@pytest.mark.parametrize("saved,left", [
+    ("{", []), ("7", []), ('{"a": 1}', []),
+    ('[1, null, "kept", {"started": 5}, {"text": 5}]', [{"text": "kept"}]),
+    ('[{"text": "a", "started": "x"}, {"text": "b", "started": 0}]',
+     [{"text": "a"}, {"text": "b"}]),
+    ('[{"text": "a", "started": NaN}, {"text": "b", "started": 1e300}]',
+     [{"text": "a"}, {"text": "b"}]),
+    ('[{"text": "a", "started": 5, "else": 1}]', [{"text": "a", "started": 5}]),
+])
+def test_what_cannot_be_read_is_left_out(tmp_profile, saved, left):
     AppSettings.settings().setValue(AppSettings.SCO_NOTES, saved)
-    assert AppSettings.get_sco_notes() == (["kept"] if "kept" in saved else [])
+    assert AppSettings.get_sco_notes() == left
 
 
 def test_a_backup_has_the_notes_and_smart_sync_does_not(tmp_profile):
@@ -193,7 +296,7 @@ def test_enter_gives_the_game_its_keyboard_back(qapp, tmp_profile, monkeypatch, 
     assert pump_until(lambda: given) and given == [77]
 
 
-def test_a_tablet_reads_and_writes_notes(drawer):
+def test_a_tablet_reads_and_writes_notes(drawer, clock):
     page = drawer.notes
 
     def parts():
@@ -215,11 +318,22 @@ def test_a_tablet_reads_and_writes_notes(drawer):
     assert [row.get("picked") for row in rows] == [None, True, None, None]
     assert not page.box.hasFocus()                          # nobody types on the PC
     assert apply_action(targets, {"path": rows[2]["cross"], "kind": "click"})
-    assert AppSettings.get_sco_notes() == ["from afar", "first", "last"]
+    assert kept() == ["from afar", "first", "last"]
+    page.box.setText("half typed")
+    targets, box, rows = parts()
+    assert (rows[0]["clockOn"], rows[0]["clockTip"]) == (False, "Add a timer for this note")
+    assert apply_action(targets, {"path": rows[0]["clock"], "kind": "click"})
+    targets, box, rows = parts()
+    assert rows[0]["clockOn"] and rows[0]["under"] == "0 s" and "under" not in rows[1]
+    assert box["text"] == "half typed"
+    clock.now += 5 * MINUTE
+    page.tick()                                             # as for a drawer that is closed
+    assert parts()[2][0]["under"] == "5 min 00 s"
     AppSettings.set_sco_notes([])
     empty = BlueprintDrawer()
     node = Snapshot(empty.colors).page_node(empty.notes)["kids"][1]
-    assert [(row["text"][0], "cross" in row) for row in node["items"]] == [("No notes yet.", False)]
+    assert [(row["text"][0], "cross" in row, "clock" in row) for row in node["items"]] == [
+        ("No notes yet.", False, False)]
     empty.deleteLater()
 
 
@@ -227,6 +341,7 @@ def test_a_note_shows_whole_at_any_width(drawer):
     """Qt keeps how tall a row was, so a long note was cut off when the tab first opened."""
     page, tree = drawer.notes, drawer.notes.list.tree
     enter(page, LINK)                                       # one word, longer than any line
+    page._on_clicked(tree.topLevelItem(0), CLOCK)
     lines = {}
     for width in (280, 340, 620, 300):
         drawer._panel.setFixedWidth(width)
@@ -237,7 +352,8 @@ def test_a_note_shows_whole_at_any_width(drawer):
             row = tree.visualRect(tree.model().index(number, NOTE))
             needs = metrics.boundingRect(
                 QRect(0, 0, row.width() - 15, 1 << 20), int(Qt.TextFlag.TextWrapAnywhere), text)
-            assert row.height() >= needs.height() and needs.width() <= row.width()
+            under = QFontMetrics(small(tree.font())).height() if text == LINK else 0
+            assert row.height() >= needs.height() + under and needs.width() <= row.width()
             lines.setdefault(text, []).append(row.height())
     assert lines["first"] == [lines["first"][0]] * 4
     assert lines[LONG][0] >= lines[LONG][1] > lines[LONG][2] < lines[LONG][3]
@@ -264,16 +380,19 @@ def drawn(page, number: int, column: int, color: str, state=QStyle.StateFlag.Sta
     for x in range(image.width()):
         for y in range(image.height()):
             dot = image.pixelColor(x, y)
-            if dot.alpha() > 128 and all(abs(a - b) < 12 for a, b in zip(
+            if dot.alpha() > 100 and all(abs(a - b) < 12 for a, b in zip(
                     dot.getRgb()[:3], want.getRgb()[:3])):
                 found |= QRect(x, y, 1, 1)
     return found
 
 
 @pytest.mark.parametrize("scale", [1, 2])
-def test_what_a_note_looks_like(drawer, monkeypatch, scale):
+def test_what_a_note_looks_like(drawer, clock, monkeypatch, scale):
     monkeypatch.setattr(sco_notes, "scale_of", lambda widget: scale)
     page, colors = drawer.notes, drawer.colors
+    AppSettings.set_sco_notes([
+        "first", {"text": LONG, "started": clock.now - 2 * HOUR}, "last"])
+    drawer.load_saved()
     page.list.tree.scheduleDelayedItemsLayout()
     settle()
     line, width = QFontMetrics(page.list.tree.font()).height(), page.list.tree.columnWidth(NOTE)
@@ -285,6 +404,22 @@ def test_what_a_note_looks_like(drawer, monkeypatch, scale):
     first = sco_notes.EDGES[0] * scale + line / 2           # the middle of its first line
     assert abs(bullet.center().y() - first) <= 1
     assert text.height() > line and width / 2 < text.right() < width
+    timer = drawn(page, 1, NOTE, colors.secondary)          # a smaller line under the last
+    assert abs(timer.left() - text.left()) <= 2 and timer.top() > text.bottom() - line / 2
+    assert timer.height() < line and drawn(page, 0, NOTE, colors.secondary).isNull()
+    for number, color, solid in ((0, colors.secondary, False), (1, colors.accent, True)):
+        face = drawn(page, number, CLOCK, color)
+        room = cell(page, number, CLOCK).rect()
+        for side in (face.width(), face.height()):
+            assert 0 <= side - CLOCK_SIZE * scale <= scale + 1
+        assert (face.center() - room.center()).manhattanLength() <= 2
+        seen = max(cell(page, number, CLOCK).pixelColor(x, face.center().y()).alpha()
+                   for x in range(room.width()))
+        assert (seen > 200) == solid                        # dim while it is off
+        up, down = (cell(page, number, CLOCK).pixelColor(
+            face.center().x(), face.center().y() + way * scale).alpha() for way in (-2, 3))
+        assert up > 50 and not down                         # its hands
+    assert not drawn(page, 0, CLOCK, colors.accent, QStyle.StateFlag.State_MouseOver).isNull()
     for state, color, other in (
             (QStyle.StateFlag.State_None, colors.secondary, colors.accent),
             (QStyle.StateFlag.State_MouseOver, colors.accent, colors.secondary)):
@@ -296,14 +431,13 @@ def test_what_a_note_looks_like(drawer, monkeypatch, scale):
         assert (cross.center() - room.center()).manhattanLength() <= 2
         assert drawn(page, 0, CROSS, other, state).isNull()
     assert drawn(page, 0, NOTE, colors.text, QStyle.StateFlag.State_MouseOver).isNull()
-    for column in (NOTE, CROSS):                            # the note in the box
+    for column in (NOTE, CLOCK, CROSS):                     # the note in the box
         for state, behind in ((QStyle.StateFlag.State_Selected, sco_notes.PICKED_ALPHA),
                               (QStyle.StateFlag.State_None, 0)):
             assert cell(page, 0, column, state).pixelColor(0, 0).alpha() == behind
     AppSettings.set_sco_notes([])
     drawer.load_saved()
     settle()
-    assert not drawn(page, 0, NOTE, colors.secondary).isNull()
-    for column in (NOTE, CROSS):                            # no bullet and no X for no note
+    for column in (NOTE, CLOCK, CROSS):                     # nothing but the line for no note
         assert drawn(page, 0, column, colors.accent, QStyle.StateFlag.State_MouseOver).isNull()
-    assert drawn(page, 0, CROSS, colors.secondary).isNull()
+        assert drawn(page, 0, column, colors.secondary).isNull() == (column != NOTE)

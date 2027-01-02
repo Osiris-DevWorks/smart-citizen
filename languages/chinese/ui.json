@@ -5282,6 +5282,14 @@
       "ht": "",
       "at": "移除这条笔记"
     },
+    "notes_timer_tip": {
+      "ht": "",
+      "at": "为这条笔记添加计时器"
+    },
+    "notes_started": {
+      "ht": "",
+      "at": "开始于 {when}"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "主控模式"

@@ -1121,7 +1121,8 @@
           let style = "";
           if (column === 0 && item.color) style += `color: ${item.color};`;
           if (column === 0 && item.bold) style += " font-weight: 700;";
-          if (text || column === 0) line.append(el("span", { class: "cell", style }, text));
+          const under = column === 0 && item.under ? el("small", {}, item.under) : null;
+          if (text || column === 0) line.append(el("span", { class: "cell", style }, text, under));
           const check = item.checks && item.checks[String(column)];
           if (check === undefined) return;
           const box = el("input", { type: "checkbox", ...act(tab, item.checkIds[String(column)], "check") });
@@ -1130,6 +1131,13 @@
           boxes.push(box);
         });
         line.append(...boxes);              // at the end of its row, as in the drawer
+        if (item.clock) {
+          line.append(el("button", { class: item.clockOn ? "clock lit" : "clock", type: "button",
+            title: item.clockTip, "aria-label": item.clockTip, "aria-pressed": String(item.clockOn),
+            ...act(tab, item.clock, "click") },
+          svg("svg", { viewBox: "0 0 24 24", "aria-hidden": "true" },
+            svg("circle", { cx: "12", cy: "12", r: "9" }), svg("path", { d: "M12 7v5l3.6 2.2" }))));
+        }
         if (item.cross) {
           line.append(el("button", { class: "cross", type: "button", title: item.crossTip,
             "aria-label": item.crossTip, ...act(tab, item.cross, "click") }, "✕"));
@@ -1152,6 +1160,7 @@
   }
 
   // Notes: what the box has after Enter or a tap is for the app to say, not what was typed.
+  // A tap on a clock leaves the box alone.
   const NOTES = "notes";
   function doneTyping() {
     for (const entry of typed.values()) clearTimeout(entry.timer);
@@ -1160,7 +1169,7 @@
   }
 
   page.addEventListener("click", (event) => {
-    if (event.target.closest(`[data-tab=${NOTES}]:not(input)`)) doneTyping();
+    if (event.target.closest(`[data-tab=${NOTES}]:not(input)`) && !event.target.closest(".clock")) doneTyping();
     const twist = event.target.closest("[data-toggle]");
     if (twist) {
       toggleRow(twist.dataset.toggle, twist.dataset.open === "1");

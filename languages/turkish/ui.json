@@ -5282,6 +5282,14 @@
       "ht": "",
       "at": "Bu notu kaldır"
     },
+    "notes_timer_tip": {
+      "ht": "",
+      "at": "Bu nota zamanlayıcı ekle"
+    },
+    "notes_started": {
+      "ht": "",
+      "at": "Başlangıç: {when}"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "Ana mod"

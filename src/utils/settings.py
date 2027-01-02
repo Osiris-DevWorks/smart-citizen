@@ -1076,9 +1076,10 @@ class AppSettings:
     # crafting_order.OrderLine dicts. User data, like owned_items, so a
     # backup's "unset" never empties it (PROFILE_DEFAULT_EXCLUDE_KEYS).
     SCO_ORDER = "sco/order"
-    # The SCO drawer's Notes (5.0.0): a JSON list of texts, the newest first. User data
-    # too, in a backup but never in Smart Sync, which keeps the newest whole list: a note
-    # written on another PC meanwhile would be gone.
+    # The SCO drawer's Notes (5.0.0): a JSON list, the newest first, of each note's text
+    # and when its timer was started. User data too, in a backup but never in Smart Sync,
+    # which keeps the newest whole list: a note written on another PC meanwhile would be
+    # gone.
     SCO_NOTES = "sco/notes"
     # How the Order tab shows ore volumes: "cscu" (as in game) or "scu".
     SCO_ORDER_VOLUME = "sco/order_volume"
@@ -2807,18 +2808,30 @@ class AppSettings:
         AppSettings.settings().sync()
 
     @staticmethod
-    def get_sco_notes() -> list[str]:
-        """The SCO drawer's notes, the newest first, [] when none or unreadable."""
+    def get_sco_notes() -> list[dict]:
+        """The SCO drawer's notes, the newest first, [] when none or unreadable. Each has
+        its ``text``, and one with a timer when that was ``started`` (seconds since the
+        epoch)."""
         import json
         raw = AppSettings.settings().value(AppSettings.SCO_NOTES, "", type=str)
         try:
             notes = json.loads(raw) if raw else []
         except (ValueError, TypeError):
             return []
-        return [note for note in notes if isinstance(note, str)] if isinstance(notes, list) else []
+        kept = []
+        for note in notes if isinstance(notes, list) else []:
+            if isinstance(note, str):           # one from before notes had timers
+                note = {"text": note}
+            if not isinstance(note, dict) or not isinstance(note.get("text"), str):
+                continue
+            kept.append({"text": note["text"]})
+            started = note.get("started")
+            if isinstance(started, (int, float)) and 0 < started < 1e11:    # no NaN either
+                kept[-1]["started"] = started
+        return kept
 
     @staticmethod
-    def set_sco_notes(notes: list[str]) -> None:
+    def set_sco_notes(notes: list[dict]) -> None:
         import json
         AppSettings.settings().setValue(AppSettings.SCO_NOTES, json.dumps(list(notes)))
         AppSettings.settings().sync()

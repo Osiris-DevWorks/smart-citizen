@@ -74,6 +74,9 @@ AT_BAR, AT_SIDE, AT_MAIN = "bar", "side", "main"
 AT_FOOT, AT_SLIM, AT_WIDE = "foot", "slim", "wide"
 # On the last column of a list's row that has an X there, which a click removes the row by.
 CROSS_ROLE = Qt.ItemDataRole.UserRole + 120
+# On the column before that one, where a click starts a timer or ends it: whether one runs.
+# And on the first one, the small line under the row's text.
+CLOCK_ROLE, UNDER_ROLE = Qt.ItemDataRole.UserRole + 121, Qt.ItemDataRole.UserRole + 122
 # On a line of a card that goes with the one above it: no thin line parts them.
 GOES_ON = "scoGoesOn"
 

@@ -5282,6 +5282,14 @@
       "ht": "",
       "at": "Remover esta nota"
     },
+    "notes_timer_tip": {
+      "ht": "",
+      "at": "Adicionar um cronômetro a esta nota"
+    },
+    "notes_started": {
+      "ht": "",
+      "at": "Iniciado em {when}"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "Modo mestre"

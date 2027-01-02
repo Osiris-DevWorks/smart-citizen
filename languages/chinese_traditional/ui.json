@@ -5282,6 +5282,14 @@
       "ht": "",
       "at": "移除這則筆記"
     },
+    "notes_timer_tip": {
+      "ht": "",
+      "at": "為這則筆記加上計時器"
+    },
+    "notes_started": {
+      "ht": "",
+      "at": "開始於 {when}"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "主控模式"

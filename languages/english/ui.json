@@ -5046,6 +5046,14 @@
       "ht": "Remove this note",
       "at": ""
     },
+    "notes_timer_tip": {
+      "ht": "Add a timer for this note",
+      "at": ""
+    },
+    "notes_started": {
+      "ht": "Started on {when}",
+      "at": ""
+    },
     "controls_master_mode": {
       "ht": "Master mode",
       "at": ""

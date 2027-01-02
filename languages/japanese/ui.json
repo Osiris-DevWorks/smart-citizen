@@ -5282,6 +5282,14 @@
       "ht": "",
       "at": "このメモを削除"
     },
+    "notes_timer_tip": {
+      "ht": "",
+      "at": "このメモにタイマーを追加"
+    },
+    "notes_started": {
+      "ht": "",
+      "at": "{when} に開始"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "マスターモード"

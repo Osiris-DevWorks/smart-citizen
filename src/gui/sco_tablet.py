@@ -46,7 +46,8 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.sco_cards import (
-    AT_MAIN, AT_SIDE, BARE, CROSS_ROLE, PC_ONLY, TABLET_PLACE, CardBox, FoldHeading, is_ruled,
+    AT_MAIN, AT_SIDE, BARE, CLOCK_ROLE, CROSS_ROLE, PC_ONLY, TABLET_PLACE, UNDER_ROLE, CardBox,
+    FoldHeading, is_ruled,
 )
 from src.gui.sco_cockpit import FOOT, Cockpit
 from src.gui.sco_icons import ICONS, SolidPath, svg_path
@@ -432,6 +433,12 @@ class Snapshot:
                 check_ids[str(column)] = self.name_cell(item, tree, column)
         if checks:
             node["checks"], node["checkIds"] = checks, check_ids
+        if item.data(0, UNDER_ROLE):
+            node["under"] = item.data(0, UNDER_ROLE)
+        if item.data(columns - 2, CLOCK_ROLE) is not None:
+            node["clock"] = self.name_cell(item, tree, columns - 2)
+            node["clockOn"] = item.data(columns - 2, CLOCK_ROLE)
+            node["clockTip"] = item.toolTip(columns - 2)
         if item.data(columns - 1, CROSS_ROLE):
             node["cross"] = self.name_cell(item, tree, columns - 1)
             node["crossTip"] = item.toolTip(columns - 1)

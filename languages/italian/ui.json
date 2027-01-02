@@ -5282,6 +5282,14 @@
       "ht": "",
       "at": "Rimuovi questa nota"
     },
+    "notes_timer_tip": {
+      "ht": "",
+      "at": "Aggiungi un timer a questa nota"
+    },
+    "notes_started": {
+      "ht": "",
+      "at": "Avviato il {when}"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "Modalità master"

@@ -229,13 +229,19 @@ input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); 
   margin-top: -1px; clip-path: inset(1px 0 0 0); }
 .found > .tree > .kids { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: 26px; }
 .found > .tree > .kids .twist.none, .col > .list .kids .twist.none { display: none; }
-/* Notes: a bullet before each, and its X after it. */
+/* Notes: a bullet before each, its timer under it, and its clock and its X after it. */
 .notes .twist { display: none; }
 .notes .cell { position: relative; padding-left: 18px; }
 .notes .item:has(> .cross) > .cell::before { content: ""; position: absolute; left: 3px; top: calc(8px + .55em);
   width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
 .notes .item:not(:has(> .cross)) { color: var(--secondary); }
-.tree .cross { flex: 0 0 44px; height: 44px; border: 0; background: none; color: var(--secondary); font-size: 18px; padding: 0; }
+.notes small { display: block; color: var(--secondary); font-size: .82em; }
+.tree .cross, .tree .clock { flex: 0 0 44px; height: 44px; border: 0; background: none; color: var(--secondary); font-size: 18px; padding: 0; }
+.tree .clock svg { width: 20px; height: 20px; display: block; margin: auto; opacity: .5; fill: none; stroke: currentColor;
+  stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.tree .clock.lit { color: var(--accent); }
+.tree .clock.lit svg { opacity: 1; }
+.tree .clock + .cross { margin-left: -8px; }
 /* Under headings, which are rows like them. */
 .tree.headed .item:not(.heading) { padding-left: 14px; }
 /* Cards beside each other: Minerals' groups, what Item Search found, and the clocks' regions. */
