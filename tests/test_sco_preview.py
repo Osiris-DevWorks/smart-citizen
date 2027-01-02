@@ -13,18 +13,19 @@ from PyQt6.QtWidgets import QApplication, QLabel, QScrollArea
 
 from src.gui import sco_preview
 from src.gui.overlay_tab import OverlayTab
-from src.gui.overlay_tab_widgets import BigPicture, ScreenPicture, watch_name
+from src.gui.overlay_tab_widgets import BigPicture, ScreenPicture
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     ALERT_COLOR, LAYOUTS_TAB, MINERALS, SAMPLE_SIGNATURE, SECTION_ICONS, BlueprintDrawer,
-    OverlayColors, panel_alpha,
+    DrawerSize, OverlayColors, panel_alpha,
 )
-from src.gui.sco_preview import FLIGHT, PictureDrawer
+from src.gui.sco_cards import ROW
+from src.gui.sco_preview import EARNED, FLIGHT, PictureDrawer
 from src.gui.sco_telemetry import STATUS_LIVE
 from src.models.string_model import StringEntry
 from src.utils import i18n
 from src.utils.blueprint_meta import BlueprintItem
-from src.utils.mining_catalog import CraftingIndex, MineralInfo
+from src.utils.mining_catalog import GEMS, CraftingIndex, MineralInfo
 from src.utils.mining_signatures import ORE_SIGNATURES, decode_signature
 from src.utils.sco_scan_area import DEFAULT_AREA
 from src.utils.settings import AppSettings
@@ -53,10 +54,11 @@ def windows_font(qapp):
 
 
 def fill(drawer) -> None:
-    """What a drawer lists, by the names the scanner knows."""
+    """What a drawer lists, the ores by the names the scanner knows."""
     drawer.set_items(BLUEPRINTS, {"Coda Pistol"})
-    drawer.set_catalog({watch_name(ore): MineralInfo(watch_name(ore), "Common", ("Yela",))
-                        for ore in ORE_SIGNATURES}, CraftingIndex())
+    names = {ore.title() for ore in ORE_SIGNATURES}.union(*GEMS.values())
+    drawer.set_catalog({name: MineralInfo(name, "Common", ("Yela",)) for name in names},
+                       CraftingIndex())
 
 
 @pytest.fixture
@@ -72,9 +74,10 @@ def lent(qapp, monkeypatch):
 
 def set_up(drawer, *tabs, **changed) -> None:
     drawer.set_up(**{**dict(
-        tabs=tabs, position="middle_right", colors=OverlayColors.for_theme("scle"), decoder=True,
-        in_tab=True, undocked=False, watched=(), alerts=("glow",), telemetry=True,
-        controls=True), **changed})
+        tabs=tabs, position="middle_right", size=DrawerSize(),
+        colors=OverlayColors.for_theme("scle"), decoder=True, in_tab=True,
+        undocked=False, watched=(), alerts=("glow",), telemetry=True, controls=True),
+        **changed})
 
 
 def on_the_game(*painted) -> QImage:
@@ -120,6 +123,7 @@ class TestThePaintedDrawer:
         real.last_scan.show_scan(SAMPLE_SIGNATURE, matches, True)
         real.last_scan.show()
         real.set_telemetry(STATUS_LIVE, FLIGHT)
+        real.earnings.show_earnings(STATUS_LIVE, EARNED)
         real.set_sections(LIVING)
         set_up(lent, *LIVING, colors=colors, watched={"quantainium"})
         differ = {}
@@ -301,6 +305,41 @@ class TestThePicture:
         tab.show()
         assert len(asked) == 4
 
+    def test_a_change_in_the_drawer_paints_it_once_and_only_where_it_shows(self, tab):
+        """The drawer's Settings tab (5.0.0). Each tick there painted it, 0.3 s of the game's
+        overlay standing still, with nobody looking."""
+        tab.show()
+        tab._build_picture_drawer()
+        painted, paint = [], tab._picture.show_settings
+        tab._picture.show_settings = lambda **now: painted.append(now["theme"]) or paint(**now)
+        for look in ("rsi", "drake"):
+            AppSettings.set_sco_theme(look)
+            tab.refresh_settings()
+        assert painted == [] and tab._theme_combo.currentData() == "drake"
+        tab._picture_later.timeout.emit()                   # still running: a change came since
+        assert painted == []
+        tab._picture_later.stop()
+        tab._draw_late_picture()
+        assert painted == ["drake"]
+        tab.hide()
+        AppSettings.set_sco_theme("odw")
+        tab.refresh_settings()
+        tab._picture_later.stop()
+        tab._draw_late_picture()
+        assert painted == ["drake"]                         # nobody sees it
+        tab.show()
+        assert painted == ["drake", "odw"]
+        tab.showMinimized()
+        AppSettings.set_sco_theme("light")
+        tab.refresh_settings()
+        tab._picture_later.stop()
+        tab._draw_late_picture()
+        assert painted == ["drake", "odw"] and tab._picture_later.isActive()     # looks again
+        tab.showNormal()
+        tab._picture_later.stop()
+        tab._draw_late_picture()
+        assert painted == ["drake", "odw", "light"]
+
     def test_a_click_opens_it_larger_and_another_closes_it(self, tab, monkeypatch):
         tab.show()
         self.click(tab._picture)
@@ -321,6 +360,7 @@ class TestThePicture:
     def test_a_click_off_the_larger_one_only_closes_it(self, tab, monkeypatch):
         """What is there is not clicked, or a feature could go off by it."""
         tab.show()
+        self.pump()                                         # the rows go to their places
         self.click(tab._picture)
         large, check = tab._big_picture, tab._checks[AppSettings.SCO_DRAWER]
         window, beside = tab.window().windowHandle(), check.mapTo(tab.window(), QPoint(8, 8))
@@ -472,8 +512,11 @@ class TestThePicture:
         assert picture._small(real).width() == round(340 * ratio)
 
     @pytest.mark.parametrize("in_tab", [False, True])
-    def test_minerals_drawn_by_hand_looks_like_the_real_one(self, windows_font, in_tab):
-        """Until there is a real drawer to paint it. Only the arrows are told apart."""
+    def test_minerals_drawn_by_hand_looks_like_the_real_one(self, windows_font, monkeypatch,
+                                                            in_tab):
+        """Until there is a real drawer to paint it, with a scroll bar where that has one."""
+        screen = 1080 if in_tab else 1300
+        monkeypatch.setattr(PictureDrawer, "SCREEN", QSize(1920, screen))
         picture = ScreenPicture(largest=ScreenPicture.SCREEN_WIDTH)
         picture.set_width(ScreenPicture.SCREEN_WIDTH)
         images = []
@@ -485,20 +528,29 @@ class TestThePicture:
                                   area=DEFAULT_AREA, tabs=(MINERALS, "crafting"), decoder=True,
                                   drawer=True, theme="scle", on_hud=not in_tab, in_tab=in_tab,
                                   watched={"gold"}, alerts=("glow",))
-            images.append(on_the_game(picture._real_drawer("right", 1080)))
+            images.append(on_the_game(picture._real_drawer("right", screen)))
+        tree = picture.real._mineral_tree
+        assert bool(tree.verticalScrollBar().maximum()) == in_tab
         far = told_apart(*images)
         assert far < images[0].sizeInBytes() / 200
+        # The boxes and the scroll bar are where that has them.
+        view = tree.viewport()
+        top = view.mapTo(picture.real._panel, QPoint()).y()
+        for y in range(top, top + view.height()):
+            line = QRect(22 + 285, y, 45, 1)
+            assert told_apart(*(image.copy(line) for image in images)) <= 4 * 6, y
         # The tick at Gold is drawn too: the box at the end of its row, past the tabs.
         picture.real = None
-        row, accent = sorted(ORE_SIGNATURES).index("gold"), OverlayColors.for_theme("scle").accent
+        accent = OverlayColors.for_theme("scle").accent
+        row = 1 + sorted(ORE_SIGNATURES).index("gold")          # under its heading
         for watched in ((), ("gold",)):
             picture.show_settings(position="middle_right", opacity=100, size="medium",
                                   area=DEFAULT_AREA, tabs=(MINERALS, "crafting"), decoder=True,
                                   drawer=True, theme="scle", watched=watched)
-            shown = on_the_game(picture._real_drawer("right", 1080))
-            # Under the Scan and Resolver sub-tabs (5.0.0).
-            under = picture._sub_tabs.height() + picture._sub_tab_gap.spacing()
-            box = shown.pixelColor(22 + 311, 70 + under + row * 16 + 8)
+            shown = on_the_game(picture._real_drawer("right", 1300))
+            # Under the sub-tabs, the search and the scan decoder's card. Beside its mark.
+            under = 11 + picture._sub_tabs.height() + 8 + 24 + 8 + 32 + 8 + 4
+            box = shown.pixelColor(22 + 311, under + row * ROW + ROW // 2 - 3)
             assert (box == QColor(accent)) == bool(watched)
 
 

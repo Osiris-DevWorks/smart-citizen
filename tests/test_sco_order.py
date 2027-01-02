@@ -270,21 +270,21 @@ def test_count_buttons_and_remove(section):
 def test_new_order_needs_a_second_click(section):
     section.add(RIFLE)
     section._save_name.setText("mining run")
-    section._new_btn.click()
-    assert section.lines() and section._new_btn.text() == tr("sco.order_new_confirm")
+    section.new_button.click()
+    assert section.lines() and section.new_button.text() == tr("sco.order_new_confirm")
     assert section._status.text() == tr("sco.order_new_note")
-    section._new_btn.click()
+    section.new_button.click()
     assert section.lines() == [] and AppSettings.get_sco_order() == []
-    assert section._new_btn.text() == tr("sco.order_new")
+    assert section.new_button.text() == tr("sco.order_new")
     assert section._save_name.text() == "" and section._status_note == ""
 
 
 def test_new_order_note_goes_when_the_click_times_out(section):
     section.add(RIFLE)
-    section._new_btn.click()
+    section.new_button.click()
     section._new_timer.timeout.emit()
     assert section.lines() and section._status_note == ""
-    assert section._new_btn.text() == tr("sco.order_new")
+    assert section.new_button.text() == tr("sco.order_new")
 
 
 def test_new_order_confirm_is_never_wider_than_the_button():

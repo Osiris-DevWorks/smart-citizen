@@ -251,7 +251,8 @@ class TestPicker:
         ship.open_picker()
         popup = ship._popup
         assert popup.isVisible() and popup.tree.tab == "ship"
-        assert popup._title.text() == tr("sco.readings_title", tab=tr("overlay.drawer_ship"))
+        assert popup.picks.title.text() == tr(
+            "sco.readings_title", tab=tr("overlay.drawer_ship"))
         popup.tree._items["ship.levels.boost"].setCheckState(0, Qt.CheckState.Unchecked)
         assert got == [frozenset({"ship.levels.boost"})]
         assert ship.hidden_readings == {"ship.levels.boost"}

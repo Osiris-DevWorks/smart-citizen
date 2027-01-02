@@ -14,7 +14,7 @@ from lxml import etree as ET
 
 from src.utils import dcb_file, dcb_items
 from src.utils.dcb_file import DcbFile, DcbFormatError, INT32, LOCALE, STRING
-from src.utils.dcb_items import dump_items, load_items, read_items
+from src.utils.dcb_items import dump_items, item_name_keys, load_items, read_items
 from src.utils.i18n import tr
 from tests.dcb_builder import (
     NULL_GUID, NULL_POINTER, DcbBuilder, add_item, attachable, item_database,
@@ -165,6 +165,19 @@ class TestSavedItems:
         path = tmp_path / "item_database.json"
         path.write_text(dump_items(self.ITEMS), encoding="utf-8")
         assert load_items(path) == {k: v for k, v in self.ITEMS.items() if v}
+
+    def test_each_items_internal_name_leads_to_the_key_of_its_name(self, tmp_path):
+        path = tmp_path / "item_database.json"
+        assert item_name_keys(path) == {}, "no list yet"
+        items = {name: f'<EntityClassDefinition.{name} __ref="{A}"><SAttachableComponentParams>'
+                       f'<AttachDef Type="Cooler"><Localization Name="@{key}" Description="@d"/>'
+                       f"</AttachDef></SAttachableComponentParams></EntityClassDefinition.{name}>"
+                 for name, key in (("COOL_One", "item_NameCOOL_One"), ("Odd", "LOC_PLACEHOLDER"))}
+        path.write_text(dump_items({**items, "bare": f'<EntityClassDefinition.B __ref="{A}"/>'}),
+                        encoding="utf-8")
+        assert item_name_keys(path) == {"cool_one": "item_NameCOOL_One"}
+        path.write_bytes(b"[]")
+        assert item_name_keys(path) == {}, "and a damaged one is none"
 
     def test_two_extractions_save_the_same_bytes(self):
         assert dump_items(self.ITEMS) == dump_items(dict(reversed(self.ITEMS.items())))

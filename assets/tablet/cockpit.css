@@ -13,7 +13,7 @@
 .line.shares { flex-basis: 0px; }
 .lying .line > .panel { grid-column: span var(--places); }
 .panel { display: flex; flex-direction: column; gap: 10px; padding: 10px 14px 14px; overflow: hidden;
-  border: 1px solid var(--edge); border-radius: 10px; background: var(--soft); }
+  border: 1px solid transparent; border-radius: 10px; background: var(--card); }
 .panel > h2 { margin: 0; display: flex; justify-content: space-between; align-items: baseline; gap: 10px;
   color: var(--accent); font: var(--heading-style, normal) var(--heading-weight, 700)
   calc(16px * var(--heading-scale, 1))/1.2 var(--heading-font, "Segoe UI"), "Segoe UI", system-ui, sans-serif; }
@@ -126,6 +126,7 @@
 button:focus-visible { outline: 3px solid var(--text); outline-offset: 2px; }
 .icon { width: 26px; height: 26px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.8;
   stroke-linecap: round; stroke-linejoin: round; }
+.icon.solid { fill: currentColor; stroke: none; }
 .keys { flex: 1; display: grid; gap: 8px; grid-auto-rows: minmax(58px, 1fr);
   grid-template-columns: repeat(auto-fit, minmax(max(92px, var(--longest) + 20px), 1fr)); }
 .keys > .key { height: 100%; max-height: 132px; align-self: center; display: grid; place-content: center;
