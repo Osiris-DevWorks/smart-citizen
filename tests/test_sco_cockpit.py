@@ -498,7 +498,7 @@ class TestThePages:
     def test_the_strip(self, drawer):
         strip = cockpit(feed(drawer)).strip("flight")
         title = {"text": "Cutlass Black", "small": "", "white": True,
-                 "logo": "/sco_logos/drake.png", "size": [187, 76]}
+                 "logo": "/sco_logos/drake.png", "size": [187, 76], "light": ""}
         assert strip["title"] == title
         # The logo says the maker, so the name does not.
         named = cockpit(feed(drawer, replace(SHIP, name="Drake Cutlass Black")))
@@ -971,6 +971,34 @@ class TestTheTabletsPage:
         assert asked["mining"] == ("off:mining", None) and lit == ["mining"]
         asked, lit = modes("combat")
         assert asked["combat"] == ("combat", "flight") and lit == ["combat"]
+
+    @pytest.mark.parametrize("light", [False, True])
+    def test_mirais_logo_on_a_light_theme_is_one_of_its_own(self, engine, drawer, light):
+        """Drawn in one dark color, as the white ones are, it lost the white characters in its sign.
+        On the tablet and in the overlay."""
+        ship = replace(SHIP, name="Mirai Fury", class_name="MISC_Fury")
+        strip = cockpit(feed(drawer, ship)).strip("flight")
+        [title, *_modes] = js(
+            engine, f"cockpit.strip({json.dumps(strip)}, tap, {json.dumps(light)})")
+        [logo] = [node["attrs"] for node in kids(title) if node["tag"] == "img"]
+        assert (logo["src"], logo["class"]) == (
+            ("/sco_logos/mirai_light.png", "") if light else ("/sco_logos/mirai.png", "white"))
+        # The overlay, from its file.
+        node = Cockpit(drawer, True, sco_overlay._picture_file).strip("flight")
+        look = pages.Look(OverlayColors.for_theme("light" if light else "dark"), 8)
+        over = pages.Strip(look, {**node, "modes": [], "tools": []}, False)
+        over.put(QRectF(0, 0, 600, over.height(600)))
+
+        def paint(painter):
+            painter.fillRect(0, 0, 600, 600, look.background)
+            over.paint(painter, None)
+
+        wide, tall = over._logo_room()
+        picture = _drawn(600, paint)
+        seen = [picture.pixelColor(x, y) for x in range(int(wide)) for y in range(int(tall))]
+        assert any(color.red() > 200 and color.green() < 60 for color in seen)      # the sign
+        plain = [color.lightness() for color in seen if color.saturation() < 30]
+        assert min(plain) < 60 and max(plain) > 240         # dark and white, whichever is which
 
     def test_a_logo_has_its_room_before_it_is_there(self, engine, drawer):
         """It came a moment after the ship, and the modes beside it moved."""

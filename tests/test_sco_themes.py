@@ -73,7 +73,8 @@ class TestCatalogue:
         assert ids[len(sco_themes.MAKER_THEMES):] == [
             "banu", "gatac", "greycat", "greys", "mirai", "vanduul"]
         files = {path.name for path in (REPO / sco_themes.LOGOS_DIR).glob("*.png")}
-        assert files == {logo.file for logo in sco_themes.MAKER_LOGOS}
+        assert files == {file for logo in sco_themes.MAKER_LOGOS
+                         for file in (logo.file, logo.light) if file}
 
     @pytest.mark.parametrize("name, class_name, said, logo", [
         ("MISC Prospector", "MISC_Prospector", "Prospector", "misc"),
