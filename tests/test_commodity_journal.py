@@ -373,6 +373,8 @@ class TestCraftItemCondensing:
         assert h("crafting/vehiclegear/powerplant") == "Power Plants"
         assert h("crafting/vehiclegear/cooler") == "Coolers"
         assert h("crafting/vehiclegear/refuelling/nozzle") == "Refuel Nozzles"
+        # The ore pods and some mining modules sit right in the folder.
+        assert h("vehiclegear") == "Vehicle Gear"
         # Unknown category falls back to a title-cased last segment.
         assert h("crafting/vehiclegear/somethingnew") == "Somethingnew"
 
@@ -397,6 +399,17 @@ class TestCraftItemCondensing:
             "Power Plants: 1 items",
             "Quantum Drives: 3 items (S1-S3)",
         ]
+
+    def test_condense_never_names_the_templates_folder(self, gen_module):
+        """In game the materials' descriptions read "Chiron (Explorer
+        $Templates)". Four guns or more in the folder are counted."""
+        items = [
+            ("fpsgear/armour/$templates/explorer", "Chiron Backpack Purgatory Camo"),
+            ("fpsgear/armour/medic", "Chiron Core Purgatory Camo"),
+            *(("fpsgear/weapons/$templates", f"Gun {letter}") for letter in "ABCD"),
+        ]
+        out = gen_module._condense_crafted_items(items)
+        assert out == ["Chiron (Explorer)", "Chiron (Medic Armour)", "Weapons (4 types)"]
 
 
 class TestCompendiumLocations:

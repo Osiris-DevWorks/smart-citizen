@@ -6696,8 +6696,9 @@ def _discover_commodity_loc_pairs(
 
 
 # Friendly labels for the raw DataForge blueprint category paths (the fallback
-# grouped-component lines). Keyed on the trailing path segment (after any
-# ``vehiclegear/`` prefix), so ``vehiclegear/powerplant`` → "Power Plants".
+# grouped-component lines). Keyed on the trailing path segment, so
+# ``vehiclegear/powerplant`` → "Power Plants" and a blueprint right in
+# ``vehiclegear`` (the ore pods, some mining modules) → "Vehicle Gear".
 # Unknown segments fall back to a title-cased version of the last segment.
 _CRAFT_CATEGORY_LABELS: dict[str, str] = {
     "powerplant": "Power Plants",
@@ -6710,6 +6711,7 @@ _CRAFT_CATEGORY_LABELS: dict[str, str] = {
     "refuelling": "Refuel Nozzles",
     "scanner": "Scanners",
     "qed": "Quantum Enforcement Devices",
+    "vehiclegear": "Vehicle Gear",
 }
 
 
@@ -6720,7 +6722,7 @@ def _humanize_craft_category(cat: str) -> str:
     → "Refuel Nozzles". Unknown categories title-case their last segment so the
     output is always readable rather than a raw slash path.
     """
-    parts = [p for p in cat.split("/") if p and p != "vehiclegear"]
+    parts = [p for p in cat.split("/") if p]
     if not parts:
         return cat
     label = _CRAFT_CATEGORY_LABELS.get(parts[-1].lower())
@@ -6835,6 +6837,7 @@ def _condense_crafted_items(items_list: list[tuple[str, str]]) -> list[str]:
     qd_sizes: list[int] = []
     for cat in sorted(by_cat.keys()):
         names = sorted(set(by_cat[cat]))
+        cat = _shown_category(cat, "")
         parts = cat.split("/")
         if "ammo" in cat:
             if len(parts) > 2:
@@ -6851,12 +6854,14 @@ def _condense_crafted_items(items_list: list[tuple[str, str]]) -> list[str]:
             if len(base_names) <= 3:
                 lines.append(", ".join(sorted(base_names)))
             else:
-                weapon_type = parts[-1].title()
+                weapon_type = parts[-1].title().removesuffix("s")   # the folder "weapons" itself
                 lines.append(f"{weapon_type}s (" + _t("{count} types", count=len(base_names)) + ")")
             continue
         if "armour" in cat:
             weight = parts[-1].title() if len(parts) > 2 else ""
             armour_type = parts[-2].title() if len(parts) > 2 else _t("Armour")
+            if _is_template(armour_type):
+                armour_type = weight   # "Chiron (Explorer)", not "(Explorer $Templates)"
             set_names = set()
             for n in names:
                 m2 = re.match(r'^([\w-]+(?:\s[\w-]+)?)\s+(?:Arms|Core|Legs|Helmet|Backpack|Suit|Armor)', n)
@@ -7051,9 +7056,9 @@ def _lookup_commodity_locations(mineral_locations: dict, display: str,
 # the NDB-26, NDB-28 and NDB-30 repeaters (crafting/vehiclegear/weapons/
 # $templates/ballistic) and the Novian crossbows (crafting/fpsgear/weapons/
 # $templates), so the Order search could not find them. A template blueprint
-# is kept when a blueprint reward pool hands it out (what missions reward)
+# is shown when a blueprint reward pool hands it out (what missions reward)
 # or it makes an item in the app's limited-time event list
-# (blueprint_meta.MANUAL_BLUEPRINT_ITEMS).
+# (blueprint_meta.MANUAL_BLUEPRINT_ITEMS), under _shown_category's category.
 _KEPT_TEMPLATE_ITEMS = frozenset(name.casefold() for name, _type in MANUAL_BLUEPRINT_ITEMS)
 
 
@@ -7085,11 +7090,21 @@ def _rewarded_blueprint_refs(
     return refs
 
 
-def _left_out_template(category: str, item_name: str, kept: set[tuple[str, str]]) -> bool:
-    """True for a blueprint in a ``$templates`` folder that is not in
-    *kept* (``(category, item)`` pairs), which the crafting search and the
-    Order tab skip."""
-    return _is_template(category) and (category, item_name) not in kept
+def _shown_category(category: str, stem: str) -> str:
+    """The category path the crafting search and the Order tab show a
+    blueprint under: its own folder, but never ``$templates`` itself.
+
+    A gun right in ``fpsgear/weapons/$templates`` goes by the kind in its
+    file name (``bp_craft_utfl_crossbow_ballistic_01``: crossbow), which is
+    what CIG names the other gun folders after; anything else right in a
+    ``$templates`` folder goes by the folder above it."""
+    folder, _, last = category.rpartition("/")
+    if not _is_template(last):
+        return category
+    words = stem.split("_")   # bp, craft, maker, kind, ...
+    if folder == "fpsgear/weapons" and len(words) > 3:
+        return f"{folder}/{words[3]}"
+    return folder
 
 
 def _build_crafting_order(
@@ -7097,8 +7112,8 @@ def _build_crafting_order(
     uuid_names: dict[str, str],
     stat_names: dict[str, tuple[str, str]],
     loc_index: dict[str, str],
+    shown: dict[tuple[str, str], str],
     entity_names: dict[str, str] | None = None,
-    kept_templates: set[tuple[str, str]] | None = None,
 ) -> dict:
     """The SCO Order tab's half of ``crafting_index.json``.
 
@@ -7108,7 +7123,9 @@ def _build_crafting_order(
     ``materials`` keys), "u": "scu"|"unit", "q": amount, "min": lowest
     quality, "m": [[stat key, curve index]], "g": pick index}``. Curves are
     shared by index to keep the file small. A same-named variant with the
-    same recipe (one per paint, say) is left out.
+    same recipe (one per paint, say) is left out, and so is a blueprint
+    whose ``(category, item)`` is not in *shown*, which holds the category
+    path each goes under.
 
     Every other blueprint is kept, whatever its materials. A material no
     carryable names is keyed by its uuid: ``item:<uuid>`` for an item cost
@@ -7127,7 +7144,8 @@ def _build_crafting_order(
     mnames: dict[str, str] = {}
     unknown = 0
     for key, category, item_name, facts in order_records:
-        if _left_out_template(category, item_name, kept_templates or set()):
+        shown_category = shown.get((category, item_name))
+        if shown_category is None:
             continue
         slots = []
         for raw in facts["slots"]:
@@ -7160,7 +7178,7 @@ def _build_crafting_order(
             if "g" in raw:
                 slot["g"] = raw["g"]
             slots.append(slot)
-        entry = {"k": key, "n": item_name, "c": _humanize_craft_category(category),
+        entry = {"k": key, "n": item_name, "c": _humanize_craft_category(shown_category),
                  "s": slots, "p": facts["picks"]}
         same = json.dumps([entry["c"], slots, entry["p"]], sort_keys=True)
         if same in seen[item_name.casefold()]:
@@ -7174,10 +7192,12 @@ def _build_crafting_order(
             "mnames": dict(sorted(mnames.items()))}
 
 
-def _looks_like_loc_key(name: str) -> bool:
-    """A name the loc did not resolve: _render_scitem_lookups keeps the key
-    itself (``item_NameMXOX_...``) when base.ini has no text for it."""
-    return not name or name.startswith("@") or name.lower().startswith("item_name")
+def _is_no_name(name: str) -> bool:
+    """A name the loc did not resolve (_render_scitem_lookups keeps the key
+    itself, ``item_NameMXOX_...``, when base.ini has no text for it), or the
+    game's own placeholder text (the Javelin's cooler)."""
+    return (not name or name.startswith("@") or name.lower().startswith("item_name")
+            or _is_placeholder_text(name))
 
 
 def _crafted_item_name(
@@ -7197,11 +7217,11 @@ def _crafted_item_name(
     for elem in root.iter():
         if _poly_type(elem) == "CraftingProcess_Creation":
             name = entity_names.get(elem.get("entityClass", ""), "")
-            if not _looks_like_loc_key(name):
+            if not _is_no_name(name):
                 return name, True
             break
     name = entity_names_by_filename.get(stem.lower(), "")
-    if not _looks_like_loc_key(name):
+    if not _is_no_name(name):
         return _strip_cig_size_prefix(name), True
     return stem, False
 
@@ -7252,10 +7272,14 @@ def scan_crafting_blueprints(
     order_records: list[tuple[str, str, str, dict]] = []
     # Blueprints whose item has no name (the entity and its file both
     # missed), logged so a tester's log shows why an item's search fails.
+    # The search and the Order tab show one only when a reward pool hands it
+    # out: the others are parts the game has neither named nor given anyone
+    # (the Pioneer's cooler), and read as a code name.
     unnamed: list[str] = []
     entity_names_by_filename = entity_names_by_filename or {}
-    # Template blueprints a player can get, (category, item) pairs.
-    kept_templates: set[tuple[str, str]] = set()
+    # What the search and the Order tab show: each (category, item) pair with
+    # the category path it goes under.
+    shown: dict[tuple[str, str], str] = {}
     rewarded_refs = _rewarded_blueprint_refs(
         (records_dir / "crafting" if records_dir is not None else bp_dir.parent.parent)
         / "blueprintrewards",
@@ -7276,9 +7300,10 @@ def scan_crafting_blueprints(
                                               entity_names_by_filename)
         if not named:
             unnamed.append(xml_file.stem)
-        if _is_template(category) and (root.get("__ref", "") in rewarded_refs
-                                       or item_name.casefold() in _KEPT_TEMPLATE_ITEMS):
-            kept_templates.add((category, item_name))
+        known = (item_name.casefold() in _KEPT_TEMPLATE_ITEMS if _is_template(category)
+                 else named)
+        if known or root.get("__ref", "") in rewarded_refs:
+            shown[(category, item_name)] = _shown_category(category, xml_file.stem)
         material_uids = _blueprint_material_uids(root)
         for uid in material_uids:
             if uid and uid != "00000000-0000-0000-0000-000000000000":
@@ -7290,8 +7315,8 @@ def scan_crafting_blueprints(
                 order_records.append((xml_file.stem.lower(), category, item_name, facts))
     logger.info(f"Found {len(resource_uuids)} unique resource UUIDs in blueprints")
     if unnamed:
-        logger.info(f"Crafting: {len(unnamed)} blueprints with no item name, shown by file name, "
-                    f"e.g. {', '.join(unnamed[:5])}")
+        logger.info(f"Crafting: {len(unnamed)} blueprints with no item name, left out of the "
+                    f"search unless a reward gives them, e.g. {', '.join(unnamed[:5])}")
 
     # Step 2: Resolve UUIDs to commodity names via carryables
     uuid_names = _build_uuid_to_commodity(resource_uuids, carryables_dir, xml_path_index=xml_path_index, records_dir=records_dir)
@@ -7327,8 +7352,8 @@ def scan_crafting_blueprints(
             }, key=lambda n: (len(n), n))   # shortest first; ties by name, not hash order
             crafting_index[commodity] = {
                 "names": names,
-                "items": sorted({(_humanize_craft_category(cat), item) for cat, item in pairs_
-                                 if not _left_out_template(cat, item, kept_templates)}),
+                "items": sorted({(_humanize_craft_category(shown[pair]), pair[1])
+                                 for pair in pairs_ if pair in shown}),
             }
 
     if crafting_order is not None:
@@ -7338,7 +7363,7 @@ def scan_crafting_blueprints(
         stat_names = _crafted_property_names(props_dir, loc_index, xml_path_index, records_dir)
         crafting_order.update(
             _build_crafting_order(order_records, uuid_names, stat_names, loc_index,
-                                  entity_names, kept_templates))
+                                  shown, entity_names))
 
     logger.info(
         f"Crafting: {len(commodity_items)} commodities discovered from blueprints; "
