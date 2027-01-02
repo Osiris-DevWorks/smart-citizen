@@ -97,6 +97,24 @@ def _blueprint(slots: str, count: int) -> str:
     )
 
 
+def _with_ref(blueprint: str, ref: str) -> str:
+    return blueprint.replace(
+        '__type="CraftingBlueprintRecord"', f'__type="CraftingBlueprintRecord" __ref="{ref}"', 1
+    )
+
+
+def _reward(records: Path, ref: str) -> None:
+    """A reward pool that hands out the blueprint *ref*."""
+    pools = records / "crafting" / "blueprintrewards" / "pools"
+    pools.mkdir(parents=True)
+    (pools / "bp_rewards_test.xml").write_text(
+        '<BlueprintPoolRecord.bp_rewards_test __ref="bbbbbbbb-0000-0000-0000-000000000001">'
+        f'<blueprintRewards><BlueprintReward blueprintRecord="{ref}"/>'
+        "</blueprintRewards></BlueprintPoolRecord.bp_rewards_test>",
+        encoding="utf-8",
+    )
+
+
 FRAME = _slot(
     "@crafting_ui_slotname_frame",
     "FRAME",
@@ -262,11 +280,25 @@ class TestGeneratorSlots:
             _index, order = _scan(gen, records, entity_names=names, by_filename=by_file)
         by_key = {bp["k"]: bp["n"] for bp in order["blueprints"]}
         assert by_key["bp_craft_test_rifle"] == "NDB-30 Repeater"
-        # Neither found: the file name, and the log says so.
-        assert by_key["bp_craft_test_armor"] == "test_armor"
+        # Neither found: nothing to show it by, and the log says so.
+        assert "bp_craft_test_armor" not in by_key
         assert (
             "1 blueprints with no item name" in caplog.text and "bp_craft_test_armor" in caplog.text
         )
+
+    def test_an_unnamed_blueprint_is_shown_only_when_a_mission_rewards_it(self, gen, records):
+        """The overlay listed cool_s04_cnou_pioneer, two radars and the
+        Javelin's cooler, whose name is the game's own placeholder text:
+        parts the game neither names nor gives anyone. One a mission rewards
+        still shows, by its file name."""
+        weapons = records / "crafting" / "blueprints" / "crafting" / "fpsgear" / "weapons"
+        armor = weapons / "bp_craft_test_armor.xml"
+        ref = "aaaaaaaa-0000-0000-0000-000000000003"
+        armor.write_text(_with_ref(armor.read_text(encoding="utf-8"), ref), encoding="utf-8")
+        _reward(records, ref)
+        index, order = _scan(gen, records, entity_names={OUTPUT: "<= PLACEHOLDER =>"})
+        assert [bp["n"] for bp in order["blueprints"]] == ["test_armor"]
+        assert index["tungsten"]["items"] == [("Weapons", "test_armor")]
 
     def test_an_event_blueprint_in_templates_is_kept(self, gen, records):
         """Amr's NDB report: CIG files the NDB-26/28/30 repeaters' blueprints
@@ -291,52 +323,49 @@ class TestGeneratorSlots:
         names = {bp["n"] for bp in order["blueprints"]}
         assert "NDB-30 Repeater" in names
         assert "Base Template Gun" not in names
-        tungsten_items = {item for _cat, item in index["tungsten"]["items"]}
-        assert "NDB-30 Repeater" in tungsten_items
+        tungsten_items = {item: cat for cat, item in index["tungsten"]["items"]}
+        assert tungsten_items["NDB-30 Repeater"] == "Ballistic"
         assert "Base Template Gun" not in tungsten_items
 
     def test_a_rewarded_blueprint_in_templates_is_kept(self, gen, records):
         """Amr's Novian crossbow report: missions reward the crossbows, whose
         blueprints sit in fpsgear/weapons/$templates, so the Blueprint list
         showed them and the Order tab did not. A template a reward pool hands
-        out is kept; one no pool names is still left out."""
+        out is kept, as a Crossbow and not as "$Templates"; one no pool names
+        is still left out."""
         bp_root = records / "crafting" / "blueprints" / "crafting"
         tpl = bp_root / "fpsgear" / "weapons" / "$templates"
         tpl.mkdir(parents=True)
         rifle = (bp_root / "fpsgear" / "weapons" / "bp_craft_test_rifle.xml").read_text(
             encoding="utf-8"
         )
-
-        def with_ref(ref):
-            return rifle.replace(
-                '__type="CraftingBlueprintRecord"',
-                f'__type="CraftingBlueprintRecord" __ref="{ref}"',
-                1,
-            )
-
         bow_ref = "aaaaaaaa-0000-0000-0000-000000000001"
         (tpl / "bp_craft_utfl_crossbow_ballistic_01.xml").write_text(
-            with_ref(bow_ref), encoding="utf-8"
+            _with_ref(rifle, bow_ref), encoding="utf-8"
         )
         (tpl / "bp_craft_test_base.xml").write_text(
-            with_ref("aaaaaaaa-0000-0000-0000-000000000002"), encoding="utf-8"
+            _with_ref(rifle, "aaaaaaaa-0000-0000-0000-000000000002"), encoding="utf-8"
         )
-        pools = records / "crafting" / "blueprintrewards" / "pools"
-        pools.mkdir(parents=True)
-        (pools / "bp_rewards_test.xml").write_text(
-            '<BlueprintPoolRecord.bp_rewards_test __ref="bbbbbbbb-0000-0000-0000-000000000001">'
-            f'<blueprintRewards><BlueprintReward blueprintRecord="{bow_ref}"/>'
-            "</blueprintRewards></BlueprintPoolRecord.bp_rewards_test>",
-            encoding="utf-8",
-        )
+        _reward(records, bow_ref)
         by_file = {"utfl_crossbow_ballistic_01": "Novian Crossbow", "test_base": "Base Gun"}
         index, order = _scan(
             gen, records, entity_names={OUTPUT: "item_NameUnresolved"}, by_filename=by_file
         )
-        names = {bp["n"] for bp in order["blueprints"]}
-        assert "Novian Crossbow" in names and "Base Gun" not in names
-        tungsten_items = {item for _cat, item in index["tungsten"]["items"]}
-        assert "Novian Crossbow" in tungsten_items and "Base Gun" not in tungsten_items
+        names = {bp["n"]: bp["c"] for bp in order["blueprints"]}
+        assert names["Novian Crossbow"] == "Crossbow" and "Base Gun" not in names
+        tungsten_items = {item: cat for cat, item in index["tungsten"]["items"]}
+        assert tungsten_items["Novian Crossbow"] == "Crossbow" and "Base Gun" not in tungsten_items
+
+    @pytest.mark.parametrize(
+        "category, stem, shown",
+        [
+            ("fpsgear/weapons/$templates", "bp_craft_apar_hmg_ballistic_01", "fpsgear/weapons/hmg"),
+            ("fpsgear/weapons/$templates", "bp_craft_crossbow", "fpsgear/weapons"),
+            ("vehiclegear/cooler/$templates", "bp_craft_cool_aegs_s01", "vehiclegear/cooler"),
+        ],
+    )
+    def test_no_template_shows_under_the_templates_folder(self, gen, category, stem, shown):
+        assert gen._shown_category(category, stem) == shown
 
     def test_the_kept_templates_follow_the_event_list(self, gen):
         from src.utils.blueprint_meta import MANUAL_BLUEPRINT_ITEMS
