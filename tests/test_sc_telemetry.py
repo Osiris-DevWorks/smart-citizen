@@ -93,6 +93,20 @@ class TestDecodeFrame:
         assert game.ping_ms == pytest.approx(35.0) and game.server_fps == pytest.approx(30.0)
         assert game.shard == "pub_euw1b_123"
 
+    @pytest.mark.parametrize("law, places, shown", [
+        ("Microtech", ["StantonStar", "Stanton4", "Stanton4a"], "The law"),     # on its moon
+        ("Microtech", ["StantonStar", "RR_HUR_L3"], ""),                        # left behind
+        ("Microtech", ["StantonSolarSystem"], ""),                              # in deep space
+        ("Microtech", [], "The law"),                                           # place not known
+        ("UEE", ["StantonStar", "RR_HUR_L3"], "The law"),
+    ])
+    def test_a_planets_law_goes_once_the_player_has_left_it(self, law, places, shown):
+        """The game can go on sending it until the next login."""
+        location = b"".join(enc_bytes(1, enc_str(1, place)) for place in places) \
+            + enc_bytes(2, enc_str(1, law) + enc_str(2, "The law"))
+        frame = decode_frame(enc_bytes(6, enc_bytes(2, enc_bytes(6, location))))
+        assert frame.player.jurisdiction == shown
+
     def test_missing_optional_fields_read_as_none(self):
         ship = decode_frame(enc_bytes(3, enc_bytes(2, enc_str(1, "Aurora")))).ship
         assert ship.name == "Aurora"
