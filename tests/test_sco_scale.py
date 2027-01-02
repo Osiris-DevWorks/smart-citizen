@@ -19,18 +19,20 @@ import types
 from pathlib import Path
 
 import pytest
+from PyQt6 import sip
 from PyQt6.QtCore import QDateTime, QEvent, QObject, QPoint, QRect, QSize, Qt
 from PyQt6.QtGui import QColor
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import (
-    QApplication, QBoxLayout, QCheckBox, QFrame, QHBoxLayout, QLabel, QLayout, QLineEdit,
-    QListWidgetItem, QPushButton, QScrollArea, QSizePolicy, QTreeWidget, QTreeWidgetItem,
-    QVBoxLayout, QWidget,
+    QAbstractItemView, QApplication, QBoxLayout, QCheckBox, QComboBox, QFrame, QHBoxLayout,
+    QLabel, QLayout, QLineEdit, QListView, QListWidget, QListWidgetItem, QPushButton,
+    QScrollArea, QSizePolicy, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from src.gui import sco_scale as ss
 from src.gui import sco_telemetry as gt
 from src.gui.overlay_tab import OverlayTab
+from src.gui.sco_cards import lay_low
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE, DETACHED_MIN_SIZE
 from src.gui.sco_slots import TICK_HEIGHT, StepSlider
@@ -484,6 +486,27 @@ def test_set_sizes_and_layouts_grow_and_come_back(qapp):
     margins = row.contentsMargins()
     assert (light.width(), light.height()) == (12, 12) and row.spacing() == 3
     assert (margins.left(), margins.top(), margins.right(), margins.bottom()) == (4, 5, 6, 7)
+    page.deleteLater()
+
+
+def test_a_drop_downs_own_list_is_laid_out_on_linux_too(qapp, monkeypatch):
+    """PyQt there refuses a protected call on a list that Qt made, and the reviews run there."""
+    asked = []
+
+    def as_on_linux(view):
+        if not sip.ispycreated(view):
+            raise RuntimeError("no access to protected functions")
+        asked.append(view)
+
+    for kind in (QAbstractItemView, QListView, QListWidget):       # each has one of its own
+        monkeypatch.setattr(kind, "scheduleDelayedItemsLayout", as_on_linux)
+    page = QWidget()
+    combo, mine = QComboBox(page), QListWidget(page)
+    assert not sip.ispycreated(combo.view())
+    for lay_out in (lambda: ss.scale_widgets(page, 2.0), lambda: lay_low(page, True)):
+        asked.clear()
+        lay_out()
+        assert asked == [mine]
     page.deleteLater()
 
 
