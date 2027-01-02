@@ -2317,6 +2317,41 @@ def test_closing_after_a_click_in_game_hands_focus_back(qapp, monkeypatch, slot_
     assert not slot_errors
 
 
+def test_closing_a_tab_in_game_never_brings_smart_citizen_up(qapp, monkeypatch, slot_errors):
+    """A tab opened with Smart Citizen in front and closed in game, where
+    Windows names the app's main window as the one in front at the click
+    (#847, measured, after a message box that came and went in the
+    background): focus goes to the game."""
+    from PyQt6.QtWidgets import QWidget
+    from src.gui import sco_overlay
+
+    main_window = QWidget()
+    main_window.show()
+    smart_citizen, game = int(main_window.winId()), 0x15057C
+    focus = {"window": smart_citizen}
+    monkeypatch.setattr(sco_overlay, "foreground_window", lambda: focus["window"])
+    handed = []
+    monkeypatch.setattr(sco_overlay, "give_focus_back", _recording(handed))
+    monkeypatch.setattr(sco_overlay, "_mouse_button_held", lambda: False)
+    overlay, _fake = _overlay_with_fake_hotkey()
+    overlay.start()
+    drawer = overlay.drawer
+    monkeypatch.setattr(drawer, "isActiveWindow", lambda: True)
+    try:
+        for window_in_front in (smart_citizen, game):           # opened there, closed in game
+            focus["window"] = window_in_front
+            _native(drawer, sco_overlay.WM_MOUSEMOVE)
+            focus["window"] = smart_citizen
+            _native(drawer, sco_overlay.WM_MOUSEACTIVATE)
+            drawer.open_section("minerals")
+        assert not drawer.is_open() and handed == [game]
+    finally:
+        overlay.stop()
+        main_window.hide()
+        main_window.deleteLater()
+    assert not slot_errors
+
+
 def test_the_hotkey_takes_the_noted_window_when_the_drawer_is_in_front(qapp, monkeypatch,
                                                                        slot_errors):
     """A hand-back Windows refused leaves the closed drawer in front, so the
