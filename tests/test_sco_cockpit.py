@@ -439,20 +439,26 @@ class TestThePages:
         drawer.set_hidden_readings({reading_id("ship", "quantum", row[0]) for row in rows})
         assert panel() == [["Engage quantum"]] and panel(False) == []
 
-    def test_the_last_scans(self, drawer):
+    def test_the_last_scan(self, drawer):
+        """What it is and no more, and its panel stands out for a target mineral."""
+        def panel() -> tuple:
+            first = cockpit(drawer).page("mining")["lines"][0]["panels"][0]
+            return first["look"], texts_of(first)
+
         feed(drawer)
-        assert "Nothing scanned yet" in texts_of(cockpit(drawer).page("mining"))
+        assert panel() == ("", ["Nothing scanned yet"])
         drawer.set_scan_decoder(False)
-        assert "Last scan" not in texts_of(cockpit(drawer).page("mining"))
-        drawer.note_scan(3170, decode_signature(3170), False)
-        drawer.note_scan(7740, decode_signature(7740), True)
-        drawer.note_scan(7740, decode_signature(7740), True)    # the same one again
-        drawer.note_scan(77, [], False)                         # nothing any deposit has
-        page = cockpit(drawer).page("mining")
-        assert part(page, t="figure")["text"] == "2 × Tungsten"
-        assert part(page, t="figure")["name"] == "Signature 7,740, one of your target minerals"
-        assert part(page, name="Where it is found")["text"] == "Yela, Daymar"
-        assert part(page, name="Before that")["text"] == "1 × Quantainium"
+        assert panel()[1][0] == "Mining"                        # the controls are first
+        drawer.note_scan(decode_signature(3170), False)
+        assert panel() == ("", ["1 × Quantainium"])
+        drawer.note_scan(decode_signature(7740), True)
+        assert panel() == ("target", ["2 × Tungsten"])
+        drawer.note_scan_watched(False)                         # no target any more
+        assert panel() == ("", ["2 × Tungsten"])
+        drawer.note_scan([], False)                             # nothing any deposit has
+        assert panel() == ("", ["Unidentified"])
+        i18n.set_language("german")
+        assert panel() == ("", ["Unbekannt"])                   # and not in the old language
 
     def test_on_foot(self, drawer):
         made = cockpit(feed(drawer, None, WALKING))
@@ -472,17 +478,13 @@ class TestThePages:
 
     def test_a_number_that_fits_several_things_is_no_headline(self, drawer):
         """12,000 filled the page with one big sentence."""
-        drawer.note_scan(12_000, decode_signature(12_000), False)
+        drawer.note_scan(decode_signature(12_000), False)
         page = cockpit(feed(drawer, SHIP, doing("mining"))).page("mining")
         assert [part["name"] for part in walk(page) if part.get("t") == "figure"] == []
         read = [(part["text"], part["look"]) for part in walk(page) if part.get("t") == "words"]
-        assert read[:4] == [
+        assert read[:3] == [
             ("6 × Salvage", "mid"), ("3 × ROC Mineable (surface only)", "mid"),
-            ("4 × FPS Mineable (surface only)", "mid"), ("Signature 12,000", "hint")]
-        drawer.note_scan(3170, decode_signature(3170), False)
-        page = cockpit(drawer).page("mining")
-        assert part(page, name="Before that")["text"] == (
-            "6 × Salvage, 3 × ROC Mineable (surface only), 4 × FPS Mineable (surface only)")
+            ("4 × FPS Mineable (surface only)", "mid")]
 
     def test_a_frame_that_one_tab_has_and_the_other_not_yet(self, drawer):
         """The drawer's tabs get each one in turn. A page goes by its own tab's."""
@@ -677,7 +679,7 @@ class TestThePages:
         english = json.loads((REPO / "languages/english/ui.json").read_text(encoding="utf-8"))
         wanted = [name for name in english["sco"] if name.startswith("cockpit_")]
         wanted += [f"section_{name}" for name in PAGES]
-        assert len(wanted) > 50
+        assert len(wanted) > 45
         for name in wanted:
             leaf = ui["sco"][name]
             text = leaf.get("ht") or leaf.get("at")
@@ -1060,6 +1062,42 @@ class TestTheTabletsPage:
 
         assert classes(True, False, True) == ["panel half", "panel", "panel half"]
         assert classes(True, True, True) == ["panel half", "panel half", "panel"]
+
+    @pytest.mark.parametrize("value, texts", [(7740, 1), (12_000, 3)])
+    def test_the_panel_of_a_target_mineral_is_green(self, engine, drawer, page_of, value, texts):
+        """On a tablet and in the overlay: its edge, its ground and each of its texts."""
+        feed(drawer)
+        grounds = []
+        for watched in (False, True):
+            drawer.note_scan(decode_signature(value), watched)
+            drawn = js(engine, f"cockpit.page({json.dumps(cockpit(drawer).page('mining'))}, tap)")
+            first = next(node for node in kids(drawn) if node["tag"] == "section")
+            assert first["attrs"]["class"].split() == ["panel", *["target"] * watched]
+            page = page_of("mining", 360, 700)
+            panel, look = page.canvas._part.kids[0], page.canvas._look
+            picture = page.canvas.grab().toImage()
+            ratio = picture.width() / page.canvas.width()
+
+            def colors(box) -> set:
+                return {picture.pixelColor(x, y).name()
+                        for x in range(round(box.left() * ratio), round(box.right() * ratio))
+                        for y in range(round(box.top() * ratio), round(box.bottom() * ratio))}
+
+            edge = QRectF(panel.at.center().x(), panel.at.top(), 4, 2)
+            assert (colors(edge) == {look.ok.name()}) is watched
+            [written] = [part.kids for part in panel.kids]
+            assert len(written) == texts
+            for text in written:
+                assert (look.ok.name() in colors(text.at)) is watched
+                assert (look.text.name() in colors(text.at)) is not watched
+            [ground] = colors(QRectF(panel.at.right() - 7, panel.at.center().y(), 2, 2))
+            grounds.append(QColor(ground).green() - QColor(ground).red())
+        assert grounds[1] > grounds[0] + 10
+        style = (TABLET / "cockpit.css").read_text(encoding="utf-8")
+        [rule] = re.findall(r"^\.panel\.target \{([^}]*)\}", style, re.MULTILINE)
+        assert "border-color: var(--ok);" in rule and "background: var(--target);" in rule
+        assert ".panel.target :is(.big, .mid) { color: var(--ok); }" in style
+        assert (TABLET / "tablet.css").read_text(encoding="utf-8").count("--target: ") == 2
 
     def test_of_an_odd_number_the_one_with_the_most_keys_has_a_line(self, engine, drawer):
         """Upright. Fire settings makes more of it than Weapons, the last one."""
@@ -2894,6 +2932,14 @@ FOR_GOOD = {
 
 
 class TestTheDrawer:
+    def test_a_scan_shows_before_the_next_frame(self, advanced):
+        feed(advanced, SHIP, doing("mining"))
+        advanced.open_section("mining")
+        card = advanced._cockpit["mining"].canvas
+        for value, text in ((3170, "1 × Quantainium"), (7740, "2 × Tungsten")):
+            advanced.note_scan(decode_signature(value), False)
+            assert text in texts_of(card._part.kids[0].node)
+
     @pytest.mark.parametrize("own_window", [False, True])
     @pytest.mark.parametrize("name", PAGES)
     def test_the_feed_ends_with_a_page_open(self, advanced, slot_errors, name, own_window):
@@ -4292,7 +4338,7 @@ class TestATablet:
         tablet.view._timer.stop()                           # the reading twice a second
         feed(drawer, replace(SHIP, speed=300.0))
         assert pump_until(lambda: "300" in texts_of(tablet.look()["flight"]), 2.0)
-        drawer.note_scan(7740, decode_signature(7740), False)
+        drawer.note_scan(decode_signature(7740), False)
         assert pump_until(lambda: "2 × Tungsten" in texts_of(tablet.look("mining")["mining"]), 2.0)
 
     def test_it_hears_that_a_page_changed_for_good(self, tablet):

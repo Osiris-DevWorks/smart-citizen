@@ -5434,26 +5434,6 @@
       "ht": "",
       "at": "Enfriando"
     },
-    "cockpit_last_scan": {
-      "ht": "",
-      "at": "Último escaneo"
-    },
-    "cockpit_signature": {
-      "ht": "",
-      "at": "Firma {value}"
-    },
-    "cockpit_signature_target": {
-      "ht": "",
-      "at": "Firma {value}, uno de tus minerales objetivo"
-    },
-    "cockpit_found": {
-      "ht": "",
-      "at": "Dónde se encuentra"
-    },
-    "cockpit_before": {
-      "ht": "",
-      "at": "Antes de eso"
-    },
     "cockpit_no_scan": {
       "ht": "",
       "at": "Nada escaneado todavía"

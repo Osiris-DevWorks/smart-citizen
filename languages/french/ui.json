@@ -5434,26 +5434,6 @@
       "ht": "",
       "at": "Refroidissement"
     },
-    "cockpit_last_scan": {
-      "ht": "",
-      "at": "Dernier scan"
-    },
-    "cockpit_signature": {
-      "ht": "",
-      "at": "Signature {value}"
-    },
-    "cockpit_signature_target": {
-      "ht": "",
-      "at": "Signature {value}, l'un de vos minéraux cibles"
-    },
-    "cockpit_found": {
-      "ht": "",
-      "at": "Où le trouver"
-    },
-    "cockpit_before": {
-      "ht": "",
-      "at": "Juste avant"
-    },
     "cockpit_no_scan": {
       "ht": "",
       "at": "Rien de scanné pour l'instant"

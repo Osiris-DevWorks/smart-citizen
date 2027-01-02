@@ -5434,26 +5434,6 @@
       "ht": "",
       "at": "Raffreddamento"
     },
-    "cockpit_last_scan": {
-      "ht": "",
-      "at": "Ultima scansione"
-    },
-    "cockpit_signature": {
-      "ht": "",
-      "at": "Firma {value}"
-    },
-    "cockpit_signature_target": {
-      "ht": "",
-      "at": "Firma {value}, uno dei tuoi minerali bersaglio"
-    },
-    "cockpit_found": {
-      "ht": "",
-      "at": "Dove si trova"
-    },
-    "cockpit_before": {
-      "ht": "",
-      "at": "Prima di questa"
-    },
     "cockpit_no_scan": {
       "ht": "",
       "at": "Ancora nessuna scansione"

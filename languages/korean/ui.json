@@ -5434,26 +5434,6 @@
       "ht": "",
       "at": "냉각 중"
     },
-    "cockpit_last_scan": {
-      "ht": "",
-      "at": "마지막 스캔"
-    },
-    "cockpit_signature": {
-      "ht": "",
-      "at": "신호 {value}"
-    },
-    "cockpit_signature_target": {
-      "ht": "",
-      "at": "신호 {value}, 대상 광물 중 하나"
-    },
-    "cockpit_found": {
-      "ht": "",
-      "at": "발견 장소"
-    },
-    "cockpit_before": {
-      "ht": "",
-      "at": "그 전"
-    },
     "cockpit_no_scan": {
       "ht": "",
       "at": "아직 스캔한 것이 없음"

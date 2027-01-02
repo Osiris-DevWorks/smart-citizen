@@ -5198,26 +5198,6 @@
       "ht": "Cooling down",
       "at": ""
     },
-    "cockpit_last_scan": {
-      "ht": "Last scan",
-      "at": ""
-    },
-    "cockpit_signature": {
-      "ht": "Signature {value}",
-      "at": ""
-    },
-    "cockpit_signature_target": {
-      "ht": "Signature {value}, one of your target minerals",
-      "at": ""
-    },
-    "cockpit_found": {
-      "ht": "Where it is found",
-      "at": ""
-    },
-    "cockpit_before": {
-      "ht": "Before that",
-      "at": ""
-    },
     "cockpit_no_scan": {
       "ht": "Nothing scanned yet",
       "at": ""

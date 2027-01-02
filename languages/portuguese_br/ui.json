@@ -5434,26 +5434,6 @@
       "ht": "",
       "at": "Resfriando"
     },
-    "cockpit_last_scan": {
-      "ht": "",
-      "at": "Último escaneamento"
-    },
-    "cockpit_signature": {
-      "ht": "",
-      "at": "Assinatura {value}"
-    },
-    "cockpit_signature_target": {
-      "ht": "",
-      "at": "Assinatura {value}, um dos seus minerais-alvo"
-    },
-    "cockpit_found": {
-      "ht": "",
-      "at": "Onde é encontrado"
-    },
-    "cockpit_before": {
-      "ht": "",
-      "at": "Antes disso"
-    },
     "cockpit_no_scan": {
       "ht": "",
       "at": "Nada escaneado ainda"

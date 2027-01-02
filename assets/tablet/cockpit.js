@@ -114,7 +114,7 @@ var Cockpit = (el, svg) => {
       el("b", { class: part.look }, part.text)),
     figure: (part) => el("div", { class: "figure" },
       el("div", { class: "big" }, part.text, part.unit ? el("small", {}, part.unit) : null),
-      el("p", { class: "hint" }, part.name)),
+      part.name ? el("p", { class: "hint" }, part.name) : null),
     gauge: (part) => el("div", { class: part.look ? `gauge ${part.look}` : "gauge" }, el("span", {}, part.name),
       el("i", {}, el("i", { style: `width: ${part.level * 100}%` })), el("b", {}, part.text)),
     // As many side by side as go, or no more than part.across.
@@ -155,7 +155,8 @@ var Cockpit = (el, svg) => {
   function panel(one) {
     const head = one.title ? el("h2", {}, one.title, one.aside ? el("span", {}, one.aside) : null) : null;
     const kind = one.half && one !== alone ? "panel half" : "panel";
-    return el("section", { class: one.late ? `${kind} late` : kind, style: `--places: ${places(one).length}` },
+    return el("section", { class: [kind, one.late ? "late" : "", one.look].filter((name) => name).join(" "),
+      style: `--places: ${places(one).length}` },
       head, ...drawn(one.kids));
   }
 

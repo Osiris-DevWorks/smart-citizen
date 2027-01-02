@@ -54,7 +54,6 @@ import sys
 import time
 import wave
 from array import array
-from collections import deque
 from ctypes import wintypes
 from dataclasses import dataclass
 from datetime import datetime
@@ -1806,8 +1805,8 @@ class BlueprintDrawer(QWidget):
         self._handle.drag_dropped.connect(self._on_tab_dropped)
         self._colors = colors
 
-        # The scan decoder's last results, for the tablet view's Mining page.
-        self.scans: deque[Scan] = deque(maxlen=2)
+        # The scan decoder's last result, for the cockpit's Mining page.
+        self.scan: Optional[Scan] = None
         self._minerals: dict[str, MineralInfo] = {}
         self._crafting = CraftingIndex()
         self._mineral_by_material: dict[str, MineralInfo] = {}
@@ -2962,18 +2961,25 @@ class BlueprintDrawer(QWidget):
         self.draw_cockpit()
         self.fed.emit()
 
-    def note_scan(self, value: int, matches: list[SignatureMatch], watched: bool) -> None:
-        """The scan decoder read *value*: kept if it stands for something,
-        with where that is found when it can be one mineral alone."""
-        if not matches or (self.scans and self.scans[-1].value == value):
-            return
-        kinds = {match.kind for match in matches}
-        places = next((info.locations for name, info in self._minerals.items()
-                       if kinds == {ore_key(name)}), ())
-        self.scans.append(Scan(value, tuple(format_matches(matches).splitlines()), watched,
-                               tuple(places)))
-        self.draw_cockpit()
-        self.fed.emit()
+    def note_scan(self, matches: list[SignatureMatch], watched: bool) -> None:
+        """The scan decoder read a number. One that stands for nothing it knows shows too,
+        or the rock before would be taken for this one."""
+        self._set_scan(Scan(tuple(matches), watched))
+
+    def note_scan_watched(self, watched: bool) -> None:
+        """Whether the last result is a target mineral, as the player picks others."""
+        if self.scan is not None:
+            self._set_scan(self.scan._replace(watched=watched))
+
+    def scan_lines(self) -> list[str]:
+        """The last result, in the language that is set now."""
+        return format_matches(list(self.scan.matches)).splitlines() if self.scan else []
+
+    def _set_scan(self, scan: Scan) -> None:
+        if scan != self.scan:
+            self.scan = scan
+            self.draw_cockpit()
+            self.fed.emit()
 
     def set_tagged_names(self, tagged: dict) -> None:
         """Each item's live name with its Tag Builder tag, ``{bare name:
@@ -3989,6 +3995,7 @@ class ScoOverlay(QObject):
         if self._on_hud:
             self.label.set_watched(watched)
         self.drawer.last_scan.set_watched(watched)
+        self.drawer.note_scan_watched(watched)
 
     def _is_watched(self, matches: list[SignatureMatch]) -> bool:
         return any(m.kind in self._watched for m in matches)
@@ -4492,7 +4499,7 @@ class ScoOverlay(QObject):
             self.label.show_text(format_matches(matches), anchor, watched)
         if fresh:
             self.drawer.last_scan.show_scan(value, matches, watched)
-            self.drawer.note_scan(value, matches, watched)
+            self.drawer.note_scan(matches, watched)
         if watched and fresh:
             if self._on_hud:
                 self.label.flash()

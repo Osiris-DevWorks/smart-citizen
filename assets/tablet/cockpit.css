@@ -32,6 +32,9 @@
 .hint { color: var(--secondary); }
 .big + .hint { margin-top: 6px; }
 .mid { font-size: 21px; font-weight: 700; line-height: 1.2; }
+/* A target mineral on the scanner. The second line is inside, so that nothing moves. */
+.panel.target { border-color: var(--ok); box-shadow: inset 0 0 0 1px var(--ok); background: var(--target); }
+.panel.target :is(.big, .mid) { color: var(--ok); }
 .fact { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
 .fact > span, .choice > span, .gauge > span { color: var(--secondary); }
 .fact > b { max-width: 75%; min-width: min-content; font-size: 20px; line-height: 1.2; text-align: right;

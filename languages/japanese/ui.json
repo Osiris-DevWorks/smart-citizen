@@ -5434,26 +5434,6 @@
       "ht": "",
       "at": "クールダウン中"
     },
-    "cockpit_last_scan": {
-      "ht": "",
-      "at": "直近のスキャン"
-    },
-    "cockpit_signature": {
-      "ht": "",
-      "at": "シグネチャー {value}"
-    },
-    "cockpit_signature_target": {
-      "ht": "",
-      "at": "シグネチャー {value}、対象の鉱物です"
-    },
-    "cockpit_found": {
-      "ht": "",
-      "at": "見つかる場所"
-    },
-    "cockpit_before": {
-      "ht": "",
-      "at": "その前"
-    },
     "cockpit_no_scan": {
       "ht": "",
       "at": "まだスキャンがありません"

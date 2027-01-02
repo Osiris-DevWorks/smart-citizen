@@ -5434,26 +5434,6 @@
       "ht": "",
       "at": "Abkühlung"
     },
-    "cockpit_last_scan": {
-      "ht": "",
-      "at": "Letzter Scan"
-    },
-    "cockpit_signature": {
-      "ht": "",
-      "at": "Signatur {value}"
-    },
-    "cockpit_signature_target": {
-      "ht": "",
-      "at": "Signatur {value}, eines deiner Zielmineralien"
-    },
-    "cockpit_found": {
-      "ht": "",
-      "at": "Fundorte"
-    },
-    "cockpit_before": {
-      "ht": "",
-      "at": "Davor"
-    },
     "cockpit_no_scan": {
       "ht": "",
       "at": "Noch nichts gescannt"

@@ -5434,26 +5434,6 @@
       "ht": "",
       "at": "冷却中"
     },
-    "cockpit_last_scan": {
-      "ht": "",
-      "at": "上次扫描"
-    },
-    "cockpit_signature": {
-      "ht": "",
-      "at": "信号 {value}"
-    },
-    "cockpit_signature_target": {
-      "ht": "",
-      "at": "信号 {value}，你的目标矿物之一"
-    },
-    "cockpit_found": {
-      "ht": "",
-      "at": "分布地点"
-    },
-    "cockpit_before": {
-      "ht": "",
-      "at": "再上一次"
-    },
     "cockpit_no_scan": {
       "ht": "",
       "at": "尚未扫描"

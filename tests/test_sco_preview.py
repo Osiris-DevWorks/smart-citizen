@@ -116,7 +116,7 @@ class TestThePaintedDrawer:
         real.set_position("middle_right")
         real.set_controls_allowed(True, False)
         real.set_watched({"quantainium"})
-        real.note_scan(SAMPLE_SIGNATURE, matches, True)
+        real.note_scan(matches, True)
         real.last_scan.show_scan(SAMPLE_SIGNATURE, matches, True)
         real.last_scan.show()
         real.set_telemetry(STATUS_LIVE, FLIGHT)
