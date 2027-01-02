@@ -526,6 +526,8 @@ GENERATOR_READ_SUBPATHS = (
     "ammoparams/vehicle",
     "ammoparams/fps",
     "reputation/rewards/missionrewards_reputation",
+    "reputation/rewards/factionreprewardvalues",         # REPUTATION_REWARD_FOLDERS
+    "reputation/rewards/guildreprewardvalues",
     "reputation/standings",                              # standings lookup (tier names)
     "contracts/contractgenerator",                       # scan_contract_generators
     "contracts/contracttemplates",                       # template fallback in scan_contract_generators
