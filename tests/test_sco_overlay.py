@@ -2974,6 +2974,7 @@ def test_the_finder_says_it_is_loading_then_why_it_has_nothing(qapp):
 
 
 def test_a_match_expands_to_the_shops_that_sell_it(qapp):
+    from src.utils.uex_shops import ShopLocation
     drawer = BlueprintDrawer()
     drawer.set_shop_data(_shop_data())
     assert "uexcorp.space" in drawer._finder_source.text()
@@ -2999,6 +3000,10 @@ def test_a_match_expands_to_the_shops_that_sell_it(qapp):
     assert parts_of(only) == (None, LEAD) and parts_of(only.child(1)) == (None, GROUP)
     assert parts_of(only.child(1).child(0)) == (
         ("Levski", "Conscientious Objects", "4,600 aUEC", ""), "")
+    # UEX has no name for one shop but its place's, which the row says once.
+    levski = only.child(1).child(0)
+    drawer._set_shop_parts(levski, ShopLocation("Levski", "Levski", "Delamar", "Nyx", 4600, 0))
+    assert parts_of(levski)[0] == ("Levski", "", "4,600 aUEC", "")
 
 
 def _ship_data():
