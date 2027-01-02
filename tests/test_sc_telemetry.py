@@ -93,6 +93,23 @@ class TestDecodeFrame:
         assert game.ping_ms == pytest.approx(35.0) and game.server_fps == pytest.approx(30.0)
         assert game.shard == "pub_euw1b_123"
 
+    @pytest.mark.parametrize("sent, shown", [
+        (("Stanton System", "Stanton", "MIC-L1 Shallow Frontier Station"),
+         ("Stanton", "MIC-L1 Shallow Frontier Station")),
+        (("Pyro System", "Pyro", "Ruin Station"), ("Pyro", "Ruin Station")),
+        (("Nyx System", "Nyx", "Levski"), ("Nyx", "Levski")),
+        (("Sistema Stanton", "Stanton", "Hurston"), ("Stanton", "Hurston")),
+        (("Stanton System", "Hurston", "Lorville"), ("Stanton", "Hurston", "Lorville")),
+        (("Stanton System",), ("Stanton",)),
+        (("Stanton", "Hurston"), ("Stanton", "Hurston")),
+        ((), ()),
+    ])
+    def test_the_star_system_is_named_once(self, sent, shown):
+        """The game sends the system, then the star it is named after."""
+        places = b"".join(enc_bytes(1, enc_str(2, name)) for name in sent)
+        frame = decode_frame(enc_bytes(6, enc_bytes(2, enc_bytes(6, places))))
+        assert frame.player.location == shown
+
     def test_missing_optional_fields_read_as_none(self):
         ship = decode_frame(enc_bytes(3, enc_bytes(2, enc_str(1, "Aurora")))).ship
         assert ship.name == "Aurora"

@@ -58,7 +58,8 @@ body.side { grid-template: auto minmax(0, 1fr) / auto minmax(0, 1fr);
 /* Over the page: the ship and its modes, and the page's own buttons. */
 #strip { grid-area: strip; display: flex; align-items: flex-start; gap: 8px 10px; padding: 10px 12px 0; }
 #about { flex: 1 1 0; display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; min-width: 0; }
-#about > .title { flex: 0 1 auto; max-width: 230px; display: flex; align-items: center; gap: 10px; min-height: 44px; }
+/* A name takes the room there is before it goes on to a second line, and never the modes' place for it. */
+#about > .title { flex: 99 1 230px; max-width: max-content; display: flex; align-items: center; gap: 10px; min-height: 44px; }
 /* It has its room before it is there: cockpit.js says how large its file is. */
 .title img { height: 36px; width: auto; max-width: 56px; object-fit: contain; }
 :root.light .title .white { filter: brightness(0); opacity: 0.85; }        /* or nothing of it would show */
