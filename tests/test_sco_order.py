@@ -383,10 +383,13 @@ def _drawn(widget, width=120, height=40, scale=1):
     return image
 
 
-def _where(image, color, across=None):
-    """Where *image* has *color*, of the columns *across* only."""
-    return [(x, y) for x in across or range(image.width()) for y in range(image.height())
-            if image.pixelColor(x, y) == QColor(color)]
+def _where(image, color, across):
+    """Where *image* has *color*, of the columns *across* only. Or nearly: a small text in a real
+    font, as on Linux, has smooth edges and may have no pixel of its very color. Up to 33 off
+    with seven fonts, where the nearest of the other colors is 72 off."""
+    want = QColor(color).getRgb()[:3]
+    return [(x, y) for x in across for y in range(image.height())
+            if max(abs(a - b) for a, b in zip(image.pixelColor(x, y).getRgb(), want)) < 50]
 
 
 def test_what_a_slots_stats_look_like(qapp):
