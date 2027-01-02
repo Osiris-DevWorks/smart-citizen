@@ -72,10 +72,13 @@ def test_the_list_opens_under_its_box_whatever_is_chosen(box, kind):
     foot = combo.mapToGlobal(QPoint(0, combo.height()))
     for choice in (0, 3, 6):
         combo.setCurrentIndex(choice)
+        # As wide as the box is now: 20 ms after its choices came, Qt gives a RowPicker the
+        # width they need until its page is laid out again, which a slow run gets to see.
+        wide = combo.width()
         place = _opened(combo)
         combo.hidePopup()
         assert abs(place.top() - foot.y()) <= 1
-        assert (place.left(), place.width()) == (foot.x(), combo.width())
+        assert (place.left(), place.width()) == (foot.x(), wide)
 
 
 @pytest.mark.parametrize("kind", KINDS)
