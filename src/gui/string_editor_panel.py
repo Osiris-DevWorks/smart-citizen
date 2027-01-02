@@ -14,14 +14,13 @@ from typing import Optional
 
 from PyQt6.QtCore import QEvent, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import (
-    QColor, QFont, QPalette, QSyntaxHighlighter, QTextCharFormat, QTextCursor, QValidator,
+    QColor, QFont, QPalette, QSyntaxHighlighter, QTextCharFormat, QTextCursor,
 )
 from PyQt6.QtWidgets import (
-    QButtonGroup, QFrame, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QSizePolicy, QSpinBox,
+    QButtonGroup, QFrame, QHBoxLayout, QLabel, QPlainTextEdit, QPushButton, QSizePolicy,
     QStackedWidget, QStyle, QTextBrowser, QVBoxLayout, QWidget,
 )
 
-from src.gui.combo_box import WheelOnlyWithFocus
 from src.gui.string_filter_bar import segment_style, show_on
 from src.gui.string_preview import TOKEN_COLOR, highlight_color
 from src.gui.string_table_model import category_label, status_label
@@ -64,7 +63,6 @@ class StringView:
     part: str = PART_NAME       # which of *parts* this is
     parts: tuple = ()           # the strings its row has
     favorite: Optional[bool] = None     # None for anything but a ship's name
-    order: str = ""
     preview: str = field(default="", repr=False)        # HTML
 
 
@@ -109,44 +107,6 @@ class _Codes(QSyntaxHighlighter):
                 self.setFormat(found.start(group), found.end(group) - found.start(group), style)
 
 
-class OrderBox(WheelOnlyWithFocus, QSpinBox):
-    """A ship's number, "01" to "99", or "" for none, which is a 0 or an empty
-    box. Each key counts at once, as it does in the text box. A ship can have 00
-    too: it shows, and the arrows pass it by. The full table's # column opens
-    one as well (``workers.OrderSpinBoxDelegate``)."""
-
-    _NONE = -1
-
-    def __init__(self, parent=None):
-        super().__init__(parent)
-        self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.setRange(self._NONE, 99)
-        self.setSpecialValueText(" ")       # what _NONE shows
-
-    def order(self) -> str:
-        return "" if self.value() == self._NONE else f"{self.value():02d}"
-
-    def set_order(self, order: str) -> None:
-        self.setValue(int(order) if order else self._NONE)
-
-    def textFromValue(self, value):  # noqa: N802 (Qt's name)
-        return str(value) if value else "00"
-
-    def valueFromText(self, text):  # noqa: N802 (Qt's name)
-        digits = text.strip()
-        return self._NONE if digits in ("", "0") else int(digits)
-
-    def validate(self, text, pos):
-        digits = text.strip()
-        fits = not digits or digits.isdecimal() and len(digits) <= 2
-        return (QValidator.State.Acceptable if fits else QValidator.State.Invalid), text, pos
-
-    def stepBy(self, steps):  # noqa: N802 (Qt's name)
-        number = max(self.value(), 0) + steps
-        self.setValue(number if number > 0 else self._NONE)
-        self.selectAll()
-
-
 class _Sharing:
     """A box that asks for the least height it can do with, so the layout counts
     that much for it. What height there is beyond is shared out."""
@@ -171,7 +131,6 @@ class StringEditorPanel(QFrame):
     reset_requested = pyqtSignal()
     part_picked = pyqtSignal(str)
     favorite_toggled = pyqtSignal()
-    order_picked = pyqtSignal(str)
     copy_key_requested = pyqtSignal()
     pop_out_requested = pyqtSignal()
 
@@ -279,7 +238,7 @@ class StringEditorPanel(QFrame):
     def _build_below_text(self, rows: QVBoxLayout) -> None:
         """What can be done with the text: marks on the left, going back on the
         right, on more lines where they do not fit on one. Then the stock text,
-        and for a ship its star and its number."""
+        and for a ship its star."""
         self.underline_btn = self._button(lambda: self.wrap_selection(UNDERLINE))
         self.highlight_btn = self._button(lambda: self.wrap_selection(HIGHLIGHT))
         self.default_btn = QPushButton()
@@ -320,12 +279,6 @@ class StringEditorPanel(QFrame):
         line = WrapLayout(self._ship_row, gap=12)
         self.favorite_btn = self._button(self.favorite_toggled.emit)
         line.addWidget(self.favorite_btn)
-        self._order_label = QLabel()
-        line.addWidget(self._order_label)
-        self.order_box = OrderBox()
-        self.order_box.setMinimumWidth(64)
-        self.order_box.valueChanged.connect(self._on_order_changed)
-        line.addWidget(self.order_box)
         rows.addWidget(self._ship_row)
 
     def _build_preview(self, rows: QVBoxLayout) -> None:
@@ -383,10 +336,6 @@ class StringEditorPanel(QFrame):
             bar.setValue(at)
             self.favorite_btn.setText(tr("strings_tab.context_remove_favorite" if view.favorite
                                          else "strings_tab.context_add_favorite"))
-            if self.order_box.order() != view.order:        # not over a 0 being typed
-                self._filling = True
-                self.order_box.set_order(view.order)
-                self._filling = False
         self._sync_buttons()
 
     def _show_parts(self) -> None:
@@ -502,10 +451,6 @@ class StringEditorPanel(QFrame):
         cursor.endEditBlock()
         self._filling = False
 
-    def _on_order_changed(self, _number: int) -> None:
-        if not self._filling:
-            self.order_picked.emit(self.order_box.order())
-
     def _sync_buttons(self) -> None:
         picked = self._view is not None
         writing = picked and not self.default_btn.isChecked()
@@ -525,7 +470,7 @@ class StringEditorPanel(QFrame):
                 (self.highlight_btn, "editor_highlight_btn"),
                 (self.default_btn, "col_default_value"), (self._default_label, "col_default_value"),
                 (self.undo_btn, "undo"), (self.reset_btn, "context_reset_to_original"),
-                (self._order_label, "col_order"), (self._preview_label, "preview_label")):
+                (self._preview_label, "preview_label")):
             widget.setText(tr(f"strings_tab.{key}"))
         for part, button in self.part_buttons.items():
             # In its style, whose padding counts. _show_parts rounds the corners.
@@ -533,8 +478,6 @@ class StringEditorPanel(QFrame):
             show_on(button, tr(PART_LABELS[part]))
         self.underline_btn.setToolTip(tr("strings_tab.editor_underline_tooltip"))
         self.highlight_btn.setToolTip(tr("strings_tab.editor_highlight_tooltip"))
-        for widget in (self._order_label, self.order_box):
-            widget.setToolTip(tr("strings_tab.tip_sort_order"))
         self.preview.setPlaceholderText(tr("strings_tab.preview_placeholder"))
         self._show_text_label()
         self._fit_width()

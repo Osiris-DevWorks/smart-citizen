@@ -11,12 +11,11 @@ from __future__ import annotations
 from unittest.mock import MagicMock
 
 import pytest
-from PyQt6.QtCore import Qt
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication
 
 from src.gui import main_window
-from src.gui.string_table_model import COL_CUSTOM, COL_KEY, COL_ORDER
+from src.gui.string_table_model import COL_CUSTOM, COL_KEY
 from src.parser.ini_parser import parse_ini_file
 from src.utils.settings import AppSettings
 from tests.gui_window import build_main_window, retire_main_window
@@ -80,17 +79,13 @@ def _open_cell(window, qapp, key, column):
     return box
 
 
-@pytest.mark.parametrize("key, column, typed, saved", [
-    (SHIELD, COL_CUSTOM, "My shield", "My shield"),
-    (GLADIUS, COL_ORDER, "5", "05-Aegis Gladius"),
-])
-def test_a_cell_still_open_at_closing_counts(window, qapp, monkeypatch, key, column, typed, saved):
+def test_a_cell_still_open_at_closing_counts(window, qapp, monkeypatch):
     """It only did after Enter or a click elsewhere."""
-    QTest.keyClicks(_open_cell(window, qapp, key, column), typed)
+    QTest.keyClicks(_open_cell(window, qapp, SHIELD, COL_CUSTOM), "My shield")
     monkeypatch.setattr(window, "_session_has_unapplied_edit", False)
     monkeypatch.setattr(window, "_mark_apply_dirty", lambda *_args: None)   # so nothing is asked
     window.close()
-    assert _saved()[key] == saved
+    assert _saved()[SHIELD] == "My shield"
 
 
 def test_closing_asks_about_what_is_in_an_open_cell_too(window, qapp, monkeypatch):
@@ -114,30 +109,3 @@ def test_a_blueprint_found_meanwhile_keeps_what_is_in_an_open_cell(window, qapp)
     box.setFocus()
     window._recompute_owned()
     assert box.hasFocus()
-
-
-def test_the_number_cell_knows_a_00_from_none(window, qapp):
-    """It showed a 0 for it, and took it away with Enter and nothing typed."""
-    entry = _entry(window, GLADIUS)
-    entry.custom_value = "00-Dart"
-
-    def leave(key):
-        box = _open_cell(window, qapp, GLADIUS, COL_ORDER)
-        shown = box.text()
-        if key is not None:
-            QTest.keyClick(box, key)
-        QTest.keyClick(box, Qt.Key.Key_Return)
-        qapp.processEvents()
-        return shown, entry.custom_value
-
-    assert leave(None) == ("00", "00-Dart")
-    assert leave(Qt.Key.Key_Up) == ("00", "01-Dart")
-    assert leave(Qt.Key.Key_Delete) == ("1", "Dart")
-    assert leave(None) == (" ", "Dart")
-
-
-def test_the_number_cell_opens_wide_enough_for_its_number(window, qapp):
-    """The column is as wide as its numbers, and the arrows hid half of one."""
-    box = _open_cell(window, qapp, CUTLASS, COL_ORDER)
-    assert box.width() >= box.minimumSizeHint().width()
-    assert box.lineEdit().width() >= box.fontMetrics().horizontalAdvance("99")

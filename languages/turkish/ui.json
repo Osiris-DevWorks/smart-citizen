@@ -92,6 +92,10 @@
       "ht": "",
       "at": "Plan Takipçisi"
     },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
     "log": {
       "ht": "",
       "at": "Günlük"
@@ -378,7 +382,7 @@
     },
     "ship_vehicle_names_only_tooltip": {
       "ht": "",
-      "at": "Yalnızca gemi ve araç adı satırlarını gösterir; gemi açıklamaları ve diğer tüm kategoriler dahil geri kalan her şeyi gizler. Geriye tam olarak favorilerin ve ASOP sıralama düzeninin uygulandığı satırlar kalır."
+      "at": "Yalnızca gemi ve araç adı satırlarını gösterir; gemi açıklamaları ve diğer tüm kategoriler dahil geri kalan her şeyi gizler. Geriye tam olarak favorilerin uygulandığı satırlar kalır."
     },
     "favorites_only": {
       "ht": "",
@@ -414,7 +418,7 @@
     },
     "favorites_only_tooltip": {
       "ht": "",
-      "at": "Yalnızca favori olarak yıldızladığınız satırları gösterir. Favorilerin adının başına, oyun içi listede en üstte sıralanmaları için yapılandırılabilir bir ön ek eklenir."
+      "at": "Yalnızca favori olarak yıldızladığınız satırları gösterir. Favoriler oyun içi listede en üstte sıralanır."
     },
     "bp_titles_only_tooltip": {
       "ht": "",
@@ -457,10 +461,6 @@
     "col_star": {
       "ht": "",
       "at": "★"
-    },
-    "col_order": {
-      "ht": "",
-      "at": "#"
     },
     "col_custom_value": {
       "ht": "",
@@ -629,10 +629,6 @@
     "tip_favorite_add": {
       "ht": "",
       "at": "Favori olarak işaretlemek için tıklayın"
-    },
-    "tip_sort_order": {
-      "ht": "",
-      "at": "Sıralama: ASOP sıralaması için bir numara seçmek üzere tıklayın"
     },
     "tip_owned": {
       "ht": "",
@@ -1438,18 +1434,6 @@
       "ht": "",
       "at": "Bitince oyuna uygula"
     },
-    "favorites_group": {
-      "ht": "",
-      "at": "Favoriler"
-    },
-    "favorites_desc": {
-      "ht": "",
-      "at": "Oluşturulan gemi listesinde yıldızlanan gemi adlarının başına yapılandırılabilir bir ön ek eklenir; böylece oyun içi gemi seçiminde en üstte sıralanırlar."
-    },
-    "sort_prefix_label": {
-      "ht": "",
-      "at": "Sıralama ön eki:"
-    },
     "tag_builder_group": {
       "ht": "",
       "at": "Etiket Oluşturucu"
@@ -1606,10 +1590,6 @@
       "ht": "",
       "at": "Zaten güncel — son çalıştırmadan bu yana oluşturulan çıktıyı etkileyen hiçbir şey (kategoriler, görev alanları, istatistik/ad seçenekleri, Etiket Oluşturucu) değişmedi."
     },
-    "favorite_prefix_tooltip": {
-      "ht": "",
-      "at": "Favori gemi adlarının başına eklenen ve oyun içi gemi listesinde en üstte sıralanmalarını sağlayan karakter. Değiştirdikten sonra tüm mevcut favorileri güncellemek için Uygula'ya tıklayın."
-    },
     "rep_xp_label_tooltip": {
       "ht": "",
       "at": "Rütbe adı olmayan görevler için etiket (ör. 'Rep: +100 XP')"
@@ -1617,14 +1597,6 @@
     "header_em_tooltip": {
       "ht": "",
       "at": "Bölüm başlıkları için stil: Altı çizili (EM3) veya Mavi metin (EM4)"
-    },
-    "prefix_enabled_tooltip": {
-      "ht": "",
-      "at": "Seçili ön eki kaydet ve tüm mevcut favorileri bunu kullanacak şekilde güncelle"
-    },
-    "prefix_disabled_tooltip": {
-      "ht": "",
-      "at": "Zaten uygulandı — seçili ön ek mevcut favorilerinizle eşleşiyor."
     },
     "annotate_mission_descs_tooltip": {
       "ht": "",
@@ -2179,6 +2151,132 @@
     "hide_added_btn": {
       "ht": "",
       "at": "Eklenen Planları Gizle"
+    }
+  },
+  "asop_order": {
+    "apply_line": {
+      "ht": "",
+      "at": "Geliştirmeleri Uygula'ya tıklayana kadar oyuna hiçbir şey yazılmaz."
+    },
+    "order_label": {
+      "ht": "",
+      "at": "Sıralama:"
+    },
+    "style_marker": {
+      "ht": "",
+      "at": "İşaret"
+    },
+    "style_number": {
+      "ht": "",
+      "at": "Numara"
+    },
+    "style_spaces": {
+      "ht": "",
+      "at": "Boşluklar"
+    },
+    "tip_top": {
+      "ht": "",
+      "at": "Bir gemiyi oyun içi ASOP terminalinin en üstüne koymak için favorilere ekleyin."
+    },
+    "tip_marker": {
+      "ht": "",
+      "at": "{marker}, adın önüne * gibi bir karakter koyar. Favoriler A'dan Z'ye sıralanır."
+    },
+    "tip_number": {
+      "ht": "",
+      "at": "{number}, adın önüne 01-, 02- ve devamını, sürüklediğiniz sırayla koyar."
+    },
+    "tip_spaces": {
+      "ht": "",
+      "at": "{spaces}, adın önüne sürüklediğiniz sırayla boşluk koyar, böylece işaret görünmez."
+    },
+    "tip_everywhere": {
+      "ht": "",
+      "at": "Bu, geminin adını oyunun her yerinde, gördüğünüz o modeldeki her gemi için değiştirir."
+    },
+    "preview_btn": {
+      "ht": "",
+      "at": "Oyun İçi Önizleme"
+    },
+    "head_vehicle": {
+      "ht": "",
+      "at": "ARAÇ"
+    },
+    "head_favorite": {
+      "ht": "",
+      "at": "FAVORİ"
+    },
+    "head_actions": {
+      "ht": "",
+      "at": "İŞLEMLER"
+    },
+    "favorites_head": {
+      "ht": "",
+      "at": "Favoriler ({count})"
+    },
+    "others_head": {
+      "ht": "",
+      "at": "Diğer gemiler, A'dan Z'ye ({count})"
+    },
+    "empty": {
+      "ht": "",
+      "at": "Sahip olduğunuz gemileri sağdaki listeden ekleyin."
+    },
+    "search_placeholder": {
+      "ht": "",
+      "at": "Gemi ara"
+    },
+    "nothing_found": {
+      "ht": "",
+      "at": "Aramanızla eşleşen gemi yok."
+    },
+    "removed": {
+      "ht": "",
+      "at": "{ship} kaldırıldı"
+    },
+    "add_tooltip": {
+      "ht": "",
+      "at": "Gemilerinize ekleyin"
+    },
+    "rename_note": {
+      "ht": "",
+      "at": "Bu, adı oyunun her yerinde, bu modeldeki her gemi için değiştirir. İki tanesine sahipseniz ikisi de bu adı alır."
+    },
+    "terminal_title": {
+      "ht": "",
+      "at": "Filo Yöneticisi"
+    },
+    "terminal_vehicle": {
+      "ht": "",
+      "at": "Araç"
+    },
+    "terminal_location": {
+      "ht": "",
+      "at": "Konum"
+    },
+    "terminal_info": {
+      "ht": "",
+      "at": "Bilgi"
+    },
+    "terminal_status": {
+      "ht": "",
+      "at": "Durum"
+    },
+    "terminal_focus": {
+      "ht": "",
+      "at": "Rol"
+    },
+    "terminal_cargo": {
+      "ht": "",
+      "at": "Kargo"
+    },
+    "terminal_crew": {
+      "ht": "",
+      "at": "Mürettebat"
+    },
+    "terminal_actions": {
+      "ht": "",
+      "at": "İşlemler"
     }
   },
   "log": {
@@ -3810,20 +3908,10 @@
         "at": "Oluştur'a basınca hangi geliştirme kategorilerinin çalışacağını seçin: Ships, Ship Items, Gear, Missions, Commodities, Journal, Medical Consumables. Ship Items bileşenleri, gemi silahlarını ve füzeleri; Gear FPS silahlarını ve zırh etiketlerini kapsar. Her kategori ayrı ayrı açılıp kapatılabilir."
       }
     },
-    "enh_favorites": {
-      "title": {
-        "ht": "",
-        "at": "4. Geliştirmeler: Favoriler"
-      },
-      "description": {
-        "ht": "",
-        "at": "Favori gemi adlarının başına eklenecek ön ek karakterini seçin; böylece oyun içi ASOP terminalinde en üstte sıralanırlar. Varsayılan değer * karakteridir."
-      }
-    },
     "enh_mission_labels": {
       "title": {
         "ht": "",
-        "at": "5. Geliştirmeler: Görev Etiketleri"
+        "at": "4. Geliştirmeler: Görev Etiketleri"
       },
       "description": {
         "ht": "",
@@ -3833,7 +3921,7 @@
     "enh_tag_builder": {
       "title": {
         "ht": "",
-        "at": "6. Geliştirmeler: Etiket Oluşturucu"
+        "at": "5. Geliştirmeler: Etiket Oluşturucu"
       },
       "description": {
         "ht": "",
@@ -3843,11 +3931,21 @@
     "blueprint_tracker": {
       "title": {
         "ht": "",
-        "at": "7. Plan Takipçisi"
+        "at": "6. Plan Takipçisi"
       },
       "description": {
         "ht": "",
         "at": "Sahip olduğunuz planları işaretleyin. Soldaki listede ada veya göreve göre arama yapın ya da bileşen Türü, Sınıfı, Boyutu ve Derecesine göre daraltın, ardından öğeleri sahip olunanlar listenize taşımak için okları kullanın. Sahip olunan planlar, bir görevin olası ödüllerinde göründükleri her yerde [Owned] etiketi alır; böylece neyin peşine düşmeye değer olduğunu bir bakışta görebilirsiniz."
+      }
+    },
+    "asop_order": {
+      "title": {
+        "ht": "",
+        "at": "7. ASOP"
+      },
+      "description": {
+        "ht": "",
+        "at": "Sahip olduğunuz gemileri sağdaki listeden ekleyin. Birini favori yapmak için yıldıza tıklayın, ardından favorilerinizi istediğiniz sıraya sürükleyin. Sıralama, oyun içi ASOP terminalinin işaret, numara veya boşluk göstereceğini belirler. Oyun İçi Önizleme nasıl görüneceğini gösterir."
       }
     },
     "overlay": {
@@ -8337,6 +8435,14 @@
     "blueprint_tracker_about": {
       "ht": "",
       "at": "Sahip olduğun planları takip eder."
+    },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "asop_order_about": {
+      "ht": "",
+      "at": "Gemilerinizi oyun içi ASOP terminalinde sıralayın ve yeniden adlandırın."
     },
     "string_editor": {
       "ht": "",

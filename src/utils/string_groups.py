@@ -213,7 +213,8 @@ def best_match_key(name: str, description: str, words: list, category: str, key:
     the description, then only in the key or the default text. Within each by
     category, favorites first in their order, and where the words are in the
     name the shortest, which has the least besides them. With no search it is
-    by category, favorites first, then A to Z."""
+    by category, favorites first, then A to Z. *order* is what a favorite goes
+    by, its name as the game shows it."""
     name, spoken = lowered(name), key.lower().startswith(_SPOKEN_PREFIXES)
     place = len(_CATEGORY_ORDER) + 1 if spoken else category_place(category)
     ship = (not favorite, order or "~")

@@ -92,6 +92,10 @@
       "ht": "",
       "at": "설계도 추적기"
     },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
     "log": {
       "ht": "",
       "at": "로그"
@@ -378,7 +382,7 @@
     },
     "ship_vehicle_names_only_tooltip": {
       "ht": "",
-      "at": "함선 설명 및 다른 모든 카테고리를 포함한 나머지 항목을 모두 숨기고, 함선과 차량 이름 행만 표시합니다. 즐겨찾기와 ASOP 정렬 순서가 적용되는 행만 남습니다."
+      "at": "함선 설명 및 다른 모든 카테고리를 포함한 나머지 항목을 모두 숨기고, 함선과 차량 이름 행만 표시합니다. 즐겨찾기가 적용되는 행만 남습니다."
     },
     "favorites_only": {
       "ht": "",
@@ -414,7 +418,7 @@
     },
     "favorites_only_tooltip": {
       "ht": "",
-      "at": "즐겨찾기로 표시한 행만 표시합니다. 즐겨찾기는 게임 내 목록 맨 위에 정렬되도록 이름 앞에 설정 가능한 접두사가 붙습니다."
+      "at": "즐겨찾기로 표시한 행만 표시합니다. 즐겨찾기는 게임 내 목록 맨 위에 정렬됩니다."
     },
     "bp_titles_only_tooltip": {
       "ht": "",
@@ -457,10 +461,6 @@
     "col_star": {
       "ht": "",
       "at": "★"
-    },
-    "col_order": {
-      "ht": "",
-      "at": "#"
     },
     "col_custom_value": {
       "ht": "",
@@ -629,10 +629,6 @@
     "tip_favorite_add": {
       "ht": "",
       "at": "클릭하면 즐겨찾기에 추가됩니다"
-    },
-    "tip_sort_order": {
-      "ht": "",
-      "at": "정렬 순서: 클릭하여 ASOP 정렬 번호를 선택하세요"
     },
     "tip_owned": {
       "ht": "",
@@ -1438,18 +1434,6 @@
       "ht": "",
       "at": "완료되면 게임에 적용"
     },
-    "favorites_group": {
-      "ht": "",
-      "at": "즐겨찾기"
-    },
-    "favorites_desc": {
-      "ht": "",
-      "at": "게임 내 함선 선택 목록 맨 위에 정렬되도록, 생성된 함선 목록에서 즐겨찾기로 표시된 함선 이름 앞에 설정 가능한 접두사가 붙습니다."
-    },
-    "sort_prefix_label": {
-      "ht": "",
-      "at": "정렬 접두사:"
-    },
     "tag_builder_group": {
       "ht": "",
       "at": "태그 빌더"
@@ -1606,10 +1590,6 @@
       "ht": "",
       "at": "이미 최신 상태입니다. 마지막 실행 이후 생성된 결과물에 영향을 주는 항목(카테고리, 임무 필드, 통계/이름 옵션, 태그 빌더)이 변경되지 않았습니다."
     },
-    "favorite_prefix_tooltip": {
-      "ht": "",
-      "at": "게임 내 함선 목록 맨 위에 정렬되도록 즐겨찾기한 함선 이름 앞에 붙는 문자입니다. 변경 후 기존 즐겨찾기를 모두 업데이트하려면 적용을 클릭하세요."
-    },
     "rep_xp_label_tooltip": {
       "ht": "",
       "at": "등급 이름이 없는 임무에 대한 레이블(예: '평판: +100 XP')"
@@ -1617,14 +1597,6 @@
     "header_em_tooltip": {
       "ht": "",
       "at": "섹션 제목 스타일: 밑줄(EM3) 또는 파란색 텍스트(EM4)"
-    },
-    "prefix_enabled_tooltip": {
-      "ht": "",
-      "at": "선택한 접두사를 저장하고 기존 즐겨찾기를 모두 이를 사용하도록 업데이트합니다"
-    },
-    "prefix_disabled_tooltip": {
-      "ht": "",
-      "at": "이미 적용됨: 선택한 접두사가 현재 즐겨찾기와 일치합니다."
     },
     "annotate_mission_descs_tooltip": {
       "ht": "",
@@ -2179,6 +2151,132 @@
     "scan_logs_already_running_tooltip": {
       "ht": "",
       "at": "이미 스캔이 진행 중입니다(시작 시 자동 스캔일 수 있습니다)."
+    }
+  },
+  "asop_order": {
+    "apply_line": {
+      "ht": "",
+      "at": "강화 적용을 클릭하기 전까지는 게임에 아무것도 기록되지 않습니다."
+    },
+    "order_label": {
+      "ht": "",
+      "at": "정렬 기준:"
+    },
+    "style_marker": {
+      "ht": "",
+      "at": "표시 문자"
+    },
+    "style_number": {
+      "ht": "",
+      "at": "번호"
+    },
+    "style_spaces": {
+      "ht": "",
+      "at": "공백"
+    },
+    "tip_top": {
+      "ht": "",
+      "at": "함선을 즐겨찾기에 추가하면 게임 내 ASOP 터미널 맨 위에 표시됩니다."
+    },
+    "tip_marker": {
+      "ht": "",
+      "at": "{marker}: 이름 앞에 * 같은 문자를 붙입니다. 즐겨찾기는 A부터 Z 순서로 정렬됩니다."
+    },
+    "tip_number": {
+      "ht": "",
+      "at": "{number}: 드래그한 순서대로 이름 앞에 01-, 02- 등을 붙입니다."
+    },
+    "tip_spaces": {
+      "ht": "",
+      "at": "{spaces}: 드래그한 순서대로 이름 앞에 공백을 넣어 표시 문자가 보이지 않습니다."
+    },
+    "tip_everywhere": {
+      "ht": "",
+      "at": "게임 내 모든 곳에서, 보이는 같은 모델의 모든 함선 이름이 바뀝니다."
+    },
+    "preview_btn": {
+      "ht": "",
+      "at": "게임 내 미리보기"
+    },
+    "head_vehicle": {
+      "ht": "",
+      "at": "차량"
+    },
+    "head_favorite": {
+      "ht": "",
+      "at": "즐겨찾기"
+    },
+    "head_actions": {
+      "ht": "",
+      "at": "작업"
+    },
+    "favorites_head": {
+      "ht": "",
+      "at": "즐겨찾기 ({count})"
+    },
+    "others_head": {
+      "ht": "",
+      "at": "기타 함선, A~Z ({count})"
+    },
+    "empty": {
+      "ht": "",
+      "at": "오른쪽 목록에서 보유한 함선을 추가하세요."
+    },
+    "search_placeholder": {
+      "ht": "",
+      "at": "함선 검색"
+    },
+    "nothing_found": {
+      "ht": "",
+      "at": "검색과 일치하는 함선이 없습니다."
+    },
+    "removed": {
+      "ht": "",
+      "at": "{ship} 제거됨"
+    },
+    "add_tooltip": {
+      "ht": "",
+      "at": "내 함선에 추가"
+    },
+    "rename_note": {
+      "ht": "",
+      "at": "게임 내 모든 곳에서 이 모델의 모든 함선 이름이 바뀝니다. 두 대를 보유한 경우 둘 다 이 이름이 됩니다."
+    },
+    "terminal_title": {
+      "ht": "",
+      "at": "함대 관리자"
+    },
+    "terminal_vehicle": {
+      "ht": "",
+      "at": "차량"
+    },
+    "terminal_location": {
+      "ht": "",
+      "at": "위치"
+    },
+    "terminal_info": {
+      "ht": "",
+      "at": "정보"
+    },
+    "terminal_status": {
+      "ht": "",
+      "at": "상태"
+    },
+    "terminal_focus": {
+      "ht": "",
+      "at": "용도"
+    },
+    "terminal_cargo": {
+      "ht": "",
+      "at": "화물"
+    },
+    "terminal_crew": {
+      "ht": "",
+      "at": "승무원"
+    },
+    "terminal_actions": {
+      "ht": "",
+      "at": "작업"
     }
   },
   "log": {
@@ -3810,20 +3908,10 @@
         "at": "생성 시 실행할 강화 카테고리를 선택합니다: Ships, Ship Items, Gear, Missions, Commodities, Journal, Medical Consumables. Ship Items는 부품, 함선 무기, 미사일을, Gear는 FPS 무기와 방어구 태그를 포함합니다. 각 카테고리는 따로 켜고 끌 수 있습니다."
       }
     },
-    "enh_favorites": {
-      "title": {
-        "ht": "",
-        "at": "4. 강화: 즐겨찾기"
-      },
-      "description": {
-        "ht": "",
-        "at": "게임 내 ASOP 터미널 맨 위에 정렬되도록 즐겨찾기한 함선 이름 앞에 붙는 접두사 문자를 선택하세요. 기본값은 *입니다."
-      }
-    },
     "enh_mission_labels": {
       "title": {
         "ht": "",
-        "at": "5. 강화: 임무 레이블"
+        "at": "4. 강화: 임무 레이블"
       },
       "description": {
         "ht": "",
@@ -3833,7 +3921,7 @@
     "enh_tag_builder": {
       "title": {
         "ht": "",
-        "at": "6. 강화: 태그 빌더"
+        "at": "5. 강화: 태그 빌더"
       },
       "description": {
         "ht": "",
@@ -3843,11 +3931,21 @@
     "blueprint_tracker": {
       "title": {
         "ht": "",
-        "at": "7. 설계도 추적기"
+        "at": "6. 설계도 추적기"
       },
       "description": {
         "ht": "",
         "at": "보유한 설계도를 표시하세요. 왼쪽 목록을 이름이나 임무로 검색하거나, 부품 유형, 등급, 크기, 품급으로 좁힌 다음, 화살표로 항목을 보유 목록으로 옮기세요. 보유한 설계도는 임무의 잠재적 보상에 나타날 때마다 [Owned] 태그를 얻어, 무엇을 노려볼 가치가 있는지 한눈에 알 수 있습니다."
+      }
+    },
+    "asop_order": {
+      "title": {
+        "ht": "",
+        "at": "7. ASOP"
+      },
+      "description": {
+        "ht": "",
+        "at": "오른쪽 목록에서 보유한 함선을 추가하세요. 별을 클릭해 즐겨찾기로 만든 다음, 즐겨찾기를 원하는 순서로 드래그하세요. 정렬 기준에서 게임 내 ASOP 터미널에 표시 문자, 번호, 공백 중 무엇을 쓸지 고릅니다. 게임 내 미리보기에서 어떻게 보일지 확인할 수 있습니다."
       }
     },
     "overlay": {
@@ -8337,6 +8435,14 @@
     "blueprint_tracker_about": {
       "ht": "",
       "at": "보유한 설계도를 추적합니다."
+    },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "asop_order_about": {
+      "ht": "",
+      "at": "게임 내 ASOP 터미널에서 함선의 순서와 이름을 바꿉니다."
     },
     "string_editor": {
       "ht": "",

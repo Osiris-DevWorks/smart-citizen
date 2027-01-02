@@ -16,7 +16,6 @@ Contents:
 - WorkingFolderDeleteWorker — deletes a finished extraction's working folder (#522)
 - StaleWorkingFolderSweepWorker — sweeps working folders a crash or a kill left (#522)
 - SelectAllDelegate       — Custom Value cell delegate (auto-select, EM3/EM4 wrap)
-- OrderSpinBoxDelegate    — Sort Order cell delegate (0-99 spin box, #142)
 - TestPlanSubmitWorker    — POSTs a tester's test-plan report to a Discord webhook
 """
 
@@ -220,7 +219,7 @@ class LanguageNameTablesRead:
     reload that merges on the GUI thread (#569).
 
     ``MainWindow.perform_merge_and_reload`` (a channel switch, a data folder
-    change, a backup restore, a favourite prefix change) starts one before
+    change, a backup restore) starts one before
     it reads and merges the sources and takes :meth:`result` just before its
     rebuild renames the Owned set, so the GUI thread reads none of these
     files. It waits only if they take longer than the merge, which reads a
@@ -2033,29 +2032,6 @@ class SelectAllDelegate(QStyledItemDelegate):
         start = editor.selectionStart()
         editor.insert(wrapped)
         editor.setCursorPosition(start + len(f"<{tag}>") + len(sel))
-
-
-class OrderSpinBoxDelegate(QStyledItemDelegate):
-    """Editor for the Sort Order column (issue #142): the String Editor's own box
-    for a ship's number. The model stores the order as a zero-padded two-digit
-    string on the ship's custom_value, "" for none, and the box speaks that.
-    """
-
-    def createEditor(self, parent, option, index):
-        from src.gui.string_editor_panel import OrderBox
-        return OrderBox(parent)
-
-    def updateEditorGeometry(self, editor, option, index):
-        """Over the next cell where it has to be: the column is as wide as its
-        numbers, with no room for the box's arrows."""
-        super().updateEditorGeometry(editor, option, index)
-        editor.resize(max(editor.width(), editor.minimumSizeHint().width()), editor.height())
-
-    def setEditorData(self, editor, index):
-        editor.set_order(index.data(Qt.ItemDataRole.EditRole) or "")
-
-    def setModelData(self, editor, model, index):
-        model.setData(index, editor.order(), Qt.ItemDataRole.EditRole)
 
 
 class TestPlanSubmitWorker(QThread):

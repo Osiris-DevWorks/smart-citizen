@@ -1,8 +1,8 @@
 """4.0.1: the order of the Advanced view's tabs, and About, FAQ and Legal in
 the More menu.
 
-The tabs run Overlay, Enhancements, Blueprint Tracker, String Editor, Config,
-Log, and a switch to Advanced opens the first. About, FAQ and Legal, tabs until
+The tabs run Overlay, Enhancements, Blueprint Tracker, ASOP (5.0.0), String
+Editor, Config, Log, and a switch to Advanced opens the first. About, FAQ and Legal, tabs until
 then, end the More menu and open as side panels, as Help does, one at a time.
 
 The jumps to a tab (an error box's Show Log, and Config when no game folder is
@@ -43,6 +43,7 @@ TABS = (
     ("tabs.enhancements", "_enhancements_tab_index", lambda w: w.enhancements_tab),
     ("tabs.blueprint_tracker", "_blueprint_tracker_tab_index",
      lambda w: w.blueprint_tracker_tab),
+    ("tabs.asop_order", "_asop_order_tab_index", lambda w: w.asop_order_tab),
     ("tabs.string_editor", "_strings_tab_index", lambda w: w.table),
     ("tabs.config", "_config_tab_index", lambda w: w.config_tab),
     ("tabs.log", "_log_tab_index", lambda w: w.log_tab),
@@ -126,7 +127,8 @@ def test_each_tour_step_opens_the_tab_its_target_is_on(window):
         wiring["pre_action"]()
         assert tabs.currentWidget() is page, step_id
         checked.add(step_id)
-    assert {"overlay", "enhancements", "blueprint_tracker", "extract", "edit"} <= checked
+    assert {"overlay", "enhancements", "blueprint_tracker", "asop_order", "extract",
+            "edit"} <= checked
 
 
 # ── What a switch to Advanced opens ─────────────────────────────────────────

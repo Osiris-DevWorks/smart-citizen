@@ -79,7 +79,7 @@ def _words(text: str) -> list[str]:
 
 
 @lru_cache(maxsize=64)
-def _picture(path: str, wide: int, tall: int, color: str = "") -> QPixmap:
+def scaled_picture(path: str, wide: int, tall: int, color: str = "") -> QPixmap:
     """The picture *path* as large as it goes in so many of a screen's own
     pixels, all of it in *color* where one is given. Made small here and not as
     it is drawn, which skips pixels."""
@@ -102,7 +102,7 @@ def _draw_picture(painter: QPainter, path: str, room: QRectF,
                   color: str = "") -> float:
     """Draw *path* in *room*, in the middle of its height; how wide it came out."""
     ratio = painter.device().devicePixelRatioF()
-    picture = _picture(path, round(room.width() * ratio), round(room.height() * ratio), color)
+    picture = scaled_picture(path, round(room.width() * ratio), round(room.height() * ratio), color)
     if picture.isNull():
         return 0.0
     wide, tall = picture.width() / ratio, picture.height() / ratio

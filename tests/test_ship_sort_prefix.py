@@ -1,201 +1,85 @@
-"""Tests for ship sort-order prefix helpers (issue #142).
-
-The order number rides in custom_value, zero-padded to two digits and followed
-by a ``-`` separator, inserted after any favorite prefix. So a ship can be "*",
-"01-", or "*01-" and the tokens always compose as ``{favorite}{order}-{name}`` —
-never ``01*name`` and never chopping digits off a numeric ship name.
-"""
-from __future__ import annotations
-
-import sys
-from pathlib import Path
+"""What stands in front of a favorite ship's name (``ship_sort_prefix``): reading
+it back, whatever wrote it, and putting it there so the game lists the ships in
+the player's order."""
+import itertools
 
 import pytest
 
-REPO = Path(__file__).resolve().parent.parent
-sys.path.insert(0, str(REPO))
-
-from src.utils.ship_sort_prefix import (  # noqa: E402
-    get_order, set_order, set_ship_name, split_ship_name,
+from src.utils.ship_sort_prefix import (
+    MARKER, MARKERS, NUMBER, SPACES, fronts, is_favorite, sorts_as, split_ship_name,
 )
 
 pytestmark = pytest.mark.unit
 
-FAV = "*"
 
-
-# ── get_order ────────────────────────────────────────────────────────────────
-
-class TestGetOrder:
-    def test_no_prefix(self):
-        assert get_order("Avenger", FAV) == ""
-
-    def test_order_only(self):
-        assert get_order("01-Avenger", FAV) == "01"
-
-    def test_favorite_only(self):
-        assert get_order("*Avenger", FAV) == ""
-
-    def test_favorite_and_order(self):
-        assert get_order("*01-Avenger", FAV) == "01"
-
-    def test_single_digit_is_not_an_order(self):
-        assert get_order("1-Avenger", FAV) == ""
-
-    def test_two_digits_without_separator_is_not_an_order(self):
-        # The separator is required: without it, leading digits are part of the
-        # name (this is what makes numeric ship names safe).
-        assert get_order("05Avenger", FAV) == ""
-
-    def test_empty(self):
-        assert get_order("", FAV) == ""
-
-    def test_high_number(self):
-        assert get_order("*99-Reclaimer", FAV) == "99"
-
-
-# ── get_order: numeric ship names must NOT read as an order (issue #142) ──────
-
-class TestGetOrderNumericShipNames:
-    """Star Citizen ships whose display name starts with two digits must report
-    no sort order — otherwise the # column shows a phantom number and editing it
-    corrupts the name."""
-
-    @pytest.mark.parametrize(
-        "name",
-        ["300i", "315p", "325a", "350r", "100i", "125a", "135c",
-         "400i", "600i", "890 Jump", "990", "85X"],
-    )
-    def test_numeric_name_has_no_order(self, name):
-        assert get_order(name, FAV) == ""
-
-    @pytest.mark.parametrize("name", ["300i", "890 Jump", "100i", "85X", "990"])
-    def test_favorited_numeric_name_has_no_order(self, name):
-        assert get_order(FAV + name, FAV) == ""
-
-
-# ── set_order: add / replace / clear ─────────────────────────────────────────
-
-class TestSetOrder:
-    def test_add_to_plain(self):
-        # No custom value yet → order prepends to the stock name.
-        assert set_order("", "Avenger", FAV, "05") == "05-Avenger"
-
-    def test_add_to_existing_custom(self):
-        assert set_order("Avenger Titan", "Avenger", FAV, "02") == "02-Avenger Titan"
-
-    def test_replace_order(self):
-        assert set_order("03-Avenger", "Avenger", FAV, "07") == "07-Avenger"
-
-    def test_clear_order_collapses_to_empty(self):
-        # Removing the only thing distinguishing it from stock → "".
-        assert set_order("03-Avenger", "Avenger", FAV, "") == ""
-
-    def test_clear_order_keeps_custom_name(self):
-        assert set_order("03-Avenger Titan", "Avenger", FAV, "") == "Avenger Titan"
-
-
-# ── set_order: numeric ship names are never corrupted (issue #142) ───────────
-
-class TestSetOrderNumericShipNames:
-    def test_clear_on_favorited_numeric_name_is_noop(self):
-        # The regression: this used to return "*0i" (digits chopped).
-        assert set_order("*300i", "300i", FAV, "") == "*300i"
-
-    def test_clear_on_numeric_name_collapses_to_stock(self):
-        assert set_order("300i", "300i", FAV, "") == ""
-
-    def test_order_a_numeric_ship(self):
-        assert set_order("300i", "300i", FAV, "05") == "05-300i"
-
-    def test_order_a_favorited_numeric_ship(self):
-        assert set_order("*300i", "300i", FAV, "05") == "*05-300i"
-
-    def test_order_a_numeric_ship_with_space(self):
-        assert set_order("890 Jump", "890 Jump", FAV, "03") == "03-890 Jump"
-
-    def test_clear_order_on_numeric_ship_restores_name(self):
-        # Round-trip: set an order, then clear it, name comes back intact.
-        ordered = set_order("*300i", "300i", FAV, "05")
-        assert ordered == "*05-300i"
-        assert get_order(ordered, FAV) == "05"
-        assert set_order(ordered, "300i", FAV, "") == "*300i"
-
-
-# ── set_order: composition with the favorite prefix ──────────────────────────
-
-class TestSetOrderWithFavorite:
-    def test_order_lands_behind_favorite(self):
-        # Favorite stays first; we must never produce "01*Avenger".
-        assert set_order("*Avenger", "Avenger", FAV, "01") == "*01-Avenger"
-
-    def test_replace_order_preserves_favorite(self):
-        assert set_order("*01-Avenger", "Avenger", FAV, "08") == "*08-Avenger"
-
-    def test_clear_order_preserves_favorite(self):
-        assert set_order("*01-Avenger", "Avenger", FAV, "") == "*Avenger"
-
-    def test_favorite_only_then_clear_order_is_noop(self):
-        assert set_order("*Avenger", "Avenger", FAV, "") == "*Avenger"
-
-
-# ── set_order: zero-padding normalization ────────────────────────────────────
-
-class TestSetOrderPadding:
-    def test_single_digit_input_is_padded(self):
-        assert set_order("Avenger", "Avenger", FAV, "5") == "05-Avenger"
-
-    def test_two_digit_input_unchanged(self):
-        assert set_order("Avenger", "Avenger", FAV, "10") == "10-Avenger"
-
-
-# ── the String Editor's editor: the name on its own (4.0.1) ──────────────────
-
-class TestSplitShipName:
-    @pytest.mark.parametrize("value, expected", [
-        ("*01-Gladius", (True, "01", "Gladius")),
-        ("*Gladius", (True, "", "Gladius")),
-        ("12-Gladius", (False, "12", "Gladius")),
-        ("Gladius", (False, "", "Gladius")),
-        ("*890 Jump", (True, "", "890 Jump")),
-        ("", (False, "", "")),
+class TestReading:
+    @pytest.mark.parametrize("text, front, name", [
+        ("*Gladius", "*", "Gladius"), (" Gladius", " ", "Gladius"),
+        ("   Gladius", "   ", "Gladius"),
+        ("01-Gladius", "01-", "Gladius"), ("142-Gladius", "142-", "Gladius"),
+        # What versions before 5.0.0 wrote, by a marker or a space.
+        ("*01-Gladius", "*01-", "Gladius"), (" 01-Gladius", " 01-", "Gladius"),
+        ("*", "*", ""), ("05-", "05-", ""),
     ])
-    def test_star_number_and_name(self, value, expected):
-        assert split_ship_name(value, "*") == expected
+    def test_a_favorite(self, text, front, name):
+        assert split_ship_name(text, "*") == (True, front, name)
+        assert is_favorite(text, "*")
 
-    def test_no_prefix_makes_no_favorites(self):
-        assert split_ship_name("Gladius", "") == (False, "", "Gladius")
+    @pytest.mark.parametrize("text", [
+        "", "Gladius", "1-Gladius", "05Gladius", "+Gladius",
+        # Names that start with digits (#142), and a player's own like them.
+        "300i", "890 Jump", "85X", "990", "890-Jump"])
+    def test_no_favorite(self, text):
+        assert split_ship_name(text, "*") == (False, "", text)
+        assert not is_favorite(text, "*")
+
+    def test_a_marked_ship_keeps_the_digits_of_its_name(self):
+        assert split_ship_name("*300i", "*")[2] == "300i"
+        assert split_ship_name("*05-300i", "*")[2] == "300i"
+
+    def test_every_marker_reads_back(self):
+        """And takes nothing from a number. None is a digit or a letter, which a
+        name can start with."""
+        assert (MARKERS[0], MARKERS[-1], len(MARKERS)) == ("!", "@", 22)
+        for marker in MARKERS:
+            assert split_ship_name(f"{marker}Gladius", marker) == (True, marker, "Gladius")
+            assert split_ship_name("01-Gladius", marker) == (True, "01-", "Gladius")
+
+    def test_more_than_one_marker_counts(self):
+        """The one picked now, and those that names from before can have."""
+        for text in ("!Gladius", "*Gladius", "*01-Gladius"):
+            assert split_ship_name(text, "!*")[2] == "Gladius"
 
 
-class TestSetShipName:
-    def test_star_and_number_stay(self):
-        assert set_ship_name("*01-Gladius", "Aegis Gladius", "*", "Dart") == "*01-Dart"
+def _listed(names, style, marker="*"):
+    """What the game's list makes of *names*, the favorites from the top."""
+    texts = [front + name for front, name in zip(fronts(names, style, marker), names)]
+    return [split_ship_name(text, marker)[2] for text in sorted(texts, key=sorts_as)]
 
-    def test_a_first_name_of_the_users_own(self):
-        assert set_ship_name("", "Aegis Gladius", "*", "Dart") == "Dart"
 
-    def test_the_stock_name_is_none_of_their_own(self):
-        assert set_ship_name("Dart", "Aegis Gladius", "*", "Aegis Gladius") == ""
+class TestWriting:
+    SHIPS = ["RSI Galaxy", "anvil Asgard", "300i", "MISC Prospector"]
 
-    @pytest.mark.parametrize("typed, expected", [
-        ("*Dart", "*Dart"),
-        ("05-Dart", "05-Dart"),
-        ("*05-Dart", "*05-Dart"),
-        ("*", "*Aegis Gladius"),
-        ("05-", "05-Aegis Gladius"),
-        ("890 Jump", "890 Jump"),
-        ("5-Dart", "5-Dart"),
-    ])
-    def test_a_star_or_a_number_typed_in_front_is_the_ships(self, typed, expected):
-        """Key by key, as the editor hands it over. It gave "**Dart"."""
-        value = ""
-        for end in range(1, len(typed) + 1):
-            value = set_ship_name(value, "Aegis Gladius", "*", typed[:end])
-        assert value == expected
+    @pytest.mark.parametrize("style", [NUMBER, SPACES])
+    def test_every_order_is_the_games(self, style):
+        for names in map(list, itertools.permutations(self.SHIPS)):
+            assert _listed(names, style) == names
 
-    def test_a_typed_number_takes_the_place_of_the_ships(self):
-        assert set_ship_name("*01-Gladius", "Aegis Gladius", "*", "07-Dart") == "*07-Dart"
+    def test_by_number(self):
+        assert fronts(["B", "A"], NUMBER, "*") == ["01-", "02-"]
 
-    def test_no_name_is_the_stock_name_behind_the_star(self):
-        assert set_ship_name("*01-Dart", "Aegis Gladius", "*", "") == "*01-Aegis Gladius"
-        assert set_ship_name("Dart", "Aegis Gladius", "*", "") == ""
+    def test_a_hundred_numbers_have_three_digits(self):
+        """Or 100 would stand between 10 and 11."""
+        names = [f"Ship {n}" for n in range(100)]
+        assert fronts(names, NUMBER, "*")[::99] == ["001-", "100-"]
+        assert _listed(names, NUMBER) == names
+        assert fronts(names[1:], NUMBER, "*")[-1] == "99-"
+
+    def test_by_marker(self):
+        assert fronts(["A", "B"], MARKER, "!") == ["!", "!"]
+
+    @pytest.mark.parametrize("names, spaces", [
+        (["A", "B", "C"], [1, 1, 1]), (["B", "A", "C"], [2, 1, 1]), (["C", "B", "A"], [3, 2, 1]),
+        (["A", "C", "B"], [2, 2, 1]), (["a", "B"], [1, 1]), (["A", "A"], [1, 1]), ([], [])])
+    def test_as_few_spaces_as_the_order_needs(self, names, spaces):
+        assert [len(front) for front in fronts(names, SPACES, "*")] == spaces

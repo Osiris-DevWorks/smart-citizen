@@ -29,13 +29,13 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "5.0.0: Turn features on and off",
         "items": [
-            "Open Config: a Features box under the card lists Overlay, Safe Citizen, Localization Enhancements, Blueprint Tracker and String Editor, all ticked.",
+            "Open Config: a Features box under the card lists Overlay, Safe Citizen, Citizen Guard, Localization Enhancements, Blueprint Tracker, ASOP and String Editor, all ticked.",
             "Untick Blueprint Tracker: its tab goes at once. Tick it again: the tab and your owned blueprints are back as they were.",
             "Untick Overlay while it runs: it stops, its tab and the Start Overlay buttons go, and Auto start With Smart Citizen or With Star Citizen starts nothing.",
             "Untick Safe Citizen with it on: no voice alert or interdiction pop-up. Tick it again: it works as before, with its own settings kept.",
-            "Untick String Editor and press Apply Enhancements: the game shows none of your own edits. Tick it again and apply: they are back, and user.ini still has them.",
+            "Untick String Editor and press Apply Enhancements: of your own edits the game shows only your ships' names. Tick it again and apply: the rest are back, and user.ini still has them.",
             "Untick Localization Enhancements, Generate and apply: the game has no extra stats or mission details, and the Blueprint Tracker and the overlay's crafting lists still fill.",
-            "Untick both Localization Enhancements and String Editor: the Apply Enhancements button goes, on the toolbar and on the Simple page.",
+            "Untick Localization Enhancements, ASOP and String Editor: the Apply Enhancements button goes, on the toolbar and on the Simple page.",
             "Switch to Simple: the same switches show as ticks under the buttons, set as on Config, and a change there shows on Config.",
             "Turn some off and restart Smart Citizen: the same ones are still off.",
             "Turn one off, Export Settings, turn it on, Import Settings: it is off again.",
@@ -231,7 +231,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "4.1.0: tab order, and About, FAQ and Legal in the More menu",
         "items": [
-            "In Simple mode click Switch to Advanced: it opens on Overlay. The tabs run Overlay, Enhancements, Blueprint Tracker, String Editor, Config, Log.",
+            "In Simple mode click Switch to Advanced: it opens on Overlay. The tabs run Overlay, Enhancements, Blueprint Tracker, ASOP, String Editor, Config, Log.",
             "Open the String Editor tab, then More > Switch to Simple Mode, then Switch to Advanced: the Overlay tab is open again.",
             "The More menu ends with About, FAQ and Legal. Each opens a panel on the right. Choose the same one again: the panel closes.",
             "With About open, choose More > FAQ: FAQ takes its place. Choose More > Legal: Legal does, with the Made by the Community badge at its end.",
@@ -293,7 +293,7 @@ TEST_SECTIONS: list[dict] = [
             "Click a ship and type in the Custom Value box: the list and the preview change as you type. Click Undo, then Reset to Original: the old name is back.",
             "Click Description above the box: the ship's description is there to edit, and the preview shows it as the game does.",
             "Edit a name, wait two seconds, then end Smart Citizen in Task Manager and start it again: your edit is still there.",
-            "Click a ship's star, then its # and pick a number: the preview shows its place in the in-game ship list.",
+            "Click a ship's star: the preview shows its place in the in-game ship list.",
             "Click Pop Out: the editor is in a window of its own and follows the row you pick. Close it: the editor is back beside the list.",
             "Click Full Table: every text has its own row, with the search boxes under the headers and the same filters. Double-click a Custom Value cell: you can edit it there.",
         ],
@@ -301,7 +301,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "4.1.0: easier Enhancements tab",
         "items": [
-            "Open the Enhancements tab: the categories are in two columns, and Missions, Mission Titles, Tag Builder and Favorites are closed under them. Each line shows how that section is set.",
+            "Open the Enhancements tab: the categories are in two columns, and Missions, Mission Titles and Tag Builder are closed under them. Each line shows how that section is set.",
             "Untick Journal, then open Missions and untick Cooldown: the card at the top turns amber and names both, with a dot beside each one.",
             "Untick a category and click Apply Enhancements, then tick it again: the card names only that category and offers Generate, and Apply Enhancements stays green.",
             "With Apply to game when done ticked, click Generate Enhancements: when it finishes the card is green, and the changes are in the game without clicking Apply Enhancements.",
@@ -311,7 +311,7 @@ TEST_SECTIONS: list[dict] = [
             "Change a tag and a Mission Titles setting, then click Reset to defaults in Tag Builder: the tags are back to default and Mission Titles keeps your change.",
             "Make the window narrow (about 900 px wide): the columns go under each other, and every setting is still there when you scroll.",
             "Switch the app to German: the tab and its hover texts are in German, and no text is cut off.",
-            "Run the Tutorial: its Enhancements steps open Favorites, Missions and Tag Builder by themselves and point at them.",
+            "Run the Tutorial: its Enhancements steps open Missions and Tag Builder by themselves and point at them.",
         ],
     },
     {
@@ -423,6 +423,22 @@ TEST_SECTIONS: list[dict] = [
             "In a MISC Prospector open the tablet view's Flight tab: the top left shows the MISC logo, then Prospector, with no MISC line under it. Mining and Salvage show the same.",
             "With Enable tablet tabs on overlay ticked, open Flight on the overlay: it shows the same, and no letter of the name is cut off at the bottom.",
             "Sit in a Gatac, Mirai, Greycat, Banu, Grey's or Vanduul ship: its maker's logo is there, and the name has no maker in it, like Hyun.",
+        ],
+    },
+    {
+        "title": "5.0.0: ASOP tab",
+        "items": [
+            "Open the new ASOP tab (after Blueprint Tracker): ships you starred, numbered or renamed before are in your list, in the same order. A new player sees an empty list.",
+            "Click a manufacturer on the right, then + on a ship: it joins Other ships with its name unchanged. Drag a ship in among the favorites: it becomes a favorite where you drop it.",
+            "Pick Number and drag your favorites around: 01-, 02- follow the new order. Drag one down to Other ships: it loses its star and its number.",
+            "Pick Spaces: small dots show in front of your favorites. Pick Marker and choose another character: every favorite gets it, they go A to Z and can't be dragged.",
+            "Click In-game Preview: the yellow terminal lists your ships in the same order as the tab. It closes with the X, with Esc and with a click outside it.",
+            "Rename a ship and press Enter: the game's own name shows under the new one. Click Rename again, then Reset to Original: the game's name is back.",
+            "Remove a renamed favorite with the X, then click Undo: its star, place and name are back. Remove it again and wait: it stays gone.",
+            "Click Apply Enhancements and open an ASOP terminal in the game: your ships are in the order In-game Preview shows. Try it with Spaces and with Number.",
+            "Star a ship in the String Editor: it is a favorite on the ASOP tab. Take the star off there: it is off in the String Editor too. The # column is gone.",
+            "In the Features box, turn the String Editor off and apply: your ship names are still in the game. Turn ASOP off too and apply: they are gone. Turn both on: they are back.",
+            "Switch to another channel on the Config tab: the ASOP tab shows that channel's own list. Switch back: your first list is as you left it.",
         ],
     },
     {

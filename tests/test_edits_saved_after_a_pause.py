@@ -16,7 +16,7 @@ import pytest
 from PyQt6.QtCore import Qt
 from PyQt6.QtWidgets import QApplication
 
-from src.gui.string_table_model import COL_CUSTOM, COL_KEY, COL_ORDER
+from src.gui.string_table_model import COL_CUSTOM, COL_KEY
 from src.parser.ini_parser import parse_ini_file
 from src.utils import user_ini_manager
 from src.utils.settings import AppSettings
@@ -98,16 +98,13 @@ def _dock(window, key, text):
 
 @pytest.mark.parametrize("how, key, saved", [
     ("cell", SHIELD, "My shield"),
-    ("number", GLADIUS, "05-Aegis Gladius"),
-    ("star", GLADIUS, "*Aegis Gladius"),
+    ("star", GLADIUS, "02-Aegis Gladius"),
     ("editor", SHIELD, "From the editor"),
     ("reset", CUTLASS, None),
 ])
 def test_each_way_of_editing_is_saved(window, how, key, saved):
     if how == "cell":
         _type(window, key, saved)
-    elif how == "number":
-        _type(window, key, "5", COL_ORDER)
     elif how == "star":
         window.toggle_favorite(_row(window, key))
     elif how == "editor":

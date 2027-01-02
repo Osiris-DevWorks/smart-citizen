@@ -159,7 +159,7 @@ class TestRestoreToDefault:
             source_mode=SOURCE_MODE_PORTABLE,
         )
 
-        AppSettings.set_favorite_prefix("~")
+        AppSettings.settings().setValue(AppSettings.FAVORITE_PREFIX, "~")
         AppSettings.set_ui_mode(AppSettings.UI_MODE_ADVANCED)
 
         AppSettings.import_values(read_profile_zip(backup).settings)

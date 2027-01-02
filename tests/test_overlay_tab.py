@@ -139,7 +139,7 @@ def test_tour_has_an_overlay_step_on_the_start_button():
     steps = json.loads((Path(__file__).parent.parent / "assets" / "tutorial.json")
                        .read_text(encoding="utf-8"))["steps"]
     ids = [s["id"] for s in steps]
-    assert ids.index("overlay") == ids.index("blueprint_tracker") + 1
+    assert ids.index("overlay") == ids.index("asop_order") + 1
     numbers = [int(re.match(r"(\d+)\.", s["title"])[1]) for s in steps[1:]]
     assert numbers == list(range(1, len(steps)))
     start_btn = object()

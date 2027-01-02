@@ -22,6 +22,7 @@ FEATURE_ICONS = {
     AppSettings.FEATURE_CITIZEN_GUARD: "preview",
     AppSettings.FEATURE_ENHANCEMENTS: "tag",
     AppSettings.FEATURE_BLUEPRINT_TRACKER: "sheet",
+    AppSettings.FEATURE_ASOP_ORDER: "star",
     AppSettings.FEATURE_STRING_EDITOR: "font",
 }
 
@@ -38,10 +39,12 @@ def feature_about(name: str) -> str:
 
 
 def apply_shown(features: dict) -> bool:
-    """Whether Apply Enhancements has anything to write: the generated text
-    or the player's own edits. With both off it is hidden."""
+    """Whether Apply Enhancements has anything to write: the generated text,
+    the player's own edits or the names of their ships. With all three off it
+    is hidden."""
     return bool(features[AppSettings.FEATURE_ENHANCEMENTS]
-                or features[AppSettings.FEATURE_STRING_EDITOR])
+                or features[AppSettings.FEATURE_STRING_EDITOR]
+                or features[AppSettings.FEATURE_ASOP_ORDER])
 
 
 class _Switches:

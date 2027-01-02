@@ -92,6 +92,10 @@
       "ht": "",
       "at": "蓝图追踪器"
     },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
     "log": {
       "ht": "",
       "at": "日志"
@@ -378,7 +382,7 @@
     },
     "ship_vehicle_names_only_tooltip": {
       "ht": "",
-      "at": "仅显示飞船和载具的名称行，隐藏其他所有内容，包括飞船描述以及所有其他分类。只保留收藏和 ASOP 排序实际适用的行。"
+      "at": "仅显示飞船和载具的名称行，隐藏其他所有内容，包括飞船描述以及所有其他分类。只保留收藏实际适用的行。"
     },
     "favorites_only": {
       "ht": "",
@@ -414,7 +418,7 @@
     },
     "favorites_only_tooltip": {
       "ht": "",
-      "at": "仅显示你标记为收藏的行。收藏项会加上可自定义的前缀，使其排在游戏内列表的最前面。"
+      "at": "仅显示你标记为收藏的行。收藏项会排在游戏内列表的最前面。"
     },
     "bp_titles_only_tooltip": {
       "ht": "",
@@ -457,10 +461,6 @@
     "col_star": {
       "ht": "",
       "at": "★"
-    },
-    "col_order": {
-      "ht": "",
-      "at": "#"
     },
     "col_custom_value": {
       "ht": "",
@@ -629,10 +629,6 @@
     "tip_favorite_add": {
       "ht": "",
       "at": "点击添加到收藏"
-    },
-    "tip_sort_order": {
-      "ht": "",
-      "at": "排序：点击为 ASOP 排序选择编号"
     },
     "tip_owned": {
       "ht": "",
@@ -1438,18 +1434,6 @@
       "ht": "",
       "at": "完成后应用到游戏"
     },
-    "favorites_group": {
-      "ht": "",
-      "at": "收藏"
-    },
-    "favorites_desc": {
-      "ht": "",
-      "at": "生成的飞船列表中，星标飞船名称会加上可自定义的前缀，使其排在游戏内飞船选择列表的最前面。"
-    },
-    "sort_prefix_label": {
-      "ht": "",
-      "at": "排序前缀："
-    },
     "tag_builder_group": {
       "ht": "",
       "at": "标签生成器"
@@ -1602,10 +1586,6 @@
       "ht": "",
       "at": "已是最新——自上次运行以来，影响生成输出的内容（分类、任务字段、统计/名称选项、标签生成器）没有变化。"
     },
-    "favorite_prefix_tooltip": {
-      "ht": "",
-      "at": "添加到收藏飞船名称前的字符，使其排在游戏内飞船列表的最前面。更改后点击“应用”以更新所有现有收藏。"
-    },
     "rep_xp_label_tooltip": {
       "ht": "",
       "at": "没有阵营等级名称的任务所使用的标签（例如“声望：+100 经验”）"
@@ -1613,14 +1593,6 @@
     "header_em_tooltip": {
       "ht": "",
       "at": "分区标题的样式：下划线（EM3）或蓝色文字（EM4）"
-    },
-    "prefix_enabled_tooltip": {
-      "ht": "",
-      "at": "保存所选前缀，并更新所有现有收藏以使用它"
-    },
-    "prefix_disabled_tooltip": {
-      "ht": "",
-      "at": "已经应用——所选前缀与你当前的收藏一致。"
     },
     "annotate_mission_descs_tooltip": {
       "ht": "",
@@ -2179,6 +2151,132 @@
     "hide_added_btn": {
       "ht": "",
       "at": "隐藏已添加的蓝图"
+    }
+  },
+  "asop_order": {
+    "apply_line": {
+      "ht": "",
+      "at": "在你点击“应用增强内容”之前，不会向游戏写入任何内容。"
+    },
+    "order_label": {
+      "ht": "",
+      "at": "排序方式："
+    },
+    "style_marker": {
+      "ht": "",
+      "at": "标记"
+    },
+    "style_number": {
+      "ht": "",
+      "at": "编号"
+    },
+    "style_spaces": {
+      "ht": "",
+      "at": "空格"
+    },
+    "tip_top": {
+      "ht": "",
+      "at": "收藏一艘飞船，即可让它排在游戏内 ASOP 终端的最前面。"
+    },
+    "tip_marker": {
+      "ht": "",
+      "at": "{marker}：在名称前加上 * 之类的字符。收藏按 A 到 Z 排列。"
+    },
+    "tip_number": {
+      "ht": "",
+      "at": "{number}：按你拖动的顺序，在名称前加上 01-、02- 等编号。"
+    },
+    "tip_spaces": {
+      "ht": "",
+      "at": "{spaces}：按你拖动的顺序，在名称前加上空格，这样就看不到标记。"
+    },
+    "tip_everywhere": {
+      "ht": "",
+      "at": "这会在游戏中的所有位置更改该飞船的名称，你看到的每一艘同型号飞船都会改变。"
+    },
+    "preview_btn": {
+      "ht": "",
+      "at": "游戏内预览"
+    },
+    "head_vehicle": {
+      "ht": "",
+      "at": "载具"
+    },
+    "head_favorite": {
+      "ht": "",
+      "at": "收藏"
+    },
+    "head_actions": {
+      "ht": "",
+      "at": "操作"
+    },
+    "favorites_head": {
+      "ht": "",
+      "at": "收藏（{count}）"
+    },
+    "others_head": {
+      "ht": "",
+      "at": "其他飞船，A 到 Z（{count}）"
+    },
+    "empty": {
+      "ht": "",
+      "at": "从右侧列表中添加你拥有的飞船。"
+    },
+    "search_placeholder": {
+      "ht": "",
+      "at": "搜索飞船"
+    },
+    "nothing_found": {
+      "ht": "",
+      "at": "没有符合搜索条件的飞船。"
+    },
+    "removed": {
+      "ht": "",
+      "at": "已移除 {ship}"
+    },
+    "add_tooltip": {
+      "ht": "",
+      "at": "添加到你的飞船"
+    },
+    "rename_note": {
+      "ht": "",
+      "at": "这会在游戏中的所有位置更改名称，适用于每一艘该型号的飞船。如果你拥有两艘，两艘都会使用这个名称。"
+    },
+    "terminal_title": {
+      "ht": "",
+      "at": "舰队管理器"
+    },
+    "terminal_vehicle": {
+      "ht": "",
+      "at": "载具"
+    },
+    "terminal_location": {
+      "ht": "",
+      "at": "位置"
+    },
+    "terminal_info": {
+      "ht": "",
+      "at": "信息"
+    },
+    "terminal_status": {
+      "ht": "",
+      "at": "状态"
+    },
+    "terminal_focus": {
+      "ht": "",
+      "at": "用途"
+    },
+    "terminal_cargo": {
+      "ht": "",
+      "at": "货物"
+    },
+    "terminal_crew": {
+      "ht": "",
+      "at": "船员"
+    },
+    "terminal_actions": {
+      "ht": "",
+      "at": "操作"
     }
   },
   "log": {
@@ -3664,20 +3762,10 @@
         "at": "选择点击生成时运行哪些增强类别：Ships, Ship Items, Gear, Missions, Commodities, Journal, Medical Consumables。Ship Items 包含组件、舰船武器和导弹；Gear 包含 FPS 武器和护甲标签。每个类别都可以单独开启或关闭。"
       }
     },
-    "enh_favorites": {
-      "title": {
-        "ht": "",
-        "at": "4. 增强内容：收藏"
-      },
-      "description": {
-        "ht": "",
-        "at": "选择添加到收藏飞船名称前的前缀字符，使其排在游戏内 ASOP 终端列表的最前面。默认是 *。"
-      }
-    },
     "enh_mission_labels": {
       "title": {
         "ht": "",
-        "at": "5. 增强内容：任务标签"
+        "at": "4. 增强内容：任务标签"
       },
       "description": {
         "ht": "",
@@ -3687,7 +3775,7 @@
     "enh_tag_builder": {
       "title": {
         "ht": "",
-        "at": "6. 增强内容：标签生成器"
+        "at": "5. 增强内容：标签生成器"
       },
       "description": {
         "ht": "",
@@ -3697,11 +3785,21 @@
     "blueprint_tracker": {
       "title": {
         "ht": "",
-        "at": "7. 蓝图追踪器"
+        "at": "6. 蓝图追踪器"
       },
       "description": {
         "ht": "",
         "at": "标记你拥有的蓝图。可按名称或任务搜索左侧列表，或按组件类型、等级、尺寸和品级缩小范围，然后用箭头将物品移动到你的已拥有列表。已拥有的蓝图在任务的潜在奖励中出现时会带有 [Owned] 标签，让你一眼就能看出哪些值得追求。"
+      }
+    },
+    "asop_order": {
+      "title": {
+        "ht": "",
+        "at": "7. ASOP"
+      },
+      "description": {
+        "ht": "",
+        "at": "从右侧列表中添加你拥有的飞船。点击星标将飞船设为收藏，然后把收藏拖动到你想要的顺序。“排序方式”决定游戏内 ASOP 终端显示标记、编号还是空格。“游戏内预览”会显示最终效果。"
       }
     },
     "overlay": {
@@ -8337,6 +8435,14 @@
     "blueprint_tracker_about": {
       "ht": "",
       "at": "追踪你拥有的蓝图。"
+    },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "asop_order_about": {
+      "ht": "",
+      "at": "在游戏内 ASOP 终端中为你的飞船排序和重命名。"
     },
     "string_editor": {
       "ht": "",

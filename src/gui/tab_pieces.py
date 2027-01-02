@@ -7,6 +7,7 @@ that change it. Nothing here says anything by itself: the tab sets every text.
 """
 from __future__ import annotations
 
+import math
 from typing import Callable, Optional
 
 from PyQt6.QtCore import QPointF, QRectF, QSize, Qt, pyqtSignal
@@ -243,13 +244,21 @@ def _speaker() -> QPainterPath:
                   ((15.5, 9), (17, 12), (15.5, 15)), ((18, 6.5), (20.5, 12), (18, 17.5)))
 
 
+def _star() -> QPainterPath:
+    points = []
+    for i in range(11):
+        angle, reach = math.pi * (i / 5 - .5), 4 if i % 2 else 9.5
+        points.append((12 + reach * math.cos(angle), 12.8 + reach * math.sin(angle)))
+    return _lines(points)
+
+
 ICONS: "dict[str, Callable[[], QPainterPath]]" = {
     "folder": _folder, "channel": _layers, "language": _globe, "shaders": _spark,
     "import": _into_tray, "backup": _box, "restore": _clock_back, "reset": _bin,
     "preview": _eye, "discovered": _found, "sync": _two_arrows, "theme": _half_shaded,
     "font": _letter, "tray": _taskbar, "tour": _question, "updates": _download, "cache": _drum,
     "screen": _screen, "shield": _shield, "tag": _tag, "sheet": _sheet,
-    "volume": _speaker,
+    "volume": _speaker, "star": _star,
 }
 
 

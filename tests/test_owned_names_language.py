@@ -935,7 +935,7 @@ class TestTheLoaderReadsTheTables:
 class TestTheWindowsLoadWiring:
     @pytest.fixture(autouse=True)
     def _isolate(self, monkeypatch):
-        monkeypatch.setattr(AppSettings, "get_favorite_prefix", staticmethod(lambda: "*"))
+        monkeypatch.setattr(AppSettings, "get_ship_markers", staticmethod(lambda: "*"))
         monkeypatch.setattr(main_window, "QTimer", MagicMock())
 
     @staticmethod

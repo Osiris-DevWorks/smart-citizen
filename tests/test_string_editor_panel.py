@@ -4,8 +4,8 @@ test_string_editor_tab.py."""
 from dataclasses import replace
 
 import pytest
-from PyQt6.QtCore import QPoint, QPointF, Qt
-from PyQt6.QtGui import QFocusEvent, QTextCursor, QWheelEvent
+from PyQt6.QtCore import QPoint, Qt
+from PyQt6.QtGui import QFocusEvent, QTextCursor
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QMenu, QScrollArea, QWidget
 
@@ -18,7 +18,7 @@ pytestmark = pytest.mark.unit
 LONG = "Manufacturer: Aegis\\nA light fighter that is faster than it looks."
 NAME = StringView(title="Dart", category="Ships", key="vehicle_NameAEGS_Gladius", text="Dart",
                   default="Aegis Gladius", status="Modified", edited=True,
-                  parts=("name", "description"), favorite=True, order="01", preview="<b>list</b>")
+                  parts=("name", "description"), favorite=True, preview="<b>list</b>")
 TEXT = StringView(title="Dart", category="Ships", key="vehicle_DescAEGS_Gladius", text=LONG,
                   default=LONG + "\\nStock.", status="Enhanced", edited=False, part="description",
                   parts=("name", "description"), preview="<b>text</b>")
@@ -94,11 +94,9 @@ def test_a_ships_name(panel):
     assert not panel._default_row.isHidden() and panel.default_text.text() == "Aegis Gladius"
     assert panel.default_btn.isHidden()
     assert panel.favorite_btn.text() == "★ Remove from Favorites"
-    assert panel.order_box.order() == "01" and panel.order_box.text() == "1"
     assert panel.part_buttons["name"].isChecked() and panel.part_buttons["short"].isHidden()
-    panel.show_string(replace(NAME, favorite=False, order=""))
+    panel.show_string(replace(NAME, favorite=False))
     assert panel.favorite_btn.text() == "★ Add to Favorites"
-    assert panel.order_box.order() == "" and panel.order_box.text().strip() == ""
 
 
 def test_line_breaks_are_real_ones_while_editing(panel):
@@ -196,12 +194,12 @@ def test_an_emptied_box_stays_empty_until_the_user_is_done(panel, reason):
 
 
 @BACK_SOON
-def test_a_star_and_a_number_typed_with_a_name_go_once_the_user_is_done(panel, reason):
-    """They are the ship's own, with a button and a box for them."""
+def test_what_makes_a_favorite_goes_from_the_box_once_the_user_is_done(panel, reason):
+    """It is the star's, and the ASOP tab's."""
     panel.show_string(NAME)
     panel.text.selectAll()
     QTest.keyClicks(panel.text, "*05-Dart")
-    panel.update_string(replace(NAME, text="Dart", order="05"))
+    panel.update_string(replace(NAME, text="Dart"))
     _leave(panel, reason)
     assert panel.text.toPlainText() == "*05-Dart"
     _leave(panel)
@@ -222,9 +220,8 @@ def test_the_same_string_shown_again_leaves_a_text_being_typed_alone(in_use):
     """A sort does that, and so does a blueprint found meanwhile, whose tag goes
     on the names. What is in the box is not what the string is, and stays."""
     QTest.keyClick(in_use.text, Qt.Key.Key_Delete)
-    in_use.show_string(replace(NAME, text="Aegis Gladius", edited=False, order="07"))
+    in_use.show_string(replace(NAME, text="Aegis Gladius", edited=False))
     assert in_use.text.toPlainText() == "" and in_use.undo_btn.isEnabled()
-    assert in_use.order_box.order() == "07"
     in_use.show_string(replace(NAME, text="From elsewhere"))
     assert in_use.text.toPlainText() == "From elsewhere"
 
@@ -242,7 +239,7 @@ def test_one_click_on_undo_brings_back_a_text_emptied_by_mistake(in_use, left):
     """Also once the box shows the stock text in its place."""
     QTest.keyClick(in_use.text, Qt.Key.Key_Delete)
     if left:
-        in_use.order_box.setFocus()
+        in_use.default_text.setFocus()
     assert in_use.text.toPlainText() == ("Aegis Gladius" if left else "")
     QTest.mouseClick(in_use.undo_btn, Qt.MouseButton.LeftButton)
     assert in_use.text.toPlainText() == in_use.typed[-1] == "Dart"
@@ -298,78 +295,6 @@ def test_a_speech_is_cut_at_a_word_for_the_title(panel):
     assert panel.title.text().replace("\u200b", "") == key[:90] + "…"
 
 
-def test_the_wheel_over_the_number_scrolls_on_unless_it_was_clicked(panel, qapp):
-    def wheel():
-        event = QWheelEvent(QPointF(5, 5), QPointF(5, 5), QPoint(), QPoint(0, 120),
-                            Qt.MouseButton.NoButton, Qt.KeyboardModifier.NoModifier,
-                            Qt.ScrollPhase.NoScrollPhase, False)
-        panel.order_box.wheelEvent(event)
-        return panel.order_box.value(), event.isAccepted()
-
-    panel.show_string(NAME)
-    assert wheel() == (1, False)
-    panel.order_box.hasFocus = lambda: True
-    assert wheel() == (2, True)
-
-
-@pytest.fixture
-def number(in_use):
-    """The box for a ship's number, which has the focus and its 1 marked, with
-    each one picked there answered as the window does."""
-    box = in_use.order_box
-    box.picked = []
-    in_use.order_picked.connect(box.picked.append)
-    in_use.order_picked.connect(
-        lambda order: in_use.show_string(replace(in_use._view, order=order)))
-    box.setFocus()
-    box.selectAll()
-    return box
-
-
-@pytest.mark.parametrize("keys, order", [
-    ("5", "05"), ("05", "05"), ("12", "12"), ("1234", "12"), ("1a2", "12"), ("a", "01"),
-    ("0", ""), ("00", "00"), (" ", ""),
-])
-def test_a_number_counts_with_each_key(in_use, number, keys, order):
-    """As a text does. It used to wait for Enter or a click somewhere else, and
-    was lost when the app was closed before that."""
-    QTest.keyClicks(number, keys)
-    assert number.order() == order
-    assert number.picked[-1:] == ([order] if order != "01" else [])
-    in_use.text.setFocus()              # left, it reads as it always does
-    assert number.text().strip() == (order.lstrip("0") or order)
-
-
-def test_an_emptied_number_box_is_no_number(in_use, number):
-    QTest.keyClick(number, Qt.Key.Key_Delete)
-    assert number.picked == [""]
-    in_use.text.setFocus()
-    assert number.order() == "" and number.picked == [""]
-
-
-@pytest.mark.parametrize("order, key, then", [
-    ("", Qt.Key.Key_Up, "01"), ("", Qt.Key.Key_Down, ""), ("01", Qt.Key.Key_Down, ""),
-    ("99", Qt.Key.Key_Up, "99"), ("", Qt.Key.Key_PageUp, "10"), ("05", Qt.Key.Key_PageDown, ""),
-    ("00", Qt.Key.Key_Up, "01"), ("00", Qt.Key.Key_Down, ""),
-], ids=["up from none", "down from none", "down from 1", "up from 99", "ten up", "ten down",
-        "up from 00", "down from 00"])
-def test_the_arrows_go_from_none_up_to_99(in_use, number, order, key, then):
-    in_use.show_string(replace(NAME, order=order))
-    QTest.keyClick(number, key)
-    assert number.order() == then
-    if then != order:                   # and the next key types over it
-        assert number.lineEdit().selectedText() == number.text()
-
-
-def test_a_ship_numbered_00_says_so_and_can_be_without(in_use, number):
-    """The list had its 00 while the box was empty, and a 0 there did nothing."""
-    in_use.show_string(replace(NAME, order="00"))
-    assert number.text() == "00" and number.picked == []
-    number.selectAll()
-    QTest.keyClicks(number, "0")
-    assert number.picked == [""]
-
-
 def test_marks_go_round_the_selection(panel):
     panel.show_string(TEXT)
     assert not panel.highlight_btn.isEnabled()
@@ -394,20 +319,17 @@ def test_the_other_controls_say_what_was_pressed(panel):
     said = []
     panel.part_picked.connect(lambda part: said.append(part))
     panel.favorite_toggled.connect(lambda: said.append("star"))
-    panel.order_picked.connect(lambda order: said.append(f"# {order}"))
     panel.reset_requested.connect(lambda: said.append("reset"))
     panel.copy_key_requested.connect(lambda: said.append("key"))
     panel.pop_out_requested.connect(lambda: said.append("out"))
     panel.show_string(NAME)
-    assert said == []                       # showing a number is not picking one
+    assert said == []
     panel.part_buttons["description"].click()
     panel.favorite_btn.click()
-    panel.order_box.set_order("07")
-    panel.order_box.set_order("")
     panel.reset_btn.click()
     panel.copy_key_btn.click()
     panel.pop_out_btn.click()
-    assert said == ["description", "star", "# 07", "# ", "reset", "key", "out"]
+    assert said == ["description", "star", "reset", "key", "out"]
 
 
 def test_tab_leaves_the_box(panel):

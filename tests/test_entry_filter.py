@@ -86,24 +86,9 @@ def test_column_filter_by_key():
 
 def test_column_filter_by_status_text():
     entries = [_e("k1", status="Unmodified"), _e("k2", status="New")]
-    col_filters = ["", "", "", "", "", "", "", "new"]
+    col_filters = ["", "", "", "", "", "", "new"]
     result = _shown(entries, columns=col_filters)
     assert result == [1]
-
-
-def test_column_filter_by_order():
-    # The order getter (col index 5) reads the two-digit sort prefix off a
-    # ship NAME row's custom_value; non-ship rows, ship description rows,
-    # and unordered ships all return "".
-    entries = [
-        _e("vehicle_NameANVL_Avenger", custom_value="*05-Avenger"),
-        _e("vehicle_NameANVL_Cutlass", custom_value="*12-Cutlass"),
-        _e("k3", category="Gear", custom_value="*05-Helmet"),
-        _e("vehicle_DescANVL_Avenger", custom_value="*05-Avenger"),
-    ]
-    col_filters = ["", "", "", "", "", "05", "", ""]
-    result = _shown(entries, prefix="*", columns=col_filters)
-    assert result == [0]
 
 
 def test_column_filter_by_default_values():
@@ -119,7 +104,7 @@ def test_column_filter_by_custom_value():
         _e("k1", custom_value="my custom", status="Modified"),
         _e("k2", status="Unmodified"),
     ]
-    col_filters = ["", "", "", "", "", "", "custom", ""]
+    col_filters = ["", "", "", "", "", "custom", "", ""]
     result = _shown(entries, columns=col_filters)
     assert result == [0]
 

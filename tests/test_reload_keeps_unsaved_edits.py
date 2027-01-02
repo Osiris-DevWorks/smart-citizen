@@ -34,7 +34,7 @@ from PyQt6.QtWidgets import QDialog
 
 import src.utils.atomic_io as atomic_io
 import src.utils.ini_io as ini_io
-from src.gui import enhancements_tab, import_dialog, main_window
+from src.gui import import_dialog, main_window
 from src.gui.string_table_model import COL_CUSTOM
 from src.parser.ini_parser import load_source_files, load_sources_from_settings, parse_ini_file
 from src.utils import settings_profile, user_ini_manager
@@ -271,8 +271,8 @@ class TestAClearedOverrideStaysCleared:
 
 class TestAClearedRowReadsAsALoadWould:
     """A cleared override labelled the row whatever its value came from:
-    Unmodified after Reset to Original, a removed favourite or a cleared sort
-    order, Modified after an emptied cell or editor. It now reads as a
+    Unmodified after Reset to Original or a removed favourite, Modified after
+    an emptied cell or editor. It now reads as a
     load would show it (status_without_override)."""
 
     @pytest.mark.parametrize("reload", ["none", "sync", "async"])
@@ -305,24 +305,6 @@ class TestAClearedRowReadsAsALoadWould:
             _reload(window, reload)
 
         entry = _entry(window, "k_one")
-        assert entry.custom_value == ""
-        assert entry.status == "Enhanced"
-
-    def test_a_cleared_sort_order_on_an_enhanced_name_reads_enhanced(self, qapp):
-        """Clearing a ship's sort order collapses its override to "" when
-        nothing else was changed (set_order), so the row is cleared too."""
-        from src.gui.string_table_model import COL_ORDER, StringTableModel
-        from src.models.string_model import StringEntry
-
-        entry = StringEntry(key="vehicle_NameANVL_Carrack",
-                            source_file=AppSettings.SOURCE_ENHANCEMENTS,
-                            category="Ships", original_value="Carrack [S3]",
-                            custom_value="05-Carrack [S3]", status="Modified")
-        model = StringTableModel()
-        model.set_data_source([entry], {"vehicle_NameANVL_Carrack": "Carrack"}, "*")
-
-        assert model.setData(model.index(0, COL_ORDER), "", Qt.ItemDataRole.EditRole) is True
-
         assert entry.custom_value == ""
         assert entry.status == "Enhanced"
 
@@ -465,40 +447,6 @@ class TestAFailedSaveKeepsUserIni:
 
         assert user_ini.read_bytes() == before
         assert len(boxes) == 1
-
-    def test_the_favourite_prefix_migration(self, window, monkeypatch):
-        user_ini = seed_strings("k_one=*Mine\n")
-        before = user_ini.read_bytes()
-        tab = window.enhancements_tab
-        assert tab._loaded_prefix == "*"
-        tab.favorite_prefix_combo.setCurrentIndex(tab.favorite_prefix_combo.findData("+"))
-        _swap_fails(monkeypatch)
-        boxes = []
-        monkeypatch.setattr(enhancements_tab.QMessageBox, "critical",
-                            staticmethod(lambda *a, **_k: boxes.append(a[1])))
-        monkeypatch.setattr(enhancements_tab.logger, "exception", lambda *_a, **_k: None)
-
-        tab._apply_favorite_prefix()
-
-        assert user_ini.read_bytes() == before
-        assert len(boxes) == 1
-        assert AppSettings.get_favorite_prefix() == "*"
-
-    def test_the_favourite_prefix_migration_sweeps_old_temps(self, window):
-        """It writes through write_user_ini_text, as every user.ini write
-        does, so it sweeps a temp a killed write left beside user.ini too."""
-        user_ini = seed_strings("k_one=*Mine\n")
-        left = user_ini.with_name(f"{atomic_io.TEMP_PREFIX}0123abcd{atomic_io.TEMP_SUFFIX}")
-        left.write_text("k_one=*Mi", encoding="utf-8")
-        then = time.time() - atomic_io.STALE_TEMP_AGE_S - 60
-        os.utime(left, (then, then))
-        tab = window.enhancements_tab
-        tab.favorite_prefix_combo.setCurrentIndex(tab.favorite_prefix_combo.findData("+"))
-
-        tab._apply_favorite_prefix()
-
-        assert parse_ini_file(user_ini, strip_values=False) == {"k_one": "+Mine"}
-        assert not left.exists()
 
     @pytest.mark.parametrize("writer", ["write_user_ini_text", "restore_user_ini_backup"])
     def test_the_writes_sweep_old_temps(self, tmp_path, writer):

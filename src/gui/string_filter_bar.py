@@ -182,8 +182,8 @@ class StringFilterBar(QWidget):
         self.bp_titles_check = self._tick(line)
         self.bp_descs_check = self._tick(line)
         # The full table's own. #329: narrows it to ONLY ship/vehicle name rows
-        # -- the exact set the favorite prefix + ASOP sort-order mechanism
-        # reads. The list has a row for each ship, so there Ships does this.
+        # -- exactly the ones that can be favorites. The list has a row for each
+        # ship, so there Ships does this.
         #
         # The label reads "Ship/Vehicle Names Only", NOT "Ship & Vehicle ...":
         # Qt reads "&" in a widget label as a mnemonic marker, so the ampersand

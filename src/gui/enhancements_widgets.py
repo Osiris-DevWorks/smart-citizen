@@ -7,7 +7,6 @@ What that line says comes from ``src/utils/enhancement_preview.py``.
 from __future__ import annotations
 
 import html
-import math
 from typing import Callable, Iterable
 
 from PyQt6.QtCore import QCoreApplication, QEvent, QPointF, QRect, QRectF, QSize, Qt, pyqtSignal
@@ -25,7 +24,7 @@ from src.gui.tab_pieces import (
 from src.gui.theme import (
     get_progress_chunk_color, get_progress_groove_color, get_title_color, progress_bar_style,
 )
-from src.utils.enhancement_preview import FAVORITES, MARKUP, plain
+from src.utils.enhancement_preview import MARKUP, plain
 
 # The game's own colors, whatever the app's theme: the preview shows the game.
 GAME_BACK, GAME_EDGE, GAME_TEXT = "#1a2129", "#2c3947", "#dde4ec"
@@ -130,27 +129,19 @@ def _medical_cross() -> QPainterPath:
                     (9, 20.5), (9, 15), (3.5, 15), (3.5, 9), (9, 9))
 
 
-def _star() -> QPainterPath:
-    points = []
-    for i in range(10):
-        angle, reach = math.pi * (i / 5 - .5), 4 if i % 2 else 9.5
-        points.append((12 + reach * math.cos(angle), 12.8 + reach * math.sin(angle)))
-    return _outline(*points)
-
-
 def _stats_on_top() -> QPainterPath:
     path = _lines(QPainterPath(), (4, 5, 20, 5), (4, 9.5, 20, 9.5), (4, 14.5, 11, 14.5),
                   (4, 19, 11, 19))
     return _lines(path, (17, 20, 17, 13.5), (14, 16.2, 17, 13.2), (20, 16.2, 17, 13.2))
 
 
-# One for each category (AppSettings.ENHANCEMENT_LABELS), for Show stats above
-# description, and the favorites'.
+# One for each category (AppSettings.ENHANCEMENT_LABELS), and for Show stats
+# above description.
 STATS = "stats"
 ICONS: "dict[str, Callable[[], QPainterPath]]" = {
     "ships": SECTION_ICONS["ship"], "ship_items": _chip, "gear": _helmet, "missions": _clipboard,
     "commodities": _crate, "journal": _book, "medical_consumables": _medical_cross,
-    STATS: _stats_on_top, FAVORITES: _star,
+    STATS: _stats_on_top,
 }
 
 

@@ -12,11 +12,11 @@ from PyQt6.QtWidgets import QApplication, QMenu, QStyle, QStyleOptionComboBox
 
 from src.gui import main_window
 from src.gui.string_list import (
-    LIST_CATEGORY, LIST_DESCRIPTION, LIST_NAME, LIST_ORDER, LIST_STAR, LIST_STATUS, SORT_BEST,
+    LIST_CATEGORY, LIST_DESCRIPTION, LIST_NAME, LIST_STAR, LIST_STATUS, SORT_BEST,
     SORT_NAME,
 )
 from src.gui.string_table_model import (
-    COL_CATEGORY, COL_CURRENT, COL_CUSTOM, COL_KEY, COL_ORDER, COL_STAR, COL_STATUS, widest_text,
+    COL_CATEGORY, COL_CURRENT, COL_CUSTOM, COL_KEY, COL_STAR, COL_STATUS, widest_text,
 )
 from src.parser.ini_parser import load_source_files, parse_ini_file
 from src.utils import user_ini_manager
@@ -339,33 +339,26 @@ def test_the_stock_text_typed_back_is_no_text_of_the_users_own(window):
     assert (entry.custom_value, entry.status) == ("", "Unmodified")
 
 
-def test_a_ship_keeps_its_star_and_its_number(window):
+def test_a_ship_keeps_its_star_and_its_place(window):
+    """The ones an older version numbered read *01-Prospector and *02-Cutlass."""
     _pick(window, CUTLASS)
     assert window.string_editor.text.toPlainText() == "Cutlass"
     _type(window, "Old Faithful")
-    assert _entry(window, CUTLASS).custom_value == "*02-Old Faithful"
-    window.string_editor.order_box.setValue(7)
-    assert _entry(window, CUTLASS).custom_value == "*07-Old Faithful"
+    assert _entry(window, CUTLASS).custom_value == "02-Old Faithful"
     window.string_editor.favorite_btn.click()
-    assert _entry(window, CUTLASS).custom_value == "07-Old Faithful"
-    assert window.string_editor.favorite_btn.text() == "★ Add to Favorites"
-    window.string_editor.order_box.set_order("")
     assert _entry(window, CUTLASS).custom_value == "Old Faithful"
+    assert window.string_editor.favorite_btn.text() == "★ Add to Favorites"
 
 
-@pytest.mark.parametrize("typed, star, number", [
-    ("*Dart", True, ""), ("05-Dart", False, "05"), ("*05-Dart", True, "05"),
-    ("00-Dart", False, "00")])
-def test_a_star_or_a_number_typed_with_the_name_is_the_ships(window, typed, star, number):
-    """The way a name is written in the full table and in the game."""
+@pytest.mark.parametrize("typed", ["*Dart", "05-Dart", "*05-Dart", " Dart"])
+def test_what_marks_a_favorite_typed_with_the_name_makes_it_one(window, typed):
+    """The way a name is written in the full table and in the game. It goes
+    after the ones there are, by number as they do."""
     _pick(window, GLADIUS)
     _type(window, typed)
-    assert _entry(window, GLADIUS).custom_value == typed
-    editor = window.string_editor
-    assert editor.order_box.order() == number
-    assert editor.favorite_btn.text() == (
-        "★ Remove from Favorites" if star else "★ Add to Favorites")
-    assert editor.title.text() == "Dart"
+    assert _entry(window, GLADIUS).custom_value == "03-Dart"
+    assert window.string_editor.favorite_btn.text() == "★ Remove from Favorites"
+    assert window.string_editor.title.text() == "Dart"
 
 
 def test_the_ship_list_shows_where_a_ship_lands(window):
@@ -376,8 +369,7 @@ def test_the_ship_list_shows_where_a_ship_lands(window):
     _pick(window, GLADIUS)
     assert ships() == ["*01-Prospector", "*02-Cutlass", "Aegis Gladius"]
     window.string_editor.favorite_btn.click()
-    window.string_editor.order_box.setValue(1)
-    assert ships() == ["*01-Aegis Gladius", "*01-Prospector", "*02-Cutlass"]
+    assert ships() == ["01-Prospector", "02-Cutlass", "03-Aegis Gladius"]
 
 
 def test_a_contract_reads_as_one_whichever_part_is_edited(window):
@@ -437,16 +429,13 @@ def _open_cell(window, qapp, key, column):
     return box
 
 
-@pytest.mark.parametrize("key, column, typed, saved", [
-    (SHIELD, COL_CUSTOM, "My shield", "My shield"), (GLADIUS, COL_ORDER, "5", "05-Aegis Gladius"),
-])
-def test_a_cell_still_open_at_closing_counts(window, qapp, monkeypatch, key, column, typed, saved):
+def test_a_cell_still_open_at_closing_counts(window, qapp, monkeypatch):
     """It only did after Enter or a click elsewhere."""
-    QTest.keyClicks(_open_cell(window, qapp, key, column), typed)
+    QTest.keyClicks(_open_cell(window, qapp, SHIELD, COL_CUSTOM), "My shield")
     monkeypatch.setattr(window, "_session_has_unapplied_edit", False)
     monkeypatch.setattr(window, "_mark_apply_dirty", lambda *_args: None)   # so nothing is asked
     window.close()
-    assert _saved()[key] == saved
+    assert _saved()[SHIELD] == "My shield"
 
 
 def test_closing_asks_about_what_is_in_an_open_cell_too(window, qapp, monkeypatch):
@@ -469,32 +458,6 @@ def test_a_blueprint_found_meanwhile_keeps_what_is_in_an_open_cell(window, qapp)
     window.string_filters.search_box.setFocus()
     window._recompute_owned()
     assert window.string_filters.search_box.hasFocus()
-
-
-def test_the_number_cell_knows_a_00_from_none(window, qapp):
-    """It showed a 0 for it, and took it away with Enter and nothing typed."""
-    window._set_custom_value(_idx(window, GLADIUS), "00-Dart")
-
-    def leave(key):
-        box = _open_cell(window, qapp, GLADIUS, COL_ORDER)
-        shown = box.text()
-        if key is not None:
-            QTest.keyClick(box, key)
-        QTest.keyClick(box, Qt.Key.Key_Return)
-        qapp.processEvents()
-        return shown, _entry(window, GLADIUS).custom_value
-
-    assert leave(None) == ("00", "00-Dart")
-    assert leave(Qt.Key.Key_Up) == ("00", "01-Dart")
-    assert leave(Qt.Key.Key_Delete) == ("1", "Dart")
-    assert leave(None) == (" ", "Dart")
-
-
-def test_the_number_cell_opens_wide_enough_for_its_number(window, qapp):
-    """The column is as wide as its numbers, and the arrows hid half of one."""
-    box = _open_cell(window, qapp, CUTLASS, COL_ORDER)
-    assert box.width() >= box.minimumSizeHint().width()
-    assert box.lineEdit().width() >= box.fontMetrics().horizontalAdvance("99")
 
 
 def test_the_tags_woven_in_after_a_load_show(window):
@@ -522,9 +485,9 @@ def test_a_click_on_a_star_makes_a_favorite(window, qapp):
     qapp.processEvents()
     row = window._list_model.row_of_entry(_idx(window, GLADIUS))
     _click(window.string_list, window._list_model.index(row, LIST_STAR))
-    assert _entry(window, GLADIUS).custom_value == "*Aegis Gladius"
+    assert _entry(window, GLADIUS).custom_value == "03-Aegis Gladius"
     _click(window.string_list, window._list_model.index(row, LIST_NAME))
-    assert _entry(window, GLADIUS).custom_value == "*Aegis Gladius"
+    assert _entry(window, GLADIUS).custom_value == "03-Aegis Gladius"
     window._on_string_view_picked(TABLE)
     row = window._model.source_row_for_entry_index(_idx(window, GLADIUS))
     window.table.clicked.emit(window._model.index(row, COL_STAR))
@@ -560,29 +523,6 @@ def test_a_double_click_or_enter_goes_on_to_the_editor(window, qapp, monkeypatch
     assert focused.pop() == GLADIUS_TEXT        # what is showing
     _click(window.string_list, window._list_model.index(row, LIST_STAR), double=True)
     assert focused == []
-
-
-def test_a_click_on_a_ships_number_goes_on_to_its_box(window, qapp, monkeypatch):
-    """Its tip says "click to pick a number". A double-click or Enter there is on
-    the number too, not on the name beside it."""
-    qapp.processEvents()
-    editor, focused = window.string_editor, []
-    for name in ("order_box", "text"):
-        monkeypatch.setattr(getattr(editor, name), "setFocus",
-                            lambda *_a, box=name: focused.append((box, _editing(window))))
-    view, model = window.string_list, window._list_model
-    ship, item = (model.row_of_entry(_idx(window, key)) for key in (GLADIUS, SHIELD))
-    _click(view, model.index(ship, LIST_DESCRIPTION))
-    _click(view, model.index(ship, LIST_ORDER))
-    assert focused == [("order_box", GLADIUS)]          # the box goes with the name
-    _click(view, model.index(ship, LIST_ORDER), double=True)
-    QTest.keyClick(view, Qt.Key.Key_Return)
-    assert set(focused) == {("order_box", GLADIUS)}
-    focused.clear()
-    _click(view, model.index(item, LIST_ORDER))
-    assert focused == []                                # no number there
-    _click(view, model.index(item, LIST_ORDER), double=True)
-    assert focused == [("text", SHIELD)]
 
 
 def _menu(window, monkeypatch, view, index):
@@ -639,7 +579,7 @@ def test_the_menu_is_about_the_string_under_the_pointer(window, qapp, monkeypatc
     opened["actions"]["Edit"].trigger()
     assert _editing(window) == GLADIUS_TEXT
     opened["actions"]["★ Add to Favorites"].trigger()
-    assert _entry(window, GLADIUS).custom_value == "*Aegis Gladius"
+    assert _entry(window, GLADIUS).custom_value == "03-Aegis Gladius"
     opened = _menu(window, monkeypatch, view, model.index(row, LIST_NAME))
     opened["actions"]["Reset to Original"].trigger()
     assert _entry(window, GLADIUS).custom_value == ""
@@ -851,17 +791,6 @@ def test_nothing_is_saved_to_another_channels_user_ini(window, tmp_path):
     AppSettings.set_source_path(AppSettings.SOURCE_USER, str(tmp_path / "PTU" / "user.ini"))
     _wait_is_over(window)
     assert SHIELD not in _saved() and not window._edits_timer.isActive()
-
-
-def test_a_number_typed_just_before_closing_is_saved(window, monkeypatch):
-    _pick(window, GLADIUS)
-    box = window.string_editor.order_box
-    box.setFocus()
-    box.selectAll()
-    QTest.keyClicks(box, "5")
-    monkeypatch.setattr(window, "_session_has_unapplied_edit", False)
-    window.close()
-    assert _saved()[GLADIUS] == "05-Aegis Gladius"
 
 
 def _reset_them_all(window):

@@ -497,7 +497,7 @@ class TestSettingsV2:
 
     def test_startup_keeps_a_change_made_here_since_the_last_sync(self, settings):
         self.seed_state(settings)
-        settings.set_favorite_prefix("!")
+        settings.settings().setValue(settings.FAVORITE_PREFIX, "!")
         assert settings.apply_synced_settings_at_startup() == 0
         assert settings.get_favorite_prefix() == "!"
         entry_ = settings.get_smart_sync_state()[settings.SYNC_STATE_SETTINGS][
