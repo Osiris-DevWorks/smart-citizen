@@ -96,7 +96,7 @@ from src.gui.sco_commodity import _gm as _gm_text
 from src.gui.sco_earnings import EARNINGS_TAB, EarningsSection, earnings_icon
 from src.gui.sco_icons import draw_icon, icon_path
 from src.gui.sco_landscape import (
-    SHORT_LIST_WIDTH, Joined, Landscape, Lines, Room, Strip, beside, search_room,
+    SHORT_LIST_WIDTH, Joined, Landscape, Lines, Room, Strip, Turned, beside, search_room,
 )
 from src.gui.sco_scale import (
     DrawerTree, HeadedTree, ListColumns, StripBox, StripGrid, TreeColumns, colors_of,
@@ -2150,7 +2150,7 @@ class BlueprintDrawer(QWidget):
 
     def _add_strips(self) -> None:
         """How each tab is laid out in landscape. The cockpit's pages lay
-        themselves out for any size."""
+        themselves out, and only have to know that they lie."""
         pages = self._section_pages
         self._landscape.add(MINERALS, Strip(pages[MINERALS], Lines(
             pages[MINERALS],
@@ -2185,6 +2185,8 @@ class BlueprintDrawer(QWidget):
         for name in ("commodity", EARNINGS_TAB, "ship", CONTROLS_TAB, "player", "info",
                      LAYOUTS_TAB):
             self._landscape.add(name, pages[name].strip())
+        for name, page in self._cockpit.items():
+            self._landscape.add(name, Turned(page.lie))
 
     def retranslate_ui(self) -> None:
         """Apply tr() to the fixed texts, then redraw the list and trees,

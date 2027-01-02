@@ -177,6 +177,16 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Flight, Mining, Salvage and On foot in landscape",
+        "items": [
+            "Tick Enable tablet tabs on overlay and Landscape, dock at the top center and open all four: everything on each shows, with no scroll bar.",
+            "On those four the gear is beside Auto switch. Click it: the list of readings opens.",
+            "In a ship with guns switch between SCM and NAV on Flight: weapons and quantum drive change places, and nothing else moves.",
+            "Turn on game controls and open Flight: the readings come first, and the page scrolls to the buttons.",
+            "Untick Landscape, then drag Flight off the drawer: both look as they did before.",
+        ],
+    },
+    {
         "title": "5.0.0: Overlay height and width",
         "items": [
             "Start the overlay and open a tab. Move Overlay height and Overlay width on the Overlay tab: the drawer and the Preview picture follow as you drag.",

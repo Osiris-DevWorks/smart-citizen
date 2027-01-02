@@ -96,6 +96,7 @@ class CockpitShape(NamedTuple):
     narrow: bool            # or under each other, else the half ones two to a line
     compact: bool           # short of room, so everything takes less
     drawn: float = 1.0      # and how large, beside what its window is drawn at
+    row: bool = False       # all of its readings in one row: the docked drawer in landscape
 
 
 # A page with still more on it than its window has room for is drawn smaller by this

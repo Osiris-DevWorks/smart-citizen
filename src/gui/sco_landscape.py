@@ -662,6 +662,17 @@ class Strip:
             self.page.layout().invalidate()
 
 
+class Turned:
+    """A tab that lays itself out for landscape, and is only told when it lies. In the place
+    of a ``Strip``."""
+
+    def __init__(self, turn: Callable[[bool], None]):
+        self.set_on = turn
+
+    def refresh(self) -> None:
+        """It has no plan that something else on it would change."""
+
+
 class Landscape:
     """The drawer's tabs in landscape. ``set_on`` turns those in the drawer, a tab
     that leaves for a window of its own is given back first (``release``), and one
@@ -669,10 +680,10 @@ class Landscape:
 
     def __init__(self):
         self.on = False
-        self._strips: dict[str, Strip] = {}
+        self._strips: dict[str, Union[Strip, Turned]] = {}
         self._away: set[str] = set()
 
-    def add(self, name: str, strip: Strip) -> None:
+    def add(self, name: str, strip: Union[Strip, Turned]) -> None:
         self._strips[name] = strip
         strip.set_on(self.on and name not in self._away)
 
