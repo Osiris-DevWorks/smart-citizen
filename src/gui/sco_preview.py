@@ -9,6 +9,7 @@ saves no setting.
 """
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Iterable
 
 from PyQt6.QtCore import QCoreApplication, QEvent, QPoint, QRect, QSize, Qt
@@ -16,11 +17,12 @@ from PyQt6.QtGui import QPixmap, QRegion
 from PyQt6.QtWidgets import QWidget
 
 from src.gui.sco_overlay import (
-    DRAWER_PANEL_WIDTH, DRAWER_SIDE_LENGTH, DRAWER_TOP_BOTTOM_LENGTH, LAYOUTS_TAB, LEFT, MINERALS,
-    RIGHT, SAMPLE_SIGNATURE, BlueprintDrawer, OverlayColors, drawer_edge,
+    LAYOUTS_TAB, LEFT, MINERALS, RIGHT, SAMPLE_SIGNATURE, SETTINGS_TAB, BlueprintDrawer,
+    DrawerSize, OverlayColors, drawer_edge,
 )
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE
 from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF
+from src.utils.earnings import RUNNING, EarningsSummary, Move, Payout
 from src.utils.mining_signatures import decode_signature
 from src.utils.sc_telemetry import (
     ANNUNCIATORS, LIGHT_NOMINAL, POWER_SYSTEMS, GameInfo, PlayerState, ShipState,
@@ -49,6 +51,20 @@ FLIGHT = TelemetrySnapshot(
     GameInfo(state="in_game", game_mode="Persistent Universe", fps=92.0, frame_ms=10.9,
              ping_ms=38.0, server_fps=29.0))
 
+# And what they made so far, for the Earnings tab.
+_EVENING = datetime(2026, 12, 20, 20, 10).timestamp()
+_PAID = (Move(36_000, 0.0, 1500.0), Move(52_500, 0.0, 3420.0), Move(60_750, 0.0, 4800.0))
+EARNED = EarningsSummary(
+    state=RUNNING, wallet=FLIGHT.player.wallet, seconds=5040.0, earned=149_250, spent=38_400,
+    per_hour=106_607, net_per_hour=79_179, missions=3,
+    moves=(_PAID[0], Move(-38_400, 0.0, 2500.0), *_PAID[1:]),
+    payouts=tuple(
+        Payout((title,), move.amount, _EVENING + done * 60, _EVENING + taken * 60, (move,))
+        for title, move, taken, done in (
+            ("Red Wind Seeking New Couriers", _PAID[2], 58, 80),
+            ("Seeking Experienced Combat Pilots", _PAID[1], 34, 57),
+            ("Entry Lvl. Courier Needed In Nyx", _PAID[0], 4, 25))))
+
 
 class PictureDrawer(BlueprintDrawer):
     """A drawer that only lends its looks, as large as on a 1080p screen. It takes about a
@@ -66,26 +82,28 @@ class PictureDrawer(BlueprintDrawer):
 
     def _dock(self) -> None:
         """Its size on a 1080p screen. It has no place on any."""
-        tabs, panel = self._handle.size(), DRAWER_PANEL_WIDTH
-        if drawer_edge(self._position) in (LEFT, RIGHT):
-            size = QSize(tabs.width() + panel,
-                         max(tabs.height(), int(self.SCREEN.height() * DRAWER_SIDE_LENGTH)))
+        tabs, edge = self._handle.size(), drawer_edge(self._position)
+        panel = self._open_size.panel(edge, self.SCREEN, tabs)
+        self._panel.setFixedWidth(panel.width())
+        if edge in (LEFT, RIGHT):
+            size = QSize(tabs.width() + panel.width(), panel.height())
         else:
-            size = QSize(max(tabs.width(), panel), tabs.height()
-                         + int(self.SCREEN.height() * DRAWER_TOP_BOTTOM_LENGTH))
+            size = QSize(max(tabs.width(), panel.width()), tabs.height() + panel.height())
         self.setFixedSize(size)
 
     def _save_detached(self) -> None:
         """Its undocked window is no window of the player's, whose places are saved here."""
 
-    def set_up(self, *, tabs: Iterable[str], position: str, colors: OverlayColors,
-               decoder: bool, in_tab: bool, undocked: bool, watched: Iterable[str],
-               alerts: Iterable[str], telemetry: bool, controls: bool) -> None:
+    def set_up(self, *, tabs: Iterable[str], position: str, size: DrawerSize,
+               colors: OverlayColors, decoder: bool, in_tab: bool, undocked: bool,
+               watched: Iterable[str], alerts: Iterable[str], telemetry: bool,
+               controls: bool) -> None:
         """As the Overlay tab is set now: its *tabs*, the look, a scan's result on the
         Minerals tab (*in_tab*), which is in a window of its own (*undocked*) or not, and
         whether the game's *telemetry* and its *controls* are switched on."""
         if colors != self.colors:
             self.apply_colors(colors)
+        self.set_open_size(size)
         self.set_position(position)
         self.set_scan_decoder(decoder)
         self.set_show_tags(AppSettings.get_sco_option(AppSettings.SCO_ITEM_TAGS))
@@ -93,12 +111,16 @@ class PictureDrawer(BlueprintDrawer):
         self.set_controls_allowed(controls, False)
         self.set_telemetry(STATUS_LIVE if telemetry else STATUS_OFF,
                            FLIGHT if telemetry else None)
+        self.earnings.refresh_options()
+        self.earnings.show_earnings(*((STATUS_LIVE, EARNED) if telemetry
+                                      else (STATUS_OFF, EarningsSummary())))
         if undocked:
             self.detach_section(MINERALS, QRect(QPoint(), DETACHED_DEFAULT_SIZE))
         else:
             self.attach_section(MINERALS)
         self.set_sections([*tabs, *([MINERALS] if undocked else [])])
         self.set_show_layouts(LAYOUTS_TAB in tabs)
+        self.set_show_settings(SETTINGS_TAB in tabs)
         matches, watched = decode_signature(SAMPLE_SIGNATURE), set(watched)
         target = any(match.kind in watched for match in matches)
         self.set_watched(watched)

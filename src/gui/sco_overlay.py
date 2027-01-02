@@ -68,7 +68,7 @@ from PyQt6.QtCore import (
     QTimer, QUrl, QVariantAnimation, pyqtSignal,
 )
 from PyQt6.QtGui import (
-    QBrush, QColor, QDesktopServices, QGuiApplication, QImage, QMouseEvent, QPainter,
+    QBrush, QColor, QDesktopServices, QFont, QGuiApplication, QImage, QMouseEvent, QPainter,
     QPainterPath, QPalette, QPen, QScreen, QTransform,
 )
 from PyQt6.QtWidgets import (
@@ -89,8 +89,12 @@ from src.gui.sco_cockpit_page import FOLLOW, READINGS, CockpitPage
 from src.gui.sco_controls import ControlsSection, controls_icon
 from src.gui.sco_commodity import NO_DISTANCE, CommoditySection
 from src.gui.sco_commodity import _gm as _gm_text
-from src.gui.sco_icons import icon_path
-from src.gui.sco_scale import DrawerTree, ListColumns, TreeColumns, scale_of
+from src.gui.sco_earnings import EARNINGS_TAB, EarningsSection, earnings_icon
+from src.gui.sco_icons import draw_icon, icon_path
+from src.gui.sco_scale import (
+    DrawerTree, HeadedTree, ListColumns, TreeColumns, heading_open, is_heading, scale_of,
+    set_heading,
+)
 from src.gui.sco_telemetry import (
     InfoSection, PlayerSection, ShipSection, info_icon, player_icon, ship_icon,
 )
@@ -104,11 +108,11 @@ from src.utils.blueprint_meta import (
     passes_filters,
 )
 from src.utils import sco_themes
-from src.utils.i18n import tr
+from src.utils.i18n import current_language, tr
 from src.utils.win_user32 import private_user32
 from src.utils.mining_catalog import (
-    SYSTEM_ORDER, CraftingIndex, MineralInfo, locations_by_system, minerals_at, ore_key,
-    ore_signature, star_system,
+    GROUP_KINDS, SYSTEM_ORDER, CraftingIndex, MineralInfo, locations_by_system,
+    minerals_at, minerals_by_tool, ore_key, ore_signature, star_system,
 )
 from src.utils.mining_signatures import (
     OTHER_SIGNATURES, SignatureMatch, decode_signature, parse_signature_text,
@@ -259,10 +263,10 @@ WM_LBUTTONDOWN = 0x0201
 # The Minerals section's one row that is not a mineral (#523): the
 # OTHER_SIGNATURES key it watches.
 SALVAGE = "salvage"
-# Kinds that only lie on a planet or moon's surface. A reading that also
-# fits salvage, the one that can be in space, lists salvage first and marks
-# these as surface only (#523).
-SURFACE_ONLY = ("roc", "fps")
+# Kinds that only lie on a planet or moon's surface: what a ROC or GEO and a
+# hand tool mine. A reading that also fits salvage, the one that can be in
+# space, lists salvage first and marks these as surface only (#523).
+SURFACE_ONLY = tuple(GROUP_KINDS.values())
 
 # One section tab: thickness off the edge, length along it, and the share
 # of its length each tapered end takes. Neighbouring tabs overlap by the
@@ -284,17 +288,20 @@ DRAWER_HANDLE_SELECTED_PEN = 1.8
 DRAWER_HANDLE_HIT_SLACK = DRAWER_HANDLE_SELECTED_PEN / 2 + math.sqrt(2)
 # Room a wrapping row keeps for the item view's own text margins and icon gap.
 WRAP_TEXT_MARGIN = 8
-DRAWER_PANEL_WIDTH = 340
-# Share of the screen an open drawer takes along its edge: the full side
-# for a left/right drawer, less for a top/bottom one, which sits over the
-# middle of the view.
-DRAWER_SIDE_LENGTH = 0.7
-DRAWER_TOP_BOTTOM_LENGTH = 0.5
+# The panel's width as the drawer comes (``DrawerSize`` has the player's own).
+DRAWER_PANEL_WIDTH = AppSettings.SCO_DRAWER_WIDTH_DEFAULT
+# As short as an open drawer's panel gets, whatever share of a small screen that
+# is: what its tallest page, Commodity, needs, or its parts lie over each other.
+DRAWER_LEAST_HEIGHT = 380
 # Screen edge each drawer position docks to (see AppSettings.SCO_DRAWER_POSITIONS).
 LEFT, RIGHT, TOP, BOTTOM = "left", "right", "top", "bottom"
 # The drawer's last tab, the saved layouts of its detached tabs (#631,
 # ``sco_detach.LayoutsPage``). Not in SECTION_ICONS: it has no switch.
 LAYOUTS_TAB = "layouts"
+# The Settings tab (5.0.0, ``sco_settings.SettingsPage``), the last of all: the
+# overlay's settings in game. No section either, so it never leaves the drawer.
+SETTINGS_TAB = "settings"
+LAST_TABS = (LAYOUTS_TAB, SETTINGS_TAB)
 # The tab that can show a scan's result (#746).
 MINERALS = "minerals"
 # The Controls tab (4.1.0): the one that sends the game something.
@@ -439,8 +446,17 @@ def scan_region_rect(screen_rect: QRect, area: ScanArea = DEFAULT_AREA) -> QRect
     return QRect(screen_rect.x() + x, screen_rect.y() + y, width, height)
 
 
+def kind_name(kind: str) -> str:
+    """What a scan finds, or can be watched for: an ore, salvage, or a whole
+    group by its heading in the drawer's Minerals list (#682)."""
+    for tool, group in GROUP_KINDS.items():
+        if kind == group:
+            return tr(f"sco.minerals_{tool}")
+    return tr(f"sco.kind_{SALVAGE}") if kind == SALVAGE else kind.title()
+
+
 def format_matches(matches: list[SignatureMatch]) -> str:
-    """One line per reading: "2 x Bexalite", "3 x ROC Mineable", ...
+    """One line per reading: "2 x Bexalite", "3 x Hand Mineable", ...
 
     No readings (a deposit missing from the table, or a misread) shows
     "Unidentified". The overlay cannot tell space from a planet, so a round
@@ -455,12 +471,9 @@ def format_matches(matches: list[SignatureMatch]) -> str:
         matches = sorted(matches, key=lambda m: m.kind in SURFACE_ONLY)
     lines = []
     for m in matches:
-        if m.kind in OTHER_SIGNATURES:
-            name = tr(f"sco.kind_{m.kind}")
-            if with_salvage and m.kind in SURFACE_ONLY:
-                name = tr("sco.surface_only", name=name)
-        else:
-            name = m.kind.title()
+        name = kind_name(m.kind)
+        if with_salvage and m.kind in SURFACE_ONLY:
+            name = tr("sco.surface_only", name=name)
         lines.append(f"{m.count} × {name}")
     return "\n".join(lines)
 
@@ -925,6 +938,45 @@ def drawer_edge(position: str) -> str:
     return LEFT if horizontal == "left" else RIGHT
 
 
+def least_panel_width() -> int:
+    """As narrow as the docked drawer's panel gets: what the texts of the app's
+    language need."""
+    return AppSettings.SCO_DRAWER_LEAST_WIDTHS.get(current_language(), DRAWER_PANEL_WIDTH)
+
+
+@dataclass(frozen=True)
+class DrawerSize:
+    """How large the docked drawer opens (5.0.0, the Overlay tab's Overlay
+    height and Overlay width): its panel's width, and its height in percent of
+    the screen's, at a *side* and at the top or bottom *center*, where it lies
+    over the middle of the view."""
+    width: int = DRAWER_PANEL_WIDTH
+    side: int = AppSettings.SCO_DRAWER_HEIGHT_DEFAULT
+    center: int = AppSettings.SCO_DRAWER_HEIGHT_CENTER_DEFAULT
+
+    @classmethod
+    def saved(cls) -> DrawerSize:
+        """As the player set it. One narrower than the app's language needs is
+        kept for the languages that have room, and is as narrow as it can be."""
+        return cls(max(AppSettings.get_sco_drawer_width(), least_panel_width()),
+                   AppSettings.get_sco_drawer_height("middle_right"),
+                   AppSettings.get_sco_drawer_height("top_center"))
+
+    def panel(self, edge: str, screen: QSize, tabs: QSize) -> QSize:
+        """The panel's size with *tabs* beside it on *edge* of a *screen* with
+        that much room: never past the screen, never too short for a page and,
+        at a side, never shorter than the tabs, which can be many."""
+        at_side = edge in (LEFT, RIGHT)
+        percent = self.side if at_side else self.center
+        height = max(screen.height() * percent // 100,
+                     min(DRAWER_LEAST_HEIGHT, screen.height()))
+        if at_side:
+            return QSize(min(self.width, screen.width() - tabs.width()),
+                         max(height, tabs.height()))
+        return QSize(min(self.width, screen.width()),
+                     min(height, screen.height() - tabs.height()))
+
+
 def qt_round(value: float) -> int:
     """Qt 6's qRound: a half rounds away from zero (Python's round() takes it
     to even)."""
@@ -1351,6 +1403,8 @@ SECTION_ICONS = {
     "crafting": _crafting_icon,
     "finder": _finder_icon,
     "commodity": _commodity_icon,
+    # What the player earned this session (5.0.0), from the telemetry's wallet.
+    EARNINGS_TAB: earnings_icon,
     # The game telemetry tabs (#636), icons in sco_telemetry.
     "ship": ship_icon,
     # A few of the ship's controls (4.1.0), while Enable game controls is on.
@@ -1616,8 +1670,7 @@ class SectionTabBar(QWidget):
         pen = QPen(colour, 2.2)
         pen.setCapStyle(Qt.PenCapStyle.RoundCap)
         pen.setJoinStyle(Qt.PenJoinStyle.RoundJoin)
-        p.setPen(pen)
-        p.drawPath(self._icons[name])
+        draw_icon(p, self._icons[name], pen)
         p.restore()
 
 
@@ -1771,6 +1824,8 @@ class BlueprintDrawer(QWidget):
     # The detached tabs or the saved layouts changed (#631): the Overlay
     # tab's list follows.
     layouts_changed = pyqtSignal()
+    # The Settings tab was switched on for the first time: its page.
+    settings_page_made = pyqtSignal(object)
 
     def __init__(self, colors: OverlayColors = DEFAULT_OVERLAY_COLORS):
         super().__init__(None, _OVERLAY_FLAGS)
@@ -1878,7 +1933,12 @@ class BlueprintDrawer(QWidget):
         # What to generate, while there is no blueprint data (#627).
         self._bp_note = self._add_note(self._list)
 
-        # Minerals: mineral -> star system -> location.
+        # Minerals: what mines it, then mineral -> star system -> location. The
+        # headings a click folded, and those folded in what a search found.
+        self._mineral_groups: dict[str, list[MineralInfo]] = {}
+        self._folded: set[str] = set()
+        self._folded_in_search: set[str] = set()
+        self._mineral_needle = ""
         self._mineral_search, self._mineral_columns, mineral_page = self._search_page(
             self._render_minerals, self._new_mineral_tree)
         self._mineral_tree = self._mineral_columns.tree
@@ -1925,6 +1985,9 @@ class BlueprintDrawer(QWidget):
         self._commodity.distances_wanted.connect(self.commodity_distances_wanted)
         self._commodity.here_changed.connect(self._on_finder_here_changed)
 
+        # Earnings (5.0.0): MainWindow's EarningsKeeper has the figures.
+        self._earnings = EarningsSection()
+
         # Ship, Player and Info (#636): the game's telemetry feed, which
         # MainWindow hands them (ship, player, info).
         self._ship = ShipSection()
@@ -1968,7 +2031,8 @@ class BlueprintDrawer(QWidget):
         self._sections = QStackedWidget(self._panel)
         self._section_pages = {
             MINERALS: minerals_page, "crafting": crafting_page, "finder": finder_page,
-            "commodity": self._commodity, "ship": self._ship, CONTROLS_TAB: self._controls,
+            "commodity": self._commodity, EARNINGS_TAB: self._earnings,
+            "ship": self._ship, CONTROLS_TAB: self._controls,
             "player": self._player, **self._cockpit, "info": self._info}
         # Layouts (#631): the saved layouts of the detached tabs, always the
         # last tab. Imported here because sco_detach imports this module.
@@ -1980,6 +2044,8 @@ class BlueprintDrawer(QWidget):
         self._layouts_page.save_requested.connect(self.save_layout)
         self._section_pages[LAYOUTS_TAB] = self._layouts_page
         self._handle.add_icon(LAYOUTS_TAB, layouts_icon())
+        # The Settings tab's page (SettingsPage), made once it is switched on.
+        self._settings_page = None
         for page in self._section_pages.values():
             self._sections.addWidget(page)
         # The sections dragged off the drawer, each in its window
@@ -2002,7 +2068,7 @@ class BlueprintDrawer(QWidget):
         self._last_section: Optional[str] = None
         # The sections switched on (set_sections).
         self._shown: list[str] = [name for name in SECTION_ICONS if name not in PAGES]
-        self._show_layouts = True
+        self._show_layouts, self._show_settings = True, False
         self._show_tabs()                       # Layouts after the sections
 
         panel_layout = QVBoxLayout(self._panel)
@@ -2012,17 +2078,20 @@ class BlueprintDrawer(QWidget):
         # drawer would hand focus to its first widget that takes it, and F,
         # still held in game, then typed into a search box or jumped a list
         # to the entries starting with F (#523). Clicks work without focus.
-        for widget in self._panel.findChildren(QWidget):
-            if not isinstance(widget, DrawerSearch):
-                widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._keep_the_keyboard_off(self._panel)
 
         self._layout = QBoxLayout(QBoxLayout.Direction.LeftToRight, self)
         self._layout.setContentsMargins(0, 0, 0, 0)
         self._layout.setSpacing(0)
         self._layout.addWidget(self._handle)
         self._layout.addWidget(self._panel)
-        # The screen it docks to: the game's (ScoOverlay.set_screen), or the
-        # primary screen while none is set.
+        # The game's screen (set_screen, from ScoOverlay), where a detached
+        # window floats, and the one picked on the Overlay tab to dock to
+        # (set_own_screen, "" the game's).
+        self._game_screen: Optional[QScreen] = None
+        self._own_screen = ""
+        # The screen it docks to: the picked one while it is connected, else
+        # the game's, or the primary screen while that is None.
         self._screen: Optional[QScreen] = None
         # The screen it last docked to, whose changes it follows: a new scale,
         # resolution or work area docks it again (#583, _follow_screen).
@@ -2035,6 +2104,8 @@ class BlueprintDrawer(QWidget):
         # did not set has asked for (resizeEvent).
         self._docked_size: Optional[QSize] = None
         self._size_fixes = 0
+        # How large it opens (set_open_size).
+        self._open_size = DrawerSize()
         app = QGuiApplication.instance()
         if app is not None:
             app.primaryScreenChanged.connect(self._on_primary_screen_changed)
@@ -2081,11 +2152,14 @@ class BlueprintDrawer(QWidget):
         self._order.retranslate_ui()
         self._render_finder()
         self._commodity.retranslate_ui()
+        self._earnings.retranslate_ui()
         for section in self._fed_sections:
             section.retranslate_ui()
         self._draw_afresh()
         self.draw_cockpit()
         self._layouts_page.retranslate_ui()
+        if self._settings_page is not None:
+            self._settings_page.retranslate_ui()
         self.refresh_layouts()
         for window in self._detached.values():
             window.retranslate_ui()
@@ -2221,7 +2295,13 @@ class BlueprintDrawer(QWidget):
         self._summary.set_colors(colors)
         self.last_scan.set_colors(colors)
         self._panel.setStyleSheet(drawer_panel_style(colors, self._alpha))
-        for section in (*self._fed_sections, *self._cockpit.values()):
+        for tree in self._mineral_columns.trees:
+            for row in map(tree.topLevelItem, range(tree.topLevelItemCount())):
+                if is_heading(row):
+                    row.setForeground(0, QColor(colors.accent))
+        if self._settings_page is not None:
+            self._settings_page.apply_colors(colors)
+        for section in (self._earnings, *self._fed_sections, *self._cockpit.values()):
             section.apply_colors(colors)
         if getattr(self, "_finder_tree", None) is not None:
             self._render_finder()   # the market lines' colours (#765)
@@ -2521,21 +2601,21 @@ class BlueprintDrawer(QWidget):
     # for (``TreeColumns``), so every signal is connected here.
 
     @staticmethod
-    def _new_tree() -> QTreeWidget:
-        tree = DrawerTree()
+    def _new_tree(tree: Optional[DrawerTree] = None) -> QTreeWidget:
+        tree = tree or DrawerTree()
         tree.setHeaderHidden(True)
         tree.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
         return tree
 
     def _new_mineral_tree(self) -> QTreeWidget:
         """Column 1 holds each ore's watch checkbox, against the right edge."""
-        tree = self._new_tree()
-        tree.setColumnCount(2)
+        tree = self._new_tree(HeadedTree(2))
         header = tree.header()
         header.setStretchLastSection(False)
         header.setSectionResizeMode(0, QHeaderView.ResizeMode.Stretch)
         header.setSectionResizeMode(1, QHeaderView.ResizeMode.ResizeToContents)
         tree.itemChanged.connect(self._on_mineral_watch_changed)
+        tree.itemClicked.connect(self._on_mineral_clicked)
         return tree
 
     def _new_finder_tree(self) -> QTreeWidget:
@@ -2575,15 +2655,52 @@ class BlueprintDrawer(QWidget):
         if self._current not in self._handle.sections:
             self.close_drawer()
 
+    def set_show_settings(self, on: bool) -> None:
+        """Show the Settings tab after Layouts, or not."""
+        if on and self._settings_page is None:
+            self._make_settings_page()
+        self._show_settings = on
+        self._show_tabs()
+        if self._current not in self._handle.sections:
+            self.close_drawer()
+
+    def _make_settings_page(self) -> None:
+        """Only for those who switch the tab on: with it, each change of the
+        theme or Transparency styles a third more."""
+        # Imported here because both import this module.
+        from src.gui.overlay_tab_widgets import gear_icon
+        from src.gui.sco_settings import SettingsPage
+        page = self._settings_page = self._section_pages[SETTINGS_TAB] = SettingsPage()
+        page.apply_colors(self._colors)
+        self._sections.addWidget(page)
+        self._keep_the_keyboard_off(page)
+        self._handle.add_icon(SETTINGS_TAB, gear_icon())
+        self.settings_page_made.emit(page)
+
+    @staticmethod
+    def _keep_the_keyboard_off(part: QWidget) -> None:
+        """Nothing in *part* but a search box takes the focus."""
+        for widget in part.findChildren(QWidget):
+            if not isinstance(widget, DrawerSearch):
+                widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+
+    def refresh_settings_page(self) -> None:
+        """A setting was changed elsewhere: the Settings tab shows it."""
+        if self._settings_page is not None:
+            self._settings_page.refresh()
+
     def has_sections(self) -> bool:
-        """False when every section is switched off."""
-        return bool(self._shown)
+        """False when every section is switched off. The Settings tab counts
+        as one: the player who switches off the last of the others there still
+        needs it to get them back."""
+        return bool(self._shown) or self._show_settings
 
     def _show_tabs(self) -> None:
         """The tab bar shows the drawer's own sections switched on and not
-        detached, then Layouts."""
+        detached, then Layouts and Settings."""
         own = [name for name in self._shown if name not in self._detached]
-        self._handle.set_sections(own + ([LAYOUTS_TAB] if self._show_layouts else []))
+        last = zip(LAST_TABS, (self._show_layouts, self._show_settings))
+        self._handle.set_sections(own + [name for name, on in last if on])
 
     @property
     def position(self) -> str:
@@ -2591,7 +2708,8 @@ class BlueprintDrawer(QWidget):
         return self._position
 
     def docked_screen(self) -> QScreen:
-        """The screen it docks on: the game's, or the primary screen."""
+        """The screen it docks on: the one picked on the Overlay tab, else the
+        game's, or the primary screen."""
         return self._screen or QGuiApplication.primaryScreen()
 
     # -- detached tabs (#631) ----------------------------------------------
@@ -2700,13 +2818,15 @@ class BlueprintDrawer(QWidget):
 
     def _place_window(self, window, rect: QRect) -> None:
         window.place(rect)
-        window.set_floating(self._on_docked_screen(window.geometry()))
+        window.set_floating(self._on_game_screen(window.geometry()))
 
-    def _on_docked_screen(self, rect: QRect) -> bool:
+    def _on_game_screen(self, rect: QRect) -> bool:
         """Whether *rect* lies on the screen the overlay works on (the
-        game's), where a detached window floats over the game."""
+        game's), where a detached window floats over the game, wherever the
+        drawer docks."""
         screen = QGuiApplication.screenAt(rect.center())
-        return screen is None or screen is self.docked_screen()
+        return screen is None or screen is (
+            self._game_screen or QGuiApplication.primaryScreen())
 
     def _on_put_back(self, name: str) -> None:
         if self.attach_section(name):
@@ -2721,7 +2841,7 @@ class BlueprintDrawer(QWidget):
         if self.over_drawer(pointer):
             self._on_put_back(name)
             return
-        window.set_floating(self._on_docked_screen(window.geometry()))
+        window.set_floating(self._on_game_screen(window.geometry()))
         self._arrangement = ARRANGE_FREE
         self._save_detached()
 
@@ -2774,8 +2894,8 @@ class BlueprintDrawer(QWidget):
         if not names:
             return
         self.set_detached_state(arranged_state(
-            names, mode, screen_key, self._screen, drawer_edge(self._position),
-            self.detached_state()))
+            names, mode, screen_key, self._game_screen, drawer_edge(self._position),
+            self.detached_state(), self._screen))
         self._save_detached()
 
     def layouts(self) -> list:
@@ -2829,7 +2949,7 @@ class BlueprintDrawer(QWidget):
     def _sync_detached_windows(self) -> None:
         for name, window in self._detached.items():
             if self._detached_visible and name in self._shown:
-                window.set_floating(self._on_docked_screen(window.geometry()))
+                window.set_floating(self._on_game_screen(window.geometry()))
                 if not window.isVisible():
                     window.show()
             else:
@@ -2842,8 +2962,8 @@ class BlueprintDrawer(QWidget):
         self._decoder_check.blockSignals(False)
 
     def set_watched(self, ores) -> None:
-        """Tick these ores (``ORE_SIGNATURES`` keys) and salvage without asking
-        for a change."""
+        """Tick these ores (``ORE_SIGNATURES`` keys), groups (``GROUP_KINDS``)
+        and salvage without asking for a change."""
         self._watched = set(ores)
         self._render_minerals()
 
@@ -2876,8 +2996,12 @@ class BlueprintDrawer(QWidget):
 
     def set_catalog(self, minerals: dict[str, MineralInfo], crafting: CraftingIndex) -> None:
         """Mining Compendium minerals and the crafting index for the searches."""
-        # Salvage ends the list. With no compendium there is only a note.
-        self._mineral_columns.usual_rows = len(minerals) + 1 if minerals else 0
+        self._mineral_groups = minerals_by_tool(minerals)
+        # Every group's heading and rows, folded or not, so that a window keeps
+        # its size. Salvage ends the list. With no compendium there is only a note.
+        self._mineral_columns.usual_rows = (
+            sum(len(group) + bool(tool) for tool, group in self._mineral_groups.items()) + 1
+            if minerals else 0)
         self._minerals = dict(minerals)
         self._crafting = crafting
         # Material key -> compendium mineral, linked the same way the mineral
@@ -2904,6 +3028,10 @@ class BlueprintDrawer(QWidget):
         return self._commodity
 
     @property
+    def earnings(self) -> EarningsSection:
+        return self._earnings
+
+    @property
     def ship(self) -> ShipSection:
         return self._ship
 
@@ -2914,6 +3042,12 @@ class BlueprintDrawer(QWidget):
     @property
     def info(self) -> InfoSection:
         return self._info
+
+    @property
+    def settings_page(self):
+        """The Settings tab (``sco_settings.SettingsPage``), or None while it
+        was never switched on."""
+        return self._settings_page
 
     @property
     def controls(self) -> ControlsSection:
@@ -3164,6 +3298,13 @@ class BlueprintDrawer(QWidget):
             self._panel, Qt.AlignmentFlag(0) if sideways else Qt.AlignmentFlag.AlignHCenter)
         self._dock()
 
+    def set_open_size(self, size: DrawerSize) -> None:
+        """Open as large as *size* says. Docked, only the settings change that:
+        nothing of the drawer can be dragged to another size."""
+        if size != self._open_size:
+            self._open_size = size
+            self._dock()
+
     def set_game_running(self, running: bool) -> None:
         """Whether Star Citizen runs, for the detached windows' Full screen."""
         self._game_running = running
@@ -3171,8 +3312,36 @@ class BlueprintDrawer(QWidget):
             window.set_game_running(running)
 
     def set_screen(self, screen: Optional[QScreen]) -> None:
-        """Dock to *screen* (None: the primary screen), moving there at once."""
-        self._screen = screen
+        """Star Citizen is on *screen* (None: the primary screen). The drawer
+        docks there at once, unless another screen is picked for it."""
+        self._game_screen = screen
+        self._settle_on_screen()
+
+    def set_own_screen(self, monitor: str) -> None:
+        """Dock to the screen saved as *monitor* (the Overlay tab's Overlay
+        screen, ``sco_detach.monitor_text``, #680), or with "" to the game's.
+        The scan decoder and the windows that float over the game stay with
+        the game's screen."""
+        if monitor != self._own_screen:
+            self._own_screen = monitor
+            self._settle_on_screen()
+
+    def check_screen(self) -> None:
+        """Move off a picked screen that has gone, to the game's, and back once
+        it is there again."""
+        if self._wanted_screen() is not self._screen:
+            self._settle_on_screen()
+
+    def _wanted_screen(self) -> Optional[QScreen]:
+        from src.gui.sco_detach import picked_screen, with_twin
+        noted = with_twin(self._own_screen)
+        if noted != self._own_screen:
+            self._own_screen = noted
+            AppSettings.set_sco_drawer_screen(noted)
+        return picked_screen(noted, self._game_screen)
+
+    def _settle_on_screen(self) -> None:
+        self._screen = self._wanted_screen()
         self._size_fixes = 0
         self._dock()
         # A detached window floats over the game only on the game's screen.
@@ -3241,18 +3410,14 @@ class BlueprintDrawer(QWidget):
         edge = drawer_edge(self._position)
         vertical, _, horizontal = self._position.partition("_")
         handle = self._handle.size()
-        # Open, it is never shorter than its tabs, which can be many.
-        if edge in (LEFT, RIGHT):
-            width = handle.width() + (DRAWER_PANEL_WIDTH if self._expanded else 0)
-            height = handle.height()
-            if self._expanded:
-                height = max(height, int(screen.height() * DRAWER_SIDE_LENGTH))
-        else:
-            width = handle.width()
-            if self._expanded:
-                width = max(width, DRAWER_PANEL_WIDTH)
-            height = handle.height() + (
-                int(screen.height() * DRAWER_TOP_BOTTOM_LENGTH) if self._expanded else 0)
+        width, height = handle.width(), handle.height()
+        if self._expanded:
+            panel = self._open_size.panel(edge, screen.size(), handle)
+            self._panel.setFixedWidth(panel.width())
+            if edge in (LEFT, RIGHT):
+                width, height = width + panel.width(), panel.height()
+            else:
+                width, height = max(width, panel.width()), height + panel.height()
         x = {LEFT: screen.x(), RIGHT: screen.right() - width + 1}.get(
             edge, screen.x() + (screen.width() - width) // 2)
         if vertical == "top":
@@ -3368,45 +3533,96 @@ class BlueprintDrawer(QWidget):
             self._fill_mineral_tree()
         finally:
             self._mineral_tree.blockSignals(False)
-        # A search opens what it finds, the whole list is closed.
-        self._mineral_columns.spread(by_rows=bool(self._mineral_search.text().strip()))
+        self._fold_minerals()
 
     def _fill_mineral_tree(self) -> None:
         needle = self._mineral_search.text().strip().lower()
+        if needle != self._mineral_needle:
+            self._mineral_needle = needle
+            self._folded_in_search.clear()
         self._show_note(self._mineral_note, "sco.minerals_none", not self._minerals)
-        for name in sorted(self._minerals, key=str.lower):
-            info = self._minerals[name]
-            if needle and needle not in name.lower() and not any(
-                    needle in loc.lower() for loc in info.locations):
-                continue
-            node = QTreeWidgetItem([name])
-            node.setToolTip(0, mineral_tooltip(info, self._crafting))
-            # Only an ore the scanner has a signature for can be watched.
-            ore = ore_key(name)
-            if ore:
-                self._add_watch_box(node, ore, tr("sco.watch_mineral_tooltip"))
-            for system, locations in locations_by_system(info.locations).items():
-                sys_node = QTreeWidgetItem([system or tr("sco.system_other")])
-                for loc in locations:
-                    loc_node = QTreeWidgetItem([loc])
-                    loc_node.setToolTip(0, location_tooltip(loc, self._minerals))
-                    sys_node.addChild(loc_node)
-                node.addChild(sys_node)
-            self._mineral_tree.addTopLevelItem(node)
-            if needle:
-                node.setExpanded(True)
-                for i in range(node.childCount()):
-                    node.child(i).setExpanded(True)
-        # Salvage is no mineral, but it has a signature and can be watched
-        # too (#523). It ends the list, catalog or not.
-        salvage = tr(f"sco.kind_{SALVAGE}")
+        for tool, minerals in self._mineral_groups.items():
+            found = [info for info in minerals if needle in info.name.lower()
+                     or any(needle in loc.lower() for loc in info.locations)]
+            if tool and found:
+                heading = QTreeWidgetItem([tr(f"sco.minerals_{tool}")])
+                if tool in GROUP_KINDS:             # its gems all scan alike
+                    self._add_watch_box(heading, GROUP_KINDS[tool],
+                                        tr(f"sco.watch_{tool}_tooltip"))
+                self._add_mineral_heading(heading, tool, tool not in self._folds())
+            for info in found:
+                self._add_mineral(info, opened=bool(needle))
+        # Salvage is no mineral, but it has a signature and can be watched too
+        # (#523). It ends the list, catalog or not, looking like the headings
+        # so that it stands out from what is mined.
+        salvage = kind_name(SALVAGE)
         if needle in salvage.lower():
             node = QTreeWidgetItem([salvage])
             base, most = OTHER_SIGNATURES[SALVAGE]
             signature = tr("sco.tooltip_salvage_signature", base=f"{base:,}", count=most)
             node.setToolTip(0, f"{salvage}\n{signature}")
             self._add_watch_box(node, SALVAGE, tr("sco.watch_salvage_tooltip"))
-            self._mineral_tree.addTopLevelItem(node)
+            self._add_mineral_heading(node, SALVAGE, None)
+
+    def _add_mineral(self, info: MineralInfo, opened: bool) -> None:
+        node = QTreeWidgetItem([info.name])
+        node.setToolTip(0, mineral_tooltip(info, self._crafting))
+        # Only an ore the scanner has a signature for can be watched.
+        ore = ore_key(info.name)
+        if ore:
+            self._add_watch_box(node, ore, tr("sco.watch_mineral_tooltip"))
+        for system, locations in locations_by_system(info.locations).items():
+            sys_node = QTreeWidgetItem([system or tr("sco.system_other")])
+            for loc in locations:
+                loc_node = QTreeWidgetItem([loc])
+                loc_node.setToolTip(0, location_tooltip(loc, self._minerals))
+                sys_node.addChild(loc_node)
+            node.addChild(sys_node)
+        self._mineral_tree.addTopLevelItem(node)
+        if opened:
+            node.setExpanded(True)
+            for i in range(node.childCount()):
+                node.child(i).setExpanded(True)
+
+    def _add_mineral_heading(self, row: QTreeWidgetItem, tool: str,
+                             open_now: Optional[bool]) -> None:
+        """*row* in bold and the accent color, for what *tool* mines, or salvage,
+        which has nothing to fold. There is nothing to select on one."""
+        set_heading(row, open_now)
+        row.setFlags(row.flags() & ~Qt.ItemFlag.ItemIsSelectable)
+        bold = QFont()                                  # its size stays the list's
+        bold.setBold(True)
+        row.setFont(0, bold)
+        row.setForeground(0, QColor(self._colors.accent))
+        row.setData(0, Qt.ItemDataRole.UserRole, tool)
+        self._mineral_tree.addTopLevelItem(row)
+
+    def _folds(self) -> set[str]:
+        """The headings that are folded, a search's own while there is one: it
+        starts with everything it found in sight."""
+        return self._folded_in_search if self._mineral_needle else self._folded
+
+    def _on_mineral_clicked(self, row: QTreeWidgetItem, column: int) -> None:
+        """A click on a heading folds what is under it, or shows it again. One
+        on or beside its box is for that."""
+        opened = heading_open(row)
+        if opened is not None and not (column == 1 and row.data(1, Qt.ItemDataRole.UserRole)):
+            self._folds().symmetric_difference_update({row.data(0, Qt.ItemDataRole.UserRole)})
+            set_heading(row, not opened)
+            self._fold_minerals()
+
+    def _fold_minerals(self) -> None:
+        """Hide what is under the folded headings and deal out the rest. A
+        search opens what it finds, the whole list is closed."""
+        columns, folded = self._mineral_columns, False
+        columns.gather()
+        for i in range(columns.tree.topLevelItemCount()):
+            row = columns.tree.topLevelItem(i)
+            if is_heading(row):
+                folded = heading_open(row) is False
+            else:
+                row.setHidden(folded)
+        columns.spread(by_rows=bool(self._mineral_needle))
 
     def _add_watch_box(self, node: QTreeWidgetItem, kind: str, tooltip: str) -> None:
         """The watch checkbox in column 1, for *kind* (a ``SignatureMatch.kind``)."""
@@ -3861,8 +4077,9 @@ class ScoOverlay(QObject):
         self._on_hud, self._in_tab, self._minerals_on = True, False, True
         self._shown_until = 0.0
         self._show_drawer = True
-        # The screen the drawer docks to and the capture reads: Star
-        # Citizen's, or the primary screen when the game is not found.
+        # The screen the capture reads and the drawer docks to, unless another
+        # is picked for it: Star Citizen's, or the primary screen when the game
+        # is not found.
         self._screen: Optional[QScreen] = None
         self._screen_timer = QTimer(self)
         self._screen_timer.setInterval(GAME_SCREEN_CHECK_MS)
@@ -3889,6 +4106,7 @@ class ScoOverlay(QObject):
             [name for name in SECTION_ICONS
              if on(AppSettings.SCO_DRAWER_SECTION_PREFIX + name)])
         self.drawer.set_show_layouts(on(AppSettings.SCO_DRAWER_SECTION_PREFIX + LAYOUTS_TAB))
+        self.drawer.set_show_settings(on(AppSettings.SCO_DRAWER_SECTION_PREFIX + SETTINGS_TAB))
         self.drawer.set_show_tags(on(AppSettings.SCO_ITEM_TAGS))
         self._minerals_on = self._show_drawer and on(
             AppSettings.SCO_DRAWER_SECTION_PREFIX + MINERALS)
@@ -4155,13 +4373,16 @@ class ScoOverlay(QObject):
     def _follow_game_screen(self) -> None:
         """Move to the screen Star Citizen is on, if that changed: the drawer
         docks there and the next capture reads it. A label still showing
-        belongs to the old screen, so it goes, with any pending reading."""
+        belongs to the old screen, so it goes, with any pending reading. A
+        screen picked for the drawer is looked for too, since it can be
+        plugged in at any time."""
         running = running_game_screen()
         # With the game closed the overlay keeps to the primary screen, and a
         # detached tab there may fill it (nothing to cover).
         self.drawer.set_game_running(running is not None)
         screen = running or QGuiApplication.primaryScreen()
         if screen is self._screen:
+            self.drawer.check_screen()
             return
         if self._screen is not None:
             logger.info("SCO: following the game to screen %s",
@@ -4173,6 +4394,7 @@ class ScoOverlay(QObject):
     def _on_screen_removed(self, screen: QScreen) -> None:
         # Never keep a screen Qt is about to delete.
         if screen is not self._screen:
+            self.drawer.check_screen()          # it can be the drawer's own
             return
         self._screen = None
         self.drawer.set_screen(None)
@@ -4361,6 +4583,13 @@ class ScoOverlay(QObject):
                 return left
             window = QWidget.find(left) if left else None
         return 0
+
+    def window_behind_drawer(self) -> int:
+        """The window the drawer took the focus from: the game's, or the one of
+        whatever the player was in, 0 for none. What opens from the drawer over
+        the game (Set scan area) gives the focus back to it, asked for before
+        ``set_paused``, which has the drawer forget it."""
+        return self._game_behind(self.drawer) or self._focus_before_drawer
 
     def _let_the_presses_go(self) -> None:
         """The mouse button is up, or held for too long to wait for."""
