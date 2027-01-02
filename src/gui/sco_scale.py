@@ -718,12 +718,12 @@ def _move_row(source: QTreeWidget, target: QTreeWidget, place: int = 0) -> None:
 
 
 class _CellDelegate(QStyledItemDelegate):
-    """Each row takes its whole cell of a list in columns. By itself it is as
+    """Each row is as wide as its cell of a list in columns. By itself it is as
     wide as its text beside a check box of the style's size, so with a larger
     one the text was cut."""
 
     def sizeHint(self, option, index):  # noqa: N802 (Qt's name)
-        return self.parent().gridSize()
+        return QSize(self.parent().cell, super().sizeHint(option, index).height())
 
 
 class ListColumns(QListWidget):
@@ -733,10 +733,12 @@ class ListColumns(QListWidget):
     def __init__(self, parent=None, rows: Optional[QStyledItemDelegate] = None,
                  cells: Optional[QStyledItemDelegate] = None):
         """*rows* draws its rows in one column, and *cells* in more, each as wide as
-        its cell."""
+        its cell. It never scrolls sideways, so they keep a long name inside."""
         super().__init__(parent)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self._most = 1
         self.columns = 1
+        self.cell = 0                   # how wide a column is, 0 while there is but one
         self._settling = False
         self._plain, self._cells = rows or self.itemDelegate(), cells or _CellDelegate(self)
         for delegate in (self._plain, self._cells):
@@ -750,9 +752,8 @@ class ListColumns(QListWidget):
     def settle(self) -> None:
         if self._settling or self._most == self.columns == 1:
             return
-        # A scroll bar that comes or goes for the new columns resizes the list,
-        # which asks again from in here: with a name too long for one column,
-        # until the stack ran out.
+        # A scroll bar that came or went for the new columns would resize the
+        # list, which would ask again from in here.
         self._settling = True
         try:
             self._settle()
@@ -767,23 +768,21 @@ class ListColumns(QListWidget):
         self.setItemDelegate(self._cells if wide else self._plain)
         if columns != self.columns:
             self.columns = columns
-            self.setUniformItemSizes(wide)
             self.setFlow(QListView.Flow.LeftToRight if wide else QListView.Flow.TopToBottom)
             self.setWrapping(wide)
             self.setResizeMode(QListView.ResizeMode.Adjust if wide else QListView.ResizeMode.Fixed)
-            self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff if wide
-                                              else Qt.ScrollBarPolicy.ScrollBarAsNeeded)
         # Qt lays wrapped rows out beside the scroll bar whether it shows or
         # not, one as wide as the style's own, and starts a new line for a row
         # that would end right at the edge.
         width = room.width() - max(self.verticalScrollBar().sizeHint().width(),
                                    self.style().pixelMetric(QStyle.PixelMetric.PM_ScrollBarExtent))
-        cell = QSize((width - 1) // columns, row) if wide else QSize()
-        if cell != self.gridSize():
-            self.setGridSize(cell)
+        cell = (width - 1) // columns if wide else 0
+        if cell != self.cell:
+            self.cell = cell
+            self.scheduleDelayedItemsLayout()
 
     def _row_height(self) -> int:
-        """How tall a row is by itself, whatever its cell is now."""
+        """How tall a row of one line is, whatever its cell is now."""
         if not self.count():
             return 1
         option = QStyleOptionViewItem()
@@ -792,6 +791,9 @@ class ListColumns(QListWidget):
 
     def resizeEvent(self, event):  # noqa: N802 (Qt's name)
         super().resizeEvent(event)
+        # Qt keeps each row as tall as it was, where its name may take more lines now.
+        if self.columns == 1 and event.size().width() != event.oldSize().width():
+            self.scheduleDelayedItemsLayout()
         self.settle()
 
 
