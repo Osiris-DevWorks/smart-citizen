@@ -2,12 +2,14 @@
 from __future__ import annotations
 
 import pytest
-from PyQt6.QtCore import Qt
-from PyQt6.QtWidgets import QCheckBox, QComboBox, QSlider
+from PyQt6.QtCore import QPoint, Qt
+from PyQt6.QtTest import QTest
+from PyQt6.QtWidgets import QCheckBox, QComboBox, QSlider, QStyle, QStyleOptionSlider
 
 from src.gui.overlay_tab import (
     CONTROLS_SWITCH, DRAWER_SECTION_PREFIX, SETTINGS_SWITCH, OverlayTab,
 )
+from src.gui.safe_citizen_tab import SafeCitizenTab
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     COCKPIT_FOR, LAYOUTS_TAB, SECTION_ICONS, SETTINGS_TAB, BlueprintDrawer, ScoOverlay,
@@ -37,6 +39,7 @@ def heard(page):
     said = []
     page.changed.connect(lambda: said.append("changed"))
     page.safe_citizen_changed.connect(lambda: said.append("safe"))
+    page.voice_test_requested.connect(lambda: said.append("test line"))
     page.opacity_moved.connect(said.append)
     return said
 
@@ -196,6 +199,60 @@ def test_safe_citizens_settings_save(page, heard):
     assert not page.voice.isEnabled() and not page.alerts[sc.HULL].isEnabled()
 
 
+@pytest.mark.parametrize("here", [True, False], ids=["the drawer", "the Safe Citizen tab"])
+def test_volume_plays_the_test_line_once_let_go(page, here):
+    """After a click on its bar too, where Qt says nothing of a slider let go."""
+    tab, said = SafeCitizenTab(), []
+    place, number = (page, page._volume_percent) if here else (tab, tab.volume_value)
+    slider = place.volume
+    place.voice_test_requested.connect(lambda: said.append(slider.value()))
+    slider.resize(100, 24)
+    option = QStyleOptionSlider()
+    slider.initStyleOption(option)
+    bar, handle = (
+        slider.style().subControlRect(QStyle.ComplexControl.CC_Slider, option, part, slider)
+        for part in (QStyle.SubControl.SC_SliderGroove, QStyle.SubControl.SC_SliderHandle))
+    at = QPoint(bar.left() + 10, bar.center().y())
+    QTest.mousePress(slider, Qt.MouseButton.LeftButton, pos=at)
+    assert slider.value() < 100 and said == []
+    QTest.mouseRelease(slider, Qt.MouseButton.LeftButton, pos=at)
+    assert said == [AppSettings.get_safe_citizen_volume()] == [slider.value()]
+    slider.setValue(100)
+    QTest.mousePress(slider, Qt.MouseButton.LeftButton, pos=handle.center())
+    slider.setSliderPosition(33)                                      # a drag, between two steps
+    assert slider.value() == AppSettings.get_safe_citizen_volume() == 35 and len(said) == 1
+    assert number.text() == "35%"
+    QTest.mouseRelease(slider, Qt.MouseButton.LeftButton, pos=at)
+    assert len(said) == 2
+    tab.deleteLater()
+
+
+def test_volume_is_greyed_out_while_nothing_speaks(page, heard):
+    page.volume.setValue(33)                                          # between two steps
+    assert heard == ["safe"] and AppSettings.get_safe_citizen_volume() == 35
+    page.voice.setCurrentIndex(page.voice.findData(sc.VOICE_NONE))
+    assert not page.volume.isEnabled() and page.voice.isEnabled()
+    page.voice.setCurrentIndex(0)
+    assert page.volume.isEnabled()
+    page.safe_citizen_on.setChecked(False)
+    assert not page.volume.isEnabled()
+
+
+def test_no_setting_of_the_safe_citizen_tab_is_forgotten(page):
+    """A new one there goes on this tab too, or among those left off on purpose."""
+    tab = SafeCitizenTab()
+    here = {tab.voice, tab.volume, *(tab._ticks[f"alert_{alert}"] for alert in page.alerts)}
+    left_off = {
+        # How an escape goes, and how often and when an alert speaks: set up before a flight.
+        *(tab._ticks[name] for name in ("watch", "tablet_steps", "screen_keys", "advisor")),
+        tab.advisor_time, *tab._repeats.values(), *tab._levels.values(),
+        *tab._stage_ticks.values()}
+    controls = {made for kind in (QCheckBox, QComboBox, QSlider) for made in tab.findChildren(kind)}
+    assert [type(made).__name__ for made in controls - here - left_off] == []
+    assert here <= controls
+    tab.deleteLater()
+
+
 def test_showing_what_is_saved_announces_nothing(page, heard):
     """Or a change made on the Overlay tab would come back from here."""
     for name in ("alert_sound", SETTINGS_SWITCH, DRAWER_SECTION_PREFIX + "finder"):
@@ -280,11 +337,29 @@ def test_it_and_the_other_tabs_follow_each_other(window):
     page.voice.setCurrentIndex(page.voice.findData("us_female"))
     assert not safe._ticks["alert_hull"].isChecked() and safe.voice.currentData() == "us_female"
     assert window._safe_citizen.player.voice == "us_female"
+    page.volume.setValue(40)
+    assert safe.volume.value() == 40 and safe.volume_value.text() == "40%"
     # And the other way.
     tab._checks[finder].setChecked(False)
     assert not page.switches[finder].isChecked()
     safe._ticks["alert_hull"].setChecked(True)
     assert page.alerts[sc.HULL].isChecked()
+    safe.volume.setValue(70)
+    assert page.volume.value() == 70 and page._volume_percent.text() == "70%"
+
+
+def test_safe_citizens_section_goes_with_its_feature(window, monkeypatch):
+    page, said = window._sco_overlay.drawer.settings_page, []
+    page.alerts[sc.HULL].setChecked(False)
+    window.config_tab.features_box.ticks[AppSettings.FEATURE_SAFE_CITIZEN].setChecked(False)
+    assert page.safe_citizen_group.isHidden()
+    window.config_tab.features_box.ticks[AppSettings.FEATURE_SAFE_CITIZEN].setChecked(True)
+    assert not page.safe_citizen_group.isHidden() and not page.alerts[sc.HULL].isChecked()
+    # And what letting go of Volume asks for.
+    monkeypatch.setattr(window._safe_citizen.player, "say",
+                        lambda line, *_, **__: said.append(line))
+    page.volume.let_go.emit()
+    assert len(said) == 1 and said[0].endswith(".test")
 
 
 def test_the_drawer_follows_transparency_while_it_is_dragged(window):

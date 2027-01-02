@@ -18,7 +18,8 @@ from typing import Callable, Iterable, Optional
 from PyQt6.QtCore import QRect, QSize, Qt, pyqtSignal
 from PyQt6.QtGui import QColor, QIcon, QPainter
 from PyQt6.QtWidgets import (
-    QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QVBoxLayout, QWidget,
+    QFrame, QHBoxLayout, QLabel, QPushButton, QScrollArea, QSizePolicy, QSlider, QVBoxLayout,
+    QWidget,
 )
 
 from src.gui.combo_box import NarrowComboBox, WheelOnlyWithFocus
@@ -29,6 +30,7 @@ from src.gui.overlay_tab import (
     TransparencySlider, overlay_theme_name, switch_text,
 )
 from src.gui.overlay_tab_widgets import icon_pixmap
+from src.gui.safe_citizen_tab import VolumeSlider
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     ALERTS, COCKPIT_FOR, DEFAULT_OVERLAY_COLORS, SECTION_ICONS, OverlayColors, switched_on,
@@ -167,6 +169,8 @@ class SettingsPage(QWidget):
     opacity_moved = pyqtSignal(int)
     # A Safe Citizen setting was changed, and saved.
     safe_citizen_changed = pyqtSignal()
+    # Volume was let go: Safe Citizen's test line plays, as on its own tab.
+    voice_test_requested = pyqtSignal()
     scan_area_requested = pyqtSignal()
     scan_area_reset_requested = pyqtSignal()
 
@@ -257,13 +261,7 @@ class SettingsPage(QWidget):
         self.transparency.valueChanged.connect(self._on_transparency_moved)
         self.transparency.sliderReleased.connect(self._save_opacity)
         self._percent = QLabel()
-        slider = QWidget()
-        slider.setFixedWidth(CONTROL_WIDTH)
-        line = QHBoxLayout(slider)
-        line.setContentsMargins(0, 0, 0, 0)
-        line.addWidget(self.transparency, 1)
-        line.addWidget(self._percent)
-        group.add_line(self._label("transparency"), slider)
+        group.add_line(self._label("transparency"), self._beside(self.transparency, self._percent))
         group.add_line(*self._pick(
             "drawer_position", AppSettings.SCO_DRAWER_POSITIONS,
             AppSettings.set_sco_drawer_position, lambda spot: tr(f"overlay.position_{spot}")))
@@ -273,14 +271,30 @@ class SettingsPage(QWidget):
         group.add_line(self._tick("scale_with_window", AppSettings.set_sco_scale_with_window))
         return group
 
+    @staticmethod
+    def _beside(slider: QSlider, value: QLabel) -> QWidget:
+        """A slider with what it stands at, as wide together as a list."""
+        both = QWidget()
+        both.setFixedWidth(CONTROL_WIDTH)
+        line = QHBoxLayout(both)
+        line.setContentsMargins(0, 0, 0, 0)
+        line.addWidget(slider, 1)
+        line.addWidget(value)
+        return both
+
     def _safe_citizen(self) -> SettingsGroup:
-        group = SettingsGroup("tabs.safe_citizen", False)
+        group = self.safe_citizen_group = SettingsGroup("tabs.safe_citizen", False)
         self.safe_citizen_on = self._safe_tick("safe_citizen.title_on", self._turn_safe_citizen)
         group.add_line(self.safe_citizen_on)
         label = self._labels["safe_citizen.voice"] = QLabel()
         self.voice = self._list("voice", sc.VOICE_CHOICES, self._save_voice,
                                 lambda voice: tr(f"safe_citizen.voice_{voice}"))
         group.add_line(label, self.voice)
+        label = self._labels["safe_citizen.volume"] = QLabel()
+        self.volume, self._volume_percent = VolumeSlider(), QLabel()
+        self.volume.valueChanged.connect(self._save_volume)
+        self.volume.let_go.connect(self.voice_test_requested)
+        group.add_line(label, self._beside(self.volume, self._volume_percent))
         for alert in sc.ALERT_IDS:
             self.alerts[alert] = self._safe_tick(
                 f"safe_citizen.alert_{alert}", lambda on, a=alert: self._save_alert(a, on))
@@ -362,7 +376,11 @@ class SettingsPage(QWidget):
         if not self.transparency.isSliderDown():
             self._set(self.transparency, self.transparency.set_opacity,
                       AppSettings.get_sco_panel_opacity())
+        self._set(self.volume, self.volume.setValue, AppSettings.get_safe_citizen_volume())
         self._show_percent()
+        # Off under Features in Config, Safe Citizen does nothing, whatever its switch says.
+        self.safe_citizen_group.setVisible(
+            AppSettings.get_feature_on(AppSettings.FEATURE_SAFE_CITIZEN))
         self._set(self.safe_citizen_on, self.safe_citizen_on.setChecked,
                   AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON))
         for alert, tick in self.alerts.items():
@@ -413,6 +431,9 @@ class SettingsPage(QWidget):
         safe = self.safe_citizen_on.isChecked()
         for widget in (self._labels["safe_citizen.voice"], self.voice, *self.alerts.values()):
             widget.setEnabled(safe)
+        speaks = safe and self.voice.currentData() != sc.VOICE_NONE
+        for widget in (self._labels["safe_citizen.volume"], self.volume, self._volume_percent):
+            widget.setEnabled(speaks)
 
     def _enable(self, on: bool, name: str) -> None:
         self._labels[f"overlay.{name}"].setEnabled(on)
@@ -420,6 +441,7 @@ class SettingsPage(QWidget):
 
     def _show_percent(self) -> None:
         self._percent.setText(tr("overlay.panel_opacity_value", percent=self.transparency.value()))
+        self._volume_percent.setText(tr("safe_citizen.stage_percent", percent=self.volume.value()))
 
     # -- a change here --------------------------------------------------------
 
@@ -451,6 +473,14 @@ class SettingsPage(QWidget):
 
     def _save_voice(self, voice: str) -> None:
         AppSettings.set_safe_citizen_voice(voice)
+        self._sync_enabled()
+        self.safe_citizen_changed.emit()
+
+    def _save_volume(self, percent: int) -> None:
+        if percent != sc.clamp_volume(percent):
+            return                              # VolumeSlider has put it on a step
+        self._show_percent()
+        AppSettings.set_safe_citizen_volume(percent)
         self.safe_citizen_changed.emit()
 
     def _save_alert(self, alert: str, on: bool) -> None:
