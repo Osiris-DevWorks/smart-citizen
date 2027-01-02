@@ -2578,6 +2578,19 @@ class TestTheOverlaysPage:
             lines.add(last.at.top() > assists.at.top())
         assert height > 480 or lines == {True, False}
 
+    @pytest.mark.parametrize("size", [(340, 700), (500, 800), (900, 300)])
+    def test_a_page_with_nothing_on_it_is_empty(self, drawer, page_of, size):
+        """Salvage in a vehicle that sends next to nothing, in a window of its own: upright it
+        divided by its rows, of which it had none, and the crash window opened."""
+        feed(drawer, BARE)
+        page = page_of("salvage", *size)
+        for _ in range(2):
+            page.show_page(cockpit(drawer, False), [])
+        assert page.canvas._part.kids == [] and not page.message
+        feed(drawer, SPACE)                     # and has all of it again in another ship
+        page.show_page(cockpit(drawer, False), [])
+        assert page.canvas._part.kids
+
     @pytest.mark.parametrize("size", [(607, 874), (640, 700), (700, 900), (1000, 1700)])
     def test_upright_only_the_panel_beside_the_drive_changes(self, drawer, page_of, size):
         """The drive is one panel where the fire settings and the guns are two, on two rows. It
