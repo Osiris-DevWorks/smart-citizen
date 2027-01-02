@@ -467,6 +467,17 @@ TEST_SECTIONS: list[dict] = [
             "Adagio's salvage titles on the guild board still show [BP?]: an older mission under the same title still counts for its blueprints.",
         ],
     },
+    {
+        "title": "5.0.0: Quality bars on the Craft tab",
+        "items": [
+            "Overlay > Crafting > Craft: add S71 Rifle, open it and drag Frame's bar slowly from end to end. The knob stays under the mouse, never jumps back, and the bar keeps its length.",
+            "Let go between two marks: the knob settles on the nearest ore quality, and the number beside the bar doesn't change.",
+            "Uncheck Snap to ore qualities and drag: the bar takes any quality and keeps its length.",
+            "Drag Frame to the right end: the three Recoil stats show a minus in green. Drag it to the left end: they show a plus in red.",
+            "Add Agni, open it and drag Containment Matrix to the right end: Quantum Fuel Burn shows a minus in green.",
+            "Pick the Light theme: the green and red numbers on the Craft tab are easy to read.",
+        ],
+    },
 ]
 
 

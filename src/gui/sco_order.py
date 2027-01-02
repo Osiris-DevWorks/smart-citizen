@@ -27,8 +27,8 @@ from __future__ import annotations
 import logging
 from typing import Callable, Optional
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QPainter
+from PyQt6.QtCore import QSize, Qt, QTimer, pyqtSignal
+from PyQt6.QtGui import QColor, QPainter
 from PyQt6.QtWidgets import (
     QApplication,
     QCheckBox,
@@ -55,7 +55,7 @@ from src.gui.sco_scale import (
 from src.utils import crafting_order as co
 from src.utils.i18n import tr
 from src.utils.mining_catalog import CraftingIndex, MineralInfo, is_unknown_material, ore_key
-from src.utils.ore_qualities import QUALITY_TABLE_SOURCE, tier_of
+from src.utils.ore_qualities import ALWAYS_STEPS, QUALITY_TABLE_SOURCE, tier_of
 from src.utils.owned_items import normalize_item_name
 from src.utils.sco_scale import scaled_px
 from src.utils.settings import AppSettings
@@ -73,9 +73,12 @@ DONE_SHOWN_MS = 2000
 TICK_HEIGHT = 4
 logger = logging.getLogger(__name__)
 
-# Bonus colours: better, worse (neutral takes the panel's secondary colour).
+# Bonus colours: better, worse (neutral takes the panel's secondary colour), and
+# the two on the Light theme, where the bright ones can hardly be read.
 BONUS_UP = "#5CFF8A"
 BONUS_DOWN = "#FF7A7A"
+BONUS_UP_ON_LIGHT = "#004d1a"
+BONUS_DOWN_ON_LIGHT = "#8f0f0a"
 
 
 def _owned_key(name: str) -> str:
@@ -130,6 +133,18 @@ class StepSlider(QSlider):
     def steps(self) -> tuple[int, ...]:
         return self._steps
 
+    def wheelEvent(self, event):  # noqa: N802 (Qt's name)
+        """The wheel scrolls the page: on its way over a slider it would change a
+        quality with nobody noticing."""
+        event.ignore()
+
+    def hideEvent(self, event):  # noqa: N802 (Qt's name)
+        """The drawer can close under a slider that is held (its hotkey). That lets
+        go of it: the mouse button's own release never gets here."""
+        super().hideEvent(event)
+        if self.isSliderDown():
+            self.setSliderDown(False)
+
     def paintEvent(self, event):  # noqa: N802 (Qt's name)
         super().paintEvent(event)
         if not self._steps:
@@ -160,6 +175,33 @@ class StepSlider(QSlider):
             painter.end()
         except Exception as exc:  # a Qt override: an exception here ends the app
             logger.warning(f"Could not draw the quality ticks: {exc}")
+
+
+class QualityLabel(QLabel):
+    """The quality beside a slider. It has the room of the longest text it can
+    show, or the slider beside it would get shorter and longer under the mouse
+    that drags it."""
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self._texts: tuple[str, ...] = ()
+        # That room, and the font it was measured in: Qt asks often.
+        self._room, self._measured_in = 0, None
+
+    def set_texts(self, texts) -> None:
+        self._texts, self._measured_in = tuple(texts), None
+        self.updateGeometry()
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        hint = super().sizeHint()
+        if self._measured_in != self.font():
+            metrics = self.fontMetrics()
+            self._room = max((metrics.horizontalAdvance(text) for text in self._texts), default=0)
+            self._measured_in = self.font()
+        return QSize(max(hint.width(), self._room), hint.height())
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        return self.sizeHint()
 
 
 class OrderLineCard(QFrame):
@@ -256,10 +298,13 @@ class OrderLineCard(QFrame):
         slider.setSingleStep(10)
         slider.setPageStep(100)
         _no_focus(slider)
-        quality = QLabel()
-        keep_sizes(quality, min_width=48)
+        quality = QualityLabel()
+        quality.set_texts(
+            self._quality_text(slot, value)
+            for value in (*ALWAYS_STEPS, *(value for _tier, value in slot.get("tiers") or ()))
+        )
         slider.valueChanged.connect(lambda v, i=index: self._on_quality(i, v))
-        slider.sliderReleased.connect(self.changed)
+        slider.sliderReleased.connect(lambda i=index: self._on_released(i))
         q_row = QHBoxLayout()
         q_row.addWidget(slider, 1)
         q_row.addWidget(quality)
@@ -281,6 +326,13 @@ class OrderLineCard(QFrame):
             }
         )
         return row
+
+    @staticmethod
+    def _quality_text(slot: dict, quality: int) -> str:
+        tier = tier_of(slot.get("tiers"), quality)
+        if tier:
+            return tr("sco.order_quality_tier", quality=quality, tier=tier)
+        return tr("sco.order_quality", quality=quality)
 
     def _quality_tooltip(self, slot: dict, material: str) -> str:
         tiers = slot.get("tiers")
@@ -318,27 +370,43 @@ class OrderLineCard(QFrame):
 
     def _on_quality(self, index: int, value: int) -> None:
         slot = self.bp["s"][index]
+        # A slider that is held stays under the mouse, and the quality is the
+        # nearest one there is. Only a click on the groove has to get somewhere
+        # (*current*): in a drag that would skip to the next quality and back
+        # again with every move of the mouse.
+        held = self._slot_widgets[index]["slider"].isSliderDown()
         value = co.clamp_quality(
             value,
             slot.get("min", 0),
             co.slot_steps(slot, self._section.stepped),
-            current=self.line.q[index],
+            current=None if held else self.line.q[index],
         )
-        if self.line.q[index] == value:
-            slider = self._slot_widgets[index]["slider"]
-            if slider.value() != value:  # snapped back to where it was
-                slider.blockSignals(True)
-                slider.setValue(value)
-                slider.blockSignals(False)
-            return
+        moved = self.line.q[index] != value
         self.line.q[index] = value
-        self.refresh()
+        if moved:
+            self.refresh()
+        if not held:
+            self._settle(index)
+        if not moved:
+            return
         # The summary follows while dragging; the order is saved on release
-        # (sliderReleased) or at once for a click on the groove.
-        if self._slot_widgets[index]["slider"].isSliderDown():
+        # (_on_released) or at once for a click on the groove.
+        if held:
             self._section.refresh_summary()
         else:
             self.changed.emit()
+
+    def _on_released(self, index: int) -> None:
+        self._settle(index)
+        self.changed.emit()
+
+    def _settle(self, index: int) -> None:
+        """Put a slot's slider at the quality the slot has."""
+        slider = self._slot_widgets[index]["slider"]
+        if slider.value() != self.line.q[index]:
+            slider.blockSignals(True)
+            slider.setValue(self.line.q[index])
+            slider.blockSignals(False)
 
     def refresh(self) -> None:
         """Set every text from the line as it is now."""
@@ -359,16 +427,9 @@ class OrderLineCard(QFrame):
             if widgets["pick"] is not None:
                 widgets["pick"].setChecked(on)
             slider = widgets["slider"]
-            if slider.value() != self.line.q[i]:
-                slider.blockSignals(True)
-                slider.setValue(self.line.q[i])
-                slider.blockSignals(False)
-            tier = tier_of(slot.get("tiers"), self.line.q[i])
-            widgets["quality"].setText(
-                tr("sco.order_quality_tier", quality=self.line.q[i], tier=tier)
-                if tier
-                else tr("sco.order_quality", quality=self.line.q[i])
-            )
+            if not slider.isSliderDown():
+                self._settle(i)
+            widgets["quality"].setText(self._quality_text(slot, self.line.q[i]))
             slider.setToolTip(self._quality_tooltip(slot, material))
             mods = co.stat_modifiers(self.bp, section.index.curves, self.line.q, only=i)
             widgets["bonus"].setText(section.bonus_html(mods))
@@ -408,6 +469,8 @@ class OrderSection(QWidget):
         self.display_name: Callable[[str], str] = lambda name: name
         self._expanded: set[str] = set()
         self._cards: list[OrderLineCard] = []
+        # Whether the overlay's theme is a light one (apply_colors).
+        self._on_light = False
         self.volume = AppSettings.get_sco_order_volume()
         # Quality sliders stop at each ore's tier qualities, or take any
         # quality (off: ores mixed to a quality in between).
@@ -573,6 +636,14 @@ class OrderSection(QWidget):
             card.refresh()
         self._render_results()
 
+    def apply_colors(self, colors) -> None:
+        """The overlay's theme: the bonuses' green and red go by how light it is."""
+        on_light = QColor(colors.background).lightness() > 128
+        if on_light != self._on_light:
+            self._on_light = on_light
+            for card in self._cards:
+                card.refresh()
+
     def set_owned(self, owned) -> None:
         """The owned blueprint names, for the not-owned mark and the Owned
         only filter. Called on every owned change (the Blueprint Tracker,
@@ -619,11 +690,14 @@ class OrderSection(QWidget):
         return self._tooltip_for(info) if info is not None else self.material_name(key)
 
     def bonus_html(self, mods: dict[str, co.StatModifier]) -> str:
+        up, down = (
+            (BONUS_UP_ON_LIGHT, BONUS_DOWN_ON_LIGHT) if self._on_light else (BONUS_UP, BONUS_DOWN)
+        )
         parts = []
         for stat in sorted(mods, key=lambda s: self.index.stats.get(s, s).casefold()):
             mod = mods[stat]
-            sign = co.modifier_sign(mod)
-            colour = BONUS_UP if sign > 0 else BONUS_DOWN if sign < 0 else None
+            sign = co.modifier_sign(mod, stat)
+            colour = up if sign > 0 else down if sign < 0 else None
             value = co.format_modifier(mod)
             if colour:
                 value = f'<span style="color:{colour}">{value}</span>'

@@ -633,6 +633,17 @@ class TestEdges:
         assert co.modifier_sign(co.StatModifier(mul=1.001)) == 1
         assert co.modifier_sign(co.StatModifier(mul=0.9)) == -1
 
+    @pytest.mark.parametrize("stat, sign", [
+        ("gpp_weapon_recoil_handling", 1),
+        ("gpp_weapon_recoil_kick", 1),
+        ("gpp_weapon_recoil_smoothness", 1),
+        ("gpp_quantum_fuelrequirement", 1),
+        ("gpp_weapon_damage", -1),
+    ])
+    def test_less_is_better_for_recoil_and_fuel(self, stat, sign):
+        assert co.modifier_sign(co.StatModifier(mul=0.8), stat) == sign
+        assert co.modifier_sign(co.StatModifier(mul=1.2), stat) == -sign
+
     def test_scu_rounds_to_fewer_digits_as_it_grows(self):
         assert co.format_amount(100.04, "scu", co.VOLUME_SCU) == "100 SCU"
         assert co.format_amount(1.004, "scu", co.VOLUME_SCU) == "1 SCU"
