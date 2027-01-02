@@ -379,6 +379,13 @@ def test_the_settings_groups_and_the_lines_of_the_longest(page):
     two.minimumSizeHint = lambda: QSize(third + 40, 0)          # its texts need more
     plan.place(page.rect())
     assert one.width() == 2 * third + COLUMN_GAP - 40 and two.width() == third + 40
+    # Hidden, one leaves its room to those under it, and a column of its own to the others.
+    two.hide()
+    plan.place(page.rect())
+    assert three.y() == 0 and plan.height_for(400) == 60
+    three.hide()
+    plan.place(page.rect())
+    assert one.width() == 400
 
     holder = QWidget(page)
     rows = StripBox(holder)
