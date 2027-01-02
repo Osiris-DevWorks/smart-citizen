@@ -187,6 +187,16 @@ def _scale_layouts(layouts: Iterable[QLayout], scale: float) -> None:
             layout.setSpacing(gaps[0])
 
 
+def lay_out_rows(view: QAbstractItemView) -> None:
+    """Have *view* measure its rows again. The call that waits until it is drawn is a protected
+    one, which PyQt on Linux, where the reviews run, refuses for a list that Qt made, as a
+    drop-down's is. That one measures them at once."""
+    if sip.ispycreated(view):
+        view.scheduleDelayedItemsLayout()
+    else:
+        view.doItemsLayout()
+
+
 def scale_widgets(root: QWidget, scale: float) -> None:
     """Give everything in *root* its size for a window drawn *scale* times as
     large as the drawer. A widget with a look of its own (a style sheet, or
@@ -197,7 +207,7 @@ def scale_widgets(root: QWidget, scale: float) -> None:
     for widget in (root, *root.findChildren(QWidget)):
         _apply_sizes(widget, scale)
         if isinstance(widget, QAbstractItemView):
-            widget.scheduleDelayedItemsLayout()  # its rows go by the scale, not the font alone
+            lay_out_rows(widget)        # its rows go by the scale, not the font alone
         if isinstance(widget, QTreeView):
             base = widget.property(_BASE)
             if base is None:
