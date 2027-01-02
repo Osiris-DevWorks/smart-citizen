@@ -1388,6 +1388,8 @@ class Sheet(_Holder):
         if self.lying:
             self._put_lines(at)
             return
+        if not self.kids:                       # a vehicle with none of what is on this page
+            return
         ways = self._ways()
         talls = [self._row_talls(rows, at.width()) for rows in ways]
         over = [at.height() - sum(some) - self.gap * (len(some) - 1) for some in talls]
