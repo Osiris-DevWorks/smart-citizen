@@ -305,7 +305,6 @@ DATAFORGE_EXCLUDE_SUBPATHS: tuple[str, ...] = (
     "reputation/contexts",
     "reputation/perks",
     "reputation/sandboxtriggers",
-    "reputation/scopes",
     "reputation/states",
     "reputation/rewards/missionrewards_bonusuec",
     "assistshipincombat_mmh.xml",
