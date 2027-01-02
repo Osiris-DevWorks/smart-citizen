@@ -33,3 +33,6 @@ def real_font(*files: str):
         fresh = QFont()
         fresh.fromString(before)
         QApplication.setFont(fresh)
+        # Each window there is hears of it, hundreds in a full run: now, and not while a later
+        # test waits for something else.
+        QApplication.processEvents()

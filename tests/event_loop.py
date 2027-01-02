@@ -21,14 +21,17 @@ from PyQt6.QtCore import QCoreApplication
 def pump_until(predicate, seconds: float = 10.0) -> bool:
     """Run the event loop until *predicate()* holds, for up to *seconds*.
 
-    Returns whether it held, asked once more at the deadline. A caller
-    asserts on the result, or ignores it to let queued slots run."""
+    Returns whether it held. The loop runs once more at the deadline before
+    the last ask: one slow event can take all of the time, with the one
+    waited for already queued behind it. A caller asserts on the result, or
+    ignores it to let queued slots run."""
     deadline = time.monotonic() + seconds
     while time.monotonic() < deadline:
         QCoreApplication.processEvents()
         if predicate():
             return True
         time.sleep(0.01)
+    QCoreApplication.processEvents()
     return predicate()
 
 
