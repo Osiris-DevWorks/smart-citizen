@@ -158,7 +158,7 @@ def test_power_off_with_stardeck_connected_is_saved_without_an_alert(guard):
 def test_close_program_never_closes_a_known_one(guard, monkeypatch):
     closed = []
     monkeypatch.setattr("src.utils.win_connections.close_program",
-                        lambda pid: closed.append(pid) or True)
+                        lambda pid, path: closed.append(pid) or True)
     guard._take_look(look([cg.Program(6, r"C:\Wingman\WingmanAI.exe")]))
     assert guard.close_program(next(iter(guard.programs.values()))) is False
     assert closed == []

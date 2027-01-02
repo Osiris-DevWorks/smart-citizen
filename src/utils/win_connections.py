@@ -142,19 +142,36 @@ def program_path(pid: int) -> str:
     """The file a process runs, "" when Windows will not say."""
     if sys.platform != "win32" or pid <= 0:
         return ""
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    kernel32.OpenProcess.restype = wintypes.HANDLE
+    kernel32 = _kernel32()
     handle = kernel32.OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, False, pid)
     if not handle:
         return ""
     try:
-        size = wintypes.DWORD(32768)
-        buffer = ctypes.create_unicode_buffer(size.value)
-        if kernel32.QueryFullProcessImageNameW(handle, 0, buffer, ctypes.byref(size)):
-            return buffer.value
-        return ""
+        return _image_path(kernel32, handle)
     finally:
         kernel32.CloseHandle(handle)
+
+
+def _kernel32():
+    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
+    kernel32.OpenProcess.restype = wintypes.HANDLE
+    return kernel32
+
+
+def _image_path(kernel32, handle) -> str:
+    """The file the process behind *handle* runs, "" when Windows will not say."""
+    size = wintypes.DWORD(32768)
+    buffer = ctypes.create_unicode_buffer(size.value)
+    if kernel32.QueryFullProcessImageNameW(handle, 0, buffer, ctypes.byref(size)):
+        return buffer.value
+    return ""
+
+
+def same_file(a: str, b: str) -> bool:
+    """Whether two Windows paths name the same file (case and slashes aside)."""
+    if not a or not b:
+        return False
+    return a.replace("/", "\\").lower() == b.replace("/", "\\").lower()
 
 
 _signers: dict = {}
@@ -188,17 +205,29 @@ def file_signer(path: str) -> str:
     return signer
 
 
-def close_program(pid: int) -> bool:
-    """End process *pid*, which the player asked for. True when Windows
-    ended it."""
-    if sys.platform != "win32" or pid <= 0 or pid == os.getpid():
+def close_program(pid: int, path: str, kernel32=None) -> bool:
+    """End process *pid*, which the player asked for, but only while it still
+    runs *path*. The PID comes from the last look at the connection table, and
+    by the time the player says Yes that program may have ended and Windows
+    may have given its PID to another one: the file is checked on the same
+    handle that ends it, so the check and the end are about one process.
+    True when Windows ended it."""
+    if kernel32 is None:
+        if sys.platform != "win32":
+            return False
+        kernel32 = _kernel32()
+    if pid <= 0 or pid == os.getpid() or not path:
         return False
-    kernel32 = ctypes.WinDLL("kernel32", use_last_error=True)
-    kernel32.OpenProcess.restype = wintypes.HANDLE
-    handle = kernel32.OpenProcess(PROCESS_TERMINATE, False, pid)
+    handle = kernel32.OpenProcess(PROCESS_TERMINATE | PROCESS_QUERY_LIMITED_INFORMATION,
+                                  False, pid)
     if not handle:
         return False
     try:
+        running = _image_path(kernel32, handle)
+        if not same_file(running, path):
+            logger.info("Citizen Guard: process %s now runs %s, not %s; not closed",
+                        pid, running or "an unknown file", path)
+            return False
         return bool(kernel32.TerminateProcess(handle, 1))
     finally:
         kernel32.CloseHandle(handle)

@@ -326,3 +326,77 @@ def test_the_same_time_gets_a_number(tmp_path):
 
 def test_a_report_hides_the_windows_user_name():
     assert "amr" not in incidents.hide_user(r"C:\Users\amr\Games\x.exe", home=r"C:\Users\amr")
+
+
+class _FakeKernel32:
+    """Stands in for kernel32: one process, whose file can change under it."""
+
+    def __init__(self, image: str):
+        self.image = image
+        self.opened = []
+        self.terminated = []
+        self.closed = []
+
+    def OpenProcess(self, access, inherit, pid):  # noqa: N802 (Windows' name)
+        self.opened.append((access, pid))
+        self.inherit = inherit
+        return 77
+
+    def QueryFullProcessImageNameW(self, handle, flags, buffer, size):  # noqa: N802
+        buffer.value = self.image
+        return bool(self.image)
+
+    def TerminateProcess(self, handle, code):  # noqa: N802
+        self.terminated.append(handle)
+        return True
+
+    def CloseHandle(self, handle):  # noqa: N802
+        self.closed.append(handle)
+        return True
+
+
+def test_close_program_ends_the_program_it_was_asked_to():
+    from src.utils import win_connections as wc
+    kernel32 = _FakeKernel32(r"C:\Tools\Spy.exe")
+    assert wc.close_program(4242, "c:/tools/spy.exe", kernel32=kernel32) is True
+    assert kernel32.terminated == [77]
+    assert kernel32.opened[0][0] & wc.PROCESS_TERMINATE
+    assert kernel32.opened[0][0] & wc.PROCESS_QUERY_LIMITED_INFORMATION
+    assert kernel32.closed == [77]
+    assert kernel32.inherit is False                # the handle is never passed on
+
+
+def test_close_program_never_ends_smart_citizen_or_no_process():
+    import os
+
+    from src.utils import win_connections as wc
+    for pid in (os.getpid(), 0, -1):
+        kernel32 = _FakeKernel32(r"C:\Tools\Spy.exe")
+        assert wc.close_program(pid, r"C:\Tools\Spy.exe", kernel32=kernel32) is False
+        assert kernel32.opened == []
+
+
+def test_same_file_needs_both_paths():
+    from src.utils import win_connections as wc
+    assert wc.same_file("", r"C:\Tools\Spy.exe") is False
+    assert wc.same_file(r"C:\Tools\Spy.exe", "") is False
+    assert wc.same_file("", "") is False
+    assert wc.same_file(r"C:\Tools\Spy.exe", "c:/tools/spy.exe") is True
+
+
+def test_close_program_leaves_a_pid_another_program_took_over():
+    from src.utils import win_connections as wc
+    kernel32 = _FakeKernel32(r"C:\Windows\explorer.exe")
+    assert wc.close_program(4242, r"C:\Tools\Spy.exe", kernel32=kernel32) is False
+    assert kernel32.terminated == []
+    assert kernel32.closed == [77]
+
+
+def test_close_program_needs_a_file_it_can_check():
+    from src.utils import win_connections as wc
+    unknown = _FakeKernel32("")
+    assert wc.close_program(4242, r"C:\Tools\Spy.exe", kernel32=unknown) is False
+    assert unknown.terminated == []
+    nameless = _FakeKernel32(r"C:\Tools\Spy.exe")
+    assert wc.close_program(4242, "", kernel32=nameless) is False
+    assert nameless.opened == []
