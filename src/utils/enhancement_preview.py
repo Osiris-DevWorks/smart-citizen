@@ -87,6 +87,9 @@ def tagged_name(kind: str, config: TagConfig) -> str:
 # What a tractor beam says of a crate, all in capitals: how much of what is in it
 # is the metal, the metal's name with its tag, and the average quality.
 CRATE_SHARE, CRATE_QUALITY = "100.0%", "[AVG 880Q]"
+# The longest name of the minerals in the crates that have a quality. Behind a
+# shorter one a tag can fit that hides the quality of this one.
+CRATE_NAME = "Pressurized Ice"
 
 # The game cuts that line off at one width and says nothing of it, so a long tag
 # takes the quality with it. Nothing in the game's files gives the width. It and
@@ -127,10 +130,10 @@ def cut_as_on_a_crate(*pieces: "tuple[str, str]") -> CrateLabel:
 
 
 def crate_label(config: TagConfig) -> CrateLabel:
-    """The commodity sample's crate, with the tag *config* gives its name. Without
-    Collection: none of the metals in the crates that have a quality is an item
-    of a Collection mission."""
-    name = ("DIM", TAG_NAMES["commodities"])
+    """A crate of the mineral with the longest name, with the tag *config* gives the
+    commodity sample. Without Collection: none of the metals in the crates that
+    have a quality is an item of a Collection mission."""
+    name = ("DIM", CRATE_NAME)
     tag = tag_of("commodities", config, leave_out=("collection",))
     if not tag:
         return cut_as_on_a_crate(name)

@@ -25,7 +25,7 @@ from src.gui.enhancements_widgets import (
 )
 from src.utils import i18n
 from src.utils.enhancement_preview import (
-    CRATE_QUALITY, CRATE_ROOM, TAG_NAMES, crate_label, cut_as_on_a_crate, plain, tag_of,
+    CRATE_NAME, CRATE_QUALITY, CRATE_ROOM, crate_label, cut_as_on_a_crate, plain, tag_of,
 )
 from src.utils.settings import AppSettings
 from src.utils.tag_builder import ENCLOSINGS, SEPARATORS, default_config
@@ -93,9 +93,9 @@ class TestTheCut:
 
     def test_each_part_keeps_its_mark(self):
         assert crate_label(tags("label")).markup == (
-            "<DIM>100.0% </DIM><DIM>AGRICIUM</DIM><EM4> [CF]</EM4> [AVG 880Q]")
+            "<DIM>100.0% </DIM><DIM>PRESSURIZED ICE</DIM><EM4> [CF]</EM4> [AVG 880Q]")
         # Cut inside the tag there is nothing behind it, not even an empty mark.
-        assert crate_label(tags("label", "usage")).markup.endswith("|QD</EM4>")
+        assert crate_label(tags("label", "usage")).markup.endswith("|COOL|</EM4>")
 
     def test_a_part_that_has_no_room_at_all(self):
         """The name takes every bit of it: no mark of a tag that is not there."""
@@ -104,20 +104,37 @@ class TestTheCut:
         assert not label.quality_shows
 
 
+class TestTheLongestName:
+    """Every mineral gets its tag from the same settings, so the one with the least
+    room behind its name says whether a tag is too long."""
+
+    def test_no_crate_has_a_longer_one(self):
+        from src.utils import enhancement_preview as made
+        names = [metal.replace("_", " ") for metal in CRATE_METALS]
+        assert CRATE_NAME.lower() == max(names, key=lambda name: sum(
+            made._WIDTHS.get(letter, 100) for letter in name.upper()))
+
+    def test_a_tag_only_a_shorter_name_has_room_for(self):
+        config = tags("label", "usage", style="short", codes=1)
+        tag = ("EM4", tag_of("commodities", config))
+        assert cut_as_on_a_crate(("DIM", "Agricium"), tag).quality_shows
+        assert not crate_label(config).quality_shows
+
+
 # -- what the settings make of it --------------------------------------------------------------
 
 class TestTheSettings:
     @pytest.mark.parametrize("config, text, whole", [
-        (tags(), "100.0% AGRICIUM [AVG 880Q]", True),
-        (tags("label"), "100.0% AGRICIUM [CF] [AVG 880Q]", True),
+        (tags(), "100.0% PRESSURIZED ICE [AVG 880Q]", True),
+        (tags("label"), "100.0% PRESSURIZED ICE [CF] [AVG 880Q]", True),
+        (tags("usage", style="short", codes=1), "100.0% PRESSURIZED ICE [AR|+5] [AVG 88", False),
         (tags("label", "usage", style="short", codes=1),
-         "100.0% AGRICIUM [CF|AR|+5] [AVG 880Q]", True),
+         "100.0% PRESSURIZED ICE [CF|AR|+5] [AVG ", False),
         (tags("label", "usage", style="short", codes=3),
-         "100.0% AGRICIUM [CF|AR|C|P|+3] [AVG 880", False),
-        (tags("usage", codes=1), "100.0% AGRICIUM [ARMR|+5] [AVG 880Q]", True),
-        (tags("usage", codes=2), "100.0% AGRICIUM [ARMR|COOL|+4] [AVG 88", False),
-        (tags("label", "usage"), "100.0% AGRICIUM [CF|ARMR|COOL|POWR|QD", False),
-        (tags("label", "usage", codes=0), "100.0% AGRICIUM [CF|ARMR|COOL|POWR|QD", False),
+         "100.0% PRESSURIZED ICE [CF|AR|C|P|+3] [A", False),
+        (tags("usage", codes=1), "100.0% PRESSURIZED ICE [ARMR|+5] [AVG ", False),
+        (tags("label", "usage"), "100.0% PRESSURIZED ICE [CF|ARMR|COOL|", False),
+        (tags("label", "usage", codes=0), "100.0% PRESSURIZED ICE [CF|ARMR|COOL|", False),
     ])
     def test_a_combination(self, config, text, whole):
         assert said(config) == text
@@ -128,15 +145,19 @@ class TestTheSettings:
         *(("separator", key) for key, *_rest in SEPARATORS)])
     def test_other_brackets_and_separators_are_no_letters(self, mark):
         """Counted as whole letters, they warned of a tag that fits with square
-        brackets and pipes."""
+        brackets and pipes. Behind a shorter name, which leaves room for one with
+        both of them in it."""
+        def on_agricium(config):
+            return cut_as_on_a_crate(("DIM", "Agricium"), ("EM4", tag_of("commodities", config)))
+
         name, key = mark
         changes = {"enclosing": key} if name == "enclosing" else {
             "separator": key, "usage_separator": key}
         config = tags("label", "usage", style="short", codes=2)
-        assert said(config) == "100.0% AGRICIUM [CF|AR|C|+4] [AVG 880Q]"
+        assert plain(on_agricium(config).markup) == "100.0% AGRICIUM [CF|AR|C|+4] [AVG 880Q]"
         for field, value in changes.items():
             setattr(config, field, value)
-        assert crate_label(config).quality_shows, said(config)
+        assert on_agricium(config).quality_shows, plain(on_agricium(config).markup)
 
     def test_each_of_them_has_a_width(self):
         """One the Tag Builder gets later has to be given one too."""
@@ -159,7 +180,8 @@ class TestTheSettings:
         for on, whole in ((("label",), True), (("label", "usage"), False)):
             for placement in ("append", "prepend"):
                 assert crate_label(tags(*on, placement=placement)).quality_shows is whole
-        assert said(tags("label", placement="prepend")) == "100.0% [CF] AGRICIUM [AVG 880Q]"
+        assert said(tags("label", placement="prepend")) == (
+            "100.0% [CF] PRESSURIZED ICE [AVG 880Q]")
 
     def test_the_words_a_player_makes_up_count(self):
         """The code of an element can be any text (Edit mapping), so counting
@@ -168,7 +190,7 @@ class TestTheSettings:
         assert crate_label(config).quality_shows
         config.class_mapping["Crafting"] = ("used in crafting", "Craft", "Crafting")
         assert not crate_label(config).quality_shows
-        assert said(config).startswith("100.0% AGRICIUM [USED IN CRAFTING]")
+        assert said(config) == "100.0% PRESSURIZED ICE [USED IN CRAFTI"
 
     @pytest.mark.parametrize("words", ["", "Ä ß", "鋁", "<EM4>", "</EM4>", "<b>&amp;"])
     def test_whatever_they_are(self, qapp, words):
@@ -194,7 +216,6 @@ class TestTheSettings:
         items = {key.lower() for key in gen.COLLECTION_ITEM_KEYS}
         assert "items_commodities_carinite" in items
         assert not items & {f"items_commodities_{metal}" for metal in CRATE_METALS}
-        assert TAG_NAMES["commodities"].lower() in CRATE_METALS
 
 
 # -- on the page ---------------------------------------------------------------------------------
@@ -234,7 +255,7 @@ class TestThePage:
 
     def test_out_of_the_box_nothing_warns(self, tab):
         page = tab._tag_builder_pages["commodities"]
-        assert plain(page.crate.markup()) == "100.0% AGRICIUM [AVG 880Q]"
+        assert plain(page.crate.markup()) == "100.0% PRESSURIZED ICE [AVG 880Q]"
         assert page.crate.isVisible() and not page.crate_warning.isVisible()
 
     def test_it_follows_every_pick(self, tab):
@@ -246,12 +267,15 @@ class TestThePage:
         assert not plain(page.crate.markup()).endswith("Q]")
         assert page.crate_warning.isVisible()
         assert page.crate_warning.text() == (
-            "⚠  This tag combination is too long for crates in game, AVG Quality will be hidden.")
+            "⚠  This tag combination is too long for some crates in game, "
+            "AVG Quality will be hidden.")
         page.usage_max_combo.setCurrentIndex(page.usage_max_combo.findData(2))
-        assert page.crate_warning.isVisible()                    # still, in the long style
         style = rows(page)["usage"].style_combo
         style.setCurrentIndex(style.findData("short"))
-        assert "[CF|AR|C|+4] [AVG 880Q]" in plain(page.crate.markup())
+        assert "[CF|AR|C|+4]" in plain(page.crate.markup())
+        assert page.crate_warning.isVisible()                    # still, for the longest name
+        rows(page)["usage"].enable_cb.click()
+        assert plain(page.crate.markup()) == "100.0% PRESSURIZED ICE [CF] [AVG 880Q]"
         assert not page.crate_warning.isVisible()
 
     def test_it_follows_a_reset_and_an_import(self, tab):
@@ -317,12 +341,12 @@ class TestThePage:
 class TestTheLine:
     def test_it_is_one_line_in_the_games_colors(self, qapp):
         line = CrateLine()
-        line.show_line(crate_label(tags("label", "usage", style="short", codes=1)).markup)
+        line.show_line(crate_label(tags("label")).markup)
         quality, metal, tag = "#38d4fc", "#ccf7f5", "#e0282d"     # light blue, pale, red
         assert re.findall(r"color: (#\w+)'>([^<]*)", line.text()) == [
-            (metal, "100.0% "), (metal, "AGRICIUM"), (tag, " [CF|AR|+5]")]
+            (metal, "100.0% "), (metal, "PRESSURIZED ICE"), (tag, " [CF]")]
         assert f"color: {quality};" in line.styleSheet() and line.text().endswith(" [AVG 880Q]")
-        assert line.accessibleName() == "100.0% AGRICIUM [CF|AR|+5] [AVG 880Q]"
+        assert line.accessibleName() == "100.0% PRESSURIZED ICE [CF] [AVG 880Q]"
         assert not line.wordWrap() and line.font().bold()
         assert line.sizeHint().height() < 2 * line.fontMetrics().height()
         assert line.minimumSizeHint().width() >= line.fontMetrics().horizontalAdvance(

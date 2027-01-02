@@ -1816,7 +1816,7 @@
     },
     "crate_quality_hidden": {
       "ht": "",
-      "at": "Cette combinaison de balises est trop longue pour les caisses en jeu : la qualité moyenne (AVG) sera masquée."
+      "at": "Cette combinaison de balises est trop longue pour certaines caisses en jeu : la qualité moyenne (AVG) sera masquée."
     },
     "mt_hauling_group": {
       "ht": "",

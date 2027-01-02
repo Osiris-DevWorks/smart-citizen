@@ -1804,7 +1804,7 @@
     },
     "crate_quality_hidden": {
       "ht": "",
-      "at": "Questa combinazione di tag è troppo lunga per le casse in gioco: la qualità media (AVG) verrà nascosta."
+      "at": "Questa combinazione di tag è troppo lunga per alcune casse in gioco: la qualità media (AVG) verrà nascosta."
     },
     "mt_hauling_group": {
       "ht": "",

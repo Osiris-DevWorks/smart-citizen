@@ -1806,8 +1806,9 @@ class _TagBuilderPage(_TagPage):
         choices.add(label, self.preview, keep_small=True)
         self.crate = self.crate_warning = None
         if category == "commodities":
-            # The same name on a crate, where the game cuts it off at a fixed
-            # width: a long tag takes the average quality behind it with it.
+            # The same tag on a crate of the mineral with the longest name, which
+            # the game cuts off at a fixed width: a long tag takes the average
+            # quality behind it with it.
             self.crate, self.crate_warning = CrateLine(), Caution(NOTE_WIDTH)
             choices.add(self._label("enhancements.crate_preview_label"), self.crate,
                         keep_small=True)
