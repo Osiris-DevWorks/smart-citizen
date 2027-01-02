@@ -20,7 +20,8 @@ from PyQt6.QtWidgets import (
 
 from src.gui.sco_overlay import SECTION_ICONS
 from src.gui.tab_pieces import (
-    BUTTON_GAP, CARD_COLORS, ROW_HEIGHT, ROW_ICON, WAITING, FoldBox, RowLabel, edge_color, shade,
+    BUTTON_GAP, CARD_COLORS, ROW_HEIGHT, ROW_ICON, WAITING, WARNING_COLOR, FoldBox, RowLabel,
+    edge_color, shade,
 )
 from src.gui.theme import (
     get_progress_chunk_color, get_progress_groove_color, get_title_color, progress_bar_style,
@@ -427,6 +428,23 @@ class Words(RowLabel):
         return QSize(width, self.heightForWidth(width))
 
 
+class Caution(Words):
+    """A line that warns of what the settings beside it do, in the color of a
+    warning."""
+
+    def __init__(self, at_most: int = QWIDGETSIZE_MAX, parent=None):
+        super().__init__(at_most, parent)
+        self.refresh_styles()
+
+    def warn(self, text: str) -> None:
+        self.setText(f"⚠  {text}")
+
+    def refresh_styles(self) -> None:
+        super().refresh_styles()
+        if self.isEnabled():
+            self.setStyleSheet(f"color: {shade(WARNING_COLOR, QApplication.palette())};")
+
+
 class WideButton(QPushButton):
     """A button *least* wide, or as wide as its text takes: a longer language
     would otherwise be cut off in a narrow window."""
@@ -775,6 +793,8 @@ class GameLine(QLabel):
 
     # Its padding and its edges, and what a text measured and drawn can differ by.
     ROOM_AROUND = 24
+    # What is in no tag of the markup, in <DIM> and in <EM4>.
+    COLORS = GAME_TEXT, GAME_DIM, GAME_BLUE
 
     def __init__(self, parent=None):
         super().__init__(parent)
@@ -789,7 +809,7 @@ class GameLine(QLabel):
         # By its name, or its tooltip would look like the game too.
         self.setObjectName("gameLine")
         self.setStyleSheet(
-            f"QLabel#gameLine {{ color: {GAME_TEXT}; background: {GAME_BACK};"
+            f"QLabel#gameLine {{ color: {self.COLORS[0]}; background: {GAME_BACK};"
             f" border: 1px solid {GAME_EDGE}; border-radius: 4px; padding: 3px 10px; }}")
         self.setSizePolicy(QSizePolicy.Policy.Maximum, QSizePolicy.Policy.Preferred)
 
@@ -798,9 +818,28 @@ class GameLine(QLabel):
 
     def show_line(self, markup: str) -> None:
         self._markup = markup
-        self.setText(as_html(markup))
+        self.setText(as_html(markup, *self.COLORS[1:]))
         self.setAccessibleName(plain(markup))
 
     def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
         width = self.fontMetrics().horizontalAdvance(plain(self._markup)) + self.ROOM_AROUND
         return QSize(width, self.heightForWidth(width))
+
+
+class CrateLine(GameLine):
+    """A crate's label in the colors of the tractor beam, on one line whatever
+    the room, as it is in the game (#661)."""
+
+    # The quality, the metal and its tag, from a screenshot. The tag's red is a
+    # little brighter than there, or it would be hard to read here.
+    COLORS = "#38d4fc", "#ccf7f5", "#e0282d"
+
+    def __init__(self, parent=None):
+        super().__init__(parent)
+        self.setWordWrap(False)
+        font = self.font()
+        font.setBold(True)
+        self.setFont(font)
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        return QLabel.sizeHint(self)

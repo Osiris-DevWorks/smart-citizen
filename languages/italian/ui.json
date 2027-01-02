@@ -1806,6 +1806,14 @@
       "ht": "",
       "at": "Tutti"
     },
+    "crate_preview_label": {
+      "ht": "",
+      "at": "Su una cassa:"
+    },
+    "crate_quality_hidden": {
+      "ht": "",
+      "at": "Questa combinazione di tag è troppo lunga per alcune casse in gioco: la qualità media (AVG) verrà nascosta."
+    },
     "mt_hauling_group": {
       "ht": "",
       "at": "Missioni di Trasporto"
