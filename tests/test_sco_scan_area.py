@@ -725,6 +725,7 @@ def test_dragging_the_box_and_its_edges(picker):
     assert p.area() == before
     QTest.mousePress(p, Qt.MouseButton.RightButton, pos=p._box().center().toPoint())
     QTest.mouseMove(p, QPoint(10, 10))
+    QTest.mouseRelease(p, Qt.MouseButton.RightButton, pos=QPoint(10, 10))
     assert p.area() == before
 
 
