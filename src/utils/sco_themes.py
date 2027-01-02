@@ -15,9 +15,9 @@ telemetry, or in a ship whose maker has no theme, the **Not in a ship** theme
 is used (``NOT_IN_SHIP_OVERLAY``: the overlay theme picked above it, or any
 theme by id). ``resolve_theme`` is the one rule.
 
-Every ship maker has a logo in ``MAKER_LOGOS``, also those without a theme. It
-stands beside the ship's name on the cockpit's pages, which then leaves its
-maker out (``name_beside_logo``).
+Every ship maker has a logo in ``MAKER_LOGOS`` too. It stands beside the ship's
+name on the cockpit's pages, which then leaves its maker out
+(``name_beside_logo``).
 
 Every font here is under the SIL Open Font License, so the installer may
 carry it (``assets/fonts/makers/``, with each licence). They are free fonts
@@ -69,6 +69,7 @@ class MakerTheme:
     italic: bool = False
     heading_scale: float = 1.0   # a narrow font reads small at the same size
     white_logo: bool = True      # made for a dark background: nothing of it shows on a light one
+    light_logo: str = ""         # a logo of its own for a light theme, drawn as it is
 
     @property
     def logo_file(self) -> str:
@@ -85,6 +86,8 @@ MAKER_THEMES: tuple[MakerTheme, ...] = (
     MakerTheme("argo", "Argo Astronautics", "Argo", ("ARGO",),
                "#1A130F", "#F4E8DE", "#FF8753", "#B88C70", "Rajdhani", "Rajdhani-Bold.ttf",
                weight=700),
+    MakerTheme("banu", "Banu", "Banu", ("BANU",),
+               "#0A2116", "#F5F0DC", "#D4AF37", "#7DB694", "Righteous", "Righteous-Regular.ttf"),
     MakerTheme("consolidated", "Consolidated Outland", "Consolidated", ("CNOU",),
                "#121619", "#F5F5F0", "#F2F2E6", "#9BA3A8", "Krona One", "KronaOne-Regular.ttf"),
     MakerTheme("crusader", "Crusader Industries", "Crusader", ("CRUS",),
@@ -97,8 +100,20 @@ MAKER_THEMES: tuple[MakerTheme, ...] = (
                ("ESPR", "VNCL_BLADE", "VNCL_GLAIVE", "VNCL_STINGER"),
                "#1A1020", "#F0E6F4", "#C98ADB", "#9A7AA6", "Cinzel", "Cinzel.ttf", weight=700,
                white_logo=False),
+    MakerTheme("gatac", "Gatac Manufacture", "Gatac", ("GAMA",),
+               "#15122A", "#ECE9FA", "#9A8CFF", "#6FB5AE", "Orbitron", "Orbitron.ttf", weight=600),
+    MakerTheme("greycat", "Greycat Industrial", "Greycat", ("GRIN",),
+               "#1B1C20", "#F2F1EE", "#FFAA22", "#9FA1AC", "Rajdhani", "Rajdhani-Bold.ttf",
+               weight=700, white_logo=False),
+    MakerTheme("greys", "Grey's Market", "Grey's", ("GLSN",),
+               "#181512", "#F0EAE2", "#D98A52", "#7FA8A3", "Stardos Stencil",
+               "StardosStencil-Bold.ttf", weight=700, heading_scale=1.1),
     MakerTheme("kruger", "Kruger Intergalactic", "Kruger", ("KRIG",),
                "#1C1016", "#F4E6EC", "#FF6A9C", "#B07A90", "Audiowide", "Audiowide-Regular.ttf"),
+    # Its logo all in one dark color would lose the white characters in its red sign.
+    MakerTheme("mirai", "Mirai", "Mirai", ("MRAI", "MISC_FURY", "MISC_RAZOR"),
+               "#15171C", "#F7F7F9", "#FF4D5E", "#A9B3C0", "Exo 2", "Exo2-Italic.ttf", weight=800,
+               italic=True, light_logo="mirai_light.png"),
     MakerTheme("misc", "MISC", "MISC", ("MISC",),
                "#151B1F", "#E6EEF1", "#A9C2CE", "#7E949E", "Exo 2", "Exo2-Italic.ttf", weight=800,
                italic=True),
@@ -108,6 +123,9 @@ MAKER_THEMES: tuple[MakerTheme, ...] = (
                "#0B1A26", "#DDF3FA", "#00D4FF", "#6FB5D0", "Michroma", "Michroma-Regular.ttf"),
     MakerTheme("tumbril", "Tumbril Land Systems", "Tumbril", ("TMBL",),
                "#1B1610", "#F0E7DA", "#C8873F", "#A08766", "Krona One", "KronaOne-Regular.ttf"),
+    MakerTheme("vanduul", "Vanduul", "Vanduul", ("VNCL",),
+               "#2A070C", "#F1EDEE", "#C3C9D2", "#DD5A64", "Metal Mania", "MetalMania-Regular.ttf",
+               heading_scale=1.15),
 )
 
 MAKERS_BY_ID = {maker.id: maker for maker in MAKER_THEMES}
@@ -122,25 +140,16 @@ class MakerLogo:
     # with another maker's prefix. The name can't tell in every language.
     prefixes: tuple
     white: bool = True           # as ``MakerTheme.white_logo``
-    light: str = ""              # a file of its own for a light theme, drawn as it is
+    light: str = ""              # as ``MakerTheme.light_logo``
 
     @property
     def file(self) -> str:
         return f"{self.id}.png"
 
 
-# The makers with a theme, and those that only have a logo.
-MAKER_LOGOS: tuple[MakerLogo, ...] = (
-    *(MakerLogo(maker.id, "C.O." if maker.id == "consolidated" else maker.short, maker.prefixes,
-                maker.white_logo) for maker in MAKER_THEMES),
-    MakerLogo("banu", "Banu", ("BANU",)),
-    MakerLogo("gatac", "Gatac", ("GAMA",)),
-    MakerLogo("greycat", "Greycat", ("GRIN",), white=False),
-    MakerLogo("greys", "Grey's", ("GLSN",)),
-    # All in one dark color, the white characters in its red sign would be lost.
-    MakerLogo("mirai", "Mirai", ("MRAI", "MISC_FURY", "MISC_RAZOR"), light="mirai_light.png"),
-    MakerLogo("vanduul", "Vanduul", ("VNCL",)),
-)
+MAKER_LOGOS: tuple[MakerLogo, ...] = tuple(
+    MakerLogo(maker.id, "C.O." if maker.id == "consolidated" else maker.short, maker.prefixes,
+              maker.white_logo, maker.light_logo) for maker in MAKER_THEMES)
 _LOGOS_BY_PREFIX = {prefix: logo for logo in MAKER_LOGOS for prefix in logo.prefixes}
 
 # Every overlay theme choice, in the Overlay tab's order.

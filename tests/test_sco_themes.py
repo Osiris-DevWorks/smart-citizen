@@ -67,14 +67,43 @@ class TestCatalogue:
         for licence in licences:
             assert "SIL OPEN FONT LICENSE" in licence.read_text(encoding="utf-8").upper()
 
-    def test_every_maker_has_a_logo_with_or_without_a_theme(self):
-        ids = [logo.id for logo in sco_themes.MAKER_LOGOS]
-        assert ids[:len(sco_themes.MAKER_THEMES)] == list(sco_themes.MAKERS_BY_ID)
-        assert ids[len(sco_themes.MAKER_THEMES):] == [
-            "banu", "gatac", "greycat", "greys", "mirai", "vanduul"]
+    def test_every_maker_with_a_logo_has_a_theme(self):
+        assert [logo.id for logo in sco_themes.MAKER_LOGOS] == list(sco_themes.MAKERS_BY_ID)
+        assert {"banu", "gatac", "greycat", "greys", "mirai", "vanduul"} <= set(
+            sco_themes.THEME_CHOICES)
         files = {path.name for path in (REPO / sco_themes.LOGOS_DIR).glob("*.png")}
         assert files == {file for logo in sco_themes.MAKER_LOGOS
                          for file in (logo.file, logo.light) if file}
+
+    @pytest.mark.parametrize("maker, accent, font, weight, italic, scale, white", [
+        ("banu", "#D4AF37", "Righteous", 400, False, 1.0, True),
+        ("gatac", "#9A8CFF", "Orbitron", 600, False, 1.0, True),
+        ("greycat", "#FFAA22", "Rajdhani", 700, False, 1.0, False),
+        ("greys", "#D98A52", "Stardos Stencil", 700, False, 1.1, True),
+        ("mirai", "#FF4D5E", "Exo 2", 800, True, 1.0, True),
+        ("vanduul", "#C3C9D2", "Metal Mania", 400, False, 1.15, True),
+    ])
+    def test_the_looks_picked_in_861(self, maker, accent, font, weight, italic, scale, white):
+        look = sco_themes.MAKERS_BY_ID[maker]
+        assert (look.accent, look.font_family, look.weight, look.italic, look.heading_scale,
+                look.white_logo) == (accent, font, weight, italic, scale, white)
+
+    def test_the_makers_are_listed_a_to_z(self):
+        names = [maker.short.replace("'", "").lower() for maker in sco_themes.MAKER_THEMES]
+        assert names == sorted(names)
+
+    @pytest.mark.parametrize("maker", sco_themes.MAKER_THEMES, ids=lambda maker: maker.id)
+    def test_a_theme_can_be_read_on_its_ground(self, maker):
+        def light(color):
+            parts = [int(color[at:at + 2], 16) / 255 for at in (1, 3, 5)]
+            red, green, blue = (part / 12.92 if part <= 0.04045 else ((part + 0.055) / 1.055) ** 2.4
+                                for part in parts)
+            return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+        # Headings are large and bold and bars are no text, so 3 is enough for those.
+        for color, least in ((maker.text, 7), (maker.accent, 3), (maker.secondary, 4.5)):
+            contrast = (light(color) + 0.05) / (light(maker.background) + 0.05)
+            assert contrast >= least, (color, round(contrast, 1))
 
     @pytest.mark.parametrize("name, class_name, said, logo", [
         ("MISC Prospector", "MISC_Prospector", "Prospector", "misc"),
@@ -112,15 +141,15 @@ class TestCatalogue:
         ("misc_prospector", "misc"), (" ORIG_400i ", "origin"),
         # Esperia's copies of Vanduul ships.
         ("VNCL_Blade", "esperia"), ("VNCL_Glaive", "esperia"), ("vncl_stinger", "esperia"),
+        ("VNCL_Scythe", "vanduul"), ("BANU_Defender", "banu"), ("GAMA_Railen", "gatac"),
+        ("GRIN_ROC", "greycat"), ("GLSN_Shiv", "greys"), ("MRAI_Guardian", "mirai"),
+        # Mirai's, not MISC's as the class says.
+        ("MISC_Fury", "mirai"), ("MISC_Fury_LX", "mirai"), ("MISC_Razor_EX", "mirai"),
     ])
     def test_maker_for_vehicle(self, class_name, maker):
         assert sco_themes.maker_for_vehicle(class_name).id == maker
 
-    @pytest.mark.parametrize("class_name", ["", "BANU_Defender", "MRAI_Guardian",
-                                            "GAMA_Syulen", "GRIN_ROC", "Prospector",
-                                            # Mirai's, not MISC's as the class says.
-                                            "MISC_Fury", "MISC_Fury_LX", "MISC_Razor_EX",
-                                            "VNCL_Scythe"])
+    @pytest.mark.parametrize("class_name", ["", "NEWM_Ship", "Prospector"])
     def test_a_maker_with_no_theme(self, class_name):
         assert sco_themes.maker_for_vehicle(class_name) is None
 
@@ -136,7 +165,7 @@ class TestResolveTheme:
     def test_not_in_a_ship(self):
         assert sco_themes.resolve_theme("odw", True, "rsi", "") == "rsi"
         assert sco_themes.resolve_theme("odw", True, "overlay", "") == "odw"
-        assert sco_themes.resolve_theme("odw", True, "overlay", "BANU_Defender") == "odw"
+        assert sco_themes.resolve_theme("odw", True, "overlay", "NEWM_Ship") == "odw"
 
     def test_an_unknown_choice_reads_as_same_as_app(self):
         assert sco_themes.resolve_theme("nope", False, "overlay") == sco_themes.SAME_AS_APP
@@ -159,9 +188,9 @@ class TestSettings:
         assert AppSettings.get_sco_theme_not_in_ship() == "odw"
 
     def test_an_unknown_value_reads_as_the_default(self, tmp_profile):
-        AppSettings.settings().setValue(AppSettings.SCO_THEME, "gatac")
+        AppSettings.settings().setValue(AppSettings.SCO_THEME, "nosuchmaker")
         assert AppSettings.get_sco_theme() == "app"
-        AppSettings.set_sco_theme_not_in_ship("gatac")
+        AppSettings.set_sco_theme_not_in_ship("nosuchmaker")
         assert AppSettings.get_sco_theme_not_in_ship() == "overlay"
 
     def test_a_backup_holds_their_defaults(self, tmp_profile):
@@ -333,7 +362,7 @@ class TestScoOverlayTheme:
         calls = []
         monkeypatch.setattr(overlay.drawer, "apply_colors", calls.append)
         for _ in range(5):
-            overlay.set_vehicle("BANU_Defender")      # no theme: still odw
+            overlay.set_vehicle("NEWM_Ship")          # no theme: still odw
         overlay.set_theme("odw", True, "overlay")
         assert calls == []
 

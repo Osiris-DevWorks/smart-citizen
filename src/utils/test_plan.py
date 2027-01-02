@@ -354,7 +354,6 @@ TEST_SECTIONS: list[dict] = [
             "Watch a mineral and scan it with a maker theme on: the alert colour and the flash look the same as in the app's theme.",
             "Turn on game telemetry and tick Follow my ship. Sit in a Drake ship: the overlay turns Drake, with Drake's logo on the Ship tab.",
             "Get out of the seat: the overlay takes the Not in a ship theme. Set Not in a ship to ODW: on foot it is ODW.",
-            "Sit in a Banu or Mirai ship with Follow my ship on: the overlay uses the Not in a ship theme.",
             "Restart the app: Overlay theme, Follow my ship and Not in a ship are as you left them.",
             "Switch the app to German: the three theme rows and their tooltips are in German, and the maker names stay as they are.",
         ],
@@ -429,7 +428,15 @@ TEST_SECTIONS: list[dict] = [
         "title": "5.0.0: Follow my ship and the ship's real maker (#859)",
         "items": [
             "With Follow my ship on, sit in an Esperia Blade, Glaive or Stinger: the overlay turns Esperia, with Esperia's logo on the Ship tab.",
-            "Sit in a Mirai Fury or Razor with Follow my ship on: the overlay uses the Not in a ship theme, not MISC's.",
+            "Sit in a Mirai Fury or Razor with Follow my ship on: the overlay turns Mirai, not MISC.",
+        ],
+    },
+    {
+        "title": "5.0.0: Overlay themes for six more ship makers (#861)",
+        "items": [
+            "On the Overlay tab, open Overlay theme: Banu, Gatac, Greycat, Grey's, Mirai and Vanduul are in the list, with the makers from A to Z.",
+            "Pick each of the six: the Preview picture and the overlay take its colors and heading font, with its logo at the top of the Ship tab.",
+            "With Follow my ship on, sit in a ship of one of the six: the overlay turns to its maker's theme.",
         ],
     },
     {
