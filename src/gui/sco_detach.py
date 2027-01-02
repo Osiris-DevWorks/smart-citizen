@@ -607,6 +607,10 @@ class DetachedSectionWindow(QWidget):
         self.set_full_screen(False, report=False)
         rect = QRect(rect)
         rect.setSize(rect.size().expandedTo(self.minimumSize()))
+        if self.layout() is not None:
+            # Qt keeps it as tall as its texts need at that width. Asked for less
+            # again, it would draw nothing more (``BlueprintDrawer.hasHeightForWidth``).
+            rect.setHeight(max(rect.height(), self.layout().minimumHeightForWidth(rect.width())))
         self._placed_rect = rect
         self.setGeometry(rect)
 

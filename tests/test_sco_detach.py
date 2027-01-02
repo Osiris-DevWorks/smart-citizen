@@ -507,6 +507,20 @@ def test_a_saved_state_comes_back_on_a_new_drawer(qapp, tmp_profile):
         d.deleteLater()
 
 
+def test_a_window_is_placed_no_lower_than_its_texts_need(drawer):
+    """Qt keeps it that tall anyway. Asked for less a second time, as by the same layout again, it
+    drew nothing more in the window."""
+    drawer.detach_section("crafting", QRect(_far_from(drawer), sd.DETACHED_DEFAULT_SIZE))
+    window = drawer._detached["crafting"]
+    window.place(QRect(_far_from(drawer), sd.DETACHED_MIN_SIZE))
+    least = window.layout().minimumHeightForWidth(sd.DETACHED_MIN_SIZE.width())
+    assert window.height() == least > sd.DETACHED_MIN_SIZE.height()
+    # Scaled with its window it is as small as it is put.
+    drawer.set_scale_with_window(True)
+    window.place(QRect(_far_from(drawer), sd.DETACHED_MIN_SIZE))
+    assert window.size() == sd.DETACHED_MIN_SIZE
+
+
 def test_a_resize_by_the_player_is_saved_but_not_the_drawers_own(drawer, qapp):
     from tests.event_loop import pump_until
     drawer.detach_section("finder", QRect(QPoint(60, 60), sd.DETACHED_DEFAULT_SIZE))
