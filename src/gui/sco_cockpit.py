@@ -68,13 +68,11 @@ FIGHT, FIGHT_S = "fight", 20.0
 
 
 class Scan(NamedTuple):
-    """A result of the scan decoder: the number read, what it stands for, and
-    for a mineral whether the player looks for it and where it is found."""
+    """A result of the scan decoder: what the number can stand for, and whether
+    that is one of the player's target minerals."""
 
-    value: int
-    lines: tuple                # one for each thing the number can stand for
+    matches: tuple              # of SignatureMatch, none for a number it does not know
     watched: bool = False
-    places: tuple = ()
 
 
 # -- the parts a page is made of -------------------------------------------------
@@ -144,14 +142,15 @@ def lamps(lit, across: int = 0) -> Optional[dict]:
 
 
 def panel(wide, title: str, parts, half: bool = False, late: bool = False,
-          aside: str = "") -> Optional[dict]:
+          aside: str = "", look: str = "") -> Optional[dict]:
     """A panel as *wide* as that is of all that its line has (a list for one in the place
     of several, with the gaps between them). Upright it takes a line of its own,
     and two *half* ones share one. In the drawer and on a phone, where all of them are
-    under each other, the *late* ones come after the rest."""
+    under each other, the *late* ones come after the rest. *look*: "target" for one that
+    stands out."""
     parts = _some(parts)
     return {"wide": wide, "title": title, "aside": aside, "half": half, "late": late,
-            "kids": parts} if parts else None
+            "look": look, "kids": parts} if parts else None
 
 
 def line(grows: float, *panels, shares: bool = False, first: int = 2) -> Optional[dict]:
@@ -541,8 +540,10 @@ class Cockpit:
                      aside=tr("sco.cockpit_guns_ready", count=len(ready), ready=sum(ready)))
 
     def _mining(self) -> list:
+        scan = self._drawer.scan
         return [
-            line(1.2, panel(7, tr("sco.cockpit_last_scan"), [self._scan()]),
+            line(1.2, panel(7, "", [self._scan()],
+                            look="target" if scan is not None and scan.watched else ""),
                  panel(5, tr("sco.section_mining"), [self._keys(
                      self._once("mining", "modes", choice_name("mining", "modes"), "swap", True),
                      *(self._once("mining_module", choice, choice_name("mining_module", choice),
@@ -555,22 +556,16 @@ class Cockpit:
                 panel(4, tr("sco.telemetry_power"), [self._power()], half=True))]
 
     def _scan(self) -> Optional[dict]:
-        """The scan decoder's last result, and the one before it. Nothing while
-        it is switched off and read nothing before that."""
-        scans = self._drawer.scans
-        if not scans:
+        """What the scan decoder read last, and no more. Nothing while it is switched off
+        and has read nothing."""
+        scan = self._drawer.scan
+        if scan is None:
             return stack(words(tr("sco.cockpit_no_scan"))) if self._drawer.decodes_scans else None
-        last = scans[-1]
-        signature = tr("sco.cockpit_signature_target" if last.watched
-                       else "sco.cockpit_signature", value=f"{last.value:,}")
         # In space the first of several is the answer, on the ground another one:
         # none of them is the page's headline.
-        read = ([figure(last.lines[0], "", signature)] if len(last.lines) == 1
-                else [*(words(line, "mid") for line in last.lines), words(signature, "hint")])
-        return stack(
-            *read, fact(tr("sco.cockpit_found"), ", ".join(last.places)),
-            fact(tr("sco.cockpit_before"),
-                 ", ".join(scans[-2].lines) if len(scans) > 1 else None))
+        lines = self._drawer.scan_lines()
+        return stack(*([figure(lines[0], "", "")] if len(lines) == 1
+                       else [words(line, "mid") for line in lines]))
 
     def _salvage(self) -> list:
         def each(control: str, icons: dict) -> Optional[dict]:

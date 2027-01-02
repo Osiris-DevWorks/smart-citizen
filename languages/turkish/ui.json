@@ -5434,26 +5434,6 @@
       "ht": "",
       "at": "Soğuyor"
     },
-    "cockpit_last_scan": {
-      "ht": "",
-      "at": "Son tarama"
-    },
-    "cockpit_signature": {
-      "ht": "",
-      "at": "İmza {value}"
-    },
-    "cockpit_signature_target": {
-      "ht": "",
-      "at": "İmza {value}, hedef minerallerinizden biri"
-    },
-    "cockpit_found": {
-      "ht": "",
-      "at": "Nerede bulunur"
-    },
-    "cockpit_before": {
-      "ht": "",
-      "at": "Ondan önce"
-    },
     "cockpit_no_scan": {
       "ht": "",
       "at": "Henüz tarama yok"

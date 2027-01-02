@@ -7,9 +7,11 @@
   --edge: rgba(111, 181, 208, 0.35); --soft: rgba(111, 181, 208, 0.07);
   --track: rgba(111, 181, 208, 0.22);
   --ok: #5cff8a; --warn: #e8b84f; --bad: #e85f4f; --shield: #64b5f6; --on-lit: #111;
+  --target: rgba(92, 255, 138, 0.14);
   --zoom: 1; color-scheme: dark;
 }
 :root.light { --ok: #00591f; --warn: #7a4a00; --bad: #a01510; --shield: #1257a0; --on-lit: #fff;
+  --target: rgba(0, 89, 31, 0.14);
   color-scheme: light; }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; background: var(--bg); color: var(--text); overflow: hidden;

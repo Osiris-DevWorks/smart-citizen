@@ -105,8 +105,7 @@ class PictureDrawer(BlueprintDrawer):
         self.last_scan.set_alerts(alerts)
         self.last_scan.show_scan(SAMPLE_SIGNATURE, matches, target)
         self.last_scan.setVisible(in_tab)
-        self.scans.clear()
-        self.note_scan(SAMPLE_SIGNATURE, matches, target)
+        self.note_scan(matches, target)
 
     def panel(self, name: str, sharp: int) -> QPixmap:
         """Its panel with no ground, open on the tab *name*, with *sharp* pixels for each

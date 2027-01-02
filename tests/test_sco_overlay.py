@@ -544,8 +544,9 @@ def test_a_watched_mineral_makes_the_label_glow(qapp):
         assert not overlay.label.glowing
         # Ticking the mineral while its reading shows lights it up at once.
         overlay.drawer.set_catalog(*_catalog())
+        assert not overlay.drawer.scan.watched
         overlay.set_watched_minerals({"bexalite"})
-        assert overlay.label.glowing
+        assert overlay.label.glowing and overlay.drawer.scan.watched
     finally:
         overlay.stop()
 

@@ -135,6 +135,7 @@ class Look:
         self.ok, self.warn, self.bad, self.shield = (
             QColor(ON_LIGHT[color] if self.light else color)
             for color in (NOMINAL_COLOR, CAUTION_COLOR, WARNING_COLOR, SHIELD_COLOR))
+        self.target = self.faint(self.ok, 0.14)
         self.on_lit = QColor("#ffffff" if self.light else "#111111")
         self._fonts: dict[tuple, QFont] = {}
         # What was measured: most of a page's texts are the same in the next frame.
@@ -262,10 +263,10 @@ class Look:
         painter.drawText(room, int(across | Qt.AlignmentFlag.AlignVCenter | _WRAP), text)
 
     def box(self, painter: QPainter, room: QRectF, radius: float, edge: QColor,
-            fill: Optional[QColor] = None, corners: str = "all") -> None:
+            fill: Optional[QColor] = None, corners: str = "all", thick: float = 1) -> None:
         """A rounded box. *corners* leaves some square, for keys that are joined:
-        "first", "mid" or "last"."""
-        inner = room.adjusted(0.5, 0.5, -0.5, -0.5)
+        "first", "mid" or "last". Its edge is *thick*, inside the room."""
+        inner = room.adjusted(thick / 2, thick / 2, -thick / 2, -thick / 2)
         left = 2 * radius if corners in ("all", "first") else 0.0
         right = 2 * radius if corners in ("all", "last") else 0.0
         path = QPainterPath(QPointF(inner.x() + left / 2, inner.y()))
@@ -279,7 +280,7 @@ class Look:
             else:
                 path.lineTo(x, y)
         path.closeSubpath()
-        painter.setPen(QPen(edge, 1))
+        painter.setPen(QPen(edge, thick))
         painter.setBrush(fill if fill is not None else Qt.BrushStyle.NoBrush)
         painter.drawPath(path)
 
@@ -289,6 +290,8 @@ class Part:
 
     # It takes what height is left in its panel.
     grows = False
+    # It is in a panel that stands out (Panel).
+    target = False
 
     def __init__(self, look: Look, node: dict, side: str = "left"):
         self.look, self.node = look, node
@@ -339,7 +342,8 @@ class Words(Part):
         return self.look.text_height(self.node["text"], self._font(), width)
 
     def paint(self, painter, canvas):
-        color = self.look.secondary if self.node["look"] == "hint" else self.look.text
+        color = (self.look.secondary if self.node["look"] == "hint"
+                 else self.look.ok if self.target else self.look.text)
         self.look.write(painter, self.at, self.node["text"], self._font(), color,
                         RIGHT if self.side == "right" else LEFT)
 
@@ -464,7 +468,8 @@ class Figure(Part):
         room = at.width() - beside
         wide = min(max(look.text_width(line, big) for line in lines) + 1, room)
         left = at.right() - wide - beside if self.side == "right" else at.x()
-        look.write_big(painter, QRectF(left, at.y(), wide, tall), lines, big, look.text)
+        look.write_big(painter, QRectF(left, at.y(), wide, tall), lines, big,
+                       look.ok if self.target else look.text)
         if unit:                                # on the figure's own baseline
             painter.setFont(small)
             painter.setPen(look.secondary)
@@ -1149,6 +1154,9 @@ class Panel(_Holder):
             pads[0], pads[1], pads[0], pads[3]))
         self.gap = (8 if look.compact else 10) * look.unit
         self._figures = [part for part in self.every() if isinstance(part, Figure)]
+        self.target = node["look"] == "target"
+        for part in self.every():
+            part.target = self.target
         # Those that have its place by turns: never drawn, but it leaves the room they need.
         self.instead = [Panel(look, one) for one in node.get("instead", ())]
         self._big = 0.0
@@ -1205,7 +1213,10 @@ class Panel(_Holder):
 
     def paint(self, painter, canvas):
         look, at = self.look, self.at
-        look.box(painter, at, 10 * look.unit, look.edge, look.soft)
+        if self.target:
+            look.box(painter, at, 10 * look.unit, look.ok, look.target, thick=2)
+        else:
+            look.box(painter, at, 10 * look.unit, look.edge, look.soft)
         inner = at.width() - self.left - self.right
         title, beside = self._title(inner)
         if title:

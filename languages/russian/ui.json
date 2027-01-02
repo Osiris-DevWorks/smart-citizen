@@ -5198,26 +5198,6 @@
       "ht": "",
       "at": "Остывание"
     },
-    "cockpit_last_scan": {
-      "ht": "",
-      "at": "Последнее сканирование"
-    },
-    "cockpit_signature": {
-      "ht": "",
-      "at": "Сигнатура {value}"
-    },
-    "cockpit_signature_target": {
-      "ht": "",
-      "at": "Сигнатура {value}, один из ваших целевых минералов"
-    },
-    "cockpit_found": {
-      "ht": "",
-      "at": "Где встречается"
-    },
-    "cockpit_before": {
-      "ht": "",
-      "at": "До этого"
-    },
     "cockpit_no_scan": {
       "ht": "",
       "at": "Пока ничего не отсканировано"

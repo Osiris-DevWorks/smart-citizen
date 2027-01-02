@@ -188,7 +188,6 @@ TEST_SECTIONS: list[dict] = [
             "On Flight in SCM, Weapons has a line for each kind of gun, with how many, Power and Ready. Take a hit from one side: that side of the shield ring drops, with its percent.",
             "On Flight tap NAV, pick a place on the Starmap and tap Engage quantum: Quantum drive shows where you are going, the time and distance left, and Spool and Calibration filling up.",
             "On Flight tap NAV: Quantum drive takes the place of Fire settings and Weapons. Tap SCM: they are back.",
-            "Scan a deposit: Last scan on Mining names it, with where that mineral is found. Scan another one: the first moves to Before that.",
             "Tap Scanning at the top, then Narrower and Wider on Mining: the scan gets narrower and wider.",
             "With Auto switch on, tap Mining: Mining opens. Tap it again: Flight opens. Leave the ship: On foot opens. Pick another tab: it stays.",
             "With Auto switch on, take a hit in mining mode: Flight opens. 20 seconds after the last hit Mining is back.",
@@ -372,6 +371,12 @@ TEST_SECTIONS: list[dict] = [
             "On a tablet, in a ship with four shields such as an RSI Galaxy: on Flight, all four percents are clear of the ring.",
             "Open More > Legal: Bundled Third-Party Software lists Ship top views with the Starjump Fleetviewer credit. Switch to Spanish: the Legal page has it too.",
             "Open More > About: under the bundled tools it says the overlay's ship pictures come from Starjump Fleetviewer, and the link opens hangar.link/fleet/canvas. Switch to German: About has it too.",
+        ],
+    },
+    {
+        "title": "5.0.0: Scan card on the Mining tab",
+        "items": [
+            "Scan a deposit: Mining shows only what it is. Tick that mineral on the Minerals tab: its panel on Mining turns green. Untick it: the green is gone.",
         ],
     },
     {
