@@ -22,6 +22,7 @@ from src.gui.sco_overlay import (
 from src.gui.sco_scale import FALLBACK_COLORS, set_colors_in
 from src.gui.sco_tablet import Snapshot
 from src.gui.sco_telemetry import STATUS_LIVE
+from src.utils.blueprint_meta import BlueprintItem
 from src.utils.earnings import RUNNING, EarningsSummary, Move, Payout
 from src.utils.sc_telemetry import TelemetrySnapshot
 from tests.test_sco_drawer_fits import GAME, PLAYER, SHIP
@@ -251,6 +252,38 @@ def test_a_long_search_asks_how_it_is_drawn_once_a_layout(qapp, monkeypatch):
     settle()
     assert 0 < len(asked) < 30
     tree.deleteLater()
+
+
+def test_a_blueprints_long_name_goes_on_in_another_line(drawer, monkeypatch):
+    """It made every row wider than the list, which scrolled sideways with half of each
+    tick past its edge. In landscape's columns it was cut off. The ticks beside each other
+    there line up, and one by itself is in the middle of its name's lines."""
+    ticks: list[float] = []
+    monkeypatch.setattr(cards, "draw_tick", lambda _p, _right, middle, *_: ticks.append(middle))
+    rows, tag = drawer._list, "[Energy-S1]"
+    metrics, name = rows.fontMetrics(), "A"
+    while metrics.horizontalAdvance(f"{name} {tag}") < 350:
+        name += " Hazard-Zone"
+    room = metrics.horizontalAdvance(f"{name} [Energy")
+    assert cards.in_lines(f"{name} {tag}", metrics, room) == f"{name}{cards.LINE_BREAK}{tag}"
+    names = [f"{name} {tag}", *(f"Item {i:03}" for i in range(200))]
+    drawer.set_items({each: BlueprintItem(each) for each in names}, set())
+    drawer.open_section("crafting")
+    for size, lines in ((DrawerSize(), 2), (DrawerSize(width=680), 1), (DrawerSize(), 2),
+                        (DrawerSize(landscape=True), 2)):
+        drawer.set_position("top_center")
+        drawer.set_open_size(size)
+        settle()
+        assert (rows.columns > 1) == size.landscape
+        long, short = (rows.visualItemRect(rows.item(i)) for i in (0, 1))
+        assert rows.horizontalScrollBar().maximum() == 0
+        assert max(long.right(), short.right()) < rows.viewport().width()
+        assert (long.height() >= 2 * metrics.height()) == (lines == 2)
+        assert size.landscape or short.top() == long.bottom() + 1
+        ticks.clear()
+        rows.viewport().grab()
+        middle = (short if size.landscape else long).height() / 2
+        assert ticks[:rows.columns] == [long.y() + middle] * rows.columns
 
 
 def test_the_gear_opens_its_list_in_the_tab_and_beside_it_in_landscape(drawer):

@@ -82,8 +82,8 @@ from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, running_ga
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_cards import (
     AT_BAR, AT_FOOT, AT_SLIM, CARD_GAP, GROUP, LEAD, CardBox, CardCombo, CardPage, CardTree,
-    CellTickDelegate, EndTick, EndTickDelegate, PanelFrame, SearchTree, cards_style, faded,
-    main_button, place_on_tablet, rgba, set_parts, set_standing,
+    CellTickDelegate, EndTick, EndTickDelegate, PanelFrame, SearchTree, WrappingTickDelegate,
+    cards_style, faded, main_button, place_on_tablet, rgba, set_parts, set_standing,
 )
 from src.gui.sco_order import OrderSection
 from src.gui.sco_cockpit import (
@@ -1935,7 +1935,7 @@ class BlueprintDrawer(QWidget):
             self._filter_labels[name] = label
             self._filter_combos[name] = combo
         self._filters_box.hide()
-        self._list = ListColumns(bp_page, EndTickDelegate(), CellTickDelegate())
+        self._list = ListColumns(bp_page, WrappingTickDelegate(), CellTickDelegate())
         self._list.itemChanged.connect(self._on_item_changed)
         bp_layout = StripBox(bp_page)
         bp_layout.setContentsMargins(0, 0, 0, 0)
