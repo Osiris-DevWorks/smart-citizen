@@ -694,7 +694,7 @@ def test_a_row_of_a_list_in_columns_takes_its_whole_cell(qapp):
     _laid_out(rows, 900, 300)
     assert rows.columns == 3
     wide = {rows.visualItemRect(rows.item(i)).width() for i in range(60)}
-    assert wide == {rows.gridSize().width()}
+    assert wide == {rows.cell}
     rows.deleteLater()
 
 
