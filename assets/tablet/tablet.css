@@ -229,6 +229,13 @@ input[type=range] { width: 100%; min-height: 36px; accent-color: var(--accent); 
   margin-top: -1px; clip-path: inset(1px 0 0 0); }
 .found > .tree > .kids { display: grid; grid-template-columns: repeat(var(--cols), minmax(0, 1fr)); column-gap: 26px; }
 .found > .tree > .kids .twist.none, .col > .list .kids .twist.none { display: none; }
+/* A search's rows in parts: a shop's place over the shop, its price over how far it is. */
+.tree .item.lead > .cell { color: var(--accent); font-weight: 700; }
+.tree .item.dim > .cell { color: var(--secondary); }
+.tree .parted .cell { padding: 6px 0; }
+.tree .parted .cell > * { display: block; }
+.tree .parted .cell + .cell { color: var(--text); }
+.tree .parted small { color: var(--secondary); font-size: .82em; }
 /* Under headings, which are rows like them. */
 .tree.headed .item:not(.heading) { padding-left: 14px; }
 /* Cards beside each other: Minerals' groups, what Item Search found, and the clocks' regions. */

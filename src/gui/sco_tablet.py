@@ -46,7 +46,7 @@ from PyQt6.QtWidgets import (
 )
 
 from src.gui.sco_cards import (
-    AT_MAIN, AT_SIDE, BARE, PC_ONLY, TABLET_PLACE, CardBox, FoldHeading, is_ruled,
+    AT_MAIN, AT_SIDE, BARE, PC_ONLY, TABLET_PLACE, CardBox, FoldHeading, is_ruled, parts_of,
 )
 from src.gui.sco_cockpit import FOOT, Cockpit
 from src.gui.sco_icons import ICONS, SolidPath, svg_path
@@ -437,6 +437,11 @@ class Snapshot:
             node["color"] = item.foreground(0).color().name()
         if item.font(0).bold():
             node["bold"] = True
+        parts, standing = parts_of(item)
+        if parts:
+            node["parts"] = list(parts)
+        if standing:
+            node["standing"] = standing
         kids = [self._tree_item(tree, item.child(i), columns) for i in range(item.childCount())]
         kids = [kid for kid in kids if kid is not None]
         if kids:

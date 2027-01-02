@@ -2,23 +2,30 @@
 and what a tablet is told about them."""
 from __future__ import annotations
 
+import json
+from dataclasses import replace
+
 import pytest
-from PyQt6.QtCore import QEvent, QPoint, Qt
+from PyQt6.QtCore import QEvent, QPoint, QRect, Qt
 from PyQt6.QtGui import QRegion
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import (
-    QApplication, QGridLayout, QLabel, QListWidget, QListWidgetItem, QVBoxLayout,
+    QApplication, QGridLayout, QLabel, QListWidget, QListWidgetItem, QStyleOptionViewItem,
+    QTreeWidgetItem, QVBoxLayout,
 )
 
 from src.gui import sco_cards as cards
 from src.gui.sco_mining import PowerBar
-from src.gui.sco_overlay import SECTION_ICONS, BlueprintDrawer, DrawerSize
-from src.gui.sco_scale import FALLBACK_COLORS
+from src.gui.sco_overlay import (
+    DEFAULT_OVERLAY_COLORS, SECTION_ICONS, BlueprintDrawer, DrawerSize,
+)
+from src.gui.sco_scale import FALLBACK_COLORS, set_colors_in
 from src.gui.sco_tablet import Snapshot
 from src.gui.sco_telemetry import STATUS_LIVE
 from src.utils.earnings import RUNNING, EarningsSummary, Move, Payout
 from src.utils.sc_telemetry import TelemetrySnapshot
 from tests.test_sco_drawer_fits import GAME, PLAYER, SHIP
+from tests.test_sco_overlay import _shop_data
 
 pytestmark = pytest.mark.unit
 
@@ -133,6 +140,119 @@ def test_a_tick_is_at_the_end_of_its_row_and_only_there_does_a_click_tick_it(qap
     rows.deleteLater()
 
 
+def test_a_row_in_parts_takes_one_line_where_all_of_them_have_room(qapp):
+    """A shop's row: in a narrow list its place is over the shop and its price at the end."""
+    tree = cards.CardTree()
+    font = tree.font()
+    font.setPixelSize(8)                                    # room for a PC's wide stand-in
+    tree.setFont(font)
+    found = QTreeWidgetItem(["Prospector (3)"])
+    cards.set_standing(found, cards.LEAD)
+    far = "Equipment Contested Zone Checkmate"              # no column is that wide
+    for place, shop in (("Lorville", "Vantage"), ("Levski", "Traveler"), ("Checkmate", far)):
+        row = QTreeWidgetItem([f"{shop}, {place}: 69,575 aUEC"])
+        cards.set_parts(row, place, shop, "69,575 aUEC", "12 Gm")
+        found.addChild(row)
+    tree.addTopLevelItem(found)
+    found.setExpanded(True)
+    tree.show()
+
+    def tall(width: int) -> list[int]:
+        tree.resize(width, 400)
+        settle()
+        return [tree.visualItemRect(found.child(i)).height() for i in range(3)]
+
+    narrow, wide = tall(340), tall(900)
+    assert narrow[0] == narrow[1] > wide[0] == wide[1] < wide[2]
+    assert tall(340) == narrow                              # laid out again for each width
+    # Each part is whole, none lies over another, and the prices end on one line.
+    rows, ends = tree.itemDelegate(), set()
+    for width in (200, 340, 900):
+        for shop in ("Vantage", far):
+            parts = cards.RowParts(
+                "CRU-L1 Ambitious Dream Station", shop, "1,369,575 aUEC", "125 Gm")
+            placed = rows.placed(parts, width)
+            assert [one.text for one in placed] == list(parts)
+            assert all(0 <= one.at.left() and one.at.right() < width for one in placed)
+            assert not any(a.at.intersects(b.at) for a in placed for b in placed if a is not b)
+            if width < 900:
+                ends.add((width, placed[2].at.right()))
+    assert len(ends) == 2
+    # A category stays near its name, however wide the list is.
+    [_name, category] = rows.placed(cards.RowParts("Singe", beside="Ballistic"), 900)
+    assert category.at.right() < cards.CATEGORY_MOST
+    tree.deleteLater()
+
+
+def test_what_a_searchs_rows_look_like(qapp):
+    """In a picture of them, with a color of its own for each: red is the text, green what is
+    dimmer and blue the accent."""
+    tree = cards.CardTree()
+    set_colors_in(tree, replace(DEFAULT_OVERLAY_COLORS, text="#ff0000", secondary="#00ff00",
+                                accent="#0000ff"))
+    tree.setStyleSheet("QTreeWidget { background: black; color: #ff0000; }"
+                       "QTreeWidget::item:selected { background: #0000ff; }")
+    found, system = QTreeWidgetItem(["Prospector"]), QTreeWidgetItem(["Stanton"])
+    cards.set_standing(found, cards.LEAD)
+    cards.set_standing(system, cards.GROUP)
+    for place in ("Lorville", "Levski"):
+        row = QTreeWidgetItem([place])
+        cards.set_parts(row, place, "Vantage", "69 aUEC", "Here")
+        system.addChild(row)
+    found.addChild(system)
+    tree.addTopLevelItem(found)
+    tree.expandAll()
+    tree.resize(460, 400)
+    tree.show()
+    settle()
+
+    def strong(at: QRect) -> str:
+        """The colors that stand out in *at*."""
+        image = tree.viewport().grab(at).toImage()
+        seen = [image.pixelColor(x, y).getRgb()[:3]
+                for x in range(image.width()) for y in range(image.height())]
+        return "".join(name for n, name in enumerate("rgb")
+                       if any(one[n] > 150 and one[n] == max(one) for one in seen))
+
+    def is_bold(row: QTreeWidgetItem) -> bool:
+        option = QStyleOptionViewItem()
+        tree.itemDelegate().initStyleOption(option, tree.indexFromItem(row))
+        return option.font.bold()
+
+    assert strong(tree.visualItemRect(found)) == "b" and is_bold(found)
+    assert strong(tree.visualItemRect(system)) == "g" and not is_bold(system)
+    first, second = (tree.visualItemRect(system.child(i)) for i in range(2))
+    parts = tree.itemDelegate().placed(cards.parts_of(system.child(1))[0], second.width())
+    assert [strong(one.at.translated(second.topLeft())) for one in parts] == ["r", "g", "r", "g"]
+    assert parts[1].at.height() < parts[0].at.height()          # the shop is smaller
+    # A thin line is over the second one alone, between its name and its price too.
+    image, gap = tree.viewport().grab().toImage(), second.left() + parts[0].at.right() + 4
+    assert image.pixel(gap, first.top()) == image.pixel(gap, first.top() + 3)
+    assert image.pixel(gap, second.top()) != image.pixel(gap, second.top() + 3)
+    tree.setCurrentItem(system.child(1))
+    assert "b" in strong(second) and "b" not in strong(first)
+    found.setExpanded(False)
+    settle()
+    assert strong(tree.visualItemRect(found)) == "r" and not is_bold(found)
+    tree.deleteLater()
+
+
+def test_a_long_search_asks_how_it_is_drawn_once_a_layout(qapp, monkeypatch):
+    """Not for each row: a letter in Crafting's Search finds thousands of them."""
+    tree, asked = cards.SearchTree(), []
+    for number in range(300):
+        row = QTreeWidgetItem([f"Singe Cannon {number}"])
+        cards.set_parts(row, f"Singe Cannon {number}", "", "", "Ballistic")
+        tree.addTopLevelItem(row)
+    tree.show()
+    settle()
+    monkeypatch.setattr(cards, "scale_of", lambda view: asked.append(view) or 1.0)
+    tree.resize(tree.width() + 40, 400)
+    settle()
+    assert 0 < len(asked) < 30
+    tree.deleteLater()
+
+
 def test_the_gear_opens_its_list_in_the_tab_and_beside_it_in_landscape(drawer):
     """A drawer that lies along the screen's edge is too low for it."""
     drawer.open_section("ship")
@@ -172,6 +292,14 @@ def test_a_tablet_gets_the_cards_and_where_each_part_goes(drawer):
     assert rock["headed"] and rock["kids"][1]["t"] == "grid" and rock["kids"][1]["ruled"]
     clocks, *others = page("info")
     assert clocks["at"] == "wide" and all(part["t"] == "card" for part in others)
+
+
+def test_a_tablet_gets_a_searchs_rows_in_parts(drawer):
+    drawer.set_shop_data(_shop_data())
+    drawer._finder_search.setText("rifle")
+    nodes = json.dumps(Snapshot().page_node(drawer.tablet_pages()["finder"]))
+    assert '"parts": ["Area 18", "CenterMass", "4,757 aUEC", ""]' in nodes
+    assert nodes.count('"standing": "lead"') == 1 and nodes.count('"standing": "group"') == 2
 
 
 def test_a_tablet_gets_the_power_bar_with_a_rock_that_nothing_breaks(qapp):

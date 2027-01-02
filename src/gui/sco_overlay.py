@@ -81,8 +81,9 @@ from src.gui import screen_grab
 from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, running_game_screen
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_cards import (
-    AT_BAR, AT_FOOT, AT_SLIM, CARD_GAP, CardBox, CardCombo, CardPage, CardTree, CellTickDelegate,
-    EndTick, EndTickDelegate, PanelFrame, cards_style, faded, main_button, place_on_tablet, rgba,
+    AT_BAR, AT_FOOT, AT_SLIM, CARD_GAP, GROUP, LEAD, CardBox, CardCombo, CardPage, CardTree,
+    CellTickDelegate, EndTick, EndTickDelegate, PanelFrame, SearchTree, cards_style, faded,
+    main_button, place_on_tablet, rgba, set_parts, set_standing,
 )
 from src.gui.sco_order import OrderSection
 from src.gui.sco_cockpit import (
@@ -2474,7 +2475,7 @@ class BlueprintDrawer(QWidget):
             page, CRAFTING_MODES, self.set_crafting_mode)
 
         search_page = QWidget()
-        self._crafting_columns = TreeColumns(self._new_tree, search_page)
+        self._crafting_columns = TreeColumns(self._new_crafting_tree, search_page)
         self._crafting_tree = self._crafting_columns.tree
         search_layout = StripBox(search_page)
         search_layout.setContentsMargins(0, 0, 0, 0)
@@ -2676,14 +2677,15 @@ class BlueprintDrawer(QWidget):
         tree.itemClicked.connect(self._on_mineral_clicked)
         return tree
 
+    @staticmethod
+    def _new_crafting_tree() -> QTreeWidget:
+        tree = SearchTree()
+        tree.setIndentation(GROUP_STEP)
+        return tree
+
     def _new_finder_tree(self) -> QTreeWidget:
-        """Shop and place names run long: they wrap inside the column's width
-        rather than being cut off."""
         tree = CardTree()
-        tree.setHeaderHidden(True)
-        tree.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
-        tree.setTextElideMode(Qt.TextElideMode.ElideNone)
-        tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        tree.setIndentation(GROUP_STEP)
         tree.itemExpanded.connect(self._ask_finder_distances)
         # A mouse click only: a tablet's tap sends itemClicked, and must not
         # open a browser on the game's PC.
@@ -3726,11 +3728,13 @@ class BlueprintDrawer(QWidget):
             if not any(needle in n.lower() for n in names + [key]):
                 continue
             node = QTreeWidgetItem([tr("sco.crafting_used_in", material=names[0])])
+            set_standing(node, LEAD)
             info = self._mineral_by_material.get(key)
             if info is not None:
                 node.setToolTip(0, mineral_tooltip(info, self._crafting))
             for category, item in self._crafting.items_using(key):
                 child = QTreeWidgetItem([f"{self.shown_name(item)} ({category})"])
+                set_parts(child, self.shown_name(item), "", "", category)
                 child.setToolTip(0, self._item_tooltip(item, category))
                 node.addChild(child)
             tree.addTopLevelItem(node)
@@ -3742,6 +3746,7 @@ class BlueprintDrawer(QWidget):
             if not self._matches(needle, item):
                 continue
             node = QTreeWidgetItem([tr("sco.crafting_needs", item=self.shown_name(item))])
+            set_standing(node, LEAD)
             node.setToolTip(0, self._item_tooltip(item, category))
             for material in self._crafting.materials_for(item):
                 child = QTreeWidgetItem([material])
@@ -3786,6 +3791,7 @@ class BlueprintDrawer(QWidget):
             node = QTreeWidgetItem([
                 tr("sco.finder_item", item=match.name, count=len(match.locations))
                 if match.locations else tr("sco.finder_market_only", item=match.name)])
+            set_standing(node, LEAD)
             if match.ship:
                 # A ship opens to Buy and Rent, each by star system (#633).
                 buys = [loc for loc in match.locations if not loc.rent]
@@ -3847,16 +3853,26 @@ class BlueprintDrawer(QWidget):
             child = QTreeWidgetItem([tr("sco.finder_location_distance", shop=loc.shop,
                                         place=loc.place, price=f"{loc.price:,.0f}",
                                         distance=distance)])
+            self._set_shop_parts(child, loc, distance)
             child.setToolTip(0, self._shop_tooltip(loc, ship))
             parent.addChild(child)
+
+    @staticmethod
+    def _set_shop_parts(row: QTreeWidgetItem, loc: ShopLocation, distance: str = "") -> None:
+        """A shop's place first, where to go, and the shop under it. One that UEX has no
+        name for but its place's has nothing there."""
+        set_parts(row, loc.place, loc.shop if loc.shop != loc.place else "",
+                  tr("sco.finder_price", price=f"{loc.price:,.0f}"), distance)
 
     def _add_shops_by_system(self, parent: QTreeWidgetItem, locations,
                              ship: bool = False) -> None:
         for system, in_system in shops_by_system(locations).items():
             sys_node = QTreeWidgetItem([system or tr("sco.system_other")])
+            set_standing(sys_node, GROUP)
             for loc in in_system:
                 child = QTreeWidgetItem([tr("sco.finder_location", shop=loc.shop,
                                             place=loc.place, price=f"{loc.price:,.0f}")])
+                self._set_shop_parts(child, loc)
                 child.setToolTip(0, self._shop_tooltip(loc, ship))
                 sys_node.addChild(child)
             parent.addChild(sys_node)

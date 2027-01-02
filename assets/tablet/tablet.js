@@ -1105,6 +1105,10 @@
         let look = "item";
         if (item.picked) look += " picked";
         if (item.heading) look += " heading";
+        // What a search found stands out while it is open, and a group of its rows is dimmer.
+        if (item.standing === "lead" && open) look += " lead";
+        if (item.standing === "group") look += " dim";
+        if (item.parts) look += " parted";
         const line = el("div", { class: look,
           "data-row": item.id, "data-tab": tab, "data-open": open ? "1" : "0",
           "data-kids": kids.length ? "1" : "0" });
@@ -1115,7 +1119,13 @@
             "data-open": open ? "1" : "0" }, open ? "▾" : "▸"));
         }
         const boxes = [];
-        item.text.forEach((text, column) => {
+        if (item.parts) {                   // each in a place of its own, as in the drawer
+          const [name, under, figure, beside] = item.parts;
+          const cell = (large, small) => el("span", { class: "cell" },
+            ...(large ? [el("span", {}, large)] : []), ...(small ? [el("small", {}, small)] : []));
+          line.append(cell(name, under), cell(figure, beside));
+        }
+        (item.parts ? [] : item.text).forEach((text, column) => {
           if (node.hidden.includes(column)) return;
           let style = "";
           if (column === 0 && item.color) style += `color: ${item.color};`;

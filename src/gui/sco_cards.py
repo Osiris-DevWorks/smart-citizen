@@ -10,6 +10,7 @@ and its gear are at the bottom.
   view (``sco_tablet.py``) go by. The page under it draws it (``CardPage``).
 * A list or a tree is a card by itself (``cards_style``), or bare inside another one.
 * ``EndTick`` is a tick box, ``EndTickDelegate`` does the same for a list's rows.
+* A search's row that says more than one thing has a place for each (``set_parts``).
 
 The colors are the theme's, which a drawer or a tab's window sets for all that is in
 it (``sco_scale.set_colors_in``), as it does with how large that is drawn.
@@ -18,13 +19,16 @@ it (``sco_scale.set_colors_in``), as it does with how large that is drawn.
 from __future__ import annotations
 
 import math
-from typing import Iterator, Optional, Union
+from typing import Iterator, NamedTuple, Optional, Union
 
 from PyQt6.QtCore import QEvent, QModelIndex, QPointF, QRect, QRectF, QSize, Qt
-from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPalette, QPen
+from PyQt6.QtGui import (
+    QColor, QFont, QFontMetrics, QLinearGradient, QPainter, QPainterPath, QPalette, QPen,
+)
 from PyQt6.QtWidgets import (
     QAbstractButton, QAbstractItemView, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
-    QLayout, QPushButton, QSizePolicy, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QWidget,
+    QLayout, QPushButton, QSizePolicy, QStyle, QStyledItemDelegate, QStyleOptionViewItem,
+    QTreeWidgetItem, QWidget,
 )
 
 from src.gui.combo_box import DropDown, NarrowComboBox
@@ -53,6 +57,15 @@ ICON, ICON_STEP = 14, 21
 HEAD_ARROW, HEAD_ARROW_AT = 13, 4
 # Room a wrapping row keeps for the item view's own text margins and icon gap.
 WRAP_TEXT_MARGIN = 8
+# A row in parts (``RowParts``): what is before and after them, over and under them (less
+# in landscape), and between two. How wide each one is where all go on one line, and how
+# far a category goes from its name. How tall the small ones are against the others.
+PARTS_LEFT, PARTS_RIGHT, PARTS_EDGE, LOW_PARTS_EDGE, PARTS_GAP = 3, 6, 2, 1, 10
+NAME_WIDE, UNDER_WIDE, FIGURE_WIDE, BESIDE_WIDE = 205, 130, 90, 58
+CATEGORY_MOST = 360
+SMALL_PART = 11 / 12
+# What a heading of a search has over what its text takes.
+STANDING_MORE = 3
 # The tab's main button, and its gear, as wide as it is high there, as ever and in
 # landscape. The gear's picture in it.
 MAIN_HEIGHT = 30
@@ -652,7 +665,7 @@ class EndTickDelegate(RowDelegate):
 
 
 class WrappingRowDelegate(RowDelegate):
-    """Rows as tall as their wrapped text. A tree with word wrap paints the
+    """Rows of a ``SearchTree`` as tall as their wrapped text. A tree with word wrap paints the
     text wrapped but sizes each row for one line, cutting the rest off, so
     this works the height out for the width the row has: the view's, less
     the row's indent and the item's text margins."""
@@ -661,11 +674,7 @@ class WrappingRowDelegate(RowDelegate):
         hint = super().sizeHint(option, index)
         opt = QStyleOptionViewItem(option)
         self.initStyleOption(opt, index)
-        depth, parent = 1, index.parent()
-        while parent.isValid():
-            depth, parent = depth + 1, parent.parent()
-        tree = self.parent()
-        width = tree.viewport().width() - tree.indentation() * depth - WRAP_TEXT_MARGIN
+        width = self.parent().look().room(index) - WRAP_TEXT_MARGIN
         if width <= 0:
             return hint
         line = opt.fontMetrics.height()
@@ -674,7 +683,194 @@ class WrappingRowDelegate(RowDelegate):
         return QSize(hint.width(), max(hint.height(), hint.height() - line + text.height()))
 
 
-class _CardRowDelegate(WrappingRowDelegate):
+class RowParts(NamedTuple):
+    """What a search's row says, each part in a place of its own: a shop's place, the
+    shop *under* it, its price (*figure*) and how far it is, or an item and its category,
+    *beside* it."""
+
+    name: str
+    under: str = ""
+    figure: str = ""
+    beside: str = ""
+
+
+# On a row: its parts, and what it is for those under it: what the search found, which
+# stands out while it is open, or a group of its rows.
+_PARTS, _STANDING = Qt.ItemDataRole.UserRole + 110, Qt.ItemDataRole.UserRole + 111
+LEAD, GROUP = "lead", "group"
+
+
+def set_parts(row: QTreeWidgetItem, *parts: str) -> None:
+    """Draw *row* as its ``RowParts``. Its text stays as it is, for a screen reader."""
+    row.setData(0, _PARTS, RowParts(*parts))
+
+
+def set_standing(row: QTreeWidgetItem, standing: str) -> None:
+    row.setData(0, _STANDING, standing)
+
+
+def parts_of(row: QTreeWidgetItem) -> tuple[Optional[RowParts], str]:
+    """A row's parts, if it has any, and its standing."""
+    return row.data(0, _PARTS), row.data(0, _STANDING) or ""
+
+
+class _Placed(NamedTuple):
+    """A part of a row, where it goes in it and whether it is a small one."""
+
+    text: str
+    at: QRect
+    small: bool
+    right: bool = False
+
+
+class _Look:
+    """What all the rows of a search's list have in common: how large and how close together
+    they are drawn, their colors and fonts, and the room they have. Asked for once a layout
+    and once a picture, since a search can find thousands of rows."""
+
+    def __init__(self, view: QAbstractItemView):
+        self.scale, self.colors = scale_of(view), colors_of(view)
+        self.edge = self.px(LOW_PARTS_EDGE if is_tight(view) else PARTS_EDGE)
+        self.least = row_height(view)
+        self.width, self.step = view.viewport().width(), view.indentation()
+        self.font, self.small, self.bold = (QFont(view.font()) for _ in range(3))
+        if self.small.pixelSize() > 0:
+            self.small.setPixelSize(max(round(self.small.pixelSize() * SMALL_PART), 1))
+        else:
+            self.small.setPointSizeF(self.small.pointSizeF() * SMALL_PART)
+        self.bold.setBold(True)
+        self.metrics, self.small_metrics, self.bold_metrics = (
+            QFontMetrics(font) for font in (self.font, self.small, self.bold))
+        # How tall a row of one line is, by its standing and whether it is bold.
+        self.one_line: dict[tuple[Optional[str], bool], int] = {}
+
+    def px(self, size: float) -> int:
+        return scaled_px(size, self.scale)
+
+    def room(self, index: QModelIndex) -> int:
+        """How wide the row at *index* is, after its indent."""
+        depth, parent = 1, index.parent()
+        while parent.isValid():
+            depth, parent = depth + 1, parent.parent()
+        return self.width - self.step * depth
+
+
+class PartsRowDelegate(WrappingRowDelegate):
+    """The rows of a ``SearchTree``: its headings (``set_standing``) and those in parts
+    (``set_parts``), with a thin line between two. A narrow row takes two lines, or more
+    for a long name, and one with room for all its parts takes one."""
+
+    def _is_open(self, index: QModelIndex) -> bool:
+        return index.data(_STANDING) == LEAD and self.parent().isExpanded(index)
+
+    def initStyleOption(self, option, index) -> None:  # noqa: N802 (Qt's name)
+        super().initStyleOption(option, index)
+        look = self.parent().look()
+        if self._is_open(index):
+            color = look.colors.accent
+            option.font, option.fontMetrics = look.bold, look.bold_metrics
+        elif index.data(_STANDING) == GROUP:
+            color = look.colors.secondary
+        else:
+            return
+        for role in (QPalette.ColorRole.Text, QPalette.ColorRole.HighlightedText):
+            option.palette.setColor(role, QColor(color))
+
+    @staticmethod
+    def _one_line(look: _Look, parts: RowParts, room: int) -> Optional[list[_Placed]]:
+        """All the parts beside each other, each in its column. None where the row is too
+        narrow for that, or a part for its column."""
+        columns = [(parts.name, NAME_WIDE, False, False), (parts.under, UNDER_WIDE, True, False),
+                   (parts.figure, FIGURE_WIDE, False, True)]
+        if parts.beside:
+            columns.append((parts.beside, BESIDE_WIDE, True, True))
+        placed, x = [], look.px(PARTS_LEFT)
+        low = look.metrics.ascent() - look.small_metrics.ascent()
+        for text, wide, small, right in columns:
+            wide, metrics = look.px(wide), look.small_metrics if small else look.metrics
+            if metrics.horizontalAdvance(text) > wide:
+                return None
+            if text:
+                at = QRect(x, low if small else 0, wide, metrics.height())
+                placed.append(_Placed(text, at, small, right))
+            x += wide + look.px(PARTS_GAP)
+        return placed if x - look.px(PARTS_GAP - PARTS_RIGHT) <= room else None
+
+    def placed(self, parts: RowParts, room: int) -> list[_Placed]:
+        """Where each part goes in a row *room* wide, from its top left."""
+        look = self.parent().look()
+        font, small = look.metrics, look.small_metrics
+        if parts.figure:
+            line = self._one_line(look, parts, room)
+            if line is not None:
+                return line
+        else:
+            room = min(room, look.px(CATEGORY_MOST))
+        left, end = look.px(PARTS_LEFT), room - look.px(PARTS_RIGHT)
+        side = max(font.horizontalAdvance(parts.figure), small.horizontalAdvance(parts.beside))
+        wide = max(end - left - (side + look.px(PARTS_GAP) if side else 0), 1)
+        placed, y = [], 0
+        for text, metrics in ((parts.name, font), (parts.under, small)):
+            if text:
+                tall = metrics.height()
+                if metrics.horizontalAdvance(text) > wide:
+                    tall = metrics.boundingRect(QRect(0, 0, wide, 1 << 20),
+                                                int(Qt.TextFlag.TextWordWrap), text).height()
+                placed.append(_Placed(text, QRect(left, y, wide, tall), metrics is small))
+                y += tall
+        under = font.height() if parts.figure else font.ascent() - small.ascent()
+        for text, metrics, top in ((parts.figure, font, 0), (parts.beside, small, under)):
+            if text:
+                placed.append(_Placed(text, QRect(end - side, top, side, metrics.height()),
+                                      metrics is small, True))
+        return placed
+
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt's name)
+        parts, look = index.data(_PARTS), self.parent().look()
+        if parts is not None:
+            tall = max(one.at.bottom() + 1 for one in self.placed(parts, look.room(index)))
+            return QSize(0, max(tall + 2 * look.edge + look.px(1), look.least))
+        standing, bold = index.data(_STANDING), self._is_open(index)
+        metrics, text = look.bold_metrics if bold else look.metrics, index.data() or ""
+        # Letters that come from another font can make a line taller.
+        fits = text.isascii() and (
+            metrics.horizontalAdvance(text) <= look.room(index) - WRAP_TEXT_MARGIN)
+        tall = look.one_line.get((standing, bold)) if fits else None
+        if tall is None:
+            tall = super().sizeHint(option, index).height()
+            tall += look.px(STANDING_MORE) if standing else 0
+            if fits:
+                look.one_line[standing, bold] = tall
+        return QSize(0, tall)
+
+    def paint(self, painter, option, index) -> None:
+        parts = index.data(_PARTS)
+        if parts is None:
+            super().paint(painter, option, index)
+            return
+        view, row = self.parent(), QStyleOptionViewItem(option)
+        self.initStyleOption(row, index)
+        row.text = ""                       # what is behind the text, while it is picked
+        view.style().drawControl(QStyle.ControlElement.CE_ItemViewItem, row, painter, view)
+        look = view.look()
+        placed, line = self.placed(parts, option.rect.width()), look.px(1)
+        painter.save()
+        painter.translate(option.rect.topLeft())
+        if index.row():
+            left = look.px(PARTS_LEFT)
+            painter.fillRect(QRect(left, 0, max(one.at.right() for one in placed) + 1 - left,
+                                   line), tint(look.colors.secondary, RULE_ALPHA))
+        painter.translate(0, look.edge + line)
+        for one in placed:
+            painter.setFont(look.small if one.small else look.font)
+            painter.setPen(QColor(look.colors.secondary if one.small else look.colors.text))
+            side = Qt.AlignmentFlag.AlignRight if one.right else Qt.AlignmentFlag.AlignLeft
+            painter.drawText(one.at, int(side | Qt.AlignmentFlag.AlignTop)
+                             | (0 if one.right else int(Qt.TextFlag.TextWordWrap)), one.text)
+        painter.restore()
+
+
+class _CardRowDelegate(PartsRowDelegate):
     """The rows of a ``CardTree``: the first one of each card has the card's edge and
     the gap to the card before it over itself."""
 
@@ -691,8 +887,53 @@ class _CardRowDelegate(WrappingRowDelegate):
         super().paint(painter, self._row(option, index), index)
 
 
-class CardTree(DrawerTree):
-    """A tree with a card for each of its first rows and all that is under it."""
+class SearchTree(DrawerTree):
+    """A search's list, whose rows can be in parts (``set_parts``). What runs long wraps
+    inside its width rather than being cut off."""
+
+    def __init__(self, parent: Optional[QWidget] = None):
+        super().__init__(parent)
+        self._look: Optional[_Look] = None
+        self.setHeaderHidden(True)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
+        self.setWordWrap(True)
+        self.setTextElideMode(Qt.TextElideMode.ElideNone)
+        self.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
+        self.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
+        self.setItemDelegate(PartsRowDelegate(self))
+        # The name of one that is open is bold, which can take a line more.
+        for changed in (self.itemExpanded, self.itemCollapsed):
+            changed.connect(self.scheduleDelayedItemsLayout)
+
+    def look(self) -> _Look:
+        """What its rows have in common, until the next layout or picture."""
+        if self._look is None:
+            self._look = _Look(self)
+        return self._look
+
+    def updateGeometries(self) -> None:  # noqa: N802 (Qt's name)
+        """Where a layout asks each row how tall it is."""
+        self._look = None
+        super().updateGeometries()
+
+    def sizeHintForRow(self, row: int) -> int:  # noqa: N802 (Qt's name)
+        self._look = None
+        return super().sizeHintForRow(row)
+
+    def paintEvent(self, event):  # noqa: N802 (Qt's name)
+        self._look = None
+        super().paintEvent(event)
+
+    def resizeEvent(self, event):  # noqa: N802 (Qt's name)
+        """Qt keeps each row as tall as it was, so a text that takes more lines in a
+        new width was cut off."""
+        super().resizeEvent(event)
+        if event.size().width() != event.oldSize().width():
+            self.scheduleDelayedItemsLayout()
+
+
+class CardTree(SearchTree):
+    """One with a card for each of its first rows and all that is under it."""
 
     tablet_look = "cards"
     # Over the first row of a card and under its last one, as ever and in landscape.
@@ -701,8 +942,6 @@ class CardTree(DrawerTree):
     def __init__(self, parent: Optional[QWidget] = None):
         super().__init__(parent)
         self.setProperty(BARE, True)
-        self.setWordWrap(True)
-        self.setVerticalScrollMode(QAbstractItemView.ScrollMode.ScrollPerPixel)
         self.setItemDelegate(_CardRowDelegate(self))
 
     def _edge(self) -> int:

@@ -15,6 +15,7 @@ from PyQt6.QtCore import QObject, QPoint, QRect, Qt, pyqtSignal
 from PyQt6.QtGui import QColor
 
 from src.gui import sco_overlay as so
+from src.gui.sco_cards import GROUP, LEAD, parts_of
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     DEFAULT_OVERLAY_COLORS, DRAWER_HANDLE_HEIGHT, DRAWER_HANDLE_OVERLAP,
@@ -951,7 +952,13 @@ def test_crafting_search_both_ways(qapp):
         ["Used in (by Beryl (Raw)):",
          [["Antium Helmet (Armor)", []], ["Arclight Pistol (Weapons)", []]]],
     ]
+    used_in = drawer._crafting_tree.topLevelItem(0)
+    assert parts_of(used_in) == (None, LEAD)
+    for row in map(used_in.child, range(used_in.childCount())):
+        name, under, figure, category = parts_of(row)[0]
+        assert row.text(0) == f"{name} ({category})" and not under and not figure
     drawer._crafting_search.setText("arclight")
+    assert parts_of(drawer._crafting_tree.topLevelItem(0)) == (None, LEAD)
     rows = _tree(drawer._crafting_tree)
     assert rows == [["Arclight Pistol needs:", [["Beryl (Raw)", []], ["Hadanite", []]]]]
     item = drawer._crafting_tree.topLevelItem(0)
@@ -2988,6 +2995,10 @@ def test_a_match_expands_to_the_shops_that_sell_it(qapp):
     only = drawer._finder_tree.topLevelItem(0)
     assert only.isExpanded()
     assert all(only.child(i).isExpanded() for i in range(only.childCount()))
+    # What is drawn: each row's parts, and the item and its systems as headings.
+    assert parts_of(only) == (None, LEAD) and parts_of(only.child(1)) == (None, GROUP)
+    assert parts_of(only.child(1).child(0)) == (
+        ("Levski", "Conscientious Objects", "4,600 aUEC", ""), "")
 
 
 def _ship_data():
@@ -3273,6 +3284,10 @@ def test_nearest_lists_shops_by_distance_from_where_the_game_says_you_are(
     assert asked == [{pair(1, 2)}]
     drawer.set_finder_distances({pair(1, 2): 312.4})
     rifle = drawer._finder_tree.topLevelItem(1)
+    # Drawn in parts: the place, the shop, the price and how far it is.
+    assert [parts_of(rifle.child(i))[0] for i in range(2)] == [
+        ("Area 18", "CenterMass", "4,757 aUEC", "Here"),
+        ("Levski", "Conscientious Objects", "4,600 aUEC", "312 Gm")]
     assert rifle.isExpanded()                       # stays open as it redraws
     assert rifle.child(1).text(0) == "Conscientious Objects, Levski: 4,600 aUEC · 312 Gm"
     assert len(asked) == 1                          # known now: not asked again

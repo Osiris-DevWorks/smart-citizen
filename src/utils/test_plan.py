@@ -166,6 +166,19 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Easier to read lists in the overlay",
+        "items": [
+            "Overlay > Item Finder: search Prospector and open Rent, 1 day. Each row has the place, its shop small under it and the price at the right, with a thin line between shops.",
+            "Set Location on the Commodity tab, then pick Nearest on Item Finder: each shop's distance is under its price, and a shop at your own place says Here.",
+            "Search Pembroke and open one item: its name turns bold and blue. Close it: the name is plain again.",
+            "Crafting > Search: type Tungsten. Each item has its category at the end of its line. Type Arrowhead: each rifle's name is a bold heading over what it needs.",
+            "Turn on Landscape with the overlay at the top center, and search Cutlass Black on Item Finder: each shop takes one line, with its place, shop and price side by side.",
+            "Undock Item Finder and drag its window wide, then narrow: the shops go from two lines to one and back, and no text is cut off.",
+            "Open Item Finder and Crafting > Search on the tablet view: the rows look the same as in the overlay.",
+            "Pick the Light theme, then switch the app to Russian: every place, shop and price can be read, and none is cut off.",
+        ],
+    },
+    {
         "title": "5.0.0: Landscape (#780)",
         "items": [
             "On the Overlay tab click the top center circle: Landscape is not ticked and the drawer is upright. Tick it: the Preview picture and the running drawer open wide and low.",
