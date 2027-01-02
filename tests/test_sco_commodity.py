@@ -15,6 +15,7 @@ from PyQt6.QtWidgets import QApplication
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.gui.sco_commodity import LIST_LEAST_HEIGHT, CommoditySection  # noqa: E402
 from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS, drawer_panel_style  # noqa: E402
+from src.gui.sco_tablet import Snapshot  # noqa: E402
 from src.utils import uex_commodities as uc  # noqa: E402
 from src.utils.i18n import tr  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
@@ -343,6 +344,27 @@ def test_a_dragged_heading_is_drawn_under_the_mouse(section):
         painter.end()
         assert any(picture.pixelColor(x, y).lightness() > 70 for x in range(picture.width())
                    for y in range(2, picture.height() - 4))
+
+
+def test_a_line_the_game_fills_in_has_no_x(section):
+    """Only once the line is the player's, so that a stray click takes none from the game. On
+    the tablet's page too, where the browser draws an X of its own."""
+    section.resize(700, 700)
+    section.show()
+    section.set_telemetry(here=section.data.terminals[1].label(), ship="MISC Hull C", wallet=7000)
+    boxes = {"here": section._here.search, "ship": section._ship.search, "wallet": section._wallet}
+    for key, box in boxes.items():
+        tag, filled = section._tags[key], box.text()
+        assert filled and box.clear_button.isHidden() and Snapshot().widget_node(box)["filled"]
+        tag.click()
+        assert box.text() == filled and not box.clear_button.isHidden()
+        assert not Snapshot().widget_node(box)["filled"]
+        box.clear_button.click()
+        assert box.text() == "" and section.state[key] in ("", None) and not tag.isChecked()
+        tag.click()
+        assert box.text() == filled and box.clear_button.isHidden()
+        box.insert("1")                                     # the first key makes it the player's
+        assert not tag.isChecked() and not box.clear_button.isHidden()
 
 
 def test_a_heading_stands_over_what_most_numbers_take(section):

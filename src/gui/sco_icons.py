@@ -9,8 +9,9 @@ from __future__ import annotations
 import math
 import re
 
-from PyQt6.QtCore import QRectF
-from PyQt6.QtGui import QPainter, QPainterPath, QPen, QTransform
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QFontMetricsF, QPainter, QPainterPath, QPen, QTransform
+from PyQt6.QtWidgets import QWidget
 
 ICONS = {
     # The pages.
@@ -121,6 +122,42 @@ def draw_icon(painter: QPainter, icon: QPainterPath, pen: QPen) -> None:
     place.scale(on_pixels.width() / icon.edges.width(), on_pixels.height() / icon.edges.height())
     place.translate(-icon.edges.x(), -icon.edges.y())
     painter.fillPath(place.map(icon), pen.color())
+
+
+# How much of the grid ``clear_icon`` takes with its line, and how thick that is.
+CLEAR_HIGH, CLEAR_LINE = 8.9, 1.7
+
+
+def clear_icon() -> QPainterPath:
+    """An X, at the end of a box that it empties: as small as a small letter of the
+    text beside it, not as large as the other icons."""
+    path = QPainterPath()
+    low = 12 - (CLEAR_HIGH - CLEAR_LINE) / 2
+    high = 24 - low
+    for start, end in (((low, low), (high, high)), ((high, low), (low, high))):
+        path.moveTo(*start)
+        path.lineTo(*end)
+    return path
+
+
+def draw_clear(button: QWidget, color: QColor) -> None:
+    """Paint *button*, at the end of the box it is in, with the X (``clear_icon``) as high
+    as a small letter of the box's text and in the exact middle of the box's height. The
+    box's frame is on whole pixels, so its middle is on one or between two, and the X has
+    as much room over it as under it at every scaling of the screen."""
+    box = button.parentWidget()
+    painter = QPainter(button)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    to_pixels = painter.deviceTransform()
+    frame = to_pixels.mapRect(QRectF(box.rect().translated(-button.pos())))
+    across = to_pixels.mapRect(QRectF(button.rect())).center().x()
+    middle = (math.floor(frame.top() + .5) + math.floor(frame.bottom() + .5)) / 2
+    painter.translate(to_pixels.inverted()[0].map(QPointF(math.floor(2 * across + .5) / 2, middle)))
+    scale = QFontMetricsF(box.font()).xHeight() / CLEAR_HIGH
+    painter.scale(scale, scale)
+    painter.translate(-12, -12)
+    painter.setPen(QPen(color, CLEAR_LINE, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    painter.drawPath(clear_icon())
 
 
 def icon_path(name: str) -> QPainterPath:

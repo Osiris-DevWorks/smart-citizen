@@ -72,9 +72,10 @@ from PyQt6.QtGui import (
     QPainterPath, QPalette, QPen, QScreen, QTransform,
 )
 from PyQt6.QtWidgets import (
-    QWIDGETSIZE_MAX, QApplication, QBoxLayout, QComboBox, QFrame, QGraphicsDropShadowEffect,
-    QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidgetItem, QPushButton, QSizePolicy,
-    QStackedWidget, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QWIDGETSIZE_MAX, QAbstractButton, QApplication, QBoxLayout, QComboBox, QFrame,
+    QGraphicsDropShadowEffect, QHBoxLayout, QHeaderView, QLabel, QLineEdit, QListWidgetItem,
+    QPushButton, QSizePolicy, QStackedWidget, QStyle, QStyleOptionFrame, QTreeWidget,
+    QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from src.gui import screen_grab
@@ -93,9 +94,9 @@ from src.gui.sco_controls import ControlsSection, controls_icon
 from src.gui.sco_commodity import NO_DISTANCE, CommoditySection
 from src.gui.sco_commodity import _gm as _gm_text
 from src.gui.sco_earnings import EARNINGS_TAB, EarningsSection, earnings_icon
-from src.gui.sco_icons import draw_icon, icon_path
+from src.gui.sco_icons import draw_clear, draw_icon, icon_path
 from src.gui.sco_landscape import (
-    SHORT_LIST_WIDTH, Joined, Landscape, Lines, Room, Strip, beside, search_room,
+    FILLED_IN, SHORT_LIST_WIDTH, Joined, Landscape, Lines, Room, Strip, beside, search_room,
 )
 from src.gui.sco_scale import (
     DrawerTree, HeadedTree, ListColumns, StripBox, StripGrid, TreeColumns, colors_of,
@@ -1484,7 +1485,7 @@ def drawer_panel_style(colors: OverlayColors) -> str:
             QLineEdit {{
                 color: {colors.text}; background: {rgba(colors.background, 120)};
                 placeholder-text-color: {colors.secondary};
-                border: 1px solid {colors.secondary}; border-radius: 4px; padding: 2px 5px;
+                border: 1px solid {colors.secondary}; border-radius: 4px; padding: 2px {BOX_END}px;
             }}
             QListWidget, QTreeWidget {{ color: {colors.text}; }}
             QScrollArea, QScrollArea > QWidget > QWidget {{ background: transparent; }}
@@ -1743,15 +1744,95 @@ def location_tooltip(location: str, minerals: dict[str, MineralInfo]) -> str:
     return "\n".join(lines)
 
 
+# The X in a drawer's box: how wide its button is, and how much of that is over the
+# room that the style sheet leaves at the end of a box.
+CLEAR_ROOM, BOX_END = 18, 5
+
+
+class ClearButton(QAbstractButton):
+    """The X at the end of a drawer's box (``draw_clear``). A click on it is one on the
+    box, which takes the keyboard, so that the player can type something else."""
+
+    def __init__(self, box: QLineEdit):
+        super().__init__(box)
+        self.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # the box's to have
+        self.setCursor(Qt.CursorShape.PointingHandCursor)   # not the box's text one
+        self.hide()
+
+    def event(self, event):
+        if event.type() == QEvent.Type.ToolTip:
+            self.setToolTip(tr("overlay.drawer_hotkey_clear"))  # in the language of now
+        elif event.type() in (QEvent.Type.Enter, QEvent.Type.Leave):
+            self.update()
+        return super().event(event)
+
+    def paintEvent(self, _event):  # noqa: N802 (Qt's name)
+        colors = colors_of(self)
+        draw_clear(self, QColor(colors.accent if self.underMouse() else colors.text))
+
+
 class DrawerSearch(QLineEdit):
-    """A drawer search box. In game the player holds F to move the mouse, so
+    """A drawer's box to type in. In game the player holds F to move the mouse, so
     F is still down when the drawer gets focus (#523): the box takes focus
     only when clicked, and a held key's repeats type nothing, while a key
-    pressed while it has focus types as usual (and a held Backspace repeats)."""
+    pressed while it has focus types as usual (and a held Backspace repeats).
+    An X at its end empties it (``clear_button``), there while it says something,
+    but not while that is the game's (``FILLED_IN``).
+    Where the text leaves no room for it, such as a number in a narrow landscape,
+    it is there only while the mouse is on the box, so it never cuts one off."""
 
     def __init__(self, parent=None):
         super().__init__(parent)
         self.setFocusPolicy(Qt.FocusPolicy.ClickFocus)
+        self.clear_button = ClearButton(self)
+        self.clear_button.clicked.connect(self.clear)
+        self.textChanged.connect(self._show_clear)
+
+    def setText(self, text: str) -> None:  # noqa: N802 (Qt's name)
+        super().setText(text)
+        self._show_clear()      # a box filled in with its signals blocked too
+
+    def _show_clear(self) -> None:
+        scale = scale_of(self)
+        room, margin = (scaled_px(px, scale) for px in (CLEAR_ROOM, CLEAR_ROOM - BOX_END))
+        shown = bool(self.text()) and not self.property(FILLED_IN) and (
+            self.underMouse() or self._text_room() - margin
+            >= self.fontMetrics().horizontalAdvance(self.text()))
+        self.clear_button.setVisible(shown)
+        self.clear_button.setGeometry(self.width() - 1 - room, 1, room, self.height() - 2)
+        if self.textMargins().right() != (margin if shown else 0):
+            self.setTextMargins(0, 0, margin if shown else 0, 0)
+
+    def _text_room(self) -> int:
+        """How wide a text it shows all of, without the X."""
+        option = QStyleOptionFrame()
+        self.initStyleOption(option)
+        inside = self.style().subElementRect(
+            QStyle.SubElement.SE_LineEditContents, option, self)
+        return inside.width() - 2 * 2 - 1       # Qt's own margin at both ends, and the cursor
+
+    def event(self, event):
+        done = super().event(event)
+        if event.type() in (QEvent.Type.Enter, QEvent.Type.Leave,
+                            QEvent.Type.DynamicPropertyChange):         # FILLED_IN
+            self._show_clear()
+        return done
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        """The same with and without the X, so that typing moves nothing."""
+        hint = super().sizeHint()
+        return QSize(hint.width() - self.textMargins().right(), hint.height())
+
+    def minimumSizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        hint = super().minimumSizeHint()
+        return QSize(hint.width() - self.textMargins().right(), hint.height())
+
+    def resizeEvent(self, event):  # noqa: N802 (Qt's name)
+        super().resizeEvent(event)
+        self._show_clear()
+
+    def set_scale(self, _scale: float) -> None:
+        self._show_clear()
 
     def keyPressEvent(self, event):  # noqa: N802 (Qt's name)
         text = event.text()

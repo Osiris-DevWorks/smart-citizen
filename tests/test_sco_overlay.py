@@ -2061,6 +2061,198 @@ def test_a_held_key_types_nothing_in_a_drawer_search(qapp):
     assert search.text() == "a"
 
 
+def test_an_x_empties_every_box_of_the_drawer(qapp):
+    """There while the box says something, one filled in with its signals blocked too.
+    A click on it is the player emptying the box, who can type in it at once."""
+    from PyQt6.QtTest import QTest
+
+    from src.gui.sco_overlay import CRAFTING_CRAFT, LAYOUTS_TAB, MINERALS_BREAK, DrawerSearch
+
+    drawer = BlueprintDrawer()
+    drawer.show_docked()
+    emptied = set()
+    for show in (
+            lambda: drawer.open_section("minerals"),
+            lambda: drawer.set_minerals_mode(MINERALS_BREAK),
+            lambda: drawer.open_section("crafting"),
+            lambda: drawer.set_crafting_mode(CRAFTING_CRAFT),
+            lambda: drawer.open_section("finder"),
+            lambda: drawer.open_section("commodity"),
+            lambda: drawer.open_section(LAYOUTS_TAB)):
+        show()
+        qapp.processEvents()
+        for box in drawer.findChildren(DrawerSearch):
+            if not box.isVisible():
+                continue
+            box.clear()
+            assert box.clear_button.isHidden()
+            box.blockSignals(True)
+            box.setText("12")
+            box.blockSignals(False)
+            assert box.clear_button.isVisible() and box.rect().contains(box.clear_button.geometry())
+            told = []
+            box.textChanged.connect(told.append)
+            QTest.mouseClick(box.clear_button, Qt.MouseButton.LeftButton)
+            assert box.text() == "" and told == [""] and box.clear_button.isHidden()
+            assert drawer.focusWidget() is box
+            emptied.add(box)
+    # Crafting's one box fills these two in, which never show.
+    left = set(drawer.findChildren(DrawerSearch)) - emptied
+    assert left == {drawer._search, drawer._order.search}
+    drawer.hide()
+
+
+def test_the_x_never_cuts_off_what_a_box_says(qapp):
+    """Where the two do not fit, it is there while the mouse is on the box. The box asks
+    for the same room with it and without, so that typing moves nothing."""
+    from PyQt6.QtCore import QEvent
+    from PyQt6.QtWidgets import QApplication
+
+    from src.gui.sco_overlay import CLEAR_ROOM, DrawerSearch
+
+    box = DrawerSearch()
+    empty = box.sizeHint(), box.minimumSizeHint()
+    box.setText("1234567")
+    box.resize(300, box.sizeHint().height())
+    box.show()
+    assert box.clear_button.isVisible() and (box.sizeHint(), box.minimumSizeHint()) == empty
+    wide = box.fontMetrics().horizontalAdvance(box.text())
+    narrow = 300 - (box._text_room() - wide)
+    box.resize(narrow, box.height())                    # the text just fits, by itself
+    assert box.clear_button.isHidden() and box.textMargins().right() == 0
+    for kind, shown in ((QEvent.Type.Enter, True), (QEvent.Type.Leave, False)):
+        box.setAttribute(Qt.WidgetAttribute.WA_UnderMouse, shown)
+        QApplication.sendEvent(box, QEvent(kind))
+        assert box.clear_button.isVisible() is shown
+    box.resize(narrow + CLEAR_ROOM, box.height())
+    assert box.clear_button.isVisible()
+
+    def shown_whole():
+        """Qt moves a text that is too wide as it paints it, so its end is nearer to its
+        start then."""
+        ends = []
+        for go in (box.home, box.end):
+            go(False)
+            box.grab()
+            ends.append(box.cursorRect().x())
+        return ends[1] - ends[0] == wide
+    beside = []
+    for width in range(narrow - 4, narrow + CLEAR_ROOM + 1):
+        box.resize(width, box.height())
+        beside.append(box.clear_button.isVisible())
+        assert shown_whole() or not beside[-1], width
+    assert True in beside and False in beside
+    box.hide()
+
+
+def test_the_x_says_what_it_does_and_grows_with_its_window(qapp, english_ui):
+    from PyQt6.QtCore import QEvent, QPoint
+    from PyQt6.QtGui import QHelpEvent
+    from PyQt6.QtWidgets import QApplication, QWidget
+
+    from src.gui.sco_overlay import CLEAR_ROOM, DrawerSearch
+    from src.gui.sco_scale import draw_at
+    from src.utils.i18n import set_language
+
+    window = QWidget()
+    box = DrawerSearch(window)
+    box.resize(300, 40)
+    box.setText("a")
+    for language, word in (("english", "Clear"), ("german", "Löschen")):
+        set_language(language)
+        QApplication.sendEvent(box.clear_button, QHelpEvent(
+            QEvent.Type.ToolTip, QPoint(1, 1), QPoint(1, 1)))
+        assert box.clear_button.toolTip() == word
+    for scale in (2, 1):
+        draw_at(window, scale)
+        assert box.clear_button.width() == CLEAR_ROOM * scale
+        assert box.clear_button.geometry().right() < box.width() - 1
+
+
+def test_the_x_takes_the_accent_under_the_mouse(qapp):
+    from PyQt6.QtGui import QFont, QImage
+    from PyQt6.QtWidgets import QWidget
+
+    from src.gui.sco_overlay import DrawerSearch
+
+    colors = OverlayColors(background="#000000", text="#00ff00", accent="#ff0000",
+                           secondary="#0000ff")
+    box = DrawerSearch()
+    so.set_colors_in(box, colors)
+    box.setFont(QFont(box.font().family(), 40))
+    box.resize(300, 80)
+    box.setText("a")
+    for under, color in ((False, colors.text), (True, colors.accent)):
+        box.clear_button.setAttribute(Qt.WidgetAttribute.WA_UnderMouse, under)
+        image = QImage(box.clear_button.size(), QImage.Format.Format_ARGB32)
+        image.fill(0)
+        box.clear_button.render(image, flags=QWidget.RenderFlag(0))
+        spots = [image.pixelColor(x, y) for x in range(image.width())
+                 for y in range(image.height())]
+        assert {spot.name() for spot in spots if spot.alpha() == 255} == {color}
+
+
+@pytest.mark.parametrize("points", [9, 12, 20])
+def test_the_x_is_no_bigger_than_the_text(qapp, points):
+    """It was as high as the other icons, over the capitals beside it."""
+    from PyQt6.QtGui import QFont, QFontMetricsF, QImage
+    from PyQt6.QtWidgets import QWidget
+
+    from src.gui.sco_overlay import DrawerSearch
+
+    box = DrawerSearch()
+    box.setFont(QFont(box.font().family(), points))
+    box.resize(300, 60)
+    box.setText("a")
+    image = QImage(box.clear_button.size(), QImage.Format.Format_ARGB32)
+    image.fill(0)
+    box.clear_button.render(image, flags=QWidget.RenderFlag(0))
+    inked = [y for y in range(image.height())
+             if any(image.pixelColor(x, y).alpha() > 90 for x in range(image.width()))]
+    letter = QFontMetricsF(box.font()).xHeight()
+    assert letter * .6 < len(inked) <= letter + 1
+
+
+@pytest.mark.parametrize("ratio", [1, 1.25, 1.5, 1.75, 2])
+def test_the_x_is_in_the_exact_middle_of_its_box(qapp, tmp_profile, ratio):
+    """It was level with the text's capitals, up to three pixels nearer the lower edge and
+    not as near in every box. The hotkey box's was half a pixel off at 150%."""
+    from PyQt6.QtCore import QPointF
+    from PyQt6.QtGui import QImage, QPainter
+    from PyQt6.QtWidgets import QToolButton, QWidget
+
+    from src.gui.overlay_tab import HotkeyEdit
+    from src.gui.sco_overlay import DrawerSearch
+
+    def rows(image, left, right):
+        return [y for y in range(image.height()) if any(
+            image.pixelColor(x, y).lightness() > 90 for x in range(left, right))]
+
+    style = "QLineEdit { background: #000; color: #fff; border: 1px solid #fff; padding: 2px 5px; }"
+    for kind in (DrawerSearch, HotkeyEdit):
+        for high in (23, 24, 25, 26):
+            for down in range(4):           # another place between two pixels each
+                window = QWidget()
+                box = kind(window)
+                box.setStyleSheet(style)
+                box.setGeometry(3, 3 + down, 200, high)
+                box.setText("a") if kind is DrawerSearch else box.set_sequence("F9")
+                button = box.clear_button if kind is DrawerSearch else box.findChild(QToolButton)
+                window.ensurePolished()
+                button.show()
+                image = QImage(round(210 * ratio), round(40 * ratio), QImage.Format.Format_RGB32)
+                image.setDevicePixelRatio(ratio)
+                image.fill(0)
+                painter = QPainter(image)
+                box.render(painter, box.pos(), flags=QWidget.RenderFlag.DrawChildren)
+                painter.end()
+                middle = (QPointF(box.mapTo(window, button.geometry().center())) * ratio).x()
+                frame = rows(image, round(100 * ratio), round(100 * ratio) + 1)
+                x = [y for y in rows(image, int(middle - 4 * ratio), int(middle + 4 * ratio))
+                     if frame[0] + 3 * ratio < y < frame[-1] - 3 * ratio]
+                assert x and x[0] - frame[0] == frame[-1] - x[-1], (kind.__name__, high, down)
+
+
 def test_a_selected_row_keeps_light_text(qapp):
     """The selected row took the theme's highlighted text colour, near black
     in the default SCLE theme, on the dark see-through panel."""

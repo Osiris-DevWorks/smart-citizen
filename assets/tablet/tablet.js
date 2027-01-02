@@ -984,7 +984,7 @@
     edit(node, tab) {
       const box = el("input", { type: "search", ...act(tab, node.id, "text"), enterkeyhint: "go",
         autocomplete: "off", autocorrect: "off", autocapitalize: "off", spellcheck: "false",
-        placeholder: node.hint || "" });
+        placeholder: node.hint || "", ...(node.filled ? { class: "filled" } : {}) });
       box.disabled = !node.enabled;
       const mine = typed.get(node.id);
       box.value = mine && Date.now() - mine.at < TYPED_KEEP_MS ? mine.text : node.text;

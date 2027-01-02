@@ -109,18 +109,9 @@ def gear_icon() -> QPainterPath:
     return path
 
 
-def clear_icon() -> QPainterPath:
-    """An X, at the end of a box that it empties."""
-    path = QPainterPath()
-    for start, end in (((6, 6), (18, 18)), ((18, 6), (6, 18))):
-        path.moveTo(*start)
-        path.lineTo(*end)
-    return path
-
-
 ROW_ICONS = {**SECTION_ICONS, LAYOUTS_TAB: layouts_icon, SETTINGS_TAB: gear_icon,
              "scan": scan_icon, "drawer": drawer_icon,
-             "owned": owned_icon, "gear": gear_icon, "clear": clear_icon}
+             "owned": owned_icon, "gear": gear_icon}
 
 
 def edge_color(palette: QPalette) -> str:

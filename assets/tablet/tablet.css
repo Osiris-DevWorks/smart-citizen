@@ -175,6 +175,8 @@ button.act, select, input[type=search], input[type=text] {
   border: 1px solid var(--secondary); background: var(--bg); padding: 0 12px; }
 input[type=search], input[type=text] { width: 100%; }
 input::placeholder { color: var(--secondary); opacity: 0.8; }
+/* What the game fills in has no X to empty it, as in the drawer. */
+input.filled::-webkit-search-cancel-button { display: none; }
 button.act { background: transparent; min-width: 44px; }
 button.act.on { background: var(--accent); border-color: var(--accent); color: var(--bg); font-weight: 700; }
 button.act:disabled, select:disabled, input:disabled { opacity: 0.4; }

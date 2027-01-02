@@ -117,7 +117,7 @@ class Room:
         return edges + letters(box.placeholderText()) + 2
 
 
-# A box with what the game says in it, which needs no room for its hint.
+# A box with what the game says in it, which needs no room for its hint and has no X.
 FILLED_IN = "scoFilledIn"
 
 

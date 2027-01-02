@@ -300,6 +300,15 @@ def test_a_tap_on_a_heading_folds_its_minerals(drawer):
     assert ".tree.headed .item:not(.heading) { padding-left: " in files["/tablet.css"]
 
 
+def test_the_browsers_x_is_hidden_on_a_line_the_game_fills_in():
+    """#826: the browser draws an X in every box of the page, and a tap on one there would
+    take the line from the game."""
+    files = {path: data.decode("utf-8") for path, data in sco_tablet.page_files().items()
+             if path.endswith(("js", "css"))}
+    assert '...(node.filled ? { class: "filled" } : {})' in files["/tablet.js"]
+    assert "input.filled::-webkit-search-cancel-button { display: none; }" in files["/tablet.css"]
+
+
 def test_the_line_that_smart_citizen_is_gone_stays_in_view():
     """It is over the one part of the page that scrolls. In that part it
     scrolled away, so nobody far down a long list saw it. The readings, which are

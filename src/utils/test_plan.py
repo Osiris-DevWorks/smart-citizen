@@ -166,6 +166,12 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: An X in the overlay's text boxes",
+        "items": [
+            "Type in the search boxes of Minerals, Crafting and Item Finder: an X comes up at the end of each. Click it: the box is empty, and you can type again straight away.",
+        ],
+    },
+    {
         "title": "5.0.0: Landscape (#780)",
         "items": [
             "On the Overlay tab click the top center circle: Landscape is not ticked and the drawer is upright. Tick it: the Preview picture and the running drawer open wide and low.",

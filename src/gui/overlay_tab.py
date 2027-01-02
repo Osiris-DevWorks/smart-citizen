@@ -34,6 +34,7 @@ from src.gui.overlay_tab_widgets import (
 from src.gui.sco_detach import screen_label
 from src.gui.sco_earnings import EARNINGS_TAB
 from src.gui.sco_cockpit import PAGES
+from src.gui.sco_icons import draw_clear
 from src.gui.sco_preview import PictureDrawer
 from src.gui.sco_overlay import (
     ALERTS, COCKPIT_FOR, CONTROLS_TAB, LAST_TABS, LAYOUTS_TAB, MINERALS, SAMPLE_SECONDS,
@@ -228,9 +229,18 @@ class HotkeyEdit(QLineEdit):
         self.clear_action = self.addAction(QIcon(), QLineEdit.ActionPosition.TrailingPosition)
         self.clear_action.triggered.connect(self.clear_hotkey)
         self.clear_action.setVisible(False)
+        # Its button draws an icon up to a pixel off the box's middle, so the X is drawn here.
+        self._clear_button = self.findChild(QToolButton)
+        self._clear_button.installEventFilter(self)
         self.setContextMenuPolicy(Qt.ContextMenuPolicy.NoContextMenu)
         self.setAcceptDrops(False)
         self.setAttribute(Qt.WidgetAttribute.WA_InputMethodEnabled, False)
+
+    def eventFilter(self, watched, event):  # noqa: N802 (Qt's name)
+        if watched is self._clear_button and event.type() == QEvent.Type.Paint:
+            draw_clear(watched, self.palette().color(QPalette.ColorRole.Text))
+            return True
+        return super().eventFilter(watched, event)
 
     def sequence(self) -> str:
         return self._sequence
@@ -1892,8 +1902,6 @@ class OverlayTab(QWidget):
         for gear in self._gears.values():
             gear.setIcon(QIcon(icon_pixmap("gear", accent if gear.isEnabled() else greyed,
                                            ROW_ICON)))
-        words = self.palette().color(QPalette.ColorRole.WindowText)
-        self._hotkey_edit.clear_action.setIcon(QIcon(icon_pixmap("clear", words, ROW_ICON)))
 
     # -- game telemetry (#636) -----------------------------------------------
 

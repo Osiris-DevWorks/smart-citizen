@@ -50,6 +50,7 @@ from src.gui.sco_cards import (
 )
 from src.gui.sco_cockpit import FOOT, Cockpit
 from src.gui.sco_icons import ICONS, SolidPath, svg_path
+from src.gui.sco_landscape import FILLED_IN
 from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS, SECTION_ICONS
 from src.gui.sco_scale import (
     Blocks, FlatBox, HeadedTree, Panes, TreeColumns, heading_open, is_heading, scale_of,
@@ -268,7 +269,8 @@ class Snapshot:
             if widget.echoMode() != QLineEdit.EchoMode.Normal:
                 return None
             return {"t": "edit", "id": self.name(widget), "text": widget.text(),
-                    "hint": widget.placeholderText(), "enabled": widget.isEnabled()}
+                    "hint": widget.placeholderText(), "enabled": widget.isEnabled(),
+                    "filled": bool(widget.property(FILLED_IN))}
         if isinstance(widget, QComboBox):
             return {"t": "combo", "id": self.name(widget), "index": widget.currentIndex(),
                     "items": [widget.itemText(i) for i in range(widget.count())],
