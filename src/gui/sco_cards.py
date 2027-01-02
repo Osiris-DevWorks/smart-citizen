@@ -68,6 +68,8 @@ MAIN_NAME, GEAR_NAME, HEAD_NAME, BARE = "scoMain", "scoGear", "scoCardHeading", 
 PC_ONLY, TABLET_PLACE = "scoPcOnly", "scoTabletPlace"
 AT_BAR, AT_SIDE, AT_MAIN = "bar", "side", "main"
 AT_FOOT, AT_SLIM, AT_WIDE = "foot", "slim", "wide"
+# On the last column of a list's row that has an X there, which a click removes the row by.
+CROSS_ROLE = Qt.ItemDataRole.UserRole + 120
 # On a line of a card that goes with the one above it: no thin line parts them.
 GOES_ON = "scoGoesOn"
 

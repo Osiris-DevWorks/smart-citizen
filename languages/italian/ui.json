@@ -5262,6 +5262,26 @@
       "ht": "",
       "at": "Info"
     },
+    "section_notes": {
+      "ht": "",
+      "at": "Note"
+    },
+    "notes_add": {
+      "ht": "",
+      "at": "Aggiungi una nota..."
+    },
+    "notes_none": {
+      "ht": "",
+      "at": "Ancora nessuna nota."
+    },
+    "notes_edit_tip": {
+      "ht": "",
+      "at": "Fai clic per modificare"
+    },
+    "notes_remove_tip": {
+      "ht": "",
+      "at": "Rimuovi questa nota"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "Modalità master"
@@ -7323,6 +7343,18 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "Mostra FPS, ping e server, canale, lingua e stato di applicazione di Smart Citizen, e quanto sono vecchi i suoi dati."
+    },
+    "drawer_notes": {
+      "ht": "",
+      "at": "Note"
+    },
+    "drawer_notes_about": {
+      "ht": "",
+      "at": "Le tue note e i tuoi promemoria"
+    },
+    "drawer_notes_hint": {
+      "ht": "",
+      "at": "Scrivi note per te, per esempio dove si sta raffinando il tuo minerale. Restano finché non le rimuovi."
     },
     "passphrase_placeholder": {
       "ht": "",

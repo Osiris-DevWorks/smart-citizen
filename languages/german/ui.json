@@ -5262,6 +5262,26 @@
       "ht": "",
       "at": "Info"
     },
+    "section_notes": {
+      "ht": "",
+      "at": "Notizen"
+    },
+    "notes_add": {
+      "ht": "",
+      "at": "Notiz hinzufügen..."
+    },
+    "notes_none": {
+      "ht": "",
+      "at": "Noch keine Notizen."
+    },
+    "notes_edit_tip": {
+      "ht": "",
+      "at": "Zum Bearbeiten klicken"
+    },
+    "notes_remove_tip": {
+      "ht": "",
+      "at": "Diese Notiz entfernen"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "Mastermodus"
@@ -7323,6 +7343,18 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "Zeigt FPS, Ping und Server, Kanal, Sprache und Anwendungsstatus von Smart Citizen und wie alt die Daten sind."
+    },
+    "drawer_notes": {
+      "ht": "",
+      "at": "Notizen"
+    },
+    "drawer_notes_about": {
+      "ht": "",
+      "at": "Deine eigenen Notizen und Erinnerungen"
+    },
+    "drawer_notes_hint": {
+      "ht": "",
+      "at": "Schreib dir Notizen, zum Beispiel wo dein Erz raffiniert wird. Sie bleiben, bis du sie entfernst."
     },
     "passphrase_placeholder": {
       "ht": "",

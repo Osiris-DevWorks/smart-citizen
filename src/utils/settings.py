@@ -897,6 +897,7 @@ class AppSettings:
         SCO_DRAWER_SECTION_PREFIX + "salvage":    ("sco/drawer_salvage", True),
         SCO_DRAWER_SECTION_PREFIX + "foot":       ("sco/drawer_foot", True),
         SCO_DRAWER_SECTION_PREFIX + "info":       ("sco/drawer_info", False),
+        SCO_DRAWER_SECTION_PREFIX + "notes":      ("sco/drawer_notes", False),
         SCO_ITEM_TAGS:            ("sco/item_tags", True),
         SCO_LIVE_BLUEPRINT_WATCH: ("sco/live_blueprint_watch", True),
     }
@@ -1075,6 +1076,10 @@ class AppSettings:
     # crafting_order.OrderLine dicts. User data, like owned_items, so a
     # backup's "unset" never empties it (PROFILE_DEFAULT_EXCLUDE_KEYS).
     SCO_ORDER = "sco/order"
+    # The SCO drawer's Notes (5.0.0): a JSON list of texts, the newest first. User data
+    # too, in a backup but never in Smart Sync, which keeps the newest whole list: a note
+    # written on another PC meanwhile would be gone.
+    SCO_NOTES = "sco/notes"
     # How the Order tab shows ore volumes: "cscu" (as in game) or "scu".
     SCO_ORDER_VOLUME = "sco/order_volume"
     SCO_ORDER_VOLUMES = ("cscu", "scu")
@@ -1241,6 +1246,7 @@ class AppSettings:
         "game_install_path",
         "owned_items",
         SCO_ORDER,
+        SCO_NOTES,
         SCO_COMMODITY,
         SCO_MINING,
         DEFAULT_BLUEPRINTS_SEED,
@@ -2156,7 +2162,8 @@ class AppSettings:
     # game is and which channel is open, the blueprint set (Smart Sync's own
     # owned ledger shares it) and its scan positions, per-install first-run
     # state, the merge sources (their paths are this PC's), the UI scale
-    # (it suits one screen, as column widths do) and the tester keys.
+    # (it suits one screen, as column widths do), the overlay's notes and the
+    # tester keys.
     SMART_SYNC_LOCAL_KEYS = frozenset({
         SC_INSTALL_ROOT,
         GAME_INSTALL_PATH,
@@ -2173,6 +2180,7 @@ class AppSettings:
         SCO_TELEMETRY_PASSPHRASE,
         BATTLESTATIONS_TOKEN,
         BATTLESTATIONS_NAME,
+        SCO_NOTES,
     })
     SMART_SYNC_LOCAL_PREFIXES = (
         BLUEPRINT_LOG_WATERMARK,
@@ -2796,6 +2804,23 @@ class AppSettings:
     def set_sco_order(lines) -> None:
         import json
         AppSettings.settings().setValue(AppSettings.SCO_ORDER, json.dumps(list(lines)))
+        AppSettings.settings().sync()
+
+    @staticmethod
+    def get_sco_notes() -> list[str]:
+        """The SCO drawer's notes, the newest first, [] when none or unreadable."""
+        import json
+        raw = AppSettings.settings().value(AppSettings.SCO_NOTES, "", type=str)
+        try:
+            notes = json.loads(raw) if raw else []
+        except (ValueError, TypeError):
+            return []
+        return [note for note in notes if isinstance(note, str)] if isinstance(notes, list) else []
+
+    @staticmethod
+    def set_sco_notes(notes: list[str]) -> None:
+        import json
+        AppSettings.settings().setValue(AppSettings.SCO_NOTES, json.dumps(list(notes)))
         AppSettings.settings().sync()
 
     @staticmethod

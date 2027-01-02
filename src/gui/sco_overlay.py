@@ -1417,6 +1417,16 @@ def _finder_icon() -> QPainterPath:
     return path
 
 
+def _notes_icon() -> QPainterPath:
+    """A sheet of paper with a folded corner and three lines: the player's notes."""
+    path = QPainterPath()
+    _polyline(path, (14.5, 3), (6, 3), (6, 21), (19, 21), (19, 7.5), close=True)
+    _polyline(path, (14.5, 3), (14.5, 7.5), (19, 7.5))
+    for y, end in ((11.5, 16), (14.5, 16), (17.5, 13)):
+        _polyline(path, (9, y), (end, y))
+    return path
+
+
 def _commodity_icon() -> QPainterPath:
     """Two arrows passing each other: buy here, sell there."""
     path = QPainterPath()
@@ -1465,6 +1475,8 @@ SECTION_ICONS = {
     # Enable tablet tabs on overlay on.
     **{name: partial(icon_path, name) for name in PAGES},
     "info": info_icon,
+    # The player's own short notes (5.0.0, sco_notes).
+    "notes": _notes_icon,
 }
 
 
@@ -1832,6 +1844,8 @@ class BlueprintDrawer(QWidget):
     controls_changed = pyqtSignal()
     # The player clicked on it, whether that sends anything or not.
     controls_used = pyqtSignal()
+    # The player entered a note: the keyboard can go back to the game.
+    note_entered = pyqtSignal()
     # A telemetry frame or a scan came, for the tablet view's cockpit.
     fed = pyqtSignal()
     # The detached tabs or the saved layouts changed (#631): the Overlay
@@ -2058,9 +2072,12 @@ class BlueprintDrawer(QWidget):
             "commodity": self._commodity, EARNINGS_TAB: self._earnings,
             "ship": self._ship, CONTROLS_TAB: self._controls,
             "player": self._player, **self._cockpit, "info": self._info}
-        # Layouts (#631): the saved layouts of the detached tabs, always the
-        # last tab. Imported here because sco_detach imports this module.
+        # Notes (5.0.0), then Layouts (#631): the saved layouts of the detached tabs,
+        # always the last tab. Imported here because both modules import this one.
         from src.gui.sco_detach import LayoutsPage, layouts_icon
+        from src.gui.sco_notes import NotesPage
+        self._notes = self._section_pages["notes"] = NotesPage()
+        self._notes.entered.connect(self.note_entered)
         self._layouts_page = LayoutsPage()
         self._layouts_page.use_requested.connect(self.use_layout)
         self._layouts_page.arrange_requested.connect(
@@ -2182,7 +2199,7 @@ class BlueprintDrawer(QWidget):
              [self._finder_here_line]],
             mains=[self._finder_columns], under=[self._finder_source])))
         for name in ("commodity", EARNINGS_TAB, "ship", CONTROLS_TAB, "player", "info",
-                     LAYOUTS_TAB):
+                     "notes", LAYOUTS_TAB):
             self._landscape.add(name, pages[name].strip())
 
     def retranslate_ui(self) -> None:
@@ -2217,6 +2234,7 @@ class BlueprintDrawer(QWidget):
         self._render_finder()
         self._commodity.retranslate_ui()
         self._earnings.retranslate_ui()
+        self._notes.retranslate_ui()
         for section in self._fed_sections:
             section.retranslate_ui()
         self._draw_afresh()
@@ -3092,6 +3110,17 @@ class BlueprintDrawer(QWidget):
     @property
     def earnings(self) -> EarningsSection:
         return self._earnings
+
+    @property
+    def notes(self):
+        """The Notes tab (``sco_notes.NotesPage``)."""
+        return self._notes
+
+    def load_saved(self) -> None:
+        """Import Settings brought back what the player wrote here: the notes and the
+        crafting order."""
+        self._notes.load_saved()
+        self._order.load_saved()
 
     @property
     def ship(self) -> ShipSection:
@@ -4087,6 +4116,7 @@ class ScoOverlay(QObject):
         self.drawer.taking_focus.connect(self._remember_focus)
         self.drawer.control_pressed.connect(self._on_control_pressed)
         self.drawer.controls_used.connect(self._on_controls_used)
+        self.drawer.note_entered.connect(self._on_controls_used)
         # Presses on the Controls tab waiting for the mouse button to be let
         # go, with the window that took the focus and the one to give it back.
         self._held_presses: list[tuple[str, str]] = []
@@ -4636,7 +4666,7 @@ class ScoOverlay(QObject):
     def _on_controls_used(self) -> None:
         """A click on the Controls tab, or on a page of the cockpit, gives the
         game its focus back whether it sends anything or not: nothing there takes
-        the keyboard."""
+        the keyboard. So does Enter on the Notes tab, which is done with it."""
         if not self._held_timer.isActive():
             self._owe_the_focus()
 

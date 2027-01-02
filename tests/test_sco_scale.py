@@ -59,7 +59,7 @@ TABLET_PAGE = Path(__file__).resolve().parents[1] / "assets" / "tablet"
 TELEMETRY = ("ship", "player", "info")
 # The tabs of labels, lists and buttons, and those of them that a tablet has.
 WIDGET_TABS = [name for name in SECTION_ICONS if name not in PAGES]
-ON_A_TABLET = ("minerals", "crafting", "finder", "commodity", "earnings", "info")
+ON_A_TABLET = ("minerals", "crafting", "finder", "commodity", "earnings", "info", "notes")
 
 
 # -- the sums ----------------------------------------------------------------------
@@ -812,6 +812,7 @@ def test_with_the_option_off_a_window_changes_nothing(drawer):
 def test_every_tab_grows_with_its_window(drawer, name):
     drawer.set_scale_with_window(True)
     window = _undock(drawer, name)
+    drawer.notes.box.setText("Refining at CRU-L1")          # a tab with no other text
     small = (window.scale, window.font().pointSizeF(), window._title.font().pointSizeF())
     # The drawer's own size, but for a list so short that it leaves room.
     assert small[0] == 1.0 or (name == "minerals" and 1.0 < small[0] < 1.4)

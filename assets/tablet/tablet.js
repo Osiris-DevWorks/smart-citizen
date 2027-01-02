@@ -1044,6 +1044,7 @@
       if (node.look === "money") return DRAW.money(node);
       const list = (items, columns = 1, more = "") => el("div", { class: `card list${more}`, style: `--cols: ${columns}` },
         ...inRows(node, items, columns, tab));
+      if (node.look === "notes") return list(node.items, 1, " notes");
       if (node.look === "cards") {
         // A card for each. What one opens moves only those under it.
         const half = across(2, 1) > 1 ? Math.floor(node.items.length / 2) : 0;
@@ -1129,6 +1130,10 @@
           boxes.push(box);
         });
         line.append(...boxes);              // at the end of its row, as in the drawer
+        if (item.cross) {
+          line.append(el("button", { class: "cross", type: "button", title: item.crossTip,
+            "aria-label": item.crossTip, ...act(tab, item.cross, "click") }, "✕"));
+        }
         into.append(line);
         if (kids.length && open) {
           const under = el("div", { class: "kids", style: `--cols: ${across(3, 2)}` });
@@ -1146,7 +1151,16 @@
     render();
   }
 
+  // Notes: what the box has after Enter or a tap is for the app to say, not what was typed.
+  const NOTES = "notes";
+  function doneTyping() {
+    for (const entry of typed.values()) clearTimeout(entry.timer);
+    typed.clear();
+    if (document.activeElement) document.activeElement.blur();
+  }
+
   page.addEventListener("click", (event) => {
+    if (event.target.closest(`[data-tab=${NOTES}]:not(input)`)) doneTyping();
     const twist = event.target.closest("[data-toggle]");
     if (twist) {
       toggleRow(twist.dataset.toggle, twist.dataset.open === "1");
@@ -1201,6 +1215,9 @@
     const entry = typed.get(id);
     if (entry) clearTimeout(entry.timer);
     send(tab, id, "text", control.value).then(() => send(tab, id, "submit"));
+    if (tab !== NOTES) return;
+    control.value = "";
+    doneTyping();
   });
 
   // -- full screen ----------------------------------------------------------

@@ -40,6 +40,7 @@ from src.utils.settings import AppSettings
 from tests.event_loop import pump_until
 from tests.gui_window import build_main_window, retire_main_window, seed_strings
 from tests.layout_languages import LAYOUT_LANGUAGES
+from tests.test_sco_order import ARMOR, _index
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
@@ -521,11 +522,11 @@ def window(qapp, tmp_path, monkeypatch, english_ui, slot_errors):
         retire_main_window(built)
 
 
-def _import(window, tmp_path, monkeypatch, one_pc=None, orders=None) -> None:
+def _import(window, tmp_path, monkeypatch, one_pc=None, orders=None, **settings) -> None:
     backup = tmp_path / "settings.zip"
     settings_profile.write_profile_zip(
-        backup, settings={AppSettings.THEME: "dark"}, overrides={}, one_pc=one_pc, orders=orders,
-        app_version="4.1.0", source_mode=settings_profile.SOURCE_MODE_PORTABLE)
+        backup, settings={AppSettings.THEME: "dark", **settings}, overrides={}, one_pc=one_pc,
+        orders=orders, app_version="4.1.0", source_mode=settings_profile.SOURCE_MODE_PORTABLE)
     monkeypatch.setattr(main_window.QFileDialog, "getOpenFileName",
                         staticmethod(lambda *_a, **_k: (str(backup), "")))
     window._handle_import_settings()
@@ -582,6 +583,29 @@ def test_an_older_backup_gets_the_box_it_always_had(window, boxes, tmp_path, mon
     _import(window, tmp_path, monkeypatch)
     assert boxes.asked == [] and boxes.plain == ["Import These Settings?"]
     assert AppSettings.get_theme() == "dark"
+
+
+def test_a_running_overlay_keeps_the_notes_and_the_order_that_came_back(
+        window, boxes, tmp_path, monkeypatch):
+    """With Restart Later it still had the ones from before, and its next change saved
+    those over the backup's."""
+    window._ready_sco_overlay()
+    drawer = window._sco_overlay.drawer
+    drawer._order.set_catalog(_index(), {}, lambda info: "")
+    rifle = {"key": "rifle", "count": 2, "q": [700, 300]}   # off the steps of its materials
+    _import(window, tmp_path, monkeypatch, **{
+        AppSettings.SCO_NOTES: json.dumps(["from the backup"]),
+        AppSettings.SCO_ORDER: json.dumps([rifle]),
+        AppSettings.SCO_ORDER_QUALITY_STEPS: False})
+    assert window.restarts == []
+    drawer.notes.box.setText("new")
+    drawer.notes.box.returnPressed.emit()
+    drawer._order.add(ARMOR)
+    assert AppSettings.get_sco_notes() == ["new", "from the backup"]
+    saved = AppSettings.get_sco_order()
+    assert [row["key"] for row in saved] == ["rifle", "armor"]
+    assert {key: saved[0][key] for key in rifle} == rifle
+    assert AppSettings.get_sco_order_quality_steps() is False
 
 
 @pytest.mark.parametrize("group,width", [(LAYOUT, 200), (TELEMETRY, 333)])

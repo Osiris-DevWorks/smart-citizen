@@ -262,7 +262,7 @@ def test_the_ends_of_the_rows_line_up(tab, language):
     for width in (2600, 1300):
         tab.resize(width, 900)
         ends = _ends_of_the_rows(tab)
-        assert len(ends) == 9 and len(set(ends)) == 1, (width, ends)
+        assert len(ends) == 10 and len(set(ends)) == 1, (width, ends)
     # And when a list needs more than the buttons do, and again when not.
     wide = ends[0][1] - ends[0][0]
     for text, wider in (("x" * 40, True), ("x", False)):
@@ -990,7 +990,7 @@ def everything(tab):
     assert _at_rest(tab)
     found = [w for kind in (QPushButton, QComboBox) for w in tab.findChildren(kind)
              if w.isVisible()]
-    assert len(found) == 16 + 20 and not set(found) & set(tab._telemetry_links.values())
+    assert len(found) == 16 + 21 and not set(found) & set(tab._telemetry_links.values())
     return found
 
 
@@ -1068,7 +1068,7 @@ def test_nothing_is_cut_in_any_language(tab, language):
     area = tab.findChild(QScrollArea)
     combos = tab.findChildren(QComboBox)
     buttons = [b for b in tab.findChildren(QPushButton) if b.text()]
-    assert len(combos) == 22 and len(buttons) > 15
+    assert len(combos) == 23 and len(buttons) > 15
     for width in (2600, 1900, 300, 0):
         if width == 0:                        # what it needs, as it stacks at 300
             width = area.widget().minimumSizeHint().width() + 20

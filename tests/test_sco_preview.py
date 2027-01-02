@@ -125,6 +125,7 @@ class TestThePaintedDrawer:
         real.set_telemetry(STATUS_LIVE, FLIGHT)
         real.earnings.show_earnings(STATUS_LIVE, EARNED)
         real.set_sections(LIVING)
+        real.set_show_layouts(False)                # the picture's has none of it here
         set_up(lent, *LIVING, colors=colors, watched={"quantainium"})
         differ = {}
         for name in LIVING:

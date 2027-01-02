@@ -5262,6 +5262,26 @@
       "ht": "",
       "at": "Info"
     },
+    "section_notes": {
+      "ht": "",
+      "at": "Notas"
+    },
+    "notes_add": {
+      "ht": "",
+      "at": "Adicionar uma nota..."
+    },
+    "notes_none": {
+      "ht": "",
+      "at": "Nenhuma nota ainda."
+    },
+    "notes_edit_tip": {
+      "ht": "",
+      "at": "Clique para editar"
+    },
+    "notes_remove_tip": {
+      "ht": "",
+      "at": "Remover esta nota"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "Modo mestre"
@@ -7323,6 +7343,18 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "Mostra FPS, ping e servidor, o canal, o idioma e o estado de aplicação do Smart Citizen, e a idade dos dados."
+    },
+    "drawer_notes": {
+      "ht": "",
+      "at": "Notas"
+    },
+    "drawer_notes_about": {
+      "ht": "",
+      "at": "Suas próprias notas e lembretes"
+    },
+    "drawer_notes_hint": {
+      "ht": "",
+      "at": "Escreva notas para você, como onde seu minério está sendo refinado. Elas ficam até você removê-las."
     },
     "passphrase_placeholder": {
       "ht": "",

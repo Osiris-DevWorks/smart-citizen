@@ -27,7 +27,7 @@ from __future__ import annotations
 import logging
 from typing import Callable, Optional
 
-from PyQt6.QtCore import Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QSignalBlocker, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import (
     QApplication,
@@ -571,11 +571,19 @@ class OrderSection(QWidget):
         co.attach_quality_tiers(index.blueprints, self._quality_names)
         self._by_key = co.blueprints_by_key(index.blueprints)
         self._tooltip_for = tooltip_for
+        self.load_saved()
+        self._render_results()
+
+    def load_saved(self) -> None:
+        """The order as it is saved now. Each change here saves all of it, so one that
+        Import Settings brought back has to be here before the next."""
+        self.stepped = AppSettings.get_sco_order_quality_steps()
+        with QSignalBlocker(self._quality_steps):
+            self._quality_steps.setChecked(self.stepped)
         if self._by_key:
             self._lines = co.load_order(AppSettings.get_sco_order(), self._by_key, self.stepped)
             self._loaded = True
         self._rebuild_cards()
-        self._render_results()
         self._refresh_saved_buttons()
 
     def set_display_name(self, display_name: Callable[[str], str]) -> None:

@@ -5262,6 +5262,26 @@
       "ht": "",
       "at": "資訊"
     },
+    "section_notes": {
+      "ht": "",
+      "at": "筆記"
+    },
+    "notes_add": {
+      "ht": "",
+      "at": "新增筆記..."
+    },
+    "notes_none": {
+      "ht": "",
+      "at": "還沒有筆記。"
+    },
+    "notes_edit_tip": {
+      "ht": "",
+      "at": "點擊即可編輯"
+    },
+    "notes_remove_tip": {
+      "ht": "",
+      "at": "移除這則筆記"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "主控模式"
@@ -7323,6 +7343,18 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "顯示 FPS、延遲和伺服器，Smart Citizen 的頻道、語言和套用狀態，以及資料的新舊程度。"
+    },
+    "drawer_notes": {
+      "ht": "",
+      "at": "筆記"
+    },
+    "drawer_notes_about": {
+      "ht": "",
+      "at": "你自己的筆記和提醒"
+    },
+    "drawer_notes_hint": {
+      "ht": "",
+      "at": "給自己寫筆記，例如你的礦石正在哪裡精煉。筆記會一直保留，直到你移除它們。"
     },
     "passphrase_placeholder": {
       "ht": "",

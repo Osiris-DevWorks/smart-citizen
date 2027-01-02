@@ -5026,6 +5026,26 @@
       "ht": "Info",
       "at": ""
     },
+    "section_notes": {
+      "ht": "Notes",
+      "at": ""
+    },
+    "notes_add": {
+      "ht": "Add a note...",
+      "at": ""
+    },
+    "notes_none": {
+      "ht": "No notes yet.",
+      "at": ""
+    },
+    "notes_edit_tip": {
+      "ht": "Click to edit",
+      "at": ""
+    },
+    "notes_remove_tip": {
+      "ht": "Remove this note",
+      "at": ""
+    },
     "controls_master_mode": {
       "ht": "Master mode",
       "at": ""
@@ -7086,6 +7106,18 @@
     },
     "drawer_info_hint": {
       "ht": "Displays FPS, ping and server, Smart Citizen's channel, language and applied state, and how old its data is.",
+      "at": ""
+    },
+    "drawer_notes": {
+      "ht": "Notes",
+      "at": ""
+    },
+    "drawer_notes_about": {
+      "ht": "Your own notes and reminders",
+      "at": ""
+    },
+    "drawer_notes_hint": {
+      "ht": "Write notes to yourself, such as where your ore is refining. They stay until you remove them.",
       "at": ""
     },
     "passphrase_placeholder": {

@@ -5262,6 +5262,26 @@
       "ht": "",
       "at": "Bilgi"
     },
+    "section_notes": {
+      "ht": "",
+      "at": "Notlar"
+    },
+    "notes_add": {
+      "ht": "",
+      "at": "Not ekle..."
+    },
+    "notes_none": {
+      "ht": "",
+      "at": "Henüz not yok."
+    },
+    "notes_edit_tip": {
+      "ht": "",
+      "at": "Düzenlemek için tıklayın"
+    },
+    "notes_remove_tip": {
+      "ht": "",
+      "at": "Bu notu kaldır"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "Ana mod"
@@ -7323,6 +7343,18 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "FPS, ping ve sunucuyu, Smart Citizen'ın kanalını, dilini ve uygulanma durumunu ve verilerinin ne kadar eski olduğunu gösterir."
+    },
+    "drawer_notes": {
+      "ht": "",
+      "at": "Notlar"
+    },
+    "drawer_notes_about": {
+      "ht": "",
+      "at": "Kendi notlarınız ve hatırlatmalarınız"
+    },
+    "drawer_notes_hint": {
+      "ht": "",
+      "at": "Kendinize notlar yazın, örneğin cevherinizin nerede rafine edildiği. Siz kaldırana kadar kalırlar."
     },
     "passphrase_placeholder": {
       "ht": "",

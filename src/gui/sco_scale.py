@@ -703,16 +703,18 @@ def _open_rows(item: QTreeWidgetItem) -> Iterable[QTreeWidgetItem]:
 
 
 def _move_row(source: QTreeWidget, target: QTreeWidget, place: int = 0) -> None:
-    """The row at *place* of *source* to the end of *target*, open as it was
-    (a tree forgets what was open in a row that leaves it, but not that the
+    """The row at *place* of *source* to the end of *target*, open and picked
+    as it was (a tree forgets that of a row that leaves it, but not that the
     row is hidden)."""
     item = source.topLevelItem(place)
     opened = list(_open_rows(item)) if item is not None else []
+    picked = item is not None and item.isSelected()
     item = source.takeTopLevelItem(place)
     if item is not None:
         target.addTopLevelItem(item)
         for row in opened:
             row.setExpanded(True)
+        item.setSelected(picked)
 
 
 class _CellDelegate(QStyledItemDelegate):

@@ -5262,6 +5262,26 @@
       "ht": "",
       "at": "정보"
     },
+    "section_notes": {
+      "ht": "",
+      "at": "메모"
+    },
+    "notes_add": {
+      "ht": "",
+      "at": "메모 추가..."
+    },
+    "notes_none": {
+      "ht": "",
+      "at": "아직 메모가 없습니다."
+    },
+    "notes_edit_tip": {
+      "ht": "",
+      "at": "클릭하여 편집"
+    },
+    "notes_remove_tip": {
+      "ht": "",
+      "at": "이 메모 제거"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "마스터 모드"
@@ -7323,6 +7343,18 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "FPS, 핑, 서버, Smart Citizen의 채널, 언어, 적용 상태, 데이터가 얼마나 오래되었는지 표시합니다."
+    },
+    "drawer_notes": {
+      "ht": "",
+      "at": "메모"
+    },
+    "drawer_notes_about": {
+      "ht": "",
+      "at": "나만의 메모와 알림"
+    },
+    "drawer_notes_hint": {
+      "ht": "",
+      "at": "광석을 어디에서 정제 중인지 등 자신을 위한 메모를 쓰세요. 제거할 때까지 남아 있습니다."
     },
     "passphrase_placeholder": {
       "ht": "",

@@ -858,7 +858,7 @@ def test_an_icon_is_the_same_in_the_browser_and_in_qt(qapp, name):
 def test_a_tablet_gets_the_drawers_own_icons_for_its_tabs(qapp):
     icons = sco_tablet.page_icons()
     assert set(SECTION_ICONS) | set(ICONS) == set(icons)
-    for name in ("minerals", "crafting", "finder", "commodity", "earnings", "info"):
+    for name in ("minerals", "crafting", "finder", "commodity", "earnings", "info", "notes"):
         solid = name in sco_tablet.solid_icons()
         assert _far_off(_by_svg(icons[name], solid), _by_qt(SECTION_ICONS[name]())) < 8
         assert icons[name] == svg_path(SECTION_ICONS[name]())
@@ -4428,7 +4428,8 @@ class TestATablet:
         """Its tabs in the drawer's words, and the drawer's own tabs after them."""
         meta = tablet.view.meta()
         names = [tab["name"] for tab in meta["tabs"]]
-        assert names == [*PAGES, "minerals", "crafting", "finder", "commodity", "earnings", "info"]
+        assert names == [*PAGES, "minerals", "crafting", "finder", "commodity", "earnings", "info",
+                         "notes"]
         assert [tab["label"] for tab in meta["tabs"]][:5] == [
             "Flight", "Mining", "Salvage", "On foot", "Minerals"]
         assert meta["texts"]["follow"] == "Auto switch"

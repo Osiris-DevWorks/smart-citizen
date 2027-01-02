@@ -95,7 +95,7 @@ SHOWS_ICONS = {AppSettings.SCO_SCAN_DECODER: "scan", AppSettings.SCO_DRAWER: "dr
 # How far the drawer's tabs sit in under its own row.
 TAB_INSET = 22
 # One row more and the page is too tall for a 1080p screen.
-ROW_ICON, ROW_HEIGHT = 18, 25
+ROW_ICON, ROW_HEIGHT = 18, 23
 # The line about a row: the least it may be squeezed to, and the most that one
 # may ask for before the picture beside it is made smaller. The scan decoder's
 # may wrap more, since its two buttons would take that room from the picture.

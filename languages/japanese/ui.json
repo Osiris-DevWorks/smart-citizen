@@ -5262,6 +5262,26 @@
       "ht": "",
       "at": "情報"
     },
+    "section_notes": {
+      "ht": "",
+      "at": "メモ"
+    },
+    "notes_add": {
+      "ht": "",
+      "at": "メモを追加..."
+    },
+    "notes_none": {
+      "ht": "",
+      "at": "メモはまだありません。"
+    },
+    "notes_edit_tip": {
+      "ht": "",
+      "at": "クリックして編集"
+    },
+    "notes_remove_tip": {
+      "ht": "",
+      "at": "このメモを削除"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "マスターモード"
@@ -7323,6 +7343,18 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "FPS、Ping、サーバー、Smart Citizenのチャンネル、言語、適用状態、データの古さを表示します。"
+    },
+    "drawer_notes": {
+      "ht": "",
+      "at": "メモ"
+    },
+    "drawer_notes_about": {
+      "ht": "",
+      "at": "自分用のメモとリマインダー"
+    },
+    "drawer_notes_hint": {
+      "ht": "",
+      "at": "鉱石をどこで精錬しているかなど、自分用のメモを書けます。削除するまで残ります。"
     },
     "passphrase_placeholder": {
       "ht": "",

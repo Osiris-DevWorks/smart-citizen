@@ -516,6 +516,18 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Notes tab in the overlay",
+        "items": [
+            "On the Overlay tab, tick Notes and start the overlay. A sheet of paper is one of the drawer's tabs, after Info.",
+            "In game, open Notes, click the box, type a note and press Enter. It's on top of the list, and your keys work in the game again.",
+            "Add a second note. It's above the first one.",
+            "Click a note, change it and press Enter. It has the new text and the same place.",
+            "Click a note's X. Only that note is gone.",
+            "Restart Smart Citizen. Your notes are still there.",
+            "With the tablet view on, open Notes on your tablet. Add a note there: it shows in the drawer too.",
+        ],
+    },
+    {
         "title": "5.0.0: Battlestations loadout on the Ship tab",
         "items": [
             "Unlinked, with the Ship tab and telemetry on, sit in a ship: a Loadout group under Power says Stock fit.",

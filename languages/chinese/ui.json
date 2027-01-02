@@ -5262,6 +5262,26 @@
       "ht": "",
       "at": "信息"
     },
+    "section_notes": {
+      "ht": "",
+      "at": "笔记"
+    },
+    "notes_add": {
+      "ht": "",
+      "at": "添加笔记..."
+    },
+    "notes_none": {
+      "ht": "",
+      "at": "还没有笔记。"
+    },
+    "notes_edit_tip": {
+      "ht": "",
+      "at": "点击即可编辑"
+    },
+    "notes_remove_tip": {
+      "ht": "",
+      "at": "移除这条笔记"
+    },
     "controls_master_mode": {
       "ht": "",
       "at": "主控模式"
@@ -7323,6 +7343,18 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "显示 FPS、延迟和服务器，Smart Citizen 的频道、语言和应用状态，以及数据的新旧程度。"
+    },
+    "drawer_notes": {
+      "ht": "",
+      "at": "笔记"
+    },
+    "drawer_notes_about": {
+      "ht": "",
+      "at": "你自己的笔记和提醒"
+    },
+    "drawer_notes_hint": {
+      "ht": "",
+      "at": "给自己写笔记，例如你的矿石正在哪里精炼。笔记会一直保留，直到你移除它们。"
     },
     "passphrase_placeholder": {
       "ht": "",

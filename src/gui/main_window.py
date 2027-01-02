@@ -4616,6 +4616,8 @@ class MainWindow(QMainWindow):
         # exactly how imported tag configs were getting lost.
         self.enhancements_tab.reload_tag_builder_from_settings()
         self.enhancements_tab.revert_category_checkboxes()
+        if self._sco_overlay is not None:
+            self._sco_overlay.drawer.load_saved()
 
         # The backup carries the SC install path so a same-PC restore keeps
         # it, but it's only trusted if the folder actually exists here —
