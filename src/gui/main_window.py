@@ -27,6 +27,8 @@ from PyQt6.QtGui import QColor, QFont, QCursor, QPixmap, QIcon, QPalette, QScree
 from PyQt6.QtCore import QUrl
 from PyQt6.QtGui import QDesktopServices
 
+from src.gui.asop_order_tab import AsopOrderTab
+from src.gui.asop_order_widgets import GAME_KEYS
 from src.gui.blueprint_tracker_tab import BlueprintTrackerTab, _relabel_details_button
 from src.gui.coach_mark import CoachMarkStep, TutorialTour
 from src.gui.combo_box import NoScrollComboBox
@@ -43,13 +45,13 @@ from src.gui.markdown_renderer import markdown_to_html as _md_to_html
 from src.gui.string_editor_panel import StringEditorPanel, StringView
 from src.gui.string_filter_bar import StringFilterBar
 from src.gui.string_list import (
-    LIST_DESCRIPTION, LIST_NAME, LIST_ORDER, LIST_STAR, SORT_BEST, SORT_KEY, SORT_NAME,
+    LIST_DESCRIPTION, LIST_NAME, LIST_STAR, SORT_BEST, SORT_KEY, SORT_NAME,
     StringListModel, StringListView, entry_text,
 )
 from src.gui.string_preview import preview_html, ship_list_html
 from src.gui.string_table_model import (
     StringTableModel, COL_CATEGORY, COL_KEY, COL_DEFAULT, COL_CURRENT,
-    COL_STAR, COL_ORDER, COL_CUSTOM, COL_STATUS, COL_OWNED,
+    COL_STAR, COL_CUSTOM, COL_STATUS, COL_OWNED,
     category_label, status_label, widest_text,
 )
 from src.gui.wrap_layout import WrapLayout
@@ -67,7 +69,6 @@ from src.gui.workers import (
     LanguageBaseDownloadWorker,
     LanguageNameTablesRead,
     LiveBlueprintLogWorker,
-    OrderSpinBoxDelegate,
     P4kExtractWorker,
     SelectAllDelegate,
     SmartSyncWorker,
@@ -77,7 +78,7 @@ from src.gui.workers import (
 )
 from src.merger.ini_merger import merge_sources_by_hierarchy
 from src.models.string_model import (
-    CATEGORY_MISSIONS, CATEGORY_SHIPS, StringEntry, is_favoritable_ship,
+    CATEGORY_MISSIONS, CATEGORY_SHIPS, StringEntry, is_favoritable_ship, is_ship_name_key,
 )
 from src.parser.ini_parser import (
     load_source_files, load_sources_from_settings, parse_ini_file, parse_ini_text,
@@ -114,7 +115,8 @@ from src.utils.settings import (
     cache_folder_failure,
 )
 from src.utils.i18n import tr
-from src.utils.ship_sort_prefix import set_order, set_ship_name, split_ship_name
+from src.utils.asop_order import Fleet, is_fleet_ship, ships_by_maker
+from src.utils.ship_sort_prefix import MARKER, SPACES, digit_marks, is_favorite, sorts_as
 from src.utils.string_groups import (
     LINE_BREAK as _LOC_LINE_BREAK, PART_DESCRIPTION, PART_NAME, group_strings, search_words,
 )
@@ -627,9 +629,17 @@ class _ApplyMergeInputs:
     bp_complete_record: dict = field(default_factory=dict)
     # The Features switches (5.0.0). Localization Enhancements off leaves the
     # generated text out of the file, and String Editor off leaves the
-    # player's own edits out until it is back on; user.ini keeps them.
+    # player's own edits out until it is back on; user.ini keeps them. The
+    # names of their ships are the ASOP tab's too, so either one brings
+    # those.
     game_text: bool = True
     string_edits: bool = True
+    ship_names: bool = True
+
+
+def _ship_names_of(texts: dict) -> dict:
+    """The names of ships among *texts*, ``{key: text}``."""
+    return {key: text for key, text in texts.items() if is_ship_name_key(key)}
 
 
 def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInputs) -> dict:
@@ -650,12 +660,17 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     left_out = set()
     if not inputs.game_text:
         left_out.add(AppSettings.SOURCE_ENHANCEMENTS)
+    overrides = inputs.user_overrides
     if not inputs.string_edits:
-        left_out.add(AppSettings.SOURCE_USER)
+        overrides = _ship_names_of(overrides) if inputs.ship_names else {}
+        if inputs.ship_names and AppSettings.SOURCE_USER in sources_dict:
+            sources_dict[AppSettings.SOURCE_USER] = _ship_names_of(
+                sources_dict[AppSettings.SOURCE_USER])
+        else:
+            left_out.add(AppSettings.SOURCE_USER)
     for name in left_out:
         sources_dict.pop(name, None)
     hierarchy = [name for name in hierarchy if name not in left_out]
-    overrides = inputs.user_overrides if inputs.string_edits else {}
 
     # Leave out the New strings (status "New", not in base.ini) that are not
     # written: the discovered items while "Include discovered items" is off.
@@ -1256,6 +1271,11 @@ class MainWindow(QMainWindow):
 
         # Each tab is built here, and added to the tab bar in one block below.
         self.tabs = QTabWidget()
+        # The ASOP tab (5.0.0), before the String Editor, whose strings it shows.
+        self.asop_order_tab = AsopOrderTab()
+        self.asop_order_tab.wanted.connect(self._show_fleet)
+        self.asop_order_tab.fleet_changed.connect(self._on_fleet_changed)
+        self.asop_order_tab.apply_requested.connect(self.apply_to_game)
         strings_tab = self.create_strings_tab()
 
         # Config tab
@@ -1281,7 +1301,6 @@ class MainWindow(QMainWindow):
         self.enhancements_tab.merge_requested.connect(self.perform_merge_and_reload)
         self.enhancements_tab.enhancements_pipeline_requested.connect(self._run_generate_from_tab)
         self.enhancements_tab.apply_requested.connect(self.apply_to_game)
-        self.enhancements_tab.favorite_prefix_changed.connect(self._on_favorite_prefix_changed)
         self.enhancements_tab.category_ticks_changed.connect(self._on_category_ticks_changed)
         self.enhancements_tab.bp_complete_tag_changed.connect(self._recompute_owned)
         self.config_tab.preview_starting.connect(
@@ -1430,6 +1449,7 @@ class MainWindow(QMainWindow):
         self._blueprint_tracker_tab_index = self.tabs.addTab(
             self.blueprint_tracker_tab, tr("tabs.blueprint_tracker")
         )
+        self._asop_order_tab_index = self.tabs.addTab(self.asop_order_tab, tr("tabs.asop_order"))
         self._strings_tab_index = self.tabs.addTab(strings_tab, tr("tabs.string_editor"))
         self._config_tab_index = self.tabs.addTab(self.config_tab, tr("tabs.config"))
         self._log_tab_index = self.tabs.addTab(self.log_tab, tr("tabs.log"))
@@ -1561,6 +1581,7 @@ class MainWindow(QMainWindow):
                 (AppSettings.FEATURE_SAFE_CITIZEN, self._safe_citizen_tab_index),
                 (AppSettings.FEATURE_ENHANCEMENTS, self._enhancements_tab_index),
                 (AppSettings.FEATURE_BLUEPRINT_TRACKER, self._blueprint_tracker_tab_index),
+                (AppSettings.FEATURE_ASOP_ORDER, self._asop_order_tab_index),
                 (AppSettings.FEATURE_STRING_EDITOR, self._strings_tab_index))
 
     def _apply_features(self) -> None:
@@ -1592,7 +1613,7 @@ class MainWindow(QMainWindow):
         if name == AppSettings.FEATURE_SAFE_CITIZEN:
             self._on_safe_citizen_changed()
         elif name in (AppSettings.FEATURE_ENHANCEMENTS, AppSettings.FEATURE_STRING_EDITOR,
-                      AppSettings.FEATURE_BLUEPRINT_TRACKER):
+                      AppSettings.FEATURE_ASOP_ORDER, AppSettings.FEATURE_BLUEPRINT_TRACKER):
             # What Apply writes changed: the game file may be behind now, or
             # match again.
             self._maybe_refresh_apply_dirty()
@@ -2357,7 +2378,9 @@ class MainWindow(QMainWindow):
         self._typing = False            # the change being made comes from the editor's text box
         self._picking = False           # a row is being picked by us, not by the user
         self._row_menu: Optional[QMenu] = None      # the right-click menu while it is open
-        self._ship_names: list = []     # the entries that are the name of a ship
+        self._ship_rows: dict = {}      # the entries that are the name of a ship, by key
+        self._taking_fleet = False      # the names of several ships are being changed
+        self._terminal_words: dict = {}     # the game's own texts for In-game Preview
         self._shown_strings = 0         # how many strings the filters let through
         # Runs out once the user stops making edits: they are saved then, and
         # counted on the filters.
@@ -2414,15 +2437,13 @@ class MainWindow(QMainWindow):
             tr("strings_tab.col_default_value"),
             tr("strings_tab.col_current_value"),
             tr("strings_tab.col_star"),
-            tr("strings_tab.col_order"),
             tr("strings_tab.col_custom_value"),
             tr("strings_tab.col_status"),
         ]
-        # Skip text-filter boxes on the non-text columns: category, ★,
-        # order (a spin box), and status.
+        # Skip text-filter boxes on the non-text columns: category, ★ and status.
         self.filter_header = FilterHeaderView(
             column_names, self.table,
-            skip_columns={COL_CATEGORY, COL_STAR, COL_ORDER, COL_STATUS},
+            skip_columns={COL_CATEGORY, COL_STAR, COL_STATUS},
         )
         self.table.setHorizontalHeader(self.filter_header)
         self.filter_header.filter_changed.connect(self.apply_filters)
@@ -2475,14 +2496,10 @@ class MainWindow(QMainWindow):
         # columns), leaving them stuck tiny after switching to Advanced.
         self.table.viewport().installEventFilter(self)
 
-        # Set custom delegates: Custom Value text editor + Sort Order spin box.
-        # Parent each to the table so Qt's object tree owns them: the view does
-        # not take ownership, and PyQt's per-method keep-reference holds only the
-        # last delegate, so a second unparented setItemDelegateForColumn would
-        # let the first (Custom Value) delegate be garbage-collected.
+        # The Custom Value text editor. Its parent is the table, so Qt's object
+        # tree owns it: the view does not take ownership.
         self._custom_value_delegate = SelectAllDelegate(self.table)
         self.table.setItemDelegateForColumn(COL_CUSTOM, self._custom_value_delegate)
-        self.table.setItemDelegateForColumn(COL_ORDER, OrderSpinBoxDelegate(self.table))
         # Star column click handling
         self.table.clicked.connect(self._on_cell_clicked)
         # Double-click: copy Current Value → Custom Value and open for edit
@@ -2511,7 +2528,6 @@ class MainWindow(QMainWindow):
         self.string_editor.reset_requested.connect(self._reset_in_editor)
         self.string_editor.part_picked.connect(self._on_editor_part_picked)
         self.string_editor.favorite_toggled.connect(lambda: self.toggle_favorite(self._editing))
-        self.string_editor.order_picked.connect(self._on_editor_order_picked)
         self.string_editor.copy_key_requested.connect(lambda: self.copy_key(self._editing))
         self.string_editor.pop_out_requested.connect(self.pop_out_editor)
         # Where it stands in the tab. While it is popped out this is hidden,
@@ -2633,7 +2649,6 @@ class MainWindow(QMainWindow):
             COL_DEFAULT: stretch,
             COL_CURRENT: stretch,
             COL_STAR: rtc,
-            COL_ORDER: rtc,
             COL_CUSTOM: stretch,
             COL_STATUS: rtc,
             COL_OWNED: rtc,
@@ -3063,15 +3078,17 @@ class MainWindow(QMainWindow):
             logger.debug(f"Cache file not found: {cache_file}. Default values will be empty until sources are downloaded.")
 
     def _show_apply_state_on_tab(self) -> None:
-        """The Enhancements tab's bar offers Apply Enhancements while this
-        button is red, but says nothing of it while nothing is loaded or the
-        check after a load is still finding out: the red is then only the safe
-        default, which the bar would name as a change."""
+        """The Enhancements tab's bar and the ASOP tab's card offer Apply
+        Enhancements while this button is red, but say nothing of it while
+        nothing is loaded or the check after a load is still finding out: the
+        red is then only the safe default, which they would name as a change."""
         check = self._applied_state_worker
         finding_out = not self.entries or (
             check is not None and (self._applied_check_rerun_pending
                                    or check.token == self._applied_check_token))
-        self.enhancements_tab.set_apply_due(None if finding_out else self._apply_dirty)
+        due = None if finding_out else self._apply_dirty
+        for tab in (self.enhancements_tab, self.asop_order_tab):
+            tab.set_apply_due(due)
 
     def _set_apply_btn_dirty(self, dirty: bool) -> None:
         """Single chokepoint for the Apply button's enabled state, tooltip and
@@ -3226,6 +3243,7 @@ class MainWindow(QMainWindow):
             bp_complete_record=self._bp_complete_record(owned),
             game_text=features[AppSettings.FEATURE_ENHANCEMENTS],
             string_edits=features[AppSettings.FEATURE_STRING_EDITOR],
+            ship_names=features[AppSettings.FEATURE_ASOP_ORDER],
         )
 
     def _build_apply_merged_dict(self, sources_dict: dict, hierarchy: list) -> dict:
@@ -3834,7 +3852,7 @@ class MainWindow(QMainWindow):
         # The Enhancements tab must not stay green over what was just deleted.
         self.enhancements_tab.refresh_enhancements_status()
         self.entries = []
-        self._model.set_data_source([], {}, AppSettings.get_favorite_prefix())
+        self._model.set_data_source([], {}, AppSettings.get_ship_markers())
         self._show_loaded_strings()
 
         msg = tr("dialogs.cache_cleared_body", count=deleted)
@@ -4071,24 +4089,6 @@ class MainWindow(QMainWindow):
             restored += 1
         return restored
 
-    @pyqtSlot(str, str)
-    def _on_favorite_prefix_changed(self, old_prefix: str, new_prefix: str):
-        """Re-prefix in-memory favourites after the sort prefix changed (#140).
-
-        ``_apply_favorite_prefix`` already migrated ``user.ini`` on disk, but
-        ``perform_merge_and_reload`` restores the in-memory edits user.ini
-        does not have yet over the freshly-loaded entries (#531). Without
-        re-prefixing memory here, such an edit keeps the old prefix and, where
-        user.ini has the key, clobbers the migrated value straight back.
-        Re-prefix in memory first so the snapshot carries the new prefix.
-        Mirrors the user.ini migration's ``startswith`` rule.
-        """
-        if old_prefix and old_prefix != new_prefix:
-            for e in self.entries:
-                if e.custom_value.startswith(old_prefix):
-                    e.custom_value = new_prefix + e.custom_value[len(old_prefix):]
-        self.perform_merge_and_reload()
-
     def perform_merge_and_reload(self):
         """Perform merge of configured sources and reload table.
 
@@ -4130,7 +4130,7 @@ class MainWindow(QMainWindow):
                 self._model.set_data_source(
                     self.entries,
                     self.default_values,
-                    AppSettings.get_favorite_prefix(),
+                    AppSettings.get_ship_markers(),
                 )
                 self._show_loaded_strings()
                 # #569, before the rebuild's rename
@@ -4206,6 +4206,8 @@ class MainWindow(QMainWindow):
             self.log_tab.refresh_styles()
         if hasattr(self, "blueprint_tracker_tab"):
             self.blueprint_tracker_tab.refresh_styles()
+        if hasattr(self, "asop_order_tab"):
+            self.asop_order_tab.refresh_styles()
         if hasattr(self, "config_tab"):
             self.config_tab.refresh_styles()
         if hasattr(self, "simple_page"):
@@ -5385,6 +5387,7 @@ class MainWindow(QMainWindow):
         overlay_tab = getattr(self, "_overlay_tab_index", 0)
         enh_tab = getattr(self, "_enhancements_tab_index", 1)
         bp_tab = getattr(self, "_blueprint_tracker_tab_index", 2)
+        asop_tab = getattr(self, "_asop_order_tab_index", 5)
         config_tab = getattr(self, "_config_tab_index", 3)
         strings_tab = getattr(self, "_strings_tab_index", 4)
 
@@ -5409,10 +5412,10 @@ class MainWindow(QMainWindow):
             "enhancements":          {"target": lambda: self.enhancements_tab._bar,                            "pre_action": _switch_to(enh_tab)},
             # Enhancements tab section deep-dive
             "enh_categories":        {"target": lambda: self.enhancements_tab._enhancements_group,             "pre_action": _open_section("_enhancements_group")},
-            "enh_favorites":         {"target": lambda: self.enhancements_tab._favorites_group,                "pre_action": _open_section("_favorites_group")},
             "enh_mission_labels":    {"target": lambda: self.enhancements_tab.mission_labels_group,            "pre_action": _open_section("mission_labels_group")},
             "enh_tag_builder":       {"target": lambda: self.enhancements_tab._tag_builder_group,              "pre_action": _open_section("_tag_builder_group")},
             "blueprint_tracker":     {"target": lambda: self.blueprint_tracker_tab.tour_target(),              "pre_action": _switch_to(bp_tab)},
+            "asop_order":            {"target": lambda: self.asop_order_tab.tour_target(),                     "pre_action": _switch_to(asop_tab)},
             "overlay":               {"target": lambda: self.overlay_tab._start_btn,                           "pre_action": _switch_to(overlay_tab)},
             # Config tab section deep-dive
             "cfg_appearance":        {"target": lambda: self.config_tab._appearance_group,                     "pre_action": _switch_to(config_tab)},
@@ -5435,6 +5438,7 @@ class MainWindow(QMainWindow):
         AppSettings.FEATURE_STRING_EDITOR: ("edit", "filter_row", "editor", "preview"),
         AppSettings.FEATURE_ENHANCEMENTS: ("enhancements", "enh_*"),
         AppSettings.FEATURE_BLUEPRINT_TRACKER: ("blueprint_tracker",),
+        AppSettings.FEATURE_ASOP_ORDER: ("asop_order",),
         AppSettings.FEATURE_OVERLAY: ("overlay",),
     }
 
@@ -6096,6 +6100,8 @@ class MainWindow(QMainWindow):
         self.tabs.setTabText(self._safe_citizen_tab_index, tr("tabs.safe_citizen"))
         self.tabs.setTabText(self._enhancements_tab_index, tr("tabs.enhancements"))
         self.tabs.setTabText(self._blueprint_tracker_tab_index, tr("tabs.blueprint_tracker"))
+        self.tabs.setTabText(self._asop_order_tab_index, tr("tabs.asop_order"))
+        self.asop_order_tab.retranslate_ui()
         self.tabs.setTabText(self._config_tab_index, tr("tabs.config"))
         self.tabs.setTabText(self._strings_tab_index, tr("tabs.string_editor"))
         self.tabs.setTabText(self._log_tab_index, tr("tabs.log"))
@@ -6162,7 +6168,6 @@ class MainWindow(QMainWindow):
             tr("strings_tab.col_default_value"),
             tr("strings_tab.col_current_value"),
             tr("strings_tab.col_star"),
-            tr("strings_tab.col_order"),
             tr("strings_tab.col_custom_value"),
             tr("strings_tab.col_status"),
             tr("strings_tab.col_owned"),
@@ -7332,7 +7337,7 @@ class MainWindow(QMainWindow):
         self._model.set_data_source(
             self.entries,
             self.default_values,
-            AppSettings.get_favorite_prefix(),
+            AppSettings.get_ship_markers(),
             sort_keys=model_sort_keys,
         )
         self._show_loaded_strings()
@@ -8809,8 +8814,12 @@ class MainWindow(QMainWindow):
         self._list_model.set_source(
             self.entries,
             group_strings(self.entries, self._model.sort_keys, self._mission_bp_descs),
-            AppSettings.get_favorite_prefix())
-        self._ship_names = [i for i, e in enumerate(self.entries) if is_favoritable_ship(e)]
+            AppSettings.get_ship_markers())
+        self._ship_rows = {e.key: i for i, e in enumerate(self.entries) if is_favoritable_ship(e)}
+        self._terminal_words = {e.key: e.custom_value or e.original_value for e in self.entries
+                                if e.key in GAME_KEYS}
+        self.asop_order_tab.forget_removed()
+        self._show_fleet()
         self._edits_backed_up = False
         self._edited_states = {}
         self._show_in_editor(next(
@@ -8829,7 +8838,7 @@ class MainWindow(QMainWindow):
         """The rows of the view that shows that pass *filters*."""
         in_list = self._string_view == AppSettings.STRING_VIEW_LIST
         return filter_strings(
-            self.entries, self.default_values, filters, AppSettings.get_favorite_prefix(),
+            self.entries, self.default_values, filters, AppSettings.get_ship_markers(),
             self._bp_header(), self._list_model.groups if in_list else None)
 
     @pyqtSlot()
@@ -9008,22 +9017,19 @@ class MainWindow(QMainWindow):
 
     def _string_view_of(self, entry_idx: int) -> StringView:
         """What the editor shows of a string."""
-        entry, prefix = self.entries[entry_idx], AppSettings.get_favorite_prefix()
+        entry, markers = self.entries[entry_idx], AppSettings.get_ship_markers()
         group = self._list_model.group_of_entry(entry_idx)
-        favorite, order, _name = split_ship_name(entry.custom_value, prefix)
-        ship = is_favoritable_ship(entry)
         return StringView(
             title=self._list_model.name_of_entry(entry_idx),
             category=entry.category,
             key=entry.key,
-            text=entry_text(entry, prefix),
+            text=entry_text(entry, markers),
             default=self.default_values.get(entry.key, ""),
             status=entry.status,
             edited=bool(entry.custom_value),
             part=next(part for part, i in group.parts() if i == entry_idx),
             parts=tuple(part for part, _i in group.parts()),
-            favorite=favorite if ship else None,
-            order=order if ship else "",
+            favorite=is_favorite(entry, markers) if is_favoritable_ship(entry) else None,
             preview=self._preview_of(entry_idx, group),
         )
 
@@ -9043,15 +9049,14 @@ class MainWindow(QMainWindow):
                             light=is_light(self.palette()))
 
     def _ship_list_preview(self, entry_idx: int) -> str:
-        """The top of the in-game ship list, which goes by name: the ships with
-        a star or a number, and this one among them."""
-        prefix, names = AppSettings.get_favorite_prefix(), []
-        for i in self._ship_names:
+        """The top of the in-game ship list, which goes by name: the favorites,
+        and this one among them."""
+        markers, names = AppSettings.get_ship_markers(), []
+        for i in self._ship_rows.values():
             entry = self.entries[i]
-            favorite, order, _name = split_ship_name(entry.custom_value, prefix)
-            if favorite or order or i == entry_idx:
+            if i == entry_idx or is_favorite(entry, markers):
                 names.append(((entry.custom_value or entry.original_value), i))
-        names.sort(key=lambda name: name[0].lower())
+        names.sort(key=lambda name: sorts_as(name[0]))
         palette = self.palette()
         back = palette.color(QPalette.ColorRole.AlternateBase)
         accent = QColor(get_title_color())
@@ -9080,25 +9085,29 @@ class MainWindow(QMainWindow):
         self._mark_apply_dirty()
         # More typing in the same string leaves it in the same filters.
         entry = self.entries[entry_idx]
-        state = entry.status, entry.custom_value.startswith(AppSettings.get_favorite_prefix())
+        ship = entry.key in self._ship_rows
+        state = entry.status, ship and is_favorite(entry, AppSettings.get_ship_markers())
         if self._edited_states.get(entry_idx) != state:
             self._edited_states[entry_idx] = state
             self._counts_are_old = True
+        if ship and not self._taking_fleet:
+            self._show_fleet()
         self._edits_timer.start()
 
     def _on_editor_text(self, text: str) -> None:
         """The editor's text box now holds *text*. The text that is there
         without one of the user's own is none of their own, and a ship keeps
-        its star and its number, which the box leaves out."""
+        its star and its place, which the box leaves out."""
         entry = self.entries[self._editing]
-        if is_favoritable_ship(entry):
-            value = set_ship_name(entry.custom_value, entry.original_value,
-                                  AppSettings.get_favorite_prefix(), text)
-        else:
-            value = "" if text == entry.original_value else text
         self._typing = True
         try:
-            self._set_custom_value(self._editing, value)
+            if is_favoritable_ship(entry):
+                fleet = self._fleet_with(entry)
+                fleet.rename(entry.key, text)
+                self._take_fleet(fleet)
+            else:
+                self._set_custom_value(
+                    self._editing, "" if text == entry.original_value else text)
         finally:
             self._typing = False
 
@@ -9117,10 +9126,58 @@ class MainWindow(QMainWindow):
         if self._string_view == AppSettings.STRING_VIEW_TABLE:
             self._pick_editing_row(in_view=True)        # a row of its own
 
-    def _on_editor_order_picked(self, order: str) -> None:
-        entry = self.entries[self._editing]
-        self._set_custom_value(self._editing, set_order(
-            entry.custom_value, entry.original_value, AppSettings.get_favorite_prefix(), order))
+    # -- the ships of the ASOP tab (5.0.0) --
+
+    def _fleet(self, rows=None) -> Fleet:
+        """The player's ships as the strings have them now, from *rows* of the
+        entries or every ship's."""
+        if rows is None:
+            rows = [i for key, i in self._ship_rows.items() if is_fleet_ship(key)]
+        return Fleet({e.key: (e.original_value, e.custom_value)
+                      for e in map(self.entries.__getitem__, rows)},
+                     AppSettings.get_asop_ships(), AppSettings.get_ship_markers(),
+                     AppSettings.get_asop_style(),
+                     SPACES if AppSettings.get_favorite_prefix() == " " else MARKER)
+
+    def _fleet_with(self, entry) -> Fleet:
+        """The ships to change *entry*'s name or star among. A ship's short name
+        shows elsewhere in the game, so it is by itself."""
+        return self._fleet(None if is_fleet_ship(entry.key) else [self._ship_rows[entry.key]])
+
+    def _take_fleet(self, fleet: Fleet) -> None:
+        """Give the strings the names that *fleet* has for the ships."""
+        self._taking_fleet = True
+        try:
+            for key, text in fleet.changes().items():
+                self._set_custom_value(self._ship_rows[key], text)
+        finally:
+            self._taking_fleet = False
+        self._show_fleet()
+
+    def _show_fleet(self) -> None:
+        """Show the ships on the ASOP tab, while it shows. What the player
+        has seen in the list stays in it, though its star or its name goes."""
+        if not self.asop_order_tab.isVisible():
+            return                      # it asks as it shows
+        fleet = self._fleet()
+        kept = AppSettings.get_asop_ships()
+        if not kept.issuperset(fleet.keys()):
+            AppSettings.set_asop_ships(kept.union(fleet.keys()))
+        self.asop_order_tab.set_fleet(
+            fleet, ships_by_maker(fleet.stock_names()), self._terminal_words)
+
+    @pyqtSlot()
+    def _on_fleet_changed(self) -> None:
+        """The player changed the list on the ASOP tab."""
+        fleet = self.asop_order_tab.fleet
+        # A ship this game file does not have may be back in the next one.
+        unknown = AppSettings.get_asop_ships().difference(self._ship_rows)
+        AppSettings.set_asop_ships(unknown.union(fleet.keys()))
+        AppSettings.set_asop_style(fleet.style)
+        AppSettings.set_ship_marker(fleet.marker)
+        for model in (self._model, self._list_model):
+            model.set_ship_markers(AppSettings.get_ship_markers())
+        self._take_fleet(fleet)
 
     # How long after the last edit the user is taken to have stopped: a pause
     # in the typing, not every key.
@@ -9244,8 +9301,8 @@ class MainWindow(QMainWindow):
 
         # What a row can be a favorite by is its name.
         entry = self.entries[name_idx]
-        prefix = AppSettings.get_favorite_prefix()
-        is_favorite = entry.custom_value.startswith(prefix)
+        prefix = AppSettings.get_ship_markers()
+        favorite = is_favorite(entry, prefix)
 
         menu = QMenu(self)
         menu.addAction(tr("strings_tab.context_copy_cell"), lambda: self.copy_cell(text))
@@ -9258,11 +9315,11 @@ class MainWindow(QMainWindow):
 
         if is_favoritable_ship(entry):
             menu.addSeparator()
-            if is_favorite:
+            if favorite:
                 menu.addAction(tr("strings_tab.context_remove_favorite"), lambda: self.toggle_favorite(name_idx))
             else:
                 menu.addAction(tr("strings_tab.context_add_favorite"), lambda: self.toggle_favorite(name_idx))
-        elif prefix and is_favorite:
+        elif self._has_stray_star(entry):
             # Pre-#329 builds let any Ships row be favorited, so a stranded
             # prefix can sit on a row that is no longer favoritable (still
             # applied to the game text). Keep a removal path for those rows;
@@ -9297,7 +9354,15 @@ class MainWindow(QMainWindow):
         box.setFocus()
 
     def reset_to_original(self, entry_idx: int):
-        """Reset custom value to original."""
+        """Reset custom value to original. A ship is no favorite any more then,
+        and the others close up."""
+        entry = self.entries[entry_idx]
+        if is_favoritable_ship(entry):
+            fleet = self._fleet_with(entry)
+            if entry.key in fleet:
+                fleet.reset(entry.key)
+                self._take_fleet(fleet)
+                return
         self._set_custom_value(entry_idx, "")
 
     def copy_cell(self, text: str):
@@ -9323,31 +9388,16 @@ class MainWindow(QMainWindow):
 
     @pyqtSlot(QModelIndex)
     def _on_list_cell_clicked(self, index: QModelIndex):
-        """A click on a ship's star makes it a favorite, or no longer one. One
-        on its number goes on to the editor's box for that."""
+        """A click on a ship's star makes it a favorite, or no longer one."""
         if index.column() == LIST_STAR:
             self.toggle_favorite(self._list_model.group_at(index.row()).main())
-        elif index.column() == LIST_ORDER:
-            self._edit_ship_number(index)
 
     @pyqtSlot(QModelIndex)
     def _on_list_cell_activated(self, index: QModelIndex):
         """A double-click on a row, or Enter, goes on to the editor with the
         string that is there."""
-        if index.column() == LIST_STAR or self._editing is None:
-            return
-        if index.column() != LIST_ORDER or not self._edit_ship_number(index):
+        if index.column() != LIST_STAR and self._editing is not None:
             self.edit_string(self._editing)
-
-    def _edit_ship_number(self, index: QModelIndex) -> bool:
-        """Go on to the editor's box for the number of the ship on a row.
-        Nothing else has one, and this is then False."""
-        if not is_favoritable_ship(self.entries[self._list_model.group_at(index.row()).main()]):
-            return False
-        self._on_editor_part_picked(PART_NAME)
-        self._focus_in_editor(self.string_editor.order_box)
-        self.string_editor.order_box.selectAll()
-        return True
 
     @pyqtSlot(QModelIndex)
     def _on_cell_clicked(self, proxy_index: QModelIndex):
@@ -11773,30 +11823,33 @@ class MainWindow(QMainWindow):
         box.exec()
 
     def toggle_favorite(self, entry_idx: int):
-        """Add or remove the sort prefix from a ship's custom value.
+        """Make a ship the lowest favorite, or no favorite any more.
 
-        Adding is restricted to ship/vehicle NAME rows (#329): favoriting a
-        description edits text nothing in-game reads sorted or starred.
-        Removal is allowed on ANY row whose custom_value carries the prefix,
-        because pre-#329 builds let any Ships row be favorited and those
-        stranded prefixes still apply to the game text; without this they
-        would have no removal affordance at all (#330 follow-up).
+        Only a ship's NAME can be one (#329): what stands in front of a
+        description is text that nothing in the game sorts by. Older builds
+        let any Ships row be a favorite, and such a stray marker still goes to
+        the game, so it can be taken off here (#330 follow-up).
         """
         if entry_idx >= len(self.entries):
             return
         entry = self.entries[entry_idx]
-        prefix = AppSettings.get_favorite_prefix()
-        stranded = bool(prefix) and entry.custom_value.startswith(prefix)
-        if not is_favoritable_ship(entry) and not stranded:
-            return
+        if is_favoritable_ship(entry):
+            fleet = self._fleet_with(entry)
+            if fleet.front(entry.key):
+                fleet.loosen(entry.key)
+            else:
+                fleet.add_favorite(entry.key)
+            self._take_fleet(fleet)
+        elif self._has_stray_star(entry):
+            value = entry.custom_value[len(AppSettings.get_favorite_prefix()):]
+            self._set_custom_value(entry_idx, "" if value == entry.original_value else value)
 
-        if entry.custom_value.startswith(prefix):
-            value = entry.custom_value[len(prefix):]
-            if value == entry.original_value:
-                value = ""
-        else:
-            value = prefix + (entry.custom_value or entry.original_value)
-        self._set_custom_value(entry_idx, value)
+    @staticmethod
+    def _has_stray_star(entry) -> bool:
+        """Whether a text that is no ship's name has an old version's marker."""
+        prefix, text = AppSettings.get_favorite_prefix(), entry.custom_value
+        return (bool(prefix) and not is_favoritable_ship(entry) and text.startswith(prefix)
+                and (not prefix.isdigit() or digit_marks(text[1:], entry.original_value)))
 
     def restore_window_state(self):
         """Restore the dock / toolbar layout and the saved window geometry.

@@ -41,7 +41,7 @@ from tests.layout_languages import LAYOUT_LANGUAGES
 pytestmark = [pytest.mark.unit]
 
 REPO = Path(__file__).resolve().parent.parent
-SECTIONS = ("missions", "titles", "tags", "favorites")
+SECTIONS = ("missions", "titles", "tags")
 # The ticks whose text says in brackets what they do.
 EXPLAINED = ("mt_standardize_cb", "mt_shorten_titles_cb", "mt_shorten_sizes_cb",
              "mt_underline_direct_cb", *(key.split(".")[1] for _tag, key in GENERAL_TAGS))
@@ -98,13 +98,12 @@ class TestWhatIsOnIt:
                 *titles._mt_abbrev_boxes.values(), titles._mt_placement, titles._mt_arrow,
                 titles._mt_sep, titles._mt_rank_sep, titles._mt_detail, titles.reset_btn],
             "tags": [tab._kind_buttons, tab._reset_tag_btn],
-            "favorites": [tab.favorite_prefix_combo, tab._apply_prefix_btn],
             # Whatever is open.
             None: [*tab._enhancements_checkboxes.values(), tab._stats_prepend_check,
                    tab._standardize_ship_names_check, tab._rs_ore_name_annotations_check],
         }
         every = [control for some in controls.values() for control in some]
-        assert len(set(map(id, every))) == len(every) == 50
+        assert len(set(map(id, every))) == len(every) == 48
         for opened in (None, *SECTIONS):
             if opened:
                 section(tab, opened).set_open(True)
@@ -307,7 +306,7 @@ class TestTheSections:
     def test_all_are_closed_to_start_with(self, make_tab):
         tab = make_tab()
         assert [one.title() for one in tab._sections] == [
-            "Missions", "Mission Titles", "Tag Builder", "Favorites"]
+            "Missions", "Mission Titles", "Tag Builder"]
         assert not any(one.is_open() for one in tab._sections)
 
     @pytest.mark.parametrize("name", SECTIONS)
@@ -354,8 +353,7 @@ class TestTheSections:
         """And what the user has opened."""
         tab = make_tab()
         section(tab, "titles").set_open(True)
-        for part, opened in ((tab._favorites_group, {"titles", "favorites"}),
-                             (tab.mission_labels_group, {"titles", "missions"}),
+        for part, opened in ((tab.mission_labels_group, {"titles", "missions"}),
                              (tab._titles_page, {"titles"}),
                              (tab._tag_builder_group, {"titles", "tags"}),
                              (tab._tag_builder_group, {"titles", "tags"})):
@@ -676,8 +674,7 @@ class TestItsShape:
             monkeypatch.setattr(EnhancementsTab, name, watched)
 
         parts = ("_build_bar", "_build_enhancements_group", "_build_missions_section",
-                 "_build_titles_section", "_build_tag_builder_section",
-                 "_build_favorites_section")
+                 "_build_titles_section", "_build_tag_builder_section")
         for name in parts:
             watch(name)
         EnhancementsTab()
@@ -791,26 +788,17 @@ class TestThePreviews:
         tab._enhancements_checkboxes["commodities"].click()
         assert section(tab, "tags").summary() == ""
 
-    def test_the_favorites_once_it_is_applied(self, make_tab):
-        tab = make_tab()
-        assert plain(section(tab, "favorites").summary()) == "*Anvil F8C Lightning"
-        tab.favorite_prefix_combo.setCurrentIndex(tab.favorite_prefix_combo.findData("!"))
-        assert plain(section(tab, "favorites").summary()) == "*Anvil F8C Lightning"
-        tab._apply_prefix_btn.click()
-        assert plain(section(tab, "favorites").summary()) == "!Anvil F8C Lightning"
-
     def test_an_import_shows(self, make_tab):
         tab = make_tab()
         AppSettings.set_mission_detail_field("cooldown", False)
         AppSettings.set_rep_xp_label("XP")
-        AppSettings.set_favorite_prefix("!")
         config = default_config("components")
         config.placement = "append"
         AppSettings.set_tag_config("components", config)
         tab.reload_tag_builder_from_settings()
         said = [plain(one.summary()) for one in tab._sections]
         assert "Cooldown" not in said[0] and said[1].endswith("[50 XP]")
-        assert said[2].startswith("FR-76 [MIL-S2-A]") and said[3].startswith("!")
+        assert said[2].startswith("FR-76 [MIL-S2-A]")
         assert plain(tab._tag_builder_pages["components"].preview.markup()) == "FR-76 [MIL-S2-A]"
 
 
@@ -1186,7 +1174,7 @@ class TestInTheWindow:
         window.tabs.setCurrentIndex(0)
         wiring = window._tutorial_step_wiring()
         steps = [step for step in wiring if step.startswith("enh")]
-        assert len(steps) == 5
+        assert len(steps) == 4
         for step in steps:
             wiring[step]["pre_action"]()
             qapp.processEvents()
@@ -1220,7 +1208,7 @@ class TestInTheWindow:
                 titles = section(tab, "titles")
                 looks.append((
                     tab._enhancements_checkboxes["ships"].icon().pixmap(18, 18).toImage(),
-                    tab._star.pixmap().toImage(), titles.styleSheet(), titles._says.text(),
+                    titles.styleSheet(), titles._says.text(),
                     titles.findChild(Dot).styleSheet(), greyed.styleSheet(),
                     tab._kind_buttons._buttons["components"].styleSheet(),
                     tab._header_inputs["details"].styleSheet(), tab._bar.styleSheet()))

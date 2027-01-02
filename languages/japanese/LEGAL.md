@@ -27,6 +27,7 @@ Smart Citizen は、以下のサードパーティソフトウェアをインス
 - **lxml** — XML 解析ライブラリ、lxml.de 製。**BSD-3-Clause ライセンス**の下で使用されています。
 - **grpcio** — gRPC ライブラリ、gRPC Authors 製。**Apache License 2.0** の下で、オンにした場合にゲーム自身のテレメトリーのためだけに使用されています。
 - **オーバーレイのテーマのフォント**：Audiowide、Cinzel、Exo 2、Jura、Krona One、Michroma、Orbitron、Oswald、Rajdhani、Russo One、Teko。船のメーカーのテーマ用に `assets/fonts/makers/` に同梱しています。いずれも **SIL Open Font License 1.1** で、ライセンス文を隣に置いています。これらのテーマに表示されるメーカー名とロゴは Cloud Imperium Rights LLC の Star Citizen の商標で、ファンコンテンツとして使用しています。
+- **船のメーカーのロゴ**：オーバーレイ、タブレット表示、ASOP タブに表示されるロゴ。`assets/sco_logos/` に同梱しています。これらのロゴは Cloud Imperium Rights LLC の Star Citizen の商標で、ファンコンテンツとして使用しています。
 - **segno** — Lars Heuer 製の QR コードライブラリ。**BSD 3-Clause License** の下で、オーバーレイタブのタブレット表示の QR コードを描くためだけに使用されています。
 - **船の上面図**：オーバーレイの船タブがシールド表示の中に描く、各船を上から見た画像。`assets/ship_tops/` に同梱しています。船のレンダー画像は [Starjump Fleetviewer](https://hangar.link/fleet/canvas) のご厚意により、Osiris DevWorks の Battlestations を通じて提供されています。船そのものは Cloud Imperium Rights LLC の Star Citizen コンテンツであり、ここではファンコンテンツとして使用しています。
 - **Safe Citizen の音声**：`assets/sounds/safe_citizen/` に同梱している音声アラート。hexgrad の音声合成モデル Kokoro（UK 女性、UK 男性、US 女性の声、**Apache License 2.0** の下で使用）と、Supertone の音声合成モデル Supertonic（US 男性の声、**OpenRAIL-M License** の下で使用）で事前に作成しました。Smart Citizen は録音を再生するだけで、どちらのモデルも同梱していません。

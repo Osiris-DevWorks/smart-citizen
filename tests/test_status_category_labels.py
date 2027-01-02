@@ -13,7 +13,7 @@ from pathlib import Path
 import pytest
 
 from src.gui.string_table_model import (
-    CATEGORY_LABEL_KEYS, COL_CATEGORY, COL_ORDER, COL_OWNED, COL_STAR, COL_STATUS,
+    CATEGORY_LABEL_KEYS, COL_CATEGORY, COL_OWNED, COL_STAR, COL_STATUS,
     STATUS_FILTER_KEYS, STATUS_LABEL_KEYS, StringTableModel, category_label,
     status_filter_label, status_label,
 )
@@ -28,7 +28,7 @@ pytestmark = pytest.mark.unit
 LANG_DIR = Path(__file__).resolve().parent.parent / "languages"
 TOOLTIP_KEYS = [
     "strings_tab.tip_favorite_remove", "strings_tab.tip_favorite_add",
-    "strings_tab.tip_sort_order", "strings_tab.tip_owned", "strings_tab.tip_ownable",
+    "strings_tab.tip_owned", "strings_tab.tip_ownable",
 ]
 LANGUAGES = sorted(p.name for p in LANG_DIR.iterdir() if (p / "ui.json").is_file())
 
@@ -125,7 +125,7 @@ def test_table_cells_show_the_translated_text(qapp):
     assert model.data(model.index(0, COL_CATEGORY), Qt.ItemDataRole.DisplayRole) == "Schiffe"
 
 
-def test_star_order_and_owned_tooltips_are_translated(qapp):
+def test_star_and_owned_tooltips_are_translated(qapp):
     from PyQt6.QtCore import Qt
     i18n.set_language("german")
     model = StringTableModel()
@@ -133,8 +133,6 @@ def test_star_order_and_owned_tooltips_are_translated(qapp):
     tip = Qt.ItemDataRole.ToolTipRole
     star_tip = model.data(model.index(0, COL_STAR), tip)
     assert star_tip == _leaf("german", "strings_tab.tip_favorite_add")
-    order_tip = model.data(model.index(0, COL_ORDER), tip)
-    assert order_tip == _leaf("german", "strings_tab.tip_sort_order")
     model._is_bp_item = lambda entry: True
     model._owned_name = lambda entry: "X"
     model._owned_items = set()

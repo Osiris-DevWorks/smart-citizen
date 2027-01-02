@@ -92,6 +92,10 @@
       "ht": "",
       "at": "Suivi des plans"
     },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
     "log": {
       "ht": "Journal",
       "at": "Journal"
@@ -374,7 +378,7 @@
     },
     "ship_vehicle_names_only_tooltip": {
       "ht": "",
-      "at": "Afficher uniquement les lignes de noms de vaisseaux et de véhicules, en masquant tout le reste, y compris les descriptions de vaisseaux et toutes les autres catégories. Ne laisse que les lignes auxquelles s'appliquent les favoris et l'ordre de tri ASOP."
+      "at": "Afficher uniquement les lignes de noms de vaisseaux et de véhicules, en masquant tout le reste, y compris les descriptions de vaisseaux et toutes les autres catégories. Ne laisse que les lignes auxquelles s'appliquent les favoris."
     },
     "favorites_only": {
       "ht": "★ Favoris uniquement",
@@ -410,7 +414,7 @@
     },
     "favorites_only_tooltip": {
       "ht": "",
-      "at": "Afficher uniquement les lignes marquées comme favorites. Les favoris reçoivent un préfixe configurable ajouté devant leur nom afin qu'ils apparaissent en tête de la liste en jeu."
+      "at": "Afficher uniquement les lignes marquées comme favorites. Les favoris apparaissent en tête de la liste en jeu."
     },
     "bp_titles_only_tooltip": {
       "ht": "",
@@ -453,10 +457,6 @@
     "col_star": {
       "ht": "★",
       "at": "★"
-    },
-    "col_order": {
-      "ht": "#",
-      "at": "#"
     },
     "col_custom_value": {
       "ht": "Valeur personnalisée",
@@ -625,10 +625,6 @@
     "tip_favorite_add": {
       "ht": "",
       "at": "Cliquer pour marquer comme favori"
-    },
-    "tip_sort_order": {
-      "ht": "",
-      "at": "Ordre de tri : cliquer pour choisir un numéro pour l'ordre ASOP"
     },
     "tip_owned": {
       "ht": "",
@@ -1434,18 +1430,6 @@
       "ht": "",
       "at": "Appliquer au jeu une fois terminé"
     },
-    "favorites_group": {
-      "ht": "Favoris",
-      "at": "Favoris"
-    },
-    "favorites_desc": {
-      "ht": "Un préfixe personnalisable est ajouté au début des noms de vaisseaux mis en favoris dans la liste générée, afin qu'ils apparaissent en tête de la sélection de vaisseaux en jeu.",
-      "at": "Un préfixe personnalisable est ajouté au début des noms de vaisseaux mis en favoris dans la liste générée, afin qu'ils apparaissent en tête de la sélection de vaisseaux en jeu."
-    },
-    "sort_prefix_label": {
-      "ht": "Préfixe de tri :",
-      "at": "Préfixe de tri :"
-    },
     "tag_builder_group": {
       "ht": "Générateur d'étiquettes",
       "at": "Générateur d'étiquettes"
@@ -1602,10 +1586,6 @@
       "ht": "",
       "at": "Déjà à jour — rien de ce qui affecte le résultat généré (catégories, champs de mission, options de statistiques/noms, Générateur d'étiquettes) n'a changé depuis la dernière exécution."
     },
-    "favorite_prefix_tooltip": {
-      "ht": "",
-      "at": "Caractère ajouté devant les noms des vaisseaux favoris afin qu'ils apparaissent en tête de la liste des vaisseaux en jeu. Cliquez sur « Appliquer » après modification pour mettre à jour tous les favoris existants."
-    },
     "rep_xp_label_tooltip": {
       "ht": "",
       "at": "Libellé pour les missions sans nom de rang (ex. « Rep : +100 XP »)"
@@ -1613,14 +1593,6 @@
     "header_em_tooltip": {
       "ht": "",
       "at": "Style des en-têtes de section : Souligné (EM3) ou Texte bleu (EM4)"
-    },
-    "prefix_enabled_tooltip": {
-      "ht": "",
-      "at": "Enregistrer le préfixe sélectionné et mettre à jour tous les favoris existants pour l'utiliser"
-    },
-    "prefix_disabled_tooltip": {
-      "ht": "",
-      "at": "Déjà appliqué — le préfixe sélectionné correspond à vos favoris actuels."
     },
     "annotate_mission_descs_tooltip": {
       "ht": "",
@@ -2175,6 +2147,132 @@
     "hide_added_btn": {
       "ht": "",
       "at": "Masquer les plans ajoutés"
+    }
+  },
+  "asop_order": {
+    "apply_line": {
+      "ht": "",
+      "at": "Rien n'est écrit dans le jeu tant que vous n'avez pas cliqué sur « Appliquer les enrichissements »."
+    },
+    "order_label": {
+      "ht": "",
+      "at": "Classer par :"
+    },
+    "style_marker": {
+      "ht": "",
+      "at": "Marqueur"
+    },
+    "style_number": {
+      "ht": "",
+      "at": "Numéro"
+    },
+    "style_spaces": {
+      "ht": "",
+      "at": "Espaces"
+    },
+    "tip_top": {
+      "ht": "",
+      "at": "Mettez un vaisseau en favori pour le placer en tête du terminal ASOP en jeu."
+    },
+    "tip_marker": {
+      "ht": "",
+      "at": "{marker} place un caractère comme * devant le nom. Les favoris vont de A à Z."
+    },
+    "tip_number": {
+      "ht": "",
+      "at": "{number} place 01-, 02- et ainsi de suite devant le nom, dans l'ordre où vous les faites glisser."
+    },
+    "tip_spaces": {
+      "ht": "",
+      "at": "{spaces} place des espaces devant le nom, dans l'ordre où vous les faites glisser, pour qu'aucun marqueur ne soit visible."
+    },
+    "tip_everywhere": {
+      "ht": "",
+      "at": "Le nom du vaisseau change partout en jeu, pour chaque vaisseau de ce modèle que vous voyez."
+    },
+    "preview_btn": {
+      "ht": "",
+      "at": "Aperçu en jeu"
+    },
+    "head_vehicle": {
+      "ht": "",
+      "at": "VÉHICULE"
+    },
+    "head_favorite": {
+      "ht": "",
+      "at": "FAVORI"
+    },
+    "head_actions": {
+      "ht": "",
+      "at": "ACTIONS"
+    },
+    "favorites_head": {
+      "ht": "",
+      "at": "Favoris ({count})"
+    },
+    "others_head": {
+      "ht": "",
+      "at": "Autres vaisseaux, de A à Z ({count})"
+    },
+    "empty": {
+      "ht": "",
+      "at": "Ajoutez les vaisseaux que vous possédez depuis la liste de droite."
+    },
+    "search_placeholder": {
+      "ht": "",
+      "at": "Rechercher des vaisseaux"
+    },
+    "nothing_found": {
+      "ht": "",
+      "at": "Aucun vaisseau ne correspond à votre recherche."
+    },
+    "removed": {
+      "ht": "",
+      "at": "{ship} retiré"
+    },
+    "add_tooltip": {
+      "ht": "",
+      "at": "Ajouter à vos vaisseaux"
+    },
+    "rename_note": {
+      "ht": "",
+      "at": "Le nom change partout en jeu, pour chaque vaisseau de ce modèle. Si vous en possédez deux, les deux portent ce nom."
+    },
+    "terminal_title": {
+      "ht": "",
+      "at": "Gestionnaire de flotte"
+    },
+    "terminal_vehicle": {
+      "ht": "",
+      "at": "Véhicule"
+    },
+    "terminal_location": {
+      "ht": "",
+      "at": "Lieu"
+    },
+    "terminal_info": {
+      "ht": "",
+      "at": "Infos"
+    },
+    "terminal_status": {
+      "ht": "",
+      "at": "Statut"
+    },
+    "terminal_focus": {
+      "ht": "",
+      "at": "Rôle"
+    },
+    "terminal_cargo": {
+      "ht": "",
+      "at": "Cargo"
+    },
+    "terminal_crew": {
+      "ht": "",
+      "at": "Équipage"
+    },
+    "terminal_actions": {
+      "ht": "",
+      "at": "Actions"
     }
   },
   "log": {
@@ -3660,20 +3758,10 @@
         "at": "Choisissez les catégories d'enrichissements exécutées lors de la génération : Ships, Ship Items, Gear, Missions, Commodities, Journal, Medical Consumables. Ship Items couvre les composants, les armes de vaisseau et les missiles ; Gear couvre les armes FPS et les étiquettes d'armure. Chaque catégorie s'active ou se désactive séparément."
       }
     },
-    "enh_favorites": {
-      "title": {
-        "ht": "",
-        "at": "4. Enrichissements : Favoris"
-      },
-      "description": {
-        "ht": "",
-        "at": "Choisissez le caractère ajouté en préfixe aux noms des vaisseaux favoris afin qu'ils apparaissent en tête du terminal ASOP en jeu. Par défaut : *."
-      }
-    },
     "enh_mission_labels": {
       "title": {
         "ht": "",
-        "at": "5. Enrichissements : Étiquettes de mission"
+        "at": "4. Enrichissements : Étiquettes de mission"
       },
       "description": {
         "ht": "",
@@ -3683,7 +3771,7 @@
     "enh_tag_builder": {
       "title": {
         "ht": "",
-        "at": "6. Enrichissements : Générateur d'étiquettes"
+        "at": "5. Enrichissements : Générateur d'étiquettes"
       },
       "description": {
         "ht": "",
@@ -3693,11 +3781,21 @@
     "blueprint_tracker": {
       "title": {
         "ht": "",
-        "at": "7. Suivi des plans"
+        "at": "6. Suivi des plans"
       },
       "description": {
         "ht": "",
         "at": "Marquez les plans que vous possédez. Cherchez dans la liste de gauche par nom ou par mission, ou affinez par Type, Classe, Taille et Grade de composant, puis utilisez les flèches pour déplacer des éléments vers votre liste de possédés. Les plans possédés reçoivent une étiquette [Owned] partout où ils apparaissent dans les récompenses potentielles d'une mission, pour voir d'un coup d'œil ce qui vaut la peine d'être chassé."
+      }
+    },
+    "asop_order": {
+      "title": {
+        "ht": "",
+        "at": "7. ASOP"
+      },
+      "description": {
+        "ht": "",
+        "at": "Ajoutez les vaisseaux que vous possédez depuis la liste de droite. Cliquez sur l'étoile pour en faire un favori, puis faites glisser vos favoris dans l'ordre voulu. Classer par choisit si le terminal ASOP en jeu affiche un marqueur, un numéro ou des espaces. Aperçu en jeu vous montre le résultat."
       }
     },
     "overlay": {
@@ -7787,6 +7885,14 @@
     "blueprint_tracker_about": {
       "ht": "",
       "at": "Suit les plans que vous possédez."
+    },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "asop_order_about": {
+      "ht": "",
+      "at": "Classez et renommez vos vaisseaux au terminal ASOP en jeu."
     },
     "string_editor": {
       "ht": "",

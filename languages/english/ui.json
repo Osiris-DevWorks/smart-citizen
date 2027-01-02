@@ -92,6 +92,10 @@
       "ht": "Blueprint Tracker",
       "at": ""
     },
+    "asop_order": {
+      "ht": "ASOP",
+      "at": ""
+    },
     "log": {
       "ht": "Log",
       "at": ""
@@ -373,7 +377,7 @@
       "at": ""
     },
     "ship_vehicle_names_only_tooltip": {
-      "ht": "Show only ship and vehicle name rows, hiding everything else including ship descriptions and all other categories. Leaves exactly the rows that favorites and ASOP sort order apply to.",
+      "ht": "Show only ship and vehicle name rows, hiding everything else including ship descriptions and all other categories. Leaves exactly the rows that favorites apply to.",
       "at": ""
     },
     "favorites_only": {
@@ -409,7 +413,7 @@
       "at": ""
     },
     "favorites_only_tooltip": {
-      "ht": "Show only rows you've starred as favorites. Favorites get a configurable prefix prepended to their name so they sort to the top of the in-game list.",
+      "ht": "Show only rows you've starred as favorites. Favorites sort to the top of the in-game list.",
       "at": ""
     },
     "bp_titles_only_tooltip": {
@@ -452,10 +456,6 @@
     },
     "col_star": {
       "ht": "★",
-      "at": ""
-    },
-    "col_order": {
-      "ht": "#",
       "at": ""
     },
     "col_custom_value": {
@@ -624,10 +624,6 @@
     },
     "tip_favorite_add": {
       "ht": "Click to mark as favorite",
-      "at": ""
-    },
-    "tip_sort_order": {
-      "ht": "Sort order: click to pick a number for ASOP ordering",
       "at": ""
     },
     "tip_owned": {
@@ -1434,18 +1430,6 @@
       "ht": "Apply to game when done",
       "at": ""
     },
-    "favorites_group": {
-      "ht": "Favorites",
-      "at": ""
-    },
-    "favorites_desc": {
-      "ht": "A configurable prefix is prepended to starred ship names in the generated ship list so they sort to the top of the in-game ship selection.",
-      "at": ""
-    },
-    "sort_prefix_label": {
-      "ht": "Sort prefix:",
-      "at": ""
-    },
     "tag_builder_group": {
       "ht": "Tag Builder",
       "at": ""
@@ -1602,24 +1586,12 @@
       "ht": "Already up to date — nothing that affects the generated output (categories, mission fields, stats/name options, Tag Builder) has changed since the last run.",
       "at": ""
     },
-    "favorite_prefix_tooltip": {
-      "ht": "Character prepended to favorited ship names so they sort to the top of the in-game ship list. Click Apply after changing to update all existing favorites.",
-      "at": ""
-    },
     "rep_xp_label_tooltip": {
       "ht": "Label for missions without a rank name (e.g. 'Rep: +100 XP')",
       "at": ""
     },
     "header_em_tooltip": {
       "ht": "Style for section headers: Underline (EM3) or Blue text (EM4)",
-      "at": ""
-    },
-    "prefix_enabled_tooltip": {
-      "ht": "Save the selected prefix and update all existing favorites to use it",
-      "at": ""
-    },
-    "prefix_disabled_tooltip": {
-      "ht": "Already applied — the selected prefix matches your current favorites.",
       "at": ""
     },
     "annotate_mission_descs_tooltip": {
@@ -2174,6 +2146,132 @@
     },
     "hide_added_btn": {
       "ht": "Hide Added Blueprints",
+      "at": ""
+    }
+  },
+  "asop_order": {
+    "apply_line": {
+      "ht": "Nothing is written to the game until you click Apply Enhancements.",
+      "at": ""
+    },
+    "order_label": {
+      "ht": "Order by:",
+      "at": ""
+    },
+    "style_marker": {
+      "ht": "Marker",
+      "at": ""
+    },
+    "style_number": {
+      "ht": "Number",
+      "at": ""
+    },
+    "style_spaces": {
+      "ht": "Spaces",
+      "at": ""
+    },
+    "tip_top": {
+      "ht": "Favorite a ship to put it at the top of the in-game ASOP terminal.",
+      "at": ""
+    },
+    "tip_marker": {
+      "ht": "{marker} puts a character such as * in front of the name. Favorites go from A to Z.",
+      "at": ""
+    },
+    "tip_number": {
+      "ht": "{number} puts 01-, 02- and so on in front of the name, in the order you drag them to.",
+      "at": ""
+    },
+    "tip_spaces": {
+      "ht": "{spaces} puts spaces in front of the name, in the order you drag them to, so you don't see a marker.",
+      "at": ""
+    },
+    "tip_everywhere": {
+      "ht": "This changes the ship's name everywhere in the game, for every ship of that model that you see.",
+      "at": ""
+    },
+    "preview_btn": {
+      "ht": "In-game Preview",
+      "at": ""
+    },
+    "head_vehicle": {
+      "ht": "VEHICLE",
+      "at": ""
+    },
+    "head_favorite": {
+      "ht": "FAVORITE",
+      "at": ""
+    },
+    "head_actions": {
+      "ht": "ACTIONS",
+      "at": ""
+    },
+    "favorites_head": {
+      "ht": "Favorites ({count})",
+      "at": ""
+    },
+    "others_head": {
+      "ht": "Other ships, A to Z ({count})",
+      "at": ""
+    },
+    "empty": {
+      "ht": "Add the ships you own from the list on the right.",
+      "at": ""
+    },
+    "search_placeholder": {
+      "ht": "Search ships",
+      "at": ""
+    },
+    "nothing_found": {
+      "ht": "No ship matches your search.",
+      "at": ""
+    },
+    "removed": {
+      "ht": "{ship} removed",
+      "at": ""
+    },
+    "add_tooltip": {
+      "ht": "Add to your ships",
+      "at": ""
+    },
+    "rename_note": {
+      "ht": "This changes the name everywhere in the game, for every ship of this model. If you own two of them, both get this name.",
+      "at": ""
+    },
+    "terminal_title": {
+      "ht": "Fleet Manager",
+      "at": ""
+    },
+    "terminal_vehicle": {
+      "ht": "Vehicle",
+      "at": ""
+    },
+    "terminal_location": {
+      "ht": "Location",
+      "at": ""
+    },
+    "terminal_info": {
+      "ht": "Info",
+      "at": ""
+    },
+    "terminal_status": {
+      "ht": "Status",
+      "at": ""
+    },
+    "terminal_focus": {
+      "ht": "Focus",
+      "at": ""
+    },
+    "terminal_cargo": {
+      "ht": "Cargo",
+      "at": ""
+    },
+    "terminal_crew": {
+      "ht": "Crew",
+      "at": ""
+    },
+    "terminal_actions": {
+      "ht": "Actions",
       "at": ""
     }
   },
@@ -7550,6 +7648,14 @@
     },
     "blueprint_tracker_about": {
       "ht": "Tracks the blueprints you own.",
+      "at": ""
+    },
+    "asop_order": {
+      "ht": "ASOP",
+      "at": ""
+    },
+    "asop_order_about": {
+      "ht": "Order and rename your ships at the in-game ASOP terminal.",
       "at": ""
     },
     "string_editor": {

@@ -1,6 +1,6 @@
-"""The Enhancements tab's one line previews (4.0.1): a tagged item, a hauling
-mission's title and a starred ship as the game would show them with the settings
-on screen, so that nothing has to be generated to see what a setting does.
+"""The Enhancements tab's one line previews (4.0.1): a tagged item and a hauling
+mission's title as the game would show them with the settings on screen, so that
+nothing has to be generated to see what a setting does.
 
 Their text is in the game's markup, ``<EM3>`` underlined and ``<EM4>`` blue, with
 one tag more: ``<DIM>`` around what is the game's own.
@@ -16,8 +16,6 @@ from src.utils.tag_builder import (
     SIZE_ABBREV_BY_WORD, USAGE_INPUT_SEP, TagConfig, abbreviate_title, apply_mission_title,
     cap_usage_codes, join_tag, render_route, render_tag, route_enabled,
 )
-
-FAVORITES = "favorites"
 
 # The Tag Builder's sample of each kind: the facts its tag is made of, and the
 # name it goes on.
@@ -48,8 +46,6 @@ _HAUL_TITLE = f"{_RANK} Rank - Direct {_SIZE} Cargo Haul"
 _HAUL_RANK, _HAUL_SIZE, HAUL_REP, HAUL_TRACK = "Master", "Medium", 50, "Hauling"
 HAUL_ENDS = (("Area18", "Area18, ArcCorp"), ("Lorville", "Lorville, Hurston"))
 
-_SHIP = "Anvil F8C Lightning"
-
 MARKUP = re.compile(r"(</?(?:EM3|EM4|DIM)>)")
 
 
@@ -77,11 +73,6 @@ def tagged_name(kind: str, config: TagConfig) -> str:
     if tag and kind == "commodities":
         tag = f"<EM4>{tag}</EM4>"               # as the generator writes it
     return join_tag(dim(TAG_NAMES[kind]), tag, config.placement)
-
-
-def starred_ship(prefix: str) -> str:
-    """A favorite in the game's ship list."""
-    return prefix + dim(_SHIP)
 
 
 def stock_haul_title() -> str:

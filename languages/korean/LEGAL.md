@@ -25,6 +25,7 @@ Smart Citizen은 설치 프로그램 안에 다음 타사 소프트웨어를 포
 - **lxml** — lxml.de의 XML 파싱 라이브러리입니다. **BSD-3-Clause 라이선스**에 따라 사용됩니다.
 - **grpcio** — gRPC Authors의 gRPC 라이브러리입니다. **Apache License 2.0**에 따라, 켰을 때 게임 자체의 텔레메트리에만 사용됩니다.
 - **오버레이 테마 글꼴**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One, Teko. 함선 제조사 테마용으로 `assets/fonts/makers/`에 포함되어 있습니다. 모두 **SIL Open Font License 1.1**이며 라이선스 전문이 옆에 있습니다. 이 테마들이 보여 주는 제조사 이름과 로고는 Cloud Imperium Rights LLC의 Star Citizen 상표이며 팬 콘텐츠로 사용됩니다.
+- **함선 제조사 로고**: 오버레이, 태블릿 보기, ASOP 탭에 표시되는 로고로, `assets/sco_logos/`에 포함되어 있습니다. 이 로고들은 Cloud Imperium Rights LLC의 Star Citizen 상표이며 팬 콘텐츠로 사용됩니다.
 - **segno** — Lars Heuer의 QR 코드 라이브러리입니다. **BSD 3-Clause 라이선스**에 따라, 오버레이 탭의 태블릿 보기 QR 코드를 그리는 데만 사용됩니다.
 - **함선 상면도**: 오버레이의 함선 탭이 실드 표시 안에 그리는, 위에서 본 각 함선의 이미지로, `assets/ship_tops/`에 번들되어 있습니다. 함선 렌더는 [Starjump Fleetviewer](https://hangar.link/fleet/canvas)의 호의로 Osiris DevWorks의 Battlestations를 통해 제공됩니다. 함선 자체는 Cloud Imperium Rights LLC의 Star Citizen 콘텐츠이며, 여기서는 팬 콘텐츠로 사용됩니다.
 - **Safe Citizen 음성**: `assets/sounds/safe_citizen/`에 번들된 음성 경고로, hexgrad의 음성 합성 모델 Kokoro(UK 여성, UK 남성, US 여성 음성, **Apache License 2.0**에 따라 사용)와 Supertone의 음성 합성 모델 Supertonic(US 남성 음성, **OpenRAIL-M 라이선스**에 따라 사용)으로 미리 만들었습니다. Smart Citizen은 녹음을 재생할 뿐 어느 모델도 번들하지 않습니다.

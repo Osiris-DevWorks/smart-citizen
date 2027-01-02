@@ -5,7 +5,7 @@ from PyQt6.QtGui import QPalette
 from PyQt6.QtWidgets import QStyle, QStyleOptionViewItem
 
 from src.gui.string_list import (
-    LIST_CATEGORY, LIST_DESCRIPTION, LIST_NAME, LIST_ORDER, LIST_STAR, LIST_STATUS, MARKS_ROLE,
+    LIST_CATEGORY, LIST_DESCRIPTION, LIST_NAME, LIST_STAR, LIST_STATUS, MARKS_ROLE,
     SORT_BEST, SORT_KEY, SORT_NAME, StringListDelegate, StringListModel, StringListView, entry_text,
 )
 from src.gui.string_preview import highlight_color
@@ -72,12 +72,11 @@ def test_a_row_for_each_thing_with_its_name_and_its_description(model):
     assert len(rows) == model.rowCount() == 6
 
 
-def test_a_ships_star_and_number_have_columns_of_their_own(model, entries):
+def test_a_ships_star_has_a_column_of_its_own(model, entries):
     row = model.row_of_entry(0)
-    assert [model.data(model.index(row, c)) for c in (LIST_STAR, LIST_ORDER, LIST_NAME)] == [
-        "★", "01", "Dart"]
+    assert [model.data(model.index(row, c)) for c in (LIST_STAR, LIST_NAME)] == ["★", "Dart"]
     other = model.row_of_entry(2)
-    assert [model.data(model.index(other, c)) for c in (LIST_STAR, LIST_ORDER)] == ["☆", ""]
+    assert model.data(model.index(other, LIST_STAR)) == "☆"
     assert model.data(model.index(model.row_of_entry(3), LIST_STAR)) == ""    # no ship
     assert entry_text(entries[0], "*") == "Dart"
     assert entry_text(_entry("vehicle_NameX", "Stock", "Ships", "*02-"), "*") == "Stock"
@@ -181,7 +180,6 @@ def test_a_heading_sorts_by_its_column(model, column, first, last):
 @pytest.mark.parametrize("column, up, down", [
     (LIST_DESCRIPTION, ["Dart", "Raid_Desc_002", "Wanted [BP]"],
      ["Wanted [BP]", "Raid_Desc_002", "Dart"]),
-    (LIST_ORDER, ["Dart"], ["Dart"]),
 ])
 def test_what_has_nothing_in_a_column_comes_last_either_way(model, column, up, down):
     orders = Qt.SortOrder.AscendingOrder, Qt.SortOrder.DescendingOrder
@@ -299,9 +297,9 @@ def test_a_turkish_capital_is_found_and_colored(qapp, english_ui):
 def test_columns_that_say_nothing_are_left_out(model):
     view = StringListView(model)
     view.show_columns(ships=False, category=False)
-    assert [c for c in range(6) if view.isColumnHidden(c)] == [LIST_STAR, LIST_ORDER, LIST_CATEGORY]
+    assert [c for c in range(5) if view.isColumnHidden(c)] == [LIST_STAR, LIST_CATEGORY]
     view.show_columns(ships=True, category=True)
-    assert not any(view.isColumnHidden(c) for c in range(6))
+    assert not any(view.isColumnHidden(c) for c in range(5))
 
 
 def test_the_narrow_columns_fit_their_longest_word(model):

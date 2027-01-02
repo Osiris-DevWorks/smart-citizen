@@ -448,8 +448,19 @@ class AppSettings:
     _LEGACY_APP_NAME = "SC Localization Editor"
 
     # Settings keys - Favorites
+    # The marker every channel shared until 5.0.0, and what one still starts with.
     FAVORITE_PREFIX = "favorite_prefix"
     DEFAULT_FAVORITE_PREFIX = "*"
+
+    # Settings keys - the ASOP tab (5.0.0), each followed by "/<channel>", because
+    # the names it goes with are in that channel's user.ini: the ships in the
+    # list (a JSON list of loc keys, one with a star or a name of the player's is
+    # there anyway), how the favorites are ordered (ship_sort_prefix.STYLES) and
+    # the character that marks one. In settings backups and Smart Sync.
+    ASOP_PREFIX = "asop_order/"
+    ASOP_SHIPS = ASOP_PREFIX + "ships"
+    ASOP_STYLE = ASOP_PREFIX + "style"
+    ASOP_MARKER = ASOP_PREFIX + "marker"
 
     # Settings keys - Test Plan panel (#144)
     TEST_PLAN_CHECKS = "test_plan/checks"        # JSON: {"hash": ..., "checked": [...]}
@@ -631,10 +642,11 @@ class AppSettings:
     FEATURE_SAFE_CITIZEN = "safe_citizen"
     FEATURE_ENHANCEMENTS = "enhancements"
     FEATURE_BLUEPRINT_TRACKER = "blueprint_tracker"
+    FEATURE_ASOP_ORDER = "asop_order"
     FEATURE_STRING_EDITOR = "string_editor"
     # In the order the switches are listed, the tabs' order.
     FEATURES = (FEATURE_OVERLAY, FEATURE_SAFE_CITIZEN, FEATURE_ENHANCEMENTS,
-                FEATURE_BLUEPRINT_TRACKER, FEATURE_STRING_EDITOR)
+                FEATURE_BLUEPRINT_TRACKER, FEATURE_ASOP_ORDER, FEATURE_STRING_EDITOR)
     FEATURE_KEY_PREFIX = "features/"
 
     # Settings keys - App self-update check
@@ -1175,7 +1187,7 @@ class AppSettings:
         "test_plan/item_notes",
     })
     # Prefixes of the same, for per-channel keys whose full name is dynamic.
-    PROFILE_DEFAULT_EXCLUDE_PREFIXES = ("blueprint_log_watermark",)
+    PROFILE_DEFAULT_EXCLUDE_PREFIXES = ("blueprint_log_watermark", ASOP_PREFIX)
 
     # reconcile_imported_install_path() outcomes.
     INSTALL_PATH_RESTORED = "restored"     # backup's path is valid here
@@ -1454,15 +1466,62 @@ class AppSettings:
 
     @staticmethod
     def get_favorite_prefix() -> str:
-        """Get the character prepended to favorited ship names (default '*')."""
+        """The character versions before 5.0.0 put in front of a favorite ship's
+        name on every channel (default '*'), a space among them."""
         return AppSettings.settings().value(
             AppSettings.FAVORITE_PREFIX, AppSettings.DEFAULT_FAVORITE_PREFIX
         )
 
+    # ── ASOP (5.0.0) ───────────────────────────────────────────────────
     @staticmethod
-    def set_favorite_prefix(prefix: str) -> None:
-        """Set the character prepended to favorited ship names."""
-        AppSettings.settings().setValue(AppSettings.FAVORITE_PREFIX, prefix)
+    def _asop_key(key: str) -> str:
+        return f"{key}/{AppSettings.get_active_channel()}"
+
+    @staticmethod
+    def get_ship_markers() -> str:
+        """The characters that mark a favorite ship on the active channel: the
+        one picked there, then the older versions' and the default, which names
+        from a backup or from before can still have. The older versions' could
+        be a digit, which is only read (``ship_sort_prefix``)."""
+        from src.utils.ship_sort_prefix import MARKERS
+        old, usual = AppSettings.get_favorite_prefix(), AppSettings.DEFAULT_FAVORITE_PREFIX
+        picked = AppSettings.settings().value(AppSettings._asop_key(AppSettings.ASOP_MARKER), old)
+        markers = [picked if picked in MARKERS else usual, usual]
+        if old in MARKERS or old in tuple("0123456789"):
+            markers.insert(1, old)
+        return "".join(dict.fromkeys(markers))
+
+    @staticmethod
+    def set_ship_marker(marker: str) -> None:
+        AppSettings.settings().setValue(AppSettings._asop_key(AppSettings.ASOP_MARKER), marker)
+
+    @staticmethod
+    def get_asop_style() -> str:
+        """How the active channel's favorites are ordered, or "" while the
+        player has changed nothing on the ASOP tab there."""
+        from src.utils.ship_sort_prefix import STYLES
+        style = AppSettings.settings().value(AppSettings._asop_key(AppSettings.ASOP_STYLE), "")
+        return style if style in STYLES else ""
+
+    @staticmethod
+    def set_asop_style(style: str) -> None:
+        AppSettings.settings().setValue(AppSettings._asop_key(AppSettings.ASOP_STYLE), style)
+
+    @staticmethod
+    def get_asop_ships() -> set:
+        """The loc keys of the ships in the active channel's ASOP list."""
+        try:
+            ships = json.loads(AppSettings.settings().value(
+                AppSettings._asop_key(AppSettings.ASOP_SHIPS), "", type=str))
+        except (TypeError, ValueError):
+            return set()
+        return {key for key in ships if isinstance(key, str)} if isinstance(ships, list) else set()
+
+    @staticmethod
+    def set_asop_ships(keys) -> None:
+        AppSettings.settings().setValue(
+            AppSettings._asop_key(AppSettings.ASOP_SHIPS), json.dumps(sorted(keys)))
+        AppSettings.settings().sync()
 
     # ── Test Plan panel (#144) ───────────────────────────────────────────────
     @staticmethod

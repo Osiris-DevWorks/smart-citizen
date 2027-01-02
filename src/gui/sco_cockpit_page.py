@@ -79,7 +79,7 @@ def _words(text: str) -> list[str]:
 
 
 @lru_cache(maxsize=64)
-def _picture(path: str, wide: int, tall: int, color: str = "") -> QPixmap:
+def scaled_picture(path: str, wide: int, tall: int, color: str = "") -> QPixmap:
     """The picture *path* as large as it goes in so many of a screen's own
     pixels, all of it in *color* where one is given. Made small here and not as
     it is drawn, which skips pixels."""
@@ -102,7 +102,7 @@ def _draw_picture(painter: QPainter, path: str, room: QRectF,
                   color: str = "") -> float:
     """Draw *path* in *room*, in the middle of its height; how wide it came out."""
     ratio = painter.device().devicePixelRatioF()
-    picture = _picture(path, round(room.width() * ratio), round(room.height() * ratio), color)
+    picture = scaled_picture(path, round(room.width() * ratio), round(room.height() * ratio), color)
     if picture.isNull():
         return 0.0
     wide, tall = picture.width() / ratio, picture.height() / ratio
@@ -1528,9 +1528,10 @@ class Strip(_Holder):
         end = min([key.at.x() for key in self.kids if key.at.y() == at.y()] or [at.right()])
         x, (wide, tall) = at.x(), self._logo_room()
         if wide:
-            # A white one is drawn dark on a light background.
-            color = look.text.name() if look.light and self.title["white"] else ""
-            x += _draw_picture(painter, self.title["logo"], QRectF(
+            # On a light background one with a file for it has that, and a white one is drawn dark.
+            light = self.title["light"] if look.light else ""
+            color = look.text.name() if look.light and self.title["white"] and not light else ""
+            x += _draw_picture(painter, light or self.title["logo"], QRectF(
                 x, at.y() + (self.tall - tall) / 2, wide, tall), LEFT, color) + 10 * unit
         room, big, little = end - self.gap - x, look.font(16, 700, True), look.font(13)
         text, small = self.title["text"], self.title["small"]
@@ -1544,7 +1545,10 @@ class Strip(_Holder):
         painter.setFont(font)
         painter.setPen(look.text)
         metrics = QFontMetricsF(font)
-        painter.drawText(first, int(LEFT | Qt.AlignmentFlag.AlignVCenter), metrics.elidedText(
+        # In the drawer the two lines are closer than their letters are tall. Without this
+        # the foot of a g, p or y was cut off.
+        painter.drawText(first, int(LEFT | Qt.AlignmentFlag.AlignVCenter)
+                         | Qt.TextFlag.TextDontClip.value, metrics.elidedText(
             text, Qt.TextElideMode.ElideRight, room))
         if small:
             painter.setFont(little)

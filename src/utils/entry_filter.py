@@ -17,7 +17,7 @@ from src.models.string_model import (
     CATEGORY_MISSIONS, StringEntry, is_favoritable_ship,
 )
 from src.utils.owned_items import has_bp_section
-from src.utils.ship_sort_prefix import get_order
+from src.utils.ship_sort_prefix import is_favorite
 from src.utils.string_groups import lowered, search_words
 
 logger = logging.getLogger(__name__)
@@ -43,8 +43,8 @@ class StringFilters:
         category: The one category to show, or ``ALL_CATEGORIES``.
         statuses: The states to show.
         favorites_only: Only favourited ship/vehicle NAME rows -- i.e. a row
-            must satisfy is_favoritable_ship AND carry the favorite prefix on
-            its custom_value. The ship-row half was added in #329: previously
+            must satisfy is_favoritable_ship AND have a favorite's marker, number
+            or spaces in front of its custom_value. The ship-row half was added in #329: previously
             any row whose custom_value merely started with the prefix passed,
             so a non-Ships row a user had happened to start with "*" showed up
             as a "favourite" it could never actually have been (the star
@@ -58,8 +58,8 @@ class StringFilters:
         ship_vehicle_names_only: The full table's own. ONLY ship/vehicle name
             rows (vehicle_Name*, Wikelo *_VehicleName) -- every other row is
             hidden, including ship description rows and every non-Ships
-            category (#329). Narrows the table to exactly the rows the
-            favorite / ASOP sort-order mechanism reads.
+            category (#329). Narrows the table to exactly the rows that
+            can be favorites.
         columns: The full table's own, the text in each column's box in column
             order. Empty strings mean "no filter for this column".
     """
@@ -96,7 +96,7 @@ def filter_strings(
     entries: list[StringEntry],
     default_values: dict[str, str],
     filters: StringFilters,
-    favorite_prefix: str,
+    ship_markers: str,
     bp_header: "str | None" = None,
     groups: Optional[list] = None,
 ) -> Matches:
@@ -107,7 +107,7 @@ def filter_strings(
         default_values: Mapping of key → stock base.ini value (for the
             Default Value text).
         filters: What the filters are set to.
-        favorite_prefix: The prefix that marks a row as a favourite.
+        ship_markers: The characters that mark a ship as a favorite.
         bp_header: The user's actual configured "blueprints" mission header
             (#353), e.g. AppSettings.get_mission_headers()["blueprints"].
             Without it, a renamed header is never recognized here either.
@@ -115,7 +115,7 @@ def filter_strings(
             full table.
     """
     words = search_words(filters.text)
-    column_tests = _column_tests(filters.columns, default_values, favorite_prefix)
+    column_tests = _column_tests(filters.columns, default_values, ship_markers)
     blueprints = filters.bp_titles_only or filters.bp_descs_only
     found = Matches()
     for row, (category, strings) in enumerate(_rows(entries, groups)):
@@ -127,7 +127,7 @@ def filter_strings(
             if failed:
                 continue
             failed = _STATUS
-        favorite = any(e.custom_value.startswith(favorite_prefix) and is_favoritable_ship(e)
+        favorite = any(is_favorite(e, ship_markers) and is_favoritable_ship(e)
                        for e in strings)
         if filters.favorites_only and not favorite:
             if failed:
@@ -217,7 +217,7 @@ def _blueprint_mission(strings, bp_header) -> tuple:
     return any("[BP" in v for v in values), any(has_bp_section(v, bp_header) for v in values)
 
 
-def _column_tests(column_filters, default_values, favorite_prefix) -> list:
+def _column_tests(column_filters, default_values, ship_markers) -> list:
     """``(the column's text of an entry, the text to find in it)`` for each
     column box with something in it."""
     # Validate column indices once. Stale filters (e.g. after a column layout
@@ -240,7 +240,7 @@ def _column_tests(column_filters, default_values, favorite_prefix) -> list:
         )
 
     # Per-column value getters. Indices match the COL_* constants in
-    # string_table_model. Closures over default_values / favorite_prefix —
+    # string_table_model. Closures over default_values / ship_markers —
     # safe because both are parameters, not loop variables.
     _col_getters = (
         lambda e: lowered(category_label(e.category)),
@@ -249,12 +249,8 @@ def _column_tests(column_filters, default_values, favorite_prefix) -> list:
         lambda e: lowered(e.original_value),
         lambda e: (
             "★"
-            if is_favoritable_ship(e) and e.custom_value.startswith(favorite_prefix)
+            if is_favoritable_ship(e) and is_favorite(e, ship_markers)
             else ""
-        ),
-        lambda e: (
-            get_order(e.custom_value, favorite_prefix)
-            if is_favoritable_ship(e) else ""
         ),
         lambda e: lowered(e.custom_value),
         lambda e: lowered(status_label(e.status)),

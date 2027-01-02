@@ -184,7 +184,7 @@ def is_ship_name_key(key: str) -> bool:
     """True if *key* is a ship/vehicle NAME entry, as opposed to a
     description entry that merely shares the "Ships" category (#329).
 
-    The favorite-prefix + sort-order mechanism (ship_sort_prefix.py) only
+    What makes a ship a favorite and sorts it (ship_sort_prefix.py) only
     means anything on the entry that becomes the ASOP terminal's display
     name -- a description's custom_value is never read by that mechanism,
     so marking one "favorite" edits text nothing in-game ever shows sorted
@@ -210,7 +210,7 @@ def is_ship_name_key(key: str) -> bool:
 
 
 def is_favoritable_ship(entry) -> bool:
-    """True if *entry* is a row the favorite prefix and ASOP sort order
+    """True if *entry* is a row a favorite's marker, number or spaces
     actually apply to: a Ships-category ship/vehicle NAME row (#329).
 
     Both halves are load-bearing, so don't collapse this to a bare
@@ -221,10 +221,10 @@ def is_favoritable_ship(entry) -> bool:
     key shape, is the authority on which bucket a row is displayed under.
 
     Takes the whole entry rather than (category, key) so call sites read
-    as the question they're actually asking. Every star / sort-order
-    code path gates on this: column display, editability, tooltips,
-    colours, sort keys, the Favorites Only + Ship/Vehicle Names Only
-    filters, and the favorite toggle itself.
+    as the question they're actually asking. Every star code path gates
+    on this: column display, editability, tooltips, colours, sort keys,
+    the Favorites Only + Ship/Vehicle Names Only filters, and the favorite
+    toggle itself.
     """
     return entry.category == CATEGORY_SHIPS and is_ship_name_key(entry.key)
 

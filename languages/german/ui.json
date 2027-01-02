@@ -92,6 +92,10 @@
       "ht": "",
       "at": "Bauplan-Tracker"
     },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
     "log": {
       "ht": "",
       "at": "Protokoll"
@@ -402,7 +406,7 @@
     },
     "favorites_only_tooltip": {
       "ht": "",
-      "at": "Nur Zeilen anzeigen, die du als Favoriten markiert hast. Favoriten erhalten ein konfigurierbares Präfix vor ihrem Namen, sodass sie im Spiel ganz oben in der Liste einsortiert werden."
+      "at": "Nur Zeilen anzeigen, die du als Favoriten markiert hast. Favoriten werden im Spiel ganz oben in der Liste einsortiert."
     },
     "bp_titles_only_tooltip": {
       "ht": "",
@@ -430,7 +434,7 @@
     },
     "ship_vehicle_names_only_tooltip": {
       "ht": "",
-      "at": "Zeigt nur Zeilen mit Schiffs- und Fahrzeugnamen an und blendet alles andere aus, einschließlich Schiffsbeschreibungen und aller anderen Kategorien. Übrig bleiben genau die Zeilen, auf die Favoriten und die ASOP-Sortierreihenfolge angewendet werden."
+      "at": "Zeigt nur Zeilen mit Schiffs- und Fahrzeugnamen an und blendet alles andere aus, einschließlich Schiffsbeschreibungen und aller anderen Kategorien. Übrig bleiben genau die Zeilen, auf die Favoriten angewendet werden."
     }
   },
   "strings_tab": {
@@ -453,10 +457,6 @@
     "col_star": {
       "ht": "",
       "at": "★"
-    },
-    "col_order": {
-      "ht": "",
-      "at": "#"
     },
     "col_custom_value": {
       "ht": "",
@@ -625,10 +625,6 @@
     "tip_favorite_add": {
       "ht": "",
       "at": "Klicken, um als Favorit zu markieren"
-    },
-    "tip_sort_order": {
-      "ht": "",
-      "at": "Sortierreihenfolge: klicken, um eine Nummer für die ASOP-Sortierung zu wählen"
     },
     "tip_owned": {
       "ht": "",
@@ -1434,18 +1430,6 @@
       "ht": "",
       "at": "Danach auf das Spiel anwenden"
     },
-    "favorites_group": {
-      "ht": "",
-      "at": "Favoriten"
-    },
-    "favorites_desc": {
-      "ht": "",
-      "at": "Ein konfigurierbares Präfix wird markierten Schiffsnamen in der erzeugten Schiffsliste vorangestellt, sodass sie in der In-Game-Schiffsauswahl ganz oben einsortiert werden."
-    },
-    "sort_prefix_label": {
-      "ht": "",
-      "at": "Sortier-Präfix:"
-    },
     "tag_builder_group": {
       "ht": "",
       "at": "Tag-Generator"
@@ -1598,10 +1582,6 @@
       "ht": "",
       "at": "Bereits aktuell — nichts, was die erzeugte Ausgabe betrifft (Kategorien, Missionsfelder, Statistik-/Namensoptionen, Tag-Generator), hat sich seit dem letzten Durchlauf geändert."
     },
-    "favorite_prefix_tooltip": {
-      "ht": "",
-      "at": "Zeichen, das favorisierten Schiffsnamen vorangestellt wird, damit sie in der In-Game-Schiffsliste ganz oben einsortiert werden. Nach einer Änderung auf „Anwenden“ klicken, um alle vorhandenen Favoriten zu aktualisieren."
-    },
     "rep_xp_label_tooltip": {
       "ht": "",
       "at": "Bezeichnung für Missionen ohne Rangnamen (z. B. „Ruf: +100 XP“)"
@@ -1609,14 +1589,6 @@
     "header_em_tooltip": {
       "ht": "",
       "at": "Stil für Abschnittsüberschriften: Unterstreichen (EM3) oder blauer Text (EM4)"
-    },
-    "prefix_enabled_tooltip": {
-      "ht": "",
-      "at": "Das gewählte Präfix speichern und alle vorhandenen Favoriten darauf aktualisieren"
-    },
-    "prefix_disabled_tooltip": {
-      "ht": "",
-      "at": "Bereits angewendet — das gewählte Präfix stimmt mit deinen aktuellen Favoriten überein."
     },
     "annotate_mission_descs_tooltip": {
       "ht": "",
@@ -2175,6 +2147,132 @@
     "show_skipped_btn": {
       "ht": "",
       "at": "Übersprungene Baupläne anzeigen"
+    }
+  },
+  "asop_order": {
+    "apply_line": {
+      "ht": "",
+      "at": "Es wird nichts im Spiel geschrieben, bis du auf „Erweiterungen anwenden“ klickst."
+    },
+    "order_label": {
+      "ht": "",
+      "at": "Ordnen nach:"
+    },
+    "style_marker": {
+      "ht": "",
+      "at": "Markierung"
+    },
+    "style_number": {
+      "ht": "",
+      "at": "Nummer"
+    },
+    "style_spaces": {
+      "ht": "",
+      "at": "Leerzeichen"
+    },
+    "tip_top": {
+      "ht": "",
+      "at": "Mach ein Schiff zum Favoriten, damit es am ASOP-Terminal im Spiel ganz oben steht."
+    },
+    "tip_marker": {
+      "ht": "",
+      "at": "{marker} setzt ein Zeichen wie * vor den Namen. Favoriten stehen von A bis Z."
+    },
+    "tip_number": {
+      "ht": "",
+      "at": "{number} setzt 01-, 02- und so weiter vor den Namen, in der Reihenfolge, in die du sie ziehst."
+    },
+    "tip_spaces": {
+      "ht": "",
+      "at": "{spaces} setzt Leerzeichen vor den Namen, in der Reihenfolge, in die du sie ziehst, sodass keine Markierung zu sehen ist."
+    },
+    "tip_everywhere": {
+      "ht": "",
+      "at": "Der Name des Schiffs ändert sich überall im Spiel, für jedes Schiff dieses Modells, das du siehst."
+    },
+    "preview_btn": {
+      "ht": "",
+      "at": "Vorschau im Spiel"
+    },
+    "head_vehicle": {
+      "ht": "",
+      "at": "FAHRZEUG"
+    },
+    "head_favorite": {
+      "ht": "",
+      "at": "FAVORIT"
+    },
+    "head_actions": {
+      "ht": "",
+      "at": "AKTIONEN"
+    },
+    "favorites_head": {
+      "ht": "",
+      "at": "Favoriten ({count})"
+    },
+    "others_head": {
+      "ht": "",
+      "at": "Andere Schiffe, A bis Z ({count})"
+    },
+    "empty": {
+      "ht": "",
+      "at": "Füge die Schiffe, die du besitzt, aus der Liste rechts hinzu."
+    },
+    "search_placeholder": {
+      "ht": "",
+      "at": "Schiffe suchen"
+    },
+    "nothing_found": {
+      "ht": "",
+      "at": "Kein Schiff passt zu deiner Suche."
+    },
+    "removed": {
+      "ht": "",
+      "at": "{ship} entfernt"
+    },
+    "add_tooltip": {
+      "ht": "",
+      "at": "Zu deinen Schiffen hinzufügen"
+    },
+    "rename_note": {
+      "ht": "",
+      "at": "Der Name ändert sich überall im Spiel, für jedes Schiff dieses Modells. Besitzt du zwei davon, bekommen beide diesen Namen."
+    },
+    "terminal_title": {
+      "ht": "",
+      "at": "Flottenmanager"
+    },
+    "terminal_vehicle": {
+      "ht": "",
+      "at": "Fahrzeug"
+    },
+    "terminal_location": {
+      "ht": "",
+      "at": "Standort"
+    },
+    "terminal_info": {
+      "ht": "",
+      "at": "Info"
+    },
+    "terminal_status": {
+      "ht": "",
+      "at": "Status"
+    },
+    "terminal_focus": {
+      "ht": "",
+      "at": "Fokus"
+    },
+    "terminal_cargo": {
+      "ht": "",
+      "at": "Fracht"
+    },
+    "terminal_crew": {
+      "ht": "",
+      "at": "Crew"
+    },
+    "terminal_actions": {
+      "ht": "",
+      "at": "Aktionen"
     }
   },
   "log": {
@@ -3660,20 +3758,10 @@
         "at": "Schalte um, welche Erweiterungskategorien beim Erstellen laufen: Ships, Ship Items, Gear, Missions, Commodities, Journal, Medical Consumables. Ship Items umfasst Komponenten, Schiffswaffen und Raketen; Gear umfasst FPS-Waffen und Rüstungs-Tags. Jede Kategorie lässt sich einzeln ein- oder ausschalten."
       }
     },
-    "enh_favorites": {
-      "title": {
-        "ht": "",
-        "at": "4. Erweiterungen: Favoriten"
-      },
-      "description": {
-        "ht": "",
-        "at": "Wähle das Präfix-Zeichen, das favorisierten Schiffsnamen vorangestellt wird, damit sie im In-Game-ASOP-Terminal ganz oben einsortiert werden. Standard ist *."
-      }
-    },
     "enh_mission_labels": {
       "title": {
         "ht": "",
-        "at": "5. Erweiterungen: Missionsbezeichnungen"
+        "at": "4. Erweiterungen: Missionsbezeichnungen"
       },
       "description": {
         "ht": "",
@@ -3683,7 +3771,7 @@
     "enh_tag_builder": {
       "title": {
         "ht": "",
-        "at": "6. Erweiterungen: Tag-Generator"
+        "at": "5. Erweiterungen: Tag-Generator"
       },
       "description": {
         "ht": "",
@@ -3693,11 +3781,21 @@
     "blueprint_tracker": {
       "title": {
         "ht": "",
-        "at": "7. Bauplan-Tracker"
+        "at": "6. Bauplan-Tracker"
       },
       "description": {
         "ht": "",
         "at": "Markiere die Baupläne, die du besitzt. Durchsuche die linke Liste nach Name oder Mission, oder grenze sie nach Komponententyp, Klasse, Größe und Grad ein, und verschiebe dann mit den Pfeilen Gegenstände in deine Besessen-Liste. Besessene Baupläne erhalten ein [Owned]-Tag, wo immer sie in den möglichen Belohnungen einer Mission erscheinen, damit du auf einen Blick siehst, was sich zu verfolgen lohnt."
+      }
+    },
+    "asop_order": {
+      "title": {
+        "ht": "",
+        "at": "7. ASOP"
+      },
+      "description": {
+        "ht": "",
+        "at": "Füge die Schiffe, die du besitzt, aus der Liste rechts hinzu. Klicke auf den Stern, um eines zum Favoriten zu machen, und zieh deine Favoriten in die gewünschte Reihenfolge. Ordnen nach legt fest, ob das ASOP-Terminal im Spiel eine Markierung, eine Nummer oder Leerzeichen zeigt. Vorschau im Spiel zeigt dir, wie es aussehen wird."
       }
     },
     "overlay": {
@@ -7787,6 +7885,14 @@
     "blueprint_tracker_about": {
       "ht": "",
       "at": "Verfolgt die Baupläne, die du besitzt."
+    },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "asop_order_about": {
+      "ht": "",
+      "at": "Ordne deine Schiffe am ASOP-Terminal im Spiel und benenne sie um."
     },
     "string_editor": {
       "ht": "",

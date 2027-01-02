@@ -25,14 +25,14 @@ from src.gui.theme import blend, get_title_color, is_light
 from src.models.string_model import is_favoritable_ship
 from src.utils.entry_filter import STATUSES, row_status
 from src.utils.i18n import tr
-from src.utils.ship_sort_prefix import get_order, split_ship_name
+from src.utils.ship_sort_prefix import is_favorite, sorts_as, split_ship_name
 from src.utils.string_groups import (
     IN_DESCRIPTION, PART_DESCRIPTION, best_match_key, found_in, lowered, marked_text, plain_text,
 )
 
-LIST_STAR, LIST_ORDER, LIST_NAME, LIST_DESCRIPTION, LIST_CATEGORY, LIST_STATUS = range(6)
-_HEADER_KEYS = ("strings_tab.col_star", "strings_tab.col_order", "strings_tab.col_name",
-                "strings_tab.col_description", "strings_tab.col_category", "strings_tab.col_status")
+LIST_STAR, LIST_NAME, LIST_DESCRIPTION, LIST_CATEGORY, LIST_STATUS = range(5)
+_HEADER_KEYS = ("strings_tab.col_star", "strings_tab.col_name", "strings_tab.col_description",
+                "strings_tab.col_category", "strings_tab.col_status")
 
 # What the rows are sorted by when no heading is picked.
 SORT_BEST, SORT_NAME, SORT_KEY = "best", "name", "key"
@@ -47,14 +47,15 @@ _DIMMED = .62
 _WORDS_BEFORE = 34
 
 
-def entry_text(entry, favorite_prefix: str) -> str:
+def entry_text(entry, ship_markers: str) -> str:
     """What the game shows for *entry*: the user's own text, or the one under
-    it. A ship's star and sort number have columns of their own, so its name
-    comes without them."""
+    it. A favorite ship has its star, so its name comes without what makes it
+    one (``ship_sort_prefix``)."""
     if not entry.custom_value:
         return entry.original_value
     if is_favoritable_ship(entry):
-        return split_ship_name(entry.custom_value, favorite_prefix)[2] or entry.original_value
+        return split_ship_name(
+            entry.custom_value, ship_markers, entry.original_value)[2] or entry.original_value
     return entry.custom_value
 
 
@@ -65,7 +66,7 @@ class StringListModel(QAbstractTableModel):
         super().__init__(parent)
         self._entries: list = []
         self._groups: list = []
-        self._prefix = "*"
+        self._markers = "*"
         self._rows: list = []                   # the groups that show, in order
         self._row_of: dict = {}                 # a group's row
         self._group_of: dict = {}               # an entry's group
@@ -77,10 +78,14 @@ class StringListModel(QAbstractTableModel):
 
     # -- what it holds -------------------------------------------------------
 
-    def set_source(self, entries: list, groups: list, favorite_prefix: str) -> None:
+    def set_ship_markers(self, markers: str) -> None:
+        """What marks a favorite ship, when another character was picked."""
+        self._markers = markers
+
+    def set_source(self, entries: list, groups: list, ship_markers: str) -> None:
         """Everything there is (after a load). Nothing shows until ``set_rows``."""
         self.beginResetModel()
-        self._entries, self._groups, self._prefix = entries, groups, favorite_prefix
+        self._entries, self._groups, self._markers = entries, groups, ship_markers
         self._group_of, self._borrowers = {}, {}
         for number, group in enumerate(groups):
             for idx in group.indices():
@@ -154,7 +159,7 @@ class StringListModel(QAbstractTableModel):
         self._sorted_again()
 
     def sort(self, column: int, order=Qt.SortOrder.AscendingOrder) -> None:
-        """By a heading. The star and the number put what has one first."""
+        """By a heading. The star puts what has one first."""
         self._column, self._descending = column, order == Qt.SortOrder.DescendingOrder
         self._sorted_again()
 
@@ -189,14 +194,13 @@ class StringListModel(QAbstractTableModel):
         group, main = self._groups[number], self._main(number)
         return best_match_key(
             self._name(number)[0], self._description(number) if words else "", words,
-            group.category, main.key, self._is_favorite(main), self._order(main))
+            group.category, main.key, self._is_favorite(main), sorts_as(main.custom_value))
 
     def _column_key(self, column: int):
         """What a heading sorts by, for a group's number. Rows with the same go
         by name."""
         return {
             LIST_STAR: lambda number: not self._is_favorite(self._main(number)),
-            LIST_ORDER: lambda number: self._order(self._main(number)),
             LIST_NAME: lambda number: self._name(number)[0].lower(),
             LIST_DESCRIPTION: lambda number: self._description(number).lower(),
             LIST_CATEGORY: lambda number: category_label(self._groups[number].category).lower(),
@@ -217,23 +221,20 @@ class StringListModel(QAbstractTableModel):
             own = group.name if group.name is not None else group.short
             named, text, marks = own if own is not None else group.title, "", []
             if named is not None:
-                text, marks = marked_text(entry_text(self._entries[named], self._prefix))
+                text, marks = marked_text(entry_text(self._entries[named], self._markers))
             self._names[number] = (text or self._main(number).key, marks,
                                    bool(text) and own is not None)
         return self._names[number]
 
     def _description(self, number: int) -> str:
         idx = self._groups[number].description
-        return "" if idx is None else plain_text(entry_text(self._entries[idx], self._prefix))
+        return "" if idx is None else plain_text(entry_text(self._entries[idx], self._markers))
 
     def _status(self, number: int) -> str:
         return row_status([self._entries[idx] for idx in self._groups[number].indices()])
 
     def _is_favorite(self, entry) -> bool:
-        return is_favoritable_ship(entry) and split_ship_name(entry.custom_value, self._prefix)[0]
-
-    def _order(self, entry) -> str:
-        return get_order(entry.custom_value, self._prefix) if is_favoritable_ship(entry) else ""
+        return is_favoritable_ship(entry) and is_favorite(entry, self._markers)
 
     def _around_the_find(self, text: str) -> str:
         """*text* from a little before the first word searched for, when that is
@@ -260,7 +261,7 @@ class StringListModel(QAbstractTableModel):
             return None
         if role == Qt.ItemDataRole.DisplayRole:
             return tr(_HEADER_KEYS[section])
-        if role == Qt.ItemDataRole.TextAlignmentRole and section not in (LIST_STAR, LIST_ORDER):
+        if role == Qt.ItemDataRole.TextAlignmentRole and section != LIST_STAR:
             return int(Qt.AlignmentFlag.AlignLeft | Qt.AlignmentFlag.AlignVCenter)
         return None
 
@@ -272,7 +273,7 @@ class StringListModel(QAbstractTableModel):
             return self._text(number, column)
         if role == MARKS_ROLE:
             return self._name(number)[1] if column == LIST_NAME else []
-        if role == Qt.ItemDataRole.TextAlignmentRole and column in (LIST_STAR, LIST_ORDER):
+        if role == Qt.ItemDataRole.TextAlignmentRole and column == LIST_STAR:
             return int(Qt.AlignmentFlag.AlignCenter)
         if role == Qt.ItemDataRole.ForegroundRole:
             if column == LIST_STATUS:
@@ -295,8 +296,6 @@ class StringListModel(QAbstractTableModel):
             if not is_favoritable_ship(main):
                 return ""
             return STAR_ON if self._is_favorite(main) else STAR_OFF
-        if column == LIST_ORDER:
-            return self._order(main)
         if column == LIST_NAME:
             return self._name(number)[0]
         if column == LIST_DESCRIPTION:
@@ -312,8 +311,6 @@ class StringListModel(QAbstractTableModel):
         if column == LIST_STAR and is_favoritable_ship(main):
             return tr("strings_tab.tip_favorite_remove" if self._is_favorite(main)
                       else "strings_tab.tip_favorite_add")
-        if column == LIST_ORDER and is_favoritable_ship(main):
-            return tr("strings_tab.tip_sort_order")
         return None
 
     def part_for_cell(self, index) -> str:
@@ -427,10 +424,9 @@ class StringListView(QTableView):
         self.fit_columns()
 
     def show_columns(self, ships: bool, category: bool) -> None:
-        """The star and the sort number while *ships* show, and the category
-        while there is more than one."""
+        """The star while *ships* show, and the category while there is more
+        than one."""
         self.setColumnHidden(LIST_STAR, not ships)
-        self.setColumnHidden(LIST_ORDER, not ships)
         self.setColumnHidden(LIST_CATEGORY, not category)
         self._place_name()
 
@@ -438,7 +434,6 @@ class StringListView(QTableView):
         """The narrow columns as wide as the longest text they can show, in
         this language."""
         self.setColumnWidth(LIST_STAR, 34)
-        self.setColumnWidth(LIST_ORDER, 34)
         for column, texts in ((LIST_STATUS, map(status_label, STATUSES)),
                               (LIST_CATEGORY, map(category_label, categories))):
             heading = self.model().headerData(column, Qt.Orientation.Horizontal)

@@ -2,10 +2,10 @@
 
 One page since 4.0.1: on top a bar that says how the enhancements stand, with
 one button for the next step there is. Under it every enhancement with its
-switch, and then the missions' settings, their titles, the Tag Builder and the
-favorites, each in a section that folds away. Closed, its line shows what is
-set, as the game will (``src/utils/enhancement_preview.py``). A dot marks what
-waits for the next generation, beside the setting and on its section's line.
+switch, and then the missions' settings, their titles and the Tag Builder, each
+in a section that folds away. Closed, its line shows what is set, as the game
+will (``src/utils/enhancement_preview.py``). A dot marks what waits for the next
+generation, beside the setting and on its section's line.
 """
 import logging
 import re
@@ -13,7 +13,7 @@ import re
 from PyQt6.QtCore import Qt, pyqtSignal
 from PyQt6.QtGui import QIcon, QPalette
 from PyQt6.QtWidgets import (
-    QApplication, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit, QMessageBox,
+    QApplication, QCheckBox, QComboBox, QFrame, QHBoxLayout, QLabel, QLineEdit,
     QPushButton, QScrollArea, QSizePolicy, QStackedWidget, QVBoxLayout, QWidget,
 )
 
@@ -22,14 +22,13 @@ from src.gui.enhancements_widgets import (
     ShortenedLabel, TitledBox, WideButton, Words, WrappingCheckBox, lay_out_now, renew_sizes,
 )
 from src.gui.tab_pieces import (
-    BUSY, BUTTON_GAP, GOOD, IDLE, WAITING, RowPicker, StatusCard, path_pixmap, style_card_button,
+    BUSY, GOOD, IDLE, WAITING, RowPicker, StatusCard, path_pixmap, style_card_button,
     style_field, wrapped_tip,
 )
 from src.gui.tag_mapping_dialog import TagMappingDialog
-from src.gui.theme import get_title_color, host_in_scroll_area, needs_apply_style
+from src.gui.theme import get_title_color, host_in_scroll_area
 from src.utils.enhancement_preview import (
-    FAVORITES, HAUL_REP, HAUL_TRACK, dim, haul_title, starred_ship, stock_haul_title, tag_of,
-    tagged_name,
+    HAUL_REP, HAUL_TRACK, dim, haul_title, stock_haul_title, tag_of, tagged_name,
 )
 from src.utils.i18n import tr
 from src.utils.settings import AppSettings
@@ -40,7 +39,6 @@ from src.utils.tag_builder import (
     SIZE_ABBREV_BY_WORD, STYLES_BY_KIND, TITLE_SEPARATORS, USAGE_MAX_CODES_CHOICES, TagConfig,
     default_config, enclosings_for,
 )
-from src.utils.user_ini_manager import write_user_ini_text
 
 # All cargo-size words, for the single "Shorten cargo sizes" master toggle.
 _ALL_SIZE_WORDS: frozenset[str] = frozenset(SIZE_ABBREV_BY_WORD)
@@ -252,17 +250,12 @@ class _Page(QWidget):
 
 
 class EnhancementsTab(_Texts, QWidget):
-    """Tab for optional enhancements: localization enhancements and ship favorites."""
+    """Tab for optional enhancements of the game's text."""
 
     merge_requested = pyqtSignal()
     enhancements_pipeline_requested = pyqtSignal()   # extract DataForge if needed, then generate
     # The bar's Apply Enhancements, which is the toolbar's.
     apply_requested = pyqtSignal()
-    # (old_prefix, new_prefix) — the favourite sort prefix changed. MainWindow
-    # re-prefixes in-memory favourites to match the migrated user.ini before
-    # reloading, so the reload's pending-edit snapshot doesn't clobber the new
-    # prefix back to the old one (#140).
-    favorite_prefix_changed = pyqtSignal(str, str)
     # A category tick changed: True while the ticks on screen differ from
     # the saved set (#532). MainWindow keeps Apply Enhancements red for a
     # pending tick, since Apply saves it first.
@@ -273,7 +266,6 @@ class EnhancementsTab(_Texts, QWidget):
 
     def __init__(self):
         super().__init__()
-        self._loaded_prefix = AppSettings.get_favorite_prefix()
         # Two of the reasons to generate, see _needs_generating: the set on
         # disk is not current or something outside this tab changed, and the
         # tags are not those the set was generated with.
@@ -284,7 +276,6 @@ class EnhancementsTab(_Texts, QWidget):
         # (_set_due).
         self._restored_categories: set = set()
         self._tag_dirty = False
-        self._prefix_dirty = False
         # What the set was generated with, which names what changed since. A set
         # from before 4.0.1 does not say: then what was saved when the tab
         # first looked at it.
@@ -334,7 +325,7 @@ class EnhancementsTab(_Texts, QWidget):
         # The categories fold as the sections do, but start open.
         categories = self._build_enhancements_group()
         self._sections = (self._build_missions_section(), self._build_titles_section(),
-                          self._build_tag_builder_section(), self._build_favorites_section())
+                          self._build_tag_builder_section())
         for section in (categories, *self._sections):
             section.opened.connect(lambda s=section: self._bring_into_view(s))
             parts.addWidget(section)
@@ -399,7 +390,6 @@ class EnhancementsTab(_Texts, QWidget):
                 widget.refresh_styles()
         for field in (*self._header_inputs.values(), self._rep_xp_label_input):
             style_field(field)
-        self._star.setPixmap(path_pixmap(ICONS[FAVORITES](), get_title_color()))
         self._sync_switches()
         self._show_bar()
 
@@ -1394,12 +1384,10 @@ class EnhancementsTab(_Texts, QWidget):
         try:
             for cat, page in self._tag_builder_pages.items():
                 page.apply_config(AppSettings.get_tag_config(cat))
-            self._loaded_prefix = AppSettings.get_favorite_prefix()
             for show, saved in self._settings_shown:
                 show(saved())
         finally:
             self._reloading = False
-        self._mark_prefix_dirty()
         # #363: nothing is *unsaved* now, but an import that changes the tag
         # config leaves the generated INIs built from the pre-import one.
         self.refresh_tag_builder_dirty_state()
@@ -1427,98 +1415,6 @@ class EnhancementsTab(_Texts, QWidget):
             if kind != MISSION_TITLES:
                 page.reset_to_defaults()
 
-    # ── Favorites ─────────────────────────────────────────────────────────────
-
-    def _build_favorites_section(self) -> Section:
-        section = self._favorites_group = Section()
-        self._put(section.setTitle, "enhancements.favorites_group")
-        self._star, desc = QLabel(), Words()
-        self._put(desc.setText, "enhancements.favorites_desc")
-        combo = self.favorite_prefix_combo = RowPicker()
-        self._put_tip("enhancements.favorite_prefix_tooltip", combo)
-        combo.addItem("  (space)", userData=" ")
-        for code in range(33, 65):
-            combo.addItem(chr(code), userData=chr(code))
-        self._keep(lambda prefix: combo.setCurrentIndex(max(combo.findData(prefix), 0)),
-                   AppSettings.get_favorite_prefix)
-        combo.currentIndexChanged.connect(self._on_prefix_picked)
-        combo.view().setMinimumWidth(combo.sizeHint().width() + 20)
-        self._apply_prefix_btn = WideButton(BUTTON_WIDTH)
-        self._put(self._apply_prefix_btn.setText, "enhancements.apply_btn")
-        self._apply_prefix_btn.clicked.connect(self._apply_favorite_prefix)
-        self._set_prefix_btn_dirty(False)
-        line = QHBoxLayout()
-        line.setSpacing(GAP)
-        for widget in (self._star, desc, self._label("enhancements.sort_prefix_label"), combo,
-                       self._apply_prefix_btn):
-            line.addWidget(widget, int(widget is desc))
-        section.rows.addLayout(line)
-        return section
-
-    def _set_prefix_btn_dirty(self, dirty: bool) -> None:
-        """Single chokepoint for the button's enabled state, tooltip, and
-        text color so none of the three can drift apart. Resolved via tr() here
-        so they always reflect the active language."""
-        self._prefix_dirty = dirty
-        self._apply_prefix_btn.setEnabled(dirty)
-        self._apply_prefix_btn.setToolTip(
-            tr("enhancements.prefix_enabled_tooltip") if dirty
-            else tr("enhancements.prefix_disabled_tooltip")
-        )
-        self._apply_prefix_btn.setStyleSheet(
-            f"QPushButton {{ padding: 3px {BUTTON_GAP}px; }}"
-            + (needs_apply_style() if dirty else ""))
-
-    def _mark_prefix_dirty(self) -> None:
-        """Recompute dirty state whenever the prefix combo selection
-        changes — dirty only when it actually differs from what's saved."""
-        self._set_prefix_btn_dirty(self.favorite_prefix_combo.currentData() != self._loaded_prefix)
-
-    def _on_prefix_picked(self) -> None:
-        if not self._reloading:
-            self._mark_prefix_dirty()
-
-    def _apply_favorite_prefix(self):
-        new_prefix = self.favorite_prefix_combo.currentData()
-        if not new_prefix:
-            return
-
-        old_prefix = self._loaded_prefix
-
-        if new_prefix != old_prefix:
-            overrides_path = AppSettings.get_user_ini_path()
-            if overrides_path.exists():
-                try:
-                    lines = overrides_path.read_text(encoding="utf-8").splitlines()
-                    updated = []
-                    migrated = 0
-                    for line in lines:
-                        if "=" in line:
-                            key, _, value = line.partition("=")
-                            if value.startswith(old_prefix):
-                                value = new_prefix + value[len(old_prefix):]
-                                migrated += 1
-                            updated.append(f"{key}={value}")
-                        else:
-                            updated.append(line)
-                    # In one step, as every user.ini write is, so a failed
-                    # write keeps the old file (#531).
-                    write_user_ini_text(overrides_path, "\n".join(updated))
-                    logger.info(f"Migrated {migrated} favorites from '{old_prefix}' to '{new_prefix}'")
-                except Exception as e:
-                    logger.exception(f"Failed to migrate favorites: {e}")
-                    QMessageBox.critical(self, tr("dialogs.error_title"), f"Failed to update favorites: {e}")
-                    return
-
-        AppSettings.set_favorite_prefix(new_prefix)
-        self._loaded_prefix = new_prefix
-        self._set_prefix_btn_dirty(False)
-        self._show_previews()
-        # Hand the old/new prefix to MainWindow so it can re-prefix in-memory
-        # favourites before the reload (see signal doc). Emitting merge_requested
-        # alone would let the pending-edit snapshot restore the old prefix.
-        self.favorite_prefix_changed.emit(old_prefix, new_prefix)
-
     # ── The previews ──────────────────────────────────────────────────────────
 
     def _show_previews(self) -> None:
@@ -1539,7 +1435,6 @@ class EnhancementsTab(_Texts, QWidget):
             tagged_name(kind, self._tag_builder_pages[kind].config) for kind in KINDS
             if WRITTEN_WITH[kind] in ticked
             and tag_of(kind, self._tag_builder_pages[kind].config)))
-        self._favorites_group.set_summary(starred_ship(self._loaded_prefix))
 
     def _rep_tag(self) -> str:
         """What the Rep Tag says on the sample haul, "" while it is off."""
@@ -1556,7 +1451,6 @@ class EnhancementsTab(_Texts, QWidget):
         super().retranslate_ui()
         for page in self._tag_builder_pages.values():
             page.retranslate_ui()
-        self._set_prefix_btn_dirty(self._prefix_dirty)
         self._show_bar()
         renew_sizes(self._settings)
 

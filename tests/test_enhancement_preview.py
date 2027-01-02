@@ -19,7 +19,7 @@ import pytest
 
 from src.parser.ini_parser import parse_ini_file
 from src.utils.enhancement_preview import (
-    HAUL_ENDS, MARKUP, TAG_NAMES, TAG_VALUES, haul_title, plain, starred_ship, stock_haul_title,
+    HAUL_ENDS, MARKUP, TAG_NAMES, TAG_VALUES, haul_title, plain, stock_haul_title,
     tag_of, tagged_name,
 )
 from src.utils.tag_builder import SHORTEN_PHRASE_OPTIONS, default_config, render_tag
@@ -171,7 +171,3 @@ class TestATaggedName:
         assert tag.startswith("<EM4>[CF")
         shown = re.sub("</?DIM>", "", tagged_name("commodities", config))
         assert shown == gen._place_commodity_tag(TAG_NAMES["commodities"], tag, config)
-
-
-def test_a_starred_ship():
-    assert starred_ship("!") == "!<DIM>Anvil F8C Lightning</DIM>"

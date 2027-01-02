@@ -152,7 +152,7 @@ class _RealWindow:
         self._applied_check_rerun_pending = False
         self._initial_load_done = True
         self._session_has_unapplied_edit = True
-        self.enhancements_tab = _NoTickPending()
+        self.enhancements_tab = self.asop_order_tab = _NoTickPending()
         self.dirty_calls = []
         self.dirty_threads = []
 

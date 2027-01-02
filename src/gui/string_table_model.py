@@ -18,7 +18,7 @@ from src.models.string_model import StringEntry, is_favoritable_ship
 from src.parser.ini_parser import status_without_override
 from src.utils.i18n import tr
 from src.utils.owned_items import normalize_item_name
-from src.utils.ship_sort_prefix import get_order, set_order
+from src.utils.ship_sort_prefix import is_favorite
 
 _OWNED_GOLD = QColor("#FFD700")
 _OWNED_GREY = QColor("#666666")
@@ -31,11 +31,10 @@ COL_KEY = 1
 COL_DEFAULT = 2
 COL_CURRENT = 3
 COL_STAR = 4
-COL_ORDER = 5
-COL_CUSTOM = 6
-COL_STATUS = 7
-COL_OWNED = 8   # #157: "owned blueprint" star, shown on craftable-blueprint item rows
-NUM_COLUMNS = 9
+COL_CUSTOM = 5
+COL_STATUS = 6
+COL_OWNED = 7   # #157: "owned blueprint" star, shown on craftable-blueprint item rows
+NUM_COLUMNS = 8
 
 _HEADER_KEYS = [
     "strings_tab.col_category",
@@ -43,7 +42,6 @@ _HEADER_KEYS = [
     "strings_tab.col_default_value",
     "strings_tab.col_current_value",
     "strings_tab.col_star",
-    "strings_tab.col_order",
     "strings_tab.col_custom_value",
     "strings_tab.col_status",
     "strings_tab.col_owned",
@@ -193,7 +191,7 @@ def _group_sort_key(key: str) -> tuple[str, int]:
 # ---------------------------------------------------------------------------
 # Column key-function factories for sort()
 # ---------------------------------------------------------------------------
-def _make_sort_key(entries, default_values, sort_keys, col, grouped, favorite_prefix,
+def _make_sort_key(entries, default_values, sort_keys, col, grouped, ship_markers,
                    owned_items=None, bp_item_names=None, enclosings=None):
     """Return a key function for sorted() given the column and grouped-sort state.
 
@@ -232,29 +230,15 @@ def _make_sort_key(entries, default_values, sort_keys, col, grouped, favorite_pr
             return (0 if is_owned else 1, e.key.lower())
         return owned_key
     if col == COL_STAR:
-        # Favorite = Ship with the configured prefix on its custom_value.
+        # Favorite = Ship with something in front of its name to put it first.
         # Primary key 0 for favorites, 1 for non-favorites → ascending puts
         # favorites at top. Tie-break by entry key so ordering within each
         # group is stable.
         def fav_key(idx):
             e = entries[idx]
-            is_fav = is_favoritable_ship(e) and e.custom_value.startswith(
-                favorite_prefix
-            )
+            is_fav = is_favoritable_ship(e) and is_favorite(e, ship_markers)
             return (0 if is_fav else 1, e.key.lower())
         return fav_key
-    if col == COL_ORDER:
-        # Sort order = the two-digit token on a Ship's custom_value. Assigned
-        # ships first (ascending by number), unassigned/non-ships after;
-        # tie-break by key so ordering within each group is stable.
-        def order_key(idx):
-            e = entries[idx]
-            order = (
-                get_order(e.custom_value, favorite_prefix)
-                if is_favoritable_ship(e) else ""
-            )
-            return (0 if order else 1, order, e.key.lower())
-        return order_key
     # unknown — fall back to key
     return lambda idx: entries[idx].key.lower()
 
@@ -284,7 +268,7 @@ class StringTableModel(QAbstractTableModel):
         self._default_values: dict[str, str] = {}
         self._filtered_indices: list[int] = []
         self._reverse_index: dict[int, int] = {}  # entry_idx → model row
-        self._favorite_prefix: str = "*"
+        self._ship_markers: str = "*"
         self._sort_keys: list[tuple[str, int]] = []  # pre-computed per entry
         self._grouped_sort: bool = False
         self._sort_column: int = COL_KEY
@@ -311,7 +295,7 @@ class StringTableModel(QAbstractTableModel):
         self,
         entries: list[StringEntry],
         default_values: dict[str, str],
-        favorite_prefix: str,
+        ship_markers: str,
         sort_keys: list[tuple[str, int]] | None = None,
     ) -> None:
         """Replace the entire dataset (called after file loading).
@@ -323,7 +307,7 @@ class StringTableModel(QAbstractTableModel):
         self.beginResetModel()
         self._entries = entries
         self._default_values = default_values
-        self._favorite_prefix = favorite_prefix
+        self._ship_markers = ship_markers
         self._filtered_indices = list(range(len(entries)))
         self._sort_keys = sort_keys if sort_keys is not None else [_group_sort_key(e.key) for e in entries]
         self._rebuild_reverse_index()
@@ -339,9 +323,11 @@ class StringTableModel(QAbstractTableModel):
         finally:
             self.layoutChanged.emit()
 
-    def refresh_favorite_prefix(self, prefix: str) -> None:
+    def set_ship_markers(self, markers: str) -> None:
+        if markers == self._ship_markers:
+            return                      # a reset would lose the table's place
         self.beginResetModel()
-        self._favorite_prefix = prefix
+        self._ship_markers = markers
         self.endResetModel()
 
     def set_grouped_sort(self, enabled: bool) -> None:
@@ -446,11 +432,6 @@ class StringTableModel(QAbstractTableModel):
             entry = self.entry_for_row(index.row())
             if entry is not None and not is_favoritable_ship(entry):
                 return Qt.ItemFlag.ItemIsEnabled  # not selectable
-        if col == COL_ORDER:
-            entry = self.entry_for_row(index.row())
-            if entry is not None and is_favoritable_ship(entry):
-                return base | Qt.ItemFlag.ItemIsEditable
-            return Qt.ItemFlag.ItemIsEnabled  # non-name rows: shown, not editable
         if col == COL_OWNED:
             # Read-only indicator: ownership is managed by the Blueprints
             # shuttle on the Enhancements tab, so the cell is never selectable
@@ -467,7 +448,7 @@ class StringTableModel(QAbstractTableModel):
         entry = self.entry_for_row(row)
         if entry is None:
             return None
-        prefix = self._favorite_prefix
+        markers = self._ship_markers
 
         # -- display text ---------------------------------------------------
         if role == Qt.ItemDataRole.DisplayRole:
@@ -482,11 +463,7 @@ class StringTableModel(QAbstractTableModel):
             if col == COL_STAR:
                 if not is_favoritable_ship(entry):
                     return ""
-                return STAR_ON if entry.custom_value.startswith(prefix) else STAR_OFF
-            if col == COL_ORDER:
-                if not is_favoritable_ship(entry):
-                    return ""
-                return get_order(entry.custom_value, prefix)
+                return STAR_ON if is_favorite(entry, markers) else STAR_OFF
             if col == COL_CUSTOM:
                 return entry.custom_value
             if col == COL_STATUS:
@@ -501,8 +478,6 @@ class StringTableModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.EditRole:
             if col == COL_CUSTOM:
                 return entry.custom_value
-            if col == COL_ORDER:
-                return get_order(entry.custom_value, prefix)
             return None
 
         # -- entry index (replaces old UserRole on col-0 trick) -------------
@@ -513,13 +488,9 @@ class StringTableModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.ToolTipRole:
             if col == COL_STAR:
                 if is_favoritable_ship(entry):
-                    if entry.custom_value.startswith(prefix):
+                    if is_favorite(entry, markers):
                         return tr("strings_tab.tip_favorite_remove")
                     return tr("strings_tab.tip_favorite_add")
-                return None
-            if col == COL_ORDER:
-                if is_favoritable_ship(entry):
-                    return tr("strings_tab.tip_sort_order")
                 return None
             if col == COL_OWNED:
                 if self._is_bp_item(entry):
@@ -532,7 +503,7 @@ class StringTableModel(QAbstractTableModel):
         # -- foreground colour ----------------------------------------------
         if role == Qt.ItemDataRole.ForegroundRole:
             if col == COL_STAR and is_favoritable_ship(entry):
-                return star_color(entry.custom_value.startswith(prefix))
+                return star_color(is_favorite(entry, markers))
             if col == COL_OWNED and self._is_bp_item(entry):
                 return _OWNED_GOLD if self._owned_name(entry) in self._owned_items else _OWNED_GREY
             if col == COL_STATUS:
@@ -541,59 +512,42 @@ class StringTableModel(QAbstractTableModel):
 
         # -- background colour (favorite rows) ------------------------------
         if role == Qt.ItemDataRole.BackgroundRole:
-            if is_favoritable_ship(entry) and entry.custom_value.startswith(prefix):
+            if is_favoritable_ship(entry) and is_favorite(entry, markers):
                 return self._fav_bg
             return None
 
         # -- alignment ------------------------------------------------------
         if role == Qt.ItemDataRole.TextAlignmentRole:
-            if col in (COL_STAR, COL_ORDER, COL_OWNED):
+            if col in (COL_STAR, COL_OWNED):
                 return int(Qt.AlignmentFlag.AlignCenter)
             return None
 
         return None
 
     def setData(self, index: QModelIndex, value, role=Qt.ItemDataRole.EditRole) -> bool:
-        """Handle inline editing of the Custom Value and Sort Order columns."""
+        """Handle inline editing of the Custom Value column."""
         if not index.isValid() or role != Qt.ItemDataRole.EditRole:
             return False
         col = index.column()
-        if col not in (COL_CUSTOM, COL_ORDER):
+        if col != COL_CUSTOM:
             return False
 
         entry = self.entry_for_row(index.row())
         if entry is None:
             return False
 
-        if col == COL_CUSTOM:
-            new_text = str(value)
-            if new_text == entry.custom_value:
-                return False
-            entry.custom_value = new_text
-            if not new_text:
-                # An emptied cell clears the override: the row reads as a
-                # load would show it (#531).
-                entry.status = status_without_override(entry, self._default_values)
-            else:
-                entry.status = "Modified" if new_text != entry.original_value else "Unmodified"
-        else:  # COL_ORDER: only ship name rows are editable here (enforced by flags()).
-            if not is_favoritable_ship(entry):
-                return False
-            new_custom = set_order(
-                entry.custom_value,
-                entry.original_value,
-                self._favorite_prefix,
-                str(value),
-            )
-            if new_custom == entry.custom_value:
-                return False
-            entry.custom_value = new_custom
-            # set_order collapses to "" when nothing distinguishes it from
-            # stock, so a non-empty value always means Modified.
-            entry.status = ("Modified" if entry.custom_value
-                            else status_without_override(entry, self._default_values))
+        new_text = str(value)
+        if new_text == entry.custom_value:
+            return False
+        entry.custom_value = new_text
+        if not new_text:
+            # An emptied cell clears the override: the row reads as a
+            # load would show it (#531).
+            entry.status = status_without_override(entry, self._default_values)
+        else:
+            entry.status = "Modified" if new_text != entry.original_value else "Unmodified"
 
-        # Notify view that star, order, custom value, and status columns changed
+        # Notify view that star, custom value, and status columns changed
         left = self.index(index.row(), COL_STAR)
         right = self.index(index.row(), COL_STATUS)
         self.dataChanged.emit(left, right)
@@ -625,7 +579,7 @@ class StringTableModel(QAbstractTableModel):
             return
         key_fn = _make_sort_key(
             self._entries, self._default_values, self._sort_keys,
-            self._sort_column, self._grouped_sort, self._favorite_prefix,
+            self._sort_column, self._grouped_sort, self._ship_markers,
             self._owned_items, self._bp_item_names, self._enclosings,
         )
         reverse = self._sort_order == Qt.SortOrder.DescendingOrder

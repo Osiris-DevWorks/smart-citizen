@@ -26,28 +26,27 @@
       "preferred_side": "right"
     },
     {
-      "id": "enh_favorites",
-      "title": "4. Enhancements: Favorites",
-      "description": "Pick the prefix character prepended to favorited ship names so they sort to the top of the in-game ASOP terminal. Default is *.",
-      "preferred_side": "right"
-    },
-    {
       "id": "enh_mission_labels",
-      "title": "5. Enhancements: Mission Labels",
+      "title": "4. Enhancements: Mission Labels",
       "description": "Customize the section headers (MISSION DETAILS / POTENTIAL BLUEPRINTS / ITEM REWARDS / BLUEPRINT DATA), the XP label shown on missions without a specific reputation rank (default Rep), and the emphasis tag (EM3 = underline, EM4 = color) for headers.",
       "preferred_side": "above"
     },
     {
       "id": "enh_tag_builder",
-      "title": "6. Enhancements: Tag Builder",
+      "title": "5. Enhancements: Tag Builder",
       "description": "Build the bracketed name tags added to components, missiles, ship weapons, commodities, and armor. Reorder elements with ▲/▼, untick to exclude, change abbreviation length, pick separator and brackets, or place the tag after the name instead of before.",
       "preferred_side": "above"
     },
     {
       "id": "blueprint_tracker",
-      "title": "7. Blueprint Tracker",
+      "title": "6. Blueprint Tracker",
       "description": "Mark the blueprints you own. Search the left list by name or mission, or narrow it by component Type, Class, Size, and Grade, then use the arrows to move items to your owned list. Owned blueprints get an [Owned] tag wherever they show up in a mission's potential rewards, so you can tell at a glance what's worth chasing.",
       "preferred_side": "above"
+    },
+    {
+      "id": "asop_order",
+      "title": "7. ASOP",
+      "description": "Add the ships you own from the list on the right. Click the star to make one a favorite, then drag your favorites into the order you want. Order by picks if the in-game ASOP terminal shows a marker, a number or spaces. In-game Preview shows you how it will look."
     },
     {
       "id": "overlay",

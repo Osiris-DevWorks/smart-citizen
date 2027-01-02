@@ -92,6 +92,10 @@
       "ht": "",
       "at": "Rastreador de blueprints"
     },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
     "log": {
       "ht": "Registro",
       "at": ""
@@ -374,7 +378,7 @@
     },
     "ship_vehicle_names_only_tooltip": {
       "ht": "",
-      "at": "Mostrar solo las filas de nombres de naves y vehículos, ocultando todo lo demás, incluidas las descripciones de naves y todas las demás categorías. Deja exactamente las filas a las que se aplican los favoritos y el orden de clasificación ASOP."
+      "at": "Mostrar solo las filas de nombres de naves y vehículos, ocultando todo lo demás, incluidas las descripciones de naves y todas las demás categorías. Deja exactamente las filas a las que se aplican los favoritos."
     },
     "favorites_only": {
       "ht": "★ Solo favoritos",
@@ -410,7 +414,7 @@
     },
     "favorites_only_tooltip": {
       "ht": "",
-      "at": "Mostrar solo las filas marcadas como favoritas. Los favoritos reciben un prefijo configurable delante de su nombre para que aparezcan en la parte superior de la lista dentro del juego."
+      "at": "Mostrar solo las filas marcadas como favoritas. Los favoritos aparecen en la parte superior de la lista dentro del juego."
     },
     "bp_titles_only_tooltip": {
       "ht": "",
@@ -453,10 +457,6 @@
     "col_star": {
       "ht": "★",
       "at": ""
-    },
-    "col_order": {
-      "ht": "",
-      "at": "#"
     },
     "col_custom_value": {
       "ht": "Valor personalizado",
@@ -625,10 +625,6 @@
     "tip_favorite_add": {
       "ht": "",
       "at": "Haz clic para marcarlo como favorito"
-    },
-    "tip_sort_order": {
-      "ht": "",
-      "at": "Orden: haz clic para elegir un número para el orden del ASOP"
     },
     "tip_owned": {
       "ht": "",
@@ -1434,18 +1430,6 @@
       "ht": "",
       "at": "Aplicar al juego al terminar"
     },
-    "favorites_group": {
-      "ht": "Favoritos",
-      "at": ""
-    },
-    "favorites_desc": {
-      "ht": "Se antepone un prefijo configurable a los nombres de naves marcadas como favoritas en la lista generada para que aparezcan arriba en la selección de naves del juego.",
-      "at": ""
-    },
-    "sort_prefix_label": {
-      "ht": "Prefijo de ordenación:",
-      "at": ""
-    },
     "tag_builder_group": {
       "ht": "Generador de etiquetas",
       "at": ""
@@ -1602,10 +1586,6 @@
       "ht": "",
       "at": "Ya actualizado — nada que afecte a la salida generada (categorías, campos de misión, opciones de estadísticas/nombres, Generador de etiquetas) ha cambiado desde la última ejecución."
     },
-    "favorite_prefix_tooltip": {
-      "ht": "",
-      "at": "Carácter que se antepone a los nombres de las naves favoritas para que aparezcan en la parte superior de la lista de naves en el juego. Haz clic en Aplicar después de cambiarlo para actualizar todos los favoritos existentes."
-    },
     "rep_xp_label_tooltip": {
       "ht": "",
       "at": "Etiqueta para misiones sin nombre de rango (p. ej. 'Rep: +100 XP')"
@@ -1613,14 +1593,6 @@
     "header_em_tooltip": {
       "ht": "",
       "at": "Estilo de los encabezados de sección: Subrayado (EM3) o Texto azul (EM4)"
-    },
-    "prefix_enabled_tooltip": {
-      "ht": "",
-      "at": "Guardar el prefijo seleccionado y actualizar todos los favoritos existentes para usarlo"
-    },
-    "prefix_disabled_tooltip": {
-      "ht": "",
-      "at": "Ya aplicado — el prefijo seleccionado coincide con tus favoritos actuales."
     },
     "annotate_mission_descs_tooltip": {
       "ht": "",
@@ -2175,6 +2147,132 @@
     "hide_added_btn": {
       "ht": "",
       "at": "Ocultar blueprints añadidos"
+    }
+  },
+  "asop_order": {
+    "apply_line": {
+      "ht": "",
+      "at": "No se escribe nada en el juego hasta que hagas clic en Aplicar mejoras."
+    },
+    "order_label": {
+      "ht": "",
+      "at": "Ordenar por:"
+    },
+    "style_marker": {
+      "ht": "",
+      "at": "Marcador"
+    },
+    "style_number": {
+      "ht": "",
+      "at": "Número"
+    },
+    "style_spaces": {
+      "ht": "",
+      "at": "Espacios"
+    },
+    "tip_top": {
+      "ht": "",
+      "at": "Marca una nave como favorita para ponerla al principio del terminal ASOP del juego."
+    },
+    "tip_marker": {
+      "ht": "",
+      "at": "{marker} pone un carácter como * delante del nombre. Las favoritas van de la A a la Z."
+    },
+    "tip_number": {
+      "ht": "",
+      "at": "{number} pone 01-, 02- y así sucesivamente delante del nombre, en el orden en que las arrastres."
+    },
+    "tip_spaces": {
+      "ht": "",
+      "at": "{spaces} pone espacios delante del nombre, en el orden en que las arrastres, para que no se vea ningún marcador."
+    },
+    "tip_everywhere": {
+      "ht": "",
+      "at": "El nombre de la nave cambia en todo el juego, para cada nave de ese modelo que veas."
+    },
+    "preview_btn": {
+      "ht": "",
+      "at": "Vista previa en el juego"
+    },
+    "head_vehicle": {
+      "ht": "",
+      "at": "VEHÍCULO"
+    },
+    "head_favorite": {
+      "ht": "",
+      "at": "FAVORITA"
+    },
+    "head_actions": {
+      "ht": "",
+      "at": "ACCIONES"
+    },
+    "favorites_head": {
+      "ht": "",
+      "at": "Favoritas ({count})"
+    },
+    "others_head": {
+      "ht": "",
+      "at": "Otras naves, de la A a la Z ({count})"
+    },
+    "empty": {
+      "ht": "",
+      "at": "Añade las naves que tienes desde la lista de la derecha."
+    },
+    "search_placeholder": {
+      "ht": "",
+      "at": "Buscar naves"
+    },
+    "nothing_found": {
+      "ht": "",
+      "at": "Ninguna nave coincide con tu búsqueda."
+    },
+    "removed": {
+      "ht": "",
+      "at": "{ship} quitada"
+    },
+    "add_tooltip": {
+      "ht": "",
+      "at": "Añadir a tus naves"
+    },
+    "rename_note": {
+      "ht": "",
+      "at": "El nombre cambia en todo el juego, para cada nave de este modelo. Si tienes dos, las dos llevan este nombre."
+    },
+    "terminal_title": {
+      "ht": "",
+      "at": "Gestor de flota"
+    },
+    "terminal_vehicle": {
+      "ht": "",
+      "at": "Vehículo"
+    },
+    "terminal_location": {
+      "ht": "",
+      "at": "Ubicación"
+    },
+    "terminal_info": {
+      "ht": "",
+      "at": "Información"
+    },
+    "terminal_status": {
+      "ht": "",
+      "at": "Estado"
+    },
+    "terminal_focus": {
+      "ht": "",
+      "at": "Función"
+    },
+    "terminal_cargo": {
+      "ht": "",
+      "at": "Carga"
+    },
+    "terminal_crew": {
+      "ht": "",
+      "at": "Tripulación"
+    },
+    "terminal_actions": {
+      "ht": "",
+      "at": "Acciones"
     }
   },
   "log": {
@@ -3660,20 +3758,10 @@
         "at": "Elige qué categorías de mejoras se ejecutan al Generar: Ships, Ship Items, Gear, Missions, Commodities, Journal, Medical Consumables. Ship Items incluye componentes, armas de nave y misiles; Gear incluye armas FPS y etiquetas de armadura. Cada categoría se activa o desactiva por separado."
       }
     },
-    "enh_favorites": {
-      "title": {
-        "ht": "",
-        "at": "4. Mejoras: Favoritos"
-      },
-      "description": {
-        "ht": "",
-        "at": "Elige el carácter de prefijo que se antepone a los nombres de naves favoritas para que aparezcan al principio de la terminal ASOP del juego. Por defecto es *."
-      }
-    },
     "enh_mission_labels": {
       "title": {
         "ht": "",
-        "at": "5. Mejoras: Etiquetas de misión"
+        "at": "4. Mejoras: Etiquetas de misión"
       },
       "description": {
         "ht": "",
@@ -3683,7 +3771,7 @@
     "enh_tag_builder": {
       "title": {
         "ht": "",
-        "at": "6. Mejoras: Constructor de etiquetas"
+        "at": "5. Mejoras: Constructor de etiquetas"
       },
       "description": {
         "ht": "",
@@ -3693,11 +3781,21 @@
     "blueprint_tracker": {
       "title": {
         "ht": "",
-        "at": "7. Rastreador de blueprints"
+        "at": "6. Rastreador de blueprints"
       },
       "description": {
         "ht": "",
         "at": "Marca los blueprints que posees. Busca en la lista izquierda por nombre o misión, o acótala por Tipo, Clase, Tamaño y Grado de componente, y usa las flechas para mover objetos a tu lista de adquiridos. Los blueprints adquiridos reciben una etiqueta [Owned] allí donde aparezcan entre las recompensas potenciales de una misión, para ver de un vistazo qué merece la pena perseguir."
+      }
+    },
+    "asop_order": {
+      "title": {
+        "ht": "",
+        "at": "7. ASOP"
+      },
+      "description": {
+        "ht": "",
+        "at": "Añade las naves que tienes desde la lista de la derecha. Haz clic en la estrella para marcar una como favorita y arrastra tus favoritas al orden que quieras. Ordenar por elige si el terminal ASOP del juego muestra un marcador, un número o espacios. Vista previa en el juego te enseña cómo quedará."
       }
     },
     "overlay": {
@@ -7787,6 +7885,14 @@
     "blueprint_tracker_about": {
       "ht": "",
       "at": "Lleva la cuenta de los blueprints que tienes."
+    },
+    "asop_order": {
+      "ht": "",
+      "at": "ASOP"
+    },
+    "asop_order_about": {
+      "ht": "",
+      "at": "Ordena y renombra tus naves en el terminal ASOP del juego."
     },
     "string_editor": {
       "ht": "",

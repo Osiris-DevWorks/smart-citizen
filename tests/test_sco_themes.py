@@ -67,6 +67,37 @@ class TestCatalogue:
         for licence in licences:
             assert "SIL OPEN FONT LICENSE" in licence.read_text(encoding="utf-8").upper()
 
+    def test_every_maker_has_a_logo_with_or_without_a_theme(self):
+        ids = [logo.id for logo in sco_themes.MAKER_LOGOS]
+        assert ids[:len(sco_themes.MAKER_THEMES)] == list(sco_themes.MAKERS_BY_ID)
+        assert ids[len(sco_themes.MAKER_THEMES):] == [
+            "banu", "gatac", "greycat", "greys", "mirai", "vanduul"]
+        files = {path.name for path in (REPO / sco_themes.LOGOS_DIR).glob("*.png")}
+        assert files == {file for logo in sco_themes.MAKER_LOGOS
+                         for file in (logo.file, logo.light) if file}
+
+    @pytest.mark.parametrize("name, class_name, said, logo", [
+        ("MISC Prospector", "MISC_Prospector", "Prospector", "misc"),
+        ("C.O. Mustang Alpha", "CNOU_Mustang_Alpha", "Mustang Alpha", "consolidated"),
+        ("ARGO MOLE Alliance", "ARGO_MOLE_Battaglia", "MOLE Alliance", "argo"),
+        ("Aopoa Khartu-al", "XIAN_Scout", "Khartu-al", "aopoa"),
+        ("Gatac Hyun", "GAMA_Hyun", "Hyun", "gatac"),
+        ("Grey's Shiv", "GLSN_Shiv", "Shiv", "greys"),
+        ("Greycat UTV", "GRIN_UTV", "UTV", "greycat"),
+        # The name knows better than the class.
+        ("Mirai Fury", "MISC_Fury", "Fury", "mirai"),
+        ("Gatac Railen", "XIAN_Railen", "Railen", "gatac"),
+        # No maker in front: the whole name, and the logo by the class.
+        ("Corsair PYAM Exec", "DRAK_Corsair_PYAM_Exec", "Corsair PYAM Exec", "drake"),
+        ("Originator", "ORIG_Originator", "Originator", "origin"),
+        ("Vanduul", "VNCL_Scythe", "Vanduul", "vanduul"),
+        # A maker that nobody has heard of.
+        ("New Ship", "NEWM_Ship", "New Ship", None), ("", "", "", None),
+    ])
+    def test_a_ship_beside_its_makers_logo(self, name, class_name, said, logo):
+        text, found = sco_themes.name_beside_logo(name, class_name)
+        assert (text, found and found.id) == (said, logo)
+
     def test_no_prefix_is_claimed_twice(self):
         prefixes = [p for maker in sco_themes.MAKER_THEMES for p in maker.prefixes]
         assert len(prefixes) == len(set(prefixes))

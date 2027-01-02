@@ -607,12 +607,12 @@ def status_without_override(entry: StringEntry, global_keys) -> str:
     """The status a load gives *entry* when it has no user override (#531).
 
     For an override cleared in the table: Reset to Original, an emptied
-    Custom or Sort Order cell, an emptied editor dock, a removed favourite,
-    and a reload that keeps such a clear. Reset to Original, a removed
-    favourite and a cleared Sort Order used to label the row Unmodified, and
-    an emptied cell or dock Modified, so a cleared enhanced row lost its
-    Enhanced and a cleared discovered one its New, which Apply goes by to
-    leave discovered items out while Include discovered items is off.
+    Custom cell, an emptied editor dock, a removed favourite, and a reload
+    that keeps such a clear. Reset to Original and a removed favourite used
+    to label the row Unmodified, and an emptied cell or dock Modified, so a
+    cleared enhanced row lost its Enhanced and a cleared discovered one its
+    New, which Apply goes by to leave discovered items out while Include
+    discovered items is off.
     *global_keys* holds the keys of the stock base source (the `global`
     source's dict). The entry's ``source_file`` names the base source its
     value came from, or the user source for a key only user.ini has.

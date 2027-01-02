@@ -426,7 +426,6 @@ class TestAnImport:
         AppSettings.set_rep_xp_label("XP")
         AppSettings.set_mission_header_em_tag("EM4")
         AppSettings.set_apply_when_done(False)
-        AppSettings.set_favorite_prefix("!")
 
     def test_every_setting_shows_what_was_imported(self, tab):
         """With Restart Later the tab went on showing the old ones, but for
@@ -447,8 +446,6 @@ class TestAnImport:
         assert tab._header_inputs["details"].text() == "IMPORTED"
         assert tab._rep_xp_label_input.text() == "XP"
         assert tab._header_em_buttons.current() == "EM4"
-        assert tab.favorite_prefix_combo.currentData() == "!"
-        assert tab._apply_prefix_btn.isEnabled() is False, "it is the saved one"
         names = shown(tab).line.split(", ")
         assert {"Cooldown", "Ships per type", "Mission Labels"} <= set(names)
 
@@ -584,9 +581,10 @@ class TestTheApplyState:
             entries=["one"] if loaded else [], _applied_check_token=5,
             _applied_check_rerun_pending=rerun, _apply_dirty=dirty,
             _applied_state_worker=check and SimpleNamespace(token=5 if check == "current" else 4),
-            enhancements_tab=MagicMock())
+            enhancements_tab=MagicMock(), asop_order_tab=MagicMock())
         MainWindow._show_apply_state_on_tab(me)
-        me.enhancements_tab.set_apply_due.assert_called_once_with(dirty if known else None)
+        for tab in (me.enhancements_tab, me.asop_order_tab):
+            tab.set_apply_due.assert_called_once_with(dirty if known else None)
 
 
 @pytest.fixture(scope="module")

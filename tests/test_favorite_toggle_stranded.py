@@ -10,7 +10,7 @@ same pattern as test_ui_mode's _apply_ui_mode tests.
 import pytest
 
 from src.gui.main_window import MainWindow
-from src.models.string_model import StringEntry
+from src.models.string_model import StringEntry, is_favoritable_ship
 from src.utils.settings import AppSettings
 
 pytestmark = pytest.mark.unit
@@ -39,6 +39,9 @@ class _Stub:
     """Carries just what toggle_favorite touches."""
 
     _set_custom_value = MainWindow._set_custom_value
+    _fleet, _fleet_with = MainWindow._fleet, MainWindow._fleet_with
+    _take_fleet = MainWindow._take_fleet
+    _has_stray_star = staticmethod(MainWindow._has_stray_star)
 
     def __init__(self, entries):
         self.entries = entries
@@ -46,6 +49,10 @@ class _Stub:
         # is read against it (status_without_override).
         self.default_values = {e.key: e.original_value for e in entries}
         self._model = _ModelStub()
+        self._ship_rows = {e.key: i for i, e in enumerate(entries) if is_favoritable_ship(e)}
+
+    def _show_fleet(self):
+        pass
 
     def toggle(self, entry_idx=0):
         MainWindow.toggle_favorite(self, entry_idx)
@@ -53,7 +60,9 @@ class _Stub:
 
 @pytest.fixture(autouse=True)
 def star_prefix(monkeypatch):
-    monkeypatch.setattr(AppSettings, "get_favorite_prefix", staticmethod(lambda: "*"))
+    for name, value in (("get_favorite_prefix", "*"), ("get_ship_markers", "*"),
+                        ("get_asop_style", ""), ("get_asop_ships", set())):
+        monkeypatch.setattr(AppSettings, name, staticmethod(lambda value=value: value))
 
 
 def test_stranded_description_prefix_is_removable():
@@ -117,6 +126,14 @@ def test_empty_prefix_never_touches_non_name_rows(monkeypatch):
     stub.toggle()
     assert stub.entries[0].custom_value == "Lore"
     assert stub._model.changed == []
+
+
+@pytest.mark.parametrize("text, left", [("3Lore", ""), ("300 years old", "300 years old")])
+def test_a_digit_as_the_prefix_is_told_from_a_text(monkeypatch, text, left):
+    monkeypatch.setattr(AppSettings, "get_favorite_prefix", staticmethod(lambda: "3"))
+    stub = _Stub([_entry("vehicle_DescANVL_Carrack", original="Lore", custom=text)])
+    stub.toggle()
+    assert stub.entries[0].custom_value == left
 
 
 def test_an_entry_that_is_gone_is_a_noop():

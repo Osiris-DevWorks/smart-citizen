@@ -56,8 +56,10 @@ class TestApplyShown:
         assert apply_shown(on)
         assert apply_shown({**on, AppSettings.FEATURE_ENHANCEMENTS: False})
         assert apply_shown({**on, AppSettings.FEATURE_STRING_EDITOR: False})
-        assert not apply_shown({**on, AppSettings.FEATURE_ENHANCEMENTS: False,
-                                AppSettings.FEATURE_STRING_EDITOR: False})
+        none = {**on, AppSettings.FEATURE_ENHANCEMENTS: False,
+                AppSettings.FEATURE_STRING_EDITOR: False, AppSettings.FEATURE_ASOP_ORDER: False}
+        assert not apply_shown(none)
+        assert apply_shown({**none, AppSettings.FEATURE_ASOP_ORDER: True})
 
 
 class TestMerge:
@@ -82,6 +84,19 @@ class TestMerge:
     def test_string_editor_off_pauses_the_edits(self):
         merged, _ = self._merge(string_edits=False)
         assert (merged["a"], merged["b"]) == ("stock", "enhanced")
+
+    @pytest.mark.parametrize("edits, ships, expected", [
+        (True, False, ("mine", "My Hyun")), (False, True, ("stock", "My Hyun")),
+        (False, False, ("stock", "Gatac Hyun"))])
+    def test_ship_names_go_with_either_of_the_two(self, edits, ships, expected):
+        """The String Editor's and the ASOP tab's, from the table and from
+        user.ini alike."""
+        ship, mine = "vehicle_NameGAMA_Hyun", {"a": "mine", "vehicle_NameGAMA_Hyun": "My Hyun"}
+        for overrides, user in ((mine, {}), ({}, mine)):
+            sources = {"global": {"a": "stock", ship: "Gatac Hyun"}, "user": dict(user)}
+            merged = _merge_for_apply(sources, ["global", "user"], _inputs(
+                user_overrides=overrides, string_edits=edits, ship_names=ships))
+            assert (merged["a"], merged[ship]) == expected
 
     def test_user_source_is_left_out_too(self):
         sources = {"global": {"a": "stock"}, "user": {"a": "on disk"}}
@@ -153,6 +168,8 @@ class TestWindow:
         ticks[AppSettings.FEATURE_ENHANCEMENTS].click()
         assert not window.apply_btn.isHidden()
         ticks[AppSettings.FEATURE_STRING_EDITOR].click()
+        assert not window.apply_btn.isHidden()          # the ships' names are left
+        ticks[AppSettings.FEATURE_ASOP_ORDER].click()
         assert window.apply_btn.isHidden()
         assert window.simple_page.generate_apply_btn.isHidden()
 
@@ -175,9 +192,10 @@ class TestWindow:
         AppSettings.set_owned_items({"Some Rifle"})
         ticks = window.config_tab.features_box.ticks
         for name in (AppSettings.FEATURE_ENHANCEMENTS, AppSettings.FEATURE_STRING_EDITOR,
-                     AppSettings.FEATURE_BLUEPRINT_TRACKER):
+                     AppSettings.FEATURE_BLUEPRINT_TRACKER, AppSettings.FEATURE_ASOP_ORDER):
             ticks[name].click()
         inputs = window._apply_merge_inputs()
-        assert (inputs.game_text, inputs.string_edits, inputs.owned) == (False, False, set())
+        assert (inputs.game_text, inputs.string_edits, inputs.ship_names, inputs.owned) == (
+            False, False, False, set())
         # The Owned set itself is kept.
         assert AppSettings.get_owned_items() == {"Some Rifle"}

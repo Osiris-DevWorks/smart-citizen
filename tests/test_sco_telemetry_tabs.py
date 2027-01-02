@@ -207,6 +207,16 @@ class TestSections:
                     continue                # fixed words and a link (5.0.0)
                 assert label.textFormat() == Qt.TextFormat.PlainText, label
 
+    @pytest.mark.parametrize("name, said", [
+        ("Gatac Hyun", "Gatac Hyun"), ("Hyun", "Gatac Manufacture Hyun")])
+    def test_the_ship_tab_names_the_maker_once(self, sections, name, said):
+        """It read Gatac Manufacture Gatac Hyun."""
+        ship = sections[0]
+        ship.set_status(gt.STATUS_LIVE)
+        ship.set_state(TelemetrySnapshot(
+            ShipState(name=name, manufacturer="Gatac Manufacture"), PLAYER, GAME))
+        assert ship._name.text() == said
+
     def test_the_icons_are_drawn(self):
         for icon in (gt.ship_icon(), gt.player_icon(), gt.info_icon()):
             assert not icon.isEmpty()
