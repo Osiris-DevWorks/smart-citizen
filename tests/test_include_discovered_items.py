@@ -371,7 +371,7 @@ class TestTheCountsSayWhatIsWritten:
         assert (written["ui_Ready"] == "My own words") is editor
         assert f"User edits: {2 if editor else 0}\n" in success
         assert f"{2 if editor else 0} user edits" in status
-        rows =dict(re.findall(r"^  \d\. (.+?) \((\d+) keys", preview, re.M))
+        rows = dict(re.findall(r"^  \d\. (.+?) \((\d+) keys", preview, re.M))
         assert rows.get("Smart Citizen Enhancements") == (
             str(1 + editor) if enhancements else None)
         assert rows.get("User") == ("2" if editor else None)
