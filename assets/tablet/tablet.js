@@ -25,17 +25,15 @@
   const KEY_AROUND = 18;       // a key's padding, the gap between its icon and its name, and what they round up to
   const BIG_LINE = 1.12;       // how high a line of the big figures is against its letters (cockpit.css .big)
   // The labels a maker theme draws in its heading font, by their Qt names.
-  const HEADINGS = new Set(["scoTelemetryTitle", "scoTelemetryHeading"]);
-  // Scale tabs with window size when undocked: what fit.js works with, in the
-  // page's own pixels. A column of blocks is as wide as the drawer is at SCALE.
-  const PAGE_ACROSS = 28;      // #page's padding, across and down
-  const PAGE_DOWN = 24;
-  const SIZE = { column: 420, gap: 14, between: 28, across: PAGE_ACROSS, down: PAGE_DOWN };
-  const LIST_COLUMN = 400;     // as wide as the controls beside a list
-  const LIST_BETWEEN = 16;
-  const PANES_BETWEEN = 28;
-  const LIST_ROW = 47;
-  const LIST_CONTROLS = 130;   // the search box and what else is over a list
+  const HEADINGS = new Set(["scoTelemetryTitle", "scoTelemetryHeading", "scoCardHeading"]);
+  // The page's own pixels: #page's padding, across and down, and from how much room for
+  // it on a tab's parts stand beside each other, on a screen that lies down.
+  const PAGE_ACROSS = 24;
+  const PAGE_DOWN = 22;
+  const BESIDE = 700;
+  // What fit.js lays Info out by with Scale tabs with window size when undocked. A
+  // column is as wide as the drawer is at SCALE.
+  const SIZE = { column: 430, gap: 10, between: 10, across: PAGE_ACROSS, down: PAGE_DOWN };
   // A tab that got smaller for a group that came up grows back only once there
   // has been room for this long, so its size never pumps.
   const GROW_BACK_MS = 5000;
@@ -67,7 +65,8 @@
   let stands = { zoom: 1 };    // how the page suits the screen (fit.js shape)
   let fitted = 1;              // how large the page draws the tab by itself
   let plan = null;             // the columns a tab of blocks is laid out in
-  let list = null;             // the room a list has, in the page's own pixels
+  let abreast = false;         // the parts of a tab stand beside each other
+  let slim = false;            // or in a column no wider than the drawer
 
   const cockpit = Cockpit(el, svg);
   const taps = Taps((control, choice, at) => send(COCKPIT, `${control}:${choice}`, "press", undefined, at),
@@ -203,7 +202,7 @@
     zoom = keptZoom();
     plan = null;
     looks.forget();
-    cockpit.takeIcons(next.icons);
+    cockpit.takeIcons(next.icons, next.solid);
     follow.textContent = next.texts.follow;
     for (const [button, text] of [[follow, next.texts.follow_tip], [full, next.texts.fullscreen],
       [at("zoomin"), next.texts.zoom_in], [at("zoomout"), next.texts.zoom_out]]) {
@@ -288,7 +287,7 @@
     root.classList.toggle("light", light);
     for (const [name, color] of Object.entries({ "--bg": colors.background, "--text": colors.text,
       "--accent": colors.accent, "--secondary": colors.secondary, "--edge": faint(colors.secondary, 0.35),
-      "--soft": faint(colors.secondary, 0.07), "--track": faint(colors.secondary, 0.22),
+      "--track": faint(colors.secondary, 0.22),
       "--lit": faint(colors.accent, 0.3), "--tab": colors.tab })) {
       root.style.setProperty(name, color);
     }
@@ -398,15 +397,13 @@
     const [before, seen] = [from ? standing() : [], inSight()];
     takeShape();
     drawStrip(tab);
-    list = null;
     fitted = tab && !tab.cockpit ? Math.max(1, stands.zoom)
       : stands.zoom * ((tab && looks.smaller.get(place(tab.name))) || 1);
     let content;
     if (!tab) content = el("div", { class: "empty" }, meta ? meta.texts.none : "");
     else if (!tabs[tab.name]) content = el("div", { class: "empty" }, "\u2026");
     else if (tab.cockpit) content = cockpit.page(tabs[tab.name], taps.on);
-    else if (meta.scale) content = drawFitted(tab);
-    else content = drawTab(tabs[tab.name], tab.name);
+    else content = drawTab(tab);
     page.classList.toggle("cockpit", Boolean(tab && tab.cockpit));
     const old = page.firstElementChild;
     const same = Boolean(old && tab && onScreen === tab.name);
@@ -705,34 +702,57 @@
     return size;
   }
 
-  // -- as large as the screen has room for ----------------------------------
-  // Scale tabs with window size when undocked: Info fills the screen, in the columns
-  // that let it be largest, and a list is drawn larger on a larger screen and runs
-  // on in more columns. fit.js has the sums. A pinch or the zoom buttons go on from
-  // there.
+  // -- the drawer's other tabs ----------------------------------------------
+  // In cards, as they are there. A tab's node has its parts in the drawer's order, each with
+  // its place here if it has one: what looks through a list over that (bar), what a tab is
+  // told beside what it says (side), and at its end what it can do (foot). tablet.css puts
+  // them beside each other on a screen that lies down, and one after the other on one that
+  // stands. It is one page either way, so that a box being typed in stays as the tablet is
+  // turned.
+
+  function drawTab(tab) {
+    const node = tabs[tab.name];
+    const { width, height } = sizeOf(room);
+    slim = stands.phone;
+    if (meta.scale) {
+      // Scale tabs with window size when undocked: Info fills the screen, in the columns
+      // that let it be largest, and any other tab is drawn larger on a larger screen. A
+      // little less, for what the edges round up to: a line drawn smaller than usual is
+      // still a pixel. A pinch or the zoom buttons go on from there.
+      if (node.blocks) return drawBlocks(tab.name, { width, height: height - 1 });
+      const screen = sizeOf(root);
+      fitted = Math.max(fitted, Fit.listZoom(screen.width, screen.height));
+    }
+    abreast = stands.side && !stands.phone && width / fitted - PAGE_ACROSS >= BESIDE;
+    const places = { bar: [], side: [], main: [], foot: [] };
+    node.kids.forEach((part, order) => {
+      const made = draw(part, tab.name);
+      made.style.order = String(order);
+      (places[part.at] || places.main).push(made);
+    });
+    const sheet = el("div", { class: `tab ${tab.name}${abreast ? " abreast" : ""}`,
+      style: `--cards: ${node.kids.filter((part) => part.at !== "wide").length}` });
+    for (const [place, parts] of Object.entries(places)) {
+      if (parts.length) sheet.append(el("div", { class: place }, ...parts));
+    }
+    return sheet;
+  }
+
+  // In how many columns a long list goes on, lying down and upright.
+  const across = (lying, upright) => (slim ? 1 : abreast ? lying : upright);
+
   const measure = el("div", { id: "measure", "aria-hidden": "true" });
   document.body.append(measure);
-
-  function drawFitted(tab) {
-    // A little less, for what the edges round up to: a line drawn smaller than
-    // usual is still a pixel.
-    const { width, height } = sizeOf(room);
-    const space = { width, height: height - 1 };
-    if (tabs[tab.name].blocks) return drawBlocks(tab.name, space);
-    const screen = sizeOf(root);
-    fitted = Math.max(fitted, Fit.listZoom(screen.width, screen.height));
-    list = { width: space.width / fitted - PAGE_ACROSS, height: space.height / fitted - PAGE_DOWN };
-    return draw(tabs[tab.name], tab.name);
-  }
 
   // A tab's blocks, each with its number in the app: one that comes up later goes
   // to the column it belongs in.
   function drawBlocks(name, space) {
     const node = tabs[name];
+    slim = true;
     const blocks = node.blocks.map(([start, number], i) => {
       const next = node.blocks[i + 1];
       const kids = node.kids.slice(start, next ? next[0] : undefined);
-      return { number, block: el("div", { class: "block" }, ...kids.map((kid) => draw(kid, name))) };
+      return { number, block: el("div", {}, ...kids.map((kid) => draw(kid, name))) };
     });
     measure.style.width = `${SIZE.column}px`;
     measure.replaceChildren(...blocks.map((part) => part.block));
@@ -861,30 +881,6 @@
 
   Listen(window, room, fingers, { read: readKey, press, tint: tintDowns, pixels });
 
-  // -- the drawer's other tabs ----------------------------------------------
-
-  // Info is cut into blocks at its headings. tablet.css lays the blocks out for
-  // the shape of the screen: side by side lying down, one under another upright.
-  const BLOCKED_TAB = "info";
-  const BLOCK_HEADING = "scoTelemetryHeading";
-
-  function drawTab(node, tab) {
-    if (tab !== BLOCKED_TAB || node.t !== "col") return draw(node, tab);
-    const blocks = el("div", { class: "blocks" });
-    let block = el("div", { class: "block first" });
-    for (const kid of node.kids) {
-      if (kid.t === "label" && kid.name === BLOCK_HEADING) {
-        if (block.childNodes.length) blocks.append(block);
-        block = el("div", { class: "block" });
-      }
-      block.append(draw(kid, tab));
-    }
-    if (block.childNodes.length) blocks.append(block);
-    // The box around is what the layout measures (a container query cannot
-    // change the box it measures).
-    return el("div", { class: "blockbox" }, blocks);
-  }
-
   function draw(node, tab) {
     const make = DRAW[node.t];
     return make ? make(node, tab) : el("div");
@@ -893,39 +889,35 @@
   // Every control carries what it does in data- attributes, and one handler
   // on the page reads them, so a control kept by morph() still works.
   const act = (tab, id, kind) => ({ "data-tab": tab, "data-id": id, "data-act": kind });
+  const joined = (node) => node.t === "button" && node.name === "scoSubTab";
+  const holds = (node, kind) => node.t === kind || (node.kids || []).some((kid) => holds(kid, kind));
 
   const DRAW = {
-    col(node, tab) {
-      const kids = (from, to) => node.kids.slice(from, to).map((kid) => draw(kid, tab));
-      if (!list || !node.panes) return el("div", { class: "col" }, ...kids(0));
-      // A tab's controls over what they are for, or beside it where there is
-      // room for both. In one box either way, so that a box being typed in
-      // stays as the tablet is turned, and what is in each is laid out for the
-      // room that side has.
-      const [first, middle, last] = node.panes;
-      const whole = list;
-      const beside = whole.width >= 2 * LIST_COLUMN + LIST_BETWEEN;
-      const side = (width, from, to) => {
-        list = { ...whole, width: beside ? width : whole.width };
-        return el("div", { class: "col" }, ...kids(from, to));
-      };
-      const panes = el("div", { class: beside ? "panes" : "panes over" }, side(LIST_COLUMN, first, middle),
-        side(whole.width - LIST_COLUMN - PANES_BETWEEN, middle, last));
-      list = whole;
-      return el("div", { class: "col" }, ...kids(0, first), panes, ...kids(last));
-    },
+    col(node, tab) { return el("div", { class: "col" }, ...node.kids.map((kid) => draw(kid, tab))); },
     row(node, tab) {
-      const row = el("div", { class: "row" }, ...node.kids.map((kid) => draw(kid, tab)));
-      if (node.kids.length > 1 && node.kids.every((kid) => kid.t === "button" && kid.name === "scoSubTab")) {
-        row.classList.add("subtabs");
+      const drawn = (kids) => kids.map((kid) => draw(kid, tab));
+      const picks = node.kids.filter(joined);
+      // Joined buttons, with what they pick before them.
+      if (picks.length > 1) {
+        return el("div", { class: "row" }, ...drawn(node.kids.filter((kid) => !joined(kid))),
+          el("div", { class: "subtabs" }, ...drawn(picks)));
       }
-      return row;
+      let names = "row";
+      if (node.kids.every((kid) => kid.t === "card")) names += " even";
+      if (node.kids.some((kid) => holds(kid, "head"))) names += " heads";
+      return el("div", { class: names }, ...drawn(node.kids));
     },
     grow() { return el("div", { class: "grow" }); },
     card(node, tab) {
-      return el("div", { class: "card" }, ...node.kids.map((kid) => draw(kid, tab)));
+      let names = "card";
+      for (const [name, on] of [[node.at, node.at === "slim" || node.at === "wide"], ["ruled", node.ruled],
+        ["lit", node.main], [`tile ${node.tile}`, node.tile], ["verdict", holds(node, "power")]]) if (on) names += ` ${name}`;
+      const card = el("section", { class: names }, ...node.kids.map((kid) => draw(kid, tab)));
+      if (node.headed) card.firstChild.classList.add("top");
+      return card;
     },
     grid(node, tab) {
+      if (node.ruled) return DRAW.lines(node, tab);
       const columns = node.stretch.length
         ? node.stretch.map((weight) => (weight > 0 ? `minmax(0, ${weight}fr)` : "auto")).join(" ")
         : "auto";
@@ -937,6 +929,22 @@
         grid.append(part);
       }
       return grid;
+    },
+    // A grid with thin lines between its rows. Rows under a caption of their own (the clocks'
+    // regions) go beside those of the next.
+    lines(node, tab) {
+      const rows = new Map();
+      for (const cell of node.cells) rows.set(cell.r, [...(rows.get(cell.r) || []), cell]);
+      const groups = [];
+      for (const [, cells] of [...rows].sort(([one], [other]) => one - other)) {
+        const caption = cells.length === 1 && cells[0].cs > 1;
+        if (caption || !groups.length) groups.push([]);
+        groups[groups.length - 1].push(el("div", { class: caption ? "line-of caption" : "line-of" },
+          ...cells.sort((one, other) => one.c - other.c).map((cell) => draw(cell.n, tab))));
+      }
+      const columns = Math.min(groups.length, across(4, 2));
+      return el("div", { class: "groups", style: `--cols: ${columns}` },
+        ...groups.map((lines) => el("div", { class: "lines" }, ...lines)));
     },
     label(node) {
       if (node.dot) {
@@ -953,11 +961,17 @@
     },
     button(node, tab) {
       let names = "act";
-      if (node.name === "scoSubTab") names += " sub";
+      if (joined(node)) names += " sub";
+      if (node.name === "scoMain") names += " main";
+      if (node.name === "scoGear") names += " gear";
+      if (node.name === "scoCardHeading") names += " fold";
       if (node.checkable && node.on) names += " on";
       const attrs = { class: names, type: "button", ...act(tab, node.id, "click") };
       if (node.tip && node.tip !== node.text) attrs.title = node.tip;
-      const button = el("button", attrs, node.text);
+      if ("open" in node) attrs["data-open"] = node.open ? "1" : "0";
+      const picture = node.icon ? cockpit.icon(node.icon) || el("i", { class: node.icon }) : null;
+      if (node.name === "scoGear") attrs["aria-label"] = node.text;
+      const button = el("button", attrs, picture, node.name === "scoGear" ? null : node.text);
       button.disabled = !node.enabled;
       return button;
     },
@@ -965,7 +979,7 @@
       const box = el("input", { type: "checkbox", ...act(tab, node.id, "click") });
       box.checked = node.on;
       box.disabled = !node.enabled;
-      return el("label", { class: "check" }, box, el("span", {}, node.text));
+      return el("label", { class: "check" }, el("span", {}, node.text), box);
     },
     edit(node, tab) {
       const box = el("input", { type: "search", ...act(tab, node.id, "text"), enterkeyhint: "go",
@@ -979,9 +993,10 @@
     combo(node, tab) {
       const attrs = act(tab, node.id, "index");
       if (node.tip) attrs.title = node.tip;
+      const items = node.items.length ? node.items : [node.hint || ""];
       const select = el("select", attrs,
-        ...node.items.map((text, index) => el("option", { value: String(index) }, text)));
-      select.value = String(node.index);
+        ...items.map((text, index) => el("option", { value: String(index) }, text)));
+      select.value = String(Math.max(node.index, 0));
       select.disabled = !node.enabled;
       return select;
     },
@@ -992,64 +1007,149 @@
       range.disabled = !node.enabled;
       return el("div", { class: "slider" }, range, el("output", {}, String(node.value)));
     },
+    // The sign of the game's credits, before an amount.
+    sign() { return el("span", { class: "sign" }, cockpit.icon("earnings")); },
+    // Earnings over the time played: points in shares of the graph from its bottom left.
+    graph(node) {
+      const line = `M${node.way.map(([x, y]) => `${x * 100} ${(1 - y) * 100}`).join("L")}`;
+      const dot = (names) => ([x, y]) => el("i", { class: names, style: `left: ${x * 100}%; bottom: ${y * 100}%` });
+      return el("div", { class: "graph" },
+        svg("svg", { viewBox: "0 0 100 100", preserveAspectRatio: "none", "aria-hidden": "true" },
+          ...[0, 50, 100].map((y) => svg("path", { class: "level", d: `M0 ${y}H100` })),
+          svg("path", { class: "under", d: `${line}L100 100L0 100Z` }), svg("path", { class: "way", d: line })),
+        ...node.dots.map(dot("")), ...node.now.map(dot("now")));
+    },
+    // The Resolver's: the power the lasers have against what the rock needs, and each laser.
+    power(node) {
+      return el("div", { class: node.breaks ? "power" : "power bad" },
+        el("i", { style: `width: ${node.have * 100}%` }), el("b", { style: `left: ${node.needed * 100}%` }));
+    },
+    head(node) {
+      return el("div", { class: node.needed ? "laser" : "laser bad" },
+        svg("svg", { viewBox: "0 0 32 32", "aria-hidden": "true" },
+          svg("path", { d: "M10 12h7v8h-7ZM6 16h4M17 16h9M23 13l3 3-3 3" })));
+    },
+    // Everything earned or spent: what for, how much and when, and a note.
+    money(node) {
+      return el("div", { class: "money" }, ...node.items.map(({ text: [name, pay, times] }) => {
+        const [what, ...note] = name.split("\n");
+        const way = pay.startsWith("+") ? "in" : pay.startsWith("-") ? "out" : "none";
+        return el("div", { class: `event ${way}` }, el("i"), el("div", {}, el("div", {}, what),
+          el("div", { class: "row" }, el("b", {}, pay), el("div", { class: "grow" }), el("span", {}, times)),
+          ...note.map((line) => el("div", { class: "note" }, line))));
+      }));
+    },
     tree(node, tab) {
       if (!node.items.length) return el("div");
-      const heads = (node.heads || []).filter((_, column) => !node.hidden.includes(column));
-      const columns = list && !node.part && !heads.some((head) => head) ? Fit.listColumns(node.items.length,
-        Math.floor((list.height - LIST_CONTROLS) / LIST_ROW), list.width, LIST_COLUMN, LIST_BETWEEN) : 1;
-      if (columns > 1) {
-        // Down each column in turn, so what a row opens moves only its own
-        // column, or across for a long list, which only scrolls.
-        const each = Math.ceil(node.items.length / columns);
-        const parts = node.flat ? [node.items]
-          : [...Array(columns).keys()].map((i) => node.items.slice(i * each, (i + 1) * each));
-        return el("div", { class: node.flat ? "listcols across" : "listcols", style: `--cols: ${columns}` },
-          ...parts.map((items) => DRAW.tree({ ...node, items, part: true }, tab)));
+      if (node.look === "money") return DRAW.money(node);
+      const list = (items, columns = 1, more = "") => el("div", { class: `card list${more}`, style: `--cols: ${columns}` },
+        ...inRows(node, items, columns, tab));
+      if (node.look === "cards") {
+        // A card for each. What one opens moves only those under it.
+        const half = across(2, 1) > 1 ? Math.floor(node.items.length / 2) : 0;
+        const columns = [node.items.slice(0, half), node.items.slice(half)].filter((items) => items.length);
+        return el("div", { class: "groups", style: `--cols: ${columns.length}` }, ...columns.map(
+          (items) => el("div", { class: "col" }, ...items.map((item) => list([item])))));
       }
-      const tree = el("div", { class: "tree" });
-      if (heads.some((head) => head)) {
-        tree.append(el("div", { class: "heads" },
-          el("span", { class: "twist none" }),
-          ...heads.map((head) => el("span", { class: "cell" }, head))));
-      }
-      const rows = (items, into) => {
-        for (const item of items) {
-          const kids = item.kids || [];
-          const open = opened.has(item.id) ? opened.get(item.id) : item.open;
-          const line = el("div", { class: item.picked ? "item picked" : "item",
-            "data-row": item.id, "data-tab": tab, "data-open": open ? "1" : "0",
-            "data-kids": kids.length ? "1" : "0" });
-          line.append(el("button", { class: kids.length ? "twist" : "twist none", type: "button",
-            "data-toggle": item.id, "data-open": open ? "1" : "0" }, open ? "▾" : "▸"));
-          item.text.forEach((text, column) => {
-            if (node.hidden.includes(column)) return;
-            let style = "";
-            if (column === 0 && item.color) style += `color: ${item.color};`;
-            if (column === 0 && item.bold) style += " font-weight: 700;";
-            const cell = el("span", { class: "cell", style });
-            const check = item.checks && item.checks[String(column)];
-            if (check !== undefined) {
-              const box = el("input", { type: "checkbox", style: "margin-right: 10px",
-                ...act(tab, item.checkIds[String(column)], "check") });
-              box.checked = check === 2;
-              box.indeterminate = check === 1;
-              cell.append(box);
-            }
-            cell.append(document.createTextNode(text));
-            line.append(cell);
-          });
-          into.append(line);
-          if (kids.length && open) {
-            const box = el("div", { class: "kids" });
-            rows(kids, box);
-            into.append(box);
-          }
-        }
-      };
-      rows(node.items, tree);
-      return tree;
+      if (node.headed) return drawGroups(node, list);
+      if (node.bare) return drawRows(node, node.items, tab);
+      if (node.heads.some((head) => head)) return list(node.items, 1, " table");
+      return list(node.items, node.flat ? across(3, 2) : 1, node.flat ? "" : " found");
     },
   };
+
+  // Minerals: a card for each group, the largest over most of the page and in columns.
+  function drawGroups(node, list) {
+    const groups = [];
+    for (const item of node.items) {
+      if (item.heading || !groups.length) groups.push([]);
+      groups[groups.length - 1].push(item);
+    }
+    const [first, ...others] = groups.map((items, i) => {
+      const headed = items[0].heading ? 1 : 0;
+      const columns = i ? 1 : Math.max(1, Math.min(items.length - headed, across(3, 2)));
+      const card = list(items.slice(headed), columns);
+      if (headed) {
+        const over = list(items.slice(0, 1)).firstChild;
+        over.classList.add("over");
+        card.prepend(over);
+      }
+      return card;
+    });
+    return el("div", { class: others.length ? "groups most" : "groups" }, first,
+      ...(others.length ? [el("div", { class: "col" }, ...others)] : []));
+  }
+
+  // The rows of a list in columns: down each in turn, so what a row opens moves only its own
+  // column, or across for a long one, which only scrolls.
+  function inRows(node, items, columns, tab) {
+    if (!items.length) return [];
+    if (node.flat) return [drawRows(node, items, tab)];
+    return Fit.dealRows(items, columns).map((some) => drawRows(node, some, tab));
+  }
+
+  function drawRows(node, items, tab) {
+    const heads = node.heads.filter((_, column) => !node.hidden.includes(column));
+    let names = "tree";
+    if (node.headed) names += " headed";
+    if (node.flat) names += " across";
+    const tree = el("div", { class: names });
+    if (heads.some((head) => head)) {
+      tree.append(el("div", { class: "heads" }, el("span", { class: "twist none" }),
+        ...heads.map((head) => el("span", { class: "cell" }, head))));
+    }
+    const rows = (some, into) => {
+      for (const item of some) {
+        const kids = item.kids || [];
+        const open = opened.has(item.id) ? opened.get(item.id) : item.open;
+        let look = "item";
+        if (item.picked) look += " picked";
+        if (item.heading) look += " heading";
+        // What a search found stands out while it is open, and a group of its rows is dimmer.
+        if (item.standing === "lead" && open) look += " lead";
+        if (item.standing === "group") look += " dim";
+        if (item.parts) look += " parted";
+        const line = el("div", { class: look,
+          "data-row": item.id, "data-tab": tab, "data-open": open ? "1" : "0",
+          "data-kids": kids.length ? "1" : "0" });
+        // A heading folds rows of the drawer's own list, so a tap on it goes there.
+        if (!node.flat) {
+          line.append(el("button", { class: kids.length || item.folds ? "twist" : "twist none",
+            type: "button", ...(item.folds ? {} : { "data-toggle": item.id }),
+            "data-open": open ? "1" : "0" }, open ? "▾" : "▸"));
+        }
+        const boxes = [];
+        if (item.parts) {                   // each in a place of its own, as in the drawer
+          const [name, under, figure, beside] = item.parts;
+          const cell = (large, small) => el("span", { class: "cell" },
+            ...(large ? [el("span", {}, large)] : []), ...(small ? [el("small", {}, small)] : []));
+          line.append(cell(name, under), cell(figure, beside));
+        }
+        (item.parts ? [] : item.text).forEach((text, column) => {
+          if (node.hidden.includes(column)) return;
+          let style = "";
+          if (column === 0 && item.color) style += `color: ${item.color};`;
+          if (column === 0 && item.bold) style += " font-weight: 700;";
+          if (text || column === 0) line.append(el("span", { class: "cell", style }, text));
+          const check = item.checks && item.checks[String(column)];
+          if (check === undefined) return;
+          const box = el("input", { type: "checkbox", ...act(tab, item.checkIds[String(column)], "check") });
+          box.checked = check === 2;
+          box.indeterminate = check === 1;
+          boxes.push(box);
+        });
+        line.append(...boxes);              // at the end of its row, as in the drawer
+        into.append(line);
+        if (kids.length && open) {
+          const under = el("div", { class: "kids", style: `--cols: ${across(3, 2)}` });
+          rows(kids, under);
+          into.append(under);
+        }
+      }
+    };
+    rows(items, tree);
+    return tree;
+  }
 
   function toggleRow(id, open) {
     opened.set(id, !open);

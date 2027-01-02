@@ -7,23 +7,24 @@ the shields' percent, SCM, the levels' numbers and two of the warning lights.
 from __future__ import annotations
 
 import os
-import re
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from PyQt6.QtCore import QPoint, QRect, QTextBoundaryFinder
-from PyQt6.QtGui import QFont, QFontDatabase, QFontMetricsF
+from PyQt6.QtCore import QPoint, QRect
+from PyQt6.QtGui import QFont, QFontDatabase
 from PyQt6.QtWidgets import QApplication, QComboBox, QScrollArea, QWidget
 
 from src.gui import theme
 from src.gui.combo_box import NarrowComboBox
+from src.gui.sco_cards import CARD_SIDE
 from src.gui.sco_overlay import (
-    CRAFTING_MODES, LAYOUTS_TAB, SECTION_ICONS, BlueprintDrawer, OverlayColors,
+    CRAFTING_MODES, LAST_TABS, SECTION_ICONS, SETTINGS_TAB, BlueprintDrawer, OverlayColors,
 )
 from src.gui.sco_tablet import Snapshot
 from src.gui.sco_telemetry import STATUS_LIVE, ShipSection, breakable, power_across
 from src.utils import i18n
+from src.utils.earnings import RUNNING, EarningsSummary, Move, Payout
 from src.utils.sc_telemetry import (
     ANNUNCIATORS, LIGHT_NOMINAL, POWER_SYSTEMS, GameInfo, PlayerState, ShipState,
     TelemetrySnapshot,
@@ -52,6 +53,13 @@ PLAYER = PlayerState(
     outside_temperature=-121.0, radiation=0.0)
 GAME = GameInfo(state="in_game", game_mode="Persistent Universe", fps=192.0, ping_ms=138.0,
                 server_fps=29.0, shard="pub_use1b_5150450_120")
+# As wide as a tile's figures get: from ten million on they are short.
+EARNED = EarningsSummary(
+    state=RUNNING, wallet=1_842_500_000, seconds=86_340.0, earned=9_888_888, spent=988_800_000,
+    per_hour=8_888_888, net_per_hour=-98_888_888, missions=888,
+    moves=(Move(9_888_888, 0.0, 60.0),), payouts=(
+        Payout(("Direct Cargo Haul to Baijini Point from Port Tressler",) * 3, 9_888_888,
+               1_798_000_000.0, 1_797_990_000.0, sure=False),))
 
 
 @pytest.fixture(scope="module")
@@ -83,6 +91,7 @@ def made(windows_font, english_ui, tmp_profile):
         drawers.append(drawer)
         drawer.apply_colors(OverlayColors.for_theme(look))
         drawer.set_sections(list(SECTION_ICONS))
+        drawer.set_show_settings(True)
         drawer.set_catalog({}, _index())
         drawer.show_docked()
         send(drawer)
@@ -122,17 +131,46 @@ def too_wide(drawer, name: str) -> list:
 def test_every_tab_fits(made, language, look):
     drawer = made(language, look)
     found = []
-    for name in (*SECTION_ICONS, LAYOUTS_TAB):
+    for name in (*SECTION_ICONS, *LAST_TABS):
         if name != "minerals":                              # #746 gives it its own
             found += too_wide(drawer, name)
     send(drawer, powered=False)                             # the other word for each
     found += too_wide(drawer, "ship")
+    drawer.earnings.net_per_hour.setChecked(True)
+    drawer.earnings.gear.setChecked(True)
+    for figures in (EARNED, replace(EARNED, seconds=9.0, per_hour=None)):
+        drawer.earnings.show_earnings(STATUS_LIVE, figures)
+        found += too_wide(drawer, "earnings")
+        for line in (drawer.earnings._values["per_hour"], drawer.earnings._net,
+                     drawer.earnings._net_rate):
+            found += [line.text()] if line.sizeHint().width() > line.width() else []
     drawer._order.add(RIFLE, 2)
     drawer._order.add(ARMOR)
     for mode in CRAFTING_MODES:
         drawer.set_crafting_mode(mode)
         found += too_wide(drawer, "crafting")
     assert found == []
+
+
+@pytest.mark.parametrize("look", THEMES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
+def test_every_setting_shows_whole(made, language, look):
+    """The Settings tab (5.0.0) with all its groups open: each line ends inside the page, and
+    each tick has the height its text takes."""
+    drawer = made(language, look)
+    page = drawer.settings_page
+    for group in page.groups:
+        group.set_open(True)
+    assert too_wide(drawer, SETTINGS_TAB) == []
+    room = page.findChild(QScrollArea).viewport()
+    shown = [*page._texts, *page.pickers.values(), *page.notes.values(), page.set_area_btn,
+             page.reset_area_btn, page.transparency]
+    for widget in shown:
+        if widget.isVisible():
+            assert widget.mapTo(room, QPoint(widget.width(), 0)).x() <= room.width(), widget
+    for tick in page._texts:
+        if tick.isVisible():
+            assert tick.height() >= tick.heightForWidth(tick.width()), tick.text()
 
 
 @pytest.mark.parametrize("language", ["spanish", "french", "portuguese_br"])
@@ -144,7 +182,7 @@ def test_the_ship_tabs_right_side_is_in_the_drawer(made, language):
     last_lights = [ship._lights[name] for name in ANNUNCIATORS[4::5]]
     for shown in (ship._mode, ship._shields, *ship._levels[2].values(), *last_lights):
         right = shown.mapTo(room, QPoint(shown.width(), 0)).x()
-        assert shown.isVisible() and room.width() - 5 <= right <= room.width()
+        assert shown.isVisible() and right == room.width() - CARD_SIDE
 
 
 class TestThePowerSystems:
@@ -155,8 +193,8 @@ class TestThePowerSystems:
                 for pair in ship._power.values() for label in pair]
 
     @pytest.mark.parametrize("language, across", [
-        ("english", 2), ("german", 2), ("turkish", 2), ("russian", 2), ("japanese", 2),
-        ("spanish", 1), ("french", 1), ("portuguese_br", 1)])
+        ("english", 2), ("german", 2), ("turkish", 2), ("japanese", 2),
+        ("russian", 1), ("spanish", 1), ("french", 1), ("portuguese_br", 1)])
     def test_two_side_by_side_where_their_words_fit(self, made, language, across):
         drawer = made(language)
         assert power_across() == across
@@ -271,75 +309,6 @@ def test_a_list_is_as_narrow_as_its_longest_choice(windows_font):
     assert text(least.width()) == text(least.width() + 40)
     assert text(least.width() - 1) != text(least.width() + 40)
     assert NarrowComboBox().minimumSizeHint().isValid()     # with no choices yet
-
-
-class TestThePowerSystemsOnAPhone:
-    """The tablet page cut their longest names short there in Russian, Italian and
-    Japanese. It has no browser here, so what its style sheet counts on is measured."""
-
-    # What is round them on the page, at least: a value may stand in it.
-    PADDING = 10
-
-    @staticmethod
-    def number(file: str, *rule: str) -> float:
-        """The number (#) that *rule* has in one of the page's files."""
-        rule = r"\s*".join(map(re.escape, rule)).replace(r"\#", r"([\d.]+)")
-        found = re.search(rule, Path("assets/tablet", file).read_text(encoding="utf-8"))
-        assert found, f"{file} has no {rule}"
-        return float(found[1])
-
-    @staticmethod
-    def grids(drawer) -> list[dict]:
-        found, look_in = [], [Snapshot().page_node(drawer._section_pages["ship"])]
-        while look_in:
-            node = look_in.pop()
-            found += [node] if node["t"] == "grid" else []
-            look_in += node.get("kids", []) + [cell["n"] for cell in node.get("cells", [])]
-        return found
-
-    def longest(self, drawer) -> list[float]:
-        """The widest word in each column of the power systems, on the page."""
-        scale = self.number("tablet.js", "const SCALE = #;")
-        columns = [0.0] * 4
-        for cell in next(g for g in self.grids(drawer) if len(g["stretch"]) == 4)["cells"]:
-            font = QFont("Segoe UI")
-            font.setPixelSize(100)
-            text, breaks, start = cell["n"]["text"], [], 0
-            finder = QTextBoundaryFinder(QTextBoundaryFinder.BoundaryType.Line, text)
-            while finder.toNextBoundary() >= 0:
-                breaks.append(finder.position())
-            for end in breaks:
-                wide = QFontMetricsF(font).horizontalAdvance(text[start:end].strip())
-                columns[cell["c"]] = max(columns[cell["c"]], wide * cell["n"]["px"] * scale / 100)
-                start = end
-        return columns
-
-    def test_the_page_tells_them_by_their_four_columns(self, made):
-        page = Path("assets/tablet/tablet.js").read_text(encoding="utf-8")
-        assert 'class: "grid", style: `grid-template-columns: ${columns}` }' in page
-        four = [g for g in self.grids(made("russian")) if len(g["stretch"]) == 4]
-        assert [g["stretch"] for g in four] == [[0] * 4]        # each "auto" there
-        assert len(four[0]["cells"]) == 2 * len(POWER_SYSTEMS)
-        assert not [g for g in self.grids(made("spanish")) if len(g["stretch"]) == 4]
-
-    @pytest.mark.parametrize("language", [
-        name for name in LANGUAGES if name not in ("spanish", "french", "portuguese_br")])
-    def test_their_longest_words_fit(self, made, language):
-        drawer = made(language)
-        on = self.longest(drawer)
-        send(drawer, powered=False)
-        columns = [max(pair) for pair in zip(on, self.longest(drawer))]
-        assert min(columns) > 0
-        # A name goes on to the next line, and no word of it is broken from *room* on.
-        them = '.grid[style$=": auto auto auto auto"]'
-        gap = self.number("tablet.css", f"{them} > .label.nowrap {{ white-space: pre-wrap; }}",
-                          "@container blocks (max-width: 346px) {",
-                          f"{them} {{ column-gap: #px; }}")
-        room = self.number("tablet.css",
-                           "@container blocks (min-width: #px) and (max-width: 699px) {",
-                           f"{them} > .label.nowrap {{",
-                           "overflow-wrap: normal; min-width: min-content; }")
-        assert sum(columns) + 3 * gap <= room + self.PADDING
 
 
 def test_a_tablet_still_gets_each_as_a_row(made):

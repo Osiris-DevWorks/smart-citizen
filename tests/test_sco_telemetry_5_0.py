@@ -287,7 +287,7 @@ def test_durations_and_distances():
     assert gt.distance_text(4.5e6) == "4.5 Mm"
 
 
-# -- Commodity I'm at ---------------------------------------------------------
+# -- Commodity Location -------------------------------------------------------
 
 def test_terminal_at_matches_the_deepest_place():
     from src.utils.uex_commodities import CommodityData, Terminal
@@ -302,7 +302,7 @@ def test_terminal_at_matches_the_deepest_place():
     assert data.terminal_at(()) is None
 
 
-def test_main_window_fills_i_m_at_from_the_location():
+def test_main_window_fills_the_location_from_the_games():
     from src.gui.main_window import MainWindow
     win = MagicMock()
     win._telemetry_terminal_cache = None

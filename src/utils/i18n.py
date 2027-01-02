@@ -44,6 +44,15 @@ _current_lang: str = _DEFAULT_LANG
 _strings: dict = {}
 
 
+# Names that diverge from the folder's own: "Chinese Traditional" reads backwards.
+_LANGUAGE_LABELS = {"chinese_traditional": "Traditional Chinese"}
+
+
+def language_label(folder: str) -> str:
+    """What a language is called, from the name of its folder."""
+    return _LANGUAGE_LABELS.get(folder, folder.replace("_", " ").title())
+
+
 def _load_file(language: str) -> dict:
     """Load ``languages/<language>/ui.json``, returning {} on any error."""
     try:
