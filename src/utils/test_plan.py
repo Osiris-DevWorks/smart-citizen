@@ -77,21 +77,6 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
-        "title": "5.0.0: Citizen Guard",
-        "items": [
-            "Open the new Citizen Guard tab (after Safe Citizen): it is off. Press Turn on: the I understand box shows its four points; press I understand and it turns on.",
-            "In user.cfg set grpc.client.server.external=1, wait a few seconds: the Exposure check shows a warning. Press Fix: the window says what changes; OK sets it back to 0.",
-            "Turn on Game Telemetry Actions with no tablet or game controls in use: an Actions warning shows. Turn off… explains it; Keep it on silences it until something changes.",
-            "With Citizen Guard on, edit user.cfg to turn Actions on yourself: a red alert and an incident appear. Press It was me on the tab: the warning goes away.",
-            "Connect a program you have not trusted to the telemetry port (any gRPC test tool): an amber alert and the voice line. Programs lists it; Trust it, reconnect: no alert.",
-            "In Programs, Close program on the untrusted tool asks first, then closes it. Smart Citizen, StarDeck, Wingman AI and the game have no Close button.",
-            "With telemetry on, in flight: power off with your own key, and Eject with yours: no incident. Power off from a tablet button: no incident, logged as Smart Citizen's.",
-            "Press Ctrl+Alt+C in game: a clip of the last 30 s saves to incidents\\Clips. Set 15 s, press again: the new clip is about 15 s. Plays in Windows' player.",
-            "Incidents (N) opens the list with the disclaimer on top. Each incident has report.txt, telemetry.json and clip.mp4; Copy report, Play clip and Delete work.",
-            "Turn Citizen Guard off in the Config tab's Features box: its tab hides and nothing watches. Turn it back on: the tab, settings and incidents are still there.",
-        ],
-    },
-    {
         "title": "5.0.0: Safe Citizen reads the interdiction warning",
         "items": [
             "On the Safe Citizen tab, the Watch for interdiction row has a Set area button. Untick Watch: the button greys out.",
@@ -512,6 +497,21 @@ TEST_SECTIONS: list[dict] = [
             "After the restart the three switches are on, the undocked tab, the layout and the scan area are back, and the crafting order is listed on Craft.",
             "On another fresh portable, import the same file with every group unticked: telemetry, game controls and the tablet view stay off, and no tab is undocked.",
             "Import a backup made with 4.0.1: the box looks as it always did, with nothing to tick.",
+        ],
+    },
+    {
+        "title": "5.0.0: Reputation on the new missions (#822)",
+        "items": [
+            "Update from an older version and start: Smart Citizen asks once to extract DataForge again. Let it, generate and apply.",
+            "In game, open a career board mission in Nyx (Covalex, Shubin, Hockrow): its title ends with the faction's reputation, e.g. [400 Rep].",
+            "Open that mission's details: each rank's line has the guild's reputation beside the faction's, e.g. Contractor: 400 Rep | Guild: 200 Rep.",
+            "Open a mission from before 5.0.0: its reputation is as it was, with no Guild on its lines.",
+            "Citizens for Prosperity's Extensive Repairs Needed (Pyro) reads [400 Rep], not 100-400.",
+            "A guild's first mission (e.g. Foxwell's Exciting New Opportunities, Eckhart's Security Contractor Evaluation) shows its reputation in the title.",
+            "Vaughn's Another Chance to Impress has no Rep tag: the game does not offer it, and the 250 came from an old record.",
+            "A Verified Bounty (Bounty Hunters Guild board) reads at most 425 Rep in its title, not 16,000: an older mission that shares its title no longer adds its reputation.",
+            "Open a Bounty Hunters Guild certification and Covalex's first Nyx haul: each detail line has the rank's reputation with the Guild beside it, not Rep: 50.",
+            "Adagio's salvage titles on the guild board still show [BP?]: an older mission under the same title still counts for its blueprints.",
         ],
     },
 ]
