@@ -30,12 +30,15 @@ _SPACE_DOT = "·"
 
 
 def maker_pixmap(logo: MakerLogo, size: QSize) -> QPixmap:
-    """A maker's logo within *size*. A white one is dark on a light theme."""
+    """A maker's logo within *size*. On a light theme a white one is dark, or has a
+    file of its own."""
     palette = QApplication.palette()
+    light = is_light(palette)
+    own = logo.light if light else ""
     color = (palette.color(QPalette.ColorRole.WindowText).name()
-             if logo.white and is_light(palette) else "")
+             if light and logo.white and not own else "")
     # Twice as large as it shows, for a screen with more pixels.
-    picture = QPixmap(scaled_picture(str(get_resource_path(f"{LOGOS_DIR}/{logo.file}")),
+    picture = QPixmap(scaled_picture(str(get_resource_path(f"{LOGOS_DIR}/{own or logo.file}")),
                                      size.width() * 2, size.height() * 2, color))
     picture.setDevicePixelRatio(2)
     return picture

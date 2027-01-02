@@ -1,18 +1,20 @@
 """The ASOP tab (5.0.0) on its own, and in the window with the strings its
 ships' names are kept in."""
 import pytest
-from PyQt6.QtCore import QEvent, QPoint, QPointF, Qt
+from PyQt6.QtCore import QEvent, QPoint, QPointF, QSize, Qt
 from PyQt6.QtGui import QFontMetrics, QMouseEvent
 from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import QApplication, QPushButton
 
+from src.gui import asop_order_widgets
 from src.gui.asop_order_tab import AsopOrderTab
-from src.gui.asop_order_widgets import OWNED_ROLE
+from src.gui.asop_order_widgets import OWNED_ROLE, maker_pixmap
 from src.gui.string_list import LIST_STAR
 from src.gui.string_table_model import COL_STAR
 from src.parser.ini_parser import parse_ini_file
 from src.utils.asop_order import Fleet, ships_by_maker
 from src.utils.i18n import set_language, tr
+from src.utils.sco_themes import MAKER_LOGOS
 from src.utils.settings import AppSettings
 from src.utils.ship_sort_prefix import MARKER, NUMBER, SPACES
 from tests.gui_window import build_main_window, retire_main_window, seed_strings
@@ -256,6 +258,20 @@ class TestTheMakers:
         tab.maker_list.itemClicked.emit(item, 1)
         tab.maker_list.itemClicked.emit(item, 1)
         assert len(tab.heard) == 1 and tab.fleet.others == [GLADIUS, PROSPECTOR]
+
+
+@pytest.mark.parametrize("light", [False, True])
+def test_mirais_sign_keeps_its_characters_on_a_light_theme(qapp, monkeypatch, light):
+    """It has a logo of its own for one. The white ones are all dark there."""
+    monkeypatch.setattr(asop_order_widgets, "is_light", lambda _palette: light)
+    mirai = next(logo for logo in MAKER_LOGOS if logo.id == "mirai")
+    picture = maker_pixmap(mirai, QSize(120, 40)).toImage()
+    solid = [color for color in (picture.pixelColor(x, y) for x in range(picture.width())
+                                 for y in range(picture.height())) if color.alpha() > 200]
+    sign, name = solid[:len(solid) // 4], solid[len(solid) // 2:]           # from the left
+    assert any(color.red() > 200 and color.green() < 60 for color in sign)
+    assert any(color.lightness() > 230 and color.saturation() < 40 for color in sign)
+    assert all((color.lightness() < 60) is light for color in name)
 
 
 class TestThePreview:
