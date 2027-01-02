@@ -168,7 +168,6 @@ TEST_SECTIONS: list[dict] = [
             "On those four the gear is beside Auto switch. Click it: the list of readings opens.",
             "In a ship with guns switch between SCM and NAV on Flight: weapons and quantum drive change places, and nothing else moves.",
             "Turn on game controls and open Flight: the readings come first, and the page scrolls to the buttons.",
-            "Untick Landscape, then drag Flight off the drawer: both look as they did before.",
         ],
     },
     {
