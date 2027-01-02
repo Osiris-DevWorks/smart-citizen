@@ -1528,9 +1528,10 @@ class Strip(_Holder):
         end = min([key.at.x() for key in self.kids if key.at.y() == at.y()] or [at.right()])
         x, (wide, tall) = at.x(), self._logo_room()
         if wide:
-            # A white one is drawn dark on a light background.
-            color = look.text.name() if look.light and self.title["white"] else ""
-            x += _draw_picture(painter, self.title["logo"], QRectF(
+            # On a light background one with a file for it has that, and a white one is drawn dark.
+            light = self.title["light"] if look.light else ""
+            color = look.text.name() if look.light and self.title["white"] and not light else ""
+            x += _draw_picture(painter, light or self.title["logo"], QRectF(
                 x, at.y() + (self.tall - tall) / 2, wide, tall), LEFT, color) + 10 * unit
         room, big, little = end - self.gap - x, look.font(16, 700, True), look.font(13)
         text, small = self.title["text"], self.title["small"]
@@ -1544,7 +1545,10 @@ class Strip(_Holder):
         painter.setFont(font)
         painter.setPen(look.text)
         metrics = QFontMetricsF(font)
-        painter.drawText(first, int(LEFT | Qt.AlignmentFlag.AlignVCenter), metrics.elidedText(
+        # In the drawer the two lines are closer than their letters are tall. Without this
+        # the foot of a g, p or y was cut off.
+        painter.drawText(first, int(LEFT | Qt.AlignmentFlag.AlignVCenter)
+                         | Qt.TextFlag.TextDontClip.value, metrics.elidedText(
             text, Qt.TextElideMode.ElideRight, room))
         if small:
             painter.setFont(little)

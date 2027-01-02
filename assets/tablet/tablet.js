@@ -666,7 +666,8 @@
   function drawStrip(tab) {
     const state = tab && tab.cockpit ? tabs[COCKPIT] : null;
     takeNote(state ? state.note : "");
-    const parts = state ? cockpit.strip(state[tab.name === "foot" ? "foot" : "ship"], taps.on) : [];
+    const parts = state ? cockpit.strip(state[tab.name === "foot" ? "foot" : "ship"], taps.on,
+      root.classList.contains("light")) : [];
     if (!parts.length) {
       parts.push(el("div", { class: "title" }, el("b", {}, meta ? meta.texts.title : "Smart Citizen")));
     }

@@ -66,6 +66,7 @@ from src.utils.sc_telemetry import (
     TelemetrySnapshot,
 )
 from src.utils.sco_scale import scaled_css, window_scale
+from src.utils.sco_themes import maker_in_name
 from src.utils.ship_top_views import top_view_path
 
 # What a row of the Ship tab has in the drawer, beside its scroll bar, and the
@@ -1064,7 +1065,9 @@ class ShipSection(_TelemetrySection):
         # Only called once message_text() found a ship.
         assert self.snapshot is not None and self.snapshot.ship is not None
         ship = self.snapshot.ship
-        self._name.setText(" ".join(part for part in (ship.manufacturer, ship.name) if part)
+        # The game's own name for most ships starts with the maker.
+        maker = "" if maker_in_name(ship.name) else ship.manufacturer
+        self._name.setText(" ".join(part for part in (maker, ship.name) if part)
                            or ship.class_name or DASH)
         self._mode.setText((ship.master_mode or "").upper())
         self._mode.setVisible(bool(ship.master_mode) and self.picked("header", "mode"))
