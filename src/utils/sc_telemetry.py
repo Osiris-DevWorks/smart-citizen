@@ -451,6 +451,18 @@ def _location_name(location: Optional[Message]) -> str:
     return location.str_at(2) or location.str_at(1)
 
 
+def _places(location: Optional[Message]) -> tuple:
+    """Where the player is, widest first. The game sends the system and then the star it is
+    named after ("Stanton System", "Stanton"), so the system goes: in any language its name
+    has the star's in it. Without the star it is the system by its name alone."""
+    names = [name for name in map(_location_name, location.msgs(1)) if name] if location else []
+    if len(names) > 1 and names[1] in names[0]:
+        del names[0]
+    elif names:
+        names[0] = names[0].removesuffix(" System")
+    return tuple(names)
+
+
 def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
     flight = state.msg(8)
     instruments = flight.msg(3) if flight else None
@@ -591,8 +603,7 @@ def decode_player(actor: Message) -> PlayerState:
     return PlayerState(
         name=state.str_at(9) if state else "",
         wallet=state.int_at(4) if state else None,
-        location=tuple(name for name in (_location_name(place) for place in location.msgs(1))
-                       if name) if location else (),
+        location=_places(location),
         jurisdiction=_location_name(location.msg(2)) if location else "",
         armistice=location.bool_at(3) if location else None,
         seat=state.str_at(3) if state else "",

@@ -978,6 +978,12 @@ class TestTheTabletsPage:
         [rule] = re.findall(r"^\.title img \{([^}]*)\}", style, re.MULTILINE)
         assert "width: auto;" in rule                       # or the file's own would count
 
+    def test_a_name_goes_on_to_a_second_line_only_where_it_has_to(self):
+        """It was never wider than 230 pixels, with three times that free beside it."""
+        style = (TABLET / "tablet.css").read_text(encoding="utf-8")
+        [rule] = re.findall(r"^#about > \.title \{([^}]*)\}", style, re.MULTILINE)
+        assert "flex: 99 1 230px;" in rule and "max-width: max-content;" in rule
+
     def test_one_that_the_game_does_not_do_says_that_it_is_off(self, engine, drawer):
         made = cockpit(feed(drawer, BUGGED))
         drawn = js(engine, f"cockpit.page({json.dumps(made.page('flight'))}, tap)")
