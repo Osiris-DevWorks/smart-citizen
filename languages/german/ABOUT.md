@@ -1,6 +1,6 @@
 # Smart Citizen
 
-*Smartere Strings für Star Citizen*
+*Smarteres Gameplay für Star Citizen*
 
 ## Über dieses Projekt
 

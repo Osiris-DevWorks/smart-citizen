@@ -65,19 +65,20 @@ from typing import Callable, Optional
 from PyQt6 import sip
 from PyQt6.QtCore import (
     QEvent, QObject, QPoint, QPointF, QRect, QRectF, QRunnable, QSize, Qt, QThreadPool,
-    QTimer, QVariantAnimation, pyqtSignal,
+    QTimer, QUrl, QVariantAnimation, pyqtSignal,
 )
 from PyQt6.QtGui import (
-    QColor, QGuiApplication, QImage, QMouseEvent, QPainter, QPainterPath, QPalette, QPen,
-    QScreen, QTransform,
+    QBrush, QColor, QDesktopServices, QGuiApplication, QImage, QMouseEvent, QPainter,
+    QPainterPath, QPalette, QPen, QScreen, QTransform,
 )
 from PyQt6.QtWidgets import (
     QWIDGETSIZE_MAX, QApplication, QBoxLayout, QButtonGroup, QCheckBox, QComboBox, QFrame,
     QGraphicsDropShadowEffect, QGridLayout, QHBoxLayout, QHeaderView, QLabel, QLineEdit,
-    QListWidgetItem, QPushButton, QStackedWidget, QStyledItemDelegate, QStyleOptionViewItem,
-    QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QListWidgetItem, QPushButton, QSizePolicy, QStackedWidget, QStyledItemDelegate,
+    QStyleOptionViewItem, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
+from src.gui import screen_grab
 from src.gui.game_screen import GAME_WINDOW_CLASS, GAME_WINDOW_TITLE, running_game_screen
 from src.gui.global_hotkey import GlobalHotkey, foreground_window, give_focus_back
 from src.gui.sco_order import OrderSection
@@ -120,8 +121,10 @@ from src.utils.sco_layouts import (
 from src.utils.sco_scale import scaled_css, scaled_px
 from src.utils.sco_scan_area import DEFAULT_AREA, SCAN_REGION, ScanArea
 from src.utils.settings import AppSettings
+from src.utils.wav_volume import scaled_wav
 from src.utils.uex_shops import (
-    PENDING, UEX_SITE, UNKNOWN, Here, ShopData, ShopLocation, nearest_first, wanted_pairs,
+    PENDING, UEX_SITE, UNKNOWN, Here, ItemMatch, ShopData, ShopLocation, market_average,
+    market_listings, market_range, market_url, nearest_first, wanted_pairs,
 )
 
 logger = logging.getLogger(__name__)
@@ -190,6 +193,12 @@ ALERTS = ("glow", "flash", "color", "bigger", "sound")
 # reads on the label's navy whatever the theme (the Light theme's accent, the
 # glow's colour, is a dark blue).
 ALERT_COLOR = "#5CFF8A"
+# The Item Finder's player-market lines (#765): amber, as Battlestations marks
+# parts only players sell, darker on a light theme so it still reads.
+MARKET_COLOR = "#E8B04F"
+MARKET_COLOR_ON_LIGHT = "#8A5A00"
+# A finder row that opens a web page when clicked (Find on UEX) holds it here.
+FINDER_LINK_ROLE = Qt.ItemDataRole.UserRole + 1
 # The flash when a watched target is first read: this many on/off toggles,
 # this far apart (three flashes, as NumberWatcher does), then steady.
 FLASH_TOGGLES = 6
@@ -513,11 +522,8 @@ def alert_chime_wav() -> bytes:
     return buffer.getvalue()
 
 
-def play_alert_sound(sound: str = AppSettings.SCO_ALERT_SOUND_DEFAULT) -> bool:
-    """Start the alert sound (an ``AppSettings.SCO_ALERT_SOUNDS`` name: a
-    Windows sound by alias, a recorded voice from its file, and the chime for
-    "default" or an unknown name) and return at once (Windows only)."""
-    global _chime, _play_sound
+def _load_play_sound() -> bool:
+    global _play_sound
     if sys.platform != "win32":
         return False
     if _play_sound is None:
@@ -525,12 +531,58 @@ def play_alert_sound(sound: str = AppSettings.SCO_ALERT_SOUND_DEFAULT) -> bool:
         function.argtypes = [ctypes.c_void_p, wintypes.HMODULE, wintypes.DWORD]
         function.restype = wintypes.BOOL
         _play_sound = function
+    return True
+
+
+def _play_named(name: str, kind: int) -> bool:
+    text = _wide_texts.setdefault(name, ctypes.c_wchar_p(name))
+    pointer = ctypes.cast(text, ctypes.c_void_p)
+    return bool(_play_sound(pointer, None, kind | SND_ASYNC | SND_NODEFAULT))
+
+
+# The quieter copies of the WAV files played, by (path, percent). PlaySound
+# reads a sound in memory while it plays, so a copy is kept, not built anew.
+_quieter: dict[tuple[str, int], bytes] = {}
+_QUIETER_KEEP = 64
+
+
+def play_sound_file(path: str, volume: int = 100) -> bool:
+    """Start the WAV file at *path* and return at once (Windows only). One
+    sound plays at a time: this one stops any sound before it. *volume* is
+    percent of the recording; 0 plays nothing."""
+    if not _load_play_sound():
+        return False
+    if volume >= 100:
+        return _play_named(path, SND_FILENAME)
+    if volume <= 0:
+        _play_sound(None, None, 0)                 # stop what plays, as a new sound would
+        return True
+    key = (path, volume)
+    data = _quieter.get(key)
+    if data is None:
+        try:
+            with open(path, "rb") as file:
+                data = scaled_wav(file.read(), volume)
+        except OSError:
+            return False
+        if len(_quieter) >= _QUIETER_KEEP:
+            _quieter.pop(next(iter(_quieter)))
+        _quieter[key] = data
+    pointer = ctypes.cast(ctypes.c_char_p(data), ctypes.c_void_p)
+    return bool(_play_sound(pointer, None, SND_MEMORY | SND_ASYNC | SND_NODEFAULT))
+
+
+def play_alert_sound(sound: str = AppSettings.SCO_ALERT_SOUND_DEFAULT) -> bool:
+    """Start the alert sound (an ``AppSettings.SCO_ALERT_SOUNDS`` name: a
+    Windows sound by alias, a recorded voice from its file, and the chime for
+    "default" or an unknown name) and return at once (Windows only)."""
+    global _chime
+    if not _load_play_sound():
+        return False
     for name, kind in ((WINDOWS_ALERT_SOUNDS.get(sound), SND_ALIAS),
                        (voice_sound_path(sound), SND_FILENAME)):
         if name is not None:
-            text = _wide_texts.setdefault(name, ctypes.c_wchar_p(name))
-            pointer = ctypes.cast(text, ctypes.c_void_p)
-            return bool(_play_sound(pointer, None, kind | SND_ASYNC | SND_NODEFAULT))
+            return _play_named(name, kind)
     if _chime is None:
         _chime = alert_chime_wav()
     pointer = ctypes.cast(ctypes.c_char_p(_chime), ctypes.c_void_p)
@@ -1281,6 +1333,11 @@ CRAFTING_BLUEPRINTS = "blueprints"
 CRAFTING_SEARCH = "search"
 CRAFTING_CRAFT = "craft"
 CRAFTING_MODES = (CRAFTING_BLUEPRINTS, CRAFTING_SEARCH, CRAFTING_CRAFT)
+# The Minerals section's sub-tabs (5.0.0): Scan, the minerals and the scan
+# decoder, and Resolver, whether the ship's lasers break the rock.
+MINERALS_SCAN = "scan"
+MINERALS_BREAK = "break"
+MINERALS_MODES = (MINERALS_SCAN, MINERALS_BREAK)
 # What the one search box says on each sub-tab.
 CRAFTING_PLACEHOLDERS = {
     CRAFTING_BLUEPRINTS: "sco.drawer_search_placeholder",
@@ -1842,6 +1899,9 @@ class BlueprintDrawer(QWidget):
         mineral_page.layout().insertWidget(1, self.last_scan)
         self.last_scan.resized.connect(self._mineral_columns.refilled)
         self._mineral_note = self._add_note(self._mineral_columns)
+        # Minerals has two sub-tabs (5.0.0): Scan is the page above, Resolver
+        # the breakability check (sco_mining.py).
+        minerals_page = self._build_minerals_page(mineral_page)
         # Crafting: one search box over two sub-tabs (4.0.0). Search: a
         # mineral lists what it goes into, an item what it needs. Craft: a
         # crafting order and everything it needs, the box adding items to it.
@@ -1907,7 +1967,7 @@ class BlueprintDrawer(QWidget):
         # The tabs pick the page, so the panel only needs a stack of them.
         self._sections = QStackedWidget(self._panel)
         self._section_pages = {
-            MINERALS: mineral_page, "crafting": crafting_page, "finder": finder_page,
+            MINERALS: minerals_page, "crafting": crafting_page, "finder": finder_page,
             "commodity": self._commodity, "ship": self._ship, CONTROLS_TAB: self._controls,
             "player": self._player, **self._cockpit, "info": self._info}
         # Layouts (#631): the saved layouts of the detached tabs, always the
@@ -2011,6 +2071,9 @@ class BlueprintDrawer(QWidget):
         self._decoder_check.setText(tr("overlay.scan_decoder"))
         self._decoder_check.setToolTip(tr("overlay.scan_decoder_hint"))
         self._clear_watched_btn.setText(tr("sco.clear_watched"))
+        for mode, button in self._minerals_tabs.items():
+            button.setText(tr(f"sco.minerals_tab_{mode}"))
+        self._break.retranslate_ui()
         self.last_scan.redraw()
         self._render()
         self._render_minerals()
@@ -2160,6 +2223,8 @@ class BlueprintDrawer(QWidget):
         self._panel.setStyleSheet(drawer_panel_style(colors, self._alpha))
         for section in (*self._fed_sections, *self._cockpit.values()):
             section.apply_colors(colors)
+        if getattr(self, "_finder_tree", None) is not None:
+            self._render_finder()   # the market lines' colours (#765)
 
     def set_panel_alpha(self, alpha: int) -> None:
         """The Overlay tab's Transparency (#634), as an alpha: the panel's
@@ -2194,6 +2259,77 @@ class BlueprintDrawer(QWidget):
         note.setText(tr(key) if shown else "")
         note.setHidden(not shown)
 
+    def _sub_tab_row(self, parent: QWidget, modes, pick) -> tuple:
+        """A row of sub-tab buttons, one per mode in *modes*, *pick(mode)* on
+        a click: the row and ``{mode: button}``."""
+        row_widget = QWidget(parent)
+        row = QHBoxLayout(row_widget)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        group = QButtonGroup(row_widget)
+        buttons: dict[str, QPushButton] = {}
+        for mode in modes:
+            button = QPushButton(row_widget)
+            button.setObjectName("scoSubTab")
+            # Rounds the row's two ends (drawer_panel_style).
+            button.setProperty("edge", "first" if mode == modes[0]
+                               else "last" if mode == modes[-1] else "mid")
+            button.setCheckable(True)
+            button.setCursor(Qt.CursorShape.PointingHandCursor)
+            button.clicked.connect(lambda _checked, m=mode: pick(m))
+            group.addButton(button)
+            row.addWidget(button, 1)
+            buttons[mode] = button
+        return row_widget, buttons
+
+    def _build_minerals_page(self, scan_page: QWidget) -> QWidget:
+        """The Minerals section: the Scan and Resolver sub-tabs over their pages.
+        Crafting's one switch shows all its sub-tabs, and Minerals' does too."""
+        from src.gui.sco_mining import BreakSection
+        page = QWidget()
+        self._minerals_tab_row, self._minerals_tabs = self._sub_tab_row(
+            page, MINERALS_MODES, self.set_minerals_mode)
+        self._break = BreakSection()
+        self._minerals_pages = {MINERALS_SCAN: scan_page, MINERALS_BREAK: self._break}
+        self._minerals_stack = QStackedWidget(page)
+        for mode in MINERALS_MODES:
+            self._minerals_stack.addWidget(self._minerals_pages[mode])
+        scan_page.layout().setContentsMargins(0, 0, 0, 0)
+        layout = QVBoxLayout(page)
+        layout.setContentsMargins(0, 4, 0, 0)
+        layout.addWidget(self._minerals_tab_row)
+        layout.addWidget(self._minerals_stack)
+        self._minerals_mode = MINERALS_SCAN
+        self.set_minerals_mode(MINERALS_SCAN)
+        return page
+
+    @property
+    def minerals_mode(self) -> str:
+        """The Minerals sub-tab showing, one of ``MINERALS_MODES``."""
+        return self._minerals_mode
+
+    @property
+    def break_section(self):
+        return self._break
+
+    def set_minerals_mode(self, mode: str) -> None:
+        self._minerals_mode = mode
+        # Only the sub-tab showing has a say in how large the stack is: the
+        # Resolver's controls made the Scan list's window scale with the
+        # window's path there, not its size (5.0.0).
+        for name, sub_page in self._minerals_pages.items():
+            shown = QSizePolicy.Policy.Preferred if name == mode else QSizePolicy.Policy.Ignored
+            sub_page.setSizePolicy(shown, shown)
+        self._minerals_stack.setCurrentWidget(self._minerals_pages[mode])
+        self._minerals_stack.updateGeometry()
+        for name, button in self._minerals_tabs.items():
+            button.setChecked(name == mode)
+
+    def set_mining_parts(self, parts) -> None:
+        """The mining lasers, modules and gadgets the Resolver sub-tab picks
+        from (``mining_break.read_mining_parts``)."""
+        self._break.set_parts(parts)
+
     def _build_crafting_page(self, bp_page: QWidget) -> QWidget:
         """The Crafting section: its search box, the Blueprints, Search and
         Craft sub-tabs under it, then the sub-tab's page. Each sub-tab keeps
@@ -2203,24 +2339,8 @@ class BlueprintDrawer(QWidget):
         self._crafting_search.textChanged.connect(self._on_crafting_text)
         self._crafting_texts = {mode: "" for mode in CRAFTING_MODES}
         self._crafting_mode = CRAFTING_MODES[0]
-        self._crafting_tab_row = QWidget(page)
-        row = QHBoxLayout(self._crafting_tab_row)
-        row.setContentsMargins(0, 0, 0, 0)
-        row.setSpacing(0)
-        group = QButtonGroup(self._crafting_tab_row)
-        self._crafting_tabs: dict[str, QPushButton] = {}
-        for mode in CRAFTING_MODES:
-            button = QPushButton(self._crafting_tab_row)
-            button.setObjectName("scoSubTab")
-            # Rounds the row's two ends (drawer_panel_style).
-            button.setProperty("edge", "first" if mode == CRAFTING_MODES[0]
-                               else "last" if mode == CRAFTING_MODES[-1] else "mid")
-            button.setCheckable(True)
-            button.setCursor(Qt.CursorShape.PointingHandCursor)
-            button.clicked.connect(lambda _checked, m=mode: self.set_crafting_mode(m))
-            group.addButton(button)
-            row.addWidget(button, 1)
-            self._crafting_tabs[mode] = button
+        self._crafting_tab_row, self._crafting_tabs = self._sub_tab_row(
+            page, CRAFTING_MODES, self.set_crafting_mode)
 
         search_page = QWidget()
         self._crafting_columns = TreeColumns(self._new_tree, search_page)
@@ -2427,7 +2547,17 @@ class BlueprintDrawer(QWidget):
         tree.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         tree.setItemDelegate(WrappingRowDelegate(tree))
         tree.itemExpanded.connect(self._ask_finder_distances)
+        # A mouse click only: a tablet's tap sends itemClicked, and must not
+        # open a browser on the game's PC.
+        tree.clicked.connect(lambda index, t=tree: self._open_finder_link(t.itemFromIndex(index)))
         return tree
+
+    @staticmethod
+    def _open_finder_link(item: Optional[QTreeWidgetItem]) -> None:
+        """Find on UEX (#765): open the item's UEX marketplace search."""
+        url = item.data(0, FINDER_LINK_ROLE) if item is not None else None
+        if url:
+            QDesktopServices.openUrl(QUrl(url))
 
     def set_sections(self, shown) -> None:
         """Show only the sections (``SECTION_ICONS`` names) in *shown*."""
@@ -2811,6 +2941,7 @@ class BlueprintDrawer(QWidget):
         finally:
             self._feeding = False
         ship, player = getattr(snapshot, "ship", None), getattr(snapshot, "player", None)
+        self._break.set_vehicle(getattr(ship, "class_name", "") or "")
         if ship is not None and ship.class_name != self._in_ship:
             self._in_ship = ship.class_name
             self._draw_afresh()
@@ -3355,8 +3486,10 @@ class BlueprintDrawer(QWidget):
             tree.addTopLevelItem(QTreeWidgetItem([tr("sco.finder_none")]))
             return
         for match in matches:
-            node = QTreeWidgetItem([tr("sco.finder_item", item=match.name,
-                                       count=len(match.locations))])
+            # An item only players sell has no shops to count (#765).
+            node = QTreeWidgetItem([
+                tr("sco.finder_item", item=match.name, count=len(match.locations))
+                if match.locations else tr("sco.finder_market_only", item=match.name)])
             if match.ship:
                 # A ship opens to Buy and Rent, each by star system (#633).
                 buys = [loc for loc in match.locations if not loc.rent]
@@ -3373,8 +3506,15 @@ class BlueprintDrawer(QWidget):
                     node.addChild(group)
                 node.setToolTip(0, "\n".join(lines))
             else:
-                node.setToolTip(0, "\n".join((match.name, self._price_range(match.locations))))
-                self._add_shops(node, match.locations, nearest)
+                lines = [match.name]
+                if match.locations:
+                    lines.append(self._price_range(match.locations))
+                    self._add_shops(node, match.locations, nearest)
+                if match.market:
+                    lines.append(tr("sco.finder_market_average",
+                                    price=f"{market_average(match.market):,.0f}"))
+                    self._add_market(node, match)
+                node.setToolTip(0, "\n".join(lines))
             node.setData(0, Qt.ItemDataRole.UserRole, match)
             tree.addTopLevelItem(node)
         for i in range(tree.topLevelItemCount()):
@@ -3424,6 +3564,45 @@ class BlueprintDrawer(QWidget):
                 child.setToolTip(0, self._shop_tooltip(loc, ship))
                 sys_node.addChild(child)
             parent.addChild(sys_node)
+
+    def _add_market(self, parent: QTreeWidgetItem, match: ItemMatch) -> None:
+        """An item's player market (#765): its average across the quality
+        tiers and their range, each tier in the tooltip, then Find on UEX."""
+        tiers = match.market
+        group = QTreeWidgetItem([tr("sco.finder_market_group",
+                                    listings=self._listings_text(market_listings(tiers)))])
+        rows = [group, QTreeWidgetItem([tr("sco.finder_market_average",
+                                           price=f"{market_average(tiers):,.0f}")])]
+        low, high = market_range(tiers)
+        if low != high:
+            rows.append(QTreeWidgetItem([tr("sco.finder_price_range",
+                                            low=f"{low:,.0f}", high=f"{high:,.0f}")]))
+        tip = "\n".join([tr("sco.finder_market_tip", item=match.name)] + [
+            tr("sco.finder_market_tier", tier=t.tier, price=f"{t.price:,.0f}",
+               listings=self._listings_text(t.listings)) for t in tiers])
+        light = QColor(self._colors.background).lightness() > 128
+        brush = QBrush(QColor(MARKET_COLOR_ON_LIGHT if light else MARKET_COLOR))
+        for row in rows:
+            row.setForeground(0, brush)
+            row.setToolTip(0, tip)
+        link = QTreeWidgetItem([tr("sco.finder_find_on_uex")])
+        link.setData(0, FINDER_LINK_ROLE, market_url(match.name))
+        link.setForeground(0, QBrush(QColor(self._colors.accent)))
+        font = link.font(0)
+        font.setUnderline(True)
+        link.setFont(0, font)
+        link.setToolTip(0, tr("sco.finder_find_on_uex_tip"))
+        group.addChildren([*rows[1:], link])
+        parent.addChild(group)
+
+    @staticmethod
+    def _listings_text(count: int) -> str:
+        """How many live listings, or that the price is a 30-day average."""
+        if count <= 0:
+            return tr("sco.finder_listings_none")
+        if count == 1:
+            return tr("sco.finder_listings_one")
+        return tr("sco.finder_listings", count=f"{count:,}")
 
     @staticmethod
     def _price_range(locations) -> str:
@@ -4226,11 +4405,12 @@ class ScoOverlay(QObject):
             return  # no screen at all for a moment: nothing to capture
         geometry = screen.geometry()
         region = scan_region_rect(geometry, self._area)
-        # With window 0, grabWindow's x and y count from the screen's own
-        # top-left; the region is in desktop coordinates.
-        image = screen.grabWindow(
-            0, region.x() - geometry.x(), region.y() - geometry.y(),
-            region.width(), region.height()).toImage()
+        # As with grabWindow, x and y count from the screen's own top-left;
+        # the region is in desktop coordinates. In HDR where the screen has
+        # it on (#770).
+        image = screen_grab.grab(
+            screen, region.x() - geometry.x(), region.y() - geometry.y(),
+            region.width(), region.height())
         self._mask_own_label(image, region)
         reader = self._reader
         if reader is hud_signature_reader and region.height():

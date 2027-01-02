@@ -125,3 +125,14 @@ def test_the_settings_read_back(tmp_profile):
     assert AppSettings.get_sco_arrange_mode() == "tile"
     AppSettings.set_sco_arrange_screen("DISPLAY2")
     assert AppSettings.get_sco_arrange_screen() == "DISPLAY2"
+
+
+@pytest.mark.parametrize("value, rect", [
+    ([0, 0, 1, 1], (0, 0, 1, 1)),
+    ([0, 0, 0, 10], None),
+    ([0, 0, 10, 0], None),
+    ([0, 0, sl.LARGEST_PX, 10], (0, 0, sl.LARGEST_PX, 10)),
+    ([0, 0, sl.LARGEST_PX + 1, 10], None),
+])
+def test_a_window_needs_some_size_and_no_more_than_the_largest(value, rect):
+    assert sl._rect(value) == rect

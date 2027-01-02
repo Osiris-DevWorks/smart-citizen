@@ -45,12 +45,11 @@ from src.utils.sco_scan_area import DEFAULT_AREA, DIGIT_SIZES, ScanArea
 from src.utils.settings import AppSettings
 from src.utils.i18n import tr
 from tests.event_loop import pump_until_still
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = pytest.mark.unit
 
 PREFIX = AppSettings.SCO_DRAWER_SECTION_PREFIX
-LANGUAGES = sorted(path.parent.name for path in (
-    Path(__file__).resolve().parent.parent / "languages").glob("*/ui.json"))
 
 
 @pytest.fixture(autouse=True)
@@ -250,7 +249,7 @@ def _ends_of_the_rows(tab) -> list:
     return now()
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_the_ends_of_the_rows_line_up(tab, language):
     """The lists under Reset scan area are as wide as it is (the user: "Line
     them up"), whichever of them needs the most, and at any width."""
@@ -271,7 +270,7 @@ def test_the_ends_of_the_rows_line_up(tab, language):
         assert len(set(ends)) == 1 and (ends[0][1] - ends[0][0] > wide) is wider, ends
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_show_result_is_under_the_decoder_and_lines_up(tab, language):
     """#746: its list ends where the others do. It is as wide as they are, or wider for a
     longer choice of its own, which makes none of the others wider."""
@@ -535,7 +534,7 @@ def test_in_a_narrow_window_its_tabs_give_way_before_the_boxes(reading):
     assert (tab._folds.direction(), tab._page_halves.direction()) == (side, side)
 
 
-@pytest.mark.parametrize("language", ["english", "japanese", "spanish"])
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_the_page_comes_to_rest_at_any_width(reading, language, monkeypatch):
     """Where the halves only just fit beside each other they went under and back
     without end, since they took more room beside each other than under."""
@@ -734,9 +733,9 @@ def test_the_picture_draws_the_drawer_at_its_spot(picture, position):
     _image, pixel = _pixels(picture)
     across, down = ScreenPicture.SPOTS[position]
     w, h = picture.width(), picture.height()
-    # Just in from the edge it docks to, clear of its search box.
+    # Just in from the edge it docks to, clear of its sub-tabs and search box.
     x = 4 if across == 0 else w - 5 if across == 1 else w / 2
-    y = h * (.5 if down == .5 else .08 if down == 0 else .92) if across != .5 else (
+    y = h * (.5 if down == .5 else .2 if down == 0 else .92) if across != .5 else (
         4 if down == 0 else h - 5)
     window = picture.palette().color(picture.backgroundRole())
     assert pixel(x, y) == window
@@ -1044,7 +1043,7 @@ def _room_for_text(combo) -> int:
     return field.width() - combo._shift() - 2
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_nothing_is_cut_in_any_language(tab, language):
     """Every choice of a drop-down and every button shows its whole text, from
     a wide window down to the narrowest the page fits in."""
@@ -1076,7 +1075,7 @@ def test_nothing_is_cut_in_any_language(tab, language):
         assert width == 300 or area.horizontalScrollBar().maximum() == 0, width
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_the_previews_settings_line_up(tab, language):
     """Scan text size, Overlay theme, Not in a ship and Drawer hotkey under
     the picture: their names start at one place, their controls at another,

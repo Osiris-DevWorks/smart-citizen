@@ -350,10 +350,40 @@ class TestUserCfgLines:
         assert (tmp_path / "LIVE" / "user.cfg").read_text() == ""
 
 
+def test_only_game_actions_and_game_controls_name_the_call_that_does_an_action():
+    """The service also has a call that does one of the game's actions.
+    Smart Citizen sends it only for Safe Citizen's tablet buttons, from
+    ``src/utils/game_actions.py`` (5.0.0), and for a press on the Controls
+    tab, from ``src/utils/game_controls.py`` (4.1.0), so no other source may
+    name it."""
+    banned = "Trigger" + "GameAction"
+    hits = [str(path.relative_to(REPO)).replace("\\", "/") for folder in ("src", "scripts")
+            for path in (REPO / folder).rglob("*.py")
+            if banned.lower() in path.read_text(encoding="utf-8", errors="replace").lower()]
+    assert sorted(hits) == ["src/utils/game_actions.py", "src/utils/game_controls.py"]
+
+
+def test_game_actions_sends_only_the_two_escape_actions():
+    from src.utils import game_actions
+    assert game_actions.ALLOWED_ACTIONS == {"v_toggle_qdrive_engagement", "v_power_set_off"}
+    with pytest.raises(ValueError):
+        game_actions.send_action("v_self_destruct", None)
+
+
+def test_game_actions_reads_the_answer():
+    from src.utils.game_actions import decode_response, encode_request
+    from src.utils.sc_telemetry import Message, enc_int, enc_str
+    assert Message(encode_request("v_power_set_off")).str_at(1) == "v_power_set_off"
+    assert decode_response(enc_int(1, 1)).ok
+    answer = decode_response(enc_int(1, 7) + enc_str(2, "menu open"))
+    assert (answer.status, answer.message, answer.ok) == ("filtered", "menu open", False)
+
+
 def test_the_stream_is_the_only_method_the_reader_names():
     """The service also has a call that does one of the game's own actions.
-    ``game_controls.py`` alone makes it, for a press on the Controls tab
-    (4.1.0): test_game_controls.py holds every other source to that."""
+    ``game_controls.py`` makes it for a press on the Controls tab (4.1.0) and
+    ``game_actions.py`` for Safe Citizen's tablet buttons (5.0.0); no other
+    source names it."""
     source = (REPO / "src" / "utils" / "sc_telemetry.py").read_text(encoding="utf-8")
     assert re.findall(r'"/sc\.game\.telemetry\.v1\.GameTelemetryService/(\w+)"', source) == [
         "TelemetryStream"]

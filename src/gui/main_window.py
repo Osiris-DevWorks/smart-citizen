@@ -258,6 +258,9 @@ _MENU_PAD = "\u00a0"
 # and _start_next_blueprint_scan refuses anything that is not in it.
 _SCANNED_CHANNELS = (AppSettings.CHANNEL_LIVE, AppSettings.CHANNEL_HOTFIX)
 
+# How long a failed Battlestations ask waits before it is asked again (5.0.0).
+BS_RETRY_S = 60.0
+
 # What MainWindow._stop_workers_for_close logs for a worker still running
 # past its bound, by the attribute that holds it. The extractions' text is the
 # default. Module level, so a MagicMock self in the tests cannot stand in for
@@ -622,6 +625,11 @@ class _ApplyMergeInputs:
     # the General Tags switch is off. The merge works out which titles are
     # complete from the strings it writes (blueprint_meta.complete_titles_in_strings).
     bp_complete_record: dict = field(default_factory=dict)
+    # The Features switches (5.0.0). Localization Enhancements off leaves the
+    # generated text out of the file, and String Editor off leaves the
+    # player's own edits out until it is back on; user.ini keeps them.
+    game_text: bool = True
+    string_edits: bool = True
 
 
 def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInputs) -> dict:
@@ -636,13 +644,26 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     """
     stock_dict = sources_dict.get(AppSettings.SOURCE_GLOBAL, {})
 
+    # A part switched off writes nothing of its own (the Features switches).
+    # Taken out of sources_dict too, so the counts read from it afterwards
+    # say what was written.
+    left_out = set()
+    if not inputs.game_text:
+        left_out.add(AppSettings.SOURCE_ENHANCEMENTS)
+    if not inputs.string_edits:
+        left_out.add(AppSettings.SOURCE_USER)
+    for name in left_out:
+        sources_dict.pop(name, None)
+    hierarchy = [name for name in hierarchy if name not in left_out]
+    overrides = inputs.user_overrides if inputs.string_edits else {}
+
     # Leave out the New strings (status "New", not in base.ini) that are not
     # written: the discovered items while "Include discovered items" is off.
     # Before the merge, so they reach neither a variant of the same item
     # (sync_key_variants) nor the counts read from sources_dict afterwards.
-    new_keys = strip_unwritten_new_keys(sources_dict, inputs.user_overrides, inputs.include_new)
+    new_keys = strip_unwritten_new_keys(sources_dict, overrides, inputs.include_new)
     user_overrides = {
-        k: v for k, v in inputs.user_overrides.items() if k in stock_dict or k in new_keys
+        k: v for k, v in overrides.items() if k in stock_dict or k in new_keys
     }
 
     # Merge all sources in hierarchy order, with user edits on top
@@ -1307,6 +1328,7 @@ class MainWindow(QMainWindow):
         self.overlay_tab.layout_arrange_requested.connect(self._arrange_sco_tabs)
         self.overlay_tab.layouts_put_back_requested.connect(self._put_sco_tabs_back)
         self.overlay_tab.layouts_edited.connect(self._on_sco_layouts_edited)
+        self._build_safe_citizen()
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
@@ -1343,6 +1365,18 @@ class MainWindow(QMainWindow):
         self._uex_commodities_tried_at = None
         self._uex_distance_worker = None
         self._uex_distances_wanted: set = set()
+        # The Battlestations account link (5.0.0): the link, loadout and
+        # unlink workers (one of each at a time), Battlestations' answer for
+        # each hull asked about this session, and the hull waiting its turn.
+        self.overlay_tab.battlestations_link_requested.connect(self._link_battlestations)
+        self.overlay_tab.battlestations_cancel_requested.connect(self._cancel_battlestations_link)
+        self.overlay_tab.battlestations_unlink_requested.connect(self._unlink_battlestations)
+        self._bs_link_worker = None
+        self._bs_loadout_worker = None
+        self._bs_unlink_worker = None
+        self._bs_answers: dict = {}
+        self._bs_failed: dict = {}      # hull -> when its last ask failed
+        self._bs_pending = ""
         # The Info tab's Executive Hangar timer: the timing read from
         # exec.xyxyll.com (None: not loaded yet, the tab counts from the
         # built-in values), one worker at a time.
@@ -1388,6 +1422,8 @@ class MainWindow(QMainWindow):
         # _apply_ui_mode), so the Overlay tab comes first. About, FAQ and Legal
         # are not tabs: the More menu opens each as a side panel (show_document).
         self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
+        self._safe_citizen_tab_index = self.tabs.addTab(
+            self.safe_citizen_tab, tr("tabs.safe_citizen"))
         self._enhancements_tab_index = self.tabs.addTab(
             self.enhancements_tab, tr("tabs.enhancements")
         )
@@ -1477,6 +1513,10 @@ class MainWindow(QMainWindow):
         # #180: apply the saved Simple/Advanced view last, once every widget
         # the toggle touches exists.
         self._apply_ui_mode(AppSettings.get_ui_mode())
+        # The Features switches (5.0.0): what is off has no tab and no work.
+        self.config_tab.feature_toggled.connect(self._on_feature_toggled)
+        self.simple_page.feature_toggled.connect(self._on_feature_toggled)
+        self._apply_features()
 
     def _apply_ui_mode(self, mode: str) -> None:
         """Switch between the Simple and Advanced views and persist the choice (#180).
@@ -1491,7 +1531,7 @@ class MainWindow(QMainWindow):
 
         simple = mode == AppSettings.UI_MODE_SIMPLE
         if not simple:
-            self.tabs.setCurrentIndex(0)
+            self.tabs.setCurrentIndex(self._first_shown_tab())
         # Plain visibility, which is the whole mechanism: the hidden page's
         # layout item is empty, so it contributes nothing to the window's
         # size hint and the visible one takes the stretch and centres itself.
@@ -1507,6 +1547,55 @@ class MainWindow(QMainWindow):
         # exercise the swap without the sizing helper.
         if self.isVisible():
             self._size_window_for_mode(mode)
+
+    def _first_shown_tab(self) -> int:
+        """The leftmost tab the Features switches leave on the tab bar."""
+        for index in range(self.tabs.count()):
+            if self.tabs.isTabVisible(index):
+                return index
+        return self._config_tab_index
+
+    def _feature_tabs(self) -> tuple:
+        """Each Features switch with the tab it hides."""
+        return ((AppSettings.FEATURE_OVERLAY, self._overlay_tab_index),
+                (AppSettings.FEATURE_SAFE_CITIZEN, self._safe_citizen_tab_index),
+                (AppSettings.FEATURE_ENHANCEMENTS, self._enhancements_tab_index),
+                (AppSettings.FEATURE_BLUEPRINT_TRACKER, self._blueprint_tracker_tab_index),
+                (AppSettings.FEATURE_STRING_EDITOR, self._strings_tab_index))
+
+    def _apply_features(self) -> None:
+        """Show only what the Features switches leave on: their tabs, the
+        Overlay's start buttons, and Apply while there is something of the
+        player's to write. What is off stops; nothing it saved is touched."""
+        from src.gui.features_box import apply_shown
+        features = AppSettings.get_features_on()
+        for name, index in self._feature_tabs():
+            self.tabs.setTabVisible(index, features[name])
+        if not self.tabs.isTabVisible(self.tabs.currentIndex()):
+            self.tabs.setCurrentIndex(self._first_shown_tab())
+        self.config_tab.features_box.show_features(features)
+        self.simple_page.show_features(features)
+        overlay = features[AppSettings.FEATURE_OVERLAY]
+        self.sco_btn.setVisible(overlay)
+        if not overlay and self.sco_btn.isChecked():
+            self.sco_btn.setChecked(False)          # stops it
+        if self._game_watch is not None:            # startup begins it
+            self._sync_game_watch()
+        self.apply_btn.setVisible(apply_shown(features))
+        if not features[AppSettings.FEATURE_STRING_EDITOR]:
+            self.editor_dock.hide()
+
+    def _on_feature_toggled(self, name: str, on: bool) -> None:
+        """A Features switch the player changed (already saved)."""
+        logger.info(f"Feature {name} turned {'on' if on else 'off'}")
+        self._apply_features()
+        if name == AppSettings.FEATURE_SAFE_CITIZEN:
+            self._on_safe_citizen_changed()
+        elif name in (AppSettings.FEATURE_ENHANCEMENTS, AppSettings.FEATURE_STRING_EDITOR,
+                      AppSettings.FEATURE_BLUEPRINT_TRACKER):
+            # What Apply writes changed: the game file may be behind now, or
+            # match again.
+            self._maybe_refresh_apply_dirty()
 
     def _hide_tab_docks(self) -> None:
         """Close the side panels that go with the tabs. About, FAQ and Legal, as
@@ -3115,7 +3204,11 @@ class MainWindow(QMainWindow):
         """Capture, on the main thread, what _merge_for_apply reads from the
         window and settings. One pass over the entries; the result is plain
         data, so it can also be handed to a worker thread."""
-        owned = AppSettings.get_owned_items()
+        features = AppSettings.get_features_on()
+        # With the Blueprint Tracker off its [Owned] and [BP Complete] tags
+        # stay out of the file; the Owned set is kept.
+        owned = (AppSettings.get_owned_items()
+                 if features[AppSettings.FEATURE_BLUEPRINT_TRACKER] else set())
         enclosings: tuple = ()
         if owned:
             from src.utils.owned_items import enclosings_from_tag_configs
@@ -3131,6 +3224,8 @@ class MainWindow(QMainWindow):
             bp_header=self._bp_header(),
             sc_language_id=AppSettings.get_sc_language_id(),
             bp_complete_record=self._bp_complete_record(owned),
+            game_text=features[AppSettings.FEATURE_ENHANCEMENTS],
+            string_edits=features[AppSettings.FEATURE_STRING_EDITOR],
         )
 
     def _build_apply_merged_dict(self, sources_dict: dict, hierarchy: list) -> dict:
@@ -4105,6 +4200,8 @@ class MainWindow(QMainWindow):
         self.sco_btn.setStyleSheet(f"background-color: {get_button_color('open')}; color: {text}; {base}")
         if hasattr(self, "overlay_tab"):
             self.overlay_tab.refresh_styles()
+        if hasattr(self, "safe_citizen_tab"):
+            self.safe_citizen_tab.refresh_styles()
         if hasattr(self, "log_tab"):
             self.log_tab.refresh_styles()
         if hasattr(self, "blueprint_tracker_tab"):
@@ -5272,7 +5369,10 @@ class MainWindow(QMainWindow):
         def _switch_to(tab_index: int):
             def _action():
                 if hasattr(self, "tabs"):
-                    self.tabs.setCurrentIndex(tab_index)
+                    # A tab a Features switch hides is never shown.
+                    self.tabs.setCurrentIndex(
+                        tab_index if self.tabs.isTabVisible(tab_index)
+                        else self._first_shown_tab())
             return _action
 
         def _open_section(name: str):
@@ -5329,6 +5429,30 @@ class MainWindow(QMainWindow):
                                       "link_url": video_url(AppSettings.get_selected_language())},
         }
 
+    # The tour's steps about a part that a Features switch turns off. A step
+    # id that starts with one of the "*" ones counts too.
+    _TOUR_FEATURE_STEPS = {
+        AppSettings.FEATURE_STRING_EDITOR: ("edit", "filter_row", "editor", "preview"),
+        AppSettings.FEATURE_ENHANCEMENTS: ("enhancements", "enh_*"),
+        AppSettings.FEATURE_BLUEPRINT_TRACKER: ("blueprint_tracker",),
+        AppSettings.FEATURE_OVERLAY: ("overlay",),
+    }
+
+    def _tour_step_switched_off(self, step_id: str) -> bool:
+        """Whether the tour leaves *step_id* out: it is about a part that a
+        Features switch turned off, or it is Apply's while that is hidden."""
+        from src.gui.features_box import apply_shown
+        features = AppSettings.get_features_on()
+        if step_id == "apply":
+            return not apply_shown(features)
+        for name, steps in self._TOUR_FEATURE_STEPS.items():
+            if features[name]:
+                continue
+            for step in steps:
+                if step_id == step or (step.endswith("*") and step_id.startswith(step[:-1])):
+                    return True
+        return False
+
     def _build_tutorial_steps(self) -> list[CoachMarkStep]:
         """Assemble the tour by combining ``assets/tutorial.json`` (content)
         with ``_tutorial_step_wiring()`` (targets).
@@ -5357,6 +5481,8 @@ class MainWindow(QMainWindow):
             if not step_id:
                 logger.warning(f"Tutorial step missing 'id'; skipped: {raw!r}")
                 continue
+            if self._tour_step_switched_off(step_id):
+                continue        # about a part the Features switches turned off
             w = wiring.get(step_id)
             if w is None:
                 logger.warning(
@@ -5476,6 +5602,8 @@ class MainWindow(QMainWindow):
         self._maybe_auto_scan_blueprints()
         self._start_sco_by_itself()
         self._check_language_translation_at_startup()
+        # Safe Citizen (5.0.0) listens to the game telemetry without the overlay.
+        self._sync_telemetry_reader()
 
     def _maybe_show_whats_new(self) -> None:
         """Show this version's release notes once, after an install or update.
@@ -5527,6 +5655,8 @@ class MainWindow(QMainWindow):
         Config (#446).
         """
         if not AppSettings.get_auto_scan_blueprints_enabled():
+            return
+        if not AppSettings.get_feature_on(AppSettings.FEATURE_BLUEPRINT_TRACKER):
             return
         if self._bp_log_scan_worker is not None:
             return  # a scan is already running somehow; don't queue a second
@@ -5963,6 +6093,7 @@ class MainWindow(QMainWindow):
 
         # Tab bar
         self.tabs.setTabText(self._overlay_tab_index, tr("tabs.overlay"))
+        self.tabs.setTabText(self._safe_citizen_tab_index, tr("tabs.safe_citizen"))
         self.tabs.setTabText(self._enhancements_tab_index, tr("tabs.enhancements"))
         self.tabs.setTabText(self._blueprint_tracker_tab_index, tr("tabs.blueprint_tracker"))
         self.tabs.setTabText(self._config_tab_index, tr("tabs.config"))
@@ -6065,6 +6196,7 @@ class MainWindow(QMainWindow):
         self.enhancements_tab.retranslate_ui()
         self.blueprint_tracker_tab.retranslate_ui()
         self.overlay_tab.retranslate_ui()
+        self.safe_citizen_tab.retranslate_ui()
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.retranslate_ui()
 
@@ -8327,7 +8459,7 @@ class MainWindow(QMainWindow):
     # closing waits for only a moment (_wait_for_web_workers).
     _WEB_WORKERS = (
         "_uex_shop_worker", "_uex_commodity_worker", "_uex_distance_worker",
-        "_hangar_worker",
+        "_hangar_worker", "_bs_link_worker", "_bs_loadout_worker", "_bs_unlink_worker",
     )
 
     def _job_running(self) -> bool:
@@ -8606,11 +8738,20 @@ class MainWindow(QMainWindow):
             self._game_watch.set_watching(False)
         if self._scan_area_picker is not None:
             self._scan_area_picker.cancel()
+        if getattr(self, "_warning_area_picker", None) is not None:
+            self._warning_area_picker.cancel()
         self._stop_sco_overlay()
         if self._sco_overlay is not None:
             self._sco_overlay.wait_for_reader(2000)
         # The telemetry reader ends within a moment of its call's cancel.
         self._stop_telemetry_reader(wait=True)
+        if getattr(self, "_safe_citizen", None) is not None:
+            self._safe_citizen.shut_down()
+        # The web workers (_WEB_WORKERS) are asked to stop with the rest
+        # below and waited for only a moment (#801). The Battlestations link
+        # worker's wait for the browser ends on its own cancel.
+        if self._bs_link_worker is not None:
+            self._bs_link_worker.cancel()
 
         # Clean up workers. The close is committed from here: every prompt
         # that could call it off has been answered, so nothing new may start
@@ -10137,6 +10278,13 @@ class MainWindow(QMainWindow):
         if not checked:
             self._stop_sco_overlay()
             return
+        if not AppSettings.get_feature_on(AppSettings.FEATURE_OVERLAY):
+            # Switched off on the Features box: nothing starts it.
+            self.sco_btn.blockSignals(True)
+            self.sco_btn.setChecked(False)
+            self.sco_btn.blockSignals(False)
+            self._mirror_sco_running(False)
+            return
         self._ready_sco_overlay()
         self._sco_overlay.start()
         self._apply_sco_options()
@@ -10161,6 +10309,7 @@ class MainWindow(QMainWindow):
             drawer.finder_distances_wanted.connect(self._want_sco_distances)
             drawer.hangar_sync_wanted.connect(self._refresh_sco_hangar)
             drawer.readings_changed.connect(self._set_sco_hidden_readings)
+            drawer.break_section.ship_shown.connect(self._want_battlestations_loadout)
             self._sco_overlay.control_pressed.connect(self._press_game_control)
             # The tabs left detached last time come back out where they were
             # (#631), shown once the overlay starts.
@@ -10202,6 +10351,7 @@ class MainWindow(QMainWindow):
         read must neither make the cache folders nor raise where Windows
         refuses them. A missing file reads as empty.
         """
+        from src.utils.mining_break import read_mining_parts
         from src.utils.mining_catalog import (
             CRAFTING_INDEX_FILE, load_crafting_index, read_compendium,
         )
@@ -10216,7 +10366,10 @@ class MainWindow(QMainWindow):
             except OSError:
                 return (str(path), None)
 
-        key = (stamp(base_ini), stamp(index))
+        # The Resolver sub-tab's mining parts (5.0.0): their numbers from the
+        # English descriptions, their names from the selected language's.
+        names_ini = AppSettings.get_base_ini_leaf()
+        key = (stamp(base_ini), stamp(index), stamp(names_ini))
         if key == self._sco_catalog_key:
             return
         self._sco_catalog_key = key
@@ -10224,6 +10377,12 @@ class MainWindow(QMainWindow):
         logger.info(f"SCO drawer: {len(minerals)} minerals from {base_ini}, "
                     f"{len(crafting.materials)} crafting materials from {index}")
         self._sco_overlay.drawer.set_catalog(minerals, crafting)
+        parts = read_mining_parts(base_ini, names_ini)
+        logger.info(f"SCO drawer: {len(parts.lasers)} mining lasers, "
+                    f"{len(parts.modules)} modules, {len(parts.gadgets)} gadgets")
+        self._sco_overlay.drawer.set_mining_parts(parts)
+        self._show_battlestations_loadouts()
+        self._want_battlestations_loadout(self._sco_overlay.drawer.break_section.shown_hull())
 
     # -- the drawer's detached tabs and their layouts (#631) ------------------
     # With the overlay built, its drawer does the work and saves; before the
@@ -10330,6 +10489,83 @@ class MainWindow(QMainWindow):
         self._sync_tablet_view()
         self._mirror_sco_running(False)
 
+    # -- Safe Citizen (5.0.0) ---------------------------------------------------
+
+    def _build_safe_citizen(self):
+        """The Safe Citizen tab and what it runs: the voice alerts and the
+        interdiction escape (``src/gui/safe_citizen.py``)."""
+        from src.gui.safe_citizen import SafeCitizen
+        from src.gui.safe_citizen_tab import SafeCitizenTab
+        self.safe_citizen_tab = SafeCitizenTab()
+        self._safe_citizen = SafeCitizen(
+            passphrases=self._telemetry_passphrases, channel_dir=self._safe_citizen_channel_dir,
+            screen=self._safe_citizen_screen, colors=self._safe_citizen_colors, parent=self)
+        self._safe_citizen.status_changed.connect(self.safe_citizen_tab.set_status)
+        self.safe_citizen_tab.changed.connect(self._on_safe_citizen_changed)
+        self.safe_citizen_tab.test_alert_requested.connect(self._safe_citizen.test_alert)
+        self.safe_citizen_tab.voice_test_requested.connect(self._safe_citizen.voice_test)
+        self.safe_citizen_tab.warning_area_requested.connect(self._set_warning_area)
+        self._safe_citizen.reader_checked.connect(
+            lambda ok: self.safe_citizen_tab.set_reader_missing(not ok))
+        self._warning_area_picker = None
+
+    def _set_warning_area(self):
+        """The Safe Citizen tab's Set area: the box over the screen Star
+        Citizen is on, round the interdiction warning (as Set scan area)."""
+        if self._warning_area_picker is not None:
+            self._warning_area_picker.begin()
+            return
+        from src.gui.game_screen import game_screen, running_game_screen
+        from src.gui.interdiction_watch import WarningAreaPicker
+        screen = game_screen()
+        if screen is None:
+            return
+        self._warning_area_picker = WarningAreaPicker(
+            screen, AppSettings.get_safe_citizen_warning_area(), self._safe_citizen.ocr,
+            self._safe_citizen.warnings)
+        self._warning_area_picker.saved.connect(self._save_warning_area)
+        self._warning_area_picker.closed.connect(self._on_warning_area_closed)
+        if running_game_screen() == self.screen():
+            self.lower()
+        self._warning_area_picker.begin()
+
+    @staticmethod
+    def _save_warning_area(area):
+        logger.info("Safe Citizen: warning area set to %s", area)
+        AppSettings.set_safe_citizen_warning_area(area)
+
+    def _on_warning_area_closed(self):
+        self._warning_area_picker.deleteLater()
+        self._warning_area_picker = None
+        if not self._close_committed:
+            self.raise_()
+            self.activateWindow()
+
+    def _on_safe_citizen_changed(self):
+        self._safe_citizen.reload_settings()
+        self._sync_telemetry_reader()
+
+    @staticmethod
+    def _safe_citizen_channel_dir():
+        """The active channel's install folder, where the game keeps the
+        player's key bindings; None while no game folder is set."""
+        root = AppSettings.get_sc_install_root()
+        return Path(root) / AppSettings.get_active_channel() if root else None
+
+    @staticmethod
+    def _safe_citizen_screen():
+        from src.gui.game_screen import game_screen
+        return game_screen()
+
+    def _safe_citizen_colors(self):
+        """The overlay's colours as it shows them now, or its theme's while
+        it is not running."""
+        overlay = getattr(self, "_sco_overlay", None)
+        if overlay is not None:
+            return overlay.drawer.colors
+        from src.gui.sco_overlay import OverlayColors
+        return OverlayColors.for_theme(AppSettings.get_sco_theme())
+
     def _sync_tablet_view(self):
         """Serve the drawer's tabs to a tablet (#654) only while the overlay
         runs with the Overlay tab's Tablet view on, and show on that tab
@@ -10347,6 +10583,9 @@ class MainWindow(QMainWindow):
         if view is None:
             from src.gui.sco_tablet import TabletView
             view = self._tablet_view = TabletView(overlay.drawer, self)
+            safe = getattr(self, "_safe_citizen", None)
+            if safe is not None:
+                safe.set_tablet_view(view)
             view.watching_changed.connect(
                 lambda count: self.overlay_tab.tablet_box.set_serving(view.address(), count))
         if view.running:
@@ -10427,6 +10666,7 @@ class MainWindow(QMainWindow):
         """Watch for Star Citizen while Auto start is on With Star Citizen. A
         game already running counts as starting."""
         wanted = (AppSettings.get_sco_start_mode() == AppSettings.SCO_START_WITH_GAME
+                  and AppSettings.get_feature_on(AppSettings.FEATURE_OVERLAY)
                   and not self._close_committed)
         if self._game_watch is None:
             if not wanted:
@@ -10457,10 +10697,15 @@ class MainWindow(QMainWindow):
         window mode lets the overlay show. Asked every few seconds while the
         tab shows, so it does nothing slow."""
         from src.gui.game_screen import running_game_screen
+        from PyQt6.QtGui import QGuiApplication
+
+        from src.gui.screen_grab import hdr_status
         screen = running_game_screen()
+        # The screen the readers grab: the game's, else the primary one (#770).
+        grabbed = screen if screen is not None else QGuiApplication.primaryScreen()
         self.overlay_tab.set_status(OverlayStatus(
             screen.name() if screen is not None else None, self._game_is_borderless(),
-            self._sco_decoder_stopped))
+            self._sco_decoder_stopped, hdr_status(grabbed).value))
 
     def _game_is_borderless(self) -> Optional[bool]:
         """The window mode the active channel's game saved, read again only
@@ -10695,6 +10940,125 @@ class MainWindow(QMainWindow):
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.info.set_hangar_timing(timing)
 
+    # -- the Battlestations account link (5.0.0) -------------------------------
+
+    def _link_battlestations(self):
+        """Link account: the browser opens Battlestations, and the worker
+        waits for it to come back with the code."""
+        if self._bs_link_worker is not None or self._close_committed:
+            return
+        from src.gui.workers import BattlestationsLinkWorker
+        self._bs_link_worker = BattlestationsLinkWorker()
+        self._bs_link_worker.url_ready.connect(
+            lambda url: QDesktopServices.openUrl(QUrl(url)))
+        self._bs_link_worker.finished.connect(self._on_battlestations_linked)
+        self.overlay_tab.set_battlestations(self.overlay_tab.BS_WAITING)
+        self._bs_link_worker.start()
+
+    def _cancel_battlestations_link(self):
+        if self._bs_link_worker is not None:
+            self._bs_link_worker.cancel()
+
+    def _on_battlestations_linked(self, secret: str, name: str, failure: str):
+        self._reap_worker(self._bs_link_worker)
+        self._bs_link_worker = None
+        tab = self.overlay_tab
+        if not secret:
+            tab.set_battlestations(tab.BS_UNLINKED,
+                                   failure="" if failure == "cancelled" else failure)
+            return
+        AppSettings.set_battlestations_link(secret, name)
+        tab.set_battlestations(tab.BS_LINKED, name)
+        self._bs_answers = {}
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            self._want_battlestations_loadout(drawer.break_section.shown_hull())
+
+    def _unlink_battlestations(self, failure: str = ""):
+        """Unlink: forget the token here at once, and tell Battlestations."""
+        secret = AppSettings.get_battlestations_token()
+        AppSettings.set_battlestations_link("")
+        self._bs_answers = {}
+        self._bs_pending = ""
+        self.overlay_tab.set_battlestations(self.overlay_tab.BS_UNLINKED, failure=failure)
+        drawer = self._sco_drawer()
+        if drawer is not None:
+            drawer.break_section.clear_battlestations()
+        if secret and not failure and self._bs_unlink_worker is None \
+                and not self._close_committed:
+            from src.gui.workers import BattlestationsUnlinkWorker
+            self._bs_unlink_worker = BattlestationsUnlinkWorker(secret)
+            self._bs_unlink_worker.finished.connect(self._on_battlestations_unlinked)
+            self._bs_unlink_worker.start()
+
+    def _on_battlestations_unlinked(self):
+        self._reap_worker(self._bs_unlink_worker)
+        self._bs_unlink_worker = None
+
+    def _want_battlestations_loadout(self, hull: str, for_ship_tab: bool = False):
+        """Ask Battlestations once a session for *hull*'s readout: the
+        loadout the player saved for it while linked, else its stock fit.
+        The Resolver asks only while linked; the Ship tab (5.0.0) asks for
+        the hull flown either way, as stock needs no account."""
+        from src.utils.mining_break import ship_for
+        if not hull or hull in self._bs_answers or self._close_committed:
+            return
+        # Telemetry asks five times a second: after a failure, wait a minute.
+        if time.monotonic() - self._bs_failed.get(hull, -BS_RETRY_S) < BS_RETRY_S:
+            return
+        secret = AppSettings.get_battlestations_token()
+        if not for_ship_tab and (not secret or ship_for(hull) is None):
+            return
+        if self._bs_loadout_worker is not None:
+            self._bs_pending = hull
+            return
+        from src.gui.workers import BattlestationsLoadoutWorker
+        self._bs_loadout_worker = BattlestationsLoadoutWorker(hull, secret)
+        self._bs_loadout_worker.finished.connect(self._on_battlestations_loadout)
+        self._bs_loadout_worker.start()
+
+    def _on_battlestations_loadout(self, hull: str, answer, state: str):
+        self._reap_worker(self._bs_loadout_worker)
+        self._bs_loadout_worker = None
+        if state == "unlinked":
+            self._unlink_battlestations(failure="unlinked")
+            return
+        if state == "failed":
+            self._bs_failed[hull] = time.monotonic()
+        if state == "ok":              # a failure is asked again a minute later
+            self._bs_answers[hull] = answer
+            self._show_battlestations_loadouts()
+        pending, self._bs_pending = self._bs_pending, ""
+        if pending and pending != hull:
+            self._want_battlestations_loadout(pending)
+
+    def _show_battlestations_loadouts(self):
+        """Hand the Resolver each saved loadout, fitted to the parts it has
+        (while linked), and the Ship tab the readout of the hull flown."""
+        from src.utils.battlestations import mining_loadout
+        drawer = self._sco_drawer()
+        if drawer is None:
+            return
+        if AppSettings.get_battlestations_token():
+            section = drawer.break_section
+            for hull, answer in self._bs_answers.items():
+                section.set_battlestations_loadout(hull, mining_loadout(answer, section.parts()))
+        self._show_ship_loadout(drawer)
+
+    def _show_ship_loadout(self, drawer):
+        """The Ship tab's Loadout group: Battlestations' readout of the hull
+        flown, asked for the first time it is flown, while the tab is on."""
+        from src.utils.battlestations import ship_loadout
+        snapshot = self._telemetry_snapshot
+        ship = snapshot.ship if snapshot is not None else None
+        hull = (ship.class_name or "") if ship is not None \
+            and self._telemetry_status == STATUS_LIVE else ""
+        if hull and self._sco_overlay is not None and self._sco_overlay.is_running() \
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER) \
+                and AppSettings.get_sco_option(AppSettings.SCO_DRAWER_SECTION_PREFIX + "ship"):
+            self._want_battlestations_loadout(hull, for_ship_tab=True)
+        drawer.ship.set_loadout(ship_loadout(self._bs_answers.get(hull)) if hull else None)
+
     def _want_sco_distances(self, pairs):
         """The Commodity tab, or the Item Finder's Nearest sort (#652), needs
         these terminal distances: ask UEX for them
@@ -10827,9 +11191,13 @@ class MainWindow(QMainWindow):
         self._sync_telemetry_reader()
 
     def _telemetry_wanted(self) -> bool:
+        """While the overlay runs, or Safe Citizen is on, with the Overlay
+        tab's Enable game telemetry switch on."""
         overlay = getattr(self, "_sco_overlay", None)   # closeEvent may run first
-        return (overlay is not None and overlay.is_running()
-                and AppSettings.get_sco_read_telemetry()
+        running = overlay is not None and overlay.is_running()
+        safe = (AppSettings.get_feature_on(AppSettings.FEATURE_SAFE_CITIZEN)
+                and AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON))
+        return ((running or safe) and AppSettings.get_sco_read_telemetry()
                 and not self._close_committed)
 
     def _sync_telemetry_reader(self):
@@ -10962,6 +11330,9 @@ class MainWindow(QMainWindow):
         Commodity tab's Ship and Wallet, and the Overlay tab's status line."""
         status, snapshot = self._telemetry_status, self._telemetry_snapshot
         self.overlay_tab.set_telemetry_status(status, self._telemetry_cfg_failed)
+        safe = getattr(self, "_safe_citizen", None)
+        if safe is not None:
+            safe.set_telemetry(status, snapshot)
         drawer = self._sco_drawer()
         if drawer is None:
             return
@@ -10971,6 +11342,7 @@ class MainWindow(QMainWindow):
             # Follow my ship (#715): the maker of the ship sat in, while live.
             live = status == STATUS_LIVE and ship is not None
             self._sco_overlay.set_vehicle(ship.class_name if live else "")
+        self._show_ship_loadout(drawer)
         player = snapshot.player if snapshot is not None else None
         here = self._telemetry_terminal(player.location if player is not None else ())
         commodity = (here,

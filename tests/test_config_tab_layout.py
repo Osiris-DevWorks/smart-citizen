@@ -35,6 +35,7 @@ from src.utils import i18n
 from src.utils.i18n import tr
 from src.utils.json_settings import JsonSettings
 from src.utils.settings import AppSettings
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = [pytest.mark.unit]
 
@@ -137,10 +138,11 @@ def _content(tab) -> QWidget:
 
 
 def _texts(language: str) -> dict:
-    """The language's own Config texts, English where it has none."""
-    config = json.loads(
-        (REPO / "languages" / language / "ui.json").read_text(encoding="utf-8"))["config"]
-    return {key: entry["ht"] or entry["at"] for key, entry in config.items()
+    """The language's own Config texts, the Features box's among them, English
+    where it has none."""
+    ui = json.loads((REPO / "languages" / language / "ui.json").read_text(encoding="utf-8"))
+    return {(key if part == "config" else f"{part}.{key}"): entry["ht"] or entry["at"]
+            for part in ("config", "features") for key, entry in ui[part].items()
             if isinstance(entry, dict)}
 
 
@@ -161,8 +163,10 @@ def test_every_control_is_on_the_page_once(make_tab):
             (QPushButton, {*SIGNALS, *CALLS}, 0), (QComboBox, DROP_DOWNS, 0),
             (QCheckBox, TICKS, 0), (QLineEdit, FOLDERS, 0)):
         tab = _LIVE[-1]
+        # The Features box's ticks (5.0.0) are kept by feature name.
+        features = tab.features_box.ticks.values() if kind is QCheckBox else ()
         assert {id(w) for w in content.findChildren(kind)} == {
-            id(getattr(tab, name)) for name in names}, kind.__name__
+            *(id(getattr(tab, name)) for name in names), *map(id, features)}, kind.__name__
 
 
 def test_what_shows_is_all_but_the_way_to_a_missing_game(make_tab):
@@ -198,7 +202,8 @@ def test_a_button_does_what_it_says(profile, qapp, monkeypatch, button, call):
 @pytest.mark.parametrize("language", LANGUAGES)
 def test_a_rows_line_is_a_sentence_of_its_own_tip(language):
     texts = _texts(language)
-    lines = [key for key in texts if key.endswith("_about") and key != "include_new_about"]
+    lines = [key for key in texts if key.endswith("_about") and key != "include_new_about"
+             and not key.startswith("features.")]   # their rows' lines are their tips
     assert len(lines) == 13
     for key in lines:
         name = key.removesuffix("_about")
@@ -206,7 +211,7 @@ def test_a_rows_line_is_a_sentence_of_its_own_tip(language):
         assert texts[key].strip() and texts[key] in whole, key
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_the_discovered_items_have_a_short_line_of_their_own(make_tab, language):
     """Their tip is one long sentence, which took two lines even in a full
     size window, so the user picked a short line for the row ("lets shorten
@@ -271,7 +276,7 @@ def test_extract_claims_only_the_games_text(language):
 def test_the_boxes_keep_their_names(make_tab):
     tab = make_tab()
     assert [box.title() for box in tab._boxes()] == [
-        "Star Citizen", "Tools", "Star Citizen Tools", "Appearance", "Settings Backup",
+        "Features", "Star Citizen", "Tools", "Star Citizen Tools", "Appearance", "Settings Backup",
         "Smart Sync", "Smart Citizen Data"]
     assert tab._p4k_title_label.text() == "Base Localization (P4K Extraction)"
 
@@ -326,7 +331,7 @@ def test_a_tip_keeps_its_own_lines_and_says_exactly_its_text(qapp, monkeypatch):
         assert "".join(tip.split()) == "".join(text.split())
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_every_tip_is_as_wide_as_its_text_needs(make_tab, monkeypatch, language):
     _on_a_screen(monkeypatch, 1920)
     i18n.set_language(language)
@@ -728,7 +733,7 @@ def test_no_text_sits_against_the_edge_of_its_button(make_tab):
         assert min(gaps[name] for name in names if name not in DROP_DOWNS) <= 12, (names, gaps)
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 @pytest.mark.parametrize("width", [2400, 900])
 def test_the_buttons_are_two_sizes_and_line_up(make_tab, language, width):
     """The user, with a picture of the first column: "can we make all these
@@ -768,7 +773,7 @@ def _room_for_text(combo) -> int:
     return field.width() - combo._shift() - 2
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_a_drop_downs_longest_choice_fits(make_tab, language):
     i18n.set_language(language)
     tab = make_tab()
@@ -952,7 +957,7 @@ def test_a_theme_swap_recolors_the_icons(make_tab, theme):
     theme(THEME_SCLE)
     tab = make_tab()
     pictures = [picture for box in tab._boxes() for picture, _icon in box._icons]
-    assert len(pictures) == 18
+    assert len(pictures) == 23           # 18, and the Features box's 5 (5.0.0)
     for name in (THEME_SCLE, THEME_ODW):
         theme(name)
         tab.refresh_styles()
@@ -996,7 +1001,7 @@ def test_a_text_that_grows_can_take_the_second_columns_room(make_tab, qapp):
         assert tab._columns.direction() == direction
 
 
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_no_language_runs_off_the_side(make_tab, qapp, language):
     """The page is never wider than the tab, down to what one column needs, so
     nothing is reached only by scrolling sideways."""

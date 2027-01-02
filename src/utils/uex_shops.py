@@ -13,6 +13,9 @@ from player reports and serves it through a free API that needs no key:
   every ship at every showroom and rental desk, with its price (a rental is
   UEX's one-day price), and ``terminals?type=vehicle_buy`` /
   ``vehicle_rent`` for where those are (#633).
+- ``marketplace_prices_averages_all``: what players ask for each item on
+  UEX's player marketplace, averaged per crafted quality tier, with how
+  many listings are live (#765). This covers parts no shop sells too.
 
 All are fetched at most once per ``MAX_AGE_S`` (UEX itself caches them for
 12 hours) and only what the finder shows is kept, in one small JSON file
@@ -37,7 +40,8 @@ import logging
 import time
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Optional, Union
+from typing import Callable, Optional, Sequence, Union
+from urllib.parse import quote
 from urllib.request import Request, urlopen
 
 from src.utils.atomic_io import atomic_write_text, read_bytes_retrying
@@ -51,16 +55,19 @@ SHIP_BUY_URL = f"{UEX_API}/vehicles_purchases_prices_all"
 SHIP_BUY_TERMINALS_URL = f"{UEX_API}/terminals?type=vehicle_buy"
 SHIP_RENT_URL = f"{UEX_API}/vehicles_rentals_prices_all"
 SHIP_RENT_TERMINALS_URL = f"{UEX_API}/terminals?type=vehicle_rent"
+MARKET_URL = f"{UEX_API}/marketplace_prices_averages_all"
 # Where the finder sends a player who wants more than it shows.
 UEX_SITE = "uexcorp.space"
 SHOP_CACHE_FILE = "uex_shops.json"
-CACHE_VERSION = 2   # 2: ships and rentals (#633)
+CACHE_VERSION = 3   # 2: ships and rentals (#633); 3: player market (#765)
 # UEX refreshes these every 12 hours, so fetching more often gains nothing.
 MAX_AGE_S = 12 * 60 * 60
 # After a load, how long the app waits before it tries UEX again (offline,
 # every overlay option change would otherwise ask).
 UEX_RETRY_S = 10 * 60
 REQUEST_TIMEOUT_S = 20
+# Where "Find on UEX" sends a player: UEX's marketplace, searched for the item.
+UEX_MARKET_SEARCH = "https://uexcorp.space/marketplace/home/?search={name}&type=item"
 # How many items one search lists; typing more narrows it.
 MATCH_LIMIT = 50
 
@@ -109,12 +116,50 @@ class Here:
 
 
 @dataclass(frozen=True)
+class MarketTier:
+    """What players ask for an item of one crafted quality tier on UEX's
+    marketplace (#765)."""
+    tier: int        # 0 for an item that is not crafted
+    price: float     # average asking price, aUEC
+    listings: int    # live listings; 0 means the price is UEX's 30-day average
+
+
+@dataclass(frozen=True)
 class ItemMatch:
     """An item or ship the search found, with every shop that sells it (and,
-    for a ship, every desk that rents it), sales first, each cheapest first."""
+    for a ship, every desk that rents it), sales first, each cheapest first,
+    and an item's player-market prices by quality tier (#765)."""
     name: str
     locations: tuple[ShopLocation, ...]
     ship: bool = False
+    market: tuple[MarketTier, ...] = ()
+
+
+def market_average(tiers) -> Optional[float]:
+    """The item's average market price across its quality tiers, each tier
+    counted once per live listing and at least once, as Battlestations
+    works it out. None without tiers."""
+    tiers = tuple(tiers)
+    if not tiers:
+        return None
+    weights = [max(1, t.listings) for t in tiers]
+    return round(sum(t.price * w for t, w in zip(tiers, weights)) / sum(weights))
+
+
+def market_range(tiers) -> Optional[tuple[float, float]]:
+    """The lowest and highest tier average, None without tiers."""
+    prices = [t.price for t in tiers]
+    return (min(prices), max(prices)) if prices else None
+
+
+def market_listings(tiers) -> int:
+    """How many live listings the tiers hold together."""
+    return sum(t.listings for t in tiers)
+
+
+def market_url(name: str) -> str:
+    """UEX's marketplace searched for *name*."""
+    return UEX_MARKET_SEARCH.format(name=quote(name, safe=""))
 
 
 @dataclass
@@ -129,6 +174,8 @@ class ShopData:
     ships: dict[int, str] = field(default_factory=dict)
     # ship id -> [(terminal id, price, reported, rent)], rent 1 for a rental
     ship_prices: dict[int, list[tuple[int, float, int, int]]] = field(default_factory=dict)
+    # item id -> [(quality tier, average price, live listings)], by tier (#765)
+    market: dict[int, list[tuple[int, float, int]]] = field(default_factory=dict)
 
     def is_empty(self) -> bool:
         return not self.prices and not self.ship_prices
@@ -141,22 +188,24 @@ class ShopData:
             return [], 0
         found = sorted(
             (name.casefold(), ship, key)
-            for ship, names, prices in ((False, self.items, self.prices),
-                                        (True, self.ships, self.ship_prices))
-            for key, name in names.items() if key in prices and needle in name.casefold())
+            for ship, names, priced in ((False, self.items, (self.prices, self.market)),
+                                        (True, self.ships, (self.ship_prices,)))
+            for key, name in names.items()
+            if any(key in table for table in priced) and needle in name.casefold())
         matches = []
         for _, ship, key in found[:limit]:
-            rows = (self.ship_prices[key] if ship
-                    else [(*row, 0) for row in self.prices[key]])
+            rows = (self.ship_prices.get(key, []) if ship
+                    else [(*row, 0) for row in self.prices.get(key, [])])
             locations = [ShopLocation(*self.terminals[terminal_id], price, reported, bool(rent),
                                       terminal_id)
                          for terminal_id, price, reported, rent in rows
                          if terminal_id in self.terminals]
-            if locations:
+            market = () if ship else tuple(MarketTier(*row) for row in self.market.get(key, ()))
+            if locations or market:
                 locations.sort(key=lambda loc: (loc.rent, loc.price, loc.system,
                                                 loc.place, loc.shop))
                 name = (self.ships if ship else self.items)[key]
-                matches.append(ItemMatch(name, tuple(locations), ship))
+                matches.append(ItemMatch(name, tuple(locations), ship, market))
         return matches, len(found)
 
     def here_at(self, places) -> Optional[Here]:
@@ -227,7 +276,7 @@ def _shop_and_place(terminal: dict) -> tuple[str, str, str, str]:
     return shop, place.strip(), body, terminal.get("star_system_name") or ""
 
 
-def _price_rows(rows: list, kind: str, price_key: str, terminals: dict):
+def _price_rows(rows: Sequence, kind: str, price_key: str, terminals: dict):
     """``(id, name, terminal id, price, reported)`` for each of UEX's price
     rows (*kind* ``item`` or ``vehicle``) with a price at a known terminal."""
     for row in rows:
@@ -243,8 +292,48 @@ def _price_rows(rows: list, kind: str, price_key: str, terminals: dict):
                                                  or row.get("date_added") or 0)
 
 
+def _positive(value) -> Optional[float]:
+    """A price above zero (UEX sends some as strings, "48500"), else None."""
+    try:
+        price = float(value)
+    except (TypeError, ValueError):
+        return None
+    return price if price > 0 else None
+
+
+def _market_rows(rows: Sequence) -> dict[int, list[tuple[int, float, int]]]:
+    """Each item's player-market tiers from UEX's averages: aUEC only, a
+    sell listing's average before a buy order's (what a buyer pays), the
+    week's or month's average when UEX has no overall one."""
+    best: dict[tuple[int, int], tuple[bool, float, int]] = {}
+    for row in rows:
+        if str(row.get("currency") or "").casefold() not in ("", "uec", "auec"):
+            continue
+        try:
+            key, tier = int(row["id_item"]), int(row.get("quality_tier") or 0)
+        except (KeyError, TypeError, ValueError):
+            continue
+        price = next(filter(None, (_positive(row.get(k)) for k in (
+            "price_avg", "price_avg_month", "price_avg_week", "price_sell", "price_buy"))), None)
+        if price is None:
+            continue
+        selling = row.get("operation") == "sell"
+        prev = best.get((key, tier))
+        if prev is None or (selling and not prev[0]):
+            try:
+                listings = int(row.get("listings_count") or row.get("quality_count") or 0)
+            except (TypeError, ValueError):
+                listings = 0
+            best[(key, tier)] = (selling, price, listings)
+    market: dict[int, list[tuple[int, float, int]]] = {}
+    for (key, tier), (_selling, price, listings) in sorted(best.items()):
+        market.setdefault(key, []).append((tier, price, listings))
+    return market
+
+
 def build_shop_data(prices: list, terminals: list, fetched_at: float,
-                    ship_buys: list = (), ship_rents: list = ()) -> ShopData:
+                    ship_buys: Sequence = (), ship_rents: Sequence = (),
+                    market: Sequence = ()) -> ShopData:
     """Keep what the finder shows from UEX's answers: terminals in the LIVE
     game, items with a buy price at one of them, and ships with a buy or
     rental price at one (*terminals* holds the item, showroom and rental
@@ -263,6 +352,15 @@ def build_shop_data(prices: list, terminals: list, fetched_at: float,
             data.ships.setdefault(ship_id, name)
             data.ship_prices.setdefault(ship_id, []).append(
                 (terminal_id, price, reported, rent))
+    data.market = _market_rows(market)
+    for row in market:
+        try:
+            key = int(row["id_item"])
+        except (KeyError, TypeError, ValueError):
+            continue
+        name = (row.get("item_name") or "").strip()
+        if key in data.market and name:
+            data.items.setdefault(key, name)
     # Only the terminals something is sold or rented at.
     used = {row[0] for table in (data.prices, data.ship_prices)
             for rows in table.values() for row in rows}
@@ -279,6 +377,7 @@ def _to_json(data: ShopData) -> str:
         "prices": {str(k): [list(r) for r in v] for k, v in data.prices.items()},
         "ships": {str(k): v for k, v in data.ships.items()},
         "ship_prices": {str(k): [list(r) for r in v] for k, v in data.ship_prices.items()},
+        "market": {str(k): [list(r) for r in v] for k, v in data.market.items()},
     }, ensure_ascii=False, separators=(",", ":"))
 
 
@@ -297,6 +396,8 @@ def read_cache(path: Path) -> Optional[ShopData]:
             ships={int(k): v for k, v in raw["ships"].items()},
             ship_prices={int(k): [(int(t), float(p), int(r), int(n)) for t, p, r, n in v]
                          for k, v in raw["ship_prices"].items()},
+            market={int(k): [(int(t), float(p), int(n)) for t, p, n in v]
+                    for k, v in raw["market"].items()},
         )
     except FileNotFoundError:
         return None
@@ -349,8 +450,13 @@ def fetch_shop_data(opener: Opener, now: Optional[float] = None) -> ShopData:
     prices = _fetch_list(opener, PRICES_URL)
     ship_buys = _fetch_list(opener, SHIP_BUY_URL)
     ship_rents = _fetch_list(opener, SHIP_RENT_URL)
+    try:
+        market = _fetch_list(opener, MARKET_URL)
+    except Exception as e:  # the shops are still worth showing without it
+        logger.warning(f"UEX player-market prices could not be fetched ({e})")
+        market = []
     return build_shop_data(prices, terminals, time.time() if now is None else now,
-                           ship_buys, ship_rents)
+                           ship_buys, ship_rents, market)
 
 
 def load_shop_data(cache_path: Path, opener: Opener, *, force: bool = False,
@@ -390,5 +496,5 @@ def load_shop_data(cache_path: Path, opener: Opener, *, force: bool = False,
     except OSError as e:
         logger.warning(f"UEX shop cache {cache_path} could not be written ({e})")
     logger.info(f"UEX shop data: {len(data.items)} items and {len(data.ships)} ships "
-                f"at {len(data.terminals)} shops")
+                f"at {len(data.terminals)} shops, {len(data.market)} items on the player market")
     return data, ""

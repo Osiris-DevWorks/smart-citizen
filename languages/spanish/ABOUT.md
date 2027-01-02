@@ -1,6 +1,6 @@
 # Smart Citizen
 
-*Smarter Strings for Star Citizen*
+*Jugabilidad más inteligente para Star Citizen*
 
 > Esta página es una traducción proporcionada para tu comodidad. En caso de discrepancia, la versión en inglés prevalece.
 

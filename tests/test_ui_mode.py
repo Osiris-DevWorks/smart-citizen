@@ -280,6 +280,8 @@ class _StubWindow:
         self._document_docks = {name: QWidget() for name in MainWindow._DOCUMENTS}
         self.editor_dock = QWidget()
         self._hide_tab_docks = lambda: MainWindow._hide_tab_docks(self)
+        self._config_tab_index = 0
+        self._first_shown_tab = lambda: MainWindow._first_shown_tab(self)
         self._content_widget = QWidget()
         content_layout = QVBoxLayout(self._content_widget)
         content_layout.addWidget(self.tabs, 1)

@@ -29,6 +29,7 @@ from tests.test_blueprint_tracker_layout import (  # noqa: F401 (fixtures used b
 from tests.test_owned_tags_in_game import (  # noqa: F401 (the start fixture, used by name)
     OWNED_A, _move, _seed, start,
 )
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = [pytest.mark.unit]
 
@@ -85,7 +86,7 @@ class TestOnTheCard:
         # The tick boxes stay under the button they are about.
         assert _place(tab._force_rescan_checkbox, tab).y() >= s.y() + scan.height()
 
-    @pytest.mark.parametrize("language", LANGUAGES)
+    @pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
     def test_the_two_are_one_size_in_every_language(self, make_tab, qapp, language):
         """As wide as the longer text needs, so neither is cut off and the two
         read as a pair, as the old page's two halves did, and as tall."""

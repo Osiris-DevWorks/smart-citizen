@@ -6,7 +6,7 @@
 [![License](https://img.shields.io/github/license/Osiris-DevWorks/smart-citizen?color=007EC6)](LICENSE)
 [![VirusTotal scan of the latest installer](https://img.shields.io/badge/VirusTotal-scan%20results-394EFF)](https://osiris-devworks.github.io/smart-citizen/virustotal/)
 
-*Smarter Strings for Star Citizen*
+*Smarter Gameplay for Star Citizen*
 
 A Windows desktop app for customizing Star Citizen's localization strings. Layer auto-generated stat and crafting enhancements on top of stock text, edit any in-game string in a sortable filterable table, and apply the result to your game install with a single click and an automatic backup.
 

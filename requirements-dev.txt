@@ -7,6 +7,13 @@ pyperclip>=1.8.2
 lxml>=6.1.1
 grpcio>=1.60  # the game telemetry reader (#636): builds install this file, not requirements.txt (#644)
 segno>=1.6  # the Overlay tab's tablet view QR code (#654)
+# Safe Citizen's interdiction warning reader: Windows' own text reader (Windows.Media.Ocr)
+winrt-runtime>=3.2; sys_platform == "win32"
+winrt-Windows.Foundation>=3.2; sys_platform == "win32"
+winrt-Windows.Globalization>=3.2; sys_platform == "win32"
+winrt-Windows.Graphics.Imaging>=3.2; sys_platform == "win32"
+winrt-Windows.Media.Ocr>=3.2; sys_platform == "win32"
+winrt-Windows.Storage.Streams>=3.2; sys_platform == "win32"
 
 # Testing
 pytest>=7.0.0

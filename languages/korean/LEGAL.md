@@ -27,6 +27,7 @@ Smart Citizen은 설치 프로그램 안에 다음 타사 소프트웨어를 포
 - **오버레이 테마 글꼴**: Audiowide, Cinzel, Exo 2, Jura, Krona One, Michroma, Orbitron, Oswald, Rajdhani, Russo One, Teko. 함선 제조사 테마용으로 `assets/fonts/makers/`에 포함되어 있습니다. 모두 **SIL Open Font License 1.1**이며 라이선스 전문이 옆에 있습니다. 이 테마들이 보여 주는 제조사 이름과 로고는 Cloud Imperium Rights LLC의 Star Citizen 상표이며 팬 콘텐츠로 사용됩니다.
 - **segno** — Lars Heuer의 QR 코드 라이브러리입니다. **BSD 3-Clause 라이선스**에 따라, 오버레이 탭의 태블릿 보기 QR 코드를 그리는 데만 사용됩니다.
 - **함선 상면도**: 오버레이의 함선 탭이 실드 표시 안에 그리는, 위에서 본 각 함선의 이미지로, `assets/ship_tops/`에 번들되어 있습니다. 함선 렌더는 [Starjump Fleetviewer](https://hangar.link/fleet/canvas)의 호의로 Osiris DevWorks의 Battlestations를 통해 제공됩니다. 함선 자체는 Cloud Imperium Rights LLC의 Star Citizen 콘텐츠이며, 여기서는 팬 콘텐츠로 사용됩니다.
+- **Safe Citizen 음성**: `assets/sounds/safe_citizen/`에 번들된 음성 경고로, hexgrad의 음성 합성 모델 Kokoro(UK 여성, UK 남성, US 여성 음성, **Apache License 2.0**에 따라 사용)와 Supertone의 음성 합성 모델 Supertonic(US 남성 음성, **OpenRAIL-M 라이선스**에 따라 사용)으로 미리 만들었습니다. Smart Citizen은 녹음을 재생할 뿐 어느 모델도 번들하지 않습니다.
 
 Python 표준 라이브러리와 PyInstaller가 번들로 포함하는 기타 런타임 종속성은 자체 라이선스를 가지고 있습니다. [docs.python.org/3/license.html](https://docs.python.org/3/license.html)의 Python Software Foundation 라이선스를 참조하세요.
 
@@ -46,7 +47,7 @@ Smart Citizen은 **로컬 데스크톱 애플리케이션**입니다. 편집 내
 
 ### 네트워크로 전송되는 것
 
-Smart Citizen은 다음 여섯 가지 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
+Smart Citizen은 다음 여덟 가지 상황에서만 외부로 나가는 네트워크 요청을 보냅니다:
 
 - **업데이트 확인** — 설치된 버전을 최신 GitHub 릴리스와 비교하기 위해 약 6시간마다 `api.github.com/repos/Osiris-DevWorks/smart-citizen/releases/latest`로 작은 인증 없는 요청을 보냅니다. 릴리스 메타데이터(태그 이름, 릴리스 URL)만 반환되며, Smart Citizen 상태는 전송되지 않습니다.
 - **언어 다운로드** — 영어가 아닌 언어로 전환하면, Smart Citizen이 구성된 URL에서 해당 언어의 커뮤니티 번역 `global.ini`를 다운로드합니다(기본값은 [Dymerz/StarCitizen-Localization](https://github.com/Dymerz/StarCitizen-Localization) GitHub 저장소). 다운로드는 로컬에 캐시되며, 컴퓨터에서 아무것도 전송되지 않습니다.
@@ -54,6 +55,8 @@ Smart Citizen은 다음 여섯 가지 상황에서만 외부로 나가는 네트
 - **SCO 아이템 찾기 상점 목록** — 아이템 찾기 섹션을 켠 상태로 오버레이가 실행되는 동안 Smart Citizen은 [UEX](https://uexcorp.space) API(`api.uexcorp.uk`)에서 상점과 아이템 가격 목록을 최대 12시간마다 내려받습니다. 앱 이름과 버전만 담은 단순한 요청 두 개이며, 컴퓨터의 정보는 전송되지 않습니다. 목록은 로컬에 캐시됩니다. 중지하려면 오버레이 탭에서 아이템 찾기를 끄세요.
 - **SCO 상품 탭 가격** — 오버레이가 상품 섹션을 켠 채로 실행되는 동안 Smart Citizen은 [UEX](https://uexcorp.space) API(`api.uexcorp.uk`)에서 상품 가격, 거래 터미널, 함선 적재 크기를 최대 한 시간에 한 번 또는 새로 고침을 누를 때 내려받습니다. 현재 위치를 설정하거나 가까운 순으로 정렬하면 거래 터미널 쌍 사이의 거리도 UEX에 요청하며(쌍마다 작은 요청 하나) 30일 동안 보관합니다. 요청에는 앱 이름과 버전, 터미널 번호만 담기며 잔액, 함선, 위치는 PC에 남습니다. 모든 것은 로컬에 캐시됩니다. 멈추려면 오버레이 탭에서 상품 섹션을 끄세요.
 - **SCO 이그제큐티브 격납고 타이머** — 오버레이가 정보 섹션을 켠 채로 실행되는 동안 Smart Citizen은 격납고 타이머 설정을 [exec.xyxyll.com](https://exec.xyxyll.com)(Xyxyll의 이그제큐티브 격납고 타이머, MIT 라이선스)에서 최대 6시간에 한 번 읽습니다. 앱 이름과 버전만 담은 단순한 요청 한 번이며, 컴퓨터의 정보는 전송되지 않습니다. 설정은 로컬에 캐시되며, 위의 세계 시계는 PC의 시계만 사용합니다. 중지하려면 오버레이 탭에서 정보 섹션을 끄세요.
+- **Battlestations 계정 연결** — 오버레이 탭에서 **계정 연결**을 클릭한 경우에만. 브라우저에서 Battlestations(`battlestations.osiris-devworks.com`, Osiris DevWorks 제작)가 열리고, Discord로 로그인한 뒤 허용을 누릅니다. Smart Citizen은 Discord 로그인 정보를 보지 않습니다. 그 뒤 Windows 계정으로 암호화된 연결 키를 보관하며, 이 키는 설정 백업이나 Smart Sync에 포함되지 않습니다. 연결된 동안 리졸버는 표시 중인 채굴선에 저장한 로드아웃을 세션마다 함선당 한 번 `api-battlestations.osiris-devworks.com`에 요청합니다. 요청에는 키와 함선 이름만 담깁니다. 오버레이 탭의 **연결 해제** 또는 웹사이트의 연결된 앱에서 키를 삭제할 수 있습니다.
+- **함선 탭 로드아웃** — 오버레이가 실행 중이고 함선 탭과 게임 텔레메트리가 켜져 있을 때만. 세션마다 어떤 함선을 처음 조종할 때 Smart Citizen이 `api-battlestations.osiris-devworks.com`에 그 함선의 로드아웃을 요청합니다. 연결되어 있으면 저장한 로드아웃, 아니면 기본 장비입니다. 요청에는 함선 이름만, 연결되어 있으면 연결 키도 담깁니다. 멈추려면 함선 탭을 끄세요.
 
 ### Smart Citizen 오버레이
 
@@ -68,6 +71,8 @@ Smart Citizen은 다음 여섯 가지 상황에서만 외부로 나가는 네트
 게임 메모리를 읽거나, 게임에 후킹 또는 인젝션하는 일은 절대 없습니다. **게임 조작 사용**을 켜지 않는 한 게임에 아무것도 보내지 않습니다(아래 참고).
 
 오버레이 탭의 **게임 텔레메트리 사용**은 직접 켜기 전까지 꺼져 있습니다. 켜져 있는 동안 Smart Citizen은 설치된 각 채널의 Star Citizen `user.cfg`에 세 줄을 추가하고(끄면 다시 뺍니다), 오버레이가 실행되는 동안 서랍의 함선, 플레이어, 정보 탭과 태블릿 보기의 탭을 채우기 위해 게임 자체가 이 PC에서 제공하는 텔레메트리 피드(127.0.0.1, 포트 2942)를 읽습니다. 이 설정만으로는 그 피드를 읽기만 하며 게임에 명령을 보내지 않습니다. **태블릿 보기**가 사용자의 네트워크에 보여 주는 내용을 제외하면, 읽은 내용은 컴퓨터 밖으로 나가지 않습니다. Star Citizen 5.0에서는 연결할 때마다 게임 프로필에서 피드의 암호 문구도 읽어 이 PC의 게임에만 보냅니다. 오버레이 탭에 붙여 넣은 암호 문구는 이 PC의 Smart Citizen 설정에 보관되며, 내보내거나 동기화하지 않습니다.
+
+**Safe Citizen**은 태블릿에서 버튼을 탭할 때만 게임에 무언가를 요청합니다. 양자 이동 종료는 게임의 텔레메트리 피드에 게임 자체의 `v_toggle_qdrive_engagement` 동작을, 전원 끄기는 `v_power_set_off`를 탭 한 번에 한 번씩 요청합니다. 텔레메트리나 화면에 보이는 것 때문에 무언가를 보내는 일은 없으며, 키나 다른 입력도 보내지 않습니다. Safe Citizen이 켜져 있는 동안에는 오버레이가 멈춰 있어도(게임 텔레메트리 사용이 켜져 있으면) 텔레메트리 피드를 읽습니다. 사용자의 키를 보여 주기 위해 게임 프로필에 저장된 키 설정(`actionmaps.xml`)을 읽습니다. 차단을 알아채기 위해 비행 중 화면에 설정한 상자를 약 1초마다 캡처하고, PC에서 Windows 자체 문자 인식으로 읽습니다. 이미지는 저장되거나 어디로도 전송되지 않습니다.
 
 오버레이 탭의 **게임 조작 사용**은 직접 켜기 전까지 꺼져 있으며, 게임 자체의 옵션에서 **Game Telemetry Actions**도 켜야 합니다. 켜져 있는 동안 랜딩 기어, 문, 전원, 비행 보조, 사격 설정, 착륙 요청, 도킹, 퀀텀 이동 시작 등 함선, 채광, 인양, 1인칭 조작을 오버레이에서 할 수 있습니다. Smart Citizen은 사용자가 조작할 때만 보내고 스스로 보내는 일은 없으며, 게임이 이 PC에서 제공하는 피드로만 보냅니다. 키 입력이나 마우스 입력을 보내지 않으며, 무기 발사, 비상 탈출, 자폭은 할 수 없습니다.
 
@@ -93,6 +98,7 @@ Smart Citizen 소스 코드의 일부는 Anthropic의 AI 코딩 어시스턴트�
 - 모든 Star Citizen 게임 데이터 파싱 로직, 임무 분류, 텍스트 처리 규칙은 인간 관리자가 설계하며 실제 DataForge 캐시 샘플을 기준으로 검증합니다.
 - Smart Citizen의 인터페이스 및 문서 번역 중 일부는 인간 번역이 도착할 때까지 AI가 임시로 생성합니다. 이는 `languages/TRANSLATIONS.md`에 언어별, 텍스트별로 추적되며, 인간 번역이 도착하면 교체됩니다. 기존 인간 번역은 AI가 절대 수정하지 않습니다.
 - **애플리케이션 자체에는 AI나 머신러닝 기능이 전혀 포함되어 있지 않습니다.** Smart Citizen은 어떤 모델도 번들로 포함하지 않으며, 실행 시 어떤 AI 서비스도 호출하지 않고, 편집 내용이나 Star Citizen 게임 데이터를 AI 제공업체로 전송하지 않습니다.
+- Safe Citizen의 음성 대사는 출시 전에 음성 합성 모델로 만들었습니다(위의 크레딧 참고). 앱은 그 녹음을 재생할 뿐이며, 어떤 모델도 실행하지 않습니다.
 
 ## 법적 문제 신고
 

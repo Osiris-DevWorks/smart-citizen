@@ -1,6 +1,6 @@
 # Smart Citizen
 
-*Star Citizen için Daha Akıllı Metinler*
+*Star Citizen için Daha Akıllı Oynanış*
 
 ## Bu Proje Hakkında
 

@@ -18,14 +18,16 @@ from PyQt6.QtCore import QElapsedTimer, QPoint, QPointF, QRect, QRectF, QSize, Q
 from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPalette, QPen, QPixmap, QRegion
 from PyQt6.QtWidgets import (
     QApplication, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QLayout, QLineEdit,
-    QListWidget, QListWidgetItem, QSizePolicy, QToolButton, QToolTip, QVBoxLayout, QWidget,
+    QListWidget, QListWidgetItem, QPushButton, QSizePolicy, QToolButton, QToolTip, QVBoxLayout,
+    QWidget,
 )
 
 from src.gui.sco_detach import across_from_drawer, layouts_icon
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     ALERT_COLOR, ALERT_TEXT_SCALE, DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, DRAWER_SIDE_LENGTH,
-    DRAWER_TOP_BOTTOM_LENGTH, LABEL_SIZE_SCALE, LAYOUTS_TAB, LEFT, MINERALS, RIGHT, SALVAGE,
+    DRAWER_TOP_BOTTOM_LENGTH, LABEL_SIZE_SCALE, LAYOUTS_TAB, LEFT, MINERALS, MINERALS_MODES,
+    RIGHT, SALVAGE,
     SAMPLE_SIGNATURE, SECTION_ICONS, TOP, LastScan, OverlayColors, SectionTabBar, drawer_edge,
     drawer_panel_style, format_matches, panel_alpha,
 )
@@ -179,6 +181,21 @@ class ScreenPicture(QWidget):
         self._frame.hide()
         self._frame_colors: Optional[OverlayColors] = None
         self._result = LastScan(self._frame)
+        # And the Minerals tab's Scan and Resolver sub-tabs, Scan picked.
+        self._sub_tabs = QWidget(self._frame)
+        row = QHBoxLayout(self._sub_tabs)
+        row.setContentsMargins(0, 0, 0, 0)
+        row.setSpacing(0)
+        for mode in MINERALS_MODES:
+            button = QPushButton(self._sub_tabs)
+            button.setObjectName("scoSubTab")
+            button.setProperty("edge", "first" if mode == MINERALS_MODES[0] else "last")
+            button.setCheckable(True)
+            button.setChecked(mode == MINERALS_MODES[0])
+            row.addWidget(button, 1)
+        # The gap the drawer's page leaves under them is its layout's spacing,
+        # which is the style's.
+        self._sub_tab_gap = QVBoxLayout(QWidget(self._frame))
         self._watched = self._alerts = frozenset()
         self._over: Optional[str] = None
         self._pressed = False
@@ -537,9 +554,33 @@ class ScreenPicture(QWidget):
 
     def _draw_minerals(self, p: QPainter, colors: OverlayColors, bottom: int) -> None:
         """The Minerals tab, which the drawer opens on as it comes, down to
-        *bottom*: the scan decoder's switch, a scan's result where that shows
-        there, the search and the minerals with their boxes, all where that tab
-        has them."""
+        *bottom*: its Scan and Resolver sub-tabs, then the scan decoder's
+        switch, a scan's result where that shows there, the search and the
+        minerals with their boxes, all where that tab has them."""
+        right = DRAWER_PANEL_WIDTH - 10
+        # Under them, as far as the drawer's own layout puts its Scan page.
+        shift = (self._draw_sub_tabs(p, colors, QPoint(10, 14), right - 10)
+                 + self._sub_tab_gap.spacing())
+        p.save()
+        p.translate(0, shift)
+        self._draw_scan_page(p, colors, bottom - shift)
+        p.restore()
+
+    def _draw_sub_tabs(self, p: QPainter, colors: OverlayColors, at: QPoint, width: int) -> int:
+        """The Minerals tab's sub-tabs, painted by a row like the drawer's.
+        Gives its height."""
+        self._style_frame(colors)
+        for mode, button in zip(MINERALS_MODES, self._sub_tabs.findChildren(QPushButton)):
+            button.setText(tr(f"sco.minerals_tab_{mode}"))
+        shown = self._sub_tabs
+        shown.resize(width, shown.sizeHint().height())
+        painted = self._blank(shown.size())
+        shown.render(painted, QPoint(), QRegion(), QWidget.RenderFlag.DrawChildren)
+        p.drawPixmap(at, painted)
+        return shown.height()
+
+    def _draw_scan_page(self, p: QPainter, colors: OverlayColors, bottom: int) -> None:
+        """The Scan sub-tab's page, from the top of the space under the sub-tabs."""
         right, top = DRAWER_PANEL_WIDTH - 10, 40
         text, grey = QColor(colors.text), QColor(colors.text)
         grey.setAlpha(130)
@@ -580,14 +621,17 @@ class ScreenPicture(QWidget):
         p.setPen(QColor(colors.text))
         p.drawRect(QRectF(x + .5, y + .5, 11, 11))
 
+    def _style_frame(self, colors: OverlayColors) -> None:
+        if colors != self._frame_colors:
+            self._frame_colors = colors
+            self._frame.setStyleSheet(drawer_panel_style(colors))
+            self._result.set_colors(colors)
+
     def _draw_result(self, p: QPainter, colors: OverlayColors, at: QPoint, width: int) -> int:
         """A scan's result, painted by what shows it on the Minerals tab. Gives
         its height."""
         shown = self._result
-        if colors != self._frame_colors:
-            self._frame_colors = colors
-            self._frame.setStyleSheet(drawer_panel_style(colors))
-            shown.set_colors(colors)
+        self._style_frame(colors)
         shown.resize(width, shown.heightForWidth(width))
         painted = self._blank(shown.size())
         shown.render(painted, QPoint(), QRegion(), QWidget.RenderFlag.DrawChildren)

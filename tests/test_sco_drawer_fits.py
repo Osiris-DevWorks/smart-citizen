@@ -6,13 +6,14 @@ the shields' percent, SCM, the levels' numbers and two of the warning lights.
 """
 from __future__ import annotations
 
+import os
 import re
 from dataclasses import replace
 from pathlib import Path
 
 import pytest
 from PyQt6.QtCore import QPoint, QRect, QTextBoundaryFinder
-from PyQt6.QtGui import QFont, QFontMetricsF
+from PyQt6.QtGui import QFont, QFontDatabase, QFontMetricsF
 from PyQt6.QtWidgets import QApplication, QComboBox, QScrollArea, QWidget
 
 from src.gui import theme
@@ -28,7 +29,7 @@ from src.utils.sc_telemetry import (
     TelemetrySnapshot,
 )
 from tests.test_sco_order import ARMOR, RIFLE, _index
-from tests.real_font import real_font
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = pytest.mark.unit
 
@@ -57,9 +58,18 @@ GAME = GameInfo(state="in_game", game_mode="Persistent Universe", fps=192.0, pin
 def windows_font(qapp):
     """The font the app has on Windows: the tests have none, and each of their letters is
     as wide as the next."""
-    with real_font("segoeui.ttf", "segoeuib.ttf"):
-        theme.load_maker_fonts()
-        yield
+    fonts = Path(os.environ.get("SystemRoot", "C:/Windows")) / "Fonts"
+    added = [QFontDatabase.addApplicationFont(str(fonts / name))
+             for name in ("segoeui.ttf", "segoeuib.ttf")]
+    if min(added) < 0:
+        pytest.skip("no Segoe UI here")
+    before = QApplication.font()
+    QApplication.setFont(QFont("Segoe UI", 9))
+    theme.load_maker_fonts()
+    yield
+    QApplication.setFont(before)
+    for number in added:
+        QFontDatabase.removeApplicationFont(number)
 
 
 @pytest.fixture
@@ -108,7 +118,7 @@ def too_wide(drawer, name: str) -> list:
 
 
 @pytest.mark.parametrize("look", THEMES)
-@pytest.mark.parametrize("language", LANGUAGES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_every_tab_fits(made, language, look):
     drawer = made(language, look)
     found = []

@@ -139,22 +139,22 @@ def search_pieces(screen_width: int, screen_height: int) -> list[ScanArea]:
         (piece.x - usual.x) * screen_width, (piece.y - usual.y) * screen_height))
 
 
-def dump_area(area: ScanArea) -> str:
-    """The text ``AppSettings`` keeps, "" for the usual place."""
-    if area == DEFAULT_AREA:
+def dump_area(area: ScanArea, default: ScanArea = DEFAULT_AREA) -> str:
+    """The text ``AppSettings`` keeps, "" for the usual place (*default*)."""
+    if area == default:
         return ""
     return json.dumps([round(v, 5) for v in (area.x, area.y, area.width, area.height)]
                       + [area.digits])
 
 
-def parse_area(text: str) -> ScanArea:
-    """Read back what ``dump_area`` wrote. The usual place for "" or anything
-    that is not four numbers and a digit size. Never raises."""
+def parse_area(text: str, default: ScanArea = DEFAULT_AREA) -> ScanArea:
+    """Read back what ``dump_area`` wrote. The usual place (*default*) for ""
+    or anything that is not four numbers and a digit size. Never raises."""
     try:
         values = json.loads(text) if text else None
         x, y, width, height, digits = (float(v) for v in values)
     except (TypeError, ValueError, OverflowError):
-        return DEFAULT_AREA
+        return default
     if not all(math.isfinite(v) for v in (x, y, width, height)) or width <= 0 or height <= 0:
-        return DEFAULT_AREA
+        return default
     return fitted(ScanArea(x, y, width, height, digits))

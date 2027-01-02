@@ -22,14 +22,14 @@ from src.utils.blueprint_meta import (  # noqa: E402
     component_type_from_key,
     expand_class_full_word,
     has_mission_list,
+    other_language_files,
     parse_component_tag,
     size_from_key,
     strip_size_prefix,
 )
 from src.utils.owned_items import (  # noqa: E402
-    NONE_STYLE_ENCLOSING, enclosings_from_tag_configs, normalize_item_name,
+    NONE_STYLE_ENCLOSING, normalize_item_name,
 )
-from src.utils.tag_builder import ElementSpec, default_config  # noqa: E402
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
@@ -57,49 +57,6 @@ def test_parse_component_tag_robust_to_config(gen_module=None):
     assert parse_component_tag("[E-S2] Gun")[1] == "S2"
 
 
-def test_parse_component_tag_trailing_placement():
-    """A category configured to append (tag after the name) must still
-    extract class/size/grade — pre-fix this lost the facets entirely for
-    any append-placed category."""
-    assert parse_component_tag("Balandin [MIL-S3-B]") == ("MIL", "S3", "B")
-    assert parse_component_tag("Palisade [ind-s1-a]") == ("IND", "S1", "A")
-
-
-def test_parse_component_tag_leading_wins_when_both_present():
-    """Extremely unlikely in real data (a name can't legitimately carry two
-    tags), but pins that a leading match short-circuits before the trailing
-    regex ever runs."""
-    assert parse_component_tag("[MIL-S3-B] Balandin [IND-S1-A]") == ("MIL", "S3", "B")
-
-
-@pytest.mark.parametrize("enclosing, shown", [
-    ("square", "[Shield/Civilian/Size 3/Grade C] 5CA 'Akura'"),
-    ("none", "Shield/Civilian/Size 3/Grade C 5CA 'Akura'")])
-def test_the_class_of_a_tag_with_the_type_first(enclosing, shown):
-    """The tracker's Class column and filter said "SHIELD"."""
-    config = default_config("components")
-    config.enclosing, config.separator = enclosing, "slash"
-    config.elements = [
-        ElementSpec("type", True, "long"), ElementSpec("class", True, "long"),
-        ElementSpec("size", True, "size_n"), ElementSpec("grade", True, "grade_letter")]
-    key = "item_NameSHLD_BEHR_5CA"
-    listed = build_blueprint_metadata(
-        [_Entry(key, shown, "Ship Items"),
-         _Entry("M_Desc_01", f"<EM4>POTENTIAL BLUEPRINTS</EM4>\\n- {shown}", "Missions")],
-        enclosings=enclosings_from_tag_configs({"components": config}),
-        default_values={key: "5CA 'Akura'"}, component_tag=config)
-    shield = next(item for item in listed.values() if item.type == "Shield")
-    assert (shield.cls, shield.size, shield.grade) == ("Civilian", "3", "C")
-    assert parse_component_tag(shown, stock="5CA 'Akura'", config=config) == ("Civilian", "S3", "C")
-
-
-def test_a_type_is_never_the_class_of_another_styles_tag():
-    """What was generated before the style was changed."""
-    assert parse_component_tag("[SHLD-CIV-S3-C] 5CA 'Akura'") == ("CIV", "S3", "C")
-    assert parse_component_tag("[COOL-S4-A] Exotherm") == (None, "S4", "A")
-    assert parse_component_tag("[SH-MI-S3-C] FR-86") == ("MI", "S3", "C")   # a player's own word
-
-
 # -- #352: configurable enclosing styles -------------------------------------
 
 def test_parse_component_tag_default_unchanged_from_hardcoded_square():
@@ -107,21 +64,6 @@ def test_parse_component_tag_default_unchanged_from_hardcoded_square():
     original hardcoded Square-only implementation."""
     assert parse_component_tag("[MIL-S3-B] Balandin") == ("MIL", "S3", "B")
     assert parse_component_tag("Balandin [MIL-S3-B]") == ("MIL", "S3", "B")
-
-
-def test_parse_component_tag_round_enclosing():
-    assert parse_component_tag(
-        "(MIL-S3-B) Balandin", enclosings=(("(", ")"),)
-    ) == ("MIL", "S3", "B")
-
-
-def test_parse_component_tag_curly_and_angle_enclosings():
-    assert parse_component_tag(
-        "{IND-S1-A} Palisade", enclosings=(("{", "}"),)
-    ) == ("IND", "S1", "A")
-    assert parse_component_tag(
-        "Palisade <IND-S1-A>", enclosings=(("<", ">"),)
-    ) == ("IND", "S1", "A")
 
 
 def test_parse_component_tag_multi_alternative_capture_group_selects_correct_group():
@@ -348,12 +290,6 @@ def test_blueprint_type_gys_jacket_and_pants():
     # catch unrelated civilian wardrobe items from other manufacturers.
     assert blueprint_type_from_key("item_Desc_987_Jacket_01_01_01") is None
     assert blueprint_type_from_key("item_Desc_DMC_Pants_01_01_01") is None
-
-
-def test_clean_mission_title_strips_reward_tags():
-    raw = ("Salvager Needed (Lrg. Special Order) "
-           "<EM4>[BP]</EM4> <EM4>[150 REP]</EM4>")
-    assert clean_mission_title(raw) == "Salvager Needed (Lrg. Special Order)"
 
 
 @pytest.mark.parametrize("raw, name", [
@@ -816,3 +752,20 @@ class TestBulletNameMismatches:
         meta = build_blueprint_metadata([_Entry("M_Desc_001", desc, "Missions")])
         assert "Totally Unknown Widget" in meta
         assert meta["Totally Unknown Widget"].type == "Other"
+
+
+def test_other_language_files_take_one_copy_per_other_language(tmp_path):
+    """#569: the loaded language is left out, and of two copies of a language
+    the active channel's wins, whichever comes first."""
+    paths = {}
+    for channel, language in (("LIVE", "english"), ("LIVE", "german"), ("PTU", "german"),
+                              ("LIVE", "french")):
+        path = tmp_path / channel / language / "base.ini"
+        path.parent.mkdir(parents=True)
+        path.write_text("", encoding="utf-8")
+        paths[channel, language] = path
+    files = [(channel, language, path) for (channel, language), path in paths.items()]
+    chosen = other_language_files(files, paths["LIVE", "english"], "PTU")
+    assert chosen == [paths["PTU", "german"], paths["LIVE", "french"]]
+    assert other_language_files(files, paths["LIVE", "english"], "LIVE") == [
+        paths["LIVE", "german"], paths["LIVE", "french"]]

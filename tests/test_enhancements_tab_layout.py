@@ -8,7 +8,6 @@ only the buttons that each did a part of Generate are gone (the bar,
 """
 from __future__ import annotations
 
-import json
 from pathlib import Path
 
 import pytest
@@ -37,13 +36,11 @@ from src.utils.tag_builder import (
 )
 from tests.enhancement_set import write_generated_set
 from tests.gui_window import build_main_window, retire_main_window
+from tests.layout_languages import LAYOUT_LANGUAGES
 
 pytestmark = [pytest.mark.unit]
 
 REPO = Path(__file__).resolve().parent.parent
-LANGUAGES = sorted(
-    path.parent.name for path in REPO.glob("languages/*/ui.json")
-    if "enhancements" in json.loads(path.read_text(encoding="utf-8")))
 SECTIONS = ("missions", "titles", "tags", "favorites")
 # The ticks whose text says in brackets what they do.
 EXPLAINED = ("mt_standardize_cb", "mt_shorten_titles_cb", "mt_shorten_sizes_cb",
@@ -145,7 +142,7 @@ class TestWhatIsOnIt:
         assert len(keys) > 70
         assert [key for key in keys if i18n.tr(key) == key] == []
 
-    @pytest.mark.parametrize("language", LANGUAGES)
+    @pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
     def test_a_ticks_explanation_stands_beside_it(self, make_tab, language):
         """What its text says in the brackets that end it, and not a word of
         it is lost."""
@@ -555,7 +552,7 @@ def places(tab) -> list:
 
 
 class TestItsShape:
-    @pytest.mark.parametrize("language", [name for name in LANGUAGES if name != "english"])
+    @pytest.mark.parametrize("language", [name for name in LAYOUT_LANGUAGES if name != "english"])
     def test_a_switch_leaves_it_as_a_start_in_that_language(self, make_tab, language):
         """Widths are shared out when the page is built: the labels of the
         route kept the old language's, so the preview stood out of line."""
@@ -570,7 +567,7 @@ class TestItsShape:
             lay_out_now()
         assert places(switched) == places(started)
 
-    @pytest.mark.parametrize("language", LANGUAGES)
+    @pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
     def test_the_card_is_never_cut_off(self, make_tab, language):
         """Its buttons take the width of their text in every language. Only its
         line is cut short, and then has all of it as its tooltip."""
@@ -587,7 +584,7 @@ class TestItsShape:
                 short = [found for found in cut_off(tab._bar, 2) if found[0] != "ShortenedLabel"]
                 assert button.isVisible() and short == [], width
 
-    @pytest.mark.parametrize("language", LANGUAGES)
+    @pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
     def test_nothing_is_cut_off(self, make_tab, language):
         """Whatever the window's width, with everything open and after a
         language switch while it was closed."""

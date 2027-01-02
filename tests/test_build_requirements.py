@@ -206,7 +206,7 @@ class TestTheBuildRefusesAMissingPackage:
         only warns about when it is missing, so the spec stops first."""
         text = (ROOT / "SmartCitizen.spec").read_text(encoding="utf-8")
         assert re.search(r"hiddenimports=\[[^\]]*'grpc'", text)
-        check = text.index("missing_packages(['grpc'])")
+        check = text.index("missing_packages(['grpc', 'winrt.windows.media.ocr'])")
         assert text.index("os.path.join(SPECPATH, 'scripts', 'build')") < check
         assert check < text.index("raise SystemExit(", check) < text.index("Analysis(")
 

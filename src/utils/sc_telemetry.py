@@ -9,10 +9,11 @@ about 20 times a second: the ship the player sits in, the player, the game.
 This module only ever opens that one stream, and sends the game nothing else.
 The service's other call, which does one of the game's own actions, is made by
 ``game_controls`` alone, for a press of a control on the drawer's Controls tab
-while the player has Enable game controls on (``tests/test_game_controls.py``
-fails on any other source that names it). Reading the feed is a socket on the
-player's own PC, which the game opens itself when the player turns it on: no
-memory read, hook or input.
+while the player has Enable game controls on, and by ``game_actions``, for Safe
+Citizen's two tablet buttons, which the player presses
+(``tests/test_game_controls.py`` fails on any other source that names it).
+Reading the feed is a socket on the player's own PC, which the game opens
+itself when the player turns it on: no memory read, hook or input.
 
 From Star Citizen 5.0 (PTU 5.0.203.55743 on) the game answers only an app
 that sends its telemetry passphrase, as gRPC metadata on every call
@@ -86,6 +87,9 @@ CREW_ROLES = {1: "pilot", 2: "gunner", 3: "crew"}
 OPERATOR_MODES = {2: "flight", 3: "combat", 4: "turret", 5: "missile", 6: "scanning",
                   7: "mining", 8: "quantum", 9: "refuel", 11: "salvage"}
 COUNTERMEASURES = {1: "decoy", 2: "noise"}
+# The game's events (GameEvent.type) by name, as the schema numbers them.
+GAME_EVENTS = {1: "spawn", 2: "dead", 3: "enter_seat", 4: "leave_seat", 5: "respawn",
+               6: "downed"}
 
 # The warning lights (VehicleAnnunciator), in the game's order, by their field
 # number, with the game's own short names.
@@ -295,6 +299,7 @@ class ShipState:
     hydrogen_fuel: Optional[float] = None
     quantum_fuel: Optional[float] = None
     boost: Optional[float] = None
+    boost_critical: Optional[bool] = None      # the reserves too low to boost
     lights: tuple = ()                          # (ANNUNCIATORS name, LIGHT_*)
     landed: Optional[bool] = None
     gear: Optional[str] = None                  # DEPLOYMENT
@@ -416,6 +421,7 @@ class TelemetryFrame:
     ship: Optional[ShipState] = None
     player: Optional[PlayerState] = None
     game: Optional[GameInfo] = None
+    events: tuple = ()                          # GAME_EVENTS names, in order
     ship_carried: bool = False                  # a vehicle section, even an empty one
     recognised: bool = True                     # False: fields, but none the schema names
 
@@ -482,6 +488,7 @@ def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
         hydrogen_fuel=_fraction(instruments.float_at(2)) if instruments else None,
         quantum_fuel=_fraction(instruments.float_at(3, None)) if instruments else None,
         boost=_fraction(boost.float_at(3)) if boost else None,
+        boost_critical=boost.bool_at(4) if boost else None,
         lights=tuple((name, _LIGHT_STATES.get(lights.int_at(number), LIGHT_OFF))
                      for number, name in enumerate(ANNUNCIATORS, 1)) if lights else (),
         landed=flight_state.bool_at(1) if flight_state else None,
@@ -629,8 +636,9 @@ def decode_game(game: Message) -> GameInfo:
 
 
 # A frame's top-level fields, by number, as the schema gives them: the header,
-# the vehicle, its weapons, the actor and the game. Each is a message.
-FRAME_SECTIONS = (1, 3, 4, 6, 9)
+# the vehicle, its weapons, the events, the actor and the game. Each is a
+# message.
+FRAME_SECTIONS = (1, 3, 4, 5, 6, 9)
 
 
 def decode_frame(data: bytes) -> TelemetryFrame:
@@ -646,12 +654,16 @@ def decode_frame(data: bytes) -> TelemetryFrame:
     state = vehicle.msg(2) if vehicle else None
     actor = frame.msg(6)
     game = frame.msg(9)
+    events = frame.msg(5)
     return TelemetryFrame(
         sequence=header.int_at(1) if header else None,
         game_time_ms=header.int_at(2, None) if header else None,
         ship=decode_ship(state, frame.msg(4)) if state is not None else None,
         player=decode_player(actor) if actor is not None else None,
         game=decode_game(game) if game is not None else None,
+        events=tuple(name for name in (GAME_EVENTS.get(event.int_at(1))
+                                       for event in events.msgs(1)) if name)
+        if events is not None else (),
         ship_carried=vehicle is not None,
         recognised=recognised,
     )
@@ -666,11 +678,17 @@ class TelemetryState:
     game: Optional[GameInfo] = None
     game_time_ms: Optional[int] = None
     frames: int = 0
+    # How many times each event has come since the reader started: a
+    # snapshot is handed on only now and then, so a count, never a flag,
+    # says one came between two of them.
+    event_counts: dict = field(default_factory=dict)
     _ship_seen_at: float = field(default=0.0, repr=False)
     _contract: tuple = field(default=(None, None), repr=False)   # (revision, ContractInfo)
 
     def take(self, frame: TelemetryFrame, now: float) -> None:
         self.frames += 1
+        for event in frame.events:
+            self.event_counts[event] = self.event_counts.get(event, 0) + 1
         if frame.game_time_ms:
             self.game_time_ms = frame.game_time_ms
         if frame.ship_carried:
@@ -703,7 +721,8 @@ class TelemetryState:
             self.ship = None
 
     def snapshot(self) -> "TelemetrySnapshot":
-        return TelemetrySnapshot(self.ship, self.player, self.game, self.game_time_ms)
+        return TelemetrySnapshot(self.ship, self.player, self.game, self.game_time_ms,
+                                 tuple(sorted(self.event_counts.items())))
 
 
 @dataclass(frozen=True)
@@ -713,6 +732,10 @@ class TelemetrySnapshot:
     player: Optional[PlayerState] = None
     game: Optional[GameInfo] = None
     game_time_ms: Optional[int] = None          # the game's clock, Unix ms
+    event_counts: tuple = ()                    # (GAME_EVENTS name, count since start)
+
+    def event_count(self, name: str) -> int:
+        return dict(self.event_counts).get(name, 0)
 
 
 # -- the passphrase -----------------------------------------------------------

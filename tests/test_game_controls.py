@@ -298,8 +298,10 @@ class TestWhatCanBeSent:
             control_request(*press)
 
     def test_one_module_names_the_call(self):
+        """game_controls.py makes the call for the Controls tab, and in 5.0.0
+        game_actions.py for Safe Citizen's two tablet buttons."""
         assert [path for path, source in _sources() if "triggergameaction" in source.lower()] == [
-            "src/utils/game_controls.py"]
+            "src/utils/game_actions.py", "src/utils/game_controls.py"]
         assert re.findall(r'"/sc\.game\.telemetry\.v1\.GameTelemetryService/(\w+)"',
                           Path(game_controls.__file__).read_text(encoding="utf-8")) == [
             "TriggerGameAction"]
