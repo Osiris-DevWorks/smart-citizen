@@ -32,8 +32,10 @@ from src.gui.overlay_tab_widgets import (
     edge_color, icon_pixmap,
 )
 from src.gui.sco_cockpit import PAGES
+from src.gui.sco_detach import monitor_text
 from src.gui.sco_overlay import (
-    COCKPIT_FOR, DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, LAYOUTS_TAB, SALVAGE, SECTION_ICONS,
+    COCKPIT_FOR, DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, LAST_TABS, LAYOUTS_TAB, SALVAGE,
+    SECTION_ICONS,
     BlueprintDrawer, OverlayColors, drawer_edge, panel_alpha,
 )
 from src.gui.tab_pieces import RowButton, RowPicker
@@ -138,7 +140,7 @@ def test_what_starts_it(tab):
 
 def test_a_row_for_everything_that_shows(tab):
     # The cockpit's pages have theirs under Enable tablet tabs on overlay.
-    rows = ["scan_decoder", "drawer", *(PREFIX + name for name in (*SECTION_ICONS, LAYOUTS_TAB)
+    rows = ["scan_decoder", "drawer", *(PREFIX + name for name in (*SECTION_ICONS, *LAST_TABS)
                                         if name not in PAGES), "live_blueprint_watch"]
     assert list(tab._abouts) == rows
     for name in rows:
@@ -260,7 +262,7 @@ def test_the_ends_of_the_rows_line_up(tab, language):
     for width in (2600, 1300):
         tab.resize(width, 900)
         ends = _ends_of_the_rows(tab)
-        assert len(ends) == 8 and len(set(ends)) == 1, (width, ends)
+        assert len(ends) == 9 and len(set(ends)) == 1, (width, ends)
     # And when a list needs more than the buttons do, and again when not.
     wide = ends[0][1] - ends[0][0]
     for text, wider in (("x" * 40, True), ("x", False)):
@@ -366,10 +368,10 @@ def test_a_tab_in_the_drawer_or_in_its_own_window(tab):
 
 
 def test_ship_and_player_say_they_need_telemetry(tab):
-    ship, player, info, controls = (
-        PREFIX + name for name in ("ship", "player", "info", "controls"))
+    ship, player, info, controls, earnings = (
+        PREFIX + name for name in ("ship", "player", "info", "controls", "earnings"))
     # Info has its clock and timer. Controls has more to need (test_game_controls.py).
-    assert set(tab._telemetry_links) == {ship, player, controls}
+    assert set(tab._telemetry_links) == {ship, player, controls, earnings}
     # Their names say it too, so that people know before they tick one.
     assert [tab._checks[switch].text() for switch in (ship, player, info)] == [
         "Ship Telemetry", "Player Telemetry", "Info"]
@@ -592,6 +594,8 @@ def test_choosing_the_minerals(tab):
     item.setCheckState(Qt.CheckState.Checked)
     assert heard == [{"gold", SALVAGE}] == [AppSettings.get_sco_watched_minerals()]
     assert tab._watching.text() == "Gold, Salvage"
+    tab.set_watched({"fps", "gold"})                                  # a group by its heading
+    assert tab._watching.text() == "Gold, Hand Mineable"
     tab.set_watched({"beryl"})                                        # ticked in the drawer
     assert dialog.watched() == {"beryl"} and len(heard) == 1
     tab._watch_btn.click()
@@ -600,9 +604,15 @@ def test_choosing_the_minerals(tab):
 
 
 def test_the_list_of_minerals(qapp):
-    """Every mineral the scanner can name, and salvage."""
+    """Every mineral the scanner can name, ROC/GEO and hand ones each as a group
+    (#682), and salvage."""
     dialog = WatchedMineralsDialog({"gold", "a mineral that went"})
-    assert len(dialog._items()) == len(ORE_SIGNATURES) + 1
+    assert len(dialog._items()) == len(ORE_SIGNATURES) + 3
+    assert [item.text() for item in dialog._items()][-4:] == [
+        "Tungsten", "ROC/GEO Mineable", "Hand Mineable", "Salvage"]
+    dialog.set_watched({"fps", "gold"})
+    assert dialog.watched() == {"fps", "gold"}
+    dialog.set_watched({"gold"})
     assert dialog.watched() == {"gold"}
     heard = []
     dialog.changed.connect(heard.append)
@@ -733,10 +743,10 @@ def test_the_picture_draws_the_drawer_at_its_spot(picture, position):
     _image, pixel = _pixels(picture)
     across, down = ScreenPicture.SPOTS[position]
     w, h = picture.width(), picture.height()
-    # Just in from the edge it docks to, clear of its sub-tabs and search box.
-    x = 4 if across == 0 else w - 5 if across == 1 else w / 2
+    # Just in from the edge it docks to, clear of its cards.
+    x = 2 if across == 0 else w - 3 if across == 1 else w / 2
     y = h * (.5 if down == .5 else .2 if down == 0 else .92) if across != .5 else (
-        4 if down == 0 else h - 5)
+        2 if down == 0 else h - 3)
     window = picture.palette().color(picture.backgroundRole())
     assert pixel(x, y) == window
     opposite = (w - 5 if across == 0 else 4, h / 2)
@@ -980,7 +990,7 @@ def everything(tab):
     assert _at_rest(tab)
     found = [w for kind in (QPushButton, QComboBox) for w in tab.findChildren(kind)
              if w.isVisible()]
-    assert len(found) == 16 + 18 and not set(found) & set(tab._telemetry_links.values())
+    assert len(found) == 16 + 20 and not set(found) & set(tab._telemetry_links.values())
     return found
 
 
@@ -1058,7 +1068,7 @@ def test_nothing_is_cut_in_any_language(tab, language):
     area = tab.findChild(QScrollArea)
     combos = tab.findChildren(QComboBox)
     buttons = [b for b in tab.findChildren(QPushButton) if b.text()]
-    assert len(combos) == 20 and len(buttons) > 15
+    assert len(combos) == 22 and len(buttons) > 15
     for width in (2600, 1900, 300, 0):
         if width == 0:                        # what it needs, as it stacks at 300
             width = area.widget().minimumSizeHint().width() + 20
@@ -1077,11 +1087,11 @@ def test_nothing_is_cut_in_any_language(tab, language):
 
 @pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
 def test_the_previews_settings_line_up(tab, language):
-    """Scan text size, Overlay theme, Not in a ship and Drawer hotkey under
-    the picture: their names start at one place, their controls at another,
+    """Scan text size, Overlay theme, Not in a ship, Overlay screen and Drawer
+    hotkey under the picture: their names start at one place, their controls at another,
     all as wide as the widest of them and no wider, and Transparency, Follow
-    my ship and Clear beside them at a third. Each started right after its
-    own name, so no two lined up (the user's screenshot, 2026-12-22)."""
+    my ship and the overlay's size beside them at a third. Each started right after
+    its own name, so no two lined up (the user's screenshot, 2026-12-22)."""
     i18n.set_language(language)
     tab.retranslate_ui()
     tab.resize(2600, 900)
@@ -1091,10 +1101,11 @@ def test_the_previews_settings_line_up(tab, language):
     def left(widget):
         return widget.mapTo(tab, QPoint(0, 0)).x()
 
-    names = [tab._size_label, tab._theme_label, tab._not_in_ship_label, tab._hotkey_label]
-    combos = [tab._size_combo, tab._theme_combo, tab._not_in_ship_combo]
+    names = [tab._size_label, tab._theme_label, tab._not_in_ship_label, tab._screen_label,
+             tab._hotkey_label]
+    combos = [tab._size_combo, tab._theme_combo, tab._not_in_ship_combo, tab._screen_combo]
     controls = [*combos, tab._hotkey_edit]
-    beside = [tab._transparency_label, tab._follow_ship, tab._hotkey_clear]
+    beside = [tab._transparency_label, tab._follow_ship, tab._height_label, tab._width_label]
     assert len({left(name) for name in names}) == 1
     assert len({left(control) for control in controls}) == 1
     widest = max(HOTKEY_EDIT_WIDTH, *(combo.sizeHint().width() for combo in combos))
@@ -1102,16 +1113,144 @@ def test_the_previews_settings_line_up(tab, language):
     assert len({left(widget) for widget in beside}) == 1
     assert left(controls[0]) >= left(names[0]) + max(n.sizeHint().width() for n in names)
     assert left(beside[0]) >= left(controls[0]) + widest + BESIDE_GAP
-    # Preview Overlay ends the hotkey's row, at the right where the Transparency
-    # row ends, rather than on a line of its own under it (the user, r1).
 
     def middle(widget):
         return widget.mapTo(tab, QPoint(0, widget.height() // 2)).y()
 
-    sample, value = tab._sample_btn, tab._transparency_value
-    assert abs(middle(sample) - middle(tab._hotkey_edit)) <= 2
-    assert left(sample) > left(tab._hotkey_clear) + tab._hotkey_clear.width()
-    assert left(sample) + sample.width() >= left(value) + value.width()
+    # Five rows with no gap (the user's screenshot, 2026-12-29): the sliders are beside the
+    # last two, and Preview Overlay is over the picture, at its right end.
+    sizes = tab.size_controls
+    assert abs(middle(sizes.height) - middle(tab._screen_combo)) <= 4
+    assert abs(middle(sizes.width) - middle(tab._hotkey_edit)) <= 4
+    steps = [middle(low) - middle(high) for high, low in zip(controls, controls[1:])]
+    assert max(steps) - min(steps) <= 2
+    sample = tab._sample_btn
+    assert abs(middle(sample) - middle(tab._picture_hint)) <= 2
+    assert sample.mapTo(tab, QPoint(0, sample.height())).y() < tab._picture.mapTo(tab, QPoint()).y()
+    assert left(sample) + sample.width() == left(sizes.reset) + sizes.reset.width()
+
+
+# -- the screen the drawer docks to (#680) ---------------------------------------------------
+
+@pytest.fixture
+def connected(monkeypatch):
+    """The connected screens, which the test plugs in and out: one Windows has
+    no name for, and one of two alike."""
+    screens = [_screen("\\\\.\\DISPLAY1", ""), _screen("LG (1)", "7")]
+    monkeypatch.setattr("src.gui.sco_detach._screens", lambda: list(screens))
+    return screens
+
+
+def _screen(name, serial, area=QRect(0, 0, 1600, 900)):
+    return SimpleNamespace(
+        name=lambda: name, manufacturer=lambda: "", model=lambda: name.partition(" (")[0],
+        serialNumber=lambda: serial, geometry=lambda: area, availableGeometry=lambda: area)
+
+
+def _pick(combo, row) -> None:
+    """Pick a row in the open list, the one that shows already too."""
+    combo.showPopup()
+    view = combo.view()
+    view.setCurrentIndex(view.model().index(row, 0))
+    QTest.keyClick(view, Qt.Key.Key_Return)
+
+
+def _choices(combo) -> list[tuple[str, str]]:
+    return [(combo.itemText(i), combo.itemData(i)) for i in range(combo.count())]
+
+
+def test_the_overlay_screen_is_picked_from_the_connected_ones(qapp, connected):
+    """The game's first, as it starts, then each by its name. A pick is saved
+    and told, and Arrange's own list keeps its own."""
+    tab = OverlayTab()
+    told = []
+    tab.options_changed.connect(lambda: told.append(AppSettings.get_sco_drawer_screen()))
+    first, second = map(monitor_text, connected)
+    assert _choices(tab._screen_combo) == [
+        ("Game's screen", ""), ("DISPLAY1", first), ("LG (1)", second)]
+    assert tab._screen_combo.currentData() == ""
+    tab._screen_combo.setCurrentIndex(2)
+    assert told == [second]
+    assert AppSettings.get_sco_arrange_screen() == tab._arrange_screen_combo.currentData() == ""
+    assert OverlayTab()._screen_combo.currentText() == "LG (1)"         # the next start
+    connected[1] = _screen("LG", "7")                                   # with its twin off
+    assert OverlayTab()._screen_combo.currentText() == "LG"
+    tab._screen_combo.setCurrentIndex(0)
+    assert told == [second, ""]
+
+
+def test_a_picked_screen_that_is_gone_stays_picked(qapp, connected):
+    """Unplugged, the list says where the drawer is now, the game's screen, and
+    nothing is saved over the pick, so it is back with the monitor."""
+    picked = monitor_text(connected[1])
+    AppSettings.set_sco_drawer_screen(picked)
+    tab = OverlayTab()
+    told = []
+    tab.options_changed.connect(lambda: told.append(1))
+    screen = QApplication.primaryScreen()
+    gone = connected.pop()
+    qapp.screenRemoved.emit(screen)
+    assert tab._screen_combo.currentData() == "" and tab._screen_combo.count() == 2
+    assert AppSettings.get_sco_drawer_screen() == picked
+    connected.append(gone)
+    qapp.screenAdded.emit(screen)
+    assert tab._screen_combo.currentData() == picked
+    assert told == []
+
+
+def test_a_picked_screen_that_is_gone_can_be_let_go(qapp, connected):
+    """The list reads Game's screen by then, so that is no change in it. Picked
+    in the list it counts all the same, and once."""
+    AppSettings.set_sco_drawer_screen(monitor_text(connected.pop()))
+    tab = OverlayTab()
+    told = []
+    tab.options_changed.connect(lambda: told.append(AppSettings.get_sco_drawer_screen()))
+    tab.show()
+    try:
+        _pick(tab._screen_combo, 0)
+        assert told == [""]
+        _pick(tab._screen_combo, 0)                         # nothing left to let go
+        assert told == [""]
+        _pick(tab._screen_combo, 1)
+        assert told == ["", monitor_text(connected[0])]
+    finally:
+        tab.hide()
+
+
+def test_the_arrange_screen_that_is_gone_can_be_let_go_too(qapp, connected):
+    AppSettings.set_sco_arrange_screen(connected.pop().name())
+    tab = OverlayTab()
+    combo = tab._arrange_screen_combo
+    assert combo.currentData() == "" != AppSettings.get_sco_arrange_screen()
+    tab.show()
+    try:
+        _pick(combo, 0)
+        assert AppSettings.get_sco_arrange_screen() == ""
+        _pick(combo, 1)
+        assert AppSettings.get_sco_arrange_screen() == connected[0].name()
+    finally:
+        tab.hide()
+
+
+def test_the_overlay_screen_goes_with_the_drawer(tab):
+    """It says what it does, and is greyed out without the drawer."""
+    for widget in (tab._screen_label, tab._screen_combo):
+        assert widget.toolTip() == tr("overlay.drawer_screen_hint") != ""
+        assert widget.isEnabled()
+    assert tab._screen_label.text() == "Overlay screen"
+    tab._checks[AppSettings.SCO_DRAWER].setChecked(False)
+    assert not tab._screen_label.isEnabled() and not tab._screen_combo.isEnabled()
+
+
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
+def test_help_names_the_overlay_screen_as_the_tab_does(language):
+    i18n.set_language(language)
+    root = Path(__file__).resolve().parent.parent
+    path = root / ("docs" if language == "english" else f"languages/{language}") / "HELP.md"
+    [bullet] = [line for line in path.read_text(encoding="utf-8").splitlines()
+                if line.startswith("- **") and f"**{tr('overlay.transparency')}**" in line]
+    for key in ("overlay.drawer_screen", "sco.telemetry_screen_game"):
+        assert f"**{tr(key)}**" in bullet
 
 
 def test_a_drop_down_on_its_own_is_never_squeezed_under_its_text(qapp):
@@ -1133,11 +1272,15 @@ def test_the_columns_stack_where_both_do_not_fit(tab):
     side, stacked = QBoxLayout.Direction.LeftToRight, QBoxLayout.Direction.TopToBottom
     area = tab.findChild(QScrollArea)
     # The tests' font is so wide that the rows under the picture would keep it
-    # from ever getting smaller: Transparency's, the one that scales undocked
-    # tabs, and the hotkey's, which ends in Preview Overlay.
+    # from ever getting smaller: Transparency's, Landscape's, the one that scales
+    # undocked tabs, and Overlay height's and width's, which end in Reset. So would
+    # Preview Overlay beside what the picture says.
     tab._transparency_slider.setFixedWidth(10)
     tab._scale_with_window.setFixedWidth(10)
+    tab._landscape.setFixedWidth(10)
     tab._sample_btn.setFixedWidth(10)
+    for part in (tab._height_label, tab._width_label, tab.size_controls.reset):
+        part.setFixedWidth(10)
     tab.show()
 
     def at(width):
@@ -1303,6 +1446,22 @@ def test_own_window_before_the_first_start_is_only_saved(qapp, window, monkeypat
     assert set(tabs) == {"finder", "commodity"}
     assert tabs["commodity"][0] > area.center().x()
     assert window.overlay_tab.refresh_layouts.call_count == 5
+
+
+def test_own_window_before_the_first_start_is_on_the_overlays_screen(qapp, window, monkeypatch):
+    """#680: across from the drawer, so on the screen the drawer will dock to."""
+    game, other = (_screen("game", "1", QRect(0, 0, 1600, 900)),
+                   _screen("other", "2", QRect(1600, 0, 1600, 900)))
+    monkeypatch.setattr("src.gui.game_screen.game_screen", lambda: game)
+    monkeypatch.setattr("src.gui.sco_detach._screens", lambda: [game, other])
+    window._sco_overlay = None
+    AppSettings.set_sco_drawer_screen(monitor_text(other))
+    window._set_sco_own_window("minerals", True)
+    AppSettings.set_sco_drawer_screen(monitor_text(_screen("unplugged", "3")))
+    window._set_sco_own_window("finder", True)
+    tabs = parse_detached(AppSettings.get_sco_detached_tabs()).tabs
+    assert other.availableGeometry().contains(QRect(*tabs["minerals"]))
+    assert game.availableGeometry().contains(QRect(*tabs["finder"]))
 
 
 def test_own_window_goes_through_a_built_drawer(window):

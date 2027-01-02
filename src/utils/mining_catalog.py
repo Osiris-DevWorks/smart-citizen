@@ -62,6 +62,21 @@ CRAFTING_MATERIAL_ALIASES = {
     "caranite": "carinite",
     "ice": "pressurized_ice",
 }
+# What mines a mineral, in the order the drawer's list is split by (#682): a
+# ship, a ROC or GEO, or a hand tool.
+SHIP, ROC, HAND = "ship", "roc", "hand"
+# The compendium does not say which. The ores a ship mines are the ones the
+# scanner knows by name (:func:`ore_key`), and these are the others, by the
+# element files of the game's data (5.0): ``minableelement_groundvehicle_*``
+# and ``minableelement_fps_*``. Caranite has one of each.
+GEMS: dict[str, tuple[str, ...]] = {
+    ROC: ("Beradon", "Caranite", "Feynmaline", "Glacosite"),
+    HAND: ("Aphorite", "Caranite", "Dolivine", "Hadanite", "Janalite", "Sadaryx"),
+}
+# What a scan says for each of those groups (a ``SignatureMatch.kind``). All
+# its rocks have one signature, whatever is in them, so a scan never tells one
+# gem from another and only a whole group can be watched for.
+GROUP_KINDS = {ROC: "roc", HAND: "fps"}
 # Stanton's lagrange points: HUR-L1, ARC-L5, ...
 _STANTON_LAGRANGE = re.compile(r"^(?:ARC|CRU|HUR|MIC)-L\d$", re.IGNORECASE)
 _TIER_LINE = re.compile(r"^\*+\s*(.+?)\s*\*+$")
@@ -157,6 +172,31 @@ def ore_signature(mineral: str) -> tuple[int, int] | None:
     """``(base RS, largest cluster)`` for a compendium mineral, if known."""
     key = ore_key(mineral)
     return ORE_SIGNATURES[key] if key else None
+
+
+def _gem_key(mineral: str) -> str:
+    """One key for a gem whichever way CIG spells it (Caranite, Carinite)."""
+    low = mineral.lower()
+    return CRAFTING_MATERIAL_ALIASES.get(low, low)
+
+
+def mining_tools(mineral: str) -> tuple[str, ...]:
+    """What mines a compendium mineral, empty for one a later patch added."""
+    if ore_key(mineral):
+        return (SHIP,)
+    key = _gem_key(mineral)
+    return tuple(tool for tool, gems in GEMS.items() if key in map(_gem_key, gems))
+
+
+def minerals_by_tool(minerals: dict[str, MineralInfo]) -> dict[str, list[MineralInfo]]:
+    """The minerals under what mines them, each group by name. One that two
+    tools mine is in both. Any that no tool is known for come first, under
+    ``""``, so that they are never taken for the last group's."""
+    groups: dict[str, list[MineralInfo]] = {tool: [] for tool in ("", SHIP, ROC, HAND)}
+    for name in sorted(minerals, key=str.lower):
+        for tool in mining_tools(name) or ("",):
+            groups[tool].append(minerals[name])
+    return {tool: found for tool, found in groups.items() if found}
 
 
 def minerals_at(location: str, minerals: dict[str, MineralInfo]) -> list[str]:

@@ -30,6 +30,7 @@ from __future__ import annotations
 
 import json
 import logging
+import re
 from pathlib import Path
 from xml.sax.saxutils import quoteattr
 
@@ -53,6 +54,8 @@ ITEM_DATABASE_VERSION = 1
 # Where the items are under foundry/records, and those records in the database.
 ITEMS_SUBPATH = "entities/scitem"
 _RECORDS = "libs/foundry/records/"
+# An item's internal name, and the key of its name unless that is a placeholder.
+_NAME_KEY_RE = re.compile(r'<\w+\.(\S+) .*?<Localization Name="@(?!LOC_)([^"]+)"')
 
 
 def read_items(data) -> dict[str, str]:
@@ -157,3 +160,14 @@ def load_items(path: Path) -> dict[str, str] | None:
         problem = f"{type(e).__name__}: {e}"
     logger.warning(f"Could not read the items in {path}: {problem}")
     raise ValueError(tr("enhancements.forge_status_outdated"))
+
+
+def item_name_keys(path: Path) -> dict[str, str]:
+    """Each item's internal name, in lower case, to the key of the name players
+    see among the game's texts. Empty without a list at *path* to read."""
+    try:
+        items = load_items(path) or {}
+    except (OSError, ValueError):
+        return {}
+    return {found[1].lower(): found[2]
+            for found in map(_NAME_KEY_RE.match, items.values()) if found}

@@ -195,8 +195,8 @@ def test_selector_uses_the_corrected_word_order_label():
     would go stale rather than keep warning accurately. installer.iss uses
     the same name ("Traditional Chinese", not "Chinese (Traditional)") so
     the two pickers agree."""
-    from src.gui.config_tab import _LANGUAGE_COMBO_LABEL_OVERRIDES
+    from src.utils.i18n import language_label
 
-    label = _LANGUAGE_COMBO_LABEL_OVERRIDES["chinese_traditional"]
+    label = language_label("chinese_traditional")
     assert label == "Traditional Chinese"
     assert not any(c.isdigit() for c in label)

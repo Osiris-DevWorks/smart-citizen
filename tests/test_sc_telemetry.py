@@ -164,6 +164,14 @@ class TestTheFlightTabsReadings:
         assert ship.ground_m == pytest.approx(4.4)
         assert (ship.altitude_m, ship.vertical_speed, ship.heading) == (None, None, None)
 
+    def test_a_landed_ship_is_on_the_ground(self):
+        """The game goes on with some metres then, up to 14 for a Constellation."""
+        reads = enc_float(6, 960.5) + enc_float(7, 3.68)
+        assert _flying(reads).ground_m == pytest.approx(3.68)
+        landed = _flying(reads, enc_int(1, 1))
+        assert (landed.ground_m, landed.altitude_m, landed.landed) == (0.0, 960.5, True)
+        assert _flying(enc_float(7, 3.4e38), enc_int(1, 1)).ground_m is None     # it sees none
+
     def test_the_ground_of_a_planet_left_behind_is_none(self):
         # Seen in the game: 2 to 6 seconds into a jump it still sends the last one,
         # and no altitude.
