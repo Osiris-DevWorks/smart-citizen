@@ -4002,14 +4002,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC 矿物"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "手采矿物"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "打捞"
@@ -4178,6 +4170,14 @@
       "ht": "",
       "at": "扫描到此矿物时发出提醒"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "扫描到 ROC/GEO 矿床时发出提醒"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "扫描到手采矿床时发出提醒"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "扫描到打捞物时发出提醒"
@@ -4197,6 +4197,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "制作"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "舰船矿物"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "ROC/GEO 矿物"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "手采矿物"
     },
     "minerals_none": {
       "ht": "",
@@ -4708,7 +4720,19 @@
     },
     "finder_no_location": {
       "ht": "",
-      "at": "要按距离排序，请在商品标签页设置“我在”，或打开“启用游戏遥测”。"
+      "at": "要按距离排序，请打开“启用游戏遥测”，或在商品标签页的“位置”框中输入你所在的位置。"
+    },
+    "finder_waiting": {
+      "ht": "",
+      "at": "正在等待游戏。要按距离排序，请启动 Star Citizen，或在商品标签页的“位置”框中输入你所在的位置。"
+    },
+    "finder_no_shops_here": {
+      "ht": "",
+      "at": "你所在的位置没有已知的商店。要按距离排序，请前往城市或空间站，或在商品标签页的“位置”框中输入一个。"
+    },
+    "finder_no_telemetry": {
+      "ht": "",
+      "at": "游戏遥测已打开，但无法正常工作。请查看 Smart Citizen 的叠加层标签页。你也可以在商品标签页的“位置”框中输入你所在的位置。"
     },
     "finder_from_game": {
       "ht": "",
@@ -4716,7 +4740,7 @@
     },
     "finder_from_here": {
       "ht": "",
-      "at": "从 {place}（来自“我在”）"
+      "at": "从 {place}（来自“位置”）"
     },
     "finder_here": {
       "ht": "",
@@ -4772,11 +4796,127 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "物品搜索"
+      "at": "物品查找"
     },
     "section_commodity": {
       "ht": "",
       "at": "商品"
+    },
+    "section_earnings": {
+      "ht": "",
+      "at": "收益"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "当前 aUEC"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "收入"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "支出"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "净收益"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "每小时"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "已完成任务"
+    },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "未知收入"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "游戏没有说明来源，例如朋友转给你的钱。"
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "未知支出"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "游戏没有说明用途，例如维修或加油。"
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "已售出：{item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "已售出货物"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "已购买：{item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "已购买货物"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "舰船索赔"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "开始会话"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "结束会话"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "点击“开始会话”即可开始。"
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "已暂停，返回游戏后继续。"
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "游戏 5 分钟后显示。"
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} 等，另有 {count} 个"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "未命名任务"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "登录时开始"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "记录已完成的任务"
+    },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "每小时净收益"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "每小时 {amount}"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "估算：两笔收入同时到账"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "{n} 分钟后"
     },
     "commodity_search_placeholder": {
       "ht": "",
@@ -4788,7 +4928,7 @@
     },
     "commodity_here": {
       "ht": "",
-      "at": "我在"
+      "at": "位置"
     },
     "commodity_here_placeholder": {
       "ht": "",
@@ -4812,11 +4952,11 @@
     },
     "commodity_telemetry": {
       "ht": "",
-      "at": "遥测"
+      "at": "自动填写"
     },
     "commodity_telemetry_tip": {
       "ht": "",
-      "at": "由游戏遥测填写。"
+      "at": "由游戏遥测填写。取消勾选或在框中输入，即可用自己的数值规划。"
     },
     "commodity_hold_affordable": {
       "ht": "",
@@ -4885,6 +5025,14 @@
     "commodity_sort_price": {
       "ht": "",
       "at": "利润"
+    },
+    "commodity_sort_name": {
+      "ht": "",
+      "at": "名称"
+    },
+    "commodity_sort_value": {
+      "ht": "",
+      "at": "价格"
     },
     "commodity_sort_nearest": {
       "ht": "",
@@ -5014,6 +5162,10 @@
       "ht": "",
       "at": "布局"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "设置"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "松开即可分离"
@@ -5092,7 +5244,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "舰船"
+      "at": "舰船遥测"
     },
     "section_controls": {
       "ht": "",
@@ -5100,11 +5252,39 @@
     },
     "section_player": {
       "ht": "",
-      "at": "玩家"
+      "at": "玩家遥测"
     },
     "section_info": {
       "ht": "",
       "at": "信息"
+    },
+    "section_notes": {
+      "ht": "",
+      "at": "笔记"
+    },
+    "notes_add": {
+      "ht": "",
+      "at": "添加笔记..."
+    },
+    "notes_none": {
+      "ht": "",
+      "at": "还没有笔记。"
+    },
+    "notes_edit_tip": {
+      "ht": "",
+      "at": "点击即可编辑"
+    },
+    "notes_remove_tip": {
+      "ht": "",
+      "at": "移除这条笔记"
+    },
+    "notes_timer_tip": {
+      "ht": "",
+      "at": "为这条笔记添加计时器"
+    },
+    "notes_started": {
+      "ht": "",
+      "at": "开始于 {when}"
     },
     "controls_master_mode": {
       "ht": "",
@@ -6764,6 +6944,46 @@
       "ht": "",
       "at": "右下"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "叠加层屏幕"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "叠加层停靠的屏幕，“游戏所在屏幕”会跟随 Star Citizen。"
+    },
+    "drawer_height": {
+      "ht": "",
+      "at": "叠加层高度"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "停靠的叠加层占屏幕高度的多少。"
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "叠加层宽度"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "停靠的叠加层有多宽。"
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "将叠加层的高度和宽度重置为默认大小。"
+    },
+    "landscape": {
+      "ht": "",
+      "at": "横向"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "在屏幕顶部或底部以又宽又矮的形式打开抽屉。"
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "抽屉热键"
@@ -6820,6 +7040,18 @@
       "ht": "",
       "at": "搜索商品，查看在哪里买卖以及最佳贸易路线。价格通过互联网来自 UEX，由玩家上报。"
     },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "收益"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "你在游戏中的收入和支出"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "显示你当前的 aUEC、本次会话的收入和支出、每小时收入以及已完成的任务。需要游戏遥测。"
+    },
     "drawer_layouts": {
       "ht": "",
       "at": "布局"
@@ -6827,6 +7059,14 @@
     "drawer_layouts_about": {
       "ht": "",
       "at": "在已保存的布局之间切换"
+    },
+    "drawer_settings": {
+      "ht": "",
+      "at": "设置"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "在游戏中更改叠加层设置"
     },
     "place_drawer": {
       "ht": "",
@@ -6858,7 +7098,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "启用后，叠加层会使用平板视图的标签页，取代“舰船”、“控制”和“玩家”。"
+      "at": "启用后，叠加层会使用平板视图的标签页，取代“舰船遥测”、“控制”和“玩家遥测”。"
     },
     "advanced_on": {
       "ht": "",
@@ -6875,6 +7115,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "保存和加载独立窗口中标签页的布局。"
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "在游戏中更改叠加层设置，并打开或关闭标签页。"
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "抽屉位置"
     },
     "item_tags": {
       "ht": "",
@@ -7018,7 +7266,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "启用后，Smart Citizen 可以显示舰船和玩家遥测，如需更多遥测数据，还请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Debug Info”。Smart Citizen 会从你的游戏配置文件中读取口令。它还会在游戏的 user.cfg 中添加三行以启用遥测，关闭时会删除它们。更改设置后请重启 Star Citizen。打开遥测也会启用舰船、玩家和信息标签页。"
+      "at": "启用后，Smart Citizen 可以显示舰船和玩家遥测，如需更多遥测数据，还请在游戏的选项 -> COMMS, FOIP, VR & HEAD TRACKING 中启用“Game Telemetry Debug Info”。Smart Citizen 会从你的游戏配置文件中读取口令。它还会在游戏的 user.cfg 中添加三行以启用遥测，关闭时会删除它们。更改设置后请重启 Star Citizen。打开遥测也会启用舰船遥测、玩家遥测和信息标签页。"
     },
     "game_controls": {
       "ht": "",
@@ -7099,6 +7347,18 @@
     "drawer_info_hint": {
       "ht": "",
       "at": "显示 FPS、延迟和服务器，Smart Citizen 的频道、语言和应用状态，以及数据的新旧程度。"
+    },
+    "drawer_notes": {
+      "ht": "",
+      "at": "笔记"
+    },
+    "drawer_notes_about": {
+      "ht": "",
+      "at": "你自己的笔记和提醒"
+    },
+    "drawer_notes_hint": {
+      "ht": "",
+      "at": "给自己写笔记，例如你的矿石正在哪里精炼。笔记会一直保留，直到你移除它们。"
     },
     "passphrase_placeholder": {
       "ht": "",

@@ -40,6 +40,7 @@ from src.utils.settings import AppSettings
 from tests.event_loop import pump_until
 from tests.gui_window import build_main_window, retire_main_window, seed_strings
 from tests.layout_languages import LAYOUT_LANGUAGES
+from tests.test_sco_order import ARMOR, _index
 
 pytestmark = [pytest.mark.unit, pytest.mark.regression]
 
@@ -57,6 +58,7 @@ EVERYTHING = {
     AppSettings.SCO_TAB_LAYOUTS: dump_layouts([TabLayout("Mining", OUT)]),
     AppSettings.SCO_ARRANGE_SCREEN: r"\\.\DISPLAY2",
     AppSettings.SCO_ARRANGE_MODE: "column",
+    AppSettings.SCO_DRAWER_SCREEN: '{"name": "LG", "serial": "7"}',
     AppSettings.SCO_SCAN_AREA: dump_area(AREA),
     AppSettings.STRING_COLUMN_WIDTHS: "[10, 20, 30]",
     AppSettings.STRING_EDITOR_SPLIT: "[700, 300]",
@@ -126,7 +128,8 @@ def test_the_registry_gives_the_same(tmp_path, monkeypatch):
 def test_every_setting_left_out_on_purpose_is_named():
     """A setting of the overlay's or the String Editor's that is kept out of
     settings.json comes back through a group, or is named here with a reason."""
-    never = {AppSettings.SCO_TELEMETRY_PASSPHRASE}      # a key to the player's game
+    never = {AppSettings.SCO_TELEMETRY_PASSPHRASE,      # a key to the player's game
+             AppSettings.SCO_EARNINGS_SESSION}          # one evening's, over by then
     assert one_pc_settings.KEYS <= AppSettings.PROFILE_EXCLUDE_KEYS
     kept_out = {key for key in AppSettings.PROFILE_EXCLUDE_KEYS
                 if key.startswith(("sco/", "string_"))}
@@ -154,6 +157,7 @@ def test_a_group_with_nothing_in_it_is_left_out(profile, tmp_path):
         AppSettings.SCO_DETACHED_TABS: dump_detached(DetachedTabs()),
         AppSettings.SCO_TAB_LAYOUTS: "[]", AppSettings.SCO_SCAN_AREA: "",
         AppSettings.SCO_ARRANGE_MODE: "column", AppSettings.SCO_ARRANGE_SCREEN: "x",
+        AppSettings.SCO_DRAWER_SCREEN: "x",
     })
     contents = _through_a_zip(tmp_path)
     assert contents.one_pc == {}
@@ -185,6 +189,13 @@ BAD = [
 @pytest.mark.parametrize("raw", BAD, ids=lambda raw: repr(raw)[:60])
 def test_what_is_no_group_is_dropped(raw, profile):
     assert one_pc_settings.checked(raw) == {}
+
+
+@pytest.mark.parametrize("text", ["x", "[1]", "[" * 200_000], ids=["word", "list", "nested"])
+def test_a_drawer_screen_that_is_no_monitor_is_left_out(text, profile):
+    """The Overlay tab reads it as the window is built, so at every start."""
+    raw = {LAYOUT: {AppSettings.STRING_NAME_WIDTH: "[200]", AppSettings.SCO_DRAWER_SCREEN: text}}
+    assert one_pc_settings.checked(raw) == {LAYOUT: {AppSettings.STRING_NAME_WIDTH: "[200]"}}
 
 
 def test_one_window_no_screen_has_does_not_take_the_others_along(profile):
@@ -511,11 +522,11 @@ def window(qapp, tmp_path, monkeypatch, english_ui, slot_errors):
         retire_main_window(built)
 
 
-def _import(window, tmp_path, monkeypatch, one_pc=None, orders=None) -> None:
+def _import(window, tmp_path, monkeypatch, one_pc=None, orders=None, **settings) -> None:
     backup = tmp_path / "settings.zip"
     settings_profile.write_profile_zip(
-        backup, settings={AppSettings.THEME: "dark"}, overrides={}, one_pc=one_pc, orders=orders,
-        app_version="4.1.0", source_mode=settings_profile.SOURCE_MODE_PORTABLE)
+        backup, settings={AppSettings.THEME: "dark", **settings}, overrides={}, one_pc=one_pc,
+        orders=orders, app_version="4.1.0", source_mode=settings_profile.SOURCE_MODE_PORTABLE)
     monkeypatch.setattr(main_window.QFileDialog, "getOpenFileName",
                         staticmethod(lambda *_a, **_k: (str(backup), "")))
     window._handle_import_settings()
@@ -572,6 +583,31 @@ def test_an_older_backup_gets_the_box_it_always_had(window, boxes, tmp_path, mon
     _import(window, tmp_path, monkeypatch)
     assert boxes.asked == [] and boxes.plain == ["Import These Settings?"]
     assert AppSettings.get_theme() == "dark"
+
+
+def test_a_running_overlay_keeps_the_notes_and_the_order_that_came_back(
+        window, boxes, tmp_path, monkeypatch):
+    """With Restart Later it still had the ones from before, and its next change saved
+    those over the backup's."""
+    window._ready_sco_overlay()
+    drawer = window._sco_overlay.drawer
+    drawer._order.set_catalog(_index(), {}, lambda info: "")
+    note = {"text": "from the backup", "started": 5}
+    rifle = {"key": "rifle", "count": 2, "q": [700, 300]}   # off the steps of its materials
+    _import(window, tmp_path, monkeypatch, **{
+        AppSettings.SCO_NOTES: json.dumps([note]),
+        AppSettings.SCO_ORDER: json.dumps([rifle]),
+        AppSettings.SCO_ORDER_QUALITY_STEPS: False})
+    assert window.restarts == []
+    drawer.notes.box.setText("new")
+    drawer.notes.box.returnPressed.emit()
+    drawer._order.add(ARMOR)
+    new, back = AppSettings.get_sco_notes()
+    assert new["text"] == "new" and back == note
+    saved = AppSettings.get_sco_order()
+    assert [row["key"] for row in saved] == ["rifle", "armor"]
+    assert {key: saved[0][key] for key in rifle} == rifle
+    assert AppSettings.get_sco_order_quality_steps() is False
 
 
 @pytest.mark.parametrize("group,width", [(LAYOUT, 200), (TELEMETRY, 333)])

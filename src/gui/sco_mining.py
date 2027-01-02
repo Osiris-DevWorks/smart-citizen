@@ -27,24 +27,27 @@ from __future__ import annotations
 
 import math
 import re
-from typing import Optional
+from typing import Callable, Optional
 
-from PyQt6.QtCore import QRectF, QRegularExpression, Qt, QTimer, pyqtSignal
+from PyQt6.QtCore import QRect, QRectF, QRegularExpression, Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QColor, QPainter, QPainterPath, QPen, QRegularExpressionValidator
 from PyQt6.QtWidgets import (
-    QCheckBox,
     QComboBox,
-    QFrame,
-    QGridLayout,
     QHBoxLayout,
     QLabel,
+    QLayout,
     QPushButton,
     QSizePolicy,
     QStackedWidget,
-    QVBoxLayout,
     QWidget,
 )
 
+from src.gui.sco_cards import (
+    AT_SIDE, CARD_GAP, CardBox, CardCombo, CardPage, EndTick, card_heading, place_on_tablet,
+    set_ruled,
+)
+from src.gui.sco_landscape import Columns, InnerPages, Room, Squeeze
+from src.gui.sco_scale import HALVES_GAP, FlatBox, Plan, StripBox, StripGrid
 from src.gui.sco_telemetry import NOMINAL_COLOR, WARNING_COLOR
 from src.utils import mining_break as mb
 from src.utils.i18n import tr
@@ -55,10 +58,12 @@ from src.utils.settings import AppSettings
 PULSE_STEP_MS = 60
 PULSE_STEPS = 18
 HEAD_ICON = 34          # the circle's size
+HEAD_ROW_GAP = 3        # between two boxes of a loadout
 # What the rock boxes take: digits with thousands separators and one decimal
 # point, a % after the resistance.
 NUMBER_PATTERN = r"[0-9][0-9 ,]{0,9}(\.[0-9]{0,3})?%?"
 ROCK_FIELDS = ("mass", "resistance", "instability")
+ROCK_GAP = 5            # between two of its boxes
 
 
 def parse_number(text: str) -> Optional[float]:
@@ -98,19 +103,28 @@ class PowerBar(QWidget):
         self.have, self.needed = have, needed
         self.update()
 
+    def _shares(self) -> tuple[float, float]:
+        """How far along it the power there is goes, and where the mark is."""
+        needed = self.needed if not math.isinf(self.needed) else self.have * 2 or 1
+        top = max(self.have, needed) * 1.1 or 1
+        return min(self.have / top, 1), min(needed / top, 1)
+
+    def tablet_node(self) -> dict:
+        have, needed = self._shares()
+        return {"t": "power", "have": have, "needed": needed, "breaks": self.have >= self.needed}
+
     def paintEvent(self, event):  # noqa: N802 (Qt's name)
         painter = QPainter(self)
         painter.setRenderHint(QPainter.RenderHint.Antialiasing)
         rect = QRectF(self.rect()).adjusted(0.5, 1.5, -0.5, -1.5)
-        needed = self.needed if not math.isinf(self.needed) else self.have * 2 or 1
-        top = max(self.have, needed) * 1.1 or 1
+        have, needed = self._shares()
         fill = QRectF(rect)
-        fill.setWidth(rect.width() * min(self.have / top, 1))
+        fill.setWidth(rect.width() * have)
         painter.fillRect(fill, QColor(NOMINAL_COLOR if self.have >= self.needed
                                       else WARNING_COLOR))
         painter.setPen(QPen(self.outline, 1))
         painter.drawRoundedRect(rect, 2, 2)
-        x = rect.left() + rect.width() * needed / top
+        x = rect.left() + rect.width() * needed
         painter.setPen(QPen(self.mark, 2))
         painter.drawLine(int(x), 0, int(x), self.height())
 
@@ -125,6 +139,9 @@ class HeadIcon(QWidget):
         self.phase = 0.0
         self.setFixedHeight(HEAD_ICON + 4)
         self.setMinimumWidth(HEAD_ICON + 4)
+
+    def tablet_node(self) -> dict:
+        return {"t": "head", "needed": self.needed}
 
     def paintEvent(self, event):  # noqa: N802 (Qt's name)
         painter = QPainter(self)
@@ -161,6 +178,69 @@ class HeadIcon(QWidget):
         painter.drawPath(path)
 
 
+class RockFields(Plan):
+    """What the rock says beside each other in landscape, each box under its name, and
+    the gadget on a line under them."""
+
+    def __init__(self, fields: Callable[[], list[tuple[QWidget, QWidget]]]):
+        self._fields = fields       # a name and its box each, the gadget's last
+
+    def _tall(self) -> tuple[int, int]:
+        fields = self._fields()
+        return (max(name.sizeHint().height() for name, _box in fields),
+                max(box.sizeHint().height() for _name, box in fields))
+
+    def height_for(self, _width: int) -> int:
+        name, box = self._tall()
+        return name + 1 + box + ROCK_GAP + box
+
+    def place(self, room: QRect) -> None:
+        (*fields, (gadget, choices)), (name_tall, box_tall) = self._fields(), self._tall()
+        # As wide as each other, unless a name needs more.
+        needs = [name.sizeHint().width() for name, _box in fields]
+        rest = room.width() - ROCK_GAP * (len(fields) - 1)
+        if max(needs) <= rest // len(fields) or sum(needs) > rest:
+            needs = [0] * len(fields)
+        x, more = room.x(), (rest - sum(needs)) // len(fields)
+        for (name, box), need in zip(fields, needs):
+            name.setGeometry(x, room.y(), need + more, name_tall)
+            box.setGeometry(x, room.y() + name_tall + 1, need + more, box_tall)
+            x += need + more + ROCK_GAP
+        y, before = room.y() + name_tall + 1 + box_tall + ROCK_GAP, gadget.sizeHint().width()
+        gadget.setGeometry(room.x(), y, before, box_tall)
+        choices.setGeometry(room.x() + before + ROCK_GAP, y,
+                            room.width() - before - ROCK_GAP, box_tall)
+
+
+class HeadColumns(Plan):
+    """A loadout's heads side by side, each with its boxes under each other."""
+
+    WIDEST = 340
+
+    def __init__(self, heads: Callable[[], list[list[tuple[QWidget, QWidget]]]]):
+        self._heads = heads
+
+    def height_for(self, _width: int) -> int:
+        return max((self._tall(rows) for rows in self._heads()), default=0)
+
+    @staticmethod
+    def _tall(rows: list) -> int:
+        return sum(box.sizeHint().height() + HEAD_ROW_GAP for _label, box in rows) - HEAD_ROW_GAP
+
+    def place(self, room: QRect) -> None:
+        heads = self._heads()
+        count = max(len(heads), 1)
+        wide = min((room.width() - HALVES_GAP * (count - 1)) // count, self.WIDEST)
+        for number, rows in enumerate(heads):
+            x, y = room.x() + number * (wide + HALVES_GAP), room.y()
+            names = max(label.sizeHint().width() for label, _box in rows)
+            for label, box in rows:
+                tall = box.sizeHint().height()
+                label.setGeometry(x, y, names, tall)
+                box.setGeometry(x + names + 6, y, wide - names - 6, tall)
+                y += tall + HEAD_ROW_GAP
+
+
 class BreakSection(QWidget):
     """The Resolver sub-tab: the rock, the gadget, the ship's lasers and whether
     they break it."""
@@ -178,6 +258,7 @@ class BreakSection(QWidget):
         self._vehicle = ""
         self._state = AppSettings.get_sco_mining()
         self._heads: list = []          # (HeadIcon, QLabel) a head
+        self._heads_flat = False        # their names beside them, in a low landscape
         self._pulse_step = 0
         self._pulse = QTimer(self)
         self._pulse.setInterval(PULSE_STEP_MS)
@@ -185,39 +266,37 @@ class BreakSection(QWidget):
 
         self._stack = QStackedWidget(self)
         # -- the main page --
-        main = QWidget()
-        self._rock_title = QLabel(main)
-        self._rock_title.setProperty("role", "heading")
+        main = CardPage()
+        self._rock_title = card_heading(main)
         self._field_labels: dict = {}
         self._fields: dict = {}
         validator = QRegularExpressionValidator(QRegularExpression(NUMBER_PATTERN), self)
-        rock = QGridLayout()
-        rock.setHorizontalSpacing(6)
-        rock.setVerticalSpacing(1)
+        rock = self._rock_grid = StripGrid()
+        rock.setHorizontalSpacing(8)
+        rock.setVerticalSpacing(ROCK_GAP)
+        rock.setContentsMargins(0, 2, 0, 3)
+        rock.setColumnStretch(0, 2)
+        rock.setColumnStretch(1, 3)
+        set_ruled(rock)
         saved_rock = self._state.get("rock")
         saved_rock = saved_rock if isinstance(saved_rock, dict) else {}
-        for col, name in enumerate(ROCK_FIELDS):
+        for row, name in enumerate(ROCK_FIELDS):
             label = QLabel(main)
             label.setProperty("role", "secondary")
             box = DrawerSearch(main)
             box.setValidator(validator)
             box.setText(str(saved_rock.get(name, "")))
             box.textChanged.connect(self._on_rock_changed)
-            rock.addWidget(label, 0, col)
-            rock.addWidget(box, 1, col)
-            rock.setColumnStretch(col, 1)
+            rock.addWidget(label, row, 0)
+            rock.addWidget(box, row, 1)
             self._field_labels[name] = label
             self._fields[name] = box
         self._gadget_label = QLabel(main)
         self._gadget = self._combo(main)
         self._gadget.currentIndexChanged.connect(self._on_gadget_changed)
-        gadget_row = QHBoxLayout()
-        gadget_row.addWidget(self._gadget_label)
-        gadget_row.addWidget(self._gadget, 1)
-        rule = QFrame(main)
-        rule.setFrameShape(QFrame.Shape.HLine)
-        self._ship_label = QLabel(main)
-        self._ship_label.setProperty("role", "heading")
+        rock.addWidget(self._gadget_label, len(ROCK_FIELDS), 0)
+        rock.addWidget(self._gadget, len(ROCK_FIELDS), 1)
+        self._ship_label = card_heading(main)
         self._change_btn = self._button(main)
         self._change_btn.clicked.connect(lambda: self._stack.setCurrentIndex(1))
         ship_row = QHBoxLayout()
@@ -242,26 +321,29 @@ class BreakSection(QWidget):
         self._hint.setWordWrap(True)
         self._heads_row = QHBoxLayout()
         self._heads_row.setSpacing(6)
-        main_layout = QVBoxLayout(main)
+        main_layout = self._main_layout = StripBox(main)
         main_layout.setContentsMargins(0, 0, 0, 0)
-        main_layout.setSpacing(5)
-        main_layout.addWidget(self._rock_title)
-        main_layout.addLayout(rock)
-        main_layout.addLayout(gadget_row)
-        main_layout.addWidget(rule)
-        main_layout.addLayout(ship_row)
-        main_layout.addWidget(self._loadout_label)
-        main_layout.addWidget(self._verdict)
-        main_layout.addWidget(self._bar)
-        main_layout.addLayout(numbers)
-        main_layout.addWidget(self._hint)
-        main_layout.addLayout(self._heads_row)
+        main_layout.setSpacing(CARD_GAP)
+        self._rock_card = CardBox(headed=True, spacing=2)
+        self._rock_card.addWidget(self._rock_title)
+        self._rock_card.addLayout(rock)
+        self._ship_card = CardBox(headed=True, spacing=3)
+        self._ship_card.addLayout(ship_row)
+        self._ship_card.addWidget(self._loadout_label)
+        self._verdict_card = CardBox(spacing=5)
+        self._verdict_card.addWidget(self._verdict)
+        self._verdict_card.addWidget(self._bar)
+        self._verdict_card.addLayout(numbers)
+        self._verdict_card.addWidget(self._hint)
+        self._verdict_card.addLayout(self._heads_row)
+        place_on_tablet(AT_SIDE, self._rock_card, self._ship_card)
+        for card in (self._rock_card, self._ship_card, self._verdict_card):
+            main_layout.addLayout(card)
         main_layout.addStretch()
 
         # -- the loadout page --
-        picker = QWidget()
-        self._picker_title = QLabel(picker)
-        self._picker_title.setProperty("role", "heading")
+        picker = CardPage()
+        self._picker_title = card_heading(picker)
         self._done_btn = self._button(picker)
         self._done_btn.clicked.connect(lambda: self._stack.setCurrentIndex(0))
         title_row = QHBoxLayout()
@@ -270,15 +352,14 @@ class BreakSection(QWidget):
         self._ship_pick_label = QLabel(picker)
         self._ship_pick = self._combo(picker)
         self._ship_pick.currentIndexChanged.connect(self._on_ship_picked)
-        self._head_grid = QGridLayout()
+        self._head_grid = StripGrid()
         self._head_grid.setHorizontalSpacing(6)
-        self._head_grid.setVerticalSpacing(3)
+        self._head_grid.setVerticalSpacing(HEAD_ROW_GAP)
         self._head_grid.setColumnStretch(1, 1)
         self._head_grid.addWidget(self._ship_pick_label, 0, 0)
         self._head_grid.addWidget(self._ship_pick, 0, 1)
         self._pick_widgets: list = []
-        self._active_on = QCheckBox(picker)
-        self._active_on.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._active_on = EndTick(picker)
         self._active_on.setChecked(bool(self._state.get("active_on", True)))
         self._active_on.toggled.connect(self._on_active_toggled)
         self._stock_btn = self._button(picker)
@@ -289,28 +370,79 @@ class BreakSection(QWidget):
         self._picker_note = QLabel(picker)
         self._picker_note.setProperty("role", "secondary")
         self._picker_note.setWordWrap(True)
-        picker_layout = QVBoxLayout(picker)
+        picker_layout = StripBox(picker)
         picker_layout.setContentsMargins(0, 0, 0, 0)
-        picker_layout.setSpacing(5)
-        picker_layout.addLayout(title_row)
-        picker_layout.addLayout(self._head_grid)
-        picker_layout.addWidget(self._active_on)
-        picker_layout.addLayout(stock_row)
+        picker_layout.setSpacing(CARD_GAP)
+        loadout = CardBox(headed=True, spacing=5)
+        loadout.addLayout(title_row)
+        loadout.addLayout(self._head_grid)
+        loadout.addWidget(self._active_on)
+        loadout.addLayout(stock_row)
+        picker_layout.addLayout(loadout)
         picker_layout.addWidget(self._picker_note)
         picker_layout.addStretch()
 
         self._stack.addWidget(main)
         self._stack.addWidget(picker)
-        layout = QVBoxLayout(self)
+        layout = StripBox(self)
         layout.setContentsMargins(0, 0, 0, 0)
         layout.addWidget(self._stack)
         self.retranslate_ui()
+
+    def landscape(self) -> InnerPages:
+        """Its pages in the drawer's landscape: the rock at the left, the ship and
+        whether it breaks it at the right, and a loadout under the tab's own line."""
+        main = self._stack.widget(0)
+        rock, ship, breaks = self._rock_card, self._ship_card, self._verdict_card
+
+        def wide(width: int) -> int:
+            return max(280, min(440, round(width * 0.38)))
+        # With a long loadout in a low drawer the heads' names go beside their icons,
+        # and then the ship under the rock.
+        verdict = Columns(
+            main, [(wide, [rock]), (None, [ship, breaks])],
+            squeezes=[Squeeze(self._lay_heads_flat, self._heads_saved)],
+            lower=[(wide, [rock, ship]), (None, [breaks])])
+        return InnerPages(
+            flow=[[self._picker_title], [self._ship_pick_label, Room(self._ship_pick, 100, 200)]],
+            tucked=[[self._done_btn]], over=[self._head_grid],
+            under=[self._active_on, self._stock_btn, self._picker_note],
+            shells=[self._stack, main, self._stack.widget(1)], plans=[(main, verdict)])
+
+    def side_by_side(self) -> list[tuple[QLayout, Plan]]:
+        """And what the rock says, and a loadout's lasers, side by side."""
+        fields = [(self._field_labels[name], self._fields[name]) for name in ROCK_FIELDS]
+        fields.append((self._gadget_label, self._gadget))
+        return [(self._rock_grid, RockFields(lambda: fields)),
+                (self._head_grid, HeadColumns(self._heads_picked))]
+
+    def _lay_heads_flat(self, flat: bool) -> None:
+        """Each head's name beside its icon, or under it as ever."""
+        self._heads_flat = flat
+        for _icon, label in self._heads:
+            label.parentWidget().layout().lay_flat(flat)
+
+    def _heads_saved(self) -> int:
+        """How much height the heads' names save beside their icons."""
+        return max((min(icon.height(), label.sizeHint().height())
+                    for icon, label in self._heads), default=0)
+
+    def _heads_picked(self) -> list[list[tuple[QWidget, QWidget]]]:
+        """A list for each head on the loadout page: its laser's and its modules' names
+        and boxes."""
+        grid, heads = self._head_grid, []
+        for laser_box, module_boxes in self._pick_widgets:
+            rows = (grid.getItemPosition(grid.indexOf(box))[0]
+                    for box in (laser_box, *module_boxes))
+            heads.append([(grid.itemAtPosition(row, 0).widget(),
+                           grid.itemAtPosition(row, 1).widget()) for row in rows])
+        return heads
 
     # -- building blocks --------------------------------------------------
 
     @staticmethod
     def _combo(parent) -> QComboBox:
-        combo = QComboBox(parent)
+        combo = CardCombo(parent)
         combo.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         view = combo.view()
         if view is not None:
@@ -548,7 +680,8 @@ class BreakSection(QWidget):
             icon = HeadIcon(cell)
             label = QLabel(cell)
             label.setAlignment(Qt.AlignmentFlag.AlignHCenter)
-            box = QVBoxLayout(cell)
+            box = FlatBox(cell)
+            box.lay_flat(self._heads_flat)
             box.setContentsMargins(0, 0, 0, 0)
             box.setSpacing(1)
             box.addWidget(icon)
