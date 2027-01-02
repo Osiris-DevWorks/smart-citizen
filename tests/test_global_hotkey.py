@@ -575,10 +575,9 @@ def _names_used(source):
 def test_no_module_takes_raw_input_hooks_or_other_keys():
     """#587: the hotkey's keys are asked about, never sent to the app. No
     module in src/ or scripts/ (the enhancement generator runs inside the
-    app) names a raw input or hook call, and only the hotkey's key check
-    (src/gui/global_hotkey.py) and Citizen Guard's (src/utils/key_state.py,
-    5.0.0: only the keys bound to power, eject and self-destruct) ask about
-    a key's state, so nothing else can ask about other keys. A file that names none of them as text is not
+    app) names a raw input or hook call, and only the key check
+    (src/gui/global_hotkey.py) asks about a key's state, so nothing else
+    can ask about other keys. A file that names none of them as text is not
     parsed."""
     root = Path(__file__).resolve().parents[1]
     watched = _RAW_INPUT_OR_HOOK | _KEY_STATE_CALLS
@@ -595,8 +594,7 @@ def test_no_module_takes_raw_input_hooks_or_other_keys():
                 elif name in _KEY_STATE_CALLS:
                     key_state.add(where)
     assert banned == []
-    assert key_state == {"src/gui/global_hotkey.py",           # and the scan read both
-                         "src/utils/key_state.py"}
+    assert key_state == {"src/gui/global_hotkey.py"}          # and the scan read the key check
     # The scan sees each kind of use, and leaves prose alone.
     snippet = ("user32.RegisterRawInputDevices(x)\nRIDEV_INPUTSINK = 1\n"
                "getattr(user32, 'SetWindowsHookExW')\nuser32[b'SetWindowsHookExA']\n"
