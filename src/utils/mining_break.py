@@ -7,7 +7,8 @@ Laser`` with ``Mining Laser Power: 480 - 2400``, a module's ``Mining Laser
 Power: 135%`` and ``Resistance: -15%``, a gadget's ``Resistance: -50%``), so
 they follow each game patch with the next extraction, as the Minerals search
 does. :func:`read_mining_parts` reads them; the vehicle lasers (the ROC's and
-the hand-held ones, which print a Power Transfer instead) are left out.
+the hand-held ones, which print a Power Transfer instead) are left out, as are
+the modules built into the ROC and the ATLS GEO.
 
 The breakability formula is the community's, not CIG's (mort13's
 BreakabilityChart, MIT, and GrimHEX give the same numbers):
@@ -48,14 +49,20 @@ class MiningShip:
     class_name: str
     name: str
     heads: tuple            # ((size, stock laser key), ...)
+    fixed: bool = False     # its lasers cannot be changed
 
 
 MINING_SHIPS = (
     MiningShip("MISC_Prospector", "MISC Prospector", ((1, STOCK_S1_ARBOR),)),
     MiningShip("ARGO_MOLE", "Argo MOLE", ((2, STOCK_S2_ARBOR),) * 3),
-    MiningShip("DRAK_Golem", "Drake Golem", ((1, STOCK_PITMAN),)),
+    MiningShip("DRAK_Golem", "Drake Golem", ((1, STOCK_PITMAN),), fixed=True),
+    MiningShip("GAMA_Hyun", "Gatac Hyun", ((1, STOCK_S1_ARBOR),)),
 )
 SHIPS_BY_CLASS = {ship.class_name: ship for ship in MINING_SHIPS}
+# A variant with no mining laser: the hauler has a tractor beam in its place.
+NO_LASER = ("drak_golem_ox",)
+# In the key of a module that is built into a vehicle, the ROC's or the ATLS GEO's.
+VEHICLE_MODULE = "_VehicleMod_"
 DEFAULT_SHIP = MINING_SHIPS[0].class_name
 
 # The power needed for a rock is its mass times this, over what resistance lets through.
@@ -182,6 +189,8 @@ def read_mining_parts(base_ini: Path, names_ini: Optional[Path] = None) -> Minin
         if not desc_key.endswith("_Desc") or "Item Type: Mining" not in description:
             continue
         key = desc_key[:-len("_Desc")]
+        if VEHICLE_MODULE in key:
+            continue
         # Most parts are named by the key without _Desc; the newer modules
         # by that key with _Name on the end.
         name = next((table[k] for table in (names, english) for k in (key, key + "_Name")
@@ -199,6 +208,8 @@ def read_mining_parts(base_ini: Path, names_ini: Optional[Path] = None) -> Minin
 def ship_for(class_name: str) -> Optional[MiningShip]:
     """The mining ship a telemetry class name is, a variant included."""
     low = (class_name or "").lower()
+    if low.startswith(NO_LASER):
+        return None
     for ship in MINING_SHIPS:
         base = ship.class_name.lower()
         if low == base or low.startswith(base + "_"):
@@ -211,16 +222,23 @@ def stock_loadout(ship: MiningShip) -> list:
     return [{"laser": laser, "modules": []} for _size, laser in ship.heads]
 
 
+def lasers_of(ship: MiningShip, head: int, parts: MiningParts) -> list:
+    """The lasers the ship's *head* takes, by name: only its own where they
+    are fixed."""
+    size, stock = ship.heads[head]
+    return [laser for laser in parts.lasers_for(size) if laser.key == stock or not ship.fixed]
+
+
 def fit_loadout(ship: MiningShip, saved, parts: MiningParts) -> list:
     """*saved* fitted to *ship* and the parts there are: one head per ship
-    head, a laser of that head's size (else the stock one), and no more
-    modules than the laser has slots, each a module there is."""
+    head, a laser that head takes (else the stock one), and no more modules
+    than the laser has slots, each a module there is."""
     saved = saved if isinstance(saved, list) else []
     heads = []
-    for index, (size, stock) in enumerate(ship.heads):
+    for index, (_size, stock) in enumerate(ship.heads):
         head = saved[index] if index < len(saved) and isinstance(saved[index], dict) else {}
         laser = parts.lasers.get(head.get("laser", ""))
-        if laser is None or laser.size != size:
+        if laser not in lasers_of(ship, index, parts):
             laser = parts.lasers.get(stock)
         modules = [m if m in parts.modules else "" for m in head.get("modules", [])
                    if isinstance(m, str)] if laser else []
