@@ -21,7 +21,9 @@ import math
 from typing import Iterator, Optional, Union
 
 from PyQt6.QtCore import QEvent, QModelIndex, QPointF, QRect, QRectF, QSize, Qt
-from PyQt6.QtGui import QColor, QLinearGradient, QPainter, QPainterPath, QPalette, QPen
+from PyQt6.QtGui import (
+    QColor, QFontMetrics, QLinearGradient, QPainter, QPainterPath, QPalette, QPen,
+)
 from PyQt6.QtWidgets import (
     QAbstractButton, QAbstractItemView, QCheckBox, QFrame, QGridLayout, QHBoxLayout, QLabel,
     QLayout, QPushButton, QSizePolicy, QStyle, QStyledItemDelegate, QStyleOptionViewItem, QWidget,
@@ -53,6 +55,8 @@ ICON, ICON_STEP = 14, 21
 HEAD_ARROW, HEAD_ARROW_AT = 13, 4
 # Room a wrapping row keeps for the item view's own text margins and icon gap.
 WRAP_TEXT_MARGIN = 8
+# Where a row's text goes on in another line: a line feed starts a new paragraph.
+LINE_BREAK = "\u2028"
 # The tab's main button, and its gear, as wide as it is high there, as ever and in
 # landscape. The gear's picture in it.
 MAIN_HEIGHT = 30
@@ -609,12 +613,19 @@ class EndTickDelegate(RowDelegate):
             return
         option.features &= ~QStyleOptionViewItem.ViewItemFeature.HasCheckIndicator
         if option.text:
-            edge = 2 * (option.widget.style().pixelMetric(
-                QStyle.PixelMetric.PM_FocusFrameHMargin, option, option.widget) + 1
-                if option.widget is not None else 3)
-            option.text = option.fontMetrics.elidedText(
-                option.text, Qt.TextElideMode.ElideRight,
-                max(option.rect.width() - self._room() - edge, 1))
+            option.text = self._fitted(option.text, option.fontMetrics,
+                                       self._name_room(option, option.rect.width()))
+
+    def _name_room(self, option, wide: int) -> int:
+        """What a row this *wide* has for its name, before the tick."""
+        edge = 2 * (option.widget.style().pixelMetric(
+            QStyle.PixelMetric.PM_FocusFrameHMargin, option, option.widget) + 1
+            if option.widget is not None else 3)
+        return max(wide - self._room() - edge, 1)
+
+    def _fitted(self, name: str, metrics: QFontMetrics, room: int) -> str:
+        """*name* as it goes in the *room* it has."""
+        return metrics.elidedText(name, Qt.TextElideMode.ElideRight, room)
 
     def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt's name)
         hint = super().sizeHint(option, index)
@@ -629,9 +640,13 @@ class EndTickDelegate(RowDelegate):
             return
         view, rect = self.parent(), option.rect
         scale = scale_of(view)
-        draw_tick(painter, rect.right() + 1 - 2 * scale, rect.y() + rect.height() / 2, scale,
+        draw_tick(painter, rect.right() + 1 - 2 * scale, rect.y() + self._beside(rect) / 2, scale,
                   colors_of(view), Qt.CheckState(state),
                   bool(index.flags() & Qt.ItemFlag.ItemIsEnabled) and view.isEnabled())
+
+    def _beside(self, rect: QRect) -> int:
+        """How much of a row, from its top, its tick is in the middle of."""
+        return rect.height()
 
     def editorEvent(self, event, model, option, index) -> bool:  # noqa: N802 (Qt's name)
         state, flags = self._has(index), model.flags(index)
@@ -649,6 +664,61 @@ class EndTickDelegate(RowDelegate):
         on = Qt.CheckState(state) != Qt.CheckState.Checked
         return model.setData(index, Qt.CheckState.Checked if on else Qt.CheckState.Unchecked,
                              Qt.ItemDataRole.CheckStateRole)
+
+
+def in_lines(text: str, metrics: QFontMetrics, room: int) -> str:
+    """*text* in lines no wider than *room*, for a row's own text. A line ends at a space,
+    so that a tag such as [Energy-S1] stays whole, and inside a word only where that is too
+    long for a line."""
+    lines = [""]
+    for word in text.split(" "):
+        longer = f"{lines[-1]} {word}" if lines[-1] else word
+        if metrics.horizontalAdvance(longer) <= room:
+            lines[-1] = longer
+            continue
+        if lines[-1]:
+            lines.append("")
+        while len(word) > 1 and metrics.horizontalAdvance(word) > room:
+            fits = next((n for n in range(len(word) - 1, 1, -1)
+                         if metrics.horizontalAdvance(word[:n]) <= room), 1)
+            lines[-1:] = [word[:fits], ""]
+            word = word[fits:]
+        lines[-1] = word
+    return LINE_BREAK.join(lines)
+
+
+class WrappingTickDelegate(EndTickDelegate):
+    """The same in a ``ListColumns``, whose names run long: one too long for its row goes
+    on in another line, so no row is wider than the list."""
+
+    # How tall a row of one line is, how wide any is, and what it has for its name: the
+    # same for each, and slow to ask for hundreds of them.
+    _usual: Optional[tuple[int, int, int]] = None
+
+    def _fitted(self, name: str, metrics: QFontMetrics, room: int) -> str:
+        return in_lines(name, metrics, room)
+
+    def _wide(self) -> int:
+        """How wide a row is drawn."""
+        return self.parent().viewport().width()
+
+    def _height(self, option, index, wide: int = 1 << 20) -> int:
+        """How tall a row is this *wide*, or with all of its name on one line."""
+        row = QStyleOptionViewItem(option)
+        row.rect = QRect(0, 0, wide, 1)
+        return super().sizeHint(row, index).height()
+
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt's name)
+        if not option.rect.isValid():                   # a row by itself
+            return QSize(self._wide(), self._height(option, index))
+        if self._usual is None or index.row() == 0:     # the first one a layout asks for
+            # Not by Qt's rect, which is beside a scroll bar whether one shows or not.
+            wide = self._wide()
+            self._usual = self._height(option, index), wide, self._name_room(option, wide)
+        tall, wide, room = self._usual
+        if option.fontMetrics.horizontalAdvance(index.data() or "") > room:
+            tall = self._height(option, index, wide)
+        return QSize(wide, tall)
 
 
 class WrappingRowDelegate(RowDelegate):
@@ -759,19 +829,29 @@ class GroupRowDelegate(RowDelegate):
                 option.palette.setColor(role, QColor(colors_of(self.parent()).accent))
 
 
-class CellTickDelegate(EndTickDelegate):
+class CellTickDelegate(WrappingTickDelegate):
     """The same in a list that runs on in columns (``ListColumns``): each row takes its
     whole cell, with a gap to the next, or a tick would read as the next name's."""
 
     GAP = 18
 
+    def _gap(self) -> int:
+        return scaled_px(self.GAP, scale_of(self.parent()))
+
+    def _wide(self) -> int:
+        return self.parent().cell - self._gap()
+
+    def _beside(self, rect: QRect) -> int:
+        """Its first line, so that the ticks beside each other line up."""
+        return min(rect.height(), self._usual[0]) if self._usual else rect.height()
+
     def _cell(self, option) -> QStyleOptionViewItem:
         cell = QStyleOptionViewItem(option)
-        cell.rect.setRight(cell.rect.right() - scaled_px(self.GAP, scale_of(self.parent())))
+        cell.rect.setRight(cell.rect.right() - self._gap())
         return cell
 
-    def sizeHint(self, _option, _index) -> QSize:  # noqa: N802 (Qt's name)
-        return self.parent().gridSize()
+    def sizeHint(self, option, index) -> QSize:  # noqa: N802 (Qt's name)
+        return QSize(self.parent().cell, super().sizeHint(option, index).height())
 
     def paint(self, painter, option, index) -> None:
         super().paint(painter, self._cell(option), index)
