@@ -490,7 +490,7 @@ def test_the_tabs_it_takes_the_place_of_say_so(reading):
     tab._advanced.setChecked(True)
     for name in COCKPIT_FOR:
         link = tab._telemetry_links[PREFIX + name]
-        assert link.isVisible() and link.text() == "Replaced by the new tabs"
+        assert link.isVisible() and link.text() == "Replaced by tablet view tabs"
         assert not tab._checks[PREFIX + name].isEnabled()
         assert not tab._abouts[PREFIX + name].isEnabled()
         assert not tab._places[PREFIX + name].isVisible()
