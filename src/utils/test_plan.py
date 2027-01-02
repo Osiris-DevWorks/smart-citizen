@@ -593,6 +593,18 @@ TEST_SECTIONS: list[dict] = [
             "Pick the Light theme: the green and red numbers on the Craft tab are easy to read.",
         ],
     },
+    {
+        "title": "5.0.0: Clearer stats on the Craft tab",
+        "items": [
+            "Overlay > Crafting > Craft: open S71 Rifle. Each slot has its quality at the right of its name, and its stats one under another with the numbers at the right.",
+            "Under the last slot, All slots lists only the three Recoil stats, which Frame and Stock both change. Open Agni: it has no All slots.",
+            "Click on a bar away from its knob: the knob goes to the ore quality nearest to the click, and you can keep dragging.",
+            "Drag a bar: the mark it will land on is lit, and nothing under the bar moves up or down.",
+            "Turn on Landscape with the overlay at the top center: the slots stand side by side. Undock Crafting and make its window narrow: they go under one another.",
+            "Open Craft on the tablet view: the stats are green and red, each quality shows once, and a dragged bar lands on a mark.",
+            "Switch the app to German, then Russian: no name or number on the Craft tab is cut off.",
+        ],
+    },
 ]
 
 

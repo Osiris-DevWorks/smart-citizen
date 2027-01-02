@@ -16,6 +16,7 @@
   const LOAD_MS = 20000;
   const TYPE_MS = 250;         // typing is sent this long after the last key
   const TYPED_KEEP_MS = 3000;  // what was typed wins this long over an older page
+  const SLID_KEEP_MS = 1500;   // and a bar that was let go
   // The cockpit: what each of its pages asks for beside its own, how often while
   // one shows (or while a tab is still to come), and how long the last page stays
   // for a new one that is on its way.
@@ -24,6 +25,8 @@
   const PICK_KEEP_MS = 400;
   const KEY_AROUND = 18;       // a key's padding, the gap between its icon and its name, and what they round up to
   const BIG_LINE = 1.12;       // how high a line of the big figures is against its letters (cockpit.css .big)
+  // The signs of the buttons that have one, as strokes on a field of 10 by 10.
+  const SIGNS = { "−": "M1 5H9", "+": "M1 5H9M5 1V9", "✕": "M1.5 1.5L8.5 8.5M8.5 1.5L1.5 8.5" };
   // The labels a maker theme draws in its heading font, by their Qt names.
   const HEADINGS = new Set(["scoTelemetryTitle", "scoTelemetryHeading", "scoCardHeading"]);
   // The page's own pixels: #page's padding, across and down, and from how much room for
@@ -892,6 +895,32 @@
   const joined = (node) => node.t === "button" && node.name === "scoSubTab";
   const holds = (node, kind) => node.t === kind || (node.kids || []).some((kid) => holds(kid, kind));
 
+  // -- Craft's quality bars ---------------------------------------------------
+  // A bar that is dragged says by itself what it will land on, and the page that comes in
+  // meanwhile, or just after, does not know yet: by the bar's id, where its knob is and
+  // what quality that means.
+  const slid = new Map();
+  const part = (range, value) => (value - range.min) / Math.max(1, range.max - range.min);
+  const textOf = (range, value) => JSON.parse(range.dataset.texts)[value]
+    ?? range.dataset.plain.replace("{}", value);
+
+  function slide(range, held) {
+    const knob = Number(range.value);
+    const marks = range.dataset.marks ? range.dataset.marks.split(" ").map(Number) : [knob];
+    const value = marks.reduce((best, mark) => (Math.abs(mark - knob) <= Math.abs(best - knob) ? mark : best));
+    slid.set(range.dataset.id, { knob: held ? knob : value, value, held, at: Date.now() });
+    if (!held) range.value = String(value);
+    range.style.setProperty("--at", part(range, Number(range.value)));
+    const slot = range.closest(".slot");
+    slot.querySelector("output").textContent = textOf(range, value);
+    slot.querySelectorAll(".marks > i").forEach((mark, index) => mark.classList.toggle("on", marks[index] === value));
+  }
+
+  // A finger that leaves a bar where it was changes nothing, so no "change" says so.
+  for (const end of ["pointerup", "pointercancel"]) {
+    window.addEventListener(end, () => slid.forEach((at) => { if (at.held) Object.assign(at, { held: false, at: Date.now() }); }));
+  }
+
   const DRAW = {
     col(node, tab) { return el("div", { class: "col" }, ...node.kids.map((kid) => draw(kid, tab))); },
     row(node, tab) {
@@ -971,6 +1000,14 @@
       if ("open" in node) attrs["data-open"] = node.open ? "1" : "0";
       const picture = node.icon ? cockpit.icon(node.icon) || el("i", { class: node.icon }) : null;
       if (node.name === "scoGear") attrs["aria-label"] = node.text;
+      // A sign is drawn, since a text stands on its line and not in the middle.
+      if (SIGNS[node.text]) {
+        attrs["aria-label"] = node.tip || node.text;
+        const sign = el("button", attrs, svg("svg", { class: "drawn", viewBox: "0 0 10 10", "aria-hidden": "true" },
+          svg("path", { d: SIGNS[node.text] })));
+        sign.disabled = !node.enabled;
+        return sign;
+      }
       const button = el("button", attrs, picture, node.name === "scoGear" ? null : node.text);
       button.disabled = !node.enabled;
       return button;
@@ -1006,6 +1043,33 @@
       range.value = String(node.value);
       range.disabled = !node.enabled;
       return el("div", { class: "slider" }, range, el("output", {}, String(node.value)));
+    },
+    // What an item on Craft is made of: its slots, and what they add up to.
+    slots(node, tab) { return el("div", { class: "slots" }, ...node.kids.map((kid) => draw(kid, tab))); },
+    slot(node, tab) {
+      const stats = el("div", { class: "stats" }, ...node.stats.map(([name, change, sign]) =>
+        el("div", {}, el("span", {}, name), el("b", { class: ["none", "better", "worse"].at(sign) }, change))));
+      if (node.head) return el("div", { class: "slot added" }, el("div", { class: "sum-of" }, node.head), stats);
+      const at = slid.get(node.id);
+      const mine = at && (at.held || Date.now() - at.at < SLID_KEEP_MS) ? at : null;
+      const value = mine ? mine.value : node.value;
+      const range = el("input", { type: "range", ...act(tab, node.id, "value"), "data-slot": "1", step: "1",
+        min: String(node.min), max: String(node.max), "data-marks": node.marks.join(" "),
+        "data-texts": JSON.stringify(node.texts), "data-plain": node.plain, "aria-label": node.name });
+      range.value = String(mine ? mine.knob : value);
+      range.disabled = !node.enabled;
+      // What the longest text takes, so that a drag moves nothing else.
+      const longest = Object.values(node.texts).reduce((one, other) => (other.length > one.length ? other : one), "");
+      const slot = el("div", { class: node.enabled ? "slot" : "slot off", style: `font-size: ${node.px * SCALE}px;` },
+        el("div", { class: "names" }, el("span", { class: "name" }, node.name),
+          el("span", { class: "quality" }, el("output", {}, mine ? textOf(range, value) : node.quality),
+            el("i", { "aria-hidden": "true" }, longest)),
+          ...(node.tick ? [draw(node.tick, tab)] : [])),
+        el("div", { class: "bar" }, range, el("div", { class: "marks" }, ...node.marks.map((mark) =>
+          el("i", { class: mark === value ? "on" : "", style: `--at: ${part(range, mark)}` })))),
+        el("div", { class: "under" }, stats, ...(node.note ? [draw(node.note, tab)] : [])));
+      range.style.setProperty("--at", part(range, Number(range.value)));
+      return slot;
     },
     // The sign of the game's credits, before an amount.
     sign() { return el("span", { class: "sign" }, cockpit.icon("earnings")); },
@@ -1173,13 +1237,17 @@
     const kind = control.dataset.act;
     if (kind === "click" || kind === "check") send(tab, id, kind);
     else if (kind === "index") send(tab, id, "index", Number(control.value));
-    else if (kind === "value") send(tab, id, "value", Number(control.value));
+    else if (kind === "value") {
+      if (control.dataset.slot) slide(control, false);
+      send(tab, id, "value", Number(control.value));
+    }
   });
 
   page.addEventListener("input", (event) => {
     const control = event.target;
     if (!control.dataset) return;
-    if (control.dataset.act === "value") {
+    if (control.dataset.slot) slide(control, true);
+    else if (control.dataset.act === "value") {
       const out = control.parentElement.querySelector("output");
       if (out) out.textContent = control.value;
     }

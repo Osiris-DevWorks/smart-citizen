@@ -4614,9 +4614,9 @@
       "ht": "",
       "at": "Necesita calidad {quality} o mejor"
     },
-    "order_item_bonus": {
+    "order_all_slots": {
       "ht": "",
-      "at": "Todas las ranuras: {bonuses}"
+      "at": "Todas las ranuras"
     },
     "order_no_bonus": {
       "ht": "",

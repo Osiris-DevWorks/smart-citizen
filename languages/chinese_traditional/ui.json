@@ -4614,9 +4614,9 @@
       "ht": "",
       "at": "需要品質 {quality} 或更高"
     },
-    "order_item_bonus": {
+    "order_all_slots": {
       "ht": "",
-      "at": "所有槽位：{bonuses}"
+      "at": "所有槽位"
     },
     "order_no_bonus": {
       "ht": "",

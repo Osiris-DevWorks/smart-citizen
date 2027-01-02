@@ -644,6 +644,12 @@ class TestEdges:
         assert co.modifier_sign(co.StatModifier(mul=0.8), stat) == sign
         assert co.modifier_sign(co.StatModifier(mul=1.2), stat) == -sign
 
+    def test_the_longest_change_goes_by_what_changes(self):
+        percent, pips = co.StatModifier(mul=1.1), co.StatModifier(add=1, pips=True)
+        assert co.widest_changes([percent, percent]) == ["-88.8%"]
+        assert co.widest_changes([pips]) == [co.format_modifier(co.StatModifier(add=-8, pips=True))]
+        assert co.widest_changes([]) == []
+
     def test_scu_rounds_to_fewer_digits_as_it_grows(self):
         assert co.format_amount(100.04, "scu", co.VOLUME_SCU) == "100 SCU"
         assert co.format_amount(1.004, "scu", co.VOLUME_SCU) == "1 SCU"

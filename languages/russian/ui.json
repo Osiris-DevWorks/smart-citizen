@@ -4378,9 +4378,9 @@
       "ht": "",
       "at": "Нужно качество {quality} или выше"
     },
-    "order_item_bonus": {
+    "order_all_slots": {
       "ht": "",
-      "at": "Все слоты: {bonuses}"
+      "at": "Все слоты"
     },
     "order_no_bonus": {
       "ht": "",

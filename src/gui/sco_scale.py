@@ -129,6 +129,11 @@ def colors_of(widget: Optional[QWidget]):
     return FALLBACK_COLORS
 
 
+def is_light_theme(colors) -> bool:
+    """Whether a theme's ground is a light one, on which a bright color can hardly be read."""
+    return QColor(colors.background).lightness() > 128
+
+
 def scale_of(widget: Optional[QWidget]) -> float:
     """How large *widget* is drawn, against the drawer: 1 there."""
     while widget is not None:

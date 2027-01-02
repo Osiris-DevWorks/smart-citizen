@@ -54,6 +54,7 @@ from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS, SECTION_ICONS
 from src.gui.sco_scale import (
     Blocks, FlatBox, HeadedTree, Panes, TreeColumns, heading_open, is_heading, scale_of,
 )
+from src.gui.sco_slots import Slot, SlotsLayout, StatLines, Total
 from src.gui.sco_telemetry import NOMINAL_COLOR, WARNING_COLOR, day_locale
 from src.utils.exec_hangar import LIGHT_GREEN, LIGHT_RED
 from src.utils.game_controls import ACTIONS, OFF
@@ -315,6 +316,8 @@ class Snapshot:
             kids = [kid for kid in kids if kid is not None]
             return {"t": "card", "kids": kids, "headed": layout.headed, "ruled": layout.ruled,
                     "main": layout.main} if kids else None
+        if isinstance(layout, SlotsLayout):
+            return self._slots(layout)
         if isinstance(layout, QStackedLayout):
             return self.widget_node(layout.currentWidget())
         if isinstance(layout, QGridLayout):
@@ -359,6 +362,41 @@ class Snapshot:
         if len(kids) == 1:
             return kids[0]
         return {"t": "row" if row else "col", "kids": kids}
+
+    def _slots(self, layout: SlotsLayout) -> Optional[dict]:
+        """An item's slots on Craft. The page puts as many beside each other as it
+        has room for, whatever a window here shows."""
+        kids = []
+        for part in layout.parts:
+            if isinstance(part, Slot):
+                kids.append(self._slot(part))
+            elif isinstance(part, Total):
+                if not part.heading.isHidden():
+                    kids.append({"t": "slot", "head": part.heading.text(),
+                                 "stats": self._stats(part.stats)})
+            else:
+                kids.append(self.widget_node(part))
+        kids = [kid for kid in kids if kid is not None]
+        return {"t": "slots", "kids": kids} if kids else None
+
+    def _slot(self, slot: Slot) -> dict:
+        """A slot, with all that the page needs to say a quality and show where the
+        bar will land while a finger still drags it."""
+        slot.name.ensurePolished()
+        bar = slot.bar
+        return {"t": "slot", "name": slot.name.text(), "quality": slot.quality.text(),
+                "px": round(_font_px(slot.name) / self._scale, 1),
+                "id": self.name(bar), "value": bar.value(), "min": bar.minimum(),
+                "max": bar.maximum(), "enabled": bar.isEnabled(),
+                "marks": [step for step in bar.steps() if bar.minimum() <= step <= bar.maximum()],
+                "texts": {str(value): text for value, text in slot.quality.texts.items()},
+                "plain": tr("sco.order_quality", quality="{}"),
+                "stats": self._stats(slot.stats),
+                "tick": self.widget_node(slot.tick), "note": self.widget_node(slot.note)}
+
+    @staticmethod
+    def _stats(lines: StatLines) -> list[list]:
+        return [list(stat) for stat in lines.stats]
 
     def _blocks(self, blocks: Blocks) -> Optional[dict]:
         """A telemetry tab's blocks, one under another, with where each starts

@@ -4614,9 +4614,9 @@
       "ht": "",
       "at": "En az {quality} kalite gerekir"
     },
-    "order_item_bonus": {
+    "order_all_slots": {
       "ht": "",
-      "at": "Tüm yuvalar: {bonuses}"
+      "at": "Tüm yuvalar"
     },
     "order_no_bonus": {
       "ht": "",

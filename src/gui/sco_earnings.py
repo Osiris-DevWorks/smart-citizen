@@ -41,7 +41,8 @@ from src.gui.sco_cards import (
 from src.gui.sco_icons import SolidPath, draw_icon, path_of
 from src.gui.sco_landscape import Columns, Squeeze, Strip
 from src.gui.sco_scale import (
-    FALLBACK_COLORS, DrawerTree, FlatBox, Panes, StripBox, keep_sizes, scale_of, sub_tab_row,
+    FALLBACK_COLORS, DrawerTree, FlatBox, Panes, StripBox, is_light_theme, keep_sizes, scale_of,
+    sub_tab_row,
 )
 from src.gui.sco_telemetry import (
     CAUTION_COLOR, DASH, NOMINAL_COLOR, STATUS_LIVE,
@@ -182,7 +183,7 @@ def earnings_style(colors) -> str:
         QFrame[tile="{name}"][waits="true"] {{ border-bottom-color: {rgba(color, 60)}; }}
         QLabel[mark="{name}"] {{ color: {color}; font-size: 9px; }}"""
                     for name, (color, _mark) in TILES.items())
-    light = QColor(colors.background).lightness() > 128
+    light = is_light_theme(colors)
     net = "".join(f"""
         QLabel#{NET_NAME}[way="{way}"] {{ color: {pair[light]}; }}"""
                   for way, pair in NET_COLORS.items())
@@ -515,7 +516,7 @@ class MoneyTimeline(DrawerTree):
         painter.setPen(QColor(colors.secondary))
         painter.setFont(fonts[2])
         painter.drawText(under, int(middle | Qt.AlignmentFlag.AlignRight), times)
-        painter.setPen(QColor(NOTE_COLORS[QColor(colors.background).lightness() > 128]))
+        painter.setPen(QColor(NOTE_COLORS[is_light_theme(colors)]))
         painter.drawText(QRect(left, box.y() + tall + high, right - left, low),
                          int(Qt.TextFlag.TextWordWrap), note)
         painter.restore()

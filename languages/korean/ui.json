@@ -4614,9 +4614,9 @@
       "ht": "",
       "at": "품질 {quality} 이상 필요"
     },
-    "order_item_bonus": {
+    "order_all_slots": {
       "ht": "",
-      "at": "모든 슬롯: {bonuses}"
+      "at": "모든 슬롯"
     },
     "order_no_bonus": {
       "ht": "",

@@ -4378,8 +4378,8 @@
       "ht": "Needs quality {quality} or better",
       "at": ""
     },
-    "order_item_bonus": {
-      "ht": "All slots: {bonuses}",
+    "order_all_slots": {
+      "ht": "All slots",
       "at": ""
     },
     "order_no_bonus": {

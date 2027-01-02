@@ -33,7 +33,7 @@ from src.gui import sco_telemetry as gt
 from src.gui.overlay_tab import OverlayTab
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE, DETACHED_MIN_SIZE
-from src.gui.sco_order import TICK_HEIGHT, StepSlider
+from src.gui.sco_slots import TICK_HEIGHT, StepSlider
 from src.gui.sco_overlay import (
     CRAFTING_CRAFT, CRAFTING_MODES, SECTION_ICONS, BlueprintDrawer, OverlayColors, ScoOverlay,
 )

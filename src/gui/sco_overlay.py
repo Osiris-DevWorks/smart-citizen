@@ -100,7 +100,7 @@ from src.gui.sco_landscape import (
 )
 from src.gui.sco_scale import (
     DrawerTree, HeadedTree, ListColumns, StripBox, StripGrid, TreeColumns, colors_of,
-    heading_open, is_heading, scale_of, set_colors_in, set_heading, sub_tab_row,
+    heading_open, is_heading, is_light_theme, scale_of, set_colors_in, set_heading, sub_tab_row,
 )
 from src.gui.sco_telemetry import (
     STATUS_LIVE, STATUS_OFF, STATUS_WAITING, InfoSection, PlayerSection, ShipSection, info_icon,
@@ -2370,8 +2370,6 @@ class BlueprintDrawer(QWidget):
             section.apply_colors(colors_of(section))    # solid cards in a solid window
         if getattr(self, "_finder_tree", None) is not None:
             self._render_finder()   # the market lines' colours (#765)
-        if getattr(self, "_order", None) is not None:
-            self._order.apply_colors(colors)
 
     def set_panel_alpha(self, alpha: int) -> None:
         """The Overlay tab's Transparency (#634), as an alpha: the panel's
@@ -3879,7 +3877,7 @@ class BlueprintDrawer(QWidget):
         tip = "\n".join([tr("sco.finder_market_tip", item=match.name)] + [
             tr("sco.finder_market_tier", tier=t.tier, price=f"{t.price:,.0f}",
                listings=self._listings_text(t.listings)) for t in tiers])
-        light = QColor(self._colors.background).lightness() > 128
+        light = is_light_theme(self._colors)
         brush = QBrush(QColor(MARKET_COLOR_ON_LIGHT if light else MARKET_COLOR))
         for row in rows:
             row.setForeground(0, brush)

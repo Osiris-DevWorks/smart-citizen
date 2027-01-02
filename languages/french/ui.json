@@ -4614,9 +4614,9 @@
       "ht": "",
       "at": "Qualité {quality} ou plus requise"
     },
-    "order_item_bonus": {
+    "order_all_slots": {
       "ht": "",
-      "at": "Tous les emplacements : {bonuses}"
+      "at": "Tous les emplacements"
     },
     "order_no_bonus": {
       "ht": "",
