@@ -9,6 +9,7 @@ from PyQt6.QtWidgets import QApplication, QPushButton
 from src.gui.asop_order_tab import AsopOrderTab
 from src.gui.asop_order_widgets import OWNED_ROLE
 from src.gui.string_list import LIST_STAR
+from src.gui.string_table_model import COL_STAR
 from src.parser.ini_parser import parse_ini_file
 from src.utils.asop_order import Fleet, ships_by_maker
 from src.utils.i18n import set_language, tr
@@ -404,6 +405,22 @@ class TestInTheWindow:
             GALAXY: "   RSI Galaxy", ASGARD: "  My Asgard", HYUN: " Gatac Hyun"}
         window.perform_merge_and_reload()
         assert tab.fleet.favorites == [GALAXY, ASGARD, HYUN] and tab.fleet.style == SPACES
+
+    def test_a_digit_that_an_older_version_had_as_the_marker(self, window):
+        """Both tabs tell it from the start of a name, and show the same."""
+        AppSettings.settings().setValue(AppSettings.FAVORITE_PREFIX, "3")
+        seed_strings(f"{GALAXY}=3RSI Galaxy\n{ASGARD}=300i Mine\n",
+                     "".join(f"{key}={name}\n" for key, name in STOCK.items()))
+        window.perform_merge_and_reload()
+        tab = window.asop_order_tab
+        assert (tab.fleet.favorites, tab.fleet.others) == ([GALAXY], [ASGARD])
+        for key, star, name in ((GALAXY, "★", "RSI Galaxy"), (ASGARD, "☆", "300i Mine")):
+            row = window._ship_rows[key]
+            assert window._model.data(window._model.index(row, COL_STAR)) == star
+            assert window._list_model.name_of_entry(row) == window._string_view_of(row).text == name
+            assert window._string_view_of(row).favorite == (star == "★")
+        tab._cards[GALAXY].star.click()
+        assert (_text(window, GALAXY), _text(window, ASGARD)) == ("", "300i Mine")
 
     def test_the_full_table_keeps_its_place_through_a_change(self, window):
         resets = []

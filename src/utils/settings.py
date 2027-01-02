@@ -1516,7 +1516,7 @@ class AppSettings:
         """The characters that mark a favorite ship on the active channel: the
         one picked there, then the older versions' and the default, which names
         from a backup or from before can still have. The older versions' could
-        be a digit, which is only read."""
+        be a digit, which is only read (``ship_sort_prefix``)."""
         from src.utils.ship_sort_prefix import MARKERS
         old, usual = AppSettings.get_favorite_prefix(), AppSettings.DEFAULT_FAVORITE_PREFIX
         picked = AppSettings.settings().value(AppSettings._asop_key(AppSettings.ASOP_MARKER), old)

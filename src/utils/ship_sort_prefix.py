@@ -36,21 +36,36 @@ _NUMBER = r"(?:\d{2}|[0-3]\d{2})" + re.escape(SEPARATOR)
 
 @lru_cache(maxsize=8)
 def _front_re(markers: str) -> "re.Pattern":
-    marked = f"|[{re.escape(markers)}](?:{_NUMBER})?" if markers else ""
+    marked = f"|(?P<marker>[{re.escape(markers)}])(?:{_NUMBER})?" if markers else ""
     return re.compile(f" *(?:{_NUMBER}{marked})?")
 
 
-def split_ship_name(custom_value: str, markers: str) -> tuple:
+def digit_marks(name: str, stock: str) -> bool:
+    """Whether the digit in front of *name* is the marker of an older version, and
+    not the start of the name, as in "300i Mine": it stands in front of the
+    game's own name for the ship, *stock*, or of a capital letter, where that
+    name starts with no digit."""
+    if stock and name.startswith(stock):
+        return True
+    return name[:1].isalpha() and not name[:1].islower() and not stock[:1].isdigit()
+
+
+def split_ship_name(custom_value: str, markers: str, stock: str) -> tuple:
     """``(whether it is a favorite, what makes it one, the name)`` of a ship's
     *custom_value*. *markers* are the characters that mark one
-    (``AppSettings.get_ship_markers``)."""
-    end = _front_re(markers).match(custom_value).end()
+    (``AppSettings.get_ship_markers``), *stock* is the game's name for it."""
+    found = _front_re(markers).match(custom_value)
+    end = found.end()
+    if (found.lastgroup and found["marker"].isdigit()
+            and not digit_marks(custom_value[end:], stock)):
+        end = found.start("marker")
     return end > 0, custom_value[:end], custom_value[end:]
 
 
-def is_favorite(custom_value: str, markers: str) -> bool:
-    """Whether a ship with that *custom_value* is a favorite."""
-    return bool(custom_value) and _front_re(markers).match(custom_value).end() > 0
+def is_favorite(ship, markers: str) -> bool:
+    """Whether a *ship* (its ``StringEntry``) is a favorite."""
+    return bool(ship.custom_value) and split_ship_name(
+        ship.custom_value, markers, ship.original_value)[0]
 
 
 def sorts_as(text: str) -> str:

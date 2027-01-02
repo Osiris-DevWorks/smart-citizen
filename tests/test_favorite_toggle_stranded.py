@@ -128,6 +128,14 @@ def test_empty_prefix_never_touches_non_name_rows(monkeypatch):
     assert stub._model.changed == []
 
 
+@pytest.mark.parametrize("text, left", [("3Lore", ""), ("300 years old", "300 years old")])
+def test_a_digit_as_the_prefix_is_told_from_a_text(monkeypatch, text, left):
+    monkeypatch.setattr(AppSettings, "get_favorite_prefix", staticmethod(lambda: "3"))
+    stub = _Stub([_entry("vehicle_DescANVL_Carrack", original="Lore", custom=text)])
+    stub.toggle()
+    assert stub.entries[0].custom_value == left
+
+
 def test_an_entry_that_is_gone_is_a_noop():
     stub = _Stub([])
     stub.toggle(5)

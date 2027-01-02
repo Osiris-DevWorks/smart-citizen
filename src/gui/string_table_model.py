@@ -236,7 +236,7 @@ def _make_sort_key(entries, default_values, sort_keys, col, grouped, ship_marker
         # group is stable.
         def fav_key(idx):
             e = entries[idx]
-            is_fav = is_favoritable_ship(e) and is_favorite(e.custom_value, ship_markers)
+            is_fav = is_favoritable_ship(e) and is_favorite(e, ship_markers)
             return (0 if is_fav else 1, e.key.lower())
         return fav_key
     # unknown — fall back to key
@@ -463,7 +463,7 @@ class StringTableModel(QAbstractTableModel):
             if col == COL_STAR:
                 if not is_favoritable_ship(entry):
                     return ""
-                return STAR_ON if is_favorite(entry.custom_value, markers) else STAR_OFF
+                return STAR_ON if is_favorite(entry, markers) else STAR_OFF
             if col == COL_CUSTOM:
                 return entry.custom_value
             if col == COL_STATUS:
@@ -488,7 +488,7 @@ class StringTableModel(QAbstractTableModel):
         if role == Qt.ItemDataRole.ToolTipRole:
             if col == COL_STAR:
                 if is_favoritable_ship(entry):
-                    if is_favorite(entry.custom_value, markers):
+                    if is_favorite(entry, markers):
                         return tr("strings_tab.tip_favorite_remove")
                     return tr("strings_tab.tip_favorite_add")
                 return None
@@ -503,7 +503,7 @@ class StringTableModel(QAbstractTableModel):
         # -- foreground colour ----------------------------------------------
         if role == Qt.ItemDataRole.ForegroundRole:
             if col == COL_STAR and is_favoritable_ship(entry):
-                return star_color(is_favorite(entry.custom_value, markers))
+                return star_color(is_favorite(entry, markers))
             if col == COL_OWNED and self._is_bp_item(entry):
                 return _OWNED_GOLD if self._owned_name(entry) in self._owned_items else _OWNED_GREY
             if col == COL_STATUS:
@@ -512,7 +512,7 @@ class StringTableModel(QAbstractTableModel):
 
         # -- background colour (favorite rows) ------------------------------
         if role == Qt.ItemDataRole.BackgroundRole:
-            if is_favoritable_ship(entry) and is_favorite(entry.custom_value, markers):
+            if is_favoritable_ship(entry) and is_favorite(entry, markers):
                 return self._fav_bg
             return None
 

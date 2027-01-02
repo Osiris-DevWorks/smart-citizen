@@ -127,7 +127,7 @@ def filter_strings(
             if failed:
                 continue
             failed = _STATUS
-        favorite = any(is_favorite(e.custom_value, ship_markers) and is_favoritable_ship(e)
+        favorite = any(is_favorite(e, ship_markers) and is_favoritable_ship(e)
                        for e in strings)
         if filters.favorites_only and not favorite:
             if failed:
@@ -249,7 +249,7 @@ def _column_tests(column_filters, default_values, ship_markers) -> list:
         lambda e: lowered(e.original_value),
         lambda e: (
             "★"
-            if is_favoritable_ship(e) and is_favorite(e.custom_value, ship_markers)
+            if is_favoritable_ship(e) and is_favorite(e, ship_markers)
             else ""
         ),
         lambda e: lowered(e.custom_value),

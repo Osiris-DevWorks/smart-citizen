@@ -95,7 +95,7 @@ class Fleet:
         owned = set(owned)
         self.favorites, self.others = [], []
         for key, (stock, text) in ships.items():
-            favorite, front, name = split_ship_name(text, markers)
+            favorite, front, name = split_ship_name(text, markers, stock)
             self._names[key] = "" if name == stock else name
             if favorite:
                 self._fronts[key] = front
@@ -209,7 +209,7 @@ class Fleet:
     def rename(self, key: str, name: str) -> None:
         """Give a ship a name, "" or the game's own for that one. What marks a
         favorite, typed in front of it, makes it one and is no part of the name."""
-        favorite, _front, name = split_ship_name(name, self.markers)
+        favorite, _front, name = split_ship_name(name, self.markers, self._stock[key])
         self._names[key] = "" if name == self._stock[key] else name
         if favorite:
             self.add_favorite(key)

@@ -116,7 +116,7 @@ from src.utils.settings import (
 )
 from src.utils.i18n import tr
 from src.utils.asop_order import Fleet, is_fleet_ship, ships_by_maker
-from src.utils.ship_sort_prefix import MARKER, SPACES, is_favorite, sorts_as
+from src.utils.ship_sort_prefix import MARKER, SPACES, digit_marks, is_favorite, sorts_as
 from src.utils.string_groups import (
     LINE_BREAK as _LOC_LINE_BREAK, PART_DESCRIPTION, PART_NAME, group_strings, search_words,
 )
@@ -9042,8 +9042,7 @@ class MainWindow(QMainWindow):
             edited=bool(entry.custom_value),
             part=next(part for part, i in group.parts() if i == entry_idx),
             parts=tuple(part for part, _i in group.parts()),
-            favorite=(is_favorite(entry.custom_value, markers) if is_favoritable_ship(entry)
-                      else None),
+            favorite=is_favorite(entry, markers) if is_favoritable_ship(entry) else None,
             preview=self._preview_of(entry_idx, group),
         )
 
@@ -9068,7 +9067,7 @@ class MainWindow(QMainWindow):
         markers, names = AppSettings.get_ship_markers(), []
         for i in self._ship_rows.values():
             entry = self.entries[i]
-            if is_favorite(entry.custom_value, markers) or i == entry_idx:
+            if i == entry_idx or is_favorite(entry, markers):
                 names.append(((entry.custom_value or entry.original_value), i))
         names.sort(key=lambda name: sorts_as(name[0]))
         palette = self.palette()
@@ -9100,8 +9099,7 @@ class MainWindow(QMainWindow):
         # More typing in the same string leaves it in the same filters.
         entry = self.entries[entry_idx]
         ship = entry.key in self._ship_rows
-        state = entry.status, ship and is_favorite(
-            entry.custom_value, AppSettings.get_ship_markers())
+        state = entry.status, ship and is_favorite(entry, AppSettings.get_ship_markers())
         if self._edited_states.get(entry_idx) != state:
             self._edited_states[entry_idx] = state
             self._counts_are_old = True
@@ -9317,7 +9315,7 @@ class MainWindow(QMainWindow):
         # What a row can be a favorite by is its name.
         entry = self.entries[name_idx]
         prefix = AppSettings.get_ship_markers()
-        favorite = is_favorite(entry.custom_value, prefix)
+        favorite = is_favorite(entry, prefix)
 
         menu = QMenu(self)
         menu.addAction(tr("strings_tab.context_copy_cell"), lambda: self.copy_cell(text))
@@ -11906,9 +11904,9 @@ class MainWindow(QMainWindow):
     @staticmethod
     def _has_stray_star(entry) -> bool:
         """Whether a text that is no ship's name has an old version's marker."""
-        prefix = AppSettings.get_favorite_prefix()
-        return (bool(prefix) and not is_favoritable_ship(entry)
-                and entry.custom_value.startswith(prefix))
+        prefix, text = AppSettings.get_favorite_prefix(), entry.custom_value
+        return (bool(prefix) and not is_favoritable_ship(entry) and text.startswith(prefix)
+                and (not prefix.isdigit() or digit_marks(text[1:], entry.original_value)))
 
     def restore_window_state(self):
         """Restore the dock / toolbar layout and the saved window geometry.

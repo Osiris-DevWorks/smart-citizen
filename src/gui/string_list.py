@@ -54,7 +54,8 @@ def entry_text(entry, ship_markers: str) -> str:
     if not entry.custom_value:
         return entry.original_value
     if is_favoritable_ship(entry):
-        return split_ship_name(entry.custom_value, ship_markers)[2] or entry.original_value
+        return split_ship_name(
+            entry.custom_value, ship_markers, entry.original_value)[2] or entry.original_value
     return entry.custom_value
 
 
@@ -233,7 +234,7 @@ class StringListModel(QAbstractTableModel):
         return row_status([self._entries[idx] for idx in self._groups[number].indices()])
 
     def _is_favorite(self, entry) -> bool:
-        return is_favoritable_ship(entry) and is_favorite(entry.custom_value, self._markers)
+        return is_favoritable_ship(entry) and is_favorite(entry, self._markers)
 
     def _around_the_find(self, text: str) -> str:
         """*text* from a little before the first word searched for, when that is

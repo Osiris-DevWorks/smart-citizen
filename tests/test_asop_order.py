@@ -33,6 +33,18 @@ class TestReading:
         assert _fleet(a=text).style == style
         assert _fleet(a=text, style=SPACES).style == SPACES      # what was picked goes first
 
+    def test_a_name_that_starts_with_an_older_versions_marker(self):
+        """A digit. It stays whole through a change, with or without a star."""
+        fleet = _fleet(markers="*3", a="300i Mine", r="3RSI Galaxy")
+        assert (fleet.favorites, fleet.others) == (["r"], ["a"])
+        fleet.add_favorite("a")
+        fleet.rename("g", "300i Too")
+        assert fleet.changes() == {"a": "*300i Mine", "r": "*RSI Galaxy", "g": "300i Too"}
+        fleet = Fleet({"o": ("300i", "3300i")}, (), "*3")       # the game's own starts with it
+        assert fleet.favorites == ["o"] and fleet.own_name("o") == ""
+        fleet.rename("o", "3300i Mine")
+        assert fleet.changes() == {"o": "*300i Mine"}
+
     def test_with_no_favorite_it_is_the_usual_way(self):
         assert _fleet(usual=SPACES).style == SPACES
         assert _fleet(usual=SPACES, a="*Anvil Asgard").style == MARKER
