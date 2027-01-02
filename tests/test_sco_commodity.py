@@ -8,10 +8,12 @@ import sys
 from pathlib import Path
 
 import pytest
+from PyQt6.QtGui import QColor
 from PyQt6.QtWidgets import QApplication
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.gui.sco_commodity import LIST_LEAST_HEIGHT, CommoditySection  # noqa: E402
+from src.gui.sco_overlay import DEFAULT_OVERLAY_COLORS, drawer_panel_style  # noqa: E402
 from src.utils import uex_commodities as uc  # noqa: E402
 from src.utils.i18n import tr  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
@@ -192,6 +194,33 @@ def test_the_prices_view_lists_each_commoditys_best_buy_and_sell(section):
     assert AppSettings.get_sco_commodity()["view"] == uc.VIEW_PRICES
     section._view_buttons[uc.VIEW_ROUTES].click()
     assert _groups(section)[0][0].startswith(tr("sco.commodity_routes", scu=0).split("(")[0])
+
+
+def test_the_picked_button_of_each_row_is_filled(section):
+    """One could not tell which of Routes and Prices, of the two holds and of the
+    three sorts was on."""
+    colors = DEFAULT_OVERLAY_COLORS
+    section.setStyleSheet(drawer_panel_style(colors))
+    section.resize(320, 700)
+    section.show()
+
+    def filled(buttons) -> list:
+        """The modes whose button has the accent under its text."""
+        return [mode for mode, button in buttons.items()
+                if button.grab().toImage().pixelColor(5, button.height() // 2).name()
+                == QColor(colors.accent).name()]
+    rows = section._view_buttons, section._hold_buttons, section._sort_buttons
+    assert [filled(row) for row in rows] == [
+        [uc.VIEW_ROUTES], [uc.HOLD_AFFORDABLE], [uc.SORT_PRICE]]
+    section._hold_buttons[uc.HOLD_FULL].click()
+    section._sort_buttons[uc.SORT_NEAREST].click()
+    section._hold_buttons[uc.HOLD_FULL].click()         # once more changes nothing
+    assert [filled(row) for row in rows] == [[uc.VIEW_ROUTES], [uc.HOLD_FULL], [uc.SORT_NEAREST]]
+    section.set_data(_two_commodities())
+    section._view_buttons[uc.VIEW_PRICES].click()       # all of them, A to Z: no sort
+    assert filled(section._view_buttons) == [uc.VIEW_PRICES]
+    assert not section._sort_buttons[uc.SORT_NEAREST].isEnabled()
+    assert filled(section._sort_buttons) == []
 
 
 def test_refresh_asks_again(section):

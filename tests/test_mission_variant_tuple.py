@@ -56,6 +56,8 @@ def _make_variant(
     cooldown: tuple | None = None,
     ace_chance: float = 1.0,
     hostile_factions: frozenset = frozenset(),
+    guild_xp: int = 0,
+    board: bool = False,
 ) -> tuple:
     return (
         system_name,
@@ -74,6 +76,8 @@ def _make_variant(
         cooldown,
         ace_chance,
         hostile_factions,
+        guild_xp,
+        board,
     )
 
 
@@ -102,6 +106,8 @@ class TestMissionVariantTupleShape:
             cooldown=(30, 5),
             ace_chance=0.1,
             hostile_factions=frozenset({"Vanduul"}),
+            guild_xp=200,
+            board=True,
         )
         fields = gen_module.ContractVariant._fields
         assert len(values) == len(fields), (
@@ -126,6 +132,8 @@ class TestMissionVariantTupleShape:
             "cooldown": (30, 5),
             "ace_chance": 0.1,
             "hostile_factions": frozenset({"Vanduul"}),
+            "guild_xp": 200,
+            "board": True,
         }
 
 
@@ -141,6 +149,10 @@ _CONTRACT_GEN_XML = """\
       <ContractStringParam param="Title" value="@my_title" />
       <ContractStringParam param="Description" value="@my_desc" />
       <BlueprintRewards blueprintPool="pool" chance="0.25" />
+      <ContractResult_LegacyReputation>
+        <contractResultReputationAmounts reward="guild"
+            reputationScope="2388f501-10f0-4d99-87be-1d949fd62236" />
+      </ContractResult_LegacyReputation>
       <ContractResult_LegacyReputation>
         <contractResultReputationAmounts reward="gain" />
       </ContractResult_LegacyReputation>
@@ -179,7 +191,7 @@ class TestScanContractGeneratorsFillsEachField:
 
         missions, _, _, _ = gen_module.scan_contract_generators(
             contractgen_dir,
-            reputation_lookup={"gain": 500, "loss": -250},
+            reputation_lookup={"gain": 500, "loss": -250, "guild": 200},
             blueprint_pools={"pool": ["Some Armor"]},
             standings_lookup={"standing": "Rookie"},
             standing_track_lookup={"standing": "Security"},
@@ -204,6 +216,10 @@ class TestScanContractGeneratorsFillsEachField:
             # the handler's availability.
             roster=(),
             cooldown=(30, 5),
+            # Listed before the faction's, and still not its XP.
+            guild_xp=200,
+            # It gives its guild reputation, so it is a guild board mission.
+            board=True,
         )
         assert missions["my_title"] == [_make_variant(desc_key="my_desc", **shared)]
         assert missions["sub_title"] == [_make_variant(desc_key="sub_desc", **shared)]

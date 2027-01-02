@@ -63,7 +63,9 @@ class VoicePlayer(QObject):
         super().__init__(parent)
         if play is None:
             from src.gui.sco_overlay import play_sound_file
-            play = play_sound_file
+
+            def play(path: str) -> bool:
+                return play_sound_file(path, self.volume)
         self._play = play
         self._queue: list[tuple[str, list[str]]] = []
         self._playing: Optional[str] = None
@@ -71,6 +73,7 @@ class VoicePlayer(QObject):
         self._timer.setSingleShot(True)
         self._timer.timeout.connect(self._ended)
         self.voice = sc.VOICE_DEFAULT
+        self.volume = sc.VOLUME_DEFAULT          # percent, the Volume slider
 
     def clips(self, line: str) -> list[str]:
         """The files to play for *line* in this voice: the beep first for
@@ -209,6 +212,7 @@ class SafeCitizen(QObject):
     def reload_settings(self) -> None:
         self.watch.set_settings(AppSettings.get_safe_citizen_alerts())
         self.player.voice = AppSettings.get_safe_citizen_voice()
+        self.player.volume = AppSettings.get_safe_citizen_volume()
         if not self.on:
             self.player.stop()
             self.watch.reset()

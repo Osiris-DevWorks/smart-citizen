@@ -239,24 +239,28 @@ class TestMatchImportNames:
         """#372: an owned set exported before upgrading can still carry a
         foreign editor's decoration (e.g. StarStrings' "Ind/1/B Colossus").
         Passing the wider known-item catalogue lets that recover the same
-        way a log scan would, as long as the recovered real name is also
-        currently Blueprint-Tracker-eligible (present in *known*)."""
+        way a log scan would."""
         matched, unmatched = match_import_names(
             {"Ind/1/B Colossus"}, {"Colossus"}, catalogue={"Colossus"}
         )
         assert matched == {"Colossus"}
         assert unmatched == set()
 
-    def test_recovered_name_not_currently_eligible_stays_unmatched(self):
-        """The recovered real name must ALSO be in *known* to count as
-        matched -- catalogue only proves it's a real item, not that the
-        Blueprint Tracker has anywhere to mark it owned right now (e.g. it
-        rotated out of every mission's current reward pool)."""
+    @pytest.mark.parametrize("name", ["Colossus", "Ind/1/B Colossus"])
+    def test_a_real_item_no_mission_gives_is_matched(self, name):
+        """The player still owns a blueprint that rotated out of every
+        mission's rewards, so an exported list keeps it (#766)."""
         matched, unmatched = match_import_names(
-            {"Ind/1/B Colossus"}, set(), catalogue={"Colossus"}
+            {name, "No Such Thing"}, {"Norfield"}, catalogue={"Colossus", "Norfield"}
         )
-        assert matched == set()
-        assert unmatched == {"Ind/1/B Colossus"}
+        assert matched == {"Colossus"}
+        assert unmatched == {"No Such Thing"}
+
+    def test_the_trackers_own_spelling_wins_over_the_catalogues(self):
+        matched, _ = match_import_names(
+            {"Ind/1/B Norfield"}, {"[FN] Norfield"}, catalogue={"Norfield"}
+        )
+        assert matched == {"[FN] Norfield"}
 
     def test_omitting_catalogue_skips_recovery_entirely(self):
         """No catalogue means the original exact-match-only behavior --

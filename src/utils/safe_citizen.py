@@ -165,6 +165,19 @@ VOICE_CHOICES = VOICES + (VOICE_NONE,)
 VOICE_DEFAULT = "uk_female"
 SOUND_DIR = "assets/sounds/safe_citizen"
 BEEP_FILE = "interdiction_beep.wav"
+# The Volume slider: percent of the recording, in steps, 0 is silent.
+VOLUME_DEFAULT = 100
+VOLUME_STEP = 5
+
+
+def clamp_volume(percent) -> int:
+    """*percent* as the Volume slider keeps it: 0 to 100, in ``VOLUME_STEP``s."""
+    try:
+        percent = int(percent)
+    except (TypeError, ValueError):
+        return VOLUME_DEFAULT
+    return max(0, min(100, round(percent / VOLUME_STEP) * VOLUME_STEP))
+
 
 # The shield faces the game sends, in its order (Front, Back, Left, Right),
 # named as a pilot says them. Two faces are fore and aft; one is a bubble,
@@ -190,6 +203,8 @@ LINES = (
     "noise_low", "noise_empty", "decoys_low", "decoys_empty",
     "hydrogen_low", "quantum_fuel_low", "boost_critical",
     "oxygen_low", "air_unbreathable", "health_low", "downed",
+    # Citizen Guard's (src/gui/citizen_guard.py), in the same voices.
+    "guard_unknown_program", "guard_power_off", "guard_settings_changed",
 )
 
 
