@@ -67,8 +67,42 @@ class TestCatalogue:
         for licence in licences:
             assert "SIL OPEN FONT LICENSE" in licence.read_text(encoding="utf-8").upper()
 
+    def test_every_maker_has_a_logo_with_or_without_a_theme(self):
+        ids = [logo.id for logo in sco_themes.MAKER_LOGOS]
+        assert ids[:len(sco_themes.MAKER_THEMES)] == list(sco_themes.MAKERS_BY_ID)
+        assert ids[len(sco_themes.MAKER_THEMES):] == [
+            "banu", "gatac", "greycat", "greys", "mirai", "vanduul"]
+        files = {path.name for path in (REPO / sco_themes.LOGOS_DIR).glob("*.png")}
+        assert files == {file for logo in sco_themes.MAKER_LOGOS
+                         for file in (logo.file, logo.light) if file}
+
+    @pytest.mark.parametrize("name, class_name, said, logo", [
+        ("MISC Prospector", "MISC_Prospector", "Prospector", "misc"),
+        ("C.O. Mustang Alpha", "CNOU_Mustang_Alpha", "Mustang Alpha", "consolidated"),
+        ("ARGO MOLE Alliance", "ARGO_MOLE_Battaglia", "MOLE Alliance", "argo"),
+        ("Aopoa Khartu-al", "XIAN_Scout", "Khartu-al", "aopoa"),
+        ("Gatac Hyun", "GAMA_Hyun", "Hyun", "gatac"),
+        ("Grey's Shiv", "GLSN_Shiv", "Shiv", "greys"),
+        ("Greycat UTV", "GRIN_UTV", "UTV", "greycat"),
+        # The name knows better than the class.
+        ("Mirai Fury", "MISC_Fury", "Fury", "mirai"),
+        ("Gatac Railen", "XIAN_Railen", "Railen", "gatac"),
+        # No maker in front: the whole name, and the logo by the class.
+        ("Corsair PYAM Exec", "DRAK_Corsair_PYAM_Exec", "Corsair PYAM Exec", "drake"),
+        ("Originator", "ORIG_Originator", "Originator", "origin"),
+        ("Vanduul", "VNCL_Scythe", "Vanduul", "vanduul"),
+        # Nor in Italian and Chinese, where the class still has to know the maker.
+        ("Blade Esperia", "VNCL_Blade", "Blade Esperia", "esperia"),
+        ("未来 狂怒", "MISC_Fury", "未来 狂怒", "mirai"),
+        # A maker that nobody has heard of.
+        ("New Ship", "NEWM_Ship", "New Ship", None), ("", "", "", None),
+    ])
+    def test_a_ship_beside_its_makers_logo(self, name, class_name, said, logo):
+        text, found = sco_themes.name_beside_logo(name, class_name)
+        assert (text, found and found.id) == (said, logo)
+
     def test_no_prefix_is_claimed_twice(self):
-        prefixes = [p for maker in sco_themes.MAKER_THEMES for p in maker.prefixes]
+        prefixes = [p for logo in sco_themes.MAKER_LOGOS for p in logo.prefixes]
         assert len(prefixes) == len(set(prefixes))
 
     @pytest.mark.parametrize("class_name, maker", [
@@ -76,12 +110,17 @@ class TestCatalogue:
         ("AEGS_Gladius", "aegis"), ("RSI_Constellation_Andromeda", "rsi"),
         ("XNAA_SanTokYai", "aopoa"), ("XIAN_Nox", "aopoa"), ("CNOU_Mustang_Alpha", "consolidated"),
         ("misc_prospector", "misc"), (" ORIG_400i ", "origin"),
+        # Esperia's copies of Vanduul ships.
+        ("VNCL_Blade", "esperia"), ("VNCL_Glaive", "esperia"), ("vncl_stinger", "esperia"),
     ])
     def test_maker_for_vehicle(self, class_name, maker):
         assert sco_themes.maker_for_vehicle(class_name).id == maker
 
     @pytest.mark.parametrize("class_name", ["", "BANU_Defender", "MRAI_Guardian",
-                                            "GAMA_Syulen", "GRIN_ROC", "Prospector"])
+                                            "GAMA_Syulen", "GRIN_ROC", "Prospector",
+                                            # Mirai's, not MISC's as the class says.
+                                            "MISC_Fury", "MISC_Fury_LX", "MISC_Razor_EX",
+                                            "VNCL_Scythe"])
     def test_a_maker_with_no_theme(self, class_name):
         assert sco_themes.maker_for_vehicle(class_name) is None
 

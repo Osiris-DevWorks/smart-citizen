@@ -25,6 +25,7 @@
 - **lxml** —— XML 解析库，由 lxml.de 提供。采用 **BSD-3-Clause 许可证**。
 - **grpcio** —— gRPC 库，由 gRPC Authors 提供。采用 **Apache 2.0 许可证**，仅在你开启时用于游戏自身的遥测数据流。
 - **叠加层主题字体**：Audiowide、Cinzel、Exo 2、Jura、Krona One、Michroma、Orbitron、Oswald、Rajdhani、Russo One 和 Teko，随飞船制造商主题打包在 `assets/fonts/makers/`。每种字体均采用 **SIL Open Font License 1.1**，许可文本放在旁边。这些主题显示的制造商名称和标志是 Cloud Imperium Rights LLC 的 Star Citizen 商标，在此作为粉丝内容使用。
+- **飞船制造商标志**：叠加层和平板视图显示的标志，捆绑于 `assets/sco_logos/`。这些标志是 Cloud Imperium Rights LLC 的 Star Citizen 商标，在此作为粉丝内容使用。
 - **segno** —— 二维码库，由 Lars Heuer 提供。采用 **BSD 3-Clause 许可证**，仅用于绘制叠加层标签页中平板视图的二维码。
 - **PyAV** 和 **FFmpeg**（含 x264）— 视频库，由 PyAV 项目以及 FFmpeg 和 x264 开发者提供。PyAV 依据 **BSD 3-Clause 许可证** 使用，FFmpeg 和 x264 依据 **GNU 通用公共许可证 v2 或更高版本** 使用，仅用于写入 Citizen Guard 的屏幕片段。
 - **舰船俯视图**：叠加层“舰船”标签页在护盾显示中绘制的每艘舰船的俯视图片，捆绑于 `assets/ship_tops/`。舰船渲染图由 [Starjump Fleetviewer](https://hangar.link/fleet/canvas) 惠允提供，经由 Osiris DevWorks 的 Battlestations。舰船本身是 Cloud Imperium Rights LLC 的《星际公民》内容，在此作为粉丝内容使用。

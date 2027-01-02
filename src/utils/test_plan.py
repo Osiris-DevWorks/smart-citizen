@@ -418,6 +418,21 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Ship name beside the maker's logo",
+        "items": [
+            "In a MISC Prospector open the tablet view's Flight tab: the top left shows the MISC logo, then Prospector, with no MISC line under it. Mining and Salvage show the same.",
+            "With Enable tablet tabs on overlay ticked, open Flight on the overlay: it shows the same, and no letter of the name is cut off at the bottom.",
+            "Sit in a Gatac, Mirai, Greycat, Banu, Grey's or Vanduul ship: its maker's logo is there, and the name has no maker in it, like Hyun.",
+        ],
+    },
+    {
+        "title": "5.0.0: Follow my ship and the ship's real maker (#859)",
+        "items": [
+            "With Follow my ship on, sit in an Esperia Blade, Glaive or Stinger: the overlay turns Esperia, with Esperia's logo on the Ship tab.",
+            "Sit in a Mirai Fury or Razor with Follow my ship on: the overlay uses the Not in a ship theme, not MISC's.",
+        ],
+    },
+    {
         "title": "5.0.0: Scans read in HDR (#770)",
         "items": [
             "With Windows HDR off, open the Overlay tab: there is no HDR line beside Show result.",
