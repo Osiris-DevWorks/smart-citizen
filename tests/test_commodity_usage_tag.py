@@ -97,7 +97,7 @@ class TestUsageCap:
             cfg, crafting=True, collection=False, usage_keys=self._MANY
         )
         # First 4 render as codes; the remaining 2 collapse to a raw "+2".
-        assert out == "<EM4>[CF|COOL|POWR|QDRV|RADR|+2]</EM4>"
+        assert out == "[CF|COOL|POWR|QDRV|RADR|+2]"
 
     def test_at_or_below_cap_is_unchanged(self, gen_module):
         cfg = _commodities_cfg(usage_sep="pipe")
@@ -106,7 +106,7 @@ class TestUsageCap:
             cfg, crafting=True, collection=False, usage_keys=four
         )
         assert "+" not in out
-        assert out == "<EM4>[CF|COOL|POWR|QDRV|RADR]</EM4>"
+        assert out == "[CF|COOL|POWR|QDRV|RADR]"
 
     def test_disabled_usage_element_is_ignored(self):
         cfg = default_config("commodities")

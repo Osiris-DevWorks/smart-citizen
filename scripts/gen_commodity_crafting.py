@@ -172,7 +172,7 @@ for commodity in sorted(commodity_items.keys()):
 
     base_name = loc.get(name_key, "")
     if base_name:
-        out[name_key] = f"{base_name} <EM4>[CF]</EM4>"
+        out[name_key] = f"{base_name} [CF]"
 
     base_desc = loc.get(desc_key, "")
     if base_desc:

@@ -1,10 +1,10 @@
 """Tests for the Commodity Tagging feature (issue #97).
 
-Commodities get a configurable tag with two conditional flags sharing one
-<EM4>[...]</EM4> wrapper: Crafting (CF) and Collection. When an item is both,
-they join with the separator ("[CF|Collection]"); single-flag items drop the
-empty flag and stay "[CF]" / "[Collection]". Crafting-only output is unchanged
-from the pre-1.5.0 single-label default.
+Commodities get a configurable tag with two conditional flags sharing one pair
+of brackets: Crafting (CF) and Collection. When an item is both, they join with
+the separator ("[CF|Collection]"); single-flag items drop the empty flag and
+stay "[CF]" / "[Collection]". Crafting-only output is unchanged from the
+pre-1.5.0 single-label default.
 """
 from __future__ import annotations
 
@@ -84,10 +84,51 @@ class TestCommodityTagHelper:
     def test_flags(self, gen_module):
         cfg = _enabled_commodities_config()
         tag = gen_module._commodity_tag
-        assert tag(cfg, crafting=True, collection=False) == "<EM4>[CF]</EM4>"
-        assert tag(cfg, crafting=False, collection=True) == "<EM4>[Collection]</EM4>"
-        assert tag(cfg, crafting=True, collection=True) == "<EM4>[CF|Collection]</EM4>"
+        assert tag(cfg, crafting=True, collection=False) == "[CF]"
+        assert tag(cfg, crafting=False, collection=True) == "[Collection]"
+        assert tag(cfg, crafting=True, collection=True) == "[CF|Collection]"
         assert tag(cfg, crafting=False, collection=False) == ""
+
+
+# ── a set generated while the tags were still colored ────────────────────────
+
+class TestColoredNamesAreOutOfDate:
+    """The game's objective tracker wraps a commodity's name in a color of its
+    own, and a color inside it leaves "</EM2>" on screen. Only a generation
+    rewrites the names, so a set that still has colored ones must not read as
+    current."""
+
+    @pytest.fixture
+    def is_current(self, tmp_path, monkeypatch):
+        monkeypatch.setattr(AppSettings, "_backend", JsonSettings(tmp_path / "config.json"))
+        AppSettings.set_user_data_dir(tmp_path / "data")
+        monkeypatch.setattr(AppSettings, "get_dataforge_build_key",
+                            staticmethod(lambda forge_dir=None: "build-1"))
+        AppSettings.set_enhancements_stamp("build-1")
+        ini = (AppSettings.get_enhancements_dir()
+               / AppSettings.ENHANCEMENTS_FILES["commodity_crafting"])
+
+        def check(text, enabled=("commodity_crafting",)):
+            monkeypatch.setattr(AppSettings, "get_enabled_enhancement_categories",
+                                staticmethod(lambda: set(enabled)))
+            if text is not None:
+                ini.write_text(text, encoding="utf-8")
+            return AppSettings.enhancements_built_from_current_dataforge()
+        return check
+
+    @pytest.mark.parametrize("name", ["Iron <EM4>[CF]</EM4>", "<EM4>[CF]</EM4> Iron"])
+    def test_a_colored_name_is_out_of_date(self, is_current, name):
+        text = f"items_commodities_gold=Gold\nitems_commodities_iron={name}\n"
+        assert is_current(text) is False
+        assert is_current(text, enabled=("ship_descs",)) is True
+
+    def test_no_file_has_no_colored_names(self, is_current):
+        assert is_current(None) is True
+
+    def test_a_colored_description_header_is_not(self, is_current):
+        assert is_current("items_commodities_iron=Iron [CF]\n"
+                          "items_commodities_iron_desc=A metal.\\n\\n"
+                          "<EM4>BLUEPRINT DATA</EM4>\\n- Coolers\n") is True
 
 
 # ── membership matches the ground-truth fixture (drift guard) ────────────────

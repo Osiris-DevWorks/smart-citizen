@@ -494,7 +494,7 @@ DEFAULT_COMMODITY_LABEL_MAPPING: dict[str, tuple[str, str, str]] = {
 }
 
 # Collection-mission item flag. Combined with the crafting flag inside one
-# <EM4>[…]</EM4> wrapper (e.g. "[CF|Collection]") when an item is both (#97).
+# pair of brackets (e.g. "[CF|Collection]") when an item is both (#97).
 DEFAULT_COMMODITY_COLLECTION_MAPPING: dict[str, tuple[str, str, str]] = {
     "Collection": ("Col", "Collect", "Collection"),
 }

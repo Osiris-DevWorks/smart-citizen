@@ -97,17 +97,17 @@ class TestGenerator:
     def test_commodity_tag_follows_the_config(self, gen):
         tag = gen._commodity_tag(_usage_on(2), crafting=True, collection=False,
                                  usage_keys=_SIX)
-        assert tag == "<EM4>[ARM|CL|+4]</EM4>"
+        assert tag == "[ARM|CL|+4]"
 
     def test_all_shows_every_code(self, gen):
         tag = gen._commodity_tag(_usage_on(0), crafting=True, collection=False,
                                  usage_keys=_SIX)
-        assert tag == "<EM4>[ARM|CL|PP|QD|RD|SH]</EM4>"
+        assert tag == "[ARM|CL|PP|QD|RD|SH]"
 
     def test_default_keeps_four(self, gen):
         tag = gen._commodity_tag(_usage_on(), crafting=True, collection=False,
                                  usage_keys=_SIX)
-        assert tag == "<EM4>[ARM|CL|PP|QD|+2]</EM4>"
+        assert tag == "[ARM|CL|PP|QD|+2]"
 
 
 class TestTagBuilderPage:

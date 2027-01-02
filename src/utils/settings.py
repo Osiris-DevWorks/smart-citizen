@@ -4921,13 +4921,15 @@ class AppSettings:
         :meth:`invalidate_enhancements_stamp`), or nothing was ever generated.
 
         A set whose Missions file has no [BP Complete] mission record beside it
-        is not current either (:meth:`_mission_record_missing`).
+        is not current either (:meth:`_mission_record_missing`), nor is one
+        whose commodity names still have a color (:meth:`_commodity_names_colored`).
         """
         stamp = AppSettings.get_enhancements_stamp(language)
         if not stamp or stamp != AppSettings.enhancements_stamp_value(
                 AppSettings.get_dataforge_build_key(), language):
             return False
-        return not AppSettings._mission_record_missing(language)
+        return not (AppSettings._mission_record_missing(language)
+                    or AppSettings._commodity_names_colored(language))
 
     @staticmethod
     def enhancements_stamp_value(build_key: str, language: "str | None" = None) -> str:
@@ -4968,6 +4970,25 @@ class AppSettings:
                     and not (folder / MISSION_BLUEPRINT_DESCS_FILE).is_file())
         except OSError:
             return False
+
+    @staticmethod
+    def _commodity_names_colored(language: "str | None" = None) -> bool:
+        """True when Commodities is generated for *language* and its name tags
+        still have the color they had before 5.0.0, which breaks the game's
+        objective tracker (see the generator's ``_commodity_tag``).
+
+        Only a generation rewrites the names, and nothing else would ask for
+        one until a game patch. A name is the one-line value, a description
+        always has a line break and keeps its colored headers."""
+        key = "commodity_crafting"
+        if key not in AppSettings.get_enabled_enhancement_categories():
+            return False
+        ini = AppSettings.get_enhancements_dir(language) / AppSettings.ENHANCEMENTS_FILES[key]
+        try:
+            lines = read_bytes_retrying(ini).splitlines()
+        except OSError:
+            return False
+        return any(b"<EM4>" in line and b"\\n" not in line for line in lines)
 
     @staticmethod
     def invalidate_enhancements_stamp(folder: Path) -> None:

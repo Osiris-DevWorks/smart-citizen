@@ -161,14 +161,14 @@ class TestATaggedName:
         assert tagged_name(kind, config) == f"<DIM>{TAG_NAMES[kind]}</DIM>"
 
     def test_a_commoditys_is_the_generators(self, gen):
-        """The one whose color the generator adds."""
+        """Plain text, as the game's objective tracker needs it."""
         config = default_config("commodities")
         for element in config.elements:
             element.enabled = True
         tag = gen._commodity_tag(
             config, crafting=True, collection=True,
             usage_keys=TAG_VALUES["commodities"]["usage"].split(gen.USAGE_INPUT_SEP))
-        assert tag.startswith("<EM4>[CF")
+        assert tag.startswith("[CF")
         shown = re.sub("</?DIM>", "", tagged_name("commodities", config))
         assert shown == gen._place_commodity_tag(TAG_NAMES["commodities"], tag, config)
 

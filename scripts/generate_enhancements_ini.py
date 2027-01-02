@@ -6941,17 +6941,19 @@ USAGE_TAG_MAX_CODES = USAGE_MAX_CODES_DEFAULT
 
 def _commodity_tag(cfg, *, crafting: bool, collection: bool,
                    usage_keys: "list[str] | None" = None) -> str:
-    """Render the commodity name tag for the applicable flags, wrapped in EM4.
+    """Render the commodity name tag for the applicable flags, as plain text.
+
+    Never give it a color: the game's objective tracker puts a commodity's
+    name in ``<EM2>``, and a color inside that one leaves ``</EM2>`` on screen.
 
     Builds the values dict from which flags apply and lets render_tag honour
     the user's config (element enabled-state, order, separator, style). An
-    item that is both crafting and collection yields e.g. ``<EM4>[CF|
-    Collection]</EM4>``; a single-flag item drops the empty flag and stays
-    ``<EM4>[CF]</EM4>`` / ``<EM4>[Collection]</EM4>``. When *usage_keys* is
-    given (the craft-usage categories this commodity feeds) and the config's
-    ``usage`` element is enabled, they render between CF and Collection, e.g.
-    ``<EM4>[CF|QDRV|SHLD|Collection]</EM4>``. Returns "" when no flag resolves
-    (e.g. the user disabled every element)."""
+    item that is both crafting and collection yields e.g. ``[CF|Collection]``;
+    a single-flag item drops the empty flag and stays ``[CF]`` /
+    ``[Collection]``. When *usage_keys* is given (the craft-usage categories
+    this commodity feeds) and the config's ``usage`` element is enabled, they
+    render between CF and Collection, e.g. ``[CF|QDRV|SHLD|Collection]``.
+    Returns "" when no flag resolves (e.g. the user disabled every element)."""
     values: dict[str, str] = {}
     if crafting:
         values["label"] = "Crafting"
@@ -6968,7 +6970,7 @@ def _commodity_tag(cfg, *, crafting: bool, collection: bool,
         # Defensive fallback when tag_builder isn't importable.
         parts = (["CF"] if crafting else []) + (["Collection"] if collection else [])
         tag_str = "[" + "|".join(parts) + "]" if parts else ""
-    return f"<EM4>{tag_str}</EM4>" if tag_str else ""
+    return tag_str
 
 
 def _place_commodity_tag(base_name: str, tag: str, cfg) -> str:
