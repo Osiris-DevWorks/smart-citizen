@@ -7,7 +7,6 @@ pyperclip>=1.8.2
 lxml>=6.1.1
 grpcio>=1.60  # the game telemetry reader (#636): builds install this file, not requirements.txt (#644)
 segno>=1.6  # the Overlay tab's tablet view QR code (#654)
-av>=14.0  # Citizen Guard's Save clip: PyAV writes the MP4 (5.0.0)
 # Safe Citizen's interdiction warning reader: Windows' own text reader (Windows.Media.Ocr)
 winrt-runtime>=3.2; sys_platform == "win32"
 winrt-Windows.Foundation>=3.2; sys_platform == "win32"
