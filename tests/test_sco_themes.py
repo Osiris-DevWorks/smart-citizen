@@ -91,6 +91,9 @@ class TestCatalogue:
         ("Corsair PYAM Exec", "DRAK_Corsair_PYAM_Exec", "Corsair PYAM Exec", "drake"),
         ("Originator", "ORIG_Originator", "Originator", "origin"),
         ("Vanduul", "VNCL_Scythe", "Vanduul", "vanduul"),
+        # Nor in Italian and Chinese, where the class still has to know the maker.
+        ("Blade Esperia", "VNCL_Blade", "Blade Esperia", "esperia"),
+        ("未来 狂怒", "MISC_Fury", "未来 狂怒", "mirai"),
         # A maker that nobody has heard of.
         ("New Ship", "NEWM_Ship", "New Ship", None), ("", "", "", None),
     ])
@@ -99,7 +102,7 @@ class TestCatalogue:
         assert (text, found and found.id) == (said, logo)
 
     def test_no_prefix_is_claimed_twice(self):
-        prefixes = [p for maker in sco_themes.MAKER_THEMES for p in maker.prefixes]
+        prefixes = [p for logo in sco_themes.MAKER_LOGOS for p in logo.prefixes]
         assert len(prefixes) == len(set(prefixes))
 
     @pytest.mark.parametrize("class_name, maker", [
@@ -107,12 +110,17 @@ class TestCatalogue:
         ("AEGS_Gladius", "aegis"), ("RSI_Constellation_Andromeda", "rsi"),
         ("XNAA_SanTokYai", "aopoa"), ("XIAN_Nox", "aopoa"), ("CNOU_Mustang_Alpha", "consolidated"),
         ("misc_prospector", "misc"), (" ORIG_400i ", "origin"),
+        # Esperia's copies of Vanduul ships.
+        ("VNCL_Blade", "esperia"), ("VNCL_Glaive", "esperia"), ("vncl_stinger", "esperia"),
     ])
     def test_maker_for_vehicle(self, class_name, maker):
         assert sco_themes.maker_for_vehicle(class_name).id == maker
 
     @pytest.mark.parametrize("class_name", ["", "BANU_Defender", "MRAI_Guardian",
-                                            "GAMA_Syulen", "GRIN_ROC", "Prospector"])
+                                            "GAMA_Syulen", "GRIN_ROC", "Prospector",
+                                            # Mirai's, not MISC's as the class says.
+                                            "MISC_Fury", "MISC_Fury_LX", "MISC_Razor_EX",
+                                            "VNCL_Scythe"])
     def test_a_maker_with_no_theme(self, class_name):
         assert sco_themes.maker_for_vehicle(class_name) is None
 

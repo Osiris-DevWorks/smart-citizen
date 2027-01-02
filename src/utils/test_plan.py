@@ -426,6 +426,13 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Follow my ship and the ship's real maker (#859)",
+        "items": [
+            "With Follow my ship on, sit in an Esperia Blade, Glaive or Stinger: the overlay turns Esperia, with Esperia's logo on the Ship tab.",
+            "Sit in a Mirai Fury or Razor with Follow my ship on: the overlay uses the Not in a ship theme, not MISC's.",
+        ],
+    },
+    {
         "title": "5.0.0: Scans read in HDR (#770)",
         "items": [
             "With Windows HDR off, open the Overlay tab: there is no HDR line beside Show result.",
