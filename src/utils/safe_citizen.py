@@ -203,8 +203,6 @@ LINES = (
     "noise_low", "noise_empty", "decoys_low", "decoys_empty",
     "hydrogen_low", "quantum_fuel_low", "boost_critical",
     "oxygen_low", "air_unbreathable", "health_low", "downed",
-    # Citizen Guard's (src/gui/citizen_guard.py), in the same voices.
-    "guard_unknown_program", "guard_power_off", "guard_settings_changed",
 )
 
 

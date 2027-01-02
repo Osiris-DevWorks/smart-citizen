@@ -1711,6 +1711,12 @@ DATAFORGE_KEEP_SUBPATHS: tuple[str, ...] = (
     "ammoparams/vehicle",
     "ammoparams/fps",
     "reputation/rewards/missionrewards_reputation",
+    # 5.0.0: what the career board missions give their faction and its guild.
+    "reputation/rewards/factionreprewardvalues",
+    "reputation/rewards/guildreprewardvalues",
+    # 5.0.0: the reputation scopes, which say which reward is the guild's and
+    # which is affinity, and which scope each rank belongs to (#822).
+    "reputation/scopes",
     "reputation/standings",
 )
 

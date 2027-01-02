@@ -64,9 +64,6 @@ def send_action(action: str, passphrase: Optional[str],
     game being away."""
     if action not in ALLOWED_ACTIONS:
         raise ValueError(f"not an action Smart Citizen sends: {action}")
-    # Citizen Guard's key check: this one is Smart Citizen's own.
-    from src.utils.citizen_guard import note_own_action
-    note_own_action(action)
     try:
         import grpc  # type: ignore[import-untyped]
     except ImportError:
