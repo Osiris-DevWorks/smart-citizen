@@ -89,6 +89,11 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: echo "tag=$(gh api "repos/${{ github.repository }}/releases/latest" --jq .tag_name)" >> "$GITHUB_OUTPUT"
 
+      - name: Note when the review starts
+        # So the next step counts only what this run posted.
+        id: start
+        run: echo "at=$(date -u +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_OUTPUT"
+
       - name: Run Claude Code Review
         uses: anthropics/claude-code-action@v1
         with:
@@ -105,13 +110,26 @@ jobs:
 
       - name: Mark the PR reviewed
         # Pipeline rule 10: no PR merges without the reviewed label. Only a
-        # review that ran to the end adds it.
+        # review that was posted adds it. The action can end green without
+        # running at all (it skips itself with "Workflow validation failed"
+        # while this file differs from main's copy), so check that this run
+        # left a comment or review on the PR before the label goes on.
         if: success()
         env:
           GH_TOKEN: ${{ github.token }}
           PR: ${{ github.event.pull_request.number }}
           SHA: ${{ github.event.pull_request.head.sha }}
+          SINCE: ${{ steps.start.outputs.at }}
+          REPO: ${{ github.repository }}
         run: |
+          mine='[.[] | select(.user.login == "claude[bot]" or .user.login == "github-actions[bot]")'
+          comments=$(gh api "repos/$REPO/issues/$PR/comments?since=$SINCE&per_page=100" --jq "$mine] | length")
+          inline=$(gh api "repos/$REPO/pulls/$PR/comments?since=$SINCE&per_page=100" --jq "$mine] | length")
+          reviews=$(gh api "repos/$REPO/pulls/$PR/reviews?per_page=100" --jq "$mine | select(.submitted_at >= \"$SINCE\")] | length")
+          if [ "$((comments + inline + reviews))" -eq 0 ]; then
+            echo "::error::No review was posted on #$PR, so the reviewed label stays off. Check the Run Claude Code Review step (a 'Workflow validation failed' skip means this file differs from main's copy)."
+            exit 1
+          fi
           gh pr edit "$PR" --repo "${{ github.repository }}" --add-label reviewed
           # A label added with this token starts no reviewed-label.yml run,
           # so post its status here.
