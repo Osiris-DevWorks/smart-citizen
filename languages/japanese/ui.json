@@ -4910,6 +4910,14 @@
       "ht": "",
       "at": "1 時間あたりの差引"
     },
+    "earnings_combine": {
+      "ht": "",
+      "at": "収入と支出をまとめる"
+    },
+    "earnings_transactions": {
+      "ht": "",
+      "at": "取引履歴"
+    },
     "earnings_net_rate": {
       "ht": "",
       "at": "1 時間 {amount}"

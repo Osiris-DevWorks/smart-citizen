@@ -4910,6 +4910,14 @@
       "ht": "",
       "at": "每小时净收益"
     },
+    "earnings_combine": {
+      "ht": "",
+      "at": "合并收入和支出"
+    },
+    "earnings_transactions": {
+      "ht": "",
+      "at": "交易记录"
+    },
     "earnings_net_rate": {
       "ht": "",
       "at": "每小时 {amount}"

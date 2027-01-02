@@ -196,6 +196,9 @@ button.act.fold[data-open="1"]::before { content: "\25be"; }
   border-radius: 8px; overflow: hidden; }
 .subtabs > button.act { min-width: 0; min-height: 42px; padding: 0 6px; border: 0; border-radius: 0; }
 .subtabs > button.act + button.act { border-left: 1px solid var(--accent); }
+/* The header that takes the place of two of them, as high as they are. */
+.label.boxed { display: grid; place-content: center; min-height: 44px; padding: 0 6px; text-align: center;
+  border: 1px solid var(--accent); border-radius: 8px; }
 /* A tick box at the end of its line. */
 label.check { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-height: 40px; }
 input[type=checkbox] { appearance: none; -webkit-appearance: none; flex: none; width: 24px; height: 24px; margin: 0;

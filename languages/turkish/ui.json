@@ -4910,6 +4910,14 @@
       "ht": "",
       "at": "Saatlik net"
     },
+    "earnings_combine": {
+      "ht": "",
+      "at": "Gelir ve gideri birleştir"
+    },
+    "earnings_transactions": {
+      "ht": "",
+      "at": "İşlemler"
+    },
     "earnings_net_rate": {
       "ht": "",
       "at": "Saatte {amount}"

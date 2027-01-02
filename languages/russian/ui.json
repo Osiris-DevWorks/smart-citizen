@@ -4674,6 +4674,14 @@
       "ht": "",
       "at": "Итого в час"
     },
+    "earnings_combine": {
+      "ht": "",
+      "at": "Объединять поступления и расходы"
+    },
+    "earnings_transactions": {
+      "ht": "",
+      "at": "Операции"
+    },
     "earnings_net_rate": {
       "ht": "",
       "at": "{amount} в час"

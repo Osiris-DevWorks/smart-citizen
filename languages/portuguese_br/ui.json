@@ -4910,6 +4910,14 @@
       "ht": "",
       "at": "Líquido por hora"
     },
+    "earnings_combine": {
+      "ht": "",
+      "at": "Combinar Receitas e Despesas"
+    },
+    "earnings_transactions": {
+      "ht": "",
+      "at": "Transações"
+    },
     "earnings_net_rate": {
       "ht": "",
       "at": "{amount} por hora"

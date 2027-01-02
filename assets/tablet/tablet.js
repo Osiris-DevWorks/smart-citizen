@@ -25,7 +25,7 @@
   const KEY_AROUND = 18;       // a key's padding, the gap between its icon and its name, and what they round up to
   const BIG_LINE = 1.12;       // how high a line of the big figures is against its letters (cockpit.css .big)
   // The labels a maker theme draws in its heading font, by their Qt names.
-  const HEADINGS = new Set(["scoTelemetryTitle", "scoTelemetryHeading", "scoCardHeading"]);
+  const HEADINGS = new Set(["scoTelemetryTitle", "scoTelemetryHeading", "scoCardHeading", "scoListHeader"]);
   // The page's own pixels: #page's padding, across and down, and from how much room for
   // it on a tab's parts stand beside each other, on a screen that lies down.
   const PAGE_ACROSS = 24;
@@ -957,6 +957,7 @@
       if (!node.wrap) names += " nowrap";
       if (node.right) names += " right";
       if (HEADINGS.has(node.name)) names += " heading";
+      if (node.name === "scoListHeader") names += " boxed";
       return el("div", { class: names, style }, node.text);
     },
     button(node, tab) {

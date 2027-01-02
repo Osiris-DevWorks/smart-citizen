@@ -4910,6 +4910,14 @@
       "ht": "",
       "at": "Netto pro Stunde"
     },
+    "earnings_combine": {
+      "ht": "",
+      "at": "Einkünfte und Ausgaben zusammenfassen"
+    },
+    "earnings_transactions": {
+      "ht": "",
+      "at": "Transaktionen"
+    },
     "earnings_net_rate": {
       "ht": "",
       "at": "{amount} pro Stunde"

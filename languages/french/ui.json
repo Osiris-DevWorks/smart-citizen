@@ -4910,6 +4910,14 @@
       "ht": "",
       "at": "Net par heure"
     },
+    "earnings_combine": {
+      "ht": "",
+      "at": "Combiner Revenus et Dépenses"
+    },
+    "earnings_transactions": {
+      "ht": "",
+      "at": "Transactions"
+    },
     "earnings_net_rate": {
       "ht": "",
       "at": "{amount} par heure"

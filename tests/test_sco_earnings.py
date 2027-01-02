@@ -153,7 +153,7 @@ def test_the_gear_opens_the_settings_over_the_button(section):
     section.resize(324, 700)
     section.show()
     section.show_earnings(STATUS_LIVE, BUSY)
-    ticks = section.net_per_hour, section.auto_start, section.track_missions
+    ticks = section.net_per_hour, section.auto_start, section.track_missions, section.combine
     assert not section.options.isVisible() and section.gear.toolTip() == "Settings"
     room = section.tree.height()
     section.gear.click()
@@ -232,6 +232,28 @@ def test_the_switch_shows_what_was_spent_and_back(section):
     assert tips == ["Bought: ADP Arms Dark Red", tr("sco.earnings_unknown_expense_tip")]
     buttons["earned"].click()
     assert rows(section) == earned
+
+
+def test_combined_they_are_one_list_without_the_switch(section):
+    section.show()
+    section.show_earnings(STATUS_LIVE, dataclasses.replace(BUSY, spending=(
+        Payout((), -66_862, EVENING - 90, kind=CARGO),)))
+    section._list_buttons["spent"].click()
+    QApplication.processEvents()
+    apart, place = rows(section), section._switch.geometry()
+    section.combine.click()
+    QApplication.processEvents()
+    assert AppSettings.get_sco_earnings_combined() is True
+    assert [pay for _name, pay, _times in rows(section)] == ["+52,500", "+96,000", "-66,862", DASH]
+    assert not section._switch.isVisible()
+    assert section._header.isVisible() and section._header.text() == "Transactions"
+    assert section._header.geometry() == place              # so the list stays where it is
+    assert section._tiles["earned"].isVisible() and section._tiles["spent"].isVisible()
+    section.refresh_options()                       # as at a start
+    assert section.combine.isChecked()
+    section.combine.click()
+    assert section._switch.isVisible() and not section._header.isVisible()
+    assert rows(section) == apart                   # the one picked before
 
 
 def test_without_the_missions_their_box_goes_and_the_income_stays(section):
@@ -695,4 +717,5 @@ def test_the_session_stays_out_of_a_backup_and_the_ticks_go_along():
     assert defaults[AppSettings.SCO_EARNINGS_AUTO_START] is False
     assert defaults[AppSettings.SCO_EARNINGS_MISSIONS] is True
     assert defaults[AppSettings.SCO_EARNINGS_NET_PER_HOUR] is False
+    assert defaults[AppSettings.SCO_EARNINGS_COMBINED] is False
     assert AppSettings.SCO_OPTION_SETTING["drawer_earnings"][1] is False

@@ -4910,6 +4910,14 @@
       "ht": "",
       "at": "시간당 순수익"
     },
+    "earnings_combine": {
+      "ht": "",
+      "at": "수입과 지출 합치기"
+    },
+    "earnings_transactions": {
+      "ht": "",
+      "at": "거래 내역"
+    },
     "earnings_net_rate": {
       "ht": "",
       "at": "시간당 {amount}"

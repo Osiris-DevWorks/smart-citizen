@@ -510,6 +510,7 @@ TEST_SECTIONS: list[dict] = [
             "Complete a mission and click Stop session straight away. The mission is still listed.",
             "Sell an item, then some cargo. Income lists both with what you got for them: Sold with the item's name, and Cargo sold.",
             "Buy an item at a kiosk and one from a stall, then click Expenses. Both are listed by name with what they cost.",
+            "Click the gear and turn on Combine Income and Expenses. Transactions takes the place of the Income and Expenses tabs, and one list shows both, newest first. Turn it off: the tabs are back.",
             "Turn off Track missions completed. The box with their number is gone, their pay is listed as Unknown income, and the total stays the same.",
             "Turn off Track missions completed, complete a mission, then turn it on again. That mission isn't listed by name.",
             "Go back to the main menu. The time stands still. Go back into the game within 30 minutes: the session goes on.",

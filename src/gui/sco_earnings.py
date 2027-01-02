@@ -6,7 +6,8 @@ play session, how much that is an hour, and what the money came from and went to
   a card with the net, the time played and its ``SessionGraph``, a tile each for
   what was earned, spent and made an hour, a box with how many missions were
   completed, everything earned or everything spent down a ``MoneyTimeline``
-  with a switch over it, and the button beside a gear that opens three settings.
+  with a switch over it, or both as one list with a header in its place, and the
+  button beside a gear that opens four settings.
 * ``EarningsKeeper`` runs the session for it. ``MainWindow`` hands it each state
   of the telemetry reader (``set_telemetry``) and says when the tab is in use
   (``set_on``); it follows the game log for missions and trades by itself. The
@@ -21,6 +22,7 @@ import logging
 import math
 import time
 from datetime import datetime
+from heapq import merge
 from pathlib import Path
 from typing import Callable, Optional
 
@@ -46,7 +48,7 @@ from src.gui.sco_scale import (
 from src.gui.sco_telemetry import (
     CAUTION_COLOR, DASH, NOMINAL_COLOR, STATUS_LIVE,
     STATUS_MESSAGES, STATUS_OFF, STATUS_WAITING, WARNING_COLOR, _PlainLabel, _repolish,
-    _secondary, duration_text, section_style,
+    _secondary, duration_text, heading_css, section_style,
 )
 from src.utils.earnings import (
     CARGO, CLAIM, ENDED, ITEM, MISSION, NONE, RATE_AFTER_S, RUNNING, WAITING, EarningsSummary,
@@ -86,6 +88,8 @@ TABLET_GRAPH = 500
 DOT_ROOM, DOT_RADIUS, ROW_GAP = 26, 5, 12
 CARD_NAME, WALLET_NAME, NET_NAME = "scoEarningsCard", "scoEarningsWallet", "scoEarningsNet"
 VALUE_NAME, SMALL_NAME = "scoEarningsValue", "scoEarningsSmall"
+# The combined list's header. The tablet boxes it by this name (tablet.js).
+HEADER_NAME = "scoListHeader"
 
 
 # The game's own sign for its credits (icon_common_currency_uec.svg, the shape its texts have
@@ -205,6 +209,9 @@ def earnings_style(colors) -> str:
         }}
         QLabel#{SMALL_NAME} {{ font-size: 11px; }}
         QPushButton#scoSubTab {{ padding: 3px 4px; }}      /* the two lists, in a narrow column */
+        QLabel#{HEADER_NAME} {{
+            border: 1px solid {colors.accent}; border-radius: 4px; {heading_css(colors)}
+        }}
     """
 
 
@@ -521,6 +528,26 @@ class MoneyTimeline(DrawerTree):
         painter.restore()
 
 
+class ListHeader(QLabel):
+    """What the combined list is, in a box as high as the *switch* it takes the place
+    of, so that the list stays where it is."""
+
+    def __init__(self, switch: QWidget, parent=None):
+        super().__init__(parent)
+        self._switch = switch
+        self.setObjectName(HEADER_NAME)
+        self.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self.hide()
+
+    def sizeHint(self) -> QSize:  # noqa: N802 (Qt's name)
+        return QSize(super().sizeHint().width(), self._switch.sizeHint().height())
+
+    minimumSizeHint = sizeHint  # noqa: N815 (Qt's name)
+
+    def set_scale(self, _scale: float) -> None:
+        self.updateGeometry()
+
+
 class NetCard(QFrame):
     """The box with the net, which says when it has another size."""
 
@@ -612,6 +639,7 @@ class EarningsSection(QWidget):
         self._switch, self._list_buttons = sub_tab_row(self, LISTS, self.show_list)
         self._list = EARNED_LIST
         self._list_buttons[EARNED_LIST].setChecked(True)
+        self._header = ListHeader(self._switch)
 
         controls = QWidget()
         rows = StripBox(controls)
@@ -622,14 +650,15 @@ class EarningsSection(QWidget):
         rows.addLayout(tiles)
         rows.addWidget(self._missions)
         rows.addWidget(self._switch)
+        rows.addWidget(self._header)
 
         self.tree = MoneyTimeline()
         # The gear's, the shortest name first (as they are in English).
         self.options = Card(ruled=True)
         self.options.hide()
         self._lies = False                  # in landscape
-        self._ticks = self.net_per_hour, self.auto_start, self.track_missions = [
-            EndTick() for _place in range(3)]
+        self._ticks = (self.net_per_hour, self.auto_start, self.track_missions,
+                       self.combine) = [EndTick() for _place in range(4)]
         for tick in self._ticks:
             self.options.box.addWidget(tick)
         self.auto_start.toggled.connect(
@@ -638,6 +667,7 @@ class EarningsSection(QWidget):
             lambda on: self._save_option(AppSettings.set_sco_earnings_missions, on))
         self.net_per_hour.toggled.connect(
             lambda on: self._save_option(AppSettings.set_sco_earnings_net_per_hour, on))
+        self.combine.toggled.connect(self._on_combine)
         self.button = main_button()
         self.button.clicked.connect(self._on_pressed)
         self.gear = GearButton()
@@ -651,7 +681,7 @@ class EarningsSection(QWidget):
         layout.addWidget(self._panes, 1)
         layout.addWidget(self.options)
         layout.addLayout(self._button_line)
-        place_on_tablet(AT_MAIN, self._missions, self._switch)
+        place_on_tablet(AT_MAIN, self._missions, self._switch, self._header)
         place_on_tablet(AT_SIDE, self.options)
         place_on_tablet(AT_FOOT, self._button_line)
         self.tree.setFocusPolicy(Qt.FocusPolicy.NoFocus)        # #523
@@ -675,7 +705,8 @@ class EarningsSection(QWidget):
         tiles = self._tiles.values()
         return Strip(self, Columns(self, [
             session, (middle, [*tiles, self.options, None, self._button_line]),
-            (None, [self._missions, self._switch, self.tree])], growing=[self._card, self.tree],
+            (None, [self._missions, self._switch, self._header, self.tree])],
+            growing=[self._card, self.tree],
             shells=[self._panes, self._panes.side], squeezes=[
                 Squeeze(self._lay_tiles_low,
                         lambda: len(TILES) * (sum(TILE_EDGES) - sum(LOW_TILE_EDGES))),
@@ -847,14 +878,23 @@ class EarningsSection(QWidget):
         self._missions.setVisible(self.track_missions.isChecked())
         self._count.setText(
             money(self._summary.missions if self._summary.state != NONE else None))
+        combined = self.combine.isChecked()
+        self._switch.setVisible(not combined)
+        self._header.setVisible(combined)
         named = [(payout, payout_name(payout, self.item_name))
-                 for payout in (self._summary.payouts if self._list == EARNED_LIST
+                 for payout in (self._both() if combined
+                                else self._summary.payouts if self._list == EARNED_LIST
                                 else self._summary.spending)]
         # Asked five times a second: a list drawn anew each time would never let
         # itself be scrolled.
         if named != self._shown_payouts:
             self._shown_payouts = named
             self.tree.show_payouts(named)
+
+    def _both(self) -> list:
+        """What came in and what was spent as one list, the newest first like each of them."""
+        return list(merge(self._summary.payouts, self._summary.spending,
+                          key=lambda payout: payout.at, reverse=True))
 
     # -- what the player does -------------------------------------------------
 
@@ -866,11 +906,16 @@ class EarningsSection(QWidget):
         self._draw()
         self.options_changed.emit()
 
+    def _on_combine(self, on: bool) -> None:
+        self._save_option(AppSettings.set_sco_earnings_combined, on)
+        self.tree.scrollToTop()             # another list, as with the switch
+
     def refresh_options(self) -> None:
         """The settings as they are saved."""
         for tick, on in ((self.auto_start, AppSettings.get_sco_earnings_auto_start()),
                          (self.track_missions, AppSettings.get_sco_earnings_missions()),
-                         (self.net_per_hour, AppSettings.get_sco_earnings_net_per_hour())):
+                         (self.net_per_hour, AppSettings.get_sco_earnings_net_per_hour()),
+                         (self.combine, AppSettings.get_sco_earnings_combined())):
             tick.blockSignals(True)
             tick.setChecked(on)
             tick.blockSignals(False)
@@ -899,6 +944,8 @@ class EarningsSection(QWidget):
         self.auto_start.setText(tr("sco.earnings_auto_start"))
         self.track_missions.setText(tr("sco.earnings_track_missions"))
         self.net_per_hour.setText(tr("sco.earnings_net_per_hour"))
+        self.combine.setText(tr("sco.earnings_combine"))
+        self._header.setText(tr("sco.earnings_transactions"))
         self.gear.setToolTip(tr("overlay.drawer_settings"))
         self.gear.setAccessibleName(tr("overlay.drawer_settings"))
         self._shown_payouts = None              # an unnamed one is worded anew

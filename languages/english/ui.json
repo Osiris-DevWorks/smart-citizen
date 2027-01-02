@@ -4674,6 +4674,14 @@
       "ht": "Net per hour",
       "at": ""
     },
+    "earnings_combine": {
+      "ht": "Combine Income and Expenses",
+      "at": ""
+    },
+    "earnings_transactions": {
+      "ht": "Transactions",
+      "at": ""
+    },
     "earnings_net_rate": {
       "ht": "{amount} per hour",
       "at": ""

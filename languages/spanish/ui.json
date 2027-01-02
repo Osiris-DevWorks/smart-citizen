@@ -4910,6 +4910,14 @@
       "ht": "",
       "at": "Neto por hora"
     },
+    "earnings_combine": {
+      "ht": "",
+      "at": "Combinar Ingresos y Gastos"
+    },
+    "earnings_transactions": {
+      "ht": "",
+      "at": "Transacciones"
+    },
     "earnings_net_rate": {
       "ht": "",
       "at": "{amount} por hora"

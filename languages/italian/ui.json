@@ -4910,6 +4910,14 @@
       "ht": "",
       "at": "Netto all'ora"
     },
+    "earnings_combine": {
+      "ht": "",
+      "at": "Unisci Entrate e Uscite"
+    },
+    "earnings_transactions": {
+      "ht": "",
+      "at": "Transazioni"
+    },
     "earnings_net_rate": {
       "ht": "",
       "at": "{amount} all'ora"
