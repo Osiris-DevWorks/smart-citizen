@@ -466,6 +466,11 @@ def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
     height, ground = _height(instruments, 6), _height(instruments, 7)
     if height is None and ground is not None and ground > STATION_GROUND_M:
         ground = None
+    landed = flight_state.bool_at(1) if flight_state else None
+    if landed and ground is not None:
+        # In the air it is measured from the bottom of the ship, and from somewhere up in it
+        # once it stands: 0.5 m became 3.7 for an M80, and a Constellation read 13.95.
+        ground = 0.0
     decoys = noise = None
     if weapons is not None:
         for counter in weapons.msgs(5):
@@ -491,7 +496,7 @@ def decode_ship(state: Message, weapons: Optional[Message] = None) -> ShipState:
         boost_critical=boost.bool_at(4) if boost else None,
         lights=tuple((name, _LIGHT_STATES.get(lights.int_at(number), LIGHT_OFF))
                      for number, name in enumerate(ANNUNCIATORS, 1)) if lights else (),
-        landed=flight_state.bool_at(1) if flight_state else None,
+        landed=landed,
         gear=_deployment(flight_state, 2),
         lights_on=state.bool_at(5),
         doors_locked=(doors.int_at(2) == 2 if doors and doors.int_at(2) else None),

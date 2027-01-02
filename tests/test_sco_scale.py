@@ -19,19 +19,23 @@ import types
 from pathlib import Path
 
 import pytest
+from PyQt6 import sip
 from PyQt6.QtCore import QDateTime, QEvent, QObject, QPoint, QRect, QSize, Qt
 from PyQt6.QtGui import QColor
+from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import (
-    QApplication, QBoxLayout, QCheckBox, QFrame, QHBoxLayout, QLabel, QLayout, QLineEdit,
-    QListWidgetItem, QPushButton, QScrollArea, QSizePolicy, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QAbstractItemView, QApplication, QBoxLayout, QCheckBox, QComboBox, QFrame, QHBoxLayout,
+    QLabel, QLayout, QLineEdit, QListView, QListWidget, QListWidgetItem, QPushButton,
+    QScrollArea, QSizePolicy, QTreeWidget, QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
 from src.gui import sco_scale as ss
 from src.gui import sco_telemetry as gt
 from src.gui.overlay_tab import OverlayTab
+from src.gui.sco_cards import lay_low
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE, DETACHED_MIN_SIZE
-from src.gui.sco_order import TICK_HEIGHT, StepSlider
+from src.gui.sco_slots import TICK_HEIGHT, StepSlider
 from src.gui.sco_overlay import (
     CRAFTING_CRAFT, CRAFTING_MODES, SECTION_ICONS, BlueprintDrawer, OverlayColors, ScoOverlay,
 )
@@ -39,7 +43,7 @@ from src.gui.sco_tablet import Snapshot, TabletView, page_files
 from src.utils import uex_commodities as uc
 from src.utils import uex_shops as us
 from src.utils.blueprint_meta import BlueprintItem
-from src.utils.mining_catalog import CraftingIndex, MineralInfo
+from src.utils.mining_catalog import GEMS, CraftingIndex, MineralInfo
 from src.utils.mining_signatures import ORE_SIGNATURES
 from src.utils.sc_telemetry import ANNUNCIATORS, LIGHT_NOMINAL, POWER_SYSTEMS, TelemetrySnapshot
 from src.utils.sco_scale import (
@@ -57,7 +61,7 @@ TABLET_PAGE = Path(__file__).resolve().parents[1] / "assets" / "tablet"
 TELEMETRY = ("ship", "player", "info")
 # The tabs of labels, lists and buttons, and those of them that a tablet has.
 WIDGET_TABS = [name for name in SECTION_ICONS if name not in PAGES]
-ON_A_TABLET = ("minerals", "crafting", "finder", "commodity", "info")
+ON_A_TABLET = ("minerals", "crafting", "finder", "commodity", "earnings", "info")
 
 
 # -- the sums ----------------------------------------------------------------------
@@ -207,6 +211,21 @@ def test_the_page_works_a_tab_out_as_the_app_does(fit):
     assert fit.engine.evaluate("Fit.LARGEST").toNumber() == LARGEST_SCALE
 
 
+def test_the_page_deals_a_lists_rows_out_in_order(fit):
+    """With a heading (#682) kept by the rows it is for, as in a wide window."""
+    def dealt(names, columns):
+        rows = [{"name": name, **({"folds": True, "open": name != "SHUT"}
+                                  if name.isupper() else {})} for name in names]
+        return [[row["name"] for row in part] for part in fit("dealRows", rows, columns)]
+
+    assert dealt("abcdefg", 3) == [list("abc"), list("def"), ["g"]]
+    assert dealt("AabBcde", 2) == [list("Aab"), list("Bcde")]
+    assert dealt(["A", "a", "b", "SHUT", "c", "d", "e"], 2) == [["A", "a", "b", "SHUT"],
+                                                                ["c", "d", "e"]]
+    assert dealt("AabBcdef", 2) == [list("AabB"), list("cdef")]
+    assert dealt("ab", 5) == [["a"], ["b"], [], [], []]
+
+
 def test_the_page_cuts_a_long_list_without_trying_every_way_either(fit):
     rng = random.Random(6)
     heights = [rng.randint(20, 260) for _ in range(400)]
@@ -223,9 +242,6 @@ def test_a_list_on_a_phone_or_a_tablet_keeps_its_size_and_a_monitor_draws_it_lar
         assert fit("listZoom", width, height) == 1
     assert fit("listZoom", 2560, 1440) == fit("listZoom", 1440, 2560) > 1.5
     assert fit("listZoom", 370, 9000) <= 370 / 360      # never wider than a phone needs
-    assert [fit("listColumns", rows, 13, 1252, 400, 16) for rows in (5, 14, 33, 500)] == [
-        1, 2, 3, 3]
-    assert fit("listColumns", 500, 13, 390, 400, 16) == 1
 
 
 # -- the pieces --------------------------------------------------------------------
@@ -240,9 +256,12 @@ def _laid_out(widget, width, height):
 def _blocks(heights):
     blocks = ss.Blocks()
     for height in heights:
-        label = QLabel("reading")
+        block, label = QWidget(), QLabel("reading")
+        layout = QVBoxLayout(block)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.addWidget(label)
         label.setFixedHeight(height)
-        blocks.add_block().addWidget(label)
+        blocks.add_block(block)
     blocks.sync_shown()
     return blocks
 
@@ -434,16 +453,20 @@ def test_a_name_too_long_for_a_column_does_not_send_the_list_round(qapp, monkeyp
 
 def test_what_opens_has_an_arrow_as_large_as_its_text(qapp):
     button = ss.ArrowButton(True)
-    assert button.arrowType() == Qt.ArrowType.DownArrow and button.icon().isNull()
+
+    def arrow():
+        return button.icon().pixmap(button.iconSize()).toImage()
+
+    opened = arrow()
     button.set_open(False)
-    assert button.arrowType() == Qt.ArrowType.RightArrow
+    closed = arrow()
+    assert button.iconSize().width() == ss.ARROW_ROOM and opened != closed
     button.setProperty("scoScale", 2.0)
     button.set_scale(2.0)
-    assert button.arrowType() == Qt.ArrowType.NoArrow
-    assert button.iconSize().width() == 2 * ss.ARROW_ROOM and not button.icon().isNull()
+    assert button.iconSize().width() == 2 * ss.ARROW_ROOM
     button.setProperty("scoScale", 1.0)
     button.set_open(True)
-    assert button.arrowType() == Qt.ArrowType.DownArrow and button.icon().isNull()
+    assert button.iconSize().width() == ss.ARROW_ROOM and arrow() == opened
     button.deleteLater()
 
 
@@ -463,6 +486,27 @@ def test_set_sizes_and_layouts_grow_and_come_back(qapp):
     margins = row.contentsMargins()
     assert (light.width(), light.height()) == (12, 12) and row.spacing() == 3
     assert (margins.left(), margins.top(), margins.right(), margins.bottom()) == (4, 5, 6, 7)
+    page.deleteLater()
+
+
+def test_a_drop_downs_own_list_is_laid_out_on_linux_too(qapp, monkeypatch):
+    """PyQt there refuses a protected call on a list that Qt made, and the reviews run there."""
+    asked = []
+
+    def as_on_linux(view):
+        if not sip.ispycreated(view):
+            raise RuntimeError("no access to protected functions")
+        asked.append(view)
+
+    for kind in (QAbstractItemView, QListView, QListWidget):       # each has one of its own
+        monkeypatch.setattr(kind, "scheduleDelayedItemsLayout", as_on_linux)
+    page = QWidget()
+    combo, mine = QComboBox(page), QListWidget(page)
+    assert not sip.ispycreated(combo.view())
+    for lay_out in (lambda: ss.scale_widgets(page, 2.0), lambda: lay_low(page, True)):
+        asked.clear()
+        lay_out()
+        assert asked == [mine]
     page.deleteLater()
 
 
@@ -508,7 +552,7 @@ class _ReadingsWindow(QWidget):
         self.area.setHorizontalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
         self.area.setWidget(self.blocks)
         for reading in readings:
-            self.blocks.add_block().addWidget(_Reading(reading))
+            self.blocks.add_block(_Reading(reading))
         self.fit = ss.PageFit(self, self._frame, page, self._drew)
         self.fit.set_on(True)
 
@@ -673,7 +717,7 @@ def test_a_row_of_a_list_in_columns_takes_its_whole_cell(qapp):
     _laid_out(rows, 900, 300)
     assert rows.columns == 3
     wide = {rows.visualItemRect(rows.item(i)).width() for i in range(60)}
-    assert wide == {rows.gridSize().width()}
+    assert wide == {rows.cell}
     rows.deleteLater()
 
 
@@ -706,8 +750,8 @@ def _fill(drawer):
     names = [f"Item {i:03}" for i in range(150)]
     drawer.set_items({name: BlueprintItem(name, frozenset({"Haul"}), "Cooler") for name in names},
                      set(names[::5]))
-    minerals = {ore.title(): MineralInfo(ore.title(), "", ("Aaron Halo", "Yela"))
-                for ore in sorted(ORE_SIGNATURES)}
+    names = sorted(ore.title() for ore in ORE_SIGNATURES) + sorted(set().union(*GEMS.values()))
+    minerals = {name: MineralInfo(name, "", ("Aaron Halo", "Yela")) for name in names}
     drawer.set_catalog(minerals, CraftingIndex(
         {"gold": {"names": ["Gold"], "items": [["Cooler", name] for name in names[:40]]}}))
     terminals = [{"id": t, "is_available_live": 1, "name": f"Shop {t} - Town {t}",
@@ -923,7 +967,8 @@ def test_a_list_runs_on_in_columns_and_its_controls_go_beside_it(drawer):
     minerals = _undock(drawer, "minerals", *wide)
     trees = drawer._mineral_columns.trees
     assert drawer._mineral_columns.columns > 1
-    assert sum(tree.topLevelItemCount() for tree in trees) == len(ORE_SIGNATURES) + 1
+    # Under three headings, one of the gems twice, with salvage.
+    assert sum(tree.topLevelItemCount() for tree in trees) == len(ORE_SIGNATURES) + 10 + 4
     minerals.resize(*tall)
     _pump()
     assert drawer._mineral_columns.columns == 1
@@ -947,6 +992,7 @@ def test_an_ore_in_the_second_column_is_watched_as_in_the_first(drawer):
     drawer.watched_changed.connect(lambda ores: heard.append(set(ores)))
     second = drawer._mineral_columns.trees[1]
     row = second.topLevelItem(0)
+    assert row.text(0).lower() in ORE_SIGNATURES
     row.setCheckState(1, Qt.CheckState.Checked)
     ore = row.text(0).lower()
     assert heard == [{ore}]
@@ -955,6 +1001,95 @@ def test_an_ore_in_the_second_column_is_watched_as_in_the_first(drawer):
               for i in range(tree.topLevelItemCount())
               if tree.topLevelItem(i).checkState(1) == Qt.CheckState.Checked]
     assert ticked == [ore.title()]
+
+
+def _in_columns(drawer):
+    """The names that show in each of the Minerals tab's columns."""
+    return [[tree.topLevelItem(i).text(0) for i in range(tree.topLevelItemCount())
+             if not tree.topLevelItem(i).isHidden()]
+            for tree in drawer._mineral_columns.trees if not tree.isHidden()]
+
+
+def test_a_heading_folds_its_minerals_in_every_column(drawer):
+    drawer.set_scale_with_window(True)
+    window = _undock(drawer, "minerals", 1900, 700)
+    before, scale = _in_columns(drawer), window.scale
+    assert len(before) > 1 and before[0][0] == "Ship Mineable"
+    assert before[1][0].lower() in ORE_SIGNATURES           # its rows run on into the next one
+    # A few are left open: the closed list is dealt out as if they were not.
+    tree = drawer._mineral_columns.trees[1]
+    left_open = before[1][:5]
+    for i in range(5):
+        tree.topLevelItem(i).setExpanded(True)
+
+    def click(name):
+        for tree in drawer._mineral_columns.trees:
+            for row in tree.findItems(name, Qt.MatchFlag.MatchExactly):
+                QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton,
+                                 pos=tree.visualItemRect(row).center())
+                _pump()
+                return
+
+    click("Ship Mineable")
+    after = [name for column in _in_columns(drawer) for name in column]
+    assert after[:3] == ["Ship Mineable", "ROC/GEO Mineable", "Beradon"]
+    assert len(after) == 14 and window.scale == scale       # the text stays its size
+    click("Ship Mineable")
+    assert _in_columns(drawer) == before
+    rows = [tree.topLevelItem(i) for tree in drawer._mineral_columns.trees
+            for i in range(tree.topLevelItemCount())]
+    assert [row.text(0) for row in rows if row.isExpanded()] == left_open
+    # A small group leaves enough for as many columns, and takes no room in them.
+    click("ROC/GEO Mineable")
+    after = _in_columns(drawer)
+    names = [name for column in before for name in column]
+    start = names.index("Beradon")
+    assert [name for column in after for name in column] == names[:start] + names[start + 4:]
+    assert len(after) == len(before)
+    assert max(map(len, after)) == -(-(len(names) - 4) // len(after))
+
+
+def test_a_heading_is_not_left_at_the_foot_of_a_column(qapp):
+    """It goes with the rows it is for where the next column has room for it."""
+    def dealt(names, most):
+        columns = ss.TreeColumns(QTreeWidget)
+        columns._wanted = lambda: most
+        for name in names:
+            row = QTreeWidgetItem([name])
+            if name.isupper():
+                ss.set_heading(row, not name.startswith("SHUT"))
+            columns.tree.addTopLevelItem(row)
+        columns.spread()
+        return [[tree.topLevelItem(i).text(0) for i in range(tree.topLevelItemCount())]
+                for tree in columns.trees]
+
+    assert dealt(["A", "a", "b", "B", "c", "d", "e"], 2) == [["A", "a", "b"],
+                                                             ["B", "c", "d", "e"]]
+    # A folded one has nothing after it, and a full column takes no more.
+    assert dealt(["A", "a", "b", "SHUT", "c", "d", "e"], 2) == [["A", "a", "b", "SHUT"],
+                                                                ["c", "d", "e"]]
+    assert dealt(["A", "a", "b", "B", "c", "d", "e", "f"], 2) == [["A", "a", "b", "B"],
+                                                                  ["c", "d", "e", "f"]]
+
+
+def test_a_heading_has_a_larger_arrow_beside_larger_text(drawer):
+    drawer.set_scale_with_window(True)
+    window = _undock(drawer, "minerals", 1900, 700)
+    assert window.scale > 1
+    tree, image = drawer._mineral_tree, drawer._mineral_tree.viewport().grab().toImage()
+    step = tree.indentation()
+    assert step > 20 and tree.columnWidth(2) == step        # the margin grows as it does
+
+    def arrow(row, left):
+        rect = tree.visualItemRect(tree.topLevelItem(row))
+        return {(x, y - rect.top()) for y in range(rect.top(), rect.bottom() + 1)
+                for x in range(step) if image.pixelColor(left + x, y).alpha() > 100}
+
+    assert tree.topLevelItem(0).text(0) == "Ship Mineable"
+    opened, closed = arrow(0, 0), arrow(1, step)            # the mineral's a step in
+    assert len(closed) > 20 and opened != closed
+    assert abs(len(opened) - len(closed)) < len(closed) / 4
+    assert not arrow(1, 0)
 
 
 def test_an_item_left_open_stays_open_in_its_column(drawer):
@@ -1013,7 +1148,7 @@ def test_minerals_all_show_after_full_screen_too(drawer):
     drawer.set_scale_with_window(True)
     window = _undock(drawer, "minerals")
     bar, larger = drawer._mineral_tree.verticalScrollBar(), 0
-    for height in range(420, 900, 24):
+    for height in range(420, 1100, 34):
         window.resize(400, height)
         _pump()
         window.set_full_screen(True)
@@ -1118,12 +1253,13 @@ def test_a_new_theme_looks_the_same_as_one_that_was_there_first(drawer):
 
 
 def test_the_arrows_take_a_new_themes_color(drawer):
-    """They are pictures at any size but the drawer's: a dark theme's stayed
-    on a light panel, where it can hardly be seen."""
+    """They are pictures: a dark theme's stayed on a light panel, where it can
+    hardly be seen."""
     drawer.set_crafting_mode(CRAFTING_CRAFT)
     drawer.set_scale_with_window(True)
     window = _undock(drawer, "crafting", 1500, 900)
-    arrow = drawer._order._summary_toggle
+    arrow = ss.ArrowButton(True, drawer._order)
+    arrow.show()
 
     def color():
         image = arrow.icon().pixmap(arrow.iconSize()).toImage()
@@ -1133,14 +1269,14 @@ def test_the_arrows_take_a_new_themes_color(drawer):
     dark = color()
     drawer.apply_colors(OverlayColors.for_theme("light"))
     _pump()
-    light, text = color(), QColor(OverlayColors.for_theme("light").text)
-    assert window.scale > 1 and dark.lightness() - light.lightness() > 100
-    assert abs(light.lightness() - text.lightness()) < 6
+    light, theme = color(), QColor(OverlayColors.for_theme("light").secondary)
+    assert window.scale > 1 and dark.lightness() - light.lightness() > 50
+    assert abs(light.lightness() - theme.lightness()) < 6
 
 
 def test_the_readings_open_as_large_as_their_tab(drawer):
     """And no taller than its window, also where the tab is larger than that,
-    down to the size they have in the drawer."""
+    down to the size they have in the drawer. Over the gear, which is at the bottom."""
     drawer.open_section("ship")
     _pump()
     drawer.ship.open_picker()
@@ -1153,8 +1289,8 @@ def test_the_readings_open_as_large_as_their_tab(drawer):
     scale = min(window.scale, window_scale(1900, 1060))
     assert popup.width() == scaled_px(size.width(), scale) > size.width()
     assert popup.tree.font().pointSizeF() > 1.3 * window.font().pointSizeF()
-    bottom = drawer.ship._gear.mapTo(window, drawer.ship._gear.rect().bottomRight()).y()
-    assert bottom + 2 + popup.height() <= window.height()
+    gear = drawer.ship._gear.mapToGlobal(drawer.ship._gear.rect().topRight())
+    assert window.y() <= popup.y() == gear.y() - 2 - popup.height()
     popup.hide()
     drawer.attach_section("ship")
     drawer.open_section("ship")
@@ -1215,9 +1351,13 @@ def test_a_tablet_is_told_where_the_blocks_and_the_controls_are(drawer):
     numbers, more = ([number for _start, number in node["blocks"]]
                      for node in (without, blocks_of("info")))
     assert set(numbers) < set(more) and more == sorted(more) and len(more) == len(numbers) + 1
-    first, middle, last = blocks_of("commodity")["panes"]
-    kids = blocks_of("commodity")["kids"]
-    assert kids[first]["t"] == "edit" and kids[middle]["t"] == "tree" and last == middle + 1
+    # What goes where on it, in the drawer's order: what looks through the list, what the
+    # tab is told, the list itself, and at its end what can be done.
+    places = [(kid.get("at"), kid["t"]) for kid in blocks_of("commodity")["kids"]]
+    assert places[:2] == [("bar", "row"), ("bar", "edit")] and ("side", "card") in places
+    assert ("main", "tree") in places and places[-1] == ("foot", "button")
+    assert [place for place, _kind in places] == sorted(
+        (place for place, _kind in places), key=["bar", "side", "main", "foot"].index)
 
 
 def test_a_tablet_is_told_whether_to_scale(drawer):
@@ -1255,16 +1395,15 @@ def test_the_page_counts_on_the_sizes_its_style_sheet_gives():
         return int(value)
 
     across, down = number("PAGE_ACROSS") // 2, number("PAGE_DOWN") // 2
-    assert _rule(css, ".fit #page") == f"padding: {down}px {across}px;"
+    assert f"padding: {down}px {across}px;" in _rule(css, "#page")
     [size] = re.findall(r"const SIZE = \{(.*?)\};", script, re.DOTALL)
-    _column, gap, between = (int(value) for value in re.fullmatch(
+    column, gap, between = (int(value) for value in re.fullmatch(
         r"\s*column: (\d+), gap: (\d+), between: (\d+), across: PAGE_ACROSS, down: PAGE_DOWN\s*",
         size).groups())
     assert f"gap: {between}px;" in _rule(css, ".fitcols")
     assert f"gap: {gap}px;" in _rule(css, ".fitcol")
-    panes = _rule(css, ".panes")
-    assert f"{number('LIST_COLUMN')}px minmax(0, 1fr); gap: {number('PANES_BETWEEN')}px;" in panes
-    assert f"gap: {number('LIST_BETWEEN')}px;" in _rule(css, ".listcols")
+    [scale] = re.findall(r"const SCALE = ([\d.]+);", script)
+    assert column == pytest.approx(ss.BLOCK_WIDTH * float(scale), abs=2)
 
 
 # -- the option ----------------------------------------------------------------------

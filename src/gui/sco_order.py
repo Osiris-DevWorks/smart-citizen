@@ -12,8 +12,8 @@ Modelled on the RK site's Crafting Central. From the top:
   its count, so each item is one line;
 - one card per line: its count with - and +, a mark when its blueprint is
   not owned yet, and a collapsible body with each crafting slot's material
-  and amount, a quality slider, the stat bonuses that quality gives, and
-  for a "2 of these 3" pick the slots it uses.
+  and amount, a quality slider, the stats that quality changes, and for a
+  "2 of these 3" pick the slots it uses (``sco_slots.py``).
 
 The maths is ``src/utils/crafting_order.py``; the data comes from
 ``crafting_index.json`` (``mining_catalog.CraftingIndex``). The order is
@@ -28,11 +28,8 @@ import logging
 from typing import Callable, Optional
 
 from PyQt6.QtCore import Qt, QTimer, pyqtSignal
-from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import (
     QApplication,
-    QCheckBox,
-    QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -41,23 +38,26 @@ from PyQt6.QtWidgets import (
     QPushButton,
     QScrollArea,
     QSizePolicy,
-    QSlider,
-    QStyle,
-    QStyleOptionSlider,
     QTreeWidgetItem,
     QVBoxLayout,
     QWidget,
 )
 
+from src.gui.sco_cards import (
+    AT_FOOT, BARE, CARD_GAP, CARD_SIDE, LINE, CardBox, CardCombo, CardPage, EndTick, FoldHeading,
+    RowDelegate, card_heading, main_button, place_on_tablet,
+)
 from src.gui.sco_scale import (
-    ArrowButton, DrawerTree, Panes, keep_sizes, scale_of, scale_widgets,
+    ArrowButton, DrawerTree, Panes, StripBox, keep_sizes, scale_of, scale_widgets,
+)
+from src.gui.sco_slots import (
+    CountLabel, QualityLabel, SignButton, Slot, SlotsPane, Stat, StatLines, StepSlider, Total,
 )
 from src.utils import crafting_order as co
 from src.utils.i18n import tr
 from src.utils.mining_catalog import CraftingIndex, MineralInfo, is_unknown_material, ore_key
-from src.utils.ore_qualities import QUALITY_TABLE_SOURCE, tier_of
+from src.utils.ore_qualities import ALWAYS_STEPS, QUALITY_TABLE_SOURCE, tier_of
 from src.utils.owned_items import normalize_item_name
-from src.utils.sco_scale import scaled_px
 from src.utils.settings import AppSettings
 from src.gui.wrap_layout import WrapLayout
 
@@ -69,13 +69,7 @@ CLEAR_CONFIRM_MS = 3000
 # Copy and Save say Copied / Saved for this long. Their timers are the
 # section's children, so a section deleted meanwhile never hears from them.
 DONE_SHOWN_MS = 2000
-# How tall a quality slider's tier ticks are.
-TICK_HEIGHT = 4
 logger = logging.getLogger(__name__)
-
-# Bonus colours: better, worse (neutral takes the panel's secondary colour).
-BONUS_UP = "#5CFF8A"
-BONUS_DOWN = "#FF7A7A"
 
 
 def _owned_key(name: str) -> str:
@@ -89,8 +83,9 @@ def _no_focus(*widgets: QWidget) -> None:
         widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
 
 
-def _button(text: str = "", tooltip: str = "", slot: Optional[Callable] = None) -> QPushButton:
-    btn = QPushButton(text)
+def _button(text: str = "", tooltip: str = "", slot: Optional[Callable] = None,
+            kind: type = QPushButton) -> QPushButton:
+    btn = kind(text)
     btn.setCursor(Qt.CursorShape.PointingHandCursor)
     btn.setToolTip(tooltip)
     _no_focus(btn)
@@ -105,61 +100,6 @@ def _wrapped(text: str = "", secondary: bool = False) -> QLabel:
     if secondary:
         label.setProperty("role", "secondary")
     return label
-
-
-class StepSlider(QSlider):
-    """A quality slider that marks the qualities its material comes at with
-    a tick under the groove (only those can be picked, see
-    ``crafting_order.clamp_quality``)."""
-
-    def __init__(self, parent=None):
-        super().__init__(Qt.Orientation.Horizontal, parent)
-        self._steps: tuple[int, ...] = ()
-        self._tick = TICK_HEIGHT
-
-    def set_steps(self, steps) -> None:
-        self._steps = tuple(steps)
-        self.setMinimumHeight(self.sizeHint().height() + (self._tick if self._steps else 0))
-        self.update()
-
-    def set_scale(self, scale: float) -> None:
-        """Ticks as tall as the page they are on is drawn (``sco_scale``)."""
-        self._tick = scaled_px(TICK_HEIGHT, scale)
-        self.set_steps(self._steps)
-
-    def steps(self) -> tuple[int, ...]:
-        return self._steps
-
-    def paintEvent(self, event):  # noqa: N802 (Qt's name)
-        super().paintEvent(event)
-        if not self._steps:
-            return
-        try:
-            opt = QStyleOptionSlider()
-            self.initStyleOption(opt)
-            style = self.style()
-            groove = style.subControlRect(
-                QStyle.ComplexControl.CC_Slider, opt, QStyle.SubControl.SC_SliderGroove, self
-            )
-            handle = style.subControlRect(
-                QStyle.ComplexControl.CC_Slider, opt, QStyle.SubControl.SC_SliderHandle, self
-            )
-            span = max(1, groove.width() - handle.width())
-            painter = QPainter(self)
-            painter.setPen(self.palette().color(self.foregroundRole()))
-            bottom = self.height() - 1
-            for value in self._steps:
-                if not self.minimum() <= value <= self.maximum():
-                    continue
-                x = (
-                    groove.x()
-                    + handle.width() // 2
-                    + QStyle.sliderPositionFromValue(self.minimum(), self.maximum(), value, span)
-                )
-                painter.drawLine(x, bottom - self._tick + 1, x, bottom)
-            painter.end()
-        except Exception as exc:  # a Qt override: an exception here ends the app
-            logger.warning(f"Could not draw the quality ticks: {exc}")
 
 
 class OrderLineCard(QFrame):
@@ -184,12 +124,12 @@ class OrderLineCard(QFrame):
         self._name = _wrapped()
         self._name.setToolTip(bp.get("c", ""))
         self._owned = _wrapped(secondary=True)
-        self._count = QLabel()
-        self._count.setAlignment(Qt.AlignmentFlag.AlignCenter)
+        self._count = CountLabel()
         keep_sizes(self._count, min_width=26)
-        minus = _button("−", tr("sco.order_less"), lambda: self._step(-1))
-        plus = _button("+", tr("sco.order_more"), lambda: self._step(1))
-        remove = _button("✕", tr("sco.order_remove"), lambda: self.removed.emit(self.line.key))
+        minus = _button("−", tr("sco.order_less"), lambda: self._step(-1), SignButton)
+        plus = _button("+", tr("sco.order_more"), lambda: self._step(1), SignButton)
+        remove = _button("✕", tr("sco.order_remove"), lambda: self.removed.emit(self.line.key),
+                         SignButton)
         for btn in (minus, plus, remove):
             keep_sizes(btn, width=24)
         _no_focus(self._toggle)
@@ -202,85 +142,76 @@ class OrderLineCard(QFrame):
         head.setContentsMargins(0, 0, 0, 0)
         head.addWidget(self._toggle, 0, Qt.AlignmentFlag.AlignTop)
         head.addLayout(names, 1)
+        # In a row of their own, so that the count is in the middle beside its buttons.
+        counting = QHBoxLayout()
         for widget in (minus, self._count, plus, remove):
-            head.addWidget(widget, 0, Qt.AlignmentFlag.AlignTop)
+            counting.addWidget(widget)
+        head.addLayout(counting)
+        head.setAlignment(counting, Qt.AlignmentFlag.AlignTop)
 
-        self._body = QWidget()
-        body = QVBoxLayout(self._body)
-        body.setContentsMargins(18, 2, 0, 2)
-        body.setSpacing(2)
-        self._slot_widgets: list[dict] = []
+        self._body = SlotsPane()
+        body = self._body.slots
+        body.setContentsMargins(18, 3, 0, 2)
+        self._slots: list[Slot] = []
         shown_picks: set[int] = set()
         for i, slot in enumerate(bp["s"]):
             g = slot.get("g")
             if g is not None and g not in shown_picks:
                 shown_picks.add(g)
                 pick = (bp.get("p") or [{}])[g] if g < len(bp.get("p") or []) else {}
-                body.addWidget(
+                body.add_line(
                     _wrapped(
                         tr("sco.order_pick", need=pick.get("k", 1), of=pick.get("n", 1)),
                         secondary=True,
                     )
                 )
-            body.addWidget(self._slot_row(i, slot))
-        self._total_bonus = _wrapped()
-        body.addWidget(self._total_bonus)
+            body.add_slot(self._make_slot(i, slot))
+        # What more than one slot changes, added up. The rest would only be there
+        # a second time.
+        self._total = Total(card_heading(), StatLines(strong=True))
+        self._total.heading.setText(tr("sco.order_all_slots"))
+        body.add_total(self._total)
+        self._no_bonus = _wrapped(tr("sco.order_no_bonus"))
+        body.add_line(self._no_bonus)
         self._body.setVisible(expanded)
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
+        layout.setContentsMargins(6, 6, CARD_SIDE, 6)
         layout.setSpacing(2)
         layout.addLayout(head)
         layout.addWidget(self._body)
         self.refresh()
 
-    def _slot_row(self, index: int, slot: dict) -> QWidget:
-        row = QWidget()
-        layout = QVBoxLayout(row)
-        layout.setContentsMargins(0, 2, 0, 2)
-        layout.setSpacing(0)
-        top = QHBoxLayout()
-        pick = None
+    def _make_slot(self, index: int, slot: dict) -> Slot:
+        pick = note = None
         if slot.get("g") is not None:
-            pick = QCheckBox()
+            pick = EndTick()
+            pick.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
             pick.setToolTip(tr("sco.order_pick_tooltip"))
-            _no_focus(pick)
             pick.clicked.connect(lambda _c, i=index: self._on_pick(i))
-            top.addWidget(pick)
-        what = _wrapped()
-        top.addWidget(what, 1)
-        layout.addLayout(top)
         slider = StepSlider()
         slider.setRange(max(co.QUALITY_MIN, int(slot.get("min", 0))), co.QUALITY_MAX)
         slider.set_steps(co.slot_steps(slot, self._section.stepped))
-        slider.setSingleStep(10)
-        slider.setPageStep(100)
         _no_focus(slider)
-        quality = QLabel()
-        keep_sizes(quality, min_width=48)
+        quality = QualityLabel()
+        quality.set_texts({
+            value: self._quality_text(slot, value)
+            for value in (*ALWAYS_STEPS, *(value for _tier, value in slot.get("tiers") or ()))
+        })
         slider.valueChanged.connect(lambda v, i=index: self._on_quality(i, v))
-        slider.sliderReleased.connect(self.changed)
-        q_row = QHBoxLayout()
-        q_row.addWidget(slider, 1)
-        q_row.addWidget(quality)
-        layout.addLayout(q_row)
-        bonus = _wrapped()
-        layout.addWidget(bonus)
-        if slot.get("min", 0) > co.QUALITY_MIN:
-            layout.addWidget(
-                _wrapped(tr("sco.order_min_quality", quality=slot["min"]), secondary=True)
-            )
-        self._slot_widgets.append(
-            {
-                "row": row,
-                "pick": pick,
-                "what": what,
-                "slider": slider,
-                "quality": quality,
-                "bonus": bonus,
-            }
-        )
-        return row
+        slider.sliderReleased.connect(lambda i=index: self._on_released(i))
+        if slot.get("min", 0) > 1:               # a least of 1 leaves nothing out
+            note = _wrapped(tr("sco.order_min_quality", quality=slot["min"]), secondary=True)
+        made = Slot(_wrapped(), quality, slider, StatLines(), pick, note)
+        self._slots.append(made)
+        return made
+
+    @staticmethod
+    def _quality_text(slot: dict, quality: int) -> str:
+        tier = tier_of(slot.get("tiers"), quality)
+        if tier:
+            return tr("sco.order_quality_tier", quality=quality, tier=tier)
+        return tr("sco.order_quality", quality=quality)
 
     def _quality_tooltip(self, slot: dict, material: str) -> str:
         tiers = slot.get("tiers")
@@ -317,28 +248,39 @@ class OrderLineCard(QFrame):
         self.changed.emit()
 
     def _on_quality(self, index: int, value: int) -> None:
+        """A slider that is held stays under the mouse, and the quality is the
+        nearest one there is."""
         slot = self.bp["s"][index]
+        held = self._slots[index].bar.isSliderDown()
         value = co.clamp_quality(
-            value,
-            slot.get("min", 0),
-            co.slot_steps(slot, self._section.stepped),
-            current=self.line.q[index],
+            value, slot.get("min", 0), co.slot_steps(slot, self._section.stepped)
         )
-        if self.line.q[index] == value:
-            slider = self._slot_widgets[index]["slider"]
-            if slider.value() != value:  # snapped back to where it was
-                slider.blockSignals(True)
-                slider.setValue(value)
-                slider.blockSignals(False)
-            return
+        moved = self.line.q[index] != value
         self.line.q[index] = value
-        self.refresh()
+        if moved:
+            self.refresh()
+        if not held:
+            self._settle(index)
+        if not moved:
+            return
         # The summary follows while dragging; the order is saved on release
-        # (sliderReleased) or at once for a click on the groove.
-        if self._slot_widgets[index]["slider"].isSliderDown():
+        # (_on_released).
+        if held:
             self._section.refresh_summary()
         else:
             self.changed.emit()
+
+    def _on_released(self, index: int) -> None:
+        self._settle(index)
+        self.changed.emit()
+
+    def _settle(self, index: int) -> None:
+        """Put a slot's slider at the quality the slot has."""
+        slider = self._slots[index].bar
+        if slider.value() != self.line.q[index]:
+            slider.blockSignals(True)
+            slider.setValue(self.line.q[index])
+            slider.blockSignals(False)
 
     def refresh(self) -> None:
         """Set every text from the line as it is now."""
@@ -347,40 +289,35 @@ class OrderLineCard(QFrame):
         self._owned.setText("" if section.is_owned(self.bp["n"]) else tr("sco.order_not_owned"))
         self._owned.setVisible(bool(self._owned.text()))
         self._count.setText(f"×{self.line.count}")
-        for i, slot in enumerate(self.bp["s"]):
-            widgets = self._slot_widgets[i]
+        for i, (slot, made) in enumerate(zip(self.bp["s"], self._slots)):
             on = self.line.on[i] if i < len(self.line.on) else True
             material = section.material_name(slot["mat"])
             amount = co.format_amount(float(slot["q"]) * self.line.count, slot["u"], section.volume)
-            widgets["what"].setText(
+            made.name.setText(
                 tr("sco.order_slot", slot=slot["n"], material=material, amount=amount)
             )
-            widgets["what"].setToolTip(section.material_tooltip(slot["mat"]))
-            if widgets["pick"] is not None:
-                widgets["pick"].setChecked(on)
-            slider = widgets["slider"]
-            if slider.value() != self.line.q[i]:
-                slider.blockSignals(True)
-                slider.setValue(self.line.q[i])
-                slider.blockSignals(False)
-            tier = tier_of(slot.get("tiers"), self.line.q[i])
-            widgets["quality"].setText(
-                tr("sco.order_quality_tier", quality=self.line.q[i], tier=tier)
-                if tier
-                else tr("sco.order_quality", quality=self.line.q[i])
+            made.name.setToolTip(section.material_tooltip(slot["mat"]))
+            if made.tick is not None:
+                made.tick.setChecked(on)
+            if not made.bar.isSliderDown():
+                self._settle(i)
+            made.bar.set_mark(self.line.q[i])
+            made.bar.setToolTip(self._quality_tooltip(slot, material))
+            made.quality.setText(self._quality_text(slot, self.line.q[i]))
+            self._show_stats(
+                made.stats, co.stat_modifiers(self.bp, section.index.curves, self.line.q, only=i)
             )
-            slider.setToolTip(self._quality_tooltip(slot, material))
-            mods = co.stat_modifiers(self.bp, section.index.curves, self.line.q, only=i)
-            widgets["bonus"].setText(section.bonus_html(mods))
-            widgets["bonus"].setVisible(bool(mods))
-            for name in ("what", "slider", "quality", "bonus"):
-                widgets[name].setEnabled(on)
+            for widget in made[:4]:
+                widget.setEnabled(on)
         total = co.stat_modifiers(self.bp, section.index.curves, self.line.q, self.line.on)
-        self._total_bonus.setText(
-            tr("sco.order_item_bonus", bonuses=section.bonus_html(total))
-            if total
-            else tr("sco.order_no_bonus")
-        )
+        added_up = {stat: mod for stat, mod in total.items() if mod.slots > 1}
+        self._show_stats(self._total.stats, added_up)
+        self._total.heading.setVisible(bool(added_up))
+        self._no_bonus.setVisible(not total)
+
+    def _show_stats(self, lines: StatLines, mods: dict[str, co.StatModifier]) -> None:
+        lines.show_stats(self._section.stats_of(mods), co.widest_changes(mods.values()))
+        lines.setVisible(bool(mods))
 
 
 class OrderSection(QWidget):
@@ -414,10 +351,8 @@ class OrderSection(QWidget):
         self.stepped = AppSettings.get_sco_order_quality_steps()
 
         # Summary: title + toggle, buttons, the materials tree.
-        self._summary_toggle = ArrowButton(True)
-        self._summary_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self._summary_toggle = FoldHeading(True)
         self._summary_toggle.clicked.connect(self._on_summary_toggle)
-        _no_focus(self._summary_toggle)
         self._volume_btn = _button(slot=self._toggle_volume)
         self._copy_btn = _button(slot=self._copy)
         self._copy_timer = QTimer(self)
@@ -427,12 +362,15 @@ class OrderSection(QWidget):
         # New order empties this one; a first click arms it (a short "Sure?"
         # on the button, the why in the status line, so nothing runs off the
         # drawer) and a second within CLEAR_CONFIRM_MS clears it.
-        self._new_btn = _button(slot=self._new_order)
+        self.new_button = main_button()
+        self.new_button.clicked.connect(self._new_order)
         self._new_armed = False
         self._new_timer = QTimer(self)
         self._new_timer.setSingleShot(True)
         self._new_timer.timeout.connect(self._disarm_new)
-        self._summary_tree = DrawerTree()
+        self._summary_tree = DrawerTree(ruled=True)
+        self._summary_tree.setProperty(BARE, True)
+        self._summary_tree.setItemDelegate(RowDelegate(self._summary_tree, LINE - 3))
         self._summary_tree.setHeaderHidden(True)
         self._summary_tree.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self._summary_tree.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -466,7 +404,9 @@ class OrderSection(QWidget):
         self._save_timer = QTimer(self)
         self._save_timer.setSingleShot(True)
         self._save_timer.timeout.connect(self._disarm_save)
-        self._saved_orders = QComboBox()
+        self._saved_orders = CardCombo()
+        # Whatever the orders are called, it leaves its buttons their room.
+        keep_sizes(self._saved_orders, min_width=80)
         self._saved_orders.currentIndexChanged.connect(self._on_saved_order_picked)
         _no_focus(self._saved_orders, self._saved_orders.view())
         self._load_btn = _button(slot=self._load_named)
@@ -483,25 +423,19 @@ class OrderSection(QWidget):
         load_row.addWidget(self._saved_orders, 1)
         load_row.addWidget(self._load_btn)
         load_row.addWidget(self._delete_btn)
-        new_row = QHBoxLayout()
-        new_row.addWidget(self._new_btn)
-        new_row.addStretch()
-        summary_layout.addLayout(save_row)
-        summary_layout.addLayout(load_row)
-        summary_layout.addLayout(new_row)
+        for row in (save_row, load_row):
+            row.setSpacing(6)
 
         # Add an item.
 
         self.search = DrawerSearch()
         self.search.textChanged.connect(self._render_results)
-        self._owned_only = QCheckBox()
+        self._owned_only = EndTick()
         self._owned_only.setChecked(AppSettings.get_sco_order_owned_only())
         self._owned_only.toggled.connect(self._on_owned_only_toggled)
-        _no_focus(self._owned_only)
-        self._quality_steps = QCheckBox()
+        self._quality_steps = EndTick()
         self._quality_steps.setChecked(self.stepped)
         self._quality_steps.toggled.connect(self._on_quality_steps_toggled)
-        _no_focus(self._quality_steps)
         self._results = QListWidget()
         keep_sizes(self._results, max_height=SEARCH_LIST_HEIGHT)
         self._results.itemClicked.connect(self._on_result_clicked)
@@ -510,24 +444,32 @@ class OrderSection(QWidget):
 
         self._lines_box = QVBoxLayout()
         self._lines_box.setContentsMargins(0, 0, 0, 0)
-        self._lines_box.setSpacing(4)
+        self._lines_box.setSpacing(CARD_GAP)
 
         content = QWidget()
         content_layout = QVBoxLayout(content)
-        content_layout.setContentsMargins(0, 0, 4, 0)
+        content_layout.setContentsMargins(0, 0, 0, 0)
         # The order's summary and saved orders, over its items or, in a wide
         # window of its own, beside them.
-        summary, items = QWidget(), QWidget()
-        for pane, widgets in (
-                (summary, (self._summary_toggle, self._summary_body, self._status)),
-                (items, (self.search, self._owned_only, self._quality_steps, self._results))):
+        summary, items = CardPage(), CardPage()
+        needs = CardBox(headed=True, spacing=4)
+        needs.addWidget(self._summary_toggle)
+        needs.addWidget(self._summary_body)
+        saved = CardBox(spacing=6, over=8, under=8)
+        saved.addLayout(save_row)
+        saved.addLayout(load_row)
+        ticks = CardBox(ruled=True)
+        ticks.addWidget(self._owned_only)
+        ticks.addWidget(self._quality_steps)
+        for pane, parts in ((summary, (needs, saved, self._status)),
+                            (items, (self.search, ticks, self._results, self._lines_box))):
             rows = QVBoxLayout(pane)
             rows.setContentsMargins(0, 0, 0, 0)
-            for widget in widgets:
-                rows.addWidget(widget)
-        rows.addLayout(self._lines_box)
+            rows.setSpacing(CARD_GAP)
+            for part in parts:
+                rows.addWidget(part) if isinstance(part, QWidget) else rows.addLayout(part)
         rows.addStretch()
-        content_layout.addWidget(Panes(summary, items, gap=content_layout.spacing()))
+        content_layout.addWidget(Panes(summary, items, gap=CARD_GAP))
         content_layout.addStretch()
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -537,9 +479,14 @@ class OrderSection(QWidget):
         scroll.viewport().setAutoFillBackground(False)
         content.setAutoFillBackground(False)
         _no_focus(scroll)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 4, 0, 0)
-        layout.addWidget(scroll)
+        # What the page is without its margins, for the drawer's landscape.
+        self.scroll = scroll
+        layout = StripBox(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(CARD_GAP)
+        layout.addWidget(scroll, 1)
+        layout.addWidget(self.new_button)
+        place_on_tablet(AT_FOOT, self.new_button)
         self.retranslate_ui()
 
     # -- data in ---------------------------------------------------------
@@ -618,17 +565,12 @@ class OrderSection(QWidget):
         info = self._mineral_by_material.get(key)
         return self._tooltip_for(info) if info is not None else self.material_name(key)
 
-    def bonus_html(self, mods: dict[str, co.StatModifier]) -> str:
-        parts = []
-        for stat in sorted(mods, key=lambda s: self.index.stats.get(s, s).casefold()):
-            mod = mods[stat]
-            sign = co.modifier_sign(mod)
-            colour = BONUS_UP if sign > 0 else BONUS_DOWN if sign < 0 else None
-            value = co.format_modifier(mod)
-            if colour:
-                value = f'<span style="color:{colour}">{value}</span>'
-            parts.append(f"{self.index.stats.get(stat, stat)} {value}")
-        return " · ".join(parts)
+    def stats_of(self, mods: dict[str, co.StatModifier]) -> list[Stat]:
+        """What *mods* change, by name, as a card lists it."""
+        named = sorted(((self.index.stats.get(stat, stat), stat) for stat in mods),
+                       key=lambda pair: pair[0].casefold())
+        return [Stat(name, co.format_modifier(mods[stat]), co.modifier_sign(mods[stat], stat))
+                for name, stat in named]
 
     # -- order changes ---------------------------------------------------
 
@@ -740,7 +682,7 @@ class OrderSection(QWidget):
         self._empty_label.setVisible(not totals)
         self._summary_tree.setVisible(bool(totals))
         has_lines = bool(self._lines)
-        for btn in (self._copy_btn, self._watch_btn, self._new_btn):
+        for btn in (self._copy_btn, self._watch_btn, self.new_button):
             btn.setEnabled(has_lines)
         self._refresh_saved_buttons()
         self._watch_btn.setEnabled(bool(self._watchable(totals)))
@@ -818,7 +760,7 @@ class OrderSection(QWidget):
         save name. Saved orders are left as they are."""
         if not self._new_armed:
             self._new_armed = True
-            self._new_btn.setText(tr("sco.order_new_confirm"))
+            self.new_button.setText(tr("sco.order_new_confirm"))
             self._show_status(tr("sco.order_new_note"))
             self._new_timer.start(CLEAR_CONFIRM_MS)
             return
@@ -956,7 +898,7 @@ class OrderSection(QWidget):
             self._show_status("")  # the "click again" note
         self._new_armed = False
         self._new_timer.stop()
-        self._new_btn.setText(tr("sco.order_new"))
+        self.new_button.setText(tr("sco.order_new"))
 
     # -- search ------------------------------------------------------------
 
@@ -1015,7 +957,7 @@ class OrderSection(QWidget):
         self._watch_btn.setText(tr("sco.order_watch"))
         self._watch_btn.setToolTip(tr("sco.order_watch_tooltip"))
         self._disarm_new()
-        self._new_btn.setToolTip(tr("sco.order_new_tooltip"))
+        self.new_button.setToolTip(tr("sco.order_new_tooltip"))
         self._save_name.setPlaceholderText(tr("sco.order_save_placeholder"))
         self._disarm_save()
         self._save_btn.setToolTip(tr("sco.order_save_tooltip"))

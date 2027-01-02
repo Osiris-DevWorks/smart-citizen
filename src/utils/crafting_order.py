@@ -41,6 +41,16 @@ UNIT_SCU = "scu"
 UNIT_PIECES = "unit"
 VOLUME_SCU = "scu"
 VOLUME_CSCU = "cscu"
+# The stats an item is better with less of: a better material lowers them, which
+# is how the game's own curves go. Every other stat is better the higher it is.
+# By name and not by each curve's direction, since a few curves of other stats
+# go down by a slip in the game's data (Damage Mitigation on the Aztalan legs).
+LOWER_IS_BETTER = frozenset({
+    "gpp_quantum_fuelrequirement",
+    "gpp_weapon_recoil_handling",
+    "gpp_weapon_recoil_kick",
+    "gpp_weapon_recoil_smoothness",
+})
 
 
 @dataclass
@@ -80,14 +90,12 @@ class MaterialTotal:
     items: list[str]
 
 
-def clamp_quality(q, low: int = QUALITY_MIN, steps=None, current=None) -> int:
+def clamp_quality(q, low: int = QUALITY_MIN, steps=None) -> int:
     """*q* as a quality the slot takes: 0 to 1000 and never under *low*.
 
     With *steps* (the qualities the slot's material comes at,
     :func:`slot_steps`) it is also snapped to the nearest step at or above
-    *low* (the higher one on a tie). With *current* too, a move that would
-    snap back to *current* goes to the next step that way instead, so a
-    click on the slider's groove still moves it."""
+    *low* (the higher one on a tie)."""
     try:
         value = round(float(q))
     except (TypeError, ValueError):
@@ -100,12 +108,7 @@ def clamp_quality(q, low: int = QUALITY_MIN, steps=None, current=None) -> int:
     )
     if not allowed:
         return value
-    best = min(allowed, key=lambda v: (abs(v - value), -v))
-    if current is not None and best == current and value != current:
-        ahead = [v for v in allowed if (v > current if value > current else v < current)]
-        if ahead:
-            best = min(ahead) if value > current else max(ahead)
-    return best
+    return min(allowed, key=lambda v: (abs(v - value), -v))
 
 
 def slot_steps(slot: dict, stepped: bool = True) -> tuple[int, ...]:
@@ -320,9 +323,12 @@ def stat_modifiers(
     return out
 
 
-def modifier_sign(mod: StatModifier) -> int:
+def modifier_sign(mod: StatModifier, stat: str = "") -> int:
+    """1 where *mod* makes the item better, -1 where it makes it worse and 0
+    where it changes nothing. Less of *stat* can be better (``LOWER_IS_BETTER``)."""
     value = mod.add if mod.pips else round((mod.mul - 1) * 1000)
-    return (value > 0) - (value < 0)
+    sign = (value > 0) - (value < 0)
+    return -sign if stat in LOWER_IS_BETTER else sign
 
 
 def format_modifier(mod: StatModifier) -> str:
@@ -331,6 +337,12 @@ def format_modifier(mod: StatModifier) -> str:
         return tr("sco.order_pips", value=f"{mod.add:+d}" if mod.add else "0")
     pct = round((mod.mul - 1) * 1000) / 10
     return f"{pct:+g}%" if pct else "0%"
+
+
+def widest_changes(mods: Iterable[StatModifier]) -> list[str]:
+    """The longest texts :func:`format_modifier` gives for changes such as
+    *mods*, for the room they need however the qualities are set."""
+    return sorted({tr("sco.order_pips", value="-8") if mod.pips else "-88.8%" for mod in mods})
 
 
 def material_totals(

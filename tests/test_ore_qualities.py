@@ -80,12 +80,6 @@ class TestClampQuality:
         # No step that high but Perfect: Perfect.
         assert co.clamp_quality(0, 990, self.STEPS) == 1000
 
-    def test_a_move_that_snaps_back_takes_the_next_step(self):
-        assert co.clamp_quality(600, 0, self.STEPS, current=553) == 644
-        assert co.clamp_quality(500, 0, self.STEPS, current=553) == 359
-        assert co.clamp_quality(553, 0, self.STEPS, current=553) == 553
-        assert co.clamp_quality(1000, 0, self.STEPS, current=1000) == 1000
-
     def test_new_and_loaded_lines_snap(self):
         bp = {"k": "x", "s": [{"mat": "gold", "min": 0}], "p": []}
         co.attach_quality_tiers([bp], lambda key: [key])

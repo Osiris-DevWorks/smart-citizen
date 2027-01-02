@@ -4002,14 +4002,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC ile Kazılabilir"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "FPS ile Kazılabilir"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "Hurda"
@@ -4178,6 +4170,14 @@
       "ht": "",
       "at": "Bu mineral tarandığında uyar"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "ROC/GEO ile kazılabilir bir yatak tarandığında uyar"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "Elle kazılabilir bir yatak tarandığında uyar"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "Hurda tarandığında uyar"
@@ -4197,6 +4197,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "Üret"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "Gemiyle Kazılabilir"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "ROC/GEO ile Kazılabilir"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "Elle Kazılabilir"
     },
     "minerals_none": {
       "ht": "",
@@ -4284,7 +4296,7 @@
     },
     "break_from_telemetry": {
       "ht": "",
-      "at": "oyundan"
+      "at": "Oyundan"
     },
     "break_active_on": {
       "ht": "",
@@ -4598,9 +4610,9 @@
       "ht": "",
       "at": "En az {quality} kalite gerekir"
     },
-    "order_item_bonus": {
+    "order_all_slots": {
       "ht": "",
-      "at": "Tüm yuvalar: {bonuses}"
+      "at": "Tüm yuvalar"
     },
     "order_no_bonus": {
       "ht": "",
@@ -4708,7 +4720,19 @@
     },
     "finder_no_location": {
       "ht": "",
-      "at": "Mesafeye göre sıralamak için Emtia sekmesinde \"Bulunduğum yer\" alanını doldurun ya da \"Oyun telemetrisini etkinleştir\" seçeneğini açın."
+      "at": "Mesafeye göre sıralamak için \"Oyun telemetrisini etkinleştir\" seçeneğini açın ya da Emtia sekmesindeki \"Konum\" alanına nerede olduğunuzu yazın."
+    },
+    "finder_waiting": {
+      "ht": "",
+      "at": "Oyun bekleniyor. Mesafeye göre sıralamak için Star Citizen'ı başlatın ya da Emtia sekmesindeki \"Konum\" alanına nerede olduğunuzu yazın."
+    },
+    "finder_no_shops_here": {
+      "ht": "",
+      "at": "Bulunduğunuz yerde bilinen bir mağaza yok. Mesafeye göre sıralamak için bir şehre veya istasyona gidin ya da Emtia sekmesindeki \"Konum\" alanına birini yazın."
+    },
+    "finder_no_telemetry": {
+      "ht": "",
+      "at": "Oyun telemetrisi açık ama çalışmıyor. Smart Citizen'ın Katman sekmesine bakın. Emtia sekmesindeki \"Konum\" alanına nerede olduğunuzu da yazabilirsiniz."
     },
     "finder_from_game": {
       "ht": "",
@@ -4716,7 +4740,7 @@
     },
     "finder_from_here": {
       "ht": "",
-      "at": "{place} konumundan, \"Bulunduğum yer\" alanından"
+      "at": "{place} konumundan, \"Konum\" alanından"
     },
     "finder_here": {
       "ht": "",
@@ -4772,11 +4796,127 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "Eşya Arama"
+      "at": "Eşya Bulucu"
     },
     "section_commodity": {
       "ht": "",
       "at": "Emtia"
+    },
+    "section_earnings": {
+      "ht": "",
+      "at": "Kazanç"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "Mevcut aUEC"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "Gelir"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "Gider"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "Net"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "Saatlik"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "Tamamlanan görevler"
+    },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "Bilinmeyen gelir"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "Oyun bunun nereden geldiğini söylemiyor, örneğin bir arkadaştan gelen para."
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "Bilinmeyen gider"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "Oyun bunun ne için olduğunu söylemiyor, örneğin onarım veya yakıt ikmali."
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "Satıldı: {item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "Kargo satıldı"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "Satın alındı: {item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "Kargo satın alındı"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "Gemi talebi"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "Oturumu başlat"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "Oturumu durdur"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "Başlamak için Oturumu başlat'a basın."
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "Oyuna dönene kadar duraklatıldı."
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "5 dakika oynadıktan sonra gösterilir."
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} ve {count} görev daha"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "Adsız görev"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "Oyuna girdiğimde başlat"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "Tamamlanan görevleri takip et"
+    },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "Saatlik net"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "Saatte {amount}"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "Tahmini: iki gelir aynı anda geldi"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "{n} dk sonra"
     },
     "commodity_search_placeholder": {
       "ht": "",
@@ -4788,7 +4928,7 @@
     },
     "commodity_here": {
       "ht": "",
-      "at": "Bulunduğum yer"
+      "at": "Konum"
     },
     "commodity_here_placeholder": {
       "ht": "",
@@ -4812,11 +4952,11 @@
     },
     "commodity_telemetry": {
       "ht": "",
-      "at": "telemetri"
+      "at": "Otomatik"
     },
     "commodity_telemetry_tip": {
       "ht": "",
-      "at": "Oyun telemetrisinden dolduruldu."
+      "at": "Oyun telemetrisinden dolduruldu. Kendi değerlerinizle plan yapmak için işareti kaldırın ya da kutuya yazın."
     },
     "commodity_hold_affordable": {
       "ht": "",
@@ -4885,6 +5025,14 @@
     "commodity_sort_price": {
       "ht": "",
       "at": "Kâr"
+    },
+    "commodity_sort_name": {
+      "ht": "",
+      "at": "Ad"
+    },
+    "commodity_sort_value": {
+      "ht": "",
+      "at": "Fiyat"
     },
     "commodity_sort_nearest": {
       "ht": "",
@@ -5014,6 +5162,10 @@
       "ht": "",
       "at": "Düzenler"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "Ayarlar"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "Ayırmak için bırak"
@@ -5052,7 +5204,7 @@
     },
     "arrange_free": {
       "ht": "",
-      "at": "yerleştirildiği gibi"
+      "at": "Yerleştirildiği gibi"
     },
     "layouts_arrange": {
       "ht": "",
@@ -5092,7 +5244,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "Gemi"
+      "at": "Gemi Telemetrisi"
     },
     "section_controls": {
       "ht": "",
@@ -5100,7 +5252,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "Oyuncu"
+      "at": "Oyuncu Telemetrisi"
     },
     "section_info": {
       "ht": "",
@@ -6764,6 +6916,46 @@
       "ht": "",
       "at": "Sağ alt"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Katman ekranı"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "Katmanın yerleştiği ekran, Oyunun ekranı Star Citizen'ı takip eder."
+    },
+    "drawer_height": {
+      "ht": "",
+      "at": "Katman yüksekliği"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "Yerleşik katmanın ekran yüksekliğinin ne kadarını kapladığı."
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "Katman genişliği"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "Yerleşik katmanın ne kadar geniş olduğu."
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "Katman yüksekliğini ve genişliğini varsayılan boyuta sıfırlar."
+    },
+    "landscape": {
+      "ht": "",
+      "at": "Yatay"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "Çekmeceyi ekranın üstünde veya altında geniş ve alçak açar."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Çekmece kısayolu"
@@ -6820,6 +7012,18 @@
       "ht": "",
       "at": "Nereden alınıp nereye satılacağını ve en iyi ticaret rotalarını görmek için bir emtia arayın. Fiyatlar internet üzerinden UEX'ten gelir ve oyuncular tarafından bildirilir."
     },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "Kazanç"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "Oynarken kazandıklarınız ve harcadıklarınız"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "Mevcut aUEC miktarınızı, bu oturumda kazandıklarınızı ve harcadıklarınızı, saatlik kazancınızı ve tamamladığınız görevleri gösterir. Oyun telemetrisi gerektirir."
+    },
     "drawer_layouts": {
       "ht": "",
       "at": "Düzenler"
@@ -6827,6 +7031,14 @@
     "drawer_layouts_about": {
       "ht": "",
       "at": "Kayıtlı düzenleriniz arasında geçiş yapın"
+    },
+    "drawer_settings": {
+      "ht": "",
+      "at": "Ayarlar"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "Katman ayarlarını oyunda değiştirin"
     },
     "place_drawer": {
       "ht": "",
@@ -6858,7 +7070,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "Gemi, Kontroller ve Oyuncu yerine tablet görünümünün sekmelerini katmanda kullanmak için etkinleştirin."
+      "at": "Gemi Telemetrisi, Kontroller ve Oyuncu Telemetrisi yerine tablet görünümünün sekmelerini katmanda kullanmak için etkinleştirin."
     },
     "advanced_on": {
       "ht": "",
@@ -6875,6 +7087,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "Ayrı pencerelerdeki sekmeler için düzenleri kaydedin ve yükleyin."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "Katman ayarlarını oyunda değiştirin, sekmeleri açın veya kapatın."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "Çekmece konumu"
     },
     "item_tags": {
       "ht": "",
@@ -7018,7 +7238,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Smart Citizen'ın gemi ve oyuncu telemetrisini gösterebilmesi için etkinleştirin, daha fazla telemetri için oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Debug Info\" ayarını da etkinleştirin. Smart Citizen parolayı oyun profilinizden okur. Telemetriyi etkinleştirmek için oyunun user.cfg dosyasına üç satır da ekler, kapatınca bunlar kaldırılır. Ayarları değiştirdikten sonra Star Citizen'ı yeniden başlatın. Telemetriyi açmak Gemi, Oyuncu ve Bilgi sekmelerini de etkinleştirir."
+      "at": "Smart Citizen'ın gemi ve oyuncu telemetrisini gösterebilmesi için etkinleştirin, daha fazla telemetri için oyunun Seçenekler -> COMMS, FOIP, VR & HEAD TRACKING bölümünde \"Game Telemetry Debug Info\" ayarını da etkinleştirin. Smart Citizen parolayı oyun profilinizden okur. Telemetriyi etkinleştirmek için oyunun user.cfg dosyasına üç satır da ekler, kapatınca bunlar kaldırılır. Ayarları değiştirdikten sonra Star Citizen'ı yeniden başlatın. Telemetriyi açmak Gemi Telemetrisi, Oyuncu Telemetrisi ve Bilgi sekmelerini de etkinleştirir."
     },
     "game_controls": {
       "ht": "",
