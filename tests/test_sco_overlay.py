@@ -146,13 +146,13 @@ def test_format_matches(qapp):
     # #523: a round number that fits salvage too lists salvage first and
     # marks ROC and FPS surface only, since in space salvage is the answer.
     assert format_matches(decode_signature(12000)).splitlines() == [
-        "6 × Salvage", "3 × ROC Mineable (surface only)", "4 × FPS Mineable (surface only)",
+        "6 × Salvage", "3 × ROC/GEO Mineable (surface only)", "4 × Hand Mineable (surface only)",
     ]
     assert format_matches(decode_signature(6000)).splitlines() == [
-        "3 × Salvage", "2 × FPS Mineable (surface only)",
+        "3 × Salvage", "2 × Hand Mineable (surface only)",
     ]
     # Without salvage in the reading nothing is moved or marked.
-    assert format_matches(decode_signature(3000)) == "1 × FPS Mineable"
+    assert format_matches(decode_signature(3000)) == "1 × Hand Mineable"
     assert format_matches(decode_signature(2000)) == "1 × Salvage"
 
 
@@ -556,23 +556,23 @@ def test_drawer_mineral_checkboxes_and_clear_all(qapp):
     seen = []
     drawer.watched_changed.connect(seen.append)
     tree = drawer._mineral_tree
-    rows = {tree.topLevelItem(i).text(0): tree.topLevelItem(i)
-            for i in range(tree.topLevelItemCount())}
-    beryl = rows["Beryl"]
+    beryl = _top_rows(tree)["Beryl"]
     assert beryl.checkState(1) == Qt.CheckState.Unchecked
     assert not drawer._clear_watched_btn.isEnabled()
     beryl.setCheckState(1, Qt.CheckState.Checked)
     assert seen[-1] == {"beryl"} and drawer._clear_watched_btn.isEnabled()
     # The tick survives a new search.
     drawer._mineral_search.setText("ber")
-    assert tree.topLevelItem(0).checkState(1) == Qt.CheckState.Checked
+    assert _top_rows(tree)["Beryl"].checkState(1) == Qt.CheckState.Checked
     drawer._clear_watched_btn.click()
-    assert seen[-1] == set() and tree.topLevelItem(0).checkState(1) == Qt.CheckState.Unchecked
+    assert seen[-1] == set()
+    assert _top_rows(tree)["Beryl"].checkState(1) == Qt.CheckState.Unchecked
     assert not drawer._clear_watched_btn.isEnabled()
     # set_watched mirrors the saved list without echoing it back.
     count = len(seen)
     drawer.set_watched({"beryl"})
-    assert tree.topLevelItem(0).checkState(1) == Qt.CheckState.Checked and len(seen) == count
+    assert _top_rows(tree)["Beryl"].checkState(1) == Qt.CheckState.Checked
+    assert len(seen) == count
 
 
 def test_only_ores_with_a_signature_get_a_checkbox(qapp):
@@ -601,8 +601,9 @@ def test_salvage_can_be_watched(qapp):
         drawer.set_catalog(*_catalog())
         tree = drawer._mineral_tree
         assert [tree.topLevelItem(i).text(0) for i in range(tree.topLevelItemCount())] == [
-            "Beryl", "Hadanite", "Salvage"]                     # after the minerals
-        salvage = tree.topLevelItem(2)
+            "Ship Mineable", "Beryl", "Hand Mineable", "Hadanite",
+            "Salvage"]                                          # after the minerals
+        salvage = tree.topLevelItem(4)
         assert salvage.checkState(1) == Qt.CheckState.Unchecked
         assert "2,000 each, up to 30" in salvage.toolTip(0)
         assert salvage.toolTip(1) == "Alert when salvage is scanned"
@@ -703,18 +704,242 @@ def test_mineral_search_groups_locations_by_system(qapp):
     drawer.set_catalog(*_catalog())
     drawer._mineral_search.setText("beryl")
     assert _tree(drawer._mineral_tree) == [
+        ["Ship Mineable", []],
         ["Beryl", [["Stanton", [["Aaron Halo", []], ["ARC-L3", []]]], ["Pyro", [["Monox", []]]]]],
     ]
     # A location finds the minerals there.
     drawer._mineral_search.setText("aberdeen")
-    assert [row[0] for row in _tree(drawer._mineral_tree)] == ["Hadanite"]
+    assert [row[0] for row in _tree(drawer._mineral_tree)] == ["Hand Mineable", "Hadanite"]
+
+
+def _gems():
+    """A catalogue with a mineral for each heading, one that two tools mine and
+    one no tool is known for."""
+    names = ("Gold", "Beryl", "Beradon", "Caranite", "Hadanite", "Newfoundite")
+    return {name: MineralInfo(name, "", ("Daymar", "Yela") if name != "Gold" else ("Hurston",))
+            for name in names}, CraftingIndex()
+
+
+def _in_sight(tree):
+    rows = [tree.topLevelItem(i) for i in range(tree.topLevelItemCount())]
+    return [row.text(0) for row in rows if not row.isHidden()]
+
+
+def _click(tree, name):
+    """A left click in the middle of a row's name."""
+    from PyQt6.QtTest import QTest
+
+    rect = tree.visualItemRect(_top_rows(tree)[name])
+    QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton, pos=rect.center())
+
+
+@pytest.fixture
+def grouped(qapp):
+    drawer = BlueprintDrawer()
+    drawer.set_catalog(*_gems())
+    drawer.open_section("minerals")
+    drawer.show_docked()
+    qapp.processEvents()
+    yield drawer
+    drawer.hide()
+
+
+def test_the_minerals_are_grouped_by_what_mines_them(grouped):
+    """#682. One that two tools mine is in both groups, and one a patch added is
+    over the headings, not taken for the last group's."""
+    tree = grouped._mineral_tree
+    assert _in_sight(tree) == [
+        "Newfoundite", "Ship Mineable", "Beryl", "Gold", "ROC/GEO Mineable", "Beradon",
+        "Caranite", "Hand Mineable", "Caranite", "Hadanite", "Salvage"]
+    rows = _top_rows(tree)
+    for name, row in rows.items():
+        heading = name.endswith("Mineable") or name == "Salvage"
+        assert row.font(0).bold() == heading, name
+        assert (row.foreground(0).color() == QColor(grouped.colors.accent)) == heading, name
+        has_box = row.data(1, Qt.ItemDataRole.CheckStateRole) is not None
+        assert has_box == (name in ("Beryl", "Gold", "ROC/GEO Mineable", "Hand Mineable",
+                                    "Salvage")), name
+    # A theme that is picked while the list stands colors them again.
+    grouped.apply_colors(OverlayColors.for_theme("drake"))
+    accent = QColor(OverlayColors.for_theme("drake").accent)
+    assert rows["Ship Mineable"].foreground(0).color() == accent
+    assert rows["Salvage"].foreground(0).color() == accent != rows["Gold"].foreground(0).color()
+
+
+def test_a_click_on_a_heading_folds_what_is_under_it(grouped):
+    tree, heard = grouped._mineral_tree, []
+    grouped.watched_changed.connect(heard.append)
+    _top_rows(tree)["Gold"].setExpanded(True)
+    _click(tree, "Ship Mineable")
+    folded = ["Newfoundite", "Ship Mineable", "ROC/GEO Mineable", "Beradon", "Caranite",
+              "Hand Mineable", "Caranite", "Hadanite", "Salvage"]
+    assert _in_sight(tree) == folded
+    assert not tree.selectedItems()                         # nothing to pick on it
+    # It stays folded as the list is filled again: a target set elsewhere, a language.
+    grouped.set_watched({"gold"})
+    assert _in_sight(tree) == folded
+    grouped.retranslate_ui()
+    assert _in_sight(tree) == folded
+    _click(tree, "Ship Mineable")
+    assert _in_sight(tree)[1:4] == ["Ship Mineable", "Beryl", "Gold"]
+    assert _top_rows(tree)["Gold"].checkState(1) == Qt.CheckState.Checked
+    # Salvage looks like a heading but folds nothing, nor does a mineral.
+    before = _in_sight(tree)
+    for name in ("Salvage", "Beryl"):
+        _click(tree, name)
+        assert _in_sight(tree) == before
+    # Nor is it one of the last heading's.
+    _click(tree, "Hand Mineable")
+    assert _in_sight(tree)[-2:] == ["Hand Mineable", "Salvage"]
+    assert not heard and not tree.selectedItems()
+
+
+def _click_box(tree, name):
+    """A left click on a row's tick box."""
+    from PyQt6.QtTest import QTest
+    from PyQt6.QtWidgets import QStyle, QStyleOptionViewItem
+
+    index = tree.indexFromItem(_top_rows(tree)[name], 1)
+    option = QStyleOptionViewItem()
+    option.initFrom(tree)
+    option.rect = tree.visualRect(index)
+    option.features = QStyleOptionViewItem.ViewItemFeature.HasCheckIndicator
+    box = tree.style().subElementRect(
+        QStyle.SubElement.SE_ItemViewItemCheckIndicator, option, tree)
+    QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton, pos=box.center())
+
+
+def test_a_whole_group_can_be_watched_from_its_heading(grouped):
+    """#682: a scan never tells one gem from another, so none has a box. The
+    box does not fold the group, nor does a click beside it."""
+    from PyQt6.QtTest import QTest
+
+    tree, heard = grouped._mineral_tree, []
+    grouped.watched_changed.connect(heard.append)
+    before = _in_sight(tree)
+    rows = _top_rows(tree)
+    assert rows["ROC/GEO Mineable"].toolTip(1) == "Alert when a ROC/GEO deposit is scanned"
+    assert rows["Hand Mineable"].toolTip(1) == "Alert when a hand mineable deposit is scanned"
+    _click_box(tree, "ROC/GEO Mineable")
+    _click_box(tree, "Hand Mineable")
+    assert heard == [{"roc"}, {"roc", "fps"}] and _in_sight(tree) == before
+    rect = tree.visualRect(tree.indexFromItem(rows["Hand Mineable"], 1))
+    QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton, pos=rect.topRight())
+    assert len(heard) == 2 and _in_sight(tree) == before
+    # Folded, its box is still there and stays ticked.
+    _click(tree, "Hand Mineable")
+    assert "Hadanite" not in _in_sight(tree)
+    grouped.retranslate_ui()
+    assert _top_rows(tree)["Hand Mineable"].checkState(1) == Qt.CheckState.Checked
+    _click_box(tree, "Hand Mineable")
+    assert heard[-1] == {"roc"} and "Hadanite" not in _in_sight(tree)
+    grouped._clear_watched_btn.click()
+    assert heard[-1] == set()
+    assert _top_rows(tree)["ROC/GEO Mineable"].checkState(1) == Qt.CheckState.Unchecked
+    # A ship's ores are watched one by one, and there is nothing beside that name.
+    QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton, pos=tree.visualRect(
+        tree.indexFromItem(_top_rows(tree)["Ship Mineable"], 1)).center())
+    assert "Gold" not in _in_sight(tree)
+
+
+@pytest.mark.parametrize("watched, scan, alerts", [
+    ("roc", 16000, True), ("roc", 9000, False), ("roc", 3585, False),
+    ("fps", 9000, True), ("fps", 6000, True), ("fps", 8000, False),
+])
+def test_a_watched_group_sets_off_the_alerts(qapp, watched, scan, alerts):
+    overlay = ScoOverlay()
+    overlay.set_reader(None)
+    overlay.start()
+    try:
+        overlay.set_watched_minerals({watched})
+        for _ in range(2):
+            overlay._on_reading(scan, QPoint(500, 300))
+        assert overlay.label.watched == alerts
+    finally:
+        overlay.stop()
+
+
+def test_a_mineral_left_open_is_open_when_its_heading_is_again(grouped):
+    tree = grouped._mineral_tree
+    _top_rows(tree)["Gold"].setExpanded(True)
+    _click(tree, "Ship Mineable")
+    _click(tree, "Ship Mineable")
+    assert [name for name, row in _top_rows(tree).items() if row.isExpanded()] == ["Gold"]
+
+
+def test_a_search_shows_what_it_finds_under_a_folded_heading(grouped):
+    tree, search = grouped._mineral_tree, grouped._mineral_search
+    _click(tree, "Ship Mineable")
+    search.setText("dayma")
+    assert _in_sight(tree) == [
+        "Newfoundite", "Ship Mineable", "Beryl", "ROC/GEO Mineable", "Beradon", "Caranite",
+        "Hand Mineable", "Caranite", "Hadanite"]
+    # Folded in the search it stays so for that search, and the next one starts open.
+    _click(tree, "ROC/GEO Mineable")
+    assert _in_sight(tree)[3:5] == ["ROC/GEO Mineable", "Hand Mineable"]
+    grouped.set_watched({"beryl"})
+    assert _in_sight(tree)[3:5] == ["ROC/GEO Mineable", "Hand Mineable"]
+    search.setText("daymar")
+    assert _in_sight(tree)[3:5] == ["ROC/GEO Mineable", "Beradon"]
+    # Without one the list is as it was left.
+    search.setText("")
+    assert _in_sight(tree)[1:4] == ["Ship Mineable", "ROC/GEO Mineable", "Beradon"]
+
+
+def _lit(tree, name, left, right):
+    """What is drawn in a row from *left* to before *right*, from its own top left."""
+    image = tree.viewport().grab().toImage()
+    rect = tree.visualItemRect(_top_rows(tree)[name])
+    lit = [(x, y) for y in range(rect.top(), rect.bottom() + 1) for x in range(left, right)
+           if image.pixelColor(x, y).lightness() > 60]
+    first = min((x for x, _y in lit), default=0), min((y for _x, y in lit), default=0)
+    return {(x - first[0], y - first[1]) for x, y in lit}
+
+
+def test_a_heading_has_the_arrow_of_any_row_that_opens(grouped):
+    """Qt draws none on an open row with nothing under it. Its minerals are a
+    step further in, with theirs under its name."""
+    tree = grouped._mineral_tree
+    step = tree.indentation()
+    closed = _lit(tree, "Gold", step, 2 * step)
+    assert closed and not _lit(tree, "Gold", 0, step)
+    _top_rows(tree)["Gold"].setExpanded(True)
+    opened = _lit(tree, "Gold", step, 2 * step)
+    assert _lit(tree, "Ship Mineable", 0, step) == _lit(tree, "Hand Mineable", 0, step) == opened
+    assert opened != closed
+    _click(tree, "Ship Mineable")
+    assert _lit(tree, "Ship Mineable", 0, step) == closed
+    # Salvage is a heading with nothing to fold, and its box is over the others'.
+    assert not _lit(tree, "Salvage", 0, step) and _lit(tree, "Salvage", step, 3 * step)
+    _click(tree, "Ship Mineable")
+    end = tree.viewport().width()
+    box = tree.columnViewportPosition(1)
+    assert _lit(tree, "Salvage", box, end) == _lit(tree, "Beryl", box, end) != set()
+    assert _lit(tree, "Hand Mineable", box, end) == _lit(tree, "Beryl", box, end)
+    assert not _lit(tree, "Ship Mineable", box, end)
+
+
+def test_the_arrow_of_a_mineral_under_a_heading_opens_it(grouped):
+    from PyQt6.QtTest import QTest
+
+    tree = grouped._mineral_tree
+    gold = _top_rows(tree)["Gold"]
+    at = QPoint(tree.indentation() * 3 // 2, tree.visualItemRect(gold).center().y())
+    QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton, pos=at)
+    assert gold.isExpanded()
+    # The boxes are where they were before there were headings (#682).
+    plain = so.DrawerTree()
+    plain.setColumnCount(2)
+    assert tree.columnWidth(1) == max(plain.header().minimumSectionSize(),
+                                      tree.sizeHintForColumn(1))
+    assert tree.columnWidth(2) == tree.indentation()
 
 
 def test_mineral_and_location_tooltips(qapp):
     drawer = BlueprintDrawer()
     drawer.set_catalog(*_catalog())
     drawer._mineral_search.setText("beryl")
-    beryl = drawer._mineral_tree.topLevelItem(0)
+    beryl = _top_rows(drawer._mineral_tree)["Beryl"]
     tip = beryl.toolTip(0)
     assert "Tier: Rare" in tip and "Pyro: Monox" in tip and "Used in 2 crafted items" in tip
     assert "Scan signature: 3,540 per rock" in tip

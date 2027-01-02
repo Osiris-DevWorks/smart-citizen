@@ -4006,14 +4006,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC ile Kazılabilir"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "FPS ile Kazılabilir"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "Hurda"
@@ -4182,6 +4174,14 @@
       "ht": "",
       "at": "Bu mineral tarandığında uyar"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "ROC/GEO ile kazılabilir bir yatak tarandığında uyar"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "Elle kazılabilir bir yatak tarandığında uyar"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "Hurda tarandığında uyar"
@@ -4201,6 +4201,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "Üret"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "Gemiyle Kazılabilir"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "ROC/GEO ile Kazılabilir"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "Elle Kazılabilir"
     },
     "minerals_none": {
       "ht": "",
@@ -6767,6 +6779,14 @@
     "position_bottom_right": {
       "ht": "",
       "at": "Sağ alt"
+    },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Katman ekranı"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "Katmanın yerleştiği ekran, Oyunun ekranı Star Citizen'ı takip eder."
     },
     "drawer_hotkey": {
       "ht": "",
