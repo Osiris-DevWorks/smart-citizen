@@ -308,7 +308,9 @@ class TestThePicture:
         assert large.isVisible() and large.windowTitle() == "Preview"
         assert large.picture.width() > tab._picture.width()
         assert not large.picture._panel.isNull()
-        self.click(large.picture)                           # the second of a double click
+        # The second of a double click, however long a busy machine takes to get there.
+        monkeypatch.setattr(QApplication, "doubleClickInterval", staticmethod(lambda: 60_000))
+        self.click(large.picture)
         assert large.isVisible()
         monkeypatch.setattr(QApplication, "doubleClickInterval", staticmethod(lambda: 0))
         self.click(large.picture)
@@ -332,8 +334,10 @@ class TestThePicture:
             self.pump()
             QTest.mouseRelease(window, Qt.MouseButton.LeftButton, pos=beside)
 
+        # The second of a double click, however long a busy machine takes to get there.
+        monkeypatch.setattr(QApplication, "doubleClickInterval", staticmethod(lambda: 60_000))
         click_there()
-        assert large.isVisible() and check.isChecked()      # the second of a double click
+        assert large.isVisible() and check.isChecked()
         monkeypatch.setattr(QApplication, "doubleClickInterval", staticmethod(lambda: 0))
         click_there()
         assert not large.isVisible() and check.isChecked()

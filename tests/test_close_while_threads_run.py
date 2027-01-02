@@ -73,13 +73,18 @@ def _web_worker(attr: str, build) -> tuple:
     return start, lambda window: getattr(window, attr)
 
 
-# And each that asks a website for the overlay.
+# And each that asks a website for the overlay (the link waits for the browser
+# instead, until it is cancelled).
 _WEB_THREADS = {
     "shops": _web_worker("_uex_shop_worker", workers.UexShopDataWorker),
     "prices": _web_worker("_uex_commodity_worker", workers.UexCommodityDataWorker),
     "distances": _web_worker("_uex_distance_worker",
                              lambda path: workers.UexDistanceWorker(path, {(1, 2)})),
     "hangar": _web_worker("_hangar_worker", workers.ExecHangarTimingWorker),
+    "loadout": _web_worker("_bs_loadout_worker",
+                           lambda path: workers.BattlestationsLoadoutWorker("MISC_X", "")),
+    "unlink": _web_worker("_bs_unlink_worker",
+                          lambda path: workers.BattlestationsUnlinkWorker("x")),
 }
 _THREADS.update(_WEB_THREADS)
 
