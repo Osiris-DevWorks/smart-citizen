@@ -4002,14 +4002,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "Minerale ROC"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "Minerale FPS"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "Recupero"
@@ -4178,6 +4170,14 @@
       "ht": "",
       "at": "Avvisa quando questo minerale viene scansionato"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "Avvisa quando viene scansionato un deposito per ROC/GEO"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "Avvisa quando viene scansionato un deposito estraibile a mano"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "Avvisa quando viene scansionato materiale di recupero"
@@ -4197,6 +4197,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "Crea"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "Estraibile con nave"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "Estraibile con ROC/GEO"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "Estraibile a mano"
     },
     "minerals_none": {
       "ht": "",
@@ -4284,7 +4296,7 @@
     },
     "break_from_telemetry": {
       "ht": "",
-      "at": "dal gioco"
+      "at": "Dal gioco"
     },
     "break_active_on": {
       "ht": "",
@@ -4708,7 +4720,19 @@
     },
     "finder_no_location": {
       "ht": "",
-      "at": "Imposta «Sono a» nella scheda Merci, oppure attiva «Attiva la telemetria del gioco», per ordinare per distanza."
+      "at": "Per ordinare per distanza, attiva «Attiva la telemetria del gioco», oppure scrivi dove ti trovi nel campo «Posizione» della scheda Merci."
+    },
+    "finder_waiting": {
+      "ht": "",
+      "at": "In attesa del gioco. Avvia Star Citizen per ordinare per distanza, oppure scrivi dove ti trovi nel campo «Posizione» della scheda Merci."
+    },
+    "finder_no_shops_here": {
+      "ht": "",
+      "at": "Non ci sono negozi conosciuti dove ti trovi. Vai in una città o stazione per ordinare per distanza, oppure scrivine una nel campo «Posizione» della scheda Merci."
+    },
+    "finder_no_telemetry": {
+      "ht": "",
+      "at": "La telemetria del gioco è attiva ma non funziona. Controlla la scheda Overlay di Smart Citizen. Puoi anche scrivere dove ti trovi nel campo «Posizione» della scheda Merci."
     },
     "finder_from_game": {
       "ht": "",
@@ -4716,7 +4740,7 @@
     },
     "finder_from_here": {
       "ht": "",
-      "at": "Da {place}, da «Sono a»"
+      "at": "Da {place}, da «Posizione»"
     },
     "finder_here": {
       "ht": "",
@@ -4772,11 +4796,127 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "Ricerca oggetti"
+      "at": "Cerca oggetti"
     },
     "section_commodity": {
       "ht": "",
       "at": "Merci"
+    },
+    "section_earnings": {
+      "ht": "",
+      "at": "Guadagni"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "aUEC attuali"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "Entrate"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "Uscite"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "Netto"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "All'ora"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "Missioni completate"
+    },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "Entrata sconosciuta"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "Il gioco non dice da dove arriva, per esempio denaro da un amico."
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "Uscita sconosciuta"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "Il gioco non dice per cosa era, per esempio riparazioni o rifornimento."
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "Venduto: {item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "Carico venduto"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "Acquistato: {item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "Carico acquistato"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "Reclamo della nave"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "Avvia sessione"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "Ferma sessione"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "Premi Avvia sessione per iniziare."
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "In pausa finché non torni in gioco."
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "Mostrato dopo 5 minuti di gioco."
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} e altre {count}"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "Missione senza nome"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "Avvia quando entro in gioco"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "Registra le missioni completate"
+    },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "Netto all'ora"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "{amount} all'ora"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "Stima: due entrate sono arrivate nello stesso momento"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "Tra {n} min"
     },
     "commodity_search_placeholder": {
       "ht": "",
@@ -4788,7 +4928,7 @@
     },
     "commodity_here": {
       "ht": "",
-      "at": "Sono a"
+      "at": "Posizione"
     },
     "commodity_here_placeholder": {
       "ht": "",
@@ -4812,11 +4952,11 @@
     },
     "commodity_telemetry": {
       "ht": "",
-      "at": "telemetria"
+      "at": "Autocompila"
     },
     "commodity_telemetry_tip": {
       "ht": "",
-      "at": "Compilato dalla telemetria del gioco."
+      "at": "Compilato dalla telemetria del gioco. Togli la spunta, o scrivi nel campo, per pianificare con i tuoi dati."
     },
     "commodity_hold_affordable": {
       "ht": "",
@@ -4885,6 +5025,14 @@
     "commodity_sort_price": {
       "ht": "",
       "at": "Profitto"
+    },
+    "commodity_sort_name": {
+      "ht": "",
+      "at": "Nome"
+    },
+    "commodity_sort_value": {
+      "ht": "",
+      "at": "Prezzo"
     },
     "commodity_sort_nearest": {
       "ht": "",
@@ -5014,6 +5162,10 @@
       "ht": "",
       "at": "Layout"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "Impostazioni"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "Rilascia per staccare"
@@ -5052,7 +5204,7 @@
     },
     "arrange_free": {
       "ht": "",
-      "at": "come posizionate"
+      "at": "Come posizionate"
     },
     "layouts_arrange": {
       "ht": "",
@@ -5092,7 +5244,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "Nave"
+      "at": "Telemetria della nave"
     },
     "section_controls": {
       "ht": "",
@@ -5100,7 +5252,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "Giocatore"
+      "at": "Telemetria del giocatore"
     },
     "section_info": {
       "ht": "",
@@ -6764,6 +6916,46 @@
       "ht": "",
       "at": "In basso a destra"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Schermo dell'overlay"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "Lo schermo a cui è agganciato l'overlay, Schermo del gioco segue Star Citizen."
+    },
+    "drawer_height": {
+      "ht": "",
+      "at": "Altezza dell'overlay"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "Quanta parte dell'altezza dello schermo occupa l'overlay agganciato."
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "Larghezza dell'overlay"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "Quanto è largo l'overlay agganciato."
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "Riporta l'altezza e la larghezza dell'overlay alla dimensione predefinita."
+    },
+    "landscape": {
+      "ht": "",
+      "at": "Orizzontale"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "Apre il cassetto largo e basso nella parte alta o bassa dello schermo."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Scorciatoia del cassetto"
@@ -6820,6 +7012,18 @@
       "ht": "",
       "at": "Cerca una merce per vedere dove comprarla e venderla e le migliori rotte commerciali. I prezzi arrivano da UEX tramite Internet e sono segnalati dai giocatori."
     },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "Guadagni"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "Quanto guadagni e spendi mentre giochi"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "Mostra i tuoi aUEC attuali, quanto hai guadagnato e speso in questa sessione, i guadagni all'ora e le missioni completate. Richiede la telemetria del gioco."
+    },
     "drawer_layouts": {
       "ht": "",
       "at": "Layout"
@@ -6827,6 +7031,14 @@
     "drawer_layouts_about": {
       "ht": "",
       "at": "Passa da un layout salvato all'altro"
+    },
+    "drawer_settings": {
+      "ht": "",
+      "at": "Impostazioni"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "Cambia le impostazioni dell'overlay in gioco"
     },
     "place_drawer": {
       "ht": "",
@@ -6858,7 +7070,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "Attivale per usare nell'overlay le schede della vista tablet, al posto di Nave, Comandi e Giocatore."
+      "at": "Attivale per usare nell'overlay le schede della vista tablet, al posto di Telemetria della nave, Comandi e Telemetria del giocatore."
     },
     "advanced_on": {
       "ht": "",
@@ -6875,6 +7087,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "Salva e carica i layout per le schede in finestre separate."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "Cambia le impostazioni dell'overlay e attiva o disattiva le schede in gioco."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "Posizione del cassetto"
     },
     "item_tags": {
       "ht": "",
@@ -7018,7 +7238,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Attivala per permettere a Smart Citizen di mostrare la telemetria della nave e del giocatore, per altra telemetria attiva anche \"Game Telemetry Debug Info\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen legge la passphrase dal tuo profilo di gioco. Aggiunge anche tre righe allo user.cfg del gioco per attivare la telemetria, disattivandola vengono rimosse. Riavvia Star Citizen dopo ogni modifica. Attivare la telemetria attiva anche le schede Nave, Giocatore e Info."
+      "at": "Attivala per permettere a Smart Citizen di mostrare la telemetria della nave e del giocatore, per altra telemetria attiva anche \"Game Telemetry Debug Info\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen legge la passphrase dal tuo profilo di gioco. Aggiunge anche tre righe allo user.cfg del gioco per attivare la telemetria, disattivandola vengono rimosse. Riavvia Star Citizen dopo ogni modifica. Attivare la telemetria attiva anche le schede Telemetria della nave, Telemetria del giocatore e Info."
     },
     "game_controls": {
       "ht": "",

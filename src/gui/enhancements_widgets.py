@@ -303,6 +303,8 @@ class WrappingCheckBox(QCheckBox):
     # How narrow it can get, how high a line of it is at least, and the room
     # behind the text for the dot.
     NARROWEST, LOWEST, FOR_DOT = 190, 24, 18
+    # How far in the text starts, and as far again behind an icon.
+    STEP = INSET
     # Room left of the box: Windows 11's style draws its edge and its shadow
     # a pixel or two past the box, which the widget's left edge cut off.
     BOX_LEFT = 2
@@ -329,7 +331,7 @@ class WrappingCheckBox(QCheckBox):
         """Where the box and the text go, *width* wide."""
         box = QSize(*(self.style().pixelMetric(metric, None, self) for metric in (
             QStyle.PixelMetric.PM_IndicatorWidth, QStyle.PixelMetric.PM_IndicatorHeight)))
-        left = self._inset + (INSET if self.icon().isNull() else 2 * INSET)
+        left = self._inset + (self.STEP if self.icon().isNull() else 2 * self.STEP)
         metrics = self.fontMetrics()
         line = max(box.height(), metrics.height(), self.LOWEST)
         text = metrics.boundingRect(
