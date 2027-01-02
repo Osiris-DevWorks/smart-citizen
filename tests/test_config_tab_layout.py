@@ -65,7 +65,7 @@ CALLS = {
     "_smart_sync_off_btn": "_turn_smart_sync_off",
 }
 DROP_DOWNS = ("theme_combo", "font_size_combo", "channel_combo", "language_combo")
-TICKS = ("include_new_cb", "minimize_to_tray_cb", "disable_tutorial_cb")
+TICKS = ("include_new_cb", "patch_reminder_cb", "minimize_to_tray_cb", "disable_tutorial_cb")
 FOLDERS = ("game_path_input", "data_dir_input", "cache_dir_input", "smart_sync_input")
 
 
@@ -204,7 +204,7 @@ def test_a_rows_line_is_a_sentence_of_its_own_tip(language):
     texts = _texts(language)
     lines = [key for key in texts if key.endswith("_about") and key != "include_new_about"
              and not key.startswith("features.")]   # their rows' lines are their tips
-    assert len(lines) == 13
+    assert len(lines) == 14
     for key in lines:
         name = key.removesuffix("_about")
         whole = texts["smart_sync_desc" if name == "smart_sync" else f"{name}_tooltip"]
@@ -455,6 +455,7 @@ def test_the_wheel_scrolls_past_a_drop_down(make_tab, name):
 
 @pytest.mark.parametrize("box, name, about", [
     ("include_new_cb", "_include_new_label", "include_new"),
+    ("patch_reminder_cb", "_patch_reminder_label", "patch_reminder"),
     ("minimize_to_tray_cb", "_tray_label", "minimize_to_tray"),
     ("disable_tutorial_cb", "_tutorial_label", "disable_tutorial")])
 def test_a_tick_boxs_words_tick_it(make_tab, box, name, about):
@@ -462,6 +463,8 @@ def test_a_tick_boxs_words_tick_it(make_tab, box, name, about):
     tick, label = getattr(tab, box), getattr(tab, name)
     line = tab._abouts[about]
     assert tick.text() == label.text() != ""              # the name a screen reader says
+    tip = wrapped_tip(_texts("english")[f"{about}_tooltip"])
+    assert {part.toolTip() for part in (label, line, tick)} == {tip}
     for part in (label, line, tick):
         before = tick.isChecked()
         QTest.mouseClick(part, Qt.MouseButton.LeftButton)
@@ -493,6 +496,7 @@ def test_a_greyed_out_tick_boxs_words_do_nothing(make_tab, monkeypatch):
 def test_the_ticks_save_what_they_say(make_tab):
     tab = make_tab()
     for box, saved in (("include_new_cb", AppSettings.get_include_new_lines),
+                       ("patch_reminder_cb", AppSettings.get_patch_reminder),
                        ("minimize_to_tray_cb", AppSettings.get_minimize_to_tray),
                        ("disable_tutorial_cb", AppSettings.get_tutorial_disabled)):
         for _ in range(2):
@@ -957,7 +961,7 @@ def test_a_theme_swap_recolors_the_icons(make_tab, theme):
     theme(THEME_SCLE)
     tab = make_tab()
     pictures = [picture for box in tab._boxes() for picture, _icon in box._icons]
-    assert len(pictures) == 23           # 18, and the Features box's 5 (5.0.0)
+    assert len(pictures) == 24           # 19, and the Features box's 5 (5.0.0)
     for name in (THEME_SCLE, THEME_ODW):
         theme(name)
         tab.refresh_styles()

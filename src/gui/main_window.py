@@ -553,6 +553,21 @@ def _add_play_button_reminder(merged: dict, sc_language_id: str = "") -> dict:
     return merged
 
 
+def _leave_out_play_button_reminder(merged: dict, stock: dict) -> dict:
+    """Show patch reminder in game is off (#839): take a reminder the player's
+    own text for the Play button brought along (an imported global.ini has the
+    one Apply wrote) out of *merged*, with the padding that centred it. The
+    game's own label from *stock* goes in where nothing else is left. A label
+    without a reminder is written exactly as it is. Mutates and returns
+    *merged*.
+    """
+    label, found = _PLAY_BUTTON_REMINDER_RE.subn("", merged.get(_PLAY_BUTTON_KEY, ""))
+    if found:
+        label = _LOC_LINE_BREAK.join(line.strip() for line in label.split(_LOC_LINE_BREAK))
+        merged[_PLAY_BUTTON_KEY] = label or stock.get(_PLAY_BUTTON_KEY, "")
+    return merged
+
+
 def _stamp_journal_entries(merged: dict, stock: dict | None = None) -> dict:
     """Append a Smart Citizen version stamp to Journal entries SC produced or modified.
 
@@ -630,6 +645,8 @@ class _ApplyMergeInputs:
     # player's own edits out until it is back on; user.ini keeps them.
     game_text: bool = True
     string_edits: bool = True
+    # The Config tab's "Show patch reminder in game" (#839).
+    patch_reminder: bool = True
 
 
 def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInputs) -> dict:
@@ -719,7 +736,11 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     # Add the Play button reminder to run Smart Citizen after every patch,
     # centred in the font of the language slot the file is written to.
     # Idempotent across re-applies, and skipped if stock doesn't ship the key.
-    _add_play_button_reminder(merged_dict, inputs.sc_language_id)
+    # Left out where the player turned it off (#839).
+    if inputs.patch_reminder:
+        _add_play_button_reminder(merged_dict, inputs.sc_language_id)
+    else:
+        _leave_out_play_button_reminder(merged_dict, stock_dict)
 
     # Stamp the main-menu version chip so the game shows that
     # Smart Citizen is active. Idempotent across re-applies and
@@ -1271,7 +1292,8 @@ class MainWindow(QMainWindow):
         self.config_tab.check_updates_requested.connect(self._on_check_updates_clicked)
         self.config_tab.data_dir_changed.connect(self._on_data_dir_changed)
         self.config_tab.cache_dir_changed.connect(self._on_cache_dir_changed)
-        self.config_tab.include_new_changed.connect(self._on_include_new_changed)
+        self.config_tab.include_new_changed.connect(self._on_applied_text_changed)
+        self.config_tab.patch_reminder_changed.connect(self._on_applied_text_changed)
         self.config_tab.export_settings_requested.connect(self._handle_export_settings)
         self.config_tab.import_settings_requested.connect(self._handle_import_settings)
         self.config_tab.smart_sync_folder_changed.connect(self._on_smart_sync_folder_changed)
@@ -3226,6 +3248,7 @@ class MainWindow(QMainWindow):
             bp_complete_record=self._bp_complete_record(owned),
             game_text=features[AppSettings.FEATURE_ENHANCEMENTS],
             string_edits=features[AppSettings.FEATURE_STRING_EDITOR],
+            patch_reminder=AppSettings.get_patch_reminder(),
         )
 
     def _build_apply_merged_dict(self, sources_dict: dict, hierarchy: list) -> dict:
@@ -3354,13 +3377,14 @@ class MainWindow(QMainWindow):
             self._session_has_unapplied_edit = True
         self._maybe_refresh_apply_dirty()
 
-    def _on_include_new_changed(self) -> None:
-        """Include discovered items was ticked or unticked on the Config tab.
-        Apply would write another file, so the button goes red at once (a
-        green one is disabled), and the background check turns it green again
-        where nothing differs: no discovered item in what is loaded, or the
-        box put back to what was applied. With nothing loaded there is
-        nothing to apply yet, and the load that comes runs its own check."""
+    def _on_applied_text_changed(self) -> None:
+        """Include discovered items or Show patch reminder in game was ticked
+        or unticked on the Config tab. Apply would write another file, so the
+        button goes red at once (a green one is disabled), and the background
+        check turns it green again where nothing differs: no discovered item
+        in what is loaded, or the box put back to what was applied. With
+        nothing loaded there is nothing to apply yet, and the load that comes
+        runs its own check."""
         if self.entries:
             self._mark_apply_dirty()
             self._refresh_apply_dirty_after_reload()

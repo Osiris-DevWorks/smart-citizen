@@ -936,9 +936,17 @@
       "ht": "",
       "at": "Wenn aktiviert, werden aus DataForge-XML entdeckte Einträge (Status „Neu“) mit nicht leerem Text in die angewendete global.ini aufgenommen."
     },
+    "patch_reminder_tooltip": {
+      "ht": "",
+      "at": "Wenn aktiviert, steht im Hauptmenü „Run Smart Citizen after every patch“. Die Zeile erscheint auf der Spielen-Schaltfläche. Klicke nach einer Änderung auf „Erweiterungen anwenden“."
+    },
     "include_new_about": {
       "ht": "",
       "at": "Wenn aktiviert, werden Einträge mit dem Status „Neu“ in die global.ini aufgenommen."
+    },
+    "patch_reminder_about": {
+      "ht": "",
+      "at": "Wenn aktiviert, steht im Hauptmenü „Run Smart Citizen after every patch“."
     },
     "import_ini_tooltip": {
       "ht": "",
@@ -1127,6 +1135,10 @@
     "include_new_cb": {
       "ht": "",
       "at": "Entdeckte Elemente einbeziehen"
+    },
+    "patch_reminder_cb": {
+      "ht": "",
+      "at": "Patch-Erinnerung im Spiel anzeigen"
     },
     "disable_tutorial_cb": {
       "ht": "",

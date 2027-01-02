@@ -112,6 +112,8 @@ class ConfigTab(QWidget):
     # setting is saved. Apply would write another file then, so MainWindow
     # lights its button up again: a green one is disabled.
     include_new_changed = pyqtSignal()
+    # The same for Show patch reminder in game (#839).
+    patch_reminder_changed = pyqtSignal()
     # A Features switch the player turned on or off (name, on); already saved.
     feature_toggled = pyqtSignal(str, bool)
 
@@ -294,8 +296,9 @@ class ConfigTab(QWidget):
         return box
 
     def _build_tools_box(self) -> RowBox:
-        """user.ini, Preview Apply, the discovered items and the updates. A
-        button that says what it does needs no name at the start of its row."""
+        """user.ini, Preview Apply, the discovered items, the patch reminder
+        and the updates. A button that says what it does needs no name at the
+        start of its row."""
         box = self._tools_group = RowBox()
         self._import_btn = self._button(self.import_ini_requested.emit)
         box.add_row("import", None, self._about("import_ini"), self._import_btn)
@@ -312,6 +315,13 @@ class ConfigTab(QWidget):
         self.include_new_cb.toggled.connect(self._on_include_new_toggled)
         box.add_row("discovered", self._include_new_label, self._about("include_new"),
                     self.include_new_cb)
+
+        self._patch_reminder_label = row_name()
+        self.patch_reminder_cb = RowTick()
+        self.patch_reminder_cb.setChecked(AppSettings.get_patch_reminder())
+        self.patch_reminder_cb.toggled.connect(self._on_patch_reminder_toggled)
+        box.add_row("play", self._patch_reminder_label, self._about("patch_reminder"),
+                    self.patch_reminder_cb)
 
         self._check_updates_btn = self._button(self.check_updates_requested.emit)
         self._update_status_label = QLabel("")
@@ -527,6 +537,7 @@ class ConfigTab(QWidget):
             button.setText(tr("config.browse_btn"))
         for label, box, key in (
                 (self._include_new_label, self.include_new_cb, "include_new_cb"),
+                (self._patch_reminder_label, self.patch_reminder_cb, "patch_reminder_cb"),
                 (self._tray_label, self.minimize_to_tray_cb, "minimize_to_tray_cb"),
                 (self._tutorial_label, self.disable_tutorial_cb, "disable_tutorial_cb")):
             label.setText(tr(f"config.{key}"))
@@ -575,6 +586,8 @@ class ConfigTab(QWidget):
                 ((abouts["preview_apply"], self._preview_btn), "preview_apply_tooltip"),
                 ((self._include_new_label, abouts["include_new"], self.include_new_cb),
                  "include_new_tooltip"),
+                ((self._patch_reminder_label, abouts["patch_reminder"], self.patch_reminder_cb),
+                 "patch_reminder_tooltip"),
                 ((abouts["check_updates"], self._check_updates_btn), "check_updates_tooltip"),
                 ((self._sc_tools_desc_label, self._clear_shader_cache_btn),
                  "clear_shader_cache_tooltip"),
@@ -660,6 +673,10 @@ class ConfigTab(QWidget):
     def _on_include_new_toggled(self, checked: bool):
         AppSettings.set_include_new_lines(checked)
         self.include_new_changed.emit()
+
+    def _on_patch_reminder_toggled(self, checked: bool):
+        AppSettings.set_patch_reminder(checked)
+        self.patch_reminder_changed.emit()
 
     def _on_minimize_to_tray_toggled(self, checked: bool):
         """Save Minimize to Tray and tell MainWindow, which turns its tray

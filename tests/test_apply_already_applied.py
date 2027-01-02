@@ -363,6 +363,11 @@ class TestApplyMergeInputs:
         assert inputs.enclosings == (("[", "]"),)
         assert passed == [{"cfg": 1}]
 
+    @pytest.mark.parametrize("ticked", [True, False])
+    def test_the_patch_reminder_is_captured(self, settings, monkeypatch, ticked):
+        monkeypatch.setattr(AppSettings, "get_patch_reminder", staticmethod(lambda: ticked))
+        assert _InputsWindow([])._apply_merge_inputs().patch_reminder is ticked
+
     def test_blueprint_header_is_captured(self, settings):
         assert _InputsWindow([], bp_header="Blueprints")._apply_merge_inputs().bp_header == "Blueprints"
 

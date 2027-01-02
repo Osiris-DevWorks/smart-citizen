@@ -964,9 +964,17 @@
       "ht": "",
       "at": "İşaretlendiğinde, DataForge XML'den keşfedilen ve boş olmayan metne sahip öğeler ('Yeni' durumundakiler) uygulanan global.ini dosyasına dahil edilir."
     },
+    "patch_reminder_tooltip": {
+      "ht": "",
+      "at": "İşaretlendiğinde, ana menüde 'Run Smart Citizen after every patch' yazar. Oyna düğmesinde görünür. Bunu değiştirdikten sonra Geliştirmeleri Uygula'ya tıklayın."
+    },
     "include_new_about": {
       "ht": "",
       "at": "İşaretlendiğinde, 'Yeni' durumundaki öğeler global.ini dosyasına eklenir."
+    },
+    "patch_reminder_about": {
+      "ht": "",
+      "at": "İşaretlendiğinde, ana menüde 'Run Smart Citizen after every patch' yazar."
     },
     "import_ini_tooltip": {
       "ht": "",
@@ -1155,6 +1163,10 @@
     "include_new_cb": {
       "ht": "",
       "at": "Keşfedilen öğeleri dahil et"
+    },
+    "patch_reminder_cb": {
+      "ht": "",
+      "at": "Oyunda yama hatırlatmasını göster"
     },
     "disable_tutorial_cb": {
       "ht": "",

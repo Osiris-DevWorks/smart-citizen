@@ -936,9 +936,17 @@
       "ht": "",
       "at": "Si coché, les éléments découverts dans le XML DataForge (statut « Nouveau ») dont le texte n'est pas vide seront inclus dans le global.ini appliqué."
     },
+    "patch_reminder_tooltip": {
+      "ht": "",
+      "at": "Si coché, le menu principal affiche « Run Smart Citizen after every patch ». Le texte apparaît sur le bouton Jouer. Cliquez sur « Appliquer les enrichissements » après avoir changé cette option."
+    },
     "include_new_about": {
       "ht": "",
       "at": "Si coché, les éléments marqués « Nouveau » sont ajoutés à global.ini."
+    },
+    "patch_reminder_about": {
+      "ht": "",
+      "at": "Si coché, le menu principal affiche « Run Smart Citizen after every patch »."
     },
     "import_ini_tooltip": {
       "ht": "",
@@ -1127,6 +1135,10 @@
     "include_new_cb": {
       "ht": "",
       "at": "Inclure les objets découverts"
+    },
+    "patch_reminder_cb": {
+      "ht": "",
+      "at": "Afficher le rappel de patch en jeu"
     },
     "disable_tutorial_cb": {
       "ht": "",
