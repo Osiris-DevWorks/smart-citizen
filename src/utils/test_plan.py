@@ -66,21 +66,6 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
-        "title": "5.0.0: Citizen Guard",
-        "items": [
-            "Open the new Citizen Guard tab (after Safe Citizen): it is off. Press Turn on: the I understand box shows its four points; press I understand and it turns on.",
-            "In user.cfg set grpc.client.server.external=1, wait a few seconds: the Exposure check shows a warning. Press Fix: the window says what changes; OK sets it back to 0.",
-            "Turn on Game Telemetry Actions with no tablet or game controls in use: an Actions warning shows. Turn off… explains it; Keep it on silences it until something changes.",
-            "With Citizen Guard on, edit user.cfg to turn Actions on yourself: a red alert and an incident appear. Press It was me on the tab: the warning goes away.",
-            "Connect a program you have not trusted to the telemetry port (any gRPC test tool): an amber alert and the voice line. Programs lists it; Trust it, reconnect: no alert.",
-            "In Programs, Close program on the untrusted tool asks first, then closes it. Smart Citizen, StarDeck, Wingman AI and the game have no Close button.",
-            "With telemetry on, in flight: power off with your own key, and Eject with yours: no incident. Power off from a tablet button: no incident, logged as Smart Citizen's.",
-            "Press Ctrl+Alt+C in game: a clip of the last 30 s saves to incidents\\Clips. Set 15 s, press again: the new clip is about 15 s. Plays in Windows' player.",
-            "Incidents (N) opens the list with the disclaimer on top. Each incident has report.txt, telemetry.json and clip.mp4; Copy report, Play clip and Delete work.",
-            "Turn Citizen Guard off in the Config tab's Features box: its tab hides and nothing watches. Turn it back on: the tab, settings and incidents are still there.",
-        ],
-    },
-    {
         "title": "5.0.0: Safe Citizen reads the interdiction warning",
         "items": [
             "On the Safe Citizen tab, the Watch for interdiction row has a Set area button. Untick Watch: the button greys out.",
