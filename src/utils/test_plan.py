@@ -43,6 +43,13 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Patch reminder on the main menu",
+        "items": [
+            "Open Config: Tools has Show patch reminder in game, ticked. Untick it: Apply Enhancements turns red.",
+            "Apply and start Star Citizen: the Play button says only Play Star Citizen, and the version line still names Smart Citizen.",
+        ],
+    },
+    {
         "title": "5.0.0: Safe Citizen",
         "items": [
             "Open the new Safe Citizen tab (after Overlay): it shows a card, Escape, Voice and Alerts boxes. Turn Safe Citizen on with the card's button.",

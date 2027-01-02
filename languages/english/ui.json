@@ -968,8 +968,16 @@
       "ht": "When checked, items discovered from DataForge XML (status 'New') that have non-empty text will be included in the applied global.ini.",
       "at": ""
     },
+    "patch_reminder_tooltip": {
+      "ht": "When checked, the main menu says 'Run Smart Citizen after every patch'. It shows under Play Star Citizen. Click Apply Enhancements after you change this.",
+      "at": ""
+    },
     "include_new_about": {
       "ht": "When checked, items marked 'New' are added to global.ini.",
+      "at": ""
+    },
+    "patch_reminder_about": {
+      "ht": "When checked, the main menu says 'Run Smart Citizen after every patch'.",
       "at": ""
     },
     "import_ini_tooltip": {
@@ -1158,6 +1166,10 @@
     },
     "include_new_cb": {
       "ht": "Include discovered items",
+      "at": ""
+    },
+    "patch_reminder_cb": {
+      "ht": "Show patch reminder in game",
       "at": ""
     },
     "disable_tutorial_cb": {

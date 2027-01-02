@@ -968,9 +968,17 @@
       "ht": "",
       "at": "Если включено, элементы, обнаруженные в DataForge XML (статус «Новые»), с непустым текстом будут включены в применяемый global.ini."
     },
+    "patch_reminder_tooltip": {
+      "ht": "",
+      "at": "Если включено, в главном меню есть строка «Run Smart Citizen after every patch». Она появляется на кнопке «Играть». После изменения нажмите «Применить улучшения»."
+    },
     "include_new_about": {
       "ht": "",
       "at": "Если включено, элементы со статусом «Новое» добавляются в global.ini."
+    },
+    "patch_reminder_about": {
+      "ht": "",
+      "at": "Если включено, в главном меню есть строка «Run Smart Citizen after every patch»."
     },
     "import_ini_tooltip": {
       "ht": "",
@@ -1159,6 +1167,10 @@
     "include_new_cb": {
       "ht": "",
       "at": "Включить обнаруженные элементы"
+    },
+    "patch_reminder_cb": {
+      "ht": "",
+      "at": "Показывать напоминание о патче в игре"
     },
     "disable_tutorial_cb": {
       "ht": "",

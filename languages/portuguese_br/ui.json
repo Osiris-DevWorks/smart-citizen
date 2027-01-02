@@ -940,9 +940,17 @@
       "ht": "",
       "at": "Quando marcado, itens descobertos no XML do DataForge (status 'Novo') que tenham texto não vazio serão incluídos no global.ini aplicado."
     },
+    "patch_reminder_tooltip": {
+      "ht": "",
+      "at": "Quando marcado, o menu principal mostra 'Run Smart Citizen after every patch'. O texto aparece no botão Jogar. Clique em Aplicar Aprimoramentos depois de mudar esta opção."
+    },
     "include_new_about": {
       "ht": "",
       "at": "Quando marcado, itens com status 'Novo' são adicionados ao global.ini."
+    },
+    "patch_reminder_about": {
+      "ht": "",
+      "at": "Quando marcado, o menu principal mostra 'Run Smart Citizen after every patch'."
     },
     "import_ini_tooltip": {
       "ht": "",
@@ -1131,6 +1139,10 @@
     "include_new_cb": {
       "ht": "",
       "at": "Incluir itens descobertos"
+    },
+    "patch_reminder_cb": {
+      "ht": "",
+      "at": "Mostrar lembrete de patch no jogo"
     },
     "disable_tutorial_cb": {
       "ht": "",

@@ -87,7 +87,7 @@ A cor do botão mostra a situação: **vermelho** significa que algo mudou desde
 
 O Smart Citizen também carimba uma pequena marca d'água na string de versão do launcher (`Frontend_PU_Version`), acrescentando `\nLocalizations Enhanced with Smart Citizen v{VERSION}` em sua própria linha. É assim que você confirma no jogo que seu loc-pack está ativo: olhe o rótulo de versão no menu principal do Star Citizen. A marca é reescrita a cada aplicação, então nunca se acumula entre versões.
 
-Ao aplicar, o Smart Citizen também acrescenta uma segunda linha ao botão Jogar do menu principal (`Frontend_play_star_citizen`), `Run Smart Citizen after every patch`, com as duas linhas centralizadas. Um patch do jogo mantém o `global.ini` aplicado no lugar, mas as chaves que o patch acrescentou aparecem como nomes `@key` crus até você abrir o Smart Citizen e aplicar de novo, então o lembrete está no menu na primeira vez que o jogo abre depois de um patch. Como a marca, ele é reescrito a cada aplicação, e fica em inglês em qualquer idioma.
+Ao aplicar, o Smart Citizen também acrescenta uma segunda linha ao botão Jogar do menu principal (`Frontend_play_star_citizen`), `Run Smart Citizen after every patch`, com as duas linhas centralizadas. Um patch do jogo mantém o `global.ini` aplicado no lugar, mas as chaves que o patch acrescentou aparecem como nomes `@key` crus até você abrir o Smart Citizen e aplicar de novo, então o lembrete está no menu na primeira vez que o jogo abre depois de um patch. Como a marca, ele é reescrito a cada aplicação, e fica em inglês em qualquer idioma. Para não mostrá-lo, desmarque **Mostrar lembrete de patch no jogo** na aba **Config** e aplique de novo.
 
 ## 8. Restaurar um Backup
 

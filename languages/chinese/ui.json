@@ -940,9 +940,17 @@
       "ht": "",
       "at": "勾选后，从 DataForge XML 中发现的、且文本非空的项目（状态为“新增”）将被包含到应用的 global.ini 中。"
     },
+    "patch_reminder_tooltip": {
+      "ht": "",
+      "at": "勾选后，主菜单会显示“Run Smart Citizen after every patch”。它显示在“开始游戏”按钮上。更改后请点击“应用增强内容”。"
+    },
     "include_new_about": {
       "ht": "",
       "at": "勾选后，标记为“新增”的项目会添加到 global.ini 中。"
+    },
+    "patch_reminder_about": {
+      "ht": "",
+      "at": "勾选后，主菜单会显示“Run Smart Citizen after every patch”。"
     },
     "import_ini_tooltip": {
       "ht": "",
@@ -1131,6 +1139,10 @@
     "include_new_cb": {
       "ht": "",
       "at": "包含新发现的项目"
+    },
+    "patch_reminder_cb": {
+      "ht": "",
+      "at": "在游戏中显示补丁提醒"
     },
     "disable_tutorial_cb": {
       "ht": "",

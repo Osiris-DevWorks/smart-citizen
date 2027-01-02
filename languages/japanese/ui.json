@@ -940,9 +940,17 @@
       "ht": "",
       "at": "チェックすると、DataForge XML から発見された項目（ステータス「新規」）のうち、テキストが空でないものが、適用される global.ini に含まれます。"
     },
+    "patch_reminder_tooltip": {
+      "ht": "",
+      "at": "チェックすると、メインメニューに「Run Smart Citizen after every patch」と表示されます。プレイボタンに表示されます。変更後は「拡張を適用」をクリックしてください。"
+    },
     "include_new_about": {
       "ht": "",
       "at": "チェックすると、「新規」の項目が global.ini に追加されます。"
+    },
+    "patch_reminder_about": {
+      "ht": "",
+      "at": "チェックすると、メインメニューに「Run Smart Citizen after every patch」と表示されます。"
     },
     "import_ini_tooltip": {
       "ht": "",
@@ -1131,6 +1139,10 @@
     "include_new_cb": {
       "ht": "",
       "at": "新しく見つかった項目を含める"
+    },
+    "patch_reminder_cb": {
+      "ht": "",
+      "at": "ゲーム内にパッチのリマインダーを表示"
     },
     "disable_tutorial_cb": {
       "ht": "",

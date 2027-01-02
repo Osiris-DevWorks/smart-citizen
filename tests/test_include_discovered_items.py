@@ -294,6 +294,35 @@ class TestTheApplyButton:
         assert window._session_has_unapplied_edit is True, "closing offers Apply Now"
         assert checks == ["check"]
 
+    def test_the_patch_reminder_goes_and_comes_back_with_its_box(self, window):
+        """Show patch reminder in game (#839), the other box that changes what
+        Apply writes: on until the player turns it off, a red Apply at once,
+        and only the Play button's second line differs."""
+        _seed()
+        base = AppSettings.get_base_ini_path("english")
+        base.write_bytes(base.read_bytes() + (
+            b"\nFrontend_play_star_citizen=Play Star Citizen\nFrontend_PU_Version=Alpha 5.0"))
+        window.perform_merge_and_reload()
+        box = window.config_tab.patch_reminder_cb
+        assert box.isChecked()
+        assert AppSettings.profile_default_values()[AppSettings.PATCH_REMINDER] is True
+        with_it = _apply(window)
+        assert with_it.count(b"Run Smart Citizen after every patch") == 1
+        assert _reads_as_applied(window)
+
+        box.click()
+        assert AppSettings.get_patch_reminder() is False
+        assert window.apply_btn.isEnabled() is True
+        assert not _button_is_green(window)
+        lines = _lines(_apply(window))
+        assert "Frontend_play_star_citizen=Play Star Citizen" in lines
+        assert lines[-1].startswith("Frontend_PU_Version=Alpha 5.0\\nLocalizations Enhanced with")
+        assert _reads_as_applied(window)
+
+        box.click()
+        assert window.apply_btn.isEnabled() is True
+        assert _apply(window) == with_it
+
     def test_with_nothing_discovered_it_turns_green_again(self, window):
         _seed()
         _generate(strings={SHIP: GENERATED[SHIP]})

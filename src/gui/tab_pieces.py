@@ -236,6 +236,11 @@ def _sheet() -> QPainterPath:
                   boxes=((4.5, 3, 15, 18, 1.5),))
 
 
+def _play() -> QPainterPath:
+    """A play sign in a ring: the game's Play button."""
+    return _lines(((10, 8.2), (16, 12), (10, 15.8), (10, 8.2)), ellipses=((12, 12, 9, 9),))
+
+
 def _speaker() -> QPainterPath:
     """A loudspeaker and two sound waves: a volume."""
     return _lines(((3.5, 9.5), (7.5, 9.5), (12.5, 5), (12.5, 19), (7.5, 14.5), (3.5, 14.5),
@@ -249,7 +254,7 @@ ICONS: "dict[str, Callable[[], QPainterPath]]" = {
     "preview": _eye, "discovered": _found, "sync": _two_arrows, "theme": _half_shaded,
     "font": _letter, "tray": _taskbar, "tour": _question, "updates": _download, "cache": _drum,
     "screen": _screen, "shield": _shield, "tag": _tag, "sheet": _sheet,
-    "volume": _speaker,
+    "volume": _speaker, "play": _play,
 }
 
 

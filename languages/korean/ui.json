@@ -968,9 +968,17 @@
       "ht": "",
       "at": "선택하면, DataForge XML에서 발견된('신규' 상태의) 텍스트가 비어 있지 않은 항목이 적용된 global.ini에 포함됩니다."
     },
+    "patch_reminder_tooltip": {
+      "ht": "",
+      "at": "선택하면, 메인 메뉴에 'Run Smart Citizen after every patch'가 표시됩니다. 플레이 버튼에 표시됩니다. 변경한 뒤에는 강화 적용을 클릭하세요."
+    },
     "include_new_about": {
       "ht": "",
       "at": "선택하면, '신규'로 표시된 항목이 global.ini에 추가됩니다."
+    },
+    "patch_reminder_about": {
+      "ht": "",
+      "at": "선택하면, 메인 메뉴에 'Run Smart Citizen after every patch'가 표시됩니다."
     },
     "import_ini_tooltip": {
       "ht": "",
@@ -1159,6 +1167,10 @@
     "include_new_cb": {
       "ht": "",
       "at": "발견된 항목 포함"
+    },
+    "patch_reminder_cb": {
+      "ht": "",
+      "at": "게임에 패치 알림 표시"
     },
     "disable_tutorial_cb": {
       "ht": "",

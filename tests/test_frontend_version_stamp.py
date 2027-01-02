@@ -15,6 +15,7 @@ from src.gui.main_window import (
     _PLAY_BUTTON_REMINDER,
     _add_play_button_reminder,
     _centre_menu_lines,
+    _leave_out_play_button_reminder,
     _menu_text_width,
     _stamp_frontend_version,
 )
@@ -295,3 +296,28 @@ class TestMenuFonts:
         merged = {_PLAY_BUTTON_KEY: "Play Star Citizen"}
         _add_play_button_reminder(merged, SC_LANGUAGE_IDS[language])
         assert merged[_PLAY_BUTTON_KEY] == TestPlayButtonReminder.WITH_REMINDER
+
+
+class TestPatchReminderOff:
+    """Show patch reminder in game off, on the Config tab (#839)."""
+
+    STOCK = {_PLAY_BUTTON_KEY: "Play Star Citizen"}
+
+    @pytest.mark.parametrize("label", ["Play Star Citizen", f" Fly\\n{_MENU_PAD * 2}Now ", ""])
+    def test_a_label_without_a_reminder_is_written_as_it_is(self, label):
+        merged = {_PLAY_BUTTON_KEY: label}
+        assert _leave_out_play_button_reminder(merged, self.STOCK) == {_PLAY_BUTTON_KEY: label}
+
+    @pytest.mark.parametrize("label", ["Play Star Citizen", "Fly\\nNow"])
+    def test_one_in_the_players_own_text_goes_with_its_padding(self, label):
+        """An imported global.ini has the button as Apply wrote it."""
+        merged = _add_play_button_reminder({_PLAY_BUTTON_KEY: label})
+        assert merged[_PLAY_BUTTON_KEY].startswith(_MENU_PAD)
+        assert _leave_out_play_button_reminder(merged, self.STOCK) == {_PLAY_BUTTON_KEY: label}
+
+    def test_a_label_of_nothing_else_gets_the_games_own(self):
+        merged = {_PLAY_BUTTON_KEY: _PLAY_BUTTON_REMINDER}
+        assert _leave_out_play_button_reminder(merged, self.STOCK) == self.STOCK
+
+    def test_a_missing_key_is_not_added(self):
+        assert _leave_out_play_button_reminder({"a": "x"}, self.STOCK) == {"a": "x"}

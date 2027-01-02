@@ -594,6 +594,7 @@ class AppSettings:
     # Settings keys - Enhancements
     ENHANCEMENTS_ENABLED = "enhancements_enabled"
     INCLUDE_NEW_LINES = "include_new_lines"
+    PATCH_REMINDER = "patch_reminder"
 
     # When the user dismisses the "your data is in OneDrive" warning with
     # "don't warn again", we stop nagging on startup (#172).
@@ -1276,6 +1277,17 @@ class AppSettings:
     def set_include_new_lines(enabled: bool) -> None:
         """Include or exclude discovered items from apply output."""
         AppSettings.settings().setValue(AppSettings.INCLUDE_NEW_LINES, enabled)
+
+    @staticmethod
+    def get_patch_reminder() -> bool:
+        """Whether Apply puts the reminder to run Smart Citizen after every
+        patch on the main menu's Play button (default: True, #839)."""
+        return AppSettings.settings().value(AppSettings.PATCH_REMINDER, True, type=bool)
+
+    @staticmethod
+    def set_patch_reminder(enabled: bool) -> None:
+        """Put the patch reminder on the Play button, or leave it out."""
+        AppSettings.settings().setValue(AppSettings.PATCH_REMINDER, enabled)
 
     @staticmethod
     def get_onedrive_warning_dismissed() -> bool:
@@ -5627,6 +5639,7 @@ class AppSettings:
             AppSettings.MISSION_HEADER_EM_TAG: AppSettings.DEFAULT_MISSION_HEADER_EM_TAG,
             AppSettings.ENHANCEMENTS_ENABLED: True,
             AppSettings.INCLUDE_NEW_LINES: False,
+            AppSettings.PATCH_REMINDER: True,
             AppSettings.STATS_PREPEND: False,
             AppSettings.AUTO_WRITE_ENABLED: False,
             AppSettings.STANDARDIZE_EARNABLE_SHIP_NAMES: False,
