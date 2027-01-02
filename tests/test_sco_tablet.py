@@ -26,6 +26,7 @@ from src.gui.sco_overlay import (
 from src.gui.sco_tablet import Snapshot, TabletView, apply_action
 from src.utils.blueprint_meta import BlueprintItem
 from src.utils.i18n import tr
+from src.utils.mining_catalog import CraftingIndex, MineralInfo
 from src.utils.tablet_server import GOODBYE_S
 from tests.event_loop import pump_until
 
@@ -254,6 +255,44 @@ def test_the_page_does_not_wait_long_for_an_answer():
     assert script.count("fetch(") == 1 and "signal: limit.signal" in script
     assert int(numbers["ANSWER_MS"]) <= 5000
     assert int(numbers["POLL_MS"]) < GOODBYE_S * 1000
+
+
+def test_a_tap_on_a_heading_folds_its_minerals(drawer):
+    """#682: they are rows of the same list, so the drawer folds them and the
+    page draws what shows. The page has a heading's arrow send the tap."""
+    names = ("Gold", "Hadanite")
+    drawer.set_catalog({name: MineralInfo(name, "", ("Yela",)) for name in names},
+                       CraftingIndex())
+
+    def rows():
+        snapshot = Snapshot()
+        [tree] = _find(snapshot.page_node(drawer.tablet_pages()["minerals"]), t="tree")
+        assert tree["headed"] and all(len(item["text"]) == 2 for item in tree["items"])
+        return snapshot, tree["items"]
+
+    snapshot, items = rows()
+    assert [item["text"][0] for item in items] == [
+        "Ship Mineable", "Gold", "Hand Mineable", "Hadanite", "Salvage"]
+    # Salvage is one with nothing to fold.
+    assert [(item.get("heading"), item.get("folds"), item["open"]) for item in items] == [
+        (True, True, True), (None, None, False), (True, True, True), (None, None, False),
+        (True, None, False)]
+    assert items[0]["bold"] and items[0]["color"] == items[4]["color"] and "checks" in items[4]
+    assert apply_action(snapshot.targets, {"path": items[0]["id"], "kind": "click"})
+    snapshot, items = rows()
+    assert [item["text"][0] for item in items] == [
+        "Ship Mineable", "Hand Mineable", "Hadanite", "Salvage"]
+    assert not items[0]["open"]
+    assert apply_action(snapshot.targets, {"path": items[0]["id"], "kind": "click"})
+    assert rows()[1][1]["text"][0] == "Gold"
+    # No other list has them.
+    others = [tree for name in ("crafting", "finder")
+              for tree in _find(Snapshot().page_node(drawer.tablet_pages()[name]), t="tree")]
+    assert others and not any(tree.get("headed") for tree in others)
+    files = {path: data.decode("utf-8") for path, data in sco_tablet.page_files().items()
+             if path.endswith(("js", "css"))}
+    assert '...(item.folds ? {} : { "data-toggle": item.id })' in files["/tablet.js"]
+    assert ".tree.headed .item:not(.heading) { padding-left: " in files["/tablet.css"]
 
 
 def test_the_line_that_smart_citizen_is_gone_stays_in_view():

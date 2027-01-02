@@ -4006,14 +4006,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "Minerale ROC"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "Minerale FPS"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "Recupero"
@@ -4182,6 +4174,14 @@
       "ht": "",
       "at": "Avvisa quando questo minerale viene scansionato"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "Avvisa quando viene scansionato un deposito per ROC/GEO"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "Avvisa quando viene scansionato un deposito estraibile a mano"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "Avvisa quando viene scansionato materiale di recupero"
@@ -4201,6 +4201,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "Crea"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "Estraibile con nave"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "Estraibile con ROC/GEO"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "Estraibile a mano"
     },
     "minerals_none": {
       "ht": "",
@@ -4776,7 +4788,7 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "Ricerca oggetti"
+      "at": "Cerca oggetti"
     },
     "section_commodity": {
       "ht": "",
@@ -5018,6 +5030,10 @@
       "ht": "",
       "at": "Layout"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "Impostazioni"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "Rilascia per staccare"
@@ -5096,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "Nave"
+      "at": "Telemetria della nave"
     },
     "section_controls": {
       "ht": "",
@@ -5104,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "Giocatore"
+      "at": "Telemetria del giocatore"
     },
     "section_info": {
       "ht": "",
@@ -6768,6 +6784,38 @@
       "ht": "",
       "at": "In basso a destra"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Schermo dell'overlay"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "Lo schermo a cui è agganciato l'overlay, Schermo del gioco segue Star Citizen."
+    },
+    "drawer_height": {
+      "ht": "",
+      "at": "Altezza dell'overlay"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "Quanta parte dell'altezza dello schermo occupa l'overlay agganciato."
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "Larghezza dell'overlay"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "Quanto è largo l'overlay agganciato."
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "Riporta l'altezza e la larghezza dell'overlay alla dimensione predefinita."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Scorciatoia del cassetto"
@@ -6832,6 +6880,14 @@
       "ht": "",
       "at": "Passa da un layout salvato all'altro"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "Impostazioni"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "Cambia le impostazioni dell'overlay in gioco"
+    },
     "place_drawer": {
       "ht": "",
       "at": "Agganciata"
@@ -6862,7 +6918,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "Attivale per usare nell'overlay le schede della vista tablet, al posto di Nave, Comandi e Giocatore."
+      "at": "Attivale per usare nell'overlay le schede della vista tablet, al posto di Telemetria della nave, Comandi e Telemetria del giocatore."
     },
     "advanced_on": {
       "ht": "",
@@ -6879,6 +6935,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "Salva e carica i layout per le schede in finestre separate."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "Cambia le impostazioni dell'overlay e attiva o disattiva le schede in gioco."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "Posizione del cassetto"
     },
     "item_tags": {
       "ht": "",
@@ -7022,7 +7086,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Attivala per permettere a Smart Citizen di mostrare la telemetria della nave e del giocatore, per altra telemetria attiva anche \"Game Telemetry Debug Info\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen legge la passphrase dal tuo profilo di gioco. Aggiunge anche tre righe allo user.cfg del gioco per attivare la telemetria, disattivandola vengono rimosse. Riavvia Star Citizen dopo ogni modifica. Attivare la telemetria attiva anche le schede Nave, Giocatore e Info."
+      "at": "Attivala per permettere a Smart Citizen di mostrare la telemetria della nave e del giocatore, per altra telemetria attiva anche \"Game Telemetry Debug Info\" nelle Opzioni del gioco -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen legge la passphrase dal tuo profilo di gioco. Aggiunge anche tre righe allo user.cfg del gioco per attivare la telemetria, disattivandola vengono rimosse. Riavvia Star Citizen dopo ogni modifica. Attivare la telemetria attiva anche le schede Telemetria della nave, Telemetria del giocatore e Info."
     },
     "game_controls": {
       "ht": "",

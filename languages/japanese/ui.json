@@ -4006,14 +4006,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC 鉱物"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "FPS 鉱物"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "サルベージ"
@@ -4182,6 +4174,14 @@
       "ht": "",
       "at": "この鉱物をスキャンしたときに知らせます"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "ROC/GEO で採掘できる鉱床をスキャンしたときに知らせます"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "手作業で採掘できる鉱床をスキャンしたときに知らせます"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "サルベージをスキャンしたときに知らせます"
@@ -4201,6 +4201,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "製作"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "艦船で採掘"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "ROC/GEO で採掘"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "手作業で採掘"
     },
     "minerals_none": {
       "ht": "",
@@ -5018,6 +5030,10 @@
       "ht": "",
       "at": "レイアウト"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "設定"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "離すと切り離し"
@@ -5096,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "艦船"
+      "at": "艦船テレメトリー"
     },
     "section_controls": {
       "ht": "",
@@ -5104,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "プレイヤー"
+      "at": "プレイヤーテレメトリー"
     },
     "section_info": {
       "ht": "",
@@ -6768,6 +6784,38 @@
       "ht": "",
       "at": "右下"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "オーバーレイの画面"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "オーバーレイをドッキングする画面です。「ゲームの画面」はStar Citizenに追従します。"
+    },
+    "drawer_height": {
+      "ht": "",
+      "at": "オーバーレイの高さ"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "ドッキング中のオーバーレイが、画面の高さのどれだけを占めるかです。"
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "オーバーレイの幅"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "ドッキング中のオーバーレイの幅です。"
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "オーバーレイの高さと幅を既定のサイズに戻します。"
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "ドロワーのホットキー"
@@ -6832,6 +6880,14 @@
       "ht": "",
       "at": "保存したレイアウトを切り替えます"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "設定"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "ゲーム内でオーバーレイの設定を変更します"
+    },
     "place_drawer": {
       "ht": "",
       "at": "ドッキング"
@@ -6862,7 +6918,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "有効にすると、「艦船」「操作」「プレイヤー」の代わりに、タブレット表示のタブをオーバーレイで使えます。"
+      "at": "有効にすると、「艦船テレメトリー」「操作」「プレイヤーテレメトリー」の代わりに、タブレット表示のタブをオーバーレイで使えます。"
     },
     "advanced_on": {
       "ht": "",
@@ -6879,6 +6935,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "個別ウィンドウのタブのレイアウトを保存したり読み込んだりします。"
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "ゲーム内でオーバーレイの設定を変更し、タブのオンとオフを切り替えます。"
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "ドロワーの位置"
     },
     "item_tags": {
       "ht": "",
@@ -7022,7 +7086,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "有効にすると、Smart Citizenが艦船とプレイヤーのテレメトリーを表示できるようになります。さらに多くのテレメトリーを表示するには、ゲームのオプション -> COMMS, FOIP, VR & HEAD TRACKINGで「Game Telemetry Debug Info」も有効にしてください。Smart Citizenはゲームのプロファイルからパスフレーズを読み取ります。また、テレメトリーを有効にするためにゲームのuser.cfgに3行を追加し、オフにすると削除します。設定を変えたらStar Citizenを再起動してください。テレメトリーをオンにすると、艦船、プレイヤー、情報のタブも有効になります。"
+      "at": "有効にすると、Smart Citizenが艦船とプレイヤーのテレメトリーを表示できるようになります。さらに多くのテレメトリーを表示するには、ゲームのオプション -> COMMS, FOIP, VR & HEAD TRACKINGで「Game Telemetry Debug Info」も有効にしてください。Smart Citizenはゲームのプロファイルからパスフレーズを読み取ります。また、テレメトリーを有効にするためにゲームのuser.cfgに3行を追加し、オフにすると削除します。設定を変えたらStar Citizenを再起動してください。テレメトリーをオンにすると、艦船テレメトリー、プレイヤーテレメトリー、情報のタブも有効になります。"
     },
     "game_controls": {
       "ht": "",
