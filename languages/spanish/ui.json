@@ -4002,14 +4002,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "Mineral ROC"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "Mineral FPS"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "Recuperación"
@@ -4178,6 +4170,14 @@
       "ht": "",
       "at": "Avisar cuando se escanee este mineral"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "Avisar cuando se escanee un depósito para ROC/GEO"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "Avisar cuando se escanee un depósito minable a mano"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "Avisar cuando se escanee recuperación"
@@ -4197,6 +4197,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "Fabricar"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "Minable con nave"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "Minable con ROC/GEO"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "Minable a mano"
     },
     "minerals_none": {
       "ht": "",
@@ -4772,11 +4784,127 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "Búsqueda de objetos"
+      "at": "Buscador de objetos"
     },
     "section_commodity": {
       "ht": "",
       "at": "Mercancías"
+    },
+    "section_earnings": {
+      "ht": "",
+      "at": "Ganancias"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "aUEC actuales"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "Ingresos"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "Gastos"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "Neto"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "Por hora"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "Misiones completadas"
+    },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "Ingreso desconocido"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "El juego no dice de dónde viene, por ejemplo, dinero de un amigo."
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "Gasto desconocido"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "El juego no dice para qué fue, por ejemplo, reparaciones o repostaje."
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "Vendido: {item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "Carga vendida"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "Comprado: {item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "Carga comprada"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "Reclamación de nave"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "Iniciar sesión de juego"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "Detener sesión de juego"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "Pulsa Iniciar sesión de juego para empezar."
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "En pausa hasta que vuelvas al juego."
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "Se muestra tras 5 minutos de juego."
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} y {count} más"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "Misión sin nombre"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "Iniciar al entrar en el juego"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "Registrar misiones completadas"
+    },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "Neto por hora"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "{amount} por hora"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "Estimado: llegaron dos ingresos al mismo tiempo"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "en {n} min"
     },
     "commodity_search_placeholder": {
       "ht": "",
@@ -5014,6 +5142,10 @@
       "ht": "",
       "at": "Diseños"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "Ajustes"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "Suelta para separar"
@@ -5092,7 +5224,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "Nave"
+      "at": "Telemetría de la nave"
     },
     "section_controls": {
       "ht": "",
@@ -5100,7 +5232,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "Jugador"
+      "at": "Telemetría del jugador"
     },
     "section_info": {
       "ht": "",
@@ -6764,6 +6896,46 @@
       "ht": "",
       "at": "Abajo a la derecha"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Pantalla del overlay"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "La pantalla en la que se acopla el overlay, Pantalla del juego sigue a Star Citizen."
+    },
+    "drawer_height": {
+      "ht": "",
+      "at": "Altura del overlay"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "Qué parte de la altura de la pantalla ocupa el overlay acoplado."
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "Ancho del overlay"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "Lo ancho que es el overlay acoplado."
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "Devuelve la altura y el ancho del overlay al tamaño predeterminado."
+    },
+    "landscape": {
+      "ht": "",
+      "at": "Horizontal"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "Abre el cajón ancho y bajo en la parte superior o inferior de la pantalla."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Atajo del cajón"
@@ -6820,6 +6992,18 @@
       "ht": "",
       "at": "Busca una mercancía para ver dónde comprarla y venderla y las mejores rutas comerciales. Los precios vienen de UEX por Internet y los aportan los jugadores."
     },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "Ganancias"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "Lo que ganas y gastas mientras juegas"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "Muestra tus aUEC actuales, lo que has ganado y gastado en esta sesión, tus ganancias por hora y las misiones que has completado. Requiere telemetría del juego."
+    },
     "drawer_layouts": {
       "ht": "",
       "at": "Diseños"
@@ -6827,6 +7011,14 @@
     "drawer_layouts_about": {
       "ht": "",
       "at": "Cambia entre tus diseños guardados"
+    },
+    "drawer_settings": {
+      "ht": "",
+      "at": "Ajustes"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "Cambia los ajustes de la superposición en el juego"
     },
     "place_drawer": {
       "ht": "",
@@ -6858,7 +7050,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "Actívalas para usar en la superposición las pestañas de la vista en tableta, en lugar de Nave, Controles y Jugador."
+      "at": "Actívalas para usar en la superposición las pestañas de la vista en tableta, en lugar de Telemetría de la nave, Controles y Telemetría del jugador."
     },
     "advanced_on": {
       "ht": "",
@@ -6875,6 +7067,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "Guarda y carga diseños para las pestañas en ventanas separadas."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "Cambia los ajustes de la superposición y activa o desactiva pestañas en el juego."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "Posición del cajón"
     },
     "item_tags": {
       "ht": "",
@@ -7018,7 +7218,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Actívala para que Smart Citizen pueda mostrar la telemetría de la nave y del jugador, para más telemetría activa también \"Game Telemetry Debug Info\" en las Opciones del juego -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen lee la frase de acceso de tu perfil del juego. También añade tres líneas al user.cfg del juego para activar la telemetría, al desactivarla se quitan. Reinicia Star Citizen después de cambiarlo. Al activar la telemetría también se activan las pestañas Nave, Jugador e Info."
+      "at": "Actívala para que Smart Citizen pueda mostrar la telemetría de la nave y del jugador, para más telemetría activa también \"Game Telemetry Debug Info\" en las Opciones del juego -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen lee la frase de acceso de tu perfil del juego. También añade tres líneas al user.cfg del juego para activar la telemetría, al desactivarla se quitan. Reinicia Star Citizen después de cambiarlo. Al activar la telemetría también se activan las pestañas Telemetría de la nave, Telemetría del jugador e Info."
     },
     "game_controls": {
       "ht": "",
