@@ -5,6 +5,7 @@ from PyQt6.QtWidgets import (QDialog, QVBoxLayout, QHBoxLayout, QGroupBox,
                               QComboBox, QDialogButtonBox, QHeaderView, QInputDialog)
 from PyQt6.QtCore import Qt
 
+from src.gui.combo_box import DropDown
 from src.utils.i18n import tr
 
 
@@ -119,7 +120,7 @@ class ImportConflictDialog(QDialog):
             self._table.setItem(row, 2, imported_item)
 
             # Resolution combo box
-            combo = QComboBox()
+            combo = DropDown()
             combo.addItem(tr("import_dialog.resolution_keep"))
             combo.addItem(tr("import_dialog.resolution_use"))
             combo.addItem(tr("import_dialog.resolution_append"))

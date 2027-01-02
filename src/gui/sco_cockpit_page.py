@@ -27,14 +27,16 @@ from PyQt6.QtGui import (
     QTextLayout,
 )
 from PyQt6.QtWidgets import (
-    QApplication, QFrame, QLabel, QScrollArea, QScrollBar, QSizePolicy, QToolTip, QVBoxLayout,
-    QWidget,
+    QApplication, QFrame, QHBoxLayout, QLabel, QScrollArea, QScrollBar, QSizePolicy, QToolTip,
+    QVBoxLayout, QWidget,
 )
 
+from src.gui.sco_cards import PC_ONLY, GearButton
 from src.gui.sco_controls import CLICKS
 from src.gui.sco_icons import icon_path
 from src.gui.sco_scale import scale_of
 from src.gui.sco_telemetry import CAUTION_COLOR, NOMINAL_COLOR, SHIELD_COLOR, WARNING_COLOR
+from src.utils.i18n import tr
 from src.utils.sc_telemetry import LIGHT_MAJOR, LIGHT_MINOR, LIGHT_NOMINAL, LIGHT_OFF
 from src.utils.sco_scale import (
     BIG_LINE, DRAWN_STEP, KEY, LAMP, LEAST_DRAWN, LEAST_NAME, cockpit_scale, cockpit_shape,
@@ -50,7 +52,8 @@ ON_LIGHT = {NOMINAL_COLOR: "#00591f", CAUTION_COLOR: "#7a4a00", WARNING_COLOR: "
 LEFT, MIDDLE, RIGHT = (Qt.AlignmentFlag.AlignLeft, Qt.AlignmentFlag.AlignHCenter,
                        Qt.AlignmentFlag.AlignRight)
 _WRAP = Qt.TextFlag.TextWordWrap
-# A page's own keys: Auto switch, and the gear that picks which readings show.
+# What a page asks for itself: Auto switch, a key on its top line, and the gear under it,
+# which picks the readings that show.
 FOLLOW, READINGS = "follow", "readings"
 # A text whose longest word is wider than its room is drawn smaller, down to this.
 SMALLEST_TEXT = 0.6
@@ -1727,10 +1730,6 @@ class Canvas(QWidget):
     def keys(self) -> list[Key]:
         return self._part.keys() if self._part is not None else []
 
-    def key_named(self, act: str) -> Optional[Key]:
-        """The page's own key *act*."""
-        return next((key for key in self.keys() if key.node.get("act") == act), None)
-
     def _key_at(self, position: QPointF) -> Optional[Key]:
         return next((key for key in self.keys() if key.at.contains(position)), None)
 
@@ -1754,8 +1753,6 @@ class Canvas(QWidget):
             self.held = key.ident
             self.update()
             self.key_pressed.emit(key.node)
-            if key.node.get("act") == READINGS:
-                return                          # a list opens, and keeps the focus
         self.used.emit()
 
     def mouseMoveEvent(self, event):  # noqa: N802 (Qt's name)
@@ -1911,6 +1908,14 @@ class CockpitPage(QWidget):
         layout.addWidget(self.strip)
         layout.addWidget(self._message)
         layout.addWidget(self._scroll, 1)
+        # Where the other tabs have theirs. What it opens keeps the focus.
+        self.gear = GearButton()
+        self.gear.setProperty(PC_ONLY, True)
+        self.gear.clicked.connect(lambda: self.asked.emit(READINGS))
+        foot = QHBoxLayout()
+        foot.addStretch()
+        foot.addWidget(self.gear)
+        layout.addLayout(foot)
         self.note = Note(self._scroll.verticalScrollBar(), self)
         self.note.closed.connect(self.note_closed)
         self.note.used.connect(self.used)
@@ -1924,6 +1929,7 @@ class CockpitPage(QWidget):
 
     def show_page(self, cockpit, tools: list) -> None:
         """Fill it from a ``sco_cockpit.Cockpit``. *tools* are the page's own keys."""
+        self.gear.setToolTip(tr("sco.readings_choose"))
         page = cockpit.page(self.name, turns=True)
         says, silent = page.get("says", ""), bool(self.message)
         bar, before = self._scroll.verticalScrollBar(), self._boxes(self.canvas)
@@ -2064,15 +2070,10 @@ class CockpitPage(QWidget):
         size = self.note.sizeHint()
         wide = min(size.width(), most)
         tall = max(self.note.heightForWidth(wide), size.height())
-        at = QRect((self.width() - wide) // 2, self.height() - tall - 8, wide, tall)
+        under = self.gear.sizeHint().height() + self.layout().spacing()
+        at = QRect((self.width() - wide) // 2, self.height() - under - tall - 8, wide, tall)
         self.note.setGeometry(at.united(self.note.geometry()) if keeps else at)
         self.note.raise_()
-
-    def corner_of(self, act: str) -> QPoint:
-        """Where on the desktop the lower right corner of its own key *act* is."""
-        key = self.strip.key_named(act)
-        at = key.at.bottomRight() if key is not None else QPointF(self.strip.width(), 0)
-        return self.strip.mapToGlobal(at.toPoint())
 
     # -- its place --
 
@@ -2093,6 +2094,7 @@ class CockpitPage(QWidget):
         if self._closer:
             shape = shape._replace(compact=True)
         self._shape = shape
+        self.gear.lay_low(shape.compact)
         self.strip.set_shape(shape)
         self.canvas.set_shape(shape._replace(drawn=self._drawn or 1.0))
 
@@ -2140,13 +2142,13 @@ class CockpitPage(QWidget):
                 self._gave = self.canvas.heightForWidth(self.width())
 
     def _too_tall(self) -> bool:
-        """Whether the page takes more than it has under its strip, as worked out here: its
-        layout has that only a moment after a new one. With the scroll bar's part of the
-        width too, or that would stay for what it takes itself."""
+        """Whether the page takes more than it has between its strip and its gear, as worked
+        out here: its layout has that only a moment after a new one. With the scroll bar's
+        part of the width too, or that would stay for what it takes itself."""
         layout, wide = self.layout(), self.width()
         around = layout.contentsMargins()
-        height = (self.height() - around.top() - around.bottom() - layout.spacing()
-                  - self.strip.heightForWidth(wide))
+        height = (self.height() - around.top() - around.bottom() - 2 * layout.spacing()
+                  - self.strip.heightForWidth(wide) - self.gear.sizeHint().height())
         return self.canvas.too_tall(
             height, wide, wide - self._scroll.verticalScrollBar().sizeHint().width())
 
@@ -2180,5 +2182,5 @@ class CockpitPage(QWidget):
     def let_go(self) -> None:
         """The list its gear opened is closed. It had the mouse, and the click
         beside it that closed it went to nobody."""
-        self.strip.let_go()
+        self.gear.setChecked(False)
         self.used.emit()

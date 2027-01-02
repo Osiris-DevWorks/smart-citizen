@@ -31,8 +31,6 @@ from PyQt6.QtCore import Qt, QTimer, pyqtSignal
 from PyQt6.QtGui import QPainter
 from PyQt6.QtWidgets import (
     QApplication,
-    QCheckBox,
-    QComboBox,
     QFrame,
     QHBoxLayout,
     QLabel,
@@ -49,8 +47,12 @@ from PyQt6.QtWidgets import (
     QWidget,
 )
 
+from src.gui.sco_cards import (
+    AT_FOOT, BARE, CARD_GAP, CARD_SIDE, LINE, CardBox, CardCombo, CardPage, EndTick, FoldHeading,
+    RowDelegate, main_button, place_on_tablet,
+)
 from src.gui.sco_scale import (
-    ArrowButton, DrawerTree, Panes, keep_sizes, scale_of, scale_widgets,
+    ArrowButton, DrawerTree, Panes, StripBox, keep_sizes, scale_of, scale_widgets,
 )
 from src.utils import crafting_order as co
 from src.utils.i18n import tr
@@ -228,7 +230,7 @@ class OrderLineCard(QFrame):
         self._body.setVisible(expanded)
 
         layout = QVBoxLayout(self)
-        layout.setContentsMargins(4, 4, 4, 4)
+        layout.setContentsMargins(6, 6, CARD_SIDE, 6)
         layout.setSpacing(2)
         layout.addLayout(head)
         layout.addWidget(self._body)
@@ -242,13 +244,14 @@ class OrderLineCard(QFrame):
         top = QHBoxLayout()
         pick = None
         if slot.get("g") is not None:
-            pick = QCheckBox()
+            pick = EndTick()
+            pick.setSizePolicy(QSizePolicy.Policy.Fixed, QSizePolicy.Policy.Preferred)
             pick.setToolTip(tr("sco.order_pick_tooltip"))
-            _no_focus(pick)
             pick.clicked.connect(lambda _c, i=index: self._on_pick(i))
-            top.addWidget(pick)
         what = _wrapped()
         top.addWidget(what, 1)
+        if pick is not None:
+            top.addWidget(pick)
         layout.addLayout(top)
         slider = StepSlider()
         slider.setRange(max(co.QUALITY_MIN, int(slot.get("min", 0))), co.QUALITY_MAX)
@@ -414,10 +417,8 @@ class OrderSection(QWidget):
         self.stepped = AppSettings.get_sco_order_quality_steps()
 
         # Summary: title + toggle, buttons, the materials tree.
-        self._summary_toggle = ArrowButton(True)
-        self._summary_toggle.setToolButtonStyle(Qt.ToolButtonStyle.ToolButtonTextBesideIcon)
+        self._summary_toggle = FoldHeading(True)
         self._summary_toggle.clicked.connect(self._on_summary_toggle)
-        _no_focus(self._summary_toggle)
         self._volume_btn = _button(slot=self._toggle_volume)
         self._copy_btn = _button(slot=self._copy)
         self._copy_timer = QTimer(self)
@@ -427,12 +428,15 @@ class OrderSection(QWidget):
         # New order empties this one; a first click arms it (a short "Sure?"
         # on the button, the why in the status line, so nothing runs off the
         # drawer) and a second within CLEAR_CONFIRM_MS clears it.
-        self._new_btn = _button(slot=self._new_order)
+        self.new_button = main_button()
+        self.new_button.clicked.connect(self._new_order)
         self._new_armed = False
         self._new_timer = QTimer(self)
         self._new_timer.setSingleShot(True)
         self._new_timer.timeout.connect(self._disarm_new)
-        self._summary_tree = DrawerTree()
+        self._summary_tree = DrawerTree(ruled=True)
+        self._summary_tree.setProperty(BARE, True)
+        self._summary_tree.setItemDelegate(RowDelegate(self._summary_tree, LINE - 3))
         self._summary_tree.setHeaderHidden(True)
         self._summary_tree.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Minimum)
         self._summary_tree.setVerticalScrollBarPolicy(Qt.ScrollBarPolicy.ScrollBarAlwaysOff)
@@ -466,7 +470,9 @@ class OrderSection(QWidget):
         self._save_timer = QTimer(self)
         self._save_timer.setSingleShot(True)
         self._save_timer.timeout.connect(self._disarm_save)
-        self._saved_orders = QComboBox()
+        self._saved_orders = CardCombo()
+        # Whatever the orders are called, it leaves its buttons their room.
+        keep_sizes(self._saved_orders, min_width=80)
         self._saved_orders.currentIndexChanged.connect(self._on_saved_order_picked)
         _no_focus(self._saved_orders, self._saved_orders.view())
         self._load_btn = _button(slot=self._load_named)
@@ -483,25 +489,19 @@ class OrderSection(QWidget):
         load_row.addWidget(self._saved_orders, 1)
         load_row.addWidget(self._load_btn)
         load_row.addWidget(self._delete_btn)
-        new_row = QHBoxLayout()
-        new_row.addWidget(self._new_btn)
-        new_row.addStretch()
-        summary_layout.addLayout(save_row)
-        summary_layout.addLayout(load_row)
-        summary_layout.addLayout(new_row)
+        for row in (save_row, load_row):
+            row.setSpacing(6)
 
         # Add an item.
 
         self.search = DrawerSearch()
         self.search.textChanged.connect(self._render_results)
-        self._owned_only = QCheckBox()
+        self._owned_only = EndTick()
         self._owned_only.setChecked(AppSettings.get_sco_order_owned_only())
         self._owned_only.toggled.connect(self._on_owned_only_toggled)
-        _no_focus(self._owned_only)
-        self._quality_steps = QCheckBox()
+        self._quality_steps = EndTick()
         self._quality_steps.setChecked(self.stepped)
         self._quality_steps.toggled.connect(self._on_quality_steps_toggled)
-        _no_focus(self._quality_steps)
         self._results = QListWidget()
         keep_sizes(self._results, max_height=SEARCH_LIST_HEIGHT)
         self._results.itemClicked.connect(self._on_result_clicked)
@@ -510,24 +510,32 @@ class OrderSection(QWidget):
 
         self._lines_box = QVBoxLayout()
         self._lines_box.setContentsMargins(0, 0, 0, 0)
-        self._lines_box.setSpacing(4)
+        self._lines_box.setSpacing(CARD_GAP)
 
         content = QWidget()
         content_layout = QVBoxLayout(content)
-        content_layout.setContentsMargins(0, 0, 4, 0)
+        content_layout.setContentsMargins(0, 0, 0, 0)
         # The order's summary and saved orders, over its items or, in a wide
         # window of its own, beside them.
-        summary, items = QWidget(), QWidget()
-        for pane, widgets in (
-                (summary, (self._summary_toggle, self._summary_body, self._status)),
-                (items, (self.search, self._owned_only, self._quality_steps, self._results))):
+        summary, items = CardPage(), CardPage()
+        needs = CardBox(headed=True, spacing=4)
+        needs.addWidget(self._summary_toggle)
+        needs.addWidget(self._summary_body)
+        saved = CardBox(spacing=6, over=8, under=8)
+        saved.addLayout(save_row)
+        saved.addLayout(load_row)
+        ticks = CardBox(ruled=True)
+        ticks.addWidget(self._owned_only)
+        ticks.addWidget(self._quality_steps)
+        for pane, parts in ((summary, (needs, saved, self._status)),
+                            (items, (self.search, ticks, self._results, self._lines_box))):
             rows = QVBoxLayout(pane)
             rows.setContentsMargins(0, 0, 0, 0)
-            for widget in widgets:
-                rows.addWidget(widget)
-        rows.addLayout(self._lines_box)
+            rows.setSpacing(CARD_GAP)
+            for part in parts:
+                rows.addWidget(part) if isinstance(part, QWidget) else rows.addLayout(part)
         rows.addStretch()
-        content_layout.addWidget(Panes(summary, items, gap=content_layout.spacing()))
+        content_layout.addWidget(Panes(summary, items, gap=CARD_GAP))
         content_layout.addStretch()
         scroll = QScrollArea()
         scroll.setWidgetResizable(True)
@@ -537,9 +545,14 @@ class OrderSection(QWidget):
         scroll.viewport().setAutoFillBackground(False)
         content.setAutoFillBackground(False)
         _no_focus(scroll)
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 4, 0, 0)
-        layout.addWidget(scroll)
+        # What the page is without its margins, for the drawer's landscape.
+        self.scroll = scroll
+        layout = StripBox(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(CARD_GAP)
+        layout.addWidget(scroll, 1)
+        layout.addWidget(self.new_button)
+        place_on_tablet(AT_FOOT, self.new_button)
         self.retranslate_ui()
 
     # -- data in ---------------------------------------------------------
@@ -740,7 +753,7 @@ class OrderSection(QWidget):
         self._empty_label.setVisible(not totals)
         self._summary_tree.setVisible(bool(totals))
         has_lines = bool(self._lines)
-        for btn in (self._copy_btn, self._watch_btn, self._new_btn):
+        for btn in (self._copy_btn, self._watch_btn, self.new_button):
             btn.setEnabled(has_lines)
         self._refresh_saved_buttons()
         self._watch_btn.setEnabled(bool(self._watchable(totals)))
@@ -818,7 +831,7 @@ class OrderSection(QWidget):
         save name. Saved orders are left as they are."""
         if not self._new_armed:
             self._new_armed = True
-            self._new_btn.setText(tr("sco.order_new_confirm"))
+            self.new_button.setText(tr("sco.order_new_confirm"))
             self._show_status(tr("sco.order_new_note"))
             self._new_timer.start(CLEAR_CONFIRM_MS)
             return
@@ -956,7 +969,7 @@ class OrderSection(QWidget):
             self._show_status("")  # the "click again" note
         self._new_armed = False
         self._new_timer.stop()
-        self._new_btn.setText(tr("sco.order_new"))
+        self.new_button.setText(tr("sco.order_new"))
 
     # -- search ------------------------------------------------------------
 
@@ -1015,7 +1028,7 @@ class OrderSection(QWidget):
         self._watch_btn.setText(tr("sco.order_watch"))
         self._watch_btn.setToolTip(tr("sco.order_watch_tooltip"))
         self._disarm_new()
-        self._new_btn.setToolTip(tr("sco.order_new_tooltip"))
+        self.new_button.setToolTip(tr("sco.order_new_tooltip"))
         self._save_name.setPlaceholderText(tr("sco.order_save_placeholder"))
         self._disarm_save()
         self._save_btn.setToolTip(tr("sco.order_save_tooltip"))

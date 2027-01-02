@@ -35,7 +35,7 @@ from PyQt6.QtGui import (
 )
 from PyQt6.QtWidgets import (
     QApplication, QFrame, QHBoxLayout, QLabel, QLineEdit, QListWidget, QListWidgetItem,
-    QPushButton, QSizeGrip, QToolTip, QVBoxLayout, QWidget,
+    QPushButton, QSizeGrip, QSizePolicy, QToolTip, QVBoxLayout, QWidget,
 )
 
 from src.gui.global_hotkey import foreground_window, give_focus_back
@@ -43,10 +43,15 @@ from src.gui.sco_order import CLEAR_CONFIRM_MS
 from src.gui.sco_overlay import (
     _OVERLAY_FLAGS, DEFAULT_OVERLAY_COLORS, DRAWER_ALPHA, DRAWER_PANEL_WIDTH,
     HAND_BACK_CHECK_MS, HAND_BACK_WAIT_MS, WM_MOUSEACTIVATE, WM_MOUSELEAVE, WM_MOUSEMOVE,
-    DrawerSearch, OverlayColors, PressPin, _mouse_button_held, _polyline, _rgba,
+    DrawerSearch, OverlayColors, PressPin, _mouse_button_held, _polyline,
     close_tooltips, drawer_panel_style, is_game_window, left_press_coming, set_click_through,
 )
-from src.gui.sco_scale import PageFit, font_css
+from src.gui.sco_cards import (
+    CARD_GAP, LINE, CardBox, CardPage, RowDelegate, card_heading, foot, main_button, rgba,
+)
+from src.gui.sco_landscape import Lines, Room, Strip
+from src.gui.sco_scale import PageFit, StripBox, font_css, set_colors_in
+from src.utils import window_placement
 from src.utils.i18n import tr
 from src.utils.sco_layouts import (
     ARRANGE_COLUMN, ARRANGE_MODES, ARRANGE_TILE, LAYOUT_NAME_MAX, DetachedTabs, TabLayout,
@@ -58,7 +63,8 @@ logger = logging.getLogger(__name__)
 
 # The screen choices (the Overlay tab's Arrange screen, a layout's screen):
 # the game's screen, saved as "", then each connected screen by the name Qt
-# gives it. A long name is cut in its middle on a button or in a list.
+# gives it. A long name is cut in its middle on a button or in a list. Overlay
+# screen (#680) offers the same, but saves which monitor it is (monitor_text).
 GAME_SCREEN = ""
 SCREEN_LABEL_LENGTH = 20
 _DEVICE_PREFIX = "\\\\.\\"
@@ -105,6 +111,32 @@ def chosen_screen(key: str, game: Optional[QScreen]) -> Optional[QScreen]:
     as *key* while it is connected, else *game*, the screen Star Citizen is
     on (``running_game_screen``). None stands for the primary screen."""
     return screen_for_key(key) or game
+
+
+def monitor_text(screen: QScreen) -> str:
+    """*screen* as Overlay screen saves it: by what the monitor is, since the
+    names of two monitors of one model change with which of them are on."""
+    return window_placement.encode_record(window_placement.monitor_record(screen, _screens()))
+
+
+def picked_screen(text: str, game: Optional[QScreen]) -> Optional[QScreen]:
+    """The screen the drawer docks to: the one saved as *text* (``monitor_text``)
+    while it is connected, else *game*. ``GAME_SCREEN`` or a text that says no
+    monitor is *game* too, and None stands for the primary screen."""
+    saved = window_placement.decode_record(text)
+    if saved is None:
+        return game
+    screens = _screens()
+    index = window_placement.find_monitor(saved, screens)
+    return game if index is None else screens[index]
+
+
+def with_twin(text: str) -> str:
+    """*text* (``monitor_text``) as it is to be kept with the monitors here now
+    (``window_placement.with_twin``)."""
+    saved = window_placement.decode_record(text)
+    noted = saved and window_placement.with_twin(saved, _screens())
+    return text if noted is saved else window_placement.encode_record(noted)
 
 
 def screen_name(key: str) -> str:
@@ -216,16 +248,18 @@ def column_side(drawer_edge: str, same_screen: bool) -> str:
 
 
 def arranged_state(names: list[str], mode: str, screen_key: str, game: Optional[QScreen],
-                   drawer_edge: str, before: Optional[DetachedTabs] = None) -> DetachedTabs:
+                   drawer_edge: str, before: Optional[DetachedTabs] = None,
+                   drawer_screen: Optional[QScreen] = None) -> DetachedTabs:
     """The detached state with the windows *names* arranged as *mode* on the
     screen saved as *screen_key* (``GAME_SCREEN``: *game*, the screen the
-    overlay works on, None for the primary screen). Any other window is where
-    it was *before*. Empty with no screen."""
+    overlay works on, None for the primary screen), clear of the drawer, which
+    docks to *drawer_edge* of *drawer_screen* (None: *game*). Any other window
+    is where it was *before*. Empty with no screen."""
     game = game or QGuiApplication.primaryScreen()
     screen = chosen_screen(screen_key, game)
     if screen is None or not names:
         return DetachedTabs(arrangement=mode, screen=screen_key)
-    side = column_side(drawer_edge, screen is game)
+    side = column_side(drawer_edge, screen is (drawer_screen or game))
     rects = arrange_rects(screen.availableGeometry(), mode, len(names), side)
     before = before or DetachedTabs()
     tabs = {**before.tabs, **{name: (r.x(), r.y(), r.width(), r.height())
@@ -435,11 +469,17 @@ class DetachedSectionWindow(QWidget):
         """The frame's look with everything in it drawn *scale* times as large
         as in the drawer (``PageFit``)."""
         colors = self._colors
+        set_colors_in(self._frame, colors)
         self._frame.setStyleSheet(font_css(scale) + scaled_css(drawer_panel_style(
             colors, self._alpha if self.floating else SOLID_ALPHA), scale))
         self._title.setStyleSheet(scaled_css(
             f"color: {colors.accent}; {colors.heading_css()}", scale))
         self._word_full_screen()
+
+    @property
+    def scaling(self) -> bool:
+        """Whether the tab grows with this window."""
+        return self._fit.on
 
     def set_scaling(self, on: bool) -> None:
         """Scale tabs with window size when undocked: the tab grows with its
@@ -723,7 +763,7 @@ class DetachedSectionWindow(QWidget):
         return page
 
 
-class LayoutsPage(QWidget):
+class LayoutsPage(CardPage):
     """The drawer's Layouts tab (four squares): the saved layouts, one click
     to use one; Tile and Single column for the detached windows; and a name
     box with Save layout. A name already saved asks for a second click
@@ -743,7 +783,7 @@ class LayoutsPage(QWidget):
         self._empty = QLabel(self)
         self._empty.setWordWrap(True)
         self._empty.setProperty("role", "secondary")
-        self._arrange_title = QLabel(self)
+        self._arrange_title = card_heading(self)
         self._tile = QPushButton(self)
         self._tile.clicked.connect(lambda: self.arrange_requested.emit(ARRANGE_TILE))
         self._column = QPushButton(self)
@@ -751,7 +791,7 @@ class LayoutsPage(QWidget):
         self._name = DrawerSearch(self)
         self._name.setMaxLength(LAYOUT_NAME_MAX)
         self._name.textChanged.connect(self._disarm)
-        self._save = QPushButton(self)
+        self._save = main_button(self)
         self._save.clicked.connect(self._on_save)
         self._hint = QLabel(self)
         self._hint.setWordWrap(True)
@@ -761,23 +801,37 @@ class LayoutsPage(QWidget):
         self._disarm_timer.setInterval(CLEAR_CONFIRM_MS)
         self._disarm_timer.timeout.connect(self._disarm)
 
-        layout = QVBoxLayout(self)
-        layout.setContentsMargins(0, 4, 0, 0)
+        layout = StripBox(self)
+        layout.setContentsMargins(0, 0, 0, 0)
+        layout.setSpacing(CARD_GAP)
         layout.addWidget(self._empty)
+        # As high as its layouts need, or as there is room for.
+        self._list.setItemDelegate(RowDelegate(self._list, LINE))
+        self._list.setSizeAdjustPolicy(QListWidget.SizeAdjustPolicy.AdjustToContents)
+        self._list.setSizePolicy(QSizePolicy.Policy.Preferred, QSizePolicy.Policy.Maximum)
         layout.addWidget(self._list, 1)
-        layout.addWidget(self._arrange_title)
+        arrange = CardBox(headed=True, spacing=4, over=6, under=8)
+        arrange.addWidget(self._arrange_title)
         buttons = QHBoxLayout()
+        buttons.setSpacing(6)
         buttons.addWidget(self._tile)
         buttons.addWidget(self._column)
-        layout.addLayout(buttons)
-        save_row = QHBoxLayout()
-        save_row.addWidget(self._name, 1)
-        save_row.addWidget(self._save)
-        layout.addLayout(save_row)
+        arrange.addLayout(buttons)
+        layout.addLayout(arrange)
+        layout.addStretch()
         layout.addWidget(self._hint)
-        for widget in (self._list, self._tile, self._column, self._save):
+        layout.addWidget(self._name)
+        layout.addLayout(foot(self._save))
+        for widget in (self._list, self._tile, self._column):
             widget.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self.retranslate_ui()
+
+    def strip(self) -> Strip:
+        """The tab in the drawer's landscape."""
+        return Strip(self, Lines(
+            self, [[self._arrange_title, self._tile, self._column]], mains=[self._list],
+            tucked=[[Room(self._name, 170, 170), self._save]], over=[self._empty],
+            under=[self._hint]))
 
     def retranslate_ui(self) -> None:
         self._arrange_title.setText(tr("sco.layouts_arrange"))
@@ -827,4 +881,4 @@ class LayoutsPage(QWidget):
 def window_background(colors: OverlayColors, floating: bool, alpha: int = DRAWER_ALPHA) -> str:
     """The colour a detached window is filled with (tests read it): *alpha*,
     the drawer's Transparency, on the game's screen, solid elsewhere."""
-    return _rgba(colors.background, alpha if floating else SOLID_ALPHA)
+    return rgba(colors.background, alpha if floating else SOLID_ALPHA)

@@ -10,7 +10,7 @@ import logging
 import sys
 from pathlib import Path
 
-from PyQt6.QtCore import QRectF
+from PyQt6.QtCore import QRectF, Qt
 from PyQt6.QtGui import QColor, QFontDatabase, QPalette, QPen
 from PyQt6.QtWidgets import (
     QApplication, QFrame, QProxyStyle, QScrollArea, QStyle, QVBoxLayout, QWidget,
@@ -448,7 +448,8 @@ CHECK_EDGE_SHARE_DISABLED = .25
 
 
 class _SmartCitizenProxyStyle(QProxyStyle):
-    """Fusion style with a longer, consistent tooltip wake-up delay.
+    """Fusion style with a longer, consistent tooltip wake-up delay, and with
+    a drop-down's list under its box.
 
     Qt exposes tooltip timing only via the :class:`QStyle` ``SH_ToolTip_*``
     style hints — there's no per-widget setter and no QSS knob — so the only
@@ -466,6 +467,10 @@ class _SmartCitizenProxyStyle(QProxyStyle):
             return _TOOLTIP_WAKE_UP_DELAY_MS
         if hint == QStyle.StyleHint.SH_ToolTip_FallAsleepDelay:
             return _TOOLTIP_FALL_ASLEEP_DELAY_MS
+        if hint == QStyle.StyleHint.SH_ComboBox_Popup:
+            # Fusion lays the list over the box, its choice on top of the box's
+            # text, so where the list went depended on what was chosen.
+            return 0
         return super().styleHint(hint, option, widget, returnData)
 
     def drawPrimitive(self, element, option, painter, widget=None):  # noqa: N802 (Qt's name)
@@ -516,6 +521,8 @@ def apply_theme(app: QApplication, theme: str) -> None:
         # QProxyStyle(str) resolves the base style by name, so this still
         # gives us the Fusion look — just with our tooltip-delay override.
         app.setStyle(_SmartCitizenProxyStyle("Fusion"))
+        # Windows rolls a list down that opens under its box. At once, as before.
+        app.setEffectEnabled(Qt.UIEffect.UI_AnimateCombo, False)
     app.setPalette(_palette_for(theme))
     app.setStyleSheet(_app_stylesheet_for(theme))
     logger.info(f"Applied theme: {theme}")

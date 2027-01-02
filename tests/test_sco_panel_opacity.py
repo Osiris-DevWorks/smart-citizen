@@ -13,9 +13,10 @@ from PyQt6.QtCore import QRect
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 from src.gui import sco_detach as sd  # noqa: E402
 from src.gui.overlay_tab import OverlayTab, TransparencySlider  # noqa: E402
+from src.gui.sco_cards import rgba  # noqa: E402
 from src.gui.sco_overlay import (  # noqa: E402
     DRAWER_ALPHA, DRAWER_HANDLE_SELECTED_ALPHA, ODW_OVERLAY_COLORS, BlueprintDrawer,
-    _rgba, panel_alpha,
+    panel_alpha,
 )
 from src.utils.json_settings import JsonSettings  # noqa: E402
 from src.utils.settings import AppSettings  # noqa: E402
@@ -153,10 +154,10 @@ def test_the_wheel_scrolls_the_tab_unless_it_has_focus(qapp, json_backend):
 # -- the drawer -------------------------------------------------------------------
 
 def test_the_drawer_panel_and_tabs_take_it(drawer):
-    assert _rgba(drawer._colors.background, DRAWER_ALPHA) in drawer._panel.styleSheet()
+    assert rgba(drawer._colors.background, DRAWER_ALPHA) in drawer._panel.styleSheet()
     drawer.set_panel_alpha(51)
     style = drawer._panel.styleSheet()
-    assert _rgba(drawer._colors.background, 51) in style
+    assert rgba(drawer._colors.background, 51) in style
     assert drawer._colors.accent in style        # the outline keeps its colour
     assert drawer._handle.alpha == 51
 
@@ -187,19 +188,19 @@ def test_a_detached_tab_takes_it_on_the_game_screen_only(drawer):
     window = drawer._detached["minerals"]
     drawer.set_detached_visible(True)
     assert window.floating
-    assert _rgba(drawer._colors.background, 102) in window._frame.styleSheet()
+    assert rgba(drawer._colors.background, 102) in window._frame.styleSheet()
     drawer.set_panel_alpha(153)                      # follows a later change too
-    assert _rgba(drawer._colors.background, 153) in window._frame.styleSheet()
+    assert rgba(drawer._colors.background, 153) in window._frame.styleSheet()
     window.set_floating(False)                       # as on another monitor
-    assert _rgba(drawer._colors.background, sd.SOLID_ALPHA) in window._frame.styleSheet()
-    assert sd.window_background(drawer._colors, True, 153) == _rgba(
+    assert rgba(drawer._colors.background, sd.SOLID_ALPHA) in window._frame.styleSheet()
+    assert sd.window_background(drawer._colors, True, 153) == rgba(
         drawer._colors.background, 153)
 
 
 def test_a_theme_swap_keeps_it(drawer):
     drawer.set_panel_alpha(77)
     drawer.apply_colors(ODW_OVERLAY_COLORS)
-    assert _rgba(ODW_OVERLAY_COLORS.background, 77) in drawer._panel.styleSheet()
+    assert rgba(ODW_OVERLAY_COLORS.background, 77) in drawer._panel.styleSheet()
 
 
 def test_the_scan_label_keeps_its_own_look(qapp, json_backend):

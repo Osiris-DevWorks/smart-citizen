@@ -207,7 +207,7 @@ def test_the_picked_button_of_each_row_is_filled(section):
     def filled(buttons) -> list:
         """The modes whose button has the accent under its text."""
         return [mode for mode, button in buttons.items()
-                if button.grab().toImage().pixelColor(5, button.height() // 2).name()
+                if button.grab().toImage().pixelColor(2, button.height() // 2).name()
                 == QColor(colors.accent).name()]
     rows = section._view_buttons, section._hold_buttons, section._sort_buttons
     assert [filled(row) for row in rows] == [
