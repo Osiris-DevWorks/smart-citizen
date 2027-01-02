@@ -34,7 +34,7 @@ from PyQt6.QtWidgets import (
 from src.gui.combo_box import DropDown, NarrowComboBox
 from src.gui.sco_icons import icon_path
 from src.gui.sco_scale import (
-    RULE_ALPHA, DrawerTree, StripBox, colors_of, draw_arrow, keep_sizes, scale_of,
+    RULE_ALPHA, DrawerTree, StripBox, colors_of, draw_arrow, keep_sizes, lay_out_rows, scale_of,
 )
 from src.utils.sco_scale import scaled_px
 
@@ -452,7 +452,7 @@ def lay_low(page: QWidget, on: bool) -> None:
         gear.lay_low(on)
     page.setProperty(_TIGHT, on)
     for view in page.findChildren(QAbstractItemView):
-        view.scheduleDelayedItemsLayout()
+        lay_out_rows(view)
     for button in page.findChildren(QPushButton, MAIN_NAME):
         button.setProperty("low", on)
         keep_sizes(button, min_height=0 if on else MAIN_HEIGHT)
