@@ -11,12 +11,12 @@
 # rendered tag depends on user Tag Builder config.
 #
 # Rendering (the "Commodity Tagging" Tag Builder category, default config):
-#   - collection only          ->  <Name> <EM4>[Collection]</EM4>
-#   - crafting + collection     ->  <Name> <EM4>[CF|Collection]</EM4>
-#   - crafting only (NOT below) ->  <Name> <EM4>[CF]</EM4>   (unchanged today)
+#   - collection only          ->  <Name> [Collection]
+#   - crafting + collection     ->  <Name> [CF|Collection]
+#   - crafting only (NOT below) ->  <Name> [CF]   (unchanged today)
 # Collection flag forms (short/medium/long, default long):
 #   Col / Collect / Collection
-# Defaults: flag order CF|Collection, separator "|", emphasis EM4.
+# Defaults: flag order CF|Collection, separator "|", no color.
 #
 # Key namespaces: Mission_Item_*, items_commodities_*, harvestable_*. The same
 # physical item often has more than one key (e.g. Mission_Item_0183 and

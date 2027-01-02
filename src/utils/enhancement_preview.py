@@ -73,10 +73,7 @@ def tag_of(kind: str, config: TagConfig) -> str:
 
 def tagged_name(kind: str, config: TagConfig) -> str:
     """The *kind*'s sample with the tag *config* gives it."""
-    tag = tag_of(kind, config)
-    if tag and kind == "commodities":
-        tag = f"<EM4>{tag}</EM4>"               # as the generator writes it
-    return join_tag(dim(TAG_NAMES[kind]), tag, config.placement)
+    return join_tag(dim(TAG_NAMES[kind]), tag_of(kind, config), config.placement)
 
 
 def starred_ship(prefix: str) -> str:
