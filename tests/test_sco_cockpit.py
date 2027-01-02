@@ -21,11 +21,12 @@ from unittest.mock import MagicMock
 import pytest
 from PyQt6.QtCore import QByteArray, QEvent, QPoint, QPointF, QRect, QRectF, Qt
 from PyQt6.QtGui import (
-    QColor, QGuiApplication, QHelpEvent, QImage, QMouseEvent, QPainter, QPen, QWheelEvent,
+    QColor, QFontMetricsF, QGuiApplication, QHelpEvent, QImage, QMouseEvent, QPainter, QPen,
+    QWheelEvent,
 )
 from PyQt6.QtSvg import QSvgRenderer
 from PyQt6.QtTest import QTest
-from PyQt6.QtWidgets import QAbstractSlider, QApplication, QLabel, QToolTip
+from PyQt6.QtWidgets import QAbstractSlider, QApplication, QLabel, QToolTip, QWidget
 
 from src.gui import sco_cockpit, sco_cockpit_page as pages, sco_overlay, sco_tablet
 from src.gui.main_window import MainWindow
@@ -50,11 +51,12 @@ from src.utils.sco_scale import (
     LEAST_DRAWN, LEAST_NAME, cockpit_scale, cockpit_shape, keys_across, name_size,
 )
 from src.utils.resource_path import get_resource_path
-from src.utils.sco_themes import LOGOS_DIR, MAKER_THEMES, THEME_CHOICES
+from src.utils.sco_themes import LOGOS_DIR, MAKER_LOGOS, THEME_CHOICES
 from src.utils.settings import AppSettings
 from src.utils.tablet_server import LATE_S
 from tests.event_loop import pump_until
 from tests.fake_game import FakeGame
+from tests.real_font import real_font
 from tests.test_game_controls import Reading
 from tests.layout_languages import LAYOUT_LANGUAGES
 
@@ -495,8 +497,14 @@ class TestThePages:
 
     def test_the_strip(self, drawer):
         strip = cockpit(feed(drawer)).strip("flight")
-        assert strip["title"] == {"text": "Cutlass Black", "small": "Drake", "white": True,
-                                  "logo": "/sco_logos/drake.png", "size": [187, 76]}
+        title = {"text": "Cutlass Black", "small": "", "white": True,
+                 "logo": "/sco_logos/drake.png", "size": [187, 76]}
+        assert strip["title"] == title
+        # The logo says the maker, so the name does not.
+        named = cockpit(feed(drawer, replace(SHIP, name="Drake Cutlass Black")))
+        assert [named.strip(name)["title"] for name in ("flight", "mining", "salvage")] == (
+            [title] * 3)
+        feed(drawer)
         mode, operator = strip["modes"]
         assert [(key["name"], key["on"]) for key in mode["keys"]] == [("SCM", True), ("NAV", False)]
         assert [key["choice"] for key in operator["keys"] if key["on"]] == ["combat"]
@@ -516,11 +524,10 @@ class TestThePages:
         # Nobody may press: what it is in.
         [lit] = cockpit(drawer, False).strip("flight")["modes"]
         assert lit["lamps"] == [["SCM", LIGHT_NOMINAL], ["Combat", LIGHT_NOMINAL]]
-        # A ship of a maker with no theme, and without master modes.
+        # A ship of a maker with no logo, and without master modes.
         ship = ShipState(class_name="NEWM_Ship", name="Ship", manufacturer="A New Maker")
         strip = cockpit(feed(drawer, ship)).strip("flight")
-        assert strip["title"] == {"text": "Ship", "small": "A New Maker", "logo": "",
-                                  "white": False}
+        assert strip["title"] == {"text": "Ship", "small": "", "logo": "", "white": False}
         assert [key["control"] for group in strip["modes"] for key in group["keys"]] == (
             ["operator"] * 5)
 
@@ -530,7 +537,7 @@ class TestThePages:
         full = [set(texts_of([cockpit(feed(drawer, *scene), False).page(name) for name in PAGES],
                              cockpit(drawer, False).strip(FOOT if scene[0] is None else "flight")))
                 for scene in scenes]
-        there = {"212", "93 %", "Hurston", "Drake", "Health", "184,250 aUEC", "Orison",
+        there = {"212", "93 %", "Hurston", "Cutlass Black", "Health", "184,250 aUEC", "Orison",
                  "Clear the Comm Array", "85 %"}
         assert there <= set().union(*full)
         hidden = {reading_id(tab, group, row) for tab in ("ship", "player")
@@ -688,15 +695,16 @@ class TestThePages:
             assert ui["overlay"][f"drawer_{name}_hint"]
 
 
-@pytest.mark.parametrize("maker", MAKER_THEMES, ids=lambda maker: maker.id)
+@pytest.mark.parametrize("maker", MAKER_LOGOS, ids=lambda maker: maker.id)
 def test_a_logo_that_is_white_is_known_to_be(qapp, maker):
-    """On a light theme those are drawn dark. The others show as they are."""
-    logo = QImage(str(get_resource_path(f"{LOGOS_DIR}/{maker.logo_file}")))
+    """On a light theme those are drawn dark, also one that only has white letters under it
+    (Aopoa's). The others show as they are."""
+    logo = QImage(str(get_resource_path(f"{LOGOS_DIR}/{maker.file}")))
     assert not logo.isNull()
     solid = [color for color in (logo.pixelColor(x, y) for x in range(0, logo.width(), 3)
                                  for y in range(0, logo.height(), 3)) if color.alpha() > 128]
     light = sum(color.lightnessF() > 0.75 for color in solid) / len(solid)
-    assert (light > 0.5) is maker.white_logo, light
+    assert (light > 0.3) is maker.white, light
 
 
 # -- what the player does ------------------------------------------------------------------
@@ -966,12 +974,12 @@ class TestTheTabletsPage:
 
     def test_a_logo_has_its_room_before_it_is_there(self, engine, drawer):
         """It came a moment after the ship, and the modes beside it moved."""
-        for maker in MAKER_THEMES:
+        for maker in MAKER_LOGOS:
             ship = replace(SHIP, class_name=f"{maker.prefixes[0]}_Ship")
             strip = cockpit(feed(drawer, ship)).strip("flight")
             [title, *_modes] = js(engine, f"cockpit.strip({json.dumps(strip)}, tap)")
             [logo] = [node["attrs"] for node in kids(title) if node["tag"] == "img"]
-            file = QImage(str(REPO / "assets/sco_logos" / maker.logo_file))
+            file = QImage(str(REPO / "assets/sco_logos" / maker.file))
             assert (logo["width"], logo["height"]) == (str(file.width()), str(file.height()))
             assert file.width() > 20
         style = (TABLET / "tablet.css").read_text(encoding="utf-8")
@@ -2919,6 +2927,24 @@ class TestTheDrawer:
             advanced.set_telemetry(status, snapshot)
             page.grab()
         assert slot_errors == []
+
+    def test_no_letter_over_a_small_line_is_cut_off(self, advanced):
+        """Docked, where the two lines stand closer. Stag's Cry lost the foot of its g and y."""
+        with real_font("segoeui.ttf", "segoeuib.ttf"):
+            feed(advanced, None, replace(WALKING, location=(" ", "gypsy")))     # a line of no ink
+            advanced.open_section(FOOT)
+            QApplication.processEvents()
+            strip = advanced._cockpit[FOOT].strip
+            look, font = strip._look, strip._look.font(16, 700, True)
+            assert look.compact
+            picture = QImage(strip.size(), QImage.Format.Format_ARGB32_Premultiplied)
+            picture.fill(Qt.GlobalColor.transparent)
+            strip.render(picture, flags=QWidget.RenderFlag.DrawChildren)
+            rows = [y for y in range(picture.height())
+                    if any(picture.pixelColor(x, y).alpha() > 60
+                           for x in range(int(look.text_width("gypsy", font))))]
+            tall = QFontMetricsF(font).tightBoundingRect("gypsy").height()
+        assert len(rows) >= tall - 1, (rows, tall)
 
     def test_a_frame_draws_a_page_once(self, advanced, monkeypatch):
         """Once every tab has it, though the Controls tab says so in between."""

@@ -37,7 +37,7 @@ from src.utils.sc_telemetry import (
     gun_name,
 )
 from src.utils.resource_path import get_resource_path
-from src.utils.sco_themes import LOGOS_DIR, maker_for_vehicle
+from src.utils.sco_themes import LOGOS_DIR, name_beside_logo
 from src.utils.ship_top_views import top_view_path
 
 # The pages, in the order of their tabs. All but FOOT are about the ship.
@@ -389,15 +389,15 @@ class Cockpit:
         return self._once("ship", "ping", tr("sco.cockpit_ping"), "ping")
 
     def _ship_title(self) -> Optional[dict]:
+        """The maker's logo and the ship's name, which does not say the maker again."""
         if not self._drawer.ship.picked("header", "name"):
             return None
-        text, maker = self.ship.name or self.ship.class_name, maker_for_vehicle(
-            self.ship.class_name)
-        if maker is None:
-            return {"text": text, "small": self.ship.manufacturer, "logo": "", "white": False}
-        return {"text": text, "small": maker.short, "white": maker.white_logo,
-                "logo": self._url("sco_logos", maker.logo_file),
-                "size": _logo_size(maker.logo_file)}
+        text, logo = name_beside_logo(self.ship.name or self.ship.class_name,
+                                      self.ship.class_name)
+        if logo is None:
+            return {"text": text, "small": "", "logo": "", "white": False}
+        return {"text": text, "small": "", "white": logo.white,
+                "logo": self._url("sco_logos", logo.file), "size": _logo_size(logo.file)}
 
     def _place(self) -> Optional[dict]:
         if self.player is None or not self._drawer.player.picked("where", "where"):

@@ -1544,7 +1544,10 @@ class Strip(_Holder):
         painter.setFont(font)
         painter.setPen(look.text)
         metrics = QFontMetricsF(font)
-        painter.drawText(first, int(LEFT | Qt.AlignmentFlag.AlignVCenter), metrics.elidedText(
+        # In the drawer the two lines are closer than their letters are tall. Without this
+        # the foot of a g, p or y was cut off.
+        painter.drawText(first, int(LEFT | Qt.AlignmentFlag.AlignVCenter)
+                         | Qt.TextFlag.TextDontClip.value, metrics.elidedText(
             text, Qt.TextElideMode.ElideRight, room))
         if small:
             painter.setFont(little)

@@ -14,6 +14,10 @@ telemetry, or in a ship whose maker has no theme, the **Not in a ship** theme
 is used (``NOT_IN_SHIP_OVERLAY``: the overlay theme picked above it, or any
 theme by id). ``resolve_theme`` is the one rule.
 
+Every ship maker has a logo in ``MAKER_LOGOS``, also those without a theme. It
+stands beside the ship's name on the cockpit's pages, which then leaves its
+maker out (``name_beside_logo``).
+
 Every font here is under the SIL Open Font License, so the installer may
 carry it (``assets/fonts/makers/``, with each licence). They are free fonts
 picked to look like each maker's own lettering, which is not free to share.
@@ -74,11 +78,9 @@ MAKER_THEMES: tuple[MakerTheme, ...] = (
     MakerTheme("aegis", "Aegis Dynamics", "Aegis", ("AEGS",),
                "#141416", "#ECECEC", "#E0262A", "#B07C7D", "Russo One", "RussoOne-Regular.ttf"),
     MakerTheme("anvil", "Anvil Aerospace", "Anvil", ("ANVL",),
-               "#14161A", "#E8E4D8", "#B8A57A", "#8F8A78", "Orbitron", "Orbitron.ttf", weight=800,
-               white_logo=False),
+               "#14161A", "#E8E4D8", "#B8A57A", "#8F8A78", "Orbitron", "Orbitron.ttf", weight=800),
     MakerTheme("aopoa", "AOPOA", "AOPOA", ("XIAN", "XNAA"),
-               "#0F1A12", "#E4F4E2", "#8FD14F", "#7FA77A", "Orbitron", "Orbitron.ttf", weight=600,
-               white_logo=False),
+               "#0F1A12", "#E4F4E2", "#8FD14F", "#7FA77A", "Orbitron", "Orbitron.ttf", weight=600),
     MakerTheme("argo", "Argo Astronautics", "Argo", ("ARGO",),
                "#1A130F", "#F4E8DE", "#FF8753", "#B88C70", "Rajdhani", "Rajdhani-Bold.ttf",
                weight=700),
@@ -108,6 +110,33 @@ MAKER_THEMES: tuple[MakerTheme, ...] = (
 MAKERS_BY_ID = {maker.id: maker for maker in MAKER_THEMES}
 _MAKERS_BY_PREFIX = {prefix: maker for maker in MAKER_THEMES for prefix in maker.prefixes}
 
+
+@dataclass(frozen=True)
+class MakerLogo:
+    """One ship maker's logo, for beside the name of a ship."""
+    id: str
+    spoken: str                  # what the game starts the names of its ships with
+    prefixes: tuple              # the vehicle class name prefixes it is for
+    white: bool = True           # as ``MakerTheme.white_logo``
+
+    @property
+    def file(self) -> str:
+        return f"{self.id}.png"
+
+
+# The makers with a theme, and those that only have a logo.
+MAKER_LOGOS: tuple[MakerLogo, ...] = (
+    *(MakerLogo(maker.id, "C.O." if maker.id == "consolidated" else maker.short, maker.prefixes,
+                maker.white_logo) for maker in MAKER_THEMES),
+    MakerLogo("banu", "Banu", ("BANU",)),
+    MakerLogo("gatac", "Gatac", ("GAMA",)),
+    MakerLogo("greycat", "Greycat", ("GRIN",), white=False),
+    MakerLogo("greys", "Grey's", ("GLSN",)),
+    MakerLogo("mirai", "Mirai", ("MRAI",)),
+    MakerLogo("vanduul", "Vanduul", ("VNCL",)),
+)
+_LOGOS_BY_PREFIX = {prefix: logo for logo in MAKER_LOGOS for prefix in logo.prefixes}
+
 # Every overlay theme choice, in the Overlay tab's order.
 THEME_CHOICES = (SAME_AS_APP, *APP_THEMES, *(maker.id for maker in MAKER_THEMES))
 THEME_DEFAULT = SAME_AS_APP
@@ -121,11 +150,35 @@ def font_files() -> tuple[str, ...]:
     return tuple(dict.fromkeys(maker.font_file for maker in MAKER_THEMES))
 
 
+def _prefix(class_name: str) -> str:
+    return (class_name or "").strip().split("_", 1)[0].upper()
+
+
 def maker_for_vehicle(class_name: str) -> Optional[MakerTheme]:
     """The maker theme for a vehicle class name from the telemetry
     (``MISC_Prospector``), or None for none or a maker with no theme."""
-    prefix = (class_name or "").strip().split("_", 1)[0].upper()
-    return _MAKERS_BY_PREFIX.get(prefix)
+    return _MAKERS_BY_PREFIX.get(_prefix(class_name))
+
+
+def maker_in_name(name: str) -> Optional[MakerLogo]:
+    """The maker that the *name* of a ship starts with (``MISC Prospector``), or
+    None: the game leaves it out of a few, and another language can write it in
+    its own way."""
+    start = (name or "").strip().lower()
+    return next((logo for logo in MAKER_LOGOS if start.startswith(f"{logo.spoken.lower()} ")),
+                None)
+
+
+def name_beside_logo(name: str, class_name: str) -> tuple[str, Optional[MakerLogo]]:
+    """What to call a ship beside its maker's logo (``Prospector``), and that logo.
+
+    The name says the maker better than the class does: a Mirai Fury is a
+    ``MISC_Fury``. A name that does not start with its maker stays as it is, and
+    so does one of a maker with no logo."""
+    name, logo = (name or "").strip(), maker_in_name(name)
+    if logo is not None:
+        return name[len(logo.spoken):].strip(), logo
+    return name, _LOGOS_BY_PREFIX.get(_prefix(class_name))
 
 
 def resolve_theme(choice: str, follow_ship: bool, not_in_ship: str,
