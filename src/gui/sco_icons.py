@@ -9,8 +9,9 @@ from __future__ import annotations
 import math
 import re
 
-from PyQt6.QtCore import QRectF
-from PyQt6.QtGui import QPainterPath
+from PyQt6.QtCore import QPointF, QRectF, Qt
+from PyQt6.QtGui import QColor, QFontMetricsF, QPainter, QPainterPath, QPen, QTransform
+from PyQt6.QtWidgets import QWidget
 
 ICONS = {
     # The pages.
@@ -90,10 +91,84 @@ ICONS = {
 _TAKES = {"M": 2, "L": 2, "H": 1, "V": 1, "C": 6, "A": 7, "Z": 0}
 
 
+class SolidPath(QPainterPath):
+    """An icon that is a shape of its own, filled, and not lines. *edges* is the part
+    of it whose sides ``draw_icon`` puts on whole pixels."""
+
+    def __init__(self, path: QPainterPath, edges: QRectF):
+        super().__init__(path)
+        self.edges = edges
+
+
+def draw_icon(painter: QPainter, icon: QPainterPath, pen: QPen) -> None:
+    """*icon* in the color of *pen*: with its lines as *pen* has them, or filled.
+
+    A filled one is moved and stretched by less than a pixel, so that its edges are
+    on whole ones. Between two, one side is blurred more than the other, which
+    shows on an icon of 11 pixels."""
+    if not isinstance(icon, SolidPath):
+        painter.setPen(pen)
+        painter.drawPath(icon)
+        return
+    to_pixels = painter.deviceTransform()
+    at = to_pixels.mapRect(icon.edges)
+    wide, high = (max(1, math.floor(size + .51)) for size in (at.width(), at.height()))
+    # Half a pixel always goes up, and so does a hair less: round() goes by even and odd,
+    # so the same icon would be a pixel off in the next place.
+    left, top = (math.floor(middle - size / 2 + .51) for middle, size in (
+        (at.center().x(), wide), (at.center().y(), high)))
+    on_pixels = to_pixels.inverted()[0].mapRect(QRectF(left, top, wide, high))
+    place = QTransform().translate(on_pixels.x(), on_pixels.y())
+    place.scale(on_pixels.width() / icon.edges.width(), on_pixels.height() / icon.edges.height())
+    place.translate(-icon.edges.x(), -icon.edges.y())
+    painter.fillPath(place.map(icon), pen.color())
+
+
+# How much of the grid ``clear_icon`` takes with its line, and how thick that is.
+CLEAR_HIGH, CLEAR_LINE = 8.9, 1.7
+
+
+def clear_icon() -> QPainterPath:
+    """An X, at the end of a box that it empties: as small as a small letter of the
+    text beside it, not as large as the other icons."""
+    path = QPainterPath()
+    low = 12 - (CLEAR_HIGH - CLEAR_LINE) / 2
+    high = 24 - low
+    for start, end in (((low, low), (high, high)), ((high, low), (low, high))):
+        path.moveTo(*start)
+        path.lineTo(*end)
+    return path
+
+
+def draw_clear(button: QWidget, color: QColor) -> None:
+    """Paint *button*, at the end of the box it is in, with the X (``clear_icon``) as high
+    as a small letter of the box's text and in the exact middle of the box's height. The
+    box's frame is on whole pixels, so its middle is on one or between two, and the X has
+    as much room over it as under it at every scaling of the screen."""
+    box = button.parentWidget()
+    painter = QPainter(button)
+    painter.setRenderHint(QPainter.RenderHint.Antialiasing)
+    to_pixels = painter.deviceTransform()
+    frame = to_pixels.mapRect(QRectF(box.rect().translated(-button.pos())))
+    across = to_pixels.mapRect(QRectF(button.rect())).center().x()
+    middle = (math.floor(frame.top() + .5) + math.floor(frame.bottom() + .5)) / 2
+    painter.translate(to_pixels.inverted()[0].map(QPointF(math.floor(2 * across + .5) / 2, middle)))
+    scale = QFontMetricsF(box.font()).xHeight() / CLEAR_HIGH
+    painter.scale(scale, scale)
+    painter.translate(-12, -12)
+    painter.setPen(QPen(color, CLEAR_LINE, Qt.PenStyle.SolidLine, Qt.PenCapStyle.RoundCap))
+    painter.drawPath(clear_icon())
+
+
 def icon_path(name: str) -> QPainterPath:
     """The icon *name* of ``ICONS`` for a painter."""
+    return path_of(ICONS[name])
+
+
+def path_of(svg: str) -> QPainterPath:
+    """The path of an SVG picture for a painter."""
     path = QPainterPath()
-    words = re.findall(r"[A-Za-z]|-?\d*\.?\d+", ICONS[name])
+    words = re.findall(r"[A-Za-z]|-?\d*\.?\d+", svg)
     command = "M"
     while words:
         if words[0].isalpha():
@@ -152,7 +227,7 @@ def svg_path(path: QPainterPath) -> str:
         elif kind == QPainterPath.ElementType.LineToElement:
             said.append(f"L{element.x:g} {element.y:g}")
         else:                                   # a curve comes as three points
-            points.append(f"{element.x:.3g} {element.y:.3g}")
+            points.append(f"{element.x:.5g} {element.y:.5g}")
             if len(points) == 3:
                 said.append("C" + " ".join(points))
                 points = []

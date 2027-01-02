@@ -35,6 +35,7 @@ REPO = Path(__file__).resolve().parent.parent
 
 # The overlay settings no import brings back unasked.
 THIS_PCS_OWN = {
+    AppSettings.SCO_EARNINGS_SESSION,       # one evening's play on this PC
     AppSettings.SCO_READ_TELEMETRY,
     AppSettings.SCO_TELEMETRY_PASSPHRASE,
     AppSettings.SCO_TABLET_VIEW,
@@ -44,6 +45,7 @@ THIS_PCS_OWN = {
     AppSettings.SCO_TAB_LAYOUTS,
     AppSettings.SCO_ARRANGE_SCREEN,
     AppSettings.SCO_ARRANGE_MODE,
+    AppSettings.SCO_DRAWER_SCREEN,
     AppSettings.SCO_SCAN_AREA,
 }
 

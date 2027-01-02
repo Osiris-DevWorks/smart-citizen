@@ -41,25 +41,32 @@ import math
 import re
 import time
 from html import escape as html_escape
-from types import SimpleNamespace
 from typing import Callable, Optional
 
 from PyQt6.QtCore import (
-    QDateTime, QLocale, QPoint, QPointF, QRectF, Qt, QTimer, QTimeZone, pyqtSignal,
+    QDateTime, QLocale, QPointF, QRectF, Qt, QTimer, QTimeZone, pyqtSignal,
 )
 from PyQt6.QtGui import (
     QColor, QFont, QFontMetrics, QGuiApplication, QPainter, QPainterPath, QPen, QPixmap, QPolygonF,
 )
 from PyQt6.QtWidgets import (
-    QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea, QToolButton,
+    QFrame, QGridLayout, QHBoxLayout, QLabel, QPushButton, QScrollArea,
     QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from src.gui.sco_scale import Blocks, DrawerTree, draw_at, font_css, keep_sizes, scale_of
+from src.gui.sco_cards import (
+    AT_WIDE, BARE, CARD_GAP, PC_ONLY, Card, CardBox, EndTickDelegate, GearButton, card_heading,
+    cards_style, place_on_tablet, set_ruled,
+)
+from src.gui.sco_landscape import Readings, Strip
+from src.gui.sco_scale import (
+    FALLBACK_COLORS, Blocks, DrawerTree, StripBox, draw_at, font_css, keep_sizes, lay_out_now,
+    scale_of, scale_widgets, set_colors_in,
+)
 from src.utils import exec_hangar
 from src.utils.battlestations import MISSILE, gun_range
 from src.utils.exec_hangar import HangarTiming, countdown_text, hangar_state
-from src.utils.i18n import current_language, tr
+from src.utils.i18n import current_language, language_label, tr
 from src.utils.resource_path import get_resource_path
 from src.utils.sc_telemetry import (
     LIGHT_MAJOR, LIGHT_MINOR, LIGHT_NOMINAL, LIGHT_OFF, POWER_SYSTEMS, VITAL_BARS,
@@ -68,10 +75,13 @@ from src.utils.sc_telemetry import (
 from src.utils.sco_scale import scaled_css, window_scale
 from src.utils.ship_top_views import top_view_path
 
-# What a row of the Ship tab has in the drawer, beside its scroll bar, and the
-# gap between two columns of its power systems.
-DRAWER_ROOM = 302
+# What a row of a card has in the drawer, beside its tab's scroll bar, and the gap
+# between two columns of the Ship tab's power systems.
+DRAWER_ROOM = 288
 POWER_GAP = 8
+# Over and under what is in a card, under its heading and between two of its rows. A
+# row of the list a gear opens, and how far one sits in there.
+EDGE, HEAD_GAP, ROW_GAP, PICK_ROW, PICK_STEP = 6, 4, 3, 22, 13
 # A player's name longer than this gets places to break (``breakable``), and so
 # does a part of one, at a character that takes no room.
 NAME_PART_LENGTH = 12
@@ -150,10 +160,6 @@ _DAY_LOCALES = {
     "spanish": "es_ES", "turkish": "tr_TR",
 }
 
-# Until apply_colors runs: the drawer's own default theme.
-_FALLBACK_COLORS = SimpleNamespace(
-    background="#0d1826", text="#d8e8f0", accent="#4FD7E8", secondary="#6FB5D0")
-
 # The style sheet's object names.
 BIG_NAME = "scoTelemetryBig"
 COUNTDOWN_NAME = "scoHangarCountdown"
@@ -172,11 +178,6 @@ def fit_logo(width: int, height: int, box_width: float, box_height: float) -> tu
     """A logo's size inside the box, its shape kept."""
     scale = min(box_width / max(width, 1), box_height / max(height, 1))
     return width * scale, height * scale
-
-
-GEAR_NAME = "scoReadingsGear"
-# The gear that opens a tab's readings picker (4.0.0).
-GEAR_TEXT = "\u2699"
 
 
 # -- the tab icons, on the drawer icons' 24-unit grid ------------------------
@@ -338,10 +339,6 @@ def section_style(colors) -> str:
     pill = "border-radius: 3px; font-size: 9px; font-weight: bold; padding: 1px 4px;"
     return f"""
         QLabel#{BIG_NAME} {{ font-size: 24px; font-weight: bold; }}
-        QToolButton#{GEAR_NAME} {{
-            color: {colors.accent}; background: transparent; font-size: 14px;
-            border: 1px solid {colors.accent}; border-radius: 3px; padding: 0px 4px;
-        }}
         QLabel#{TITLE_NAME} {{ font-size: 14px; {heading_css(colors, 10.5)} }}
         QLabel#{COUNTDOWN_NAME} {{ color: {CAUTION_COLOR}; font-weight: bold; }}
         QLabel#{REGION_NAME} {{ color: {colors.accent}; font-size: 10px; font-weight: bold; }}
@@ -389,7 +386,7 @@ class LevelBar(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.level: Optional[float] = None
-        self._colors = _FALLBACK_COLORS
+        self._colors = FALLBACK_COLORS
         keep_sizes(self, height=self.HEIGHT, min_width=self.SHORTEST)
 
     def set_level(self, level: Optional[float]) -> None:
@@ -429,8 +426,9 @@ class ShieldRose(QWidget):
     one in the caution and warning colours. The ship is its own top view
     (``ship_top_views``), or an arrow for a ship with none."""
 
-    SIZE = 200                                  # the ring's widest diameter
-    SMALLEST = 120                              # ... and its narrowest
+    SIZE = 178                                  # the ring's widest diameter
+    SMALLEST = 110                              # ... and its narrowest
+    LOWEST = 96                                 # ... and in a low drawer (landscape)
     GAP = 14                                    # degrees between two arcs
     PAD = 16                                    # room above and below for a percent
     PEN = 8
@@ -439,12 +437,21 @@ class ShieldRose(QWidget):
     def __init__(self, parent=None):
         super().__init__(parent)
         self.faces: tuple = ()
-        self._colors = _FALLBACK_COLORS
+        self._colors = FALLBACK_COLORS
         self.class_name = ""
         self.top_view = QPixmap()
         self._scale = 1.0
-        keep_sizes(self, height=self.SIZE + 2 * self.PAD,
-                   min_width=self.SMALLEST + 2 * self.LABEL_WIDTH)
+        self._largest = 0
+        self.set_largest(self.SIZE)
+
+    def set_largest(self, diameter: int) -> None:
+        """Draw the ring no wider than *diameter*, for a drawer with less height."""
+        diameter = max(self.LOWEST, min(self.SIZE, diameter))
+        if diameter != self._largest:
+            self._largest = diameter
+            keep_sizes(self, height=diameter + 2 * self.PAD,
+                       min_width=self.SMALLEST + 2 * self.LABEL_WIDTH)
+            self.update()
 
     def set_faces(self, faces) -> None:
         self.faces = tuple(min(max(float(face), 0.0), 1.0) for face in faces)
@@ -486,8 +493,8 @@ class ShieldRose(QWidget):
 
     def _diameter(self) -> float:
         """The ring's own, at the drawer's size."""
-        return max(self.SMALLEST, min(self.SIZE,
-                                      self.width() / self._scale - 2 * self.LABEL_WIDTH))
+        return max(min(self.SMALLEST, self._largest), min(
+            self._largest, self.width() / self._scale - 2 * self.LABEL_WIDTH))
 
     def paintEvent(self, _event):  # noqa: N802 (Qt's name)
         painter = QPainter(self)
@@ -601,8 +608,9 @@ class _Readouts:
     def __init__(self, names, caption_key: Callable[[str], str]):
         self.layout = QGridLayout()
         self.layout.setHorizontalSpacing(10)
-        self.layout.setVerticalSpacing(3)
+        self.layout.setVerticalSpacing(ROW_GAP)
         self.layout.setColumnStretch(1, 1)
+        set_ruled(self.layout)
         self._caption_key = caption_key
         self.captions: dict[str, QLabel] = {}
         self.values: dict[str, QLabel] = {}
@@ -682,8 +690,8 @@ class MakerHeader(QWidget):
 
 class _TelemetrySection(QWidget):
     """What the three tabs share: a message line that says why there is
-    nothing to show, over a scroll area of readouts, and the gear that picks
-    which readings show (4.0.0)."""
+    nothing to show, over a scroll area of cards, and under them the gear that
+    picks which readings show (4.0.0)."""
 
     # The tab's name in READINGS (and SECTION_ICONS).
     TAB = ""
@@ -698,28 +706,23 @@ class _TelemetrySection(QWidget):
         super().__init__(parent)
         self.status = STATUS_OFF
         self.snapshot: Optional[TelemetrySnapshot] = None
-        self._colors = _FALLBACK_COLORS
+        self._colors = FALLBACK_COLORS
         self._hidden: frozenset = frozenset()
         # The widgets that show with a reading (or a group: with any of its
-        # readings), and the picker the gear opened.
+        # readings), and the lists the gear opened: over the tab, or in it.
         self._parts: dict[str, list[QWidget]] = {}
         self._popup: Optional[ReadingsPopup] = None
-        outer = QVBoxLayout(self)
-        outer.setContentsMargins(0, 4, 0, 0)
-        top = QHBoxLayout()
+        self._picks: Optional[ReadingsPicks] = None
+        outer = StripBox(self)
+        outer.setContentsMargins(0, 0, 0, 0)
+        outer.setSpacing(CARD_GAP)
         self._message = _secondary()
         self._message.setWordWrap(True)
-        top.addWidget(self._message, 1)
-        top.addStretch()
-        self._gear = QToolButton()
-        self._gear.setObjectName(GEAR_NAME)
-        self._gear.setText(GEAR_TEXT)
-        self._gear.setCursor(Qt.CursorShape.PointingHandCursor)
-        self._gear.setFocusPolicy(Qt.FocusPolicy.NoFocus)         # #523
-        self._gear.clicked.connect(lambda: self.open_picker())
+        outer.addWidget(self._message)
+        self._gear = GearButton()
+        self._gear.setProperty(PC_ONLY, True)   # what it opens can be a popup, on the PC
+        self._gear.clicked.connect(self._on_gear)
         self._gear.setToolTip(tr("sco.readings_choose"))
-        top.addWidget(self._gear, 0, Qt.AlignmentFlag.AlignTop)
-        outer.addLayout(top)
         self._scroll = QScrollArea()
         self._scroll.setWidgetResizable(True)
         self._scroll.setFrameShape(QFrame.Shape.NoFrame)
@@ -729,19 +732,36 @@ class _TelemetrySection(QWidget):
         self._body = Blocks()
         self._scroll.setWidget(self._body)
         outer.addWidget(self._scroll, 1)
+        outer.addStretch()                      # under the message, which is there without them
+        self._foot = QHBoxLayout()
+        self._foot.addStretch()
+        self._foot.addWidget(self._gear)
+        outer.addLayout(self._foot)
         self._bars: list[LevelBar] = []
         self._roses: list[ShieldRose] = []
 
-    def block(self) -> QVBoxLayout:
-        """A new block under the last one: the layout its readings go in. It
-        shows while any of them does."""
-        return self._body.add_block()
+    def strip(self) -> Strip:
+        """The tab in the drawer's landscape."""
+        return Strip(self, Readings(self, self._message, self._gear, self._scroll, self._body),
+                     turned=self._turned)
 
-    def group(self) -> tuple[QWidget, QVBoxLayout]:
-        """A block that shows only while it has something, which ``fill``
+    def _turned(self, _lies: bool) -> None:
+        """In landscape or no longer: the gear opens its list elsewhere."""
+        self._show_picks(False)
+
+    def block(self, boxed: bool = False, **look) -> CardBox:
+        """A new card under the last one: the layout its readings go in. It
+        shows while any of them does. *look*: what is not as with the others."""
+        card = Card(**{"headed": True, "ruled": True, "spacing": HEAD_GAP, "over": EDGE,
+                       "under": EDGE, **look})
+        self._body.add_block(card, boxed)
+        return card.box
+
+    def group(self, **look) -> tuple[QWidget, CardBox]:
+        """A card that shows only while it has something, which ``fill``
         says: its box and the layout to fill."""
-        layout = self._body.add_block(spacing=4, boxed=True)
-        return layout.parentWidget(), layout
+        box = self.block(boxed=True, **look)
+        return box.parentWidget(), box
 
     @staticmethod
     def heading(layout) -> QLabel:
@@ -755,8 +775,9 @@ class _TelemetrySection(QWidget):
         """One row a level: its label, the bar, its figure."""
         grid = QGridLayout()
         grid.setHorizontalSpacing(8)
-        grid.setVerticalSpacing(4)
+        grid.setVerticalSpacing(ROW_GAP)
         grid.setColumnStretch(1, 1)
+        set_ruled(grid)
         captions, bars, figures = {}, {}, {}
         for row, name in enumerate(names):
             caption, bar, figure = _secondary(), LevelBar(), _PlainLabel(DASH)
@@ -794,18 +815,22 @@ class _TelemetrySection(QWidget):
 
     def retranslate_ui(self) -> None:
         self._gear.setToolTip(tr("sco.readings_choose"))
-        if self._popup is not None:
-            self._popup.retranslate_ui()
+        for picks in self._opened():
+            picks.retranslate_ui()
         self.refresh()
 
     # -- which readings show ------------------------------------------------
+
+    def _opened(self) -> list:
+        """The lists the gear opened so far."""
+        return [picks for picks in (self._popup, self._picks) if picks is not None]
 
     def set_hidden_readings(self, hidden) -> None:
         """The readings hidden (``reading_id``s of any tab; this one reads
         its own)."""
         hidden = frozenset(hidden)
-        if self._popup is not None:
-            self._popup.tree.set_hidden(hidden)
+        for picks in self._opened():
+            picks.tree.set_hidden(hidden)
         if hidden == self._hidden:
             return
         self._hidden = hidden
@@ -843,27 +868,56 @@ class _TelemetrySection(QWidget):
                 widget.setVisible(shown)
         self._body.sync_shown()
 
-    def open_picker(self, corner: Optional[QPoint] = None,
-                    beside: Optional[QWidget] = None) -> None:
-        """The gear: this tab's readings to tick, under the gear. A page of the
-        cockpit shows them for its own gear, whose *corner* on the desktop that
-        is and the widget it is on (*beside*)."""
+    def _on_gear(self, on: bool) -> None:
+        """This tab's readings to tick: over the gear, in the tab itself. A list of its
+        own over the tab has them where that would leave the readings no room: in
+        landscape, and in a window that draws them as large as they fit."""
+        apart = self.layout().plan is not None or getattr(self.window(), "scaling", False)
+        self._show_picks(on and not apart)
+        if on and apart:
+            self._gear.setChecked(True)
+            self.open_picker()
+
+    def _show_picks(self, on: bool) -> None:
+        if on and self._picks is None:
+            self._picks = ReadingsPicks(self.TAB)
+            self._picks.tree.changed.connect(self._on_picked)
+            self.layout().insertWidget(self.layout().indexOf(self._foot), self._picks)
+            scale_widgets(self._picks, scale_of(self))
+        if self._picks is not None:
+            self._picks.tree.set_hidden(self._hidden)
+            self._picks.setVisible(on)
+        self._gear.setChecked(on)
+
+    def _on_popup_closed(self) -> None:
+        self._gear.setChecked(False)
+        self.picker_closed.emit()
+
+    def open_picker(self, gear: Optional[GearButton] = None) -> None:
+        """This tab's readings to tick, in a list of their own under its gear, or over
+        it where the screen ends. A page of the cockpit shows them for its own *gear*."""
+        gear = gear or self._gear
         if self._popup is None:
-            self._popup = ReadingsPopup(self.TAB)
+            self._popup = ReadingsPopup(self.TAB, self._gear)
             self._popup.apply_colors(self._colors)
             self._popup.tree.changed.connect(self._on_picked)
-            self._popup.closed.connect(self.picker_closed)
+            self._popup.closed.connect(self._on_popup_closed)
+        self._popup.gear = gear
         self._popup.tree.set_hidden(self._hidden)
         self._popup.retranslate_ui()
         # As large as the tab, but no taller than its window, down to the size
         # it has in the drawer.
-        beside = beside or self
-        window = beside.window()
+        window = gear.window()
         draw_at(self._popup, max(1.0, min(
-            scale_of(beside), window_scale(window.width(), window.height()))))
-        self._popup.adjustSize()
-        corner = corner or self._gear.mapToGlobal(self._gear.rect().bottomRight())
-        self._popup.move(corner.x() - self._popup.width(), corner.y() + 2)
+            scale_of(gear), window_scale(window.width(), window.height()))))
+        lay_out_now(self._popup)
+        width = self._popup.minimumWidth()
+        self._popup.resize(width, self._popup.layout().totalHeightForWidth(width))
+        corner = gear.mapToGlobal(gear.rect().bottomRight())
+        screen, y = gear.screen().availableGeometry(), corner.y() + 2
+        if y + self._popup.height() > screen.bottom() + 1:
+            y = max(screen.top(), corner.y() - 1 - gear.height() - self._popup.height())
+        self._popup.move(corner.x() - self._popup.width(), y)
         self._popup.show()
 
     def _on_picked(self, hidden) -> None:
@@ -913,7 +967,7 @@ class ShipSection(_TelemetrySection):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        head = self.block()
+        head = self.block(headed=False, ruled=False, spacing=2)
         self._maker = MakerHeader()
         head.addWidget(self._maker)
         top = QHBoxLayout()
@@ -989,10 +1043,12 @@ class ShipSection(_TelemetrySection):
         self._power_heading = self.heading(power)
         self._power_grid = QGridLayout()
         self._power_grid.setHorizontalSpacing(POWER_GAP)
+        self._power_grid.setVerticalSpacing(ROW_GAP)
         self._power: dict[str, tuple[QLabel, QLabel]] = {}
         self._power_across = 0
         for name in POWER_SYSTEMS:
             caption, value = _secondary(), _PlainLabel(DASH)
+            value.setAlignment(Qt.AlignmentFlag.AlignRight | Qt.AlignmentFlag.AlignVCenter)
             self._power[name] = (caption, value)
             self.register("power", name, caption, value)
         power.addLayout(self._power_grid)
@@ -1030,12 +1086,28 @@ class ShipSection(_TelemetrySection):
         loadout.addWidget(self._weapons_caption)
         self._weapons_grid = QGridLayout()
         self._weapons_grid.setHorizontalSpacing(10)
-        self._weapons_grid.setVerticalSpacing(2)
+        self._weapons_grid.setVerticalSpacing(ROW_GAP)
         self._weapons_grid.setColumnStretch(0, 1)
+        set_ruled(self._weapons_grid)
         loadout.addLayout(self._weapons_grid)
         self._weapon_labels: list[QLabel] = []
 
         self.refresh()
+
+    def strip(self) -> Strip:
+        return Strip(self, Readings(self, self._message, self._gear, self._scroll, self._body,
+                                    fit=self._fit_ring), turned=self._turned)
+
+    def _turned(self, lies: bool) -> None:
+        super()._turned(lies)
+        if not lies:
+            self._rose.set_largest(self._rose.SIZE)
+
+    def _fit_ring(self, height: int) -> None:
+        """The shield ring as large as *height* leaves room for under the speed."""
+        if not self._rose.isHidden():
+            head = self._body.blocks[0].layout().sizeHint().height() - self._rose.height()
+            self._rose.set_largest(height - head - 2 * self._rose.PAD)
 
     def set_loadout(self, loadout) -> None:
         """The loadout Battlestations has for the hull the player is in
@@ -1124,11 +1196,11 @@ class ShipSection(_TelemetrySection):
         if across == self._power_across:
             return
         self._power_across = across
-        side = Qt.AlignmentFlag.AlignRight if across == 1 else Qt.AlignmentFlag.AlignLeft
-        self._power_grid.setVerticalSpacing(3 if across == 1 else 2)
+        set_ruled(self._power_grid, across == 1)
+        for column in range(1, 4, 2):           # the words' own
+            self._power_grid.setColumnStretch(column, int(column < 2 * across))
         for index, (caption, value) in enumerate(self._power.values()):
             row, column = divmod(index, across)
-            value.setAlignment(side | Qt.AlignmentFlag.AlignVCenter)
             for part, label in enumerate((caption, value)):
                 self._power_grid.removeWidget(label)
                 self._power_grid.addWidget(label, row, column * 2 + part)
@@ -1327,14 +1399,18 @@ class PlayerSection(_TelemetrySection):
 
     def __init__(self, parent=None):
         super().__init__(parent)
-        head = self.block()
+        head = self.block(headed=False, ruled=False, spacing=0, main=True)
         self._maker = MakerHeader()
         head.addWidget(self._maker)
-        top = QHBoxLayout()
+        top, names = QHBoxLayout(), QVBoxLayout()
+        names.setSpacing(2)
         self._name = _PlainLabel()
         self._name.setObjectName(TITLE_NAME)
         self._name.setWordWrap(True)
-        top.addWidget(self._name, 1)
+        names.addWidget(self._name)
+        self._wallet_caption = _secondary()
+        names.addWidget(self._wallet_caption)
+        top.addLayout(names, 1)
         self._mode = _PlainLabel()
         self._mode.setProperty("tag", "mode")
         self._mode.setAlignment(Qt.AlignmentFlag.AlignCenter)
@@ -1343,10 +1419,8 @@ class PlayerSection(_TelemetrySection):
         self._wallet = _PlainLabel(DASH)
         self._wallet.setObjectName(BIG_NAME)
         head.addWidget(self._wallet)
-        self._wallet_caption = _secondary()
-        head.addWidget(self._wallet_caption)
         self._where = _Readouts(self.WHERE_ROWS, lambda name: f"sco.telemetry_{name}")
-        head.addLayout(self._where.layout)
+        self.block(headed=False).addLayout(self._where.layout)
         self._contract_box, contract = self.group()
         self._contract_heading = self.heading(contract)
         self._contract_title = _PlainLabel()
@@ -1514,8 +1588,9 @@ class InfoSection(_TelemetrySection):
         self.register("hangar", "", self._hangar_state, *self._hangar_lights)
         self.refresh()
 
-    def _build_clock(self, block: QVBoxLayout) -> None:
+    def _build_clock(self, block: CardBox) -> None:
         """This PC's time big, then two cities in each region."""
+        place_on_tablet(AT_WIDE, block)
         self._clock_heading = self.heading(block)
         local = QHBoxLayout()
         self._local_time = _PlainLabel(DASH)
@@ -1537,8 +1612,9 @@ class InfoSection(_TelemetrySection):
                       self._local_detail)
         grid = QGridLayout()
         grid.setHorizontalSpacing(10)
-        grid.setVerticalSpacing(2)
+        grid.setVerticalSpacing(ROW_GAP)
         grid.setColumnStretch(1, 1)
+        set_ruled(grid)
         self._regions: dict[str, QLabel] = {}
         self._cities: dict[str, tuple[QLabel, QLabel, QLabel]] = {}
         row = 0
@@ -1561,7 +1637,7 @@ class InfoSection(_TelemetrySection):
                 row += 1
         block.addLayout(grid)
 
-    def _build_hangar(self, block: QVBoxLayout) -> None:
+    def _build_hangar(self, block: CardBox) -> None:
         """Open or Closed with the five lights, then when it changes."""
         self._hangar_heading = self.heading(block)
         top = QHBoxLayout()
@@ -1631,7 +1707,7 @@ class InfoSection(_TelemetrySection):
             self._game.set(name, text)
         self._app_heading.setText(APP_NAME)
         self._app.set("channel", self._channel)
-        self._app.set("language", self._language)
+        self._app.set("language", language_label(self._language))
         if self._applied is None:
             applied = ""
         else:
@@ -1859,8 +1935,8 @@ class ReadingsTree(DrawerTree):
 
     changed = pyqtSignal(object)
 
-    def __init__(self, tab: str, parent=None):
-        super().__init__(parent)
+    def __init__(self, tab: str, parent=None, ruled: bool = False):
+        super().__init__(parent, ruled)
         self.tab = tab
         self._hidden: frozenset = frozenset()
         self._filling = False
@@ -1923,54 +1999,78 @@ class ReadingsTree(DrawerTree):
             self.changed.emit(hidden)
 
 
-class ReadingsPopup(QFrame):
+class ReadingsPicks(Card):
     """What a tab's gear opens: the tab's ReadingsTree under a title, with
-    Show all. A popup: a click elsewhere closes it."""
+    Show all."""
 
-    closed = pyqtSignal()
-
-    def __init__(self, tab: str, parent=None):
-        super().__init__(parent, Qt.WindowType.Popup)
-        self.tab = tab
-        self._css = ""
-        self.setObjectName("scoReadingsPopup")
-        keep_sizes(self, width=260)
-        layout = QVBoxLayout(self)
-        self._title = _PlainLabel()
-        self._title.setObjectName(HEADING_NAME)
-        layout.addWidget(self._title)
-        self.tree = ReadingsTree(tab)
-        keep_sizes(self.tree, min_height=320)
-        layout.addWidget(self.tree)
+    def __init__(self, tab: str):
+        super().__init__(headed=True, spacing=HEAD_GAP, over=EDGE, under=8)
+        self.setProperty(PC_ONLY, True)
+        self.title = card_heading()
+        self.title.setTextFormat(Qt.TextFormat.PlainText)
+        self.box.addWidget(self.title)
+        self.tree = ReadingsTree(tab, ruled=True)
+        self.tree.setProperty(BARE, True)
+        self.tree.setIndentation(PICK_STEP)
+        self.tree.setItemDelegate(EndTickDelegate(self.tree, PICK_ROW))
+        # As high as what is open in it, where there is room for that.
+        self.tree.setSizeAdjustPolicy(ReadingsTree.SizeAdjustPolicy.AdjustToContents)
+        self.box.addWidget(self.tree)
         row = QHBoxLayout()
         self._show_all = QPushButton()
         self._show_all.setFocusPolicy(Qt.FocusPolicy.NoFocus)
         self._show_all.clicked.connect(self.tree.show_all)
         row.addWidget(self._show_all)
         row.addStretch()
-        layout.addLayout(row)
+        self.box.addLayout(row)
         self.retranslate_ui()
 
     def retranslate_ui(self) -> None:
-        self._title.setText(tr("sco.readings_title", tab=tr(f"overlay.drawer_{self.tab}")))
+        self.title.setText(tr("sco.readings_title", tab=tr(f"overlay.drawer_{self.tree.tab}")))
         self._show_all.setText(tr("sco.readings_show_all"))
         self.tree.retranslate_ui()
 
+
+class ReadingsPopup(QFrame):
+    """The same in a popup, for a tab with no room for it: a click elsewhere closes it,
+    one on its *gear* too."""
+
+    closed = pyqtSignal()
+
+    def __init__(self, tab: str, gear: QWidget):
+        super().__init__(None, Qt.WindowType.Popup)
+        self._css, self.gear = "", gear
+        self.setObjectName("scoReadingsPopup")
+        keep_sizes(self, width=280)
+        layout = QVBoxLayout(self)
+        layout.setContentsMargins(7, 7, 7, 7)
+        self.picks = ReadingsPicks(tab)
+        self.tree = self.picks.tree
+        keep_sizes(self.tree, min_height=320)
+        layout.addWidget(self.picks)
+
+    def retranslate_ui(self) -> None:
+        self.picks.retranslate_ui()
+
     def apply_colors(self, colors) -> None:
-        accent, text, back = colors.accent, colors.text, colors.background
-        self._css = f"""
-            QFrame#scoReadingsPopup {{ background: {back}; border: 1px solid {accent};
-                                       border-radius: 4px; }}
-            QLabel#{HEADING_NAME} {{ color: {accent}; {heading_css(colors)} }}
-            QTreeWidget {{ background: {back}; color: {text}; border: none; }}
-            QTreeWidget::indicator {{ width: 12px; height: 12px; border: 1px solid {accent};
-                                      border-radius: 2px; background: transparent; }}
-            QTreeWidget::indicator:checked {{ background: {accent}; }}
-            QTreeWidget::indicator:indeterminate {{ background: {colors.secondary}; }}
-            QPushButton {{ color: {accent}; background: transparent;
-                           border: 1px solid {accent}; border-radius: 3px; padding: 3px 8px; }}
+        set_colors_in(self, colors)
+        self._css = cards_style(colors) + f"""
+            QFrame#scoReadingsPopup {{ background: {colors.background};
+                                       border: 1px solid {colors.accent}; border-radius: 4px; }}
+            QTreeWidget {{ color: {colors.text}; }}
+            QTreeWidget::item:selected {{ background: transparent; color: {colors.text}; }}
+            QPushButton {{ color: {colors.text}; background: transparent; padding: 2px 8px;
+                           border: 1px solid {colors.secondary}; border-radius: 4px; }}
         """
         self.set_scale(scale_of(self))
+
+    def mousePressEvent(self, event):  # noqa: N802 (Qt's name)
+        """A press beside it goes on to what is there, but one on its gear would open it
+        again."""
+        on_gear = self.gear.isVisible() and self.gear.rect().contains(
+            self.gear.mapFromGlobal(event.globalPosition().toPoint()))
+        self.setAttribute(Qt.WidgetAttribute.WA_NoMouseReplay, on_gear)
+        super().mousePressEvent(event)
 
     def hideEvent(self, event):  # noqa: N802 (Qt's name)
         super().hideEvent(event)

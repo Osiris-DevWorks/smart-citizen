@@ -29,6 +29,7 @@ from typing import Any, Iterable
 from src.utils.sco_layouts import dump_layouts, parse_detached, parse_layouts, with_layout
 from src.utils.sco_scan_area import DEFAULT_AREA, parse_area
 from src.utils.settings import AppSettings
+from src.utils.window_placement import decode_record
 
 logger = logging.getLogger(__name__)
 
@@ -52,9 +53,14 @@ _LAYOUT_SAYS = {
     AppSettings.STRING_EDITOR_SPLIT: lambda text: bool(AppSettings.parse_sizes(text)),
     AppSettings.STRING_NAME_WIDTH: lambda text: bool(AppSettings.parse_sizes(text)),
 }
-# Where and how the Arrange buttons put the undocked tabs. They go with a
-# layout but are none by themselves.
-_LAYOUT_WITH = (AppSettings.SCO_ARRANGE_SCREEN, AppSettings.SCO_ARRANGE_MODE)
+# Where and how the Arrange buttons put the undocked tabs, and the screen the
+# drawer docks to, and whether a text is of that kind. They go with a layout but
+# are none by themselves.
+_LAYOUT_WITH = {
+    AppSettings.SCO_ARRANGE_SCREEN: bool,
+    AppSettings.SCO_ARRANGE_MODE: bool,
+    AppSettings.SCO_DRAWER_SCREEN: lambda text: decode_record(text) is not None,
+}
 KEYS = frozenset({*_LAYOUT_SAYS, *_LAYOUT_WITH,
                   *(key for keys in SWITCHES.values() for key in keys)})
 
@@ -76,7 +82,8 @@ def checked(raw: Any) -> dict[str, dict[str, Any]]:
         layout = {key: texts[key] for key, says in _LAYOUT_SAYS.items()
                   if key in texts and says(texts[key])}
         if layout:
-            out[LAYOUT] = {**layout, **{key: texts[key] for key in _LAYOUT_WITH if key in texts}}
+            out[LAYOUT] = {**layout, **{key: texts[key] for key, fits in _LAYOUT_WITH.items()
+                                        if key in texts and fits(texts[key])}}
     return out
 
 
