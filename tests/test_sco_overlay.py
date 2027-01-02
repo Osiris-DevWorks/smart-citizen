@@ -2238,7 +2238,7 @@ def test_only_a_click_about_to_activate_the_drawer_names_a_window(qapp, monkeypa
     WM_MOUSEACTIVATE, sent before a click activates the drawer, names the
     window that has focus then."""
     from src.gui import sco_overlay
-    monkeypatch.setattr(sco_overlay, "foreground_window", lambda: 4242)
+    monkeypatch.setattr(sco_overlay, "foreground_window", lambda: 42420000)
     assert sco_overlay.WM_MOUSEACTIVATE == 0x0021                # Windows' own value
     drawer = BlueprintDrawer()
     named = []
@@ -2249,7 +2249,7 @@ def test_only_a_click_about_to_activate_the_drawer_names_a_window(qapp, monkeypa
     assert drawer.nativeEvent(b"windows_generic_MSG", None) == (False, 0)
     assert named == []
     assert _native(drawer, 0x0021) == (False, 0)                # Qt still activates it
-    assert named == [4242]
+    assert named == [42420000]
 
 
 def test_a_click_names_the_window_in_front_while_the_pointer_was_over_it(qapp, monkeypatch):
@@ -2260,7 +2260,7 @@ def test_a_click_names_the_window_in_front_while_the_pointer_was_over_it(qapp, m
     from src.gui import sco_overlay
     assert sco_overlay.WM_MOUSEMOVE == 0x0200                    # Windows' own values
     assert sco_overlay.WM_MOUSELEAVE == 0x02A3
-    focus = {"window": 4242}                                    # the game
+    focus = {"window": 42420000}                                # the game
     monkeypatch.setattr(sco_overlay, "foreground_window", lambda: focus["window"])
     drawer = BlueprintDrawer()
     named = []
@@ -2272,14 +2272,14 @@ def test_a_click_names_the_window_in_front_while_the_pointer_was_over_it(qapp, m
     _native(drawer, sco_overlay.WM_MOUSEMOVE)
     assert named == []                                          # a move names nothing
     _native(drawer, sco_overlay.WM_MOUSEACTIVATE)
-    assert named == [4242]
-    focus["window"] = 777
+    assert named == [42420000]
+    focus["window"] = 7770000
     _native(drawer, sco_overlay.WM_MOUSEACTIVATE)
-    assert named == [4242, 777]
+    assert named == [42420000, 7770000]
     _native(drawer, sco_overlay.WM_MOUSELEAVE)                  # the pointer left: note dropped
     focus["window"] = 0
     _native(drawer, sco_overlay.WM_MOUSEACTIVATE)
-    assert named == [4242, 777, 0]
+    assert named == [42420000, 7770000, 0]
 
 
 def test_closing_after_a_click_in_game_hands_focus_back(qapp, monkeypatch, slot_errors):
@@ -2314,6 +2314,41 @@ def test_closing_after_a_click_in_game_hands_focus_back(qapp, monkeypatch, slot_
         assert pump_until(lambda: handed == [0x15057C], seconds=2)
     finally:
         overlay.stop()
+    assert not slot_errors
+
+
+def test_closing_a_tab_in_game_never_brings_smart_citizen_up(qapp, monkeypatch, slot_errors):
+    """A tab opened with Smart Citizen in front and closed in game, where
+    Windows names the app's main window as the one in front at the click
+    (#847, measured, after a message box that came and went in the
+    background): focus goes to the game."""
+    from PyQt6.QtWidgets import QWidget
+    from src.gui import sco_overlay
+
+    main_window = QWidget()
+    main_window.show()
+    smart_citizen, game = int(main_window.winId()), 0x15057C
+    focus = {"window": smart_citizen}
+    monkeypatch.setattr(sco_overlay, "foreground_window", lambda: focus["window"])
+    handed = []
+    monkeypatch.setattr(sco_overlay, "give_focus_back", _recording(handed))
+    monkeypatch.setattr(sco_overlay, "_mouse_button_held", lambda: False)
+    overlay, _fake = _overlay_with_fake_hotkey()
+    overlay.start()
+    drawer = overlay.drawer
+    monkeypatch.setattr(drawer, "isActiveWindow", lambda: True)
+    try:
+        for window_in_front in (smart_citizen, game):           # opened there, closed in game
+            focus["window"] = window_in_front
+            _native(drawer, sco_overlay.WM_MOUSEMOVE)
+            focus["window"] = smart_citizen
+            _native(drawer, sco_overlay.WM_MOUSEACTIVATE)
+            drawer.open_section("minerals")
+        assert not drawer.is_open() and handed == [game]
+    finally:
+        overlay.stop()
+        main_window.hide()
+        main_window.deleteLater()
     assert not slot_errors
 
 
@@ -2356,7 +2391,7 @@ def test_closing_after_a_click_gave_the_drawer_focus_hands_it_back(qapp, monkeyp
     while the game still has focus, so closing the drawer by its own tab or
     the hotkey hands focus back to the game, unless the player clicked away."""
     from src.gui import sco_overlay
-    focus = {"window": 4242}                                    # the game
+    focus = {"window": 42420000}                                # the game
     monkeypatch.setattr(sco_overlay, "foreground_window", lambda: focus["window"])
     handed = []
     monkeypatch.setattr(sco_overlay, "give_focus_back", _recording(handed))
@@ -2370,22 +2405,22 @@ def test_closing_after_a_click_gave_the_drawer_focus_hands_it_back(qapp, monkeyp
         _native(drawer, sco_overlay.WM_MOUSEACTIVATE)           # a click on a closed tab
         drawer.open_section("minerals")
         drawer.open_section("minerals")                         # its own tab closes it
-        assert not drawer.is_open() and handed == [4242]
+        assert not drawer.is_open() and handed == [42420000]
         _native(drawer, sco_overlay.WM_MOUSEACTIVATE)
         drawer.open_section("crafting")
         overlay.toggle_drawer()                                 # the hotkey closes it
-        assert not drawer.is_open() and handed == [4242, 4242]
+        assert not drawer.is_open() and handed == [42420000, 42420000]
         _native(drawer, sco_overlay.WM_MOUSEACTIVATE)
         drawer.open_section("crafting")
         active["drawer"] = False                                # the player clicked the game
         drawer.open_section("crafting")
-        assert handed == [4242, 4242]
+        assert handed == [42420000, 42420000]
         active["drawer"] = True
         focus["window"] = int(drawer.winId())                   # never the drawer itself
         _native(drawer, sco_overlay.WM_MOUSEACTIVATE)
         drawer.open_section("minerals")
         drawer.open_section("minerals")
-        assert handed == [4242, 4242]
+        assert handed == [42420000, 42420000]
     finally:
         overlay.stop()
     assert not slot_errors
@@ -2393,9 +2428,9 @@ def test_closing_after_a_click_gave_the_drawer_focus_hands_it_back(qapp, monkeyp
 
 def _clicked_overlay(monkeypatch, held, handed):
     """A running overlay whose drawer a click gave focus (the game is window
-    4242), with the mouse button state and the hand-back recorded."""
+    42420000), with the mouse button state and the hand-back recorded."""
     from src.gui import sco_overlay
-    monkeypatch.setattr(sco_overlay, "foreground_window", lambda: 4242)
+    monkeypatch.setattr(sco_overlay, "foreground_window", lambda: 42420000)
     monkeypatch.setattr(sco_overlay, "give_focus_back", _recording(handed))
     monkeypatch.setattr(sco_overlay, "_mouse_button_held", lambda: held["button"])
     overlay, _fake = _overlay_with_fake_hotkey()
@@ -2423,9 +2458,9 @@ def test_a_tab_click_hands_focus_back_once_its_button_is_up(qapp, monkeypatch, s
         QTest.qWait(80)
         assert not drawer.is_open() and handed == []            # not while it is held
         held["button"] = False                                  # the button comes up
-        assert pump_until(lambda: handed == [4242], seconds=2)
+        assert pump_until(lambda: handed == [42420000], seconds=2)
         QTest.qWait(80)
-        assert handed == [4242]
+        assert handed == [42420000]
     finally:
         overlay.stop()
     assert not slot_errors
@@ -2446,7 +2481,7 @@ def test_a_hand_back_still_waiting_goes_after_the_wait(qapp, monkeypatch, slot_e
         drawer.open_section("crafting")
         drawer.open_section("crafting")
         assert handed == []
-        assert pump_until(lambda: handed == [4242], seconds=2)
+        assert pump_until(lambda: handed == [42420000], seconds=2)
     finally:
         overlay.stop()
     assert not slot_errors
@@ -2487,7 +2522,7 @@ def test_a_hand_back_refused_or_not_kept_is_logged(qapp, monkeypatch, caplog, sl
     from PyQt6.QtTest import QTest
     from src.gui import sco_overlay
 
-    focus, refused = {"window": 4242}, {"now": True}
+    focus, refused = {"window": 42420000}, {"now": True}
     monkeypatch.setattr(sco_overlay, "foreground_window", lambda: focus["window"])
     monkeypatch.setattr(sco_overlay, "give_focus_back", lambda w: not refused["now"])
     monkeypatch.setattr(sco_overlay, "_mouse_button_held", lambda: False)
@@ -2508,16 +2543,16 @@ def test_a_hand_back_refused_or_not_kept_is_logged(qapp, monkeypatch, caplog, sl
     try:
         with caplog.at_level("INFO", logger="src.gui.sco_overlay"):
             click_open_and_close()                              # Windows refuses
-            assert lines() == ["SCO: Windows did not hand focus back to window 4242"]
+            assert lines() == ["SCO: Windows did not hand focus back to window 42420000"]
             refused["now"] = False
             click_open_and_close()                              # handed back, and it stays
             QTest.qWait(30)
             assert len(lines()) == 1
             click_open_and_close()
-            focus["window"] = 777                               # then another window has it
+            focus["window"] = 7770000                           # then another window has it
             QTest.qWait(30)
-            assert lines()[1:] == ["SCO: 0 ms after focus went back to window 4242, "
-                                   "window 777 is in front"]
+            assert lines()[1:] == ["SCO: 0 ms after focus went back to window 42420000, "
+                                   "window 7770000 is in front"]
     finally:
         overlay.stop()
     assert not slot_errors
@@ -2530,7 +2565,7 @@ def test_a_click_that_names_no_window_keeps_the_kept_one(qapp, monkeypatch, slot
     window, so the game stays kept and closing by the tab hands focus back."""
     from src.gui import sco_overlay
 
-    focus = {"window": 4242}                                    # the game
+    focus = {"window": 42420000}                                # the game
     monkeypatch.setattr(sco_overlay, "foreground_window", lambda: focus["window"])
     handed = []
     monkeypatch.setattr(sco_overlay, "give_focus_back", _recording(handed))
@@ -2548,7 +2583,7 @@ def test_a_click_that_names_no_window_keeps_the_kept_one(qapp, monkeypatch, slot
         _native(drawer, sco_overlay.WM_MOUSEACTIVATE)           # and no pointer move noted
         assert named == [0] and drawer.is_open()
         drawer.open_section(drawer._current)                    # its own tab closes it
-        assert handed == [4242]
+        assert handed == [42420000]
     finally:
         overlay.stop()
     assert not slot_errors
@@ -2561,7 +2596,7 @@ def test_a_hidden_drawer_forgets_the_window_noted_under_the_pointer(qapp, monkey
     window from before."""
     from src.gui import sco_overlay
 
-    focus = {"window": 4242}
+    focus = {"window": 42420000}
     monkeypatch.setattr(sco_overlay, "foreground_window", lambda: focus["window"])
     overlay, _fake = _overlay_with_fake_hotkey()
     overlay.start()
@@ -2572,7 +2607,7 @@ def test_a_hidden_drawer_forgets_the_window_noted_under_the_pointer(qapp, monkey
              (lambda: overlay.set_options({"drawer": False}), lambda: overlay.set_options({})))
     try:
         for hide, show in hides:
-            focus["window"] = 4242
+            focus["window"] = 42420000
             _native(drawer, sco_overlay.WM_MOUSEMOVE)           # noted under the pointer
             hide()                                              # hidden with the pointer on it
             show()
@@ -2593,7 +2628,7 @@ def test_each_hand_back_is_checked_for_its_own_window(qapp, monkeypatch, caplog,
     from PyQt6.QtTest import QTest
     from src.gui import sco_overlay
 
-    focus = {"window": 4242}
+    focus = {"window": 42420000}
     monkeypatch.setattr(sco_overlay, "foreground_window", lambda: focus["window"])
     monkeypatch.setattr(sco_overlay, "give_focus_back", lambda window: True)
     monkeypatch.setattr(sco_overlay, "_mouse_button_held", lambda: False)
@@ -2614,21 +2649,21 @@ def test_each_hand_back_is_checked_for_its_own_window(qapp, monkeypatch, caplog,
 
     try:
         with caplog.at_level("INFO", logger="src.gui.sco_overlay"):
-            hand_back_to(4242)
-            hand_back_to(5151)                                  # before the first check ran
-            focus["window"] = 777                               # then another window has it
+            hand_back_to(42420000)
+            hand_back_to(51510000)                              # before the first check ran
+            focus["window"] = 7770000                           # then another window has it
             QTest.qWait(30)
             assert lines() == [
-                "SCO: 0 ms after focus went back to window 4242, window 777 is in front",
-                "SCO: 0 ms after focus went back to window 5151, window 777 is in front"]
-            hand_back_to(4242)
+                "SCO: 0 ms after focus went back to window 42420000, window 7770000 is in front",
+                "SCO: 0 ms after focus went back to window 51510000, window 7770000 is in front"]
+            hand_back_to(42420000)
             drawer.open_section("crafting")                     # opened again before its check
-            focus["window"] = 777
+            focus["window"] = 7770000
             QTest.qWait(30)
             drawer.close_drawer()
-            hand_back_to(4242)
+            hand_back_to(42420000)
             overlay.stop()                                      # stopped before its check
-            focus["window"] = 777
+            focus["window"] = 7770000
             QTest.qWait(30)
             assert len(lines()) == 2
     finally:

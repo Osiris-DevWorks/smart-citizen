@@ -45,6 +45,7 @@ from src.gui.sco_overlay import (
     HAND_BACK_CHECK_MS, HAND_BACK_WAIT_MS, WM_MOUSEACTIVATE, WM_MOUSELEAVE, WM_MOUSEMOVE,
     DrawerSearch, OverlayColors, PressPin, _mouse_button_held, _polyline, _rgba,
     close_tooltips, drawer_panel_style, is_game_window, left_press_coming, set_click_through,
+    window_clicked_from,
 )
 from src.gui.sco_scale import PageFit, font_css
 from src.utils.i18n import tr
@@ -675,9 +676,7 @@ class DetachedSectionWindow(QWidget):
             elif kind == WM_MOUSELEAVE:
                 self._front_under_pointer = 0
             elif kind == WM_MOUSEACTIVATE:
-                front = foreground_window()
-                left = (front if front and front != int(self.winId())
-                        else self._front_under_pointer)
+                left = window_clicked_from(foreground_window(), self._front_under_pointer)
                 if left:
                     self.taken_from = left
                     if self.floating:

@@ -1158,6 +1158,19 @@ def close_tooltips() -> None:
             widget.close()
 
 
+def window_clicked_from(front: int, noted: int) -> int:
+    """The window a click on the overlay takes the focus from: the one in
+    *front* as Windows asks (``WM_MOUSEACTIVATE``), or *noted*, the one in
+    front at the pointer's last move over the overlay's window. One of Smart
+    Citizen's own windows in front there is not taken at its word: Windows is
+    on the app's thread by then and names the window active in it, which a
+    message box or a progress window that came and went while the game was in
+    front leaves the main window (measured). A tab closed in game then
+    brought Smart Citizen up (#847). Where the app really was in front, the
+    note says so."""
+    return noted if not front or QWidget.find(front) is not None else front
+
+
 def left_press_coming(message) -> bool:
     """Whether the ``WM_MOUSEACTIVATE`` in *message* (a ``wintypes.MSG``)
     comes before a left button press: its lParam's high word names the
@@ -3096,10 +3109,11 @@ class BlueprintDrawer(QWidget):
             set_click_through(int(self.winId()), on)
 
     def window_to_hand_back(self) -> int:
-        """The window to give focus back to when the drawer closes: the one in
-        front now, or, with none in front (Windows mid-click) or the drawer
-        itself (a hand-back Windows refused), the one noted while the pointer
-        is over the drawer. Never the drawer itself."""
+        """The window to give focus back to when the drawer closes, for the
+        hotkey and the pointer's moves (a click asks ``window_clicked_from``):
+        the one in front now, or, with none in front or the drawer itself (a
+        hand-back Windows refused), the one noted while the pointer is over
+        the drawer. Never the drawer itself."""
         front = foreground_window()
         if front and front != int(self.winId()):
             return front
@@ -3109,11 +3123,12 @@ class BlueprintDrawer(QWidget):
         """Name the window a click takes focus from in ``taking_focus``.
         Windows asks before a click activates the drawer
         (``WM_MOUSEACTIVATE``), but by then it has taken focus from the window
-        in front (in game GetForegroundWindow gave none), so that window is
-        noted while the pointer moves over the drawer (``WM_MOUSEMOVE``). A
-        left click that takes focus from Star Citizen is pinned where it is
-        pressed (``PressPin``, #642). Qt then handles each message as before,
-        so a click still activates the drawer. Never call
+        in front (in game GetForegroundWindow gave none, or the app's own main
+        window, see ``window_clicked_from``), so that window is noted while
+        the pointer moves over the drawer (``WM_MOUSEMOVE``). A left click
+        that takes focus from Star Citizen is pinned where it is pressed
+        (``PressPin``, #642). Qt then handles each message as before, so a
+        click still activates the drawer. Never call
         ``super().nativeEvent()`` here: with PyQt6 6.11 that crashes the app
         when the window shows, and QWidget's own only answers False."""
         if bytes(event_type) == b"windows_generic_MSG" and message:
@@ -3124,7 +3139,7 @@ class BlueprintDrawer(QWidget):
             elif kind == WM_MOUSELEAVE:
                 self._front_under_pointer = 0
             elif kind == WM_MOUSEACTIVATE:
-                left = self.window_to_hand_back()
+                left = window_clicked_from(foreground_window(), self._front_under_pointer)
                 self.taking_focus.emit(left)
                 if left_press_coming(msg) and is_game_window(left):
                     self._press_pin.arm()

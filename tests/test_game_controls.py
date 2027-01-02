@@ -2612,12 +2612,13 @@ class TestTheDrawer:
         assert drawer.detach_section(CONTROLS_TAB, QRect(40, 40, 320, 400))
         [_drawer, window] = drawer.windows()
         assert window is not drawer and window.taken_from == 0
-        monkeypatch.setattr(sco_detach, "foreground_window", lambda: 77)
+        monkeypatch.setattr(sco_detach, "foreground_window", lambda: 7700000)
         for floating in (False, True):
             window.taken_from = window._hand_back_to = 0
             window.floating = floating
             _native(window, sco_overlay.WM_MOUSEACTIVATE)
-            assert window.taken_from == 77 and window._hand_back_to == 77 * floating
+            assert window.taken_from == 7700000
+            assert window._hand_back_to == 7700000 * floating
         drawer.deleteLater()
 
     @pytest.fixture

@@ -274,6 +274,57 @@ def test_a_detached_window_pins_a_click_from_the_game_on_any_screen(drawer, fron
     assert window._hand_back_to == 0
 
 
+@pytest.fixture
+def main_window(qapp):
+    """Smart Citizen's own window, behind the game."""
+    window = QWidget()
+    window.show()
+    yield int(window.winId())
+    window.hide()
+    window.deleteLater()
+
+
+def _click_names(window, front, over, at_the_click) -> None:
+    """A left click on *window* with *over* in front as the pointer moves
+    over it, and *at_the_click* in front as Windows asks."""
+    front["window"] = over
+    _native(window, sco_overlay.WM_MOUSEMOVE)
+    front["window"] = at_the_click
+    _native(window, sco_overlay.WM_MOUSEACTIVATE, LEFT_CLICK)
+
+
+def test_a_click_from_the_game_never_names_the_apps_own_window(drawer, front, main_window):
+    """Windows can name Smart Citizen's main window as the one in front while
+    it asks about a click made in game (#847, measured): the game, noted under
+    the pointer, is the window left, and the press is pinned."""
+    named = []
+    drawer.taking_focus.connect(named.append)
+    _click_names(drawer, front, over=GAME, at_the_click=main_window)
+    assert named == [GAME] and drawer._press_pin.armed
+    window = _detached(drawer)
+    _click_names(window, front, over=GAME, at_the_click=main_window)
+    assert (window.taken_from, window._hand_back_to) == (GAME, GAME)
+    assert window._press_pin.armed
+
+
+def test_a_click_with_the_app_really_in_front_names_it(drawer, front, main_window):
+    """Smart Citizen in front under the pointer too: closing goes back to it."""
+    named = []
+    drawer.taking_focus.connect(named.append)
+    _click_names(drawer, front, over=main_window, at_the_click=main_window)
+    assert named == [main_window] and not drawer._press_pin.armed
+
+
+def test_the_apps_own_window_with_nothing_noted_names_none(drawer, front, main_window):
+    """A panel that opened under a pointer that has not moved: the window
+    the overlay already keeps stays."""
+    named = []
+    drawer.taking_focus.connect(named.append)
+    front["window"] = main_window
+    _native(drawer, sco_overlay.WM_MOUSEACTIVATE, LEFT_CLICK)
+    assert named == [0]
+
+
 def test_hiding_a_window_lets_its_pin_go(drawer, front):
     _click_comes(drawer, front, GAME)
     window = _detached(drawer)
