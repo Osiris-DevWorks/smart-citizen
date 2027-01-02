@@ -4002,14 +4002,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC 礦物"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "手採礦物"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "打撈"
@@ -4178,6 +4170,14 @@
       "ht": "",
       "at": "掃描到此礦物時發出提醒"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "掃描到 ROC/GEO 礦床時發出提醒"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "掃描到手採礦床時發出提醒"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "掃描到打撈物時發出提醒"
@@ -4197,6 +4197,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "製作"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "艦船礦物"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "ROC/GEO 礦物"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "手採礦物"
     },
     "minerals_none": {
       "ht": "",
@@ -4708,7 +4720,19 @@
     },
     "finder_no_location": {
       "ht": "",
-      "at": "要依距離排序，請在商品分頁設定「我在」，或開啟「啟用遊戲遙測」。"
+      "at": "要依距離排序，請開啟「啟用遊戲遙測」，或在商品分頁的「位置」欄位輸入你所在的位置。"
+    },
+    "finder_waiting": {
+      "ht": "",
+      "at": "正在等待遊戲。要依距離排序，請啟動 Star Citizen，或在商品分頁的「位置」欄位輸入你所在的位置。"
+    },
+    "finder_no_shops_here": {
+      "ht": "",
+      "at": "你所在的位置沒有已知的商店。要依距離排序，請前往城市或太空站，或在商品分頁的「位置」欄位輸入一個。"
+    },
+    "finder_no_telemetry": {
+      "ht": "",
+      "at": "遊戲遙測已開啟，但無法正常運作。請查看 Smart Citizen 的疊加層分頁。你也可以在商品分頁的「位置」欄位輸入你所在的位置。"
     },
     "finder_from_game": {
       "ht": "",
@@ -4716,7 +4740,7 @@
     },
     "finder_from_here": {
       "ht": "",
-      "at": "從 {place}（來自「我在」）"
+      "at": "從 {place}（來自「位置」）"
     },
     "finder_here": {
       "ht": "",
@@ -4778,6 +4802,130 @@
       "ht": "",
       "at": "商品"
     },
+    "section_earnings": {
+      "ht": "",
+      "at": "收益"
+    },
+    "earnings_wallet": {
+      "ht": "",
+      "at": "目前 aUEC"
+    },
+    "earnings_earned": {
+      "ht": "",
+      "at": "收入"
+    },
+    "earnings_spent": {
+      "ht": "",
+      "at": "支出"
+    },
+    "earnings_net": {
+      "ht": "",
+      "at": "淨收益"
+    },
+    "earnings_per_hour": {
+      "ht": "",
+      "at": "每小時"
+    },
+    "earnings_missions_done": {
+      "ht": "",
+      "at": "已完成任務"
+    },
+    "earnings_unknown_income": {
+      "ht": "",
+      "at": "未知收入"
+    },
+    "earnings_unknown_income_tip": {
+      "ht": "",
+      "at": "遊戲沒有說明來源，例如朋友轉給你的錢。"
+    },
+    "earnings_unknown_expense": {
+      "ht": "",
+      "at": "未知支出"
+    },
+    "earnings_unknown_expense_tip": {
+      "ht": "",
+      "at": "遊戲沒有說明用途，例如維修或加油。"
+    },
+    "earnings_sold": {
+      "ht": "",
+      "at": "已售出：{item}"
+    },
+    "earnings_cargo_sold": {
+      "ht": "",
+      "at": "已售出貨物"
+    },
+    "earnings_bought": {
+      "ht": "",
+      "at": "已購買：{item}"
+    },
+    "earnings_cargo_bought": {
+      "ht": "",
+      "at": "已購買貨物"
+    },
+    "earnings_claim": {
+      "ht": "",
+      "at": "艦船理賠"
+    },
+    "earnings_start": {
+      "ht": "",
+      "at": "開始工作階段"
+    },
+    "earnings_stop": {
+      "ht": "",
+      "at": "結束工作階段"
+    },
+    "earnings_press_start": {
+      "ht": "",
+      "at": "點擊「開始工作階段」即可開始。"
+    },
+    "earnings_paused": {
+      "ht": "",
+      "at": "已暫停，返回遊戲後繼續。"
+    },
+    "earnings_per_hour_tip": {
+      "ht": "",
+      "at": "遊戲 5 分鐘後顯示。"
+    },
+    "earnings_and_more": {
+      "ht": "",
+      "at": "{mission} 等，另有 {count} 個"
+    },
+    "earnings_unnamed": {
+      "ht": "",
+      "at": "未命名任務"
+    },
+    "earnings_auto_start": {
+      "ht": "",
+      "at": "登入時開始"
+    },
+    "earnings_track_missions": {
+      "ht": "",
+      "at": "記錄已完成的任務"
+    },
+    "earnings_net_per_hour": {
+      "ht": "",
+      "at": "每小時淨收益"
+    },
+    "earnings_combine": {
+      "ht": "",
+      "at": "合併收入和支出"
+    },
+    "earnings_transactions": {
+      "ht": "",
+      "at": "交易記錄"
+    },
+    "earnings_net_rate": {
+      "ht": "",
+      "at": "每小時 {amount}"
+    },
+    "earnings_estimated": {
+      "ht": "",
+      "at": "估算：兩筆收入同時入帳"
+    },
+    "earnings_per_hour_in": {
+      "ht": "",
+      "at": "{n} 分鐘後"
+    },
     "commodity_search_placeholder": {
       "ht": "",
       "at": "篩選商品..."
@@ -4788,7 +4936,7 @@
     },
     "commodity_here": {
       "ht": "",
-      "at": "我在"
+      "at": "位置"
     },
     "commodity_here_placeholder": {
       "ht": "",
@@ -4812,11 +4960,11 @@
     },
     "commodity_telemetry": {
       "ht": "",
-      "at": "遙測"
+      "at": "自動填入"
     },
     "commodity_telemetry_tip": {
       "ht": "",
-      "at": "由遊戲遙測填入。"
+      "at": "由遊戲遙測填入。取消勾選或在欄位中輸入，即可用自己的數值規劃。"
     },
     "commodity_hold_affordable": {
       "ht": "",
@@ -4885,6 +5033,14 @@
     "commodity_sort_price": {
       "ht": "",
       "at": "利潤"
+    },
+    "commodity_sort_name": {
+      "ht": "",
+      "at": "名稱"
+    },
+    "commodity_sort_value": {
+      "ht": "",
+      "at": "價格"
     },
     "commodity_sort_nearest": {
       "ht": "",
@@ -5014,6 +5170,10 @@
       "ht": "",
       "at": "版面配置"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "設定"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "放開即可分離"
@@ -5092,7 +5252,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "艦船"
+      "at": "艦船遙測"
     },
     "section_controls": {
       "ht": "",
@@ -5100,7 +5260,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "玩家"
+      "at": "玩家遙測"
     },
     "section_info": {
       "ht": "",
@@ -6764,6 +6924,46 @@
       "ht": "",
       "at": "右下"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "疊加層螢幕"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "疊加層停駐的螢幕，「遊戲所在螢幕」會跟隨 Star Citizen。"
+    },
+    "drawer_height": {
+      "ht": "",
+      "at": "疊加層高度"
+    },
+    "drawer_height_hint": {
+      "ht": "",
+      "at": "停駐的疊加層佔螢幕高度的多少。"
+    },
+    "drawer_width": {
+      "ht": "",
+      "at": "疊加層寬度"
+    },
+    "drawer_width_hint": {
+      "ht": "",
+      "at": "停駐的疊加層有多寬。"
+    },
+    "drawer_width_value": {
+      "ht": "",
+      "at": "{width} px"
+    },
+    "reset_drawer_size_hint": {
+      "ht": "",
+      "at": "將疊加層的高度和寬度重設為預設大小。"
+    },
+    "landscape": {
+      "ht": "",
+      "at": "橫向"
+    },
+    "landscape_hint": {
+      "ht": "",
+      "at": "在螢幕頂部或底部以又寬又矮的形式開啟抽屜。"
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "抽屜快速鍵"
@@ -6820,6 +7020,18 @@
       "ht": "",
       "at": "搜尋商品，查看在哪裡買賣以及最佳貿易路線。價格透過網際網路來自 UEX，由玩家回報。"
     },
+    "drawer_earnings": {
+      "ht": "",
+      "at": "收益"
+    },
+    "drawer_earnings_about": {
+      "ht": "",
+      "at": "你在遊戲中的收入和支出"
+    },
+    "drawer_earnings_hint": {
+      "ht": "",
+      "at": "顯示你目前的 aUEC、本次工作階段的收入和支出、每小時收入以及已完成的任務。需要遊戲遙測。"
+    },
     "drawer_layouts": {
       "ht": "",
       "at": "版面配置"
@@ -6827,6 +7039,14 @@
     "drawer_layouts_about": {
       "ht": "",
       "at": "在已儲存的版面配置之間切換"
+    },
+    "drawer_settings": {
+      "ht": "",
+      "at": "設定"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "在遊戲中變更疊加層設定"
     },
     "place_drawer": {
       "ht": "",
@@ -6858,7 +7078,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "啟用後，疊加層會使用平板檢視的分頁，取代「艦船」、「控制」和「玩家」。"
+      "at": "啟用後，疊加層會使用平板檢視的分頁，取代「艦船遙測」、「控制」和「玩家遙測」。"
     },
     "advanced_on": {
       "ht": "",
@@ -6875,6 +7095,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "儲存和載入獨立視窗中分頁的版面配置。"
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "在遊戲中變更疊加層設定，並開啟或關閉分頁。"
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "抽屜位置"
     },
     "item_tags": {
       "ht": "",
@@ -7018,7 +7246,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "啟用後，Smart Citizen 可以顯示艦船和玩家遙測，如需更多遙測資料，還請在遊戲的選項 -> COMMS, FOIP, VR & HEAD TRACKING 中啟用「Game Telemetry Debug Info」。Smart Citizen 會從你的遊戲設定檔中讀取通關密語。它也會在遊戲的 user.cfg 中加入三行以啟用遙測，關閉時會刪除它們。變更設定後請重新啟動 Star Citizen。開啟遙測也會啟用艦船、玩家和資訊分頁。"
+      "at": "啟用後，Smart Citizen 可以顯示艦船和玩家遙測，如需更多遙測資料，還請在遊戲的選項 -> COMMS, FOIP, VR & HEAD TRACKING 中啟用「Game Telemetry Debug Info」。Smart Citizen 會從你的遊戲設定檔中讀取通關密語。它也會在遊戲的 user.cfg 中加入三行以啟用遙測，關閉時會刪除它們。變更設定後請重新啟動 Star Citizen。開啟遙測也會啟用艦船遙測、玩家遙測和資訊分頁。"
     },
     "game_controls": {
       "ht": "",

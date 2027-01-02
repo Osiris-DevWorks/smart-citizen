@@ -361,22 +361,19 @@ def scan_channel(
     return scan_files(paths, since=since, progress=progress, templates=templates)
 
 
-class GameLogTail:
-    """Incrementally read new "Received Blueprint" events from one live log.
+class LogTail:
+    """Incrementally read what the game writes to one live log. What counts as
+    an event in it is a subclass's own (:meth:`_events_in`).
 
-    The Smart Citizen Overlay polls this while the game runs, so a blueprint
-    earned mid-session shows up without a manual Scan. Each :meth:`poll`
-    reads only the bytes appended since the last call and keeps a trailing
-    partial line for the next poll, so an event the game is mid-way through
-    writing is never half-parsed.
+    Each :meth:`poll` reads only the bytes appended since the last call and
+    keeps a trailing partial line for the next poll, so an event the game is
+    mid-way through writing is never half-parsed.
 
     Star Citizen rotates ``Game.log`` into ``logbackups/`` at launch and starts
     a fresh file. A different file (its ``st_ino`` changed), one smaller than
     the saved offset, or one gone and then back means rotation: reading
     restarts from the top. The identity check matters when the old log was
-    short: a new one could pass its size between two polls. Events at or before
-    *since* (the watermark) are dropped, so re-reading a rotated file never
-    double-counts. Same epoch floor and *templates* as :func:`scan_files`.
+    short: a new one could pass its size between two polls.
     """
 
     #: Bytes read per step, so a first poll of a large log never holds it
@@ -384,23 +381,15 @@ class GameLogTail:
     #: reason).
     READ_CHUNK = 1 << 20
 
-    def __init__(
-        self,
-        path,
-        *,
-        since: Optional[datetime] = None,
-        templates: Sequence[str] = (ENGLISH_NOTIFICATION,),
-    ):
+    def __init__(self, path):
         self.path = Path(path)
-        self.since = since
-        self._patterns = _template_patterns(templates)
         self._offset = 0
         self._file_id: Optional[int] = None
         # Kept as bytes, not text: a poll can end inside a multi-byte UTF-8
         # character, and decoding the two halves apart would garble the name.
         self._partial = b""
 
-    def poll(self) -> List[BlueprintEvent]:
+    def poll(self) -> list:
         """Return new events since the last poll; [] when there are none."""
         try:
             st = self.path.stat()
@@ -417,7 +406,7 @@ class GameLogTail:
         self._file_id = st.st_ino
         if size == self._offset:
             return []
-        events: List[BlueprintEvent] = []
+        events: list = []
         try:
             with open(self.path, "rb") as fh:
                 fh.seek(self._offset)
@@ -433,7 +422,36 @@ class GameLogTail:
                     self._partial = rest
                     events.extend(self._events_in(complete))
         except OSError as exc:
-            logger.debug("Live blueprint log read skipped %s: %s", self.path, exc)
+            logger.debug("Live log read skipped %s: %s", self.path, exc)
+        return events
+
+    def _events_in(self, complete: bytes) -> list:
+        """The events in *complete*, whole lines of the log."""
+        raise NotImplementedError
+
+
+class GameLogTail(LogTail):
+    """New "Received Blueprint" events from one live log.
+
+    The Smart Citizen Overlay polls this while the game runs, so a blueprint
+    earned mid-session shows up without a manual Scan. Events at or before
+    *since* (the watermark) are dropped, so re-reading a rotated file never
+    double-counts. Same epoch floor and *templates* as :func:`scan_files`.
+    """
+
+    def __init__(
+        self,
+        path,
+        *,
+        since: Optional[datetime] = None,
+        templates: Sequence[str] = (ENGLISH_NOTIFICATION,),
+    ):
+        super().__init__(path)
+        self.since = since
+        self._patterns = _template_patterns(templates)
+
+    def poll(self) -> List[BlueprintEvent]:
+        events = super().poll()
         if events:
             self.since = max(ev.timestamp for ev in events)
         return events

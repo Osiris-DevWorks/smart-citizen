@@ -386,7 +386,7 @@ def test_a_pin_no_press_reaches_lets_go(recorder, monkeypatch):
     monkeypatch.setattr(sco_overlay, "PIN_PRESS_WAIT_MS", 20)
     pin = PressPin(recorder)
     pin.arm()
-    assert pump_until(lambda: not pin.armed, 2.0)
+    assert pump_until(lambda: not pin.armed)
     _send(recorder, QEvent.Type.MouseButtonPress, QPoint(10, 10), HELD)
     _send(recorder, QEvent.Type.MouseMove, QPoint(500, 400), HELD)
     assert recorder.got[-1] == ("move", QPoint(500, 400))

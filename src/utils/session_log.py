@@ -55,6 +55,7 @@ def entry_text(entry: LogEntry) -> str:
 # how the message starts. The names are ``tabs.*`` text keys.
 MODULE_TABS = {
     "overlay": (
+        "src.utils.earnings",
         "src.gui.sco_", "src.gui.overlay_tab", "src.gui.global_hotkey", "src.gui.game_screen",
         "src.utils.sco_", "src.utils.sc_telemetry", "src.utils.uex_", "src.utils.exec_hangar",
         "src.utils.mining_", "src.utils.crafting_order"),

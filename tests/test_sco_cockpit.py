@@ -31,7 +31,7 @@ from src.gui import sco_cockpit, sco_cockpit_page as pages, sco_overlay, sco_tab
 from src.gui.main_window import MainWindow
 from src.gui.sco_cockpit import FIGHT, FOOT, PAGE_OF_MODE, PAGES, Cockpit, Doing
 from src.gui.sco_controls import REPEAT_S, TOGGLED_S
-from src.gui.sco_icons import ICONS, icon_path, svg_path
+from src.gui.sco_icons import ICONS, SolidPath, icon_path, svg_path
 from src.gui.sco_overlay import (
     COCKPIT_FOR, CONTROLS_TAB, SECTION_ICONS, BlueprintDrawer, OverlayColors, decode_signature,
 )
@@ -262,6 +262,13 @@ class TestThePages:
                        if node.get("name") == "Shields" and node.get("t") in ("figure", "gauge")]
             assert [(node["t"], node["text"]) for node in shields] == [(how, "85 %")]
 
+    def test_a_landed_ship_says_it_is_on_the_ground(self, drawer):
+        """0 m is shown, and is no height that is missing."""
+        for ship, how in ((SHIP, ("fact", "0 m")), (STATION, ("figure", "0"))):
+            page = cockpit(feed(drawer, replace(ship, landed=True, ground_m=0.0))).page("flight")
+            assert [(node["t"], node["text"]) for node in walk(page)
+                    if node.get("name") == "Above ground"] == [how]
+
     @pytest.mark.parametrize("presses", [False, True])
     def test_a_ship_without_a_speed_limiter_has_no_panel_for_it(self, drawer, presses):
         """Lower and Higher were left there by themselves."""
@@ -477,12 +484,12 @@ class TestThePages:
         assert [part["name"] for part in walk(page) if part.get("t") == "figure"] == []
         read = [(part["text"], part["look"]) for part in walk(page) if part.get("t") == "words"]
         assert read[:4] == [
-            ("6 × Salvage", "mid"), ("3 × ROC Mineable (surface only)", "mid"),
-            ("4 × FPS Mineable (surface only)", "mid"), ("Signature 12,000", "hint")]
+            ("6 × Salvage", "mid"), ("3 × ROC/GEO Mineable (surface only)", "mid"),
+            ("4 × Hand Mineable (surface only)", "mid"), ("Signature 12,000", "hint")]
         drawer.note_scan(3170, decode_signature(3170), False)
         page = cockpit(drawer).page("mining")
         assert part(page, name="Before that")["text"] == (
-            "6 × Salvage, 3 × ROC Mineable (surface only), 4 × FPS Mineable (surface only)")
+            "6 × Salvage, 3 × ROC/GEO Mineable (surface only), 4 × Hand Mineable (surface only)")
 
     def test_a_frame_that_one_tab_has_and_the_other_not_yet(self, drawer):
         """The drawer's tabs get each one in turn. A page goes by its own tab's."""
@@ -805,10 +812,11 @@ def _drawn(size, paint) -> QImage:
     return image
 
 
-def _by_svg(path: str) -> QImage:
+def _by_svg(path: str, solid: bool = False) -> QImage:
+    look = 'fill="white"' if solid else ('fill="none" stroke="white" stroke-width="1.8"'
+                                         ' stroke-linecap="round" stroke-linejoin="round"')
     picture = (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="{path}"'
-               ' fill="none" stroke="white" stroke-width="1.8" stroke-linecap="round"'
-               ' stroke-linejoin="round"/></svg>')
+               f' {look}/></svg>')
     return _drawn(72, lambda p: QSvgRenderer(QByteArray(picture.encode())).render(p))
 
 
@@ -817,7 +825,10 @@ def _by_qt(path) -> QImage:
         painter.scale(3, 3)
         painter.setPen(QPen(QColor("white"), 1.8, Qt.PenStyle.SolidLine,
                             Qt.PenCapStyle.RoundCap, Qt.PenJoinStyle.RoundJoin))
-        painter.drawPath(path)
+        if isinstance(path, SolidPath):
+            painter.fillPath(path, QColor("white"))
+        else:
+            painter.drawPath(path)
     return _drawn(72, paint)
 
 
@@ -847,9 +858,17 @@ def test_an_icon_is_the_same_in_the_browser_and_in_qt(qapp, name):
 def test_a_tablet_gets_the_drawers_own_icons_for_its_tabs(qapp):
     icons = sco_tablet.page_icons()
     assert set(SECTION_ICONS) | set(ICONS) == set(icons)
-    for name in ("minerals", "crafting", "finder", "commodity", "info"):
-        assert _far_off(_by_svg(icons[name]), _by_qt(SECTION_ICONS[name]())) < 8
+    for name in ("minerals", "crafting", "finder", "commodity", "earnings", "info"):
+        solid = name in sco_tablet.solid_icons()
+        assert _far_off(_by_svg(icons[name], solid), _by_qt(SECTION_ICONS[name]())) < 8
         assert icons[name] == svg_path(SECTION_ICONS[name]())
+    assert sco_tablet.solid_icons() == ["earnings"]
+    # The credits sign is the same on every side there too, not rounded out of it.
+    numbers = [float(one) for one in re.findall(r"-?\d*\.?\d+", icons["earnings"])]
+    points = list(zip(numbers[::2], numbers[1::2]))
+    for x, y in points:
+        for mirrored in ((24 - x, y), (x, 24 - y)):
+            assert min(math.dist(mirrored, other) for other in points) < .002
 
 
 # -- the tablet's page -------------------------------------------------------------------------
@@ -898,6 +917,14 @@ def said(node) -> list:
 
 
 class TestTheTabletsPage:
+    def test_a_filled_icon_is_told_from_one_of_lines(self, engine):
+        assert not engine.evaluate('cockpit.takeIcons({a: "M0 0", b: "M0 0"}, ["b"]);').isError()
+        try:
+            assert [js(engine, f"cockpit.icon('{name}')")["attrs"]["class"] for name in "ab"] == [
+                "icon", "icon solid"]
+        finally:
+            engine.evaluate(f"cockpit.takeIcons({json.dumps(ICONS)});")
+
     @pytest.mark.parametrize("scene", SCENES)
     @pytest.mark.parametrize("presses", [True, False])
     def test_it_draws_every_page(self, engine, drawer, scene, presses):
@@ -1114,7 +1141,7 @@ class TestTheTabletsPage:
         for name in ("lost", "say"):
             [rule] = re.findall(rf"^#{name} \{{([^}}]*)\}}", style, re.MULTILINE)
             assert "grid-area: room;" in rule and "pointer-events: none;" in rule, name
-        for areas in re.findall(r"grid-template-areas: ([^;]+);", style):
+        for areas in re.findall(r"^body[^{]*\{[^}]*grid-template-areas: ([^;]+);", style, re.M):
             assert set(re.findall(r"\w+", areas)) == {"strip", "room", "rail"}
 
     def test_on_a_phone_the_buttons_come_before_the_rest(self, engine, drawer):
@@ -2493,7 +2520,7 @@ class TestTheOverlaysPage:
         page._settle()
         assert look_of(page) == before
 
-    @pytest.mark.parametrize("start, by", [((860, 700), (80, 140)), ((900, 800), (-140, -160))],
+    @pytest.mark.parametrize("start, by", [((860, 732), (80, 140)), ((900, 832), (-140, -160))],
                              ids=["larger", "smaller"])
     def test_while_its_window_is_dragged_it_does_not_jump(self, drawer, page_of, start, by):
         """Dragged larger it went back and forth between two looks, several times a second,
@@ -2771,18 +2798,19 @@ class TestTheOverlaysPage:
         assert len(asked) == 1
 
     def test_the_pages_own_keys(self, drawer, page_of):
-        tools = [{"act": pages.FOLLOW, "name": "Auto switch", "on": True, "quiet": True},
-                 {"act": pages.READINGS, "name": "\u2699"}]
+        tools = [{"act": pages.FOLLOW, "name": "Auto switch", "on": True, "quiet": True}]
         feed(drawer)
         page, asked, used = page_of("flight", 316, 620, tools=tools), [], []
         page.asked.connect(asked.append)
         page.used.connect(lambda: used.append(True))
-        for act in (pages.FOLLOW, pages.READINGS):
-            click(page.strip, page.strip.key_named(act).at.center())
+        click(page.strip, key_of(page, "follow:")[1].at.center())
+        page.gear.click()
         assert asked == [pages.FOLLOW, pages.READINGS]
         assert len(used) == 1                       # the list the gear opens keeps the focus
-        corner = page.strip.mapFromGlobal(page.corner_of(pages.READINGS))
-        assert page.strip.rect().adjusted(0, 0, 1, 1).contains(corner)
+        # Under the page at the right, where the other tabs have theirs.
+        assert page.gear.geometry().right() == page.rect().right()
+        assert page.gear.y() >= page._scroll.geometry().bottom()
+        assert page.rect().contains(page.gear.geometry())
 
     def test_what_stopped_a_press_moves_nothing_and_takes_no_click(self, drawer, page_of):
         feed(drawer)
@@ -2803,8 +2831,8 @@ class TestTheOverlaysPage:
         feed(advanced)
         advanced.open_section("flight")
         page = advanced._cockpit["flight"]
-        for ident, tip in (("follow:", tr("sco.cockpit_follow_tip")),
-                           ("readings:", tr("sco.readings_choose")), ("mode:nav", "")):
+        assert page.gear.toolTip() == tr("sco.readings_choose")
+        for ident, tip in (("follow:", tr("sco.cockpit_follow_tip")), ("mode:nav", "")):
             at = key_of(page, ident)[1].at.center().toPoint()
             QApplication.sendEvent(page.strip, QHelpEvent(
                 QEvent.Type.ToolTip, at, page.strip.mapToGlobal(at)))
@@ -2931,9 +2959,9 @@ class TestTheDrawer:
         assert advanced._current == "flight" and made == [1]
 
     @pytest.fixture
-    def tall(self, monkeypatch):
+    def tall(self, advanced):
         """Nothing of a page is scrolled away."""
-        monkeypatch.setattr(sco_overlay, "DRAWER_SIDE_LENGTH", 3.0)
+        advanced.set_open_size(sco_overlay.DrawerSize(side=300))
 
     @pytest.fixture
     def presses(self, advanced):
@@ -3066,7 +3094,7 @@ class TestTheDrawer:
         held = self._held_back(advanced._cockpit["flight"], stood)
         assert held and all(taken for _ident, taken in held)
 
-    def test_nor_before_it_is_even_painted(self, advanced, presses):
+    def test_nor_before_it_is_even_painted(self, tall, advanced, presses):
         feed(advanced, None, replace(WALKING, contract=None))
         advanced.open_section(FOOT)
         QApplication.processEvents()
@@ -3302,7 +3330,7 @@ class TestTheDrawer:
         def held(stood) -> list:
             return [back for _ident, back in self._held_back(page, stood)]
 
-        assert len(held(stood)) > 3 and all(held(stood))
+        assert len(held(stood)) >= 3 and all(held(stood))
         now[0] += pages.SETTLE_S
         assert not any(held(stood))
         # What they scroll themselves is where they put it.
@@ -3474,7 +3502,7 @@ class TestTheDrawer:
             one for one in SHIP.switches if one[0] not in ("decoupled", "cruise")))
         feed(advanced)
         advanced.open_section("flight")
-        page = advanced._cockpit["flight"]
+        page, looks = advanced._cockpit["flight"], 0
         for top, ship in itertools.product(range(60, 900, 120), (less, SHIP)):  # and come back
             page._scroll.verticalScrollBar().setValue(top)
             QApplication.processEvents()
@@ -3484,8 +3512,12 @@ class TestTheDrawer:
             now = page._boxes(page.canvas)
             moves = [now[ident][1] - box[1] for ident, box in stood.items()
                      if ident in seen and ident in now]
+            if not moves:
+                continue                        # none of its keys can be seen from there
+            looks += 1
             most = max(sum(abs(by - other) < 1 for other in moves) for by in moves)
             assert sum(abs(by) < 1.5 for by in moves) >= most, (top, moves)
+        assert looks >= 10
 
     def test_its_tabs_are_the_pages(self, advanced):
         names = list(SECTION_ICONS)
@@ -3575,7 +3607,8 @@ class TestTheDrawer:
         advanced.set_controls_allowed(False, True)
         assert not advanced.tablet_may_press()
         assert not page.canvas.keys()
-        assert [key.node["act"] for key in page.strip.keys()] == [pages.FOLLOW, pages.READINGS]
+        assert [key.node["act"] for key in page.strip.keys()] == [pages.FOLLOW]
+        assert page.gear.isVisible()
 
     def test_follow_me(self, advanced):
         """The page changes with what the player does, and only when that does."""
@@ -3808,12 +3841,11 @@ class TestTheDrawer:
         feed(advanced)
         advanced.open_section("flight")
         page = advanced._cockpit["flight"]
-        canvas, gear = key_of(page, "readings:")
-        mouse(canvas, QEvent.Type.MouseButtonPress, gear.at.center())
+        page.gear.click()
         assert advanced.ship._popup.isVisible() and used == []
-        assert canvas.held == "readings:"
+        assert page.gear.isChecked()                                # lit while it is open
         advanced.ship._popup.hide()
-        assert used == [1] and canvas.held == ""
+        assert used == [1] and not page.gear.isChecked()
         # The Ship tab's own gear is none of a page's.
         advanced.ship.open_picker()
         advanced.ship._popup.hide()
@@ -3823,19 +3855,20 @@ class TestTheDrawer:
         feed(advanced)
         advanced.open_section("flight")
         page = advanced._cockpit["flight"]
-        click(page.strip, key_of(page, "readings:")[1].at.center())
+        page.gear.click()
         popup = advanced.ship._popup
         assert popup.isVisible() and advanced.player._popup is None
-        # Right under the gear (offscreen puts a window 2 px off).
-        corner = page.corner_of(pages.READINGS)
-        assert 0 <= popup.y() - corner.y() < 6 and abs(popup.x() + popup.width() - corner.x()) < 6
+        # It ends where the gear does, and is over or under it (offscreen puts a window 2 px off).
+        gear = QRect(page.gear.mapToGlobal(QPoint(0, 0)), page.gear.size())
+        assert abs(popup.x() + popup.width() - gear.right()) < 6
+        assert not popup.geometry().adjusted(2, 2, -2, -2).intersects(gear)
         popup.hide()
         advanced.set_hidden_readings({"ship.speed.speed"})
         assert "212" not in texts_of(page.canvas._tree)
         feed(advanced, None, WALKING)
         advanced.open_section(FOOT) if advanced._current != FOOT else None
         page = advanced._cockpit[FOOT]
-        click(page.strip, key_of(page, "readings:")[1].at.center())
+        page.gear.click()
         assert advanced.player._popup.isVisible()
         advanced.player._popup.hide()
 
@@ -3848,8 +3881,8 @@ class TestTheDrawer:
         window, page = advanced._detached["flight"], advanced._cockpit["flight"]
         QApplication.processEvents()
         assert window.scale == 1.0 and page.canvas._shape.narrow
-        assert [key.node["act"] for key in page.strip.keys() if "act" in key.node] == [
-            pages.READINGS]                                 # there is nothing to follow in it
+        assert not any("act" in key.node for key in page.strip.keys())      # nothing to follow
+        assert page.gear.isVisible()
         window.resize(1900, 1060)
         for _ in range(4):
             QApplication.processEvents()
@@ -3889,7 +3922,7 @@ class TestTheDrawer:
             page.name, page.width(), page.height(), presses=advanced._game_controls,
             tools=page.strip._tree["tools"]))
 
-    @pytest.mark.parametrize("size, scrolls", [((960, 830), False), ((900, 600), True)],
+    @pytest.mark.parametrize("size, scrolls", [((960, 862), False), ((900, 632), True)],
                              ids=["smaller", "scrolling"])
     @pytest.mark.parametrize("change", FOR_GOOD)
     def test_with_less_on_it_for_good_a_page_is_drawn_as_a_new_one(
@@ -3909,7 +3942,7 @@ class TestTheDrawer:
         advanced.readings_changed.connect(advanced.set_hidden_readings)     # the main window
         page, count = full((1000, 760)), advanced.drawn_afresh
         before = look_of(page)
-        click(page.strip, key_of(page, "readings:")[1].at.center())
+        page.gear.click()
         for name in ("ship.lights", "ship.levels", "ship.shields.faces"):
             advanced.ship._popup.tree._items[name].setCheckState(0, Qt.CheckState.Unchecked)
         advanced.ship._popup.hide()
@@ -4395,7 +4428,7 @@ class TestATablet:
         """Its tabs in the drawer's words, and the drawer's own tabs after them."""
         meta = tablet.view.meta()
         names = [tab["name"] for tab in meta["tabs"]]
-        assert names == [*PAGES, "minerals", "crafting", "finder", "commodity", "info"]
+        assert names == [*PAGES, "minerals", "crafting", "finder", "commodity", "earnings", "info"]
         assert [tab["label"] for tab in meta["tabs"]][:5] == [
             "Flight", "Mining", "Salvage", "On foot", "Minerals"]
         assert meta["texts"]["follow"] == "Auto switch"
