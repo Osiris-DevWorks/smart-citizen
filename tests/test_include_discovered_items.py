@@ -347,3 +347,35 @@ class TestTheCountsSayWhatIsWritten:
         assert sum(statuses.values()) == len(written)
         # A New row with a text of the user's own reads Modified.
         assert statuses.get("New", 0) == (2 - typed if ticked else 0)
+
+    @pytest.mark.parametrize("enhancements, editor", [
+        (False, True), (True, False), (False, False),
+    ])
+    def test_neither_counts_what_a_feature_switch_keeps_out(self, window, enhancements, editor):
+        _seed()
+        _generate()
+        window.perform_merge_and_reload()
+        _type(window, "ui_Ready", "My own words")
+        _type(window, NEW_SHIP, "My own words")
+        ticks = window.config_tab.features_box.ticks
+        ticks[AppSettings.FEATURE_ENHANCEMENTS].setChecked(enhancements)
+        ticks[AppSettings.FEATURE_STRING_EDITOR].setChecked(editor)
+
+        written = parse_ini_file(AppSettings.get_global_ini_path()) if _apply(window) else {}
+        success = _Box.shown[-1]
+        status = window.statusBar().currentMessage()
+        window.config_tab._on_preview_clicked()
+        preview = _Box.shown[-1]
+
+        assert (written[SHIP] != "Stock ship") is enhancements
+        assert (written["ui_Ready"] == "My own words") is editor
+        assert f"User edits: {2 if editor else 0}\n" in success
+        assert f"{2 if editor else 0} user edits" in status
+        rows = dict(re.findall(r"^  \d\. (.+?) \((\d+) keys", preview, re.M))
+        assert rows.get("Smart Citizen Enhancements") == (
+            str(1 + editor) if enhancements else None)
+        assert rows.get("User") == ("2" if editor else None)
+        assert f"Total Keys: {len(written)}\n" in preview
+        statuses = {name: int(n) for name, n in re.findall(r"^  (\w+): (\d+)$", preview, re.M)}
+        assert statuses.get("Enhanced", 0) == enhancements
+        assert sum(statuses.values()) == len(written)

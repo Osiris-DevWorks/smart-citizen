@@ -36,11 +36,20 @@ def feature_about(name: str) -> str:
     return tr(f"features.{name}_about")
 
 
+def written_parts(features: dict) -> dict:
+    """What Apply Enhancements writes with the switches as in *features*: the
+    generated text and the player's own edits, each by the name that
+    ``ini_parser.leave_out_switched_off`` has for it."""
+    return {
+        "game_text": features[AppSettings.FEATURE_ENHANCEMENTS],
+        "string_edits": features[AppSettings.FEATURE_STRING_EDITOR],
+    }
+
+
 def apply_shown(features: dict) -> bool:
-    """Whether Apply Enhancements has anything to write: the generated text
-    or the player's own edits. With both off it is hidden."""
-    return bool(features[AppSettings.FEATURE_ENHANCEMENTS]
-                or features[AppSettings.FEATURE_STRING_EDITOR])
+    """Whether Apply Enhancements has anything to write. With every one of
+    its parts off it is hidden."""
+    return any(written_parts(features).values())
 
 
 class _Switches:

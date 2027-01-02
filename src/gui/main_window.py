@@ -80,8 +80,8 @@ from src.models.string_model import (
     CATEGORY_MISSIONS, CATEGORY_SHIPS, StringEntry, is_favoritable_ship,
 )
 from src.parser.ini_parser import (
-    load_source_files, load_sources_from_settings, parse_ini_file, parse_ini_text,
-    status_without_override, strip_unwritten_new_keys,
+    leave_out_switched_off, load_source_files, load_sources_from_settings, parse_ini_file,
+    parse_ini_text, status_without_override, strip_unwritten_new_keys,
 )
 # Lives in the parser module so the Config tab's Apply Preview counts the same way (#443).
 from src.parser.ini_parser import count_enhancement_categories as _count_enhancement_categories
@@ -647,15 +647,10 @@ def _merge_for_apply(sources_dict: dict, hierarchy: list, inputs: _ApplyMergeInp
     # A part switched off writes nothing of its own (the Features switches).
     # Taken out of sources_dict too, so the counts read from it afterwards
     # say what was written.
-    left_out = set()
-    if not inputs.game_text:
-        left_out.add(AppSettings.SOURCE_ENHANCEMENTS)
-    if not inputs.string_edits:
-        left_out.add(AppSettings.SOURCE_USER)
-    for name in left_out:
-        sources_dict.pop(name, None)
-    hierarchy = [name for name in hierarchy if name not in left_out]
-    overrides = inputs.user_overrides if inputs.string_edits else {}
+    overrides = leave_out_switched_off(
+        sources_dict, inputs.user_overrides,
+        game_text=inputs.game_text, string_edits=inputs.string_edits,
+    )
 
     # Leave out the New strings (status "New", not in base.ini) that are not
     # written: the discovered items while "Include discovered items" is off.
@@ -3204,6 +3199,7 @@ class MainWindow(QMainWindow):
         """Capture, on the main thread, what _merge_for_apply reads from the
         window and settings. One pass over the entries; the result is plain
         data, so it can also be handed to a worker thread."""
+        from src.gui.features_box import written_parts
         features = AppSettings.get_features_on()
         # With the Blueprint Tracker off its [Owned] and [BP Complete] tags
         # stay out of the file; the Owned set is kept.
@@ -3224,8 +3220,7 @@ class MainWindow(QMainWindow):
             bp_header=self._bp_header(),
             sc_language_id=AppSettings.get_sc_language_id(),
             bp_complete_record=self._bp_complete_record(owned),
-            game_text=features[AppSettings.FEATURE_ENHANCEMENTS],
-            string_edits=features[AppSettings.FEATURE_STRING_EDITOR],
+            **written_parts(features),
         )
 
     def _build_apply_merged_dict(self, sources_dict: dict, hierarchy: list) -> dict:
@@ -3418,7 +3413,7 @@ class MainWindow(QMainWindow):
         try:
             from src.utils.user_ini_manager import save_user_ini
             user_ini_path = AppSettings.get_user_ini_path()
-            user_count = save_user_ini(self.entries, user_ini_path)
+            save_user_ini(self.entries, user_ini_path)
         except Exception as e:
             logger.exception(f"Failed to save user.ini before applying to game: {e}")
             QMessageBox.critical(
@@ -3586,9 +3581,10 @@ class MainWindow(QMainWindow):
                 )
                 return False
 
-            # user.ini was already saved at the top of apply_to_game (before
-            # the game-side writes). Reach for the count here purely for the
-            # success-dialog summary — the save itself is locked in by now.
+            # The player's own edits that were written. user.ini, saved at the
+            # top, was loaded as a source again, and the merge took out of it
+            # what is not: all of it while the String Editor is switched off.
+            user_count = len(sources_dict.get(AppSettings.SOURCE_USER, {}))
 
             # Count enhancement entries, broken down by category, for the
             # success-dialog summary. Sorted descending by count so the
