@@ -339,6 +339,7 @@ class _FakeKernel32:
 
     def OpenProcess(self, access, inherit, pid):  # noqa: N802 (Windows' name)
         self.opened.append((access, pid))
+        self.inherit = inherit
         return 77
 
     def QueryFullProcessImageNameW(self, handle, flags, buffer, size):  # noqa: N802
@@ -362,6 +363,25 @@ def test_close_program_ends_the_program_it_was_asked_to():
     assert kernel32.opened[0][0] & wc.PROCESS_TERMINATE
     assert kernel32.opened[0][0] & wc.PROCESS_QUERY_LIMITED_INFORMATION
     assert kernel32.closed == [77]
+    assert kernel32.inherit is False                # the handle is never passed on
+
+
+def test_close_program_never_ends_smart_citizen_or_no_process():
+    import os
+
+    from src.utils import win_connections as wc
+    for pid in (os.getpid(), 0, -1):
+        kernel32 = _FakeKernel32(r"C:\Tools\Spy.exe")
+        assert wc.close_program(pid, r"C:\Tools\Spy.exe", kernel32=kernel32) is False
+        assert kernel32.opened == []
+
+
+def test_same_file_needs_both_paths():
+    from src.utils import win_connections as wc
+    assert wc.same_file("", r"C:\Tools\Spy.exe") is False
+    assert wc.same_file(r"C:\Tools\Spy.exe", "") is False
+    assert wc.same_file("", "") is False
+    assert wc.same_file(r"C:\Tools\Spy.exe", "c:/tools/spy.exe") is True
 
 
 def test_close_program_leaves_a_pid_another_program_took_over():
