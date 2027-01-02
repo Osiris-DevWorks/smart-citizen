@@ -1877,6 +1877,9 @@ def test_a_selected_row_keeps_light_text(qapp):
     finally:
         drawer.hide()
         QApplication.setPalette(saved)
+        # Qt hands the change to every window the run has kept the next time the loop
+        # runs. Left for a later test, that took up the time it gives a 15 ms timer.
+        qapp.processEvents()
 
 
 def _shown(overlay, value):

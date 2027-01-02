@@ -92,6 +92,22 @@ def test_it_asks_once_more_at_the_deadline(qapp, monkeypatch):
     assert all(now < 0.2 for now in asked_at[:-1]) and asked_at[-1] >= 0.2
 
 
+def test_a_round_that_takes_all_the_time_is_not_the_last(monkeypatch):
+    """One slow event can use up the whole wait, with the one waited for
+    queued behind it."""
+    clock, rounds = _Clock(), []
+
+    class _SlowLoop:
+        @staticmethod
+        def processEvents():  # noqa: N802 (Qt's name)
+            rounds.append(1)
+            clock.now += 5
+
+    monkeypatch.setattr(event_loop, "time", clock)
+    monkeypatch.setattr(event_loop, "QCoreApplication", _SlowLoop)
+    assert pump_until(lambda: len(rounds) == 2, seconds=1) is True
+
+
 def test_a_page_is_still_only_after_its_late_changes(qapp):
     """Two changes on 20 ms timers, as Qt sizes a drop-down again. The first
     starts the second's timer."""
