@@ -108,7 +108,8 @@ def test_single_column_stacks_down_one_edge(side, left):
 
 def test_the_layouts_and_window_places_stay_on_this_pc():
     for key in (AppSettings.SCO_DETACHED_TABS, AppSettings.SCO_TAB_LAYOUTS,
-                AppSettings.SCO_ARRANGE_SCREEN, AppSettings.SCO_ARRANGE_MODE):
+                AppSettings.SCO_ARRANGE_SCREEN, AppSettings.SCO_ARRANGE_MODE,
+                AppSettings.SCO_DRAWER_SCREEN):
         assert key in AppSettings.PROFILE_EXCLUDE_KEYS
 
 

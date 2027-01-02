@@ -55,7 +55,10 @@ from PyQt6.QtWidgets import (
     QTreeWidgetItem, QVBoxLayout, QWidget,
 )
 
-from src.gui.sco_scale import Blocks, DrawerTree, draw_at, font_css, keep_sizes, scale_of
+from src.gui.sco_landscape import Readings, Strip
+from src.gui.sco_scale import (
+    Blocks, DrawerTree, StripBox, draw_at, font_css, keep_sizes, scale_of,
+)
 from src.utils import exec_hangar
 from src.utils.battlestations import MISSILE, gun_range
 from src.utils.exec_hangar import HangarTiming, countdown_text, hangar_state
@@ -431,6 +434,7 @@ class ShieldRose(QWidget):
 
     SIZE = 200                                  # the ring's widest diameter
     SMALLEST = 120                              # ... and its narrowest
+    LOWEST = 104                                # ... and in a low drawer (landscape)
     GAP = 14                                    # degrees between two arcs
     PAD = 16                                    # room above and below for a percent
     PEN = 8
@@ -443,8 +447,17 @@ class ShieldRose(QWidget):
         self.class_name = ""
         self.top_view = QPixmap()
         self._scale = 1.0
-        keep_sizes(self, height=self.SIZE + 2 * self.PAD,
-                   min_width=self.SMALLEST + 2 * self.LABEL_WIDTH)
+        self._largest = 0
+        self.set_largest(self.SIZE)
+
+    def set_largest(self, diameter: int) -> None:
+        """Draw the ring no wider than *diameter*, for a drawer with less height."""
+        diameter = max(self.LOWEST, min(self.SIZE, diameter))
+        if diameter != self._largest:
+            self._largest = diameter
+            keep_sizes(self, height=diameter + 2 * self.PAD,
+                       min_width=self.SMALLEST + 2 * self.LABEL_WIDTH)
+            self.update()
 
     def set_faces(self, faces) -> None:
         self.faces = tuple(min(max(float(face), 0.0), 1.0) for face in faces)
@@ -486,8 +499,8 @@ class ShieldRose(QWidget):
 
     def _diameter(self) -> float:
         """The ring's own, at the drawer's size."""
-        return max(self.SMALLEST, min(self.SIZE,
-                                      self.width() / self._scale - 2 * self.LABEL_WIDTH))
+        return max(min(self.SMALLEST, self._largest), min(
+            self._largest, self.width() / self._scale - 2 * self.LABEL_WIDTH))
 
     def paintEvent(self, _event):  # noqa: N802 (Qt's name)
         painter = QPainter(self)
@@ -704,7 +717,7 @@ class _TelemetrySection(QWidget):
         # readings), and the picker the gear opened.
         self._parts: dict[str, list[QWidget]] = {}
         self._popup: Optional[ReadingsPopup] = None
-        outer = QVBoxLayout(self)
+        outer = StripBox(self)
         outer.setContentsMargins(0, 4, 0, 0)
         top = QHBoxLayout()
         self._message = _secondary()
@@ -731,6 +744,10 @@ class _TelemetrySection(QWidget):
         outer.addWidget(self._scroll, 1)
         self._bars: list[LevelBar] = []
         self._roses: list[ShieldRose] = []
+
+    def strip(self) -> Strip:
+        """The tab in the drawer's landscape."""
+        return Strip(self, Readings(self, self._message, self._gear, self._scroll, self._body))
 
     def block(self) -> QVBoxLayout:
         """A new block under the last one: the layout its readings go in. It
@@ -1036,6 +1053,18 @@ class ShipSection(_TelemetrySection):
         self._weapon_labels: list[QLabel] = []
 
         self.refresh()
+
+    def strip(self) -> Strip:
+        return Strip(
+            self, Readings(self, self._message, self._gear, self._scroll, self._body,
+                           fit=self._fit_ring),
+            turned=lambda on: None if on else self._rose.set_largest(self._rose.SIZE))
+
+    def _fit_ring(self, height: int) -> None:
+        """The shield ring as large as *height* leaves room for under the speed."""
+        if not self._rose.isHidden():
+            head = self._body.blocks[0].layout().sizeHint().height() - self._rose.height()
+            self._rose.set_largest(height - head - 2 * self._rose.PAD)
 
     def set_loadout(self, loadout) -> None:
         """The loadout Battlestations has for the hull the player is in

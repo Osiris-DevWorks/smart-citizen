@@ -1,6 +1,6 @@
 """The SCO drawer's Controls tab (4.1.0): controls that go to the game.
 
-``ControlsSection`` is a drawer section like Ship, Player and Info, after Ship
+``ControlsSection`` is a drawer section like Ship, Player and Info, after Player
 and detachable like them. It shows only while **Enable game controls** is on,
 and has two faces, by where the feed says the player is:
 
@@ -48,6 +48,7 @@ from PyQt6.QtWidgets import (
     QGridLayout, QHBoxLayout, QLabel, QLayout, QPushButton, QSizePolicy,
 )
 
+from src.gui.sco_landscape import Readings, Strip
 from src.gui.sco_scale import scale_of
 from src.gui.sco_telemetry import (
     CAUTION_COLOR, _PlainLabel, _secondary, _TelemetrySection, heading_css, section_style,
@@ -377,6 +378,10 @@ class ControlsSection(_TelemetrySection):
         self.retranslate_ui()
 
     # -- building -----------------------------------------------------------
+
+    def strip(self) -> Strip:
+        return Strip(self, Readings(self, self._message, self._gear, self._scroll, self._body,
+                                    under=[self._note]))
 
     def _part(self, blocks: list) -> QLayout:
         """A new block, put in *blocks* too: the layout to fill."""
