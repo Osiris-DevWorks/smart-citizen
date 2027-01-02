@@ -10739,6 +10739,7 @@ class MainWindow(QMainWindow):
         page.size_controls.moved.connect(lambda: tab.size_controls.follow(page.size_controls))
         tab.size_controls.moved.connect(lambda: page.size_controls.follow(tab.size_controls))
         page.safe_citizen_changed.connect(self._on_sco_safe_citizen_changed)
+        page.voice_test_requested.connect(self._safe_citizen.voice_test)
         page.scan_area_requested.connect(self._set_sco_scan_area_from_drawer)
         page.scan_area_reset_requested.connect(self._reset_sco_scan_area)
 
