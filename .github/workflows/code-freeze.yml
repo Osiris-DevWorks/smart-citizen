@@ -1,0 +1,118 @@
+name: Code freeze
+
+# A release branch is frozen while its release PR (release/X.Y.Z -> main)
+# carries the `freeze` label. This posts the "Code freeze" commit status on
+# every open PR into a release/* branch: failure while that branch is frozen,
+# success otherwise. Make "Code freeze" a required check in the release/*
+# ruleset and a frozen branch takes no merges; the owner can still bypass it
+# for an approved fix.
+#
+# Adding or removing the label on the release PR, or closing or merging it,
+# re-posts the status on every open PR into that branch. A PR opened or pushed while the branch is frozen
+# gets a failing status straight away. Run it by hand (Actions tab) to post the
+# status on every open PR into every release branch, e.g. after the workflow
+# first lands.
+#
+# pull_request_target, so forks' PRs get a token that can post a status. That
+# is safe only because this job never checks out or runs the PR's code: it
+# reads PR numbers, branches and labels through the API and nothing else.
+# Keep it that way. Event values reach the script through env, never inline.
+#
+# pull_request_target runs the copy of this file on the PR's base branch, so
+# it must be on main (for the label on the release PR) and on each release
+# branch (for PRs into it).
+on:
+  pull_request_target:
+    types: [opened, reopened, synchronize, edited, labeled, unlabeled, closed]
+  workflow_dispatch:
+
+permissions:
+  statuses: write
+  pull-requests: read
+
+concurrency:
+  group: code-freeze-${{ github.event.pull_request.number || 'all' }}
+  cancel-in-progress: true
+
+jobs:
+  code-freeze:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Post the Code freeze status
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          OWNER: ${{ github.repository_owner }}
+          EVENT: ${{ github.event_name }}
+          ACTION: ${{ github.event.action }}
+          LABEL: ${{ github.event.label.name }}
+          PR_SHA: ${{ github.event.pull_request.head.sha }}
+          PR_BASE: ${{ github.event.pull_request.base.ref }}
+          PR_HEAD: ${{ github.event.pull_request.head.ref }}
+          PR_HEAD_REPO: ${{ github.event.pull_request.head.repo.full_name }}
+        run: |
+          set -euo pipefail
+
+          # Every open PR as "number base head-sha", one per line.
+          open_prs() {
+            local page=1 rows
+            while :; do
+              rows=$(gh api "repos/$REPO/pulls?state=open&per_page=100&page=$page" \
+                --jq '.[] | "\(.number) \(.base.ref) \(.head.sha)"')
+              [ -z "$rows" ] && break
+              printf '%s\n' "$rows"
+              page=$((page + 1))
+            done
+          }
+
+          # The number of the release PR that freezes this branch, or nothing.
+          freezing_pr() {
+            gh api "repos/$REPO/pulls?state=open&base=main&head=$OWNER:$1&per_page=100" \
+              --jq '[.[] | select(any(.labels[]; .name == "freeze")) | .number] | first // empty'
+          }
+
+          # post SHA BRANCH FREEZING_PR
+          post() {
+            if [ -n "$3" ]; then
+              gh api "repos/$REPO/statuses/$1" -f context="Code freeze" -f state=failure \
+                -f description="$2 is frozen (freeze label on #$3). Bug fixes only, merged by the owner." \
+                -f target_url="https://github.com/$REPO/pull/$3" >/dev/null
+              echo "$2 $1: frozen by #$3"
+            else
+              gh api "repos/$REPO/statuses/$1" -f context="Code freeze" -f state=success \
+                -f description="$2 is not frozen" >/dev/null
+              echo "$2 $1: not frozen"
+            fi
+          }
+
+          # post_branch BRANCH: the status on every open PR into it.
+          post_branch() {
+            local pr
+            pr=$(freezing_pr "$1")
+            open_prs | while read -r _ base sha; do
+              if [ "$base" = "$1" ]; then post "$sha" "$1" "$pr"; fi
+            done
+          }
+
+          if [ "$EVENT" = "workflow_dispatch" ]; then
+            open_prs | awk '$2 ~ /^release\// { print $2 }' | sort -u | while read -r branch; do
+              post_branch "$branch"
+            done
+            exit 0
+          fi
+
+          # The freeze label went on or off a release PR, or a release PR was
+          # closed or merged (an open one is what freezes): every PR into it.
+          if [[ "$PR_HEAD" == release/* && "$PR_BASE" == "main" && "$PR_HEAD_REPO" == "$REPO" ]] \
+             && { [[ ( "$ACTION" == "labeled" || "$ACTION" == "unlabeled" ) && "$LABEL" == "freeze" ]] \
+                  || [ "$ACTION" = "closed" ]; }; then
+            post_branch "$PR_HEAD"
+            exit 0
+          fi
+
+          # A PR into a release branch: this PR only.
+          if [[ "$PR_BASE" == release/* && "$ACTION" != "closed" ]]; then
+            pr=$(freezing_pr "$PR_BASE")
+            post "$PR_SHA" "$PR_BASE" "$pr"
+          fi
