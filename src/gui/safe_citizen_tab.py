@@ -59,6 +59,10 @@ class VolumeSlider(QSlider):
     Like ``NoScrollComboBox``, the mouse wheel scrolls the tab unless the
     slider has the focus."""
 
+    # The mouse let go of it, after a click on its bar as after a drag. Qt's own
+    # sliderReleased is for a drag alone.
+    let_go = pyqtSignal()
+
     def __init__(self, parent=None):
         super().__init__(Qt.Orientation.Horizontal, parent)
         self.setRange(0, 100)
@@ -67,7 +71,6 @@ class VolumeSlider(QSlider):
         self.setTickInterval(sc.VOLUME_STEP * 4)
         self.setTickPosition(QSlider.TickPosition.TicksBelow)
         self.setFocusPolicy(Qt.FocusPolicy.StrongFocus)
-        self.setFixedWidth(VOLUME_SLIDER_WIDTH)
         # A drag or a groove click can land between steps: snap it.
         self.valueChanged.connect(self._snap)
 
@@ -75,6 +78,11 @@ class VolumeSlider(QSlider):
         snapped = sc.clamp_volume(value)
         if snapped != value:
             self.setValue(snapped)
+
+    def mouseReleaseEvent(self, event):  # noqa: N802 (Qt override)
+        super().mouseReleaseEvent(event)
+        if event.button() == Qt.MouseButton.LeftButton:
+            self.let_go.emit()
 
     def wheelEvent(self, event):  # noqa: N802 (Qt override)
         if self.hasFocus():
@@ -196,12 +204,13 @@ class SafeCitizenTab(QWidget):
                     self.voice_test)
         self._names["volume"], self._abouts["volume"] = row_name(), row_about()
         self.volume = VolumeSlider()
+        self.volume.setFixedWidth(VOLUME_SLIDER_WIDTH)
         self.volume.setValue(AppSettings.get_safe_citizen_volume())
         self.volume_value = QLabel()
         self.volume_value.setMinimumWidth(40)
         self.volume.valueChanged.connect(self._on_volume_moved)
         # Let go of the slider: the Test line plays at the new volume.
-        self.volume.sliderReleased.connect(self._test_volume)
+        self.volume.let_go.connect(self._test_volume)
         box.add_row("volume", self._names["volume"], self._abouts["volume"], self.volume,
                     self.volume_value)
         return box
@@ -319,11 +328,15 @@ class SafeCitizenTab(QWidget):
         style_card_button(self.test_btn, False)
 
     def refresh_settings(self) -> None:
-        """Show what the overlay's Settings tab changed (on or off, the voice
-        and each alert), with nothing saved again or announced."""
+        """Show what the overlay's Settings tab changed (on or off, the voice,
+        its volume and each alert), with nothing saved again or announced."""
         self.voice.blockSignals(True)
         self.voice.setCurrentIndex(self.voice.findData(AppSettings.get_safe_citizen_voice()))
         self.voice.blockSignals(False)
+        self.volume.blockSignals(True)
+        self.volume.setValue(AppSettings.get_safe_citizen_volume())
+        self.volume.blockSignals(False)
+        self.volume_value.setText(tr("safe_citizen.stage_percent", percent=self.volume.value()))
         for alert in sc.ALERT_IDS:
             tick = self._ticks[f"alert_{alert}"]
             tick.blockSignals(True)
@@ -350,9 +363,9 @@ class SafeCitizenTab(QWidget):
         self.changed.emit()
 
     def _on_volume_moved(self, value: int) -> None:
-        self.volume_value.setText(tr("safe_citizen.stage_percent", percent=value))
         if value != sc.clamp_volume(value):
-            return                              # VolumeSlider snaps it next
+            return                              # VolumeSlider has put it on a step
+        self.volume_value.setText(tr("safe_citizen.stage_percent", percent=value))
         AppSettings.set_safe_citizen_volume(value)
         self.changed.emit()
 

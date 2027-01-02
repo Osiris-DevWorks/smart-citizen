@@ -565,13 +565,15 @@ class Readings(QObject, Plan):
 class Groups(Plan):
     """The Settings tab's groups side by side, on a page that scrolls. *shares*
     gives them for a width: each column's groups and how many shares of the width
-    it gets. One whose texts need more takes that from the widest."""
+    it gets. One whose texts need more takes that from the widest, and a group that
+    is hidden leaves its room to the others."""
 
     def __init__(self, shares: Callable[[int], Sequence[tuple[Sequence[QWidget], int]]]):
         self._shares = shares
 
     def _columns(self, width: int) -> list[tuple[int, int, Sequence[QWidget]]]:
-        columns = self._shares(width)
+        columns = [(shown, share) for groups, share in self._shares(width)
+                   if (shown := [group for group in groups if not group.isHidden()])]
         parts = sum(share for _groups, share in columns)
         one = (width - COLUMN_GAP * (parts - 1)) // parts
         widths = [one * share + COLUMN_GAP * (share - 1) for _groups, share in columns]
