@@ -443,6 +443,8 @@ TEST_SECTIONS: list[dict] = [
             "Change the theme, transparency, drawer position and scan text size there. Each applies at once.",
             "Turn every other tab off. The drawer stays, with only Settings.",
             "In game, click Set scan area… there, move the box and save. You're back in the game, not in Smart Citizen.",
+            "In Settings, open Safe Citizen and move Volume. Let go: the test line plays at that volume, and the Safe Citizen tab shows the same one.",
+            "Turn Safe Citizen off under Features in Config. Its section leaves the overlay's Settings tab. Turn it on again: it is back with the same settings.",
         ],
     },
     {

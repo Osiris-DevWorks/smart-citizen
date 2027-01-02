@@ -10722,6 +10722,7 @@ class MainWindow(QMainWindow):
         page.changed.connect(self._on_sco_settings_changed)
         page.opacity_moved.connect(self._apply_sco_panel_opacity)
         page.safe_citizen_changed.connect(self._on_sco_safe_citizen_changed)
+        page.voice_test_requested.connect(self._safe_citizen.voice_test)
         page.scan_area_requested.connect(self._set_sco_scan_area_from_drawer)
         page.scan_area_reset_requested.connect(self._reset_sco_scan_area)
 
