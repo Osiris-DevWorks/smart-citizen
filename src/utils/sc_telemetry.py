@@ -581,6 +581,23 @@ def decode_contract(details: Message) -> ContractInfo:
     )
 
 
+# The laws of Stanton's four planets, each by its planet: the game's own ids for both. In its
+# star map each applies on its planet and what belongs to it, and nowhere else.
+PLANET_LAWS = {"HurstonDynamics": "Stanton1", "CrusaderIndustries": "Stanton2",
+               "ArcCorp": "Stanton3", "Microtech": "Stanton4"}
+
+
+def _jurisdiction(location: Message) -> str:
+    """Whose law applies where the player is, none for a planet's they have left: the game can
+    go on sending it until they next log in."""
+    law = location.msg(2)
+    planet = PLANET_LAWS.get(law.str_at(1)) if law else None
+    places = [place.str_at(1) for place in location.msgs(1)]
+    if planet and any(places) and planet not in places:
+        return ""
+    return _location_name(law)
+
+
 def decode_player(actor: Message) -> PlayerState:
     vitals = actor.msg(1)
     state = actor.msg(2)
@@ -593,7 +610,7 @@ def decode_player(actor: Message) -> PlayerState:
         wallet=state.int_at(4) if state else None,
         location=tuple(name for name in (_location_name(place) for place in location.msgs(1))
                        if name) if location else (),
-        jurisdiction=_location_name(location.msg(2)) if location else "",
+        jurisdiction=_jurisdiction(location) if location else "",
         armistice=location.bool_at(3) if location else None,
         seat=state.str_at(3) if state else "",
         locomotion=LOCOMOTION.get(state.int_at(1)) if state else None,
