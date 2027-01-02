@@ -1351,7 +1351,6 @@ class MainWindow(QMainWindow):
         self.overlay_tab.layouts_put_back_requested.connect(self._put_sco_tabs_back)
         self.overlay_tab.layouts_edited.connect(self._on_sco_layouts_edited)
         self._build_safe_citizen()
-        self._build_citizen_guard()
         # Smart Citizen Overlay (SCO): windows built on first start; the live
         # Game.log watcher runs only while the overlay is on.
         self._sco_overlay = None
@@ -1447,8 +1446,6 @@ class MainWindow(QMainWindow):
         self._overlay_tab_index = self.tabs.addTab(self.overlay_tab, tr("tabs.overlay"))
         self._safe_citizen_tab_index = self.tabs.addTab(
             self.safe_citizen_tab, tr("tabs.safe_citizen"))
-        self._citizen_guard_tab_index = self.tabs.addTab(
-            self.citizen_guard_tab, tr("tabs.citizen_guard"))
         self._enhancements_tab_index = self.tabs.addTab(
             self.enhancements_tab, tr("tabs.enhancements")
         )
@@ -1584,7 +1581,6 @@ class MainWindow(QMainWindow):
         """Each Features switch with the tab it hides."""
         return ((AppSettings.FEATURE_OVERLAY, self._overlay_tab_index),
                 (AppSettings.FEATURE_SAFE_CITIZEN, self._safe_citizen_tab_index),
-                (AppSettings.FEATURE_CITIZEN_GUARD, self._citizen_guard_tab_index),
                 (AppSettings.FEATURE_ENHANCEMENTS, self._enhancements_tab_index),
                 (AppSettings.FEATURE_BLUEPRINT_TRACKER, self._blueprint_tracker_tab_index),
                 (AppSettings.FEATURE_STRING_EDITOR, self._strings_tab_index))
@@ -1617,8 +1613,6 @@ class MainWindow(QMainWindow):
         self._apply_features()
         if name == AppSettings.FEATURE_SAFE_CITIZEN:
             self._on_safe_citizen_changed()
-        elif name == AppSettings.FEATURE_CITIZEN_GUARD:
-            self._on_citizen_guard_changed()
         elif name in (AppSettings.FEATURE_ENHANCEMENTS, AppSettings.FEATURE_STRING_EDITOR,
                       AppSettings.FEATURE_BLUEPRINT_TRACKER):
             # What Apply writes changed: the game file may be behind now, or
@@ -4232,8 +4226,6 @@ class MainWindow(QMainWindow):
             self.overlay_tab.refresh_styles()
         if hasattr(self, "safe_citizen_tab"):
             self.safe_citizen_tab.refresh_styles()
-        if hasattr(self, "citizen_guard_tab"):
-            self.citizen_guard_tab.refresh_styles()
         if hasattr(self, "log_tab"):
             self.log_tab.refresh_styles()
         if hasattr(self, "blueprint_tracker_tab"):
@@ -6126,7 +6118,6 @@ class MainWindow(QMainWindow):
         # Tab bar
         self.tabs.setTabText(self._overlay_tab_index, tr("tabs.overlay"))
         self.tabs.setTabText(self._safe_citizen_tab_index, tr("tabs.safe_citizen"))
-        self.tabs.setTabText(self._citizen_guard_tab_index, tr("tabs.citizen_guard"))
         self.tabs.setTabText(self._enhancements_tab_index, tr("tabs.enhancements"))
         self.tabs.setTabText(self._blueprint_tracker_tab_index, tr("tabs.blueprint_tracker"))
         self.tabs.setTabText(self._config_tab_index, tr("tabs.config"))
@@ -6230,7 +6221,6 @@ class MainWindow(QMainWindow):
         self.blueprint_tracker_tab.retranslate_ui()
         self.overlay_tab.retranslate_ui()
         self.safe_citizen_tab.retranslate_ui()
-        self.citizen_guard_tab.retranslate_ui()
         if self._sco_overlay is not None:
             self._sco_overlay.drawer.retranslate_ui()
 
@@ -8781,9 +8771,6 @@ class MainWindow(QMainWindow):
         self._stop_telemetry_reader(wait=True)
         if getattr(self, "_safe_citizen", None) is not None:
             self._safe_citizen.shut_down()
-        if getattr(self, "_citizen_guard", None) is not None:
-            self._citizen_guard.shut_down()
-            self._guard_alert.close_alert()
         # The web workers (_WEB_WORKERS) are asked to stop with the rest
         # below and waited for only a moment (#801). The Battlestations link
         # worker's wait for the browser ends on its own cancel.
@@ -10580,46 +10567,7 @@ class MainWindow(QMainWindow):
 
     def _on_safe_citizen_changed(self):
         self._safe_citizen.reload_settings()
-        self._citizen_guard.reload_settings()      # the voice is Safe Citizen's
         self._sync_telemetry_reader()
-
-    # -- Citizen Guard (5.0.0) --------------------------------------------------
-
-    def _build_citizen_guard(self):
-        """The Citizen Guard tab and what it runs (``src/gui/citizen_guard.py``):
-        the watch on the game's telemetry settings and what connects to it,
-        the key check, the impossible death and the evidence it keeps."""
-        from src.gui.citizen_guard import CitizenGuard
-        from src.gui.citizen_guard_tab import CitizenGuardTab
-        from src.gui.citizen_guard_windows import GuardAlert
-        self._citizen_guard = CitizenGuard(actions_in_use=self._smart_citizen_uses_actions,
-                                           parent=self)
-        self._guard_alert = GuardAlert()
-        self._citizen_guard.alert.connect(self._show_guard_alert)
-        self.citizen_guard_tab = CitizenGuardTab(self._citizen_guard)
-        self.citizen_guard_tab.changed.connect(self._on_citizen_guard_changed)
-
-    def _on_citizen_guard_changed(self):
-        self._citizen_guard.reload_settings()
-        self._sync_telemetry_reader()
-
-    @staticmethod
-    def _smart_citizen_uses_actions() -> bool:
-        """Smart Citizen's own buttons need Game Telemetry Actions: the
-        Controls tab, the tablet's controls, or Safe Citizen's tablet steps
-        with the tablet view."""
-        if AppSettings.get_sco_game_controls() or AppSettings.get_sco_tablet_controls():
-            return True
-        return (AppSettings.get_feature_on(AppSettings.FEATURE_SAFE_CITIZEN)
-                and AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON)
-                and AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_TABLET_STEPS)
-                and AppSettings.get_sco_tablet_view())
-
-    def _show_guard_alert(self, look: str, title: str, lines: list):
-        if self._close_committed:
-            return
-        from src.gui.game_screen import game_screen
-        self._guard_alert.show_alert(look, title, lines, game_screen())
 
     @staticmethod
     def _safe_citizen_channel_dir():
@@ -11273,9 +11221,7 @@ class MainWindow(QMainWindow):
         running = overlay is not None and overlay.is_running()
         safe = (AppSettings.get_feature_on(AppSettings.FEATURE_SAFE_CITIZEN)
                 and AppSettings.get_safe_citizen_switch(AppSettings.SAFE_CITIZEN_ON))
-        guard = getattr(self, "_citizen_guard", None)
-        guarding = guard is not None and guard.on and guard.wants_telemetry
-        return ((running or safe or guarding) and AppSettings.get_sco_read_telemetry()
+        return ((running or safe) and AppSettings.get_sco_read_telemetry()
                 and not self._close_committed)
 
     def _sync_telemetry_reader(self):
@@ -11411,9 +11357,6 @@ class MainWindow(QMainWindow):
         safe = getattr(self, "_safe_citizen", None)
         if safe is not None:
             safe.set_telemetry(status, snapshot)
-        guard = getattr(self, "_citizen_guard", None)
-        if guard is not None:
-            guard.set_telemetry(status, snapshot)
         drawer = self._sco_drawer()
         if drawer is None:
             return
