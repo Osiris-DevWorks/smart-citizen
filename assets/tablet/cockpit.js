@@ -179,10 +179,12 @@ var Cockpit = (el, svg) => {
       return tree.lines && tree.lines.length ? sheet(tree.lines) : el("div", { class: "empty" }, tree.says || "");
     },
     // What is over it: the ship or the place, and the ship's modes.
-    strip(tree, tapped) {
+    // On a light theme a logo with a file for it has that.
+    strip(tree, tapped, light) {
       tap = tapped;
-      const title = tree.title;
-      const logo = title && title.logo ? el("img", { src: title.logo, alt: "", class: title.white ? "white" : "",
+      const title = tree.title, own = light && title ? title.light : "";
+      const logo = title && title.logo ? el("img", { src: own || title.logo, alt: "",
+        class: title.white && !own ? "white" : "",
         width: String(title.size[0]), height: String(title.size[1]) }) : null;
       return [title ? el("div", { class: "title" }, logo,
         el("b", {}, title.text, title.small ? el("small", {}, title.small) : null)) : null,
