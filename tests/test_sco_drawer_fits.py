@@ -19,7 +19,7 @@ from PyQt6.QtWidgets import QApplication, QComboBox, QScrollArea, QWidget
 from src.gui import theme
 from src.gui.combo_box import NarrowComboBox
 from src.gui.sco_overlay import (
-    CRAFTING_MODES, LAYOUTS_TAB, SECTION_ICONS, BlueprintDrawer, OverlayColors,
+    CRAFTING_MODES, LAST_TABS, SECTION_ICONS, SETTINGS_TAB, BlueprintDrawer, OverlayColors,
 )
 from src.gui.sco_tablet import Snapshot
 from src.gui.sco_telemetry import STATUS_LIVE, ShipSection, breakable, power_across
@@ -83,6 +83,7 @@ def made(windows_font, english_ui, tmp_profile):
         drawers.append(drawer)
         drawer.apply_colors(OverlayColors.for_theme(look))
         drawer.set_sections(list(SECTION_ICONS))
+        drawer.set_show_settings(True)
         drawer.set_catalog({}, _index())
         drawer.show_docked()
         send(drawer)
@@ -122,7 +123,7 @@ def too_wide(drawer, name: str) -> list:
 def test_every_tab_fits(made, language, look):
     drawer = made(language, look)
     found = []
-    for name in (*SECTION_ICONS, LAYOUTS_TAB):
+    for name in (*SECTION_ICONS, *LAST_TABS):
         if name != "minerals":                              # #746 gives it its own
             found += too_wide(drawer, name)
     send(drawer, powered=False)                             # the other word for each
@@ -133,6 +134,27 @@ def test_every_tab_fits(made, language, look):
         drawer.set_crafting_mode(mode)
         found += too_wide(drawer, "crafting")
     assert found == []
+
+
+@pytest.mark.parametrize("look", THEMES)
+@pytest.mark.parametrize("language", LAYOUT_LANGUAGES)
+def test_every_setting_shows_whole(made, language, look):
+    """The Settings tab (5.0.0) with all its groups open: each line ends inside the page, and
+    each tick has the height its text takes."""
+    drawer = made(language, look)
+    page = drawer.settings_page
+    for group in page.groups:
+        group.set_open(True)
+    assert too_wide(drawer, SETTINGS_TAB) == []
+    room = page.findChild(QScrollArea).viewport()
+    shown = [*page._texts, *page.pickers.values(), *page.notes.values(), page.set_area_btn,
+             page.reset_area_btn, page.transparency]
+    for widget in shown:
+        if widget.isVisible():
+            assert widget.mapTo(room, QPoint(widget.width(), 0)).x() <= room.width(), widget
+    for tick in page._texts:
+        if tick.isVisible():
+            assert tick.height() >= tick.heightForWidth(tick.width()), tick.text()
 
 
 @pytest.mark.parametrize("language", ["spanish", "french", "portuguese_br"])

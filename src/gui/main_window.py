@@ -35,6 +35,7 @@ from src.gui.error_dialog import ErrorDialogHandler, _ErrorDialogEmitter
 from src.gui.enhancements_tab import EnhancementsTab
 from src.gui.filter_header import FilterHeaderView
 from src.gui.log_tab import LogTab
+from src.gui.global_hotkey import give_focus_back
 from src.gui.overlay_tab import OverlayStatus, OverlayTab, hotkey_problem_text
 from src.gui.sco_telemetry import STATUS_LIVE
 from src.gui.simple_mode_widget import SimpleModeWidget
@@ -1335,6 +1336,9 @@ class MainWindow(QMainWindow):
         self._sco_overlay = None
         self._sco_decoder_stopped = False   # the reader gave up (decoder_failed)
         self._scan_area_picker = None       # open while the scan area is set
+        # The window that gets the focus once it closes, when the drawer's
+        # Settings tab opened it, or None for this one.
+        self._scan_area_from: int | None = None
         # Auto start: With Star Citizen (4.0.1), and whether that is what started
         # the overlay now running.
         self._game_watch = None
@@ -10324,6 +10328,7 @@ class MainWindow(QMainWindow):
             drawer.readings_changed.connect(self._set_sco_hidden_readings)
             drawer.break_section.ship_shown.connect(self._want_battlestations_loadout)
             self._sco_overlay.control_pressed.connect(self._press_game_control)
+            drawer.settings_page_made.connect(self._connect_sco_settings_page)
             # The tabs left detached last time come back out where they were
             # (#631), shown once the overlay starts.
             drawer.set_detached_state(self._saved_sco_detached_tabs())
@@ -10447,7 +10452,7 @@ class MainWindow(QMainWindow):
         if drawer is not None:
             drawer.arrange(mode, screen_key)
         else:
-            from src.gui.sco_detach import arranged_state
+            from src.gui.sco_detach import arranged_state, picked_screen
             from src.gui.sco_overlay import SECTION_ICONS, drawer_edge, switched_on
             state, on = self._saved_sco_detached_tabs(), switched_on()
             names = [name for name in SECTION_ICONS if name in state.tabs
@@ -10455,7 +10460,8 @@ class MainWindow(QMainWindow):
             if names:
                 self._save_sco_detached_tabs(arranged_state(
                     names, mode, screen_key, None,
-                    drawer_edge(AppSettings.get_sco_drawer_position()), state))
+                    drawer_edge(AppSettings.get_sco_drawer_position()), state,
+                    picked_screen(AppSettings.get_sco_drawer_screen(), None)))
         self.overlay_tab.refresh_layouts()
 
     def _put_sco_tabs_back(self):
@@ -10474,12 +10480,13 @@ class MainWindow(QMainWindow):
             drawer.set_own_window(name, own)
         else:
             from src.gui.game_screen import game_screen
-            from src.gui.sco_detach import new_window_rect
+            from src.gui.sco_detach import new_window_rect, picked_screen
             from src.gui.sco_overlay import drawer_edge
             from src.utils.sco_layouts import ARRANGE_FREE
             state = self._saved_sco_detached_tabs()
             if own and name not in state.tabs:
-                rect = new_window_rect(len(state.tabs), game_screen(),
+                screen = picked_screen(AppSettings.get_sco_drawer_screen(), game_screen())
+                rect = new_window_rect(len(state.tabs), screen,
                                        drawer_edge(AppSettings.get_sco_drawer_position()))
                 state.tabs[name] = rect.getRect()
             elif not own:
@@ -10558,6 +10565,8 @@ class MainWindow(QMainWindow):
         self._safe_citizen.reload_settings()
         self._citizen_guard.reload_settings()      # the voice is Safe Citizen's
         self._sync_telemetry_reader()
+        if self._sco_overlay is not None:
+            self._sco_overlay.drawer.refresh_settings_page()
 
     # -- Citizen Guard (5.0.0) --------------------------------------------------
 
@@ -10677,6 +10686,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.drawer.set_controls_allowed(
             AppSettings.get_sco_game_controls(), AppSettings.get_sco_tablet_controls())
         self._sco_overlay.drawer.set_position(AppSettings.get_sco_drawer_position())
+        self._sco_overlay.drawer.set_own_screen(AppSettings.get_sco_drawer_screen())
         self._sco_overlay.set_scan_area(AppSettings.get_sco_scan_area())
         self._sco_overlay.set_label_size(AppSettings.get_sco_label_size())
         self._sco_overlay.set_result_place(AppSettings.get_sco_result_place())
@@ -10688,6 +10698,7 @@ class MainWindow(QMainWindow):
         self._sco_overlay.set_drawer_hotkey(AppSettings.get_sco_drawer_hotkey())
         self._apply_sco_panel_opacity(AppSettings.get_sco_panel_opacity())
         self._sco_overlay.drawer.set_hidden_readings(AppSettings.get_sco_hidden_readings())
+        self._sco_overlay.drawer.refresh_settings_page()
         if not self._sco_overlay.is_running():
             return
         self._sync_telemetry_reader()
@@ -10700,6 +10711,27 @@ class MainWindow(QMainWindow):
                 self._start_sco_log_watcher()
         else:
             self._stop_sco_log_watcher()
+
+    def _connect_sco_settings_page(self, page):
+        """The drawer's Settings tab: the same settings as the Overlay and
+        Safe Citizen tabs', which follow it."""
+        page.changed.connect(self._on_sco_settings_changed)
+        page.opacity_moved.connect(self._apply_sco_panel_opacity)
+        page.safe_citizen_changed.connect(self._on_sco_safe_citizen_changed)
+        page.voice_test_requested.connect(self._safe_citizen.voice_test)
+        page.scan_area_requested.connect(self._set_sco_scan_area_from_drawer)
+        page.scan_area_reset_requested.connect(self._reset_sco_scan_area)
+
+    def _on_sco_settings_changed(self):
+        """The drawer's Settings tab saved a change: the Overlay tab shows it
+        too, and the overlay takes it."""
+        self.overlay_tab.refresh_settings()
+        self._apply_sco_options()
+
+    def _on_sco_safe_citizen_changed(self):
+        """The same, for one of Safe Citizen's settings there."""
+        self.safe_citizen_tab.refresh_settings()
+        self._on_safe_citizen_changed()
 
     # -- starting by itself (4.0.1) --------------------------------------------
 
@@ -10783,30 +10815,55 @@ class MainWindow(QMainWindow):
         """Set scan area: open the box over the screen Star Citizen is on. The
         overlay's own windows go meanwhile, and so does this one when it
         covers the game."""
+        self._scan_area_from = None
         if self._scan_area_picker is not None:
             self._scan_area_picker.begin()
             return
-        from src.gui.game_screen import game_screen, running_game_screen
-        from src.gui.sco_scan_area import ScanAreaPicker
-        screen = game_screen()
-        if screen is None:
+        if not self._make_scan_area_picker():
             return
         if self._sco_overlay is not None:
             self._sco_overlay.set_paused(True)
+        from src.gui.game_screen import running_game_screen
+        if running_game_screen() == self.screen():
+            self.lower()
+        self._scan_area_picker.begin()
+
+    def _set_sco_scan_area_from_drawer(self):
+        """Set scan area on the drawer's Settings tab, pressed in game: this
+        window stays where it is, and the game gets the focus back that the
+        press took from it once the box closes. The box opens before the
+        drawer goes: the other way round Windows hands the focus to the game
+        in between, which takes hold of the pointer."""
+        if self._scan_area_picker is not None or not self._make_scan_area_picker():
+            return
+        self._scan_area_from = self._sco_overlay.window_behind_drawer()
+        self._scan_area_picker.begin()
+        self._sco_overlay.set_paused(True)
+
+    def _make_scan_area_picker(self) -> bool:
+        """The box for the screen Star Citizen is on, not shown yet. False
+        with no screen at all."""
+        from src.gui.game_screen import game_screen
+        from src.gui.sco_scan_area import ScanAreaPicker
+        screen = game_screen()
+        if screen is None:
+            return False
         self._scan_area_picker = ScanAreaPicker(
             screen, AppSettings.get_sco_scan_area(), AppSettings.get_sco_label_size())
         self._scan_area_picker.saved.connect(self._save_sco_scan_area)
         self._scan_area_picker.closed.connect(self._on_scan_area_closed)
-        if running_game_screen() == self.screen():
-            self.lower()
-        self._scan_area_picker.begin()
+        return True
 
     def _save_sco_scan_area(self, area):
         logger.info("SCO: scan area set to %s", area)
         AppSettings.set_sco_scan_area(area)
         if self._sco_overlay is not None:
             self._sco_overlay.set_scan_area(area)
-        self.overlay_tab.refresh_picture()
+            self._sco_overlay.drawer.refresh_settings_page()
+        if self._scan_area_from is None:
+            self.overlay_tab.refresh_picture()
+        else:
+            self.overlay_tab.refresh_picture_soon()     # the game waits for its focus
 
     def _reset_sco_scan_area(self):
         """Reset scan area: back to the usual spot at once, and the box with it
@@ -10819,9 +10876,12 @@ class MainWindow(QMainWindow):
     def _on_scan_area_closed(self):
         self._scan_area_picker.deleteLater()
         self._scan_area_picker = None
+        before, self._scan_area_from = self._scan_area_from, None
         if self._sco_overlay is not None:
             self._sco_overlay.set_paused(False)
-        if not self._close_committed:
+        if before is not None:
+            give_focus_back(before)
+        elif not self._close_committed:
             self.raise_()
             self.activateWindow()
 

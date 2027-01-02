@@ -15,7 +15,9 @@ from typing import Iterable, Optional
 
 import segno
 from PyQt6.QtCore import QElapsedTimer, QPoint, QPointF, QRect, QRectF, QSize, Qt, pyqtSignal
-from PyQt6.QtGui import QColor, QFont, QPainter, QPainterPath, QPalette, QPen, QPixmap, QRegion
+from PyQt6.QtGui import (
+    QColor, QFont, QPainter, QPainterPath, QPalette, QPen, QPixmap, QPolygonF, QRegion, QTransform,
+)
 from PyQt6.QtWidgets import (
     QApplication, QCheckBox, QDialog, QFrame, QHBoxLayout, QLabel, QLayout, QLineEdit,
     QListWidget, QListWidgetItem, QPushButton, QSizePolicy, QToolButton, QToolTip, QVBoxLayout,
@@ -26,16 +28,17 @@ from src.gui.sco_detach import across_from_drawer, layouts_icon
 from src.gui.sco_cockpit import PAGES
 from src.gui.sco_overlay import (
     ALERT_COLOR, ALERT_TEXT_SCALE, DEFAULT_OVERLAY_COLORS, DRAWER_PANEL_WIDTH, DRAWER_SIDE_LENGTH,
-    DRAWER_TOP_BOTTOM_LENGTH, LABEL_SIZE_SCALE, LAYOUTS_TAB, LEFT, MINERALS, MINERALS_MODES,
-    RIGHT, SALVAGE,
-    SAMPLE_SIGNATURE, SECTION_ICONS, TOP, LastScan, OverlayColors, SectionTabBar, drawer_edge,
-    drawer_panel_style, format_matches, panel_alpha,
+    DRAWER_TOP_BOTTOM_LENGTH, LABEL_SIZE_SCALE, LAST_TABS, LAYOUTS_TAB, LEFT, MINERALS,
+    MINERALS_MODES, RIGHT, SALVAGE, SAMPLE_SIGNATURE, SECTION_ICONS, SETTINGS_TAB, TOP, LastScan,
+    OverlayColors, SectionTabBar, drawer_edge, drawer_panel_style, format_matches, kind_name,
+    panel_alpha,
 )
 from src.gui.sco_preview import PictureDrawer
 from src.gui.tab_pieces import RowButton
 from src.gui.theme import get_title_color
 from src.utils import sco_themes
 from src.utils.i18n import tr
+from src.utils.mining_catalog import GEMS, GROUP_KINDS, SHIP
 from src.utils.mining_signatures import ORE_SIGNATURES, decode_signature
 from src.utils.resource_path import get_resource_path
 from src.utils.sco_scan_area import DEFAULT_AREA, ScanArea
@@ -99,7 +102,8 @@ def gear_icon() -> QPainterPath:
     return path
 
 
-ROW_ICONS = {**SECTION_ICONS, "layouts": layouts_icon, "scan": scan_icon, "drawer": drawer_icon,
+ROW_ICONS = {**SECTION_ICONS, LAYOUTS_TAB: layouts_icon, SETTINGS_TAB: gear_icon,
+             "scan": scan_icon, "drawer": drawer_icon,
              "owned": owned_icon, "gear": gear_icon}
 
 
@@ -174,7 +178,8 @@ class ScreenPicture(QWidget):
         # The drawer's own tab bar, which only lends its painting.
         self._bar = SectionTabBar(self)
         self._bar.hide()
-        self._bar.add_icon(LAYOUTS_TAB, layouts_icon())
+        for name in LAST_TABS:
+            self._bar.add_icon(name, ROW_ICONS[name]())
         # So does what shows a scan's result on the Minerals tab, in a frame with
         # the drawer's look.
         self._frame = QFrame(self)
@@ -599,18 +604,33 @@ class ScreenPicture(QWidget):
         self._draw_outline(p, colors, QRectF(10, top, right - 10, 24))
         p.setPen(grey)
         p.drawText(QRectF(17, top, right - 24, 24), middle, tr("sco.minerals_search_placeholder"))
-        for i, kind in enumerate([*sorted(ORE_SIGNATURES), SALVAGE]):
-            row = QRectF(33, top + 30 + i * 16, 260, 16)
+        bold = self._real_font(12)
+        bold.setBold(True)
+        # Each row's name, what its box is for (if it has one) and whether it is
+        # one of the headings, which Salvage looks like.
+        rows = [(tr(f"sco.minerals_{SHIP}"), "", True)]
+        rows += [(kind_name(ore), ore, False) for ore in sorted(ORE_SIGNATURES)]
+        for tool, gems in GEMS.items():
+            kind = GROUP_KINDS[tool]
+            rows += [(kind_name(kind), kind, True), *((gem, "", False) for gem in gems)]
+        rows.append((kind_name(SALVAGE), SALVAGE, True))
+        for i, (name, kind, heading) in enumerate(rows):
+            # A step further in than its heading.
+            row = QRectF(33 if heading else 53, top + 30 + i * 16, 240, 16)
             if row.bottom() > bottom:
                 break
-            p.setPen(text)
-            p.drawText(row, middle, watch_name(kind))
-            self._draw_box(p, colors, right - 25, row.top() + 2, kind in self._watched)
+            p.setFont(bold if heading else self._real_font(12))
+            p.setPen(QColor(colors.accent) if heading else text)
+            p.drawText(row, middle, name)
+            if kind:
+                self._draw_box(p, colors, right - 25, row.top() + 2, kind in self._watched)
             if kind != SALVAGE:                      # the one with nothing to unfold
-                arrow = QPainterPath(QPointF(17, row.top() + 4))
-                arrow.lineTo(21.5, row.top() + 8)
-                arrow.lineTo(17, row.top() + 12)
-                p.fillPath(arrow, grey)
+                arrow = QPolygonF([QPointF(-2.5, -4), QPointF(2, 0), QPointF(-2.5, 4)])
+                if heading:                          # its rows show
+                    arrow = QTransform().rotate(90).map(arrow)
+                path = QPainterPath()
+                path.addPolygon(arrow.translated(row.left() - 13.5, row.top() + 8))
+                p.fillPath(path, grey)
 
     @staticmethod
     def _draw_box(p: QPainter, colors: OverlayColors, x: float, y: float, ticked: bool) -> None:
@@ -768,14 +788,10 @@ class FoldBox(QFrame):
             super().mousePressEvent(event)
 
 
-def watch_name(kind: str) -> str:
-    """What a mineral to watch, or salvage, is called: as the scan label does."""
-    return tr(f"sco.kind_{kind}") if kind == SALVAGE else kind.title()
-
-
 class WatchedMineralsDialog(QDialog):
-    """Pick the minerals that set off the alerts, salvage among them: every one
-    the scanner can name, with a box to search them. A tick counts at once
+    """Pick the minerals that set off the alerts, ROC/GEO and hand ones each as
+    a group, and salvage among them: all that the scanner can name, in the order
+    of the drawer's list, with a box to search them. A tick counts at once
     (``changed``, the whole set)."""
 
     changed = pyqtSignal(object)
@@ -792,7 +808,7 @@ class WatchedMineralsDialog(QDialog):
         self._search.textChanged.connect(self._filter)
         layout.addWidget(self._search)
         self._list = QListWidget()
-        for kind in sorted(ORE_SIGNATURES) + [SALVAGE]:
+        for kind in (*sorted(ORE_SIGNATURES), *GROUP_KINDS.values(), SALVAGE):
             item = QListWidgetItem()
             item.setData(Qt.ItemDataRole.UserRole, kind)
             item.setFlags(Qt.ItemFlag.ItemIsEnabled | Qt.ItemFlag.ItemIsUserCheckable)
@@ -856,7 +872,7 @@ class WatchedMineralsDialog(QDialog):
         self._close.setText(tr("overlay.choose_readings_close"))
         self._list.blockSignals(True)
         for item in self._items():
-            item.setText(watch_name(item.data(Qt.ItemDataRole.UserRole)))
+            item.setText(kind_name(item.data(Qt.ItemDataRole.UserRole)))
         self._list.blockSignals(False)
 
 

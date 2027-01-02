@@ -17,7 +17,7 @@ from PyQt6.QtWidgets import QWidget
 
 from src.gui.sco_overlay import (
     DRAWER_PANEL_WIDTH, DRAWER_SIDE_LENGTH, DRAWER_TOP_BOTTOM_LENGTH, LAYOUTS_TAB, LEFT, MINERALS,
-    RIGHT, SAMPLE_SIGNATURE, BlueprintDrawer, OverlayColors, drawer_edge,
+    RIGHT, SAMPLE_SIGNATURE, SETTINGS_TAB, BlueprintDrawer, OverlayColors, drawer_edge,
 )
 from src.gui.sco_detach import DETACHED_DEFAULT_SIZE
 from src.gui.sco_telemetry import STATUS_LIVE, STATUS_OFF
@@ -99,6 +99,7 @@ class PictureDrawer(BlueprintDrawer):
             self.attach_section(MINERALS)
         self.set_sections([*tabs, *([MINERALS] if undocked else [])])
         self.set_show_layouts(LAYOUTS_TAB in tabs)
+        self.set_show_settings(SETTINGS_TAB in tabs)
         matches, watched = decode_signature(SAMPLE_SIGNATURE), set(watched)
         target = any(match.kind in watched for match in matches)
         self.set_watched(watched)

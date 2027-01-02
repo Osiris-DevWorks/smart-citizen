@@ -43,6 +43,17 @@ TEST_SECTIONS: list[dict] = [
         ],
     },
     {
+        "title": "5.0.0: Minerals grouped by what mines them (#682)",
+        "items": [
+            "Open the overlay drawer's Minerals tab: the list has three blue headings, Ship Mineable, ROC/GEO Mineable and Hand Mineable, and ends with Salvage in blue.",
+            "Caranite is under both ROC/GEO Mineable and Hand Mineable. Ship minerals, those two headings and Salvage have a tick box, the single gems don't.",
+            "Click Ship Mineable: its minerals fold away. Click it again: they come back, and one you had open is still open.",
+            "Fold Ship Mineable, then search Daymar: each group shows what was found. Clear the search: Ship Mineable is still folded.",
+            "Undock Minerals and make its window wide: the groups run over several columns and still fold. On the tablet, a tap on a heading folds it too.",
+            "Tick Hand Mineable: the group doesn't fold, and Target minerals on the Overlay tab names it too. Scan a hand mineable deposit: the scan alerts you.",
+        ],
+    },
+    {
         "title": "5.0.0: Safe Citizen",
         "items": [
             "Open the new Safe Citizen tab (after Overlay): it shows a card, Escape, Voice and Alerts boxes. Turn Safe Citizen on with the card's button.",
@@ -102,6 +113,16 @@ TEST_SECTIONS: list[dict] = [
             "With Tablet view on, the tablet shows the same pop-up with the key and no button to press. Untick Steps on tablets: the tablet shows nothing.",
             "Untick Keys on this screen: the PC pop-up shows without the key. Turn off the Oxygen and air alert: no helmet pop-up anywhere.",
             "Press Test alert while the helmet pop-up is up: the escape shows instead, and the helmet pop-up comes back after it.",
+        ],
+    },
+    {
+        "title": "5.0.0: Overlay screen (#680)",
+        "items": [
+            "With two or more monitors, start the overlay and set Overlay screen to another monitor: the drawer moves there at once, to the position picked in the Preview.",
+            "With the drawer on another monitor, scan a rock: the result still shows below the scan number in game.",
+            "Close Smart Citizen, open it and start the overlay: the drawer is on the monitor you selected.",
+            "Unplug that monitor or turn it off in Windows: the drawer moves to the game's screen. Connect it again: the drawer goes back.",
+            "Set Overlay screen to Game's screen: the drawer goes back to the screen Star Citizen is on.",
         ],
     },
     {
@@ -317,8 +338,8 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "4.1.0: Overlay: nearest shops in Item Search (#652)",
         "items": [
-            "Open Item Search with Enable game telemetry off and I'm at empty: Nearest is greyed, and the line under it says how to set where you are.",
-            "Set I'm at on the Commodity tab to Area 18, back to Item Search: the line says From ... Area 18, from I'm at. Click Nearest.",
+            "Open Item Finder with Enable game telemetry off and I'm at empty: Nearest is greyed, and the line under it says how to set where you are.",
+            "Set I'm at on the Commodity tab to Area 18, back to Item Finder: the line says From ... Area 18, from I'm at. Click Nearest.",
             "Search P8-SC and open it: one list, nearest first. Area 18 shops say Here, others show Gm a moment later. Restart the app: Nearest is still picked.",
             "With telemetry on in game, land at another city: the line says from the game, and the list reorders around the new place.",
             "Click Cheapest: the list goes back to star systems, cheapest first. Search a ship on Nearest: Buy and Rent each list nearest first.",
@@ -377,7 +398,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "5.0.0: Mining Resolver sub-tab",
         "items": [
-            "Open the overlay drawer's Minerals tab: it has two sub-tabs, Scan and Resolver. Scan is the old mineral list and works as before.",
+            "Open the overlay drawer's Minerals tab: it has two sub-tabs, Scan and Resolver. Scan has the mineral list.",
             "Open Resolver with nothing typed: it asks for the rock's mass and resistance. Only the three rock boxes take typing; hold F in game and nothing types into them.",
             "In a Prospector, type a scanned rock's mass and resistance: it says Breaks or Can't break, the bar shows Need and Have, and the head icon pulses green if needed, red if not.",
             "Try a rock you know you can't break with the stock Arbor: it says Can't break with a hint. Pick Sabir under Gadget: the power needed drops.",
@@ -400,6 +421,20 @@ TEST_SECTIONS: list[dict] = [
             "Restart the app: it is still linked. Export Settings: the zip holds no battlestations entries.",
             "Unlink in the app: it says Not linked and Linked Apps on the website no longer lists Smart Citizen. The Resolver goes back to stock.",
             "Link again, then remove the link on the website and open the Resolver on another ship: the app says the link was removed.",
+        ],
+    },
+    {
+        "title": "5.0.0: Settings tab in the overlay",
+        "items": [
+            "Tick Settings under Overlay drawer on the Overlay tab and start the overlay. A gear is the drawer's last tab.",
+            "Each tab there has the same name as on the Overlay tab, such as Item Finder and Ship Telemetry. Point at the drawer's tabs: they say the same.",
+            "Safe Citizen is above Appearance, which is the last section.",
+            "In Settings, turn a tab off and on. The drawer and the Overlay tab both follow at once.",
+            "Change the theme, transparency, drawer position and scan text size there. Each applies at once.",
+            "Turn every other tab off. The drawer stays, with only Settings.",
+            "In game, click Set scan area… there, move the box and save. You're back in the game, not in Smart Citizen.",
+            "In Settings, open Safe Citizen and move Volume. Let go: the test line plays at that volume, and the Safe Citizen tab shows the same one.",
+            "Turn Safe Citizen off under Features in Config. Its section leaves the overlay's Settings tab. Turn it on again: it is back with the same settings.",
         ],
     },
     {
@@ -432,7 +467,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "5.0.0: Player-market prices in Item Search (#765)",
         "items": [
-            "With the overlay running and Item Search on, search NDB-30: it is listed as NDB-30 Repeater (player market) and opens to a Player market group.",
+            "With the overlay running and Item Finder on, search NDB-30: it is listed as NDB-30 Repeater (player market) and opens to a Player market group.",
             "The group shows an Average and a low to high range in amber, and Find on UEX under them.",
             "Hover the Player market group: the tooltip lists each quality tier with its price and its listings (or 30-day average).",
             "Click Find on UEX: your browser opens UEX's marketplace searched for that item.",

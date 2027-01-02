@@ -21,9 +21,11 @@ from pathlib import Path
 import pytest
 from PyQt6.QtCore import QDateTime, QEvent, QObject, QPoint, QRect, QSize, Qt
 from PyQt6.QtGui import QColor
+from PyQt6.QtTest import QTest
 from PyQt6.QtWidgets import (
     QApplication, QBoxLayout, QCheckBox, QFrame, QHBoxLayout, QLabel, QLayout, QLineEdit,
-    QListWidgetItem, QPushButton, QScrollArea, QSizePolicy, QTreeWidgetItem, QVBoxLayout, QWidget,
+    QListWidgetItem, QPushButton, QScrollArea, QSizePolicy, QTreeWidget, QTreeWidgetItem,
+    QVBoxLayout, QWidget,
 )
 
 from src.gui import sco_scale as ss
@@ -39,7 +41,7 @@ from src.gui.sco_tablet import Snapshot, TabletView, page_files
 from src.utils import uex_commodities as uc
 from src.utils import uex_shops as us
 from src.utils.blueprint_meta import BlueprintItem
-from src.utils.mining_catalog import CraftingIndex, MineralInfo
+from src.utils.mining_catalog import GEMS, CraftingIndex, MineralInfo
 from src.utils.mining_signatures import ORE_SIGNATURES
 from src.utils.sc_telemetry import ANNUNCIATORS, LIGHT_NOMINAL, POWER_SYSTEMS, TelemetrySnapshot
 from src.utils.sco_scale import (
@@ -205,6 +207,21 @@ def test_the_page_works_a_tab_out_as_the_app_does(fit):
                                   or size["column"] + size["across"] > width)
     assert fit("splitBlocks", [], 3, 14) == [[]]
     assert fit.engine.evaluate("Fit.LARGEST").toNumber() == LARGEST_SCALE
+
+
+def test_the_page_deals_a_lists_rows_out_in_order(fit):
+    """With a heading (#682) kept by the rows it is for, as in a wide window."""
+    def dealt(names, columns):
+        rows = [{"name": name, **({"folds": True, "open": name != "SHUT"}
+                                  if name.isupper() else {})} for name in names]
+        return [[row["name"] for row in part] for part in fit("dealRows", rows, columns)]
+
+    assert dealt("abcdefg", 3) == [list("abc"), list("def"), ["g"]]
+    assert dealt("AabBcde", 2) == [list("Aab"), list("Bcde")]
+    assert dealt(["A", "a", "b", "SHUT", "c", "d", "e"], 2) == [["A", "a", "b", "SHUT"],
+                                                                ["c", "d", "e"]]
+    assert dealt("AabBcdef", 2) == [list("AabB"), list("cdef")]
+    assert dealt("ab", 5) == [["a"], ["b"], [], [], []]
 
 
 def test_the_page_cuts_a_long_list_without_trying_every_way_either(fit):
@@ -706,8 +723,8 @@ def _fill(drawer):
     names = [f"Item {i:03}" for i in range(150)]
     drawer.set_items({name: BlueprintItem(name, frozenset({"Haul"}), "Cooler") for name in names},
                      set(names[::5]))
-    minerals = {ore.title(): MineralInfo(ore.title(), "", ("Aaron Halo", "Yela"))
-                for ore in sorted(ORE_SIGNATURES)}
+    names = sorted(ore.title() for ore in ORE_SIGNATURES) + sorted(set().union(*GEMS.values()))
+    minerals = {name: MineralInfo(name, "", ("Aaron Halo", "Yela")) for name in names}
     drawer.set_catalog(minerals, CraftingIndex(
         {"gold": {"names": ["Gold"], "items": [["Cooler", name] for name in names[:40]]}}))
     terminals = [{"id": t, "is_available_live": 1, "name": f"Shop {t} - Town {t}",
@@ -923,7 +940,8 @@ def test_a_list_runs_on_in_columns_and_its_controls_go_beside_it(drawer):
     minerals = _undock(drawer, "minerals", *wide)
     trees = drawer._mineral_columns.trees
     assert drawer._mineral_columns.columns > 1
-    assert sum(tree.topLevelItemCount() for tree in trees) == len(ORE_SIGNATURES) + 1
+    # Under three headings, one of the gems twice, with salvage.
+    assert sum(tree.topLevelItemCount() for tree in trees) == len(ORE_SIGNATURES) + 10 + 4
     minerals.resize(*tall)
     _pump()
     assert drawer._mineral_columns.columns == 1
@@ -947,6 +965,7 @@ def test_an_ore_in_the_second_column_is_watched_as_in_the_first(drawer):
     drawer.watched_changed.connect(lambda ores: heard.append(set(ores)))
     second = drawer._mineral_columns.trees[1]
     row = second.topLevelItem(0)
+    assert row.text(0).lower() in ORE_SIGNATURES
     row.setCheckState(1, Qt.CheckState.Checked)
     ore = row.text(0).lower()
     assert heard == [{ore}]
@@ -955,6 +974,95 @@ def test_an_ore_in_the_second_column_is_watched_as_in_the_first(drawer):
               for i in range(tree.topLevelItemCount())
               if tree.topLevelItem(i).checkState(1) == Qt.CheckState.Checked]
     assert ticked == [ore.title()]
+
+
+def _in_columns(drawer):
+    """The names that show in each of the Minerals tab's columns."""
+    return [[tree.topLevelItem(i).text(0) for i in range(tree.topLevelItemCount())
+             if not tree.topLevelItem(i).isHidden()]
+            for tree in drawer._mineral_columns.trees if not tree.isHidden()]
+
+
+def test_a_heading_folds_its_minerals_in_every_column(drawer):
+    drawer.set_scale_with_window(True)
+    window = _undock(drawer, "minerals", 1900, 700)
+    before, scale = _in_columns(drawer), window.scale
+    assert len(before) > 1 and before[0][0] == "Ship Mineable"
+    assert before[1][0].lower() in ORE_SIGNATURES           # its rows run on into the next one
+    # A few are left open: the closed list is dealt out as if they were not.
+    tree = drawer._mineral_columns.trees[1]
+    left_open = before[1][:5]
+    for i in range(5):
+        tree.topLevelItem(i).setExpanded(True)
+
+    def click(name):
+        for tree in drawer._mineral_columns.trees:
+            for row in tree.findItems(name, Qt.MatchFlag.MatchExactly):
+                QTest.mouseClick(tree.viewport(), Qt.MouseButton.LeftButton,
+                                 pos=tree.visualItemRect(row).center())
+                _pump()
+                return
+
+    click("Ship Mineable")
+    after = [name for column in _in_columns(drawer) for name in column]
+    assert after[:3] == ["Ship Mineable", "ROC/GEO Mineable", "Beradon"]
+    assert len(after) == 14 and window.scale == scale       # the text stays its size
+    click("Ship Mineable")
+    assert _in_columns(drawer) == before
+    rows = [tree.topLevelItem(i) for tree in drawer._mineral_columns.trees
+            for i in range(tree.topLevelItemCount())]
+    assert [row.text(0) for row in rows if row.isExpanded()] == left_open
+    # A small group leaves enough for as many columns, and takes no room in them.
+    click("ROC/GEO Mineable")
+    after = _in_columns(drawer)
+    names = [name for column in before for name in column]
+    start = names.index("Beradon")
+    assert [name for column in after for name in column] == names[:start] + names[start + 4:]
+    assert len(after) == len(before)
+    assert max(map(len, after)) == -(-(len(names) - 4) // len(after))
+
+
+def test_a_heading_is_not_left_at_the_foot_of_a_column(qapp):
+    """It goes with the rows it is for where the next column has room for it."""
+    def dealt(names, most):
+        columns = ss.TreeColumns(QTreeWidget)
+        columns._wanted = lambda: most
+        for name in names:
+            row = QTreeWidgetItem([name])
+            if name.isupper():
+                ss.set_heading(row, not name.startswith("SHUT"))
+            columns.tree.addTopLevelItem(row)
+        columns.spread()
+        return [[tree.topLevelItem(i).text(0) for i in range(tree.topLevelItemCount())]
+                for tree in columns.trees]
+
+    assert dealt(["A", "a", "b", "B", "c", "d", "e"], 2) == [["A", "a", "b"],
+                                                             ["B", "c", "d", "e"]]
+    # A folded one has nothing after it, and a full column takes no more.
+    assert dealt(["A", "a", "b", "SHUT", "c", "d", "e"], 2) == [["A", "a", "b", "SHUT"],
+                                                                ["c", "d", "e"]]
+    assert dealt(["A", "a", "b", "B", "c", "d", "e", "f"], 2) == [["A", "a", "b", "B"],
+                                                                  ["c", "d", "e", "f"]]
+
+
+def test_a_heading_has_a_larger_arrow_beside_larger_text(drawer):
+    drawer.set_scale_with_window(True)
+    window = _undock(drawer, "minerals", 1900, 700)
+    assert window.scale > 1
+    tree, image = drawer._mineral_tree, drawer._mineral_tree.viewport().grab().toImage()
+    step = tree.indentation()
+    assert step > 20 and tree.columnWidth(2) == step        # the margin grows as it does
+
+    def arrow(row, left):
+        rect = tree.visualItemRect(tree.topLevelItem(row))
+        return {(x, y - rect.top()) for y in range(rect.top(), rect.bottom() + 1)
+                for x in range(step) if image.pixelColor(left + x, y).lightness() > 60}
+
+    assert tree.topLevelItem(0).text(0) == "Ship Mineable"
+    opened, closed = arrow(0, 0), arrow(1, step)            # the mineral's a step in
+    assert len(closed) > 20 and opened != closed
+    assert abs(len(opened) - len(closed)) < len(closed) / 4
+    assert not arrow(1, 0)
 
 
 def test_an_item_left_open_stays_open_in_its_column(drawer):

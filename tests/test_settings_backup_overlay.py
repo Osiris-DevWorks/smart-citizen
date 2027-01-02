@@ -44,6 +44,7 @@ THIS_PCS_OWN = {
     AppSettings.SCO_TAB_LAYOUTS,
     AppSettings.SCO_ARRANGE_SCREEN,
     AppSettings.SCO_ARRANGE_MODE,
+    AppSettings.SCO_DRAWER_SCREEN,
     AppSettings.SCO_SCAN_AREA,
 }
 

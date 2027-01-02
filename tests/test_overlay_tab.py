@@ -16,8 +16,8 @@ pytestmark = pytest.mark.unit
 
 # The drawer tabs new in 4.0.0 start off; 3.0.1's stay on.
 NEW_IN_4_0_0 = ("finder", "commodity", "ship", "player", "info")
-# So does Controls (4.1.0), until Enable game controls turns it on.
-OFF_BY_DEFAULT = NEW_IN_4_0_0 + ("controls",)
+# So does Controls (4.1.0), until Enable game controls turns it on, and Settings (5.0.0).
+OFF_BY_DEFAULT = NEW_IN_4_0_0 + ("controls", "settings")
 FROM_3_0_1 = ("minerals", "crafting")
 # Layouts (#631) was always shown before its switch (#646), so it starts on. So do
 # the cockpit's pages (4.1.0), which show with Enable tablet tabs on overlay on.
@@ -77,7 +77,7 @@ def test_the_wheel_scrolls_the_tab_over_every_drop_down(qapp, json_backend, tmp_
 
     from src.gui.combo_box import NoScrollComboBox
     combos = OverlayTab().findChildren(QComboBox)
-    assert len(combos) == 20 and all(isinstance(c, NoScrollComboBox) for c in combos)
+    assert len(combos) == 21 and all(isinstance(c, NoScrollComboBox) for c in combos)
 
 
 def test_option_defaults_reach_settings_backups(json_backend):
@@ -647,10 +647,13 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
     AppSettings.set_sco_label_size("large")
     AppSettings.set_sco_result_place("tab")                      # #746
     AppSettings.set_sco_drawer_hotkey("Ctrl+Shift+O")
+    AppSettings.set_sco_drawer_screen("a monitor")               # #680
     got = {}
     overlay = SimpleNamespace(
         set_options=lambda options: got.setdefault("options", options),
-        drawer=SimpleNamespace(set_position=lambda p: got.setdefault("position", p),
+        drawer=SimpleNamespace(refresh_settings_page=lambda: None,
+                               set_position=lambda p: got.setdefault("position", p),
+                               set_own_screen=lambda key: got.setdefault("screen", key),
                                set_hidden_readings=lambda h: got.setdefault("readings", h),
                                set_controls_allowed=lambda *on: got.setdefault("controls", on)),
         set_label_size=lambda s: got.setdefault("size", s),
@@ -672,6 +675,7 @@ def test_apply_options_hands_the_overlay_its_size_and_hotkey(json_backend):
     assert (got["size"], got["hotkey"], got["sound"]) == ("large", "Ctrl+Shift+O", "default")
     assert got["opacity"] == 45                                  # #634
     assert got["place"] == "tab"                                 # #746
+    assert got["screen"] == "a monitor"                          # #680
     assert got["readings"] == {"ship.power"}                     # Select readings
     assert got["theme"] == ("drake", True, "overlay")
     assert got["scale"] is True

@@ -4006,14 +4006,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC-Mineral"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "FPS-Mineral"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "Bergung"
@@ -4182,6 +4174,14 @@
       "ht": "",
       "at": "Alarm, wenn dieses Mineral gescannt wird"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "Alarm, wenn ein ROC/GEO-Vorkommen gescannt wird"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "Alarm, wenn ein von Hand abbaubares Vorkommen gescannt wird"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "Alarm, wenn Bergungsgut gescannt wird"
@@ -4201,6 +4201,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "Herstellen"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "Mit Schiff abbaubar"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "Mit ROC/GEO abbaubar"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "Von Hand abbaubar"
     },
     "minerals_none": {
       "ht": "",
@@ -5018,6 +5030,10 @@
       "ht": "",
       "at": "Layouts"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "Einstellungen"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "Loslassen zum Abtrennen"
@@ -5096,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "Schiff"
+      "at": "Schiffstelemetrie"
     },
     "section_controls": {
       "ht": "",
@@ -5104,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "Spieler"
+      "at": "Spielertelemetrie"
     },
     "section_info": {
       "ht": "",
@@ -6768,6 +6784,14 @@
       "ht": "",
       "at": "Unten rechts"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "Overlay-Bildschirm"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "Der Bildschirm, an dem das Overlay andockt, Bildschirm des Spiels folgt Star Citizen."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "Tastenkürzel der Schublade"
@@ -6832,6 +6856,14 @@
       "ht": "",
       "at": "Zwischen deinen gespeicherten Layouts wechseln"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "Einstellungen"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "Overlay-Einstellungen im Spiel ändern"
+    },
     "place_drawer": {
       "ht": "",
       "at": "Angedockt"
@@ -6862,7 +6894,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "Aktiviere das, um die Tabs der Tablet-Ansicht im Overlay zu nutzen, anstelle von Schiff, Steuerung und Spieler."
+      "at": "Aktiviere das, um die Tabs der Tablet-Ansicht im Overlay zu nutzen, anstelle von Schiffstelemetrie, Steuerung und Spielertelemetrie."
     },
     "advanced_on": {
       "ht": "",
@@ -6879,6 +6911,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "Layouts für Tabs in eigenen Fenstern speichern und laden."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "Overlay-Einstellungen im Spiel ändern und Tabs ein- oder ausschalten."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "Position der Schublade"
     },
     "item_tags": {
       "ht": "",
@@ -7022,7 +7062,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "Aktiviere das, damit Smart Citizen Schiffs- und Spielertelemetrie anzeigen kann, für mehr Telemetrie aktiviere auch „Game Telemetry Debug Info“ in den Optionen des Spiels -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen liest die Passphrase aus deinem Spielprofil. Es fügt außerdem drei Zeilen in die user.cfg des Spiels ein, um die Telemetrie zu aktivieren, beim Ausschalten werden sie entfernt. Starte Star Citizen nach einer Änderung neu. Beim Einschalten der Telemetrie werden auch die Tabs Schiff, Spieler und Info aktiviert."
+      "at": "Aktiviere das, damit Smart Citizen Schiffs- und Spielertelemetrie anzeigen kann, für mehr Telemetrie aktiviere auch „Game Telemetry Debug Info“ in den Optionen des Spiels -> COMMS, FOIP, VR & HEAD TRACKING. Smart Citizen liest die Passphrase aus deinem Spielprofil. Es fügt außerdem drei Zeilen in die user.cfg des Spiels ein, um die Telemetrie zu aktivieren, beim Ausschalten werden sie entfernt. Starte Star Citizen nach einer Änderung neu. Beim Einschalten der Telemetrie werden auch die Tabs Schiffstelemetrie, Spielertelemetrie und Info aktiviert."
     },
     "game_controls": {
       "ht": "",

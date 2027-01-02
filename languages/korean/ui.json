@@ -4006,14 +4006,6 @@
     }
   },
   "sco": {
-    "kind_roc": {
-      "ht": "",
-      "at": "ROC 채굴 광물"
-    },
-    "kind_fps": {
-      "ht": "",
-      "at": "FPS 채굴 광물"
-    },
     "kind_salvage": {
       "ht": "",
       "at": "인양"
@@ -4182,6 +4174,14 @@
       "ht": "",
       "at": "이 광물이 스캔되면 알림"
     },
+    "watch_roc_tooltip": {
+      "ht": "",
+      "at": "ROC/GEO로 채굴하는 광상이 스캔되면 알림"
+    },
+    "watch_hand_tooltip": {
+      "ht": "",
+      "at": "손으로 채굴하는 광상이 스캔되면 알림"
+    },
     "watch_salvage_tooltip": {
       "ht": "",
       "at": "인양물이 스캔되면 알림"
@@ -4201,6 +4201,18 @@
     "crafting_tab_craft": {
       "ht": "",
       "at": "제작하기"
+    },
+    "minerals_ship": {
+      "ht": "",
+      "at": "함선 채굴 광물"
+    },
+    "minerals_roc": {
+      "ht": "",
+      "at": "ROC/GEO 채굴 광물"
+    },
+    "minerals_hand": {
+      "ht": "",
+      "at": "수동 채굴 광물"
     },
     "minerals_none": {
       "ht": "",
@@ -4776,7 +4788,7 @@
     },
     "section_finder": {
       "ht": "",
-      "at": "아이템 검색"
+      "at": "아이템 찾기"
     },
     "section_commodity": {
       "ht": "",
@@ -5018,6 +5030,10 @@
       "ht": "",
       "at": "레이아웃"
     },
+    "section_settings": {
+      "ht": "",
+      "at": "설정"
+    },
     "drop_to_detach": {
       "ht": "",
       "at": "놓으면 분리"
@@ -5096,7 +5112,7 @@
     },
     "section_ship": {
       "ht": "",
-      "at": "함선"
+      "at": "함선 텔레메트리"
     },
     "section_controls": {
       "ht": "",
@@ -5104,7 +5120,7 @@
     },
     "section_player": {
       "ht": "",
-      "at": "플레이어"
+      "at": "플레이어 텔레메트리"
     },
     "section_info": {
       "ht": "",
@@ -6768,6 +6784,14 @@
       "ht": "",
       "at": "오른쪽 아래"
     },
+    "drawer_screen": {
+      "ht": "",
+      "at": "오버레이 화면"
+    },
+    "drawer_screen_hint": {
+      "ht": "",
+      "at": "오버레이가 고정되는 화면입니다. '게임 화면'은 Star Citizen을 따라갑니다."
+    },
     "drawer_hotkey": {
       "ht": "",
       "at": "서랍 단축키"
@@ -6832,6 +6856,14 @@
       "ht": "",
       "at": "저장한 레이아웃 사이를 전환합니다"
     },
+    "drawer_settings": {
+      "ht": "",
+      "at": "설정"
+    },
+    "drawer_settings_about": {
+      "ht": "",
+      "at": "게임에서 오버레이 설정을 변경합니다"
+    },
     "place_drawer": {
       "ht": "",
       "at": "고정됨"
@@ -6862,7 +6894,7 @@
     },
     "advanced_telemetry_hint": {
       "ht": "",
-      "at": "사용하도록 설정하면 함선, 조작, 플레이어 대신 태블릿 보기의 탭을 오버레이에서 사용할 수 있습니다."
+      "at": "사용하도록 설정하면 함선 텔레메트리, 조작, 플레이어 텔레메트리 대신 태블릿 보기의 탭을 오버레이에서 사용할 수 있습니다."
     },
     "advanced_on": {
       "ht": "",
@@ -6879,6 +6911,14 @@
     "drawer_layouts_hint": {
       "ht": "",
       "at": "별도 창에 있는 탭의 레이아웃을 저장하고 불러옵니다."
+    },
+    "drawer_settings_hint": {
+      "ht": "",
+      "at": "게임에서 오버레이 설정을 변경하고 탭을 켜거나 끕니다."
+    },
+    "drawer_position": {
+      "ht": "",
+      "at": "서랍 위치"
     },
     "item_tags": {
       "ht": "",
@@ -7022,7 +7062,7 @@
     },
     "read_telemetry_hint": {
       "ht": "",
-      "at": "사용하도록 설정하면 Smart Citizen이 함선과 플레이어 텔레메트리를 표시할 수 있습니다. 더 많은 텔레메트리를 보려면 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Debug Info\"도 켜세요. Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 텔레메트리를 켜기 위해 게임의 user.cfg에 세 줄을 추가하며, 끄면 제거합니다. 설정을 바꾼 뒤에는 Star Citizen을 다시 시작하세요. 텔레메트리를 켜면 함선, 플레이어, 정보 탭도 켜집니다."
+      "at": "사용하도록 설정하면 Smart Citizen이 함선과 플레이어 텔레메트리를 표시할 수 있습니다. 더 많은 텔레메트리를 보려면 게임의 옵션 -> COMMS, FOIP, VR & HEAD TRACKING에서 \"Game Telemetry Debug Info\"도 켜세요. Smart Citizen은 게임 프로필에서 암호 문구를 읽습니다. 또한 텔레메트리를 켜기 위해 게임의 user.cfg에 세 줄을 추가하며, 끄면 제거합니다. 설정을 바꾼 뒤에는 Star Citizen을 다시 시작하세요. 텔레메트리를 켜면 함선 텔레메트리, 플레이어 텔레메트리, 정보 탭도 켜집니다."
     },
     "game_controls": {
       "ht": "",
