@@ -336,7 +336,7 @@ class ShipCard(Draggable, QFrame):
         self.remove_btn.setAccessibleName(tr("shader_cache.remove_btn"))
         if self.box is not None:
             self.save_btn.setText(tr("sco.order_save"))
-            self.cancel_btn.setText(tr("citizen_guard.cancel"))
+            self.cancel_btn.setText(tr("sco.scan_area_cancel"))
             self._note.setText(tr("asop_order.rename_note"))
             if self.reset_btn is not None:
                 self.reset_btn.setText(tr("strings_tab.context_reset_to_original"))

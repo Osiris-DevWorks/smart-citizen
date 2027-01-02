@@ -193,6 +193,7 @@ class TestRename:
         if how == "escape":
             QTest.keyClick(card.box, Qt.Key.Key_Escape)
         else:
+            assert card.cancel_btn.text() == "Cancel"
             card.cancel_btn.click()
         assert card.box is None and tab.heard == []
 

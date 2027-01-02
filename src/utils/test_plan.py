@@ -29,7 +29,7 @@ TEST_SECTIONS: list[dict] = [
     {
         "title": "5.0.0: Turn features on and off",
         "items": [
-            "Open Config: a Features box under the card lists Overlay, Safe Citizen, Citizen Guard, Localization Enhancements, Blueprint Tracker, ASOP and String Editor, all ticked.",
+            "Open Config: a Features box under the card lists Overlay, Safe Citizen, Localization Enhancements, Blueprint Tracker, ASOP and String Editor, all ticked.",
             "Untick Blueprint Tracker: its tab goes at once. Tick it again: the tab and your owned blueprints are back as they were.",
             "Untick Overlay while it runs: it stops, its tab and the Start Overlay buttons go, and Auto start With Smart Citizen or With Star Citizen starts nothing.",
             "Untick Safe Citizen with it on: no voice alert or interdiction pop-up. Tick it again: it works as before, with its own settings kept.",
@@ -63,21 +63,6 @@ TEST_SECTIONS: list[dict] = [
             "Switch them back on: nothing is said while they charge.",
             "Sit in a turret as a gunner: you hear shields, hull, oxygen and health, but no missile, fault, fuel, quantum or interdiction call.",
             "In an engineering seat (crew) you also hear faults. In the pilot seat you hear every alert.",
-        ],
-    },
-    {
-        "title": "5.0.0: Citizen Guard",
-        "items": [
-            "Open the new Citizen Guard tab (after Safe Citizen): it is off. Press Turn on: the I understand box shows its four points; press I understand and it turns on.",
-            "In user.cfg set grpc.client.server.external=1, wait a few seconds: the Exposure check shows a warning. Press Fix: the window says what changes; OK sets it back to 0.",
-            "Turn on Game Telemetry Actions with no tablet or game controls in use: an Actions warning shows. Turn off… explains it; Keep it on silences it until something changes.",
-            "With Citizen Guard on, edit user.cfg to turn Actions on yourself: a red alert and an incident appear. Press It was me on the tab: the warning goes away.",
-            "Connect a program you have not trusted to the telemetry port (any gRPC test tool): an amber alert and the voice line. Programs lists it; Trust it, reconnect: no alert.",
-            "In Programs, Close program on the untrusted tool asks first, then closes it. Smart Citizen, StarDeck, Wingman AI and the game have no Close button.",
-            "With telemetry on, in flight: power off with your own key, and Eject with yours: no incident. Power off from a tablet button: no incident, logged as Smart Citizen's.",
-            "Press Ctrl+Alt+C in game: a clip of the last 30 s saves to incidents\\Clips. Set 15 s, press again: the new clip is about 15 s. Plays in Windows' player.",
-            "Incidents (N) opens the list with the disclaimer on top. Each incident has report.txt, telemetry.json and clip.mp4; Copy report, Play clip and Delete work.",
-            "Turn Citizen Guard off in the Config tab's Features box: its tab hides and nothing watches. Turn it back on: the tab, settings and incidents are still there.",
         ],
     },
     {
